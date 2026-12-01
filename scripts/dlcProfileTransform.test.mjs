@@ -121,6 +121,14 @@ test('excluded dynamic imports, globs and graph entries are rejected', () => {
   assert.throws(() => transformer.transform("import * as other from '../../Drop/data/entries.js'; export const value = other.create();", path.join(root, 'DLC/Keep/data/entries.js')), /explicit absence contract/);
 });
 
+test('JSON data stays with the JSON loader while omitted pack graph entries fail closed', () => {
+  const transformer = makeTransformer(['keep']);
+  const json = JSON.stringify({ schemaVersion: 1, source: 'DLC/Drop/data/entries.js' });
+  assert.equal(transformer.transform(json, path.join(root, 'src/data/metadata.json')), null);
+  assert.equal(transformer.transform(json, path.join(root, 'DLC/Keep/data/metadata.json')), null);
+  assert.throws(() => transformer.transform(json, path.join(root, 'DLC/Drop/data/metadata.json')), /Excluded DLC module/);
+});
+
 test('independent complete identity metadata remains available in reduced profiles', () => {
   const source = "import identity from '../DLC/content-identities.json' with { type: 'json' }; export { identity };";
   assert.equal(makeTransformer([]).transform(source, path.join(root, 'src/catalog.js')), null);
