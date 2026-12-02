@@ -137,6 +137,9 @@ export function createDlcProfileTransformer({ root, manifests, installedPackIds 
       const ownDirectory = file.split('/').slice(0, 2).join('/');
       const ownPack = packsByDirectory.get(ownDirectory);
       if (ownPack && !installed.has(ownPack.id)) fail('Excluded DLC module entered the source graph: ' + ownPack.id);
+      // JSON is data, not a JavaScript module for this pre-transform. Let Vite's
+      // JSON loader handle it, after the omitted-pack graph guard above.
+      if (path.extname(absolute).toLowerCase() === '.json') return null;
       if (!source.includes('DLC/') && !ownPack) return null;
 
       const parserOptions = absolute.endsWith('.jsx') ? { lang: 'jsx' } : null;
