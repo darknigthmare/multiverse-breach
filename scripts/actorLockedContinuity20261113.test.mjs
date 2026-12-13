@@ -217,7 +217,7 @@ test('continuity recovery preserves missing, unresolved and static raster review
   assertUnapproved(row);
 });
 
-test('the exporter adds distinct structured counters and preserves the old pack counter',()=>{
+test('the exporter separates structured continuity and preserves pack bindings under individual arena declarations',()=>{
   const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'actor-locked-continuity-export-'));
   try{
     const treeFile=path.join(temporary,'tree.json');
@@ -232,7 +232,35 @@ test('the exporter adds distinct structured counters and preserves the old pack 
     const summary=JSON.parse(output);
     assert.equal(summary.structuredContinuitiesRecovered,60);
     assert.equal(summary.actorContinuityAmbiguities,2);
-    assert.equal(summary.continuitiesRecovered,fixture.previousPackContinuitiesRecovered);
+    // The arena review in b9e616b33 gave individual editions to 39 of the 40
+    // reserved actors. Necris still relies on the pack. Keep the historical
+    // population fixed and verify each binding, including those now superseded.
+    const previous=JSON.parse(fs.readFileSync(new URL(
+      '../docs/assets/p0-p1-menu-continuation-2026-11-13/backlog/actors.json',import.meta.url),'utf8'))
+      .filter(row=>row.incarnationEvidence==='EXACT_PACK_BINDING');
+    const arena=JSON.parse(fs.readFileSync(new URL(
+      '../docs/assets/p0-p1-p2-continuation-2026-11-13/arena-lot-040/reservation-040.json',import.meta.url),'utf8'));
+    const individual=new Set(arena.actors.filter(actor=>actor.actorId!=='unreal_tournament_2004_necris')
+      .map(actor=>actor.actorKey));
+    assert.equal(individual.size,39);
+    assert.equal(previous.length,fixture.previousPackContinuitiesRecovered);
+    const rows=JSON.parse(fs.readFileSync(path.join(temporary,'export','actors.json'),'utf8'));
+    const current=new Map(rows.map(row=>[row.actorKey,row]));
+    for(const before of previous){
+      const row=current.get(before.actorKey);
+      assert.ok(row,before.actorKey);
+      assert.deepEqual(row.packContinuities,before.packContinuities,row.actorKey);
+      if(individual.has(row.actorKey)){
+        assert.equal(row.incarnationEvidence,'ACTOR_DECLARED',row.actorKey);
+        assert.ok(row.incarnation&&row.incarnation!==before.incarnation,row.actorKey);
+        assert.ok(!hasTask(row,'PACK_CONTINUITY_PRECISION'),row.actorKey);
+      }else{
+        assert.equal(row.incarnationEvidence,'EXACT_PACK_BINDING',row.actorKey);
+        assert.equal(row.incarnation,before.incarnation,row.actorKey);
+      }
+    }
+    assert.equal(summary.continuitiesRecovered,rows.filter(row=>row.incarnationEvidence==='EXACT_PACK_BINDING').length);
+    assert.equal(summary.continuitiesRecovered+individual.size,fixture.previousPackContinuitiesRecovered);
     assert.equal(summary.continuityConflicts,0);
     assert.equal(summary.newArtApprovals,0);
     assert.equal(summary.newSpriteFiles,0);
