@@ -22,12 +22,20 @@ def play(browser, base, output, mission, viewport, lang, wrong, steps):
     width, height = viewport
     page = browser.new_page(viewport={'width': width, 'height': height}, reduced_motion='reduce')
     errors = []
+    # The Vite page loads the full roster as separate modules before the arena.
+    page.add_init_script('performance.setResourceTimingBufferSize(10000)')
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('**/*', lambda route: route.continue_() if urlparse(route.request.url).netloc == urlparse(base).netloc else route.abort())
     try:
         page.goto(f'{base}/scripts/fixtures/rpg-lifecycle.html?lang={lang}&mission={mission}',
                   wait_until='domcontentloaded', timeout=60000)
         page.wait_for_function('window.__rpgAudit?.engine && !window.__rpgAudit.engine.disposed', timeout=60000)
+        page.wait_for_function("""() => {
+          const art = window.__rpgAudit.engine.stage.stageArt;
+          const paths = performance.getEntriesByType('resource').filter(e => e.decodedBodySize > 0)
+            .map(entry => new URL(entry.name).pathname);
+          return paths.includes(art) && paths.includes(art.split('/stages/')[0] + '/backdrop.png');
+        }""")
         assert page.evaluate("""() => {
           const e = window.__rpgAudit.engine;
           e.enemyGlobalRecovery = 1000000;
@@ -46,8 +54,14 @@ def play(browser, base, output, mission, viewport, lang, wrong, steps):
               for (const hero of e.heroes) hero.atb = 100;
               e.applyDamage(e.heroes[0], e.enemies.find(enemy => enemy.isWorldBoss), 1000000);
             }""")
-            page.locator('.combat-mission-command').click()
+            command = page.locator('.combat-mission-command')
+            expect(command).to_be_visible()
+            if step == 0:
+                page.screenshot(path=output / f'{mission}-{width}-scene.png')
+            command.click()
             expect(panel).to_be_visible()
+            if mission == 'meridian_grand_clock':
+                expect(panel.get_by_role('timer')).to_be_visible()
             if step == 0:
                 for key in wrong:
                     choices.nth(key).click()

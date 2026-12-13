@@ -1,4 +1,4 @@
-import { createOriginalFinale, finaleHpFloor, finaleSnapshot, isFinaleBoss, matchesFinaleStep } from './originalRpgFinales.js';
+import { advanceFinaleStep, createOriginalFinale, finaleHpFloor, finaleSnapshot, isFinaleBoss } from './originalRpgFinales.js';
 import { clearSourceMechanicsWave17 } from './combat/sourceMechanicsWave17.js';
 import { COMBAT_SOURCE_DEFINITIONS_WAVE17 } from './combat/combatSourceDefinitionsWave17.js';
 import { isJadeGyrodiskProfileWave17, projectJadeGyrodiskOriginWave17 } from './combat/jadeGyrodiskActionWave17.js';
@@ -799,7 +799,12 @@ export class EngineRpg {
     }
     const encounterAction = side === 'enemy' && actor === getRaamBoss(this.raamEncounter, this.enemies)
       ? getRaamEnemyAction(abilityType) : null;
-    const profile = getRpgActionProfile(encounterAction ? { ...actor, [abilityType]: encounterAction } : actor, abilityType, side, this);
+    let profile = getRpgActionProfile(encounterAction ? { ...actor, [abilityType]: encounterAction } : actor, abilityType, side, this);
+    if (side === 'enemy' && abilityType === 'special' && profile && this.originalFinale?.rule.reducesProcession
+      && isFinaleBoss(this.originalFinale, actor)) {
+      const remaining = this.originalFinale.rule.steps.length - this.originalFinale.step;
+      profile = { ...profile, maxTargets: Math.min(profile.maxTargets, remaining) };
+    }
     const eligibleTargets = getRpgEligibleTargets({ actor, profile, allies, opponents });
     return { actor, abilityType, side, profile, eligibleTargets };
   }
@@ -1432,15 +1437,16 @@ export class EngineRpg {
   }
 
   resolveOriginalFinale(step, input, hero = this.getSelectedHero()) {
-    if (!this.getOriginalFinaleState(hero)?.ready || !matchesFinaleStep(this.originalFinale, step, input)) return false;
+    if (!this.getOriginalFinaleState(hero)?.ready) return false;
     const boss = this.enemies.find(enemy => isFinaleBoss(this.originalFinale, enemy));
+    if (!boss || !advanceFinaleStep(this.originalFinale, step, input)) return false;
     hero.atb = 0;
     hero.rpgSpecialVisual = null;
     hero.rpgSpecialDurationTicks = 0;
     hero.state = 'special';
     hero.stateTimer = 30;
     this.faceTarget(hero, boss);
-    const completed = ++this.originalFinale.step;
+    const completed = this.originalFinale.step;
     const total = this.originalFinale.rule.steps.length;
     this.particles.add(boss.x, boss.y - 64, 0, -0.6, '#81ffdd', 18, 65, 'text', `${completed} / ${total}`);
     this.playSfx('portal');
@@ -2119,7 +2125,7 @@ export class EngineRpg {
       if (this.victoryTimer > 120 && !this.completionReported) {
         this.completionReported = true;
         const alive = this.heroes.some(h => h.currentHp > 0);
-        this.onComplete(alive ? 'victory' : 'defeat');
+        this.onComplete(alive && this.originalFinale?.ticks !== 0 ? 'victory' : 'defeat');
       }
       return;
     }
@@ -2248,7 +2254,11 @@ export class EngineRpg {
     // mortal; they are not an additional kill quota or falsely killed here.
     const enemiesAlive = this.piratesCurseEncounter ? !piratesDuelComplete : this.enemies.some(e => e.currentHp > 0);
 
-    if (!heroesAlive) {
+    // The clock starts when the Chronophage arrives. Pauses, targeting wait
+    // and summon cinematics all return above, so only live combat spends time.
+    const finale = this.originalFinale;
+    if (finale?.ticks > 0 && this.enemies.some(enemy => isFinaleBoss(finale, enemy))) finale.ticks--;
+    if (!heroesAlive || finale?.ticks === 0) {
       this.gameOver = true;
       this.clearPendingActions();
       this.targeting = null;
@@ -2324,8 +2334,9 @@ export class EngineRpg {
         }
         if (this.autoBattle && h.atb >= 100 && !h.actionPending) {
           if (this.originalFinale && this.getOriginalFinaleState(h)?.locked) {
-            const { step, rule } = this.originalFinale;
-            this.resolveOriginalFinale(step, rule.steps[step].sequence, h);
+            const { step, rule, fixed } = this.originalFinale;
+            const next = rule.freeOrder ? rule.steps.find(entry => !fixed.includes(entry.sequence[0])) : rule.steps[step];
+            this.resolveOriginalFinale(step, next.sequence, h);
           } else if (this.piratesCurseEncounter?.curseActive) {
             const command = getPiratesCurseNextCommand(this.piratesCurseEncounter);
             if (command) this.triggerPiratesCurseAction(command, h);

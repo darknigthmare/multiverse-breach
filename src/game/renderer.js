@@ -1544,7 +1544,16 @@ function getOpenAiBackdrop(src) {
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
 
-export function getOpenAiBackdropSrc(universe, mode) {
+export function getOpenAiBackdropSrc(universe, mode, stage = null) {
+  // Campaign artwork is keyed by mission. Never let custom or suppressed
+  // arenas supply arbitrary image URLs to either Canvas or the combat shell.
+  if ((mode === 'RPG' || mode === 'Smash') && stage?.mode === mode && stage.universe === universe
+    && stage.originalContent && stage.contentOrigin === 'oc' && !stage.customBattle
+    && !stage.forceBaseArena && !stage.dlcSuppressedArena) {
+    const art = /^\/images\/oc-worlds\/v2\/([a-z0-9_]+)\/stages\/([a-z0-9_]+)\.png$/.exec(stage.stageArt);
+    if (art && stage.contentPackId === 'original-world:' + art[1]
+      && stage.stageKey === art[2] && stage.contentStageId === art[2]) return stage.stageArt;
+  }
   const generated = getGeneratedStageBackdropSrc(universe, mode);
   if (generated) return generated;
   if (mode === 'Combat' || mode === 'Fighter') {
@@ -1556,7 +1565,7 @@ export function getOpenAiBackdropSrc(universe, mode) {
   return OPENAI_BACKDROPS[mode]?.[universe] || null;
 }
 
-function drawOpenAiBackdrop(ctx, src, width, height) {
+function drawOpenAiBackdrop(ctx, src, width, height, campaign = false) {
   const img = getOpenAiBackdrop(src);
   if (!img) return false;
 
@@ -1572,13 +1581,21 @@ function drawOpenAiBackdrop(ctx, src, width, height) {
     sx = (img.naturalWidth - sw) / 2;
   } else if (sourceRatio < targetRatio) {
     sh = img.naturalWidth / targetRatio;
-    sy = (img.naturalHeight - sh) / 2;
+    sy = campaign ? 0 : (img.naturalHeight - sh) / 2;
   }
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+  if (campaign) {
+    // Keep detail on the skyline and separate live actors from the crowd.
+    const shade = ctx.createLinearGradient(0, 0, 0, height);
+    shade.addColorStop(0, 'rgba(5, 9, 22, 0.12)');
+    shade.addColorStop(0.32, 'rgba(5, 9, 22, 0.16)');
+    shade.addColorStop(0.68, 'rgba(5, 9, 22, 0.77)');
+    shade.addColorStop(1, 'rgba(5, 9, 22, 0.91)');
+    ctx.fillStyle = shade;
+  } else ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
   return true;
@@ -1945,8 +1962,12 @@ export function drawUniverseBackground(ctx, universe, width, height, mode, optio
   // freezes the scenery, and re-entering cannot jump a wall-clock animation.
   const elapsedSeconds = Math.max(0, Number(options.elapsedSeconds) || 0);
   const time = options.reducedMotion ? 0 : elapsedSeconds * 30;
-  const backdropPath = getOpenAiBackdropSrc(universe, mode);
-  const drewBackdrop = drawOpenAiBackdrop(ctx, backdropPath, width, height);
+  const art = getOpenAiBackdropSrc(universe, mode, options.stage);
+  // Mission cards can already depict the boss and party. Keep those cards
+  // in the surround and paint the world's panorama behind moving sprites.
+  const campaign = Boolean(art && art === options.stage?.stageArt && art.startsWith('/images/oc-worlds/v2/'));
+  const backdropPath = campaign ? art.replace(/\/stages\/[^/]+$/, '/backdrop.png') : art;
+  const drewBackdrop = drawOpenAiBackdrop(ctx, backdropPath, width, height, campaign);
   const atmosphere = {
     stage: { ...options.stage, universe, mode }, width, height, elapsedSeconds,
     reducedMotion: Boolean(options.reducedMotion), backdropPath: drewBackdrop ? backdropPath : null

@@ -13,6 +13,9 @@ export default function OriginalRpgFinale({ encounter, lang, disabled, onResolve
   };
   return <section className="original-finale" aria-label={title[locale]}>
     <header><strong>{title[locale]}</strong><span>{step} / {total}</span></header>
+    {encounter.seconds != null && <p role="timer">{fr ? 'Temps restant' : 'Time left'} · {encounter.seconds} s
+      {step + 1 < total && (fr ? ` · +${encounter.bonus} s en brisant les ancrages` : ` · +${encounter.bonus} s for breaking the anchors`)}</p>}
+    {encounter.spirits != null && <p>{fr ? 'Ombres de la procession' : 'Shadows in the procession'} · {encounter.spirits}</p>}
     {!locked ? <p>{fr ? `Affaiblis le boss jusqu’à ${encounter.floor} PV pour intervenir.` :
       `Weaken the boss to ${encounter.floor} HP to intervene.`}</p> : <>
       <p>{hint[locale]}</p>

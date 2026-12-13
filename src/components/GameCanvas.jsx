@@ -2266,7 +2266,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       : (lang === 'fr' ? 'RPG: les reliques soutiennent le tempo ATB.' : 'RPG: relics support ATB tempo.');
 
   const backdropSrc = getSourceSceneBackdropArt(resolveSourceScene(arenaStage))?.path
-    || getOpenAiBackdropSrc(arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena ? 'Nexus de Convergence' : arenaStage.universe, stage.mode);
+    || getOpenAiBackdropSrc(arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena ? 'Nexus de Convergence' : arenaStage.universe, stage.mode, arenaStage);
   const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || originalFinale || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
   const targetingPanel = stage.mode === 'RPG' && (
     <RpgTargetingPanel targeting={rpgTargeting} lang={lang} paused={sessionPaused}
@@ -2833,7 +2833,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           </div>
           {standardActions}
           {missionCommandsAvailable && <button type="button" className="combat-mission-command" onClick={() => setActiveDrawer('arsenal')}
-            disabled={sessionPaused}>{originalFinale?.locked ? originalFinale.verb[lang === 'fr' ? 0 : 1]
+            disabled={sessionPaused}>{originalFinale?.seconds != null && `${originalFinale.seconds} s · `}{originalFinale?.locked ? originalFinale.verb[lang === 'fr' ? 0 : 1]
               : lang === 'fr' ? 'ACTIONS DE MISSION / SOUTIEN' : 'MISSION ACTIONS / SUPPORT'} ↗</button>}
         </div>}
         {stage.mode === 'Smash' && <div className="combat-melee-status">

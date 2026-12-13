@@ -2,6 +2,7 @@
 // deliberately keep the selected boss's normal kit and victory rules.
 const encounters = {
   'yomi_no_kage:porte_de_yomi_aux_mille_ombres': {
+    reducesProcession: true,
     title: ['Les trois sceaux de Yomi', 'The three seals of Yomi'],
     verb: ['Tracer le sceau', 'Trace the seal'],
     options: [['Nom', 'Name'], ['Ombre', 'Shadow'], ['Souffle', 'Breath']],
@@ -12,6 +13,7 @@ const encounters = {
     ]
   },
   'meridian_clockwork:chronophage_of_the_last_meridian': {
+    initialSeconds: 120, restoredSeconds: 20,
     title: ['Les douze ancrages', 'The twelve anchors'],
     verb: ['Briser quatre ancrages', 'Break four anchors'],
     options: Array.from({ length: 12 }, (_, i) => [String(i + 1), String(i + 1)]),
@@ -22,6 +24,7 @@ const encounters = {
     ]
   },
   'aevum_fracture:moteur_de_l_histoire_unique': {
+    freeOrder: true,
     title: ['Quatre vérités incompatibles', 'Four incompatible truths'],
     verb: ['Conserver les deux versions', 'Preserve both versions'],
     options: [['Le pont a tenu', 'The bridge held'], ['La ville a disparu', 'The city vanished'],
@@ -35,7 +38,9 @@ const encounters = {
 
 export function createOriginalFinale(stage) {
   if (!stage || stage.customBattle || stage.mode !== 'RPG' || !Object.hasOwn(encounters, stage.bossId)) return null;
-  return { bossId: stage.bossId, universe: stage.universe, rule: encounters[stage.bossId], step: 0 };
+  const rule = encounters[stage.bossId];
+  return { bossId: stage.bossId, universe: stage.universe, rule, step: 0, fixed: [],
+    ticks: rule.initialSeconds ? rule.initialSeconds * 60 : null };
 }
 
 export function isFinaleBoss(finale, unit) {
@@ -55,17 +60,30 @@ export function finaleSnapshot(finale, enemies) {
   if (!boss) return null;
   const { step, rule } = finale;
   const floor = finaleHpFloor(finale, boss);
+  const next = rule.freeOrder ? rule.steps.find(entry => !finale.fixed.includes(entry.sequence[0])) : rule.steps[step];
   return {
     title: rule.title, verb: rule.verb, options: rule.options, step, total: rule.steps.length,
-    fixed: rule.steps.slice(0, step).flatMap(entry => entry.sequence),
-    hint: rule.steps[step].hint, length: rule.steps[step].sequence.length,
+    fixed: [...finale.fixed],
+    seconds: finale.ticks === null ? null : Math.ceil(finale.ticks / 60),
+    bonus: rule.restoredSeconds,
+    spirits: rule.reducesProcession ? rule.steps.length - step : null,
+    hint: rule.freeOrder && step === 0
+      ? ['Choisis le pont ou la ville. Garde ses deux destins.', 'Choose the bridge or the city. Keep both of its fates.']
+      : next.hint,
+    length: next.sequence.length,
     floor, locked: boss.currentHp <= floor
   };
 }
 
-export function matchesFinaleStep(finale, step, input) {
-  if (step !== finale?.step || !Array.isArray(input)) return false;
-  const current = finale.rule.steps[step];
-  return Boolean(current && input.length === current.sequence.length
-    && current.sequence.every((key, i) => current.unordered ? input.includes(key) : input[i] === key));
+export function advanceFinaleStep(finale, step, input) {
+  if (!finale || step !== finale.step || !Array.isArray(input)) return false;
+  const { rule, fixed } = finale;
+  const candidates = rule.freeOrder ? rule.steps.filter(entry => !fixed.includes(entry.sequence[0])) : [rule.steps[step]];
+  const match = candidates.find(entry => entry && input.length === entry.sequence.length
+    && entry.sequence.every((key, i) => entry.unordered ? input.includes(key) : input[i] === key));
+  if (!match) return false;
+  fixed.push(...match.sequence);
+  finale.step++;
+  if (rule.restoredSeconds && finale.step < rule.steps.length) finale.ticks += rule.restoredSeconds * 60;
+  return true;
 }

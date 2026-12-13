@@ -7,7 +7,7 @@ import { getExpandedStages } from '../src/game/expandedUniverses.js';
 import { HEROES_DB } from '../src/game/heroes.js';
 import { getOriginalCampaignBossSecondary, getOriginalCampaignEnemySecondary } from '../src/game/originalCampaignEnemyActions.js';
 import { ORIGINAL_UNIVERSE_DEFINITIONS } from '../src/game/originalUniverseWave.js';
-import { getRpgActionProfile, getRpgCombatantAbility } from '../src/game/rpgTargeting.js';
+import { getRpgActionProfile, getRpgCombatantAbility, resolveRpgTargets } from '../src/game/rpgTargeting.js';
 import { resolveStageEnemyData } from '../src/game/stageEnemyResolver.js';
 
 const stages = getExpandedStages();
@@ -270,5 +270,70 @@ for (const [worldId, shape] of Object.entries({
       const status = preview.profile.action.statusEffect;
       if (status) assert.equal(unit.statusEffects[status] > 0, included);
     }
+  } finally { engine.dispose(); }
+});
+
+test('the Chronophage spends live battle time, refunds broken anchors and reports exactly one timeout defeat', () => {
+  const { engine, source } = makeBattle(roster.find(({ stage }) => stage.stageKey === 'meridian_grand_clock'), true);
+  const results = [];
+  engine.onComplete = result => results.push(result);
+  try {
+    const hero = engine.heroes[0];
+    hero.atb = 100;
+    source.atb = 0;
+    engine.enemyGlobalRecovery = 3600;
+    assert.equal(engine.getOriginalFinaleState().seconds, 120);
+    engine.paused = true;
+    ticks(engine, 60);
+    engine.paused = false;
+    assert.ok(engine.beginTargeting(hero, 'simple'));
+    ticks(engine, 60);
+    engine.cancelTargeting();
+    assert.equal(engine.getOriginalFinaleState().seconds, 120);
+    ticks(engine, 60);
+    assert.equal(engine.getOriginalFinaleState().seconds, 119);
+    engine.applyDamage(hero, source, 10 ** 7);
+    assert.equal(engine.resolveOriginalFinale(0, [11, 2, 5, 8], hero), true);
+    assert.equal(engine.getOriginalFinaleState().seconds, 139);
+    engine.originalFinale.ticks = 1;
+    ticks(engine, 300);
+    assert.equal(engine.gameOver, true);
+    assert.ok(hero.currentHp > 0);
+    assert.deepEqual(results, ['defeat']);
+  } finally { engine.dispose(); }
+});
+
+test('Yomi seals reduce the maximum number of targets of the next procession', () => {
+  const { engine, source } = makeBattle(roster.find(({ stage }) => stage.stageKey === 'japan_yomi_stair'), true);
+  try {
+    place(engine.heroes[2], 490, 301);
+    engine.enemyGlobalRecovery = 3600;
+    for (const [step, input] of finaleInputs.japan_yomi_stair.entries()) {
+      const context = engine.getActionContext(source, 'special', 'enemy');
+      const selectedTargetIds = engine.chooseDefaultTargets(context);
+      assert.equal(resolveRpgTargets({ ...context, selectedTargetIds }).targets.length, 3 - step);
+      const hero = engine.heroes[step];
+      hero.atb = 100;
+      engine.applyDamage(hero, source, 10 ** 7);
+      assert.equal(engine.resolveOriginalFinale(step, input, hero), true);
+    }
+  } finally { engine.dispose(); }
+});
+
+test('Aevum preserves the chosen city pair first and auto mode can finish with the remaining bridge pair', () => {
+  const { engine, source } = makeBattle(roster.find(({ stage }) => stage.stageKey === 'uchronia_one_history_engine'), true);
+  try {
+    const [first, second] = engine.heroes;
+    first.atb = second.atb = 100;
+    engine.applyDamage(first, source, 10 ** 7);
+    assert.ok(engine.resolveOriginalFinale(0, [3, 1], first));
+    engine.applyDamage(second, source, 10 ** 7);
+    assert.deepEqual(engine.getOriginalFinaleState().fixed, [1, 3]);
+    assert.equal(engine.resolveOriginalFinale(1, [1, 3], second), false);
+    assert.equal(second.atb, 100);
+    engine.autoBattle = true;
+    engine.update();
+    assert.deepEqual(engine.originalFinale.fixed, [1, 3, 0, 2]);
+    assert.equal(source.currentHp, 0);
   } finally { engine.dispose(); }
 });

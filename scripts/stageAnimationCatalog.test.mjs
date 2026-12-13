@@ -362,3 +362,42 @@ test('the battle background entrypoint actually dispatches the selected scene me
   assert.equal(profile.sceneAnimation.id, 'ff7-reactor-mako-circulation');
   assert.equal(profile.renderingKind, 'static-backdrop-compositing-and-authored-mechanism');
 });
+
+test('original RPG and Melee use the 40 mission paintings without inheriting art from a different arena', async () => {
+  register('./sourceSceneTestLoader.mjs', import.meta.url);
+  const { getExpandedStages } = await import('../src/game/expandedUniverses.js');
+  const { getOpenAiBackdropSrc, drawUniverseBackground } = await import('../src/game/renderer.js');
+  const missions = getExpandedStages().filter(stage => stage.contentPackId?.startsWith('original-world:')
+    && ['Smash', 'RPG'].includes(stage.mode));
+  assert.equal(missions.length, 40);
+  assert.equal(new Set(missions.map(stage => stage.stageArt)).size, 40);
+  const OriginalImage = globalThis.Image;
+  globalThis.Image = class {
+    complete = true;
+    naturalWidth = 1672;
+    naturalHeight = 941;
+  };
+  try {
+    for (const stage of missions) {
+      const { universe, mode, stageArt } = stage;
+      assert.equal(getOpenAiBackdropSrc(universe, mode, stage), stageArt, stage.stageKey);
+      for (const override of [{ forceBaseArena: true }, { dlcSuppressedArena: true }, { customBattle: {} },
+        { contentPackId: 'original-world:other' }, { stageKey: 'other' }, { contentStageId: 'other' },
+        { stageArt: 'https://example.org/untrusted.png' }]) {
+        assert.equal(getOpenAiBackdropSrc(universe, mode, { ...stage, ...override }), getOpenAiBackdropSrc(universe, mode));
+      }
+      const { ctx, operations } = context();
+      ctx.createLinearGradient = () => ({ addColorStop() {} });
+      assert.equal(drawUniverseBackground(ctx, universe, 1040, 460, mode, { stage, reducedMotion: true }), true);
+      const [, src, sx, sy, sw, sh, dx, dy, dw, dh] = operations.find(op => op[0] === 'drawImage');
+      assert.equal(src, stageArt.replace(/\/stages\/[^/]+$/, '/backdrop.png'));
+      assert.equal(sy, 0, 'the panorama retains the skyline');
+      assert.deepEqual([dx, dy, dw, dh], [0, 0, 1040, 460]);
+      assert.ok(sx >= 0 && sy >= 0 && sx + sw <= 1672 && sy + sh <= 941);
+      assert.ok(Math.abs(sw / sh - dw / dh) < 0.00001, 'cover must preserve proportions');
+    }
+  } finally {
+    if (OriginalImage === undefined) delete globalThis.Image;
+    else globalThis.Image = OriginalImage;
+  }
+});
