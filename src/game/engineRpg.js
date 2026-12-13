@@ -1,3 +1,4 @@
+import { createOriginalFinale, finaleHpFloor, finaleSnapshot, isFinaleBoss, matchesFinaleStep } from './originalRpgFinales.js';
 import { clearSourceMechanicsWave17 } from './combat/sourceMechanicsWave17.js';
 import { COMBAT_SOURCE_DEFINITIONS_WAVE17 } from './combat/combatSourceDefinitionsWave17.js';
 import { isJadeGyrodiskProfileWave17, projectJadeGyrodiskOriginWave17 } from './combat/jadeGyrodiskActionWave17.js';
@@ -89,6 +90,7 @@ export class EngineRpg {
     this.playSfx = playSfx;
     this.onComplete = onComplete;
     this.stage = stage;
+    this.originalFinale = createOriginalFinale(stage);
     this.raamEncounter = createRaamEncounter(stage);
     this.piratesCurseEncounter = createPiratesCurseEncounter(stage);
     this.levelProfile = getRecentUniverseLevelProfile(stage.universe);
@@ -913,7 +915,7 @@ export class EngineRpg {
 
   chooseDefaultTargets(context) {
     const { profile, eligibleTargets } = context;
-    if (!profile || !eligibleTargets.length || profile.shape === 'group') return [];
+    if (!profile || !eligibleTargets.length || profile.shape === 'group' || profile.delivery === 'radial') return [];
     const sorted = [...eligibleTargets];
     if (profile.effect === 'heal') {
       // Prioritize allies who can actually receive healing. Radiation limits
@@ -924,6 +926,21 @@ export class EngineRpg {
         return Math.max(0, cap - (Number.isFinite(unit.currentHp) ? unit.currentHp : 0));
       };
       sorted.sort((a, b) => recoverable(b) - recoverable(a));
+    }
+    if (['area', 'line', 'cone'].includes(profile.shape) && sorted.length > 1) {
+      // Preview and CPU use the real resolver, including authored target caps.
+      // Keep the existing priority order on ties. No random draws or casts.
+      let best = null, bestCount = 0;
+      for (const unit of sorted) {
+        const ids = [rpgUnitId(unit)];
+        const result = resolveRpgTargets({ ...context, selectedTargetIds: ids });
+        if (result.valid && result.targets.length > bestCount) {
+          best = ids;
+          bestCount = result.targets.length;
+          if (bestCount >= Math.min(sorted.length, profile.maxTargets)) break;
+        }
+      }
+      if (best) return best;
     }
     return sorted.slice(0, profile.shape === 'multi' ? profile.maxTargets : 1).map(rpgUnitId);
   }
@@ -961,6 +978,10 @@ export class EngineRpg {
     const amount = (actor.stats?.atk ?? actor.atk ?? 8) * profile.multiplier;
     const damageMultiplier = (actor.rpgBuffTicks > 0 ? actor.rpgBuffMultiplier : 1) * getCombatEventDamageMultiplier(actor);
     const estimates = resolved.targets.map(unit => {
+      const floor = finaleHpFloor(this.originalFinale, unit);
+      if (profile.effect === 'damage' && floor && unit.currentHp <= floor) {
+        return { id: rpgUnitId(unit), effect: profile.effect, amount: 0, min: 0, max: 0, blockedByFinale: true };
+      }
       const raam = getRaamBoss(this.raamEncounter, this.enemies);
       if (profile.effect === 'damage' && (isPiratesCurseProtected(this.piratesCurseEncounter, unit, this.enemies)
         || isPiratesCursedHero(this.piratesCurseEncounter, unit, this.heroes))) {
@@ -982,9 +1003,18 @@ export class EngineRpg {
       else value = 0;
       return { id: rpgUnitId(unit), effect: profile.effect, cleansedStatuses: getRpgCleansableStatuses(unit, profile.cleanses), amount: Math.round(value), min: profile.effect === 'damage' ? calculateRpgDamage(unit, previewDamage, 0.9, true, damageSource) : Math.round(value), max: profile.effect === 'damage' ? calculateRpgDamage(unit, previewDamage, 1.1, true, damageSource) : Math.round(value) };
     });
+    if (this.originalFinale && profile.effect === 'damage') {
+      for (const [i, target] of resolved.targets.entries()) {
+        const floor = finaleHpFloor(this.originalFinale, target);
+        if (!floor) continue;
+        for (const key of ['min', 'max', 'amount']) {
+          estimates[i][key] = Math.min(estimates[i][key], Math.max(0, target.currentHp - floor));
+        }
+      }
+    }
     return {
       side, actorId: rpgUnitId(actor), actorName: actor.name, abilityType,
-      abilityName: profile.name, profile,
+      abilityName: profile.name, profile, zone: resolved.zone,
       summon: abilityType === 'summon' ? this.getSummonState(actor, side) : null,
       effect: profile.effect, delivery: profile.delivery, shape: profile.shape, maxTargets: profile.maxTargets,
       eligibleTargets: context.eligibleTargets.map(unit => ({
@@ -1017,12 +1047,15 @@ export class EngineRpg {
     if (!this.targeting) return false;
     const context = this.getActionContext(this.targeting.actor, this.targeting.abilityType, this.targeting.side);
     if (!context.eligibleTargets.some(unit => rpgUnitId(unit) === id)) return false;
-    if (context.profile.shape === 'group') return true;
+    if (context.profile.shape === 'group' || context.profile.delivery === 'radial') return true;
     if (context.profile.shape !== 'multi') this.targeting.selectedTargetIds = [id];
     else {
-      const ids = this.targeting.selectedTargetIds;
+      // In active time a KO, movement or a completed heal can invalidate a
+      // full selection. Drop stale IDs only on a new manual choice.
+      const eligible = new Set(context.eligibleTargets.map(rpgUnitId));
+      const ids = this.targeting.selectedTargetIds.filter(entry => eligible.has(entry));
       if (ids.includes(id)) {
-        if (toggle) this.targeting.selectedTargetIds = ids.filter(entry => entry !== id);
+        this.targeting.selectedTargetIds = toggle ? ids.filter(entry => entry !== id) : ids;
       } else if (ids.length < context.profile.maxTargets) this.targeting.selectedTargetIds = [...ids, id];
       else return false;
     }
@@ -1391,6 +1424,38 @@ export class EngineRpg {
     if (scene.tick >= scene.durationTicks) this.finishSummon();
   }
 
+  getOriginalFinaleState(hero = this.getSelectedHero()) {
+    const snapshot = finaleSnapshot(this.originalFinale, this.enemies);
+    if (!snapshot || this.disposed || this.gameOver) return null;
+    return { ...snapshot, ready: snapshot.locked && !this.targeting && this.heroes.includes(hero)
+      && this.canUseAction(hero, 'simple', 'player') };
+  }
+
+  resolveOriginalFinale(step, input, hero = this.getSelectedHero()) {
+    if (!this.getOriginalFinaleState(hero)?.ready || !matchesFinaleStep(this.originalFinale, step, input)) return false;
+    const boss = this.enemies.find(enemy => isFinaleBoss(this.originalFinale, enemy));
+    hero.atb = 0;
+    hero.rpgSpecialVisual = null;
+    hero.rpgSpecialDurationTicks = 0;
+    hero.state = 'special';
+    hero.stateTimer = 30;
+    this.faceTarget(hero, boss);
+    const completed = ++this.originalFinale.step;
+    const total = this.originalFinale.rule.steps.length;
+    this.particles.add(boss.x, boss.y - 64, 0, -0.6, '#81ffdd', 18, 65, 'text', `${completed} / ${total}`);
+    this.playSfx('portal');
+    boss.atb = 0;
+    if (completed === total) {
+      // The final seal ends this enemy's turn. Normal wave completion owns
+      // rewards and the return to the Nexus, including any other survivors.
+      boss.currentHp = 0;
+      boss.state = 'dead';
+      boss.stateTimer = 999;
+      this.cancelActorActions(boss);
+    }
+    return true;
+  }
+
   canUsePiratesCurseAction(hero = this.getSelectedHero()) {
     return !!getPiratesBarbossa(this.piratesCurseEncounter, this.enemies)
       && !!getPiratesCurseNextCommand(this.piratesCurseEncounter)
@@ -1515,6 +1580,15 @@ export class EngineRpg {
   // GameCanvas pickups/events must route through this gate instead of directly
   // subtracting HP: a crossover explosion does not count as a source frag.
   applyEncounterDamage(target, amount, context = {}) {
+    const floor = finaleHpFloor(this.originalFinale, target);
+    if (floor && this.enemies.includes(target)) {
+      if (this.disposed || this.paused || this.gameOver || !Number.isFinite(amount) || amount <= 0 || target.currentHp <= floor) return true;
+      if (context.directDamage) {
+        const damage = context.absorbBattleItemShield ? absorbBattleItemDamage(target, amount) : amount;
+        target.currentHp = Math.max(floor, target.currentHp - damage);
+      } else this.applyDamage(context.attacker || null, target, amount, null, context);
+      return true;
+    }
     if (isPiratesCursedHero(this.piratesCurseEncounter, target, this.heroes)) return true;
     if (isPiratesCursedCombatant(this.piratesCurseEncounter, target, this.enemies)) {
       if (this.disposed || this.paused || this.gameOver || target.currentHp <= 0 || !Number.isFinite(amount) || amount <= 0) return true;
@@ -1879,6 +1953,8 @@ export class EngineRpg {
 
   applyDamage(attacker, defender, baseDmg, statusEffect = null, sourceOptions = {}) {
     if (this.disposed || this.paused || this.gameOver || !defender || !Number.isFinite(defender.currentHp) || defender.currentHp <= 0 || !Number.isFinite(baseDmg) || baseDmg < 0) return 0;
+    const floor = finaleHpFloor(this.originalFinale, defender);
+    if (floor && defender.currentHp <= floor) return 0;
     if (isPiratesCurseProtected(this.piratesCurseEncounter, defender, this.enemies)
       || isPiratesCursedHero(this.piratesCurseEncounter, defender, this.heroes)) {
       this.particles.add(defender.x, defender.y - 55, 0, -0.5, '#efcc76', 10, 35, 'text', this.piratesCurseEncounter.curseActive ? 'AZTEC CURSE' : 'FINAL SHOT');
@@ -1933,7 +2009,8 @@ export class EngineRpg {
       this.particles.add(defender.x,defender.y-45,0,-1.2,'#3498db',11,50,'text','DEF DOWN');
     }
     const mitigatedDmg = absorbBattleItemDamage(defender, splitDmg);
-    const finalDmg = sourceOptions.nonlethal ? Math.min(mitigatedDmg, Math.max(0, defender.currentHp - 1)) : mitigatedDmg;
+    const minimumHp = Math.max(floor, sourceOptions.nonlethal ? 1 : 0);
+    const finalDmg = minimumHp ? Math.min(mitigatedDmg, Math.max(0, defender.currentHp - minimumHp)) : mitigatedDmg;
     const dealtDamage = Math.min(defender.currentHp, finalDmg);
 
     defender.currentHp = Math.max(0, defender.currentHp - finalDmg);
@@ -2047,6 +2124,20 @@ export class EngineRpg {
       return;
     }
 
+    // Keep environmental damage and bypasses from skipping a campaign phase.
+    if (this.originalFinale) {
+      for (const boss of this.enemies) {
+        const floor = finaleHpFloor(this.originalFinale, boss);
+        if (floor && boss.currentHp < floor) {
+          boss.currentHp = floor;
+          if (boss.state === 'dead') {
+            this.cancelActorActions(boss);
+            boss.state = 'idle';
+            boss.stateTimer = 0;
+          }
+        }
+      }
+    }
     // Repair only coin-bound source Jack before delayed callbacks inspect HP.
     repairPiratesCursedHeroes(this.piratesCurseEncounter, this.heroes);
     if(!this.activeSummon)this.advanceRpgGoldenLuteMovementWave17();
@@ -2232,7 +2323,10 @@ export class EngineRpg {
           h.atb = Math.min(100, h.atb + atbRate);
         }
         if (this.autoBattle && h.atb >= 100 && !h.actionPending) {
-          if (this.piratesCurseEncounter?.curseActive) {
+          if (this.originalFinale && this.getOriginalFinaleState(h)?.locked) {
+            const { step, rule } = this.originalFinale;
+            this.resolveOriginalFinale(step, rule.steps[step].sequence, h);
+          } else if (this.piratesCurseEncounter?.curseActive) {
             const command = getPiratesCurseNextCommand(this.piratesCurseEncounter);
             if (command) this.triggerPiratesCurseAction(command, h);
             // Hold a ready turn until the current source-assistant step lands.
@@ -2276,7 +2370,7 @@ export class EngineRpg {
         e.statusEffects.infected--;
         if (e.statusEffects.infected % 60 === 0 && !sourceDamageImmuneWave16(e) && !this.hasRpgUberProtection(e)) {
           if ((e !== raam || !isRaamShieldActive(this.raamEncounter, raam))
-            && !isPiratesCurseProtected(this.piratesCurseEncounter, e, this.enemies)) e.currentHp = Math.max(1, e.currentHp - 3);
+            && !isPiratesCurseProtected(this.piratesCurseEncounter, e, this.enemies)) e.currentHp = Math.max(1, finaleHpFloor(this.originalFinale, e), e.currentHp - 3);
           this.particles.add(e.x, e.y - 12, (Math.random()-0.5)*2, -1, '#2ecc71', 4, 20, 'spark');
         }
       }

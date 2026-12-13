@@ -8,7 +8,7 @@ import { TACTICS_UNIVERSE_BATTLEFIELDS_WAVE16, TACTICS_SOURCE_LOCATION_MATCHERS_
 import { TACTICS_UNIVERSE_BATTLEFIELDS_WAVE17, TACTICS_SOURCE_LOCATION_MATCHERS_WAVE17 } from './tacticsUniverseBattlefieldsWave17.js';
 import { TACTICS_APERTURE_BATTLEFIELD } from './tacticsApertureBattlefield.js';
 import { TACTICS_NEXUS_HIGHGRASS_BATTLEFIELD } from './tacticsNexusHighgrassBattlefield.js';
-import { TACTICS_ORIGINAL_BATTLEFIELDS } from './tacticsOriginalBattlefields.js';
+import { TACTICS_ORIGINAL_BATTLEFIELDS, TACTICS_RELIC_INVESTIGATION } from './tacticsOriginalBattlefields.js';
 
 // Historical wave exports remain bounded; all live selectors use this union.
 export const TACTICS_SOURCE_BATTLEFIELDS = Object.freeze({
@@ -315,7 +315,8 @@ export const TACTICS_BATTLEFIELDS = {
     id: 'boss_overload_zone',
     label: { fr: 'Surcharge de boss', en: 'Boss Overload Zone' },
     objective: 'overload',
-    objectiveTarget: 8,
+    objectiveTarget: 1,
+    objectiveTurnLimit: 8,
     rows: 6,
     cols: 9,
     tags: ['bossArena', 'hazard', 'wide', 'loreArena'],
@@ -336,6 +337,7 @@ export const TACTICS_BATTLEFIELDS = {
   ...TACTICS_VERTICAL_BATTLEFIELDS,
   [TACTICS_NEXUS_HIGHGRASS_BATTLEFIELD.id]: TACTICS_NEXUS_HIGHGRASS_BATTLEFIELD,
   ...TACTICS_ORIGINAL_BATTLEFIELDS,
+  [TACTICS_RELIC_INVESTIGATION.id]: TACTICS_RELIC_INVESTIGATION,
   ...TACTICS_SOURCE_BATTLEFIELDS
 };
 
@@ -464,6 +466,7 @@ export function getTacticsBattlefield(stage = {}) {
   const universeField = getUniverseTacticsBattlefield(stage, { allowDefault: stage.isCustomBattle === true });
   if (stage.forceBaseArena || stage.dlcSuppressedArena) battlefield = TACTICS_BATTLEFIELDS.training_grid;
   else if (stage.tacticsBattlefieldId && TACTICS_BATTLEFIELDS[stage.tacticsBattlefieldId]) battlefield = TACTICS_BATTLEFIELDS[stage.tacticsBattlefieldId];
+  else if (stage.fusionMission?.id === TACTICS_RELIC_INVESTIGATION.source.stageKey && stage.mode === 'Tactics') battlefield = TACTICS_RELIC_INVESTIGATION;
   else if (universeField && Object.hasOwn(TACTICS_ORIGINAL_BATTLEFIELDS, universeField.id)) battlefield = universeField;
   else if (stage.isCustomBattle && universeField) battlefield = universeField;
   else if (stage.finalGameBoss || stage.worldBoss || /final|world boss|singularity/i.test(stage.difficulty || '')) battlefield = TACTICS_BATTLEFIELDS.boss_command_zone;

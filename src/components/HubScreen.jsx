@@ -9,6 +9,9 @@ import { drawMosaicMissionObjectProp, drawMosaicMissionObjectLabel, selectMosaic
 import { drawMosaicMissionCargo } from '../game/mosaicMissionCargo.js';
 import { getMosaicMissionWalkApproach } from '../game/mosaicMissionWalks.js';
 import MosaicCharacterMissions from './MosaicCharacterMissions.jsx';
+import MosaicCityJourneys from './MosaicCityJourneys.jsx';
+import { getMosaicStoryDestinations, getMosaicJourneyLeg, getMosaicJourneyPage, drawMosaicJourney,
+  startMirelleJourney, advanceMirelleJourney, getMirelleJourney, getMirelleJourneyZones } from '../game/mosaicCityJourneys.js';
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
 import MosaicPocketTerminal from './MosaicPocketTerminal.jsx';
@@ -17,8 +20,10 @@ import { createExtinctionProtocolState, activateExtinctionProtocol, tickExtincti
 import { getExtinctionFighterProfile } from '../game/extinctionFighterProfiles.js';
 import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinctionFieldWeapon, getExtinctionFieldWeaponReadout, clearExtinctionFieldEquipment } from '../game/extinctionFieldEquipment.js';
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
+import { getExtinctionEnemyFrame, drawExtinctionEnemy, drawExtinctionPickup } from '../game/extinctionEnemies.js';
+import { drawExtinctionHazardGround, drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
-import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
+import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
 import { getMosaicResidentCatalog, getMosaicResidentView } from '../game/mosaicResidents.js';
 import { beginMosaicResidentDialogue, getMosaicResidentDialogue, getMosaicReconnaissanceLedger } from '../game/mosaicResidentDialogue.js';
@@ -1988,6 +1993,7 @@ function MosaicCityHub({
   const [selectedHeroId, setSelectedHeroId] = useState(null);
   const [currentZone, setCurrentZone] = useState('atrium');
   const [currentDistrict, setCurrentDistrict] = useState(savedLocation?.districtId || 'atrium');
+  const [journeyRequest, setJourneyRequest] = useState(null);
   const nearHeroIdRef = useRef(null);
   const currentZoneRef = useRef('atrium');
   const currentDistrictRef = useRef(savedLocation?.districtId || 'atrium');
@@ -2228,9 +2234,21 @@ function MosaicCityHub({
   const characterMissionCatalog = useMemo(() => getMosaicCharacterMissionCatalog({ district, residents: residentCatalog, exhibits,
     anchor: baseZones.find(zone => zone.action === 'anchor'), unlockedHeroIds: unlockedHeroes
   }), [district, residentCatalog, exhibits, baseZones, unlockedHeroes]);
+  const mirelleJourney = useMemo(() => getMirelleJourney(characterMissions, lang), [characterMissions, lang]);
+  const followingLetter = Boolean(mirelleJourney?.stop);
+  useEffect(() => {
+    if (!followingLetter) return;
+    setWelcomeOpen(false);
+    setGuideAutoDeferred(true);
+  }, [followingLetter]);
+  const storyDestinations = useMemo(() => cityMenuOpen ? getMosaicStoryDestinations({
+    districts, currentDistrict, residents: ownedHeroes, unlockedHeroIds: unlockedHeroes,
+    items: EQUIP_ITEMS_DB, disabled: disabledGearIds, progress: characterMissions, lang
+  }) : [], [cityMenuOpen, districts, currentDistrict, ownedHeroes, unlockedHeroes, disabledGearIds, characterMissions, lang]);
   const zones = useMemo(() => [...baseZones, ...getMosaicExhibitZones(district, exhibitView.items, lang),
+    ...getMirelleJourneyZones(mirelleJourney, district.id, lang),
     ...getMosaicCharacterMissionZones(characterMissions, characterMissionCatalog, lang)
-  ], [baseZones, district, exhibitView.items, lang, characterMissions, characterMissionCatalog]);
+  ], [baseZones, district, exhibitView.items, lang, characterMissions, characterMissionCatalog, mirelleJourney]);
   const missionWorldObjects = useMemo(() => getMosaicCharacterMissionWorldObjects(characterMissions, characterMissionCatalog, zones, lang),
     [characterMissions, characterMissionCatalog, zones, lang]);
   const missionWorldObjectsRef = useRef(missionWorldObjects);
@@ -2419,7 +2437,26 @@ function MosaicCityHub({
     setReconnaissanceTarget(null);
   }, [reconnaissanceTarget, currentDistrict, sessionPaused, runtimeError, cityMenuOpen, zones, characterMissionCatalog, district, lang]);
 
-  const switchDistrict = useCallback((portal) => {
+  // Wait for the selected gallery page and the new room's NPCs to be mounted.
+  // Each subsequent leg must come from a real portal interaction in range.
+  useEffect(() => {
+    if (!journeyRequest) return;
+    setJourneyRequest(null);
+    if (sessionPaused || cityMenuOpen || runtimeError || document.hidden
+      || currentDistrict !== journeyRequest.from || Object.values(stateRef.current.keys).some(Boolean)) return;
+    const leg = getMosaicJourneyLeg(districts, currentDistrict, journeyRequest.to);
+    if (!leg) {
+      setHubLog(lang === 'fr' ? 'Aucun passage ouvert vers ce quartier.' : 'There is no open route to this district.');
+      return;
+    }
+    const { label, ...navigation } = leg;
+    Object.assign(stateRef.current, navigation);
+    setHubLog(lang === 'fr'
+      ? `Vers ${districts[journeyRequest.to].label} · prochain portail : ${label}.`
+      : `To ${districts[journeyRequest.to].label} · next portal: ${label}.`);
+  }, [journeyRequest, sessionPaused, cityMenuOpen, runtimeError, currentDistrict, districts, lang]);
+
+  const switchDistrict = useCallback((portal, journeyTo) => {
     if (sessionPausedRef.current) return;
     const target = districts[portal.target] || districts.atrium;
     const spawn = clampMosaicPosition(portal.spawn || target.spawn, target);
@@ -2436,6 +2473,7 @@ function MosaicCityHub({
     stateRef.current.player.x = spawn.x;
     stateRef.current.player.y = spawn.y;
     stateRef.current.destination = null;
+    stateRef.current.destinationRoute = null;
     stateRef.current.pendingInteraction = null;
     sceneInputsRef.current.clear();
     stateRef.current.keys = {};
@@ -2446,7 +2484,12 @@ function MosaicCityHub({
     setNearZoneId(null);
     setCurrentDistrict(target.id);
     setCurrentZone(target.id);
-    setHubLog(lang === 'fr'
+    if (journeyTo && journeyTo !== target.id) setJourneyRequest({ from: target.id, to: journeyTo });
+    setHubLog(journeyTo === target.id
+      ? (lang === 'fr'
+        ? `Arrivée · ${target.label}. Ouvre le carnet pour choisir la suite.`
+        : `Arrived · ${target.label}. Open the journal to choose your next step.`)
+      : lang === 'fr'
       ? `Transition de portail: ${target.label}. ${target.universe ? 'Salle d univers dediee ouverte dans la Galerie des Trames.' : 'La camera suit ton Ancre dans une zone plus large.'}`
       : `Portal transition: ${target.label}. ${target.universe ? 'Dedicated universe room opened inside the Thread Gallery.' : 'The camera now follows your Anchor through a larger zone.'}`);
     sound.playSfx('special');
@@ -2482,8 +2525,20 @@ function MosaicCityHub({
     state.pendingInteraction = null;
     recordGuide('interact');
     if (interaction.type === 'portal') {
-      switchDistrict(interaction.target);
+      switchDistrict(interaction.target, preferred?.journeyTo);
       return;
+    }
+    if (interaction.target.isGuide || interaction.target.action === 'mirelle-journey') {
+      const progress = characterMissionsRef.current;
+      const next = advanceMirelleJourney(progress, currentDistrictRef.current, interaction);
+      if (next !== progress) {
+        commitCharacterMissions(next);
+        setHubLog(getMirelleJourney(next, lang).text);
+        setTerminalSection('journal');
+        setCityMenuOpen(true);
+        sound.playSfx('confirm');
+        return;
+      }
     }
     const reconnaissanceResult = advanceMosaicReconnaissance(reconnaissanceRef.current, reconnaissanceDossier, interaction, lang);
     if (reconnaissanceResult.changed) commitReconnaissance(reconnaissanceResult.progress);
@@ -3088,6 +3143,7 @@ function MosaicCityHub({
         ctx.arc(miniX + portal.x * sx, miniY + portal.y * sy, 3, 0, Math.PI * 2);
         ctx.fill();
       });
+      drawMosaicJourney(ctx, state, miniX, miniY, sx, sy);
       ctx.fillStyle = '#ffea00';
       ctx.fillRect(miniX + state.player.x * sx - 2, miniY + state.player.y * sy - 2, 4, 4);
 
@@ -3174,6 +3230,37 @@ function MosaicCityHub({
     stateRef.current.keys = {};
     stateRef.current.destination = null;
     stateRef.current.pendingInteraction = null;
+  };
+  const travelToDistrict = id => {
+    if (sessionPausedRef.current || id === currentDistrict || !Object.hasOwn(districts, id)) return;
+    const target = districts[id];
+    if (target.universe) {
+      const page = getMosaicJourneyPage(unlockedUniverses, target.universe);
+      if (page === null) return;
+      setDestinationQuery('');
+      setDestinationPage(page);
+    }
+    clearCityDestination();
+    setJourneyRequest({ from: currentDistrict, to: id });
+    setCityMenuOpen(false);
+  };
+  const startLetter = first => {
+    if (sessionPausedRef.current || currentDistrict !== 'atrium' || !residentGuide) return;
+    const next = startMirelleJourney(characterMissionsRef.current, first);
+    if (next === characterMissionsRef.current) return;
+    commitCharacterMissions(next);
+    setHubLog(getMirelleJourney(next, lang).text);
+  };
+  const visitLetterStop = stop => {
+    if (sessionPausedRef.current || currentDistrict !== stop.districtId) return;
+    const target = getMosaicInteractionTargets({ zones, npcs: stateRef.current.npcs })
+      .find(entry => entry.type === stop.type && entry.id === stop.id);
+    if (!target) return;
+    clearCityDestination();
+    stateRef.current.destinationRoute = null;
+    stateRef.current.destination = clampMosaicPosition(target, district);
+    stateRef.current.pendingInteraction = { type: stop.type, id: stop.id };
+    setCityMenuOpen(false);
   };
   const approachDistrictPortal = universe => {
     if (sessionPausedRef.current || currentDistrict !== 'threads') return;
@@ -3336,8 +3423,14 @@ function MosaicCityHub({
         }} panels={{
           journal: <div ref={expeditionJournalRef} className="mosaic-expedition-entry" tabIndex={-1}
             role="region" aria-label={lang === 'fr' ? 'Carnet d’expédition' : 'Expedition journal'}>
-            <MosaicCharacterMissions missions={characterMissionCatalog} progress={characterMissions} initialMissionId={journalMissionId} heroes={safeHeroes} lang={lang}
-              onAccept={acceptCharacterMission} onApproach={approachCharacterMission} onResolve={resolveCharacterMission} onReplay={replayCharacterMission} />
+            <MosaicCityJourneys lang={lang} journey={mirelleJourney} currentDistrict={currentDistrict} compact={characterMissionCatalog.length > 0}
+              districts={districts} destinations={storyDestinations}
+              canStart={Boolean(residentGuide && characterMissions.mirelleJourney == null)}
+              onStart={startLetter} onVisit={visitLetterStop} onTravel={travelToDistrict} />
+            {(characterMissionCatalog.length > 0 || (!mirelleJourney && !residentGuide && !storyDestinations.length)) && (
+              <MosaicCharacterMissions missions={characterMissionCatalog} progress={characterMissions} initialMissionId={journalMissionId} heroes={safeHeroes} lang={lang}
+                onAccept={acceptCharacterMission} onApproach={approachCharacterMission} onResolve={resolveCharacterMission} onReplay={replayCharacterMission} />
+            )}
           </div>,
           district: <>
             <header className="mosaic-terminal-intro">
@@ -4162,8 +4255,9 @@ function ExtinctionRoyale({
             state.hp = Math.max(0, state.hp - Math.max(0, guarded - absorbed));
           }
         }
-        if (state.t % 110 === 0 && state.zone < 0.55) {
-          state.hp = Math.max(0, state.hp - Math.ceil((0.58 - state.zone) * 12));
+        if (state.t % 110 === 0) {
+          const margin = getExtinctionMargin(state);
+          if (margin?.damage) state.hp = Math.max(0, state.hp - margin.damage);
         }
         if (state.turret > 0 && state.t % 34 === 0) {
           const target = state.enemies
@@ -4244,7 +4338,7 @@ function ExtinctionRoyale({
         ctx.fillRect(index * canvas.width / 3, canvas.height * 0.54, canvas.width / 3 + 2, canvas.height * 0.46);
         ctx.fillStyle = 'rgba(255,255,255,0.12)';
         ctx.font = '11px "Share Tech Mono"';
-        ctx.fillText(String(fragment).toUpperCase().slice(0, 16), index * canvas.width / 3 + 16, canvas.height * 0.6);
+        if (canvas.width > 500) ctx.fillText(String(fragment).toUpperCase().slice(0, 16), index * canvas.width / 3 + 16, canvas.height * 0.6);
       });
       ctx.strokeStyle = 'rgba(255,234,0,0.22)';
       for (let i = -8; i <= 8; i++) {
@@ -4262,66 +4356,34 @@ function ExtinctionRoyale({
         ctx.stroke();
       }
 
-      ctx.strokeStyle = 'rgba(231,76,60,0.72)';
-      ctx.lineWidth = 6;
-      ctx.strokeRect((1 - state.zone) * 140, (1 - state.zone) * 70, canvas.width - (1 - state.zone) * 280, canvas.height - (1 - state.zone) * 140);
-      if (state.zone < 0.62) {
+      const margin = getExtinctionMargin(state);
+      const alert = getExtinctionHazardAlert(state, margin, lang);
+      if (margin?.damage) {
         ctx.fillStyle = `rgba(255,255,255,${Math.min(0.22, (0.64 - state.zone) * 0.5)})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         for (let y = 0; y < canvas.height; y += 9) ctx.fillRect(0, y, canvas.width, 2);
       }
-
-      // Render Glitch Danger Zones
-      (state.glitchZones || [])
-        .map(zone => ({ zone, projection: projectWorld(zone, state) }))
-        .filter(({ projection }) => projection.camZ > 0.25 && Math.abs(projection.aim) < 1.3)
-        .sort((a, b) => b.projection.camZ - a.projection.camZ)
-        .forEach(({ zone, projection }) => {
-          const scale = Math.min(1.4, 1 / projection.camZ);
-          const x = canvas.width / 2 + projection.aim * canvas.width * 0.78;
-          const y = canvas.height * 0.67 + 46 * scale;
-          const rScreen = zone.r * 28 * scale;
-          ctx.save();
-          ctx.strokeStyle = `rgba(231, 76, 60, ${0.45 + Math.sin(state.t * 0.16) * 0.35})`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(x, y, rScreen * 1.5, rScreen * 0.5, 0, 0, TAU);
-          ctx.stroke();
-          ctx.fillStyle = `rgba(231, 76, 60, ${0.12 + Math.sin(state.t * 0.16) * 0.08})`;
-          ctx.beginPath();
-          ctx.ellipse(x, y, rScreen * 1.5, rScreen * 0.5, 0, 0, TAU);
-          ctx.fill();
-          ctx.restore();
-        });
+      drawExtinctionHazardGround(ctx, state, margin, canvas.width, canvas.height, projectWorld);
 
       state.loot
         .filter(item => !item.used)
         .map(item => ({ item, projection: projectWorld(item, state) }))
         .filter(({ projection }) => projection.camZ > 0.25 && Math.abs(projection.aim) < 1.3)
         .sort((a, b) => b.projection.camZ - a.projection.camZ)
-        .forEach(({ item, projection }) => {
-          const scale = Math.min(1.4, 1 / projection.camZ);
-          const x = canvas.width / 2 + projection.aim * canvas.width * 0.78;
-          const y = canvas.height * 0.67 + 46 * scale;
-          ctx.fillStyle = item.color;
-          ctx.fillRect(x - 12 * scale, y - 12 * scale, 24 * scale, 24 * scale);
-          ctx.fillStyle = '#fff';
-          ctx.font = `${Math.max(8, 12 * scale)}px "Share Tech Mono"`;
-          ctx.fillText(item.label || item.type.toUpperCase().slice(0, 3), x - 12 * scale, y - 17 * scale);
-        });
+        .forEach(({ item, projection }) => drawExtinctionPickup(ctx, item, projection, canvas.width, canvas.height));
 
+      // Reserve one nameplate for the nearest silhouette under the reticle.
+      // The emergency arrow owns this space when the player needs to move.
+      let nameplate = null;
       state.enemies
         .filter(enemy => enemy.hp > 0)
         .map(enemy => ({ enemy, projection: projectWorld(enemy, state) }))
-        .filter(({ projection }) => projection.camZ > 0.24 && Math.abs(projection.aim) < 1.45)
         .sort((a, b) => b.projection.camZ - a.projection.camZ)
         .forEach(({ enemy, projection }) => {
-          const scale = Math.min(1.8, 1 / projection.camZ);
-          const x = canvas.width / 2 + projection.aim * canvas.width * 0.78;
-          const y = canvas.height * 0.58 - 28 * scale;
-          const w = 46 * scale;
-          const h = 76 * scale;
+          const frame = getExtinctionEnemyFrame(projection, enemy, canvas.width, canvas.height);
+          if (!frame) return;
+          const { x, y, w, h, scale } = frame;
 
           if (enemy.kind === 'Champion de Trame' && enemy.shieldActive) {
             ctx.save();
@@ -4335,19 +4397,24 @@ function ExtinctionRoyale({
             ctx.restore();
           }
 
-          ctx.fillStyle = enemy.color;
-          ctx.fillRect(x - w * 0.35, y, w * 0.7, h);
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(x - w * 0.18, y + h * 0.16, w * 0.12, h * 0.08);
-          ctx.fillRect(x + w * 0.06, y + h * 0.16, w * 0.12, h * 0.08);
+          drawExtinctionEnemy(ctx, enemy, frame, state.t);
+          const bar = Math.max(12, w);
           ctx.fillStyle = '#111';
-          ctx.fillRect(x - w * 0.4, y - 8, w * 0.8, 4);
+          ctx.fillRect(x - bar / 2, y - 8, bar, 4);
           ctx.fillStyle = enemy.kind === 'Champion de Trame' ? '#ffea00' : '#e74c3c';
-          ctx.fillRect(x - w * 0.4, y - 8, w * 0.8 * Math.max(0, enemy.hp / enemy.maxHp), 4);
-          ctx.fillStyle = '#fff';
-          ctx.font = `${Math.max(7, 10 * scale)}px "Share Tech Mono"`;
-          ctx.fillText(extinctionEnemyLabel(enemy.kind, lang).toUpperCase().slice(0, 18), x - w * 0.42, y - 13);
+          ctx.fillRect(x - bar / 2, y - 8, bar * Math.max(0, enemy.hp / enemy.maxHp), 4);
+          if (!alert && Math.abs(x - canvas.width / 2) <= w / 2 + 8) {
+            nameplate = { text: extinctionEnemyLabel(enemy.kind, lang).toUpperCase(), y: y - 13, scale };
+          }
         });
+      if (nameplate) {
+        ctx.save();
+        ctx.font = `bold ${Math.max(10, nameplate.scale * 10)}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff';
+        ctx.fillText(nameplate.text, canvas.width / 2, Math.min(nameplate.y, canvas.height / 2 - 25), canvas.width * 0.85);
+        ctx.restore();
+      }
 
       drawExtinctionAimReticle(ctx, state, canvas.width, canvas.height, lang);
 
@@ -4372,6 +4439,7 @@ function ExtinctionRoyale({
       const radY = radar?.y ?? 104;
       const radR = radar?.radius ?? 42;
       ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = 'rgba(1, 10, 8, 0.72)';
       ctx.beginPath();
       ctx.arc(radX, radY, radR, 0, TAU);
@@ -4393,6 +4461,7 @@ function ExtinctionRoyale({
       ctx.arc(radX, radY, radR * 0.5, 0, TAU);
       ctx.stroke();
 
+      drawExtinctionHazardRadar(ctx, state, margin, { x: radX, y: radY, radius: radR });
       state.enemies.forEach(enemy => {
         if (enemy.hp <= 0) return;
         const marker = getExtinctionRadarPoint(state, enemy, radR);
@@ -4412,9 +4481,9 @@ function ExtinctionRoyale({
       if (state.fieldOperation?.status === 'return') {
         drawNexusFieldRadarMarker(ctx, state.fieldOperation, state, { x: radX, y: radY, radius: radR });
       }
+      drawExtinctionDirectiveMarkers(ctx, state, canvas.width, canvas.height, projectWorld, { x: radX, y: radY, radius: radR });
       ctx.restore();
 
-      drawExtinctionDirectiveMarkers(ctx, state, canvas.width, canvas.height, projectWorld, { x: radX, y: radY, radius: radR });
       drawExtinctionProtocols(ctx, state, canvas.width, canvas.height, projectWorld, { ownerId: viewmodel.id, image: fpsProjectileRef.current });
       const handFrame = getExtinctionHandFrame(viewmodel, state);
       const sheet = fpsHandsRef.current;
@@ -4443,6 +4512,8 @@ function ExtinctionRoyale({
         if (fpsViewLayoutRef.current) fpsViewLayoutRef.current.placement = heldView?.placement || null;
         ctx.restore();
       }
+      drawExtinctionHazardAlert(ctx, alert,
+        canvas.width, canvas.height, sceneHudRef.current?.unitsPerCssPixel);
       if (state.phase !== 'running') {
         ctx.fillStyle = 'rgba(0,0,0,0.72)';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -4850,6 +4921,9 @@ function ExtinctionRoyale({
         {primaryAim && <p data-fps-aim-details>{primaryAim.name} · {primaryAim.detail}</p>}
         <p>{lang === 'fr' ? 'Le réticule suit l’action tenue : crochets au contact, anneau pour un projectile, coins pour le contrôle et flèches pour un déplacement. Le bouton principal précise la portée ou l’obstacle. Anticipe les mouvements : une ligne de tir ne garantit pas l’impact d’un projectile.' : 'The reticle follows the held action: brackets for contact, a ring for a projectile, corners for control and arrows for movement. The primary button describes reach or the obstacle. Lead movement: a shot line does not guarantee a projectile impact.'}</p>
         {getExtinctionPickupBrief(runSnapshot.weaponType, lang) && <p data-fps-pickup-brief={runSnapshot.weaponType}>{getExtinctionPickupBrief(runSnapshot.weaponType, lang)}</p>}
+        <p>{lang === 'fr'
+          ? 'Marge Blanche · Le cercle jaune annonce la compression. Reste dans le cercle bleu ou sur un objectif actif pour éviter les dégâts de la Marge. Les failles orange explosent à la fin du compte à rebours, même à couvert. La flèche indique la direction de sortie par rapport à ton regard.'
+          : 'White Margin · The yellow ring warns of compression. Stay in the blue circle or on an active field objective to avoid Margin damage. Orange rifts burst when the timer runs out, even inside shelter. The arrow shows the way out relative to your view.'}</p>
         <p>{runSnapshot.statusText}</p>
         <p>{lang === 'fr' ? 'ZQSD/WASD : déplacement. Flèches gauche/droite : tourner. Glisser sur la vue : viser. Toucher la vue ou Espace : tirer. R : recharger. E : récupérer un objet. Maj : capacité de rôle.' : 'WASD: movement. Left/right arrows: turn. Drag the view: aim. Tap the view or Space: fire. R: reload. E: collect an item. Shift: role ability.'}</p>
         <p>{lang === 'fr' ? 'F : secondaire. C : défense. X : ultime chargé. V : ranger l’arme de terrain et reprendre le kit personnel. B : reprendre l’arme rangée avec son chargeur, sa réserve et la recharge restante. Un nouveau ramassage remplace cette arme ; elle reste dans cette partie. T : marquer le Champion dans la variante de chasse. Les repères jaunes au radar indiquent les objectifs ; le haut du radar suit la direction du regard.' : 'F: secondary. C: defense. X: charged ultimate. V: stow the field weapon and restore the personal kit. B: retrieve the stored weapon with its magazine, reserve and remaining reload. A new pickup replaces that weapon; it stays in this run. T: mark the Champion in the hunt variant. Yellow radar markers identify objectives; radar up follows the viewing direction.'}</p>

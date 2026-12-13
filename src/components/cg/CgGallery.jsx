@@ -4,14 +4,13 @@ import useModalDialog from '../collection/useModalDialog.js';
 import { CG_GALLERY_CATALOG } from '../../game/cg/cgRosterCatalog';
 import {
   CG_REVISION_REGISTRY,
-  resolveCgVersions,
-  resolveCurrentCgMedia
+  resolveCgVersions
 } from '../../game/cg/cgRevisions';
 import {
   CG_FAMILIES,
-  filterCgCatalogByRegulation,
-  isCgUnlocked
+  filterCgCatalogByRegulation
 } from '../../game/cg/cgSchema';
+import { cgCharacterSeries, cgSearchText, cgSlot, hasCgArtwork, normalizeCgSearch } from '../../game/cg/cgGallerySelection';
 import './cgGallery.css';
 import './cgImmersion.css';
 
@@ -56,6 +55,10 @@ const getText = (value, lang, fallback = '') => {
   if (typeof value === 'string') return value;
   return value?.[lang] || value?.fr || value?.en || fallback;
 };
+
+// A few delivered titles already include the character prefix in the subtitle.
+const galleryTitle = (entry, lang) => getText(entry.title, lang, getText(entry.characterName, lang, entry.characterId))
+  .replace(/^(.+?) — \1 — /u, '$1 — ');
 
 const uniqueOptions = (entries, key, labelKey, lang) => Array.from(
   new Map(entries.map((entry) => [entry[key], getText(entry[labelKey], lang, entry[key])])).entries()
@@ -106,8 +109,11 @@ export default function CgGallery({
   const closeLightboxRef = useRef(null);
   const familyTabRefs = useRef(new Map());
   const lightboxRef = useRef(null);
-  const lightboxTriggerRef = useRef(null);
+  const activeThumbnailRef = useRef(null);
+  const [seriesOrigin, setSeriesOrigin] = useState(null);
   const [activeFamily, setActiveFamily] = useState('Canon');
+  const [query, setQuery] = useState('');
+  const [availability, setAvailability] = useState('all');
   const [universeFilter, setUniverseFilter] = useState('all');
   const [characterFilter, setCharacterFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -119,7 +125,9 @@ export default function CgGallery({
   const [previewCgId, setPreviewCgId] = useState(null);
   const [fullscreenMessage, setFullscreenMessage] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [artOnly, setArtOnly] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const nativeSize = zoom === null;
   const [selectedRevisionId, setSelectedRevisionId] = useState(null);
   const [comparisonMode, setComparisonMode] = useState(null);
 
@@ -127,21 +135,25 @@ export default function CgGallery({
     unlockedHeroes: Array.isArray(unlockedHeroes) ? unlockedHeroes : []
   }), [unlockedHeroes]);
 
-  const galleryEntries = useMemo(() => catalog.map((entry) => ({
-    definition: entry,
-    publishedAt: revisionRegistry[entry.id]?.at(-1)?.publishedAt || entry.publishedAt,
-    unlocked: isCgUnlocked(entry, progression),
-    media: resolveCurrentCgMedia(entry, progression, revisionRegistry),
-    versions: resolveCgVersions(entry, progression, revisionRegistry)
-  })), [catalog, progression, revisionRegistry]);
+  const galleryEntries = useMemo(() => catalog.map((entry) => {
+    const versions = resolveCgVersions(entry, progression, revisionRegistry);
+    return {
+      definition: entry,
+      publishedAt: revisionRegistry[entry.id]?.at(-1)?.publishedAt || entry.publishedAt,
+      unlocked: versions.length > 0,
+      media: versions[0] || null,
+      versions,
+      searchText: cgSearchText(entry, TYPE_LABELS[entry.type])
+    };
+  }), [catalog, progression, revisionRegistry]);
 
   const universeOptions = useMemo(
     () => uniqueOptions(catalog, 'universeKey', 'universeName', locale),
     [catalog, locale]
   );
   const characterOptions = useMemo(
-    () => uniqueOptions(catalog, 'characterId', 'characterName', locale),
-    [catalog, locale]
+    () => uniqueOptions(catalog.filter(entry => universeFilter === 'all' || entry.universeKey === universeFilter), 'characterId', 'characterName', locale),
+    [catalog, locale, universeFilter]
   );
   const typeOptions = useMemo(() => Array.from(new Set(catalog.map((entry) => entry.type)))
     .map((value) => ({ value, label: getText(TYPE_LABELS[value], locale, value) })), [catalog, locale]);
@@ -150,8 +162,12 @@ export default function CgGallery({
   const publishedAtOptions = useMemo(() => Array.from(new Set(galleryEntries.map((entry) => entry.publishedAt)))
     .sort((left, right) => right.localeCompare(left)), [galleryEntries]);
 
-  const filteredEntries = useMemo(() => galleryEntries.filter(({ definition, publishedAt }) => {
-    if (definition.family !== activeFamily) return false;
+  const searchTerms = useMemo(() => normalizeCgSearch(query).split(' ').filter(Boolean), [query]);
+  const matchingEntries = useMemo(() => galleryEntries.filter(({ definition, publishedAt, unlocked, versions, searchText }) => {
+    if (availability === 'unlocked' && !unlocked) return false;
+    if (availability === 'locked' && unlocked) return false;
+    if (availability === 'variants' && versions.length < 2) return false;
+    if (!searchTerms.every(term => searchText.includes(term))) return false;
     if (universeFilter !== 'all' && definition.universeKey !== universeFilter) return false;
     if (characterFilter !== 'all' && definition.characterId !== characterFilter) return false;
     if (typeFilter !== 'all' && definition.type !== typeFilter) return false;
@@ -160,7 +176,8 @@ export default function CgGallery({
     if (favoritesOnly && !favoriteIds.has(definition.id)) return false;
     return true;
   }), [
-    activeFamily,
+    availability,
+    searchTerms,
     characterFilter,
     favoriteIds,
     favoritesOnly,
@@ -171,14 +188,23 @@ export default function CgGallery({
     universeFilter
   ]);
 
-  const previewRecord = filteredEntries.find(record => record.definition.id === previewCgId)
-    || filteredEntries.find(record => record.unlocked && record.media.imagePath)
+  const byFamily = useMemo(() => Object.fromEntries(CG_FAMILIES.map(family => [
+    family, matchingEntries.filter(record => record.definition.family === family)
+  ])), [matchingEntries]);
+  const filteredEntries = byFamily[activeFamily];
+  const viewableEntries = useMemo(() => filteredEntries.filter(hasCgArtwork), [filteredEntries]);
+  const previewRecord = viewableEntries.find(record => record.definition.id === previewCgId)
+    || viewableEntries[0]
     || filteredEntries[0] || null;
 
   const selectedRecord = selectedCgId
     ? galleryEntries.find(({ definition }) => definition.id === selectedCgId) || null
     : null;
   const selectedCg = selectedRecord?.definition || null;
+  const series = useMemo(() => cgCharacterSeries(galleryEntries, selectedCg), [galleryEntries, selectedCg]);
+  const filmstrip = seriesOrigin ? series : viewableEntries;
+  const filmIndex = filmstrip.findIndex(record => record.definition.id === selectedCgId);
+  const canStep = filmstrip.length > (filmIndex < 0 ? 0 : 1);
   const selectedVersions = selectedRecord?.versions || EMPTY_LIST;
   const currentVersion = selectedVersions[0] || null;
   const selectedVersion = selectedVersions.find(({ revisionId }) => revisionId === selectedRevisionId) || currentVersion;
@@ -188,9 +214,7 @@ export default function CgGallery({
     : selectedVersions[1] || null;
   const baseComparisonRecord = selectedCg?.type === 'characterSolo'
     ? null
-    : galleryEntries.find(({ definition }) => (
-        definition.characterId === selectedCg?.characterId && definition.type === 'characterSolo'
-      )) || null;
+    : series.find(({ definition }) => definition.type === 'characterSolo') || null;
   const baseComparisonCg = baseComparisonRecord?.definition || null;
   const baseComparisonMedia = baseComparisonRecord?.media || null;
   const compareWithPrevious = comparisonMode === 'previous' && Boolean(previousComparisonVersion);
@@ -216,8 +240,19 @@ export default function CgGallery({
   }, [favoriteIds]);
 
   useEffect(() => {
-    if (selectedCgId && !selectedMedia?.imagePath) setSelectedCgId(null);
+    if (selectedCgId && !selectedMedia?.imagePath) {
+      setSelectedCgId(null);
+      setSeriesOrigin(null);
+      setArtOnly(false);
+    }
   }, [selectedCgId, selectedMedia?.imagePath]);
+
+  useEffect(() => {
+    if (activeThumbnailRef.current?.parentElement?.contains(document.activeElement)) {
+      activeThumbnailRef.current.focus({ preventScroll: true });
+    }
+    activeThumbnailRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [selectedCgId, seriesOrigin, artOnly]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -235,11 +270,21 @@ export default function CgGallery({
     onKeyDown: event => {
       if (event.ctrlKey || event.metaKey || event.altKey
         || event.target?.closest?.('input, select, textarea, [contenteditable="true"]')) return;
-      if (event.key === '+' || event.key === '=') {
+      // Keep native scrolling when zoomed and inside the open record.
+      if (zoom === 1 && !event.target?.closest?.('.cg-lightbox__details')
+        && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        event.preventDefault();
+        stepIllustration(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+      if (event.key === '1') {
+        event.preventDefault();
+        setZoom(nativeSize ? 1 : null);
+      }
+      if (!nativeSize && (event.key === '+' || event.key === '=')) {
         event.preventDefault();
         setZoom((current) => clampZoom(current + 0.25));
       }
-      if (event.key === '-') {
+      if (!nativeSize && event.key === '-') {
         event.preventDefault();
         setZoom((current) => clampZoom(current - 0.25));
       }
@@ -259,14 +304,30 @@ export default function CgGallery({
     });
   };
 
-  const openLightbox = (record, trigger) => {
-    if (!record.unlocked || !record.media.imagePath) return;
-    lightboxTriggerRef.current = trigger || null;
+  const openLightbox = (record) => {
+    if (!hasCgArtwork(record)) return;
+    if (!seriesOrigin) setPreviewCgId(record.definition.id);
     setZoom(1);
     setSelectedRevisionId(null);
     setComparisonMode(null);
     setFullscreenMessage('');
     setSelectedCgId(record.definition.id);
+  };
+
+  const stepIllustration = delta => {
+    if (!canStep) return;
+    const index = filmIndex < 0 ? (delta > 0 ? 0 : filmstrip.length - 1)
+      : (filmIndex + delta + filmstrip.length) % filmstrip.length;
+    openLightbox(filmstrip[index]);
+  };
+
+  const toggleSeries = () => {
+    if (seriesOrigin) {
+      openLightbox(viewableEntries.find(record => record.definition.id === seriesOrigin) || viewableEntries[0]);
+      setSeriesOrigin(null);
+    } else {
+      setSeriesOrigin(selectedCgId);
+    }
   };
 
   const handleFamilyKeyDown = (event, family) => {
@@ -289,6 +350,8 @@ export default function CgGallery({
       void Promise.resolve(document.exitFullscreen?.()).catch(() => {});
     }
     setSelectedCgId(null);
+    setSeriesOrigin(null);
+    setArtOnly(false);
     setZoom(1);
     setSelectedRevisionId(null);
     setComparisonMode(null);
@@ -311,6 +374,8 @@ export default function CgGallery({
   };
 
   const resetFilters = () => {
+    setQuery('');
+    setAvailability('all');
     setUniverseFilter('all');
     setCharacterFilter('all');
     setTypeFilter('all');
@@ -360,15 +425,33 @@ export default function CgGallery({
             }}
           >
             {getText(FAMILY_LABELS[family], locale, family)}
+            <small>{byFamily[family].length}</small>
           </button>
         ))}
       </nav>
 
       <details className="cg-gallery__filter-drawer"><summary>{locale === 'fr' ? 'Filtres' : 'Filters'} · {filteredEntries.length} {locale === 'fr' ? 'illustrations' : 'illustrations'}</summary>
       <div className="cg-gallery__filters" aria-label={locale === 'fr' ? 'Filtres de galerie' : 'Gallery filters'}>
+        <label className="cg-gallery__search">
+          <span>{locale === 'fr' ? 'RECHERCHE' : 'SEARCH'}</span>
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+            placeholder={locale === 'fr' ? 'Nom, titre, univers, CG…' : 'Name, title, universe, CG…'} />
+        </label>
+        <label>
+          <span>{locale === 'fr' ? 'ACCÈS' : 'ACCESS'}</span>
+          <select value={availability} onChange={event => setAvailability(event.target.value)}>
+            <option value="all">{locale === 'fr' ? 'Tout' : 'All'}</option>
+            <option value="unlocked">{locale === 'fr' ? 'Déverrouillées' : 'Unlocked'}</option>
+            <option value="locked">{locale === 'fr' ? 'Verrouillées' : 'Locked'}</option>
+            <option value="variants">{locale === 'fr' ? 'Avec variantes antérieures' : 'With previous variants'}</option>
+          </select>
+        </label>
         <label>
           <span>{locale === 'fr' ? 'UNIVERS' : 'UNIVERSE'}</span>
-          <select value={universeFilter} onChange={(event) => setUniverseFilter(event.target.value)}>
+          <select value={universeFilter} onChange={(event) => {
+            setUniverseFilter(event.target.value);
+            setCharacterFilter('all');
+          }}>
             <option value="all">{locale === 'fr' ? 'Tous' : 'All'}</option>
             {universeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
@@ -417,14 +500,30 @@ export default function CgGallery({
 
       <div className="cg-gallery__result-heading" aria-live="polite">
         <strong>{getText(FAMILY_LABELS[activeFamily], locale, activeFamily)}</strong>
-        <span>{filteredEntries.length} {locale === 'fr' ? 'résultat(s)' : 'result(s)'}</span>
+        <span>{viewableEntries.length}/{filteredEntries.length} {locale === 'fr' ? 'accessibles' : 'available'}</span>
       </div>
 
       <div className="cg-gallery__stage">
-        {previewRecord?.unlocked && previewRecord.media.imagePath ? <button type="button" className="cg-gallery__stage-open" onClick={event => openLightbox(previewRecord, event.currentTarget)} aria-label={`${locale === 'fr' ? 'Agrandir' : 'Enlarge'} ${getText(previewRecord.definition.title, locale)}`}>
-          <img src={previewRecord.media.imagePath} alt={getImageAlt(previewRecord.definition, getText(previewRecord.definition.title, locale), locale)} decoding="async" draggable="false" />
-          <span><strong>{getText(previewRecord.definition.title, locale)}</strong><small>{getText(previewRecord.definition.universeName, locale)} · {locale === 'fr' ? 'Agrandir / zoom / comparaison' : 'Enlarge / zoom / compare'}</small></span>
-        </button> : <div className="cg-gallery__stage-empty" role="status"><strong>{locale === 'fr' ? 'Archives de la Trame' : 'Thread archives'}</strong><p>{locale === 'fr' ? 'Choisis une famille ou ajuste les filtres. Les illustrations liées à un héros se révèlent avec sa progression.' : 'Choose a family or adjust the filters. Hero illustrations become available through progression.'}</p></div>}
+        {hasCgArtwork(previewRecord) ? <button type="button" className="cg-gallery__stage-open" onClick={() => openLightbox(previewRecord)} aria-label={`${locale === 'fr' ? 'Agrandir' : 'Enlarge'} ${galleryTitle(previewRecord.definition, locale)}`}>
+          <img src={previewRecord.media.imagePath} alt={getImageAlt(previewRecord.definition, galleryTitle(previewRecord.definition, locale), locale)} decoding="async" draggable="false" />
+          <span>
+            <strong>{galleryTitle(previewRecord.definition, locale)}</strong>
+            <small>{cgSlot(previewRecord.definition.type)} · {getText(previewRecord.definition.universeName, locale)}</small>
+          </span>
+          <b>{locale === 'fr' ? 'Agrandir' : 'Enlarge'} ↗</b>
+        </button> : <div className="cg-gallery__stage-empty" role="status">
+          {filteredEntries.length ? <>
+            <strong>{locale === 'fr' ? 'Archives de la Trame' : 'Thread archives'}</strong>
+            <p>{locale === 'fr' ? 'Déverrouille les héros de cette sélection pour révéler leurs illustrations.' : 'Unlock the heroes in this selection to reveal their illustrations.'}</p>
+          </> : <>
+            <strong>{locale === 'fr' ? 'Aucune CG publiée dans cette vue.' : 'No CG published in this view.'}</strong>
+            {matchingEntries.length ? <button type="button" className="cg-gallery__reset" onClick={() => setActiveFamily(matchingEntries[0].definition.family)}>
+              {locale === 'fr' ? 'Voir les résultats dans' : 'Show results in'} {matchingEntries[0].definition.family}
+            </button> : <button type="button" className="cg-gallery__reset" onClick={resetFilters}>
+              {locale === 'fr' ? 'Réinitialiser les filtres' : 'Reset filters'}
+            </button>}
+          </>}
+        </div>}
       </div>
 
       <div
@@ -437,7 +536,7 @@ export default function CgGallery({
           const entry = record.definition;
           const favorite = favoriteIds.has(entry.id);
           const characterName = getText(entry.characterName, locale, entry.characterId);
-          const title = getText(entry.title, locale, characterName);
+          const title = galleryTitle(entry, locale);
           return (
             <article
               key={entry.id}
@@ -458,7 +557,7 @@ export default function CgGallery({
                   : `${title}, ${locale === 'fr' ? 'verrouillé' : 'locked'}`}
               >
                 <span className="cg-gallery-card__media">
-                  {record.media.thumbnailPath ? (
+                  {record.media?.thumbnailPath ? (
                     <img
                       src={record.media.thumbnailPath}
                       alt={getImageAlt(entry, title, locale)}
@@ -505,13 +604,6 @@ export default function CgGallery({
         })}
       </div>
 
-      {filteredEntries.length === 0 ? (
-        <div className="cg-gallery__empty" role="status">
-          <strong>{locale === 'fr' ? 'Aucune CG publiée dans cette vue.' : 'No CG published in this view.'}</strong>
-          <span>{locale === 'fr' ? 'Les variantes non canoniques restent absentes tant qu’elles ne sont pas validées.' : 'Non-canonical variants remain absent until approved.'}</span>
-        </div>
-      ) : null}
-
       {selectedCg && selectedMedia?.imagePath ? createPortal(
         <div
           ref={lightboxRef}
@@ -522,13 +614,20 @@ export default function CgGallery({
           aria-labelledby="cg-lightbox-title"
           onMouseDown={(event) => event.target === event.currentTarget && closeLightbox()}
         >
-          <section className="cg-lightbox__panel">
+          <section className={`cg-lightbox__panel${artOnly ? ' is-art-only' : ''}`}>
             <header className="cg-lightbox__toolbar">
               <div>
-                <span>{getText(selectedCg.universeName, locale, selectedCg.universeKey)}</span>
-                <strong id="cg-lightbox-title">{getText(selectedCg.title, locale, selectedCg.id)}</strong>
+                <span>{getText(selectedCg.universeName, locale, selectedCg.universeKey)} · {selectedCg.family} · {cgSlot(selectedCg.type)}</span>
+                <strong id="cg-lightbox-title" aria-live="polite">{galleryTitle(selectedCg, locale)}</strong>
               </div>
               <div className="cg-lightbox__controls">
+                {series.length > 1 && (
+                  <button type="button" className="cg-lightbox__series" aria-pressed={Boolean(seriesOrigin)} onClick={toggleSeries}>
+                    {seriesOrigin
+                      ? (locale === 'fr' ? 'RETOUR À LA SÉLECTION' : 'BACK TO SELECTION')
+                      : `${locale === 'fr' ? 'SÉRIE DU PERSONNAGE' : 'CHARACTER SERIES'} · ${series.length}`}
+                  </button>
+                )}
                 {selectedVersions.length > 1 ? (
                   <>
                     <label className="cg-lightbox__version-select">
@@ -570,9 +669,13 @@ export default function CgGallery({
                       : (locale === 'fr' ? 'COMPARER À CG01' : 'COMPARE TO CG01')}
                   </button>
                 ) : null}
-                <button type="button" onClick={() => setZoom((current) => clampZoom(current - 0.25))} disabled={zoom <= 1} aria-label={locale === 'fr' ? 'Réduire le zoom' : 'Zoom out'}>−</button>
-                <button type="button" onClick={() => setZoom(1)} aria-label={locale === 'fr' ? 'Réinitialiser le zoom' : 'Reset zoom'}>{Math.round(zoom * 100)}%</button>
-                <button type="button" onClick={() => setZoom((current) => clampZoom(current + 0.25))} disabled={zoom >= 3} aria-label={locale === 'fr' ? 'Augmenter le zoom' : 'Zoom in'}>+</button>
+                <button type="button" onClick={() => setZoom((current) => clampZoom(current - 0.25))} disabled={nativeSize || zoom <= 1} aria-label={locale === 'fr' ? 'Réduire le zoom' : 'Zoom out'}>−</button>
+                <button type="button" onClick={() => setZoom(1)} aria-label={locale === 'fr' ? 'Réinitialiser le zoom' : 'Reset zoom'}>
+                  {nativeSize ? (locale === 'fr' ? 'Ajuster' : 'Fit') : `${Math.round(zoom * 100)}%`}
+                </button>
+                <button type="button" onClick={() => setZoom((current) => clampZoom(current + 0.25))} disabled={nativeSize || zoom >= 3} aria-label={locale === 'fr' ? 'Augmenter le zoom' : 'Zoom in'}>+</button>
+                <button type="button" onClick={() => setZoom(nativeSize ? 1 : null)} aria-pressed={nativeSize}
+                  aria-label={locale === 'fr' ? 'Taille réelle 1:1' : 'Actual size 1:1'} aria-keyshortcuts="1">1:1</button>
                 <button type="button" onClick={toggleFullscreen} aria-pressed={isFullscreen} data-cg-fullscreen>
                   {isFullscreen
                     ? (locale === 'fr' ? 'QUITTER LE PLEIN ÉCRAN' : 'EXIT FULLSCREEN')
@@ -584,15 +687,15 @@ export default function CgGallery({
             {fullscreenMessage && <p className="cg-fullscreen-message" role="status">{fullscreenMessage}</p>}
 
             <div className="cg-lightbox__layout">
-              <div className={`cg-lightbox__viewport ${compareWithBase || compareWithPrevious ? 'is-comparing' : ''}`}
+              <div className={`cg-lightbox__viewport ${compareWithBase || compareWithPrevious ? 'is-comparing' : ''}${nativeSize ? ' is-native' : ''}`}
                 tabIndex={0} role="region" aria-label={locale === 'fr' ? 'Illustration agrandie, zone défilante' : 'Enlarged artwork, scrollable area'}
-                aria-keyshortcuts="+ - 0">
+                aria-keyshortcuts="+ - 0 1">
                 {(compareWithBase || compareWithPrevious) && comparisonLeftMedia?.imagePath ? (
                   <div className="cg-lightbox__comparison">
                     <figure tabIndex={0} role="region" aria-label={compareWithPrevious ? versionLabel(currentVersion) : 'CG01 / BASE'}>
                       <img
                         src={comparisonLeftMedia.imagePath}
-                        alt={getImageAlt(comparisonLeftCg, `${getText(comparisonLeftCg.title, locale)}${compareWithPrevious ? `, ${versionLabel(currentVersion)}` : ''}`, locale)}
+                        alt={getImageAlt(comparisonLeftCg, `${galleryTitle(comparisonLeftCg, locale)}${compareWithPrevious ? `, ${versionLabel(currentVersion)}` : ''}`, locale)}
                         style={{ '--cg-lightbox-zoom': zoom }}
                         decoding="async"
                         draggable="false"
@@ -602,7 +705,7 @@ export default function CgGallery({
                     <figure tabIndex={0} role="region" aria-label={compareWithPrevious ? versionLabel(previousComparisonVersion) : getText(TYPE_LABELS[selectedCg.type], locale, selectedCg.type)}>
                       <img
                         src={comparisonRightMedia.imagePath}
-                        alt={getImageAlt(selectedCg, `${getText(selectedCg.title, locale)}, ${versionLabel(comparisonRightMedia)}`, locale)}
+                        alt={getImageAlt(selectedCg, `${galleryTitle(selectedCg, locale)}, ${versionLabel(comparisonRightMedia)}`, locale)}
                         style={{ '--cg-lightbox-zoom': zoom }}
                         decoding="async"
                         draggable="false"
@@ -615,7 +718,7 @@ export default function CgGallery({
                 ) : (
                   <img
                     src={selectedMedia.imagePath}
-                    alt={getImageAlt(selectedCg, `${getText(selectedCg.title, locale)}${selectedVersions.length > 1 ? `, ${versionLabel(selectedVersion)}` : ''}`, locale)}
+                    alt={getImageAlt(selectedCg, `${galleryTitle(selectedCg, locale)}${selectedVersions.length > 1 ? `, ${versionLabel(selectedVersion)}` : ''}`, locale)}
                     style={{ '--cg-lightbox-zoom': zoom }}
                     decoding="async"
                     draggable="false"
@@ -623,6 +726,14 @@ export default function CgGallery({
                 )}
               </div>
 
+              <button type="button" className="cg-lightbox__art-only" aria-pressed={artOnly}
+                aria-label={locale === 'fr' ? 'Illustration seule' : 'Artwork only'}
+                title={artOnly ? (locale === 'fr' ? 'Afficher les commandes' : 'Show controls') : (locale === 'fr' ? 'Masquer les commandes' : 'Hide controls')}
+                onClick={() => setArtOnly(current => !current)}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d={artOnly ? 'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6' : 'M3 9V3h6m12 6V3h-6M3 15v6h6m12-6v6h-6'} />
+                </svg>
+              </button>
               <details className="cg-lightbox__details"><summary title={locale === 'fr' ? 'Dossier, crédits et sources' : 'Record, credits and sources'}>
                 <span className="cg-lightbox__details-label">{locale === 'fr' ? 'Dossier, crédits et sources' : 'Record, credits and sources'}</span>
                 <span className="cg-lightbox__details-icon" aria-hidden="true">i</span>
@@ -677,9 +788,25 @@ export default function CgGallery({
                 </div>
               </details>
             </div>
-            <nav className="cg-lightbox__filmstrip" aria-label={locale === 'fr' ? 'Illustrations de la sélection' : 'Illustrations in this selection'}>
-              {filteredEntries.filter(record => record.unlocked && record.media.imagePath).map(record => <button key={record.definition.id} type="button" aria-pressed={record.definition.id === selectedCgId} onClick={() => { setPreviewCgId(record.definition.id); openLightbox(record); }} aria-label={getText(record.definition.title, locale)}><img src={record.media.thumbnailPath || record.media.imagePath} alt="" loading="lazy" /></button>)}
-            </nav>
+            <div className="cg-lightbox__navigation">
+              <button type="button" onClick={() => stepIllustration(-1)} disabled={!canStep}
+                aria-label={locale === 'fr' ? 'Illustration précédente' : 'Previous illustration'} aria-keyshortcuts="ArrowLeft">‹</button>
+              <nav className="cg-lightbox__filmstrip" aria-label={seriesOrigin
+                ? (locale === 'fr' ? 'Série du personnage' : 'Character series')
+                : (locale === 'fr' ? 'Illustrations de la sélection' : 'Illustrations in this selection')}>
+                {filmstrip.map(record => {
+                  const active = record.definition.id === selectedCgId;
+                  return <button key={record.definition.id} type="button" aria-pressed={active}
+                    ref={active ? activeThumbnailRef : null}
+                    onClick={() => openLightbox(record)} aria-label={galleryTitle(record.definition, locale)}>
+                    <img src={record.media.thumbnailPath || record.media.imagePath} alt="" loading="lazy" />
+                    {seriesOrigin && <span>{cgSlot(record.definition.type)}</span>}
+                  </button>;
+                })}
+              </nav>
+              <button type="button" onClick={() => stepIllustration(1)} disabled={!canStep}
+                aria-label={locale === 'fr' ? 'Illustration suivante' : 'Next illustration'} aria-keyshortcuts="ArrowRight">›</button>
+            </div>
           </section>
         </div>, document.body
       ) : null}

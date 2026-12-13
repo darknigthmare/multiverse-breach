@@ -6,7 +6,9 @@ import { EngineFighter } from '../../src/game/engineFighter.js';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { ENEMIES_DB } from '../../src/game/enemies.js';
 import { SIGNATURE_SOURCE_KITS } from '../../src/game/signatureSourceKits.js';
-import { getFighterContactDefinition } from '../../src/game/fighterMeleeSignatures.js';
+import { getFighterOffenseDefinition } from '../../src/game/fighterMeleeSignatures.js';
+import { fighterFlightDelivery } from '../../src/game/fighterSignatureFlights.js';
+import { preparedLegacySignature } from './preparedLegacySignature.mjs';
 import '../../src/index.css';
 import './combatHarness.css';
 const q = new URLSearchParams(location.search);
@@ -17,10 +19,11 @@ const pool = definition?.enemyName ? ENEMIES_DB[definition.universe] : null;
 const enemy = pool && [...(pool.monsters || []), ...(pool.bosses || []), pool.worldBoss]
   .filter(Boolean).find(a => (a.canonicalName || a.name) === definition.enemyName);
 // Synthetic enemy selection exists ONLY in this QA page, not the production roster.
-const source = enemy ? { ...enemy, id: enemy.id || definition.enemyId || id, universe: definition.universe,
+const actor = enemy ? { ...enemy, id: enemy.id || definition.enemyId || id, universe: definition.universe,
   stats: enemy.stats || { hp: enemy.hp || 1000, atk: enemy.atk || 18, def: enemy.def || 10, spd: enemy.spd || 8 } }
   : HEROES_DB.find(a => a.id === id);
-if (!source || !getFighterContactDefinition(source)) throw Error(`Unsupported contact fixture: ${id}`);
+const source = actor && definition && q.get('legacy') === '1' ? preparedLegacySignature(actor, definition) : actor;
+if (!source || !getFighterOffenseDefinition(source)) throw Error(`Unsupported Fighter fixture: ${id}`);
 const reserve = HEROES_DB.find(a => a.id === 'tifa_ff7');
 const heroes = [source, reserve], ids = [source.id, reserve.id];
 const config = { autoStart: true, opponentControl: 'p2', difficulty: 'standard', playerTeamIds: ids, opponentTeamIds: ids };
@@ -46,11 +49,11 @@ audit.prepare = (side, distance = 'near') => {
     guarding: false, crouching: false, vx: 0, vy: 0, y: e.groundY, currentHp: a.maxHp,
     comboWindow: 0, comboStep: 0
   });
-  const a = e.getActive(side), b = e.getOpponent(side), d = getFighterContactDefinition(a);
+  const a = e.getActive(side), b = e.getOpponent(side), d = getFighterOffenseDefinition(a);
   a.x = 350;
   b.x = a.x + (distance === 'far' ? d.range + 50 : distance === 'edge' ? d.range - 8 : Math.max(60, (d.minRange || 0) + 10));
   b.currentHp = b.maxHp = 10000;
-  return { id: d.key, delivery: d.delivery, name: d.name, hits: d.hits, range: d.range, gap: d.hitGapTicks / 60,
+  return { id: d.key, delivery: fighterFlightDelivery(d.key) || d.delivery, name: d.name, hits: d.hits, range: d.range, gap: d.hitGapTicks / 60,
     hp: b.currentHp, score: e.stats[side].damage, storage: JSON.stringify(Object.entries(localStorage)) };
 };
 export default function Harness() {

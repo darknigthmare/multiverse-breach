@@ -178,6 +178,13 @@ for (const shape of ['single', 'multi', 'group', 'area', 'line', 'cone']) test('
     unit.y = unit.homeY = positions[index][1];
   });
   assert.equal(engine.beginTargeting(actor, 'secondary'), true);
+  if (shape === 'cone') {
+    // The second angle now catches all three. Explicitly aiming down the
+    // original center line must still exclude the outlying third enemy.
+    assert.deepEqual(engine.getTargetingState().selectedTargetIds, [id(engine.enemies[1])]);
+    assert.equal(engine.getTargetingState().previewTargetIds.length, 3);
+    assert.ok(engine.selectTarget(id(engine.enemies[0])));
+  }
   const expected = engine.getTargetingState().previewTargetIds;
   assert.equal(expected.length, shape === 'single' ? 1 : shape === 'group' ? 3 : 2);
   const hp = new Map(engine.enemies.map(unit => [id(unit), unit.currentHp]));
@@ -316,4 +323,58 @@ test('RPG auto support eligibility falls back to an attack without spending an u
   assert.equal(actor.cooldown, 0, 'auto consumed a heal cooldown while every ally was full');
   assert.equal(engine.targeting, null, 'auto opened manual UI');
   assert.equal(engine.getActionContext(actor, 'simple').profile.delivery, 'ranged', 'Mirelle bullet was treated as melee');
+});
+
+for (const side of ['player', 'enemy']) test('RPG ' + side + ' proposes the largest area, keeps a manual override and spends only on confirmation', () => {
+  const engine = makeEngine();
+  const [caster] = side === 'player' ? engine.heroes : engine.enemies;
+  const [alone, first, second] = side === 'player' ? engine.enemies : engine.heroes;
+  caster.secondary = { name: 'Echo', dmg: 1, type: 'blast_aoe', rpgProfile: { shape: 'area', radius: 48 } };
+  [alone, first, second].forEach((unit, i) => {
+    unit.x = unit.homeX = [140, 400, 420][i];
+    unit.y = unit.homeY = 210;
+  });
+  const before = costs(caster);
+  assert.ok(engine.beginTargeting(caster, 'secondary', side));
+  const preview = engine.getTargetingState();
+  assert.deepEqual(preview.zone, { shape: 'area', x: 400, y: 210, radius: 48 });
+  assert.deepEqual(preview.previewTargetIds, [id(first), id(second)]);
+  assert.ok(engine.selectTarget(id(alone)));
+  assert.deepEqual(engine.getTargetingState().previewTargetIds, [id(alone)]);
+  assert.deepEqual(costs(caster), before);
+  assert.ok(engine.confirmTargeting());
+  assert.equal(caster.atb, 0);
+  tick(engine);
+  assert.ok(alone.currentHp < alone.maxHp);
+  assert.equal(first.currentHp, first.maxHp);
+  assert.equal(second.currentHp, second.maxHp);
+});
+
+test('RPG capped area prioritizes the selected center even behind nearer roster entries', () => {
+  const engine = makeEngine();
+  const [actor] = engine.heroes;
+  actor.secondary = { name: 'Pulse', type: 'blast_aoe', rpgProfile: { shape: 'area', radius: 100, maxTargets: 2 } };
+  engine.enemies.forEach((unit, i) => { unit.x = 500 + 15 * i; unit.y = 210; });
+  assert.ok(engine.beginTargeting(actor, 'secondary'));
+  engine.selectTarget(id(engine.enemies[2]));
+  assert.deepEqual(engine.getTargetingState().previewTargetIds, [id(engine.enemies[2]), id(engine.enemies[1])]);
+});
+
+test('RPG active selection recovers from a KO without firing, silently retargeting or losing valid selections', () => {
+  const engine = makeEngine();
+  const [actor] = engine.heroes;
+  const [lost, kept, replacement] = engine.enemies;
+  actor.special = { name: 'Link', type: 'bullet', dmg: 1, targetCount: 2 };
+  const before = costs(actor);
+  engine.setTargetingWait(false);
+  assert.ok(engine.beginTargeting(actor, 'special'));
+  lost.currentHp = 0;
+  lost.state = 'dead';
+  assert.equal(engine.confirmTargeting(), false);
+  assert.deepEqual(costs(actor), before);
+  assert.ok(engine.selectTarget(id(replacement)));
+  assert.deepEqual(engine.getTargetingState().previewTargetIds, [id(kept), id(replacement)]);
+  assert.ok(engine.confirmTargeting());
+  tick(engine);
+  assert.ok([kept, replacement].every(unit => unit.currentHp < unit.maxHp));
 });

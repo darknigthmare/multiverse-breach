@@ -101,7 +101,10 @@ for (const encounter of roster) test(`${encounter.boss.name} uses the same secon
     try {
       const profile = engine.getActionContext(source, 'secondary', 'enemy').profile;
       assert.equal(profile.action, secondary);
-      const intended = profile.effect === 'buff' ? [source]
+      // P2 deliberately points at the first hero. The CPU can now angle
+      // these wider cones toward the second hero and reach the third.
+      const wideCone = campaign && profile.shape === 'cone' && profile.coneAngle >= 54;
+      const intended = wideCone ? engine.heroes : profile.effect === 'buff' ? [source]
         : engine.heroes.slice(0, profile.shape === 'single' ? 1 : 2);
       const startingHp = engine.heroes.map(hero => hero.currentHp);
 
@@ -149,4 +152,123 @@ for (const encounter of roster) test(`${encounter.boss.name} uses the same secon
       engine.dispose();
     }
   }
+});
+
+const finaleInputs = {
+  japan_yomi_stair: [[2, 0], [0, 1], [1, 2, 0]],
+  meridian_grand_clock: [[11, 2, 5, 8], [0, 9, 6, 3], [7, 10, 1, 4]],
+  uchronia_one_history_engine: [[2, 0], [1, 3]]
+};
+for (const [stageKey, solutions] of Object.entries(finaleInputs)) {
+  const mission = roster.find(({ stage }) => stage.stageKey === stageKey);
+  test(stageKey + ' requires actual mission commands and pays once, without changing the custom roster', () => {
+    const custom = makeBattle(mission);
+    assert.equal(custom.engine.getOriginalFinaleState(), null);
+    custom.engine.dispose();
+    const { engine, source } = makeBattle(mission, true);
+    const outcomes = [];
+    engine.onComplete = result => outcomes.push(result);
+    try {
+      const hero = engine.heroes[0];
+      for (const [step, solution] of solutions.entries()) {
+        const before = engine.getOriginalFinaleState(hero);
+        assert.ok(before, stageKey);
+        assert.equal(before.step, step);
+        assert.equal(before.locked, false);
+        hero.atb = 100;
+        assert.equal(engine.resolveOriginalFinale(step, solution, hero), false);
+        engine.applyDamage(hero, source, 10 ** 7);
+        assert.equal(source.currentHp, before.floor);
+        assert.equal(engine.applyEncounterDamage(source, 10 ** 7, { directDamage: true }), true);
+        assert.equal(source.currentHp, before.floor);
+        assert.equal(engine.getOriginalFinaleState(hero).locked, true);
+        assert.equal(engine.resolveOriginalFinale(step, solution.map(() => 1), hero), false);
+        engine.paused = true;
+        assert.equal(engine.resolveOriginalFinale(step, solution, hero), false);
+        engine.paused = false;
+        assert.equal(hero.atb, 100);
+        hero.rpgSpecialVisual = { target: source };
+        hero.rpgSpecialDurationTicks = 48;
+        assert.equal(engine.resolveOriginalFinale(step, solution, hero), true);
+        assert.equal(hero.atb, 0);
+        assert.equal(hero.rpgSpecialVisual, null);
+        assert.equal(hero.rpgSpecialDurationTicks, 0);
+        assert.equal(engine.resolveOriginalFinale(step, solution, hero), false);
+        ticks(engine, 35);
+      }
+      assert.equal(source.currentHp, 0);
+      assert.equal(engine.getOriginalFinaleState(), null);
+      ticks(engine, 260);
+      assert.deepEqual(outcomes, ['victory']);
+    } finally { engine.dispose(); }
+  });
+  test(stageKey + ' restores the boss after a direct environmental knockout before the final command', () => {
+    const { engine, source } = makeBattle(mission, true);
+    try {
+      const { floor } = engine.getOriginalFinaleState();
+      Object.assign(source, { currentHp: 0, state: 'dead', stateTimer: 999, atb: 0, actionPending: true });
+      engine.update();
+      assert.equal(source.currentHp, floor);
+      assert.equal(source.state, 'idle');
+      assert.equal(source.actionPending, false);
+      assert.equal(engine.getOriginalFinaleState().locked, true);
+      assert.equal(engine.gameOver, false);
+    } finally { engine.dispose(); }
+  });
+  test(stageKey + ' auto mode finishes each step with a living ready party member', () => {
+    const { engine, source } = makeBattle(mission, true);
+    try {
+      engine.autoBattle = true;
+      for (const [step] of solutions.entries()) {
+        const state = engine.getOriginalFinaleState();
+        assert.equal(state.step, step);
+        engine.applyEncounterDamage(source, source.maxHp * 5, { directDamage: true });
+        const actor = engine.heroes[step % engine.heroes.length];
+        actor.atb = 100;
+        engine.update();
+        assert.equal(actor.atb, 0);
+      }
+      assert.equal(source.currentHp, 0);
+    } finally { engine.dispose(); }
+  });
+}
+
+test('all twenty original RPG boss specials have playable names and retain their source text', () => {
+  const names = new Set();
+  for (const { boss } of roster) {
+    const profile = getRpgActionProfile(boss, 'special', 'enemy');
+    assert.notEqual(profile.name, 'special');
+    assert.equal(profile.action.fr, boss.special.fr);
+    names.add(profile.name);
+    const custom = { name: 'Custom', type: 'melee', dmg: 2 };
+    assert.equal(getRpgCombatantAbility({ ...boss, special: custom }, 'special'), custom);
+    const foreign = { ...boss, sourceUniverse: 'Another world' };
+    if (boss.id.startsWith('aegea_moirai:')) assert.equal(getRpgCombatantAbility(foreign, 'special'), foreign.special);
+  }
+  assert.equal(names.size, roster.length);
+});
+
+for (const [worldId, shape] of Object.entries({
+  aegea_moirai: 'group', nine_realms_last_twilight: 'multi', yomi_no_kage: 'cone',
+  mandate_nine_heavens: 'line', aetherion_seven_laws: 'area', infernum_nine_pits: 'area'
+})) test(worldId + ' boss special lands on the previewed targets only and spends one charge', () => {
+  const { engine, source } = makeBattle(roster.find(({ boss }) => boss.id.startsWith(worldId + ':')));
+  try {
+    source.specialCharge = 100;
+    assert.ok(engine.beginTargeting(source, 'special', 'enemy'));
+    const preview = engine.getTargetingState();
+    assert.equal(preview.shape, shape);
+    assert.ok(preview.valid);
+    assert.ok(engine.confirmTargeting());
+    assert.equal(engine.confirmTargeting(), false);
+    assert.equal(source.specialCharge, 0);
+    assert.equal(source.atb, 0);
+    ticks(engine, 60);
+    for (const unit of engine.heroes) {
+      const included = preview.previewTargetIds.includes(unit.battleId);
+      assert.equal(unit.currentHp < unit.maxHp, included);
+      const status = preview.profile.action.statusEffect;
+      if (status) assert.equal(unit.statusEffects[status] > 0, included);
+    }
+  } finally { engine.dispose(); }
 });

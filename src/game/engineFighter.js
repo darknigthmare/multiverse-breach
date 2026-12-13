@@ -15,7 +15,7 @@ import { getSourceHitSequenceWave16, takeDueSourceHitsWave16, allocateSourceSequ
 import { isValHealingBurstProfile, healingBurstWithinRange } from './combat/combatHealingBurstWave15.js';
 import { isPhaselockProfile, canPhaselockTarget, applyPhaselockControl, isCombatControlled, tickCombatControl, holdCombatControl, drawCombatControl } from './combat/combatControlWave15.js';
 import { COMBAT_SOURCE_DEFINITIONS_WAVE14 } from './combat/combatSourceDefinitionsWave14.js';
-import { prepareFighterMelee as prepareLegacyFighterMelee, getFighterMeleeDefinition as getLegacyFighterMeleeDefinition, createFighterMeleeSignatures, splitFighterMeleeDamage } from './fighterMeleeSignatures.js';
+import { prepareFighterMelee as prepareLegacyFighterMelee, getFighterOffenseDefinition as getLegacyFighterMeleeDefinition, createFighterMeleeSignatures, splitFighterMeleeDamage } from './fighterMeleeSignatures.js';
 import { prepareFighterHealing as prepareLegacyFighterHealing, getFighterHealingDefinition as getLegacyFighterHealingDefinition, createFighterHealing } from './fighterHealing.js';
 import { prepareStockMedic as prepareLegacyStockMedic, getStockMedicDefinition as getLegacyStockMedicDefinition, createFighterMedicSupport } from './stockMedicModes.js';
 import { drawCosmeticAtlasFrame, drawPixelSprite, drawStarfireFighterCast, isStarfireFighterCastAtlasReady } from './renderer';
@@ -656,7 +656,12 @@ export class EngineFighter {
     }
     if (type === 'super' && !this.canUseSuper(side)) return false;
     const melee = type === 'super' && getFighterMeleeDefinition(fighter) ? this.fighterMelee.prepare(fighter) : null;
-    if (melee) specs.super = { ...specs.super, ...melee };
+    if (melee) {
+      // The selected scheduler and the announced identity must refer to the
+      // same version, including an explicitly prepared historical signature.
+      const identity = { ...specs.super.identity, name: fighter.special.name, range: melee.range };
+      specs.super = { ...specs.super, ...melee, identity };
+    }
     const healing = type === 'super' && getFighterHealingDefinition(fighter) ? this.fighterHealing.prepare(fighter) : null;
     if (healing) specs.super = { ...specs.super, base: 0, range: 0, guardDamage: 0, knockback: 0, healing };
     const stockMedic = type === 'super' ? getStockMedicDefinition(fighter, 'Fighter') : null;
@@ -968,6 +973,7 @@ export class EngineFighter {
     if (this.opponentControl === 'p2') this.updateControlledSide('cpu', step);
     else this.updateAi(step);
     this.updateActions(step);
+    this.fighterMelee.advanceFlights(step);
     this.updateProjectiles(step);
     this.resolveSpacing();
     advanceSourceMechanicsWave17(this, [[this.getActive('player')],[this.getActive('cpu')]],step,{groundY:this.groundY,applyLute:(actor,target,contact)=>this.applyHit(actor,target,{base:12,type:'lute-step',color:'#e9c467',range:64,sourceGoldenLuteContactWave17:contact,ignoreDifficulty:true})});
@@ -1102,7 +1108,11 @@ export class EngineFighter {
         this.requestTag('cpu', healthierIndex);
         return;
       }
-      if (this.canUseSuper('cpu') && Math.random() < this.difficulty.aggression * 0.5) {
+      const charged = fighter.meter >= 100 && getFighterMeleeDefinition(fighter);
+      if (charged && distance > charged.range) {
+        // Keep the charge while closing into the signature's launch window.
+        this.aiMove = Math.sign(target.x - fighter.x);
+      } else if (this.canUseSuper('cpu') && Math.random() < this.difficulty.aggression * 0.5) {
         this.tryAction('cpu', 'super');
       } else if (fighter.meter >= 30 && fighter.sourceAmmoRemaining !== 0 && distance > 112 && Math.random() < 0.56) {
         this.tryAction('cpu', 'special');
@@ -2032,6 +2042,7 @@ export class EngineFighter {
     drawBubbleCapturesWave17(ctx,[this.getActive('player'),this.getActive('cpu')]);
     drawMediGunBeamsWave17(ctx,[this.getActive('player'),this.getActive('cpu')],{height:142});
     this.projectiles.forEach(projectile => this.drawProjectile(ctx, projectile));
+    this.fighterMelee.drawFlights(ctx, reducedMotion);
     this.projectileVisualImpacts.forEach(impact => this.drawProjectileImpact(ctx, impact));
     const player = this.getActive('player');
     const cpu = this.getActive('cpu');
@@ -2127,6 +2138,20 @@ export class EngineFighter {
   drawPersonalSuper(ctx, fighter) {
     if(isJadeStaffActionWave17(fighter,fighter.action))return;
     const action = fighter.action;
+    if (action.flight) {
+      // Released effects are drawn from simulation coordinates. The windup
+      // must not paint a second full-screen beam over an evaded projectile.
+      if (action.elapsed >= action.hitAt) return;
+      ctx.save();
+      ctx.strokeStyle = action.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(fighter.x + action.facing * 32, fighter.y - 64,
+        6 + 18 * action.elapsed / action.hitAt, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     if (isStarfireFighterCast(fighter, action)) return;
     const catastrophe = this.getCatastropheSuperVisual(fighter);
     if (catastrophe) {
@@ -2894,7 +2919,17 @@ export class EngineFighter {
     ctx.fillStyle = '#f5f7ff';
     ctx.textAlign = reverse ? 'right' : 'left';
     ctx.font = 'bold 13px "Share Tech Mono", monospace';
-    ctx.fillText(String(fighter.name || fighter.id).slice(0, 28), reverse ? x + width - 10 : x + 10, y + 14);
+    const signature = meterPct === 1 && live(fighter) && getFighterMeleeDefinition(fighter);
+    const opponent = signature && this.getOpponent(fighter.side);
+    const showReach = live(opponent) && positioned(opponent);
+    ctx.fillText(String(fighter.name || fighter.id).slice(0, 28), reverse ? x + width - 10 : x + 10, y + 14, width - (showReach ? 148 : 20));
+    if (showReach) {
+      const distance = Math.ceil(Math.abs(fighter.x - opponent.x));
+      const command = !reverse ? '[R]' : this.opponentControl === 'p2' ? '[O]' : 'CPU';
+      ctx.fillStyle = this.canUseSuper(fighter.side) ? '#ffea00' : '#b8c9d0';
+      ctx.textAlign = reverse ? 'left' : 'right';
+      ctx.fillText(`${command} ${distance} / ${signature.range}`, reverse ? x + 10 : x + width - 10, y + 14, 122);
+    }
     const barX = x + 10;
     const barW = width - 20;
     ctx.fillStyle = 'rgba(255,255,255,0.1)';

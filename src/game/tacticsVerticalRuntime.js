@@ -12,6 +12,7 @@ import { isMaskedFeralSourceLoadoutProfile } from './combat/sourceLoadoutFeralMa
 import { getCharacterAnimationFrame } from './combat/characterAnimationCatalog.js';
 import { getHeroSpriteSheetSrc, getSpriteSheetLayout, getSpriteFrameForLayout } from './spriteAssets.js';
 import { drawTacticsScenery, getTacticsSceneryBounds } from './tacticsEnvironmentRenderer.js';
+import { drawRecoveryMarker } from './tacticsOriginalPresentation.js';
 import { isTacticsPhaselockProfile, getTacticsSourceProfileWave16 } from './tacticsControl.js';
 import { isValHealingBurstProfile } from './combat/combatHealingBurstWave15.js';
 import { applyCombatHealing } from './combatHealing.js';
@@ -563,6 +564,9 @@ export class TacticsVerticalRuntime {
   }
   focusCells(side = 'hero') {
     const e = this.engine;
+    if (e.isRecoveryReady()) {
+      return e.recoveryDelivered ? [] : [cell(this.surface(e.battlefield.recovery.destination))];
+    }
     if (['extract', 'escort'].includes(e.objective)) {
       if (side === 'enemy' && e.objective === 'escort' && living(e.escortUnit)) return [cell(this.surface(e.escortUnit))];
       return (e.battlefield.extractionZone || []).map(ref => this.surface(ref)).filter(Boolean).map(cell);
@@ -649,7 +653,7 @@ export class TacticsVerticalRuntime {
       const onComplete = () => {
         if (e.disposed || e.gameOver || !living(unit) || e.activeUnit !== unit || e.turnSerial !== turn
           || e.interruptedTurn === turn || unit.surfaceId !== surface.id) return;
-        e.applyStartTileEffect(unit);
+        e.applyStartTileEffect(unit, true);
         if (e.gameOver) return;
         if (!living(unit)) { e.endActiveTurn(); return; }
         e.onManualMoveArrival?.({ ...cell(surface), side: e.activeUnitType });
@@ -724,8 +728,18 @@ export class TacticsVerticalRuntime {
     const remaining = Math.max(0, e.movementBudget - e.movementSpent);
     const reachable = this.reachable(unit, remaining);
     const goals = e.getObjectiveFocusCells(side).map(ref => this.surface(ref)).filter(Boolean);
-    let best = reachable[0], bestScore = -Infinity;
-    for (const candidate of reachable) {
+    // A sum of distances to all remaining sites strands the squad between
+    // floors. Commit movement to one reachable site, retaining normal combat
+    // behaviour if all routes are blocked by opponents.
+    let recoveryStep;
+    if (side === 'hero' && e.objective === 'artifact' && e.battlefield.recovery) {
+      const ids = new Set(goals.map(goal => goal.id));
+      const route = this.reachable(unit, Infinity).find(entry => ids.has(entry.surfaceId));
+      const affordable = new Map(reachable.map(entry => [entry.surfaceId, entry]));
+      recoveryStep = route?.path.slice().reverse().map(id => affordable.get(id)).find(Boolean);
+    }
+    let best = recoveryStep || reachable[0], bestScore = -Infinity;
+    for (const candidate of recoveryStep ? [] : reachable) {
       const simulated = { ...unit, gridX: candidate.x, gridY: candidate.y, gridZ: candidate.z, surfaceId: candidate.surfaceId, _tacticsSourceUnit: unit };
       let score = -candidate.cost * 0.15;
       let distance = Infinity;
@@ -748,7 +762,7 @@ export class TacticsVerticalRuntime {
         if (!e.disposed && !e.paused && !e.gameOver && e.activeUnit === unit && e.turnSerial === committedTurn) e.endActiveTurn();
         return;
       }
-      e.applyStartTileEffect(unit);
+      e.applyStartTileEffect(unit, true);
       if (e.gameOver) return;
       if (!living(unit)) { e.endActiveTurn(); return; }
       const shot = targets.filter(target => commitment.accepts(target) && (profile.effect === 'revive' ? !living(target) : living(target)))
@@ -874,13 +888,18 @@ export class TacticsVerticalRuntime {
         if (movement.has(surface.id)) paint('rgba(74,216,156,0.22)');
         if (attacks.has(surface.id)) paint('rgba(255,112,115,0.23)');
         const point = this.position(surface.x, surface.y, surface.id);
+        const recoveryMarker = e.objective === 'artifact' && e.battlefield.recovery
+          && (surface.recoveryIndex || surface.recoveryDestination);
         if (surface.id === this.selectedSurfaceId) {
           e.tracePolygonPath(context, polygon); context.strokeStyle = '#fff3b5'; context.lineWidth = 2.5; context.stroke();
         }
         context.fillStyle = 'rgba(235,247,255,0.62)'; context.font = Math.max(8, Math.round(9 * e.cameraZoom)) + 'px monospace';
         context.fillText(String.fromCharCode(65 + surface.x) + (surface.y + 1), polygon[0].x + 4, polygon[0].y + 11);
         const route = movement.get(surface.id);
-        if (route?.cost) { context.fillStyle = '#c1ffe0'; context.fillText(route.cost + ' PA', point.x - 12, point.y + 7); }
+        if (route?.cost) {
+          context.fillStyle = '#c1ffe0';
+          context.fillText(route.cost + ' PA', point.x - 12, point.y + (recoveryMarker ? 15 : 7));
+        }
         if (previewPath.has(surface.id) && selected?.path.length > 1 && e.actionPhase === 'move') {
           context.save();
           e.tracePolygonPath(context, getSurfacePolygon(surface, this.project));
@@ -892,6 +911,7 @@ export class TacticsVerticalRuntime {
           });
           context.stroke(); context.restore();
         }
+        if (recoveryMarker) drawRecoveryMarker(context, point, surface, objectiveIds.has(surface.id), e.cameraZoom);
       }
     });
     e.drawTurnTimeline(ctx);

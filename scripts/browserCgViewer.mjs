@@ -38,6 +38,25 @@ try {
         assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('multiverse-breach-cg-gallery-favorites-v1'))), ['qa-base', 'qa-absent-dlc']);
         const trigger = page.locator('.cg-gallery__stage-open');
         assert.equal(await page.locator('[data-cg-unlocked="false"] img').count(), 0, 'locked art stays undisclosed');
+        const gallery = page.locator('.cg-gallery');
+        record.galleryBounds = await gallery.evaluate(node => {
+          const bounds = node.getBoundingClientRect();
+          return { width: bounds.width, height: bounds.height, thumbnail: node.querySelector('.cg-gallery-card__media').clientHeight };
+        });
+        assert.ok(record.galleryBounds.width <= viewport.width && record.galleryBounds.height <= viewport.height);
+        assert.ok(record.galleryBounds.thumbnail >= 44, 'metadata leaves space for the illustration');
+        await gallery.locator('.cg-gallery__filter-drawer > summary').click();
+        const search = gallery.getByRole('searchbox');
+        const access = gallery.locator('select').filter({ has: page.locator('option[value="variants"]') });
+        await search.fill('arrivee QA');
+        assert.equal(await gallery.locator('.cg-gallery-card').count(), 1);
+        assert.equal(await gallery.locator('.cg-gallery-card').getAttribute('data-cg-type'), 'introPose');
+        await search.fill('cg01');
+        await access.selectOption('locked');
+        assert.equal(await gallery.locator('img').count(), 0);
+        await access.selectOption('variants');
+        assert.equal(await gallery.locator('.cg-gallery-card').count(), 1);
+        await gallery.locator('.cg-gallery__filter-drawer > summary').click();
         await trigger.click();
         const dialog = page.getByRole('dialog'), reset = page.getByRole('button', { name: lang === 'fr' ? 'Réinitialiser le zoom' : 'Reset zoom', exact: true });
         await dialog.waitFor();
@@ -45,6 +64,49 @@ try {
         await page.waitForFunction(() => [...document.querySelectorAll('.cg-lightbox img')].every(img => img.complete && img.naturalWidth > 0));
         const expected = await page.evaluate(() => window.__cgViewerQA);
         assert.equal(await page.locator('.cg-lightbox__viewport > img').getAttribute('src'), expected.revised);
+        const strip = dialog.locator('.cg-lightbox__filmstrip');
+        const series = dialog.locator('.cg-lightbox__series');
+        assert.equal(await strip.locator('button').count(), 1);
+        await series.click();
+        assert.deepEqual(await strip.locator('span').allTextContents(), ['CG01', 'CG05', 'CG06']);
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await dialog.locator('.cg-lightbox__viewport > img').getAttribute('src'), expected.nexus);
+        await dialog.locator('.cg-lightbox__navigation > button').first().click();
+        assert.equal(await dialog.locator('.cg-lightbox__viewport > img').getAttribute('src'), expected.revised);
+        await page.keyboard.press('ArrowLeft');
+        assert.equal(await dialog.locator('.cg-lightbox__viewport > img').getAttribute('src'), expected.variant);
+        await series.click();
+        assert.equal(await strip.locator('button').count(), 1);
+        assert.equal(await dialog.locator('.cg-lightbox__viewport > img').getAttribute('src'), expected.revised);
+        await page.keyboard.press('Escape');
+        await gallery.locator('.cg-gallery__filter-drawer > summary').click();
+        assert.equal(await access.inputValue(), 'variants');
+        assert.equal(await search.inputValue(), 'cg01');
+        await gallery.locator('.cg-gallery__reset').click();
+        await gallery.locator('.cg-gallery__filter-drawer > summary').click();
+        await trigger.click();
+        await dialog.waitFor();
+        const artOnly = dialog.locator('.cg-lightbox__art-only');
+        const native = dialog.locator('[aria-keyshortcuts="1"]');
+        await native.click();
+        await artOnly.click();
+        assert.ok(await dialog.locator('.cg-lightbox__toolbar').isHidden());
+        assert.ok(await strip.isHidden());
+        const assertNative = async locator => {
+          await page.waitForFunction(() => [...document.querySelectorAll('.cg-lightbox__viewport img')].every(img => img.naturalWidth > 0));
+          assert.ok(await locator.evaluateAll(images => images.every(img => {
+            const rect = img.getBoundingClientRect();
+            const parent = img.parentElement.getBoundingClientRect();
+            return rect.width === img.naturalWidth && rect.height === img.naturalHeight
+              && rect.left >= parent.left && rect.top >= parent.top;
+          })), 'native image retains its original size and top-left corner');
+        };
+        await assertNative(dialog.locator('.cg-lightbox__viewport > img'));
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await dialog.locator('.cg-lightbox__viewport > img').getAttribute('src'), expected.revised);
+        await page.keyboard.press('0');
+        await artOnly.click();
+        assert.ok(await strip.isVisible());
         await page.waitForFunction(() => {
           const frame = document.querySelector('.cg-lightbox__viewport').getBoundingClientRect();
           const art = document.querySelector('.cg-lightbox__viewport > img').getBoundingClientRect();
@@ -75,6 +137,9 @@ try {
         assert.equal(await page.locator('.cg-lightbox__viewport > img').getAttribute('src'), expected.original);
         await page.getByRole('button', { name: lang === 'fr' ? 'COMPARER À LA VARIANTE ANTÉRIEURE' : 'COMPARE TO PREVIOUS VARIANT', exact: true }).click();
         assert.deepEqual(await page.locator('.cg-lightbox__comparison img').evaluateAll(nodes => nodes.map(n => n.src)), [expected.revised, expected.original]);
+        await native.click();
+        await assertNative(dialog.locator('.cg-lightbox__comparison img'));
+        await reset.click();
         await page.locator('.cg-lightbox__filmstrip').getByRole('button', { name: 'QA Variant', exact: true }).click();
         assert.equal(await reset.innerText(), '100%');
         await page.getByRole('button', { name: lang === 'fr' ? 'COMPARER À CG01' : 'COMPARE TO CG01', exact: true }).click();

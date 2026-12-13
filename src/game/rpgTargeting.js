@@ -1,3 +1,4 @@
+import { inRpgFootprint, rpgFootprint } from './rpgFootprint.js';
 import { isMediGunProfileWave17 } from './combat/sourceMechanicsWave17.js';
 import { isSourceBubbleCaptureProfileWave17, isSourceBubbleCaptureTargetEligibleWave17 } from './combat/sourceBubbleCaptureWave17.js';
 // RPG targeting is intentionally pure: preview, manual confirmation and AI all
@@ -8,7 +9,7 @@ import { getEffectiveCombatDefense } from './combatStatPreparation.js';
 import { resolveCombatAbility, resolveUniverseSummon } from './combatIdentity.js';
 import { getNexusActorDesign } from './nexusActorDesigns.js';
 import { resolveOriginalRpgSpecial } from './originalActorDesigns.js';
-import { getOriginalCampaignBossSecondary, getOriginalCampaignEnemySecondary } from './originalCampaignEnemyActions.js';
+import { getOriginalCampaignBossSecondary, getOriginalCampaignBossSpecial, getOriginalCampaignEnemySecondary } from './originalCampaignEnemyActions.js';
 import { isPhaselockProfile, isPhaselockTargetEligible } from './combat/combatControlWave15.js';
 import { isSourceControlProfileWave16 } from './combat/combatControlWave16.js';
 import { canSourceControlTargetWave16, getPossessedSligActionWave16 } from './combat/sourceCombatRuntimeWave16.js';
@@ -44,7 +45,7 @@ export function getRpgCombatantAbility(actor, abilityType) {
   const supplied = actor?.[abilityType];
   if (supplied && (actor.rpgAttacks?.[abilityType] || supplied.rpgProfile || hasCurrentInlineRpgSource(actor))) return supplied;
   if (abilityType === 'special') {
-    const originalSpecial = resolveOriginalRpgSpecial(actor, supplied);
+    const originalSpecial = resolveOriginalRpgSpecial(actor, supplied) || getOriginalCampaignBossSpecial(actor);
     if (originalSpecial) return originalSpecial;
   }
   if (['simple', 'secondary', 'defense', 'special'].includes(abilityType)) {
@@ -171,6 +172,7 @@ export function getRpgActionProfile(actor, abilityType, side = 'player', arena =
 export function getRpgEligibleTargets({ actor, profile, allies, opponents }) {
   if (!actor || !profile) return [];
   const candidates = profile.targetSide === 'self' ? [actor] : profile.targetSide === 'ally' ? allies : opponents;
+  const reach = profile.delivery === 'radial' ? Math.min(profile.range, profile.areaRadius) : profile.range;
   return candidates.filter(unit => {
     if (!unit || !Number.isFinite(unit.currentHp) || !Number.isFinite(unit.maxHp) || unit.maxHp <= 0) return false;
     if (profile.excludeSelf) {
@@ -191,7 +193,7 @@ export function getRpgEligibleTargets({ actor, profile, allies, opponents }) {
     }
     if (profile.effect === 'cleanse' && !getRpgCleansableStatuses(unit, profile.cleanses).length) return false;
     return true;
-  }).filter(unit => Math.hypot(unit.x - actor.x, unit.y - actor.y) <= profile.range + 0.001);
+  }).filter(unit => Math.hypot(unit.x - actor.x, unit.y - actor.y) <= reach + 0.001);
 }
 
 export function resolveRpgTargets({ actor, profile, eligibleTargets, selectedTargetIds = [] }) {
@@ -204,30 +206,26 @@ export function resolveRpgTargets({ actor, profile, eligibleTargets, selectedTar
   if (profile.delivery !== 'radial' && profile.shape !== 'group' && (selected.length < profile.minTargets || selected.length > (profile.shape === 'multi' ? profile.maxTargets : 1))) {
     return { valid: false, reason: 'select-target', targets: [] };
   }
-  let targets;
   const anchor = selected[0];
-  if (profile.delivery === 'radial') targets = eligibleTargets.filter(unit => Math.hypot(unit.x - actor.x, unit.y - actor.y) <= Math.min(profile.range, profile.areaRadius) + .001);
-  else if (profile.shape === 'group') targets = eligibleTargets;
-  else if (profile.shape === 'single' || profile.shape === 'multi') targets = selected;
-  else if (profile.shape === 'area') targets = eligibleTargets.filter(unit => Math.hypot(unit.x - anchor.x, unit.y - anchor.y) <= profile.areaRadius);
-  else {
-    const dx = anchor.x - actor.x;
-    const dy = anchor.y - actor.y;
-    const length = Math.hypot(dx, dy);
-    const ux = length > 0 ? dx / length : actor.facing || 1;
-    const uy = length > 0 ? dy / length : 0;
-    targets = eligibleTargets.filter(unit => {
-      const tx = unit.x - actor.x;
-      const ty = unit.y - actor.y;
-      const along = tx * ux + ty * uy;
-      if (along < 0 || along > profile.range) return false;
-      const across = Math.abs(tx * uy - ty * ux);
-      return profile.shape === 'line' ? across <= profile.lineWidth / 2
-        : Math.atan2(across, along) <= profile.coneAngle * Math.PI / 360;
-    }).sort((a, b) => Math.hypot(a.x - actor.x, a.y - actor.y) - Math.hypot(b.x - actor.x, b.y - actor.y));
-  }
+  const zone = rpgFootprint(actor, profile, anchor);
+  let targets;
+  if (zone) {
+    targets = eligibleTargets.filter(unit => inRpgFootprint(zone, unit));
+    // A bounded area must include the chosen center. A ray still meets
+    // nearer units first, even if the player aimed through them.
+    if (zone.shape !== 'area' || targets.length > profile.maxTargets) {
+      const distance = unit => Math.hypot(unit.x - zone.x, unit.y - zone.y);
+      targets.sort((a, b) => {
+        if (zone.shape === 'area' && profile.delivery !== 'radial') {
+          if (a === anchor) return -1;
+          if (b === anchor) return 1;
+        }
+        return distance(a) - distance(b);
+      });
+    }
+  } else targets = profile.shape === 'group' ? eligibleTargets : selected;
   targets = targets.slice(0, profile.maxTargets);
-  return { valid: targets.length > 0, reason: targets.length ? null : 'no-eligible-target', targets, anchor: anchor || targets[0] };
+  return { valid: targets.length > 0, reason: targets.length ? null : 'no-eligible-target', targets, anchor: anchor || targets[0], zone };
 }
 
 // DEF and active guard are distinct multipliers, each applied exactly once.

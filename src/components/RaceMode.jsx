@@ -237,6 +237,7 @@ export default function RaceMode({
     sessionPausedRef.current = sessionPaused || raceMenuOpen;
     simulationClockRef.current?.reset();
     if (sessionPaused || raceMenuOpen) {
+      engineRef.current?.setInput({}, { cancel: true });
       keyboardStateRef.current.clear();
       keysRef.current = {};
       keyPulseRef.current = {};
@@ -379,6 +380,8 @@ export default function RaceMode({
             grade: engine.player.finished ? engine.getRaceSummary().grade : null,
             objective: engine.getObjectiveStatus(),
             raceState: telemetry.raceState,
+            driftTier: telemetry.driftTier,
+            launchCue: telemetry.launchCue,
             trackFactor: telemetry.trackFactor,
             missingDrivers: engine.renderer3D?.getTelemetry().drivers.filter(driver => driver.status === 'missing').length || 0
           });
@@ -430,6 +433,7 @@ export default function RaceMode({
       event.preventDefault();
     };
     const clearInputs = () => {
+      engine.setInput({}, { cancel: true });
       keyboardStateRef.current.clear();
       keysRef.current = {};
       keyPulseRef.current = {};
@@ -523,6 +527,18 @@ export default function RaceMode({
     setSummary(null);
   };
 
+  const cancelTouch = event => {
+    const touch = touchStateRef.current;
+    const wasDrifting = touch.snapshot().space;
+    touch.release(event.pointerId);
+    // Lost capture also follows a normal pointer-up. Only an interrupted last
+    // owner should void a charged drift; a regular release earns its turbo.
+    if (wasDrifting && !touch.snapshot().space && !keysRef.current.space
+      && !(keyPulseRef.current.space > performance.now()) && engineRef.current) {
+      engineRef.current.cancelDrift(engineRef.current.player);
+    }
+  };
+
   const touchControlProps = key => ({
     onPointerDown: event => {
       if (event.button !== 0 || sessionPausedRef.current || engineRef.current?.finished || !runGuardRef.current?.isActive()) return;
@@ -534,8 +550,8 @@ export default function RaceMode({
       touchStateRef.current.release(event.pointerId);
       if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     },
-    onPointerCancel: event => touchStateRef.current.release(event.pointerId),
-    onLostPointerCapture: event => touchStateRef.current.release(event.pointerId)
+    onPointerCancel: cancelTouch,
+    onLostPointerCapture: cancelTouch
   });
 
   const pulseVirtualKey = (key) => {
@@ -577,7 +593,9 @@ export default function RaceMode({
   const selectedBestTime = career.bestTimes?.[trackId];
 
   const raceSystemPanel = <ImmersiveDrawer open={raceMenuOpen} onClose={closeRaceMenu} lang={lang} title={lang === 'fr' ? 'Garage & carnet de course' : 'Garage & race log'}>
-    <p>{lang === 'fr' ? 'Choisis ton pilote et son kart personnel. Drifte pour charger le turbo, prends les objets sur la piste et franchis les tours face aux adversaires.' : 'Choose your driver and personal kart. Drift to charge a turbo, collect track items and complete laps against rivals.'}</p>
+    <p>{lang === 'fr'
+      ? 'Au signal ACC, accélère et maintiens jusqu’au départ. En virage, maintiens DRIFT dès que tu dépasses 80. Relâche après un, deux ou trois paliers pour déclencher le turbo. Freiner annule la charge.'
+      : 'Press and hold the accelerator at the ACC cue until launch. Above 80, hold DRIFT through turns. Release after one, two or three bars to boost. Braking cancels the charge.'}</p>
     {renderMode === '3d' && <label className="kart-camera-setting">{lang === 'fr' ? 'Caméra' : 'Camera'}
       <select value={cameraMode} onChange={event => setCameraMode(event.target.value)}>
         <option value="chase">{lang === 'fr' ? 'Poursuite 3D' : '3D chase'}</option>
@@ -873,10 +891,10 @@ export default function RaceMode({
               </button>
             </div>
             <div ref={touchControlsRef} className="race-touch-controls">
-              <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('up'); }} {...touchControlProps('up')}>ACC</button>
+              <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('up'); }} {...touchControlProps('up')}>ACC{snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
-              <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT</button>
+              <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT{snapshot.driftTier > 0 && <small> {snapshot.driftTier}/3</small>}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('down'); }} {...touchControlProps('down')}>{lang === 'fr' ? 'FREIN' : 'BRAKE'}</button>
               <button type="button" className="btn-retro" onClick={recoverPlayer}>{lang === 'fr' ? 'REANCRER' : 'RECOVER'}</button>
               {summary && <button type="button" className="btn-retro" onClick={resetRace}>{lang === 'fr' ? 'RELANCER' : 'RESTART'}</button>}

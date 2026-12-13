@@ -1,0 +1,67 @@
+.mosaic-journeys, .mosaic-journeys section {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+  overflow-wrap: anywhere;
+  color: #f0f7f9;
+}
+.mosaic-journeys { margin-block: .75rem; }
+.mosaic-other-districts summary {
+  min-height: 44px;
+  padding: .65rem;
+  box-sizing: border-box;
+  color: #91ffde;
+  font: 500 .9rem/1.5 system-ui, sans-serif;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.mosaic-other-districts summary:focus-visible { outline: 3px solid #ffdc79; outline-offset: -3px; }
+.mosaic-journeys section {
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  border: 1px solid #42666e;
+  border-radius: .5rem;
+  background: #0d202b;
+}
+.mosaic-journeys .mosaic-letter {
+  border-color: #967b48;
+  background: linear-gradient(120deg, #342c1f, #141e28);
+}
+.mosaic-letter-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  color: #f3d58e;
+  font-size: .8rem;
+  letter-spacing: .05em;
+}
+.nexus-play-copy .mosaic-journeys h4, .nexus-play-copy .mosaic-journeys p {
+  margin: 0;
+  font: 600 1rem/1.5 system-ui, sans-serif;
+}
+.nexus-play-copy .mosaic-journeys p { font-size: .9rem; font-weight: 400; color: #d7e4e8; }
+.mosaic-journey-choices {
+  display: grid;
+  gap: .6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.mosaic-journeys button {
+  display: grid;
+  gap: .2rem;
+  padding: .7rem;
+  min-height: 44px;
+  min-width: 0;
+  background: #102f3b;
+  color: #f2fbff;
+  border: 1px solid #73aaa9;
+  border-radius: .25rem;
+  font: 500 .9rem/1.5 system-ui, sans-serif;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  text-align: left;
+}
+.mosaic-journeys .mosaic-letter button { background: #44391f; border-color: #d0af71; }
+.mosaic-journeys button:hover { border-color: #fff4b6; }
+.mosaic-journeys button:focus-visible { outline: 3px solid #ffdc79; outline-offset: 2px; }
+.mosaic-journeys button small { color: #91ffde; font-size: .85rem; }

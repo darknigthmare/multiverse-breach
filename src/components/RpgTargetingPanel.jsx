@@ -10,6 +10,7 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
   possessionCommands = [], sourceStatusActors = [], onPossessedTargeting, onReleasePossession }) {
   const fr = lang === 'fr';
   const locale = fr ? 0 : 1;
+  const fixedGroup = targeting?.delivery === 'radial' || targeting?.shape === 'group';
   const controlling = targeting?.effect === 'control';
   const controlDuration = Number(targeting?.profile?.controlDuration);
   const sourceEffect = getRpgSourceEffectPresentation(targeting, lang);
@@ -39,6 +40,10 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
             <div style={{ fontSize: 12, marginTop: 5 }}>
               {(targeting.delivery === 'radial' ? RADIAL_LABEL : SHAPE_LABELS[targeting.shape])?.[locale]}
               {targeting.shape === 'multi' ? ` (${targeting.selectedTargetIds.length}/${targeting.maxTargets})` : ''}
+              {targeting.zone && <span style={{ color: '#a2ffc3' }}>
+                {' · '}{fr ? 'Cibles dans la zone' : 'Targets in area'} {targeting.previewTargetIds.length}
+                {Number.isFinite(targeting.maxTargets) && `/${targeting.maxTargets}`}
+              </span>}
               {targeting.sourceHits > 1 && <div>
                 {fr ? `${targeting.sourceHits} contacts` : `${targeting.sourceHits} contacts`}
                 {targeting.sourceDistribution === 'random'
@@ -84,8 +89,8 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
               const selected = targeting.selectedTargetIds.includes(target.id);
               const estimate = targeting.estimates?.find(entry => entry.id === target.id);
               return (
-                <button key={target.id} type="button" className="btn-retro" disabled={paused}
-                  aria-pressed={selected || (targeting.shape === 'group' && affected)} onClick={() => onSelect(target.id)}
+                <button key={target.id} type="button" className="btn-retro" disabled={paused || fixedGroup}
+                  aria-pressed={fixedGroup ? affected : selected} onClick={() => onSelect(target.id)}
                   style={{ padding: '8px 10px', textAlign: 'left', borderColor: affected ? (controlling ? '#d0acff' : '#8effbd') : '#53636b', background: affected ? (controlling ? '#332146' : '#184731') : '#17232d' }}>
                   <span>{affected ? '✓ ' : ''}{target.name}</span>
                   <div style={{ fontSize: 10, marginTop: 4 }}>{target.dead ? 'KO' : `${Math.round(target.hp)}/${Math.round(target.maxHp)} HP`}</div>
@@ -93,6 +98,10 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
                     {sourceEffect?.label || EFFECT_LABELS[estimate.effect]?.[locale] || estimate.effect}
                     {(estimate.amount > 0 || estimate.effect === 'damage' && estimate.max > 0) && !sourceEffect?.hideDamageEstimate ? ` ${estimate.min === estimate.max ? estimate.amount : `${estimate.min}–${estimate.max}`}` : ''}
                     {!sourceEffect && estimate.effect === 'control' && Number.isFinite(controlDuration) && controlDuration > 0 ? ` · ${controlDuration.toLocaleString(fr ? 'fr-FR' : 'en-US')} s` : ''}
+                    {estimate.blockedByFinale && <div>{fr ? 'Interviens dans l’arsenal' : 'Use the mission action in the arsenal'}</div>}
+                    {estimate.blockedByKryll && <div>{fr ? 'Bouclier actif' : 'Shield active'}</div>}
+                    {estimate.blockedByAztecCurse && <div>{fr ? 'Malédiction active' : 'Curse active'}</div>}
+                    {estimate.blockedBySourceFinale && <div>{fr ? 'Dénouement en cours' : 'Finale in progress'}</div>}
                     {estimate.blockedByUber && <div>{fr ? 'ÜberCharge : dégâts bloqués.' : 'ÜberCharge: damage blocked.'}</div>}
                     {estimate.cleansedStatuses?.length > 0 && <div>
                       {fr ? 'Purification : ' : 'Cleanse: '}

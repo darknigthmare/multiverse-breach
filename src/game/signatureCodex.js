@@ -2,6 +2,7 @@ import { FIGHTER_SUPPLEMENTAL_RANGED_KEYS, FIGHTER_SUPPLEMENTAL_MELEE_KEYS } fro
 import { FIGHTER_RANGED_SIGNATURE_KEYS } from './fighterRangedSignatures.js';
 import { FIGHTER_MELEE_SIGNATURE_KEYS, getFighterContactDefinition } from './fighterMeleeSignatures.js';
 import { prepareSourceSignature } from './signatureSourceKits.js';
+import { fighterFlightDelivery, getFighterFlightDefinition } from './fighterSignatureFlights.js';
 
 /** Read-only view of the exact battle preparation contract. Never changes a
  * catalog actor, equipment, charge, saved progression or source approval. */
@@ -20,7 +21,8 @@ export function getSignatureCodex(actor) {
     protection: source.protection || null, durationTicks: source.durationTicks || null,
     referenceUrl: safeSignatureReference(source.referenceUrl), note: source.note,
     fidelity: source.fidelity, visualStatus: source.visualStatus,
-    fighterDelivery: getFighterContactDefinition(copy)?.delivery || null,
+    fighterDelivery: getFighterContactDefinition(copy)?.delivery
+      || fighterFlightDelivery(getFighterFlightDefinition(copy)?.key),
     canonicalFidelityApproved: false
   });
 }
@@ -62,6 +64,21 @@ export function synchronizeSignatureText(text, codex) {
   return text.split(codex.legacyName).join(codex.name);
 }
 
+const flightDetails = {
+  disc: ['Le disque touche une fois à l’aller et revient sans infliger de dégâts.',
+    'The disc hits once on the way out and returns harmlessly.'],
+  spirits: ['Les quatre spectres suivent la même cible et doivent la toucher.',
+    'Four spirits seek the same target and must make contact.'],
+  summon: ['L’invocation frappe le cercle marqué après un délai. Sortez de la zone pour l’éviter.',
+    'The summon strikes the marked circle after a delay. Step outside to escape.'],
+  pulse: ['Une onde se propage depuis le lanceur.', 'A wave expands from the caster.'],
+  arc: ['La trajectoire en cloche vise le point de départ de la cible.',
+    'The arc aims at the target’s position at launch.'],
+  seeking: ['Les projectiles peuvent infléchir leur trajectoire pour suivre la cible.',
+    'Projectiles can turn to follow the target.'],
+  flight: ['Les projectiles gardent le cap fixé au départ.', 'Projectiles hold their launch direction.']
+};
+
 export function getSignatureSummary(codex, lang = 'fr') {
   if (!codex) return '';
   const fr = lang === 'fr';
@@ -87,7 +104,11 @@ export function getSignatureSummary(codex, lang = 'fr') {
   const fighterRanged = fighterDelivery === 'ranged' ? (fr
     ? ` Fighter : ${codex.hits} impact(s) à distance sur l’adversaire actif confirmé, jamais les réservistes. Portée ${codex.minRange || 0}–${codex.range} unités de jeu, hauteur et direction revérifiées à chaque impact. Budget total réparti ; garde et esquive conservées. Tirs/faisceaux directs adaptés : pas de projectile autonome, de poursuite ou de dégâts garantis hors portée.`
     : ` Fighter: ${codex.hits} ranged impact(s) against the confirmed active opponent, never reserves. Range ${codex.minRange || 0}–${codex.range} game units, height and direction checked again at each impact. Shared total budget; guarding and evasion remain effective. Adapted direct shots/beams: no autonomous projectile, homing or guaranteed off-range damage.`) : '';
-  return `${prefix} : ${codex.name}. ${stock || healing ? cost.split(' Tactics')[0] : cost}${adaptation}${healing}${fighterMelee}${fighterRanged} ${limit}`;
+  const flight = Object.hasOwn(flightDetails, fighterDelivery) ? flightDetails[fighterDelivery] : null;
+  const fighterFlight = !flight ? '' : fr
+    ? ` Fighter • Portée de lancement de ${codex.range} unités. ${flight[0]} Seul l’adversaire actif au lancement peut être touché.`
+    : ` Fighter • Launch range of ${codex.range} units. ${flight[1]} Only the opponent active at launch can be hit.`;
+  return `${prefix} : ${codex.name}. ${stock || healing ? cost.split(' Tactics')[0] : cost}${adaptation}${healing}${fighterMelee}${fighterRanged}${fighterFlight} ${limit}`;
 }
 
 /** Booster candidates carry their exact underlying hero; names are not keys. */

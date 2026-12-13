@@ -431,7 +431,7 @@ const bossSecondaries = new Map(Object.entries({
 const manifestBosses = new Map(ORIGINAL_UNIVERSE_DEFINITIONS.flatMap(world => [...world.bosses, world.worldBoss]
   .filter(boss => bossSecondaries.has(boss.id)).map(boss => [boss.id, boss])));
 
-export function getOriginalCampaignBossSecondary(actor) {
+function matchesOriginalBoss(actor) {
   const source = manifestBosses.get(actor?.id);
   if (!source || actor.universe !== source.universe || actor.name !== source.name || actor.weapon !== source.weapon
     || actor.combatRole !== source.combatRole || actor.production?.id !== source.production.id
@@ -444,5 +444,40 @@ export function getOriginalCampaignBossSecondary(actor) {
   const signature = actor.special;
   if (typeof signature !== 'object' || !signature || Object.keys(signature).length !== 2
     || signature.fr !== source.special.fr || signature.en !== source.special.en) return null;
-  return bossSecondaries.get(source.id);
+  return true;
+}
+
+export function getOriginalCampaignBossSecondary(actor) {
+  return matchesOriginalBoss(actor) ? bossSecondaries.get(actor.id) : null;
+}
+
+// Six world bosses still had only a localized paragraph in their special
+// slot. Retain that prose and give each its own playable RPG adaptation.
+const bossSpecials = new Map([
+  ['aegea_moirai:typhon_tempete_des_cent_voix', {
+    name: 'Chœur des Cent Voix', type: 'group', dmg: 1.18, targeting: { shape: 'group' }
+  }],
+  ['nine_realms_last_twilight:jormungandr_anneau_du_dernier_crepuscule', {
+    name: 'Étau de Midgard', type: 'wave', dmg: 1.45, targeting: { shape: 'multi', maxTargets: 2 }
+  }],
+  ['yomi_no_kage:porte_de_yomi_aux_mille_ombres', {
+    name: 'Procession des noms oubliés', type: 'glitch', dmg: 0.95, statusEffect: 'glitched',
+    targeting: { shape: 'cone', coneAngle: 42 }
+  }],
+  ['mandate_nine_heavens:usurpateur_du_neuvieme_ciel', {
+    name: 'Décret des Neuf Paliers', type: 'beam', dmg: 1.55, targeting: { shape: 'line', lineWidth: 76 }
+  }],
+  ['aetherion_seven_laws:le_sort_non_ecrit', {
+    name: 'Fusion des quatre formules', type: 'blast_aoe', dmg: 1.3, targeting: { shape: 'area', areaRadius: 115 }
+  }],
+  ['infernum_nine_pits:trone_rouge_du_premier_peche', {
+    name: 'Fournaise des regrets', type: 'blast_aoe', dmg: 1.15, statusEffect: 'radiated',
+    targeting: { shape: 'area', areaRadius: 86 }
+  }]
+]);
+
+export function getOriginalCampaignBossSpecial(actor) {
+  const move = bossSpecials.get(actor?.id);
+  if (!move || !matchesOriginalBoss(actor)) return null;
+  return { ...actor.special, ...move, targeting: { ...move.targeting } };
 }

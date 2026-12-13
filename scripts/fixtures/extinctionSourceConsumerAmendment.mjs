@@ -8,10 +8,13 @@ export const extinctionSourceConsumerAmendment = JSON.parse(readFileSync(
 // This amendment describes one frozen catalog, not permission to accept a
 // different current count automatically. Keep the original published counts
 // and immutable-before receipts in the fixture for historical comparisons.
-export function assertExtinctionSourceAmendment(heroes) {
+export function extinctionSourceFingerprint(heroes) {
   const records = heroes.map(({ id, universe, weaponType, weapon, simple, secondary, defense, special }) =>
     ({ id, universe, weaponType, weapon, simple, secondary, defense, special }));
-  const fingerprint = createHash('sha256').update(JSON.stringify(records)).digest('hex');
-  assert.equal(fingerprint, extinctionSourceConsumerAmendment.currentSourceFingerprint,
+  return createHash('sha256').update(JSON.stringify(records)).digest('hex');
+}
+
+export function assertExtinctionSourceAmendment(heroes) {
+  assert.equal(extinctionSourceFingerprint(heroes), extinctionSourceConsumerAmendment.currentSourceFingerprint,
     'Source changed outside the exact reviewed Extinction consumer amendment');
 }

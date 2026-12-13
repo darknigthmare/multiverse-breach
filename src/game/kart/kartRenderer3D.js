@@ -3,7 +3,7 @@ import {
   addBox, addDisc, addSphere, addTriangle, buildKartEnvironmentMesh, buildRoadRibbon, meshBuilder, toMeshData
 } from './kartEnvironment3D.js';
 import {
-  clamp, colorRgba, identity4, kartWorldMatrix, lookAt4, multiply4, perspective4,
+  clamp, colorRgba, identity4, kartJumpHeight, kartWorldMatrix, lookAt4, multiply4, perspective4,
   rotationX4, rotationY4, scale4, transformPoint4, translation4
 } from './kart3DMath.js';
 
@@ -459,7 +459,7 @@ export class KartRenderer3D {
     for (const racer of racers) {
       const spec = racer.kartSpec;
       const mesh = this._kartMesh(spec, racer);
-      const altitude = racer.air > 0 ? Math.sin(clamp(racer.air / 0.56, 0, 1) * Math.PI) * 16 : 0;
+      const altitude = kartJumpHeight(racer.air);
       const shadowScale = 1 - altitude / 80;
       this.gl.depthMask(false);
       this._drawMesh(disc, multiply4(translation4(racer.x, 0.83, racer.y), scale4(20 * shadowScale, 1, 16 * shadowScale)), [0.015, 0.025, 0.03, 0.35], 0);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CG_BY_ID, CG_CATALOG, getCgDefinition } from '../src/game/cg/cgCatalog.js';
+import { cgCharacterSeries, cgSearchText, cgSlot, normalizeCgSearch } from '../src/game/cg/cgGallerySelection.js';
 import {
   CG_PRODUCTION_FILE_BASENAMES,
   buildCgPaths,
@@ -64,6 +65,38 @@ test('CG production contains the exact approved CG01-CG15 applicability matrix',
     const records = CG_CATALOG.filter((definition) => definition.characterId === heroId);
     assert.deepEqual(records.map(({ type }) => type), expectedTypes, `${heroId} applicability`);
   }
+});
+
+test('CG series follow production slots across families and skip unavailable or unrelated art', () => {
+  const records = [...CG_CATALOG].reverse().map(definition => ({ definition, unlocked: true, media: definition }));
+  const anchor = CG_CATALOG.find(entry => entry.characterId === 'player_anchor');
+  const restricted = [
+    ...records,
+    { definition: { ...anchor, universeKey: 'other' }, unlocked: true, media: anchor },
+    { definition: anchor, unlocked: false, media: anchor },
+    { definition: anchor, unlocked: true, media: null }
+  ];
+  const series = cgCharacterSeries(restricted, anchor);
+  assert.deepEqual(series.map(record => cgSlot(record.definition.type)), [
+    'CG01', 'CG02', 'CG03', 'CG04', 'CG05', 'CG06', 'CG07', 'CG08', 'CG11', 'CG12', 'CG14', 'CG15'
+  ]);
+  assert.equal(new Set(series.map(record => record.definition.family)).size, 4);
+  assert.equal(cgSlot('iconicOutfitSwap'), 'CG13');
+  assert.equal(cgSlot('genderSwap'), 'CG13');
+  assert.equal(cgSlot('futureExperienced'), 'CG15');
+  assert.deepEqual(cgCharacterSeries(records, null), []);
+});
+
+test('CG search finds both localized titles and slot numbers without indexing private prompt data', () => {
+  const text = cgSearchText({
+    title: { fr: 'L’Ancre — Décor', en: 'The Anchor — Environment' },
+    characterId: 'player_anchor', universeName: 'Cité-Mosaïque', type: 'decorSolo',
+    promptSummary: 'secret', imagePath: '/private/illustration.webp'
+  });
+  for (const term of ["L'ANCRE", 'décor', 'the anchor', 'Cite mosaique', 'cg03']) {
+    assert.ok(text.includes(normalizeCgSearch(term)), term);
+  }
+  assert.doesNotMatch(text, /secret|private|webp/);
 });
 
 test('A.R.C.A. regulation hides reserved universes and disabled heroes without mutation', () => {

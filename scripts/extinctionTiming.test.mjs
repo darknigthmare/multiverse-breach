@@ -5,6 +5,8 @@ import { tickExtinctionProtocols, mitigateExtinctionProtocolDamage, damageExtinc
 import * as directives from '../src/game/extinctionFieldDirectives.js';
 import { createFixedStepClock } from '../src/game/fixedStepClock.js';
 import { tickExtinctionRelayOperation } from '../src/game/extinctionRelayOperation.js';
+import { getExtinctionHazardAlert } from '../src/game/extinctionHazards.js';
+import { drawExtinctionEnemy, getExtinctionEnemyFrame } from '../src/game/extinctionEnemies.js';
 
 const hub = readFileSync(new URL('../src/components/HubScreen.jsx', import.meta.url), 'utf8');
 const extinction = hub.slice(hub.indexOf('function ExtinctionRoyale('));
@@ -85,4 +87,93 @@ test('dead enemies remain fixed and visibility/focus loss releases movement and 
   assert.match(extinction, /addEventListener\('blur', clearMovement\)/);
   assert.match(extinction, /const onVisibilityChange = \(\) => \{ if \(document.hidden\) clearMovement\(\); \}/);
   assert.match(extinction, /state\.moveKeys = \{\};[\s\S]*state\.vx = 0;[\s\S]*state\.turnVel = 0;/);
+});
+
+test('White Margin damage follows the position after movement and only pulses outside shelter', () => {
+  const step = (py, vy = 0, t = 4949) => {
+    const state = { ...makeState(), moveKeys: {}, t, py, vy };
+    update(state, 1, () => {});
+    return state;
+  };
+  assert.equal(step(9.5).hp, 10000);
+  assert.equal(step(4).hp, 10000, 'the boundary belongs to the safe circle');
+  assert.equal(step(3.9).hp, 9995);
+  assert.equal(step(3.9, 0.2).hp, 10000, 'movement can escape on the very last active tick');
+  assert.equal(step(28, 0, 4948).hp, 10000, 'no damage between pulses');
+  const warning = step(28, 0, 2639);
+  assert.equal(directives.getExtinctionMargin(warning).active, false);
+  assert.equal(warning.hp, 10000);
+});
+
+test('compressed arena still shelters active terminals, vents, extraction beacons and the return airlock', () => {
+  const state = { ...makeState(), zone: 0.22, runId: 'margin', heroId: 'anchor', t: 5000 };
+  for (const [mode, index] of [['last_signal', 3], ['infestation', 2]]) {
+    state.runMode = mode;
+    state.wave = index + 1;
+    state.fieldDirective = directives.createExtinctionFieldDirective(state, { enabled: true, mode });
+    const marker = state.fieldDirective.markers[index];
+    state.px = marker.wx;
+    state.py = marker.wy;
+    assert.equal(directives.getExtinctionMargin(state).damage, 0);
+    marker.status = 'secured';
+    assert.ok(directives.getExtinctionMargin(state).damage > 0);
+  }
+  state.runMode = 'extraction';
+  state.fieldDirective = null;
+  for (const wave of [1, 2, 3]) {
+    state.px = wave % 2 ? -1.7 : 1.7;
+    state.py = 5.2 + wave * 1.35;
+    assert.equal(directives.getExtinctionMargin(state).damage, 0);
+  }
+  state.px = -6;
+  state.py = 0.5;
+  state.fieldOperation = { status: 'combat', markerId: 'airlock' };
+  state.loot = [{ type: 'field-return', id: 'airlock', wx: state.px, wy: state.py }];
+  assert.ok(directives.getExtinctionMargin(state).damage > 0);
+  state.fieldOperation.status = 'return';
+  assert.equal(directives.getExtinctionMargin(state).damage, 0);
+});
+
+test('a rift behind the player takes priority over the Margin, and the arrow follows the view', () => {
+  const state = { ...makeState(), zone: 0.22, py: 0, angle: Math.PI / 2 };
+  const margin = directives.getExtinctionMargin(state);
+  assert.equal(getExtinctionHazardAlert(state, margin, 'en').label, 'MARGIN · 4 m');
+  state.glitchZones = [{ wx: 0, wy: -0.5, r: 2.2, timer: 71 }];
+  const before = structuredClone(state);
+  const alert = getExtinctionHazardAlert(state, margin, 'fr');
+  assert.equal(alert.label, 'FAILLE · 1,2 s');
+  assert.equal(alert.angle, -Math.PI / 2);
+  assert.deepEqual(state, before);
+  state.angle = 0;
+  assert.equal(getExtinctionHazardAlert(state, margin, 'en').angle, 0);
+  state.py = 2;
+  assert.equal(getExtinctionHazardAlert(state, null, 'en'), null, 'stepping clear hides the warning');
+  state.py = 0;
+  state.phase = 'ended';
+  assert.equal(getExtinctionHazardAlert(state, margin, 'fr'), null);
+});
+
+test('a rift at the arena corner points to a reachable escape, even when the shortest exit is blocked', () => {
+  const zone = { wx: 7, wy: 27, r: 2.2, timer: 90 };
+  const state = { ...makeState(), px: 7.5, py: 28, glitchZones: [zone] };
+  const { angle } = getExtinctionHazardAlert(state, null, 'en');
+  assert.ok(Math.sin(angle) < 0 && Math.cos(angle) < 0);
+});
+
+test('six different silhouettes keep their core on the reticle axis without changing simulation state', () => {
+  const drawings = new Set();
+  for (const kind of ['Traqueur', 'Sniper', 'Briseur', 'Essaim', 'Champion de Trame', 'Drone Protecteur']) {
+    const enemy = Object.freeze({ kind, size: 1, color: '#fff' });
+    const frame = getExtinctionEnemyFrame({ aim: 0, camZ: 4 }, enemy, 720, 430);
+    assert.equal(frame.x, 360);
+    assert.equal(frame.y + frame.scale * 28, 215);
+    const lines = [];
+    const ctx = new Proxy({ lineTo: (x, y) => lines.push([x, y]) }, { get: (target, key) => target[key] || (() => {}) });
+    drawExtinctionEnemy(ctx, enemy, frame, 20);
+    assert.ok(lines.length);
+    drawings.add(JSON.stringify(lines));
+    assert.equal(getExtinctionEnemyFrame({ aim: 1, camZ: 4 }, enemy, 720, 430), null);
+    assert.equal(getExtinctionEnemyFrame({ aim: 0, camZ: -4 }, enemy, 720, 430), null);
+  }
+  assert.equal(drawings.size, 6);
 });

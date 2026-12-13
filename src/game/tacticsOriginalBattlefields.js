@@ -9,6 +9,13 @@ const frEn = (fr, en) => ({ fr, en });
 const reference = 'src/game/originalUniversesManifest.json';
 
 const materialNames = {
+  'helix-floor': frEn('Sol conducteur', 'Conductive floor'),
+  'helix-grate': frEn('Passerelle ajourée', 'Service grating'),
+  'helix-cooling': frEn('Circuit de refroidissement', 'Cooling circuit'),
+  'aevum-aisle': frEn('Parquet des archives', 'Archive parquet'),
+  'aevum-gallery': frEn('Galerie de cuivre', 'Copper gallery'),
+  'tomb-floor': frEn('Dalles atlantes', 'Atlantean flagstones'),
+  'tomb-inlay': frEn('Incrustations du tombeau', 'Tomb inlays'),
   'greywake-causeway': frEn('Dalles de l’Observatoire', 'Observatory flagstones'),
   'greywake-crypt': frEn('Schiste humide de la crypte', 'Wet crypt slate'),
   'greywake-gallery': frEn('Cuivre gravé de la galerie', 'Etched gallery copper'),
@@ -335,7 +342,105 @@ function deadCalmGraveyard() {
   });
 }
 
+// The squad shares its finds. A fourth, separate arrival files all three at
+// one destination. No pickup, enemy or destructible is a substitute for a site.
+function recoverySector(b, { sites, destination, label, universe, stageKey, biome,
+  objectiveText, returnText, obstacles, pickups, sourceReference = reference }) {
+  const siteRefs = sites.map(([x, y, upper, name], index) => {
+    Object.assign(b.get(x, y, upper), { type: 'artifact', label: name, recoveryIndex: index + 1 });
+    return b.ref(x, y, upper);
+  });
+  const [x, y, upper, name] = destination;
+  Object.assign(b.get(x, y, upper), { type: 'objective', label: name, recoveryDestination: true });
+  const east = b.cols - 2;
+  return finish(b, {
+    label, objective: 'artifact', objectiveTarget: siteRefs.length + 1, objectiveText,
+    recovery: { sites: siteRefs, destination: b.ref(x, y, upper), returnText },
+    tags: ['vertical', 'universeSector', 'recovery'],
+    source: { universe, work: 'Multiverse Breach', stageKey, location: label.fr, sourceReference, source1to1Verified: false },
+    tacticsPresentation: { biome, skyline: label.en, weather: 'clear' },
+    heroSpawns: refs(b, [[0, 4], [0, 3], [0, 5]]),
+    monsterSpawns: refs(b, [[east - 1, 1], [east - 1, 4], [east - 1, 7]]),
+    bossSpawns: refs(b, [[east, 0], [east, 7]]), worldBossSpawn: b.ref(east, 3),
+    pickupSpawns: refs(b, pickups), obstacles
+  });
+}
+
+function memoryVault() {
+  const floor = 'helix-floor', grate = 'helix-grate', coolant = 'helix-cooling';
+  const b = makeBoard('neon_helix_memory_vault_tactics', 12, 9, floor);
+  b.area(3, 3, 7, 5, -1, coolant, { moveCost: 2 });
+  b.incline(2, 4, -1, 0, 'west', coolant);
+  b.incline(8, 4, -1, 0, 'east', coolant);
+  b.incline(5, 6, -1, 0, 'south', coolant);
+  b.area(4, 2, 6, 5, 2, grate, { layerId: 'gallery', shape: 'slab', solidBottom: 1.74 });
+  b.incline(4, 1, 0, 2, 'south', grate, 'stairs');
+  b.incline(6, 6, 0, 2, 'north', grate, 'stairs');
+  return recoverySector(b, {
+    label: frEn('Coffre mémoriel Helix', 'Helix Memory Vault'),
+    universe: 'Neon Requiem', stageKey: 'neon_helix_memory_vault', biome: 'helix-vault',
+    objectiveText: frEn('Copiez les trois souvenirs civils. F5 contient deux serveurs, un sous la passerelle et un dessus.',
+      'Copy the three civilian memories. F5 has two servers, one beneath the walkway and one above.'),
+    sites: [[2, 2, false, '01'], [5, 4, false, '02'], [5, 4, true, '03']],
+    destination: [2, 7, false, 'Helix'],
+    returnText: frEn('Transmettez les souvenirs en C8.', 'Upload the memories at C8.'),
+    pickups: [[1, 1], [4, 4, true], [7, 5], [3, 7], [8, 2]],
+    obstacles: [[3, 1], [7, 2], [3, 6], [7, 7]].map(([x, y]) =>
+      obstacle(b, 'Baie Helix', x, y, 'helix-rack', { tacticsHeight: 1.8 }))
+  });
+}
+
+function historyMinistry() {
+  const wood = 'aevum-aisle', copper = 'aevum-gallery';
+  const b = makeBoard('aevum_history_ministry_tactics', 13, 9, wood);
+  // Alternate openings between the stacks. The overhead reading room links
+  // the two ends of the long aisle without removing the route at floor level.
+  b.area(4, 2, 8, 2, 2, copper, { layerId: 'gallery', shape: 'slab', solidBottom: 1.75 });
+  b.incline(3, 2, 0, 2, 'east', copper, 'stairs');
+  b.incline(9, 2, 0, 2, 'west', copper, 'stairs');
+  const stacks = [[2, 3], [2, 4], [2, 5], [4, 0], [4, 1], [4, 6], [4, 7],
+    [6, 4], [6, 5], [6, 6], [8, 3], [8, 4], [8, 5]];
+  return recoverySector(b, {
+    label: frEn('Ministère de l’Histoire Correcte', 'Ministry of Correct History'),
+    universe: 'Aevum Fracture', stageKey: 'uchronia_ministry_correct_history', biome: 'aevum-ministry',
+    objectiveText: frEn('Retrouvez les trois versions des faits dans les rayonnages et sur la galerie.',
+      'Find all three conflicting accounts in the stacks and on the gallery.'),
+    sites: [[3, 6, false, 'I'], [6, 2, true, 'II'], [9, 5, false, 'III']],
+    destination: [5, 4, false, 'Acta'],
+    returnText: frEn('Réunissez les trois sources en F5.', 'File all three accounts together at F5.'),
+    pickups: [[1, 2], [3, 4], [7, 2, true], [5, 7], [8, 6]],
+    obstacles: stacks.map(([x, y]) => obstacle(b, 'Rayonnage', x, y, 'aevum-stack', { tacticsHeight: 1.7 }))
+  });
+}
+
+function relicInvestigation() {
+  const floor = 'tomb-floor', inlay = 'tomb-inlay';
+  const b = makeBoard('fusion_three_relics_tactics', 12, 9, floor);
+  b.area(3, 0, 7, 2, 1.5, inlay);
+  b.incline(2, 1, 0, 1.5, 'east', inlay, 'stairs');
+  b.incline(6, 3, 0, 1.5, 'north', inlay);
+  b.area(3, 6, 7, 8, -1, inlay);
+  b.incline(2, 7, -1, 0, 'west', inlay, 'stairs');
+  b.incline(6, 5, -1, 0, 'north', inlay);
+  b.incline(8, 7, -1, 0, 'east', inlay, 'stairs');
+  return recoverySector(b, {
+    label: frEn('Ligne des Trois Reliques', 'Three-Relic Line'),
+    universe: 'Tomb Raider', stageKey: 'relic_investigation_route', biome: 'relic-vault',
+    sourceReference: 'src/game/narrativeSystems.js#relic_investigation_route',
+    objectiveText: frEn('Retrouvez le Scion sur la terrasse, la Licorne dans la crypte et le Cryptex dans la nef.',
+      'Recover the Scion on the terrace, the Unicorn in the crypt and the Cryptex in the nave.'),
+    sites: [[4, 1, false, 'Scion'], [5, 7, false, 'Licorne'], [7, 4, false, 'Cryptex']],
+    destination: [2, 4, false, 'Louvre'],
+    returnText: frEn('Rapportez les reliques en C5.', 'Return the relics to C5.'),
+    pickups: [[1, 3], [3, 2], [5, 4], [7, 6], [8, 3]],
+    obstacles: [[4, 3], [4, 5], [7, 1], [3, 7]].map(([x, y]) =>
+      obstacle(b, 'Pilier de la tombe', x, y, 'ruin-wall', { color: '#906747' }))
+  });
+}
+
+export const TACTICS_RELIC_INVESTIGATION = relicInvestigation();
+
 export const TACTICS_ORIGINAL_BATTLEFIELDS = Object.freeze(Object.fromEntries(
   [observatory(), crossroads(), qhapaqNan(), pitOfAuditors(), TACTICS_IRON_ASHLINE_BATTLEFIELD,
-    deadCalmGraveyard()].map(field => [field.id, field])
+    deadCalmGraveyard(), memoryVault(), historyMinistry()].map(field => [field.id, field])
 ));

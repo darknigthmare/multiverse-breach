@@ -37,6 +37,15 @@ export function drawMosaicService(ctx, zone, anchor) {
   if (zone.action === 'codex' || zone.action === 'journal' || zone.action === 'arcs') {
     ctx.strokeRect(-15, -11, 30, 22); ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(0, 11); ctx.stroke();
     for (let y = -6; y < 9; y += 6) { ctx.fillRect(-11, y, 7, 2); ctx.fillRect(4, y, 7, 2); }
+  } else if (zone.action === 'mirelle-journey') {
+    ctx.fillRect(-16, -10, 32, 20);
+    ctx.strokeStyle = '#654829';
+    ctx.beginPath();
+    ctx.moveTo(-16, -10); ctx.lineTo(0, 2); ctx.lineTo(16, -10);
+    ctx.moveTo(-16, 10); ctx.lineTo(-5, -2); ctx.moveTo(16, 10); ctx.lineTo(5, -2);
+    ctx.stroke();
+    ctx.fillStyle = '#b83e34';
+    ctx.beginPath(); ctx.arc(0, 2, 4, 0, Math.PI * 2); ctx.fill();
   } else if (zone.action === 'mission') {
     ctx.beginPath(); ctx.moveTo(-13, 9); ctx.lineTo(0, -10); ctx.lineTo(13, 9); ctx.closePath(); ctx.stroke();
     ctx.fillRect(-1, -4, 2, 7); ctx.fillRect(-1, 6, 2, 2);

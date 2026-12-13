@@ -45,7 +45,11 @@ test('invalid time, clock rollback and lag remain bounded', () => {
 const componentSource = name => readFileSync(new URL(`../src/components/${name}.jsx`, import.meta.url), 'utf8');
 const runComponentTransition = (body, environment) => new Function(...Object.keys(environment), body)(...Object.values(environment));
 const transitionEnvironment = clock => {
-  const engine = { paused: false, calls: [], setPaused(value) { this.paused = value; this.calls.push(value); } };
+  const engine = {
+    paused: false, calls: [], inputChanges: [],
+    setPaused(value) { this.paused = value; this.calls.push(value); },
+    setInput(keys, options) { this.inputChanges.push({ keys, options }); }
+  };
   return ({
   simulationClockRef: { current: clock }, sessionPausedRef: { current: false }, sessionPaused: false, raceMenuOpen: false,
   document: { hidden: false }, engine, engineRef: { current: engine },
@@ -103,12 +107,15 @@ for (const component of ['GameCanvas', 'FighterMode', 'RaceMode']) {
     environment.sessionPaused = false;
     runComponentTransition(effect[1], environment);
     if (component === 'RaceMode') {
+      const cleared = { keys: {}, options: { cancel: true } };
+      assert.deepEqual(sameEngine.inputChanges, [cleared], 'pausing must discard a held drift without granting a turbo');
       environment.raceMenuOpen = true;
       runComponentTransition(effect[1], environment);
       assert.equal(environment.sessionPausedRef.current, true, 'garage must freeze the race');
       environment.raceMenuOpen = false;
       runComponentTransition(effect[1], environment);
       assert.equal(environment.sessionPausedRef.current, false);
+      assert.deepEqual(sameEngine.inputChanges, [cleared, cleared], 'garage entry must cancel exactly once');
     }
     assert.equal(environment.engineRef.current, sameEngine);
     assert.equal(clock.advance(520), 0);

@@ -2,6 +2,13 @@ const material = (family, top, mid, side, underside, detail, accent, edge, sideF
   ({ family, sideFamily, top, mid, side, underside, detail, accent, edge });
 
 export const TACTICS_ORIGINAL_MATERIALS = Object.freeze({
+  'helix-floor': material('panel', '#214955', '#173546', '#153441', '#081725', '#5ea5b1', '#64ffdd', '#487782'),
+  'helix-grate': material('grate', '#66527f', '#443d60', '#352c52', '#1a1430', '#ba92cd', '#ff8bac', '#b186cc'),
+  'helix-cooling': material('panel', '#294475', '#18355b', '#172d53', '#101531', '#618bd4', '#87c4ff', '#5b81b7'),
+  'aevum-aisle': material('wood', '#674f4c', '#56403c', '#382a27', '#1c1411', '#a08272', '#f4c789', '#a08670'),
+  'aevum-gallery': material('panel', '#86745c', '#78634c', '#5d4d3d', '#452719', '#cabb8b', '#ffe495', '#d9b679'),
+  'tomb-floor': material('stone', '#85705c', '#6c5b4b', '#463931', '#342a23', '#b19c80', '#dfc59a', '#c1ad92'),
+  'tomb-inlay': material('stone', '#33615e', '#244943', '#1e3937', '#102023', '#65a69f', '#9affd4', '#7cad93'),
   'ashline-grass': material('grass', '#6d7850', '#596344', '#77634c', '#44392e', '#a0a56c', '#c5bd86', '#9d9a65', 'strata'),
   'ashline-mud': material('mud', '#64533f', '#524534', '#473b2e', '#2e291f', '#917b57', '#b49b6d', '#8c7b55', 'strata'),
   'ashline-gravel': material('gravel', '#9b9986', '#817f6d', '#6d6251', '#413b30', '#d1cbbb', '#e5d9bc', '#b8ad92', 'strata'),
@@ -34,6 +41,21 @@ export const TACTICS_ORIGINAL_MATERIALS = Object.freeze({
 });
 
 export const TACTICS_ORIGINAL_ENVIRONMENTS = Object.freeze({
+  'helix-vault': {
+    sky: ['#110e2c', '#675182'], ground: '#102537', haze: '#9e7ab3',
+    far: '#472f5e', near: '#221f47', ridge: 'city', flora: 'none',
+    accent: '#65f9da', architecture: 'helix-vault'
+  },
+  'aevum-ministry': {
+    sky: ['#1a1828', '#a8775b'], ground: '#281e2a', haze: '#ffbc75',
+    far: '#5d4350', near: '#3c2b38', ridge: 'city', flora: 'none',
+    accent: '#f7cf87', architecture: 'aevum-ministry'
+  },
+  'relic-vault': {
+    sky: ['#0e242d', '#42675b'], ground: '#16282d', haze: '#ceb77e',
+    far: '#314b50', near: '#1e3636', ridge: 'spires', flora: 'none',
+    accent: '#ffd798', architecture: 'relic-vault'
+  },
   'iron-ashline': {
     sky: ['#59645f', '#a9ac98'], ground: '#4f5141', haze: '#c2b995',
     far: '#7c8270', near: '#5d6852', ridge: 'hills', flora: 'steppe',
@@ -74,6 +96,50 @@ const outline = (ctx, points) => {
 };
 
 export function drawOriginalTacticsLandmarks(ctx, profile, width, horizon, pan) {
+  if (profile.architecture === 'helix-vault') {
+    ctx.save();
+    for (let i = -1; i < width / 42 + 1; i++) {
+      const x = i * 42 + pan, top = horizon - 47 - 24 * Math.cos(i * 0.7);
+      ctx.fillStyle = '#171632'; ctx.fillRect(x, top, 36, horizon + 40 - top);
+      for (let row = 0; row < 12; row++) {
+        ctx.fillStyle = row % 3 === 0 ? '#473665' : '#28274a';
+        ctx.fillRect(x + 3, top + 4 + row * 7, 30, 5);
+        ctx.fillStyle = (row + i) % 4 === 0 ? '#ef8ebe' : '#59b3ab';
+        ctx.fillRect(x + 6, top + 5 + row * 7, 4, 2);
+      }
+    }
+    ctx.restore();
+    return true;
+  }
+  if (profile.architecture === 'aevum-ministry' || profile.architecture === 'relic-vault') {
+    ctx.save();
+    const archive = profile.architecture === 'aevum-ministry';
+    ctx.translate(pan, horizon);
+    for (let x = -32; x <= width + 64; x += 84) {
+      ctx.fillStyle = profile.near;
+      ctx.fillRect(x, -60, 16, 110);
+      ctx.fillRect(x - 6, -64, 28, 8);
+      ctx.fillStyle = profile.accent;
+      ctx.fillRect(x - 3, -54, 22, 2);
+      ctx.strokeStyle = profile.near; ctx.lineWidth = 7;
+      ctx.beginPath();
+      if (archive) ctx.arc(x + 50, -22, 37, Math.PI, Math.PI * 2);
+      else { ctx.moveTo(x + 12, -30); ctx.lineTo(x + 50, -67); ctx.lineTo(x + 88, -30); }
+      ctx.stroke();
+      ctx.fillStyle = profile.near;
+      ctx.fillRect(x + 32, -37, 36, 40);
+      if (archive) {
+        ctx.fillStyle = '#ad8764';
+        for (let row = 0; row < 5; row++) ctx.fillRect(x + 35, -34 + row * 7, 30, 2);
+      } else {
+        ctx.strokeStyle = profile.accent; ctx.lineWidth = 2;
+        outline(ctx, [[x + 50, -31], [x + 59, -18], [x + 50, -5], [x + 41, -18]]);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    return true;
+  }
   if (profile.architecture === 'dead-calm-wrecks') {
     for (const [position, scale, lean] of [[0.23, 0.8, -1], [0.72, 1, 1]]) {
       ctx.save();
@@ -178,6 +244,53 @@ export function drawDeadCalmWreck(ctx, { obstacle, point, width, height }) {
   ctx.moveTo(0.07, -0.2); ctx.lineTo(0.03, -0.56);
   ctx.moveTo(-0.38, -0.32); ctx.lineTo(0.32, -0.1);
   ctx.stroke();
+  ctx.restore();
+  return true;
+}
+
+export function drawRecoveryMarker(ctx, point, surface, active, zoom) {
+  const destination = surface.recoveryDestination;
+  const accent = active ? (destination ? '#63ffe0' : '#ffe392') : '#99a6ac';
+  ctx.save();
+  ctx.translate(point.x, point.y - 5 * zoom);
+  ctx.scale(Math.max(0.85, zoom), Math.max(0.85, zoom));
+  ctx.fillStyle = '#0c1b2e';
+  ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+  if (destination) {
+    outline(ctx, [[-11, -8], [-4, -8], [-2, -5], [11, -5], [11, 7], [-11, 7]]);
+  } else {
+    outline(ctx, [[0, -12], [11, -1], [0, 10], [-11, -1]]);
+  }
+  ctx.fill(); ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(destination ? (active ? '↓' : '–') : (active ? surface.recoveryIndex : '✓'), 0, 3);
+  ctx.restore();
+}
+
+export function drawRecoveryScenery(ctx, { obstacle, point, width, height }) {
+  const server = obstacle?.sceneryKind === 'helix-rack';
+  if (!server && obstacle?.sceneryKind !== 'aevum-stack') return false;
+  ctx.save();
+  ctx.translate(point.x, point.y); ctx.scale(width, height);
+  ctx.fillStyle = server ? '#102134' : '#402622';
+  ctx.fillRect(-0.42, -1, 0.84, 1);
+  for (let row = 0; row < 4; row++) {
+    const y = -0.94 + row * 0.23;
+    ctx.fillStyle = server ? '#354460' : '#a27950';
+    ctx.fillRect(-0.36, y, 0.72, server ? 0.17 : 0.04);
+    if (server) {
+      ctx.fillStyle = row === 2 ? '#ff7bb9' : '#6affe3';
+      ctx.fillRect(-0.31, y + 0.06, 0.1, 0.05);
+      ctx.fillRect(0.07, y + 0.06, 0.25, 0.03);
+    } else {
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = ['#935445', '#e8bb7c', '#527774'][(row + i) % 3];
+        ctx.fillRect(-0.33 + i * 0.14, y + 0.06, 0.11, 0.14);
+      }
+    }
+  }
   ctx.restore();
   return true;
 }

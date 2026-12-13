@@ -90,28 +90,67 @@ export function pickRpgTarget(targeting, x, y) {
     .sort((a, b) => a.distance - b.distance)[0]?.target.id || null;
 }
 
-export function drawRpgTargeting(ctx, targeting, actors) {
+// The simulation supplies the exact footprint. Clip it to the caster's
+// reach so a disk or the corners of a wide line cannot promise extra hits.
+function drawRpgFootprint(ctx, actor, targeting, color) {
+  const { zone, profile } = targeting;
+  if (!zone || !actor) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(actor.x, actor.y, profile.range, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.translate(zone.x, zone.y);
+  ctx.beginPath();
+  if (zone.shape === 'area') {
+    ctx.arc(0, 0, zone.radius, 0, Math.PI * 2);
+  } else {
+    ctx.rotate(zone.angle);
+    if (zone.shape === 'line') {
+      ctx.rect(0, -zone.halfWidth, zone.range, 2 * zone.halfWidth);
+    } else {
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, zone.range, -zone.halfAngle, zone.halfAngle);
+      ctx.closePath();
+    }
+  }
+  ctx.fillStyle = color + '21';
+  ctx.fill();
+  ctx.strokeStyle = color + 'bc';
+  ctx.setLineDash([8, 4]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawRpgTargeting(ctx, targeting, actors, lang = 'fr') {
   if (!targeting) return;
   const actor = actors.find(unit => (unit.battleId || unit.runtimeId || unit.id) === targeting.actorId);
   const affectedColor = targeting.effect === 'control' ? '#d0acff' : '#a2ffc3';
   ctx.save();
   ctx.lineWidth = 2;
+  drawRpgFootprint(ctx, actor, targeting, affectedColor);
+  const sourceEffect = getRpgSourceEffectPresentation(targeting, lang);
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
   targeting.eligibleTargets.forEach(target => {
     const affected = targeting.previewTargetIds.includes(target.id);
     ctx.strokeStyle = affected ? affectedColor : '#f5d572';
     ctx.fillStyle = affected ? affectedColor : '#f5d572';
-    if (affected && actor) {
+    if (affected && actor && !targeting.zone) {
       ctx.setLineDash([5, 5]);
       ctx.beginPath(); ctx.moveTo(actor.x, actor.y); ctx.lineTo(target.x, target.y); ctx.stroke();
     }
     ctx.setLineDash(affected ? [] : [4, 4]);
     ctx.beginPath(); ctx.ellipse(target.x, target.y, target.hitWidth || 42, target.hitHeight || 48, 0, 0, Math.PI * 2); ctx.stroke();
     const estimate = targeting.estimates?.find(entry => entry.id === target.id);
-    const sourceEffect = getRpgSourceEffectPresentation(targeting);
+    if (targeting.zone && targeting.selectedTargetIds.includes(target.id)) {
+      // Distinguish the selected aim point from secondary recipients.
+      ctx.beginPath();
+      ctx.moveTo(target.x - 8, target.y); ctx.lineTo(target.x + 8, target.y);
+      ctx.moveTo(target.x, target.y - 8); ctx.lineTo(target.x, target.y + 8);
+      ctx.strokeStyle = '#fff'; ctx.setLineDash([]); ctx.stroke();
+    }
     const runtimeActor = actors.find(unit => (unit.battleId || unit.runtimeId || unit.id) === target.id);
-    const status = getRpgSourceStatusPresentation(runtimeActor);
+    const status = getRpgSourceStatusPresentation(runtimeActor, lang);
     const label = `${affected ? '✓ ' : ''}${target.name}${affected && estimate?.amount > 0 && !sourceEffect?.hideDamageEstimate ? ` (${estimate.min}–${estimate.max})` : ''}${status ? ` · ${status}` : ''}`;
     const halfWidth = ctx.measureText(label).width / 2 + 4;
     const labelX = Math.max(halfWidth, Math.min(ctx.canvas.width - halfWidth, target.x));

@@ -5,7 +5,19 @@
   "scope": "Adapt already selected source actions in Extinction; no source hero, ownership, save, historical workbook, image or canon approval changes.",
   "source1to1Verified": false,
   "artApproved": false,
-  "currentSourceFingerprint": "ba245d54b06096cead0ad2ba9fda4188a9071c46c4aa5659f493743e4ec84c4e",
+  "currentSourceFingerprint": "b08ac3538a3d50797bc41388c969cc20eef186e7c7db405d26e52f1e7a684135",
+  "fighterPresentationReview": {
+    "previousCommit": "3b892a7ec9eb1dbebf24af040cd8283311178f85",
+    "previousFingerprint": "ba245d54b06096cead0ad2ba9fda4188a9071c46c4aa5659f493743e4ec84c4e",
+    "changeCommit": "b5c955bd22625d459d401edc66910541e135c37a",
+    "reviewedCommit": "6490d3a5705833e43ce0cae793ce82fcfb78e8bc",
+    "source": "DLC/HarryPotter/data/canonP0SourceKits.js",
+    "scope": "Six new canonPresentation.fighterHitstun values in the 1,912 source records. Extinction keeps the same delivery and roster counts.",
+    "fighterHitstun": {
+      "harry": { "simple": 0, "secondary": 0.62, "special": 0.92 },
+      "hermione": { "simple": 0.62, "secondary": 0, "special": 0.92 }
+    }
+  },
   "historicalPublishedCounts": {
     "characters": 1912,
     "combatants": 1811,

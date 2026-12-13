@@ -3,6 +3,7 @@ import { getKartForHero, getKartDriverFrame } from './kart/kartRoster.js';
 import { applyKartLivery, getKartRelativeDirection, recolorKartAtlas } from './kart/kartLivery.js';
 import { getKartDriverBustBounds, getKartDriver2DPlacement } from './kart/kartDriver2D.js';
 import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTracks.js';
+import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
 
 const MIRELLE_KART_BASE = '/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete';
 
@@ -37,7 +38,15 @@ const KART_ITEM_FRAMES = {
   cache: { col: 0, row: 0 }
 };
 
-
+// The same earned tier drives the gauge, sparks and one-shot release.
+const DRIFT_TIERS = [
+  { at: 0.65, duration: 0.55, color: '#58baff', fr: 'Mini-turbo bleu', en: 'Blue mini-turbo' },
+  { at: 1.10, duration: 0.78, color: '#ffb15c', fr: 'Mini-turbo orange', en: 'Orange mini-turbo' },
+  { at: 1.75, duration: 1.05, color: '#d9b6ff', fr: 'Mini-turbo violet', en: 'Purple mini-turbo' }
+];
+const MAX_DRIFT = DRIFT_TIERS.at(-1).at;
+const driftTier = charge => DRIFT_TIERS.findLastIndex(tier => charge + 1e-9 >= tier.at);
+const inLaunchWindow = countdown => countdown < 0.72 && countdown > 0.18;
 
 const buildTrackFragments = (track) => {
   const waypoints = track.waypoints || [];
@@ -622,10 +631,11 @@ export class EngineRace {
     this.countdown = 2.6;
     this.raceState = 'countdown';
     this.startBoostWindow = false;
+    this.launchHeld = false;
     this.finished = false;
     this.finishReported = false;
-    this.message = 'Synchronisation de depart';
-    this.messageTimer = 2;
+    this.message = '';
+    this.messageTimer = 0;
     this.particles = [];
     this.projectiles = [];
     this.fragmentsCollected = 0;
@@ -713,8 +723,20 @@ export class EngineRace {
     };
   }
 
-  setInput(keys = {}) {
+  setInput(keys = {}, { cancel = false } = {}) {
     this.keys = keys;
+    if (cancel) {
+      this.launchHeld = false;
+      this.startBoostWindow = false;
+      this.player.steerInput = 0;
+      this.player.throttle = 0;
+      this.cancelDrift(this.player);
+    }
+  }
+
+  cancelDrift(kart) {
+    kart.driftCharge = 0;
+    kart.drift = 0;
   }
 
   useItem() {
@@ -722,7 +744,7 @@ export class EngineRace {
   }
 
   useKartItem(kart) {
-    if (!kart?.item || this.finished || this.countdown > 0 || kart.itemCooldown > 0) return false;
+    if (!kart?.item || kart.finished || this.finished || this.countdown > 0 || kart.itemCooldown > 0) return false;
     if (this.track.raceRules?.contactItems === false && !['boost', 'shield', 'anchor'].includes(kart.item)) return false;
     const item = kart.item;
     kart.item = null;
@@ -784,7 +806,7 @@ export class EngineRace {
       return true;
     }
     if (item === 'pulse') {
-      const victims = [this.player, ...this.opponents].filter(other => other.id !== kart.id && distance(kart, other) < 150);
+      const victims = [this.player, ...this.opponents].filter(other => !other.finished && other.id !== kart.id && distance(kart, other) < 150);
       victims.forEach(other => {
         if (other.shield > 0) {
           other.shield = 0;
@@ -822,7 +844,18 @@ export class EngineRace {
 
   update(dt) {
     dt = clamp(dt, 0, 1 / 30);
+    this.messageTimer = Math.max(0, this.messageTimer - dt);
+    if (this.finished) {
+      this.updateParticles(dt);
+      return;
+    }
     const previousCountdown = this.countdown;
+    if (previousCountdown > 0) {
+      const { manualAccel, brake } = this.getPlayerInput();
+      this.startBoostWindow = manualAccel && !brake
+        && (this.startBoostWindow || (!this.launchHeld && inLaunchWindow(previousCountdown)));
+      this.launchHeld = manualAccel;
+    }
     this.countdown = Math.max(0, this.countdown - dt);
     if (this.countdown === 0) {
       this.time += dt;
@@ -832,12 +865,7 @@ export class EngineRace {
       this.player.boost = Math.max(this.player.boost, 0.95);
       this.player.speed = Math.max(this.player.speed, 176);
       this.spawnParticles(this.player.x, this.player.y, '#ffeb3b', 20);
-      this.showMessage('Depart ancre: impulsion parfaite');
-    }
-    this.messageTimer = Math.max(0, this.messageTimer - dt);
-    if (this.finished) {
-      this.updateParticles(dt);
-      return;
+      this.showMessage(this.lang === 'en' ? 'Perfect start!' : 'Départ parfait !');
     }
     this.track.hazards = this.track.hazards
       .map(hazard => {
@@ -862,10 +890,10 @@ export class EngineRace {
           ...hazard,
           x: hazard.baseX + normalX * offset,
           y: hazard.baseY + normalY * offset,
-          temporary: hazard.temporary ? hazard.temporary - dt : undefined
+          temporary: hazard.temporary == null ? undefined : hazard.temporary - dt
         };
       })
-      .filter(hazard => !hazard.temporary || hazard.temporary > 0);
+      .filter(hazard => hazard.temporary == null || hazard.temporary > 0);
     this.track.itemBoxes.forEach(box => { box.respawn = Math.max(0, box.respawn - dt); });
     this.updateKart(this.player, dt);
     this.opponents.forEach(kart => this.updateAiKart(kart, dt));
@@ -900,17 +928,22 @@ export class EngineRace {
     const input = kart.ai ? kart.aiInput : this.getPlayerInput();
     if (this.countdown > 0) {
       kart.speed *= 0.94;
-      if (!kart.ai && this.countdown < 0.72 && this.countdown > 0.18 && input.manualAccel) {
-        this.startBoostWindow = true;
-      }
       return;
     }
     const road = this.getKartRoadAnchor(kart);
     const trackFactor = road.factor;
     const onTrack = trackFactor > 0.34;
     const surface = this.getSurfaceAt(kart.x, kart.y);
-    const targetThrottle = input.accel ? 1 : input.brake ? -0.68 : 0;
-    kart.throttle = lerp(kart.throttle, targetThrottle, clamp(dt * 8.5, 0, 1));
+    // A held accelerator (including assist) must never override the brake.
+    // Reverse stays available in manual mode by holding only the brake.
+    const canReverse = input.brake && !input.accel;
+    if (input.brake) {
+      kart.throttle = canReverse && kart.speed <= 0 ? -0.68 : 0;
+      if (kart.speed > 0) kart.speed = Math.max(0, kart.speed - kart.accel * dt * 1.65);
+      else if (!canReverse) kart.speed = 0;
+    } else {
+      kart.throttle = lerp(kart.throttle, input.accel ? 1 : 0, clamp(dt * 8.5, 0, 1));
+    }
     kart.steerInput = lerp(kart.steerInput, input.turn || 0, clamp(dt * 10.5, 0, 1));
     kart.speed += kart.accel * kart.throttle * dt;
     const maxSpeed = kart.maxSpeed + (kart.boost > 0 ? 118 : 0);
@@ -923,15 +956,13 @@ export class EngineRace {
     const drag = surface === 'ice' ? 0.994 : surface === 'slow' ? 0.952 : onTrack ? 0.992 : offroadDrag;
     kart.speed *= Math.pow(drag, dt * 60);
     if (kart.spin > 0) kart.speed *= 0.965;
-    const driftHeld = input.drift && Math.abs(kart.speed) > 80;
-    kart.drift = clamp(kart.drift + (driftHeld ? dt * 1.6 : -dt * 2.3), 0, 1);
-    kart.driftCharge = driftHeld ? clamp(kart.driftCharge + dt, 0, 2.4) : kart.driftCharge;
+    this.updateDrift(kart, input, dt);
     const grip = clamp((surface === 'ice' ? 0.68 : 1) + (kart.ai ? 0 : this.garageStats.gripBonus), 0.62, 1.22);
     const speedRatio = clamp(Math.abs(kart.speed) / 220, 0, 1);
-    const turnPower = (0.24 + speedRatio * 1.02) * (kart.drift ? 1.35 : 1) * grip;
+    const turnPower = (0.24 + speedRatio * 1.02) * (1 + kart.drift * 0.35) * grip;
     kart.angle += kart.steerInput * kart.turnRate * turnPower * dt * (kart.speed >= 0 ? 1 : -1);
     const autoOffroadAssist = this.keys.autoAccel && kart.speed > 8 && road.factor < 0.42;
-    if (!kart.ai && Math.abs(input.turn || 0) < 0.42 && (Math.abs(kart.speed) > 48 || autoOffroadAssist)) {
+    if (!kart.ai && !input.brake && Math.abs(input.turn || 0) < 0.42 && (kart.speed > 48 || autoOffroadAssist)) {
       const lookAhead = 62 + clamp(Math.abs(kart.speed), 0, 280) * 0.28;
       const target = this.getTrackPointAhead(road, lookAhead);
       const desired = target ? Math.atan2(target.y - kart.y, target.x - kart.x) : road.angle;
@@ -939,41 +970,15 @@ export class EngineRace {
       const assistStrength = road.factor < 0.42 ? 2.25 : 1.05;
       kart.angle += clamp(assist, -0.92, 0.92) * dt * assistStrength;
     }
-    
-    if (driftHeld && kart.drift > 0.12) {
-      let sparkColor = null;
-      if (kart.driftCharge > 1.75) {
-        sparkColor = '#9b59b6'; // Purple
-      } else if (kart.driftCharge > 1.1) {
-        sparkColor = '#e67e22'; // Orange
-      } else if (kart.driftCharge > 0.65) {
-        sparkColor = '#3498db'; // Blue
-      }
-      if (sparkColor && Math.random() < 0.35) {
-        const rearX = kart.x - Math.cos(kart.angle) * 12;
-        const rearY = kart.y - Math.sin(kart.angle) * 12;
-        this.spawnDriftSpark(rearX, rearY, sparkColor);
-      }
-    }
-
-    if (!driftHeld && kart.drift > 0.72) {
-      const turbo = kart.driftCharge > 1.75 ? 1.05 : kart.driftCharge > 1.1 ? 0.78 : 0.55;
-      kart.boost = Math.max(kart.boost, turbo + (kart.ai ? 0 : this.garageStats.boostBonus));
-      this.spawnParticles(kart.x, kart.y, kart.color, 10);
-      if (!kart.ai) this.showMessage(turbo > 1 ? 'Mini-turbo violet' : turbo > 0.65 ? 'Mini-turbo orange' : 'Mini-turbo bleu');
-      kart.driftCharge = 0;
-    } else if (!driftHeld && kart.drift <= 0.08) {
-      kart.driftCharge = 0;
-    }
     kart.x += Math.cos(kart.angle) * kart.speed * dt;
     kart.y += Math.sin(kart.angle) * kart.speed * dt;
     this.applyTrackBounds(kart, dt);
-    this.applyBoostPads(kart);
-    this.applySurfaceZones(kart);
+    if (!input.brake) this.applyBoostPads(kart);
+    this.applySurfaceZones(kart, input.brake);
     this.applyHazards(kart);
     this.collectTrackFragments(kart);
     this.collectItem(kart);
-    if (!kart.ai) this.applySlipstream();
+    if (!kart.ai) this.applySlipstream(dt, input.brake);
     this.updateCheckpoints(kart);
     const wantsForward = input.accel && !input.brake;
     if (wantsForward && Math.abs(kart.speed) < 18 && road.factor < 0.38) {
@@ -984,7 +989,29 @@ export class EngineRace {
     }
   }
 
+  updateDrift(kart, input, dt) {
+    if (kart.speed <= 80 || kart.spin > 0 || input.brake) {
+      this.cancelDrift(kart);
+      return;
+    }
+    const charging = input.drift && Math.abs(input.turn) > 0.1 && kart.air <= 0;
+    kart.drift = clamp(kart.drift + (charging ? dt * 1.6 : -dt * 2.3), 0, 1);
+    if (charging) kart.driftCharge = Math.min(MAX_DRIFT, kart.driftCharge + dt);
+    const tier = DRIFT_TIERS[driftTier(kart.driftCharge)];
+    if (input.drift) {
+      // Straightening between bends keeps the earned charge without gaining more.
+      if (charging && tier && Math.random() < 0.35) this.spawnDriftSpark(kart, tier.color);
+      return;
+    }
+    kart.driftCharge = 0;
+    if (!tier) return;
+    kart.boost = Math.max(kart.boost, tier.duration + (kart.ai ? 0 : this.garageStats.boostBonus));
+    this.spawnParticles(kart.x, kart.y, tier.color, 10);
+    if (!kart.ai) this.showMessage(this.lang === 'en' ? tier.en : tier.fr);
+  }
+
   updateAiKart(kart, dt) {
+    if (kart.finished) return this.updateKart(kart, dt);
     const road = this.getKartRoadAnchor(kart);
     const lookAhead = 78 + clamp(Math.abs(kart.speed), 0, 260) * 0.42;
     const target = this.getTrackPointAhead(road, lookAhead) || this.track.waypoints[kart.waypoint];
@@ -1107,7 +1134,7 @@ export class EngineRace {
   }
 
   recoverKart(kart, message = null) {
-    if (!kart || kart.recoveryCooldown > 0) return false;
+    if (!kart || kart.finished || this.countdown > 0 || kart.recoveryCooldown > 0) return false;
     const road = this.getKartRoadAnchor(kart);
     kart.x = road.x;
     kart.y = road.y;
@@ -1115,6 +1142,8 @@ export class EngineRace {
     this.reanchorKartRoute(kart, road);
     kart.speed = Math.max(72, Math.min(Math.abs(kart.speed), 118));
     kart.spin = 0;
+    kart.air = 0;
+    this.cancelDrift(kart);
     kart.stuckTimer = 0;
     kart.recoveryCooldown = 1.2;
     this.spawnParticles(kart.x, kart.y, '#d8fffb', 14);
@@ -1131,6 +1160,8 @@ export class EngineRace {
     return {
       raceState: this.raceState,
       countdown: this.countdown,
+      driftTier: driftTier(this.player.driftCharge) + 1,
+      launchCue: this.startBoostWindow && this.countdown > 0 ? 'held' : inLaunchWindow(this.countdown) ? 'press' : '',
       trackFactor: road.factor,
       routeProgress: this.player.routeProgress
     };
@@ -1141,11 +1172,11 @@ export class EngineRace {
     return zone?.type || 'road';
   }
 
-  applySurfaceZones(kart) {
+  applySurfaceZones(kart, braking = false) {
     (this.track.surfaceZones || []).forEach(zone => {
       if (distance(kart, zone) > zone.r) return;
-      if (zone.type === 'jump' && kart.air <= 0) {
-        kart.air = 0.56;
+      if (zone.type === 'jump' && !braking && kart.air <= 0 && kart.speed > 0) {
+        kart.air = KART_JUMP_SECONDS;
         kart.boost = Math.max(kart.boost, 0.42 + (kart.ai ? 0 : this.garageStats.boostBonus * 0.55));
         kart.speed = Math.max(kart.speed, 188);
         this.spawnParticles(kart.x, kart.y, '#d8fffb', 10);
@@ -1197,14 +1228,17 @@ export class EngineRace {
   }
 
   applyHazards(kart) {
+    if (kart.air > 0 || kart.hitCooldown > 0) return;
     this.track.hazards.forEach(hazard => {
       const activeRadius = hazard.r + Math.sin(this.time * 3.2 + hazard.phase) * 6;
       if (distance(kart, hazard) < activeRadius && kart.hitCooldown <= 0) {
         if (kart.shield > 0) {
           kart.shield = 0;
+          kart.hitCooldown = 0.55;
           this.spawnParticles(kart.x, kart.y, '#d9b6ff', 14);
         } else {
           const resist = kart.ai ? 0 : this.garageStats.hazardResist;
+          this.cancelDrift(kart);
           kart.speed *= -0.25 + resist * 0.18;
           kart.spin = Math.max(0.28, 0.72 - resist);
           kart.hitCooldown = Math.max(0.55, 1.15 - resist);
@@ -1215,14 +1249,13 @@ export class EngineRace {
   }
 
   collectItem(kart) {
-    this.track.itemBoxes.forEach(box => {
-      if (box.respawn <= 0 && distance(kart, box) < 32) {
-        box.respawn = 5.5;
-        kart.item = this.rollItem(kart);
-        this.spawnParticles(box.x, box.y, '#ffeb3b', 12);
-        if (!kart.ai) this.showMessage(`Cache recuperee: ${this.getItemName(kart.item)}`);
-      }
-    });
+    if (kart.item) return;
+    const box = this.track.itemBoxes.find(box => box.respawn <= 0 && distance(kart, box) < 32);
+    if (!box) return;
+    box.respawn = 5.5;
+    kart.item = this.rollItem(kart);
+    this.spawnParticles(box.x, box.y, '#ffeb3b', 12);
+    if (!kart.ai) this.showMessage(`Cache recuperee: ${this.getItemName(kart.item)}`);
   }
 
   collectTrackFragments(kart) {
@@ -1237,22 +1270,23 @@ export class EngineRace {
     });
   }
 
-  applySlipstream() {
+  applySlipstream(dt = 1 / 60, braking = false) {
     const target = this.opponents.find(kart => {
+      if (kart.finished) return false;
       const dx = kart.x - this.player.x;
       const dy = kart.y - this.player.y;
       const forward = Math.cos(this.player.angle) * dx + Math.sin(this.player.angle) * dy;
       const lateral = Math.abs(-Math.sin(this.player.angle) * dx + Math.cos(this.player.angle) * dy);
       return forward > 32 && forward < 150 && lateral < 38 && Math.abs(angleDelta(this.player.angle, kart.angle)) < 0.62;
     });
-    if (target && this.player.speed > 120) {
-      this.slipstreamTimer = Math.min(1.6, this.slipstreamTimer + 1 / 60);
+    if (!braking && target && this.player.speed > 120) {
+      this.slipstreamTimer = Math.min(1.6, this.slipstreamTimer + dt);
       if (this.slipstreamTimer > 0.72) {
         this.player.boost = Math.max(this.player.boost, 0.3 + this.garageStats.boostBonus * 0.45);
         this.player.speed = Math.max(this.player.speed, 190);
       }
     } else {
-      this.slipstreamTimer = Math.max(0, this.slipstreamTimer - 0.04);
+      this.slipstreamTimer = Math.max(0, this.slipstreamTimer - 2.4 * dt);
     }
   }
 
@@ -1330,13 +1364,21 @@ export class EngineRace {
   updateProgressAndRanks() {
     const racers = [this.player, ...this.opponents];
     racers.forEach(kart => {
+      if (kart.finished) {
+        // Coasting beyond the line must never change a podium or a rival result.
+        kart.progress = this.track.laps;
+        return;
+      }
       const road = this.getKartRoadAnchor(kart);
       kart.routeProgress = this.getRouteProgress(road);
       kart.progress = kart.lap + kart.routeProgress;
     });
     racers
-      .slice()
-      .sort((a, b) => b.progress - a.progress || b.speed - a.speed)
+      .sort((a, b) => {
+        if (a.finished && b.finished) return a.finishTime - b.finishTime || b.routeProgress - a.routeProgress;
+        if (a.finished || b.finished) return a.finished ? -1 : 1;
+        return b.progress - a.progress || b.speed - a.speed;
+      })
       .forEach((kart, index) => { kart.rank = index + 1; });
   }
 
@@ -1367,7 +1409,7 @@ export class EngineRace {
       return;
     }
     if (this.objective.type === 'timeLimit') {
-      this.objective.failed = this.time > this.objective.seconds && !this.player.finished;
+      this.objective.failed = this.time > this.objective.seconds;
       this.objective.complete = this.player.finished && this.time <= this.objective.seconds;
       if (this.objective.failed) this.showMessage('Surcharge atteinte: objectif secondaire perdu');
       return;
@@ -1394,7 +1436,7 @@ export class EngineRace {
       projectile.y += projectile.vy * dt;
       projectile.life -= dt;
       [this.player, ...this.opponents].forEach(kart => {
-        if (kart.id === projectile.ownerId) return;
+        if (kart.finished || kart.id === projectile.ownerId) return;
         if (projectile.life > 0 && distance(projectile, kart) < 28 && kart.hitCooldown <= 0) {
           if (kart.shield > 0) {
             kart.shield = 0;
@@ -1418,6 +1460,7 @@ export class EngineRace {
       for (let j = i + 1; j < racers.length; j += 1) {
         const a = racers[i];
         const b = racers[j];
+        if (a.finished || b.finished) continue;
         const d = distance(a, b);
         if (d > 0 && d < 34) {
           const nx = (a.x - b.x) / d;
@@ -1450,12 +1493,12 @@ export class EngineRace {
     }
   }
 
-  spawnDriftSpark(x, y, color) {
-    const angle = this.player.angle + Math.PI + (Math.random() - 0.5) * 1.2;
+  spawnDriftSpark(kart, color) {
+    const angle = kart.angle + Math.PI + (Math.random() - 0.5) * 1.2;
     const speed = 25 + Math.random() * 30;
     this.particles.push({
-      x,
-      y,
+      x: kart.x - Math.cos(kart.angle) * 12,
+      y: kart.y - Math.sin(kart.angle) * 12,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       life: 0.2 + Math.random() * 0.15,
@@ -1525,6 +1568,54 @@ export class EngineRace {
     this.drawHud(ctx);
   }
 
+  drawDriftGauge(ctx, x, y, width) {
+    const charge = this.player.driftCharge;
+    const tierIndex = driftTier(charge);
+    const english = this.lang === 'en';
+    let label = english ? 'DRIFT CHARGE' : 'CHARGE MINI-TURBO';
+    if (this.startBoostWindow && this.countdown > 0) label = english ? 'HOLD ACC' : 'MAINTIENS ACC';
+    else if (this.countdown > 0 && inLaunchWindow(this.countdown)) label = english ? 'PRESS ACC!' : 'APPUIE SUR ACC !';
+    else if (tierIndex >= 0) label = `TURBO ${tierIndex + 1}/3 · ${english ? 'RELEASE' : 'RELÂCHE'}`;
+    else if (this.player.air > 0) label = 'TRICK BOOST';
+    else if (this.slipstreamTimer > 0.72) label = english ? 'SLIPSTREAM' : 'ASPIRATION ACTIVE';
+    else if (this.player.boost > 0) label = 'TURBO';
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = DRIFT_TIERS[tierIndex]?.color || '#effffc';
+    ctx.fillText(label, x + width / 2, y + 7, width);
+    const barWidth = (width - 8) / 3;
+    DRIFT_TIERS.forEach(({ at, color }, index) => {
+      const prev = DRIFT_TIERS[index - 1]?.at || 0;
+      const left = x + index * (barWidth + 4);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(left, y + 17, barWidth, 5);
+      ctx.fillStyle = color;
+      ctx.fillRect(left, y + 17, barWidth * clamp((charge - prev) / (at - prev), 0, 1), 5);
+    });
+    ctx.restore();
+  }
+
+  drawCountdown(ctx, width, height, centerY) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.fillRect(0, 0, width, height);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff3b8';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText(String(Math.ceil(this.countdown)), width / 2, centerY);
+    if (this.startBoostWindow || inLaunchWindow(this.countdown)) {
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillStyle = '#071523';
+      ctx.fillRect(width / 2 - 72, centerY + 30, 144, 25);
+      ctx.fillStyle = '#90fff3';
+      ctx.fillText(this.startBoostWindow ? '✓ ACC' : 'ACC !', width / 2, centerY + 43);
+    }
+    ctx.restore();
+  }
+
   // WebGL owns world rendering only. The existing simulation, UI, minimap,
   // clock, finish guard and career remain shared by both presentations.
   draw3DOverlay(ctx) {
@@ -1545,22 +1636,13 @@ export class EngineRace {
     ctx.save();
     ctx.scale(this.width / width, this.height / height);
     this.drawTopDownMinimap(ctx, minimap);
-    const charge = clamp(this.player.driftCharge / 2.4, 0, 1);
     ctx.fillStyle = 'rgba(5,12,22,0.78)';
     ctx.fillRect(boost.x, boost.y, boost.width, boost.height);
-    ctx.fillStyle = charge > .72 ? '#d9b6ff' : charge > .45 ? '#ffb15c' : this.player.color;
-    ctx.fillRect(boost.x + 10, boost.y + 25, (boost.width - 20) * charge, 4);
+    this.drawDriftGauge(ctx, boost.x + 10, boost.y + 7, boost.width - 20);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#effffc';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(this.player.boost > 0 ? 'TURBO' : this.player.air > 0 ? (this.lang === 'en' ? 'JUMP' : 'SAUT') : 'DRIFT', boost.x + boost.width / 2, boost.y + 17);
     if (this.countdown > 0) {
-      ctx.fillStyle = 'rgba(0,0,0,.28)';
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#fff3b8';
-      ctx.font = 'bold 64px sans-serif';
-      ctx.fillText(this.countdown > 1 ? Math.ceil(this.countdown) : 'GO', width / 2, top + Math.max(0, height - top - bottom) * .45);
+      this.drawCountdown(ctx, width, height, top + Math.max(0, height - top - bottom) * .45);
     } else if (this.messageTimer > 0) {
       const messageWidth = Math.min(360, minimap.x - 24);
       ctx.font = 'bold 13px sans-serif';
@@ -2404,6 +2486,7 @@ export class EngineRace {
   }
 
   drawProjectedOpponent(ctx, kart, p) {
+    if (kart.air > 0) p = { ...p, y: p.y - kartJumpHeight(kart.air) * p.scale };
     const direction = getKartRelativeDirection(kart.angle, this.player.angle);
     if (this.drawCharacterKart2D(ctx, kart, p.x, p.y + 32 * p.scale, 94 * p.scale, 80 * p.scale, direction)) {
       ctx.save();
@@ -2454,7 +2537,15 @@ export class EngineRace {
     const isDrifting = this.player.drift > 0.12;
     const sprite = this.images.kartDirections;
     const centerX = this.width / 2 + clamp(this.player.drift * Math.sign(this.getPlayerInput().turn || 0) * 34, -34, 34);
-    const baseY = this.height - 92;
+    const groundY = this.height - 92;
+    const lift = kartJumpHeight(this.player.air);
+    const baseY = groundY - lift * 2;
+    if (lift > 0) {
+      ctx.fillStyle = 'rgba(0,0,0,0.36)';
+      ctx.beginPath();
+      ctx.ellipse(centerX, groundY, 88 - lift, 12, 0, 0, TAU);
+      ctx.fill();
+    }
     const kartW = 218;
     const kartH = 142;
     const turn = this.getPlayerInput().turn || 0;
@@ -2634,7 +2725,7 @@ export class EngineRace {
     ctx.restore();
   }
 
-  drawTopDownMinimap(ctx, bounds = { x: this.width - 172, y: 16, width: 150, height: 94 }) {
+  drawTopDownMinimap(ctx, bounds = { x: this.width - 172, y: 92, width: 150, height: 94 }) {
     ctx.fillStyle = 'rgba(2,1,8,0.78)';
     ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
     ctx.strokeStyle = 'rgba(255,235,59,0.45)';
@@ -2997,56 +3088,40 @@ export class EngineRace {
   drawHud(ctx) {
     const player = this.player;
     const hudX = 14;
-    const hudY = 78;
+    const hudY = 104;
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(2,1,8,0.78)';
-    ctx.fillRect(hudX, hudY, 250, 148);
-    ctx.strokeStyle = player.color;
-    ctx.strokeRect(hudX, hudY, 250, 148);
+    ctx.fillRect(hudX, hudY, 250, 174);
+    ctx.strokeStyle = '#62c9c2';
+    ctx.strokeRect(hudX, hudY, 250, 174);
     drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 0, 0, hudX + 8, hudY + 10, 34, 34);
     ctx.font = 'bold 15px Share Tech Mono, monospace';
-    ctx.fillStyle = player.color;
+    ctx.fillStyle = '#90fff3';
     ctx.fillText(`A.R.C.A. RACE // ${player.rank}/4`, hudX + 50, hudY + 24);
     ctx.font = '12px Share Tech Mono, monospace';
     ctx.fillStyle = '#d8fffb';
-    ctx.fillText(`Tour ${Math.min(player.lap + 1, this.track.laps)}/${this.track.laps}`, hudX + 50, hudY + 46);
-    ctx.fillText(`Vitesse ${Math.round(Math.abs(player.speed))}`, hudX + 50, hudY + 66);
-    ctx.fillText(`Cache ${player.item ? this.getItemName(player.item) : 'vide'}`, hudX + 50, hudY + 86);
-    ctx.fillText(`Fragments piste ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`, hudX + 50, hudY + 106);
-    ctx.fillStyle = '#8aa5a5';
-    ctx.font = '10px Share Tech Mono, monospace';
-    ctx.fillText(this.track.name.fr.toUpperCase().slice(0, 28), hudX + 14, hudY + 122);
+    const en = this.lang === 'en';
+    ctx.fillText(`${en ? 'Lap' : 'Tour'} ${Math.min(player.lap + 1, this.track.laps)}/${this.track.laps}`, hudX + 50, hudY + 46);
+    ctx.fillText(`${en ? 'Speed' : 'Vitesse'} ${Math.round(Math.abs(player.speed))}`, hudX + 50, hudY + 66);
+    ctx.fillText(`Cache ${player.item ? this.getItemName(player.item) : en ? 'empty' : 'vide'}`, hudX + 50, hudY + 86, 150);
+    ctx.fillText(`Fragments ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`, hudX + 50, hudY + 106);
     if (player.item) {
       const itemFrame = KART_ITEM_FRAMES[player.item] || KART_ITEM_FRAMES.cache;
       drawSheetFrame(ctx, this.images.kartItems, 7, 6, itemFrame.col, itemFrame.row, hudX + 204, hudY + 62, 34, 34);
     } else {
       drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 1, 6, hudX + 204, hudY + 62, 34, 34);
     }
-    const turboRatio = clamp(player.driftCharge / 2.4, 0, 1);
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    ctx.fillRect(hudX + 14, hudY + 110, 224, 5);
-    ctx.fillStyle = turboRatio > 0.72 ? '#d9b6ff' : turboRatio > 0.45 ? '#ffb15c' : '#39c5bb';
-    ctx.fillRect(hudX + 14, hudY + 110, 224 * turboRatio, 5);
-    ctx.fillStyle = '#8aa5a5';
-    ctx.font = '9px Share Tech Mono, monospace';
-    ctx.fillText(player.air > 0 ? 'TRICK BOOST' : this.slipstreamTimer > 0.72 ? 'ASPIRATION ACTIVE' : this.startBoostWindow && this.countdown > 0 ? 'FENETRE DEPART PARFAIT' : 'CHARGE MINI-TURBO', hudX + 14, hudY + 136);
+    this.drawDriftGauge(ctx, hudX + 14, hudY + 121, 224);
     ctx.fillStyle = this.objective?.complete ? '#39c5bb' : this.objective?.failed ? '#e74c3c' : '#d8fffb';
-    ctx.font = '10px Share Tech Mono, monospace';
-    ctx.fillText(this.getObjectiveStatus().slice(0, 34), hudX + 14, hudY + 144);
+    ctx.font = '12px Share Tech Mono, monospace';
+    ctx.fillText(this.getObjectiveStatus(), hudX + 14, hudY + 158, 224);
 
     this.drawTopDownMinimap(ctx);
 
     if (this.countdown > 0) {
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      ctx.fillRect(0, 0, this.width, this.height);
-      ctx.fillStyle = '#ffeb3b';
-      ctx.font = 'bold 54px Share Tech Mono, monospace';
-      ctx.textAlign = 'center';
-      const label = this.countdown > 1 ? Math.ceil(this.countdown).toString() : 'ANCRE';
-      ctx.fillText(label, this.width / 2, this.height / 2);
-      ctx.textAlign = 'left';
+      this.drawCountdown(ctx, this.width, this.height, this.height / 2);
     }
     if (this.messageTimer > 0) {
       ctx.fillStyle = 'rgba(2,1,8,0.82)';

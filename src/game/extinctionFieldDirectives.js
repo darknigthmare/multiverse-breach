@@ -161,8 +161,39 @@ export function getExtinctionFieldDirectiveStatus(state, lang = 'fr') {
     rule: definition.rule[lang === 'fr' ? 'fr' : 'en'] };
 }
 
+/**
+ * Compression starts with a warning. Once the White Margin closes, its
+ * damage depends on the player's actual position, not elapsed time alone.
+ * Terminals, vents and the return airlock afford shelter while actionable.
+ * The three extraction beacons already fit inside the smallest safe circle.
+ */
+export function getExtinctionMargin(state) {
+  if (state?.phase !== 'running' || ![state.zone, state.px, state.py].every(Number.isFinite) || state.zone >= 0.62) return null;
+  const core = { wx: 0, wy: 9.5, r: 5.5 + 20 * (Math.max(0.22, state.zone) - 0.22) };
+  const areas = [core];
+  if (valid(state)) {
+    for (const marker of state.fieldDirective.markers) {
+      if (activeMarker(state, marker)) areas.push({ wx: marker.wx, wy: marker.wy, r: EXTINCTION_DIRECTIVE_RANGE });
+    }
+  }
+  if (state.fieldOperation?.status === 'return') {
+    const airlock = state.loot?.find(item => item.id === state.fieldOperation.markerId && !item.used);
+    if (airlock) areas.push({ wx: airlock.wx, wy: airlock.wy, r: EXTINCTION_DIRECTIVE_RANGE });
+  }
+  let nearest = core;
+  let gap = distance(state, core) - core.r;
+  for (const area of areas) {
+    const delta = distance(state, area) - area.r;
+    if (delta < gap) { nearest = area; gap = delta; }
+  }
+  const active = state.zone < 0.55;
+  const damage = active && gap > 0 ? Math.ceil((0.58 - state.zone) * 12) : 0;
+  return { areas, nearest, gap: Math.max(0, gap), active, damage };
+}
+
+export const EXTINCTION_RADAR_RANGE = 18;
 /** Same forward/up transform for hostiles and objective markers; clamped if far. */
-export function getExtinctionRadarPoint(state, point, radius, range = 18) {
+export function getExtinctionRadarPoint(state, point, radius, range = EXTINCTION_RADAR_RANGE) {
   if (![state?.px, state?.py, state?.angle, radius, range].every(Number.isFinite)
     || !finitePosition(point) || radius <= 7 || range <= 0) return null;
   const dx = point.wx - state.px, dy = point.wy - state.py, dist = Math.hypot(dx, dy);

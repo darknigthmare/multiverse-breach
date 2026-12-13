@@ -12,6 +12,7 @@ const artwork = (color, label) => 'data:image/svg+xml,' + encodeURIComponent(
 const original = artwork('#173a55', 'ORIGINAL');
 const revised = artwork('#164c3b', 'REVISION');
 const variant = artwork('#5b354b', 'VARIANT');
+const nexus = artwork('#44357e', 'NEXUS');
 const make = (id, type, imagePath, title, characterId = 'qa-owned') => ({
   id, type, imagePath, thumbnailPath: imagePath, title,
   family: 'Canon', universeKey: 'qa-viewer', universeName: 'QA / synthetic artwork',
@@ -26,11 +27,12 @@ const make = (id, type, imagePath, title, characterId = 'qa-owned') => ({
 const entries = [
   make('qa-base', 'characterSolo', original, 'QA Base'),
   make('qa-variant', 'introPose', variant, 'QA Variant'),
+  { ...make('qa-nexus', 'actionScene', nexus, 'QA Nexus'), family: 'Nexus' },
   make('qa-locked', 'characterSolo', original, 'QA Locked', 'qa-unowned')
 ];
 if (parameters.has('restored')) entries.push(make('qa-absent-dlc', 'introPose', variant, 'QA Restored'));
 const revisions = { 'qa-base': [{ revisionId: 'qa-revision', publishedAt: '2026-11-07', imagePath: revised, thumbnailPath: revised }] };
-window.__cgViewerQA = { original, revised, variant };
+window.__cgViewerQA = { original, revised, variant, nexus };
 createRoot(document.getElementById('root')).render(<main style={{ height: '100dvh', minHeight: 0 }}>
   <GameDisplayPreferencesSync />
   <CgGallery lang={lang} entries={entries} revisionRegistry={revisions} unlockedHeroes={['qa-owned']} />

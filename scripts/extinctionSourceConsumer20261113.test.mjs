@@ -10,7 +10,7 @@ import { EXTINCTION_SIGNATURE_IDS, getExtinctionSignature, createExtinctionProto
 import { getExtinctionAimReadout } from '../src/game/extinctionAimReadout.js';
 import { getExtinctionSchematicView, drawExtinctionSchematicView } from '../src/game/extinctionSchematicView.js';
 import { buildExtinctionFighterCatalog } from './extinctionFighterCatalog.mjs';
-import { extinctionSourceConsumerAmendment as fixture, assertExtinctionSourceAmendment } from './fixtures/extinctionSourceConsumerAmendment.mjs';
+import { extinctionSourceConsumerAmendment as fixture, assertExtinctionSourceAmendment, extinctionSourceFingerprint } from './fixtures/extinctionSourceConsumerAmendment.mjs';
 
 const heroes = [createPlayerHero(), ...HEROES_DB];
 const actor = id => heroes.find(hero => hero.id === id);
@@ -26,6 +26,26 @@ const make = hero => {
     protocols: createExtinctionProtocolState(profile.signature, 'source-consumer-20261113') };
 };
 const tick = (state, count) => { for (let i = 0; i < count; i++) { state.t++; tickExtinctionProtocols(state); } };
+
+test('only six reviewed Fighter presentation fields separate the FPS roster from the previous freeze', () => {
+  const review = fixture.fighterPresentationReview;
+  let changes = 0;
+  const previous = heroes.map(hero => {
+    const edits = review.fighterHitstun[hero.id];
+    if (!edits) return hero;
+    const copy = { ...hero };
+    for (const [slot, value] of Object.entries(edits)) {
+      const { fighterHitstun, ...canonPresentation } = hero[slot].canonPresentation;
+      assert.equal(fighterHitstun, value);
+      copy[slot] = { ...hero[slot], canonPresentation };
+      changes++;
+    }
+    return copy;
+  });
+  assert.equal(changes, 6);
+  assert.equal(extinctionSourceFingerprint(previous), review.previousFingerprint);
+  assertExtinctionSourceAmendment(heroes);
+});
 
 test('the closed source amendment retains historical evidence and restores exactly all 7,244 current actions', () => {
   assertExtinctionSourceAmendment(heroes);

@@ -1082,7 +1082,9 @@ export default function FighterMode({
       style={{ '--combat-backdrop': getOpenAiBackdropSrc(arenaUniverse, 'Combat') ? `url("${getOpenAiBackdropSrc(arenaUniverse, 'Combat')}")` : 'none' }}>
       <div className="combat-scene-fill" aria-hidden="true" />
       <GameHudThemeLayer theme={activeHudTheme} mode="combat" />
-      <header className="fighter-battle-header combat-fighter-toolbar">
+      {/* The bottom toolbar shares the touch controls' fixed clearance, including
+          on phones where the lobby header normally stacks its children. */}
+      <header className="fighter-battle-header combat-fighter-toolbar" style={{ flexDirection: 'row' }}>
         <div>
           <span id="fighter-mode-title">{arenaUniverse}</span>
           <strong>{arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'DUEL DE RÉSONANCE' : 'RESONANCE DUEL')}</strong>

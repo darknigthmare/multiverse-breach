@@ -107,6 +107,7 @@ export class EngineTactics {
     this.extractedHeroIds = new Set();
     this.sealedPortalKeys = new Set();
     this.collectedArtifactKeys = new Set();
+    this.recoveryDelivered = false;
     this.protectedArtifact = null;
     this.escortUnit = null;
     this.turnsElapsed = 0;
@@ -145,7 +146,7 @@ export class EngineTactics {
       ? this.terrain.surfaces.filter(surface => surface.type !== 'normal').map(surface => ({ ...surface, surfaceId: surface.id }))
       : this.battlefield.tiles || [];
     const artifactTile = this.tiles.find(tile => tile.type === 'artifact');
-    if (artifactTile) {
+    if (artifactTile && this.objective === 'protect') {
       this.protectedArtifact = {
         name: artifactTile.label || 'Origin Shard',
         gridX: artifactTile.x,
@@ -194,7 +195,7 @@ export class EngineTactics {
       facing: 1,
       statusEffects: { infected: 0, glitched: 0, radiated: 0 }
     }));
-    if (this.verticalTerrain && this.objective === 'extract') {
+    if (this.objective === 'extract') {
       this.objectiveTarget = Math.max(1, Math.min(this.objectiveTarget, this.heroes.length));
     }
 
@@ -246,6 +247,17 @@ export class EngineTactics {
       this.objective = 'rex_weakpoints';
       this.objectiveTarget = 2;
       this.battlefield = { ...this.battlefield, objective: this.objective, objectiveTarget: 2 };
+    }
+    // A hand-picked squad may contain fewer commanders than the default
+    // formation. Keep the board and base the goal on the actual deployment.
+    if (!this.sourceScene && ['commander', 'overload'].includes(this.objective)) {
+      const leaders = this.enemies.filter(enemy => enemy.isBoss).length;
+      if (!leaders) {
+        this.objective = 'rout';
+        this.objectiveTarget = 1;
+      } else if (this.objective === 'commander') {
+        this.objectiveTarget = Math.min(this.objectiveTarget, leaders);
+      }
     }
     // Templates and generated sheets can carry their own defaults; runtime
     // facing always follows the actual opposing squad instead.
@@ -428,8 +440,8 @@ export class EngineTactics {
   initBoard() {
     // Source threats are environmental scene entities, not arbitrary enemy HP pools.
     if (this.sourceScene) return;
-    const monstersList = this.enemiesData.monsters;
-    const bossesList = this.enemiesData.bosses;
+    const monstersList = this.enemiesData.monsters || [];
+    const bossesList = this.enemiesData.bosses || [];
     const worldBoss = this.enemiesData.worldBoss;
 
     const monsterSpawns = this.battlefield.monsterSpawns || [{ x: 5, y: 1 }, { x: 5, y: 2 }, { x: 5, y: 3 }];
@@ -501,7 +513,7 @@ export class EngineTactics {
     }
 
     // 1. Spawning monsters from the active battlefield profile
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3 && monstersList.length; i++) {
       const template = monstersList[i] || monstersList[0];
       const spawn = monsterSpawns[i] || monsterSpawns[monsterSpawns.length - 1] || { x: this.cols - 3, y: i + 1 };
       this.enemies.push({
@@ -522,7 +534,7 @@ export class EngineTactics {
 
     // 2. Exclusive campaign rosters spawn their exact canonical boss pool.
     // Regular stages retain the classic two-boss formation.
-    const bossCount = this.exclusiveEnemyRoster ? bossesList.length : 2;
+    const bossCount = this.exclusiveEnemyRoster || !bossesList.length ? bossesList.length : 2;
     for (let i = 0; i < bossCount; i++) {
       const template = bossesList[i] || bossesList[0];
       const spawn = bossSpawns[i] || bossSpawns[bossSpawns.length - 1] || { x: this.cols - 2, y: i * 2 + 1 };
@@ -1268,8 +1280,8 @@ export class EngineTactics {
     return hp - unit.currentHp;
   }
 
-  applyStartTileEffect(unit) {
-    if (!unit || unit.currentHp <= 0) return;
+  applyStartTileEffect(unit, arrived = false) {
+    if (!unit || unit.currentHp <= 0 || unit.terrainMotion || this.paused || this.gameOver || this.disposed) return;
     if (this.scarabEncounter && this.heroes.includes(unit)) this.updateTacticsObjective();
     const tile = this.getTileAt(unit.gridX, unit.gridY, unit.surfaceId);
     if (!tile) return;
@@ -1291,15 +1303,33 @@ export class EngineTactics {
         this.updateTacticsObjective();
       }
     }
+    const recovery = this.battlefield.recovery;
+    if (this.objective === 'artifact' && recovery) {
+      // A reserved destination and a unit waiting on it at turn start are
+      // not commands. Confirming the occupied tile is a valid delivery.
+      if (!arrived || !this.heroes.includes(unit)) return;
+      if (tile.id === recovery.destination.surfaceId && this.isRecoveryReady()) {
+        this.recoveryDelivered = true;
+        this.objectiveEvents++;
+        this.particles.add(px, py - 18, 0, -1, '#72ffe0', 10, 45, 'text', '✓');
+        this.updateTacticsObjective();
+        return;
+      }
+    }
     if (tile.type === 'artifact' && this.heroes.includes(unit) && this.objective === 'artifact') {
       const key = this.verticalTerrain ? tile.id : `${tile.x},${tile.y}`;
       if (!this.collectedArtifactKeys.has(key)) {
         this.collectedArtifactKeys.add(key);
         this.objectiveEvents++;
-        this.particles.add(px, py - 18, 0, -1, '#ffeb3b', 10, 45, 'text', 'ARTEFACT');
+        this.particles.add(px, py - 18, 0, -1, '#ffeb3b', 10, 45, 'text', recovery ? tile.label : 'ARTEFACT');
         this.updateTacticsObjective();
       }
     }
+  }
+
+  isRecoveryReady() {
+    return this.objective === 'artifact' && !!this.battlefield.recovery
+      && this.battlefield.recovery.sites.every(site => this.collectedArtifactKeys.has(site.surfaceId));
   }
 
   getDamageModifiers(attacker, defender, actionType = 'simple', ignoreCover = false) {
@@ -2436,8 +2466,10 @@ export class EngineTactics {
     }
 
     if (this.objective === 'artifact') {
-      this.objectiveProgress = this.collectedArtifactKeys.size;
-      if (this.objectiveProgress >= this.objectiveTarget) this.completeBattle('victory');
+      this.objectiveProgress = this.collectedArtifactKeys.size + Number(this.recoveryDelivered);
+      if (this.objectiveProgress >= this.objectiveTarget && (!this.battlefield.recovery || this.recoveryDelivered)) {
+        this.completeBattle('victory');
+      }
       return;
     }
 
@@ -2462,7 +2494,7 @@ export class EngineTactics {
       const defeatedBosses = this.enemies.filter(enemy => enemy.isBoss && enemy.currentHp <= 0).length;
       this.objectiveProgress = defeatedBosses;
       if (defeatedBosses > 0) this.completeBattle('victory');
-      if (this.turnsElapsed >= this.objectiveTarget && defeatedBosses === 0) this.completeBattle('defeat');
+      if (this.turnsElapsed >= this.battlefield.objectiveTurnLimit && defeatedBosses === 0) this.completeBattle('defeat');
       return;
     }
 
@@ -4324,7 +4356,7 @@ export class EngineTactics {
       this.tiles.filter(tile => tile.type === 'objective').forEach(cell => drawCellMarker(cell, 'rgba(255,235,59,ALPHA)', 'HOLD'));
     }
     if (this.objective === 'protect' && this.protectedArtifact) {
-      drawCellMarker(this.protectedArtifact, 'rgba(255,235,59,ALPHA)', 'CORE');
+      drawCellMarker({ x: this.protectedArtifact.gridX, y: this.protectedArtifact.gridY }, 'rgba(255,235,59,ALPHA)', 'CORE');
     }
     if (this.objective === 'portals') {
       this.tiles
@@ -4337,7 +4369,7 @@ export class EngineTactics {
         .forEach(cell => drawCellMarker(cell, 'rgba(255,235,59,ALPHA)', 'REL'));
     }
     if (this.objective === 'overload') {
-      const remaining = Math.max(0, this.objectiveTarget - this.turnsElapsed);
+      const remaining = Math.max(0, this.battlefield.objectiveTurnLimit - this.turnsElapsed);
       ctx.fillStyle = remaining <= 2 ? '#ff5b5b' : '#ffeb3b';
       ctx.font = '8px "Press Start 2P"';
       const boardBounds = this.getBoardBounds();
@@ -4375,8 +4407,13 @@ export class EngineTactics {
     ctx.strokeStyle = this.getBattlefieldAccent();
     ctx.strokeRect(18, 32, 315, this.escortIdentity ? 80 : 62);
     ctx.fillStyle = '#dff';
-    ctx.font = '8px "Press Start 2P"';
-    ctx.fillText(this.getObjectiveText('fr').toUpperCase().slice(0, 44), 28, 48);
+    const recovering = this.objective === 'artifact' && this.battlefield.recovery;
+    const collecting = recovering && !this.isRecoveryReady();
+    ctx.font = recovering ? 'bold 12px monospace' : '8px "Press Start 2P"';
+    const directive = collecting
+      ? `Collecte ${this.collectedArtifactKeys.size}/${recovering.sites.length} · puis dépôt en ${String.fromCharCode(65 + recovering.destination.x)}${recovering.destination.y + 1}`
+      : this.getObjectiveText('fr');
+    ctx.fillText(directive.toUpperCase().slice(0, 44), 28, 48, 295);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.fillRect(28, 60, 248, 8);
     ctx.fillStyle = this.getBattlefieldAccent();
@@ -4384,8 +4421,11 @@ export class EngineTactics {
     ctx.fillStyle = '#fff';
     ctx.fillText(`${this.objectiveProgress}/${this.objectiveTarget}`, 284, 68);
     ctx.fillStyle = this.getBattlefieldAccent();
-    ctx.font = '7px "Press Start 2P"';
-    ctx.fillText((this.missionProfile.label?.fr || this.missionProfile.tier).toUpperCase().slice(0, 38), 28, 86);
+    ctx.font = recovering ? 'bold 12px monospace' : '7px "Press Start 2P"';
+    const hint = collecting
+      ? this.getRecoveryLocations()
+      : this.missionProfile.label?.fr || this.missionProfile.tier;
+    ctx.fillText(hint.toUpperCase().slice(0, 38), 28, 86, 295);
     if (this.escortIdentity) {
       ctx.fillStyle = this.escortIdentity.provisional ? '#ffdf8b' : '#9ff9eb';
       ctx.fillText(this.escortIdentity.provisional ? 'REPRESENTATION PROVISOIRE' : 'IDENTITE DEFINIE PAR LA MISSION', 28, 104);
@@ -4459,6 +4499,14 @@ export class EngineTactics {
     ctx.fillText(currentName.toUpperCase().slice(0, 25), x + 10, y + 66);
   }
 
+  getRecoveryLocations() {
+    return this.battlefield.recovery.sites.flatMap(({ surfaceId }) => {
+      if (this.collectedArtifactKeys.has(surfaceId)) return [];
+      const tile = this.terrain.byId.get(surfaceId);
+      return [`${tile.recoveryIndex}·${String.fromCharCode(65 + tile.x)}${tile.y + 1} Z${tile.z}`];
+    }).join('   ');
+  }
+
   getObjectiveText(lang = 'fr') {
     if (this.sourceScene) {
       const s = this.sourceScene;
@@ -4477,6 +4525,13 @@ export class EngineTactics {
         : (lang === 'en' ? 'Directive: board Scarab at BOARD' : 'Directive: aborder le Scarab sur BOARD');
     }
     const scenarioObjective = this.battlefield.objectiveText?.[this.objective]?.[lang];
+    if (this.battlefield.recovery && this.isRecoveryReady()) {
+      if (this.recoveryDelivered) return lang === 'en' ? 'Delivery confirmed.' : 'Dépôt confirmé.';
+      return this.battlefield.recovery.returnText[lang] || this.battlefield.recovery.returnText.fr;
+    }
+    if (scenarioObjective && this.objective === 'artifact' && this.battlefield.recovery) {
+      return `${scenarioObjective} ${this.getRecoveryLocations()}`;
+    }
     if (scenarioObjective && this.objective === 'disable' && this.battlefield.objectiveTurnLimit) {
       const remaining = Math.max(0, this.battlefield.objectiveTurnLimit - this.alliedTurnsElapsed);
       const deadline = lang === 'en' ? `Closing in ${remaining} allied turns.` : `Clôture dans ${remaining} tours alliés.`;
@@ -4493,8 +4548,8 @@ export class EngineTactics {
         en: 'Directive: hold the anchor points'
       },
       extract: {
-        fr: 'Directive: extraire deux agents lisibles',
-        en: 'Directive: extract two readable agents'
+        fr: this.objectiveTarget === 1 ? 'Extraire un agent' : `Extraire ${this.objectiveTarget} agents`,
+        en: this.objectiveTarget === 1 ? 'Extract one agent' : `Extract ${this.objectiveTarget} agents`
       },
       disable: {
         fr: 'Directive: desactiver les verrous de faille',
@@ -4565,6 +4620,10 @@ export class EngineTactics {
       tacticalItemImpact: Math.round(this.tacticalItemImpact),
       sealedPortals: this.sealedPortalKeys.size,
       collectedArtifacts: this.collectedArtifactKeys.size,
+      ...(this.battlefield.recovery && this.objective === 'artifact' ? {
+        recoveryDelivered: this.recoveryDelivered,
+        collectedSites: [...this.collectedArtifactKeys]
+      } : {}),
       artifactHp: this.protectedArtifact ? Math.max(0, this.protectedArtifact.hp) : null,
       escortHp: this.escortUnit ? Math.max(0, this.escortUnit.currentHp) : null,
       escortIdentity: this.escortIdentity ? {

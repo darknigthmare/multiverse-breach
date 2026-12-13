@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-let vite, api, heroes, enemies, kits, Panel, CardDetails, lore;
+import { preparedLegacySignature } from './fixtures/preparedLegacySignature.mjs';
+let vite, api, heroes, enemies, kits, Panel, CardDetails, lore, hasSelectedCombatSource;
 before(async () => {
   vite = await createServer({ appType: 'custom', logLevel: 'silent', server: { middlewareMode: true } });
   api = await vite.ssrLoadModule('/src/game/signatureCodex.js');
+  ({ hasSelectedCombatSource } = await vite.ssrLoadModule('/src/game/combat/sourceKitPriority.js'));
   ({ HEROES_DB: heroes } = await vite.ssrLoadModule('/src/game/heroes.js'));
   ({ ENEMIES_DB: enemies } = await vite.ssrLoadModule('/src/game/enemies.js'));
   ({ SIGNATURE_SOURCE_KITS: kits } = await vite.ssrLoadModule('/src/game/signatureSourceKits.js'));
@@ -30,7 +32,12 @@ test('all explicit contracts have an immutable display view matching battle prep
   assert.equal(Object.keys(kits).length, 124);
   for (const d of Object.values(kits)) await t.test(d.key, () => {
     const source = findSource(d); assert.ok(source, d.key);
-    const actor = freeze({ ...structuredClone(source), universe: d.universe, specialCharge: 42, atb: 17 });
+    // Current reviewed kits take priority. The older contract applies to
+    // their serialized signature edition only, never to the raw actor.
+    const selected = hasSelectedCombatSource(source);
+    if (selected) assert.equal(api.getSignatureCodex(source), null);
+    const edition = selected ? preparedLegacySignature(source, d) : structuredClone(source);
+    const actor = freeze({ ...edition, universe: d.universe, specialCharge: 42, atb: 17 });
     const before = JSON.stringify(actor);
     const view = api.getSignatureCodex(actor);
     assert.ok(view); assert.equal(view.name, d.name); assert.equal(view.key, d.key);
@@ -83,9 +90,10 @@ test('reference links reject script URLs, credentials and malformed values', () 
   assert.equal(api.safeSignatureReference('https://example.com/reference'), 'https://example.com/reference');
 });
 for (const lang of ['fr', 'en']) test(`${lang}: semantic descriptions distinguish spirits, disc, support and healing`, () => {
-  assert.match(render(byId('hexen_parias'), lang), lang === 'fr' ? /Quatre spectres autonomes/ : /Four autonomous spirits/);
-  assert.match(render(byId('city_hunter'), lang), lang === 'fr' ? /trajectoire réelle en mêlée/ : /Physical disc in melee/);
-  assert.match(render(byId('team_fortress_2_medic'), lang), /8 (?:secondes|active seconds)/);
+  const legacy = id => render(preparedLegacySignature(byId(id), kits[id]), lang);
+  assert.match(legacy('hexen_parias'), lang === 'fr' ? /Quatre spectres autonomes/ : /Four autonomous spirits/);
+  assert.match(legacy('city_hunter'), lang === 'fr' ? /trajectoire réelle en mêlée/ : /Physical disc in melee/);
+  assert.match(legacy('team_fortress_2_medic'), /8 (?:secondes|active seconds)/);
   assert.match(render(byId('aerith_ff7'), lang), lang === 'fr' ? /ne purifie pas et ne ressuscite pas/ : /does not cleanse or revive/);
   const html = render(byId('cloud_ff7'), lang);
   assert.match(html, /Omnislash/); assert.match(html, /15/); assert.match(html, /Tactics/);

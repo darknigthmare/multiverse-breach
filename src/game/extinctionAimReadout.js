@@ -7,6 +7,7 @@ import {
   getExtinctionActionAimCone, getExtinctionPickupSpreadHits
 } from './extinctionSignatures.js';
 import { canDamageExtinctionDirectiveEnemy } from './extinctionFieldDirectives.js';
+import { getExtinctionEnemyFrame } from './extinctionEnemies.js';
 
 const local = (fr, en, lang) => lang === 'fr' ? fr : en;
 const text = (value, lang) => typeof value === 'string' ? value : value?.[lang] || value?.fr || value?.en || '';
@@ -27,10 +28,7 @@ function visibleEnemy(state, enemy, viewport) {
   const dx = enemy.wx - state.px, dy = enemy.wy - state.py;
   const z = dx * Math.sin(state.angle) + dy * Math.cos(state.angle);
   const aim = (dx * Math.cos(state.angle) - dy * Math.sin(state.angle)) / z;
-  if (z <= 0.24 || Math.abs(aim) >= 1.45) return false;
-  const scale = Math.min(1.8, 1 / z), x = width / 2 + aim * width * 0.78;
-  const y = height * 0.58 - 28 * scale, half = 46 * scale * 0.35;
-  return x + half > 0 && x - half < width && y + 76 * scale > 0 && y < height;
+  return Boolean(getExtinctionEnemyFrame({ camZ: z, aim }, enemy, width, height));
 }
 
 /** Only an instantaneous line, not an interception prediction. The travelling

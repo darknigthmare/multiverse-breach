@@ -90,8 +90,18 @@ export function lookAt4(eye, target, up = [0, 1, 0]) {
   ]);
 }
 
+// Both renderers follow one flight arc and the same takeoff/landing instants.
+export const KART_JUMP_SECONDS = 0.56;
+export const kartJumpHeight = remaining => {
+  const t = clamp((remaining || 0) / KART_JUMP_SECONDS, 0, 1);
+  return 64 * t * (1 - t);
+};
+
 export function kartWorldMatrix(kart, scale = 12, altitude = 0) {
-  const pose = multiply4(translation4(kart.x, altitude, kart.y), rotationY4(-kart.angle - Math.PI / 2));
+  // The chassis slips into the bend. The route, camera and collision heading
+  // stay aligned with the velocity, independent of the driver's visual pose.
+  const yaw = kart.angle + (kart.drift || 0) * (kart.steerInput || 0) * 0.28;
+  const pose = multiply4(translation4(kart.x, altitude, kart.y), rotationY4(-yaw - Math.PI / 2));
   return multiply4(pose, scale4(scale));
 }
 

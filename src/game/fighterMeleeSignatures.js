@@ -1,6 +1,7 @@
 import { getFighterSupplementalDefinition } from './fighterSupplementalSignatures.js';
 import { getFighterRangedDefinition } from './fighterRangedSignatures.js';
-// Fighter contact scheduler: close combat plus explicitly listed direct-fire adaptations.
+import { createFighterSignatureFlights, fighterFlightDelivery, getFighterFlightDefinition } from './fighterSignatureFlights.js';
+// Fighter scheduler: close combat, direct impacts and delayed releases.
 // No new roster/unlock or source choreography: one confirmed active opponent,
 // native Fighter windup/recovery and damage budget, authored reach/contact count.
 import { resolveSourceSignature, prepareSourceSignature } from './signatureSourceKits.js';
@@ -43,8 +44,9 @@ export function getFighterContactDefinition(actor) {
 }
 // Historical engine import retained; delivery is explicit on the returned definition.
 export const getFighterMeleeDefinition = getFighterContactDefinition;
+export const getFighterOffenseDefinition = actor => getFighterContactDefinition(actor) || getFighterFlightDefinition(actor);
 export function prepareFighterMelee(actor) {
-  return getFighterMeleeDefinition(actor) ? prepareSourceSignature(actor) : null;
+  return getFighterOffenseDefinition(actor) ? prepareSourceSignature(actor) : null;
 }
 
 // Split the *full* native, defended damage budget, not its per-hit minimum.
@@ -59,6 +61,7 @@ export function splitFighterMeleeDamage(damage, contact) {
 
 export function createFighterMeleeSignatures(engine) {
   let plans = new WeakMap();
+  const flights = createFighterSignatureFlights(engine);
   const lives = new WeakMap();
   let disposed = false;
   const generation = a => lives.get(a) || 0;
@@ -66,42 +69,51 @@ export function createFighterMeleeSignatures(engine) {
   const valid = t => live(t.actor) && positioned(t.actor) && engine.isRosterFighter(t.actor)
     && engine.getActive(t.side) === t.actor && t.actor.side === t.side
     && same(identity(t.actor), t.identity) && generation(t.actor) === t.life;
-  const locked = () => disposed || engine.disposed || engine.paused || engine.finished || engine.countdown > 0;
+  const locked = () => disposed || engine.disposed || engine.paused || engine.finished || engine.countdown > 0
+    || engine.presentation || engine.roundTransition;
   const inRange = (a, b, d, facing = null) => positioned(a) && positioned(b)
     && Math.abs(b.x - a.x) <= d.range && Math.abs(b.x - a.x) >= (d.minRange || 0)
     && Math.abs(b.y - a.y) < 92
     && (facing === null || (b.x - a.x) * facing >= 0);
   const available = caster => {
-    const d = getFighterMeleeDefinition(caster);
+    const d = getFighterOffenseDefinition(caster);
     const target = engine.getOpponent(caster?.side);
     return !locked() && engine.hitStop <= 0 && !!d && live(caster) && live(target)
       && engine.isRosterFighter(caster) && engine.isRosterFighter(target)
       && engine.getActive(caster.side) === caster && target.side !== caster.side
+      && !flights.has(caster) && engine.sourceOpponentWave16(caster) === target
       && target.invulnerable <= 0 && inRange(caster, target, d);
   };
   const prepare = caster => {
     if (!available(caster)) return null;
-    const d = getFighterMeleeDefinition(caster), target = engine.getOpponent(caster.side);
-    const token = Object.freeze({ key: d.key, delivery: d.delivery });
-    const gap = d.hitGapTicks / 60;
+    const d = getFighterOffenseDefinition(caster), target = engine.getOpponent(caster.side);
+    const flight = fighterFlightDelivery(d.key);
+    const token = Object.freeze({ key: d.key, delivery: flight || d.delivery });
+    const gap = flight === 'spirits' ? 0 : d.hitGapTicks / 60;
     const duration = HIT_AT + (d.hits - 1) * gap + RECOVERY;
-    plans.set(token, { caster: ticket(caster), target: ticket(target), definition: d,
+    plans.set(token, { caster: ticket(caster), target: ticket(target), definition: d, flight,
       skill: caster.special, fields: fields(caster.special), action: null, next: 0,
       facing: Math.sign(target.x - caster.x) || caster.facing, gap, duration });
-    return { meleeSignature: token, range: d.range, hitAt: HIT_AT, duration };
+    return { meleeSignature: token, range: d.range, hitAt: HIT_AT, duration,
+      ...(flight ? { flight, color: d.color, meterCost: 100 } : {}) };
   };
   const bind = (token, action) => {
     const p = plans.get(token);
     if (p && !p.action && action?.meleeSignature === token) p.action = action;
   };
+  const stillBound = p => {
+    const a = p.caster.actor;
+    return valid(p.caster) && valid(p.target) && engine.sourceOpponentWave16(a) === p.target.actor
+      && a.special === p.skill && same(fields(a.special), p.fields)
+      && getFighterOffenseDefinition(a) === p.definition;
+  };
   const advance = token => {
     const p = plans.get(token);
     if (!p || locked() || engine.hitStop > 0) return;
     const a = p.caster.actor, b = p.target.actor, action = p.action;
-    if (!valid(p.caster) || !valid(p.target) || engine.getOpponent(p.caster.side) !== b
+    if (!stillBound(p)
       || !action || a.action !== action || a.state !== 'attack' || action.meleeSignature !== token
-      || a.special !== p.skill || !same(fields(a.special), p.fields)
-      || getFighterMeleeDefinition(a) !== p.definition || action.facing !== p.facing
+      || action.facing !== p.facing
       || !Number.isFinite(action.elapsed) || action.elapsed < 0) {
       plans.delete(token);
       return;
@@ -112,16 +124,23 @@ export function createFighterMeleeSignatures(engine) {
       if (!valid(p.caster) || !valid(p.target)) { plans.delete(token); return; }
       if (inRange(a, b, p.definition, p.facing)) {
         const final = index === p.definition.hits - 1;
-        engine.attemptHit(a, b, { ...action, base: 43, range: p.definition.range,
+        const impact = { ...action, base: 43, range: p.definition.range,
           guardDamage: 42 / p.definition.hits, knockback: final ? 330 : 0,
-          meleeContact: Object.freeze({ index, total: p.definition.hits, final }), facing: p.facing });
+          meleeContact: Object.freeze({ index, total: p.definition.hits, final }), facing: p.facing };
+        if (p.flight) flights.launch(a, b, p.definition, impact, () => stillBound(p));
+        else engine.attemptHit(a, b, impact);
       }
     }
     if (p.next === p.definition.hits) { action.resolved = true; plans.delete(token); }
   };
   const invalidate = actor => {
+    flights.remove(actor);
     if (actor && typeof actor === 'object') lives.set(actor, generation(actor) + 1);
   };
   return { available, prepare, bind, advance, onKnockout: invalidate, onDeparture: invalidate,
-    dispose() { disposed = true; plans = new WeakMap(); } };
+    advanceFlights(dt) {
+      if (!locked() && engine.hitStop <= 0 && Number.isFinite(dt) && dt > 0) flights.advance(dt);
+    },
+    drawFlights: flights.draw,
+    dispose() { disposed = true; plans = new WeakMap(); flights.dispose(); } };
 }

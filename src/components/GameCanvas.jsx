@@ -1,3 +1,4 @@
+import OriginalRpgFinale from './OriginalRpgFinale';
 import { applyActorAppearance } from '../game/wardrobe.js';
 import { resolveSourceScene } from '../game/sourceSceneStages.js';
 import { getSourceSceneEnemyPreloadOverride } from '../game/sourceSceneThreatAssets.js';
@@ -1721,7 +1722,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               reducedMotion: reducedMotion()
             });
           }
-          if (stage.mode === 'RPG') drawRpgTargeting(ctx, engine.getTargetingState?.(), [...engine.heroes, ...engine.enemies]);
+          if (stage.mode === 'RPG') drawRpgTargeting(ctx, engine.getTargetingState?.(), [...engine.heroes, ...engine.enemies], lang);
           drawSynergyOverlay(ctx, activeSynergies, width, height, animTime);
 
           const anomalyRate = stage.isSurvival ? 420 : 720;
@@ -2074,6 +2075,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     || activeHeroObj?.sourceProtectionWave16?.active && activeHeroObj.sourceProtectionWave16.kind === 'yukikaze');
   const raamEncounter = stage.mode === 'RPG' ? engineRef.current?.getRaamEncounterState?.() : null;
   const aliensRescueEncounter = stage.mode === 'Smash' ? engineRef.current?.getAliensRescueEncounterState?.() : null;
+  const originalFinale = stage.mode === 'RPG' ? engineRef.current?.getOriginalFinaleState?.() : null;
   const piratesCurseEncounter = stage.mode === 'RPG' ? engineRef.current?.getPiratesCurseEncounterState?.() : null;
   const sourceScene = stage.mode === 'Tactics' ? engineRef.current?.getSourceSceneState?.() : null;
   const handleSourceSceneCommand = (id, token) => {
@@ -2265,7 +2267,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
   const backdropSrc = getSourceSceneBackdropArt(resolveSourceScene(arenaStage))?.path
     || getOpenAiBackdropSrc(arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena ? 'Nexus de Convergence' : arenaStage.universe, stage.mode);
-  const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
+  const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || originalFinale || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
   const targetingPanel = stage.mode === 'RPG' && (
     <RpgTargetingPanel targeting={rpgTargeting} lang={lang} paused={sessionPaused}
             sourceStatusActors={[...teamState, ...opponentState]}
@@ -2831,7 +2833,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           </div>
           {standardActions}
           {missionCommandsAvailable && <button type="button" className="combat-mission-command" onClick={() => setActiveDrawer('arsenal')}
-            disabled={sessionPaused}>{lang === 'fr' ? 'ACTIONS DE MISSION / SOUTIEN' : 'MISSION ACTIONS / SUPPORT'} ↗</button>}
+            disabled={sessionPaused}>{originalFinale?.locked ? originalFinale.verb[lang === 'fr' ? 0 : 1]
+              : lang === 'fr' ? 'ACTIONS DE MISSION / SOUTIEN' : 'MISSION ACTIONS / SUPPORT'} ↗</button>}
         </div>}
         {stage.mode === 'Smash' && <div className="combat-melee-status">
           <MeleeControlsPanel lang={lang} presentation="hud" trial={Boolean(stage.nonCombatTrial)} maps={meleeInputMaps}
@@ -2853,6 +2856,15 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
       <CombatDrawer open={activeDrawer === 'arsenal' && !battleCompleted} onClose={() => setActiveDrawer(null)}
         title={lang === 'fr' ? 'Arsenal & commandes de mission' : 'Arsenal & mission commands'} lang={lang}>
+      {originalFinale && <OriginalRpgFinale key={originalFinale.step} encounter={originalFinale} lang={lang}
+        disabled={sessionPaused || battleCompleted || preMatchLocked || rpgSceneActive || !!rpgTargeting}
+        onResolve={(step, input) => {
+          const engine = engineRef.current;
+          if (sessionPausedRef.current || !engine?.resolveOriginalFinale(step, input)) return false;
+          setTeamState([...engine.heroes]);
+          setActiveDrawer(null);
+          return true;
+        }} />}
       {battleConfig?.fieldSuper && (
         <div style={{
           width: '100%',
