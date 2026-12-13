@@ -15,7 +15,7 @@ const prelude = section('const CONTROL_KEYS = ', 'const DIFFICULTIES = ');
 const handlers = section('    const clearInputs = () => {', '    window.addEventListener(')
   + section('  const startMatch = () => {', '  const rerollOpponents = () => {')
   + section('  const setHeldInput = ', '  const playerSnapshot = ');
-const simulation = section('        synchronizeFighterControlOwners(engine, inputRef, inputOwnersRef', '        const ctx = ');
+const simulation = section('        synchronizeFighterControlOwners(engine, inputRef, inputOwnersRef', '        visualElapsedSeconds += dt;');
 const pauseEffect = source.match(/useEffect\(\(\) => \{\s*(sessionPausedRef\.current = sessionPaused;[\s\S]*?)\}, \[sessionPaused\]\);/)?.[1];
 assert.ok(pauseEffect, 'Missing real FighterMode pause effect');
 const event = (key, code, extra = {}) => ({

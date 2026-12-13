@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, after, afterEach, test } from 'node:test';
 import { createServer } from './fixtures/ssrTestServer.mjs';
+import { preparedLegacySignature } from './fixtures/preparedLegacySignature.mjs';
 let vite, Fighter, heroes, enemies, kits, ranged, melee, codex;
 const engines = [];
 before(async () => {
@@ -26,7 +27,7 @@ function sourceFor(d) {
     stats: a.stats || { hp: a.hp || 1000, atk: a.atk || 18, def: a.def || 10, spd: a.spd || 8 } };
 }
 function fixture(key = 'barret_ff7', side = 'player', override = null) {
-  const source = structuredClone(override || sourceFor(kits[key]));
+  const source = structuredClone(override || preparedLegacySignature(sourceFor(kits[key]), kits[key]));
   const e = new Fighter(960, 540,
     side === 'player' ? [source, ordinary('p-reserve')] : [ordinary('p'), ordinary('p-reserve')],
     side === 'cpu' ? [source, ordinary('c-reserve')] : [ordinary('c'), ordinary('c-reserve')],

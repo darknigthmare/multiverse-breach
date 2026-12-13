@@ -311,13 +311,13 @@ test('Prey 2022: Naru and Feral are exact 1719 roles, never silver Jungle Hunter
  assert.equal(e.heroes.length,1);assert.equal(e.heroes[0].id,'naru_prey');
  assert.equal(e.sourceScene.threat?.name,'Feral Predator');
  assert.equal(e.enemies.length,0);
- const expectedSrc='/sprites/generated/bosses/predator/feral-predator.png';
+ const expectedSrc='/sprites/generated/heroes/prey/feral-predator-v2-fidelity-wave13-2026-11-09.png';
  assert.equal(spriteApi.getEnemySpriteSheetSrc(e.sourceScene.threat),expectedSrc);
  const layout=spriteApi.getSpriteSheetLayout(expectedSrc);
- assert.equal(layout.columns,1);
- assert.equal(layout.rows,1);
- assert.equal(spriteApi.getSpriteFrameForLayout('hit',999,layout).col,0);
- assert.equal(spriteApi.getSpriteFrameForLayout('run',999,layout).row,0);
+ assert.equal(layout.columns,4);
+ assert.equal(layout.rows,4);
+ assert.equal(spriteApi.getSpriteFrameForLayout('hit',999,layout).row,3);
+ assert.equal(spriteApi.getSpriteFrameForLayout('run',999,layout).row,1);
  assert.equal(e.getSourceSceneState().maskAimTarget,null);
  if(e.sourceScene.threat)e.sourceScene.threat.currentHp=0;
  for(let n=0;n<120;n++)e.update();
@@ -579,14 +579,17 @@ test('Prey 2022: masked Feral bitmap disappears when the mask is stolen, without
    get(target,key){return key in target?target[key]:()=>{};},
    set(target,key,value){target[key]=value;return true;}
  });
- let spriteCalls=0;
+ let spriteCalls=0,drawnThreats=[];
  const render=()=>{
-   labels.length=0;spriteCalls=0;
-   drawSourceSceneBoard(ctx,e,12,()=>{spriteCalls++;});
-   return {spriteCalls,labels:[...labels]};
+   labels.length=0;spriteCalls=0;drawnThreats=[];
+   drawSourceSceneBoard(ctx,e,12,(...args)=>{spriteCalls++;drawnThreats.push({threat:args[3],facing:args[5]});});
+   return {spriteCalls,drawnThreats:[...drawnThreats],labels:[...labels]};
  };
  assert.ok(e.sourceScene.threat,'the original masked Feral threat is resolved');
- assert.equal(render().spriteCalls,1,'before the theft, the existing masked bitmap is still usable');
+ const initial=render();
+ assert.equal(initial.spriteCalls,1,'before the theft, the delivered masked atlas is used');
+ assert.equal(initial.drawnThreats[0].threat.spriteSource,'/sprites/generated/heroes/prey/feral-predator-v2-fidelity-wave13-2026-11-09.png');
+ assert.equal(initial.drawnThreats[0].facing,1,'the source-specific right blades and left shield must not be mirrored');
  for(const id of ['herb','bait','flintlock','take_mask'])doCommand(e,id);
  let frame=render();
  assert.equal(frame.spriteCalls,0,'a bitmap still wearing the stolen mask cannot be drawn as unmasked Feral');

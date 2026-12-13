@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict';
 import { before, after, test } from 'node:test';
-let EngineFighter, HEROES_DB, vite;
+import { preparedLegacySignature } from './fixtures/preparedLegacySignature.mjs';
+let EngineFighter, HEROES_DB, SIGNATURE_SOURCE_KITS, vite;
 before(async () => {
   // Native verification uses the same files; the local loader only resolves
   // extensionless imports. CI keeps the existing Vite module loader.
   if (process.env.MULTIVERSE_NATIVE_TESTS === '1') {
     ({ EngineFighter } = await import('../src/game/engineFighter.js'));
     ({ HEROES_DB } = await import('../src/game/heroes.js'));
+    ({ SIGNATURE_SOURCE_KITS } = await import('../src/game/signatureSourceKits.js'));
   } else {
     const { createServer } = await import('./fixtures/ssrTestServer.mjs');
     vite = await createServer({ appType: 'custom', logLevel: 'silent', server: { middlewareMode: true } });
     ({ EngineFighter } = await vite.ssrLoadModule('/src/game/engineFighter.js'));
     ({ HEROES_DB } = await vite.ssrLoadModule('/src/game/heroes.js'));
+    ({ SIGNATURE_SOURCE_KITS } = await vite.ssrLoadModule('/src/game/signatureSourceKits.js'));
   }
 });
 after(async () => { await vite?.close(); });
@@ -33,6 +36,13 @@ function fixture() {
 const state = e => JSON.stringify({ elapsed: e.elapsed, timer: e.timer, countdown: e.countdown,
   teams: e.teams, inputs: e.inputs, stats: e.stats, projectiles: e.projectiles, result: e.result,
   charge: e.fieldSuperCharge, used: e.fieldSuperUsed });
+const advanceToCompletion = (e, outcomes) => {
+  const presentationSeconds = [e.presentation, ...e.presentationQueue].filter(Boolean)
+    .reduce((seconds, entry) => seconds + entry.remaining, 0);
+  const completionSteps = Math.ceil((presentationSeconds + e.completionDelay + 1) * 60);
+  for (let i = 0; i < completionSteps && outcomes.length === 0; i++) e.update(1 / 60);
+  assert.equal(outcomes.length, 1, 'the complete presentation must report once within its bounded clock');
+};
 
 for (const side of ['player', 'cpu']) for (const blocked of [false, true]) {
   test(`Fighter ${side}: last HP (${blocked ? 'guarded' : 'unguarded'}) cannot inflate score or meters`, () => {
@@ -123,7 +133,7 @@ test('first terminal outcome wins and is reported exactly once', () => {
     const delay = e.completionDelay, sounds = sfx.length;
     assert.equal(e.finish('defeat'), false); assert.equal(e.completionDelay, delay); assert.equal(sfx.length, sounds);
     assert.equal(e.projectiles.length, 0); assert.equal(a.action, null);
-    for (let i = 0; i < 120; i++) e.update(1 / 60);
+    advanceToCompletion(e, outcomes);
     assert.equal(outcomes.length, 1); assert.equal(outcomes[0][0], 'victory');
     assert.equal(e.finish('defeat'), false); e.update(1 / 60); assert.equal(outcomes.length, 1);
   } finally { e.dispose(); }
@@ -133,12 +143,12 @@ test('pause freezes the completion delay without losing or duplicating its resul
     e.finish('victory'); e.setPaused(true); const delay = e.completionDelay;
     for (let i = 0; i < 100; i++) e.update(1 / 60);
     assert.equal(e.completionDelay, delay); assert.equal(outcomes.length, 0);
-    e.setPaused(false); for (let i = 0; i < 100; i++) e.update(1 / 60);
+    e.setPaused(false); advanceToCompletion(e, outcomes);
     assert.equal(outcomes.length, 1);
   } finally { e.dispose(); }
 });
 test('Medic protection and pending actions are removed on disposal', () => {
-  const source = structuredClone(HEROES_DB.find(h => h.id === 'team_fortress_2_medic'));
+  const source = preparedLegacySignature(HEROES_DB.find(h => h.id === 'team_fortress_2_medic'), SIGNATURE_SOURCE_KITS.team_fortress_2_medic);
   const e = new EngineFighter(960, 540, [source], [makeHero('foe')], { add() {} }, () => {}, () => {}, { opponentControl: 'p2' });
   e.countdown = 0; const medic = e.getActive('player'); medic.meter = 100;
   assert.equal(e.tryAction('player', 'super'), true); e.updateActions(0.46);

@@ -3,7 +3,8 @@ import { before, after, test } from 'node:test';
 import { createServer } from './fixtures/ssrTestServer.mjs';
 import { isCombatGameplayAdvancing } from '../src/game/combatActivity.js';
 import { readFileSync } from 'node:fs';
-let vite, heroes, Rpg, Smash, Fighter, Tactics, install, kits, getSupport;
+import { preparedLegacySignature } from './fixtures/preparedLegacySignature.mjs';
+let vite, heroes, Rpg, Smash, Fighter, Tactics, install, kits, getSupport, getStockMedicDefinition;
 const noop=()=>{}; const particles={add:noop};
 before(async()=>{
   vite=await createServer({appType:'custom',logLevel:'silent',server:{middlewareMode:true}});
@@ -15,9 +16,11 @@ before(async()=>{
   ({installSignatureDirector:install}=await vite.ssrLoadModule('/src/game/signatureDirector.js'));
   ({SIGNATURE_SOURCE_KITS:kits}=await vite.ssrLoadModule('/src/game/signatureSourceKits.js'));
   ({getTacticsSupportProfile:getSupport}=await vite.ssrLoadModule('/src/game/tacticsSupport.js'));
+  ({getStockMedicDefinition}=await vite.ssrLoadModule('/src/game/stockMedicModes.js'));
 });
 after(async()=>{await vite?.close();});
-const medic=()=>structuredClone(heroes.find(h=>h.id==='team_fortress_2_medic'));
+const rawMedic=()=>structuredClone(heroes.find(h=>h.id==='team_fortress_2_medic'));
+const medic=()=>preparedLegacySignature(rawMedic(),kits.team_fortress_2_medic);
 const ally=(id='patient')=>({id,name:id,universe:'Team Fortress 2',stats:{hp:1000,atk:1,def:0,spd:1},simple:{name:'QA strike',dmg:1,type:'melee'},defense:{name:'Guard',reduce:0,dur:1}});
 function make(mode, squad=[medic(),ally(),ally('third')]) {
   const foe={id:'qa-foe',name:'QA foe',universe:'Team Fortress 2',hp:20000,atk:1,def:0,spd:1};
@@ -137,8 +140,12 @@ test('Fighter: interrupting the windup prevents protection from manifesting',()=
   e.updateActions(1);assert.equal(e.medicSupport.protects(c),false);assert.equal(c.meter>100,false);
 });
 test('wrong universe and customized special never acquire the stock adapter',()=>{
-  for(const source of [{...medic(),universe:'Other'}, {...medic(),special:{name:'Custom',dmg:1,type:'melee'}}]){
-    const e=make('Tactics',[source,ally()]);try{assert.equal(getSupport(e.heroes[0],'special'),null);}finally{e.dispose();}
+  for(const source of [{...rawMedic(),universe:'Other'}, {...rawMedic(),special:{name:'Custom',dmg:1,type:'melee'}}]){
+    const specialBefore=structuredClone(source.special);
+    const e=make('Tactics',[source,ally()]);try{
+      assert.equal(getStockMedicDefinition(e.heroes[0],'Tactics'),null);
+      assert.deepEqual(source.special,specialBefore);
+    }finally{e.dispose();}
   }
 });
 for(const [name,patch] of Object.entries({pause:{paused:true},disposed:{disposed:true},gameOver:{gameOver:true},targeting:{isTargetingPaused:()=>true},countdown:{isMatchInputLocked:()=>true},cinematic:{signatureDirector:{freezesWorld:true}}})){
@@ -164,7 +171,7 @@ test('OC command specifications match real 100-ATB readiness and consumption, wi
 });
 test('mode-specific custom profiles are never replaced by a stock kit',()=>{
   const custom={effect:'heal',targetSide:'ally',shape:'single',range:2};
-  const source=medic();source.special.tacticsProfile=custom;
+  const source=rawMedic();source.special.tacticsProfile=custom;
   const e=make('Tactics',[source,ally()]);try{
     assert.equal(e.heroes[0].special.sourceSignatureKey,undefined);
     assert.equal(getSupport(e.heroes[0],'special').protection,undefined);

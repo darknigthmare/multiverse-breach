@@ -10,10 +10,10 @@ before(async () => {
 });
 afterEach(() => engines.splice(0).forEach(engine => engine.dispose()));
 after(async () => { await vite?.close(); });
-function fixture(side) {
+function fixture(side, { roundsToWin = 2 } = {}) {
   const outcomes = [];
   const e = new Fighter(900, 500, ['p0', 'p1', 'p2'].map(actor), ['c0', 'c1', 'c2'].map(actor),
-    { add() {} }, () => {}, (...args) => outcomes.push(args), { opponentControl: 'p2' });
+    { add() {} }, () => {}, (...args) => outcomes.push(args), { opponentControl: 'p2', roundsToWin });
   engines.push(e); e.countdown = 0;
   const [active, stale, reserve] = e.getTeam(side).fighters;
   e.applyHit(e.getOpponent(side), active, { type: 'super', base: 10000, knockback: 0, guardDamage: 0 });
@@ -28,10 +28,15 @@ for (const side of ['player', 'cpu']) {
     assert.equal(e.getActive(side), reserve); assert.equal(e.finished, false);
   });
   test(`${side}: team with no living reserve finishes instead of waiting for the timer`, () => {
-    const { e, stale, reserve, outcomes } = fixture(side);
+    const { e, stale, reserve, outcomes } = fixture(side, { roundsToWin: 1 });
     for (const u of [stale, reserve]) { u.state = 'dead'; u.currentHp = 10; }
     for (let i = 0; i < 140; i++) e.update(1 / 60);
-    assert.equal(e.finished, true); assert.equal(outcomes.length, 1);
+    assert.equal(e.finished, true);
+    const presentationSeconds = [e.presentation, ...e.presentationQueue].filter(Boolean)
+      .reduce((seconds, entry) => seconds + entry.remaining, 0);
+    const completionSteps = Math.ceil((presentationSeconds + e.completionDelay + 1) * 60);
+    for (let i = 0; i < completionSteps && outcomes.length === 0; i++) e.update(1 / 60);
+    assert.equal(outcomes.length, 1);
     assert.equal(outcomes[0][0], side === 'player' ? 'defeat' : 'victory');
   });
   test(`${side}: terminal completion stops resolving the opposite side in the same tick`, () => {

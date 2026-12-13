@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, after, afterEach, test } from 'node:test';
 import { createServer } from './fixtures/ssrTestServer.mjs';
+import { preparedLegacySignature } from './fixtures/preparedLegacySignature.mjs';
 let vite, Fighter, heroes, enemies, kits, melee, codex;
 const engines=[];
 before(async()=>{
@@ -39,7 +40,7 @@ for(const side of ['player','cpu']){
 }
 function advance(e,steps=240){for(let i=0;i<steps;i++){e.hitStop=0;e.updateActions(1/60);}}
 function sourceFor(d){
-  if(d.actorId)return heroes.find(h=>h.id===d.actorId);
+  if(d.actorId)return preparedLegacySignature(heroes.find(h=>h.id===d.actorId),d);
   const roster=enemies[d.universe];
   const a=[...(roster?.monsters||[]),...(roster?.bosses||[]),roster?.worldBoss].filter(Boolean)
     .find(a=>(a.canonicalName||a.name)===d.enemyName);

@@ -1,3 +1,4 @@
+import { assertNativeSourceBaseEdition } from './combatCanonicalEditionFixtures.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -32,7 +33,7 @@ test('Ripley 1979 and Ripley 1986 keep separate source equipment and saved hero 
   assert.match(heroKit(sulaco), /M240/);
   assert.match(sulaco.special.name, /Power Loader/);
   assert.equal(getHeroSpriteSheetSrc(nostromo), '/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png');
-  assert.equal(getHeroSpriteSheetSrc(sulaco), '/sprites/generated/heroes/aliens/ripley-aliens.png');
+  assertNativeSourceBaseEdition(sulaco, getHeroSpriteSheetSrc(sulaco));
 });
 
 test('the 1987 Jungle Hunter excludes later Predator weapons while preserving predator identity', () => {
@@ -66,7 +67,7 @@ test('the four reviewed Alien and Predator sprites keep their historical atlases
     assert.equal(variants.find(variant => variant.id === 'original')?.current, false);
   }
   const sulaco = getHeroById('ripley_aliens');
-  assert.equal(getHeroSpriteSheetSrc(sulaco), '/sprites/generated/heroes/aliens/ripley-aliens.png');
+  assertNativeSourceBaseEdition(sulaco, getHeroSpriteSheetSrc(sulaco));
   assert.equal(getHeroCompleteSpritePack(sulaco), null, 'the separate 1986 incarnation receives no 1979 correction pack');
 });
 
@@ -76,7 +77,7 @@ test('the final Freeman runtime override stays in Half-Life 2 instead of restori
   assert.doesNotMatch(heroKit(freeman), /gluon|long.?jump|Mark IV/i);
   assert.equal(freeman.special.name, 'Overcharged Gravity Gun');
   assert.match(freeman.secondary.name, /Gravity Gun/);
-  assert.equal(getHeroSpriteSheetSrc(freeman), '/sprites/generated/heroes/half-life/freeman.png');
+  assertNativeSourceBaseEdition(freeman, getHeroSpriteSheetSrc(freeman));
 });
 
 const resolve = stage => resolveStageEnemyData({

@@ -10,6 +10,9 @@ const manifests = [
     "catalogOrder": 0,
     "modules": [
       {
+        "path": "data/actorSourceContracts.js"
+      },
+      {
         "path": "data/canonicalArchiveLore.js",
         "runtimeAdapter": "src/game/canonicalArchiveLore.js"
       },
@@ -854,6 +857,9 @@ const manifests = [
       {
         "path": "data/renderer.js",
         "runtimeAdapter": "src/game/renderer.js"
+      },
+      {
+        "path": "data/sourceContracts20261113.js"
       },
       {
         "path": "data/stageMusicProfiles.js",
@@ -1821,6 +1827,9 @@ const manifests = [
     "registration": "runtime",
     "catalogOrder": 28,
     "modules": [
+      {
+        "path": "data/actorSourceContracts.js"
+      },
       {
         "path": "data/characterPlaques.js",
         "runtimeAdapter": "src/game/characterPlaques.js"
@@ -6662,6 +6671,9 @@ const manifests = [
     "catalogOrder": 172,
     "modules": [
       {
+        "path": "data/actorSourceContracts.js"
+      },
+      {
         "path": "data/enemies.js",
         "runtimeAdapter": "src/game/enemies.js"
       },
@@ -6717,6 +6729,9 @@ const manifests = [
     "catalogOrder": 173,
     "modules": [
       {
+        "path": "data/actorSourceContracts.js"
+      },
+      {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
       },
@@ -6743,6 +6758,9 @@ const manifests = [
     "registration": "runtime",
     "catalogOrder": 174,
     "modules": [
+      {
+        "path": "data/actorSourceContracts.js"
+      },
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
@@ -6774,6 +6792,9 @@ const manifests = [
     "registration": "runtime",
     "catalogOrder": 175,
     "modules": [
+      {
+        "path": "data/actorSourceContracts.js"
+      },
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
@@ -7405,6 +7426,9 @@ const manifests = [
       {
         "path": "data/loreWorldBossOverrides.js",
         "runtimeAdapter": "src/game/loreWorldBossOverrides.js"
+      },
+      {
+        "path": "data/sourceContracts20261113.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -12335,6 +12359,9 @@ const manifests = [
       {
         "path": "data/canonRosterWavePartG.js",
         "runtimeAdapter": "src/game/canonRosterWavePartG.js"
+      },
+      {
+        "path": "data/actorCatalogCombat.js"
       }
     ],
     "assetManifest": "assets.json"

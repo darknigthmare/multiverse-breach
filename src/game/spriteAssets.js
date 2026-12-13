@@ -1,12 +1,115 @@
+import { HEROES_DB } from './heroes.js';
+import { KHIPU_WITNESS_ACTOR, KHIPU_WITNESS_SPRITE } from './tacticsKhipuWitness.js';
+import characterSpriteCorrectionsWave17A from './combat/characterSpriteCorrectionsWave17PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave17B from './combat/characterSpriteCorrectionsWave17PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave17C from './combat/characterSpriteCorrectionsWave17PartC.generated.json' with { type: 'json' };
+import { COMBAT_SOURCE_DEFINITIONS_WAVE17 } from './combat/combatSourceDefinitionsWave17.js';
+import characterSpriteCorrectionsWave16A from './combat/characterSpriteCorrectionsWave16PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave16B from './combat/characterSpriteCorrectionsWave16PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave16C from './combat/characterSpriteCorrectionsWave16PartC.generated.json' with { type: 'json' };
+import { COMBAT_SOURCE_DEFINITIONS_WAVE16 } from './combat/combatSourceDefinitionsWave16.js';
+import characterSpriteCorrectionsWave15A from './combat/characterSpriteCorrectionsWave15PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave15B from './combat/characterSpriteCorrectionsWave15PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave15C from './combat/characterSpriteCorrectionsWave15PartC.generated.json' with { type: 'json' };
+import { COMBAT_SOURCE_DEFINITIONS_WAVE15 } from './combat/combatSourceDefinitionsWave15.js';
+import characterSpriteCorrectionsWave14A from './combat/characterSpriteCorrectionsWave14PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave14B from './combat/characterSpriteCorrectionsWave14PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave13B from './combat/characterSpriteCorrectionsWave13PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave13A from './combat/characterSpriteCorrectionsWave13PartA.generated.json' with { type: 'json' };
+import { COMBAT_SOURCE_DEFINITIONS_WAVE13 } from './combat/combatSourceDefinitionsWave13.js';
+import { COMBAT_SOURCE_DEFINITIONS_WAVE14 } from './combat/combatSourceDefinitionsWave14.js';
+import characterSpriteCorrectionsWave12C from './combat/characterSpriteCorrectionsWave12PartC.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave12D from './combat/characterSpriteCorrectionsWave12PartD.generated.json' with { type: 'json' };
+import { COMBAT_SOURCE_DEFINITIONS_WAVE12 } from './combat/combatSourceDefinitionsWave12.js';
+import characterSpriteCorrectionsWave12A from './combat/characterSpriteCorrectionsWave12PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave12B from './combat/characterSpriteCorrectionsWave12PartB.generated.json' with { type: 'json' };
+import { LEGACY_POSE_FALLBACKS_WAVE12 } from './combat/characterLegacyFallbacksWave12.js';
+import { HISTORICAL_ICONIC_P0_POSE_FALLBACKS } from './combat/historicalIconicP0PoseFallbacks.js';
+import { HISTORICAL_LILO_P0_POSE_FALLBACKS } from './combat/historicalLiloP0PoseFallbacks.js';
+import { COMBAT_SOURCE_DEFINITIONS_WAVE11 } from './combat/combatSourceDefinitionsWave11.js';
+import characterSpriteCorrectionsWave11A from './combat/characterSpriteCorrectionsWave11PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave11B from './combat/characterSpriteCorrectionsWave11PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave11C from './combat/characterSpriteCorrectionsWave11PartC.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave11D from './combat/characterSpriteCorrectionsWave11PartD.generated.json' with { type: 'json' };
+import { LEGACY_POSE_FALLBACKS_WAVE11 } from './combat/characterLegacyFallbacksWave11.js';
+import characterPresentationWave10D from './combat/characterAnimationsWave10PartD.generated.json' with { type: 'json' };
+import { buildPresentationFallbacksWave10 } from './combat/characterPresentationFallbacksWave10.js';
+import { getSourceCaptureEnemyFrameWave17 } from './combat/sourceCaptureEnemyCatalogWave17.js';
 import { DISCIPLINE_SPRITE_LAYOUTS, getDisciplineSpriteLayout, getDisciplineSpriteSources } from './disciplineSprites.js';
 import { getCloudMeadowSpriteLayout, getCloudMeadowSpriteSrc } from './cloudMeadowCharacters.js';
-import { getQuarantinedCanonSprite } from './canonicalSpriteQuarantine.js';
+import { getReviewedQuarantineCorrection, REVIEWED_KOTOR_I_REVAN_CORRECTION } from './canonicalSpriteQuarantine.js';
+import { getQuarantinedCanonSprite } from './runtimeSpriteQuarantine.js';
+import { getBoundEnemySpriteSrc } from './enemySpriteBindings.js';
 import {
   getMeleeAnimationFrame,
   getMeleeAnimationManifest,
   getMeleeAnimationSheetSources,
   getMeleeSheetLayout
 } from './melee/meleeAnimationManifest.js';
+import characterSpriteCorrections from './combat/characterSpriteCorrections.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave2 from './combat/characterSpriteCorrectionsWave2.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave4 from './combat/characterSpriteCorrectionsWave4.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave5 from './combat/characterSpriteCorrectionsWave5.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave6A from './combat/characterSpriteCorrectionsWave6PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave6B from './combat/characterSpriteCorrectionsWave6PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave6C from './combat/characterSpriteCorrectionsWave6PartC.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave7A from './combat/characterSpriteCorrectionsWave7PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave7B from './combat/characterSpriteCorrectionsWave7PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave7C from './combat/characterSpriteCorrectionsWave7PartC.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave8B from './combat/characterSpriteCorrectionsWave8PartB.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave8A from './combat/characterSpriteCorrectionsWave8PartA.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave8C from './combat/characterSpriteCorrectionsWave8PartC.generated.json' with { type: 'json' };
+import characterSpriteCorrectionsWave8D from './combat/characterSpriteCorrectionsWave8PartD.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave9B from './combat/characterSpriteCorrectionsWave9PartB.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave9C from './combat/characterSpriteCorrectionsWave9PartC.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave9A from './combat/characterSpriteCorrectionsWave9PartA.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave9D from './combat/characterSpriteCorrectionsWave9PartD.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave10A from './combat/characterSpriteCorrectionsWave10PartA.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave10B from './combat/characterSpriteCorrectionsWave10PartB.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave10C from './combat/characterSpriteCorrectionsWave10PartC.generated.json' with { type: 'json' };
+
+import characterSpriteCorrectionsWave10D from './combat/characterSpriteCorrectionsWave10PartD.generated.json' with { type: 'json' };
+
+const wave6BaseEntries = [...characterSpriteCorrectionsWave6A.entries, ...characterSpriteCorrectionsWave6B.entries, ...characterSpriteCorrectionsWave6C.entries];
+const calibratedBaseEntries = [...wave6BaseEntries, ...characterSpriteCorrectionsWave7A.entries, ...characterSpriteCorrectionsWave7B.entries, ...characterSpriteCorrectionsWave7C.entries, ...characterSpriteCorrectionsWave8A.entries, ...characterSpriteCorrectionsWave8B.entries, ...characterSpriteCorrectionsWave8C.entries, ...characterSpriteCorrectionsWave8D.entries, ...characterSpriteCorrectionsWave9A.entries, ...characterSpriteCorrectionsWave9B.entries, ...characterSpriteCorrectionsWave9C.entries, ...characterSpriteCorrectionsWave9D.entries, ...characterSpriteCorrectionsWave10D.entries, ...characterSpriteCorrectionsWave10C.entries, ...characterSpriteCorrectionsWave10B.entries, ...characterSpriteCorrectionsWave10A.entries, ...characterSpriteCorrectionsWave11A.entries, ...characterSpriteCorrectionsWave11B.entries, ...characterSpriteCorrectionsWave11C.entries, ...characterSpriteCorrectionsWave11D.entries, ...characterSpriteCorrectionsWave12A.entries, ...characterSpriteCorrectionsWave12B.entries, ...characterSpriteCorrectionsWave12C.entries, ...characterSpriteCorrectionsWave12D.entries, ...characterSpriteCorrectionsWave13A.entries, ...characterSpriteCorrectionsWave13B.entries, ...characterSpriteCorrectionsWave14B.entries, ...characterSpriteCorrectionsWave14A.entries, ...characterSpriteCorrectionsWave15A.entries, ...characterSpriteCorrectionsWave15B.entries, ...characterSpriteCorrectionsWave15C.entries, ...characterSpriteCorrectionsWave16A.entries, ...characterSpriteCorrectionsWave16B.entries, ...characterSpriteCorrectionsWave16C.entries, ...characterSpriteCorrectionsWave17A.entries, ...characterSpriteCorrectionsWave17B.entries, ...characterSpriteCorrectionsWave17C.entries];
+const correctedCharacterSprites = new Map([...characterSpriteCorrections.entries, ...characterSpriteCorrectionsWave2.entries, ...characterSpriteCorrectionsWave4.entries, ...characterSpriteCorrectionsWave5.entries, ...calibratedBaseEntries].map(entry => [entry.heroId, entry]));
+export const getReviewedQuarantinedHeroSprite = hero => getReviewedQuarantineCorrection(hero, correctedCharacterSprites.get(hero?.id));
+const calmSupportSheetsWave11 = new Set(Object.entries({ ...COMBAT_SOURCE_DEFINITIONS_WAVE11, ...COMBAT_SOURCE_DEFINITIONS_WAVE12, ...COMBAT_SOURCE_DEFINITIONS_WAVE13, ...COMBAT_SOURCE_DEFINITIONS_WAVE14, ...COMBAT_SOURCE_DEFINITIONS_WAVE15, ...COMBAT_SOURCE_DEFINITIONS_WAVE16, ...COMBAT_SOURCE_DEFINITIONS_WAVE17 })
+  .filter(([, source]) => source.effect === 'damage')
+  .map(([id]) => correctedCharacterSprites.get(id)?.sheet || (id === 'harry_potter' ? '/sprites/generated/heroes/harry-potter/harry-potter.png' : null)).filter(Boolean));
+
+const calibratedBaseLayouts = Object.fromEntries(calibratedBaseEntries.map(entry => [entry.sheet, {
+  columns: entry.columns, rows: entry.rows,
+  ...(entry.heroId === 'bt_7274_tf2' && entry.sheet.includes('wave16-part-b') ? {
+    sourceBtRenderScaleLimitWave16: Math.max(3, Math.min(8, ...entry.normalization.rows.map(row => Number(row.renderScale) || 1)))
+  } : {}),
+  ...(entry.heroId === 'hakumen_bb' && entry.sheet.includes('wave16-part-c') ? {
+    sourceHakumenRenderScaleLimitWave16: 3.118
+  } : {}),
+  rowByState: Object.fromEntries(Object.entries(entry.states).map(([state, spec]) => [state, spec.row])),
+  baseline: entry.normalization.baseline,
+  renderScaleByRow: Object.fromEntries(entry.normalization.rows.map((row, index) => [index, row.renderScale ?? 1]))
+}]));
+
+const adaptedPresentationEntriesWave10 = buildPresentationFallbacksWave10(characterPresentationWave10D.entries);
+const adaptedPresentationSpritesWave10 = new Map(adaptedPresentationEntriesWave10.map(entry => [entry.heroId, entry]));
+const adaptedPresentationLayoutsWave10 = Object.fromEntries(adaptedPresentationEntriesWave10.map(entry => [entry.sheet, entry.layout]));
+
+const blockedLegacySourcesWave11 = new Map([...LEGACY_POSE_FALLBACKS_WAVE11, ...LEGACY_POSE_FALLBACKS_WAVE12,
+  { heroId: 'harry_potter', universe: 'Harry Potter', sheet: '/sprites/generated/heroes/harry-potter/harry-potter.png' }
+].map(entry => [entry.heroId, entry]));
+
+const legacyPoseFallbackLayoutsWave11 = Object.fromEntries([...LEGACY_POSE_FALLBACKS_WAVE11, ...LEGACY_POSE_FALLBACKS_WAVE12].map(entry => [entry.sheet, entry.layout]));
+const historicalP0PoseLayouts = Object.fromEntries([
+  ...HISTORICAL_LILO_P0_POSE_FALLBACKS, ...HISTORICAL_ICONIC_P0_POSE_FALLBACKS
+].map(entry => [entry.sheet, entry.layout]));
 
 export const SPRITE_SHEET_META = {
   frameWidth: 256,
@@ -103,6 +206,8 @@ export const CORRECTED_CANON_HERO_SPRITES = Object.freeze({
   saturnin_duck: '/sprites/generated/heroes/les-aventures-de-saturnin/saturnin-ortf-web.png',
   true_ogre_tekken: '/sprites/generated/heroes/tekken/true-ogre-tekken-3-fidelity-2026-10-18.png'
 });
+
+const canonicalHeroUniverses = new Map(HEROES_DB.map(hero => [hero.id, hero.universe]));
 
 export const CORRECTED_HERO_SPRITE_VARIANTS = Object.freeze({
   hicks: Object.freeze([
@@ -515,8 +620,17 @@ export const HALO_COMPLETE_SPRITE_PACKS = {
   ]
 };
 
+const AETHER_MITE_SHEET = '/sprites/generated/bosses/the-aether-crown/aether-mite-swarm';
+const KRAKEN_SHEET = '/sprites/generated/bosses/the-crownless-sea/kraken-sans-couronne';
+const LIGHTHOUSE_SHEET = '/sprites/generated/bosses/the-drowned-testament/le-phare-qui-regarde';
+const originalBossRows = { idle: 0, run: 1, attack: 2, defense: 0, support: 0, special: 2, hit: 3, dead: 3 };
+
 export const SPRITE_SHEET_LAYOUTS = {
   ...DISCIPLINE_SPRITE_LAYOUTS,
+  [new URL(KHIPU_WITNESS_SPRITE).pathname]: {
+    columns: 4, rows: 4, baseline: 240,
+    rowByState: { idle: 0, run: 1, hit: 2, dead: 2, extract: 3 }
+  },
   '/sprites/generated/bosses/predator/feral-predator.png': {
     // Reuse the existing full-body Prey Feral image as one static figure.
     // No invented animation frames or 4x4 cropping of a single character.
@@ -539,16 +653,17 @@ export const SPRITE_SHEET_LAYOUTS = {
     rows: 1,
     rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
   },
-  '/sprites/generated/bosses/the-aether-crown/aether-mite-swarm.png': {
+  [`${AETHER_MITE_SHEET}.png`]: {
     columns: 1,
     rows: 1,
     rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
   },
-  '/sprites/generated/bosses/the-crownless-sea/kraken-sans-couronne.png': {
+  [`${KRAKEN_SHEET}.png`]: {
     columns: 1,
     rows: 1,
     rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
   },
+  [`${KRAKEN_SHEET}-animated.png`]: { columns: 4, rows: 4, baseline: 183, rowByState: originalBossRows },
   '/sprites/generated/bosses/valedor-the-shattered-crown/reine-des-ronces.png': {
     columns: 1,
     rows: 1,
@@ -569,11 +684,12 @@ export const SPRITE_SHEET_LAYOUTS = {
     rows: 1,
     rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
   },
-  '/sprites/generated/bosses/the-drowned-testament/le-phare-qui-regarde.png': {
+  [`${LIGHTHOUSE_SHEET}.png`]: {
     columns: 1,
     rows: 1,
     rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
   },
+  [`${LIGHTHOUSE_SHEET}-animated.png`]: { columns: 4, rows: 4, baseline: 182, rowByState: originalBossRows },
   '/sprites/generated/bosses/yomi-no-kage/amas-des-huit-orochi.png': {
     // One reviewed full-body image; animations remain pending in its asset manifest.
     columns: 1,
@@ -901,10 +1017,12 @@ const normalizeHeroMeleeState = state => (
 
 export const getHeroMeleeAnimationFrame = (hero, elapsedMs = 0) => {
   if (getQuarantinedCanonSprite(hero)) return null;
-  const manifest = getMeleeAnimationManifest(hero?.id);
+  const manifest = getMeleeAnimationManifest(hero?.sourceHeroId || hero?.sourceId || hero?.id);
   if (!manifest) return null;
-  const state = normalizeHeroMeleeState(hero?.state);
-  const frame = getMeleeAnimationFrame(manifest, state, elapsedMs);
+  if (manifest.universe && manifest.universe !== hero?.universe) return null;
+  const state = hero?.state === 'attack' && ['heavy', 'special'].includes(hero.action?.type)
+    ? 'chargeRelease' : normalizeHeroMeleeState(hero?.state);
+  const frame = getMeleeAnimationFrame(manifest, state, elapsedMs, { action: hero?.action });
   return frame ? { manifest, state, ...frame } : null;
 };
 
@@ -914,13 +1032,24 @@ export const getHeroMeleeSpriteSheetSrcs = heroOrId => (
 
 const getOriginalHeroSpriteSheetSrc = (hero, context = 'auto') => {
   if (!hero?.id) return '';
+  if (hero.id === KHIPU_WITNESS_ACTOR.id && hero.universe === KHIPU_WITNESS_ACTOR.universe) return KHIPU_WITNESS_SPRITE;
   const cloudMeadowSprite = getCloudMeadowSpriteSrc(hero);
   if (cloudMeadowSprite) return cloudMeadowSprite;
-  if (Object.hasOwn(CORRECTED_CANON_HERO_SPRITES, hero.id)) return CORRECTED_CANON_HERO_SPRITES[hero.id];
+  const canonicalId = hero.sourceHeroId || hero.sourceId || hero.id;
+  if (Object.hasOwn(CORRECTED_CANON_HERO_SPRITES, canonicalId) && canonicalHeroUniverses.get(canonicalId) === hero.universe) {
+    return CORRECTED_CANON_HERO_SPRITES[canonicalId];
+  }
   if (context === 'melee') {
     const meleeFrame = getHeroMeleeAnimationFrame(hero);
     if (meleeFrame?.animation?.sheet) return meleeFrame.animation.sheet;
   }
+  const correctedSprite = correctedCharacterSprites.get(hero.sourceHeroId || hero.sourceId || hero.id);
+  if (correctedSprite?.universe === hero.universe
+    && (correctedSprite.sheet !== REVIEWED_KOTOR_I_REVAN_CORRECTION.sheet || getReviewedQuarantinedHeroSprite(hero))) return correctedSprite.sheet;
+  const adaptedPresentation = adaptedPresentationSpritesWave10.get(hero.sourceHeroId || hero.sourceId || hero.id);
+  if (adaptedPresentation?.universe === hero.universe) return adaptedPresentation.sheet;
+  const blockedLegacySource = blockedLegacySourcesWave11.get(hero.sourceHeroId || hero.sourceId || hero.id);
+  if (blockedLegacySource?.universe === hero.universe) return blockedLegacySource.sheet;
   const completeSprite = getMirelleSpriteForContext(hero, context);
   if (completeSprite) return completeSprite;
   const bastionSprite = getBastionSpriteForContext(hero);
@@ -935,23 +1064,55 @@ const getOriginalHeroSpriteSheetSrc = (hero, context = 'auto') => {
   if (arthurSprite) return arthurSprite;
   const haloSprite = getHaloSpriteForContext(hero, context);
   if (haloSprite) return haloSprite;
-  return `/sprites/generated/heroes/${slugifyAsset(hero.universe)}/${slugifyAsset(hero.id)}.png`;
+  const sourceId = hero.sourceHeroId || hero.sourceId || hero.id;
+  const source = COMBAT_SOURCE_DEFINITIONS_WAVE17[sourceId] || COMBAT_SOURCE_DEFINITIONS_WAVE16[sourceId] || COMBAT_SOURCE_DEFINITIONS_WAVE15[sourceId] || COMBAT_SOURCE_DEFINITIONS_WAVE14[sourceId] || COMBAT_SOURCE_DEFINITIONS_WAVE13[sourceId];
+  const assetId = source?.universe === hero.universe ? sourceId : hero.id;
+  return `/sprites/generated/heroes/${slugifyAsset(hero.universe)}/${slugifyAsset(assetId)}.png`;
 };
 
-export const getHeroSpriteSheetSources = (hero, context = 'auto') => getQuarantinedCanonSprite(hero) ? [] : [...new Set([
-  ...getDisciplineSpriteSources(hero),
-  getOriginalHeroSpriteSheetSrc(hero, context)
-].filter(Boolean))];
+export const getHeroSpriteSheetSources = (hero, context = 'auto') => {
+  const reviewed = getReviewedQuarantinedHeroSprite(hero);
+  if (reviewed) return [reviewed.sheet];
+  if (getQuarantinedCanonSprite(hero)) return [];
+  return [...new Set([
+    ...getDisciplineSpriteSources(hero),
+    getOriginalHeroSpriteSheetSrc(hero, context)
+  ].filter(Boolean))];
+};
 
 export const getHeroSpriteSheetSrc = (hero, context = 'auto') => (
   getHeroSpriteSheetSources(hero, context)[0] || ''
 );
 
+const originalBossSpriteBindings = new Map([
+  ['aether_crown:aether_mite_swarm', { universe: 'The Aether Crown', name: 'Aether Mite Swarm', weapon: 'staff', sheet: AETHER_MITE_SHEET }],
+  ['crownless_sea:kraken_sans_couronne', { universe: 'The Crownless Sea', name: 'Kraken Sans Couronne', weapon: 'world_power', sheet: KRAKEN_SHEET }],
+  ['drowned_testament:le_phare_qui_regarde', { universe: 'The Drowned Testament', name: 'Le Phare qui Regarde', weapon: 'magic', sheet: LIGHTHOUSE_SHEET }],
+]);
+const originalBossStillByAtlas = new Map(
+  [...originalBossSpriteBindings.values()].map(({ sheet }) => [`${sheet}-animated.png`, `${sheet}.png`])
+);
+
 export const getEnemySpriteSheetSrc = (enemy) => {
+  // Exact source identity owns the capture NPC preload before generic boss paths.
+  const captureFrame = getSourceCaptureEnemyFrameWave17(enemy);
+  if (captureFrame) return captureFrame.asset.sheet;
   if (!enemy?.name) return '';
   if (enemy.spriteSource) return enemy.spriteSource;
+  const original = originalBossSpriteBindings.get(enemy.id);
+  if (original && original.universe === enemy.universe && original.name === enemy.name && original.weapon === enemy.weapon) {
+    return `${original.sheet}-animated.png`;
+  }
+  const boundSprite = getBoundEnemySpriteSrc(enemy);
+  if (boundSprite) return boundSprite;
   const universe = enemy.universe || enemy.sourceUniverse || 'unknown';
   return `/sprites/generated/bosses/${slugifyAsset(universe)}/${slugifyAsset(enemy.name)}.png`;
+};
+
+export const getEnemySpriteSheetSources = (enemy) => {
+  const src = getEnemySpriteSheetSrc(enemy);
+  const fallback = originalBossStillByAtlas.get(src);
+  return fallback ? [src, fallback] : src ? [src] : [];
 };
 
 const ITEM_SPRITE_ALIASES = Object.freeze({
@@ -970,10 +1131,27 @@ export const getItemSpriteSrc = (item) => {
   return `/sprites/generated/items/${slugifyAsset(universe)}/${slugifyAsset(itemId)}.png`;
 };
 
+// Explicit coarse bindings make movement/attacks readable on the legacy 4-row
+// sheets. They are adaptations of existing poses, never dedicated new artwork.
+export const COARSE_SPRITE_STATE_ALIASES = Object.freeze({
+  walk: 'run', turn: 'idle',
+  crouchEnter: 'defense', crouchIdle: 'defense', crouchExit: 'idle', crouchCharge: 'support',
+  jumpStart: 'run', jumpRise: 'run', jumpApex: 'idle', fall: 'run', fastFall: 'run', land: 'idle', jump: 'run',
+  attackLight1: 'attack', attackLight2: 'attack', attackLight3: 'attack', crouchLight: 'attack',
+  chargeStart: 'support', chargeLoop: 'support', chargeRelease: 'special', chargeRecovery: 'idle', attackRecovery: 'idle',
+  aerialNeutral: 'attack', aerialForward: 'attack', aerialDown: 'attack',
+  shieldEnter: 'defense', shieldHold: 'defense', shieldHit: 'defense', perfectShield: 'defense', shieldBreak: 'hit', shieldExit: 'idle',
+  ledgeCatch: 'hit', ledgeHang: 'idle', ledgeClimb: 'run', ledgeDrop: 'run', ledgeAttack: 'attack', ledgeJump: 'run',
+  intro: 'idle', victory: 'idle', defeat: 'hit', roundVictory: 'idle', roundDefeat: 'hit', outro: 'run',
+  taunt1: 'support', hitStun: 'hit', support: 'attack', special: 'attack'
+});
+
 const animationRowForState = (state) => {
-  if (state === 'run') return 1;
-  if (state === 'attack') return 2;
-  if (state === 'hit' || state === 'dead') return 3;
+  const coarse = COARSE_SPRITE_STATE_ALIASES[state] || state;
+  const source = COARSE_SPRITE_STATE_ALIASES[coarse] || coarse;
+  if (source === 'run') return 1;
+  if (source === 'attack') return 2;
+  if (source === 'hit' || source === 'dead') return 3;
   return 0;
 };
 
@@ -989,17 +1167,28 @@ const normalizeSpriteSrc = (src) => {
   }
 };
 
-export const getSpriteSheetLayout = (src) => (
+export const getSpriteSheetLayout = (src) => {
+  const layout = (
   getDisciplineSpriteLayout(src)
   || getCloudMeadowSpriteLayout(src)
   || getMeleeSheetLayout(src)
+  || historicalP0PoseLayouts[normalizeSpriteSrc(src)]
+  || legacyPoseFallbackLayoutsWave11[normalizeSpriteSrc(src)]
+  || adaptedPresentationLayoutsWave10[normalizeSpriteSrc(src)]
+  || calibratedBaseLayouts[normalizeSpriteSrc(src)]
   || SPRITE_SHEET_LAYOUTS[normalizeSpriteSrc(src)]
   || {
     columns: SPRITE_SHEET_META.columns,
     rows: SPRITE_SHEET_META.rows.length,
     rowByState: null
   }
-);
+  );
+  if (!calmSupportSheetsWave11.has(normalizeSpriteSrc(src))) return layout;
+  // Existing idle poses replace an offensive base row only for support/guard.
+  // They remain reused poses, never separately generated support artwork.
+  return { ...layout, rowByState: { idle: 0, run: 1, attack: 2, hit: 3, dead: 3, ...layout.rowByState, support: layout.rowByState?.idle ?? 0, defense: layout.rowByState?.idle ?? 0 },
+    adaptedSupportStates: ['support', 'defense'] };
+};
 
 const animationRowForLayout = (state, layout) => {
   if (layout?.rowByState && Object.prototype.hasOwnProperty.call(layout.rowByState, state)) {
@@ -1008,16 +1197,52 @@ const animationRowForLayout = (state, layout) => {
   if (layout?.rowByState && state === 'dead' && Object.prototype.hasOwnProperty.call(layout.rowByState, 'hit')) {
     return layout.rowByState.hit;
   }
+  const alias = COARSE_SPRITE_STATE_ALIASES[state];
+  if (alias && layout?.rowByState && Object.prototype.hasOwnProperty.call(layout.rowByState, alias)) return layout.rowByState[alias];
   return animationRowForState(state);
+};
+
+export const getSpriteStateResolution = (state, layout) => {
+  const requestedState = state || 'idle';
+  const reusedSupportPose = layout?.adaptedSupportStates?.includes(requestedState) === true;
+  const explicit = !!layout?.rowByState && Object.prototype.hasOwnProperty.call(layout.rowByState, requestedState);
+  const alias = COARSE_SPRITE_STATE_ALIASES[requestedState] || requestedState;
+  const row = Math.max(0, Math.min((layout?.rows || SPRITE_SHEET_META.rows.length) - 1, animationRowForLayout(requestedState, layout)));
+  const sourceState = explicit ? requestedState : layout?.rowByState && Object.prototype.hasOwnProperty.call(layout.rowByState, alias)
+    ? alias : ['idle', 'run', 'attack', 'hit'][Math.min(row, 3)];
+  return {
+    requestedState, sourceState,
+    row,
+    explicit,
+    dedicated: !reusedSupportPose && !(layout?.adaptedPresentationFallback || layout?.adaptedLegacyFallback) && explicit && Object.entries(layout.rowByState).every(([key, row]) => key === requestedState || row !== layout.rowByState[requestedState]),
+    binding: (reusedSupportPose || layout?.adaptedPresentationFallback || layout?.adaptedLegacyFallback) ? 'adapted-existing-pose' : explicit ? 'explicit-sheet-row' : ['idle', 'run', 'attack', 'hit', 'dead'].includes(requestedState) ? 'legacy-coarse-row' : 'adapted-existing-pose',
+    canonicalAnimationVerified: false,
+    ...(reusedSupportPose ? { sourcePhase: 'idle', reusedSupportPoses: true } : {}),
+    ...(layout?.adaptedPresentationFallback ? { sourcePhase: layout.sourcePhaseByState[requestedState] || layout.sourcePhaseByState[alias] || 'intro', reusedPresentationPoses: true } : {}),
+    ...(layout?.adaptedLegacyFallback ? { sourcePhase: layout.sourcePhaseByState[requestedState] || layout.sourcePhaseByState[alias] || 'legacy-idle', reusedLegacyPoses: true } : {})
+  };
 };
 
 export const getSpriteFrameForLayout = (state, animTime, layout) => {
   const row = Math.max(0, Math.min((layout?.rows || SPRITE_SHEET_META.rows.length) - 1, animationRowForLayout(state, layout)));
+  const tick = Math.floor(Math.max(0, Number(animTime) || 0) / 10);
+  const columns = layout?.columns || SPRITE_SHEET_META.columns;
+  const allowedColumns = layout?.columnsByRow?.[row];
+  const col = Number.isInteger(layout?.fixedColumn)
+    ? Math.max(0, Math.min(columns - 1, layout.fixedColumn))
+    : allowedColumns?.length ? allowedColumns[tick % allowedColumns.length] : tick % columns;
   return {
     row,
-    col: Math.floor(animTime / 10) % (layout?.columns || SPRITE_SHEET_META.columns),
-    trim: layout?.trimByState?.[state] || layout?.trimByRow?.[row] || layout?.trim || null
+    col,
+    trim: layout?.trimByState?.[state] || layout?.trimByState?.[COARSE_SPRITE_STATE_ALIASES[state]] || layout?.trimByRow?.[row] || layout?.trim || null
   };
+};
+
+export const getSpritePreviewPosition = layout => {
+  const { col, row } = getSpriteFrameForLayout('idle', 0, layout);
+  const x = col / Math.max(1, layout.columns - 1) * 100;
+  const y = row / Math.max(1, layout.rows - 1) * 100;
+  return `${x}% ${y}%`;
 };
 
 export const getSpriteFrame = (state, animTime) => ({

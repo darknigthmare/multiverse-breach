@@ -45,7 +45,10 @@ for (const side of ['player', 'cpu']) {
     assert.ok(b.guardBreak > 0); assert.equal(b.guarding, false);
   });
   test(`${side}: rupture needs 100 meter and costs it exactly once before impact`, () => {
-    const { e, a, b } = fixture(side); a.meter = 99;
+    const { e, a, b } = fixture(side);
+    a.special = { name: 'QA rupture', type: 'melee', dmg: 43 / 23,
+      animationDuration: 0.92, hitAt: 0.45, meterCost: 100 };
+    a.meter = 99;
     assert.equal(e.tryAction(side, 'super'), false); assert.equal(a.meter, 99);
     a.meter = 100; assert.equal(e.tryAction(side, 'super'), true); assert.equal(a.meter, 0);
     assert.equal(e.tryAction(side, 'super'), false); const hp = b.currentHp;

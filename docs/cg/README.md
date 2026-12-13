@@ -1,5 +1,7 @@
 # Production CG — fidélité et variantes
 
+L’intégration W17 du 9 novembre conserve le plan et les preuves de production historiques. Les [annexes de références courantes](W17_REFERENCE_METADATA_AMENDMENTS_2026-11-09.md) décrivent les nouveaux candidats natifs et les descripteurs vérifiés par le contrôle partagé, sans nouvelle CG ni approbation de fidélité.
+
 [Vérification d’intégration à master](MASTER_INTEGRATION_2026-11-02.md) : hub, galerie, variantes, références Rift et classeur synchronisés.
 
 ## Alien, Predator et Infernum du 20 novembre 2026

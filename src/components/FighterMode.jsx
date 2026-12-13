@@ -3,10 +3,15 @@ import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
 import { createFighterHeldInputs, synchronizeFighterControlOwners } from '../game/fighterControlOwnership.js';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
+import { createReducedMotionReader } from '../game/reducedMotion.js';
 import { ParticleSystem, getOpenAiBackdropSrc, drawUniverseBackground, preloadSpriteSheetSrcs } from '../game/renderer';
 import { getRecentUniverseLevelProfile } from '../game/recentUniverseLevels';
-import { getHeroSpriteSheetSrc, getSpriteSheetLayout } from '../game/spriteAssets';
-import { getQuarantinedCanonSprite } from '../game/canonicalSpriteQuarantine.js';
+import { getHeroSpriteSheetSrc, getSpritePreviewPosition, getSpriteSheetLayout } from '../game/spriteAssets';
+import { resolveCharacterAnimationAsset } from '../game/combat/characterAnimationCatalog';
+import { preloadCharacterSuperAssets } from '../game/combat/characterSuperVisuals';
+import { getQuarantinedCanonSprite } from '../game/runtimeSpriteQuarantine.js';
+import { getReviewedDcP0Bust } from '../game/historicalDcP0SpriteQuarantine.js';
+import { getStarfireFighterCastAtlas } from '../game/combat/starfireFighterCast.js';
 import { getUnlockableById } from '../game/universeUnlockables';
 import { resolveActiveHudTheme } from '../game/cosmeticVisualAssets';
 import sound from '../game/soundEngine';
@@ -14,6 +19,7 @@ import GameHudThemeLayer from './GameHudThemeLayer';
 import CombatDrawer from './CombatDrawer.jsx';
 import CombatResultDialog from './CombatResultDialog.jsx';
 import GameDisplaySettings from './GameDisplaySettings.jsx';
+import ReviewedActorPortrait from './ReviewedActorPortrait.jsx';
 import './combat-immersion.css';
 
 const CONTROL_KEYS = new Set([
@@ -35,6 +41,10 @@ const emptySnapshot = {
   phase: 'idle',
   timer: 99,
   countdown: 3,
+  roundNumber: 1,
+  roundsToWin: 2,
+  roundWins: { player: 0, cpu: 0 },
+  presentation: null,
   announcement: '',
   combo: 0,
   maxCombo: 0,
@@ -101,7 +111,9 @@ const scaleHeroForFight = (hero, level = 1) => {
 };
 
 function FighterPortrait({ hero, active = false, ko = false }) {
-  const artBlocked = Boolean(getQuarantinedCanonSprite(hero));
+  const quarantine = getQuarantinedCanonSprite(hero);
+  const artBlocked = Boolean(quarantine);
+  const reviewedPortrait = getReviewedDcP0Bust(hero, quarantine);
   const src = artBlocked ? '' : getHeroSpriteSheetSrc(hero, 'melee');
   const layout = getSpriteSheetLayout(src);
   const [loaded, setLoaded] = useState(false);
@@ -118,18 +130,20 @@ function FighterPortrait({ hero, active = false, ko = false }) {
     return () => { cancelled = true; };
   }, [src]);
   const initials = String(hero?.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+  const fallback = <b title={artBlocked ? 'Known noncanonical sprite quarantined for art review' : undefined}>{artBlocked ? 'ART' : initials}</b>;
   return (
     <span
       className={`fighter-portrait ${active ? 'active' : ''} ${ko ? 'ko' : ''}`}
       style={{
-        backgroundImage: loaded ? `url("${src}")` : 'none',
+        position: reviewedPortrait ? 'relative' : undefined,
+        backgroundImage: src && loaded ? `url("${src}")` : 'none',
         backgroundSize: `${layout.columns * 100}% ${layout.rows * 100}%`,
-        backgroundPosition: '0 0',
+        backgroundPosition: getSpritePreviewPosition(layout),
         color: hero?.secondaryColor || '#39c5bb'
       }}
       aria-hidden="true"
     >
-      {!loaded && <b title={artBlocked ? 'Known noncanonical sprite quarantined for art review' : undefined}>{artBlocked ? 'ART' : initials}</b>}
+      {reviewedPortrait ? <ReviewedActorPortrait key={reviewedPortrait.sheet} portrait={reviewedPortrait} fallback={fallback} /> : !loaded && fallback}
     </span>
   );
 }
@@ -520,6 +534,8 @@ export default function FighterMode({
       battleMusicStage,
       configuredDifficulty,
       fighterCosmetics,
+      fighterMusicStage,
+      roundsToWin: customConfig?.roundsToWin || 2,
       isCustomBattle,
       opponentControl,
       opponentHeroes,
@@ -532,7 +548,9 @@ export default function FighterMode({
     arenaUniverse,
     battleMusicStage,
     configuredDifficulty,
+    customConfig?.roundsToWin,
     fighterCosmetics,
+    fighterMusicStage,
     isCustomBattle,
     opponentControl,
     opponentHeroes,
@@ -550,6 +568,8 @@ export default function FighterMode({
       battleMusicStage,
       configuredDifficulty,
       fighterCosmetics,
+      fighterMusicStage,
+      roundsToWin,
       isCustomBattle,
       opponentControl,
       opponentHeroes,
@@ -569,10 +589,13 @@ export default function FighterMode({
     preloadSpriteSheetSrcs([
       ...playerHeroes.map(hero => getHeroSpriteSheetSrc(hero, 'melee')),
       ...opponentHeroes.map(hero => getHeroSpriteSheetSrc(hero, 'melee')),
+      ...[...playerHeroes, ...opponentHeroes].map(hero => resolveCharacterAnimationAsset(hero)?.sheet).filter(Boolean),
+      ...[...playerHeroes, ...opponentHeroes].map(hero => getStarfireFighterCastAtlas(hero)?.sheet).filter(Boolean),
       ...cosmeticSpriteSheets
     ]);
 
     const particles = new ParticleSystem();
+    preloadCharacterSuperAssets([...playerHeroes, ...opponentHeroes]);
     let active = true;
     setRuntimeError(false);
     const engine = new EngineFighter(
@@ -609,7 +632,8 @@ export default function FighterMode({
           player: activeFieldSuper,
           opponent: opponentControl === 'p2' ? activeFieldSuper : null
         },
-        cosmetics: fighterCosmetics
+        cosmetics: fighterCosmetics,
+        roundsToWin
       }
     );
     engineRef.current = engine;
@@ -621,6 +645,8 @@ export default function FighterMode({
     const simulationClock = createFixedStepClock();
     simulationClockRef.current = simulationClock;
     let snapshotClock = 0;
+    let visualElapsedSeconds = 0;
+    const readReducedMotion = createReducedMotionReader();
     const loop = now => {
       if (!active || engine.disposed) return;
       try {
@@ -640,11 +666,17 @@ export default function FighterMode({
           synchronizeFighterControlOwners(engine, inputRef, inputOwnersRef, heldInputsRef.current);
           particles.update();
         }
+        visualElapsedSeconds += dt;
         const ctx = canvas.getContext('2d');
         if (ctx) {
+          const reducedMotion = readReducedMotion();
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          drawUniverseBackground(ctx, arenaUniverse, canvas.width, canvas.height, 'Combat');
-          engine.draw(ctx, now / 16.67);
+          drawUniverseBackground(ctx, arenaUniverse, canvas.width, canvas.height, 'Combat', {
+            stage: fighterMusicStage,
+            elapsedSeconds: visualElapsedSeconds,
+            reducedMotion
+          });
+          engine.draw(ctx, visualElapsedSeconds * 60, { reducedMotion, canvasCaptions: false });
           particles.draw(ctx);
         }
         snapshotClock += dt;
@@ -837,6 +869,24 @@ export default function FighterMode({
 
   const playerSnapshot = snapshot.player || emptySnapshot.player;
   const cpuSnapshot = snapshot.cpu || emptySnapshot.cpu;
+  const playerShot = playerSnapshot.fighters[playerSnapshot.activeIndex]?.reservedShot;
+  const opponentShot = cpuSnapshot.fighters[cpuSnapshot.activeIndex]?.reservedShot;
+  const flintlockLabel = lang === 'fr' ? 'Tir à silex' : 'Flintlock shot';
+  const shotStatus = shot => shot && <div className="fighter-side-heading" role="status">
+    <span>{lang === 'fr' ? 'Silex' : 'Flintlock'} {shot.remaining}/{shot.capacity}</span>
+  </div>;
+  const phaseLabels = lang === 'fr'
+    ? { intro: 'ENTRÉES', countdown: 'PRÉPARATION', running: 'DUEL ACTIF', roundResult: 'RÉSULTAT DE MANCHE', fatality: 'FINALE', victory: 'VICTOIRE', defeat: 'DÉFAITE', outro: 'SORTIES' }
+    : { intro: 'ENTRANCES', countdown: 'READY', running: 'LIVE FIGHT', roundResult: 'ROUND RESULT', fatality: 'FINISHER', victory: 'VICTORY', defeat: 'DEFEAT', outro: 'EXITS' };
+  const presentation = !summary && !runtimeError ? snapshot.presentation : null;
+  const presentationResultLabel = presentation?.phase === 'victory'
+    ? (lang === 'fr' ? 'RÉSULTAT DU MATCH' : 'MATCH RESULT')
+    : phaseLabels[snapshot.phase] || snapshot.phase.toUpperCase();
+  const actorResultLabels = lang === 'fr'
+    ? { intro: 'Entrée', outro: 'Sortie', fatality: 'Finale', victory: 'Victoire', defeat: 'Défaite', roundVictory: 'Manche gagnée', roundDefeat: 'Manche perdue' }
+    : { intro: 'Entrance', outro: 'Exit', fatality: 'Finisher', victory: 'Victory', defeat: 'Defeat', roundVictory: 'Round won', roundDefeat: 'Round lost' };
+  const roundStatus = lang === 'fr' ? `Manche ${snapshot.roundNumber}` : `Round ${snapshot.roundNumber}`;
+  const scoreStatus = `Score ${snapshot.roundWins?.player || 0} ${lang === 'fr' ? 'à' : 'to'} ${snapshot.roundWins?.cpu || 0}`;
   const playerFieldState = snapshot.fieldSupers?.player || {
     charge: snapshot.fieldSuperCharge,
     used: snapshot.fieldSuperUsed,
@@ -1028,12 +1078,20 @@ export default function FighterMode({
   }
 
   return (
-    <section className={`fighter-mode-shell fighter-mode-active combat-immersive-surface ${activeHudTheme ? 'game-hud-themed-interface' : ''}`} aria-labelledby="fighter-mode-title" data-battle-completed={Boolean(summary)} data-touch-controls={showTouchControls}
+    <section className={`fighter-mode-shell fighter-mode-active combat-immersive-surface ${activeHudTheme ? 'game-hud-themed-interface' : ''}`} aria-labelledby="fighter-mode-title" data-battle-completed={Boolean(summary)} data-touch-controls={showTouchControls} data-fighter-presenting={Boolean(presentation)}
       style={{ '--combat-backdrop': getOpenAiBackdropSrc(arenaUniverse, 'Combat') ? `url("${getOpenAiBackdropSrc(arenaUniverse, 'Combat')}")` : 'none' }}>
       <div className="combat-scene-fill" aria-hidden="true" />
       <GameHudThemeLayer theme={activeHudTheme} mode="combat" />
       <header className="fighter-battle-header combat-fighter-toolbar">
-        <div><span id="fighter-mode-title">{arenaUniverse}</span><strong>{lang === 'fr' ? 'DUEL DE RÉSONANCE' : 'RESONANCE DUEL'}</strong></div>
+        <div>
+          <span id="fighter-mode-title">{arenaUniverse}</span>
+          <strong>{arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'DUEL DE RÉSONANCE' : 'RESONANCE DUEL')}</strong>
+          <small>{lang === 'fr' ? 'MANCHE' : 'ROUND'} {snapshot.roundNumber || 1} · J1 {snapshot.roundWins?.player || 0} – {snapshot.roundWins?.cpu || 0} J2 · {snapshot.roundsToWin || 2} {lang === 'fr' ? 'GAGNANTES' : 'TO WIN'}</small>
+        </div>
+        <div>
+          <b>{snapshot.phase === 'countdown' ? snapshot.countdown : snapshot.timer}s</b>
+          {!presentation && <small>{presentationResultLabel}{opponentControl === 'p2' ? ' · P2 LOCAL' : ''}</small>}
+        </div>
         <nav className="combat-hud-tools" aria-label={lang === 'fr' ? 'Menu du duel' : 'Duel menu'}>
           <button type="button" onClick={() => setActiveDrawer(activeDrawer === 'arsenal' ? null : 'arsenal')}
             disabled={sessionPaused || Boolean(summary)} aria-expanded={activeDrawer === 'arsenal'}>{lang === 'fr' ? 'RENFORTS / SUPERS' : 'ASSISTS / SUPERS'}</button>
@@ -1058,6 +1116,22 @@ export default function FighterMode({
       </div>}
       <div className="fighter-battle-grid">
         <div className="fighter-canvas-panel">
+          <div className={presentation ? 'fighter-presentation-caption' : 'gameplay-live-status'} role="status" aria-live="polite" aria-atomic="true" lang={lang}>
+            {presentation ? <>
+              <strong className="fighter-presentation-heading">{presentationResultLabel}</strong>
+              <span className="gameplay-live-status">{roundStatus}. {scoreStatus}.</span>
+              <div className="fighter-presentation-entries" data-solo={presentation.entries.length === 1}>
+                {presentation.entries.map(({ side, fighterName, fighterId, actorPhase, script }) => (
+                  <p key={side}>
+                    <b>{fighterName || fighterId}</b>
+                    <span lang={script?.nameLocalized && script.nameLocalized.en === script.nameLocalized.fr ? 'fr' : undefined}>
+                      {script?.nameLocalized?.[lang] || script?.name || actorResultLabels[actorPhase]}
+                    </span>
+                  </p>
+                ))}
+              </div>
+            </> : `${roundStatus}. ${presentationResultLabel}. ${scoreStatus}. ${snapshot.timer} ${lang === 'fr' ? 'secondes' : 'seconds'}.`}
+          </div>
           <canvas
             ref={canvasRef}
             width="960"
@@ -1066,13 +1140,14 @@ export default function FighterMode({
             aria-label={lang === 'fr' ? 'Arene de combat A.R.C.A. jouable' : 'Playable A.R.C.A. fighting arena'}
             data-fighter-phase={snapshot.phase}
             data-fighter-timer={snapshot.timer}
+            data-fighter-round={snapshot.roundNumber}
             data-player-active={playerSnapshot.activeIndex}
             data-opponent-active={cpuSnapshot.activeIndex}
           />
-          <p className="gameplay-live-status" role="status" aria-live="polite">
+          <p className="gameplay-live-status">
             {lang === 'fr'
-              ? `Duel ${snapshot.phase}. ${snapshot.timer} secondes. ${playerSnapshot.fighters.filter(fighter => !fighter.ko).length} signatures joueur et ${cpuSnapshot.fighters.filter(fighter => !fighter.ko).length} signatures adverses encore actives.`
-              : `Fight ${snapshot.phase}. ${snapshot.timer} seconds. ${playerSnapshot.fighters.filter(fighter => !fighter.ko).length} player signatures and ${cpuSnapshot.fighters.filter(fighter => !fighter.ko).length} opponent signatures remain.`}
+              ? 'Chaque manche : PV et garde restaurés, jauge personnelle à 0, super terrain à 20 %, assist à 40 %.'
+              : 'Each round: full HP and guard, personal meter at 0, field super at 20%, assist at 40%.'}
           </p>
           {summary && (
             <CombatResultDialog label={lang === 'fr' ? 'RAPPORT DE DUEL' : 'DUEL REPORT'}>
@@ -1131,19 +1206,21 @@ export default function FighterMode({
                 : !sessionPaused && playerSnapshot.fighters.some(fighter => fighter.canTag) ? (lang === 'fr' ? 'PRÊT' : 'READY')
                   : (lang === 'fr' ? 'INDISPONIBLE' : 'UNAVAILABLE')}</b>
             </div>
-            <Lineup lang={lang} heroes={playerHeroes} side="player" snapshot={playerSnapshot} locked={sessionPaused} onTag={index => triggerTag(index)} />
+            {shotStatus(playerShot)}
+            <Lineup lang={lang} heroes={playerHeroes} side="player" snapshot={playerSnapshot} interactive={snapshot.phase === 'running'} locked={sessionPaused} onTag={index => triggerTag(index)} />
           </section>
           <section>
             <div className="fighter-side-heading">
               <span>{lang === 'fr' ? 'CELLULE ADVERSE' : 'OPPONENT CELL'}</span>
               <b>{cpuSnapshot.fighters.filter(fighter => !fighter.ko).length}/{cpuSnapshot.fighters.length}</b>
             </div>
+            {shotStatus(opponentShot)}
             <Lineup
               lang={lang}
               heroes={opponentHeroes}
               side="cpu"
               snapshot={cpuSnapshot}
-              interactive={opponentControl === 'p2'}
+              interactive={opponentControl === 'p2' && snapshot.phase === 'running'}
               locked={sessionPaused}
               onTag={index => triggerTag(index, 'cpu')}
             />
@@ -1171,8 +1248,8 @@ export default function FighterMode({
             {lang === 'fr' ? 'ACTIONS J1' : 'P1 ACTIONS'}
           </span>
           <button type="button" title={lang === 'fr' ? 'Attaque legere [F]' : 'Light attack [F]'} onClick={() => triggerAction('light')}>F</button>
-          <button type="button" title={lang === 'fr' ? 'Attaque lourde [G]' : 'Heavy attack [G]'} onClick={() => triggerAction('heavy')}>G</button>
-          <button type="button" title={lang === 'fr' ? 'Special [H]' : 'Special [H]'} onClick={() => triggerAction('special')}>H</button>
+          <button type="button" title={playerShot ? `${flintlockLabel} [G]` : lang === 'fr' ? 'Attaque lourde [G]' : 'Heavy attack [G]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('heavy')}>G</button>
+          <button type="button" title={playerShot ? `${flintlockLabel} [H]` : 'Special [H]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('special')}>H</button>
           <button type="button" title={`${playerSnapshot.superName || 'Rupture'} [R]`} disabled={sessionPaused || !playerSnapshot.superReady} onClick={() => triggerAction('super')}>R</button>
           <button type="button" title={lang === 'fr' ? 'Super de terrain [T]' : 'Field super [T]'} disabled={!fieldSuperReady} onClick={() => triggerFieldSuper('player')}>T</button>
           {playerAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ [Y]' : 'NPC assist [Y]'} disabled={!playerAssistReady} onClick={() => triggerAssist('player')}>Y</button>}
@@ -1195,8 +1272,8 @@ export default function FighterMode({
                 {lang === 'fr' ? 'ACTIONS J2' : 'P2 ACTIONS'}
               </span>
               <button type="button" title={lang === 'fr' ? 'Attaque legere J2 [P]' : 'P2 light attack [P]'} onClick={() => triggerAction('light', 'cpu')}>P</button>
-              <button type="button" title={lang === 'fr' ? 'Attaque lourde J2 [M]' : 'P2 heavy attack [M]'} onClick={() => triggerAction('heavy', 'cpu')}>M</button>
-              <button type="button" title={lang === 'fr' ? 'Special J2 [L]' : 'P2 special [L]'} onClick={() => triggerAction('special', 'cpu')}>L</button>
+              <button type="button" title={opponentShot ? `${flintlockLabel} [M]` : lang === 'fr' ? 'Attaque lourde J2 [M]' : 'P2 heavy attack [M]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('heavy', 'cpu')}>M</button>
+              <button type="button" title={opponentShot ? `${flintlockLabel} [L]` : lang === 'fr' ? 'Special J2 [L]' : 'P2 special [L]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('special', 'cpu')}>L</button>
               <button type="button" title={`${cpuSnapshot.superName || (lang === 'fr' ? 'Rupture J2' : 'P2 rupture')} [O]`} disabled={sessionPaused || !cpuSnapshot.superReady} onClick={() => triggerAction('super', 'cpu')}>O</button>
               <button type="button" title={lang === 'fr' ? 'Super de terrain J2 [I]' : 'P2 field super [I]'} disabled={!opponentFieldSuperReady} onClick={() => triggerFieldSuper('cpu')}>I</button>
               {opponentAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ J2 [K]' : 'P2 NPC assist [K]'} disabled={!opponentAssistReady} onClick={() => triggerAssist('cpu')}>K</button>}

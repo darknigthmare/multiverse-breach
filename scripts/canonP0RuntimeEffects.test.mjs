@@ -28,8 +28,8 @@ const threats = Array.from({ length: 3 }, (_, index) => ({
   id: `p0-effect-target-${index}`, name: `Target ${index}`, hp: 10000,
   atk: 1, def: 0, spd: 1, weapon: 'melee', color: '#808080'
 }));
-const makeEngine = (mode, heroId) => {
-  const hero = applyCanonP0SourceKit(getHeroById(heroId));
+const makeEngine = (mode, heroId, sourceActor = null) => {
+  const hero = sourceActor ? structuredClone(sourceActor) : applyCanonP0SourceKit(getHeroById(heroId));
   const calls = [];
   const sounds = [];
   const Engine = { RPG: EngineRpg, Tactics: EngineTactics, Smash: EngineSmash }[mode];
@@ -145,15 +145,26 @@ test('typed particles render their actual shapes and restore canvas state, inclu
 });
 
 test('non-opt-in legacy kits preserve their actual RPG, Tactics and Smash presentation paths', () => {
-  const rpg = makeEngine('RPG', 'masterchief');
+  // Chief has an authored COMBAT catalogue kit. Exercise the genuinely unknown
+  // legacy path with no logical source ID, canon metadata or mode profile.
+  const legacy = {
+    id: 'qa-unreviewed-legacy', name: 'Unreviewed legacy QA actor', universe: 'QA legacy fixture',
+    stats: { hp: 1000, atk: 12, def: 0, spd: 6 }, weaponType: 'gun',
+    primaryColor: '#808080', secondaryColor: '#ffffff',
+    simple: { name: 'Legacy contact', type: 'melee', dmg: 1 },
+    secondary: { name: 'Legacy shot', type: 'bullet', dmg: 2.2, cd: 8 },
+    defense: { name: 'Legacy guard', type: 'shield', reduce: 0.4, dur: 1 },
+    special: { name: 'Legacy burst', type: 'origin_aoe', dmg: 4.5 }
+  };
+  const rpg = makeEngine('RPG', null, legacy);
   assert.equal(resolveCanonHeroAttackEffect(rpg.heroes[0], 'secondary'), null);
   assert.equal(rpg.triggerAbility(rpg.heroes[0], 'secondary', [rpg.enemies[1].battleId]), true);
   assert.ok(particleKinds(rpg).includes('laser_line'));
-  const tactics = makeEngine('Tactics', 'masterchief');
+  const tactics = makeEngine('Tactics', null, legacy);
   assert.equal(tactics.selectAction('special'), true);
   assert.equal(tactics.handleCellClick(5, 2).handled, true);
   assert.ok(particleKinds(tactics).includes('glitch'));
-  const smash = makeEngine('Smash', 'masterchief');
+  const smash = makeEngine('Smash', null, legacy);
   smash.triggerAbility(smash.heroes[0], 'special');
   assert.ok(smash.enemies.every(unit => unit.currentHp < unit.maxHp));
   assert.ok(particleKinds(smash).includes('glitch'));

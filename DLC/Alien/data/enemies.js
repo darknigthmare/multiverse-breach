@@ -30,10 +30,10 @@ export function createCanonEnemyExpansion() {
       { name: 'Chestburster Echo', hp: 45, atk: 13, spd: 8, color: '#d0b08a', weapon: 'inner_jaw' },
       { name: 'Warrior Xenomorph', hp: 105, atk: 14, spd: 6, color: '#0b0d12', weapon: 'acid_claws' },
       { name: 'Egg Chamber Sac', hp: 95, atk: 8, spd: 2, color: '#3e342b', weapon: 'facehugger_spawn' },
-      { name: 'Synthetic Ash Protocol', hp: 115, atk: 12, spd: 5, color: '#e8e8df', weapon: 'corporate_override' }
+      { name: 'Synthetic Ash Protocol', hp: 115, atk: 12, spd: 5, color: '#e8e8df', weapon: 'corporate_override', incarnation: 'Alien (1979)' }
     ],
     bosses: [
-      { name: 'Big Chap Stalker', hp: 560, atk: 22, spd: 7, color: '#05070a', weapon: 'tail', special: 'Vent Shaft Ambush' },
+      { name: 'Big Chap Stalker', hp: 560, atk: 22, spd: 7, color: '#05070a', weapon: 'tail', special: 'Vent Shaft Ambush', incarnation: 'Alien (1979)' },
       { name: 'Weyland-Yutani Retrieval Team', hp: 510, atk: 19, spd: 5, color: '#2f3f46', weapon: 'containment_rifles', special: 'Specimen Recovery Order' }
     ]
   });

@@ -111,3 +111,65 @@ test('a later successful poll is usable after a transient failure', t => {
   assert.equal(f.read('player').actions[MELEE_ACTIONS.special], true);
   assert.equal(f.read('player').actions[MELEE_ACTIONS.shield], true);
 });
+
+function summonFixture() {
+  const tick = source.slice(source.indexOf('    const tick = '));
+  const first = tick.indexOf("          if (stage.mode === 'RPG') {");
+  const last = tick.indexOf('          let meleeHeldP1 = ', first);
+  assert.ok(first >= 0 && last > first, 'Missing actual RPG gamepad polling route');
+  const calls = [], held = { current: { player: true, enemy: true } };
+  const engine = {
+    targeting: null, scene: false,
+    getTargetingState() { return this.targeting; },
+    isSummonSceneActive() { return this.scene; },
+    getSelectedHero() { return { id: 'player-actor' }; },
+    getSelectedEnemy() { return { id: 'enemy-actor' }; },
+    summon(actor, side) { calls.push([actor.id, side]); }
+  };
+  const poll = new Function('readBrowserGamepads', 'stage', 'engine', 'rpgSummonGamepadHeldRef', 'battleConfig', 'setRpgTargeting',
+    `return () => { ${tick.slice(first, last)} };`)(readBrowserGamepads, { mode: 'RPG' }, engine, held, { opponentControl: 'p2' }, () => {});
+  return { poll, calls, held, engine };
+}
+
+test('RPG summon shoulders require neutral input independently for each camp after reset', t => {
+  let pads = [pad({ buttons: [5] }), pad({ index: 1, buttons: [5] })];
+  platform(t, { value: { getGamepads: () => pads } });
+  const f = summonFixture();
+  f.poll(); assert.deepEqual(f.calls, []);
+  pads[0] = pad(); f.poll();
+  pads[0] = pad({ buttons: [5] }); f.poll(); f.poll();
+  assert.deepEqual(f.calls, [['player-actor', 'player']]);
+  pads[1] = pad({ index: 1 }); f.poll();
+  pads[1] = pad({ index: 1, buttons: [5] }); f.poll();
+  assert.deepEqual(f.calls, [['player-actor', 'player'], ['enemy-actor', 'enemy']]);
+  f.held.current = { player: true, enemy: true };
+  f.poll(); assert.equal(f.calls.length, 2);
+});
+
+test('RPG summon polling retries denied access and requires neutral after missing or disconnected pads', t => {
+  let reject = true, pads = [pad({ buttons: [5] })];
+  platform(t, { value: { getGamepads() { return reject ? denied() : pads; } } });
+  const f = summonFixture();
+  f.poll(); reject = false; f.poll(); assert.deepEqual(f.calls, []);
+  pads = [pad()]; f.poll(); pads = [pad({ buttons: [5] })]; f.poll();
+  assert.equal(f.calls.length, 1);
+  for (const missing of [[], [{ ...pad(), connected: false }]]) {
+    pads = missing; f.poll(); pads = [pad({ buttons: [5] })]; f.poll();
+    assert.equal(f.calls.length, 1);
+  }
+  pads = [pad()]; f.poll(); pads = [pad({ buttons: [5] })]; f.poll();
+  assert.equal(f.calls.length, 2);
+});
+
+test('RPG summon polling cannot enqueue a held shoulder during targeting or a summon scene', t => {
+  let pads = [pad()];
+  platform(t, { value: { getGamepads: () => pads } });
+  const f = summonFixture(); f.poll();
+  for (const blocked of ['targeting', 'scene']) {
+    f.engine[blocked] = true; pads = [pad({ buttons: [5] })]; f.poll();
+    f.engine[blocked] = false; f.poll(); assert.deepEqual(f.calls, []);
+    pads = [pad()]; f.poll();
+  }
+  pads = [pad({ buttons: [5] })]; f.poll();
+  assert.deepEqual(f.calls, [['player-actor', 'player']]);
+});

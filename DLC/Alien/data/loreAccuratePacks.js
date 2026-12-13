@@ -20,7 +20,7 @@ export function createLoreAccurateHeroOverrides2({ loadout }) {
 export function createLoreAccurateEnemyExpansions({ boss, monster }) {
   return ({
     monsters: [
-      monster('Chestburster Larva', 45, 16, 8, '#c7a17a', 'inner_jaw'),
+      monster('Chestburster Larva', 45, 16, 8, '#c7a17a', 'inner_jaw', { incarnation: 'Alien (1979)' }),
       monster('Warrior Xenomorph', 120, 16, 7, '#101217', 'acid_claws'),
       monster('Acid Blood Pool', 70, 14, 2, '#9ac430', 'acid')
     ],

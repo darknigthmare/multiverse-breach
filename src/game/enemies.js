@@ -46,6 +46,7 @@ import * as dlcFuturama from '../../DLC/Futurama/data/enemies.js';
 import * as dlcTeamFortress2 from '../../DLC/TeamFortress2/data/enemies.js';
 import * as dlcLeft4Dead from '../../DLC/Left4Dead/data/enemies.js';
 
+import { CANONICAL_CAPTURE_NPC_WAVE17 } from './combat/sourceCaptureEnemyCatalogWave17.js';
 // Expanded Enemies Database for 37 universes
 // Includes 3 monsters, 2 bosses, and 1 local World Boss per universe, plus 1 Final Game Boss & obstacles
 
@@ -489,6 +490,27 @@ const mergeEnemyExpansion = (target, additions = {}) => {
 
 mergeEnemyExpansion(ENEMIES_DB, CANON_ENEMY_EXPANSION);
 mergeEnemyExpansion(ENEMIES_DB, LORE_ACCURATE_ENEMY_EXPANSIONS);
+
+// Only this existing canonical Slig is admitted by Abe's W16 possession.
+// Slogs, Interns, humanoid heroes and name-based guesses do not acquire it.
+if (ENEMIES_DB.Oddworld?.monsters?.some(enemy => enemy.id === 'oddworld_slig'
+  && enemy.canonStatus === 'canon enemy' && (enemy.universe === undefined || enemy.universe === 'Oddworld'))) {
+  const roster = ensureMutableEnemyRoster(ENEMIES_DB, 'Oddworld');
+  roster.monsters = roster.monsters.map(enemy => enemy.id === 'oddworld_slig' && enemy.canonStatus === 'canon enemy'
+    && (enemy.universe === undefined || enemy.universe === 'Oddworld')
+    ? { ...enemy, universe: 'Oddworld', sourceEnemyId: 'oddworld_slig', species: 'slig', possessionEligible: true,
+      possessionSource: "Oddworld: Abe's Oddysee (1997), Slig possession; existing enemy and artwork, no new roster identity." }
+    : enemy);
+}
+
+// Augment only an installed Tail Concerto roster. A base/selected DLC build
+// must not recreate excluded content or dereference its absent enemy list.
+if (ENEMIES_DB['Tail Concerto']) {
+  const roster = ensureMutableEnemyRoster(ENEMIES_DB, 'Tail Concerto');
+  if (!roster.monsters.some(enemy => enemy.id === CANONICAL_CAPTURE_NPC_WAVE17.id)) {
+    roster.monsters.push({ ...CANONICAL_CAPTURE_NPC_WAVE17 });
+  }
+}
 
 new Set([...Object.keys(ENEMIES_DB), ...BASE_NON_COMBAT_POLICY_ALIASES]).forEach(universe => {
   const currentRoster = ENEMIES_DB[universe];

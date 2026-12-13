@@ -23,7 +23,7 @@ const DELIVERY = Object.freeze({
   water: 'projectile', rocket: 'projectile', projectile_aoe: 'projectile', cannon_aoe: 'projectile',
   beam: 'beam', beam_aoe: 'beam', laser: 'beam', zap: 'beam', shrink: 'control',
   fire: 'cone', spray: 'cone', poison: 'cone',
-  heal: 'heal', heal_aoe: 'heal', shield: 'guard', shield_aoe: 'guard', dodge: 'guard',
+  heal: 'heal', heal_aoe: 'heal', shield: 'guard', shield_aoe: 'guard', guard: 'guard', dodge: 'guard',
   dash: 'dash', teleport: 'teleport', dodge_strike: 'counter', buff: 'buff', tactical: 'buff',
   support: 'support', support_aoe: 'support', summon: 'summon', summon_aoe: 'summon',
   trap: 'mine', trap_aoe: 'mine',
@@ -33,7 +33,7 @@ const DELIVERY = Object.freeze({
   music: 'focus', glitch: 'focus', gravity: 'focus', force: 'focus', radiation: 'focus',
   temporal_aoe: 'control_pulse', time_aoe: 'control_pulse', hack_aoe: 'control_pulse',
   shrink_aoe: 'control_pulse', fear_aoe: 'control_pulse', mind_aoe: 'control_pulse',
-  nexus_aoe: 'pulse', origin_aoe: 'pulse', glitch_aoe: 'pulse', magic_aoe: 'pulse',
+  area: 'pulse', nexus_aoe: 'pulse', origin_aoe: 'pulse', glitch_aoe: 'pulse', magic_aoe: 'pulse',
   fire_aoe: 'pulse', dark_aoe: 'pulse', gravity_aoe: 'pulse', ritual_aoe: 'pulse',
   explosive_aoe: 'pulse', plasma_aoe: 'pulse', energy_aoe: 'pulse', light_aoe: 'pulse',
   science_aoe: 'pulse', gadget_aoe: 'pulse', sound_aoe: 'pulse', horror_aoe: 'pulse',
@@ -43,18 +43,145 @@ const DELIVERY = Object.freeze({
 
 export const EXTINCTION_SOURCE_DELIVERY_TYPES = Object.freeze(Object.keys(DELIVERY));
 
+// Closed bindings for sixteen source-selected physical firearms. Thirteen
+// retain pre-projection ammunition, Chief repairs an older adapter regression,
+// and Baird/Kait intentionally replace their old energy/contact abstractions.
+// Arbitrary projectiles, energy weapons and custom profiles remain distinct.
+const BALLISTIC_SOURCE_BINDINGS = Object.freeze({
+  marcus: { universe: "Gears of War", name: "Marcus Fenix",
+    incarnation: "Gears of War 2 (2008), Marcus Fenix in original Delta Squad armor", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Marcus_Fenix",
+    weaponType: "chainsaw", equipment: "Lancer Mk2 assault rifle with chainsaw bayonet",
+    actionName: "Lancer Fire", damage: 1,
+    range: 640, actorAbilityMetadata: true },
+  masterchief: { universe: "Halo", name: "Master Chief",
+    incarnation: "Halo 3", marker: "sourceContractRevision",
+    revision: "scifi-lot-040-2026-11-13", referenceUrl: "https://www.halopedia.org/John-117",
+    weaponType: "gun", equipment: "MA5C assault rifle",
+    actionName: "Rafale du MA5C", damage: 1.2,
+    range: 480 },
+  dom: { universe: "Gears of War", name: "Dom Santiago",
+    incarnation: "Gears of War 2 (2008), Dominic Santiago in Delta Squad armor", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Dominic_Santiago",
+    weaponType: "gun", equipment: "Lancer Mk2",
+    actionName: "Lancer Cover Fire", damage: 1,
+    range: 640, actorAbilityMetadata: true },
+  cole: { universe: "Gears of War", name: "Augustus Cole",
+    incarnation: "Gears of War 2 (2008), Augustus Cole in original Delta Squad armor", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Augustus_Cole",
+    weaponType: "gun", equipment: "Lancer Mk2",
+    actionName: "Tir de Lancer de Cole", damage: 1.1,
+    range: 640, actorAbilityMetadata: true },
+  anya_stroud: { universe: "Gears of War", name: "Anya Stroud",
+    incarnation: "Gears of War 3 (2011), Anya Stroud in frontline COG armor", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Anya_Stroud",
+    weaponType: "gun", equipment: "Lancer Mk2",
+    actionName: "Tir du Lancer Mk2 d’Anya", damage: 1.15,
+    range: 480, actorAbilityMetadata: true },
+  hoffman_cog: { universe: "Gears of War", name: "Colonel Hoffman",
+    incarnation: "Gears of War 2 (2008), Colonel Victor Hoffman during the Jacinto defense", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Victor_Hoffman",
+    weaponType: "gun", equipment: "Physical COG service firearm",
+    actionName: "Arme de service du colonel Hoffman", damage: 1.2,
+    range: 480, actorAbilityMetadata: true },
+  carmine_cog: { universe: "Gears of War", name: "Carmine",
+    incarnation: "Gears of War 3 (2011), specifically adult Clayton Carmine", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Carmine_family",
+    weaponType: "gun", equipment: "Lancer Mk2",
+    actionName: "Tir du Lancer de Clayton", damage: 1.15,
+    range: 480, actorAbilityMetadata: true },
+  carver: { universe: "Dead Space", name: "John Carver",
+    incarnation: "Dead Space 3 (2013), John Carver in military RIG", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/Dead_Space_3",
+    weaponType: "gun", equipment: "Physical modular military rifle",
+    actionName: "Tir du fusil militaire de Carver", damage: 1.2,
+    range: 600, actorAbilityMetadata: true },
+  ellie: { universe: "Dead Space", name: "Ellie Langford",
+    incarnation: "Dead Space 2 (2011), Ellie Langford in civilian pilot workwear", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/Dead_Space_2",
+    weaponType: "gun", equipment: "Physical rifle used for cover",
+    actionName: "Tir du fusil d’Ellie", damage: 1.1,
+    range: 560, actorAbilityMetadata: true },
+  zach_hammond: { universe: "Dead Space", name: "Zach Hammond",
+    incarnation: "Dead Space (2008), security chief Zach Hammond", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/Dead_Space_(2008_video_game)",
+    weaponType: "gun", equipment: "SWS Motorized Pulse Rifle",
+    actionName: "Tir du Pulse Rifle de Hammond", damage: 1,
+    range: 480, actorAbilityMetadata: true },
+  bill_l4d: { universe: "Left 4 Dead", name: "Bill",
+    incarnation: "Left 4 Dead (2008), Bill in his original Vietnam-veteran survivor outfit", marker: "sourceContractRevision",
+    revision: "portal-l4d-040-2026-11-13", referenceUrl: "https://store.steampowered.com/app/500/Left_4_Dead/",
+    weaponType: "gun", equipment: "Assault Rifle",
+    actionName: "Rafale de vétéran de Bill", damage: 1.2,
+    range: 480 },
+  ellis_l4d: { universe: "Left 4 Dead", name: "Ellis",
+    incarnation: "Left 4 Dead 2 (2009), Ellis in the original mechanic survivor outfit", marker: "sourceContractRevision",
+    revision: "portal-l4d-040-2026-11-13", referenceUrl: "https://store.steampowered.com/app/550/Left_4_Dead_2/",
+    weaponType: "gun", equipment: "Ordinary survivor firearm",
+    actionName: "Tir de survie d’Ellis", damage: 1.2,
+    range: 480 },
+  coach_l4d: { universe: "Left 4 Dead", name: "Coach",
+    incarnation: "Left 4 Dead 2 (2009), Coach in the original school-coach survivor outfit", marker: "sourceContractRevision",
+    revision: "portal-l4d-040-2026-11-13", referenceUrl: "https://store.steampowered.com/app/550/Left_4_Dead_2/",
+    weaponType: "gun", equipment: "Ordinary survivor firearm",
+    actionName: "Tir du survivant Coach", damage: 1.2,
+    range: 480 },
+  nick_l4d: { universe: "Left 4 Dead", name: "Nick",
+    incarnation: "Left 4 Dead 2 (2009), Nick in the original gambler survivor outfit", marker: "sourceContractRevision",
+    revision: "portal-l4d-040-2026-11-13", referenceUrl: "https://store.steampowered.com/app/550/Left_4_Dead_2/",
+    weaponType: "gun", equipment: "Standard survivor pistols",
+    actionName: "Premier pistolet de Nick", damage: 1.2,
+    range: 480 },
+  baird: { universe: "Gears of War", name: "Damon Baird",
+    incarnation: "Gears of War 2 (2008), young Damon Baird in COG field armor", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Damon_Baird",
+    weaponType: "gun", equipment: "Lancer Mk2",
+    actionName: "Tir du Lancer de Baird", damage: 1.2,
+    range: 480, actorAbilityMetadata: true },
+  kait_diaz: { universe: "Gears of War", name: "Kait Diaz",
+    incarnation: "Gears 5 (2019), adult Kait in the winter COG field outfit", marker: "sourceFidelityAudit",
+    revision: "gears-deadspace-040-2026-11-13", referenceUrl: "https://en.wikipedia.org/wiki/List_of_Gears_of_War_characters#Kait_Diaz",
+    weaponType: "gun", equipment: "Lancer Mk3",
+    actionName: "Tir du Lancer Mk3 de Kait", damage: 1.15,
+    range: 480, actorAbilityMetadata: true }
+});
+function selectedBallisticSource(hero, slot, source) {
+  const binding = Object.hasOwn(BALLISTIC_SOURCE_BINDINGS, hero?.id) ? BALLISTIC_SOURCE_BINDINGS[hero.id] : null;
+  if (slot !== 'simple' || !binding || hero.universe !== binding.universe || hero.name !== binding.name
+    || hero.incarnation !== binding.incarnation || hero[binding.marker] !== binding.revision
+    || hero.referenceUrl !== binding.referenceUrl || hero.weaponType !== binding.weaponType
+    || !Array.isArray(hero.equipment) || !hero.equipment.includes(binding.equipment)) return false;
+  const keys = ['name', 'type', 'dmg', 'animationDuration', 'hitAt', 'targeting',
+    ...(binding.actorAbilityMetadata ? ['slot', 'sourceHeroId'] : [])];
+  if (Object.keys(source).length !== keys.length || !keys.every(key => Object.hasOwn(source, key))
+    || source.type !== 'projectile' || source.name !== binding.actionName || source.dmg !== binding.damage
+    || source.animationDuration !== 0.55 || source.hitAt !== 0.2
+    || binding.actorAbilityMetadata && (source.slot !== 'simple' || source.sourceHeroId !== hero.id)) return false;
+  const targeting = source.targeting;
+  return targeting && Object.keys(targeting).length === 5
+    && Object.hasOwn(targeting, 'effect') && targeting.effect === 'damage'
+    && Object.hasOwn(targeting, 'delivery') && targeting.delivery === 'projectile'
+    && Object.hasOwn(targeting, 'shape') && targeting.shape === 'single'
+    && Object.hasOwn(targeting, 'range') && targeting.range === binding.range
+    && Object.hasOwn(targeting, 'targetSide') && targeting.targetSide === 'enemy';
+}
+
 export function adaptExtinctionSourceAction(hero, slot) {
   const source = hero?.[slot];
-  if (!source || typeof source !== 'object' || !DELIVERY[source.type]) return null;
+  if (!source || typeof source !== 'object' || typeof source.type !== 'string' || !Object.hasOwn(DELIVERY, source.type)) return null;
   // Explicit delivery on the source action is stronger than a generic type.
-  const declared = source.attackProfile?.delivery;
-  const kind = ['signature', 'ability', 'origin_aoe'].includes(source.type) && declared === 'melee'
-    ? (source.attackProfile?.shape === 'aoe' ? 'sweep' : 'melee') : DELIVERY[source.type];
+  const explicit = Object.assign({}, source.targeting, source.attackProfile, source.rpgProfile);
+  const declared = explicit.delivery;
+  const beneficial = ['guard', 'buff', 'heal', 'support'].includes(explicit.effect) ? explicit.effect : null;
+  const ballistic = selectedBallisticSource(hero, slot, source);
+  const kind = beneficial || (ballistic ? 'hitscan'
+    : ['signature', 'ability', 'origin_aoe'].includes(source.type) && declared === 'melee'
+      ? (explicit.shape === 'aoe' ? 'sweep' : 'melee') : DELIVERY[source.type]);
   const contact = ['melee', 'sweep', 'counter'].includes(kind);
   const control = ['control', 'control_pulse'].includes(kind);
-  const ammo = slot === 'simple' && ['bullet', 'shotgun'].includes(source.type);
+  const ammo = slot === 'simple' && (ballistic || ['bullet', 'shotgun'].includes(source.type));
   const generic = GENERIC_NAME.test(text(source.name)) || ['signature', 'origin_aoe', 'ability'].includes(source.type);
-  const duration = Math.round(clamp(finite(source.dur, control ? 2 : 3), 0.2, 8) * 60);
+  const duration = Math.round(clamp(finite(explicit.duration ?? source.duration ?? source.dur, control ? 2 : 3), 0.2, 8) * 60);
   const sourceRange = contact ? (slot === 'simple' ? 2.3 : 3.2)
     : ['cone', 'scatter'].includes(kind) ? 9 : ['pulse', 'control_pulse', 'focus'].includes(kind) ? 8 : 24;
   return Object.freeze({
@@ -62,8 +189,8 @@ export function adaptExtinctionSourceAction(hero, slot) {
     cooldown: slot === 'simple' ? (contact ? 26 : control ? 45 : 20)
       : slot === 'defense' ? Math.max(360, duration + 60)
         : Math.round(clamp(finite(source.cd ?? source.cooldown, slot === 'special' ? 12 : 7), 1, 60) * 60),
-    duration, reduction: clamp(finite(source.reduce, 0.6), 0, 0.95),
-    damage: control ? 0 : Math.round(28 * clamp(finite(source.dmg, 1), 0.1, 8)),
+    duration, reduction: clamp(finite(explicit.reduce ?? source.reduce, 0.6), 0, 0.95),
+    damage: control || ['guard', 'buff', 'heal', 'support'].includes(kind) ? 0 : Math.round(28 * clamp(finite(source.dmg, 1), 0.1, 8)),
     range: getExtinctionActionReach({ kind, range: sourceRange }).value,
     color: source.color || hero.secondaryColor || hero.primaryColor || '#39c5bb',
     resource: ammo ? 'ammo' : 'cooldown',
@@ -72,7 +199,8 @@ export function adaptExtinctionSourceAction(hero, slot) {
     sourceReference: hero.referenceUrl || hero.referenceUrls?.[0] || '',
     adaptationStatus: generic ? 'GENERIC_SOURCE_REVIEW_REQUIRED' : 'SOURCE_TYPE_ADAPTED',
     sourceDelivery: declared || null,
-    sourcePresentation: source.canonPresentation?.kind || null
+    sourcePresentation: source.canonPresentation?.kind || null,
+    ...(ballistic ? { sourceBallisticCompatibility: 'exact-source-firearm-projectile-to-FPS-hitscan' } : {})
   });
 }
 

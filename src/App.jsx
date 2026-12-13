@@ -23,6 +23,7 @@ import IntroSequence from './components/IntroSequence';
 import { EQUIP_ITEMS_DB, EVENT_ITEMS_DB, HEROES_DB } from './game/heroes';
 import { getOpenAiBackdropSrc } from './game/renderer';
 import { resolveActiveHudTheme } from './game/cosmeticVisualAssets';
+import { TACTICS_BATTLEFIELDS } from './game/tacticsBattlefields';
 import {
   CloudSaveConflictError,
   invalidateCloudRequests,
@@ -240,6 +241,7 @@ const DEFAULT_SAVE = {
       opponentTeamIds: [],
       enemyIds: [],
       stageArchiveId: null,
+      tacticsBattlefieldId: 'auto',
       battleMusicId: null,
       stageMusicId: null,
       fieldSuperId: null,
@@ -369,6 +371,9 @@ const normalizeStoredCustomBattlePreset = (preset = {}) => {
     opponentTeamIds: uniqueIds(preset.opponentTeamIds, 3),
     enemyIds: uniqueIds(preset.enemyIds, 6),
     stageArchiveId: optionalId(preset.stageArchiveId),
+    tacticsBattlefieldId: Object.hasOwn(TACTICS_BATTLEFIELDS, preset.tacticsBattlefieldId)
+      ? preset.tacticsBattlefieldId
+      : 'auto',
     battleMusicId: optionalId(preset.battleMusicId),
     stageMusicId: optionalId(preset.stageMusicId),
     fieldSuperId: optionalId(preset.fieldSuperId),
@@ -818,7 +823,11 @@ const getMissionNarrative = (stage, lang, isOutro, victory) => {
 
 function MissionNarrativeScreen({ lang, stage, result, rewardSummary, onContinue, onBack }) {
   const isOutro = Boolean(result);
-  const escortBriefing = useMemo(() => stage.mode === 'Tactics' && getTacticsBattlefield(stage).objective === 'escort' ? getTacticsEscortBriefing(stage, lang) : '', [stage, lang]);
+  const escortBriefing = useMemo(() => {
+    if (stage.mode !== 'Tactics') return '';
+    const battlefield = getTacticsBattlefield(stage);
+    return battlefield.objective === 'escort' ? getTacticsEscortBriefing(stage, lang, battlefield.escort) : '';
+  }, [stage, lang]);
   const victory = result === 'victory';
   const nonCombatDetails = getNonCombatStageDetails(stage, lang);
   const backdrop = stage.stageArt || stage.image || getOpenAiBackdropSrc(stage.universe, stage.mode);

@@ -43,6 +43,7 @@ export default function createGamedevGamepadFixturePlugin(root, {
         ${section('const MELEE_TOUCH_SLOTS = ', 'const getStableNumericSeed = ')}
         export function createGamepadFixture() {
           const useRef = current => ({ current });
+          const rpgSummonGamepadHeldRef = useRef({ player: true, enemy: true });
           const keysPressed = { current: {} };
           const meleeInputMapsRef = { current: createDefaultMeleeInputMaps() };
           ${section('  const meleePressedCodesRef = ', '  const tacticsCameraPointerRef = ')}

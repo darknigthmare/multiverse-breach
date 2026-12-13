@@ -1,4 +1,5 @@
 import { resolveSourceSignature } from './signatureSourceKits.js';
+import { hasSelectedCombatSource } from './combat/sourceKitPriority.js';
 // A presentation/dispatch registry, NOT a certificate of source fidelity.
 // No global name regex grants a spell, a support faction, or a new weapon.
 const freeze = value => {
@@ -54,6 +55,9 @@ export function resolveSignatureInvocation(event, actor) {
 // Inherited actions never gain an invented name, family spell or damage type.
 // Whether the inherited kit is actually source-faithful remains a separate audit.
 export function describeNativeSignature(actor, abilityType = 'special') {
+  // These actions already use their selected source timeline. Wrapping their
+  // raw catalog fallback would reserve resources and dispatch the action twice.
+  if (hasSelectedCombatSource(actor, abilityType)) return null;
   const action = actor?.[abilityType];
   if (!isSignatureCombatant(actor) || !action || typeof action !== 'object'
     || typeof action.name !== 'string' || !action.name.trim()

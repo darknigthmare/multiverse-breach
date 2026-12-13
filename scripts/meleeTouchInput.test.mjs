@@ -50,6 +50,7 @@ function fixture() {
     engineRef: { current: engine }, keysPressed: { current: {} },
     meleePressedCodesRef: { current: new Set() },
     meleePreviousInputRef: { current: { player: null, cpu: null } },
+    rpgSummonGamepadHeldRef: { current: { player: true, enemy: true } },
     meleeInputMapsRef: { current: createDefaultMeleeInputMaps() },
     navigator: { getGamepads: () => [] }, window: { removeEventListener: noop },
     document: { removeEventListener: noop }, handleKeyDown: noop, handleKeyUp: noop, handleVisibilityChange: noop, handleGamepadDisconnected: noop,

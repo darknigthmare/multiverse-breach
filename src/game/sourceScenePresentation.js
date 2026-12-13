@@ -1,7 +1,11 @@
 import { resolveSourceScene, isSourceScenePropVisible, getSourceSceneCompanionCell } from './sourceSceneStages.js';
 import { getSourceSceneDanger } from './sourceSceneEncounter.js';
+import { getSourceSceneMaskedFeralSprite } from './sourceSceneThreatAssets.js';
 import { HEROES_DB } from './heroes.js';
 import { drawPixelSprite } from './renderer.js';
+import { drawSourceSceneBackdropArt } from './sourceSceneArtAssets.js';
+import { drawSariiPortrait } from './sourceSceneCompanionAssets.js';
+import { drawSourceSceneBoneMask } from './sourceScenePreyPropAssets.js';
 
 const JUNGLE_HUNTER_HERO = HEROES_DB.find(hero => hero.id==='predator' && hero.universe==='Predator');
 const GREYBACK_ELDER_HERO = HEROES_DB.find(hero => hero.id==='greyback_yautja' && hero.universe==='Predator');
@@ -37,8 +41,11 @@ export function drawSourceSceneBackdrop(ctx, stage, width, height) {
   ctx.save();
   ctx.fillStyle=d.material==='prey'?'#1c3029':d.material==='ship'?'#0b1616':d.material==='jungle'?'#0d2019':d.material==='shuttle'?'#17292e':d.material==='silo'?'#211d18':'#151e28';
   ctx.fillRect(0,0,width,height);
+  // Exact scene identity only. A loaded forest layer supplies atmosphere;
+  // the grid, mud depth, props and collisions remain separate adaptations.
+  const hasSceneArt = drawSourceSceneBackdropArt(ctx, d, width, height);
   ctx.strokeStyle=d.material==='prey'?'#527752':d.material==='ship'?'#3b625d':d.material==='jungle'?'#376243':d.material==='shuttle'?'#819d9f':'#52606c';ctx.lineWidth=2;
-  for(let x=0;x<width;x+=Math.max(50,width/9)) {
+  for(let x=0;!hasSceneArt&&x<width;x+=Math.max(50,width/9)) {
     ctx.beginPath();ctx.moveTo(x,70);ctx.lineTo(width/2+(x-width/2)*0.75,height);ctx.stroke();
   }
   ctx.fillStyle=d.accent;ctx.fillRect(0,72,width,3);
@@ -54,20 +61,22 @@ export function drawSourceSceneBackdrop(ctx, stage, width, height) {
     ctx.strokeStyle='#aac2c4';ctx.lineWidth=10;ctx.strokeRect(width*0.08,112,width*0.84,height*0.60);
     ctx.fillStyle='#080f17';ctx.fillRect(width*0.38,114,width*0.24,22);
   } else if(d.material==='prey') {
-    // 1719 forest clearing and familiar bog, not the 1987 rainforest or a
-    // generic Yautja ship. Schematic staging; real reference-art review pending.
-    ctx.fillStyle='#27412c';
-    for(let i=0;i<13;i++){
-      const x=width*((i+0.2)/13),top=105+(i%4)*9;
-      ctx.fillRect(x,top,7+(i%3)*3,height*0.54);
-      ctx.beginPath();ctx.ellipse(x+5,top+25,25+(i%4)*9,32,0,0,Math.PI*2);ctx.fill();
+    // The generated 2022 forest has film-sourced materials/lighting. Keep
+    // the old schematic while loading or on failure, and the bog separate.
+    if (!hasSceneArt) {
+      ctx.fillStyle='#27412c';
+      for(let i=0;i<13;i++){
+        const x=width*((i+0.2)/13),top=105+(i%4)*9;
+        ctx.fillRect(x,top,7+(i%3)*3,height*0.54);
+        ctx.beginPath();ctx.ellipse(x+5,top+25,25+(i%4)*9,32,0,0,Math.PI*2);ctx.fill();
+      }
+      ctx.fillStyle='#5e6641';ctx.fillRect(0,height*0.72,width,height*0.28);
     }
-    ctx.fillStyle='#5e6641';ctx.fillRect(0,height*0.72,width,height*0.28);
     ctx.fillStyle='#364a3c';
     ctx.beginPath();ctx.ellipse(width*0.70,height*0.79,width*0.15,height*0.12,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#9b9873';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(width*0.70,height*0.79,width*0.15,height*0.12,0,0,Math.PI*2);ctx.stroke();
-  } else if(d.material==='ship') {
+  } else if(d.material==='ship' && !hasSceneArt) {
     // Original geometric ship schematic, NOT a captured or approved film background.
     ctx.fillStyle='#132722';ctx.fillRect(width*0.11,114,width*0.78,height*0.58);
     ctx.strokeStyle='#618e7e';ctx.lineWidth=5;
@@ -84,7 +93,7 @@ export function drawSourceSceneBackdrop(ctx, stage, width, height) {
     }
     ctx.fillStyle='#8fae9e';ctx.font='bold 10px monospace';ctx.textAlign='center';
     ctx.fillText('LOST TRIBE · TROPHY CHAMBER',width/2,126);
-  } else if(d.material==='jungle') {
+  } else if(d.material==='jungle' && !hasSceneArt) {
     // River, canopy and log are schematic staging; no unverified film stills.
     ctx.fillStyle='#122c20';
     for(let i=0;i<14;i++) {
@@ -97,7 +106,7 @@ export function drawSourceSceneBackdrop(ctx, stage, width, height) {
     ctx.lineTo(width,height*0.84);ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.fill();
     ctx.strokeStyle='#8c6c38';ctx.lineWidth=9;
     ctx.beginPath();ctx.moveTo(width*0.57,height*0.43);ctx.lineTo(width*0.76,height*0.43);ctx.stroke();
-  } else {
+  } else if (!hasSceneArt) {
     ctx.strokeStyle='#ab7133';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(width/2,height*0.60,width*0.25,height*0.22,0,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='#d9aa54';ctx.font='10px monospace';ctx.fillText('BLACK MESA · ROCKET TEST',width/2,123);
@@ -135,8 +144,9 @@ export function drawSourceSceneBoard(ctx, engine, animTime, drawEnemy) {
       ctx.strokeStyle='#b98e4f';ctx.lineWidth=5;
       ctx.beginPath();ctx.moveTo(at.x-13,at.y-11);ctx.lineTo(at.x+12,at.y-22);ctx.stroke();
     }
-    if(p.kind==='companion'){
-      // Provisional dog-shaped tactical marker; Sarii's 2022 PNG remains open.
+    if(p.kind==='companion' && !drawSariiPortrait(ctx, s, at)){
+      // Loading/error fallback only. The sourced portrait is deliberately a
+      // marker, not a fabricated full-body animation or another combatant.
       ctx.fillStyle='#c8ac82';
       ctx.beginPath();ctx.ellipse(at.x-2,at.y-11,10,5,0,0,Math.PI*2);ctx.fill();
       ctx.beginPath();ctx.arc(at.x+10,at.y-16,6,0,Math.PI*2);ctx.fill();
@@ -163,7 +173,13 @@ export function drawSourceSceneBoard(ctx, engine, animTime, drawEnemy) {
       ctx.fillStyle='#40472f';ctx.beginPath();
       ctx.ellipse(at.x,at.y-4,18,7,0,0,Math.PI*2);ctx.fill();
     }
-    if(p.kind==='bone_mask'||p.kind==='target'){
+    if(p.kind==='bone_mask' && d.material==='prey'){
+      // This is the mission location at which Naru must steal the mask.
+      // Feral still wears it before take_mask: never draw a detached copy.
+      ctx.strokeStyle='#e5d7b7';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(at.x,at.y-12,5,0,Math.PI*2);ctx.stroke();
+    } else if((p.kind==='bone_mask'||p.kind==='target')
+      && !drawSourceSceneBoneMask(ctx,s,{x:at.x,y:at.y-8},'mounted')){
       ctx.strokeStyle='#e5d7b7';ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(at.x,at.y-12,9,Math.PI,2*Math.PI);ctx.stroke();
       ctx.fillStyle='#ead5b8';ctx.fillRect(at.x-7,at.y-12,14,5);
@@ -221,6 +237,15 @@ export function drawSourceSceneBoard(ctx, engine, animTime, drawEnemy) {
     ctx.save();ctx.globalAlpha=s.done.has('disrupt')?1:0.58;
     drawPixelSprite(ctx,at.x,at.y,{...JUNGLE_HUNTER_HERO,state:'idle'},animTime,-1,92,'tactics');
     ctx.restore();
+  } else if(threatVisible && d.material==='prey') {
+    const spriteSource=getSourceSceneMaskedFeralSprite(s);
+    if(spriteSource && drawEnemy) {
+      // This front/three-quarter sheet fixes right-wrist blades and a left-arm
+      // shield. A horizontal mirror would swap that anatomical equipment.
+      drawEnemy(ctx,at.x,at.y,{...s.threat,spriteSource},animTime,1,76);
+    } else {
+      drawUnapprovedUnmaskedLocator(ctx,at,'FERAL / ART REVIEW');
+    }
   } else if(threatVisible && s.threat && drawEnemy) {
     drawEnemy(ctx,at.x,at.y,s.threat,animTime,-1,d.material==='hangar'?112:76);
   } else if(threatVisible && d.material==='silo') {
@@ -231,6 +256,12 @@ export function drawSourceSceneBoard(ctx, engine, animTime, drawEnemy) {
       ctx.beginPath();ctx.moveTo(at.x+dx,at.y+8);ctx.quadraticCurveTo(at.x+dx+bend,at.y-45,at.x+dx-12+bend,at.y-85+i*9);ctx.stroke();
       ctx.fillStyle='#cb9b6d';ctx.beginPath();ctx.ellipse(at.x+dx-12+bend,at.y-85+i*9,10,5,0,0,Math.PI*2);ctx.fill();
     }
+  }
+  if(d.material==='prey' && s.done.has('take_mask') && !s.done.has('set_mask')){
+    // A bounded carried-item badge beside the actor, not an invented hand,
+    // grab/throw animation, aiming beam or equipped-mask body replacement.
+    const actorCell=engine.gridToScreen(s.actor.gridX,s.actor.gridY);
+    drawSourceSceneBoneMask(ctx,s,{x:actorCell.x+26,y:actorCell.y-34},'carried');
   }
   if(d.material==='hangar'&&s.done.has('loader')&&!s.done.has('release')) {
     const a=engine.gridToScreen(s.actor.gridX,s.actor.gridY);

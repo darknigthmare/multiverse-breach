@@ -1,5 +1,7 @@
 import { HEROES_DB } from './heroes.js';
 import { getHeroSpriteSheetSrc, getSpriteSheetLayout } from './spriteAssets.js';
+import { KHIPU_WITNESS_ACTOR, KHIPU_WITNESS_ID } from './tacticsKhipuWitness.js';
+import { LANTERN_SHIP_ID, LANTERN_SHIP_UNIVERSE } from './tacticsCrownlessSea.js';
 
 const localized = (value, fallback) => {
   if (typeof value === 'string' && value.trim()) return { fr: value.trim(), en: value.trim() };
@@ -24,21 +26,34 @@ const ROLE_PROFILES = [
   { match: /nexus de convergence/i, role: { fr: 'Temoin de faille a evacuer', en: 'Breach witness to evacuate' }, preferred: /arca_mirelle/i }
 ];
 
-export const resolveTacticsEscort = (stage = {}, roster = HEROES_DB) => {
-  const authored = stage.escort && typeof stage.escort === 'object' ? stage.escort : {};
+export const resolveTacticsEscort = (stage = {}, roster = HEROES_DB, battlefieldEscort = {}) => {
+  if (battlefieldEscort.id === LANTERN_SHIP_ID && battlefieldEscort.universe === LANTERN_SHIP_UNIVERSE) {
+    const { id, name, role, universe } = battlefieldEscort;
+    return {
+      id, name, role, universe,
+      provisional: false, identitySource: 'mission', renderKind: 'lantern-ship',
+      sourceHeroId: null, sourceHeroName: null, sourceUniverse: universe, spritePath: null,
+      representation: { fr: 'Navire original de la mission.', en: 'Original mission vessel.' },
+      spriteHero: { id, name: name.fr, universe, tacticsHeight: 1.4 }
+    };
+  }
+  const authored = stage.escort && typeof stage.escort === 'object' ? stage.escort : battlefieldEscort;
   const universe = authored.universe || stage.universe || 'Nexus de Convergence';
   const profile = ROLE_PROFILES.find(entry => entry.match.test(universe));
   const role = localized(authored.role, profile?.role || { fr: 'Personne a evacuer', en: 'Person to evacuate' });
+  const originalWitness = authored.id === KHIPU_WITNESS_ID && universe === KHIPU_WITNESS_ACTOR.universe;
   const explicitHero = roster.find(hero => hero.id === authored.heroId);
   const universeRoster = roster.filter(hero => hero.universe === universe);
-  const spriteHero = explicitHero
+  const spriteHero = (originalWitness ? KHIPU_WITNESS_ACTOR : explicitHero)
     || universeRoster.find(hero => profile?.preferred.test(`${hero.id} ${hero.name}`))
     || universeRoster[0]
     || roster.find(hero => hero.id === 'arca_mirelle')
     || HEROES_DB.find(hero => hero.id === 'arca_mirelle');
   const name = localized(authored.name, explicitHero ? { fr: explicitHero.name, en: explicitHero.name } : role);
-  const provisional = !explicitHero || name.fr !== explicitHero.name || name.en !== explicitHero.name;
-  const representation = provisional
+  const provisional = !originalWitness && (!explicitHero || name.fr !== explicitHero.name || name.en !== explicitHero.name);
+  const representation = originalWitness
+    ? { fr: 'Personnage original de la mission.', en: 'Original mission character.' }
+    : provisional
     ? {
         fr: `Representation provisoire : sprite de ${spriteHero.name} (${spriteHero.universe}).`,
         en: `Provisional representation: ${spriteHero.name} sprite (${spriteHero.universe}).`
@@ -50,7 +65,7 @@ export const resolveTacticsEscort = (stage = {}, roster = HEROES_DB) => {
     name,
     role,
     provisional,
-    identitySource: explicitHero ? 'mission' : authored.name ? 'mission-role' : 'universe-role',
+    identitySource: originalWitness || explicitHero ? 'mission' : authored.name ? 'mission-role' : 'universe-role',
     sourceHeroId: spriteHero.id,
     sourceHeroName: spriteHero.name,
     sourceUniverse: spriteHero.universe,
@@ -60,14 +75,15 @@ export const resolveTacticsEscort = (stage = {}, roster = HEROES_DB) => {
   };
 };
 
-export const getTacticsEscortBriefing = (stage = {}, lang = 'fr') => {
-  const identity = resolveTacticsEscort(stage);
+export const getTacticsEscortBriefing = (stage = {}, lang = 'fr', battlefieldEscort) => {
+  const identity = resolveTacticsEscort(stage, undefined, battlefieldEscort);
   const locale = lang === 'en' ? 'en' : 'fr';
   return `${identity.name[locale]} | ${identity.universe} | ${identity.role[locale]}. ${identity.representation[locale]}`;
 };
 
 export const getTacticsEscortPose = escort => {
   if (!escort?.extracted) return escort?.state || 'idle';
+  if (escort.identity?.renderKind === 'lantern-ship') return 'idle';
   const layout = getSpriteSheetLayout(getHeroSpriteSheetSrc(escort, 'tactics'));
   if (Number.isInteger(layout?.rowByState?.extract)) return 'extract';
   if (Number.isInteger(layout?.rowByState?.victory)) return 'victory';

@@ -37,6 +37,7 @@ export default function createDlcSaveFixturePlugin(root) {
         import { migrateCardCollectionSave } from '/src/game/cards/cardSaveMigration.js';
         import { migrateArcReplayState } from '/src/game/missions/arcReplayMigration.js';
         import { normalizeStageEventIntensity, normalizeStageTopologyId, normalizeStageVariant } from '/src/game/melee/stageTopologyCatalog.js';
+        import { TACTICS_BATTLEFIELDS } from '/src/game/tacticsBattlefields.js';
         import { OC_CAMPAIGN_ENDINGS, OC_CAMPAIGN_MISSIONS, OC_FINAL_MISSION_ID, OC_ORIGIN_LOCKS } from '/src/game/ocCampaign.js';
         export function createSaveProfileHarness({
           heroes = LOADED_HEROES,

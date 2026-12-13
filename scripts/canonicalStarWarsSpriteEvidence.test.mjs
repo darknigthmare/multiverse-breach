@@ -7,7 +7,10 @@ import { buildEditionSpriteAudit,EDITION_IDS,REVIEW_COLUMNS,EXACT_SOURCE_ART_BLO
 import { QUARANTINED_CANON_SPRITES, getQuarantinedCanonSprite } from '../src/game/canonicalSpriteQuarantine.js';
 import { SOLAR_OPPOSITES_SIREN_STAR_WARS_HERO_EXPANSIONS, SOLAR_OPPOSITES_SIREN_STAR_WARS_HERO_OVERRIDES } from '../src/game/solarOppositesSirenStarWarsPack.js';
 import { createServer } from './fixtures/ssrTestServer.mjs';
-import { getHeroCompleteSpritePack, getHeroMeleeAnimationFrame, getHeroMeleeSpriteSheetSrcs, getHeroSpriteSheetSources } from '../src/game/spriteAssets.js';
+import { getHeroCompleteSpritePack, getHeroMeleeAnimationFrame, getHeroMeleeSpriteSheetSrcs, getHeroSpriteSheetSources, getReviewedQuarantinedHeroSprite } from '../src/game/spriteAssets.js';
+
+const starWarsEditionRecords = Object.entries(QUARANTINED_CANON_SPRITES)
+  .filter(([id, record]) => record.universe === 'Star Wars' && EDITION_IDS.includes(id));
 
 test('seven edition-specific PNG sources exist and have different file fingerprints',()=>{
   const {rows}=buildEditionSpriteAudit();
@@ -87,9 +90,8 @@ test('confirmed wrong Star Wars actor art is quarantined by exact source incarna
     ...SOLAR_OPPOSITES_SIREN_STAR_WARS_HERO_EXPANSIONS['Star Wars'],
     ...Object.values(SOLAR_OPPOSITES_SIREN_STAR_WARS_HERO_OVERRIDES)
   ];
-  assert.deepEqual(Object.keys(QUARANTINED_CANON_SPRITES).sort(),
-    ['ahsoka','ahsoka_padawan','darth_revan'].sort());
-  for(const [id,record] of Object.entries(QUARANTINED_CANON_SPRITES)) {
+  assert.deepEqual(starWarsEditionRecords.map(([id])=>id).sort(), ['ahsoka','ahsoka_padawan','darth_revan']);
+  for(const [id,record] of starWarsEditionRecords) {
     const sourceActor=actors.find(actor=>actor.id===id);
     assert.ok(sourceActor,id);
     // Pack templates intentionally omit the universe; heroes.js adds it
@@ -116,17 +118,22 @@ test('confirmed wrong Star Wars actor art is quarantined by exact source incarna
 });
 
 test('quarantine blocks every playable source even with cosmetic and production candidates while keeping other incarnations available', () => {
-  for (const [id, record] of Object.entries(QUARANTINED_CANON_SPRITES)) {
+  for (const [id, record] of starWarsEditionRecords) {
     const hero = { id, universe: record.universe, incarnation: record.incarnation,
       activeSkin: 'sourceLockedArtApproved', sourceLockedArtApproved: true,
       portrait: record.asset, spriteSource: record.asset,
       production: { sprite: record.asset }, heroVariants: [{ src: record.asset }] };
-    for (const context of ['auto', 'rpg', 'melee', 'tactics', 'collection', 'hud', 'fps', 'kart']) {
-      assert.deepEqual(getHeroSpriteSheetSources(hero, context), [], `${id}: ${context}`);
+    for (const view of [hero, { ...hero, id: `combat:${id}`, sourceHeroId: id },
+      { ...hero, id: `summon:${id}`, sourceId: id }]) {
+      const reviewed = getReviewedQuarantinedHeroSprite(view);
+      for (const context of ['auto', 'rpg', 'melee', 'tactics', 'collection', 'hud', 'fps', 'kart']) {
+        assert.deepEqual(getHeroSpriteSheetSources(view, context), reviewed ? [reviewed.sheet] : [], `${view.id}: ${context}`);
+        assert.ok(!getHeroSpriteSheetSources(view, context).includes(record.asset));
+      }
+      assert.equal(getHeroCompleteSpritePack(view), null);
+      assert.equal(getHeroMeleeAnimationFrame(view), null);
+      assert.deepEqual(getHeroMeleeSpriteSheetSrcs(view), []);
     }
-    assert.equal(getHeroCompleteSpritePack(hero), null);
-    assert.equal(getHeroMeleeAnimationFrame(hero), null);
-    assert.deepEqual(getHeroMeleeSpriteSheetSrcs(hero), []);
     assert.ok(getHeroSpriteSheetSources({ ...hero, incarnation: 'another version' }).length,
       'another incarnation keeps the normal source resolver');
     assert.ok(getHeroSpriteSheetSources({ ...hero, universe: 'Other' }).length);
@@ -134,7 +141,7 @@ test('quarantine blocks every playable source even with cosmetic and production 
   }
 });
 
-test('real roster, Kart and Canvas renderers keep quarantined actors playable without requesting their PNGs', async () => {
+test('real roster, Kart and Canvas renderers keep both quarantined Ahsoka editions playable with their schematic blades', async () => {
   const server = await createServer({ configFile: false, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true } });
   const originalImage = globalThis.Image;
   const requested = [];
@@ -144,26 +151,29 @@ test('real roster, Kart and Canvas renderers keep quarantined actors playable wi
     const { drawPixelSprite, drawCombatantBust } = await server.ssrLoadModule('/src/game/renderer.js');
     const { getKartForHero } = await server.ssrLoadModule('/src/game/kart/kartRoster.js');
     const { getExtinctionViewmodel } = await server.ssrLoadModule('/src/game/extinctionContent.js');
-    for (const id of Object.keys(QUARANTINED_CANON_SPRITES)) {
+    for (const id of ['ahsoka_padawan', 'ahsoka']) {
       const hero = HEROES_DB.find(actor => actor.id === id);
       assert.ok(getQuarantinedCanonSprite(hero), `${id}: actual DLC incarnation is quarantined`);
       const before = JSON.stringify(hero);
       assert.deepEqual([...getKartForHero(id).driverSprite.sources], [], `${id}: no driver billboard`);
       assert.equal(getExtinctionViewmodel(hero).src, '', `${id}: no invented first-person image`);
       const bladeCount = id === 'ahsoka' ? 2 : 1;
-      for (const context of ['rpg', 'melee', 'tactics', 'collection', 'fps', 'kart']) {
-        const calls = [];
-        const ctx = new Proxy({ canvas: { isConnected: true } }, {
-          get(target, key) {
-            if (key in target) return target[key];
-            return (...args) => calls.push({ method: key, args, fillStyle: target.fillStyle, shadowBlur: target.shadowBlur });
-          }
-        });
-        drawPixelSprite(ctx, 50, 70, { ...hero, state: 'attack' }, 0, 1, 72, context);
-        assert.equal(calls.filter(call => call.method === 'fillRect' && call.fillStyle === hero.weaponColor && call.shadowBlur === 6).length,
-          bladeCount, `${id}/${context}: correct procedural saber count`);
-        assert.ok(calls.some(call => call.method === 'fillText' && call.args[0] === 'ART PENDING'));
-        drawCombatantBust(ctx, 0, 0, 60, 72, hero);
+      for (const view of [hero, { ...hero, id: `combat:${id}`, sourceHeroId: id },
+        { ...hero, id: `summon:${id}`, sourceId: id }]) {
+        for (const context of ['rpg', 'melee', 'tactics', 'collection', 'fps', 'kart']) {
+          const calls = [];
+          const ctx = new Proxy({ canvas: { isConnected: true } }, {
+            get(target, key) {
+              if (key in target) return target[key];
+              return (...args) => calls.push({ method: key, args, fillStyle: target.fillStyle, shadowBlur: target.shadowBlur });
+            }
+          });
+          drawPixelSprite(ctx, 50, 70, { ...view, state: 'attack' }, 0, 1, 72, context);
+          assert.equal(calls.filter(call => call.method === 'fillRect' && call.fillStyle === hero.weaponColor && call.shadowBlur === 6).length,
+            bladeCount, `${view.id}/${context}: correct procedural saber count`);
+          assert.ok(calls.some(call => call.method === 'fillText' && call.args[0] === 'ART PENDING'));
+          drawCombatantBust(ctx, 0, 0, 60, 72, view);
+        }
       }
       assert.equal(JSON.stringify(hero), before, 'rendering cannot change gameplay/source data');
     }
@@ -180,12 +190,14 @@ test('mission, codex and fighter portraits suppress rejected art but archival sp
   const hub=readFileSync(new URL('../src/components/HubScreen.jsx',import.meta.url),'utf8');
   const fighter=readFileSync(new URL('../src/components/FighterMode.jsx',import.meta.url),'utf8');
   const archive=readFileSync(new URL('../src/components/UniverseArchiveReader.jsx',import.meta.url),'utf8');
-  assert.match(hub,/const artBlocked = Boolean\(getQuarantinedCanonSprite\(hero\)\)/);
+  assert.match(hub,/const quarantine = getQuarantinedCanonSprite\(hero\)/);
+  assert.match(hub,/const artBlocked = Boolean\(quarantine\)/);
   assert.match(hub,/const src = hero && !artBlocked \? getHeroSpriteSheetSrc\(hero, 'melee'\) : ''/);
   assert.match(archive,/const rejectedSourceArt = getQuarantinedCanonSprite\(hero\)/);
   assert.match(archive,/backgroundImage: spriteSrc \? `url\(/);
   assert.match(archive,/ART À REFAIRE/);
-  assert.match(fighter,/const artBlocked = Boolean\(getQuarantinedCanonSprite\(hero\)\)/);
+  assert.match(fighter,/const quarantine = getQuarantinedCanonSprite\(hero\)/);
+  assert.match(fighter,/const artBlocked = Boolean\(quarantine\)/);
   assert.match(fighter,/const src = artBlocked \? '' : getHeroSpriteSheetSrc\(hero, 'melee'\)/);
   assert.match(fighter,/if \(!src\) \{\s+setLoaded\(false\);/);
   assert.match(fighter,/artBlocked \? 'ART' : initials/);

@@ -1,4 +1,5 @@
 import { resolveSourceScene } from './sourceSceneStages.js';
+import { getSourceSceneMaskedFeralSprite } from './sourceSceneThreatAssets.js';
 
 /** Native-turn scene controller. No timers, storage, account access or catalog mutations. */
 export function selectSourceSceneParticipants(stage, heroes) {
@@ -14,19 +15,15 @@ export function createSourceSceneEncounter(stage, heroes, enemiesData = {}) {
   const actor = selectSourceSceneParticipants(stage, heroes)[0];
   const sourceThreat = [...(enemiesData.monsters || []), ...(enemiesData.bosses || []), enemiesData.worldBoss]
     .filter(Boolean).find(e => e.name === definition.threatName);
-  return { definition, actor, actorId:actor.id, actorUniverse:actor.universe, actorLifetime:0,
+  const scene = { definition, actor, actorId:actor.id, actorUniverse:actor.universe, actorLifetime:0,
     done:new Set(), turns:0, complete:false, failed:false, reason:'', decoys:3, diversionTurns:0,
     escapeTurnsRemaining:null,maskAimTarget:null,sariiHatchetReturned:false,
     lastEndTurn:0, log:[], threat:sourceThreat ? {...sourceThreat,
       universe:sourceThreat.universe || definition.universe,
-      // Prey is a dedicated catalog universe but its existing Feral bitmap
-      // resides in the Predator boss archive. Bind only this exact actor;
-      // leave all legacy enemy templates and other film variants untouched.
-      // Prey catalog's default path is absent, even if the enemy already
-      // carries that non-existent candidate; source-lock this one identity.
-      ...(definition.material==='prey'
-        ? {spriteSource:'/sprites/generated/bosses/predator/feral-predator.png'} : {}),
       state:'idle',stateTimer:0} : null };
+  const maskedFeralSprite = getSourceSceneMaskedFeralSprite(scene);
+  if (maskedFeralSprite) scene.threat.spriteSource = maskedFeralSprite;
+  return scene;
 }
 const living = actor => !!actor && Number.isFinite(actor.currentHp) && actor.currentHp > 0 && actor.state !== 'dead';
 export function validateSceneActor(engine) {

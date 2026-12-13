@@ -1,3 +1,5 @@
+import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
+import { getDisciplineSpriteSources } from './disciplineSprites.js';
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
 import * as dlcGearsOfWar from '../../DLC/GearsOfWar/data/renderer.js';
 import * as dlcHalo from '../../DLC/Halo/data/renderer.js';
@@ -65,7 +67,12 @@ import * as dlcOliverTree from '../../DLC/OliverTree/data/renderer.js';
 
 import { drawWardrobeEffect } from './wardrobeEffects.js';
 import { drawFallbackEnergyBlades } from './energyBladeFallback.js';
-import { getQuarantinedCanonSprite } from './canonicalSpriteQuarantine.js';
+import { getQuarantinedCanonSprite } from './runtimeSpriteQuarantine.js';
+import { getReviewedDcP0Bust } from './historicalDcP0SpriteQuarantine.js';
+import { getStarfireFighterCastCenter, getStarfireFighterCastFrame } from './combat/starfireFighterCast.js';
+import { drawPachakutiFallback } from './pachakutiWorldBossArt.js';
+import { drawTwelveBellJudgesMotion } from './twelveBellJudgesMotion.js';
+import { drawOriginalStaticBossMotion } from './originalStaticBossMotion.js';
 
 // Pixel Art Renderer and Particle System for Multiverse Breach
 
@@ -74,12 +81,24 @@ import { FEATURED_BACKDROPS } from './featuredUniversePacks';
 import { getGeneratedStageBackdropSrc } from './generatedStageAssets';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
 import { drawRecentUniverseTextureCover } from './recentUniverseTextureAssets';
+import { renderStageAtmosphere } from './melee/stageAtmosphere';
+import { getCharacterAnimationFrame, resolveCharacterAnimationAsset } from './combat/characterAnimationCatalog';
+import { getSourceRuntimeViewWave16 } from './combat/sourceCombatRuntimeWave16.js';
+import { getSourceNativeSupportViewWave17 } from './combat/sourceMechanicsWave17.js';
+import { drawSourceCaptureEnemyWave17 } from './combat/sourceCaptureEnemyCatalogWave17.js';
+import { getJadeGyrodiskActionFrameWave17 } from './combat/jadeGyrodiskActionWave17.js';
+import { registerNativeProjectileRegionRendererWave17 } from './combat/nativeProjectileRegionWave17.js';
+import { sampleCharacterSuperMotion } from './combat/characterSuperVisuals';
+import { resolveCombatHeroSpriteActor } from './combatIdentity.js';
+import { getCharacterFormFrame } from './combat/characterFormState';
+import { resolveCharacterFormAsset } from './combat/characterFormCatalog';
 import { drawP0CanonParticle } from './canonP0ParticleRenderer.js';
 import {
-  getEnemySpriteSheetSrc,
+  getEnemySpriteSheetSources,
   getHeroMeleeAnimationFrame,
   getHeroMeleeSpriteSheetSrcs,
   getHeroSpriteSheetSources,
+  getReviewedQuarantinedHeroSprite,
   getItemSpriteSrc,
   getSpriteFrameForLayout,
   getSpriteSheetLayout,
@@ -163,14 +182,15 @@ export const drawCosmeticAtlasFrame = (
     alpha = 1,
     facing = 1,
     glowColor = '#39c5bb',
-    glowBlur = 18
+    glowBlur = 18,
+    redrawWhenReady = true
   } = {}
 ) => {
   const src = atlas?.sheet || atlas?.image;
   const entry = getCachedSpriteSheet(src);
   if (!entry || entry.status === 'error') return false;
   if (entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth === 0) {
-    queueSpriteSheetRedraw(entry, ctx, () => {
+    if (redrawWhenReady) queueSpriteSheetRedraw(entry, ctx, () => {
       drawCosmeticAtlasFrame(
         ctx,
         atlas,
@@ -179,7 +199,7 @@ export const drawCosmeticAtlasFrame = (
         y,
         width,
         height,
-        { alpha, facing, glowColor, glowBlur }
+        { alpha, facing, glowColor, glowBlur, redrawWhenReady }
       );
     });
     return false;
@@ -218,6 +238,34 @@ export const drawCosmeticAtlasFrame = (
   return true;
 };
 
+export function isStarfireFighterCastAtlasReady(asset) {
+  const entry = getCachedSpriteSheet(asset?.sheet);
+  return entry?.status === 'ready' && entry.image.complete
+    && entry.image.naturalWidth === asset.width && entry.image.naturalHeight === asset.height;
+}
+
+export function drawStarfireFighterCast(ctx, fighter, height, reducedMotion) {
+  const frame = getStarfireFighterCastFrame(fighter, reducedMotion);
+  if (!frame || !isStarfireFighterCastAtlasReady(frame.asset)) return false;
+  const { asset, col, row, clipAtSourceX } = frame;
+  const facing = fighter.action.facing;
+  const centerY = getStarfireFighterCastCenter(asset, fighter.y, height);
+  const scale = height / asset.frameHeight;
+  const width = asset.frameWidth * scale;
+  ctx.save();
+  if (clipAtSourceX) {
+    const bodyWidth = clipAtSourceX * scale;
+    const left = Math.round(fighter.x) + (facing < 0 ? width / 2 - bodyWidth : -width / 2);
+    ctx.beginPath();
+    ctx.rect(left, Math.round(centerY) - height / 2, bodyWidth, height);
+    ctx.clip();
+  }
+  const drawn = drawCosmeticAtlasFrame(ctx, { ...asset, row }, col, fighter.x, centerY, width, height,
+    { facing, glowBlur: 0, redrawWhenReady: false });
+  ctx.restore();
+  return drawn;
+}
+
 export const drawItemIcon = (ctx, x, y, item, animTime, targetSize = 36) => {
   const entry = getCachedSpriteSheet(getItemSpriteSrc(item));
   if (!entry || entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth === 0) {
@@ -254,38 +302,45 @@ const drawQuarantinedCombatantBust = (ctx, x, y, width, height) => {
   ctx.fillStyle = '#f6d18c';
   ctx.textAlign = 'center';
   ctx.font = `bold ${Math.max(8, Math.min(11, Math.round(height / 9)))}px monospace`;
-  ctx.fillText('ART PENDING', centerX, y + height - 7);
+  ctx.fillText('ART PENDING', centerX, y + height - 7, Math.max(1, width - 6));
   ctx.restore();
   return true;
 };
 
 export const drawCombatantBust = (ctx, x, y, width, height, entity, kind = 'hero') => {
-  if (kind === 'hero' && getQuarantinedCanonSprite(entity)) {
+  const quarantine = kind === 'hero' ? getQuarantinedCanonSprite(entity) : null;
+  const reviewedSprite = quarantine ? getReviewedQuarantinedHeroSprite(entity) : null;
+  const reviewedBust = getReviewedDcP0Bust(entity, quarantine);
+  if (quarantine && !reviewedSprite && !reviewedBust) {
     return drawQuarantinedCombatantBust(ctx, x, y, width, height);
   }
-  const sources = kind === 'hero'
+  const sources = reviewedBust ? [reviewedBust.sheet] : kind === 'hero'
     ? getHeroSpriteSheetSources(entity, 'tactics')
-    : getEnemySpriteSheetSrc(entity);
+    : getEnemySpriteSheetSources(entity);
   const entry = getFirstAvailableSpriteSheet(sources);
-  if (!entry) return false;
+  if (!entry) return reviewedBust ? drawQuarantinedCombatantBust(ctx, x, y, width, height) : false;
   if (entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth === 0) {
     queueSpriteSheetRedraw(entry, ctx, () => {
       drawCombatantBust(ctx, x, y, width, height, entity, kind);
     });
-    return false;
+    return reviewedBust ? drawQuarantinedCombatantBust(ctx, x, y, width, height) : false;
+  }
+  if (reviewedBust && (entry.image.naturalWidth !== reviewedBust.width || entry.image.naturalHeight !== reviewedBust.height)) {
+    return drawQuarantinedCombatantBust(ctx, x, y, width, height);
   }
 
-  const layout = getSpriteSheetLayout(entry.image.currentSrc || entry.image.src);
+  const layout = entity.sourceSpriteLayoutWave16 || getSpriteSheetLayout(entry.image.currentSrc || entry.image.src);
   const frameWidth = entry.image.naturalWidth / layout.columns;
   const frameHeight = entry.image.naturalHeight / layout.rows;
   const frame = getSpriteFrameForLayout('idle', 0, layout);
   const trim = frame.trim || {};
-  const sourceX = frame.col * frameWidth + (trim.left || 0);
-  const sourceY = frame.row * frameHeight + (trim.top || 0);
-  const sourceW = Math.max(1, frameWidth - (trim.left || 0) - (trim.right || 0));
+  const reviewedPortrait = reviewedBust?.crop || reviewedSprite?.portrait;
+  const sourceX = reviewedBust?.crop.x ?? (frame.col * frameWidth + (reviewedPortrait?.x ?? trim.left ?? 0));
+  const sourceY = reviewedBust?.crop.y ?? (frame.row * frameHeight + (reviewedPortrait?.y ?? trim.top ?? 0));
+  const sourceW = reviewedPortrait?.width ?? Math.max(1, frameWidth - (trim.left || 0) - (trim.right || 0));
   const trimmedH = Math.max(1, frameHeight - (trim.top || 0) - (trim.bottom || 0));
-  const sourceH = Math.max(1, layout.fullBodyPortrait ? trimmedH : trimmedH * 0.68);
-  const scale = layout.fullBodyPortrait
+  const sourceH = reviewedPortrait?.height ?? Math.max(1, layout.fullBodyPortrait ? trimmedH : trimmedH * 0.68);
+  const scale = reviewedPortrait || layout.fullBodyPortrait
     ? Math.min(width / sourceW, height / sourceH)
     : Math.max(width / sourceW, height / sourceH);
   const drawW = sourceW * scale;
@@ -297,7 +352,7 @@ export const drawCombatantBust = (ctx, x, y, width, height, entity, kind = 'hero
   ctx.clip();
   ctx.translate(x + width / 2, y + height / 2);
   ctx.scale(entity?.facing || (kind === 'hero' ? 1 : -1), 1);
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = reviewedBust?.smooth === true;
   ctx.drawImage(
     entry.image,
     sourceX,
@@ -354,10 +409,13 @@ const getMeleeElapsedMs = (entity, animTime) => {
 
   const timelineFrame = Math.max(0, Number(animTime) || 0);
   if (!entity || typeof entity !== 'object') return timelineFrame * (1000 / 60);
+  // RPG opponents and super views are fresh cosmetic projections. Their
+  // animation clock belongs to the stable combat actor, not to each new view.
+  const clockSource = entity.animationClockSource && typeof entity.animationClockSource === 'object' ? entity.animationClockSource : entity;
   const stateToken = `${entity.state || 'idle'}:${entity.stateNonce || 0}`;
-  const clock = meleeAnimationClocks.get(entity);
+  const clock = meleeAnimationClocks.get(clockSource);
   if (!clock || clock.stateToken !== stateToken || timelineFrame < clock.startedAt) {
-    meleeAnimationClocks.set(entity, { stateToken, startedAt: timelineFrame });
+    meleeAnimationClocks.set(clockSource, { stateToken, startedAt: timelineFrame });
     return 0;
   }
   return (timelineFrame - clock.startedAt) * (1000 / 60);
@@ -406,15 +464,21 @@ const drawMeleeManifestSpriteSheet = (
   const sourceY = frame.row * cellHeight + trimTop;
   const sourceW = Math.max(1, cellWidth - trimLeft - trimRight);
   const sourceH = Math.max(1, cellHeight - trimTop - trimBottom);
-  const scale = targetHeight / cellHeight;
+  const renderScale = Math.max(0.5, Math.min(3, Number(frame.animation.renderScale) || 1));
+  const scale = targetHeight / cellHeight * renderScale;
   const drawW = sourceW * scale;
   const drawH = sourceH * scale;
   const anchorX = getAnchorValue(frame.anchor?.x, 0.5) * cellWidth - trimLeft;
   const anchorY = getAnchorValue(frame.anchor?.y, frame.anchor?.baseline === 'ledgeGrip' ? 0.72 : 0.94) * cellHeight - trimTop;
-  const flipX = manifest.facingMode === 'flip' && facing < 0 ? -1 : 1;
+  const visualLedge = entity.ledge || (entity.state === 'ledgeClimb' ? entity.meleeLedgeVisual : null);
+  const gripping = frame.anchor?.attachToLedge && visualLedge?.platform;
+  const effectiveFacing = gripping ? visualLedge.side === 'left' ? 1 : -1 : facing;
+  const flipX = manifest.facingMode === 'flip' && effectiveFacing < 0 ? -1 : 1;
+  const originX = gripping ? visualLedge.side === 'left' ? visualLedge.platform.x1 : visualLedge.platform.x2 : x;
+  const originY = gripping ? visualLedge.platform.y : y;
 
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(originX, originY);
   ctx.scale(flipX, 1);
   ctx.filter = entity?.spriteFilter || 'none';
   ctx.imageSmoothingEnabled = false;
@@ -468,35 +532,48 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
     return 'loading';
   }
 
-  const layout = getSpriteSheetLayout(entry.image.currentSrc || entry.image.src);
+  const spriteSource = entry.image.currentSrc || entry.image.src;
+  const layout = entity.sourceSpriteLayoutWave16 || getSpriteSheetLayout(spriteSource);
   const frameWidth = entry.image.naturalWidth / layout.columns;
   const frameHeight = entry.image.naturalHeight / layout.rows;
-  const frame = getSpriteFrameForLayout(entity.state, animTime, layout);
+  const frame = getSpriteFrameForLayout(entity.state, context === 'melee' ? getMeleeElapsedMs(entity, animTime) * 60 / 1000 : animTime, layout);
+  const pose = entity.presentationFrame;
+  const matchesPoseSheet = !pose?.sheet || (pose.columns === layout.columns && pose.rows === layout.rows
+    && new URL(spriteSource, 'https://sprite.invalid').pathname === pose.sheet);
+  if (matchesPoseSheet && Number.isFinite(pose?.row) && Number.isFinite(pose?.col)) {
+    // Blocked native artwork may explicitly reuse an older harmless pose.
+    // Preserve that declared row/column instead of exposing an unrelated prop.
+    if (!layout.adaptedLegacyFallback) frame.row = Math.max(0, Math.min(layout.rows - 1, Math.floor(pose.row)));
+    const requestedColumn = Math.floor(pose.col);
+    const allowedColumns = layout.columnsByRow?.[frame.row];
+    const reviewedLegacyCell = pose.reviewedLegacyCell === true && layout.adaptedLegacyFallback
+      && pose.row === frame.row && allowedColumns?.includes(requestedColumn);
+    if (!Number.isInteger(layout.fixedColumn) && (!allowedColumns?.length || reviewedLegacyCell)) {
+      frame.col = Math.max(0, Math.min(layout.columns - 1, requestedColumn));
+    }
+    frame.trim = layout?.trimByState?.[entity.state] || layout?.trimByRow?.[frame.row] || layout?.trim || null;
+  }
   const trim = frame.trim || {};
   const sourceX = frame.col * frameWidth + (trim.left || 0);
   const sourceY = frame.row * frameHeight + (trim.top || 0);
   const sourceW = Math.max(1, frameWidth - (trim.left || 0) - (trim.right || 0));
   const sourceH = Math.max(1, frameHeight - (trim.top || 0) - (trim.bottom || 0));
-  const scale = targetHeight / sourceH;
+  const statureScale = Math.max(0.5, Math.min(layout.sourceBtRenderScaleLimitWave16 || layout.sourceHakumenRenderScaleLimitWave16 || 3, Number(layout.renderScaleByRow?.[frame.row]) || 1));
+  const scale = targetHeight / sourceH * statureScale;
   const drawW = sourceW * scale;
-  const drawH = targetHeight;
+  const drawH = sourceH * scale;
+  const baseline = Number.isFinite(layout.baseline) ? layout.baseline - (trim.top || 0) : sourceH - 24;
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(facing, 1);
   ctx.filter = entity?.spriteFilter || 'none';
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(
-    entry.image,
-    sourceX,
-    sourceY,
-    sourceW,
-    sourceH,
-    -drawW / 2,
-    -drawH + 24 * scale,
-    drawW,
-    drawH
-  );
+  if (sourceX !== 0 || sourceY !== 0 || sourceW !== entry.image.naturalWidth || sourceH !== entry.image.naturalHeight
+    || !(drawTwelveBellJudgesMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH)
+      || drawOriginalStaticBossMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH))) {
+    ctx.drawImage(entry.image, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+  }
   ctx.restore();
   drawMirelleItemVfx(ctx, x, y, entity, animTime, facing, targetHeight, context, redrawWhenResolved);
   return 'drawn';
@@ -581,22 +658,115 @@ export class ParticleSystem {
   }
 }
 
+const drawDedicatedCharacterAnimation = (ctx, x, y, character, animTime, facing, targetHeight) => {
+  const primaryAsset = resolveCharacterAnimationAsset(character);
+  if (!primaryAsset) return false;
+  const formAsset = resolveCharacterFormAsset(character);
+  if (formAsset) getCachedSpriteSheet(formAsset.sheet);
+  const frame = getCharacterAnimationFrame(character, { elapsedSeconds: getMeleeElapsedMs(character, animTime) / 1000 });
+  const asset = frame?.asset || primaryAsset;
+  const entry = getCachedSpriteSheet(asset.sheet);
+  if (!frame || entry?.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth <= 0) return false;
+  const sourceWidth = entry.image.naturalWidth / asset.columns;
+  const sourceHeight = entry.image.naturalHeight / asset.rows;
+  // Large weapons and effects may require smaller source normalization.
+  // Restore measured body stature around the feet while drawing the full cell.
+  const sourceBt = asset.heroId === 'bt_7274_tf2' && asset.sheet.includes('wave16-part-b');
+  const statureScale = Math.max(0.5, Math.min(sourceBt ? 8 : 3, Number(asset.normalization?.rows?.[frame.row]?.renderScale) || 1));
+  const scale = targetHeight / sourceHeight * statureScale;
+  const baseline = Number(asset.normalization?.baseline) || sourceHeight * 0.953125;
+  const motion = sampleCharacterSuperMotion({ heroId: asset.heroId, universe: asset.universe, phase: frame.phase, progress: frame.progress, impactProgress: frame.impactProgress, height: targetHeight });
+  ctx.save();
+  ctx.translate(x + motion.x * facing, y + motion.y);
+  ctx.scale(facing < 0 ? -1 : 1, 1);
+  ctx.filter = character.spriteFilter || 'none';
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(entry.image, frame.col * sourceWidth, frame.row * sourceHeight, sourceWidth, sourceHeight,
+    -sourceWidth * scale / 2, -baseline * scale, sourceWidth * scale, sourceHeight * scale);
+  ctx.restore();
+  return true;
+};
+
+const drawCharacterForm = (ctx, x, y, character, animTime, facing, targetHeight, redraw) => {
+  const frame = getCharacterFormFrame(character, { elapsedSeconds: getMeleeElapsedMs(character, animTime) / 1000 });
+  if (!frame) return 'missing';
+  const asset = resolveCharacterFormAsset(character, frame.id);
+  const entry = asset && getCachedSpriteSheet(asset.sheet);
+  if (!entry || entry.status === 'error') return 'missing';
+  if (entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth <= 0) {
+    queueSpriteSheetRedraw(entry, ctx, redraw);
+    return 'loading';
+  }
+  const width = entry.image.naturalWidth / asset.columns, height = entry.image.naturalHeight / asset.rows;
+  const scale = targetHeight / height, baseline = Number(asset.normalization?.baseline) || height * 0.953125;
+  ctx.save(); ctx.translate(x, y); ctx.scale(facing < 0 ? -1 : 1, 1);
+  ctx.filter = character.spriteFilter || 'none'; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(entry.image, frame.col * width, frame.row * height, width, height, -width * scale / 2, -baseline * scale, width * scale, height * scale);
+  ctx.restore();
+  return 'drawn';
+};
+
+const drawJadeGyrodiskSpriteWave17 = (ctx, x, y, character, animTime, facing, targetHeight, context) => {
+  const action = character?.action || character?.rpgGyrodiskActionWave17 || character?.tacticsGyrodiskActionWave17;
+  const frame = getJadeGyrodiskActionFrameWave17(character, action);
+  if (!frame) return false;
+  const entry = getCachedSpriteSheet(frame.asset.sheet);
+  if (!entry || entry.status === 'error') return false;
+  if (entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth <= 0) {
+    queueSpriteSheetRedraw(entry, ctx, () => drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context));
+    return true;
+  }
+  const sourceWidth = entry.image.naturalWidth / frame.asset.columns;
+  const sourceHeight = entry.image.naturalHeight / frame.asset.rows;
+  const scale = targetHeight / sourceHeight * Math.max(.5, Math.min(3, frame.renderScale));
+  const baseline = frame.asset.normalization?.baseline || 244;
+  ctx.save(); ctx.translate(x, y); ctx.scale(facing < 0 ? -1 : 1, 1);
+  ctx.filter = character.spriteFilter || 'none'; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(entry.image, frame.col * sourceWidth, frame.row * sourceHeight, sourceWidth, sourceHeight,
+    -sourceWidth * scale / 2, -baseline * scale, sourceWidth * scale, sourceHeight * scale);
+  ctx.restore();
+  return true;
+};
+
 export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targetHeight = 72, context = 'auto') => {
+  character = getSourceNativeSupportViewWave17(getSourceRuntimeViewWave16(character));
+  if (character.sourceMedicBeamPoseWave17) facing = character.facing;
+  if (drawSourceCaptureEnemyWave17(ctx, x, y, character, animTime, facing, targetHeight)) return;
   drawWardrobeEffect(ctx, x, y, character, targetHeight);
   const quarantinedArt = getQuarantinedCanonSprite(character);
-  if (context === 'melee' && !quarantinedArt) {
-    const meleeManifestStatus = drawMeleeManifestSpriteSheet(ctx, x, y, character, animTime, facing, targetHeight, () => {
-      drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context);
-    });
-    if (meleeManifestStatus !== 'missing') return;
+  // A validated delivered costume owns its body and fallback sources. Ground
+  // effects and legacy palette choices still retain the native action artwork.
+  const selectedCostume = getDisciplineSpriteSources(character).length > 0;
+  if (!selectedCostume && !quarantinedArt) {
+    if (drawJadeGyrodiskSpriteWave17(ctx, x, y, character, animTime, facing, targetHeight, context)) return;
+    if (character?.sourceEnemyId === 'oddworld_slig' && character.universe === 'Oddworld') {
+      drawPixelEnemy(ctx, x, y, character, animTime, facing, targetHeight);
+      return;
+    }
+    if (drawCharacterForm(ctx, x, y, character, animTime, facing, targetHeight,
+      () => drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context)) !== 'missing') return;
+    const explicitPresentation = character.presentationPhase || character.action?.superProfile || character.action?.type === 'super';
+    const hasCoreMeleeAnimation = context === 'melee' && getHeroMeleeAnimationFrame(character, getMeleeElapsedMs(character, animTime));
+    if ((!hasCoreMeleeAnimation || explicitPresentation) && drawDedicatedCharacterAnimation(ctx, x, y, character, animTime, facing, targetHeight)) return;
+    if (context === 'melee') {
+      const meleeManifestStatus = drawMeleeManifestSpriteSheet(ctx, x, y, character, animTime, facing, targetHeight, () => {
+        drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context);
+      });
+      if (meleeManifestStatus !== 'missing') return;
+    }
   }
 
-  // Suppress the *display* of three source-verified incorrect sheets while
+  // Suppress the display of specifically inspected incorrect sheets while
   // preserving their asset records, authoring history and gameplay identities.
-  const generatedStatus = quarantinedArt ? 'missing' : drawGeneratedSpriteSheet(ctx, x, y, character, animTime, facing, targetHeight, getHeroSpriteSheetSources, () => {
+  const generatedStatus = quarantinedArt && !getReviewedQuarantinedHeroSprite(character) ? 'missing' : drawGeneratedSpriteSheet(ctx, x, y, character, animTime, facing, targetHeight, getHeroSpriteSheetSources, () => {
     drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context);
   }, context);
   if (generatedStatus !== 'missing') {
+    return;
+  }
+  if (quarantinedArt?.actorId) {
+    const size = targetHeight * 0.75;
+    drawQuarantinedCombatantBust(ctx, x - size / 2, y - size, size, size);
     return;
   }
 
@@ -971,14 +1141,24 @@ const drawOriginForgeThreat = (ctx, x, y, enemy, animTime, facing, targetHeight 
 
 };
 
-export const drawPixelEnemy = (ctx, x, y, enemy, animTime, facing = -1, targetHeight = 68) => {
+export const drawPixelEnemy = (ctx, x, y, enemy, animTime, facing = -1, targetHeight = 68, context = 'auto') => {
+  enemy = getSourceRuntimeViewWave16(enemy);
+  if (drawSourceCaptureEnemyWave17(ctx, x, y, enemy, animTime, facing, targetHeight)) return;
   if (drawOriginForgeThreat(ctx, x, y, enemy, animTime, facing, targetHeight)) return;
-  const generatedStatus = drawGeneratedSpriteSheet(ctx, x, y, enemy, animTime, facing, targetHeight, getEnemySpriteSheetSrc, () => {
-    drawPixelEnemy(ctx, x, y, enemy, animTime, facing, targetHeight);
-  });
+  // Custom opposing squads retain their real hero identity. The shared hero
+  // renderer selects dedicated presentation cells before that hero's base PNG.
+  const heroActor = resolveCombatHeroSpriteActor(enemy);
+  if (heroActor) {
+    drawPixelSprite(ctx, x, y, heroActor, animTime, facing, targetHeight, context);
+    return;
+  }
+  const generatedStatus = drawGeneratedSpriteSheet(ctx, x, y, enemy, animTime, facing, targetHeight, getEnemySpriteSheetSources, () => {
+    drawPixelEnemy(ctx, x, y, enemy, animTime, facing, targetHeight, context);
+  }, context);
   if (generatedStatus !== 'missing') {
     return;
   }
+  if (drawPachakutiFallback(ctx, x, y, enemy, targetHeight, facing)) return;
 
   const { name, color, state } = enemy;
   const scaleFactor = targetHeight / 68;
@@ -1084,16 +1264,17 @@ export const drawPixelEnemy = (ctx, x, y, enemy, animTime, facing = -1, targetHe
   ctx.restore();
 };
 
-export const drawBoss = (ctx, x, y, boss, animTime, facing = -1) => {
+export const drawBoss = (ctx, x, y, boss, animTime, facing = -1, context = 'auto') => {
   const requestedScale = Number(boss?.tacticsRenderScale);
   const renderScale = Number.isFinite(requestedScale) && requestedScale > 0 ? requestedScale : 1;
   const targetHeight = Math.max(96, Math.min(620, boss.renderHeight || 126)) * renderScale;
-  const generatedStatus = drawGeneratedSpriteSheet(ctx, x, y, boss, animTime, facing, targetHeight, getEnemySpriteSheetSrc, () => {
-    drawBoss(ctx, x, y, boss, animTime, facing);
-  });
+  const generatedStatus = drawGeneratedSpriteSheet(ctx, x, y, boss, animTime, facing, targetHeight, getEnemySpriteSheetSources, () => {
+    drawBoss(ctx, x, y, boss, animTime, facing, context);
+  }, context);
   if (generatedStatus !== 'missing') {
     return;
   }
+  if (drawPachakutiFallback(ctx, x, y, boss, targetHeight, facing)) return;
 
   const { name, color, state } = boss;
   ctx.save();
@@ -1350,8 +1531,7 @@ function withAlpha(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-function getOpenAiBackdrop(universe, mode) {
-  const src = getOpenAiBackdropSrc(universe, mode);
+function getOpenAiBackdrop(src) {
   if (!src || typeof Image === 'undefined') return null;
 
   let img = backdropCache.get(src);
@@ -1376,8 +1556,8 @@ export function getOpenAiBackdropSrc(universe, mode) {
   return OPENAI_BACKDROPS[mode]?.[universe] || null;
 }
 
-function drawOpenAiBackdrop(ctx, universe, width, height, mode) {
-  const img = getOpenAiBackdrop(universe, mode);
+function drawOpenAiBackdrop(ctx, src, width, height) {
+  const img = getOpenAiBackdrop(src);
   if (!img) return false;
 
   const sourceRatio = img.naturalWidth / img.naturalHeight;
@@ -1402,71 +1582,6 @@ function drawOpenAiBackdrop(ctx, universe, width, height, mode) {
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
   return true;
-}
-
-function drawBackdropAnomalyOverlay(ctx, universe, width, height, mode, time) {
-  const theme = getTheme(universe);
-  const accent = theme.accent;
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-
-  if (mode === 'RPG') {
-    ctx.strokeStyle = withAlpha(accent, 0.32);
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 5; i++) {
-      const y = height * 0.62 + Math.sin(time * 0.04 + i) * 6 + i * 10;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y + width * 0.18);
-      ctx.stroke();
-    }
-  }
-
-  if (mode === 'Tactics') {
-    ctx.strokeStyle = withAlpha(accent, 0.26);
-    ctx.lineWidth = 1;
-    for (let x = 70; x < width - 70; x += 55) {
-      ctx.beginPath();
-      ctx.moveTo(x, 48);
-      ctx.lineTo(x + Math.sin(time * 0.03 + x) * 5, height - 55);
-      ctx.stroke();
-    }
-  }
-
-  if (mode === 'Smash' || mode === 'Combat' || mode === 'Fighter') {
-    ctx.fillStyle = withAlpha(accent, 0.22);
-    for (let i = 0; i < 12; i++) {
-      const x = (i * 67 + time * 1.7) % width;
-      const y = 36 + ((i * 29) % Math.max(1, height - 90));
-      ctx.fillRect(x, y, 3 + (i % 3), 2);
-    }
-  }
-
-  if (universe === 'Stargate') {
-    ctx.strokeStyle = 'rgba(80, 200, 255, 0.34)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(width * 0.5, height * 0.42, 54 + Math.sin(time * 0.05) * 3, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  if (universe === 'The Matrix' || universe === 'Matrix' || universe === 'Ghost in the Shell') {
-    ctx.fillStyle = 'rgba(80,255,120,0.22)';
-    ctx.font = '10px monospace';
-    for (let x = 16; x < width; x += 64) {
-      ctx.fillText('0101', x, (time * 2 + x * 3) % height);
-    }
-  }
-
-  if (universe === 'Silent Hill' || universe === 'Dead Space') {
-    ctx.fillStyle = 'rgba(220,220,210,0.08)';
-    for (let y = 28; y < height; y += 44) {
-      ctx.fillRect(0, y + Math.sin(time * 0.02 + y) * 8, width, 10);
-    }
-  }
-
-  ctx.restore();
 }
 
 function drawStageFloor(ctx, width, height, mode, theme, levelProfile = null) {
@@ -1824,18 +1939,27 @@ function drawMotif(ctx, theme, width, height, time) {
   ctx.restore();
 }
 
-export function drawUniverseBackground(ctx, universe, width, height, mode) {
+export function drawUniverseBackground(ctx, universe, width, height, mode, options = {}) {
   const levelProfile = getRecentUniverseLevelProfile(universe);
-  if (drawOpenAiBackdrop(ctx, universe, width, height, mode)) {
-    drawBackdropAnomalyOverlay(ctx, universe, width, height, mode, Date.now() / 33);
+  // The battle shell supplies simulation time: pausing or hiding a tab also
+  // freezes the scenery, and re-entering cannot jump a wall-clock animation.
+  const elapsedSeconds = Math.max(0, Number(options.elapsedSeconds) || 0);
+  const time = options.reducedMotion ? 0 : elapsedSeconds * 30;
+  const backdropPath = getOpenAiBackdropSrc(universe, mode);
+  const drewBackdrop = drawOpenAiBackdrop(ctx, backdropPath, width, height);
+  const atmosphere = {
+    stage: { ...options.stage, universe, mode }, width, height, elapsedSeconds,
+    reducedMotion: Boolean(options.reducedMotion), backdropPath: drewBackdrop ? backdropPath : null
+  };
+  if (drewBackdrop) {
     if (levelProfile && ['RPG', 'Tactics', 'Combat', 'Fighter'].includes(mode)) {
       drawStageFloor(ctx, width, height, mode, getTheme(universe), levelProfile);
     }
+    renderStageAtmosphere(ctx, atmosphere);
     return true;
   }
 
   const theme = getTheme(universe);
-  const time = Date.now() / 33;
 
   ctx.save();
 
@@ -1848,12 +1972,8 @@ export function drawUniverseBackground(ctx, universe, width, height, mode) {
   drawMotif(ctx, theme, width, height, time);
   drawStageFloor(ctx, width, height, mode, theme, levelProfile);
 
-  ctx.fillStyle = withAlpha(theme.accent, 0.12);
-  for (let i = 0; i < 8; i++) {
-    ctx.fillRect(48 + i * 92, 34 + Math.sin(time * 0.08 + i) * 13, 4, 4);
-  }
-
   ctx.restore();
+  renderStageAtmosphere(ctx, atmosphere);
   return false;
 }
 
@@ -1931,3 +2051,18 @@ function drawHex(ctx, x, y, size) {
   }
   ctx.closePath();
 }
+
+// The W16 visual catalog stays pure when imported by Node audits/tests.
+registerSourceNativeRendererWave16({ drawCosmeticAtlasFrame, preloadSpriteSheetSrcs });
+registerNativeProjectileRegionRendererWave17((ctx, region, x, y, scale, facing) => {
+  const { rect } = region, entry = getCachedSpriteSheet(region.sheet);
+  if (!entry || entry.status !== 'ready' || !entry.image.complete) return false;
+  if (![rect.left, rect.top, rect.width, rect.height, x, y].every(Number.isFinite)
+    || rect.left < 0 || rect.top < 0 || rect.width <= 0 || rect.height <= 0
+    || rect.left + rect.width > entry.image.naturalWidth || rect.top + rect.height > entry.image.naturalHeight) return false;
+  ctx.save(); ctx.translate(x, y); ctx.scale(facing < 0 ? -1 : 1, 1); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(entry.image, rect.left, rect.top, rect.width, rect.height,
+    -rect.width * scale / 2, -rect.height * scale / 2, rect.width * scale, rect.height * scale);
+  ctx.restore();
+  return true;
+});

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readCgRiftDossiers } from './cgHistoricalRiftEvidence.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,12 @@ import { createCgRevisionRegistry, resolveCgVersions } from '../src/game/cg/cgRe
 import { buildCgId, buildCgPaths } from '../src/game/cg/cgSchema.js';
 import { STAGE_LORE_PROFILES } from '../src/game/stageLoreProfiles.js';
 import { getQuarantinedCanonSprite } from '../src/game/canonicalSpriteQuarantine.js';
+import { getHeroSpriteSheetSrc } from '../src/game/spriteAssets.js';
+import { getCgQuarantineSelectionMessage, getCgQuarantineVisualFlags, getCgQuarantineWorldScope, getCgReviewedQuarantineSprite, KOTOR_I_CG_MIDGROUND } from './cgReviewedQuarantineMetadata.mjs';
+import { getCgPilotAuthority, CG_PILOT_EQUIPMENT_MISSING } from './cgIdentityAuthorityMetadata.mjs';
 import { loadQualifiedCgIdentityLocks } from './cgSourceEvidence.mjs';
+import { validateCgRosterProductionSnapshot } from './cgRosterPlanSnapshot.mjs';
+import { assertCgRecordedAssetMetadata, loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const JSON_OUTPUT = 'docs/cg/roster-production-2026-10-18.json';
@@ -163,7 +169,9 @@ const GROUND_PLANS = [
 ];
 
 async function loadArcs() {
-  const vite = await createServer({ root: ROOT, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true } });
+  // One-shot data loading never needs file watchers or HMR over the archived image corpus.
+  const vite = await createServer({ root: ROOT, appType: 'custom', logLevel: 'silent',
+    server: { middlewareMode: true, watch: null, hmr: false } });
   try {
     return (await vite.ssrLoadModule('/src/game/narrativeSystems.js?cg-roster-production')).CHARACTER_NARRATIVE_ARCS;
   } finally {
@@ -173,29 +181,35 @@ async function loadArcs() {
 
 export function evidenceForSubject(hero, dossier, pilot, p0, imageEvidence, qualified) {
   const quarantine = getQuarantinedCanonSprite(hero);
+  const runtimeSpriteCorrection = getCgReviewedQuarantineSprite(hero, getHeroSpriteSheetSrc(hero));
+  const pilotAuthority = qualified ? null : getCgPilotAuthority(hero, pilot);
   const lock = dossier?.verrouSourcePersonnage || (hero.incarnation && hero.visualAnchor ? hero : null);
   const incarnation = qualified?.incarnation || pilot?.continuityId || quarantine?.incarnation || lock?.incarnation || null;
   const sourceRefs = qualified
     ? unique([...qualified.sourceEvidenceFiles, ...qualified.referenceUrls])
+    : pilotAuthority?.currentRuntimeSource ? unique(pilot.sourceRefs || [])
     : unique([...(pilot?.sourceRefs || []), ...(lock?.referenceUrls || []), ...(hero.referenceUrls || []), hero.referenceUrl, ...(dossier?.referenceUrls || [])]);
-  const localCandidates = unique([...(dossier?.candidatsReferencesLocalesAudit || []), ...(dossier?.referencesLocalesOpenAI || []), quarantine?.asset])
-    .map(referencePath => ({ path: referencePath, exists: existsSync(publicFile(referencePath)), role: 'historical-project-image-not-source-fidelity-approval',
-      ...(quarantine ? { archivalOnly: true, selectedInRuntime: false, runtimeEligible: false,
-        status: 'OLD-quarantined-project-art-not-current-or-canon-reference', quarantineReason: quarantine.reason } : {}) }));
+  const localCandidates = unique([...(dossier?.candidatsReferencesLocalesAudit || []), ...(dossier?.referencesLocalesOpenAI || []), quarantine?.asset, runtimeSpriteCorrection?.path])
+    .map(referencePath => ({ path: referencePath, exists: existsSync(publicFile(referencePath)),
+      role: referencePath === runtimeSpriteCorrection?.path ? 'current-reviewed-project-sprite-not-independent-canon-proof' : 'historical-project-image-not-source-fidelity-approval',
+      ...getCgQuarantineVisualFlags(referencePath, quarantine, runtimeSpriteCorrection) }));
   const missing = [];
   if (!incarnation) missing.push('Choisir l’incarnation précise et sa continuité.');
   if (qualified) missing.push('Comparer chaque nouvelle image à la référence inspectée, sur les huit axes visuels; la cible sourcée ne certifie pas automatiquement les productions.');
   else if (!pilot) missing.push('Ouvrir une référence visuelle source correspondant à cette incarnation et valider silhouette, visage ou anatomie, tenue et équipement.');
   if (!sourceRefs.length) missing.push('Renseigner une source d’identité vérifiable.');
   if (p0) missing.push('Les anciennes substitutions P0 ne constituent pas une référence fidèle; réviser explicitement leur ressemblance.');
-  if (quarantine) missing.push(`Sprite runtime en quarantaine (${quarantine.reason}); les anciens bitmaps restent OLD, sans sélection runtime ni qualification de source.`);
+  if (quarantine) missing.push(getCgQuarantineSelectionMessage(quarantine, runtimeSpriteCorrection));
+  if (pilotAuthority?.equipmentMissing) missing.push(CG_PILOT_EQUIPMENT_MISSING);
   return {
     incarnation,
     identityLock: qualified?.visualAnchor || (pilot ? text(pilot.promptSummary) : lock?.visualAnchor || null),
-    equipment: qualified?.equipment || lock?.equipment || hero.equipment || [],
+    equipment: qualified ? qualified.equipment || [] : pilotAuthority ? pilotAuthority.equipment : lock?.equipment || hero.equipment || [],
     sourceRefs,
     localCandidates,
     ...(quarantine ? { runtimeSpriteQuarantine: { characterId: hero.id, ...quarantine } } : {}),
+    ...(runtimeSpriteCorrection ? { runtimeSpriteCorrection } : {}),
+    ...(pilotAuthority?.currentRuntimeSource ? { currentRuntimeSource: pilotAuthority.currentRuntimeSource } : {}),
     historicalWebImageEvidence: imageEvidence || [],
     evidenceStatus: qualified?.evidenceStatus || (pilot ? 'approved-pilot-reference' : 'needs-reference'),
     ...(qualified ? { sourceEvidenceFiles: qualified.sourceEvidenceFiles, identityVisualReferences: qualified.identityVisualReferences } : {}),
@@ -275,11 +289,12 @@ function loadPendingCharacterBriefs() {
   return result;
 }
 
-function makeBackground({ hero, type, universeRank, dossier, researched, authored, pilot }) {
+export function makeBackground({ hero, type, universeRank, dossier, researched, authored, pilot }) {
   const profile = STAGE_LORE_PROFILES[hero.universe];
-  const sourceSetting = authored?.location || researched?.canonicalLocationOrMotif || profile?.canonicalName
+  const actorWorld = getCgQuarantineWorldScope(hero);
+  const sourceSetting = actorWorld?.world.locations[0] || authored?.location || researched?.canonicalLocationOrMotif || profile?.canonicalName
     || `${hero.universe} — localisation précise à vérifier dans la source`;
-  const anchors = authored?.sourceContext || researched?.visualAnchor || profile?.visualAnchor || dossier?.ancragesVisuels || [];
+  const anchors = actorWorld?.sourceContext || authored?.sourceContext || researched?.visualAnchor || profile?.visualAnchor || dossier?.ancragesVisuels || [];
   const [niche, groundPlan] = GROUND_PLANS[universeRank % GROUND_PLANS.length];
   const [typePlace, typePhysical] = TYPE_ENVIRONMENTS[type];
   const originalScene = authored && type === 'characterSolo'
@@ -293,7 +308,7 @@ function makeBackground({ hero, type, universeRank, dossier, researched, authore
     : {
         location: `${sourceSetting} — ${typePlace}, ${niche}`,
         foreground: `${typePhysical} Organisation spatiale propre à ce sujet : ${groundPlan}.`,
-        midground: `Matériaux, végétation, objets fixes et échelle à dériver exclusivement des ancrages de ${hero.universe}; garder la silhouette du personnage entièrement lisible.`,
+        midground: actorWorld ? KOTOR_I_CG_MIDGROUND : `Matériaux, végétation, objets fixes et échelle à dériver exclusivement des ancrages de ${hero.universe}; garder la silhouette du personnage entièrement lisible.`,
         background: `Profondeur originale du lieu source : ${sourceSetting}. Aucun fond uni, aucun motif de portail utilisé par défaut.`,
         lighting: 'Lumière cohérente avec les matériaux et l’époque de la source; décision finale après lecture de la référence.'
       };
@@ -303,7 +318,8 @@ function makeBackground({ hero, type, universeRank, dossier, researched, authore
     type,
     sourceSetting,
     sourceContext: anchors,
-    characterContext: hero.incarnation || pilot?.continuityId || text(dossier?.nom),
+    characterContext: CG_CATALOG.some(entry => entry.id === pilot?.id) && pilot?.continuityId
+      ? pilot.continuityId : hero.incarnation || pilot?.continuityId || text(dossier?.nom),
     originalScene,
     sceneIsOriginal: true,
     status: 'proposed-needs-source-and-visual-review',
@@ -312,10 +328,10 @@ function makeBackground({ hero, type, universeRank, dossier, researched, authore
   };
 }
 
-export async function buildCgRosterProductionPlan() {
-  const arcs = await loadArcs();
+async function buildCgRosterProductionPlanCore({ deliveryMetadata = null, sourceArcs = null, historicalRiftEvidence = true } = {}) {
+  const arcs = sourceArcs || await loadArcs();
   const arcByHero = new Map(arcs.map(arc => [arc.heroId, arc]));
-  const dossierById = new Map(readJson('docs/rift-dossiers/catalog.json').entrees.filter(entry => entry.famille === 'arc-personnage').map(entry => [entry.id, entry]));
+  const dossierById = new Map(readCgRiftDossiers(ROOT, historicalRiftEvidence).filter(entry => entry.famille === 'arc-personnage').map(entry => [entry.id, entry]));
   const p0Entries = readJson(P0_AUDIT).entries;
   const p0ByHero = new Map(p0Entries.map(entry => [entry.id, entry]));
   const authored = readJson(BACKGROUND_BRIEFS);
@@ -387,7 +403,7 @@ export async function buildCgRosterProductionPlan() {
         background.authoredBriefFile = pendingBrief.authoredBriefFile;
       }
       if (artwork) {
-        for (const asset of Object.values(artwork.assets || {})) assert.ok(existsSync(publicFile(asset.path)), `Missing generated CG asset: ${asset.path}`);
+        if (!deliveryMetadata) for (const asset of Object.values(artwork.assets || {})) assert.ok(existsSync(publicFile(asset.path)), `Missing generated CG asset: ${asset.path}`);
         assert.equal(Object.keys(artwork.assets || {}).length, 3, `Three delivered assets required for ${definition.id}`);
       }
       if (newlyGenerated) {
@@ -400,6 +416,13 @@ export async function buildCgRosterProductionPlan() {
         assert.ok(existsSync(path.join(ROOT, newlyGenerated.referenceReviewFile)), 'Missing generated CG visual-review evidence');
         const fingerprints = [];
         for (const [variant, asset] of Object.entries(newlyGenerated.assets)) {
+          if (deliveryMetadata) {
+            // This separate API reads pinned delivery declarations only. The
+            // physical default below still reads, hashes and decodes each file.
+            assertCgRecordedAssetMetadata(asset, variant);
+            fingerprints.push(asset.sha256);
+            continue;
+          }
           const bytes = readFileSync(publicFile(asset.path));
           assert.equal(digest(bytes), asset.sha256, `Generated CG fingerprint mismatch: ${asset.path}`);
           assert.equal(bytes.length, asset.bytes);
@@ -424,8 +447,9 @@ export async function buildCgRosterProductionPlan() {
       if (currentRevision) {
         // Older revision records predate asset fingerprints. Inspect the media
         // actually selected by the gallery rather than borrowing v1 metadata.
-        const assets = {};
-        for (const [variant, assetPath] of Object.entries({ source: currentVersion.sourcePath, master: currentVersion.imagePath, thumbnail: currentVersion.thumbnailPath })) {
+        const assets = deliveryMetadata
+          ? deliveryMetadata.assetsForRevision(definition, hero, currentVersion, currentRevision) : {};
+        if (!deliveryMetadata) for (const [variant, assetPath] of Object.entries({ source: currentVersion.sourcePath, master: currentVersion.imagePath, thumbnail: currentVersion.thumbnailPath })) {
           const bytes = readFileSync(publicFile(assetPath));
           const metadata = await sharp(bytes).metadata();
           assert.equal(metadata.channels, 3);
@@ -566,7 +590,7 @@ export async function buildCgRosterProductionPlan() {
     matrixExtensionsAwaitingThemeReference: subjects.flatMap(subject => Object.values(subject.matrix)).filter(cell => cell.status === 'needs-theme/reference').length,
     totalRequestedSlotsNotProduced: subjects.length * 15 - notApplicableCount - entries.filter(entry => entry.status === 'generated').length
   };
-  return {
+  const plan = {
     schemaVersion: 1,
     date: '2026-10-18',
     generator: 'scripts/buildCgRosterProductionPlan.mjs',
@@ -599,6 +623,27 @@ export async function buildCgRosterProductionPlan() {
     entries,
     backgrounds
   };
+  deliveryMetadata?.assertDeliveredEntries(plan);
+  return plan;
+}
+
+
+/** Full production validation: real CG files, SHA-256 and Sharp remain required. */
+export async function buildCgRosterProductionPlan(options) {
+  return buildCgRosterProductionPlanCore(options);
+}
+
+/**
+ * Source/planning metadata only, for a partial media checkout. Historical
+ * delivery declarations stay pinned; this is never used by the production CLI.
+ * The returned scope explicitly excludes rechecking historical CG image bytes.
+ */
+export async function buildCgRosterProductionMetadataPlan() {
+  const deliveryMetadata = loadCgPublishedDeliveryMetadata(ROOT);
+  const { CHARACTER_NARRATIVE_ARCS } = await import('../src/game/narrativeSystems.js');
+  const plan = await buildCgRosterProductionPlanCore({ deliveryMetadata, sourceArcs: CHARACTER_NARRATIVE_ARCS });
+  return { plan, validationScope: 'metadata-only', physicalMediaChecked: false,
+    deliveryMetadataPins: deliveryMetadata.pins };
 }
 
 export function buildCgRosterProductionReport(plan) {
@@ -615,14 +660,37 @@ export function serializeCgRosterProductionPlan(plan) {
   ].map(([key, rows]) => `  "${key}": [\n${rows.map(row => `    ${JSON.stringify(row)}`).join(',\n')}\n  ]`).join(',\n')}\n}\n`;
 }
 
+export function parseCgRosterProductionMode(args) {
+  assert.ok(Array.isArray(args), 'CG production arguments must be a list');
+  const modes = new Map([['--check', 'check'], ['--check-metadata', 'check-metadata'], ['--write', 'write']]);
+  assert.ok(args.every(arg => modes.has(arg)), 'Unknown CG production argument; use --check, --check-metadata or --write');
+  assert.ok(args.length <= 1, 'Choose exactly one CG production mode; full-media check, metadata-only check and write cannot be combined');
+  return args.length ? modes.get(args[0]) : 'write';
+}
+
 async function main() {
-  const plan = await buildCgRosterProductionPlan();
-  const files = [[JSON_OUTPUT, serializeCgRosterProductionPlan(plan)], [REPORT_OUTPUT, buildCgRosterProductionReport(plan)]];
-  for (const [name, content] of files) {
-    if (process.argv.includes('--check')) assert.equal(readFileSync(path.join(ROOT, name), 'utf8'), content, `${name} is stale; run node scripts/buildCgRosterProductionPlan.mjs`);
-    else writeFileSync(path.join(ROOT, name), content);
+  const mode = parseCgRosterProductionMode(process.argv.slice(2));
+  if (mode === 'check-metadata') {
+    const envelope = await buildCgRosterProductionMetadataPlan();
+    const snapshotValidation = validateCgRosterProductionSnapshot({ root: ROOT, rebuilt: envelope.plan,
+      heroes: HEROES_DB, catalog: CG_CATALOG, serialize: serializeCgRosterProductionPlan,
+      buildReport: buildCgRosterProductionReport });
+    console.log(JSON.stringify({ validationScope: envelope.validationScope,
+      physicalMediaChecked: envelope.physicalMediaChecked, deliveryMetadataPins: envelope.deliveryMetadataPins,
+      summary: envelope.plan.summary, snapshotValidation }, null, 2));
+    return;
   }
-  console.log(JSON.stringify(plan.summary, null, 2));
+  const plan = await buildCgRosterProductionPlan({ historicalRiftEvidence: mode === 'check' });
+  const files = [[JSON_OUTPUT, serializeCgRosterProductionPlan(plan)], [REPORT_OUTPUT, buildCgRosterProductionReport(plan)]];
+  if (mode === 'check') {
+    const snapshotValidation = validateCgRosterProductionSnapshot({ root: ROOT, rebuilt: plan,
+      heroes: HEROES_DB, catalog: CG_CATALOG, serialize: serializeCgRosterProductionPlan,
+      buildReport: buildCgRosterProductionReport });
+    console.log(JSON.stringify({ ...plan.summary, snapshotValidation }, null, 2));
+  } else {
+    for (const [name, content] of files) writeFileSync(path.join(ROOT, name), content);
+    console.log(JSON.stringify(plan.summary, null, 2));
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

@@ -1,6 +1,7 @@
 // Native tactical AI commits a skill and its recipients, not a frozen board.
 // Live range/cover/buffs still apply; a replacement skill or life cannot inherit
 // the windup. Human attacks remain immediate at their native confirmation point.
+import { captureSourceActionContract } from './rpgActionCommitment.js';
 import { getTacticsSupportProfile } from './tacticsSupport.js';
 import { getBlackPearlSourceAmmunition } from './canonBlackPearlSourceKits.js';
 
@@ -10,7 +11,7 @@ const PROFILE_FIELDS = Object.freeze([
   'requiresLineOfSight', 'maxTargets', 'powerful'
 ]);
 const ACTION_FIELDS = Object.freeze(['type', 'dmg', 'cd']);
-const identity = unit => [unit.sourceId || unit.id || unit.canonicalName || unit.name,
+const identity = unit => [unit.sourceHeroId || unit.sourceId || unit.id || unit.canonicalName || unit.name,
   unit.sourceUniverse || unit.universe, unit.incarnation, unit.continuityScope];
 const sameValues = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
 const kindOf = (engine, unit) => engine.heroes.includes(unit) ? 'hero'
@@ -47,6 +48,7 @@ export function captureTacticsAttackCommitment(engine, actor, actionType, entrie
   const caster = save(engine, actor);
   const profile = engine.getAttackProfile(actor, actionType);
   const values = PROFILE_FIELDS.map(key => profile[key]);
+  const sourceContractMatches = captureSourceActionContract(profile, action);
   const actionValues = ACTION_FIELDS.map(key => action?.[key]);
   const recipients = new Map(entries.map(({ unit }) => [unit, save(engine, unit)]));
   const canResolve = () => {
@@ -54,7 +56,7 @@ export function captureTacticsAttackCommitment(engine, actor, actionType, entrie
       || engine.getActionDefinition(actor, actionType) !== action
       || !sameValues(ACTION_FIELDS.map(key => action?.[key]), actionValues)) return false;
     const current = engine.getAttackProfile(actor, actionType);
-    return sameValues(PROFILE_FIELDS.map(key => current[key]), values);
+    return sourceContractMatches(current, action) && sameValues(PROFILE_FIELDS.map(key => current[key]), values);
   };
   return {
     canResolve,

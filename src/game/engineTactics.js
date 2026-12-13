@@ -1,3 +1,13 @@
+import { clearSourceMechanicsWave17,stopMediGunBeamWave17 } from './combat/sourceMechanicsWave17.js';
+import { isJadeGyrodiskProfileWave17, projectJadeGyrodiskOriginWave17 } from './combat/jadeGyrodiskActionWave17.js';
+import { isSourceKittenWave17 } from './combat/sourceMechanicsWave17.js';
+import { isJadeInformationProfileWave17, revealPhotographicEvidenceWave17, drawPhotographicEvidenceWave17 } from './combat/sourceMechanicsWave17.js';
+import { canUseOkarunAllOutWave17, consumeOkarunAllOutWave17, isOkarunAllOutProfileWave17 } from './combat/sourceMechanicsWave17.js';
+import { advanceSourceBubbleCaptureWave17 } from './combat/sourceBubbleCaptureWave17.js';
+import { registerSourceWorldWave17 } from './combat/sourceMechanicsWave17.js';
+import { isSourceBubbleCaptureProfileWave17, isSourceBubbleCaptureTargetEligibleWave17 } from './combat/sourceBubbleCaptureWave17.js';
+import { armBubbleCaptureWave17, isBubbleActorImmobilizedWave17, drawBubbleCapturesWave17 } from './combat/sourceMechanicsWave17.js';
+import { isMelodyWave17, isMediGunProfileWave17, startMediGunBeamWave17, hasStockUberProtectionWave17, advanceSourceMechanicsWave17, drawMediGunBeamsWave17, sourceCellWave17, resolveGoldenLuteStepWave17 } from './combat/sourceMechanicsWave17.js';
 import { selectSourceSceneParticipants, createSourceSceneEncounter, executeSourceSceneCommand, aimSourceSceneMask, advanceSourceScene, getSourceSceneState, getSourceSceneSummary, runSourceSceneAI } from './sourceSceneEncounter.js';
 import { drawSourceSceneBoard } from './sourceScenePresentation.js';
 import { canUseTacticsAttack, captureTacticsAttackCommitment } from './tacticsAttackCommitment.js';
@@ -5,18 +15,32 @@ import { prepareTacticsHealing } from './tacticsSourceHealing.js';
 // FF Tactics / Metal Slug Tactics Grid Battle Engine with Obstacles & Synergies
 import { prepareStockMedic, createTacticsMedicSupport, getTacticsMedicDefinition } from './stockMedicModes.js';
 import { drawPixelSprite, drawPixelEnemy, drawBoss, drawCombatantBust } from './renderer';
-import { absorbBattleItemDamage, grantBattleItemShield } from './battleItemShield';
+import { absorbBattleItemDamage, grantBattleItemShield, previewBattleItemDamage } from './battleItemShield';
 import { SYNERGIES_DB } from './heroes';
 import { getEffectiveCombatDefense, resolveArchetypeCombatStats } from './combatStatPreparation';
 import { applyCombatHealing } from './combatHealing.js';
 import { captureTacticsSupportCommitment, getTacticsSupportProfile, getTacticsSupportCandidates, resolveTacticsSupport, applyTacticsSupport, tickTacticsSupport, getTacticsSupportDamageMultiplier, getTacticsSupportGuard } from './tacticsSupport.js';
-import { previewBattleItemDamage } from './battleItemShield.js';
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getTacticsBattlefield, getTacticsMissionProfile } from './tacticsBattlefields';
-import { drawGeneratedStageTextureCover, getGeneratedStageTexturePattern } from './generatedStageAssets';
-import { drawRecentUniverseTextureCover } from './recentUniverseTextureAssets';
+import { getGeneratedStageTexturePattern } from './generatedStageAssets';
 import { faceGridUnitToward as faceUnitToward, getGridFacingVector, getGridFacingBonus } from './tacticalFacing.js';
 import { resolveTacticsEscort, getTacticsEscortPose } from './tacticsEscort.js';
+import { drawDeadCalmLanternShip } from './tacticsCrownlessSea.js';
+import { normalizeTacticsTerrain } from './tacticsTerrain.js';
+import { TacticsVerticalRuntime } from './tacticsVerticalRuntime.js';
+import { drawTacticsEnvironment, getTacticsEnvironmentProfile } from './tacticsEnvironmentRenderer.js';
+import { resolveCombatAbility } from './combatIdentity.js';
+import { isMaskedFeralSourceLoadoutProfile } from './combat/sourceLoadoutFeralMasked20261113.js';
+import { drawSourceSceneNaruPortrait } from './sourceScenePreyPortraitAssets.js';
+import { isTacticsPhaselockProfile, isTacticsUnitControlled, isTacticsPhaselockTargetEligible, drawTacticsPhaselock, TacticsSourceRuntimeWave16, isTacticsSourceControlledWave16 } from './tacticsControl.js';
+import { noteSourceDamageWave16 } from './combat/sourceCombatRuntimeWave16.js';
+import { isSourceControlProfileWave16 as legacyisSourceControlProfileWave16, isSourceControlTargetEligibleWave16 as legacyisSourceControlTargetEligibleWave16 } from './combat/combatControlWave16.js';
+import { allocateSourceSequenceDamageWave16 } from './combat/combatHitSequenceWave16.js';
+import { getCharacterSuperVisualState, drawCharacterSuperVisuals } from './combat/characterSuperVisuals.js';
+import { isValHealingBurstProfile } from './combat/combatHealingBurstWave15.js';
+
+const isSourceControlProfileWave16 = profile => isSourceBubbleCaptureProfileWave17(profile) || legacyisSourceControlProfileWave16(profile);
+const isSourceControlTargetEligibleWave16 = (profile,target) => isSourceBubbleCaptureProfileWave17(profile) ? isSourceBubbleCaptureTargetEligibleWave17(profile,target) : legacyisSourceControlTargetEligibleWave16(profile,target);
 import { emitCanonHeroAttackEffect, resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
 import { createScarabBoardingEncounter, advanceScarabBoardingEncounter, getScarabEncounterSummary } from './canonScarabEncounter.js';
 import { createRexEncounter, applyRexStingerDamage, getRexEncounterSummary, REX_STINGER_ACTION } from './canonRexEncounter.js';
@@ -52,12 +76,13 @@ const colorWithAlpha = (hex, alpha) => {
 };
 
 export class EngineTactics {
-  constructor(width, height, heroes, enemiesData, particles, playSfx, onComplete, stage = {}) {
+  constructor(width, height, heroes, enemiesData, particles, playSfx, onComplete, stage = {}, onManualMoveArrival = null) {
     this.width = width;
     this.height = height;
     this.particles = particles;
     this.playSfx = playSfx;
     this.onComplete = onComplete;
+    this.onManualMoveArrival = onManualMoveArrival;
     this.stage = stage;
     this.opponentControl = stage.customBattle?.opponentControl === 'p2' ? 'p2' : 'cpu';
     this.singleRoster = stage.customBattle?.singleRoster === true
@@ -69,9 +94,11 @@ export class EngineTactics {
     this.timers = new Set();
     this.turnSerial = 0;
     this.actorLifetimes = new WeakMap();
+    this.sourceActionDefinitionsWave16 = new WeakMap();
     this.interruptedTurn = null;
     this.generatedTilePattern = null;
     this.battlefield = getTacticsBattlefield(stage);
+    this.terrain = normalizeTacticsTerrain(this.battlefield);
     this.missionProfile = getTacticsMissionProfile(stage, this.battlefield);
     this.objective = this.battlefield.objective || 'rout';
     this.objectiveTarget = this.battlefield.objectiveTarget || 1;
@@ -83,6 +110,7 @@ export class EngineTactics {
     this.protectedArtifact = null;
     this.escortUnit = null;
     this.turnsElapsed = 0;
+    this.alliedTurnsElapsed = 0;
     this.damageDealt = 0;
     this.damageTaken = 0;
     this.reinforcementsCalled = 0;
@@ -93,11 +121,15 @@ export class EngineTactics {
     this.rows = this.battlefield.rows || 5;
     this.cols = this.battlefield.cols || 8;
     this.perspectiveSpread = 0.34;
-    this.cellW = Math.min(66, Math.floor((this.width - 140) / this.cols));
+    this.tacticsEnvironment = getTacticsEnvironmentProfile(this.battlefield, 'Tactics', this.stage);
+    this.sourceTacticsSector = this.battlefield.modeExclusive === 'Tactics'
+      && this.battlefield.formatVersion === 2 && this.tacticsEnvironment?.sourceSpecific === true;
+    const perspectiveWidth = this.sourceTacticsSector ? 1 + this.perspectiveSpread : 1;
+    this.cellW = Math.min(66, Math.floor((this.width - 140) / (this.cols * perspectiveWidth)));
     this.gridStartY = Math.max(106, Math.round(this.height * 0.31));
     this.cellH = Math.min(
       56,
-      Math.floor(Math.max(180, this.height - this.gridStartY - 24) / this.rows)
+      Math.floor(Math.max(180, this.height - this.gridStartY - (this.sourceTacticsSector ? 56 : 24)) / this.rows)
     );
     this.gridStartX = Math.round((this.width - this.cols * this.cellW) / 2);
     // Shared perspective-camera metrics keep rendering and hit-testing aligned.
@@ -108,19 +140,23 @@ export class EngineTactics {
     this.cameraZoom = 1;
     this.minCameraZoom = 0.72;
     this.maxCameraZoom = 1.85;
-    this.tiles = this.battlefield.tiles || [];
+    this.verticalTerrain = this.terrain.vertical ? new TacticsVerticalRuntime(this) : null;
+    this.tiles = this.verticalTerrain
+      ? this.terrain.surfaces.filter(surface => surface.type !== 'normal').map(surface => ({ ...surface, surfaceId: surface.id }))
+      : this.battlefield.tiles || [];
     const artifactTile = this.tiles.find(tile => tile.type === 'artifact');
     if (artifactTile) {
       this.protectedArtifact = {
         name: artifactTile.label || 'Origin Shard',
         gridX: artifactTile.x,
         gridY: artifactTile.y,
+        surfaceId: artifactTile.surfaceId,
         hp: 140,
         maxHp: 140
       };
     }
     if (this.battlefield.escortSpawn) {
-      this.escortIdentity = resolveTacticsEscort(stage);
+      this.escortIdentity = resolveTacticsEscort(stage, undefined, this.battlefield.escort);
       this.escortUnit = {
         ...this.escortIdentity.spriteHero,
         name: this.escortIdentity.name.fr,
@@ -132,6 +168,7 @@ export class EngineTactics {
         extracted: false,
         gridX: this.battlefield.escortSpawn.x,
         gridY: this.battlefield.escortSpawn.y,
+        surfaceId: this.battlefield.escortSpawn.surfaceId,
         x: 0,
         y: 0,
         currentHp: 120,
@@ -146,6 +183,7 @@ export class EngineTactics {
       stats: { ...h.stats },
       gridX: this.battlefield.heroSpawns?.[idx]?.x ?? 0,
       gridY: this.battlefield.heroSpawns?.[idx]?.y ?? idx + 1,
+      surfaceId: this.battlefield.heroSpawns?.[idx]?.surfaceId,
       x: 0, y: 0,
       state: 'idle',
       stateTimer: 0,
@@ -156,6 +194,9 @@ export class EngineTactics {
       facing: 1,
       statusEffects: { infected: 0, glitched: 0, radiated: 0 }
     }));
+    if (this.verticalTerrain && this.objective === 'extract') {
+      this.objectiveTarget = Math.max(1, Math.min(this.objectiveTarget, this.heroes.length));
+    }
 
     // Calculate Synergy Sets
     const categoriesCount = this.heroes.reduce((acc, h) => {
@@ -215,8 +256,12 @@ export class EngineTactics {
       this.enemies.forEach(enemy => this.normalizeEnemyActions(enemy));
     }
 
+    this.heroes.forEach((unit, index) => { unit.battleId ||= `tactics:hero:${index}:${unit.id}`; });
+    this.enemies.forEach((unit, index) => { unit.battleId ||= `tactics:enemy:${index}:${unit.id}`; });
+
     // Spawning Destructible Obstacles
     this.obstacles = (this.battlefield.obstacles || []).map(item => ({ ...item }));
+    this.verticalTerrain?.bindActors();
     if (this.rexEncounter) this.rexEncounter.attackIntent = prepareRexAttack(this.rexEncounter, this.heroes, this.cols, this.rows);
 
     this.turnQueue = [];
@@ -268,10 +313,41 @@ export class EngineTactics {
   }
 
   invalidateActorActions(unit) {
+    clearSourceMechanicsWave17([unit], 'life-invalidated');
     if (unit?.currentHp <= 0 || unit?.state === 'dead') this.medicSupport?.onKnockout(unit);
+    if (unit?.terrainMotion) {
+      const support = this.verticalTerrain?.surface(unit.terrainRenderPosition?.surfaceId || unit.surfaceId);
+      if (support) Object.assign(unit, { gridX: support.x, gridY: support.y, gridZ: support.z, surfaceId: support.id });
+      delete unit.terrainMotion; delete unit.terrainRenderPosition;
+    }
+    if (unit?.tacticsGyrodiskActionWave17) unit.tacticsGyrodiskActionWave17.cancelled = true;
     this.actorLifetimes.set(unit, (this.actorLifetimes.get(unit) || 0) + 1);
     for (const timer of this.timers) if (timer.actor === unit) this.timers.delete(timer);
     if (unit === this.activeUnit && this.actionPhase !== 'end') this.interruptedTurn = this.turnSerial;
+  }
+
+  // Source actions already spent their charge/cooldown at begin. Retain
+  // lives, source identity, skill and turn ownership without charging twice.
+  captureSourceActionCommitmentWave16(actor, slot, targets) {
+    const kind = unit => this.heroes.includes(unit) ? 'hero' : this.enemies.includes(unit) ? 'enemy'
+      : this.obstacles?.includes(unit) ? 'obstacle' : unit === this.protectedArtifact ? 'artifact'
+        : unit === this.escortUnit ? 'escort' : null;
+    const identity = unit => JSON.stringify([unit.sourceHeroId, unit.sourceId, unit.id,
+      unit.universe, unit.sourceUniverse, unit.incarnation, unit.continuityScope]);
+    const save = unit => ({ unit, kind: kind(unit), identity: identity(unit), life: this.actorLifetimes.get(unit) || 0 });
+    const valid = record => !!record?.kind && kind(record.unit) === record.kind
+      && identity(record.unit) === record.identity && (this.actorLifetimes.get(record.unit) || 0) === record.life;
+    const source = save(actor), turn = this.turnSerial;
+    const key = slot === 'enemy' ? 'simple' : slot, action = actor[key];
+    const raw = JSON.stringify(action), profile = JSON.stringify(this.getAttackProfile(actor, slot));
+    const recipients = new Map(targets.map(entry => { const unit = entry.unit || entry; return [unit, save(unit)]; }));
+    return {
+      canResolve: () => !this.disposed && !this.paused && !this.gameOver && valid(source)
+        && this.activeUnit === actor && this.turnSerial === turn && this.isActiveCombatant(actor)
+        && !this.isTacticsControlled(actor) && actor[key] === action && JSON.stringify(actor[key]) === raw
+        && JSON.stringify(this.getAttackProfile(actor, slot)) === profile,
+      accepts: unit => valid(recipients.get(unit))
+    };
   }
 
   isActiveCombatant(unit = this.activeUnit) {
@@ -311,6 +387,9 @@ export class EngineTactics {
   }
 
   dispose() {
+    clearSourceMechanicsWave17([...this.heroes,...this.enemies],'dispose');
+    this._sourceTacticsWave16?.releaseAll('dispose');
+    this.clearSourceGyrodiskActionsWave17();
     this.disposed = true;
     this.medicSupport?.dispose();
     this.timers.clear();
@@ -367,7 +446,11 @@ export class EngineTactics {
       || { x: this.cols - 1, y: Math.floor(this.rows / 2) };
 
     if (this.singleRoster) {
-      const reservedCells = new Set([
+      const reservedCells = new Set(this.verticalTerrain ? [
+        ...this.heroes.map(hero => hero.surfaceId),
+        ...(this.battlefield.obstacles || []).map(item => item.surfaceId),
+        this.protectedArtifact?.surfaceId, this.escortUnit?.surfaceId
+      ].filter(Boolean) : [
         ...this.heroes.map(hero => `${hero.gridX},${hero.gridY}`),
         ...(this.battlefield.obstacles || []).map(obstacle => `${obstacle.gridX},${obstacle.gridY}`),
         ...(this.protectedArtifact ? [`${this.protectedArtifact.gridX},${this.protectedArtifact.gridY}`] : []),
@@ -375,10 +458,10 @@ export class EngineTactics {
       ]);
       const spawnCandidates = [];
       const appendSpawn = (spawn) => {
-        if (!spawn || !this.isInsideGrid(spawn.x, spawn.y) || this.isBlockedTile(spawn.x, spawn.y)) return;
-        const key = `${spawn.x},${spawn.y}`;
-        if (reservedCells.has(key) || spawnCandidates.some(candidate => candidate.x === spawn.x && candidate.y === spawn.y)) return;
-        spawnCandidates.push({ x: spawn.x, y: spawn.y });
+        if (!spawn || !this.isInsideGrid(spawn.x, spawn.y) || this.isBlockedTile(spawn.x, spawn.y, spawn.surfaceId)) return;
+        const key = this.verticalTerrain ? (spawn.surfaceId || this.verticalTerrain.surface(spawn)?.id) : `${spawn.x},${spawn.y}`;
+        if (reservedCells.has(key) || spawnCandidates.some(candidate => (this.verticalTerrain ? candidate.surfaceId === spawn.surfaceId && candidate.x === spawn.x && candidate.y === spawn.y : candidate.x === spawn.x && candidate.y === spawn.y))) return;
+        spawnCandidates.push({ x: spawn.x, y: spawn.y, surfaceId: spawn.surfaceId });
       };
       [...monsterSpawns, ...bossSpawns, worldBossSpawn].forEach(appendSpawn);
       for (let c = this.cols - 1; c >= 0 && spawnCandidates.length < 6; c--) {
@@ -398,6 +481,7 @@ export class EngineTactics {
           runtimeId,
           gridX: spawn.x,
           gridY: spawn.y,
+          surfaceId: spawn.surfaceId,
           x: 0,
           y: 0,
           state: 'idle',
@@ -424,6 +508,7 @@ export class EngineTactics {
         ...template,
         gridX: spawn.x,
         gridY: spawn.y,
+        surfaceId: spawn.surfaceId,
         x: 0, y: 0,
         state: 'idle',
         stateTimer: 0,
@@ -445,6 +530,7 @@ export class EngineTactics {
         ...template,
         gridX: spawn.x,
         gridY: spawn.y,
+        surfaceId: spawn.surfaceId,
         x: 0, y: 0,
         state: 'idle',
         stateTimer: 0,
@@ -462,6 +548,7 @@ export class EngineTactics {
         ...worldBoss,
         gridX: worldBossSpawn.x,
         gridY: worldBossSpawn.y,
+        surfaceId: worldBossSpawn.surfaceId,
         x: 0, y: 0,
         state: 'idle',
         stateTimer: 0,
@@ -485,8 +572,17 @@ export class EngineTactics {
     this.turnQueue = units;
   }
 
+  get sourceTacticsWave16() { return this._sourceTacticsWave16 ||= new TacticsSourceRuntimeWave16(this); }
+
   startTurn() {
-    if (this.disposed || this.gameOver || this.paused) return;
+    if (this.disposed || this.gameOver || this.paused || this.sourceTacticsWave16.action) return;
+    this.sourceTacticsWave16.beforeTurn();
+    for (const unit of [...this.heroes, ...this.enemies]) {
+      if (!unit.tacticsControl?.releasePending && unit.currentHp > 0) continue;
+      if (!unit.tacticsControl) continue;
+      delete unit.tacticsControl;
+      if (unit.currentHp > 0 && unit.state === 'hit' && !(unit.stateTimer > 0)) unit.state = 'idle';
+    }
     this.turnQueue = this.turnQueue.filter(t => this.isActiveCombatant(t.unit));
     if (this.turnQueue.length === 0) {
       this.rebuildTurnQueue();
@@ -508,6 +604,16 @@ export class EngineTactics {
     const next = this.turnQueue.shift();
     this.activeUnit = next.unit;
     this.activeUnitType = next.type;
+    this.actionPhase = 'move';
+    if (this.sourceTacticsWave16.skipControlledTurn(this.activeUnit)) return;
+    if(isBubbleActorImmobilizedWave17(this.activeUnit)){this.activeUnit.sourceBubbleCaptureWave17=advanceSourceBubbleCaptureWave17(this.activeUnit.sourceBubbleCaptureWave17,0,{targetTurnConsumed:true});if(isSourceKittenWave17(this.activeUnit))this.activeUnit.sourceKittenReleaseSecondsWave17=.5;this.movementBudget=0;this.movementSpent=0;this.endActiveTurn();return;}
+    if (this.isTacticsControlled(this.activeUnit)) {
+      this.activeUnit.tacticsControl.remainingTurns = 0;
+      this.activeUnit.tacticsControl.releasePending = true;
+      this.movementBudget = 0; this.movementSpent = 0;
+      this.endActiveTurn();
+      return;
+    }
     this.movementBudget = this.activeUnit.statusEffects?.glitched > 0 ? 1 : 2;
     this.movementSpent = 0;
     this.actionPhase = 'move';
@@ -522,7 +628,7 @@ export class EngineTactics {
       this.selectedActionExplicit = false;
       this.calculateMovementRange();
       if (this.autoBattle) {
-        this.scheduleTurn(() => this.runHeroAI(), 600);
+        this.scheduleTurn(() => { if (!this.isTacticsControlled(this.activeUnit)) this.runHeroAI(); }, 600);
       }
     } else {
       this.faceNearestOpponent(this.activeUnit, this.heroes);
@@ -534,7 +640,7 @@ export class EngineTactics {
         this.calculateMovementRange();
       } else {
         this.actionPhase = 'enemy_ai';
-        this.scheduleTurn(() => this.runEnemyAI(), 600);
+        this.scheduleTurn(() => { if (!this.isTacticsControlled(this.activeUnit)) this.runEnemyAI(); }, 600);
       }
     }
   }
@@ -547,9 +653,14 @@ export class EngineTactics {
   }
 
   getReachableCells(unit, range) {
-    if (!unit || !this.isInsideGrid(unit.gridX, unit.gridY) || !Number.isFinite(range) || range < 0) return [];
+    // Vertical route previews may request the full authored graph. Actual
+    // commands still spend the finite movement budget at confirmation.
+    const completeVerticalRoute = this.verticalTerrain && range === Number.POSITIVE_INFINITY;
+    if (!unit || !this.isInsideGrid(unit.gridX, unit.gridY) || (!Number.isFinite(range) && !completeVerticalRoute) || range < 0) return [];
     if (this.scarabEncounter && unit.scarabHull) return [{ x: unit.gridX, y: unit.gridY, cost: 0 }];
     if (this.rexEncounter && unit === this.rexEncounter.body) return [{ x: unit.gridX, y: unit.gridY, cost: 0 }];
+    if (this.isTacticsControlled(unit)) return [];
+    if (this.verticalTerrain) return this.verticalTerrain.reachable(unit, range);
     const visited = new Set([`${unit.gridX},${unit.gridY}`]);
     const queue = [{ x: unit.gridX, y: unit.gridY, dist: 0 }];
     const cells = [{ x: unit.gridX, y: unit.gridY, cost: 0 }];
@@ -583,8 +694,9 @@ export class EngineTactics {
     return cells;
   }
 
-  getTileMoveCost(c, r, unit = null) {
-    const tile = this.getTileAt(c, r);
+  getTileMoveCost(c, r, unit = null, surfaceId = null) {
+    const tile = this.getTileAt(c, r, surfaceId);
+    if (this.verticalTerrain) return tile ? this.verticalTerrain.moveCost(tile, unit) : Infinity;
     if (!tile) return 1;
     if (tile.type === 'high') return 2;
     if (tile.type === 'heavyCover') return 2;
@@ -597,6 +709,18 @@ export class EngineTactics {
   }
 
   calculateAttackRange() {
+    if (this.sourceTacticsWave16.owns(this.activeUnit, this.selectedAction) && this.selectedAction) {
+      this.attackRange = this.sourceTacticsWave16.actors.filter(unit => this.sourceTacticsWave16.resolution(this.activeUnit, unit, this.selectedAction).candidates.length)
+        .map(unit => ({ x: unit.gridX, y: unit.gridY, surfaceId: unit.surfaceId, profile: this.getAttackProfile(this.activeUnit, this.selectedAction) }));
+      return;
+    }
+    if (this.activeUnit && this.selectedAction && isValHealingBurstProfile(this.getAttackProfile(this.activeUnit, this.selectedAction))) {
+      const unit = this.activeUnit, context = this.getValHealingResolution(unit, unit, this.selectedAction, this.activeUnitType);
+      const units = context.candidates.length ? [unit, ...context.candidates.map(entry => entry.unit)] : [];
+      this.attackRange = [...new Set(units)].map(target => ({ x: target.gridX, y: target.gridY, surfaceId: target.surfaceId, profile: context.profile }));
+      return;
+    }
+    if (this.verticalTerrain) return this.verticalTerrain.attackRange();
     const unit = this.activeUnit;
     this.attackRange = [];
     if (!this.selectedAction || !this.isActiveCombatant(unit)) return;
@@ -609,6 +733,7 @@ export class EngineTactics {
     }
 
     const profile = this.getAttackProfile(unit, this.selectedAction);
+    if(!canUseOkarunAllOutWave17(unit,profile))return;
     const range = profile.range;
     if (this.selectedAction === 'defense') {
       this.attackRange.push({ x: unit.gridX, y: unit.gridY });
@@ -631,9 +756,32 @@ export class EngineTactics {
     }
   }
 
+  getStableSourceActionDefinitionWave16(unit, actionType, definition) {
+    if (!definition || !unit) return definition;
+    const actor = unit._tacticsSourceUnit || unit, slot = actionType === 'enemy' ? 'simple' : actionType;
+    const raw = actor[slot], content = JSON.stringify(definition);
+    const definitions = this.sourceActionDefinitionsWave16.get(actor) || new Map();
+    const cached = definitions.get(actionType);
+    if (cached?.raw === raw && cached.content === content) return cached.definition;
+    definitions.set(actionType, { raw, content, definition });
+    this.sourceActionDefinitionsWave16.set(actor, definitions);
+    return definition;
+  }
+
   getActionDefinition(unit, actionType) {
-    if (!unit || actionType === 'defense') return null;
+    const source = this.sourceTacticsWave16.profile(unit, actionType);
+    if (source) return this.getStableSourceActionDefinitionWave16(unit, actionType, source.sourceAbility);
     if (this.rexEncounter && actionType === 'rex_stinger' && this.heroes.some(hero => hero === unit || hero === unit._tacticsSourceUnit)) return REX_STINGER_ACTION;
+    if (this.verticalTerrain) return this.getStableSourceActionDefinitionWave16(unit, actionType, this.verticalTerrain.definition(unit, actionType));
+    if (!unit) return null;
+    const authored = resolveCombatAbility(unit, actionType === 'enemy' ? 'simple' : actionType);
+    if (isMaskedFeralSourceLoadoutProfile(authored)) {
+      return this.getStableSourceActionDefinitionWave16(unit, actionType, authored.sourceAbility);
+    }
+    if (actionType === 'defense') return null;
+    if (authored?.delivery === 'radial' || isTacticsPhaselockProfile(authored) || isValHealingBurstProfile(authored)) {
+      return this.getStableSourceActionDefinitionWave16(unit, actionType, authored.sourceAbility);
+    }
     return actionType === 'enemy' ? unit.simple || null : unit[actionType] || null;
   }
 
@@ -642,8 +790,18 @@ export class EngineTactics {
    * one contract used by range, preview, player input and AI.
    */
   getAttackProfile(unit = this.activeUnit, actionType = this.selectedAction || 'simple') {
+    const source = this.sourceTacticsWave16.profile(unit, actionType);
+    if (source) return this.verticalTerrain ? this.verticalTerrain.attackProfile(unit, actionType)
+      : { ...source, ...unit?.tacticsAttacks?.[actionType], ...source.sourceAbility?.tactics };
     const support = getTacticsSupportProfile(unit, actionType);
     if (support) return support;
+    if (this.verticalTerrain) return this.verticalTerrain.attackProfile(unit, actionType);
+    const loadoutDefense = actionType === 'defense' && resolveCombatAbility(unit, 'defense');
+    if (isMaskedFeralSourceLoadoutProfile(loadoutDefense)) {
+      return { ...loadoutDefense, actionType, delivery: 'self', range: 0, minRange: 0, areaRadius: 0,
+        axes: 1, directions: 4, pierceUnits: false, pierceObstacles: false,
+        blocksOnUnits: false, requiresLineOfSight: false, maxTargets: 1 };
+    }
     if (!unit || actionType === 'defense') {
       return {
         actionType,
@@ -662,6 +820,20 @@ export class EngineTactics {
       };
     }
 
+    const authoredControl = resolveCombatAbility(unit, actionType === 'enemy' ? 'simple' : actionType);
+    if(isOkarunAllOutProfileWave17(authoredControl)||isJadeGyrodiskProfileWave17(authoredControl)||isSourceBubbleCaptureProfileWave17(authoredControl)||isJadeInformationProfileWave17(authoredControl)||isMediGunProfileWave17(authoredControl)||isMelodyWave17(unit)){return {...authoredControl,actionType,range:Math.min(8,Math.max(1,Math.ceil((authoredControl.range||140)/140))),minRange:0,areaRadius:0,axes:1,directions:4,maxTargets:1,pierceUnits:false,pierceObstacles:false,blocksOnUnits:false,requiresLineOfSight:true};}
+    if (isValHealingBurstProfile(authoredControl)) {
+      return { ...authoredControl, actionType, range: Math.min(8, Math.max(1, Math.ceil(authoredControl.range / 140))),
+        minRange: 0, areaRadius: 0, axes: 1, directions: 8, maxTargets: 8,
+        pierceUnits: true, pierceObstacles: false, pierceTerrain: false, blocksOnUnits: false, requiresLineOfSight: true };
+    }
+    if (isTacticsPhaselockProfile(authoredControl)) {
+      return { ...authoredControl, actionType, delivery: 'control', shape: 'single', targetSide: 'enemy',
+        range: Math.min(8, Math.max(1, Math.ceil((authoredControl.range || 480) / 140))), minRange: 1,
+        areaRadius: 0, axes: 1, directions: 8, maxTargets: 1, multiplier: 0,
+        pierceUnits: false, pierceObstacles: false, pierceTerrain: false, blocksOnUnits: false,
+        requiresLineOfSight: true, controlTurns: 1 };
+    }
     const action = this.getActionDefinition(unit, actionType) || {};
     const profileSources = [
       unit.tacticsAttacks?.[actionType],
@@ -690,7 +862,7 @@ export class EngineTactics {
     const inferredRanged = explicit.ranged === true
       || explicit.delivery === 'ranged'
       || (!explicitMelee && ATTACK_TYPE_RANGED.test(attackText));
-    const delivery = explicitMelee ? 'melee' : inferredRanged ? 'ranged' : actionType === 'simple' ? 'melee' : 'ranged';
+    const delivery = explicit.delivery === 'radial' ? 'radial' : explicitMelee ? 'melee' : inferredRanged ? 'ranged' : actionType === 'simple' ? 'melee' : 'ranged';
 
     let shape = explicit.shape
       || explicit.pattern
@@ -716,6 +888,7 @@ export class EngineTactics {
       ray: 'directional'
     };
     shape = shapeAliases[String(shape).toLowerCase()] || shape;
+    if (delivery === 'radial') shape = 'radial';
 
     const role = actionType === 'enemy' ? this.getEnemyTacticsRole(unit) : null;
     const fallbackRange = actionType === 'enemy'
@@ -729,11 +902,15 @@ export class EngineTactics {
             : 1;
     const explicitRange = explicit.range ?? action.tacticsRange ?? action.range;
     let range = Math.max(0, Number.isFinite(Number(explicitRange)) ? Number(explicitRange) : fallbackRange);
-    const areaRadius = Math.max(
+    let areaRadius = Math.max(
       0,
       Number(explicit.areaRadius ?? explicit.radius ?? (shape === 'area' || shape === 'radial' ? 1 : 0)) || 0
     );
     if (shape === 'radial' && explicitRange === undefined) range = Math.max(1, areaRadius);
+    if (delivery === 'radial') {
+      range = Math.min(8, Math.max(1, Math.ceil(range / 140)));
+      areaRadius = Math.min(range, Math.max(1, Math.ceil(areaRadius / 140)));
+    }
 
     const powerful = !!(explicit.powerful ?? action.powerful);
     const inferredPierce = /pierc|penetrat|impale/i.test(attackText)
@@ -796,14 +973,20 @@ export class EngineTactics {
   }
 
   getAttackDistance(from, to, profile) {
+    if (this.verticalTerrain) return this.verticalTerrain.attackDistance(from, to, profile);
     const dx = Math.abs((to.gridX ?? to.x) - (from.gridX ?? from.x));
     const dy = Math.abs((to.gridY ?? to.y) - (from.gridY ?? from.y));
+    if (profile.delivery === 'radial' || isValHealingBurstProfile(profile)) return Math.hypot(dx, dy);
     return ['line', 'directional', 'cone', 'multiAxis'].includes(profile.shape)
       ? Math.max(dx, dy)
       : dx + dy;
   }
 
   isCellInAttackPattern(from, to, profile) {
+    if (this.verticalTerrain && (to.gridX ?? to.x) === (from.gridX ?? from.x)
+      && (to.gridY ?? to.y) === (from.gridY ?? from.y) && to.surfaceId !== from.surfaceId) {
+      return profile.delivery !== 'melee';
+    }
     const dx = (to.gridX ?? to.x) - (from.gridX ?? from.x);
     const dy = (to.gridY ?? to.y) - (from.gridY ?? from.y);
     if (dx === 0 && dy === 0) return profile.minRange === 0;
@@ -819,10 +1002,15 @@ export class EngineTactics {
    * minimum-range or unit-blocking rules used by player attacks.
    */
   canAttackCell(from, to, actionTypeOrProfile = 'simple') {
-    if (!from || !to || !this.isInsideGrid(from.gridX ?? from.x, from.gridY ?? from.y) || !this.isInsideGrid(to.gridX ?? to.x, to.gridY ?? to.y)) return false;
+    if (!from || !to || this.isTacticsControlled(from) || !this.isInsideGrid(from.gridX ?? from.x, from.gridY ?? from.y) || !this.isInsideGrid(to.gridX ?? to.x, to.gridY ?? to.y)) return false;
     const profile = typeof actionTypeOrProfile === 'object'
       ? actionTypeOrProfile
       : this.getAttackProfile(from, actionTypeOrProfile);
+    if(!canUseOkarunAllOutWave17(from,profile))return false;
+    if(isMelodyWave17(from)&&profile.sourceGoldenLuteWave17===true&&!this.getSourceGoldenLuteMoveDestinationWave17(from,to))return false;
+    if (isTacticsPhaselockProfile(profile) && (!(from.currentHp > 0)
+      || to.currentHp !== undefined && !this.isTacticsControlTargetEligible(to))) return false;
+    if (isSourceControlProfileWave16(profile) && to.currentHp !== undefined && !isSourceControlTargetEligibleWave16(profile, to)) return false;
     const distance = this.getAttackDistance(from, to, profile);
     return distance >= profile.minRange
       && distance <= profile.range
@@ -836,6 +1024,7 @@ export class EngineTactics {
    * instead of testing only the victim's own cell.
    */
   getAttackAnchorForTarget(attacker, target, actionType = 'simple', attackerType = 'hero') {
+    if (this.verticalTerrain) return this.verticalTerrain.anchorFor(attacker, target, actionType, attackerType);
     if (!attacker || !target) return null;
     const targetX = target.gridX ?? target.x;
     const targetY = target.gridY ?? target.y;
@@ -862,6 +1051,17 @@ export class EngineTactics {
   }
 
   getActionBaseDamage(attacker, actionType) {
+    if (this.sourceTacticsWave16.owns(attacker, actionType) || this.verticalTerrain) {
+      const profile = this.getAttackProfile(attacker, actionType);
+      return profile.effect === 'damage' ? (attacker.stats?.atk ?? attacker.atk ?? 0) * profile.multiplier : 0;
+    }
+    const authored = resolveCombatAbility(attacker, actionType === 'enemy' ? 'simple' : actionType);
+    if (isMaskedFeralSourceLoadoutProfile(authored)) {
+      return authored.effect === 'damage' ? (attacker.stats?.atk ?? attacker.atk ?? 0) * authored.multiplier : 0;
+    }
+    if (isValHealingBurstProfile(authored)) return 0;
+    if (isTacticsPhaselockProfile(authored)) return 0;
+    if (authored?.delivery === 'radial') return authored.effect === 'damage' ? (attacker.atk || 10) * authored.multiplier : 0;
     if (!attacker) return 0;
     if (this.rexEncounter && actionType === 'rex_stinger') return 140 + (attacker.stats?.atk ?? 0);
     const attack = attacker.stats?.atk ?? attacker.atk ?? 0;
@@ -871,6 +1071,12 @@ export class EngineTactics {
   }
 
   selectAction(actionType) {
+    if (actionType === 'release-possession' && !this.paused && this.sourceTacticsWave16.proxy) { this.endActiveTurn(); return true; }
+    if (this.sourceTacticsWave16.proxy?.body === this.activeUnit && !['attack', 'basic', 'simple'].includes(actionType)) return false;
+    if (this.sourceTacticsWave16.action || this.paused && this.sourceTacticsWave16.owns(this.activeUnit)) return false;
+    if (this.isTacticsControlled(this.activeUnit)) return false;
+    if (this.verticalTerrain && (this.paused || this.actionPhase === 'moving')) return false;
+    if (this.verticalTerrain && (!this.activeUnit || this.activeUnit.currentHp <= 0)) return false;
     if (this.sourceScene && !['guard','defense'].includes(actionType)) return false;
     if (actionType === 'rex_stinger') return this.selectRexStingerTarget();
     const isHumanTurn = this.activeUnitType === 'hero'
@@ -940,6 +1146,7 @@ export class EngineTactics {
   }
 
   getTerrainDamageModifier(attacker, defender) {
+    if (this.verticalTerrain) return this.verticalTerrain.heightModifier(attacker, defender);
     const attackerTile = this.getTileAt(attacker?.gridX, attacker?.gridY);
     const defenderTile = this.getTileAt(defender?.gridX, defender?.gridY);
     let multiplier = 1;
@@ -986,6 +1193,7 @@ export class EngineTactics {
 
   hasLineOfSight(from, to, actionType = 'simple') {
     if (!from || !to || !this.isInsideGrid(from.gridX, from.gridY) || !this.isInsideGrid(to.gridX, to.gridY)) return false;
+    if (this.verticalTerrain) return this.verticalTerrain.lineOfSight(from, to, actionType);
     const sx = from.gridX;
     const sy = from.gridY;
     const tx = to.gridX;
@@ -1024,6 +1232,7 @@ export class EngineTactics {
   }
 
   getCoverReduction(attacker, defender, actionType = 'simple') {
+    if (this.verticalTerrain) return this.verticalTerrain.coverReduction(attacker, defender, actionType);
     if (!attacker || !defender || defender.type === 'barrier' || defender.type === 'barrel') return 0;
     if (attacker.gridX === undefined || defender.gridX === undefined) return 0;
     if (actionType === 'special') return 0.15;
@@ -1045,17 +1254,28 @@ export class EngineTactics {
     return Math.max(adjacentBarriers.length > 0 ? 0.35 : 0, tileCover, heightCover);
   }
 
+  applySourceAmbientDamageWave16(unit, amount, { floor = 0, kind = 'status' } = {}) {
+    if (this.paused || this.disposed || this.gameOver || !(unit?.currentHp > 0)) return 0;
+    const damage = Math.min(Math.max(0, unit.currentHp - floor), Math.max(0, Math.round(amount)));
+    if (!(damage > 0)) return 0;
+    const hp = unit.currentHp;
+    if (this.applyEncounterDamage(unit, damage, { kind, silent: true })) return Math.max(0, hp - unit.currentHp);
+    const ambient = { id: `tactics-ambient:${kind}`, battleId: `tactics-ambient:${kind}`, currentHp: 1, gridX: unit.gridX, gridY: unit.gridY };
+    if (this.sourceTacticsWave16.intercept(unit, ambient, damage, { sourceDeliveryWave16: 'status' })) return 0;
+    unit.currentHp = Math.max(floor, unit.currentHp - damage);
+    if (unit.currentHp < hp) noteSourceDamageWave16(unit);
+    if (hp > 0 && unit.currentHp <= 0) { unit.state = 'dead'; this.invalidateActorActions(unit); }
+    return hp - unit.currentHp;
+  }
+
   applyStartTileEffect(unit) {
     if (!unit || unit.currentHp <= 0) return;
     if (this.scarabEncounter && this.heroes.includes(unit)) this.updateTacticsObjective();
-    const tile = this.getTileAt(unit.gridX, unit.gridY);
+    const tile = this.getTileAt(unit.gridX, unit.gridY, unit.surfaceId);
     if (!tile) return;
-    const { x: px, y: py } = this.gridToScreen(unit.gridX, unit.gridY);
+    const { x: px, y: py } = this.gridToScreen(unit.gridX, unit.gridY, true, unit.surfaceId);
     if (tile.type === 'hazard' && !this.hazardsDisabled) {
-      if (!this.applyEncounterDamage(unit, 6, { kind: 'tile-hazard', silent: true })) {
-        unit.currentHp = Math.max(unit.isBoss ? 1 : 0, unit.currentHp - 6);
-      }
-      if (unit.currentHp <= 0) { unit.state = 'dead'; this.invalidateActorActions(unit); }
+      this.applySourceAmbientDamageWave16(unit, 6, { floor: unit.isBoss ? 1 : 0, kind: 'tile-hazard' });
       this.particles.add(px, py - 18, 0, -1, '#ff5b5b', 10, 40, 'text', 'DANGER');
     }
     if (tile.type === 'heal' && this.heroes.includes(unit)) {
@@ -1063,7 +1283,7 @@ export class EngineTactics {
       if (gained > 0) this.particles.add(px, py - 18, 0, -1, '#2ecc71', 10, 40, 'text', `+${gained} HP`);
     }
     if (tile.type === 'portalSpawn' && this.heroes.includes(unit)) {
-      const key = `${tile.x},${tile.y}`;
+      const key = this.verticalTerrain ? tile.id : `${tile.x},${tile.y}`;
       if (!this.sealedPortalKeys.has(key)) {
         this.sealedPortalKeys.add(key);
         this.objectiveEvents++;
@@ -1072,7 +1292,7 @@ export class EngineTactics {
       }
     }
     if (tile.type === 'artifact' && this.heroes.includes(unit) && this.objective === 'artifact') {
-      const key = `${tile.x},${tile.y}`;
+      const key = this.verticalTerrain ? tile.id : `${tile.x},${tile.y}`;
       if (!this.collectedArtifactKeys.has(key)) {
         this.collectedArtifactKeys.add(key);
         this.objectiveEvents++;
@@ -1096,7 +1316,8 @@ export class EngineTactics {
   }
 
   getDamagePreview(attacker, defender, actionType = 'simple') {
-    if (getTacticsSupportProfile(attacker, actionType)) {
+    if (hasStockUberProtectionWave17(defender, [...this.heroes, ...this.enemies], (a, b) => this.heroes.includes(a) === this.heroes.includes(b))) return { damage: 0, min: 0, max: 0, cover: 0, defense: 0, invulnerable: true };
+    if (!this.sourceTacticsWave16.owns(attacker, actionType) && getTacticsSupportProfile(attacker, actionType)) {
       const entry = resolveTacticsSupport(this, attacker, actionType, defender).find(item => item.unit === defender);
       return { damage: 0, cover: 0, defense: 0, effect: entry?.effect, healing: entry?.amount || 0, cleanses: entry?.cleanses || [] };
     }
@@ -1121,6 +1342,7 @@ export class EngineTactics {
   }
 
   getEnemyThreatMap() {
+    if (this.verticalTerrain) return this.verticalTerrain.threats();
     const threatMap = new Map();
     this.enemyThreatCells = new Map();
     this.enemies.forEach(enemy => {
@@ -1167,7 +1389,8 @@ export class EngineTactics {
     };
   }
 
-  getCellPolygon(gridX, gridY, inset = 0) {
+  getCellPolygon(gridX, gridY, inset = 0, surfaceId = null) {
+    if (this.verticalTerrain) return this.verticalTerrain.polygon(gridX, gridY, inset, surfaceId);
     const points = [
       this.getPerspectivePoint(gridX, gridY),
       this.getPerspectivePoint(gridX + 1, gridY),
@@ -1186,8 +1409,8 @@ export class EngineTactics {
     }));
   }
 
-  getCellBounds(gridX, gridY, inset = 0) {
-    const polygon = this.getCellPolygon(gridX, gridY, inset);
+  getCellBounds(gridX, gridY, inset = 0, surfaceId = null) {
+    const polygon = this.getCellPolygon(gridX, gridY, inset, surfaceId);
     const xs = polygon.map(point => point.x);
     const ys = polygon.map(point => point.y);
     return {
@@ -1207,8 +1430,9 @@ export class EngineTactics {
     ctx.closePath();
   }
 
-  traceCellPath(ctx, gridX, gridY, inset = 0) {
-    this.tracePolygonPath(ctx, this.getCellPolygon(gridX, gridY, inset));
+  traceCellPath(ctx, gridX, gridY, inset = 0, surfaceId = null) {
+    const polygon = this.getCellPolygon(gridX, gridY, inset, surfaceId);
+    if (polygon.length) this.tracePolygonPath(ctx, polygon);
   }
 
   getBoardPolygon() {
@@ -1221,7 +1445,9 @@ export class EngineTactics {
   }
 
   getBoardBounds() {
-    const polygon = this.getBoardPolygon();
+    const polygon = this.verticalTerrain
+      ? this.terrain.surfaces.flatMap(surface => this.verticalTerrain.polygon(surface.x, surface.y, 0, surface.id))
+      : this.getBoardPolygon();
     const xs = polygon.map(point => point.x);
     const ys = polygon.map(point => point.y);
     return {
@@ -1234,7 +1460,9 @@ export class EngineTactics {
     };
   }
 
-  gridToScreen(gridX, gridY, centered = true) {
+  gridToScreen(gridX, gridY, centered = true, surfaceId = null) {
+    if (this.verticalTerrain) return this.verticalTerrain.position(gridX, gridY,
+      typeof centered === 'string' ? centered : surfaceId, typeof centered === 'string' ? true : centered);
     return this.getPerspectivePoint(
       gridX + (centered ? 0.5 : 0),
       gridY + (centered ? 0.5 : 0)
@@ -1242,6 +1470,7 @@ export class EngineTactics {
   }
 
   screenToGrid(screenX, screenY) {
+    if (this.verticalTerrain) return this.verticalTerrain.pick(screenX, screenY);
     const rowCoordinate = (screenY - this.gridStartY) / this.cellH;
     const boardTopWidth = this.cols * this.cellW;
     const scale = this.getPerspectiveScaleAtRow(rowCoordinate);
@@ -1253,13 +1482,15 @@ export class EngineTactics {
     };
   }
 
-  getUnitScreenPosition(gridX, gridY) {
+  getUnitScreenPosition(gridX, gridY, surfaceId = null) {
+    if (this.verticalTerrain) return this.verticalTerrain.position(gridX, gridY, surfaceId, true);
     return this.getPerspectivePoint(gridX + 0.5, gridY + 0.78);
   }
 
   getUnitRenderScale(gridY) {
     const depth = Math.max(0, Math.min(1, (gridY + 0.5) / Math.max(1, this.rows)));
-    return this.cameraZoom * (0.82 + depth * 0.22);
+    const density = this.sourceTacticsSector ? Math.max(0.64, Math.min(1, this.baseCellH / 34)) : 1;
+    return this.cameraZoom * (0.82 + depth * 0.22) * density;
   }
 
   getCameraState() {
@@ -1268,6 +1499,29 @@ export class EngineTactics {
       panX: this.gridStartX - this.baseGridStartX,
       panY: this.gridStartY - this.baseGridStartY
     };
+  }
+
+  getTerrainViewState() {
+    return this.verticalTerrain?.viewState() || { vertical: false };
+  }
+
+  drawDedicatedEnvironment(ctx, animTime, reducedMotion = false) {
+    return drawTacticsEnvironment(ctx, {
+      battlefield: this.battlefield, width: this.width, height: this.height,
+      universe: this.stage.universe, forceBaseArena: this.stage.forceBaseArena,
+      dlcSuppressedArena: this.stage.dlcSuppressedArena,
+      animTime, reducedMotion, camera: this.getCameraState()
+    });
+  }
+
+  selectTerrainSurface(id) { return this.verticalTerrain?.select(id) || false; }
+  cycleSelectedSurface(direction) { return this.verticalTerrain?.cycleSurface(direction) || false; }
+  setTerrainLevel(level) { return this.verticalTerrain?.setLevel(level) || false; }
+  cycleTerrainLevel(direction) { return this.verticalTerrain?.cycleLevel(direction) || false; }
+  isTerrainSurfaceVisible(id) { return this.verticalTerrain ? this.verticalTerrain.isVisible(id) : true; }
+  handleSurfaceClick(id) {
+    const surface = this.verticalTerrain?.surface(id);
+    return surface ? this.handleCellClick(surface.x, surface.y, surface.id) : { handled: false, reason: 'unknown-surface' };
   }
 
   clampCamera() {
@@ -1282,12 +1536,18 @@ export class EngineTactics {
 
   syncActorsToCamera() {
     [...this.heroes, ...this.enemies].forEach(unit => {
-      const screen = this.getUnitScreenPosition(unit.gridX, unit.gridY);
+      const rendered = this.verticalTerrain && unit.terrainRenderPosition;
+      const screen = rendered
+        ? this.verticalTerrain.project(rendered.x + 0.5, rendered.y + 0.5, rendered.z)
+        : this.getUnitScreenPosition(unit.gridX, unit.gridY, unit.surfaceId);
       unit.x = screen.x;
       unit.y = screen.y;
     });
     if (this.escortUnit) {
-      const screen = this.getUnitScreenPosition(this.escortUnit.gridX, this.escortUnit.gridY);
+      const rendered = this.verticalTerrain && this.escortUnit.terrainRenderPosition;
+      const screen = rendered
+        ? this.verticalTerrain.project(rendered.x + 0.5, rendered.y + 0.5, rendered.z)
+        : this.getUnitScreenPosition(this.escortUnit.gridX, this.escortUnit.gridY, this.escortUnit.surfaceId);
       this.escortUnit.x = screen.x;
       this.escortUnit.y = screen.y;
     }
@@ -1303,6 +1563,7 @@ export class EngineTactics {
   }
 
   zoomCameraAt(factor, anchorX = this.width / 2, anchorY = this.height / 2) {
+    if (this.verticalTerrain) return this.verticalTerrain.zoomAt(factor, anchorX, anchorY);
     if (!Number.isFinite(factor) || factor <= 0) return this.getCameraState();
     const previousCellW = this.cellW;
     const previousCellH = this.cellH;
@@ -1346,15 +1607,18 @@ export class EngineTactics {
     return Number.isInteger(c) && Number.isInteger(r) && c >= 0 && c < this.cols && r >= 0 && r < this.rows;
   }
 
-  getTileAt(c, r) {
+  getTileAt(c, r, surfaceId = null) {
+    if (this.verticalTerrain) return this.verticalTerrain.surface(surfaceId || { x: c, y: r });
     return this.tiles.find(tile => tile.x === c && tile.y === r) || null;
   }
 
-  isBlockedTile(c, r) {
+  isBlockedTile(c, r, surfaceId = null) {
+    if (this.verticalTerrain) return !this.getTileAt(c, r, surfaceId)?.walkable;
     return this.getTileAt(c, r)?.type === 'blocked';
   }
 
-  unitOccupiesCell(unit, c, r) {
+  unitOccupiesCell(unit, c, r, surfaceId = null) {
+    if (this.verticalTerrain) return this.verticalTerrain.unitOccupies(unit, c, r, surfaceId);
     if (!unit || unit.currentHp <= 0) return false;
     const footprint = unit.tacticsFootprint;
     const width = Math.max(1, Math.round(footprint?.width || 1));
@@ -1382,7 +1646,8 @@ export class EngineTactics {
     return true;
   }
 
-  isCellOccupied(c, r, ignoreUnit) {
+  isCellOccupied(c, r, ignoreUnit, surfaceId = null) {
+    if (this.verticalTerrain) return this.verticalTerrain.occupied(c, r, ignoreUnit, surfaceId);
     const heroOccupies = this.heroes.some(h => h !== ignoreUnit && this.unitOccupiesCell(h, c, r));
     const enemyOccupies = this.enemies.some(e => e !== ignoreUnit && this.unitOccupiesCell(e, c, r));
     const obstacleOccupies = this.obstacles.some(o => o.hp > 0 && o.gridX === c && o.gridY === r);
@@ -1394,6 +1659,7 @@ export class EngineTactics {
   pushUnitHorizontally(unit, distance) {
     if (this.scarabEncounter && unit.scarabHull) return;
     if (this.rexEncounter && unit === this.rexEncounter.body) return;
+    if (this.verticalTerrain) return this.verticalTerrain.push(unit, distance);
     const direction = Math.sign(distance);
     // Forced movement preserves heading and stops at the first obstruction,
     // including every occupied cell of a large boss footprint.
@@ -1411,7 +1677,8 @@ export class EngineTactics {
     }
   }
 
-  getUnitAtCell(c, r) {
+  getUnitAtCell(c, r, surfaceId = null) {
+    if (this.verticalTerrain) return this.verticalTerrain.unitAt(c, r, surfaceId);
     const hero = this.heroes.find(h => this.unitOccupiesCell(h, c, r));
     if (hero) return { unit: hero, type: 'hero' };
     const enemy = this.enemies.find(e => this.unitOccupiesCell(e, c, r));
@@ -1428,6 +1695,7 @@ export class EngineTactics {
   }
 
   getAttackImpactCells(attacker, target, actionType = this.selectedAction) {
+    if (this.verticalTerrain) return this.verticalTerrain.impactCells(attacker, target, actionType);
     const profile = this.getAttackProfile(attacker, actionType);
     const targetX = target.gridX ?? target.x;
     const targetY = target.gridY ?? target.y;
@@ -1479,7 +1747,9 @@ export class EngineTactics {
     } else if (profile.shape === 'radial') {
       for (let y = attacker.gridY - profile.areaRadius; y <= attacker.gridY + profile.areaRadius; y++) {
         for (let x = attacker.gridX - profile.areaRadius; x <= attacker.gridX + profile.areaRadius; x++) {
-          if (x !== attacker.gridX || y !== attacker.gridY) append(x, y);
+          if ((x !== attacker.gridX || y !== attacker.gridY)
+            && (profile.delivery !== 'radial' || (Math.hypot(x - attacker.gridX, y - attacker.gridY) <= Math.min(profile.areaRadius, profile.range)
+              && this.hasLineOfSight(attacker, { gridX: x, gridY: y }, profile)))) append(x, y);
         }
       }
     } else if (['line', 'directional', 'cone', 'multiAxis'].includes(profile.shape)) {
@@ -1538,8 +1808,12 @@ export class EngineTactics {
   }
 
   getAttackResolutionContext(attacker, target, actionType, attackerType = this.activeUnitType) {
+    if (this.sourceTacticsWave16.owns(attacker, actionType)) return this.sourceTacticsWave16.resolution(attacker, target, actionType);
+    if (isValHealingBurstProfile(this.getAttackProfile(attacker, actionType))) return this.getValHealingResolution(attacker, target, actionType, attackerType);
+    if (this.verticalTerrain) return this.verticalTerrain.resolution(attacker, target, actionType, attackerType);
     const profile = this.getAttackProfile(attacker, actionType);
-    const validTypes = this.getValidAttackTargetTypes(attackerType);
+    const validTypes = isMediGunProfileWave17(profile)?(attackerType==='enemy'?['enemy']:['hero']):isTacticsPhaselockProfile(profile)
+      ? (attackerType === 'enemy' ? ['hero'] : ['enemy']) : this.getValidAttackTargetTypes(attackerType);
     const seen = new Set();
     const targetX = target.gridX ?? target.x;
     const targetY = target.gridY ?? target.y;
@@ -1579,14 +1853,17 @@ export class EngineTactics {
   }
 
   getAttackTargets(attacker, target, actionType, attackerType = this.activeUnitType) {
-    if (getTacticsSupportProfile(attacker, actionType)) return resolveTacticsSupport(this, attacker, actionType, target);
+    if (!this.sourceTacticsWave16.owns(attacker, actionType) && getTacticsSupportProfile(attacker, actionType)) return resolveTacticsSupport(this, attacker, actionType, target);
     const context = this.getAttackResolutionContext(attacker, target, actionType, attackerType);
     return context.candidates
+      .filter(entry=>!context.profile.excludeSelf||entry.unit!==attacker)
+      .filter(entry => (!isTacticsPhaselockProfile(context.profile) || this.isTacticsControlTargetEligible(entry.unit))&&(!isSourceBubbleCaptureProfileWave17(context.profile)||isSourceBubbleCaptureTargetEligibleWave17(context.profile,entry.unit)))
       .slice(0, context.profile.maxTargets)
       .map(entry => ({ unit: entry.unit, type: entry.type, cell: entry.cell }));
   }
 
   getAttackThreatCellsForAnchor(attacker, target, actionType = 'enemy', attackerType = 'enemy') {
+    if (this.verticalTerrain) return this.verticalTerrain.threatCells(attacker, target, actionType, attackerType);
     const context = this.getAttackResolutionContext(attacker, target, actionType, attackerType);
     if (!Number.isFinite(context.profile.maxTargets)) return context.impactCells;
 
@@ -1622,8 +1899,111 @@ export class EngineTactics {
     });
   }
 
+  clearSourceGyrodiskActionsWave17() {
+    for (const action of this.sourceGyrodiskActionsWave17 || []) {
+      action.cancelled = true;
+      if (action.actor.tacticsGyrodiskActionWave17 === action) action.actor.tacticsGyrodiskActionWave17 = null;
+    }
+    this.sourceGyrodiskActionsWave17 = [];
+  }
+
+  beginSourceGyrodiskActionWave17(actor, target, slot, profile = this.getAttackProfile(actor, slot), side = this.activeUnitType) {
+    const identity = resolveCombatAbility(actor, slot);
+    if (!isJadeGyrodiskProfileWave17(identity)) return null;
+    if (this.disposed || this.paused || this.gameOver || !this.isActiveCombatant(actor)
+      || this.activeUnit !== actor || this.isTacticsControlled(actor) || actor.tacticsGyrodiskActionWave17) return [];
+    const targets = this.getAttackTargets(actor, target, slot, side).filter(entry => this.canAttackCell(actor, entry.unit, profile));
+    if (!targets.length) return [];
+    faceUnitToward(actor, target);
+    const action = { actor, identity, profile, slot,
+      commitment: this.captureSourceActionCommitmentWave16(actor, slot, targets),
+      damageVersion: actor.sourceDamageVersionWave16 || 0, targets: targets.map(entry => entry.unit),
+      elapsed: 0, duration: identity.duration, hitAt: identity.hitAt, facing: actor.facing, released: false };
+    actor.tacticsGyrodiskActionWave17 = action;
+    actor.state = 'attack'; actor.stateTimer = Math.ceil(action.duration * 60);
+    (this.sourceGyrodiskActionsWave17 ||= []).push(action);
+    return targets;
+  }
+
+  advanceSourceGyrodiskActionsWave17() {
+    if (this.disposed || this.paused || this.gameOver) return;
+    const actors = [...this.heroes, ...this.enemies], finished = [];
+    for (const action of this.sourceGyrodiskActionsWave17 || []) {
+      const actor = action.actor;
+      action.elapsed += 1 / 60;
+      if (!action.commitment.canResolve() || !actors.includes(actor) || actor.currentHp <= 0
+        || (actor.sourceDamageVersionWave16 || 0) !== action.damageVersion) {
+        action.cancelled = true; action.elapsed = action.duration;
+      }
+      if (!action.cancelled && !action.released && action.elapsed + 1e-9 >= action.hitAt) {
+        action.released = true;
+        const origin = projectJadeGyrodiskOriginWave17(actor, action,
+          (this.heroes.includes(actor) ? 72 : 68) * this.getUnitRenderScale(actor.terrainRenderPosition?.y ?? actor.gridY));
+        actor.sourceGyrodiskLastReleaseWave17 = origin;
+        for (const target of action.targets) {
+          if (!origin || !action.commitment.accepts(target) || !actors.includes(target) || target.currentHp <= 0
+            || !this.canAttackCell(actor, target, action.profile)) continue;
+          const dx = target.x - origin.x, dy = target.y - 20 - origin.y, length = Math.max(1, Math.hypot(dx, dy));
+          this.particles.add(origin.x, origin.y, dx / length * 8, dy / length * 8, '#b6e9dc', 5, Math.max(1, Math.ceil(length / 8)), 'circle');
+          this.applyDamage(actor, target, (actor.stats?.atk || actor.atk || 8) * action.profile.multiplier, null, { actionType: action.slot });
+        }
+      }
+      if (action.elapsed + 1e-9 >= action.duration) {
+        if (actor.tacticsGyrodiskActionWave17 === action) actor.tacticsGyrodiskActionWave17 = null;
+        if (actor.currentHp > 0 && !this.isTacticsControlled(actor)) actor.state = 'idle';
+        finished.push(actor);
+      }
+    }
+    this.sourceGyrodiskActionsWave17 = (this.sourceGyrodiskActionsWave17 || []).filter(action => action.elapsed + 1e-9 < action.duration);
+    if (finished.includes(this.activeUnit)) this.endActiveTurn();
+  }
+
+  getSourceGoldenLuteMoveDestinationWave17(actor,target) {
+    if(!isMelodyWave17(actor)||this.isTacticsControlled(actor)||actor.terrainMotion)return null;
+    const tx=target.gridX??target.x,ty=target.gridY??target.y;
+    return this.getReachableCells(actor,1).filter(c=>Math.abs(c.x-actor.gridX)+Math.abs(c.y-actor.gridY)===1&&(c.z??actor.gridZ??0)===(actor.gridZ||0))
+      .sort((a,b)=>(Math.abs(a.x-tx)+Math.abs(a.y-ty))-(Math.abs(b.x-tx)+Math.abs(b.y-ty)))[0]||null;
+  }
+  beginSourceGoldenLuteMoveWave17(actor,target) {
+    const next=this.getSourceGoldenLuteMoveDestinationWave17(actor,target);if(!next)return false;
+    if(this.verticalTerrain)return this.verticalTerrain.move(actor,next.surfaceId||next.id||{x:next.x,y:next.y},()=>this.endActiveTurn());
+    const from=sourceCellWave17(actor,{grid:true});actor.gridX=next.x;actor.gridY=next.y;actor.state='run';actor.stateTimer=18;
+    this.applySourceGoldenLuteStepWave17(actor,from,sourceCellWave17(actor,{grid:true}));return true;
+  }
+
+  applySourceGoldenLuteStepWave17(actor,from,to) {
+    if(this.disposed||this.paused||this.gameOver||!this.isActiveCombatant(actor)||this.isTacticsControlled(actor)||!isMelodyWave17(actor))return [];
+    const opponents=this.heroes.includes(actor)?this.enemies:this.heroes;
+    const contacts=resolveGoldenLuteStepWave17(actor,from,to,opponents.map(unit=>({actor:unit,cell:sourceCellWave17(unit,{grid:true}),hostile:true})),{accepted:true,sequence:(actor.sourceLuteStepSequenceWave17||0)+1});
+    actor.sourceLuteStepSequenceWave17=(actor.sourceLuteStepSequenceWave17||0)+1;actor.sourceLuteCellWave17=to;
+    for(const contact of contacts)this.applyDamage(actor,contact.actor,actor.stats?.atk||actor.atk||8,null,{sourceGoldenLuteContactWave17:contact,actionType:'simple'});
+    actor.sourceLuteLastStepWave17={from,to,contacts:contacts.map(({actor:_,...contact})=>contact)};
+    return contacts;
+  }
+
+  emitTacticsCanonAttackEffect(attacker, defender, action) {
+    emitCanonHeroAttackEffect(this.particles,
+      { ...attacker, ...this.getUnitScreenPosition(attacker.gridX, attacker.gridY, attacker.surfaceId) },
+      this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId), action);
+  }
+
   applyProfiledAttack(attacker, target, actionType, baseDamage, statusEffect = null, attackerType = this.activeUnitType, commitment = null) {
-    if (!this.isActiveCombatant(attacker) || this.disposed || this.paused || this.gameOver || !this.canAttackCell(attacker, target, actionType)) return [];
+    if (!this.isActiveCombatant(attacker) || this.disposed || this.paused || this.gameOver
+      || this.isTacticsControlled(attacker) || !this.canAttackCell(attacker, target, actionType)) return [];
+    if(attacker.sourceMediGunWave17?.connected&&!isMediGunProfileWave17(this.getAttackProfile(attacker,actionType)))stopMediGunBeamWave17(attacker,'another-command');
+    const gyroTargets=this.beginSourceGyrodiskActionWave17(attacker,target,actionType,this.getAttackProfile(attacker,actionType),attackerType);if(gyroTargets)return gyroTargets;
+    if (this.sourceTacticsWave16.owns(attacker, actionType)) return this.sourceTacticsWave16.begin(attacker, target, actionType).targets || [];
+    const controlProfile = this.getAttackProfile(attacker, actionType);
+    if(isMelodyWave17(attacker)&&controlProfile.sourceGoldenLuteWave17===true){return this.beginSourceGoldenLuteMoveWave17(attacker,target)?this.getAttackTargets(attacker,target,actionType,attackerType):[];}
+    if(isSourceBubbleCaptureProfileWave17(controlProfile)){const candidates=this.getAttackTargets(attacker,target,actionType,attackerType);return candidates.filter(entry=>this.canAttackCell(attacker,entry.unit,controlProfile)&&armBubbleCaptureWave17(attacker,entry.unit,controlProfile,{hostile:true}));}
+    if(isJadeInformationProfileWave17(controlProfile)){const targets=this.getAttackTargets(attacker,target,actionType,attackerType);return targets.filter(entry=>revealPhotographicEvidenceWave17(attacker,entry.unit,controlProfile,{hostile:this.heroes.includes(attacker)!==this.heroes.includes(entry.unit)}));}
+    if(isMediGunProfileWave17(controlProfile)){return this.getAttackTargets(attacker,target,actionType,attackerType).filter(entry=>startMediGunBeamWave17(attacker,entry.unit,{allied:this.heroes.includes(attacker)===this.heroes.includes(entry.unit),range:220}));}
+    if (isValHealingBurstProfile(controlProfile)) return this.applyValHealingBurst(attacker, target, actionType, attackerType);
+    if (isTacticsPhaselockProfile(controlProfile)) return this.applyTacticsControlAttack(attacker, target, actionType, attackerType);
+    if (this.verticalTerrain) return this.verticalTerrain.applyAttack(attacker, target, actionType, baseDamage, statusEffect, attackerType, commitment);
+    if(!consumeOkarunAllOutWave17(attacker,controlProfile))return [];
+    const profile = this.getAttackProfile(attacker, actionType);
+    if (profile.delivery === 'radial' && !this.canAttackCell(attacker, target, profile)) return [];
     if (getTacticsSupportProfile(attacker, actionType)) return this.performSupportAction(attacker, target, actionType);
     if (!Number.isFinite(baseDamage) || baseDamage < 0) return [];
     const targets = this.getAttackTargets(attacker, target, actionType, attackerType)
@@ -1639,20 +2019,128 @@ export class EngineTactics {
     if (canonEffect) this.playSfx(canonEffect.sfx);
     targets.forEach(entry => {
       if (this.gameOver || this.disposed || (commitment && !commitment.accepts(entry.unit))) return;
-      if (canonEffect) {
-        emitCanonHeroAttackEffect(
-          this.particles,
-          { ...attacker, ...this.getUnitScreenPosition(attacker.gridX, attacker.gridY) },
-          this.getUnitScreenPosition(entry.unit.gridX, entry.unit.gridY),
-          action
-        );
-      }
-      this.applyDamage(attacker, entry.unit, baseDamage, statusEffect, { actionType });
+      if (canonEffect && !canonEffect.confirmedImpact) this.emitTacticsCanonAttackEffect(attacker, entry.unit, action);
+      const damage = this.applyDamage(attacker, entry.unit, baseDamage, statusEffect, { actionType });
+      if (canonEffect?.confirmedImpact && damage > 0) this.emitTacticsCanonAttackEffect(attacker, entry.unit, action);
     });
     return targets;
   }
 
+  isTacticsControlled(unit) { return isBubbleActorImmobilizedWave17(unit) || isTacticsUnitControlled(unit) || isTacticsSourceControlledWave16(unit); }
+  isTacticsControlTargetEligible(unit) { return isTacticsPhaselockTargetEligible(unit); }
+
+  getValHealingResolution(attacker, target, actionType, side = this.activeUnitType) {
+    const profile = this.getAttackProfile(attacker, actionType), types = side === 'enemy' ? ['enemy'] : ['hero', 'escort'];
+    const result = { profile, validTypes: types, impactCells: [], clickedUnit: null, candidates: [] };
+    const members = side === 'enemy' ? this.enemies : [...this.heroes, ...(this.escortUnit ? [this.escortUnit] : [])];
+    if (!isValHealingBurstProfile(profile) || !members.includes(attacker._tacticsSourceUnit || attacker) || !(attacker.currentHp > 0)) return result;
+    if (target.currentHp !== undefined && !members.includes(target)) return result;
+    const anchor = this.getUnitAtCell(target.gridX ?? target.x, target.gridY ?? target.y, target.surfaceId);
+    if (!anchor || !types.includes(anchor.type) || !(anchor.unit.currentHp > 0)
+      || !this.canAttackCell(attacker, anchor.unit, profile)) return result;
+    const cap = unit => unit.maxHp * (unit.statusEffects?.radiated > 0 ? .5 : 1);
+    if (anchor.unit !== attacker && anchor.unit.currentHp >= cap(anchor.unit)) return result;
+    result.candidates = members.filter(unit => unit.currentHp > 0 && unit.currentHp < cap(unit)
+      && this.canAttackCell(attacker, unit, profile)).slice(0, profile.maxTargets).map((unit, order) => ({
+      unit, type: this.enemies.includes(unit) ? 'enemy' : unit === this.escortUnit ? 'escort' : 'hero',
+      cell: { x: unit.gridX, y: unit.gridY, surfaceId: unit.surfaceId }, order
+    }));
+    result.impactCells = result.candidates.map(entry => entry.cell); result.clickedUnit = anchor.unit;
+    return result;
+  }
+
+  applyValHealingBurst(attacker, target, actionType, side = this.activeUnitType) {
+    if (this.paused || this.disposed || this.gameOver || this.isTacticsControlled(attacker)) return [];
+    const context = this.getValHealingResolution(attacker, target, actionType, side), applied = [];
+    for (const entry of context.candidates) {
+      const unit = entry.unit, cap = unit.maxHp * (unit.statusEffects?.radiated > 0 ? .5 : 1);
+      const amount = Math.max(0, Math.min(cap - unit.currentHp, Math.round(unit.maxHp * Math.max(0, Math.min(1, context.profile.healRatio)))));
+      if (!(amount > 0)) continue;
+      unit.currentHp += amount; applied.push(entry);
+      this.particles.add(unit.x, unit.y - 25, 0, -1, '#83e6cc', 10, 36, 'text', '+' + amount);
+    }
+    return applied;
+  }
+
+  performValHealingAction(c, r, surfaceId = null) {
+    const actor = this.activeUnit, action = this.selectedAction;
+    if (this.paused || this.disposed || this.gameOver || this.actionPhase !== 'action' || actor?.terrainMotion || this.isTacticsControlled(actor)) return { handled: false, reason: 'inactive' };
+    const profile = this.getAttackProfile(actor, action);
+    if (!isValHealingBurstProfile(profile)) return { handled: false, reason: 'unavailable' };
+    if (action === 'special' && actor.specialCharge < 100) return { handled: false, reason: 'charge' };
+    if (action === 'secondary' && actor.cooldown > 0) return { handled: false, reason: 'cooldown' };
+    const targets = this.applyValHealingBurst(actor, { gridX: c, gridY: r, surfaceId }, action, this.activeUnitType);
+    if (!targets.length) return { handled: false, reason: 'no-eligible-target' };
+    if (action === 'special') actor.specialCharge = 0;
+    else actor.specialCharge = Math.min(100, (actor.specialCharge || 0) + (action === 'secondary' ? 25 : 15));
+    if (action === 'secondary') actor.cooldown = (this.getActionDefinition(actor, action)?.cd || 3) * 60;
+    actor.state = action === 'special' ? 'special' : 'support'; actor.stateTimer = action === 'special' ? 35 : 25;
+    if (action === 'special') actor.tacticsPresentationTicks = 35;
+    this.playSfx('shield'); this.endActiveTurn();
+    return { handled: true, type: 'action', action, target: targets[0], targets };
+  }
+
+  runValHealingAI(side) {
+    const actor = this.activeUnit;
+    if (this.verticalTerrain || !isValHealingBurstProfile(this.getAttackProfile(actor, 'special'))) return false;
+    if (this.paused || this.disposed || this.gameOver || actor.currentHp <= 0 || this.isTacticsControlled(actor)) return true;
+    const action = actor.specialCharge >= 100 ? 'special' : actor.cooldown <= 0 ? 'secondary' : 'simple';
+    const allies = side === 'enemy' ? this.enemies : this.heroes;
+    const wounded = allies.filter(unit => unit.currentHp > 0 && unit.currentHp < unit.maxHp * (unit.statusEffects?.radiated > 0 ? .5 : 1));
+    const cast = () => {
+      if (this.activeUnit !== actor || this.paused || this.disposed || this.gameOver || actor.currentHp <= 0 || this.isTacticsControlled(actor)) return;
+      this.actionPhase = 'action'; this.selectedAction = action;
+      if (this.performValHealingAction(actor.gridX, actor.gridY).handled) return;
+      // Empty healing never consumes its charge. A medic can take her real
+      // defensive turn while waiting for a wounded ally within reach.
+      this.selectedAction = 'defense'; actor.state = 'defense'; actor.stateTimer = (actor.defense?.dur || 1.2) * 60;
+      actor.specialCharge = Math.min(100, (actor.specialCharge || 0) + 10); this.endActiveTurn();
+    };
+    const current = this.getValHealingResolution(actor, actor, action, side);
+    if (current.candidates.length || !wounded.length) { cast(); return true; }
+    const reachable = this.getReachableCells(actor, Math.max(0, this.movementBudget - this.movementSpent));
+    const best = [...reachable].sort((a, b) => {
+      const distance = entry => Math.min(...wounded.filter(unit => unit !== actor).map(unit => Math.hypot(entry.x - unit.gridX, entry.y - unit.gridY)));
+      return distance(a) - distance(b) || (a.cost || 0) - (b.cost || 0);
+    })[0];
+    if (best) { actor.gridX = best.x; actor.gridY = best.y; this.movementSpent += best.cost || 0; this.syncActorsToCamera(); }
+    this.actionPhase = 'moving'; this.schedule(cast, 200);
+    return true;
+  }
+
+  applyTacticsControlAttack(attacker, target, actionType, attackerType = this.activeUnitType) {
+    const profile = this.getAttackProfile(attacker, actionType);
+    if (!isTacticsPhaselockProfile(profile) || this.paused || this.disposed || this.gameOver
+      || !(attacker?.currentHp > 0) || this.isTacticsControlled(attacker)) return [];
+    // Unit objects preserve target identity; cell references select the real
+    // current occupant. A removed/dead unit cannot transfer control to a body
+    // that happens to have taken its old coordinates.
+    if (target?.currentHp !== undefined && (!this.heroes.includes(target) && !this.enemies.includes(target) || target.currentHp <= 0)) return [];
+    if (!this.canAttackCell(attacker, target, profile)) return [];
+    const opponents = attackerType === 'enemy' ? this.heroes : this.enemies;
+    const targets = this.getAttackTargets(attacker, target, actionType, attackerType)
+      .filter(entry => opponents.includes(entry.unit) && this.isTacticsControlTargetEligible(entry.unit)).slice(0, 1);
+    for (const { unit } of targets) {
+      if (this.verticalTerrain && unit.terrainMotion) {
+        const support = this.verticalTerrain.surface(unit.terrainRenderPosition?.surfaceId || unit.surfaceId);
+        if (support) Object.assign(unit, { gridX: support.x, gridY: support.y, gridZ: support.z, surfaceId: support.id });
+        delete unit.terrainMotion; delete unit.terrainRenderPosition;
+        this.syncActorsToCamera();
+      }
+      unit.tacticsControl = { kind: 'phaselock', remainingTurns: 1, releasePending: false,
+        sourceHeroId: attacker.sourceHeroId || attacker.sourceId || attacker.id };
+      unit.state = 'hit'; unit.stateTimer = 0;
+      this.particles.add(unit.x, unit.y - 28, 0, -1, '#af8ade', 10, 36, 'text', 'PHASELOCK');
+      if (unit === this.activeUnit) {
+        unit.tacticsControl.remainingTurns = 0; unit.tacticsControl.releasePending = true;
+        this.endActiveTurn();
+      }
+    }
+    return targets;
+  }
+
   getSupportState() {
+    if (this.sourceTacticsWave16.owns(this.activeUnit, this.selectedAction)) return null;
     const profile = getTacticsSupportProfile(this.activeUnit, this.selectedAction);
     if (!profile || this.actionPhase !== 'action') return null;
     const choices = getTacticsSupportCandidates(this, this.activeUnit, profile).map(unit => {
@@ -1683,7 +2171,23 @@ export class EngineTactics {
     return targets;
   }
 
-  handleCellClick(c, r) {
+  handleCellClick(c, r, surfaceId = null) {
+    const sourceHumanTurn = this.activeUnitType === 'hero' || (this.opponentControl === 'p2' && this.activeUnitType === 'enemy');
+    if (!sourceHumanTurn || this.disposed || this.paused || this.gameOver || !this.isActiveCombatant()
+      || !this.isInsideGrid(c, r) || this.interruptedTurn === this.turnSerial) return { handled: false, reason: 'inactive' };
+    if (this.activeUnit.state === 'hit' && this.activeUnit.stateTimer > 0) return { handled: false, reason: 'stunned' };
+    if (!this.canCommandActiveUnit()) return { handled: false, reason: 'inactive' };
+    registerSourceWorldWave17(this,[this.heroes,this.enemies]);
+    if(this.activeUnit&&this.selectedAction&&!canUseOkarunAllOutWave17(this.activeUnit,this.getAttackProfile(this.activeUnit,this.selectedAction)))return{handled:false,reason:'source-all-out-limit'};
+    if(this.activeUnit&&!this.activeUnit.sourceLuteCellWave17)this.activeUnit.sourceLuteCellWave17=sourceCellWave17(this.activeUnit,{grid:true});
+    const source = this.sourceTacticsWave16.command(c, r, surfaceId);
+    if (source) return source;
+    if (this.isTacticsControlled(this.activeUnit) || this.paused && isTacticsPhaselockProfile(this.getAttackProfile(this.activeUnit, this.selectedAction))) return { handled: false, reason: 'controlled-or-paused' };
+    if (this.actionPhase === 'action' && isValHealingBurstProfile(this.getAttackProfile(this.activeUnit, this.selectedAction))) {
+      if (this.activeUnitType !== 'hero' && !(this.opponentControl === 'p2' && this.activeUnitType === 'enemy')) return { handled: false, reason: 'inactive' };
+      return this.performValHealingAction(c, r, surfaceId);
+    }
+    if (this.verticalTerrain) return this.verticalTerrain.handleClick(c, r, surfaceId);
     const isP2EnemyTurn = this.opponentControl === 'p2' && this.activeUnitType === 'enemy';
     if (
       this.disposed || this.paused || this.gameOver || !this.isActiveCombatant()
@@ -1727,10 +2231,7 @@ export class EngineTactics {
       return { handled: true, type: 'move', unit: this.activeUnit, x: c, y: r };
     } else if (this.actionPhase === 'action') {
       if (this.selectedAction === 'rex_stinger' && this.rexEncounter) return this.fireRexStingerAtCell(c, r);
-      // The support panel resolves live HP/status/geometry. Its highlighted
-      // cells must be refreshed too, otherwise a newly wounded ally is shown
-      // as selectable but refused by a stale range cache. Costs remain below.
-      if (getTacticsSupportProfile(this.activeUnit, this.selectedAction)) this.calculateAttackRange();
+      this.calculateAttackRange();
       const inRange = this.attackRange.some(cell => cell.x === c && cell.y === r);
       if (!inRange) return { handled: false, reason: 'out-of-range' };
 
@@ -1764,7 +2265,11 @@ export class EngineTactics {
         this.selectedAction,
         this.activeUnitType
       );
-      const validTargetTypes = this.getValidAttackTargetTypes(this.activeUnitType);
+      const validTargetTypes=isMediGunProfileWave17(this.getAttackProfile(attacker,this.selectedAction))?(this.activeUnitType==='enemy'?['enemy']:['hero']):this.getValidAttackTargetTypes(this.activeUnitType);
+      if ((isMediGunProfileWave17(this.getAttackProfile(attacker,this.selectedAction))||isSourceBubbleCaptureProfileWave17(this.getAttackProfile(attacker,this.selectedAction))||isTacticsPhaselockProfile(this.getAttackProfile(attacker, this.selectedAction))) && !impactedTargets.length) return { handled: false, reason: 'no-valid-target' };
+      if (this.getAttackProfile(attacker, this.selectedAction).delivery === 'radial' && !impactedTargets.length) {
+        return { handled: false, reason: 'no-valid-target' };
+      }
       const target = clickedTarget && validTargetTypes.includes(clickedTarget.type)
         ? clickedTarget
         : impactedTargets[0] || clickedTarget || null;
@@ -1793,7 +2298,7 @@ export class EngineTactics {
             if (!resolveCanonHeroAttackEffect(attacker, attacker.simple)) this.playSfx(weapon === 'gun' || weapon === 'laser' ? 'shoot' : 'slash');
             
             let status = null;
-            if (attacker.id === 'leon' || attacker.name?.includes('Nemesis')) status = 'infected';
+            if (attacker.name?.includes('Nemesis')) status = 'infected';
             if (attacker.id === 'neo' || attacker.name?.includes('Smith')) status = 'glitched';
             if (attacker.name?.includes('Deathclaw') || attacker.name?.includes('Cyberdemon')) status = 'radiated';
 
@@ -1814,8 +2319,11 @@ export class EngineTactics {
             if (getBlackPearlSourceAmmunition(attacker, 'secondary') && attacker.sourceAmmoRemaining <= 0) return { handled: false, reason: 'ammunition-depleted' };
             attacker.state = 'attack';
             attacker.stateTimer = 25;
-            attacker.cooldown = (attacker.secondary?.cd ?? 3) * 60;
-            if (!resolveCanonHeroAttackEffect(attacker, attacker.secondary)) this.playSfx('shoot');
+            attacker.cooldown = ((isTacticsPhaselockProfile(this.getAttackProfile(attacker, 'secondary'))
+              ? this.getActionDefinition(attacker, 'secondary')?.cd : attacker.secondary?.cd) ?? 3) * 60;
+            if (!resolveCanonHeroAttackEffect(attacker, attacker.secondary)) {
+              this.playSfx(isMaskedFeralSourceLoadoutProfile(resolveCombatAbility(attacker, 'secondary')) ? 'slash' : 'shoot');
+            }
             
             this.applyProfiledAttack(
               attacker,
@@ -1835,10 +2343,11 @@ export class EngineTactics {
             attacker.state = 'special';
             attacker.stateTimer = 35;
             const canonEffect = resolveCanonHeroAttackEffect(attacker, attacker.special);
-            if (!canonEffect) this.playSfx('special');
+            const physicalLoadout = isMaskedFeralSourceLoadoutProfile(resolveCombatAbility(attacker, 'special'));
+            if (!canonEffect) this.playSfx(physicalLoadout ? 'slash' : 'special');
 
             const specialScreen = this.gridToScreen(c, r);
-            if (!canonEffect) this.particles.add(
+            if (!canonEffect && !physicalLoadout) this.particles.add(
               specialScreen.x,
               specialScreen.y,
               0, 0, attacker.primaryColor || attacker.color || '#e74c3c', 120, 30, 'glitch'
@@ -1864,8 +2373,12 @@ export class EngineTactics {
 
   endActiveTurn() {
     if (this.disposed || this.paused || this.gameOver || this.actionPhase === 'end') return;
+    if((this.sourceGyrodiskActionsWave17||[]).some(action=>action.actor===this.activeUnit))return false;
+    if (!this.sourceTacticsWave16.endTurn()) return false;
+    if (this.verticalTerrain && this.activeUnit?.terrainMotion) return false;
     this.actionPhase = 'end';
     this.turnsElapsed++;
+    if (this.activeUnitType === 'hero') this.alliedTurnsElapsed++;
     this.updateTacticsObjective(true);
     this.applyTacticsMissionPressure();
     this.selectedAction = null;
@@ -1934,12 +2447,12 @@ export class EngineTactics {
         return;
       }
       const extractionZone = this.battlefield.extractionZone || [];
-      const inZone = extractionZone.some(cell => cell.x === this.escortUnit.gridX && cell.y === this.escortUnit.gridY);
+      const inZone = extractionZone.some(cell => (this.verticalTerrain ? this.verticalTerrain.objectiveContains(cell, this.escortUnit) : cell.x === this.escortUnit.gridX && cell.y === this.escortUnit.gridY));
       this.objectiveProgress = inZone ? 1 : 0;
       if (inZone) {
         this.escortUnit.extracted = true;
         this.escortUnit.state = getTacticsEscortPose(this.escortUnit);
-        Object.assign(this.escortUnit, this.getUnitScreenPosition(this.escortUnit.gridX, this.escortUnit.gridY));
+        Object.assign(this.escortUnit, this.getUnitScreenPosition(this.escortUnit.gridX, this.escortUnit.gridY, this.escortUnit.surfaceId));
         this.completeBattle('victory');
       }
       return;
@@ -1954,10 +2467,16 @@ export class EngineTactics {
     }
 
     if (this.objective === 'control') {
+      // Source sectors score occupation once when a real unit turn ends.
+      // Damage, pickups and other objective refreshes must not farm control.
+      if (this.sourceTacticsSector) {
+        if (this.turnsElapsed < 1 || this.lastControlEvaluationTurn === this.turnsElapsed) return;
+        this.lastControlEvaluationTurn = this.turnsElapsed;
+      }
       const objectiveTiles = this.tiles.filter(tile => tile.type === 'objective');
       const heldTiles = objectiveTiles.filter(tile => {
-        const heroOnTile = aliveHeroes.some(hero => hero.gridX === tile.x && hero.gridY === tile.y);
-        const enemyOnTile = this.enemies.some(enemy => enemy.currentHp > 0 && enemy.gridX === tile.x && enemy.gridY === tile.y);
+        const heroOnTile = aliveHeroes.some(hero => (this.verticalTerrain ? this.verticalTerrain.objectiveContains(tile, hero) : hero.gridX === tile.x && hero.gridY === tile.y));
+        const enemyOnTile = this.enemies.some(enemy => enemy.currentHp > 0 && (this.verticalTerrain ? this.verticalTerrain.objectiveContains(tile, enemy) : enemy.gridX === tile.x && enemy.gridY === tile.y));
         return heroOnTile && !enemyOnTile;
       });
       if (advanceTurn && heldTiles.length > 0) {
@@ -1972,7 +2491,7 @@ export class EngineTactics {
     if (this.objective === 'extract') {
       const extractionZone = this.battlefield.extractionZone || [];
       aliveHeroes.forEach(hero => {
-        const inZone = extractionZone.some(cell => cell.x === hero.gridX && cell.y === hero.gridY);
+        const inZone = extractionZone.some(cell => (this.verticalTerrain ? this.verticalTerrain.objectiveContains(cell, hero) : cell.x === hero.gridX && cell.y === hero.gridY));
         if (inZone && !this.extractedHeroIds.has(hero.id)) {
           this.extractedHeroIds.add(hero.id);
           this.objectiveEvents++;
@@ -1988,6 +2507,9 @@ export class EngineTactics {
       const disabled = this.obstacles.filter(item => item.type === 'objective' && item.hp <= 0).length;
       this.objectiveProgress = disabled;
       if (this.objectiveProgress >= this.objectiveTarget) this.completeBattle('victory');
+      else if (this.battlefield.objectiveTurnLimit && this.alliedTurnsElapsed >= this.battlefield.objectiveTurnLimit) {
+        this.completeBattle('defeat');
+      }
       return;
     }
 
@@ -2006,6 +2528,9 @@ export class EngineTactics {
 
   completeBattle(result) {
     if (this.gameOver) return;
+    this.sourceTacticsWave16.releaseAll();
+    clearSourceMechanicsWave17([...this.heroes, ...this.enemies], 'battle-end');
+    this.clearSourceGyrodiskActionsWave17();
     this.medicSupport?.dispose();
     this.gameOver = true;
     this.actionPhase = 'end';
@@ -2018,6 +2543,7 @@ export class EngineTactics {
   }
 
   advanceEscortUnit() {
+    if (this.verticalTerrain) return this.verticalTerrain.advanceEscort();
     if (this.objective !== 'escort' || !this.escortUnit || this.escortUnit.currentHp <= 0) return;
     const aliveHeroes = this.heroes.filter(hero => hero.currentHp > 0);
     const hasEscort = aliveHeroes.some(hero => Math.abs(hero.gridX - this.escortUnit.gridX) + Math.abs(hero.gridY - this.escortUnit.gridY) <= 1);
@@ -2069,6 +2595,7 @@ export class EngineTactics {
   }
 
   findOpenTacticsSpawn(spawns = []) {
+    if (this.verticalTerrain) return this.verticalTerrain.openSpawn(spawns);
     const portalSpawns = this.tiles
       .filter(tile => tile.type === 'portalSpawn' && !this.sealedPortalKeys.has(`${tile.x},${tile.y}`))
       .map(tile => ({ x: tile.x, y: tile.y }));
@@ -2085,12 +2612,13 @@ export class EngineTactics {
     ]);
     if (!spawn) return;
     const pressureScale = 0.68 + this.missionProfile.pressure * 0.08;
-    const reinforcementScreen = this.getUnitScreenPosition(spawn.x, spawn.y);
+    const reinforcementScreen = this.getUnitScreenPosition(spawn.x, spawn.y, spawn.surfaceId);
     const reinforcement = {
       ...preserveEnemySpriteIdentity(template, this.stage.universe),
       name: `${template.name} Echo ${this.reinforcementsCalled + 1}`,
       gridX: spawn.x,
       gridY: spawn.y,
+      surfaceId: spawn.surfaceId,
       x: reinforcementScreen.x,
       y: reinforcementScreen.y,
       state: 'idle',
@@ -2111,6 +2639,7 @@ export class EngineTactics {
   }
 
   applyHazardPulse() {
+    if (this.verticalTerrain) return this.verticalTerrain.hazardPulse();
     if (this.hazardsDisabled) return;
     const hazardTiles = this.tiles.filter(tile => tile.type === 'hazard');
     if (!hazardTiles.length) return;
@@ -2125,12 +2654,8 @@ export class EngineTactics {
       units.forEach(unit => {
         const dist = Math.abs(unit.gridX - tile.x) + Math.abs(unit.gridY - tile.y);
         if (dist <= radius) {
-          const damage = 8 + this.missionProfile.pressure * 2;
-          if (this.applyEncounterDamage(unit, damage, { kind: 'hazard-pulse', silent: true })) return;
-          const wasAlive = unit.currentHp > 0;
-          unit.currentHp = Math.max(unit.isBoss ? 1 : 0, unit.currentHp - damage);
-          if (wasAlive && unit.currentHp <= 0) { unit.state = 'dead'; this.invalidateActorActions(unit); }
-          const { x: ux, y: uy } = this.getUnitScreenPosition(unit.gridX, unit.gridY);
+          this.applySourceAmbientDamageWave16(unit, 8 + this.missionProfile.pressure * 2, { floor: unit.isBoss ? 1 : 0, kind: 'hazard-pulse' });
+          const { x: ux, y: uy } = this.getUnitScreenPosition(unit.gridX, unit.gridY, unit.surfaceId);
           this.particles.add(ux, uy - 28, 0, -1, '#ff5b5b', 10, 38, 'text', 'PULSE');
         }
       });
@@ -2138,14 +2663,21 @@ export class EngineTactics {
     this.hazardPulses++;
   }
 
-  applyTacticalBattleItem(pickup, _source = 'manual', triggerSide = this.activeUnitType) {
+  applyTacticalBattleItem(pickup, source = 'manual', triggerSide = this.activeUnitType) {
     if (this.sourceScene) return false;
     if (!pickup || this.disposed || this.paused || this.gameOver) return false;
+    if (source === 'tactics-step' && this.verticalTerrain && (
+      !this.isActiveCombatant() || this.activeUnit.terrainMotion || triggerSide !== this.activeUnitType
+      || pickup.surfaceId !== this.activeUnit.surfaceId
+    )) return false;
     const tier = pickup.tier || 'pickup';
     const effect = pickup.effect || {};
     const color = pickup.color || '#39c5bb';
     const triggerX = pickup.gridX ?? this.activeUnit?.gridX ?? 0;
     const triggerY = pickup.gridY ?? this.activeUnit?.gridY ?? 0;
+    const triggerSurface = this.verticalTerrain?.surface(pickup.surfaceId
+      || (pickup.gridX === undefined && pickup.gridY === undefined ? this.activeUnit?.surfaceId : { x: triggerX, y: triggerY }));
+    if (this.verticalTerrain && !triggerSurface) return false;
     const opponentTriggered = this.opponentControl === 'p2' && triggerSide === 'enemy';
     const allies = opponentTriggered ? this.enemies : this.heroes;
     const targets = opponentTriggered ? this.heroes : this.enemies;
@@ -2160,6 +2692,7 @@ export class EngineTactics {
     const itemAttacker = {
       gridX: triggerX,
       gridY: triggerY,
+      surfaceId: triggerSurface?.id,
       stats: { atk: 1 },
       simple: { dmg: 1 },
       primaryColor: color
@@ -2214,7 +2747,8 @@ export class EngineTactics {
     const charge = Math.max(0, Number(effect.charge) || 0);
     allies.forEach(ally => {
       if (ally.currentHp <= 0) return;
-      const dist = Math.abs(ally.gridX - triggerX) + Math.abs(ally.gridY - triggerY);
+      const dist = this.verticalTerrain ? this.verticalTerrain.itemDistance(triggerSurface.id, ally)
+        : Math.abs(ally.gridX - triggerX) + Math.abs(ally.gridY - triggerY);
       if (dist <= 2) {
         const gained = applyCombatHealing(ally, heal);
         const shield = grantBattleItemShield(ally, effect.shield);
@@ -2227,12 +2761,13 @@ export class EngineTactics {
     });
     targets.forEach(target => {
       if (target.currentHp <= 0) return;
-      const dist = Math.abs(target.gridX - triggerX) + Math.abs(target.gridY - triggerY);
+      const dist = this.verticalTerrain ? this.verticalTerrain.itemDistance(triggerSurface.id, target)
+        : Math.abs(target.gridX - triggerX) + Math.abs(target.gridY - triggerY);
       if (damage > 0 && dist <= 1) {
         this.tacticalItemImpact += this.applyDamage(itemAttacker, target, damage, null, { ignoreCover: true });
       }
     });
-    const resourceScreen = this.gridToScreen(triggerX, triggerY);
+    const resourceScreen = this.gridToScreen(triggerX, triggerY, true, triggerSurface?.id);
     this.particles.add(resourceScreen.x, resourceScreen.y, 0, -1, color, 10, 42, 'text', 'RESSOURCE');
     return true;
   }
@@ -2243,6 +2778,7 @@ export class EngineTactics {
       return this.scarabEncounter.crew.filter(enemy => enemy.currentHp > 0)
         .map(enemy => ({ x: enemy.gridX, y: enemy.gridY, unit: enemy }));
     }
+    if (this.verticalTerrain) return this.verticalTerrain.focusCells(unitType);
     if (this.objective === 'extract') return this.battlefield.extractionZone || [];
     if (this.objective === 'control') return this.tiles.filter(tile => tile.type === 'objective').map(tile => ({ x: tile.x, y: tile.y }));
     if (this.objective === 'protect') {
@@ -2278,6 +2814,7 @@ export class EngineTactics {
   }
 
   getClosestObjectiveCell(unit, unitType = 'hero') {
+    if (this.verticalTerrain) return this.verticalTerrain.closestObjective(unit, unitType);
     const cells = this.getObjectiveFocusCells(unitType);
     if (!cells.length) return null;
     return cells.reduce((best, cell) => {
@@ -2386,7 +2923,7 @@ export class EngineTactics {
   trySupportAI() {
     const actor = this.activeUnit;
     if (!this.isActiveCombatant(actor) || this.paused || this.disposed || this.gameOver
-      || this.interruptedTurn === this.turnSerial || ['end', 'resolving'].includes(this.actionPhase)) return false;
+      || this.interruptedTurn === this.turnSerial || ['end', 'resolving', 'source-action', 'source-stun'].includes(this.actionPhase)) return false;
     const reachable = this.getReachableCells(actor, Math.max(0, this.movementBudget - this.movementSpent));
     let best = null;
     for (const actionType of ['special', 'secondary', 'defense', 'simple']) {
@@ -2431,15 +2968,29 @@ export class EngineTactics {
   }
 
   runEnemyAI() {
-    if (this.disposed || this.gameOver || this.paused || !this.activeUnit || this.activeUnitType !== 'enemy' || ['end', 'resolving'].includes(this.actionPhase)) return;
-    if (this.activeUnit.currentHp <= 0) {
-      this.startTurn();
-      return;
-    }
+    if (this.disposed || this.gameOver || this.paused || !this.activeUnit || this.activeUnitType !== 'enemy' || ['end', 'resolving', 'source-action', 'source-stun'].includes(this.actionPhase)) return;
     if (this.activeUnit.state === 'hit' && this.activeUnit.stateTimer > 0) {
       if (![...this.timers].some(timer => timer.actor === this.activeUnit && timer.turnSerial === this.turnSerial)) {
         this.scheduleTurn(() => this.runEnemyAI(), 50);
       }
+      return;
+    }
+    if(isSourceKittenWave17(this.activeUnit)){
+      const actor=this.activeUnit;if(this.isTacticsControlled(actor))return;
+      const reachable=this.getReachableCells(actor,1).filter(c=>c.x!==actor.gridX||c.y!==actor.gridY);
+      const dist=c=>Math.min(...this.heroes.filter(h=>h.currentHp>0).map(h=>Math.abs(h.gridX-c.x)+Math.abs(h.gridY-c.y)));
+      const next=reachable.sort((a,b)=>dist(b)-dist(a))[0];
+      if(next&&this.verticalTerrain){this.verticalTerrain.move(actor,next.surfaceId||{x:next.x,y:next.y},()=>this.endActiveTurn());return;}
+      if(next){actor.gridX=next.x;actor.gridY=next.y;actor.state='run';actor.stateTimer=12;}
+      this.endActiveTurn();return;
+    }
+
+    if (this.sourceTacticsWave16.ai()) return;
+    if (this.isTacticsControlled(this.activeUnit)) return;
+    if (this.runValHealingAI('enemy')) return;
+    if (this.verticalTerrain) return this.verticalTerrain.runAI('enemy');
+    if (this.gameOver || this.activeUnit.currentHp <= 0) {
+      this.startTurn();
       return;
     }
 
@@ -2534,6 +3085,7 @@ export class EngineTactics {
     if (enemy.name.includes('Deathclaw') || enemy.name.includes('Cyberdemon')) status = 'radiated';
 
     this.scheduleTurn(() => {
+      if (this.isTacticsControlled(enemy)) { this.endActiveTurn(); return; }
       if (!committedAttack.canResolve()) { this.endActiveTurn(); return; }
       if (attackAnchor && committedAttack.accepts(attackTarget) && this.canAttackCell(enemy, attackAnchor, 'enemy')
         && this.getAttackTargets(enemy, attackAnchor, 'enemy', 'enemy').some(entry => entry.unit === attackTarget)) {
@@ -2574,6 +3126,11 @@ export class EngineTactics {
     }
     if (this.sourceScene) { runSourceSceneAI(this); return; }
     if (this.rexEncounter) { this.runRexHeroAI(); return; }
+    if (this.sourceTacticsWave16.ai()) return;
+    if (this.isTacticsControlled(this.activeUnit)) return;
+    if (this.runValHealingAI('hero')) return;
+    if (this.verticalTerrain) return this.verticalTerrain.runAI('hero');
+    if (this.gameOver || this.activeUnit.currentHp <= 0 || this.activeUnitType !== 'hero') return;
 
     const hero = this.activeUnit;
     if (this.trySupportAI()) return;
@@ -2751,7 +3308,7 @@ export class EngineTactics {
     const status = hero.id === 'leon' ? 'infected' : hero.id === 'neo' ? 'glitched' : null;
     // 5. Execute action after a delay
     this.scheduleTurn(() => {
-      if (target && attackAnchor && committedAttack.canResolve() && committedAttack.accepts(target)
+      if (!this.isTacticsControlled(hero) && target && attackAnchor && committedAttack.canResolve() && committedAttack.accepts(target)
         && this.canAttackCell(hero, attackAnchor, chosenAction)
         && this.getAttackTargets(hero, attackAnchor, chosenAction, 'hero').some(entry => entry.unit === target)) {
         faceUnitToward(hero, attackAnchor);
@@ -2968,6 +3525,11 @@ export class EngineTactics {
     if (!defender || !Number.isFinite(baseDmg) || baseDmg < 0 || this.disposed || this.paused || this.gameOver) return 0;
     const hp = defender === this.protectedArtifact || ['barrier', 'barrel', 'objective'].includes(defender.type) ? defender.hp : defender.currentHp;
     if (!Number.isFinite(hp) || hp <= 0) return 0;
+    if(isSourceKittenWave17(attacker))return 0;
+    if(isMelodyWave17(attacker)&&!options.sourceGoldenLuteContactWave17)return 0;
+    if(hasStockUberProtectionWave17(defender,[...this.heroes,...this.enemies],(a,b)=>this.heroes.includes(a)===this.heroes.includes(b)))return 0;
+    const sourceHitWave16 = !!defender?.sourceProtectionWave16?.active || this.sourceTacticsWave16.owns(attacker, options.actionType || 'simple');
+    if (sourceHitWave16 && !(baseDmg > 0)) return 0;
     if (baseDmg > 0) this.medicSupport?.release(attacker);
     if (this.medicSupport?.blockHit(attacker, defender, baseDmg)) return 0;
     if (this.applyEncounterDamage(defender, baseDmg, { kind: 'attack', attacker })) {
@@ -2979,7 +3541,7 @@ export class EngineTactics {
     if (defender === this.protectedArtifact) {
       const wasAlive = defender.hp > 0;
       defender.hp = Math.max(0, defender.hp - Math.round(baseDmg));
-      const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY);
+      const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
       this.particles.add(targetPxX, targetPxY - 24, 0, -1, '#ffeb3b', 12, 42, 'text', `ARTEFACT -${Math.round(baseDmg)}`);
       if (wasAlive && defender.hp <= 0) {
         this.invalidateActorActions(defender);
@@ -2994,7 +3556,7 @@ export class EngineTactics {
       defender.hp = Math.max(0, defender.hp - Math.round(baseDmg));
       this.playSfx('hit');
 
-      const { x: targetPxX, y: targetPxY } = this.gridToScreen(defender.gridX, defender.gridY);
+      const { x: targetPxX, y: targetPxY } = this.gridToScreen(defender.gridX, defender.gridY, true, defender.surfaceId);
       this.particles.add(targetPxX, targetPxY - 20, 0, -1.5, '#7f8c8d', 12, 35, 'text', `${Math.round(baseDmg)}`);
 
       if (wasAlive && defender.hp <= 0) {
@@ -3003,7 +3565,7 @@ export class EngineTactics {
         this.updateTacticsObjective();
         // Trigger Naquadah barrel explosion
         if (defender.type === 'barrel') {
-          this.triggerBarrelExplosion(defender.gridX, defender.gridY);
+          this.triggerBarrelExplosion(defender.gridX, defender.gridY, defender.surfaceId);
         }
       }
       return hp - defender.hp;
@@ -3011,11 +3573,11 @@ export class EngineTactics {
 
     const { cover: coverReduction, facing, terrain } = modifiers;
     if (coverReduction > 0) {
-      const point = this.getUnitScreenPosition(defender.gridX, defender.gridY);
+      const point = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
       this.particles.add(point.x, point.y - 48, 0, -1, '#4fc3f7', 10, 42, 'text', `COVER -${Math.round(coverReduction * 100)}%`);
     }
     if (facing.bonus > 0) {
-      const point = this.getUnitScreenPosition(defender.gridX, defender.gridY);
+      const point = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
       this.particles.add(point.x, point.y - 58, 0, -1, '#ffeb3b', 10, 42, 'text', facing.label);
     }
     if (terrain.multiplier !== 1) {
@@ -3023,7 +3585,8 @@ export class EngineTactics {
       this.particles.add(point.x, point.y - 44, 0, -1, terrain.multiplier > 1 ? '#8fb3ff' : '#ff8a50', 9, 40, 'text', terrain.labels.join('+'));
     }
 
-    // Apply attacker talent modifications
+    // Old talents keep their ordering; typed source contacts defer mutation until protection and item preview accept positive HP damage.
+    let sourceDeferredSuppressionWave16 = false;
     if (attacker && attacker.talent) {
       if (attacker.talent === 'reality_warp' && Math.random() < 0.20) {
         statusEffect = 'glitched';
@@ -3031,26 +3594,42 @@ export class EngineTactics {
       if (attacker.talent === 'incendiary' && Math.random() < 0.25) {
         statusEffect = 'radiated';
       }
-      if (attacker.talent === 'suppressing_fire' && defender.stats) {
+      if (attacker.talent === 'suppressing_fire' && defender.stats && sourceHitWave16) sourceDeferredSuppressionWave16 = true;
+      if (attacker.talent === 'suppressing_fire' && defender.stats && !sourceHitWave16) {
         defender.stats.def = Math.round(defender.stats.def * 0.8);
-        const { x: defPxX, y: defPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY);
+        const { x: defPxX, y: defPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
         this.particles.add(defPxX, defPxY - 45, 0, -1.2, '#3498db', 11, 50, 'text', 'DEF DOWN');
       }
     }
 
     const variance = (Math.random() * 0.2) + 0.9;
-    const finalDmg = absorbBattleItemDamage(defender, Math.round(baseDmg * variance));
+    const sequence = options.sourceSequenceWave16;
+    const potential = baseDmg * variance;
+    const budget = sequence ? allocateSourceSequenceDamageWave16(sequence.action, defender.battleId || defender.runtimeId || defender.id,
+      potential, potential * sequence.fraction, 1) : Math.round(potential);
+    if (sourceHitWave16 && !(budget > 0)) return 0;
+    const protectionPotential = defender?.sourceProtectionWave16?.kind === 'mugman-super-art-ii' ? budget : previewBattleItemDamage(defender, budget);
+    if (defender?.currentHp > 0 && protectionPotential > 0 && this.sourceTacticsWave16.intercept(defender, attacker, protectionPotential, options)) return 0;
+    const finalDmg = absorbBattleItemDamage(defender, budget);
+    if (sourceHitWave16 && !(finalDmg > 0)) return 0;
+    if (sourceDeferredSuppressionWave16) {
+      defender.stats.def = Math.round(defender.stats.def * .8);
+      const position = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
+      this.particles.add(position.x, position.y - 45, 0, -1.2, '#3498db', 11, 50, 'text', 'DEF DOWN');
+    }
 
     const defenderWasAlive = defender.currentHp > 0;
     const dealtDamage = Math.min(Math.max(0, defender.currentHp), finalDmg);
     defender.currentHp = Math.max(0, defender.currentHp - finalDmg);
+    if (finalDmg > 0) noteSourceDamageWave16(defender);
+    if(finalDmg>0&&defender.tacticsGyrodiskActionWave17){defender.tacticsGyrodiskActionWave17.cancelled=true;defender.tacticsGyrodiskActionWave17=null;}
     if (this.heroes.includes(attacker) && this.enemies.includes(defender)) this.damageDealt += dealtDamage;
     if (this.enemies.includes(attacker) && this.heroes.includes(defender)) this.damageTaken += dealtDamage;
 
     // Nanite lifesteal
     if (attacker && attacker.talent === 'lifedrain' && attacker.currentHp > 0 && attacker.gridX !== undefined) {
       const heal = applyCombatHealing(attacker, Math.round(dealtDamage * 0.10));
-      const { x: atkPxX, y: atkPxY } = this.getUnitScreenPosition(attacker.gridX, attacker.gridY);
+      const { x: atkPxX, y: atkPxY } = this.getUnitScreenPosition(attacker.gridX, attacker.gridY, attacker.surfaceId);
       if (heal > 0) this.particles.add(atkPxX, atkPxY - 20, 0, -1, '#2ecc71', 11, 40, 'text', `+${heal} HP`);
     }
 
@@ -3066,11 +3645,11 @@ export class EngineTactics {
       const label = statusEffect === 'infected' ? 'INFECTED' : statusEffect === 'glitched' ? 'GLITCHED' : 'RADIATED';
       const color = statusEffect === 'infected' ? '#2ecc71' : statusEffect === 'glitched' ? '#00ff00' : '#e67e22';
       
-      const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY);
+      const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
       this.particles.add(targetPxX, targetPxY - 35, 0, -1, color, 12, 60, 'text', label);
     }
 
-    const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY);
+    const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
 
     this.particles.add(targetPxX, targetPxY - 20, (Math.random()-0.5)*2, -1.5, defender.isBoss ? '#f1c40f' : '#e74c3c', 14, 45, 'text', `${finalDmg}`);
     for (let i = 0; i < 5; i++) {
@@ -3078,6 +3657,7 @@ export class EngineTactics {
     }
 
     if (defender.currentHp <= 0) {
+      delete defender.tacticsControl;
       defender.state = 'dead';
       defender.stateTimer = 999;
       if (defenderWasAlive) {
@@ -3091,8 +3671,9 @@ export class EngineTactics {
     return dealtDamage;
   }
 
-  triggerBarrelExplosion(bgX, bgY) {
+  triggerBarrelExplosion(bgX, bgY, surfaceId = null) {
     if (this.disposed || this.gameOver) return;
+    if (this.verticalTerrain) return this.verticalTerrain.barrelExplosion(bgX, bgY, surfaceId);
     const { x: centerPxX, y: centerPxY } = this.gridToScreen(bgX, bgY);
 
     this.particles.add(centerPxX, centerPxY, 0, 0, '#ff4500', 100, 30, 'glitch');
@@ -3192,7 +3773,7 @@ export class EngineTactics {
           if (h.currentHp > 0) {
             const gained = applyCombatHealing(h, heal);
             
-            const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(h.gridX, h.gridY);
+            const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(h.gridX, h.gridY, h.surfaceId);
             if (gained > 0) this.particles.add(targetPxX, targetPxY - 20, 0, -1, '#2ecc71', 12, 45, 'text', `+${gained}`);
           }
         });
@@ -3218,7 +3799,7 @@ export class EngineTactics {
           if (e.currentHp > 0) {
             e.state = 'hit';
             e.stateTimer = duration;
-            const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(e.gridX, e.gridY);
+            const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(e.gridX, e.gridY, e.surfaceId);
             this.particles.add(targetPxX, targetPxY - 15, 0, 0, '#00ff00', 8, 15, 'spark');
             if (effect === 'marker_insanity') {
               this.applyDamage({ gridX: e.gridX, gridY: e.gridY, stats: { atk: 1 }, simple: { dmg: 1 }, primaryColor: '#8e44ad' }, e, 120, null, { ignoreCover: true });
@@ -3291,6 +3872,8 @@ export class EngineTactics {
       return;
     }
 
+    this.advanceSourceGyrodiskActionsWave17();
+    this.sourceTacticsWave16.checkStatuses(0);
     const heroesAlive = this.heroes.some(h => h.currentHp > 0);
     const enemiesAlive = this.enemies.some(e => e.currentHp > 0);
 
@@ -3306,11 +3889,11 @@ export class EngineTactics {
       return;
     }
     this.medicSupport.advance();
-    [...this.heroes, ...this.enemies].forEach(unit => { tickCombatEventBuffs(unit); tickTacticsSupport(unit); });
+    [...this.heroes, ...this.enemies].forEach(unit => { tickCombatEventBuffs(unit); if (!this.verticalTerrain) tickTacticsSupport(unit); });
 
     // Process Status Effects & timers for heroes
     this.heroes.forEach(h => {
-      const { x: targetX, y: targetY } = this.getUnitScreenPosition(h.gridX, h.gridY);
+      const { x: targetX, y: targetY } = this.getUnitScreenPosition(h.gridX, h.gridY, h.surfaceId);
       h.x += (targetX - h.x) * 0.2;
       h.y += (targetY - h.y) * 0.2;
 
@@ -3326,7 +3909,7 @@ export class EngineTactics {
       if (h.statusEffects?.infected > 0) {
         h.statusEffects.infected--;
         if (h.statusEffects.infected % 60 === 0) {
-          h.currentHp = Math.max(1, h.currentHp - 3); // DoT deals 3 damage per second, caps at 1 HP
+          this.applySourceAmbientDamageWave16(h, 3, { floor: 1, kind: 'infection' }); // DoT deals 3 damage per second, caps at 1 HP
           this.particles.add(h.x, h.y - 12, (Math.random()-0.5)*2, -1, '#2ecc71', 4, 20, 'spark');
         }
       }
@@ -3348,7 +3931,7 @@ export class EngineTactics {
 
     // Process Status Effects & timers for enemies
     this.enemies.forEach(e => {
-      const { x: targetX, y: targetY } = this.getUnitScreenPosition(e.gridX, e.gridY);
+      const { x: targetX, y: targetY } = this.getUnitScreenPosition(e.gridX, e.gridY, e.surfaceId);
       e.x += (targetX - e.x) * 0.2;
       e.y += (targetY - e.y) * 0.2;
 
@@ -3374,7 +3957,7 @@ export class EngineTactics {
       if (e.statusEffects?.infected > 0) {
         e.statusEffects.infected--;
         if (e.statusEffects.infected % 60 === 0) {
-          e.currentHp = Math.max(1, e.currentHp - 3);
+          this.applySourceAmbientDamageWave16(e, 3, { floor: 1, kind: 'infection' });
           this.particles.add(e.x, e.y - 12, (Math.random()-0.5)*2, -1, '#2ecc71', 4, 20, 'spark');
         }
       }
@@ -3394,7 +3977,8 @@ export class EngineTactics {
     if (this.escortUnit) {
       const { x: targetX, y: targetY } = this.getUnitScreenPosition(
         this.escortUnit.gridX,
-        this.escortUnit.gridY
+        this.escortUnit.gridY,
+        this.escortUnit.surfaceId
       );
       this.escortUnit.x += (targetX - this.escortUnit.x) * 0.2;
       this.escortUnit.y += (targetY - this.escortUnit.y) * 0.2;
@@ -3405,42 +3989,21 @@ export class EngineTactics {
         }
       }
     }
+    this.verticalTerrain?.updateMotions();
+    this.sourceTacticsWave16.tick();
+    advanceSourceMechanicsWave17(this,[this.heroes,this.enemies],1/60,{grid:true,applyLute:(actor,target,contact)=>this.applyDamage(actor,target,actor.stats?.atk||actor.atk||8,null,{sourceGoldenLuteContactWave17:contact,actionType:'simple'})});
     if (this.activeUnit && (!this.isActiveCombatant() || this.interruptedTurn === this.turnSerial) && this.actionPhase !== 'end') this.endActiveTurn();
     this.advanceScheduledActions();
   }
 
   draw(ctx, animTime) {
-    const boardBounds = this.getBoardBounds();
-    if (!this.sourceScene && !this.stage.forceBaseArena && !this.stage.dlcSuppressedArena) {
-      ctx.save();
-      this.tracePolygonPath(ctx, this.getBoardPolygon());
-      ctx.clip();
-      const generatedStageDrawn = drawGeneratedStageTextureCover(
-        ctx,
-        this.stage.universe,
-        'Tactics',
-        boardBounds.left,
-        boardBounds.top,
-        boardBounds.width,
-        boardBounds.height,
-        0.18,
-        'stretch',
-      );
-      if (!generatedStageDrawn) {
-        drawRecentUniverseTextureCover(
-          ctx,
-          this.stage.universe,
-          'Tactics',
-          boardBounds.left,
-          boardBounds.top,
-          boardBounds.width,
-          boardBounds.height,
-          0.18,
-          'stretch'
-        );
-      }
-      ctx.restore();
-    }
+    if (this.verticalTerrain) {const result=this.verticalTerrain.draw(ctx, animTime);
+    drawPhotographicEvidenceWave17(ctx,[...this.heroes,...this.enemies]);
+    drawBubbleCapturesWave17(ctx,[...this.heroes,...this.enemies]);
+    drawMediGunBeamsWave17(ctx,[...this.heroes,...this.enemies],{height:unit=>(this.heroes.includes(unit)?72:68)*this.getUnitRenderScale(unit.terrainRenderPosition?.y??unit.gridY)});
+      return result;}
+    // Only the standalone Tactics tile companion may texture legacy cells.
+    // A perspective-painted scene is never stretched over the playable grid.
     if (!this.sourceScene && !this.generatedTilePattern && !this.stage.forceBaseArena && !this.stage.dlcSuppressedArena) {
       this.generatedTilePattern = getGeneratedStageTexturePattern(ctx, this.stage.universe, 'Tactics', 'tiles');
     }
@@ -3629,6 +4192,9 @@ export class EngineTactics {
     ctx.font = '8px "Press Start 2P"';
     ctx.fillText((this.battlefield.label?.fr || this.battlefield.id).toUpperCase().slice(0, 32), 20, 22);
 
+    drawPhotographicEvidenceWave17(ctx,[...this.heroes,...this.enemies]);
+    drawBubbleCapturesWave17(ctx,[...this.heroes,...this.enemies]);
+    drawMediGunBeamsWave17(ctx,[...this.heroes,...this.enemies],{height:unit=>(this.heroes.includes(unit)?72:68)*this.getUnitRenderScale(unit.terrainRenderPosition?.y??unit.gridY)});
     this.drawTacticsObjectiveHud(ctx);
     this.medicSupport?.draw(ctx);
   }
@@ -3647,16 +4213,27 @@ export class EngineTactics {
 
   drawTacticsUnit(ctx, entry, animTime) {
     const unit = entry.unit;
-    const renderScale = this.getUnitRenderScale(unit.gridY);
+    const actorForDraw = this.verticalTerrain ? this.verticalTerrain.drawActor(unit) : this.sourceTacticsWave16.drawActor(unit);
+    const renderScale = this.getUnitRenderScale(unit.terrainRenderPosition?.y ?? unit.gridY);
     if (entry.type === 'enemy') {
       if (unit.isBoss) {
         unit.tacticsRenderScale = renderScale;
-        drawBoss(ctx, unit.x, unit.y, unit, animTime, unit.facing);
+        drawBoss(ctx, unit.x, unit.y, this.verticalTerrain ? { ...actorForDraw, tacticsRenderScale: renderScale } : unit, animTime, unit.facing);
       } else {
-        drawPixelEnemy(ctx, unit.x, unit.y, unit, animTime, unit.facing, 68 * renderScale);
+        drawPixelEnemy(ctx, unit.x, unit.y, actorForDraw, animTime, unit.facing, 68 * renderScale);
       }
+    } else if (entry.type === 'escort' && unit.identity?.renderKind === 'lantern-ship') {
+      drawDeadCalmLanternShip(ctx, unit, renderScale);
     } else {
-      drawPixelSprite(ctx, unit.x, unit.y, unit, animTime, unit.facing, 72 * renderScale, 'tactics');
+      drawPixelSprite(ctx, unit.x, unit.y, actorForDraw, animTime, unit.facing, 72 * renderScale, 'tactics');
+    }
+    drawTacticsPhaselock(ctx, unit, (entry.type === 'enemy' ? 68 : 72) * renderScale);
+    const sourceAction = unit.sourceTacticsActionWave16;
+    if (sourceAction?.slot === 'special') {
+      const visualAction = { ...sourceAction, identity: sourceAction.sourceProfile, facing: unit.facing };
+      drawCharacterSuperVisuals(ctx, getCharacterSuperVisualState({ actor: actorForDraw, profile: sourceAction.sourceProfile, action: visualAction,
+        target: sourceAction.targets[0]?.unit, contactVisual: sourceAction.visualConfirmedContact || { confirmed: false },
+        height: (entry.type === 'enemy' ? 68 : 72) * renderScale }));
     }
 
     if (unit === this.activeUnit && unit.currentHp > 0) {
@@ -3700,7 +4277,7 @@ export class EngineTactics {
         if (hero.currentHp <= 0) return false;
         if (!threatenedCells) return false;
         return Array.from(threatenedCells.values())
-          .some(cell => this.unitOccupiesCell(hero, cell.x, cell.y));
+          .some(cell => this.unitOccupiesCell(hero, cell.x, cell.y, cell.surfaceId));
       });
       if (threatensHero) {
         ctx.fillStyle = '#ff8a50';
@@ -3847,7 +4424,9 @@ export class EngineTactics {
     ctx.fill();
     ctx.fillRect(x + 7, y + 13, width - 14, height - 11);
 
-    drawCombatantBust(ctx, x, y, width, height, entry.unit, entry.type);
+    const sourcePortrait = entry.type === 'hero' && entry.unit === this.sourceScene?.actor
+      && drawSourceSceneNaruPortrait(ctx, this.sourceScene, x + (width - height) / 2, y, height);
+    if (!sourcePortrait) drawCombatantBust(ctx, x, y, width, height, entry.unit, entry.type);
     ctx.restore();
   }
 
@@ -3897,6 +4476,13 @@ export class EngineTactics {
         ? (lang === 'en' ? `Directive: clear Scarab crew (${remaining})` : `Directive: eliminer l equipage (${remaining})`)
         : (lang === 'en' ? 'Directive: board Scarab at BOARD' : 'Directive: aborder le Scarab sur BOARD');
     }
+    const scenarioObjective = this.battlefield.objectiveText?.[this.objective]?.[lang];
+    if (scenarioObjective && this.objective === 'disable' && this.battlefield.objectiveTurnLimit) {
+      const remaining = Math.max(0, this.battlefield.objectiveTurnLimit - this.alliedTurnsElapsed);
+      const deadline = lang === 'en' ? `Closing in ${remaining} allied turns.` : `Clôture dans ${remaining} tours alliés.`;
+      return `${deadline} ${scenarioObjective}`;
+    }
+    if (scenarioObjective) return scenarioObjective;
     const lines = {
       rout: {
         fr: 'Directive: neutraliser la cellule hostile',

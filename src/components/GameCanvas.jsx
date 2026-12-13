@@ -1,5 +1,7 @@
 import { applyActorAppearance } from '../game/wardrobe.js';
 import { resolveSourceScene } from '../game/sourceSceneStages.js';
+import { getSourceSceneEnemyPreloadOverride } from '../game/sourceSceneThreatAssets.js';
+import { getSourceSceneBackdropArt } from '../game/sourceSceneArtAssets.js';
 import SourceScenePanel from './SourceScenePanel.jsx';
 import { drawSourceSceneBackdrop } from '../game/sourceScenePresentation.js';
 import { drawSignatureCinematic } from '../game/signaturePresentation.js';
@@ -18,12 +20,16 @@ import {
 } from '../game/gameCanvasCosmeticPresentation';
 import { isCombatGameplayAdvancing } from '../game/combatActivity.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import useCombatTerrainMenuBounds from './useCombatTerrainMenuBounds.js';
 import { EngineSmash } from '../game/engineSmash';
 import { EngineRpg } from '../game/engineRpg';
+import { resolveCharacterAnimationAsset } from '../game/combat/characterAnimationCatalog';
+import { preloadCharacterSuperAssets } from '../game/combat/characterSuperVisuals';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
 import { createReducedMotionReader } from '../game/reducedMotion.js';
-import { rpgUnitId } from '../game/rpgTargeting';
+import { getRpgCombatantAbility, rpgUnitId } from '../game/rpgTargeting';
 import { drawRpgTargeting, pickRpgTarget } from '../game/rpgTargetingPresentation';
+import { isSourceBubbleCaptureProfileWave17 } from '../game/combat/sourceBubbleCaptureWave17.js';
 import { grantBattleItemShield } from '../game/battleItemShield';
 import { applyEncounterOrDirectDamage } from '../game/encounterDamage';
 import { EngineTactics } from '../game/engineTactics';
@@ -48,7 +54,10 @@ import { getBattleItemPoolForStage } from '../game/battleItems';
 import { getEnemySpriteSheetSrc, getHeroSpriteSheetSrc, getItemSpriteSrc } from '../game/spriteAssets';
 import { preserveEnemySpriteIdentity } from '../game/enemySpriteIdentity.js';
 import { getSmashPickupPositions } from '../game/smashArenas';
-import { getTacticsPickupPositions } from '../game/tacticsBattlefields';
+import { getTacticsBattlefield, getTacticsPickupPositions } from '../game/tacticsBattlefields';
+import { drawTacticsEnvironment } from '../game/tacticsEnvironmentRenderer';
+import { isTacticsPickupAtSurface } from '../game/tacticsPickupSurface';
+import { getTacticsCursorDestination } from '../game/tacticsTerrainControls';
 import { resolveStageEnemyData } from '../game/stageEnemyResolver';
 import { getSpecialEventRewardById } from '../game/specialEvents';
 import GameHudThemeLayer from './GameHudThemeLayer';
@@ -59,6 +68,7 @@ import { clientToCombatPoint, clientToCombatDelta, createCombatCompletionGate } 
 import './combat-immersion.css';
 import MeleeControlsPanel from './MeleeControlsPanel';
 import RpgTargetingPanel from './RpgTargetingPanel';
+import TacticsTerrainPanel from './TacticsTerrainPanel';
 import RaamEncounterPanel from './RaamEncounterPanel';
 import AliensRescuePanel from './AliensRescuePanel';
 import PiratesCursePanel from './PiratesCursePanel';
@@ -183,7 +193,11 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const sessionPaused = externalSessionPaused || ['briefing', 'controls', 'leave'].includes(activeDrawer);
   const completionGateRef = useRef(createCombatCompletionGate());
   const canvasRef = useRef(null);
-  const escortBriefing = useMemo(() => stage.mode === 'Tactics' ? getTacticsEscortBriefing(stage, lang) : '', [stage, lang]);
+  const escortBriefing = useMemo(() => {
+    if (stage.mode !== 'Tactics') return '';
+    const battlefield = getTacticsBattlefield(stage);
+    return battlefield.objective === 'escort' ? getTacticsEscortBriefing(stage, lang, battlefield.escort) : '';
+  }, [stage, lang]);
   const engineRef = useRef(null);
   const sessionPausedRef = useRef(sessionPaused);
   const simulationClockRef = useRef(null);
@@ -237,12 +251,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const [activeOpponentId, setActiveOpponentId] = useState('');
   const [bossState, setBossState] = useState(null);
   const [selectedAction, setSelectedAction] = useState(null); // tactics
+  const [tacticsTerrainState, setTacticsTerrainState] = useState(null);
   const [rpgTargeting, setRpgTargeting] = useState(null);
+  const [rpgSummonCaption, setRpgSummonCaption] = useState(null);
   const [rpgTargetingWait, setRpgTargetingWait] = useState(true);
   const rpgTargetingWaitRef = useRef(true);
+  const rpgSummonGamepadHeldRef = useRef({ player: true, enemy: true });
   const [autoBattle, setAutoBattle] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1); // 1 | 2
   const [battleCompleted, setBattleCompleted] = useState(false);
+  useCombatTerrainMenuBounds(canvasRef, stage.mode === 'Tactics' && tacticsTerrainState?.vertical && !battleCompleted);
   const [battleResult, setBattleResult] = useState(null);
   const [battleSummary, setBattleSummary] = useState(null);
   const [battleAnomaly, setBattleAnomaly] = useState(null);
@@ -321,6 +339,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     meleeTouchCancelVersionRef.current = { player: 0, cpu: 0 };
     meleeGamepadInputRef.current.player.reset();
     meleeGamepadInputRef.current.cpu.reset();
+    // Require a fresh shoulder-button press after a pause or focus change.
+    rpgSummonGamepadHeldRef.current = { player: true, enemy: true };
   };
 
   // Une pause pilotee par le shell vide les controles sans reconstruire le moteur.
@@ -414,8 +434,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     const resolvedPositions = currentStage.mode === 'Tactics' && engineRef.current
       ? positions.map(pos => ({
         ...pos,
-        x: engineRef.current.gridStartX + pos.gridX * engineRef.current.cellW + engineRef.current.cellW / 2,
-        y: engineRef.current.gridStartY + pos.gridY * engineRef.current.cellH + engineRef.current.cellH / 2
+        ...engineRef.current.gridToScreen(pos.gridX, pos.gridY, true, pos.surfaceId)
       }))
       : positions;
 
@@ -442,8 +461,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     const arenaPickups = stage.mode === 'Smash' && engine.arena?.pickups?.length ? engine.arena.pickups : null;
     const tacticsPickups = stage.mode === 'Tactics'
       ? getTacticsPickupPositions(arenaStage).map(pos => ({
-        x: engine.gridStartX + pos.gridX * engine.cellW + engine.cellW / 2,
-        y: engine.gridStartY + pos.gridY * engine.cellH + engine.cellH / 2
+        ...pos,
+        ...engine.gridToScreen(pos.gridX, pos.gridY, true, pos.surfaceId)
       }))
       : null;
     const dropPos = arenaPickups
@@ -823,7 +842,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   };
 
   const activateBattleItem = (pickup, source = 'manual', requestedSide = 'player') => {
-    if (engineRef.current?.getTargetingState?.()) return false;
+    if (engineRef.current?.getTargetingState?.() || engineRef.current?.isSummonSceneActive?.()) return false;
     if (sessionPausedRef.current) return;
     if (!pickup || pickup.used || !engineRef.current || battleCompletedRef.current) return;
     const engine = engineRef.current;
@@ -903,13 +922,11 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     activateBattleItem(next, 'shortcut');
   };
 
-  const activateTacticalPickupAtCell = (gridX, gridY) => {
-    const pickup = battlePickupsRef.current.find(item =>
-      !item.used && item.gridX === gridX && item.gridY === gridY
-    );
+  const activateTacticalPickupAtCell = (gridX, gridY, surfaceId = null, side = engineRef.current?.activeUnitType) => {
+    const pickup = battlePickupsRef.current.find(item => isTacticsPickupAtSurface(item, gridX, gridY, surfaceId));
     if (!pickup) return false;
     const triggerSide = battleConfig?.opponentControl === 'p2'
-      && engineRef.current?.activeUnitType === 'enemy'
+      && side === 'enemy'
       ? 'opponent'
       : 'player';
     activateBattleItem(pickup, 'tactics-step', triggerSide);
@@ -964,7 +981,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   };
 
   const activateCustomAssist = (side = 'player') => {
-    if (engineRef.current?.getTargetingState?.()) return false;
+    if (engineRef.current?.getTargetingState?.() || engineRef.current?.isSummonSceneActive?.()) return false;
     if (sessionPausedRef.current) return false;
     const assist = battleConfig?.cosmetics?.npcAssist;
     const engine = engineRef.current;
@@ -1028,7 +1045,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   };
 
   const activateCustomFieldSuper = (side = 'player') => {
-    if (engineRef.current?.getTargetingState?.()) return false;
+    if (engineRef.current?.getTargetingState?.() || engineRef.current?.isSummonSceneActive?.()) return false;
     if (sessionPausedRef.current) return false;
     const fieldSuper = battleConfig?.fieldSuper;
     const engine = engineRef.current;
@@ -1179,13 +1196,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     const heroSpriteContext = stage.mode === 'Tactics' ? 'tactics' : stage.mode === 'Smash' ? 'melee' : 'rpg';
     const spriteSources = [
       ...squadHeroes.map(hero => getHeroSpriteSheetSrc(hero, heroSpriteContext)),
-      ...enemyList.map(getEnemySpriteSheetSrc),
+      ...enemyList.map(enemy => getSourceSceneEnemyPreloadOverride(arenaStage, squadHeroes, enemy)
+        || getEnemySpriteSheetSrc(enemy)),
+      ...[...squadHeroes, ...enemyList].map(hero => resolveCharacterAnimationAsset(hero)?.sheet),
       ...battleItemPool.map(getItemSpriteSrc)
     ].filter(Boolean);
     setSpriteBootStatus(lang === 'fr'
       ? `Synchronisation de ${spriteSources.length} signatures visuelles…`
       : `Synchronizing ${spriteSources.length} visual signatures…`);
     preloadSpriteSheetSrcs(spriteSources);
+    preloadCharacterSuperAssets([...squadHeroes, ...enemyList]);
     if (stage.mode === 'Smash') {
       squadHeroes.forEach(hero => preloadMeleeSpriteSheetSrcs(hero));
     }
@@ -1259,7 +1279,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       engineRef.current = new EngineRpg(width, height, squadHeroes, enemyData, particles, (type) => sound.playSfx(type), handleBattleComplete, arenaStage);
       engineRef.current.isFinalBoss = Boolean(stage.finalGameBoss);
     } else if (stage.mode === 'Tactics') {
-      engineRef.current = new EngineTactics(width, height, squadHeroes, enemyData, particles, (type) => sound.playSfx(type), handleBattleComplete, arenaStage);
+      engineRef.current = new EngineTactics(width, height, squadHeroes, enemyData, particles,
+        (type) => sound.playSfx(type), handleBattleComplete, arenaStage,
+        ({ x, y, surfaceId, side }) => activateTacticalPickupAtCell(x, y, surfaceId, side));
+      setTacticsTerrainState(engineRef.current.getTerrainViewState?.() || null);
       engineRef.current.isFinalBoss = Boolean(stage.finalGameBoss);
     }
     if (!engineRef.current) {
@@ -1273,6 +1296,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     engineRef.current.setPaused?.(sessionPausedRef.current || document.hidden);
     engineRef.current.setTargetingWait?.(rpgTargetingWaitRef.current);
     setRpgTargeting(null);
+    setRpgSummonCaption(null);
     if (stage.mode === 'Smash') {
       const initialPreMatch = engineRef.current.getPreMatchState?.(lang) || null;
       preMatchCueRef.current = initialPreMatch
@@ -1318,6 +1342,43 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         if (isBound) e.preventDefault();
         return;
       }
+      if (stage.mode === 'Tactics' && e.target === canvasRef.current && !e.repeat && !battleCompletedRef.current) {
+        const engine = engineRef.current;
+        if (engine?.getTerrainViewState?.()?.vertical) {
+          const cursorStep = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
+          if (cursorStep) {
+            e.preventDefault();
+            const destination = getTacticsCursorDestination(
+              engine.terrain, engine.getTerrainViewState().selectedSurface,
+              ...cursorStep, id => engine.isTerrainSurfaceVisible(id)
+            );
+            if (destination) engine.selectTerrainSurface(destination.id);
+            setTacticsTerrainState(engine.getTerrainViewState());
+            return;
+          }
+          if (e.code === 'PageUp' || e.code === 'PageDown') {
+            e.preventDefault();
+            engine.cycleTerrainLevel?.(e.code === 'PageUp' ? 1 : -1);
+            setTacticsTerrainState(engine.getTerrainViewState());
+            return;
+          }
+          if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
+            e.preventDefault();
+            engine.cycleSelectedSurface?.(e.code === 'BracketRight' ? 1 : -1);
+            setTacticsTerrainState(engine.getTerrainViewState());
+            return;
+          }
+          if (e.code === 'Enter') {
+            e.preventDefault();
+            const selectedSurface = engine.getTerrainViewState().selectedSurface;
+            if (selectedSurface) {
+              engine.handleSurfaceClick?.(selectedSurface.id);
+              setTacticsTerrainState(engine.getTerrainViewState());
+            }
+            return;
+          }
+        }
+      }
       keysPressed.current[e.key] = true;
       keysPressed.current[e.code] = true;
       meleePressedCodesRef.current.add(e.code);
@@ -1357,6 +1418,15 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           else if (enemy) engine.selectEnemy?.(rpgUnitId(enemy));
         }
       }
+      if (stage.mode === 'RPG' && !e.repeat && engineRef.current
+        && (e.code === 'KeyU' || (isCustomP2 && e.code === 'Numpad5'))) {
+        e.preventDefault();
+        const engine = engineRef.current;
+        const side = e.code === 'Numpad5' ? 'enemy' : 'player';
+        const actor = side === 'enemy' ? engine.getSelectedEnemy?.() : engine.getSelectedHero?.();
+        if (!engine.getTargetingState?.()) engine.summon?.(actor, side);
+        setRpgTargeting(engine.getTargetingState?.() || null);
+      }
     };
 
     const handleKeyUp = (e) => {
@@ -1381,6 +1451,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       const index = event.gamepad?.index;
       if (index === 0 || index === 1) {
         meleeGamepadInputRef.current[index === 0 ? 'player' : 'cpu'].disconnect();
+        rpgSummonGamepadHeldRef.current[index === 0 ? 'player' : 'enemy'] = true;
       }
     };
 
@@ -1456,6 +1527,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     simulationClockRef.current = simulationClock;
     const reducedMotion = createReducedMotionReader();
     let lastHudSyncTimestamp = -Infinity;
+    let lastSummonCaption = null;
     let frameId;
 
     const tick = (frameTimestamp = performance.now()) => {
@@ -1476,8 +1548,20 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         const renderUniverse = arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena
           ? 'Nexus de Convergence'
           : stage.universe;
+        const motionReduced = reducedMotion();
         const usingOpenAiBackdrop = drawSourceSceneBackdrop(ctx, arenaStage, width, height)
-          || drawUniverseBackground(ctx, renderUniverse, width, height, stage.mode);
+          || (stage.mode === 'Tactics'
+            ? engineRef.current?.drawDedicatedEnvironment?.(ctx, animTime, motionReduced)
+              || drawTacticsEnvironment(ctx, {
+                battlefield: getTacticsBattlefield(arenaStage), universe: renderUniverse,
+                forceBaseArena: arenaStage.forceBaseArena, dlcSuppressedArena: arenaStage.dlcSuppressedArena,
+                width, height, animTime, reducedMotion: motionReduced
+              })
+            : drawUniverseBackground(ctx, renderUniverse, width, height, stage.mode, {
+              stage: { ...arenaStage, universe: renderUniverse },
+              elapsedSeconds: animTime / 60,
+              reducedMotion: motionReduced
+            }));
         if (!bootClearedRef.current) {
           bootClearedRef.current = true;
           setCombatBooting(false);
@@ -1502,6 +1586,25 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         const engine = engineRef.current;
         if (engine) {
           engine.autoBattle = autoBattleRef.current;
+          if (stage.mode === 'RPG') {
+            const pads = readBrowserGamepads();
+            for (const [padIndex, side] of [[0, 'player'], [1, 'enemy']]) {
+              const pad = pads?.[padIndex];
+              if (!pad || pad.connected === false) {
+                rpgSummonGamepadHeldRef.current[side] = true;
+                continue;
+              }
+              const pressed = Boolean(pad.buttons?.[5]?.pressed);
+              const wasHeld = rpgSummonGamepadHeldRef.current[side];
+              rpgSummonGamepadHeldRef.current[side] = pressed;
+              if (pressed && !wasHeld && (side === 'player' || battleConfig?.opponentControl === 'p2')
+                && !engine.getTargetingState?.() && !engine.isSummonSceneActive?.()) {
+                const actor = side === 'enemy' ? engine.getSelectedEnemy?.() : engine.getSelectedHero?.();
+                engine.summon?.(actor, side);
+                setRpgTargeting(engine.getTargetingState?.() || null);
+              }
+            }
+          }
           let meleeHeldP1 = keysPressed.current;
           let meleeHeldP2 = {};
           if (stage.mode === 'Smash') {
@@ -1520,7 +1623,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           };
           let activeCombatSteps = 0;
           for (let l = 0; l < updateLoops; l++) {
-            const advancing = !simulationPaused && isCombatGameplayAdvancing(engine);
+            const advancing = !simulationPaused && isCombatGameplayAdvancing(engine) && !engine.isSummonSceneActive?.();
             engine.update(meleeHeldP1, meleeHeldP2, {
               preMatchDeltaMs: COMBAT_STEP_MS,
               stageDeltaMs: COMBAT_STEP_MS
@@ -1530,7 +1633,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
             (engine.heroes || []).forEach(actor => actorsObservedDuringUpdate.heroes.add(actor));
             (engine.enemies || []).forEach(actor => actorsObservedDuringUpdate.enemies.add(actor));
           }
-          const gameplayAdvancing = activeCombatSteps > 0 && !simulationPaused && isCombatGameplayAdvancing(engine);
+          const gameplayAdvancing = activeCombatSteps > 0 && !simulationPaused && isCombatGameplayAdvancing(engine) && !engine.isSummonSceneActive?.();
           combatTime += activeCombatSteps;
           if (stage.mode === 'Smash') {
             const nextPreMatch = engine.getPreMatchState?.(lang) || null;
@@ -1582,14 +1685,22 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               );
             }
           }
-          engine.draw(ctx, animTime, lang);
+          if (stage.mode === 'RPG') {
+            const summonCaption = engine.getSummonCaption?.() ?? null;
+            if (summonCaption !== lastSummonCaption) {
+              lastSummonCaption = summonCaption;
+              setRpgSummonCaption(summonCaption);
+            }
+            engine.draw(ctx, animTime, lang, { showSummonCaption: false });
+          } else engine.draw(ctx, animTime, lang);
           if (stage.mode !== 'RPG' && !(stage.mode === 'Smash' && engine.isMatchInputLocked?.())) {
             battlePickupsRef.current.forEach(item => {
               const tacticalScreen = stage.mode === 'Tactics'
                 && Number.isFinite(item.gridX)
                 && Number.isFinite(item.gridY)
-                ? engine.gridToScreen?.(item.gridX, item.gridY)
+                ? engine.gridToScreen?.(item.gridX, item.gridY, true, item.surfaceId)
                 : null;
+              if (stage.mode === 'Tactics' && item.surfaceId && engine.isTerrainSurfaceVisible?.(item.surfaceId) === false) return;
               drawBattleItemPickup(
                 ctx,
                 tacticalScreen ? { ...item, ...tacticalScreen } : item,
@@ -1615,7 +1726,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
           const anomalyRate = stage.isSurvival ? 420 : 720;
           const anomalyWave = Math.floor(combatTime / anomalyRate);
-          if (gameplayAdvancing && !stage.disableHazards && anomalyWave > 0 && anomalyWave !== lastAnomalyWaveRef.current) {
+          if (gameplayAdvancing && !stage.disableHazards && !resolveSourceScene(arenaStage)
+            && anomalyWave > 0 && anomalyWave !== lastAnomalyWaveRef.current) {
             lastAnomalyWaveRef.current = anomalyWave;
             const anomaly = BATTLE_ANOMALIES[
               (getStableNumericSeed(stage.id) + anomalyWave) % BATTLE_ANOMALIES.length
@@ -1670,6 +1782,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
             } else if (stage.mode === 'Tactics') {
               setActiveHeroId(engine.activeUnit?.id || '');
               setSelectedAction(engine.selectedAction);
+              setTacticsTerrainState(engine.getTerrainViewState?.() || null);
             }
           }
         }
@@ -1678,6 +1791,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         frameId = requestAnimationFrame(tick);
       } catch (error) {
         console.error('Combat render loop failed', error);
+        setRpgSummonCaption(null);
         setCombatBooting(false);
         setCombatRuntimeError(lang === 'fr'
           ? 'La simulation de breche a ete interrompue. Retourne au hub puis relance le combat.'
@@ -1711,13 +1825,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, activeTeam]);
 
-  const activateTacticsCell = (c, r) => {
+  const activateTacticsCell = (c, r, surfaceId) => {
     if (sessionPausedRef.current || battleCompleted || stage.mode !== 'Tactics') return;
     const engine = engineRef.current;
     if (!engine?.canCommandActiveUnit?.()) return;
-    const result = engine.handleCellClick(c, r);
-    if (result?.type === 'move' && engine.isActiveCombatant?.() && !engine.gameOver) activateTacticalPickupAtCell(c, r);
+    const result = engine.handleCellClick(c, r, surfaceId);
+    if (!engine.verticalTerrain && result?.type === 'move' && engine.isActiveCombatant?.() && !engine.gameOver) {
+      activateTacticalPickupAtCell(c, r, surfaceId);
+    }
     setSelectedAction(engine.selectedAction);
+    setTacticsTerrainState(engine.getTerrainViewState?.() || null);
   };
 
   const handleCanvasClick = (e) => {
@@ -1744,11 +1861,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       x: Math.floor((clickX - engine.gridStartX) / engine.cellW),
       y: Math.floor((clickY - engine.gridStartY) / engine.cellH)
     };
-    const gridC = grid.x;
-    const gridR = grid.y;
+    const gridC = grid.x ?? grid.col;
+    const gridR = grid.y ?? grid.row;
 
     if (gridC >= 0 && gridC < engine.cols && gridR >= 0 && gridR < engine.rows) {
-      activateTacticsCell(gridC, gridR);
+      if (grid.surfaceId && engine.getTerrainViewState?.()?.vertical) {
+        engine.selectTerrainSurface?.(grid.surfaceId);
+        setTacticsTerrainState(engine.getTerrainViewState());
+        return;
+      }
+      activateTacticsCell(gridC, gridR, grid.surfaceId);
     }
   };
 
@@ -1757,6 +1879,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     if (stage.mode !== 'Tactics' || e.button !== 0 || !engineRef.current) return;
     const canvas = canvasRef.current;
     if (!clientToCombatPoint(e.clientX, e.clientY, canvas.getBoundingClientRect(), canvas.width, canvas.height)) return;
+    e.currentTarget.focus({ preventScroll: true });
     suppressTacticsClickRef.current = false;
     tacticsCameraPointerRef.current = {
       active: true,
@@ -1850,7 +1973,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       const activeH = engine.getActiveHero();
       engine.triggerAbility(activeH, type);
     } else if (stage.mode === 'RPG') {
-      if (engine.getTargetingState?.()) return;
+      if (engine.getTargetingState?.() || engine.isSummonSceneActive?.()) return;
       const activeEnemy = engine.getSelectedEnemy?.();
       if (battleConfig?.opponentControl === 'p2' && activeEnemy?.atb >= 100) {
         engine.beginTargeting(activeEnemy, type, 'enemy');
@@ -1878,7 +2001,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
   // Trigger Combat Event Item
   const handleActivateEventItem = () => {
-    if (engineRef.current?.getTargetingState?.()) return;
+    if (engineRef.current?.getTargetingState?.() || engineRef.current?.isSummonSceneActive?.()) return;
     if (sessionPausedRef.current) return;
     if (!engineRef.current || eventItemUsedRef.current || eventItemUsed || battleCompleted || stage.disableItems) return;
     if (stage.mode === 'Smash' && engineRef.current.isMatchInputLocked?.()) return;
@@ -1910,6 +2033,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const swapActiveHero = (id) => {
     if (sessionPausedRef.current) return;
     if (!engineRef.current) return;
+    if (stage.mode === 'RPG' && engineRef.current.isSummonSceneActive?.()) return;
     if (stage.mode === 'Smash') {
       engineRef.current.setActiveHero(id);
     } else if (stage.mode === 'RPG') {
@@ -1934,12 +2058,20 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     (enemy.runtimeId || enemy.id || enemy.name) === activeOpponentId
   )) || opponentState.find(enemy => enemy.currentHp > 0);
   const opponentHasCommand = battleConfig?.opponentControl === 'p2' && (
-    (stage.mode === 'RPG' && activeOpponentObj?.atb >= 100)
+    (stage.mode === 'RPG' && (rpgTargeting ? rpgTargeting.side === 'enemy' : activeOpponentObj?.atb >= 100))
     || (stage.mode === 'Tactics' && engineRef.current?.activeUnitType === 'enemy')
   );
   const activeHeroObj = rpgTargeting
     ? [...teamState, ...opponentState].find(unit => rpgUnitId(unit) === rpgTargeting.actorId)
     : opponentHasCommand ? activeOpponentObj : teamState.find(h => h.id === activeHeroId) || teamState[0];
+  const rpgSummon = stage.mode === 'RPG' && activeHeroObj
+    ? engineRef.current?.getSummonState?.(activeHeroObj, rpgTargeting?.side || (opponentHasCommand ? 'enemy' : 'player'))
+    : null;
+  const summonCaption = stage.mode === 'RPG' ? rpgSummonCaption : null;
+  const rpgSceneActive = stage.mode === 'RPG' && Boolean(engineRef.current?.isSummonSceneActive?.());
+  const rpgSourceInputLocked = stage.mode === 'RPG' && Boolean(activeHeroObj?.sourceControlWave16?.active
+    || activeHeroObj?.sourcePossessionBodyWave16
+    || activeHeroObj?.sourceProtectionWave16?.active && activeHeroObj.sourceProtectionWave16.kind === 'yukikaze');
   const raamEncounter = stage.mode === 'RPG' ? engineRef.current?.getRaamEncounterState?.() : null;
   const aliensRescueEncounter = stage.mode === 'Smash' ? engineRef.current?.getAliensRescueEncounterState?.() : null;
   const piratesCurseEncounter = stage.mode === 'RPG' ? engineRef.current?.getPiratesCurseEncounterState?.() : null;
@@ -2000,7 +2132,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     }
   };
   const handlePiratesCurseCommand = command => {
-    if (sessionPausedRef.current || battleCompleted || opponentHasCommand || rpgTargeting) return;
+    if (sessionPausedRef.current || battleCompleted || opponentHasCommand || rpgTargeting || engineRef.current?.isSummonSceneActive?.()) return;
     const engine = engineRef.current;
     if (engine?.triggerPiratesCurseAction?.(command, engine.getSelectedHero())) {
       setTeamState([...engine.heroes]);
@@ -2009,7 +2141,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     }
   };
   const handleRaamCommand = command => {
-    if (sessionPausedRef.current || battleCompleted || opponentHasCommand || rpgTargeting) return;
+    if (sessionPausedRef.current || battleCompleted || opponentHasCommand || rpgTargeting || engineRef.current?.isSummonSceneActive?.()) return;
     const engine = engineRef.current;
     if (engine?.triggerRaamEncounterAction?.(command, engine.getSelectedHero())) {
       setTeamState([...engine.heroes]);
@@ -2017,14 +2149,24 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       sound.playSfx(command === 'frag' ? 'special' : 'shield');
     }
   };
-  const getCombatantMove = (combatant, type) => {
-    if (combatant?.[type]) return combatant[type];
-    const baseDamage = Math.max(1, Number(combatant?.atk) || 8);
-    if (type === 'secondary') return { name: combatant?.special || 'Frappe lourde', dmg: 1.45, cd: 4 };
-    if (type === 'defense') return { name: 'Garde', dur: 1.6, reduce: 0.55 };
-    if (type === 'special') return { name: combatant?.special || 'Rupture ennemie', dmg: 2.4 };
-    return { name: combatant?.weapon || 'Attaque', dmg: Math.max(0.7, baseDamage / 10) };
+  const getCombatantMoveName = (combatant, type) => {
+    const tacticsAction = stage.mode === 'Tactics' && engineRef.current?.verticalTerrain
+      ? engineRef.current.getActionDefinition(combatant, type) : null;
+    const rpgAction = stage.mode === 'RPG' ? getRpgCombatantAbility(combatant, type) : null;
+    const action = tacticsAction || rpgAction || combatant?.[type];
+    const label = action?.name ?? action;
+    if (typeof label === 'string' && label) return label;
+    const localized = label?.[lang] || label?.fr || label?.en;
+    if (typeof localized === 'string' && localized) return localized;
+
+    if (type === 'secondary') return lang === 'fr' ? 'Frappe lourde' : 'Strong attack';
+    if (type === 'defense') return lang === 'fr' ? 'Garde' : 'Guard';
+    if (type === 'special') return lang === 'fr' ? 'Rupture ennemie' : 'Enemy rupture';
+    return typeof combatant?.weapon === 'string' ? combatant.weapon : lang === 'fr' ? 'Attaque' : 'Attack';
   };
+
+  const activeSimpleIsCapture = stage.mode === 'Tactics' && activeHeroObj
+    && isSourceBubbleCaptureProfileWave17(engineRef.current?.getAttackProfile?.(activeHeroObj, 'simple'));
 
   const toggleAuto = () => {
     if (sessionPausedRef.current) return;
@@ -2121,10 +2263,15 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       ? (lang === 'fr' ? 'Melee: les drops se ramassent dans l arene ou via le panneau.' : 'Melee: drops can be collected in-arena or from the panel.')
       : (lang === 'fr' ? 'RPG: les reliques soutiennent le tempo ATB.' : 'RPG: relics support ATB tempo.');
 
-  const backdropSrc = getOpenAiBackdropSrc(arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena ? 'Nexus de Convergence' : arenaStage.universe, stage.mode);
+  const backdropSrc = getSourceSceneBackdropArt(resolveSourceScene(arenaStage))?.path
+    || getOpenAiBackdropSrc(arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena ? 'Nexus de Convergence' : arenaStage.universe, stage.mode);
   const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
   const targetingPanel = stage.mode === 'RPG' && (
     <RpgTargetingPanel targeting={rpgTargeting} lang={lang} paused={sessionPaused}
+            sourceStatusActors={[...teamState, ...opponentState]}
+            possessionCommands={['player', ...(battleConfig?.opponentControl === 'p2' ? ['enemy'] : [])].map(side => engineRef.current?.getRpgPossessionCommandState?.(side)).filter(Boolean)}
+            onPossessedTargeting={(controllerId, side) => { if (sessionPausedRef.current) return; engineRef.current?.beginPossessedTargeting?.(controllerId, side); setRpgTargeting(engineRef.current?.getTargetingState() || null); }}
+            onReleasePossession={(controllerId, side) => { if (sessionPausedRef.current) return; engineRef.current?.releaseRpgPossession?.(controllerId, side); setRpgTargeting(engineRef.current?.getTargetingState() || null); }}
             wait={rpgTargetingWait}
             onWaitChange={value => { rpgTargetingWaitRef.current = value; setRpgTargetingWait(value); engineRef.current?.setTargetingWait?.(value); }}
             onSelect={id => { engineRef.current?.selectTarget(id); setRpgTargeting(engineRef.current?.getTargetingState() || null); }}
@@ -2136,21 +2283,27 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 <div className="combat-primary-actions">
                 <button
                   onClick={() => handleActiveHeroAbility('simple')}
-                  disabled={sessionPaused || !!sourceScene || tacticsInputLocked || !!rpgTargeting || preMatchLocked || activeHeroObj.currentHp <= 0 || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
+                  disabled={sessionPaused || !!sourceScene || tacticsInputLocked || !!rpgTargeting || rpgSceneActive || rpgSourceInputLocked || preMatchLocked || activeHeroObj.currentHp <= 0 || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
                   className={`btn-action ${selectedAction === 'simple' && stage.mode === 'Tactics' ? 'selected' : ''}`}
-                  title={lang === 'fr' ? 'Utilise l attaque de base du heros actif.' : 'Use the active hero basic attack.'}
+                  title={activeSimpleIsCapture
+                    ? (lang === 'fr' ? 'Capture une cible admissible sans lui infliger de dégâts.' : 'Capture an eligible target without damage.')
+                    : (lang === 'fr' ? 'Utilise l attaque de base du heros actif.' : 'Use the active hero basic attack.')}
                 >
-                  ⚔️ {getCombatantMove(activeHeroObj, 'simple').name}
-                  <div style={{ fontSize: '8px', color: '#ccc', marginTop: '2px' }}>Basic Action</div>
+                  {activeSimpleIsCapture ? '🫧' : '⚔️'} {getCombatantMoveName(activeHeroObj, 'simple')}
+                  <div style={{ fontSize: '8px', color: '#ccc', marginTop: '2px' }}>
+                    {activeSimpleIsCapture
+                      ? (lang === 'fr' ? 'Capture non létale' : 'Nonlethal capture')
+                      : (lang === 'fr' ? 'Action simple' : 'Basic Action')}
+                  </div>
                 </button>
 
                 <button
                   onClick={() => handleActiveHeroAbility('secondary')}
-                  disabled={sessionPaused || !!sourceScene || tacticsInputLocked || !!rpgTargeting || preMatchLocked || activeHeroObj.currentHp <= 0 || activeHeroObj.cooldown > 0 || (sourceAmmunition && (activeHeroObj.sourceAmmoRemaining <= 0 || piratesCurseEncounter?.curseActive)) || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
+                  disabled={sessionPaused || !!sourceScene || tacticsInputLocked || !!rpgTargeting || rpgSceneActive || rpgSourceInputLocked || preMatchLocked || activeHeroObj.currentHp <= 0 || activeHeroObj.cooldown > 0 || (sourceAmmunition && (activeHeroObj.sourceAmmoRemaining <= 0 || piratesCurseEncounter?.curseActive)) || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
                   className={`btn-action ${selectedAction === 'secondary' && stage.mode === 'Tactics' ? 'selected' : ''}`}
                   title={lang === 'fr' ? 'Utilise la competence secondaire si elle n est pas en recharge.' : 'Use the secondary skill if it is not on cooldown.'}
                 >
-                  ⚡ {getCombatantMove(activeHeroObj, 'secondary').name}
+                  ⚡ {getCombatantMoveName(activeHeroObj, 'secondary')}
                   <div style={{ fontSize: '8px', color: '#ccc', marginTop: '2px' }}>
                     {activeHeroObj.cooldown > 0 ? `COOLDOWN (${Math.ceil(activeHeroObj.cooldown/60)}s)` : 'Skill Action'}
                   </div>
@@ -2158,17 +2311,17 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
                 <button
                   onClick={() => handleActiveHeroAbility('defense')}
-                  disabled={sessionPaused || tacticsInputLocked || !!rpgTargeting || preMatchLocked || activeHeroObj.currentHp <= 0 || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
+                  disabled={sessionPaused || tacticsInputLocked || !!rpgTargeting || rpgSceneActive || rpgSourceInputLocked || preMatchLocked || activeHeroObj.currentHp <= 0 || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
                   className={`btn-action ${selectedAction === 'defense' && stage.mode === 'Tactics' ? 'selected' : ''}`}
                   title={lang === 'fr' ? 'Utilise une action defensive: reduction de degats, protection ou posture tactique.' : 'Use a defensive action: damage reduction, protection, or tactical stance.'}
                 >
-                  🛡️ {getCombatantMove(activeHeroObj, 'defense').name}
+                  🛡️ {getCombatantMoveName(activeHeroObj, 'defense')}
                   <div style={{ fontSize: '8px', color: '#ccc', marginTop: '2px' }}>Shield Defense</div>
                 </button>
 
                 <button
                   onClick={() => handleActiveHeroAbility('special')}
-                  disabled={sessionPaused || !!sourceScene || tacticsInputLocked || !!rpgTargeting || preMatchLocked || activeHeroObj.currentHp <= 0 || activeHeroObj.specialCharge < 100 || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
+                  disabled={sessionPaused || !!sourceScene || tacticsInputLocked || !!rpgTargeting || rpgSceneActive || rpgSourceInputLocked || preMatchLocked || activeHeroObj.currentHp <= 0 || activeHeroObj.specialCharge < 100 || (stage.mode === 'RPG' && activeHeroObj.atb < 100)}
                   className="btn-special"
                   title={lang === 'fr' ? 'Utilise l attaque speciale quand la jauge speciale est a 100%.' : 'Use the special attack when the special gauge reaches 100%.'}
                   style={{
@@ -2178,11 +2331,33 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                     color: '#fff'
                   }}
                 >
-                  🔥 {getCombatantMove(activeHeroObj, 'special').name.toUpperCase()}
+                  🔥 {getCombatantMoveName(activeHeroObj, 'special').toUpperCase()}
                   <div style={{ fontSize: '8px', color: '#fff', marginTop: '2px' }}>
                     {activeHeroObj.specialCharge < 100 ? `SPECIAL CHARGE: ${Math.round(activeHeroObj.specialCharge)}%` : 'READY!'}
                   </div>
                 </button>
+
+                {stage.mode === 'RPG' && rpgSummon?.available && (
+                  <button
+                    type="button"
+                    className="btn-special"
+                    onClick={() => handleActiveHeroAbility('summon')}
+                    disabled={sessionPaused || battleCompleted || !!rpgTargeting || rpgSceneActive || !rpgSummon.ready}
+                    style={{ gridColumn: 'span 2', borderColor: rpgSummon.ready ? '#b3a0ff' : '#53636b', padding: '12px 10px' }}
+                    title={lang === 'fr'
+                      ? '100 ATB et 100 % de charge spéciale. Une utilisation par combattant et par combat ; choisis puis confirme les cibles.'
+                      : '100 ATB and 100% special charge. Once per fighter per battle; choose and confirm targets.'}
+                  >
+                    {rpgSummon.kind === 'summon' ? (lang === 'fr' ? 'INVOCATION' : 'SUMMON') : (lang === 'fr' ? 'RENFORT' : 'REINFORCEMENT')}
+                    {' · '}{rpgSummon.entityName || rpgSummon.name}
+                    <span style={{ display: 'block', marginTop: 6, fontSize: 10, lineHeight: 1.5 }}>
+                      {rpgSummon.used
+                        ? (lang === 'fr' ? 'Déjà utilisé dans ce combat' : 'Already used this battle')
+                        : (lang === 'fr' ? '100 ATB + charge 100 % · 1 fois par combat' : '100 ATB + 100% charge · Once per battle')}
+                      {' · '}{opponentHasCommand ? (lang === 'fr' ? 'PavNum 5' : 'Numpad 5') : 'U'} / R1 · RB
+                    </span>
+                  </button>
+                )}
 
                 {stage.mode === 'Tactics' && selectedAction && (
                   <button
@@ -2243,8 +2418,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       <header className="combat-hud-header">
         <div className="combat-mission-heading">
           <span>{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}</span>
-          <h1>{stage.name}</h1>
-          <p>{battleObjective}</p>
+          <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stage.name}</h1>
+          <p hidden={Boolean(summonCaption)}>{battleObjective}</p>
+          {stage.mode === 'RPG' && <div className="combat-rpg-caption" role="status" aria-atomic="true" lang={lang}>
+            {summonCaption && <>
+              <strong>{summonCaption.kind === 'reinforcement'
+                ? (lang === 'fr' ? 'Renfort' : 'Reinforcement') : (lang === 'fr' ? 'Invocation' : 'Summon')}
+                {' · '}{summonCaption.entityName}</strong>
+              {summonCaption.actionName !== summonCaption.entityName && <span>{summonCaption.actionName}</span>}
+            </>}
+          </div>}
         </div>
         <nav className="combat-hud-tools" aria-label={lang === 'fr' ? 'Menu du combat' : 'Combat menu'}>
           {(stage.mode === 'RPG' || stage.mode === 'Tactics') && <button type="button" onClick={toggleAuto}
@@ -2330,12 +2513,17 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           </button>
         )}
 
+
+
         <canvas
           ref={canvasRef}
           className="combat-stage-canvas"
-          aria-label={lang === 'fr' ? `Terrain de ${stage.name}` : `${stage.name} battlefield`}
           width="1040"
           height="460"
+          tabIndex={stage.mode === 'Tactics' ? 0 : undefined}
+          aria-label={stage.mode === 'Tactics'
+            ? (lang === 'fr' ? 'Plateau tactique : cliquer ou utiliser les flèches pour sélectionner, Entrée pour confirmer sur les terrains à plusieurs hauteurs' : 'Tactical board: click or use arrow keys to select, Enter to confirm on multi-height terrain')
+            : (lang === 'fr' ? `Terrain de ${stage.name}` : `${stage.name} battlefield`)}
           onClick={handleCanvasClick}
           onPointerDown={handleTacticsPointerDown}
           onPointerMove={handleTacticsPointerMove}
@@ -2572,6 +2760,53 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
 
       {!battleCompleted && <div className="combat-hud-dock">
+        {stage.mode === 'Tactics' && tacticsTerrainState?.vertical && (
+          <details open className="combat-terrain-overlay">
+            <summary style={{ cursor: 'pointer', minHeight: 44, padding: '8px 0', boxSizing: 'border-box' }}>{lang === 'fr' ? 'TERRAIN · HAUTEURS' : 'TERRAIN · HEIGHTS'}</summary>
+            <TacticsTerrainPanel
+              terrain={tacticsTerrainState}
+              lang={lang}
+              disabled={sessionPaused || battleCompleted || combatBooting}
+              zoom={engineRef.current?.getCameraState?.()?.zoom || 1}
+              onZoom={factor => {
+                if (sessionPausedRef.current) return;
+                engineRef.current?.zoomCameraAt?.(factor);
+                setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
+              }}
+              onResetCamera={() => {
+                if (sessionPausedRef.current) return;
+                engineRef.current?.resetCamera?.();
+                setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
+              }}
+              onLevelChange={level => {
+                if (sessionPausedRef.current) return;
+                engineRef.current?.setTerrainLevel?.(level);
+                setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
+              }}
+              onLevelCycle={direction => {
+                if (sessionPausedRef.current) return;
+                engineRef.current?.cycleTerrainLevel?.(direction);
+                setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
+              }}
+              onSurfaceSelect={id => {
+                if (sessionPausedRef.current) return;
+                engineRef.current?.selectTerrainSurface?.(id);
+                setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
+              }}
+              onSurfaceCycle={direction => {
+                if (sessionPausedRef.current) return;
+                engineRef.current?.cycleSelectedSurface?.(direction);
+                setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
+              }}
+              onConfirm={id => {
+                if (sessionPausedRef.current || battleCompleted) return;
+                const engine = engineRef.current;
+                engine?.handleSurfaceClick?.(id);
+                setTacticsTerrainState(engine?.getTerrainViewState?.() || null);
+              }}
+            />
+          </details>
+        )}
         <div className="combat-squad-strip" role="group" aria-label={lang === 'fr' ? 'Escouade active' : 'Active squad'}>
           {teamState.map((hero, index) => {
             const dead = !stage.nonCombatTrial && hero.currentHp <= 0;
@@ -2579,7 +2814,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
             const maximum = hero.maxHp || hero.stats.hp;
             return <button type="button" key={hero.id} className={selected ? 'is-selected' : ''}
               aria-pressed={selected} onClick={() => swapActiveHero(hero.id)}
-              disabled={sessionPaused || preMatchLocked || (rpgTargeting ? !rpgTargeting.eligibleTargets.some(target => target.id === rpgUnitId(hero)) : dead)}
+              disabled={sessionPaused || rpgSceneActive || preMatchLocked || (rpgTargeting ? !rpgTargeting.eligibleTargets.some(target => target.id === rpgUnitId(hero)) : dead)}
               title={`${hero.name}${typeof hero.atb === 'number' ? ` / ATB ${Math.round(hero.atb)}%` : ''}`}>
               <kbd>{stage.mode === 'Smash' ? index + 1 : selected ? '◆' : '◇'}</kbd><span><strong>{hero.name}</strong>
                 <small>{stage.nonCombatTrial ? (lang === 'fr' ? 'ACTIF' : 'ACTIVE') : dead ? 'KO' : `${Math.max(0, Math.round(hero.currentHp))}/${maximum} HP`}
@@ -2600,7 +2835,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         </div>}
         {stage.mode === 'Smash' && <div className="combat-melee-status">
           <MeleeControlsPanel lang={lang} presentation="hud" trial={Boolean(stage.nonCombatTrial)} maps={meleeInputMaps}
-            runtimeActor={teamState.find(hero => hero.id === activeHeroId) || teamState[0]} />
+            runtimeActor={teamState.find(hero => hero.id === activeHeroId) || teamState[0]}
+            superProfile={engineRef.current?.getMeleeSuper?.(teamState.find(hero => hero.id === activeHeroId) || teamState[0])} />
           <div className="combat-quick-specials">
             {playerSuper?.supported && <button type="button" disabled={sessionPaused || preMatchLocked || !playerSuper.ready}
               onClick={() => handleActiveHeroAbility('special')}>{playerSuper.name} <b>{playerSuper.ready ? (lang === 'fr' ? 'PRÊT' : 'READY') : `${Math.round(activeHeroObj?.specialCharge || 0)}%`}</b></button>}
@@ -2919,7 +3155,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           {!rpgTargeting && targetingPanel}
           {stage.mode === 'RPG' && !opponentHasCommand && <RaamEncounterPanel
             encounter={raamEncounter} hero={activeHeroObj} lang={lang}
-            paused={sessionPaused || battleCompleted} targeting={Boolean(rpgTargeting)}
+            paused={sessionPaused || battleCompleted || rpgSceneActive} targeting={Boolean(rpgTargeting)}
             onCommand={handleRaamCommand}
           />}
           {stage.mode === 'Tactics' && <SourceScenePanel scene={sourceScene} lang={lang}
@@ -2932,8 +3168,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
             onChaff={handleRexChaff}
           />}
           {stage.mode === 'RPG' && !opponentHasCommand && <PiratesCursePanel
-            encounter={piratesCurseEncounter} hero={activeHeroObj} lang={lang}
-            paused={sessionPaused || battleCompleted} targeting={Boolean(rpgTargeting)}
+            stage={stage} encounter={piratesCurseEncounter} hero={activeHeroObj} lang={lang}
+            paused={sessionPaused || battleCompleted || rpgSceneActive} targeting={Boolean(rpgTargeting)}
             onCommand={handlePiratesCurseCommand}
           />}
           {stage.mode === 'Smash' && <AliensRescuePanel
@@ -2961,7 +3197,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 {stage.mode === 'Tactics' && (
                   <span style={{ fontSize: '9px', color: '#ffb300' }}>
                     {selectedAction
-                      ? `${lang === 'fr' ? 'VISEE' : 'TARGETING'}: ${selectedAction === 'rex_stinger' ? (lang === 'fr' ? 'Stinger de mission' : 'Mission Stinger') : getCombatantMove(activeHeroObj, selectedAction).name}`
+                      ? `${lang === 'fr' ? 'VISEE' : 'TARGETING'}: ${selectedAction === 'rex_stinger' ? (lang === 'fr' ? 'Stinger de mission' : 'Mission Stinger') : getCombatantMoveName(activeHeroObj, selectedAction)}`
                       : (lang === 'fr' ? 'MODE DEPLACEMENT' : 'MOVEMENT MODE')}
                   </span>
                 )}
@@ -2971,8 +3207,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               {stage.mode === 'Tactics' && (
                 <div style={{ fontSize: '9px', color: '#aaa', marginTop: '12px', textAlign: 'center' }}>
                   {lang === 'fr'
-                    ? <>Bouge sur une case <span style={{ color: '#2ecc71' }}>verte</span> ou choisis une attaque pour rester en place. Reclique l attaque ou utilise <strong>ANNULER LA VISEE</strong> avant confirmation. Maintiens le clic et glisse pour la camera; molette pour zoomer. <span style={{ color: '#4fc3f7' }}>COVER</span> reduit les tirs.</>
-                    : <>Move on a <span style={{ color: '#2ecc71' }}>green</span> cell or pick an attack to hold position. Click it again or use <strong>CANCEL TARGETING</strong> before confirming. Hold and drag to pan; use the wheel to zoom. <span style={{ color: '#4fc3f7' }}>COVER</span> reduces shots.</>}
+                    ? <>{tacticsTerrainState?.vertical ? <>Choisis une surface, puis confirme avec <strong>ALLER / CIBLER CETTE CASE</strong> ou Entrée. La coupe et la liste des surfaces permettent de choisir sous un pont. </> : <>Bouge sur une case <span style={{ color: '#2ecc71' }}>verte</span> ou choisis une attaque pour rester en place. </>}Reclique l attaque ou utilise <strong>ANNULER LA VISEE</strong> avant confirmation. Maintiens le clic et glisse pour la camera; molette pour zoomer. <span style={{ color: '#4fc3f7' }}>COVER</span> reduit les tirs.</>
+                    : <>{tacticsTerrainState?.vertical ? <>Select a surface, then use <strong>MOVE / TARGET THIS CELL</strong> or Enter. The cut and surface list let you select beneath a bridge. </> : <>Move on a <span style={{ color: '#2ecc71' }}>green</span> cell or pick an attack to hold position. </>}Click it again or use <strong>CANCEL TARGETING</strong> before confirming. Hold and drag to pan; use the wheel to zoom. <span style={{ color: '#4fc3f7' }}>COVER</span> reduces shots.</>}
                 </div>
               )}
             </>
@@ -3090,4 +3326,3 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     </div>
   );
 }
-

@@ -1,4 +1,5 @@
 import { getTacticsHealingProfile } from './tacticsSourceHealing.js';
+import { isValHealingBurstProfile } from './combat/combatHealingBurstWave15.js';
 // Tactical support uses the same authored effects as RPG, but grid distances,
 // occupied revival cells and line-of-sight remain tactical rules.
 import { getTacticsMedicDefinition } from './stockMedicModes.js';
@@ -28,9 +29,16 @@ export function getTacticsSupportProfile(unit, actionType) {
   if (typeof action.targeting === 'string' && !explicit.shape) explicit.shape = action.targeting;
   const key = actionType === 'defense' ? 'simple' : actionType;
   const source = { ...unit, rpgAttacks: undefined, [key]: { ...action, targeting: explicit, attackProfile: undefined, rpgProfile: undefined } };
-  const profile = getRpgActionProfile(source, key);
+  const explicitModeAction = unit.tacticsAttacks?.[actionType] || action.tacticsProfile || action.tactics || action.attackProfile;
+  // A beneficial defense is its own declared action, not the actor's basic
+  // attack merely because the shared profiler uses a basic-slot input here.
+  const profile = getRpgActionProfile(source, key, 'player', {},
+    explicitModeAction || actionType === 'defense' ? source[key] : null);
   if (!profile || !EFFECTS.has(profile.effect) || profile.targetSide === 'enemy') return null;
-  const self = actionType === 'defense' || profile.targetSide === 'self';
+  // Val's local burst already owns pixel-to-cell conversion and 3D recipients.
+  // Keep explicit tactical profiles in grid units instead of taking the generic fallback.
+  if (!explicitModeAction && isValHealingBurstProfile(profile)) return null;
+  const self = profile.targetSide === 'self';
   const range = self ? 0 : Math.max(0, finite(explicit.range ?? action.tacticsRange ?? action.range, actionType === 'special' ? 5 : 3));
   return { ...profile, actionType, action, targetSide: self ? 'self' : 'ally',
     delivery: 'support', shape: self ? 'single' : profile.shape,

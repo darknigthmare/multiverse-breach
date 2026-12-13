@@ -257,9 +257,9 @@ const makeEngine = (mode, id) => {
     engine.enemies.forEach((unit, index) => Object.assign(unit, { gridX: [3, 5, 8][index], gridY: 2 }));
   } else {
     engine.syncPreMatchFromServer(3000);
-    Object.assign(actor, { x: 100, y: 300, facing: 1, state: 'idle' });
+    Object.assign(actor, { x: 100, y: engine.groundY, vx: 0, vy: 0, facing: 1, state: 'idle' });
     engine.enemies.forEach((unit, index) => Object.assign(unit,
-      { x: [140, 160, 450][index], y: 300, currentHp: 10000, maxHp: 10000, state: 'idle' }));
+      { x: [140, 160, 450][index], y: engine.groundY, vx: 0, vy: 0, currentHp: 10000, maxHp: 10000, state: 'idle' }));
   }
   calls.length = 0;
   sounds.length = 0;
@@ -272,11 +272,18 @@ for (const id of IDS) for (const key of OFFENSES) for (const mode of ['RPG', 'Ta
     const actor = engine.heroes[0];
     const previousHp = engine.enemies.map(unit => unit.currentHp);
     let victimIndex = 0;
+    let queuedAction = null;
+    let nativeVisual = null;
+    let selectedRpgProfile = null;
     if (mode === 'RPG') {
       victimIndex = 2;
+      selectedRpgProfile = engine.getActionContext(actor, key).profile;
       assert.equal(engine.triggerAbility(actor, key, [engine.enemies[victimIndex].battleId]), true);
+      assert.equal(actor.atb, 0, 'accepted commitment spends ATB before simulation can regenerate it');
+      if (key === 'secondary') assert.equal(actor.cooldown, Math.round(selectedRpgProfile.action.cd * 60));
+      if (key === 'special') assert.equal(actor.specialCharge, 0);
       assert.deepEqual(engine.enemies.map(unit => unit.currentHp), previousHp, 'impact must wait for simulation');
-      for (let tick = 0; tick < 18; tick++) engine.update();
+      nativeVisual = actor.rpgSpecialVisual;
     } else if (mode === 'Tactics') {
       const profile = engine.getAttackProfile(actor, key);
       assert.equal(profile.delivery, 'melee');
@@ -288,12 +295,52 @@ for (const id of IDS) for (const key of OFFENSES) for (const mode of ['RPG', 'Ta
       assert.deepEqual({ cooldown: actor.cooldown, charge: actor.specialCharge, atb: actor.atb }, beforeCosts,
         'invalid distant contact must not consume resources');
       assert.equal(engine.handleCellClick(3, 2).handled, true);
-    } else assert.equal(engine.triggerAbility(actor, key), true);
+    } else {
+      assert.equal(engine.triggerAbility(actor, key), true);
+      queuedAction = actor.action;
+      if (key === 'secondary') assert.ok(actor.cooldown > 0, 'accepted secondary spends its cooldown immediately');
+      if (key === 'special') assert.equal(actor.specialCharge, 0);
+      if (queuedAction) assert.deepEqual(engine.enemies.map(unit => unit.currentHp), previousHp,
+        'native commitment must wait for its real action timeline');
+    }
+    if (mode === 'RPG' || queuedAction) {
+      let ticks = 0;
+      while (engine.enemies.every((unit, index) => unit.currentHp === previousHp[index]) && ticks++ < 120) engine.update({}, {});
+      assert.ok(ticks <= 120, `${mode} ${id} ${key}: accepted action must reach contact in bounded real simulation`);
+    }
     engine.enemies.forEach((unit, index) => assert.equal(unit.currentHp < previousHp[index], index === victimIndex,
       `${mode} ${id} ${key}: incorrect damage identity ${index}`));
-    assert.ok(engine.calls.some(call => call[7] === 'spark' && call[4] === actor.weaponColor), 'missing declared physical cue');
+    if (mode === 'RPG' && id === 'true_ogre_tekken') {
+      // The reviewed W15 kit retains the left-claw action. Its accepted RPG
+      // contact uses physical impact sparks, rather than the broader raw kit's
+      // weapon color or a new serpent-arm effect.
+      assert.equal(selectedRpgProfile.delivery, 'melee');
+      assert.match(selectedRpgProfile.name, /griffe/i);
+      const victim = engine.enemies[victimIndex];
+      assert.ok(engine.calls.some(call => call[7] === 'spark' && call[4] === '#ff9900'
+        && call[0] === victim.x && call[1] === victim.y - 10), 'missing physical impact at the accepted claw victim');
+      if (key === 'special') assert.equal(nativeVisual?.visualConfirmedContact?.confirmed, true,
+        'native W15 super contact follows the actual accepted HP hit');
+    } else {
+      const sourceProfile = queuedAction?.superProfile || queuedAction?.abilityProfile;
+      const color = sourceProfile?.color || actor.weaponColor;
+      assert.ok(engine.calls.some(call => call[7] === 'spark' && call[4] === color), 'missing declared physical cue');
+    }
+    if (mode === 'RPG' || queuedAction) {
+      const acceptedHp = engine.enemies.map(unit => unit.currentHp);
+      let ticks = 0;
+      while ((actor.action || actor.actionPending || actor.meleeRecoveryTimer > 0
+        || ['attack', 'special'].includes(actor.state)) && ticks++ < 180) {
+        engine.update({}, {});
+        assert.deepEqual(engine.enemies.map(unit => unit.currentHp), acceptedHp, 'one commitment cannot impact twice or acquire another victim');
+      }
+      assert.ok(ticks <= 180, 'the real action and recovery must complete');
+      for (let tick = 0; tick < 45; tick++) engine.update({}, {});
+      assert.deepEqual(engine.enemies.map(unit => unit.currentHp), acceptedHp, 'completed contact cannot repeat during idle simulation');
+    }
     assert.ok(engine.sounds.includes('hit'), 'missing physical contact sound');
     assert.equal(engine.sounds.includes('shoot'), false);
-    assert.equal(engine.calls.some(call => ['glitch', 'laser_line', 'bullet', 'electric_beam'].includes(call[7])), false);
+    assert.equal(engine.calls.some(call => ['glitch', 'laser_line', 'bullet', 'electric_beam', 'portal'].includes(call[7])), false);
+    assert.equal(Boolean(engine.activeSummon), false, 'physical personal attacks cannot call an aircraft or magical helper');
   });
 }

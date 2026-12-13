@@ -1,8 +1,30 @@
+import { clearSourceMechanicsWave17 } from './combat/sourceMechanicsWave17.js';
+import { projectJadeGyrodiskOriginWave17 } from './combat/jadeGyrodiskActionWave17.js';
+import { isJadeStaffActionWave17, projectJadeStaffContactWave17, intersectsJadeStaffHurtboxWave17 } from './combat/jadeStaffContactWave17.js';
+import { isSourceKittenWave17 } from './combat/sourceMechanicsWave17.js';
+import { isJadeInformationProfileWave17, revealPhotographicEvidenceWave17, drawPhotographicEvidenceWave17, beginForcedLuteStepWave17 } from './combat/sourceMechanicsWave17.js';
+import { canUseOkarunAllOutWave17, consumeOkarunAllOutWave17 } from './combat/sourceMechanicsWave17.js';
+import { isSourceBubbleCaptureProfileWave17, isSourceBubbleCaptureTargetEligibleWave17 } from './combat/sourceBubbleCaptureWave17.js';
+import { armBubbleCaptureWave17, isBubbleActorImmobilizedWave17, drawBubbleCapturesWave17 } from './combat/sourceMechanicsWave17.js';
+import { isMelodyWave17, isMediGunProfileWave17, startMediGunBeamWave17, hasStockUberProtectionWave17, advanceSourceMechanicsWave17, drawMediGunBeamsWave17 } from './combat/sourceMechanicsWave17.js';
+import { projectSourceBladeContactWave16, intersectsSourceBladeHurtboxWave16 } from './combat/combatBladeContactWave16.js';
+import { canBeginSourceProtectionWave16, hasSourceProtectionProfileWave16, armSourceProtectionWave16, interceptSourceProtectionHitWave16, interceptSourceEnvironmentalHitWave16, advanceSourceCombatStatusesWave16, clearSourceCombatStatusesWave16, noteSourceDamageWave16, isSourceImmobilizedWave16 as legacyisSourceImmobilizedWave16, getPossessedBodyWave16, releaseSourcePossessionWave16, sourceEffectiveSideWave16, beginSourceControlWave16 as legacybeginSourceControlWave16, getPossessedSligActionWave16, canSourceControlTargetWave16 as legacycanSourceControlTargetWave16, projectSourceSligMuzzleWave16, drawSourceCombatStatusWave16 } from './combat/sourceCombatRuntimeWave16.js';
+import { isSourceControlProfileWave16 as legacyisSourceControlProfileWave16 } from './combat/combatControlWave16.js';
+import { isPhaselockProfile, canPhaselockTarget, applyPhaselockControl, isCombatControlled, holdCombatControl, drawCombatControl } from './combat/combatControlWave15.js';
+import { getSourceHitSequenceWave16, allocateSourceSequenceDamageWave16, sequenceTargetStillAcceptedWave16 } from './combat/combatHitSequenceWave16.js';
 // Super Smash Bros Mêlée Mode Engine with Synergies & Status Effects
 import { drawPixelSprite, drawPixelEnemy, drawBoss } from './renderer';
-import { absorbBattleItemDamage } from './battleItemShield';
-import { SYNERGIES_DB } from './heroes';
+import { combatBuffSource } from './combat/characterFormState';
+import { absorbBattleItemDamage, previewBattleItemDamage } from './battleItemShield';
+import { drawCharacterSuperVisuals, getCharacterSuperVisualState } from './combat/characterSuperVisuals';
+import { supportsConfirmedCharacterSuperContact } from './combat/characterSuperVisuals.js';
+import { SYNERGIES_DB, getHeroById } from './heroes';
+import { PLAYER_HERO_ID } from './playerHero.js';
+import { getNexusActorDesign } from './nexusActorDesigns.js';
 import { getEffectiveCombatDefense, resolveArchetypeCombatStats } from './combatStatPreparation';
+import { resolveCombatAbility, resolveCombatHeroSpriteActor, resolveCombatPresentation, resolveSmashSuper as resolveMeleeSuper } from './combatIdentity';
+import { samplePresentationScript } from './combat/presentationCatalog.js';
+import { hasSelectedCombatSource } from './combat/sourceKitPriority.js';
 import { applyCombatHealing } from './combatHealing.js';
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getSmashAbilityProfile, getSmashAbilityTargets } from './smashAbilityProfiles.js';
@@ -38,6 +60,7 @@ import {
   beginMeleeCharge,
   beginMeleeLightCombo,
   beginMeleeShield,
+  beginMeleeSuper,
   cancelMeleeCharge,
   cancelMeleeHeldInputs,
   getMeleeHurtbox,
@@ -51,28 +74,55 @@ import {
   tickMeleeCombatActor,
   tryCatchMeleeLedge
 } from './melee/meleeCombatRuntime';
-import { transitionMeleeState } from './melee/meleeStateMachine';
+import { MELEE_TRANSITION_DATA, transitionMeleeState } from './melee/meleeStateMachine';
+import { getMeleeAnimationManifest } from './melee/meleeAnimationManifest';
 import { MELEE_ACTIONS } from './melee/meleeInputMap';
-import {
-  createCanonicalTopologyPlatforms,
-  STAGE_EVENT_INTENSITIES,
-  STAGE_TOPOLOGY_IDS
-} from './melee/stageTopologyCatalog';
-import {
-  applyAuthoritativeStageEventSnapshot,
-  createPreMatchLock,
-  createStageEventRuntime,
-  getPreMatchSnapshot,
-  getStageEventSnapshot,
-  PRE_MATCH_STATES,
-  serializeStageEventRuntime,
-  skipPreMatchLock,
-  tickPreMatchLock,
-  tickStageEventRuntime
-} from './melee/stageEventEngine';
+import { createCanonicalTopologyPlatforms, STAGE_EVENT_INTENSITIES, STAGE_TOPOLOGY_IDS } from './melee/stageTopologyCatalog';
+import { applyAuthoritativeStageEventSnapshot, createPreMatchLock, createStageEventRuntime, getPreMatchSnapshot, getStageEventSnapshot, PRE_MATCH_STATES, serializeStageEventRuntime, skipPreMatchLock, tickPreMatchLock, tickStageEventRuntime } from './melee/stageEventEngine';
+
+const beginSourceControlWave16 = (actor,target,profile,options) => isSourceBubbleCaptureProfileWave17(profile) ? armBubbleCaptureWave17(actor,target,profile,options) : legacybeginSourceControlWave16(actor,target,profile,options);
+const canSourceControlTargetWave16 = (actor,target,profile,options) => isSourceBubbleCaptureProfileWave17(profile) ? actor?.currentHp>0 && actor!==target && isSourceBubbleCaptureTargetEligibleWave17(profile,target) && Math.hypot(target.x-actor.x,target.y-actor.y)<=profile.range : legacycanSourceControlTargetWave16(actor,target,profile,options);
+const isSourceControlProfileWave16 = profile => isSourceBubbleCaptureProfileWave17(profile) || legacyisSourceControlProfileWave16(profile);
+const isSourceImmobilizedWave16 = actor => isSourceKittenWave17(actor) || isBubbleActorImmobilizedWave17(actor) || legacyisSourceImmobilizedWave16(actor);
+
+// Current reviewed Smash profiles and explicit mode geometry own their local
+// targeting. Four selected source revisions retain their reviewed controls over
+// a broader raw canon adapter; other native actions keep the source runtime.
+const selectedCanonSourcePriority = new Set(['liquid_snake', 'true_ogre_tekken', 'raven_tt', 'starfire_tt']);
+const getPreferredSmashAbilityProfile = (actor, slot) => {
+  const id = actor?.sourceHeroId || actor?.sourceId || actor?.id;
+  if (actor?.canonCombatPresentation === true && selectedCanonSourcePriority.has(id)
+    && hasSelectedCombatSource(actor, slot)) return null;
+  return getSmashAbilityProfile(actor, slot);
+};
+const usesTimedPersonalSuper = (actor, profile = resolveMeleeSuper(actor)) => {
+  if (!profile) return false;
+  const id = actor?.sourceHeroId || actor?.sourceId || actor?.id;
+  const source = getHeroById(id);
+  const knownSource = source && source.universe === (actor?.sourceUniverse || actor?.universe)
+    && (!actor?.universe || actor.universe === source.universe);
+  // The player-owned Anchor is created from the save profile, outside HEROES_DB.
+  const playerAnchor = id === PLAYER_HERO_ID && actor.isPlayer === true && actor.universe === 'Nexus de Convergence'
+    && (!actor.sourceUniverse || actor.sourceUniverse === actor.universe);
+  return profile.provenance?.identityAuthored === true || Boolean(knownSource) || playerAnchor
+    || profile.effect !== 'damage'
+    || Number.isFinite(actor?.special?.animationDuration) || Number.isFinite(actor?.special?.hitAt);
+};
 
 const platformTextureCanvasCache = new Map();
 const LOCAL_P2_CONTROL = 'p2';
+
+// Keep a ledge exit's authored poses while ordinary airborne locomotion runs.
+// This is a visual interval, not a movement, collision or invulnerability lock:
+// landing, regrabbing, attacks and deliberate player inputs may still interrupt.
+const isMeleeLedgeExitPlaying = actor => {
+  if (!['ledgeDrop', 'ledgeJump'].includes(actor.state)) return false;
+  const manifest = getMeleeAnimationManifest(actor.sourceHeroId || actor.sourceId || actor.id);
+  if (manifest?.universe && manifest.universe !== actor.universe) return false;
+  const animation = manifest?.animations?.[actor.state];
+  const duration = animation?.frameCount > 0 && animation?.fps > 0 ? animation.frameCount / animation.fps : 0;
+  return actor.stateElapsed < duration;
+};
 
 const isInputPressed = (keys = {}, names = []) => names.some(name => Boolean(keys[name]));
 
@@ -311,6 +361,9 @@ export class EngineSmash {
     } else {
       this.spawnEnemy();
     }
+    [...this.heroes, ...this.enemies].forEach(actor => {
+      if (actor.state === 'intro') actor.meleePresentation = resolveCombatPresentation(resolveCombatHeroSpriteActor(actor) || actor, 'intro');
+    });
     if (!this.isPreMatchLocked()) this.completeMeleeIntros();
   }
 
@@ -371,6 +424,7 @@ export class EngineSmash {
       const specialName = typeof template.special === 'string'
         ? template.special
         : template.special?.name || 'Versus Rupture';
+      const nexusDesign = typeof template.special === 'string' && getNexusActorDesign(template);
       const behavior = this.getEnemyBehavior(template, isBoss);
 
       return initializeMeleeActorRuntime({
@@ -393,10 +447,12 @@ export class EngineSmash {
         spd,
         stats: { hp, atk, def, spd },
         defense: {
+          ...template.defense,
           reduce: Number(template.defense?.reduce) || 0.45,
           dur: Number(template.defense?.dur) || 0.6
         },
         versusSpecialName: specialName,
+        nexusNamedSpecial: nexusDesign && nexusDesign.kind !== 'hero' ? template.special : null,
         primaryColor: template.primaryColor || template.color || '#e74c3c',
         secondaryColor: template.secondaryColor || template.color || '#ffb347',
         weaponType: template.weaponType || template.weapon || 'melee',
@@ -513,9 +569,23 @@ export class EngineSmash {
    * all call this API so the combat rules never depend on physical key names.
    */
   triggerMeleeAction(side, actionName) {
-    if (this.gameOver || this.isMatchInputLocked()) return false;
-    const actor = this.getMeleeActor(side);
-    if (!actor || actor.currentHp <= 0 || isMeleeHitLocked(actor)) return false;
+    if (this.disposed || this.paused || this.gameOver || this.isMatchInputLocked()) return false;
+    const source = this.getMeleeActor(side), actors = [...this.heroes, ...this.enemies];
+    const possessed = getPossessedBodyWave16(source, actors);
+    if (possessed && actionName === MELEE_ACTIONS.special) return releaseSourcePossessionWave16(source, actors);
+    const actor = possessed || source;
+    if (!actor || actor.currentHp <= 0 || isMeleeHitLocked(actor) || isSourceImmobilizedWave16(actor)
+      || actor.sourceControlWave16?.inputProxy && this.sourceSideWave16(actor) !== (['cpu', 'opponent', 'p2'].includes(side) ? 'enemy' : 'player')) return false;
+    if (possessed) {
+      if (actionName !== MELEE_ACTIONS.attackLight || actor.action) return false;
+      const rifle = getPossessedSligActionWave16(actor);
+      if (!rifle || !beginMeleeAction(actor, 'light1')) return false;
+      actor.action = { ...actor.action, sourceSligRifle: true, duration: .55, hitAt: .24,
+        abilityProfile: { sourceHeroId: 'oddworld_slig', universe: 'Oddworld', name: rifle.name,
+          effect: 'damage', delivery: 'projectile', targetSide: 'enemy', shape: 'single', range: 480,
+          multiplier: 1, sourceAbility: rifle }, facing: actor.facing };
+      return true;
+    }
 
     if (actor.ledge) {
       if (actionName === MELEE_ACTIONS.climb) return performMeleeLedgeAction(actor, 'climb');
@@ -533,6 +603,20 @@ export class EngineSmash {
     }
     if (actionName === MELEE_ACTIONS.chargedAttack) return beginMeleeCharge(actor);
     if (actionName === MELEE_ACTIONS.special) {
+      if (getPreferredSmashAbilityProfile(actor, 'special')) {
+        if (actor.specialCharge < 30) return false;
+        const started = beginMeleeAction(actor, 'special');
+        if (started) actor.specialCharge = Math.max(0, actor.specialCharge - 30);
+        return started;
+      }
+      const superProfile = resolveMeleeSuper(actor);
+      if (!superProfile) {
+        // Named Nexus threats already have a local-versus command. Keep the
+        // legacy action and its full meter cost on the normal input path too.
+        return this.isLocalP2 && actor.isLocalOpponent === true && Boolean(actor.nexusNamedSpecial)
+          && actor.special === actor.nexusNamedSpecial && this.triggerOpponentAbility('special');
+      }
+      if (usesTimedPersonalSuper(actor, superProfile) && actor.specialCharge >= superProfile.meterCost) return this.triggerMeleeSuper(actor, superProfile);
       if (actor.specialCharge < 30) return false;
       const started = beginMeleeAction(actor, 'special');
       if (started) actor.specialCharge = Math.max(0, actor.specialCharge - 30);
@@ -544,12 +628,14 @@ export class EngineSmash {
   }
 
   beginChargedMeleeAttack(side = 'player') {
-    if (this.gameOver || this.isMatchInputLocked()) return false;
-    return beginMeleeCharge(this.getMeleeActor(side));
+    if (this.disposed || this.paused || this.gameOver || this.isMatchInputLocked()) return false;
+    const actor = this.getMeleeActor(side);
+    if (actor?.sourceControlWave16?.inputProxy) return false;
+    return beginMeleeCharge(actor);
   }
 
   releaseChargedMeleeAttack(side = 'player') {
-    if (this.gameOver || this.isMatchInputLocked()) return false;
+    if (this.disposed || this.paused || this.gameOver || this.isMatchInputLocked()) return false;
     return releaseMeleeCharge(this.getMeleeActor(side));
   }
 
@@ -558,7 +644,7 @@ export class EngineSmash {
   }
 
   setMeleeShield(side = 'player', held = false) {
-    if (this.gameOver || this.isMatchInputLocked()) return false;
+    if (this.disposed || this.paused || this.gameOver || this.isMatchInputLocked()) return false;
     const actor = this.getMeleeActor(side);
     return held ? beginMeleeShield(actor) : releaseMeleeShield(actor);
   }
@@ -568,12 +654,21 @@ export class EngineSmash {
   }
 
   resolveMeleeActionHit(attacker, action) {
+    if (this.gameOver || attacker.currentHp <= 0) return 0;
+    if (action.sourceSligRifle) return this.spawnSourceRifleProjectileWave16(attacker, action);
+    if (action.id === 'super') return this.resolveMeleeSuperHit(attacker, action);
+    const abilityType = action.id === 'special' ? 'special' : 'simple';
+    const profile = getPreferredSmashAbilityProfile(attacker, abilityType);
+    if (action.abilityProfile && !profile) {
+      const hits = this.resolveMeleeSuperHit(attacker, action);
+      if (hits > 0) attacker.specialCharge = Math.min(100, (attacker.specialCharge || 0) + (action.id === 'charged' ? 16 : 8));
+      return hits;
+    }
     const attackerIsHero = this.heroes.includes(attacker);
     const candidates = (attackerIsHero ? this.getEncounterTargets() : this.heroes)
       .filter(target => target.currentHp > 0);
-    const abilityType = action.id === 'special' ? 'special' : 'simple';
-    const profile = getSmashAbilityProfile(attacker, abilityType);
     const targets = profile ? getSmashAbilityTargets(attacker, candidates, profile) : candidates;
+    const canonImpact = profile && resolveCanonHeroAttackEffect(attacker, abilityType)?.confirmedImpact;
     const attackStat = Math.max(1, Number(attacker.stats?.atk ?? attacker.atk) || 1);
     const powerScale = Math.max(0.1, Number(action.powerScale) || 1);
     let hitCount = 0;
@@ -588,7 +683,7 @@ export class EngineSmash {
       const verticalOverlap = attackBottom >= hurtbox.top && attackTop <= hurtbox.bottom;
       if (!inFront || !inRange || (!profile && !verticalOverlap)) return;
       const damage = attackStat * (action.base / 10) * powerScale;
-      this.applyDamage(
+      const dealt = this.applyDamage(
         attacker,
         target,
         damage,
@@ -596,7 +691,7 @@ export class EngineSmash {
         null,
         action.guardDamage * powerScale
       );
-      if (profile && !emitAliensHiveAttackEffect(this.particles, attacker, target, abilityType)) {
+      if (profile && (!canonImpact || dealt > 0) && !emitAliensHiveAttackEffect(this.particles, attacker, target, abilityType)) {
         emitCanonHeroAttackEffect(this.particles, attacker, target, abilityType);
       }
       hitCount += 1;
@@ -608,8 +703,292 @@ export class EngineSmash {
     return hitCount;
   }
 
+  getMeleeSuper(actor = this.getActiveHero()) {
+    return resolveMeleeSuper(actor);
+  }
+
+  advanceSourceBladeApproachWave16(actor, action, dt) {
+    const approach = action.sourceBladeApproachWave16;
+    if (!approach || action.elapsed >= action.hitAt || approach.cancelled) { if (approach) actor.vx = 0; return; }
+    const target = [...this.heroes, ...this.getEncounterTargets()].find(unit => (unit.battleId || unit.runtimeId || unit.id) === approach.targetId);
+    if (!target || target.currentHp <= 0 || Math.hypot(target.x - approach.startX, target.y - approach.startY) > 190) {
+      approach.cancelled = true; actor.vx = 0; return;
+    }
+    const distance = Math.min(200 * dt, Math.max(0, approach.maxDistance - approach.attempted));
+    const dx = approach.facing * distance, body = getMeleeHurtbox(actor);
+    const sweep = { left: Math.min(body.left, body.left + dx), right: Math.max(body.right, body.right + dx), top: body.top, bottom: body.bottom };
+    const blocked = this.platforms.some(platform => !platform.oneWay && !platform.passThrough
+      && sweep.right > platform.x1 && sweep.left < platform.x2
+      && sweep.bottom > platform.y + .001 && sweep.top < platform.y + (platform.thickness || 12));
+    if (blocked) { approach.cancelled = true; approach.blockedByPlatform = true; actor.vx = 0; return; }
+    actor.vx = dx; // Production applyPhysics owns the actual motion and landing.
+    approach.attempted += distance;
+  }
+
+  sourceSideWave16(actor) {
+    return sourceEffectiveSideWave16(actor, [...this.heroes, ...this.enemies], unit => this.heroes.includes(unit) ? 'player' : 'enemy');
+  }
+  getSourceControlTargetsWave16(actor, profile, lockedId = null) {
+    return [...this.heroes, ...this.getEncounterTargets()].filter(target => this.sourceSideWave16(target) !== this.sourceSideWave16(actor)
+      && (!lockedId || (target.battleId || target.runtimeId || target.id) === lockedId)
+      && canSourceControlTargetWave16(actor, target, profile, { platforms: this.platforms, height: 72 }))
+      .sort((a, b) => Math.hypot(a.x - actor.x, a.y - actor.y) - Math.hypot(b.x - actor.x, b.y - actor.y)).slice(0, 1);
+  }
+  triggerMeleeSuper(actor, profile = resolveMeleeSuper(actor)) {
+    if(isSourceKittenWave17(actor))return false;
+    if (this.disposed || this.paused) return false;
+    if (releaseSourcePossessionWave16(actor, [...this.heroes, ...this.enemies])) return true;
+    if (!canBeginSourceProtectionWave16(actor, profile)) return false;
+    if(isMediGunProfileWave17(profile)&&!this.getMeleeSuperTargets(actor,profile,actor.facing).some(target=>target!==actor&&Math.hypot(target.x-actor.x,target.y-actor.y)<=220))return false;
+    const sourceControlTarget = isSourceControlProfileWave16(profile) ? this.getSourceControlTargetsWave16(actor, profile)[0] : null;
+    if (isSourceControlProfileWave16(profile) && !sourceControlTarget) return false;
+    const controlTarget = isPhaselockProfile(profile) ? this.getMeleePhaselockTargets(actor, profile)[0] : null;
+    if (isPhaselockProfile(profile) && !controlTarget) return false;
+    if(!canUseOkarunAllOutWave17(actor,profile))return false;
+    if (this.gameOver || this.isMatchInputLocked() || !beginMeleeSuper(actor, profile)) return false;
+    consumeOkarunAllOutWave17(actor,profile);
+    beginForcedLuteStepWave17(actor,profile,actor.action.facing);
+    if (sourceControlTarget) actor.action.controlTargetId = sourceControlTarget.battleId || sourceControlTarget.runtimeId || sourceControlTarget.id;
+    if (controlTarget) actor.action.controlTargetId = controlTarget.battleId || controlTarget.runtimeId || controlTarget.id;
+    if (getSourceHitSequenceWave16(profile)) actor.action.sequenceTargetIds = this.getMeleeSuperTargets(actor, profile, actor.action.facing)
+      .map(target => target.battleId || target.runtimeId || target.id);
+    if (profile.sourceHeroId === 'kirito_sao') {
+      const target = [...this.heroes, ...this.getEncounterTargets()].find(unit => actor.action.sequenceTargetIds?.includes(unit.battleId || unit.runtimeId || unit.id));
+      if (target) actor.action.sourceBladeApproachWave16 = { startX: actor.x, startY: actor.y,
+        targetId: target.battleId || target.runtimeId || target.id, facing: actor.action.facing, attempted: 0,
+        maxDistance: Math.min(80, Math.max(0, Math.abs(target.x - actor.x) - 30)) };
+    }
+    this.playSfx('special');
+    this.particles.add(actor.x, actor.y - 72, 0, -0.35, profile.color, 12, 70, 'text', profile.name);
+    return true;
+  }
+
+  beginMeleeSourceCounterWave16(actor, target, counter) {
+    if (!this.heroes.includes(target) && !this.getEncounterTargets().includes(target)) return false;
+    const profile = { ...resolveMeleeSuper(actor), counterTriggered: true, effect: 'damage', delivery: 'melee',
+      targetSide: 'enemy', multiplier: counter.multiplier, range: 190, shape: 'single' };
+    actor.facing = Math.sign(target.x - actor.x) || actor.facing;
+    actor.action = { id: 'super', superProfile: profile, sourceCounterWave16: true,
+      counterTargetId: target.battleId || target.runtimeId || target.id,
+      counterDashRemaining: Math.min(140, Math.max(0, Math.abs(target.x - actor.x) - 40)),
+      facing: actor.facing, elapsed: 0, duration: .8, hitAt: .35, hitApplied: false,
+      knockback: 100, guardDamage: 24, recoveryState: 'idle', recoveryDuration: .1 };
+    transitionMeleeState(actor, 'attack', { force: true, restart: true });
+    return true;
+  }
+
+  spawnSourceRifleProjectileWave16(actor, action) {
+    const origin = projectSourceSligMuzzleWave16(actor, 72, 2);
+    if (!origin?.emits) return 0;
+    const target = [...this.heroes, ...this.enemies].filter(unit => unit.currentHp > 0
+      && this.sourceSideWave16(unit) !== this.sourceSideWave16(actor))
+      .sort((a, b) => Math.abs(a.x - actor.x) - Math.abs(b.x - actor.x))[0];
+    const dx = target ? target.x - origin.x : action.facing * 480;
+    const dy = target ? target.y - 30 - origin.y : 0, length = Math.max(1, Math.hypot(dx, dy));
+    (this.sourceRifleProjectilesWave16 ||= []).push({ owner: actor, side: this.sourceSideWave16(actor), x: origin.x, y: origin.y,
+      vx: dx / length * 8, vy: dy / length * 8, life: 60, origin: { ...origin }, rangeOrigin: { x: actor.x, y: actor.y }, range: 480 });
+    return 1;
+  }
+  updateSourceRifleProjectilesWave16() {
+    this.sourceRifleProjectilesWave16 = (this.sourceRifleProjectilesWave16 || []).filter(projectile => {
+      projectile.x += projectile.vx; projectile.y += projectile.vy; projectile.life--;
+      const target = [...this.heroes, ...this.enemies].find(unit => unit.currentHp > 0
+        && unit !== projectile.owner && this.sourceSideWave16(unit) !== projectile.side
+        && Math.hypot(unit.x - projectile.rangeOrigin.x, unit.y - projectile.rangeOrigin.y) <= projectile.range + .001
+        && Math.abs(unit.x - projectile.x) <= 20 && Math.abs(unit.y - 30 - projectile.y) <= 32);
+      if (target) { this.applyDamage(projectile.owner, target,
+        projectile.owner.stats?.atk || projectile.owner.atk || 13, 10, null, 8, { delivery: 'projectile', sourceAttackSideWave16: projectile.side }); return false; }
+      return projectile.life > 0 && Math.hypot(projectile.x - projectile.rangeOrigin.x, projectile.y - projectile.rangeOrigin.y) <= projectile.range;
+    });
+  }
+
+  getMeleePhaselockTargets(attacker, profile, lockedId = null) {
+    const opponents = this.heroes.includes(attacker) ? this.getEncounterTargets() : this.heroes;
+    return opponents.filter(target => (!lockedId || (target.battleId || target.runtimeId || target.id) === lockedId)
+      && canPhaselockTarget(attacker, target, profile, { platforms: this.platforms, renderHeight: 72 }))
+      .sort((a, b) => Math.hypot(a.x - attacker.x, a.y - attacker.y) - Math.hypot(b.x - attacker.x, b.y - attacker.y)).slice(0, 1);
+  }
+
+  getMeleeSuperTargets(attacker, profile, facing = attacker.facing) {
+    if (isSourceControlProfileWave16(profile)) return this.getSourceControlTargetsWave16(attacker, profile);
+    if (isPhaselockProfile(profile)) return this.getMeleePhaselockTargets(attacker, profile);
+    const allActors = [...this.heroes, ...this.getEncounterTargets()];
+    const allies = allActors.filter(unit => this.sourceSideWave16(unit) === this.sourceSideWave16(attacker));
+    const opponents = allActors.filter(unit => this.sourceSideWave16(unit) !== this.sourceSideWave16(attacker));
+    const candidates = profile.targetSide === 'self' ? [attacker]
+      : profile.targetSide === 'enemy' || (!profile.targetSide && profile.effect === 'damage') ? opponents : allies;
+    const eligible = candidates.filter(target => {
+      if (profile.excludeSelf && target === attacker) return false;
+      if (profile.effect === 'revive') return target.currentHp <= 0;
+      if (target.currentHp <= 0) return false;
+      if (profile.effect === 'heal') {
+        const maxHp = Number(target.maxHp ?? target.stats?.hp ?? target.hp) || 1;
+        return target.currentHp < (target.statusEffects?.radiated > 0 ? maxHp * 0.5 : maxHp);
+      }
+      if (profile.originalMelee && profile.effect === 'cleanse') return target.statusEffects?.[profile.cleanses] > 0;
+      return true;
+    });
+    const distanceFrom = (source, target) => Math.hypot(target.x - source.x, target.y - source.y);
+    let targets = eligible.filter(target => {
+      if (profile.effect === 'revive' ? target.currentHp > 0 : target.currentHp <= 0) return false;
+      const dx = target.x - attacker.x;
+      const dy = target.y - attacker.y;
+      if (profile.shape === 'cone') {
+        return distanceFrom(attacker, target) <= profile.range
+          && Math.abs(Math.atan2(dy, dx * facing)) <= (profile.coneAngle || 55) * Math.PI / 360;
+      }
+      if (profile.delivery === 'radial' || profile.delivery === 'area' || profile.delivery === 'support' || profile.effect !== 'damage'
+        || (profile.delivery === 'melee' && profile.shape === 'area')) {
+        const radius = profile.delivery === 'radial' || (profile.delivery === 'melee' && profile.shape === 'area')
+          ? Math.min(profile.range, profile.areaRadius || profile.range) : profile.range;
+        return Math.hypot(dx, dy) <= radius;
+      }
+      if (dx * facing < 0 || Math.abs(dx) > profile.range) return false;
+      const hurtbox = getMeleeHurtbox(target);
+      const centerY = attacker.y - 30;
+      const halfHeight = profile.delivery === 'melee' ? 32 : profile.delivery === 'beam' ? 14 : 20;
+      return centerY + halfHeight >= hurtbox.top && centerY - halfHeight <= hurtbox.bottom;
+    });
+    targets.sort((left, right) => profile.effect === 'heal'
+      ? left.currentHp / left.maxHp - right.currentHp / right.maxHp
+      : Math.abs(left.x - attacker.x) - Math.abs(right.x - attacker.x));
+    if (profile.effect === 'damage' && profile.shape === 'area' && ['projectile', 'beam', 'area'].includes(profile.delivery)) {
+      const impactTarget = targets[0];
+      targets = impactTarget ? eligible.filter(target => distanceFrom(impactTarget, target) <= (profile.areaRadius || 135)
+        && distanceFrom(attacker, target) <= profile.range) : [];
+      if (impactTarget) targets.sort((left, right) => distanceFrom(impactTarget, left) - distanceFrom(impactTarget, right));
+    }
+    const targetLimit = profile.shape === 'single' ? 1 : Math.max(1, Number(profile.maxTargets) || candidates.length);
+    return targets.slice(0, targetLimit);
+  }
+
+  resolveMeleeSuperHit(attacker, action) {
+    const profile = action.superProfile || action.abilityProfile;
+    const gyroReleaseWave17=projectJadeGyrodiskOriginWave17(attacker,action,72);if(gyroReleaseWave17)attacker.sourceGyrodiskLastReleaseWave17=gyroReleaseWave17;
+    const sourceSequence = getSourceHitSequenceWave16(profile), sequenceHit = action.sourceSequenceImpact;
+    if (!profile || action.impactResolved || this.gameOver || attacker.currentHp <= 0 || attacker.action !== action) return 0;
+    if (sourceSequence) {
+      if (!sequenceHit || action.lastSequenceImpactIndex === sequenceHit.index) return 0;
+      action.lastSequenceImpactIndex = sequenceHit.index;
+      action.impactResolved = sequenceHit.final;
+    } else action.impactResolved = true;
+    const currentTargets = isSourceControlProfileWave16(profile)
+      ? this.getSourceControlTargetsWave16(attacker, profile, action.controlTargetId || '__no-accepted-target__')
+      : isPhaselockProfile(profile)
+      ? this.getMeleePhaselockTargets(attacker, profile, action.controlTargetId || '__no-accepted-target__')
+      : this.getMeleeSuperTargets(attacker, profile, action.facing);
+    const physicallyAccepted = profile.sourceHeroId === 'kirito_sao' && sourceSequence ? currentTargets.filter(target => {
+      const approach = action.sourceBladeApproachWave16;
+      const blade = projectSourceBladeContactWave16(attacker, profile, sequenceHit.time, 72), box = getMeleeHurtbox(target);
+      const overlap = !!approach && !approach.cancelled && Math.hypot(target.x - approach.startX, target.y - approach.startY) <= 190
+        && intersectsSourceBladeHurtboxWave16(blade, box);
+      (action.sourceBladeContactsWave16 ||= []).push({ index: sequenceHit.index, blade, hurtbox: box,
+        physicalOverlap: overlap, acceptedDamage: false });
+      return overlap;
+    }) : currentTargets;
+    const jadeAccepted=isJadeStaffActionWave17(attacker,action)?physicallyAccepted.filter(target=>{const capsule=projectJadeStaffContactWave17(attacker,action,72),hurtbox=getMeleeHurtbox(target),overlap=intersectsJadeStaffHurtboxWave17(capsule,hurtbox);(action.sourceJadeStaffContactsWave17||=[]).push({capsule,hurtbox,targetId:target.battleId||target.runtimeId||target.id,physicalOverlap:overlap,acceptedDamage:false});return overlap;}):physicallyAccepted;
+    const boundTargets = action.sourceCounterWave16 ? jadeAccepted.filter(target => (target.battleId || target.runtimeId || target.id) === action.counterTargetId) : jadeAccepted;
+    const targets = sourceSequence ? sequenceTargetStillAcceptedWave16(action, boundTargets,
+      target => target.battleId || target.runtimeId || target.id) : boundTargets;
+    if (targets[0]) action.impactPoint = { x: targets[0].x, y: targets[0].y - 30 };
+    const attack = Math.max(1, Number(attacker.stats?.atk ?? attacker.atk) || 1);
+    const confirmNativeContact = profile.originalMelee || supportsConfirmedCharacterSuperContact(profile);
+    targets.forEach(target => {
+      const sourceJadeHpBeforeWave17=target.currentHp;
+      if (isSourceControlProfileWave16(profile)) {
+        if (beginSourceControlWave16(attacker, target, profile, { hostile: true, channelCompleted: true }))
+          action.visualConfirmedContact = { confirmed: true, control: profile.controlKind, x: target.x, y: target.y,
+            targetId: target.battleId || target.runtimeId || target.id };
+      } else if (isPhaselockProfile(profile)) {
+        if (applyPhaselockControl(target, profile, attacker, { lift: 44 })) {
+          action.visualConfirmedContact = { confirmed: true, control: 'phaselock', x: target.x, y: target.y,
+            targetId: target.battleId || target.runtimeId || target.id };
+        }
+      } else if (profile.effect === 'damage') {
+        const comboScale = action.abilityProfile && /^light[123]$/.test(action.id) ? action.base / 9.5 : 1;
+        const powerScale = action.abilityProfile ? Math.max(0.1, Number(action.powerScale) || 1) : 1;
+        const contact = confirmNativeContact ? { hp: target.currentHp, x: target.x, y: target.y } : null;
+        this.applyDamage(attacker, target, attack * profile.multiplier * comboScale * powerScale,
+          sourceSequence && !sequenceHit.final ? 0 : action.knockback / 10, profile.statusEffect || null,
+          action.guardDamage * (sourceSequence ? sequenceHit.fraction : 1), {
+            delivery: profile.delivery,
+            ...(sourceSequence ? { sequenceParent: action, sequenceFraction: sequenceHit.fraction, sequenceFinal: sequenceHit.final } : {})
+          });
+        const jadeContact=action.sourceJadeStaffContactsWave17?.findLast(entry=>entry.targetId===(target.battleId||target.runtimeId||target.id)&&entry.physicalOverlap);if(jadeContact){jadeContact.acceptedDamage=target.currentHp<sourceJadeHpBeforeWave17;jadeContact.damage=sourceJadeHpBeforeWave17-target.currentHp;}
+        if (profile.sourceHeroId === 'kirito_sao') {
+          const bladeContact = action.sourceBladeContactsWave16?.findLast(entry => entry.index === sequenceHit.index);
+          if (bladeContact) { bladeContact.acceptedDamage = contact && target.currentHp < contact.hp; bladeContact.damage = contact ? contact.hp - target.currentHp : 0; }
+        }
+        if (contact && target.currentHp < contact.hp && !action.visualConfirmedContact) {
+          action.visualConfirmedContact = { confirmed: true, x: contact.x, y: contact.y,
+            ...(profile.delivery === 'radial' ? { origin: { x: attacker.x, y: attacker.y } } : {}) };
+        }
+      } else if(isMediGunProfileWave17(profile)){startMediGunBeamWave17(attacker,target,{allied:this.sourceSideWave16(attacker)===this.sourceSideWave16(target),range:220});
+      } else if (profile.effect === 'heal') {
+        const maxHp = Math.max(1, Number(target.maxHp ?? target.stats?.hp ?? target.hp) || 1);
+        const cap = target.statusEffects?.radiated > 0 ? maxHp * 0.5 : maxHp;
+        const requested = maxHp * Math.max(0, Math.min(1, profile.healRatio || profile.multiplier * 0.1));
+        const restored = Math.max(0, Math.min(cap - target.currentHp, requested));
+        target.currentHp += restored;
+        this.particles.add(target.x, target.y - 42, 0, -1, profile.color, 12, 50, 'text', `+${Math.round(restored)}`);
+      } else if (profile.effect === 'revive') {
+        if (target.combatControl) target.combatControl = null;
+        const maxHp = Math.max(1, Number(target.maxHp ?? target.stats?.hp ?? target.hp) || 1);
+        target.currentHp = Math.max(1, Math.round(maxHp * Math.max(0.01, Math.min(1, profile.reviveRatio || 0.3))));
+        target.action = null;
+        target.queuedMeleeAction = null;
+        target.stateTimer = 0;
+        target.vx = 0;
+        target.vy = 0;
+        target.x = attacker.x - action.facing * 28;
+        target.y = attacker.y;
+        target.recoveryLock = 18;
+        target.wasCountedDefeated = false;
+        transitionMeleeState(target, 'idle', { force: true, restart: true });
+      } else if (profile.effect === 'cleanse') {
+        const statuses = Array.isArray(profile.cleanses) ? profile.cleanses
+          : typeof profile.cleanses === 'string' ? [profile.cleanses] : Object.keys(target.statusEffects || {});
+        statuses.forEach(status => {
+          if (target.statusEffects && status in target.statusEffects) target.statusEffects[status] = 0;
+        });
+      } else if (profile.effect === 'guard' && hasSourceProtectionProfileWave16(profile)) {
+        armSourceProtectionWave16(attacker, profile, target);
+      } else if(isJadeInformationProfileWave17(profile)){revealPhotographicEvidenceWave17(attacker,target,profile,{hostile:this.sourceSideWave16(attacker)!==this.sourceSideWave16(target)});
+      } else if (profile.effect === 'guard' || profile.effect === 'buff') {
+        target.meleeSuperSupport = {
+          source: combatBuffSource(attacker, profile),
+          effect: profile.effect,
+          color: profile.color,
+          remaining: Math.max(0.2, Math.min(30, Number(profile.effectDuration ?? profile.sourceAbility?.dur ?? profile.sourceAbility?.duration) || 5)),
+          guardReduce: Math.max(0, Math.min(1, Number.isFinite(Number(profile.guardReduce)) ? Number(profile.guardReduce) : 0.4)),
+          buffMultiplier: Math.max(1, Math.min(5, Number(profile.buffMultiplier) || 1.2))
+        };
+        if (profile.effect === 'guard') target.guardMeter = target.guardMeterMax;
+      }
+      this.particles.add(target.x, target.y - 24, 0, -0.5, profile.color, profile.delivery === 'area' ? 18 : 8, 30, profile.effect === 'damage' ? 'spark' : 'portal');
+    });
+    return targets.length;
+  }
+
+  tryCpuMeleeSuper(actor) {
+    const profile = resolveMeleeSuper(actor);
+    if (!profile || !usesTimedPersonalSuper(actor, profile) || actor.specialCharge < profile.meterCost) return false;
+    const targets = this.getMeleeSuperTargets(actor, profile);
+    const usefulTargets = targets.filter(target => {
+      if (profile.effect === 'heal') {
+        const cap = target.maxHp * (target.statusEffects?.radiated > 0 ? 0.5 : 1);
+        return target.currentHp < cap * 0.75;
+      }
+      if (profile.effect === 'cleanse') return Object.values(target.statusEffects || {}).some(value => value > 0);
+      if (profile.effect === 'buff' || profile.effect === 'guard') return !target.meleeSuperSupport;
+      return true;
+    });
+    return usefulTargets.length > 0 && this.triggerMeleeSuper(actor, profile);
+  }
+
   triggerOpponentAbility(abilityType) {
-    if (!this.isLocalP2 || this.gameOver || this.isMatchInputLocked()) return false;
+    if (isCombatControlled(this.getActiveOpponent()) || this.getActiveOpponent()?.sourceControlWave16?.inputProxy) return false;
+    if (this.disposed || this.paused || !this.isLocalP2 || this.gameOver || this.isMatchInputLocked()) return false;
     const opponent = this.getActiveOpponent();
     if (
       !opponent
@@ -619,12 +998,17 @@ export class EngineSmash {
       || isMeleeHitLocked(opponent)
     ) return false;
 
+    if (getPreferredSmashAbilityProfile(opponent, abilityType)) {
+      return this.triggerProfiledAbility(opponent, abilityType, this.heroes.filter(hero => hero.currentHp > 0));
+    }
+    if (['simple', 'secondary', 'defense'].includes(abilityType) && resolveCombatAbility(opponent, abilityType)?.provenance.identityAuthored) {
+      return this.triggerAuthoredMeleeAbility(opponent, abilityType);
+    }
+
     const attack = opponent.stats?.atk || opponent.atk || 1;
     const targets = this.heroes.filter(hero => hero.currentHp > 0);
     if (!targets.length) return false;
-    if (getSmashAbilityProfile(opponent, abilityType)) {
-      return this.triggerProfiledAbility(opponent, abilityType, targets);
-    }
+    if (abilityType === 'special' && hasSelectedCombatSource(opponent)) return this.triggerMeleeSuper(opponent);
 
     if (abilityType === 'simple') {
       opponent.state = 'attack';
@@ -690,23 +1074,17 @@ export class EngineSmash {
     }
 
     if (abilityType === 'special') {
-      if (opponent.specialCharge < 100) return false;
+      if (usesTimedPersonalSuper(opponent)) return this.triggerMeleeSuper(opponent);
+      if (!opponent.special || opponent.specialCharge < 100) return false;
+      if (opponent.nexusNamedSpecial && (isMeleeMovementLocked(opponent)
+        || ['attack', 'defense'].includes(opponent.state))) return false;
       opponent.specialCharge = 0;
       opponent.state = 'attack';
       opponent.stateTimer = 40;
       this.playSfx('special');
       this.particles.add(this.width / 2, this.height / 2, 0, 0, opponent.primaryColor, 300, 30, 'glitch');
-      this.particles.add(
-        opponent.x - 30,
-        opponent.y - 50,
-        0,
-        -0.5,
-        '#f1c40f',
-        16,
-        80,
-        'text',
-        `!!! ${String(opponent.versusSpecialName).toUpperCase()} !!!`
-      );
+      this.particles.add(opponent.x - 30, opponent.y - 50, 0, -0.5, '#f1c40f', 16, 80, 'text',
+        `!!! ${String(opponent.versusSpecialName).toUpperCase()} !!!`);
       targets.forEach(target => this.applyDamage(opponent, target, attack * 2.5, 45));
       return true;
     }
@@ -799,10 +1177,16 @@ export class EngineSmash {
   }
 
   triggerAbility(hero, abilityType) {
+    if (this.disposed || this.paused || this.gameOver) return false;
+    if (isCombatControlled(hero) || isSourceImmobilizedWave16(hero) || hero?.sourceControlWave16?.inputProxy || hero?.sourcePossessionBodyWave16) return false;
     if (hero.currentHp <= 0 || hero.state === 'dead' || isMeleeHitLocked(hero) || this.gameOver || this.isMatchInputLocked()) return;
-    if (getSmashAbilityProfile(hero, abilityType)) {
+    if (getPreferredSmashAbilityProfile(hero, abilityType)) {
       return this.triggerProfiledAbility(hero, abilityType, this.getEncounterTargets());
     }
+    if (['simple', 'secondary', 'defense'].includes(abilityType) && resolveCombatAbility(hero, abilityType)?.provenance.identityAuthored) {
+      return this.triggerAuthoredMeleeAbility(hero, abilityType);
+    }
+    if (abilityType === 'special' && hasSelectedCombatSource(hero)) return this.triggerMeleeSuper(hero);
 
     if (abilityType === 'simple') {
       hero.state = 'attack';
@@ -814,9 +1198,7 @@ export class EngineSmash {
       
       this.getEncounterTargets().forEach(e => {
         if (e.currentHp > 0 && Math.abs(e.y - hero.y) < 30 && ((hero.facing === 1 && e.x > hero.x && e.x < reachX) || (hero.facing === -1 && e.x < hero.x && e.x > reachX))) {
-          let status = null;
-          if (hero.id === 'leon') status = 'infected';
-          this.applyDamage(hero, e, hero.stats.atk * hero.simple.dmg, 10, status);
+          this.applyDamage(hero, e, hero.stats.atk * hero.simple.dmg, 10, null);
         }
       });
       hero.specialCharge = Math.min(100, hero.specialCharge + 10);
@@ -853,27 +1235,48 @@ export class EngineSmash {
       this.particles.add(hero.x, hero.y - 6, 0, 0, hero.secondaryColor || '#00ffff', 4, 15, 'spark');
 
     } else if (abilityType === 'special') {
-      if (hero.specialCharge < 100) return;
+      if (usesTimedPersonalSuper(hero)) return this.triggerMeleeSuper(hero);
+      if (!hero.special || hero.specialCharge < 100) return false;
       hero.specialCharge = 0;
       hero.state = 'attack';
       hero.stateTimer = 40;
       this.playSfx('special');
-
-      this.particles.add(this.width/2, this.height/2, 0, 0, hero.primaryColor, 300, 30, 'glitch');
-      this.particles.add(hero.x - 30, hero.y - 50, 0, -0.5, '#f1c40f', 16, 80, 'text', `!!! ${hero.special.name.toUpperCase()} !!!`);
-
-      this.getEncounterTargets().forEach(e => {
-        if (e.currentHp > 0) {
-          let status = null;
-          if (hero.id === 'neo') status = 'glitched';
-          this.applyDamage(hero, e, hero.stats.atk * hero.special.dmg, 45, status);
-        }
-      });
+      this.particles.add(this.width / 2, this.height / 2, 0, 0, hero.primaryColor, 300, 30, 'glitch');
+      this.particles.add(hero.x - 30, hero.y - 50, 0, -0.5, '#f1c40f', 16, 80, 'text',
+        `!!! ${String(hero.special.name).toUpperCase()} !!!`);
+      for (const target of this.getEncounterTargets()) {
+        if (target.currentHp > 0) this.applyDamage(hero, target, hero.stats.atk * hero.special.dmg, 45, hero.id === 'neo' ? 'glitched' : null);
+      }
+      return true;
     }
   }
 
+  triggerAuthoredMeleeAbility(actor, slot) {
+    if (isCombatControlled(actor) || isSourceImmobilizedWave16(actor) || actor?.sourceControlWave16?.inputProxy || actor?.sourcePossessionBodyWave16) return false;
+    const profile = resolveCombatAbility(actor, slot);
+    const controlTarget = isPhaselockProfile(profile) ? this.getMeleePhaselockTargets(actor, profile)[0] : null;
+    if (isPhaselockProfile(profile) && !controlTarget) return false;
+    if (!profile?.provenance.identityAuthored || actor.action || actor.meleeRecoveryTimer > 0 || actor.shieldBreakTimer > 0) return false;
+    if (slot === 'secondary' && actor.cooldown > 0) return false;
+    if (slot === 'defense') {
+      if (actor.guarding || actor.ledge || actor.charging) return false;
+      actor.state = 'defense';
+      actor.stateTimer = Math.max(1, Math.round((Number(profile.sourceAbility.dur) || profile.effectDuration) * 60));
+      actor.vx = 0;
+      this.playSfx('shield');
+      return true;
+    }
+    const started = slot === 'simple' ? beginMeleeLightCombo(actor) : beginMeleeAction(actor, 'special');
+    if (started) {
+      if (controlTarget) actor.action.controlTargetId = controlTarget.battleId || controlTarget.runtimeId || controlTarget.id;
+      if (slot === 'secondary') actor.cooldown = Math.round((Number(profile.sourceAbility.cd) || 4) * 60);
+      this.playSfx(profile.effect !== 'damage' ? 'shield' : profile.delivery === 'melee' ? 'slash' : 'shoot');
+    }
+    return started;
+  }
+
   triggerProfiledAbility(actor, abilityType, candidates) {
-    const profile = getSmashAbilityProfile(actor, abilityType);
+    const profile = getPreferredSmashAbilityProfile(actor, abilityType);
     const action = actor[abilityType];
     if (!profile || !['simple', 'secondary', 'special'].includes(abilityType)) return false;
     if (abilityType === 'secondary' && actor.cooldown > 0) return false;
@@ -909,13 +1312,14 @@ export class EngineSmash {
     const multiplier = Number.isFinite(Number(action.dmg)) ? Number(action.dmg) : 1;
     const knockback = profile.knockback ?? (abilityType === 'special' ? 45 : abilityType === 'secondary' ? 20 : 10);
     targets.forEach(target => {
-      if (!emitAliensHiveAttackEffect(this.particles, actor, target, action)) {
+      if (!effect?.confirmedImpact && !emitAliensHiveAttackEffect(this.particles, actor, target, action)) {
         emitCanonHeroAttackEffect(this.particles, actor, target, action);
       }
       const sourceId = actor.sourceId || actor.id;
       const status = sourceId === 'neo' && abilityType === 'special' ? 'glitched'
         : sourceId === 'leon' && abilityType === 'simple' ? 'infected' : null;
-      this.applyDamage(actor, target, attack * multiplier, knockback, status);
+      const dealt = this.applyDamage(actor, target, attack * multiplier, knockback, status);
+      if (effect?.confirmedImpact && dealt > 0) emitCanonHeroAttackEffect(this.particles, actor, target, action);
     });
     return true;
   }
@@ -1057,9 +1461,26 @@ export class EngineSmash {
   }
 
 
-  applyDamage(attacker, defender, baseDmg, knockbackForce = 10, statusEffect = null, guardDamage = 8) {
-    if (!defender || !Number.isFinite(defender.currentHp) || defender.currentHp <= 0 || !Number.isFinite(baseDmg) || baseDmg <= 0) return 0;
+  applyDamage(attacker, defender, baseDmg, knockbackForce = 10, statusEffect = null, guardDamage = 8, sourceOptions = {}) {
+    if (this.disposed || this.paused || this.gameOver || !attacker || !defender || !Number.isFinite(defender.currentHp) || defender.currentHp <= 0 || !Number.isFinite(baseDmg) || baseDmg <= 0) return 0;
+    if(isSourceKittenWave17(attacker))return 0;
+    if(isMelodyWave17(attacker)&&!sourceOptions.sourceGoldenLuteContactWave17)return 0;
+    if(hasStockUberProtectionWave17(defender,[...this.heroes,...this.enemies],(a,b)=>this.heroes.includes(a)===this.heroes.includes(b)))return 0;
+    if ([...this.heroes, ...this.enemies].includes(attacker)
+      && (sourceOptions.sourceAttackSideWave16 || this.sourceSideWave16(attacker)) === this.sourceSideWave16(defender)) return 0;
+    if (defender.sourceProtectionWave16?.kind === 'mugman-super-art-ii' && interceptSourceProtectionHitWave16(defender, attacker, baseDmg, {
+      delivery: sourceOptions.delivery || 'melee', attackKind: sourceOptions.attackKind || '',
+      onCounter: counter => this.beginMeleeSourceCounterWave16(defender, attacker, counter)
+    })) return 0;
+    if (attacker.meleeSuperSupport?.effect === 'buff') baseDmg *= attacker.meleeSuperSupport.buffMultiplier;
+    if (defender.meleeSuperSupport?.effect === 'guard') baseDmg *= 1 - defender.meleeSuperSupport.guardReduce;
     baseDmg *= getCombatEventDamageMultiplier(attacker);
+    // Crystals resolve inside the encounter gate before ordinary armor/guard.
+    // Keep each source sequence's total budget when it hits that special target.
+    if (sourceOptions.sequenceParent && this.nihilanthEncounter?.crystals.includes(defender)) {
+      baseDmg = allocateSourceSequenceDamageWave16(sourceOptions.sequenceParent, defender.battleId || defender.runtimeId || defender.id,
+        baseDmg, baseDmg * sourceOptions.sequenceFraction);
+    }
     const encounterDamage = resolveNihilanthDamage(this.nihilanthEncounter, defender, baseDmg);
     if (encounterDamage?.kind === 'blocked') return 0;
     if (encounterDamage?.kind === 'crystal') {
@@ -1095,11 +1516,22 @@ export class EngineSmash {
       }
     }
     if (defender.state === 'defense') {
-      baseDmg *= (1 - defender.defense.reduce);
+      const defense = resolveCombatAbility(defender, 'defense');
+      baseDmg *= 1 - (defense?.provenance.identityAuthored ? defense.guardReduce : defender.defense.reduce);
     }
     const variance = (Math.random() * 0.2) + 0.9;
     const defenseFactor = Math.max(0.72, 1 - getEffectiveCombatDefense(defender, attacker) * 0.01);
-    let finalDmg = absorbBattleItemDamage(defender, Math.round(baseDmg * variance * defenseFactor));
+    const potentialDmg = Math.round(baseDmg * variance * defenseFactor);
+    const splitDmg = sourceOptions.sequenceParent
+      ? allocateSourceSequenceDamageWave16(sourceOptions.sequenceParent, defender.battleId || defender.runtimeId || defender.id,
+        potentialDmg, potentialDmg * sourceOptions.sequenceFraction) : potentialDmg;
+    const afterItemPreview = previewBattleItemDamage(defender, splitDmg);
+    if (defender.sourceProtectionWave16?.kind !== 'mugman-super-art-ii'
+      && interceptSourceProtectionHitWave16(defender, attacker, afterItemPreview, {
+        delivery: sourceOptions.delivery || 'melee', attackKind: sourceOptions.attackKind || '',
+        onCounter: counter => this.beginMeleeSourceCounterWave16(defender, attacker, counter)
+      })) return 0;
+    let finalDmg = absorbBattleItemDamage(defender, splitDmg);
     if (encounterDamage) {
       finalDmg = Math.min(finalDmg, Math.max(0, defender.currentHp - (encounterDamage.allowLethal ? 0 : 1)));
     }
@@ -1115,13 +1547,15 @@ export class EngineSmash {
     }
     
     defender.currentHp = Math.max(0, defender.currentHp - finalDmg);
+    if (finalDmg > 0) noteSourceDamageWave16(defender);
     
     const dir = attacker.x < defender.x ? 1 : -1;
     const bossWeight = defender.isBoss ? 0.55 : 1;
     const terrainWeight = this.arena.tags?.includes('wide') ? 1.12 : this.arena.tags?.includes('pit') ? 0.88 : 1;
     const knockback = knockbackForce * bossWeight * terrainWeight;
     defender.vx = dir * knockback;
-    defender.vy = Math.min(defender.vy, -2.5 - Math.min(5, knockbackForce * 0.08));
+    defender.vy = sourceOptions.sequenceParent && !sourceOptions.sequenceFinal ? 0
+      : Math.min(defender.vy, -2.5 - Math.min(5, knockbackForce * 0.08));
     defender.recoveryLock = defender.isBoss ? 28 : 18;
     
     if (defender.state !== 'defense' && !guardResult.guarded) {
@@ -1141,6 +1575,8 @@ export class EngineSmash {
     }
 
     if (defender.currentHp <= 0) {
+      clearSourceMechanicsWave17([defender], 'knockout');
+      if (defender.combatControl) defender.combatControl = null;
       transitionMeleeState(defender, 'dead', { force: true, restart: true });
       defender.stateTimer = 60;
       if (this.enemies.includes(defender) && !defender.wasCountedDefeated) {
@@ -1159,7 +1595,7 @@ export class EngineSmash {
   // requirement as ordinary attacks. Other encounters retain their own path.
   applyEncounterDamage(target, amount, context = {}) {
     if (this.aliensRescueEncounter?.queen === target) {
-      if (this.gameOver || this.paused || this.isMatchInputLocked() || target.currentHp <= 0) return true;
+      if (this.disposed || this.gameOver || this.paused || this.isMatchInputLocked() || target.currentHp <= 0) return true;
       if (context.directDamage === true) {
         const requested = Number(amount);
         if (!Number.isFinite(requested) || requested <= 0) return true;
@@ -1181,7 +1617,7 @@ export class EngineSmash {
     const encounter = this.nihilanthEncounter;
     if (!encounter?.boss || (target !== encounter.boss && target !== encounter.brain
       && !encounter.crystals.includes(target))) return false;
-    if (encounter.boss.currentHp <= 0 || this.gameOver || this.isMatchInputLocked()) return true;
+    if (encounter.boss.currentHp <= 0 || this.disposed || this.gameOver || this.paused || this.isMatchInputLocked()) return true;
     if (target === encounter.brain && !encounter.headOpen) return true;
     if (target.currentHp <= 0) return true;
     if (context.directDamage === true) {
@@ -1200,6 +1636,7 @@ export class EngineSmash {
       const dealt = hit?.kind === 'crystal' ? hit.damage : fixedDamage;
       this.damageDealt += dealt;
       if (defender.currentHp <= 0 && hit?.kind !== 'crystal') {
+        clearSourceMechanicsWave17([defender], 'knockout');
         transitionMeleeState(defender, 'dead', { force: true, restart: true });
         defender.stateTimer = 60;
         if (!defender.wasCountedDefeated) {
@@ -1223,10 +1660,6 @@ export class EngineSmash {
 
   getEncounterTargets() {
     return [...this.enemies, ...getNihilanthTargets(this.nihilanthEncounter)];
-  }
-
-  setPaused(paused) {
-    this.paused = Boolean(paused);
   }
 
   getAliensRescueEncounterState() {
@@ -1320,7 +1753,11 @@ export class EngineSmash {
   }
 
   updateLocalVersusMovement(actor, target, keys = {}, side = 'p1') {
-    if (!actor || actor.currentHp <= 0) return;
+    const source = actor, possessed = getPossessedBodyWave16(source, [...this.heroes, ...this.enemies]);
+    if (possessed) { actor = possessed; target = [...this.heroes, ...this.enemies].find(unit => unit.currentHp > 0
+      && this.sourceSideWave16(unit) !== this.sourceSideWave16(actor)); }
+    else if (actor?.sourceControlWave16?.inputProxy) return;
+    if (!actor || actor.currentHp <= 0 || isSourceImmobilizedWave16(actor)) return;
     initializeMeleeActorRuntime(actor);
     if (isMeleeHitLocked(actor)) {
       actor.vx *= 0.82;
@@ -1328,14 +1765,17 @@ export class EngineSmash {
       actor.fastFallHeld = false;
       return;
     }
-    const guardPressed = isInputPressed(keys, ['guard', 'Shield']);
+    const guardPressed = !possessed && isInputPressed(keys, ['guard', 'Shield']);
     if (guardPressed) beginMeleeShield(actor);
     else if (actor.guarding) releaseMeleeShield(actor);
 
     const crouchPressed = isInputPressed(keys, ['down', 'crouch', 'Crouch']);
     const groundedNow = Boolean(this.isOnGround(actor));
-    actor.fastFallHeld = crouchPressed && !groundedNow;
-    setMeleeCrouch(actor, crouchPressed && groundedNow);
+    // The platform tolerance also covers the last descending frame. Preserve
+    // that air state until applyPhysics emits the actual landing transition.
+    const groundedForLocomotion = groundedNow && !['jumpStart', 'jumpRise', 'jumpApex', 'fall', 'fastFall', 'ledgeJump', 'ledgeDrop'].includes(actor.state);
+    actor.fastFallHeld = crouchPressed && !groundedForLocomotion;
+    setMeleeCrouch(actor, crouchPressed && groundedForLocomotion);
 
     const blocked = ['attack', 'defense', 'hit', 'hitStun', 'dead'].includes(actor.state)
       || isMeleeMovementLocked(actor);
@@ -1359,22 +1799,27 @@ export class EngineSmash {
     const stageSpeedScale = actor.stageSpeedBoostMs > 0 ? 1.15 : actor.stageSlowMs > 0 ? 0.72 : 1;
     const speed = (actor.statusEffects?.glitched > 0 ? speedBase * 0.5 : speedBase) * stageSpeedScale * getCombatEventSpeedMultiplier(actor);
     const direction = (rightPressed ? 1 : 0) - (leftPressed ? 1 : 0);
+    const activeGroundTransition = groundedForLocomotion && ['land', 'turn', 'crouchExit'].includes(actor.state)
+      && actor.stateElapsed < (MELEE_TRANSITION_DATA[actor.state]?.duration || 0);
 
     actor.vx = actor.crouching ? 0 : direction * speed;
     if (direction && !actor.crouching) {
+      const changedDirection = actor.facing !== direction;
       actor.facing = direction;
-      transitionMeleeState(actor, Math.abs(direction) > 0.8 ? 'run' : 'walk', { force: true });
+      if (groundedForLocomotion && !activeGroundTransition) {
+        transitionMeleeState(actor, changedDirection ? 'turn' : Math.abs(direction) > 0.8 ? 'run' : 'walk', { force: true, restart: changedDirection });
+      }
     } else {
       actor.vx = 0;
       if (actor.crouching) {
         if (actor.state === 'idle') transitionMeleeState(actor, 'crouchEnter', { force: true });
-      } else if (['run', 'walk', 'turn', 'crouchExit'].includes(actor.state)) {
+      } else if (['run', 'walk', 'turn', 'crouchExit'].includes(actor.state) && !activeGroundTransition) {
         transitionMeleeState(actor, 'idle', { force: true });
       }
       if (target && ['idle', 'crouchIdle'].includes(actor.state)) actor.facing = target.x >= actor.x ? 1 : -1;
     }
 
-    if (jumpPressed && !actor.jumpHeld) {
+    if (!possessed && jumpPressed && !actor.jumpHeld) {
       const grounded = this.isOnGround(actor);
       if (grounded || actor.airJumps > 0) {
         actor.vy = grounded ? this.jumpVelocity : this.jumpVelocity * 0.82;
@@ -1390,6 +1835,7 @@ export class EngineSmash {
 
   updateLocalVersusActor(actor) {
     if (actor.currentHp <= 0) {
+      clearSourceMechanicsWave17([actor], 'knockout');
       actor.state = 'dead';
       actor.vx = 0;
       actor.vy += this.gravity;
@@ -1398,7 +1844,8 @@ export class EngineSmash {
     }
 
     tickMeleeCombatActor(actor, 1 / 60, {
-      resolveActionHit: (source, action) => this.resolveMeleeActionHit(source, action)
+      resolveActionHit: (source, action) => this.resolveMeleeActionHit(source, action),
+        advanceSourceApproach: (source, action, dt) => this.advanceSourceBladeApproachWave16(source, action, dt)
     });
 
     if (actor.cooldown > 0) actor.cooldown--;
@@ -1413,7 +1860,7 @@ export class EngineSmash {
     if (actor.statusEffects?.infected > 0) {
       actor.statusEffects.infected--;
       if (actor.statusEffects.infected % 60 === 0) {
-        actor.currentHp = Math.max(1, actor.currentHp - 3);
+        if (!interceptSourceEnvironmentalHitWave16(actor, 3, { kind: 'infection', contact: false })) { actor.currentHp = Math.max(1, actor.currentHp - 3); noteSourceDamageWave16(actor); }
         this.particles.add(actor.x, actor.y - 12, (Math.random() - 0.5) * 2, -1, '#2ecc71', 4, 20, 'spark');
       }
     }
@@ -1450,7 +1897,7 @@ export class EngineSmash {
 
     if (!actor.isLeader && !['hit', 'hitStun', 'attack', 'defense'].includes(actor.state) && !isMeleeMovementLocked(actor)) {
       actor.vx = 0;
-      actor.state = 'idle';
+      if (!isMeleeLedgeExitPlaying(actor)) actor.state = 'idle';
       actor.jumpHeld = false;
     }
     actor.vy += this.gravity * (actor.fastFallHeld ? 1.75 : 1);
@@ -1458,11 +1905,11 @@ export class EngineSmash {
   }
 
   /**
-   * The Player Anchor owns a short authored intro. While it plays, the whole
-   * match waits so neither the CPU nor local P2 can take a free first hit.
+   * While any fighter enters, the whole match waits so neither side can take
+   * a free first hit. Every fighter retains its own presentation identity.
    */
   advanceMeleeIntro() {
-    const introActors = this.heroes.filter(hero => hero.id === 'player_anchor' && hero.state === 'intro');
+    const introActors = [...this.heroes, ...this.enemies].filter(actor => actor.state === 'intro');
     if (!introActors.length) return false;
     introActors.forEach(actor => tickMeleeCombatActor(actor, 1 / 60));
     return true;
@@ -1547,7 +1994,8 @@ export class EngineSmash {
       ));
       actors.forEach(actor => {
         const damage = Math.max(1, Math.round(actor.maxHp * definition.damageRatio * intensityScale));
-        actor.currentHp = Math.max(1, actor.currentHp - damage);
+        if (interceptSourceEnvironmentalHitWave16(actor, damage, { kind: 'stage-event', contact: true })) return;
+        actor.currentHp = Math.max(1, actor.currentHp - damage); noteSourceDamageWave16(actor);
         actor.vx += actor.x < this.width / 2 ? -definition.knockback * intensityScale : definition.knockback * intensityScale;
         actor.vy = Math.min(actor.vy, -2.5 * intensityScale);
         if (this.heroes.includes(actor)) this.hazardHits += 1;
@@ -1562,7 +2010,8 @@ export class EngineSmash {
     } else if (definition.effect === 'assist') {
       this.enemies.filter(enemy => enemy.currentHp > 0).forEach(enemy => {
         const damage = Math.max(1, Math.round(enemy.maxHp * definition.damageRatio * intensityScale));
-        enemy.currentHp = Math.max(1, enemy.currentHp - damage);
+        if (interceptSourceEnvironmentalHitWave16(enemy, damage, { kind: 'stage-assist', contact: true })) return;
+        enemy.currentHp = Math.max(1, enemy.currentHp - damage); noteSourceDamageWave16(enemy);
       });
       this.heroes.filter(hero => hero.currentHp > 0).forEach(hero => {
         hero.stageSpeedBoostMs = definition.heroSpeedMs;
@@ -1603,20 +2052,23 @@ export class EngineSmash {
   }
 
   isMeleeIntroActive() {
-    return this.heroes.some(hero => hero.id === 'player_anchor' && hero.state === 'intro');
+    return [...this.heroes, ...this.enemies].some(actor => actor.state === 'intro');
   }
 
   tickMeleeOutcomeStates() {
-    this.heroes
+    [...this.heroes, ...this.enemies]
       .filter(hero => ['victory', 'defeat'].includes(hero.state))
       .forEach(hero => tickMeleeCombatActor(hero, 1 / 60));
   }
 
   /** Keep the authored result pose stable after the combat simulation stops. */
   setMeleeOutcomeStates(result) {
+    clearSourceMechanicsWave17([...this.heroes, ...this.enemies], 'battle-complete');
+    clearSourceCombatStatusesWave16([...this.heroes, ...this.enemies], 'battle-complete');
+    this.sourceRifleProjectilesWave16 = [];
     this.meleeOutcomeResult = result;
-    this.heroes.forEach(hero => {
-      if (hero.id !== 'player_anchor') return;
+    [...this.heroes, ...this.enemies].forEach(hero => {
+      cancelMeleeHeldInputs(hero);
       hero.action = null;
       hero.queuedMeleeAction = null;
       hero.charging = false;
@@ -1629,7 +2081,9 @@ export class EngineSmash {
       hero.ledge = null;
       hero.vx = 0;
       hero.vy = 0;
-      const nextState = result === 'victory' && hero.currentHp > 0 ? 'victory' : 'defeat';
+      const sideWon = this.heroes.includes(hero) ? result === 'victory' : result === 'defeat';
+      const nextState = sideWon && hero.currentHp > 0 ? 'victory' : 'defeat';
+      hero.meleePresentation = resolveCombatPresentation(resolveCombatHeroSpriteActor(hero) || hero, nextState);
       transitionMeleeState(hero, nextState, { force: true, restart: true });
     });
   }
@@ -1659,6 +2113,9 @@ export class EngineSmash {
     if (this.advancePreMatchLock(timing.preMatchDeltaMs)) return;
     if (this.advanceMeleeIntro()) return;
 
+    advanceSourceMechanicsWave17(this,[this.heroes,this.enemies],1/60,{grounded:actor=>this.isOnGround(actor),applyLute:(actor,target,contact)=>this.applyDamage(actor,target,actor.stats?.atk||actor.atk||8,0,null,0,{sourceGoldenLuteContactWave17:contact})});
+    advanceSourceCombatStatusesWave16([...this.heroes, ...this.enemies], 1 / 60);
+    this.updateSourceRifleProjectilesWave16();
     this.updateStageFlow(timing.stageDeltaMs);
 
     this.ensureLocalVersusLeaders();
@@ -1678,7 +2135,7 @@ export class EngineSmash {
   }
 
   update(keysPressed = {}, keysP2 = {}, timing = {}) {
-    if (this.paused) return;
+    if (this.paused || this.disposed) return;
     if (this.isLocalP2) {
       this.updateLocalVersus(keysPressed, keysP2, timing);
       return;
@@ -1699,6 +2156,9 @@ export class EngineSmash {
     if (this.advancePreMatchLock(timing.preMatchDeltaMs)) return;
     if (this.advanceMeleeIntro()) return;
 
+    advanceSourceMechanicsWave17(this,[this.heroes,this.enemies],1/60,{grounded:actor=>this.isOnGround(actor),applyLute:(actor,target,contact)=>this.applyDamage(actor,target,actor.stats?.atk||actor.atk||8,0,null,0,{sourceGoldenLuteContactWave17:contact})});
+    advanceSourceCombatStatusesWave16([...this.heroes, ...this.enemies], 1 / 60);
+    this.updateSourceRifleProjectilesWave16();
     this.updateStageFlow(timing.stageDeltaMs);
 
     const heroesAlive = this.heroes.some(h => h.currentHp > 0);
@@ -1761,6 +2221,7 @@ export class EngineSmash {
 
     this.heroes.forEach(h => {
       if (h.currentHp <= 0) {
+        clearSourceMechanicsWave17([h], 'knockout');
         h.state = 'dead';
         h.vx = 0;
         h.vy += this.gravity;
@@ -1769,7 +2230,8 @@ export class EngineSmash {
       }
 
       tickMeleeCombatActor(h, 1 / 60, {
-        resolveActionHit: (source, action) => this.resolveMeleeActionHit(source, action)
+        resolveActionHit: (source, action) => this.resolveMeleeActionHit(source, action),
+        advanceSourceApproach: (source, action, dt) => this.advanceSourceBladeApproachWave16(source, action, dt)
       });
 
       if (h.cooldown > 0) h.cooldown--;
@@ -1785,7 +2247,7 @@ export class EngineSmash {
       if (h.statusEffects?.infected > 0) {
         h.statusEffects.infected--;
         if (h.statusEffects.infected % 60 === 0) {
-          h.currentHp = Math.max(1, h.currentHp - 3);
+          if (!interceptSourceEnvironmentalHitWave16(h, 3, { kind: 'infection', contact: false })) { h.currentHp = Math.max(1, h.currentHp - 3); noteSourceDamageWave16(h); }
           this.particles.add(h.x, h.y - 12, (Math.random()-0.5)*2, -1, '#2ecc71', 4, 20, 'spark');
         }
       }
@@ -1811,14 +2273,19 @@ export class EngineSmash {
       }
 
       if (!h.isLeader && !['hit', 'hitStun', 'defense', 'attack'].includes(h.state) && !isMeleeMovementLocked(h) && !this.gameOver) {
+        if (this.tryCpuMeleeSuper(h)) {
+          h.vy += this.gravity;
+          this.applyPhysics(h);
+          return;
+        }
         const distToLeader = activeHero.x - h.x;
         if (Math.abs(distToLeader) > 80) {
           h.vx = Math.sign(distToLeader) * 2.5 * getCombatEventSpeedMultiplier(h);
           h.facing = Math.sign(distToLeader);
-          h.state = 'run';
+          if (!isMeleeLedgeExitPlaying(h)) h.state = 'run';
         } else {
           h.vx = 0;
-          h.state = 'idle';
+          if (!isMeleeLedgeExitPlaying(h)) h.state = 'idle';
         }
 
         const leaderDeltaY = activeHero.y - h.y;
@@ -1841,6 +2308,7 @@ export class EngineSmash {
 
     this.enemies.forEach(e => {
       if (e.currentHp <= 0) {
+        clearSourceMechanicsWave17([e], 'knockout');
         if (e.stateTimer > 0) e.stateTimer--;
         e.vx = 0;
         e.vy += this.gravity;
@@ -1857,7 +2325,8 @@ export class EngineSmash {
       }
 
       tickMeleeCombatActor(e, 1 / 60, {
-        resolveActionHit: (source, action) => this.resolveMeleeActionHit(source, action)
+        resolveActionHit: (source, action) => this.resolveMeleeActionHit(source, action),
+        advanceSourceApproach: (source, action, dt) => this.advanceSourceBladeApproachWave16(source, action, dt)
       });
 
       if (e.stateTimer > 0) {
@@ -1872,7 +2341,7 @@ export class EngineSmash {
       if (e.statusEffects?.infected > 0) {
         e.statusEffects.infected--;
         if (e.statusEffects.infected % 60 === 0) {
-          e.currentHp = Math.max(1, e.currentHp - 3);
+          if (!interceptSourceEnvironmentalHitWave16(e, 3, { kind: 'infection', contact: false })) { e.currentHp = Math.max(1, e.currentHp - 3); noteSourceDamageWave16(e); }
           this.particles.add(e.x, e.y - 12, (Math.random()-0.5)*2, -1, '#2ecc71', 4, 20, 'spark');
         }
       }
@@ -1890,10 +2359,16 @@ export class EngineSmash {
       const target = this.getClosestHero(e);
       // Legacy enemy strikes use stateTimer, not an action object. Respect
       // their recovery so AI cannot cancel the pose and turn on the next frame.
-      if (target && !['attack', 'defense', 'hit', 'hitStun', 'shieldBreak'].includes(e.state) && !isMeleeMovementLocked(e) && !this.gameOver) {
+      if (!e.sourceControlWave16?.inputProxy && !e.sourcePossessionBodyWave16 && !isSourceImmobilizedWave16(e) && target && !['attack', 'defense', 'hit', 'hitStun', 'shieldBreak'].includes(e.state) && !isMeleeMovementLocked(e) && !this.gameOver) {
         const dx = target.x - e.x;
         const dy = target.y - e.y;
         if (dx !== 0) e.facing = Math.sign(dx);
+
+        if (this.tryCpuMeleeSuper(e)) {
+          e.vy += this.gravity;
+          this.applyPhysics(e);
+          return;
+        }
 
         const ground = this.isOnGround(e);
         const behavior = e.behavior || this.getEnemyBehavior(e, e.isBoss);
@@ -1908,27 +2383,35 @@ export class EngineSmash {
           if (e.statusEffects?.glitched > 0) speed *= 0.5; // slow down if glitched
 
           e.vx = Math.sign(dx) * speed;
-          e.state = 'run';
+          if (!isMeleeLedgeExitPlaying(e)) e.state = 'run';
         } else {
           e.vx = 0;
-          e.state = 'idle';
+          if (!isMeleeLedgeExitPlaying(e)) e.state = 'idle';
           
           e.cooldown--;
           if (e.cooldown <= 0) {
-            e.state = 'attack';
-            e.stateTimer = 20;
-            e.cooldown = behavior.cooldown;
+            const authoredSimple = this.isFixedCustomRoster ? resolveCombatAbility(e, 'simple') : null;
+            if (authoredSimple?.provenance.identityAuthored && authoredSimple.effect !== 'damage') {
+              // A custom support actor commits its real timed ally action. If
+              // startup is blocked, it must never fall through to a damage hit.
+              if (this.triggerAuthoredMeleeAbility(e, 'simple')) e.cooldown = behavior.cooldown;
+            } else {
+              e.state = 'attack';
+              e.stateTimer = 20;
+              e.cooldown = behavior.cooldown;
 
-            this.playSfx(e.weapon === 'gun' || e.weapon === 'laser' ? 'shoot' : 'slash');
+              this.playSfx((e.weaponType || e.weapon) === 'gun' || (e.weaponType || e.weapon) === 'laser' ? 'shoot' : 'slash');
 
-            if (Math.abs(target.x - e.x) < behavior.attackRange && Math.abs(target.y - e.y) < 36) {
-              // Boss special status effects
-              let status = null;
-              if (e.name.includes('Nemesis')) status = 'infected';
-              if (e.name.includes('Smith')) status = 'glitched';
-              if (e.name.includes('Deathclaw') || e.name.includes('Cyberdemon')) status = 'radiated';
+              if (Math.abs(target.x - e.x) < behavior.attackRange && Math.abs(target.y - e.y) < 36) {
+                // Boss special status effects
+                let status = null;
+                if (e.name.includes('Nemesis')) status = 'infected';
+                if (e.name.includes('Smith')) status = 'glitched';
+                if (e.name.includes('Deathclaw') || e.name.includes('Cyberdemon')) status = 'radiated';
 
-              this.applyDamage(e, target, e.atk, 12, status);
+                this.applyDamage(e, target, e.atk, 12, status);
+                e.specialCharge = Math.min(100, (e.specialCharge || 0) + 10);
+              }
             }
           }
         }
@@ -2006,6 +2489,7 @@ export class EngineSmash {
   }
 
   applyPhysics(char) {
+    if (holdCombatControl(char)) return;
     if (this.nihilanthEncounter?.boss === char && char.currentHp > 0) {
       char.x = this.nihilanthEncounter.anchor.x;
       char.y = this.nihilanthEncounter.anchor.y;
@@ -2035,7 +2519,7 @@ export class EngineSmash {
       char.airJumps = char.isBoss ? 0 : 1;
       char.fastFallHeld = false;
       if (landedFromAir && !char.action) transitionMeleeState(char, 'land', { force: true, restart: true });
-    } else if (!isMeleeMovementLocked(char)) {
+    } else if (!isMeleeMovementLocked(char) && !isMeleeLedgeExitPlaying(char)) {
       if (char.fastFallHeld && char.vy > 0.5) {
         transitionMeleeState(char, 'fastFall', { force: true });
       } else if (char.vy < -0.45 && !(char.state === 'jumpStart' && char.stateElapsed < 0.06)) {
@@ -2075,6 +2559,7 @@ export class EngineSmash {
         return;
       }
       char.currentHp = 0;
+      clearSourceMechanicsWave17([char], 'knockout');
       char.state = 'dead';
       char.stateTimer = 0;
       this.playSfx('defeat');
@@ -2142,7 +2627,8 @@ export class EngineSmash {
         const onHazard = actor.x >= hazard.x1 && actor.x <= hazard.x2 && Math.abs(actor.y - hazard.y) < 20;
         if (!onHazard || this.hazardTick % 30 !== 0) return;
         const intensityScale = this.stageTopologyProfile.eventIntensity === STAGE_EVENT_INTENSITIES.light ? 0.5 : 1;
-        actor.currentHp = Math.max(1, actor.currentHp - hazard.damage * intensityScale);
+        if (interceptSourceEnvironmentalHitWave16(actor, hazard.damage * intensityScale, { kind: 'arena-hazard', contact: true })) return;
+        actor.currentHp = Math.max(1, actor.currentHp - hazard.damage * intensityScale); noteSourceDamageWave16(actor);
         if (this.heroes.includes(actor)) this.hazardHits++;
         actor.vx += hazard.knockX ? (actor.x < (hazard.x1 + hazard.x2) / 2 ? -hazard.knockX : hazard.knockX) : 0;
         actor.vy = hazard.knockY || Math.min(actor.vy, -3);
@@ -2379,6 +2865,29 @@ export class EngineSmash {
     return closest;
   }
 
+  getMeleeVisualActor(actor) {
+    const script = actor.meleePresentation?.presentationScript;
+    if (script?.provenance.kind === 'reviewed-base16-presentation' && script.phase === actor.state
+      && ['intro', 'victory'].includes(actor.state)) {
+      const sample = samplePresentationScript(script, actor.stateElapsed || 0);
+      if (sample?.asset.kind === 'reviewed-character-base16') return {
+        ...actor, state: sample.poseState,
+        x: actor.x + sample.x * actor.facing, y: actor.y + sample.y,
+        presentationPhase: script.phase, presentationProgress: sample.progress,
+        presentationFrame: { row: sample.asset.row, col: sample.asset.col },
+        animationClockSource: actor
+      };
+    }
+    const action = actor.action;
+    const profile = action?.superProfile;
+    if (profile?.sourceHeroId !== 'barret_ff7' || profile.name !== 'Catastrophe') return actor;
+    const riseEnd = Math.max(0.01, action.hitAt * 0.7);
+    const returnStart = Math.max(action.hitAt, action.duration * 0.8);
+    const rise = Math.min(1, action.elapsed / riseEnd);
+    const landing = action.elapsed <= returnStart ? 1 : Math.max(0, (action.duration - action.elapsed) / Math.max(0.01, action.duration - returnStart));
+    return { ...actor, y: actor.y - Math.sin(rise * Math.PI / 2) * landing * 64, facing: action.facing };
+  }
+
   draw(ctx, animTime, lang = 'fr') {
     this.drawArena(ctx, animTime);
 
@@ -2392,12 +2901,21 @@ export class EngineSmash {
     if (!this.isFixedCustomRoster) this.drawObjectiveNodes(ctx, animTime);
 
     this.enemies.forEach(e => {
-      if (e.isBoss) {
-        drawBoss(ctx, e.x, e.y, e, animTime, e.facing);
+      const heroSpriteActor = resolveCombatHeroSpriteActor(e);
+      // Living foes already update their own state clock. A knockout still
+      // uses the existing display clock as the body leaves the arena.
+      const spriteContext = e.state === 'dead' ? 'auto' : 'melee';
+      if (heroSpriteActor) {
+        const visualActor = this.getMeleeVisualActor(heroSpriteActor);
+        drawPixelSprite(ctx, visualActor.x, visualActor.y, visualActor, animTime, visualActor.facing, 72, 'melee');
+      } else if (e.isBoss) {
+        drawBoss(ctx, e.x, e.y, e, animTime, e.facing, spriteContext);
       } else {
-        drawPixelEnemy(ctx, e.x, e.y, e, animTime, e.facing);
+        drawPixelEnemy(ctx, e.x, e.y, e, animTime, e.facing, e.sourceEnemyId === 'oddworld_slig' && e.universe === 'Oddworld' ? 72 : 68, spriteContext);
       }
 
+      drawCombatControl(ctx, e, 72);
+      drawSourceCombatStatusWave16(ctx, e, 72);
       if (e.currentHp > 0) {
         const barWidth = e.isBoss ? 80 : 30;
         const barHeight = e.isBoss ? 6 : 4;
@@ -2426,7 +2944,10 @@ export class EngineSmash {
     drawAliensRescueEncounter(ctx, this.aliensRescueEncounter, this.heroes, animTime, this.width, this.height, lang, drawPixelSprite);
 
     this.heroes.forEach(h => {
-      drawPixelSprite(ctx, h.x, h.y, h, animTime, h.facing, 72, 'melee');
+      const visualActor = this.getMeleeVisualActor(h);
+      drawPixelSprite(ctx, visualActor.x, visualActor.y, visualActor, animTime, visualActor.facing, 72, 'melee');
+      drawCombatControl(ctx, h, 72);
+      drawSourceCombatStatusWave16(ctx, h, 72);
 
       if (h.id === this.activeHeroId && h.currentHp > 0) {
         ctx.fillStyle = '#39c5bb';
@@ -2448,6 +2969,20 @@ export class EngineSmash {
       }
     });
 
+    drawPhotographicEvidenceWave17(ctx,[...this.heroes,...this.enemies]);
+    drawBubbleCapturesWave17(ctx,[...this.heroes,...this.enemies]);
+    drawMediGunBeamsWave17(ctx,[...this.heroes,...this.enemies]);
+
+    for (const projectile of this.sourceRifleProjectilesWave16 || []) {
+      ctx.save(); ctx.strokeStyle = '#ffe0a1'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(projectile.x - projectile.vx, projectile.y - projectile.vy);
+      ctx.lineTo(projectile.x, projectile.y); ctx.stroke(); ctx.restore();
+    }
+    [...this.heroes, ...this.enemies].forEach(actor => {
+      this.drawMeleeSuper(ctx, actor);
+      this.drawMeleePresentation(ctx, actor);
+    });
+
     ctx.fillStyle = '#ffffff';
     ctx.font = '12px "Press Start 2P"';
     if (this.isLocalP2) {
@@ -2465,6 +3000,161 @@ export class EngineSmash {
     ctx.fillText(this.arena.label[lang] || this.arena.label.fr || this.arena.id, 20, 48);
     if (!this.isFixedCustomRoster) this.drawObjectiveHud(ctx, lang);
     this.drawPreMatchOverlay(ctx, lang);
+  }
+
+  drawMeleeSuper(ctx, actor) {
+    const action = actor.action?.superProfile || actor.action?.abilityProfile ? actor.action : null;
+    const profile = action?.superProfile || action?.abilityProfile;
+    if(isJadeStaffActionWave17(actor,action))return;
+    if (actor.currentHp <= 0 || (!profile && !actor.meleeSuperSupport)) return;
+    const x = actor.x;
+    const y = actor.y - 30;
+    ctx.save();
+    ctx.strokeStyle = profile?.color || actor.meleeSuperSupport.color;
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.shadowColor = ctx.strokeStyle;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 3;
+
+    if (!profile) {
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 25, 36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    const windup = Math.min(1, action.elapsed / action.hitAt);
+    const release = action.elapsed >= action.hitAt;
+    const fade = release ? Math.max(0, (action.duration - action.elapsed) / Math.max(0.01, action.duration - action.hitAt)) : 0.35 + windup * 0.55;
+    const facing = action.facing;
+    const range = profile.range;
+    ctx.globalAlpha = fade;
+    const characterTarget = action.impactPoint ? { x: action.impactPoint.x, y: action.impactPoint.y + 30 }
+      : this.getMeleeSuperTargets(actor, profile, facing)[0];
+    const contactVisual = supportsConfirmedCharacterSuperContact(profile) ? action.visualConfirmedContact || { confirmed: false } : null;
+    if (drawCharacterSuperVisuals(ctx, getCharacterSuperVisualState({ actor, profile, action, target: characterTarget, contactVisual }))) {
+      ctx.restore();
+      return;
+    }
+    if (profile.delivery === 'support' || profile.effect !== 'damage') {
+      const radius = Math.min(range, 30 + windup * 48);
+      ctx.beginPath();
+      ctx.ellipse(x, actor.y - 3, radius, radius * 0.3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, 24 + Math.sin(windup * Math.PI) * 10, -Math.PI / 2, Math.PI * 2 * windup - Math.PI / 2);
+      ctx.stroke();
+      if (profile.effect === 'heal' || profile.effect === 'revive') {
+        ctx.fillRect(x - 3, y - 12, 6, 24);
+        ctx.fillRect(x - 12, y - 3, 24, 6);
+      } else if (profile.effect === 'guard') {
+        ctx.beginPath();
+        ctx.moveTo(x - 16, y - 18);
+        ctx.lineTo(x + 16, y - 18);
+        ctx.lineTo(x + 14, y + 8);
+        ctx.lineTo(x, y + 22);
+        ctx.lineTo(x - 14, y + 8);
+        ctx.closePath();
+        ctx.stroke();
+      } else {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(action.elapsed * (profile.effect === 'cleanse' ? -5 : 5));
+        ctx.strokeRect(-13, -13, 26, 26);
+        ctx.restore();
+      }
+    } else if (profile.delivery === 'radial') {
+      // Local augmentation feedback stays on the caster and never becomes a tracer.
+      if (release && action.visualConfirmedContact) {
+        const origin = action.visualConfirmedContact.origin || actor;
+        const radius = Math.min(range, profile.areaRadius || range);
+        ctx.beginPath(); ctx.ellipse(origin.x, origin.y - 30, Math.max(4, radius * windup), Math.max(4, radius * windup), 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (profile.delivery === 'area') {
+      if (profile.originalMelee && release && !action.visualConfirmedContact) {
+        ctx.restore();
+        return;
+      }
+      const target = action.impactPoint || this.getMeleeSuperTargets(actor, profile, facing)[0];
+      const areaX = profile.shape === 'area' && target ? target.x : x;
+      const areaY = profile.shape === 'area' && target ? (action.impactPoint ? target.y : target.y - 30) : y;
+      const radius = profile.shape === 'area' ? Math.min(range, profile.areaRadius || 135) : range;
+      ctx.lineWidth = release ? 7 : 2;
+      ctx.beginPath();
+      ctx.ellipse(areaX, areaY, Math.max(4, radius * windup), Math.max(4, radius * windup * 0.6), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha *= 0.12;
+      ctx.fill();
+    } else if (profile.delivery === 'melee') {
+      ctx.lineWidth = release ? 12 : 4;
+      const angle = facing === -1 ? Math.PI : 0;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(14, range * 0.7), angle - 1.1 + windup * 0.35, angle + 0.4 + windup * 0.7);
+      ctx.stroke();
+    } else if (profile.delivery === 'beam') {
+      const catastrophe = profile.sourceHeroId === 'barret_ff7' && profile.name === 'Catastrophe';
+      const visualActor = catastrophe ? this.getMeleeVisualActor(actor) : actor;
+      const originX = catastrophe ? visualActor.x + facing * 12 : x;
+      const originY = catastrophe ? visualActor.y - 30 : y;
+      const impact = catastrophe ? action.impactPoint || this.getMeleeSuperTargets(actor, profile, facing)[0] : null;
+      const endX = catastrophe ? impact?.x ?? x + facing * Math.min(range, 180) : x + facing * range;
+      const endY = catastrophe ? action.impactPoint ? impact.y : impact ? impact.y - 20 : actor.y - 12 : y;
+      const beamVisible = release && (!catastrophe || action.elapsed < Math.max(action.hitAt, action.duration * 0.8));
+      if (beamVisible) {
+        ctx.lineWidth = 20;
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      } else if (!release) {
+        ctx.beginPath();
+        ctx.arc(originX + facing * 22, originY, 4 + windup * 16, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (profile.delivery === 'projectile') {
+      const gyroOrigin=projectJadeGyrodiskOriginWave17(actor,action,72);
+      const originX=gyroOrigin?.x??x,originY=gyroOrigin?.y??y;
+      const target = this.getMeleeSuperTargets(actor, profile, facing)[0];
+      const distance = target ? Math.abs(target.x - originX) : range;
+      const projectileX = originX + facing * distance * windup;
+      if(gyroOrigin){
+        // The glove launches a small flat Gyrodisk; the native sixteen-pose
+        // action already contains preparation and release anatomy.
+        if(release){ctx.shadowBlur=0;ctx.fillStyle='#dce7c5';ctx.beginPath();ctx.ellipse(projectileX,originY,6,2,0,0,Math.PI*2);ctx.fill();}
+        ctx.restore();return;
+      }
+      ctx.beginPath();
+      ctx.arc(projectileX, originY, release ? 16 : 5 + windup * 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(projectileX - facing * 26, originY);
+      ctx.lineTo(projectileX, originY);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawMeleePresentation(ctx, actor) {
+    const presentation = actor.meleePresentation;
+    if (!presentation || !['intro', 'victory', 'defeat'].includes(actor.state)
+      || actor.stateElapsed > presentation.duration) return;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '10px "Share Tech Mono", monospace';
+    ctx.fillStyle = 'rgba(0,0,0,0.78)';
+    ctx.fillRect(actor.x - 104, actor.y - 112, 208, 36);
+    ctx.fillStyle = presentation.color;
+    ctx.fillText(presentation.name, actor.x, actor.y - 98, 196);
+    ctx.font = '8px "Share Tech Mono", monospace';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(presentation.description, actor.x, actor.y - 84, 196);
+    ctx.restore();
   }
 
   drawObjectiveHud(ctx, lang = 'fr') {
@@ -2762,6 +3452,22 @@ export class EngineSmash {
   getObjectiveText(lang = 'fr') {
     return getAliensRescueObjectiveText(this.aliensRescueEncounter, lang)
       || getNihilanthObjectiveText(this.nihilanthEncounter, lang) || getSmashObjectiveText(this.arena, lang);
+  }
+
+  setPaused(paused) {
+    if (this.disposed) return false;
+    this.paused = Boolean(paused);
+    for (const actor of [...this.heroes, ...this.enemies]) cancelMeleeHeldInputs(actor);
+    return true;
+  }
+
+  dispose() {
+    clearSourceMechanicsWave17([...this.heroes,...this.enemies],'dispose');
+    this.disposed = true;
+    clearSourceCombatStatusesWave16([...this.heroes, ...this.enemies], 'scene-exit');
+    this.sourceRifleProjectilesWave16 = [];
+    for (const actor of [...this.heroes, ...this.enemies]) { cancelMeleeHeldInputs(actor); actor.action = null; actor.queuedMeleeAction = null; }
+    this.onComplete = () => {};
   }
 
   getCombatSummary(result = null) {

@@ -56,6 +56,7 @@ function fixture(t) {
     engineRef: { current: engine }, keysPressed: { current: {} },
     meleePressedCodesRef: { current: new Set() },
     meleePreviousInputRef: { current: { player: null, cpu: null } },
+    rpgSummonGamepadHeldRef: { current: { player: true, enemy: true } },
     meleeInputMapsRef: { current: createDefaultMeleeInputMaps() }
   };
   const routes = new Function(...Object.keys(env), `${init}\n${snapshot}\n${callbacks}\n${disconnectHandler}\n${readerAndDispatcher}\n`
