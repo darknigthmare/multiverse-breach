@@ -1,0 +1,175 @@
+# Multiverse Breach — Bible du jeu
+
+**Version documentaire 1.0 — 13 décembre 2026**  
+**Dépôt :** `darknigthmare/multiverse-breach` — branche de référence : `master`.
+
+Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
+
+## 1. Concept fondateur
+
+**Des brèches ont rapproché des univers incompatibles dans un monde interconnecté. Le joueur, une Ancre, rassemble une équipe, explore leurs traces et lutte pour préserver les identités menacées d’effacement.** Le Nexus de Convergence sert de point commun à la campagne originale, à la collection, aux portails et aux différents modes de jeu. [S1][S2]
+
+Le concept accepté en juillet 2026 associait héros, adversaires et univers provenant de films, séries, anime, jeux et cultures musicales. Les demandes retrouvées précisent ensuite : respecter le lore propre de chaque univers ; donner au portail un Codex et des boosters illustrés ; distinguer les rotations temporaires des offres permanentes ; améliorer ciblage, équipes, Cité et FPS. Ces intentions sont corroborées par les documents et données consultés.
+
+L’expérience recherchée est une rencontre entre identités reconnaissables. Chaque ajout doit conserver origine, version, rôle, équipement et singularité. La variété des univers nourrit la découverte et les décisions d’équipe ; elle ne dispense pas de construire une mission cohérente. [S1][S3]
+
+## 2. Piliers
+
+1. **Identité conservée.** Une incarnation possède ses références et ses règles, avec des variantes explicites.
+2. **Convergence compréhensible.** Les lois du Nexus expliquent le crossover et les écarts de puissance jouables.
+3. **Équipe choisie.** Le recrutement, la composition, l’équipement et les cibles donnent un rôle réel à la préparation.
+4. **Monde parcouru.** La Cité, les interactions et les dossiers relient personnages, lieux et actions.
+5. **Progression commune et fiable.** Campagne, collection et activités gardent leurs identités, récompenses et sauvegardes.
+6. **Production traçable.** Contenu écrit, fichier présent, adaptation jouable et rendu validé sont des états distincts. [S1][S2][S3][S4]
+
+## 3. Lois du monde et canon original
+
+Le **Voile** séparait les **Trames**, univers complets possédant lois, symboles, héros et histoire. La Première Brèche, également appelée Nuit des Mille Portails, a fracturé cette séparation et projeté des Trames dans le Nexus. Chaque arrivée est une continuité endommagée qui cherche une stabilité. [S1]
+
+Une **Ancre** peut contenir plusieurs réalités incompatibles tout en gardant sa cohérence. **A.R.C.A.**, l’Archive de Résonance des Continuités Anormales, conserve les traces de personnages, boss, reliques et lois avant leur réécriture. Les **Éclats d’Origine** sont des fragments d’histoire cohérente utilisés dans l’ancrage et la progression.
+
+La **Compression de Résonance** rapproche les puissances à une échelle jouable tout en conservant capacités, rôles et faiblesses signatures. Les icônes musicales ou culturelles prennent la forme de **Personas de Résonance**, avatars symboliques définis par ce cadre fictionnel. [S1]
+
+Le canon actuel de `lore.js` précise l’origine du **Sans-Auteur** : la pression causale de la Route X, route habitée sacrifiée pendant la Première Brèche puis privée de noms par A.R.C.A. Le passage de **Veyr, Cartographe des Ruptures**, a donné forme et accès à cette pression. Veyr et A.R.C.A. répondent donc de décisions distinctes. Cette formulation actuelle prévaut sur une ancienne description trop générale d’une menace extérieure.
+
+Le canon original du Nexus ne réécrit pas silencieusement les œuvres croisées. Une scène originale, une adaptation de mécanique et une référence d’origine doivent rester identifiables dans les dossiers.
+
+## 4. Campagne et arc narratif
+
+Les actes déclarés dans le canon forment la progression suivante. Ils donnent le sens du récit ; leur description n’atteste pas à elle seule la recette de toutes les opérations. [S1]
+
+| Étape | Enjeu narratif |
+| --- | --- |
+| Prologue — Le ciel se brise | A.R.C.A. détecte un signal vivant ; l’Ancre forme la cellule ZERO et restaure le premier Verrou du Nom. |
+| Acte I — Les vies qui arrivent | Les mémoires contradictoires révèlent des vies de remplacement séduisantes. |
+| Acte II — La Guerre des Ancrages | Le Registre noir révèle le sacrifice d’une route et la dette de l’Archive. |
+| Acte III — Les Archives Impossibles | La cellule conserve le passage causal portant encore noms, pertes et contradictions. |
+| Acte IV — Le Vide Blanc | Le Sans-Auteur prend forme ; l’Ancre cherche à l’inscrire et le limiter. |
+| Acte V — La Brèche Primordiale | La Route X retrouve ses noms ; les responsables répondent de leurs choix, puis vient la décision finale. |
+
+Les conclusions déclarées portent sur sceller, faire converger, rompre ou abandonner le multivers. Le suivi des actes, verrous, opérations et conclusions doit employer les mêmes identifiants dans la campagne, la Chronique et le Codex. Reprendre une partie ramène à l’opération réellement engagée. [S1][S2]
+
+Le jeu de base conserve le Nexus et vingt Trames originales autonomes. Le dossier OC répartit ces mondes en quatre ensembles : futurs rétro, empires et destins, esprits et arcanes, horizons interdits. Leurs fiches détaillent conflits, héros, bestiaire, reliques, stages, arcs et boosters. Elles complètent la campagne sans devenir de simples sous-cartes des chapitres Nexus. [S5][S6]
+
+## 5. Boucle principale
+
+La boucle transversale se formule ainsi :
+
+**Explorer un dossier ou un lieu → choisir un objectif → préparer l’équipe → jouer le mode concerné → résoudre l’objectif → enregistrer la conséquence → revenir au Nexus et améliorer sa préparation.**
+
+La préparation comprend les personnages réellement possédés, les rôles, les équipements, les objets et les synergies. Les suggestions d’équipe ou d’équipement présentent leurs effets avant confirmation. Les options aléatoire, par univers et optimisée servent des usages distincts. [S2]
+
+La mission doit préciser mode, contexte, objectif, cible pertinente, conditions de réussite et récompense. L’extraction d’une escorte, la collecte d’un artefact ou la transmission d’un dossier exigent leurs actions effectives. Consulter une fiche ou déplacer une caméra ne valide pas l’objectif.
+
+Les résultats et déblocages gardent un reçu unique. Les améliorations de puissance, l’acquisition de contenu, la personnalisation visuelle et les découvertes narratives restent lisibles dans leur fonction respective. [S2][S3][S4]
+
+## 6. Modes de jeu
+
+Le projet possède des moteurs et contrats distincts pour RPG, Tactics, Smash, Fighter, course, Cité et Extinction. Cette bible conserve leur variété sans présenter un seul jeu de règles comme universel. [S4]
+
+| Mode | Décision centrale | Contrat à préserver |
+| --- | --- | --- |
+| RPG | Choisir action, cibles et moment de confirmation | Prévisualisation et résolution utilisent les mêmes règles et coûts. |
+| Tactics | Positionnement, orientation, terrain et objectifs | Les identités, directions et contraintes de mission restent cohérentes. |
+| Smash / Fighter | Placement, attaques, défense, ressources et changement de combattant | Les commandes et effets appartiennent au camp et au combattant actifs. |
+| Course | Trajectoire, contrôle du véhicule et objectifs propres à la session | Pause, reprise et appuis simultanés ne produisent pas de commande résiduelle. |
+| Cité-Mosaïque | Déplacement, proximité, habitants, vitrines et dossiers | Les étapes avancent par interaction valide dans le monde. |
+| Extinction | Capacités en vue FPS et objectif de survie/extraction | Le kit, les ressources et les effets respectent le personnage choisi. |
+
+Les contrôles locaux à plusieurs joueurs décrits par certains moteurs ne constituent pas une promesse implicite de réseau pour tous les modes.
+
+## 7. Compétences, équipes et combat
+
+Une compétence doit préciser qui elle vise, sa portée, sa zone, son coût, ses conditions et son effet. Le ciblage RPG documente sélection unique, multiple bornée, groupe, zone, ligne et cône, avec aperçu, confirmation et annulation. Soins, résurrection et dégâts respectent le type de cible ; une cible invalide n’entraîne pas une dépense cachée. [S2]
+
+Les attaques se dirigent vers leur cible réelle. Orientation tactique, dos et flanc restent distincts du simple miroir graphique du sprite. Statistiques, synergies et bonus de collection doivent être appliqués une seule fois et correspondre à la préparation affichée.
+
+Les objets conservent leurs effets propres : un bouclier protège la vie, il n’accorde pas implicitement du soin ; un objet neutre ne rejoint pas automatiquement le bassin de consommables. Les escortes gardent l’identité de mission ou le rôle d’univers prévu, un chemin praticable et leur condition d’extraction. [S2]
+
+Les rencontres spécifiques, telles que celles citées pour le Scarab ou le Nihilanth, peuvent garder leurs comportements dans leur pack. Une description de boss, un portrait et une mécanique générique ne suffisent pas à déclarer une rencontre spécifique entièrement produite. [S5]
+
+## 8. Cité-Mosaïque et missions de personnages
+
+La Cité est un lieu de circulation et d’interactions relié au Nexus. Accueil narratif, destinations, habitants, ateliers, archives et portails doivent orienter les actions du joueur. Les progrès du guide et des dossiers restent persistants ; navigation et consultation ne créent pas de preuve de terrain. [S2][S3]
+
+Le compte rendu du 8 novembre distingue sept contrats originaux jouables des milliers de propositions du classeur. Les contrats concernent l’Ancre, Mirelle, Bastion, Nova, Sable, Loom et Marrow. Leurs actions portent sur signatures, voix, registres, relevés, témoins, retour au point d’origine et transmission à l’ancre locale. [S3]
+
+Un seul dossier est suivi à la fois, mais changer de dossier conserve les étapes déjà accomplies. Les interactions vérifient identité, univers et proximité. Une conclusion doit ensuite être transmise au bon lieu. Le dossier terminé est une conséquence narrative ; il ne crée pas automatiquement un reçu de combat ou une nouvelle monnaie.
+
+Les futures missions de personnages doivent conserver la différence entre une mission propre à leur univers et une mission de convergence. Une ligne de planification générique reste à écrire, intégrer et tester avant d’être comptée comme mission réalisée.
+
+## 9. Extinction et adaptation FPS
+
+Quatre modes sont documentés : **Solo Extraction, Dernier Signal, Infestation et Chasse au Champion**. Leurs directives ajoutent respectivement relais à synchroniser, terminaux à décrypter, évents à sceller et marquage de vulnérabilité. Maintiens et fenêtres utilisent le temps actif du jeu. [S3]
+
+Le profil FPS part des actions sources du personnage. Contrôle et soutien ne deviennent pas systématiquement des tirs. Les actions sans chargeur utilisent leur récupération. Les kits spécifiques ont priorité sur les adaptations génériques ; une main ou arme illustrée reste liée à son véritable propriétaire.
+
+Le catalogue du 8 novembre indique une couverture fonctionnelle très large, mais sépare kits particuliers, adaptations de simulation et vues schématiques. Ces nombres ne décrivent pas autant de créations artistiques individuelles. Les non-combattants gardent leurs activités civiles et ne deviennent pas automatiquement des tireurs ou des cibles. [S3]
+
+Les nouvelles missions et illustrations doivent donc associer personnage, incarnation, morphologie, équipement, émission, trajectoire, impact et retour visuel. Le test du profil ne clôt pas la production artistique de chacun de ses états.
+
+## 10. Portails, boosters, collection et économie
+
+Le portail permet de découvrir un univers, consulter ses possibilités puis acquérir du contenu selon les règles du jeu. L’intention retrouvée demande des boosters illustrés par univers, une présentation distincte des offres temporaires et de leur rotation, ainsi que des mélanges d’univers à disponibilité fixe.
+
+Le projet sépare les offres OC/Nexus et les franchises, la consultation du dossier et l’achat, les probabilités et le contenu du bassin, les offres permanentes et temporaires. Recherche, pagination et historique rendent les grands catalogues utilisables. La rotation payante exige une confirmation et conserve les possessions ainsi que les garanties du système. [S2]
+
+L’économie possède une source dédiée : les prix actuels de `portalBoosterEconomy.js` sont 80 pour le niveau large et 100 pour le niveau ciblé ; la conversion des doublons est plafonnée à 70 % du prix. Ces valeurs sont des paramètres de référence du code consulté, à relire avant tout équilibrage. Le plafonnement conserve l’ordre et la nature des récompenses sélectionnées. [S7]
+
+Le Dossier d’Ancre accueille HUD, bannière, titre et effets de personnalisation. Le soutien de combat garde une fonction distincte d’un cosmétique. L’album, la collection et le Codex doivent annoncer le même état de possession et de découverte. [S2][S3]
+
+## 11. Univers optionnels et continuité des sauvegardes
+
+Le rangement `DLC/<Univers>/` rassemble identité, données, comportements spécifiques et ressources. Le jeu de base conserve le Nexus et les vingt univers OC. Les règles communes restent communes ; un renommage de dossier ne doit pas renommer un héros, stage, univers ou élément de sauvegarde. [S5]
+
+Les profils de distribution peuvent sélectionner les packs. Un dossier de ressources classé `artwork-only` n’accorde ni portail ni campagne. Présence d’un pack, déverrouillage d’un contenu et possession d’un personnage sont des faits différents.
+
+Les données d’un pack temporairement absent doivent rester préservées selon les contrats de sauvegarde. Un catalogue filtré ne justifie pas de supprimer les identités dormantes. L’export, la construction d’une édition, son contrôle et sa recette navigateur restent des étapes distinctes. Le téléchargement de code pendant une partie et l’infrastructure de distribution ne sont pas déclarés livrés par cette bible. [S5][S8]
+
+## 12. Direction artistique, audio et interface
+
+La direction doit permettre de reconnaître chaque incarnation, avec références précises pour corps, tenue, armes, silhouette et animation. Les demandes retrouvées précisent notamment la production d’un personnage par image et des feuilles structurées ; les dimensions et découpages effectifs restent ceux du manifeste applicable. Une image générée ou un fichier disponible ne prouve pas sa fidélité dans tous les modes.
+
+Cité, arènes, décors, cartes, boosters, sprites et vues FPS ont des fonctions et cadrages différents. Leur provenance, leur état d’intégration et leurs limites doivent être suivis. Une feuille de corps entier ne devient pas une vue de mains FPS par simple recadrage. [S3][S4]
+
+Le son distingue scène demandée, musique, effets, sourdine et arrêt explicite. Les préférences sont conservées et les reprises ne relancent pas une musique annulée. Les critères de qualité audible restent à vérifier en situation. [S4]
+
+Les interfaces doivent donner accès aux grandes collections par recherche et pagination, préserver filtres et focus, rendre prix et état de rotation lisibles et garder une confirmation pour les transactions. Les contrats existants couvrent texte agrandi, clavier, tactile, remappage et accès facultatif aux manettes. Les interactions d’un menu ne doivent pas déclencher une action sous-jacente.
+
+## 13. Progression, accessibilité et fiabilité
+
+Les combats utilisent leurs horloges et règles de pause ; une reprise ne rattrape pas le temps absent. Les commandes sont relâchées ou annulées selon leur propriétaire réel. Changer de combattant, perdre le focus ou déconnecter une manette ne laisse pas une charge ou un déplacement artificiellement actifs. [S4]
+
+Les sauvegardes conservent identifiants, schémas, migrations, campagne et choix. Une lecture initiale impossible ne doit pas autoriser un écrasement automatique. Les conflits entre onglets ou avec le cloud suivent une politique explicite ; l’existence d’un garde ne garantit pas une atomicité réseau universelle.
+
+Le tutoriel complet envisagé — balise, équipement, équipe, simulation, archives puis départ — demeure une cible distincte des premiers repères déjà décrits. L’accueil doit permettre au joueur de comprendre sa prochaine action sans connaître les catalogues internes. [S2]
+
+## 14. Production et critères de validation
+
+Les priorités suivantes organisent les chantiers documentés :
+
+| Priorité | Travail | Critère d’achèvement |
+| --- | --- | --- |
+| Canon | Réconcilier fiches, variantes et continuités | Chaque ajout possède origine et statut explicites. |
+| Boucle | Relier préparation, mission, conséquence et retour | Objectif réalisé, reçu unique et reprise correcte. |
+| Identité des modes | Approfondir kits, rencontres et objectifs | Le comportement correspond au personnage et au mode. |
+| Cité | Écrire et intégrer les missions individualisées | Parcours réel, proximité, conclusion et transmission persistantes. |
+| Présentation | Produire les états artistiques réellement nécessaires | Inspection dans la scène et aux formats concernés. |
+| Distribution | Conserver progression et dépendances des éditions | Pack présent/absent et sauvegarde restaurée sans perte injustifiée. |
+
+Les bilans doivent distinguer fiches écrites, propositions, données raccordées, fichiers présents, comportement joué et validation artistique. Les décomptes de catalogue ne mesurent ni durée de jeu ni qualité visuelle. Cette rédaction n’a lancé aucune nouvelle recette du runtime.
+
+## 15. Références
+
+- **[S1]** [Canon du Nexus, Codex et actes](../src/game/lore.js).
+- **[S2]** [Demandes de gameplay et suivi du 31 août](audits/conversation-implementation-2026-08-31.md).
+- **[S3]** [Contrats de Cité et profils FPS du 8 novembre](development/CITY_CHARACTER_MISSIONS_FPS_2026-11-08.md), [catalogue Extinction/Cité](extinction-city/README.md).
+- **[S4]** [Contrats de développement et points d’entrée](development/GAMEDEV_GUIDE.md), [instructions du projet](../AGENTS.md).
+- **[S5]** [Univers et profils DLC](../DLC/README.md).
+- **[S6]** [Dossier des vingt univers OC](original-universes/MULTIVERSE_BREACH_20_UNIVERS_OC_CODEX.md).
+- **[S7]** [Économie des boosters](../src/game/portalBoosterEconomy.js).
+- **[S8]** [État documenté de la distribution](development/DLC_REVIEW_STATUS_2026-11-08.md).
+- Historique du concept retrouvé : 2 et 6 juillet, 24 juillet, 31 août, 28 septembre, puis 6–8 novembre 2026. Seules les intentions rattachées explicitement à ce dépôt et corroborées par ses sources ont été retenues.
+
+La maintenance de cette bible suit les données et décisions détaillées. Conserver les rapports antérieurs avec leur date, puis indiquer précisément ce qui a changé ; une ancienne proposition ne devient pas rétroactivement une fonctionnalité livrée.
+
