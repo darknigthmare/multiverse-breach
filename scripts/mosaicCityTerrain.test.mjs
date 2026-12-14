@@ -3,7 +3,7 @@ import test from 'node:test';
 import { getMosaicCityLayout } from '../src/game/mosaicCityLayout.js';
 import { MOSAIC_PERSON_FOOT_OFFSET, getMosaicScenery, resolveMosaicInteraction } from '../src/game/mosaicCityRuntime.js';
 import {
-  drawMosaicCityTerrain, drawMosaicCityLandmark, drawMosaicCitySignage, drawMosaicCityBuilding
+  drawMosaicCityTerrain, drawMosaicCityLandmark, drawMosaicCitySignage, drawMosaicCityBuilding, drawMosaicNameplate
 } from '../src/game/mosaicCityTerrain.js';
 
 const atrium = { id: 'atrium', worldW: 1680, worldH: 1080 };
@@ -112,4 +112,22 @@ test('a skyline tower fades behind the player while its solid footing remains vi
   const behind = draw(building.x + building.w / 2);
   assert.ok(behind[0].at(-1) < away[0].at(-1));
   assert.deepEqual(behind.at(-1), away.at(-1));
+});
+
+test('city nameplates back text against floor symbols and clear cargo, sprites and prompts', () => {
+  for (const options of [{ player: true }, { player: true, cargo: true }, { hint: 'E · Parler' }]) {
+    const layer = recorder();
+    const rect = drawMosaicNameplate(layer.ctx, 120, 220, 'Raven', options);
+    const calls = layer.read();
+    assert.deepEqual(calls[0].slice(0,5), ['fillRect', rect.x, rect.y, rect.width, rect.height]);
+    const lines = calls.filter(call => call[0] === 'fillText');
+    assert.equal(lines.length, options.hint ? 2 : 1);
+    assert.ok(rect.y + rect.height < 220 - (options.cargo ? 78 : options.player ? 54 : 44));
+    for (const [, label, x, y] of lines) {
+      assert.ok(layer.ctx.measureText(label).width < rect.width);
+      assert.equal(x, 120);
+      assert.ok(y > rect.y && y < rect.y + rect.height);
+    }
+    if (options.hint) assert.ok(lines[1][3] + 11 < lines[0][3]);
+  }
 });

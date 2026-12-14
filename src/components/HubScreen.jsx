@@ -10,7 +10,7 @@ import { buildMosaicReconnaissanceDossier, normalizeMosaicReconnaissance, startM
 import { normalizeMosaicCharacterMissions, getMosaicCharacterMissionCatalog, getMosaicCharacterMissionObjective, getMosaicCharacterMissionZones, getMosaicCharacterMissionWorldObjects, getMosaicCharacterMissionPropZones, getMosaicCharacterMissionCargo, startMosaicCharacterMission, restartMosaicCharacterMission, acceptMosaicCharacterMissionRequest, advanceMosaicCharacterMission, advanceMosaicCharacterMissionWalk, resolveMosaicCharacterMission, localizeCityMission } from '../game/mosaicCharacterMissions.js';
 import { drawMosaicMissionObjectProp, drawMosaicMissionObjectLabel, selectMosaicMissionObjectLabel, getMosaicMissionOperation } from '../game/mosaicMissionOperations.js';
 import {
-  drawMosaicCityTerrain, drawMosaicCityLandmark, drawMosaicCitySignage, drawMosaicCityBuilding, drawMosaicUniverseScenery
+  drawMosaicCityTerrain, drawMosaicCityLandmark, drawMosaicCitySignage, drawMosaicCityBuilding, drawMosaicUniverseScenery, drawMosaicNameplate
 } from '../game/mosaicCityTerrain.js';
 import { drawMosaicMissionCargo } from '../game/mosaicMissionCargo.js';
 import { getMosaicMissionWalkApproach } from '../game/mosaicMissionWalks.js';
@@ -2786,37 +2786,24 @@ function MosaicCityHub({
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let rafId = 0;
     let lastFrame = null;
-    const drawPixelPerson = (x, y, color, accent, facing = 1, label = '', isPlayer = false, hero = null) => {
+    const drawPixelPerson = (x, y, color, accent, facing = 1, label = '', isPlayer = false, hero = null, hint = '') => {
       if (hero?.id) {
-        const bob = Math.sin(stateRef.current.t * 0.12 + x * 0.01) * 1.4;
+        const bob = reducedMotion?.matches ? 0 : Math.sin(stateRef.current.t * 0.12 + x * 0.01) * 1.4;
         const spriteState = hero.state || 'idle';
         const renderedHero = { ...hero, state: spriteState };
         ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.fillRect(x - 18, y + 21, 36, 7);
         drawPixelSprite(ctx, x, y + 24 + bob, renderedHero, stateRef.current.t, facing, isPlayer ? 78 : 68, 'nexus');
-        ctx.fillStyle = isPlayer ? '#ffea00' : '#e8ffff';
-        ctx.font = '10px "Share Tech Mono"';
-        ctx.textAlign = 'center';
-        const labelY = y + 24 + bob - (isPlayer ? 78 : 68) - 6;
-        ctx.fillText(label, x, labelY);
-        let protectedRects = null;
-        if (isPlayer) {
-          const metrics = ctx.measureText(label);
-          const left = Math.max(metrics.width / 2, metrics.actualBoundingBoxLeft || 0);
-          const right = Math.max(metrics.width / 2, metrics.actualBoundingBoxRight || 0);
-          const ascent = Math.max(10, metrics.actualBoundingBoxAscent || 0);
-          const descent = Math.max(3, metrics.actualBoundingBoxDescent || 0);
-          protectedRects = [
-            getGeneratedSpriteBounds(x, y + 24 + bob, renderedHero, stateRef.current.t, 78, 'nexus')
-              || { x: x - 48, y: y - 60, width: 96, height: 124 },
-            { x: x - left, y: labelY - ascent, width: Math.max(1, left + right), height: ascent + descent },
-            { x: x - 18, y: y + 21, width: 36, height: 7 }
-          ];
-        }
-        ctx.textAlign = 'left';
-        return protectedRects;
+        const nameplate = drawMosaicNameplate(ctx, x, y, label, { player: isPlayer, cargo: missionCargoRef.current, hint });
+        if (!isPlayer) return null;
+        return [
+          getGeneratedSpriteBounds(x, y + 24 + bob, renderedHero, stateRef.current.t, 78, 'nexus')
+            || { x: x - 48, y: y - 60, width: 96, height: 124 },
+          nameplate,
+          { x: x - 18, y: y + 21, width: 36, height: 7 }
+        ];
       }
-      const bob = Math.sin(stateRef.current.t * 0.12 + x * 0.01) * 1.6;
+      const bob = reducedMotion?.matches ? 0 : Math.sin(stateRef.current.t * 0.12 + x * 0.01) * 1.6;
       ctx.fillStyle = 'rgba(0,0,0,0.42)';
       ctx.fillRect(x - 13, y + 17, 26, 6);
       ctx.fillStyle = accent || '#ffffff';
@@ -2999,19 +2986,17 @@ function MosaicCityHub({
             return;
           }
           const hero = npc.hero;
-          drawPixelPerson(npc.x, npc.y, hero.primaryColor, hero.secondaryColor, npc.facing, String(hero.name || '?').slice(0, 8), false, { ...hero, state: npc.sceneState });
-          if (npc.routine === 'talk' || npc.reaction) {
-            ctx.fillStyle = npc.reaction ? '#ffea00' : '#d8f7ff';
-            ctx.font = '9px "Share Tech Mono"';
-            ctx.fillText(npc.reaction ? (lang === 'fr' ? 'arc scelle?' : 'arc sealed?') : (lang === 'fr' ? 'discussion' : 'talk'), npc.x - 22, npc.y - 52);
-          }
-          if (nearest?.hero?.id === hero.id) {
+          const canTalk = nearest?.hero?.id === hero.id;
+          let hint = '';
+          if (canTalk) hint = lang === 'fr' ? 'E · Parler' : 'E · Talk';
+          else if (npc.reaction) hint = lang === 'fr' ? 'Arc scellé ?' : 'Arc sealed?';
+          else if (npc.routine === 'talk') hint = lang === 'fr' ? 'Discussion' : 'Talking';
+          drawPixelPerson(npc.x, npc.y, hero.primaryColor, hero.secondaryColor, npc.facing,
+            String(hero.name || '?').slice(0, 8), false, { ...hero, state: npc.sceneState }, hint);
+          if (canTalk) {
             ctx.strokeStyle = '#ffea00';
             ctx.lineWidth = 2;
             ctx.strokeRect(npc.x - 18, npc.y - 32, 36, 62);
-            ctx.fillStyle = '#ffea00';
-            ctx.font = '10px "Share Tech Mono"';
-            ctx.fillText(lang === 'fr' ? 'E: parler' : 'E: talk', npc.x - 26, npc.y - 39);
           }
         });
 

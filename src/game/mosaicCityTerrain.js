@@ -701,3 +701,26 @@ export function drawMosaicUniverseScenery(ctx, district, place, progress, time, 
   ctx.fillText(mood, 112, 140, 540);
   ctx.restore();
 }
+
+// Keep text fixed relative to the ground, even when the sprite is bobbing.
+// Cargo has its own label at y - 78, above the player's shoulders.
+export function drawMosaicNameplate(ctx, x, y, name, { player = false, cargo = false, hint = '' } = {}) {
+  ctx.save();
+  ctx.font = 'bold 11px "Share Tech Mono", monospace';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  const width = Math.ceil(Math.max(ctx.measureText(name).width, hint ? ctx.measureText(hint).width : 0)) + 10;
+  const height = hint ? 30 : 17;
+  const bottom = Math.round(y) - (player && cargo ? 80 : player ? 56 : 46);
+  const rect = { x: Math.round(x - width / 2), y: bottom - height, width, height };
+  ctx.fillStyle = player ? 'rgba(7,14,24,.94)' : 'rgba(7,14,24,.82)';
+  ctx.fillRect(rect.x, rect.y, width, height);
+  ctx.fillStyle = player ? '#ffdf8c' : '#edfaff';
+  ctx.fillText(name, Math.round(x), bottom - 8);
+  if (hint) {
+    ctx.fillStyle = '#92ffec';
+    ctx.fillText(hint, Math.round(x), bottom - 21);
+  }
+  ctx.restore();
+  return rect;
+}
