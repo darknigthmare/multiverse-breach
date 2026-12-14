@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { listTrackedRuntimePaths } from './dlcAssetPaths.mjs';
+import { ENEMIES_DB } from '../src/game/enemies.js';
+import { HEROES_DB } from '../src/game/heroes.js';
+import { createPlayerHero } from '../src/game/playerHero.js';
+import { isExtinctionCombatant } from '../src/game/extinctionContent.js';
 import { buildCatalog } from './extinction-city/catalog.mjs';
 const trackedFiles = existsSync('TRACKED_FILES.txt') ? readFileSync('TRACKED_FILES.txt','utf8').split('\n') : listTrackedRuntimePaths(process.cwd());
 const catalog = buildCatalog('80a54ea5bf203b7991c213775bd3c7ec4d8b3fba',trackedFiles);
@@ -11,7 +15,10 @@ test('all resolved characters are preserved in both modes',()=>{
  assert.equal(catalog.tables.Cite_personnages.rows.length,1912);
 });
 test('all threat occurrences including final boss and finale policies are explicit',()=>{
- assert.equal(catalog.tables.Ennemis_FPS.rows.length,1518);
+ const expected = Object.entries(ENEMIES_DB).flatMap(([universe,group]) =>
+  (group.monsters || []).map((actor,index) => `Ennemi::${universe}::${actor.id || actor.name}::${index}`));
+ assert.equal(expected.length,1519);
+ assert.deepEqual(catalog.tables.Ennemis_FPS.rows.map(r=>r[0]).sort(),expected.sort());
  assert.equal(catalog.tables.Boss_FPS.rows.length,1507);
  assert.equal(catalog.tables.Finales_et_politiques.rows.length,129);
  const scene=readFileSync('src/components/HubScreen.jsx','utf8');
@@ -27,7 +34,17 @@ test('noncombat identities do not get four FPS combat actions',()=>{
  assert.equal(catalog.tables.Actions_FPS.rows.length,catalog.counts.combatants);
  assert.equal(catalog.counts.personalFpsBindings,3);
  assert.equal(catalog.counts.actionEntries,7244);
- assert.equal(catalog.tables.Projectiles_FPS.rows.reduce((n,r)=>n+r.slice(3,6).filter(Boolean).length,0),4494);
+ const combatants = [createPlayerHero(), ...HEROES_DB].filter(isExtinctionCombatant);
+ assert.deepEqual(catalog.tables.Actions_FPS.rows.map(r=>r[0]).sort(),combatants.map(h=>h.id).sort());
+ const effects = new Map(catalog.tables.Projectiles_FPS.rows.map(r=>[r[0],r.slice(3,6)]));
+ assert.equal(catalog.counts.projectileEntries,4423);
+ assert.equal([...effects.values()].flat().filter(Boolean).length,catalog.counts.projectileEntries);
+ for(const hero of combatants) {
+  for(const [i,slot] of ['simple','secondary','special'].entries()) {
+   const effect = effects.get(hero.id)?.[i];
+   if(effect && hero[slot]?.type) assert.ok(effect.includes(`[${hero[slot].type}]`),hero.id+'::'+slot);
+  }
+ }
 });
 test('rows have stable unique keys, correct widths and no invented validation',()=>{
  for (const [name,table] of Object.entries(catalog.tables)) {
@@ -45,6 +62,9 @@ test('source-bound Nexus progress never certifies all roster actions or individu
  assert.equal(catalog.counts.runtimeSignatureHeroes,12);
  assert.equal(catalog.counts.runtimeSignatureActions,48);
  const actions=catalog.tables.Actions_FPS.rows;
+ const coverage = `${catalog.counts.runtimeSignatureActions} actions pour ${catalog.counts.runtimeSignatureHeroes} profils`;
+ assert.ok(catalog.tables.Actions_FPS.note.includes(coverage));
+ for (const row of actions.filter(r=>r[7].startsWith('Partiel'))) assert.ok(row[7].includes(coverage),row[0]);
  assert.equal(actions.filter(r=>r[7].startsWith('Partiel — 4 actions')).length,12);
  assert.ok(actions.filter(r=>r[7].startsWith('À adapter')).length>1700);
  const relics=catalog.tables.Cite_props.rows.filter(r=>r[0].startsWith('gear::'));

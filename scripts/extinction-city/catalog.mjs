@@ -57,6 +57,8 @@ export function buildCatalog(sourceCommit, trackedFiles) {
  const universeNames=[...new Set([...Object.keys(LORE_DB),...Object.keys(ENEMIES_DB),...HEROES_DB.map(h=>h.universe)])].sort();
  const heroes=[createPlayerHero(),...HEROES_DB];
  const runtimeProfiles=new Map(heroes.map(h=>[h.id,getExtinctionSignature(h)]).filter(([,p])=>p));
+ const runtimeSignatureActions=[...runtimeProfiles.values()].reduce((n,p)=>n+Object.keys(p.actions).length,0);
+ const signatureNames=heroes.filter(h=>runtimeProfiles.has(h.id)).map(h=>h.name);
  const packs=[...CANON_ROSTER_WAVE,...EXPANDED_UNIVERSES];
  const packByUniverse=new Map(packs.map(p=>[p.universe,p]));
  const reference=(a,u)=>a?.referenceUrl||packByUniverse.get(u)?.referenceUrl||LORE_DB[u]?.referenceUrl||'';
@@ -190,10 +192,10 @@ export function buildCatalog(sourceCommit, trackedFiles) {
  ['QA-SPARSE-MEDIA','Les deux','Décors secondaires et portraits hors sélection CI','Arthur/Serj : décors secondaires ; portrait du combattant de fin de liste : vérifier avec tous les médias. Les mains requises décodées ne prouvent pas ce chargement','À réaliser','P2']
  ];
  qa.push(
- ['QA-NEXUS-PROTOCOLS','Extinction','Ancre, Mirelle, Bastion, Nova, Marrow, Sable, Loom','28 adaptations ; 28 nouveaux tests couvrant actions et vitrines. Charge, recharges, soin, garde, trajets et absence de gain ; détail dans continuation-2026-10-28.md','Partiel','P1'],
+ ['QA-NEXUS-PROTOCOLS','Extinction',signatureNames.join(', '),`${runtimeSignatureActions} adaptations à contrôler dans scripts/extinctionSignatures.test.mjs. Vérifier la charge, les délais, les soins, la garde, les trajets et les gains.`,'Partiel','P1'],
  ['QA-NEXUS-PROJECTILES','Extinction','Fil de Résonance, Mine de Lecture, Barrage du Cartographe','Projectiles mobiles, mine armée après 30 pas, collisions balayées, expiration, bouclier champion, identité de session, pause et abandon','Partiel','P1'],
  ['QA-CITY-EXHIBITS','Cité','Relique du catalogue par univers, hors objets désactivés','Recherche, pagination, état possédé / amélioré ; présentoir non canonique, inspection sans achat ni récompense ; approche réelle dans quatre formats','Partiel','P1'],
- ['QA-PROTOCOL-ART','Extinction','Animation et son individuels de chaque technique','Les actions exécutables ne sont pas 28 nouvelles animations. Sept kits mécaniques, trois raccordements de mains antérieurs ; revue artistique et équilibrage humains encore ouverts','À réaliser','P1']);
+ ['QA-PROTOCOL-ART','Extinction','Animation et son individuels de chaque technique',`Les ${runtimeProfiles.size} profils jouables nécessitent encore une revue artistique et un contrôle de l’équilibrage. Vérifier les animations et les sons séparément.`,'À réaliser','P1']);
  add('Recette_et_ouverts',['ID','Contexte','Périmètre','Critère de validation','État','Priorité'],qa,'Les tests de code ne certifient ni fidélité 1:1, ni qualité artistique, ni tous les matériels.');
  const sourcePaths=['src/game/extinctionSignatures.js','src/game/mosaicExhibits.js','scripts/extinctionSignatures.test.mjs','scripts/mosaicExhibits.test.mjs','scripts/browserExtinctionProtocols.py','src/game/heroes.js','src/game/enemies.js','src/game/lore.js','src/game/expandedUniverses.js','src/game/canonRosterWave.js','src/game/spriteAssets.js','src/game/playerHero.js','src/game/mosaicCityRuntime.js','src/game/scenePresentation.js','src/components/HubScreen.jsx','src/game/mosaicResidents.js','src/game/extinctionContent.js','scripts/extinctionViewmodelContract.mjs','docs/extinction-city/residents-fps-ci-receipt-2026-10-27.json'];
  const sources=sourcePaths.map(p=>[p,src(sourceCommit,p),'Source projet figée ; les adaptations proposées ne sont pas des faits canoniques externes']);
@@ -207,8 +209,8 @@ export function buildCatalog(sourceCommit, trackedFiles) {
   actionGroups.get(r[0].split('::')[0]).slots[r[3]]=`${r[4]} [${r[5]}]\nParamètres source : ${r[6]}\n${r[9]}\n${r[10]}`;
  }
  tables.Actions_FPS={headers:['ID personnage','Univers','Personnage','Primaire source et FPS','Secondaire source et FPS','Défense source et FPS','Spéciale source et FPS','Intégration / statut','Référence déclarée','Source dépôt'],
-  rows:[...actionGroups.values()].map(g=>[g.id,g.u,g.name,...combatSlots.map(k=>g.slots[k]),runtimeProfiles.has(g.id) ? 'Partiel — 4 actions jouables (28 pour les 7 identités Nexus). F secondaire / C défense / X ultime ; charge gagnée par les impacts. Cadrage/illustrations/audio dédiés et équilibrage encore à produire ou valider.' : 'À adapter : les quatre actions sont déclarées au catalogue mais ne sont pas raccordées individuellement au moteur Extinction.',g.ref,g.url]),
-  note:'Quatre actions détaillées par personnage, regroupées sur une seule ligne pour faciliter la lecture. Armes et ancrages visuels : Armes_mains_FPS. Sept identités Nexus possèdent quatre adaptations exécutées dans le moteur ; les autres restent des propositions. Les animations individuelles restent distinctes.'};
+  rows:[...actionGroups.values()].map(g=>[g.id,g.u,g.name,...combatSlots.map(k=>g.slots[k]),runtimeProfiles.has(g.id) ? `Partiel — ${Object.keys(runtimeProfiles.get(g.id).actions).length} actions jouables. Le Nexus compte ${runtimeSignatureActions} actions pour ${runtimeProfiles.size} profils. F secondaire / C défense / X ultime. Les impacts chargent la jauge. Cadrage, illustrations, audio et équilibrage à vérifier.` : 'À adapter : les quatre actions sont déclarées au catalogue mais ne sont pas raccordées individuellement au moteur Extinction.',g.ref,g.url]),
+  note:`Les actions sont regroupées par personnage. Voir Armes_mains_FPS pour les ancrages visuels. Le moteur exécute ${runtimeSignatureActions} actions pour ${runtimeProfiles.size} profils Nexus. Les autres adaptations restent des propositions. Chaque animation est à vérifier séparément.`};
  const projectileGroups=new Map();
  for(const r of projectileRows){
   const [id,slot]=r[0].split('::');
@@ -226,7 +228,7 @@ export function buildCatalog(sourceCommit, trackedFiles) {
  for(const r of modes){if(!modeGroups.has(r[1]))modeGroups.set(r[1],{u:r[1],mode:[],url:r[r.length-1]});modeGroups.get(r[1]).mode.push(r.slice(2,-1).join(' | '));}
  tables.Modes_par_univers={headers:['Univers','Extraction','Dernier Signal','Infestation','Chasse au Champion','Source dépôt'],rows:[...modeGroups.values()].map(g=>[g.u,...g.mode,g.url]),note:'Quatre variantes détaillées par univers, sur une ligne. Les colonnes ne constituent pas quatre cartes dédiées déjà livrées.'};
  return {schema:1,sourceCommit,scope:'Current resolved repository catalogs, plus explicitly labeled production proposals. No art approval.',
-  counts:{runtimeSignatureHeroes:runtimeProfiles.size,runtimeSignatureActions:[...runtimeProfiles.values()].reduce((n,p)=>n+Object.keys(p.actions).length,0),cityExhibitRecords:EQUIP_ITEMS_DB.length,actionEntries:actionRows.length,projectileEntries:projectileRows.length,zoneEntries:zones.length,modeEntries:modes.length,universes:universeNames.length,heroes:heroes.length,baseHeroes:HEROES_DB.length,nonCombat:heroes.filter(nonCombat).length,
+  counts:{runtimeSignatureHeroes:runtimeProfiles.size,runtimeSignatureActions,cityExhibitRecords:EQUIP_ITEMS_DB.length,actionEntries:actionRows.length,projectileEntries:projectileRows.length,zoneEntries:zones.length,modeEntries:modes.length,universes:universeNames.length,heroes:heroes.length,baseHeroes:HEROES_DB.length,nonCombat:heroes.filter(nonCombat).length,
    combatants:heroes.filter(isExtinctionCombatant).length,enemies:allThreats.filter(t=>t.kind==='Ennemi').length,
    bosses:allThreats.filter(t=>t.kind!=='Ennemi').length,finalePolicies:finals.length,personalFpsBindings:heroes.filter(h=>getExtinctionViewmodel(h).src).length},tables};
 }

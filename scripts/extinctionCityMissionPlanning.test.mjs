@@ -58,7 +58,11 @@ test('all noncombatants and all peaceful finales retain peaceful objectives with
     assert.ok(!plan.sourceBindings.some(ref => /\]\.(simple|secondary|special|defense|equipment\/weapon)$/.test(ref)), plan.id);
   }
   const tenenbaum = characterById.get('bioshock_rapture_tenenbaum');
-  assert.equal(tenenbaum.rawWeaponType, 'gun');
+  const resolvedHeroes = new Map(HEROES_DB.map(hero => [hero.id,hero]));
+  for (const person of peacefulHeroes) {
+    assert.equal(person.rawWeaponType, resolvedHeroes.get(person.id).weaponType || '', person.id);
+  }
+  assert.equal(tenenbaum.rawWeaponType, 'support');
   assert.equal(tenenbaum.sourceObjective, HEROES_DB.find(row => row.id === tenenbaum.id).objective);
   assert.equal(tenenbaum.sourceObjectiveLanguage, 'en');
   assert.match(plansFor(tenenbaum.id)[0].objectives[1].action, /Little Sisters/);
@@ -125,13 +129,18 @@ test('priority proposals use individual source context without transporting equi
 
 test('generic source abilities stay explicitly unreviewed instead of becoming canon', () => {
   const baird = characterById.get('baird');
-  assert.ok(baird.sourceGaps.includes('generic_ability_names'));
-  assert.ok(plansFor('baird').every(row => row.readiness === 'source_research_required'));
-  assert.ok(plansFor('baird').every(row => row.designKind === 'research_scaffold'));
+  assert.equal(baird.genericActions, false);
+  assert.ok(!baird.sourceGaps.includes('generic_ability_names'));
+  assert.ok(plansFor(baird.id).every(row => row.readiness === 'design_review_required'));
+  const generic = characterById.get('dallas_alien');
+  assert.ok(generic.sourceGaps.includes('generic_ability_names'));
+  assert.ok(plansFor(generic.id).every(row => row.readiness === 'source_research_required'));
+  assert.ok(plansFor(generic.id).every(row => row.designKind === 'research_scaffold'));
   assert.ok(catalog.characters.every(row => row.externalReferencesChecked === false));
   assert.ok(catalog.missions.every(row => row.canonStatus.endsWith('_review_required')));
   for (const person of catalog.characters.filter(row => row.genericActions && !row.nonCombat)) {
     assert.ok(person.sourceGaps.includes('generic_ability_names'), person.id);
+    assert.ok(plansFor(person.id).every(row => row.readiness === 'source_research_required'), person.id);
   }
 });
 
