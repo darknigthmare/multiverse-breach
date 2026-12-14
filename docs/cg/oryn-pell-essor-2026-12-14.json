@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "oryn_pell",
+  "heroId": "oryn_pell",
+  "incarnation": "Thalassa Mnémique — Oryn Pell, canon original du projet (2026)",
+  "planFile": "docs/cg/oryn-pell-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "ba9a591e8ba1e092252b4786a8d032cc3bf65843bb34d1d8c19dc5281d651f10",
+  "reviewFile": "docs/cg/reviews/oryn-pell-essor-2026-12-14.json",
+  "reviewSha256": "d93cd2bad8d4e0416f54e6aebe4a13b748211dfaabef8e0e04ed8436561765e3",
+  "entries": [
+    {
+      "id": "cg:thalassa-mnemique:oryn-pell:characterSolo:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "oryn-pell",
+      "characterId": "oryn_pell",
+      "heroId": "oryn_pell",
+      "characterName": "Oryn Pell",
+      "title": {
+        "fr": "Oryn Pell — Le souffle des oubliés",
+        "en": "Oryn Pell — A Breath for the Forgotten"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-oryn-pell-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "oryn-pell-project-sprite-pack-2026",
+      "promptId": "cg-oryn-pell-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "A trail of bubbles rises from the reef. Oryn Pell remembers the people who shared his air in the Ninth Trench, even after the Admiralty erased their names.",
+        "fr": "Un filet de bulles remonte du récif. Oryn Pell se souvient de ceux qui ont partagé son air dans la Neuvième Fosse, même si l’Amirauté a effacé leurs noms."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/oryn-pell-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/oryn-pell.png",
+        "docs/cg/oryn-pell-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "oryn_pell"
+      },
+      "imagePath": "/cg/thalassa-mnemique/oryn-pell/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/oryn-pell/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/oryn-pell-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cg-bg-thalassa-mnemique-oryn-pell-charactersolo",
+      "backgroundDescription": "Des passerelles éclairées relient les rotondes superposées du quartier englouti. Des coraux rouges et de petites éponges bleues bordent la dalle couverte d’algues. Les rayons cyan venus de la surface accrochent le hublot et le laiton au-dessus des fenêtres ambrées. Corniche immergée du Récif des cartes effacées de Thalassa Mnémique. Des lambeaux de cartes pendent entre deux montants et un banc de poissons passe au pied des ponts.",
+      "background": {
+        "background": "Des passerelles éclairées relient les rotondes superposées du quartier englouti.",
+        "foreground": "Des coraux rouges et de petites éponges bleues bordent la dalle couverte d’algues.",
+        "lighting": "Les rayons cyan venus de la surface accrochent le hublot et le laiton au-dessus des fenêtres ambrées.",
+        "location": "Corniche immergée du Récif des cartes effacées de Thalassa Mnémique.",
+        "midground": "Des lambeaux de cartes pendent entre deux montants et un banc de poissons passe au pied des ponts."
+      },
+      "poseId": "oryn-pell-essor-2026-12-14-cg01",
+      "poseBrief": "Campé sur une corniche, Oryn ouvre ses deux gants à hauteur de la ceinture et redresse le casque vers les bulles qui montent à sa droite dans l’image.",
+      "themeBrief": "Le rescapé de la Neuvième Fosse",
+      "themeSource": "docs/cg/oryn-pell-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le casque à poignée et hublot quadrillé reste fermé, sans visage visible. La réserve turquoise, la poche brune et les deux grandes bottes respectent la silhouette du sprite, avec un seul crochet bien dégagé sur la botte de profil."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/oryn-pell/character-solo-essor-2026-12-14.png",
+          "sha256": "fb0ca8d92ef0c0577eaa34682d67cb25e87b3a63109812237bc9e2deb3c13f96",
+          "bytes": 3092663,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/oryn-pell/character-solo-essor-2026-12-14.webp",
+          "sha256": "1ede9befec2c7293582a90ecc89595e02a8b115d2c7771b671b0dbbf53c40589",
+          "bytes": 914342,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/oryn-pell/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "a7170c2af1dd618f010955cb505768df1d55b42725b95bed8c093448a628ae9d",
+          "bytes": 73878,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "31527d20344c51ca77269c038fca5aac140d257466ec7734e9289423d1593503"
+  },
+  "deliveredNewSlots": 1
+}

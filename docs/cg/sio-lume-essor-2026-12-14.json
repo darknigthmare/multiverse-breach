@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "sio_lume",
+  "heroId": "sio_lume",
+  "incarnation": "Thalassa Mnémique — Sio Lume, canon original du projet (2026)",
+  "planFile": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "c40b15203e16a71bb7f74e2a67b9bba56575589c388d4d997218af32fecfcc6a",
+  "reviewFile": "docs/cg/reviews/sio-lume-essor-2026-12-14.json",
+  "reviewSha256": "f4484ef7379d9af5ecc737087b618d8f8501f7b002302ae46422980413dc63c0",
+  "entries": [
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:characterSolo:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — La note manquante",
+        "en": "Sio Lume — The Missing Note"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "Beneath the vaults of the Salt Archive, a witness’s account falls silent in Sio Lume’s palm. She knows the sound of an erased note anywhere.",
+        "fr": "Sous les voûtes des Archives de Sel, un témoignage s’interrompt au creux de la main de Sio Lume. Elle reconnaîtrait entre mille le silence d’une note effacée."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cg-bg-thalassa-mnemique-sio-lume-charactersolo",
+      "backgroundDescription": "Une suite de colonnes de sel torsadées s’enfonce dans la pénombre à gauche. Les chaussures montantes projettent une ombre longue sur les dalles luisantes. La lueur violette des voûtes et les reflets bleus du ruban soulignent les cheveux et les bords de la capuche. Passage voûté des Archives de Sel de Thalassa Mnémique. Un trait de lumière cyan présente un intervalle sombre à hauteur de la main gantée.",
+      "background": {
+        "background": "Une suite de colonnes de sel torsadées s’enfonce dans la pénombre à gauche.",
+        "foreground": "Les chaussures montantes projettent une ombre longue sur les dalles luisantes.",
+        "lighting": "La lueur violette des voûtes et les reflets bleus du ruban soulignent les cheveux et les bords de la capuche.",
+        "location": "Passage voûté des Archives de Sel de Thalassa Mnémique.",
+        "midground": "Un trait de lumière cyan présente un intervalle sombre à hauteur de la main gantée."
+      },
+      "poseId": "sio-lume-essor-2026-12-14-cg01",
+      "poseBrief": "Sio lève la paume gauche jusqu’à l’interruption du ruban bleu, l’autre bras détendu, la tête légèrement penchée vers l’avant.",
+      "themeBrief": "L’acousticienne des Archives de Sel",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La coquille lavande, la frange, le bras lumineux et le pantalon ample reprennent la silhouette du sprite. L’angle de la paume levée ne permet pas de distinguer chaque doigt, et la vue de face laisse le dos de la veste hors champ."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/character-solo-essor-2026-12-14.png",
+          "sha256": "f60108aa4dc540c8be9ab83581ebde24f5a21e0e3021401ee33af62b97883694",
+          "bytes": 2625781,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/character-solo-essor-2026-12-14.webp",
+          "sha256": "72af5f19f19abbb07779d4c71e4a81a4a299b1a92f6c917434db0e57e9eda29e",
+          "bytes": 625048,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "56bb608a9ef46a88f6e4172d8f8bd0fd3f98cac25f1987a6fc0b693dd0c486d3",
+          "bytes": 49558,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "e016cbb3762b5d8c4b840b67a608adea11d81080dee78a28ef9d0ab747ba994e"
+  },
+  "deliveredNewSlots": 1
+}

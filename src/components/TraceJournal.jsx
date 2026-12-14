@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { traceProgress, traceCityProgress, progressLabel, progressRatio } from '../game/traceProgress.js';
+import { traceProgress, traceCityProgress, progressLabel, progressRatio, worldCollections } from '../game/traceProgress.js';
 import { CG_GALLERY_CATALOG } from '../game/cg/cgRosterCatalog.js';
+import { resolveCurrentCgMedia } from '../game/cg/cgRevisions.js';
 import { normalizeCgSearch } from '../game/cg/cgGallerySelection.js';
 import { OC_CAMPAIGN_MISSIONS, OC_ORIGIN_LOCKS, OC_CAMPAIGN_ENDINGS } from '../game/ocCampaign.js';
 import { Chevron } from './NexusPanels.jsx';
@@ -52,10 +53,12 @@ export default function TraceJournal({ data, lang, onNavigate }) {
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState('');
   const [view, setView] = useState('summary');
+  const [metric, setMetric] = useState('heroes');
+  const [filter, setFilter] = useState('all');
   const summary = useMemo(() => traceProgress(data, OC_CAMPAIGN_MISSIONS, OC_ORIGIN_LOCKS, CG_GALLERY_CATALOG, OC_CAMPAIGN_ENDINGS), [data]);
   const { next, story } = summary;
-  const worlds = useMemo(() => summary.worlds.slice().sort((a, b) => b.heroes.done - a.heroes.done ||
-    a.name.localeCompare(b.name, lang)), [lang, summary]);
+  const { ordered: worlds, progress } = useMemo(() => worldCollections(summary.worlds, metric, filter, lang),
+    [summary, metric, filter, lang]);
   const match = normalizeCgSearch(query);
   const visible = match ? worlds.filter(row => normalizeCgSearch(row.name).includes(match)) : worlds;
   const pages = Math.max(1, Math.ceil(visible.length / 6));
@@ -66,7 +69,7 @@ export default function TraceJournal({ data, lang, onNavigate }) {
       <button type="button" aria-pressed={view === 'summary'} onClick={() => setView('summary')}>{fr ? 'Bilan' : 'Overview'}</button>
       <button type="button" aria-pressed={view === 'city'} onClick={() => setView('city')}>{fr ? 'Cité' : 'City'}</button>
       <button type="button" aria-pressed={view === 'modes'} onClick={() => setView('modes')}>Modes</button>
-      <button type="button" aria-pressed={view === 'worlds'} onClick={() => setView('worlds')}>{fr ? 'Univers' : 'Worlds'} · {worlds.length}</button>
+      <button type="button" aria-pressed={view === 'worlds'} onClick={() => setView('worlds')}>{fr ? 'Univers' : 'Worlds'} · {summary.worlds.length}</button>
     </div>
     {view === 'modes' ? <React.Suspense fallback={<p role="status">{fr ? 'Ouverture…' : 'Loading…'}</p>}>
       <TraceModes data={data} lang={lang} summary={summary} onNavigate={onNavigate} />
@@ -95,6 +98,26 @@ export default function TraceJournal({ data, lang, onNavigate }) {
         <button type="button" onClick={() => onNavigate('cgGallery')}>{fr ? 'Galerie des illustrations' : 'Illustration gallery'} <Chevron /></button>
       </section>
     </div> : <>
+      <section className="trace-world-controls">
+        <div className="trace-world-stat">
+          <span>{metric === 'heroes'
+            ? (fr ? 'Univers · équipe complète' : 'Worlds · full roster')
+            : (fr ? 'Univers · galerie complète' : 'Worlds · full gallery')}</span>
+          <strong>{progressLabel(progress, lang)}</strong>
+          <span>{progress.done} / {progress.total}</span>
+        </div>
+        <div className="trace-choices" role="group" aria-label="Collection">
+          {['heroes', 'art'].map(id => <button type="button" key={id} data-metric={id}
+            aria-pressed={metric === id} onClick={() => { setMetric(id); setPage(0); }}>
+            {id === 'heroes' ? (fr ? 'Héros' : 'Heroes') : (fr ? 'Illustrations' : 'Artwork')}
+          </button>)}
+        </div>
+        <div className="trace-choices" role="group" aria-label={fr ? 'Avancement' : 'Completion'}>
+          {[['all', 'Tous', 'All'], ['partial', 'En cours', 'In progress'], ['complete', 'Terminés', 'Complete']].map(([id, label, en]) =>
+            <button type="button" key={id} data-filter={id} aria-pressed={filter === id}
+              onClick={() => { setFilter(id); setPage(0); }}>{fr ? label : en}</button>)}
+        </div>
+      </section>
       <div className="trace-search">
         <input type="search" aria-label={fr ? 'Rechercher un univers' : 'Search for a world'}
           placeholder={fr ? 'Rechercher un univers…' : 'Search for a world…'} value={query}
@@ -102,14 +125,30 @@ export default function TraceJournal({ data, lang, onNavigate }) {
         <span aria-live="polite">{visible.length} {fr ? 'univers' : 'worlds'}</span>
       </div>
       <div className="trace-worlds">
-        {visible.slice(current * 6, (current + 1) * 6).map(row => <article key={row.name}>
-          <h4>{row.name}</h4>
-          <Meter value={row.heroes} label={fr ? 'Héros' : 'Heroes'} lang={lang} />
-          {row.art.total ? <Meter value={row.art} label={fr ? 'Illustrations' : 'Artwork'} lang={lang} />
-            : <p>{fr ? 'Aucune illustration disponible' : 'No artwork available'}</p>}
-        </article>)}
+        {visible.slice(current * 6, (current + 1) * 6).map(row => {
+          const remaining = metric === 'art' ? row.targets.filter(hero => hero.art) : row.targets;
+          const done = row[metric].done === row[metric].total;
+          const picture = row.preview && resolveCurrentCgMedia(row.preview, data).thumbnailPath;
+          return <article key={metric + row.name} data-complete={done}>
+            {picture && <img alt="" className="trace-world-scene" src={picture} decoding="async" />}
+            <h4>{row.name}{done && <span aria-hidden="true"> ✓</span>}</h4>
+            <Meter value={row.heroes} label={fr ? 'Héros' : 'Heroes'} lang={lang} />
+            {row.art.total ? <Meter value={row.art} label={fr ? 'Illustrations' : 'Artwork'} lang={lang} />
+              : <p>{fr ? 'Aucune illustration disponible' : 'No artwork available'}</p>}
+            {remaining.length > 0 && <details className="trace-targets">
+              <summary>{fr ? 'À recruter' : 'To recruit'} · {remaining.length}</summary>
+              <ul>{remaining.map(hero => <li key={hero.id}>
+                <span>{typeof hero.name === 'string' ? hero.name : hero.name[lang] || hero.name.fr || hero.id}</span>
+                {hero.art > 0 && <span>+{hero.art} {fr ? (hero.art === 1 ? 'illustration' : 'illustrations') : (hero.art === 1 ? 'image' : 'images')}</span>}
+              </li>)}</ul>
+            </details>}
+          </article>;
+        })}
       </div>
-      {visible.length === 0 && <p role="status">{fr ? 'Aucun univers trouvé.' : 'No worlds found.'}</p>}
+      {visible.length === 0 && <p role="status">{fr ? 'Aucun univers trouvé.' : 'No worlds found.'}
+        <button type="button" className="trace-reset" onClick={() => {
+          setMetric('heroes'); setFilter('all'); setPage(0); setQuery('');
+        }}>{fr ? 'Tout afficher' : 'Show all'}</button></p>}
       {pages > 1 && <div className="trace-pages">
         <button type="button" disabled={!current} onClick={() => setPage(current - 1)}>{fr ? 'Précédent' : 'Previous'}</button>
         <span>{current + 1} / {pages}</span>
@@ -118,6 +157,9 @@ export default function TraceJournal({ data, lang, onNavigate }) {
     </>}
     {view === 'modes' ? null : view === 'city' ? <p>{fr ? 'Le total comprend les quartiers ouverts et les dossiers des héros recrutés, y compris leurs suites. Il évolue avec ta collection.'
       : 'Totals include open districts and reports for recruited heroes, including follow-ups. They grow with your collection.'}</p>
+    : view === 'worlds' ? <p>{fr
+      ? 'Les collections entamées les plus proches de 100 % apparaissent en premier. Le compteur porte sur les univers visibles. En mode Illustrations, seuls ceux qui ont des images publiées comptent.'
+      : 'In-progress collections closest to 100% come first. The counter covers visible worlds. Artwork counts only worlds with published pictures.'}</p>
     : <p>{fr ? 'Progression de cette Trace sur les contenus installés et visibles. Chaque illustration compte une fois, toutes versions confondues.'
       : 'Progress for this Trace across visible installed content. Each illustration counts once across all versions.'}</p>}
   </div>;

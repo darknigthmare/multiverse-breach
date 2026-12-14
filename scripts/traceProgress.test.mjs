@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { progressRatio, progressLabel, traceProgress, traceCityProgress } from '../src/game/traceProgress.js';
+import { progressRatio, progressLabel, traceProgress, traceCityProgress, worldCollections } from '../src/game/traceProgress.js';
 
 test('the journal reserves 100% for completion and distinguishes missing and tiny totals', () => {
   for (const [done, total, fr, en] of [
@@ -93,4 +93,39 @@ test('only accessible districts and validated reports advance the city page', ()
   data.hiddenUniverses.push('Ilyr');
   assert.deepEqual(read().vistas, initial.vistas);
   assert.deepEqual(city.cityAtlas['universe-ilyr'], ['horizon', 'residents']);
+});
+
+test('world completion counts only eligible collections and ranks unrounded progress without altering the source', () => {
+  const world = (name, n, d, a = 0, count = 0) => ({
+    name, heroes: progressRatio(n, d), art: progressRatio(a, count)
+  });
+  const worlds = [
+    world('Empty', 0, 1), world('Complete', 3, 3, 1, 1), world('Large', 2000, 3000, 2, 4),
+    world('Few left', 2, 3, 10, 12), world('Closer', 2001, 3001, 2, 3)
+  ];
+  const before = structuredClone(worlds);
+  assert.deepEqual(worldCollections(worlds, 'heroes').ordered.map(w => w.name),
+    ['Closer', 'Few left', 'Large', 'Complete', 'Empty']);
+  const partial = worldCollections(worlds, 'art', 'partial');
+  assert.deepEqual(partial.progress, progressRatio(1, 4));
+  assert.deepEqual(partial.ordered.map(w => w.name), ['Few left', 'Closer', 'Large']);
+  assert.deepEqual(worldCollections(worlds, 'heroes', 'complete').ordered, [worlds[1]]);
+  assert.deepEqual(worldCollections([worlds[0]], 'art'), { progress: progressRatio(0, 0), ordered: [] });
+  assert.deepEqual(worlds, before);
+});
+
+test('world hints show missing recruits with their unlock counts and respect installed, hidden and disabled heroes', () => {
+  const data = { ...profile(), disabledHeroes: [], unlockedHeroes: ['a'] };
+  const rows = [...catalog, { ...catalog[1], id: 'bonus' }];
+  const ilyr = () => traceProgress(data, [], [], rows).worlds.find(w => w.name === 'Ilyr');
+  assert.equal(ilyr().preview.characterId, 'a');
+  assert.equal(traceProgress(data, [], [], rows).worlds.find(w => w.name === 'Valedor').preview, null);
+  assert.deepEqual(ilyr().targets, [{ id: 'b', name: 'b', art: 2 }]);
+  data.disabledHeroes = ['b'];
+  assert.deepEqual(ilyr().targets, []);
+  data.disabledHeroes = [];
+  data.unlockedHeroes.push('b');
+  assert.deepEqual(ilyr().targets, []);
+  data.hiddenUniverses = ['Ilyr'];
+  assert.equal(ilyr(), undefined);
 });

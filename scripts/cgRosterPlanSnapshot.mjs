@@ -12,7 +12,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { CG_GITHUB_2333_DELIVERY_METADATA_PINS, CG_GITHUB_4BB_DELIVERY_METADATA_PINS,
-  CG_PUBLISHED_DELIVERY_METADATA_PINS, loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
+  CG_GITHUB_50C_DELIVERY_METADATA_PINS, CG_PUBLISHED_DELIVERY_METADATA_PINS,
+  loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
 
 // This append-only amendment changes current unqualified local-candidate
 // metadata only. It cannot rewrite inspected CG evidence or generation history.
@@ -590,12 +591,19 @@ const BASELINE_4BB = publication(CG_GITHUB_4BB_DELIVERY_METADATA_PINS, {
   receipts: '53ce47d5990cd546985c171eb9402928e8387b508ce6f2d7e2a61ba271a8562e',
   rebuilt: '4e6a546fbd9cbb2683446bfc023806fd7c0a19ca33d98ec6d4195b6331442ab9'
 });
-const PUBLICATIONS = [BASELINE_4BB, publication(CG_PUBLISHED_DELIVERY_METADATA_PINS, {
+const BASELINE_50C = publication(CG_GITHUB_50C_DELIVERY_METADATA_PINS, {
   roster: 1722, planBytes: 38437305, reportBytes: 6748, registryBytes: 11399134,
   planningFields: { subjects: 720, entries: 260, backgrounds: 327 },
   receipts: 'ab738bb003504b71564440068688965102aea78ffa4dbddca43cf3622fc9e8d6',
   wave14Receipts: '0f791cbfee097f5dab582474de52d13f99eb8426c2cb239f2c2b6e200e8a0dc6',
   rebuilt: 'd95e2be9e31c99996a123cded06f4ac407f13ece9a27838f8af27f22a157db8b'
+});
+const PUBLICATIONS = [BASELINE_4BB, BASELINE_50C, publication(CG_PUBLISHED_DELIVERY_METADATA_PINS, {
+  roster: 1757, planBytes: 38512654, reportBytes: 6748, registryBytes: 11592112,
+  planningFields: { subjects: 720, entries: 260, backgrounds: 327 },
+  receipts: 'c749eb545250d0205d56040716f03baf1104c64d2a9498896569aa65253e37bb',
+  essorReceipts: '68837a5e35eebba19ffb8af2aff60b5acea51e88f66a1c539ee8e50a5b8f0240',
+  rebuilt: '7cfaaf339d849f0d5b2a92e52b4a85d5c88c6efcec1039b62f9e1eb2a077ffee'
 })];
 
 // Independently taken from the Git snapshots. Hash the roster prefix
@@ -607,7 +615,9 @@ const DELIVERY_HISTORY = [
   { commit: 'f22f97912', roster: 1683, registry: '4dd8ebee0cd27b06d1f51ee6caba783ece771359a9d5848b7a33677d4f3aab17',
     rows: 'a8e2fdb0fa1eef8b77cc11444a2637ccbccd5a5fa3739d412a3c959dc88e712f' },
   { commit: '4bb931b66', roster: 1696, registry: '592b58302c03800b241748bfcde96a14f13399032dc323be869ff4a805095964',
-    rows: '795710fb50cc1565cc1dc0d995a03d48af9e47b471aa81374f8ae4c23c1af8fc' }
+    rows: '795710fb50cc1565cc1dc0d995a03d48af9e47b471aa81374f8ae4c23c1af8fc' },
+  { commit: '50c8dde80', roster: 1722, registry: 'a7a2acc05f1065575390d21e7528734211d411f0d0ab65429c651ff04bb32e8e',
+    rows: 'd0d20bed991dd8c605dedbbcec04fae2859c0dc4e201e8baad40b2011c7d6b54' }
 ];
 
 const hashObject = object => digest(JSON.stringify(object));
@@ -622,13 +632,21 @@ const SERIES_SLOTS = new Map([
   ['mj_performer', [13]]
 ]);
 
-function unchangedWave14Rows({ subjects, entries, backgrounds }) {
-  // Compare the rest of the publication against 4bb931b66 independently.
-  // Only the explicitly reviewed cells and identities may change.
+const ESSOR_SLOTS = new Map([...BRIEF_OWNERS].map(owner => {
+  if (owner === 'azael_vorn') return [owner, [1, ...ALL_SLOTS.slice(3)]];
+  if (owner === 'stage_light_mj') return [owner, [1, 2, ...ALL_SLOTS.slice(3)]];
+  return [owner, [1]];
+}));
+
+function unchangedPlanRows({ subjects, entries, backgrounds }, includeWave14) {
+  // Recompute the immutable part of each publication from stable row IDs.
+  // The Essor delivery can replace specific pending cells, never identities.
   const openEntries = new Set(), openBackgrounds = new Set();
   const owners = subjects.map(subject => {
     const { characterId: id, matrix } = subject;
-    const series = SERIES_SLOTS.get(id), reference = REFERENCE_OWNERS.has(id), briefs = BRIEF_OWNERS.has(id);
+    const series = ESSOR_SLOTS.get(id) || (includeWave14 ? SERIES_SLOTS.get(id) : null);
+    const reference = includeWave14 && REFERENCE_OWNERS.has(id);
+    const briefs = includeWave14 && BRIEF_OWNERS.has(id);
     if (!series && !reference && !briefs) return subject;
     const retained = Object.entries(matrix).filter(([slot, cell]) => {
       const newImage = series?.includes(Number(slot.slice(2)));
@@ -639,7 +657,9 @@ function unchangedWave14Rows({ subjects, entries, backgrounds }) {
       return false;
     });
     const stable = { ...subject, matrix: Object.fromEntries(retained) };
-    if (series) stable.entryIds = subject.entryIds.filter(entry => !openEntries.has(entry));
+    // The older brief cohort already had its CG01 request ID.
+    if (series) stable.entryIds = subject.entryIds.filter(entry =>
+      !openEntries.has(entry) || (briefs && entry === matrix.CG01.entryId));
     if (reference) delete stable.identity;
     return stable;
   });
@@ -647,13 +667,14 @@ function unchangedWave14Rows({ subjects, entries, backgrounds }) {
     backgrounds: backgrounds.filter(row => !openBackgrounds.has(row.id)) };
 }
 
-export function verifyCgDeliveryHistory(plan, registry) {
+export function verifyCgDeliveryHistory(plan, registry, pins) {
   const backgrounds = new Map(plan.backgrounds.map(row => [row.id, row]));
   const subjects = new Map(plan.subjects.map(subject => [subject.characterId, subject]));
   const delivered = plan.entries.filter(row => row.generatedImageCount)
     .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const preserved = {};
   for (const pin of DELIVERY_HISTORY) {
+    if (pins === BASELINE_4BB && pin.roster > BASELINE_4BB.roster) break;
     const cohort = registry.entries.slice(0, pin.roster);
     assert.equal(hashObject(cohort), pin.registry, `Historical CG registry changed at ${pin.commit}`);
     const ids = new Set(cohort.map(row => row.id));
@@ -667,15 +688,54 @@ export function verifyCgDeliveryHistory(plan, registry) {
     assert.equal(hashObject(rows), pin.rows, `Historical CG delivery, background or matrix changed at ${pin.commit}`);
     preserved[pin.commit] = rows.length;
   }
-  assert.equal(hashObject(unchangedWave14Rows(plan)), 'ef4c0207668ae69b616286005af64106b18e7831442578986140f42525acac62',
+  assert.equal(hashObject(unchangedPlanRows(plan, true)), 'ef4c0207668ae69b616286005af64106b18e7831442578986140f42525acac62',
     'Unexpected CG change outside the reviewed Wave 14 identities, briefs and series');
+  if (pins !== BASELINE_4BB) {
+    assert.equal(hashObject(unchangedPlanRows(plan, false)), '654ff25e91fc588d198cb3f1d4b21ab4f59c00a3456679e90d16d465b1d5522a',
+      'Unexpected CG change outside the 35 reviewed Essor slots since 50c8dde80');
+  }
   return preserved;
 }
 
-function verifyWave14(root, plan, registry, receiptSha) {
+function verifyEssorReview(root, owner, receipt, brief, receiptHashes) {
+  // The registry names the identity evidence. The separate, signed review
+  // describes each delivered image and records the limits of its inspection.
+  assert.equal(receipt.planFile, brief.name);
+  assert.equal(receipt.sourceSha256, brief.value.sourceSha256);
+  assert.equal(receipt.reviewFile, `docs/cg/reviews/${owner.replaceAll('_', '-')}-essor-2026-12-14.json`);
+  const file = path.join(root, receipt.reviewFile);
+  assert.ok(lstatSync(file).isFile());
+  const bytes = readFileSync(file);
+  assert.equal(digest(bytes), receipt.reviewSha256);
+  const review = JSON.parse(bytes);
+  assert.equal(review.batch, 'essor');
+  assert.equal(review.planFile, receipt.planFile);
+  assert.deepEqual(review.historicalReceipt, receipt.historicalReceipt);
+  assert.equal(Object.keys(review.slots).length, receipt.entries.length);
+  for (const entry of receipt.entries) {
+    const slot = 'CG' + String(entry.slotNumber).padStart(2, '0');
+    const inspected = review.slots[slot];
+    assert.equal(entry.referenceReviewFile, brief.value.referenceEvidence);
+    assert.equal(receiptHashes.get(entry.referenceReviewFile), brief.value.sourceEvidenceSha256);
+    assert.equal(inspected.nativeSha256, entry.assets.source.sha256);
+    assert.equal(inspected.promptFile, entry.promptFile);
+    assert.equal(inspected.promptSha256, receipt.promptSha256[slot]);
+    assert.equal(inspected.promptSha256, receiptHashes.get(entry.promptFile));
+    for (const language of ['fr', 'en']) {
+      assert.equal(entry.title[language], entry.characterName + ' — ' + inspected.title[language]);
+    }
+    assert.deepEqual(inspected.summary, entry.promptSummary);
+    assert.deepEqual(inspected.background, entry.background);
+    assert.equal(inspected.poseBrief, entry.poseBrief);
+    assert.ok(entry.visualReview.notes.includes(inspected.note));
+    assert.equal(entry.visualReview.canonicalFidelityApproved, false);
+  }
+}
+
+function verifyWave14(root, plan, registry, pins, receiptHashes) {
   const subjects = new Map(plan.subjects.map(row => [row.characterId, row]));
-  // The series reuse their original briefs, including the separate costume
-  // authority. These hashes predate every Wave 14 delivery (4bb931b66).
+  const hasEssor = pins.roster > BASELINE_50C.roster;
+  // Pin each original brief to the publication preceding its delivery.
   const priorPlans = new Map([
     ['brokk_embervein', { path: 'docs/cg/brokk-embervein-wave11-plan-2026-10-26.json', bytes: 22611,
       sha256: 'ca8a195b945c2c30d7650a5ed058d48ae9e03c307db0d8fa52c51ca465362690' }],
@@ -684,13 +744,14 @@ function verifyWave14(root, plan, registry, receiptSha) {
     ['mj_performer', { path: 'docs/cg/king-of-pop-avatar-wave13-plan-2026-11-20.json', bytes: 959,
       sha256: '749cd3e112aa1a0335228d6de54f457267acfd63552488ef4e0a18e7114ab544' }]
   ]);
-  const proofs = [];
+  const proofs = [], essorProofs = [];
   const document = (owner, suffix, slug = owner.replaceAll('_', '-')) => {
     const name = `docs/cg/${slug}-${suffix}-2026-12-14.json`;
     const file = path.join(root, name);
     assert.ok(lstatSync(file).isFile());
     const bytes = readFileSync(file);
-    proofs.push([name, digest(bytes)]);
+    const cohort = suffix === 'essor' ? essorProofs : proofs;
+    cohort.push([name, digest(bytes)]);
     const value = JSON.parse(bytes);
     assert.equal(value.characterId, owner);
     assert.equal(value.canonicalFidelityApproved, false);
@@ -734,38 +795,90 @@ function verifyWave14(root, plan, registry, receiptSha) {
   const korr = subjects.get('korr_venn').identity;
   assert.ok(!korr.sourceEvidenceFiles.includes(costumeFile));
   assert.ok(korr.identityVisualReferences.every(image => image.sha256 !== garment.sha256));
-  let pending = 0;
+  const essorPlans = new Map();
+  let pending = 0, fulfilled = 0;
   for (const owner of BRIEF_OWNERS) {
     const { name, value } = document(owner, 'wave14-plan');
     assert.equal(value.generatedImageCount, 0);
-    const { matrix } = subjects.get(owner);
-    const slots = Object.keys(matrix).filter(slot => matrix[slot].status !== 'generated');
+    const { matrix, identity } = subjects.get(owner);
+    const additions = hasEssor ? ESSOR_SLOTS.get(owner) : [];
+    if (hasEssor) {
+      essorPlans.set(owner, { name, value });
+      if (owner === 'azael_vorn') {
+        // Keep the first publication's two images and its thirteen
+        // unattempted slots separate from this later delivery.
+        const original = 'docs/cg/azael-vorn-wave11-2026-10-26.json';
+        verifyFrozenCgFile(root, { path: original, bytes: 21232,
+          sha256: '32aded025e6d758e9ef91bf178318d8a350d3f88dfd5aee7ada874369430b904' });
+        const first = readJson(path.join(root, original));
+        const legacy = registry.entries.slice(0, BASELINE_50C.roster).filter(row => row.characterId === owner);
+        exact(legacy, first.entries, 'Azael original entries changed');
+        const slotType = row => [row.slot, row.type];
+        assert.deepEqual(value.slots.map(slotType), first.unattemptedSlots.map(slotType));
+      }
+      assert.equal(identity.visualFidelityApproved, false);
+      assert.equal(identity.identityVisualReferences.length, 1);
+      const [image] = identity.identityVisualReferences;
+      assert.equal(image.path, value.sourcePath);
+      assert.equal(image.sha256, value.sourceSha256);
+      assert.equal(image.sourceFile, value.referenceEvidence);
+      const source = path.join(root, image.sourceFile);
+      assert.ok(lstatSync(source).isFile());
+      assert.equal(digest(readFileSync(source)), value.sourceEvidenceSha256);
+      if (!REFERENCE_OWNERS.has(owner)) {
+        // Azael's Wave 11 receipt recorded only the hash. His LFS pointer
+        // in 50c8dde80 also records the exact byte count of the same PNG.
+        verifyFrozenCgFile(root, owner === 'azael_vorn' ? { ...image, bytes: 2193626 } : image);
+      }
+    }
+    // A historical brief covers a pending slot or one of the exact Essor
+    // deliveries. It cannot retroactively claim one of the older images.
+    const slots = Object.keys(matrix).filter(slot =>
+      matrix[slot].status !== 'generated' || additions.includes(Number(slot.slice(2))));
     assert.deepEqual(value.slots.map(row => row.slot).sort(), slots.sort());
-    for (const slot of slots) {
-      assert.equal(matrix[slot].authoredBriefFile, name);
-      assert.equal(matrix[slot].generatedImageCount, 0);
-      assert.match(matrix[slot].status, /^needs-(?:theme\/)?reference$/);
-      pending++;
+    for (const row of value.slots) {
+      const cell = matrix[row.slot];
+      assert.equal(row.slot, 'CG' + String(row.slotNumber).padStart(2, '0'));
+      assert.equal(row.generatedImageCount, 0);
+      assert.equal(row.type, cell.type || cell.selectedType);
+      if (additions.includes(row.slotNumber)) {
+        assert.equal(cell.generatedImageCount, 1);
+        assert.equal(cell.status, 'generated');
+        fulfilled++;
+      } else {
+        assert.equal(cell.authoredBriefFile, name);
+        assert.equal(cell.generatedImageCount, 0);
+        assert.match(cell.status, /^needs-(?:theme\/)?reference$/);
+        pending++;
+      }
     }
   }
-  assert.equal(pending, 147);
+  assert.equal(fulfilled, hasEssor ? 35 : 0);
+  assert.equal(pending + fulfilled, 147);
 
   const additions = registry.entries.slice(BASELINE_4BB.roster);
   const addedIds = new Set(additions.map(row => row.id));
   const previous = new Set(plan.entries.filter(row => row.generatedImageCount && !addedIds.has(row.id))
     .map(row => row.currentAssets.source.sha256));
   let expected = 0;
-  for (const [owner, slots] of SERIES_SLOTS) {
+  const seriesSlots = hasEssor ? [...SERIES_SLOTS, ...ESSOR_SLOTS] : SERIES_SLOTS;
+  for (const [owner, slots] of seriesSlots) {
     const { matrix } = subjects.get(owner);
     assert.equal(Object.keys(matrix).length, 15);
-    assert.ok(Object.values(matrix).every(cell => cell.status === 'generated' && cell.generatedImageCount === 1));
+    const essor = ESSOR_SLOTS.has(owner);
+    const expectedDelivered = essor && slots.length === 1 ? 1 : 15;
+    const generated = Object.values(matrix).filter(cell => cell.status === 'generated' && cell.generatedImageCount === 1);
+    assert.equal(generated.length, expectedDelivered, 'Wrong number of delivered slots: ' + owner);
     const series = additions.filter(entry => entry.characterId === owner).sort((a, b) => a.slotNumber - b.slotNumber);
     assert.deepEqual(series.map(entry => entry.slotNumber), slots, 'Wrong set of delivered slots: ' + owner);
-    const { value: receipt } = document(owner, 'finale', owner === 'mj_performer' ? 'king-of-pop-avatar' : undefined);
-    assert.equal(receipt.planFile, priorPlans.get(owner).path);
-    verifyFrozenCgFile(root, priorPlans.get(owner));
+    const { value: receipt } = document(owner, essor ? 'essor' : 'finale', owner === 'mj_performer' ? 'king-of-pop-avatar' : undefined);
     assert.equal(receipt.deliveredNewSlots, slots.length);
     exact(receipt.entries, series, 'Final receipt differs from the published registry: ' + owner);
+    if (essor) verifyEssorReview(root, owner, receipt, essorPlans.get(owner), receiptHashes);
+    else {
+      assert.equal(receipt.planFile, priorPlans.get(owner).path);
+      verifyFrozenCgFile(root, priorPlans.get(owner));
+    }
     if (owner === 'korr_venn') assert.equal(receipt.costumeReferences.CG13.usedForIdentity, false);
     if (owner === 'mj_performer') {
       // Keep the earlier failed attempt as a separate event with no image.
@@ -780,7 +893,8 @@ function verifyWave14(root, plan, registry, receiptSha) {
       }
     }
     for (const entry of series) {
-      const cell = matrix['CG' + String(entry.slotNumber).padStart(2, '0')];
+      const slot = 'CG' + String(entry.slotNumber).padStart(2, '0');
+      const cell = matrix[slot];
       assert.equal(cell.entryId, entry.id);
       assert.equal(cell.type, entry.type);
       assert.ok(!previous.has(entry.assets.source.sha256), 'A new delivery must have its own source image');
@@ -789,8 +903,11 @@ function verifyWave14(root, plan, registry, receiptSha) {
     expected += slots.length;
   }
   assert.equal(additions.length, expected);
-  assert.equal(hashObject(proofs.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), receiptSha, 'Wave 14 reference, planning or delivery evidence changed');
-  return { references: REFERENCE_OWNERS.size, costumeReferences: 1, pendingBriefs: pending, seriesAdditions: additions.length };
+  const receiptHash = files => hashObject(files.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+  assert.equal(receiptHash(proofs), BASELINE_50C.wave14Receipts, 'Wave 14 reference, planning or delivery evidence changed');
+  if (hasEssor) assert.equal(receiptHash(essorProofs), pins.essorReceipts, 'Essor delivery evidence changed');
+  return { references: REFERENCE_OWNERS.size, costumeReferences: 1, pendingBriefs: pending,
+    seriesAdditions: additions.length, ...(hasEssor ? { fulfilledBriefs: fulfilled } : {}) };
 }
 
 function verifyPublicationSources(root, heroes, catalog, rebuilt, metadata) {
@@ -910,8 +1027,7 @@ function validateCurrentCgPublication({ root, rebuilt, published, publishedText,
   assert.equal(rebuilt.summary.generated, pins.roster + 83);
   assert.equal(rebuilt.entries.length, published.entries.length);
   assert.equal(rebuilt.backgrounds.length, published.backgrounds.length);
-  const history = verifyCgDeliveryHistory(published, registry);
-  const wave14 = pins === BASELINE_4BB ? undefined : verifyWave14(root, published, registry, pins.wave14Receipts);
+  const history = verifyCgDeliveryHistory(published, registry, pins);
   const { amendment, candidates, descriptors, sourceProof } = verifyPublicationSources(root, heroes, catalog, rebuilt, pins.metadata);
   const selected = amendment.candidateSelection.map(row => candidates.entries[row.priorEntryIndex]);
   const { projected, subjectIds } = projectCgCandidateEntries({ root, rebuilt, published, entries: selected });
@@ -936,15 +1052,19 @@ function validateCurrentCgPublication({ root, rebuilt, published, publishedText,
     if (entry.generatedImageCount) exact(jsonData(live), entry, 'Delivered CG entry changed: ' + entry.id);
   }
   const files = rows => new Set(rows.flatMap(entry => [entry.promptFile, entry.referenceReviewFile]));
-  const priorFiles = files(registry.entries.slice(0, BASELINE_4BB.roster));
   const receipts = [...files(registry.entries)].sort().map(file => {
     const source = path.resolve(root, file);
     assert.ok(source.startsWith(root + path.sep) && lstatSync(source).isFile());
     return [file, digest(readFileSync(source))];
   });
-  assert.equal(hashObject(receipts.filter(([file]) => priorFiles.has(file))), BASELINE_4BB.receipts,
-    'Historical CG prompt or reference receipt changed at 4bb931b66');
+  for (const [commit, prior] of [['4bb931b66', BASELINE_4BB], ['50c8dde80', BASELINE_50C]]) {
+    if (pins.roster < prior.roster) break;
+    const priorFiles = files(registry.entries.slice(0, prior.roster));
+    assert.equal(hashObject(receipts.filter(([file]) => priorFiles.has(file))), prior.receipts,
+      'Historical CG prompt or reference receipt changed at ' + commit);
+  }
   assert.equal(hashObject(receipts), pins.receipts, 'Published CG prompt or reference receipt changed');
+  const wave14 = pins === BASELINE_4BB ? undefined : verifyWave14(root, published, registry, pins, new Map(receipts));
   // Both complete serializations are pinned before comparing planning fields.
   assert.equal(digest(serialize(rebuilt)), pins.rebuilt, 'Plan changed outside pinned current CG source metadata');
   const planningFields = verifyPlanningDelta(rebuilt, published, serialize, publishedText, pins.planningFields);

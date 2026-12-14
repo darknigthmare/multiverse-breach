@@ -88,3 +88,73 @@ test('a later delivery keeps the dated costume refusal and its exact prompt on r
   assert.equal(receipt.entries[0].rightsClass, 'unofficial-fan-art');
   assert(receipt.historicalRefusalEvidenceFiles.includes(history));
 });
+
+const essor = key => 'docs/cg/' + key + '-essor-2026-12-14.json';
+
+test('unattempted scenes use their original documentation and cannot be confused with an earlier delivery', () => {
+  const receipt = json(essor('azael-vorn'));
+  const review = json(receipt.reviewFile);
+  const plan = normalizePlan(review, json(review.planFile));
+  assert.equal(validateReview(review, plan).length, 13);
+  const earlier = json(receipt.historicalReceipt.path);
+  assert.deepEqual(earlier.unattemptedSlots.map(s => s.slot), Object.keys(review.slots));
+  assert.deepEqual(earlier.entries.map(e => e.slotNumber), [2, 3]);
+  for (const entry of earlier.entries) {
+    const installed = CG_GALLERY_CATALOG.find(item => item.id === entry.id);
+    assert.equal(installed.imagePath, entry.assets.master.path);
+  }
+  review.historicalReceipt.sha256 = '0'.repeat(64);
+  assert.throws(() => validateReview(review, plan), /Historical receipt changed/);
+});
+
+test('DLC sprites qualify their own character only and cannot replace costume references', () => {
+  const receipt = json(essor('stage-light-mj'));
+  const review = json(receipt.reviewFile);
+  const plan = normalizePlan(review, json(review.planFile));
+  assert.equal(validateReview(review, plan).length, 14);
+  assert(!review.slots.CG03);
+  const other = json(essor('sio-lume'));
+  const otherPlan = json(other.planFile);
+  plan.referencePath = 'public' + otherPlan.sourcePath;
+  plan.referenceSha256 = otherPlan.sourceSha256;
+  assert.throws(() => validateReview(review, plan), /Missing inspected project reference/);
+});
+
+test('each new portrait or scene has one independent native PNG and exactly two delivered WebP files', () => {
+  const cases = ['azael-vorn', 'stage-light-mj', 'oryn-pell', 'sio-lume', 'ysolde-quarz',
+    'bramm-treize', 'cael-rhizome', 'mousse-noeud', 'elise-varenne', 'tomas-grey'];
+  const seen = new Set();
+  for (const key of cases) {
+    const receipt = json(essor(key));
+    const review = json(receipt.reviewFile);
+    const plan = normalizePlan(review, json(receipt.planFile));
+    const slots = validateReview(review, plan);
+    const dlc = plan.manifestContext.path.match(/^DLC\/[^/]+/)?.[0];
+    const count = key === 'azael-vorn' ? 13 : key === 'stage-light-mj' ? 14 : 1;
+    assert.equal(slots.length, count);
+    assert.equal(receipt.entries.length, count);
+    assert.equal(receipt.reviewSha256, digest(receipt.reviewFile));
+    for (const [i, entry] of receipt.entries.entries()) {
+      const slot = slots[i].slot;
+      assert.equal(entry.slotNumber, slots[i].slotNumber);
+      if (count === 1) assert.equal(slot, 'CG01');
+      assert.equal(receipt.promptSha256[slot], digest(entry.promptFile));
+      assert.equal(entry.assets.source.sha256, review.slots[slot].nativeSha256);
+      assert.equal(entry.visualReview.canonicalFidelityApproved, false);
+      const scene = CG_GALLERY_CATALOG.find(item => item.id === entry.id);
+      assert.equal(scene.unlock.heroId, receipt.characterId);
+      assert.equal(scene.unlock.type, 'heroOwned');
+      const versions = resolveCgVersions(scene, { unlockedHeroes: [receipt.characterId] });
+      const original = versions.find(version => version.revisionId === 'catalog-original');
+      for (const [kind, field] of [['source', 'sourcePath'], ['master', 'imagePath'], ['thumbnail', 'thumbnailPath']]) {
+        const asset = entry.assets[kind];
+        assert.equal(original[field], asset.path);
+        assert.equal(digest('public' + asset.path), asset.sha256);
+        if (dlc) assert.equal(digest(dlc + '/assets' + asset.path), asset.sha256);
+        assert(!seen.has(asset.sha256));
+        seen.add(asset.sha256);
+      }
+    }
+  }
+  assert.equal(seen.size, 35 * 3);
+});

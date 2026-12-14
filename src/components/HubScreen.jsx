@@ -10656,6 +10656,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
           <Suspense fallback={<p role="status">{lang === 'fr' ? 'Chargement du mode...' : 'Loading mode...'}</p>}>
           <CustomBattleMode
             lang={lang}
+            activityProgress={activityProgress}
             playerProfile={playerProfile}
             heroes={HEROES_DB}
             unlockedHeroes={unlockedHeroes}

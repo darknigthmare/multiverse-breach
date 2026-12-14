@@ -7,6 +7,7 @@ import CustomBattleMode from '../../src/components/CustomBattleMode.jsx';
 import GameSystemMenu from '../../src/components/GameSystemMenu.jsx';
 import { GameDisplayPreferencesSync } from '../../src/components/GameDisplaySettings.jsx';
 import { buildCustomEnemyCatalog } from '../../src/game/customBattle.js';
+import { recordCustomBattleResult } from '../../src/game/customBattleHistory.js';
 import '../../src/index.css';
 import './customBattleLobbyHarness.css';
 
@@ -30,6 +31,7 @@ export function Fixture() {
   const [exitRequest, setExitRequest] = useState(0);
   const [mounted, setMounted] = useState(true);
   const [paused, setPaused] = useState(false);
+  const [activityProgress, setActivityProgress] = useState({});
   useEffect(() => { window.__customLobbyQA.collection = collection; }, [collection]);
   return <>
     <GameDisplayPreferencesSync />
@@ -37,9 +39,12 @@ export function Fixture() {
     <main className="custom-lobby-fixture">
       {mounted && <CustomBattleMode lang={lang} heroes={heroes} unlockedHeroes={unlockedHeroes} activeTeam={activeTeam}
         portalCollection={collection} setPortalCollection={setCollection} dedicatedSession sessionExitRequest={exitRequest}
-        sessionPaused={paused}
+        sessionPaused={paused} activityProgress={activityProgress}
         onSessionStart={() => { window.__customLobbyQA.starts += 1; }}
-        onSessionEnd={report => { window.__customLobbyQA.reports.push(report); }} />}
+        onSessionEnd={report => {
+          window.__customLobbyQA.reports.push(report);
+          setActivityProgress(previous => recordCustomBattleResult(previous, report));
+        }} />}
       <details className="custom-lobby-qa-controls"><summary>QA controls</summary>
         <button type="button" onClick={() => {
           setPaused(value => !value);

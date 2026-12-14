@@ -26,11 +26,18 @@ BIBLE = "docs/cg/roster-fidelity-bible-2026-10-18.json"
 BATCH = "docs/cg/roster-global-batch-wave11-2026-10-26.json"
 # Curate by stable character and slot IDs. Paths, artwork types and hashes
 # come from the selected gallery versions, never from scanning a folder.
+FIRST_PORTRAITS = (
+    "oryn_pell", "sio_lume", "ysolde_quarz", "bramm_treize",
+    "cael_rhizome", "mousse_noeud", "elise_varenne", "tomas_grey",
+)
 GALLERY = {
+    "azael_vorn": range(1, 16),
+    "stage_light_mj": range(1, 16),
     "korr_venn": range(1, 16),
     "brokk_embervein": range(1, 16),
     "ixo_9": range(1, 16),
-    "mj_performer": (13,),  # Only the new costume from the musical DLC.
+    "mj_performer": (13,),  # Only the costume from the musical DLC.
+    **{hero: (1,) for hero in FIRST_PORTRAITS},
 }
 
 # Short French titles for briefs written in English.
@@ -58,16 +65,29 @@ def gallery_title(profile, number, slot):
         return BROKK_TITLES[number - 1]
     if profile["characterId"] == "mj_performer":
         return "La tenue de Rhythm Guard"
+    if profile["characterId"] == "azael_vorn" and number in (2, 3):
+        return {2: "La lanterne aux braises", 3: "Le marché des contrats ardents"}[number]
+    if profile["characterId"] == "stage_light_mj" and number == 3:
+        return "L’atelier des projecteurs"
     return profile["cgRequirements"]["themes"][slot]["themeBrief"]
 
 
 def delivery(hero, number):
-    # 7 earlier Ixo images, 13 in the first continuation, then 26 additions.
+    # Preserve the prior deliveries. Do not count older images from the
+    # newly completed series as new illustrations.
+    if hero in FIRST_PORTRAITS and number == 1:
+        return "new"
+    if hero == "azael_vorn":
+        return "early" if number in (2, 3) else "new"
+    if hero == "stage_light_mj":
+        return "early" if number == 3 else "new"
     if hero == "ixo_9":
-        return "early" if number <= 7 else "previous"
+        return "early" if number <= 7 else "first"
     if hero == "brokk_embervein" and number <= 5:
-        return "previous"
-    return "new"
+        return "first"
+    if hero in ("korr_venn", "brokk_embervein", "mj_performer"):
+        return "second"
+    raise ValueError(f"Lot non attribué à {hero}, CG{number:02}")
 
 
 QUEUE = {
@@ -235,16 +255,19 @@ def load_report(report, selection=GALLERY):
     originals = {
         "available": sum(c in "ACD" for line in original.values() for c in line),
         "applicable": sum(c != "N" for line in original.values() for c in line),
+        "subjectsIllustrated": sum(any(c in "ACD" for c in line) for line in original.values()),
         "subjectsComplete": sum(not any(c in "BPRF" for c in line) for line in original.values()),
         "unproduced": sum(c in "BPRF" for line in original.values() for c in line),
-        "readyForGeneration": sum(line.count("P") for line in original.values()),
+        "readyForGeneration": sum(line.count("P") for hero, line in original.items()
+                                  if hero not in refs["missing"]),
     }
-    require(all(report["originals"].get(key, value) == value for key, value in originals.items()),
+    require(all(report["originals"][key] == value for key, value in originals.items()),
             "Nombre d’illustrations originales incohérent")
     pictures.sort(key=lambda p: (tuple(selection).index(p[0]), p[1]))
     data = dict(t=totals, slots=slots, counts=[report["bySlot"][s] for s in slots],
                 rows=rows, na=notes, q=[QUALIFICATION[k] for k in keys], summary=summary,
-                art=pictures, originalRefs=report["originalReferences"], originals=originals)
+                art=pictures, portraitIds=[hero for hero in FIRST_PORTRAITS if hero in selection],
+                originalRefs=report["originalReferences"], originals=originals)
     return data, media
 
 
@@ -438,7 +461,17 @@ i.R{background:#d6dbd6}
 .tiles button:focus-visible{outline-offset:-2px}
 .tiles .N small{line-height:1.28}
 #zoom .image{min-height:60px}
-#zoom img{object-fit:contain}
+#zoom img{object-fit:contain;touch-action:pan-y pinch-zoom}
+.tag.latest {background:#fde5ba;color:#68400d}
+.rank {display:inline-block;min-width:2em;font:600 13px ui-monospace,monospace;color:var(--teal)}
+.ready .name{flex:1}
+.ready .aux{text-align:right}
+.ready .aux .bar{width:100%;margin:5px 0}
+.ready button:hover,.box button[data-nearest]:hover{color:var(--teal)}
+.ready button[data-nearest]{justify-content:center;font-weight:600;color:var(--teal)}
+.ready .rank-links{display:flex;flex-wrap:wrap;gap:7px 20px;align-items:center}
+.ready .rank-links button{width:auto;border:0;padding:6px 0}
+.tiles button .recent{color:#774809}
 .people-aux{display:flex;flex-wrap:wrap;gap:6px 14px}
 .work-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(25rem,100%),1fr));gap:14px}
 .work-grid .box {margin:0}
@@ -447,21 +480,32 @@ i.R{background:#d6dbd6}
 .work-grid .box small {display:block;font-weight:400;margin-top:2px}
 .work-grid .intro{margin:6px 0 16px}
 .work-grid .box button:last-child {padding-bottom:3px}
-.ready {margin-top:18px}
+.ready {margin-top:18px;scroll-margin-top:68px}
 .ready .name {min-width:0}
 .ready .name strong {white-space:normal}
 .ready .name small {display:block}
 .ready .aux {flex-shrink:0}
 .queue-note{font-size:14px;line-height:1.45;color:#30584f;padding:12px 15px;margin-top:15px;border-left:3px solid var(--teal);background:#edf4ee}
-.groups {display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:17px 0 24px}
+.groups {display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:9px 0}
+.groups + .groups {margin-bottom:22px}
+.groups .group-title{font-size:13px;color:var(--muted);width:90px}
+.groups .pill{padding:8px 11px}
 .groups .pill[aria-pressed=true]{background:#154945;border-color:#154945;color:white}
 .gallery img{box-shadow:0 2px 5px #09272017}
+.gallery.portraits{grid-template-columns:repeat(4,minmax(0,1fr))}
+.portraits article button{width:100%}
+.portraits article .link{display:block;font-size:13px}
+@media(max-width:860px){.gallery.portraits{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gallery .code .recent {margin-left:8px;font-size:11px;letter-spacing:.05em;background:#fde5ba;color:#68400d;padding:2px 6px;border-radius:3px}
 @media(max-width:710px){
  nav .wrap{gap:4px}
  nav button{font-size:clamp(11px,2.8vw,14px)}
  nav .aux{display:none}
  .groups .pill{padding:8px;font-size:12px}
+ .groups .group-title{width:100%}
+ .ready .rank{font-size:11px;min-width:1.6em}
+ .ready button{gap:9px}
+ .ready .aux small{font-size:11px}
  .ready .aux{font-size:12px}
  .work-grid .count {font-size:26px}
  .gallery .code .recent{font-size:10px}
@@ -494,7 +538,7 @@ i.R{background:#d6dbd6}
 'use strict';
 const $ = s => document.querySelector(s);
 const main = $('#main'), profile = $('#profile'), zoom = $('#zoom');
-const {t, counts, slots, rows, na, q, art, summary: b, originalRefs, originals} = JSON.parse($('#dataset').textContent);
+const {t, counts, slots, rows, na, q, art, portraitIds, summary: b, originalRefs, originals} = JSON.parse($('#dataset').textContent);
 const names = [
   'Portrait en pied', 'Équipement emblématique', 'Décor', 'Scène d’univers', 'Scène d’action',
   'Entrée en scène', 'Victoire', 'Défaite', 'Plage en famille', 'Tenue de service', 'Scène comique',
@@ -528,30 +572,39 @@ const hasGap = code => 'BPRF'.includes(code);
 const people = rows.map(([id,name,u,c,qa,oc,approved,inspected]) => {
   const done = Array.from(c).filter(published).length, total = c.replaceAll('N','').length;
   const todo = total - done;
+  const verified = oc && !originalRefs.missing.includes(id);
   return {
-    id, name, u, c, qa, oc, approved, inspected, total, done, todo, text:norm([name,u,id].join(' ')),
+    id, name, u, c, qa, oc, approved, inspected, verified, total, done, todo, text:norm([name,u,id].join(' ')),
     kind:done===total ? 1 : done ? 2 : 3, fresh:art.some(x => x[0]===id),
-    ocReady:oc && c.includes('P'), ocMissing:oc && todo>0, ocComplete:oc && !todo,
-    last:todo===1, few:todo>=2 && todo<=5, missing:todo>0, verified:oc && !originalRefs.missing.includes(id)
+    latest:art.some(x => x[0]===id && x[4]==='new'), portrait:portraitIds.includes(id),
+    ocIllustrated:oc && done>0,
+    ocReady:verified && c.includes('P'), ocMissing:oc && todo>0, ocComplete:oc && !todo,
+    last:todo===1, few:todo>=2 && todo<=5, missing:todo>0,
+    allReady:todo>0 && !/[BRF]/.test(c)
   };
 });
-people.sort((a,b) => b.fresh-a.fresh || b.done/b.total-a.done/a.total || byName(a,b));
+// Compare exact coverage before rounding for display. N/A slots do not count.
+const byCoverage = (a,b) => b.done*a.total-a.done*b.total || a.todo-b.todo || byName(a,b);
+people.sort((a,b) => b.latest-a.latest || b.fresh-a.fresh || byCoverage(a,b));
 const get = id => people.find(r => r.id===id);
 const totalOf = k => people.reduce((total,r) => total + r.c.split(k).length - 1, 0);
 const cast = [...new Set(art.map(item=>item[0]))];
+const series = cast.filter(id=>!portraitIds.includes(id))
+  .map(id=>[id,get(id).name,art.filter(row=>row[0]===id).length]);
+if (portraitIds.length) series.push(['portraits','Premiers portraits',portraitIds.length]);
 const lots = [
   ['all', 'Toutes', art.length],
-  ...cast.map(id=>[id,id==='mj_performer'?'DLC musical':get(id).name,art.filter(row=>row[0]===id).length]),
-  ...[['new','Dernier lot'],['previous','Lot précédent'],['early','Antérieures']]
+  ...[['new','Dernier lot'],['second','Lot 2'],['first','Lot 1'],['early','Antérieures']]
     .map(([key,label])=>[key,label,art.filter(row=>row[4]===key).length])
 ].filter(([, , count])=>count>0);
 const statuses = ['Tous les dossiers','Séries complètes','Séries partielles','Sans illustration'];
 const volumes = [t.subjects,t.subjectsComplete,t.subjectsPartial,t.subjectsUnstarted];
 const criteria = {
-  '':'Toute la production', fresh:'Fiches de la galerie', oc:'Créations du projet',
+  '':'Toute la production', latest:'Dernier lot', fresh:'Fiches de la galerie', oc:'Créations du projet',
+  portrait:'Premiers portraits', ocIllustrated:'Originaux illustrés',
   ocReady:'Originaux prêts à illustrer', ocMissing:'Originaux à terminer', ocComplete:'Séries originales complètes',
   verified:'Référence originale vérifiée', inspected:'Référence externe examinée', approved:'Fidélité 1:1 certifiée',
-  missing:'Séries à terminer',
+  missing:'Séries à terminer', allReady:'Tous les briefs restants prêts',
   last:'Une seule CG restante', few:'Deux à cinq CG restantes', N:'Avec N/A', P:'Prêtes à produire',
   B:'Brief à préciser', R:'Référence à qualifier', F:'Production refusée', C:'Correction refusée', D:'Corrections demandées'
 };
@@ -574,9 +627,9 @@ $('#summary').innerHTML = `<div class="figure">
   <small>sur ${n(t.applicable)} emplacements applicables</small></div>
 </div>${bar(t.available,t.applicable)}
 <div class="line"><strong>${n(t.unproduced)} à produire</strong><small>${t.notApplicable} non applicables (N/A)</small></div>`;
-const covers = [['ixo_9',14], ['brokk_embervein',4], ['korr_venn',0]];
+const covers = [['ixo_9',14], ['azael_vorn',0], ['stage_light_mj',0]];
 $('.cover').innerHTML = covers.map(([id,i]) => {
-  const piece = art.find(a => a[0]===id && a[1]===i) || art[0];
+  const piece = art.find(a => a[0]===id && a[1]===i) || art.find(a=>a[0]==='brokk_embervein' && a[1]===4) || art[0];
   return `<img src="images/${piece[2]}" alt="">`;
 }).join('') + `<span>Voir les ${art.length} illustrations &nbsp; ${arrow}</span>`;
 
@@ -587,7 +640,7 @@ $('#method').innerHTML = `<p>La Bible de fidélité, le plan de production et le
 <p>Cet instantané embarque les données de suivi et les ${art.length} images des séries sélectionnées. Conserve le dossier images à côté du fichier index.html.</p>`;
 
 function showPeople() {
-  main.innerHTML = `<div class="line"><h2>Répertoire</h2><small>Progression par personnage</small></div>
+  main.innerHTML = `<div class="line"><h2 id="result-name">Répertoire</h2><small>Progression par personnage</small></div>
   <div class="filters">${statuses.map((s,i) => `<button data-kind="${i}"><span>${s}</span>
     <span class="line"><span class="serif">${n(volumes[i])}</span>
     <small>${i ? pct(volumes[i],t.subjects) : n(t.universes)+' univers'}</small></span></button>`).join('')}</div>
@@ -606,11 +659,12 @@ function showPeople() {
     <select id="sort" aria-label="Trier les personnages">
       <option value="">Nouveautés d’abord</option><option value="name">Nom de A à Z</option>
       <option value="u">Univers de A à Z</option><option value="done">Plus forte couverture</option>
-      <option value="few">Plus proches de la fin</option><option value="todo">Plus de travail restant</option>
+      <option value="few">Moins de CG restantes</option><option value="todo">Plus de travail restant</option>
     </select>
   </div>
   <p id="condition"></p><div class="line report"><span id="match" role="status"></span>
-    <div class="people-aux"><button data-view="work" class="link">Listes à terminer</button>
+    <div class="people-aux"><button data-nearest class="link">Les plus proches de 100 %</button>
+    <button class="link" data-view="work" hidden>Étapes restantes</button>
     <button class="link" data-reset>Réinitialiser</button></div></div>
   <div id="results"></div>`;
   $('#filter').value = filter;
@@ -628,13 +682,17 @@ function matches(r) {
   return filter.length===1 ? r.c.includes(filter) : r[filter];
 }
 function progressOrder(a,b) {
-  if (order==='done') return b.done/b.total-a.done/a.total || byName(a,b);
+  if (order==='done') return byCoverage(a,b);
   if (order==='few') return (a.todo || Infinity)-(b.todo || Infinity) || byName(a,b);
   if (order==='todo') return b.todo-a.todo || byName(a,b);
   if (order==='u') return a.u.localeCompare(b.u,'fr') || byName(a,b);
   return byName(a,b);
 }
 function results() {
+  const ranked = kind===2 && order==='done';
+  $('#result-name').textContent = ranked ? 'Séries les plus proches de 100 %' : 'Répertoire';
+  $('.people-aux [data-nearest]').hidden = ranked;
+  $('.people-aux [data-view]').hidden = !ranked;
   document.querySelectorAll('[data-kind]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.kind===kind));
   const words = norm(term).split(' ');
   const list = people.filter(r=>matches(r) && words.every(w=>r.text.includes(w)));
@@ -645,7 +703,7 @@ function results() {
     : filter.startsWith('q') ? 'Fidélité · '+caption
     : filter ? caption+' · Les chiffres couvrent la totalité des fiches retenues.' : '';
   $('#match').textContent = list.length
-    ? `${n(list.length)} ${list.length===1?'fiche':'fiches'} · ${n(done)} / ${n(total)} CG (${pct(done,total,3)}) · ${n(total-done)} à produire · ${n(list.length*slots.length-total)} N/A`
+    ? `${n(list.length)} ${list.length===1?'fiche':'fiches'} · ${n(done)} / ${n(total)} CG (${pct(done,total,3)}) · ${n(total-done)} à produire · ${n(list.length*slots.length-total)} N/A`
     : 'Aucun personnage trouvé.';
   const pages = Math.ceil(list.length/size);
   page = Math.min(page,Math.max(0,pages-1));
@@ -658,8 +716,9 @@ function results() {
   $('#results').innerHTML = `<div class="panel">
     <div class="cols"><span>Personnage</span><span>Univers</span><span>CG01 – CG15</span>
       <span class="end">Livrées</span><span class="end">Couverture</span></div>
-    ${list.slice(page*size,(page+1)*size).map(r => `<button class="row" data-profile="${h(r.id)}">
-      <span><strong>${h(r.name)}</strong> ${r.fresh?'<small class="tag">Galerie</small>':''}</span>
+    ${list.slice(page*size,(page+1)*size).map((r,i) => `<button class="row" data-profile="${h(r.id)}">
+      <span>${ranked?`<span class="rank">${page*size+i+1}</span>`:''}<strong>${h(r.name)}</strong>
+      ${r.latest?'<small class="tag latest">Dernier lot</small>':r.fresh?'<small class="tag">Galerie</small>':''}</span>
       <span class="muted">${h(r.u)}</span>
       <span class="matrix" aria-hidden="true">${Array.from(r.c,(c,i)=>`<i class="${c}" title="${slots[i]} · ${names[i]} · ${labels[c]}"></i>`).join('')}</span>
       <span class="end">${r.done}/${r.total}</span><span class="end">${pct(r.done,r.total,r.done===r.total||!r.done?0:1)}</span>
@@ -689,7 +748,7 @@ function openProfile(id) {
     <div class="tiles">${Array.from(r.c,(c,i)=>{
       const idx = art.findIndex(([id,num])=>id===r.id && num===i);
       const tag = idx>=0?'button':'div';
-      const action = idx>=0 ? 'Voir l’image '+arrow : labels[c];
+      const action = idx>=0 ? (art[idx][4]==='new'?'<span class="recent">Dernier lot</span> · ':'')+'Voir l’image '+arrow : labels[c];
       return `<${tag} class="${c}" ${idx>=0?'data-art="'+idx+'"':''}>
         <span class="code">${slots[i]}</span><strong>${idx>=0?titles[idx]:names[i]}</strong>
         <small>${action}${c==='N'?' · '+h(na[r.id+':'+slots[i]]):''}</small></${tag}>`;
@@ -698,8 +757,21 @@ function openProfile(id) {
   profile.scrollTop = 0;
 }
 
+function taskCounts(r) {
+  const terms = {
+    P:['CG prête à produire','CG prêtes à produire'],
+    B:['CG à préciser','CG à préciser'],
+    R:['CG en attente de référence','CG en attente de référence'],
+    F:['CG refusée','CG refusées']
+  };
+  return Object.entries(terms).flatMap(([code,labels])=>{
+    const count = r.c.split(code).length-1;
+    return count ? [count+' '+labels[count===1?0:1]] : [];
+  });
+}
 function showWork() {
-  const near = people.filter(r=>r.kind===2).sort((a,b)=>a.todo-b.todo || byName(a,b));
+  const near = people.filter(r=>r.kind===2).sort(byCoverage);
+  const nearReady = near.filter(r=>r.allReady);
   const ready = totalOf('P');
   main.innerHTML = `<h2>${n(t.unproduced)} illustrations à produire</h2>
     <p class="intro">Les étapes ci-dessous répartissent les images manquantes. Un personnage peut apparaître dans plusieurs listes.</p>
@@ -724,15 +796,22 @@ function showWork() {
         <p class="queue-note">${n(ready)} images ont un brief prêt pour la production. Les images déjà livrées qui nécessitent une correction sont suivies séparément dans « Fidélité ».</p>
       </section>
     </div>
-    <section class="box ready"><h3>Les séries les plus proches de la fin</h3>
-    <p class="intro">${near.length ? 'Ces fiches sont classées par nombre d’images manquantes. Sélectionne un personnage pour examiner ses thèmes et les étapes de production.' : 'Aucune série en cours.'}</p>
-    ${near.slice(0,12).map(r=>{
+    <section class="box ready"><h3>Séries les plus proches de 100 %</h3>
+    <p class="intro">${near.length ? 'Les séries partielles sont classées par part des illustrations livrées, hors N/A. Chaque fiche indique les thèmes et les étapes qui restent.' : 'Aucune série en cours.'}</p>
+    <div class="rank-links">
+      ${near.length>12?`<button data-nearest>Voir les ${n(near.length)} séries partielles ${arrow}</button>`:''}
+      ${nearReady.length?`<button data-nearest="ready">Tous les briefs restants prêts · ${n(nearReady.length)} ${arrow}</button>`:''}
+    </div>
+    ${near.slice(0,12).map((r,i)=>{
       const tasks = r.todo<=5 ? Array.from(r.c,(c,i)=>hasGap(c)?slots[i]+' · '+labels[c]:null).filter(Boolean)
-        : ['P','B','R','F'].map(c=>[c,r.c.split(c).length-1]).filter(([,n])=>n).map(([c,n])=>n+' × '+labels[c]);
-      return `<button data-profile="${h(r.id)}"><span class="name"><strong>${h(r.name)}</strong>
-        <small>${h(r.u)} · ${tasks.join(' / ')}</small></span><strong class="aux">${r.done}/${r.total} ${arrow}</strong></button>`;
+        : taskCounts(r);
+      return `<button data-profile="${h(r.id)}"><span class="rank">${i+1}</span>
+        <span class="name"><strong>${h(r.name)}</strong>
+        <small>${h(r.u)} · ${tasks.join(' / ')}</small></span>
+        <span class="aux"><strong>${r.done}/${r.total} · ${pct(r.done,r.total)} ${arrow}</strong>
+        ${bar(r.done,r.total)}<small>${n(r.todo)} à produire</small></span></button>`;
     }).join('')}
-    ${near.length>12?'<button data-filter="missing">Afficher toutes les fiches à terminer</button>':''}</section>`;
+    </section>`;
 }
 function showThemes() {
   main.innerHTML = `<h2>Les ${slots.length} thèmes CG</h2>
@@ -766,6 +845,8 @@ function showQuality() {
     <p class="intro">Le contrôle rapproche les références d’identité examinées, les fichiers locaux et leurs empreintes.</p>
     <button data-filter="verified">Personnages avec une référence interne vérifiée
       <strong>${originalRefs.verified} / ${originalRefs.subjects} · ${pct(originalRefs.verified,originalRefs.subjects,2)} ${arrow}</strong></button>
+    <button data-filter="ocIllustrated">Personnages avec au moins une illustration
+      <strong>${n(originals.subjectsIllustrated)} / ${n(originalRefs.subjects)} · ${pct(originals.subjectsIllustrated,originalRefs.subjects,2)} ${arrow}</strong></button>
     <button data-filter="ocComplete">Séries complètes
       <strong>${n(originals.subjectsComplete)} / ${n(originalRefs.subjects)} · ${pct(originals.subjectsComplete,originalRefs.subjects,2)} ${arrow}</strong></button>
     <button data-filter="oc">Illustrations disponibles
@@ -788,28 +869,44 @@ function showQuality() {
       : '').join('')).join('')}</section>`;
 }
 
+function galleryCard(index) {
+  const [id,slot,file,,lot,title] = art[index];
+  const r = get(id);
+  const card = `<button data-art="${index}">
+    <img loading="lazy" src="images/${file}" alt="${h(r.name)} · ${h(title)}" width="1536" height="2048">
+    <span class="code">${slots[slot]}${lot==='new'?'<span class="recent">Dernier lot</span>':''}</span>
+    <strong>${h(r.portrait?r.name:title)}</strong><small>${h(r.portrait?title:titles[index])}</small></button>`;
+  if (!r.portrait) return card;
+  return `<article>${card}<small>${h(r.u)}</small>
+    <button class="link" data-profile="${h(id)}" aria-label="Fiche de ${h(r.name)}">
+      Fiche · ${r.done}/${r.total} ${arrow}</button></article>`;
+}
 function showArt() {
-  const visible = art.map((_,i)=>i).filter(i=>cohort==='all' || art[i][0]===cohort || art[i][4]===cohort);
-  const full = cast.filter(id=>art.filter(row=>row[0]===id).length===slots.length);
-  const costume = cast.includes('mj_performer') ? ' La CG13 du DLC musical présente une tenue iconique.' : '';
+  const visible = art.map((_,i)=>i).filter(i=>cohort==='all' || art[i][0]===cohort
+    || art[i][4]===cohort || (cohort==='portraits' && portraitIds.includes(art[i][0])));
+  const portraits = visible.filter(i=>portraitIds.includes(art[i][0]));
+  const standalone = cast.filter(id=>!portraitIds.includes(id) && visible.some(i=>art[i][0]===id));
+  const amount = art.filter(row=>row[4]==='new').length;
+  const included = series.filter(([id, , total])=>id!=='portraits' && total===slots.length).length;
+  const first = portraitIds.length ? `, ${portraitIds.length} premiers portraits` : '';
+  const costume = cast.includes('mj_performer') ? ' et la CG13 de King of Pop Avatar' : '';
+  const selector = (title,items) => `<div class="groups" role="group" aria-label="${title}">
+    <span class="group-title">${title}</span>
+    ${items.map(([key,label,total])=>`<button class="pill" data-group="${h(key)}" aria-pressed="${key===cohort}">${h(label)} · ${total}</button>`).join('')}
+  </div>`;
   main.innerHTML = `<h2>Galerie des illustrations</h2>
-  <p class="intro">${full.map(id=>h(get(id).name)).join(' · ')} — ${slots.length} images par série.${costume} Choisis un lot ou un personnage, puis ouvre une illustration pour naviguer avec les flèches.</p>
-  <div class="groups" role="group" aria-label="Livraison">
-    ${lots.map(([key,title,total])=>`<button class="pill" data-group="${h(key)}" aria-pressed="${key===cohort}">${h(title)} · ${total}</button>`).join('')}
-  </div>` + [...new Set(visible.map(i=>art[i][0]))].map(id=>{
+  <p class="intro">${included} séries de ${slots.length} images${first}${costume}. ${amount?`Le dernier lot apporte ${amount} illustrations. `:''}Choisis un lot ou une série, puis ouvre une image pour la voir en grand.</p>
+  ${selector('Livraison',lots)}${selector('Série',series)}` + standalone.map(id=>{
     const r = get(id);
     const group = visible.filter(i=>art[i][0]===id);
     return `<div class="line"><div><h3>${h(r.name)}</h3>
       <small>${h(r.u)} · ${group.length} ${group.length===1?"image":"images"} dans cette sélection</small></div>
       <button class="pill" data-profile="${h(id)}">Fiche · ${r.done}/${r.total} ${arrow}</button></div>
-      <div class="gallery">${group.map(index=>{
-        const [,i,file,,groupName] = art[index];
-        return `<button data-art="${index}">
-          <img loading="lazy" src="images/${file}" alt="${h(r.name)} · ${h(art[index][5])}" width="1536" height="2048">
-          <span class="code">${slots[i]}${groupName==='new'?'<span class="recent">Dernier lot</span>':''}</span>
-          <strong>${h(art[index][5])}</strong><small>${titles[index]}</small></button>`;
-      }).join('')}</div>`;
-  }).join('');
+      <div class="gallery">${group.map(galleryCard).join('')}</div>`;
+  }).join('') + (portraits.length ? `<div class="line">
+    <div><h3>Premiers portraits</h3><small>${portraits.length} personnages · ${new Set(portraits.map(i=>get(art[i][0]).u)).size} univers</small></div>
+    <button class="pill" data-filter="portrait">Voir les fiches ${arrow}</button></div>
+    <div class="gallery portraits">${portraits.map(galleryCard).join('')}</div>` : '');
 }
 function openArt(index) {
   current = (index+viewer.length)%viewer.length;
@@ -849,6 +946,14 @@ document.addEventListener('click',event=>{
     return openArt(viewer.indexOf(+d.art));
   }
   if ('profile' in d) return openProfile(d.profile);
+  if ('nearest' in d) {
+    reset();
+    mode = 'people';
+    kind = 2;
+    filter = d.nearest==='ready' ? 'allReady' : '';
+    order = 'done';
+    return render();
+  }
   if ('group' in d) {
     cohort = d.group;
     showArt();
@@ -886,6 +991,23 @@ zoom.addEventListener('keydown',e=>{
     openArt(current+(e.key==='ArrowLeft'?-1:1));
   }
 });
+// A horizontal swipe on the artwork changes the image. Preserve pinch zoom,
+// vertical scrolling and the link to the original on short taps.
+let swipeStart;
+zoom.addEventListener('touchstart',e=>{
+  swipeStart = e.touches.length===1 && e.target.closest('.image') ? e.touches[0] : null;
+}, {passive:true});
+zoom.addEventListener('touchcancel',()=>{swipeStart=null});
+zoom.addEventListener('touchend',e=>{
+  const start = swipeStart;
+  swipeStart = null;
+  if (!start || e.touches.length || !e.changedTouches.length || viewer.length<2) return;
+  const end = e.changedTouches[0], dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
+  if (Math.abs(dx)>48 && Math.abs(dx)>1.5*Math.abs(dy)) {
+    if (e.cancelable) e.preventDefault();
+    openArt(current+(dx<0?1:-1));
+  }
+}, {passive:false});
 render(false);
 </script>
 </body></html>

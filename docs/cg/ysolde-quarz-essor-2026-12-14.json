@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "ysolde_quarz",
+  "heroId": "ysolde_quarz",
+  "incarnation": "Méridien Creux — Ysolde Quarz, canon original du projet (2026)",
+  "planFile": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "ddb7b7cb946b60c1c130fd2ff04afb53d4bac09275a1cdd8e37e82887b783f61",
+  "reviewFile": "docs/cg/reviews/ysolde-quarz-essor-2026-12-14.json",
+  "reviewSha256": "afc05cb0f0f2256b7d02a694cc0ff3f5c196e2d90136d33f17a24e8665f3de47",
+  "entries": [
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:characterSolo:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Le fil des heures",
+        "en": "Ysolde Quarz — The Thread of Hours"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "In the Meridian rain, Ysolde Quarz adjusts her monocle. Before she can stitch the stolen hour back into place, she has to find where it went.",
+        "fr": "Sous la pluie du Méridien, Ysolde Quarz ajuste son monocle. Il lui faut retrouver l’heure volée au dispensaire avant de pouvoir la recoudre."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cg-bg-meridien-creux-ysolde-quarz-charactersolo",
+      "backgroundDescription": "Des passerelles relient des tours aux dômes vitrés dans les nuages bleu nuit. Le pavage détrempé reflète les lumières de la rue et le bas du manteau. Les éclairages dorés du dispensaire répondent aux reflets turquoise du monocle et du cylindre de verre. Au coin d’un dispensaire du Méridien Creux, sous la pluie. Une horloge cerclée de cuivre surplombe une baie à petits carreaux, un lit et des flacons.",
+      "background": {
+        "background": "Des passerelles relient des tours aux dômes vitrés dans les nuages bleu nuit.",
+        "foreground": "Le pavage détrempé reflète les lumières de la rue et le bas du manteau.",
+        "lighting": "Les éclairages dorés du dispensaire répondent aux reflets turquoise du monocle et du cylindre de verre.",
+        "location": "Au coin d’un dispensaire du Méridien Creux, sous la pluie.",
+        "midground": "Une horloge cerclée de cuivre surplombe une baie à petits carreaux, un lit et des flacons."
+      },
+      "poseId": "ysolde-quarz-essor-2026-12-14-cg01",
+      "poseBrief": "Ysolde pose l’index gauche sur le bord de son monocle et laisse son fil décrire une boucle le long du pan de sa blouse, les pieds décalés sur les pavés.",
+      "themeBrief": "La chirurgienne des horloges",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le chignon blanc, le monocle turquoise, le réservoir dorsal et les revers de la blouse correspondent à la silhouette debout du sprite. Le fil devient très pâle au passage devant le tissu blanc et l’horloge porte des repères évoquant des chiffres romains."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/character-solo-essor-2026-12-14.png",
+          "sha256": "b0ed3832b8561829dfd1d046f69f7eaeabb8cb80b3dc713e06fd249d2bcb242a",
+          "bytes": 3120045,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/character-solo-essor-2026-12-14.webp",
+          "sha256": "79e2a1058ac894a6d945a60cd61266503b9ede2edfd1fe496c2ffbe8e1bebed3",
+          "bytes": 976930,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "84db808222279523771c918bd0893859bd0cd501033411cedd174dc0df80a191",
+          "bytes": 80008,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "b0e4ca7cedeb330dd0b56f12ce6d54490a9170d5c1c52d156fa3f194015d8947"
+  },
+  "deliveredNewSlots": 1
+}

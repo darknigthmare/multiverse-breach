@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "batch": "essor",
+  "planFile": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+  "universeName": "Infernum Nine Pits",
+  "historicalReceipt": {
+    "path": "docs/cg/azael-vorn-wave11-2026-10-26.json",
+    "sha256": "32aded025e6d758e9ef91bf178318d8a350d3f88dfd5aee7ada874369430b904"
+  },
+  "slots": {
+    "CG01": {
+      "background": {
+        "background": "Des viaducs se croisent devant la tour du gouffre couronnée d’un cercle écarlate.",
+        "foreground": "Le dallage de basalte est découpé de fissures rougeoyantes sous les bottes.",
+        "lighting": "Une lumière ambrée souligne les épaulières et les arêtes des cornes, au-dessus du rouge des coulées.",
+        "location": "Passerelle haute du troisième gouffre d’Infernum.",
+        "midground": "Deux lanternes de tailles différentes éclairent le long manteau bordeaux, entre les grandes chaînes du pont."
+      },
+      "nativeSha256": "072f676e14c8f7354fa1517b7a31dd8ed30865ebe6fc19f7059d370d5b1cfe28",
+      "note": "La silhouette entière, les deux cornes, le col et les épaulières asymétriques suivent le portrait V2. Les attaches des lanternes et les découpes du manteau sont réinterprétées.",
+      "poseBrief": "Azael regarde vers la droite de l’image, les mains ouvertes le long du corps et les bottes griffues écartées sur le pont.",
+      "summary": {
+        "en": "Beneath the towers of Infernum, Azael turns his back on the trade in transgressions. Two small lanterns of different sizes hang from his belts.",
+        "fr": "Sous les tours d’Infernum, Azael tourne le dos au commerce des fautes. Deux petites lanternes de tailles différentes pendent à ses ceintures."
+      },
+      "title": {
+        "en": "The Defector of the Third Pit",
+        "fr": "Le transfuge du troisième gouffre"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/01-characterSolo.txt",
+      "promptSha256": "f74ed06ac238e01a4af8ca224e5aeb0d6f8c896f74b64aca5df2ca3f8d811415"
+    },
+    "CG04": {
+      "background": {
+        "background": "Des coulées incandescentes descendent des terrasses de la citadelle au sommet cerclé d’or.",
+        "foreground": "Un parchemin déroulé et des piles de jetons dorés occupent le comptoir luisant.",
+        "lighting": "Le contrejour rouge borde le profil et les reflets des lanternes courent le long du plateau noir.",
+        "location": "Échoppe du Marché des Contrats Brûlants suspendue au bord du gouffre.",
+        "midground": "Une balance à plateaux inégaux se découpe entre deux lourdes chaînes sous la tenture rouge."
+      },
+      "nativeSha256": "f5b47d4c973759dd32454929d6eb2c5accfc9d0c235732aad11a8e36f6fb0eaa",
+      "note": "Les deux gestes se distinguent sur le comptoir, avec la grande balance inclinée au second plan. La longue traîne effleure le bord gauche et les deux petites lanternes de ceinture restent lisibles parmi celles de l’étal.",
+      "poseBrief": "Azael se penche en avant, les pieds décalés, et bloque le rouleau de deux doigts pendant que l’autre main repousse les jetons.",
+      "summary": {
+        "en": "At the Market of Burning Contracts, Azael pushes the payment away and holds on to the scroll. No one will buy this regret today.",
+        "fr": "Au Marché des Contrats Brûlants, Azael repousse la mise et retient le parchemin. Personne n’achètera ce regret aujourd’hui."
+      },
+      "title": {
+        "en": "The Price of Regret",
+        "fr": "Le prix du regret"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/04-coherentScene.txt",
+      "promptSha256": "f6a549fe6c00a4757515e6dcbc711f284d94cae98034d57f17171e6b2b5991ea"
+    },
+    "CG05": {
+      "background": {
+        "background": "Les arcades s’étagent jusqu’à trois tours aux cercles incandescents sous un ciel pourpre.",
+        "foreground": "Une vague de lignes rouges vient buter contre le bord sombre et fissuré d’une dalle en croissant.",
+        "lighting": "Les fissures orange éclairent le dessous des bottes et soulignent les bords du basalte.",
+        "location": "Gouffre des Auditeurs dans une épreuve du Nexus.",
+        "midground": "Les pans du manteau s’écartent au-dessus du quadrillage entre deux lanternes suspendues."
+      },
+      "nativeSha256": "77bc5f54cb5824764fffa245f8715b7d66a6e3230af3b16f9b8c2616cf2fafcd",
+      "note": "Les mains ouvertes, les deux lanternes de ceinture et les pointes du manteau restent visibles. Les trois registres prévus au loin ne se distinguent pas parmi les tours.",
+      "poseBrief": "De face, Azael prend un appui large vers la gauche de l’image et projette ses deux paumes en avant au-dessus de la pierre soulevée.",
+      "summary": {
+        "en": "In the Nexus trial, the Auditors’ floor heaves. A crescent of basalt rises under Azael’s foot and stops the wave.",
+        "fr": "Dans l’épreuve du Nexus, le sol des Auditeurs se cabre. Sous le pas d’Azael, un croissant de basalte arrête la vague."
+      },
+      "title": {
+        "en": "Basalt Skin",
+        "fr": "Peau de basalte"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/05-actionScene.txt",
+      "promptSha256": "a386f0ea6d19fa70a19a4e2ee9b762e5723358f4492dbcbb7e883828d97ba86a"
+    },
+    "CG06": {
+      "background": {
+        "background": "Des passerelles de pierre traversent les hautes voûtes grises à plusieurs niveaux.",
+        "foreground": "Un cercle cuivré marque le dallage noir entre les deux battants ouverts.",
+        "lighting": "Les lueurs orange du seuil et des lanternes découpent la tenue bordeaux devant le gouffre bleuté.",
+        "location": "Vestibule du tribunal du troisième gouffre.",
+        "midground": "Les guichets clos bordent un escalier à gauche, le long d’une chaîne tendue entre les bornes."
+      },
+      "nativeSha256": "136f7c05afdb9f5767f955585a746b82d1385a44a67a31c6fe697b600899824d",
+      "note": "Les deux cornes et les bottes sont dans le cadre, la lanterne est bien dans sa main droite. Les sommets ouvragés des lanternes et leur anse anguleuse diffèrent des arceaux simples du modèle.",
+      "poseBrief": "Azael franchit la marche du pied droit, soulève une lanterne de la main droite et maintient le battant de la main gauche, le visage tourné vers la porte.",
+      "summary": {
+        "en": "The debtors’ windows have already closed. Azael holds the door open and raises his lantern to light the way.",
+        "fr": "Les guichets des débiteurs sont déjà fermés. Azael retient la porte et lève sa lanterne pour éclairer le passage."
+      },
+      "title": {
+        "en": "At the Court Door",
+        "fr": "Le seuil du tribunal"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/06-introPose.txt",
+      "promptSha256": "10ed76e29a3a382fbd52e68637c4686f28cad82c226997578097133f402853a6"
+    },
+    "CG07": {
+      "background": {
+        "background": "Un trône vide domine le parvis entre des tours et des aqueducs perdus dans la fumée.",
+        "foreground": "Les chaînes des anciens péages encadrent le cercle doré tracé dans les dalles.",
+        "lighting": "Les ouvertures dessinent neuf reflets ambrés sur le sol, le plus lumineux à droite.",
+        "location": "Parvis du Trône Rouge, au débouché des neuf issues.",
+        "midground": "Neuf arches incandescentes s’échelonnent sur les degrés d’un vaste escalier."
+      },
+      "nativeSha256": "ff95d55bd20f50c9466673917b8090ed4638bfe9f0c0dcea7d6fb7737c69ff07",
+      "note": "Les neuf ouvertures se comptent bien et celle de droite est la plus vive. Les mains sont dégagées et les épaulières gardent leur asymétrie, même si le haut dossier du trône conserve une teinte rouge au loin.",
+      "poseBrief": "Debout au centre du cercle, jambes écartées, Azael ouvre les bras, paumes vers le ciel, et lève le menton vers l’arche de droite.",
+      "summary": {
+        "en": "The ninth arch lights up below the Red Throne. Azael spreads his arms and lets each traveler choose a path.",
+        "fr": "La neuvième arche s’allume au pied du Trône Rouge. Azael ouvre les bras et laisse à chacun le choix du chemin."
+      },
+      "title": {
+        "en": "Nine Ways Out",
+        "fr": "Les neuf issues"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/07-victoryPose.txt",
+      "promptSha256": "9228918531f2f973f7d70735455832b441a91decc6c1cfe02a3b05d1d8323e5a"
+    },
+    "CG08": {
+      "background": {
+        "background": "Trois tableaux monumentaux perdent leurs lignes lumineuses devant les arcades bleues.",
+        "foreground": "Des rouleaux, des feuilles quadrillées et quelques jetons entourent les dalles disjointes.",
+        "lighting": "Un rayon rase le sommet du pupitre et la flamme orange éclaire les joues et les paumes.",
+        "location": "Salle des trois registres du Gouffre des Auditeurs.",
+        "midground": "Le pupitre couché forme un abri sombre où les pans bordeaux s’étalent au sol."
+      },
+      "nativeSha256": "8a6a80f1d67515b85d83171314ca6c481e99b9ec9ebc088e45a922c9763492ea",
+      "note": "Les deux cornes et les bottes jointes sont dégagées, la petite flamme ressort devant les deux cages presque éteintes à la ceinture. Quelques marques en marge des tableaux et sur les feuilles évoquent des chiffres.",
+      "poseBrief": "Azael se ramasse sous le pupitre, les pieds joints et les genoux relevés, le regard baissé sur la lanterne qu’il entoure de ses mains.",
+      "summary": {
+        "en": "The Auditors’ accounts go dark one line at a time. Sheltering under the overturned lectern, Azael cups the last flame in his hands.",
+        "fr": "Les comptes des Auditeurs s’éteignent ligne après ligne. À l’abri du pupitre renversé, Azael protège la dernière flamme entre ses mains."
+      },
+      "title": {
+        "en": "The Light That Remains",
+        "fr": "Ce qui reste allumé"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/08-defeatPose.txt",
+      "promptSha256": "9b265ab83a5f3a1eb64d35fa947522b2303f3d41da3a8867df37de39d9f80769"
+    },
+    "CG09": {
+      "background": {
+        "background": "Une passerelle suspendue rejoint les tours de basalte au-dessus des cascades de lave et de la brume.",
+        "foreground": "Une paire de bottes et une lanterne allumée reposent à côté de la couverture frangée.",
+        "lighting": "Le ciel cuivré se reflète sur l’eau tandis que la lanterne éclaire le sable noir.",
+        "location": "Plage de sable volcanique au bord du lac du troisième gouffre.",
+        "midground": "Des pierres ponces parsèment les eaux calmes devant la petite pile de galets."
+      },
+      "nativeSha256": "35d02c978cf9184621f328d3d168e566ed4eb3beabef9f137347758d37fdf88e",
+      "note": "Le profil, les cornes et les yeux orange restent reconnaissables en tenue de détente. Les bottes déposées ont des bouts arrondis, sans les griffes orange du portrait V2.",
+      "poseBrief": "Assis pieds nus sur une couverture bordeaux, un genou relevé, Azael stabilise les pierres de la main droite et ajoute un galet de la gauche.",
+      "summary": {
+        "en": "Far from the toll booths, Azael steadies the little stack with one hand. There is just enough room for a fifth stone.",
+        "fr": "Loin des guichets, Azael retient la petite pile d’une main. Il reste juste assez de place pour un cinquième galet."
+      },
+      "title": {
+        "en": "Five Stones by the Lake",
+        "fr": "Cinq galets au bord du lac"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/09-beachFamily.txt",
+      "promptSha256": "24dc5f43151d8ea6dd52d890598096445e7f552195570750a0aeedadc0229488"
+    },
+    "CG10": {
+      "background": {
+        "background": "Les arches du marché encadrent une tour rouge et des passerelles dans un ciel mauve.",
+        "foreground": "Les reflets du four s’étirent entre les dalles sous les bottes griffues.",
+        "lighting": "La chaleur dorée des lanternes et du foyer colore la toile claire et la croûte des pains.",
+        "location": "Ancienne échoppe du marché reconvertie en boulangerie pour les voyageurs.",
+        "midground": "La corbeille et le tablier écru se détachent entre le four et la balance chargée de fleurs."
+      },
+      "nativeSha256": "99b1f74cd3eb2adf8cef5b9b3215084e282608723f24098c8cb50d5050f12d1c",
+      "note": "Le tablier et les pains au premier plan sont bien lisibles. La tenue de service couvre une partie des ceintures et l’épaulette la plus saillante change de côté par rapport au portrait.",
+      "poseBrief": "Debout devant le comptoir, Azael se tourne vers la droite et présente à deux mains une corbeille garnie d’un linge brodé.",
+      "summary": {
+        "en": "A flowerpot has taken the place of tokens on the merchant’s scales. Azael offers fresh rolls to travellers leaving the courthouse.",
+        "fr": "Sur la balance du marchand, un pot de fleurs a pris la place des jetons. Azael offre les petits pains à la sortie du tribunal."
+      },
+      "title": {
+        "en": "Bread for Everyone",
+        "fr": "Le pain est offert"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/10-maidService.txt",
+      "promptSha256": "c42dac194858ba323ccf3e5b32c37a5cf78ee7d9cca56280fb187960645703d9"
+    },
+    "CG11": {
+      "background": {
+        "background": "Les hautes arcades se croisent devant la tour au cercle de feu.",
+        "foreground": "De petits losanges de papier orange jonchent les pavés fendus.",
+        "lighting": "Les lanternes suspendues aux étals dessinent un liseré chaud sur les fanions et les épaulières.",
+        "location": "Allée du Marché des Contrats Brûlants décorée pour la fête.",
+        "midground": "Des fanions ajourés rejoignent les auvents bleus au-dessus des corbeilles de fruits et des courges."
+      },
+      "nativeSha256": "f5d1c1285d5d6cbec15cba9cdf9ff804a0fde9f77a16c33e68030400fa3f14ea",
+      "note": "Le fil, les deux mains et le regard levé rendent le gag lisible. La corne qui retient les fanions est bien dégagée, la seconde se distingue à peine dans la chevelure sombre.",
+      "poseBrief": "Debout dans l’allée, Azael incline la tête et pince le fil au sommet de sa corne, l’autre main retenant le bout libre à hauteur de poitrine.",
+      "summary": {
+        "en": "Azael volunteered to string some bunting between two stalls. Now he has to figure out how to get his horn free.",
+        "fr": "Azael s’était proposé pour tendre une guirlande entre deux étals. Il lui reste à trouver comment décrocher sa corne."
+      },
+      "title": {
+        "en": "The Last Pennant",
+        "fr": "Le dernier fanion"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/11-goofy.txt",
+      "promptSha256": "7357f6070b1d58ad89420b66f40d8e5f765909a7bd88211934168f0387f9c5b5"
+    },
+    "CG12": {
+      "background": {
+        "background": "Trois registres flottent devant les sièges surélevés des Auditeurs, face à l’escalier du Trône Rouge.",
+        "foreground": "Un jeton doré surplombe le cercle rouge du comptoir drapé de bordeaux.",
+        "lighting": "Un trait rouge relie les livres en boucle et se reflète dans le dallage sombre.",
+        "location": "Tribune des Auditeurs au bout de la file des péages.",
+        "midground": "Les grilles aux lourdes serrures forment une ligne de fuite le long du couloir."
+      },
+      "nativeSha256": "9cf1c42028ef860400dd8403f56ee0f7996599d70d46f8bf9b8eb620b5f692c2",
+      "note": "Le jeton, les trois livres et la main posée sur la grille se lisent clairement. Trois silhouettes encapuchonnées dominent la scène et des lignes fines parcourent les pages, sans mot nettement lisible.",
+      "poseBrief": "Azael tourne le visage au-dessus de son col, avance un jeton vers le plateau et appuie sa main libre contre les barreaux du guichet.",
+      "summary": {
+        "en": "What if Azael had taken a post at the Auditors’ counter? Every token he accepted would put a debt back in all three ledgers.",
+        "fr": "Et si Azael avait pris place derrière le guichet des Auditeurs ? À chaque jeton qu’il accepterait, une dette reviendrait dans les trois registres."
+      },
+      "title": {
+        "en": "In the Auditors’ Service",
+        "fr": "Au service des Auditeurs"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/12-alignmentSwap.txt",
+      "promptSha256": "2f2d71fdda8da9dcfac6980588a6fa15117e212130eab3bc5eb38b5f0304b20c"
+    },
+    "CG13": {
+      "background": {
+        "background": "Des passerelles à plusieurs niveaux barrent les chutes de lave sous la haute tour au cercle rouge.",
+        "foreground": "Les ombres du manteau et des jambes s’étirent sur les dalles violettes.",
+        "lighting": "Une colonne de jour cuivré détache les cornes et le bord du col de la voûte sombre.",
+        "location": "Galerie haute du troisième gouffre, en surplomb des ponts.",
+        "midground": "Une balustrade ajourée longe la galerie sous des voûtes éclairées de lanternes."
+      },
+      "nativeSha256": "cbf96897e35dd0cd37760ebd6ba12600c004f845b1073c744c712543d05f3ea6",
+      "note": "Les cornes striées, le col haut, les deux petites lanternes et les bottes griffues restent proches de la référence. L’attitude est de trois quarts avec le visage tourné de profil, la lanterne tenue à bout de bras est plus ouvragée.",
+      "poseBrief": "Azael tourne le visage vers le gouffre, écarte un pan de son manteau d’une main et tend de l’autre une grande lanterne par son anneau.",
+      "summary": {
+        "en": "What if Azael were a woman fleeing the Third Pit? From the high gallery, she would raise her lantern to show the other fugitives the way to the bridges.",
+        "fr": "Et si Azael était la transfuge du troisième gouffre ? Du haut de la galerie, elle lèverait sa lanterne pour montrer aux fugitifs le chemin des ponts."
+      },
+      "title": {
+        "en": "The High Gallery Defector",
+        "fr": "La transfuge de la galerie haute"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/13-genderSwap.txt",
+      "promptSha256": "afd210ea8d5fdaac424d90d74ab63f3cb510e3a47429431f3b44716c76167706"
+    },
+    "CG14": {
+      "background": {
+        "background": "Une spirale de feuilles pâles descend vers une seconde grille au fond du caveau.",
+        "foreground": "De grandes barres métalliques convergent sous les bottes griffues et des feuillets isolés frôlent le sol.",
+        "lighting": "Un jour vert froid traverse le puits et fait ressortir les minces lignes orange qui traversent le tissu.",
+        "location": "Caveau des comptes oubliés sous le troisième gouffre.",
+        "midground": "Des lanternes suspendues jalonnent les étages de rayonnages sous les arcades."
+      },
+      "nativeSha256": "a6787556115eae1d4f2c865865435dbf3c4d293408856520671438e0ccbc5a4b",
+      "note": "Le quadrillage orange suit les plis du manteau et les paumes vides restent bien visibles. Les yeux et les deux lanternes gardent une lueur distincte, tandis que les feuillets présentent quelques traces fines.",
+      "poseBrief": "Azael s’immobilise sur une grille circulaire et penche la tête vers ses paumes ouvertes, les doigts légèrement recourbés.",
+      "summary": {
+        "en": "What if an erased debt went looking for a new ledger? Line by line, it would write itself across Azael’s coat and creep toward his hands.",
+        "fr": "Et si une dette effacée cherchait un nouveau registre ? Ligne après ligne, elle se récrirait sur le manteau d’Azael avant de gagner ses mains."
+      },
+      "title": {
+        "en": "The Living Debt",
+        "fr": "La dette vivante"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/14-zombieVersion.txt",
+      "promptSha256": "9636fca17a9b0363a04430ef2449f85af1a7426d324c8b4d16927925baba927d"
+    },
+    "CG15": {
+      "background": {
+        "background": "Un pont jalonné de bannières traverse le gouffre devant les tours noyées dans la brume violette.",
+        "foreground": "La lisière des marches et les feuillages rouges se découpent sous les bottes.",
+        "lighting": "Le soleil bas teinte le ciel de rose et fait écho à la flamme dorée entre les deux mains.",
+        "location": "Escalier de l’ancien péage, devant l’abri des voyageurs.",
+        "midground": "Une table et un banc occupent le refuge ouvert sur la gauche, derrière les chaînes qui bordent l’escalier."
+      },
+      "nativeSha256": "5644fb504d9921f2a3c90f4dd7b7812618629c6b6a134892eb615ee2b503db0e",
+      "note": "Le profil grisonnant et les reprises dorées sur les pans du manteau signalent les années passées. La lanterne portée à deux mains s’ajoute aux deux petites cages de ceinture.",
+      "poseBrief": "Azael gravit les marches de profil, le talon arrière décollé, une main sous la lanterne et l’autre refermée sur son anneau.",
+      "summary": {
+        "en": "One day, long after the nine gates open, Azael might take to the road again at dawn. He would bring a light to the first travelers across the bridge.",
+        "fr": "Un jour, longtemps après l’ouverture des neuf issues, Azael pourrait reprendre la route à l’aube. Il porterait la lumière jusqu’aux premiers voyageurs du pont."
+      },
+      "title": {
+        "en": "The First Crossing",
+        "fr": "Le premier passage"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/15-futureExperienced.txt",
+      "promptSha256": "306bbd5da9e0420beb3637979818bdd1ab0dc46ea855e261cc9076ea0f7c71a8"
+    }
+  }
+}

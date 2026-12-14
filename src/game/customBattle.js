@@ -1,5 +1,5 @@
 import { ENEMIES_DB } from './enemies';
-import { CUSTOM_BATTLE_MODES } from './customBattleHistory.js';
+import { CUSTOM_BATTLE_MODES, customBattleHistory } from './customBattleHistory.js';
 import { TACTICS_BATTLEFIELDS, getUniverseTacticsBattlefield } from './tacticsBattlefields';
 import {
   STAGE_EVENT_INTENSITIES,
@@ -90,6 +90,19 @@ export const normalizeCustomBattlePreset = (preset = {}, options = {}) => {
       && Boolean(merged.skipPreMatchInTraining)
   };
 };
+
+// The Journal and lobby share the same recorded formats and ordering. Preview
+// normalization before offering a shortcut so it cannot silently edit a team
+// or change the player's rules as a side effect of selecting a new format.
+export function customBattleGoal(activityProgress, preset) {
+  const history = customBattleHistory(activityProgress);
+  const nextMode = history.known && CUSTOM_BATTLE_MODES.find(id => !history.formats.includes(id));
+  if (!nextMode) return { ...history, nextMode: null, blockedBy: null };
+  const target = normalizeCustomBattlePreset({ ...preset, mode: nextMode });
+  const blockedBy = target.enemyIds.length < preset.enemyIds.length ? 'threats'
+    : target.hazards !== preset.hazards ? 'hazards' : null;
+  return { ...history, nextMode, blockedBy };
+}
 
 export const makeCustomEnemyId = (universe, kind, name) => `${universe}::${kind}::${name}`;
 

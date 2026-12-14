@@ -126,8 +126,13 @@ test('an internal reference needs its own matching bitmap, receipt and bible rec
   input.batch.subjects[0].jobs[0].queueStatus = 'ready-for-generation';
   const valid = await auditCgProgress(input);
   assert.equal(valid.originalReferences.verified, 1);
-  assert.deepEqual(valid.originals, { available: 2, applicable: 14, subjectsComplete: 0, unproduced: 12, readyForGeneration: 1 });
+  assert.deepEqual(valid.originals, { available: 2, applicable: 14, subjectsIllustrated: 1, portraits: 0, portraitsApplicable: 1, subjectsComplete: 0, unproduced: 12, readyForGeneration: 1 });
   assert.match(formatCgProgress(valid), /Scènes originales prêtes parmi celles à produire \| 1 \| 12 \| 8,333 %/);
+  assert.match(formatCgProgress(valid), /Personnages originaux avec au moins une illustration \| 1 \| 1 \| 100 %/);
+  const noMedia = await auditCgProgress({ ...input, inspect: async () => { throw new Error('missing'); } });
+  assert.equal(noMedia.originals.subjectsIllustrated, 0);
+  assert.equal(noMedia.originalReferences.verified, 1);
+  assert.equal(noMedia.originals.subjectsComplete, 0);
   await writeFile(path.join(root, ref.sourceFile), 'changed');
   const report = await auditCgProgress(input);
   assert.equal(report.originalReferences.verified, 0);

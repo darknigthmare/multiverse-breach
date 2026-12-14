@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "mousse_noeud",
+  "heroId": "mousse_noeud",
+  "incarnation": "Viridienne Ultime — Mousse-Nœud, canon original du projet (2026)",
+  "planFile": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "eb6e4bcc186568d48f75349414916daec8d26a808badca4f8d837085a8cebf9e",
+  "reviewFile": "docs/cg/reviews/mousse-noeud-essor-2026-12-14.json",
+  "reviewSha256": "1334d7bc3761f0b7a61f2417371d7d52d140f6944e787926111a1643e6bd8ac8",
+  "entries": [
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:characterSolo:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Deux voix pour une graine",
+        "en": "Mousse-Nœud — Two Votes for One Seed"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "Mousse-Nœud pauses under the broad leaves. When it comes to choosing where to plant the star seed, the machine and the moss each get a vote.",
+        "fr": "Mousse-Nœud s’arrête sous les grandes feuilles. Pour choisir où planter la graine d’étoile, la machine et la mousse ont chacune une voix."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cg-bg-viridienne-ultime-mousse-noeud-charactersolo",
+      "backgroundDescription": "Des arcades se découpent dans un ciel nocturne traversé d’une traînée d’étoiles. Une mousse fine pousse entre les dalles rondes au pied des petites fleurs mauves. La graine enveloppée d’or souligne les brins de mousse et les contours du feuillage. Allée du jardin stellaire de Viridienne Ultime. Des pots de céramique à motifs bleus s’étagent sous des feuilles géantes perlées d’eau.",
+      "background": {
+        "background": "Des arcades se découpent dans un ciel nocturne traversé d’une traînée d’étoiles.",
+        "foreground": "Une mousse fine pousse entre les dalles rondes au pied des petites fleurs mauves.",
+        "lighting": "La graine enveloppée d’or souligne les brins de mousse et les contours du feuillage.",
+        "location": "Allée du jardin stellaire de Viridienne Ultime.",
+        "midground": "Des pots de céramique à motifs bleus s’étagent sous des feuilles géantes perlées d’eau."
+      },
+      "poseId": "mousse-noeud-essor-2026-12-14-cg01",
+      "poseBrief": "Mousse-Nœud se tient de trois quarts, les deux pieds posés à plat, les bras souples et le disque de la tête légèrement incliné vers la graine lumineuse.",
+      "themeBrief": "Les deux voix du jardinier",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les trois lumières jaunes bien distinctes, les deux bras de bois, les pieds courts et le tapis de mousse correspondent au sprite. Le cylindre de l’épaule accueille ici une jeune pousse et la brindille reste au côté du bras."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/character-solo-essor-2026-12-14.png",
+          "sha256": "cd2893efa5dd0086eaffedcce7ccd12bad05eabae98b60582c1d3e3228d8bfd8",
+          "bytes": 2826129,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/character-solo-essor-2026-12-14.webp",
+          "sha256": "db868ac8a5a36c291c4df36438e8ca66a0cb982fb0ca9442b102657db790ab44",
+          "bytes": 797432,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "19cbea12268effbf69627952ee6d4c4313de23d5d5edcec17ab77f12e9c76ca5",
+          "bytes": 77776,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "216a785a89a7793e41d8232df194d998c6b2c8dc5747be66fbe68e72fb283760"
+  },
+  "deliveredNewSlots": 1
+}

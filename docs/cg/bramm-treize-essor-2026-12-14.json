@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "bramm_treize",
+  "heroId": "bramm_treize",
+  "incarnation": "Méridien Creux — Bramm Treize, canon original du projet (2026)",
+  "planFile": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "d364f2c908bab2fe0aa9e28844f093cb0074b67dc7b664a6d629ece72be66fab",
+  "reviewFile": "docs/cg/reviews/bramm-treize-essor-2026-12-14.json",
+  "reviewSha256": "5d97b235b16e55f1a5e3b72a4e7356c23e96291c36e132df14d57faa033c4b02",
+  "entries": [
+    {
+      "id": "cg:meridien-creux:bramm-treize:characterSolo:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — L’âge des murs",
+        "en": "Bramm Treize — The Age of Walls"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "Bramm Treize knows how many years a single decree can add to a street. The former collector walked away the day his daughter was billed for time she had yet to live.",
+        "fr": "Bramm Treize sait combien d’années un seul décret peut ajouter à une rue. L’ancien percepteur a déserté le jour où sa fille a reçu une facture pour du temps qu’elle n’avait pas vécu."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cg-bg-meridien-creux-bramm-treize-charactersolo",
+      "backgroundDescription": "Des bannières bordeaux longent le rempart sous la galerie qui rejoint la forteresse du coteau. Un cadran suspendu frôle les pavés irréguliers parmi les feuilles sèches au pied de l’arche. Le soleil accroche les bords de l’ivoire craquelé et projette sur le pavé l’ombre du cadran. Porche de pierre à l’entrée du quartier vieilli du Méridien Creux. Des tiges de lierre couvrent le pilier de gauche et montent vers le sommet de la voûte.",
+      "background": {
+        "background": "Des bannières bordeaux longent le rempart sous la galerie qui rejoint la forteresse du coteau.",
+        "foreground": "Un cadran suspendu frôle les pavés irréguliers parmi les feuilles sèches au pied de l’arche.",
+        "lighting": "Le soleil accroche les bords de l’ivoire craquelé et projette sur le pavé l’ombre du cadran.",
+        "location": "Porche de pierre à l’entrée du quartier vieilli du Méridien Creux.",
+        "midground": "Des tiges de lierre couvrent le pilier de gauche et montent vers le sommet de la voûte."
+      },
+      "poseId": "bramm-treize-essor-2026-12-14-cg01",
+      "poseBrief": "Bramm se tient de trois quarts, les pieds bien à plat et le poing fermé près de la hanche, la tête nue tournée vers la rue éclairée.",
+      "themeBrief": "Le percepteur qui a déserté",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Ce second rendu conserve la carrure massive, la mèche blanche, la barbe, le sceau rouge et les deux cadrans distincts du sprite. Le lierre et les pierres claires du fond suggèrent les deux âges de la rue, sans séparation franche des maçonneries."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/character-solo-essor-2026-12-14.png",
+          "sha256": "c5673c818e170c4b3f2229da0fb19a0cb34353e1e279791b1948cee8fd2b7d60",
+          "bytes": 3235353,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/character-solo-essor-2026-12-14.webp",
+          "sha256": "4689e22d824b81f96d7a8fab9c355b971c842cd32f075442f2b681bdccfa0b56",
+          "bytes": 1011988,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "cc9d8e7d48e51481890d198a1f3de9b4f4b34aa7e96fd3d7f5b547bf520c361e",
+          "bytes": 80416,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "3b52f843e52026fa2b9d410891b7a5cfc2065d858632109b166778fbf253c762"
+  },
+  "deliveredNewSlots": 1
+}

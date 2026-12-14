@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "tomas_grey",
+  "heroId": "tomas_grey",
+  "incarnation": "Aevum Fracture — Tomas Grey, canon original du projet (2026) — selected current V2 portrait",
+  "planFile": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "2c6deedd4a1011502969699e22b2c670a2a05d40b465d0c0fb9464458fb2edc5",
+  "reviewFile": "docs/cg/reviews/tomas-grey-essor-2026-12-14.json",
+  "reviewSha256": "5419516e6a250852c67eabe1bca98a88f0ba39bca0b5c65122e665649f5eff3d",
+  "entries": [
+    {
+      "id": "cg:aevum-fracture:tomas-grey:characterSolo:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — La statue de la veille",
+        "en": "Tomas Grey — Yesterday’s Statue"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "The Ministry insists the statue has stood over the square for centuries. Tomas Grey remembers yesterday’s rain falling on bare paving stones where the pedestal now stands.",
+        "fr": "Le Ministère assure que la statue domine la place depuis des siècles. Tomas Grey se souvient de la pluie d’hier et du pavé nu à la place du socle."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "cg-bg-aevum-fracture-tomas-grey-charactersolo",
+      "backgroundDescription": "Un vaste dôme et plusieurs étages d’arcades traversent la ville sous des nuages déchirés. Des flaques reflètent les fragments de pierre et le quadrillage cyan des dalles. La pluie bleue fait ressortir les lanternes orangées et la doublure chaude du manteau. Place monumentale de la Capitale aux Quatre Minuits, sous l’orage. La statue tend un globe vers le ciel tandis que son flanc se disperse au-dessus d’un socle cerclé de métal.",
+      "background": {
+        "background": "Un vaste dôme et plusieurs étages d’arcades traversent la ville sous des nuages déchirés.",
+        "foreground": "Des flaques reflètent les fragments de pierre et le quadrillage cyan des dalles.",
+        "lighting": "La pluie bleue fait ressortir les lanternes orangées et la doublure chaude du manteau.",
+        "location": "Place monumentale de la Capitale aux Quatre Minuits, sous l’orage.",
+        "midground": "La statue tend un globe vers le ciel tandis que son flanc se disperse au-dessus d’un socle cerclé de métal."
+      },
+      "poseId": "tomas-grey-essor-2026-12-14-cg01",
+      "poseBrief": "Tomas se tient de trois quarts, bottes écartées, le pouce à la ceinture et le menton relevé vers la statue qui s’effrite.",
+      "themeBrief": "L’ingénieur du Commonwealth du Ciel",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La barbe courte, le col épais, les épaulières bleu nuit et la doublure orange reprennent le portrait du dépôt. Le cadrage donne davantage de place au monument et les mains dégagées révèlent les attaches du manteau."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/character-solo-essor-2026-12-14.png",
+          "sha256": "72c8d33ad318480130befef38a12cd02f5379022e5a556fe9257371d54786614",
+          "bytes": 3019423,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/character-solo-essor-2026-12-14.webp",
+          "sha256": "8369d1994bd9c94ee285e6846685395cdb81e448168f8a78d5257d2e6bacea51",
+          "bytes": 877578,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "c3587a52ec1109678798f3329052da669774e81acb1cba52ddc94075bf14821a",
+          "bytes": 68086,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "3be98d597261e773460d9a07c16b13430528ccc8e46b5d70efe50ca2c58d081e"
+  },
+  "deliveredNewSlots": 1
+}

@@ -122,7 +122,7 @@ def exercise(browser, args, width, height):
         print(width, key, result, flush=True)
         capture(key)
     page.locator(".mode-free-battle").click()
-    expect(page.locator('.custom-mode-choice[aria-pressed="true"]').first).to_contain_text("MELEE", ignore_case=True)
+    expect(page.locator('.custom-mode-choice[aria-pressed="true"]').first).to_contain_text("MÊLÉE", ignore_case=True)
     for key in ["fps", "fighter", "kart", "custom", "city"]:
         page.locator(".hub-modes-launcher").click()
         page.locator(f'[data-mode="{key}"]').click()

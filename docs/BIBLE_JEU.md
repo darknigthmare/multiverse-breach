@@ -203,3 +203,13 @@ Les anciennes sauvegardes conservent leur progression. Une victoire en Extinctio
 **Illustrations et création originale.** Brokk Embervein, Korr Venn et l’avatar musical du DLC atteignent 15/15. Le [bilan actualisé](cg/BILAN_FINALE_2026-12-14.md) compte 1 110 illustrations originales sur 1 257 (88,31 %) et 1 805 illustrations sur 28 672 dans le catalogue (6,30 %). Les 84 identités originales ont une référence contrôlée. Les 147 scènes originales restantes ont une fiche de mise en scène et attendent leur illustration. Les [revues](cg/reviews/README-finale-2026-12-14.md) signalent les écarts avec les intentions. La fidélité artistique reste à valider.
 
 Les contrôles du Journal utilisent des profils locaux temporaires. Les captures à 100 % servent à vérifier les seuils de l’interface. La couverture du catalogue, les résultats de test et les statistiques du joueur sont des mesures distinctes.
+
+## 18. Collections à terminer · 14 décembre 2026
+
+Dans **Journal de la Trace → Univers**, le joueur peut choisir les héros ou les illustrations. Le tri présente en priorité les collections entamées selon leur taux de progression exact. En cas d’égalité, les collections qui demandent le moins de nouveaux éléments passent devant. Les filtres et la recherche laissent le total des univers éligibles inchangé. Pour les illustrations, ce total exclut les univers sans image publiée.
+
+Déplier **À recruter** affiche les personnages manquants et le nombre d’images que chacun débloque. Les vignettes des cartes proviennent uniquement des images déjà obtenues par la Trace, dans leur version active. La réserve et les désactivations restent prises en compte.
+
+Le salon **Libre** reprend les quatre formats du Journal. Après une partie terminée, le joueur peut préparer le prochain format manquant. Le raccourci vérifie au préalable que la sélection des adversaires et les dangers pourront être conservés. Le choix du format ne lance aucune partie et n’accorde aucune progression.
+
+Le [bilan des illustrations](cg/BILAN_ESSOR_2026-12-14.md) confirme les 84 portraits de personnages originaux et 76 séries complètes sur 84. Azael Vorn et Stage Light Tech atteignent chacun 15/15. Les huit autres séries ont une illustration sur quinze, soit 112 images restantes. Le [détail par univers](cg/README.md) précise les références, les métriques du catalogue et les limites artistiques.

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "cael_rhizome",
+  "heroId": "cael_rhizome",
+  "incarnation": "Viridienne Ultime — Cael Rhizome, canon original du projet (2026)",
+  "planFile": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "602e3eabd4be816a0e1af51d9942972c2b70aeaed7613ac4521e05cd23636ffd",
+  "reviewFile": "docs/cg/reviews/cael-rhizome-essor-2026-12-14.json",
+  "reviewSha256": "2a167605a19879be20ef02d59317c4109312412950d802aa1949263b52c188eb",
+  "entries": [
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:characterSolo:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Une forêt debout",
+        "en": "Cael Rhizome — A Forest Still Standing"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "After the star harvest, the last species in the forest learned to live together in Cael Rhizome’s body. At dawn, fresh leaves unfurl at the tips of his branches.",
+        "fr": "Après la récolte stellaire, les dernières espèces de la forêt ont appris à vivre ensemble dans le corps de Cael Rhizome. À l’aube, de nouvelles feuilles pointent au bout de ses branches."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cg-bg-viridienne-ultime-cael-rhizome-charactersolo",
+      "backgroundDescription": "Le soleil apparaît au-dessus des crêtes sous une nébuleuse piquetée d’étoiles. De jeunes rameaux rouges poussent entre les racines et les plaques de mousse de la souche. Les premiers rayons bordent le feuillage rouge de cuivre et renforcent la clarté jaune du bras ramifié. Lisière de la dernière forêt de Viridienne Ultime après la récolte stellaire. Des troncs noircis émergent d’une vallée où persistent quelques lueurs de braise.",
+      "background": {
+        "background": "Le soleil apparaît au-dessus des crêtes sous une nébuleuse piquetée d’étoiles.",
+        "foreground": "De jeunes rameaux rouges poussent entre les racines et les plaques de mousse de la souche.",
+        "lighting": "Les premiers rayons bordent le feuillage rouge de cuivre et renforcent la clarté jaune du bras ramifié.",
+        "location": "Lisière de la dernière forêt de Viridienne Ultime après la récolte stellaire.",
+        "midground": "Des troncs noircis émergent d’une vallée où persistent quelques lueurs de braise."
+      },
+      "poseId": "cael-rhizome-essor-2026-12-14-cg01",
+      "poseBrief": "Cael se dresse sur une souche, les pieds écartés et la tête de profil vers l’aube, le bras de racines pendant à distance de sa hanche.",
+      "themeBrief": "Le rôdeur de la dernière forêt",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La couronne de branches, l’œil bleu, le manteau de feuilles rouges et le seul bras de racines lumineuses correspondent au sprite. Les ramures s’étendent plus loin en arrière et portent des pousses rouges bien distinctes."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/character-solo-essor-2026-12-14.png",
+          "sha256": "5454eca94fe36641e42d0175d631694892df85e138acd822d9376d423747e513",
+          "bytes": 3321505,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/character-solo-essor-2026-12-14.webp",
+          "sha256": "bb6cec333bbf6b9a1823c6c50daa387c43dfe9b9033cec58deb1b10ae7c0e4ed",
+          "bytes": 1008454,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "5592e7d6c567c1ca6801097f8752bd4b245d5f600d3394d63da7b02ee2444608",
+          "bytes": 79402,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "6b187dc6f3352eea7c830a1fe11bad8e1ce019cd5ce44108f975705aaaecf441"
+  },
+  "deliveredNewSlots": 1
+}

@@ -1,0 +1,1360 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "azael_vorn",
+  "heroId": "azael_vorn",
+  "incarnation": "Infernum: Nine Pits — Azael Vorn, canon original du projet (2026) — selected current V2",
+  "planFile": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "e905841f32e7e468f7cb04a2cc7aa4da690ab9f6a60246fb23c69e8bb14877cd",
+  "reviewFile": "docs/cg/reviews/azael-vorn-essor-2026-12-14.json",
+  "reviewSha256": "332c808d7e1daa9e4e7c015317ccd6d8885de31c5ef628a75bfd9a8b80733d25",
+  "historicalReceipt": {
+    "path": "docs/cg/azael-vorn-wave11-2026-10-26.json",
+    "sha256": "32aded025e6d758e9ef91bf178318d8a350d3f88dfd5aee7ada874369430b904"
+  },
+  "entries": [
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:characterSolo:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Le transfuge du troisième gouffre",
+        "en": "Azael Vorn — The Defector of the Third Pit"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "Beneath the towers of Infernum, Azael turns his back on the trade in transgressions. Two small lanterns of different sizes hang from his belts.",
+        "fr": "Sous les tours d’Infernum, Azael tourne le dos au commerce des fautes. Deux petites lanternes de tailles différentes pendent à ses ceintures."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg01",
+      "backgroundDescription": "Des viaducs se croisent devant la tour du gouffre couronnée d’un cercle écarlate. Le dallage de basalte est découpé de fissures rougeoyantes sous les bottes. Une lumière ambrée souligne les épaulières et les arêtes des cornes, au-dessus du rouge des coulées. Passerelle haute du troisième gouffre d’Infernum. Deux lanternes de tailles différentes éclairent le long manteau bordeaux, entre les grandes chaînes du pont.",
+      "background": {
+        "background": "Des viaducs se croisent devant la tour du gouffre couronnée d’un cercle écarlate.",
+        "foreground": "Le dallage de basalte est découpé de fissures rougeoyantes sous les bottes.",
+        "lighting": "Une lumière ambrée souligne les épaulières et les arêtes des cornes, au-dessus du rouge des coulées.",
+        "location": "Passerelle haute du troisième gouffre d’Infernum.",
+        "midground": "Deux lanternes de tailles différentes éclairent le long manteau bordeaux, entre les grandes chaînes du pont."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg01",
+      "poseBrief": "Azael regarde vers la droite de l’image, les mains ouvertes le long du corps et les bottes griffues écartées sur le pont.",
+      "themeBrief": "Le transfuge du troisième gouffre",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La silhouette entière, les deux cornes, le col et les épaulières asymétriques suivent le portrait V2. Les attaches des lanternes et les découpes du manteau sont réinterprétées."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/character-solo-essor-2026-12-14.png",
+          "sha256": "072f676e14c8f7354fa1517b7a31dd8ed30865ebe6fc19f7059d370d5b1cfe28",
+          "bytes": 2456249,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/character-solo-essor-2026-12-14.webp",
+          "sha256": "e11be77663f3153ae2a0883a0487f1892421b181693e6326ef457f0d7ee57d9b",
+          "bytes": 681552,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "3f719a61179509734f3fc38735e6e5dc648f8cbd3884063f82e7785cfd472502",
+          "bytes": 54454,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:coherentScene:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Le prix du regret",
+        "en": "Azael Vorn — The Price of Regret"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-coherentScene-essor-2026-12-14",
+      "promptSummary": {
+        "en": "At the Market of Burning Contracts, Azael pushes the payment away and holds on to the scroll. No one will buy this regret today.",
+        "fr": "Au Marché des Contrats Brûlants, Azael repousse la mise et retient le parchemin. Personne n’achètera ce regret aujourd’hui."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/coherent-scene-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/coherent-scene-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg04",
+      "backgroundDescription": "Des coulées incandescentes descendent des terrasses de la citadelle au sommet cerclé d’or. Un parchemin déroulé et des piles de jetons dorés occupent le comptoir luisant. Le contrejour rouge borde le profil et les reflets des lanternes courent le long du plateau noir. Échoppe du Marché des Contrats Brûlants suspendue au bord du gouffre. Une balance à plateaux inégaux se découpe entre deux lourdes chaînes sous la tenture rouge.",
+      "background": {
+        "background": "Des coulées incandescentes descendent des terrasses de la citadelle au sommet cerclé d’or.",
+        "foreground": "Un parchemin déroulé et des piles de jetons dorés occupent le comptoir luisant.",
+        "lighting": "Le contrejour rouge borde le profil et les reflets des lanternes courent le long du plateau noir.",
+        "location": "Échoppe du Marché des Contrats Brûlants suspendue au bord du gouffre.",
+        "midground": "Une balance à plateaux inégaux se découpe entre deux lourdes chaînes sous la tenture rouge."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg04",
+      "poseBrief": "Azael se penche en avant, les pieds décalés, et bloque le rouleau de deux doigts pendant que l’autre main repousse les jetons.",
+      "themeBrief": "La faute mise en vente",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux gestes se distinguent sur le comptoir, avec la grande balance inclinée au second plan. La longue traîne effleure le bord gauche et les deux petites lanternes de ceinture restent lisibles parmi celles de l’étal."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/coherent-scene-essor-2026-12-14.png",
+          "sha256": "f5b47d4c973759dd32454929d6eb2c5accfc9d0c235732aad11a8e36f6fb0eaa",
+          "bytes": 2651294,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/coherent-scene-essor-2026-12-14.webp",
+          "sha256": "990df2f8be4cd9fd5991ea625d94df491a0acfa6f41205dea24ac38fa25b92e2",
+          "bytes": 820320,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/coherent-scene-essor-2026-12-14-thumb.webp",
+          "sha256": "027e4259ee4a288116a62d95ca196013150e37a162a6fcf58711339a4ce664ac",
+          "bytes": 70860,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:actionScene:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Peau de basalte",
+        "en": "Azael Vorn — Basalt Skin"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-actionScene-essor-2026-12-14",
+      "promptSummary": {
+        "en": "In the Nexus trial, the Auditors’ floor heaves. A crescent of basalt rises under Azael’s foot and stops the wave.",
+        "fr": "Dans l’épreuve du Nexus, le sol des Auditeurs se cabre. Sous le pas d’Azael, un croissant de basalte arrête la vague."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/action-scene-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/action-scene-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg05",
+      "backgroundDescription": "Les arcades s’étagent jusqu’à trois tours aux cercles incandescents sous un ciel pourpre. Une vague de lignes rouges vient buter contre le bord sombre et fissuré d’une dalle en croissant. Les fissures orange éclairent le dessous des bottes et soulignent les bords du basalte. Gouffre des Auditeurs dans une épreuve du Nexus. Les pans du manteau s’écartent au-dessus du quadrillage entre deux lanternes suspendues.",
+      "background": {
+        "background": "Les arcades s’étagent jusqu’à trois tours aux cercles incandescents sous un ciel pourpre.",
+        "foreground": "Une vague de lignes rouges vient buter contre le bord sombre et fissuré d’une dalle en croissant.",
+        "lighting": "Les fissures orange éclairent le dessous des bottes et soulignent les bords du basalte.",
+        "location": "Gouffre des Auditeurs dans une épreuve du Nexus.",
+        "midground": "Les pans du manteau s’écartent au-dessus du quadrillage entre deux lanternes suspendues."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg05",
+      "poseBrief": "De face, Azael prend un appui large vers la gauche de l’image et projette ses deux paumes en avant au-dessus de la pierre soulevée.",
+      "themeBrief": "Peau de Basalte",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les mains ouvertes, les deux lanternes de ceinture et les pointes du manteau restent visibles. Les trois registres prévus au loin ne se distinguent pas parmi les tours."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/action-scene-essor-2026-12-14.png",
+          "sha256": "77bc5f54cb5824764fffa245f8715b7d66a6e3230af3b16f9b8c2616cf2fafcd",
+          "bytes": 2527768,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/action-scene-essor-2026-12-14.webp",
+          "sha256": "dfbe368eb8c451b92e15e78ffffe7094abc3df1e1c3664caac97230d863d087c",
+          "bytes": 780690,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/action-scene-essor-2026-12-14-thumb.webp",
+          "sha256": "f340c290e94d25057a36fe1aefc6bcfb42c9e0a6427ef18bf4c049508b972424",
+          "bytes": 71648,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:introPose:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Le seuil du tribunal",
+        "en": "Azael Vorn — At the Court Door"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-introPose-essor-2026-12-14",
+      "promptSummary": {
+        "en": "The debtors’ windows have already closed. Azael holds the door open and raises his lantern to light the way.",
+        "fr": "Les guichets des débiteurs sont déjà fermés. Azael retient la porte et lève sa lanterne pour éclairer le passage."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/intro-pose-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/intro-pose-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg06",
+      "backgroundDescription": "Des passerelles de pierre traversent les hautes voûtes grises à plusieurs niveaux. Un cercle cuivré marque le dallage noir entre les deux battants ouverts. Les lueurs orange du seuil et des lanternes découpent la tenue bordeaux devant le gouffre bleuté. Vestibule du tribunal du troisième gouffre. Les guichets clos bordent un escalier à gauche, le long d’une chaîne tendue entre les bornes.",
+      "background": {
+        "background": "Des passerelles de pierre traversent les hautes voûtes grises à plusieurs niveaux.",
+        "foreground": "Un cercle cuivré marque le dallage noir entre les deux battants ouverts.",
+        "lighting": "Les lueurs orange du seuil et des lanternes découpent la tenue bordeaux devant le gouffre bleuté.",
+        "location": "Vestibule du tribunal du troisième gouffre.",
+        "midground": "Les guichets clos bordent un escalier à gauche, le long d’une chaîne tendue entre les bornes."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg06",
+      "poseBrief": "Azael franchit la marche du pied droit, soulève une lanterne de la main droite et maintient le battant de la main gauche, le visage tourné vers la porte.",
+      "themeBrief": "L’entrée des débiteurs",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux cornes et les bottes sont dans le cadre, la lanterne est bien dans sa main droite. Les sommets ouvragés des lanternes et leur anse anguleuse diffèrent des arceaux simples du modèle."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/intro-pose-essor-2026-12-14.png",
+          "sha256": "136f7c05afdb9f5767f955585a746b82d1385a44a67a31c6fe697b600899824d",
+          "bytes": 2788413,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/intro-pose-essor-2026-12-14.webp",
+          "sha256": "7d13b49dbf7707a0043be18a59d45b255c87931194b17e0b156af42f6a939ae6",
+          "bytes": 809708,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/intro-pose-essor-2026-12-14-thumb.webp",
+          "sha256": "8b9829584038424a55e74156cb7307736365162b1bc660de58d435755dbb367a",
+          "bytes": 65894,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:victoryPose:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Les neuf issues",
+        "en": "Azael Vorn — Nine Ways Out"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-victoryPose-essor-2026-12-14",
+      "promptSummary": {
+        "en": "The ninth arch lights up below the Red Throne. Azael spreads his arms and lets each traveler choose a path.",
+        "fr": "La neuvième arche s’allume au pied du Trône Rouge. Azael ouvre les bras et laisse à chacun le choix du chemin."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/victory-pose-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/victory-pose-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg07",
+      "backgroundDescription": "Un trône vide domine le parvis entre des tours et des aqueducs perdus dans la fumée. Les chaînes des anciens péages encadrent le cercle doré tracé dans les dalles. Les ouvertures dessinent neuf reflets ambrés sur le sol, le plus lumineux à droite. Parvis du Trône Rouge, au débouché des neuf issues. Neuf arches incandescentes s’échelonnent sur les degrés d’un vaste escalier.",
+      "background": {
+        "background": "Un trône vide domine le parvis entre des tours et des aqueducs perdus dans la fumée.",
+        "foreground": "Les chaînes des anciens péages encadrent le cercle doré tracé dans les dalles.",
+        "lighting": "Les ouvertures dessinent neuf reflets ambrés sur le sol, le plus lumineux à droite.",
+        "location": "Parvis du Trône Rouge, au débouché des neuf issues.",
+        "midground": "Neuf arches incandescentes s’échelonnent sur les degrés d’un vaste escalier."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg07",
+      "poseBrief": "Debout au centre du cercle, jambes écartées, Azael ouvre les bras, paumes vers le ciel, et lève le menton vers l’arche de droite.",
+      "themeBrief": "Les neuf sorties",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les neuf ouvertures se comptent bien et celle de droite est la plus vive. Les mains sont dégagées et les épaulières gardent leur asymétrie, même si le haut dossier du trône conserve une teinte rouge au loin."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/victory-pose-essor-2026-12-14.png",
+          "sha256": "ff95d55bd20f50c9466673917b8090ed4638bfe9f0c0dcea7d6fb7737c69ff07",
+          "bytes": 2721690,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/victory-pose-essor-2026-12-14.webp",
+          "sha256": "d3f6f1675260281fe87e3a099e9c1df75242f23e55745f74bbebeb91507dac75",
+          "bytes": 844198,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/victory-pose-essor-2026-12-14-thumb.webp",
+          "sha256": "675fa36235169768b568b1bb43e4a511e27832c4aa824af83742d717b0c8e618",
+          "bytes": 62932,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:defeatPose:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Ce qui reste allumé",
+        "en": "Azael Vorn — The Light That Remains"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-defeatPose-essor-2026-12-14",
+      "promptSummary": {
+        "en": "The Auditors’ accounts go dark one line at a time. Sheltering under the overturned lectern, Azael cups the last flame in his hands.",
+        "fr": "Les comptes des Auditeurs s’éteignent ligne après ligne. À l’abri du pupitre renversé, Azael protège la dernière flamme entre ses mains."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/defeat-pose-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/defeat-pose-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg08",
+      "backgroundDescription": "Trois tableaux monumentaux perdent leurs lignes lumineuses devant les arcades bleues. Des rouleaux, des feuilles quadrillées et quelques jetons entourent les dalles disjointes. Un rayon rase le sommet du pupitre et la flamme orange éclaire les joues et les paumes. Salle des trois registres du Gouffre des Auditeurs. Le pupitre couché forme un abri sombre où les pans bordeaux s’étalent au sol.",
+      "background": {
+        "background": "Trois tableaux monumentaux perdent leurs lignes lumineuses devant les arcades bleues.",
+        "foreground": "Des rouleaux, des feuilles quadrillées et quelques jetons entourent les dalles disjointes.",
+        "lighting": "Un rayon rase le sommet du pupitre et la flamme orange éclaire les joues et les paumes.",
+        "location": "Salle des trois registres du Gouffre des Auditeurs.",
+        "midground": "Le pupitre couché forme un abri sombre où les pans bordeaux s’étalent au sol."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg08",
+      "poseBrief": "Azael se ramasse sous le pupitre, les pieds joints et les genoux relevés, le regard baissé sur la lanterne qu’il entoure de ses mains.",
+      "themeBrief": "La clôture des comptes",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux cornes et les bottes jointes sont dégagées, la petite flamme ressort devant les deux cages presque éteintes à la ceinture. Quelques marques en marge des tableaux et sur les feuilles évoquent des chiffres."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/defeat-pose-essor-2026-12-14.png",
+          "sha256": "8a6a80f1d67515b85d83171314ca6c481e99b9ec9ebc088e45a922c9763492ea",
+          "bytes": 2505405,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/defeat-pose-essor-2026-12-14.webp",
+          "sha256": "a676e6fe1d35c2e4e9064f4f1a84864827ece84c207a8000038d14b5a8d3c398",
+          "bytes": 684752,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/defeat-pose-essor-2026-12-14-thumb.webp",
+          "sha256": "c97ec07babb22be600dc5d0111ae91e1a0997b3e2be3acd25db439cc3bb82580",
+          "bytes": 49190,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:beachFamily:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Cinq galets au bord du lac",
+        "en": "Azael Vorn — Five Stones by the Lake"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-beachFamily-essor-2026-12-14",
+      "promptSummary": {
+        "en": "Far from the toll booths, Azael steadies the little stack with one hand. There is just enough room for a fifth stone.",
+        "fr": "Loin des guichets, Azael retient la petite pile d’une main. Il reste juste assez de place pour un cinquième galet."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/beach-family-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/beach-family-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg09",
+      "backgroundDescription": "Une passerelle suspendue rejoint les tours de basalte au-dessus des cascades de lave et de la brume. Une paire de bottes et une lanterne allumée reposent à côté de la couverture frangée. Le ciel cuivré se reflète sur l’eau tandis que la lanterne éclaire le sable noir. Plage de sable volcanique au bord du lac du troisième gouffre. Des pierres ponces parsèment les eaux calmes devant la petite pile de galets.",
+      "background": {
+        "background": "Une passerelle suspendue rejoint les tours de basalte au-dessus des cascades de lave et de la brume.",
+        "foreground": "Une paire de bottes et une lanterne allumée reposent à côté de la couverture frangée.",
+        "lighting": "Le ciel cuivré se reflète sur l’eau tandis que la lanterne éclaire le sable noir.",
+        "location": "Plage de sable volcanique au bord du lac du troisième gouffre.",
+        "midground": "Des pierres ponces parsèment les eaux calmes devant la petite pile de galets."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg09",
+      "poseBrief": "Assis pieds nus sur une couverture bordeaux, un genou relevé, Azael stabilise les pierres de la main droite et ajoute un galet de la gauche.",
+      "themeBrief": "Les galets tièdes du troisième gouffre",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le profil, les cornes et les yeux orange restent reconnaissables en tenue de détente. Les bottes déposées ont des bouts arrondis, sans les griffes orange du portrait V2."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/beach-family-essor-2026-12-14.png",
+          "sha256": "35d02c978cf9184621f328d3d168e566ed4eb3beabef9f137347758d37fdf88e",
+          "bytes": 3166874,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/beach-family-essor-2026-12-14.webp",
+          "sha256": "7fd8083896ebbcfdf68f25632fc5ff9cdbace1d774faddb977cef9dc113918d3",
+          "bytes": 939012,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/beach-family-essor-2026-12-14-thumb.webp",
+          "sha256": "2c098bc6893a9fabfd1fad1c49fc52eebbf5b9817ddcad402e7c97308806d88a",
+          "bytes": 66276,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:maidService:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Le pain est offert",
+        "en": "Azael Vorn — Bread for Everyone"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-maidService-essor-2026-12-14",
+      "promptSummary": {
+        "en": "A flowerpot has taken the place of tokens on the merchant’s scales. Azael offers fresh rolls to travellers leaving the courthouse.",
+        "fr": "Sur la balance du marchand, un pot de fleurs a pris la place des jetons. Azael offre les petits pains à la sortie du tribunal."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/maid-service-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/maid-service-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg10",
+      "backgroundDescription": "Les arches du marché encadrent une tour rouge et des passerelles dans un ciel mauve. Les reflets du four s’étirent entre les dalles sous les bottes griffues. La chaleur dorée des lanternes et du foyer colore la toile claire et la croûte des pains. Ancienne échoppe du marché reconvertie en boulangerie pour les voyageurs. La corbeille et le tablier écru se détachent entre le four et la balance chargée de fleurs.",
+      "background": {
+        "background": "Les arches du marché encadrent une tour rouge et des passerelles dans un ciel mauve.",
+        "foreground": "Les reflets du four s’étirent entre les dalles sous les bottes griffues.",
+        "lighting": "La chaleur dorée des lanternes et du foyer colore la toile claire et la croûte des pains.",
+        "location": "Ancienne échoppe du marché reconvertie en boulangerie pour les voyageurs.",
+        "midground": "La corbeille et le tablier écru se détachent entre le four et la balance chargée de fleurs."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg10",
+      "poseBrief": "Debout devant le comptoir, Azael se tourne vers la droite et présente à deux mains une corbeille garnie d’un linge brodé.",
+      "themeBrief": "Le comptoir des repas offerts",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le tablier et les pains au premier plan sont bien lisibles. La tenue de service couvre une partie des ceintures et l’épaulette la plus saillante change de côté par rapport au portrait."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/maid-service-essor-2026-12-14.png",
+          "sha256": "99b1f74cd3eb2adf8cef5b9b3215084e282608723f24098c8cb50d5050f12d1c",
+          "bytes": 2854014,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/maid-service-essor-2026-12-14.webp",
+          "sha256": "0887681dea4e39ce541e2d55366d75a8b03f96c0824899ac979cf7ee59eae924",
+          "bytes": 857458,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/maid-service-essor-2026-12-14-thumb.webp",
+          "sha256": "377b8f138a3f89468e1b29c120dcce864792c742982960eba7c7b4ce5fc887f3",
+          "bytes": 71882,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:goofy:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Le dernier fanion",
+        "en": "Azael Vorn — The Last Pennant"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-goofy-essor-2026-12-14",
+      "promptSummary": {
+        "en": "Azael volunteered to string some bunting between two stalls. Now he has to figure out how to get his horn free.",
+        "fr": "Azael s’était proposé pour tendre une guirlande entre deux étals. Il lui reste à trouver comment décrocher sa corne."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/goofy-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/goofy-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg11",
+      "backgroundDescription": "Les hautes arcades se croisent devant la tour au cercle de feu. De petits losanges de papier orange jonchent les pavés fendus. Les lanternes suspendues aux étals dessinent un liseré chaud sur les fanions et les épaulières. Allée du Marché des Contrats Brûlants décorée pour la fête. Des fanions ajourés rejoignent les auvents bleus au-dessus des corbeilles de fruits et des courges.",
+      "background": {
+        "background": "Les hautes arcades se croisent devant la tour au cercle de feu.",
+        "foreground": "De petits losanges de papier orange jonchent les pavés fendus.",
+        "lighting": "Les lanternes suspendues aux étals dessinent un liseré chaud sur les fanions et les épaulières.",
+        "location": "Allée du Marché des Contrats Brûlants décorée pour la fête.",
+        "midground": "Des fanions ajourés rejoignent les auvents bleus au-dessus des corbeilles de fruits et des courges."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg11",
+      "poseBrief": "Debout dans l’allée, Azael incline la tête et pince le fil au sommet de sa corne, l’autre main retenant le bout libre à hauteur de poitrine.",
+      "themeBrief": "La guirlande récalcitrante",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le fil, les deux mains et le regard levé rendent le gag lisible. La corne qui retient les fanions est bien dégagée, la seconde se distingue à peine dans la chevelure sombre."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/goofy-essor-2026-12-14.png",
+          "sha256": "f5d1c1285d5d6cbec15cba9cdf9ff804a0fde9f77a16c33e68030400fa3f14ea",
+          "bytes": 2714139,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/goofy-essor-2026-12-14.webp",
+          "sha256": "8d922cddcc5911634b4d31dc2ff04adda4552360ee3528cdf8967e083b15d586",
+          "bytes": 837782,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/goofy-essor-2026-12-14-thumb.webp",
+          "sha256": "810976d40e40e3bf3c58ede4b9419dc9383a86eb0bfc46ced9659a4d316e6600",
+          "bytes": 76904,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:alignmentSwap:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Au service des Auditeurs",
+        "en": "Azael Vorn — In the Auditors’ Service"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-alignmentSwap-essor-2026-12-14",
+      "promptSummary": {
+        "en": "What if Azael had taken a post at the Auditors’ counter? Every token he accepted would put a debt back in all three ledgers.",
+        "fr": "Et si Azael avait pris place derrière le guichet des Auditeurs ? À chaque jeton qu’il accepterait, une dette reviendrait dans les trois registres."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/alignment-swap-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/alignment-swap-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg12",
+      "backgroundDescription": "Trois registres flottent devant les sièges surélevés des Auditeurs, face à l’escalier du Trône Rouge. Un jeton doré surplombe le cercle rouge du comptoir drapé de bordeaux. Un trait rouge relie les livres en boucle et se reflète dans le dallage sombre. Tribune des Auditeurs au bout de la file des péages. Les grilles aux lourdes serrures forment une ligne de fuite le long du couloir.",
+      "background": {
+        "background": "Trois registres flottent devant les sièges surélevés des Auditeurs, face à l’escalier du Trône Rouge.",
+        "foreground": "Un jeton doré surplombe le cercle rouge du comptoir drapé de bordeaux.",
+        "lighting": "Un trait rouge relie les livres en boucle et se reflète dans le dallage sombre.",
+        "location": "Tribune des Auditeurs au bout de la file des péages.",
+        "midground": "Les grilles aux lourdes serrures forment une ligne de fuite le long du couloir."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg12",
+      "poseBrief": "Azael tourne le visage au-dessus de son col, avance un jeton vers le plateau et appuie sa main libre contre les barreaux du guichet.",
+      "themeBrief": "Et si Azael devenait l’Auditeur ?",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le jeton, les trois livres et la main posée sur la grille se lisent clairement. Trois silhouettes encapuchonnées dominent la scène et des lignes fines parcourent les pages, sans mot nettement lisible."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/alignment-swap-essor-2026-12-14.png",
+          "sha256": "9cf1c42028ef860400dd8403f56ee0f7996599d70d46f8bf9b8eb620b5f692c2",
+          "bytes": 2749048,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/alignment-swap-essor-2026-12-14.webp",
+          "sha256": "86154cc34128e000203326a914ce18e5b3a3de3adcc4c249faf5eb82ebdfd803",
+          "bytes": 855296,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/alignment-swap-essor-2026-12-14-thumb.webp",
+          "sha256": "6fdae96c4ea21d4859004cd33684c4b448590610d9d7c6038502bdea33e141bf",
+          "bytes": 66758,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:genderSwap:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — La transfuge de la galerie haute",
+        "en": "Azael Vorn — The High Gallery Defector"
+      },
+      "type": "genderSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-genderSwap-essor-2026-12-14",
+      "promptSummary": {
+        "en": "What if Azael were a woman fleeing the Third Pit? From the high gallery, she would raise her lantern to show the other fugitives the way to the bridges.",
+        "fr": "Et si Azael était la transfuge du troisième gouffre ? Du haut de la galerie, elle lèverait sa lanterne pour montrer aux fugitifs le chemin des ponts."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/gender-swap-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/gender-swap-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/13-genderSwap.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg13",
+      "backgroundDescription": "Des passerelles à plusieurs niveaux barrent les chutes de lave sous la haute tour au cercle rouge. Les ombres du manteau et des jambes s’étirent sur les dalles violettes. Une colonne de jour cuivré détache les cornes et le bord du col de la voûte sombre. Galerie haute du troisième gouffre, en surplomb des ponts. Une balustrade ajourée longe la galerie sous des voûtes éclairées de lanternes.",
+      "background": {
+        "background": "Des passerelles à plusieurs niveaux barrent les chutes de lave sous la haute tour au cercle rouge.",
+        "foreground": "Les ombres du manteau et des jambes s’étirent sur les dalles violettes.",
+        "lighting": "Une colonne de jour cuivré détache les cornes et le bord du col de la voûte sombre.",
+        "location": "Galerie haute du troisième gouffre, en surplomb des ponts.",
+        "midground": "Une balustrade ajourée longe la galerie sous des voûtes éclairées de lanternes."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg13",
+      "poseBrief": "Azael tourne le visage vers le gouffre, écarte un pan de son manteau d’une main et tend de l’autre une grande lanterne par son anneau.",
+      "themeBrief": "La transfuge du troisième gouffre",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les cornes striées, le col haut, les deux petites lanternes et les bottes griffues restent proches de la référence. L’attitude est de trois quarts avec le visage tourné de profil, la lanterne tenue à bout de bras est plus ouvragée."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/gender-swap-essor-2026-12-14.png",
+          "sha256": "cbf96897e35dd0cd37760ebd6ba12600c004f845b1073c744c712543d05f3ea6",
+          "bytes": 2595138,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/gender-swap-essor-2026-12-14.webp",
+          "sha256": "672e1d562f425268922401227d852a5a3e6e4c0de6f2e83dd3a174bf2c3e36a4",
+          "bytes": 738892,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/gender-swap-essor-2026-12-14-thumb.webp",
+          "sha256": "379e5067a3521bf902fabbf0a2facb722e7e2f4f99584bb8cffe6748dc6015d2",
+          "bytes": 58098,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:zombieVersion:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — La dette vivante",
+        "en": "Azael Vorn — The Living Debt"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-zombieVersion-essor-2026-12-14",
+      "promptSummary": {
+        "en": "What if an erased debt went looking for a new ledger? Line by line, it would write itself across Azael’s coat and creep toward his hands.",
+        "fr": "Et si une dette effacée cherchait un nouveau registre ? Ligne après ligne, elle se récrirait sur le manteau d’Azael avant de gagner ses mains."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/zombie-version-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/zombie-version-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg14",
+      "backgroundDescription": "Une spirale de feuilles pâles descend vers une seconde grille au fond du caveau. De grandes barres métalliques convergent sous les bottes griffues et des feuillets isolés frôlent le sol. Un jour vert froid traverse le puits et fait ressortir les minces lignes orange qui traversent le tissu. Caveau des comptes oubliés sous le troisième gouffre. Des lanternes suspendues jalonnent les étages de rayonnages sous les arcades.",
+      "background": {
+        "background": "Une spirale de feuilles pâles descend vers une seconde grille au fond du caveau.",
+        "foreground": "De grandes barres métalliques convergent sous les bottes griffues et des feuillets isolés frôlent le sol.",
+        "lighting": "Un jour vert froid traverse le puits et fait ressortir les minces lignes orange qui traversent le tissu.",
+        "location": "Caveau des comptes oubliés sous le troisième gouffre.",
+        "midground": "Des lanternes suspendues jalonnent les étages de rayonnages sous les arcades."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg14",
+      "poseBrief": "Azael s’immobilise sur une grille circulaire et penche la tête vers ses paumes ouvertes, les doigts légèrement recourbés.",
+      "themeBrief": "Le revenant du registre",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le quadrillage orange suit les plis du manteau et les paumes vides restent bien visibles. Les yeux et les deux lanternes gardent une lueur distincte, tandis que les feuillets présentent quelques traces fines."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/zombie-version-essor-2026-12-14.png",
+          "sha256": "a6787556115eae1d4f2c865865435dbf3c4d293408856520671438e0ccbc5a4b",
+          "bytes": 2764588,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/zombie-version-essor-2026-12-14.webp",
+          "sha256": "89149a98438ac11bdc3b98ff457fdec26092f13150127af7aae66f31282d3704",
+          "bytes": 771190,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/zombie-version-essor-2026-12-14-thumb.webp",
+          "sha256": "87311021bff2c7c4c05e2a67c06aedd758e665fbeef3abb5170f24bcd38ea95f",
+          "bytes": 62032,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:infernum-nine-pits:azael-vorn:futureExperienced:openai-v1",
+      "universeKey": "infernum-nine-pits",
+      "universeName": "Infernum Nine Pits",
+      "characterKey": "azael-vorn",
+      "characterId": "azael_vorn",
+      "heroId": "azael_vorn",
+      "characterName": "Azael Vorn",
+      "title": {
+        "fr": "Azael Vorn — Le premier passage",
+        "en": "Azael Vorn — The First Crossing"
+      },
+      "type": "futureExperienced",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "infernum-nine-pits-azael-vorn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "azael-vorn-current-selected-v2-original-2026",
+      "promptId": "cg-azael-vorn-futureExperienced-essor-2026-12-14",
+      "promptSummary": {
+        "en": "One day, long after the nine gates open, Azael might take to the road again at dawn. He would bring a light to the first travelers across the bridge.",
+        "fr": "Un jour, longtemps après l’ouverture des neuf issues, Azael pourrait reprendre la route à l’aube. Il porterait la lumière jusqu’aux premiers voyageurs du pont."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/infernum_nine_pits/heroes/azael_vorn.png",
+        "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+        "docs/cg/azael-vorn-wave11-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "azael_vorn"
+      },
+      "imagePath": "/cg/infernum-nine-pits/azael-vorn/future-experienced-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/infernum-nine-pits/azael-vorn/future-experienced-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/azael-vorn/15-futureExperienced.txt",
+      "referenceReviewFile": "docs/cg/azael-vorn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "azael-vorn-essor-2026-12-14-cg15",
+      "backgroundDescription": "Un pont jalonné de bannières traverse le gouffre devant les tours noyées dans la brume violette. La lisière des marches et les feuillages rouges se découpent sous les bottes. Le soleil bas teinte le ciel de rose et fait écho à la flamme dorée entre les deux mains. Escalier de l’ancien péage, devant l’abri des voyageurs. Une table et un banc occupent le refuge ouvert sur la gauche, derrière les chaînes qui bordent l’escalier.",
+      "background": {
+        "background": "Un pont jalonné de bannières traverse le gouffre devant les tours noyées dans la brume violette.",
+        "foreground": "La lisière des marches et les feuillages rouges se découpent sous les bottes.",
+        "lighting": "Le soleil bas teinte le ciel de rose et fait écho à la flamme dorée entre les deux mains.",
+        "location": "Escalier de l’ancien péage, devant l’abri des voyageurs.",
+        "midground": "Une table et un banc occupent le refuge ouvert sur la gauche, derrière les chaînes qui bordent l’escalier."
+      },
+      "poseId": "azael-vorn-essor-2026-12-14-cg15",
+      "poseBrief": "Azael gravit les marches de profil, le talon arrière décollé, une main sous la lanterne et l’autre refermée sur son anneau.",
+      "themeBrief": "Le veilleur des passages libres",
+      "themeSource": "docs/cg/azael-vorn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le profil grisonnant et les reprises dorées sur les pans du manteau signalent les années passées. La lanterne portée à deux mains s’ajoute aux deux petites cages de ceinture."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/future-experienced-essor-2026-12-14.png",
+          "sha256": "5644fb504d9921f2a3c90f4dd7b7812618629c6b6a134892eb615ee2b503db0e",
+          "bytes": 2980372,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/future-experienced-essor-2026-12-14.webp",
+          "sha256": "59460e45301dbc249f2eb780c73eab432deadff65128b321e5c88ed4283ccfe1",
+          "bytes": 896050,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/infernum-nine-pits/azael-vorn/future-experienced-essor-2026-12-14-thumb.webp",
+          "sha256": "920b8b59369161430ee4d05e2173005435ecc836af8aad0a926a4d9e23e28f36",
+          "bytes": 72836,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "f74ed06ac238e01a4af8ca224e5aeb0d6f8c896f74b64aca5df2ca3f8d811415",
+    "CG04": "f6a549fe6c00a4757515e6dcbc711f284d94cae98034d57f17171e6b2b5991ea",
+    "CG05": "a386f0ea6d19fa70a19a4e2ee9b762e5723358f4492dbcbb7e883828d97ba86a",
+    "CG06": "10ed76e29a3a382fbd52e68637c4686f28cad82c226997578097133f402853a6",
+    "CG07": "9228918531f2f973f7d70735455832b441a91decc6c1cfe02a3b05d1d8323e5a",
+    "CG08": "9b265ab83a5f3a1eb64d35fa947522b2303f3d41da3a8867df37de39d9f80769",
+    "CG09": "24dc5f43151d8ea6dd52d890598096445e7f552195570750a0aeedadc0229488",
+    "CG10": "c42dac194858ba323ccf3e5b32c37a5cf78ee7d9cca56280fb187960645703d9",
+    "CG11": "7357f6070b1d58ad89420b66f40d8e5f765909a7bd88211934168f0387f9c5b5",
+    "CG12": "2f2d71fdda8da9dcfac6980588a6fa15117e212130eab3bc5eb38b5f0304b20c",
+    "CG13": "afd210ea8d5fdaac424d90d74ab63f3cb510e3a47429431f3b44716c76167706",
+    "CG14": "9636fca17a9b0363a04430ef2449f85af1a7426d324c8b4d16927925baba927d",
+    "CG15": "306bbd5da9e0420beb3637979818bdd1ab0dc46ea855e261cc9076ea0f7c71a8"
+  },
+  "deliveredNewSlots": 13
+}

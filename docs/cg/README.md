@@ -1,6 +1,36 @@
 # Production CG — fidélité et variantes
 
-## Avancement au 14 décembre 2026 · deuxième livraison
+## Avancement au 14 décembre 2026 · Essor
+
+Les 84 personnages originaux ont désormais un portrait individuel dans la galerie. Cette livraison ajoute 35 illustrations à la version `50c8dde80`. Le [bilan par thème](BILAN_ESSOR_2026-12-14.md) et les [revues des dix personnages](reviews/README-essor-2026-12-14.md) décrivent les résultats.
+
+| Mesure | Avant | Après | Avancement |
+|---|---:|---:|---:|
+| [Azael Vorn](azael-vorn-essor-2026-12-14.json) | 2/15 | 15/15 | 100 % |
+| [Stage Light Tech](stage-light-mj-essor-2026-12-14.json) | 1/15 | 15/15 | 100 % |
+| Personnages originaux avec une illustration | 76/84 | 84/84 | 100 % |
+| Portraits CG01 des originaux | 74/84 | 84/84 | 100 % |
+| Séries originales complètes | 74/84 | 76/84 | 90,48 % |
+| Illustrations originales disponibles | 1 110/1 257 | 1 145/1 257 | 91,09 % |
+| Séries complètes sur tous les univers | 101/1 912 | 103/1 912 | 5,39 % |
+| Illustrations disponibles sur tous les univers | 1 805/28 672 | 1 840/28 672 | 6,42 % |
+
+Les **112 scènes originales restantes** sont réparties à égalité entre huit personnages. Chacun possède sa CG01 et attend les quatorze images suivantes.
+
+| Univers | Personnages | Illustrations restantes |
+|---|---|---:|
+| Thalassa Mnémique | Oryn Pell et Sio Lume | 28 |
+| Méridien Creux | Ysolde Quarz et Bramm Treize | 28 |
+| Viridienne Ultime | Cael Rhizome et Mousse-Nœud | 28 |
+| Aevum Fracture | Élise Varenne et Tomas Grey | 28 |
+
+Les 112 scènes disposent d’une fiche de mise en scène et d’une référence vérifiée. Les trois exceptions documentées chez les originaux et les cinq autres exceptions du catalogue restent exclues. Les 94 versions archivées s’ajoutent aux 1 840 images actives pour les contrôles de fichiers. La fidélité 1:1 reste à évaluer. Le gant de Stage Light Tech en CG05 et la visibilité des cornes d’Azael en CG11 font notamment partie des écarts consignés.
+
+### Exporter la galerie de suivi
+
+Exécuter `python3 scripts/buildCgBibleGallery.py /chemin/vers/nouveau-dossier` à la racine, avec Node 22 sur le chemin de recherche et les médias déployés localement. Ouvrir le fichier `index.html` produit pour consulter les 1 912 fiches et les 84 illustrations sélectionnées. Le tri des séries partielles utilise les cases applicables et le filtre de préparation permet d’isoler les séries qui disposent de tous les briefs restants. Ajouter `--check` avant le chemin pour contrôler le dossier et l’archive.
+
+## Historique du 14 décembre 2026 · deuxième livraison
 
 Le [bilan par thème](BILAN_FINALE_2026-12-14.md) mesure les images qui s’ouvrent dans la galerie locale avec tous les médias installés. Les huit exceptions documentées restent hors du total applicable. Le classeur Excel du 20 novembre reste un instantané de cette date.
 
@@ -21,7 +51,7 @@ Le catalogue compte 278 séries partielles et 1 533 sans illustration. Sur 26 86
 
 ### Consulter une copie hors ligne
 
-La commande `python3 scripts/buildCgBibleGallery.py /chemin/vers/nouveau-dossier` exporte un index de 1 912 personnages et une sélection de 46 illustrations en pleine résolution. Ouvrir `index.html` dans le dossier produit. Pour contrôler ensuite le dossier et son ZIP avec les médias du dépôt, ajouter `--check` avant le chemin.
+La deuxième livraison proposait 46 images en pleine résolution. L’export Essor conserve ces 46 images dans sa sélection.
 
 ## Historique du 14 décembre 2026 · première livraison
 

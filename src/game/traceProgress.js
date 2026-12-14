@@ -45,9 +45,11 @@ export function traceProgress({ heroes, unlockedHeroes, completedStages, hiddenU
   const seenEndings = new Set(endingHistory);
   const worlds = new Map();
   const roster = new Set();
+  const names = new Map();
   for (const hero of heroes) {
     if (!hero.id || roster.has(hero.id) || !visibleHero(hero, hidden, excluded)) continue;
     roster.add(hero.id);
+    names.set(hero.id, hero.name || hero.id);
     if (!worlds.has(hero.universe)) worlds.set(hero.universe, { name: hero.universe, team: [], art: [] });
     worlds.get(hero.universe).team.push(hero.id);
   }
@@ -66,8 +68,35 @@ export function traceProgress({ heroes, unlockedHeroes, completedStages, hiddenU
     endings: progress(endings, row => seenEndings.has(row.id)),
     locks: progress(locks.filter(row => available.has(row.missionId)), row => completed.has(String(row.missionId))),
     modes: ['RPG','Tactics','Smash'].map(id => ({ id, ...progress(story.filter(row => row.mode === id), cleared) })).filter(row => row.total),
-    worlds: [...worlds.values()].map(world => ({
-      name: world.name, heroes: progress(world.team, recruited), art: progress(world.art, collected)
-    }))
+    worlds: [...worlds.values()].map(world => {
+      const missing = new Map(world.team.filter(id => !recruited(id))
+        .map(id => [id, { id, name: names.get(id), art: 0 }]));
+      for (const { unlock } of world.art) {
+        const target = unlock?.type === 'heroOwned' && missing.get(unlock.heroId);
+        if (target) target.art++;
+      }
+      return {
+        name: world.name, heroes: progress(world.team, recruited), art: progress(world.art, collected),
+        preview: world.art.find(entry => entry.type === 'characterSolo' && collected(entry))
+          || world.art.find(collected) || null,
+        targets: [...missing.values()].sort((a, b) => b.art - a.art || a.id.localeCompare(b.id))
+      };
+    })
   };
+}
+
+// Count completed collections across all visible worlds before applying search.
+// Compare exact fractions, so rounded ties never misorder the closest objectives.
+export function worldCollections(worlds, metric = 'heroes', filter = 'all', lang = 'fr') {
+  const eligible = worlds.filter(world => world[metric].total > 0);
+  const state = ({ done, total }) => done === total ? 'complete' : done ? 'partial' : 'empty';
+  const order = { partial: 0, complete: 1, empty: 2 };
+  const complete = eligible.filter(world => state(world[metric]) === 'complete').length;
+  const ordered = eligible.filter(world => filter === 'all' || state(world[metric]) === filter)
+    .sort((a, b) => {
+      const x = a[metric], y = b[metric];
+      return order[state(x)] - order[state(y)] || y.done * x.total - x.done * y.total
+        || (x.total - x.done) - (y.total - y.done) || a.name.localeCompare(b.name, lang);
+    });
+  return { progress: progressRatio(complete, eligible.length), ordered };
 }

@@ -29,7 +29,7 @@ const inspectLayout = async (root, viewport) => {
     const controls = [...node.querySelectorAll('button, input:not([type="checkbox"]), select')]
       .filter(control => control.getClientRects().length)
       .map(control => { const r = control.getBoundingClientRect(); return { label: control.getAttribute('aria-label') || control.textContent.slice(0, 80), x: r.x, right: r.right, width: r.width, height: r.height }; });
-    const areas = [...node.querySelectorAll('.custom-lobby-panel, .custom-lobby-teams, .custom-hero-grid, .custom-threat-picker, .catalog-pagination, .custom-lobby-footer')]
+    const areas = [...node.querySelectorAll('.custom-lobby-panel, .custom-lobby-teams, .custom-hero-grid, .custom-threat-picker, .catalog-pagination, .custom-lobby-footer, .custom-lobby-progression, .custom-format-list')]
       .filter(area => area.getClientRects().length)
       .map(area => ({ name: area.className, width: area.clientWidth, scroll: area.scrollWidth }));
     return { x: bounds.x, right: bounds.right, width: node.clientWidth, scroll: node.scrollWidth, controls, areas };
@@ -72,6 +72,11 @@ try {
       await page.goto(`http://multiverse.test/scripts/fixtures/custom-battle-lobby.html?lang=${lang}`);
       const root = page.getByTestId('custom-battle-mode');
       await root.waitFor();
+      const history = root.locator('.custom-lobby-progression');
+      const shortcut = history.locator('.custom-format-next');
+      assert.ok((await history.innerText()).includes(fr ? 'Historique indisponible' : 'History unavailable'));
+      assert.equal(await history.locator('b').count(), 0, 'an unknown Trace is not shown as zero percent');
+      assert.equal(await shortcut.count(), 0);
       await page.waitForFunction(() => window.__customLobbyQA.collection?.customBattlePreset?.playerTeamIds.length === 1);
       const baseFonts = await fontsOf(root);
       await page.locator('.game-system-trigger').click();
@@ -251,6 +256,7 @@ try {
         const abandoned = await page.evaluate(() => window.__customLobbyQA.reports.at(-1));
         assert.equal(abandoned.reason, 'abandoned');
         assert.equal(recordCustomBattleResult(progress, abandoned), progress);
+        assert.equal(await history.locator('li[data-complete="true"]').count(), customBattleHistory(progress).done);
         await launch.click();
         await page.getByRole('button', { name: 'Simulate match completion', exact: true }).click();
         await root.waitFor();
@@ -258,6 +264,29 @@ try {
         progress = recordCustomBattleResult(progress, completed);
         assert.equal(customBattleHistory(progress).done, record.handoffs.length);
         assert.ok(progress.customBattleFormats.includes(mode));
+        const complete = customBattleHistory(progress);
+        assert.deepEqual(await history.locator('li[data-complete="true"]').evaluateAll(items => items.map(li => li.dataset.format)), complete.formats);
+        assert.equal(await history.locator('b').textContent(), (complete.done * 25) + (fr ? ' %' : '%'));
+        assert.equal(await shortcut.count(), complete.done < 4 ? 1 : 0);
+        if (mode === 'Tactics') {
+          await inspectLayout(root, viewport);
+          await tabs.nth(1).click();
+          for (let size = prepared.enemyIds.length; size < 6; size++) await add.click();
+          await page.waitForFunction(() => window.__customLobbyQA.collection.customBattlePreset.enemyIds.length === 6);
+          assert.equal(await shortcut.count(), 0, 'shortcut cannot silently drop three tactical threats');
+          assert.ok((await history.locator('.custom-format-hint').innerText()).includes(fr ? 'trois menaces' : 'three threats'));
+          assert.equal((await presetOf(page)).mode, 'Tactics');
+          for (let size = 6; size > prepared.enemyIds.length; size--) await threats.locator('.custom-roster-token').last().click();
+          await expectPreset(page, { enemyIds: prepared.enemyIds });
+          await tabs.nth(3).click();
+          await shortcut.focus(); await page.keyboard.press('Enter');
+          await focused(panel);
+          assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
+          const updated = await expectPreset(page, { mode: 'RPG' });
+          assert.deepEqual(updated, { ...prepared, mode: 'RPG' }, 'shortcut only selects the first unfinished format');
+          assert.equal(await page.evaluate(() => window.__customLobbyQA.starts), 2, 'shortcut does not launch');
+          assert.equal(await history.locator('li[data-complete="true"]').count(), 1);
+        }
       }
       assert.equal(await page.evaluate(() => window.__customLobbyQA.starts), 8);
       assert.equal(await page.evaluate(() => window.__customLobbyQA.reports.length), 8);
@@ -282,6 +311,8 @@ try {
       await page.getByRole('button', { name: 'Remount lobby', exact: true }).click();
       await root.waitFor();
       assert.deepEqual(await presetOf(page), saved, 'parent collection restores the complete preset after remount');
+      assert.equal(await history.getAttribute('data-complete'), 'true', 'history remains complete after a lobby remount');
+      assert.equal(await shortcut.count(), 0);
       assert.deepEqual(errors, []); assert.deepEqual(missing, []);
       record.status = 'passed';
     } catch (error) {

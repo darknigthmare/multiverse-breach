@@ -66,7 +66,7 @@ export async function auditCgProgress({
     slots: 0, notApplicable: 0, published: 0, available: 0, unavailable: 0, unproduced: 0,
     archived: 0, archivedAvailable: 0, checkedFiles: 0, filesWithoutRecordedHash: 0
   };
-  const report = { totals, originals: { available: 0, applicable: 0, subjectsComplete: 0, unproduced: 0, readyForGeneration: 0 }, bySlot: {}, unproducedByQueue: {}, corrections: {},
+  const report = { totals, originals: { available: 0, applicable: 0, subjectsIllustrated: 0, portraits: 0, portraitsApplicable: 0, subjectsComplete: 0, unproduced: 0, readyForGeneration: 0 }, bySlot: {}, unproducedByQueue: {}, corrections: {},
     originalReferences: { subjects: 0, verified: 0, missing: [] }, issues: [] };
   if (hero || gaps) report.subjects = [];
   const seen = new Set();
@@ -124,6 +124,7 @@ export async function auditCgProgress({
         row.notApplicable.push(slot);
         continue;
       }
+      if (isOriginal && slot === 'CG01') report.originals.portraitsApplicable++;
       if (cell.status !== 'generated') {
         assert(!job.currentAssets && !cell.generatedImageCount, key + ' inconsistent queue');
         count('unproduced');
@@ -181,6 +182,7 @@ export async function auditCgProgress({
         } else if (ok) {
           count('available');
           row.available++;
+          if (isOriginal && slot === 'CG01') report.originals.portraits++;
         } else {
           count('unavailable');
           row.missing[slot] = 'unavailable-in-checkout';
@@ -190,6 +192,7 @@ export async function auditCgProgress({
     row.applicable = SLOT_IDS.length - row.notApplicable.length;
     const complete = row.available === row.applicable;
     if (isOriginal) {
+      if (row.available > 0) report.originals.subjectsIllustrated++;
       if (complete) report.originals.subjectsComplete++;
       report.originals.available += row.available;
       report.originals.applicable += row.applicable;
@@ -234,6 +237,8 @@ export function formatCgProgress({ totals, originals, originalReferences, bySlot
   ];
   if (originalReferences.subjects) lines.push(
     ratio('Illustrations de personnages originaux', originals.available, originals.applicable),
+    ratio('Personnages originaux avec au moins une illustration', originals.subjectsIllustrated, originalReferences.subjects),
+    ratio('Portraits CG01 des originaux', originals.portraits, originals.portraitsApplicable),
     ratio('Séries originales complètes', originals.subjectsComplete, originalReferences.subjects),
     ratio('Références originales vérifiées', originalReferences.verified, originalReferences.subjects),
     ratio('Scènes originales prêtes parmi celles à produire', originals.readyForGeneration, originals.unproduced)

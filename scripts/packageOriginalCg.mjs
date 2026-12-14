@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Prepare a reviewed, portrait-led project-original batch for installCgRosterDeliveries.
+// Prepare a reviewed, reference-led project-original batch for installCgRosterDeliveries.
 // Supply original PNG paths on first import. Subsequent checks use the packaged native PNGs.
 // node scripts/packageOriginalCg.mjs docs/cg/reviews/<batch>.json CG06=/path/image.png ... --write
 // node scripts/packageOriginalCg.mjs docs/cg/reviews/<batch>.json
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -18,23 +18,55 @@ function local(name, folder) {
   return path.join(ROOT, name);
 }
 const evidence = name => readFileSync(local(name, 'docs/cg'));
-const picture = name => readFileSync(local(name, 'public/images/oc-worlds/v2'));
+const spriteRoot = 'public/sprites/generated/heroes';
+const picture = name => readFileSync(local(name, name.startsWith(spriteRoot + '/')
+  ? spriteRoot : 'public/images/oc-worlds/v2'));
+
+function seriesContext(plan) {
+  const dlc = plan.manifestContext?.path?.match(/^DLC\/([a-zA-Z0-9]+)\/data\//)?.[1];
+  const sprite = plan.referencePath.startsWith(spriteRoot + '/');
+  if (!dlc) {
+    assert(!sprite, 'An atlas requires an explicit DLC source');
+    return { directory: 'public' };
+  }
+  const directory = 'DLC/' + dlc;
+  const manifest = JSON.parse(readFileSync(local(directory + '/manifest.json', 'DLC')));
+  assert.equal(manifest.universe, plan.universeName);
+  assert.equal(manifest.directory, directory);
+  assert(sprite, 'A DLC continuation requires its inspected sprite sheet');
+  const declared = plan.manifestContext.existingDecor;
+  if (!declared) return { directory: directory + '/assets' };
+  assert(declared.id);
+  const registry = JSON.parse(readFileSync(path.join(ROOT, 'src/game/cg/cgRosterArtwork.generated.json')));
+  const decor = registry.entries.find(entry => entry.id === declared.id);
+  assert(decor && decor.type === 'decorSolo' && decor.characterId === plan.characterId);
+  assert.equal(decor.rightsClass, 'project-original');
+  assert.equal(decor.referenceReviewFile, declared.referenceReviewFile);
+  assert.equal(decor.characterKey, plan.characterKey);
+  assert.equal(decor.universeKey, plan.universeKey);
+  assert.equal(decor.universeName, plan.universeName);
+  return { directory: directory + '/assets', decor };
+}
 
 function publish(files, write) {
   // Refuse conflicts before installing even one new file. Never replace an
   // already packaged source or silently rewrite an existing delivery receipt.
   const pending = [];
-  for (const [name, bytes] of files) {
+  for (const [name, bytes, source] of files) {
     if (!existsSync(name)) {
       assert(write, 'Missing artifact: ' + name);
-      pending.push([name, bytes]);
+      pending.push([name, bytes, source]);
     } else {
       assert.equal(digest(readFileSync(name)), digest(bytes), 'Existing artifact differs: ' + name);
     }
   }
-  for (const [name, bytes] of pending) {
+  for (const [name, bytes, source] of pending) {
     mkdirSync(path.dirname(name), { recursive: true });
-    writeFileSync(name, bytes, { flag: 'wx' });
+    if (source) {
+      assert(lstatSync(source).isFile() && digest(readFileSync(source)) === digest(bytes),
+        'Source changed during packaging: ' + source);
+      linkSync(source, name);
+    } else writeFileSync(name, bytes, { flag: 'wx' });
   }
 }
 
@@ -50,17 +82,22 @@ export function normalizePlan(review, plan) {
       const supplied = review.slots[info.slot];
       if (!supplied) return info;
       const key = [plan.characterKey, review.batch, review.date, info.slot.toLowerCase()].join('-');
+      // The fourteen pending designs keep using CG01 as their environment source.
+      // Keep its planned ID when the delivery only installs the first portrait.
+      const foundation = info.type === 'characterSolo' && Object.keys(review.slots).length === 1;
+      const backgroundId = foundation
+        ? 'cg-bg-' + plan.universeKey + '-' + plan.characterKey + '-charactersolo' : key;
       return {
         ...info, promptFile: info.promptFile || supplied.promptFile,
         authoredPromptSha256: info.authoredPromptSha256 || supplied.promptSha256,
-        poseId: info.poseId || key, backgroundId: info.backgroundId || key
+        poseId: info.poseId || key, backgroundId: info.backgroundId || backgroundId
       };
     })
   };
 }
 
-function validateCostume(info, costume, identityFile) {
-  const others = (info.sourceRefs || []).filter(ref => ref !== identityFile);
+function validateCostume(info, costume, documentedSources) {
+  const others = (info.sourceRefs || []).filter(ref => !documentedSources.has(ref));
   if (!others.length) return assert(!costume, 'Unplanned costume reference');
   assert(info.type === 'iconicOutfitSwap' && costume, 'Missing secondary costume reference');
   assert.deepEqual(others, [costume.sourceEvidenceFile]);
@@ -84,11 +121,34 @@ export function validateReview(review, plan) {
   const source = JSON.parse(bytes);
   assert.equal(source.characterId, plan.characterId);
   assert.equal(source.heroId, plan.characterId);
-  assert(source.references.some(ref => ref.viewed && ref.canonicalProjectReference &&
-    (source.sourceAuthority === 'internalCanonicalOriginalProject' || ref.sourceScope === 'original-project-canon') &&
-    ref.role === 'canonical-original-project-portrait' && ref.referencePurpose === 'identity' &&
-    'public' + ref.path === plan.referencePath && ref.sha256 === plan.referenceSha256), 'Missing inspected portrait');
-
+  const isSprite = plan.referencePath.startsWith(spriteRoot + '/');
+  const role = isSprite ? 'canonical-original-project-sprite-pack' : 'canonical-original-project-portrait';
+  const authority = source.references.find(ref => ref.viewed && ref.inspected && ref.role === role &&
+    'public' + ref.path === plan.referencePath && ref.sha256 === plan.referenceSha256);
+  assert(authority && (source.sourceAuthority === 'internalCanonicalOriginalProject' ||
+    authority.sourceScope === 'original-project-canon'), 'Missing inspected project reference');
+  // Some V2 receipts predate referencePurpose. Only the originally inspected
+  // portrait with the explicit internal-canon scope can supply a missing flag.
+  const legacyPortrait = !isSprite && source.sourceKind === 'original-project-internal-canon' &&
+    source.sourceActuallyViewed === true && authority.referencePurpose == null &&
+    authority.canonicalProjectReference == null;
+  assert(legacyPortrait || (authority.canonicalProjectReference && authority.referencePurpose === 'identity'),
+    'Expected an identity reference');
+  assert.notEqual(authority.usedForIdentity, false);
+  let history;
+  if (review.historicalReceipt) {
+    const data = evidence(review.historicalReceipt.path);
+    assert.equal(digest(data), review.historicalReceipt.sha256, 'Historical receipt changed');
+    history = JSON.parse(data);
+    assert.equal(history.characterId, plan.characterId);
+  }
+  const documented = new Set([plan.sourceEvidenceFile, review.historicalReceipt?.path]);
+  const manifest = plan.manifestContext;
+  if (manifest) {
+    const origin = manifest.path.startsWith('DLC/') ? 'DLC' : 'src/game';
+    assert.equal(digest(readFileSync(local(manifest.path, origin))), manifest.sha256, 'Manifest changed');
+    documented.add(manifest.path);
+  }
   const slots = Object.keys(review.slots).sort();
   assert(slots.length, 'Empty review');
   const used = new Set([plan.referenceSha256]);
@@ -100,7 +160,12 @@ export function validateReview(review, plan) {
       'Multiple references require a separate review');
     assert.equal(digest(evidence(info.promptFile)), info.authoredPromptSha256, slot + ' prompt changed');
     const { title, summary, note, nativeSha256, poseBrief, costumeReference, background } = review.slots[slot];
-    validateCostume(info, costumeReference, plan.sourceEvidenceFile);
+    if (history) {
+      assert(info.sourceRefs.includes(review.historicalReceipt.path));
+      assert(history.unattemptedSlots?.some(previous => previous.slot === slot && previous.type === info.type),
+        'Historical receipt does not document this pending slot');
+    }
+    validateCostume(info, costumeReference, documented);
     for (const key of ['location', 'foreground', 'midground', 'background', 'lighting']) {
       assert((background?.[key] || info.background?.[key])?.length > 15, slot + ' needs ' + key);
     }
@@ -141,6 +206,7 @@ export async function packageOriginalCg(reviewFile, { sources = {}, write = fals
   const { date, planFile, batch } = review;
   const plan = normalizePlan(review, JSON.parse(evidence(planFile)));
   const slots = validateReview(review, plan);
+  const { directory, decor } = seriesContext(plan);
   for (const key of Object.keys(sources)) assert(Object.hasOwn(review.slots, key), 'Unreviewed source ' + key);
   const { characterId, characterKey, characterName, universeKey, universeName, incarnation,
     sourceEvidenceFile: referenceReviewFile, referencePath, referenceSha256: sourceSha256 } = plan;
@@ -148,9 +214,11 @@ export async function packageOriginalCg(reviewFile, { sources = {}, write = fals
   const receipt = {
     schemaVersion: 1, date, characterId, heroId: characterId, incarnation, planFile,
     canonicalFidelityApproved: false, sourceSha256, reviewFile, reviewSha256: digest(reviewBytes),
+    ...(review.historicalReceipt && { historicalReceipt: review.historicalReceipt }),
     entries: [], promptSha256: {}, deliveredNewSlots: slots.length
   };
   const files = new Map();
+  const originals = new Map();
   for (const info of slots) {
     const { slot, slotNumber, type, family, canonStatus, backgroundId, poseId, promptFile, themeBrief } = info;
     const { title, summary, note, poseBrief, background: corrections } = review.slots[slot];
@@ -159,8 +227,9 @@ export async function packageOriginalCg(reviewFile, { sources = {}, write = fals
     const paths = buildCgPaths(identity);
     const stem = paths.imagePath.replace(/openai-v1\.webp$/, suffix);
     assert(stem.endsWith(suffix));
-    const native = readFileSync(sources[slot] || local('public' + stem + '.png', 'public/cg'));
+    const native = readFileSync(sources[slot] || local(directory + stem + '.png', directory + '/cg'));
     assert.equal(digest(native), review.slots[slot].nativeSha256, slot + ' native image changed');
+    if (sources[slot]) originals.set(stem + '.png', sources[slot]);
     const { assets, files: assetsToInstall } = await packageCgAssets(native, stem, slot);
     for (const [name, bytes] of assetsToInstall) {
       assert(!files.has(name), 'Duplicate destination ' + name);
@@ -190,6 +259,17 @@ export async function packageOriginalCg(reviewFile, { sources = {}, write = fals
       },
       assets
     };
+    if (review.historicalReceipt) entry.sourceRefs.push(review.historicalReceipt.path);
+    if (directory !== 'public') {
+      entry.continuityId = decor?.continuityId || universeKey + '-' + characterKey + '-runtime-atlas-2026';
+      entry.characterReferenceId = decor?.characterReferenceId || characterKey + '-project-sprite-pack-2026';
+      entry.sourceRefs.push(plan.manifestContext.path);
+      entry.credits = {
+        fr: 'Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.',
+        en: 'Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet.'
+      };
+      entry.visualReview.limitations = ['La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier.'];
+    }
     const costume = review.slots[slot].costumeReference;
     if (costume) {
       entry.sourceRefs.push(costume.sourceEvidenceFile, costume.path);
@@ -204,7 +284,12 @@ export async function packageOriginalCg(reviewFile, { sources = {}, write = fals
   const output = 'docs/cg/' + characterKey + '-' + suffix + '.json';
   const encoded = JSON.stringify(receipt, null, 2) + '\n';
   assert.doesNotMatch(encoded, /\/workspace\/|\/tmp\/|file:\/\//);
-  const prepared = [...files].map(([name, bytes]) => [local('public' + name, 'public/cg'), bytes]);
+  const prepared = [...files].flatMap(([name, bytes]) => {
+    const source = local(directory + name, directory + '/cg');
+    const result = [[source, bytes, originals.get(name)]];
+    if (directory !== 'public') result.push([local('public' + name, 'public/cg'), bytes, source]);
+    return result;
+  });
   publish([...prepared, [local(output, 'docs/cg'), encoded]], write);
   return { output, entries: receipt.entries.length, assets: files.size };
 }

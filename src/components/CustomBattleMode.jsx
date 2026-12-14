@@ -8,6 +8,7 @@ import './HubImmersion.css';
 import './CustomBattleMode.css';
 import { createCatalogView, paginateCatalog } from '../game/catalogPagination.js';
 import { resolveCustomThreatCandidate } from '../game/customLobbySelection.js';
+import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import { getUnlockableById } from '../game/universeUnlockables';
 import { resolveActiveHudTheme } from '../game/cosmeticVisualAssets';
 import { TACTICS_BATTLEFIELDS } from '../game/tacticsBattlefields';
@@ -15,6 +16,7 @@ import {
   buildCustomEnemyCatalog,
   buildCustomEnemyData,
   buildCustomRuntimeStage,
+  customBattleGoal,
   normalizeCustomBattlePreset
 } from '../game/customBattle';
 import {
@@ -27,7 +29,7 @@ import {
 const MODE_OPTIONS = [
   { id: 'RPG', fr: 'RPG - ATB', en: 'RPG - ATB', descFr: 'Escouade contre menaces, commandes ATB.', descEn: 'Squad versus threats with ATB commands.' },
   { id: 'Tactics', fr: 'TACTIQUE', en: 'TACTICS', descFr: 'Combat au tour par tour, terrains et étages.', descEn: 'Turn-based combat with terrain and levels.' },
-  { id: 'Smash', fr: 'MELEE', en: 'MELEE', descFr: 'Arene plateforme en temps reel.', descEn: 'Real-time platform arena.' },
+  { id: 'Smash', fr: 'MÊLÉE', en: 'MELEE', descFr: 'Arène de plateformes en temps réel.', descEn: 'Real-time platform arena.' },
   { id: 'Fighter', fr: 'COMBAT', en: 'FIGHTER', descFr: 'Duel de signatures avec tag.', descEn: 'Tag-team signature duel.' }
 ];
 
@@ -71,6 +73,42 @@ const localized = (entry, lang, fallback = '') => (
 );
 
 const presetsEqual = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+
+function CustomFormatProgress({ lang, activityProgress, preset, paused, onPrepare }) {
+  const fr = lang === 'fr';
+  const { known, done, total, formats, nextMode, blockedBy } = customBattleGoal(activityProgress, preset);
+  const labels = fr
+    ? { RPG: 'RPG', Tactics: 'Tactique', Smash: 'Mêlée', Fighter: 'Combat' }
+    : { RPG: 'RPG', Tactics: 'Tactics', Smash: 'Melee', Fighter: 'Fighter' };
+  const title = fr ? 'Formats terminés' : 'Formats completed';
+  return (
+    <section className="custom-lobby-progression" aria-label={title} data-complete={known && done === total}>
+      <div className="custom-format-score" role="status">
+        <strong>{title}</strong>
+        {known ? <span>{done} / {total} · <b>{progressLabel(progressRatio(done, total), lang)}</b></span>
+          : <span>{fr ? 'Historique indisponible' : 'History unavailable'}</span>}
+      </div>
+      {known && <ul className="custom-format-list">
+        {MODE_OPTIONS.map(({ id }) => {
+          const complete = formats.includes(id);
+          const status = complete ? (fr ? 'terminé' : 'completed') : (fr ? 'à terminer' : 'remaining');
+          return <li key={id} data-format={id} data-complete={complete} aria-label={labels[id] + ', ' + status}>
+            {complete && <span aria-hidden="true">✓ </span>}{labels[id]}
+          </li>;
+        })}
+      </ul>}
+      {nextMode && !blockedBy && <button type="button" className="custom-format-next" disabled={paused}
+        onClick={() => onPrepare(nextMode)}>
+        {fr ? 'Préparer le mode ' : 'Set up '}{labels[nextMode]} <span aria-hidden="true">→</span>
+      </button>}
+      {blockedBy && <p className="custom-format-hint">{blockedBy === 'threats'
+        ? (fr ? `Pour préparer le mode ${labels[nextMode]}, limite ta sélection à trois menaces dans Équipes.`
+          : `To set up ${labels[nextMode]}, choose at most three threats in Teams.`)
+        : (fr ? 'La Mêlée change les règles de dangers. Sélectionne-la dans Mode.'
+          : 'Melee changes the hazard rules. Select it in Mode.')}</p>}
+    </section>
+  );
+}
 
 function TeamPicker({ title, heroes, selectedIds, onChange, max = 3, accent = '#39c5bb', lang }) {
   const pickerId = useId();
@@ -241,6 +279,7 @@ function LoadoutSelect({ label, value, onChange, options, defaultLabel, lang }) 
 
 export default function CustomBattleMode({
   lang = 'fr',
+  activityProgress,
   playerProfile,
   heroes = [],
   unlockedHeroes = [],
@@ -550,6 +589,15 @@ export default function CustomBattleMode({
   }
 
   const modeInfo = MODE_OPTIONS.find(mode => mode.id === preset.mode) || MODE_OPTIONS[0];
+  const prepareFormat = mode => {
+    if (sessionPaused || sessionActiveRef.current) return;
+    updatePreset({ mode });
+    if (lobbyStep !== 1) changeLobbyStep(1, 'panel');
+    else {
+      panelRef.current?.focus({ preventScroll: true });
+      panelRef.current?.scrollIntoView({ block: 'start' });
+    }
+  };
   return (
     <div className="glass-panel custom-battle-lobby" data-testid="custom-battle-mode">
       <header className="custom-lobby-header">
@@ -560,13 +608,12 @@ export default function CustomBattleMode({
           </h2>
           <p>
             {lang === 'fr'
-              ? 'Compose les deux camps, puis choisis le stage, les musiques et les règles. Ces simulations ne donnent aucune récompense de campagne.'
-              : 'Build both sides, then choose the stage, music, and rules. Simulations award no campaign rewards.'}
+              ? 'Compose les deux camps. Termine une partie par format, victoire ou défaite. Aucune récompense de campagne.'
+              : 'Build both sides. Finish a match in each format, win or lose. No campaign rewards.'}
           </p>
         </div>
-        <div className="custom-lobby-progression">
-          {lang === 'fr' ? 'PROGRESSION DÉSACTIVÉE' : 'PROGRESSION DISABLED'}
-        </div>
+        <CustomFormatProgress lang={lang} activityProgress={activityProgress} preset={preset}
+          paused={sessionPaused} onPrepare={prepareFormat} />
       </header>
 
       <nav className="custom-lobby-steps" role="tablist" aria-label={lang === 'fr' ? 'Étapes de préparation' : 'Setup steps'} onKeyDown={handleStepNavigation}>
@@ -576,8 +623,8 @@ export default function CustomBattleMode({
           onClick={() => changeLobbyStep(index)}><b aria-hidden="true">{index + 1}</b><span>{label}</span></button>)}
       </nav>
       <div ref={panelRef} id={`${lobbyId}-panel`} role="tabpanel" tabIndex={-1} aria-labelledby={`${lobbyId}-step-${lobbyStep}`} className="custom-lobby-panel">
-      <section hidden={lobbyStep !== 0} aria-label={lang === 'fr' ? 'Mode de combat' : 'Battle mode'} style={{ ...panelStyle, display: 'grid', gap: 10 }}>
-        <div className="fighter-section-label">{lang === 'fr' ? 'SYSTEME DE COMBAT' : 'BATTLE SYSTEM'}</div>
+      <section className="custom-lobby-formats" hidden={lobbyStep !== 0} aria-label={lang === 'fr' ? 'Mode de combat' : 'Battle mode'} style={{ ...panelStyle, display: 'grid', gap: 10 }}>
+        <div className="fighter-section-label">{lang === 'fr' ? 'SYSTÈME DE COMBAT' : 'BATTLE SYSTEM'}</div>
         <div className="custom-mode-options">
           {MODE_OPTIONS.map(mode => (
             <button
@@ -603,8 +650,8 @@ export default function CustomBattleMode({
         </div>
         <div className="custom-opponent-options">
           {[
-            { id: 'cpu', fr: 'CONTRE CPU', en: 'VERSUS CPU', descFr: 'A.R.C.A. controle le camp adverse.', descEn: 'A.R.C.A. controls the opposing side.' },
-            { id: 'p2', fr: 'CONTRE P2 LOCAL', en: 'LOCAL VERSUS P2', descFr: 'Deux joueurs sur le meme appareil.', descEn: 'Two players on the same device.' }
+            { id: 'cpu', fr: 'CONTRE CPU', en: 'VERSUS CPU', descFr: 'A.R.C.A. contrôle le camp adverse.', descEn: 'A.R.C.A. controls the opposing side.' },
+            { id: 'p2', fr: 'CONTRE P2 LOCAL', en: 'LOCAL VERSUS P2', descFr: 'Deux joueurs sur le même appareil.', descEn: 'Two players on the same device.' }
           ].map(option => (
             <button
               type="button"

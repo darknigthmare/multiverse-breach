@@ -243,6 +243,36 @@ test('RPG and Tactics scheduled actions wait until the dedicated pause resumes',
   }
 });
 
+test('Libre follows Journal order without assuming that a preset equals a completed game', () => {
+  const preset = customBattle.normalizeCustomBattlePreset({ mode: 'Fighter', enemyIds: ['a', 'b'] });
+  const read = customBattleFormats => customBattle.customBattleGoal({ customBattleFormats }, preset);
+  assert.equal(read().known, false);
+  assert.equal(read().nextMode, null);
+  assert.equal(read([]).nextMode, 'RPG');
+  assert.equal(read(['RPG', 'RPG', 'Fighter', 'invalid']).nextMode, 'Tactics');
+  assert.equal(read(['RPG', 'Tactics']).nextMode, 'Smash');
+  assert.equal(read(['RPG', 'Tactics', 'Smash']).nextMode, 'Fighter');
+  assert.equal(read(customBattle.CUSTOM_BATTLE_MODES).nextMode, null);
+});
+
+test('Libre withholds a shortcut that would lose tactical threats or re-enable a hazard option', () => {
+  const preset = customBattle.normalizeCustomBattlePreset({
+    mode: 'Tactics', enemyIds: ['a', 'b', 'c', 'd', 'e', 'f'], hazards: false,
+    playerTeamIds: ['1', '2'], opponentTeamIds: ['3'], stageArchiveId: 'archive', items: false
+  });
+  const before = structuredClone(preset);
+  const progress = { customBattleFormats: ['RPG', 'Tactics'] };
+  const blocked = customBattle.customBattleGoal(progress, preset);
+  assert.equal(blocked.nextMode, 'Smash');
+  assert.equal(blocked.blockedBy, 'threats');
+  assert.deepEqual(preset, before);
+  const smaller = { ...preset, enemyIds: ['a', 'c', 'e'] };
+  assert.equal(customBattle.customBattleGoal(progress, smaller).blockedBy, 'hazards');
+  const safe = { ...smaller, hazards: true };
+  assert.equal(customBattle.customBattleGoal(progress, safe).blockedBy, null);
+  assert.deepEqual(customBattle.normalizeCustomBattlePreset({ ...safe, mode: 'Smash' }), { ...safe, mode: 'Smash' });
+});
+
 test('custom battle preset keeps unique bounded teams and valid rules', () => {
   const normalized = customBattle.normalizeCustomBattlePreset({
     mode: 'Tactics',

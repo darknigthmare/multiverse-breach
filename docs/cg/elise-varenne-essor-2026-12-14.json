@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "elise_varenne",
+  "heroId": "elise_varenne",
+  "incarnation": "Aevum Fracture — selected individual Élise Varenne V2 original-project portrait2026",
+  "planFile": "docs/cg/elise-varenne-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "7b2a7638651cf2c7ab6380d60eb1f095488170a4dc91bfa4aaaf08d9b648c712",
+  "reviewFile": "docs/cg/reviews/elise-varenne-essor-2026-12-14.json",
+  "reviewSha256": "7064b01be881b8254cbfaeb62311f0e38e2d6a4d2539679f3cf277297476d5e3",
+  "entries": [
+    {
+      "id": "cg:aevum-fracture:elise-varenne:characterSolo:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "elise-varenne",
+      "characterId": "elise_varenne",
+      "heroId": "elise_varenne",
+      "characterName": "Élise Varenne",
+      "title": {
+        "fr": "Élise Varenne — Les quatre minuits",
+        "en": "Élise Varenne — Four Midnights"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-elise-varenne-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "elise-varenne-current-selected-v2-original-2026",
+      "promptId": "cg-elise-varenne-characterSolo-essor-2026-12-14",
+      "promptSummary": {
+        "en": "Élise Varenne knows the blue dome at a glance. She alone remembers four different versions of the capital and the way to the dome in each one.",
+        "fr": "Élise Varenne reconnaît le dôme bleu au premier regard. Elle seule se souvient de quatre capitales différentes et du chemin qui mène au dôme dans chacune d’elles."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/elise_varenne.png",
+        "docs/cg/elise-varenne-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "elise_varenne"
+      },
+      "imagePath": "/cg/aevum-fracture/elise-varenne/character-solo-essor-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/elise-varenne/character-solo-essor-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "cg-bg-aevum-fracture-elise-varenne-charactersolo",
+      "backgroundDescription": "Un dôme bleu domine les toits de gauche, en face des quartiers éclairés d’orange au-delà du pont. Des feuilles mortes reposent sur le dallage encore humide entre les reflets des fenêtres. Une lumière bleue dessine le bord du manteau tandis que la lanterne se reflète en or sur la droite. Terrasse en hauteur dans la Capitale aux Quatre Minuits. Un vase de fleurs pâles et une lanterne encadrent la balustrade de pierre.",
+      "background": {
+        "background": "Un dôme bleu domine les toits de gauche, en face des quartiers éclairés d’orange au-delà du pont.",
+        "foreground": "Des feuilles mortes reposent sur le dallage encore humide entre les reflets des fenêtres.",
+        "lighting": "Une lumière bleue dessine le bord du manteau tandis que la lanterne se reflète en or sur la droite.",
+        "location": "Terrasse en hauteur dans la Capitale aux Quatre Minuits.",
+        "midground": "Un vase de fleurs pâles et une lanterne encadrent la balustrade de pierre."
+      },
+      "poseId": "elise-varenne-essor-2026-12-14-cg01",
+      "poseBrief": "Élise garde les mains gantées le long du corps, tourne la tête vers le dôme et laisse le vent soulever le pan de son manteau vers la gauche de l’image.",
+      "themeBrief": "L’agente qui se souvient de Lume",
+      "themeSource": "docs/cg/elise-varenne-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La coupe violette asymétrique, le regard clair, l’écharpe, les liserés cyan et les bottes lacées reprennent le portrait de référence. La pose est plus calme et la terrasse fleurie remplace le sol quadrillé du portrait."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/elise-varenne/character-solo-essor-2026-12-14.png",
+          "sha256": "d28421503fe3d6bb447d931c2f7dc856d2dccba80f9771754aa48453ee1de52a",
+          "bytes": 2652060,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/elise-varenne/character-solo-essor-2026-12-14.webp",
+          "sha256": "fb056117d23cc4fca2d4f0eed45acf4cbfb4d603f042833be94719995bd80947",
+          "bytes": 724306,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/elise-varenne/character-solo-essor-2026-12-14-thumb.webp",
+          "sha256": "78579ad7401d77e412d697a225c08b72be17259a40e7f3446b6d5ff7d91f1832",
+          "bytes": 59034,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "57d97172f96340fde7cad155b8dc777bf44f05a4b6f94281d962404122bc2684"
+  },
+  "deliveredNewSlots": 1
+}
