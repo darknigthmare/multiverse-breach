@@ -1,5 +1,5 @@
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
-import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addRouteSignal, addTimingGate, addWarningRing, KART_CHOICE_COLOR } from './kartSignals3D.js';
+import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addRouteSignal, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
 import { KART_MATERIAL, KART_MESH_FRAGMENT, KART_SKY_FRAGMENT, makeKartSurfaceGrain } from './kartMaterials3D.js';
 import { buildKartMesh, KART_MODEL_SCALE } from './kartModel.js';
 import {
@@ -423,7 +423,7 @@ export class KartRenderer3D {
     if (this.primitives.has(id)) return this.primitives.get(id);
     const mesh = meshBuilder();
     if (id === 'shadow') addContactShadow(mesh);
-    else if (id === 'timer') addTimingGate(mesh);
+    else if (id.startsWith('timer-')) addTimingGate(mesh, Number(id.slice(6)));
     else if (id === 'link') addLinkLight(mesh);
     else if (id === 'jet') addBoostJet(mesh);
     else if (id === 'warning') addWarningRing(mesh);
@@ -458,10 +458,15 @@ export class KartRenderer3D {
     };
     this.visibleChoices = 0;
     this.linkLights = 0;
+    const { player } = engine;
+    const sightTarget = engine.trial?.markers?.length && this.cameraMode !== 'overview'
+      ? [player.x, terrain(player.x, player.y) + kartJumpHeight(player.air) + 4, player.y] : null;
     for (const gate of engine.trial?.markers || []) {
       const base = kartSurfaceMatrix(terrain, gate.x, gate.y, gate.angle, 0.72);
       const active = gate.gate === engine.player.nextLapGate;
-      this._drawMesh(this._primitive('timer'), multiply4(base, scale4(engine.track.roadWidth * 0.5, 1, 1)),
+      const model = multiply4(base, scale4(engine.track.roadWidth * 0.5, 1, 1));
+      const posts = sightTarget ? timingPostMask(model, this.camera.eye, sightTarget) : 3;
+      this._drawMesh(this._primitive('timer-' + posts), model,
         active ? [1, 1, 1, 1] : [0.38, 0.56, 0.68, 1], 0.1);
     }
     for (const pad of engine.track.routeChoices || []) {

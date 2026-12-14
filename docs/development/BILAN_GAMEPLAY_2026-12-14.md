@@ -27,7 +27,7 @@ Une série complète d’illustrations, une chance de tirage et une collection i
 - **Ancre.** Essayer un style, revenir au choix précédent ou appliquer les changements. Le soutien reste indépendant. Masquer un univers suspend les styles concernés. Avec les animations réduites, l’image reste fixe pendant la durée normale de présentation.
 - **RPG.** Faire défiler les protecteurs disponibles. Le trait discontinu annonce la liaison. Confirmer pour dépenser 35 ATB avec le personnage sélectionné. Le trait devient continu. La protection du premier impact passe de 40 % à 65 % à partir de 80 ATB adverses, avec dix points supplémentaires pour un univers partagé.
 - **Tactique.** Choisir la case d’arrivée, orienter la garde et examiner les trois cases de front avant de confirmer. Retour arrière retire la préparation lorsque le terrain a le focus. Une garde adverse peut interrompre le trajet.
-- **Kart.** Suivre les repères lumineux des voies en vue 2D ou 3D. Prendre deux voies de même couleur dans l’ordre au cours d’un tour ajoute 0,6 seconde de turbo ou porte le bouclier et l’adhérence à quatre secondes. Le rituel enregistre le sceau dès l’entrée dans le portail.
+- **Kart.** Suivre les repères lumineux des voies en vue 2D ou 3D. Prendre deux voies de même couleur dans l’ordre au cours d’un tour ajoute 0,6 seconde de turbo ou porte le bouclier et l’adhérence à quatre secondes. Le rituel enregistre le sceau dès l’entrée dans le portail. En contre-la-montre, un poteau de chronométrage qui masque le kart en caméra suiveuse s’efface temporairement. La ligne de passage reste visible au sol.
 - **Cité.** Rechercher un panorama dans l’Atlas et suivre la boussole jusqu’aux portails indiqués. Reprendre la main interrompt la marche guidée. Il faut faire un pas à portée et en vue du panorama pour valider la découverte.
 - **Extinction.** Les chevrons au sol, le radar et le plan suivent le même itinéraire. Le guidage tient compte des obstacles fixes. Le joueur garde la responsabilité des sauts, des interactions et de l’évitement des dangers mobiles.
 
@@ -38,7 +38,7 @@ Les essais de navigateur emploient des profils locaux temporaires. Les résultat
 | Contrôle | Points d’entrée |
 | --- | --- |
 | Journal, apparence et boosters | `scripts/traceProgress.test.mjs`, `scripts/anchorWorkshop.test.mjs`, `npm run test:boosters`, `npm run test:custom`, `npm run test:cosmetics` |
-| Moteurs et interfaces | `scripts/rpgAtbAssist.test.mjs`, `scripts/tacticsForecast.test.mjs`, `scripts/tacticsVerticalityUi.test.mjs`, `scripts/kart/kartRoute.test.mjs`, `scripts/mosaicCityAtlas.test.mjs`, `scripts/extinctionArenaRoutes.test.mjs`, `npm run test:ui-immersion` |
+| Moteurs et interfaces | `scripts/rpgAtbAssist.test.mjs`, `scripts/tacticsForecast.test.mjs`, `scripts/tacticsVerticalityUi.test.mjs`, `scripts/kart/kartRoute.test.mjs`, `scripts/kart/kartRenderer3D.test.mjs`, `scripts/mosaicCityAtlas.test.mjs`, `scripts/extinctionArenaRoutes.test.mjs`, `npm run test:ui-immersion` |
 | Parcours depuis le titre | `scripts/browserTraceRecruitment.py`, `scripts/browserAnchorWorkshop.py`, `scripts/browserBoosterProgress.py` |
 | Parcours et rendus ciblés | `scripts/browserAnchorCampaign.py`, `scripts/browserRpgCover.py`, `scripts/browserMosaicAtlas.py`, `scripts/browserExtinctionPassages.py`, `scripts/browserExtinctionTraversal.py` |
 

@@ -1,13 +1,39 @@
 import { addBox, addQuad, addTriangle } from './kartEnvironment3D.js';
+import { transformPoint4 } from './kart3DMath.js';
+
+const postOffset = 1.025;
+// Chase cameras can look through one of the timing uprights on a hairpin.
+// Test the sightline to the chassis in world space, including sloped roads.
+export function timingPostMask(model, eye, kart) {
+  const dx = kart[0] - eye[0], dz = kart[2] - eye[2];
+  const lengthSquared = dx * dx + dz * dz;
+  if (lengthSquared < 1) return 3;
+  let visible = 3;
+  for (const side of [-1, 1]) {
+    const [x, y, z] = transformPoint4(model, [side * postOffset, 0, 0]);
+    const t = ((x - eye[0]) * dx + (z - eye[2]) * dz) / lengthSquared;
+    if (t <= 0 || t >= 1) continue;
+    // The projected silhouette grows from the camera to the kart. Include
+    // the width of the post cap and a small margin around the rear wheels.
+    const lateral = Math.hypot(x - eye[0] - dx * t, z - eye[2] - dz * t);
+    const sightHeight = eye[1] + (kart[1] - eye[1]) * t - y;
+    if (lateral < 5 + 17 * t && sightHeight > -5 && sightHeight < 34) {
+      visible &= ~(side < 0 ? 1 : 2);
+    }
+  }
+  return visible;
+}
 
 // Local X spans the full track width. The timer is the thin stripe at Z=0.
-export function addTimingGate(mesh) {
+export function addTimingGate(mesh, postMask = 3) {
   addQuad(mesh, [-1, 0, -1.1], [1, 0, -1.1], [1, 0, 1.1], [-1, 0, 1.1], '#bffaff');
   for (const side of [-1, 1]) {
-    const x = side * 1.025;
-    addBox(mesh, x, -4, 0, 0.09, 32, 5, '#172a48');
-    addBox(mesh, x, 3, 0, 0.055, 21, 5.5, '#5cedff');
-    addBox(mesh, x, 25, 0, 0.14, 4, 7, '#d6ffff');
+    const x = side * postOffset;
+    if (postMask & (side < 0 ? 1 : 2)) {
+      addBox(mesh, x, -4, 0, 0.09, 32, 5, '#172a48');
+      addBox(mesh, x, 3, 0, 0.055, 21, 5.5, '#5cedff');
+      addBox(mesh, x, 25, 0, 0.14, 4, 7, '#d6ffff');
+    }
     for (let i = 0; i < 4; i++) {
       const a = side * (i * 0.22 + 0.12), b = a + side * 0.15;
       addQuad(mesh, [a, 0, 3], [b, 0, 3], [b, 0, 5], [a, 0, 5], '#63eaff');

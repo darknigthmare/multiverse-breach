@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { KartRenderer3D, getKartDriverCandidates3D, getKartDriverCrop, getKartRenderSize } from '../../src/game/kart/kartRenderer3D.js';
 import {
-  KART_LANDMARK_KINDS, buildLandmarkMesh, buildRoadRibbon, buildKartEnvironmentMesh
+  KART_LANDMARK_KINDS, buildLandmarkMesh, buildRoadRibbon, buildKartEnvironmentMesh, meshBuilder
 } from '../../src/game/kart/kartEnvironment3D.js';
-import { createKartTerrain, kartSurfaceMatrix, kartWorldMatrix, lookAt4, transformPoint4 } from '../../src/game/kart/kart3DMath.js';
+import { createKartTerrain, kartSurfaceMatrix, kartWorldMatrix, lookAt4, multiply4, scale4, transformPoint4 } from '../../src/game/kart/kart3DMath.js';
+import { addTimingGate, timingPostMask } from '../../src/game/kart/kartSignals3D.js';
 import { makeKartSurfaceGrain } from '../../src/game/kart/kartMaterials3D.js';
 import { getKartForHero } from '../../src/game/kart/kartRoster.js';
 import { getKartUniverseTracks } from '../../src/game/kart/kartTracks.js';
@@ -154,6 +155,33 @@ test('the road, wheelbase and crossing line share one continuous surface without
       close(x, gate[0]); close(y, gate[1]); close(z, gate[2]);
       close(y - terrain(x, z), 0.7, 0.25);
     }
+  }
+});
+
+test('a timing post between the chase camera and the kart clears only that side of the gate', () => {
+  // Atrium, third timing gate, 390px chase view while approaching the linked boost.
+  const track = getKartUniverseTracks()['kart-nexus-de-convergence-e545983a'];
+  const terrain = createKartTerrain(track);
+  const base = kartSurfaceMatrix(terrain, 810.646, 275.696, 1.03952, 0.72);
+  const model = multiply4(base, scale4(track.roadWidth / 2, 1, 1));
+  const eye = [839.64, 99.78, 206.85], target = [752.94, terrain(752.94, 322.68) + 4, 322.68];
+  assert.equal(timingPostMask(model, eye, target), 1);
+  assert.equal(timingPostMask(model, eye, [target[0], target[1] + 45, target[2]]), 3);
+  assert.equal(timingPostMask(model, eye, [800, 32, 262]), 3);
+  assert.equal(timingPostMask(scale4(40, 1, 1), [-41, 84, -120], [-41, 4, 20]), 2);
+  const floor = meshBuilder();
+  addTimingGate(floor, 0);
+  assert.ok(floor.positions.length > 0);
+  for (const mask of [1, 2, 3]) {
+    const gate = meshBuilder();
+    addTimingGate(gate, mask);
+    const ground = [];
+    for (let i = 0; i < gate.positions.length; i += 3) {
+      const [x, y, z] = gate.positions.slice(i, i + 3);
+      if (y === 0) ground.push(x, y, z);
+      else assert.ok(mask & (x < 0 ? 1 : 2));
+    }
+    assert.deepEqual(ground, floor.positions);
   }
 });
 
