@@ -24,6 +24,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import useCombatTerrainMenuBounds from './useCombatTerrainMenuBounds.js';
 import { EngineSmash } from '../game/engineSmash';
 import { EngineRpg } from '../game/engineRpg';
+import { campaignFloorMaterial } from '../game/rpgArenaFloor.js';
 import { resolveCharacterAnimationAsset } from '../game/combat/characterAnimationCatalog';
 import { preloadCharacterSuperAssets } from '../game/combat/characterSuperVisuals';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
@@ -2267,6 +2268,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
   const backdropSrc = getSourceSceneBackdropArt(resolveSourceScene(arenaStage))?.path
     || getOpenAiBackdropSrc(arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena ? 'Nexus de Convergence' : arenaStage.universe, stage.mode, arenaStage);
+  const campaignArena = Boolean(campaignFloorMaterial(arenaStage));
   const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || originalFinale || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
   const targetingPanel = stage.mode === 'RPG' && (
     <RpgTargetingPanel targeting={rpgTargeting} lang={lang} paused={sessionPaused}
@@ -2307,7 +2309,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 >
                   ⚡ {getCombatantMoveName(activeHeroObj, 'secondary')}
                   <div style={{ fontSize: '8px', color: '#ccc', marginTop: '2px' }}>
-                    {activeHeroObj.cooldown > 0 ? `COOLDOWN (${Math.ceil(activeHeroObj.cooldown/60)}s)` : 'Skill Action'}
+                    {activeHeroObj.cooldown > 0 ? `${lang === 'fr' ? 'Recharge' : 'Cooldown'} (${Math.ceil(activeHeroObj.cooldown/60)}s)`
+                      : lang === 'fr' ? 'Compétence' : 'Skill Action'}
                   </div>
                 </button>
 
@@ -2318,7 +2321,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                   title={lang === 'fr' ? 'Utilise une action defensive: reduction de degats, protection ou posture tactique.' : 'Use a defensive action: damage reduction, protection, or tactical stance.'}
                 >
                   🛡️ {getCombatantMoveName(activeHeroObj, 'defense')}
-                  <div style={{ fontSize: '8px', color: '#ccc', marginTop: '2px' }}>Shield Defense</div>
+                  <div style={{ fontSize: '8px', color: '#ccc', marginTop: '2px' }}>{lang === 'fr' ? 'Défense' : 'Shield Defense'}</div>
                 </button>
 
                 <button
@@ -2335,14 +2338,15 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 >
                   🔥 {getCombatantMoveName(activeHeroObj, 'special').toUpperCase()}
                   <div style={{ fontSize: '8px', color: '#fff', marginTop: '2px' }}>
-                    {activeHeroObj.specialCharge < 100 ? `SPECIAL CHARGE: ${Math.round(activeHeroObj.specialCharge)}%` : 'READY!'}
+                    {activeHeroObj.specialCharge < 100 ? `${lang === 'fr' ? 'Charge spéciale' : 'Special charge'} ${Math.round(activeHeroObj.specialCharge)}%`
+                      : lang === 'fr' ? 'Prêt !' : 'Ready!'}
                   </div>
                 </button>
 
                 {stage.mode === 'RPG' && rpgSummon?.available && (
                   <button
                     type="button"
-                    className="btn-special"
+                    className="btn-special combat-summon"
                     onClick={() => handleActiveHeroAbility('summon')}
                     disabled={sessionPaused || battleCompleted || !!rpgTargeting || rpgSceneActive || !rpgSummon.ready}
                     style={{ gridColumn: 'span 2', borderColor: rpgSummon.ready ? '#b3a0ff' : '#53636b', padding: '12px 10px' }}
@@ -2350,8 +2354,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                       ? '100 ATB et 100 % de charge spéciale. Une utilisation par combattant et par combat ; choisis puis confirme les cibles.'
                       : '100 ATB and 100% special charge. Once per fighter per battle; choose and confirm targets.'}
                   >
-                    {rpgSummon.kind === 'summon' ? (lang === 'fr' ? 'INVOCATION' : 'SUMMON') : (lang === 'fr' ? 'RENFORT' : 'REINFORCEMENT')}
-                    {' · '}{rpgSummon.entityName || rpgSummon.name}
+                    <span className="combat-summon-kind">{rpgSummon.kind === 'summon' ? (lang === 'fr' ? 'INVOCATION' : 'SUMMON') : (lang === 'fr' ? 'RENFORT' : 'REINFORCEMENT')}
+                    {' · '}</span>{rpgSummon.entityName || rpgSummon.name}
                     <span style={{ display: 'block', marginTop: 6, fontSize: 10, lineHeight: 1.5 }}>
                       {rpgSummon.used
                         ? (lang === 'fr' ? 'Déjà utilisé dans ce combat' : 'Already used this battle')
@@ -2413,13 +2417,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
   return (
     <div className={`battle-screen combat-immersive-surface combat-mode-${stage.mode.toLowerCase()} ${hudTheme ? 'game-hud-themed-interface' : ''}`}
+      data-campaign-arena={campaignArena}
       data-hud-expanded={hudExpanded} data-battle-completed={battleCompleted} data-touch-controls={showTouchControls} data-targeting={Boolean(rpgTargeting)}
       style={{ '--combat-backdrop': backdropSrc ? `url("${backdropSrc}")` : 'none' }}>
       <GameHudThemeLayer theme={hudTheme} mode={stage.mode} />
       <div className="combat-scene-fill" aria-hidden="true" />
       <header className="combat-hud-header">
         <div className="combat-mission-heading">
-          <span>{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}</span>
+          <span>{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}
+            {campaignArena && engineRef.current?.maxWaves > 0 && <> · {lang === 'fr' ? 'Vague' : 'Wave'} {engineRef.current.wave}/{engineRef.current.maxWaves}</>}
+          </span>
           <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stage.name}</h1>
           <p hidden={Boolean(summonCaption)}>{battleObjective}</p>
           {stage.mode === 'RPG' && <div className="combat-rpg-caption" role="status" aria-atomic="true" lang={lang}>

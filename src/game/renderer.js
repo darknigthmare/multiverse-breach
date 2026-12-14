@@ -1,4 +1,5 @@
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
+import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
 import { getDisciplineSpriteSources } from './disciplineSprites.js';
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
 import * as dlcGearsOfWar from '../../DLC/GearsOfWar/data/renderer.js';
@@ -497,6 +498,24 @@ const drawMeleeManifestSpriteSheet = (
   return 'drawn';
 };
 
+function generatedSpriteMetrics(image, layout, frame, targetHeight) {
+  const frameWidth = image.naturalWidth / layout.columns;
+  const frameHeight = image.naturalHeight / layout.rows;
+  const trim = frame.trim || {};
+  const sourceX = frame.col * frameWidth + (trim.left || 0);
+  const band = layout.rowBands?.[frame.row];
+  const sourceY = band ? band.top : frame.row * frameHeight + (trim.top || 0);
+  const sourceW = Math.max(1, frameWidth - (trim.left || 0) - (trim.right || 0));
+  const sourceH = band ? band.bottom - band.top : Math.max(1, frameHeight - (trim.top || 0) - (trim.bottom || 0));
+  const statureScale = Math.max(0.5, Math.min(layout.sourceBtRenderScaleLimitWave16 || layout.sourceHakumenRenderScaleLimitWave16 || 3, Number(layout.renderScaleByRow?.[frame.row]) || 1));
+  // Irregular strips have a shared pixel scale. A crouch should stay shorter.
+  const scale = targetHeight / (band ? frameHeight : sourceH) * statureScale;
+  const drawW = sourceW * scale;
+  const drawH = sourceH * scale;
+  const baseline = band ? band.feet - band.top : Number.isFinite(layout.baseline) ? layout.baseline - (trim.top || 0) : sourceH - 24;
+  return { sourceX, sourceY, sourceW, sourceH, scale, drawW, drawH, baseline };
+}
+
 /** World rectangle of the generated hero sheet already selected for drawing.
  * This only reads the cache: an unseen/loading first candidate must not cause a
  * load or expose a later fallback. Procedural art and effects have separate bounds. */
@@ -514,12 +533,8 @@ export const getGeneratedSpriteBounds = (x, y, entity, animTime, targetHeight = 
 
   const layout = getSpriteSheetLayout(entry.image.currentSrc || entry.image.src);
   const frame = getSpriteFrameForLayout(entity.state, animTime, layout);
-  const trim = frame.trim || {};
-  const sourceW = Math.max(1, entry.image.naturalWidth / layout.columns - (trim.left || 0) - (trim.right || 0));
-  const sourceH = Math.max(1, entry.image.naturalHeight / layout.rows - (trim.top || 0) - (trim.bottom || 0));
-  const scale = targetHeight / sourceH;
-  const width = sourceW * scale;
-  return { x: x - width / 2, y: y - targetHeight + 24 * scale, width, height: targetHeight };
+  const { scale, drawW, drawH, baseline } = generatedSpriteMetrics(entry.image, layout, frame, targetHeight);
+  return { x: x - drawW / 2, y: y - baseline * scale, width: drawW, height: drawH };
 };
 
 const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHeight, srcGetter, redrawWhenResolved, context = 'auto') => {
@@ -534,8 +549,6 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
 
   const spriteSource = entry.image.currentSrc || entry.image.src;
   const layout = entity.sourceSpriteLayoutWave16 || getSpriteSheetLayout(spriteSource);
-  const frameWidth = entry.image.naturalWidth / layout.columns;
-  const frameHeight = entry.image.naturalHeight / layout.rows;
   const frame = getSpriteFrameForLayout(entity.state, context === 'melee' ? getMeleeElapsedMs(entity, animTime) * 60 / 1000 : animTime, layout);
   const pose = entity.presentationFrame;
   const matchesPoseSheet = !pose?.sheet || (pose.columns === layout.columns && pose.rows === layout.rows
@@ -553,16 +566,8 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
     }
     frame.trim = layout?.trimByState?.[entity.state] || layout?.trimByRow?.[frame.row] || layout?.trim || null;
   }
-  const trim = frame.trim || {};
-  const sourceX = frame.col * frameWidth + (trim.left || 0);
-  const sourceY = frame.row * frameHeight + (trim.top || 0);
-  const sourceW = Math.max(1, frameWidth - (trim.left || 0) - (trim.right || 0));
-  const sourceH = Math.max(1, frameHeight - (trim.top || 0) - (trim.bottom || 0));
-  const statureScale = Math.max(0.5, Math.min(layout.sourceBtRenderScaleLimitWave16 || layout.sourceHakumenRenderScaleLimitWave16 || 3, Number(layout.renderScaleByRow?.[frame.row]) || 1));
-  const scale = targetHeight / sourceH * statureScale;
-  const drawW = sourceW * scale;
-  const drawH = sourceH * scale;
-  const baseline = Number.isFinite(layout.baseline) ? layout.baseline - (trim.top || 0) : sourceH - 24;
+  const { sourceX, sourceY, sourceW, sourceH, scale, drawW, drawH, baseline } =
+    generatedSpriteMetrics(entry.image, layout, frame, targetHeight);
 
   ctx.save();
   ctx.translate(x, y);
@@ -747,7 +752,10 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
       () => drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context)) !== 'missing') return;
     const explicitPresentation = character.presentationPhase || character.action?.superProfile || character.action?.type === 'super';
     const hasCoreMeleeAnimation = context === 'melee' && getHeroMeleeAnimationFrame(character, getMeleeElapsedMs(character, animTime));
-    if ((!hasCoreMeleeAnimation || explicitPresentation) && drawDedicatedCharacterAnimation(ctx, x, y, character, animTime, facing, targetHeight)) return;
+    // Walking and idling in the City use the same sheet as its occlusion
+    // bounds. Reserve dedicated combat sheets for explicit combat previews.
+    if ((explicitPresentation || (context !== 'nexus' && !hasCoreMeleeAnimation))
+      && drawDedicatedCharacterAnimation(ctx, x, y, character, animTime, facing, targetHeight)) return;
     if (context === 'melee') {
       const meleeManifestStatus = drawMeleeManifestSpriteSheet(ctx, x, y, character, animTime, facing, targetHeight, () => {
         drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context);
@@ -1973,7 +1981,9 @@ export function drawUniverseBackground(ctx, universe, width, height, mode, optio
     reducedMotion: Boolean(options.reducedMotion), backdropPath: drewBackdrop ? backdropPath : null
   };
   if (drewBackdrop) {
-    if (levelProfile && ['RPG', 'Tactics', 'Combat', 'Fighter'].includes(mode)) {
+    if (campaign && mode === 'RPG') {
+      drawCampaignFloor(ctx, options.stage, width, height, rpgFloorHorizon(levelProfile));
+    } else if (levelProfile && ['RPG', 'Tactics', 'Combat', 'Fighter'].includes(mode)) {
       drawStageFloor(ctx, width, height, mode, getTheme(universe), levelProfile);
     }
     renderStageAtmosphere(ctx, atmosphere);
@@ -1991,7 +2001,9 @@ export function drawUniverseBackground(ctx, universe, width, height, mode, optio
   ctx.fillRect(0, 0, width, height);
 
   drawMotif(ctx, theme, width, height, time);
-  drawStageFloor(ctx, width, height, mode, theme, levelProfile);
+  if (!campaign || mode !== 'RPG' || !drawCampaignFloor(ctx, options.stage, width, height, rpgFloorHorizon(levelProfile))) {
+    drawStageFloor(ctx, width, height, mode, theme, levelProfile);
+  }
 
   ctx.restore();
   renderStageAtmosphere(ctx, atmosphere);

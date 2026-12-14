@@ -158,3 +158,22 @@ test('fully unavailable generated art returns null while the existing procedural
   assert.equal(getGeneratedSpriteBounds(100, 150, actor, 13, 78, 'nexus'), null);
   assert.deepEqual(requested, sources);
 });
+
+test('Bastion keeps each pose inside its own strip and the boots on the ground', async () => {
+  const { drawPixelSprite } = await loadRenderer();
+  const actor = nexusHeroes.find(hero => hero.id === 'arca_bastion');
+  for (const [state, firstPixel, lastPixel, feet] of [
+    ['idle', 17, 176, 176], ['run', 186, 335, 334], ['attack', 346, 468, 468],
+    ['defense', 479, 627, 626], ['support', 642, 757, 757], ['special', 774, 907, 907],
+    ['hit', 925, 1071, 1070], ['dead', 1088, 1204, 1203]
+  ]) {
+    for (let col = 0; col < 4; col++) {
+      const { ctx, images } = canvas();
+      drawPixelSprite(ctx, 512, 306, { ...actor, state }, col * 10, 1, 68, 'nexus');
+      const { source, rect } = images[0];
+      assert.ok(source.sy <= firstPixel && source.sy + source.sh > lastPixel, state);
+      if (state === 'run') assert.ok(source.sy > 176 && source.sy + source.sh <= 346);
+      assert.ok(Math.abs(rect.y + (feet - source.sy) * rect.height / source.sh - 306) < .001, state);
+    }
+  }
+});

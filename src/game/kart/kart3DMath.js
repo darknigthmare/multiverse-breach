@@ -97,11 +97,36 @@ export const kartJumpHeight = remaining => {
   return 64 * t * (1 - t);
 };
 
-export function kartWorldMatrix(kart, scale = 12, altitude = 0) {
+// A single-valued surface keeps crossing roads, props, pickups and all four
+// contact patches together without altering the 2D simulation or its laps.
+export function createKartTerrain(track) {
+  const phase = [...(track.id || '')].reduce((n, key) => (n * 31 + key.charCodeAt(0)) % 256, 0) / 41;
+  const relief = ['coast', 'desert', 'forest', 'snow', 'ruins'].includes(track.environment?.theme) ? 1.2 : 1;
+  return (x, z) => 21 + relief * (10 * Math.sin(x / 91 + phase) + 6 * Math.cos(z / 84 - phase)
+    + 4 * Math.sin((x + z) / 76));
+}
+
+// Local +X points right, local -Z points along the lane. Central differences
+// measure the tangent of the same surface used to tessellate the road.
+export function kartSurfaceMatrix(terrain, x, z, yaw, lift = 0) {
+  const dx = (terrain(x + 1, z) - terrain(x - 1, z)) / 2;
+  const dz = (terrain(x, z + 1) - terrain(x, z - 1)) / 2;
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const up = normalize3([-dx, 1, -dz]);
+  const back = normalize3([-c, -dx * c - dz * s, -s]);
+  return new Float32Array([...cross3(up, back), 0, ...up, 0, ...back, 0, x, terrain(x, z) + lift, z, 1]);
+}
+
+export function kartWorldMatrix(kart, scale = 12, altitude = 0, terrain = null) {
   // The chassis slips into the bend. The route, camera and collision heading
   // stay aligned with the velocity, independent of the driver's visual pose.
   const yaw = kart.angle + (kart.drift || 0) * (kart.steerInput || 0) * 0.28;
-  const pose = multiply4(translation4(kart.x, altitude, kart.y), rotationY4(-yaw - Math.PI / 2));
+  let pose = terrain ? kartSurfaceMatrix(terrain, kart.x, kart.y, yaw, altitude)
+    : multiply4(translation4(kart.x, altitude, kart.y), rotationY4(-yaw - Math.PI / 2));
+  if (kart.air > 0) {
+    const t = clamp(kart.air / KART_JUMP_SECONDS, 0, 1);
+    pose = multiply4(pose, rotationX4(-0.19 * Math.sin(t * 2 * Math.PI)));
+  }
   return multiply4(pose, scale4(scale));
 }
 

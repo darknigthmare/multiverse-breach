@@ -1,0 +1,184 @@
+// Original procedural materials. Bake them once in world space, separately
+// from the universe illustration, actors, interactive objects and HUD.
+const DENSITY = 48;
+const gold = '#d79e58';
+const cyan = '#72ecf5';
+
+function surface(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas.getContext('2d', { willReadFrequently: true });
+}
+
+function material(ctx) {
+  const { width, height } = ctx.canvas;
+  const data = ctx.getImageData(0, 0, width, height).data;
+  return { width, height, pixels: new Uint32Array(data.buffer) };
+}
+
+function panel(ctx, x, y, w, h, bevel, base, rim) {
+  ctx.beginPath();
+  ctx.moveTo(x + bevel, y);
+  ctx.lineTo(x + w - bevel, y);
+  ctx.lineTo(x + w, y + bevel);
+  ctx.lineTo(x + w, y + h - bevel);
+  ctx.lineTo(x + w - bevel, y + h);
+  ctx.lineTo(x + bevel, y + h);
+  ctx.lineTo(x, y + h - bevel);
+  ctx.lineTo(x, y + bevel);
+  ctx.closePath();
+  ctx.fillStyle = base;
+  ctx.fill();
+  ctx.strokeStyle = rim;
+  ctx.stroke();
+}
+
+function light(ctx, x, y, radius, color) {
+  const halo = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  halo.addColorStop(0, color);
+  halo.addColorStop(1, 'transparent');
+  ctx.fillStyle = halo;
+  ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+}
+
+// Tile joints, brass inlays and worn highlights stay fixed while strafing.
+// No Math.random() calls here, including when the user resizes a replay.
+function paving() {
+  const ctx = surface(192, 192);
+  ctx.fillStyle = '#0d1527';
+  ctx.fillRect(0, 0, 192, 192);
+  for (const x of [0, 96]) for (const y of [0, 96]) {
+    const stone = ctx.createLinearGradient(x, y, x + 20, y + 96);
+    stone.addColorStop(0, x === y ? '#444960' : '#3c455c');
+    stone.addColorStop(1, '#20283e');
+    panel(ctx, x + 1, y + 1, 94, 94, 9, stone, '#637287');
+    panel(ctx, x + 6, y + 6, 84, 84, 8, stone, '#252d42');
+    ctx.fillStyle = '#8990a0';
+    ctx.fillRect(x + 11, y + 1, 74, 1);
+    ctx.fillStyle = '#121827';
+    ctx.fillRect(x + 11, y + 94, 74, 2);
+    for (const dx of [9, 83]) for (const dy of [9, 83]) {
+      ctx.fillStyle = '#151c2b';
+      ctx.fillRect(x + dx, y + dy, 4, 4);
+      ctx.fillStyle = '#ad916b';
+      ctx.fillRect(x + dx + 1, y + dy + 1, 2, 2);
+    }
+  }
+  for (let i = 0; i < 1900; i++) {
+    ctx.fillStyle = i % 2 ? '#e4d3e215' : '#07081d22';
+    ctx.fillRect((i * i * 11 + 13 * i) % 191, (i * 29) % 193, 1 + i % 4, 1);
+  }
+  return ctx.canvas;
+}
+
+function floor(arena) {
+  const ctx = surface(Math.ceil((arena.maxX - arena.minX) * DENSITY), Math.ceil((arena.maxY - arena.minY) * DENSITY));
+  const { width, height } = ctx.canvas;
+  ctx.fillStyle = ctx.createPattern(paving(), 'repeat');
+  ctx.fillRect(0, 0, width, height);
+  const X = x => (x - arena.minX) * DENSITY;
+  const Y = y => (y - arena.minY) * DENSITY;
+  for (const x of [-6.8, -2.1, 2.1, 6.8]) {
+    const u = Math.round(X(x));
+    ctx.fillStyle = '#101829';
+    ctx.fillRect(u - 7, 0, 14, height);
+    ctx.fillStyle = '#b6804a';
+    for (const d of [-7, 6]) ctx.fillRect(u + d, 0, 2, height);
+    ctx.fillStyle = '#307a96';
+    ctx.fillRect(u - 1, 0, 3, height);
+    for (let v = 30; v < height; v += 96) {
+      ctx.fillStyle = cyan;
+      ctx.fillRect(u - 1, v, 3, 36);
+      light(ctx, u, v + 18, 35, '#47cbee55');
+    }
+  }
+  for (let y = Y(5); y < height; y += 8 * DENSITY) {
+    const x = X(0);
+    light(ctx, x, y, 104, '#3e94be42');
+    ctx.lineWidth = 1.5;
+    for (const radius of [44, 58, 63]) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      ctx.strokeStyle = radius === 58 ? gold : '#788799';
+      ctx.stroke();
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = i % 2 ? gold : cyan;
+      ctx.fillRect(-1, 41, 2, 26);
+      ctx.beginPath();
+      ctx.moveTo(0, 6); ctx.lineTo(6, 15); ctx.lineTo(0, 36); ctx.lineTo(-6, 15);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  for (const box of arena.obstacles) {
+    const x = X(box.x), y = Y(box.y), w = box.w * DENSITY, h = box.h * DENSITY;
+    ctx.save();
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = '#050a17';
+    ctx.fillStyle = '#070c19bb';
+    ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.restore();
+    if (box.kind === 'pylon') light(ctx, x + w / 2, y + h / 2, w * 1.6, '#2db9ff64');
+  }
+  return { ...material(ctx), density: DENSITY };
+}
+
+function face(kind, side) {
+  const tower = kind === 'pylon';
+  const wall = kind === 'wall';
+  const height = tower ? 192 : 64;
+  const ctx = surface(96, height);
+  const stone = ctx.createLinearGradient(0, 0, 96, 0);
+  for (const [t, color] of [[0, '#141d30'], [0.12, '#52617c'], [0.46, '#2f3954'], [1, '#10192e']]) stone.addColorStop(t, color);
+  ctx.fillStyle = stone;
+  ctx.fillRect(0, 0, 96, height);
+  for (const y of [0, height - 16]) {
+    ctx.fillStyle = '#0e162c'; ctx.fillRect(0, y, 96, 16);
+    ctx.fillStyle = '#58657d'; ctx.fillRect(1, y + 3, 94, 9);
+    ctx.fillStyle = gold; ctx.fillRect(0, y + 3, 96, 2);
+    ctx.fillStyle = '#242439'; ctx.fillRect(0, y + 7, 96, 3);
+  }
+  panel(ctx, 12, 13, 72, height - 26, 7, '#1d2a43', '#8994b0');
+  panel(ctx, 17, 18, 62, height - 36, 5, stone, '#0d1626');
+  if (tower) {
+    for (const x of [9, 85]) {
+      ctx.fillStyle = gold; ctx.fillRect(x, 21, 2, 150);
+      ctx.fillStyle = '#ffdda2'; ctx.fillRect(x, 22, 1, 85);
+    }
+    for (let y = 26; y < height - 20; y += 26) {
+      ctx.fillStyle = '#111c2a'; ctx.fillRect(19, y, 58, 2);
+      ctx.fillStyle = '#62738b'; ctx.fillRect(19, y + 2, 58, 1);
+    }
+    panel(ctx, 31, 14, 34, height - 28, 16, '#152139', gold);
+    ctx.fillStyle = '#26afdc'; ctx.fillRect(44, 30, 8, height - 60);
+    ctx.fillStyle = '#d4feff'; ctx.fillRect(46, 34, 4, height - 68);
+    panel(ctx, 24, 51, 48, 48, 24, '#162b41', '#ffcc80');
+    panel(ctx, 34, 61, 28, 28, 14, '#1e92bc', cyan);
+    panel(ctx, 40, 67, 16, 16, 8, '#edffff', cyan);
+    light(ctx, 48, 75, 45, '#26daff99');
+  } else {
+    ctx.fillStyle = '#0d172d'; ctx.fillRect(20, 25, 56, 14);
+    ctx.fillStyle = wall ? cyan : '#ffcb64';
+    for (let x = 24; x < 72; x += 8) ctx.fillRect(x, 28, 5, 8);
+    light(ctx, 48, 32, 32, wall ? '#3bc8ff55' : '#ffad3f77');
+  }
+  if (side) {
+    ctx.fillStyle = '#03092150';
+    ctx.fillRect(0, 0, 96, height);
+  }
+  return material(ctx);
+}
+
+export function createExtinctionMaterials(arena) {
+  return {
+    floor: floor(arena),
+    pylon: [face('pylon', false), face('pylon', true)],
+    barrier: [face('barrier', false), face('barrier', true)],
+    wall: [face('wall', false), face('wall', true)]
+  };
+}

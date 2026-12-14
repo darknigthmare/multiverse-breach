@@ -1,3 +1,5 @@
+import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
+
 /**
  * Original vector silhouettes for the six Extinction entities. Local space
  * runs from -16 to +16 across and 0 to 76 down. The core sits at (0, 28).
@@ -38,13 +40,17 @@ const silhouettes = {
 };
 
 // The renderer and the readout must agree on clipping and reticle alignment.
-export function getExtinctionEnemyFrame(projection, enemy, width, height) {
+export function getExtinctionEnemyFrame(projection, enemy, width, height, jumpHeight = 0) {
   if (!Number.isFinite(projection.camZ) || !Number.isFinite(projection.aim) || projection.camZ <= 0.24 || Math.abs(projection.aim) >= 1.45) return null;
   const size = Math.max(0.6, Math.min(1.55, enemy.size || 1));
-  const scale = Math.max(0.28, Math.min(1.8, 1.6 * Math.sqrt(size) / projection.camZ));
-  const x = width / 2 + projection.aim * width * 0.78;
+  // Floating entities share a core at eye level. Cap close-up framing so
+  // contact attacks still leave the silhouette and hit feedback legible.
+  const focal = extinctionFocalLength(width);
+  const scale = Math.min(height / 140, focal * Math.sqrt(size) / (54 * projection.camZ));
+  const x = width / 2 + projection.aim * focal;
   if (x + 16 * scale <= 0 || x - 16 * scale >= width) return null;
-  return { x, y: height / 2 - 28 * scale, w: 32 * scale, h: 76 * scale, scale };
+  const core = height / 2 + Math.min(height * 0.28, jumpHeight * focal / projection.camZ);
+  return { x, y: core - 28 * scale, w: 32 * scale, h: 76 * scale, scale };
 }
 
 function plate(ctx, points, fill, stroke) {
@@ -61,6 +67,46 @@ function plate(ctx, points, fill, stroke) {
   }
 }
 
+// Local lighting is clipped to each original silhouette. At a distance the
+// profile and the bright core matter more than small vents and plate facets.
+function shellDetails(ctx, enemy, tick) {
+  const heavy = enemy.kind === 'Briseur';
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#53617a';
+  ctx.fillRect(-15, 0, 2.5, 76);
+  ctx.fillStyle = '#343b59';
+  ctx.fillRect(-12.5, 0, 1.5, 76);
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.fillStyle = enemy.color;
+    ctx.fillRect(5, 44, 2, 30);
+    ctx.fillRect(8, 47, 1, 26);
+    ctx.fillStyle = '#060d1f';
+    ctx.fillRect(3, 50, 14, 4);
+    ctx.fillRect(4, 64, 9, 2);
+    if (heavy) {
+      ctx.fillStyle = '#535069';
+      ctx.fillRect(3, 55, 7, 7);
+      ctx.fillStyle = enemy.color;
+      ctx.fillRect(3, 67, 7, 7);
+      ctx.fillStyle = '#ece6f6';
+      ctx.fillRect(4, 68, 1, 5);
+    }
+    ctx.fillStyle = '#8b94ac';
+    ctx.fillRect(3, 55, 1, 7);
+    ctx.fillStyle = '#070f21';
+    ctx.fillRect(10, 38, 6, 10);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i === Math.floor(tick / 8) % 3 ? '#ffffff' : enemy.color;
+      ctx.fillRect(11, 39 + i * 3, 3.5, 1.1);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 export function drawExtinctionEnemy(ctx, enemy, frame, tick) {
   const shape = silhouettes[enemy.kind] || silhouettes.Traqueur;
   const champion = enemy.kind === 'Champion de Trame';
@@ -68,37 +114,100 @@ export function drawExtinctionEnemy(ctx, enemy, frame, tick) {
   ctx.translate(frame.x, frame.y);
   ctx.scale(frame.scale, frame.scale);
   ctx.lineJoin = 'round';
-  ctx.lineWidth = 1.6;
-  plate(ctx, shape.shell, '#12172b', enemy.color);
-  plate(ctx, shape.plate, enemy.color);
+  // The heavy units hover on two independently pulsing light jets.
+  if (enemy.kind === 'Briseur' && frame.scale > 0.75) {
+    for (const x of [-6, 6]) {
+      const length = 10 + Math.sin(tick * 0.22 + x) * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, 75);
+      ctx.lineTo(x, 75 + length);
+      ctx.lineTo(x + 3, 75);
+      ctx.fillStyle = enemy.color;
+      ctx.globalAlpha = 0.58;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#f1deff';
+      ctx.fillRect(x - 1, 75, 2, length * 0.45);
+    }
+  }
+  ctx.lineWidth = 2.7;
+  plate(ctx, shape.shell, '#11162a', '#080f23');
+  ctx.lineWidth = 1.1;
+  plate(ctx, shape.shell, '#171e35', enemy.color);
+  const detail = frame.scale > 0.75;
+  if (detail) shellDetails(ctx, enemy, tick);
+  ctx.lineWidth = 0.8;
+  plate(ctx, shape.plate, enemy.color, '#070e22');
+  if (detail) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#050d2f65';
+    ctx.fillRect(0, 0, 16, 70);
+    ctx.fillStyle = '#fff8e653';
+    ctx.fillRect(-12, 0, 2, 46);
+    ctx.fillRect(-7, 0, 1.2, 65);
+    ctx.fillStyle = '#0a122a9a';
+    ctx.fillRect(-3, 7, 6, 10);
+    ctx.fillStyle = '#f1e8ec';
+    ctx.fillRect(-1, 10, 2, 5);
+    for (const y of [38, 41, 44]) {
+      ctx.beginPath();
+      ctx.moveTo(-8, y - 4); ctx.lineTo(0, y + 1); ctx.lineTo(8, y - 4);
+      ctx.strokeStyle = '#161b35'; ctx.stroke();
+    }
+    ctx.restore();
+  }
   // Keep the bright eye and outline visible at long range.
   if (frame.scale > 0.4) {
     ctx.fillStyle = '#071422';
     ctx.globalAlpha = 0.35;
     ctx.fillRect(-2, 12, 4, 34);
     ctx.globalAlpha = 1;
-    plate(ctx, shape.visor, '#090c19');
+    plate(ctx, shape.visor, '#090c19', '#111427');
   }
   const pulse = 1 + Math.sin(tick * 0.085) * 0.12;
+  if (detail) {
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = enemy.color;
+    ctx.beginPath();
+    ctx.arc(0, 28, 5.1, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#0a1327';
+    ctx.fill();
+  }
   ctx.fillStyle = champion ? (enemy.shieldActive ? '#3895ed' : '#ffbe39') : '#ffffff';
   ctx.beginPath();
   ctx.arc(0, 28, (champion ? 5 : 3.5) * pulse, 0, Math.PI * 2);
   ctx.fill();
+  if (detail) {
+    ctx.fillStyle = '#13223c';
+    ctx.fillRect(-1, 25.5, 2, 5);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-1.8, 25, 1.5, 1.5);
+  }
   ctx.restore();
 }
 
 // A short glyph stays legible even when the full translated pickup name would
 // cover another marker. The interaction button keeps the complete name.
 const symbols = { heal: '+', ammo: '≡', weapon: '◆', ultimate: '★', summon: '◎', 'field-return': '↩' };
-export function drawExtinctionPickup(ctx, item, projection, width, height) {
-  const x = width / 2 + projection.aim * width * 0.78;
-  const scale = Math.min(1.4, 1 / projection.camZ);
-  const y = height * (width < height ? 0.59 : 0.67) + 46 * scale;
-  const radius = Math.max(width < height ? 5 : 7, 13 * scale);
-  if (x + radius < 0 || x - radius > width) return;
+export function drawExtinctionPickup(ctx, item, projection, width, height, jumpHeight = 0, tick = 0) {
+  const x = width / 2 + projection.aim * extinctionFocalLength(width);
   const beacon = item.type === 'beacon';
+  const ground = extinctionScreenY(projection.camZ, 0, width, height, jumpHeight);
+  const altitude = (beacon ? 1.14 : 0.53) + 0.035 * Math.sin(tick * 0.078);
+  const y = Math.min(height * 0.78, extinctionScreenY(projection.camZ, altitude, width, height, jumpHeight));
+  const radius = Math.min(18, Math.max(width < height ? 5 : 7, (beacon ? 0.22 : 0.14) * extinctionFocalLength(width) / projection.camZ));
+  if (x + radius < 0 || x - radius > width) return;
   ctx.save();
   ctx.translate(x, y);
+  ctx.fillStyle = item.color;
+  ctx.globalAlpha = 0.38;
+  ctx.fillRect(-radius * 0.18, 0, radius * 0.36, ground - y);
+  ctx.beginPath();
+  ctx.ellipse(0, ground - y, radius * 1.45, radius * 0.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
   ctx.fillStyle = '#071422';
   ctx.strokeStyle = item.color;
   ctx.lineWidth = 1.5;
@@ -114,14 +223,15 @@ export function drawExtinctionPickup(ctx, item, projection, width, height) {
   ctx.fillStyle = item.color;
   ctx.font = 'bold ' + Math.round(radius * 1.5) + 'px monospace';
   ctx.fillText(beacon ? String(item.wave) : symbols[item.effect || item.type] || '·', 0, radius * 0.5);
-  if (item.label && (beacon || projection.dist < 3)) {
+  if (width >= 360 && item.label && (beacon || projection.dist < 3)) {
     ctx.font = 'bold 10px monospace';
     const half = ctx.measureText(item.label).width / 2 + 4;
     if (x > half && x < width - half) {
+      const labelY = beacon && ground - y > radius * 1.4 + 18 ? radius * 1.4 + 4 : -radius * 1.4 - 16;
       ctx.fillStyle = '#071422';
-      ctx.fillRect(-half, -radius * 1.4 - 16, half * 2, 13);
+      ctx.fillRect(-half, labelY, half * 2, 13);
       ctx.fillStyle = '#fff';
-      ctx.fillText(item.label, 0, -radius * 1.4 - 6);
+      ctx.fillText(item.label, 0, labelY + 10);
     }
   }
   ctx.restore();

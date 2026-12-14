@@ -59,7 +59,7 @@ export const getMosaicSceneObstacles = (district, zones = []) => [
   ...getMosaicScenery(district).map(building => ({
     id: building.id, x: building.x, y: building.y + building.h - 18 - MOSAIC_PERSON_FOOT_OFFSET, w: building.w, h: 18
   })),
-  ...zones.filter(zone => zone.action && zone.action !== 'talk').map(zone => {
+  ...zones.filter(zone => zone.action && zone.action !== 'talk' && zone.action !== 'relay').map(zone => {
     const anchor = getMosaicZoneAnchor(zone);
     return { id: `terminal-${zone.id}`, x: anchor.x - 22, y: anchor.y + 8 - MOSAIC_PERSON_FOOT_OFFSET, w: 44, h: 10 };
   })
@@ -307,3 +307,22 @@ export const transitionMosaicGuide = (guide, command) => {
   return guide;
 };
 export const getMosaicGuideStep = guide => !guide.moved ? 'move' : !guide.interacted ? 'interact' : !guide.objectiveOpened ? 'objective' : 'done';
+
+// Residents keep their home zone, but arrive on separate walkable spots.
+// Reserve room for a wanderer's full step around arrivals and service pads.
+export const findMosaicResidentSpot = (home, district, obstacles, reserved) => {
+  const origin = findMosaicWalkablePosition(home, district, obstacles) || district.spawn;
+  const free = point => !isMosaicPositionBlocked(point, obstacles) && reserved.every(other =>
+    Math.hypot(other.x - point.x, other.y - point.y) >= (other.clearance || 100));
+  if (free(origin)) return origin;
+  for (let radius = 50; radius <= 550; radius += 50) {
+    for (let i = 0; i < 16; i++) {
+      const angle = i * Math.PI / 8;
+      const point = clampMosaicPosition({
+        x: Math.round(origin.x + radius * Math.cos(angle)), y: Math.round(origin.y + radius * Math.sin(angle))
+      }, district);
+      if (free(point)) return point;
+    }
+  }
+  return origin;
+};

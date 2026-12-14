@@ -57,6 +57,15 @@ def play(browser, base, output, mission, viewport, lang, wrong, steps):
             command = page.locator('.combat-mission-command')
             expect(command).to_be_visible()
             if step == 0:
+                # The real canvas, including the closest lane and HP bars,
+                # must finish above the controls even on a short landscape phone.
+                assert page.evaluate("""() => {
+                  const box = selector => document.querySelector(selector).getBoundingClientRect();
+                  const arena = box('.combat-stage-canvas'), dock = box('.combat-hud-dock');
+                  const boss = box('.combat-boss-hud'), tools = box('.combat-hud-tools');
+                  return arena.height > 100 && arena.bottom <= dock.top + 1
+                    && boss.top >= tools.bottom && dock.bottom <= innerHeight;
+                }"""), (mission, width, height)
                 page.screenshot(path=output / f'{mission}-{width}-scene.png')
             command.click()
             expect(panel).to_be_visible()

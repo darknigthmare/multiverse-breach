@@ -1,3 +1,4 @@
+import * as arena from '../src/game/extinctionArena.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -43,7 +44,7 @@ const makeState = () => ({
 const makeHarness = () => {
   const state = makeState();
   const environment = {
-    ...directives,
+    ...arena, ...directives,
     getExtinctionProtocolSpeedFactor,
     createFixedStepClock,
     tickExtinctionProtocols,

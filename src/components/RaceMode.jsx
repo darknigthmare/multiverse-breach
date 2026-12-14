@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EngineRace, KART_GARAGE_UPGRADES, RACE_ASSETS, RACE_TRACKS } from '../game/engineRace';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
 import { createRaceKeyboardState, createRaceRunGuard, createRaceTouchState } from '../game/raceSessionControls.js';
+import { readBrowserGamepads } from '../game/browserGamepads.js';
 import { applyRaceResult, normalizeKartCareer } from '../game/kartCareer';
 import sound from '../game/soundEngine';
 import { getUnlockableById } from '../game/universeUnlockables';
@@ -86,6 +87,7 @@ export default function RaceMode({
   if (!touchStateRef.current) touchStateRef.current = createRaceTouchState();
   const runGuardRef = useRef(null);
   const autoAccelerateRef = useRef(true);
+  const laneAssistRef = useRef(true);
   const raceMusicStateRef = useRef('grid');
   const onSessionEndRef = useRef(onSessionEnd);
   const sessionPausedRef = useRef(sessionPaused);
@@ -108,6 +110,7 @@ export default function RaceMode({
   const [runtimeError, setRuntimeError] = useState(false);
   const [summary, setSummary] = useState(null);
   const [autoAccelerate, setAutoAccelerate] = useState(true);
+  const [laneAssist, setLaneAssist] = useState(true);
   const [snapshot, setSnapshot] = useState({
     rank: 1,
     lap: 1,
@@ -226,7 +229,8 @@ export default function RaceMode({
 
   useEffect(() => {
     autoAccelerateRef.current = autoAccelerate;
-  }, [autoAccelerate]);
+    laneAssistRef.current = laneAssist;
+  }, [autoAccelerate, laneAssist]);
 
   useEffect(() => {
     onSessionEndRef.current = onSessionEnd;
@@ -334,8 +338,9 @@ export default function RaceMode({
         engine.setInput({
           ...mergedInputs,
           autoAccel: autoAccelerateRef.current,
+          laneAssist: laneAssistRef.current,
           manualAccel: Boolean(mergedInputs.up || mergedInputs.w)
-        });
+        }, { gamepads: readBrowserGamepads() });
         for (let step = 0; step < steps; step += 1) engine.update(COMBAT_STEP_MS / 1000);
         const ctx = canvas.getContext('2d');
         if (engine.renderer3D && snapshotTimer === 0) {
@@ -354,6 +359,7 @@ export default function RaceMode({
         if (snapshotTimer > 0.12) {
           snapshotTimer = 0;
           const telemetry = engine.getTelemetry();
+          const signal = engine.getRouteGuidance();
           const displayedLap = Math.min(engine.player.lap + 1, engine.track.laps);
           const nextMusicState = telemetry.raceState === 'finished'
             ? 'result'
@@ -376,6 +382,8 @@ export default function RaceMode({
             lap: displayedLap,
             speed: Math.round(Math.abs(engine.player.speed)),
             item: engine.player.item,
+            itemName: engine.player.item && engine.getItemName(engine.player.item),
+            routeLeft: signal?.type === 'choice' ? signal.left : null,
             time: engine.player.finishTime || engine.time,
             grade: engine.player.finished ? engine.getRaceSummary().grade : null,
             objective: engine.getObjectiveStatus(),
@@ -534,7 +542,7 @@ export default function RaceMode({
     // Lost capture also follows a normal pointer-up. Only an interrupted last
     // owner should void a charged drift; a regular release earns its turbo.
     if (wasDrifting && !touch.snapshot().space && !keysRef.current.space
-      && !(keyPulseRef.current.space > performance.now()) && engineRef.current) {
+      && !(keyPulseRef.current.space > performance.now()) && engineRef.current && !engineRef.current.gamepad.drifting) {
       engineRef.current.cancelDrift(engineRef.current.player);
     }
   };
@@ -591,11 +599,29 @@ export default function RaceMode({
   };
 
   const selectedBestTime = career.bestTimes?.[trackId];
+  const routeRight = snapshot.routeLeft && (snapshot.routeLeft === 'boost' ? 'shield' : 'boost');
+  const routeLabel = snapshot.routeLeft === 'boost'
+    ? (lang === 'fr' ? 'Turbo à gauche, bouclier à droite.' : 'Turbo left, shield right.')
+    : (lang === 'fr' ? 'Bouclier à gauche, turbo à droite.' : 'Shield left, turbo right.');
+  const steeringToggle = <label className="race-assist-toggle">
+    <input type="checkbox" checked={laneAssist} onChange={event => setLaneAssist(event.target.checked)} />
+    {lang === 'fr' ? 'Trajectoire assistée' : 'Lane assist'}
+  </label>;
 
   const raceSystemPanel = <ImmersiveDrawer open={raceMenuOpen} onClose={closeRaceMenu} lang={lang} title={lang === 'fr' ? 'Garage & carnet de course' : 'Garage & race log'}>
     <p>{lang === 'fr'
       ? 'Au signal ACC, accélère et maintiens jusqu’au départ. En virage, maintiens DRIFT dès que tu dépasses 80. Relâche après un, deux ou trois paliers pour déclencher le turbo. Freiner annule la charge.'
       : 'Press and hold the accelerator at the ACC cue until launch. Above 80, hold DRIFT through turns. Release after one, two or three bars to boost. Braking cancels the charge.'}</p>
+    {steeringToggle}
+    <p>{lang === 'fr'
+      ? 'Avec l’assistance, maintiens gauche ou droite pour choisir ta voie. Relâche pour revenir au centre. Coupe l’assistance pour diriger le kart librement.'
+      : 'With lane assist, hold left or right to pick your line. Release to centre the kart. Turn it off for free steering.'}</p>
+    <p>{lang === 'fr'
+      ? 'Franchis une borne par paire et par tour. Les chevrons cyan donnent un turbo. Le bouclier ambre absorbe un choc et améliore l’adhérence pendant 2,5 s.'
+      : 'Cross one pad per pair each lap. Cyan arrows grant a turbo. The amber shield absorbs one hit and improves grip for 2.5 s.'}</p>
+    <p>{lang === 'fr'
+      ? 'Manette standard · stick gauche pour tourner, RT ou A pour accélérer, LT ou B pour freiner, RB pour déraper, X pour l’objet, Y pour se réancrer.'
+      : 'Standard gamepad · steer with the left stick, RT or A to accelerate, LT or B to brake, RB to drift, X for item, Y to recover.'}</p>
     {renderMode === '3d' && <label className="kart-camera-setting">{lang === 'fr' ? 'Caméra' : 'Camera'}
       <select value={cameraMode} onChange={event => setCameraMode(event.target.value)}>
         <option value="chase">{lang === 'fr' ? 'Poursuite 3D' : '3D chase'}</option>
@@ -788,7 +814,8 @@ export default function RaceMode({
             <span>{lang === 'fr' ? 'Kart' : 'Kart'}: <strong>{selectedKartName}</strong></span>
             <span>{lang === 'fr' ? 'Circuit' : 'Track'}: <strong>{track ? (track.name[lang] || track.name.fr) : '--'}</strong></span>
           </div>
-          <label className="race-assist-toggle" title={lang === 'fr' ? 'Maintient automatiquement l acceleration; le frein et les virages restent manuels.' : 'Automatically holds acceleration; braking and steering stay manual.'}>
+          {steeringToggle}
+          <label className="race-assist-toggle" title={lang === 'fr' ? 'Maintient l’accélération jusqu’au freinage.' : 'Keeps accelerating until you brake.'}>
             <input type="checkbox" checked={autoAccelerate} onChange={event => setAutoAccelerate(event.target.checked)} />
             <span>{lang === 'fr' ? 'ACCELERATION ASSISTEE' : 'ASSISTED ACCELERATION'}</span>
           </label>
@@ -846,6 +873,7 @@ export default function RaceMode({
             {lang === 'fr'
               ? `Course ${snapshot.raceState}. Position ${snapshot.rank} sur 4. Tour ${snapshot.lap} sur ${track.laps}.`
               : `Race ${snapshot.raceState}. Position ${snapshot.rank} of 4. Lap ${snapshot.lap} of ${track.laps}.`}
+            {snapshot.routeLeft && ' ' + routeLabel}
           </p>
           {snapshot.missingDrivers > 0 && <p className="kart-visual-status" role="status">{lang === 'fr' ? 'Une image de pilote n’a pas pu être chargée.' : 'A driver image could not be loaded.'}</p>}
           {runtimeError && !summary && <div className="race-result-banner" role="alert" data-race-runtime-error>
@@ -865,6 +893,11 @@ export default function RaceMode({
               <span>
                 +{summary.rewards?.garageParts || 0} parts / +{summary.rewards?.fragments || 0} fragments / +{summary.rewards?.xp || 0} XP
               </span>
+              {summary.lapTimes?.length > 0 && <span>
+                {lang === 'fr' ? 'Meilleur tour' : 'Best lap'} {formatRaceTime(Math.min(...summary.lapTimes))}
+                {' · '}Turbo ×{summary.routeTotals.boost}
+                {' · '}{lang === 'fr' ? 'Bouclier' : 'Shield'} ×{summary.routeTotals.shield}
+              </span>}
               <button type="button" autoFocus className="btn-retro" onClick={resetRace}>
                 {lang === 'fr' ? 'RELANCER' : 'RESTART'}
               </button>
@@ -879,7 +912,7 @@ export default function RaceMode({
           <div className="race-hud-dock">
             <div className="race-cache-card">
               <span>{lang === 'fr' ? 'Cache active' : 'Active cache'}</span>
-              <strong>{snapshot.item || (lang === 'fr' ? 'vide' : 'empty')}</strong>
+              <strong>{snapshot.itemName || (lang === 'fr' ? 'vide' : 'empty')}</strong>
               <img className="race-cache-strip" src={RACE_ASSETS.kartItems} alt={lang === 'fr' ? 'Plaquette objets kart de Mirelle' : 'Mirelle kart item sheet'} />
               <button
                 type="button"
@@ -892,8 +925,8 @@ export default function RaceMode({
             </div>
             <div ref={touchControlsRef} className="race-touch-controls">
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('up'); }} {...touchControlProps('up')}>ACC{snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
-              <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
-              <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
+              <button type="button" className="btn-retro" data-route-choice={snapshot.routeLeft} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
+              <button type="button" className="btn-retro" data-route-choice={routeRight} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT{snapshot.driftTier > 0 && <small> {snapshot.driftTier}/3</small>}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('down'); }} {...touchControlProps('down')}>{lang === 'fr' ? 'FREIN' : 'BRAKE'}</button>
               <button type="button" className="btn-retro" onClick={recoverPlayer}>{lang === 'fr' ? 'REANCRER' : 'RECOVER'}</button>

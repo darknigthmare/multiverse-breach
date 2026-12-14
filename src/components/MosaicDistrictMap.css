@@ -1,0 +1,64 @@
+.mosaic-district-map {
+  display: grid;
+  gap: .6rem;
+  min-width: 0;
+  padding: .85rem;
+  margin: .7rem 0;
+  background: #0c202d;
+  border: 1px solid #4e7780;
+  border-radius: .5rem;
+  font: 500 .9rem/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  color: #ecfaff;
+}
+.mosaic-district-map header, .mosaic-plan-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  justify-content: space-between;
+}
+.mosaic-district-map header span { color: #91ffde; }
+.mosaic-district-map svg {
+  width: 100%;
+  height: auto;
+  background: #071320;
+  outline: 1px solid #395562;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.mosaic-plan-key { font-size: .82rem; color: #aef6ff; }
+.mosaic-plan-key span:first-child { color: #ffea00; }
+.mosaic-plan-key span:nth-child(2) { color: #cfafff; }
+.mosaic-plan-key span:last-child { color: #ffacba; }
+.nexus-play-copy .mosaic-district-map p { margin: 0; color: #dae8ed; font: inherit; }
+.mosaic-plan-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .5rem;
+}
+.mosaic-district-map button, .mosaic-district-map summary {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: .6rem;
+  font: inherit;
+  white-space: normal;
+  text-align: left;
+  cursor: pointer;
+  color: #effbff;
+}
+.mosaic-district-map button {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  background: #113346;
+  border: 1px solid #658e9e;
+  border-radius: .3rem;
+}
+.mosaic-district-map small { color: #91ffde; font-size: .82rem; }
+.mosaic-district-map [data-objective=true] { color: #ffedbc; background: #44391f; border-color: #ffdc79; }
+.mosaic-district-map :is(button, summary):hover { color: #ffdc79; }
+.mosaic-district-map :is(button, summary):focus-visible { outline: 3px solid #ffdc79; outline-offset: 1px; }
+.mosaic-plan-key span.open { color: #80ffcb; }
+.mosaic-plan-instructions, .mosaic-plan-graphic { display: grid; align-content: start; gap: .6rem; }
+.mosaic-district-map { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 40%)), 1fr)); }
+.mosaic-district-map header, .mosaic-district-map details { grid-column: 1/-1; }

@@ -1,3 +1,4 @@
+import * as arena from '../src/game/extinctionArena.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -298,7 +299,7 @@ const fpsDeclarations = fpsNode.body.body.flatMap(node => node.type === 'Variabl
 function callback(name, state, actor = hero(state.heroId), overrides = {}) {
   const initializer = fpsDeclarations.find(candidate => candidate.id?.name === name).init;
   const node = initializer.type === 'CallExpression' && initializer.callee?.name === 'useCallback' ? initializer.arguments[0] : initializer;
-  const environment = { ...protocols, ...directives, ...relays, ...field, ...equipment, ...aiming,
+  const environment = { ...protocols, ...arena, ...directives, ...relays, ...field, ...equipment, ...aiming,
     rememberExtinctionPersonalKit, restoreExtinctionPersonalKit,
     stateRef: { current: state }, sessionPausedRef: { current: false }, intelRef: { current: false },
     canvasRef: { current: { width: 840, height: 430 } },
@@ -311,7 +312,7 @@ function callback(name, state, actor = hero(state.heroId), overrides = {}) {
 }
 const loopStart = hubSource.indexOf('for (let step = 0; step < simulationSteps', fpsNode.start);
 const fixedLoop = hubSource.slice(loopStart, hubSource.indexOf('      ctx.save();', loopStart));
-const simulationHelpers = { ...protocols, ...directives, ...relays, ...field };
+const simulationHelpers = { ...protocols, ...arena, ...directives, ...relays, ...field };
 const fixedStep = new Function(...Object.keys(simulationHelpers), `return (state, selectedHero, simulationSteps) => {
   if (state.paused) return;
   const runMode = state.runMode || 'extraction', lang = 'fr';

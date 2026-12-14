@@ -430,3 +430,78 @@ html[data-game-motion='reduced'] .combat-immersive-surface .crt-overlay { displa
   .combat-immersive-surface[data-touch-controls='true'] .fighter-hud-lineups,
   .combat-immersive-surface[data-touch-controls='true']:has(.fighter-touch-controls[data-opponent-control='p2']) .fighter-hud-lineups { top: calc(var(--combat-shell-top) + var(--combat-top) + 8px); bottom: auto; }
 }
+
+/* The command row owns its space. The canvas still uses contain, so the
+   existing client-to-world mapping remains exact after a rotation. */
+.battle-screen.combat-immersive-surface[data-campaign-arena='true'] {
+  display: grid !important;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+[data-campaign-arena='true'] .combat-arena-frame { grid-area: 1 / 1 / 2 / 2; }
+[data-campaign-arena='true'] .combat-scene-fill {
+  background-image: linear-gradient(#050916d9, #070e18b5 52%, #050916ed 80%), var(--combat-backdrop);
+  filter: blur(5px);
+}
+[data-campaign-arena='true'] .combat-hud-dock,
+[data-campaign-arena='true'][data-targeting='true'] .combat-targeting-overlay {
+  grid-area: 2 / 1;
+  position: relative;
+  inset: auto;
+  margin: 4px var(--combat-right) var(--combat-bottom) var(--combat-left);
+  width: auto;
+  min-width: 0;
+  max-height: 40dvh;
+  overflow: auto;
+  align-items: center;
+}
+[data-campaign-arena='true'][data-targeting='true'] .combat-hud-dock { display: none; }
+[data-campaign-arena='true'] .combat-primary-actions > button:disabled {
+  opacity: 1; color: #9aabba !important; background: #0b1826 !important;
+}
+[data-campaign-arena='true'] .combat-summon {
+  background: #28335c;
+  color: #f0eeff;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 5px !important;
+}
+[data-campaign-arena='true'] .combat-hud-tools {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  justify-content: start;
+  scrollbar-width: thin;
+}
+[data-campaign-arena='true'] .combat-hud-tools button { flex-shrink: 0; white-space: nowrap; }
+@media (min-width: 761px), (orientation: landscape) and (max-height: 600px) {
+  [data-campaign-arena='true'] .combat-mission-heading { max-width: 100%; }
+  [data-campaign-arena='true'] .combat-hud-header { grid-template-columns: minmax(0, 1fr) minmax(0, max-content); }
+  [data-campaign-arena='true'] .combat-squad-strip { flex: 1 1 35%; }
+  [data-campaign-arena='true'] .combat-action-dock { flex: 1 1 65%; max-width: none; }
+  [data-campaign-arena='true'] .combat-primary-actions:has(.combat-summon) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.4fr);
+  }
+  [data-campaign-arena='true'] .combat-summon { grid-column: auto !important; }
+}
+@media (max-width: 1100px), (max-height: 640px) {
+  [data-campaign-arena='true'] .combat-summon > span:last-child { display: none !important; }
+  [data-campaign-arena='true'] .combat-primary-actions > button { padding: 4px; }
+  [data-campaign-arena='true'] .combat-mission-heading p { display: none; }
+  [data-campaign-arena='true'] .combat-mission-command { margin-top: 4px; padding: 4px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-campaign-arena='true'] .combat-hud-dock { align-items: stretch; }
+  [data-campaign-arena='true'] .combat-squad-strip { width: auto; }
+  [data-campaign-arena='true'] .combat-hud-tools button { font-size: 10px; padding-inline: 5px; }
+  [data-campaign-arena='true'] .combat-boss-hud { top: calc(var(--combat-shell-top) + 126px); }
+  [data-campaign-arena='true'] .combat-arena-frame { top: calc(var(--combat-shell-top) + 108px); }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  [data-campaign-arena='true'] .combat-hud-header { display: grid; grid-template-columns: 32% minmax(0, 1fr); }
+  [data-campaign-arena='true'] .combat-hud-tools { justify-self: end; width: auto; }
+  [data-campaign-arena='true'] .combat-mission-heading h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-campaign-arena='true'] .combat-summon-kind { display: none; }
+  [data-campaign-arena='true'] .combat-primary-actions { gap: 3px; }
+  [data-campaign-arena='true'] .combat-primary-actions > button { padding: 3px; }
+  [data-campaign-arena='true'] .combat-mission-command { min-height: 36px; }
+}

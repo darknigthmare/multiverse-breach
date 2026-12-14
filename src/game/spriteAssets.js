@@ -699,6 +699,14 @@ export const SPRITE_SHEET_LAYOUTS = {
   [BASTION_COMPLETE_SPRITES.universal]: {
     columns: 4,
     rows: 8,
+    // The 1254 px sheet has irregular gutters. Bounds include the four
+    // poses in each strip. A uniform eighth cuts idle boots into the run.
+    rowBands: [
+      { top: 10, bottom: 181, feet: 176 }, { top: 181, bottom: 341, feet: 334 },
+      { top: 341, bottom: 474, feet: 468 }, { top: 474, bottom: 636, feet: 626 },
+      { top: 636, bottom: 766, feet: 757 }, { top: 766, bottom: 916, feet: 907 },
+      { top: 916, bottom: 1080, feet: 1070 }, { top: 1080, bottom: 1210, feet: 1203 }
+    ],
     rowByState: { idle: 0, run: 1, attack: 2, defense: 3, support: 4, special: 5, hit: 6, dead: 7 }
   },
   [NOVA_COMPLETE_SPRITES.universal]: {

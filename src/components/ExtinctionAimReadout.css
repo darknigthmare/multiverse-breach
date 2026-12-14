@@ -24,3 +24,45 @@
 .extinction-aim-action[data-fps-aim-state='boundary'] { border-color: #ffe49d; }
 .extinction-aim-action[data-fps-aim-state='target'],
 .extinction-aim-action[data-fps-aim-state='flight'] { border-color: #91e9bd; }
+
+/* Apply the new touch target dimensions immediately on rotation. */
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions .btn-retro {
+  transition-property: background-color, color, border-color, box-shadow;
+}
+.extinction-panel-active .extinction-hud-dock .extinction-jump {
+  color: #9ff8fa;
+  border-color: #6bc8cf;
+}
+.extinction-jump > span { white-space: nowrap; }
+@media (min-width: 761px) and (min-height: 501px) {
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-jump) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-primary-action { grid-column: span 3; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has([data-personal-kit], [data-field-weapon], [data-hunt-mark]) > .extinction-primary-action,
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-move-action { grid-column: span 2; }
+}
+@media (max-width: 760px) and (min-height: 501px) {
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-move-action { grid-column: span 3; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-move-action:nth-last-child(-n+3),
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-jump { grid-column: span 4; }
+}
+@media (min-width: 761px), (max-height: 500px) and (min-width: 600px) {
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-jump) > .extinction-protocol-actions { grid-column: 1 / 10; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-jump { grid-column: 10 / 13; grid-row: 2; }
+}
+/* Keep the lower middle of the scene open on a landscape phone. When a kit
+   or mark is available the larger three-row layout still accommodates it. */
+@media (max-height: 500px) and (min-width: 760px) {
+  .extinction-panel-active .extinction-hud-dock:has(.extinction-jump) {
+    grid-template-columns: minmax(175px, .58fr) minmax(0, 1.42fr);
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-stats { gap: 3px; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-stats > span { padding: 2px 4px; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-jump):not(:has([data-personal-kit], [data-field-weapon], [data-hunt-mark])) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    & > .btn-retro { grid-column: auto; grid-row: auto; }
+    & > .extinction-protocol-actions { grid-column: span 3; }
+    & .btn-retro { padding: 3px 2px; }
+  }
+}

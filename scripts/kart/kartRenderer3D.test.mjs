@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { KartRenderer3D, getKartDriverCrop, getKartRenderSize } from '../../src/game/kart/kartRenderer3D.js';
+import { KartRenderer3D, getKartDriverCandidates3D, getKartDriverCrop, getKartRenderSize } from '../../src/game/kart/kartRenderer3D.js';
 import {
   KART_LANDMARK_KINDS, buildLandmarkMesh, buildRoadRibbon, buildKartEnvironmentMesh
 } from '../../src/game/kart/kartEnvironment3D.js';
-import { kartWorldMatrix, lookAt4, transformPoint4 } from '../../src/game/kart/kart3DMath.js';
+import { createKartTerrain, kartSurfaceMatrix, kartWorldMatrix, lookAt4, transformPoint4 } from '../../src/game/kart/kart3DMath.js';
+import { makeKartSurfaceGrain } from '../../src/game/kart/kartMaterials3D.js';
+import { getKartForHero } from '../../src/game/kart/kartRoster.js';
 import { getKartUniverseTracks } from '../../src/game/kart/kartTracks.js';
 
 const close = (actual, expected, tolerance = 0.0001) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
@@ -78,6 +80,7 @@ function fakeSurface({ failProgramAt = -1 } = {}) {
     isContextLost() { return this.lost; },
     createTexture() { return allocated('texture', liveTextures); },
     deleteTexture(texture) { deleted(texture, liveTextures); },
+    REPEAT: 51, LINEAR_MIPMAP_LINEAR: 52, generateMipmap() {},
     bindTexture() {}, pixelStorei() {}, texParameteri() {}, texImage2D() {}, activeTexture() {}
   };
   const canvas = {
@@ -126,6 +129,68 @@ test('road ribbon closes on the exact simulation centerline instead of smoothing
     close(Math.abs(row.left[0] - points[index].x), 10);
     close(Math.abs(row.left[1] - points[index].y), 10);
   }
+});
+
+test('the road, wheelbase and crossing line share one continuous surface without changing the course', () => {
+  const track = basicTrack(), terrain = createKartTerrain(track);
+  const scene = buildKartEnvironmentMesh(track);
+  const road = scene.layers.find(layer => layer.material === 'road');
+  let min = Infinity, max = -Infinity;
+  for (let i = road.start; i < road.start + road.count; i++) {
+    const [x, altitude, z] = scene.positions.subarray(i * 3, i * 3 + 3);
+    const y = terrain(x, z);
+    min = Math.min(min, y);
+    max = Math.max(max, y);
+    assert.ok(altitude >= y && altitude <= y + 1.4);
+  }
+  assert.ok(max - min > 10);
+  for (const angle of [0, 0.6, -2.1, Math.PI]) {
+    const kart = { x: 359, y: 233, angle };
+    const pose = kartWorldMatrix(kart, 12, 0.7, terrain);
+    const crossing = kartSurfaceMatrix(terrain, kart.x, kart.y, angle, 0.7);
+    for (const lateral of [-1, 1]) {
+      const [x, y, z] = transformPoint4(pose, [lateral, 0, 0]);
+      const gate = transformPoint4(crossing, [lateral * 12, 0, 0]);
+      close(x, gate[0]); close(y, gate[1]); close(z, gate[2]);
+      close(y - terrain(x, z), 0.7, 0.25);
+    }
+  }
+});
+
+test('the rear-facing Mirelle bust is cropped above the kart, with only same-pilot fallbacks', () => {
+  const mirelle = getKartForHero('arca_mirelle'), original = mirelle.driverSprite.candidates;
+  const [rear, ...fallbacks] = getKartDriverCandidates3D(mirelle);
+  assert.match(rear.src, /arca-mirelle-kart-directions.png$/);
+  const crop = getKartDriverCrop(1254, 1254, rear);
+  assert.ok(crop.x >= 101 && crop.y >= 330 && crop.x + crop.width < 230 && crop.y + crop.height <= 471);
+  assert.deepEqual(fallbacks, original);
+  const other = getKartForHero('arca_loom');
+  assert.deepEqual(getKartDriverCandidates3D(other), other.driverSprite.candidates);
+});
+
+test('reusable material texture and lane signals survive a context restore and clear after a lap choice', () => {
+  const grain = makeKartSurfaceGrain();
+  assert.equal(grain.length, 128 * 128 * 4);
+  assert.deepEqual(grain, makeKartSurfaceGrain());
+  const surface = fakeSurface(), renderer = new KartRenderer3D(surface.canvas), engine = raceFixture();
+  engine.track.routeChoices = ['boost', 'shield'].map((kind, i) => ({ x: 320, y: 370 + 40 * i, angle: -2.64, r: 17, kind }));
+  let open = true;
+  engine.isRouteChoiceOpen = () => open;
+  renderer.draw(engine);
+  const before = renderer.getTelemetry();
+  assert.equal(before.routeChoices, 2);
+  assert.equal(surface.liveTextures.size, 1);
+  assert.deepEqual(before.layers, ['ground', 'road', 'horizon', 'scenery']);
+  open = false;
+  renderer.draw(engine);
+  assert.equal(renderer.getTelemetry().routeChoices, 0);
+  assert.equal(before.drawCalls - renderer.getTelemetry().drawCalls, 4);
+  open = true;
+  surface.lose(); surface.restore(); renderer.draw(engine);
+  assert.equal(renderer.getTelemetry().routeChoices, 2);
+  assert.equal(surface.liveTextures.size, 1);
+  renderer.dispose();
+  assert.equal(surface.liveTextures.size, 0);
 });
 
 test('all landmark meshes stay inside their declared corridor clearance footprints', () => {

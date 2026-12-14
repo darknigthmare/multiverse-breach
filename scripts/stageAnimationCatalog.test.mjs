@@ -6,6 +6,10 @@ import { register } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import {
+  campaignFloorMaterial, drawCampaignFloor, drawFloorObjective, drawFloorShadow,
+  floorProjection, rpgFloorHorizon
+} from '../src/game/rpgArenaFloor.js';
+import {
   getStageAnimationFrame,
   getStageAnimationProfile,
   renderStageAnimation,
@@ -16,6 +20,7 @@ import { getStageAtmosphereProfile, renderStageAtmosphere } from '../src/game/me
 const context = () => {
   const operations = [];
   const ctx = Object.fromEntries(['save', 'restore', 'beginPath', 'closePath', 'rect', 'clip', 'arc', 'ellipse', 'moveTo', 'lineTo', 'stroke', 'fill', 'fillRect', 'strokeRect'].map(name => [name, (...args) => operations.push([name, ...args])]));
+  ctx.createLinearGradient = ctx.createRadialGradient = () => ({ addColorStop() {} });
   ctx.drawImage = (image, ...args) => operations.push(['drawImage', image.src, ...args]);
   for (const name of ['globalAlpha', 'globalCompositeOperation', 'lineWidth', 'strokeStyle', 'fillStyle', 'imageSmoothingEnabled']) {
     Object.defineProperty(ctx, name, { set(value) { operations.push([name, value]); } });
@@ -387,10 +392,13 @@ test('original RPG and Melee use the 40 mission paintings without inheriting art
         assert.equal(getOpenAiBackdropSrc(universe, mode, { ...stage, ...override }), getOpenAiBackdropSrc(universe, mode));
       }
       const { ctx, operations } = context();
-      ctx.createLinearGradient = () => ({ addColorStop() {} });
       assert.equal(drawUniverseBackground(ctx, universe, 1040, 460, mode, { stage, reducedMotion: true }), true);
       const [, src, sx, sy, sw, sh, dx, dy, dw, dh] = operations.find(op => op[0] === 'drawImage');
       assert.equal(src, stageArt.replace(/\/stages\/[^/]+$/, '/backdrop.png'));
+      // In RPG a ready panorama used to short-circuit the terrain pass.
+      const floor = operations.findIndex(([op, x, y, w, h]) => op === 'fillRect' && x === 0
+        && y === Math.floor(rpgFloorHorizon() * 460) && w === 1040 && h + y === 460);
+      assert.equal(floor > operations.findIndex(([op]) => op === 'drawImage'), mode === 'RPG', stage.stageKey);
       assert.equal(sy, 0, 'the panorama retains the skyline');
       assert.deepEqual([dx, dy, dw, dh], [0, 0, 1040, 460]);
       assert.ok(sx >= 0 && sy >= 0 && sx + sw <= 1672 && sy + sh <= 941);
@@ -400,4 +408,74 @@ test('original RPG and Melee use the 40 mission paintings without inheriting art
     if (OriginalImage === undefined) delete globalThis.Image;
     else globalThis.Image = OriginalImage;
   }
+});
+
+const meridian = {
+  originalContent: true, mode: 'RPG', contentOrigin: 'oc', contentPackId: 'original-world:meridian_clockwork'
+};
+
+test('campaign paving shares the logical feet horizon and widens toward the viewer', () => {
+  for (const [value, expected] of [[0, .42], [undefined, .52], [.61, .61], [1, .68]]) {
+    const horizon = rpgFloorHorizon({ rpg: { horizon: value } });
+    assert.equal(horizon, expected);
+    const project = floorProjection(1040, 460, horizon);
+    assert.ok(Math.abs(project(0, -1)[1] - 460 * horizon) < 1e-6);
+    assert.ok(Math.abs(project(0, 1)[1] - 460) < 1e-6);
+    assert.equal(project(0, 0)[0], 520);
+    assert.ok(project(.5, 1)[0] > project(.5, -1)[0]);
+  }
+  for (const override of [{ customBattle: {} }, { forceBaseArena: true }, { dlcSuppressedArena: true },
+    { mode: 'Smash' }, { contentPackId: 'original-world:unknown' }, { originalContent: false }]) {
+    assert.equal(campaignFloorMaterial({ ...meridian, ...override }), null);
+  }
+});
+
+test('a campaign caches only static terrain per canvas, with a direct paint fallback', () => {
+  const { ctx, operations } = context();
+  const surfaces = [];
+  ctx.canvas = { ownerDocument: { createElement() {
+    const surface = context();
+    surfaces.push(surface);
+    return { getContext: () => surface.ctx };
+  } } };
+  const paint = (stage = meridian, width = 1040, horizon = .52) => drawCampaignFloor(ctx, stage, width, 460, horizon);
+  assert.ok(paint());
+  const count = surfaces[0].operations.length;
+  assert.ok(count > 0);
+  assert.ok(paint({ ...meridian }));
+  assert.equal(surfaces.length, 1);
+  assert.equal(surfaces[0].operations.length, count);
+  assert.deepEqual(operations.map(([op]) => op), ['drawImage', 'drawImage']);
+  paint(meridian, 960);
+  paint(meridian, 960, .6);
+  paint({ ...meridian, contentPackId: 'original-world:crownless_sea' }, 960, .6);
+  assert.equal(surfaces.length, 4);
+  assert.equal(paint(meridian, 0), false);
+  ctx.canvas.ownerDocument.createElement = () => ({ getContext: () => null });
+  assert.equal(paint(), true);
+  assert.ok(operations.some(([op]) => op === 'fillRect'));
+});
+
+test('clock sockets and the hand follow simulation state, while shadows follow grounded living units', () => {
+  const { accent, shade } = campaignFloorMaterial(meridian);
+  const encounter = { options: Array(12), fixed: [11, 2, 5, 8], locked: true, seconds: 90 };
+  const drawClock = state => {
+    const { ctx, operations } = context();
+    drawFloorObjective(ctx, meridian, 1040, 460, .52, state);
+    return operations;
+  };
+  const clock = drawClock(encounter);
+  assert.equal(clock.filter(([op, color]) => op === 'fillStyle' && color === accent).length, 8);
+  assert.equal(clock.filter(([op, color]) => op === 'fillStyle' && color === shade).length, 5);
+  assert.deepEqual(drawClock(encounter), clock);
+  assert.notDeepEqual(drawClock({ ...encounter, seconds: 89 }), clock);
+  const shadows = (unit, selected = false) => {
+    const { ctx, operations } = context();
+    drawFloorShadow(ctx, { currentHp: 100, x: 200, y: 280, ...unit }, 72, 1040, selected);
+    return operations.filter(([op]) => op === 'ellipse').length;
+  };
+  assert.equal(shadows({}), 2);
+  assert.equal(shadows({}, true), 3);
+  assert.equal(shadows({ rpgControlTicks: 3 }), 1);
+  assert.equal(shadows({ currentHp: 0 }, true), 0);
 });

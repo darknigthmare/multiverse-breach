@@ -1,4 +1,5 @@
-import { clamp, colorRgba, cross3, normalize3, tint } from './kart3DMath.js';
+import { clamp, colorRgba, createKartTerrain, cross3, normalize3, tint } from './kart3DMath.js';
+import { KART_THEME_LANDMARKS } from './kartTrackDesigns.js';
 import { getKartTrackEnvironment } from './kartTracks.js';
 
 // Small authored meshes, deliberately separate from the simulation/collision
@@ -175,9 +176,14 @@ export function buildLandmarkMesh(landmark) {
       addBox(mesh, w * 0.09, h * 0.63, -d * 0.56, w * 0.21, w * 0.04, 2, accent);
       addBox(mesh, 0, h * 0.63, -d * 0.56, w * 0.04, w * 0.23, 2, accent);
     } else {
-      for (let i = 1; i <= 4; i += 1) {
-        addBox(mesh, 0, h * (0.1 + i * 0.12), -d * 0.505, w * 0.7, h * 0.035, 0.8, accent);
-        addBox(mesh, w * 0.505, h * (0.1 + i * 0.12), 0, 0.8, h * 0.035, d * 0.7, accent);
+      for (let i = 1; i <= 5; i++) {
+        const y = h * (0.1 + i * 0.11), top = y + h * 0.031;
+        for (const side of [-1, 1]) {
+          const x = w * 0.51 * side, z = d * 0.51 * side;
+          const window = i === 5 ? accent : tint(accent, 0.75);
+          addQuad(mesh, [-w * 0.36, y, z], [-w * 0.36, top, z], [w * 0.36, top, z], [w * 0.36, y, z], window);
+          addQuad(mesh, [x, y, -d * 0.36], [x, top, -d * 0.36], [x, top, d * 0.36], [x, y, d * 0.36], window);
+        }
       }
     }
   } else if (['spire', 'crystal'].includes(kind)) {
@@ -316,7 +322,7 @@ export function toMeshData(mesh) {
 export function getKartEnvironment(track) {
   return {
     sky: '#101a35', fog: '#496278', ground: '#263d41', road: '#26313c', shoulder: '#7cbdb5',
-    accent: '#7be5d5', fogNear: 700, fogFar: 3200,
+    accent: '#7be5d5', fogNear: 235, fogFar: 1550,
     ...getKartTrackEnvironment(track)
   };
 }
@@ -339,34 +345,48 @@ export function buildRoadRibbon(points, width) {
   });
 }
 
-function addRoad(mesh, points, width, y, color) {
-  const ribbon = buildRoadRibbon(points, width);
+// Terrain, paint and roadside details share the same height function. Keep
+// road joins along the exact simulation segments even at acute corners.
+function addRoad(mesh, track, environment) {
+  const points = track.waypoints, half = track.roadWidth / 2;
+  const ribbon = buildRoadRibbon(points, track.roadWidth);
+  const edge = tint(environment.road, 0.72);
+  const paint = colorRgba(environment.road).slice(0, 3).every(n => n > 0.6) ? '#544e47' : '#c9d8dc';
+  const lanes = [-half - 7, -half - 5, -half, -half + 2, -half + 3.4, -half + 8,
+    ...Array.from({ length: 7 }, (_, i) => (i - 3) * (half - 8) / 4),
+    half - 8, half - 3.4, half - 2, half, half + 5, half + 7];
   ribbon.forEach((row, index) => {
     const next = ribbon[(index + 1) % ribbon.length];
-    addQuad(mesh, [row.left[0], y, row.left[1]], [next.left[0], y, next.left[1]],
-      [next.right[0], y, next.right[1]], [row.right[0], y, row.right[1]], color);
-  });
-}
-
-function addRoadDecor(mesh, track, environment) {
-  const points = track.waypoints, half = track.roadWidth / 2;
-  const c1 = colorRgba(environment.shoulder), c2 = tint(environment.shoulder, 0.45);
-  points.forEach((point, index) => {
-    const next = points[(index + 1) % points.length];
-    const dx = next.x - point.x, dz = next.y - point.y, length = Math.hypot(dx, dz) || 1;
-    const tx = dx / length, tz = dz / length, nx = -tz, nz = tx;
-    for (let distance = 9; distance < length - 9; distance += 20) {
-      const end = Math.min(length - 6, distance + 14), color = Math.floor(distance / 20) % 2 ? c1 : c2;
-      for (const side of [-1, 1]) {
-        const inner = half * side, outer = (half + 4) * side;
-        addQuad(mesh,
-          [point.x + tx * distance + nx * inner, 0.31, point.y + tz * distance + nz * inner],
-          [point.x + tx * end + nx * inner, 0.31, point.y + tz * end + nz * inner],
-          [point.x + tx * end + nx * outer, 0.31, point.y + tz * end + nz * outer],
-          [point.x + tx * distance + nx * outer, 0.31, point.y + tz * distance + nz * outer], color);
+    const length = Math.max(...['left', 'right'].map(k => Math.hypot(row[k][0] - next[k][0], row[k][1] - next[k][1])));
+    const count = 2 * Math.max(1, Math.ceil(length / 30));
+    const point = (t, d, h = 0) => {
+      const w = (1 + d / half) / 2;
+      const at = (end, axis) => end.left[axis] * w + end.right[axis] * (1 - w);
+      return [(1 - t) * at(row, 0) + t * at(next, 0), 0.22 + h,
+        (1 - t) * at(row, 1) + t * at(next, 1)];
+    };
+    for (let i = 0; i < count; i++) {
+      const t = i / count, u = (i + 1) / count;
+      for (let j = 1; j < lanes.length; j++) {
+        const a = lanes[j - 1], b = lanes[j], d = Math.abs((a + b) / 2);
+        const elevation = v => Math.abs(v) === half + 5 ? 1.15 : 0;
+        const color = d > half + 5 ? '#1d2835' : d > half
+          ? i % 2 === 0 ? environment.shoulder : tint(environment.shoulder, 0.38)
+          : d > half - 2 ? edge : d > half - 3.4 ? paint : d > half - 8 ? edge : environment.road;
+        addQuad(mesh, point(t, a, elevation(a)), point(u, a, elevation(a)),
+          point(u, b, elevation(b)), point(t, b, elevation(b)), color);
+      }
+      if (i % 2 === 0) {
+        const end = (i + 0.78) / count;
+        addQuad(mesh, point(t, -0.85, 0.16), point(end, -0.85, 0.16),
+          point(end, 0.85, 0.16), point(t, 0.85, 0.16), tint(paint, 0.83));
       }
     }
   });
+}
+
+function addRoadDecor(mesh, track) {
+  const points = track.waypoints, half = track.roadWidth / 2;
   for (const pad of track.boostPads || []) {
     const road = points.reduce((best, point, index) => {
       const next = points[(index + 1) % points.length], dx = next.x - point.x, dz = next.y - point.y;
@@ -375,9 +395,11 @@ function addRoadDecor(mesh, track, environment) {
       return distance < best.distance ? { distance, angle: Math.atan2(dz, dx) } : best;
     }, { distance: Infinity, angle: 0 });
     const local = meshBuilder();
-    addBox(local, 0, 0.3, 0, 27, 0.18, 42, '#b3f2e1');
+    for (const x of [-14, 14]) addBox(local, x, 0.3, 0, 1.6, 0.25, 41, '#fff2a4');
     for (const z of [-12, 0, 12]) {
-      addTriangle(local, [-10, 0.55, z + 6], [10, 0.55, z + 6], [0, 0.55, z - 6], environment.accent);
+      addQuad(local, [-13, 0.48, z - 6], [-13, 0.48, z + 6], [13, 0.48, z + 6], [13, 0.48, z - 6], '#335461');
+      for (const side of [-1, 1]) addQuad(local, [0, 0.78, z - 6], [0, 0.78, z - 0.5],
+        [side * 11, 0.78, z + 6], [side * 11, 0.78, z + 1], '#fff08a');
     }
     mergePlaced(mesh, local, pad.x, 0, pad.y, -road.angle - Math.PI / 2);
   }
@@ -391,25 +413,134 @@ function addRoadDecor(mesh, track, environment) {
       addQuad(mesh, point(a, c), point(a, d), point(b, d), point(b, c), (x + z) % 2 ? '#111827' : '#dce9e7');
     }
   }
-  const gate = buildLandmarkMesh({ kind: 'gate', width: track.roadWidth + 38, height: 68, depth: 8, color: '#263942', accent: environment.accent });
-  mergePlaced(mesh, gate, start.x, 0, start.y, -angle - Math.PI / 2);
+}
+
+// An outward arrow board sits beyond the rumble strip. Cut the inside of a
+// turn and the board stays on the opposite side of the road.
+function addTrackSigns(mesh, track, environment, terrain) {
+  const points = track.waypoints, half = track.roadWidth / 2;
+  const sign = meshBuilder();
+  addBox(sign, 0, 6, 0, 34, 15, 2, '#10202c');
+  addBox(sign, 0, 20, 0, 34, 1, 2.2, environment.shoulder);
+  for (const side of [-1, 1]) addBox(sign, side * 12, -2, 0, 1.6, 8, 1.6, '#34465b');
+  for (const x of [-11, 0, 11]) {
+    for (const z of [-1.2, 1.2]) for (const dy of [-6, 6]) addQuad(sign, [x + 1, 13, z], [x - 5, 13 + dy, z],
+      [x - 1, 13 + dy, z], [x + 5, 13, z], '#ffe67e');
+  }
+  const ribbon = buildRoadRibbon(points, track.roadWidth + 36);
+  const post = meshBuilder();
+  addBox(post, 0, -1, 0, 2.2, 8.5, 2.2, '#253747');
+  addBox(post, 0, 5, 0, 2.4, 2.6, 2.4, environment.accent);
+  points.forEach((p, index) => {
+    const a = points[(index + points.length - 1) % points.length], b = points[(index + 1) % points.length];
+    const incoming = Math.atan2(p.y - a.y, p.x - a.x), outgoing = Math.atan2(b.y - p.y, b.x - p.x);
+    const turn = Math.atan2(Math.sin(outgoing - incoming), Math.cos(outgoing - incoming));
+    if (Math.abs(turn) >= 0.42) {
+      const [x, z] = turn > 0 ? ribbon[index].right : ribbon[index].left;
+      mergePlaced(mesh, sign, x, terrain(x, z), z, -incoming - Math.PI / 2 + (turn < 0 ? Math.PI : 0));
+    }
+    if (Math.hypot(b.x - p.x, b.y - p.y) > 72) {
+      for (const side of [-1, 1]) {
+        const x = (p.x + b.x) / 2 - Math.sin(outgoing) * (half + 9) * side;
+        const z = (p.y + b.y) / 2 + Math.cos(outgoing) * (half + 9) * side;
+        mergePlaced(mesh, post, x, terrain(x, z), z, -outgoing);
+      }
+    }
+  });
+  const start = track.start || points[0], angle = Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x);
+  const gate = meshBuilder();
+  for (const side of [-1, 1]) {
+    const x = side * (half + 10);
+    addBox(gate, x, -14, 0, 9, 75, 8, '#273a53');
+    addBox(gate, x, 0, 0, 12, 12, 10, '#344a60');
+    addBox(gate, x - side * 4.5, 10, 0, 1.8, 43, 8, environment.shoulder);
+  }
+  addBox(gate, 0, 55, 0, track.roadWidth + 30, 10, 8, '#25374b');
+  for (const y of [55, 64]) addBox(gate, 0, y, 0, track.roadWidth + 30, 1.3, 8.4, environment.shoulder);
+  for (let i = -6; i <= 6; i++) {
+    for (let j = 0; j < 2; j++) {
+      addBox(gate, i * 3.6, 56.5 + j * 3.5, 0, 3.6, 3.5, 8.4, (i + j) % 2 ? '#162332' : '#edfaff');
+    }
+  }
+  mergePlaced(mesh, gate, start.x, terrain(start.x, start.y), start.y, -angle - Math.PI / 2);
+}
+
+function addLandscape(mesh, environment, terrain) {
+  const kinds = KART_THEME_LANDMARKS[environment.theme];
+  if (!kinds) return;
+  // Two independent depths give the skyline parallax. Keep it entirely
+  // outside the simulation rectangle, including the legacy wide layouts.
+  for (let i = 0; i < 56; i++) {
+    const angle = i * 2 * Math.PI / 56;
+    const radius = 900 + (i % 2) * 430 + 68 * Math.cos(i * 17);
+    const x = 480 + radius * Math.cos(angle), z = 270 + radius * Math.sin(angle);
+    const height = 89 + 122 * (0.5 + Math.cos(15 * i) * 0.5) + (i % 2) * 90;
+    const kind = environment.theme === 'nexus' && i % 3 !== 0 ? 'tower' : kinds[(i * 7 + Math.floor(i / 3)) % kinds.length];
+    const width = kind === 'tree' ? 72 : 80 + (i % 5) * 16;
+    const silhouette = buildLandmarkMesh({ kind, width, height, depth: width * 0.82,
+      color: tint(environment.ground, 1.18), accent: tint(i % 4 ? environment.shoulder : environment.accent, 0.95) });
+    mergePlaced(mesh, silhouette, x, terrain(x, z) - 28, z, -angle + Math.PI / 2);
+  }
 }
 
 export function buildKartEnvironmentMesh(track) {
   if (!track?.waypoints?.length) throw new Error('A 3D race needs the simulation track waypoints.');
   const mesh = meshBuilder(), environment = getKartEnvironment(track);
-  const center = track.waypoints.reduce((sum, point) => [sum[0] + point.x / track.waypoints.length, sum[1] + point.y / track.waypoints.length], [0, 0]);
-  addBox(mesh, center[0], -12, center[1], 6500, 11.6, 6500, environment.ground);
-  addRoad(mesh, track.waypoints, track.roadWidth + 15, 0.05, tint(environment.ground, 0.75));
-  addRoad(mesh, track.waypoints, track.roadWidth + 8, 0.13, environment.shoulder);
-  addRoad(mesh, track.waypoints, track.roadWidth, 0.22, environment.road);
-  addRoadDecor(mesh, track, environment);
+  const terrain = createKartTerrain(track), layers = [];
+  let first = 0;
+  const finishLayer = material => {
+    const last = mesh.positions.length / 3;
+    layers.push({ material, start: first, count: last - first });
+    first = last;
+  };
+  const xs = [-2800, -900, ...Array.from({ length: 49 }, (_, i) => i * 25 - 120), 1700, 3700];
+  const zs = [-2900, -850, ...Array.from({ length: 33 }, (_, i) => i * 25 - 130), 1350, 3400];
+  const point = (x, z) => [x, terrain(x, z) - 0.7, z];
+  for (let i = 1; i < xs.length; i++) {
+    for (let j = 1; j < zs.length; j++) {
+      const a = xs[i - 1], b = xs[i], c = zs[j - 1], d = zs[j];
+      addQuad(mesh, point(a, c), point(a, d), point(b, d), point(b, c), environment.ground);
+    }
+  }
+  finishLayer('ground');
+  addRoad(mesh, track, environment);
+  addRoadDecor(mesh, track);
+  // Recompute facet normals only for the deformed road. Geometry intended to
+  // remain upright (signs, gantries, buildings) is placed after this pass.
+  for (let i = first * 3; i < mesh.positions.length; i += 9) {
+    const v = mesh.positions;
+    for (let j = i; j < i + 9; j += 3) v[j + 1] += terrain(v[j], v[j + 2]);
+    const edge = j => [v[j] - v[i], v[j + 1] - v[i + 1], v[j + 2] - v[i + 2]];
+    const normal = normalize3(cross3(edge(i + 3), edge(i + 6)));
+    if (normal[1] < 0) normal.forEach((n, k) => { normal[k] = -n; });
+    for (let j = 0; j < 9; j++) mesh.normals[i + j] = normal[j % 3];
+  }
+  finishLayer('road');
+  addLandscape(mesh, environment, terrain);
+  finishLayer('horizon');
+  addTrackSigns(mesh, track, environment, terrain);
   const landmarks = environment.landmarks || [];
   const unhandledLandmarks = [];
   for (const landmark of landmarks) {
     if (!KART_LANDMARK_KINDS.includes(landmark.kind)) { unhandledLandmarks.push(landmark.kind); continue; }
-    mergePlaced(mesh, buildLandmarkMesh(landmark), Number(landmark.x) || 0, Number(landmark.y) || 0,
-      Number(landmark.z) || 0, Number(landmark.rotation) || 0, Number(landmark.scale) || 1);
+    const x = Number(landmark.x) || 0, z = Number(landmark.z) || 0;
+    const support = terrain(x, z) + (Number(landmark.y) || 0);
+    const radius = Math.min(36, landmark.width * 0.92);
+    if (radius > 2 && !landmark.y) {
+      for (let i = 0; i < 14; i++) {
+        const rim = a => {
+          const px = x + radius * Math.cos(a), pz = z + radius * 0.85 * Math.sin(a);
+          return [px, terrain(px, pz) + 0.05, pz];
+        };
+        addTriangle(mesh, [x, support + 0.05, z], rim((i + 1) * Math.PI / 7), rim(i * Math.PI / 7), [0, 0.02, 0.05, 0.88]);
+        mesh.colors[mesh.colors.length - 1] = 0;
+        mesh.colors[mesh.colors.length - 5] = 0;
+      }
+    }
+    mergePlaced(mesh, buildLandmarkMesh(landmark), x, support - 1.2, z,
+      Number(landmark.rotation) || 0, Number(landmark.scale) || 1);
   }
-  return { ...toMeshData(mesh), environment, landmarkCount: landmarks.length - unhandledLandmarks.length, unhandledLandmarks };
+  finishLayer('scenery');
+  return { ...toMeshData(mesh), terrain, layers, environment,
+    landmarkCount: landmarks.length - unhandledLandmarks.length, unhandledLandmarks };
 }

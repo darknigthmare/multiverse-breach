@@ -1,3 +1,5 @@
+import { hasExtinctionSight, getExtinctionTravel } from './extinctionArena.js';
+import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 /** Explicit FPS adaptations of the twelve Nexus source kits. No art/canon approval.
  * State belongs to one run and one owner; pure simulation, no timers or save writes.
  */
@@ -154,7 +156,7 @@ const distance = (a, b) => Math.hypot(a.wx - b.wx, a.wy - b.wy);
 /** Read-only selection shared by the attack and its aiming feedback. */
 export function getExtinctionAimCandidates(state, range, cone = 0.3) {
   const sin = Math.sin(state.angle || 0), cos = Math.cos(state.angle || 0);
-  return state.enemies.filter(e => e.hp > 0).map(enemy => {
+  return state.enemies.filter(e => e.hp > 0 && hasExtinctionSight(state, e)).map(enemy => {
     const dx = enemy.wx - state.px, dy = enemy.wy - state.py;
     const z = dx * sin + dy * cos, x = dx * cos - dy * sin;
     return { enemy, dist: Math.hypot(dx, dy), aim: Math.abs(x) / Math.max(z, 0.01), z };
@@ -176,7 +178,7 @@ export function getExtinctionPickupSpreadHits(state) {
     const bx = state.px + Math.sin(angle) * tuning.range, by = state.py + Math.cos(angle) * tuning.range;
     let nearest = null, first = Infinity;
     for (const enemy of state.enemies) {
-      if (enemy.hp <= 0 || ![enemy.wx, enemy.wy].every(Number.isFinite)) continue;
+      if (enemy.hp <= 0 || ![enemy.wx, enemy.wy].every(Number.isFinite) || !hasExtinctionSight(state, enemy)) continue;
       const hit = extinctionSegmentHit(state.px, state.py, bx, by, enemy.wx, enemy.wy,
         tuning.radius + 0.28 * (enemy.size || 1));
       if (hit !== null && hit < first) { nearest = enemy; first = hit; }
@@ -307,6 +309,7 @@ export function activateExtinctionProtocol(state, slot, { onKill, lang = 'fr' } 
   if (a.kind === 'return_probe' && currentSupport(p.returnProbe, state)) {
     state.px = clamp(p.returnProbe.wx, -7.5, 7.5);
     state.py = clamp(p.returnProbe.wy, -1.4, 28);
+    if (state.arena) state.launchPad = null;
     state.vx = 0; state.vy = 0;
     p.returnProbe = null; p.returns += 1;
     p.activeSlot = slot; p.activeFrames = 20;
@@ -336,21 +339,21 @@ export function activateExtinctionProtocol(state, slot, { onKill, lang = 'fr' } 
     const mine = a.kind === 'mine';
     const reach = mine ? getExtinctionActionReach(a) : null;
     const offset = mine ? reach.value : 0.18;
+    const position = getExtinctionTravel(state, Math.sin(state.angle) * offset, Math.cos(state.angle) * offset);
     p.projectiles.push({ id: ++p.sequence, ownerId: p.ownerId, runId: p.runId, slot,
       kind: mine ? 'mine' : a.sourceType === 'rocket' || a.sourceType === 'cannon_aoe' ? 'rocket' : 'bolt',
-      wx: clamp(state.px + Math.sin(state.angle) * offset, -7.5, 7.5),
-      wy: clamp(state.py + Math.cos(state.angle) * offset, -1.4, 28),
+      wx: position.x, wy: position.y,
       vx: Math.sin(state.angle) * 0.3, vy: Math.cos(state.angle) * 0.3,
       life: mine ? 480 : Math.ceil(a.range / 0.3) + 1, age: 0, radius: mine ? 1.25 : 0.22,
       splash: mine ? reach.effectRadius : a.splash ?? (a.sourceType === 'rocket' ? 2.2 : 0), damage, color: a.color });
     if (p.projectiles.length > 24) p.projectiles.shift();
     if (!mine) state.muzzle = 12;
   } else if (a.kind === 'pulse') {
-    for (const enemy of state.enemies) if (distance(enemy, { wx: state.px, wy: state.py }) <= a.range) hit(enemy);
+    for (const enemy of state.enemies) if (distance(enemy, { wx: state.px, wy: state.py }) <= a.range && hasExtinctionSight(state, enemy)) hit(enemy);
     effect(state, 'pulse', a);
   } else if (a.kind === 'control' || a.kind === 'control_pulse') {
     const targets = a.kind === 'control_pulse'
-      ? state.enemies.filter(enemy => enemy.hp > 0 && distance(enemy, { wx: state.px, wy: state.py }) <= a.range)
+      ? state.enemies.filter(enemy => enemy.hp > 0 && distance(enemy, { wx: state.px, wy: state.py }) <= a.range && hasExtinctionSight(state, enemy))
       : getExtinctionAimCandidates(state, a.range, getExtinctionActionAimCone(a)).slice(0, 1).map(entry => entry.enemy);
     for (const enemy of targets) {
       enemy.protocolControl = { ownerId: state.heroId, runId: state.runId, life: a.duration, slow: 0.45 };
@@ -366,8 +369,9 @@ export function activateExtinctionProtocol(state, slot, { onKill, lang = 'fr' } 
   } else if (a.kind === 'dash' || a.kind === 'teleport') {
     const start = { wx: state.px, wy: state.py };
     const distance = getExtinctionActionReach(a).value;
-    state.px = clamp(state.px + Math.sin(state.angle) * distance, -7.5, 7.5);
-    state.py = clamp(state.py + Math.cos(state.angle) * distance, -1.4, 28);
+    const destination = getExtinctionTravel(state, Math.sin(state.angle) * distance, Math.cos(state.angle) * distance);
+    state.px = destination.x;
+    state.py = destination.y;
     if (slot === 'simple') creditUsefulExtinctionEvasion(state, start);
     p.guard = a.duration; p.reduction = a.reduction; effect(state, 'dash', a);
   } else if (a.kind === 'buff') {
@@ -425,7 +429,7 @@ export function tickExtinctionProtocols(state, onKill) {
     else if (++support.age % 60 === 0) {
       const target = state.enemies.filter(enemy => enemy.hp > 0
         && Number.isFinite(enemy.wx) && Number.isFinite(enemy.wy)
-        && distance(enemy, support) <= support.range)
+        && distance(enemy, support) <= support.range && hasExtinctionSight(state, enemy, support))
         .sort((a, b) => distance(a, support) - distance(b, support))[0];
       if (target) {
         // Same central damage path as every other action: shields and kills
@@ -439,7 +443,7 @@ export function tickExtinctionProtocols(state, onKill) {
     const support = p.summon;
     if (!currentSupport(support, state) || --support.life <= 0) p.summon = null;
     else if (++support.age % 60 === 0) {
-      const target = state.enemies.filter(enemy => enemy.hp > 0 && distance(enemy, support) <= support.range)
+      const target = state.enemies.filter(enemy => enemy.hp > 0 && distance(enemy, support) <= support.range && hasExtinctionSight(state, enemy, support))
         .sort((a, b) => distance(a, support) - distance(b, support))[0];
       if (target && damageExtinctionEnemy(state, target, support.damage, onKill, support.slot === 'special' ? 0 : 4)) {
         effect(state, 'impact', support, target.wx, target.wy);
@@ -459,9 +463,11 @@ export function tickExtinctionProtocols(state, onKill) {
       shot.wy += shot.vy * (speed ? step / speed : 0);
       if (shot.source === 'pickup') shot.remainingRange = Math.max(0, shot.remainingRange - step);
     }
+    const previous = { wx: ox, wy: oy };
+    if (!hasExtinctionSight(state, shot, previous)) return false;
     let nearest = null, first = Infinity;
     for (const enemy of state.enemies) {
-      if (enemy.hp <= 0 || (shot.kind === 'mine' && shot.age < 30)) continue;
+      if (enemy.hp <= 0 || !hasExtinctionSight(state, enemy, previous) || (shot.kind === 'mine' && shot.age < 30)) continue;
       const t = extinctionSegmentHit(ox, oy, shot.wx, shot.wy, enemy.wx, enemy.wy,
         shot.radius + 0.28 * (enemy.size || 1));
       if (t !== null && t < first) { nearest = enemy; first = t; }
@@ -471,7 +477,7 @@ export function tickExtinctionProtocols(state, onKill) {
     shot.wx = ox + (shot.wx - ox) * first; shot.wy = oy + (shot.wy - oy) * first;
     if (shot.source === 'pickup') {
       const hits = state.enemies.filter(enemy => enemy.hp > 0
-        && (enemy === nearest || (shot.splash > 0 && distance(enemy, shot) <= shot.splash)))
+        && (enemy === nearest || (shot.splash > 0 && distance(enemy, shot) <= shot.splash && hasExtinctionSight(state, enemy, shot))))
         .map(enemy => {
           // A Slayer's close-range damage applies when contact actually occurs,
           // including blast victims. Movement during flight can change proximity.
@@ -486,7 +492,7 @@ export function tickExtinctionProtocols(state, onKill) {
       if (shot.splash > 0) effect(state, 'explosion', shot, shot.wx, shot.wy);
       return false;
     }
-    for (const enemy of state.enemies) if (enemy === nearest || (shot.splash && distance(enemy, shot) <= shot.splash)) {
+    for (const enemy of state.enemies) if (enemy === nearest || (shot.splash && distance(enemy, shot) <= shot.splash && hasExtinctionSight(state, enemy, shot))) {
       damageExtinctionEnemy(state, enemy, shot.damage, onKill, shot.slot === 'special' ? 0 : 8);
     }
     effect(state, 'impact', shot, shot.wx, shot.wy);
@@ -510,11 +516,11 @@ export function drawExtinctionProtocols(ctx, state, width, height, projectWorld,
   if (!p || !valid(state)) return;
   ctx.save();
   for (const [kind, support] of [['reflection', p.reflection], ['probe', p.returnProbe], ['summon', p.summon]]) {
-    if (!currentSupport(support, state)) continue;
+    if (!currentSupport(support, state) || !hasExtinctionSight(state, support)) continue;
     const projection = projectWorld(support, state);
     if (projection.camZ <= 0.2 || Math.abs(projection.aim) > 1.6) continue;
-    const x = width / 2 + projection.aim * width * 0.78;
-    const y = height * 0.55 + 115 / projection.camZ;
+    const x = width / 2 + projection.aim * extinctionFocalLength(width);
+    const y = extinctionScreenY(projection.camZ, 0, width, height, state.jumpHeight);
     const radius = clamp(28 / projection.camZ, 4, 30);
     ctx.globalAlpha = 0.65; ctx.strokeStyle = support.color; ctx.lineWidth = 2;
     ctx.beginPath();
@@ -534,15 +540,17 @@ export function drawExtinctionProtocols(ctx, state, width, height, projectWorld,
       ctx.beginPath();
       if (shot.kind === 'melee') ctx.arc(width / 2, height * 0.64, width * (0.08 + progress * 0.12), Math.PI * 1.1, Math.PI * 1.9);
       else if (shot.kind === 'beam' || shot.kind === 'hitscan') {
-        ctx.moveTo(width * 0.64, height * 0.9); ctx.lineTo(width / 2, height * 0.53);
-      } else ctx.arc(width / 2, height * 0.53, 14 + progress * Math.min(width, height) * 0.22, 0, Math.PI * 2);
+        ctx.moveTo(width * 0.64, height * 0.9); ctx.lineTo(width / 2, height * 0.5);
+      } else ctx.arc(width / 2, height * 0.5, 14 + progress * Math.min(width, height) * 0.22, 0, Math.PI * 2);
       ctx.stroke();
       continue;
     }
+    if (!hasExtinctionSight(state, shot)) continue;
     const projection = projectWorld(shot, state);
     if (projection.camZ <= 0.2 || Math.abs(projection.aim) > 1.6) continue;
-    const x = width / 2 + projection.aim * width * 0.78;
-    const y = height * 0.55 + (shot.kind === 'mine' ? 115 : 15) / projection.camZ;
+    const x = width / 2 + projection.aim * extinctionFocalLength(width);
+    const altitude = shot.kind === 'mine' ? 0 : (state.arena?.eyeHeight ?? 1.55);
+    const y = extinctionScreenY(projection.camZ, altitude, width, height, state.jumpHeight);
     const progress = shot.maxLife ? 1 - shot.life / shot.maxLife : 0;
     const radius = shot.kind === 'explosion'
       ? clamp(shot.effectRadius * 44 * (0.2 + progress * 0.8) / projection.camZ, 2, 90)

@@ -1,4 +1,6 @@
 import { EXTINCTION_RADAR_RANGE, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
+import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
+import { hasExtinctionWalkPath } from './extinctionArena.js';
 
 const TAU = 2 * Math.PI;
 const inside = (state, zone) => Math.hypot(state.px - zone.wx, state.py - zone.wy) < zone.r;
@@ -12,7 +14,7 @@ function exitBearing(state, zone) {
       const bearing = outward + side * i * Math.PI / 16;
       const dx = zone.wx + Math.sin(bearing) * (zone.r + 0.1) - state.px;
       const dy = zone.wy + Math.cos(bearing) * (zone.r + 0.1) - state.py;
-      if (Math.abs(state.px + dx) <= 7.5 && state.py + dy >= -1.4 && state.py + dy <= 28) {
+      if (hasExtinctionWalkPath(state, state.px + dx, state.py + dy)) {
         return Math.atan2(dx, dy) - state.angle;
       }
     }
@@ -26,9 +28,13 @@ export function getExtinctionHazardAlert(state, margin, lang) {
   const glitch = state.glitchZones?.find(zone => zone.timer > 0 && inside(state, zone));
   if (glitch) {
     const seconds = (Math.ceil(glitch.timer / 6) / 10).toFixed(1);
+    // A ground jump clears the pulse from tick 6 through tick 25.
+    // The pulse resolves before movement on its final tick.
+    const jumpNow = state.arena && !state.jumpVelocity && glitch.timer >= 7 && glitch.timer <= 26;
     return {
-      label: lang === 'fr' ? 'FAILLE · ' + seconds.replace('.', ',') + ' s' : 'RIFT · ' + seconds + ' s',
-      angle: exitBearing(state, glitch), color: '#ff996d', progress: glitch.timer / 120
+      label: lang === 'fr' ? (jumpNow ? 'SAUTE' : 'FAILLE') + ' · ' + seconds.replace('.', ',') + ' s'
+        : (jumpNow ? 'JUMP' : 'RIFT') + ' · ' + seconds + ' s',
+      angle: exitBearing(state, glitch), color: jumpNow ? '#88faff' : '#ff996d', progress: glitch.timer / 120
     };
   }
   if (!margin?.gap) return null;
@@ -54,7 +60,8 @@ export function drawExtinctionHazardGround(ctx, state, margin, width, height, pr
       const theta = TAU * i / 64;
       const p = projectWorld({ wx: area.wx + Math.cos(theta) * area.r, wy: area.wy + Math.sin(theta) * area.r }, state);
       if (p.camZ <= 0.25) { connected = false; continue; }
-      const x = width / 2 + p.aim * width * 0.78, y = height * (width < height ? 0.59 : 0.67) + 46 / p.camZ;
+      const x = width / 2 + p.aim * extinctionFocalLength(width);
+      const y = extinctionScreenY(p.camZ, 0, width, height, state.jumpHeight);
       if (connected) ctx.lineTo(x, y);
       else ctx.moveTo(x, y);
       connected = true;
@@ -76,6 +83,28 @@ export function drawExtinctionHazardRadar(ctx, state, margin, radar) {
   ctx.beginPath();
   ctx.arc(radar.x, radar.y, radar.radius, 0, TAU);
   ctx.clip();
+  if (state.arena) {
+    // World units stay exact at the rim. Clipping handles distant structures.
+    const scale = (radar.radius - 7) / EXTINCTION_RADAR_RANGE;
+    ctx.save();
+    ctx.translate(radar.x, radar.y);
+    ctx.rotate(-state.angle);
+    ctx.scale(scale, -scale);
+    ctx.translate(-state.px, -state.py);
+    const { minX, minY, maxX, maxY, obstacles, boostPads } = state.arena;
+    ctx.strokeStyle = '#638597';
+    ctx.lineWidth = 1 / scale;
+    ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+    for (const box of obstacles) {
+      ctx.fillStyle = box.kind === 'pylon' ? '#a9b3cf' : '#dfaa58';
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+    }
+    for (const pad of boostPads) {
+      ctx.fillStyle = state.clearedPads?.includes(pad.id) ? '#55ff97' : '#44ebff';
+      ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
+    }
+    ctx.restore();
+  }
   const plot = (area, stroke, fill) => {
     const p = getExtinctionRadarPoint(state, area, radar.radius);
     if (!p) return;

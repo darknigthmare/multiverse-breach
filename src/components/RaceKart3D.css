@@ -30,6 +30,13 @@
 .kart-presentation-choice input { accent-color: #65eec8; width: 18px; height: 18px; }
 .kart-camera-setting { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .race-webgl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.race-mode-shell .race-touch-controls button[data-route-choice="boost"] { --route-color: #65f6ff; background: #064759; }
+.race-mode-shell .race-touch-controls button[data-route-choice="shield"] { --route-color: #ffcd70; background: #653719; }
+.race-mode-shell .race-touch-controls button[data-route-choice] {
+  border-color: var(--route-color); color: var(--route-color); box-shadow: inset 0 -3px var(--route-color);
+}
+.race-mode-shell .race-touch-controls button[data-route-choice]:active { color: #03121d; background: var(--route-color); }
+.race-mode-shell .race-cache-card > strong { overflow-wrap: anywhere; }
 .kart-visual-status { position: absolute; left: 12px; bottom: 128px; z-index: 6; max-width: 260px; padding: 8px 12px; color: #ffe8bd; background: #211b13ed; font-size: 12px; }
 .race-mode-shell.race-world-3d .race-mode-canvas { position: absolute; inset: 0; background: transparent; box-shadow: none; object-fit: fill; }
 .race-world-3d .race-world-hud { flex-wrap: wrap; top: max(68px, env(safe-area-inset-top)); gap: 8px; }

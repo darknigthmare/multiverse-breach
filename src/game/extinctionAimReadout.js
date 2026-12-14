@@ -1,3 +1,4 @@
+import { hasExtinctionSight, getExtinctionTravel, projectExtinctionPoint } from './extinctionArena.js';
 /** Read-only aiming feedback for the held kit. This does not lock a target,
  * predict a moving enemy, fire, spend a resource or change the simulation.
  */
@@ -25,10 +26,9 @@ const finiteEnemy = enemy => enemy?.hp > 0 && [enemy.wx, enemy.wy].every(Number.
 function visibleEnemy(state, enemy, viewport) {
   const width = viewport?.width, height = viewport?.height;
   if (![width, height].every(value => Number.isFinite(value) && value > 0) || !finiteEnemy(enemy)) return false;
-  const dx = enemy.wx - state.px, dy = enemy.wy - state.py;
-  const z = dx * Math.sin(state.angle) + dy * Math.cos(state.angle);
-  const aim = (dx * Math.cos(state.angle) - dy * Math.sin(state.angle)) / z;
-  return Boolean(getExtinctionEnemyFrame({ camZ: z, aim }, enemy, width, height));
+  const frame = getExtinctionEnemyFrame(projectExtinctionPoint(enemy, state), enemy, width, height, state.jumpHeight);
+  // A sliver of a large, cropped sprite should not expose an off-screen lock.
+  return frame && frame.x >= 0 && frame.x <= width && hasExtinctionSight(state, enemy);
 }
 
 /** Only an instantaneous line, not an interception prediction. The travelling
@@ -43,7 +43,7 @@ function firstRayContact(state, action, pickup) {
   const bx = x + Math.sin(state.angle) * range, by = y + Math.cos(state.angle) * range;
   let nearest = null, first = Infinity;
   for (const enemy of state.enemies) {
-    if (!finiteEnemy(enemy)) continue;
+    if (!finiteEnemy(enemy) || !hasExtinctionSight(state, enemy)) continue;
     const hit = extinctionSegmentHit(x, y, bx, by, enemy.wx, enemy.wy,
       (tuning?.radius ?? 0.22) + 0.28 * (enemy.size || 1));
     if (hit !== null && hit < first) { nearest = enemy; first = hit; }
@@ -127,8 +127,7 @@ export function getExtinctionAimReadout(state, lang = 'fr', viewport = null) {
     : getExtinctionProtocolStatus(state, 'simple');
   let target = null, condition = 'none';
   if (reach.kind === 'movement') {
-    const x = clamp(state.px + Math.sin(state.angle) * reach.value, -7.5, 7.5);
-    const y = clamp(state.py + Math.cos(state.angle) * reach.value, -1.4, 28);
+    const { x, y } = getExtinctionTravel(state, Math.sin(state.angle) * reach.value, Math.cos(state.angle) * reach.value);
     condition = Math.hypot(x - state.px, y - state.py) < 0.01 ? 'boundary' : 'movement';
   } else if (['self', 'anchor', 'placement', 'support-radius'].includes(reach.kind)) condition = 'self';
   else if (kind === 'shotgun') {

@@ -6,6 +6,9 @@ import { getMosaicExhibits, getMosaicExhibitView, getMosaicExhibitZones, drawMos
 import { buildMosaicReconnaissanceDossier, normalizeMosaicReconnaissance, startMosaicReconnaissance, advanceMosaicReconnaissance, getMosaicReconnaissanceObjective } from '../game/mosaicReconnaissance.js';
 import { normalizeMosaicCharacterMissions, getMosaicCharacterMissionCatalog, getMosaicCharacterMissionObjective, getMosaicCharacterMissionZones, getMosaicCharacterMissionWorldObjects, getMosaicCharacterMissionPropZones, getMosaicCharacterMissionCargo, startMosaicCharacterMission, restartMosaicCharacterMission, acceptMosaicCharacterMissionRequest, advanceMosaicCharacterMission, advanceMosaicCharacterMissionWalk, resolveMosaicCharacterMission, localizeCityMission } from '../game/mosaicCharacterMissions.js';
 import { drawMosaicMissionObjectProp, drawMosaicMissionObjectLabel, selectMosaicMissionObjectLabel, getMosaicMissionOperation } from '../game/mosaicMissionOperations.js';
+import {
+  drawMosaicCityTerrain, drawMosaicCityLandmark, drawMosaicCitySignage, drawMosaicCityBuilding, drawMosaicUniverseScenery
+} from '../game/mosaicCityTerrain.js';
 import { drawMosaicMissionCargo } from '../game/mosaicMissionCargo.js';
 import { getMosaicMissionWalkApproach } from '../game/mosaicMissionWalks.js';
 import MosaicCharacterMissions from './MosaicCharacterMissions.jsx';
@@ -14,14 +17,18 @@ import { getMosaicStoryDestinations, getMosaicJourneyLeg, getMosaicJourneyPage, 
   startMirelleJourney, advanceMirelleJourney, getMirelleJourney, getMirelleJourneyZones } from '../game/mosaicCityJourneys.js';
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
+import MosaicDistrictMap from './MosaicDistrictMap.jsx';
+import { getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../game/mosaicCityLayout.js';
+import { activateMosaicRelay, advanceMosaicRelay, drawRelayMap, drawRelayPrompt } from '../game/mosaicCityRelays.js';
 import MosaicPocketTerminal from './MosaicPocketTerminal.jsx';
 import { createExtinctionRelayOperation, tickExtinctionRelayOperation, interactExtinctionRelayOperation, getExtinctionRelayStatus } from '../game/extinctionRelayOperation.js';
 import { createExtinctionProtocolState, activateExtinctionProtocol, tickExtinctionProtocols, mitigateExtinctionProtocolDamage, damageExtinctionEnemy, drawExtinctionProtocols, getExtinctionProtocolBrief, clearExtinctionProtocolEffects, getExtinctionProtocolSpeedFactor, fireExtinctionPickupWeapon, getExtinctionPickupBrief } from '../game/extinctionSignatures.js';
 import { getExtinctionFighterProfile } from '../game/extinctionFighterProfiles.js';
 import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinctionFieldWeapon, getExtinctionFieldWeaponReadout, clearExtinctionFieldEquipment } from '../game/extinctionFieldEquipment.js';
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
-import { getExtinctionEnemyFrame, drawExtinctionEnemy, drawExtinctionPickup } from '../game/extinctionEnemies.js';
-import { drawExtinctionHazardGround, drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
+import { drawExtinctionWorld } from '../game/extinctionWorld.js';
+import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
+import { EXTINCTION_ARENA, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, getExtinctionTravel, jumpExtinction } from '../game/extinctionArena.js';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
 import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
@@ -48,7 +55,7 @@ import { EXPANDED_EVENT_SHOP_ITEMS, EXPANDED_FACTION_UNIVERSES, EXPANDED_STAGE_I
 import { inferNonCombatTrial } from '../game/nonCombatTrial';
 import { getCharacterPlaque } from '../game/characterPlaques';
 import { createPlayerHero } from '../game/playerHero';
-import { extinctionEnemyLabel, sceneJournalPreview } from '../game/scenePresentation.js';
+import { sceneJournalPreview } from '../game/scenePresentation.js';
 import { ARC_CAMPAIGN_DETAILS, CHARACTER_NARRATIVE_ARCS, FUSION_MISSIONS, META_NEXUS_RECOMMENDATIONS, REPUTATION_TRACKS, SKIN_CATALOG, SPECIAL_EVENTS, TRIO_NARRATIVE_ARCS, UNIVERSE_NARRATIVE_ARCS } from '../game/narrativeSystems';
 import {
   FACTION_RULES,
@@ -107,7 +114,7 @@ import { calculateSquadReadiness, proposeRelicAssignment, proposeSquad } from '.
 import SquadProposalPanel from './SquadProposalPanel';
 import AnchorCustomizationPanel from './AnchorCustomizationPanel';
 import { HeroRosterList, HeroTrainingControls, SquadMemberCard, SquadReserveCard, AnchorIdentityPanel } from './HubCommandDeck';
-import { advanceMosaicGuide, advanceMosaicPlayer, clampMosaicPosition, createMosaicGuide, findMosaicWalkablePosition, getMosaicDestinationView, getMosaicDrawDepth, getMosaicGuideStep, getMosaicInteractionTargets, getMosaicScenery, getMosaicSceneObstacles, getMosaicUniverseCatalog, getMosaicZoneAnchor, isMosaicPositionBlocked, isMosaicSegmentClear, MOSAIC_CITY_ART, MOSAIC_WELCOME, resolveMosaicInteraction, transitionMosaicGuide } from '../game/mosaicCityRuntime';
+import { advanceMosaicGuide, advanceMosaicPlayer, clampMosaicPosition, createMosaicGuide, findMosaicResidentSpot, findMosaicWalkablePosition, getMosaicDestinationView, getMosaicDrawDepth, getMosaicGuideStep, getMosaicInteractionTargets, getMosaicScenery, getMosaicSceneObstacles, getMosaicUniverseCatalog, getMosaicZoneAnchor, isMosaicPositionBlocked, isMosaicSegmentClear, MOSAIC_CITY_ART, MOSAIC_WELCOME, resolveMosaicInteraction, transitionMosaicGuide } from '../game/mosaicCityRuntime';
 import { createFixedStepClock } from '../game/fixedStepClock';
 import {
   ARC_UNLOCK_RULES,
@@ -2245,10 +2252,12 @@ function MosaicCityHub({
     districts, currentDistrict, residents: ownedHeroes, unlockedHeroIds: unlockedHeroes,
     items: EQUIP_ITEMS_DB, disabled: disabledGearIds, progress: characterMissions, lang
   }) : [], [cityMenuOpen, districts, currentDistrict, ownedHeroes, unlockedHeroes, disabledGearIds, characterMissions, lang]);
+  const cityLayout = useMemo(() => getMosaicCityLayout(district, characterMissions), [district, characterMissions]);
   const zones = useMemo(() => [...baseZones, ...getMosaicExhibitZones(district, exhibitView.items, lang),
     ...getMirelleJourneyZones(mirelleJourney, district.id, lang),
-    ...getMosaicCharacterMissionZones(characterMissions, characterMissionCatalog, lang)
-  ], [baseZones, district, exhibitView.items, lang, characterMissions, characterMissionCatalog, mirelleJourney]);
+    ...getMosaicCharacterMissionZones(characterMissions, characterMissionCatalog, lang),
+    ...getMosaicRelayZones(cityLayout, lang)
+  ], [baseZones, district, exhibitView.items, lang, characterMissions, characterMissionCatalog, mirelleJourney, cityLayout]);
   const missionWorldObjects = useMemo(() => getMosaicCharacterMissionWorldObjects(characterMissions, characterMissionCatalog, zones, lang),
     [characterMissions, characterMissionCatalog, zones, lang]);
   const missionWorldObjectsRef = useRef(missionWorldObjects);
@@ -2267,13 +2276,18 @@ function MosaicCityHub({
     if (restoredLocationRef.current) return;
     restoredLocationRef.current = true;
     const restored = restoreMosaicLocation(savedLocation, districts, canvasRef.current);
-    Object.assign(stateRef.current.player, restored.player);
+    // Old saves can be standing inside a newly built landmark. Preserve
+    // facing and every already walkable coordinate, including service visits.
+    const footprints = getMosaicLayoutObstacles(cityLayout);
+    const landing = isMosaicPositionBlocked(restored.player, footprints)
+      ? findMosaicWalkablePosition(restored.player, district, stateRef.current.obstacles) : null;
+    Object.assign(stateRef.current.player, restored.player, landing);
     stateRef.current.camera = restored.camera;
     currentDistrictRef.current = restored.districtId;
     currentZoneRef.current = restored.zoneId;
     setCurrentDistrict(restored.districtId);
     setCurrentZone(restored.zoneId);
-  }, [districts, savedLocation]);
+  }, [districts, savedLocation, district, cityLayout]);
   useEffect(() => {
     const publish = () => locationCallbackRef.current?.(snapshotMosaicLocation(stateRef.current, currentDistrictRef.current, currentZoneRef.current));
     const checkpoint = window.setInterval(publish, 5000);
@@ -2288,8 +2302,10 @@ function MosaicCityHub({
     stateRef.current.pendingInteraction = null;
   }, [cityMenuOpen, runtimeError]);
   const scenery = useMemo(() => getMosaicScenery(district), [district]);
-  const sceneObstacles = useMemo(() => getMosaicSceneObstacles(district, [...zones, ...getMosaicCharacterMissionPropZones(missionWorldObjects, zones)]),
-    [district, zones, missionWorldObjects]);
+  const sceneObstacles = useMemo(() => [
+    ...getMosaicSceneObstacles(district, [...zones, ...getMosaicCharacterMissionPropZones(missionWorldObjects, zones)]),
+    ...getMosaicLayoutObstacles(cityLayout)
+  ], [district, zones, missionWorldObjects, cityLayout]);
   stateRef.current.obstacles = sceneObstacles;
 
   const reconnaissanceDossier = useMemo(() => buildMosaicReconnaissanceDossier({
@@ -2373,16 +2389,23 @@ function MosaicCityHub({
     }
     npcLayoutRef.current = layoutKey;
     if (sameResidentDistrict) for (const npc of stateRef.current.npcs) if (!npc.isGuide) cache.set(npc.hero.id, npc);
+    const residentZones = zones.filter(zone => zone.action !== 'relay');
+    const reserved = [stateRef.current.player, district.spawn, ...district.portals, ...cityLayout.sites,
+      ...residentZones.filter(zone => zone.action && zone.action !== 'talk').map(getMosaicZoneAnchor),
+      ...visibleResidents.map(hero => cache.get(hero.id)).filter(Boolean)];
+    if (guideHero) reserved.push({ x: 910, y: 520 });
+    if (cityLayout.gate) reserved.push({ ...cityLayout.gate, clearance: 135 });
     stateRef.current.npcs = visibleResidents.map((hero, index) => {
       const previous = cache.get(hero.id);
       if (previous) return { ...previous, hero };
-      const zone = zones[index % Math.max(1, zones.length)] || district;
+      const zone = residentZones[index % Math.max(1, residentZones.length)] || district;
       const compatibleCount = districtHeroes.filter(other => other.id !== hero.id && (other.universe === hero.universe || other.category === hero.category)).length;
       const routine = compatibleCount && index % 4 === 1 ? 'talk' : index % 3 === 0 ? 'walk' : 'idle';
-      const position = findMosaicWalkablePosition({
+      const position = findMosaicResidentSpot({
         x: zone.x + 34 + ((index * 41) % Math.max(60, zone.w - 68)),
         y: zone.y + 32 + ((index * 29) % Math.max(38, zone.h - 54))
-      }, district, sceneObstacles) || district.spawn;
+      }, district, sceneObstacles, reserved);
+      reserved.push(position);
       return {
         hero,
         x: position.x,
@@ -2397,7 +2420,7 @@ function MosaicCityHub({
       };
     });
     if (guideHero) stateRef.current.npcs.unshift({ hero: guideHero, x: 910, y: 520, baseX: 910, baseY: 520, zoneId: 'atrium', routine: 'idle', phase: 0, facing: -1, isGuide: true });
-  }, [completedStages.length, currentDistrict, district, residentCatalog, residentGuide, residentView.groupItems, safeHeroes, sceneObstacles, zones]);
+  }, [completedStages.length, currentDistrict, district, residentCatalog, residentGuide, residentView.groupItems, safeHeroes, sceneObstacles, zones, cityLayout]);
 
   useEffect(() => {
     if (!residentTarget) return;
@@ -2470,6 +2493,7 @@ function MosaicCityHub({
     nearHeroIdRef.current = null;
     nearPortalRef.current = null;
     nearZoneRef.current = null;
+    stateRef.current.relayRun = null;
     stateRef.current.player.x = spawn.x;
     stateRef.current.player.y = spawn.y;
     stateRef.current.destination = null;
@@ -2526,6 +2550,17 @@ function MosaicCityHub({
     recordGuide('interact');
     if (interaction.type === 'portal') {
       switchDistrict(interaction.target, preferred?.journeyTo);
+      return;
+    }
+    if (interaction.target.action === 'relay') {
+      const progress = characterMissionsRef.current;
+      const result = activateMosaicRelay(progress, district, interaction, state.relayRun, state.t, lang);
+      if (result) {
+        state.relayRun = result.run;
+        if (result.progress !== progress) commitCharacterMissions(result.progress);
+        setHubLog(result.message);
+        sound.playSfx('confirm');
+      }
       return;
     }
     if (interaction.target.isGuide || interaction.target.action === 'mirelle-journey') {
@@ -2665,6 +2700,11 @@ function MosaicCityHub({
         stateRef.current.destination = null;
         stateRef.current.pendingInteraction = null;
       }
+      if (key === 'm' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setTerminalSection('district');
+        setCityMenuOpen(true);
+      }
       if (key === 'e' && !event.repeat) {
         event.preventDefault();
         interactWithNearby();
@@ -2712,7 +2752,8 @@ function MosaicCityHub({
         ctx.fillStyle = isPlayer ? '#ffea00' : '#e8ffff';
         ctx.font = '10px "Share Tech Mono"';
         ctx.textAlign = 'center';
-        ctx.fillText(label, x, y - 42 + bob);
+        const labelY = y + 24 + bob - (isPlayer ? 78 : 68) - 6;
+        ctx.fillText(label, x, labelY);
         let protectedRects = null;
         if (isPlayer) {
           const metrics = ctx.measureText(label);
@@ -2723,7 +2764,7 @@ function MosaicCityHub({
           protectedRects = [
             getGeneratedSpriteBounds(x, y + 24 + bob, renderedHero, stateRef.current.t, 78, 'nexus')
               || { x: x - 48, y: y - 60, width: 96, height: 124 },
-            { x: x - left, y: y - 42 + bob - ascent, width: Math.max(1, left + right), height: ascent + descent },
+            { x: x - left, y: labelY - ascent, width: Math.max(1, left + right), height: ascent + descent },
             { x: x - 18, y: y + 21, width: 36, height: 7 }
           ];
         }
@@ -2748,65 +2789,6 @@ function MosaicCityHub({
       ctx.textAlign = 'left';
       return isPlayer ? [{ x: x - 48, y: y - 60, width: 96, height: 124 }] : null;
     };
-    const drawUniverseScenery = (activeDistrict, progress) => {
-      if (!activeDistrict.universe) return;
-      const place = activeDistrict.place || getUniverseHubPlace(activeDistrict.universe, lang);
-      const bright = Math.min(0.34, 0.08 + progress * 0.28);
-      ctx.save();
-      ctx.globalAlpha = 0.32 + progress * 0.28;
-      ctx.fillStyle = activeDistrict.color;
-      if (place.type === 'city') {
-        ctx.fillRect(0, 585, activeDistrict.worldW, 180);
-        ctx.fillStyle = '#ffea00';
-        ctx.fillRect(720, 360, 170, 28);
-        ctx.fillStyle = '#e74c3c';
-        ctx.fillText('R.P.D.', 762, 379);
-        ctx.strokeStyle = '#d8f7ff';
-        for (let x = 80; x < activeDistrict.worldW; x += 190) {
-          ctx.beginPath();
-          ctx.moveTo(x, 674);
-          ctx.lineTo(x + 74, 674);
-          ctx.stroke();
-        }
-      } else if (['military', 'industrial', 'reactor'].includes(place.type)) {
-        for (let i = 0; i < 8; i += 1) {
-          ctx.strokeStyle = i % 2 ? activeDistrict.color : '#777';
-          ctx.strokeRect(170 + i * 190, 260 + (i % 3) * 95, 120, 72);
-        }
-        ctx.fillStyle = activeDistrict.color;
-        ctx.globalAlpha = 0.18 + progress * 0.22;
-        ctx.fillRect(240, 600, activeDistrict.worldW - 480, 74);
-      } else if (place.type === 'gate') {
-        ctx.strokeStyle = activeDistrict.color;
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.arc(930, 410, 130, Math.PI * 0.08, Math.PI * 1.92);
-        ctx.stroke();
-        for (let i = 0; i < 9; i += 1) {
-          ctx.fillStyle = i % 2 ? '#ffea00' : activeDistrict.color;
-          ctx.fillRect(820 + Math.cos(i) * 120, 400 + Math.sin(i) * 120, 18, 18);
-        }
-      } else if (place.type === 'fog') {
-        ctx.fillStyle = '#d8f7ff';
-        for (let i = 0; i < 12; i += 1) ctx.fillRect(80 + i * 160, 350 + Math.sin(stateRef.current.t * 0.02 + i) * 70, 120, 16);
-      } else {
-        for (let i = 0; i < 12; i += 1) {
-          ctx.strokeStyle = activeDistrict.color;
-          ctx.strokeRect(160 + i * 135, 270 + (i % 4) * 105, 82, 58);
-        }
-      }
-      if (progress < 0.35) {
-        ctx.globalAlpha = 0.42;
-        ctx.fillStyle = '#d8f7ff';
-        for (let i = 0; i < 14; i += 1) ctx.fillRect(40 + i * 150, 170 + Math.sin(stateRef.current.t * 0.018 + i) * 160, 180, 22);
-      } else {
-        ctx.globalAlpha = bright;
-        ctx.fillStyle = activeDistrict.color;
-        ctx.fillRect(30, 30, activeDistrict.worldW - 60, activeDistrict.worldH - 60);
-      }
-      ctx.restore();
-    };
-
     const renderFrame = (timestamp = performance.now()) => {
       if (sessionPausedRef.current || cityMenuRef.current || document.hidden) {
         lastFrame = null;
@@ -2853,6 +2835,14 @@ function MosaicCityHub({
       }
 
       let activeZone = district;
+      if (state.relayRun) {
+        const run = advanceMosaicRelay(state.relayRun, district, cityLayout.gate, state.player, moved);
+        if (run?.passed && !state.relayRun.passed) {
+          setHubLog(lang === 'fr' ? `Porte franchie ! Active le relais ${run.end}.` : `Gate cleared! Activate relay ${run.end}.`);
+          sound.playSfx('confirm');
+        }
+        state.relayRun = run;
+      }
       zones.forEach(zone => {
         if (state.player.x >= zone.x && state.player.x <= zone.x + zone.w && state.player.y >= zone.y && state.player.y <= zone.y + zone.h) {
           activeZone = zone;
@@ -2877,7 +2867,13 @@ function MosaicCityHub({
           npc.y = npc.baseY;
         }
         Object.assign(npc, clampMosaicPosition(npc, district));
-        if (isMosaicPositionBlocked(npc, sceneObstacles) || !isMosaicSegmentClear({ x: previousNpcX, y: previousNpcY }, npc, sceneObstacles) || Math.hypot(npc.x - state.player.x, npc.y - state.player.y) < 28) { npc.x = previousNpcX; npc.y = previousNpcY; }
+        if (isMosaicPositionBlocked(npc, sceneObstacles)
+          || !isMosaicSegmentClear({ x: previousNpcX, y: previousNpcY }, npc, sceneObstacles)
+          || Math.hypot(npc.x - state.player.x, npc.y - state.player.y) < 28
+          || state.npcs.some(other => other !== npc && Math.hypot(npc.x - other.x, npc.y - other.y) < 62)) {
+          npc.x = previousNpcX;
+          npc.y = previousNpcY;
+        }
         const horizontalTravel = npc.x - previousNpcX;
         if (Math.abs(horizontalTravel) > 0.01) npc.facing = horizontalTravel > 0 ? 1 : -1;
         npc.sceneState = Math.hypot(horizontalTravel, npc.y - previousNpcY) > 0.01 ? 'run' : 'idle';
@@ -2910,167 +2906,34 @@ function MosaicCityHub({
         interactWithNearby(state.pendingInteraction);
       }
 
-      const sky = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      sky.addColorStop(0, '#120821');
-      sky.addColorStop(0.52, '#05030b');
-      sky.addColorStop(1, '#10151f');
-      ctx.fillStyle = sky;
+      ctx.fillStyle = '#061120';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = 'rgba(57,197,187,0.07)';
-      ctx.lineWidth = 1;
-      for (let x = -(state.camera.x % 24); x < canvas.width; x += 24) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-      }
-      for (let y = -(state.camera.y % 24); y < canvas.height; y += 24) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-      }
-
       ctx.save();
       ctx.translate(-state.camera.x, -state.camera.y);
-      const cityBackdrop = cityBackdropRef.current;
-      if (currentDistrict === 'atrium' && cityBackdrop?.complete && cityBackdrop.naturalWidth) {
-        const scale = Math.max(district.worldW / cityBackdrop.naturalWidth, district.worldH / cityBackdrop.naturalHeight);
-        ctx.save(); ctx.globalAlpha = 0.42;
-        ctx.drawImage(cityBackdrop, (district.worldW - cityBackdrop.naturalWidth * scale) / 2, (district.worldH - cityBackdrop.naturalHeight * scale) / 2, cityBackdrop.naturalWidth * scale, cityBackdrop.naturalHeight * scale);
-        ctx.restore();
-      }
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.strokeRect(10, 10, district.worldW - 20, district.worldH - 20);
-      ctx.fillStyle = district.color;
-      ctx.globalAlpha = 0.08;
-      ctx.fillRect(18, 18, district.worldW - 36, district.worldH - 36);
-      ctx.globalAlpha = 1;
-      drawUniverseScenery(district, districtProgress);
+      const sceneTime = state.t / 60;
+      const still = Boolean(reducedMotion?.matches);
+      drawMosaicCityTerrain(ctx, district, cityLayout, sceneTime, { reducedMotion: still, backdrop: cityBackdropRef.current });
       if (district.universe) {
-        const lore = LORE_DB[district.universe];
         const place = district.place || getUniverseHubPlace(district.universe, lang);
-        ctx.save();
-        ctx.globalAlpha = 0.16;
-        ctx.fillStyle = district.color;
-        for (let i = 0; i < 9; i += 1) {
-          ctx.beginPath();
-          ctx.arc(260 + i * 150, 170 + Math.sin(state.t * 0.025 + i) * 18, 34 + (i % 3) * 16, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-        ctx.fillStyle = 'rgba(0,0,0,0.48)';
-        ctx.fillRect(92, 78, 580, 88);
-        ctx.strokeStyle = district.color;
-        ctx.strokeRect(92, 78, 580, 88);
-        ctx.fillStyle = district.color;
-        ctx.font = '18px "Press Start 2P"';
-        ctx.fillText(String(place.name).toUpperCase().slice(0, 22), 112, 112);
-        ctx.fillStyle = '#d8f7ff';
-        ctx.font = '11px "Share Tech Mono"';
-        ctx.fillText(String(place.mood || lore?.desc?.[lang] || district.role).slice(0, 88), 112, 140);
+        const mood = place.mood || LORE_DB[district.universe]?.desc?.[lang] || district.role;
+        drawMosaicUniverseScenery(ctx, district, place, districtProgress, still ? 0 : sceneTime, mood);
       }
-
-      zones.forEach(zone => {
-        if (zone.action === 'exhibit' || zone.action === 'character-mission' && missionWorldObjectsRef.current.some(object => object.targetId === zone.id)) return;
-        const pulse = 0.08 + Math.sin(state.t * 0.035 + zone.x) * 0.025;
-        const zoneDimmed = district.universe && districtProgress < 0.15 && zone.action !== 'mission';
-        const zoneActive = zone.id === activeZone.id || zone.id === nearZoneRef.current?.id;
-        ctx.save();
-        ctx.globalAlpha = zoneDimmed ? 0.06 : zoneActive ? 0.25 : 0.11;
-        ctx.fillStyle = zone.color;
-        ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
-        ctx.restore();
-        ctx.save();
-        ctx.globalAlpha = zoneDimmed ? 0.34 : zoneActive ? 1 : 0.55;
-        ctx.strokeStyle = zone.color;
-        ctx.lineWidth = zoneActive ? 3 : 1;
-        ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
-        ctx.restore();
-        ctx.save();
-        ctx.globalAlpha = zoneActive ? 0.34 : 0.16;
-        ctx.fillStyle = zone.color;
-        ctx.fillRect(zone.x + 8, zone.y + zone.h - 18, zone.w - 16, 6 + pulse * 20);
-        ctx.restore();
-        ctx.fillStyle = '#f6ffff';
-        ctx.font = '12px "Share Tech Mono"';
-        ctx.fillText(zone.label.toUpperCase().slice(0, 26), zone.x + 12, zone.y + 20);
-        ctx.fillStyle = zone.color;
-        ctx.font = '10px "Share Tech Mono"';
-        ctx.fillText(zone.role.toUpperCase().slice(0, 24), zone.x + 12, zone.y + 36);
-        if (zone.action && zone.id === nearZoneRef.current?.id) {
-          ctx.fillStyle = '#ffea00';
-          ctx.fillText((lang === 'fr' ? 'E: INTERAGIR' : 'E: INTERACT'), zone.x + 12, zone.y + zone.h - 28);
-        }
+      drawMosaicCitySignage(ctx, district, zones, sceneTime, {
+        interaction, player: state.player, missionObjects: missionWorldObjectsRef.current, reducedMotion: still
       });
-
-      (district.portals || []).forEach(portal => {
-        const pulse = 1 + Math.sin(state.t * 0.08 + portal.x) * 0.08;
-        ctx.save();
-        ctx.translate(portal.x, portal.y);
-        ctx.scale(pulse, pulse);
-        ctx.strokeStyle = portal.color;
-        ctx.lineWidth = nearestPortal?.id === portal.id ? 5 : 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 34, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 18, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(-62, 42, 124, 24);
-        ctx.fillStyle = nearestPortal?.id === portal.id ? '#ffea00' : portal.color;
-        ctx.font = '10px "Share Tech Mono"';
-        ctx.textAlign = 'center';
-        ctx.fillText(portal.label.toUpperCase().slice(0, 20), 0, 58);
-        ctx.restore();
-        ctx.textAlign = 'left';
-      });
-
-      ctx.strokeStyle = 'rgba(255,234,0,0.2)';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      if (currentDistrict === 'atrium') {
-        ctx.moveTo(780, 285);
-        ctx.lineTo(780, 915);
-        ctx.moveTo(520, 520);
-        ctx.lineTo(1420, 520);
-      } else if (currentDistrict === 'threads') {
-        ctx.moveTo(105, 700);
-        ctx.lineTo(1980, 700);
-        ctx.moveTo(320, 300);
-        ctx.lineTo(1900, 300);
-        ctx.moveTo(320, 965);
-        ctx.lineTo(1900, 965);
-      } else if (district.universe) {
-        ctx.moveTo(820, 910);
-        ctx.lineTo(820, 430);
-        ctx.moveTo(390, 735);
-        ctx.lineTo(1250, 735);
-        ctx.moveTo(530, 430);
-        ctx.lineTo(1110, 430);
-      } else {
-        ctx.moveTo(220, 760);
-        ctx.lineTo(1420, 760);
-        ctx.moveTo(820, 120);
-        ctx.lineTo(820, 880);
-      }
-      ctx.stroke();
 
       let playerProtectedRects = [];
-      [...scenery, ...zones.filter(zone => zone.action && zone.action !== 'talk'
+      [...scenery, ...cityLayout.landmarks, ...zones.filter(zone => zone.action && !['talk', 'relay'].includes(zone.action)
         && !(zone.action === 'character-mission' && missionWorldObjectsRef.current.some(object => object.targetId === zone.id))).map(zone => ({ type: 'terminal', zone })),
         ...missionWorldObjectsRef.current.map(object => ({ ...object, type: 'mission-object' })), ...state.npcs, { ...state.player, hero: playerAvatar, isPlayer: true }]
         .sort((a, b) => getMosaicDrawDepth(a) - getMosaicDrawDepth(b))
         .forEach(npc => {
+          if (npc.type === 'landmark') {
+            drawMosaicCityLandmark(ctx, district, npc, state.t / 60, { reducedMotion: Boolean(reducedMotion?.matches), player: state.player });
+            return;
+          }
           if (npc.type === 'building') {
-            ctx.save();
-            ctx.globalAlpha = 0.32 + districtProgress * 0.28;
-            ctx.fillStyle = 'rgba(0,0,0,0.54)';
-            ctx.fillRect(npc.x, npc.y, npc.w, npc.h);
-            ctx.restore();
+            drawMosaicCityBuilding(ctx, npc, districtProgress, state.player);
             return;
           }
           if (npc.type === 'terminal') {
@@ -3121,6 +2984,7 @@ function MosaicCityHub({
       if (hudOcclusion) playerProtectedRects.push({ ...hudOcclusion,
         x: state.camera.x + hudOcclusion.x, y: state.camera.y + hudOcclusion.y });
       drawMosaicMissionObjectLabel(ctx, labelledObject, { viewport: labelViewport, protectedRects: playerProtectedRects });
+      drawRelayPrompt(ctx, state, cityLayout, interaction, lang);
 
       ctx.restore();
 
@@ -3144,6 +3008,7 @@ function MosaicCityHub({
         ctx.fill();
       });
       drawMosaicJourney(ctx, state, miniX, miniY, sx, sy);
+      drawRelayMap(ctx, state, cityLayout, miniX, miniY, sx, sy, miniW, lang);
       ctx.fillStyle = '#ffea00';
       ctx.fillRect(miniX + state.player.x * sx - 2, miniY + state.player.y * sy - 2, 4, 4);
 
@@ -3166,7 +3031,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones]);
+  }, [characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3178,8 +3043,21 @@ function MosaicCityHub({
     canvas.focus({ preventScroll: true });
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
-    const x = (event.clientX - rect.left) * scaleX + stateRef.current.camera.x;
-    const y = (event.clientY - rect.top) * scaleY + stateRef.current.camera.y;
+    const localX = (event.clientX - rect.left) * scaleX;
+    const localY = (event.clientY - rect.top) * scaleY;
+    const map = sceneHudRef.current?.cityMinimap ?? { x: canvas.width - 168, y: canvas.height - 106, width: 154, height: 92 };
+    if (localX >= map.x && localX <= map.x + map.width && localY >= map.y - 18 && localY <= map.y + map.height) {
+      // Opening on touch-down lets the synthesized click hit a destination
+      // under the finger in the newly mounted drawer. Consume it here first.
+      if (event.type === 'click') {
+        setTerminalSection('district');
+        setCityMenuOpen(true);
+      }
+      return;
+    }
+    if (event.type === 'click') return;
+    const x = localX + stateRef.current.camera.x;
+    const y = localY + stateRef.current.camera.y;
     const scene = { portals: district.portals, npcs: stateRef.current.npcs, zones };
     const clicked = getMosaicInteractionTargets(scene)
       .map(target => ({ ...target, distance: Math.hypot(target.x - x, target.y - y) }))
@@ -3230,6 +3108,16 @@ function MosaicCityHub({
     stateRef.current.keys = {};
     stateRef.current.destination = null;
     stateRef.current.pendingInteraction = null;
+  };
+  const walkFromDistrictMap = point => {
+    if (sessionPausedRef.current) return;
+    clearCityDestination();
+    setResidentTarget(null);
+    setJourneyRequest(null);
+    stateRef.current.destinationRoute = null;
+    stateRef.current.destination = clampMosaicPosition(point, district);
+    setCityMenuOpen(false);
+    setHubLog(lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.');
   };
   const travelToDistrict = id => {
     if (sessionPausedRef.current || id === currentDistrict || !Object.hasOwn(districts, id)) return;
@@ -3389,7 +3277,7 @@ function MosaicCityHub({
         <button type="button" className="btn-retro" onClick={recoverCity}>{lang === 'fr' ? 'REPRENDRE LA CITÉ' : 'RESUME CITY'}</button>
         <details><summary>{lang === 'fr' ? 'Diagnostic technique' : 'Technical details'}</summary><pre>{runtimeError}</pre></details>
       </ImmersiveDrawer>
-      <span className="gameplay-live-status" id="mosaic-city-controls-help">{lang === 'fr' ? 'ZQSD / WASD ou flèches : marcher. E : interagir. Terminal : destinations, journal et aide.' : 'WASD or arrows: walk. E: interact. Terminal: destinations, journal and help.'}</span>
+      <span className="gameplay-live-status" id="mosaic-city-controls-help">{lang === 'fr' ? 'ZQSD / WASD ou flèches : marcher. E : interagir. M ouvre le plan. Terminal : destinations, journal et aide.' : 'WASD or arrows: walk. E: interact. M opens the map. Terminal: destinations, journal and help.'}</span>
       <div className="mosaic-world-hud">
         <div className="mosaic-world-column">
           <div ref={cityLocationRef} className="mosaic-location"><span>{cityLocationHeading}</span><strong>{district.label}</strong><small>{cityLocationZoneLabel}</small></div>
@@ -3437,6 +3325,8 @@ function MosaicCityHub({
               <h3>{district.label}</h3>
               <p>{lang === 'fr' ? 'Les habitants, les passages et les lieux que tu peux rejoindre à pied.' : 'People, passages and places you can reach on foot.'}</p>
             </header>
+            <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} zones={zones} player={stateRef.current.player}
+              run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap} />
             <div className="nexus-play-stats">
               <span>{ownedHeroes.length} {lang === 'fr' ? 'signatures' : 'signatures'}</span>
               <span>{unlockedUniverses.length} {lang === 'fr' ? 'destinations disponibles' : 'available destinations'}</span>
@@ -3598,7 +3488,7 @@ function MosaicCityHub({
           <span aria-hidden="true">{sceneJournalPreview(hubLog)}</span>
         </button>
         <span className="gameplay-live-status" role="status">{hubLog}</span>
-        <canvas ref={canvasRef} width="960" height="540" tabIndex={0} aria-label={lang === 'fr' ? 'Cite-Mosaique, zone d exploration interactive' : 'Mosaic City, interactive exploration area'} aria-describedby="mosaic-city-controls-help" className="nexus-hub-canvas mosaic-rpg-canvas" onPointerDown={moveToPointer} />
+        <canvas ref={canvasRef} width="960" height="540" tabIndex={0} aria-label={lang === 'fr' ? 'Cite-Mosaique, zone d exploration interactive' : 'Mosaic City, interactive exploration area'} aria-describedby="mosaic-city-controls-help" className="nexus-hub-canvas mosaic-rpg-canvas" onPointerDown={moveToPointer} onClick={moveToPointer} />
         <div className="mosaic-mobile-pad mosaic-world-controls">
           {[['arrowleft', '←'], ['arrowup', '↑'], ['arrowdown', '↓'], ['arrowright', '→']].map(([key, label]) => (
             <SceneHoldButton key={key} action={key} onInput={setVirtualKey} disabled={sessionPaused || cityMenuOpen || Boolean(runtimeError)} aria-label={`${lang === 'fr' ? 'Deplacement' : 'Move'} ${label}`}>{label}</SceneHoldButton>
@@ -3792,6 +3682,8 @@ function ExtinctionRoyale({
       ammo: state.ammo || 0,
       reserveAmmo: state.reserveAmmo || 0,
       kills: state.kills || 0,
+      clearedPads: state.clearedPads?.length || 0,
+      dodgedRifts: state.dodgedRifts || 0,
       wave: state.wave || 1,
       loot: state.loot?.filter(item => item.used && !['beacon', 'field-return'].includes(item.type)).length || 0,
       beacons: state.beaconsStabilized || 0,
@@ -3898,6 +3790,12 @@ function ExtinctionRoyale({
       directiveSummary: null,
       personalKit: null,
       fieldWeapon: null,
+      jumpHeight: 0,
+      jumpVelocity: 0,
+      onPad: null,
+      launchPad: null,
+      clearedPads: [],
+      dodgedRifts: 0,
       hp: 100,
       maxHp: 100,
       ammo: 24,
@@ -3933,7 +3831,7 @@ function ExtinctionRoyale({
       const base = champion
         ? { kind: 'Champion de Trame', color: '#ffffff', hp: 180 + wave * 35, speed: 0.0014, dmg: 10, size: 1.55 }
         : archetypes[(index + wave) % archetypes.length];
-      return {
+      return placeExtinctionEntity({
         ...base,
         id: `${base.kind}-${wave}-${index}-${Date.now()}`,
         wx: (index - count / 2) * 1.25 + Math.sin(index * 1.7) * 0.65,
@@ -3942,7 +3840,7 @@ function ExtinctionRoyale({
         hp: base.hp + wave * 5,
         fragment: universeFragments[index % universeFragments.length],
         shotTimer: 0
-      };
+      });
     });
   }, [universeFragments]);
 
@@ -3960,17 +3858,9 @@ function ExtinctionRoyale({
       wy: 5.2 + wave * 1.35,
       color: '#7df9ff'
     }] : [])
-  ]), [lang, runMode]);
+  ]).map(item => placeExtinctionEntity(item)), [lang, runMode]);
 
-  const projectWorld = useCallback((entity, state) => {
-    const dx = (entity.wx || 0) - (state.px || 0);
-    const dy = (entity.wy || 0) - (state.py || 0);
-    const sin = Math.sin(state.angle || 0);
-    const cos = Math.cos(state.angle || 0);
-    const camX = dx * cos - dy * sin;
-    const camZ = dx * sin + dy * cos;
-    return { camX, camZ, aim: camZ > 0 ? camX / camZ : 99, dist: Math.hypot(dx, dy) };
-  }, []);
+  const projectWorld = projectExtinctionPoint;
 
   const startRun = useCallback(() => {
     if (sessionPausedRef.current || !selectedHero || stateRef.current.phase === 'running') return;
@@ -4010,6 +3900,13 @@ function ExtinctionRoyale({
       wave: 1,
       enemies: buildEnemies(1),
       loot: buildLoot(1),
+      arena: EXTINCTION_ARENA,
+      jumpHeight: 0,
+      jumpVelocity: 0,
+      onPad: null,
+      launchPad: null,
+      clearedPads: [],
+      dodgedRifts: 0,
       glitchZones: [],
       hitMarkerTimer: 0,
       screenShake: 0,
@@ -4082,6 +3979,10 @@ function ExtinctionRoyale({
     state.personalKit = null;
     clearExtinctionFieldEquipment(state);
     state.phase = 'ended';
+    state.jumpHeight = 0;
+    state.jumpVelocity = 0;
+    state.launchPad = null;
+    state.onPad = null;
     state.relaySummary = state.relayOperation ? {
       secured: Object.values(state.relayOperation.beacons).filter(entry => entry.status === 'secured').length
     } : null;
@@ -4166,7 +4067,7 @@ function ExtinctionRoyale({
           boss.shieldActive = true;
           sound.playSfx('special');
           for (let i = 0; i < 3; i++) {
-            state.enemies.push({
+            state.enemies.push(placeExtinctionEntity({
               id: `minion-drone-${Date.now()}-${i}`,
               kind: 'Drone Protecteur',
               color: '#e74c3c',
@@ -4178,7 +4079,7 @@ function ExtinctionRoyale({
               wx: boss.wx + (Math.random() - 0.5) * 3.5,
               wy: boss.wy - 1.8 - Math.random() * 1.8,
               shotTimer: 0
-            });
+            }));
           }
         }
 
@@ -4198,7 +4099,10 @@ function ExtinctionRoyale({
             zone.timer -= 1;
             if (zone.timer === 0) {
               const dist = Math.hypot(state.px - zone.wx, state.py - zone.wy);
-              if (dist < zone.r) {
+              if (dist < zone.r && state.jumpHeight > 0.5) {
+                state.dodgedRifts = (state.dodgedRifts || 0) + 1;
+                state.statusText = lang === 'fr' ? 'Faille esquivée en plein saut' : 'Rift dodged in midair';
+              } else if (dist < zone.r) {
                 state.hp = Math.max(0, state.hp - 22);
                 sound.playSfx('hit');
                 state.screenShake = 12;
@@ -4224,8 +4128,7 @@ function ExtinctionRoyale({
         const ay = (cos * forwardInput - sin * strafeInput) * moveSpeed * inputScale;
         state.vx = state.vx * 0.78 + ax;
         state.vy = state.vy * 0.78 + ay;
-        state.px = Math.max(-7.5, Math.min(7.5, state.px + state.vx));
-        state.py = Math.max(-1.4, Math.min(28, state.py + state.vy));
+        advanceExtinctionPlayer(state);
         state.relayOperation = tickExtinctionRelayOperation(state.relayOperation, state);
         tickExtinctionFieldDirective(state);
 
@@ -4233,20 +4136,13 @@ function ExtinctionRoyale({
           if (enemy.hp <= 0) return enemy;
           const sourceSlow = getExtinctionProtocolSpeedFactor(state, enemy) * getExtinctionDirectiveSpeedFactor(state, enemy);
           const slow = (state.scan > 0 ? 0.55 : 1) * sourceSlow;
-          const dx = state.px - enemy.wx;
-          const dy = state.py - enemy.wy;
-          const distance = Math.max(0.2, Math.hypot(dx, dy));
           const pressure = enemy.kind === 'Sniper' ? 0.003 * sourceSlow : enemy.speed * 10.5 * slow * (1.05 - state.zone * 0.24);
           const orbit = enemy.kind === 'Sniper' ? Math.sin(state.t * 0.02 + index) * 0.025 : Math.sin(state.t * 0.014 + index) * 0.01;
-          return {
-            ...enemy,
-            wx: enemy.wx + (dx / distance) * pressure + orbit,
-            wy: enemy.wy + (dy / distance) * pressure
-          };
+          return advanceExtinctionPursuit(state, enemy, pressure, orbit);
         });
         if (state.t % 70 === 0) {
           const pressure = state.enemies
-            .filter(enemy => enemy.hp > 0 && Math.hypot(enemy.wx - state.px, enemy.wy - state.py) < 1.25)
+            .filter(enemy => enemy.hp > 0 && Math.hypot(enemy.wx - state.px, enemy.wy - state.py) < 1.25 && hasExtinctionSight(state, enemy))
             .reduce((sum, enemy) => sum + enemy.dmg, 0);
           if (pressure > 0) {
             const guarded = mitigateExtinctionProtocolDamage(state, pressure);
@@ -4261,7 +4157,7 @@ function ExtinctionRoyale({
         }
         if (state.turret > 0 && state.t % 34 === 0) {
           const target = state.enemies
-            .filter(enemy => enemy.hp > 0)
+            .filter(enemy => enemy.hp > 0 && hasExtinctionSight(state, enemy))
             .sort((a, b) => projectWorld(a, state).dist - projectWorld(b, state).dist)[0];
           if (target) {
             damageExtinctionEnemy(state, target, 14, triggerEnemyDrop);
@@ -4316,104 +4212,14 @@ function ExtinctionRoyale({
         ctx.translate(dx, dy);
       }
 
-      const backdrop = fpsBackdropRef.current;
-      if (backdrop?.complete && backdrop.naturalWidth > 0) {
-        const coverScale = Math.max(canvas.width / backdrop.naturalWidth, canvas.height / backdrop.naturalHeight);
-        const drawWidth = backdrop.naturalWidth * coverScale;
-        const drawHeight = backdrop.naturalHeight * coverScale;
-        ctx.globalAlpha = 0.38;
-        ctx.drawImage(backdrop, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
-        ctx.globalAlpha = 1;
-      }
-      const sky = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.54);
-      sky.addColorStop(0, state.fragments?.[0] ? '#201235' : '#151515');
-      sky.addColorStop(1, '#050209');
-      ctx.fillStyle = sky;
-      ctx.globalAlpha = backdrop?.complete ? 0.72 : 1;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.globalAlpha = 1;
-      const bandColors = ['#162845', '#231339', '#381515'];
-      (state.fragments || universeFragments).forEach((fragment, index) => {
-        ctx.fillStyle = bandColors[index % bandColors.length];
-        ctx.fillRect(index * canvas.width / 3, canvas.height * 0.54, canvas.width / 3 + 2, canvas.height * 0.46);
-        ctx.fillStyle = 'rgba(255,255,255,0.12)';
-        ctx.font = '11px "Share Tech Mono"';
-        if (canvas.width > 500) ctx.fillText(String(fragment).toUpperCase().slice(0, 16), index * canvas.width / 3 + 16, canvas.height * 0.6);
-      });
-      ctx.strokeStyle = 'rgba(255,234,0,0.22)';
-      for (let i = -8; i <= 8; i++) {
-        const x = canvas.width / 2 + i * 48 + Math.sin(state.angle) * 58 - state.px * 18;
-        ctx.beginPath();
-        ctx.moveTo(x, canvas.height * 0.54);
-        ctx.lineTo(canvas.width / 2 + i * 170 + Math.sin(state.angle) * 220 - state.px * 28, canvas.height);
-        ctx.stroke();
-      }
-      const floorOffset = ((state.py * 18) % 28 + 28) % 28;
-      for (let y = canvas.height * 0.58 + floorOffset; y < canvas.height; y += 28) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-      }
-
       const margin = getExtinctionMargin(state);
       const alert = getExtinctionHazardAlert(state, margin, lang);
+      drawExtinctionWorld(ctx, state, fpsBackdropRef.current, margin, alert, lang);
       if (margin?.damage) {
         ctx.fillStyle = `rgba(255,255,255,${Math.min(0.22, (0.64 - state.zone) * 0.5)})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         for (let y = 0; y < canvas.height; y += 9) ctx.fillRect(0, y, canvas.width, 2);
-      }
-      drawExtinctionHazardGround(ctx, state, margin, canvas.width, canvas.height, projectWorld);
-
-      state.loot
-        .filter(item => !item.used)
-        .map(item => ({ item, projection: projectWorld(item, state) }))
-        .filter(({ projection }) => projection.camZ > 0.25 && Math.abs(projection.aim) < 1.3)
-        .sort((a, b) => b.projection.camZ - a.projection.camZ)
-        .forEach(({ item, projection }) => drawExtinctionPickup(ctx, item, projection, canvas.width, canvas.height));
-
-      // Reserve one nameplate for the nearest silhouette under the reticle.
-      // The emergency arrow owns this space when the player needs to move.
-      let nameplate = null;
-      state.enemies
-        .filter(enemy => enemy.hp > 0)
-        .map(enemy => ({ enemy, projection: projectWorld(enemy, state) }))
-        .sort((a, b) => b.projection.camZ - a.projection.camZ)
-        .forEach(({ enemy, projection }) => {
-          const frame = getExtinctionEnemyFrame(projection, enemy, canvas.width, canvas.height);
-          if (!frame) return;
-          const { x, y, w, h, scale } = frame;
-
-          if (enemy.kind === 'Champion de Trame' && enemy.shieldActive) {
-            ctx.save();
-            ctx.strokeStyle = '#3498db';
-            ctx.lineWidth = 4;
-            ctx.fillStyle = 'rgba(52, 152, 219, 0.16)';
-            ctx.beginPath();
-            ctx.ellipse(x, y + h * 0.5, w * 0.75, h * 0.6, 0, 0, TAU);
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          drawExtinctionEnemy(ctx, enemy, frame, state.t);
-          const bar = Math.max(12, w);
-          ctx.fillStyle = '#111';
-          ctx.fillRect(x - bar / 2, y - 8, bar, 4);
-          ctx.fillStyle = enemy.kind === 'Champion de Trame' ? '#ffea00' : '#e74c3c';
-          ctx.fillRect(x - bar / 2, y - 8, bar * Math.max(0, enemy.hp / enemy.maxHp), 4);
-          if (!alert && Math.abs(x - canvas.width / 2) <= w / 2 + 8) {
-            nameplate = { text: extinctionEnemyLabel(enemy.kind, lang).toUpperCase(), y: y - 13, scale };
-          }
-        });
-      if (nameplate) {
-        ctx.save();
-        ctx.font = `bold ${Math.max(10, nameplate.scale * 10)}px monospace`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#fff';
-        ctx.fillText(nameplate.text, canvas.width / 2, Math.min(nameplate.y, canvas.height / 2 - 25), canvas.width * 0.85);
-        ctx.restore();
       }
 
       drawExtinctionAimReticle(ctx, state, canvas.width, canvas.height, lang);
@@ -4639,6 +4445,11 @@ function ExtinctionRoyale({
   }, []);
   const setVirtualMove = useCallback((source, key, active) => setMoveKey(key, active, source), [setMoveKey]);
 
+  const jump = () => {
+    if (sessionPausedRef.current || intelRef.current || document.hidden) return;
+    jumpExtinction(stateRef.current);
+  };
+
   const activateRoleSkill = () => {
     if (sessionPausedRef.current || intelRef.current) return;
     const state = stateRef.current;
@@ -4650,8 +4461,9 @@ function ExtinctionRoyale({
       return;
     }
     if (selectedHero?.category === 'slayer' && state.dash <= 0) {
-      state.px = Math.max(-7.5, Math.min(7.5, state.px + Math.sin(state.angle) * 2.4));
-      state.py = Math.max(-1.4, Math.min(28, state.py + Math.cos(state.angle) * 2.4));
+      const destination = getExtinctionTravel(state, Math.sin(state.angle) * 2.4, Math.cos(state.angle) * 2.4);
+      state.px = destination.x;
+      state.py = destination.y;
       state.dash = 220;
       state.skillCooldown = 240;
     } else if (selectedHero?.category === 'hacker') {
@@ -4827,6 +4639,9 @@ function ExtinctionRoyale({
       } else if (key === 't') {
         if (!event.repeat) markHuntTarget();
         event.preventDefault();
+      } else if (key === 'j' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (!event.repeat) jump();
+        event.preventDefault();
       } else if (key === 'shift') {
         activateRoleSkill();
         event.preventDefault();
@@ -4924,6 +4739,9 @@ function ExtinctionRoyale({
         <p>{lang === 'fr'
           ? 'Marge Blanche · Le cercle jaune annonce la compression. Reste dans le cercle bleu ou sur un objectif actif pour éviter les dégâts de la Marge. Les failles orange explosent à la fin du compte à rebours, même à couvert. La flèche indique la direction de sortie par rapport à ton regard.'
           : 'White Margin · The yellow ring warns of compression. Stay in the blue circle or on an active field objective to avoid Margin damage. Orange rifts burst when the timer runs out, even inside shelter. The arrow shows the way out relative to your view.'}</p>
+        <p>{lang === 'fr'
+          ? 'J · Saute par-dessus les barrières basses ou à l’alerte SAUTE pour esquiver une faille. Les pylônes bloquent le passage et la vue. Pour réussir le circuit aérien, avance sur chaque dalle cyan depuis le départ et franchis sa barrière. Les trois dalles vertes te rapportent 25 points d’armure pour cette partie.'
+          : 'J · Jump over low barriers or at the JUMP signal to dodge a rift. Pylons block movement and sight. For the air circuit, approach each cyan pad from the starting side and clear its rail. Turn all three pads green to gain 25 armor for this run.'}</p>
         <p>{runSnapshot.statusText}</p>
         <p>{lang === 'fr' ? 'ZQSD/WASD : déplacement. Flèches gauche/droite : tourner. Glisser sur la vue : viser. Toucher la vue ou Espace : tirer. R : recharger. E : récupérer un objet. Maj : capacité de rôle.' : 'WASD: movement. Left/right arrows: turn. Drag the view: aim. Tap the view or Space: fire. R: reload. E: collect an item. Shift: role ability.'}</p>
         <p>{lang === 'fr' ? 'F : secondaire. C : défense. X : ultime chargé. V : ranger l’arme de terrain et reprendre le kit personnel. B : reprendre l’arme rangée avec son chargeur, sa réserve et la recharge restante. Un nouveau ramassage remplace cette arme ; elle reste dans cette partie. T : marquer le Champion dans la variante de chasse. Les repères jaunes au radar indiquent les objectifs ; le haut du radar suit la direction du regard.' : 'F: secondary. C: defense. X: charged ultimate. V: stow the field weapon and restore the personal kit. B: retrieve the stored weapon with its magazine, reserve and remaining reload. A new pickup replaces that weapon; it stays in this run. T: mark the Champion in the hunt variant. Yellow radar markers identify objectives; radar up follows the viewing direction.'}</p>
@@ -5019,6 +4837,8 @@ function ExtinctionRoyale({
           <div ref={resultRef} className="nexus-play-intel extinction-result" role="dialog" aria-modal="true" tabIndex={-1} aria-label={lang === 'fr' ? 'Bilan de la run' : 'Run results'}>
             <strong>{runSnapshot.rewards.title}</strong>
             <span>+{runSnapshot.rewards.gold} {lang === 'fr' ? 'Or' : 'Gold'} / +{runSnapshot.rewards.shards} {lang === 'fr' ? 'Fragments' : 'Shards'} / +{runSnapshot.rewards.modeXp} XP {lang === 'fr' ? 'Extinction' : 'Extinction'}</span>
+            {runSnapshot.clearedPads > 0 && <small>{lang === 'fr' ? 'Circuit aérien' : 'Air circuit'} · {runSnapshot.clearedPads}/3</small>}
+            {runSnapshot.dodgedRifts > 0 && <small>{lang === 'fr' ? 'Failles esquivées' : 'Rifts dodged'} · {runSnapshot.dodgedRifts}</small>}
             <small>{lang === 'fr' ? 'Récompenses transférées. Ce bilan reste ouvert jusqu’à ta validation.' : 'Rewards transferred. Results stay open until you continue.'}</small>
             {runSnapshot.relaySummary && <small>{lang === 'fr' ? 'Relais sous pression' : 'Relays under pressure'} · {runSnapshot.relaySummary.secured}/{EXTINCTION_BEACON_TARGET} {lang === 'fr' ? 'balises synchronisées' : 'beacons synchronized'}</small>}
             {runSnapshot.directiveSummary && <small data-directive-result={runSnapshot.directiveSummary.id}>{runSnapshot.directiveSummary.title} · {runSnapshot.directiveSummary.completed}/{runSnapshot.directiveSummary.required}</small>}
@@ -5103,6 +4923,11 @@ function ExtinctionRoyale({
                 <SceneHoldButton className="btn-retro extinction-move-action" action="strafeRight" onInput={setVirtualMove} disabled={sessionPaused || intelOpen} title={lang === 'fr' ? 'Maintenir pour se déplacer latéralement à droite.' : 'Hold to strafe right.'}>{lang === 'fr' ? 'STRAFE D' : 'STRAFE R'}</SceneHoldButton>
                 <SceneHoldButton className="btn-retro extinction-move-action" action="turnLeft" onInput={setVirtualMove} disabled={sessionPaused || intelOpen} title={lang === 'fr' ? 'Maintenir pour tourner la caméra vers la gauche.' : 'Hold to turn the camera left.'}>{lang === 'fr' ? 'TOURNER G' : 'TURN L'}</SceneHoldButton>
                 <SceneHoldButton className="btn-retro extinction-move-action" action="turnRight" onInput={setVirtualMove} disabled={sessionPaused || intelOpen} title={lang === 'fr' ? 'Maintenir pour tourner la caméra vers la droite.' : 'Hold to turn the camera right.'}>{lang === 'fr' ? 'TOURNER D' : 'TURN R'}</SceneHoldButton>
+                <button type="button" className="btn-retro extinction-jump" data-fps-jump onClick={jump}
+                  disabled={sessionPaused || intelOpen}
+                  title={lang === 'fr' ? 'J · Saute. Utilise les trois dalles cyan pour franchir les barrières et gagner 25 points d’armure.' : 'J · Jump. Clear three rails from the cyan pads to gain 25 armor.'}>
+                  <strong>{lang === 'fr' ? 'J · SAUT' : 'J · JUMP'}</strong> <span>{runSnapshot.clearedPads || 0}/3</span>
+                </button>
               </>
             )}
           </div>

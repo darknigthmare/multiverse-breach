@@ -1,3 +1,4 @@
+import * as arena from '../src/game/extinctionArena.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ const loopStart = extinction.indexOf('for (let step = 0; step < simulationSteps'
 const simulationSource = extinction.slice(loopStart, extinction.indexOf('      ctx.save();', loopStart));
 assert.ok(loopStart >= 0 && simulationSource.includes('state.t += 1;'));
 // Execute the actual simulation block from the component; rendering is excluded.
-const compileUpdate = new Function('tickExtinctionProtocols', 'mitigateExtinctionProtocolDamage', 'damageExtinctionEnemy', 'tickExtinctionRelayOperation', 'getExtinctionProtocolSpeedFactor', ...Object.keys(directives), `return function update(state, simulationSteps, finishRun) {
+const compileUpdate = new Function('tickExtinctionProtocols', 'mitigateExtinctionProtocolDamage', 'damageExtinctionEnemy', 'tickExtinctionRelayOperation', 'getExtinctionProtocolSpeedFactor', ...Object.keys(arena), ...Object.keys(directives), `return function update(state, simulationSteps, finishRun) {
   const runMode = 'extraction', lang = 'en';
   const selectedHero = { stats: { spd: 6 }, category: 'marine' };
   const EXTINCTION_BEACON_TARGET = 3, EXTINCTION_INFESTATION_TARGET_FRAMES = 5400;
@@ -24,7 +25,7 @@ const compileUpdate = new Function('tickExtinctionProtocols', 'mitigateExtinctio
   const projectWorld = (enemy, current) => ({ dist: Math.hypot(enemy.wx - current.px, enemy.wy - current.py) });
   ${simulationSource}
 };`);
-const update = compileUpdate(tickExtinctionProtocols, mitigateExtinctionProtocolDamage, damageExtinctionEnemy, tickExtinctionRelayOperation, getExtinctionProtocolSpeedFactor, ...Object.values(directives));
+const update = compileUpdate(tickExtinctionProtocols, mitigateExtinctionProtocolDamage, damageExtinctionEnemy, tickExtinctionRelayOperation, getExtinctionProtocolSpeedFactor, ...Object.values(arena), ...Object.values(directives));
 
 const makeState = () => ({
   phase: 'running', t: 0, hp: 10000, armor: 0, wave: 1, zone: 1,
@@ -33,6 +34,73 @@ const makeState = () => ({
   px: 0, py: 0, vx: 0, vy: 0, angle: 0, turnVel: 0,
   moveKeys: { forward: true }, loot: [], glitchZones: [],
   enemies: [{ kind: 'Traqueur', wx: 30, wy: 30, hp: 100, maxHp: 100, dmg: 0, speed: 0 }]
+});
+
+const arenaState = (px, py) => ({
+  ...makeState(), px, py, arena: arena.EXTINCTION_ARENA, jumpVelocity: 0, jumpHeight: 0, clearedPads: []
+});
+
+test('Extinction circuit rewards three distinct airborne crossings once, never pad contact alone', () => {
+  const state = arenaState(-4.4, 0);
+  for (const [i, pad] of ['west', 'east', 'bridge', 'west'].entries()) {
+    Object.assign(state, { px: pad === 'bridge' ? 0 : pad === 'east' ? 4.4 : -4.4, py: pad === 'bridge' ? 9.5 : 0, vx: 0, vy: 0 });
+    update(state, 9, assert.fail);
+    assert.equal(state.launchPad, pad);
+    assert.equal(state.clearedPads.length, Math.min(i, 3));
+    update(state, 32, assert.fail);
+    assert.equal(state.jumpHeight, 0);
+    assert.equal(state.clearedPads.length, Math.min(i + 1, 3));
+    assert.equal(state.armor, i < 2 ? 0 : 25);
+  }
+  assert.deepEqual(state.clearedPads, ['west', 'east', 'bridge']);
+  const missed = arenaState(-4.4, 0);
+  update(missed, 9, assert.fail);
+  missed.moveKeys = { strafeRight: true };
+  update(missed, 36, assert.fail);
+  assert.deepEqual(missed.clearedPads, []);
+});
+
+test('Low rails block walking, support landing and permit jumping, tall columns block even long dashes', () => {
+  const state = arenaState(0, 18);
+  update(state, 16, assert.fail);
+  assert.ok(state.py >= 18.8 && state.py < 19.3);
+  assert.ok(arena.jumpExtinction(state));
+  update(state, 10, assert.fail);
+  assert.ok(state.jumpHeight > 0.45 && state.py > 19.3);
+  assert.ok(!arena.jumpExtinction(state));
+  state.vy = 0;
+  state.moveKeys = {};
+  update(state, 26, assert.fail);
+  assert.equal(state.jumpHeight, 0.45);
+  state.moveKeys = { forward: true };
+  update(state, 28, assert.fail);
+  assert.ok(state.py > 20 && state.jumpHeight === 0);
+
+  const corner = arenaState(-6, 5);
+  const wall = arena.getExtinctionTravel({ ...corner, jumpHeight: 1 }, 0, 16);
+  assert.ok(wall.hitY && wall.y < 7.2);
+  const slide = arena.getExtinctionTravel({ ...corner, py: wall.y }, 3, 1);
+  assert.ok(slide.hitY && slide.x > -4 && slide.y > wall.y);
+  assert.equal(arena.hasExtinctionSight(corner, { wx: -6, wy: 10 }), false);
+  assert.equal(arena.hasExtinctionSight(arenaState(0, 18), { wx: 0, wy: 22 }), true);
+});
+
+test('Extinction pursuers take an open route around rails and columns and high-wave spawns stay playable', () => {
+  for (const [x, start, end] of [[0, 14, 9.8], [-6, 9, 4], [3, 25, 1]]) {
+    const state = arenaState(x, end);
+    let enemy = { wx: x, wy: start };
+    for (let frame = 0; frame < 800; frame++) {
+      enemy = arena.advanceExtinctionPursuit(state, enemy, 0.055, 0);
+      assert.ok(state.arena.obstacles.every(box => enemy.wx < box.x || enemy.wx > box.x + box.w
+        || enemy.wy < box.y || enemy.wy > box.y + box.h));
+    }
+    assert.ok(Math.hypot(enemy.wx - x, enemy.wy - end) < 0.05, JSON.stringify(enemy));
+  }
+  for (const box of arena.EXTINCTION_ARENA.obstacles) {
+    const spawn = arena.placeExtinctionEntity({ wx: box.x + box.w / 2, wy: box.y + box.h / 2 });
+    assert.ok(spawn.wx < box.x || spawn.wx > box.x + box.w || spawn.wy < box.y || spawn.wy > box.y + box.h);
+  }
+  assert.deepEqual(arena.placeExtinctionEntity({ wx: 2, wy: 65 }), { wx: 2, wy: 28 });
 });
 
 const simulate = hz => {
@@ -151,6 +219,21 @@ test('a rift behind the player takes priority over the Margin, and the arrow fol
   state.py = 0;
   state.phase = 'ended';
   assert.equal(getExtinctionHazardAlert(state, margin, 'fr'), null);
+});
+
+test('A rift prompts a jump exactly while the pulse is avoidable and routes around pylons', () => {
+  for (const timer of [6, 7, 15, 26, 27]) {
+    const state = arenaState(-6, 6.8);
+    state.moveKeys = {};
+    state.glitchZones = [{ wx: -6, wy: 6.3, r: 2.2, timer }];
+    const { angle, label } = getExtinctionHazardAlert(state, null, 'en');
+    assert.ok(Math.abs(angle) > 0.3, 'the direct exit runs into a pylon');
+    assert.equal(label.startsWith('JUMP'), timer >= 7 && timer <= 26);
+    arena.jumpExtinction(state);
+    update(state, timer, assert.fail);
+    assert.equal(state.hp, label.startsWith('JUMP') ? 10000 : 9978);
+    assert.equal(state.dodgedRifts || 0, label.startsWith('JUMP') ? 1 : 0);
+  }
 });
 
 test('a rift at the arena corner points to a reachable escape, even when the shortest exit is blocked', () => {

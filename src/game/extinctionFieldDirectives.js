@@ -1,3 +1,5 @@
+import { hasExtinctionSight } from './extinctionArena.js';
+import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 /** Optional, run-local field rules. No rewards, ownership, saves or random draws. */
 const local = (fr, en, lang) => lang === 'fr' ? fr : en;
 const finitePosition = point => Number.isFinite(point?.wx) && Number.isFinite(point?.wy);
@@ -96,7 +98,7 @@ export function markExtinctionHuntTarget(state, { lang = 'fr' } = {}) {
   const dx = boss.wx - state.px, dy = boss.wy - state.py;
   const forward = dx * Math.sin(state.angle) + dy * Math.cos(state.angle);
   const side = dx * Math.cos(state.angle) - dy * Math.sin(state.angle);
-  if (![dx, dy, forward, side].every(Number.isFinite) || Math.hypot(dx, dy) > 12 || forward <= 0 || Math.abs(side / forward) > 0.24) {
+  if (!hasExtinctionSight(state, boss) || ![dx, dy, forward, side].every(Number.isFinite) || Math.hypot(dx, dy) > 12 || forward <= 0 || Math.abs(side / forward) > 0.24) {
     return outcome(false, 'aim_required', local('Vise le Champion à moins de douze unités, puis utilise T.', 'Aim at the Champion within twelve units, then use T.', lang));
   }
   const operation = state.fieldDirective;
@@ -224,8 +226,9 @@ export function drawExtinctionDirectiveMarkers(ctx, state, width, height, projec
     }
     if (point.status === 'beacon' || point.status === 'target' || operation?.mode === 'hunt') continue;
     const p = projectWorld(point, state);
-    if (p.camZ <= 0.2 || Math.abs(p.aim) > 1.4) continue;
-    const x = width / 2 + p.aim * width * 0.78, y = height * 0.55 + 100 / p.camZ;
+    if (p.camZ <= 0.2 || Math.abs(p.aim) > 1.4 || !hasExtinctionSight(state, point)) continue;
+    const x = width / 2 + p.aim * extinctionFocalLength(width);
+    const y = Math.min(height * 0.75, extinctionScreenY(p.camZ, 0.8, width, height, state.jumpHeight));
     const size = Math.max(7, Math.min(40, 70 / p.camZ));
     ctx.strokeStyle = color; ctx.fillStyle = '#102532'; ctx.lineWidth = 2;
     ctx.fillRect(x - size / 2, y - size, size, size); ctx.strokeRect(x - size / 2, y - size, size, size);

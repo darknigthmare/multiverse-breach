@@ -41,6 +41,7 @@ import { cleanseRpgStatuses, getRpgCleansableStatuses, getRpgReviveHp } from './
 import { applyCombatHealing, getCombatHealingAmount } from './combatHealing.js';
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
+import { campaignFloorMaterial, drawFloorObjective, drawFloorShadow, rpgFloorHorizon } from './rpgArenaFloor.js';
 import { calculateRpgDamage, getRpgActionProfile, getRpgEligibleTargets, resolveRpgTargets, rpgUnitId } from './rpgTargeting';
 import { resolveCombatAbility, resolveCombatHeroSpriteActor, resolveUniverseSummon } from './combatIdentity';
 import { getCombatEntityFrame } from './combat/entityAssets';
@@ -94,6 +95,7 @@ export class EngineRpg {
     this.raamEncounter = createRaamEncounter(stage);
     this.piratesCurseEncounter = createPiratesCurseEncounter(stage);
     this.levelProfile = getRecentUniverseLevelProfile(stage.universe);
+    this.floorMaterial = campaignFloorMaterial(stage);
     this.opponentControl = stage.customBattle?.opponentControl === 'p2' ? 'p2' : 'cpu';
     this.singleRoster = stage.customBattle?.singleRoster === true
       && Array.isArray(enemiesData.customRoster);
@@ -192,7 +194,7 @@ export class EngineRpg {
   }
 
   getFloorHorizon() {
-    return clamp(this.levelProfile?.rpg?.horizon ?? 0.52, 0.42, 0.68);
+    return rpgFloorHorizon(this.levelProfile);
   }
 
   resolveFloorPosition(lane, fallback, authoredAnchor = null) {
@@ -2497,7 +2499,21 @@ export class EngineRpg {
     this.drawRpgControl(ctx, h, 72 * scale, lift);
     drawSourceCombatStatusWave16(ctx, h, 72 * scale);
 
-    if (h.id === this.selectedHeroId && h.currentHp > 0) {
+    if (this.floorMaterial && h.id === this.selectedHeroId && h.currentHp > 0) {
+      ctx.save();
+      const top = h.y - lift - 72 * scale;
+      ctx.fillStyle = '#6affde';
+      ctx.strokeStyle = '#082630';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(h.x - 7, top);
+      ctx.lineTo(h.x, top + 7);
+      ctx.lineTo(h.x + 7, top);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    } else if (h.id === this.selectedHeroId && h.currentHp > 0) {
       ctx.strokeStyle = '#00ffff';
       ctx.lineWidth = Math.max(1, scale);
       ctx.strokeRect(h.x - 18 * scale, h.y - 30 * scale, 36 * scale, 42 * scale);
@@ -2713,6 +2729,15 @@ export class EngineRpg {
 
   draw(ctx, animTime, lang = 'fr', { showSummonCaption = true } = {}) {
     const sceneMedic = this.activeSummon?.sourceMedicWave17;
+    if (this.floorMaterial) {
+      const selected = this.getSelectedHero();
+      drawFloorObjective(ctx, this.stage, this.width, this.height, this.getFloorHorizon(),
+        finaleSnapshot(this.originalFinale, this.enemies));
+      for (const unit of [...this.heroes, ...this.enemies]) {
+        if (unit === sceneMedic) continue;
+        drawFloorShadow(ctx, unit, this.getCombatantBounds(unit).height, this.width, unit === selected);
+      }
+    }
     drawPhotographicEvidenceWave17(ctx,[...this.heroes,...this.enemies]);
     drawBubbleCapturesWave17(ctx,[...this.heroes,...this.enemies]);
     drawMediGunBeamsWave17(ctx,[...this.heroes,...this.enemies],{height:unit=>72*this.getDepthScale(unit.y),exclude:sceneMedic});
@@ -2762,7 +2787,7 @@ export class EngineRpg {
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '10px "Press Start 2P"';
-    ctx.fillText(`WAVE: ${this.wave}/${this.maxWaves}`, 20, 22);
+    if (!this.floorMaterial) ctx.fillText(`WAVE: ${this.wave}/${this.maxWaves}`, 20, 22);
     this.drawSummonScene(ctx, lang, showSummonCaption);
   }
 }

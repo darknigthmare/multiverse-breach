@@ -1,3 +1,4 @@
+import { EXTINCTION_ARENA, advanceExtinctionPlayer, jumpExtinction } from '../src/game/extinctionArena.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -51,7 +52,7 @@ function fixture(mode) {
     intelRef: { current: false }, intelOpen: false,
     document: { hidden: false }, guideRef: { current: {} }, commitGuide: noop,
     aimPointerRef: { current: emptySceneAim() }, emptySceneAim,
-    useCallback: fn => fn,
+    useCallback: fn => fn, jumpExtinction,
     interactWithNearby: () => calls.interaction++, fire: () => calls.fire++,
     reload: () => calls.reload++, collectLoot: () => calls.loot++, activateRoleSkill: () => calls.skill++
   };
@@ -60,7 +61,7 @@ function fixture(mode) {
     + `return { down: onKeyDown, up: onKeyUp, clear: ${city ? 'clearInput' : 'clearMovement'}, visibility: onVisibilityChange, touch: ${city ? 'setVirtualKey' : 'setVirtualMove'} };`);
   const step = city
     ? () => advanceMosaicPlayer(state, { worldW: 1920, worldH: 1180 }, 1000 / 60)
-    : () => new Function('state', 'selectedHero', 'tickExtinctionRelayOperation', 'tickExtinctionFieldDirective', fpsMovement)(state, { stats: { spd: 6 }, category: 'marine' }, tickExtinctionRelayOperation, tickExtinctionFieldDirective);
+    : () => new Function('advanceExtinctionPlayer', 'state', 'selectedHero', 'tickExtinctionRelayOperation', 'tickExtinctionFieldDirective', fpsMovement)(advanceExtinctionPlayer, state, { stats: { spd: 6 }, category: 'marine' }, tickExtinctionRelayOperation, tickExtinctionFieldDirective);
   return {
     ...routes, state, env, calls, step,
     keys: () => city ? state.keys : state.moveKeys,
@@ -156,6 +157,21 @@ test('City interaction remains a single action per initial keydown', () => {
   assert.equal(f.calls.interaction, 1);
   f.pause(true); f.down(event('e', 'KeyE'));
   assert.equal(f.calls.interaction, 1);
+});
+
+test('FPS jump ignores keyboard repeat, pause, hidden state and modified shortcuts', () => {
+  const f = fixture('fps');
+  Object.assign(f.state, { arena: EXTINCTION_ARENA, hp: 100, jumpVelocity: 0, jumpHeight: 0 });
+  f.pause(true); f.down(event('j', 'KeyJ')); f.pause(false);
+  f.env.document.hidden = true; f.down(event('j', 'KeyJ')); f.env.document.hidden = false;
+  f.down(event('j', 'KeyJ', { ctrlKey: true }));
+  f.down(event('j', 'KeyJ', { repeat: true }));
+  assert.equal(f.state.jumpVelocity, 0);
+  f.down(event('j', 'KeyJ')); f.step();
+  assert.ok(f.state.jumpHeight > 0);
+  const speed = f.state.jumpVelocity;
+  f.down(event('j', 'KeyJ'));
+  assert.equal(f.state.jumpVelocity, speed);
 });
 
 test('FPS movement filtering preserves the existing fire and discrete action routes', () => {

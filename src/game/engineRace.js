@@ -4,6 +4,8 @@ import { applyKartLivery, getKartRelativeDirection, recolorKartAtlas } from './k
 import { getKartDriverBustBounds, getKartDriver2DPlacement } from './kart/kartDriver2D.js';
 import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTracks.js';
 import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
+import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign } from './kart/kartRoute.js';
+import { createRaceGamepadState } from './raceSessionControls.js';
 
 const MIRELLE_KART_BASE = '/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete';
 
@@ -526,7 +528,6 @@ export class EngineRace {
     this.driverImages = new Map();
     this.driverBusts = new Map();
     this.garageStats = this.computeGarageStats(this.garageUpgrades);
-    this.track = this.createTrackState(trackId);
     this.images = {};
     Object.entries(RACE_ASSETS).forEach(([key, src]) => {
       const image = new Image();
@@ -578,7 +579,10 @@ export class EngineRace {
         markers: (baseTrack.objective.markers || []).map(marker => ({ ...marker, collected: false }))
       } : null
     };
-    return this.normalizeTrackObjects(track);
+    const normalized = this.normalizeTrackObjects(track);
+    normalized.routeChoices = buildRouteChoices(normalized, closestPointOnPath);
+    normalized.turns = buildRouteTurns(normalized);
+    return normalized;
   }
 
   normalizeTrackObjects(track) {
@@ -624,6 +628,7 @@ export class EngineRace {
 
   reset() {
     this.track = this.createTrackState();
+    this.gamepad = createRaceGamepadState();
     const start = this.track.start || { x: 480, y: 474, angle: -Math.PI / 2 };
     const startRoad = closestPointOnPath(this.track.waypoints, start.x, start.y, this.track.roadWidth);
     const startAngle = startRoad.angle;
@@ -700,6 +705,10 @@ export class EngineRace {
       portalCooldown: 0,
       spin: 0,
       shield: 0,
+      gripTime: 0,
+      routeChoiceLaps: [],
+      routeTotals: { boost: 0, shield: 0 },
+      lapTimes: [],
       item: null,
       lap: 0,
       checkpoint: this.track.checkpoints.length > 1 ? 1 : 0,
@@ -723,14 +732,24 @@ export class EngineRace {
     };
   }
 
-  setInput(keys = {}, { cancel = false } = {}) {
+  setInput(keys = {}, { cancel = false, gamepads } = {}) {
     this.keys = keys;
     if (cancel) {
+      this.gamepad.reset();
       this.launchHeld = false;
       this.startBoostWindow = false;
       this.player.steerInput = 0;
       this.player.throttle = 0;
       this.cancelDrift(this.player);
+    } else if (gamepads !== undefined && !this.finished) {
+      const pad = this.gamepad.read(gamepads);
+      if (!keys.space && pad.interrupted) this.cancelDrift(this.player);
+      if (pad.steer === undefined) return;
+      this.keys = { ...keys, steer: pad.steer, throttle: pad.throttle };
+      if (pad.drift) this.keys.space = true;
+      if (pad.brake) this.keys.down = true;
+      if (pad.item) this.useItem();
+      if (pad.recover) this.recoverPlayer();
     }
   }
 
@@ -874,6 +893,7 @@ export class EngineRace {
           hazard.baseY = hazard.y;
         }
         const road = this.getClosestRoadPoint(hazard.baseX, hazard.baseY);
+        if (hazard.progress === undefined) hazard.progress = this.getRouteProgress(road);
         const currentWp = this.track.waypoints[road.segment];
         const nextWp = this.track.waypoints[(road.segment + 1) % this.track.waypoints.length];
         const dx = nextWp.x - currentWp.x;
@@ -913,6 +933,7 @@ export class EngineRace {
   updateKart(kart, dt) {
     kart.hitCooldown = Math.max(0, kart.hitCooldown - dt);
     kart.shield = Math.max(0, kart.shield - dt);
+    kart.gripTime = Math.max(0, kart.gripTime - dt);
     kart.spin = Math.max(0, kart.spin - dt);
     kart.boost = Math.max(0, kart.boost - dt);
     kart.air = Math.max(0, kart.air - dt);
@@ -932,8 +953,8 @@ export class EngineRace {
     }
     const road = this.getKartRoadAnchor(kart);
     const trackFactor = road.factor;
-    const onTrack = trackFactor > 0.34;
-    const surface = this.getSurfaceAt(kart.x, kart.y);
+    const onTrack = trackFactor > 0.34 || (kart.gripTime > 0 && trackFactor >= 0.15);
+    const surface = kart.gripTime > 0 ? 'road' : this.getSurfaceAt(kart.x, kart.y);
     // A held accelerator (including assist) must never override the brake.
     // Reverse stays available in manual mode by holding only the brake.
     const canReverse = input.brake && !input.accel;
@@ -942,9 +963,11 @@ export class EngineRace {
       if (kart.speed > 0) kart.speed = Math.max(0, kart.speed - kart.accel * dt * 1.65);
       else if (!canReverse) kart.speed = 0;
     } else {
-      kart.throttle = lerp(kart.throttle, input.accel ? 1 : 0, clamp(dt * 8.5, 0, 1));
+      kart.throttle = lerp(kart.throttle, input.accel ? input.throttle ?? 1 : 0, clamp(dt * 8.5, 0, 1));
     }
-    kart.steerInput = lerp(kart.steerInput, input.turn || 0, clamp(dt * 10.5, 0, 1));
+    const guided = !kart.ai && this.keys.laneAssist && kart.speed > 8;
+    const steering = guided ? this.getLaneSteering(kart, road, input.turn) : input.turn;
+    kart.steerInput = lerp(kart.steerInput, steering || 0, clamp(dt * (guided ? 14 : 10.5), 0, 1));
     kart.speed += kart.accel * kart.throttle * dt;
     const maxSpeed = kart.maxSpeed + (kart.boost > 0 ? 118 : 0);
     kart.speed = clamp(kart.speed, -88, maxSpeed);
@@ -962,7 +985,7 @@ export class EngineRace {
     const turnPower = (0.24 + speedRatio * 1.02) * (1 + kart.drift * 0.35) * grip;
     kart.angle += kart.steerInput * kart.turnRate * turnPower * dt * (kart.speed >= 0 ? 1 : -1);
     const autoOffroadAssist = this.keys.autoAccel && kart.speed > 8 && road.factor < 0.42;
-    if (!kart.ai && !input.brake && Math.abs(input.turn || 0) < 0.42 && (kart.speed > 48 || autoOffroadAssist)) {
+    if (!kart.ai && !guided && !input.brake && Math.abs(input.turn || 0) < 0.42 && (kart.speed > 48 || autoOffroadAssist)) {
       const lookAhead = 62 + clamp(Math.abs(kart.speed), 0, 280) * 0.28;
       const target = this.getTrackPointAhead(road, lookAhead);
       const desired = target ? Math.atan2(target.y - kart.y, target.x - kart.x) : road.angle;
@@ -970,9 +993,11 @@ export class EngineRace {
       const assistStrength = road.factor < 0.42 ? 2.25 : 1.05;
       kart.angle += clamp(assist, -0.92, 0.92) * dt * assistStrength;
     }
+    const previousX = kart.x, previousY = kart.y;
     kart.x += Math.cos(kart.angle) * kart.speed * dt;
     kart.y += Math.sin(kart.angle) * kart.speed * dt;
     this.applyTrackBounds(kart, dt);
+    if (!input.brake) this.applyRouteChoices(kart, previousX, previousY);
     if (!input.brake) this.applyBoostPads(kart);
     this.applySurfaceZones(kart, input.brake);
     this.applyHazards(kart);
@@ -989,12 +1014,30 @@ export class EngineRace {
     }
   }
 
+  // In guided mode the player selects a line, not a fixed steering lock.
+  // Follow connected segments even when the other arm of an eight is closer.
+  getLaneSteering(kart, road, turn) {
+    const target = this.getTrackPointAhead(road, 61 + Math.min(kart.speed, 360) * 0.18);
+    const a = this.track.waypoints[target.segmentIndex];
+    const b = this.track.waypoints[(target.segmentIndex + 1) % this.track.waypoints.length];
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const offset = turn * this.track.roadWidth * 0.26;
+    const desired = Math.atan2(
+      target.y + Math.cos(angle) * offset - kart.y,
+      target.x - Math.sin(angle) * offset - kart.x
+    );
+    return clamp(angleDelta(kart.angle, desired) * 1.8, -1, 1);
+  }
+
   updateDrift(kart, input, dt) {
     if (kart.speed <= 80 || kart.spin > 0 || input.brake) {
       this.cancelDrift(kart);
       return;
     }
-    const charging = input.drift && Math.abs(input.turn) > 0.1 && kart.air <= 0;
+    // In assisted mode a held direction selects a lane. Once settled on a
+    // straight, the lane alone must not keep generating free turbos.
+    const cornering = kart.ai || !this.keys.laneAssist || Math.abs(kart.steerInput) > 0.06;
+    const charging = input.drift && Math.abs(input.turn) > 0.1 && cornering && kart.air <= 0;
     kart.drift = clamp(kart.drift + (charging ? dt * 1.6 : -dt * 2.3), 0, 1);
     if (charging) kart.driftCharge = Math.min(MAX_DRIFT, kart.driftCharge + dt);
     const tier = DRIFT_TIERS[driftTier(kart.driftCharge)];
@@ -1050,12 +1093,16 @@ export class EngineRace {
   }
 
   getPlayerInput() {
-    const manualAccel = Boolean(this.keys.manualAccel || this.keys.up || this.keys.w);
+    const throttle = this.keys.up || this.keys.w ? 1 : this.keys.throttle || 0;
+    const manualAccel = Boolean(this.keys.manualAccel || throttle);
+    const left = this.keys.left || this.keys.a;
+    const right = this.keys.right || this.keys.d;
     return {
-      accel: Boolean(this.keys.autoAccel || this.keys.up || this.keys.w),
+      accel: Boolean(this.keys.autoAccel || throttle),
+      throttle: this.keys.autoAccel ? 1 : throttle,
       manualAccel,
       brake: Boolean(this.keys.down || this.keys.s),
-      turn: (this.keys.left || this.keys.a ? -1 : 0) + (this.keys.right || this.keys.d ? 1 : 0),
+      turn: left || right ? Number(Boolean(right)) - Number(Boolean(left)) : clamp(Number(this.keys.steer) || 0, -1, 1),
       drift: Boolean(this.keys.space)
     };
   }
@@ -1167,6 +1214,43 @@ export class EngineRace {
     };
   }
 
+  getRouteGuidance() {
+    const kart = this.player;
+    if (this.countdown > 0 || kart.finished) return null;
+    const road = kart._roadAnchor;
+    if (road && Math.cos(kart.angle - road.angle) * kart.speed < -36) return { type: 'wrongWay' };
+    if (road && road.factor < 0.28) return { type: 'offroad' };
+    const length = this.track.pathMetrics.totalLength;
+    const ahead = progress => ((progress - kart.routeProgress + 1) % 1) * length;
+    const horizon = clamp(kart.speed * 1.45, 185, 410);
+    let next;
+    for (const pad of this.track.routeChoices) {
+      if (pad.side !== -1 || !this.isRouteChoiceOpen(pad)) continue;
+      const gap = ahead(pad.progress);
+      if (gap < horizon && (!next || gap < next.gap)) {
+        next = { type: 'choice', left: pad.kind, gap, horizon };
+      }
+    }
+    // A nearby unprotected hazard takes precedence over a later choice.
+    if (kart.shield <= 0 && kart.air <= 0) {
+      for (const hazard of this.track.hazards) {
+        if (!Number.isFinite(hazard.progress)) continue;
+        const gap = ahead(hazard.progress);
+        if (gap < horizon * 0.46 && (!next || gap < next.gap)) {
+          next = { type: 'hazard', gap, horizon: horizon * 0.46 };
+        }
+      }
+    }
+    if (next) return next;
+    for (const turn of this.track.turns) {
+      const gap = ahead(turn.progress);
+      if (gap < horizon * 0.65 && (!next || gap < next.gap)) {
+        next = { type: 'bend', angle: turn.angle, gap, horizon: horizon * 0.65 };
+      }
+    }
+    return next || null;
+  }
+
   getSurfaceAt(x, y) {
     const zone = (this.track.surfaceZones || []).find(surface => distance({ x, y }, surface) < surface.r);
     return zone?.type || 'road';
@@ -1218,6 +1302,31 @@ export class EngineRace {
     });
   }
 
+  isRouteChoiceOpen(choice, kart = this.player) {
+    return !kart.finished && kart.routeChoiceLaps[choice.pair] !== kart.lap;
+  }
+
+  applyRouteChoices(kart, previousX, previousY) {
+    for (const pad of this.track.routeChoices) {
+      if (!this.isRouteChoiceOpen(pad, kart) || !crossedChoice(pad, previousX, previousY, kart)) continue;
+      kart.routeChoiceLaps[pad.pair] = kart.lap;
+      kart.routeTotals[pad.kind]++;
+      const boost = pad.kind === 'boost';
+      if (boost) {
+        kart.boost = Math.max(kart.boost, 1.05 + (kart.ai ? 0 : this.garageStats.boostBonus));
+        kart.speed = Math.min(kart.maxSpeed + 118, kart.speed + 68);
+      } else {
+        kart.shield = Math.max(kart.shield, 2.5);
+        kart.gripTime = 2.5;
+      }
+      this.spawnParticles(pad.x, pad.y, boost ? '#65f6ff' : '#ffcd70', 16);
+      if (!kart.ai) this.showMessage(this.lang === 'en'
+        ? (boost ? 'Turbo lane' : 'Grip + shield · 2.5 s')
+        : (boost ? 'Voie turbo' : 'Adhérence + bouclier · 2,5 s'));
+      break;
+    }
+  }
+
   applyBoostPads(kart) {
     this.track.boostPads.forEach(pad => {
       if (distance(kart, pad) < 34) {
@@ -1255,7 +1364,7 @@ export class EngineRace {
     box.respawn = 5.5;
     kart.item = this.rollItem(kart);
     this.spawnParticles(box.x, box.y, '#ffeb3b', 12);
-    if (!kart.ai) this.showMessage(`Cache recuperee: ${this.getItemName(kart.item)}`);
+    if (!kart.ai) this.showMessage(`${this.lang === 'en' ? 'Collected' : 'Objet'} · ${this.getItemName(kart.item)}`);
   }
 
   collectTrackFragments(kart) {
@@ -1299,12 +1408,21 @@ export class EngineRace {
   }
 
   getItemName(item) {
+    if (this.lang === 'en') return {
+      boost: 'Speed stitch',
+      shield: 'Guard veil',
+      trap: 'Weave knot',
+      projectile: 'Resonance needle',
+      anchor: 'Anchor beacon',
+      mirror: 'Mirror rift',
+      pulse: 'Brake pulse'
+    }[item] || 'Cache';
     return {
       boost: 'Suture de vitesse',
       shield: 'Voile de garde',
-      trap: 'Noeud de trame',
-      projectile: 'Aiguille de resonance',
-      anchor: 'Balise d ancrage',
+      trap: 'Nœud de trame',
+      projectile: 'Aiguille de résonance',
+      anchor: 'Balise d’ancrage',
       mirror: 'Faille miroir',
       pulse: 'Onde de freinage'
     }[item] || 'Cache';
@@ -1350,6 +1468,8 @@ export class EngineRace {
       kart.nextLapGate = 1;
       if (crossedStart) {
         kart.lap += 1;
+        kart.lapTimes.push(this.time - (kart.lastLapTime || 0));
+        kart.lastLapTime = this.time;
         if (!kart.ai) this.showMessage(kart.lap >= this.track.laps ? 'Dernier verrou scelle' : `Tour ${kart.lap + 1}/${this.track.laps}`);
         if (kart.lap >= this.track.laps) {
           kart.finished = true;
@@ -1371,7 +1491,10 @@ export class EngineRace {
       }
       const road = this.getKartRoadAnchor(kart);
       kart.routeProgress = this.getRouteProgress(road);
-      kart.progress = kart.lap + kart.routeProgress;
+      // The back rows start just short of the line. They haven't driven
+      // almost a whole lap while waiting for the countdown.
+      const beforeStart = kart.lap === 0 && kart.nextLapGate === 1 && kart.routeProgress > 0.75;
+      kart.progress = kart.lap + kart.routeProgress - Number(beforeStart);
     });
     racers
       .sort((a, b) => {
@@ -1541,6 +1664,8 @@ export class EngineRace {
       rank,
       grade,
       laps: this.track.laps,
+      lapTimes: [...this.player.lapTimes],
+      routeTotals: { ...this.player.routeTotals },
       objective: this.getObjectiveStatus(),
       objectiveComplete,
       trackFragments,
@@ -1577,6 +1702,7 @@ export class EngineRace {
     else if (this.countdown > 0 && inLaunchWindow(this.countdown)) label = english ? 'PRESS ACC!' : 'APPUIE SUR ACC !';
     else if (tierIndex >= 0) label = `TURBO ${tierIndex + 1}/3 · ${english ? 'RELEASE' : 'RELÂCHE'}`;
     else if (this.player.air > 0) label = 'TRICK BOOST';
+    else if (this.player.gripTime > 0) label = `${english ? 'GRIP' : 'ADHÉRENCE'} · ${this.player.gripTime.toFixed(1)} s`;
     else if (this.slipstreamTimer > 0.72) label = english ? 'SLIPSTREAM' : 'ASPIRATION ACTIVE';
     else if (this.player.boost > 0) label = 'TURBO';
     ctx.save();
@@ -1639,12 +1765,15 @@ export class EngineRace {
     ctx.fillStyle = 'rgba(5,12,22,0.78)';
     ctx.fillRect(boost.x, boost.y, boost.width, boost.height);
     this.drawDriftGauge(ctx, boost.x + 10, boost.y + 7, boost.width - 20);
+    const signal = this.getRouteGuidance();
+    drawRouteSign(ctx, signal, this.lang, 12, top, Math.min(270, minimap.x - 22));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     if (this.countdown > 0) {
       this.drawCountdown(ctx, width, height, top + Math.max(0, height - top - bottom) * .45);
     } else if (this.messageTimer > 0) {
-      const messageWidth = Math.min(360, minimap.x - 24);
+      const messageWidth = Math.min(300, minimap.x - 24);
+      const messageY = signal ? top + 40 : top;
       ctx.font = 'bold 13px sans-serif';
       const lines = [''];
       for (const word of this.message.split(/\s+/)) {
@@ -1653,10 +1782,12 @@ export class EngineRace {
         if (lines[last] && ctx.measureText(candidate).width > messageWidth - 20) lines.push(word);
         else lines[last] = candidate;
       }
-      ctx.fillStyle = 'rgba(5,12,22,.82)';
-      ctx.fillRect(12, top, messageWidth, 16 + lines.length * 18);
-      ctx.fillStyle = '#effffc';
-      lines.forEach((line, index) => ctx.fillText(line, 12 + messageWidth / 2, top + 20 + index * 18));
+      if (messageY + 16 + lines.length * 18 < boost.y) {
+        ctx.fillStyle = 'rgba(5,12,22,.82)';
+        ctx.fillRect(12, messageY, messageWidth, 16 + lines.length * 18);
+        ctx.fillStyle = '#effffc';
+        lines.forEach((line, index) => ctx.fillText(line, 12 + messageWidth / 2, messageY + 20 + index * 18));
+      }
     }
     ctx.restore();
   }
@@ -1987,11 +2118,13 @@ export class EngineRace {
   }
 
   getRoadCurveOffset(depthT) {
-    const upcoming = this.track.waypoints[this.player.waypoint] || this.track.waypoints[0];
+    // The far end of the fallback road should already bend past the next
+    // apex. A single waypoint can even point the wrong way after a lane change.
+    const farWeight = Math.pow(1 - clamp(depthT, 0, 1), 1.35);
+    const upcoming = this.getTrackPointAhead(this.getPlayerRoadAnchor(), 85 + farWeight * 240);
     const desired = Math.atan2(upcoming.y - this.player.y, upcoming.x - this.player.x);
     const delta = angleDelta(this.player.angle, desired);
     const driftPull = this.player.drift * Math.sign(delta || this.player.steerInput || 1) * 0.12;
-    const farWeight = Math.pow(1 - clamp(depthT, 0, 1), 1.35);
     // Le bas de la route doit rester verrouille sous le kart. La courbe se
     // developpe vers l'horizon, sinon la chaussee glisse lateralement sous le
     // joueur et donne l'impression que le vehicule roule hors du decor.
@@ -2303,6 +2436,13 @@ export class EngineRace {
 
   drawProjectedRaceObjects(ctx) {
     const projected = [];
+    for (const pad of this.track.routeChoices) {
+      if (!this.isRouteChoiceOpen(pad)) continue;
+      const gap = ((pad.progress - this.player.routeProgress + 1) % 1) * this.track.pathMetrics.totalLength;
+      if (gap > 490) continue;
+      const p = this.projectToRearCamera(pad);
+      if (p) projected.push({ type: 'choice', p, source: pad });
+    }
     (this.track.surfaceZones || []).forEach(zone => {
       const p = this.projectToRearCamera(zone);
       if (p) projected.push({ type: 'surface', p, source: zone });
@@ -2342,6 +2482,10 @@ export class EngineRace {
       // Painter order: les elements eloignes passent avant les proches.
       .sort((a, b) => b.p.forward - a.p.forward)
       .forEach(entry => {
+        if (entry.type === 'choice') {
+          const radius = entry.source.r * lerp(42, 390, entry.p.t ** 1.08) / 125;
+          drawRoutePad(ctx, entry.source, entry.p, radius);
+        }
         if (entry.type === 'opponent') this.drawProjectedOpponent(ctx, entry.source, entry.p);
         if (entry.type === 'surface') this.drawProjectedSurfaceZone(ctx, entry.source, entry.p);
         if (entry.type === 'objective') this.drawProjectedObjectiveMarker(ctx, entry.source, entry.p);
@@ -2783,6 +2927,11 @@ export class EngineRace {
       ctx.arc(fragment.x, fragment.y, 10, 0, TAU);
       ctx.fill();
     });
+    for (const pad of this.track.routeChoices) {
+      if (!this.isRouteChoiceOpen(pad)) continue;
+      ctx.fillStyle = pad.kind === 'boost' ? '#65f6ff' : '#ffcd70';
+      ctx.fillRect(pad.x - 13, pad.y - 13, 26, 26);
+    }
     [this.player, ...this.opponents].forEach(kart => {
       ctx.fillStyle = kart.color;
       ctx.beginPath();
@@ -3119,6 +3268,7 @@ export class EngineRace {
     ctx.fillText(this.getObjectiveStatus(), hudX + 14, hudY + 158, 224);
 
     this.drawTopDownMinimap(ctx);
+    drawRouteSign(ctx, this.getRouteGuidance(), this.lang, 336, 85, 288);
 
     if (this.countdown > 0) {
       this.drawCountdown(ctx, this.width, this.height, this.height / 2);
