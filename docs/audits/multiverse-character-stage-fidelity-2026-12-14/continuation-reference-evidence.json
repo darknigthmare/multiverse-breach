@@ -1,0 +1,472 @@
+{
+  "date": "2026-12-14",
+  "repo": "darknigthmare/multiverse-breach",
+  "baselineCommit": "7523227cbf485eb07e1a45e3c4c1e1e5671c02fa",
+  "canonicalFidelityApproved": false,
+  "canvas": {
+    "width": 1040,
+    "height": 460,
+    "backdropMode": "cover, fixed screen coordinates",
+    "boardStartY": 143,
+    "cameraZoomRange": [
+      0.72,
+      1.85
+    ],
+    "cameraPans": true,
+    "designConsequence": "Never bake interaction targets, pit collision footprint, or navigation cues into the fixed-screen backdrop."
+  },
+  "scenes": [
+    {
+      "id": 50102,
+      "key": "narcissus_escape_1979",
+      "universe": "Alien",
+      "hero": "ripley",
+      "material": "shuttle",
+      "incarnation": "Alien (1979) — Narcissus final confrontation",
+      "owner": "DLC/Alien/assets/images/source-scenes/"
+    },
+    {
+      "id": 50103,
+      "key": "blast_pit_test_silo_1998",
+      "universe": "Half-Life",
+      "hero": "freeman",
+      "material": "silo",
+      "incarnation": "Half-Life (1998) — Blast Pit rocket test silo",
+      "owner": "DLC/HalfLife/assets/images/source-scenes/"
+    }
+  ],
+  "initialGeometry": [
+    {
+      "sourceSceneId": "narcissus_escape_1979",
+      "cols": 7,
+      "rows": 5,
+      "initialCameraOnly": true,
+      "boardPolygon": [
+        {
+          "x": 289.0,
+          "y": 143
+        },
+        {
+          "x": 751.0,
+          "y": 143
+        },
+        {
+          "x": 829.54,
+          "y": 423
+        },
+        {
+          "x": 210.46,
+          "y": 423
+        }
+      ],
+      "props": [
+        {
+          "id": "locker",
+          "cell": {
+            "x": 1,
+            "y": 1
+          },
+          "screen": {
+            "x": 374.536,
+            "y": 227.0
+          }
+        },
+        {
+          "id": "seat",
+          "cell": {
+            "x": 3,
+            "y": 3
+          },
+          "screen": {
+            "x": 520.0,
+            "y": 339.0
+          }
+        },
+        {
+          "id": "hatch",
+          "cell": {
+            "x": 6,
+            "y": 2
+          },
+          "screen": {
+            "x": 751.66,
+            "y": 283.0
+          }
+        },
+        {
+          "id": "pod",
+          "cell": {
+            "x": 1,
+            "y": 4
+          },
+          "screen": {
+            "x": 347.608,
+            "y": 395.0
+          }
+        }
+      ]
+    },
+    {
+      "sourceSceneId": "blast_pit_test_silo_1998",
+      "cols": 9,
+      "rows": 7,
+      "initialCameraOnly": true,
+      "boardPolygon": [
+        {
+          "x": 223.0,
+          "y": 143
+        },
+        {
+          "x": 817.0,
+          "y": 143
+        },
+        {
+          "x": 917.98,
+          "y": 430
+        },
+        {
+          "x": 122.02,
+          "y": 430
+        }
+      ],
+      "props": [
+        {
+          "id": "oxygen",
+          "cell": {
+            "x": 1,
+            "y": 1
+          },
+          "screen": {
+            "x": 307.574,
+            "y": 204.5
+          }
+        },
+        {
+          "id": "fuel",
+          "cell": {
+            "x": 7,
+            "y": 1
+          },
+          "screen": {
+            "x": 732.426,
+            "y": 204.5
+          }
+        },
+        {
+          "id": "power",
+          "cell": {
+            "x": 7,
+            "y": 5
+          },
+          "screen": {
+            "x": 770.894,
+            "y": 368.5
+          }
+        },
+        {
+          "id": "booth",
+          "cell": {
+            "x": 1,
+            "y": 5
+          },
+          "screen": {
+            "x": 269.106,
+            "y": 368.5
+          }
+        },
+        {
+          "id": "pit",
+          "cell": {
+            "x": 4,
+            "y": 3
+          },
+          "screen": {
+            "x": 520.0,
+            "y": 286.5
+          }
+        },
+        {
+          "id": "passage",
+          "cell": {
+            "x": 4,
+            "y": 6
+          },
+          "screen": {
+            "x": 520.0,
+            "y": 409.5
+          }
+        }
+      ]
+    }
+  ],
+  "officialSourceExclusions": [
+    {
+      "url": "https://www.half-life.com/en/halflife/25th",
+      "excluded": "Rocket Frenzy screenshots",
+      "reason": "New 2023 multiplayer map, not the original 1998 Blast Pit scene."
+    },
+    {
+      "url": "https://www.20thcenturystudios.com/movies/alien",
+      "excluded": "Nostromo bridge, mess-room and hypersleep stills",
+      "reason": "Official sources but not Narcissus cabin; sharing materials does not establish a scene match."
+    }
+  ],
+  "scope": "References inspected for the continuation: Narcissus, original Blast Pit and scene-specific Freeman HEV Mark IV. Reference photographs are not included.",
+  "references": [
+    {
+      "id": "narcissus-production-ceiling-284",
+      "file": "narcissus-ceiling-dyeline-propstore.jpg",
+      "url": "https://images.propstore.com/9499c2acf0acc67a7b330ae904432433.jpg",
+      "page": "https://propstore.com/product/alien-1979/narcissus-internal-detail-ceiling-detail-production-dyeline/",
+      "classification": "Photograph of primary production drawing, third-party Propstore archive",
+      "scene": "narcissus_escape_1979",
+      "observed": [
+        "Title block ALIEN / INT. NARCISSUS / ceiling detail / drawing 284.",
+        "Chamfered polygonal main room, tapered window end with two windows, perimeter ceiling bays."
+      ],
+      "limits": [
+        "Ceiling plan, not a released-film colour frame or complete floorplan.",
+        "Watermarked reference only; never reproduce watermark or annotations in generated game art."
+      ],
+      "bytes": 1168972,
+      "sha256": "e48f2a3b66a0c9940313d2efdc432ec333dbae13b282cf1dcb70a9dd2efe9c40",
+      "dimensions": [
+        1920,
+        1168
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "narcissus-production-wall-console-281",
+      "file": "narcissus-wall-console-dyeline-propstore.jpg",
+      "url": "https://images.propstore.com/6b0ec7165e31d62206f5d9357886775e.jpg",
+      "page": "https://propstore.com/product/alien-1979/narcissus-internal-detail-wall-console-detail-production-dyeline/",
+      "classification": "Photograph of primary production drawing, third-party Propstore archive",
+      "scene": "narcissus_escape_1979",
+      "observed": [
+        "Title block ALIEN / INT. NARCISSUS / WALL & CONSOLE detail 4 / drawing 281 / drawn July 26 1978.",
+        "Section, elevation and plan show recessed small square television display, upper padding, dressed panels and existing bed below.",
+        "Angular upper wall and mirror layout note for opposite wall."
+      ],
+      "limits": [
+        "Production design may differ from final dressed set.",
+        "Drawing does not prove a specific camera view, colour or visible full cabin floor."
+      ],
+      "bytes": 1414069,
+      "sha256": "4c3533560f8a76d2e7d4d54983537af7081ea67c3d1d8e5748e023ccdc5e86f0",
+      "dimensions": [
+        1920,
+        1538
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "narcissus-interior-reference",
+      "file": "narcissus-interior-1979-rehost.jpg",
+      "url": "https://alienseries.wordpress.com/wp-content/uploads/2013/01/narcissus_interior.jpg",
+      "page": "https://alienseries.wordpress.com/2013/02/04/narcissus/",
+      "classification": "Film/set interior image rehosted by secondary production-history site; exact frame provenance unverified",
+      "scene": "narcissus_escape_1979",
+      "observed": [
+        "Compact dark blue-grey shuttle cabin with dense analogue consoles.",
+        "Coiled metal conduits stacked at sides, angled upper wall modules and small square displays.",
+        "Cool white narrow highlights, restrained amber instrument light, charcoal recesses.",
+        "Very little floor visible; central seating and side cryotube housings occupy foreground."
+      ],
+      "limits": [
+        "Source caption identifies Narcissus interior and hiding location, but exact original frame/timecode not provided.",
+        "Do not treat as proof of the complete floorplan or use the label as proof of unseen details.",
+        "Cannot establish a rear-hatch view from this forward-looking view."
+      ],
+      "bytes": 109588,
+      "sha256": "08094be558164cde5c9e267e86518c4e1485d5832d66f1177b3e8c88297a5e92",
+      "dimensions": [
+        847,
+        383
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "narcissus-ripley-official-suit-closeup",
+      "file": "narcissus-ripley-suit-official.jpeg",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/alien-40th_still1_4028x2692_2c8615ad.jpeg",
+      "page": "https://www.20thcenturystudios.com/movies/alien",
+      "classification": "Official distributor film still",
+      "scene": "narcissus_escape_1979",
+      "observed": [
+        "Ripley pressure helmet close-up from official Alien gallery.",
+        "Clear visor, white-grey helmet rim and warm face illumination."
+      ],
+      "limits": [
+        "Almost no cabin architecture visible; exclude from stage geometry generation inputs.",
+        "Only face and helmet, not full pressure suit."
+      ],
+      "bytes": 313910,
+      "sha256": "90157a660a50f4fa827a303b61355c038df2dfd809a24d68bc60a3e296de6b85",
+      "dimensions": [
+        1300,
+        730
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "blastpit-walkway-goldsrc",
+      "file": "blastpit-walkway-overwiki.jpg",
+      "url": "https://combineoverwiki.net/images/9/97/Barney_Tentacles_pwnd.jpg",
+      "page": "https://combineoverwiki.net/wiki/File:Barney_Tentacles_pwnd.jpg",
+      "classification": "Released-game screenshot (primary visual artifact) rehosted by Combine OverWiki",
+      "scene": "blast_pit_test_silo_1998",
+      "observed": [
+        "Source file page labels Half-Life, Blast Pit, c1a4i, Silo D.",
+        "Faceted cylindrical walls with weathered olive/rust steel plates and rows of rivets.",
+        "Three stacked ring walkways with dark small-pattern grating; pale blue-grey steel horizontal framing.",
+        "Thin bright red vertical ladders and black/yellow hazard lips.",
+        "Central overhead test-engine nozzle and ducts.",
+        "Three tentacle stalks: green tops/sides, dark ribbed underside and black tapered beaks."
+      ],
+      "limits": [
+        "Third-party capture, not first-party hosted; original capture settings/date build unknown.",
+        "Characters, tentacles, ladders and pit must not be baked into static backdrop.",
+        "Do not import Black Mesa remake shapes or prerelease red-wall/yellow-wall prototypes."
+      ],
+      "bytes": 634741,
+      "sha256": "afeecab347a773bad2ea4465dab3b905b6269c41bf64cf6cd5fa29d4768e94fd",
+      "dimensions": [
+        1000,
+        625
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "blastpit-booth-unpowered-goldsrc",
+      "file": "blastpit-booth-unpowered-overwiki.jpg",
+      "url": "https://combineoverwiki.net/images/2/21/Silo_tentacle01.jpg",
+      "page": "https://combineoverwiki.net/wiki/File:Silo_tentacle01.jpg",
+      "classification": "Released-game screenshot (primary visual artifact) rehosted by Combine OverWiki",
+      "scene": "blast_pit_test_silo_1998",
+      "observed": [
+        "Source file page labels Half-Life, Blast Pit, c1a4i, Silo D.",
+        "Rectangular viewing opening from protected grey booth toward the curved silo.",
+        "Grey sloped console with raised central test-fire control; power/oxygen/fuel indicator zones.",
+        "Small fluorescent light and junction box above booth opening, metal floor tread."
+      ],
+      "limits": [
+        "Runtime owns booth, indicator states and text; do not bake console into backdrop.",
+        "Central stalks shown here are live threats; omit from backdrop generation."
+      ],
+      "bytes": 147764,
+      "sha256": "fcd1ac46903176c1891a4d49015c6b4a81015aced85a55fb336539e16f8b6ec4",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "blastpit-booth-powered-goldsrc",
+      "file": "blastpit-silo-overwiki.jpg",
+      "url": "https://combineoverwiki.net/images/0/01/Silo_tentacle02.jpg",
+      "page": "https://combineoverwiki.net/wiki/File:Silo_tentacle02.jpg",
+      "classification": "Released-game screenshot (primary visual artifact) rehosted by Combine OverWiki",
+      "scene": "blast_pit_test_silo_1998",
+      "observed": [
+        "Same booth in powered state: yellow POWER lamp, blue OXY lamp, red FUEL lamp.",
+        "Cold grey booth contrasted with rusty olive riveted silo."
+      ],
+      "limits": [
+        "Dynamic state only; no text/lamp state should be baked into stage background."
+      ],
+      "bytes": 151617,
+      "sha256": "940257350ff38c1a9c83b54297e5ad85c3ca767096f61ac86d6da54448bcaf4e",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "blastpit-engine-ignition-goldsrc",
+      "file": "blastpit-ignite-overwiki.jpg",
+      "url": "https://combineoverwiki.net/images/a/a8/Silo_tentacle03.jpg",
+      "page": "https://combineoverwiki.net/wiki/Blast_Pit",
+      "classification": "Released-game screenshot (primary visual artifact) rehosted by Combine OverWiki",
+      "scene": "blast_pit_test_silo_1998",
+      "observed": [
+        "Active test engine produces white-yellow flame in central silo, casting warm light outward.",
+        "The same protected booth/control positions remain."
+      ],
+      "limits": [
+        "Lighting is an active event, not default stage palette.",
+        "No fire or destroyed tentacles in the static background."
+      ],
+      "bytes": 160261,
+      "sha256": "fc1614faca2948c373982ce4a431f365872838410eb2cc18a06a6abe5d146543",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "mode": "RGB",
+      "reviewedVisually": true,
+      "referenceOnly": true,
+      "redistributionPermissionEstablished": false
+    },
+    {
+      "id": "freeman-official-legacy-art-republished-25th",
+      "url": "https://cdn.fastly.steamstatic.com/half-life.com/images/halflife25/gordon-bg.png",
+      "page": "https://www.half-life.com/en/halflife/25th",
+      "bytes": 203061,
+      "sha256": "dbe1095583f9ee6dc2de6d56fe68286b90f202d2fb50d15b7a7e4e1031797667",
+      "classification": "Official Valve full-body legacy artwork republished on the anniversary website",
+      "reviewedVisually": true,
+      "observed": [
+        "Orange HEV Mark IV with broad slate shoulder yoke, diagnostic chest panel, black ribbed joints and orange shin shells with paired grey bars.",
+        "Brown swept-back hair, short goatee and rectangular dark glasses."
+      ],
+      "limits": [
+        "Promotional artwork, not a frame-by-frame animation reference.",
+        "The new scene atlas keeps empty hands to accompany native control interactions; the shotgun from the source artwork is not copied."
+      ],
+      "referenceOnly": true
+    },
+    {
+      "id": "hev-rack-official-steam",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/0000002345.1920x1080.jpg?t=1745368462",
+      "page": "https://store.steampowered.com/app/70/HalfLife/",
+      "sha256": "c19707142d8f2b0ca759d097bdf7e8af3138336100863de2b3542bb12c0b7341",
+      "bytes": 137069,
+      "classification": "Official original-game Steam screenshot",
+      "reviewedVisually": true,
+      "limits": [
+        "Distant original HEV suit in its rack; no character identity evidence."
+      ],
+      "referenceOnly": true
+    }
+  ],
+  "sariiReferences": {
+    "seed": "/images/characters/sarii-prey-2022-v1-2026-12-14.png",
+    "priorEvidence": "reference-evidence.json",
+    "filmStill": "https://lumiere-a.akamaihd.net/v1/images/g_prey_246_06_87d32f84.jpeg",
+    "limitations": "Walking poses and hidden rear anatomy are reconstructed from the approved static seed and official film still."
+  }
+}

@@ -1,6 +1,7 @@
 import { DISCIPLINE_SPRITE_LAYOUTS, getDisciplineSpriteLayout, getDisciplineSpriteSources } from './disciplineSprites.js';
 import { getCloudMeadowSpriteLayout, getCloudMeadowSpriteSrc } from './cloudMeadowCharacters.js';
 import { getQuarantinedCanonSprite } from './canonicalSpriteQuarantine.js';
+import { FREEMAN_SOURCE_SCENE_VISUAL, RIPLEY_PRESSURE_SUIT_SOURCE_SCENE_VISUAL, getSourceSceneActorVisualAsset } from './sourceSceneActorVisuals.js';
 import {
   getMeleeAnimationFrame,
   getMeleeAnimationManifest,
@@ -529,6 +530,8 @@ export const HALO_COMPLETE_SPRITE_PACKS = {
 };
 
 export const SPRITE_SHEET_LAYOUTS = {
+  [FREEMAN_SOURCE_SCENE_VISUAL.assetPath]: FREEMAN_SOURCE_SCENE_VISUAL.layout,
+  [RIPLEY_PRESSURE_SUIT_SOURCE_SCENE_VISUAL.assetPath]: RIPLEY_PRESSURE_SUIT_SOURCE_SCENE_VISUAL.layout,
   ...DISCIPLINE_SPRITE_LAYOUTS,
   [CORRECTED_CANON_HERO_SPRITES.naru_prey]: {
     // Four gameplay pose rows; this is not a reconstruction of film motion.
@@ -956,10 +959,16 @@ const getOriginalHeroSpriteSheetSrc = (hero, context = 'auto') => {
   return `/sprites/generated/heroes/${slugifyAsset(hero.universe)}/${slugifyAsset(hero.id)}.png`;
 };
 
-export const getHeroSpriteSheetSources = (hero, context = 'auto') => getQuarantinedCanonSprite(hero) ? [] : [...new Set([
-  ...getDisciplineSpriteSources(hero),
-  getOriginalHeroSpriteSheetSrc(hero, context)
-].filter(Boolean))];
+export const getHeroSpriteSheetSources = (hero, context = 'auto') => {
+  if (getQuarantinedCanonSprite(hero)) return [];
+  const sceneAsset = getSourceSceneActorVisualAsset(hero, context);
+  if (sceneAsset) return [sceneAsset.assetPath];
+  const mode = typeof context === 'string' ? context : context?.mode || 'auto';
+  return [...new Set([
+    ...getDisciplineSpriteSources(hero),
+    getOriginalHeroSpriteSheetSrc(hero, mode)
+  ].filter(Boolean))];
+};
 
 export const getHeroSpriteSheetSrc = (hero, context = 'auto') => (
   getHeroSpriteSheetSources(hero, context)[0] || ''

@@ -10,6 +10,7 @@ import {
 
 const sulaco = SOURCE_SCENE_STAGES.find(stage => stage.id === 50101);
 const prey = SOURCE_SCENE_STAGES.find(stage => stage.id === 50106);
+const illustratedScenes = SOURCE_SCENE_STAGES.filter(stage => [50101, 50102, 50103, 50106].includes(stage.id));
 const canvas = () => {
   const calls = [];
   const ctx = new Proxy({}, { get(target, key) {
@@ -39,10 +40,11 @@ const imageFactory = ({ ready = false, width = 1920, height = 1080 } = {}) => {
   return { create, images };
 };
 
-test('only the two exact source scenes resolve their dedicated DLC art', () => {
+test('only the four exact source scenes resolve their dedicated DLC art', () => {
   assert.equal(getSourceSceneVisualAsset(sulaco), SOURCE_SCENE_VISUAL_ASSETS.sulaco_cargo_airlock_1986);
   assert.equal(getSourceSceneVisualAsset(prey), SOURCE_SCENE_VISUAL_ASSETS.prey_1719_naru_feral_bog);
-  for (const stage of [sulaco, prey]) {
+  assert.equal(illustratedScenes.length, 4);
+  for (const stage of illustratedScenes) {
     const asset = getSourceSceneVisualAsset(stage);
     assert.equal(asset.stageId, stage.id);
     assert.equal(asset.universe, stage.universe);
@@ -53,7 +55,7 @@ test('only the two exact source scenes resolve their dedicated DLC art', () => {
     assert.equal(asset.runtimeReviewMethod, 'native-canvas2d-1040x460');
     assert.equal(Object.isFrozen(asset), true);
   }
-  for (const stage of SOURCE_SCENE_STAGES.filter(stage => ![50101, 50106].includes(stage.id))) {
+  for (const stage of SOURCE_SCENE_STAGES.filter(stage => !illustratedScenes.includes(stage))) {
     assert.equal(getSourceSceneVisualAsset(stage), null);
   }
 });
@@ -62,11 +64,11 @@ test('custom battles, suppressed DLC and changed scene identities neither load n
   const factory = imageFactory({ ready: true });
   const draw = createSourceSceneVisualRenderer(factory.create);
   const { ctx, calls } = canvas();
-  for (const stage of [sulaco, prey]) {
+  for (const stage of illustratedScenes) {
     for (const patch of [
       { customBattle: {} }, { isCustomBattle: true }, { isCustom: true },
       { forceBaseArena: true }, { dlcSuppressedArena: true },
-      { id: 44 }, { sourceSceneId: 'other-scene' }, { universe: 'Alien' },
+      { id: 44 }, { sourceSceneId: 'other-scene' }, { universe: 'Unrelated universe' },
       { mode: 'Smash' }, { incarnation: 'Another film or year' }
     ]) {
       assert.equal(draw(ctx, { ...stage, ...patch }, 1040, 460), false);
@@ -99,12 +101,11 @@ test('each scene keeps its own cached image when switching back and forth', () =
   const factory = imageFactory({ ready: true });
   const draw = createSourceSceneVisualRenderer(factory.create);
   const { ctx, calls } = canvas();
-  for (const stage of [sulaco, prey, sulaco, prey]) assert.equal(draw(ctx, stage, 1040, 460), true);
-  assert.equal(factory.images.length, 2);
-  assert.deepEqual(calls.filter(call => call[0] === 'drawImage').map(call => call[1].src), [
-    getSourceSceneVisualAsset(sulaco).assetPath, getSourceSceneVisualAsset(prey).assetPath,
-    getSourceSceneVisualAsset(sulaco).assetPath, getSourceSceneVisualAsset(prey).assetPath
-  ]);
+  const sequence = [...illustratedScenes, ...illustratedScenes.toReversed()];
+  for (const stage of sequence) assert.equal(draw(ctx, stage, 1040, 460), true);
+  assert.equal(factory.images.length, 4);
+  assert.deepEqual(calls.filter(call => call[0] === 'drawImage').map(call => call[1].src),
+    sequence.map(stage => getSourceSceneVisualAsset(stage).assetPath));
 });
 
 test('cover preserves source proportions at the native arena, 16:9 and narrower sizes', () => {
@@ -187,7 +188,7 @@ test('native scene presentation retains its schematic until the dedicated image 
     assert.equal(drawSourceSceneBackdrop(loaded.ctx, prey, 1040, 460), true);
     assert.deepEqual(loaded.calls.map(call => call[0]), ['save', 'drawImage', 'restore']);
     const unrelated = canvas();
-    assert.equal(drawSourceSceneBackdrop(unrelated.ctx, SOURCE_SCENE_STAGES[1], 1040, 460), true);
+    assert.equal(drawSourceSceneBackdrop(unrelated.ctx, SOURCE_SCENE_STAGES.find(stage => stage.id === 50104), 1040, 460), true);
     assert.ok(unrelated.calls.some(call => call[0] === 'fillRect'));
     assert.equal(factory.images.length, 1);
   } finally {

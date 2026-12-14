@@ -14,6 +14,24 @@ export const SOURCE_SCENE_VISUAL_ASSETS = Object.freeze({
     visualReviewStatus: 'pending',
     canonicalFidelityApproved: false
   }),
+  narcissus_escape_1979: Object.freeze({
+    stageId: 50102,
+    universe: 'Alien',
+    assetPath: '/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png',
+    runtimeReviewStatus: 'REVIEWED_FOR_RUNTIME',
+    runtimeReviewMethod: 'native-canvas2d-1040x460',
+    visualReviewStatus: 'pending',
+    canonicalFidelityApproved: false
+  }),
+  blast_pit_test_silo_1998: Object.freeze({
+    stageId: 50103,
+    universe: 'Half-Life',
+    assetPath: '/images/source-scenes/blast-pit-test-silo-1998-v1-2026-12-14.png',
+    runtimeReviewStatus: 'REVIEWED_FOR_RUNTIME',
+    runtimeReviewMethod: 'native-canvas2d-1040x460',
+    visualReviewStatus: 'pending',
+    canonicalFidelityApproved: false
+  }),
   prey_1719_naru_feral_bog: Object.freeze({
     stageId: 50106,
     universe: 'Prey',
@@ -36,7 +54,7 @@ const createBrowserImage = () => typeof Image === 'undefined' ? null : new Image
 const hasImageSize = image => Number.isFinite(image?.naturalWidth) && image.naturalWidth > 0
   && Number.isFinite(image?.naturalHeight) && image.naturalHeight > 0;
 
-// Each renderer owns a bounded cache of these two images. The factory also
+// Each renderer owns a bounded cache of the registered images. The factory also
 // allows the asynchronous load/error behavior to be exercised without a DOM.
 export function createSourceSceneVisualRenderer(createImage = createBrowserImage) {
   const images = new Map();

@@ -1,5 +1,9 @@
 # Stages et personnages — lot référencé du 14 décembre 2026
 
+**Suite du même jour :** [Narcissus, Blast Pit, Freeman Mark IV et Sarii animé](continuation.md). Ce second lot apporte cinq PNG supplémentaires et remplace le suivi statique de Sarii par une marche continue. Le présent document et `delivery.json` conservent les résultats du premier lot ; les nouvelles preuves sont séparées dans `continuation-delivery.json`.
+
+**Troisième lot :** [Combinaison de Ripley dans Narcissus](ripley-pressure-suit.md). Deux PNG supplémentaires et le changement de tenue après la commande native `suit`, avec le même atlas pour le corps et le portrait. Les preuves de ce nouveau lot sont conservées séparément.
+
 Ce lot ajoute **deux décors dédiés**, une **nouvelle planche de seize poses pour Naru**, son image de référence et **un sprite statique de Sarii**. Il corrige également le découpage du Feral Predator dans la scène de *Prey*. Les raccordements utilisent les identités actuelles du jeu, à partir de la base `36aa8b2788352c7b122b358b49437f43b24cf1ac`.
 
 La revue distingue la ressemblance aux références, la présence du fichier et le fonctionnement du rendu. **Aucune certification de fidélité absolue 1:1 n'est attribuée.** Les mouvements de Naru et la géométrie des plateaux sont des adaptations de gameplay.
@@ -53,4 +57,4 @@ Les audits sont figés sur la base de départ et ne mélangent pas les nouvelles
 - [Personnages](character-audit.md) : 1 912 héros, trois quarantaines et **1 476 chemins de PNG ennemis/boss absents**, détaillés dans [character-backlog.json](character-backlog.json). La présence des autres fichiers ne vaut pas validation visuelle.
 - [Stages](stage-audit.md) : **532 ressources enregistrées présentes** ; **888 sorties principales absentes du plan historique**, détaillées dans [stage-backlog.json](stage-backlog.json). Ces 888 sorties ne représentent pas 888 stages jouables manquants.
 
-Les prochaines corrections du présent périmètre restent la Reine du Sulaco, le Feral sans masque, les animations propres à Sarii et les variantes d'équipement de Naru selon les phases du duel. Les références et les exclusions sont conservées pour éviter de remplacer un manque par un visuel d'une mauvaise incarnation.
+À la fin de ce premier lot, les corrections ouvertes étaient la Reine du Sulaco, le Feral sans masque, les animations propres à Sarii et les variantes d'équipement de Naru selon les phases du duel. Le [lot suivant](continuation.md) ajoute la marche de Sarii et documente les autres manques conservés. Les références et les exclusions sont conservées pour éviter de remplacer un manque par un visuel d'une mauvaise incarnation.

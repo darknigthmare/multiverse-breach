@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 1,
+  "scope": "New referenced PNG character sheets; historical generation records are unchanged.",
+  "policy": {
+    "privatePromptsAndIdentifiersPublished": false,
+    "canonicalFidelityApproved": false,
+    "generationIsBashCommand": false,
+    "normalization": "format packing only; no synthesized, duplicated or recolored poses"
+  },
+  "entries": [
+    {
+      "kind": "hero",
+      "id": "freeman",
+      "name": "Gordon Freeman — HEV Mark IV, scene 50103",
+      "universe": "Half-Life",
+      "output": "/sprites/generated/heroes/half-life/freeman-hev-mark-iv-source-scene-2026-12-14.png",
+      "source": {
+        "provider": "OpenAI",
+        "interface": "built-in image_gen",
+        "assertion": "declared by the private input plan"
+      },
+      "sourceImage": {
+        "sha256": "581f91df9f0b67382690f830203c2bee692450580ffc25298ab8b769e3f51bc0",
+        "bytes": 1067269,
+        "width": 1247,
+        "height": 1261,
+        "format": "png",
+        "channels": 4
+      },
+      "reference": {
+        "output": "/images/characters/freeman-hev-mark-iv-reference-seed-2026-12-14.png",
+        "sha256": "6a6a5b398bd865ea86f2d19d69793fc702d03d3b8a490b52f39b6c6d0e5612d7",
+        "bytes": 1689525,
+        "format": "png"
+      },
+      "image": {
+        "sha256": "925adb1b05184c93309ce7acb1d8df08dfc794b8962df75e64180bbde955f4fe",
+        "bytes": 663007,
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "format": "png"
+      },
+      "privateEvidence": {
+        "sha256": "d1cf7eec436d5be0f7f7683f359f2fb6491fcc2e5ccc53535fc484a89e6cdbcc",
+        "publiclyAvailable": false
+      },
+      "processing": {
+        "operation": "visible-alpha-bounds+4px-fringe+referenced-frame-extraction+common-nearest-scale+4x4-packing",
+        "mode": "component-layout",
+        "sourceVisiblePixels": 270176,
+        "assignedVisiblePixels": 270176,
+        "softAlphaPixelsPreserved": 112131,
+        "softAlphaOutsideFrameDiscarded": 45569,
+        "softAlphaAmbiguitiesForReview": 0,
+        "dominantBodies": 16,
+        "satellites": 11,
+        "crossesVirtualBoundaries": [
+          13
+        ],
+        "componentAssignment": "dominant centroid to distinct grid centers; satellites to nearest dominant bbox; original internal coordinates preserved",
+        "alphaBoundsThreshold": 12,
+        "sourceFringePixels": 4,
+        "softAlphaNormalization": "Keep alpha 1-12 inside each visible alpha>12 bbox expanded by 4 source pixels; discard only alpha 1-12 outside those bounds. No alpha>12 source pixel is removed before resize.",
+        "uniformScale": 0.7631578947368421,
+        "maximumSourceFrameWidth": 180,
+        "maximumSourceFrameHeight": 304,
+        "frameMeasurements": [
+          {
+            "cell": 1,
+            "sourceBounds": {
+              "left": 134,
+              "top": 7,
+              "right": 236,
+              "bottom": 309,
+              "width": 103,
+              "height": 303
+            },
+            "sourceVisibleBounds": {
+              "left": 138,
+              "top": 11,
+              "right": 232,
+              "bottom": 305,
+              "width": 95,
+              "height": 295
+            },
+            "sourceVisiblePixels": 17677,
+            "normalizedWidth": 79,
+            "normalizedHeight": 231
+          },
+          {
+            "cell": 2,
+            "sourceBounds": {
+              "left": 427,
+              "top": 6,
+              "right": 535,
+              "bottom": 309,
+              "width": 109,
+              "height": 304
+            },
+            "sourceVisibleBounds": {
+              "left": 431,
+              "top": 10,
+              "right": 531,
+              "bottom": 305,
+              "width": 101,
+              "height": 296
+            },
+            "sourceVisiblePixels": 17815,
+            "normalizedWidth": 83,
+            "normalizedHeight": 232
+          },
+          {
+            "cell": 3,
+            "sourceBounds": {
+              "left": 720,
+              "top": 11,
+              "right": 820,
+              "bottom": 309,
+              "width": 101,
+              "height": 299
+            },
+            "sourceVisibleBounds": {
+              "left": 724,
+              "top": 15,
+              "right": 816,
+              "bottom": 305,
+              "width": 93,
+              "height": 291
+            },
+            "sourceVisiblePixels": 17338,
+            "normalizedWidth": 77,
+            "normalizedHeight": 228
+          },
+          {
+            "cell": 4,
+            "sourceBounds": {
+              "left": 1007,
+              "top": 11,
+              "right": 1112,
+              "bottom": 309,
+              "width": 106,
+              "height": 299
+            },
+            "sourceVisibleBounds": {
+              "left": 1011,
+              "top": 15,
+              "right": 1108,
+              "bottom": 305,
+              "width": 98,
+              "height": 291
+            },
+            "sourceVisiblePixels": 17416,
+            "normalizedWidth": 81,
+            "normalizedHeight": 228
+          },
+          {
+            "cell": 5,
+            "sourceBounds": {
+              "left": 83,
+              "top": 321,
+              "right": 260,
+              "bottom": 610,
+              "width": 178,
+              "height": 290
+            },
+            "sourceVisibleBounds": {
+              "left": 87,
+              "top": 325,
+              "right": 256,
+              "bottom": 606,
+              "width": 170,
+              "height": 282
+            },
+            "sourceVisiblePixels": 17759,
+            "normalizedWidth": 136,
+            "normalizedHeight": 221
+          },
+          {
+            "cell": 6,
+            "sourceBounds": {
+              "left": 420,
+              "top": 321,
+              "right": 522,
+              "bottom": 612,
+              "width": 103,
+              "height": 292
+            },
+            "sourceVisibleBounds": {
+              "left": 424,
+              "top": 325,
+              "right": 518,
+              "bottom": 608,
+              "width": 95,
+              "height": 284
+            },
+            "sourceVisiblePixels": 14125,
+            "normalizedWidth": 79,
+            "normalizedHeight": 223
+          },
+          {
+            "cell": 7,
+            "sourceBounds": {
+              "left": 673,
+              "top": 321,
+              "right": 847,
+              "bottom": 607,
+              "width": 175,
+              "height": 287
+            },
+            "sourceVisibleBounds": {
+              "left": 677,
+              "top": 325,
+              "right": 843,
+              "bottom": 603,
+              "width": 167,
+              "height": 279
+            },
+            "sourceVisiblePixels": 16484,
+            "normalizedWidth": 134,
+            "normalizedHeight": 219
+          },
+          {
+            "cell": 8,
+            "sourceBounds": {
+              "left": 1005,
+              "top": 321,
+              "right": 1135,
+              "bottom": 611,
+              "width": 131,
+              "height": 291
+            },
+            "sourceVisibleBounds": {
+              "left": 1009,
+              "top": 325,
+              "right": 1131,
+              "bottom": 607,
+              "width": 123,
+              "height": 283
+            },
+            "sourceVisiblePixels": 14312,
+            "normalizedWidth": 100,
+            "normalizedHeight": 222
+          },
+          {
+            "cell": 9,
+            "sourceBounds": {
+              "left": 115,
+              "top": 628,
+              "right": 214,
+              "bottom": 919,
+              "width": 100,
+              "height": 292
+            },
+            "sourceVisibleBounds": {
+              "left": 119,
+              "top": 632,
+              "right": 210,
+              "bottom": 915,
+              "width": 92,
+              "height": 284
+            },
+            "sourceVisiblePixels": 16565,
+            "normalizedWidth": 76,
+            "normalizedHeight": 223
+          },
+          {
+            "cell": 10,
+            "sourceBounds": {
+              "left": 407,
+              "top": 629,
+              "right": 553,
+              "bottom": 918,
+              "width": 147,
+              "height": 290
+            },
+            "sourceVisibleBounds": {
+              "left": 411,
+              "top": 633,
+              "right": 549,
+              "bottom": 914,
+              "width": 139,
+              "height": 282
+            },
+            "sourceVisiblePixels": 16958,
+            "normalizedWidth": 112,
+            "normalizedHeight": 221
+          },
+          {
+            "cell": 11,
+            "sourceBounds": {
+              "left": 692,
+              "top": 630,
+              "right": 862,
+              "bottom": 919,
+              "width": 171,
+              "height": 290
+            },
+            "sourceVisibleBounds": {
+              "left": 696,
+              "top": 634,
+              "right": 858,
+              "bottom": 915,
+              "width": 163,
+              "height": 282
+            },
+            "sourceVisiblePixels": 17721,
+            "normalizedWidth": 131,
+            "normalizedHeight": 221
+          },
+          {
+            "cell": 12,
+            "sourceBounds": {
+              "left": 991,
+              "top": 630,
+              "right": 1170,
+              "bottom": 919,
+              "width": 180,
+              "height": 290
+            },
+            "sourceVisibleBounds": {
+              "left": 995,
+              "top": 634,
+              "right": 1166,
+              "bottom": 915,
+              "width": 172,
+              "height": 282
+            },
+            "sourceVisiblePixels": 17699,
+            "normalizedWidth": 137,
+            "normalizedHeight": 221
+          },
+          {
+            "cell": 13,
+            "sourceBounds": {
+              "left": 120,
+              "top": 941,
+              "right": 223,
+              "bottom": 1238,
+              "width": 104,
+              "height": 298
+            },
+            "sourceVisibleBounds": {
+              "left": 124,
+              "top": 945,
+              "right": 219,
+              "bottom": 1234,
+              "width": 96,
+              "height": 290
+            },
+            "sourceVisiblePixels": 17061,
+            "normalizedWidth": 79,
+            "normalizedHeight": 227
+          },
+          {
+            "cell": 14,
+            "sourceBounds": {
+              "left": 408,
+              "top": 961,
+              "right": 536,
+              "bottom": 1237,
+              "width": 129,
+              "height": 277
+            },
+            "sourceVisibleBounds": {
+              "left": 412,
+              "top": 965,
+              "right": 532,
+              "bottom": 1233,
+              "width": 121,
+              "height": 269
+            },
+            "sourceVisiblePixels": 17146,
+            "normalizedWidth": 98,
+            "normalizedHeight": 211
+          },
+          {
+            "cell": 15,
+            "sourceBounds": {
+              "left": 685,
+              "top": 1005,
+              "right": 842,
+              "bottom": 1237,
+              "width": 158,
+              "height": 233
+            },
+            "sourceVisibleBounds": {
+              "left": 689,
+              "top": 1009,
+              "right": 838,
+              "bottom": 1233,
+              "width": 150,
+              "height": 225
+            },
+            "sourceVisiblePixels": 16856,
+            "normalizedWidth": 121,
+            "normalizedHeight": 178
+          },
+          {
+            "cell": 16,
+            "sourceBounds": {
+              "left": 989,
+              "top": 962,
+              "right": 1122,
+              "bottom": 1237,
+              "width": 134,
+              "height": 276
+            },
+            "sourceVisibleBounds": {
+              "left": 993,
+              "top": 966,
+              "right": 1118,
+              "bottom": 1233,
+              "width": 126,
+              "height": 268
+            },
+            "sourceVisiblePixels": 17244,
+            "normalizedWidth": 102,
+            "normalizedHeight": 211
+          }
+        ],
+        "nonemptyCells": 16,
+        "minimumGuard": 15,
+        "visiblePixelsByCell": [
+          10337,
+          10359,
+          10086,
+          10153,
+          10316,
+          8268,
+          9627,
+          8336,
+          9586,
+          9861,
+          10346,
+          10269,
+          9873,
+          9896,
+          9843,
+          10020
+        ],
+        "visibleFootBaselinesByCell": [
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240
+        ]
+      },
+      "fileAvailable": true,
+      "provenanceStatus": "private-evidence-recorded",
+      "visualReview": {
+        "status": "close-to-reference",
+        "canonicalFidelityApproved": false
+      },
+      "canonicalFidelityApproved": false
+    }
+  ]
+}

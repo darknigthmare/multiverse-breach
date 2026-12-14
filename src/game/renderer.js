@@ -66,6 +66,7 @@ import * as dlcOliverTree from '../../DLC/OliverTree/data/renderer.js';
 import { drawWardrobeEffect } from './wardrobeEffects.js';
 import { drawFallbackEnergyBlades } from './energyBladeFallback.js';
 import { getQuarantinedCanonSprite } from './canonicalSpriteQuarantine.js';
+import { isSourceSceneActorRenderContextCurrent } from './sourceSceneActorVisuals.js';
 
 // Pixel Art Renderer and Particle System for Multiverse Breach
 
@@ -259,18 +260,19 @@ const drawQuarantinedCombatantBust = (ctx, x, y, width, height) => {
   return true;
 };
 
-export const drawCombatantBust = (ctx, x, y, width, height, entity, kind = 'hero') => {
+export const drawCombatantBust = (ctx, x, y, width, height, entity, kind = 'hero', context = 'tactics') => {
   if (kind === 'hero' && getQuarantinedCanonSprite(entity)) {
     return drawQuarantinedCombatantBust(ctx, x, y, width, height);
   }
   const sources = kind === 'hero'
-    ? getHeroSpriteSheetSources(entity, 'tactics')
+    ? getHeroSpriteSheetSources(entity, context)
     : getEnemySpriteSheetSrc(entity);
   const entry = getFirstAvailableSpriteSheet(sources);
   if (!entry) return false;
   if (entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth === 0) {
     queueSpriteSheetRedraw(entry, ctx, () => {
-      drawCombatantBust(ctx, x, y, width, height, entity, kind);
+      if (!isSourceSceneActorRenderContextCurrent(entity, context)) return;
+      drawCombatantBust(ctx, x, y, width, height, entity, kind, context);
     });
     return false;
   }
@@ -594,6 +596,7 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
   // Suppress the *display* of three source-verified incorrect sheets while
   // preserving their asset records, authoring history and gameplay identities.
   const generatedStatus = quarantinedArt ? 'missing' : drawGeneratedSpriteSheet(ctx, x, y, character, animTime, facing, targetHeight, getHeroSpriteSheetSources, () => {
+    if (!isSourceSceneActorRenderContextCurrent(character, context)) return;
     drawPixelSprite(ctx, x, y, character, animTime, facing, targetHeight, context);
   }, context);
   if (generatedStatus !== 'missing') {
