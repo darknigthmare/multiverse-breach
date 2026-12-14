@@ -11,6 +11,7 @@ import GameHudThemeLayer from './GameHudThemeLayer';
 import ImmersiveDrawer from './ImmersiveDrawer.jsx';
 import { getKartRoster } from '../game/kart/kartRoster.js';
 import { applyKartLivery } from '../game/kart/kartLivery.js';
+import { scoutKartRoute } from '../game/kart/kartRecon.js';
 import { KartRenderer3D } from '../game/kart/kartRenderer3D.js';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import { TRACK_SERIES, raceTrackSeries, visibleRaceTracks, raceObjectiveProgress, raceTrackPage } from '../game/kart/visibleRaceTracks.js';
@@ -19,6 +20,54 @@ import { KartTrialRecords, TrialSaveStatus } from './KartTrialRecords.jsx';
 import { useKartTrialRecord } from './useKartTrialRecord.js';
 import './HubImmersion.css';
 import './RaceKart3D.css';
+
+function KartScout({ id, upgrades, plan, onPlan, lang }) {
+  const request = useRef(null);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const fr = lang === 'fr';
+  useEffect(() => () => request.current?.abort(), []);
+
+  const toggle = async () => {
+    if (pending) {
+      request.current.abort();
+      setPending(false);
+      return;
+    }
+    if (plan) return onPlan(null);
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    setFailed(false);
+    try {
+      const result = await scoutKartRoute(id, upgrades, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      if (result) onPlan({ id, upgrades, result });
+      else setFailed(true);
+    } catch {
+      if (!controller.signal.aborted) setFailed(true);
+    } finally {
+      if (!controller.signal.aborted) setPending(false);
+    }
+  };
+
+  return <section className="kart-scout" data-ready={Boolean(plan)}>
+    <button type="button" className="btn-retro" onClick={toggle}>
+      {pending ? (fr ? 'Annuler' : 'Cancel') : plan ? (fr ? 'Masquer la ligne' : 'Hide line')
+        : (fr ? 'Reconnaître le circuit' : 'Scout track')}
+    </button>
+    <div role="status">
+      {pending ? (fr ? 'Simulation en cours…' : 'Simulating…')
+        : failed ? (fr ? 'Aucune ligne trouvée pour ce réglage.' : 'No line found for this setup.')
+          : plan ? <>
+            <strong>{fr ? 'Simulation avec les deux aides' : 'Simulation with both assists'} · P{plan.rank} · {formatRaceTime(plan.time)}</strong>
+            <span>{fr ? 'Appuie au signal ACC ! Suis les chevrons mauves et utilise chaque objet dès sa collecte.'
+              : 'Press at the ACC ! cue. Follow purple arrows and use items as soon as you collect them.'}</span>
+          </> : (fr ? 'Teste une trajectoire pour ton objectif, sans récompense. Tu gardes le volant.'
+            : 'Test a line for your objective without rewards. You stay in control.')}
+    </div>
+  </section>;
+}
 
 function TrackObjective({ objective, complete, lang }) {
   if (!objective) return null;
@@ -166,6 +215,7 @@ const seriesTitles = {
 
 export default function RaceMode({
   lang = 'fr',
+  initialObjectiveId,
   playerProfile,
   portalCollection = {},
   setPortalCollection,
@@ -200,7 +250,6 @@ export default function RaceMode({
   const sessionExitRequestRef = useRef(sessionExitRequest);
   const [raceMenuOpen, setRaceMenuOpen] = useState(false);
   const closeRaceMenu = useCallback(() => setRaceMenuOpen(false), []);
-  const [trackId, setTrackId] = useState(null);
   const [pilotId, setPilotId] = useState(null);
   const [renderMode, setRenderMode] = useState('3d');
   const [timeTrial, setTimeTrial] = useState(false);
@@ -211,8 +260,6 @@ export default function RaceMode({
   const [trackQuery, setTrackQuery] = useState('');
   const [series, setSeries] = useState('');
   const [trackUniverse, setTrackUniverse] = useState('');
-  const [trackPage, setTrackPage] = useState(0);
-  const [pendingOnly, setPendingOnly] = useState(false);
   const [raceStarted, setRaceStarted] = useState(false);
   const [raceNonce, setRaceNonce] = useState(0);
   const [runtimeError, setRuntimeError] = useState(false);
@@ -277,6 +324,9 @@ export default function RaceMode({
   const trackList = useMemo(() => visibleRaceTracks(RACE_TRACKS, hiddenUniverseSet), [hiddenUniverseSet]);
   const trackUniverses = useMemo(() => [...new Set(trackList.map(option => option.universe || 'Nexus de Convergence'))].sort((a, b) => a.localeCompare(b)), [trackList]);
   const goals = useMemo(() => raceObjectiveProgress(trackList, career), [trackList, career]);
+  const [trackId, setTrackId] = useState(() => goals.remaining.has(initialObjectiveId) ? initialObjectiveId : null);
+  const [pendingOnly, setPendingOnly] = useState(Boolean(trackId));
+  const [trackPage, setTrackPage] = useState(() => trackId ? Math.floor([...goals.remaining].indexOf(trackId) / 12) : 0);
   const seriesGoals = useMemo(() => TRACK_SERIES.map(id => {
     const rows = trackList.filter(track => raceTrackSeries(track) === id);
     return { id, ...raceObjectiveProgress(rows, career) };
@@ -298,6 +348,8 @@ export default function RaceMode({
     || (lang === 'fr' ? 'Kart personnel' : 'Personal kart');
   // Keep a finished race mounted even if its success removes the last match.
   const track = trackId && (raceStarted || filteredTracks.some(option => option.id === trackId)) ? RACE_TRACKS[trackId] : null;
+  const [scout, setScout] = useState(null);
+  const linePlan = !timeTrial && scout?.id === track?.id && scout?.upgrades === garageUpgrades ? scout.result : null;
   const trialRecord = useKartTrialRecord(timeTrial ? track : null, roster);
   const referenceLap = trialRecord.record;
   const canLaunch = Boolean(pilotSpec && ownedPilotIds.has(pilotSpec.heroId)
@@ -328,7 +380,7 @@ export default function RaceMode({
   // Parent callbacks and collection objects may change without starting a race.
   // A setup is captured at launch/restart; garage upgrades intentionally stay live.
   const raceSetupRef = useRef(null);
-  raceSetupRef.current = { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, lang, timeTrial, referenceLap, saveTrial: trialRecord.save };
+  raceSetupRef.current = { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, lang, timeTrial, linePlan, referenceLap, saveTrial: trialRecord.save };
   useEffect(() => { if (engineRef.current) engineRef.current.lang = lang; }, [lang]);
   useEffect(() => { rendererRef.current?.setCameraMode(cameraMode); }, [cameraMode]);
   const updateCareerRef = useRef(updateCareer);
@@ -392,7 +444,7 @@ export default function RaceMode({
     if (!raceStarted || !RACE_TRACKS[trackId]) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, timeTrial, referenceLap, saveTrial } = raceSetupRef.current;
+    const { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, timeTrial, linePlan, referenceLap, saveTrial } = raceSetupRef.current;
     const runGuard = createRaceRunGuard();
     runGuardRef.current = runGuard;
     setRuntimeError(false);
@@ -410,7 +462,7 @@ export default function RaceMode({
       });
       onSessionEndRef.current?.({ reason: 'completed', report: raceSummary });
     }, trackId, garageUpgradesRef.current, selectedKart, pilotSpec, {
-      timeTrial, referenceLap,
+      timeTrial, linePlan, referenceLap,
       onTrialRecord: record => { if (runGuard.isActive()) saveTrial(record); }
     });
     engine.lang = raceSetupRef.current.lang;
@@ -505,6 +557,7 @@ export default function RaceMode({
             itemName: engine.player.item && engine.getItemName(engine.player.item),
             routeLeft: signal?.type === 'choice' ? signal.left : null,
             routeLink: telemetry.routeLink,
+            scoutDirection: engine.getScoutTarget()?.side || 0,
             time: engine.player.finishTime || engine.time,
             trial: engine.trial?.getHud(),
             progress: engine.player.finished ? 100 : Math.floor(telemetry.routeProgress * 100),
@@ -742,6 +795,8 @@ export default function RaceMode({
     ? 'Le fantôme de ton meilleur tour reste sur cet appareil. Compare ton avance aux bornes bleues. Roule en solo, sans objets, améliorations ni récompenses de carrière.'
     : 'Your fastest lap stays on this device as a ghost. Compare your pace at blue checkpoints. Drive solo without items, upgrades or career rewards.';
   const routeRight = snapshot.routeLeft && (snapshot.routeLeft === 'boost' ? 'shield' : 'boost');
+  const scoutLabel = snapshot.scoutDirection < 0 ? (lang === 'fr' ? '← Gauche' : '← Left')
+    : snapshot.scoutDirection > 0 ? (lang === 'fr' ? 'Droite →' : 'Right →') : (lang === 'fr' ? 'Centre' : 'Center');
   const targetLabel = snapshot.routeLink === 'boost'
     ? 'Turbo + →' : lang === 'fr' ? '← Bouclier +' : '← Shield +';
   const routeLabel = snapshot.routeLeft === 'boost'
@@ -1006,6 +1061,8 @@ export default function RaceMode({
         </div>
 
         {timeTrial && track && <KartTrialRecords key={track.id} trial={trialRecord} track={track} formatTime={formatRaceTime} lang={lang} editable />}
+        {!timeTrial && track && <KartScout key={track.id + JSON.stringify(garageUpgrades)} id={track.id}
+          upgrades={garageUpgrades} plan={linePlan} onPlan={setScout} lang={lang} />}
         <div className="race-preflight-launch">
           <div>
             <span>{lang === 'fr' ? 'Pilote' : 'Pilot'}: <strong>{pilotSpec?.name || '--'}</strong></span>
@@ -1047,11 +1104,12 @@ export default function RaceMode({
             {!timeTrial && <RaceGoal objective={track.objective} snapshot={snapshot} lang={lang} />}
             <div className="kart-lap-track" aria-hidden="true"><i style={{ width: `${snapshot.progress || 0}%` }} /></div>
             <b>{snapshot.progress || 0}%</b>
-            {snapshot.routeLink && <span className="kart-link-target" data-link={snapshot.routeLink}>{targetLabel}</span>}
+            {linePlan && <span className="kart-scout-direction">{scoutLabel}</span>}
+            {!linePlan && snapshot.routeLink && <span className="kart-link-target" data-link={snapshot.routeLink}>{targetLabel}</span>}
             {!snapshot.routeLink && timeTrial && <span>{liveDelta == null || Math.abs(liveDelta) < 0.005
               ? (lang === 'fr' ? 'Fantôme' : 'Ghost')
               : liveDelta < 0 ? (lang === 'fr' ? 'En avance' : 'Ahead') : (lang === 'fr' ? 'En retard' : 'Behind')}</span>}
-            {!snapshot.routeLink && !timeTrial && snapshot.rival && <span title={snapshot.rival.name}>
+            {!snapshot.routeLink && !timeTrial && !linePlan && snapshot.rival && <span title={snapshot.rival.name}>
               P{snapshot.rival.rank} · {snapshot.rival.metres} m {snapshot.rank === 1
                 ? (lang === 'fr' ? 'derrière' : 'behind') : (lang === 'fr' ? 'devant' : 'ahead')}
             </span>}
@@ -1091,6 +1149,7 @@ export default function RaceMode({
               ? `Course ${snapshot.raceState}. Position ${snapshot.rank} sur 4. Tour ${snapshot.lap} sur ${track.laps}.`
               : `Race ${snapshot.raceState}. Position ${snapshot.rank} of 4. Lap ${snapshot.lap} of ${track.laps}.`}
             {snapshot.routeLeft && ' ' + routeLabel}
+            {linePlan && ' ' + scoutLabel}
             {snapshot.routeLink && ' ' + targetLabel}
           </p>
           {snapshot.missingDrivers > 0 && <p className="kart-visual-status" role="status">{lang === 'fr' ? 'Une image de pilote n’a pas pu être chargée.' : 'A driver image could not be loaded.'}</p>}
@@ -1162,8 +1221,8 @@ export default function RaceMode({
             </div>}
             <div ref={touchControlsRef} className="race-touch-controls">
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('up'); }} {...touchControlProps('up')}>ACC{snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
-              <button type="button" className="btn-retro" data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
-              <button type="button" className="btn-retro" data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
+              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection < 0 || undefined} data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
+              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection > 0 || undefined} data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT{snapshot.driftTier > 0 && <small> {snapshot.driftTier}/3</small>}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('down'); }} {...touchControlProps('down')}>{lang === 'fr' ? 'FREIN' : 'BRAKE'}</button>
               <button type="button" className="btn-retro" onClick={recoverPlayer}>{lang === 'fr' ? 'REANCRER' : 'RECOVER'}</button>

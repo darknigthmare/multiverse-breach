@@ -8,16 +8,18 @@ const SHAPE_LABELS = { single: ['Une cible', 'Single target'], multi: ['Cibles c
 const RADIAL_LABEL = ['Zone autour du lanceur', 'Area around caster'];
 
 export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWaitChange, onSelect, onConfirm, onCancel,
-  intent, onAssist,
+  intent, onAssist, onCycle,
   possessionCommands = [], sourceStatusActors = [], onPossessedTargeting, onReleasePossession }) {
   const fr = lang === 'fr';
   const locale = fr ? 0 : 1;
   const fixedGroup = targeting?.delivery === 'radial' || targeting?.shape === 'group';
+  const canCycle = !fixedGroup && targeting?.eligibleTargets.some(target => !targeting.selectedTargetIds.includes(target.id));
+  const shifting = targeting?.shape === 'multi' && targeting.selectedTargetIds.length > 1;
   const controlling = targeting?.effect === 'control';
   const controlDuration = Number(targeting?.profile?.controlDuration);
   const sourceEffect = getRpgSourceEffectPresentation(targeting, lang);
   return (
-    <section className={targeting?.assist ? 'rpg-assist-panel' : undefined} aria-label={fr ? 'Ciblage RPG' : 'RPG targeting'} style={{ marginBottom: 12 }}>
+    <section className={targeting?.assist ? 'rpg-assist-panel' : canCycle ? 'rpg-aim-panel' : undefined} aria-label={fr ? 'Ciblage RPG' : 'RPG targeting'} style={{ marginBottom: 12 }}>
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, marginBottom: 10 }}>
         <input type="checkbox" checked={wait} disabled={paused} onChange={event => onWaitChange(event.target.checked)} />
         {fr ? 'Attendre pendant le choix des cibles' : 'Wait while selecting targets'}
@@ -86,15 +88,30 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
             </a>}
           </details>}
           <div className="rpg-recipients" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {canCycle && <div className="rpg-aim-cycle">
+              <button type="button" disabled={paused} aria-keyshortcuts="ArrowLeft"
+                aria-label={fr ? 'Cible précédente' : 'Previous target'} onClick={() => onCycle(-1)}>←</button>
+              <div>
+                <strong>{shifting ? (fr ? 'Décaler la sélection' : 'Shift selection') : (fr ? 'Changer de cible' : 'Change target')}</strong>
+                <small>{fr ? 'Entrée · Confirmer / Retour arrière · Annuler' : 'Enter · Confirm / Backspace · Cancel'}</small>
+              </div>
+              <button type="button" disabled={paused} aria-keyshortcuts="ArrowRight"
+                aria-label={fr ? 'Cible suivante' : 'Next target'} onClick={() => onCycle(1)}>→</button>
+            </div>}
             {targeting.eligibleTargets.map(target => {
               const affected = targeting.previewTargetIds.includes(target.id);
               const selected = targeting.selectedTargetIds.includes(target.id);
               const estimate = targeting.estimates?.find(entry => entry.id === target.id);
               return (
                 <button key={target.id} type="button" className="btn-retro" disabled={paused || fixedGroup}
+                  aria-keyshortcuts={target.shortcut ? String(target.shortcut) : undefined}
                   aria-pressed={fixedGroup ? affected : selected} onClick={() => onSelect(target.id)}
                   style={{ padding: '8px 10px', textAlign: 'left', color: affected ? '#cbffe5' : '#eaf8ff', borderColor: affected ? (controlling ? '#d0acff' : '#8effbd') : '#53636b', background: affected ? (controlling ? '#332146' : '#184731') : '#17232d' }}>
+                  {target.shortcut && <kbd aria-hidden="true">{target.shortcut}</kbd>}
                   <span>{affected ? '✓ ' : ''}{target.name}</span>
+                  {Number.isInteger(target.aimCount) && <div className="rpg-aim-count">
+                    {selected ? (fr ? 'Visée' : 'Aim') : (fr ? 'Zone' : 'Area')} · {target.aimCount}
+                  </div>}
                   {intent?.actorId === target.id && <div style={{ color: '#ffd28b', fontSize: 11 }}>
                     {fr ? 'Prochaine action' : 'Next move'} · {intent.atb}% ATB
                   </div>}

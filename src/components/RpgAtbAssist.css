@@ -68,61 +68,61 @@
 
 /* Use the available targeting panel width. Campaign stages use a full-width
    dock, while custom arenas use the same panel in a smaller floating window. */
-.rpg-assist-panel { container-type: inline-size; }
-.rpg-assist-panel .rpg-recipients > button {
+:is(.rpg-assist-panel, .rpg-aim-panel) { container-type: inline-size; }
+:is(.rpg-assist-panel, .rpg-aim-panel) .rpg-recipients > button {
   flex: 1 1 26%;
   min-width: 0;
   text-transform: none;
   overflow-wrap: anywhere;
   font: 600 calc(13px * var(--game-text-scale, 1))/1.2 system-ui, sans-serif;
 }
-.rpg-assist-panel .rpg-commit > button {
+:is(.rpg-assist-panel, .rpg-aim-panel) .rpg-commit > button {
   flex: 1 1 40%;
   min-width: 0;
   padding: 6px;
   text-transform: none;
   font: 700 calc(13px * var(--game-text-scale, 1))/1.2 system-ui, sans-serif;
 }
-.rpg-assist-panel .rpg-commit > button:first-child:enabled {
+:is(.rpg-assist-panel, .rpg-aim-panel) .rpg-commit > button:first-child:enabled {
   color: #052a2d;
   background: #76eccf;
 }
 @container (min-width: 600px) {
-  .rpg-assist-panel .rpg-order {
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-order {
     display: grid;
     grid-template-columns: 1.1fr 1fr;
     gap: 4px 14px;
   }
-  .rpg-assist-panel .rpg-assist {
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-assist {
     grid-area: 1 / 2 / 3;
     margin: 0;
   }
-  .rpg-assist-panel .rpg-commit,
-  .rpg-assist-panel .rpg-order > p { grid-column: 1 / -1; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-commit,
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-order > p { grid-column: 1 / -1; }
 }
 @container (max-width: 470px) {
-  .rpg-assist-panel .rpg-order { padding: 7px !important; }
-  .rpg-assist-panel .rpg-recipients > button { padding: 5px !important; font-size: 12px; }
-  .rpg-assist-panel .rpg-commit { gap: 5px !important; margin-top: 6px !important; }
-  .rpg-assist-panel .rpg-commit > button { font-size: 12px; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-order { padding: 7px !important; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-recipients > button { padding: 5px !important; font-size: 12px; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-commit { gap: 5px !important; margin-top: 6px !important; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-commit > button { font-size: 12px; }
 }
 @media (orientation: portrait) {
-  .combat-mode-rpg[data-targeting="true"] .combat-targeting-overlay:has(.rpg-assist-panel) {
+  .combat-mode-rpg[data-targeting="true"] .combat-targeting-overlay:has(:is(.rpg-assist-panel, .rpg-aim-panel)) {
     max-height: 53dvh;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .combat-mode-rpg[data-campaign-arena="true"][data-targeting="true"] .combat-targeting-overlay:has(.rpg-assist-panel) {
+  .combat-mode-rpg[data-campaign-arena="true"][data-targeting="true"] .combat-targeting-overlay:has(:is(.rpg-assist-panel, .rpg-aim-panel)) {
     max-height: 53dvh;
     padding: 5px;
   }
-  .rpg-assist-panel .rpg-order { padding: 5px !important; }
-  .rpg-assist-panel > label, .rpg-assist-panel > div[aria-label],
-  .rpg-assist-panel .rpg-order > [role="status"] { margin-bottom: 2px !important; }
-  .rpg-assist-panel .rpg-recipients > button { padding: 4px !important; font-size: 11px; }
-  .rpg-assist-panel .rpg-recipients > button div { margin-top: 1px !important; }
-  .rpg-assist-panel .rpg-assist { font-size: 11px; padding: 3px 7px; }
-  .rpg-assist-panel .rpg-commit { margin-top: 3px !important; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-order { padding: 5px !important; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) > label, :is(.rpg-assist-panel, .rpg-aim-panel) > div[aria-label],
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-order > [role="status"] { margin-bottom: 2px !important; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-recipients > button { padding: 4px !important; font-size: 11px; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-recipients > button div { margin-top: 1px !important; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-assist { font-size: 11px; padding: 3px 7px; }
+  :is(.rpg-assist-panel, .rpg-aim-panel) .rpg-commit { margin-top: 3px !important; }
 }
 
 .rpg-forecast {
@@ -172,3 +172,58 @@
   .combat-mode-rpg .combat-squad-strip .rpg-turn-meter { display: none; }
   .rpg-interpose { gap: 0; font-size: 10px; }
 }
+
+.rpg-aim-cycle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 100%;
+  gap: clamp(5px, 3cqw, 18px);
+  color: #b6f8ef;
+  text-align: center;
+  font: calc(13px * var(--game-text-scale, 1))/1.25 system-ui, sans-serif;
+}
+.rpg-aim-cycle small { display: block; color: #c3d6e0; }
+.rpg-aim-cycle button {
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #49828b;
+  border-radius: 6px;
+  background: #0b2836;
+  color: #b5fff1;
+  cursor: pointer;
+  font: bold 22px/1 system-ui, sans-serif;
+}
+.rpg-aim-cycle button:enabled:is(:hover, :focus-visible) { outline: 2px solid #ffdc86; }
+.rpg-recipients kbd {
+  background: #d3ebe9;
+  color: #102731;
+  font: bold 12px/1.3 monospace;
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-right: 4px;
+}
+.rpg-aim-count { margin-top: 3px; color: #bfdce6; font-size: 12px; }
+.rpg-recipients button[aria-pressed=true] .rpg-aim-count { color: #ffda84; }
+@media (pointer: coarse), (max-height: 520px) {
+  .rpg-aim-cycle small { display: none; }
+}
+
+@container (min-width: 600px) {
+  .rpg-aim-panel .rpg-order {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+  }
+  .rpg-aim-panel .rpg-recipients { grid-area: 1 / 2 / 3; }
+  .rpg-aim-panel .rpg-order .rpg-commit { grid-column: 1; margin-top: 0 !important; }
+}
+
+/* Custom battles float the order over a centered canvas. Raise the arena
+   while choosing a target so the front row stays above the touch controls. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .combat-mode-rpg[data-campaign-arena="false"][data-targeting="true"]:has(.rpg-aim-panel, .rpg-assist-panel) .combat-arena-frame {
+    bottom: 22dvh;
+  }
+}
+.rpg-order:has(button:focus) .rpg-aim-cycle small { visibility: hidden; }

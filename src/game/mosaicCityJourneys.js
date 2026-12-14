@@ -2,6 +2,7 @@ import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, getMosaicC
 import { MOSAIC_INTERACTION_RANGE, clampMosaicPosition, getMosaicDestinationView } from './mosaicCityRuntime.js';
 import { getMosaicExhibits } from './mosaicExhibits.js';
 import { getCityAtlas, getCityVistaDestination } from './mosaicCityAtlas.js';
+import { getMosaicCityLayout } from './mosaicCityLayout.js';
 
 const storyWorlds = new Set(MOSAIC_CHARACTER_MISSIONS.map(mission => mission.universe));
 
@@ -56,13 +57,17 @@ export function getMosaicJourneyLeg(districts, from, to) {
   return null;
 }
 
-// Carry only the lookout ID through the same cancellable portal interactions
+// Carry only the map pin ID through the same cancellable portal interactions
 // as a normal journey. Resolve its location anew after each room change.
 export function getMosaicAtlasLeg(districts, { from, to, vistaId }, state, progress, lang) {
   if (!Object.hasOwn(districts, to)) return null;
   const view = getCityAtlas(districts[to], progress, lang).views.find(item => item.id === vistaId);
-  if (!view) return null;
+  const relay = !view && getMosaicCityLayout(districts[to], progress).sites.find(item => item.id === vistaId);
+  if (!view && !relay) return null;
   if (from === to) {
+    // Arriving never lights a relay or starts a run. Keep E / Interact in charge.
+    if (relay) return { destination: { x: relay.x, y: relay.y }, pendingInteraction: null, destinationRoute: null,
+      label: (lang === 'fr' ? 'Relais ' : 'Relay ') + relay.label + ' · ' + relay[lang === 'fr' ? 'fr' : 'en'] };
     const destination = getCityVistaDestination(state, view);
     return destination && { destination, pendingInteraction: null, destinationRoute: null, label: view.title };
   }

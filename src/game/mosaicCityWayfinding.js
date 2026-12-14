@@ -55,8 +55,8 @@ function drawFootpath(ctx, state, time, bearing) {
   if (!points?.length) return;
   let from = state.player;
   let gap = 10 + (time * 30) % 24;
-  const guiding = Boolean(bearing?.vistaId);
-  const tint = bearing?.crossing ? '#debeff' : '#a2ffdb';
+  const guiding = Boolean(bearing?.vistaId || bearing?.relayId);
+  const tint = bearing?.crossing ? '#debeff' : bearing?.relayId ? '#ffdb86' : '#a2ffdb';
   ctx.save();
   if (guiding) {
     ctx.beginPath();

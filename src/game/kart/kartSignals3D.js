@@ -43,6 +43,15 @@ export function addTimingGate(mesh, postMask = 3) {
 
 export const KART_CHOICE_COLOR = Object.freeze({ boost: '#45ecff', shield: '#ffbb39' });
 
+// The nose points down local -Z. A contrasting edge survives ice and sand.
+export function addScoutArrow(mesh) {
+  for (const side of [-1, 1]) {
+    const x = side * 11;
+    addQuad(mesh, [0, 0, -9], [x, 0, 1], [x, 0, 10], [0, 0, 0], '#220d41');
+    addQuad(mesh, [0, 0.1, -7], [x, 0.1, 3], [x, 0.1, 8], [0, 0.1, -2], '#efb1ff');
+  }
+}
+
 // The same + as the lane sign. A dark diamond keeps it legible on snow.
 export function addLinkLight(mesh) {
   addQuad(mesh, [-10, 0, 0], [0, 0, 10], [10, 0, 0], [0, 0, -10], '#102039');

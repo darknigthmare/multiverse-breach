@@ -1,5 +1,5 @@
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
-import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addRouteSignal, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
+import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addRouteSignal, addScoutArrow, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
 import { KART_MATERIAL, KART_MESH_FRAGMENT, KART_SKY_FRAGMENT, makeKartSurfaceGrain } from './kartMaterials3D.js';
 import { buildKartMesh, KART_MODEL_SCALE } from './kartModel.js';
 import {
@@ -425,6 +425,7 @@ export class KartRenderer3D {
     if (id === 'shadow') addContactShadow(mesh);
     else if (id.startsWith('timer-')) addTimingGate(mesh, Number(id.slice(6)));
     else if (id === 'link') addLinkLight(mesh);
+    else if (id === 'scout') addScoutArrow(mesh);
     else if (id === 'jet') addBoostJet(mesh);
     else if (id === 'warning') addWarningRing(mesh);
     else if (id === 'crate') addItemCrate(mesh);
@@ -458,6 +459,10 @@ export class KartRenderer3D {
     };
     this.visibleChoices = 0;
     this.linkLights = 0;
+    for (const point of engine.getScoutLine?.() || []) {
+      const pose = kartSurfaceMatrix(terrain, point.x, point.y, point.angle, 1.35);
+      this._drawMesh(this._primitive('scout'), pose, [1, 1, 1, 1], 0);
+    }
     const { player } = engine;
     const sightTarget = engine.trial?.markers?.length && this.cameraMode !== 'overview'
       ? [player.x, terrain(player.x, player.y) + kartJumpHeight(player.air) + 4, player.y] : null;

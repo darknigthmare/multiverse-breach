@@ -1,17 +1,50 @@
 import React, { useState } from 'react';
 import { getExtinctionDirectiveMarkers, getExtinctionMargin } from '../game/extinctionFieldDirectives.js';
-import { extinctionGuidanceChoice, extinctionPadName, getExtinctionGuidance } from '../game/extinctionGuidance.js';
+import { extinctionGuidanceChoice, extinctionPadName, getExtinctionPassagePlans } from '../game/extinctionGuidance.js';
 
-function routeCaption(state, route, choice, fr) {
+function routeCaption(plan, choice, fr) {
   if (choice === 'off') return fr ? 'Tracé désactivé.' : 'Trail disabled.';
+  const route = plan?.route;
   if (!route) return fr ? 'Aucun point à rejoindre pour le moment.' : 'No destination right now.';
+  if (route.passage && plan.after) return route.direction + ' · ' + plan.after.name;
   if (route.reached) return route.name + (fr ? ' · À portée' : ' · Within reach');
-  let total = 0, x = state.px, y = state.py;
-  for (const point of route.points) {
-    total += Math.hypot(point.wx - x, point.wy - y);
-    x = point.wx; y = point.wy;
-  }
-  return route.name + ' · ' + Math.ceil(total) + ' m';
+  return route.name + ' · ' + Math.ceil(plan.metres) + ' m';
+}
+
+function MapLeg({ route, x, y, onward = false }) {
+  const end = route.points.at(-1);
+  return (
+    <g data-route-target={onward ? undefined : route.id} data-route-after={onward ? route.id : undefined}
+      stroke={route.color} fill="none" strokeWidth=".26">
+      <polyline strokeLinejoin="round" strokeDasharray=".6 .25"
+        points={[[x, -y], ...route.points.map(p => [p.wx, -p.wy])].map(pair => pair.join(',')).join(' ')} />
+      <circle cx={end.wx} cy={-end.wy} r={route.passage ? 1.65 : 1} />
+    </g>
+  );
+}
+
+function PassagePlans({ plans, active, fr, choose }) {
+  const risks = fr ? { rift: 'Faille', margin: 'Marge', hostile: 'Ennemi' }
+    : { rift: 'Rift', margin: 'Margin', hostile: 'Enemy' };
+  const ticks = plans[1]?.route.passage.ticks;
+  return (
+    <div className="extinction-guidance-options extinction-passage-plans">
+      <strong>{fr ? 'Distance à parcourir' : 'Travel distance'}
+        {ticks > 0 && <small data-passage-wait>{fr ? 'Recharge' : 'Cooldown'} · {Math.ceil(ticks / 60)} s</small>}
+      </strong>
+      {plans.map(({ id, route, after, metres }) => {
+        const risk = route?.passage?.risk;
+        const otherGoal = after && after.id !== plans[0].route?.id;
+        return <button type="button" key={id} data-guide-via={id} aria-pressed={active === id}
+          onClick={() => choose(id)}>
+          <b>{route?.direction || (fr ? 'Direct' : 'On foot')}</b>
+          <small>{route ? Math.ceil(metres) + ' m' : '—'}</small>
+          {otherGoal && <small>{after.name}</small>}
+          {risk && <small data-passage-risk={risk}>⚠ {fr ? 'Sortie' : 'Exit'} · {risks[risk]}</small>}
+        </button>;
+      })}
+    </div>
+  );
 }
 
 /** North is the direction the player faces at spawn. Geometry comes directly
@@ -23,8 +56,13 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
   const angle = active ? state.angle * 180 / Math.PI : 0;
   const margin = active && getExtinctionMargin(state);
   const markers = active ? getExtinctionDirectiveMarkers(state) : [];
-  const [choice, setChoice] = useState(() => extinctionGuidanceChoice(state));
-  const route = active && getExtinctionGuidance(state, lang);
+  const [selection, setSelection] = useState(() => ({
+    choice: extinctionGuidanceChoice(state), via: state?.guideGateId ? 'gate-' + state.guideGateId : 'direct'
+  }));
+  const { choice, via } = selection;
+  const plans = active ? getExtinctionPassagePlans(state, lang) : [];
+  const plan = plans.find(p => p.id === via);
+  const route = plan?.route;
   const options = active && [
     ['mission', fr ? 'Objectif' : 'Mission'],
     ['aid', fr ? 'Soins' : 'Aid', !state.loot.some(item => item.effect === 'heal' && !item.used)],
@@ -48,17 +86,14 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
           fill={box.kind === 'barrier' ? '#ffbf69' : '#94a6bf'} />)}
         {arena.boostPads.map(box => <rect key={box.id} x={box.x} y={-box.y - box.h} width={box.w} height={box.h}
           fill={state?.clearedPads?.includes(box.id) ? '#55ff97' : '#44ebff'} />)}
+        {route && <MapLeg route={route} x={state.px} y={state.py} />}
+        {plan?.after && <MapLeg route={plan.after} x={route.passage.to.wx} y={route.passage.to.wy} onward />}
         {arena.gates.map(gate => <g key={gate.id} transform={`translate(${gate.wx}, ${-gate.wy})`}>
           <circle r="1.32" fill="#6419a3" stroke="#edc4ff" strokeWidth=".2" />
           <text x="0" y=".69" fill="#fff" textAnchor="middle" fontSize="2" fontWeight="bold">{gate.id}</text>
         </g>)}
         {markers.map(marker => <circle key={marker.id} cx={marker.wx} cy={-marker.wy} r=".55"
           fill={marker.status === 'secured' ? '#8cffa5' : '#ffeb82'} />)}
-        {route && <g data-route-target={route.id} stroke={route.color} fill="none" strokeWidth=".26">
-          <polyline strokeLinejoin="round" strokeDasharray=".6 .25"
-            points={[[state.px, -state.py], ...route.points.map(p => [p.wx, -p.wy])].map(pair => pair.join(',')).join(' ')} />
-          <circle cx={route.points.at(-1).wx} cy={-route.points.at(-1).wy} r="1" />
-        </g>}
         <path d="M0 -1.1 L.88 .92 L0 .56 L-.88 .92 Z" fill="white" stroke="#142037" strokeWidth=".14"
           transform={`translate(${active ? state.px : 0}, ${active ? -state.py : 0}) rotate(${angle})`} />
       </svg>
@@ -73,18 +108,23 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
       </div>
       {active && onGuide && <section className="extinction-guidance" aria-label={fr ? 'Guidage au sol' : 'Ground guidance'}>
         <div><strong>{fr ? 'Guidage au sol' : 'Ground guidance'}</strong>
-          <output style={{ color: route?.color }}>{routeCaption(state, route, choice, fr)}</output>
+          <output style={{ color: route?.color }}>{routeCaption(plan, choice, fr)}</output>
         </div>
         <div className="extinction-guidance-options">
           {options.map(([id, label, disabled], index) => <React.Fragment key={id}>
             {index === 3 && <strong>{fr ? 'Circuit aérien' : 'Air circuit'} · {state.clearedPads.length}/3 · +25 {fr ? 'armure' : 'armor'}</strong>}
             <button type="button" data-guide={id} disabled={disabled} aria-pressed={choice === id}
-              onClick={() => { if (onGuide(id)) setChoice(id); }}>
+              onClick={() => { if (onGuide(id)) setSelection({ choice: id, via: 'direct' }); }}>
               {disabled && index >= 3 && '✓ '}{label}
             </button>
           </React.Fragment>)}
         </div>
-        <p>{route?.circuit
+        {plans.length > 1 && <PassagePlans plans={plans} fr={fr} active={via}
+          choose={id => { if (onGuide(id)) setSelection({ choice, via: id }); }} />}
+        <p>{route?.passage
+          ? (fr ? 'Rejoins le cercle violet puis utilise E ou PASSAGE. Le guidage reprend à la sortie. Les dangers peuvent évoluer.'
+            : 'Reach the violet ring and use E or GATE. Guidance resumes at the exit. Hazards can change.')
+          : route?.circuit
           ? (fr ? 'Suis les chevrons jusqu’à la dalle puis avance vers le nord. Après chaque saut réussi, le tracé passe à la dalle suivante.'
             : 'Follow the chevrons to the pad, then head north. Clearing a rail selects the next pad.')
           : (fr ? 'Le triangle au bord du radar pointe vers le prochain virage. Choisis une dalle pour guider tes sauts.'

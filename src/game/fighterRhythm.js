@@ -146,7 +146,7 @@ export function fighterStyleInfo(style, lang) {
     step: data.step, pressure: data.pressure, restore: data.restore };
 }
 
-export function fighterRiposteKeys(rhythm, reverse) {
-  return [rhythm.light && (reverse ? 'P' : 'F'), rhythm.heavy && (reverse ? 'M' : 'G')]
+export function fighterRiposteKeys(rhythm, reverse, gamepad = false) {
+  return [rhythm.light && (gamepad ? 'X' : reverse ? 'P' : 'F'), rhythm.heavy && (gamepad ? 'Y' : reverse ? 'M' : 'G')]
     .filter(Boolean).join(' / ');
 }

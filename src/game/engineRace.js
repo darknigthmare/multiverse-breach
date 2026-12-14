@@ -520,7 +520,7 @@ export class EngineRace {
     garageUpgrades = {},
     kartLoadout = null,
     pilotSpec = null,
-    { timeTrial = false, referenceLap = null, onTrialRecord = null } = {}
+    { timeTrial = false, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
   ) {
     this.lang = 'fr';
     this.width = width;
@@ -528,6 +528,8 @@ export class EngineRace {
     this.onFinish = onFinish;
     this.trackId = trackId;
     this.timeTrialEnabled = timeTrial;
+    this.linePlan = timeTrial ? null : linePlan;
+    this.scouting = scouting;
     this.referenceLap = referenceLap;
     this.onTrialRecord = onTrialRecord;
     this.garageUpgrades = garageUpgrades || {};
@@ -540,7 +542,7 @@ export class EngineRace {
     this.driverBusts = new Map();
     this.garageStats = this.computeGarageStats(this.garageUpgrades);
     this.images = {};
-    Object.entries(RACE_ASSETS).forEach(([key, src]) => {
+    if (!scouting) Object.entries(RACE_ASSETS).forEach(([key, src]) => {
       const image = new Image();
       image.src = src;
       this.images[key] = image;
@@ -636,6 +638,7 @@ export class EngineRace {
   setTrack(trackId) {
     if (!RACE_TRACKS[trackId] || trackId === this.trackId) return;
     this.trackId = trackId;
+    this.linePlan = null;
     this.reset();
   }
 
@@ -799,13 +802,13 @@ export class EngineRace {
     if (item === 'boost') {
       kart.boost = Math.max(kart.boost, 1.45 + (kart.ai ? 0 : this.garageStats.boostBonus));
       kart.speed = Math.max(kart.speed, 215);
-      if (!kart.ai) this.showMessage('Suture de vitesse: boost instable');
+      if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Speed stitch · Unstable boost' : 'Suture de vitesse · Turbo instable');
       this.spawnParticles(kart.x, kart.y, '#39c5bb', 18);
       return true;
     }
     if (item === 'shield') {
       kart.shield = 4;
-      if (!kart.ai) this.showMessage('Voile de garde actif');
+      if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Guard veil active' : 'Voile de garde actif');
       return true;
     }
     if (item === 'trap') {
@@ -814,7 +817,7 @@ export class EngineRace {
         y: kart.y - Math.sin(kart.angle) * 34
       };
       this.track.hazards.push({ ...back, r: 24, phase: this.time, temporary: 8, ownerId: kart.id });
-      if (!kart.ai) this.showMessage('Noeud de trame largue');
+      if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Weave knot dropped' : 'Nœud de trame largué');
       return true;
     }
     if (item === 'anchor') {
@@ -823,7 +826,7 @@ export class EngineRace {
       kart.shield = Math.max(kart.shield, 1.6);
       kart.speed = Math.max(kart.speed, 155);
       this.spawnParticles(kart.x, kart.y, '#d8fffb', 16);
-      if (!kart.ai) this.showMessage('Balise d ancrage: trajectoire stabilisee');
+      if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Anchor active · Line stabilised' : 'Balise active · Trajectoire stabilisée');
       return true;
     }
     if (item === 'mirror') {
@@ -848,7 +851,7 @@ export class EngineRace {
         target.portalCooldown = 1.2;
         this.spawnParticles(kart.x, kart.y, '#39c5bb', 20);
         this.spawnParticles(target.x, target.y, '#39c5bb', 20);
-        if (!kart.ai) this.showMessage('Faille miroir: permutation de trajectoire');
+        if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Mirror rift · Positions swapped' : 'Faille miroir · Places inversées');
       }
       return true;
     }
@@ -864,7 +867,7 @@ export class EngineRace {
         }
         this.spawnParticles(other.x, other.y, '#9b59b6', 12);
       });
-      if (!kart.ai) this.showMessage('Onde de freinage: zone perturbee');
+      if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Brake wave · Zone disrupted' : 'Onde de freinage · Zone perturbée');
       return true;
     }
     this.projectiles.push({
@@ -876,7 +879,7 @@ export class EngineRace {
       color: '#ffeb3b',
       ownerId: kart.id
     });
-    if (!kart.ai) this.showMessage('Aiguille de resonance lancee');
+    if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Resonance needle launched' : 'Aiguille de résonance lancée');
     return true;
   }
 
@@ -1037,7 +1040,7 @@ export class EngineRace {
     const wantsForward = input.accel && !input.brake;
     if (wantsForward && Math.abs(kart.speed) < 18 && road.factor < 0.38) {
       kart.stuckTimer += dt;
-      if (kart.stuckTimer > 1.8) this.recoverKart(kart, 'Reancrage automatique: sortie de piste');
+      if (kart.stuckTimer > 1.8) this.recoverKart(kart, this.lang === 'en' ? 'Off road · Auto recovery' : 'Hors-piste · Retour automatique');
     } else {
       kart.stuckTimer = Math.max(0, kart.stuckTimer - dt * 2);
     }
@@ -1046,16 +1049,44 @@ export class EngineRace {
   // In guided mode the player selects a line, not a fixed steering lock.
   // Follow connected segments even when the other arm of an eight is closer.
   getLaneSteering(kart, road, turn) {
-    const target = this.getTrackPointAhead(road, 61 + Math.min(kart.speed, 360) * 0.18);
+    const target = this.getLanePoint(road, 61 + Math.min(kart.speed, 360) * 0.18, turn);
+    const desired = Math.atan2(target.y - kart.y, target.x - kart.x);
+    return clamp(angleDelta(kart.angle, desired) * 1.8, -1, 1);
+  }
+
+  getLanePoint(road, ahead, turn) {
+    const target = this.getTrackPointAhead(road, ahead);
     const a = this.track.waypoints[target.segmentIndex];
     const b = this.track.waypoints[(target.segmentIndex + 1) % this.track.waypoints.length];
     const angle = Math.atan2(b.y - a.y, b.x - a.x);
     const offset = turn * this.track.roadWidth * 0.26;
-    const desired = Math.atan2(
-      target.y + Math.cos(angle) * offset - kart.y,
-      target.x - Math.sin(angle) * offset - kart.x
-    );
-    return clamp(angleDelta(kart.angle, desired) * 1.8, -1, 1);
+    return { x: target.x - Math.sin(angle) * offset, y: target.y + Math.cos(angle) * offset, angle };
+  }
+
+  // Only the isolated scout drives these inputs. Live karts choose freely.
+  getScoutTarget() {
+    if (!this.linePlan || this.player.finished) return null;
+    const progress = this.player.routeProgress;
+    return this.track.routeChoices.find(pad => pad.kind === this.linePlan.kind
+      && this.isRouteChoiceOpen(pad) && pad.progress > progress
+      && (pad.progress - progress) * this.track.pathMetrics.totalLength < this.linePlan.horizon) || null;
+  }
+
+  getScoutLine() {
+    const kart = this.player;
+    const road = kart._roadAnchor;
+    if (!this.linePlan || !road || kart.finished || this.countdown > 0 || kart.spin > 0
+      || road.factor < 0.28 || Math.cos(kart.angle - road.angle) * kart.speed < -36) return [];
+    const pad = this.getScoutTarget();
+    const end = pad ? (pad.progress - kart.routeProgress) * this.track.pathMetrics.totalLength - pad.r : 180;
+    const line = [];
+    for (let d = 38; d < Math.min(end, 180); d += 28) {
+      const point = this.getLanePoint(road, d, pad?.side || 0);
+      // The marker must never cover the hazard warning ring.
+      if (this.track.hazards.some(hazard => distance(point, hazard) < this.getHazardRadius(hazard) + 15)) continue;
+      line.push(point);
+    }
+    return line;
   }
 
   updateDrift(kart, input, dt) {
@@ -1072,7 +1103,7 @@ export class EngineRace {
     const tier = DRIFT_TIERS[driftTier(kart.driftCharge)];
     if (input.drift) {
       // Straightening between bends keeps the earned charge without gaining more.
-      if (charging && tier && Math.random() < 0.35) this.spawnDriftSpark(kart, tier.color);
+      if (!this.scouting && charging && tier && Math.random() < 0.35) this.spawnDriftSpark(kart, tier.color);
       return;
     }
     kart.driftCharge = 0;
@@ -1229,7 +1260,7 @@ export class EngineRace {
   }
 
   recoverPlayer() {
-    return this.recoverKart(this.player, 'Reancrage sur le couloir de course');
+    return this.recoverKart(this.player, this.lang === 'en' ? 'Back on track' : 'Retour sur la piste');
   }
 
   getTelemetry() {
@@ -1302,7 +1333,7 @@ export class EngineRace {
         kart.boost = Math.max(kart.boost, 0.42 + (kart.ai ? 0 : this.garageStats.boostBonus * 0.55));
         kart.speed = Math.max(kart.speed, 188);
         this.spawnParticles(kart.x, kart.y, '#d8fffb', 10);
-        if (!kart.ai) this.showMessage('Tremplin de faille: trick boost');
+        if (!kart.ai) this.showMessage(this.lang === 'en' ? 'Rift ramp · Aerial boost' : 'Tremplin de faille · Turbo aérien');
       }
       if (zone.type === 'portal' && kart.portalCooldown <= 0 && zone.exit) {
         const entryRoad = this.getKartRoadAnchor(kart);
@@ -1442,7 +1473,7 @@ export class EngineRace {
       this.fragmentsCollected += fragment.value || 1;
       kart.boost = Math.max(kart.boost, 0.18 + this.garageStats.boostBonus * 0.35);
       this.spawnParticles(fragment.x, fragment.y, '#ffeb3b', 10);
-      this.showMessage(`Fragment de piste ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`);
+      this.showMessage(`${this.lang === 'en' ? 'Track fragment' : 'Fragment de piste'} ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`);
     });
   }
 
@@ -1558,7 +1589,9 @@ export class EngineRace {
             const label = this.lang === 'en' ? 'Lap' : 'Tour';
             this.showMessage(`${label} ${kart.lap} · ${kart.lapTimes.at(-1).toFixed(2)} s`);
           }
-        } else if (!kart.ai) this.showMessage(kart.finished ? 'Dernier verrou scelle' : `Tour ${kart.lap + 1}/${this.track.laps}`);
+        } else if (!kart.ai) this.showMessage(kart.finished
+          ? (this.lang === 'en' ? 'Final seal closed' : 'Dernier verrou scellé')
+          : `${this.lang === 'en' ? 'Lap' : 'Tour'} ${kart.lap + 1}/${this.track.laps}`);
       }
       advanceGates(0, to);
     }
@@ -1618,7 +1651,7 @@ export class EngineRace {
     if (this.objective.type === 'timeLimit') {
       this.objective.failed = this.time > this.objective.seconds;
       this.objective.complete = this.player.finished && this.time <= this.objective.seconds;
-      if (this.objective.failed) this.showMessage('Surcharge atteinte: objectif secondaire perdu');
+      if (this.objective.failed) this.showMessage(this.lang === 'en' ? 'Overload · Secondary objective failed' : 'Surcharge · Objectif secondaire perdu');
       return;
     }
     if (this.objective.type === 'beatRival') {
@@ -1690,6 +1723,7 @@ export class EngineRace {
   }
 
   spawnParticles(x, y, color, count) {
+    if (this.scouting) return;
     for (let i = 0; i < count; i += 1) {
       const angle = (i / count) * TAU + this.time;
       const speed = 35 + (i % 5) * 17;
@@ -2533,6 +2567,10 @@ export class EngineRace {
 
   drawProjectedRaceObjects(ctx) {
     const projected = [];
+    for (const point of this.getScoutLine()) {
+      const p = this.projectToRearCamera(point);
+      if (p) projected.push({ type: 'scout', p, source: point });
+    }
     const marker = this.trial?.markers[this.player.nextLapGate - 1];
     if (marker) {
       const gap = ((marker.progress - this.player.routeProgress + 1) % 1) * this.track.pathMetrics.totalLength;
@@ -2608,6 +2646,24 @@ export class EngineRace {
         if (entry.type === 'choice') {
           const radius = entry.source.r * lerp(42, 390, entry.p.t ** 1.08) / 125;
           drawRoutePad(ctx, entry.source, entry.p, radius);
+        }
+        if (entry.type === 'scout') {
+          const { x, y, scale } = entry.p;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(scale, scale * 0.62);
+          ctx.rotate(entry.source.angle - this.player.angle);
+          ctx.beginPath();
+          ctx.moveTo(-10, 5);
+          ctx.lineTo(0, -4);
+          ctx.lineTo(10, 5);
+          ctx.strokeStyle = '#220d41';
+          ctx.lineWidth = 9;
+          ctx.stroke();
+          ctx.strokeStyle = '#efb1ff';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.restore();
         }
         if (entry.type === 'link') {
           const { x, y, scale } = entry.p;
@@ -3078,6 +3134,8 @@ export class EngineRace {
         ctx.stroke();
       }
     }
+    ctx.fillStyle = '#efb1ff';
+    for (const point of this.getScoutLine()) ctx.fillRect(point.x - 9, point.y - 9, 18, 18);
     for (const gate of this.trial?.markers || []) {
       ctx.fillStyle = gate.gate === this.player.nextLapGate ? '#f6ffff' : '#49b0e0';
       ctx.fillRect(gate.x - 11, gate.y - 11, 22, 22);

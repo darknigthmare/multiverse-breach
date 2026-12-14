@@ -2160,7 +2160,7 @@ function App() {
 
   const replayOcCampaignEnding = () => {
     const finalMission = getOcCampaignMission(OC_FINAL_MISSION_ID);
-    if (!finalMission || !completedStages.includes(OC_FINAL_MISSION_ID)) return;
+    if (!finalMission || !completedStages.some(id => String(id) === String(OC_FINAL_MISSION_ID))) return;
     setActiveStage(finalMission);
     setLastBattleResult('victory');
     setLastBattleSummary(null);
@@ -2584,7 +2584,7 @@ function App() {
     sound.playSfx('click');
   };
 
-  const continueTrace = async (modeId, { wardrobeHeroId, artworkId, recruitment } = {}) => {
+  const continueTrace = async (modeId, { wardrobeHeroId, artworkId, recruitment, objective } = {}) => {
     const isCurrent = cloudEpochRef.current.capture();
     let effectiveOnboarding = onboarding;
     let effectiveRoster = unlockedHeroes;
@@ -2599,6 +2599,13 @@ function App() {
     }
     if (!isCurrent()) return;
     const screen = getTraceContinuationScreen(effectiveOnboarding);
+    if (screen === 'hub' && modeId === 'outfits' && objective?.kind === 'outfits' && objective.id) {
+      setJournalVisit({ outfitPackId: objective.id });
+      setPortalMode('store');
+      setCurrentScreen('portal');
+      sound.playSfx('click');
+      return;
+    }
     if (screen === 'hub' && modeId === 'recruit' && recruitment?.heroId) {
       // Reconciliation can grant the requested hero while the Journal is open.
       // The portal also resolves its offers again against the current DLC profile.
@@ -2618,7 +2625,7 @@ function App() {
         missionModeFilter: 'all', mediaFilter: 'all', briefingStageId: null, showMissionArchive: false }
       : destinationNavigation(modeId);
     if (screen === 'hub' && destination) {
-      hubNavigationRef.current = { ...hubNavigationRef.current, ...destination };
+      hubNavigationRef.current = { ...hubNavigationRef.current, ...destination, objective };
       setHubInitialTab(destination.activeTab);
     }
     setCurrentScreen(screen);
@@ -2685,7 +2692,7 @@ function App() {
             unlockedHeroes: unlockedHeroes.length,
             onDismissJournal: () => setJournalVisit(null),
             journal: { heroes: [createPlayerHero(playerProfile), ...HEROES_DB], unlockedHeroes, completedStages,
-              visit: journalVisit, portalCollection,
+              visit: journalVisit, portalCollection, inventory, disabledEnemies: disabledAssets.enemies,
               endingHistory: ocCampaignState.endingHistory, city: activityProgress.mosaicCharacterMissions,
               activityProgress, raceCareer: portalCollection.raceCareer,
               hiddenUniverses: runtimeHiddenUniverses, disabledHeroes: disabledAssets.heroes, disabledStages: disabledAssets.stages },
@@ -2871,6 +2878,7 @@ function App() {
           <PortalScreen
             lang={lang}
             initialHeroId={portalMode === 'store' ? journalVisit?.heroId : null}
+            initialOutfitPackId={portalMode === 'store' ? journalVisit?.outfitPackId : null}
             gold={gold}
             onRerollRotation={rerollPortalRotation}
             onOpenAnchorProfile={() => { setHubInitialTab('anchorProfile'); setJournalVisit(null); setCurrentScreen('hub'); }}

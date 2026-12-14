@@ -4,10 +4,12 @@ import { HEROES_DB } from '../src/game/heroes.js';
 import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
-import { getCityAtlas, getCityAtlasIndex, discoverCityView, getCityBearing, filterCityAtlas } from '../src/game/mosaicCityAtlas.js';
+import { getCityAtlas, getCityAtlasIndex, discoverCityView, getCityBearing, filterCityAtlas, cityRelayProgress,
+  filterCityRelays, accessibleDistricts } from '../src/game/mosaicCityAtlas.js';
 import { getMosaicAtlasLeg, getMosaicJourneyPage } from '../src/game/mosaicCityJourneys.js';
-import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
-import { getMosaicUniverseCatalog, getMosaicDestinationView, advanceMosaicPlayer, getMosaicSceneObstacles, isMosaicPositionBlocked,
+import { getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../src/game/mosaicCityLayout.js';
+import { activateMosaicRelay, advanceMosaicRelay, summarizeCityRelays } from '../src/game/mosaicCityRelays.js';
+import { getMosaicUniverseCatalog, getMosaicDestinationView, advanceMosaicPlayer, getMosaicSceneObstacles, isMosaicPositionBlocked, resolveMosaicInteraction,
   isMosaicSegmentClear, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
 
 const room = (id, worldW, worldH, x, y, terminals) => ({
@@ -223,4 +225,103 @@ test('a visit at a restored rose requires a clear step and can be overridden bef
   advanceMosaicPlayer(state, district, 20);
   assert.equal(state.destination, null);
   assert.equal(state.pendingInteraction, null);
+});
+
+test('relay index prioritises one remaining switch and keeps inaccessible records out of the totals', () => {
+  const saved = { cityRelays: {
+    forge: { A: true, B: true, bestMs: 12000 },
+    archives: { B: true, bestMs: 1 },
+    atrium: { A: true, B: true, bestMs: -5 },
+    threads: { A: 'true', B: 1 },
+    'universe-inactive': { A: true, B: true, bestMs: 7000 }
+  } };
+  const rooms = accessibleDistricts([], 'fr');
+  const { entries } = getCityAtlasIndex(rooms, saved, 'fr');
+  const summary = cityRelayProgress([], saved, 'fr');
+  assert.deepEqual(summary, summarizeCityRelays(entries));
+  assert.deepEqual(summary, { lit: 5, total: 8, opened: 2, districts: 4, timed: 1,
+    next: { districtId: 'archives', relayId: 'relay-A', label: 'Archives A.R.C.A.', universe: null } });
+  assert.equal(cityRelayProgress(['Inactive'], saved).timed, 2);
+  assert.equal(cityRelayProgress([], saved, 'en').next.label, 'A.R.C.A. Archives');
+  const ids = options => filterCityRelays(entries, options).map(entry => entry.district.id);
+  assert.deepEqual(ids({ currentId: 'threads' }), ['archives', 'threads']);
+  assert.deepEqual(ids({ filter: 'trial' }), ['atrium']);
+  assert.deepEqual(ids({ filter: 'timed' }), ['forge']);
+  assert.deepEqual(ids({ query: 'gálerie' }), ['threads']);
+  assert.equal(saved.cityRelays['universe-inactive'].bestMs, 7000);
+});
+
+test('relay targets across all districts require physical interaction and a real gate crossing for a time', t => {
+  const graph = Object.fromEntries(districts.map(d => [d.id, { ...d }]));
+  const portal = target => ({ id: 'to-' + target, x: 830, y: 430, label: target, target });
+  graph.atrium.portals = ['archives', 'forge', 'threads'].map(portal);
+  const known = new Map(districts.map(d => [d.universe, d.id]));
+  let progress = { cityRelays: { absent: { A: true } }, activeId: 'retained' };
+  let walked = 0;
+  for (const district of districts) {
+    const id = district.id;
+    const page = district.universe ? getMosaicJourneyPage(worlds, district.universe) : 0;
+    graph.threads.portals = getMosaicDestinationView(worlds, { page }).items.map(name => portal(known.get(name)));
+    const state = { player: { ...district.spawn }, obstacles: obstaclesFor(district) };
+    const layout = getMosaicCityLayout(district, progress);
+    const scene = { zones: getMosaicRelayZones(layout, 'en') };
+    let tick = 0;
+    function walk(run = null, gate = null) {
+      for (let frame = 0; frame < 800 && state.destination; frame++) {
+        const moved = advanceMosaicPlayer(state, district, 50);
+        assert.ok(moved <= 7.051);
+        tick += 3;
+        if (run) run = advanceMosaicRelay(run, district, gate, state.player, moved);
+      }
+      assert.equal(state.destination, null, id);
+      return run;
+    }
+    for (const site of layout.sites) {
+      const request = { from: 'atrium', to: id, vistaId: site.id };
+      for (const target of district.universe ? ['threads', id] : id === 'atrium' ? [] : [id]) {
+        const leg = getMosaicAtlasLeg(graph, request, state, progress, 'en');
+        assert.deepEqual(leg.pendingInteraction, { id: 'to-' + target, type: 'portal', journeyTo: id, vistaId: site.id });
+        request.from = target;
+      }
+      const leg = getMosaicAtlasLeg(graph, request, state, progress, 'en');
+      assert.equal(leg.pendingInteraction, null);
+      assert.match(leg.label, /^Relay [AB]/);
+      Object.assign(state, leg);
+      walk();
+      const hit = resolveMosaicInteraction(state.player, scene);
+      assert.equal(hit?.id, site.id);
+      assert.equal(progress.cityRelays[id]?.[site.label], undefined);
+      progress = activateMosaicRelay(progress, district, hit, null, tick, 'en').progress;
+      if (site.label === 'A') {
+        const bearing = getCityBearing(state, { district, atlas: getCityAtlas(district, progress),
+          layout: getMosaicCityLayout(district, progress), zones: scene.zones, lang: 'en' });
+        assert.equal(bearing.kind, 'relay');
+        assert.equal(bearing.goal.label, 'B');
+      }
+      walked++;
+    }
+    const open = getMosaicCityLayout(district, progress);
+    state.obstacles = [...getMosaicSceneObstacles(district, district.zones), ...getMosaicLayoutObstacles(open)];
+    const { run } = activateMosaicRelay(progress, district, resolveMosaicInteraction(state.player, scene), null, tick, 'en');
+    assert.equal(run.start, 'B');
+    state.destination = open.gate;
+    const crossed = walk(run, open.gate);
+    assert.ok(crossed.passed, id);
+    state.destination = open.sites[0];
+    const arrival = walk(crossed, open.gate);
+    progress = activateMosaicRelay(progress, district, resolveMosaicInteraction(state.player, scene), arrival, tick, 'en').progress;
+    assert.ok(progress.cityRelays[id].bestMs > 0);
+  }
+  const reloaded = normalizeMosaicCharacterMissions(sanitizeSaveCore(JSON.parse(JSON.stringify({
+    activityProgress: { mosaicCharacterMissions: progress }
+  }))).activityProgress.mosaicCharacterMissions);
+  const summary = cityRelayProgress(worlds, reloaded);
+  assert.equal(summary.next, null);
+  assert.equal(summary.lit, walked);
+  assert.equal(summary.total, walked);
+  assert.equal(summary.opened, districts.length);
+  assert.equal(summary.timed, districts.length);
+  assert.equal(reloaded.activeId, 'retained');
+  assert.deepEqual(reloaded.cityRelays.absent, { A: true });
+  t.diagnostic(walked + ' relay routes, ' + summary.opened + ' gates, ' + summary.timed + ' time trials after reload');
 });

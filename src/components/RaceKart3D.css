@@ -238,3 +238,25 @@
 .kart-series button span { font-variant-numeric: tabular-nums; font-size: 12px; }
 .kart-series progress { width: 100%; height: 5px; accent-color: #69efcf; }
 .kart-series [aria-pressed="true"] progress { accent-color: #084b49; }
+
+.kart-scout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  align-items: center;
+  background: #100e22;
+  color: #e7e4ff;
+  padding: .65rem .9rem;
+  border-inline-start: .23rem solid #efb1ff;
+  line-height: 1.45;
+  font-size: .88rem;
+}
+.kart-scout button { min-height: 44px; }
+.kart-scout [role="status"] { flex: 1 1 18rem; }
+.kart-scout strong { display: block; color: #efb1ff; }
+.race-mode-shell .kart-lap-bar .kart-scout-direction { color: #efb1ff; font-weight: 800; }
+.race-mode-shell .race-touch-controls button[data-scout] {
+  outline: 3px solid #efb1ff;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px #220d41;
+}

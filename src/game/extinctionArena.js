@@ -66,7 +66,15 @@ export const EXTINCTION_PASSAGE_TICKS = 240;
 export function getExtinctionPassage(state, margin = null) {
   if (!state?.arena?.gates || state.phase !== 'running' || state.paused || state.hp <= 0
     || state.jumpHeight || state.jumpVelocity) return null;
-  const index = state.arena.gates.findIndex(gate => Math.hypot(gate.wx - state.px, gate.wy - state.py) <= EXTINCTION_PASSAGE_RADIUS);
+  const entrance = state.arena.gates.find(gate => Math.hypot(gate.wx - state.px, gate.wy - state.py) <= EXTINCTION_PASSAGE_RADIUS);
+  return entrance ? getExtinctionPassagePreview(state, entrance.id, margin) : null;
+}
+
+// The map can inspect an exit from anywhere. Only getExtinctionPassage
+// checks physical presence, landing and permission to cross.
+export function getExtinctionPassagePreview(state, entranceId, margin = null) {
+  if (state?.phase !== 'running' || state.hp <= 0 || state.arena?.gates?.length !== 2) return null;
+  const index = state.arena.gates.findIndex(gate => gate.id === entranceId);
   if (index < 0) return null;
   const to = state.arena.gates[1 - index];
   const distance = p => Math.hypot(p.wx - to.wx, p.wy - to.wy);
@@ -89,6 +97,7 @@ export function crossExtinctionPassage(state) {
   state.onPad = null; state.launchPad = null;
   state.gateReadyAt = state.t + EXTINCTION_PASSAGE_TICKS;
   state.crossings = (state.crossings || 0) + 1;
+  if (state.guideGateId) state.guideGateId = null;
   return true;
 }
 

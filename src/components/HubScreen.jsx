@@ -564,9 +564,9 @@ export function OcCampaignChronicle({
       </div>
 
       <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
-        <button type="button" className="btn-retro oc-primary-action" data-campaign-resume-stage={resumeTarget.stage?.id} disabled={!resumeTarget.stage || (resumeTarget.kind === 'ending-replay' ? typeof onReplayEnding !== 'function' : typeof onOpenBriefing !== 'function')} onClick={() => {
+        <button type="button" className="btn-retro oc-primary-action" data-campaign-resume-stage={resumeTarget.stage?.id} disabled={!resumeTarget.stage || (canonicalProgress.missionsComplete ? typeof onReplayEnding !== 'function' : typeof onOpenBriefing !== 'function')} onClick={() => {
           if (!resumeTarget.stage) return;
-          if (resumeTarget.kind === 'ending-replay') onReplayEnding?.(canonicalProgress.endingId);
+          if (canonicalProgress.missionsComplete) onReplayEnding?.(canonicalProgress.endingId);
           else onOpenBriefing?.(resumeTarget.stage);
         }}>
           {resumeTarget.kind === 'ending-replay' ? (lang === 'fr' ? 'REJOUER LA CONCLUSION' : 'REPLAY CONCLUSION') : resumeTarget.kind === 'ending-choice' ? (lang === 'fr' ? 'CHOISIR UNE CONCLUSION' : 'CHOOSE A CONCLUSION') : (lang === 'fr' ? 'CONTINUER LA CAMPAGNE' : 'CONTINUE CAMPAIGN')}
@@ -1796,6 +1796,7 @@ function FactionArcBrowser({ lang, arcProgress, onClaimArcReward }) {
 
 function MosaicCityHub({
   lang,
+  initialObjective,
   heroes,
   unlockedHeroes,
   completedStages,
@@ -2524,7 +2525,7 @@ function MosaicCityHub({
     const { label, ...navigation } = leg;
     Object.assign(stateRef.current, navigation);
     if (journeyRequest.to === currentDistrict) {
-      setHubLog((lang === 'fr' ? 'Vers le panorama · ' : 'Heading to the lookout · ') + label);
+      setHubLog('Destination · ' + label);
       return;
     }
     setHubLog(lang === 'fr'
@@ -3067,7 +3068,7 @@ function MosaicCityHub({
       if (hudOcclusion) playerProtectedRects.push({ ...hudOcclusion,
         x: state.camera.x + hudOcclusion.x, y: state.camera.y + hudOcclusion.y });
       drawMosaicMissionObjectLabel(ctx, labelledObject, { viewport: labelViewport, protectedRects: playerProtectedRects });
-      drawRelayPrompt(ctx, state, cityLayout, interaction, lang);
+      drawRelayPrompt(ctx, state, cityLayout, interaction, lang, sceneHudRef.current?.cityMinimap);
 
       ctx.restore();
 
@@ -3186,14 +3187,14 @@ function MosaicCityHub({
     if (active) { stateRef.current.destination = null; stateRef.current.pendingInteraction = null; }
   }, []);
 
-  const clearCityDestination = () => {
+  const clearCityDestination = useCallback(() => {
     setReconnaissanceTarget(null);
     stateRef.current.vistaNotice = null;
     sceneInputsRef.current.clear();
     stateRef.current.keys = {};
     stateRef.current.destination = null;
     stateRef.current.pendingInteraction = null;
-  };
+  }, []);
   const walkFromDistrictMap = point => {
     if (sessionPausedRef.current) return;
     clearCityDestination();
@@ -3209,7 +3210,7 @@ function MosaicCityHub({
     setCityMenuOpen(false);
     setHubLog(lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.');
   };
-  const travelToDistrict = (id, vistaId) => {
+  const travelToDistrict = useCallback((id, vistaId) => {
     if (sessionPausedRef.current || id === currentDistrict || !Object.hasOwn(districts, id)) return;
     const target = districts[id];
     if (target.universe) {
@@ -3222,7 +3223,22 @@ function MosaicCityHub({
     setResidentTarget(null);
     setJourneyRequest({ from: currentDistrict, to: id, vistaId });
     setCityMenuOpen(false);
-  };
+  }, [clearCityDestination, currentDistrict, districts, unlockedUniverses]);
+  // The Journal requests one walk after the saved position has been restored.
+  // Recheck the live district and the target after a possible cloud merge.
+  const pendingWalk = useRef(initialObjective);
+  useEffect(() => {
+    const request = pendingWalk.current;
+    if (!request || currentDistrictRef.current !== currentDistrict || sessionPaused) return;
+    pendingWalk.current = null;
+    const target = districts[request.districtId];
+    if (!target || !['vista', 'relay'].includes(request.kind)) return;
+    const live = getCityAtlas(target, characterMissionsRef.current, lang);
+    if (request.kind === 'vista' && !live.views.some(view => view.id === request.id && !view.seen)) return;
+    if (request.kind === 'relay' && (!['relay-A', 'relay-B'].includes(request.id) || live.relay[request.id.slice(-1)])) return;
+    if (currentDistrict !== target.id) travelToDistrict(target.id, request.id);
+    else setJourneyRequest({ from: currentDistrict, to: currentDistrict, vistaId: request.id });
+  }, [districts, currentDistrict, lang, sessionPaused, travelToDistrict]);
   const startLetter = first => {
     if (sessionPausedRef.current || currentDistrict !== 'atrium' || !residentGuide) return;
     const next = startMirelleJourney(characterMissionsRef.current, first);
@@ -3667,6 +3683,7 @@ const EXTINCTION_INFESTATION_TARGET_FRAMES = 60 * 60;
 
 function ExtinctionRoyale({
   lang,
+  initialVariant,
   heroes,
   unlockedHeroes,
   onSessionStart,
@@ -3698,8 +3715,9 @@ function ExtinctionRoyale({
   const safeHeroes = useMemo(() => (heroes || []).filter(Boolean), [heroes]);
   const playableHeroes = useMemo(() => getExtinctionRoster(safeHeroes, unlockedHeroes), [safeHeroes, unlockedHeroes]);
   const [selectedHeroId, setSelectedHeroId] = useState(() => playableHeroes[0]?.id || '');
-  const [runMode, setRunMode] = useState('extraction');
   const wonVariants = useMemo(() => extinctionVariantWins(career), [career]);
+  const [runMode, setRunMode] = useState(() => EXTINCTION_VARIANTS.includes(initialVariant)
+    && !wonVariants.includes(initialVariant) ? initialVariant : 'extraction');
   const arena = getExtinctionArena(runMode);
   const [relayEnabled, setRelayEnabled] = useState(false);
   const [directiveEnabled, setDirectiveEnabled] = useState(false);
@@ -5864,6 +5882,10 @@ export default function HubScreen({
   const gameWorkspaceRef = useRef(null);
   const [modePickerOpen, setModePickerOpen] = useState(false);
   const [activeGameMode, setActiveGameMode] = useState(initialTab === 'mosaicHub' ? 'nexus' : null);
+  const [journalGoal, setJournalGoal] = useState(() => hubNavigationRef?.current?.objective);
+  useEffect(() => {
+    if (journalGoal && activeTab !== initialTab) setJournalGoal(null);
+  }, [activeTab, initialTab, journalGoal]);
   const [extinctionFieldRequest, setExtinctionFieldRequest] = useState(null);
   useEffect(() => {
     if (activeTab !== 'battleRoyale') setExtinctionFieldRequest(null);
@@ -10569,6 +10591,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
         {activeTab === 'mosaicHub' && (
           <MosaicCityHub
+            initialObjective={journalGoal}
             lang={lang}
             heroes={HEROES_DB}
             unlockedHeroes={unlockedHeroes}
@@ -10632,6 +10655,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
         {activeTab === 'battleRoyale' && (
           <ExtinctionRoyale
+            initialVariant={journalGoal?.kind === 'fps' ? journalGoal.id : undefined}
             lang={lang}
             heroes={HEROES_DB}
             unlockedHeroes={unlockedHeroes}
@@ -10672,6 +10696,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {activeTab === 'customBattle' && (
           <Suspense fallback={<p role="status">{lang === 'fr' ? 'Chargement du mode...' : 'Loading mode...'}</p>}>
           <CustomBattleMode
+            initialFormat={journalGoal?.kind === 'custom' ? journalGoal.id : undefined}
             lang={lang}
             activityProgress={activityProgress}
             playerProfile={playerProfile}
@@ -10701,6 +10726,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {activeTab === 'race' && (
           <Suspense fallback={<p role="status">{lang === 'fr' ? 'Chargement du mode...' : 'Loading mode...'}</p>}>
           <RaceMode
+            initialObjectiveId={journalGoal?.kind === 'kart' ? journalGoal.id : undefined}
             lang={lang}
             playerProfile={playerProfile}
             unlockedHeroes={unlockedHeroes}

@@ -1,4 +1,5 @@
 import { getMosaicZoneAnchor, getMosaicNavigationObstacles, isMosaicPositionBlocked, isMosaicSegmentClear } from './mosaicCityRuntime.js';
+import { getCityRelayState, summarizeCityRelays } from './mosaicCityRelays.js';
 
 export const getUniverseHubId = universe => `universe-${String(universe || 'nexus').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus'}`;
 
@@ -105,7 +106,8 @@ export function getCityAtlas(district, progress, lang = 'fr', resident, exhibit)
       seen: seen.includes(item.key)
     }));
   const count = views.filter(item => item.seen).length;
-  return { districtId: district.id, views, count, complete: views.length > 0 && count === views.length };
+  return { districtId: district.id, views, count, complete: views.length > 0 && count === views.length,
+    relay: getCityRelayState(progress, district.id) };
 }
 
 export function getCityAtlasIndex(districts, progress, lang = 'fr') {
@@ -116,11 +118,24 @@ export function getCityAtlasIndex(districts, progress, lang = 'fr') {
     if (!atlas.views.length) continue;
     total += atlas.views.length;
     seen += atlas.count;
-    entries.push({ district, count: atlas.count, size: atlas.views.length, complete: atlas.complete,
+    entries.push({ district, count: atlas.count, size: atlas.views.length, complete: atlas.complete, relay: atlas.relay,
       // Keep undiscovered stories private. The live room owns the notes and coordinates.
       views: atlas.views.map(({ id, number, title, seen }) => ({ id, number, title, seen })) });
   }
   return { total, seen, entries, complete: entries.filter(item => item.complete).length };
+}
+
+export function filterCityRelays(entries, { currentId, filter = 'locked', query = '' } = {}) {
+  const term = searchable(query.trim());
+  return entries.filter(({ district, relay }) => {
+    if (filter === 'locked' && relay.opened) return false;
+    if (filter === 'trial' && (!relay.opened || relay.bestMs)) return false;
+    if (filter === 'timed' && !relay.bestMs) return false;
+    return !term || [district.label, district.universe].some(name => name && searchable(name).includes(term));
+  }).sort((a, b) => Number(a.relay.opened) - Number(b.relay.opened)
+    || b.relay.count - a.relay.count
+    || Number(Boolean(a.relay.bestMs)) - Number(Boolean(b.relay.bestMs))
+    || Number(b.district.id === currentId) - Number(a.district.id === currentId));
 }
 
 const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -156,12 +171,25 @@ export function getCityVistaDestination(state, view) {
 
 // Derive the visible districts from the same unlocked universes as the city.
 // Counting uses landmark keys only, independently of scenery and translation.
-export function cityAtlasProgress(universes, progress) {
-  const districts = Object.fromEntries(Object.keys(central).map(id => [id, { id }]));
+export function accessibleDistricts(universes, lang) {
+  const names = lang === 'fr'
+    ? { atrium: 'Atrium des Ancres', threads: 'Galerie des Trames', forge: 'Atelier d’Ancrage', archives: 'Archives A.R.C.A.' }
+    : { atrium: 'Anchor Atrium', threads: 'Thread Gallery', forge: 'Anchor Workshop', archives: 'A.R.C.A. Archives' };
+  const districts = Object.fromEntries(Object.keys(central).map(id => [id, { id, label: names[id] }]));
   for (const universe of universes) {
     const id = getUniverseHubId(universe);
     districts[id] = { id, universe, label: universe, worldW: 1920 };
   }
+  return districts;
+}
+
+export function cityRelayProgress(universes, progress, lang = 'fr') {
+  return summarizeCityRelays(Object.values(accessibleDistricts(universes, lang))
+    .map(district => ({ district, relay: getCityRelayState(progress, district.id) })));
+}
+
+export function cityAtlasProgress(universes, progress) {
+  const districts = accessibleDistricts(universes, 'fr');
   const { seen, total, complete } = getCityAtlasIndex(districts, progress);
   return { seen, total, complete, districts: Object.keys(districts).length };
 }
@@ -209,15 +237,17 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
   const fr = lang === 'fr';
   const run = state.relayRun;
   const request = state.pendingInteraction;
-  let goal, kind;
+  let goal, kind, relayId;
   if (state.destination) {
     kind = 'route';
     goal = request && resolveTarget(state, district, zones, request.type, request.id);
     if (!goal) {
       const point = state.destination;
-      goal = atlas.views.find(p => p.id === point.vistaId || Math.hypot(point.x - p.x, point.y - p.y) < 5)
-        || layout.sites.find(p => Math.hypot(point.x - p.x, point.y - p.y) < 5);
-      goal = { ...point, title: goal?.title || goal?.[fr ? 'fr' : 'en'] || (fr ? 'Trajet en cours' : 'On the way') };
+      const site = layout.sites.find(p => Math.hypot(point.x - p.x, point.y - p.y) < 5);
+      relayId = site?.id;
+      const view = atlas.views.find(p => p.id === point.vistaId || Math.hypot(point.x - p.x, point.y - p.y) < 5);
+      goal = { ...point, title: site ? site.label + ' · ' + site[fr ? 'fr' : 'en']
+        : view?.title || (fr ? 'Trajet en cours' : 'On the way') };
     }
   }
   if (!goal && run) {
@@ -242,6 +272,17 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
     kind = lantern?.destination === onward.pendingInteraction.journeyTo ? 'lantern' : 'letter';
     goal = { ...onward.destination, title: onward.label };
   }
+  // After the first switch the other one is the next exploration objective.
+  // Active contracts, explicit destinations and timed runs still take priority.
+  if (!goal) {
+    const local = layout.sites.find(site => Math.hypot(site.x - state.player.x, site.y - state.player.y) < 43);
+    const other = layout.sites.some(site => site.active) && layout.sites.find(site => !site.active);
+    const target = other || local;
+    if (target) {
+      kind = 'relay';
+      goal = { ...target, title: target.label + ' · ' + target[fr ? 'fr' : 'en'] };
+    }
+  }
   if (!goal) {
     kind = 'vista';
     goal = nearest(atlas.views.filter(item => !item.seen), state.player);
@@ -256,6 +297,6 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
   const angle = Math.atan2(turn.y - state.player.y, turn.x - state.player.x);
   const sector = (8 + Math.round(angle * 4 / Math.PI)) % 8;
   const vistaId = kind === 'route' ? request?.vistaId || state.destination.vistaId : null;
-  return { goal, kind, turn, angle, sector, vistaId, crossing: Boolean(request?.journeyTo),
+  return { goal, kind, turn, angle, sector, vistaId, relayId, crossing: Boolean(request?.journeyTo),
     nearby: Math.hypot(goal.x - state.player.x, goal.y - state.player.y) < 43 };
 }

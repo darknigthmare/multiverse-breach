@@ -1357,6 +1357,24 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         if (isBound) e.preventDefault();
         return;
       }
+      if (stage.mode === 'RPG' && engineRef.current?.targeting && !battleCompletedRef.current
+        && !e.altKey && !e.metaKey && !e.ctrlKey && !e.target?.closest?.('summary, a, [role="slider"]')) {
+        const engine = engineRef.current;
+        const digit = /^Digit([1-9])$/.exec(e.code)?.[1];
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[e.code];
+        if (digit || step || e.code === 'Backspace' || e.code === 'Enter') {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (digit) {
+            const target = engine.getTargetingState()?.eligibleTargets.find(unit => unit.shortcut === Number(digit));
+            if (target) engine.selectTarget(target.id);
+          } else if (step) engine.cycleTargeting(step);
+          else if (e.code === 'Backspace') engine.cancelTargeting();
+          else engine.confirmTargeting();
+          setRpgTargeting(engine.getTargetingState());
+          return;
+        }
+      }
       if (stage.mode === 'Tactics' && e.target === canvasRef.current && !e.repeat && !battleCompletedRef.current) {
         const engine = engineRef.current;
         const view = engine?.getTerrainViewState?.();
@@ -1437,8 +1455,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         }
         if (['Digit7', 'Digit8', 'Digit9'].includes(e.code)) {
           const enemy = engine.enemies?.[Number(e.code.slice(-1)) - 7];
-          if (enemy && engine.getTargetingState?.()) engine.selectTarget?.(rpgUnitId(enemy));
-          else if (enemy) engine.selectEnemy?.(rpgUnitId(enemy));
+          if (enemy && !engine.targeting) engine.selectEnemy?.(rpgUnitId(enemy));
         }
       }
       if (stage.mode === 'RPG' && !e.repeat && engineRef.current
@@ -2312,6 +2329,11 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const targetingPanel = stage.mode === 'RPG' && (
     <RpgTargetingPanel targeting={rpgTargeting} lang={lang} paused={sessionPaused}
             intent={rpgEnemyIntent}
+            onCycle={step => {
+              if (sessionPausedRef.current || battleCompleted) return;
+              const engine = engineRef.current;
+              if (engine?.cycleTargeting(step)) setRpgTargeting(engine.getTargetingState());
+            }}
             onAssist={id => {
               if (sessionPausedRef.current || battleCompleted) return;
               engineRef.current?.selectAtbAssist(id);

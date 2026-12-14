@@ -10,6 +10,30 @@ export function getRelayBest(progress, id) {
 
 export const relaySeconds = ms => (ms / 1000).toFixed(2) + ' s';
 
+// Only the two switches in the live layout can open this district's gate.
+// Ignore orphaned times from older saves without rewriting the original records.
+export function getCityRelayState(progress, id) {
+  const record = progress?.cityRelays?.[id];
+  const A = record?.A === true, B = record?.B === true;
+  return { A, B, count: Number(A) + Number(B), opened: A && B,
+    bestMs: A && B ? getRelayBest(progress, id) : null };
+}
+
+export function summarizeCityRelays(entries) {
+  let lit = 0, opened = 0, timed = 0, next = null;
+  for (const { district, relay } of entries) {
+    lit += relay.count;
+    if (relay.opened) opened++;
+    if (relay.bestMs) timed++;
+    if (!relay.opened && (!next || relay.count > next.count)) {
+      next = { district, count: relay.count, relayId: relay.A ? 'relay-B' : 'relay-A' };
+    }
+  }
+  return { lit, total: entries.length * 2, opened, districts: entries.length, timed,
+    next: next && { districtId: next.district.id, relayId: next.relayId,
+      universe: next.district.universe || null, label: next.district.label } };
+}
+
 export function activateMosaicRelay(progress, district, interaction, run, tick, lang) {
   const layout = getMosaicCityLayout(district, progress);
   const site = layout.sites.find(item => item.id === interaction?.id);
@@ -92,7 +116,7 @@ export function drawRelayMap(ctx, state, layout, x, y, sx, sy, width, lang) {
   ctx.restore();
 }
 
-export function drawRelayPrompt(ctx, state, layout, interaction, lang) {
+export function drawRelayPrompt(ctx, state, layout, interaction, lang, minimap) {
   if (!layout.gate || (interaction && interaction.target.action !== 'relay')) return;
   const fr = lang === 'fr';
   const site = layout.sites.find(item => item.id === interaction?.id);
@@ -113,7 +137,11 @@ export function drawRelayPrompt(ctx, state, layout, interaction, lang) {
   ctx.textBaseline = 'middle';
   const w = ctx.measureText(hint).width + 16;
   const x = Math.max(state.camera.x + w / 2, Math.min(player.x, state.camera.x + ctx.canvas.width - w / 2));
-  const y = player.y + 49;
+  // The minimap is in screen space, including its 18 px trial clock above it.
+  const mapLeft = state.camera.x + (minimap?.x ?? ctx.canvas.width - 168);
+  const mapTop = state.camera.y + (minimap?.y ?? ctx.canvas.height - 106) - 18;
+  const aboveMap = x + w / 2 >= mapLeft && player.y + 60 >= mapTop;
+  const y = aboveMap ? Math.max(state.camera.y + 12, Math.min(player.y - 100, mapTop - 15)) : player.y + 49;
   ctx.fillStyle = '#05121ff2';
   ctx.fillRect(x - w / 2, y - 11, w, 22);
   ctx.strokeStyle = site ? '#87ffdb' : '#ffc383';

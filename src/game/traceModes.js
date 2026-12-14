@@ -36,3 +36,30 @@ export function traceModes({ activityProgress, raceCareer }, summary, city, trac
     }
   };
 }
+
+// Keep only the next actionable step in each collection. A duel win rate
+// fluctuates, and an unavailable campaign stage cannot unlock a later one.
+export function traceObjectives(data, summary, city, tracks, rows, outfits) {
+  const targets = [];
+  function offer(kind, progress, destination, id, label, districtId) {
+    if (!progress?.total || progress.done >= progress.total || !id) return;
+    targets.push({ kind, progress, destination, id, label, districtId });
+  }
+  const mission = summary.next;
+  if (mission) offer('story', summary.story, 'story', mission.id, mission.displayName || mission.name);
+  if (summary.canReviewEndings) {
+    offer('endings', summary.endings, 'story', 'endings');
+  }
+  const circuit = tracks.find(track => track.objective && data.raceCareer?.completedObjectives?.[track.id] !== true);
+  if (circuit) offer('kart', rows.kart, 'kart', circuit.id, circuit.name);
+  offer('fps', rows.fps, 'fps', rows.fps.remaining[0]);
+  if (rows.custom.known) offer('custom', rows.custom, 'custom', rows.custom.remaining[0]);
+  const vista = city.nextVista;
+  if (vista) offer('vista', city.vistas, 'city', vista.vistaId, vista.label + ' · ' + vista.title, vista.districtId);
+  const relay = city.nextRelay;
+  if (relay) offer('relay', city.relays, 'city', relay.relayId, relay.label, relay.districtId);
+  if (outfits) offer('outfits', outfits.progress, 'outfits', outfits.id, outfits.label);
+  // Two entries that both display 99.9% may have different priorities.
+  return targets.sort(({ progress: a }, { progress: b }) =>
+    b.done * a.total - a.done * b.total || (a.total - a.done) - (b.total - b.done));
+}

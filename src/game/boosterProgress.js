@@ -28,13 +28,14 @@ export function boosterProgress(candidates, isOwned) {
 
 export function orderBoosterGroups(groups, progressById, view) {
   if (view === 'all') return groups;
-  const stats = pack => progressById.get(pack.id);
+  const stats = pack => view === 'outfits' ? progressById.get(pack.id)?.outfits : progressById.get(pack.id);
   return groups.map(group => ({
     ...group,
     banners: group.banners.filter(pack => {
       const row = stats(pack);
       if (!row?.total) return false;
       if (view === 'complete') return !row.remaining;
+      if (view === 'finished') return !row.remaining && !row.outfits?.remaining;
       if (view === 'recruit') {
         const heroes = row.kinds.get('hero');
         return heroes && heroes.done < heroes.total;
@@ -89,4 +90,47 @@ export function regulatedPackCards(pack, visibleHeroes, disabledGearIds) {
     if (card.kind === 'equipment' || card.kind === 'event') return !disabledGearIds.has(card.id);
     return true;
   });
+}
+
+// A regulated Multiverse pool contains every eligible outfit exactly once.
+// Index its declared routes in a single pass, including overlapping OC casts.
+// The shared pool is an input even when the Multiverse pack itself is locked.
+export function indexBoosterOutfits(banners, pool, inventory) {
+  const owned = new Set(inventory);
+  const index = new Map(banners.map(banner => [banner.id, { banner, pool: [], done: 0 }]));
+  for (const row of pool) {
+    for (const id of row.routes) {
+      const offer = index.get(id);
+      if (!offer) continue;
+      offer.pool.push(row);
+      if (owned.has(row.id)) offer.done++;
+    }
+  }
+  for (const offer of index.values()) {
+    const total = offer.pool.length;
+    offer.progress = { ...progressRatio(offer.done, total), remaining: total - offer.done };
+  }
+  return index;
+}
+
+export function outfitAlternatives(row, currentId, index, available) {
+  return row.routes.filter(id => id !== currentId && index.has(id))
+    .map(id => index.get(id))
+    .filter(offer => offer.progress.remaining && offer.pool.includes(row))
+    .sort((a, b) => Number(available.has(b.banner.id)) - Number(available.has(a.banner.id))
+      || a.progress.remaining - b.progress.remaining);
+}
+
+// Published rarity weights are conditional on that rarity existing in the
+// pack. Aggregate the same free-draw probabilities as the individual cards.
+export function boosterRarityRates(candidates, rates = getBoosterFreeDrawRates(candidates)) {
+  const result = new Map();
+  const seen = new Set();
+  for (const card of candidates) {
+    if (seen.has(card.id)) continue;
+    seen.add(card.id);
+    const id = card.rarity.id;
+    result.set(id, (result.get(id) || 0) + (rates.get(card.id) || 0));
+  }
+  return result;
 }

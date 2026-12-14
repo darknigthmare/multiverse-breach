@@ -36,9 +36,10 @@ export function fighterBranches(actor, target) {
   };
 }
 
-export function fighterBranchKeys(branches, reverse) {
+export function fighterBranchKeys(branches, reverse, gamepad = false) {
   if (!branches) return '';
-  return [reverse ? 'P' : 'F', branches.heavy && (reverse ? 'M' : 'G'), branches.special && (reverse ? 'L' : 'H')]
+  const [light, heavy, special] = gamepad ? ['X', 'Y', 'B'] : reverse ? ['P', 'M', 'L'] : ['F', 'G', 'H'];
+  return [light, branches.heavy && heavy, branches.special && special]
     .filter(Boolean).join(' ');
 }
 

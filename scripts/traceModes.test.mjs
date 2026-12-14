@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { traceModes } from '../src/game/traceModes.js';
+import { traceModes, traceObjectives } from '../src/game/traceModes.js';
 import { progressRatio, traceProgress, traceCityProgress } from '../src/game/traceProgress.js';
 import { GAME_DESTINATIONS } from '../src/game/gameDestinations.js';
 import { applyExtinctionReport, extinctionVariantWins } from '../src/game/immersiveHubState.js';
@@ -91,4 +91,87 @@ test('legacy FPS saves credit only a proven last victory and preserve it after t
   assert.deepEqual(extinctionVariantWins(updated.extinctionCareer), ['hunt']);
   assert.equal(read(updated).fps.incompleteHistory, true);
   assert.equal(career.variantReceipts, undefined);
+});
+
+function priorities(data, tracks = []) {
+  const overview = traceProgress(data, OC_CAMPAIGN_MISSIONS, [], [], [{ id: 'seal' }, { id: 'merge' }]);
+  const city = traceCityProgress(data, 'fr');
+  return traceObjectives(data, overview, city, tracks, traceModes(data, overview, city, tracks));
+}
+
+test('every circuit can be the last missing objective, including the final catalogue page', t => {
+  const tracks = visibleRaceTracks(RACE_TRACKS, new Set());
+  const completedObjectives = Object.fromEntries(tracks.map(track => [track.id, true]));
+  const data = { ...base, raceCareer: { completedObjectives } };
+  for (const track of tracks) {
+    completedObjectives[track.id] = false;
+    const [target] = priorities(data, tracks);
+    assert.deepEqual([target.kind, target.id], ['kart', track.id]);
+    assert.deepEqual(target.progress, progressRatio(tracks.length - 1, tracks.length));
+    assert.equal(completedObjectives[track.id], false);
+    completedObjectives[track.id] = true;
+  }
+  assert.ok(!priorities(data, tracks).some(row => row.kind === 'kart'));
+  t.diagnostic(tracks.length + ' final circuit selections');
+});
+
+test('each last unplayed format and unwon variant outranks an earlier campaign step', () => {
+  const modes = ['RPG', 'Smash', 'Fighter', 'Tactics'];
+  const variants = ['extraction', 'infestation', 'hunt', 'last_signal'];
+  for (const [i, mode] of modes.entries()) {
+    const variant = variants[i];
+    const receipts = variants.filter(id => id !== variant);
+    const data = { ...base, activityProgress: {
+      customBattleFormats: modes.filter(id => id !== mode),
+      extinctionCareer: { receipts, wins: 3, variantReceipts: Object.fromEntries(receipts.map(id => [id, id])) },
+      fighterCareer: { wins: 99, losses: 1 }
+    }};
+    const list = priorities(data);
+    assert.deepEqual(list.slice(0, 2).map(row => row.id), [variant, mode]);
+    assert.ok(!list.some(row => row.kind === 'fighter'));
+  }
+  assert.ok(!priorities(base).some(row => row.kind === 'custom'), 'unknown activity stays unknown');
+});
+
+test('only the next canonical operation is offered and a blocked stage cannot be skipped', () => {
+  const ids = OC_CAMPAIGN_MISSIONS.map(m => m.id);
+  for (let i = 0; i < ids.length; ++i) {
+    const data = { ...base, completedStages: ids.slice(0, i).map(String) };
+    assert.equal(priorities(data).find(row => row.kind === 'story').id, ids[i]);
+    const hidden = { ...data, disabledStages: [String(ids[i])] };
+    assert.equal(summary(hidden).blocked, true);
+    assert.ok(!priorities(hidden).some(row => row.destination === 'story'));
+  }
+  const done = { ...base, completedStages: ids, endingHistory: ['seal'] };
+  assert.equal(priorities(done)[0].kind, 'endings');
+  assert.ok(!priorities({ ...done, endingHistory: ['seal', 'merge'] }).some(row => row.kind === 'endings'));
+  assert.ok(!priorities({ ...done, disabledStages: [ids.at(-1)] }).some(row => row.kind === 'endings'));
+});
+
+test('the city chooses the most advanced accessible district per activity without discovering it', () => {
+  const city = {
+    cityAtlas: { atrium: ['water'], threads: ['north', 'axis'], 'universe-hidden': ['horizon', 'residents'] },
+    cityRelays: { forge: { A: true }, 'universe-hidden': { A: true, B: true } }
+  };
+  const saved = structuredClone(city);
+  const goals = priorities({ ...base, city });
+  const vista = goals.find(row => row.kind === 'vista');
+  const relay = goals.find(row => row.kind === 'relay');
+  assert.deepEqual([vista.districtId, vista.id, vista.progress], ['threads', 'south', progressRatio(3, 12)]);
+  assert.deepEqual([relay.districtId, relay.id, relay.progress], ['forge', 'relay-B', progressRatio(1, 8)]);
+  assert.deepEqual(city, saved);
+});
+
+test('priority uses exact ratios, ties break on remaining effort and full objectives drop out', () => {
+  const city = { vistas: progressRatio(998, 999), nextVista: { districtId: 'v', vistaId: 'a' },
+    relays: progressRatio(999, 1000), nextRelay: { districtId: 'r', relayId: 'relay-B' } };
+  assert.equal(city.vistas.percent, city.relays.percent);
+  const rows = { fps: { remaining: [] }, custom: { known: false } };
+  const goals = () => traceObjectives({}, {}, city, [], rows).map(row => row.kind);
+  assert.deepEqual(goals(), ['relay', 'vista']);
+  city.vistas = progressRatio(1, 2);
+  city.relays = progressRatio(2, 4);
+  assert.deepEqual(goals(), ['vista', 'relay']);
+  city.vistas = city.relays = progressRatio(4, 4);
+  assert.deepEqual(goals(), []);
 });

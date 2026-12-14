@@ -13,7 +13,7 @@ function section(start, end) {
 // Execute the actual component callbacks with their real engine and closure
 // dependencies. No fake trigger method or duplicate implementation of tagging.
 const bindRoutes = new Function('engine', 'engineRef', 'inputRef', 'inputOwnersRef', 'heldInputsRef',
-  'sessionPausedRef', 'document', 'opponentControl', 'synchronizeFighterControlOwners',
+  'sessionPausedRef', 'document', 'opponentControl', 'synchronizeFighterControlOwners', 'setPadHints',
   section('const CONTROL_KEYS = ', 'const DIFFICULTIES = ')
   + section('const clearInputs = () => {', 'const onVisibilityChange = () => {')
   + section('const triggerTag = (index', 'const playerSnapshot = ')
@@ -37,7 +37,7 @@ function fixture(side = 'player', slot = 1, opponentControl = 'p2') {
   const heldInputsRef = { current: createFighterHeldInputs() };
   const paused = { current: false }, doc = { hidden: false };
   syncOwners(e, buffer, owners, heldInputsRef.current);
-  const routes = bindRoutes(e, { current: e }, buffer, owners, heldInputsRef, paused, doc, opponentControl, syncOwners);
+  const routes = bindRoutes(e, { current: e }, buffer, owners, heldInputsRef, paused, doc, opponentControl, syncOwners, () => {});
   return { e, buffer, routes, paused, doc };
 }
 

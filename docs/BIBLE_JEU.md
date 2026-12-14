@@ -231,3 +231,11 @@ Dans **Journal de la Trace → Univers**, le filtre **Une recrue** repère les c
 L’atelier de l’Ancre permet de comparer sept éléments de style, de les essayer ensemble par univers puis d’appliquer ou d’annuler le choix. L’entrée, le K.O. et la victoire accompagnent aussi les combats de campagne en RPG, Tactique et Mêlée. Un univers mis en réserve suspend ses effets sans effacer le choix sauvegardé.
 
 Le [bilan du gameplay et des interfaces](development/BILAN_GAMEPLAY_2026-12-14.md) décrit les commandes de garde, les enchaînements de kart et les itinéraires d’Extinction et de la Cité. Les pourcentages portent sur les fonctions contrôlées. La progression personnelle dépend toujours de la sauvegarde.
+
+## 21. Les dernières étapes de la Trace · 14 décembre 2026
+
+Dans **Journal de la Trace → Modes → À terminer**, les flèches font défiler les objectifs du plus avancé au moins avancé. À progression égale, le Journal préfère celui qui demande le moins de validations. Il propose la prochaine mission de campagne, les fins à découvrir, un circuit, une variante d’Extinction, un format Libre, un panorama, un relais ou une série de tenues commencée. Après les douze missions, on peut choisir une conclusion sans refaire le dernier combat.
+
+Le Portail distingue les cartes de la collection et les droits de tenue. Le dossier indique les tenues manquantes et permet de comparer les offres avant de dépenser des fragments. Après un tirage, **Retour au Journal** actualise la série et propose la prochaine étape. L’obtention d’un droit et la disponibilité des sprites pour l’équiper sont deux étapes distinctes.
+
+Le [bilan des objectifs et des commandes](development/BILAN_RELAIS_2026-12-14.md) détaille les trajectoires de kart, les relais de la Cité, les passages d’Extinction, les commandes des deux joueurs en Combat et le ciblage RPG. Consulter une trajectoire ou préparer une partie laisse la réalisation de l’objectif au joueur.

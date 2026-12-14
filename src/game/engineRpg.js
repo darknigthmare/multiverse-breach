@@ -1096,18 +1096,27 @@ export class EngineRpg {
       const first = getSourceHitSequenceWave16(profile)?.times[0];
       assist.impactTicks = Math.max(1, Math.ceil((first ?? impactDelay / 1000) * 60));
     }
+    const manual = profile.shape !== 'group' && profile.delivery !== 'radial';
+    const compareAim = manual && ['area', 'line', 'cone'].includes(profile.shape);
     return {
       assist,
       side, actorId: rpgUnitId(actor), actorName: actor.name, abilityType,
       abilityName: profile.name, profile, zone: resolved.zone,
       summon: abilityType === 'summon' ? this.getSummonState(actor, side) : null,
       effect: profile.effect, delivery: profile.delivery, shape: profile.shape, maxTargets: profile.maxTargets,
-      eligibleTargets: context.eligibleTargets.map(unit => ({
-        id: rpgUnitId(unit), name: unit.name, x: unit.x, y: unit.y,
-        hp: unit.currentHp, maxHp: unit.maxHp,
-        side: this.heroes.includes(unit) ? 'player' : 'enemy',
-        dead: unit.currentHp <= 0
-      })),
+      eligibleTargets: context.eligibleTargets.map(unit => {
+        const id = rpgUnitId(unit);
+        const ally = this.heroes.includes(unit);
+        // Keep shortcuts attached to roster slots across KOs and range changes.
+        const slot = (ally ? this.heroes : this.enemies).indexOf(unit);
+        const shortcut = manual && slot >= 0 && slot < (ally ? 6 : 3) ? slot + (ally ? 1 : 7) : null;
+        return {
+          id, name: unit.name, x: unit.x, y: unit.y, shortcut,
+          hp: unit.currentHp, maxHp: unit.maxHp,
+          side: ally ? 'player' : 'enemy', dead: unit.currentHp <= 0,
+          aimCount: compareAim ? resolveRpgTargets({ ...context, selectedTargetIds: [id] }).targets.length : null
+        };
+      }),
       selectedTargetIds,
       previewTargetIds: resolved.targets.map(rpgUnitId),
       estimates, estimate: estimates,
@@ -1148,6 +1157,23 @@ export class EngineRpg {
       } else if (ids.length < context.profile.maxTargets) this.targeting.selectedTargetIds = [...ids, id];
       else return false;
     }
+    return true;
+  }
+
+  cycleTargeting(step) {
+    if (!this.targeting || this.paused || this.disposed || this.gameOver || ![-1, 1].includes(step)) return false;
+    const { actor, abilityType, side, selectedTargetIds } = this.targeting;
+    const { profile, eligibleTargets } = this.getActionContext(actor, abilityType, side);
+    if (!profile || profile.shape === 'group' || profile.delivery === 'radial' || !eligibleTargets.length) return false;
+    const ids = eligibleTargets.map(rpgUnitId);
+    const positions = selectedTargetIds.map(id => ids.indexOf(id)).filter(index => index !== -1);
+    // Shift the whole selection, preserving count, spacing and hit order.
+    // Only an explicit input may replace a lost aim during active time.
+    if (positions.length === ids.length && positions.length === selectedTargetIds.length) return false;
+    this.targeting.selectedTargetIds = positions.length
+      ? positions.map(index => ids[(index + step + ids.length) % ids.length])
+      : [step === 1 ? ids[0] : ids.at(-1)];
+    this.targeting.assist = null;
     return true;
   }
 

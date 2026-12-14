@@ -3,6 +3,7 @@ import { before, after, afterEach, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { createFighterHeldInputs, synchronizeFighterControlOwners } from '../src/game/fighterControlOwnership.js';
+import { createFighterGamepads } from '../src/game/fighterGamepads.js';
 import { createHeldControlInput } from '../src/game/heldControlInput.js';
 
 const source = readFileSync(new URL('../src/components/FighterMode.jsx', import.meta.url), 'utf8');
@@ -44,7 +45,9 @@ function fixture(opponentControl = 'cpu') {
   engines.push(engine);
   engine.countdown = 0;
   const noop = () => {}, simulationClock = { reset: noop };
+  const gamepads = createFighterGamepads();
   const env = {
+    pads: {}, gamepads, padsRef: { current: gamepads }, setPadHints: noop, onFocus: noop, onDisconnect: noop,
     engine, engineRef: { current: engine }, opponentControl, playerHeroes, opponentHeroes,
     inputRef: { current: { player: {}, cpu: {} } }, inputOwnersRef: { current: null },
     heldInputsRef: { current: createFighterHeldInputs() }, synchronizeFighterControlOwners,
@@ -334,3 +337,51 @@ test('a new engine clears physical owners and a disposed old engine cannot recla
   assert.deepEqual(inputRef.current, { player: { right: true }, cpu: {} });
   assert.equal(inputOwnersRef.current.engine, next.engine);
 });
+
+for (const [index, side] of ['player', 'cpu'].entries()) {
+  test(side + ': standard gamepad shares guard with keyboard and touch, then a tag clears every source', () => {
+    const f = fixture('p2');
+    const pad = { mapping: 'standard', id: 'QA', buttons: [], axes: [0, 0] };
+    const pads = [];
+    pads[index] = pad;
+    const frame = () => {
+      f.env.pads = f.env.gamepads.read(f.engine, pads);
+      f.step();
+    };
+    frame();
+    const key = side === 'player' ? event('e', 'KeyE') : event('u', 'KeyU');
+    const actor = f.engine.getActive(side);
+    pad.buttons[6] = { pressed: true };
+    frame();
+    assert.equal(actor.guarding, true);
+    f.down(key);
+    f.touch('guard', true, side);
+    pads[index] = null;
+    frame();
+    assert.equal(actor.guarding, true);
+    f.up(key);
+    frame();
+    assert.equal(actor.guarding, true);
+    f.touch('guard', false, side);
+    pads[index] = pad;
+    frame();
+    assert.equal(actor.guarding, false, 'a connected pad cannot restore its old hold');
+    pad.buttons[6] = null;
+    frame();
+    pad.buttons[6] = { pressed: true };
+    frame();
+    assert.equal(actor.guarding, true);
+    pad.buttons[5] = { pressed: true };
+    frame();
+    const next = f.engine.getActive(side);
+    assert.notEqual(next, actor);
+    assert.equal(next.guarding, false);
+    frame();
+    assert.equal(f.engine.inputs[side].guard, false);
+    pad.buttons = [];
+    frame();
+    pad.buttons[6] = { pressed: true };
+    frame();
+    assert.equal(f.engine.inputs[side].guard, true);
+  });
+}

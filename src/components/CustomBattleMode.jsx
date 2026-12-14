@@ -279,6 +279,7 @@ function LoadoutSelect({ label, value, onChange, options, defaultLabel, lang }) 
 
 export default function CustomBattleMode({
   lang = 'fr',
+  initialFormat,
   activityProgress,
   playerProfile,
   heroes = [],
@@ -332,7 +333,13 @@ export default function CustomBattleMode({
   }), [disabledAssets.enemies, hiddenUniverses]);
   const allowedHeroIds = useMemo(() => availableHeroes.map(hero => hero.id), [availableHeroes]);
   const allowedEnemyIds = useMemo(() => enemyCatalog.map(enemy => enemy.id), [enemyCatalog]);
-  const [preset, setPreset] = useState(() => normalizeCustomBattlePreset(portalCollection.customBattlePreset));
+  const [preset, setPreset] = useState(() => {
+    const saved = normalizeCustomBattlePreset(portalCollection.customBattlePreset);
+    if (!initialFormat) return saved;
+    const goal = customBattleGoal(activityProgress, saved);
+    return goal.nextMode === initialFormat && !goal.blockedBy
+      ? normalizeCustomBattlePreset({ ...saved, mode: initialFormat }) : saved;
+  });
 
   const changeLobbyStep = (step, focus = 'tab') => {
     if (step === lobbyStep) return;

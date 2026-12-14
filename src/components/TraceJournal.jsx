@@ -19,7 +19,7 @@ function Meter({ label, value, lang }) {
 
 function CityPage({ data, lang, onNavigate }) {
   const fr = lang === 'fr';
-  const { active, districts, vistas, dossiers } = useMemo(() => traceCityProgress(data, lang), [data, lang]);
+  const { active, districts, vistas, dossiers, relays, shortcuts } = useMemo(() => traceCityProgress(data, lang), [data, lang]);
   return <div className="trace-overview trace-city">
     <div className="trace-story">
       <img alt="" src="/visuals/nexus/mode-city.webp" />
@@ -38,6 +38,8 @@ function CityPage({ data, lang, onNavigate }) {
       <h3>Exploration</h3>
       <Meter label={fr ? 'Panoramas découverts' : 'Landmarks found'} value={vistas} lang={lang} />
       <Meter label={fr ? 'Quartiers explorés à 100 %' : 'Fully explored districts'} value={districts} lang={lang} />
+      <Meter label={fr ? 'Relais activés' : 'Relays activated'} value={relays} lang={lang} />
+      <Meter label={fr ? 'Raccourcis ouverts' : 'Shortcuts opened'} value={shortcuts} lang={lang} />
       <h3>{fr ? 'Habitants' : 'Residents'}</h3>
       <Meter label={fr ? 'Dossiers transmis' : 'Reports delivered'} value={dossiers} lang={lang} />
       {active ? <>
@@ -51,9 +53,9 @@ function CityPage({ data, lang, onNavigate }) {
 
 export default function TraceJournal({ data, lang, onNavigate }) {
   const fr = lang === 'fr';
-  const visit = data.visit;
+  const visit = data.visit?.heroId ? data.visit : null;
   const [query, setQuery] = useState(visit?.query ?? '');
-  const [view, setView] = useState(visit ? 'worlds' : 'summary');
+  const [view, setView] = useState(visit ? 'worlds' : data.visit?.outfitPackId ? 'modes' : 'summary');
   const [metric, setMetric] = useState(visit?.metric ?? 'heroes');
   const [filter, setFilter] = useState(visit?.filter ?? 'all');
   const routes = useMemo(() => journalRecruitmentRoutes(data), [data]);
@@ -99,7 +101,8 @@ export default function TraceJournal({ data, lang, onNavigate }) {
         </div>
         <div className="trace-story-next">
           <span>{next ? (fr ? 'Prochaine mission' : 'Next mission') : (fr ? 'Campagne' : 'Campaign')}</span>
-          <h3>{next?.displayName?.[lang] || (story.total ? (fr ? 'Missions terminées' : 'Missions complete') : '—')}</h3>
+          <h3>{summary.blocked ? (fr ? 'Prochaine mission indisponible' : 'Next mission unavailable')
+            : next?.displayName?.[lang] || (story.total ? (fr ? 'Missions terminées' : 'Missions complete') : '—')}</h3>
           {next && <p>{next.universe} · {modes[next.mode] || next.mode}</p>}
           {story.total > 0 && <button type="button" onClick={() => onNavigate('story')}>{fr ? 'Voir la campagne' : 'Open campaign'} <Chevron /></button>}
         </div>

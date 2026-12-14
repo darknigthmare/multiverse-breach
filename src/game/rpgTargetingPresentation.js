@@ -150,6 +150,7 @@ export function drawRpgTargeting(ctx, targeting, actors, lang = 'fr') {
   const sourceEffect = getRpgSourceEffectPresentation(targeting, lang);
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
+  const labels = [];
   targeting.eligibleTargets.forEach(target => {
     const affected = targeting.previewTargetIds.includes(target.id);
     ctx.strokeStyle = affected ? affectedColor : '#f5d572';
@@ -170,12 +171,24 @@ export function drawRpgTargeting(ctx, targeting, actors, lang = 'fr') {
     }
     const runtimeActor = actors.find(unit => (unit.battleId || unit.runtimeId || unit.id) === target.id);
     const status = getRpgSourceStatusPresentation(runtimeActor, lang);
-    const label = `${affected ? '✓ ' : ''}${target.name}${affected && estimate?.amount > 0 && !sourceEffect?.hideDamageEstimate ? ` (${estimate.min}–${estimate.max})` : ''}${status ? ` · ${status}` : ''}`;
-    const halfWidth = ctx.measureText(label).width / 2 + 4;
+    const shortcut = target.shortcut ? `[${target.shortcut}] ` : '';
+    const label = `${shortcut}${affected ? '✓ ' : ''}${target.name}${affected && estimate?.amount > 0 && !sourceEffect?.hideDamageEstimate ? ` (${estimate.min}–${estimate.max})` : ''}${status ? ` · ${status}` : ''}`;
+    const halfWidth = Math.min(ctx.canvas.width / 2, ctx.measureText(label).width / 2 + 4);
     const labelX = Math.max(halfWidth, Math.min(ctx.canvas.width - halfWidth, target.x));
-    const labelY = Math.max(40, target.y - (target.hitHeight || 48) - 8);
-    ctx.fillStyle = '#07121deb'; ctx.fillRect(labelX - halfWidth, labelY - 12, halfWidth * 2, 17);
-    ctx.fillStyle = affected ? affectedColor : '#f5d572'; ctx.fillText(label, labelX, labelY);
+    const originY = Math.max(40, target.y - (target.hitHeight || 48) - 8);
+    let labelY = originY;
+    const overlaps = y => labels.some(box => Math.abs(box.x - labelX) < box.halfWidth + halfWidth + 2 && Math.abs(box.y - y) < 19);
+    while (labelY >= 40 && overlaps(labelY)) labelY -= 19;
+    if (labelY < 40) {
+      labelY = originY;
+      while (labelY + 24 <= ctx.canvas.height && overlaps(labelY)) labelY += 19;
+    }
+    labels.push({ x: labelX, y: labelY, halfWidth, label, color: affected ? affectedColor : '#f5d572' });
+  });
+  // Draw labels last so another unit's outline cannot cut through a name.
+  labels.forEach(({ x, y, halfWidth, label, color }) => {
+    ctx.fillStyle = '#07121deb'; ctx.fillRect(x - halfWidth, y - 12, halfWidth * 2, 17);
+    ctx.fillStyle = color; ctx.fillText(label, x, y, ctx.canvas.width - 8);
   });
   ctx.restore();
 }

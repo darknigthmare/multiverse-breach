@@ -85,6 +85,28 @@ def exercise(page, args, mode, label, lang, touch):
     if args.parry:
         return exercise_parry(page, args, mode, lang, touch)
     a, b = start['gates']
+    page.locator('.extinction-intel-button').click()
+    page.clock.run_for(100)
+    options = plan.locator('[data-guide-via]')
+    check(options.count() == 3 and options.evaluate_all('''buttons => buttons.every(button => {
+        const box = button.getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth;
+    })'''), 'travel comparison inaccessible')
+    plan.locator('[data-guide="aid"]').click()
+    via_a = plan.locator('[data-guide-via="gate-A"]')
+    if touch:
+        via_a.tap()
+    else:
+        via_a.focus()
+        page.keyboard.press('Enter')
+    page.clock.run_for(96)
+    check(plan.locator('[data-route-target="gate-A"]').count() == 1, 'entry not selected')
+    check(plan.locator('[data-route-after="heal-1"]').count() == 1, 'missing exit leg to cache')
+    check(start == observe(page), 'an itinerary moved the player')
+    page.screenshot(path=str(args.evidence / f'{mode}-itinerary.png'))
+    page.keyboard.press('Escape')
+    page.locator('.fps-royale-canvas').focus()
+    page.clock.run_for(64)
     aim(page, start, a['wx'], a['wy'])
     page.clock.run_for(64)
     page.screenshot(path=str(args.evidence / f'{mode}-entrance.png'))
@@ -107,6 +129,8 @@ def exercise(page, args, mode, label, lang, touch):
     page.locator('.extinction-intel-button').click()
     page.clock.run_for(160)
     check(plan.is_visible(), 'missing in-game map')
+    check(plan.locator('[data-route-target="heal-1"]').count() == 1, 'aid guidance was not restored')
+    check(plan.locator('[data-passage-wait]').is_visible(), 'cooldown not shown on map')
     controls = plan.locator('[data-guide]')
     check(controls.count() == 6, 'missing route or pad selection')
     check(controls.evaluate_all('''buttons => buttons.every(button => {
@@ -122,6 +146,10 @@ def exercise(page, args, mode, label, lang, touch):
     page.clock.run_for(100)
     check(bridge.get_attribute('aria-pressed') == 'true', 'jump route not selected')
     check(plan.locator('[data-route-target="bridge"]').count() == 1, 'map did not follow guide')
+    plan.locator('[data-guide-via="gate-B"]').click()
+    page.clock.run_for(100)
+    check(plan.locator('[data-route-target="gate-B"]').count() == 1, 'return route unavailable')
+    check(plan.locator('[data-route-after="bridge"]').count() == 1, 'return route lost the pad')
     check(observe(page) == crossed, 'changing the route consumed play time')
     page.screenshot(path=str(args.evidence / f'{mode}-map.png'))
     page.keyboard.press('e')
@@ -130,12 +158,19 @@ def exercise(page, args, mode, label, lang, touch):
     page.keyboard.press('Escape')
     page.clock.run_for(80)
     check(not plan.is_visible(), 'map not closed')
-    if mode == 'extraction':
-        page.clock.run_for(4020)
+    page.clock.run_for(4020)
+    check(page.locator('[data-fps-passage="A"]').is_enabled(), 'return gate still locked')
+    if touch:
         page.locator('[data-fps-passage="A"]').tap()
-        back = observe(page)
-        check(back['crossings'] == 2 and back['px'] == a['wx'] and back['py'] == a['wy'], f'return: {back}')
-    print('PASS', mode, 'touch' if touch else 'keyboard', crossed, flush=True)
+    else:
+        page.locator('.fps-royale-canvas').focus()
+        page.keyboard.press('e')
+    back = observe(page)
+    check(back['crossings'] == 2 and back['px'] == a['wx'] and back['py'] == a['wy'], f'return: {back}')
+    page.locator('.extinction-intel-button').click()
+    page.clock.run_for(100)
+    check(plan.locator('[data-route-target="bridge"]').count() == 1, 'pad guidance was not restored')
+    print('PASS', mode, 'touch' if touch else 'keyboard', back, flush=True)
 
 
 def main():

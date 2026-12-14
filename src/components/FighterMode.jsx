@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
-import FighterDuelHud, { FighterChainGuide } from './FighterDuelHud.jsx';
+import { readBrowserGamepads } from '../game/browserGamepads.js';
+import { createFighterGamepads } from '../game/fighterGamepads.js';
+import FighterDuelHud, { FighterChainGuide, FighterGamepadGuide } from './FighterDuelHud.jsx';
 import { fighterBranchKeys } from '../game/fighterChain.js';
 import { fighterRiposteKeys, fighterRhythmStatus, fighterStyleInfo } from '../game/fighterRhythm.js';
 import { createFighterHeldInputs, synchronizeFighterControlOwners } from '../game/fighterControlOwnership.js';
@@ -279,7 +281,7 @@ function FighterAssistPanel({
   );
 }
 
-function FighterRhythmGuide({ lang, opponentControl, snapshot }) {
+function FighterRhythmGuide({ lang, opponentControl, snapshot, padHints }) {
   const fr = lang === 'fr';
   const sides = ['player', 'cpu'].filter(side => snapshot[side]?.rhythm);
   if (!sides.length) return null;
@@ -296,8 +298,8 @@ function FighterRhythmGuide({ lang, opponentControl, snapshot }) {
       const actor = team.fighters[team.activeIndex];
       const info = fighterStyleInfo(team.rhythm.style, lang);
       const cpu = side === 'cpu' && opponentControl !== 'p2';
-      const replies = fighterRiposteKeys(team.rhythm, side === 'cpu');
-      const guard = side === 'player' ? 'E' : 'U';
+      const replies = fighterRiposteKeys(team.rhythm, side === 'cpu', padHints[side]);
+      const guard = padHints[side] ? 'LT' : side === 'player' ? 'E' : 'U';
       const keys = cpu ? 'CPU' : replies ? `${guard} → ${replies}` : guard;
       return <article key={side}>
         <b>{actor?.name} · {team.rhythm.canGuard ? info.name : fr ? 'Défense personnelle' : 'Personal defence'}</b>
@@ -344,6 +346,8 @@ export default function FighterMode({
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const langRef = useRef(lang);
+  const padsRef = useRef(null);
+  const [padHints, setPadHints] = useState({ player: false, cpu: false });
   const inputRef = useRef({ player: {}, cpu: {} });
   const inputOwnersRef = useRef(null);
   const heldInputsRef = useRef(null);
@@ -393,6 +397,7 @@ export default function FighterMode({
   useEffect(() => {
     sessionPausedRef.current = sessionPaused;
     simulationClockRef.current?.reset();
+    padsRef.current?.reset();
     engineRef.current?.setPaused(sessionPaused || document.hidden);
     if (sessionPaused) {
       heldInputsRef.current.clear();
@@ -691,6 +696,13 @@ export default function FighterMode({
     engine.setPaused(sessionPausedRef.current || document.hidden);
     sound.playStageBgm(battleMusicStage, activeBattleMusic?.state || 'battle');
 
+    const gamepads = createFighterGamepads();
+    padsRef.current = gamepads;
+    setPadHints({ player: false, cpu: false });
+    let focused = true;
+    const connected = { player: false, cpu: false };
+    const onFocus = () => { focused = true; gamepads.reset(); };
+    const onDisconnect = event => gamepads.reset(event.gamepad?.index);
     let animationId = 0;
     const simulationClock = createFixedStepClock();
     simulationClockRef.current = simulationClock;
@@ -704,6 +716,19 @@ export default function FighterMode({
       try {
         const isPaused = sessionPausedRef.current || document.hidden;
         if (engine.paused !== isPaused) engine.setPaused(isPaused);
+        const pads = gamepads.read(engine, focused && !document.hidden ? readBrowserGamepads() : [], isPaused);
+        for (const side of ['player', 'cpu']) {
+          if (pads[side]?.used || (connected[side] && !pads[side])) {
+            const usingPad = Boolean(pads[side]);
+            setPadHints(prev => prev[side] === usingPad ? prev : { ...prev, [side]: usingPad });
+          }
+          connected[side] = Boolean(pads[side]);
+        }
+        if (pads.menu) {
+          setActiveDrawer(current => current === 'controls' ? null : isPaused ? current : 'controls');
+          animationId = requestAnimationFrame(loop);
+          return;
+        }
         const steps = simulationClock.advance(now, { paused: sessionPausedRef.current || document.hidden });
         const dt = steps * COMBAT_STEP_MS / 1000;
         if (sessionPausedRef.current || document.hidden) {
@@ -711,8 +736,9 @@ export default function FighterMode({
           return;
         }
         synchronizeFighterControlOwners(engine, inputRef, inputOwnersRef, heldInputsRef.current);
-        engine.setSideInput('player', inputRef.current.player);
-        engine.setSideInput('cpu', inputRef.current.cpu);
+        for (const side of ['player', 'cpu']) {
+          engine.setSideInput(side, pads[side] ? { ...inputRef.current[side], ...pads[side].movement } : inputRef.current[side]);
+        }
         for (let step = 0; step < steps; step += 1) {
           engine.update(COMBAT_STEP_MS / 1000);
           synchronizeFighterControlOwners(engine, inputRef, inputOwnersRef, heldInputsRef.current);
@@ -757,10 +783,12 @@ export default function FighterMode({
     animationId = requestAnimationFrame(loop);
 
     const clearInputs = () => {
+      gamepads.reset();
       heldInputsRef.current.clear();
       inputRef.current = { player: {}, cpu: {} };
       engine.clearInputs();
     };
+    const onBlur = () => { focused = false; clearInputs(); };
     const setHeldInputForSide = (side, control, event) => {
       synchronizeFighterControlOwners(engine, inputRef, inputOwnersRef, heldInputsRef.current);
       heldInputsRef.current.holdKey(event, side, control);
@@ -773,6 +801,8 @@ export default function FighterMode({
       if (sessionPausedRef.current || document.hidden || engine.disposed || engine.finished) return;
       event.preventDefault();
       const key = event.key.toLowerCase();
+      const side = opponentControl === 'p2' && (key.startsWith('arrow') || ['u', 'p', 'm', 'l', 'o', 'i', 'k', '7', '8', '9'].includes(key)) ? 'cpu' : 'player';
+      setPadHints(prev => prev[side] ? { ...prev, [side]: false } : prev);
 
       if (key === 'q') setHeldInputForSide('player', 'left', event);
       else if (key === 'd') setHeldInputForSide('player', 'right', event);
@@ -835,16 +865,21 @@ export default function FighterMode({
     };
     window.addEventListener('keydown', onKeyDown, { passive: false });
     window.addEventListener('keyup', onKeyUp, { passive: false });
-    window.addEventListener('blur', clearInputs);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('gamepaddisconnected', onDisconnect);
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       active = false;
       engine.dispose();
       cancelAnimationFrame(animationId);
+      if (padsRef.current === gamepads) padsRef.current = null;
       if (simulationClockRef.current === simulationClock) simulationClockRef.current = null;
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', clearInputs);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('gamepaddisconnected', onDisconnect);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       sound.stopBgm();
       if (engineRef.current === engine) engineRef.current = null;
@@ -895,6 +930,7 @@ export default function FighterMode({
 
   const triggerAction = (action, side = 'player') => {
     if (sessionPausedRef.current || document.hidden) return;
+    setPadHints(prev => prev[side] ? { ...prev, [side]: false } : prev);
     engineRef.current?.triggerSideAction(side, action);
   };
 
@@ -916,6 +952,7 @@ export default function FighterMode({
       return;
     }
     synchronizeFighterControlOwners(engineRef.current, inputRef, inputOwnersRef, heldInputsRef.current);
+    if (active) setPadHints(prev => prev[side] ? { ...prev, [side]: false } : prev);
     heldInputsRef.current.setTouch(side, key, active, source);
     inputRef.current = heldInputsRef.current.snapshot();
   };
@@ -1193,7 +1230,7 @@ export default function FighterMode({
               </div>
             </> : `${roundStatus}. ${presentationResultLabel}. ${scoreStatus}. ${snapshot.timer} ${lang === 'fr' ? 'secondes' : 'seconds'}.`}
           </div>
-          {!presentation && !summary && !runtimeError && <FighterDuelHud snapshot={snapshot} lang={lang} />}
+          {!presentation && !summary && !runtimeError && <FighterDuelHud snapshot={snapshot} lang={lang} padHints={padHints} />}
           <canvas
             ref={canvasRef}
             width="960"
@@ -1309,18 +1346,18 @@ export default function FighterMode({
           <HeldControlButton title={lang === 'fr' ? 'Accroupi' : 'Crouch'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('down', phase === 'down', 'player', source)}>&darr;</HeldControlButton>
           <button type="button" title={lang === 'fr' ? 'Saut' : 'Jump'} onClick={() => triggerAction('jump')}>&uarr;</button>
           <HeldControlButton title={lang === 'fr' ? 'Droite' : 'Right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'player', source)}>&rarr;</HeldControlButton>
-          <HeldControlButton title={lang === 'fr' ? 'Garde [E]' : 'Guard [E]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'player', source)}>E</HeldControlButton>
+          <HeldControlButton title={lang === 'fr' ? 'Garde [E]' : 'Guard [E]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'player', source)}>{padHints.player ? 'LT' : 'E'}</HeldControlButton>
         </div>
         <div aria-label={lang === 'fr' ? 'Actions tactiles J1' : 'P1 touch actions'} data-chain={fighterBranchKeys(playerSnapshot.chain, false)} data-riposte={playerSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(playerSnapshot.rhythm, false) : ''}>
           <span style={{ gridColumn: '1 / -1', color: '#39c5bb', fontSize: 9 }}>
             {lang === 'fr' ? 'ACTIONS J1' : 'P1 ACTIONS'}
           </span>
-          <button type="button" title={lang === 'fr' ? 'Attaque legere [F]' : 'Light attack [F]'} onClick={() => triggerAction('light')}>F</button>
-          <button type="button" title={playerShot ? `${flintlockLabel} [G]` : lang === 'fr' ? 'Attaque lourde [G]' : 'Heavy attack [G]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('heavy')}>G</button>
-          <button type="button" title={playerShot ? `${flintlockLabel} [H]` : playerSnapshot.technique ? `${playerSnapshot.technique.name} [H]` : 'Special [H]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('special')}>H</button>
-          <button type="button" title={`${playerSnapshot.superName || 'Rupture'} [R]`} disabled={sessionPaused || !playerSnapshot.superReady} onClick={() => triggerAction('super')}>R</button>
-          <button type="button" title={lang === 'fr' ? 'Super de terrain [T]' : 'Field super [T]'} disabled={!fieldSuperReady} onClick={() => triggerFieldSuper('player')}>T</button>
-          {playerAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ [Y]' : 'NPC assist [Y]'} disabled={!playerAssistReady} onClick={() => triggerAssist('player')}>Y</button>}
+          <button type="button" title={lang === 'fr' ? 'Attaque legere [F]' : 'Light attack [F]'} onClick={() => triggerAction('light')}>{padHints.player ? 'X' : 'F'}</button>
+          <button type="button" title={playerShot ? `${flintlockLabel} [G]` : lang === 'fr' ? 'Attaque lourde [G]' : 'Heavy attack [G]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('heavy')}>{padHints.player ? 'Y' : 'G'}</button>
+          <button type="button" title={playerShot ? `${flintlockLabel} [H]` : playerSnapshot.technique ? `${playerSnapshot.technique.name} [H]` : 'Special [H]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('special')}>{padHints.player ? 'B' : 'H'}</button>
+          <button type="button" title={`${playerSnapshot.superName || 'Rupture'} [R]`} disabled={sessionPaused || !playerSnapshot.superReady} onClick={() => triggerAction('super')}>{padHints.player ? 'RT' : 'R'}</button>
+          <button type="button" title={lang === 'fr' ? 'Super de terrain [T]' : 'Field super [T]'} disabled={!fieldSuperReady} onClick={() => triggerFieldSuper('player')}>{padHints.player ? 'R3' : 'T'}</button>
+          {playerAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ [Y]' : 'NPC assist [Y]'} disabled={!playerAssistReady} onClick={() => triggerAssist('player')}>{padHints.player ? 'L3' : 'Y'}</button>}
         </div>
         {opponentControl === 'p2' && (
           <>
@@ -1333,18 +1370,18 @@ export default function FighterMode({
               <HeldControlButton title={lang === 'fr' ? 'J2 accroupi' : 'P2 crouch'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('down', phase === 'down', 'cpu', source)}>&darr;</HeldControlButton>
               <button type="button" title={lang === 'fr' ? 'J2 saut' : 'P2 jump'} onClick={() => triggerAction('jump', 'cpu')}>&uarr;</button>
               <HeldControlButton title={lang === 'fr' ? 'J2 droite' : 'P2 right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'cpu', source)}>&rarr;</HeldControlButton>
-              <HeldControlButton title={lang === 'fr' ? 'Garde J2 [U]' : 'P2 guard [U]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'cpu', source)}>U</HeldControlButton>
+              <HeldControlButton title={lang === 'fr' ? 'Garde J2 [U]' : 'P2 guard [U]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'cpu', source)}>{padHints.cpu ? 'LT' : 'U'}</HeldControlButton>
             </div>
             <div aria-label={lang === 'fr' ? 'Actions tactiles J2' : 'P2 touch actions'} data-chain={fighterBranchKeys(cpuSnapshot.chain, true)} data-riposte={cpuSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(cpuSnapshot.rhythm, true) : ''}>
               <span style={{ gridColumn: '1 / -1', color: '#ff8c50', fontSize: 9 }}>
                 {lang === 'fr' ? 'ACTIONS J2' : 'P2 ACTIONS'}
               </span>
-              <button type="button" title={lang === 'fr' ? 'Attaque legere J2 [P]' : 'P2 light attack [P]'} onClick={() => triggerAction('light', 'cpu')}>P</button>
-              <button type="button" title={opponentShot ? `${flintlockLabel} [M]` : lang === 'fr' ? 'Attaque lourde J2 [M]' : 'P2 heavy attack [M]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('heavy', 'cpu')}>M</button>
-              <button type="button" title={opponentShot ? `${flintlockLabel} [L]` : cpuSnapshot.technique ? `${cpuSnapshot.technique.name} [L]` : lang === 'fr' ? 'Special J2 [L]' : 'P2 special [L]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('special', 'cpu')}>L</button>
-              <button type="button" title={`${cpuSnapshot.superName || (lang === 'fr' ? 'Rupture J2' : 'P2 rupture')} [O]`} disabled={sessionPaused || !cpuSnapshot.superReady} onClick={() => triggerAction('super', 'cpu')}>O</button>
-              <button type="button" title={lang === 'fr' ? 'Super de terrain J2 [I]' : 'P2 field super [I]'} disabled={!opponentFieldSuperReady} onClick={() => triggerFieldSuper('cpu')}>I</button>
-              {opponentAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ J2 [K]' : 'P2 NPC assist [K]'} disabled={!opponentAssistReady} onClick={() => triggerAssist('cpu')}>K</button>}
+              <button type="button" title={lang === 'fr' ? 'Attaque legere J2 [P]' : 'P2 light attack [P]'} onClick={() => triggerAction('light', 'cpu')}>{padHints.cpu ? 'X' : 'P'}</button>
+              <button type="button" title={opponentShot ? `${flintlockLabel} [M]` : lang === 'fr' ? 'Attaque lourde J2 [M]' : 'P2 heavy attack [M]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('heavy', 'cpu')}>{padHints.cpu ? 'Y' : 'M'}</button>
+              <button type="button" title={opponentShot ? `${flintlockLabel} [L]` : cpuSnapshot.technique ? `${cpuSnapshot.technique.name} [L]` : lang === 'fr' ? 'Special J2 [L]' : 'P2 special [L]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('special', 'cpu')}>{padHints.cpu ? 'B' : 'L'}</button>
+              <button type="button" title={`${cpuSnapshot.superName || (lang === 'fr' ? 'Rupture J2' : 'P2 rupture')} [O]`} disabled={sessionPaused || !cpuSnapshot.superReady} onClick={() => triggerAction('super', 'cpu')}>{padHints.cpu ? 'RT' : 'O'}</button>
+              <button type="button" title={lang === 'fr' ? 'Super de terrain J2 [I]' : 'P2 field super [I]'} disabled={!opponentFieldSuperReady} onClick={() => triggerFieldSuper('cpu')}>{padHints.cpu ? 'R3' : 'I'}</button>
+              {opponentAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ J2 [K]' : 'P2 NPC assist [K]'} disabled={!opponentAssistReady} onClick={() => triggerAssist('cpu')}>{padHints.cpu ? 'L3' : 'K'}</button>}
             </div>
           </>
         )}
@@ -1488,8 +1525,9 @@ export default function FighterMode({
         </div>
 
         </div>
-          <FighterChainGuide lang={lang} snapshot={snapshot} />
-          <FighterRhythmGuide lang={lang} snapshot={snapshot} opponentControl={opponentControl} />
+          <FighterGamepadGuide lang={lang} opponentControl={opponentControl} />
+          <FighterChainGuide lang={lang} snapshot={snapshot} padHints={padHints} />
+          <FighterRhythmGuide lang={lang} snapshot={snapshot} opponentControl={opponentControl} padHints={padHints} />
           <section className="fighter-control-list">
             <span>{opponentControl === 'p2' ? (lang === 'fr' ? 'COMMANDES J1' : 'P1 CONTROLS') : (lang === 'fr' ? 'COMMANDES' : 'CONTROLS')}</span>
             <div><b>ZQSD</b><small>{lang === 'fr' ? 'Mouvement' : 'Move'}</small></div>

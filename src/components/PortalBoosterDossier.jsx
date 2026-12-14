@@ -4,7 +4,8 @@ import SignatureCodexPanel from './SignatureCodexPanel.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { boosterProgress, filterBoosterCards, heroDrawRates } from '../game/boosterProgress.js';
 import { progressLabel } from '../game/progressRatio.js';
-import { BoosterGauge } from './BoosterProgress.jsx';
+import { BoosterGauge, BoosterRarities, OutfitProgress } from './BoosterProgress.jsx';
+import WardrobeBoosterBonus from './WardrobeBoosterBonus.jsx';
 import { createPortal } from 'react-dom';
 import { getRewardCatalogPage } from '../game/portalCatalogView';
 import { getBoosterFreeDrawRates } from '../game/portalBoosterEngine';
@@ -21,6 +22,7 @@ const rateLabel = (rate, lang) => `${percentage(rate, lang)} ${lang === 'fr' ? '
 export default function PortalBoosterDossier({
   banner, candidates, lang, available, selected, duplicateStreak, pityLimit,
   isCandidateOwned, onSelect, onClose, kindLabels, kindOrder, rarities, Artwork, getRewardDetail,
+  inventory, wardrobeIndex, availableBannerIds, outfitTarget, onPreviewOutfit,
   initialMissingOnly = false, targetOffers = [], onPreviewOffer, hasFreeCredit = false
 }) {
   const fr = lang === 'fr';
@@ -29,6 +31,8 @@ export default function PortalBoosterDossier({
   const overlayRef = useRef(null);
   const overviewRef = useRef(null);
   const rewardsRef = useRef(null);
+  const outfitsRef = useRef(null);
+  const outfits = wardrobeIndex?.get(banner.id);
   useModalDialog({ overlayRef, dialogRef, initialFocusRef: closeRef, onClose });
   const [view, setView] = useState(initialMissingOnly ? 'missing' : 'all');
   const [query, setQuery] = useState('');
@@ -44,6 +48,9 @@ export default function PortalBoosterDossier({
   }), [banner.id, banner.universe, candidates]);
   const featuredIds = useMemo(() => new Set(update?.featuredCardIds || update?.newCardIds || []), [update]);
   const progress = useMemo(() => boosterProgress(candidates, isCandidateOwned), [candidates, isCandidateOwned]);
+  const eligible = progress.kinds.has('hero');
+  const status = !eligible ? (fr ? 'AUCUN PERSONNAGE ÉLIGIBLE' : 'NO ELIGIBLE CHARACTER')
+    : available ? (fr ? 'DISPONIBLE' : 'AVAILABLE') : (fr ? 'HORS ROTATION · APERÇU' : 'OFF ROTATION · PREVIEW');
   const heroRates = useMemo(() => heroDrawRates(candidates, progress.owned, duplicateStreak >= pityLimit),
     [candidates, progress, duplicateStreak, pityLimit]);
   const newHeroChance = useMemo(() => {
@@ -72,8 +79,9 @@ export default function PortalBoosterDossier({
     ref.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
   useEffect(() => {
-    if (initialMissingOnly) focusSection(rewardsRef);
-  }, [initialMissingOnly]);
+    if (outfitTarget) focusSection(outfitsRef);
+    else if (initialMissingOnly) focusSection(rewardsRef);
+  }, [initialMissingOnly, outfitTarget]);
   const showCards = (nextView, nextKind = 'all') => {
     setView(nextView);
     setQuery('');
@@ -109,6 +117,9 @@ export default function PortalBoosterDossier({
             {progress.remaining > 0 && <button type="button" className="btn-retro" onClick={() => showCards('missing')}>
               {fr ? 'CARTES MANQUANTES' : 'MISSING CARDS'} ({progress.remaining})
             </button>}
+            {outfits?.pool.length > 0 && <button type="button" className="btn-retro" onClick={() => focusSection(outfitsRef)}>
+              <OutfitProgress progress={outfits.progress} lang={lang} />
+            </button>}
           </nav>
           <section aria-labelledby="booster-dossier-overview-title" className="booster-dossier-overview">
             <h2 ref={overviewRef} tabIndex={-1} id="booster-dossier-overview-title">{localize(banner.label, lang)}</h2>
@@ -137,18 +148,16 @@ export default function PortalBoosterDossier({
                 <span>{ownedCount}/{candidates.length} {lang === 'fr' ? 'cartes obtenues' : 'owned cards'}</span>
                 <span>{hasFreeCredit ? (fr ? '1 crédit · 0 Fragments' : '1 credit · 0 Shards')
                   : `${getBoosterPrice(banner)} ${fr ? 'Fragments' : 'Shards'}`}</span>
-                <span>{available ? (lang === 'fr' ? 'DISPONIBLE' : 'AVAILABLE') : (lang === 'fr' ? 'HORS ROTATION · APERÇU' : 'OFF ROTATION · PREVIEW')}</span>
+                <span>{status}</span>
               </div>
               {update && <p data-content-update={update.id}>
                 <strong>{lang === 'fr' ? 'MISE EN AVANT' : 'SPOTLIGHT'} V{update.version}</strong> · <time dateTime={update.releasedAt}>{update.releasedAt}</time><br />
                 {localize(update.summary, lang)}
               </p>}
-              <div className="portal-rate-grid">
-                {Object.values(rarities).map(rarity => <span key={rarity.id} style={{ '--rarity-color': rarity.color }}>{rarity.label[lang]} / {rarity.weight}%</span>)}
-              </div>
-              <p>{lang === 'fr'
+              <BoosterRarities candidates={candidates} rates={rates} rarities={rarities} lang={lang} />
+              {eligible && <p>{lang === 'fr'
                 ? `GARANTIES : 5 cartes / 1 personnage / 1 Rare ou mieux${banner.guaranteeNonHeroRare ? ' hors personnage' : ''}.`
-                : `GUARANTEES: 5 cards / 1 character / 1 Rare or better${banner.guaranteeNonHeroRare ? ' non-character reward' : ''}.`}</p>
+                : `GUARANTEES: 5 cards / 1 character / 1 Rare or better${banner.guaranteeNonHeroRare ? ' non-character reward' : ''}.`}</p>}
               <p className="booster-new-hero-chance">{fr
                 ? `Personnage inédit sur le tirage garanti · ${percentage(newHeroChance, lang)}`
                 : `New character on the guaranteed draw · ${percentage(newHeroChance, lang)}`}</p>
@@ -172,8 +181,8 @@ export default function PortalBoosterDossier({
             </details>
             <footer className="booster-dossier-actions">
               <button type="button" className="btn-retro" onClick={onClose}>{lang === 'fr' ? 'RETOUR AU CATALOGUE' : 'BACK TO CATALOG'}</button>
-              <button type="button" className="btn-retro" disabled={!available} onClick={() => onSelect(banner.id)} data-select-previewed-booster={banner.id}>
-                {!available ? (lang === 'fr' ? 'HORS ROTATION' : 'OFF ROTATION') : selected ? (lang === 'fr' ? 'REVENIR AU BOOSTER SÉLECTIONNÉ' : 'RETURN TO SELECTED BOOSTER') : (lang === 'fr' ? 'SÉLECTIONNER SANS ACHETER' : 'SELECT WITHOUT BUYING')}
+              <button type="button" className="btn-retro" disabled={!eligible || !available} onClick={() => onSelect(banner.id)} data-select-previewed-booster={banner.id}>
+                {!eligible || !available ? status : selected ? (lang === 'fr' ? 'REVENIR AU BOOSTER SÉLECTIONNÉ' : 'RETURN TO SELECTED BOOSTER') : (lang === 'fr' ? 'SÉLECTIONNER SANS ACHETER' : 'SELECT WITHOUT BUYING')}
               </button>
             </footer>
           </section>
@@ -210,8 +219,18 @@ export default function PortalBoosterDossier({
             </div>
             {rewardPage.total === 0 && <p role="status">{lang === 'fr' ? 'Aucune carte ne correspond à ces filtres.' : 'No cards match these filters.'}</p>}
             {rewardPage.pageCount > 1 && pager('bottom')}
-            <button type="button" className="btn-retro booster-dossier-back-to-overview" onClick={() => focusSection(overviewRef)}>{lang === 'fr' ? 'REVOIR LES GARANTIES ET LA SÉLECTION' : 'REVIEW GUARANTEES AND SELECTION'}</button>
           </section>
+          {outfits?.pool.length > 0 && <section ref={outfitsRef} tabIndex={-1} className="booster-dossier-outfits">
+            <h3>{localize(banner.label, lang)} · {available
+              ? (fr ? 'Disponible' : 'Available') : (fr ? 'Hors rotation' : 'Off rotation')}</h3>
+            <button type="button" className="btn-retro" onClick={() => focusSection(overviewRef)}>
+              {fr ? 'Voir l’offre et les garanties' : 'View offer and guarantees'}
+            </button>
+            <WardrobeBoosterBonus pool={outfits.pool} inventory={inventory} lang={lang}
+              bannerId={banner.id} wardrobeIndex={wardrobeIndex} availableBannerIds={availableBannerIds}
+              targetId={outfitTarget?.id} onPreviewOutfit={onPreviewOutfit} />
+          </section>}
+          <button type="button" className="btn-retro booster-dossier-back-to-overview" onClick={() => focusSection(overviewRef)}>{lang === 'fr' ? 'REVOIR LES GARANTIES ET LA SÉLECTION' : 'REVIEW GUARANTEES AND SELECTION'}</button>
         </div>
       </section>
     </div>

@@ -1,5 +1,5 @@
-import { getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
-import { EXTINCTION_DIRECTIVE_RANGE, getExtinctionActiveMarker, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
+import { getExtinctionPassage, getExtinctionPassagePreview, getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
+import { EXTINCTION_DIRECTIVE_RANGE, getExtinctionActiveMarker, getExtinctionMargin, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 
 const distance = (a, b) => Math.hypot(a.wx - b.wx, a.wy - b.wy);
@@ -19,6 +19,13 @@ export function extinctionGuidanceChoice(state) {
 
 export function selectExtinctionGuidance(state, choice) {
   if (state?.phase !== 'running' || state.hp <= 0 || !state.arena) return false;
+  if (choice === 'direct' || choice === 'gate-A' || choice === 'gate-B') {
+    if (extinctionGuidanceChoice(state) === 'off') return false;
+    const id = choice === 'direct' ? null : choice.slice(-1);
+    if (id && !getExtinctionPassagePreview(state, id)) return false;
+    state.guideGateId = id;
+    return true;
+  }
   if (choice === 'aid') {
     const start = origin(state);
     const nearest = state.loot.filter(item => !item.used && item.effect === 'heal')
@@ -27,6 +34,7 @@ export function selectExtinctionGuidance(state, choice) {
     state.guideCacheId = nearest.id;
   } else if (choice !== 'mission' && choice !== 'off' && !remainingPads(state).some(pad => pad.id === choice)) return false;
   state.routeChoice = choice;
+  state.guideGateId = null;
   return true;
 }
 
@@ -67,10 +75,7 @@ function padLeg(state, pad, lang) {
     points: [...leg, landing], color: '#70f8ff' };
 }
 
-export function getExtinctionGuidance(state, lang = state?.lang) {
-  if (state?.phase !== 'running' || state.hp <= 0 || !state.arena) return null;
-  const choice = extinctionGuidanceChoice(state);
-  if (choice === 'off') return null;
+function destinationLeg(state, choice, lang) {
   if (choice !== 'mission' && choice !== 'aid') return padLeg(state, state.arena.boostPads.find(pad => pad.id === choice), lang);
   const start = origin(state);
   const target = choice === 'aid'
@@ -81,6 +86,57 @@ export function getExtinctionGuidance(state, lang = state?.lang) {
   const reached = distance(start, point) < EXTINCTION_DIRECTIVE_RANGE;
   const points = reached ? [point] : getExtinctionWalkingRoute(state, point);
   return points.length ? { name, id: point.id, circuit: false, reached, points, color: choice === 'aid' ? '#88ffa7' : '#ffe28a' } : null;
+}
+
+function gateLeg(state, gate, lang, margin) {
+  const passage = getExtinctionPassagePreview(state, gate.id, margin);
+  if (!passage) return null;
+  const reached = getExtinctionPassage(state)?.to.id === passage.to.id;
+  const points = reached ? [gate] : getExtinctionWalkingRoute(state, gate);
+  if (!points.length) return null;
+  const direction = gate.id + ' → ' + passage.to.id;
+  return { id: 'gate-' + gate.id, name: (lang === 'fr' ? 'Passage ' : 'Gate ') + direction, reached,
+    points, passage, direction, color: passage.risk ? '#ffae73' : '#e5acff' };
+}
+
+export function getExtinctionGuidance(state, lang = state?.lang) {
+  if (state?.phase !== 'running' || state.hp <= 0 || !state.arena) return null;
+  const choice = extinctionGuidanceChoice(state);
+  if (choice === 'off') return null;
+  const gate = state.guideGateId && state.arena.gates.find(g => g.id === state.guideGateId);
+  return gate ? gateLeg(state, gate, lang, getExtinctionMargin(state)) : destinationLeg(state, choice, lang);
+}
+
+export function extinctionRouteLength(state, route) {
+  if (!route || route.reached) return 0;
+  let previous = origin(state), total = 0;
+  for (const point of route.points) {
+    total += distance(previous, point);
+    previous = point;
+  }
+  return total;
+}
+
+// Calculate the second leg only on the paused map. It starts at the real
+// exit, so no metre is charged or drawn across the teleport itself. The
+// nearest open vent can differ after the crossing and is resolved again.
+export function getExtinctionPassagePlans(state, lang = state?.lang) {
+  if (state?.phase !== 'running' || state.hp <= 0 || !state.arena) return [];
+  const choice = extinctionGuidanceChoice(state);
+  if (choice === 'off') return [];
+  const direct = destinationLeg(state, choice, lang);
+  const margin = getExtinctionMargin(state);
+  const plans = [{ id: 'direct', route: direct, metres: extinctionRouteLength(state, direct) }];
+  for (const gate of state.arena.gates) {
+    const route = gateLeg(state, gate, lang, margin);
+    if (!route) continue;
+    const exit = route.passage.to;
+    const next = { ...state, px: exit.wx, py: exit.wy, jumpHeight: 0, jumpVelocity: 0, launchPad: null, guideGateId: null };
+    const after = destinationLeg(next, choice, lang);
+    const metres = extinctionRouteLength(state, route) + extinctionRouteLength(next, after);
+    plans.push({ id: route.id, route, after, metres });
+  }
+  return plans;
 }
 
 // Render before the wall pass, so cover occludes the ground projection and

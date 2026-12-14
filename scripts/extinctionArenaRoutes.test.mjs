@@ -4,7 +4,7 @@ import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_TICKS, advanceExtinctionPlayer, cr
   getExtinctionArena, getExtinctionPassage, getExtinctionWalkingRoute, hasExtinctionWalkPath, placeExtinctionEntity } from '../src/game/extinctionArena.js';
 import { createExtinctionFieldDirective, getExtinctionDirectiveMarkers, getExtinctionFieldDirectiveStatus, getExtinctionMargin,
   interactExtinctionFieldDirective, tickExtinctionFieldDirective } from '../src/game/extinctionFieldDirectives.js';
-import { drawExtinctionGroundTrail, drawExtinctionRouteRadar, extinctionGuidanceChoice, getExtinctionGuidance,
+import { drawExtinctionGroundTrail, drawExtinctionRouteRadar, extinctionGuidanceChoice, getExtinctionGuidance, getExtinctionPassagePlans,
   selectExtinctionGuidance } from '../src/game/extinctionGuidance.js';
 
 const modes = ['extraction', 'last_signal', 'infestation', 'hunt'];
@@ -279,4 +279,102 @@ test('A stalled terminal prompt recovers without another press and asks for conf
   assert.match(getExtinctionFieldDirectiveStatus(state).text, /REJOINS/);
   state.px = point.wx;
   assert.match(getExtinctionFieldDirectiveStatus(state).text, /CONFIRME/);
+});
+
+for (const mode of modes) {
+  for (const entrance of ['A', 'B']) {
+    test(mode + ' via ' + entrance + ' previews two separate walking legs, then resumes the pinned target only after crossing', () => {
+      const state = { ...run(mode), enemies: [], loot: [{ id: 'cache', effect: 'heal', wx: -2.8, wy: 4.4 }] };
+      assert.equal(selectExtinctionGuidance(state, 'aid'), true);
+      const direct = getExtinctionGuidance(state);
+      const before = structuredClone(state);
+      const plans = getExtinctionPassagePlans(state, 'en');
+      assert.deepEqual(plans.map(plan => plan.id), ['direct', 'gate-A', 'gate-B']);
+      assert.deepEqual(state, before);
+      const plan = plans.find(option => option.id === 'gate-' + entrance);
+      const gate = state.arena.gates.find(g => g.id === entrance);
+      const exit = state.arena.gates.find(g => g.id !== entrance);
+      assert.equal(plan.route.points.at(-1), gate);
+      assert.equal(plan.route.passage.to, exit);
+      assert.equal(plan.after.id, direct.id);
+      checkWalk(state, plan.route.points);
+      checkWalk({ ...state, px: exit.wx, py: exit.wy }, plan.after.points);
+      const steps = points => points.slice(1).reduce((sum, p, i) =>
+        sum + Math.hypot(p.wx - points[i].wx, p.wy - points[i].wy), 0);
+      assert.equal(plan.metres, steps([{ wx: 0, wy: 0 }, ...plan.route.points]) + steps([exit, ...plan.after.points]));
+      assert.equal(selectExtinctionGuidance(state, plan.id), true);
+      assert.deepEqual(getExtinctionGuidance(state, 'en'), plan.route);
+      assert.match(getExtinctionGuidance(state, 'fr').name, /^Passage /);
+      assert.equal(crossExtinctionPassage(state), false, 'a pin does not authorize travel');
+      assert.equal(getExtinctionGuidance(state).reached, false);
+      Object.assign(state, { px: gate.wx, py: gate.wy, jumpVelocity: .1 });
+      assert.equal(getExtinctionGuidance(state).reached, false);
+      assert.equal(crossExtinctionPassage(state), false);
+      state.jumpVelocity = 0;
+      state.gateReadyAt = state.t + 30;
+      assert.equal(getExtinctionGuidance(state).reached, true);
+      assert.equal(getExtinctionGuidance(state).passage.ticks, 30);
+      assert.equal(crossExtinctionPassage(state), false);
+      assert.equal(state.guideGateId, gate.id);
+      state.t += 30;
+      assert.equal(crossExtinctionPassage(state), true);
+      assert.deepEqual(getExtinctionGuidance(state, 'en'), plan.after);
+      assert.equal(getExtinctionPassagePlans(state)[1].route.passage.ticks, EXTINCTION_PASSAGE_TICKS);
+      assert.equal(state.guideGateId, null);
+      assert.equal(state.loot[0].used, undefined);
+      assert.deepEqual([state.hp, state.armor, state.clearedPads], [100, 12, []]);
+    });
+  }
+}
+
+test('Remote exit warnings match the active gate and update without reselecting a route', () => {
+  const state = { ...run('hunt'), zone: .22, loot: [] };
+  const [a, b] = state.arena.gates;
+  const preview = () => getExtinctionPassagePlans(state)[1].route;
+  assert.equal(getExtinctionPassage(state), null);
+  assert.equal(preview().passage.risk, 'margin');
+  assert.equal(selectExtinctionGuidance(state, 'gate-A'), true);
+  state.glitchZones = [{ ...b, timer: 4, r: 2 }];
+  const danger = getExtinctionGuidance(state);
+  assert.equal(danger.passage.risk, 'rift');
+  assert.equal(danger.color, preview().color);
+  state.zone = 1;
+  state.glitchZones[0].timer = 0;
+  state.enemies = [{ ...b, hp: 100 }];
+  assert.equal(getExtinctionGuidance(state).passage.risk, 'hostile');
+  Object.assign(state, { px: a.wx, py: a.wy });
+  assert.deepEqual(getExtinctionGuidance(state).passage, getExtinctionPassage(state, getExtinctionMargin(state)));
+  state.enemies[0].hp = 0;
+  assert.equal(getExtinctionGuidance(state).passage.risk, null);
+  assert.notEqual(getExtinctionGuidance(state).color, danger.color);
+});
+
+test('Direct, off and new targets clear the stopover without entering it', () => {
+  const state = { ...run('extraction'), loot: [], wave: 1 };
+  assert.equal(selectExtinctionGuidance(state, 'gate-X'), false);
+  assert.equal(selectExtinctionGuidance(state, 'gate-B'), true);
+  assert.equal(selectExtinctionGuidance(state, 'direct'), true);
+  assert.equal(getExtinctionGuidance(state), null);
+  assert.equal(selectExtinctionGuidance(state, 'gate-B'), true);
+  assert.equal(selectExtinctionGuidance(state, 'west'), true);
+  assert.equal(getExtinctionGuidance(state).id, 'west');
+  assert.equal(selectExtinctionGuidance(state, 'gate-A'), true);
+  assert.equal(selectExtinctionGuidance(state, 'off'), true);
+  assert.deepEqual(getExtinctionPassagePlans(state), []);
+  assert.equal(selectExtinctionGuidance(state, 'gate-B'), false);
+  assert.equal(getExtinctionGuidance(state), null);
+  state.phase = 'ended';
+  assert.equal(selectExtinctionGuidance(state, 'gate-B'), false);
+  assert.deepEqual(getExtinctionPassagePlans(state), []);
+  assert.deepEqual([state.px, state.py, state.t], [0, 0, 70]);
+});
+
+test('The preview shows the actual nearest active vent from the exit and ignores secured ones', () => {
+  const state = { ...run('infestation'), loot: [], enemies: [], t: 2400 };
+  state.fieldDirective = createExtinctionFieldDirective(state, { mode: state.runMode, enabled: true });
+  const plans = getExtinctionPassagePlans(state, 'fr');
+  assert.equal(plans[0].route.name, 'Évent 1');
+  assert.equal(plans[1].after.name, 'Évent 3');
+  state.fieldDirective.markers[2].status = 'secured';
+  assert.notEqual(getExtinctionPassagePlans(state, 'en')[1].after.name, 'Vent 3');
 });

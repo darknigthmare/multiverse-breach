@@ -1,5 +1,6 @@
 import { getMosaicUniverseCatalog } from './mosaicCityRuntime.js';
-import { cityAtlasProgress, getUniverseHubId } from './mosaicCityAtlas.js';
+import { accessibleDistricts, filterCityAtlas, getCityAtlasIndex, getUniverseHubId } from './mosaicCityAtlas.js';
+import { summarizeCityRelays } from './mosaicCityRelays.js';
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionObjective, normalizeMosaicCharacterMissions } from './mosaicCharacterMissions.js';
 import { filterCgCatalogByRegulation } from './cg/cgSchema.js';
 import { progressRatio } from './progressRatio.js';
@@ -14,7 +15,10 @@ export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, dis
   const visible = heroes.filter(hero => visibleHero(hero, hidden, excluded));
   const worlds = getMosaicUniverseCatalog(visible, unlockedHeroes);
   const progress = normalizeMosaicCharacterMissions(city);
-  const atlas = cityAtlasProgress(worlds, progress);
+  const atlas = getCityAtlasIndex(accessibleDistricts(worlds, lang), progress, lang);
+  const closest = filterCityAtlas(atlas)[0];
+  const vista = closest?.views.find(view => !view.seen);
+  const relays = summarizeCityRelays(atlas.entries);
   const owned = new Set(unlockedHeroes);
   const givers = new Map(visible.filter(hero => owned.has(hero.id)).map(hero => [hero.id, hero]));
   const reports = [];
@@ -29,7 +33,11 @@ export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, dis
   }
   return {
     vistas: progressRatio(atlas.seen, atlas.total),
-    districts: progressRatio(atlas.complete, atlas.districts),
+    districts: progressRatio(atlas.complete, atlas.entries.length),
+    nextVista: vista ? { districtId: closest.district.id, vistaId: vista.id, label: closest.district.label, title: vista.title } : null,
+    relays: progressRatio(relays.lit, relays.total),
+    shortcuts: progressRatio(relays.opened, relays.districts),
+    nextRelay: relays.next,
     dossiers: progressRatio(reports.filter(row => row.status === 'completed').length, reports.length),
     active: reports.find(row => row.status === 'active') || null
   };
@@ -62,8 +70,12 @@ export function traceProgress({ heroes, unlockedHeroes, completedStages, hiddenU
   const cleared = row => completed.has(String(row.id));
   const story = missions.filter(row => !disabled.has(String(row.id)) && !hidden.has(row.universe));
   const available = new Set(story.map(row => row.id));
+  const firstUncleared = missions.find(row => !cleared(row));
+  const blocked = Boolean(firstUncleared && !available.has(firstUncleared.id));
   return {
-    next: story.find(row => !cleared(row)) || null,
+    next: blocked ? null : firstUncleared || null,
+    blocked,
+    canReviewEndings: !firstUncleared && missions.length > 0 && available.has(missions.at(-1).id),
     story: progress(story, cleared), heroes: progress([...roster], recruited), art: progress(series, collected),
     endings: progress(endings, row => seenEndings.has(row.id)),
     locks: progress(locks.filter(row => available.has(row.missionId)), row => completed.has(String(row.missionId))),

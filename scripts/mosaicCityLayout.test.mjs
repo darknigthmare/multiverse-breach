@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../src/game/mosaicCityLayout.js';
-import { activateMosaicRelay, advanceMosaicRelay, getRelayBest } from '../src/game/mosaicCityRelays.js';
+import { activateMosaicRelay, advanceMosaicRelay, drawRelayPrompt, getRelayBest } from '../src/game/mosaicCityRelays.js';
 import { advanceMosaicPlayer, findMosaicResidentSpot, findMosaicWalkablePosition, getMosaicSceneObstacles, isMosaicPositionBlocked,
   isMosaicSegmentClear, planMosaicPath, resolveMosaicInteraction } from '../src/game/mosaicCityRuntime.js';
 import { MOSAIC_CHARACTER_MISSIONS, normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
@@ -129,4 +129,20 @@ test('the arrival pad, guide and other residents keep space even with a crowded 
     assert.ok(reserved.every(other => Math.hypot(other.x - point.x, other.y - point.y) >= 100));
     reserved.push(point);
   }
+});
+
+test('relay prompts clear the mobile minimap and trial clock in a scrolled room', () => {
+  const layout = getMosaicCityLayout(rooms[0]);
+  const site = layout.sites[0];
+  const state = { player: site, camera: { x: site.x - 150, y: site.y - 420 } };
+  const ctx = { canvas: { width: 300, height: 600 }, save() {}, restore() {}, measureText: () => ({ width: 110 }),
+    fillRect() {}, strokeRect() {}, fillText(text, x, y) { this.label = { text, x, y }; } };
+  const map = { x: 190, y: 465 };
+  const interaction = { id: site.id, target: { action: 'relay' } };
+  drawRelayPrompt(ctx, state, layout, interaction, 'en', map);
+  assert.match(ctx.label.text, /Light A/);
+  assert.ok(ctx.label.y + 11 < map.y - 18 + state.camera.y);
+  drawRelayPrompt(ctx, state, layout, interaction, 'fr', { ...map, x: 230 });
+  assert.match(ctx.label.text, /Allumer A/);
+  assert.ok(ctx.label.y > site.y);
 });

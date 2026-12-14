@@ -251,3 +251,48 @@
     top: calc(var(--combat-shell-top) + var(--combat-top) + 158px);
   }
 }
+
+.fighter-pad-guide {
+  margin-bottom: 14px;
+  padding: 12px;
+  color: #e7f7ff;
+  background: linear-gradient(110deg, #123043, #071522);
+  border-left: 3px solid #65ece6;
+}
+.fighter-pad-guide strong, .fighter-pad-guide dt { color: #65ece6; }
+.fighter-pad-guide p { line-height: 1.4; margin: 8px 0; }
+.fighter-pad-guide dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; margin: 0; }
+.fighter-pad-guide dl div { display: flex; align-items: center; gap: 8px; }
+.fighter-pad-guide dt { background: #04121f; padding: 4px; white-space: nowrap; font-weight: 700; }
+.fighter-pad-guide dd { margin: 0; }
+
+/* Keep the roster out of the action on a short screen even with no touch
+   controls. Use the same compact portrait cards as touch landscape. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .fighter-mode-active[data-touch-controls="false"][data-fighter-presenting="false"] .fighter-hud-lineups > section {
+    width: 144px;
+  }
+  .fighter-mode-active[data-touch-controls="false"] .fighter-hud-lineups .fighter-lineup button {
+    min-height: 44px;
+    padding: 2px;
+  }
+  .fighter-mode-active[data-touch-controls="false"] .fighter-hud-lineups .fighter-lineup button > span:last-child {
+    display: none;
+  }
+  .fighter-mode-active[data-touch-controls="false"][data-fighter-presenting="false"] .fighter-canvas-panel .fighter-mode-canvas {
+    margin: 0 auto;
+    position: relative;
+    top: 60px;
+    height: calc(100% - 114px - var(--combat-bottom));
+    width: calc(100% - 296px - var(--combat-left) - var(--combat-right));
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 720px) {
+  .fighter-mode-active[data-touch-controls="true"][data-fighter-presenting="false"]:has(.fighter-touch-controls[data-opponent-control="p2"]) .fighter-hud-lineups .fighter-side-heading {
+    display: none;
+  }
+  .fighter-mode-active[data-touch-controls="true"][data-fighter-presenting="false"]:has(.fighter-touch-controls[data-opponent-control="p2"]) .fighter-canvas-panel .fighter-mode-canvas {
+    padding-top: 114px;
+    box-sizing: border-box;
+  }
+}

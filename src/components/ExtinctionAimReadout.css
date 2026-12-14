@@ -138,3 +138,29 @@
 .extinction-guidance-options button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .extinction-guidance-options button:hover:enabled { border-color: white; }
 .extinction-arena-plan .extinction-guidance p { margin: 8px 0 0; font-size: inherit; }
+.extinction-passage-plans > strong {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+.extinction-passage-plans button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.extinction-passage-plans small { font-size: .9em; }
+.extinction-passage-plans button:not([aria-pressed=true]) b { color: #eac6ff; }
+.extinction-passage-plans button[aria-pressed=true]:not([data-guide-via="direct"]) {
+  background: #e5acff;
+  border-color: #e5acff;
+}
+.extinction-passage-plans [data-passage-wait] { color: #ffd890; }
+.extinction-passage-plans [data-passage-risk] {
+  padding: 2px 6px;
+  color: #ffcc95;
+  background: #42220f;
+  border-radius: 3px;
+}

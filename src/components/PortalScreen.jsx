@@ -23,8 +23,8 @@ import { paginateCatalog } from '../game/catalogPagination.js';
 import PortalCatalogPager from './PortalCatalogPager.jsx';
 import { getPersonalPortalRotation, ROTATION_REROLL_GOLD_COST } from '../game/portalRotationReroll';
 import PortalBoosterDossier from './PortalBoosterDossier';
-import { BoosterGauge, BoosterProgress } from './BoosterProgress.jsx';
-import { boosterProgress, orderBoosterGroups, recruitmentOffers, regulatedPackCards } from '../game/boosterProgress.js';
+import { BoosterGauge, BoosterProgress, BoosterRarities, OutfitProgress } from './BoosterProgress.jsx';
+import { boosterProgress, indexBoosterOutfits, orderBoosterGroups, recruitmentOffers, regulatedPackCards } from '../game/boosterProgress.js';
 import { getOcBoosterContentUpdate } from '../game/ocBoosterContentUpdates';
 import { resolvePortalBoosterEditorialWave } from '../game/portalBoosterEditorialWaves';
 import { getUniverseUnlockables, getUnlockableById } from '../game/universeUnlockables';
@@ -768,6 +768,7 @@ export default function PortalScreen({
   disabledAssets = EMPTY_STATE,
   completedStages = EMPTY_ENTRIES,
   initialHeroId = null,
+  initialOutfitPackId = null,
   collectionOnly = false,
   onOpenAnchorProfile,
   onBack
@@ -786,6 +787,7 @@ export default function PortalScreen({
   const packSearchRef = useRef(null);
   const packGroupRefs = useRef({});
   const [dossierBannerId, setDossierBannerId] = useState(null);
+  const [outfitTarget, setOutfitTarget] = useState(null);
   const [rotationConfirmation, setRotationConfirmation] = useState(null);
   const [rotationPending, setRotationPending] = useState(false);
   const [rotationMessage, setRotationMessage] = useState(null);
@@ -1198,14 +1200,37 @@ export default function PortalScreen({
     setDossierBannerId(targetOffers[0].banner.id);
   }, [targetOffers]);
 
+  const wardrobeScope = useMemo(() => ({
+    visibleUniverses: [...heroesByUniverse.keys()], hiddenUniverses, disabledAssets
+  }), [heroesByUniverse, hiddenUniverses, disabledAssets]);
+  const browsingOutfits = catalogOpen || Boolean(dossierBannerId);
+  const wardrobeIndex = useMemo(() => browsingOutfits ? indexBoosterOutfits(
+    catalogPortalBanners, getWardrobeBoosterPool({ banner: multiverseBanner, ...wardrobeScope }), inventory
+  ) : null, [browsingOutfits, catalogPortalBanners, multiverseBanner, wardrobeScope, inventory]);
+  useEffect(() => {
+    if (!initialOutfitPackId || collectionOnly || journalTargetOpened.current) return;
+    journalTargetOpened.current = true;
+    catalogTrigger.current?.focus({ preventScroll: true });
+    const pack = catalogPortalBanners.find(row => row.id === initialOutfitPackId);
+    if (!pack || !getWardrobeBoosterPool({ banner: pack, ...wardrobeScope }).length) {
+      setCatalogOpen(true);
+      return;
+    }
+    setOutfitTarget({ id: null });
+    setDossierBannerId(pack.id);
+  }, [initialOutfitPackId, collectionOnly, catalogPortalBanners, wardrobeScope]);
+
   // Index only while browsing. Search, pagination and the countdown reuse it.
   const packProgress = useMemo(() => {
     const index = new Map();
     if (catalogOpen) for (const pack of catalogPortalBanners) {
-      index.set(pack.id, boosterProgress(getPool(pack), isCandidateOwned));
+      index.set(pack.id, {
+        ...boosterProgress(getPool(pack), isCandidateOwned),
+        outfits: wardrobeIndex.get(pack.id).progress
+      });
     }
     return index;
-  }, [catalogOpen, catalogPortalBanners, getPool, isCandidateOwned]);
+  }, [catalogOpen, catalogPortalBanners, getPool, isCandidateOwned, wardrobeIndex]);
   const normalizedPackQuery = normalizePackSearch(packQuery.trim());
   const browsedPortalBanners = showAllPacks || normalizedPackQuery
     ? catalogPortalBanners
@@ -1229,6 +1254,7 @@ export default function PortalScreen({
   const dossierCandidates = useMemo(() => dossierBanner ? getPool(dossierBanner) : [], [dossierBanner, getPool]);
   const closeDossier = useCallback(() => {
     setDossierBannerId(null);
+    setOutfitTarget(null);
     setMissingOnly(false);
   }, []);
   const rotationCountdown = formatRotationCountdown(
@@ -1239,10 +1265,12 @@ export default function PortalScreen({
   const activeProgress = useMemo(() => boosterProgress(activeRewardCandidates, isCandidateOwned),
     [activeRewardCandidates, isCandidateOwned]);
   const activeWardrobePool = useMemo(() => getWardrobeBoosterPool({
-    banner: activeBannerData,
-    visibleUniverses: [...new Set(visibleHeroes.map(hero => hero.universe))],
-    hiddenUniverses, disabledAssets
-  }), [activeBannerData, visibleHeroes, hiddenUniverses, disabledAssets]);
+    banner: activeBannerData, ...wardrobeScope
+  }), [activeBannerData, wardrobeScope]);
+  const activeOutfits = useMemo(() => {
+    const owned = new Set(inventory);
+    return boosterProgress(activeWardrobePool, row => owned.has(row.id));
+  }, [activeWardrobePool, inventory]);
   const activeContentUpdate = useMemo(
     () => resolvePortalBoosterEditorialWave({
       packId: activeBannerData.id,
@@ -1799,7 +1827,7 @@ export default function PortalScreen({
             ? (lang === 'fr' ? 'La decoupe doit se terminer avant le retour au hub.' : 'The cut must finish before returning to the hub.')
             : (lang === 'fr' ? 'Retourne au hub. Les cartes deja obtenues sont sauvegardees.' : 'Return to the hub. Obtained cards are saved.')}
         >
-          {initialHeroId ? (lang === 'fr' ? 'Retour au Journal' : 'Back to Journal') : getTranslation(lang, 'backToHub')}
+          {initialHeroId || initialOutfitPackId ? (lang === 'fr' ? 'Retour au Journal' : 'Back to Journal') : getTranslation(lang, 'backToHub')}
         </button>
         <button type="button" className="btn-retro" disabled={openingLocked} ref={catalogTrigger} aria-haspopup="dialog" data-open-booster-catalog="true" onClick={() => setCatalogOpen(true)}>
           {lang === 'fr' ? 'CHOISIR UN BOOSTER' : 'CHOOSE A BOOSTER'}
@@ -1901,7 +1929,9 @@ export default function PortalScreen({
               <option value="all">{lang === 'fr' ? 'Toutes les offres' : 'All offers'}</option>
               <option value="closest">{lang === 'fr' ? 'À terminer · plus avancées en tête' : 'Incomplete · closest first'}</option>
               <option value="recruit">{lang === 'fr' ? 'Personnages à recruter' : 'Characters to recruit'}</option>
-              <option value="complete">{lang === 'fr' ? 'Séries complètes' : 'Completed sets'}</option>
+              <option value="outfits">{lang === 'fr' ? 'Tenues manquantes · plus avancées en tête' : 'Missing outfits · closest first'}</option>
+              <option value="complete">{lang === 'fr' ? 'Cartes complètes' : 'Card set complete'}</option>
+              <option value="finished">{lang === 'fr' ? 'Cartes et tenues complètes' : 'Cards and outfits complete'}</option>
             </select>
           </label>
           <p id="booster-catalog-search-scope">{lang === 'fr'
@@ -1996,7 +2026,10 @@ export default function PortalScreen({
                 key={banner.id}
                 type="button"
                 data-preview-booster={banner.id}
-                onClick={() => setDossierBannerId(banner.id)}
+                onClick={() => {
+                  setOutfitTarget(packView === 'outfits' ? { id: null } : null);
+                  setDossierBannerId(banner.id);
+                }}
                 disabled={openingLocked}
                 className={`portal-booster ${packArt ? 'has-pack-art' : 'generated-pack-art'} ${isActive ? 'selected' : ''} ${!isAvailable ? 'unavailable' : ''}`}
                 aria-pressed={isActive}
@@ -2030,6 +2063,7 @@ export default function PortalScreen({
                       : (lang === 'fr' ? 'HORS ROTATION' : 'OFF ROTATION')}
                 </span>
                 <BoosterGauge progress={progress} lang={lang} />
+                <OutfitProgress progress={progress.outfits} lang={lang} />
                 <span className="portal-booster-preview-label">{lang === 'fr' ? 'CONSULTER LE DOSSIER' : 'VIEW DOSSIER'}</span>
               </button>
             );
@@ -2060,6 +2094,13 @@ export default function PortalScreen({
             <BoosterProgress progress={activeProgress} lang={lang}
               receipt={openingPhase === 'complete' ? receipt : null}
               onMissing={() => { setMissingOnly(true); setDossierBannerId(activeBannerData.id); }} />
+          )}
+          {(openingPhase === 'sealed' || openingPhase === 'complete') && activeOutfits.total > 0 && (
+            <button type="button" className="booster-outfit-link" aria-haspopup="dialog"
+              onClick={() => { setOutfitTarget({ id: null }); setDossierBannerId(activeBannerData.id); }}>
+              <OutfitProgress progress={activeOutfits} lang={lang} />
+              <span aria-hidden="true">›</span>
+            </button>
           )}
           {openingPhase === 'sealed' && !activeProgress.kinds.has('hero') && <p role="status">{lang === 'fr'
             ? 'Aucun personnage éligible. Choisis une autre offre ou vérifie la régulation.'
@@ -2115,13 +2156,7 @@ export default function PortalScreen({
             {lang === 'fr' ? 'DOSSIER ET CATALOGUE COMPLETS' : 'COMPLETE DOSSIER AND CATALOG'} · {activeRewardCandidates.length}
           </button>
           <WardrobeBoosterBonus key={activeBannerData.id} pool={activeWardrobePool} inventory={inventory} lang={lang} />
-          <div className="portal-rate-grid">
-            {Object.values(PORTAL_RARITIES).map(rarity => (
-              <span key={rarity.id} style={{ '--rarity-color': rarity.color }}>
-                {rarity.label[lang]} / {rarity.weight}%
-              </span>
-            ))}
-          </div>
+          <BoosterRarities candidates={activeRewardCandidates} rarities={PORTAL_RARITIES} lang={lang} />
           <div className="portal-focus-rate booster-guarantee">
             {lang === 'fr'
               ? `GARANTIES: 5 cartes / 1 personnage / 1 Rare ou mieux${activeBannerData.guaranteeNonHeroRare ? ' hors personnage' : ''}.`
@@ -2323,6 +2358,14 @@ export default function PortalScreen({
           banner={dossierBanner}
           candidates={dossierCandidates}
           initialMissingOnly={missingOnly}
+          inventory={inventory}
+          wardrobeIndex={wardrobeIndex}
+          availableBannerIds={availableBannerIds}
+          outfitTarget={outfitTarget}
+          onPreviewOutfit={(bannerId, id) => {
+            setOutfitTarget({ id });
+            setDossierBannerId(bannerId);
+          }}
           hasFreeCredit={freeCredits(dossierBanner) > 0}
           targetOffers={targetOffers}
           onPreviewOffer={setDossierBannerId}

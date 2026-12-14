@@ -16,9 +16,10 @@ const hidden = [...new Set(HEROES_DB.map(h => h.universe))].filter(u => !visible
 const disabled = {};
 const initialPool = getWardrobeBoosterPool({banner:PERMANENT_OC_BOOSTERS[0],visibleUniverses:visible});
 const setId = buildCardSetId({universe});
-function Fixture() {
+export function Fixture() {
   const [shards, setShards] = useState(scenario === 'insufficient' ? 0 : 10000);
-  const [inventory, setInventory] = useState(scenario === 'complete' ? initialPool.map(e=>e.id) : []);
+  const [inventory, setInventory] = useState(scenario === 'complete' ? initialPool.map(e=>e.id)
+    : scenario === 'last' ? initialPool.slice(0, -1).map(e => e.id) : []);
   const [heroes, setHeroes] = useState(['player_anchor']);
   const [stats, setStats] = useState({history:[],packsOpened:0,pulls:0});
   const [collection, setCollection] = useState({cards:{},freeBoosterCredits:scenario === 'free' ? {[setId]:1} : {}});

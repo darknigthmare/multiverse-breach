@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { boosterRarityRates } from '../game/boosterProgress.js';
 import { progressLabel } from '../game/progressRatio.js';
 
 export function BoosterGauge({ progress, lang }) {
@@ -41,4 +42,26 @@ export function BoosterProgress({ progress, lang, receipt, onMissing }) {
       </strong>}
     </section>
   );
+}
+
+export function OutfitProgress({ progress, lang }) {
+  if (!progress?.total) return null;
+  return <span className="booster-outfit-progress" data-outfits-left={progress.remaining}>
+    <span>{progress.done}/{progress.total} {lang === 'fr' ? 'tenues' : 'outfits'}</span>
+    <strong>{progressLabel(progress, lang)}</strong>
+  </span>;
+}
+
+export function BoosterRarities({ candidates, rates, rarities, lang }) {
+  const byTier = useMemo(() => boosterRarityRates(candidates, rates), [candidates, rates]);
+  return <>
+    <small>{lang === 'fr' ? 'Rareté par tirage libre avant garanties' : 'Free draw rarity before guarantees'}</small>
+    <div className="portal-rate-grid">
+      {Object.values(rarities).map(rarity => (
+        <span key={rarity.id} style={{ '--rarity-color': rarity.color }}>
+          {rarity.label[lang]} / {((byTier.get(rarity.id) || 0) * 100).toLocaleString(lang, { maximumFractionDigits: 4 })}%
+        </span>
+      ))}
+    </div>
+  </>;
 }

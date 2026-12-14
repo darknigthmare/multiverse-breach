@@ -378,3 +378,74 @@ test('RPG active selection recovers from a KO without firing, silently retargeti
   tick(engine);
   assert.ok([kept, replacement].every(unit => unit.currentHp < unit.maxHp));
 });
+
+for (const side of ['player', 'enemy']) {
+  for (const shape of ['single', 'multi', 'area', 'line', 'cone']) {
+    test(`RPG ${side} cycles ${shape} aim both ways with stable shortcuts and exact coverage`, () => {
+      const engine = makeEngine();
+      const actor = side === 'player' ? engine.heroes[0] : engine.enemies[0];
+      const opponents = side === 'player' ? engine.enemies : engine.heroes;
+      actor.secondary = { name: 'Arc', type: 'bullet', dmg: 1, rpgProfile: {
+        shape, maxTargets: 2, areaRadius: 62, coneAngle: 40, lineWidth: 24
+      } };
+      opponents.forEach((unit, i) => { unit.x = 400 + i * 36; unit.y = i === 2 ? 310 : 160; });
+      const initialCosts = costs(actor);
+      assert.equal(engine.beginTargeting(actor, 'secondary', side), true);
+      const state = engine.getTargetingState();
+      assert.equal(state.shape, shape);
+      const ids = opponents.map(id);
+      assert.deepEqual(state.eligibleTargets.map(u => u.shortcut), side === 'player' ? [7, 8, 9] : [1, 2, 3]);
+      for (const target of state.eligibleTargets) {
+        if (['area', 'line', 'cone'].includes(shape)) {
+          assert.equal(target.aimCount, engine.previewTargets([target.id]).previewTargetIds.length);
+        }
+      }
+      if (shape !== 'multi') engine.selectTarget(ids[0]);
+      const start = engine.getTargetingState().selectedTargetIds;
+      assert.deepEqual(start, ids.slice(0, shape === 'multi' ? 2 : 1));
+      assert.equal(engine.cycleTargeting(-1), true);
+      assert.deepEqual(engine.getTargetingState().selectedTargetIds, shape === 'multi' ? [ids[2], ids[0]] : [ids[2]]);
+      assert.equal(engine.cycleTargeting(1), true);
+      assert.deepEqual(engine.getTargetingState().selectedTargetIds, start);
+      engine.setPaused(true);
+      assert.equal(engine.cycleTargeting(1), false);
+      engine.setPaused(false);
+      assert.equal(engine.cancelTargeting(), true);
+      assert.equal(engine.cycleTargeting(-1), false);
+      assert.deepEqual(costs(actor), initialCosts);
+    });
+  }
+}
+
+test('RPG cycling replaces a lost aim only on demand and spends ATB once on confirmation', () => {
+  const engine = makeEngine();
+  const actor = engine.heroes[0];
+  const [lost, next, other] = engine.enemies;
+  assert.equal(engine.beginTargeting(actor, 'simple'), true);
+  lost.currentHp = 0;
+  assert.deepEqual(engine.getTargetingState().eligibleTargets.map(t => t.shortcut), [8, 9]);
+  assert.equal(engine.confirmTargeting(), false);
+  assert.equal(actor.atb, 100);
+  assert.equal(engine.cycleTargeting(1), true);
+  assert.deepEqual(engine.getTargetingState().previewTargetIds, [id(next)]);
+  assert.equal(engine.confirmTargeting(), true);
+  assert.equal(engine.confirmTargeting(), false);
+  assert.equal(actor.atb, 0);
+  tick(engine);
+  assert.ok(next.currentHp < next.maxHp);
+  assert.equal(other.currentHp, other.maxHp);
+});
+
+for (const fixed of [{shape: 'group'}, {shape: 'area', delivery: 'radial', areaRadius: 900}]) {
+  test('RPG automatic targeting stays fixed for ' + (fixed.delivery || fixed.shape), () => {
+    const engine = makeEngine();
+    const actor = engine.heroes[0];
+    actor.secondary = { name: 'Pulse', type: 'bullet', dmg: 1, rpgProfile: fixed };
+    assert.equal(engine.beginTargeting(actor, 'secondary'), true);
+    const state = engine.getTargetingState();
+    assert.ok(state.eligibleTargets.every(t => t.shortcut === null && t.aimCount === null));
+    assert.equal(engine.cycleTargeting(1), false);
+    assert.deepEqual(engine.getTargetingState().previewTargetIds, state.previewTargetIds);
+    assert.deepEqual(engine.getTargetingState().selectedTargetIds, []);
+  });
+}
