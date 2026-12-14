@@ -200,7 +200,11 @@ html[data-game-motion='reduced'] .hub-screen *, html[data-game-motion='reduced']
   .hub-screen .hub-nexus-message { left: 194px; width: calc(100vw - 216px) !important; }
 }
 @media (max-width: 760px) {
-  .hub-screen:not(.is-dedicated-game) { grid-template-columns: minmax(0,1fr); grid-template-rows: 56px auto auto minmax(0,1fr); grid-template-areas: 'header' 'navigation' 'filters' 'workspace'; }
+  .hub-screen:not(.is-dedicated-game) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: 56px auto auto minmax(0,1fr) auto;
+    grid-template-areas: 'header' 'navigation' 'filters' 'workspace' 'shortcuts';
+  }
   .hub-screen:not(.is-dedicated-game) .hub-header { padding: 8px 72px 8px 12px !important; }
   .hub-screen .hub-header-copy { display: none; }
   .hub-screen:not(.is-dedicated-game) .hub-navigation { flex-direction: column; padding: 6px 10px; gap: 5px; overflow: visible; border-right: 0; border-bottom: 1px solid #3a6c7244; }
@@ -217,17 +221,28 @@ html[data-game-motion='reduced'] .hub-screen *, html[data-game-motion='reduced']
   .hub-screen .hub-media-filter { padding: 6px 10px !important; gap: 5px !important; }
   .hub-screen .hub-media-filter > span { display: none; }
   .hub-screen .hub-media-filter .btn-retro { padding: 4px 7px !important; font-size: 9px !important; }
-  .hub-screen:not(.is-dedicated-game) .hub-tab-workspace { padding: 12px 10px 70px; }
+  .hub-screen:not(.is-dedicated-game) .hub-tab-workspace { padding: 12px 10px; }
   .hub-screen .hub-catalog-layout { grid-template-columns: minmax(0,1fr) !important; }
   .hub-screen .hub-catalog-layout > .glass-panel:first-child { position: static; max-height: 300px !important; }
   .hero-resonance-visual { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
-  .hub-progress-console { top: auto; bottom: 12px; left: 12px; right: auto; }
-  .hub-screen[data-hub-tab='cgGallery']:not(.is-dedicated-game) .hub-tab-workspace {
-    padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  /* Keep the scrollport clear even when a focused field is at the bottom. */
+  .hub-progress-console, .hub-return-city {
+    grid-area: shortcuts; position: relative; inset: auto; align-self: center;
+    margin: 4px 10px calc(4px + env(safe-area-inset-bottom));
+    box-sizing: border-box; max-width: calc(50% - 14px);
   }
-  .hub-progress-console .hub-command-strip { top: auto; bottom: 44px; left: 0; right: auto; width: calc(100vw - 24px); grid-template-columns: minmax(0, 1fr); }
-  .hub-progress-console > summary { min-height: 34px; padding: 0 8px; font-size: 9px; }
-  .hub-return-city { left: auto; right: 12px; bottom: 12px; max-width: none; background: #0b252eee !important; }
+  .hub-progress-console { justify-self: start; }
+  .hub-progress-console .hub-command-strip {
+    top: auto; bottom: calc(100% + 5px); left: 0; right: auto;
+    width: calc(100vw - 20px); grid-template-columns: minmax(0, 1fr);
+    max-height: calc(100dvh - 100px - env(safe-area-inset-bottom));
+  }
+  .hub-progress-console > summary, .hub-return-city.btn-retro {
+    min-height: 44px; padding: 3px 8px; font: 600 13px/1.2 'Arca Barlow', sans-serif;
+    text-align: center; white-space: normal; box-sizing: border-box;
+  }
+  .hub-progress-console > summary:focus-visible { outline: 2px solid #ffdc86; outline-offset: 1px; }
+  .hub-return-city { justify-self: end; background: #0b252eee !important; }
   .hub-screen .hub-nexus-message { bottom: 62px; left: 12px; width: calc(100vw - 24px) !important; }
   .mosaic-world-hud { top: 66px; left: 12px; right: 12px; gap: 8px; }
   .mosaic-location { padding: 9px; }

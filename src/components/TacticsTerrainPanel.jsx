@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './TacticsTerrainPanel.css';
-import TacticsForecast, { TacticsGuardSelector, TacticsSummary } from './TacticsForecast.jsx';
+import TacticsForecast, { TacticsArrivalGuard, TacticsGuardSelector, TacticsSummary } from './TacticsForecast.jsx';
 
 const controlStyle = {
   minHeight: 44, padding: '7px 10px', color: '#e4f5f7',
@@ -55,7 +55,7 @@ const ENGLISH_REASONS = {
 
 export default function TacticsTerrainPanel({
   terrain, lang = 'fr', disabled = false, zoom = 1,
-  onLevelChange, onLevelCycle, onSurfaceSelect, onSurfaceCycle, onConfirm, onZoom, onResetCamera
+  onLevelChange, onLevelCycle, onSurfaceSelect, onSurfaceCycle, onArrivalGuard, onConfirm, onZoom, onResetCamera
 }) {
   const [expanded, setExpanded] = useState(false);
   if (!terrain?.vertical) return null;
@@ -74,11 +74,14 @@ export default function TacticsTerrainPanel({
   const text = value => typeof value === 'string' ? value : value?.[lang] || value?.fr || value?.en || '';
   const { forecast } = terrain;
   const guard = forecast?.kind === 'guard';
-  const danger = forecast?.lethal || forecast?.haltedBy;
+  const advancing = !!forecast?.arrivalGuard;
+  const danger = forecast?.lethal || forecast?.haltedBy || forecast?.arrivalGuard?.exposed > 0;
   const caption = reason || (forecast ? <TacticsSummary forecast={forecast} fr={french} /> : material);
-  const confirmLabel = guard ? (french ? 'ORIENTER LA GARDE' : 'CONFIRM GUARD')
+  const confirmLabel = advancing ? (french ? 'AVANCER ET GARDER' : 'MOVE AND GUARD')
+    : guard ? (french ? 'ORIENTER LA GARDE' : 'CONFIRM GUARD')
     : (french ? 'ALLER / CIBLER CETTE CASE' : 'MOVE / TARGET THIS CELL');
-  const confirmText = guard ? (french ? 'Garder' : 'Guard')
+  const confirmText = advancing ? (french ? 'Avancer et garder' : 'Move and guard')
+    : guard ? (french ? 'Garder' : 'Guard')
     : forecast?.kind === 'move' ? (french ? 'Aller' : 'Move') : (french ? 'Cibler' : 'Target');
   return (
     <section aria-label={french ? 'Hauteurs et cases du terrain' : 'Terrain heights and cells'}
@@ -93,6 +96,8 @@ export default function TacticsTerrainPanel({
             <b aria-hidden="true">{expanded ? '−' : '+'}</b>
           </span>
         </button>
+        <TacticsArrivalGuard forecast={forecast} lang={lang} disabled={disabled}
+          onChange={onArrivalGuard && (id => onArrivalGuard(id, selectedId, terrain.turnSerial))} />
         <div className="tactics-inspector-order">
           <TacticsGuardSelector choices={terrain.guardChoices} selectedId={selectedId} disabled={disabled}
             onSelect={onSurfaceSelect} style={controlStyle} lang={lang} />
@@ -101,7 +106,7 @@ export default function TacticsTerrainPanel({
               aria-label={confirmLabel + ' · ' + coordinate(selected)}
               disabled={disabled || blocked || (forecast?.kind === 'action' && !forecast.targets.length)}
               onClick={() => onConfirm?.(selectedId)}>
-              {confirmText}{!guard && ' · ' + coordinate(selected)}
+              {confirmText}{!guard && !advancing && ' · ' + coordinate(selected)}
               {Number.isFinite(moveCost) && <strong>{moveCost} {french ? 'PA' : 'AP'}</strong>}
             </button>
           )}
@@ -110,7 +115,7 @@ export default function TacticsTerrainPanel({
           {french ? 'Les cases turquoise arrêtent l’ennemi qui y entre.'
             : 'Entering a turquoise cell stops enemy movement.'}
         </div>}
-        {forecast?.haltedBy && !forecast.lethal && <div className="tactics-inspector-hint">
+        {forecast?.haltedBy && !forecast.lethal && !advancing && <div className="tactics-inspector-hint">
           {forecast.haltedBy} · {french ? 'Fin du déplacement, action conservée.' : 'Movement ends. Action available.'}
         </div>}
       </div>
@@ -138,6 +143,9 @@ export default function TacticsTerrainPanel({
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <strong>{french ? 'TERRAIN · HAUTEURS' : 'TERRAIN · HEIGHTS'}</strong>
+          {!!forecast?.arrivalGuards?.length && <span>{french
+            ? 'Sur le plateau, Retour arrière annule la garde prévue avant le déplacement.'
+            : 'With the board focused, Backspace cancels a planned guard before moving.'}</span>}
           <span style={{ color: '#b8d8df', fontSize: 11 }}>{french ? 'Flèches : case · Page préc./suiv. : coupe · [ / ] : étage · Entrée : confirmer' : 'Arrows: cell · Page Up/Down: cut · [ / ]: level · Enter: confirm'}</span>
         </div>
         {place && (

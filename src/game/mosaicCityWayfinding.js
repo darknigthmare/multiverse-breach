@@ -50,12 +50,26 @@ function drawRose(ctx, view, lit, time) {
   ctx.restore();
 }
 
-function drawFootpath(ctx, state, time) {
+function drawFootpath(ctx, state, time, bearing) {
   const points = state.destination && state.destinationRoute?.points;
   if (!points?.length) return;
   let from = state.player;
   let gap = 10 + (time * 30) % 24;
+  const guiding = Boolean(bearing?.vistaId);
+  const tint = bearing?.crossing ? '#debeff' : '#a2ffdb';
   ctx.save();
+  if (guiding) {
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y + MOSAIC_PERSON_FOOT_OFFSET);
+    for (const point of points) ctx.lineTo(point.x, point.y + MOSAIC_PERSON_FOOT_OFFSET);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = '#061927bb';
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = tint + '88';
+    ctx.stroke();
+  }
   ctx.lineWidth = 1;
   for (const point of points) {
     const dx = point.x - from.x, dy = point.y - from.y;
@@ -63,7 +77,13 @@ function drawFootpath(ctx, state, time) {
     for (; gap < length; gap += 24) {
       const x = from.x + dx * gap / length;
       const y = from.y + dy * gap / length + MOSAIC_PERSON_FOOT_OFFSET;
-      diamond(ctx, x, y, 3, '#b4fff0', '#09313d');
+      if (guiding) {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
+        ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(4, 0); ctx.lineTo(-4, 5); ctx.lineTo(-1, 0);
+        ctx.closePath(); ctx.fillStyle = tint; ctx.fill(); ctx.strokeStyle = '#071528'; ctx.stroke();
+        ctx.restore();
+      } else diamond(ctx, x, y, 3, '#b4fff0', '#09313d');
     }
     gap -= length;
     from = point;
@@ -74,8 +94,27 @@ function drawFootpath(ctx, state, time) {
 // Draw directions under people and all nameplates. Walking points use the
 // same foot offset as the street art, even when the player's sprite bobs.
 export function drawCityBearings(ctx, state, atlas, bearing, time) {
-  for (const view of atlas.views) drawRose(ctx, view, atlas.complete, time);
-  drawFootpath(ctx, state, time);
+  drawFootpath(ctx, state, time, bearing);
+  for (const view of atlas.views) {
+    const goal = !bearing?.crossing && bearing?.vistaId === view.id;
+    const justMapped = state.vistaNotice && state.vistaNotice.districtId === atlas.districtId
+      && state.vistaNotice.id === view.id && state.vistaNotice.until > state.t;
+    if (goal || justMapped) {
+      const tint = justMapped && atlas.complete ? '#ffdb86' : '#a2ffdb';
+      ctx.save();
+      ctx.translate(view.x, view.y + MOSAIC_PERSON_FOOT_OFFSET);
+      ctx.scale(1, .64);
+      ctx.beginPath(); ctx.arc(0, 0, 46 + Math.sin(time * 2) * 2, 0, circle);
+      ctx.strokeStyle = '#082334'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = tint; ctx.lineWidth = 2; ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        diamond(ctx, 48, 0, 5, tint, '#082334');
+      }
+      ctx.restore();
+    }
+    drawRose(ctx, view, atlas.complete || goal, time);
+  }
   if (!bearing || bearing.nearby) return;
   ctx.save();
   ctx.translate(state.player.x, state.player.y + MOSAIC_PERSON_FOOT_OFFSET);

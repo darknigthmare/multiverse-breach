@@ -548,7 +548,7 @@ export default function CustomBattleMode({
         hiddenUniverses={hiddenUniverses}
         disabledAssets={disabledAssets}
         customBattle={runtimeStage.customBattle}
-        hudTheme={resolveActiveHudTheme(portalCollection)}
+        hudTheme={resolveActiveHudTheme(portalCollection, hiddenUniverses)}
         onSessionComplete={(result, summary) => {
           pendingBattleReportRef.current = { mode: runtimeStage.mode, result, summary };
         }}

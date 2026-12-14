@@ -26,6 +26,36 @@ export function TacticsGuardSelector({ choices, selectedId, disabled, onSelect, 
   );
 }
 
+export function TacticsArrivalGuard({ forecast, lang, disabled, onChange }) {
+  if (!forecast?.arrivalGuards?.length || !onChange) return null;
+  const fr = lang === 'fr';
+  const order = forecast.arrivalGuard;
+  const threats = forecast.incoming.length;
+  const behind = option => threats ? (fr ? 'Dos ' : 'Rear ') + option.exposed + '/' + threats : '';
+  return (
+    <div className="tactics-arrival" data-armed={!!order}>
+      <label>
+        <span>{fr ? 'À l’arrivée' : 'On arrival'}</span>
+        <select value={order?.id || ''} disabled={disabled}
+          aria-label={fr ? 'Action à l’arrivée' : 'Action on arrival'}
+          onChange={event => onChange(event.target.value)}>
+          <option value="">{fr ? 'Garde facultative' : 'Optional guard'}</option>
+          <optgroup label={fr ? 'Garde · fin du tour' : 'Guard · end turn'}>
+            {forecast.arrivalGuards.map(option => <option key={option.id} value={option.id}>
+              {guardHeading(option.direction, lang)}{threats > 0 && ' · ' + behind(option)}
+            </option>)}
+          </optgroup>
+        </select>
+      </label>
+      {order && <div className="tactics-arrival-summary" aria-live="polite">
+        <span>{fr ? 'Fin du tour' : 'End turn'}</span>
+        <button type="button" disabled={disabled} onClick={() => onChange('')}
+          aria-label={fr ? 'Annuler la garde à l’arrivée' : 'Cancel guard on arrival'}>{fr ? 'Annuler' : 'Cancel'}</button>
+      </div>}
+    </div>
+  );
+}
+
 const effects = {
   guard: ['Garde', 'Guard'], buff: ['Renfort', 'Buff'], cleanse: ['Purification', 'Cleanse'],
   control: ['Contrôle', 'Control'], heal: ['Soin', 'Heal'], revive: ['Relève', 'Revive'],
@@ -52,6 +82,9 @@ export function TacticsSummary({ forecast, fr }) {
   if (kind === 'guard') return (fr ? 'Garde −' : 'Guard −') + percent(reduction)
     + ' · ' + guardFront.length + (fr ? ' case' : ' cell') + (guardFront.length === 1 ? '' : 's');
   if (lethal) return fr ? 'KO à l’arrivée' : 'KO on arrival';
+  if (forecast.arrivalGuard) return (tileDelta ? (tileDelta > 0 ? '+' : '') + tileDelta + (fr ? ' PV · ' : ' HP · ') : '')
+    + (fr ? 'Garde −' : 'Guard −') + percent(reduction) + (incoming.length
+      ? ' · ' + (fr ? 'Dos ' : 'Rear ') + forecast.arrivalGuard.exposed + '/' + incoming.length : '');
   if (haltedBy) return fr ? 'Garde adverse · arrêt' : 'Enemy guard · stop';
   const risk = tileDelta
     ? (tileDelta > 0 ? '+' : '') + tileDelta + (fr ? ' PV' : ' HP')
@@ -67,7 +100,7 @@ export default function TacticsForecast({ forecast, lang }) {
   const entries = aim ? forecast.targets : forecast.incoming;
   const arrow = direction && guardHeading(direction, lang);
   const title = aim ? forecast.name || (fr ? 'Cibles' : 'Targets')
-    : guard ? (fr ? 'Garde ' : 'Guard ') + arrow + '  −' + percent(reduction)
+    : guard || forecast.arrivalGuard ? (fr ? 'Garde ' : 'Guard ') + arrow + '  −' + percent(reduction)
       : (fr ? 'Arrivée ' : 'Arrival ') + arrow;
   const tint = guard ? '#8bf0ff' : aim ? '#ffe5a8' : '#8df3ce';
   return (
@@ -80,10 +113,10 @@ export default function TacticsForecast({ forecast, lang }) {
         {aim ? <span>{fr ? 'Portée ' : 'Range '}{forecast.range} · {fr ? 'Cibles ' : 'Targets '}{entries.length}</span>
           : <span>{fr ? 'Menaces actuelles ' : 'Current threats '}{entries.length}</span>}
       </div>
-      {guard && <span>{fr ? 'Les cases encadrées stoppent l’ennemi qui entre. Garde active jusqu’au prochain tour de cette unité. Dos exposé.'
-        : 'Entering outlined cells stops enemy movement. Guard lasts until this unit’s next turn. Back exposed.'}</span>}
+      {(guard || forecast.arrivalGuard) && <span>{fr ? 'Les cases encadrées stoppent l’ennemi jusqu’au prochain tour de cette unité. Dos exposé.'
+        : 'Outlined cells stop enemies until this unit’s next turn. Back exposed.'}</span>}
       {forecast.haltedBy && !lethal && <strong style={{ color: '#ffbc88' }}>
-        {forecast.haltedBy} · {fr ? 'Déplacement terminé à l’arrivée. Action disponible.'
+        {forecast.haltedBy} · {forecast.arrivalGuard ? (fr ? 'Garde à l’arrêt.' : 'Guard at the stop.') : fr ? 'Déplacement terminé à l’arrivée. Action disponible.'
           : 'Movement ends on arrival. Action available.'}
         {forecast.lostMovement > 0 && ' −' + forecast.lostMovement + (fr ? ' PA' : ' AP')}
       </strong>}
@@ -111,6 +144,9 @@ export default function TacticsForecast({ forecast, lang }) {
       {!aim && !!entries.length && <span style={{ color: '#b2d0db', fontSize: 11 }}>
         {fr ? 'Attaques de base depuis les positions actuelles.' : 'Basic attacks from current positions.'}
       </span>}
+      {!!forecast.arrivalGuards?.length && <span>{fr
+        ? 'Choisis une garde pour finir ton tour à l’arrivée. « Dos » compte les menaces qui la contournent.'
+        : 'Choose a guard to end your turn on arrival. Rear counts threats that bypass your guard.'}</span>}
     </div>
   );
 }

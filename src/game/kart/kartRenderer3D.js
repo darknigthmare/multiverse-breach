@@ -1,5 +1,5 @@
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
-import { addBoostJet, addContactShadow, addItemCrate, addRouteSignal, addTimingGate, addWarningRing, KART_CHOICE_COLOR } from './kartSignals3D.js';
+import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addRouteSignal, addTimingGate, addWarningRing, KART_CHOICE_COLOR } from './kartSignals3D.js';
 import { KART_MATERIAL, KART_MESH_FRAGMENT, KART_SKY_FRAGMENT, makeKartSurfaceGrain } from './kartMaterials3D.js';
 import { buildKartMesh, KART_MODEL_SCALE } from './kartModel.js';
 import {
@@ -424,6 +424,7 @@ export class KartRenderer3D {
     const mesh = meshBuilder();
     if (id === 'shadow') addContactShadow(mesh);
     else if (id === 'timer') addTimingGate(mesh);
+    else if (id === 'link') addLinkLight(mesh);
     else if (id === 'jet') addBoostJet(mesh);
     else if (id === 'warning') addWarningRing(mesh);
     else if (id === 'crate') addItemCrate(mesh);
@@ -456,6 +457,7 @@ export class KartRenderer3D {
       this.gl.depthMask(true);
     };
     this.visibleChoices = 0;
+    this.linkLights = 0;
     for (const gate of engine.trial?.markers || []) {
       const base = kartSurfaceMatrix(terrain, gate.x, gate.y, gate.angle, 0.72);
       const active = gate.gate === engine.player.nextLapGate;
@@ -467,6 +469,13 @@ export class KartRenderer3D {
       this.visibleChoices++;
       const base = kartSurfaceMatrix(terrain, pad.x, pad.y, pad.angle, 0.8);
       this._drawMesh(this._primitive('route-' + pad.kind + '-floor'), multiply4(base, scale4(pad.r)), [1, 1, 1, 1], 0);
+      if (engine.isLinkedRoute?.(pad)) {
+        for (const light of pad.lights) {
+          const surface = kartSurfaceMatrix(terrain, light.x, light.y, light.angle, 1.12);
+          this._drawMesh(this._primitive('link'), surface, KART_CHOICE_COLOR[pad.kind], 0);
+          this.linkLights++;
+        }
+      }
       if (this.cameraMode === 'overview') continue;
       const badge = multiply4(place(pad, 34 + Math.sin(time * 3) * 1.8), rotationY4(-pad.angle - Math.PI / 2));
       this._drawMesh(this._primitive('route-' + pad.kind + '-badge'), multiply4(badge, scale4(12.5)), [1, 1, 1, 1], 0);
@@ -755,6 +764,7 @@ export class KartRenderer3D {
       cameraMode: this.cameraMode, frames: this.frames, drawCalls: this.drawCalls, triangles: this.triangles,
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
+      linkLights: this.linkLights || 0,
       ghostDrawn: Boolean(this.ghostVisible),
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],

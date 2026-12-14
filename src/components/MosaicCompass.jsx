@@ -1,8 +1,11 @@
-import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { filterCityAtlas } from '../game/mosaicCityAtlas.js';
+import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import './MosaicCompass.css';
 
 const labels = {
   vista: ['Panorama', 'Lookout'], route: ['Trajet', 'Walking'], race: ['Chrono', 'Trial'],
+  atlas: ['Atlas', 'Atlas'], crossing: ['Portail', 'Portal'],
   relay: ['Relais', 'Relay'], lantern: ['Lanterne', 'Lantern'], mission: ['Mission', 'Mission'],
   letter: ['Courrier', 'Mail'], found: ['Découverte', 'Discovered'], cleared: ['Quartier relevé', 'District mapped']
 };
@@ -17,7 +20,7 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
     update(bearing, notice) {
       const title = notice || bearing?.goal.title || '';
       const sector = notice || !bearing || bearing.nearby ? -1 : bearing.sector;
-      const kind = notice ? 'found' : bearing?.kind || 'cleared';
+      const kind = notice ? 'found' : bearing?.vistaId ? (bearing.crossing ? 'crossing' : 'atlas') : bearing?.kind || 'cleared';
       const last = previous.current;
       if (last && last.title === title && last.sector === sector && last.kind === kind) return;
       previous.current = { title, sector, kind };
@@ -27,11 +30,12 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
   const sector = reading?.sector ?? -1;
   const directions = fr ? ['Est', 'Sud-est', 'Sud', 'Sud-ouest', 'Ouest', 'Nord-ouest', 'Nord', 'Nord-est']
     : ['East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest', 'North', 'Northeast'];
-  const label = labels[reading?.kind || 'vista'][fr ? 0 : 1];
+  const mapped = reading?.kind === 'found' && atlas.complete;
+  const label = mapped ? (fr ? 'Quartier · 100 %' : 'District · 100%') : labels[reading?.kind || 'vista'][fr ? 0 : 1];
   const title = reading?.title || (fr ? 'Ouvrir le plan' : 'Open map');
   const plan = fr ? 'Plan du quartier' : 'District map';
   return <button type="button" className="mosaic-compass" data-guidance={reading?.kind} onClick={onOpen}
-    aria-haspopup="dialog" aria-label={[plan, label, title, directions[sector], atlas.count + '/3'].filter(Boolean).join(' · ')}
+    aria-haspopup="dialog" aria-label={[plan, label, title, directions[sector], atlas.count + '/' + atlas.views.length].filter(Boolean).join(' · ')}
     title={title + ' · ' + plan + ' (M)'}>
     <svg viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="20" cy="20" r="18" fill="#081725" stroke="#5d8291" />
@@ -47,7 +51,7 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
       <em>{title}</em>
     </span>
     <span className="mosaic-compass-score" aria-hidden="true">
-      {atlas.count}/3
+      {atlas.count}/{atlas.views.length}
       <svg viewBox="0 0 38 10">
         {atlas.views.map((item, i) => <path key={item.id} d={`M${i * 14 + 5} 1l4 4-4 4-4-4Z`}
           fill={item.seen ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" />)}
@@ -58,13 +62,31 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
 
 export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTravel }) {
   const [page, setPage] = useState(0);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState(index.total === index.seen ? 'all' : 'missing');
+  const resultsRef = useRef(null);
   const fr = lang === 'fr';
-  const pages = Math.max(1, Math.ceil(index.entries.length / 6));
+  const percent = (done, total) => progressLabel(progressRatio(done, total), lang);
+  const remaining = useMemo(() => filterCityAtlas(index, { currentId: atlas.districtId }), [index, atlas.districtId]);
+  const filtered = useMemo(() => filterCityAtlas(index, { currentId: atlas.districtId, filter, query }),
+    [index, atlas.districtId, filter, query]);
+  const pages = Math.max(1, Math.ceil(filtered.length / 6));
   const current = Math.min(page, pages - 1);
+  const suggested = remaining[0];
+  const next = suggested?.views.find(view => !view.seen);
+  const travel = (id, vistaId) => {
+    if (id !== atlas.districtId) onTravel(id, vistaId);
+    else onWalk(atlas.views.find(view => view.id === vistaId));
+  };
+  const turn = to => {
+    setPage(to);
+    resultsRef.current?.focus({ preventScroll: true });
+    resultsRef.current?.scrollIntoView({ block: 'center' });
+  };
   return <section className="mosaic-atlas" aria-label={fr ? 'Atlas de la Cité' : 'City atlas'}>
     <header>
       <strong>{fr ? 'Panoramas du quartier' : 'District lookouts'}</strong>
-      <span data-survey-count={atlas.count}>{atlas.count}/{atlas.views.length} {atlas.complete && '✦'}</span>
+      <span data-survey-count={atlas.count}>{atlas.count}/{atlas.views.length} · {percent(atlas.count, atlas.views.length)} {atlas.complete && '✦'}</span>
     </header>
     <p>{fr ? 'Passe sur les roses des vents pour révéler leurs histoires. Choisis un repère pour t’y rendre à pied.'
       : 'Walk across the compass roses to reveal their stories. Choose a landmark to walk there.'}</p>
@@ -75,21 +97,58 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         <b>{view.seen ? (fr ? 'Revenir' : 'Revisit') : (fr ? 'Explorer' : 'Explore')} →</b>
       </button>)}
     </div>
+    <div className="mosaic-atlas-route">
+      <div>
+        <strong>{fr ? 'Atlas de la Cité' : 'City atlas'} · {percent(index.seen, index.total)}</strong>
+        <progress value={index.seen} max={index.total} aria-label={fr ? 'Panoramas découverts' : 'Lookouts discovered'} />
+        <small>{index.seen}/{index.total} {fr ? 'panoramas' : 'lookouts'} · {index.complete}/{index.entries.length} {fr ? 'quartiers relevés' : 'districts mapped'}</small>
+      </div>
+      {next ? <button type="button" data-next-vista={next.id} onClick={() => travel(suggested.district.id, next.id)}>
+        <b>{suggested.count === suggested.size - 1 ? (fr ? 'Terminer le quartier' : 'Finish mapping') : (fr ? 'Prochain panorama' : 'Next lookout')} →</b>
+        {suggested.district.label} · {next.title}
+      </button> : <strong>✦ {fr ? 'Tous les panoramas accessibles ont été relevés.' : 'Every accessible lookout is mapped.'}</strong>}
+    </div>
     <details className="mosaic-atlas-index">
-      <summary>{fr ? 'Atlas de la Cité' : 'City atlas'} · {index.seen}/{index.total}
-        {index.complete > 0 && (fr ? ` · Quartiers complets ${index.complete}` : ` · Districts mapped ${index.complete}`)}</summary>
-      {!index.entries.length && <p>{fr ? 'Tes premières découvertes apparaîtront ici.' : 'Your first discoveries will appear here.'}</p>}
+      <summary>{fr ? 'Parcourir les quartiers' : 'Browse districts'} · {fr ? `${remaining.length} à terminer` : `${remaining.length} unfinished`}</summary>
+      <div className="mosaic-atlas-filters">
+        <label>{fr ? 'Quartier, univers ou panorama' : 'District, world or lookout'}
+          <input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
+        </label>
+        <label>{fr ? 'Progression' : 'Progress'}
+          <select value={filter} onChange={event => { setFilter(event.target.value); setPage(0); }}>
+            <option value="missing">{fr ? 'À terminer' : 'Unfinished'}</option>
+            <option value="started">{fr ? 'En cours' : 'In progress'}</option>
+            <option value="new">{fr ? 'Inexplorés' : 'Unexplored'}</option>
+            <option value="complete">{fr ? 'Relevés' : 'Mapped'}</option>
+            <option value="all">{fr ? 'Tous' : 'All'}</option>
+          </select>
+        </label>
+      </div>
+      <p>{fr ? 'Choisis un panorama pour le rejoindre à pied en passant par les portails. Reprends la main à tout moment pour interrompre le trajet.'
+        : 'Pick a lookout to walk there through the portals. Steer at any time to end the route.'}</p>
+      <p ref={resultsRef} tabIndex={-1} role="status">{fr ? 'Quartiers' : 'Districts'} · {filtered.length}/{index.entries.length}
+        {pages > 1 && ` · Page ${current + 1}/${pages}`}</p>
+      {!filtered.length && <button type="button" onClick={() => { setPage(0); setFilter('all'); setQuery(''); }}>
+        {fr ? 'Aucun résultat · Afficher tous les quartiers' : 'No results · Show all districts'}</button>}
       <div className="mosaic-atlas-cards">
-        {index.entries.slice(current * 6, current * 6 + 6).map(({ district, count, size }) => <button type="button"
-          key={district.id} disabled={district.id === atlas.districtId} onClick={() => onTravel(district.id)}>
-          <span>{district.label}</span>
-          <b>{count}/{size} · {district.id === atlas.districtId ? (fr ? 'Ici' : 'Here') : (fr ? 'Rejoindre' : 'Walk here')}</b>
-        </button>)}
+        {filtered.slice(current * 6, current * 6 + 6).map(({ district, count, size, views }) =>
+          <section className="mosaic-atlas-district" key={district.id} data-atlas-district={district.id} aria-label={district.label}>
+            <button type="button" disabled={district.id === atlas.districtId} onClick={() => onTravel(district.id)}>
+              <span>{district.label}</span>
+              {district.universe && !district.label.includes(district.universe) && <small>{district.universe}</small>}
+              <b>{count}/{size} · {percent(count, size)} · {district.id === atlas.districtId ? (fr ? 'Ici' : 'Here') : (fr ? 'Rejoindre' : 'Walk here')}</b>
+            </button>
+            {views.map(view => <button type="button" key={view.id} data-atlas-vista={view.id} data-discovered={view.seen}
+              aria-label={[district.label, view.title, view.seen ? (fr ? 'Revenir' : 'Revisit') : (fr ? 'Explorer' : 'Explore')].join(' · ')}
+              onClick={() => travel(district.id, view.id)}>
+              <span aria-hidden="true">{view.seen ? '◆' : '◇'} {view.number}</span>{view.title}
+            </button>)}
+          </section>)}
       </div>
       {pages > 1 && <nav aria-label={fr ? 'Pages de l’atlas' : 'Atlas pages'}>
-        <button type="button" disabled={!current} onClick={() => setPage(current - 1)}>{fr ? 'Précédent' : 'Previous'}</button>
+        <button type="button" disabled={!current} onClick={() => turn(current - 1)}>{fr ? 'Précédent' : 'Previous'}</button>
         <span>{current + 1} / {pages}</span>
-        <button type="button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>{fr ? 'Suivant' : 'Next'}</button>
+        <button type="button" disabled={current + 1 >= pages} onClick={() => turn(current + 1)}>{fr ? 'Suivant' : 'Next'}</button>
       </nav>}
     </details>
   </section>;

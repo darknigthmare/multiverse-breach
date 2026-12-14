@@ -140,14 +140,14 @@ export const getUniverseCosmeticVisuals = (universe) => (
   UNIVERSE_COSMETIC_VISUAL_PACKS[universe] || null
 );
 
-export const resolveActiveHudTheme = (portalCollection = {}) => {
+export const resolveActiveHudTheme = (portalCollection = {}, hiddenUniverses = []) => {
   const activeId = portalCollection?.activeHudTheme;
   if (!activeId) return null;
   const themes = Array.isArray(portalCollection?.hudThemes)
     ? portalCollection.hudThemes
     : [];
   const activeTheme = themes.find(theme => theme?.id === activeId);
-  if (!activeTheme) return null;
+  if (!activeTheme || hiddenUniverses.includes(activeTheme.universe)) return null;
   const universeFrame = getUniverseCosmeticVisuals(activeTheme.universe)?.hudTheme;
   return {
     ...activeTheme,

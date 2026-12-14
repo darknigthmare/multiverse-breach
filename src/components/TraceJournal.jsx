@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { traceProgress, traceCityProgress, progressLabel, progressRatio, worldCollections } from '../game/traceProgress.js';
 import { CG_GALLERY_CATALOG } from '../game/cg/cgRosterCatalog.js';
 import { resolveCurrentCgMedia } from '../game/cg/cgRevisions.js';
-import { normalizeCgSearch } from '../game/cg/cgGallerySelection.js';
+import { journalRecruitmentRoutes, matchJournalWorlds, recruitName } from '../game/traceRecruitment.js';
+import { buildAnchorWorkshop } from '../game/anchorWorkshop.js';
 import { OC_CAMPAIGN_MISSIONS, OC_ORIGIN_LOCKS, OC_CAMPAIGN_ENDINGS } from '../game/ocCampaign.js';
 import { Chevron } from './NexusPanels.jsx';
 import './TraceJournal.css';
@@ -50,17 +51,33 @@ function CityPage({ data, lang, onNavigate }) {
 
 export default function TraceJournal({ data, lang, onNavigate }) {
   const fr = lang === 'fr';
-  const [page, setPage] = useState(0);
-  const [query, setQuery] = useState('');
-  const [view, setView] = useState('summary');
-  const [metric, setMetric] = useState('heroes');
-  const [filter, setFilter] = useState('all');
+  const visit = data.visit;
+  const [query, setQuery] = useState(visit?.query ?? '');
+  const [view, setView] = useState(visit ? 'worlds' : 'summary');
+  const [metric, setMetric] = useState(visit?.metric ?? 'heroes');
+  const [filter, setFilter] = useState(visit?.filter ?? 'all');
+  const routes = useMemo(() => journalRecruitmentRoutes(data), [data]);
+  const styles = useMemo(() => buildAnchorWorkshop(data.portalCollection, data.hiddenUniverses),
+    [data.portalCollection, data.hiddenUniverses]);
+  const returnTarget = useRef(null);
+  const receipt = useRef(null);
   const summary = useMemo(() => traceProgress(data, OC_CAMPAIGN_MISSIONS, OC_ORIGIN_LOCKS, CG_GALLERY_CATALOG, OC_CAMPAIGN_ENDINGS), [data]);
   const { next, story } = summary;
   const { ordered: worlds, progress } = useMemo(() => worldCollections(summary.worlds, metric, filter, lang),
     [summary, metric, filter, lang]);
-  const match = normalizeCgSearch(query);
-  const visible = match ? worlds.filter(row => normalizeCgSearch(row.name).includes(match)) : worlds;
+  const visible = matchJournalWorlds(worlds, metric, query, lang);
+  const [page, setPage] = useState(() => {
+    const index = visit ? visible.findIndex(row => row.name === visit.world) : -1;
+    return index < 0 ? visit?.page ?? 0 : Math.floor(index / 6);
+  });
+  const visited = visit && summary.worlds.find(row => row.name === visit.world);
+  const acquired = visited && data.unlockedHeroes.includes(visit.heroId);
+  useEffect(() => {
+    if (!visit) return;
+    // Let the parent modal claim initial focus before restoring the selected row.
+    const frame = requestAnimationFrame(() => (returnTarget.current || receipt.current)?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [visit]);
   const pages = Math.max(1, Math.ceil(visible.length / 6));
   const current = Math.min(page, pages - 1);
   const modes = { RPG: 'RPG', Tactics: fr ? 'Tactique' : 'Tactics', Smash: fr ? 'Mêlée' : 'Melee' };
@@ -96,6 +113,10 @@ export default function TraceJournal({ data, lang, onNavigate }) {
         <Meter value={summary.heroes} label={fr ? 'Héros recrutés' : 'Heroes recruited'} lang={lang} />
         <Meter value={summary.art} label={fr ? 'Illustrations obtenues' : 'Artwork unlocked'} lang={lang} />
         <button type="button" onClick={() => onNavigate('cgGallery')}>{fr ? 'Galerie des illustrations' : 'Illustration gallery'} <Chevron /></button>
+        <Meter value={styles.owned} label={fr ? 'Styles de l’Ancre obtenus' : 'Anchor style categories owned'} lang={lang} />
+        <button type="button" className="trace-anchor-link" onClick={() => onNavigate('anchorProfile')}>
+          {fr ? 'Personnaliser l’Ancre' : 'Customize Anchor'} <Chevron />
+        </button>
       </section>
     </div> : <>
       <section className="trace-world-controls">
@@ -113,17 +134,22 @@ export default function TraceJournal({ data, lang, onNavigate }) {
           </button>)}
         </div>
         <div className="trace-choices" role="group" aria-label={fr ? 'Avancement' : 'Completion'}>
-          {[['all', 'Tous', 'All'], ['partial', 'En cours', 'In progress'], ['complete', 'Terminés', 'Complete']].map(([id, label, en]) =>
+          {[['all', 'Tous', 'All'], ['partial', 'En cours', 'In progress'], ['last', 'Une recrue', 'One recruit'], ['complete', 'Terminés', 'Complete']].map(([id, label, en]) =>
             <button type="button" key={id} data-filter={id} aria-pressed={filter === id}
               onClick={() => { setFilter(id); setPage(0); }}>{fr ? label : en}</button>)}
         </div>
       </section>
       <div className="trace-search">
         <input type="search" aria-label={fr ? 'Rechercher un univers' : 'Search for a world'}
-          placeholder={fr ? 'Rechercher un univers…' : 'Search for a world…'} value={query}
+          placeholder={fr ? 'Univers ou recrue…' : 'World or recruit…'} value={query}
           onChange={event => { setQuery(event.target.value); setPage(0); }} />
-        <span aria-live="polite">{visible.length} {fr ? 'univers' : 'worlds'}</span>
+        <span aria-live="polite">{visible.length} {fr ? 'univers' : visible.length === 1 ? 'world' : 'worlds'}</span>
       </div>
+      {visited && <div ref={receipt} className="trace-return" role="status" tabIndex={-1}>
+        <b>{visited.name} · {progressLabel(visited[visit.metric], lang)}</b>
+        <span>{acquired ? (fr ? 'Recrutement confirmé' : 'Recruitment confirmed')
+          : (fr ? 'Retour du portail' : 'Back from the portal')}</span>
+      </div>}
       <div className="trace-worlds">
         {visible.slice(current * 6, (current + 1) * 6).map(row => {
           const remaining = metric === 'art' ? row.targets.filter(hero => hero.art) : row.targets;
@@ -140,11 +166,19 @@ export default function TraceJournal({ data, lang, onNavigate }) {
               onClick={() => onNavigate('cgGallery', { artworkId: row.preview.id })}>
               {fr ? 'Voir les illustrations' : 'View artwork'} <Chevron />
             </button>}
-            {remaining.length > 0 && <details className="trace-targets">
+            {remaining.length > 0 && <details className="trace-targets" open={filter === 'last' || visit?.world === row.name || undefined}>
               <summary>{fr ? 'À recruter' : 'To recruit'} · {remaining.length}</summary>
               <ul>{remaining.map(hero => <li key={hero.id}>
-                <span>{typeof hero.name === 'string' ? hero.name : hero.name[lang] || hero.name.fr || hero.id}</span>
+                <span>{recruitName(hero, lang)}</span>
                 {hero.art > 0 && <span>+{hero.art} {fr ? (hero.art === 1 ? 'illustration' : 'illustrations') : (hero.art === 1 ? 'image' : 'images')}</span>}
+                {routes.get(hero.id) === 'recruit' ? <button type="button" className="trace-recruit"
+                  data-recruit={hero.id} ref={visit?.heroId === hero.id ? returnTarget : null}
+                  aria-label={(fr ? 'Voir le booster pour ' : 'View booster for ') + recruitName(hero, lang)}
+                  onClick={() => onNavigate('recruit', { recruitment: {
+                    heroId: hero.id, world: row.name, query, metric, filter, page: current
+                  } })}>{fr ? 'Voir le booster' : 'View booster'} <Chevron /></button>
+                  : routes.get(hero.id) === 'story' && <button type="button" className="trace-recruit"
+                    onClick={() => onNavigate('story')}>{fr ? 'Campagne' : 'Campaign'} <Chevron /></button>}
               </li>)}</ul>
             </details>}
           </article>;

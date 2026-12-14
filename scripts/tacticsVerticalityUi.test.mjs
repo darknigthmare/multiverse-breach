@@ -114,3 +114,23 @@ test('compact terrain controls warn before spending movement and explain the gua
   assert.match(panel(guard, 'fr'), /Garde −40% · 1 case</);
   assert.match(panel(guard, 'en'), /Guard −40% · 1 cell</);
 });
+
+test('directional guard on arrival advertises the end of the turn, exposed threats and a way to cancel', () => {
+  const selectedSurface = { id: 'ground:5:2', x: 5, y: 2, z: 0, moveCost: 1, reachable: true };
+  const arrivalGuard = { id: 'ground:6:2', direction: { x: 1, y: 0 }, exposed: 1 };
+  const forecast = {
+    kind: 'move', incoming: [{ name: 'West', surfaceId: 'ground:1:2', min: 5, max: 7 }],
+    direction: arrivalGuard.direction, arrivalGuards: [arrivalGuard], arrivalGuard, reduction: 0.72
+  };
+  for (const lang of ['fr', 'en']) {
+    const html = renderToStaticMarkup(React.createElement(Panel, {
+      terrain: { vertical: true, turnSerial: 3, selectedSurface, forecast }, onArrivalGuard() {}, lang
+    }));
+    for (const label of lang === 'fr'
+      ? ['Dos 1/1', 'Fin du tour', 'Annuler la garde à l’arrivée', 'Avancer et garder', '→ Est']
+      : ['Rear 1/1', 'End turn', 'Cancel guard on arrival', 'Move and guard', '→ East']) {
+      assert.ok(html.includes(label), label);
+    }
+    assert.ok(html.includes('value="ground:6:2" selected=""'));
+  }
+});

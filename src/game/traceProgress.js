@@ -92,7 +92,12 @@ export function worldCollections(worlds, metric = 'heroes', filter = 'all', lang
   const state = ({ done, total }) => done === total ? 'complete' : done ? 'partial' : 'empty';
   const order = { partial: 0, complete: 1, empty: 2 };
   const complete = eligible.filter(world => state(world[metric]) === 'complete').length;
-  const ordered = eligible.filter(world => filter === 'all' || state(world[metric]) === filter)
+  const ordered = eligible.filter(world => {
+    if (filter !== 'last') return filter === 'all' || state(world[metric]) === filter;
+    const remaining = world.targets.filter(hero => metric === 'heroes' || hero.art > 0);
+    return remaining.length === 1 && world[metric].total - world[metric].done ===
+      (metric === 'heroes' ? 1 : remaining[0].art);
+  })
     .sort((a, b) => {
       const x = a[metric], y = b[metric];
       return order[state(x)] - order[state(y)] || y.done * x.total - x.done * y.total

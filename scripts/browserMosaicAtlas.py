@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Exercise the city atlas against the city-extinction.html fixture with full ownership.
+
+Walk to an unvisited world on a later Gallery page, recover from manual
+interruption and finish all three lookouts. No location or discovery injection.
+"""
+import argparse
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+
+def play(browser, args, lang, width, height):
+    mobile = width < 800
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=mobile,
+                            reduced_motion='reduce' if mobile else 'no-preference')
+    page.set_default_timeout(45000)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    qa = 'window.__sceneQA'
+    world = 'universe-viridienne-ultime'
+    # Keep one ordinary 50 ms city step per frame even on fast headless browsers.
+    page.add_init_script("""{
+      const raf = window.requestAnimationFrame.bind(window);
+      let clock = performance.now(), last;
+      window.requestAnimationFrame = f => raf(t => {
+        if (t !== last) { clock += 50; last = t; }
+        f(clock);
+      });
+    }""")
+
+    def capture(name):
+        page.screenshot(path=args.output / f'atlas-{lang}-{width}-{name}.png')
+
+    def click(selector):
+        item = page.locator(selector)
+        item.tap() if mobile else item.click()
+
+    def atlas():
+        click('.mosaic-compass')
+        page.wait_for_function('document.activeElement?.dataset.vista')
+        expect(page.locator('.mosaic-atlas button[data-vista]')).to_have_count(3)
+
+    def choose():
+        click('.mosaic-atlas-index summary')
+        page.locator('.mosaic-atlas-filters select').select_option('new')
+        page.locator('.mosaic-atlas-filters input').fill('viridienne')
+        destination = f'[data-atlas-district="{world}"]'
+        expect(page.locator(destination + ' [data-discovered=false]')).to_have_count(3)
+        page.locator('.mosaic-atlas-filters').evaluate("e => e.scrollIntoView({block:'start'})")
+        assert page.locator('.mosaic-atlas').evaluate('e => e.scrollWidth <= e.clientWidth+1')
+        capture('plan')
+        click(destination + ' [data-atlas-vista="residents"]')
+        page.wait_for_function(qa + ".state()?.pendingInteraction?.vistaId === 'residents'")
+
+    def wait_for_view(view):
+        page.wait_for_function(f"{qa}.characterMissions?.cityAtlas?.['{world}']?.includes('{view}')")
+        page.wait_for_function(qa + '.state()?.destination === null')
+
+    try:
+        page.goto(f'{args.url}?mode=city&lang={lang}&catalog=full')
+        page.get_by_role('button', name='Plus tard' if lang == 'fr' else 'Later', exact=True).click()
+        atlas()
+        choose()
+        page.keyboard.press('ArrowDown')
+        assert page.evaluate(qa + '.state().pendingInteraction === null && !' + qa + '.state().destination')
+        assert not page.evaluate(qa + '.characterMissions?.cityAtlas')
+        atlas()
+        choose()
+        page.wait_for_selector('[data-guidance="crossing"]')
+        capture('portal')
+        page.wait_for_selector('[data-guidance="atlas"]')
+        capture('path')
+        wait_for_view('residents')
+        atlas()
+        click('[data-vista="horizon"]')
+        wait_for_view('horizon')
+        atlas()
+        expect(page.locator('[data-next-vista]')).to_have_attribute('data-next-vista', 'showcase')
+        click('[data-next-vista]')
+        wait_for_view('showcase')
+        expect(page.locator('.mosaic-compass')).to_contain_text('100')
+        capture('mapped')
+        atlas()
+        expect(page.locator('[data-survey-count="3"]')).to_contain_text('100')
+        capture('complete')
+        click('.mosaic-atlas-index summary')
+        page.locator('.mosaic-atlas-filters select').select_option('complete')
+        expect(page.locator(f'[data-atlas-district="{world}"] [data-discovered=true]')).to_have_count(3)
+        assert page.evaluate(f"{qa}.characterMissions.cityAtlas['{world}'].length") == 3
+        assert page.evaluate(qa + '.services.length + ' + qa + '.reports.length') == 0
+        assert not errors, errors
+        print(lang, width, '3/3', page.evaluate(qa + '.characterMissions.cityAtlas'), flush=True)
+    finally:
+        if errors:
+            print(errors)
+        page.close()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--url', required=True, help='Full URL of the city-extinction.html fixture')
+    parser.add_argument('--chromium')
+    parser.add_argument('--output', type=Path, default=Path('/tmp/mosaic-atlas'))
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=args.chromium, args=['--disable-dev-shm-usage'])
+        for screen in [('fr', 1440, 900), ('en', 390, 844)]:
+            play(browser, args, *screen)
+        browser.close()

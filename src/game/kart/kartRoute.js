@@ -13,6 +13,9 @@ export function buildRouteChoices(track, closestPoint) {
     ...track.hazards.map(p => ({ ...p, r: p.r + 6 + roadWidth * 0.36 })),
     ...track.surfaceZones, ...track.fragmentPickups, ...(track.objective?.markers || [])
   ];
+  // Authored approaches can avoid a landing, a hairpin or a portal bypass.
+  // They still need the same clearance and connected-road checks. When a
+  // segment changes, fall back to the usual safe candidate on either half.
   const best = [null, null];
   waypoints.forEach((a, roadAnchor) => {
     const b = waypoints[(roadAnchor + 1) % waypoints.length];
@@ -21,12 +24,14 @@ export function buildRouteChoices(track, closestPoint) {
     const dx = Math.cos(angle), dy = Math.sin(angle);
     for (let along = r + 12; along <= length - r - 12; along += 8) {
       const progress = (pathMetrics.cumulative[roadAnchor] + along) / pathMetrics.totalLength;
-      if (progress < 0.14 || progress > 0.91 || Math.abs(progress - 0.5) < 0.07) continue;
       const pair = progress < 0.5 ? 0 : 1;
+      const approach = track.routeApproaches?.[pair];
+      const preferred = approach?.segment === roadAnchor && Math.abs(approach.along - along) < 4;
+      if (!preferred && (progress < 0.14 || progress > 0.91 || Math.abs(progress - 0.5) < 0.07)) continue;
       const pads = [-1, 1].map(side => ({
         x: a.x + dx * along - dy * side * lane,
         y: a.y + dy * along + dx * side * lane,
-        angle, side, roadAnchor, progress, pair, r,
+        angle, side, roadAnchor, progress, pair, r, along,
         kind: side === (pair === 0 ? -1 : 1) ? 'boost' : 'shield'
       }));
       // Favour long, clear sight lines. Skip crowded sections instead of
@@ -39,9 +44,9 @@ export function buildRouteChoices(track, closestPoint) {
         }
         if (clearance < 0) break;
       }
-      if (clearance < 0 || (best[pair] && clearance <= best[pair].clearance)) continue;
+      if (clearance < 0 || best[pair]?.preferred || (!preferred && clearance <= best[pair]?.clearance)) continue;
       if (pads.some(pad => closestPoint(waypoints, pad.x, pad.y, roadWidth).segment !== roadAnchor)) continue;
-      best[pair] = { clearance, pads };
+      best[pair] = { clearance, pads, preferred };
     }
   });
   return best.flatMap(candidate => candidate?.pads || []);
@@ -56,6 +61,23 @@ export function crossedChoice(pad, x, y, kart) {
   const t = -start / (end - start);
   const across = (y + (kart.y - y) * t - pad.y) * dx - (x + (kart.x - x) * t - pad.x) * dy;
   return Math.abs(across) <= pad.r;
+}
+
+// Only an actual first crossing primes the matching lane on this lap.
+// Both cameras, the HUD and the collision code ask the same question.
+export function routeLinkTarget(kart) {
+  if (kart.finished || kart.routeChoiceLaps[0] !== kart.lap || kart.routeChoiceLaps[1] === kart.lap) return null;
+  return kart.firstRouteKind;
+}
+
+// Keep the lights on the same straight as their gate, including at the
+// figure-eight crossing. These points are visual only and cannot give boosts.
+export function routeLights(pad) {
+  const lights = [];
+  for (let d = pad.r + 8; d <= Math.min(pad.along - 4, 104); d += 16) {
+    lights.push({ x: pad.x - d * Math.cos(pad.angle), y: pad.y - d * Math.sin(pad.angle), angle: pad.angle });
+  }
+  return lights;
 }
 
 export function buildRouteTurns({ waypoints, pathMetrics }) {
@@ -75,8 +97,8 @@ export function routeLabels(signal, lang) {
   if (!signal) return [];
   const en = lang === 'en';
   if (signal.type === 'choice') {
-    const turbo = { text: 'TURBO', color: '#65f6ff' };
-    const shield = { text: en ? 'SHIELD' : 'BOUCLIER', color: '#ffcd70' };
+    const turbo = { text: 'TURBO' + (signal.link === 'boost' ? ' +' : ''), color: '#65f6ff' };
+    const shield = { text: (en ? 'SHIELD' : 'BOUCLIER') + (signal.link === 'shield' ? ' +' : ''), color: '#ffcd70' };
     return signal.left === 'boost' ? [turbo, shield] : [shield, turbo];
   }
   if (signal.type === 'bend') {

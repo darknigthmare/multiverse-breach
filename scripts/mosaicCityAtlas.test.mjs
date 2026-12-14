@@ -4,9 +4,10 @@ import { HEROES_DB } from '../src/game/heroes.js';
 import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
-import { getCityAtlas, getCityAtlasIndex, discoverCityView, getCityBearing } from '../src/game/mosaicCityAtlas.js';
+import { getCityAtlas, getCityAtlasIndex, discoverCityView, getCityBearing, filterCityAtlas } from '../src/game/mosaicCityAtlas.js';
+import { getMosaicAtlasLeg, getMosaicJourneyPage } from '../src/game/mosaicCityJourneys.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
-import { getMosaicUniverseCatalog, advanceMosaicPlayer, getMosaicSceneObstacles, isMosaicPositionBlocked,
+import { getMosaicUniverseCatalog, getMosaicDestinationView, advanceMosaicPlayer, getMosaicSceneObstacles, isMosaicPositionBlocked,
   isMosaicSegmentClear, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
 
 const room = (id, worldW, worldH, x, y, terminals) => ({
@@ -62,15 +63,18 @@ test('each catalogue lookout has a collision-free walk from spawn with the short
   t.diagnostic(routes + '/' + districts.length * 3 + ' lookouts across ' + districts.length + ' districts');
 });
 
-test('all terrain types support a three-stop walk and save reload without touching quests or economy', t => {
-  const samples = new Map(districts.map(d => [d.place?.type || d.id, d]));
+test('all districts support a three-stop walk and save reload without touching quests or economy', t => {
+  const terrains = new Set(districts.map(d => d.place?.type || d.id));
   const original = { activeId: 'ongoing', records: {}, cityRelays: { other: { A: true } }, cityAtlas: { unavailable: ['horizon'] } };
   let progress = structuredClone(original);
-  for (const district of samples.values()) {
+  for (const district of districts) {
     const obstacles = obstaclesFor(district), state = { player: { ...district.spawn }, obstacles };
     for (const target of getCityAtlas(district, progress).views) {
       const atlas = getCityAtlas(district, progress);
-      state.destination = target;
+      const request = { from: district.id, to: district.id, vistaId: target.id };
+      const leg = getMosaicAtlasLeg({ [district.id]: district }, request, state, progress, 'en');
+      assert.equal(leg.destination.vistaId, target.id);
+      Object.assign(state, leg);
       for (let frame = 0; frame < 1000 && state.destination; frame++) {
         const from = { ...state.player }, distance = advanceMosaicPlayer(state, district, 50);
         const result = discoverCityView(progress, atlas, { districtId: district.id, from, to: state.player, distance, obstacles });
@@ -89,9 +93,10 @@ test('all terrain types support a three-stop walk and save reload without touchi
     }
   }
   const index = getCityAtlasIndex(districts, progress);
-  assert.equal(index.complete, samples.size);
-  assert.equal(index.seen, 3 * samples.size);
-  t.diagnostic(index.seen + '/' + 3 * samples.size + ' discoveries and reloads on ' + samples.size + ' terrain types');
+  assert.equal(index.complete, districts.length);
+  assert.equal(index.seen, 3 * districts.length);
+  assert.deepEqual(filterCityAtlas(index), []);
+  t.diagnostic(index.seen + '/' + 3 * districts.length + ' discoveries and reloads on ' + terrains.size + ' terrain types');
 });
 
 test('only a real, in-district step within sight of a lookout can record it once', () => {
@@ -146,4 +151,76 @@ test('a remote quest can point at its next portal without triggering travel', ()
   assert.equal(bearing.goal.title, 'Gallery');
   assert.equal(getCityBearing(state, { ...options, letter: { districtId: 'threads' } }).kind, 'letter');
   assert.deepEqual(state, { player: district.spawn });
+});
+
+test('atlas index ranks two discoveries ahead of one, includes unstarted districts, and never leaks notes', () => {
+  const saved = { cityAtlas: { atrium: ['watch', 'watch'], archives: ['ink', 'reading', 'future'],
+    forge: ['drive', 'copper', 'alloy'], dormant: ['horizon'] } };
+  const rooms = districts.slice(0, 4);
+  const index = getCityAtlasIndex(rooms, saved, 'fr');
+  const ids = options => filterCityAtlas(index, options).map(entry => entry.district.id);
+  assert.deepEqual(ids({ currentId: 'atrium' }), ['archives', 'atrium', 'threads']);
+  assert.deepEqual(ids({ filter: 'started' }), ['archives', 'atrium']);
+  assert.deepEqual(ids({ filter: 'new' }), ['threads']);
+  assert.deepEqual(ids({ filter: 'complete' }), ['forge']);
+  assert.deepEqual(ids({ filter: 'all', query: ' ENCRIER ' }), ['archives']);
+  assert.deepEqual(ids({ filter: 'all', query: 'alleE des' }), ['atrium']);
+  assert.deepEqual(ids({ query: 'dormant' }), []);
+  const english = getCityAtlasIndex(rooms, saved, 'en');
+  assert.equal(filterCityAtlas(english, { query: 'Awning walk' })[0].district.id, 'atrium');
+  assert.deepEqual([index.seen, index.total, index.complete, index.entries.length], [6, 12, 1, 4]);
+  assert.ok(index.entries.every(entry => entry.views.every(view => !('note' in view))));
+});
+
+test('all catalog lookouts have an explicit route through the correct Gallery page, including empty districts', t => {
+  const index = getCityAtlasIndex(districts, {});
+  const graph = Object.fromEntries(districts.map(d => [d.id, { ...d }]));
+  const portal = target => ({ id: 'to-' + target, x: 830, y: 430, label: target, target });
+  graph.atrium.portals = ['archives', 'forge', 'threads'].map(portal);
+  let count = 0;
+  for (const { district, views } of filterCityAtlas(index)) {
+    const page = district.universe ? getMosaicJourneyPage(worlds, district.universe) : 0;
+    const visible = getMosaicDestinationView(worlds, { page }).items;
+    graph.threads.portals = visible.map(name => portal(districts.find(d => d.universe === name).id));
+    for (const { id: vistaId } of views) {
+      const request = { from: 'atrium', to: district.id, vistaId };
+      const state = { player: { ...district.spawn } };
+      for (const expected of district.universe ? ['threads', district.id] : district.id === 'atrium' ? [] : [district.id]) {
+        const leg = getMosaicAtlasLeg(graph, request, state, {}, 'fr');
+        assert.deepEqual(leg.pendingInteraction, { id: 'to-' + expected, type: 'portal', journeyTo: district.id, vistaId });
+        request.from = expected;
+      }
+      const arrival = getMosaicAtlasLeg(graph, request, state, {}, 'fr');
+      const target = getCityAtlas(district, {}).views.find(view => view.id === vistaId);
+      assert.deepEqual(arrival.destination, { x: target.x, y: target.y, vistaId });
+      assert.equal(arrival.pendingInteraction, null);
+      assert.deepEqual(state.player, district.spawn);
+      count++;
+    }
+  }
+  assert.equal(count, index.total);
+  assert.equal(index.entries.length, districts.length);
+  t.diagnostic(count + '/' + index.total + ' named routes, ' + districts.length + ' accessible districts');
+});
+
+test('a visit at a restored rose requires a clear step and can be overridden before moving', () => {
+  const district = districts[0], graph = { atrium: district, archives: districts[1] };
+  const request = { from: 'atrium', to: 'atrium', vistaId: 'water' };
+  const atlas = getCityAtlas(district, {}), { x, y } = atlas.views[0];
+  const state = { player: { x, y }, obstacles: obstaclesFor(district) };
+  for (const invalid of [{ vistaId: 'ink' }, { to: '__proto__' }, { to: 'missing' }, { to: 'archives', vistaId: 'ink' }]) {
+    assert.equal(getMosaicAtlasLeg(graph, { ...request, ...invalid }, state, {}, 'fr'), null);
+  }
+  const leg = getMosaicAtlasLeg(graph, request, state, {}, 'fr');
+  Object.assign(state, leg);
+  assert.equal(advanceMosaicPlayer(state, district, 0), 0);
+  const from = { ...state.player };
+  const distance = advanceMosaicPlayer(state, district, 30);
+  assert.ok(distance > 0);
+  const result = discoverCityView({}, atlas, { districtId: 'atrium', from, to: state.player, distance, obstacles: state.obstacles });
+  assert.deepEqual(result.progress.cityAtlas, { atrium: ['water'] });
+  state.keys = { a: true };
+  advanceMosaicPlayer(state, district, 20);
+  assert.equal(state.destination, null);
+  assert.equal(state.pendingInteraction, null);
 });

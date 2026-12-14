@@ -2,6 +2,7 @@ import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_RADIUS, EXTINCTION_PASSAGE_TICKS, 
 import { extinctionFocalLength, extinctionScreenY, intersectExtinctionBox } from './extinctionPerspective.js';
 import { createExtinctionMaterials } from './extinctionMaterials.js';
 import { drawExtinctionHazardGround } from './extinctionHazards.js';
+import { drawExtinctionGroundTrail } from './extinctionGuidance.js';
 import { getExtinctionEnemyFrame, drawExtinctionEnemy, drawExtinctionPickup } from './extinctionEnemies.js';
 import { extinctionEnemyLabel } from './scenePresentation.js';
 
@@ -202,6 +203,47 @@ function clipSprite(ctx, world, x, halfWidth, z) {
   ctx.clip();
 }
 
+// The last metres of the trail fall below the near edge of a wide camera.
+// Lift the next corner above the ground but keep its foot in world space.
+function drawWaypoint(ctx, state, route, world) {
+  if (!route || route.reached) return;
+  const { width, height } = world;
+  const point = route.points[0];
+  const p = projectExtinctionPoint(point, state);
+  if (p.camZ <= .5 || Math.abs(p.aim) > .67 || !hasExtinctionSight(state, point)) return;
+  const x = width / 2 + p.aim * extinctionFocalLength(width);
+  const y = extinctionScreenY(p.camZ, 1.07, width, height, state.jumpHeight);
+  const foot = extinctionScreenY(p.camZ, .02, width, height, state.jumpHeight);
+  const size = Math.max(8, Math.min(20, 85 / p.camZ));
+  if (y > height || (Math.abs(x - width / 2) < size + 22 && Math.abs(y - height / 2) < size + 22)) return;
+  ctx.save();
+  clipSprite(ctx, world, x, size + 2, p.camZ);
+  ctx.strokeStyle = route.color;
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y + size);
+  ctx.lineTo(x, foot);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, y + size);
+  ctx.lineTo(x - size, y);
+  ctx.lineTo(x - size * .72, y - size * .72);
+  ctx.lineTo(x + size * .72, y - size * .72);
+  ctx.lineTo(x + size, y);
+  ctx.closePath();
+  ctx.fillStyle = '#071523ef';
+  ctx.fill();
+  ctx.stroke();
+  ctx.lineWidth = Math.max(2, size * .2);
+  ctx.beginPath();
+  ctx.moveTo(x - size * .45, y - size * .18);
+  ctx.lineTo(x, y + size * .26);
+  ctx.lineTo(x + size * .45, y - size * .18);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawPassage(ctx, state, world, gate, p, x) {
   if (p.dist <= EXTINCTION_PASSAGE_RADIUS) return;
   const { width, height } = world;
@@ -283,7 +325,7 @@ function drawEntities(ctx, state, world, lang, alert) {
   }
 }
 
-export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang) {
+export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, route) {
   const world = getWorld(ctx.canvas, state.arena || EXTINCTION_ARENA);
   const { width, height } = world;
   const { px, py, angle, jumpHeight = 0 } = state;
@@ -299,6 +341,7 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang) {
   drawSky(ctx, state, backdrop, width, height);
   ctx.drawImage(world.ground.surface, 0, 0);
   drawPads(ctx, state, world);
+  drawExtinctionGroundTrail(ctx, state, route, width, height);
   drawExtinctionHazardGround(ctx, state, margin, width, height, projectExtinctionPoint);
   ctx.drawImage(world.walls.surface, 0, 0);
   const fog = ctx.createLinearGradient(0, height * 0.27, 0, height * 0.77);
@@ -307,6 +350,7 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang) {
   fog.addColorStop(1, '#6388a500');
   ctx.fillStyle = fog;
   ctx.fillRect(0, 0, width, height);
+  drawWaypoint(ctx, state, route, world);
   drawEntities(ctx, state, world, lang, alert);
   ctx.restore();
 }

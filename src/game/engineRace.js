@@ -4,7 +4,7 @@ import { applyKartLivery, getKartRelativeDirection, recolorKartAtlas } from './k
 import { getKartDriverBustBounds, getKartDriver2DPlacement } from './kart/kartDriver2D.js';
 import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTracks.js';
 import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
-import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign } from './kart/kartRoute.js';
+import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign, routeLinkTarget, routeLights } from './kart/kartRoute.js';
 import { createRaceGamepadState } from './raceSessionControls.js';
 import { KartTimeTrial } from './kart/kartTimeTrial.js';
 import { KART_MODEL_SCALE } from './kart/kartModel.js';
@@ -167,6 +167,7 @@ export const KART_TRACK_LAYOUTS = {
     family: 'nexus',
     difficulty: 1,
     tags: ['starter', 'wide', 'classic'],
+    routeApproaches: [null, { segment: 4, along: 86 }],
     objective: { type: 'podium', targetRank: 3 },
     start: { x: 480, y: 474, angle: -Math.PI / 2 },
     laps: 3,
@@ -216,6 +217,7 @@ export const KART_TRACK_LAYOUTS = {
     family: 'nexus',
     difficulty: 2,
     tags: ['figureEight', 'technical', 'crossing'],
+    routeApproaches: [{ segment: 1, along: 54 }, { segment: 10, along: 86 }],
     objective: { type: 'beatRival', rivalId: 'loom', rivalName: 'Loom-07' },
     start: { x: 480, y: 474, angle: -Math.PI / 2 },
     laps: 3,
@@ -340,6 +342,7 @@ export const KART_TRACK_LAYOUTS = {
     difficulty: 3,
     tags: ['slippery', 'wide', 'survival'],
     objective: { type: 'timeLimit', seconds: 92 },
+    routeApproaches: [null, { segment: 8, along: 78 }],
     start: { x: 520, y: 486, angle: -Math.PI / 2 },
     laps: 3,
     roadWidth: 126,
@@ -392,6 +395,7 @@ export const KART_TRACK_LAYOUTS = {
     family: 'nexus',
     difficulty: 3,
     tags: ['hairpin', 'hazard', 'technical'],
+    routeApproaches: [{ segment: 2, along: 125 }, { segment: 10, along: 149 }],
     objective: {
       type: 'closePortals',
       required: 2,
@@ -458,6 +462,7 @@ export const KART_TRACK_LAYOUTS = {
     family: 'nexus',
     difficulty: 4,
     tags: ['bossArena', 'hazard', 'wide'],
+    routeApproaches: [{ segment: 1, along: 102 }],
     objective: { type: 'timeLimit', seconds: 78 },
     start: { x: 480, y: 482, angle: -Math.PI / 2 },
     laps: 2,
@@ -588,6 +593,7 @@ export class EngineRace {
     };
     const normalized = this.normalizeTrackObjects(track);
     normalized.routeChoices = buildRouteChoices(normalized, closestPointOnPath);
+    for (const pad of normalized.routeChoices) pad.lights = routeLights(pad);
     normalized.turns = buildRouteTurns(normalized);
     return normalized;
   }
@@ -726,6 +732,8 @@ export class EngineRace {
       shield: 0,
       gripTime: 0,
       routeChoiceLaps: [],
+      firstRouteKind: null,
+      routeLinks: { boost: 0, shield: 0 },
       routeTotals: { boost: 0, shield: 0 },
       lapTimes: [],
       item: null,
@@ -1235,6 +1243,8 @@ export class EngineRace {
         metres: Math.round(Math.abs(next.progress - this.player.progress) * this.track.pathMetrics.totalLength / KART_MODEL_SCALE)
       } : null,
       countdown: this.countdown,
+      routeLink: this.track.routeChoices.find(pad => this.isLinkedRoute(pad)
+        && pad.progress > this.player.routeProgress)?.kind || null,
       driftTier: driftTier(this.player.driftCharge) + 1,
       launchCue: this.startBoostWindow && this.countdown > 0 ? 'held' : inLaunchWindow(this.countdown) ? 'press' : '',
       trackFactor: road.factor,
@@ -1256,7 +1266,7 @@ export class EngineRace {
       if (pad.side !== -1 || !this.isRouteChoiceOpen(pad)) continue;
       const gap = ahead(pad.progress);
       if (gap < horizon && (!next || gap < next.gap)) {
-        next = { type: 'choice', left: pad.kind, gap, horizon };
+        next = { type: 'choice', left: pad.kind, gap, horizon, link: pad.pair === 1 ? routeLinkTarget(kart) : null };
       }
     }
     // A nearby unprotected hazard takes precedence over a later choice.
@@ -1308,6 +1318,10 @@ export class EngineRace {
         if (!goesForward && kart._backwardPortals?.get(zone) === kart.lap) return;
         this.updateCheckpoints(kart);
         if (kart.finished) return;
+        // The ritual markers sit exactly on the portal entrances. The end
+        // of the frame sees the exit, too late to credit a clean entry.
+        const seals = this.objective?.collected;
+        if (kart === this.player && this.objective?.type === 'closePortals') this.updateObjectiveState();
         const forwardEntry = kart.speed * Math.cos(kart.angle - entryRoad.angle) > 0;
         if (!goesForward) {
           kart._backwardPortals ||= new Map();
@@ -1325,7 +1339,9 @@ export class EngineRace {
         kart.portalCooldown = 1.8;
         kart.boost = Math.max(kart.boost, 0.38 + (kart.ai ? 0 : this.garageStats.boostBonus * 0.45));
         this.spawnParticles(kart.x, kart.y, '#39c5bb', 18);
-        if (!kart.ai) this.showMessage('Portail court traverse');
+        if (!kart.ai && seals === this.objective?.collected) {
+          this.showMessage(this.lang === 'en' ? 'Portal crossed' : 'Portail traversé');
+        }
       }
     });
   }
@@ -1334,23 +1350,37 @@ export class EngineRace {
     return !kart.finished && kart.routeChoiceLaps[choice.pair] !== kart.lap;
   }
 
+  isLinkedRoute(choice) {
+    return choice.pair === 1 && choice.kind === routeLinkTarget(this.player);
+  }
+
   applyRouteChoices(kart, previousX, previousY) {
     for (const pad of this.track.routeChoices) {
       if (!this.isRouteChoiceOpen(pad, kart) || !crossedChoice(pad, previousX, previousY, kart)) continue;
+      const linked = pad.pair === 1 && pad.kind === routeLinkTarget(kart);
+      if (pad.pair === 0) kart.firstRouteKind = pad.kind;
+      if (linked) kart.routeLinks[pad.kind]++;
       kart.routeChoiceLaps[pad.pair] = kart.lap;
       kart.routeTotals[pad.kind]++;
       const boost = pad.kind === 'boost';
       if (boost) {
-        kart.boost = Math.max(kart.boost, 1.05 + (kart.ai ? 0 : this.garageStats.boostBonus));
+        kart.boost = Math.max(kart.boost, 1.05 + (linked ? 0.6 : 0) + (kart.ai ? 0 : this.garageStats.boostBonus));
         kart.speed = Math.min(kart.maxSpeed + 118, kart.speed + 68);
       } else {
-        kart.shield = Math.max(kart.shield, 2.5);
-        kart.gripTime = 2.5;
+        const duration = linked ? 4 : 2.5;
+        kart.shield = Math.max(kart.shield, duration);
+        kart.gripTime = Math.max(kart.gripTime, duration);
       }
       this.spawnParticles(pad.x, pad.y, boost ? '#65f6ff' : '#ffcd70', 16);
-      if (!kart.ai) this.showMessage(this.lang === 'en'
-        ? (boost ? 'Turbo lane' : 'Grip + shield · 2.5 s')
-        : (boost ? 'Voie turbo' : 'Adhérence + bouclier · 2,5 s'));
+      if (!kart.ai) {
+        const en = this.lang === 'en';
+        if (linked) this.showMessage(boost
+          ? (en ? 'Turbo link · +0.6 s' : 'Double turbo · +0,6 s')
+          : (en ? 'Grip + shield · 4 s' : 'Adhérence + bouclier · 4 s'));
+        else this.showMessage(en
+          ? (boost ? 'Turbo lane' : 'Grip + shield · 2.5 s')
+          : (boost ? 'Voie turbo' : 'Adhérence + bouclier · 2,5 s'));
+      }
       break;
     }
   }
@@ -1567,7 +1597,7 @@ export class EngineRace {
           marker.collected = true;
           this.objective.collected += 1;
           this.spawnParticles(marker.x, marker.y, '#ffeb3b', 18);
-          this.showMessage(`Fragment recupere ${this.objective.collected}/${this.objective.required}`);
+          this.showMessage(`${this.lang === 'en' ? 'Fragment collected' : 'Fragment récupéré'} ${this.objective.collected}/${this.objective.required}`);
         }
       });
       this.objective.complete = this.objective.collected >= this.objective.required;
@@ -1579,7 +1609,7 @@ export class EngineRace {
           marker.collected = true;
           this.objective.collected += 1;
           this.spawnParticles(marker.x, marker.y, '#39c5bb', 18);
-          this.showMessage(`Portail ferme ${this.objective.collected}/${this.objective.required}`);
+          this.showMessage(`${this.lang === 'en' ? 'Portal sealed' : 'Portail fermé'} ${this.objective.collected}/${this.objective.required}`);
         }
       });
       this.objective.complete = this.objective.collected >= this.objective.required;
@@ -1706,7 +1736,7 @@ export class EngineRace {
     if (this.trial) return {
       mode: 'TimeTrial', trackId: this.track.id, pilot: this.player.name, time,
       laps: this.track.laps, lapTimes: [...this.player.lapTimes],
-      routeTotals: { ...this.player.routeTotals }, trial: this.trial.getResult()
+      routeTotals: { ...this.player.routeTotals }, routeLinks: { ...this.player.routeLinks }, trial: this.trial.getResult()
     };
     const rank = this.player.rank;
     const objectiveComplete = Boolean(this.objective?.complete);
@@ -1729,6 +1759,7 @@ export class EngineRace {
       laps: this.track.laps,
       lapTimes: [...this.player.lapTimes],
       routeTotals: { ...this.player.routeTotals },
+      routeLinks: { ...this.player.routeLinks },
       objective: this.getObjectiveStatus(),
       objectiveComplete,
       trackFragments,
@@ -2514,6 +2545,12 @@ export class EngineRace {
       if (gap > 490) continue;
       const p = this.projectToRearCamera(pad);
       if (p) projected.push({ type: 'choice', p, source: pad });
+      if (this.isLinkedRoute(pad)) {
+        for (const light of pad.lights) {
+          const point = this.projectToRearCamera(light);
+          if (point) projected.push({ type: 'link', p: point, source: pad });
+        }
+      }
     }
     (this.track.surfaceZones || []).forEach(zone => {
       const p = this.projectToRearCamera(zone);
@@ -2571,6 +2608,16 @@ export class EngineRace {
         if (entry.type === 'choice') {
           const radius = entry.source.r * lerp(42, 390, entry.p.t ** 1.08) / 125;
           drawRoutePad(ctx, entry.source, entry.p, radius);
+        }
+        if (entry.type === 'link') {
+          const { x, y, scale } = entry.p;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(scale, scale * 0.62);
+          ctx.fillStyle = entry.source.kind === 'boost' ? '#65f6ff' : '#ffcd70';
+          ctx.fillRect(-10, -3, 20, 6);
+          ctx.fillRect(-3, -10, 6, 20);
+          ctx.restore();
         }
         if (entry.type === 'opponent') this.drawProjectedOpponent(ctx, entry.source, entry.p);
         if (entry.type === 'ghost') {
@@ -3023,6 +3070,13 @@ export class EngineRace {
       if (!this.isRouteChoiceOpen(pad)) continue;
       ctx.fillStyle = pad.kind === 'boost' ? '#65f6ff' : '#ffcd70';
       ctx.fillRect(pad.x - 13, pad.y - 13, 26, 26);
+      if (this.isLinkedRoute(pad)) {
+        ctx.beginPath();
+        ctx.arc(pad.x, pad.y, 36, 0, TAU);
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 10;
+        ctx.stroke();
+      }
     }
     for (const gate of this.trial?.markers || []) {
       ctx.fillStyle = gate.gate === this.player.nextLapGate ? '#f6ffff' : '#49b0e0';

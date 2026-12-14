@@ -426,6 +426,10 @@ export default function IntroSequence({
   onLaunchEvent = () => {}
 }) {
   const [titleDialog, setTitleDialog] = useState(null);
+  const journalVisit = progressSummary?.journal?.visit;
+  useEffect(() => {
+    if (journalVisit && phase === 'title') setTitleDialog('journal');
+  }, [journalVisit, phase]);
   const [rotationIndex, setRotationIndex] = useState(0);
   const [attractActive, setAttractActive] = useState(false);
   const [attractIndex, setAttractIndex] = useState(0);

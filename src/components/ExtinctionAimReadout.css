@@ -96,3 +96,45 @@
     & .btn-retro { padding: 3px 2px; }
   }
 }
+
+.extinction-arena-plan .extinction-guidance {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid #335478;
+  font-size: calc(14px * var(--game-text-scale, 1));
+  line-height: 1.4;
+}
+.extinction-guidance > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.extinction-guidance-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.extinction-guidance-options strong { grid-column: 1 / -1; margin-top: 5px; }
+.extinction-guidance-options button {
+  background: #0c2036;
+  color: #e2f6ff;
+  min-height: 44px;
+  padding: 5px;
+  border: 1px solid #51708b;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.extinction-guidance-options button[aria-pressed=true] {
+  background: var(--arena-accent);
+  color: #071423;
+  border-color: var(--arena-accent);
+}
+.extinction-guidance-options button:disabled { background: #06121e; color: #94a8ba; cursor: default; }
+.extinction-guidance-options button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.extinction-guidance-options button:hover:enabled { border-color: white; }
+.extinction-arena-plan .extinction-guidance p { margin: 8px 0 0; font-size: inherit; }

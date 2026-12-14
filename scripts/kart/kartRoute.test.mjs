@@ -16,7 +16,7 @@ test('each course has reachable, paired choices on the intended segment, clear o
   for (const id of Object.keys(RACE_TRACKS)) {
     const engine = new EngineRace(960, 540, () => {}, id);
     const { routeChoices, roadWidth, boostPads, itemBoxes, hazards, fragmentPickups, surfaceZones, objective } = engine.track;
-    assert.ok([2, 4].includes(routeChoices.length), id);
+    assert.deepEqual(routeChoices.map(pad => pad.pair), [0, 0, 1, 1], id);
     for (const pad of routeChoices) {
       const sibling = routeChoices.find(other => other.pair === pad.pair && other.side === -pad.side);
       assert.equal(sibling.progress, pad.progress, id);
@@ -82,6 +82,77 @@ test('a lateral miss, wrong branch, backward movement, braking, jump or spin can
   e.setInput({ down: true });
   e.update(1 / 60);
   assert.equal(e.isRouteChoiceOpen(pad), true);
+});
+
+test('both colours can be linked on every circuit using only assisted steering from the grid', () => {
+  for (const id of Object.keys(RACE_TRACKS)) {
+    for (const kind of ['boost', 'shield']) {
+      // Some exits must be taken before steering towards the next lane.
+      // No forced crossings, position changes, time cuts or free boosts.
+      const reachable = [330, 200].some(lookahead => {
+        const race = new EngineRace(960, 540, () => {}, id, {}, null, null, { timeTrial: true });
+        const { player, track } = race;
+        const candidates = track.routeChoices.filter(pad => pad.kind === kind);
+        for (let tick = 0; tick < 60 * 34 && !race.finished; tick++) {
+          const target = candidates.find(pad => race.isRouteChoiceOpen(pad)
+            && pad.progress > player.routeProgress
+            && (pad.progress - player.routeProgress) * track.pathMetrics.totalLength < lookahead);
+          race.setInput({ autoAccel: true, laneAssist: true, left: target?.side < 0, right: target?.side > 0 });
+          race.update(1 / 60);
+          if (player.routeLinks[kind]) return true;
+        }
+        return false;
+      });
+      assert.ok(reachable, `${id} · ${kind}`);
+    }
+  }
+});
+
+test('only two ordered, matching choices on the same lap extend a boost or shield once', () => {
+  for (const kind of ['boost', 'shield']) {
+    for (const action of ['match', 'other', 'reverse', 'newLap', 'brake']) {
+      const race = new EngineRace(960, 540);
+      race.countdown = 0;
+      const { player, track } = race;
+      const pads = track.routeChoices.filter(p => p.kind === kind);
+      if (action === 'other') pads[0] = track.routeChoices.find(p => p.kind !== kind && !p.pair);
+      if (action === 'reverse') pads.reverse();
+      approach(race, pads[0]);
+      race.update(1 / 60);
+      assert.equal(race.isLinkedRoute(pads[1]), !['other', 'reverse'].includes(action));
+      if (action === 'newLap') player.lap++;
+      if (action === 'brake') race.setInput({ down: true });
+      approach(race, pads[1]);
+      race.update(1 / 60);
+      const linked = Number(action === 'match');
+      assert.equal(player.routeLinks[kind], linked, action);
+      if (linked) {
+        if (kind === 'boost') assert.ok(Math.abs(player.boost - 1.65) < 1e-8);
+        else assert.equal(player.gripTime, 4);
+        assert.equal(race.getTelemetry().routeLink, null);
+      }
+      const receipt = race.getRaceSummary().routeLinks;
+      assert.notEqual(receipt, player.routeLinks);
+      approach(race, pads[1]);
+      race.update(1 / 60);
+      assert.deepEqual(receipt, player.routeLinks);
+      race.reset();
+      assert.deepEqual(race.player.routeLinks, { boost: 0, shield: 0 });
+    }
+  }
+});
+
+test('the ritual credits both seals on portal entry before teleporting away, without a second payout', () => {
+  const receipts = [];
+  const race = new EngineRace(960, 540, result => receipts.push(result), 'portal_hairpin_ritual');
+  race.setInput({ autoAccel: true, laneAssist: true });
+  for (let i = 0; i < 5400; i++) race.update(1 / 60);
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].objectiveComplete, true);
+  assert.equal(race.objective.collected, 2);
+  race.reset();
+  assert.equal(race.objective.collected, 0);
+  assert.ok(race.objective.markers.every(p => !p.collected));
 });
 
 test('warnings follow driving direction, shielding and route progress before a choice', () => {

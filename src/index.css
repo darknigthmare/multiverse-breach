@@ -4343,23 +4343,23 @@ body {
   text-shadow: 0 0 8px var(--profile-title-color), 0 1px 2px #000;
 }
 
-.game-hud-themed-interface {
+.game-hud-themed-interface:where(:not(.combat-immersive-surface)) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   box-sizing: border-box;
 }
 
-.game-hud-themed-interface > :not(.game-hud-theme-layer) {
+.game-hud-themed-interface:where(:not(.combat-immersive-surface)) > :not(.game-hud-theme-layer) {
   position: relative;
   z-index: 1;
 }
 
-.battle-screen.game-hud-themed-interface {
+.battle-screen.game-hud-themed-interface:where(:not(.combat-immersive-surface)) {
   padding: clamp(104px, 9vw, 138px) clamp(82px, 9vw, 132px) clamp(82px, 8vw, 122px) !important;
 }
 
-.fighter-mode-shell.game-hud-themed-interface,
+.fighter-mode-shell.game-hud-themed-interface:where(:not(.combat-immersive-surface)),
 .race-mode-shell.game-hud-themed-interface,
 .nexus-play-panel.game-hud-themed-interface {
   padding: clamp(82px, 9vw, 132px) !important;
@@ -10448,8 +10448,8 @@ body:has(.hub-screen.is-dedicated-game) .auth-panel-floating {
 }
 
 @media (max-width: 760px) {
-  .battle-screen.game-hud-themed-interface,
-  .fighter-mode-shell.game-hud-themed-interface,
+  .battle-screen.game-hud-themed-interface:where(:not(.combat-immersive-surface)),
+  .fighter-mode-shell.game-hud-themed-interface:where(:not(.combat-immersive-surface)),
   .race-mode-shell.game-hud-themed-interface,
   .nexus-play-panel.game-hud-themed-interface {
     padding: clamp(132px, 18dvh, 170px) clamp(12px, 4vw, 36px) clamp(96px, 14dvh, 128px) !important;

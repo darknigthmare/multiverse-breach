@@ -37,6 +37,34 @@ function TrackObjective({ objective, complete, lang }) {
   </small>;
 }
 
+function RouteBrief({ lang }) {
+  const fr = lang === 'fr';
+  return <div className="kart-link-brief">
+    <p>{fr
+      ? 'Passe sur la même couleur deux fois dans le tour. Change de voie à la seconde paire et suis les + au sol.'
+      : 'Hit the same colour twice in one lap. Switch lanes at the second pair and follow the + signs on the road.'}</p>
+    <span data-link="boost"><b>← →</b> Turbo +{fr ? '0,6' : '0.6'} s</span>
+    <span data-link="shield"><b>→ ←</b> {fr ? 'Bouclier et adhérence' : 'Shield and grip'} · 4 s</span>
+  </div>;
+}
+
+function RaceGoal({ objective, snapshot, lang }) {
+  if (!objective) return null;
+  const fr = lang === 'fr';
+  const count = `${snapshot.collected || 0}/${objective.required}`;
+  const labels = {
+    podium: `Top ${objective.targetRank || 3}`,
+    beatRival: `${fr ? 'Devancer' : 'Beat'} ${objective.rivalName || objective.rivalId}`,
+    collectFragments: `Fragments ${count}`,
+    closePortals: `${fr ? 'Portails' : 'Portals'} ${count}`,
+    timeLimit: snapshot.goalFailed ? (fr ? 'Temps écoulé' : 'Time up')
+      : `${fr ? 'Limite' : 'Limit'} ${Math.max(0, Math.ceil(objective.seconds - snapshot.time))} s`
+  };
+  return <span className="kart-live-goal" data-goal={objective.type} data-failed={snapshot.goalFailed}>
+    {snapshot.goalComplete ? '✓ ' : ''}{labels[objective.type]}
+  </span>;
+}
+
 const CONTROL_KEYS = new Set([
   'ArrowUp',
   'ArrowDown',
@@ -231,7 +259,7 @@ export default function RaceMode({
     });
   }, [setPortalCollection]);
 
-  const activeHudTheme = resolveActiveHudTheme(portalCollection);
+  const activeHudTheme = resolveActiveHudTheme(portalCollection, hiddenUniverses);
   const hiddenUniverseSet = useMemo(() => new Set(hiddenUniverses), [hiddenUniverses]);
   const roster = useMemo(() => getKartRoster({ hiddenUniverses, playerProfile }), [hiddenUniverses, playerProfile]);
   const rosterUniverses = useMemo(() => [...new Set(roster.map(pilot => pilot.universe))].sort((a, b) => a.localeCompare(b)), [roster]);
@@ -476,12 +504,16 @@ export default function RaceMode({
             item: engine.player.item,
             itemName: engine.player.item && engine.getItemName(engine.player.item),
             routeLeft: signal?.type === 'choice' ? signal.left : null,
+            routeLink: telemetry.routeLink,
             time: engine.player.finishTime || engine.time,
             trial: engine.trial?.getHud(),
             progress: engine.player.finished ? 100 : Math.floor(telemetry.routeProgress * 100),
             rival: telemetry.rival,
             grade: engine.player.finished ? engine.getRaceSummary().grade : null,
             objective: engine.getObjectiveStatus(),
+            collected: engine.objective?.collected,
+            goalComplete: engine.objective?.complete,
+            goalFailed: engine.objective?.failed,
             raceState: telemetry.raceState,
             driftTier: telemetry.driftTier,
             launchCue: telemetry.launchCue,
@@ -710,6 +742,8 @@ export default function RaceMode({
     ? 'Le fantôme de ton meilleur tour reste sur cet appareil. Compare ton avance aux bornes bleues. Roule en solo, sans objets, améliorations ni récompenses de carrière.'
     : 'Your fastest lap stays on this device as a ghost. Compare your pace at blue checkpoints. Drive solo without items, upgrades or career rewards.';
   const routeRight = snapshot.routeLeft && (snapshot.routeLeft === 'boost' ? 'shield' : 'boost');
+  const targetLabel = snapshot.routeLink === 'boost'
+    ? 'Turbo + →' : lang === 'fr' ? '← Bouclier +' : '← Shield +';
   const routeLabel = snapshot.routeLeft === 'boost'
     ? (lang === 'fr' ? 'Turbo à gauche, bouclier à droite.' : 'Turbo left, shield right.')
     : (lang === 'fr' ? 'Bouclier à gauche, turbo à droite.' : 'Shield left, turbo right.');
@@ -734,6 +768,7 @@ export default function RaceMode({
     <p>{lang === 'fr'
       ? 'Franchis une borne par paire et par tour. Les chevrons cyan donnent un turbo. Le bouclier ambre absorbe un choc et améliore l’adhérence pendant 2,5 s.'
       : 'Cross one pad per pair each lap. Cyan arrows grant a turbo. The amber shield absorbs one hit and improves grip for 2.5 s.'}</p>
+    <RouteBrief lang={lang} />
     <p>{lang === 'fr'
       ? 'Manette standard · stick gauche pour tourner, RT ou A pour accélérer, LT ou B pour freiner, RB pour déraper, X pour l’objet, Y pour se réancrer.'
       : 'Standard gamepad · steer with the left stick, RT or A to accelerate, LT or B to brake, RB to drift, X for item, Y to recover.'}</p>
@@ -832,6 +867,7 @@ export default function RaceMode({
             {trialName}</label>
           {timeTrial && <p>{trialHelp}</p>}
         </fieldset>
+        <RouteBrief lang={lang} />
         <div className="race-preflight-grid">
           <section className="race-preflight-section">
             <span className="race-preflight-label">{lang === 'fr' ? '1. PILOTE' : '1. PILOT'}</span>
@@ -1008,12 +1044,14 @@ export default function RaceMode({
             <div><span>{lang === 'fr' ? 'Temps' : 'Time'}</span><strong>{formatRaceTime(timeTrial ? snapshot.trial?.time : snapshot.time)}</strong></div>
           </div>
           {renderMode === '3d' && <div className="kart-lap-bar">
+            {!timeTrial && <RaceGoal objective={track.objective} snapshot={snapshot} lang={lang} />}
             <div className="kart-lap-track" aria-hidden="true"><i style={{ width: `${snapshot.progress || 0}%` }} /></div>
             <b>{snapshot.progress || 0}%</b>
-            {timeTrial && <span>{liveDelta == null || Math.abs(liveDelta) < 0.005
+            {snapshot.routeLink && <span className="kart-link-target" data-link={snapshot.routeLink}>{targetLabel}</span>}
+            {!snapshot.routeLink && timeTrial && <span>{liveDelta == null || Math.abs(liveDelta) < 0.005
               ? (lang === 'fr' ? 'Fantôme' : 'Ghost')
               : liveDelta < 0 ? (lang === 'fr' ? 'En avance' : 'Ahead') : (lang === 'fr' ? 'En retard' : 'Behind')}</span>}
-            {!timeTrial && snapshot.rival && <span title={snapshot.rival.name}>
+            {!snapshot.routeLink && !timeTrial && snapshot.rival && <span title={snapshot.rival.name}>
               P{snapshot.rival.rank} · {snapshot.rival.metres} m {snapshot.rank === 1
                 ? (lang === 'fr' ? 'derrière' : 'behind') : (lang === 'fr' ? 'devant' : 'ahead')}
             </span>}
@@ -1053,6 +1091,7 @@ export default function RaceMode({
               ? `Course ${snapshot.raceState}. Position ${snapshot.rank} sur 4. Tour ${snapshot.lap} sur ${track.laps}.`
               : `Race ${snapshot.raceState}. Position ${snapshot.rank} of 4. Lap ${snapshot.lap} of ${track.laps}.`}
             {snapshot.routeLeft && ' ' + routeLabel}
+            {snapshot.routeLink && ' ' + targetLabel}
           </p>
           {snapshot.missingDrivers > 0 && <p className="kart-visual-status" role="status">{lang === 'fr' ? 'Une image de pilote n’a pas pu être chargée.' : 'A driver image could not be loaded.'}</p>}
           {runtimeError && !summary && <div className="race-result-banner" role="alert" data-race-runtime-error>
@@ -1079,6 +1118,11 @@ export default function RaceMode({
                 {' · '}{lang === 'fr' ? 'Bouclier' : 'Shield'} ×{summary.routeTotals.shield}
               </span>}
               </>}
+              {summary.routeLinks && <div className="kart-link-result">
+                <strong>{lang === 'fr' ? 'Enchaînements' : 'Linked pairs'} · {summary.routeLinks.boost + summary.routeLinks.shield}/{summary.laps}</strong>
+                <span data-link="boost">Turbo + ×{summary.routeLinks.boost}</span>
+                <span data-link="shield">{lang === 'fr' ? 'Bouclier' : 'Shield'} + ×{summary.routeLinks.shield}</span>
+              </div>}
               <button type="button" autoFocus className="btn-retro" onClick={resetRace}>
                 {lang === 'fr' ? 'RELANCER' : 'RESTART'}
               </button>
@@ -1118,8 +1162,8 @@ export default function RaceMode({
             </div>}
             <div ref={touchControlsRef} className="race-touch-controls">
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('up'); }} {...touchControlProps('up')}>ACC{snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
-              <button type="button" className="btn-retro" data-route-choice={snapshot.routeLeft} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
-              <button type="button" className="btn-retro" data-route-choice={routeRight} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
+              <button type="button" className="btn-retro" data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
+              <button type="button" className="btn-retro" data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT{snapshot.driftTier > 0 && <small> {snapshot.driftTier}/3</small>}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('down'); }} {...touchControlProps('down')}>{lang === 'fr' ? 'FREIN' : 'BRAKE'}</button>
               <button type="button" className="btn-retro" onClick={recoverPlayer}>{lang === 'fr' ? 'REANCRER' : 'RECOVER'}</button>

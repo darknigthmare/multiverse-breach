@@ -1,6 +1,7 @@
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, getMosaicCharacterMissionObjective } from './mosaicCharacterMissions.js';
 import { MOSAIC_INTERACTION_RANGE, clampMosaicPosition, getMosaicDestinationView } from './mosaicCityRuntime.js';
 import { getMosaicExhibits } from './mosaicExhibits.js';
+import { getCityAtlas, getCityVistaDestination } from './mosaicCityAtlas.js';
 
 const storyWorlds = new Set(MOSAIC_CHARACTER_MISSIONS.map(mission => mission.universe));
 
@@ -53,6 +54,21 @@ export function getMosaicJourneyLeg(districts, from, to) {
     }
   }
   return null;
+}
+
+// Carry only the lookout ID through the same cancellable portal interactions
+// as a normal journey. Resolve its location anew after each room change.
+export function getMosaicAtlasLeg(districts, { from, to, vistaId }, state, progress, lang) {
+  if (!Object.hasOwn(districts, to)) return null;
+  const view = getCityAtlas(districts[to], progress, lang).views.find(item => item.id === vistaId);
+  if (!view) return null;
+  if (from === to) {
+    const destination = getCityVistaDestination(state, view);
+    return destination && { destination, pendingInteraction: null, destinationRoute: null, label: view.title };
+  }
+  const leg = getMosaicJourneyLeg(districts, from, to);
+  if (!leg) return null;
+  return { ...leg, pendingInteraction: { ...leg.pendingInteraction, vistaId } };
 }
 
 export function drawMosaicJourney(ctx, state, miniX, miniY, sx, sy) {

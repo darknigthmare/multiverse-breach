@@ -32,7 +32,8 @@
   font: inherit;
   cursor: pointer;
 }
-.mosaic-location .mosaic-compass:is([data-guidance="route"], [data-guidance="found"]) { color: #8effd6; }
+.mosaic-location .mosaic-compass:is([data-guidance="route"], [data-guidance="found"], [data-guidance="atlas"]) { color: #8effd6; }
+.mosaic-location .mosaic-compass[data-guidance="crossing"] { color: #d7bcff; }
 .mosaic-location .mosaic-compass:hover { background: #9defff0e; }
 .mosaic-location .mosaic-compass span { color: inherit; letter-spacing: normal; }
 .mosaic-location .mosaic-compass-copy { display: grid; gap: 1px; min-width: 0; }
@@ -80,6 +81,60 @@
 .mosaic-atlas-cards button b { color: #a0f6dc; font-size: .8rem; }
 .mosaic-atlas-index nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin-block: .6rem; }
 .mosaic-atlas-index button:disabled { opacity: .65; cursor: default; }
+.mosaic-atlas-route, .mosaic-atlas-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: center;
+  gap: .75rem;
+}
+.mosaic-atlas-route {
+  border-left: 3px solid #88efe1;
+  padding: .8rem;
+  background: linear-gradient(110deg, #123f47, #0b2734);
+}
+.mosaic-atlas-route > div, .mosaic-atlas-filters label {
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+  color: #e4faff;
+}
+.mosaic-atlas-route progress { width: 100%; height: .7rem; accent-color: #9af4d8; }
+.mosaic-district-map .mosaic-atlas-route button {
+  background: #193744;
+  border-color: #c3ad72;
+  gap: .25rem;
+  font-size: .85rem;
+}
+.mosaic-atlas-route b { color: #ffe295; font-size: .95rem; }
+.mosaic-atlas-index[open] > * + * { margin-block: .75rem; }
+.mosaic-atlas-filters :is(input, select) {
+  min-height: 44px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  padding: .45rem;
+  color: #ecfaff;
+  background: #051620;
+  border: 1px solid #71949b;
+  border-radius: .3rem;
+}
+.mosaic-atlas-index :is(input, select, [role=status]):focus-visible { outline: 3px solid #ffdc79; outline-offset: 1px; }
+.mosaic-atlas-district { display: grid; gap: .25rem; grid-template-rows: 1fr auto auto auto; min-width: 0; }
+.mosaic-atlas-district:only-child {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(13rem, 26%)), 1fr));
+  grid-template-rows: auto;
+}
+.mosaic-atlas-district:only-child > :first-child { grid-column: 1/-1; }
+.mosaic-atlas-district [data-atlas-vista] {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .6rem;
+  font-size: .85rem;
+}
+.mosaic-atlas-district [data-discovered=true] span { color: #91ffde; }
+.mosaic-atlas-district button:disabled { opacity: 1; background: #10232c; }
 .mosaic-district-map .mosaic-plan-key .mosaic-plan-lookout { color: #ffdf90; }
 @media (max-width: 760px), (max-height: 560px) {
   .mosaic-world-hud .mosaic-world-column .mosaic-location { padding: 7px 8px 2px; gap: 2px; }

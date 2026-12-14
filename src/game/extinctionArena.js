@@ -231,33 +231,32 @@ export function placeExtinctionEntity(entity, arena = EXTINCTION_ARENA) {
 // All actors share a small visibility graph. Only a blocked pursuit needs a
 // detour; the original speed, orbit, control and slowing rules remain in force.
 const graphs = new WeakMap();
-function openPath(arena, ax, ay, bx, by) {
-  return !arena.obstacles.some(box => crosses(box, ax, ay, bx, by, enemyRadius));
+const walkingGraphs = new WeakMap();
+function openPath(arena, ax, ay, bx, by, radius = enemyRadius) {
+  return !arena.obstacles.some(box => crosses(box, ax, ay, bx, by, radius));
 }
-function navigationGraph(arena) {
-  if (graphs.has(arena)) return graphs.get(arena);
-  const gap = enemyRadius + 0.085;
+function navigationGraph(arena, radius) {
+  const cache = radius === playerRadius ? walkingGraphs : graphs;
+  if (cache.has(arena)) return cache.get(arena);
+  const gap = radius + (radius === playerRadius ? 0.32 : 0.085);
   const nodes = [];
   for (const box of arena.obstacles) {
     for (const x of [box.x - gap, box.x + box.w + gap]) {
-      for (const y of [box.y - gap, box.y + box.h + gap]) nodes.push({ x, y, edges: [] });
+      for (const y of [box.y - gap, box.y + box.h + gap]) {
+        nodes.push({ x: clamp(x, arena.minX, arena.maxX), y: clamp(y, arena.minY, arena.maxY), edges: [] });
+      }
     }
   }
   for (const a of nodes) for (const [index, b] of nodes.entries()) {
-    if (a !== b && openPath(arena, a.x, a.y, b.x, b.y)) a.edges.push([index, Math.hypot(b.x - a.x, b.y - a.y)]);
+    if (a !== b && openPath(arena, a.x, a.y, b.x, b.y, radius)) a.edges.push([index, Math.hypot(b.x - a.x, b.y - a.y)]);
   }
-  graphs.set(arena, nodes);
+  cache.set(arena, nodes);
   return nodes;
 }
 
-// One routing field per player position, reused across all hostiles on a tick.
-const routing = new WeakMap();
-function pursuitCosts(state) {
-  const previous = routing.get(state);
-  if (previous && previous.px === state.px && previous.py === state.py) return previous;
-  const nodes = navigationGraph(state.arena);
-  const goal = placeExtinctionEntity({ wx: state.px, wy: state.py }, state.arena);
-  const costs = nodes.map(node => openPath(state.arena, node.x, node.y, goal.wx, goal.wy)
+function routeField(arena, goal, radius, links) {
+  const nodes = navigationGraph(arena, radius);
+  const costs = nodes.map(node => openPath(arena, node.x, node.y, goal.wx, goal.wy, radius)
     ? Math.hypot(node.x - goal.wx, node.y - goal.wy) : Infinity);
   const visited = new Set();
   while (visited.size < nodes.length) {
@@ -265,12 +264,57 @@ function pursuitCosts(state) {
     for (let i = 0; i < nodes.length; i++) {
       if (!visited.has(i) && (best < 0 || costs[i] < costs[best])) best = i;
     }
+    if (!Number.isFinite(costs[best])) break;
     visited.add(best);
-    for (const [next, distance] of nodes[best].edges) costs[next] = Math.min(costs[next], costs[best] + distance);
+    for (const [next, distance] of nodes[best].edges) {
+      if (costs[next] <= costs[best] + distance) continue;
+      costs[next] = costs[best] + distance;
+      if (links) links[next] = best;
+    }
   }
-  const field = { nodes, costs, px: state.px, py: state.py };
+  return { nodes, costs };
+}
+
+// One routing field per player position, reused across all hostiles on a tick.
+const routing = new WeakMap();
+function pursuitCosts(state) {
+  const previous = routing.get(state);
+  if (previous && previous.px === state.px && previous.py === state.py) return previous;
+  const goal = placeExtinctionEntity({ wx: state.px, wy: state.py }, state.arena);
+  const field = { ...routeField(state.arena, goal, enemyRadius), px: state.px, py: state.py };
   routing.set(state, field);
   return field;
+}
+
+// Walking guidance never assumes a jump or passage. Only the moving start
+// needs a new sight check while the selected destination stays in place.
+const walking = new WeakMap();
+export function getExtinctionWalkingRoute(state, goal) {
+  const { arena, px, py } = state;
+  if (!arena || ![px, py, goal?.wx, goal?.wy].every(Number.isFinite)
+    || goal.wx < arena.minX || goal.wx > arena.maxX || goal.wy < arena.minY || goal.wy > arena.maxY) return [];
+  if (openPath(arena, px, py, goal.wx, goal.wy, playerRadius)) return [goal];
+  let field = walking.get(state);
+  if (!field || field.arena !== arena || field.wx !== goal.wx || field.wy !== goal.wy) {
+    const links = [];
+    field = { arena, wx: goal.wx, wy: goal.wy, links, ...routeField(arena, goal, playerRadius, links) };
+    walking.set(state, field);
+  }
+  let first = -1, shortest = Infinity;
+  for (const [i, node] of field.nodes.entries()) {
+    const total = Math.hypot(px - node.x, py - node.y) + field.costs[i];
+    if (total >= shortest || !openPath(arena, px, py, node.x, node.y, playerRadius)) continue;
+    shortest = total;
+    first = i;
+  }
+  if (first < 0) return [];
+  const route = [];
+  for (let i = first; i != null; i = field.links[i]) {
+    const node = field.nodes[i];
+    route.push({ wx: node.x, wy: node.y });
+  }
+  route.push(goal);
+  return route;
 }
 
 export function advanceExtinctionPursuit(state, enemy, speed, orbit) {

@@ -362,7 +362,7 @@ export default function FighterMode({
   const [runtimeError, setRuntimeError] = useState(false);
   const [snapshot, setSnapshot] = useState(emptySnapshot);
   const isCustomBattle = Boolean(customConfig);
-  const activeHudTheme = resolveActiveHudTheme(portalCollection);
+  const activeHudTheme = resolveActiveHudTheme(portalCollection, hiddenUniverses);
   const opponentControl = customConfig?.opponentControl === 'p2' ? 'p2' : 'cpu';
   const fighterCosmetics = useMemo(
     () => resolveFighterCosmetics(customConfig?.cosmetics),

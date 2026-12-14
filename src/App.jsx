@@ -1334,6 +1334,8 @@ function App() {
     return () => { window.removeEventListener('keydown', handleKey); document.removeEventListener('visibilitychange', handleVisibility); };
   }, [currentScreen, pauseCampaign]);
   const [portalMode, setPortalMode] = useState('store');
+  // This route is local to the current visit. Do not copy it into saves or receipts.
+  const [journalVisit, setJournalVisit] = useState(null);
   const [hubInitialTab, setHubInitialTab] = useState('missions');
   const hubNavigationRef = useRef(null);
   const [audioSettings, setAudioSettings] = useState(() => sound.getSettings());
@@ -2258,6 +2260,7 @@ function App() {
     setActiveStage(null);
     battleGateRef.current.invalidate();
     hubNavigationRef.current = null;
+    setJournalVisit(null);
     battleOutcomeRef.current = null;
     setBattlePaused(false);
     setLastBattleResult(null);
@@ -2581,7 +2584,7 @@ function App() {
     sound.playSfx('click');
   };
 
-  const continueTrace = async (modeId, { wardrobeHeroId, artworkId } = {}) => {
+  const continueTrace = async (modeId, { wardrobeHeroId, artworkId, recruitment } = {}) => {
     const isCurrent = cloudEpochRef.current.capture();
     let effectiveOnboarding = onboarding;
     let effectiveRoster = unlockedHeroes;
@@ -2596,10 +2599,20 @@ function App() {
     }
     if (!isCurrent()) return;
     const screen = getTraceContinuationScreen(effectiveOnboarding);
+    if (screen === 'hub' && modeId === 'recruit' && recruitment?.heroId) {
+      // Reconciliation can grant the requested hero while the Journal is open.
+      // The portal also resolves its offers again against the current DLC profile.
+      setJournalVisit(recruitment);
+      setPortalMode('store');
+      setCurrentScreen(effectiveRoster.includes(recruitment.heroId) ? 'title' : 'portal');
+      sound.playSfx('click');
+      return;
+    }
     const openWardrobe = wardrobeHeroId && effectiveRoster.includes(wardrobeHeroId)
       && titleEditions.some(item => item.heroId === wardrobeHeroId);
     const destination = openWardrobe
       ? { activeTab: 'roster', selectedHeroId: wardrobeHeroId, mediaFilter: 'all', revealWardrobe: wardrobeHeroId }
+      : modeId === 'anchorProfile' ? { activeTab: 'anchorProfile' }
       : modeId === 'cgGallery' ? { activeTab: 'cgGallery', revealArtwork: artworkId }
       : modeId === 'story' ? { activeTab: 'missions', missionScreen: 'story', missionWorkspaceView: 'campaign',
         missionModeFilter: 'all', mediaFilter: 'all', briefingStageId: null, showMissionArchive: false }
@@ -2613,6 +2626,7 @@ function App() {
   };
 
   const openTitleCollection = () => {
+    setJournalVisit(null);
     setPortalMode('collection');
     setCurrentScreen('portal');
     sound.playSfx('click');
@@ -2669,7 +2683,9 @@ function App() {
           progressSummary={{
             completedStages: completedStages.length,
             unlockedHeroes: unlockedHeroes.length,
+            onDismissJournal: () => setJournalVisit(null),
             journal: { heroes: [createPlayerHero(playerProfile), ...HEROES_DB], unlockedHeroes, completedStages,
+              visit: journalVisit, portalCollection,
               endingHistory: ocCampaignState.endingHistory, city: activityProgress.mosaicCharacterMissions,
               activityProgress, raceCareer: portalCollection.raceCareer,
               hiddenUniverses: runtimeHiddenUniverses, disabledHeroes: disabledAssets.heroes, disabledStages: disabledAssets.stages },
@@ -2761,7 +2777,7 @@ function App() {
             setPortalCollection={setPortalCollection}
             onLaunchStage={handleLaunchStage}
             onReplayEnding={replayOcCampaignEnding}
-            onGoToPortal={() => { sound.playSfx('click'); setPortalMode('store'); setCurrentScreen('portal'); }}
+            onGoToPortal={() => { sound.playSfx('click'); setJournalVisit(null); setPortalMode('store'); setCurrentScreen('portal'); }}
             />
           </Suspense>
         </HubErrorBoundary>
@@ -2808,7 +2824,8 @@ function App() {
               collectionBonusCount={collectionBonusCount}
               hiddenUniverses={runtimeHiddenUniverses}
               disabledAssets={disabledAssets}
-              hudTheme={resolveActiveHudTheme(portalCollection)}
+              hudTheme={resolveActiveHudTheme(portalCollection, runtimeHiddenUniverses)}
+              anchorCollection={portalCollection}
               onBattleEnd={handleBattleEnd}
               onSessionComplete={captureBattleOutcome}
               sessionPaused={battlePaused || Boolean(systemDialog)}
@@ -2853,9 +2870,10 @@ function App() {
         <Suspense fallback={<NexusLoadingScreen lang={lang} label={lang === 'fr' ? 'Ouverture du portail...' : 'Opening portal...'} />}>
           <PortalScreen
             lang={lang}
+            initialHeroId={portalMode === 'store' ? journalVisit?.heroId : null}
             gold={gold}
             onRerollRotation={rerollPortalRotation}
-            onOpenAnchorProfile={() => { setHubInitialTab('anchorProfile'); setCurrentScreen('hub'); }}
+            onOpenAnchorProfile={() => { setHubInitialTab('anchorProfile'); setJournalVisit(null); setCurrentScreen('hub'); }}
             playerProfile={playerProfile}
             breachShards={breachShards}
             setBreachShards={setBreachShards}
@@ -2873,7 +2891,7 @@ function App() {
             collectionOnly={portalMode === 'collection'}
             onBack={() => {
               sound.playSfx('click');
-              setCurrentScreen(portalMode === 'collection' ? 'title' : 'hub');
+              setCurrentScreen(portalMode === 'collection' || journalVisit ? 'title' : 'hub');
             }}
           />
         </Suspense>

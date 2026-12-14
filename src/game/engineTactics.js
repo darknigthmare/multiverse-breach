@@ -613,6 +613,7 @@ export class EngineTactics {
     if (this.gameOver || this.turnQueue.length === 0) return;
 
     this.turnSerial++;
+    if (this.verticalTerrain) this.verticalTerrain.arrivalGuardId = null;
     this.interruptedTurn = null;
     if (this.rexEncounter) this.rexEncounter.attackResolving = false;
     for (const timer of this.timers) if (timer.turnSerial !== undefined) this.timers.delete(timer);
@@ -1136,6 +1137,7 @@ export class EngineTactics {
     if (getBlackPearlSourceAmmunition(unit, selected) && unit.sourceAmmoRemaining <= 0) return false;
     if (selected === 'special' && (!Number.isFinite(unit.specialCharge) || unit.specialCharge < 100)) return false;
     this.selectedAction = selected;
+    if (this.verticalTerrain) this.verticalTerrain.arrivalGuardId = null;
     this.selectedActionExplicit = true;
     if (this.actionPhase === 'move') {
       this.actionPhase = 'action';
@@ -1289,17 +1291,19 @@ export class EngineTactics {
     return hp - unit.currentHp;
   }
 
-  applyStartTileEffect(unit, arrived = false) {
+  applyStartTileEffect(unit, arrived = false, stationary = false) {
     if (!unit || unit.currentHp <= 0 || unit.terrainMotion || this.paused || this.gameOver || this.disposed) return;
     if (this.scarabEncounter && this.heroes.includes(unit)) this.updateTacticsObjective();
     const tile = this.getTileAt(unit.gridX, unit.gridY, unit.surfaceId);
     if (!tile) return;
     const { x: px, y: py } = this.gridToScreen(unit.gridX, unit.gridY, true, unit.surfaceId);
-    if (tile.type === 'hazard' && !this.hazardsDisabled) {
+    // Confirming our current tile can deliver an objective, but cancelling
+    // targeting and choosing it again must not repeat healing or damage.
+    if (!stationary && tile.type === 'hazard' && !this.hazardsDisabled) {
       this.applySourceAmbientDamageWave16(unit, 6, { floor: unit.isBoss ? 1 : 0, kind: 'tile-hazard' });
       this.particles.add(px, py - 18, 0, -1, '#ff5b5b', 10, 40, 'text', 'DANGER');
     }
-    if (tile.type === 'heal' && this.heroes.includes(unit)) {
+    if (!stationary && tile.type === 'heal' && this.heroes.includes(unit)) {
       const gained = applyCombatHealing(unit, 8);
       if (gained > 0) this.particles.add(px, py - 18, 0, -1, '#2ecc71', 10, 40, 'text', `+${gained} HP`);
     }
@@ -1373,7 +1377,7 @@ export class EngineTactics {
     }
     const base = this.getActionBaseDamage(attacker, actionType);
     const modifiers = this.getDamageModifiers(attacker, projectedDefender, actionType);
-    const hp = modifiers.obstacle ? defender?.hp : defender?.currentHp;
+    const hp = modifiers.obstacle ? defender?.hp : projectedDefender?.currentHp ?? defender?.currentHp;
     if (!Number.isFinite(base) || base < 0 || !Number.isFinite(hp) || hp <= 0) return { damage: 0, cover: 0, defense: 0 };
     const amount = variance => Math.min(hp, modifiers.obstacle ? Math.max(0, Math.round(base * modifiers.multiplier))
       : previewBattleItemDamage(defender, Math.round(base * modifiers.multiplier * variance)));
@@ -1554,6 +1558,9 @@ export class EngineTactics {
   }
 
   selectTerrainSurface(id) { return this.verticalTerrain?.select(id) || false; }
+  selectArrivalGuard(id, destination, turn) {
+    return this.verticalTerrain?.selectArrivalGuard(id, destination, turn) || false;
+  }
   cycleSelectedSurface(direction) { return this.verticalTerrain?.cycleSurface(direction) || false; }
   setTerrainLevel(level) { return this.verticalTerrain?.setLevel(level) || false; }
   cycleTerrainLevel(direction) { return this.verticalTerrain?.cycleLevel(direction) || false; }
@@ -2433,6 +2440,7 @@ export class EngineTactics {
     if((this.sourceGyrodiskActionsWave17||[]).some(action=>action.actor===this.activeUnit))return false;
     if (!this.sourceTacticsWave16.endTurn()) return false;
     if (this.verticalTerrain && this.activeUnit?.terrainMotion) return false;
+    if (this.verticalTerrain) this.verticalTerrain.arrivalGuardId = null;
     this.actionPhase = 'end';
     this.turnsElapsed++;
     if (this.activeUnitType === 'hero') this.alliedTurnsElapsed++;

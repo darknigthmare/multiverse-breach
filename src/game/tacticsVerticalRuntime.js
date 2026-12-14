@@ -20,8 +20,8 @@ import { getBespinVaderTacticsAbility } from './starWarsBespinVader.js';
 import { resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
 
 import { applyTacticsSupport } from './tacticsSupport.js';
-import { getTacticsForecast } from './tacticsForecast.js';
-import { drawTacticsGuard, getTacticsGuardStops, applyTacticsGuardStop, tryTacticsTankGuard } from './tacticsGuard.js';
+import { getTacticsForecast, arrivalGuardOptions } from './tacticsForecast.js';
+import { drawTacticsGuard, getTacticsGuardOptions, getTacticsGuardStops, applyTacticsGuardStop, tryTacticsTankGuard } from './tacticsGuard.js';
 
 const rays = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 const living = unit => (unit?.currentHp ?? unit?.hp ?? 0) > 0;
@@ -35,6 +35,7 @@ export class TacticsVerticalRuntime {
     this.terrain = engine.terrain;
     this.visibleLevel = null;
     this.selectedSurfaceId = null;
+    this.arrivalGuardId = null;
     this.lastMove = null;
     this.revision = 0;
     this.threatSources = {};
@@ -178,13 +179,26 @@ export class TacticsVerticalRuntime {
   select(id) {
     const surface = this.surface(id);
     if (!surface || !this.isVisible(id)) return false;
+    if (surface.id !== this.selectedSurfaceId) this.arrivalGuardId = null;
     this.selectedSurfaceId = surface.id;
+    this.revision++;
+    return true;
+  }
+  selectArrivalGuard(id, destination, turn) {
+    const e = this.engine;
+    if (!e.canCommandActiveUnit() || e.actionPhase !== 'move' || e.turnSerial !== turn
+      || this.selectedSurfaceId !== destination || !e.movementRange.some(move => move.surfaceId === destination)) return false;
+    if (id && !arrivalGuardOptions(this, this.surface(destination)).some(option => option.surfaceId === id)) return false;
+    this.arrivalGuardId = id || null;
     this.revision++;
     return true;
   }
   setLevel(level) {
     if (level !== null && !this.levels().includes(Number(level))) return false;
     this.visibleLevel = level === null ? null : Number(level);
+    if (this.arrivalGuardId && (!this.isVisible(this.arrivalGuardId) || !this.isVisible(this.selectedSurfaceId))) {
+      this.arrivalGuardId = null;
+    }
     if (!this.isVisible(this.selectedSurfaceId)) {
       const old = this.surface(this.selectedSurfaceId);
       const next = old && getSurfacesAt(this.terrain, old.x, old.y).filter(surface => this.isVisible(surface.id)).at(-1);
@@ -230,7 +244,7 @@ export class TacticsVerticalRuntime {
         ? e.attackRange.filter(option => this.isVisible(option.surfaceId)).map(option => ({
           id: option.surfaceId, direction: option.guard.direction, stay: option.surfaceId === e.activeUnit.surfaceId
         })) : [],
-      forecast, vertical: true, levels: this.levels(), visibleLevel: this.visibleLevel,
+      forecast, turnSerial: e.turnSerial, vertical: true, levels: this.levels(), visibleLevel: this.visibleLevel,
       battlefieldInfo: {
         id: e.battlefield.id, label: e.battlefield.label,
         universe: e.battlefield.source?.universe || e.stage.universe,
@@ -683,18 +697,31 @@ export class TacticsVerticalRuntime {
     if (e.actionPhase === 'move') {
       const entry = this.reachable(unit, Math.max(0, e.movementBudget - e.movementSpent)).find(candidate => candidate.surfaceId === surface.id);
       if (!entry) return { handled: false, reason: 'blocked' };
+      const guardId = this.arrivalGuardId;
+      if (guardId && !arrivalGuardOptions(this, surface).some(option => option.surfaceId === guardId)) {
+        this.arrivalGuardId = null;
+        return { handled: false, reason: 'guard-unavailable' };
+      }
+      this.arrivalGuardId = null;
+      const stationary = unit.surfaceId === surface.id;
       e.actionPhase = 'moving';
       e.movementSpent += entry.cost;
       const turn = e.turnSerial;
       const onComplete = () => {
-        if (e.disposed || e.gameOver || !living(unit) || e.activeUnit !== unit || e.turnSerial !== turn
-          || e.interruptedTurn === turn || unit.surfaceId !== surface.id) return;
-        e.applyStartTileEffect(unit, true);
+        const stillMoving = () => !e.disposed && !e.gameOver && living(unit) && e.activeUnit === unit
+          && e.turnSerial === turn && e.interruptedTurn !== turn && unit.surfaceId === surface.id && e.actionPhase === 'moving';
+        if (!stillMoving()) return;
+        e.applyStartTileEffect(unit, true, stationary);
         if (e.gameOver) return;
         if (!living(unit)) { e.endActiveTurn(); return; }
         e.onManualMoveArrival?.({ ...cell(surface), side: e.activeUnitType });
-        if (e.gameOver) return;
+        if (!stillMoving()) return;
         e.actionPhase = 'action'; e.selectedAction = 'simple'; e.selectedActionExplicit = false;
+        // The arrival can end a mission, trigger a pickup or invalidate the
+        // stance. Resolve through the normal guard order only for this life.
+        if (guardId && e.canCommandActiveUnit() && this.isVisible(guardId)
+          && getTacticsGuardOptions(e, surface)?.some(c => c.surfaceId === guardId)
+          && e.selectAction('defense') && e.handleSurfaceClick(guardId).handled) return;
         e.calculateAttackRange();
       };
       this.move(unit, surface.id, onComplete, entry);
@@ -940,6 +967,7 @@ export class TacticsVerticalRuntime {
           context.lineWidth = 2.5; context.fill(); context.stroke();
         }
         if (attack?.guard) drawTacticsGuard(context, point, attack.guard.direction, e.cameraZoom);
+        const advancing = forecast?.arrivalGuard && surface.id === this.selectedSurfaceId;
         if (affected.has(surface.id)) {
           const friendly = ['guard','heal','revive','buff','cleanse'].includes(forecast.effect);
           paint(friendly ? 'rgba(63,235,190,0.34)' : 'rgba(255,154,74,0.36)');
@@ -953,7 +981,7 @@ export class TacticsVerticalRuntime {
         }
         context.fillStyle = 'rgba(235,247,255,0.62)'; context.font = Math.max(8, Math.round(9 * e.cameraZoom)) + 'px monospace';
         context.fillText(String.fromCharCode(65 + surface.x) + (surface.y + 1), polygon[0].x + 4, polygon[0].y + 11);
-        if (route?.cost) {
+        if (route?.cost && !advancing) {
           context.fillStyle = route.haltedBy ? '#fff2c4' : '#c1ffe0';
           if (route.haltedBy) context.font = 'bold ' + Math.max(10, Math.round(11 * e.cameraZoom)) + 'px monospace';
           context.fillText(route.haltedBy ? 'STOP' : route.cost + ' PA', point.x - 12, point.y + (recoveryMarker ? 15 : 7));
@@ -968,6 +996,11 @@ export class TacticsVerticalRuntime {
             if (index === 0) context.moveTo(step.x, step.y); else context.lineTo(step.x, step.y);
           });
           context.stroke(); context.restore();
+        }
+        if (advancing) {
+          // A single large heading reads at phone scale. The cost remains in
+          // the confirmation control, away from the arrow and route.
+          drawTacticsGuard(context, point, forecast.direction, 1.4 * e.cameraZoom);
         }
         if (recoveryMarker) drawRecoveryMarker(context, point, surface, objectiveIds.has(surface.id), e.cameraZoom);
       }

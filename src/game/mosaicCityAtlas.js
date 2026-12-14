@@ -1,4 +1,4 @@
-import { getMosaicZoneAnchor, isMosaicSegmentClear } from './mosaicCityRuntime.js';
+import { getMosaicZoneAnchor, getMosaicNavigationObstacles, isMosaicPositionBlocked, isMosaicSegmentClear } from './mosaicCityRuntime.js';
 
 export const getUniverseHubId = universe => `universe-${String(universe || 'nexus').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus'}`;
 
@@ -108,16 +108,50 @@ export function getCityAtlas(district, progress, lang = 'fr', resident, exhibit)
   return { districtId: district.id, views, count, complete: views.length > 0 && count === views.length };
 }
 
-export function getCityAtlasIndex(districts, progress) {
+export function getCityAtlasIndex(districts, progress, lang = 'fr') {
   let total = 0, seen = 0;
   const entries = [];
   for (const district of Object.values(districts)) {
-    const atlas = getCityAtlas(district, progress);
+    const atlas = getCityAtlas(district, progress, lang);
+    if (!atlas.views.length) continue;
     total += atlas.views.length;
     seen += atlas.count;
-    if (atlas.count) entries.push({ district, count: atlas.count, size: atlas.views.length, complete: atlas.complete });
+    entries.push({ district, count: atlas.count, size: atlas.views.length, complete: atlas.complete,
+      // Keep undiscovered stories private. The live room owns the notes and coordinates.
+      views: atlas.views.map(({ id, number, title, seen }) => ({ id, number, title, seen })) });
   }
   return { total, seen, entries, complete: entries.filter(item => item.complete).length };
+}
+
+const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+// Filters narrow the visible list only. The denominator is shared with the Trace.
+export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
+  const term = searchable(query.trim());
+  return index.entries.filter(({ district, complete, count, views }) => {
+    if (filter === 'missing' && complete) return false;
+    if (filter === 'started' && (!count || complete)) return false;
+    if (filter === 'complete' && !complete) return false;
+    if (filter === 'new' && count) return false;
+    return !term || [district.label, district.universe, ...views.map(view => view.title)]
+      .some(value => value && searchable(value).includes(term));
+  }).sort((a, b) => Number(a.complete) - Number(b.complete)
+    || b.count * a.size - a.count * b.size
+    || Number(b.district.id === currentId) - Number(a.district.id === currentId));
+}
+
+// A restored position on top of a rose is not a recorded walking step. Select
+// a clear nearby point in that case, and leave all movement to the street solver.
+export function getCityVistaDestination(state, view) {
+  if (Math.hypot(view.x - state.player.x, view.y - state.player.y) > 1 || view.seen) {
+    return { x: view.x, y: view.y, vistaId: view.id };
+  }
+  const obstacles = getMosaicNavigationObstacles(state);
+  for (const [dx, dy] of [[0, 12], [12, 0], [0, -12], [-12, 0]]) {
+    const target = { x: view.x + dx, y: view.y + dy, vistaId: view.id };
+    if (!isMosaicPositionBlocked(target, obstacles) && isMosaicSegmentClear(view, target, obstacles)) return target;
+  }
+  return null;
 }
 
 // Derive the visible districts from the same unlocked universes as the city.
@@ -181,7 +215,7 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
     goal = request && resolveTarget(state, district, zones, request.type, request.id);
     if (!goal) {
       const point = state.destination;
-      goal = atlas.views.find(p => Math.hypot(point.x - p.x, point.y - p.y) < 5)
+      goal = atlas.views.find(p => p.id === point.vistaId || Math.hypot(point.x - p.x, point.y - p.y) < 5)
         || layout.sites.find(p => Math.hypot(point.x - p.x, point.y - p.y) < 5);
       goal = { ...point, title: goal?.title || goal?.[fr ? 'fr' : 'en'] || (fr ? 'Trajet en cours' : 'On the way') };
     }
@@ -221,5 +255,7 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
   const turn = kind === 'route' ? state.destinationRoute?.points?.[0] || goal : goal;
   const angle = Math.atan2(turn.y - state.player.y, turn.x - state.player.x);
   const sector = (8 + Math.round(angle * 4 / Math.PI)) % 8;
-  return { goal, kind, turn, angle, sector, nearby: Math.hypot(goal.x - state.player.x, goal.y - state.player.y) < 43 };
+  const vistaId = kind === 'route' ? request?.vistaId || state.destination.vistaId : null;
+  return { goal, kind, turn, angle, sector, vistaId, crossing: Boolean(request?.journeyTo),
+    nearby: Math.hypot(goal.x - state.player.x, goal.y - state.player.y) < 43 };
 }

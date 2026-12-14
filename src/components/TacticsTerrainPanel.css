@@ -42,10 +42,24 @@
 .tactics-inspector-fold { color: #97c1d6; font-size: 11px; white-space: nowrap; }
 .tactics-inspector-fold b { margin-left: 4px; color: var(--accent); font-size: 15px; }
 .tactics-inspector-order { display: flex; gap: 6px; padding: 6px; }
+.tactics-arrival { padding: 6px 6px 0; color: #b6d6e5; }
+.tactics-arrival label, .tactics-arrival-summary {
+  display: flex; align-items: center; gap: 6px; justify-content: space-between;
+}
+.tactics-arrival label > span { font-size: 12px; }
+.tactics-arrival select, .tactics-arrival-summary button {
+  min-width: 0; min-height: 44px; padding: 4px; background: #102e3a; color: #e4f5f7;
+  border: 1px solid #547a85; border-radius: 4px; font: inherit;
+}
+.tactics-arrival select { flex: 1; text-overflow: ellipsis; }
+.tactics-arrival[data-armed="true"] select { border-color: var(--accent); }
+.tactics-arrival-summary { margin-top: 5px; font-size: 12px; color: var(--accent); }
+.tactics-arrival-summary button { min-width: 60px; }
 .tactics-facing-control { min-width: 0; flex: 1.4; }
 .tactics-facing-control select { text-overflow: ellipsis; }
 .tactics-inspector .tactics-confirm-cell {
   flex: 1;
+  min-height: 44px;
   color: #07262a;
   font-weight: 750;
   background: var(--accent);
@@ -84,6 +98,28 @@
     bottom: auto;
     width: 100%;
   }
+  .tactics-arrival { display: flex; align-items: center; gap: 6px; }
+  .tactics-arrival label { min-width: 0; flex: 1; }
+  .tactics-arrival[data-armed="true"] label > span { display: none; }
+  .tactics-arrival-summary { margin: 0; }
+  .tactics-inspector[data-expanded="true"] .tactics-inspector-quick { position: static; }
+}
+@media (max-width: 760px) and (max-height: 710px) and (orientation: portrait) {
+  /* Keep the last row tappable between the order preview and the squad. */
+  .combat-mode-tactics .combat-hud-dock { gap: 4px; }
+  .combat-mode-tactics .combat-squad-strip button { min-height: 44px; padding: 3px; }
+  .combat-mode-tactics .combat-action-dock { padding: 3px; }
+  .combat-mode-tactics .combat-primary-actions > button { padding: 2px 4px; }
+  .tactics-inspector-quick:has(.tactics-arrival) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tactics-inspector-quick:has(.tactics-arrival) .tactics-inspector-toggle { grid-column: 1 / -1; }
+  .tactics-arrival { padding: 6px 0 6px 6px; flex-wrap: wrap; }
+  .tactics-arrival label > span { display: none; }
+  .tactics-arrival-summary span { display: none; }
+  .tactics-arrival-summary button { min-width: 44px; }
+  .tactics-arrival ~ .tactics-inspector-hint { display: none; }
 }
 @media (max-height: 535px) {
   .tactics-inspector-quick { position: static; }

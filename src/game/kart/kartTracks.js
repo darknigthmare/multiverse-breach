@@ -237,6 +237,9 @@ const makeCourse = (universe, heroes) => {
   const track = {
     id: getKartUniverseTrackId(universe), name, universe, sourceUniverses: [universe],
     family: 'universe', layoutKey, difficulty, laps: 3, roadWidth, offroadDrag: 0.9,
+    // The inside line of the grove's first switchback cuts across the apex.
+    // Place the decision on the exit rather than in that bend.
+    routeApproaches: layoutKey === 'grove' ? [{ segment: 5, along: 61 }] : undefined,
     tags: ['universe', theme, design ? 'authored-layout' : 'prototype', ...(peaceful ? ['scenic-rally'] : ['classic'])],
     sourceLocation, continuity: design?.continuity || expanded?.continuity || expanded?.canonProfile?.continuity || '',
     description: {

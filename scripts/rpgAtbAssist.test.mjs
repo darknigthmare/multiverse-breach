@@ -242,6 +242,55 @@ for (const charge of [65, 80]) test('cover commits once at ' + charge + ' ATB an
   assert.equal(e.cover.bind(e, context, [target]), null);
 });
 
+test('a player may switch guards before paying and the live guard alone funds the order', t => {
+  const e = battle(t, 'cpu');
+  const initial = e.getEnemyIntent().cover;
+  assert.ok(initial.next);
+  const first = e.resolveActor(initial.guardId, 'player');
+  const next = e.resolveActor(initial.next.id, 'player');
+  const target = e.resolveActor(initial.targetId, 'player');
+  next.atb = 44;
+  assert.ok(e.cover.cycle(e, initial));
+  const choice = e.getEnemyIntent().cover;
+  assert.equal(choice.guardId, initial.next.id);
+  assert.equal(choice.next.id, initial.guardId);
+  assert.equal(choice.remainingAtb, 9);
+  assert.equal(choice.percent, 65 + (target.universe === next.universe ? 10 : 0));
+  assert.equal(e.cover.protect(e, initial), false);
+  assert.deepEqual([first.atb, next.atb], [100, 44]);
+  assert.ok(e.cover.protect(e, choice));
+  assert.equal(e.cover.cycle(e, choice), false);
+  assert.equal(e.getEnemyIntent().cover.next, null);
+  assert.deepEqual([first.atb, next.atb], [100, 9]);
+});
+
+test('cycling never transfers a stale intent and each action clears the chosen partner', t => {
+  const e = battle(t, 'cpu');
+  const { cover } = e.getEnemyIntent();
+  const next = e.resolveActor(cover.next.id, 'player');
+  for (const flag of ['paused', 'autoBattle', 'gameOver']) {
+    e[flag] = true;
+    assert.equal(e.cover.cycle(e, cover), false);
+    e[flag] = false;
+  }
+  next.atb = 34;
+  assert.equal(e.getEnemyIntent().cover.next, null);
+  assert.equal(e.cover.cycle(e, cover), false);
+  next.atb = 80;
+  e.cancelActorActions(next);
+  assert.equal(e.cover.cycle(e, cover), false);
+  const current = e.getEnemyIntent().cover;
+  assert.ok(e.cover.cycle(e, current));
+  const choice = e.getEnemyIntent().cover;
+  assert.equal(choice.guardId, current.next.id);
+  e.cover.bind(e, { actor: e.resolveActor(current.actorId, 'enemy') }, []);
+  assert.equal(e.getEnemyIntent().cover.guardId, current.guardId);
+  assert.ok(e.cover.cycle(e, current));
+  e.clearPendingActions();
+  assert.equal(e.getEnemyIntent().cover.guardId, current.guardId);
+  assert.equal(next.atb, 80);
+});
+
 test('CPU impact uses cover after the item shield without spending a second ATB cost', t => {
   const damage = protect => {
     const e = battle(t, 'cpu');

@@ -1,7 +1,10 @@
 import { getRewardSignatureCodex, synchronizeSignatureText, withSignatureSearchText } from '../game/signatureCodex.js';
 import useModalDialog from './collection/useModalDialog.js';
 import SignatureCodexPanel from './SignatureCodexPanel.jsx';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { boosterProgress, filterBoosterCards, heroDrawRates } from '../game/boosterProgress.js';
+import { progressLabel } from '../game/progressRatio.js';
+import { BoosterGauge } from './BoosterProgress.jsx';
 import { createPortal } from 'react-dom';
 import { getRewardCatalogPage } from '../game/portalCatalogView';
 import { getBoosterFreeDrawRates } from '../game/portalBoosterEngine';
@@ -12,15 +15,22 @@ import { resolvePortalBoosterEditorialWave } from '../game/portalBoosterEditoria
 import PortalCatalogPager from './PortalCatalogPager.jsx';
 
 const localize = (value, lang) => typeof value === 'string' ? value : value?.[lang] || value?.fr || value?.en || '';
-const rateLabel = (rate, lang) => `${((Number(rate) || 0) * 100).toLocaleString(lang, { maximumFractionDigits: 4 })}% ${lang === 'fr' ? 'par slot libre' : 'per free slot'}`;
+const percentage = (rate, lang) => `${((Number(rate) || 0) * 100).toLocaleString(lang, { maximumFractionDigits: 4 })}%`;
+const rateLabel = (rate, lang) => `${percentage(rate, lang)} ${lang === 'fr' ? 'par slot libre' : 'per free slot'}`;
 
-export default function PortalBoosterDossier({ banner, candidates, lang, available, selected, duplicateStreak, pityLimit, isCandidateOwned, onSelect, onClose, kindLabels, kindOrder, rarities, Artwork, getRewardDetail }) {
+export default function PortalBoosterDossier({
+  banner, candidates, lang, available, selected, duplicateStreak, pityLimit,
+  isCandidateOwned, onSelect, onClose, kindLabels, kindOrder, rarities, Artwork, getRewardDetail,
+  initialMissingOnly = false, targetOffers = [], onPreviewOffer, hasFreeCredit = false
+}) {
+  const fr = lang === 'fr';
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const overlayRef = useRef(null);
   const overviewRef = useRef(null);
   const rewardsRef = useRef(null);
   useModalDialog({ overlayRef, dialogRef, initialFocusRef: closeRef, onClose });
+  const [view, setView] = useState(initialMissingOnly ? 'missing' : 'all');
   const [query, setQuery] = useState('');
   const [pageSize, setPageSize] = useState(12);
   const [kind, setKind] = useState('all');
@@ -33,19 +43,43 @@ export default function PortalBoosterDossier({ banner, candidates, lang, availab
     authoredUpdate: getOcBoosterContentUpdate(banner.id)
   }), [banner.id, banner.universe, candidates]);
   const featuredIds = useMemo(() => new Set(update?.featuredCardIds || update?.newCardIds || []), [update]);
+  const progress = useMemo(() => boosterProgress(candidates, isCandidateOwned), [candidates, isCandidateOwned]);
+  const heroRates = useMemo(() => heroDrawRates(candidates, progress.owned, duplicateStreak >= pityLimit),
+    [candidates, progress, duplicateStreak, pityLimit]);
+  const newHeroChance = useMemo(() => {
+    let chance = 0;
+    for (const [id, rate] of heroRates) if (!progress.owned.has(id)) chance += rate;
+    return chance;
+  }, [heroRates, progress]);
+  const target = targetOffers.find(offer => offer.banner.id === banner.id);
+  const targetId = target?.card.id;
   const orderedCandidates = useMemo(() => withSignatureSearchText(candidates).sort((a, b) => (
+    Number(b.id === targetId) - Number(a.id === targetId) ||
     Number(featuredIds.has(b.id)) - Number(featuredIds.has(a.id))
-  )), [candidates, featuredIds]);
-  const rewardPage = useMemo(() => getRewardCatalogPage(orderedCandidates, { query, kind, page, pageSize }), [orderedCandidates, query, kind, page, pageSize]);
-  const kindCounts = useMemo(() => candidates.reduce((counts, reward) => {
+  )), [candidates, featuredIds, targetId]);
+  const filtered = useMemo(() => filterBoosterCards(orderedCandidates, progress.owned, view),
+    [orderedCandidates, progress, view]);
+  const rewardPage = useMemo(() => getRewardCatalogPage(filtered, { query, kind, page, pageSize }),
+    [filtered, query, kind, page, pageSize]);
+  const kindCounts = useMemo(() => filtered.reduce((counts, reward) => {
     counts[reward.kind] = (counts[reward.kind] || 0) + 1;
     return counts;
-  }, {}), [candidates]);
+  }, {}), [filtered]);
   const art = getPortalBoosterPackArt(banner.id) || getPortalBoosterArt(banner.universe);
-  const ownedCount = candidates.filter(isCandidateOwned).length;
+  const ownedCount = progress.done;
   const focusSection = ref => {
     ref.current?.focus({ preventScroll: true });
     ref.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  useEffect(() => {
+    if (initialMissingOnly) focusSection(rewardsRef);
+  }, [initialMissingOnly]);
+  const showCards = (nextView, nextKind = 'all') => {
+    setView(nextView);
+    setQuery('');
+    setPage(0);
+    setKind(nextKind);
+    focusSection(rewardsRef);
   };
   const changePage = value => {
     setPage(value);
@@ -71,20 +105,38 @@ export default function PortalBoosterDossier({ banner, candidates, lang, availab
         <div className="booster-dossier-content" tabIndex={0} role="region" aria-label={lang === 'fr' ? 'Contenu du dossier du booster' : 'Booster dossier contents'}>
           <nav className="booster-dossier-sections" aria-label={lang === 'fr' ? 'Sections du dossier' : 'Dossier sections'}>
             <button type="button" className="btn-retro" onClick={() => focusSection(overviewRef)}>{lang === 'fr' ? 'GARANTIES ET SÉLECTION' : 'GUARANTEES AND SELECTION'}</button>
-            <button type="button" className="btn-retro" onClick={() => focusSection(rewardsRef)}>{lang === 'fr' ? 'TOUTES LES CARTES' : 'EVERY CARD'} ({candidates.length})</button>
+            <button type="button" className="btn-retro" onClick={() => showCards('all')}>{lang === 'fr' ? 'TOUTES LES CARTES' : 'EVERY CARD'} ({candidates.length})</button>
+            {progress.remaining > 0 && <button type="button" className="btn-retro" onClick={() => showCards('missing')}>
+              {fr ? 'CARTES MANQUANTES' : 'MISSING CARDS'} ({progress.remaining})
+            </button>}
           </nav>
           <section aria-labelledby="booster-dossier-overview-title" className="booster-dossier-overview">
             <h2 ref={overviewRef} tabIndex={-1} id="booster-dossier-overview-title">{localize(banner.label, lang)}</h2>
             <p className="booster-dossier-preview-note">{lang === 'fr' ? 'DOSSIER COMPLET · CONSULTATION SANS ACHAT' : 'COMPLETE DOSSIER · NO PURCHASE ON PREVIEW'}</p>
+            {target && <section className="booster-target" data-recruit-target={target.card.rewardId}>
+              <div className="booster-target-portrait"><Artwork reward={target.card} lang={lang} /></div>
+              <div>
+                <small>{fr ? 'JOURNAL · PERSONNAGE RECHERCHÉ' : 'JOURNAL · WANTED CHARACTER'}</small>
+                <strong>{localize(target.card.name, lang)}</strong>
+                <p>{fr ? 'Sur le tirage du personnage garanti' : 'On the guaranteed character draw'} · {percentage(target.rate, lang)}</p>
+                {!available && <p>{fr ? 'Cette offre est hors rotation.' : 'This offer is off rotation.'}</p>}
+              </div>
+              {targetOffers.filter(offer => offer !== target && offer.available).map(offer =>
+                <button className="btn-retro" type="button" key={offer.banner.id} onClick={() => onPreviewOffer(offer.banner.id)}>
+                  {fr ? 'Consulter' : 'Preview'} · {localize(offer.banner.label, lang)} · {percentage(offer.rate, lang)}
+                </button>)}
+            </section>}
+            <BoosterGauge progress={progress} lang={lang} />
             <div className="booster-dossier-intro">
             {art && <img src={art} alt={localize(banner.label, lang)} className="booster-dossier-art" />}
             <div>
               <p>{localize(banner.desc, lang)}</p>
-              <p>{localize(banner.meta, lang)}</p>
+              {!banner.candidatePool && <p>{localize(banner.meta, lang)}</p>}
               <div className="portal-focus-stats">
                 <span>{banner.universe}</span>
                 <span>{ownedCount}/{candidates.length} {lang === 'fr' ? 'cartes obtenues' : 'owned cards'}</span>
-                <span>{getBoosterPrice(banner)} {lang === 'fr' ? 'Fragments' : 'Shards'}</span>
+                <span>{hasFreeCredit ? (fr ? '1 crédit · 0 Fragments' : '1 credit · 0 Shards')
+                  : `${getBoosterPrice(banner)} ${fr ? 'Fragments' : 'Shards'}`}</span>
                 <span>{available ? (lang === 'fr' ? 'DISPONIBLE' : 'AVAILABLE') : (lang === 'fr' ? 'HORS ROTATION · APERÇU' : 'OFF ROTATION · PREVIEW')}</span>
               </div>
               {update && <p data-content-update={update.id}>
@@ -97,12 +149,27 @@ export default function PortalBoosterDossier({ banner, candidates, lang, availab
               <p>{lang === 'fr'
                 ? `GARANTIES : 5 cartes / 1 personnage / 1 Rare ou mieux${banner.guaranteeNonHeroRare ? ' hors personnage' : ''}.`
                 : `GUARANTEES: 5 cards / 1 character / 1 Rare or better${banner.guaranteeNonHeroRare ? ' non-character reward' : ''}.`}</p>
+              <p className="booster-new-hero-chance">{fr
+                ? `Personnage inédit sur le tirage garanti · ${percentage(newHeroChance, lang)}`
+                : `New character on the guaranteed draw · ${percentage(newHeroChance, lang)}`}</p>
               <p>{duplicateStreak >= pityLimit
                 ? (lang === 'fr' ? 'Compas Nexus actif : le personnage garanti cherche une signature absente.' : 'Nexus Compass active: the guaranteed character seeks a missing signature.')
                 : (lang === 'fr' ? `Compas Nexus dans ${pityLimit - duplicateStreak} écho(s) de personnage.` : `Nexus Compass in ${pityLimit - duplicateStreak} character echo(es).`)}</p>
               <small>{lang === 'fr' ? 'Aucune mission ni aucun mode ne se débloque par achat. Remboursement des échos plafonné à 70 % du prix payé.' : 'Purchases never unlock missions or modes. Echo refunds are capped at 70% of the paid price.'}</small>
             </div>
             </div>
+            <details className="booster-kind-breakdown">
+              <summary>{fr ? 'Progression par type de carte' : 'Progress by card type'}</summary>
+              <div>{kindOrder.filter(id => progress.kinds.has(id)).map(id => {
+                const group = progress.kinds.get(id);
+                const completed = group.done === group.total;
+                return <button type="button" key={id} onClick={() => showCards(completed ? 'owned' : 'missing', id)}>
+                  <span>{kindLabels[id]?.[lang] || id}</span>
+                  <strong>{group.done}/{group.total} · {progressLabel(group, lang)}</strong>
+                  <small>{completed ? (fr ? 'Voir les cartes obtenues' : 'View owned cards') : (fr ? 'Voir les manquantes' : 'View missing cards')}</small>
+                </button>;
+              })}</div>
+            </details>
             <footer className="booster-dossier-actions">
               <button type="button" className="btn-retro" onClick={onClose}>{lang === 'fr' ? 'RETOUR AU CATALOGUE' : 'BACK TO CATALOG'}</button>
               <button type="button" className="btn-retro" disabled={!available} onClick={() => onSelect(banner.id)} data-select-previewed-booster={banner.id}>
@@ -114,8 +181,14 @@ export default function PortalBoosterDossier({ banner, candidates, lang, availab
             <h3 ref={rewardsRef} tabIndex={-1} id="booster-dossier-rewards-title">{lang === 'fr' ? 'CATALOGUE COMPLET DES CARTES' : 'COMPLETE CARD CATALOG'} ({candidates.length})</h3>
             <div className="booster-dossier-filters">
               <input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder={lang === 'fr' ? 'Nom ou univers...' : 'Name or universe...'} aria-label={lang === 'fr' ? 'Rechercher dans toutes les cartes du booster' : 'Search every card in this booster'} />
+              <select value={view} aria-label={fr ? 'Possession des cartes' : 'Card ownership'}
+                onChange={event => { setView(event.target.value); setKind('all'); setPage(0); }}>
+                <option value="all">{fr ? 'Toutes les cartes' : 'All cards'} ({progress.total})</option>
+                <option value="missing">{fr ? 'Manquantes' : 'Missing'} ({progress.remaining})</option>
+                <option value="owned">{fr ? 'Obtenues' : 'Owned'} ({progress.done})</option>
+              </select>
               <select value={kind} onChange={event => { setKind(event.target.value); setPage(0); }} aria-label={lang === 'fr' ? 'Type de carte' : 'Card type'}>
-                <option value="all">{lang === 'fr' ? 'TOUS LES TYPES' : 'ALL TYPES'} ({candidates.length})</option>
+                <option value="all">{lang === 'fr' ? 'TOUS LES TYPES' : 'ALL TYPES'} ({filtered.length})</option>
                 {kindOrder.filter(id => kindCounts[id]).map(id => <option key={id} value={id}>{kindLabels[id]?.[lang] || id} ({kindCounts[id]})</option>)}
               </select>
             </div>
@@ -131,7 +204,8 @@ export default function PortalBoosterDossier({ banner, candidates, lang, availab
                 <p>{synchronizeSignatureText(getRewardDetail(reward, lang), getRewardSignatureCodex(reward))}</p>
                 {getRewardSignatureCodex(reward) && <SignatureCodexPanel codex={getRewardSignatureCodex(reward)} lang={lang} />}
                 <p style={{ color: reward.rarity.color }}>{localize(reward.rarity.label, lang)} · {rateLabel(rates.get(reward.id), lang)}</p>
-                <small>{isCandidateOwned(reward) ? (lang === 'fr' ? 'OBTENUE' : 'OWNED') : (lang === 'fr' ? 'À OBTENIR' : 'NOT OWNED')}{featuredIds.has(reward.id) ? (lang === 'fr' ? ' · SÉLECTION' : ' · FEATURED') : ''}</small>
+                {reward.kind === 'hero' && <p>{fr ? 'Tirage du personnage garanti' : 'Guaranteed character draw'} · {percentage(heroRates.get(reward.id), lang)}</p>}
+                <small>{progress.owned.has(reward.id) ? (lang === 'fr' ? 'OBTENUE' : 'OWNED') : (lang === 'fr' ? 'À OBTENIR' : 'NOT OWNED')}{featuredIds.has(reward.id) ? (lang === 'fr' ? ' · SÉLECTION' : ' · FEATURED') : ''}</small>
               </article>)}
             </div>
             {rewardPage.total === 0 && <p role="status">{lang === 'fr' ? 'Aucune carte ne correspond à ces filtres.' : 'No cards match these filters.'}</p>}

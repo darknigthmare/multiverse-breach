@@ -26,6 +26,29 @@ def traverse(page, args):
     canvas.focus()
     page.clock.run_for(80)
 
+    def open_map(target):
+        page.locator('.extinction-intel-button').click()
+        page.clock.run_for(120)
+        check(page.locator('[data-route-target]').get_attribute('data-route-target') == target, f'route to {target}')
+
+    def resume():
+        page.keyboard.press('Escape')
+        canvas.focus()
+        page.clock.run_for(64)
+
+    before = observe(page)
+    open_map('beacon-1')
+    for choice, target in [('aid', 'heal-1'), ('off', None), ('east', 'east')]:
+        button = page.locator(f'[data-guide="{choice}"]')
+        button.tap()
+        page.clock.run_for(96)
+        check(button.get_attribute('aria-pressed') == 'true', 'guide selection lost')
+        route = page.locator('[data-route-target]')
+        check(route.get_attribute('data-route-target') == target if target else not route.count(), choice)
+    check(observe(page) == before, 'route changes advanced the run')
+    page.screenshot(path=str(args.evidence / 'fps-guide-map.png'))
+    resume()
+
     def move(key, duration):
         page.keyboard.down(key)
         page.clock.run_for(duration)
@@ -34,6 +57,7 @@ def traverse(page, args):
         return observe(page)
 
     move('d', 315)
+    page.screenshot(path=str(args.evidence / 'fps-guide-takeoff.png'))
     page.keyboard.down('w')
     page.clock.run_for(250)
     takeoff = observe(page)
@@ -46,6 +70,9 @@ def traverse(page, args):
     canvas.focus()
     east = move('w', 265)
     check(east['clearedPads'] == ['east'], f'east rail: {east}')
+    open_map('west')
+    check(page.locator('[data-guide="east"]').is_disabled(), 'completed pad still pinnable')
+    resume()
     page.keyboard.press('j')
     move('s', 645)
     move('q', 635)
@@ -55,6 +82,9 @@ def traverse(page, args):
     bridge = move('w', 570)
     check(bridge['clearedPads'] == ['east', 'west', 'bridge'], f'bridge rail: {bridge}')
     check('3/3' in page.locator('[data-fps-jump]').inner_text(), 'missing circuit result')
+    open_map('beacon-1')
+    check(page.locator('[data-guide="mission"]').get_attribute('aria-pressed') == 'true', 'mission not restored')
+    resume()
     terrace = move('w', 475)
     check(18.7 < terrace['py'] < 19.3, f'walked through the terrace: {terrace}')
     page.locator('[data-fps-jump]').tap()

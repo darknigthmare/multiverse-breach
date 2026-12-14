@@ -32,7 +32,10 @@ export default function NexusTitle({ lang, editions, ownedHeroes, onOpenWardrobe
   const index = Math.max(0, editions.findIndex(edition => edition.key === key));
   const item = editions[index];
   const nav = useRef(null);
-  const close = () => setDialog(null);
+  const close = () => {
+    if (dialog === 'journal') progressSummary?.onDismissJournal?.();
+    setDialog(null);
+  };
   const changeEdition = useCallback(delta => {
     if (editions.length < 2) return;
     const next = editions[(index + editions.length + delta) % editions.length];

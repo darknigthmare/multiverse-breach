@@ -91,6 +91,26 @@
   border-color: var(--route-color); color: var(--route-color); box-shadow: inset 0 -3px var(--route-color);
 }
 .race-mode-shell .race-touch-controls button[data-route-choice]:active { color: #03121d; background: var(--route-color); }
+.kart-link-brief, .kart-link-result {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; min-width: 0;
+  padding: 10px 14px; margin-block: 0 12px; background: #051826e8;
+  border-left: 3px solid #57c8cd; color: #dbecf6; font: 14px/1.45 system-ui, sans-serif;
+}
+.kart-link-brief p { margin: 0; flex: 1 1 330px; }
+.kart-link-brief b { font-size: 17px; }
+.kart-link-brief [data-link], .kart-link-result [data-link], .kart-link-target { font-weight: 700; }
+.kart-link-result { margin-block: 0; justify-content: center; }
+.race-result-banner .kart-link-result strong { font: bold 15px/1.35 system-ui, sans-serif; }
+:is(.kart-link-brief, .kart-link-result, .kart-lap-bar) [data-link="boost"] { color: #65f6ff; }
+:is(.kart-link-brief, .kart-link-result, .kart-lap-bar) [data-link="shield"] { color: #ffcd70; }
+.race-mode-shell .race-touch-controls button[data-link] {
+  position: relative; outline: 2px solid var(--route-color); outline-offset: 1px;
+}
+.race-mode-shell .race-touch-controls button[data-link]::after {
+  content: ""; position: absolute; right: 2px; top: 2px; width: 9px; height: 9px;
+  background: linear-gradient(currentColor 0 0) center / 100% 3px no-repeat,
+    linear-gradient(currentColor 0 0) center / 3px 100% no-repeat;
+}
 .race-mode-shell .race-cache-card > strong { overflow-wrap: anywhere; }
 .kart-visual-status { position: absolute; left: 12px; bottom: 128px; z-index: 6; max-width: 260px; padding: 8px 12px; color: #ffe8bd; background: #211b13ed; font-size: 12px; }
 .race-mode-shell.race-world-3d .race-mode-canvas { position: absolute; inset: 0; background: transparent; box-shadow: none; object-fit: fill; }
@@ -180,6 +200,8 @@
 .kart-lap-track { flex: 1 1 80px; height: 5px; background: #405771; border-radius: 2px; overflow: hidden; }
 .kart-lap-track i { display: block; height: 100%; background: #73f8df; }
 .kart-lap-bar b { min-width: 4ch; color: #73f8df; }
+.kart-live-goal { color: #ffe4a3; font-weight: 700; }
+.kart-live-goal[data-failed="true"] { color: #ff9a87; }
 .race-mode-shell .race-hud-dock .race-touch-controls { background: transparent; border: none; padding: 0; }
 .race-mode-shell .race-touch-controls button.btn-retro { font-weight: 700; min-width: 48px; }
 @media (max-width: 860px), (max-height: 500px) {

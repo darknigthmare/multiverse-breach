@@ -84,28 +84,34 @@ export function tryTacticsTankGuard(engine, unit) {
 
 // A guard points at a direction. The adjacent cell is never a recipient or
 // destination, so a wall or another unit there does not invalidate the order.
-export function getTacticsGuardOptions(engine) {
-  const actor = engine.activeUnit;
-  if (engine.selectedAction !== 'defense' || !actor?.defense || engine.sourceScene
-    || engine.sourceTacticsWave16.owns(actor, 'defense') || getTacticsSupportProfile(actor, 'defense')) return null;
-  const profile = engine.getAttackProfile(actor, 'defense');
+export function getTacticsGuardOptions(engine, destination = null) {
+  const unit = engine.activeUnit;
+  if ((!destination && engine.selectedAction !== 'defense') || !unit?.defense || engine.sourceScene
+    || engine.sourceTacticsWave16.owns(unit, 'defense') || getTacticsSupportProfile(unit, 'defense')) return null;
+  const profile = engine.getAttackProfile(unit, 'defense');
   if (engine.verticalTerrain && (profile.effect !== 'guard' || profile.targetSide !== 'self')) return null;
-  const reduce = Math.max(0, Math.min(1, Number(profile.guardReduce ?? actor.defense.reduce ?? 0.4)));
+  const reduce = Math.max(0, Math.min(1, Number(profile.guardReduce ?? unit.defense.reduce ?? 0.4)));
   if (!(reduce > 0)) return null;
+  // Keep the skill bound to the real unit. Only the geometric origin changes.
+  const actor = destination ? { gridX: destination.x, gridY: destination.y, gridZ: destination.z } : unit;
   const choices = [];
   const add = (x, y, surfaceId) => {
     const dx = x - actor.gridX, dy = y - actor.gridY;
     if (Math.max(Math.abs(dx), Math.abs(dy)) > 1) return;
-    if (!dx && !dy && surfaceId !== actor.surfaceId) return;
+    if (!dx && !dy && (destination || surfaceId !== actor.surfaceId)) return;
     const direction = dx || dy ? { x: dx, y: dy } : getGridFacingVector(actor);
     choices.push({ x, y, surfaceId, guard: { direction, reduce } });
   };
   if (engine.verticalTerrain) {
     // A bridge and the floor beneath it represent the same heading. Show
     // exactly one arrow per direction on the layer nearest to the defender.
-    for (const stack of engine.terrain.byCell.values()) {
-      const nearest = stack.reduce((a, b) => Math.abs(a.z - actor.gridZ) <= Math.abs(b.z - actor.gridZ) ? a : b);
-      add(nearest.x, nearest.y, nearest.id);
+    for (let y = actor.gridY - 1; y <= actor.gridY + 1; y++) {
+      for (let x = actor.gridX - 1; x <= actor.gridX + 1; x++) {
+        const stack = getSurfacesAt(engine.terrain, x, y);
+        if (!stack.length) continue;
+        const nearest = stack.reduce((a, b) => Math.abs(a.z - actor.gridZ) <= Math.abs(b.z - actor.gridZ) ? a : b);
+        add(x, y, nearest.id);
+      }
     }
   } else {
     for (let y = actor.gridY - 1; y <= actor.gridY + 1; y++) {

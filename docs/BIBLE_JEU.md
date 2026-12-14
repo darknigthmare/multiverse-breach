@@ -223,3 +223,11 @@ Depuis **Journal de la Trace → Univers → Illustrations**, choisir un univers
 Le bouton **Série** parcourt les illustrations disponibles d’un même personnage, de CG01 à CG15, toutes familles confondues. Les flèches et le glissement horizontal changent d’image et permettent de revenir au début de la série. En zoom ou en comparaison, le glissement sert à examiner l’image. Échap ferme la visionneuse et rend le focus au bouton d’origine.
 
 Le [bilan du catalogue entier](cg/BILAN_APOGEE_2026-12-14.md) couvre aussi les autres univers. Ces taux de production restent indépendants des objectifs de campagne, du déblocage des images par un joueur et de la validation visuelle.
+
+## 20. Finir une collection et lire le terrain · 14 décembre 2026
+
+Dans **Journal de la Trace → Univers**, le filtre **Une recrue** repère les collections à un seul personnage de la fin. Pour les illustrations, une série entière peut dépendre de cette recrue. Chercher son nom, déplier la liste et ouvrir son dossier. Une exclusivité renvoie à la campagne. Une offre hors rotation reste consultable. Au retour, le Journal reprend la recherche et recalcule ce qui manque.
+
+L’atelier de l’Ancre permet de comparer sept éléments de style, de les essayer ensemble par univers puis d’appliquer ou d’annuler le choix. L’entrée, le K.O. et la victoire accompagnent aussi les combats de campagne en RPG, Tactique et Mêlée. Un univers mis en réserve suspend ses effets sans effacer le choix sauvegardé.
+
+Le [bilan du gameplay et des interfaces](development/BILAN_GAMEPLAY_2026-12-14.md) décrit les commandes de garde, les enchaînements de kart et les itinéraires d’Extinction et de la Cité. Les pourcentages portent sur les fonctions contrôlées. La progression personnelle dépend toujours de la sauvegarde.

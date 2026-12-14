@@ -107,6 +107,22 @@ def exercise(page, args, mode, label, lang, touch):
     page.locator('.extinction-intel-button').click()
     page.clock.run_for(160)
     check(plan.is_visible(), 'missing in-game map')
+    controls = plan.locator('[data-guide]')
+    check(controls.count() == 6, 'missing route or pad selection')
+    check(controls.evaluate_all('''buttons => buttons.every(button => {
+        const box = button.getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth;
+    })'''), 'small or horizontally clipped route target')
+    bridge = plan.locator('[data-guide="bridge"]')
+    if touch:
+        bridge.tap()
+    else:
+        bridge.focus()
+        page.keyboard.press('Enter')
+    page.clock.run_for(100)
+    check(bridge.get_attribute('aria-pressed') == 'true', 'jump route not selected')
+    check(plan.locator('[data-route-target="bridge"]').count() == 1, 'map did not follow guide')
+    check(observe(page) == crossed, 'changing the route consumed play time')
     page.screenshot(path=str(args.evidence / f'{mode}-map.png'))
     page.keyboard.press('e')
     page.clock.run_for(4200)

@@ -1,6 +1,51 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { progressRatio, progressLabel, traceProgress, traceCityProgress, worldCollections } from '../src/game/traceProgress.js';
+import { journalRecruitmentRoutes, matchJournalWorlds } from '../src/game/traceRecruitment.js';
+
+test('one-recruit filter counts a full illustration series as one missing recruit and preserves totals', () => {
+  const targets = [{ id: 'a', name: { fr: 'Élise', en: 'Elise' }, art: 15 }, { id: 'b', name: 'Grey', art: 0 }];
+  const group = { name: 'Test', targets, art: progressRatio(30, 45), heroes: progressRatio(1, 3) };
+  const locked = { ...group, name: 'Lock', art: progressRatio(29, 45), targets: [targets[0]] };
+  const complete = { ...group, name: 'Full', art: progressRatio(45, 45), targets: [] };
+  const all = [complete, locked, group];
+  assert.deepEqual(worldCollections(all, 'art', 'last'), { ordered: [group], progress: progressRatio(1, 3) });
+  assert.deepEqual(worldCollections(all, 'heroes', 'last').ordered, []);
+  assert.deepEqual(matchJournalWorlds([group], 'heroes', 'elISE', 'fr'), [group]);
+  assert.deepEqual(matchJournalWorlds([group], 'art', 'grey', 'en'), []);
+  assert.deepEqual(matchJournalWorlds([group], 'heroes', 'grey', 'en'), [group]);
+  assert.deepEqual(matchJournalWorlds(all, 'art', 'ful', 'fr'), [complete]);
+});
+
+test('journal recruitment respects ownership, campaign, reserve, disabled actors and multiverse access', () => {
+  const data = {
+    heroes: ['player_anchor', 'arca_bastion', 'other', 'story'].map(id =>
+      ({ id, universe: 'Nexus de Convergence', campaignExclusive: id === 'story' })).concat([
+      { id: 'tomas_grey', universe: 'Aevum Fracture' }, { id: 'elise_varenne', universe: 'Aevum Fracture' },
+      { id: 'blocked', universe: 'Aevum Fracture' }, { id: 'hidden', universe: 'Hidden' }
+    ]),
+    completedStages: [1, 2, 3, 4, 5], disabledHeroes: ['blocked'], unlockedHeroes: ['elise_varenne'], hiddenUniverses: ['Hidden']
+  };
+  assert.deepEqual([...journalRecruitmentRoutes(data)], [['arca_bastion', 'recruit'], ['story', 'story'], ['tomas_grey', 'recruit']]);
+  data.completedStages.push(6);
+  assert.equal(journalRecruitmentRoutes(data).get('other'), 'recruit');
+  data.hiddenUniverses.push('Aevum Fracture');
+  assert.deepEqual([...journalRecruitmentRoutes(data)], [['arca_bastion', 'recruit'], ['story', 'story']]);
+});
+
+test('every recruit in the full catalogue has a route even before the mixed booster unlocks', async t => {
+  const { HEROES_DB: heroes } = await import('../src/game/heroes.js');
+  const roster = heroes.filter(hero => hero.id !== 'player_anchor');
+  const routes = journalRecruitmentRoutes({
+    heroes, unlockedHeroes: [], hiddenUniverses: [], disabledHeroes: [], completedStages: []
+  });
+  assert.equal(routes.size, roster.length);
+  for (const hero of roster) {
+    assert.equal(routes.get(hero.id), hero.campaignExclusive ? 'story' : 'recruit', hero.id);
+  }
+  const exclusive = roster.filter(hero => hero.campaignExclusive).length;
+  t.diagnostic(`${routes.size} routes · ${routes.size - exclusive} dossiers · ${exclusive} campagne`);
+});
 
 test('the journal reserves 100% for completion and distinguishes missing and tiny totals', () => {
   for (const [done, total, fr, en] of [

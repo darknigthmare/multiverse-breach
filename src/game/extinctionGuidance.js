@@ -1,0 +1,156 @@
+import { getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
+import { EXTINCTION_DIRECTIVE_RANGE, getExtinctionActiveMarker, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
+import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
+
+const distance = (a, b) => Math.hypot(a.wx - b.wx, a.wy - b.wy);
+const origin = state => ({ wx: state.px, wy: state.py });
+const remainingPads = state => state.arena.boostPads.filter(pad => !state.clearedPads?.includes(pad.id));
+const aidCache = state => state.loot.find(item => item.id === state.guideCacheId && item.effect === 'heal' && !item.used);
+
+// Pins live only on this run. A cleared pin advances to the next uncleared
+// launch and hands guidance back to the mission once the circuit is complete.
+export function extinctionGuidanceChoice(state) {
+  const pin = state?.routeChoice;
+  if (!pin || pin === 'mission' || pin === 'off') return pin || 'mission';
+  if (pin === 'aid') return aidCache(state) ? 'aid' : 'mission';
+  const remaining = remainingPads(state);
+  return remaining.find(pad => pad.id === pin)?.id || remaining[0]?.id || 'mission';
+}
+
+export function selectExtinctionGuidance(state, choice) {
+  if (state?.phase !== 'running' || state.hp <= 0 || !state.arena) return false;
+  if (choice === 'aid') {
+    const start = origin(state);
+    const nearest = state.loot.filter(item => !item.used && item.effect === 'heal')
+      .sort((a, b) => distance(a, start) - distance(b, start))[0];
+    if (!nearest) return false;
+    state.guideCacheId = nearest.id;
+  } else if (choice !== 'mission' && choice !== 'off' && !remainingPads(state).some(pad => pad.id === choice)) return false;
+  state.routeChoice = choice;
+  return true;
+}
+
+export function extinctionPadName(id, lang) {
+  const names = lang === 'fr' ? { west: 'Ouest', east: 'Est', bridge: 'Pont' } : { west: 'West', east: 'East', bridge: 'Bridge' };
+  return names[id];
+}
+
+function missionTarget(state, fr) {
+  if (state.fieldOperation?.status === 'return' && state.fieldOperation.runId === state.runId) {
+    const exit = state.loot.find(item => !item.used && item.id === state.fieldOperation.markerId);
+    if (exit) return { point: exit, name: fr ? 'Sas de retour' : 'Return airlock' };
+  }
+  if (state.runMode === 'extraction') {
+    const beacon = state.loot.find(item => !item.used && item.type === 'beacon' && item.wave === state.wave);
+    if (beacon) return { point: beacon, name: beacon.label };
+  }
+  const marker = getExtinctionActiveMarker(state);
+  if (marker) {
+    const type = state.runMode === 'infestation' ? (fr ? 'Évent' : 'Vent') : 'Terminal';
+    return { point: marker, name: type + ' ' + marker.index };
+  }
+  return null;
+}
+
+function padLeg(state, pad, lang) {
+  const rail = state.arena.obstacles.find(box => box.id === pad.id);
+  const centre = pad.x + pad.w / 2;
+  const before = { wx: centre, wy: pad.y - 0.55 };
+  const landing = { wx: centre, wy: rail.y + rail.h + 0.65 };
+  const aligned = Math.abs(state.px - centre) < pad.w * 0.38 && state.py >= before.wy - 0.4 && state.py < pad.y + pad.h;
+  const launched = state.launchPad === pad.id;
+  const leg = launched || aligned ? [] : getExtinctionWalkingRoute(state, before);
+  if (!launched && !aligned && !leg.length) return null;
+  // Only a pad's last leg crosses a rail. The player still has to approach
+  // from the south and move north for the simulation to trigger the jump.
+  return { name: extinctionPadName(pad.id, lang), id: pad.id, circuit: true, reached: false,
+    points: [...leg, landing], color: '#70f8ff' };
+}
+
+export function getExtinctionGuidance(state, lang = state?.lang) {
+  if (state?.phase !== 'running' || state.hp <= 0 || !state.arena) return null;
+  const choice = extinctionGuidanceChoice(state);
+  if (choice === 'off') return null;
+  if (choice !== 'mission' && choice !== 'aid') return padLeg(state, state.arena.boostPads.find(pad => pad.id === choice), lang);
+  const start = origin(state);
+  const target = choice === 'aid'
+    ? { point: aidCache(state), name: lang === 'fr' ? 'Soins' : 'Aid' }
+    : missionTarget(state, lang === 'fr');
+  if (!target) return null;
+  const { point, name } = target;
+  const reached = distance(start, point) < EXTINCTION_DIRECTIVE_RANGE;
+  const points = reached ? [point] : getExtinctionWalkingRoute(state, point);
+  return points.length ? { name, id: point.id, circuit: false, reached, points, color: choice === 'aid' ? '#88ffa7' : '#ffe28a' } : null;
+}
+
+// Render before the wall pass, so cover occludes the ground projection and
+// contact alerts, hazard decals, actors and the HUD all retain priority.
+export function drawExtinctionGroundTrail(ctx, state, route, width, height) {
+  if (!route || route.reached) return;
+  const focal = extinctionFocalLength(width);
+  const jump = state.jumpHeight || 0;
+  let previous = origin(state);
+  ctx.save();
+  ctx.strokeStyle = '#091423';
+  ctx.fillStyle = route.color;
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = 'round';
+  for (const point of route.points) {
+    const length = distance(previous, point);
+    if (length < 0.01) continue;
+    const dx = (point.wx - previous.wx) / length, dy = (point.wy - previous.wy) / length;
+    for (let d = 0.35; d < length; d += 1.1) {
+      // Anchor marks to the destination to avoid sliding along with the camera.
+      const centre = { wx: point.wx - dx * d, wy: point.wy - dy * d };
+      const p = projectExtinctionPoint(centre, state);
+      if (p.camZ < 1 || Math.abs(p.aim) > 0.9 || !hasExtinctionSight(state, centre)) continue;
+      ctx.beginPath();
+      for (const [along, side] of [[-.17, -.23], [.01, 0], [-.17, .23], [-.01, .23], [.18, 0], [-.01, -.23]]) {
+        const c = projectExtinctionPoint({ wx: centre.wx + along * dx - side * dy, wy: centre.wy + along * dy + side * dx }, state);
+        ctx.lineTo(width / 2 + c.aim * focal, extinctionScreenY(c.camZ, 0, width, height, jump));
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    previous = point;
+  }
+  ctx.restore();
+}
+
+export function drawExtinctionRouteRadar(ctx, state, route, radar) {
+  if (!route) return;
+  const { x, y, radius } = radar;
+  const mark = getExtinctionRadarPoint(state, route.points[0], radius);
+  if (!mark) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = route.color;
+  ctx.fillStyle = route.color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (route.reached) {
+    ctx.arc(0, 0, radius - 4, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.moveTo(0, 0);
+    for (const point of route.points) {
+      const p = getExtinctionRadarPoint(state, point, radius);
+      ctx.lineTo(p.x, p.y);
+      if (p.clamped) break;
+    }
+    ctx.stroke();
+    ctx.rotate(Math.atan2(mark.y, mark.x));
+    ctx.beginPath();
+    ctx.moveTo(radius - 1, 0);
+    ctx.lineTo(radius - 11, -6);
+    ctx.lineTo(radius - 9, 0);
+    ctx.lineTo(radius - 11, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#071423';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}

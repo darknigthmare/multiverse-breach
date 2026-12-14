@@ -15,7 +15,9 @@ def run(browser, args, width, height, lang, mission):
     page.wait_for_timeout(500)
     page.evaluate("""() => {
       const e = window.__rpgAudit.engine;
-      e.enemyGlobalRecovery = 0;
+      // Keep the same forecast while capturing the two input states on slow CI.
+      // Release recovery below and wait for the real attack to consume the order.
+      e.enemyGlobalRecovery = 240;
       e.enemies.forEach(unit => { unit.cooldown = 999; unit.atb = 0; });
       e.heroes.forEach(h => { h.atb = 100; });
       const attacker = e.enemies.find(unit => {
@@ -29,6 +31,18 @@ def run(browser, args, width, height, lang, mission):
     }""")
     btn = page.locator('.rpg-interpose')
     expect(btn).to_be_enabled()
+    switch = page.locator('.rpg-guard-next')
+    expect(switch).to_be_enabled()
+    first, second = page.evaluate('() => [window.guardTest.guardId, window.guardTest.next.id]')
+    expect(btn).to_have_attribute('data-guard', first)
+    if width < 1000:
+        switch.tap()
+    else:
+        switch.press('Enter')
+    expect(btn).to_have_attribute('data-guard', second)
+    assert page.evaluate('window.__rpgAudit.engine.heroes.every(hero => hero.atb === 100)')
+    page.screenshot(path=str(args.output / f'rpg-guard-choice-{width}.png'))
+    expect(btn).to_have_attribute('data-guard', second)
     assert btn.evaluate("""el => {
       const box = el.getBoundingClientRect();
       return box.height >= 44 && el.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2));
@@ -38,14 +52,17 @@ def run(browser, args, width, height, lang, mission):
     else:
         btn.click()
     expect(btn).to_have_attribute('aria-pressed', 'true')
+    expect(switch).to_have_count(0)
     expect(page.locator('[data-threat=guarded]')).to_have_count(1)
     state = page.evaluate("""() => {
       const e = window.__rpgAudit.engine;
-      const guard = e.resolveActor(window.guardTest.guardId, 'player');
+      const guard = e.resolveActor(window.guardTest.next.id, 'player');
+      if (e.resolveActor(window.guardTest.guardId, 'player').atb !== 100) throw Error('Wrong guard charged');
       return [guard.name,guard.atb, e.getEnemyIntent().cover.percent];
     }""")
     assert 65 <= state[1] < 85 and state[2] >= 65, state
     page.screenshot(path=str(args.output / f'rpg-cover-{width}.png'))
+    page.evaluate('window.__rpgAudit.engine.enemyGlobalRecovery = 0')
     page.wait_for_function('!window.__rpgAudit.engine.getEnemyIntent()?.cover?.active')
     assert not errors, errors
     print(mission, width, state, 'OK', flush=True)

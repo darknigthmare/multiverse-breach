@@ -28,10 +28,20 @@ const leon = HEROES_DB.find(h => h.id === 'leon' && h.universe === 'Resident Evi
 const alien = poolFor('Alien');
 const pending = drawWardrobeBoosterBonus({ pool: alien, rng: () => 0 });
 
-test('all registered costume entitlements including R13 have stable unique ids; no effects/research included', () => {
-  assert.equal(all.length, 19895+(OFFICIAL_COSTUMES_R10.length+OFFICIAL_COSTUMES_R11.length)+OFFICIAL_COSTUMES_R12.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R13.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R14.reduce((n,c)=>n+c.actorIds.length,0)); assert.equal(new Set(all.map(x => x.id)).size, all.length);
-  assert.equal(new Set(all.map(x => x.actorKey)).size, 4936);
-  assert.equal(all.filter(x => x.origin === 'OFFICIAL').length, 91+(OFFICIAL_COSTUMES_R10.length+OFFICIAL_COSTUMES_R11.length)+OFFICIAL_COSTUMES_R12.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R13.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R14.reduce((n,c)=>n+c.actorIds.length,0));
+test('R14 catalogue and the four W17 kitten entitlements preserve all earlier bindings', () => {
+  const kitten = all.filter(entry => entry.universe === 'Tail Concerto' && entry.actorId === 'tail_concerto_red_vest_kitten');
+  assert.deepEqual(kitten.map(entry => entry.id.split(':').at(-1)).sort(), [
+    'original-commando', 'original-convergence', 'original-expedition', 'original-nocturne'
+  ]);
+  assert.ok(kitten.every(entry => entry.origin === 'ORIGINAL' && entry.actorKind === 'enemy'));
+  const r14 = all.filter(entry => !kitten.includes(entry));
+  const laterOfficials = [OFFICIAL_COSTUMES_R10, OFFICIAL_COSTUMES_R11, OFFICIAL_COSTUMES_R12,
+    OFFICIAL_COSTUMES_R13, OFFICIAL_COSTUMES_R14].flat().reduce((n, item) => n + item.actorIds.length, 0);
+  assert.equal(r14.length, 19895 + laterOfficials);
+  assert.equal(new Set(r14.map(entry => entry.actorKey)).size, 4936);
+  assert.equal(new Set(all.map(entry => entry.actorKey)).size, 4937);
+  assert.equal(all.filter(entry => entry.origin === 'OFFICIAL').length, 91 + laterOfficials);
+  assert.equal(new Set(all.map(entry => entry.id)).size, all.length);
   assert.ok(all.every(x => !x.id.includes(':research-') && x.nature !== 'procedural-effect'));
 });
 test('all entries have a permanent route without unlocking campaign actors', () => {

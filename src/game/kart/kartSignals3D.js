@@ -17,6 +17,14 @@ export function addTimingGate(mesh) {
 
 export const KART_CHOICE_COLOR = Object.freeze({ boost: '#45ecff', shield: '#ffbb39' });
 
+// The same + as the lane sign. A dark diamond keeps it legible on snow.
+export function addLinkLight(mesh) {
+  addQuad(mesh, [-10, 0, 0], [0, 0, 10], [10, 0, 0], [0, 0, -10], '#102039');
+  for (const [x, z] of [[6.5, 1.65], [1.65, 6.5]]) {
+    addQuad(mesh, [-x, 0.1, -z], [-x, 0.1, z], [x, 0.1, z], [x, 0.1, -z], '#ffffff');
+  }
+}
+
 // The footprint at ground level spans exactly [-r,+r] across the segment.
 // The hovering badge is independent so its pulse cannot move the crossing.
 export function addRouteSignal(mesh, kind, floor) {

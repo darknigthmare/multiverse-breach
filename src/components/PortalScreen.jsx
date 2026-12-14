@@ -23,9 +23,12 @@ import { paginateCatalog } from '../game/catalogPagination.js';
 import PortalCatalogPager from './PortalCatalogPager.jsx';
 import { getPersonalPortalRotation, ROTATION_REROLL_GOLD_COST } from '../game/portalRotationReroll';
 import PortalBoosterDossier from './PortalBoosterDossier';
+import { BoosterGauge, BoosterProgress } from './BoosterProgress.jsx';
+import { boosterProgress, orderBoosterGroups, recruitmentOffers, regulatedPackCards } from '../game/boosterProgress.js';
 import { getOcBoosterContentUpdate } from '../game/ocBoosterContentUpdates';
 import { resolvePortalBoosterEditorialWave } from '../game/portalBoosterEditorialWaves';
 import { getUniverseUnlockables, getUnlockableById } from '../game/universeUnlockables';
+import { activeAnchorVisual } from '../game/anchorWorkshop.js';
 import {
   OPENAI_COSMETIC_VISUALS,
   getCosmeticAtlasPreviewStyle,
@@ -67,6 +70,8 @@ const CORE_EPIC_IDS = new Set(['marcus', 'ripley', 'freeman', 'snake', 'solbadgu
 const NEXUS_UNIVERSE = 'Nexus de Convergence';
 const PITY_LIMIT = 6;
 const EMPTY_REWARD_ID_SET = new Set();
+const EMPTY_ENTRIES = Object.freeze([]);
+const EMPTY_STATE = Object.freeze({});
 // P2 starts with two reviewed visual pilots. Other universes remain visibly
 // marked DRAFT until their reference dossiers and palettes are approved.
 const CARD_PILOT_PALETTES = Object.freeze({
@@ -404,7 +409,7 @@ const makeBoosterCandidates = ({
   disabledGearIds
 }) => {
   if (Array.isArray(banner.candidatePool) && banner.candidatePool.length > 0) {
-    const candidates = banner.candidatePool.map(candidate => {
+    const candidates = regulatedPackCards(banner, visibleHeroes, disabledGearIds).map(candidate => {
       const entity = candidate.data;
       const rarity = PORTAL_RARITIES[candidate.rarityId] || PORTAL_RARITIES.common;
       const hero = candidate.kind === 'hero'
@@ -753,21 +758,27 @@ export default function PortalScreen({
   setBreachShards,
   portalStats,
   setPortalStats,
-  portalCollection = {},
+  portalCollection = EMPTY_STATE,
   setPortalCollection,
   unlockedHeroes,
   setUnlockedHeroes,
-  inventory = [],
+  inventory = EMPTY_ENTRIES,
   setInventory,
-  hiddenUniverses = [],
-  disabledAssets = {},
-  completedStages = [],
+  hiddenUniverses = EMPTY_ENTRIES,
+  disabledAssets = EMPTY_STATE,
+  completedStages = EMPTY_ENTRIES,
+  initialHeroId = null,
   collectionOnly = false,
   onOpenAnchorProfile,
   onBack
 }) {
   const [activeBanner, setActiveBanner] = useState(DEFAULT_OC_BOOSTER_ID);
   const [packQuery, setPackQuery] = useState('');
+  const [packView, setPackView] = useState('all');
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const journalTargetOpened = useRef(false);
+  const catalogTrigger = useRef(null);
   const [showAllPacks, setShowAllPacks] = useState(false);
   const [openPackGroups, setOpenPackGroups] = useState({ original: true, franchise: false });
   const [packPages, setPackPages] = useState({});
@@ -1108,6 +1119,8 @@ export default function PortalScreen({
 
   useEffect(() => {
     if (visibleBannerIds.split('|').includes(activeBanner)) return;
+    // A rotating pack already paid for remains readable to the last reveal.
+    if (openingPhase !== 'sealed' && catalogPortalBanners.some(pack => pack.id === activeBanner)) return;
     clearOpeningTimers();
     openingGuardRef.current = false;
     setActiveBanner(DEFAULT_OC_BOOSTER_ID);
@@ -1115,11 +1128,12 @@ export default function PortalScreen({
     setBoosterRewards([]);
     setWardrobeBonus(null);
     setRevealedCards([]);
-  }, [activeBanner, visibleBannerIds]);
+  }, [activeBanner, visibleBannerIds, openingPhase, catalogPortalBanners]);
 
   const activeBannerData = useMemo(
-    () => availablePortalBanners.find(item => item.id === activeBanner) || defaultOcBanner,
-    [activeBanner, availablePortalBanners, defaultOcBanner]
+    () => (openingPhase === 'sealed' ? availablePortalBanners : catalogPortalBanners)
+      .find(item => item.id === activeBanner) || defaultOcBanner,
+    [activeBanner, availablePortalBanners, catalogPortalBanners, defaultOcBanner, openingPhase]
   );
   const activeBannerHeroes = visibleHeroes.filter(hero => activeBannerData.match(hero));
   const activeOwnedCount = activeBannerHeroes.filter(hero => unlockedHeroes.includes(hero.id)).length;
@@ -1131,27 +1145,77 @@ export default function PortalScreen({
   const activeBoosterArt = getPortalBoosterPackArt(activeBannerData.id)
     || getPortalBoosterArt(activeBannerData.universe);
   const activeBoosterPrice = getBoosterPrice(activeBannerData);
-  const activeCardSet = cardSetCatalog.definitions.find(
-    setDefinition => setDefinition.universe === activeBannerData.universe
-  ) || null;
-  const activeFreeBoosterCredits = activeBannerData.id === 'multi' || !activeCardSet
-    ? 0
-    : Math.max(0, Number(portalCollection.freeBoosterCredits?.[activeCardSet.id]) || 0);
+  const cardSets = useMemo(() => new Map(cardSetCatalog.definitions.map(set => [set.universe, set])), [cardSetCatalog]);
+  const activeCardSet = cardSets.get(activeBannerData.universe);
+  const freeCredits = banner => {
+    const set = cardSets.get(banner.universe);
+    return banner.id === 'multi' || !set ? 0
+      : Math.max(0, Number(portalCollection.freeBoosterCredits?.[set.id]) || 0);
+  };
+  const activeFreeBoosterCredits = freeCredits(activeBannerData);
   const boosterVisual = activeBoosterArt
     || activeBackdrop
     || '/backgrounds/multiverse-breach-title-arca-v1.png';
   const duplicateStreak = portalStats?.duplicateStreak || 0;
   const pityReady = duplicateStreak >= PITY_LIMIT;
+  const isCandidateOwned = useCallback((candidate) => {
+    const cardDefinition = cardDefinitionByReward.get(getCardRewardKey(candidate));
+    if ((portalCollection.cards?.[cardDefinition?.id]?.copies || 0) > 0) return true;
+    if (ambiguousLegacyRewardKeys.has(getLegacyRewardKey(candidate))) return false;
+    if (candidate.kind === 'hero') return unlockedHeroes.includes(candidate.rewardId);
+    if (['equipment', 'event', 'skin'].includes(candidate.kind)) {
+      return inventory.includes(candidate.rewardId);
+    }
+    if (candidate.kind === 'archive') {
+      return (portalCollection.archives || []).some(item => item.id === candidate.rewardId);
+    }
+    if (candidate.kind === 'hud') {
+      return (portalCollection.hudThemes || []).some(item => item.id === candidate.rewardId);
+    }
+    const collectionKey = PORTAL_COLLECTION_ID_KEYS[candidate.kind];
+    if (collectionKey) {
+      return (portalCollection[collectionKey] || []).includes(candidate.rewardId);
+    }
+    return false;
+  }, [cardDefinitionByReward, portalCollection, ambiguousLegacyRewardKeys, unlockedHeroes, inventory]);
+
+  const getPool = useCallback(banner => makeBoosterCandidates({
+    banner, visibleHeroes, disabledGearIds: disabledGearSet
+  }), [visibleHeroes, disabledGearSet]);
+
+  const targetOffers = useMemo(() => {
+    if (!initialHeroId || collectionOnly || unlockedHeroes.includes(initialHeroId)) return [];
+    const hero = visibleHeroes.find(entry => entry.id === initialHeroId);
+    if (!hero) return [];
+    return recruitmentOffers(initialHeroId, catalogPortalBanners.filter(pack => pack.match(hero)),
+      availableBannerIds, getPool, isCandidateOwned, pityReady);
+  }, [initialHeroId, collectionOnly, unlockedHeroes, visibleHeroes, catalogPortalBanners,
+    availableBannerIds, getPool, isCandidateOwned, pityReady]);
+  useEffect(() => {
+    if (!targetOffers.length || journalTargetOpened.current) return;
+    journalTargetOpened.current = true;
+    catalogTrigger.current?.focus({ preventScroll: true });
+    setDossierBannerId(targetOffers[0].banner.id);
+  }, [targetOffers]);
+
+  // Index only while browsing. Search, pagination and the countdown reuse it.
+  const packProgress = useMemo(() => {
+    const index = new Map();
+    if (catalogOpen) for (const pack of catalogPortalBanners) {
+      index.set(pack.id, boosterProgress(getPool(pack), isCandidateOwned));
+    }
+    return index;
+  }, [catalogOpen, catalogPortalBanners, getPool, isCandidateOwned]);
   const normalizedPackQuery = normalizePackSearch(packQuery.trim());
   const browsedPortalBanners = showAllPacks || normalizedPackQuery
     ? catalogPortalBanners
     : availablePortalBanners;
-  const catalogGroups = useMemo(() => buildBoosterCatalogGroups({
+  const catalogGroups = useMemo(() => orderBoosterGroups(buildBoosterCatalogGroups({
     banners: browsedPortalBanners,
     heroes: visibleHeroes,
     originalUniverses: ORIGINAL_BOOSTER_UNIVERSES,
     query: packQuery
-  }), [browsedPortalBanners, packQuery, visibleHeroes]);
+  }), packProgress, packView), [browsedPortalBanners, packQuery, visibleHeroes, packProgress, packView]);
   const filteredPortalBanners = catalogGroups.flatMap(group => group.banners);
   const changePackPage = (groupId, page) => {
     setPackPages(previous => ({ ...previous, [groupId]: page }));
@@ -1162,24 +1226,18 @@ export default function PortalScreen({
     });
   };
   const dossierBanner = useMemo(() => catalogPortalBanners.find(banner => banner.id === dossierBannerId) || null, [catalogPortalBanners, dossierBannerId]);
-  const dossierCandidates = useMemo(() => dossierBanner ? makeBoosterCandidates({
-    banner: dossierBanner,
-    visibleHeroes,
-    disabledGearIds: disabledGearSet
-  }) : [], [dossierBanner, visibleHeroes, disabledGearSet]);
-  const closeDossier = useCallback(() => setDossierBannerId(null), []);
+  const dossierCandidates = useMemo(() => dossierBanner ? getPool(dossierBanner) : [], [dossierBanner, getPool]);
+  const closeDossier = useCallback(() => {
+    setDossierBannerId(null);
+    setMissingOnly(false);
+  }, []);
   const rotationCountdown = formatRotationCountdown(
     rotationSchedule.nextRotationAt - rotationNow,
     lang
   );
-  const activeRewardCandidates = useMemo(
-    () => makeBoosterCandidates({
-      banner: activeBannerData,
-      visibleHeroes,
-      disabledGearIds: disabledGearSet
-    }),
-    [activeBannerData, visibleHeroes, disabledGearSet]
-  );
+  const activeRewardCandidates = useMemo(() => getPool(activeBannerData), [activeBannerData, getPool]);
+  const activeProgress = useMemo(() => boosterProgress(activeRewardCandidates, isCandidateOwned),
+    [activeRewardCandidates, isCandidateOwned]);
   const activeWardrobePool = useMemo(() => getWardrobeBoosterPool({
     banner: activeBannerData,
     visibleUniverses: [...new Set(visibleHeroes.map(hero => hero.universe))],
@@ -1202,7 +1260,7 @@ export default function PortalScreen({
   const cardsVisible = ['revealing', 'complete'].includes(openingPhase);
   const canOpenBooster = openingPhase === 'sealed'
     && (activeFreeBoosterCredits > 0 || breachShards >= activeBoosterPrice)
-    && activeRewardCandidates.length > 0;
+    && activeProgress.kinds.has('hero');
   const revealedCount = revealedCards.length;
   const rawBoosterRefund = boosterRewards.reduce(
     (total, reward) => total + (reward.rawShardsReturned || 0),
@@ -1231,27 +1289,6 @@ export default function PortalScreen({
     (total, definition) => total + Number((portalCollection.cards?.[definition.id]?.copies || 0) > 0),
     0
   );
-
-  const isCandidateOwned = (candidate) => {
-    const cardDefinition = cardDefinitionByReward.get(getCardRewardKey(candidate));
-    if ((portalCollection.cards?.[cardDefinition?.id]?.copies || 0) > 0) return true;
-    if (ambiguousLegacyRewardKeys.has(getLegacyRewardKey(candidate))) return false;
-    if (candidate.kind === 'hero') return unlockedHeroes.includes(candidate.rewardId);
-    if (['equipment', 'event', 'skin'].includes(candidate.kind)) {
-      return inventory.includes(candidate.rewardId);
-    }
-    if (candidate.kind === 'archive') {
-      return (portalCollection.archives || []).some(item => item.id === candidate.rewardId);
-    }
-    if (candidate.kind === 'hud') {
-      return (portalCollection.hudThemes || []).some(item => item.id === candidate.rewardId);
-    }
-    const collectionKey = PORTAL_COLLECTION_ID_KEYS[candidate.kind];
-    if (collectionKey) {
-      return (portalCollection[collectionKey] || []).includes(candidate.rewardId);
-    }
-    return false;
-  };
 
   const applyBoosterTransaction = (rewards, pricePaid, freeCreditSetId = null, outfitBonus = null) => {
     const obtainedAt = new Date().toISOString();
@@ -1412,13 +1449,15 @@ export default function PortalScreen({
 
   const handleOpenBooster = () => {
     if (!canOpenBooster || openingGuardRef.current) return;
+    if (activeBannerData.scope === 'universe' && Math.floor(Date.now() / BOOSTER_ROTATION_WINDOW_MS) !== rotationCycle) {
+      setRotationNow(Date.now());
+      return;
+    }
     openingGuardRef.current = true;
     completionScheduledRef.current = false;
     clearOpeningTimers();
 
-    const ownedCandidateIds = activeRewardCandidates
-      .filter(isCandidateOwned)
-      .map(candidate => candidate.id);
+    const ownedCandidateIds = activeProgress.owned;
     const freeCreditSetId = activeFreeBoosterCredits > 0 ? activeCardSet?.id : null;
     const pricePaid = freeCreditSetId ? 0 : activeBoosterPrice;
     const rewards = capDuplicateRefunds(
@@ -1441,6 +1480,11 @@ export default function PortalScreen({
     }));
     // Bonus does not enter the five-card pool, pity, refunds or album milestone economy.
     const outfitBonus = drawWardrobeBoosterBonus({ pool: activeWardrobePool, inventory });
+    const echoes = rewards.filter(card => card.wasDuplicate).length;
+    setReceipt({
+      before: activeProgress, newCards: rewards.length - echoes, echoes,
+      cost: pricePaid - rewards.reduce((sum, reward) => sum + reward.shardsReturned, 0)
+    });
     setWardrobeBonus(outfitBonus);
     setBoosterRewards(rewardsWithCards);
     setRevealedCards([]);
@@ -1474,6 +1518,7 @@ export default function PortalScreen({
     setWardrobeBonus(null);
     setRevealedCards([]);
     setBoosterRefund(0);
+    setReceipt(null);
   };
 
   const revealCard = (cardIndex) => {
@@ -1569,12 +1614,9 @@ export default function PortalScreen({
     'persistence-failed': { fr: 'Sauvegarde non confirmée. Réessaie cette confirmation sans créer une nouvelle demande.', en: 'Save not confirmed. Retry this confirmation without creating another request.' }
   };
 
-  const equippedCustomCosmetics = Object.fromEntries(
-    CUSTOM_COSMETIC_KINDS.map(kind => [
-      kind,
-      getUnlockableById(kind, portalCollection.customLoadout?.[kind])
-    ])
-  );
+  const equippedCustomCosmetics = {
+    portalEffect: activeAnchorVisual(portalCollection, 'portalEffect', hiddenUniverses)
+  };
   const equippedPortalAtlas = equippedCustomCosmetics.portalEffect?.visual;
   const equippedPortalRows = Math.max(1, Number(equippedPortalAtlas?.rows) || 1);
   const equippedPortalRow = Math.max(
@@ -1757,9 +1799,9 @@ export default function PortalScreen({
             ? (lang === 'fr' ? 'La decoupe doit se terminer avant le retour au hub.' : 'The cut must finish before returning to the hub.')
             : (lang === 'fr' ? 'Retourne au hub. Les cartes deja obtenues sont sauvegardees.' : 'Return to the hub. Obtained cards are saved.')}
         >
-          {getTranslation(lang, 'backToHub')}
+          {initialHeroId ? (lang === 'fr' ? 'Retour au Journal' : 'Back to Journal') : getTranslation(lang, 'backToHub')}
         </button>
-        <button type="button" className="btn-retro" disabled={openingLocked} aria-haspopup="dialog" data-open-booster-catalog="true" onClick={() => setCatalogOpen(true)}>
+        <button type="button" className="btn-retro" disabled={openingLocked} ref={catalogTrigger} aria-haspopup="dialog" data-open-booster-catalog="true" onClick={() => setCatalogOpen(true)}>
           {lang === 'fr' ? 'CHOISIR UN BOOSTER' : 'CHOOSE A BOOSTER'}
         </button>
         <button
@@ -1849,6 +1891,19 @@ export default function PortalScreen({
               <option value="all">{lang === 'fr' ? 'Tous les boosters' : 'All boosters'}</option>
             </select>
           </label>
+          <label>
+            <span>Collection</span>
+            <select value={packView} onChange={event => {
+              setPackView(event.target.value);
+              setPackPages({});
+              setOpenPackGroups({ original: true, franchise: true });
+            }}>
+              <option value="all">{lang === 'fr' ? 'Toutes les offres' : 'All offers'}</option>
+              <option value="closest">{lang === 'fr' ? 'À terminer · plus avancées en tête' : 'Incomplete · closest first'}</option>
+              <option value="recruit">{lang === 'fr' ? 'Personnages à recruter' : 'Characters to recruit'}</option>
+              <option value="complete">{lang === 'fr' ? 'Séries complètes' : 'Completed sets'}</option>
+            </select>
+          </label>
           <p id="booster-catalog-search-scope">{lang === 'fr'
             ? 'La recherche parcourt tous les boosters. Les offres hors rotation restent consultables, sans achat.'
             : 'Search covers every booster. Off-rotation offers remain available to preview, without buying.'}</p>
@@ -1919,8 +1974,8 @@ export default function PortalScreen({
             {groupPage.total > 0 && pager('top')}
             <div className="booster-catalog-grid" id={`booster-catalog-grid-${group.id}`}>
           {groupPage.items.map(banner => {
-            const bannerHeroes = visibleHeroes.filter(hero => banner.match(hero));
-            const owned = bannerHeroes.filter(hero => unlockedHeroes.includes(hero.id)).length;
+            const progress = packProgress.get(banner.id);
+            const heroes = progress.kinds.get('hero');
             const isActive = activeBannerData.id === banner.id;
             const isAvailable = availableBannerIds.has(banner.id);
             const isPermanent = banner.scope === 'core';
@@ -1961,7 +2016,9 @@ export default function PortalScreen({
                 <span className="portal-booster-title">{banner.label[lang]}</span>
                 <span className="portal-booster-desc">{banner.desc[lang]}</span>
                 <span className="portal-booster-meta">
-                  {owned}/{bannerHeroes.length} - {packScope} - {packPrice} {lang === 'fr' ? 'Fragments' : 'Shards'}
+                  {heroes && <>{heroes.done}/{heroes.total} {lang === 'fr' ? 'persos' : 'characters'} · </>}
+                  {packScope} · {freeCredits(banner) > 0 ? (lang === 'fr' ? '1 crédit' : '1 credit')
+                    : `${packPrice} ${lang === 'fr' ? 'Fragments' : 'Shards'}`}
                 </span>
                 <span className={`portal-booster-art-badge ${isPermanent ? 'permanent' : isAvailable ? 'active' : 'inactive'}`}>
                   {isPermanent
@@ -1972,6 +2029,7 @@ export default function PortalScreen({
                       ? (lang === 'fr' ? 'ROTATION ACTIVE' : 'ACTIVE ROTATION')
                       : (lang === 'fr' ? 'HORS ROTATION' : 'OFF ROTATION')}
                 </span>
+                <BoosterGauge progress={progress} lang={lang} />
                 <span className="portal-booster-preview-label">{lang === 'fr' ? 'CONSULTER LE DOSSIER' : 'VIEW DOSSIER'}</span>
               </button>
             );
@@ -1998,7 +2056,15 @@ export default function PortalScreen({
             {activeBannerData.mode} / {activeBannerData.universe}
           </div>
           <h2>{activeBannerData.label[lang]}</h2>
-          <p>{activeBannerData.meta[lang]}</p>
+          {(openingPhase === 'sealed' || openingPhase === 'complete') && (
+            <BoosterProgress progress={activeProgress} lang={lang}
+              receipt={openingPhase === 'complete' ? receipt : null}
+              onMissing={() => { setMissingOnly(true); setDossierBannerId(activeBannerData.id); }} />
+          )}
+          {openingPhase === 'sealed' && !activeProgress.kinds.has('hero') && <p role="status">{lang === 'fr'
+            ? 'Aucun personnage éligible. Choisis une autre offre ou vérifie la régulation.'
+            : 'No eligible character. Pick another offer or check regulation.'}</p>}
+          {!activeBannerData.candidatePool && <p>{activeBannerData.meta[lang]}</p>}
           <details className="portal-booster-information">
           <summary>{lang === 'fr' ? 'Contenu, probabilités et progression' : 'Contents, odds and progression'}</summary>
           {activeContentUpdate && (
@@ -2077,9 +2143,9 @@ export default function PortalScreen({
             ? 'Chaque booster renferme exactement 5 cartes. L Album des Trames conserve les copies, la maitrise, les finitions et les 100 derniers tirages sans doubler les remboursements de fragments.'
             : 'Every booster contains exactly 5 cards. The Thread Album preserves copies, mastery, finishes and the last 100 pulls without duplicating fragment refunds.'}</p>
           </details>
-          <p className="portal-purchase-summary">{lang === 'fr'
-            ? `5 cartes · 1 personnage · 1 Rare ou mieux${activeBannerData.guaranteeNonHeroRare ? ' hors personnage' : ''}. Prix : ${activeBoosterPrice} Fragments.`
-            : `5 cards · 1 character · 1 Rare or better${activeBannerData.guaranteeNonHeroRare ? ' non-character' : ''}. Price: ${activeBoosterPrice} Shards.`}</p>
+          {openingPhase === 'sealed' && <p className="portal-purchase-summary">{lang === 'fr'
+            ? `5 cartes · 1 personnage · 1 Rare ou mieux${activeBannerData.guaranteeNonHeroRare ? ' hors personnage' : ''}. Prix : ${activeFreeBoosterCredits ? 0 : activeBoosterPrice} Fragments.`
+            : `5 cards · 1 character · 1 Rare or better${activeBannerData.guaranteeNonHeroRare ? ' non-character' : ''}. Price: ${activeFreeBoosterCredits ? 0 : activeBoosterPrice} Shards.`}</p>}
           <button type="button" className="btn-retro" disabled={openingLocked} onClick={() => setDossierBannerId(activeBannerData.id)} aria-haspopup="dialog">{lang === 'fr' ? 'GARANTIES, TAUX ET DOSSIER' : 'GUARANTEES, RATES AND DOSSIER'}</button>
         </div>
 
@@ -2200,9 +2266,11 @@ export default function PortalScreen({
             disabled={!canOpenBooster}
             className={`btn-retro booster-open-button ${!canOpenBooster ? 'btn-disabled' : ''}`}
           >
-            {lang === 'fr'
-              ? `OUVRIR LE BOOSTER — ${activeBoosterPrice} FRAGMENTS`
-              : `OPEN BOOSTER — ${activeBoosterPrice} SHARDS`}
+            {activeFreeBoosterCredits > 0
+              ? (lang === 'fr' ? 'OUVRIR LE BOOSTER — 1 CRÉDIT · 0 FRAGMENTS' : 'OPEN BOOSTER — 1 CREDIT · 0 SHARDS')
+              : lang === 'fr'
+                ? `OUVRIR LE BOOSTER — ${activeBoosterPrice} FRAGMENTS`
+                : `OPEN BOOSTER — ${activeBoosterPrice} SHARDS`}
           </button>
         )}
         {openingPhase === 'revealing' && revealedCount < BOOSTER_CARD_COUNT && (
@@ -2254,6 +2322,10 @@ export default function PortalScreen({
           key={dossierBanner.id}
           banner={dossierBanner}
           candidates={dossierCandidates}
+          initialMissingOnly={missingOnly}
+          hasFreeCredit={freeCredits(dossierBanner) > 0}
+          targetOffers={targetOffers}
+          onPreviewOffer={setDossierBannerId}
           lang={lang}
           available={availableBannerIds.has(dossierBanner.id) && !openingLocked}
           selected={activeBannerData.id === dossierBanner.id}

@@ -157,3 +157,162 @@
 :root[data-game-contrast='high'] .portal-catalog-drawer .archive-drawer { background: #03090e; color: #fff; }
 :root[data-game-contrast='high'] .portal-catalog-drawer .portal-booster { background-color: #03090e; }
 :root[data-game-contrast='high'] .portal-catalog-drawer .portal-booster-art-badge { background: #142b32; color: #fff; border: 1px solid #8db8bd; }
+
+/* The same collection meter accompanies the wrapper, briefing and receipt. */
+.booster-gauge {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  gap: .38rem;
+  color: #e7fbff;
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.booster-gauge-count { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .6rem; }
+.booster-gauge-count strong { color: #8af6e2; white-space: nowrap; }
+.booster-gauge-meter {
+  height: .42rem;
+  border-radius: .1rem;
+  overflow: hidden;
+  background: #2a4351;
+}
+.booster-gauge-meter > span { display: block; height: 100%; background: linear-gradient(90deg, #1d8da9, #67f6d8); }
+.booster-gauge[data-complete=true] .booster-gauge-meter > span { background: #ffda80; }
+.booster-gauge[data-complete=true] strong, .booster-trace-complete { color: #ffda80; }
+.portal-booster .booster-gauge { align-self: stretch; background: #020a10df; padding: 8px; border-radius: 4px; }
+.booster-dossier-overview > .booster-gauge { margin-block: 12px 20px; }
+.booster-trace {
+  display: grid;
+  gap: .55rem;
+  margin-block: .6rem;
+  font-size: .88rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.booster-trace small { color: #b6d6df; font-size: .84rem; }
+.booster-trace-missing, .booster-kind-breakdown button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .4rem;
+  padding: .6rem;
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid #477984;
+  border-radius: 4px;
+  background: #0a2531;
+  color: #cef8f5;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.booster-trace-missing:is(:hover, :focus-visible), .booster-kind-breakdown button:is(:hover, :focus-visible) {
+  background: #144250;
+  border-color: #9af4ec;
+}
+.booster-trace-missing:focus-visible { outline: 2px solid #a4fbea; outline-offset: 2px; }
+.portal-game-screen .booster-trace-receipt {
+  display: grid;
+  gap: .2rem;
+  border-left: 3px solid #6affdb;
+  padding: 6px 10px;
+  margin: 0;
+  background: #0a2531;
+  color: #fff;
+}
+.booster-trace-receipt strong, .booster-dossier-dialog .booster-new-hero-chance { color: #93f4d6; }
+.booster-kind-breakdown { margin-block: 12px; }
+.booster-kind-breakdown summary {
+  display: list-item;
+  padding: .7rem;
+  color: #d3efef;
+  background: #102a36;
+  line-height: 1.45;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.booster-kind-breakdown > div {
+  display: grid;
+  gap: .5rem;
+  margin-top: .6rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  font-size: .85rem;
+}
+.booster-kind-breakdown button { display: grid; align-content: start; line-height: 1.4; }
+.booster-kind-breakdown button strong { color: #91f3d9; }
+.booster-kind-breakdown button small { color: #bed6e2; }
+.booster-target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem 1rem;
+  align-items: center;
+  background: linear-gradient(105deg, #123643, #081522);
+  padding: .9rem;
+  border-left: 3px solid #83f1d8;
+}
+.booster-target > div:not(.booster-target-portrait) { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.booster-target strong { display: block; font-size: 1.1rem; line-height: 1.4; color: #fff; }
+.booster-target small { color: #8af6e2; }
+.booster-target p { margin: 0; }
+.booster-target-portrait .booster-reward-sprite { display: block; width: 78px; height: 78px; object-fit: contain; }
+.portal-game-screen .portal-focus-info { min-width: 0; overflow-wrap: anywhere; }
+.portal-game-screen .portal-focus-info .btn-retro { max-width: 100%; white-space: normal; min-height: 44px; }
+@media (max-width: 800px) {
+  .booster-trace { gap: .3rem; margin-block: .3rem; }
+  .portal-game-screen .booster-action-row button { padding: .5rem; white-space: normal; }
+}
+
+/* The portal owns an in-flow command bar. Undo old fixed-header reservations. */
+.portal-game-screen.booster-portal.portal-container {
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+}
+.portal-game-screen .portal-command-bar { box-sizing: border-box; }
+.portal-game-screen .booster-universe-stage {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.portal-game-screen .booster-card-reveal-area { margin: 0; }
+.portal-game-screen .booster-opening-status {
+  background: #041118ed;
+  padding: .3rem .6rem;
+  color: #e4faff;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+}
+@media (max-width: 800px), (max-height: 520px) {
+  .portal-game-screen .booster-reward-grid {
+    grid-template-columns: repeat(5, minmax(145px, 1fr));
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 10px;
+  }
+  .portal-game-screen .booster-reward-card:nth-child(5) { width: auto; grid-column: auto; justify-self: stretch; }
+  .portal-game-screen .booster-reward-card { scroll-snap-align: start; }
+  .portal-game-screen .booster-opening-status { font-size: .73rem; letter-spacing: .01em; bottom: 4px; }
+  .portal-game-screen .booster-art-preview-trigger { bottom: 36px; }
+  .portal-game-screen .portal-command-bar > .btn-retro { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+}
+@media (max-width: 600px) {
+  .portal-game-screen .portal-command-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 5px;
+  }
+  .portal-game-screen .portal-command-bar > .btn-retro { width: 100%; }
+  .portal-game-screen .portal-shard-counter { grid-column: 1 / -1; margin: 0; text-align: center; padding: 5px; }
+  .portal-game-screen .portal-advanced-menu { position: static; }
+  .portal-game-screen .portal-advanced-menu > summary { justify-content: center; min-height: 44px; box-sizing: border-box; }
+  .portal-game-screen .portal-advanced-menu > div { width: 100%; box-sizing: border-box; }
+}
+@media (max-height: 680px) and (max-width: 600px) {
+  .portal-game-screen .portal-command-bar { display: flex; flex-direction: row; max-height: 104px; overflow-y: auto; }
+  .portal-game-screen .portal-command-bar > .btn-retro { flex: 1 1 42%; width: auto; }
+  .portal-game-screen .portal-advanced-menu > div { position: fixed; top: 110px; }
+  .portal-game-screen .booster-opening-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .portal-game-screen .booster-art-preview-trigger { bottom: 0; }
+  .portal-game-screen .breach-booster-pack { width: min(28vw, 21dvh); transform: translateY(-12px); }
+}

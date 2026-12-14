@@ -21,7 +21,7 @@ import { chooseLanternRoute, getLanternBook, getLanternZones, isLanternBench, op
   pauseLantern, trackLantern, visitLanternStop } from '../game/mosaicLanterns.js';
 import { drawLanternCompanion, drawLanternMap, drawLanternTrail, getLanternDisplays } from '../game/mosaicLanternArt.js';
 import MosaicCityJourneys from './MosaicCityJourneys.jsx';
-import { getMosaicStoryDestinations, getMosaicJourneyLeg, getMosaicJourneyPage, drawMosaicJourney,
+import { getMosaicStoryDestinations, getMosaicJourneyLeg, getMosaicAtlasLeg, getMosaicJourneyPage, drawMosaicJourney,
   startMirelleJourney, advanceMirelleJourney, getMirelleJourney, getMirelleJourneyZones } from '../game/mosaicCityJourneys.js';
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
@@ -38,6 +38,7 @@ import { getExtinctionFighterProfile } from '../game/extinctionFighterProfiles.j
 import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinctionFieldWeapon, getExtinctionFieldWeaponReadout, clearExtinctionFieldEquipment } from '../game/extinctionFieldEquipment.js';
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
 import { drawExtinctionWorld } from '../game/extinctionWorld.js';
+import { getExtinctionGuidance, drawExtinctionRouteRadar, selectExtinctionGuidance } from '../game/extinctionGuidance.js';
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
 import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, jumpExtinction } from '../game/extinctionArena.js';
 import { EXTINCTION_CONTACT_PERIOD, getExtinctionRole, getExtinctionRoleReadout, getExtinctionMissionMeter, describeExtinctionRole, getExtinctionContactCue, extinctionContactPressure, absorbExtinctionContact, tickExtinctionRole, activateExtinctionRole, drawExtinctionContactRing } from '../game/extinctionRoles.js';
@@ -95,7 +96,7 @@ import { getBattleItemsForUniverse } from '../game/battleItems';
 import { getQuarantinedCanonSprite } from '../game/runtimeSpriteQuarantine.js';
 import { getReviewedDcP0Bust } from '../game/historicalDcP0SpriteQuarantine.js';
 import ReviewedActorPortrait from './ReviewedActorPortrait.jsx';
-import { getUnlockableById } from '../game/universeUnlockables';
+import { activeAnchorVisual } from '../game/anchorWorkshop.js';
 import { OPENAI_COSMETIC_VISUALS, resolveActiveHudTheme } from '../game/cosmeticVisualAssets';
 import { getEventLoreDescription, getGearLoreDescription, getStageLoreDescription, getUniverseLoreDescription } from '../game/loreDescriptions';
 import spriteAvailability from '../../public/sprites/generated/sprite-availability.json';
@@ -2285,7 +2286,7 @@ function MosaicCityHub({
   const atlas = useMemo(() => getCityAtlas(district, characterMissions, lang, residentCatalog[0], exhibits[0]),
     [district, characterMissions, lang, residentCatalog, exhibits]);
   const atlasIndex = useMemo(() => cityMenuOpen && terminalSection === 'district'
-    ? getCityAtlasIndex(districts, characterMissions) : null, [cityMenuOpen, terminalSection, districts, characterMissions]);
+    ? getCityAtlasIndex(districts, characterMissions, lang) : null, [cityMenuOpen, terminalSection, districts, characterMissions, lang]);
   useEffect(() => {
     if (!cityMenuOpen) { focusAtlas.current = false; return undefined; }
     if (terminalSection !== 'district' || !focusAtlas.current) return undefined;
@@ -2513,19 +2514,25 @@ function MosaicCityHub({
     setJourneyRequest(null);
     if (sessionPaused || cityMenuOpen || runtimeError || document.hidden
       || currentDistrict !== journeyRequest.from || Object.values(stateRef.current.keys).some(Boolean)) return;
-    const leg = getMosaicJourneyLeg(districts, currentDistrict, journeyRequest.to);
+    const leg = journeyRequest.vistaId
+      ? getMosaicAtlasLeg(districts, journeyRequest, stateRef.current, characterMissionsRef.current, lang)
+      : getMosaicJourneyLeg(districts, currentDistrict, journeyRequest.to);
     if (!leg) {
       setHubLog(lang === 'fr' ? 'Aucun passage ouvert vers ce quartier.' : 'There is no open route to this district.');
       return;
     }
     const { label, ...navigation } = leg;
     Object.assign(stateRef.current, navigation);
+    if (journeyRequest.to === currentDistrict) {
+      setHubLog((lang === 'fr' ? 'Vers le panorama · ' : 'Heading to the lookout · ') + label);
+      return;
+    }
     setHubLog(lang === 'fr'
       ? `Vers ${districts[journeyRequest.to].label} · prochain portail : ${label}.`
       : `To ${districts[journeyRequest.to].label} · next portal: ${label}.`);
   }, [journeyRequest, sessionPaused, cityMenuOpen, runtimeError, currentDistrict, districts, lang]);
 
-  const switchDistrict = useCallback((portal, journeyTo) => {
+  const switchDistrict = useCallback((portal, journeyTo, vistaId) => {
     if (sessionPausedRef.current) return;
     const target = districts[portal.target] || districts.atrium;
     const spawn = clampMosaicPosition(portal.spawn || target.spawn, target);
@@ -2555,7 +2562,7 @@ function MosaicCityHub({
     setNearZoneId(null);
     setCurrentDistrict(target.id);
     setCurrentZone(target.id);
-    if (journeyTo && journeyTo !== target.id) setJourneyRequest({ from: target.id, to: journeyTo });
+    if (journeyTo && (journeyTo !== target.id || vistaId)) setJourneyRequest({ from: target.id, to: journeyTo, vistaId });
     setHubLog(journeyTo === target.id
       ? (lang === 'fr'
         ? `Arrivée · ${target.label}. Ouvre le carnet pour choisir la suite.`
@@ -2596,7 +2603,7 @@ function MosaicCityHub({
     state.pendingInteraction = null;
     recordGuide('interact');
     if (interaction.type === 'portal') {
-      switchDistrict(interaction.target, preferred?.journeyTo);
+      switchDistrict(interaction.target, preferred?.journeyTo, preferred?.vistaId);
       return;
     }
     const trail = state.activeLantern;
@@ -2898,8 +2905,11 @@ function MosaicCityHub({
         { districtId: currentDistrict, from: beforeWalk, to: state.player, distance: moved, obstacles: sceneObstacles });
       if (discovery) {
         commitCharacterMissions(discovery.progress);
-        state.vistaNotice = { until: state.t + 165, districtId: currentDistrict, title: discovery.view.title };
-        setDiscoveryMessage((lang === 'fr' ? 'Panorama découvert · ' : 'Lookout discovered · ') + discovery.view.title);
+        const mapped = atlas.count + 1 === atlas.views.length;
+        state.vistaNotice = { until: state.t + 165, districtId: currentDistrict, title: discovery.view.title, id: discovery.view.id };
+        const notice = mapped ? (lang === 'fr' ? 'Quartier relevé à 100 %' : 'District fully mapped')
+          : (lang === 'fr' ? 'Panorama découvert' : 'Lookout discovered');
+        setDiscoveryMessage(`${notice} · ${discovery.view.title} · ${atlas.count + 1}/${atlas.views.length}`);
         sound.playSfx('confirm');
       }
       if (state.relayRun) {
@@ -3188,14 +3198,18 @@ function MosaicCityHub({
     if (sessionPausedRef.current) return;
     clearCityDestination();
     setResidentTarget(null);
-    setJourneyRequest(null);
     stateRef.current.destinationRoute = null;
+    if (point.type === 'vista') {
+      setJourneyRequest({ from: currentDistrict, to: currentDistrict, vistaId: point.id });
+      setCityMenuOpen(false);
+      return;
+    }
+    setJourneyRequest(null);
     stateRef.current.destination = clampMosaicPosition(point, district);
     setCityMenuOpen(false);
-    setHubLog(point.type === 'vista' ? (lang === 'fr' ? 'Vers le panorama · ' : 'Heading to the lookout · ') + point.title
-      : (lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.'));
+    setHubLog(lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.');
   };
-  const travelToDistrict = id => {
+  const travelToDistrict = (id, vistaId) => {
     if (sessionPausedRef.current || id === currentDistrict || !Object.hasOwn(districts, id)) return;
     const target = districts[id];
     if (target.universe) {
@@ -3205,7 +3219,8 @@ function MosaicCityHub({
       setDestinationPage(page);
     }
     clearCityDestination();
-    setJourneyRequest({ from: currentDistrict, to: id });
+    setResidentTarget(null);
+    setJourneyRequest({ from: currentDistrict, to: id, vistaId });
     setCityMenuOpen(false);
   };
   const startLetter = first => {
@@ -4398,7 +4413,8 @@ function ExtinctionRoyale({
 
       const margin = getExtinctionMargin(state);
       const alert = getExtinctionHazardAlert(state, margin, lang);
-      drawExtinctionWorld(ctx, state, fpsBackdropRef.current, margin, alert, lang);
+      const route = getExtinctionGuidance(state, lang);
+      drawExtinctionWorld(ctx, state, fpsBackdropRef.current, margin, alert, lang, route);
       if (margin?.damage) {
         ctx.fillStyle = `rgba(255,255,255,${Math.min(0.22, (0.64 - state.zone) * 0.5)})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -4453,6 +4469,7 @@ function ExtinctionRoyale({
       ctx.stroke();
 
       drawExtinctionHazardRadar(ctx, state, margin, { x: radX, y: radY, radius: radR });
+      drawExtinctionRouteRadar(ctx, state, route, { x: radX, y: radY, radius: radR });
       state.enemies.forEach(enemy => {
         if (enemy.hp <= 0) return;
         const marker = getExtinctionRadarPoint(state, enemy, radR);
@@ -4914,7 +4931,8 @@ function ExtinctionRoyale({
       </ImmersiveDrawer>
       <ImmersiveDrawer open={intelOpen} onClose={() => setIntelOpen(false)} lang={lang} title={lang === 'fr' ? 'Directive et commandes' : 'Directive and controls'}>
         <p>{objectives[runMode]}</p>
-        {intelOpen && <ExtinctionArenaPlan arena={arena} lang={lang} state={stateRef.current} />}
+        {intelOpen && <ExtinctionArenaPlan arena={arena} lang={lang} state={stateRef.current}
+          onGuide={choice => selectExtinctionGuidance(stateRef.current, choice)} />}
         <p><strong>{lang === 'fr' ? 'Maj · ' : 'Shift · '}{getExtinctionRole(selectedHero?.category).name[lang]}</strong> · {describeExtinctionRole(selectedHero?.category, lang)}</p>
         <p>{lang === 'fr'
           ? 'Quand PARER apparaît, active ton rôle avec Maj ou le bouton PARER pour bloquer le prochain contact. En recharge, éloigne-toi ou passe derrière un pylône. Les failles restent à esquiver avec J.'
@@ -5903,15 +5921,6 @@ export default function HubScreen({
     }));
     sound.playSfx('click');
   }, [activeGameMode]);
-  const activeHudTheme = resolveActiveHudTheme(portalCollection);
-  const activeProfileBanner = getUnlockableById(
-    'profileBanner',
-    portalCollection.customLoadout?.profileBanner
-  );
-  const activeProfileTitle = getUnlockableById(
-    'profileTitle',
-    portalCollection.customLoadout?.profileTitle
-  );
   const activeNavGroup = HUB_NAV_GROUPS.find(group => group.tabs.some(tab => tab.id === activeTab)) || HUB_NAV_GROUPS[0];
   const openNavigationTab = useCallback((tab) => {
     if (activeGameMode) return;
@@ -6010,6 +6019,9 @@ export default function HubScreen({
   const runtimeHiddenUniverses = useMemo(() => getRuntimeHiddenUniverses(
     hiddenUniverses, getDlcUniverseKeys(), isUniverseInstalled
   ), [hiddenUniverses]);
+  const activeHudTheme = resolveActiveHudTheme(portalCollection, runtimeHiddenUniverses);
+  const activeProfileBanner = activeAnchorVisual(portalCollection, 'profileBanner', runtimeHiddenUniverses);
+  const activeProfileTitle = activeAnchorVisual(portalCollection, 'profileTitle', runtimeHiddenUniverses);
   const disabledAssetSets = useMemo(() => ({
     heroes: new Set(disabledAssets.heroes || []),
     enemies: new Set(disabledAssets.enemies || []),
@@ -10385,7 +10397,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         </div>
       </header>
 
-      <details className="hub-progress-console"><summary>{lang === 'fr' ? 'DIRECTIVE & CYCLE' : 'DIRECTIVE & CYCLE'}</summary>
+      <details className="hub-progress-console"><summary>{lang === 'fr' ? 'Directive et cycle' : 'Directive and cycle'}</summary>
       <section className="hub-command-strip" aria-label={lang === 'fr' ? 'Resume de progression et prochaine mission' : 'Progress summary and next mission'}>
         <div className="hub-next-directive">
           <span>{lang === 'fr' ? 'DIRECTIVE ACTIVE' : 'ACTIVE DIRECTIVE'}</span>
@@ -11763,7 +11775,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
               titleImage={activeProfileTitle ? activeProfileTitle.visual?.image || OPENAI_COSMETIC_VISUALS.profileTitle.image : undefined}
               titleColor={activeProfileTitle?.color}
             />
-            <AnchorCustomizationPanel lang={lang} portalCollection={portalCollection} setPortalCollection={setPortalCollection} />
+            <AnchorCustomizationPanel lang={lang} portalCollection={portalCollection} setPortalCollection={setPortalCollection}
+              hiddenUniverses={runtimeHiddenUniverses} anchorName={playerProfile?.name} defaultTitle={publicProfile?.title} />
           </div>
           </HubWorkspaceFrame>
         )}

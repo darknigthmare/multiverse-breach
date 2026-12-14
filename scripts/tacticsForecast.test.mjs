@@ -297,3 +297,148 @@ for (const vertical of [false, true]) {
     assert.ok(actor.currentHp < actor.maxHp);
   });
 }
+
+test('all eight arrival headings predict the actual stance, coverage and damage before any AP are spent', () => {
+  const destination = 'ground:5:2';
+  for (const [dx, dy] of [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]) {
+    const { e, actor, east, west } = setup();
+    e.selectTerrainSurface(destination);
+    const facing = 'ground:' + (5 + dx) + ':' + (2 + dy);
+    const initial = JSON.stringify([actor, east, west]);
+    const options = e.getTerrainViewState().forecast.arrivalGuards;
+    assert.equal(options.length, 8);
+    assert.ok(!options.some(option => option.id.startsWith('bridge:')));
+    assert.equal(e.selectArrivalGuard(facing, destination, e.turnSerial), true);
+    const plan = e.getTerrainViewState().forecast;
+    assert.deepEqual(plan.direction, { x: dx, y: dy });
+    assert.equal(plan.arrivalGuard.exposed, plan.incoming.filter(hit => hit.facing.label === 'BACK').length);
+    assert.equal(plan.reduction, 0.72);
+    assert.equal(e.movementSpent, 0);
+    assert.equal(JSON.stringify([actor, east, west]), initial);
+    assert.equal(e.handleSurfaceClick(destination).type, 'move');
+    assert.equal(e.handleSurfaceClick(destination).handled, false);
+    assert.equal(actor.tacticsStance, undefined);
+    for (let frame = 0; frame < 20; frame++) e.update();
+    assert.equal(e.turnsElapsed, 1);
+    assert.equal(actor.specialCharge, 10);
+    assert.equal(e.movementSpent, 1);
+    assert.deepEqual(actor.tacticsStance, { direction: plan.direction, reduce: plan.reduction });
+    for (const attacker of [east, west]) {
+      const shown = plan.incoming.find(hit => hit.surfaceId === attacker.surfaceId);
+      assert.ok(shown);
+      const actual = e.getDamagePreview(attacker, actor, 'enemy');
+      assert.deepEqual([actual.min, actual.max, actual.guard], [shown.min, shown.max, shown.guard]);
+    }
+    for (const id of plan.guardFront) assert.ok(!id.startsWith('bridge:'));
+  }
+});
+
+test('changing destination, choosing another action or ending a turn drops the unspent order', () => {
+  const { e, actor, east } = setup();
+  const destination = 'ground:5:2', turn = e.turnSerial;
+  const arm = () => e.selectArrivalGuard(east.surfaceId, destination, turn);
+  assert.equal(arm(), false);
+  e.selectTerrainSurface(destination);
+  assert.equal(e.selectArrivalGuard('bridge:5:3', destination, turn), false);
+  assert.equal(arm(), true);
+  e.setPaused(true);
+  assert.equal(e.selectArrivalGuard('', destination, turn), false);
+  assert.equal(e.handleSurfaceClick(destination).handled, false);
+  e.setPaused(false);
+  assert.equal(e.selectArrivalGuard('', destination, turn), true);
+  assert.equal(e.getTerrainViewState().forecast.arrivalGuard, undefined);
+  assert.equal(arm(), true);
+  e.selectTerrainSurface(actor.surfaceId);
+  assert.equal(e.getTerrainViewState().forecast.arrivalGuards.length, 0);
+  e.selectTerrainSurface(destination);
+  assert.equal(e.getTerrainViewState().forecast.arrivalGuard, undefined);
+  assert.equal(arm(), true);
+  assert.equal(e.selectAction('simple'), true);
+  assert.equal(e.cancelSelectedAction(), true);
+  assert.equal(e.getTerrainViewState().forecast.arrivalGuard, undefined);
+  assert.equal(arm(), true);
+  assert.equal(e.skipActiveTurn(), true);
+  for (let frame = 0; frame < 40; frame++) e.update();
+  assert.equal(e.activeUnit, east);
+  assert.equal(arm(), false);
+  assert.equal(e.getTerrainViewState().forecast.arrivalGuard, undefined);
+  assert.equal(actor.tacticsStance, undefined);
+  assert.equal(actor.specialCharge, 0);
+  assert.equal(e.movementSpent, 0);
+});
+
+test('a halted P2 can hold the destination, pause pauses motion, and a KO voids the order', () => {
+  for (const interrupted of [false, true]) {
+    const { e, actor, east } = setup();
+    actor.tacticsStance = { direction: { x: 1, y: 0 }, reduce: 0.72 };
+    e.startTurn();
+    e.selectTerrainSurface('ground:5:2');
+    assert.equal(e.activeUnit, east);
+    assert.equal(e.selectArrivalGuard(actor.surfaceId, 'ground:5:2', e.turnSerial), true);
+    const plan = e.getTerrainViewState().forecast;
+    assert.equal(plan.haltedBy, actor.name);
+    assert.equal(plan.lostMovement, 1);
+    assert.equal(e.handleSurfaceClick('ground:5:2').cost, 2);
+    e.setPaused(true);
+    for (let frame = 0; frame < 20; frame++) e.update();
+    assert.equal(east.tacticsStance, undefined);
+    e.setPaused(false);
+    if (interrupted) e.applyDamage(actor, east, 10000);
+    for (let frame = 0; frame < 20; frame++) e.update();
+    if (interrupted) {
+      assert.equal(east.currentHp, 0);
+      assert.equal(east.tacticsStance, undefined);
+      assert.equal(east.specialCharge, 0);
+    } else {
+      assert.deepEqual(east.tacticsStance.direction, { x: -1, y: 0 });
+      assert.equal(e.turnsElapsed, 1);
+    }
+  }
+});
+
+test('arrival orders recheck lethal terrain and occupancy, and never trigger on stationary tile confirmation', () => {
+  const { e, actor, east, ally } = setup();
+  const destination = 'ground:5:2';
+  actor.currentHp = 5;
+  e.selectTerrainSurface(destination);
+  assert.equal(e.selectArrivalGuard(east.surfaceId, destination, e.turnSerial), true);
+  place(e, ally, 5, 2);
+  assert.equal(e.handleSurfaceClick(destination).handled, false);
+  place(e, ally, 4, 1);
+  e.terrain.byId.get(destination).type = 'hazard';
+  assert.equal(e.handleSurfaceClick(destination).handled, false);
+  assert.deepEqual(e.getTerrainViewState().forecast.arrivalGuards, []);
+  assert.equal(e.movementSpent, 0);
+  for (const type of ['heal', 'hazard']) {
+    e.terrain.byId.get(actor.surfaceId).type = type;
+    e.selectTerrainSurface(actor.surfaceId);
+    for (let i = 0; i < 3; i++) {
+      assert.equal(e.getTerrainViewState().forecast.tileDelta, 0);
+      assert.equal(e.handleSurfaceClick(actor.surfaceId).type, 'move');
+      assert.equal(e.cancelSelectedAction(), true);
+      assert.equal(actor.currentHp, 5);
+    }
+  }
+});
+
+test('arrival damage estimates include the destination tile and an invalidated defense falls back to targeting', () => {
+  const { e, actor, east } = setup();
+  const destination = 'ground:5:2';
+  actor.currentHp = 8;
+  e.terrain.byId.get(destination).type = 'hazard';
+  e.calculateMovementRange();
+  e.selectTerrainSurface(destination);
+  assert.equal(e.selectArrivalGuard(east.surfaceId, destination, e.turnSerial), true);
+  const plan = e.getTerrainViewState().forecast;
+  assert.equal(plan.tileDelta, -6);
+  assert.ok(plan.incoming.length);
+  assert.ok(plan.incoming.every(hit => hit.max <= 2));
+  e.onManualMoveArrival = () => { delete actor.defense; };
+  assert.equal(e.handleSurfaceClick(destination).handled, true);
+  for (let frame = 0; frame < 20; frame++) e.update();
+  assert.equal(actor.currentHp, 2);
+  assert.equal(actor.tacticsStance, undefined);
+  assert.equal(e.turnsElapsed, 0);
+  assert.equal(e.selectedAction, 'simple');
+  assert.equal(e.actionPhase, 'action');
+});

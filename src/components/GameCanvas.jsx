@@ -71,6 +71,8 @@ import './combat-immersion.css';
 import MeleeControlsPanel from './MeleeControlsPanel';
 import RpgTargetingPanel from './RpgTargetingPanel';
 import { RpgEnemyIntent } from './RpgAtbAssist.jsx';
+import { campaignVisuals } from '../game/anchorWorkshop.js';
+import { drawRpgCoverLink } from '../game/rpgCoverPresentation.js';
 import TacticsTerrainPanel from './TacticsTerrainPanel';
 import RaamEncounterPanel from './RaamEncounterPanel';
 import AliensRescuePanel from './AliensRescuePanel';
@@ -192,7 +194,7 @@ function CosmeticAtlasPresentation({ mode, type, side = 'player', cosmetic }) {
   );
 }
 
-export default function GameCanvas({ lang, playerProfile, activeTeam, stage, heroLevels, equippedGear, equippedEventItems, heroTalents, heroSkins, completedStages, reputationProgress = {}, collectionBonusCount = 0, hiddenUniverses = [], disabledAssets = {}, customBattle = null, hudTheme = null, onBattleEnd, onSessionComplete, onPauseRequest, sessionPaused: externalSessionPaused = false, dedicatedSession = false }) {
+export default function GameCanvas({ lang, playerProfile, activeTeam, stage, heroLevels, equippedGear, equippedEventItems, heroTalents, heroSkins, completedStages, reputationProgress = {}, collectionBonusCount = 0, hiddenUniverses = [], disabledAssets = {}, customBattle = null, hudTheme = null, anchorCollection = null, onBattleEnd, onSessionComplete, onPauseRequest, sessionPaused: externalSessionPaused = false, dedicatedSession = false }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [showTouchControls, setShowTouchControls] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(any-pointer: coarse)')?.matches || window.innerWidth < 760));
   const [hudExpanded, setHudExpanded] = useState(() => !globalThis.matchMedia?.('(orientation: landscape) and (max-height: 600px)')?.matches);
@@ -263,6 +265,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const [rpgSummonCaption, setRpgSummonCaption] = useState(null);
   const [rpgTargetingWait, setRpgTargetingWait] = useState(true);
   const rpgTargetingWaitRef = useRef(true);
+  const rpgCoverRef = useRef(null);
   const rpgSummonGamepadHeldRef = useRef({ player: true, enemy: true });
   const [autoBattle, setAutoBattle] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1); // 1 | 2
@@ -297,6 +300,12 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const disabledGearSet = new Set(disabledAssets.gear || []);
   const hiddenUniverseSet = new Set(hiddenUniverses || []);
   const battleConfig = customBattle || stage.customBattle || null;
+  // Campaign owns only visuals. A custom battle keeps its own rules and support.
+  const presentation = useMemo(() => {
+    if (battleConfig) return battleConfig.cosmetics;
+    if (!anchorCollection || stage.nonCombatTrial || !supportsGameCanvasCosmeticPresentation(stage.mode)) return null;
+    return campaignVisuals(anchorCollection, hiddenUniverses);
+  }, [battleConfig, anchorCollection, stage.mode, stage.nonCombatTrial, hiddenUniverses]);
   battleCompletedRef.current = battleCompleted;
 
   useEffect(() => {
@@ -1334,14 +1343,6 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     syncBattlePickups(createStagePickups(stage));
     setBattleItemLog(null);
     sound.playSfx('portal');
-    if (battleConfig?.cosmetics?.introPose) {
-      showCustomPresentation(
-        'intro',
-        battleConfig.cosmetics.introPose,
-        'player',
-        battleConfig.cosmetics.introPose.animation?.durationMs || 1500
-      );
-    }
 
     const handleKeyDown = (e) => {
       if (sessionPausedRef.current || document.hidden || e.defaultPrevented) return;
@@ -1358,12 +1359,19 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       }
       if (stage.mode === 'Tactics' && e.target === canvasRef.current && !e.repeat && !battleCompletedRef.current) {
         const engine = engineRef.current;
-        if (engine?.getTerrainViewState?.()?.vertical) {
+        const view = engine?.getTerrainViewState?.();
+        if (view?.vertical) {
+          if (e.code === 'Backspace' && view.forecast?.arrivalGuard) {
+            e.preventDefault();
+            engine.selectArrivalGuard('', view.selectedSurfaceId, view.turnSerial);
+            setTacticsTerrainState(engine.getTerrainViewState());
+            return;
+          }
           const cursorStep = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
           if (cursorStep) {
             e.preventDefault();
             const destination = getTacticsCursorDestination(
-              engine.terrain, engine.getTerrainViewState().selectedSurface,
+              engine.terrain, view.selectedSurface,
               ...cursorStep, id => engine.isTerrainSurfaceVisible(id)
             );
             if (destination) engine.selectTerrainSurface(destination.id);
@@ -1384,9 +1392,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           }
           if (e.code === 'Enter') {
             e.preventDefault();
-            const selectedSurface = engine.getTerrainViewState().selectedSurface;
+            const selectedSurface = view.selectedSurface;
             if (selectedSurface) {
               engine.handleSurfaceClick?.(selectedSurface.id);
+              setSelectedAction(engine.selectedAction);
               setTacticsTerrainState(engine.getTerrainViewState());
             }
             return;
@@ -1585,6 +1594,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         if (!bootClearedRef.current) {
           bootClearedRef.current = true;
           setCombatBooting(false);
+          if (presentation?.introPose) {
+            showCustomPresentation('intro', presentation.introPose, 'player',
+              presentation.introPose.animation?.durationMs || 1500);
+          }
         }
 
         // Cyber grid lines
@@ -1682,7 +1695,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               });
             }
           }
-          if (battleConfig?.cosmetics?.koEffect) {
+          if (presentation?.koEffect) {
             const knockedOutHeroes = countNewKnockouts(
               'heroes',
               [...actorsObservedDuringUpdate.heroes]
@@ -1699,9 +1712,9 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                   : 'opponent';
               showCustomPresentation(
                 'ko',
-                battleConfig.cosmetics.koEffect,
+                presentation.koEffect,
                 presentationSide,
-                battleConfig.cosmetics.koEffect.visual?.durationMs || 900
+                presentation.koEffect.visual?.durationMs || 900
               );
             }
           }
@@ -1733,6 +1746,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
             spawnBattleItemDrop(engine, combatTime);
             nextBattleItemDropRef.current = combatTime + (stage.mode === 'Smash' ? 540 : 780);
           }
+          if (stage.mode === 'RPG') drawRpgCoverLink(ctx, engine, rpgCoverRef.current);
           particles.draw(ctx);
           const signature = engine.signatureDirector?.snapshot(lang);
           if (signature) {
@@ -2007,6 +2021,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       if ((!canControlEnemy && engine.activeUnitType !== 'hero') || engine.actionPhase === 'enemy_ai' || engine.actionPhase === 'end') return;
       engine.selectAction?.(type);
       setSelectedAction(engine.selectedAction);
+      setTacticsTerrainState(engine.getTerrainViewState?.() || null);
     }
   };
 
@@ -2015,6 +2030,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     if (stage.mode !== 'Tactics' || !engineRef.current || battleCompleted) return;
     if (engineRef.current.cancelSelectedAction?.()) {
       setSelectedAction(engineRef.current.selectedAction);
+      setTacticsTerrainState(engineRef.current.getTerrainViewState?.() || null);
       sound.playSfx('click');
     }
   };
@@ -2091,6 +2107,9 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const rpgSceneActive = stage.mode === 'RPG' && Boolean(engineRef.current?.isSummonSceneActive?.());
   const rpgEnemyIntent = stage.mode === 'RPG' && !battleCompleted && !summonCaption
     ? engineRef.current?.getEnemyIntent?.() : null;
+  useEffect(() => {
+    rpgCoverRef.current = rpgEnemyIntent?.cover || null;
+  }, [rpgEnemyIntent]);
   const rpgSourceInputLocked = stage.mode === 'RPG' && Boolean(activeHeroObj?.sourceControlWave16?.active
     || activeHeroObj?.sourcePossessionBodyWave16
     || activeHeroObj?.sourceProtectionWave16?.active && activeHeroObj.sourceProtectionWave16.kind === 'yukikaze');
@@ -2457,6 +2476,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           <p hidden={Boolean(summonCaption || rpgEnemyIntent)}>{battleObjective}</p>
           {rpgEnemyIntent && <RpgEnemyIntent intent={rpgEnemyIntent} lang={lang} speed={speedMultiplier}
             locked={sessionPaused || !!rpgTargeting || preMatchLocked || !!activeDrawer || combatBooting}
+            onCycleCover={cover => {
+              const engine = engineRef.current;
+              if (engine?.cover && !sessionPausedRef.current && engine.cover.cycle(engine, cover)) setTeamState([...engine.heroes]);
+            }}
             onCover={cover => {
               const engine = engineRef.current;
               if (engine?.cover && !sessionPausedRef.current && engine.cover.protect(engine, cover)) setTeamState([...engine.heroes]);
@@ -2588,6 +2611,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         {customPresentation && (
           <div
             className="custom-battle-presentation"
+            data-campaign={battleConfig ? undefined : 'true'}
             data-presentation-type={customPresentation.type}
             data-presentation-style={customPresentation.cosmetic.style || 'standard'}
             style={{
@@ -2612,7 +2636,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                     ? 'K.-O.'
                     : customPresentation.type === 'assist'
                       ? 'ASSIST'
-                      : (lang === 'fr' ? 'POSE D INTRODUCTION' : 'INTRODUCTION POSE')
+                      : (lang === 'fr' ? 'ENTRÉE' : 'INTRODUCTION POSE')
                 }
               </small>
               <strong>
@@ -2735,26 +2759,26 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 ? victoryRewardText
                 : getTranslation(lang, 'defeatMsg')}
             </p>
-            {battleResult === 'victory' && battleConfig?.cosmetics?.victoryPose && (
+            {battleResult === 'victory' && presentation?.victoryPose && (
               <div
                 className="custom-battle-victory-pose"
-                data-pose-style={battleConfig.cosmetics.victoryPose.style || 'standard'}
+                data-pose-style={presentation.victoryPose.style || 'standard'}
                 style={{
-                  '--presentation-color': battleConfig.cosmetics.victoryPose.color || '#2ecc71',
-                  '--presentation-duration': `${battleConfig.cosmetics.victoryPose.animation?.durationMs || 1800}ms`
+                  '--presentation-color': presentation.victoryPose.color || '#2ecc71',
+                  '--presentation-duration': `${presentation.victoryPose.animation?.durationMs || 1800}ms`
                 }}
               >
                 <CosmeticAtlasPresentation
                   mode={stage.mode}
                   type="victory"
                   side="player"
-                  cosmetic={battleConfig.cosmetics.victoryPose}
+                  cosmetic={presentation.victoryPose}
                 />
-                <small>{lang === 'fr' ? 'POSE DE VICTOIRE EQUIPEE' : 'EQUIPPED VICTORY POSE'}</small>
+                <small>{lang === 'fr' ? 'POSE DE VICTOIRE ÉQUIPÉE' : 'EQUIPPED VICTORY POSE'}</small>
                 <strong>
-                  {battleConfig.cosmetics.victoryPose.name?.[lang]
-                    || battleConfig.cosmetics.victoryPose.name?.fr
-                    || battleConfig.cosmetics.victoryPose.universe}
+                  {presentation.victoryPose.name?.[lang]
+                    || presentation.victoryPose.name?.fr
+                    || presentation.victoryPose.universe}
                 </strong>
               </div>
             )}
@@ -2838,11 +2862,19 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 engineRef.current?.cycleSelectedSurface?.(direction);
                 setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
               }}
+              onArrivalGuard={(id, destination, turn) => {
+                if (sessionPausedRef.current || battleCompleted) return;
+                const engine = engineRef.current;
+                engine?.selectArrivalGuard(id, destination, turn);
+                setTacticsTerrainState(engine?.getTerrainViewState() || null);
+              }}
               onConfirm={id => {
                 if (sessionPausedRef.current || battleCompleted) return;
                 const engine = engineRef.current;
-                engine?.handleSurfaceClick?.(id);
-                setTacticsTerrainState(engine?.getTerrainViewState?.() || null);
+                if (!engine || engine.turnSerial !== tacticsTerrainState.turnSerial) return;
+                engine.handleSurfaceClick(id);
+                setSelectedAction(engine.selectedAction);
+                setTacticsTerrainState(engine.getTerrainViewState());
               }}
             />
           </div>

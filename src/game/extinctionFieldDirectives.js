@@ -52,6 +52,18 @@ export function getExtinctionDirectiveTarget(state, lang = 'fr') {
   return marker ? { ...marker, type: 'directive', label: markerLabel(state.fieldDirective.mode, marker, lang) } : null;
 }
 
+// Several vents can be active at once. The player can seal them in any order.
+// The progress strip and the walking guide must both follow the current one.
+export function getExtinctionActiveMarker(state) {
+  if (!valid(state)) return null;
+  let nearest = null;
+  for (const candidate of state.fieldDirective.markers) {
+    if (!activeMarker(state, candidate)) continue;
+    if (!nearest || distance(state, candidate) < distance(state, nearest)) nearest = candidate;
+  }
+  return nearest;
+}
+
 /** Physical presence is checked against the original marker, never caller coordinates. */
 export function interactExtinctionFieldDirective(state, { lang = 'fr' } = {}) {
   const result = (activated, reason, feedback) => ({ activated, reason, feedback });
@@ -139,7 +151,7 @@ export function getExtinctionFieldDirectiveStatus(state, lang = 'fr') {
   const operation = state.fieldDirective, definition = EXTINCTION_FIELD_DIRECTIVES[operation.mode];
   const completed = operation.mode === 'hunt' ? Math.min(1, operation.marks)
     : operation.markers.filter(marker => marker.status === 'secured').length;
-  const marker = operation.markers.find(candidate => activeMarker(state, candidate));
+  const marker = getExtinctionActiveMarker(state);
   const boss = operation.mode === 'hunt' && state.enemies?.find(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0);
   const progress = marker ? marker.ticks / EXTINCTION_DIRECTIVE_HOLD_TICKS : operation.mode === 'hunt' ? operation.markTicks / EXTINCTION_HUNT_MARK_TICKS : 0;
   const waiting = operation.markers.find(candidate => candidate.status !== 'secured');
@@ -152,11 +164,12 @@ export function getExtinctionFieldDirectiveStatus(state, lang = 'fr') {
     ? local('Tous les repères sécurisés. Termine l’objectif de survie ou de combat.', 'All markers secured. Finish the survival or combat objective.', lang)
     : operation.mode === 'infestation' ? local(`PROCHAIN ÉVENT · ${Math.max(0, Math.ceil((waiting.opensAt - state.t) / 60))} s`, `NEXT VENT · ${Math.max(0, Math.ceil((waiting.opensAt - state.t) / 60))}s`, lang)
       : local('Signal transmis. Nettoie la vague en cours.', 'Signal transmitted. Clear the current wave.', lang);
-  else text = `${markerLabel(operation.mode, marker, lang)} · ${Math.ceil(distance(state, marker))} m · ${marker.contested
+  else text = `${markerLabel(operation.mode, marker, lang)} · ${Math.ceil(distance(state, marker))} m · ${jamming(state, marker)
     ? local('PÉRIMÈTRE BROUILLÉ', 'PERIMETER JAMMED', lang)
+    : distance(state, marker) >= EXTINCTION_DIRECTIVE_RANGE ? local('REJOINS LE PÉRIMÈTRE', 'REACH THE PERIMETER', lang)
     : marker.status === 'ready' ? local('CONFIRME E / LOOT', 'CONFIRM E / LOOT', lang)
-      : marker.status === 'holding' ? marker.inRange ? local(`MAINTIENS ${Math.ceil((120 - marker.ticks) / 60)} s`, `HOLD ${Math.ceil((120 - marker.ticks) / 60)}s`, lang)
-        : local('REVIENS DANS LE PÉRIMÈTRE', 'RETURN TO THE PERIMETER', lang) : local('ACTIVE E / LOOT', 'ACTIVATE E / LOOT', lang)}`;
+    : marker.status === 'holding' ? local(`MAINTIENS ${Math.ceil((120 - marker.ticks) / 60)} s`, `HOLD ${Math.ceil((120 - marker.ticks) / 60)}s`, lang)
+    : local('ACTIVE E / LOOT', 'ACTIVATE E / LOOT', lang)}`;
   return { id: operation.id, mode: operation.mode, title: definition.label[lang === 'fr' ? 'fr' : 'en'], text,
     completed, required: definition.required, progress, markTicks: operation.markTicks,
     canMark: Boolean(boss && operation.markTicks <= 0), markerStatus: marker?.status || null,
