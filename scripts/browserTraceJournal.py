@@ -134,7 +134,10 @@ def journal(browser, config, w, h):
     expect(counter).to_contain_text('CG01 · 1 / 15')
     page.locator('.cg-lightbox__filmstrip button').nth(12).click()
     expect(counter).to_contain_text('CG13 · 13 / 15')
-    assert counter.locator('.cg-lightbox__position').evaluate('e => e.getClientRects().length === 1')
+    # Chromium can give each text node its own rectangle on the same line.
+    lines = counter.locator('.cg-lightbox__position').evaluate(
+        'e => Array.from(e.getClientRects(), rect => Math.round(rect.top))')
+    assert len(set(lines)) == 1, (w, lines)
     viewport.locator('img').evaluate('e => e.decode()')
     capture('costume-aevum')
     page.keyboard.press('1')
