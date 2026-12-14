@@ -2,6 +2,8 @@ import { resolveSourceScene, isSourceScenePropVisible, getSourceSceneCompanionCe
 import { getSourceSceneDanger } from './sourceSceneEncounter.js';
 import { HEROES_DB } from './heroes.js';
 import { drawPixelSprite } from './renderer.js';
+import { drawSourceSceneVisualBackdrop } from './sourceSceneVisualAssets.js';
+import { drawSourceSceneCompanionVisual } from './sourceSceneCompanionVisuals.js';
 
 const JUNGLE_HUNTER_HERO = HEROES_DB.find(hero => hero.id==='predator' && hero.universe==='Predator');
 const GREYBACK_ELDER_HERO = HEROES_DB.find(hero => hero.id==='greyback_yautja' && hero.universe==='Predator');
@@ -30,10 +32,11 @@ function drawUnapprovedUnmaskedLocator(ctx, at, title) {
   ctx.restore();
 }
 
-/** Distinct in-engine schematics; existing actor PNGs are reused, not certified 1:1. */
+/** Scene-specific art when loaded; playable schematics remain the fallback. */
 export function drawSourceSceneBackdrop(ctx, stage, width, height) {
   const d=resolveSourceScene(stage);
   if(!d)return false;
+  if(drawSourceSceneVisualBackdrop(ctx, d, width, height))return true;
   ctx.save();
   ctx.fillStyle=d.material==='prey'?'#1c3029':d.material==='ship'?'#0b1616':d.material==='jungle'?'#0d2019':d.material==='shuttle'?'#17292e':d.material==='silo'?'#211d18':'#151e28';
   ctx.fillRect(0,0,width,height);
@@ -135,8 +138,9 @@ export function drawSourceSceneBoard(ctx, engine, animTime, drawEnemy) {
       ctx.strokeStyle='#b98e4f';ctx.lineWidth=5;
       ctx.beginPath();ctx.moveTo(at.x-13,at.y-11);ctx.lineTo(at.x+12,at.y-22);ctx.stroke();
     }
-    if(p.kind==='companion'){
-      // Provisional dog-shaped tactical marker; Sarii's 2022 PNG remains open.
+    if(p.kind==='companion' && !drawSourceSceneCompanionVisual(ctx,engine.stage,p,at)){
+      // The playable dog marker remains while Sarii's dedicated PNG loads,
+      // or if it is unavailable. Follow movement and mission labels stay native.
       ctx.fillStyle='#c8ac82';
       ctx.beginPath();ctx.ellipse(at.x-2,at.y-11,10,5,0,0,Math.PI*2);ctx.fill();
       ctx.beginPath();ctx.arc(at.x+10,at.y-16,6,0,Math.PI*2);ctx.fill();

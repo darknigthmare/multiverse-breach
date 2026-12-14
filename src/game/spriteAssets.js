@@ -40,6 +40,7 @@ export const ROI_BURGONDE_BOSS_SPRITE = '/sprites/generated/bosses/kaamelott/roi
 // Reviewed sprite corrections have their own audited sheets. Historical PNGs
 // remain available with their original provenance and as documented variants.
 export const CORRECTED_CANON_HERO_SPRITES = Object.freeze({
+  naru_prey: "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
   hicks: "/sprites/generated/heroes/alien/hicks-v2-fidelity-wave13-2026-11-09.png",
   feral_predator: "/sprites/generated/heroes/prey/feral-predator-v2-fidelity-wave13-2026-11-09.png",
   ripley: "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
@@ -105,6 +106,18 @@ export const CORRECTED_CANON_HERO_SPRITES = Object.freeze({
 });
 
 export const CORRECTED_HERO_SPRITE_VARIANTS = Object.freeze({
+  naru_prey: Object.freeze([
+    Object.freeze({
+      id: 'fidelity-2026-12-14',
+      label: 'Naru — Prey 2022, tenue de chasse et hache à corde',
+      src: CORRECTED_CANON_HERO_SPRITES.naru_prey,
+      current: true,
+      visualReviewStatus: 'close-to-reference',
+      canonicalFidelityApproved: false,
+      animationStatus: 'adapted-4x4-gameplay-not-cinematic-motion'
+    }),
+    Object.freeze({ id: 'original', label: 'Ancien atlas du projet conservé', src: '/sprites/generated/heroes/prey/naru-prey.png', current: false })
+  ]),
   hicks: Object.freeze([
     Object.freeze({ id: "fidelity-wave13-2026-11-09", label: "Hicks — Aliens 1986, fidélité revue et 16 poses (2026-11-09)", src: CORRECTED_CANON_HERO_SPRITES.hicks, current: true }),
     Object.freeze({ id: 'original', label: 'Ancien atlas du projet conservé', src: "/sprites/generated/heroes/alien/hicks.png", current: false })
@@ -517,13 +530,18 @@ export const HALO_COMPLETE_SPRITE_PACKS = {
 
 export const SPRITE_SHEET_LAYOUTS = {
   ...DISCIPLINE_SPRITE_LAYOUTS,
+  [CORRECTED_CANON_HERO_SPRITES.naru_prey]: {
+    // Four gameplay pose rows; this is not a reconstruction of film motion.
+    columns: 4,
+    rows: 4,
+    rowByState: { idle:0,run:1,attack:2,hit:3 }
+  },
   '/sprites/generated/bosses/predator/feral-predator.png': {
-    // Reuse the existing full-body Prey Feral image as one static figure.
-    // No invented animation frames or 4x4 cropping of a single character.
-    // Film 2022 visual acceptance and independent animation still pending.
-    columns: 1,
-    rows: 1,
-    rowByState: { idle:0,run:0,attack:0,defense:0,support:0,special:0,hit:0,dead:0 }
+    // The existing 1024-square PNG is a 4x4 atlas, not one static figure.
+    // Its masked appearance must still not be used after the mask is stolen.
+    columns: 4,
+    rows: 4,
+    rowByState: { idle:0,run:1,attack:2,hit:3 }
   },
   '/sprites/generated/bosses/godzilla-the-animated-series/crustaceous-rex.png': {
     // One complete static figure. Movement/combat animation is not supplied.

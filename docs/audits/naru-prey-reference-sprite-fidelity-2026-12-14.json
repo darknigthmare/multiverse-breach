@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "scope": "New referenced PNG character sheets; historical generation records are unchanged.",
+  "policy": {
+    "privatePromptsAndIdentifiersPublished": false,
+    "canonicalFidelityApproved": false,
+    "generationIsBashCommand": false,
+    "normalization": "format packing only; no synthesized, duplicated or recolored poses"
+  },
+  "entries": [
+    {
+      "kind": "hero",
+      "id": "naru_prey",
+      "name": "Naru",
+      "universe": "Prey",
+      "output": "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+      "source": {
+        "provider": "OpenAI",
+        "interface": "built-in image_gen",
+        "assertion": "declared by the private input plan"
+      },
+      "sourceImage": {
+        "sha256": "a10a59b8713bca38e5f14ee1ae4804c0e8f6d099fbf2f3675df795304f780f75",
+        "bytes": 1811888,
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "channels": 4
+      },
+      "reference": {
+        "output": "/images/characters/naru-prey-2022-reference-seed-2026-12-14.png",
+        "sha256": "d4def3231b18d485e29b0887cce6e8d4d5483fc90be5c88df4f9d23e4f52c5d1",
+        "bytes": 1177737,
+        "format": "png"
+      },
+      "image": {
+        "sha256": "6f255be54db0b38d94108ca41b2d7bf598296ce795255429a0566f99e73d4c58",
+        "bytes": 1001627,
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "format": "png"
+      },
+      "privateEvidence": {
+        "sha256": "631fd77adf15f894561e24a033cdfc1c6058db75eb460fc3f7a4075c353701f0",
+        "publiclyAvailable": false
+      },
+      "processing": {
+        "operation": "visible-alpha-bounds+4px-fringe+referenced-frame-extraction+common-nearest-scale+4x4-packing",
+        "mode": "strict-grid",
+        "sourceVisiblePixels": 448574,
+        "assignedVisiblePixels": 448574,
+        "minimumSourceGuard": 3,
+        "sourceGridCells": 16,
+        "sourceGridEdges": {
+          "x": [
+            0,
+            314,
+            627,
+            941,
+            1254
+          ],
+          "y": [
+            0,
+            314,
+            627,
+            941,
+            1254
+          ]
+        },
+        "softAlphaOutsideFrameDiscarded": 125822,
+        "softAlphaPixelsPreserved": 227844,
+        "alphaBoundsThreshold": 12,
+        "sourceFringePixels": 4,
+        "softAlphaNormalization": "Keep alpha 1-12 inside each visible alpha>12 bbox expanded by 4 source pixels; discard only alpha 1-12 outside those bounds. No alpha>12 source pixel is removed before resize.",
+        "uniformScale": 0.7508090614886731,
+        "maximumSourceFrameWidth": 247,
+        "maximumSourceFrameHeight": 309,
+        "frameMeasurements": [
+          {
+            "cell": 1,
+            "sourceBounds": {
+              "left": 78,
+              "top": 6,
+              "right": 248,
+              "bottom": 311,
+              "width": 171,
+              "height": 306
+            },
+            "sourceVisibleBounds": {
+              "left": 82,
+              "top": 10,
+              "right": 244,
+              "bottom": 307,
+              "width": 163,
+              "height": 298
+            },
+            "sourceVisiblePixels": 26503,
+            "normalizedWidth": 128,
+            "normalizedHeight": 230
+          },
+          {
+            "cell": 2,
+            "sourceBounds": {
+              "left": 77,
+              "top": 6,
+              "right": 249,
+              "bottom": 311,
+              "width": 173,
+              "height": 306
+            },
+            "sourceVisibleBounds": {
+              "left": 81,
+              "top": 10,
+              "right": 245,
+              "bottom": 307,
+              "width": 165,
+              "height": 298
+            },
+            "sourceVisiblePixels": 26911,
+            "normalizedWidth": 130,
+            "normalizedHeight": 230
+          },
+          {
+            "cell": 3,
+            "sourceBounds": {
+              "left": 78,
+              "top": 8,
+              "right": 246,
+              "bottom": 311,
+              "width": 169,
+              "height": 304
+            },
+            "sourceVisibleBounds": {
+              "left": 82,
+              "top": 12,
+              "right": 242,
+              "bottom": 307,
+              "width": 161,
+              "height": 296
+            },
+            "sourceVisiblePixels": 26095,
+            "normalizedWidth": 127,
+            "normalizedHeight": 228
+          },
+          {
+            "cell": 4,
+            "sourceBounds": {
+              "left": 74,
+              "top": 8,
+              "right": 242,
+              "bottom": 311,
+              "width": 169,
+              "height": 304
+            },
+            "sourceVisibleBounds": {
+              "left": 78,
+              "top": 12,
+              "right": 238,
+              "bottom": 307,
+              "width": 161,
+              "height": 296
+            },
+            "sourceVisiblePixels": 26300,
+            "normalizedWidth": 127,
+            "normalizedHeight": 228
+          },
+          {
+            "cell": 5,
+            "sourceBounds": {
+              "left": 62,
+              "top": 13,
+              "right": 263,
+              "bottom": 303,
+              "width": 202,
+              "height": 291
+            },
+            "sourceVisibleBounds": {
+              "left": 66,
+              "top": 17,
+              "right": 259,
+              "bottom": 299,
+              "width": 194,
+              "height": 283
+            },
+            "sourceVisiblePixels": 27201,
+            "normalizedWidth": 152,
+            "normalizedHeight": 218
+          },
+          {
+            "cell": 6,
+            "sourceBounds": {
+              "left": 57,
+              "top": 12,
+              "right": 265,
+              "bottom": 288,
+              "width": 209,
+              "height": 277
+            },
+            "sourceVisibleBounds": {
+              "left": 61,
+              "top": 16,
+              "right": 261,
+              "bottom": 284,
+              "width": 201,
+              "height": 269
+            },
+            "sourceVisiblePixels": 25223,
+            "normalizedWidth": 157,
+            "normalizedHeight": 208
+          },
+          {
+            "cell": 7,
+            "sourceBounds": {
+              "left": 63,
+              "top": 19,
+              "right": 239,
+              "bottom": 303,
+              "width": 177,
+              "height": 285
+            },
+            "sourceVisibleBounds": {
+              "left": 67,
+              "top": 23,
+              "right": 235,
+              "bottom": 299,
+              "width": 169,
+              "height": 277
+            },
+            "sourceVisiblePixels": 24931,
+            "normalizedWidth": 133,
+            "normalizedHeight": 214
+          },
+          {
+            "cell": 8,
+            "sourceBounds": {
+              "left": 55,
+              "top": 12,
+              "right": 261,
+              "bottom": 300,
+              "width": 207,
+              "height": 289
+            },
+            "sourceVisibleBounds": {
+              "left": 59,
+              "top": 16,
+              "right": 257,
+              "bottom": 296,
+              "width": 199,
+              "height": 281
+            },
+            "sourceVisiblePixels": 25396,
+            "normalizedWidth": 155,
+            "normalizedHeight": 217
+          },
+          {
+            "cell": 9,
+            "sourceBounds": {
+              "left": 37,
+              "top": 14,
+              "right": 283,
+              "bottom": 308,
+              "width": 247,
+              "height": 295
+            },
+            "sourceVisibleBounds": {
+              "left": 41,
+              "top": 18,
+              "right": 279,
+              "bottom": 304,
+              "width": 239,
+              "height": 287
+            },
+            "sourceVisiblePixels": 31185,
+            "normalizedWidth": 185,
+            "normalizedHeight": 221
+          },
+          {
+            "cell": 10,
+            "sourceBounds": {
+              "left": 47,
+              "top": 0,
+              "right": 282,
+              "bottom": 308,
+              "width": 236,
+              "height": 309
+            },
+            "sourceVisibleBounds": {
+              "left": 51,
+              "top": 3,
+              "right": 278,
+              "bottom": 304,
+              "width": 228,
+              "height": 302
+            },
+            "sourceVisiblePixels": 31367,
+            "normalizedWidth": 177,
+            "normalizedHeight": 232
+          },
+          {
+            "cell": 11,
+            "sourceBounds": {
+              "left": 47,
+              "top": 14,
+              "right": 284,
+              "bottom": 308,
+              "width": 238,
+              "height": 295
+            },
+            "sourceVisibleBounds": {
+              "left": 51,
+              "top": 18,
+              "right": 280,
+              "bottom": 304,
+              "width": 230,
+              "height": 287
+            },
+            "sourceVisiblePixels": 29485,
+            "normalizedWidth": 179,
+            "normalizedHeight": 221
+          },
+          {
+            "cell": 12,
+            "sourceBounds": {
+              "left": 36,
+              "top": 9,
+              "right": 272,
+              "bottom": 307,
+              "width": 237,
+              "height": 299
+            },
+            "sourceVisibleBounds": {
+              "left": 40,
+              "top": 13,
+              "right": 268,
+              "bottom": 303,
+              "width": 229,
+              "height": 291
+            },
+            "sourceVisiblePixels": 28038,
+            "normalizedWidth": 178,
+            "normalizedHeight": 224
+          },
+          {
+            "cell": 13,
+            "sourceBounds": {
+              "left": 63,
+              "top": 11,
+              "right": 258,
+              "bottom": 308,
+              "width": 196,
+              "height": 298
+            },
+            "sourceVisibleBounds": {
+              "left": 67,
+              "top": 15,
+              "right": 254,
+              "bottom": 304,
+              "width": 188,
+              "height": 290
+            },
+            "sourceVisiblePixels": 29429,
+            "normalizedWidth": 147,
+            "normalizedHeight": 224
+          },
+          {
+            "cell": 14,
+            "sourceBounds": {
+              "left": 64,
+              "top": 15,
+              "right": 256,
+              "bottom": 308,
+              "width": 193,
+              "height": 294
+            },
+            "sourceVisibleBounds": {
+              "left": 68,
+              "top": 19,
+              "right": 252,
+              "bottom": 304,
+              "width": 185,
+              "height": 286
+            },
+            "sourceVisiblePixels": 30268,
+            "normalizedWidth": 145,
+            "normalizedHeight": 221
+          },
+          {
+            "cell": 15,
+            "sourceBounds": {
+              "left": 41,
+              "top": 27,
+              "right": 257,
+              "bottom": 308,
+              "width": 217,
+              "height": 282
+            },
+            "sourceVisibleBounds": {
+              "left": 45,
+              "top": 31,
+              "right": 253,
+              "bottom": 304,
+              "width": 209,
+              "height": 274
+            },
+            "sourceVisiblePixels": 30613,
+            "normalizedWidth": 163,
+            "normalizedHeight": 212
+          },
+          {
+            "cell": 16,
+            "sourceBounds": {
+              "left": 56,
+              "top": 15,
+              "right": 256,
+              "bottom": 308,
+              "width": 201,
+              "height": 294
+            },
+            "sourceVisibleBounds": {
+              "left": 60,
+              "top": 19,
+              "right": 252,
+              "bottom": 304,
+              "width": 193,
+              "height": 286
+            },
+            "sourceVisiblePixels": 29629,
+            "normalizedWidth": 151,
+            "normalizedHeight": 221
+          }
+        ],
+        "nonemptyCells": 16,
+        "minimumGuard": 14,
+        "visiblePixelsByCell": [
+          14928,
+          15156,
+          14671,
+          14809,
+          15331,
+          14181,
+          14019,
+          14293,
+          17545,
+          17645,
+          16633,
+          15773,
+          16553,
+          17032,
+          17222,
+          16694
+        ],
+        "visibleFootBaselinesByCell": [
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240,
+          240
+        ]
+      },
+      "fileAvailable": true,
+      "provenanceStatus": "private-evidence-recorded",
+      "visualReview": {
+        "status": "close-to-reference",
+        "canonicalFidelityApproved": false
+      },
+      "canonicalFidelityApproved": false
+    }
+  ]
+}

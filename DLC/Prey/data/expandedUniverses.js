@@ -15,7 +15,18 @@ export function createExpandedUniverses() {
       en: 'A stripped-down first hunt across the Great Plains, where observation, traps, and courage beat alien steel.',
       fr: 'Une premiere chasse brute dans les Grandes Plaines, ou observation, pieges et courage battent l acier alien.'
     },
-    hero: { id: 'naru_prey', name: 'Naru', cat: 'tactical', color: '#8c6a45' },
+    hero: {
+      id: 'naru_prey', name: 'Naru', cat: 'tactical', color: '#8c6a45',
+      incarnation: 'Prey (2022) - Naru, 1719 hunt costume with black eye paint',
+      referenceUrl: 'https://www.20thcenturystudios.com/movies/prey',
+      visualAnchor: 'Naru from Prey (2022), during the 1719 hunt: long dark hair, black paint across the eyes, earth-toned fringed buckskin clothing, leggings and high fringed boots. Carry her hatchet with its attached rope. Keep the rope visible and preserve the costume, proportions and equipment across the gameplay poses.',
+      canonStatus: 'source-locked-gameplay-adaptation',
+      visualReviewStatus: 'close-to-reference',
+      canonicalFidelityApproved: false,
+      animationReviewStatus: 'adapted-4x4-gameplay-not-cinematic-motion',
+      equipment: ['Rope-tethered hatchet'],
+      sceneEquipmentNote: 'Raphael\'s flintlock remains a separate scene object; this body sheet does not claim pistol artwork.'
+    },
     allies: [
       { id: 'taabe_prey', name: 'Taabe', cat: 'slayer', color: '#6f4e37' },
       {

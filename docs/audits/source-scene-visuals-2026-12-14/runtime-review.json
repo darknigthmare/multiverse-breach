@@ -1,0 +1,2813 @@
+{
+  "date": "2026-12-14",
+  "renderer": "@napi-rs/canvas Canvas2D",
+  "browserTested": false,
+  "browserBlocker": "Playwright Chromium binary absent; /usr/bin/chromium launcher points to missing /usr/lib/chromium/chromium.",
+  "logicalCanvas": "1040x460",
+  "scope": "Real drawSourceSceneBackdrop and EngineTactics.draw; native source commands. No browser, React HUD, CSS responsiveness, or user input playthrough.",
+  "scenes": [
+    {
+      "id": 50101,
+      "label": "sulaco",
+      "initial": {
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/sulaco-cargo-airlock-1986-v1-2026-12-14.png",
+            "args": [
+              0,
+              2.0096153846153584,
+              1881,
+              831.9807692307693,
+              0,
+              0,
+              1040,
+              460
+            ]
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 228,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 366.26,
+            "y": 182
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "H1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 705.6099999999999,
+            "y": 182
+          },
+          {
+            "type": "text",
+            "text": "I1",
+            "x": 756,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 211.17000000000002,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 280.91,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 350.65,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 358.78,
+            "y": 230
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 420.39,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 490.13,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 559.87,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 629.61,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "H2",
+            "x": 699.35,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 716.8299999999999,
+            "y": 230
+          },
+          {
+            "type": "text",
+            "text": "I2",
+            "x": 769.0899999999999,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 194.34000000000003,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 267.82000000000005,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 341.3,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 414.78000000000003,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 488.26,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 561.74,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 635.22,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "H3",
+            "x": 708.7,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "I3",
+            "x": 782.18,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 177.51000000000005,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 254.73000000000005,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 331.95000000000005,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 409.1700000000001,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 486.39000000000004,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 563.61,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 640.83,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "H4",
+            "x": 718.05,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "I4",
+            "x": 795.27,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 160.68,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 241.64,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 322.6,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 403.56,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 484.52,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 565.48,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 646.44,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "H5",
+            "x": 727.3999999999999,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 750.49,
+            "y": 374
+          },
+          {
+            "type": "text",
+            "text": "I5",
+            "x": 808.3599999999999,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "A6",
+            "x": 143.84999999999997,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "B6",
+            "x": 228.54999999999995,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "C6",
+            "x": 313.25,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "D6",
+            "x": 397.95,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "E6",
+            "x": 482.65,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "F6",
+            "x": 567.35,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "G6",
+            "x": 652.05,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "H6",
+            "x": 736.75,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 761.71,
+            "y": 422
+          },
+          {
+            "type": "text",
+            "text": "I6",
+            "x": 821.45,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "UD-4L",
+            "x": 384.26,
+            "y": 172
+          },
+          {
+            "type": "text",
+            "text": "LOADER",
+            "x": 271.51000000000005,
+            "y": 364
+          },
+          {
+            "type": "text",
+            "text": "AIRLOCK",
+            "x": 678.18,
+            "y": 316
+          },
+          {
+            "type": "text",
+            "text": "LADDER",
+            "x": 599.0899999999999,
+            "y": 316
+          },
+          {
+            "type": "text",
+            "text": "NEWT / BISHOP",
+            "x": 779.71,
+            "y": 412
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 271.51000000000005,
+            "y": 364
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 448.39,
+            "y": 220
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 520,
+            "y": 220
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 591.6099999999999,
+            "y": 220
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 253.51000000000005,
+            "y": 373
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 155.71999999999994,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 185.64000000000001,
+            "y": 325
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 336.34000000000003,
+            "y": 373
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 242.28999999999996,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 264.73,
+            "y": 325
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 200.60000000000002,
+            "y": 277
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/aliens/ripley-aliens.png",
+            "args": [
+              0,
+              0,
+              256,
+              256,
+              -35.46,
+              -64.27125000000001,
+              70.92,
+              70.92
+            ]
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "ELLEN",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/aliens/ripley-aliens.png",
+            "args": [
+              0,
+              0,
+              256,
+              174.08,
+              -17.64705882352941,
+              -12,
+              35.29411764705882,
+              24
+            ]
+          },
+          {
+            "type": "text",
+            "text": "ELLEN RIPLEY ALIENS",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "SULACO — SAS DU HANGAR",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 0/7 · 0/32",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "0/7",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "canvas": {
+          "width": 1040,
+          "height": 460
+        },
+        "board": {
+          "left": 122.01999999999998,
+          "right": 917.98,
+          "top": 143,
+          "bottom": 431,
+          "width": 795.96,
+          "height": 288
+        },
+        "actor": {
+          "id": "ripley_aliens",
+          "x": 184.49120000000005,
+          "y": 372.44
+        },
+        "sourceSceneId": "sulaco_cargo_airlock_1986",
+        "props": [
+          {
+            "id": "dropship",
+            "kind": "dropship",
+            "x": 384.26,
+            "y": 167
+          },
+          {
+            "id": "loader",
+            "kind": "loader",
+            "x": 271.51000000000005,
+            "y": 359
+          },
+          {
+            "id": "airlock",
+            "kind": "airlock",
+            "x": 678.18,
+            "y": 311
+          },
+          {
+            "id": "ladder",
+            "kind": "ladder",
+            "x": 599.0899999999999,
+            "y": 311
+          },
+          {
+            "id": "newt",
+            "kind": "refuge",
+            "x": 779.71,
+            "y": 407
+          }
+        ],
+        "completedCommands": [],
+        "beforeGrid": true,
+        "backgroundReady": true,
+        "heroReady": true,
+        "companionReady": null
+      },
+      "active": {
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/sulaco-cargo-airlock-1986-v1-2026-12-14.png",
+            "args": [
+              0,
+              2.0096153846153584,
+              1881,
+              831.9807692307693,
+              0,
+              0,
+              1040,
+              460
+            ]
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 228,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 366.26,
+            "y": 182
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "H1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 705.6099999999999,
+            "y": 182
+          },
+          {
+            "type": "text",
+            "text": "I1",
+            "x": 756,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 211.17000000000002,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 280.91,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 350.65,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 358.78,
+            "y": 230
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 420.39,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 490.13,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 559.87,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 629.61,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "H2",
+            "x": 699.35,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 716.8299999999999,
+            "y": 230
+          },
+          {
+            "type": "text",
+            "text": "I2",
+            "x": 769.0899999999999,
+            "y": 203
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 194.34000000000003,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 267.82000000000005,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 341.3,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 414.78000000000003,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 488.26,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 561.74,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 635.22,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "H3",
+            "x": 708.7,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "I3",
+            "x": 782.18,
+            "y": 251
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 177.51000000000005,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 254.73000000000005,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 331.95000000000005,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 409.1700000000001,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 486.39000000000004,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 563.61,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 640.83,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "H4",
+            "x": 718.05,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "I4",
+            "x": 795.27,
+            "y": 299
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 160.68,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 241.64,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 322.6,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 403.56,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 484.52,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 565.48,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 646.44,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "H5",
+            "x": 727.3999999999999,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 750.49,
+            "y": 374
+          },
+          {
+            "type": "text",
+            "text": "I5",
+            "x": 808.3599999999999,
+            "y": 347
+          },
+          {
+            "type": "text",
+            "text": "A6",
+            "x": 143.84999999999997,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "B6",
+            "x": 228.54999999999995,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "C6",
+            "x": 313.25,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "D6",
+            "x": 397.95,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "E6",
+            "x": 482.65,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "F6",
+            "x": 567.35,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "G6",
+            "x": 652.05,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "H6",
+            "x": 736.75,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 761.71,
+            "y": 422
+          },
+          {
+            "type": "text",
+            "text": "I6",
+            "x": 821.45,
+            "y": 395
+          },
+          {
+            "type": "text",
+            "text": "UD-4L",
+            "x": 384.26,
+            "y": 172
+          },
+          {
+            "type": "text",
+            "text": "LOADER",
+            "x": 271.51000000000005,
+            "y": 364
+          },
+          {
+            "type": "text",
+            "text": "AIRLOCK",
+            "x": 678.18,
+            "y": 316
+          },
+          {
+            "type": "text",
+            "text": "LADDER",
+            "x": 599.0899999999999,
+            "y": 316
+          },
+          {
+            "type": "text",
+            "text": "NEWT / BISHOP",
+            "x": 779.71,
+            "y": 412
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 520,
+            "y": 268
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 520,
+            "y": 268
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 595.3499999999999,
+            "y": 268
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 670.7,
+            "y": 268
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 336.34000000000003,
+            "y": 373
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 170.68000000000004,
+            "y": 373
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 242.28999999999996,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 264.73,
+            "y": 325
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 419.17,
+            "y": 373
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 328.85999999999996,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 343.82000000000005,
+            "y": 325
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 155.71999999999994,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 185.64000000000001,
+            "y": 325
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 275.95,
+            "y": 277
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/aliens/ripley-aliens.png",
+            "args": [
+              0,
+              0,
+              256,
+              256,
+              -35.46,
+              -64.27125000000001,
+              70.92,
+              70.92
+            ]
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "ELLEN",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/aliens/ripley-aliens.png",
+            "args": [
+              0,
+              0,
+              256,
+              174.08,
+              -17.64705882352941,
+              -12,
+              35.29411764705882,
+              24
+            ]
+          },
+          {
+            "type": "text",
+            "text": "ELLEN RIPLEY ALIENS",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "SULACO — SAS DU HANGAR",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 1/7 · 1/32",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "1/7",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "canvas": {
+          "width": 1040,
+          "height": 460
+        },
+        "board": {
+          "left": 122.01999999999998,
+          "right": 917.98,
+          "top": 143,
+          "bottom": 431,
+          "width": 795.96,
+          "height": 288
+        },
+        "actor": {
+          "id": "ripley_aliens",
+          "x": 268.3411802923712,
+          "y": 372.44
+        },
+        "sourceSceneId": "sulaco_cargo_airlock_1986",
+        "props": [
+          {
+            "id": "dropship",
+            "kind": "dropship",
+            "x": 384.26,
+            "y": 167
+          },
+          {
+            "id": "loader",
+            "kind": "loader",
+            "x": 271.51000000000005,
+            "y": 359
+          },
+          {
+            "id": "airlock",
+            "kind": "airlock",
+            "x": 678.18,
+            "y": 311
+          },
+          {
+            "id": "ladder",
+            "kind": "ladder",
+            "x": 599.0899999999999,
+            "y": 311
+          },
+          {
+            "id": "newt",
+            "kind": "refuge",
+            "x": 779.71,
+            "y": 407
+          }
+        ],
+        "completedCommands": [
+          "loader"
+        ],
+        "beforeGrid": true,
+        "backgroundReady": true,
+        "heroReady": true,
+        "companionReady": null
+      },
+      "resources": [
+        {
+          "src": "/images/source-scenes/sulaco-cargo-airlock-1986-v1-2026-12-14.png",
+          "loaded": true,
+          "width": 1881,
+          "height": 836
+        },
+        {
+          "src": "/sprites/generated/heroes/aliens/ripley-aliens.png",
+          "loaded": true,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "src": "/sprites/generated/bosses/aliens/alien-queen.png",
+          "loaded": false,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "renderScale": null,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": 50106,
+      "label": "prey",
+      "initial": {
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/prey-1719-naru-feral-bog-v1-2026-12-14.png",
+            "args": [
+              0,
+              2.0096153846153584,
+              1881,
+              831.9807692307693,
+              0,
+              0,
+              1040,
+              460
+            ]
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 228,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 366.7942857142857,
+            "y": 175
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 502,
+            "y": 175
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "H1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 704.8085714285714,
+            "y": 175
+          },
+          {
+            "type": "text",
+            "text": "I1",
+            "x": 756,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 213.57428571428574,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 282.78000000000003,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 351.98571428571427,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 421.19142857142856,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 490.39714285714285,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 559.6028571428571,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 628.8085714285714,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "H2",
+            "x": 698.0142857142857,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "I2",
+            "x": 767.22,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 199.14857142857142,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 271.56,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 343.97142857142853,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 416.3828571428571,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 488.7942857142857,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 561.2057142857143,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 633.6171428571429,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "H3",
+            "x": 706.0285714285715,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "I3",
+            "x": 778.44,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 184.72285714285715,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 260.34000000000003,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 335.95714285714286,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 411.5742857142857,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 487.19142857142856,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 562.8085714285714,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 638.4257142857143,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "H4",
+            "x": 714.0428571428571,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "I4",
+            "x": 789.66,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 170.29714285714283,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 249.11999999999998,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 327.9428571428571,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 406.76571428571424,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 485.5885714285714,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 564.4114285714286,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 643.2342857142858,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "H5",
+            "x": 722.0571428571429,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "I5",
+            "x": 800.88,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "A6",
+            "x": 155.87142857142857,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "B6",
+            "x": 237.89999999999998,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "C6",
+            "x": 319.92857142857144,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "D6",
+            "x": 401.95714285714286,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "E6",
+            "x": 483.98571428571427,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "F6",
+            "x": 566.0142857142857,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "G6",
+            "x": 648.0428571428572,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "H6",
+            "x": 730.0714285714287,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "I6",
+            "x": 812.0999999999999,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "A7",
+            "x": 141.4457142857143,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 154.6514285714285,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "B7",
+            "x": 226.68,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "C7",
+            "x": 311.9142857142857,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "D7",
+            "x": 397.1485714285715,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 415.1628571428571,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "E7",
+            "x": 482.3828571428571,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "F7",
+            "x": 567.6171428571429,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "G7",
+            "x": 652.8514285714286,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "H7",
+            "x": 738.0857142857143,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "I7",
+            "x": 823.3199999999999,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 849.3485714285714,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "HERB",
+            "x": 288.34000000000003,
+            "y": 291.5
+          },
+          {
+            "type": "text",
+            "text": "TRAPPER",
+            "x": 359.14857142857136,
+            "y": 332.5
+          },
+          {
+            "type": "text",
+            "text": "BOG",
+            "x": 680.8514285714285,
+            "y": 332.5
+          },
+          {
+            "type": "image",
+            "src": "/images/characters/sarii-prey-2022-v1-2026-12-14.png",
+            "args": [
+              0,
+              0,
+              1254,
+              1254,
+              262.76259224219484,
+              292.1291390728477,
+              33.21854304635762,
+              33.21854304635762
+            ]
+          },
+          {
+            "type": "text",
+            "text": "SARII",
+            "x": 278.7228571428571,
+            "y": 332.5
+          },
+          {
+            "type": "text",
+            "text": "RETURN PATH",
+            "x": 223.94285714285712,
+            "y": 250.5
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 288.34000000000003,
+            "y": 291.5
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 442.78000000000003,
+            "y": 291.5
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 520,
+            "y": 291.5
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/bosses/predator/feral-predator.png",
+            "args": [
+              0,
+              0,
+              256,
+              256,
+              -38,
+              -68.875,
+              76,
+              76
+            ]
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 270.34000000000003,
+            "y": 297
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 180.29714285714283,
+            "y": 338
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 205.94285714285712,
+            "y": 256
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 347.56000000000006,
+            "y": 297
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 260.7228571428571,
+            "y": 338
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 279.9571428571428,
+            "y": 256
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 167.47428571428568,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 218.76571428571424,
+            "y": 215
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+            "args": [
+              0,
+              0,
+              256,
+              256,
+              -33.48,
+              -60.68249999999999,
+              66.96,
+              66.96
+            ]
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NARU",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+            "args": [
+              0,
+              0,
+              256,
+              174.08,
+              -17.64705882352941,
+              -12,
+              35.29411764705882,
+              24
+            ]
+          },
+          {
+            "type": "text",
+            "text": "NARU",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "PREY — NARU ET LE MARÉCAGE",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 0/10 · 0/48",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "0/10",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "canvas": {
+          "width": 1040,
+          "height": 460
+        },
+        "board": {
+          "left": 122.01999999999998,
+          "right": 917.98,
+          "top": 143,
+          "bottom": 430,
+          "width": 795.96,
+          "height": 287
+        },
+        "actor": {
+          "id": "naru_prey",
+          "x": 207.5296,
+          "y": 297.98
+        },
+        "sourceSceneId": "prey_1719_naru_feral_bog",
+        "props": [
+          {
+            "id": "herb",
+            "kind": "herb",
+            "x": 288.34000000000003,
+            "y": 286.5
+          },
+          {
+            "id": "trapper",
+            "kind": "bait",
+            "x": 359.14857142857136,
+            "y": 327.5
+          },
+          {
+            "id": "flintlock",
+            "kind": "flintlock",
+            "x": 442.78000000000003,
+            "y": 286.5
+          },
+          {
+            "id": "mask",
+            "kind": "bone_mask",
+            "x": 520,
+            "y": 286.5
+          },
+          {
+            "id": "mask_mount",
+            "kind": "target",
+            "x": 668.0285714285715,
+            "y": 245.5
+          },
+          {
+            "id": "bog",
+            "kind": "bog",
+            "x": 680.8514285714285,
+            "y": 327.5
+          },
+          {
+            "id": "trophy",
+            "kind": "trophy",
+            "x": 680.8514285714285,
+            "y": 327.5
+          },
+          {
+            "id": "sarii",
+            "kind": "companion",
+            "x": 278.7228571428571,
+            "y": 327.5
+          },
+          {
+            "id": "village",
+            "kind": "exit",
+            "x": 223.94285714285712,
+            "y": 245.5
+          }
+        ],
+        "completedCommands": [],
+        "beforeGrid": true,
+        "backgroundReady": true,
+        "heroReady": true,
+        "companionReady": true
+      },
+      "active": {
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/prey-1719-naru-feral-bog-v1-2026-12-14.png",
+            "args": [
+              0,
+              2.0096153846153584,
+              1881,
+              831.9807692307693,
+              0,
+              0,
+              1040,
+              460
+            ]
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 228,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 366.7942857142857,
+            "y": 175
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 502,
+            "y": 175
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "H1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 704.8085714285714,
+            "y": 175
+          },
+          {
+            "type": "text",
+            "text": "I1",
+            "x": 756,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 213.57428571428574,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 282.78000000000003,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 351.98571428571427,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 421.19142857142856,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 490.39714285714285,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 559.6028571428571,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 628.8085714285714,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "H2",
+            "x": 698.0142857142857,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "I2",
+            "x": 767.22,
+            "y": 196
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 199.14857142857142,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 271.56,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 343.97142857142853,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 416.3828571428571,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 488.7942857142857,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 561.2057142857143,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 633.6171428571429,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "H3",
+            "x": 706.0285714285715,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "I3",
+            "x": 778.44,
+            "y": 237
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 184.72285714285715,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 260.34000000000003,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 335.95714285714286,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 411.5742857142857,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 487.19142857142856,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 562.8085714285714,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 638.4257142857143,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "H4",
+            "x": 714.0428571428571,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "I4",
+            "x": 789.66,
+            "y": 278
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 170.29714285714283,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 249.11999999999998,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 327.9428571428571,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 406.76571428571424,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 485.5885714285714,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 564.4114285714286,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 643.2342857142858,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "H5",
+            "x": 722.0571428571429,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "I5",
+            "x": 800.88,
+            "y": 319
+          },
+          {
+            "type": "text",
+            "text": "A6",
+            "x": 155.87142857142857,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "B6",
+            "x": 237.89999999999998,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "C6",
+            "x": 319.92857142857144,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "D6",
+            "x": 401.95714285714286,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "E6",
+            "x": 483.98571428571427,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "F6",
+            "x": 566.0142857142857,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "G6",
+            "x": 648.0428571428572,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "H6",
+            "x": 730.0714285714287,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "I6",
+            "x": 812.0999999999999,
+            "y": 360
+          },
+          {
+            "type": "text",
+            "text": "A7",
+            "x": 141.4457142857143,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 154.6514285714285,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "B7",
+            "x": 226.68,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "C7",
+            "x": 311.9142857142857,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "D7",
+            "x": 397.1485714285715,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 415.1628571428571,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "E7",
+            "x": 482.3828571428571,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "F7",
+            "x": 567.6171428571429,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "G7",
+            "x": 652.8514285714286,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "H7",
+            "x": 738.0857142857143,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "I7",
+            "x": 823.3199999999999,
+            "y": 401
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 849.3485714285714,
+            "y": 421
+          },
+          {
+            "type": "text",
+            "text": "AIMING MASK",
+            "x": 668.0285714285715,
+            "y": 250.5
+          },
+          {
+            "type": "text",
+            "text": "BOG",
+            "x": 680.8514285714285,
+            "y": 332.5
+          },
+          {
+            "type": "image",
+            "src": "/images/characters/sarii-prey-2022-v1-2026-12-14.png",
+            "args": [
+              0,
+              0,
+              1254,
+              1254,
+              584.4654493850521,
+              292.1291390728477,
+              33.21854304635762,
+              33.21854304635762
+            ]
+          },
+          {
+            "type": "text",
+            "text": "SARII",
+            "x": 600.4257142857143,
+            "y": 332.5
+          },
+          {
+            "type": "text",
+            "text": "RETURN PATH",
+            "x": 223.94285714285712,
+            "y": 250.5
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 600.4257142857143,
+            "y": 332.5
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 597.22,
+            "y": 291.5
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 600.4257142857143,
+            "y": 332.5
+          },
+          {
+            "type": "text",
+            "text": "FERAL / MASK OFF",
+            "x": 680.8514285714285,
+            "y": 264.5
+          },
+          {
+            "type": "text",
+            "text": "ART PENDING",
+            "x": 680.8514285714285,
+            "y": 275.5
+          },
+          {
+            "type": "text",
+            "text": "BOLT TARGET",
+            "x": 680.8514285714285,
+            "y": 332.5
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 743.2771428571428,
+            "y": 338
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 582.4257142857143,
+            "y": 338
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 669.262857142857,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 656.44,
+            "y": 297
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 823.7028571428572,
+            "y": 338
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 752.8942857142856,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 733.6600000000001,
+            "y": 297
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 502,
+            "y": 338
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 585.6314285714286,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 579.22,
+            "y": 297
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 675.6742857142858,
+            "y": 420
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 650.0285714285715,
+            "y": 256
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+            "args": [
+              0,
+              0,
+              256,
+              256,
+              -34.61142857142857,
+              -62.73321428571428,
+              69.22285714285714,
+              69.22285714285714
+            ]
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NARU",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+            "args": [
+              0,
+              0,
+              256,
+              174.08,
+              -17.64705882352941,
+              -12,
+              35.29411764705882,
+              24
+            ]
+          },
+          {
+            "type": "text",
+            "text": "NARU",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "PREY — NARU ET LE MARÉCAGE",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 7/10 · 9/48",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "7/10",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "canvas": {
+          "width": 1040,
+          "height": 460
+        },
+        "board": {
+          "left": 122.01999999999998,
+          "right": 917.98,
+          "top": 143,
+          "bottom": 430,
+          "width": 795.96,
+          "height": 287
+        },
+        "actor": {
+          "id": "naru_prey",
+          "x": 682.6192048848758,
+          "y": 338.96669042149654
+        },
+        "sourceSceneId": "prey_1719_naru_feral_bog",
+        "props": [
+          {
+            "id": "herb",
+            "kind": "herb",
+            "x": 288.34000000000003,
+            "y": 286.5
+          },
+          {
+            "id": "trapper",
+            "kind": "bait",
+            "x": 359.14857142857136,
+            "y": 327.5
+          },
+          {
+            "id": "flintlock",
+            "kind": "flintlock",
+            "x": 442.78000000000003,
+            "y": 286.5
+          },
+          {
+            "id": "mask",
+            "kind": "bone_mask",
+            "x": 520,
+            "y": 286.5
+          },
+          {
+            "id": "mask_mount",
+            "kind": "target",
+            "x": 668.0285714285715,
+            "y": 245.5
+          },
+          {
+            "id": "bog",
+            "kind": "bog",
+            "x": 680.8514285714285,
+            "y": 327.5
+          },
+          {
+            "id": "trophy",
+            "kind": "trophy",
+            "x": 680.8514285714285,
+            "y": 327.5
+          },
+          {
+            "id": "sarii",
+            "kind": "companion",
+            "x": 278.7228571428571,
+            "y": 327.5
+          },
+          {
+            "id": "village",
+            "kind": "exit",
+            "x": 223.94285714285712,
+            "y": 245.5
+          }
+        ],
+        "completedCommands": [
+          "herb",
+          "bait",
+          "flintlock",
+          "take_mask",
+          "set_mask",
+          "sarii_hatchet",
+          "bog"
+        ],
+        "beforeGrid": true,
+        "backgroundReady": true,
+        "heroReady": true,
+        "companionReady": true
+      },
+      "resources": [
+        {
+          "src": "/images/source-scenes/prey-1719-naru-feral-bog-v1-2026-12-14.png",
+          "loaded": true,
+          "width": 1881,
+          "height": 836
+        },
+        {
+          "src": "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+          "loaded": true,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "src": "/sprites/generated/bosses/predator/feral-predator.png",
+          "loaded": true,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "src": "/images/characters/sarii-prey-2022-v1-2026-12-14.png",
+          "loaded": true,
+          "width": 1254,
+          "height": 1254
+        }
+      ],
+      "renderScale": {
+        "naru": {
+          "alphaThreshold": 12,
+          "sourceBounds": {
+            "left": 67,
+            "top": 17,
+            "right": 189,
+            "bottom": 241
+          },
+          "sourceFrameHeight": 256,
+          "runtimeQuadHeight": 66.96,
+          "visibleHeight": 58.589999999999996
+        },
+        "sariiVisibleHeight": 32,
+        "companionToHeroHeight": 0.546168288103772
+      },
+      "canonicalFidelityApproved": false
+    }
+  ]
+}
