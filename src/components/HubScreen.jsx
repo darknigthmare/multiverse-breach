@@ -5941,6 +5941,11 @@ export default function HubScreen({
   const [squadProposal, setSquadProposal] = useState(null);
   const wardrobeSection = useRef(null);
   const wardrobeRequest = useRef(hubNavigationRef?.current?.revealWardrobe);
+  // Consume the Journal shortcut once. Revisiting the tab should start a fresh gallery.
+  const [galleryStart, setGalleryStart] = useState(() => hubNavigationRef?.current?.revealArtwork);
+  useEffect(() => {
+    if (activeTab !== 'cgGallery' && galleryStart) setGalleryStart(null);
+  }, [activeTab, galleryStart]);
   useEffect(() => {
     const section = wardrobeSection.current;
     const wardrobe = section?.querySelector('.character-wardrobe');
@@ -12238,6 +12243,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {activeTab === 'cgGallery' && (
           <CgGallery
             lang={lang}
+            initialArtworkId={galleryStart}
             unlockedHeroes={unlockedHeroes}
             hiddenUniverses={runtimeHiddenUniverses}
             disabledHeroIds={disabledAssets.heroes || []}

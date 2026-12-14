@@ -100,6 +100,13 @@
 .trace-journal .trace-reset { margin-inline-start:10px; }
 .trace-worlds article[data-complete=true] { border-left-color:#89efd7; }
 .trace-worlds h4 span { color:#89efd7; }
+.trace-worlds .trace-open-world {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin-top:12px; padding:8px 12px; width:100%; min-height:44px;
+  font-size:15px; letter-spacing:.01em; color:var(--accent);
+  background:#181629da; border:1px solid #ad925d8a;
+}
+.trace-worlds .trace-open-world:is(:hover,:focus-visible) { border-color:var(--accent); background:#352d40; }
 .trace-targets { color:var(--muted); font-size:16px; }
 .trace-targets summary { margin-top:6px; padding:10px 0 2px; color:#a0f0e8; cursor:pointer; }
 .trace-targets summary:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }

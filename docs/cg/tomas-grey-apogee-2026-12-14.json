@@ -1,0 +1,1457 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "tomas_grey",
+  "heroId": "tomas_grey",
+  "incarnation": "Aevum Fracture — Tomas Grey, canon original du projet (2026) — selected current V2 portrait",
+  "planFile": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "2c6deedd4a1011502969699e22b2c670a2a05d40b465d0c0fb9464458fb2edc5",
+  "reviewFile": "docs/cg/reviews/tomas-grey-apogee-2026-12-14.json",
+  "reviewSha256": "9d8d5f880a35bfc498273351689e83493ac54415ca27d28e38e3288e2edd7c0f",
+  "entries": [
+    {
+      "id": "cg:aevum-fracture:tomas-grey:weaponSolo:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Après le chantier",
+        "en": "Tomas Grey — After the Shift"
+      },
+      "type": "weaponSolo",
+      "slotNumber": 2,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-weaponSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Tomas has left his boots on the locker room bench. The scuffed leather tells the story of a long walk through rain-soaked streets.",
+        "fr": "Tomas a laissé ses bottes sur le banc du vestiaire. À voir l’état du cuir, on devine combien de rues il a parcourues sous la pluie."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/signature-weapon-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/signature-weapon-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/02-weaponSolo.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg02",
+      "backgroundDescription": "La porte vitrée encadre plusieurs dômes et les arcades du quartier sous la pluie. Une rigole d’eau serpente au bord du banc mouillé dont la peinture orange est écaillée. Un jour bleu souligne les plis du cuir et les lampes des casiers se reflètent en orange dans les flaques. Vestiaire du Commonwealth du Ciel à la fin du service. Des casiers de métal et un linge clair occupent le mur de gauche.",
+      "background": {
+        "background": "La porte vitrée encadre plusieurs dômes et les arcades du quartier sous la pluie.",
+        "foreground": "Une rigole d’eau serpente au bord du banc mouillé dont la peinture orange est écaillée.",
+        "lighting": "Un jour bleu souligne les plis du cuir et les lampes des casiers se reflètent en orange dans les flaques.",
+        "location": "Vestiaire du Commonwealth du Ciel à la fin du service.",
+        "midground": "Des casiers de métal et un linge clair occupent le mur de gauche."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg02",
+      "poseBrief": "Une paire de bottes de cuir sombre repose sur les lattes métalliques du banc, une pointe légèrement avancée devant l’autre.",
+      "themeBrief": "Les bottes du chantier céleste",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux bottes sont visibles en entier et les sangles, semelles épaisses et touches orange évoquent le portrait. Les lacets et coutures de ce gros plan sont plus détaillés que sur la référence."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/signature-weapon-apogee-2026-12-14.png",
+          "sha256": "370b1cf26b280b58a17a4a5b00589697362d533dfa83e8d0242101a297065694",
+          "bytes": 2648909,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/signature-weapon-apogee-2026-12-14.webp",
+          "sha256": "49a5d74389449fc6651e62d0bbc33b02305bfa2096a2ca835a7207ad9b2183eb",
+          "bytes": 683286,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/signature-weapon-apogee-2026-12-14-thumb.webp",
+          "sha256": "16c782204ec4aaffa021a0e44ded620c47d70458d64a5fa29f7482adf7fd6656",
+          "bytes": 56168,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:decorSolo:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Le cercle des pierres",
+        "en": "Tomas Grey — The Ring of Stones"
+      },
+      "type": "decorSolo",
+      "slotNumber": 3,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-decorSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The Ministry’s pedestal comes apart one cube at a time. Around it, a ring of worn stones still traces the basin of the old fountain.",
+        "fr": "Le socle du Ministère se défait cube après cube. Autour de lui, les pierres usées dessinent encore le bassin de l’ancienne fontaine."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/decor-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/decor-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/03-decorSolo.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg03",
+      "backgroundDescription": "Deux tours de guet ponctuent le viaduc qui rejoint le quartier du dôme. Des tracés cyan et les ombres des pierres se croisent sur le dallage humide. Le soleil rasant dore les cubes suspendus et ses reflets s’allongent vers le bord de la place. Esplanade de la Capitale aux Quatre Minuits. La bordure circulaire ébréchée entoure le socle qui perd ses blocs supérieurs.",
+      "background": {
+        "background": "Deux tours de guet ponctuent le viaduc qui rejoint le quartier du dôme.",
+        "foreground": "Des tracés cyan et les ombres des pierres se croisent sur le dallage humide.",
+        "lighting": "Le soleil rasant dore les cubes suspendus et ses reflets s’allongent vers le bord de la place.",
+        "location": "Esplanade de la Capitale aux Quatre Minuits.",
+        "midground": "La bordure circulaire ébréchée entoure le socle qui perd ses blocs supérieurs."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg03",
+      "poseBrief": "La vue au ras du sol centre l’ancien bassin dans la perspective du pavage, sous les cubes qui se détachent du socle.",
+      "themeBrief": "La place avant le monument",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le cercle d’origine, le piédestal et les tours du viaduc sont distincts dans cette place déserte. Les lignes cyan du sol se rejoignent et leur nombre exact reste difficile à établir."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/decor-apogee-2026-12-14.png",
+          "sha256": "322cdb77b80d73abd8820cb327c9133d70a5b4994d001935c524eb3108f51df0",
+          "bytes": 2910421,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/decor-apogee-2026-12-14.webp",
+          "sha256": "c1292970e34bcb5e31b4089fb599ac13bf71e52b53da7cf6832ec1c07d2aad1b",
+          "bytes": 820296,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/decor-apogee-2026-12-14-thumb.webp",
+          "sha256": "ad1bd4868390fe1d83deea7cd1a286aa0eabbe26fb1d34e6ec31b099666fec2c",
+          "bytes": 66254,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:coherentScene:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — La marche usée",
+        "en": "Tomas Grey — The Worn Step"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-coherentScene-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Tomas traces the hollow worn by thousands of footsteps. Beneath the Ministry’s stonework, he has found the entrance to the theater.",
+        "fr": "Tomas suit du doigt le creux laissé par des milliers de pas. Sous les pierres du Ministère, il vient de retrouver l’entrée du théâtre."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/coherent-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/coherent-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg04",
+      "backgroundDescription": "Deux viaducs passent devant le dôme central de la ville. Une mosaïque aux deux masques de théâtre affleure sous les débris. Un rai doré traverse le lierre et finit dans la rainure sous le gant. Ancien porche du théâtre de Lume, au pied du monument du Ministère. Les piliers du porche encadrent une statue assise qui tient un masque blanc.",
+      "background": {
+        "background": "Deux viaducs passent devant le dôme central de la ville.",
+        "foreground": "Une mosaïque aux deux masques de théâtre affleure sous les débris.",
+        "lighting": "Un rai doré traverse le lierre et finit dans la rainure sous le gant.",
+        "location": "Ancien porche du théâtre de Lume, au pied du monument du Ministère.",
+        "midground": "Les piliers du porche encadrent une statue assise qui tient un masque blanc."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg04",
+      "poseBrief": "Tomas s’agenouille sur la marche, écarte le pan gauche de son manteau et suit de l’index droit une entaille brillante dans la pierre.",
+      "themeBrief": "La marche sous le socle",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La barbe, le col ardoise et le revers orange restent proches du portrait. La botte arrière disparaît derrière le genou posé au sol et les masques de théâtre sont un ajout au décor."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/coherent-scene-apogee-2026-12-14.png",
+          "sha256": "2ef6db6d74a5d67ebe9bc276338aa9a048ac2a55a5d79cbc990358a6eccd077d",
+          "bytes": 3361037,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/coherent-scene-apogee-2026-12-14.webp",
+          "sha256": "edda2e8a3b34c9dcf3501bd7354ca50b03e5f4e70d35bfe7585233c029217270",
+          "bytes": 1021808,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/coherent-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "5ee37c5d686ee1f48258ec9060dadd16f9804893aa42597bc783e8f3ca338a3f",
+          "bytes": 83680,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:actionScene:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — La rue du dessous",
+        "en": "Tomas Grey — The Street Below"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-actionScene-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "In the Nexus trial, falling stones threaten the street below. Tomas casts a veil of light to keep the rubble on the walkway.",
+        "fr": "Dans l’épreuve du Nexus, des éclats de pierre menacent la rue du dessous. Tomas déploie un voile de lumière pour les retenir sur la passerelle."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/action-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/action-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg05",
+      "backgroundDescription": "Les arches éclairées et le dôme s’élèvent au-dessus des façades à bannières. Une ouverture dans les dalles révèle la voie cyan et les passants à l’étage inférieur. Des arêtes de lumière cuivrée et bleue se reflètent sur la chaussée humide. Passerelle haute du Commonwealth dans l’épreuve du Nexus. Un voile presque transparent bordé d’orange redirige les débris jusqu’aux pavés.",
+      "background": {
+        "background": "Les arches éclairées et le dôme s’élèvent au-dessus des façades à bannières.",
+        "foreground": "Une ouverture dans les dalles révèle la voie cyan et les passants à l’étage inférieur.",
+        "lighting": "Des arêtes de lumière cuivrée et bleue se reflètent sur la chaussée humide.",
+        "location": "Passerelle haute du Commonwealth dans l’épreuve du Nexus.",
+        "midground": "Un voile presque transparent bordé d’orange redirige les débris jusqu’aux pavés."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg05",
+      "poseBrief": "Tomas fait un grand pas de côté et tend la paume gauche devant les fragments, le bras droit plié pour garder l’équilibre.",
+      "themeBrief": "Bouclier de Tranchée Mobile",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les épaules segmentées, la doublure et les genouillères restent nettes. De minuscules passants apparaissent sur la voie inférieure et le voile lumineux se confond légèrement avec le pan du manteau."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/action-scene-apogee-2026-12-14.png",
+          "sha256": "a50c5c5615386302cc8ddc38d6a569056913fdc1624482b2e59e61c99732f7dc",
+          "bytes": 3113066,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/action-scene-apogee-2026-12-14.webp",
+          "sha256": "080aaf2bcfcdcc7c12f4f6f5291d8d9071ce7b03c715d428000f6887e7dcc069",
+          "bytes": 935650,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/action-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "37efd068c9126ffdfaf238e3e2193587c74e448a662df216f2b01237df144daa",
+          "bytes": 81944,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:introPose:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — À hauteur des toits",
+        "en": "Tomas Grey — Above the Rooftops"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-introPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "From the construction lift, Tomas spots a blue crack across the square. Up here he can make out the course of a vanished street.",
+        "fr": "Depuis l’ascenseur du chantier, Tomas repère une fissure bleue au milieu de la place. D’ici, il reconnaît le tracé d’une rue disparue."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/intro-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/intro-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg06",
+      "backgroundDescription": "Le dôme et la grue se détachent sur la fumée qui monte au-dessus des toits. Une flaque sur les plaques de métal reflète la grue, la cheminée et le soleil. L’éclairage ambré de la cabine rejoint le soleil levant au bord de l’écharpe et du manteau. Ascenseur de chantier sur les hauteurs du Commonwealth. Le garde-corps surplombe les toits bleus et une fissure brillante serpente dans la place.",
+      "background": {
+        "background": "Le dôme et la grue se détachent sur la fumée qui monte au-dessus des toits.",
+        "foreground": "Une flaque sur les plaques de métal reflète la grue, la cheminée et le soleil.",
+        "lighting": "L’éclairage ambré de la cabine rejoint le soleil levant au bord de l’écharpe et du manteau.",
+        "location": "Ascenseur de chantier sur les hauteurs du Commonwealth.",
+        "midground": "Le garde-corps surplombe les toits bleus et une fissure brillante serpente dans la place."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg06",
+      "poseBrief": "Tomas tient le montant de sa main droite, pose une botte sur la passerelle et tourne la tête vers la place, l’autre pied encore en cabine.",
+      "themeBrief": "Le retour de l’équipe de nuit",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le visage de profil, les épaules, le col et les bottes se détachent du décor. La flaque reflète la grue et la cheminée, avec quelques traits cyan supplémentaires dans le ciel."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/intro-pose-apogee-2026-12-14.png",
+          "sha256": "8f31b5c932e8288d2907e00174a2e5e0252ec5a12aa5a1d66f61ed8a8aab4986",
+          "bytes": 2981456,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/intro-pose-apogee-2026-12-14.webp",
+          "sha256": "641e6a5d6eb675405a1cd156e8d74c51a341c5b6464171782d7c528f8205ac84",
+          "bytes": 908582,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/intro-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "1bf268ca6292b5a15d1e69b634fe75ba6640dc2d45cb86edc338bf69f79bf409",
+          "bytes": 75278,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:victoryPose:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Le retour de l’eau",
+        "en": "Tomas Grey — The Water Returns"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-victoryPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The first water spills over the basin. To Tomas, the sound of it hitting the paving stones is worth every speech at an unveiling.",
+        "fr": "La première eau déborde de la vasque. Pour Tomas, ce bruit sur les pavés vaut tous les discours d’inauguration."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/victory-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/victory-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg07",
+      "backgroundDescription": "Des arches élevées et un dôme de pierre entourent la place plantée d’arbres. Les bottes se reflètent entre les feuilles jaunes sur les dalles mouillées. Le soleil de l’après-midi éclaire les gouttes d’eau et la doublure des pans écartés. Parvis de la fontaine retrouvée du Commonwealth. La vasque déborde à droite et les fragments sculptés du monument reposent sur des tréteaux à gauche.",
+      "background": {
+        "background": "Des arches élevées et un dôme de pierre entourent la place plantée d’arbres.",
+        "foreground": "Les bottes se reflètent entre les feuilles jaunes sur les dalles mouillées.",
+        "lighting": "Le soleil de l’après-midi éclaire les gouttes d’eau et la doublure des pans écartés.",
+        "location": "Parvis de la fontaine retrouvée du Commonwealth.",
+        "midground": "La vasque déborde à droite et les fragments sculptés du monument reposent sur des tréteaux à gauche."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg07",
+      "poseBrief": "Debout et souriant face à l’eau, Tomas tient un gant à la ceinture de sa main droite nue et ouvre la paume gauche.",
+      "themeBrief": "Le parvis rendu aux habitants",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La doublure orange et les accessoires de ceinture sont bien dégagés. La main droite tient un gant libre près du poignet gauche, sans rendre parfaitement lisible le geste de retrait."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/victory-pose-apogee-2026-12-14.png",
+          "sha256": "fb27a328267a8e35ed8a05c96a783cab8abf21126cec0914ef74ece510dd95b5",
+          "bytes": 3283542,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/victory-pose-apogee-2026-12-14.webp",
+          "sha256": "23bb999b95ab54b60c318eae618970d011e0149cdea5c57693f8d7d45d6b879a",
+          "bytes": 1024258,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/victory-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "d3e973d199c64ad57528ee2bf039f6d9e18779e652d03508a49a1c31edcf369d",
+          "bytes": 86454,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:defeatPose:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Le socle revient",
+        "en": "Tomas Grey — The Pedestal Returns"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-defeatPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Tomas had cleared the tracks before dusk. Under the broken glass roof, he watches the stones fall back into place.",
+        "fr": "Tomas avait dégagé les rails avant la tombée du jour. Sous la verrière brisée, il voit déjà les pierres reprendre leur place."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/defeat-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/defeat-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg08",
+      "backgroundDescription": "Les arcades brisées et la haute verrière encadrent un dôme éclairé. Une flaque et quelques feuilles mortes entourent le seuil de pierre où Tomas reprend son souffle. Un filet orange persiste sous les blocs, dans le bleu froid qui tombe du toit. Hall d’une gare condamnée du Commonwealth. Le socle du monument réapparaît sur les rails et des blocs dessinent un escalier au-dessus.",
+      "background": {
+        "background": "Les arcades brisées et la haute verrière encadrent un dôme éclairé.",
+        "foreground": "Une flaque et quelques feuilles mortes entourent le seuil de pierre où Tomas reprend son souffle.",
+        "lighting": "Un filet orange persiste sous les blocs, dans le bleu froid qui tombe du toit.",
+        "location": "Hall d’une gare condamnée du Commonwealth.",
+        "midground": "Le socle du monument réapparaît sur les rails et des blocs dessinent un escalier au-dessus."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg08",
+      "poseBrief": "À genou sous une arche, Tomas pose une main au sol et l’autre sur son genou relevé, le regard tourné vers les blocs suspendus.",
+      "themeBrief": "La statue repousse",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le profil intact et le gant au sol se détachent devant la pierre bleue. Le genou droit masque la botte arrière et l’extrémité de la doublure atteint le bord gauche."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/defeat-pose-apogee-2026-12-14.png",
+          "sha256": "ded1ca919991a86073cf251356448e81481757b83e3daaeb3f3f8914ca71ab87",
+          "bytes": 3079440,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/defeat-pose-apogee-2026-12-14.webp",
+          "sha256": "36e71dcda73ab9d7b6888e7306bc3a3e5982fccf346cf36b44f854623dd06b7c",
+          "bytes": 891668,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/defeat-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "db1cbd06ffa45ffa5205e933c4ba7c0423d3d0167cb04d52053ada95e45bc05a",
+          "bytes": 77010,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:beachFamily:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Avant la marée haute",
+        "en": "Tomas Grey — Before High Tide"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-beachFamily-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Tomas has built a bridge for every wave that crosses his sandy work site. For once, he knows exactly when the dome will disappear.",
+        "fr": "Tomas a bâti un pont pour chaque vague qui traverse son chantier de sable. Pour une fois, il sait exactement quand le dôme disparaîtra."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/beach-family-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/beach-family-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg09",
+      "backgroundDescription": "Le vrai dôme de pierre domine les pontons et la mer ouverte à l’horizon. Une rangée de petits ponts en sable franchit l’eau près des coquilles et des algues. Le soleil couchant colore les vagues de cuivre et éclaire le bord de la surchemise. Digue des pontons du Commonwealth à marée basse. Le château miniature et les marches occupent le bord de la plage.",
+      "background": {
+        "background": "Le vrai dôme de pierre domine les pontons et la mer ouverte à l’horizon.",
+        "foreground": "Une rangée de petits ponts en sable franchit l’eau près des coquilles et des algues.",
+        "lighting": "Le soleil couchant colore les vagues de cuivre et éclaire le bord de la surchemise.",
+        "location": "Digue des pontons du Commonwealth à marée basse.",
+        "midground": "Le château miniature et les marches occupent le bord de la plage."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg09",
+      "poseBrief": "Assis de profil sur la pierre, Tomas repose un avant-bras sur le genou et lisse de l’autre main le dôme du château de sable.",
+      "themeBrief": "Les châteaux de la marée basse",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Coiffure brune, barbe courte et carrure sont proches du portrait. Les revers orange rappellent la doublure d’origine et la digue prend la forme de marches basses."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/beach-family-apogee-2026-12-14.png",
+          "sha256": "f0d8268b53aec9ab2c7f3fcebeae7ef0d06d700086a8ba32123678ce98f76d02",
+          "bytes": 3145324,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/beach-family-apogee-2026-12-14.webp",
+          "sha256": "e2aecabff0a2b8889af64fb9519a511cbd9aa1f0cc131e7781ffca4e1a49ad95",
+          "bytes": 990832,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/beach-family-apogee-2026-12-14-thumb.webp",
+          "sha256": "467c16d664b795b6a62cb4cb06c74d85c769ce7d4c3f75154500c7f19d5a5f6f",
+          "bytes": 78904,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:maidService:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — La soupe de la relève",
+        "en": "Tomas Grey — Soup for the Next Shift"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-maidService-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The next shift’s train rolls over the viaduct. Tomas brings out the soup before the new arrivals have even found a seat.",
+        "fr": "Le train de la relève franchit le viaduc. Tomas apporte la soupe avant même que les nouveaux arrivants aient trouvé leur banc."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/maid-service-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/maid-service-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg10",
+      "backgroundDescription": "Des convives se sont déjà installés sous les arches où passe le train. Les bancs de bois longent l’allée pavée qui reflète les lampes. Les suspensions jaunes découpent la vapeur blanche devant la pierre sombre. Cantine des équipes du Commonwealth sous le viaduc. Des bols blancs à rebord bleu et un panier de pain attendent sur les tables.",
+      "background": {
+        "background": "Des convives se sont déjà installés sous les arches où passe le train.",
+        "foreground": "Les bancs de bois longent l’allée pavée qui reflète les lampes.",
+        "lighting": "Les suspensions jaunes découpent la vapeur blanche devant la pierre sombre.",
+        "location": "Cantine des équipes du Commonwealth sous le viaduc.",
+        "midground": "Des bols blancs à rebord bleu et un panier de pain attendent sur les tables."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg10",
+      "poseBrief": "Tomas marche entre les tables et tient à deux mains la soupière fumante devant son tablier orange, le visage tourné sur le côté.",
+      "themeBrief": "La soupe de la relève",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La carrure, la barbe et les sourcils restent proches du portrait sous la tenue de service. Les deux anses sont visibles, avec plusieurs convives au fond de la cantine."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/maid-service-apogee-2026-12-14.png",
+          "sha256": "3dbc999442352249c176c2138caf50cff9230c6bfd743994e41fd82b1574b063",
+          "bytes": 3009628,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/maid-service-apogee-2026-12-14.webp",
+          "sha256": "e5b3b367ce18132a6be66e972c63ad81ce96439105be40c9192a53868102fbcc",
+          "bytes": 926136,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/maid-service-apogee-2026-12-14-thumb.webp",
+          "sha256": "30740489e70e53ea075542261c3b085f7f4856380c52ef9b6e45bb267ed44826",
+          "bytes": 79878,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:goofy:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Un air de famille",
+        "en": "Tomas Grey — A Family Resemblance"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-goofy-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "A miniature Tomas has just leapt out of his pocket. He thinks it looks far too stern.",
+        "fr": "Une miniature de Tomas vient de bondir hors de sa poche. Il lui trouve l’air beaucoup trop sévère."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/goofy-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/goofy-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg11",
+      "backgroundDescription": "Des rayonnages de modèles en pierre font face à une tour bleue entourée d’anneaux lumineux. Des plans roulés, des pinceaux et des petits flacons occupent les bords de la scène. Les lampes suspendues et les réverbères de la maquette éclairent la pièce d’un jaune chaud. Atelier de maquettes du Ministère de l’Histoire Correcte. Une rue miniature monte jusqu’au dôme sur l’établi derrière une soucoupe et un dé à coudre.",
+      "background": {
+        "background": "Des rayonnages de modèles en pierre font face à une tour bleue entourée d’anneaux lumineux.",
+        "foreground": "Des plans roulés, des pinceaux et des petits flacons occupent les bords de la scène.",
+        "lighting": "Les lampes suspendues et les réverbères de la maquette éclairent la pièce d’un jaune chaud.",
+        "location": "Atelier de maquettes du Ministère de l’Histoire Correcte.",
+        "midground": "Une rue miniature monte jusqu’au dôme sur l’établi derrière une soucoupe et un dé à coudre."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg11",
+      "poseBrief": "En équilibre sur la botte gauche, Tomas lève un sourcil et ouvre les deux mains autour du buste projeté hors de sa poche.",
+      "themeBrief": "Un buste à sa mesure",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La mèche brune, les épaulières et le manteau restent fidèles à la silhouette du portrait. Le buste a déjà quitté la poche et le regard de Tomas passe un peu au-dessus de lui."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/goofy-apogee-2026-12-14.png",
+          "sha256": "d56aa9f076e88c5a10f60a2554b569c3dbb11ff494d2abfd6f299804e875c148",
+          "bytes": 2916484,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/goofy-apogee-2026-12-14.webp",
+          "sha256": "cb034fb0886cc162aff73dce01cdfb52f87287b15521add07e1b5885275b5cb5",
+          "bytes": 843502,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/goofy-apogee-2026-12-14-thumb.webp",
+          "sha256": "d2289b2b4de950b1ddc0270b4bd3cab230d3d46d4704f74e49e8572f8c3b0ccf",
+          "bytes": 78754,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:alignmentSwap:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Le parc des socles",
+        "en": "Tomas Grey — The Park of Pedestals"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-alignmentSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "What if Tomas designed the monuments the Ministry inserts into the past? Moving a single model could change the garden someone grew up playing in.",
+        "fr": "Et si Tomas dessinait les monuments que le Ministère ajoute au passé ? Il suffirait de déplacer une maquette pour changer le jardin de toute une enfance."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/alignment-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/alignment-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg12",
+      "backgroundDescription": "Des piédestaux identiques jalonnent les allées arborées sous les grues du chantier. Les bottes et les suspensions se reflètent sur un sol de pierre sombre. Les lanternes du bureau bordent la silhouette d’un trait orange devant la grande baie claire. Salle de commande du Ministère dans une autre histoire de Lume. Un socle miniature occupe le milieu d’un plan de jardin entouré de rouleaux et de livres.",
+      "background": {
+        "background": "Des piédestaux identiques jalonnent les allées arborées sous les grues du chantier.",
+        "foreground": "Les bottes et les suspensions se reflètent sur un sol de pierre sombre.",
+        "lighting": "Les lanternes du bureau bordent la silhouette d’un trait orange devant la grande baie claire.",
+        "location": "Salle de commande du Ministère dans une autre histoire de Lume.",
+        "midground": "Un socle miniature occupe le milieu d’un plan de jardin entouré de rouleaux et de livres."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg12",
+      "poseBrief": "Vu de trois quarts dos, Tomas s’appuie sur la table et pose le gant droit sur un socle miniature en regardant par-dessus son épaule.",
+      "themeBrief": "Et si Tomas construisait les faux monuments ?",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le profil barbu, les épaules et les bottes sont reconnaissables de dos. Un reflet du visage apparaît dans la baie et le parc reste visible entre les socles au-delà de la vitre."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/alignment-swap-apogee-2026-12-14.png",
+          "sha256": "9262ac0d006910bf9a1eb268d240b73a46d9556bf5d5a2b1d435ef843addd6a7",
+          "bytes": 2875017,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/alignment-swap-apogee-2026-12-14.webp",
+          "sha256": "93b78968928ed572a186f2b2e4a29ed75f8a24d16795081fcb6b3d1271729afc",
+          "bytes": 825130,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/alignment-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "f279c1489549f0d16ddf1d70ecc37fc42cb01ef85af157e807a8f2b57fb6782f",
+          "bytes": 69378,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:iconicOutfitSwap:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Le manteau de Lume",
+        "en": "Tomas Grey — The Coat of Lume"
+      },
+      "type": "iconicOutfitSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-iconicOutfitSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "What if Tomas borrowed Élise’s coat for a visit to the embassy? The blue fabric would suit him, with a little extra room at the shoulders.",
+        "fr": "Et si Tomas empruntait le manteau d’Élise pour se rendre à l’ambassade ? Le tissu bleu lui irait bien, à condition de laisser un peu de jeu aux épaules."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/elise_varenne.png"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/iconic-outfit-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/13-iconicOutfitSwap.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg13",
+      "backgroundDescription": "Une grande arche encadre les viaducs et le dôme éclairé dans la nuit. Une rose des vents dorée se reflète sur le marbre sous les pans du manteau. La lumière chaude de la lanterne répond aux reflets bleus de la bordure du manteau. Vestibule de l’ambassade de Lume dans une hypothèse d’échange de tenue. Trois patères vides occupent le mur de droite sous une lanterne de verre ambré.",
+      "background": {
+        "background": "Une grande arche encadre les viaducs et le dôme éclairé dans la nuit.",
+        "foreground": "Une rose des vents dorée se reflète sur le marbre sous les pans du manteau.",
+        "lighting": "La lumière chaude de la lanterne répond aux reflets bleus de la bordure du manteau.",
+        "location": "Vestibule de l’ambassade de Lume dans une hypothèse d’échange de tenue.",
+        "midground": "Trois patères vides occupent le mur de droite sous une lanterne de verre ambré."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg13",
+      "poseBrief": "Tomas tourne la tête de profil, bras au repos, tandis que le courant d’air ouvre le long manteau marine sur ses bottes sanglées.",
+      "themeBrief": "Le manteau de Lume",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le col cyan et le foulard du portrait d’Élise sont ajustés à la carrure de Tomas. Sa barbe, ses poches brunes et ses bottes restent reconnaissables, la veste sous le manteau paraît plus lisse que sur sa référence."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier.",
+          "La deuxième référence documente uniquement le costume emprunté."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/iconic-outfit-swap-apogee-2026-12-14.png",
+          "sha256": "c457d8f210c3de0dd44438763ead5e1a6b08dd0a2a49d6fd0f8f64fd5e078cfa",
+          "bytes": 2733517,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/iconic-outfit-swap-apogee-2026-12-14.webp",
+          "sha256": "f7187b833c5c11903e844628459e9cdc927ab0abef105927978c1b4b184a0705",
+          "bytes": 752368,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "90058cc5ed3e17c632baa3189c2f7505d6ee4331de36e5a075e75be18d57c5f0",
+          "bytes": 60812,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:zombieVersion:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — Les plis du granit",
+        "en": "Tomas Grey — Folds of Granite"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-zombieVersion-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "What if the Ministry made Tomas its next monument? In the rain, his scarf would turn to granite before his foot touched the ground.",
+        "fr": "Et si le Ministère faisait de Tomas son prochain monument ? Sous la pluie, son écharpe se changerait en granit avant même que son pied retombe."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/zombie-version-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/zombie-version-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg14",
+      "backgroundDescription": "Des arches de pierre barrent la vue du quartier dominé par le dôme éclairé. De grandes dalles disjointes laissent passer la lumière cyan sous la botte qui éclabousse une flaque. La pluie bleutée et les lueurs orange réfléchies par le pavage soulignent les contours du corps. Cour de moulage du Ministère sous une pluie verticale. Des piédestaux vides encerclent la cour et les cubes qui se détachent du manteau.",
+      "background": {
+        "background": "Des arches de pierre barrent la vue du quartier dominé par le dôme éclairé.",
+        "foreground": "De grandes dalles disjointes laissent passer la lumière cyan sous la botte qui éclabousse une flaque.",
+        "lighting": "La pluie bleutée et les lueurs orange réfléchies par le pavage soulignent les contours du corps.",
+        "location": "Cour de moulage du Ministère sous une pluie verticale.",
+        "midground": "Des piédestaux vides encerclent la cour et les cubes qui se détachent du manteau."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg14",
+      "poseBrief": "Tomas prend appui sur la botte droite et tourne la tête vers son écharpe, les bras écartés et les doigts ouverts pour se rétablir.",
+      "themeBrief": "Le gardien de pierre",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le bas du manteau et le bout de l’écharpe se fragmentent, le visage et les deux mains demeurent intacts. La jambe arrière se soulève dans une course plus marquée que le pas décrit au départ."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/zombie-version-apogee-2026-12-14.png",
+          "sha256": "7850ba5ab3e46ef4f543f090d57653dead613a352c1b1b2d8d7e52546a2a489b",
+          "bytes": 3151064,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/zombie-version-apogee-2026-12-14.webp",
+          "sha256": "5cdec515f551254b4bc67a36091e7f320bc65ce6609f745aa88827872a81520a",
+          "bytes": 904726,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/zombie-version-apogee-2026-12-14-thumb.webp",
+          "sha256": "ef96c6c5c7b2fe2698fffdf3f582113c256e48f39a2562d10caa298d0e658a3d",
+          "bytes": 71248,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:aevum-fracture:tomas-grey:firstStep:openai-v1",
+      "universeKey": "aevum-fracture",
+      "universeName": "Aevum Fracture",
+      "characterKey": "tomas-grey",
+      "characterId": "tomas_grey",
+      "heroId": "tomas_grey",
+      "characterName": "Tomas Grey",
+      "title": {
+        "fr": "Tomas Grey — La première pierre",
+        "en": "Tomas Grey — The First Stone"
+      },
+      "type": "firstStep",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "aevum-fracture-tomas-grey-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "tomas-grey-current-selected-v2-original-2026",
+      "promptId": "cg-tomas-grey-firstStep-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "What if Tomas had kept the first block he removed from a Ministry monument? One red dot would be enough to find it among all the stones in the depot.",
+        "fr": "Et si Tomas avait gardé le premier bloc retiré d’un monument du Ministère ? Une simple pastille rouge suffirait à le retrouver parmi toutes les pierres du dépôt."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "docs/cg/tomas-grey-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "tomas_grey"
+      },
+      "imagePath": "/cg/aevum-fracture/tomas-grey/first-step-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/aevum-fracture/tomas-grey/first-step-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/tomas-grey/15-firstStep.txt",
+      "referenceReviewFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "tomas-grey-apogee-2026-12-14-cg15",
+      "backgroundDescription": "À travers le portail ouvert, une encoche apparaît dans le socle de la statue sur la place. La lumière dessine le quadrillage du portail au pied des bottes. Le jour du matin échauffe le bois des rayonnages et les revers orange du manteau. Dépôt municipal du Commonwealth au début d’une carrière possible. Des étagères vides longent le mur de brique sous une haute fenêtre.",
+      "background": {
+        "background": "À travers le portail ouvert, une encoche apparaît dans le socle de la statue sur la place.",
+        "foreground": "La lumière dessine le quadrillage du portail au pied des bottes.",
+        "lighting": "Le jour du matin échauffe le bois des rayonnages et les revers orange du manteau.",
+        "location": "Dépôt municipal du Commonwealth au début d’une carrière possible.",
+        "midground": "Des étagères vides longent le mur de brique sous une haute fenêtre."
+      },
+      "poseId": "tomas-grey-apogee-2026-12-14-cg15",
+      "poseBrief": "Tomas avance de profil, le talon arrière levé, en soutenant des deux mains un unique bloc de pierre à hauteur de ceinture.",
+      "themeBrief": "La première pierre déposée",
+      "themeSource": "docs/cg/tomas-grey-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le manteau neuf, la barbe courte et les bottes sanglées reprennent le modèle. La pierre à pastille rouge et le vide dans le socle sont lisibles, la main la plus éloignée se voit à peine sous le bloc."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/aevum-fracture/tomas-grey/first-step-apogee-2026-12-14.png",
+          "sha256": "d7cb5a40d4328c5380cc1569ef44ef4370ffca6f6820ac179379dad6e4b7ecc4",
+          "bytes": 2996881,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/aevum-fracture/tomas-grey/first-step-apogee-2026-12-14.webp",
+          "sha256": "d2438ababac32f8130b0065280222be0d3ccb7a77d02da44bb93df1ce55e920a",
+          "bytes": 887660,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/aevum-fracture/tomas-grey/first-step-apogee-2026-12-14-thumb.webp",
+          "sha256": "bf07da1e73d567763893b3dd946202653148778d3027536ecb284be2dd494f3f",
+          "bytes": 75108,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG02": "a736998af7290fa8e518e788b1bc71027556ea32ab207fbaca662020f2f0d07c",
+    "CG03": "0ea2582e05ddd7ddf04ba05b5e9860002fc15d5a37471f314f7d40901a5dc714",
+    "CG04": "ec0cd7f4b11cf131e9625f55ecd7feed21ab6e444173b9c690282ce5a41a85bd",
+    "CG05": "fb402d1679f23ca676438113f4198a86b61ca824ecff381d11c52c4925afdd0f",
+    "CG06": "987ade775b25bd7528f629d08746991bf7a7a71d57a3b4e09118c3a4eb77128a",
+    "CG07": "882dc06d8c2119b9fa788ba52f3c7a901a7c0f1a46db7564b651ac97b4eb6654",
+    "CG08": "ea63b17a54827e0b08b2b799816f535c6f306031027c124b75369aa7b384ae9b",
+    "CG09": "b65af5175dc5c92165a8c4a4372e1c6df2cb2a1d3aec7c816bbb4b4eace4b9c6",
+    "CG10": "893b172bf141c8b40fb44044a438af261199e3c84571fda12f24e315be2464ea",
+    "CG11": "63635970314fb44d7f93e2260ce1f627de6cce0ffebe8d527da6e6d4407ebf60",
+    "CG12": "b5e78119c5abd01194d6d75876b13ac9c1a52c68914141b2d0bc26c77a58469c",
+    "CG13": "81993d732cd256bb2a14065e40b0db2d99e31b126792400c2f826960e3c2aeeb",
+    "CG14": "cd7733ca6330fa07ed742cc33649eae8fd6ae7a5de6753f22e2d300593950445",
+    "CG15": "c05782caf2b94e569564cc8d8c1b409756459e8eee4824ad76c0e18e9da33d6e"
+  },
+  "deliveredNewSlots": 14,
+  "costumeReferences": {
+    "CG13": {
+      "sourceEvidenceFile": "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json",
+      "sourceEvidenceSha256": "b950b86f127b4157a113a68825194b4d7d9c0643525535cdc2e33bc01bbfa80e",
+      "path": "/images/oc-worlds/v2/aevum_fracture/heroes/elise_varenne.png",
+      "sha256": "7b2a7638651cf2c7ab6380d60eb1f095488170a4dc91bfa4aaaf08d9b648c712",
+      "usedForIdentity": false
+    }
+  }
+}

@@ -1,6 +1,33 @@
 # Production CG — fidélité et variantes
 
-## Avancement au 14 décembre 2026 · Essor
+## Avancement au 14 décembre 2026 · Apogée
+
+Les **84 séries originales** sont complètes. Le [bilan des originaux par thème et par univers](BILAN_OC_APOGEE_2026-12-14.md) couvre les 1 257 illustrations applicables. Les trois exclusions historiques de l’Ancre concernent la plage, le service et le changement de tenue. Les séries des autres héros comprennent quinze scènes chacune.
+
+| Univers | Personnages qui passent de 1/15 à 15/15 | Avant | Après | Part |
+|---|---|---:|---:|---:|
+| Thalassa Mnémique | [Oryn Pell](oryn-pell-apogee-2026-12-14.json) et [Sio Lume](sio-lume-apogee-2026-12-14.json) | 17/45 | 45/45 | 100 % |
+| Méridien Creux | [Ysolde Quarz](ysolde-quarz-apogee-2026-12-14.json) et [Bramm Treize](bramm-treize-apogee-2026-12-14.json) | 17/45 | 45/45 | 100 % |
+| Viridienne Ultime | [Cael Rhizome](cael-rhizome-apogee-2026-12-14.json) et [Mousse-Nœud](mousse-noeud-apogee-2026-12-14.json) | 17/45 | 45/45 | 100 % |
+| Aevum Fracture | [Élise Varenne](elise-varenne-apogee-2026-12-14.json) et [Tomas Grey](tomas-grey-apogee-2026-12-14.json) | 17/45 | 45/45 | 100 % |
+
+| Indicateur | Essor | Apogée | Part |
+|---|---:|---:|---:|
+| Univers originaux entièrement illustrés | 21/25 | 25/25 | 100 % |
+| Séries originales complètes | 76/84 | 84/84 | 100 % |
+| Illustrations originales disponibles | 1 145/1 257 | 1 257/1 257 | 100 % |
+| Séries complètes du catalogue entier | 103/1 912 | 111/1 912 | 5,81 % |
+| Illustrations disponibles du catalogue entier | 1 840/28 672 | 1 952/28 672 | 6,81 % |
+
+Le [bilan général](BILAN_APOGEE_2026-12-14.md) recense encore **26 720 scènes à produire**. Il reste 276 séries partielles et 1 525 sans illustration. Les [revues individuelles](reviews/README-apogee-2026-12-14.md) décrivent les écarts de pose et de costume. La mesure porte sur la disponibilité des médias et la couverture des scènes. La fidélité artistique reste à valider.
+
+Le Journal calcule pour sa part la progression de la sauvegarde locale. Il tient compte des personnages recrutés, des univers masqués et des extensions présentes. Dans **Univers → Illustrations**, choisir **Voir les illustrations** ouvre la galerie sur les images obtenues dans ce monde. **Série** parcourt toutes les familles du personnage sélectionné. Le retour à la sélection conserve les filtres.
+
+### Consulter la galerie hors ligne
+
+Exécuter `python3 scripts/buildCgBibleGallery.py --no-zip /chemin/vers/nouveau-dossier` depuis la racine avec Node 22 et les médias installés. Ouvrir `index.html` pour consulter les 1 912 fiches et la sélection de 196 images, dont les 120 scènes des huit séries. Omettre `--no-zip` pour exporter aussi l’archive.
+
+## Historique du 14 décembre 2026 · Essor
 
 Les 84 personnages originaux ont désormais un portrait individuel dans la galerie. Cette livraison ajoute 35 illustrations à la version `50c8dde80`. Le [bilan par thème](BILAN_ESSOR_2026-12-14.md) et les [revues des dix personnages](reviews/README-essor-2026-12-14.md) décrivent les résultats.
 
@@ -15,7 +42,7 @@ Les 84 personnages originaux ont désormais un portrait individuel dans la galer
 | Séries complètes sur tous les univers | 101/1 912 | 103/1 912 | 5,39 % |
 | Illustrations disponibles sur tous les univers | 1 805/28 672 | 1 840/28 672 | 6,42 % |
 
-Les **112 scènes originales restantes** sont réparties à égalité entre huit personnages. Chacun possède sa CG01 et attend les quatorze images suivantes.
+À la publication d’Essor, les 112 scènes originales restantes se répartissaient entre huit personnages. Chacun avait alors son portrait CG01.
 
 | Univers | Personnages | Illustrations restantes |
 |---|---|---:|

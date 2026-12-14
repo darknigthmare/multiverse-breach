@@ -1,0 +1,1471 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "cael_rhizome",
+  "heroId": "cael_rhizome",
+  "incarnation": "Viridienne Ultime — Cael Rhizome, canon original du projet (2026)",
+  "planFile": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "602e3eabd4be816a0e1af51d9942972c2b70aeaed7613ac4521e05cd23636ffd",
+  "reviewFile": "docs/cg/reviews/cael-rhizome-apogee-2026-12-14.json",
+  "reviewSha256": "fa02fc895ff384db0bd26fdde088e2ad21d069ef0a49d978a9c12873e7775332",
+  "entries": [
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:weaponSolo:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Les réserves de la forêt",
+        "en": "Cael Rhizome — The Forest’s Reserves"
+      },
+      "type": "weaponSolo",
+      "slotNumber": 2,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-weaponSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Cael lays his belt on a leaf while he tends the seedlings. A shaft of sunlight brings out the dark speckles on its three pods.",
+        "fr": "Cael laisse sa ceinture sur une feuille le temps de soigner les semis. Un rayon de soleil fait ressortir les points sombres de ses trois capsules."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/signature-weapon-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/signature-weapon-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/02-weaponSolo.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg02",
+      "backgroundDescription": "Des rameaux rouges se détachent sur les arbres bleutés. Le rebord de l’écorce dessine une diagonale garnie de mousse. Un rayon oblique venu du haut à gauche éclaire les poussières et la boucle. Établi d’écorce à la lisière de la pépinière. Une large feuille verte sert de support aux trois capsules.",
+      "background": {
+        "background": "Des rameaux rouges se détachent sur les arbres bleutés.",
+        "foreground": "Le rebord de l’écorce dessine une diagonale garnie de mousse.",
+        "lighting": "Un rayon oblique venu du haut à gauche éclaire les poussières et la boucle.",
+        "location": "Établi d’écorce à la lisière de la pépinière.",
+        "midground": "Une large feuille verte sert de support aux trois capsules."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg02",
+      "poseBrief": "La ceinture dénouée forme une boucle oblique, les trois capsules groupées à gauche sous la boucle de laiton.",
+      "themeBrief": "Les réserves de la forêt",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les capsules rondes reprennent l’ocre moucheté du sprite. La couture du cuir et les attaches en corde sont des détails ajoutés en gros plan. Les capsules restent closes."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/signature-weapon-apogee-2026-12-14.png",
+          "sha256": "79a5be9196243b3fb6a1fcf84e9d1066045ba253bedf71e25d80dd6431ad61be",
+          "bytes": 2500433,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/signature-weapon-apogee-2026-12-14.webp",
+          "sha256": "0e9b5b87e7cf946d669b0ab8d729de6e2131a009525ae69b7ccb72fbc04cb2f3",
+          "bytes": 681432,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/signature-weapon-apogee-2026-12-14-thumb.webp",
+          "sha256": "dc345a635908452352d5edf01a4705f861a4fec5021f39de32e94ed7cefc87bc",
+          "bytes": 65794,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:decorSolo:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — La pépinière des astres éteints",
+        "en": "Cael Rhizome — Nursery of Spent Stars"
+      },
+      "type": "decorSolo",
+      "slotNumber": 3,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-decorSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The seed beds have followed the same curves since the star harvest. This morning, one shoot broke ranks.",
+        "fr": "Les germoirs suivent les mêmes courbes depuis la récolte stellaire. Ce matin, une première tige a quitté le rang."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/decor-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/decor-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/03-decorSolo.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg03",
+      "backgroundDescription": "Des terrasses suspendues se découpent sur un disque d’ombre auréolé. Des racines s’entrelacent au bord d’une allée de mousse. La lumière rose du ciel rejoint la lueur dorée de la graine. Jardin suspendu de la dernière forêt sous un astre obscur. Deux files de germoirs encadrent le bourgeon central incandescent.",
+      "background": {
+        "background": "Des terrasses suspendues se découpent sur un disque d’ombre auréolé.",
+        "foreground": "Des racines s’entrelacent au bord d’une allée de mousse.",
+        "lighting": "La lumière rose du ciel rejoint la lueur dorée de la graine.",
+        "location": "Jardin suspendu de la dernière forêt sous un astre obscur.",
+        "midground": "Deux files de germoirs encadrent le bourgeon central incandescent."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg03",
+      "poseBrief": "La vue suit une allée déserte jusqu’à une graine en pleine ouverture dont la longue tige rouge bifurque vers la droite.",
+      "themeBrief": "La pépinière des astres éteints",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "L’axe de la graine et de l’astre reste dégagé entre les germoirs. Les arcades se poursuivent au-delà du cadre, sans silhouette de Cael."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/decor-apogee-2026-12-14.png",
+          "sha256": "9e5b7f4c113010fd1f77dab5d735f77051eadb7126ff67879aaf72595f66f0e8",
+          "bytes": 3758991,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/decor-apogee-2026-12-14.webp",
+          "sha256": "d3f20b8bf741e9ae481fdc17664392062d25230c32d1aa9001b05de0aa9b7fdc",
+          "bytes": 1317086,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/decor-apogee-2026-12-14-thumb.webp",
+          "sha256": "1c683aaf16cf3b1c27aaa3c4f508e356870913aaf6e8339673ef672aefabdfca",
+          "bytes": 100212,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:coherentScene:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Les greffes qui se sont choisies",
+        "en": "Cael Rhizome — The Grafts That Chose Each Other"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-coherentScene-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "A red shoot brushes a blue fern at the heart of the stump. Cael presses the soil just enough for them to take root together.",
+        "fr": "Une pousse rouge et une fougère bleue se frôlent au cœur de la souche. Cael tasse la terre juste assez pour les laisser s’enraciner ensemble."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/coherent-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/coherent-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg04",
+      "backgroundDescription": "Des chutes d’eau traversent les arches de la canopée. Les cernes d’une souche entourent deux feuilles de couleurs différentes. La trouée à gauche réchauffe les feuilles rouges face à la fraîcheur des cascades. Clairière des greffes au pied des cascades. Un tronc creux forme un abri derrière la fougère bleue.",
+      "background": {
+        "background": "Des chutes d’eau traversent les arches de la canopée.",
+        "foreground": "Les cernes d’une souche entourent deux feuilles de couleurs différentes.",
+        "lighting": "La trouée à gauche réchauffe les feuilles rouges face à la fraîcheur des cascades.",
+        "location": "Clairière des greffes au pied des cascades.",
+        "midground": "Un tronc creux forme un abri derrière la fougère bleue."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg04",
+      "poseBrief": "Accroupi sur un genou, Cael pose sa main gantée sur une souche tandis que ses doigts lumineux se recourbent au-dessus des pousses.",
+      "themeBrief": "Les greffes qui se sont choisies",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "L’œil bleu se lit sous les branches et les deux mains restent distinctes. Les racines s’arrêtent juste au-dessus des feuillages, sans fusion visible des tiges."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/coherent-scene-apogee-2026-12-14.png",
+          "sha256": "ab2e58f143d9913bc4fb9927d10635921ca5d876e32b9f84f54f7ae806f9fe6f",
+          "bytes": 3139764,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/coherent-scene-apogee-2026-12-14.webp",
+          "sha256": "b7e59bdbf31c94c9926d7d5ae4bcf16b2c2ddc3229dee55204ac4c74234dc70a",
+          "bytes": 990776,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/coherent-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "3c4d894468b7e2c482698b6dfdf5708a589b4a2efbee35bd41712f7a5e1a0ac2",
+          "bytes": 92000,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:actionScene:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Pas-racine dans la canopée",
+        "en": "Cael Rhizome — Rootstep in the Canopy"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-actionScene-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Cael follows the sap from branch to branch. A trail of gold still marks his last foothold.",
+        "fr": "D’une branche à l’autre, Cael suit le chemin de la sève. Une traînée d’or marque encore son dernier appui."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/action-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/action-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg05",
+      "backgroundDescription": "Des ponts se superposent sous un arbre entouré d’orbites. Une branche moussue piquetée de fleurs blanches plonge vers le vide. Un contre-jour bleu nuit isole le rouge de la cape et le jaune des racines. Passage aérien du Nexus dans les hautes branches de Viridienne Ultime. Un trait doré remonte vers la branche d’arrivée à droite.",
+      "background": {
+        "background": "Des ponts se superposent sous un arbre entouré d’orbites.",
+        "foreground": "Une branche moussue piquetée de fleurs blanches plonge vers le vide.",
+        "lighting": "Un contre-jour bleu nuit isole le rouge de la cape et le jaune des racines.",
+        "location": "Passage aérien du Nexus dans les hautes branches de Viridienne Ultime.",
+        "midground": "Un trait doré remonte vers la branche d’arrivée à droite."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg05",
+      "poseBrief": "Cael s’élance vers la droite, genou relevé et bras de racines tendu devant lui. Sa cape déployée file en arrière.",
+      "themeBrief": "Pas-racine dans la canopée",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le saut du Pas-racine est lisible entre deux branches séparées. Le bout de la cape sort du cadre et le fil doré longe le bois au-dessous du pied."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/action-scene-apogee-2026-12-14.png",
+          "sha256": "9177f5e8e8d43e0f3be7e7cef62734c2eeae09742c8826c1ee69f1e534a3212b",
+          "bytes": 3107880,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/action-scene-apogee-2026-12-14.webp",
+          "sha256": "da3ed38905a1db0ab20a7aaf65ddd1a19613ab3be5fec258f93a8211fbfe14d7",
+          "bytes": 969110,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/action-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "f58d4031e8e986cc5fb47a47a455a45eff57d50c829697a6bed31beb5e3ee540",
+          "bytes": 91672,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:introPose:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Au seuil du brûlage",
+        "en": "Cael Rhizome — At the Edge of the Burn"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-introPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Ash has reached the nursery gate. As Cael crosses the threshold, he counts the rows of seedlings still green.",
+        "fr": "La cendre gagne la porte de la pépinière. En franchissant le seuil, Cael compte les rangées de semis encore vertes."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/intro-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/intro-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg06",
+      "backgroundDescription": "Une porte rouge se devine derrière les rangs de jeunes plants. Des braises rouges serpentent entre les pierres du chemin. Des rais d’or traversent l’arche et projettent une longue ombre devant Cael. Porte de la pépinière au bord d’une zone de brûlage. Les battants ajourés de l’arche encadrent les bacs à semis.",
+      "background": {
+        "background": "Une porte rouge se devine derrière les rangs de jeunes plants.",
+        "foreground": "Des braises rouges serpentent entre les pierres du chemin.",
+        "lighting": "Des rais d’or traversent l’arche et projettent une longue ombre devant Cael.",
+        "location": "Porte de la pépinière au bord d’une zone de brûlage.",
+        "midground": "Les battants ajourés de l’arche encadrent les bacs à semis."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg06",
+      "poseBrief": "Le torse redressé sous une arche, Cael avance une botte vers le sol noirci et tourne sa tête d’écorce vers la droite.",
+      "themeBrief": "Au seuil du brûlage",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les pointes de la cape suivent le pas et le bras clair se détache du fond. La braise occupe surtout le bord droit du chemin et la botte avant reste sur la pierre."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/intro-pose-apogee-2026-12-14.png",
+          "sha256": "727982ec984ce4e6dd02358bbc64b3a9fd4d2f9b623622c84a84d426f6e8f674",
+          "bytes": 3097402,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/intro-pose-apogee-2026-12-14.webp",
+          "sha256": "7d26efba35e76cf8eb4cffcdc788539f959b5f5365c5fbd127ca8c0d76e8db84",
+          "bytes": 921468,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/intro-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "6dc5f0a2a38ccc3153c29f0fdb0b113990ca6c83777f5f47a4e72caafa3e21e8",
+          "bytes": 81362,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:victoryPose:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — La première constellation sauvage",
+        "en": "Cael Rhizome — The First Wild Constellation"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-victoryPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Cael opens his fingers. Free to chart its own course, a seed rises to meet the first stars of the evening.",
+        "fr": "Cael ouvre les doigts. Libre de suivre sa propre course, une graine rejoint les premières étoiles du soir."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/victory-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/victory-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg07",
+      "backgroundDescription": "Un arbre solitaire se découpe sur les derniers nuages roses du soir. Des fleurs pâles bordent une dalle rocheuse au premier plan. Le ciel violet fait ressortir la traînée d’or de la graine et les sillons éclairés. Belvédère des semis au-dessus de la vallée en terrasses. Un viaduc franchit les cultures en gradins et les cascades.",
+      "background": {
+        "background": "Un arbre solitaire se découpe sur les derniers nuages roses du soir.",
+        "foreground": "Des fleurs pâles bordent une dalle rocheuse au premier plan.",
+        "lighting": "Le ciel violet fait ressortir la traînée d’or de la graine et les sillons éclairés.",
+        "location": "Belvédère des semis au-dessus de la vallée en terrasses.",
+        "midground": "Un viaduc franchit les cultures en gradins et les cascades."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg07",
+      "poseBrief": "Debout au bord d’une terrasse, Cael lève son avant-bras de racines et suit du regard une graine suspendue au-dessus de sa paume.",
+      "themeBrief": "La première constellation sauvage",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le geste part d’un seul bras ramifié et la graine s’en détache nettement. Les points lumineux du ciel suggèrent son trajet sans former un tracé fermé."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/victory-pose-apogee-2026-12-14.png",
+          "sha256": "5e2ad0883961e672d28c4915c6bf1510ce77836b17e39919d95584380d89817a",
+          "bytes": 3243909,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/victory-pose-apogee-2026-12-14.webp",
+          "sha256": "cca10e99255da342503995dfa39eac4e7f4110ace86ec1eb62f9031130ff7b1c",
+          "bytes": 1005798,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/victory-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "63a6abaf27e4471beefd7f805ece6fde9248d1103e835ff37c024f6998ff67cc",
+          "bytes": 89956,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:defeatPose:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Quand la sève se tait",
+        "en": "Cael Rhizome — When the Sap Falls Silent"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-defeatPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Beneath the charred branches, Cael searches for the forest’s last heartbeat. A golden leaf still trembles at his fingertips.",
+        "fr": "Sous les branches calcinées, Cael cherche le dernier battement de la forêt. Une feuille d’or tremble encore au bout de ses doigts."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/defeat-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/defeat-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg08",
+      "backgroundDescription": "Un astre obscur disparaît entre les nuages et les arbres dépouillés. Des fragments de branches noires couvrent le sol cendreux. Un faible halo ambré traverse le gris bleuté des cendres. Sous une arche de bois calciné dans la forêt éteinte. Le tronc courbé entoure la silhouette repliée et une pousse isolée.",
+      "background": {
+        "background": "Un astre obscur disparaît entre les nuages et les arbres dépouillés.",
+        "foreground": "Des fragments de branches noires couvrent le sol cendreux.",
+        "lighting": "Un faible halo ambré traverse le gris bleuté des cendres.",
+        "location": "Sous une arche de bois calciné dans la forêt éteinte.",
+        "midground": "Le tronc courbé entoure la silhouette repliée et une pousse isolée."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg08",
+      "poseBrief": "Un genou au sol sous un tronc brûlé, Cael courbe le front et abaisse son bras ramifié jusqu’à une dernière pousse lumineuse.",
+      "themeBrief": "Quand la sève se tait",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les feuilles rouges restent reconnaissables malgré les ombres. La sève se matérialise en une petite pousse dorée, plus présente que le filament prévu."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/defeat-pose-apogee-2026-12-14.png",
+          "sha256": "9047b69ba68794c9ee69d8f0aaacf41f676ae2660fb6a128f0423de26166edc3",
+          "bytes": 3093602,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/defeat-pose-apogee-2026-12-14.webp",
+          "sha256": "e23dfe1a33f70d133654adf0210ec839ee655f2bb111c133fcb9851e0bcadcfb",
+          "bytes": 818902,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/defeat-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "9359f2da7138b9d8102b948b70ac2749aa682b494687ef03b4b6b47a2eb62761",
+          "bytes": 64294,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:beachFamily:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Des graines dans les galets",
+        "en": "Cael Rhizome — Seeds Among the Pebbles"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-beachFamily-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Cael lays his cape out to dry by the lagoon. With each ripple, the glow of his roots reveals another seed among the pebbles.",
+        "fr": "Au bord du lagon, Cael laisse sécher sa cape. À chaque vague, la lumière de ses racines lui révèle une autre graine entre les galets."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/beach-family-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/beach-family-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg09",
+      "backgroundDescription": "Une pousse géante couronne une colline au-delà des cascades. L’eau claire découvre les pierres arrondies et quelques rubans d’algues. Le soleil de midi dessine des mailles blanches sur le fond turquoise. Rive du lagon aux galets de Viridienne Ultime. Des rides lumineuses entourent la roche plate de la rive.",
+      "background": {
+        "background": "Une pousse géante couronne une colline au-delà des cascades.",
+        "foreground": "L’eau claire découvre les pierres arrondies et quelques rubans d’algues.",
+        "lighting": "Le soleil de midi dessine des mailles blanches sur le fond turquoise.",
+        "location": "Rive du lagon aux galets de Viridienne Ultime.",
+        "midground": "Des rides lumineuses entourent la roche plate de la rive."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg09",
+      "poseBrief": "Assis de biais sur une dalle, une main posée sur ses feuilles rouges, Cael tend les filaments de son autre bras vers l’eau.",
+      "themeBrief": "Des graines dans les galets",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les bottes et le bras lumineux sont bien séparés dans cette pose assise. Le motif des vagues est très net, les graines entre les galets restent suggérées."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/beach-family-apogee-2026-12-14.png",
+          "sha256": "d53b7a204269121209699e7789461f0b419dae686f35376b5d1885fe3204ddf6",
+          "bytes": 3553791,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/beach-family-apogee-2026-12-14.webp",
+          "sha256": "475b3cb0b98389872d9189979c73d7e925b000d17d30e27bb8b8d819fcc5c7a9",
+          "bytes": 1168834,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/beach-family-apogee-2026-12-14-thumb.webp",
+          "sha256": "dfea4f39715b8c414cd8ea82e3c22a05e1ff016c36c19e367312c9c5ce0511de",
+          "bytes": 97724,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:maidService:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — La tournée des jeunes pousses",
+        "en": "Cael Rhizome — Seedling Rounds"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-maidService-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Each little pot holds a seedling waiting for its turn. Cael carries the basket with both hands so even the smallest makes the trip unharmed.",
+        "fr": "Dans chaque godet, une jeune pousse attend son tour. Cael porte la corbeille à deux mains pour que la plus petite arrive entière."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/maid-service-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/maid-service-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg10",
+      "backgroundDescription": "Des arcades de brique se succèdent au bout de l’allée. Des fougères encadrent le sentier pavé couvert de pétales. Le soleil filtré par les feuilles mouchette le tablier et les pierres de la cour. Cour des jardiniers sous les agrumes de la pépinière. Des pots de terre cuite longent un meuble à niches sous un arbre fruitier.",
+      "background": {
+        "background": "Des arcades de brique se succèdent au bout de l’allée.",
+        "foreground": "Des fougères encadrent le sentier pavé couvert de pétales.",
+        "lighting": "Le soleil filtré par les feuilles mouchette le tablier et les pierres de la cour.",
+        "location": "Cour des jardiniers sous les agrumes de la pépinière.",
+        "midground": "Des pots de terre cuite longent un meuble à niches sous un arbre fruitier."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg10",
+      "poseBrief": "Vêtu d’un tablier écru, Cael tient l’anse d’une corbeille de godets et en entoure la base de ses racines claires en marchant.",
+      "themeBrief": "La tournée des jeunes pousses",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La cape et les capsules restent visibles de part et d’autre du tablier. Quelques racines passent devant le panier et laissent les feuilles dégagées."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/maid-service-apogee-2026-12-14.png",
+          "sha256": "0314cc4d4a39f2829f59bcf3323d3534ee9a89c24570474e89d68e23897d05d0",
+          "bytes": 3199409,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/maid-service-apogee-2026-12-14.webp",
+          "sha256": "57d09098763de97fb3aec021cff069a1db4784f6d073e41bd168e54f75069098",
+          "bytes": 1005252,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/maid-service-apogee-2026-12-14-thumb.webp",
+          "sha256": "04679d5373625eb52a322b42dbff4cf8367c38fcdfef0e075fd803fe4cc465c0",
+          "bytes": 92226,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:goofy:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Une cape en pleine floraison",
+        "en": "Cael Rhizome — A Cape in Full Bloom"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-goofy-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Cael hears his leaves rustle behind him. He spins around to catch a glimpse of the yellow flower hitching a ride on his cape.",
+        "fr": "Cael entend ses feuilles bruisser derrière lui. Il tourne sur place pour surprendre la fleur jaune qui voyage au bout de sa cape."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/goofy-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/goofy-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg11",
+      "backgroundDescription": "Des passerelles couvertes de fleurs violettes s’enroulent devant des chutes d’eau. Des bouquets jaunes et quelques pétales épars longent une bordure incurvée. Les reflets de fin de journée étirent l’ombre du pied sur les dalles. Promenade en spirale du jardin fleuri. Une allée ronde suit le mouvement de la cape en éventail.",
+      "background": {
+        "background": "Des passerelles couvertes de fleurs violettes s’enroulent devant des chutes d’eau.",
+        "foreground": "Des bouquets jaunes et quelques pétales épars longent une bordure incurvée.",
+        "lighting": "Les reflets de fin de journée étirent l’ombre du pied sur les dalles.",
+        "location": "Promenade en spirale du jardin fleuri.",
+        "midground": "Une allée ronde suit le mouvement de la cape en éventail."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg11",
+      "poseBrief": "En équilibre sur une seule botte, Cael ramène son autre jambe en arrière et tend une main vers la fleur, les racines déployées à l’opposé.",
+      "themeBrief": "Une cape en pleine floraison",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le pivot est net et la tête revient vers la gauche. La fleur jaune se confond avec la pointe des feuilles rouges, son point d’attache est caché."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/goofy-apogee-2026-12-14.png",
+          "sha256": "2b115c83e9f67b8f2df45bcf9ec5332fb44df201e9d98f43dd32f98aba34a622",
+          "bytes": 3175102,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/goofy-apogee-2026-12-14.webp",
+          "sha256": "6ff5e7f73ae80f3db5e2764595519fa3ff1030cf8930470c2701139ac1f5e0e4",
+          "bytes": 994436,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/goofy-apogee-2026-12-14-thumb.webp",
+          "sha256": "79c2355f1b1ead5ef69556e0d0a3af34068f31478bd632e9ccc15d29c63ca777",
+          "bytes": 94300,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:alignmentSwap:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Et si Cael imposait une seule greffe ?",
+        "en": "Cael Rhizome — What If Cael Chose a Single Graft?"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-alignmentSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "In this possible garden, the Ash Gardener has chosen a single fern. As Cael lowers the bell jar, copies of it already fill every row.",
+        "fr": "Dans ce jardin possible, l’Horticulteur des Cendres a choisi une seule fougère. Lorsque Cael abaisse la cloche, ses semblables occupent déjà chaque rang."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/alignment-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/alignment-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg12",
+      "backgroundDescription": "Les nervures de métal convergent vers une haute verrière. Des dalles quadrillées rejoignent le piédestal de la cloche. Les vitres latérales laissent passer des faisceaux dorés sur le fond bleu froid. Serre de sélection de l’Horticulteur des Cendres. Une fougère isolée sous verre fait face aux rangées de plants identiques.",
+      "background": {
+        "background": "Les nervures de métal convergent vers une haute verrière.",
+        "foreground": "Des dalles quadrillées rejoignent le piédestal de la cloche.",
+        "lighting": "Les vitres latérales laissent passer des faisceaux dorés sur le fond bleu froid.",
+        "location": "Serre de sélection de l’Horticulteur des Cendres.",
+        "midground": "Une fougère isolée sous verre fait face aux rangées de plants identiques."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg12",
+      "poseBrief": "De trois quarts dos, Cael tourne la tête par-dessus son épaule et enroule son bras lumineux autour de la poignée d’une cloche de verre.",
+      "themeBrief": "Et si Cael imposait une seule greffe ?",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le dos de la cape domine et l’œil bleu reste visible de profil. La cloche repose déjà sur son socle, le geste se lit dans le contact avec la poignée."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/alignment-swap-apogee-2026-12-14.png",
+          "sha256": "93a73465f2b3bc9ba7787d0f3a8f39f037ba3a31f6497be2b7fa2583bcad99be",
+          "bytes": 2993337,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/alignment-swap-apogee-2026-12-14.webp",
+          "sha256": "47ce57b8e6fc536d53004ce6944abdad5030d3f6c4f1803ee072073c4b0347ce",
+          "bytes": 904922,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/alignment-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "02abd7e5a4c5ac1884bde8f02ce14bf441188c645ddb8b1990e9eebc745f131a",
+          "bytes": 83316,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:iconicOutfitSwap:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — La robe de la botaniste",
+        "en": "Cael Rhizome — The Botanist’s Gown"
+      },
+      "type": "iconicOutfitSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-iconicOutfitSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Cael tries on Eira Solenne’s gown beneath the trees. With every step, its embroidered roots follow the living ones on his arm.",
+        "fr": "Cael essaie la robe d’Eira Solenne sous les frondaisons. À chacun de ses pas, les racines brodées suivent celles de son bras."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js",
+        "docs/cg/eira-solenne-reference-evidence-wave4-2026-10-20.json",
+        "/sprites/generated/heroes/viridienne-ultime/eira-solenne.png"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/iconic-outfit-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/13-iconicOutfitSwap.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg13",
+      "backgroundDescription": "Des troncs courbes se rejoignent au-dessus des massifs violets. Des fleurs blanches et des feuilles basses bordent un chemin de pierre. Des rais filtrés font briller les fils d’or sur l’étoffe vert forêt. Jardin de la botaniste entre les serres et le sous-bois. Des niches sous une arcade abritent de petits spécimens sous verre.",
+      "background": {
+        "background": "Des troncs courbes se rejoignent au-dessus des massifs violets.",
+        "foreground": "Des fleurs blanches et des feuilles basses bordent un chemin de pierre.",
+        "lighting": "Des rais filtrés font briller les fils d’or sur l’étoffe vert forêt.",
+        "location": "Jardin de la botaniste entre les serres et le sous-bois.",
+        "midground": "Des niches sous une arcade abritent de petits spécimens sous verre."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg13",
+      "poseBrief": "Cael avance en appui latéral, les plis d’une robe vert sombre déployés à gauche et le bras lumineux dégagé à droite.",
+      "themeBrief": "La robe de la botaniste",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les broderies dorées et la robe verte viennent de la tenue d’Eira. Le masque d’écorce, les branches, l’œil bleu, la cape rouge et le bras de Cael demeurent distincts. Les motifs sont redessinés à l’échelle de la robe."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier.",
+          "La deuxième référence documente uniquement le costume emprunté."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/iconic-outfit-swap-apogee-2026-12-14.png",
+          "sha256": "e512db8de494d5642b046dbf697649e5820d8c6629dbab883cf1f58b9cdabef4",
+          "bytes": 3209046,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/iconic-outfit-swap-apogee-2026-12-14.webp",
+          "sha256": "bd2df516c71a926478e7cde093808a7e42cc259f63fbefb03833fb5cfc08b689",
+          "bytes": 1021024,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "2dc58883c417c9d85904b0504ce99ea78ead0ceae6df0a230bcd5ad529a54881",
+          "bytes": 97600,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:zombieVersion:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — La greffe du pollen vide",
+        "en": "Cael Rhizome — The Void Pollen Graft"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-zombieVersion-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Void Pollen drains the clearing of colour. Cael raises his roots to see if the sap still shines through them.",
+        "fr": "Le Pollen du Vide dépouille la clairière de ses couleurs. Cael lève ses racines pour vérifier que la sève y brille encore."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/zombie-version-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/zombie-version-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg14",
+      "backgroundDescription": "La couronne des arbres s’efface dans un ciel de cendre violette. Un même sentier passe des herbes vertes aux racines grisâtres. Les derniers rayons chauds de gauche s’éteignent au bord de la poussière. Lisière d’une clairière atteinte par le Pollen du Vide. Un nuage de particules noires remonte à hauteur du bras levé.",
+      "background": {
+        "background": "La couronne des arbres s’efface dans un ciel de cendre violette.",
+        "foreground": "Un même sentier passe des herbes vertes aux racines grisâtres.",
+        "lighting": "Les derniers rayons chauds de gauche s’éteignent au bord de la poussière.",
+        "location": "Lisière d’une clairière atteinte par le Pollen du Vide.",
+        "midground": "Un nuage de particules noires remonte à hauteur du bras levé."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg14",
+      "poseBrief": "Cael s’arrête en plein pas et incline le masque vers ses racines levées, le gant sombre pendant près de sa hanche.",
+      "themeBrief": "La greffe du pollen vide",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La poussière noire gagne le bras encore lumineux sans changer sa forme. La perte de couleur atteint surtout la clairière à droite et quelques pointes basses de la cape."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/zombie-version-apogee-2026-12-14.png",
+          "sha256": "84a5cc282d09b95ff2cb84f92c37dbbfd31de2f837162485550130a109185208",
+          "bytes": 3378232,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/zombie-version-apogee-2026-12-14.webp",
+          "sha256": "d06fa6b8e9e40dca5f4d8592c0bd8c7b420d42a5fa873b63702a0d99ad73f158",
+          "bytes": 1020924,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/zombie-version-apogee-2026-12-14-thumb.webp",
+          "sha256": "ff6f9df684df870459b6e34c4b70c4af5fa15dd7b4d666515428598c04a1a585",
+          "bytes": 84326,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:cael-rhizome:futureExperienced:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "cael-rhizome",
+      "characterId": "cael_rhizome",
+      "heroId": "cael_rhizome",
+      "characterName": "Cael Rhizome",
+      "title": {
+        "fr": "Cael Rhizome — Le passeur de forêts",
+        "en": "Cael Rhizome — The Forest Ferryman"
+      },
+      "type": "futureExperienced",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-cael-rhizome-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "cael-rhizome-project-sprite-pack-2026",
+      "promptId": "cg-cael-rhizome-futureExperienced-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Many seasons have passed since the seeds chose their orbits. Cael travels from world to world to visit the forests they have grown.",
+        "fr": "Les graines ont choisi leurs orbites depuis bien des saisons. Cael va d’un monde à l’autre pour voir les forêts qu’elles ont fait naître."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+        "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "cael_rhizome"
+      },
+      "imagePath": "/cg/viridienne-ultime/cael-rhizome/future-experienced-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/cael-rhizome/future-experienced-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/cael-rhizome/15-futureExperienced.txt",
+      "referenceReviewFile": "docs/cg/cael-rhizome-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "cael-rhizome-apogee-2026-12-14-cg15",
+      "backgroundDescription": "Des mondes en orbite entourent un arbre solaire aux branches incandescentes. Une branche fleurie s’avance au-dessus du vide, couverte de mousse et de lianes. L’éclat orangé de l’astre borde la ramure et les feuilles de cuivre. Route des forêts suspendues au-dessus des nuages. Deux bosquets de couleurs différentes se rejoignent par un pont végétal.",
+      "background": {
+        "background": "Des mondes en orbite entourent un arbre solaire aux branches incandescentes.",
+        "foreground": "Une branche fleurie s’avance au-dessus du vide, couverte de mousse et de lianes.",
+        "lighting": "L’éclat orangé de l’astre borde la ramure et les feuilles de cuivre.",
+        "location": "Route des forêts suspendues au-dessus des nuages.",
+        "midground": "Deux bosquets de couleurs différentes se rejoignent par un pont végétal."
+      },
+      "poseId": "cael-rhizome-apogee-2026-12-14-cg15",
+      "poseBrief": "De profil vers la droite, Cael avance sur une branche suspendue, talon arrière levé et cape cuivrée emportée par le vent.",
+      "themeBrief": "Le passeur de forêts",
+      "themeSource": "docs/cg/cael-rhizome-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La marche et les pointes rousses distinguent ce voyage du bond dans la canopée. Les marques d’âge de l’écorce sont discrètes et se perdent à l’échelle de la vignette."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/future-experienced-apogee-2026-12-14.png",
+          "sha256": "2e56b68900549967e9c068d19835526a5bfd88b4637c5c46b3c33cc5327affe1",
+          "bytes": 3431272,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/future-experienced-apogee-2026-12-14.webp",
+          "sha256": "0867adfbe86aac1aa5ff320c0d3fe1c656de0df708fa8492d1fc2766766ae01f",
+          "bytes": 1095514,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/cael-rhizome/future-experienced-apogee-2026-12-14-thumb.webp",
+          "sha256": "46baf8f2ac6f8ea2b3b2525583dd75bd3493b90d93960225fa055188b8e6e365",
+          "bytes": 95254,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG02": "cb478ab49d08bb596a309eb6e97162d20c62e7c5f764f2502d7e9827641f5ee0",
+    "CG03": "bdc10f702fcd3a7b8f484e79bfda3af6ec5042c526d0030f7246087451934569",
+    "CG04": "37823d309aee3bc147931ab214189f99dfc367b6e470e5a2fec036f21e5b1f87",
+    "CG05": "2c9c5e1a2a6ef52651cac79ba5299cda7947842310295e8af8b40ad03cfff988",
+    "CG06": "4d815fe141617221b580c5d2d3fdf3d3e7edf75c9bf2f8114522d1b6d46a449d",
+    "CG07": "65c3cb131520f54e145db995389fd23eed25454d825ce23c495e6ccdc108ffeb",
+    "CG08": "77feba9f3512646d1fec1cda96d25417d358c0faf5374fa6d868cc20d703baf2",
+    "CG09": "b1c7fd77ae60ed961a7cb2b954b342c619716025df58d31929ecd3022329ab15",
+    "CG10": "1e053c3ce2afbe0aa78c830a485d7d69f213816d57efec67ba2f6d115b54ce11",
+    "CG11": "cf6281cee2761c7036dd933e78017cccb97b2e268e0349ab9780db67dacb2e1a",
+    "CG12": "f1ca4ff016c9147d39a771b51411c9154bbb2976c68157e8792da4c4995acc3a",
+    "CG13": "fd7ff3fa88aaefec85978d707c57709cc61930d6918754bbe091b838221d261e",
+    "CG14": "c0711370ca8bbfe089eb7eec61398d57abd5da6acaa4aca26337ec47afbd5e77",
+    "CG15": "f2ae875e9c266ae889a6e6fae4e06938418d0f70ea7cf6875bc3a70a7239d7f2"
+  },
+  "deliveredNewSlots": 14,
+  "costumeReferences": {
+    "CG13": {
+      "sourceEvidenceFile": "docs/cg/eira-solenne-reference-evidence-wave4-2026-10-20.json",
+      "sourceEvidenceSha256": "9a3bf0b626bce89dd7f8678c3b77f4b711ec761ca4bafdc1eeeac40ee65ab053",
+      "path": "/sprites/generated/heroes/viridienne-ultime/eira-solenne.png",
+      "sha256": "eeddaedeed904f504c8c8fd352f8dafc4e4d1e18486de0676edf9940beb00182",
+      "usedForIdentity": false
+    }
+  }
+}

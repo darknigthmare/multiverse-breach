@@ -2581,7 +2581,7 @@ function App() {
     sound.playSfx('click');
   };
 
-  const continueTrace = async (modeId, wardrobeHeroId) => {
+  const continueTrace = async (modeId, { wardrobeHeroId, artworkId } = {}) => {
     const isCurrent = cloudEpochRef.current.capture();
     let effectiveOnboarding = onboarding;
     let effectiveRoster = unlockedHeroes;
@@ -2600,7 +2600,7 @@ function App() {
       && titleEditions.some(item => item.heroId === wardrobeHeroId);
     const destination = openWardrobe
       ? { activeTab: 'roster', selectedHeroId: wardrobeHeroId, mediaFilter: 'all', revealWardrobe: wardrobeHeroId }
-      : modeId === 'cgGallery' ? { activeTab: 'cgGallery' }
+      : modeId === 'cgGallery' ? { activeTab: 'cgGallery', revealArtwork: artworkId }
       : modeId === 'story' ? { activeTab: 'missions', missionScreen: 'story', missionWorkspaceView: 'campaign',
         missionModeFilter: 'all', mediaFilter: 'all', briefingStageId: null, showMissionArchive: false }
       : destinationNavigation(modeId);
@@ -2680,7 +2680,7 @@ function App() {
           onOpenMode={continueTrace}
           editions={titleEditions}
           ownedHeroes={unlockedHeroes}
-          onOpenWardrobe={heroId => continueTrace(null, heroId)}
+          onOpenWardrobe={heroId => continueTrace(null, { wardrobeHeroId: heroId })}
           onNewTrace={startNewLocalTrace}
           onOpenCollection={openTitleCollection}
           onBackToTitle={() => { setCurrentScreen('title'); sound.playSfx('click'); }}

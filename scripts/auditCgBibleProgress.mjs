@@ -71,7 +71,7 @@ export async function auditCgProgress({
   if (hero || gaps) report.subjects = [];
   const seen = new Set();
   const fingerprints = new Map();
-  const universes = new Set();
+  const universes = new Map();
   for (const [characterId, subject] of subjects) {
     const profile = authority.get(characterId);
     const jobs = indexBy(queue.get(characterId).jobs, 'slot');
@@ -83,7 +83,6 @@ export async function auditCgProgress({
     const isOriginal = profile.incarnation?.status === 'original-project-canon';
     if (oc && !isOriginal) continue;
     let hasVerifiedReference = false;
-    universes.add(subject.universe);
     totals.subjects++;
     const row = { characterId, universe: subject.universe, available: 0, notApplicable: [], missing: {} };
     if (isOriginal) {
@@ -191,6 +190,14 @@ export async function auditCgProgress({
     }
     row.applicable = SLOT_IDS.length - row.notApplicable.length;
     const complete = row.available === row.applicable;
+    const world = universes.get(row.universe) || {
+      name: row.universe, subjects: 0, subjectsComplete: 0, available: 0, applicable: 0
+    };
+    world.subjects++;
+    if (complete) world.subjectsComplete++;
+    world.available += row.available;
+    world.applicable += row.applicable;
+    universes.set(row.universe, world);
     if (isOriginal) {
       if (row.available > 0) report.originals.subjectsIllustrated++;
       if (complete) report.originals.subjectsComplete++;
@@ -208,6 +215,12 @@ export async function auditCgProgress({
   }
   assert(totals.subjects, 'Empty selection');
   totals.universes = universes.size;
+  // Give unfinished collections priority. Compare exact ratios, including
+  // unavailable local assets in the denominator and excluding documented N/A.
+  const rank = row => row.available === row.applicable ? 2 : row.available ? 0 : 1;
+  report.byUniverse = [...universes.values()].sort((a, b) =>
+    rank(a) - rank(b) || b.available * a.applicable - a.available * b.applicable
+    || String(a.name).localeCompare(String(b.name), 'fr'));
   totals.applicable = totals.slots - totals.notApplicable;
   totals.availablePercent = Number((100 * totals.available / totals.applicable).toFixed(3));
   return report;
@@ -219,7 +232,7 @@ const themesFr = [
 ];
 const numberFr = value => value.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
 
-export function formatCgProgress({ totals, originals, originalReferences, bySlot, issues, subjects }, selection = {}) {
+export function formatCgProgress({ totals, originals, originalReferences, bySlot, byUniverse, issues, subjects }, selection = {}) {
   const ratio = (label, done, total) => {
     const percent = total ? numberFr(100 * done / total) + ' %' : '—';
     return '| ' + [label, numberFr(done), numberFr(total), percent].join(' | ') + ' |';
@@ -235,19 +248,32 @@ export function formatCgProgress({ totals, originals, originalReferences, bySlot
     ratio('Fiches sans illustration disponible', totals.subjectsUnstarted, totals.subjects),
     ratio('Variantes archivées accessibles', totals.archivedAvailable, totals.archived)
   ];
+  if (byUniverse?.length) {
+    const applicable = byUniverse.filter(world => world.applicable);
+    lines.push(ratio('Univers entièrement illustrés', applicable.filter(world => world.available === world.applicable).length, applicable.length));
+  }
   if (originalReferences.subjects) lines.push(
     ratio('Illustrations de personnages originaux', originals.available, originals.applicable),
     ratio('Personnages originaux avec au moins une illustration', originals.subjectsIllustrated, originalReferences.subjects),
     ratio('Portraits CG01 des originaux', originals.portraits, originals.portraitsApplicable),
     ratio('Séries originales complètes', originals.subjectsComplete, originalReferences.subjects),
-    ratio('Références originales vérifiées', originalReferences.verified, originalReferences.subjects),
-    ratio('Scènes originales prêtes parmi celles à produire', originals.readyForGeneration, originals.unproduced)
+    ratio('Références originales vérifiées', originalReferences.verified, originalReferences.subjects)
   );
+  if (originals.unproduced) lines.push(
+    ratio('Scènes originales prêtes parmi celles à produire', originals.readyForGeneration, originals.unproduced));
   lines.push('', '## Par thème', '', '| Thème | Disponibles | Applicables | Part |', '| --- | ---: | ---: | ---: |');
   SLOT_IDS.forEach((id, i) => {
     const { available, unavailable, unproduced } = bySlot[id];
     lines.push(ratio(id + ' · ' + themesFr[i], available, available + unavailable + unproduced));
   });
+  if (byUniverse?.length && (selection.oc || selection.universes)) {
+    lines.push('', '## Par univers', '', '| Univers | Disponibles | Applicables | Part | Séries complètes |',
+      '| --- | ---: | ---: | ---: | ---: |');
+    for (const row of byUniverse) {
+      const name = String(row.name).replaceAll('|', '\\|');
+      lines.push(ratio(name, row.available, row.applicable) + ' ' + row.subjectsComplete + '/' + row.subjects + ' |');
+    }
+  }
   if (subjects?.length) {
     lines.push('', '## Par fiche', '', '| Identifiant | Disponibles | Applicables | Part |', '| --- | ---: | ---: | ---: |');
     for (const row of subjects) lines.push(ratio(row.characterId, row.available, row.applicable));
@@ -261,10 +287,11 @@ export function formatCgProgress({ totals, originals, originalReferences, bySlot
 
 async function main() {
   const { values } = parseArgs({ options: {
-    hero: { type: 'string' }, oc: { type: 'boolean' }, gaps: { type: 'boolean' }, bilan: { type: 'boolean' }, help: { type: 'boolean' }
+    hero: { type: 'string' }, oc: { type: 'boolean' }, gaps: { type: 'boolean' }, bilan: { type: 'boolean' },
+    universes: { type: 'boolean' }, help: { type: 'boolean' }
   } });
   if (values.help) {
-    console.log('node scripts/auditCgBibleProgress.mjs [--hero ID] [--oc] [--gaps] [--bilan]\nRead-only audit. Use --bilan for French Markdown instead of JSON. File failures return 1. No visual approval is inferred.');
+    console.log('node scripts/auditCgBibleProgress.mjs [--hero ID] [--oc] [--gaps] [--bilan] [--universes]\nRead-only audit. Use --bilan for French Markdown, --universes for a per-world breakdown. File failures return 1. No visual approval is inferred.');
     return;
   }
   const report = await auditCgProgress({

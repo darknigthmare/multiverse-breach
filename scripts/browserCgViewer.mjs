@@ -173,14 +173,19 @@ try {
         assert.equal(await details.getAttribute('open'), null);
         const fontState = () => reset.evaluate(node => ({ font: parseFloat(getComputedStyle(node).fontSize), root: getComputedStyle(document.documentElement).fontSize, scale: document.documentElement.style.getPropertyValue('--game-text-scale') }));
         record.fontScale = { initial: await fontState() };
-        await page.evaluate(() => document.documentElement.style.setProperty('--game-text-scale', '1'));
-        await page.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '16px');
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
-        record.fontScale.normal = await fontState();
-        await page.evaluate(() => document.documentElement.style.setProperty('--game-text-scale', '1.5'));
-        await page.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '24px');
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
-        record.fontScale.large = await fontState();
+        // Chromium can update the root before the portal's rem-based buttons.
+        // Wait for both computed sizes instead of sampling on an arbitrary frame.
+        const measureScale = async scale => {
+          await page.evaluate(value => document.documentElement.style.setProperty('--game-text-scale', String(value)), scale);
+          await page.waitForFunction(({ scale, initial }) => {
+            const control = document.querySelector('.cg-lightbox__controls button[aria-keyshortcuts="0"]');
+            return control && getComputedStyle(document.documentElement).fontSize === 16 * scale + 'px'
+              && Math.abs(parseFloat(getComputedStyle(control).fontSize) - initial * scale / 1.5) < 0.01;
+          }, { scale, initial: record.fontScale.initial.font });
+          return fontState();
+        };
+        record.fontScale.normal = await measureScale(1);
+        record.fontScale.large = await measureScale(1.5);
         record.fontScale.ratio = record.fontScale.large.font / record.fontScale.normal.font;
         assert.ok(Math.abs(record.fontScale.ratio - 1.5) < 0.01, JSON.stringify(record.fontScale));
         record.controls = await page.locator('.cg-lightbox__controls button').evaluateAll(nodes => nodes.map(node => ({ height: node.getBoundingClientRect().height, width: node.getBoundingClientRect().width })));

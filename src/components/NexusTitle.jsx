@@ -131,7 +131,7 @@ export default function NexusTitle({ lang, editions, ownedHeroes, onOpenWardrobe
     {dialog === 'journal' && progressSummary.journal && <NexusPanel variant="journal" lang={lang}
       label={fr ? 'Journal de la Trace' : 'Trace journal'} onClose={close}>
       <React.Suspense fallback={<p role="status">{fr ? 'Ouverture du journal…' : 'Opening journal…'}</p>}>
-        <TraceJournal lang={lang} data={progressSummary.journal} onNavigate={tab => { close(); onOpenMode(tab); }} />
+        <TraceJournal lang={lang} data={progressSummary.journal} onNavigate={(tab, options) => { close(); onOpenMode(tab, options); }} />
       </React.Suspense>
     </NexusPanel>}
     {dialog === 'art' && item && <EditionPreview lang={lang} item={item} onClose={close} onStep={step}

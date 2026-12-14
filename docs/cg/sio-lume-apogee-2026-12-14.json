@@ -1,0 +1,1471 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "sio_lume",
+  "heroId": "sio_lume",
+  "incarnation": "Thalassa Mnémique — Sio Lume, canon original du projet (2026)",
+  "planFile": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "c40b15203e16a71bb7f74e2a67b9bba56575589c388d4d997218af32fecfcc6a",
+  "reviewFile": "docs/cg/reviews/sio-lume-apogee-2026-12-14.json",
+  "reviewSha256": "1400c2d359101a901e51bfb54a83cfd1612035bd6f57b5d6f5729bb91c4fa1cb",
+  "entries": [
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:weaponSolo:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Les coquilles d’écoute",
+        "en": "Sio Lume — Listening shells"
+      },
+      "type": "weaponSolo",
+      "slotNumber": 2,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-weaponSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Avant d’écouter une déposition, Sio pose son casque sur le verre. Il lui suffit de suivre la spirale du sel pour retrouver la première note.",
+        "en": "Before listening to a testimony, Sio sets her headphones on the glass. Following the spiral of salt takes her back to the first note."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/signature-weapon-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/signature-weapon-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/02-weaponSolo.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg02",
+      "backgroundDescription": "Table d’écoute des Archives de Sel. Une spirale de cristaux suit la courbe du plateau de verre. Le casque ouvert et son reflet occupent le centre de la table. Des poissons passent devant les galeries sous les voûtes tapissées de coraux. Des rayons bleus traversent le verre et soulignent les reflets nacrés des coquilles.",
+      "background": {
+        "location": "Table d’écoute des Archives de Sel.",
+        "foreground": "Une spirale de cristaux suit la courbe du plateau de verre.",
+        "midground": "Le casque ouvert et son reflet occupent le centre de la table.",
+        "background": "Des poissons passent devant les galeries sous les voûtes tapissées de coraux.",
+        "lighting": "Des rayons bleus traversent le verre et soulignent les reflets nacrés des coquilles."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg02",
+      "poseBrief": "Le casque repose de biais sur une table ronde. La coquille la plus proche présente sa spirale de face et la seconde laisse voir le coussinet.",
+      "themeBrief": "Les coquilles d’écoute",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "L’arceau et les deux coquilles lavande sont entièrement dégagés. Les coussinets épais et les voyants cyan aux charnières détaillent des zones masquées par les cheveux dans la référence. Aucun mannequin."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/signature-weapon-apogee-2026-12-14.png",
+          "sha256": "621578135a302f5a06f88cb9a5cb4100cdc92ce86e82c60e64cef36a09519687",
+          "bytes": 2700045,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/signature-weapon-apogee-2026-12-14.webp",
+          "sha256": "a63cc02492f64efc056240365dd343274bf5588c899004bfc3853e933437c1a8",
+          "bytes": 701888,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/signature-weapon-apogee-2026-12-14-thumb.webp",
+          "sha256": "af2e28c29af1239de4b6281b3c78e5305c59bd0dc89c243baa5054484f785085",
+          "bytes": 63232,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:decorSolo:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Les neuf cloches",
+        "en": "Sio Lume — The nine bells"
+      },
+      "type": "decorSolo",
+      "slotNumber": 3,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-decorSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "À la Bibliothèque Bathyscaphe, neuf cloches entourent le moteur. Sio saurait les distinguer les yeux fermés, même sous des mètres d’eau.",
+        "en": "Nine bells surround the engine in the Bathyscaphe Library. Sio could tell them apart with her eyes closed, even deep underwater."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/decor-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/decor-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/03-decorSolo.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg03",
+      "backgroundDescription": "Pont central de la Bibliothèque Bathyscaphe. Un garde-corps bas en métal doré longe les dalles violettes de la coursive. Les lignes cyan relient les cloches de bronze au moteur circulaire. Des étages de rayonnages suspendus disparaissent sous la ligne de flottaison de la coupole. Les rayons blancs du soleil traversent les vagues et se mêlent à la lumière bleue du moteur.",
+      "background": {
+        "location": "Pont central de la Bibliothèque Bathyscaphe.",
+        "foreground": "Un garde-corps bas en métal doré longe les dalles violettes de la coursive.",
+        "midground": "Les lignes cyan relient les cloches de bronze au moteur circulaire.",
+        "background": "Des étages de rayonnages suspendus disparaissent sous la ligne de flottaison de la coupole.",
+        "lighting": "Les rayons blancs du soleil traversent les vagues et se mêlent à la lumière bleue du moteur."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg03",
+      "poseBrief": "Du haut de la coursive, le regard plonge vers le pont circulaire et les neuf cloches inclinées autour du moteur.",
+      "themeBrief": "Les neuf cloches de censure",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les neuf cloches et leurs battants se distinguent sur le pont désert. Des traits lumineux se prolongent au-delà du cercle et les ombres restent séparées par endroits."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/decor-apogee-2026-12-14.png",
+          "sha256": "61fa30bfebbed6b14f8bad124704eb200b3f920411d5eca8e2b76a9b5d4d50b9",
+          "bytes": 3655694,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/decor-apogee-2026-12-14.webp",
+          "sha256": "269929a20f2301517e1fdf6d3181d1fc206e6acfa25a26b291541f528dfee61b",
+          "bytes": 1119862,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/decor-apogee-2026-12-14-thumb.webp",
+          "sha256": "955d0cd3ee9aa7a38b006e6a88e90eecd12f9dc15d8b589b8cf0873d62284142",
+          "bytes": 85986,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:coherentScene:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — La note manquante",
+        "en": "Sio Lume — The missing note"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-coherentScene-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Les deux plaques devraient porter la même voix. Sous le doigt de Sio, une surface lisse trahit la retouche des Archives.",
+        "en": "Both slabs should carry the same voice. A smooth patch under Sio’s fingertip gives away the archivists’ work."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/coherent-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/coherent-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg04",
+      "backgroundDescription": "Salle d’écoute des Archives de Sel. Des cristaux violets bordent le pied du pupitre incrusté de nacre. Sio suit la trace claire sur les deux plaques inclinées. Une baleine passe au-dessus des ruines visibles dans la grande baie cintrée. Des reflets roses sur les épaules et un filet cyan au bord du sel guident le regard vers le doigt.",
+      "background": {
+        "location": "Salle d’écoute des Archives de Sel.",
+        "foreground": "Des cristaux violets bordent le pied du pupitre incrusté de nacre.",
+        "midground": "Sio suit la trace claire sur les deux plaques inclinées.",
+        "background": "Une baleine passe au-dessus des ruines visibles dans la grande baie cintrée.",
+        "lighting": "Des reflets roses sur les épaules et un filet cyan au bord du sel guident le regard vers le doigt."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg04",
+      "poseBrief": "Sio incline la tête contre la coquille tenue de la main gauche et touche de la droite le creux poli de la plaque.",
+      "themeBrief": "Le silence fabriqué",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La frange et la coquille suivent la planche. Les doigts se superposent au point de contact, seul l’index se lit nettement. Les deux plaques décalées permettent de comparer les courbes sans inscription."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/coherent-scene-apogee-2026-12-14.png",
+          "sha256": "92dcc01fc4de08e2a25007459858963054223b70b3c503d804c4ef0518a376b7",
+          "bytes": 2755198,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/coherent-scene-apogee-2026-12-14.webp",
+          "sha256": "bba521f901aaeb75d886da09a16d274b038a95cbc2f917958792f5a412bef061",
+          "bytes": 695604,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/coherent-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "dcb60eb9a20c5f323528222c4f780c372367379cf286d963a26e6e52af5240ee",
+          "bytes": 59184,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:actionScene:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — À l’unisson",
+        "en": "Sio Lume — In unison"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-actionScene-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Dans la salle de répétition du Nexus, les deux drones rapportent chacun une voix. Sio les réunit en une seule note au creux de sa paume.",
+        "en": "In the Nexus rehearsal hall, each drone brings back a voice. Sio draws them into a single note in the palm of her hand."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/action-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/action-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg05",
+      "backgroundDescription": "Salle de répétition du Nexus sous une verrière immergée. Un cercle bleu se reflète sur le sol autour des chaussures montantes. Deux drones à des hauteurs différentes tracent des courbes de lumière devant la scène vide. Des panneaux de verre suspendus reflètent le signal sous une verrière où passe une baleine. L’onde cyan éclaire la main tendue et une lueur violette souligne la capuche.",
+      "background": {
+        "location": "Salle de répétition du Nexus sous une verrière immergée.",
+        "foreground": "Un cercle bleu se reflète sur le sol autour des chaussures montantes.",
+        "midground": "Deux drones à des hauteurs différentes tracent des courbes de lumière devant la scène vide.",
+        "background": "Des panneaux de verre suspendus reflètent le signal sous une verrière où passe une baleine.",
+        "lighting": "L’onde cyan éclaire la main tendue et une lueur violette souligne la capuche."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg05",
+      "poseBrief": "Sio pivote sur les jambes fléchies, un bras rejeté en arrière et la main ouverte vers la grande onde oblique.",
+      "themeBrief": "Chœur entier, deux voix en une seule onde",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La coquille lavande, l’onde au dos et les deux drones ronds reprennent les motifs de la planche. La courbe inférieure rejoint le bord de l’onde un peu au-delà de la paume."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/action-scene-apogee-2026-12-14.png",
+          "sha256": "06ac7a426748f6af2529bb55872f6ad7c5785d2ef82dfc0a8e28b9624bbeaa6e",
+          "bytes": 2500058,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/action-scene-apogee-2026-12-14.webp",
+          "sha256": "01662daeaea6cfa20594bf9fbe5c4a5963ce1ee9244d378b0682feb57a56b8b2",
+          "bytes": 645756,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/action-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "4e612d9734a4f06547bac6b7d66a383bc0ce46927e9069b64868daafbb93b635",
+          "bytes": 59846,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:introPose:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — La première goutte",
+        "en": "Sio Lume — The first drop"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-introPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Les Archives viennent de refaire surface. Une main sur son casque, Sio attend que la première goutte sur le pont donne la mesure aux cloches.",
+        "en": "The Archives have just resurfaced. With one hand on her headphones, Sio waits for the first drop to hit the deck and set the tempo for the bells."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/intro-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/intro-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg06",
+      "backgroundDescription": "Sas des Archives de Sel revenues à la surface. En tombant sur le pont luisant, les gouttes forment des cercles près des chaussures. Des cloches de bronze pendent au-dessus de coraux mauves sous verre et de rayons de livres. Le sas ouvert encadre la mer bleue et des cascades entre des arches couvertes de végétation. Le soleil découpe les rubans violets au seuil de la salle et dore le bord des cloches.",
+      "background": {
+        "location": "Sas des Archives de Sel revenues à la surface.",
+        "foreground": "En tombant sur le pont luisant, les gouttes forment des cercles près des chaussures.",
+        "midground": "Des cloches de bronze pendent au-dessus de coraux mauves sous verre et de rayons de livres.",
+        "background": "Le sas ouvert encadre la mer bleue et des cascades entre des arches couvertes de végétation.",
+        "lighting": "Le soleil découpe les rubans violets au seuil de la salle et dore le bord des cloches."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg06",
+      "poseBrief": "Sio pose le pied gauche sur le pont et presse une coquille de la main droite, le regard levé vers la première cloche.",
+      "themeBrief": "Le retour de la déserteuse",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La frange courte, la coquille en spirale et les tracés du bras gauche concordent avec le sprite debout. Le sas laisse voir une large portion de mer et les sangles portent des anneaux plus détaillés."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/intro-pose-apogee-2026-12-14.png",
+          "sha256": "d7fee9894687ae802635be75efba15670d6a8e664bd0f194c3a9e3a1cb38ee85",
+          "bytes": 2737896,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/intro-pose-apogee-2026-12-14.webp",
+          "sha256": "0e33721bb2540852b7c2956e7ecb83525cb00f5f18260e5ff1628ad9fb6f19da",
+          "bytes": 763228,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/intro-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "53064475c56763c5f78f8a9deaeabe458e23c7c66ae945c08cb7b1dc48ae2ad7",
+          "bytes": 71200,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:victoryPose:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Le chant continue",
+        "en": "Sio Lume — The song goes on"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-victoryPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Sio laisse retomber la main qui battait la mesure. Les voix libérées poursuivent leur chant jusque dans la Neuvième Fosse.",
+        "en": "Sio lowers the hand that kept time. The freed voices carry their song all the way down into the Ninth Trench."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/victory-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/victory-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg07",
+      "backgroundDescription": "Chambre centrale des Archives de Sel, au-dessus de la Neuvième Fosse. Une onde fine serpente sous le verre et descend entre les silhouettes sombres des profondeurs. Des coraux luminescents bordent les galeries circulaires entre des tentures violettes. Un banc de poissons traverse les rayons qui percent au sommet de la coupole. La lumière bleue de la surface souligne les cheveux et se reflète sur les dalles transparentes.",
+      "background": {
+        "location": "Chambre centrale des Archives de Sel, au-dessus de la Neuvième Fosse.",
+        "foreground": "Une onde fine serpente sous le verre et descend entre les silhouettes sombres des profondeurs.",
+        "midground": "Des coraux luminescents bordent les galeries circulaires entre des tentures violettes.",
+        "background": "Un banc de poissons traverse les rayons qui percent au sommet de la coupole.",
+        "lighting": "La lumière bleue de la surface souligne les cheveux et se reflète sur les dalles transparentes."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg07",
+      "poseBrief": "Debout sur les panneaux de verre, Sio sourit et retient la sangle de sa veste d’une main tandis que son bras lumineux retombe à son côté.",
+      "themeBrief": "La dernière note du contre-chant",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les yeux violets, le casque en coquille, la veste à capuche et les sangles reprennent la pose de repos du sprite. La forme sombre sous le plancher se confond avec les reliefs de la fosse."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/victory-pose-apogee-2026-12-14.png",
+          "sha256": "e3298ae161f4ed1f389b36c62dbbbd2719d55661b86762333481dec3c0378326",
+          "bytes": 2556870,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/victory-pose-apogee-2026-12-14.webp",
+          "sha256": "55cc5c2241db663151e419a27bcfe4a621a42d0203ccdc7e4ab9c3a29b6eeef6",
+          "bytes": 690650,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/victory-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "1f167f47e610e3f021dce9acf8d02a2b0b48107698739c0a0888897bb00392b0",
+          "bytes": 66836,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:defeatPose:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Une cloche de trop",
+        "en": "Sio Lume — One bell too many"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-defeatPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Les cloches ont couvert la dernière voix. Sio pose sa paume sur le pont et sent encore battre le rythme sous ses doigts.",
+        "en": "The bells have drowned out the last voice. Sio lays her palm on the deck and still feels the beat beneath her fingers."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/defeat-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/defeat-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg08",
+      "backgroundDescription": "Galerie des relais du Chœur Bathyal. Un câble épais longe les doigts écartés sur le pont brillant. Sio s’abrite contre le caisson du relais à côté du passage. De grandes cloches de verre entourent le moteur sous la voûte. Des rubans colorés pâlissent à l’approche du moteur et le passage latéral brille encore.",
+      "background": {
+        "location": "Galerie des relais du Chœur Bathyal.",
+        "foreground": "Un câble épais longe les doigts écartés sur le pont brillant.",
+        "midground": "Sio s’abrite contre le caisson du relais à côté du passage.",
+        "background": "De grandes cloches de verre entourent le moteur sous la voûte.",
+        "lighting": "Des rubans colorés pâlissent à l’approche du moteur et le passage latéral brille encore."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg08",
+      "poseBrief": "Accroupie les pieds rapprochés, Sio protège une oreille de sa main gauche et presse la paume droite contre le sol.",
+      "themeBrief": "Une cloche de trop",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La coiffure, les sangles et les chaussures suivent le sprite. Les tracés cyan se répètent sur les deux bras. Les cloches transparentes se chevauchent et l’issue lumineuse reste bien visible."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/defeat-pose-apogee-2026-12-14.png",
+          "sha256": "1e3d8aac36a512d76d060707513dc7f681b4b66b0f2acccaf062b700c1fbd10b",
+          "bytes": 2781294,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/defeat-pose-apogee-2026-12-14.webp",
+          "sha256": "b65b8ea531c7e968c9673fba6f493cb5805f01e38e32a799e1608340521ca714",
+          "bytes": 750492,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/defeat-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "e58db0d9eb4a805e8c0910bd021cf4110878c182ec5f0a955474c6f8041d86d2",
+          "bytes": 71176,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:beachFamily:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Les galets qui chantent",
+        "en": "Sio Lume — Singing stones"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-beachFamily-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Sio a trouvé un galet pour chaque oreille. Quand ils se touchent, les flaques de la crique répondent à tour de rôle.",
+        "en": "Sio has found a pebble for each ear. When the stones touch, the pools in the cove answer one by one."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/beach-family-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/beach-family-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg09",
+      "backgroundDescription": "Crique de corail ouverte sur une mer calme. Des ronds lumineux se dessinent dans les petites mares au pied de la natte. Sio sourit aux galets qu’elle tient à hauteur du casque abaissé. Une petite voile lavande traverse la baie derrière les rochers. Le soleil découpe les mèches sombres sous le surplomb de corail et fait scintiller l’eau.",
+      "background": {
+        "location": "Crique de corail ouverte sur une mer calme.",
+        "foreground": "Des ronds lumineux se dessinent dans les petites mares au pied de la natte.",
+        "midground": "Sio sourit aux galets qu’elle tient à hauteur du casque abaissé.",
+        "background": "Une petite voile lavande traverse la baie derrière les rochers.",
+        "lighting": "Le soleil découpe les mèches sombres sous le surplomb de corail et fait scintiller l’eau."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg09",
+      "poseBrief": "Assise de profil sur une natte, les genoux repliés et le casque autour du cou, Sio rapproche un galet bleu et un galet mauve.",
+      "themeBrief": "Les galets qui chantent",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La tenue complète, les mitaines et les deux chaussures restent visibles. L’onde du dos et le motif du bras sont distincts. Trois traits blancs suggèrent le tintement. Les sangles s’étalent surtout sur la natte."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/beach-family-apogee-2026-12-14.png",
+          "sha256": "9fdfe7152b0ca0db7ef6e8a8a34032e68cbd1b525061604a6ec76f3c127f9572",
+          "bytes": 3196633,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/beach-family-apogee-2026-12-14.webp",
+          "sha256": "e2026f72d23c0204528b224578c74e07e0d87af315d0abf129f1f79249783992",
+          "bytes": 906958,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/beach-family-apogee-2026-12-14-thumb.webp",
+          "sha256": "b46252abfa77e2a8afb7f6e031bba705fe4ee8d4af9d90a380258d722612be93",
+          "bytes": 78694,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:maidService:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Le goûter des auditeurs",
+        "en": "Sio Lume — A break between recordings"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-maidService-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Sio dépose les petits pains entre deux séances d’écoute. Les spirales dorées rappellent les coquilles du casque qu’elle a gardé sur les oreilles.",
+        "en": "Sio brings out the rolls between listening sessions. Their golden spirals echo the shells of the headphones she still wears."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/maid-service-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/maid-service-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg10",
+      "backgroundDescription": "Café de la Bibliothèque Bathyscaphe. Deux tasses fumantes reposent sur des soucoupes nacrées ornées de pétales. Sio apporte une corbeille garnie d’un linge entre les rideaux violets. Les alcôves et les rayonnages montent vers une baie où flottent des méduses. Les petites lampes en coquillage éclairent les pains sous une lumière sous-marine bleue.",
+      "background": {
+        "location": "Café de la Bibliothèque Bathyscaphe.",
+        "foreground": "Deux tasses fumantes reposent sur des soucoupes nacrées ornées de pétales.",
+        "midground": "Sio apporte une corbeille garnie d’un linge entre les rideaux violets.",
+        "background": "Les alcôves et les rayonnages montent vers une baie où flottent des méduses.",
+        "lighting": "Les petites lampes en coquillage éclairent les pains sous une lumière sous-marine bleue."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg10",
+      "poseBrief": "Un pied avancé, Sio se penche vers la table basse en soutenant des deux mains une corbeille de petits pains.",
+      "themeBrief": "Le goûter des auditeurs",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le tablier lilas se superpose à la veste et les sangles restent visibles. La main la plus éloignée disparaît en partie derrière la corbeille. La coiffure cache une coquille et la seconde se détache nettement."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/maid-service-apogee-2026-12-14.png",
+          "sha256": "575b4d96f834a2549b543f4d5f098f8c25066a1d366202d91b827581089e915c",
+          "bytes": 2973690,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/maid-service-apogee-2026-12-14.webp",
+          "sha256": "0c3414d80834ce93cdafb8f78d8f2483ed94c03c8a3417fc42d95593687c6253",
+          "bytes": 790680,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/maid-service-apogee-2026-12-14-thumb.webp",
+          "sha256": "74b5eb7a1f6ae3b46b1ed48f571be35954ab6e02815874688ba4312482702687",
+          "bytes": 72318,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:goofy:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Le hoquet en stéréo",
+        "en": "Sio Lume — Hiccups in stereo"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-goofy-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Un hoquet, deux échos et trois gobelets en l’air. Sio s’accroche au premier siège pendant que ses drones répètent la mesure.",
+        "en": "One hiccup, two echoes and three cups in the air. Sio grabs a chair as her drones repeat the beat."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/goofy-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/goofy-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg11",
+      "backgroundDescription": "Cabine d’essai acoustique des Archives. Trois gobelets en carton s’écartent au-dessus de la table. Sio s’appuie au siège entre les deux drones suspendus à des hauteurs différentes. Deux taches rondes de buée marquent la vitre devant une cité immergée. Le plafonnier chaud contraste avec les voyants violets et la courbe cyan sur l’écran.",
+      "background": {
+        "location": "Cabine d’essai acoustique des Archives.",
+        "foreground": "Trois gobelets en carton s’écartent au-dessus de la table.",
+        "midground": "Sio s’appuie au siège entre les deux drones suspendus à des hauteurs différentes.",
+        "background": "Deux taches rondes de buée marquent la vitre devant une cité immergée.",
+        "lighting": "Le plafonnier chaud contraste avec les voyants violets et la courbe cyan sur l’écran."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg11",
+      "poseBrief": "Sio penche le buste de côté, une main devant la bouche et l’autre sur le dossier du fauteuil à roulettes.",
+      "themeBrief": "Le hoquet en stéréo",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux drones reprennent le modèle rond à lentille violette. Les gobelets bondissent séparément, plus haut que dans le plan. Deux traces de buée distinctes et des arcs lumineux suggèrent le décalage."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/goofy-apogee-2026-12-14.png",
+          "sha256": "a25ff5e501c5e23bfcb73a9ce0bdfa582748cba209845333f0f3ac7a30f37f80",
+          "bytes": 2602006,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/goofy-apogee-2026-12-14.webp",
+          "sha256": "3ca7c26afdc60d5102d795a1f7ffce95d4e02d21465aaa898bc6f3edd0f415c8",
+          "bytes": 668368,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/goofy-apogee-2026-12-14-thumb.webp",
+          "sha256": "09152b9d76ebeb38e9f60a5f121a8edcd7c1e6512aaa36cd68407c138055bf61",
+          "bytes": 61238,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:alignmentSwap:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — Le choix du silence",
+        "en": "Sio Lume — Choosing silence"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-alignmentSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Et si Sio s’était rangée du côté des censeurs ? À son geste, les neuf cloches reprennent la même pulsation et les témoignages s’effacent.",
+        "en": "What if Sio had joined the censors? At her gesture, the nine bells fall into a single rhythm and the testimonies fade."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/alignment-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/alignment-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg12",
+      "backgroundDescription": "Tribune du Chœur Bathyal. Le dallage humide reflète les semelles et les rubans violets de Sio. Deux anneaux cyan et mauve se font face au bout de ses doigts. Neuf cloches occupent l’arcade au-dessus de l’escalier monumental. Les rubans multicolores s’amincissent en une ligne blanche sous les pulsations roses des cloches.",
+      "background": {
+        "location": "Tribune du Chœur Bathyal.",
+        "foreground": "Le dallage humide reflète les semelles et les rubans violets de Sio.",
+        "midground": "Deux anneaux cyan et mauve se font face au bout de ses doigts.",
+        "background": "Neuf cloches occupent l’arcade au-dessus de l’escalier monumental.",
+        "lighting": "Les rubans multicolores s’amincissent en une ligne blanche sous les pulsations roses des cloches."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg12",
+      "poseBrief": "De trois quarts arrière, Sio lève sa main ouverte entre deux anneaux sonores et tourne la tête par-dessus son épaule.",
+      "themeBrief": "Et si Sio imposait le silence ?",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les neuf cloches se distinguent. L’onde dorsale, les sangles et le bras lumineux sont lisibles. Les anneaux restent séparés par un point blanc. Le regard suit ce point, l’entrée de la salle demeure hors champ."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/alignment-swap-apogee-2026-12-14.png",
+          "sha256": "b0682ff736e51ee8dc8d444a25716e5d37bc9f8652b9b69f8ddac69da4982977",
+          "bytes": 2997641,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/alignment-swap-apogee-2026-12-14.webp",
+          "sha256": "830363625c4aafdf47bfeb1e76f0fdb03033d970b54c91ae592a579d62f89f0c",
+          "bytes": 866304,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/alignment-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "524a9b0b7067e6aaffaff8b87ab2e0f8665a12b9e2d760687d328d4d6902c949",
+          "bytes": 75008,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:iconicOutfitSwap:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — La relève d’Oryn",
+        "en": "Sio Lume — Taking over for Oryn"
+      },
+      "type": "iconicOutfitSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-iconicOutfitSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Sio ajuste la ceinture du sauveteur au-dessus de ses rubans. Elle a gardé les coquilles d’écoute pour entendre les appels sous la mer.",
+        "en": "Sio adjusts the rescue diver’s belt over her ribbons. She has kept her listening shells to hear calls from beneath the sea."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js",
+        "docs/cg/oryn-pell-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/oryn-pell.png"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/iconic-outfit-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/13-iconicOutfitSwap.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg13",
+      "backgroundDescription": "Vestiaire des plongeurs de la Neuvième Fosse. Les semelles se détachent sur le sol métallique traversé de grilles. Sio présente le plastron ajusté entre un coffre et des casiers. Deux vestes pendent dans le placard ouvert face au hublot. Un rayon bleu accroche le disque du plastron sous la lanterne jaune.",
+      "background": {
+        "location": "Vestiaire des plongeurs de la Neuvième Fosse.",
+        "foreground": "Les semelles se détachent sur le sol métallique traversé de grilles.",
+        "midground": "Sio présente le plastron ajusté entre un coffre et des casiers.",
+        "background": "Deux vestes pendent dans le placard ouvert face au hublot.",
+        "lighting": "Un rayon bleu accroche le disque du plastron sous la lanterne jaune."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg13",
+      "poseBrief": "Sio pose une main sur la ceinture de cuir et tend l’autre vers le hublot, paume ouverte et buste de trois quarts.",
+      "themeBrief": "Les couleurs de la relève d’Oryn",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le visage, le casque audio, les mitaines et les chaussures viennent de la première planche. Seuls le plastron et la ceinture à poche empruntent à Oryn. La pose plus frontale montre plusieurs cabochons cyan sur l’ivoire."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier.",
+          "La deuxième référence documente uniquement le costume emprunté."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/iconic-outfit-swap-apogee-2026-12-14.png",
+          "sha256": "ef7c76798d41b1218f965d34cd5b09d0ae12f57263baa87c3d79f72c613a0373",
+          "bytes": 2745840,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/iconic-outfit-swap-apogee-2026-12-14.webp",
+          "sha256": "18b98da8362e955daa059236822d848891889d7cd33505aa5e0c7ebeecef3c43",
+          "bytes": 745520,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "62e6661f2f0902bac18d14d490a94baddcd12dd8e2ae469b5125bead5c4a16d7",
+          "bytes": 69090,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:zombieVersion:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — L’écho prisonnier",
+        "en": "Sio Lume — The trapped echo"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-zombieVersion-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Chaque fois que Sio tend les doigts, le battement revient dans son casque. Le sel violet avance sur ses manches à chaque répétition.",
+        "en": "Each time Sio reaches out, the beat returns to her headphones. Violet salt creeps farther up her sleeves with every repetition."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/zombie-version-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/zombie-version-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg14",
+      "backgroundDescription": "Galerie vitrée des Archives de Sel. Les chaussures montantes et les boucles des sangles se reflètent sur le sol. Des cristaux violets soulignent les manches sous les trois arcs sonores. Les voûtes alignées bordent les baies où nagent méduses, poissons et raie. Les lampes violettes des piliers se détachent sur l’eau bleue du large.",
+      "background": {
+        "location": "Galerie vitrée des Archives de Sel.",
+        "foreground": "Les chaussures montantes et les boucles des sangles se reflètent sur le sol.",
+        "midground": "Des cristaux violets soulignent les manches sous les trois arcs sonores.",
+        "background": "Les voûtes alignées bordent les baies où nagent méduses, poissons et raie.",
+        "lighting": "Les lampes violettes des piliers se détachent sur l’eau bleue du large."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg14",
+      "poseBrief": "En appui sur sa jambe avant, Sio approche deux doigts du premier arc sonore et garde l’autre bras en arrière.",
+      "themeBrief": "La boucle du Larsen d’archive",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Trois courbes distinctes reviennent à la coquille de profil. Les cristaux épargnent la main et le visage. Le dessin cyan se répète sur les deux bras et la manche, plus largement que sur la planche."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/zombie-version-apogee-2026-12-14.png",
+          "sha256": "49eb5cc4d66da19671d7fdb4e7af51ffb0c1eb0a3583ee25e78d367eecbb4677",
+          "bytes": 2764316,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/zombie-version-apogee-2026-12-14.webp",
+          "sha256": "bd0b708cdef440119422e8062150a17e75598e1d50defd25e605a1b84721c2bb",
+          "bytes": 729328,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/zombie-version-apogee-2026-12-14-thumb.webp",
+          "sha256": "02fc82cc114b918f091bb8732d45b9e115516d8908ec6377a229bd853793f894",
+          "bytes": 69446,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:thalassa-mnemique:sio-lume:futureExperienced:openai-v1",
+      "universeKey": "thalassa-mnemique",
+      "universeName": "Thalassa Mnémique",
+      "characterKey": "sio-lume",
+      "characterId": "sio_lume",
+      "heroId": "sio_lume",
+      "characterName": "Sio Lume",
+      "title": {
+        "fr": "Sio Lume — L’école des voix rendues",
+        "en": "Sio Lume — The school of restored voices"
+      },
+      "type": "futureExperienced",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "thalassa-mnemique-sio-lume-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "sio-lume-project-sprite-pack-2026",
+      "promptId": "cg-sio-lume-futureExperienced-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Sur l’ancien pont des cloches, Sio dirige le premier chœur ouvert à tous. Elle suspend la mesure pour laisser la voix la plus lente les rejoindre.",
+        "en": "On the old bell deck, Sio leads the first choir open to everyone. She pauses the beat to let the slowest voice join in."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "sio_lume"
+      },
+      "imagePath": "/cg/thalassa-mnemique/sio-lume/future-experienced-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/thalassa-mnemique/sio-lume/future-experienced-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/sio-lume/15-futureExperienced.txt",
+      "referenceReviewFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "sio-lume-apogee-2026-12-14-cg15",
+      "backgroundDescription": "Auditorium de la nouvelle école sur le pont des cloches. L’ombre de Sio traverse le motif circulaire du sol poli. Des gradins bas entourent la cheffe de chœur en plein geste. Trois étages d’arcades fleuries donnent sur les cascades et la mer. Les rubans lumineux multicolores montent au-dessus des arches dans le ciel de l’aube.",
+      "background": {
+        "location": "Auditorium de la nouvelle école sur le pont des cloches.",
+        "foreground": "L’ombre de Sio traverse le motif circulaire du sol poli.",
+        "midground": "Des gradins bas entourent la cheffe de chœur en plein geste.",
+        "background": "Trois étages d’arcades fleuries donnent sur les cascades et la mer.",
+        "lighting": "Les rubans lumineux multicolores montent au-dessus des arches dans le ciel de l’aube."
+      },
+      "poseId": "sio-lume-apogee-2026-12-14-cg15",
+      "poseBrief": "De profil, la pointe du pied arrière au sol, Sio lève une main vers le ciel et garde l’autre en retrait.",
+      "themeBrief": "L’école des voix rendues",
+      "themeSource": "docs/cg/sio-lume-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La mèche argentée et les cheveux un peu plus longs distinguent cette version future. La coque lavande, les sangles et le tracé turquoise demeurent lisibles. La silhouette masque la travée centrale du bas et huit cloches se distinguent."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/thalassa-mnemique/sio-lume/future-experienced-apogee-2026-12-14.png",
+          "sha256": "d7d0cd2d631c4c241317e7ea394a0c11e16a2930c283f193ff51c223f261922c",
+          "bytes": 3231561,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/thalassa-mnemique/sio-lume/future-experienced-apogee-2026-12-14.webp",
+          "sha256": "e02186de34eff96089ae5db080eefec861e438dde0cd6269f805f90caec8c197",
+          "bytes": 996448,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/thalassa-mnemique/sio-lume/future-experienced-apogee-2026-12-14-thumb.webp",
+          "sha256": "0dc8e5a270753145bf00f2f9171755139d5ea0cca3c802b0ec8b1aa00ad57906",
+          "bytes": 85864,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG02": "c767573be274dcad52c60780f1a11394bcd58ce00a5467464dbf98db8471e976",
+    "CG03": "82fca1a277e73e3f25b57e2d6c4c038a15948f4b52bff5167fb0b75d2ad36a62",
+    "CG04": "8f80f2bec38b1eaa5cb1c270f2e803e963b1f034378105f2bbf22512df261111",
+    "CG05": "884cc6d064390554077b766fdd912228e18a398d4cf5903a7e756852f09eacf3",
+    "CG06": "88b651564654e1299a446a76f0875adb72f61b56b806c91ef1220feeb0573757",
+    "CG07": "d28bf84107dab1d7b287974b739e051a8a59609a7348f9df338d6275a5e91c3d",
+    "CG08": "00b1bf28fb13706c68eb8387ac14517775dc44fec6d66d501406809104ef1bff",
+    "CG09": "321c40739469dd59be73fc63a20abeb5eff5525c31e6a7d1865913d714e716be",
+    "CG10": "1568a9e5314289600ed359e07ba447fc77dcd933c1c161cf28075fb6a8006eb5",
+    "CG11": "23d7080be87e114086dfa66903393d9ce5ee8c0d01d84e9543d90585d829f46c",
+    "CG12": "a744e5fa7053fbb9e3c9e7399ddbbed0934e6d1300b1a08da1da4b8370d0ea4e",
+    "CG13": "2bfb90575a99d2575a7bc8b8875fa1e23b99c3812e70d46f3debff57af2b2212",
+    "CG14": "030bc5d0632b6033614cf0949ba6d1fda6c6d5b4ca6e834ad349556580f7131c",
+    "CG15": "35b0fd22dbd4ed05ab0f0da937aa34eb282711536fe22d35925b12b431f697dd"
+  },
+  "deliveredNewSlots": 14,
+  "costumeReferences": {
+    "CG13": {
+      "sourceEvidenceFile": "docs/cg/oryn-pell-reference-evidence-wave14-2026-12-14.json",
+      "sourceEvidenceSha256": "cab8e17d692d691c7d749363e437d7141c0dc7b90b9e7923f9999fecec99cecc",
+      "path": "/sprites/generated/heroes/thalassa-mnemique/oryn-pell.png",
+      "sha256": "ba9a591e8ba1e092252b4786a8d032cc3bf65843bb34d1d8c19dc5281d651f10",
+      "usedForIdentity": false
+    }
+  }
+}

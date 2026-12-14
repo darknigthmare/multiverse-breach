@@ -25,6 +25,23 @@ export function cgSearchText(entry, typeLabel) {
 
 export const hasCgArtwork = record => Boolean(record?.unlocked && record.media?.imagePath);
 
+// Reconcile a Journal shortcut against the gallery after DLC and save changes.
+export function cgGalleryStart(records, artworkId) {
+  const entry = artworkId && records.find(record =>
+    record.definition.id === artworkId && hasCgArtwork(record))?.definition;
+  return entry
+    ? { family: entry.family, universe: entry.universeKey, availability: 'unlocked', preview: entry.id }
+    : { family: 'Canon', universe: 'all', availability: 'all', preview: null };
+}
+
+export function cgSwipeStep(start, end) {
+  if (!start || start.pointerId !== end.pointerId) return 0;
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5 * Math.abs(dy)) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
 export function cgCharacterSeries(records, selected) {
   if (!selected) return [];
   return records.filter(record =>

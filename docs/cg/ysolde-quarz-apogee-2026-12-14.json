@@ -1,0 +1,1471 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "ysolde_quarz",
+  "heroId": "ysolde_quarz",
+  "incarnation": "Méridien Creux — Ysolde Quarz, canon original du projet (2026)",
+  "planFile": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "ddb7b7cb946b60c1c130fd2ff04afb53d4bac09275a1cdd8e37e82887b783f61",
+  "reviewFile": "docs/cg/reviews/ysolde-quarz-apogee-2026-12-14.json",
+  "reviewSha256": "568dbdb27039a0abe9b9ffdfe8b8533ef002f4dda8a84126290cedbe2ce0f8fe",
+  "entries": [
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:weaponSolo:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — La suture chronale",
+        "en": "Ysolde Quarz — The Chronal Stitch"
+      },
+      "type": "weaponSolo",
+      "slotNumber": 2,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-weaponSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Sur l’établi d’Ysolde, le fil forme une dernière boucle. L’heure recousue tiendra si la boucle garde son éclat jusqu’à midi.",
+        "en": "On Ysolde’s workbench, the thread curls into one last loop. The mended hour will hold if the loop keeps its glow until noon."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/signature-weapon-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/signature-weapon-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/02-weaponSolo.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg02",
+      "backgroundDescription": "L’établi de l’horlogère près du marché du Méridien. Une coupelle fleurie côtoie des pinces et un livre orné de laiton. Deux supports sur un socle de bois maintiennent l’outil de verre et sa pointe fine. Derrière le verre dépoli, les auvents rayés du marché se découpent en silhouettes douces. Le soleil de la fenêtre trace des bandes obliques sur le bois et le métal.",
+      "background": {
+        "location": "L’établi de l’horlogère près du marché du Méridien.",
+        "foreground": "Une coupelle fleurie côtoie des pinces et un livre orné de laiton.",
+        "midground": "Deux supports sur un socle de bois maintiennent l’outil de verre et sa pointe fine.",
+        "background": "Derrière le verre dépoli, les auvents rayés du marché se découpent en silhouettes douces.",
+        "lighting": "Le soleil de la fenêtre trace des bandes obliques sur le bois et le métal."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg02",
+      "poseBrief": "Une seule aiguille repose en diagonale sur deux appuis. Le fil cyan forme une boucle libre à droite de la pointe.",
+      "themeBrief": "La suture chronale",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "L’objet principal est entier et séparé des autres outils. Son manche de verre est plus massif que sur le sprite et la fenêtre laisse deviner de petites silhouettes."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/signature-weapon-apogee-2026-12-14.png",
+          "sha256": "a128b4efcce1c973daa612e7df7a068c45a9f8462f192b9ca4b2ec54e6e24b72",
+          "bytes": 2555838,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/signature-weapon-apogee-2026-12-14.webp",
+          "sha256": "5bf0a98dd387f76045ef7854581769ef727fe6bf4d475cef5151541f3b367fb0",
+          "bytes": 676384,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/signature-weapon-apogee-2026-12-14-thumb.webp",
+          "sha256": "dde1ee4a332bb254032e6a0612ed133f43be2ad5d28e0a2e777aa364fafaa907",
+          "bytes": 58880,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:decorSolo:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Les lignes de tri du Palais",
+        "en": "Ysolde Quarz — The Palace Sorting Lines"
+      },
+      "type": "decorSolo",
+      "slotNumber": 3,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-decorSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Les trois lignes du Palais transportent des souffles en bocal. À chaque passage du balancier, un autre parcours se dessine au-dessus du vide.",
+        "en": "The Palace’s three rails carry breath sealed in jars. Each swing of the pendulum traces another route across the void."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/decor-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/decor-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/03-decorSolo.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg03",
+      "backgroundDescription": "La salle de tri du Palais de l’Échéance, au-dessus du puits central. La balustrade fleurie borde un premier bocal de verre turquoise. Trois rails courbes franchissent le puits sur des piles étroites. Trois sas lumineux s’ouvrent sous le balancier, à côté d’une ville suspendue. Des pendentifs ambrés éclairent la voûte et le jour entre par une grande arcade.",
+      "background": {
+        "location": "La salle de tri du Palais de l’Échéance, au-dessus du puits central.",
+        "foreground": "La balustrade fleurie borde un premier bocal de verre turquoise.",
+        "midground": "Trois rails courbes franchissent le puits sur des piles étroites.",
+        "background": "Trois sas lumineux s’ouvrent sous le balancier, à côté d’une ville suspendue.",
+        "lighting": "Des pendentifs ambrés éclairent la voûte et le jour entre par une grande arcade."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg03",
+      "poseBrief": "Vue plongeante déserte. Les trois lignes séparent leurs trajectoires autour du puits avant de rejoindre les sas.",
+      "themeBrief": "Les lignes de tri du Palais",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les trois voies restent distinctes jusqu’aux portes. Les signes ambre des contrats prennent ici la forme de cristaux suspendus, sans inscription."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/decor-apogee-2026-12-14.png",
+          "sha256": "d54452809d06e3dc47374ab3686a6d38dcab2108a72137eec7da771818e90eaa",
+          "bytes": 3179450,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/decor-apogee-2026-12-14.webp",
+          "sha256": "ee5d9a33a6df577ee74fc093b7f7f4dd41fa49e5424a7d2e98500b7efba2eb26",
+          "bytes": 943122,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/decor-apogee-2026-12-14-thumb.webp",
+          "sha256": "e6747b377c7e39b9a9230094ed852661d6a8fdc9716f1c09ae1ed22d6a091420",
+          "bytes": 76068,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:coherentScene:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Douze secondes pour défaire le contrat",
+        "en": "Ysolde Quarz — Twelve Seconds to Undo the Contract"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-coherentScene-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Ysolde soulève le fil bleu du patient et glisse son aiguille sous le lien d’ambre. Dans douze secondes, les volets du Palais se refermeront.",
+        "en": "Ysolde lifts the patient’s blue thread and slips her needle beneath the amber bond. In twelve seconds the Palace shutters will close."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/coherent-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/coherent-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg04",
+      "backgroundDescription": "Une niche de triage du Palais de l’Échéance, côté terrasse. Des pétales jonchent les dalles réfléchissantes entre deux massifs fleuris. Les volets ouverts encadrent un bocal vitré cerclé de laiton. Des passerelles voûtées relient les horloges des tours jumelles. Une lampe dorée éclaire la niche tandis que le bleu des fils traverse le verre.",
+      "background": {
+        "location": "Une niche de triage du Palais de l’Échéance, côté terrasse.",
+        "foreground": "Des pétales jonchent les dalles réfléchissantes entre deux massifs fleuris.",
+        "midground": "Les volets ouverts encadrent un bocal vitré cerclé de laiton.",
+        "background": "Des passerelles voûtées relient les horloges des tours jumelles.",
+        "lighting": "Une lampe dorée éclaire la niche tandis que le bleu des fils traverse le verre."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg04",
+      "poseBrief": "Penchée au-dessus de la niche, Ysolde tient le fil de deux doigts au-dessus de la pointe de son aiguille.",
+      "themeBrief": "Douze secondes pour défaire le contrat",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le monocle, le chignon et le cylindre dorsal restent lisibles de profil. Les fils se distinguent à la main et se superposent en partie dans le verre."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/coherent-scene-apogee-2026-12-14.png",
+          "sha256": "09e422850162353cd0806122f2d6f1837e526eb03757190327399d5aa04ae5ce",
+          "bytes": 2866297,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/coherent-scene-apogee-2026-12-14.webp",
+          "sha256": "021cb7cdfa2a11178a73283f0d228c5ab1776e5f4fb1f76698b4841c75314202",
+          "bytes": 853180,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/coherent-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "d9dc1a9f3e6d27dad0c5b8ae08506cac2b2bca97eacfacc291c5c596ee9ba39a",
+          "bytes": 79450,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:actionScene:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Pause locale",
+        "en": "Ysolde Quarz — A Moment on Hold"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-actionScene-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Ysolde retient la roue du monte-charge. Le vent du Nexus continue de gonfler sa blouse et la passerelle reste ouverte.",
+        "en": "Ysolde holds the lift wheel still. The Nexus wind keeps billowing through her coat and the walkway stays open."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/action-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/action-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg05",
+      "backgroundDescription": "La cage d’un monte-charge à la jonction du Nexus et du Méridien. Les dalles de métal reflètent les chaussures et la lumière du plafond. Une roue dentée occupe le bord droit, au-delà des barreaux de la cage. Des tours à cadrans dominent des ponts voûtés et un courant de lumière bleue. Un plafonnier et des étincelles ambrées détachent la silhouette sur les bleus du ciel.",
+      "background": {
+        "location": "La cage d’un monte-charge à la jonction du Nexus et du Méridien.",
+        "foreground": "Les dalles de métal reflètent les chaussures et la lumière du plafond.",
+        "midground": "Une roue dentée occupe le bord droit, au-delà des barreaux de la cage.",
+        "background": "Des tours à cadrans dominent des ponts voûtés et un courant de lumière bleue.",
+        "lighting": "Un plafonnier et des étincelles ambrées détachent la silhouette sur les bleus du ciel."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg05",
+      "poseBrief": "Ysolde écarte les pieds et tend un bras jusqu’à la roue. Le fil turquoise s’enroule autour du métal tandis que les pans de sa blouse volent.",
+      "themeBrief": "Pause locale dans la brèche",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La doublure turquoise et les attaches du réservoir restent nettes pendant la rotation. La roue déborde du cadre et seules les dents proches de la pointe sont visibles."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/action-scene-apogee-2026-12-14.png",
+          "sha256": "f55286923d01ed2d54e31907ac87ca75ca90f87e66b3ec961af82ba7d69805dd",
+          "bytes": 2991860,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/action-scene-apogee-2026-12-14.webp",
+          "sha256": "d745d00cb74314d436b90ef1311b50ef56bab9afe4ab6f483cb5d4363d797df8",
+          "bytes": 862974,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/action-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "72ecf84308b137eeb917de8698801cbea2381ac9d2517c69b36f7bb26bf63e27",
+          "bytes": 72248,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:introPose:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — La première consultation du jour",
+        "en": "Ysolde Quarz — The Day’s First Appointment"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-introPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Avant l’ouverture du marché, Ysolde vient examiner les souffles mis en vente. Aucune balance ne lui dira combien de temps rendre à chacun.",
+        "en": "Before the market opens, Ysolde comes to examine the breaths for sale. No scale can tell her how much time each person is owed."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/intro-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/intro-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg06",
+      "backgroundDescription": "Le seuil d’une échoppe du Marché des minutes saisies. Une marche humide sépare les caisses de bois et la lanterne au ras du sol. Des balances de laiton attendent sous des bocaux suspendus de tailles différentes. Les étals se prolongent vers les ponts et les tours à horloges dans la brume. L’ambre des lanternes se reflète sur les pavés bleus avant le lever du soleil.",
+      "background": {
+        "location": "Le seuil d’une échoppe du Marché des minutes saisies.",
+        "foreground": "Une marche humide sépare les caisses de bois et la lanterne au ras du sol.",
+        "midground": "Des balances de laiton attendent sous des bocaux suspendus de tailles différentes.",
+        "background": "Les étals se prolongent vers les ponts et les tours à horloges dans la brume.",
+        "lighting": "L’ambre des lanternes se reflète sur les pavés bleus avant le lever du soleil."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg06",
+      "poseBrief": "Ysolde avance un pied au-delà du seuil, retient une sangle contre sa poitrine et lève le rideau bordeaux de l’autre main.",
+      "themeBrief": "La première consultation du jour",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le monocle, le chignon et le réservoir sont dégagés. Quelques marchands de très petite taille apparaissent derrière les balances. Ysolde reste la seule figure au premier plan."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/intro-pose-apogee-2026-12-14.png",
+          "sha256": "2ba4f57873ad3271fa6d0f15b9134b1212702556c525829f6b9f932411b4e324",
+          "bytes": 2948971,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/intro-pose-apogee-2026-12-14.webp",
+          "sha256": "436f25cf8b045889cc02eadbbf681557b7d4618ac94855f231ddbadcbb0dc4bf",
+          "bytes": 878862,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/intro-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "a700e8d14058139e13e3b9734c56d089b2cf08ea2d02e6988a5775fd98d72286",
+          "bytes": 81752,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:victoryPose:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Le passage tient",
+        "en": "Ysolde Quarz — The Crossing Holds"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-victoryPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Ysolde lâche le fil. Les trois points de suture tiennent bon et la lumière passe encore entre les deux moitiés de l’Horloge.",
+        "en": "Ysolde lets go of the thread. All three stitches hold, and light still pours between the two halves of the Clock."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/victory-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/victory-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg07",
+      "backgroundDescription": "Une terrasse dans la mâchoire de l’Horloge qui Dévore Demain. Une couronne de laiton dessine un cercle sur les dalles sombres. Ysolde ouvre les bras derrière deux boucles de fil turquoise. Trois attaches lumineuses franchissent la faille du grand cadran fendu. Un rayon de soleil traverse la fracture au milieu des lueurs violettes.",
+      "background": {
+        "location": "Une terrasse dans la mâchoire de l’Horloge qui Dévore Demain.",
+        "foreground": "Une couronne de laiton dessine un cercle sur les dalles sombres.",
+        "midground": "Ysolde ouvre les bras derrière deux boucles de fil turquoise.",
+        "background": "Trois attaches lumineuses franchissent la faille du grand cadran fendu.",
+        "lighting": "Un rayon de soleil traverse la fracture au milieu des lueurs violettes."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg07",
+      "poseBrief": "Ysolde se redresse, les paumes ouvertes et les jambes écartées. Elle regarde en souriant les trois points lumineux qui rapprochent les bords du cadran.",
+      "themeBrief": "Le passage tient",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les trois sutures et le fil relâché se lisent séparément. Le cadran reste nettement ouvert entre les attaches et sa circonférence déborde du cadre."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/victory-pose-apogee-2026-12-14.png",
+          "sha256": "4feeabb9122509e4f2f81daeb1269d22070730c466a05bffebd84f2e44254455",
+          "bytes": 2784725,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/victory-pose-apogee-2026-12-14.webp",
+          "sha256": "b1d4606bdde892339c80a757851455ea082587b7ebd8e57281b35513c4695347",
+          "bytes": 786758,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/victory-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "72a7ee8986819fdcacaeddcc40d9be7040c35b7829729a85218a5938faf059b2",
+          "bytes": 75932,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:defeatPose:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Le souffle hors de portée",
+        "en": "Ysolde Quarz — A Breath Out of Reach"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-defeatPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Ysolde tend la main une seconde trop tard. Le dernier souffle file dans le conduit du Comptable et la nacelle disparaît derrière la grille.",
+        "en": "Ysolde reaches out one second too late. The last breath slips through the Accountant’s conduit as the lift vanishes behind the bars."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/defeat-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/defeat-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg08",
+      "backgroundDescription": "La fosse de collecte du Comptable, sous la nacelle du palais. Un cercle de lumière projette l’ombre de la main ouverte sur le dallage. Un petit bocal bleu s’éloigne dans le conduit vitré à droite. Une nacelle monte derrière une grille et la ville se perd dans le brouillard. Un faisceau de lumière dorée tranche la pénombre bleue du puits.",
+      "background": {
+        "location": "La fosse de collecte du Comptable, sous la nacelle du palais.",
+        "foreground": "Un cercle de lumière projette l’ombre de la main ouverte sur le dallage.",
+        "midground": "Un petit bocal bleu s’éloigne dans le conduit vitré à droite.",
+        "background": "Une nacelle monte derrière une grille et la ville se perd dans le brouillard.",
+        "lighting": "Un faisceau de lumière dorée tranche la pénombre bleue du puits."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg08",
+      "poseBrief": "Un genou au sol, Ysolde garde sa pointe baissée et tend une main ouverte vers le bocal qui lui échappe.",
+      "themeBrief": "Le souffle hors de portée",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La distance entre le bocal et les doigts traduit le revers. Le monocle reste en place et l’extrémité gauche de la blouse sort légèrement du cadre."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/defeat-pose-apogee-2026-12-14.png",
+          "sha256": "f0d6fcef71eda9449656cd5e4a4c9e50910b2e00d23f7fcbf2f4decb03755504",
+          "bytes": 2700613,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/defeat-pose-apogee-2026-12-14.webp",
+          "sha256": "bd20052715738d177cbd0ae5f3ba84e2c3e475baf51274dbd1719058ac876c11",
+          "bytes": 755852,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/defeat-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "ac4b3ffb4baff33784dfdf6dbe7749d62dfbc82992948e6de3c0eb2536994c83",
+          "bytes": 62054,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:beachFamily:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — L’heure des coquillages",
+        "en": "Ysolde Quarz — Seashell Time"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-beachFamily-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Ysolde compte les stries d’un coquillage. Pour la première fois depuis des jours, personne ne lui demande combien de temps il reste.",
+        "en": "Ysolde counts the ridges on a shell. For the first time in days, nobody asks her how much time is left."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/beach-family-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/beach-family-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg09",
+      "backgroundDescription": "La plage de galets en contrebas de la digue de laiton. Une coquille rose et quelques galets blancs entourent une flaque miroir. Ysolde est assise sur la roche au pied du mur de métal. Une promenade couverte longe la mer sous les tours et les cascades de la ville. Une lumière de plein jour accroche les arêtes des coquillages et des pièces de cuivre.",
+      "background": {
+        "location": "La plage de galets en contrebas de la digue de laiton.",
+        "foreground": "Une coquille rose et quelques galets blancs entourent une flaque miroir.",
+        "midground": "Ysolde est assise sur la roche au pied du mur de métal.",
+        "background": "Une promenade couverte longe la mer sous les tours et les cascades de la ville.",
+        "lighting": "Une lumière de plein jour accroche les arêtes des coquillages et des pièces de cuivre."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg09",
+      "poseBrief": "Assise de trois quarts, une jambe repliée, Ysolde ajuste son monocle devant la coquille rayée qu’elle tient de l’autre main.",
+      "themeBrief": "L’heure des coquillages",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La tenue est opaque, les bottines et le chignon sont entiers. La veste conserve de longs pans et le réservoir dorsal demeure visible pendant cette pause."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/beach-family-apogee-2026-12-14.png",
+          "sha256": "6cceff0cabf16c0ef137afb264be400829672f9eb15a7437a70bc8901a45ec85",
+          "bytes": 3291912,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/beach-family-apogee-2026-12-14.webp",
+          "sha256": "82d90133f32a547560b57bec992159d6333ec1eb9391c3e0b79215f15f0789ca",
+          "bytes": 996214,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/beach-family-apogee-2026-12-14-thumb.webp",
+          "sha256": "2154e83681a3dfcd11c1f11f32fe0794c34ba17d4887c16a472811ba4dd90a7e",
+          "bytes": 90494,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:maidService:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Infusion à la seconde près",
+        "en": "Ysolde Quarz — Tea to the Second"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-maidService-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Pour une fois, Ysolde laisse le sable s’écouler jusqu’au bout. La dernière goutte annonce l’heure de la pause au dispensaire.",
+        "en": "For once, Ysolde lets the sand run out. The last drop signals the start of the clinic’s tea break."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/maid-service-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/maid-service-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg10",
+      "backgroundDescription": "Le salon de repos du dispensaire sous la verrière. Des feuilles de menthe encadrent le sol traversé par les ombres des carreaux. Un comptoir à engrenages porte un sablier près du plateau de thé. Les arches de la verrière découvrent des horloges et des passerelles élevées. Un soleil clair découpe les plantes tandis que les lampes réchauffent le bois foncé.",
+      "background": {
+        "location": "Le salon de repos du dispensaire sous la verrière.",
+        "foreground": "Des feuilles de menthe encadrent le sol traversé par les ombres des carreaux.",
+        "midground": "Un comptoir à engrenages porte un sablier près du plateau de thé.",
+        "background": "Les arches de la verrière découvrent des horloges et des passerelles élevées.",
+        "lighting": "Un soleil clair découpe les plantes tandis que les lampes réchauffent le bois foncé."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg10",
+      "poseBrief": "Debout en tablier turquoise, Ysolde tient une boule à thé suspendue au-dessus du sablier. Sa main libre repose sur le comptoir.",
+      "themeBrief": "Infusion à la seconde près",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le tablier se distingue de la doublure et la coiffure reste lisible. La goutte semble tomber directement sur le sablier, la tasse étant placée plus à gauche."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/maid-service-apogee-2026-12-14.png",
+          "sha256": "b577c7fe31e0c8f9b9e1ee0c89bc67cd5d05953ed1db59ec6db5f334b9b09eda",
+          "bytes": 2750376,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/maid-service-apogee-2026-12-14.webp",
+          "sha256": "1c68a4d21b174393fa905a769b015aabf8128e639a8a3bcb2095285468b6ece0",
+          "bytes": 777100,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/maid-service-apogee-2026-12-14-thumb.webp",
+          "sha256": "ee74ff1af83dcd63b7c5bfcdbe8353f937ee46896b4079c55d063e48f8b71e46",
+          "bytes": 73550,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:goofy:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Le coucou dans le chignon",
+        "en": "Ysolde Quarz — A Cuckoo in Her Hair"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-goofy-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Ysolde a réparé la trappe. Il lui reste à convaincre le coucou qu’un chignon ferait un très mauvais nid.",
+        "en": "Ysolde has fixed the hatch. Now she must convince the cuckoo that her bun would make a very poor nest."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/goofy-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/goofy-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg11",
+      "backgroundDescription": "La boutique des pendules à coucou du Méridien Creux. Les dents floues d’un engrenage bordent les dalles de l’atelier. Une loupe et de petits outils reposent sur un établi à tiroirs. Des coucous sculptés couvrent le mur à côté d’une haute fenêtre arrondie. La lumière oblique cerne le chignon et les ailes dorées de l’oiseau.",
+      "background": {
+        "location": "La boutique des pendules à coucou du Méridien Creux.",
+        "foreground": "Les dents floues d’un engrenage bordent les dalles de l’atelier.",
+        "midground": "Une loupe et de petits outils reposent sur un établi à tiroirs.",
+        "background": "Des coucous sculptés couvrent le mur à côté d’une haute fenêtre arrondie.",
+        "lighting": "La lumière oblique cerne le chignon et les ailes dorées de l’oiseau."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg11",
+      "poseBrief": "Ysolde lève les yeux vers l’oiseau mécanique perché dans ses cheveux, une brindille au bec. Elle tient son aiguille à l’écart.",
+      "themeBrief": "Le coucou sous le chignon",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La trappe ouverte et le petit oiseau sont bien distincts. La tête bascule en arrière et le monocle prend un reflet plus vif que dans le sprite."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/goofy-apogee-2026-12-14.png",
+          "sha256": "49ac057754076b573ce14747860269d9d95ebb2a940b0a329afcbc703e0abc7c",
+          "bytes": 2878379,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/goofy-apogee-2026-12-14.webp",
+          "sha256": "b0d1038f3ef238cd75079a42b97e5476a9155ee71cbfa71d29c5d830a554f6e6",
+          "bytes": 854854,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/goofy-apogee-2026-12-14-thumb.webp",
+          "sha256": "71a31273ca2c33cdabd0fc233e21a7d737f392582c8e05e5b602cdc7113bf67f",
+          "bytes": 82880,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:alignmentSwap:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — La licence renouvelée",
+        "en": "Ysolde Quarz — A Licence Renewed"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-alignmentSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Et si Ysolde acceptait de soigner les maisons riches aux dépens du quartier ? Tandis qu’elle détourne le fil bleu, les fioles privées se remplissent.",
+        "en": "What if Ysolde agreed to treat the wealthy at her neighbours’ expense? As she diverts the blue thread, the private reservoirs begin to fill."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/alignment-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/alignment-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg12",
+      "backgroundDescription": "Un cabinet privé au-dessus des maternités du Méridien. Un bouquet blanc et le damier du sol bordent le meuble de perception. Une machine à cadrans reçoit le fil sous une rangée de réservoirs ambrés. Les fenêtres des pavillons voisins laissent deviner des silhouettes au loin. Le couchant illumine les bords de la blouse et le plafond couvert de motifs dorés.",
+      "background": {
+        "location": "Un cabinet privé au-dessus des maternités du Méridien.",
+        "foreground": "Un bouquet blanc et le damier du sol bordent le meuble de perception.",
+        "midground": "Une machine à cadrans reçoit le fil sous une rangée de réservoirs ambrés.",
+        "background": "Les fenêtres des pavillons voisins laissent deviner des silhouettes au loin.",
+        "lighting": "Le couchant illumine les bords de la blouse et le plafond couvert de motifs dorés."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg12",
+      "poseBrief": "Ysolde maintient un disque doré devant sa poitrine et accompagne le fil bleu jusqu’à l’ouverture du mécanisme.",
+      "themeBrief": "Et si Ysolde renouvelait sa licence ?",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La différence entre les deux couleurs se lit dans les fioles et le fil. La licence a la forme d’un disque sans inscription. De petites silhouettes sont présentes dans les pavillons extérieurs."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/alignment-swap-apogee-2026-12-14.png",
+          "sha256": "29176532358b14017d3faa8272af78297c0908d196b98fcf5d8676073a0b8ced",
+          "bytes": 2930349,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/alignment-swap-apogee-2026-12-14.webp",
+          "sha256": "43d1fb366715a235b27a30a890a876669fa7fc5baf43d84a6862e41ace60fa69",
+          "bytes": 882220,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/alignment-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "37ea5c5a81c306a1d080be28e069c65bec366f7110de8b6c50393519a79a6784",
+          "bytes": 80902,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:iconicOutfitSwap:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — Les épaulières du percepteur",
+        "en": "Ysolde Quarz — The Collector’s Pauldrons"
+      },
+      "type": "iconicOutfitSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-iconicOutfitSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Ysolde essaie la cuirasse de Bramm. Au premier mouvement d’épaule, elle comprend pourquoi il lui a conseillé de desserrer la sangle.",
+        "en": "Ysolde tries on Bramm’s breastplate. One roll of her shoulder tells her why he suggested loosening the strap."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js",
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/iconic-outfit-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/13-iconicOutfitSwap.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg13",
+      "backgroundDescription": "Le vestiaire de l’ancien bureau de perception. Une bande de soleil s’étend sur les dalles entre les bottes de métal. Une rangée de patères vides et un bureau en bois sombre encadrent Ysolde. Une baie à cadran donne sur les arches de la ville haute. Le jour rasant réchauffe le côté des plaques et accentue les éraflures.",
+      "background": {
+        "location": "Le vestiaire de l’ancien bureau de perception.",
+        "foreground": "Une bande de soleil s’étend sur les dalles entre les bottes de métal.",
+        "midground": "Une rangée de patères vides et un bureau en bois sombre encadrent Ysolde.",
+        "background": "Une baie à cadran donne sur les arches de la ville haute.",
+        "lighting": "Le jour rasant réchauffe le côté des plaques et accentue les éraflures."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg13",
+      "poseBrief": "Ysolde porte les épaulières rondes et la cuirasse ivoire empruntées à Bramm. Une main tire sur la sangle pectorale et l’autre repose sur sa hanche.",
+      "themeBrief": "Les épaulières du percepteur",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le chignon, les proportions et le monocle viennent d’Ysolde. Les épaulières et les pans sombres reprennent la tenue de Bramm sans son bouclier ni sa chaîne. La vue est de trois quarts plutôt que de profil strict."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier.",
+          "La deuxième référence documente uniquement le costume emprunté."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/iconic-outfit-swap-apogee-2026-12-14.png",
+          "sha256": "3983c6761a5b251d736df16b7365242e7a09e6cc92c7a8e4e71a1bca664fdffd",
+          "bytes": 2780218,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/iconic-outfit-swap-apogee-2026-12-14.webp",
+          "sha256": "57a61243803aa5675c67f6b3c12876c028aab1fbf2f804a94d17553ad54faafa",
+          "bytes": 778234,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "ed9e7965abd508d8b626e135a2636f07b34d4d7170cb03441f20873283efac95",
+          "bytes": 67494,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:zombieVersion:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — La patiente de la treizième seconde",
+        "en": "Ysolde Quarz — The Patient of the Thirteenth Second"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-zombieVersion-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "À la treizième seconde, le fil ramène le poignet d’Ysolde à son point de départ. La même porte l’attend au bout de chaque tour.",
+        "en": "At the thirteenth second the thread pulls Ysolde’s wrist back to the start. The same door waits at the end of every circuit."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/zombie-version-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/zombie-version-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg14",
+      "backgroundDescription": "La galerie circulaire du dispensaire, devant une porte close. Les carreaux brillants portent de fins cercles de laiton incrustés. Un anneau de traces cyan encercle le sol devant la porte turquoise. Un grand cadran surplombe la porte au milieu des coursives vitrées. La lumière de la verrière se reflète dans les disques pâles du sol.",
+      "background": {
+        "location": "La galerie circulaire du dispensaire, devant une porte close.",
+        "foreground": "Les carreaux brillants portent de fins cercles de laiton incrustés.",
+        "midground": "Un anneau de traces cyan encercle le sol devant la porte turquoise.",
+        "background": "Un grand cadran surplombe la porte au milieu des coursives vitrées.",
+        "lighting": "La lumière de la verrière se reflète dans les disques pâles du sol."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg14",
+      "poseBrief": "Ysolde avance d’un pas raide, un poignet pris dans une boucle turquoise. Sa main opposée tient l’outil dirigé vers le sol.",
+      "themeBrief": "La patiente de la treizième seconde",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le visage et le corps restent intacts. La boucle du poignet et le cercle au sol évoquent le temps répété. Les traces ressemblent davantage à des disques qu’à des empreintes de pas."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/zombie-version-apogee-2026-12-14.png",
+          "sha256": "5595d5ecd76406ae5f5b37b9cff6db3fb795f1c214c0555b34a632b985bbbd03",
+          "bytes": 2844644,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/zombie-version-apogee-2026-12-14.webp",
+          "sha256": "e6cf9e1da44beba281511477493e500585f8780d40366ca311d39ee52419dea2",
+          "bytes": 852054,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/zombie-version-apogee-2026-12-14-thumb.webp",
+          "sha256": "8c72831f9efdcde2d6d3dc5fd4fc0c2e94bbec222ffb7315b23e87e5010c4ba2",
+          "bytes": 75058,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:ysolde-quarz:futureExperienced:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "ysolde-quarz",
+      "characterId": "ysolde_quarz",
+      "heroId": "ysolde_quarz",
+      "characterName": "Ysolde Quarz",
+      "title": {
+        "fr": "Ysolde Quarz — L’école des heures libres",
+        "en": "Ysolde Quarz — The School of Free Hours"
+      },
+      "type": "futureExperienced",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-ysolde-quarz-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "ysolde-quarz-project-sprite-pack-2026",
+      "promptId": "cg-ysolde-quarz-futureExperienced-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Dans l’ancienne salle des enchères, Ysolde répète sa première leçon. Demain, chacun pourra apprendre à recoudre une heure sans avoir à l’acheter.",
+        "en": "In the old auction hall, Ysolde rehearses her first lesson. Tomorrow anyone can learn to mend an hour without having to buy it."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+        "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "ysolde_quarz"
+      },
+      "imagePath": "/cg/meridien-creux/ysolde-quarz/future-experienced-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/ysolde-quarz/future-experienced-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/15-futureExperienced.txt",
+      "referenceReviewFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "ysolde-quarz-apogee-2026-12-14-cg15",
+      "backgroundDescription": "La salle des enchères du Méridien transformée en école. Le dallage et un tabouret bleu laissent un espace libre devant le premier pupitre. Des métiers garnis de fil bleu font face à une table munie d’une loupe. Les tours d’horloge et les cascades apparaissent par les arches ouvertes. Le soleil de midi découpe la charpente sur la pierre claire.",
+      "background": {
+        "location": "La salle des enchères du Méridien transformée en école.",
+        "foreground": "Le dallage et un tabouret bleu laissent un espace libre devant le premier pupitre.",
+        "midground": "Des métiers garnis de fil bleu font face à une table munie d’une loupe.",
+        "background": "Les tours d’horloge et les cascades apparaissent par les arches ouvertes.",
+        "lighting": "Le soleil de midi découpe la charpente sur la pierre claire."
+      },
+      "poseId": "ysolde-quarz-apogee-2026-12-14-cg15",
+      "poseBrief": "Ysolde présente une suture suspendue entre la pointe de son aiguille et sa paume ouverte. Son sourire accompagne la démonstration.",
+      "themeBrief": "L’école des heures libres",
+      "themeSource": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le fil et les points successifs ressortent sur le bleu des tours. Les traits du visage restent proches de la version initiale et le passage des années se lit surtout dans le lieu et le geste."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/ysolde-quarz/future-experienced-apogee-2026-12-14.png",
+          "sha256": "0f846557f08c6a7c83914243f2be031cb90007c8ad3db8faada7f213caaee052",
+          "bytes": 2704664,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/ysolde-quarz/future-experienced-apogee-2026-12-14.webp",
+          "sha256": "754be8987c97bf16fcd94c759a981e48d160bf49ad736e54aaac5b9023656d6f",
+          "bytes": 768052,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/ysolde-quarz/future-experienced-apogee-2026-12-14-thumb.webp",
+          "sha256": "3981f7431b19b158628ec1d8145bd4522b7fd38b45bdf26610b7d5bd62623bab",
+          "bytes": 74392,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG02": "08e99b026a831f51fd1c8ee81f783c4ed8b79620a5fa5aa55a78319bf0341903",
+    "CG03": "259f0cbe3d834822e1628d1f927aeca847a77ee05b5b65dd4a1a01dfd3e7ffa1",
+    "CG04": "5b075555fba6b72dc6b4337f9ccde0ffc25b664ae9fe79d985053674286490b8",
+    "CG05": "f04a37c599fafef47cf9e032339efc60e58cf88fbdb63a9659cd94413e03608d",
+    "CG06": "8f8f21c4528882d9919eab5fcaf340a7a31b52deab057daee551ede106aeda7e",
+    "CG07": "d35f030df35347060477353e064cad3ff44be6efcfbdcabae9e3811682b02cc8",
+    "CG08": "e89dbfa6c9228dddc6e83de74bc21cb2e5d9a974b217a443f5bbeea6579151b4",
+    "CG09": "4f8e727a711dcdc535b2cbc38893065008d5628e773e480ea7ea23ad9ab95bb0",
+    "CG10": "da749fb38c7f3937f72a8d5825b8d40ecc1b0e335df5683101aea35bf846aace",
+    "CG11": "75dc7c09ded11701dc131c7ccde18f5f981a4be247659c9954a240fdca566e45",
+    "CG12": "1830c592887c1578285bb045f61ccd61ddc670d30f5adc2ed5e55c25a6e2cfe8",
+    "CG13": "9d18d68cb0b0d66dbe657817280cad995f67dcad718c03aa1fb80492111edffb",
+    "CG14": "78b8f23c84425b440bceb95f8a3b03496a5bafa224797ef06973b1552555fd5b",
+    "CG15": "9c10a6a0f4a902d4d02365b04023169dac7278252562b133459dca0e02dd88ca"
+  },
+  "deliveredNewSlots": 14,
+  "costumeReferences": {
+    "CG13": {
+      "sourceEvidenceFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "sourceEvidenceSha256": "aec4d7596d7663228513e5b43197f6d0d66173f0028150ec454406950e2c2cce",
+      "path": "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+      "sha256": "d364f2c908bab2fe0aa9e28844f093cb0074b67dc7b664a6d629ece72be66fab",
+      "usedForIdentity": false
+    }
+  }
+}

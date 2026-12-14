@@ -47,6 +47,21 @@ function sample() {
   };
 }
 
+test('universe percentages exclude exceptions and keep unavailable artwork in the target', async () => {
+  const input = sample();
+  input.plan.subjects[0].universe = 'A | B';
+  const report = await auditCgProgress(input);
+  assert.deepEqual(report.byUniverse, [{
+    name: 'A | B', subjects: 1, subjectsComplete: 0, available: 2, applicable: 14
+  }]);
+  const table = formatCgProgress(report, { universes: true });
+  assert.ok(table.includes('| A \\| B | 2 | 14 | 14,286 % | 0/1 |'));
+  assert.ok(!table.includes('Scènes originales prêtes parmi celles à produire'));
+  const absent = await auditCgProgress({ ...input, inspect: async () => { throw new Error('missing'); } });
+  assert.equal(absent.byUniverse[0].applicable, 14);
+  assert.equal(absent.byUniverse[0].available, 0);
+});
+
 test('counts the two selected gallery works, their archives and the documented N/A separately', async () => {
   const { totals, issues, subjects, unproducedByQueue } = await auditCgProgress(sample());
   assert.deepEqual(issues, []);

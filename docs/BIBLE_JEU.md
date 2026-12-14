@@ -212,4 +212,14 @@ Déplier **À recruter** affiche les personnages manquants et le nombre d’imag
 
 Le salon **Libre** reprend les quatre formats du Journal. Après une partie terminée, le joueur peut préparer le prochain format manquant. Le raccourci vérifie au préalable que la sélection des adversaires et les dangers pourront être conservés. Le choix du format ne lance aucune partie et n’accorde aucune progression.
 
-Le [bilan des illustrations](cg/BILAN_ESSOR_2026-12-14.md) confirme les 84 portraits de personnages originaux et 76 séries complètes sur 84. Azael Vorn et Stage Light Tech atteignent chacun 15/15. Les huit autres séries ont une illustration sur quinze, soit 112 images restantes. Le [détail par univers](cg/README.md) précise les références, les métriques du catalogue et les limites artistiques.
+Le [bilan des illustrations](cg/BILAN_ESSOR_2026-12-14.md) confirme les 84 portraits de personnages originaux et 76 séries complètes sur 84. Azael Vorn et Stage Light Tech atteignent chacun 15/15. À ce stade, huit séries avaient une illustration sur quinze et il restait 112 images à produire. Le [détail par univers](cg/README.md) précise les références, les métriques du catalogue et les limites artistiques.
+
+## 19. Séries originales et consultation en jeu · 14 décembre 2026
+
+La livraison Apogée complète les huit séries encore ouvertes. Les [25 univers originaux](cg/BILAN_OC_APOGEE_2026-12-14.md) regroupent désormais **84 séries complètes et 1 257 illustrations disponibles sur 1 257 applicables**. Les huit portraits d’Essor restent les scènes CG01. Dans les huit variantes CG13, seule la tenue vient de la seconde référence. Chaque illustration conserve le déverrouillage du héros concerné.
+
+Depuis **Journal de la Trace → Univers → Illustrations**, choisir un univers où la Trace a obtenu au moins une image. Le bouton **Voir les illustrations** ouvre la galerie avec les filtres de cet univers et des images obtenues. Si une extension ou un héros devient indisponible entre les deux écrans, la galerie applique les restrictions en vigueur à l’ouverture.
+
+Le bouton **Série** parcourt les illustrations disponibles d’un même personnage, de CG01 à CG15, toutes familles confondues. Les flèches et le glissement horizontal changent d’image et permettent de revenir au début de la série. En zoom ou en comparaison, le glissement sert à examiner l’image. Échap ferme la visionneuse et rend le focus au bouton d’origine.
+
+Le [bilan du catalogue entier](cg/BILAN_APOGEE_2026-12-14.md) couvre aussi les autres univers. Ces taux de production restent indépendants des objectifs de campagne, du déblocage des images par un joueur et de la validation visuelle.

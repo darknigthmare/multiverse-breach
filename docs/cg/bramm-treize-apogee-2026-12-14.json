@@ -1,0 +1,1471 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "bramm_treize",
+  "heroId": "bramm_treize",
+  "incarnation": "Méridien Creux — Bramm Treize, canon original du projet (2026)",
+  "planFile": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "d364f2c908bab2fe0aa9e28844f093cb0074b67dc7b664a6d629ece72be66fab",
+  "reviewFile": "docs/cg/reviews/bramm-treize-apogee-2026-12-14.json",
+  "reviewSha256": "ab3cc4d45557816a2830cb93a8f0df1d801ce40ade2b4aacd8db8dcd5bfcaccc",
+  "entries": [
+    {
+      "id": "cg:meridien-creux:bramm-treize:weaponSolo:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Le bouclier d’arriérés",
+        "en": "Bramm Treize — The Shield of Arrears"
+      },
+      "type": "weaponSolo",
+      "slotNumber": 2,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-weaponSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Sous le cadran de Bramm, le ruban rouge tient encore. Combien d’années le dépôt a-t-il fait payer à ceux qui reconnaissent ce sceau ?",
+        "en": "The red ribbon still holds beneath Bramm’s clock face. How many years has the collection office taken from those who know that seal?"
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/signature-weapon-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/signature-weapon-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/02-weaponSolo.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg02",
+      "backgroundDescription": "Dépôt de perception du Méridien Creux Malles de bois et drap rouge au pied du socle. Bouclier dressé sur un support bas, posé sur un socle rond. Casiers en bois sous la haute fenêtre cintrée. Soleil oblique depuis la droite sur l’ivoire écaillé.",
+      "background": {
+        "location": "Dépôt de perception du Méridien Creux",
+        "foreground": "Malles de bois et drap rouge au pied du socle.",
+        "midground": "Bouclier dressé sur un support bas, posé sur un socle rond.",
+        "background": "Casiers en bois sous la haute fenêtre cintrée.",
+        "lighting": "Soleil oblique depuis la droite sur l’ivoire écaillé."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg02",
+      "poseBrief": "La pièce entière pivote légèrement sur deux appuis. Aucune silhouette ne la porte.",
+      "themeBrief": "Le bouclier d’arriérés",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le contour doré, les deux pans rouges et les cassures se distinguent bien. Les graduations sont plus visibles que les aiguilles sur le cadran."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/signature-weapon-apogee-2026-12-14.png",
+          "sha256": "50a21061e62ef687122aa8cfe7c972b1baaed2840cf3eac2c8855248acb20709",
+          "bytes": 2344506,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/signature-weapon-apogee-2026-12-14.webp",
+          "sha256": "e5f0de36e5ba9d7382d4664f1966d3d1ff7423acd15e22f38e2aca0ba7238acb",
+          "bytes": 611558,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/signature-weapon-apogee-2026-12-14-thumb.webp",
+          "sha256": "eaadc9446987b1a8763a58dca5db585534f1d14eb18b1a4f6d7c949baf997de7",
+          "bytes": 50068,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:decorSolo:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Les enchères du midi absent",
+        "en": "Bramm Treize — The Auction of the Missing Noon"
+      },
+      "type": "decorSolo",
+      "slotNumber": 3,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-decorSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Les balances sont vides. Dans les bocaux, les années saisies brillent encore sous le midi creux du Prévôt.",
+        "en": "The scales are empty. Inside the jars, the confiscated years still glow beneath the Provost’s hollow noon."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/decor-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/decor-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/03-decorSolo.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg03",
+      "backgroundDescription": "Place du Marché des minutes saisies Balance suspendue et bocaux lumineux de part et d’autre de l’étal. Un coffre ouvragé domine les marches entre les auvents rayés. Les arches et les cascades se perdent derrière le cadran ajouré. Reflets dorés sur le pavé humide autour de l’ombre centrale.",
+      "background": {
+        "location": "Place du Marché des minutes saisies",
+        "foreground": "Balance suspendue et bocaux lumineux de part et d’autre de l’étal.",
+        "midground": "Un coffre ouvragé domine les marches entre les auvents rayés.",
+        "background": "Les arches et les cascades se perdent derrière le cadran ajouré.",
+        "lighting": "Reflets dorés sur le pavé humide autour de l’ombre centrale."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg03",
+      "poseBrief": "La vue à hauteur d’étal conduit de la balance vide au coffre. La place est déserte.",
+      "themeBrief": "Les enchères du midi absent",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "L’ombre dans l’anneau se lit comme un nuage sombre. Le haut de la flèche sort du cadre, sans couper la balance ni le coffre."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/decor-apogee-2026-12-14.png",
+          "sha256": "784312b67bf59695ac0a35c7fe8f9f70f180ec9e4e93bd0b634b1ef2cfae688e",
+          "bytes": 3277228,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/decor-apogee-2026-12-14.webp",
+          "sha256": "1c162eabd3940eaae3315848c4f32e732e73995104256ef84b0ecc63b8d124cd",
+          "bytes": 1047134,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/decor-apogee-2026-12-14-thumb.webp",
+          "sha256": "49cb25156b6d8a17688f590429c7f920c8116fd619f30d3fd82560466f61cfb2",
+          "bytes": 75552,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:coherentScene:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Le sceau du premier ordre",
+        "en": "Bramm Treize — The Seal on the First Order"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-coherentScene-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Bramm rapproche le feuillet de son bouclier. Il reconnaît la marque de sa première saisie avant même de lire son nom.",
+        "en": "Bramm holds the page against his shield. He recognizes the mark of his first seizure before he even reads his name."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/coherent-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/coherent-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg04",
+      "backgroundDescription": "Guichet des saisies de Méridien Creux Registre ouvert, rouleaux ficelés et débris de cire sur la pierre. Bramm maintient le feuillet contre le bord du bouclier. Une suite d’arcades ouvre la venelle au-delà du guichet. Le soleil rase les pavés sous les lanternes encore allumées.",
+      "background": {
+        "location": "Guichet des saisies de Méridien Creux",
+        "foreground": "Registre ouvert, rouleaux ficelés et débris de cire sur la pierre.",
+        "midground": "Bramm maintient le feuillet contre le bord du bouclier.",
+        "background": "Une suite d’arcades ouvre la venelle au-delà du guichet.",
+        "lighting": "Le soleil rase les pavés sous les lanternes encore allumées."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg04",
+      "poseBrief": "Bramm, le front plissé, se penche pour comparer les deux empreintes rouges.",
+      "themeBrief": "Le sceau du premier ordre",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux sceaux voisins donnent le sens de la scène. Les traces du registre ne composent aucune signature lisible."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/coherent-scene-apogee-2026-12-14.png",
+          "sha256": "d6b1572c6fd809bd6c17ee38e1a930c01ea5fc1b0135d1a46598b7ab9f4e5558",
+          "bytes": 2970204,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/coherent-scene-apogee-2026-12-14.webp",
+          "sha256": "8642d4a7dfa676ac4014f6612acbce60893139163eceaa9c42f573d9784cc115",
+          "bytes": 898068,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/coherent-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "63082bdf0dc15657509caf89870750fdd3c0d4c6f7fb2e06c4cb95c836428d3b",
+          "bytes": 77628,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:actionScene:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Moratoire au seuil du Nexus",
+        "en": "Bramm Treize — Moratorium at the Nexus Gate"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-actionScene-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Le cadran de Bramm retient la marée des échéances. D’un geste, il montre aux passants le chemin qui reste libre.",
+        "en": "Bramm’s dial holds back a tide of debts falling due. With a gesture he shows the way that remains open."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/action-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/action-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg05",
+      "backgroundDescription": "Rampe du Palais de l’Échéance, à la jonction du Nexus Dalles dégagées devant le grand bouclier incliné. Bramm désigne la gauche devant les vagues ambrées de la rampe. Passerelles et anneaux suspendus autour d’une source violette. Les cercles dorés du cadran se détachent sur la ville bleutée.",
+      "background": {
+        "location": "Rampe du Palais de l’Échéance, à la jonction du Nexus",
+        "foreground": "Dalles dégagées devant le grand bouclier incliné.",
+        "midground": "Bramm désigne la gauche devant les vagues ambrées de la rampe.",
+        "background": "Passerelles et anneaux suspendus autour d’une source violette.",
+        "lighting": "Les cercles dorés du cadran se détachent sur la ville bleutée."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg05",
+      "poseBrief": "Les jambes très écartées et le buste abaissé, Bramm tend le bras, la montre suspendue au poignet.",
+      "themeBrief": "Moratoire au seuil du Nexus",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La position ramassée et les anneaux concentriques rendent Moratoire identifiable. Le raccord exact de la rampe est en partie masqué par Bramm."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/action-scene-apogee-2026-12-14.png",
+          "sha256": "6da636ce06642e9011ab8980530cee56d1a3249964a8a58e3bb349a33e2be315",
+          "bytes": 3097868,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/action-scene-apogee-2026-12-14.webp",
+          "sha256": "d08702a6888630254ecffcf79eb29784b5720ebfd7c915b8d4cacb542af0584b",
+          "bytes": 952092,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/action-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "bb3183098fb11b61b3e7f598a7019b713671534e87123759c3733f6b5fb47cc6",
+          "bytes": 78642,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:introPose:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — L’ancien titre de passage",
+        "en": "Bramm Treize — The Old Pass"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-introPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Le marché a changé de mains, mais la serrure reconnaît encore l’ancien percepteur. Bramm franchit la herse.",
+        "en": "The market has changed hands, but the lock still recognizes the former collector. Bramm steps through the gate."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/intro-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/intro-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg06",
+      "backgroundDescription": "Couloir de service sous les étals du marché Ombres des lattes sur les dalles et coffre près du mur. Bramm présente le titre à un logement de bronze sous la herse. La galerie voûtée file vers le jour, sous les auvents du marché. Rayons découpés par le plancher de bois au-dessus du passage.",
+      "background": {
+        "location": "Couloir de service sous les étals du marché",
+        "foreground": "Ombres des lattes sur les dalles et coffre près du mur.",
+        "midground": "Bramm présente le titre à un logement de bronze sous la herse.",
+        "background": "La galerie voûtée file vers le jour, sous les auvents du marché.",
+        "lighting": "Rayons découpés par le plancher de bois au-dessus du passage."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg06",
+      "poseBrief": "De profil, une botte en avant, Bramm tend le titre au guichet, la chaîne enroulée au poignet.",
+      "themeBrief": "L’ancien titre de passage",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le titre prend la forme d’une montre à ruban rouge. Sa proximité avec le cadran mural clarifie le geste. Des silhouettes se distinguent à l’étage supérieur."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/intro-pose-apogee-2026-12-14.png",
+          "sha256": "067d76ec6de54e817b76249d220631e9c7d36d7e1f81f56cc0a98e0bde0524e0",
+          "bytes": 2887728,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/intro-pose-apogee-2026-12-14.webp",
+          "sha256": "9ef6c51c91814f4997f325b1af759787d17257be3206973b05da8822db6678d1",
+          "bytes": 880612,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/intro-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "b4b207ed0e9f1a793fd74991bd4206103a1885e79fe35d77aa96fbe361d6c269",
+          "bytes": 76224,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:victoryPose:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Facture annulée",
+        "en": "Bramm Treize — Debt Cancelled"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-victoryPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "La cire se brise dans la main de Bramm. Le vent emporte les feuilles blanches et l’eau revient sur le parvis.",
+        "en": "Wax breaks apart in Bramm’s hand. The wind carries away the blank pages as water flows through the square again."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/victory-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/victory-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg07",
+      "backgroundDescription": "Parvis du Palais de l’Échéance Bac de bronze ouvert entre les feuilles tombées sur les dalles. Bramm laisse tomber les fragments rouges près de sa montre suspendue. Guichets ouverts, longues bandes blanches et fontaine en eau. Le soleil éclaire les épaules et accroche les jets de la fontaine.",
+      "background": {
+        "location": "Parvis du Palais de l’Échéance",
+        "foreground": "Bac de bronze ouvert entre les feuilles tombées sur les dalles.",
+        "midground": "Bramm laisse tomber les fragments rouges près de sa montre suspendue.",
+        "background": "Guichets ouverts, longues bandes blanches et fontaine en eau.",
+        "lighting": "Le soleil éclaire les épaules et accroche les jets de la fontaine."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg07",
+      "poseBrief": "Les yeux clos, le menton relevé, Bramm ouvre sa paume au-dessus du bac, le bouclier le long du corps.",
+      "themeBrief": "Facture annulée",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les débris en plein vol se détachent de la paume. Le bouclier reste de profil et le bac arrive au bord droit de l’image."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/victory-pose-apogee-2026-12-14.png",
+          "sha256": "a944f1b2252ce937b30e20702dc5c1f28a4fb19c862f237f0dbe1f56ffaf65d7",
+          "bytes": 3138051,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/victory-pose-apogee-2026-12-14.webp",
+          "sha256": "aa9902a03838fc14c1f60bef57a352702d07fc097f7f1784c0c6dda2e7cb1dc6",
+          "bytes": 969328,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/victory-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "08f1139fe6b81739b8940bf412471bb003ef9a6bbfaff7e2848c34598310b014",
+          "bytes": 84710,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:defeatPose:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — La dette revient à la maison",
+        "en": "Bramm Treize — The Debt Comes Home"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-defeatPose-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "L’avis porte le même sceau que son bouclier. Cette fois, les années réclamées sont celles de sa fille.",
+        "en": "The notice bears the same seal as his shield. This time, the years they demand belong to his daughter."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/defeat-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/defeat-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg08",
+      "backgroundDescription": "Entrée du logement familial de Bramm Paire de petites bottes vides posées au soleil sur le tapis. Bramm assis sur la marche entre le battant et le bouclier déposé. Pendule et portemanteau sur le mur, arcades visibles par la porte. Une bande de soleil relie les bottes et le seuil de la maison.",
+      "background": {
+        "location": "Entrée du logement familial de Bramm",
+        "foreground": "Paire de petites bottes vides posées au soleil sur le tapis.",
+        "midground": "Bramm assis sur la marche entre le battant et le bouclier déposé.",
+        "background": "Pendule et portemanteau sur le mur, arcades visibles par la porte.",
+        "lighting": "Une bande de soleil relie les bottes et le seuil de la maison."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg08",
+      "poseBrief": "La tête inclinée, les coudes posés sur les jambes, Bramm tient une enveloppe entre ses deux gantelets.",
+      "themeBrief": "La dette revient à la maison",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le contraste de taille entre les bottes et les solerets porte la scène. Le regard descend vers l’enveloppe avant les bottes."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/defeat-pose-apogee-2026-12-14.png",
+          "sha256": "ff1c3ff678e5ec6c6a85ccc9a8892811305f03bffd192a65a427fe22fa0b5cf5",
+          "bytes": 2896994,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/defeat-pose-apogee-2026-12-14.webp",
+          "sha256": "7f07352977cd45baf71fbfa29808bf6624472a6712531cff447722179c90de36",
+          "bytes": 844282,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/defeat-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "3bf21befad01f70f873c50502ff3be99fdfbb2754bbbdd1e71d3ba68076cacb8",
+          "bytes": 69304,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:beachFamily:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Un rempart contre la marée",
+        "en": "Bramm Treize — A Wall Against the Tide"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-beachFamily-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "La première vague touche déjà les tours. Bramm a promis que la cour resterait au sec jusqu’au coucher du soleil.",
+        "en": "The first wave is already lapping at the towers. Bramm promised the courtyard would stay dry until sunset."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/beach-family-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/beach-family-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg09",
+      "backgroundDescription": "Plage municipale sous les horloges du Méridien Une vaguelette roule entre les coquillages et le château de sable. Bramm tasse le rempart près de la cour ronde et des tourelles. Barques retournées devant les cascades et les arches de la ville. Soleil bas sur la mer et liseré d’or dans les cheveux.",
+      "background": {
+        "location": "Plage municipale sous les horloges du Méridien",
+        "foreground": "Une vaguelette roule entre les coquillages et le château de sable.",
+        "midground": "Bramm tasse le rempart près de la cour ronde et des tourelles.",
+        "background": "Barques retournées devant les cascades et les arches de la ville.",
+        "lighting": "Soleil bas sur la mer et liseré d’or dans les cheveux."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg09",
+      "poseBrief": "Accroupi, les manches et le pantalon retroussés, Bramm cale le mur de la main tout en ramenant le sable à la pelle.",
+      "themeBrief": "Un rempart contre la marée",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Mèche blanche et barbe reconnaissables hors armure. Le château très ouvragé évoque une véritable maquette, dont l’extrémité droite est hors cadre."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/beach-family-apogee-2026-12-14.png",
+          "sha256": "76c99032aac83e9cc574b5681b05a0492e3b7b9a7815d1bde50a71655b51a63a",
+          "bytes": 3252057,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/beach-family-apogee-2026-12-14.webp",
+          "sha256": "e6ca940ce928b1a20d9b1aea450010cfaea29093900c6d1fde453f50cc055d33",
+          "bytes": 1019336,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/beach-family-apogee-2026-12-14-thumb.webp",
+          "sha256": "e4fc36d56ed923f0200c9cdb6ecb457f30c97527f63972cd0002b73ed7da6b16",
+          "bytes": 79168,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:maidService:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — La soupe du quartier",
+        "en": "Bramm Treize — Soup for the Neighbourhood"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-maidService-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Au guichet des taxes, chacun apporte son bol. Bramm sert une deuxième louche sans rien inscrire au registre.",
+        "en": "Everyone brings a bowl to the old tax counter. Bramm serves a second helping without writing a thing in the ledger."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/maid-service-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/maid-service-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg10",
+      "backgroundDescription": "Ancienne halle des taxes convertie en cantine Pain tranché et bols de terre sur une toile rayée. Bramm verse la soupe devant une grande marmite en cuivre. Les convives occupent les longues tables sous les hautes fenêtres. Les rayons des fenêtres traversent la vapeur au-dessus du foyer.",
+      "background": {
+        "location": "Ancienne halle des taxes convertie en cantine",
+        "foreground": "Pain tranché et bols de terre sur une toile rayée.",
+        "midground": "Bramm verse la soupe devant une grande marmite en cuivre.",
+        "background": "Les convives occupent les longues tables sous les hautes fenêtres.",
+        "lighting": "Les rayons des fenêtres traversent la vapeur au-dessus du foyer."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg10",
+      "poseBrief": "Penché en tablier brun, Bramm incline une louche et tient l’anse de la marmite dans un torchon.",
+      "themeBrief": "La soupe du quartier",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le tablier est déjà noué. Le filet de soupe rejoint bien le bol, les silhouettes de l’arrière-plan restent discrètes."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/maid-service-apogee-2026-12-14.png",
+          "sha256": "2f3936ddecbde8c556aa786e7d7933aa2dc05732734f8aa95de5426027e5dc17",
+          "bytes": 2542243,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/maid-service-apogee-2026-12-14.webp",
+          "sha256": "f1f81b136ff20f78b1570ec535b22b8e3f4ad1d1b5ac51e1c35c64c7fe9c905f",
+          "bytes": 730016,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/maid-service-apogee-2026-12-14-thumb.webp",
+          "sha256": "c8cf26ba507c7621d4615af84b3e4653011dc7c163053886f22b64c2276fff27",
+          "bytes": 66936,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:goofy:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Le ressort récalcitrant",
+        "en": "Bramm Treize — The Stubborn Spring"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-goofy-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Il ne manquait qu’un tour de clé. Bramm suit des yeux le ressort qui vient de traverser la moitié de l’atelier.",
+        "en": "It only needed one more turn of the key. Bramm watches the spring uncoil across half the workshop."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/goofy-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/goofy-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg11",
+      "backgroundDescription": "Atelier de réveils sous les arcades Bottes et bouclier posé à côté du grand établi. Bramm, bras écartés, entre la clé minuscule et le ressort déroulé. Réveils sur l’établi en alcôve et arches ouvertes sur les tours. Une tache de soleil projette les spires au mur derrière la loupe.",
+      "background": {
+        "location": "Atelier de réveils sous les arcades",
+        "foreground": "Bottes et bouclier posé à côté du grand établi.",
+        "midground": "Bramm, bras écartés, entre la clé minuscule et le ressort déroulé.",
+        "background": "Réveils sur l’établi en alcôve et arches ouvertes sur les tours.",
+        "lighting": "Une tache de soleil projette les spires au mur derrière la loupe."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg11",
+      "poseBrief": "Le menton levé, Bramm suit la courbe du ressort échappé de son épaulière. Il tient encore la clé du bout du gant.",
+      "themeBrief": "Le ressort récalcitrant",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La clé reste petite mais visible. Le ressort semble sortir de l’épaulière. L’espace de travail se prolonge largement sous les arches."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/goofy-apogee-2026-12-14.png",
+          "sha256": "42f1f57dc06aa8422766d385c94a2c321413a185d2483db192e7848fffa84ae8",
+          "bytes": 3133092,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/goofy-apogee-2026-12-14.webp",
+          "sha256": "a1bd9545ef9bd05cd20088e756ef8e992f9897147dc63855d544161d46f4b4b5",
+          "bytes": 952588,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/goofy-apogee-2026-12-14-thumb.webp",
+          "sha256": "a20a84914074bc6a2a57886e6bfd51cd732e7d9f31dda69799b527f2d5ab0c94",
+          "bytes": 76088,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:alignmentSwap:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Et si Bramm reprenait les saisies ?",
+        "en": "Bramm Treize — What If Bramm Returned to Debt Collection?"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-alignmentSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Dans cet autre avenir, Bramm verrouille la porte et reprend son sceau. Sous la cloche, une rue entière s’éteint.",
+        "en": "In another future, Bramm locks the door and takes up his seal again. Beneath the glass, an entire street goes dark."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/alignment-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/alignment-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg12",
+      "backgroundDescription": "Chambre haute de perception du Méridien Coffre fermé et rouleaux au pied du pupitre. Bramm presse un tampon sur la liasse, devant la porte enchaînée. Maquette de maisons sous une cloche de verre couleur ambre. Les fenêtres dorées contrastent avec un quartier déjà gris.",
+      "background": {
+        "location": "Chambre haute de perception du Méridien",
+        "foreground": "Coffre fermé et rouleaux au pied du pupitre.",
+        "midground": "Bramm presse un tampon sur la liasse, devant la porte enchaînée.",
+        "background": "Maquette de maisons sous une cloche de verre couleur ambre.",
+        "lighting": "Les fenêtres dorées contrastent avec un quartier déjà gris."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg12",
+      "poseBrief": "Debout, une main sur le bureau, Bramm tourne le visage vers le bouclier fixé sur la porte pendant qu’il appose son sceau.",
+      "themeBrief": "Et si Bramm reprenait les saisies ?",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La rangée de maisons ternies est visible sous les maisons éclairées. Le bord droit de la cloche est coupé, la porte verrouillée reste entière."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/alignment-swap-apogee-2026-12-14.png",
+          "sha256": "4736958dd3146f73256590a7931a556ca3de03f6e1eb1140d53ffcadae9618d5",
+          "bytes": 2958994,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/alignment-swap-apogee-2026-12-14.webp",
+          "sha256": "a20f70f7b1a3573dbdfff599d28671f8762167ef6b9067e7110c83961eea9f17",
+          "bytes": 920906,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/alignment-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "fefd84c8c5a2dc266f86f928bcd7e7dc27a88e90df3ceb01f111ddb7b747fe13",
+          "bytes": 78130,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:iconicOutfitSwap:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — La blouse de la chirurgienne",
+        "en": "Bramm Treize — The Surgeon’s Coat"
+      },
+      "type": "iconicOutfitSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-iconicOutfitSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Bramm essaie la blouse d’Ysolde. Il découvre qu’une doublure peut avoir autant d’ampleur que sa vieille cape.",
+        "en": "Bramm tries on Ysolde’s coat and discovers that its lining has as much sweep as his old cape."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js",
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/iconic-outfit-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/13-iconicOutfitSwap.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg13",
+      "backgroundDescription": "Cabine de change du dispensaire d’Ysolde Reflets des étoffes sur les carreaux verts du dispensaire. Bramm déploie le pan blanc de la blouse à doublure turquoise. Portants de cuivre, rideaux de la cabine et blouses suspendues. Les fenêtres de gauche éclairent les boutons dorés et les revers.",
+      "background": {
+        "location": "Cabine de change du dispensaire d’Ysolde",
+        "foreground": "Reflets des étoffes sur les carreaux verts du dispensaire.",
+        "midground": "Bramm déploie le pan blanc de la blouse à doublure turquoise.",
+        "background": "Portants de cuivre, rideaux de la cabine et blouses suspendues.",
+        "lighting": "Les fenêtres de gauche éclairent les boutons dorés et les revers."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg13",
+      "poseBrief": "Les pieds écartés, appuyé sur une jambe, Bramm soulève le bord de la blouse et regarde au loin.",
+      "themeBrief": "La blouse de la chirurgienne",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La barbe, la mèche blanche et la carrure sont celles de Bramm. Les revers et boutons reprennent la tenue d’Ysolde. Les motifs brodés au bas sont une variation. Aucun monocle ni instrument en main."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier.",
+          "La deuxième référence documente uniquement le costume emprunté."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/iconic-outfit-swap-apogee-2026-12-14.png",
+          "sha256": "d80259252b49202079cced942a5b9fe1c1df3067baa17aaac3b7eb44115c5eee",
+          "bytes": 2627921,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/iconic-outfit-swap-apogee-2026-12-14.webp",
+          "sha256": "046012d1482ad78ea4c2793d064d4101886817c6ad4034f034e6956724c73fd7",
+          "bytes": 715618,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "30909441d90ef54e1603fc3cf06f7a961ad181d2c35e686459bf5e345b9eeac7",
+          "bytes": 63296,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:zombieVersion:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Le collecteur sans repos",
+        "en": "Bramm Treize — The Restless Collector"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-zombieVersion-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "À chaque porte, le même cachet. La montre continue de battre et Bramm marche encore, longtemps après la fermeture des guichets.",
+        "en": "The same seal marks every door. The watch keeps ticking and Bramm walks on, long after the counters have closed."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/zombie-version-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/zombie-version-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg14",
+      "backgroundDescription": "Rue des échéances sous une pluie nocturne Éclaboussures et reflets de lanternes sur les pavés noirs. Bramm marche entre les portes identiquement scellées de rouge. Les passerelles se croisent devant le cadran dans les nuages. Un filet ambré apparaît entre les plaques sous la pluie bleue.",
+      "background": {
+        "location": "Rue des échéances sous une pluie nocturne",
+        "foreground": "Éclaboussures et reflets de lanternes sur les pavés noirs.",
+        "midground": "Bramm marche entre les portes identiquement scellées de rouge.",
+        "background": "Les passerelles se croisent devant le cadran dans les nuages.",
+        "lighting": "Un filet ambré apparaît entre les plaques sous la pluie bleue."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg14",
+      "poseBrief": "Le dos voûté et les yeux baissés, Bramm traîne le pas, sa montre au bout de la chaîne près du sol.",
+      "themeBrief": "Le collecteur sans repos",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le balancement de la montre est indiqué par un léger arc clair. La lueur dans les joints reste discrète et aucune plaie n’est visible."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/zombie-version-apogee-2026-12-14.png",
+          "sha256": "997e68a1b56af4b3ef4c2db08e9cc0d423c68119b9c64039b4cb56fc579bba9a",
+          "bytes": 3021176,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/zombie-version-apogee-2026-12-14.webp",
+          "sha256": "c178aaac6b5ec56988d104f782f1e77733d49a5f93ba65e87e204f00f76adee9",
+          "bytes": 886372,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/zombie-version-apogee-2026-12-14-thumb.webp",
+          "sha256": "4e282a2a938221a02fd16b3fd7e5056bed9d88d90b5495b621aaf70c19a4578c",
+          "bytes": 72048,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:meridien-creux:bramm-treize:futureExperienced:openai-v1",
+      "universeKey": "meridien-creux",
+      "universeName": "Méridien Creux",
+      "characterKey": "bramm-treize",
+      "characterId": "bramm_treize",
+      "heroId": "bramm_treize",
+      "characterName": "Bramm Treize",
+      "title": {
+        "fr": "Bramm Treize — Le gardien de la seconde commune",
+        "en": "Bramm Treize — Keeper of the Shared Second"
+      },
+      "type": "futureExperienced",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "meridien-creux-bramm-treize-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "bramm-treize-project-sprite-pack-2026",
+      "promptId": "cg-bramm-treize-futureExperienced-apogee-2026-12-14",
+      "promptSummary": {
+        "fr": "Le vieux cadran marque enfin midi pour tout le quartier. Bramm en ajuste la chaîne au-dessus du jardin partagé.",
+        "en": "At last the old dial strikes noon for the whole neighbourhood. Bramm adjusts its chain above the community garden."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+        "DLC/MeridienCreux/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "bramm_treize"
+      },
+      "imagePath": "/cg/meridien-creux/bramm-treize/future-experienced-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/meridien-creux/bramm-treize/future-experienced-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/bramm-treize/15-futureExperienced.txt",
+      "referenceReviewFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "bramm-treize-apogee-2026-12-14-cg15",
+      "backgroundDescription": "Terrasse de la maison de quartier du Méridien Bacs de légumes et arrosoir au pied du support de l’horloge. Bramm règle la chaîne qui rejoint le cadran de son ancien bouclier. Jeunes arbres, cascades et toits restaurés sous un dirigeable. Grand soleil au-dessus des jardins et de la pierre claire.",
+      "background": {
+        "location": "Terrasse de la maison de quartier du Méridien",
+        "foreground": "Bacs de légumes et arrosoir au pied du support de l’horloge.",
+        "midground": "Bramm règle la chaîne qui rejoint le cadran de son ancien bouclier.",
+        "background": "Jeunes arbres, cascades et toits restaurés sous un dirigeable.",
+        "lighting": "Grand soleil au-dessus des jardins et de la pierre claire."
+      },
+      "poseId": "bramm-treize-apogee-2026-12-14-cg15",
+      "poseBrief": "Une main au bord du cadran, l’autre levée à la potence, Bramm redresse la chaîne de l’horloge publique.",
+      "themeBrief": "Le gardien de la seconde commune",
+      "themeSource": "docs/cg/bramm-treize-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La barbe grisonne légèrement au menton. Le bouclier est monté sur un support fixe, toujours orné de son ruban rouge. Les aiguilles se rejoignent à midi."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/meridien-creux/bramm-treize/future-experienced-apogee-2026-12-14.png",
+          "sha256": "94cee3d84ddb914456eab2001002d4c6dcc6d63edadba47260deeadb5ca7ad65",
+          "bytes": 3201289,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/meridien-creux/bramm-treize/future-experienced-apogee-2026-12-14.webp",
+          "sha256": "9ee40a304b1c18ed61174c778a6bed3ff4cb454bd9d6aea5d2299bbf6c9a0029",
+          "bytes": 1009860,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/meridien-creux/bramm-treize/future-experienced-apogee-2026-12-14-thumb.webp",
+          "sha256": "422f2ccf53419fa27c17e86cb5960f3822449738d02f3b9283a16245de8b64a3",
+          "bytes": 89688,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG02": "5d55f83bdeaa9575f79f215ed56e8cc03a467c6fe316a4ed6527efbc8ba367d9",
+    "CG03": "6911c955d01b4ad6e4c9f0da52bf6862b3df0a1bb4c77a3e2b05cc4a0a900140",
+    "CG04": "6281384973ce10b6e48a3d4f9eb9cfe26ddd50372c775d434821112e6e83825d",
+    "CG05": "892154c571a7ca2dd8cd178d453a1f361480573ea5f0802785f6fcb2f7a4b83d",
+    "CG06": "6e0b4c2b064e74506e12a18bb41a00434e89d73ba1b9092295e6f83613d81e48",
+    "CG07": "b3c5b2f0eba4b30c5c4adb9e7043bf1e802068c5b08ca72f223378fa4fd816f8",
+    "CG08": "43ef19d59a78bc917c2f59f0cc92cf613007292661aa3233678c1a2544e4e5af",
+    "CG09": "a1999b97c0b26429872d6d15281dc63370133dfe793a57b6fc575a54e85af4fd",
+    "CG10": "d51f4116843713a29febc6707d94b8cbf1785fc6980991aafda22c72fdf36684",
+    "CG11": "bace892c510ea9dbf5c98b96d375e55e8d4f12bbfa4a284e6906bdf52d46b5de",
+    "CG12": "95fc66fc51617129d0311ec68a7e29fd588b3aa2565eda1e032c2b1fc8ed7cf7",
+    "CG13": "75c7bcf7ae66030673d34f4ea14d28d0f50293ff9634b4d0826edc22acf5d4c1",
+    "CG14": "cac644c71c7dc827209ebc4ada8eebbfabb916a655b6c060040c1eb8b642245f",
+    "CG15": "142e2fdaf4af4df9c0849d2cc113672caa15cc616b7e575bd53aa4ef0086a53e"
+  },
+  "deliveredNewSlots": 14,
+  "costumeReferences": {
+    "CG13": {
+      "sourceEvidenceFile": "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json",
+      "sourceEvidenceSha256": "e7e570ffcba3b2a64ae731217d347f812d908cc8d8f3f26a81624b8a5690cf79",
+      "path": "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+      "sha256": "ddb7b7cb946b60c1c130fd2ff04afb53d4bac09275a1cdd8e37e82887b783f61",
+      "usedForIdentity": false
+    }
+  }
+}

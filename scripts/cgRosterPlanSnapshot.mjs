@@ -12,8 +12,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { CG_GITHUB_2333_DELIVERY_METADATA_PINS, CG_GITHUB_4BB_DELIVERY_METADATA_PINS,
-  CG_GITHUB_50C_DELIVERY_METADATA_PINS, CG_PUBLISHED_DELIVERY_METADATA_PINS,
-  loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
+  CG_GITHUB_50C_DELIVERY_METADATA_PINS, CG_GITHUB_056_DELIVERY_METADATA_PINS,
+  CG_PUBLISHED_DELIVERY_METADATA_PINS, loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
 
 // This append-only amendment changes current unqualified local-candidate
 // metadata only. It cannot rewrite inspected CG evidence or generation history.
@@ -598,12 +598,19 @@ const BASELINE_50C = publication(CG_GITHUB_50C_DELIVERY_METADATA_PINS, {
   wave14Receipts: '0f791cbfee097f5dab582474de52d13f99eb8426c2cb239f2c2b6e200e8a0dc6',
   rebuilt: 'd95e2be9e31c99996a123cded06f4ac407f13ece9a27838f8af27f22a157db8b'
 });
-const PUBLICATIONS = [BASELINE_4BB, BASELINE_50C, publication(CG_PUBLISHED_DELIVERY_METADATA_PINS, {
+const BASELINE_056 = publication(CG_GITHUB_056_DELIVERY_METADATA_PINS, {
   roster: 1757, planBytes: 38512654, reportBytes: 6748, registryBytes: 11592112,
   planningFields: { subjects: 720, entries: 260, backgrounds: 327 },
   receipts: 'c749eb545250d0205d56040716f03baf1104c64d2a9498896569aa65253e37bb',
   essorReceipts: '68837a5e35eebba19ffb8af2aff60b5acea51e88f66a1c539ee8e50a5b8f0240',
   rebuilt: '7cfaaf339d849f0d5b2a92e52b4a85d5c88c6efcec1039b62f9e1eb2a077ffee'
+});
+const PUBLICATIONS = [BASELINE_4BB, BASELINE_50C, BASELINE_056, publication(CG_PUBLISHED_DELIVERY_METADATA_PINS, {
+  roster: 1869, planBytes: 38933919, reportBytes: 6748, registryBytes: 12179554,
+  planningFields: { subjects: 720, entries: 260, backgrounds: 327 },
+  receipts: '46f94617301b52df74b24c6840ba8311e770477c09dc92a99c50372c8c94541c',
+  apogeeReceipts: '22ba64e29a8e138bfe0f8d816810e2d4be6b738645629dd3548112b874ba3f8c',
+  rebuilt: '1caa7fed7bde6d1a7618dc40faac6184a8e969e65e66adabb8c13b6b2c37e453'
 })];
 
 // Independently taken from the Git snapshots. Hash the roster prefix
@@ -617,7 +624,9 @@ const DELIVERY_HISTORY = [
   { commit: '4bb931b66', roster: 1696, registry: '592b58302c03800b241748bfcde96a14f13399032dc323be869ff4a805095964',
     rows: '795710fb50cc1565cc1dc0d995a03d48af9e47b471aa81374f8ae4c23c1af8fc' },
   { commit: '50c8dde80', roster: 1722, registry: 'a7a2acc05f1065575390d21e7528734211d411f0d0ab65429c651ff04bb32e8e',
-    rows: 'd0d20bed991dd8c605dedbbcec04fae2859c0dc4e201e8baad40b2011c7d6b54' }
+    rows: 'd0d20bed991dd8c605dedbbcec04fae2859c0dc4e201e8baad40b2011c7d6b54' },
+  { commit: '056825caa', roster: 1757, registry: 'cd25274ba83bd6223856624a726f6f279170b165fb64e16137713b53713e462c',
+    rows: '8412dfc9d51b4c99eae0628ed8a45a8c6bb54bfb6681926e84429dc4bc76408b' }
 ];
 
 const hashObject = object => digest(JSON.stringify(object));
@@ -638,13 +647,19 @@ const ESSOR_SLOTS = new Map([...BRIEF_OWNERS].map(owner => {
   return [owner, [1]];
 }));
 
-function unchangedPlanRows({ subjects, entries, backgrounds }, includeWave14) {
+// Only the eight owners who started with a portrait can get a continuation.
+const APOGEE_SLOTS = new Map([...ESSOR_SLOTS].filter(([, slots]) => slots.length === 1)
+  .map(([owner]) => [owner, ALL_SLOTS.slice(1)]));
+const COMPLETED_BRIEFS = new Map([...ESSOR_SLOTS].map(([owner, slots]) =>
+  [owner, [...slots, ...(APOGEE_SLOTS.get(owner) || [])]]));
+
+function unchangedPlanRows({ subjects, entries, backgrounds }, seriesSlots, includeWave14 = false) {
   // Recompute the immutable part of each publication from stable row IDs.
-  // The Essor delivery can replace specific pending cells, never identities.
+  // Each continuation can replace specific pending cells, never identities.
   const openEntries = new Set(), openBackgrounds = new Set();
   const owners = subjects.map(subject => {
     const { characterId: id, matrix } = subject;
-    const series = ESSOR_SLOTS.get(id) || (includeWave14 ? SERIES_SLOTS.get(id) : null);
+    const series = seriesSlots.get(id) || (includeWave14 ? SERIES_SLOTS.get(id) : null);
     const reference = includeWave14 && REFERENCE_OWNERS.has(id);
     const briefs = includeWave14 && BRIEF_OWNERS.has(id);
     if (!series && !reference && !briefs) return subject;
@@ -667,14 +682,15 @@ function unchangedPlanRows({ subjects, entries, backgrounds }, includeWave14) {
     backgrounds: backgrounds.filter(row => !openBackgrounds.has(row.id)) };
 }
 
-export function verifyCgDeliveryHistory(plan, registry, pins) {
+export function verifyCgDeliveryHistory(plan, registry, pins = PUBLICATIONS.at(-1)) {
+  assert.equal(registry.entries.length, pins.roster, 'Unexpected CG registry length');
   const backgrounds = new Map(plan.backgrounds.map(row => [row.id, row]));
   const subjects = new Map(plan.subjects.map(subject => [subject.characterId, subject]));
   const delivered = plan.entries.filter(row => row.generatedImageCount)
     .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const preserved = {};
   for (const pin of DELIVERY_HISTORY) {
-    if (pins === BASELINE_4BB && pin.roster > BASELINE_4BB.roster) break;
+    if (pin.roster > pins.roster) break;
     const cohort = registry.entries.slice(0, pin.roster);
     assert.equal(hashObject(cohort), pin.registry, `Historical CG registry changed at ${pin.commit}`);
     const ids = new Set(cohort.map(row => row.id));
@@ -688,30 +704,70 @@ export function verifyCgDeliveryHistory(plan, registry, pins) {
     assert.equal(hashObject(rows), pin.rows, `Historical CG delivery, background or matrix changed at ${pin.commit}`);
     preserved[pin.commit] = rows.length;
   }
-  assert.equal(hashObject(unchangedPlanRows(plan, true)), 'ef4c0207668ae69b616286005af64106b18e7831442578986140f42525acac62',
+  const hasApogee = pins.roster > BASELINE_056.roster;
+  const openSeries = hasApogee ? COMPLETED_BRIEFS : ESSOR_SLOTS;
+  assert.equal(hashObject(unchangedPlanRows(plan, openSeries, true)), 'ef4c0207668ae69b616286005af64106b18e7831442578986140f42525acac62',
     'Unexpected CG change outside the reviewed Wave 14 identities, briefs and series');
-  if (pins !== BASELINE_4BB) {
-    assert.equal(hashObject(unchangedPlanRows(plan, false)), '654ff25e91fc588d198cb3f1d4b21ab4f59c00a3456679e90d16d465b1d5522a',
+  if (hasApogee) {
+    assert.equal(hashObject(unchangedPlanRows(plan, COMPLETED_BRIEFS)), '4a9bdd479b4d03c23a89f2d9a152b9716f404b741008722ed7968559580c5e55',
+      'Unexpected CG change outside the 147 reviewed briefs since 50c8dde80');
+    assert.equal(hashObject(unchangedPlanRows(plan, APOGEE_SLOTS)), 'e29e301904b2d647a3e3eae7c7e1324885b832c6e6842b7d37787927028fcfaa',
+      'Unexpected CG change outside the 112 reviewed Apogee slots since 056825caa');
+  } else if (pins !== BASELINE_4BB) {
+    assert.equal(hashObject(unchangedPlanRows(plan, ESSOR_SLOTS)), '654ff25e91fc588d198cb3f1d4b21ab4f59c00a3456679e90d16d465b1d5522a',
       'Unexpected CG change outside the 35 reviewed Essor slots since 50c8dde80');
   }
   return preserved;
 }
 
-function verifyEssorReview(root, owner, receipt, brief, receiptHashes) {
+function verifyApogeeCostume(root, receipt, review, brief) {
+  // The second picture for CG13 belongs to a different OC. Prove its
+  // provenance from the original brief without adding an identity source.
+  assert.deepEqual(Object.keys(review.slots).filter(slot => review.slots[slot].costumeReference), ['CG13']);
+  const { costumeReference: garment } = review.slots.CG13;
+  const swap = brief.slots.find(row => row.slot === 'CG13');
+  assert.equal(swap.type, 'iconicOutfitSwap');
+  assert.equal(garment.sourceEvidenceFile, swap.sourceRefs[1]);
+  assert.match(garment.sourceEvidenceFile, /^docs\/cg\/[\w-]+\.json$/);
+  assert.notEqual(garment.sha256, brief.sourceSha256);
+  assert.deepEqual(receipt.costumeReferences, { CG13: { ...garment, usedForIdentity: false } });
+  const file = path.join(root, garment.sourceEvidenceFile);
+  assert.ok(lstatSync(file).isFile());
+  const evidence = readFileSync(file);
+  assert.equal(digest(evidence), garment.sourceEvidenceSha256);
+  const donor = JSON.parse(evidence);
+  assert.ok(donor.characterId && donor.characterId !== receipt.characterId);
+  const reference = donor.references.find(row => row.sha256 === garment.sha256 &&
+    row.path.replace(/^public\//, '/') === garment.path);
+  assert.ok(reference, 'No matching costume reference for ' + receipt.characterId);
+  assert.match(reference.role, /^canonical-original-project-(?:portrait|sprite-pack)$/);
+  assert.equal(reference.canonicalProjectReference, true);
+  assert.equal(reference.viewed, true);
+  verifyFrozenCgFile(root, reference);
+  for (const entry of receipt.entries) {
+    const refs = [brief.referenceEvidence, brief.sourcePath, receipt.planFile];
+    if (brief.manifestContext?.path?.startsWith('DLC/')) refs.push(brief.manifestContext.path);
+    if (entry.slotNumber === 13) refs.push(garment.sourceEvidenceFile, garment.path);
+    assert.deepEqual(entry.sourceRefs, refs, 'Borrowed references are for the CG13 outfit only');
+  }
+}
+
+function verifySeriesReview(root, owner, receipt, brief, receiptHashes, batch) {
   // The registry names the identity evidence. The separate, signed review
   // describes each delivered image and records the limits of its inspection.
   assert.equal(receipt.planFile, brief.name);
   assert.equal(receipt.sourceSha256, brief.value.sourceSha256);
-  assert.equal(receipt.reviewFile, `docs/cg/reviews/${owner.replaceAll('_', '-')}-essor-2026-12-14.json`);
+  assert.equal(receipt.reviewFile, `docs/cg/reviews/${owner.replaceAll('_', '-')}-${batch}-2026-12-14.json`);
   const file = path.join(root, receipt.reviewFile);
   assert.ok(lstatSync(file).isFile());
   const bytes = readFileSync(file);
   assert.equal(digest(bytes), receipt.reviewSha256);
   const review = JSON.parse(bytes);
-  assert.equal(review.batch, 'essor');
+  assert.equal(review.batch, batch);
   assert.equal(review.planFile, receipt.planFile);
   assert.deepEqual(review.historicalReceipt, receipt.historicalReceipt);
   assert.equal(Object.keys(review.slots).length, receipt.entries.length);
+  if (batch === 'apogee') verifyApogeeCostume(root, receipt, review, brief.value);
   for (const entry of receipt.entries) {
     const slot = 'CG' + String(entry.slotNumber).padStart(2, '0');
     const inspected = review.slots[slot];
@@ -735,6 +791,7 @@ function verifyEssorReview(root, owner, receipt, brief, receiptHashes) {
 function verifyWave14(root, plan, registry, pins, receiptHashes) {
   const subjects = new Map(plan.subjects.map(row => [row.characterId, row]));
   const hasEssor = pins.roster > BASELINE_50C.roster;
+  const hasApogee = pins.roster > BASELINE_056.roster;
   // Pin each original brief to the publication preceding its delivery.
   const priorPlans = new Map([
     ['brokk_embervein', { path: 'docs/cg/brokk-embervein-wave11-plan-2026-10-26.json', bytes: 22611,
@@ -744,13 +801,13 @@ function verifyWave14(root, plan, registry, pins, receiptHashes) {
     ['mj_performer', { path: 'docs/cg/king-of-pop-avatar-wave13-plan-2026-11-20.json', bytes: 959,
       sha256: '749cd3e112aa1a0335228d6de54f457267acfd63552488ef4e0a18e7114ab544' }]
   ]);
-  const proofs = [], essorProofs = [];
+  const proofs = [], essorProofs = [], apogeeProofs = [];
   const document = (owner, suffix, slug = owner.replaceAll('_', '-')) => {
     const name = `docs/cg/${slug}-${suffix}-2026-12-14.json`;
     const file = path.join(root, name);
     assert.ok(lstatSync(file).isFile());
     const bytes = readFileSync(file);
-    const cohort = suffix === 'essor' ? essorProofs : proofs;
+    const cohort = suffix === 'apogee' ? apogeeProofs : suffix === 'essor' ? essorProofs : proofs;
     cohort.push([name, digest(bytes)]);
     const value = JSON.parse(bytes);
     assert.equal(value.characterId, owner);
@@ -795,15 +852,15 @@ function verifyWave14(root, plan, registry, pins, receiptHashes) {
   const korr = subjects.get('korr_venn').identity;
   assert.ok(!korr.sourceEvidenceFiles.includes(costumeFile));
   assert.ok(korr.identityVisualReferences.every(image => image.sha256 !== garment.sha256));
-  const essorPlans = new Map();
+  const briefs = new Map();
   let pending = 0, fulfilled = 0;
   for (const owner of BRIEF_OWNERS) {
     const { name, value } = document(owner, 'wave14-plan');
     assert.equal(value.generatedImageCount, 0);
     const { matrix, identity } = subjects.get(owner);
-    const additions = hasEssor ? ESSOR_SLOTS.get(owner) : [];
+    const additions = hasApogee ? COMPLETED_BRIEFS.get(owner) : hasEssor ? ESSOR_SLOTS.get(owner) : [];
     if (hasEssor) {
-      essorPlans.set(owner, { name, value });
+      briefs.set(owner, { name, value });
       if (owner === 'azael_vorn') {
         // Keep the first publication's two images and its thirteen
         // unattempted slots separate from this later delivery.
@@ -831,7 +888,7 @@ function verifyWave14(root, plan, registry, pins, receiptHashes) {
         verifyFrozenCgFile(root, owner === 'azael_vorn' ? { ...image, bytes: 2193626 } : image);
       }
     }
-    // A historical brief covers a pending slot or one of the exact Essor
+    // A historical brief covers a pending slot or one of the exact later
     // deliveries. It cannot retroactively claim one of the older images.
     const slots = Object.keys(matrix).filter(slot =>
       matrix[slot].status !== 'generated' || additions.includes(Number(slot.slice(2))));
@@ -853,7 +910,7 @@ function verifyWave14(root, plan, registry, pins, receiptHashes) {
       }
     }
   }
-  assert.equal(fulfilled, hasEssor ? 35 : 0);
+  assert.equal(fulfilled, hasApogee ? 147 : hasEssor ? 35 : 0);
   assert.equal(pending + fulfilled, 147);
 
   const additions = registry.entries.slice(BASELINE_4BB.roster);
@@ -861,20 +918,28 @@ function verifyWave14(root, plan, registry, pins, receiptHashes) {
   const previous = new Set(plan.entries.filter(row => row.generatedImageCount && !addedIds.has(row.id))
     .map(row => row.currentAssets.source.sha256));
   let expected = 0;
-  const seriesSlots = hasEssor ? [...SERIES_SLOTS, ...ESSOR_SLOTS] : SERIES_SLOTS;
-  for (const [owner, slots] of seriesSlots) {
+  // Owners recur in Essor and Apogee. Match each receipt to just that
+  // publication's registry slice, keeping its earlier CG01 immutable.
+  const seriesFor = (batch, owners, from, to) => {
+    const rows = registry.entries.slice(from.roster, to.roster);
+    return [...owners].map(([owner, slots]) => ({ batch, owner, slots, rows }));
+  };
+  const seriesSlots = seriesFor('finale', SERIES_SLOTS, BASELINE_4BB, BASELINE_50C);
+  if (hasEssor) seriesSlots.push(...seriesFor('essor', ESSOR_SLOTS, BASELINE_50C, BASELINE_056));
+  if (hasApogee) seriesSlots.push(...seriesFor('apogee', APOGEE_SLOTS, BASELINE_056, pins));
+  for (const { batch, owner, slots, rows } of seriesSlots) {
     const { matrix } = subjects.get(owner);
     assert.equal(Object.keys(matrix).length, 15);
-    const essor = ESSOR_SLOTS.has(owner);
-    const expectedDelivered = essor && slots.length === 1 ? 1 : 15;
+    const expectedDelivered = !hasApogee && batch === 'essor' && slots.length === 1 ? 1 : 15;
     const generated = Object.values(matrix).filter(cell => cell.status === 'generated' && cell.generatedImageCount === 1);
     assert.equal(generated.length, expectedDelivered, 'Wrong number of delivered slots: ' + owner);
-    const series = additions.filter(entry => entry.characterId === owner).sort((a, b) => a.slotNumber - b.slotNumber);
+    const series = rows.filter(entry => entry.characterId === owner)
+      .sort((a, b) => a.slotNumber - b.slotNumber);
     assert.deepEqual(series.map(entry => entry.slotNumber), slots, 'Wrong set of delivered slots: ' + owner);
-    const { value: receipt } = document(owner, essor ? 'essor' : 'finale', owner === 'mj_performer' ? 'king-of-pop-avatar' : undefined);
+    const { value: receipt } = document(owner, batch, owner === 'mj_performer' ? 'king-of-pop-avatar' : undefined);
     assert.equal(receipt.deliveredNewSlots, slots.length);
     exact(receipt.entries, series, 'Final receipt differs from the published registry: ' + owner);
-    if (essor) verifyEssorReview(root, owner, receipt, essorPlans.get(owner), receiptHashes);
+    if (batch !== 'finale') verifySeriesReview(root, owner, receipt, briefs.get(owner), receiptHashes, batch);
     else {
       assert.equal(receipt.planFile, priorPlans.get(owner).path);
       verifyFrozenCgFile(root, priorPlans.get(owner));
@@ -905,8 +970,9 @@ function verifyWave14(root, plan, registry, pins, receiptHashes) {
   assert.equal(additions.length, expected);
   const receiptHash = files => hashObject(files.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
   assert.equal(receiptHash(proofs), BASELINE_50C.wave14Receipts, 'Wave 14 reference, planning or delivery evidence changed');
-  if (hasEssor) assert.equal(receiptHash(essorProofs), pins.essorReceipts, 'Essor delivery evidence changed');
-  return { references: REFERENCE_OWNERS.size, costumeReferences: 1, pendingBriefs: pending,
+  if (hasEssor) assert.equal(receiptHash(essorProofs), BASELINE_056.essorReceipts, 'Essor delivery evidence changed');
+  if (hasApogee) assert.equal(receiptHash(apogeeProofs), pins.apogeeReceipts, 'Apogee delivery evidence changed');
+  return { references: REFERENCE_OWNERS.size, costumeReferences: 1 + apogeeProofs.length, pendingBriefs: pending,
     seriesAdditions: additions.length, ...(hasEssor ? { fulfilledBriefs: fulfilled } : {}) };
 }
 
@@ -1057,7 +1123,7 @@ function validateCurrentCgPublication({ root, rebuilt, published, publishedText,
     assert.ok(source.startsWith(root + path.sep) && lstatSync(source).isFile());
     return [file, digest(readFileSync(source))];
   });
-  for (const [commit, prior] of [['4bb931b66', BASELINE_4BB], ['50c8dde80', BASELINE_50C]]) {
+  for (const [commit, prior] of [['4bb931b66', BASELINE_4BB], ['50c8dde80', BASELINE_50C], ['056825caa', BASELINE_056]]) {
     if (pins.roster < prior.roster) break;
     const priorFiles = files(registry.entries.slice(0, prior.roster));
     assert.equal(hashObject(receipts.filter(([file]) => priorFiles.has(file))), prior.receipts,

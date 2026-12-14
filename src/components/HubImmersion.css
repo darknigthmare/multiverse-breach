@@ -222,6 +222,9 @@ html[data-game-motion='reduced'] .hub-screen *, html[data-game-motion='reduced']
   .hub-screen .hub-catalog-layout > .glass-panel:first-child { position: static; max-height: 300px !important; }
   .hero-resonance-visual { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
   .hub-progress-console { top: auto; bottom: 12px; left: 12px; right: auto; }
+  .hub-screen[data-hub-tab='cgGallery']:not(.is-dedicated-game) .hub-tab-workspace {
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  }
   .hub-progress-console .hub-command-strip { top: auto; bottom: 44px; left: 0; right: auto; width: calc(100vw - 24px); grid-template-columns: minmax(0, 1fr); }
   .hub-progress-console > summary { min-height: 34px; padding: 0 8px; font-size: 9px; }
   .hub-return-city { left: auto; right: 12px; bottom: 12px; max-width: none; background: #0b252eee !important; }

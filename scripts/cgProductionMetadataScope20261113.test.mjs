@@ -11,7 +11,7 @@ const { CG_CATALOG } = await import('../src/game/cg/cgCatalog.js');
 const { buildCgRosterProductionMetadataPlan, serializeCgRosterProductionPlan, buildCgRosterProductionReport } = await import('./buildCgRosterProductionPlan.mjs');
 const { loadCgPublishedDeliveryMetadata, CG_PUBLISHED_DELIVERY_METADATA_PINS,
   CG_GITHUB_2333_DELIVERY_METADATA_PINS, CG_GITHUB_4BB_DELIVERY_METADATA_PINS,
-  CG_GITHUB_50C_DELIVERY_METADATA_PINS } = await import('./cgPublishedDeliveryMetadata.mjs');
+  CG_GITHUB_50C_DELIVERY_METADATA_PINS, CG_GITHUB_056_DELIVERY_METADATA_PINS } = await import('./cgPublishedDeliveryMetadata.mjs');
 const { validateCgRosterProductionSnapshot, CG_LOCAL_CANDIDATE_AMENDMENT_SHA256, CG_CURRENT_DESCRIPTOR_AMENDMENT_SHA256,
   CG_SOURCE_METADATA_AMENDMENT_SHA256 } = await import('./cgRosterPlanSnapshot.mjs');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -39,7 +39,7 @@ async function withoutDeliveryImages(run) {
   }
 }
 
-test('metadata-only reconstruction validates the 1840 current deliveries under a complete publication pin', async () => {
+test('metadata-only reconstruction validates the 1952 current deliveries under a complete publication pin', async () => {
   const envelope = await withoutDeliveryImages(result);
   assert.equal(envelope.validationScope, 'metadata-only');
   assert.equal(envelope.physicalMediaChecked, false);
@@ -48,16 +48,18 @@ test('metadata-only reconstruction validates the 1840 current deliveries under a
   assert.equal(CG_GITHUB_2333_DELIVERY_METADATA_PINS[planFile], 'ce0e0a87c4308f39207b550721b94a1c6cd117775be853ba93f2336863b6132e');
   assert.equal(CG_GITHUB_4BB_DELIVERY_METADATA_PINS[planFile], 'a352390f77b72e35c8238bf265a88739bebeaa6edefeb6d4ff61bb7d1309a7ed');
   assert.equal(CG_GITHUB_50C_DELIVERY_METADATA_PINS[planFile], 'b8d3c9b98ebf8701be1c056e4b4770f12e31c00518216ab8dea18a78e3f77f9b');
+  assert.equal(CG_GITHUB_056_DELIVERY_METADATA_PINS[planFile], 'b76f8cf5e2e222b156bb3577d4a92e665823f3287324711da4d19133555134ab');
   assert.equal(CG_PUBLISHED_DELIVERY_METADATA_PINS[planFile], hash(read(planFile)));
-  assert.equal(envelope.plan.summary.generated, 1840);
-  assert.equal(envelope.plan.entries.length, 3634);
+  assert.equal(envelope.plan.summary.generated, 1952);
+  assert.equal(envelope.plan.entries.length, 3746);
   assert.equal(envelope.plan.subjects.length, 1912);
   metadata.assertDeliveredEntries(envelope.plan);
 });
 
 for (const [commit, count, pins] of [
   ['4bb931b66', 1696, CG_GITHUB_4BB_DELIVERY_METADATA_PINS],
-  ['50c8dde80', 1722, CG_GITHUB_50C_DELIVERY_METADATA_PINS]
+  ['50c8dde80', 1722, CG_GITHUB_50C_DELIVERY_METADATA_PINS],
+  ['056825caa', 1757, CG_GITHUB_056_DELIVERY_METADATA_PINS]
 ]) test(`a genuine ${commit} registry cannot be combined with the later production plan`, () => {
   const registry = 'src/game/cg/cgRosterArtwork.generated.json';
   const current = JSON.parse(read(registry));
@@ -75,17 +77,17 @@ for (const [commit, count, pins] of [
   }
 });
 
-test('metadata validates all four historical cohorts and preserves all source, availability and Revan receipts', async () => {
+test('metadata validates five historical cohorts and preserves all source, availability and Revan receipts', async () => {
   const { plan } = await result();
   const proof = await withoutDeliveryImages(() => validate(plan));
   assert.equal(proof.mode, 'current-cg-publication');
   assert.equal(proof.validationScope, 'metadata-only');
   assert.deepEqual(proof.historicalDeliveries, {
-    '2333c2c0c5': 1436, f22f97912: 1766, '4bb931b66': 1779, '50c8dde80': 1805
+    '2333c2c0c5': 1436, f22f97912: 1766, '4bb931b66': 1779, '50c8dde80': 1805, '056825caa': 1840
   });
-  assert.equal(proof.currentDeliveries, 1840);
-  assert.deepEqual(proof.wave14, { references: 8, costumeReferences: 1, pendingBriefs: 112, seriesAdditions: 61, fulfilledBriefs: 35 });
-  assert.equal(proof.sourceReceipts, 1878);
+  assert.equal(proof.currentDeliveries, 1952);
+  assert.deepEqual(proof.wave14, { references: 8, costumeReferences: 9, pendingBriefs: 0, seriesAdditions: 173, fulfilledBriefs: 147 });
+  assert.equal(proof.sourceReceipts, 1990);
   assert.equal(proof.candidateSubjects, 604);
   assert.equal(proof.descriptorFields, 211);
   assert.equal(proof.amendmentSha256, CG_SOURCE_METADATA_AMENDMENT_SHA256);

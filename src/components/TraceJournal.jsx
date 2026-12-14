@@ -135,6 +135,11 @@ export default function TraceJournal({ data, lang, onNavigate }) {
             <Meter value={row.heroes} label={fr ? 'Héros' : 'Heroes'} lang={lang} />
             {row.art.total ? <Meter value={row.art} label={fr ? 'Illustrations' : 'Artwork'} lang={lang} />
               : <p>{fr ? 'Aucune illustration disponible' : 'No artwork available'}</p>}
+            {metric === 'art' && picture && <button type="button" className="trace-open-world"
+              aria-label={`${fr ? 'Voir les illustrations' : 'View artwork'} · ${row.name}`}
+              onClick={() => onNavigate('cgGallery', { artworkId: row.preview.id })}>
+              {fr ? 'Voir les illustrations' : 'View artwork'} <Chevron />
+            </button>}
             {remaining.length > 0 && <details className="trace-targets">
               <summary>{fr ? 'À recruter' : 'To recruit'} · {remaining.length}</summary>
               <ul>{remaining.map(hero => <li key={hero.id}>

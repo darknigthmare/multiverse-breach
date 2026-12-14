@@ -1,0 +1,1471 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "mousse_noeud",
+  "heroId": "mousse_noeud",
+  "incarnation": "Viridienne Ultime — Mousse-Nœud, canon original du projet (2026)",
+  "planFile": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "eb6e4bcc186568d48f75349414916daec8d26a808badca4f8d837085a8cebf9e",
+  "reviewFile": "docs/cg/reviews/mousse-noeud-apogee-2026-12-14.json",
+  "reviewSha256": "e9b6ae04090ee90dcfe91cd82257fde4d261bf5ac5b043fab10ce89f8d07e095",
+  "entries": [
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:weaponSolo:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Le triangle du consensus",
+        "en": "Mousse-Nœud — The Triangle of Consensus"
+      },
+      "type": "weaponSolo",
+      "slotNumber": 2,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-weaponSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Moss and machine have reached an agreement. Even as it rests on the felt, Mousse-Nœud’s disc holds their glow.",
+        "fr": "La mousse et la machine se sont mises d’accord. Même posé sur le feutre, le disque de Mousse-Nœud en garde la lumière."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/signature-weapon-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/signature-weapon-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/02-weaponSolo.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg02",
+      "backgroundDescription": "Une lanterne voisine avec les étagères sous la verrière. Des fleurs blanches dépassent du bord du présentoir en bois. Un rayon de soleil venu de gauche rejoint les éclats jaunes sur le bois poli. Niche d’exposition de la serre d’entretien. Un carré de feutre vert incliné reçoit les reflets des trois lampes.",
+      "background": {
+        "background": "Une lanterne voisine avec les étagères sous la verrière.",
+        "foreground": "Des fleurs blanches dépassent du bord du présentoir en bois.",
+        "lighting": "Un rayon de soleil venu de gauche rejoint les éclats jaunes sur le bois poli.",
+        "location": "Niche d’exposition de la serre d’entretien.",
+        "midground": "Un carré de feutre vert incliné reçoit les reflets des trois lampes."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg02",
+      "poseBrief": "Isolé sur un support oblique, le disque de céramique présente de face ses trois nœuds jaunes disposés en triangle.",
+      "themeBrief": "Le triangle du consensus",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le bord sombre et les trois nœuds restent séparés comme sur la planche. Les rainures concentriques et les mousses au bord du disque enrichissent le gros plan."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/signature-weapon-apogee-2026-12-14.png",
+          "sha256": "6b6b8e36c4f885fc325ef693b4c9e2f2d0362ab709c4ae04c6c26fde0b08d286",
+          "bytes": 2367889,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/signature-weapon-apogee-2026-12-14.webp",
+          "sha256": "d4b4d75a05e2f58947fefe4cceb86c832bf783c85e8d8eb063a352d2e348db14",
+          "bytes": 598096,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/signature-weapon-apogee-2026-12-14-thumb.webp",
+          "sha256": "e44fe6b49c387093f94cf2460b284b02890c0571ea05a2ecde6636d9550e89cc",
+          "bytes": 56536,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:decorSolo:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Les votes de la canopée",
+        "en": "Mousse-Nœud — Votes in the Canopy"
+      },
+      "type": "decorSolo",
+      "slotNumber": 3,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-decorSolo-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The voices of the canopy follow a thousand paths. Mousse-Nœud gathers them all at the foot of the orbital tree.",
+        "fr": "Les voix de la canopée empruntent mille chemins. Mousse-Nœud les retrouve toutes au pied de l’arbre orbital."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/decor-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/decor-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/03-decorSolo.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg03",
+      "backgroundDescription": "Une spirale verte dans le ciel surplombe les frondaisons chargées de globes colorés. Deux rambardes de racines se rejoignent au départ d’un pont. Un réseau de filaments jaunes serpente dans la brume verte. Bassin suspendu de l’arbre orbital. Les chemins dorés se divisent au-dessus d’îlots et de cascades.",
+      "background": {
+        "background": "Une spirale verte dans le ciel surplombe les frondaisons chargées de globes colorés.",
+        "foreground": "Deux rambardes de racines se rejoignent au départ d’un pont.",
+        "lighting": "Un réseau de filaments jaunes serpente dans la brume verte.",
+        "location": "Bassin suspendu de l’arbre orbital.",
+        "midground": "Les chemins dorés se divisent au-dessus d’îlots et de cascades."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg03",
+      "poseBrief": "La vue part d’une passerelle de racines déserte et suit la bifurcation des sentiers lumineux jusqu’au grand arbre.",
+      "themeBrief": "Les votes de la canopée",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La profondeur repose sur la séparation des chemins et les cascades. Les lueurs multicolores des branches évoquent les voix sans faire apparaître de personnage."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/decor-apogee-2026-12-14.png",
+          "sha256": "6ac060a11b235708a0985b23d097a94f59197548008c9fcf7e85643b4c6197ef",
+          "bytes": 3645407,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/decor-apogee-2026-12-14.webp",
+          "sha256": "42e8c3a84406c7605e45cd38de3bdbace0e4fed83bbb4cbf626aa0c749af4511",
+          "bytes": 1239030,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/decor-apogee-2026-12-14-thumb.webp",
+          "sha256": "6fcf3f49cce26ebc8e0ab96fb2cad1a56a6463a542532ad6758aaa09ba0ea118",
+          "bytes": 98768,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:coherentScene:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Entre deux cycles d’entretien",
+        "en": "Mousse-Nœud — Between Maintenance Cycles"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-coherentScene-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "A shoot has sprung up in Mousse-Nœud’s palm. The little gardener pauses mid-round to watch a drop hang from a leaf.",
+        "fr": "Une pousse vient d’apparaître dans la main de Mousse-Nœud. Le jardinier suspend sa ronde pour regarder une goutte au bout d’une feuille."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/coherent-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/coherent-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg04",
+      "backgroundDescription": "Des lianes pendent le long d’une haute fenêtre à croisillons. La mousse et de petites fleurs gagnent les joints du dallage. La lumière de la fenêtre traverse la goutte et dessine les feuilles à contre-jour. Cour de repos de la serre d’entretien. Une vasque de pierre borde le passage devant les pots de fleurs.",
+      "background": {
+        "background": "Des lianes pendent le long d’une haute fenêtre à croisillons.",
+        "foreground": "La mousse et de petites fleurs gagnent les joints du dallage.",
+        "lighting": "La lumière de la fenêtre traverse la goutte et dessine les feuilles à contre-jour.",
+        "location": "Cour de repos de la serre d’entretien.",
+        "midground": "Une vasque de pierre borde le passage devant les pots de fleurs."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg04",
+      "poseBrief": "Genoux fléchis, Mousse-Nœud approche son disque d’une pousse posée dans sa paume et garde l’autre main ouverte au-dessus.",
+      "themeBrief": "Entre deux cycles d’entretien",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La pousse se tient dans la paume plus près des doigts que du poignet. La goutte est visible, sans que les trois reflets du disque puissent être distingués en miniature."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/coherent-scene-apogee-2026-12-14.png",
+          "sha256": "4d190e6ff40c543eaf5393137eb2cf76c5dfe07dc76bdaabb2ebc240b7852334",
+          "bytes": 2723343,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/coherent-scene-apogee-2026-12-14.webp",
+          "sha256": "ae2f582f2b54a27a317d54093efea01d5766e2ef14034ffc9e8c86f41d8dcd30",
+          "bytes": 793676,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/coherent-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "aef5fd9a704e2d1e3db2434a80c00d35bf268eafd681f571100a4e93f9527275",
+          "bytes": 84074,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:actionScene:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Bûche nourricière",
+        "en": "Mousse-Nœud — Nurse Log"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-actionScene-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "A log rises at Mousse-Nœud’s touch. Seeds caught in the cracks of its bark finally feel the sun again.",
+        "fr": "Une bûche se soulève sous les doigts de Mousse-Nœud. Les graines prises dans ses fissures retrouvent enfin le soleil."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/action-scene-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/action-scene-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg05",
+      "backgroundDescription": "Un pont naturel traverse la vallée sous une spirale violette. Des fleurs blanches et des roches bordent un sol entrelacé de racines. Un ruban d’étincelles dorées relie le geste du jardinier au tronc ensoleillé. Sentier du Nexus dans la forêt aux grands troncs. Des pousses et des champignons couvrent le tronc oblique à droite.",
+      "background": {
+        "background": "Un pont naturel traverse la vallée sous une spirale violette.",
+        "foreground": "Des fleurs blanches et des roches bordent un sol entrelacé de racines.",
+        "lighting": "Un ruban d’étincelles dorées relie le geste du jardinier au tronc ensoleillé.",
+        "location": "Sentier du Nexus dans la forêt aux grands troncs.",
+        "midground": "Des pousses et des champignons couvrent le tronc oblique à droite."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg05",
+      "poseBrief": "Solidement campé sur les pierres, Mousse-Nœud écarte les doigts et tend les deux bras de bois vers le tronc dressé en diagonale.",
+      "themeBrief": "Bûche nourricière",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le geste et le cercle d’étincelles donnent sa direction au mouvement. La base du tronc reste au sol et sa cime sort du cadre à droite."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/action-scene-apogee-2026-12-14.png",
+          "sha256": "48d935a7b9219ceb7a8a9626bfaa217c1b79807a8c2511cd54e7c21b88015571",
+          "bytes": 3000949,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/action-scene-apogee-2026-12-14.webp",
+          "sha256": "43aea2569b0ac65fd9011462db677ec4636fb9442aae1609bae37816d36a574c",
+          "bytes": 896868,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/action-scene-apogee-2026-12-14-thumb.webp",
+          "sha256": "5916d4640818095ca9a1005fe26ffb4724bc1c8c494ce9f78aa724dce72ff196",
+          "bytes": 85804,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:introPose:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — La première ronde",
+        "en": "Mousse-Nœud — The First Round"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-introPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The sill comes almost to Mousse-Nœud’s knee. The shoots on the gardener’s head have already slipped through to greet the day.",
+        "fr": "Le seuil arrive presque au genou de Mousse-Nœud. Les pousses sur sa tête ont déjà passé la porte pour saluer le jour."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/intro-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/intro-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg06",
+      "backgroundDescription": "Des galeries fleuries entourent un globe suspendu sous la coupole. Une rosace de mosaïque couvre le sol devant le seuil. Le soleil rasant entre par la droite et projette l’ombre de la porte sur la mosaïque. Sortie ronde des ateliers d’entretien vers les jardins. Du lierre et des fleurs roses encadrent la porte cerclée de métal.",
+      "background": {
+        "background": "Des galeries fleuries entourent un globe suspendu sous la coupole.",
+        "foreground": "Une rosace de mosaïque couvre le sol devant le seuil.",
+        "lighting": "Le soleil rasant entre par la droite et projette l’ombre de la porte sur la mosaïque.",
+        "location": "Sortie ronde des ateliers d’entretien vers les jardins.",
+        "midground": "Du lierre et des fleurs roses encadrent la porte cerclée de métal."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg06",
+      "poseBrief": "Mousse-Nœud lève très haut un pied pour franchir la porte ronde et prend appui d’une main sur le montant à droite.",
+      "themeBrief": "La première ronde",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les jambes courtes, les deux pousses et la semelle levée rendent le pas lisible. Le cylindre porte une plantule supplémentaire bien distincte."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/intro-pose-apogee-2026-12-14.png",
+          "sha256": "8f0712f10a9b017a49c0e9e671cb1d67f62d48422c0a206e87d1f1d6723e71ce",
+          "bytes": 3056413,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/intro-pose-apogee-2026-12-14.webp",
+          "sha256": "9c0b59433fc8ba09af0d4afacb5072d7b222aa830f09efeb1a3f314e7eae6bff",
+          "bytes": 903576,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/intro-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "de230d00af70badbdb791f7fba5f0810b6c1a9d08ae6068fd83c434ef26e7a15",
+          "bytes": 84676,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:victoryPose:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Une pousse pour chaque avenir",
+        "en": "Mousse-Nœud — A Shoot for Every Future"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-victoryPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The machine wanted to plant here. The moss preferred a spot one step away. By morning, a different plant had taken root on each side.",
+        "fr": "La machine voulait planter ici. La mousse préférait un pas plus loin. Au matin, une plante différente a pris racine de chaque côté."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/victory-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/victory-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg07",
+      "backgroundDescription": "Trois mondes suivent des orbites autour du soleil feuillu. Deux plantules aux feuillages différents encadrent des fleurs blanches. L’or du couchant borde les pousses devant un ciel violet et pêche. Promontoire de mousse sous le soleil couronné de feuilles. Des îlots parcourus de ruines et de cascades dépassent des nuages.",
+      "background": {
+        "background": "Trois mondes suivent des orbites autour du soleil feuillu.",
+        "foreground": "Deux plantules aux feuillages différents encadrent des fleurs blanches.",
+        "lighting": "L’or du couchant borde les pousses devant un ciel violet et pêche.",
+        "location": "Promontoire de mousse sous le soleil couronné de feuilles.",
+        "midground": "Des îlots parcourus de ruines et de cascades dépassent des nuages."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg07",
+      "poseBrief": "Debout entre les deux jeunes plants, Mousse-Nœud ouvre grand les bras et relève ses mains de branches vers les orbites.",
+      "themeBrief": "Une pousse pour chaque avenir",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les trois points du disque et les deux formes de plantules restent lisibles. Au sommet du casque, les deux feuilles semblent partager une seule tige."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/victory-pose-apogee-2026-12-14.png",
+          "sha256": "bdb79abd58d15dc490c7a353e87de133c8575c99e7d567fac9cd0563d77e267e",
+          "bytes": 2766920,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/victory-pose-apogee-2026-12-14.webp",
+          "sha256": "62357b716d7f88d2ce9c10a0c736a9643b7c796fe113a3fd201729a4e65e956f",
+          "bytes": 763336,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/victory-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "4032e27e58056553f39107b9829df6f23620f73c60cbc1ef5eb95390efed5aab",
+          "bytes": 76352,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:defeatPose:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Le vote ajourné",
+        "en": "Mousse-Nœud — The Vote Can Wait"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-defeatPose-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Rain has chilled the moss. Mousse-Nœud puts off the vote until morning and leaves all three lights on for the night.",
+        "fr": "La pluie a refroidi la mousse. Mousse-Nœud remet le vote au matin et garde ses trois lumières allumées pour la nuit."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/defeat-pose-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/defeat-pose-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg08",
+      "backgroundDescription": "La pluie voile des branches épaisses et dénudées. Un tapis gris de feuilles mouillées entoure l’entrée. Une faible lueur verte dans la souche accompagne les trois lampes jaunes. Refuge naturel au cœur du sous-bois détrempé. Une cavité sombre se creuse entre les champignons des racines.",
+      "background": {
+        "background": "La pluie voile des branches épaisses et dénudées.",
+        "foreground": "Un tapis gris de feuilles mouillées entoure l’entrée.",
+        "lighting": "Une faible lueur verte dans la souche accompagne les trois lampes jaunes.",
+        "location": "Refuge naturel au cœur du sous-bois détrempé.",
+        "midground": "Une cavité sombre se creuse entre les champignons des racines."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg08",
+      "poseBrief": "Assis au creux d’une souche, Mousse-Nœud replie ses bras contre son ventre et baisse le disque au-dessus de ses genoux.",
+      "themeBrief": "Le vote ajourné",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La petite silhouette laisse une large place au sous-bois. Les points jaunes restent distincts malgré l’ombre, les doigts de bois se fondent par endroits dans la mousse."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/defeat-pose-apogee-2026-12-14.png",
+          "sha256": "54994056da76e3fd265e9fb272c619029c74e38ccc7af580d157dd44d46cfa1a",
+          "bytes": 2797425,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/defeat-pose-apogee-2026-12-14.webp",
+          "sha256": "358b87a103cceb97051b9cbf02a662a0b3c4cf5cc68cf8bbe5f6d423312bc811",
+          "bytes": 663150,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/defeat-pose-apogee-2026-12-14-thumb.webp",
+          "sha256": "2a0b78c1b07652914423bb4c229470efaae7352d903dd506923b855c12cfc8ed",
+          "bytes": 55584,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:beachFamily:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — La marée des petites pousses",
+        "en": "Mousse-Nœud — The Tide of Tiny Shoots"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-beachFamily-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The tide has left a shoot at the edge of the lagoon. With the tip of a twig, Mousse-Nœud nudges it back into the current.",
+        "fr": "La marée a déposé une pousse au bord du lagon. Du bout d’une brindille, Mousse-Nœud l’aide à regagner le courant."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/beach-family-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/beach-family-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg09",
+      "backgroundDescription": "Une arche en ruine se dresse derrière les racines de la rive opposée. Des hibiscus rouges et un coquillage bordent le sable doré. Le soleil dessine de fines lignes mobiles sur les pierres immergées. Plage du lagon aux racines aériennes. Des cercles se propagent à la surface de l’eau transparente.",
+      "background": {
+        "background": "Une arche en ruine se dresse derrière les racines de la rive opposée.",
+        "foreground": "Des hibiscus rouges et un coquillage bordent le sable doré.",
+        "lighting": "Le soleil dessine de fines lignes mobiles sur les pierres immergées.",
+        "location": "Plage du lagon aux racines aériennes.",
+        "midground": "Des cercles se propagent à la surface de l’eau transparente."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg09",
+      "poseBrief": "Assis dans le sable, les deux bottes dans l’eau, Mousse-Nœud s’appuie sur une main et guide une pousse avec une brindille.",
+      "themeBrief": "La marée des petites pousses",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le disque se reflète sous les bottes immergées. La brindille rejoint les feuilles au point de contact avec l’eau et leurs contours se confondent légèrement."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/beach-family-apogee-2026-12-14.png",
+          "sha256": "937f85a8298e1e3193d70004f64070dfdb155ed63623a73d81c57fac81970268",
+          "bytes": 3067706,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/beach-family-apogee-2026-12-14.webp",
+          "sha256": "673c3ab5e71e99e5deaf1f50c0e8a15a9548b6ec086666b6aa02382c25c590b6",
+          "bytes": 939522,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/beach-family-apogee-2026-12-14-thumb.webp",
+          "sha256": "57f641b9323d528115f787b8fb1cd7c1c6d5dce16e8f6cfba1eb05679f361b59",
+          "bytes": 86644,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:maidService:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Le service de rosée",
+        "en": "Mousse-Nœud — Dew Service"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-maidService-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Mousse-Nœud collected the morning dew in clay cups. There’s one left to carry without spilling a single drop.",
+        "fr": "Mousse-Nœud a recueilli la rosée du matin dans des coupes d’argile. Il en reste une à porter sans perdre une seule goutte."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/maid-service-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/maid-service-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg10",
+      "backgroundDescription": "De grandes jarres peintes s’échelonnent sous les vitres courbes. Des fleurs bleues et des flaques occupent le bord de l’allée. Une percée de soleil dore les récipients et fait scintiller les gouttes. Comptoir de la serre de collecte. Des coupes en terre cuite sont alignées sur un comptoir de pierre.",
+      "background": {
+        "background": "De grandes jarres peintes s’échelonnent sous les vitres courbes.",
+        "foreground": "Des fleurs bleues et des flaques occupent le bord de l’allée.",
+        "lighting": "Une percée de soleil dore les récipients et fait scintiller les gouttes.",
+        "location": "Comptoir de la serre de collecte.",
+        "midground": "Des coupes en terre cuite sont alignées sur un comptoir de pierre."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg10",
+      "poseBrief": "En tablier bleu nuit, Mousse-Nœud avance à petits pas en entourant une coupe de terre cuite de ses deux mains de bois.",
+      "themeBrief": "Le service de rosée",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le tablier et la coupe laissent visibles la mousse, le disque et les genoux. La rosée se lit dans la surface brillante de la coupe et les gouttes suspendues."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/maid-service-apogee-2026-12-14.png",
+          "sha256": "6c1b2983b61907b880e6216d2f744be571c242df98768e7d1ec2823104b936e9",
+          "bytes": 2993449,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/maid-service-apogee-2026-12-14.webp",
+          "sha256": "e37177cd93db03dab0845ebfef4d34be81cd65a3800130df25e0ba8514a5477f",
+          "bytes": 927582,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/maid-service-apogee-2026-12-14-thumb.webp",
+          "sha256": "54ee916c40ac66b21fb7f9298a6838729ad71b2083ef5b554387e3e7bb6a6e49",
+          "bytes": 94518,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:goofy:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — La pousse qui avait le hoquet",
+        "en": "Mousse-Nœud — The Sprout with Hiccups"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-goofy-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Every time the little mushroom jumps, Mousse-Nœud lifts a foot. The moss waits for the next hiccup to pick up the dance.",
+        "fr": "Chaque fois que le petit champignon sursaute, Mousse-Nœud lève un pied. La mousse attend le prochain hoquet pour reprendre la danse."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/goofy-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/goofy-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg11",
+      "backgroundDescription": "Des arches végétales se succèdent devant les cascades. Des champignons orange bordent un sentier dallé. Une trouée dans les branches éclaire les chapeaux orange et les anneaux d’or. Clairière des champignons sauteurs. Un petit banc de bois couvert de mousse porte un champignon surmonté d’anneaux.",
+      "background": {
+        "background": "Des arches végétales se succèdent devant les cascades.",
+        "foreground": "Des champignons orange bordent un sentier dallé.",
+        "lighting": "Une trouée dans les branches éclaire les chapeaux orange et les anneaux d’or.",
+        "location": "Clairière des champignons sauteurs.",
+        "midground": "Un petit banc de bois couvert de mousse porte un champignon surmonté d’anneaux."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg11",
+      "poseBrief": "Mousse-Nœud se penche, bras écartés et botte en l’air, vers un champignon dressé sur une souche basse.",
+      "themeBrief": "La pousse qui avait le hoquet",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le pas en déséquilibre est lisible. Un petit champignon pointe sur l’épaule, mais les anneaux lumineux conduisent surtout au second champignon sur la souche."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/goofy-apogee-2026-12-14.png",
+          "sha256": "ea680f885f03691adedf0b1a4043dc17eb8538c9a5be8ba0e6e7a3dddc8d45fd",
+          "bytes": 2778729,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/goofy-apogee-2026-12-14.webp",
+          "sha256": "5c84cf50671478a2ce8384db7b451c12f97265627388bf75b513f26d254b0d39",
+          "bytes": 814384,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/goofy-apogee-2026-12-14-thumb.webp",
+          "sha256": "56dc5c4781863197f8eca3c2911f6b2091584a89348e23e0010f1b9d985cd914",
+          "bytes": 82762,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:alignmentSwap:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Et si la machine votait seule ?",
+        "en": "Mousse-Nœud — What If the Machine Voted Alone?"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-alignmentSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "The machine has filled every bed with the same variety. On the other side of the glass, a pink flower is still waiting for its turn to speak.",
+        "fr": "La machine a rempli chaque bac de la même variété. De l’autre côté de la vitre, une fleur rose attend toujours son tour de parole."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/alignment-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/alignment-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg12",
+      "backgroundDescription": "Une fenêtre ronde à motif d’arbre ferme la perspective. Des racines se pressent contre une vitre derrière laquelle pousse une fleur rose. Le soleil découpe des bandes d’or entre les montants métalliques bleutés. Serre d’alignement des cultures de Viridienne Ultime. De longs bacs réguliers bordent une allée centrale.",
+      "background": {
+        "background": "Une fenêtre ronde à motif d’arbre ferme la perspective.",
+        "foreground": "Des racines se pressent contre une vitre derrière laquelle pousse une fleur rose.",
+        "lighting": "Le soleil découpe des bandes d’or entre les montants métalliques bleutés.",
+        "location": "Serre d’alignement des cultures de Viridienne Ultime.",
+        "midground": "De longs bacs réguliers bordent une allée centrale."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg12",
+      "poseBrief": "De trois quarts face, Mousse-Nœud plaque une main sur les racines et désigne de l’autre les rangs de semis identiques.",
+      "themeBrief": "Et si la machine votait seule ?",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le cadrage de face remplace la vue de dos prévue. Le geste qui retient les racines et la main qui désigne les rangs restent lisibles séparément."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/alignment-swap-apogee-2026-12-14.png",
+          "sha256": "a28db16b1f764bc32935d4c8e8b7fdeb11d90349b14f93c64d86c6e5d6c8f8dc",
+          "bytes": 3123684,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/alignment-swap-apogee-2026-12-14.webp",
+          "sha256": "17e0da5294e30fc5080d98ffe99bcd0724041136bb9eaa39cc2e8a2412edb589",
+          "bytes": 1011722,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/alignment-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "3928e68e6b02bcace45a7d80cff106452c7df8dc691fcbf42da6d7e786996bb8",
+          "bytes": 93874,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:iconicOutfitSwap:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Le voile du collectif",
+        "en": "Mousse-Nœud — The Collective’s Veil"
+      },
+      "type": "iconicOutfitSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-iconicOutfitSwap-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Beneath the glowing flowers, Mousse-Nœud spreads Ixo-9’s veil. The moss chooses the first fold and the machine fans it out.",
+        "fr": "Sous les corolles lumineuses, Mousse-Nœud déploie le voile d’Ixo-9. La mousse choisit le premier pli, la machine lui donne de l’ampleur."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js",
+        "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/iconic-outfit-swap-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/13-iconicOutfitSwap.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg13",
+      "backgroundDescription": "Des tours circulaires et des passerelles se perdent dans le bleu de nuit. Des fleurs violettes bordent les dalles vernissées. Les pétales projettent des reflets mauves sur le voile et le sol humide. Galerie nocturne des fleurs géantes. Des guirlandes lumineuses joignent les grandes corolles ouvertes.",
+      "background": {
+        "background": "Des tours circulaires et des passerelles se perdent dans le bleu de nuit.",
+        "foreground": "Des fleurs violettes bordent les dalles vernissées.",
+        "lighting": "Les pétales projettent des reflets mauves sur le voile et le sol humide.",
+        "location": "Galerie nocturne des fleurs géantes.",
+        "midground": "Des guirlandes lumineuses joignent les grandes corolles ouvertes."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg13",
+      "poseBrief": "Les pieds écartés, Mousse-Nœud déploie un pan du voile violet d’une main et garde l’autre bras de bois libre à gauche.",
+      "themeBrief": "Le voile du collectif",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le drapé violet d’Ixo-9 est adapté à la petite taille du jardinier et fixé par une broche ronde. Le disque à trois lumières, les pousses et le cylindre de Mousse-Nœud sont conservés."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier.",
+          "La deuxième référence documente uniquement le costume emprunté."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/iconic-outfit-swap-apogee-2026-12-14.png",
+          "sha256": "6bcf70dbecdeb31ff6620d4acf16272a6cc982468060c0afaf73d18a2e1893bc",
+          "bytes": 2807040,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/iconic-outfit-swap-apogee-2026-12-14.webp",
+          "sha256": "396a74e463add5101cab9e894e4564de1390bb6cca8956aa855e25226c1bae27",
+          "bytes": 792966,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/iconic-outfit-swap-apogee-2026-12-14-thumb.webp",
+          "sha256": "28458ad31493d1471007233350c4e94577c8111114191f08405f600fc6440222",
+          "bytes": 79454,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:zombieVersion:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Les spores du silence",
+        "en": "Mousse-Nœud — Spores of Silence"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-zombieVersion-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "Void Pollen has drowned out the voice of the moss. The machine pauses mid-step to wait for an answer.",
+        "fr": "Le Pollen du Vide a couvert la voix de la mousse. La machine suspend le pas en attendant sa réponse."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/zombie-version-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/zombie-version-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg14",
+      "backgroundDescription": "Un grand luminaire suspendu occupe le centre de la verrière. Quelques feuilles tombées reposent sur un chemin à demi décoloré. Le jaune du jardin à gauche s’atténue dans les volutes violettes à droite. Aile de la serre envahie par le Pollen du Vide. Deux traînées de poussière sombre passent au-dessus des massifs gris.",
+      "background": {
+        "background": "Un grand luminaire suspendu occupe le centre de la verrière.",
+        "foreground": "Quelques feuilles tombées reposent sur un chemin à demi décoloré.",
+        "lighting": "Le jaune du jardin à gauche s’atténue dans les volutes violettes à droite.",
+        "location": "Aile de la serre envahie par le Pollen du Vide.",
+        "midground": "Deux traînées de poussière sombre passent au-dessus des massifs gris."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg14",
+      "poseBrief": "Mousse-Nœud penche son disque, les bras abaissés de part et d’autre et une botte suspendue à quelques centimètres du chemin.",
+      "themeBrief": "Les spores du silence",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les trois lumières sont plus pâles et le nuage touche la mousse du sommet et de l’épaule. Les deux mains restent visibles au bord des zones colorée et grise."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/zombie-version-apogee-2026-12-14.png",
+          "sha256": "bafb42bd13b974869ef7d556371c93cb8dc84ea86823870a903bb9a1dda50e37",
+          "bytes": 3092663,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/zombie-version-apogee-2026-12-14.webp",
+          "sha256": "3b342b80cb4c6263c73096968aa99f89cfdb29dda008ea4d394ab46bdaa3d1fb",
+          "bytes": 916666,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/zombie-version-apogee-2026-12-14-thumb.webp",
+          "sha256": "711174240d184abb8ff701c310f3101cfdd085e0f3e76e0d67dcb7990d8d1974",
+          "bytes": 84832,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:viridienne-ultime:mousse-noeud:firstStep:openai-v1",
+      "universeKey": "viridienne-ultime",
+      "universeName": "Viridienne Ultime",
+      "characterKey": "mousse-noeud",
+      "characterId": "mousse_noeud",
+      "heroId": "mousse_noeud",
+      "characterName": "Mousse-Nœud",
+      "title": {
+        "fr": "Mousse-Nœud — Le premier consentement",
+        "en": "Mousse-Nœud — The First Agreement"
+      },
+      "type": "firstStep",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "viridienne-ultime-mousse-noeud-runtime-atlas-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "mousse-noeud-project-sprite-pack-2026",
+      "promptId": "cg-mousse-noeud-firstStep-apogee-2026-12-14",
+      "promptSummary": {
+        "en": "For the first time, moss and machine agree on where to set a foot. At the end of the path, the seedlings await their first visit.",
+        "fr": "Pour la première fois, la mousse et la machine choisissent ensemble où poser le pied. Au bout du chemin, les semis attendent leur première visite."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+        "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+        "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+        "DLC/ViridienneUltime/data/ocDlcPacks.js"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir de la planche de sprites du DLC.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the DLC character sprite sheet."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "mousse_noeud"
+      },
+      "imagePath": "/cg/viridienne-ultime/mousse-noeud/first-step-apogee-2026-12-14.webp",
+      "thumbnailPath": "/cg/viridienne-ultime/mousse-noeud/first-step-apogee-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/mousse-noeud/15-firstStep.txt",
+      "referenceReviewFile": "docs/cg/mousse-noeud-reference-evidence-wave14-2026-12-14.json",
+      "backgroundId": "mousse-noeud-apogee-2026-12-14-cg15",
+      "backgroundDescription": "Des arches de feuillage bordent l’allée jusqu’aux collines bleues. Une rainure de métal sépare les dalles de l’atelier du sentier. La lumière du jardin traverse l’arche et allonge l’ombre du pied arrière. Passage de l’atelier au premier jardin de Mousse-Nœud. De petits semis viennent de lever dans des bacs de bois.",
+      "background": {
+        "background": "Des arches de feuillage bordent l’allée jusqu’aux collines bleues.",
+        "foreground": "Une rainure de métal sépare les dalles de l’atelier du sentier.",
+        "lighting": "La lumière du jardin traverse l’arche et allonge l’ombre du pied arrière.",
+        "location": "Passage de l’atelier au premier jardin de Mousse-Nœud.",
+        "midground": "De petits semis viennent de lever dans des bacs de bois."
+      },
+      "poseId": "mousse-noeud-apogee-2026-12-14-cg15",
+      "poseBrief": "Vu de côté, le jeune jardinier quitte le sol métallique de l’atelier, talon arrière levé et disque tourné vers les semis.",
+      "themeBrief": "Le premier consentement",
+      "themeSource": "docs/cg/mousse-noeud-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les plaques intactes et les deux pousses ouvertes suggèrent le premier cycle. Le disque pivote vers le spectateur et laisse voir les trois points malgré la marche de profil."
+        ],
+        "limitations": [
+          "La planche de sprites fixe la silhouette et la palette. Les détails hors champ restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/first-step-apogee-2026-12-14.png",
+          "sha256": "5b99d01a68de083cd4e9b39b96387f5a5f483526f3937051f1203fb009134b53",
+          "bytes": 2702377,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/first-step-apogee-2026-12-14.webp",
+          "sha256": "0215293988c940159e32c9eaf42994142544e34f83c1f61b040427d36de73f4d",
+          "bytes": 741004,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/viridienne-ultime/mousse-noeud/first-step-apogee-2026-12-14-thumb.webp",
+          "sha256": "166b366b2226250cf9b22a301b24130c2cfe9e2872f9f407b394359f4e317994",
+          "bytes": 73974,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG02": "8a8f78b36b6fc446a7cddbae8f26737e1afb433b47bd1b7bac3b51fbfcd61c2e",
+    "CG03": "941dbdd86f5b45300984fc17a37b5c0de65422005ca8d126f472a95573605513",
+    "CG04": "26eb10cce1931c930378025efbe365ee4c063600993f96c17d3cf8b360738e09",
+    "CG05": "56512cd76778124d81236022f7e7b70e378ebcdbe6d5499920b44ec9d63046b1",
+    "CG06": "8c6380e0cc27526e41aed6472dac56493d12b9c25bed1d7ba1582cd68e430ecc",
+    "CG07": "54d2f926d752dc37f5012f1d262afefbf5d487c5723553f1e0919317857bf8fa",
+    "CG08": "2d5655b938acc74d5b2d9d1e9445b3ea452d9f8da2fdc7d16df0f170bd524ed6",
+    "CG09": "5a013b264bcd4f7bce0b04ca3ab0bdc479787998e1214f77dde83ea5bd537cdb",
+    "CG10": "d9bd87d6116c68327b4ccd3078f96f5d254b029799a95f9dab47edfaa4c78f10",
+    "CG11": "e9ea398e47b413695a369fcd1ca64dfdfcf194056e2816623200c997b0c3f3a6",
+    "CG12": "6894aee803cd91c5ecd9914be1f5a4b038ec0ffaec0f1fa1fda8be284437b16a",
+    "CG13": "c38173029bed821e61ff736758a956bc09eb0f02ee2bf971cdc9b2b3df89284b",
+    "CG14": "dfab487888c80a30c51cb0fc4eb0894c9dc95ed0b44fcb30d6669a6678fa197c",
+    "CG15": "b5df7f2a78727475c5cac1ef3f5e422824b35d64c21ac5695d08417d07dff6f3"
+  },
+  "deliveredNewSlots": 14,
+  "costumeReferences": {
+    "CG13": {
+      "sourceEvidenceFile": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+      "sourceEvidenceSha256": "6454b07be813308c4fb3429aee3752cc1f995f6448402c60a7f0bbf187d73cb7",
+      "path": "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
+      "sha256": "b5edc20da450a13088888f66d9b356286e36d25c2cb6c182d8f924b99b8978be",
+      "usedForIdentity": false
+    }
+  }
+}

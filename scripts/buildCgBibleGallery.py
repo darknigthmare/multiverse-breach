@@ -3,6 +3,8 @@
 
     python3 scripts/buildCgBibleGallery.py /path/to/new-folder
     python3 scripts/buildCgBibleGallery.py --check /path/to/new-folder
+    python3 scripts/buildCgBibleGallery.py --no-zip /path/to/folder-only
+    python3 scripts/buildCgBibleGallery.py --no-zip --check /path/to/folder-only
 
 Run with the project's Node.js on PATH and the full CG media installed.
 The output is a snapshot. Supply a new folder to preserve older reports.
@@ -24,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN = "docs/cg/roster-production-2026-10-18.json"
 BIBLE = "docs/cg/roster-fidelity-bible-2026-10-18.json"
 BATCH = "docs/cg/roster-global-batch-wave11-2026-10-26.json"
+CATALOG = "src/game/cg/cgRosterArtwork.generated.json"
 # Curate by stable character and slot IDs. Paths, artwork types and hashes
 # come from the selected gallery versions, never from scanning a folder.
 FIRST_PORTRAITS = (
@@ -31,56 +34,43 @@ FIRST_PORTRAITS = (
     "cael_rhizome", "mousse_noeud", "elise_varenne", "tomas_grey",
 )
 GALLERY = {
+    **{hero: range(1, 16) for hero in FIRST_PORTRAITS},
     "azael_vorn": range(1, 16),
     "stage_light_mj": range(1, 16),
     "korr_venn": range(1, 16),
     "brokk_embervein": range(1, 16),
     "ixo_9": range(1, 16),
     "mj_performer": (13,),  # Only the costume from the musical DLC.
-    **{hero: (1,) for hero in FIRST_PORTRAITS},
 }
 
-# Short French titles for briefs written in English.
-BROKK_TITLES = (
-    "Le forgeron du clan",
-    "Le marteau de forge",
-    "La forge des fragments de couronne",
-    "Le plan de réparation",
-    "La rune de l’enclume du Nexus",
-    "Aux portes de la cité libre",
-    "Le serment réparé",
-    "La retraite vers l’abri",
-    "Une pause sur le port",
-    "La soupe chaude de la forge",
-    "Une feuille dans la barbe",
-    "Et si la couronne retrouvait son pouvoir ?",
-    "Brokk en forgeronne naine",
-    "Le serment corrompu",
-    "Un avenir de maître forgeron",
-)
 
-
-def gallery_title(profile, number, slot):
-    if profile["characterId"] == "brokk_embervein":
-        return BROKK_TITLES[number - 1]
-    if profile["characterId"] == "mj_performer":
-        return "La tenue de Rhythm Guard"
-    if profile["characterId"] == "azael_vorn" and number in (2, 3):
-        return {2: "La lanterne aux braises", 3: "Le marché des contrats ardents"}[number]
-    if profile["characterId"] == "stage_light_mj" and number == 3:
-        return "L’atelier des projecteurs"
-    return profile["cgRequirements"]["themes"][slot]["themeBrief"]
+def gallery_text(profile, slot, published, master):
+    """Read the French story attached to this exact gallery version."""
+    hero = profile["characterId"]
+    require(published["characterId"] == hero and
+            published["assets"]["master"]["sha256"] == master["sha256"],
+            f"Légende incompatible avec le visuel — {hero} {slot}")
+    title = published["title"]["fr"].split(" — ", 1)[-1].strip()
+    if re.match(r"^CG[0-9]{2}\b", title):
+        # The first Ixo and Azael records used technical titles and prompts.
+        if hero == "azael_vorn" and slot in ("CG02", "CG03"):
+            title = {"CG02": "La lanterne aux braises", "CG03": "Le marché des contrats ardents"}[slot]
+        else:
+            title = profile["cgRequirements"]["themes"][slot]["themeBrief"]
+        return title, ""
+    summary = published["promptSummary"]["fr"].strip()
+    return title, summary if summary != title else ""
 
 
 def delivery(hero, number):
     # Preserve the prior deliveries. Do not count older images from the
     # newly completed series as new illustrations.
-    if hero in FIRST_PORTRAITS and number == 1:
-        return "new"
+    if hero in FIRST_PORTRAITS:
+        return "essor" if number == 1 else "new"
     if hero == "azael_vorn":
-        return "early" if number in (2, 3) else "new"
+        return "early" if number in (2, 3) else "essor"
     if hero == "stage_light_mj":
-        return "early" if number == 3 else "new"
+        return "early" if number == 3 else "essor"
     if hero == "ixo_9":
         return "early" if number <= 7 else "first"
     if hero == "brokk_embervein" and number <= 5:
@@ -159,6 +149,27 @@ def artwork(asset, key):
     return data
 
 
+def original_progress(rows, refs, expected):
+    """Separate at least one available CG, complete series, and verified references."""
+    original = {r[0]: r[3] for r in rows if r[5]}
+    require(len(original) == refs["subjects"] and len(set(original) - set(refs["missing"])) == refs["verified"],
+            "Nombre de références originales incohérent")
+    originals = {
+        "available": sum(c in "ACD" for line in original.values() for c in line),
+        "applicable": sum(c != "N" for line in original.values() for c in line),
+        "subjectsIllustrated": sum(any(c in "ACD" for c in line) for line in original.values()),
+        "portraits": sum(line[0] in "ACD" for line in original.values()),
+        "portraitsApplicable": sum(line[0] != "N" for line in original.values()),
+        "subjectsComplete": sum(not any(c in "BPRF" for c in line) for line in original.values()),
+        "unproduced": sum(c in "BPRF" for line in original.values() for c in line),
+        "readyForGeneration": sum(line.count("P") for hero, line in original.items()
+                                  if hero not in refs["missing"]),
+    }
+    require(all(expected[key] == value for key, value in originals.items()),
+            "Nombre d’illustrations originales incohérent")
+    return originals
+
+
 def load_report(report, selection=GALLERY):
     def load(name):
         return json.loads((ROOT / name).read_bytes())
@@ -176,6 +187,7 @@ def load_report(report, selection=GALLERY):
     queue = {p["characterId"]: {j["slot"]: j["queueStatus"] for j in p["jobs"]}
              for p in load(BATCH)["subjects"]}
     entries = {entry["id"]: entry for entry in plan["entries"]}
+    catalog = {entry["id"]: entry for entry in load(CATALOG)["entries"] if entry["characterId"] in selection}
     gaps = {r["characterId"]: r for r in report["subjects"]}
     require(set(profiles) == set(queue) == {r["characterId"] for r in plan["subjects"]},
             "Dossiers incohérents")
@@ -209,9 +221,11 @@ def load_report(report, selection=GALLERY):
                 entry = entries[cell["entryId"]]
                 require(entry["characterId"] == hero and entry["type"] == cell["type"], key)
                 filename = f"{hero.replace('_', '-')}-{slot.lower()}.webp"
-                media[filename] = artwork(entry["currentAssets"]["master"], key)
+                master = entry["currentAssets"]["master"]
+                media[filename] = artwork(master, key)
+                title, summary_text = gallery_text(profile, slot, catalog[entry["id"]], master)
                 pictures.append([hero, number - 1, filename, entry["type"], delivery(hero, number),
-                                 gallery_title(profile, number, slot)])
+                                 title, summary_text])
         available = sum(c in "ACD" for c in codes)
         applicable = len(slots) - codes.count("N")
         require((available, applicable) == ((gap["available"], gap["applicable"])
@@ -248,21 +262,7 @@ def load_report(report, selection=GALLERY):
             and len(rows) - complete - partial == totals["subjectsUnstarted"]
             and totals["available"] + totals["unproduced"] == totals["applicable"],
             "Répartition des fiches incohérente")
-    original = {r[0]: r[3] for r in rows if r[5]}
-    refs = report["originalReferences"]
-    require(len(original) == refs["subjects"] and len(set(original) - set(refs["missing"])) == refs["verified"],
-            "Nombre de références originales incohérent")
-    originals = {
-        "available": sum(c in "ACD" for line in original.values() for c in line),
-        "applicable": sum(c != "N" for line in original.values() for c in line),
-        "subjectsIllustrated": sum(any(c in "ACD" for c in line) for line in original.values()),
-        "subjectsComplete": sum(not any(c in "BPRF" for c in line) for line in original.values()),
-        "unproduced": sum(c in "BPRF" for line in original.values() for c in line),
-        "readyForGeneration": sum(line.count("P") for hero, line in original.items()
-                                  if hero not in refs["missing"]),
-    }
-    require(all(report["originals"][key] == value for key, value in originals.items()),
-            "Nombre d’illustrations originales incohérent")
+    originals = original_progress(rows, report["originalReferences"], report["originals"])
     pictures.sort(key=lambda p: (tuple(selection).index(p[0]), p[1]))
     data = dict(t=totals, slots=slots, counts=[report["bySlot"][s] for s in slots],
                 rows=rows, na=notes, q=[QUALIFICATION[k] for k in keys], summary=summary,
@@ -277,22 +277,25 @@ def render_files(data, media):
     return {"index.html": html.encode("utf-8"), **{"images/" + name: raw for name, raw in media.items()}}
 
 
-def verify(output, expected):
+def verify(output, expected, *, with_zip=True):
     """Compare every loose and archived file with the audited contents."""
     archive = output.with_name(output.name + ".zip")
     files = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
     require(files == set(expected), "Fichiers inattendus ou manquants dans la galerie")
+    for name, raw in expected.items():
+        require((output / name).read_bytes() == raw, f"Galerie locale divergente — {name}")
+    if not with_zip:
+        return None
     with ZipFile(archive) as bundle:
         prefix = output.name + "/"
         require(sorted(bundle.namelist()) == sorted(prefix + path for path in expected),
                 "Liste des fichiers de l’archive incorrecte")
         for name, raw in expected.items():
-            require((output / name).read_bytes() == raw, f"Galerie locale divergente — {name}")
             require(bundle.read(prefix + name) == raw, f"Archive divergente — {name}")
     return archive
 
 
-def publish(output, data, media):
+def publish(output, data, media, *, with_zip=True):
     """Stage a complete folder before publishing and keep the ZIP reproducible."""
     archive = output.with_name(output.name + ".zip")
     require(not output.exists() and not archive.exists(), "Choisis un nouveau dossier de sortie.")
@@ -302,40 +305,46 @@ def publish(output, data, media):
         folder = Path(temp) / output.name
         (folder / "images").mkdir(parents=True)
         zip_path = Path(temp) / archive.name
-        with ZipFile(zip_path, "x") as bundle:
-            for name, raw in sorted(expected.items()):
-                (folder / name).write_bytes(raw)
-                # ZIP timestamps and permissions must not depend on the checkout.
-                info = ZipInfo(folder.name + "/" + name)
-                info.create_system = 3
-                info.external_attr = 0o100644 << 16
-                method = ZIP_DEFLATED if name == "index.html" else ZIP_STORED
-                bundle.writestr(info, raw, compress_type=method)
-        verify(folder, expected)
+        for name, raw in expected.items():
+            (folder / name).write_bytes(raw)
+        if with_zip:
+            with ZipFile(zip_path, "x") as bundle:
+                for name, raw in sorted(expected.items()):
+                    # ZIP timestamps and permissions must not depend on the checkout.
+                    info = ZipInfo(folder.name + "/" + name)
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    method = ZIP_DEFLATED if name == "index.html" else ZIP_STORED
+                    bundle.writestr(info, raw, compress_type=method)
+        verify(folder, expected, with_zip=with_zip)
         folder.rename(output)
-        zip_path.rename(archive)
-    return archive
+        if with_zip:
+            zip_path.rename(archive)
+    return archive if with_zip else None
 
 
 def main():
     parser = argparse.ArgumentParser(description="Galerie CG autonome, rapport de production et archive ZIP.")
     parser.add_argument("output", type=Path, help="Dossier de cette édition")
     parser.add_argument("--check", action="store_true", help="Comparer l’export et le ZIP aux données actuelles, sans écrire")
+    parser.add_argument("--no-zip", action="store_true", help="Créer ou vérifier uniquement le dossier hors ligne")
     args = parser.parse_args()
     output = args.output.expanduser().resolve()
     archive = output.with_name(output.name + ".zip")
-    if args.check and not (output.is_dir() and archive.is_file()):
-        parser.error("Le dossier et son archive sont nécessaires pour cette vérification.")
+    if args.check and not output.is_dir():
+        parser.error("Le dossier de cette édition est introuvable.")
+    if args.check and not args.no_zip and not archive.is_file():
+        parser.error("Archive introuvable. Utilise --no-zip pour vérifier uniquement le dossier.")
     if not args.check and (output.exists() or archive.exists()):
         parser.error("Le dossier ou son archive existe déjà. Choisis un nouvel emplacement.")
     data, media = load_report(audit_catalog())
     if args.check:
-        verify(output, render_files(data, media))
+        verify(output, render_files(data, media), with_zip=not args.no_zip)
     else:
-        publish(output, data, media)
-    print(json.dumps({"index": str(output / "index.html"), "zip": str(archive),
+        publish(output, data, media, with_zip=not args.no_zip)
+    print(json.dumps({"index": str(output / "index.html"), "zip": None if args.no_zip else str(archive),
                       "webp": len(media), "batches": Counter(a[4] for a in data["art"]),
-                      "totals": data["t"]}, ensure_ascii=False, indent=2))
+                      "totals": data["t"], "originals": data["originals"]}, ensure_ascii=False, indent=2))
 
 
 TEMPLATE = r"""
@@ -461,7 +470,17 @@ i.R{background:#d6dbd6}
 .tiles button:focus-visible{outline-offset:-2px}
 .tiles .N small{line-height:1.28}
 #zoom .image{min-height:60px}
-#zoom img{object-fit:contain;touch-action:pan-y pinch-zoom}
+#zoom img{object-fit:contain;touch-action:pan-y pinch-zoom;max-height:max(160px,90dvh - 226px)}
+#zoom .caption{max-width:min(38rem,94vw);font-size:14px;line-height:1.45;color:#d9e7de;padding:10px 18px 0}
+#zoom .caption:empty{display:none}
+@media(max-height:520px) and (min-width:560px){
+ #zoom[open]{display:grid;grid-template-columns:auto minmax(240px,360px);grid-template-rows:auto 1fr auto}
+ #zoom .image{grid-row:1/4;grid-column:1}
+ #zoom img{max-height:90dvh;max-width:42vw}
+ #zoom .line,#zoom .caption{grid-column:2}
+ #zoom .caption{align-self:center;font-size:13px;padding:6px 12px}
+ #zoom .line:last-child{grid-row:3}
+}
 .tag.latest {background:#fde5ba;color:#68400d}
 .rank {display:inline-block;min-width:2em;font:600 13px ui-monospace,monospace;color:var(--teal)}
 .ready .name{flex:1}
@@ -487,10 +506,20 @@ i.R{background:#d6dbd6}
 .ready .aux {flex-shrink:0}
 .queue-note{font-size:14px;line-height:1.45;color:#30584f;padding:12px 15px;margin-top:15px;border-left:3px solid var(--teal);background:#edf4ee}
 .groups {display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:9px 0}
-.groups + .groups {margin-bottom:22px}
-.groups .group-title{font-size:13px;color:var(--muted);width:90px}
+.groups .group-title{font-size:13px;color:var(--muted);min-width:64px}
 .groups .pill{padding:8px 11px}
 .groups .pill[aria-pressed=true]{background:#154945;border-color:#154945;color:white}
+.art-pickers {display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px;margin:12px 0 20px}
+.art-pickers label {display:grid;min-width:0;gap:3px;font-size:13px;color:var(--muted)}
+.art-pickers select {color:var(--ink)}
+.art-pickers .mobile-group{display:none}
+.art-title output{color:var(--teal);font-size:13px;font-weight:600}
+.art-hd{border-top:1px solid var(--line);padding-top:16px}
+.art-hd .flex {gap:8px}
+.art-hd .pill{font-size:13px}
+.art-hd h3{margin-bottom:3px}
+.art-shortcut {margin-top:12px}
+#summary button{font-size:13px;color:#dbf5e8;text-decoration:underline;text-decoration-color:#8aafa0;text-underline-offset:4px}
 .gallery img{box-shadow:0 2px 5px #09272017}
 .gallery.portraits{grid-template-columns:repeat(4,minmax(0,1fr))}
 .portraits article button{width:100%}
@@ -501,8 +530,15 @@ i.R{background:#d6dbd6}
  nav .wrap{gap:4px}
  nav button{font-size:clamp(11px,2.8vw,14px)}
  nav .aux{display:none}
- .groups .pill{padding:8px;font-size:12px}
- .groups .group-title{width:100%}
+ .groups,.art-copy .aux,.art-title .aux{display:none}
+ .art-copy{font-size:14px;margin:8px 0}
+ .art-pickers{gap:7px;margin:10px 0}
+ .art-pickers .mobile-group {display:flex;align-items:center;gap:12px;grid-column:1/-1}
+ .mobile-group select{flex:1}
+ .art-hd .pill {font-size:12px}
+ .art-hd {gap:7px;padding-top:11px}
+ .art-hd h3{font-size:24px}
+ .art-hd>div:first-child {flex:1 1 145px}
  .ready .rank{font-size:11px;min-width:1.6em}
  .ready button{gap:9px}
  .ready .aux small{font-size:11px}
@@ -577,7 +613,7 @@ const people = rows.map(([id,name,u,c,qa,oc,approved,inspected]) => {
     id, name, u, c, qa, oc, approved, inspected, verified, total, done, todo, text:norm([name,u,id].join(' ')),
     kind:done===total ? 1 : done ? 2 : 3, fresh:art.some(x => x[0]===id),
     latest:art.some(x => x[0]===id && x[4]==='new'), portrait:portraitIds.includes(id),
-    ocIllustrated:oc && done>0,
+    ocIllustrated:oc && done>0, ocPortrait:oc && published(c[0]),
     ocReady:verified && c.includes('P'), ocMissing:oc && todo>0, ocComplete:oc && !todo,
     last:todo===1, few:todo>=2 && todo<=5, missing:todo>0,
     allReady:todo>0 && !/[BRF]/.test(c)
@@ -589,19 +625,25 @@ people.sort((a,b) => b.latest-a.latest || b.fresh-a.fresh || byCoverage(a,b));
 const get = id => people.find(r => r.id===id);
 const totalOf = k => people.reduce((total,r) => total + r.c.split(k).length - 1, 0);
 const cast = [...new Set(art.map(item=>item[0]))];
-const series = cast.filter(id=>!portraitIds.includes(id))
-  .map(id=>[id,get(id).name,art.filter(row=>row[0]===id).length]);
-if (portraitIds.length) series.push(['portraits','Premiers portraits',portraitIds.length]);
+const collection = art.map((_,i)=>i);
+const album = id=>collection.filter(i=>art[i][0]===id);
+const fullSeries = cast.filter(id=>album(id).length===slots.length);
+const apogee = fullSeries.filter(id=>portraitIds.includes(id));
+function inGroup(i,key) {
+  const [id,slot,,,lot] = art[i];
+  if (key==='portraits') return portraitIds.includes(id) && slot===0;
+  if (key==='series') return apogee.includes(id);
+  return key==='all' || lot===key;
+}
 const lots = [
-  ['all', 'Toutes', art.length],
-  ...[['new','Dernier lot'],['second','Lot 2'],['first','Lot 1'],['early','Antérieures']]
-    .map(([key,label])=>[key,label,art.filter(row=>row[4]===key).length])
-].filter(([, , count])=>count>0);
+  ['all','Toutes'],['series',`${apogee.length} séries d’Apogée`],['portraits','Premiers portraits'],
+  ['new','Apogée'],['essor','Essor'],['second','Finale'],['first','Lot 1'],['early','Antérieures']
+].map(([key,label])=>[key,label,collection.filter(i=>inGroup(i,key)).length]).filter(([, , count])=>count>0);
 const statuses = ['Tous les dossiers','Séries complètes','Séries partielles','Sans illustration'];
 const volumes = [t.subjects,t.subjectsComplete,t.subjectsPartial,t.subjectsUnstarted];
 const criteria = {
   '':'Toute la production', latest:'Dernier lot', fresh:'Fiches de la galerie', oc:'Créations du projet',
-  portrait:'Premiers portraits', ocIllustrated:'Originaux illustrés',
+  portrait:'Premiers portraits', ocIllustrated:'Originaux illustrés', ocPortrait:'Portraits CG01 des originaux',
   ocReady:'Originaux prêts à illustrer', ocMissing:'Originaux à terminer', ocComplete:'Séries originales complètes',
   verified:'Référence originale vérifiée', inspected:'Référence externe examinée', approved:'Fidélité 1:1 certifiée',
   missing:'Séries à terminer', allReady:'Tous les briefs restants prêts',
@@ -610,7 +652,7 @@ const criteria = {
 };
 const size = 24;
 let mode = 'people', term = '', kind = 0, filter = '', order = '', page = 0;
-let current = 0, cohort = 'all', viewer = [];
+let current = 0, cohort = 'all', hero = '', theme = '', viewer = [];
 function reset() {
   term = ''; kind = 0; filter = ''; order = ''; page = 0;
 }
@@ -626,8 +668,9 @@ $('#summary').innerHTML = `<div class="figure">
   <div><strong>${n(t.available)} illustrations disponibles</strong>
   <small>sur ${n(t.applicable)} emplacements applicables</small></div>
 </div>${bar(t.available,t.applicable)}
-<div class="line"><strong>${n(t.unproduced)} à produire</strong><small>${t.notApplicable} non applicables (N/A)</small></div>`;
-const covers = [['ixo_9',14], ['azael_vorn',0], ['stage_light_mj',0]];
+<div class="line"><strong>${n(t.unproduced)} à produire</strong><small>${t.notApplicable} non applicables (N/A)</small></div>
+<button data-filter="oc">Créations originales · ${originals.subjectsComplete}/${originalRefs.subjects} séries complètes ${arrow}</button>`;
+const covers = [['oryn_pell',0], ['sio_lume',0], ['ysolde_quarz',0]];
 $('.cover').innerHTML = covers.map(([id,i]) => {
   const piece = art.find(a => a[0]===id && a[1]===i) || art.find(a=>a[0]==='brokk_embervein' && a[1]===4) || art[0];
   return `<img src="images/${piece[2]}" alt="">`;
@@ -636,7 +679,7 @@ $('.cover').innerHTML = covers.map(([id,i]) => {
 $('#method').innerHTML = `<p>La Bible de fidélité, le plan de production et le rapport de contrôle de la galerie couvrent les personnages de la base et L’Ancre. Le calcul porte exclusivement sur les illustrations CG.</p>
 <p>${n(t.subjects)} × ${slots.length} = ${n(t.slots)} emplacements. Les ${t.notApplicable} exceptions documentées sont exclues du dénominateur. Seule la version actuelle de chaque illustration compte. Les ${n(t.archivedAvailable)} variantes archivées restent à part.</p>
 <p>Le contrôle a examiné ${n(t.checkedFiles)} fichiers, dont ${n(t.checkedFiles-t.filesWithoutRecordedHash)} avec empreinte SHA-256 de référence. Le contrôle des fichiers et l’évaluation artistique sont indépendants.</p>
-<p>Sources locales · roster-fidelity-bible-2026-10-18.json · roster-production-2026-10-18.json · auditCgBibleProgress.mjs --gaps.</p>
+<p>Sources locales · roster-fidelity-bible-2026-10-18.json · roster-production-2026-10-18.json · cgRosterArtwork.generated.json · auditCgBibleProgress.mjs --gaps.</p>
 <p>Cet instantané embarque les données de suivi et les ${art.length} images des séries sélectionnées. Conserve le dossier images à côté du fichier index.html.</p>`;
 
 function showPeople() {
@@ -745,12 +788,13 @@ function openProfile(id) {
     <p><b>Fidélité visuelle</b> · ${q[r.qa]}</p>
     <small>${r.verified?'Référence interne vérifiée':r.inspected?'Référence externe examinée':r.oc?'Référence interne à vérifier':'Référence externe à vérifier'} · ${r.approved?'Fidélité 1:1 certifiée':'Fidélité 1:1 non certifiée'}</small>
     <div class="queue-note">${pending}</div>
+    ${fullSeries.includes(id)?`<button class="pill art-shortcut" data-album="${h(id)}">Voir les ${slots.length} images ${arrow}</button>`:''}
     <div class="tiles">${Array.from(r.c,(c,i)=>{
       const idx = art.findIndex(([id,num])=>id===r.id && num===i);
       const tag = idx>=0?'button':'div';
-      const action = idx>=0 ? (art[idx][4]==='new'?'<span class="recent">Dernier lot</span> · ':'')+'Voir l’image '+arrow : labels[c];
+      const action = idx>=0 ? (art[idx][4]==='new'?'<span class="recent">Apogée</span> · ':'')+'Voir l’image '+arrow : labels[c];
       return `<${tag} class="${c}" ${idx>=0?'data-art="'+idx+'"':''}>
-        <span class="code">${slots[i]}</span><strong>${idx>=0?titles[idx]:names[i]}</strong>
+        <span class="code">${slots[i]}</span><strong>${idx>=0?h(art[idx][5]):names[i]}</strong>
         <small>${action}${c==='N'?' · '+h(na[r.id+':'+slots[i]]):''}</small></${tag}>`;
     }).join('')}</div></div>`;
   profile.showModal();
@@ -847,14 +891,17 @@ function showQuality() {
       <strong>${originalRefs.verified} / ${originalRefs.subjects} · ${pct(originalRefs.verified,originalRefs.subjects,2)} ${arrow}</strong></button>
     <button data-filter="ocIllustrated">Personnages avec au moins une illustration
       <strong>${n(originals.subjectsIllustrated)} / ${n(originalRefs.subjects)} · ${pct(originals.subjectsIllustrated,originalRefs.subjects,2)} ${arrow}</strong></button>
+    <button data-filter="ocPortrait">Portraits CG01 disponibles
+      <strong>${n(originals.portraits)} / ${n(originals.portraitsApplicable)} · ${pct(originals.portraits,originals.portraitsApplicable,2)} ${arrow}</strong></button>
     <button data-filter="ocComplete">Séries complètes
       <strong>${n(originals.subjectsComplete)} / ${n(originalRefs.subjects)} · ${pct(originals.subjectsComplete,originalRefs.subjects,2)} ${arrow}</strong></button>
     <button data-filter="oc">Illustrations disponibles
       <strong>${n(originals.available)} / ${n(originals.applicable)} · ${pct(originals.available,originals.applicable,2)} ${arrow}</strong></button>
-    <button data-filter="ocMissing">Illustrations à produire
+    ${originals.unproduced?`<button data-filter="ocMissing">Illustrations à produire
       <strong>${n(originals.unproduced)} / ${n(originals.applicable)} · ${pct(originals.unproduced,originals.applicable,2)} ${arrow}</strong></button>
     <button data-filter="ocReady">Prêtes à produire parmi les images manquantes
-      <strong>${n(originals.readyForGeneration)} / ${n(originals.unproduced)} · ${pct(originals.readyForGeneration,originals.unproduced,2)} ${arrow}</strong></button>
+      <strong>${n(originals.readyForGeneration)} / ${n(originals.unproduced)} · ${pct(originals.readyForGeneration,originals.unproduced,2)} ${arrow}</strong></button>`
+      :`<p class="queue-note">Toutes les illustrations applicables des ${originalRefs.subjects} personnages originaux sont disponibles. La validation visuelle reste suivie séparément.</p>`}
   </section>
   <section class="box"><h3>État de l’évaluation</h3>
     <p class="intro">Un statut par personnage. Chaque ligne ouvre les dossiers concernés.</p>
@@ -869,44 +916,101 @@ function showQuality() {
       : '').join('')).join('')}</section>`;
 }
 
-function galleryCard(index) {
+function galleryCard(index,compare=false) {
   const [id,slot,file,,lot,title] = art[index];
   const r = get(id);
   const card = `<button data-art="${index}">
-    <img loading="lazy" src="images/${file}" alt="${h(r.name)} · ${h(title)}" width="1536" height="2048">
-    <span class="code">${slots[slot]}${lot==='new'?'<span class="recent">Dernier lot</span>':''}</span>
-    <strong>${h(r.portrait?r.name:title)}</strong><small>${h(r.portrait?title:titles[index])}</small></button>`;
-  if (!r.portrait) return card;
+    <img loading="lazy" decoding="async" src="images/${file}" alt="${h(r.name)} · ${h(title)}" width="1536" height="2048">
+    <span class="code">${slots[slot]}${lot==='new'?'<span class="recent">Apogée</span>':''}</span>
+    <strong>${h(compare?r.name:title)}</strong><small>${h(compare?title:titles[index])}</small></button>`;
+  if (!compare) return card;
   return `<article>${card}<small>${h(r.u)}</small>
     <button class="link" data-profile="${h(id)}" aria-label="Fiche de ${h(r.name)}">
       Fiche · ${r.done}/${r.total} ${arrow}</button></article>`;
 }
-function showArt() {
-  const visible = art.map((_,i)=>i).filter(i=>cohort==='all' || art[i][0]===cohort
-    || art[i][4]===cohort || (cohort==='portraits' && portraitIds.includes(art[i][0])));
-  const portraits = visible.filter(i=>portraitIds.includes(art[i][0]));
-  const standalone = cast.filter(id=>!portraitIds.includes(id) && visible.some(i=>art[i][0]===id));
-  const amount = art.filter(row=>row[4]==='new').length;
-  const included = series.filter(([id, , total])=>id!=='portraits' && total===slots.length).length;
-  const first = portraitIds.length ? `, ${portraitIds.length} premiers portraits` : '';
-  const costume = cast.includes('mj_performer') ? ' et la CG13 de King of Pop Avatar' : '';
-  const selector = (title,items) => `<div class="groups" role="group" aria-label="${title}">
-    <span class="group-title">${title}</span>
-    ${items.map(([key,label,total])=>`<button class="pill" data-group="${h(key)}" aria-pressed="${key===cohort}">${h(label)} · ${total}</button>`).join('')}
-  </div>`;
-  main.innerHTML = `<h2>Galerie des illustrations</h2>
-  <p class="intro">${included} séries de ${slots.length} images${first}${costume}. ${amount?`Le dernier lot apporte ${amount} illustrations. `:''}Choisis un lot ou une série, puis ouvre une image pour la voir en grand.</p>
-  ${selector('Livraison',lots)}${selector('Série',series)}` + standalone.map(id=>{
+
+function contactSheet(indices,title,portraits=false) {
+  const universes = new Set(indices.map(i=>get(art[i][0]).u));
+  return `<div class="line art-hd"><div><h3>${h(title)}</h3>
+    <small>${indices.length} ${indices.length===1?'personnage':'personnages'} · ${universes.size} univers</small></div>
+    ${portraits?`<button class="pill" data-filter="portrait">Voir les fiches ${arrow}</button>`:''}</div>
+    <div class="gallery portraits">${indices.map(i=>galleryCard(i,true)).join('')}</div>`;
+}
+
+function galleryRows(visible) {
+  if (theme!=='' || cohort==='portraits') {
+    const portraits = cohort==='portraits';
+    return contactSheet(visible,portraits?'Premiers portraits':slots[theme]+' · '+names[theme],portraits);
+  }
+  // In Essor only CG01 was available for the eight characters. Preserve their
+  // original contact sheet without duplicating it in the complete series.
+  const onlyPortrait = id=>portraitIds.includes(id) && (cohort==='essor' || !apogee.includes(id));
+  const portraits = visible.filter(i=>onlyPortrait(art[i][0]));
+  const regular = cast.filter(id=>!onlyPortrait(id) && visible.some(i=>art[i][0]===id));
+  return regular.map(id=>{
     const r = get(id);
     const group = visible.filter(i=>art[i][0]===id);
-    return `<div class="line"><div><h3>${h(r.name)}</h3>
-      <small>${h(r.u)} · ${group.length} ${group.length===1?"image":"images"} dans cette sélection</small></div>
-      <button class="pill" data-profile="${h(id)}">Fiche · ${r.done}/${r.total} ${arrow}</button></div>
-      <div class="gallery">${group.map(galleryCard).join('')}</div>`;
-  }).join('') + (portraits.length ? `<div class="line">
-    <div><h3>Premiers portraits</h3><small>${portraits.length} personnages · ${new Set(portraits.map(i=>get(art[i][0]).u)).size} univers</small></div>
-    <button class="pill" data-filter="portrait">Voir les fiches ${arrow}</button></div>
-    <div class="gallery portraits">${portraits.map(galleryCard).join('')}</div>` : '');
+    const complete = fullSeries.includes(id) && group.length===slots.length;
+    return `<div class="line art-hd"><div><h3>${h(r.name)}</h3>
+      <small>${h(r.u)} · ${group.length} ${group.length===1?'image':'images'}${complete?' · série complète':' dans cette sélection'}</small></div>
+      <div class="flex">
+      ${!complete && fullSeries.includes(id)?`<button class="pill" data-album="${h(id)}">Série complète ${arrow}</button>`:''}
+      <button class="pill" data-profile="${h(id)}">Fiche · ${r.done}/${r.total} ${arrow}</button></div></div>
+      <div class="gallery">${group.map(i=>galleryCard(i)).join('')}</div>`;
+  }).join('') + (portraits.length ? contactSheet(portraits,'Premiers portraits',true) : '');
+}
+
+function showArt() {
+  const group = collection.filter(i=>inGroup(i,cohort));
+  const byHero = group.filter(i=>!hero || art[i][0]===hero);
+  const visible = byHero.filter(i=>theme==='' || art[i][1]===+theme);
+  const amount = art.filter(row=>row[4]==='new').length;
+  const first = portraitIds.length && !apogee.length ? `, ${portraitIds.length} premiers portraits` : '';
+  const costume = cast.includes('mj_performer') ? ' et la CG13 de King of Pop Avatar' : '';
+  const option = (key,label,total) => total ? `<option value="${h(key)}">${h(label)} · ${total}</option>` : '';
+  const tabs = (label,items)=>`<div class="groups" role="group" aria-label="${label}">
+    <span class="group-title">${label}</span>
+    ${items.map(([key,text,count])=>`<button class="pill" data-group="${key}" aria-pressed="${cohort===key}">${h(text)} · ${count}</button>`).join('')}
+  </div>`;
+  const selection = key=>['all','series','portraits'].includes(key);
+  main.innerHTML = `<div class="line art-title"><h2>Galerie<span class="aux"> des illustrations</span></h2>
+    <output>${n(visible.length)} ${visible.length===1?'image':'images'}</output></div>
+    <p class="intro art-copy">${fullSeries.length} séries de ${slots.length} images${first}${costume}. ${amount?`Apogée ajoute ${amount} scènes aux ${apogee.length} portraits d’Essor. `:''}<span class="aux">Choisis un personnage ou compare un même thème entre plusieurs univers.</span></p>
+    ${tabs('Sélection',lots.filter(([key])=>selection(key)))}
+    ${tabs('Lot',lots.filter(([key])=>!selection(key)))}
+    <div class="art-pickers">
+      <label class="mobile-group">Sélection
+        <select id="pick-group">${lots.map(([key,label,count])=>option(key,label,count)).join('')}</select></label>
+      <label>Personnage<select id="pick-hero"><option value="">Tous les personnages</option>
+        ${cast.map(id=>option(id,get(id).name,group.filter(i=>art[i][0]===id).length)).join('')}</select></label>
+      <label>Thème<select id="pick-theme"><option value="">Tous les thèmes</option>
+        ${slots.map((slot,s)=>option(s,slot+' · '+names[s],byHero.filter(i=>art[i][1]===s).length)).join('')}</select></label>
+    </div>${galleryRows(visible)}`;
+  const groups = $('#pick-group'), picker = $('#pick-hero'), themes = $('#pick-theme');
+  groups.value = cohort;
+  groups.onchange = ()=>{
+    chooseGroup(groups.value);
+    $('#pick-group').focus({preventScroll:true});
+  };
+  picker.value = hero;
+  themes.value = theme;
+  picker.onchange = ()=>{
+    hero = picker.value;
+    // Retain the selected theme when switching characters whenever it exists.
+    if (theme!=='' && !group.some(i=>(!hero || art[i][0]===hero) && art[i][1]===+theme)) theme='';
+    showArt();
+    $('#pick-hero').focus({preventScroll:true});
+  };
+  themes.onchange = ()=>{
+    theme = themes.value;
+    showArt();
+    $('#pick-theme').focus({preventScroll:true});
+  };
+}
+function chooseGroup(key) {
+  hero = theme = '';
+  cohort = key;
+  showArt();
 }
 function openArt(index) {
   current = (index+viewer.length)%viewer.length;
@@ -914,7 +1018,8 @@ function openArt(index) {
   const [id,i,file] = art[idx], r = get(id);
   const name = `${r.name} · ${art[idx][5]}`;
   if (!zoom.open) zoom.innerHTML = `<div class="line"><strong></strong><button class="pill" aria-label="Fermer" data-close>×</button></div>
-    <a class="image" target="_blank" rel="noopener" title="Ouvrir l’image originale"><img alt=""></a>
+    <a class="image" target="_blank" rel="noopener" title="Ouvrir l’image originale"><img alt="" aria-describedby="caption"></a>
+    <p class="caption" id="caption"></p>
     <div class="line"><button class="pill" data-step="-1" aria-label="Image précédente"><i class=prev aria-hidden=true></i></button>
       <div style="text-align:center"><span aria-live="polite"></span>
         <a class="orig" target="_blank" rel="noopener">Pleine résolution</a></div>
@@ -922,6 +1027,7 @@ function openArt(index) {
   $('#zoom strong').textContent = name;
   $('#zoom .orig').href = $('#zoom .image').href = $('#zoom img').src = 'images/'+file;
   $('#zoom img').alt = name;
+  $('#caption').textContent = art[idx][6];
   $('#zoom span').textContent = `${slots[i]} · ${current+1} / ${viewer.length}`;
   if (!zoom.open) zoom.showModal();
 }
@@ -954,9 +1060,16 @@ document.addEventListener('click',event=>{
     order = 'done';
     return render();
   }
+  if ('album' in d) {
+    if (profile.open) profile.close();
+    mode='gallery';
+    cohort='all';
+    hero=d.album;
+    theme='';
+    return render();
+  }
   if ('group' in d) {
-    cohort = d.group;
-    showArt();
+    chooseGroup(d.group);
     $('.groups [aria-pressed=true]').focus({preventScroll:true});
     return;
   }
@@ -981,7 +1094,7 @@ document.addEventListener('click',event=>{
   }
   if ('view' in d) {
     mode = d.view;
-    cohort = 'all';
+    if (mode==='gallery') { cohort='all'; hero=theme=''; }
   }
   render();
 });

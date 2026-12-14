@@ -3,6 +3,19 @@ import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
+def swipe(page, viewport, direction):
+    box = viewport.bounding_box()
+    session = page.context.new_cdp_session(page)
+    try:
+        for i in range(7):
+            point = {'x': box['x'] + box['width'] / 2 + direction * (3-i) * 22,
+                     'y': box['y'] + box['height'] / 2, 'id': 1}
+            session.send('Input.dispatchTouchEvent', {
+                'type': 'touchMove' if i else 'touchStart', 'touchPoints': [point]})
+        session.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    finally:
+        session.detach()
+
 def journal(browser, config, w, h):
     page = browser.new_page(viewport={'width': w, 'height': h}, has_touch=w < 900, reduced_motion='reduce')
     page.set_default_timeout(18000)
@@ -88,6 +101,57 @@ def journal(browser, config, w, h):
     if config.worlds_only:
         page.close()
         return
+    # Jump to a world with two owned heroes and a third, locked series.
+    progress.click()
+    panel.locator('.trace-view button').last.click()
+    panel.locator('[data-metric=art]').click()
+    field.fill('Aevum')
+    expect(panel.locator('.trace-open-world')).to_have_count(1)
+    capture('journal-aevum')
+    panel.locator('.trace-open-world').click()
+    gallery = page.locator('.cg-gallery')
+    expect(gallery.locator('.cg-gallery__filter-drawer summary')).to_contain_text('Aevum Fracture')
+    expect(gallery.locator('[data-cg-unlocked=false]')).to_have_count(0)
+    expect(gallery.locator('.cg-gallery-card')).to_have_count(14)
+    expect(gallery.locator('[data-cg-character="safiya_nadir"]')).to_have_count(0)
+    gallery.locator('.cg-gallery__stage-open img').evaluate('e => e.decode()')
+    shortcut = gallery.locator('.cg-gallery__series')
+    expect(shortcut).to_contain_text('15')
+    capture('galerie-aevum')
+    shortcut.click()
+    viewport = page.locator('.cg-lightbox__viewport')
+    counter = page.locator('.cg-lightbox__toolbar > div:first-child span')
+    expect(counter).to_contain_text('CG01 · 1 / 15')
+    expect(page.locator('.cg-lightbox__filmstrip button')).to_have_count(15)
+    if w < 900:
+        swipe(page, viewport, 1)
+        expect(counter).to_contain_text('CG02 · 2 / 15')
+        swipe(page, viewport, -1)
+        expect(counter).to_contain_text('CG01 · 1 / 15')
+    page.keyboard.press('ArrowLeft')
+    expect(counter).to_contain_text('CG15 · 15 / 15')
+    page.keyboard.press('ArrowRight')
+    expect(counter).to_contain_text('CG01 · 1 / 15')
+    page.locator('.cg-lightbox__filmstrip button').nth(12).click()
+    expect(counter).to_contain_text('CG13 · 13 / 15')
+    assert counter.locator('.cg-lightbox__position').evaluate('e => e.getClientRects().length === 1')
+    viewport.locator('img').evaluate('e => e.decode()')
+    capture('costume-aevum')
+    page.keyboard.press('1')
+    expect(viewport).to_have_attribute('data-swipe', 'false')
+    if w < 900:
+        swipe(page, viewport, 1)
+        expect(counter).to_contain_text('CG13 · 13 / 15')
+    page.keyboard.press('0')
+    page.locator('.cg-lightbox__controls button').filter(has_text='CG01').click()
+    expect(viewport).to_have_attribute('data-swipe', 'false')
+    comparison = page.locator('.cg-lightbox__comparison img')
+    expect(comparison).to_have_count(2)
+    comparison.evaluate_all('list => Promise.all(list.map(e => e.decode()))')
+    capture('comparaison-aevum')
+    page.keyboard.press('Escape')
+    expect(shortcut).to_be_focused()
+    page.reload(wait_until='domcontentloaded')
     progress.click()
     panel.locator('.trace-stats button').click()
     gallery = page.locator('.cg-gallery')
@@ -95,14 +159,14 @@ def journal(browser, config, w, h):
     print(w, gallery.locator('header').inner_text()[:200],flush=True)
     gallery.locator('.cg-gallery__filter-drawer summary').click()
     search = gallery.locator('input[type=search]')
-    # The last eight are new CG01 portraits, not completed fifteen-picture sets.
+    # Check the original portrait and all fourteen new images in each Apogée series.
     series = [
         ('Ixo', 'ixo_9', 15), ('Brokk', 'brokk_embervein', 15),
         ('Korr', 'korr_venn', 15), ('King of Pop', 'mj_performer', 15),
         ('Azael', 'azael_vorn', 15), ('Stage Light', 'stage_light_mj', 15),
-        ('Oryn', 'oryn_pell', 1), ('Sio Lume', 'sio_lume', 1), ('Bramm', 'bramm_treize', 1),
-        ('Ysolde', 'ysolde_quarz', 1), ('Mousse', 'mousse_noeud', 1), ('Cael Rhizome', 'cael_rhizome', 1),
-        ('Varenne', 'elise_varenne', 1), ('Tomas Grey', 'tomas_grey', 1)
+        ('Oryn', 'oryn_pell', 15), ('Sio Lume', 'sio_lume', 15), ('Bramm', 'bramm_treize', 15),
+        ('Ysolde', 'ysolde_quarz', 15), ('Mousse', 'mousse_noeud', 15), ('Cael Rhizome', 'cael_rhizome', 15),
+        ('Varenne', 'elise_varenne', 15), ('Tomas Grey', 'tomas_grey', 15)
     ]
     for query, hero, expected in series:
         search.fill(query)

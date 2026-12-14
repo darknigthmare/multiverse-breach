@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "batch": "apogee",
+  "planFile": "docs/cg/oryn-pell-wave14-plan-2026-12-14.json",
+  "universeName": "Thalassa Mnémique",
+  "slots": {
+    "CG02": {
+      "background": {
+        "location": "Local des sauveteurs de la Neuvième Fosse.",
+        "foreground": "Le sel souligne les joints du bois autour des deux cales.",
+        "midground": "Une empreinte se détache sur la paroi bleue entre deux bandes de laiton.",
+        "background": "Une bouée et un hublot ouvert sur les ruines occupent le mur du fond.",
+        "lighting": "La lanterne réchauffe les rivets et un reflet cyan court sous le cylindre."
+      },
+      "nativeSha256": "9facf7e6d9c0df3ced47e70cf04a21b83c5370008e3d465fe4d5f7b9519a4eb8",
+      "note": "La couleur et les bandes métalliques rappellent la réserve du deuxième rang. Le corps paraît plus allongé et l’anneau terminal est un ajout à la partie peu visible de la planche. Aucun plongeur dans le cadre.",
+      "poseBrief": "La bouteille cyan repose seule en diagonale sur deux patins, le fond arrondi vers le bas du cadre et l’anneau dégagé.",
+      "summary": {
+        "fr": "Oryn a partagé cet air avec des inconnus. Le sel a gardé l’empreinte de l’un d’eux entre les deux cerclages.",
+        "en": "Oryn shared this air with strangers. Salt preserved one of their fingerprints between the brass bands."
+      },
+      "title": {
+        "fr": "La réserve de secours",
+        "en": "The spare cylinder"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/02-weaponSolo.txt",
+      "promptSha256": "14eabfd7c2f52c697af79633b99b8cb800313e8c842237b4ecb5ccad30be3cb9"
+    },
+    "CG03": {
+      "background": {
+        "location": "Anciens quartiers de la Neuvième Fosse.",
+        "foreground": "Des coraux blancs longent les marches ébréchées.",
+        "midground": "Deux ponts se croisent autour d’une rosace au pied des dômes.",
+        "background": "Les tours les plus éloignées se fondent dans le bleu profond.",
+        "lighting": "Un rayon d’aube traverse l’arche et découpe les marches."
+      },
+      "nativeSha256": "8c4d909109d5b192af9791d22b27b8e1af34ae8438b700ce370b2898436a16a0",
+      "note": "Le décor reprend les teintes ivoire et turquoise de la référence. Les ponts en croix évoquent le tracé effacé. Les coupoles vitrées et les lampes grillagées sont des interprétations du quartier.",
+      "poseBrief": "Vue plongeante à travers une arche de pierre depuis un escalier envahi de corail, sans personnage.",
+      "summary": {
+        "fr": "Sous la rature de l’Amirauté, les rues se croisent toujours. Depuis le haut de l’escalier, on distingue jusqu’aux lampes du carrefour.",
+        "en": "Beneath the Admiralty’s erasure, the streets still meet. From the top of the steps, even the lamps at the crossroads are visible."
+      },
+      "title": {
+        "fr": "Les rues sous la rature",
+        "en": "Streets beneath the erasure"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/03-decorSolo.txt",
+      "promptSha256": "391530b7327d69d91051831d0f6409310e61e36ac603a437a7b5f068ee12f7d4"
+    },
+    "CG04": {
+      "background": {
+        "location": "Abri sous les arcades du Récif des cartes effacées.",
+        "foreground": "Trois empreintes blanches se détachent sur la première bouteille dans le sable.",
+        "midground": "Oryn s’agenouille sur une marche au bord d’une rangée irrégulière de réservoirs.",
+        "background": "Des arches couvertes de coraux se succèdent sous un banc de poissons.",
+        "lighting": "Une lumière turquoise venue de la surface accroche les dépôts de sel et le hublot."
+      },
+      "nativeSha256": "ccc4da1f9d5d248b5704960e2cf3822484d967e2cb16b72b6982f0b1d490d842",
+      "note": "Le hublot fermé, la réserve dorsale et les deux crochets de la botte avant suivent la planche. La jambe pliée masque la seconde botte. Les trois empreintes sont lisibles, le quart de tour de la bouteille reste suggéré.",
+      "poseBrief": "Un genou à terre, Oryn appuie un gant sur sa cuisse et l’autre sur une bouteille à demi enfouie. Il baisse le hublot vers les empreintes.",
+      "summary": {
+        "fr": "La Neuvième Fosse ne figure plus sur les cartes de l’Amirauté. Sous le gant d’Oryn, trois empreintes racontent encore le partage de la dernière réserve.",
+        "en": "The Admiralty’s charts no longer show the Ninth Trench. Beneath Oryn’s glove, three fingerprints still tell the story of a shared last reserve."
+      },
+      "title": {
+        "fr": "Trois empreintes dans le sel",
+        "en": "Three prints in the salt"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/04-coherentScene.txt",
+      "promptSha256": "3672d2ac9b06df04916a5eb91e6794ba5474c1297ca70475f26bb27562df95aa"
+    },
+    "CG05": {
+      "background": {
+        "location": "Coursive de la Bibliothèque Bathyscaphe reconstituée au Nexus.",
+        "foreground": "L’écume contourne les bottes sur les dalles métalliques rivetées.",
+        "midground": "Oryn retient l’eau du côté des baies et indique le chemin le long des livres.",
+        "background": "Une balise se dresse au bout des arceaux tandis qu’une grande silhouette marine passe derrière la vitre.",
+        "lighting": "La lanterne d’ambre trace une ligne sur le sol entre les éclats bleus de la vague."
+      },
+      "nativeSha256": "357f7a9099b490f8adee6b95ac5a93a5ab3555c74fa49c2009f8935d495b1e27",
+      "note": "Les quatre crochets, la besace, le casque et le réservoir restent lisibles dans la diagonale. La bande de passage est libre avec quelques éclaboussures. Les rides de pression apparaissent surtout dans l’écume autour de la coque.",
+      "poseBrief": "Campé sur ses deux bottes, une épaule contre la vague, Oryn écarte les bras et désigne la balise de l’index.",
+      "summary": {
+        "fr": "L’eau déferle sur les rayonnages du Nexus. Tant qu’Oryn tient sa position, la balise au bout de la coursive reste accessible.",
+        "en": "Water rushes through the Nexus stacks. As long as Oryn holds his ground, the beacon at the end of the passage stays within reach."
+      },
+      "title": {
+        "fr": "Cloison vivante",
+        "en": "Living bulkhead"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/05-actionScene.txt",
+      "promptSha256": "1cb40bafc543df0466e6cfc28656e4352318b4ee55ca91cf1a7dea69c064c064"
+    },
+    "CG06": {
+      "background": {
+        "location": "Pont tactique de la Bibliothèque Bathyscaphe à la remontée.",
+        "foreground": "Des bandes lumineuses traversent le sol mouillé entre le seuil et une grille.",
+        "midground": "La botte d’Oryn soulève une gerbe d’eau sous le bord inférieur du panneau.",
+        "background": "La coursive à hublots débouche face à une mince ouverture sur le ciel bleu.",
+        "lighting": "Des lanternes ambrées soulignent les montants de laiton et le passage du plongeur."
+      },
+      "nativeSha256": "e48ebb9fdcf5c7865fc6360523eef851e96d70b409307aabff5948026ee3bb0e",
+      "note": "La foulée est plus vive que le pas du plan. La poignée, la grille et les deux bottes tiennent dans le cadre. Les bandes brillantes se fondent dans les reflets du pont et leur nombre exact reste difficile à lire.",
+      "poseBrief": "Les deux poings fermés, Oryn pose sa botte avant sur le pont et soulève le pied arrière sous la porte ruisselante.",
+      "summary": {
+        "fr": "Un trait de ciel bleu coupe la cloison de la Bibliothèque Bathyscaphe. Oryn passe le seuil avant que le dernier battant ne retombe.",
+        "en": "A strip of blue sky cuts across the Bathyscaphe Library’s bulkhead. Oryn clears the threshold before the last panel drops."
+      },
+      "title": {
+        "fr": "Neuf minutes à flot",
+        "en": "Nine minutes afloat"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/06-introPose.txt",
+      "promptSha256": "78f7a75a1bb7e16e318358ce9ab256168e86bd2c6c2ddc8247117841f622b782"
+    },
+    "CG07": {
+      "background": {
+        "location": "Plateforme de la Crête de l’Aube Noyée.",
+        "foreground": "Des coraux colorés bordent le promontoire où reposent les bottes.",
+        "midground": "Deux rubans pâles s’enroulent au-dessus des paumes d’Oryn.",
+        "background": "Un arc translucide traverse une paroi d’eau au-dessus des plaques du Léviathan.",
+        "lighting": "L’aurore rose et verte allume le bord de l’arc et les reflets du laiton."
+      },
+      "nativeSha256": "a91cb22d3a3f190fbbc7666e4c3e2276543c72fac1c02578baa2c4c3661b108a",
+      "note": "Le casque, la poche de cuir et la réserve suivent la planche. La vue de profil d’une botte masque le crochet intérieur. Les doigts des gants se chevauchent. Deux rubans distincts s’élèvent au-dessus des mains.",
+      "poseBrief": "Debout les pieds ancrés dans la roche, Oryn relève le hublot et présente ses deux paumes ouvertes aux rubans lumineux.",
+      "summary": {
+        "fr": "Les mains d’Oryn s’ouvrent enfin. Les derniers témoignages remontent de la fosse dans les couleurs de l’aurore.",
+        "en": "At last Oryn opens his hands. The last testimonies rise from the trench in the colours of dawn."
+      },
+      "title": {
+        "fr": "Pas un nom oublié",
+        "en": "Every name remembered"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/07-victoryPose.txt",
+      "promptSha256": "db712c94abe6dbcf39917e1d284cc24691ef714594ef29a3128fc326c68b4aaa"
+    },
+    "CG08": {
+      "background": {
+        "location": "Repli sur le pont des Archives de Sel.",
+        "foreground": "Une balise noire et des rides concentriques émergent du pont inondé.",
+        "midground": "Oryn s’appuie au montant de métal au milieu des coraux.",
+        "background": "Une porte ouverte sur des livres et un hublot sur les dômes encadrent le scaphandre.",
+        "lighting": "La lueur cyan de la visière se reflète dans l’eau près du rectangle doré du passage."
+      },
+      "nativeSha256": "83a4b8f904acfdd389e1709c80b02f6d10afb7649c6eb70b2fbca621d08e72ab",
+      "note": "L’attitude ramassée laisse voir le réservoir, les deux genouillères et la poignée. Les crochets intérieurs se confondent en partie. La montée de l’eau est lisible dans les rides, les limites des cases du pont sont noyées.",
+      "poseBrief": "Accroupi les bottes serrées, Oryn retient son poids contre le montant d’une main et baisse son hublot vers la balise engloutie à la base.",
+      "summary": {
+        "fr": "L’eau a franchi la dernière ligne et la balise ne répond plus. Derrière Oryn, la lumière des Archives indique encore le chemin du retour.",
+        "en": "Water has crossed the last line and the beacon no longer answers. Behind Oryn, the lights of the Archives still mark the way back."
+      },
+      "title": {
+        "fr": "La balise éteinte",
+        "en": "The dark beacon"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/08-defeatPose.txt",
+      "promptSha256": "b4c6206710a9bd3f17bea1d92a0119fce5691eef12dc1a22bb6ad6bec9bf5c5f"
+    },
+    "CG09": {
+      "background": {
+        "location": "Plage de Thalassa à marée basse.",
+        "foreground": "Une étoile de mer borde la flaque qui reflète les fenêtres.",
+        "midground": "Des coquilles roses entourent les maisons entre les bottes d’Oryn.",
+        "background": "Les voiliers longent le port aux tours blanches sous un ciel rose.",
+        "lighting": "Le jour naissant dore le sable et les crochets des bottes."
+      },
+      "nativeSha256": "e20925894dac4bc15868f4ba5a9459a202b3b8f8389a469377e0792ddd3fdced",
+      "note": "La vue de trois quarts permet de voir les deux bottes et la digue. Les fenêtres des maisons de sable sont éclairées comme celles du port, une fantaisie de la scène.",
+      "poseBrief": "Assis les jambes écartées et le hublot baissé, Oryn lisse le sable entre deux maisons, l’autre gant sur la cuisse.",
+      "summary": {
+        "fr": "Oryn a rebâti deux maisons avant la prochaine marée. Une dernière caresse du gant suffit à relier leurs portes.",
+        "en": "Oryn has rebuilt two houses before the tide comes in. One last sweep of his glove connects their doors."
+      },
+      "title": {
+        "fr": "La rue des coquillages",
+        "en": "Seashell Lane"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/09-beachFamily.txt",
+      "promptSha256": "9e77f57ae45818615545afc821b8abe080802e60975cf0c20f4a707af176d30a"
+    },
+    "CG10": {
+      "background": {
+        "location": "Cantine du poste de secours de Thalassa.",
+        "foreground": "Deux bancs de bois encadrent les ombres sur le plancher.",
+        "midground": "Trois bols bleus fument sur un plateau à rebord doré.",
+        "background": "Des hublots ronds suivent la courbe de la coque au-dessus des tables.",
+        "lighting": "Les rayons du matin et les lanternes dorent la vaisselle."
+      },
+      "nativeSha256": "5483e2ee6bb98778c804b7cbc64614f99a92aa997d62177adccf9098717848ea",
+      "note": "Le tablier de toile laisse la pastille cyan et la poche de cuir dégagées. Le pied arrière est soulevé. Les deux crochets se lisent surtout sur la botte de face.",
+      "poseBrief": "Le casque incliné vers les bols, Oryn soutient le plateau des deux gants et avance une botte dans l’allée.",
+      "summary": {
+        "fr": "La première équipe remonte de la fosse. Oryn avance à petits pas pour que les trois bols arrivent chauds et pleins.",
+        "en": "The first crew is back from the trench. Oryn takes small steps to deliver three steaming bowls without spilling a drop."
+      },
+      "title": {
+        "fr": "La tournée du matin",
+        "en": "Breakfast rounds"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/10-maidService.txt",
+      "promptSha256": "b059e9b69bf9374cb76afd364ed06fe1a6ce26c41768f29f5bea281f13e08b1d"
+    },
+    "CG11": {
+      "background": {
+        "location": "Ponton de la criée de Thalassa.",
+        "foreground": "Une flaque reflète la botte levée près des cordages.",
+        "midground": "Le petit crabe se tient entre les crochets au-dessus du bois.",
+        "background": "Des casiers vides s’alignent devant un pont à arcades.",
+        "lighting": "Une plage de soleil traverse les ombres de l’auvent rayé."
+      },
+      "nativeSha256": "fa59ca2c5d6e5a4c17677a9b11669b41681834c5bb08c2e9222c67dde27c3359",
+      "note": "Les deux pinces du crabe et les doubles crochets des bottes sont distincts. La main proche frôle le cadre et plusieurs doigts du gant éloigné se superposent.",
+      "poseBrief": "Oryn se penche en arrière sur une jambe, les bras écartés et la botte levée sous un petit crabe orange.",
+      "summary": {
+        "fr": "Un crabe vient de prendre place sur la botte d’Oryn. Le sauveteur hésite à poser le pied dans la flaque.",
+        "en": "A crab has just climbed onto Oryn’s boot. The rescue diver hesitates to step into the puddle."
+      },
+      "title": {
+        "fr": "Un passager de plus",
+        "en": "One more passenger"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/11-goofy.txt",
+      "promptSha256": "b4e9ebf2547eaab79dd552a619dfd9579a8a9afbd19968eac8ec915bd521cca1"
+    },
+    "CG12": {
+      "background": {
+        "location": "Réserve des registres corrigés de l’Amirauté.",
+        "foreground": "Des flacons bouchés portent des empreintes blanches sous le couvercle entrouvert.",
+        "midground": "Oryn se tient à côté du coffre devant les malles alignées contre le mur.",
+        "background": "Le relief de la carte s’interrompt autour d’une large zone lisse au centre de la mer.",
+        "lighting": "Une lanterne suspendue et les rayons bleus de la baie éclairent le cuir de la poche dorsale."
+      },
+      "nativeSha256": "b38f3ba824e39b23453d92e675864afb178a0fad858eb5d0952b9532f862df8f",
+      "note": "La bonbonne cyan et le tuyau reprennent la silhouette dorsale de la planche. Les empreintes restent visibles sur plusieurs flacons, au lieu de la dernière trace seule. Le hublot est orienté vers la carte et l’entrée se trouve derrière lui.",
+      "poseBrief": "Vu de trois quarts arrière, Oryn pose son gant sur le couvercle incliné et tourne le casque vers la carte de verre.",
+      "summary": {
+        "fr": "Dans cette version de l’histoire, Oryn obéit à l’Amirauté. Il n’a plus qu’à fermer le coffre pour que personne ne relie ces empreintes à la fosse effacée.",
+        "en": "In this version of the story, Oryn obeys the Admiralty. He only has to close the chest to sever the last link between the prints and the erased trench."
+      },
+      "title": {
+        "fr": "La preuve sous clé",
+        "en": "Evidence under lock and key"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/12-alignmentSwap.txt",
+      "promptSha256": "f8555cee7ce480eca84bd6763fce2c29d8a7e80dbd4afc8ca1a6fa425b92bc2a"
+    },
+    "CG13": {
+      "background": {
+        "location": "Cabine d’essayage du bathyscaphe.",
+        "foreground": "Le sol grillagé renvoie les ombres des bottes et des crochets.",
+        "midground": "Oryn ouvre sa veste entre une banquette et un coffre de voyage.",
+        "background": "D’autres vestes pendent à une tringle et une baleine passe devant le hublot.",
+        "lighting": "Une lampe blanche suspendue distingue la toile violette du cuir de la ceinture."
+      },
+      "nativeSha256": "786fde7dd3038c6558017f8c1f6ee489ce70cc71054528dee9285d009f1225a5",
+      "note": "La planche d’Oryn fournit le corps, les bottes et le casque fermé. La seconde sert uniquement à la veste, avec capuche baissée et sangles lavande. L’onde cyan apparaît sur la manche, le dos est masqué par le réservoir.",
+      "poseBrief": "Oryn se tient de trois quarts, les pieds écartés sur la grille. Un gant tire le revers violet de la veste pour dégager le plastron.",
+      "summary": {
+        "fr": "Il a fallu reprendre chaque sangle pour laisser passer le scaphandre. Oryn ouvre la veste de Sio et vérifie que le disque de son plastron reste dégagé.",
+        "en": "Every strap had to be let out to fit the diving suit. Oryn opens Sio’s jacket to make sure the disc on his chest is clear."
+      },
+      "title": {
+        "fr": "La veste de Sio",
+        "en": "Sio’s jacket"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/13-iconicOutfitSwap.txt",
+      "promptSha256": "fb38229ccf425bd3c3fd4dd0f7086fb387af9f1b9de56ce0c1100b37c55d42a1",
+      "costumeReference": {
+        "sourceEvidenceFile": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "sourceEvidenceSha256": "6d7a5d4347ad855c30b44c5182650be91f9509b99da904603619d4644cee784b",
+        "path": "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+        "sha256": "c40b15203e16a71bb7f74e2a67b9bba56575589c388d4d997218af32fecfcc6a"
+      }
+    },
+    "CG14": {
+      "background": {
+        "location": "Limite effacée du Récif des cartes.",
+        "foreground": "Deux empreintes en creux coupent une mosaïque de rues.",
+        "midground": "Le corail blanc recouvre une genouillère et le bord du casque.",
+        "background": "Des arches encore intactes s’étagent vers une coupole.",
+        "lighting": "Le soleil sous-marin blanchit le sol du côté où les rues s’aplatissent."
+      },
+      "nativeSha256": "3d19564fe0621b7ec7f6afcf3d8d493e7d05d9448deccdb87f5e59f2240bf469",
+      "note": "Le corail pâle remonte le long d’un côté du scaphandre et épargne la grille du casque. Les deux empreintes sont très profondes et apparaissent devant le plongeur. Un seul crochet est visible sur la botte levée.",
+      "poseBrief": "Oryn penche le scaphandre en avant, une botte suspendue et les deux gants ouverts au-dessus de la frontière blanche.",
+      "summary": {
+        "fr": "Le récif se change en carte sous les pieds d’Oryn. Deux empreintes résistent encore au passage du blanc.",
+        "en": "The reef turns into a map under Oryn’s feet. Two footprints still resist the spreading white."
+      },
+      "title": {
+        "fr": "Ce qui reste des pas",
+        "en": "What footsteps leave behind"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/14-zombieVersion.txt",
+      "promptSha256": "c4701eb02a370941d2b7bc4efffa890d9fc0f3cc218f1c04e2a741349462ca87"
+    },
+    "CG15": {
+      "background": {
+        "location": "Quai d’entraînement de l’école de la Neuvième Fosse.",
+        "foreground": "Une corde enroulée et la première marche encadrent les bottes du plongeur.",
+        "midground": "Oryn passe devant un banc garni de trois paires de petites bottes.",
+        "background": "Une raie nage devant les fenêtres allumées du quartier derrière la verrière.",
+        "lighting": "Le bleu du large se mêle au reflet doré des lampes sur le pont lustré."
+      },
+      "nativeSha256": "7f555548443b96e04178a788059e3b48307ac8eb690ce1ab9c329ec095ecc391",
+      "note": "Les reprises ivoire sont bien visibles sur la genouillère. La silhouette est plus tournée vers le spectateur que le profil prévu. Le casque et son tuyau restent lisibles. Le fanion à motif de vague est un ajout décoratif.",
+      "poseBrief": "De trois quarts, le talon arrière levé, Oryn tend une paume vers la première marche d’un escalier d’exercice.",
+      "summary": {
+        "fr": "Trois paires de bottes attendent les nouvelles recrues. Dans la fosse rendue à ses habitants, Oryn enseigne désormais les premiers pas du sauvetage.",
+        "en": "Three pairs of boots await the new recruits. In the trench returned to its people, Oryn now teaches the first steps of rescue work."
+      },
+      "title": {
+        "fr": "La première marche",
+        "en": "The first step"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/oryn-pell/15-futureExperienced.txt",
+      "promptSha256": "c7679203ec077b44aac00b51297ef7c4346f30f6da6ef62488e1beecc93174cf"
+    }
+  }
+}

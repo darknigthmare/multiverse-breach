@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createGlobalBatch, loadCgGenerationHistory, MANIFEST_FILE } from './buildCgGlobalBatch.mjs';
+import { validateCostumeReceipt } from './packageOriginalCg.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -34,6 +35,7 @@ export function selectDeliveries(files, registry) {
     assert.equal(receipt.schemaVersion, 1);
     assert.equal(receipt.canonicalFidelityApproved, false);
     assert(receipt.entries.length && receipt.entries.length === receipt.deliveredNewSlots);
+    validateCostumeReceipt(receipt);
     assert.equal(digest(read(receipt.reviewFile)), receipt.reviewSha256, 'Changed review: ' + file);
     const plan = json(receipt.planFile);
     assert.equal(plan.characterId, receipt.characterId);

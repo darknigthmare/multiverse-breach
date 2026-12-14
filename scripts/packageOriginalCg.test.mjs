@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { CG_GALLERY_CATALOG } from '../src/game/cg/cgRosterCatalog.js';
 import { resolveCgVersions } from '../src/game/cg/cgRevisions.js';
-import { normalizePlan, packageOriginalCg, validateReview } from './packageOriginalCg.mjs';
+import {
+  normalizePlan, packageOriginalCg, validateCostumeReceipt, validateCostumeReference, validateReview
+} from './packageOriginalCg.mjs';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url));
 const json = file => JSON.parse(read(file));
@@ -45,6 +47,77 @@ test('the outfit reference applies only to Korr’s costume and cannot replace i
   assert.throws(() => validateReview(review, plan), /Missing costume source portrait/);
   delete review.slots.CG13.costumeReference;
   assert.throws(() => validateReview(review, plan), /Missing secondary costume reference/);
+});
+
+function costumeFixture(key) {
+  const plan = normalizePlan({ slots: {} }, json('docs/cg/' + key + '-wave14-plan-2026-12-14.json'));
+  const info = plan.slots.find(row => row.slot === 'CG13');
+  const sourceEvidenceFile = info.sourceRefs[1];
+  const owner = json(sourceEvidenceFile);
+  const reference = owner.references.find(row => row.canonicalProjectReference && row.viewed &&
+    ['canonical-original-project-portrait', 'canonical-original-project-sprite-pack'].includes(row.role));
+  const costume = {
+    sourceEvidenceFile, sourceEvidenceSha256: digest(sourceEvidenceFile),
+    path: reference.path.replace(/^public\//, '/'), sha256: reference.sha256
+  };
+  return { plan, info, owner, costume };
+}
+
+test('all eight CG13 plans resolve the specified costume owner, including inspected legacy sprite sheets', () => {
+  const pairs = [
+    ['oryn-pell', 'sio_lume'], ['sio-lume', 'oryn_pell'],
+    ['bramm-treize', 'ysolde_quarz'], ['ysolde-quarz', 'bramm_treize'],
+    ['cael-rhizome', 'eira_solenne'], ['mousse-noeud', 'ixo_9'],
+    ['elise-varenne', 'tomas_grey'], ['tomas-grey', 'elise_varenne']
+  ];
+  for (const [key, donor] of pairs) {
+    const { plan, info, owner, costume } = costumeFixture(key);
+    assert.equal(owner.characterId, donor);
+    assert.notEqual(plan.referenceSha256, costume.sha256);
+    assert.equal(digest('public' + costume.path), costume.sha256);
+    assert.doesNotThrow(() => validateCostumeReference(plan, info, costume));
+    for (const slot of plan.slots.filter(row => row.slot !== 'CG13')) {
+      assert.doesNotThrow(() => validateCostumeReference(plan, slot));
+      assert.throws(() => validateCostumeReference(plan, slot, costume), /Unplanned costume/);
+    }
+  }
+});
+
+test('a costume swap cannot change its owner, bytes, slot, purpose or the subject identity', () => {
+  const { plan, info, costume } = costumeFixture('cael-rhizome');
+  const wrongOwner = costumeFixture('mousse-noeud').costume;
+  assert.throws(() => validateCostumeReference(plan, info), /Missing secondary/);
+  assert.throws(() => validateCostumeReference(plan, info, wrongOwner), /Unplanned costume source/);
+  assert.throws(() => validateCostumeReference(plan, { ...info, slotNumber: 12 }, costume), /CG13 only/);
+  assert.throws(() => validateCostumeReference(plan, info, { ...costume, usedForIdentity: true }), /scope/);
+  assert.throws(() => validateCostumeReference(plan, info, { ...costume, referencePurpose: 'identity' }), /scope/);
+  assert.throws(() => validateCostumeReference(plan, info, { ...costume, sourceEvidenceSha256: '0'.repeat(64) }),
+    /Costume receipt changed/);
+  assert.throws(() => validateCostumeReference(plan, info, { ...costume, sha256: plan.referenceSha256 }),
+    /Missing costume source/);
+  assert.throws(() => validateCostumeReference({ ...plan, characterId: 'eira_solenne' }, info, costume),
+    /different costume owner/);
+  const portrait = costumeFixture('elise-varenne');
+  const historical = portrait.owner.references.find(ref => ref.role === 'previous-atlas-historical-only');
+  assert.throws(() => validateCostumeReference(portrait.plan, portrait.info, {
+    ...portrait.costume, path: historical.path, sha256: historical.sha256
+  }), /Missing costume source/);
+});
+
+test('an altered delivery cannot promote a costume to an identity or attach it to a second scene', () => {
+  const receipt = json(receiptPath('korr-venn'));
+  assert.doesNotThrow(() => validateCostumeReceipt(receipt));
+  const altered = structuredClone(receipt);
+  altered.costumeReferences.CG13.usedForIdentity = true;
+  assert.throws(() => validateCostumeReceipt(altered), /costume-only scope/);
+  const missing = structuredClone(receipt);
+  delete missing.costumeReferences;
+  assert.throws(() => validateCostumeReceipt(missing), /costume-only scope/);
+  const swapped = structuredClone(receipt);
+  swapped.entries[12].referenceReviewFile = swapped.costumeReferences.CG13.sourceEvidenceFile;
+  assert.throws(() => validateCostumeReceipt(swapped));
+  receipt.entries[0].sourceRefs.push(receipt.costumeReferences.CG13.path);
+  assert.throws(() => validateCostumeReceipt(receipt), /Only CG13/);
 });
 
 test('26 authored deliveries have distinct files, exact prompts and one hero-owned gallery slot each', () => {
@@ -120,17 +193,26 @@ test('DLC sprites qualify their own character only and cannot replace costume re
   assert.throws(() => validateReview(review, plan), /Missing inspected project reference/);
 });
 
-test('each new portrait or scene has one independent native PNG and exactly two delivered WebP files', () => {
-  const cases = ['azael-vorn', 'stage-light-mj', 'oryn-pell', 'sio-lume', 'ysolde-quarz',
+test('each Essor and Apogée scene has one independent native PNG and exactly two delivered WebP files', () => {
+  const continuations = ['oryn-pell', 'sio-lume', 'ysolde-quarz',
     'bramm-treize', 'cael-rhizome', 'mousse-noeud', 'elise-varenne', 'tomas-grey'];
+  const cases = [
+    [essor('azael-vorn'), 13], [essor('stage-light-mj'), 14],
+    ...continuations.map(key => [essor(key), 1]),
+    ...continuations.map(key => ['docs/cg/' + key + '-apogee-2026-12-14.json', 14])
+  ];
   const seen = new Set();
-  for (const key of cases) {
-    const receipt = json(essor(key));
+  for (const [file, count] of cases) {
+    const receipt = json(file);
     const review = json(receipt.reviewFile);
     const plan = normalizePlan(review, json(receipt.planFile));
     const slots = validateReview(review, plan);
     const dlc = plan.manifestContext.path.match(/^DLC\/[^/]+/)?.[0];
-    const count = key === 'azael-vorn' ? 13 : key === 'stage-light-mj' ? 14 : 1;
+    if (file.includes('-apogee-')) {
+      assert.equal(review.batch, 'apogee');
+      assert.deepEqual(slots.map(s => s.slotNumber), Array.from({ length: 14 }, (_, i) => i + 2));
+      assert.equal(receipt.costumeReferences.CG13.usedForIdentity, false);
+    }
     assert.equal(slots.length, count);
     assert.equal(receipt.entries.length, count);
     assert.equal(receipt.reviewSha256, digest(receipt.reviewFile));
@@ -156,5 +238,5 @@ test('each new portrait or scene has one independent native PNG and exactly two 
       }
     }
   }
-  assert.equal(seen.size, 35 * 3);
+  assert.equal(seen.size, (35 + 112) * 3);
 });

@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { HEROES_DB } from '../src/game/heroes.js';
 import { buildCgId, buildCgPaths, createCgDefinition } from '../src/game/cg/cgSchema.js';
 import { ROSTER_CG_SLOTS } from './buildCgRosterProductionPlan.mjs';
+import { validateCostumeReceipt } from './packageOriginalCg.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REGISTRY = 'src/game/cg/cgRosterArtwork.generated.json';
@@ -42,6 +43,7 @@ export async function prepareCgRosterDeliveries(receipts) {
   for (const receipt of receipts) {
     assert.equal(receipt.schemaVersion, 1);
     assert.ok(Array.isArray(receipt.entries));
+    validateCostumeReceipt(receipt);
     for (const record of receipt.entries) {
       const entry = Object.fromEntries(Object.entries(record).filter(([field]) => RUNTIME_FIELDS.has(field)));
       assert.doesNotMatch(JSON.stringify(entry), /(?:\/workspace\/|\/tmp\/|\.tmp\/|file:\/\/)/, 'Runtime CG metadata must not expose private evidence paths');

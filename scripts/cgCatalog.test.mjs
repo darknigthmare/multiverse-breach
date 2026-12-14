@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CG_BY_ID, CG_CATALOG, getCgDefinition } from '../src/game/cg/cgCatalog.js';
-import { cgCharacterSeries, cgSearchText, cgSlot, normalizeCgSearch } from '../src/game/cg/cgGallerySelection.js';
+import { cgCharacterSeries, cgGalleryStart, cgSearchText, cgSlot, cgSwipeStep, normalizeCgSearch } from '../src/game/cg/cgGallerySelection.js';
 import {
   CG_PRODUCTION_FILE_BASENAMES,
   buildCgPaths,
@@ -85,6 +85,30 @@ test('CG series follow production slots across families and skip unavailable or 
   assert.equal(cgSlot('genderSwap'), 'CG13');
   assert.equal(cgSlot('futureExperienced'), 'CG15');
   assert.deepEqual(cgCharacterSeries(records, null), []);
+});
+
+test('Journal shortcuts only target current, unlocked gallery media, including non-Canon families', () => {
+  const definition = CG_CATALOG.find(entry => entry.family === 'Nexus');
+  const row = { definition, unlocked: true, media: definition };
+  const baseline = { universe: 'all', availability: 'all', family: 'Canon', preview: null };
+  assert.deepEqual(cgGalleryStart([row], definition.id), {
+    universe: definition.universeKey, availability: 'unlocked', family: 'Nexus', preview: definition.id
+  });
+  assert.deepEqual(cgGalleryStart([row], null), baseline);
+  assert.deepEqual(cgGalleryStart([], definition.id), baseline);
+  assert.deepEqual(cgGalleryStart([{ ...row, unlocked: false }], definition.id), baseline);
+  assert.deepEqual(cgGalleryStart([{ ...row, media: null }], definition.id), baseline);
+});
+
+test('Gallery swipes require horizontal intent from a single touch', () => {
+  const start = { pointerId: 2, clientX: 100, clientY: 100 };
+  const end = (clientX, clientY, pointerId = 2) => ({ pointerId, clientX, clientY });
+  assert.equal(cgSwipeStep(start, end(24, 112)), 1);
+  assert.equal(cgSwipeStep(start, end(161, 89)), -1);
+  assert.equal(cgSwipeStep(start, end(96, 100)), 0);
+  assert.equal(cgSwipeStep(start, end(180, 232)), 0);
+  assert.equal(cgSwipeStep(start, end(12, 106, 3)), 0);
+  assert.equal(cgSwipeStep(null, end(180, 232)), 0);
 });
 
 test('CG search finds both localized titles and slot numbers without indexing private prompt data', () => {

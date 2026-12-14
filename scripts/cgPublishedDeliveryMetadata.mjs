@@ -26,17 +26,24 @@ export const CG_GITHUB_50C_DELIVERY_METADATA_PINS = Object.freeze({
   'docs/cg/roster-production-2026-10-18.md': '02620640bbb136554f8346a686d1174a27508d6630f859d1bb19d1d54446cc9a',
   'src/game/cg/cgRosterArtwork.generated.json': '8d658610dbfb3dac5d28fb3ad095e6d60315479601fc3d25af2752287a8a3492'
 });
-export const CG_PUBLISHED_DELIVERY_METADATA_PINS = Object.freeze({
+export const CG_GITHUB_056_DELIVERY_METADATA_PINS = Object.freeze({
   ...CG_GITHUB_50C_DELIVERY_METADATA_PINS,
   [PLAN]: 'b76f8cf5e2e222b156bb3577d4a92e665823f3287324711da4d19133555134ab',
   'docs/cg/roster-production-2026-10-18.md': '8c61e62a344cca3090f6413018a39edec8114919d65dcdb8057ba24a2591ea4a',
   'src/game/cg/cgRosterArtwork.generated.json': '7c4e8406e2a884974d9b21d564cdb5481f7252dc44b9c9acc62b7e807b95a89c'
 });
+export const CG_PUBLISHED_DELIVERY_METADATA_PINS = Object.freeze({
+  ...CG_GITHUB_056_DELIVERY_METADATA_PINS,
+  [PLAN]: '68b25fe21b2975d78ba5d4964938ef90f63245094ac480c1b2052ec63681d7d0',
+  'docs/cg/roster-production-2026-10-18.md': 'ea98612659d6a5945a3f0c8bf56b986b69a446b0315b4e20cca6d61f08166614',
+  'src/game/cg/cgRosterArtwork.generated.json': '47c124d55279179697e983e2649045ee1649c7f21c0b953b8e20711227d9bed2'
+});
 const publications = [
   { pins: CG_GITHUB_2333_DELIVERY_METADATA_PINS, roster: 1353 },
   { pins: CG_GITHUB_4BB_DELIVERY_METADATA_PINS, roster: 1696 },
   { pins: CG_GITHUB_50C_DELIVERY_METADATA_PINS, roster: 1722 },
-  { pins: CG_PUBLISHED_DELIVERY_METADATA_PINS, roster: 1757 }
+  { pins: CG_GITHUB_056_DELIVERY_METADATA_PINS, roster: 1757 },
+  { pins: CG_PUBLISHED_DELIVERY_METADATA_PINS, roster: 1869 }
 ];
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const exact = (actual, expected, label) => {

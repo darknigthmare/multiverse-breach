@@ -96,17 +96,73 @@ export function normalizePlan(review, plan) {
   };
 }
 
-function validateCostume(info, costume, documentedSources) {
-  const others = (info.sourceRefs || []).filter(ref => !documentedSources.has(ref));
-  if (!others.length) return assert(!costume, 'Unplanned costume reference');
-  assert(info.type === 'iconicOutfitSwap' && costume, 'Missing secondary costume reference');
-  assert.deepEqual(others, [costume.sourceEvidenceFile]);
+export function validateCostumeReference(plan, info, costume, historyFile) {
+  const documented = new Set([plan.sourceEvidenceFile, historyFile, plan.manifestContext?.path]);
+  const others = (info.sourceRefs || []).filter(ref => !documented.has(ref));
+  if (info.type !== 'iconicOutfitSwap') {
+    assert(!costume && !others.length, 'Unplanned costume reference');
+    return;
+  }
+  assert(info.slot === 'CG13' && info.slotNumber === 13, 'Costume references belong to CG13 only');
+  assert(costume && others.length === 1, 'Missing secondary costume reference');
+  assert.deepEqual(Object.keys(costume).sort(), ['path', 'sha256', 'sourceEvidenceFile', 'sourceEvidenceSha256'],
+    'A costume cannot declare identity or override its reference scope');
+  assert.equal(info.sourceRefs[0], plan.sourceEvidenceFile, 'The subject must remain the first identity reference');
+  assert.deepEqual(others, [costume.sourceEvidenceFile], 'Unplanned costume source');
   const bytes = evidence(costume.sourceEvidenceFile);
-  assert.equal(digest(bytes), costume.sourceEvidenceSha256);
-  assert(JSON.parse(bytes).references.some(ref => ref.viewed && ref.canonicalProjectReference &&
-    ref.role === 'canonical-original-project-portrait' && ref.path === costume.path &&
-    ref.sha256 === costume.sha256), 'Missing costume source portrait');
-  assert.equal(digest(picture('public' + costume.path)), costume.sha256);
+  assert.equal(digest(bytes), costume.sourceEvidenceSha256, 'Costume receipt changed');
+  const donor = JSON.parse(bytes);
+  assert(donor.characterId && donor.characterId !== plan.characterId, 'Expected a different costume owner');
+  if (donor.heroId) assert.equal(donor.heroId, donor.characterId);
+  const sprite = ('public' + costume.path).startsWith(spriteRoot + '/');
+  const role = sprite ? 'canonical-original-project-sprite-pack' : 'canonical-original-project-portrait';
+  const ref = donor.references.find(row => row.role === role && row.canonicalProjectReference === true &&
+    !row.excluded && !row.excludedFromGeneration &&
+    row.viewed === true && row.sha256 === costume.sha256 &&
+    (row.path === costume.path || row.path === 'public' + costume.path));
+  assert(ref, 'Missing costume source portrait or sprite sheet');
+  // Early DLC sheets recorded inspection dates and a byte-identical atlas
+  // fingerprint, before individual "inspected" and "referencePurpose" fields.
+  const legacySheet = sprite && donor.sourceKind === 'original-project-canon' &&
+    ref.inspected == null && ref.referencePurpose == null && ref.viewedAt &&
+    donor.retainedSourceCopy?.byteIdenticalToSelectedAtlas === true &&
+    donor.retainedSourceCopy.sha256 === costume.sha256;
+  assert(legacySheet || (ref.inspected === true && ref.referencePurpose === 'identity' &&
+    ref.sourceScope === 'original-project-canon'), 'Expected an inspected original costume owner');
+  assert.notEqual(costume.sha256, plan.referenceSha256, 'A costume cannot replace the subject');
+  assert.equal(digest(picture('public' + costume.path)), costume.sha256, 'Costume image changed');
+}
+
+// Recheck the serialized receipt at both import boundaries. The gallery keeps
+// the subject's original identity and only CG13 can cite the borrowed outfit.
+export function validateCostumeReceipt(receipt) {
+  const swaps = receipt.entries.filter(entry =>
+    entry.type === 'iconicOutfitSwap' && entry.rightsClass === 'project-original');
+  // Legacy deliveries and fan-art collaborations use separate evidence formats.
+  if (!receipt.costumeReferences && (!swaps.length || !receipt.reviewFile)) return;
+  assert.equal(swaps.length, 1, 'A costume receipt needs exactly one original outfit swap');
+  const [swap] = swaps;
+  assert.equal(swap.slotNumber, 13);
+  const reviewBytes = evidence(receipt.reviewFile);
+  assert.equal(digest(reviewBytes), receipt.reviewSha256, 'Costume review changed');
+  const review = JSON.parse(reviewBytes);
+  assert.equal(review.planFile, receipt.planFile);
+  const plan = normalizePlan(review, JSON.parse(evidence(receipt.planFile)));
+  validateReview(review, plan);
+  const costume = review.slots.CG13?.costumeReference;
+  assert(costume, 'Missing reviewed costume reference');
+  assert.deepEqual(receipt.costumeReferences, { CG13: { ...costume, usedForIdentity: false } },
+    'The receipt must preserve the reviewed costume-only scope');
+  assert.equal(receipt.characterId, plan.characterId);
+  assert.equal(receipt.sourceSha256, plan.referenceSha256);
+  for (const entry of receipt.entries) {
+    assert.equal(entry.characterId, plan.characterId);
+    assert.equal(entry.referenceReviewFile, plan.sourceEvidenceFile);
+    assert.deepEqual(entry.sourceRefs.slice(0, 2), [plan.sourceEvidenceFile, plan.referencePath.slice(6)]);
+    const borrowed = entry.sourceRefs.filter(ref => ref === costume.sourceEvidenceFile || ref === costume.path);
+    assert.deepEqual(borrowed, entry === swap ? [costume.sourceEvidenceFile, costume.path] : [],
+      'Only CG13 can cite the borrowed costume');
+  }
 }
 
 export function validateReview(review, plan) {
@@ -142,16 +198,15 @@ export function validateReview(review, plan) {
     history = JSON.parse(data);
     assert.equal(history.characterId, plan.characterId);
   }
-  const documented = new Set([plan.sourceEvidenceFile, review.historicalReceipt?.path]);
   const manifest = plan.manifestContext;
   if (manifest) {
     const origin = manifest.path.startsWith('DLC/') ? 'DLC' : 'src/game';
     assert.equal(digest(readFileSync(local(manifest.path, origin))), manifest.sha256, 'Manifest changed');
-    documented.add(manifest.path);
   }
   const slots = Object.keys(review.slots).sort();
   assert(slots.length, 'Empty review');
   const used = new Set([plan.referenceSha256]);
+  if (review.slots.CG13?.costumeReference) used.add(review.slots.CG13.costumeReference.sha256);
   return slots.map(slot => {
     assert.match(slot, /^CG(0[1-9]|1[0-5])$/);
     const info = plan.slots.find(s => s.slot === slot);
@@ -165,7 +220,7 @@ export function validateReview(review, plan) {
       assert(history.unattemptedSlots?.some(previous => previous.slot === slot && previous.type === info.type),
         'Historical receipt does not document this pending slot');
     }
-    validateCostume(info, costumeReference, documented);
+    validateCostumeReference(plan, info, costumeReference, review.historicalReceipt?.path);
     for (const key of ['location', 'foreground', 'midground', 'background', 'lighting']) {
       assert((background?.[key] || info.background?.[key])?.length > 15, slot + ' needs ' + key);
     }

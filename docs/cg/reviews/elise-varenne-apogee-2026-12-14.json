@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "batch": "apogee",
+  "planFile": "docs/cg/elise-varenne-wave14-plan-2026-12-14.json",
+  "universeName": "Aevum Fracture",
+  "slots": {
+    "CG02": {
+      "background": {
+        "background": "La lucarne et les baies hautes laissent entrevoir deux quartiers distincts de la ville.",
+        "foreground": "La pointe bleue et l’ombre du tissu se découpent sur le bois gris du présentoir.",
+        "lighting": "Un rai de lumière cyan descend de la lucarne et deux lanternes réchauffent le bois.",
+        "location": "Vestiaire de l’agence de la République de Lume.",
+        "midground": "Deux bancs bordent des rangées de patères en laiton vides."
+      },
+      "nativeSha256": "2ec50d819ac45e70e8129085fed301a51ea448be29066b1c47d4bf44269d5a00",
+      "note": "Le bleu nuit et les plis superposés reprennent le foulard du portrait. La maille et le fin liseré cyan sont interprétés à cette échelle, sans personnage ni insigne sur le tissu.",
+      "poseBrief": "Le foulard est enroulé sur un présentoir bas, ses plis disposés en diagonale et la pointe dirigée vers le bord du plateau.",
+      "summary": {
+        "en": "At shift change, the light of Lume reaches the tip of Élise’s scarf. In a few minutes the cloakroom will be full.",
+        "fr": "À l’heure de la relève, la lumière de Lume atteint la pointe du foulard d’Élise. Il reste quelques minutes avant que le vestiaire se remplisse."
+      },
+      "title": {
+        "en": "The Scarf at Shift Change",
+        "fr": "Le foulard de la relève"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/02-weaponSolo.txt",
+      "promptSha256": "cb7851619beb04ff6a2e4510d0112c4a73d31fc3b01c68e510318ede2cd61a22"
+    },
+    "CG03": {
+      "background": {
+        "background": "Un viaduc ferroviaire traverse le ciel sous les flèches noires et le grand dôme bleu.",
+        "foreground": "Des joints cyan découpent les pavés mouillés où se reflètent les lampes.",
+        "lighting": "Les fenêtres d’ambre et le halo bleu des hauteurs se répondent dans les brumes.",
+        "location": "Grand escalier de la Capitale aux Quatre Minuits.",
+        "midground": "Une cascade de jardin descend face au dôme de cuivre, de part et d’autre de la fontaine."
+      },
+      "nativeSha256": "062d41936519e94321db7eac6a9c763f36cb19a9746ee00f211baea87bf0f29d",
+      "note": "La place est vide et les quatre architectures ressortent par plans. Les joints convergent vers une fontaine centrale plutôt que vers quatre points distincts.",
+      "poseBrief": "Depuis le bas des marches, la perspective du dallage conduit à une fontaine entre la rotonde et les jardins en terrasse.",
+      "summary": {
+        "en": "At midnight in Lume, the square empties and the four capitals meet. One last train crosses above the fountain.",
+        "fr": "Quand minuit sonne à Lume, la place se vide et les quatre capitales se rejoignent. Un dernier train passe au-dessus de la fontaine."
+      },
+      "title": {
+        "en": "Below the Four Cities",
+        "fr": "Au pied des quatre villes"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/03-decorSolo.txt",
+      "promptSha256": "7f1ffba3e9771f184130060c4bd9c304b67ff221161e98b46e09ea2e52f80aa1"
+    },
+    "CG04": {
+      "background": {
+        "background": "Des travées de rayonnages et des passerelles en plein cintre encadrent un dôme bleu.",
+        "foreground": "Une vue sépia de la rivière repose près de petits livres et d’une sphère de laiton.",
+        "lighting": "Un rayon oblique traverse la poussière et dore le bord du pupitre ainsi que les feuillets.",
+        "location": "Archives du Ministère de l’Histoire Correcte à Lume.",
+        "midground": "Trois images de ponts se chevauchent dans un dossier bleu à côté des tiroirs ouverts."
+      },
+      "nativeSha256": "50f8440827fb159b9222375401bc07fa66e2d083772904428ef26f53f803d7bf",
+      "note": "Le carré court, le manteau à liseré cyan et les deux bottes lacées restent identifiables. Les trois ponts et la vue sans pont se distinguent bien, malgré les deux viaducs de pierre assez proches.",
+      "poseBrief": "Élise se penche sur le pupitre, retient de la main gauche la chemise aux trois ponts et désigne de l’index droit la rivière sans pont.",
+      "summary": {
+        "en": "The Lume archives show three versions of the same bridge. Élise has kept the fourth picture to herself, the one where you have to cross by boat.",
+        "fr": "Les archives de Lume donnent trois visages au même pont. Élise a gardé pour elle la quatrième vue, celle où il faut traverser en barque."
+      },
+      "title": {
+        "en": "The Empty Riverbank",
+        "fr": "La rive vide"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/04-coherentScene.txt",
+      "promptSha256": "117f19091842d4b5b5638d39baad0752771bdb02958b2f0faf840e3c2efd7ee7"
+    },
+    "CG05": {
+      "background": {
+        "background": "Le dôme de la capitale domine les arches noires d’une ville aux cheminées étroites.",
+        "foreground": "Les marches de marbre blanc s’interrompent devant des degrés métalliques ajourés.",
+        "lighting": "La porte passe du cyan à l’orange, séparant les deux pans de la ville et la silhouette en mouvement.",
+        "location": "Escalier diplomatique de Lume dans l’épreuve du Nexus.",
+        "midground": "Un rectangle de lumière encadre la foulée entre les colonnades fleuries et les passerelles."
+      },
+      "nativeSha256": "051b006e5750ea25ff777c649769b9a8a076c6c36a8b0e43392bf6692c5e79c4",
+      "note": "Le bras gauche tendu, le pied droit au contact du marbre et le liseré du manteau forment une diagonale nette. Un motif doré apparaît sur la tenture à gauche.",
+      "poseBrief": "Élise prend appui sur le pied droit, lève le genou gauche et écarte les bras en franchissant le seuil lumineux.",
+      "summary": {
+        "en": "In the Nexus trial, a single staircase connects two eras. Élise springs from the palace marble toward the walkways of the industrial district.",
+        "fr": "Dans l’épreuve du Nexus, un seul escalier dessert deux époques. Élise quitte le marbre du palais pour rejoindre les passerelles du quartier industriel."
+      },
+      "title": {
+        "en": "A Step Between Centuries",
+        "fr": "La marche entre les siècles"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/05-actionScene.txt",
+      "promptSha256": "03c5a32208c8099a108f6e5a83f76627a2a0db51b894fc596347ff1e1b654708"
+    },
+    "CG06": {
+      "background": {
+        "background": "Un passage voûté ouvre sur le dôme bleu et les collines de la capitale.",
+        "foreground": "Deux ombres de train se croisent sur les dalles quadrillées de bleu.",
+        "lighting": "La verrière bleutée contraste avec les lampes dorées du quai et de la voiture.",
+        "location": "Quai d’arrivée sous la verrière de la gare de Lume.",
+        "midground": "Le wagon éclairé laisse entrevoir une banquette rouge et la vapeur glisse au ras du quai."
+      },
+      "nativeSha256": "bf5af1161315b44ba0070df980fdb193e8d236a8eb0674aa281ac0c9343c8a81",
+      "note": "Les appuis sur le quai et le marchepied sont distincts, tout comme les deux silhouettes de roues au sol. Le foulard s’allonge davantage dans le courant d’air que sur le portrait.",
+      "poseBrief": "Élise pose le pied droit sur le quai et tient le montant de la main gauche, la tête tournée vers les lampes de la sortie.",
+      "summary": {
+        "en": "Élise steps off the train and sees two locomotive shadows cross beneath her boot. The station remembers another departure too.",
+        "fr": "Élise descend du train et voit deux ombres de locomotive se croiser sous sa botte. La gare se souvient elle aussi d’un autre départ."
+      },
+      "title": {
+        "en": "The Platform with Two Shadows",
+        "fr": "Le quai aux deux ombres"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/06-introPose.txt",
+      "promptSha256": "9426c9150560641bba5971f9968d0bf70a58dcef291f9e42017b75f67b038253"
+    },
+    "CG07": {
+      "background": {
+        "background": "Quatre alvéoles montrent une cité à dôme, un jardin, des tours violettes et un quartier industriel.",
+        "foreground": "Une étoile inscrite dans le dallage circulaire sépare les deux bottes.",
+        "lighting": "Le bleu, l’or, le violet et l’orange se reflètent sur le sol sous une colonne de lumière centrale.",
+        "location": "Salle d’archivage du Moteur de l’Histoire Unique.",
+        "midground": "Un escalier monte vers des anneaux de laiton entre des pupitres et des rayonnages."
+      },
+      "nativeSha256": "f514e0aaca3e69449f70eaaa61add809e6704153da64225de4c5de6fb3616ba0",
+      "note": "Les quatre quartiers apparaissent côte à côte et la pose laisse les deux mains dégagées. Un seul éclat domine sur la boucle argentée, tandis que les quatre couleurs se lisent dans les reflets au sol.",
+      "poseBrief": "Debout au milieu d’un cercle doré, Élise relâche les mains et lève le visage vers les quartiers qui s’éclairent au-dessus d’elle.",
+      "summary": {
+        "en": "At last the fourth alcove lights up. For the first time, Élise can show others all four cities she carries in her memory.",
+        "fr": "La quatrième alvéole se rallume enfin. Pour la première fois, Élise peut montrer à d’autres les quatre villes qu’elle porte en mémoire."
+      },
+      "title": {
+        "en": "The Fourth Light",
+        "fr": "La quatrième lumière"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/07-victoryPose.txt",
+      "promptSha256": "c7fa08af185cbc16ab3d631505de93a79d0b1d1053f23d7a9fb31502c148d33c"
+    },
+    "CG08": {
+      "background": {
+        "background": "Des dizaines de lanternes alignées s’estompent dans la brume au pied du grand dôme.",
+        "foreground": "Les dalles aux bords brisés s’interrompent au-dessus des toits et des fenêtres d’un quartier plus bas.",
+        "lighting": "Le jour orangé du vestibule souligne les cheveux et la joue, au-dessus des pavés bleus.",
+        "location": "Enfilade de portes dans une rue de Lume qui se dérobe.",
+        "midground": "Une porte ouverte éclaire l’alcôve et un filet cyan traverse les joints de brique."
+      },
+      "nativeSha256": "8815c280f34c7bbbf8b521ab8afff01166b1f150fa784e5e16515558a5524169",
+      "note": "La main gantée, l’enveloppe et les bottes jointes restent dégagées. La perte de la rue se lit surtout dans la rupture du sol, tandis que la porte voisine reste ouverte.",
+      "poseBrief": "Blottie dans un renfoncement, Élise ramène les genoux contre elle, serre l’enveloppe sous un revers et regarde vers l’entrée voisine.",
+      "summary": {
+        "en": "The street vanishes before Élise can deliver her letter. Crouched at the edge of the void, she holds the envelope close to her heart.",
+        "fr": "La rue disparaît avant qu’Élise ait pu remettre sa lettre. Accroupie au bord du vide, elle serre l’enveloppe contre son cœur."
+      },
+      "title": {
+        "en": "No Such Address",
+        "fr": "Sans adresse"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/08-defeatPose.txt",
+      "promptSha256": "66375479598cb0b3815ba496a231d0e853778d3611a4f2dc6dff38ea79720eac"
+    },
+    "CG09": {
+      "background": {
+        "background": "Une longue jetée de bois avance dans la mer sous les arches de la capitale.",
+        "foreground": "De petits rochers couverts d’algues et des fleurs mauves entourent une flaque transparente.",
+        "lighting": "Le soleil traverse les nuages et dessine des points blancs sur les vagues et les coquilles.",
+        "location": "Plage de sable clair en contrebas de Lume.",
+        "midground": "Quelques rubans d’algues serpentent entre les flaques et les cabines bleues."
+      },
+      "nativeSha256": "e5fc7a6181523cfb75ddf0a4471a47ab1ff1a1a6768bd0520082e083a755384b",
+      "note": "Le carré au vent, les gants et les revers cyan identifient Élise en tenue de plage. Trois lignes d’algues se suivent nettement, la quatrième du brief est difficile à isoler.",
+      "poseBrief": "Assise de côté sur une serviette rayée, Élise plie un genou et compare en souriant les deux coquillages levés devant son visage.",
+      "summary": {
+        "en": "Every tide pool on the beach at Lume holds a different reflection of the pier. Élise is torn between a fan shell and a spiral shell for a keepsake.",
+        "fr": "Sur la plage de Lume, chaque flaque reflète la jetée à sa manière. Élise hésite entre une coquille en éventail et une spirale pour garder un souvenir de cette marée."
+      },
+      "title": {
+        "en": "Tide Pool Treasures",
+        "fr": "Les souvenirs de marée"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/09-beachFamily.txt",
+      "promptSha256": "51cdb0c929c2774798bf7d72db3359ac73059fd046d1ea9c76a34530c96039bf"
+    },
+    "CG10": {
+      "background": {
+        "background": "Un train passe au-dessus des nuages devant le dôme et les aqueducs.",
+        "foreground": "Des fauteuils bleus bordent les tables rondes et les bottes se détachent sur les carreaux.",
+        "lighting": "Le soleil traverse la vapeur des tasses et dépose de longues bandes dorées au sol.",
+        "location": "Salon de thé de la gare suspendue de Lume.",
+        "midground": "Une verrière à losanges derrière les tasses domine les petites lampes et les grappes de fleurs."
+      },
+      "nativeSha256": "dedd9de8770201df8a8d772f4c97963071d1dec18d17f62b575489e64f1ce2f3",
+      "note": "Le visage et les gants restent reconnaissables sous cette tenue de service. Les quatre tasses portent des motifs différents, réparties sur un plateau à deux niveaux.",
+      "poseBrief": "Élise avance entre les guéridons, la tête tournée vers la salle, les deux mains sous les bords d’un plateau à quatre tasses.",
+      "summary": {
+        "en": "At the station tearoom, every district has its own cup. Élise has learned to carry all four without spilling a drop.",
+        "fr": "Dans le salon de la gare, chaque quartier a sa tasse. Élise a appris à les porter toutes les quatre sans renverser une goutte."
+      },
+      "title": {
+        "en": "Tea for Four",
+        "fr": "Un thé pour quatre"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/10-maidService.txt",
+      "promptSha256": "76680abef53c91b9237786811916e6ed310932d68b0a5e13917e8b7bbfb48f31"
+    },
+    "CG11": {
+      "background": {
+        "background": "La rive opposée monte vers le dôme illuminé au-delà du pont et des chaînes du quai.",
+        "foreground": "Des feuilles jaunes traînent sur les pavés secs aux pieds d’Élise.",
+        "lighting": "La lumière chaude de la boutique détache le parapluie du ciel bleu nuit.",
+        "location": "Quai de Lume devant la vitrine d’un marchand.",
+        "midground": "Sous un store rayé, un petit nuage carré arrose le reflet de la toile bleue."
+      },
+      "nativeSha256": "c96cbc3b7184aec8b2d54735d33ab3fd93e678887b8e71fbd36cf6b42c462c8c",
+      "note": "La toile retournée et son reflet sous un unique nuage se lisent d’un coup d’œil. Le foulard est allongé et les traits du visage plus expressifs que sur le portrait.",
+      "poseBrief": "Campée sur ses deux jambes, Élise se penche en arrière et retient des deux mains le parapluie retourné, un œil fermé.",
+      "summary": {
+        "en": "Élise wrestles with a gust of wind on a perfectly dry quay. In the shop window, her umbrella is already soaked.",
+        "fr": "Élise lutte contre une bourrasque sur un quai parfaitement sec. Dans la vitrine du marchand, son parapluie a déjà pris l’eau."
+      },
+      "title": {
+        "en": "Rain in the Window",
+        "fr": "Pluie en vitrine"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/11-goofy.txt",
+      "promptSha256": "2633627cdb70ce93b3e71d9fa4aebeba0287df8a21012b0a77b65c577a2cbdbb"
+    },
+    "CG12": {
+      "background": {
+        "background": "Les rangées de casiers font face à une baie voûtée qui donne sur le dôme.",
+        "foreground": "Un sablier et une sphère en laiton encadrent un plan marqué de trois rectangles pâles.",
+        "lighting": "La clarté dorée des cartes fait ressortir le bleu nuit du mobilier et du manteau.",
+        "location": "Bureau du Ministre d’Hier, dans une autre histoire de Lume.",
+        "midground": "Un tiroir ouvert contient trois cartes d’où s’échappent de petits éclats dorés."
+      },
+      "nativeSha256": "8232ea8103207f42d49c4af659a4fecca70925fb8dcd46c4b5a8764b13dbbff2",
+      "note": "Les trois empreintes du plan et les trois cartes lumineuses se comptent sans ambiguïté. Le col monte plus haut dans cette pose et les deux bottes se distinguent sur le pavage.",
+      "poseBrief": "Élise se retourne par-dessus son col, une main au bord du tiroir et l’autre levée avec l’unique vue intacte de Lume.",
+      "summary": {
+        "en": "What if Élise agreed to choose a single capital for the Ministry? Three cities would fade as she held the last one between her fingers.",
+        "fr": "Et si Élise acceptait de choisir une seule capitale pour le Ministère ? Trois villes s’effaceraient tandis qu’elle tiendrait la dernière au bout de ses doigts."
+      },
+      "title": {
+        "en": "The Ministry’s Choice",
+        "fr": "Le choix du Ministère"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/12-alignmentSwap.txt",
+      "promptSha256": "db640b2c0f895ffcfb7c4673a9f21164988027bad25be0f529df4a7cd3a1cc4a"
+    },
+    "CG13": {
+      "background": {
+        "background": "Une grue se dresse devant les viaducs qui relient les quartiers suspendus dans les nuages.",
+        "foreground": "Le bord d’un tapis et une banquette rouge encadrent les bottes sur le sol luisant.",
+        "lighting": "Le soleil entre par l’ouverture et fait ressortir les rivets et la doublure orange.",
+        "location": "Cabine d’essayage du Commonwealth du Ciel dans une hypothèse d’échange de tenue.",
+        "midground": "Des rideaux relevés et un portant de vêtements ouvrent sur des blocs en attente et des échafaudages."
+      },
+      "nativeSha256": "4972e28b9affe7238898e180d4fd11c1f86b0acbd0ef05c935e274216350712f",
+      "note": "La silhouette, le carré violet et les bottes d’Élise restent distincts du manteau, du foulard et des épaulières de Tomas. La pose est plus frontale que prévu et la doublure présente des bandes géométriques au bas des pans.",
+      "poseBrief": "Élise garde les jambes décalées et les mains éloignées du corps, la tête tournée vers le portant, tandis que le manteau s’ouvre au vent.",
+      "summary": {
+        "en": "What if Élise borrowed Tomas’s work clothes? One gust through the changing booth would show the whole square the bright orange lining of his coat.",
+        "fr": "Et si Élise empruntait la tenue de chantier de Tomas ? Une bourrasque dans la cabine suffirait à révéler sa doublure orange à toute la place."
+      },
+      "title": {
+        "en": "The Orange Lining",
+        "fr": "La doublure orange"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/13-iconicOutfitSwap.txt",
+      "promptSha256": "30a898a56b2868118f7b1fd6cce10a0c5f6680013ecba9d83f888b373375d0ff",
+      "costumeReference": {
+        "sourceEvidenceFile": "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json",
+        "sourceEvidenceSha256": "6ee77a62a9ed09cd4895dc3705079510b096352be312f225bdfb0e7eb817f4e9",
+        "path": "/images/oc-worlds/v2/aevum_fracture/heroes/tomas_grey.png",
+        "sha256": "2c6deedd4a1011502969699e22b2c670a2a05d40b465d0c0fb9464458fb2edc5"
+      }
+    },
+    "CG14": {
+      "background": {
+        "background": "Les escaliers desservent des rangées de portes identiques sous de grandes arches ouvertes sur la ville.",
+        "foreground": "Le sol noir renvoie la lueur des carreaux qui figent les pans du manteau.",
+        "lighting": "Les lampes d’ambre se répètent au-dessus des coursives et les carrés cyan éclairent le tissu.",
+        "location": "Palier du Ministère pris dans une boucle du Moteur.",
+        "midground": "Une porte de bois à poignée ronde et un pilier de pierre bordent le palier."
+      },
+      "nativeSha256": "757efd7adddb0eb3cab8ff567b76685cb4f1959aa79fd21c49fa7c8e408c06d0",
+      "note": "Les petits carreaux cyan se limitent au bas du vêtement et le visage reste entier. L’ombre du gant est visible sur la porte voisine, sans se répéter clairement sur les portes du fond.",
+      "poseBrief": "Élise s’immobilise jambes écartées, une paume suspendue au-dessus de la poignée et le bras opposé légèrement en arrière.",
+      "summary": {
+        "en": "What if the Engine trapped Élise in the second before a door opens? Her shadow would touch the wood before her fingers reached the handle.",
+        "fr": "Et si le Moteur condamnait Élise à revivre la seconde qui précède l’ouverture d’une porte ? Son ombre toucherait le bois avant que ses doigts n’atteignent la poignée."
+      },
+      "title": {
+        "en": "The Next Door",
+        "fr": "La porte suivante"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/14-zombieVersion.txt",
+      "promptSha256": "58a003b5978c1668b90ce2ea0006b23b9e8e6ee42d94800dd19584ffd0ef307f"
+    },
+    "CG15": {
+      "background": {
+        "background": "Une baie monumentale donne sur les anciens quartiers et le dôme de la ville.",
+        "foreground": "Un cercle doré orne les carreaux sur lesquels se projette l’ombre d’Élise.",
+        "lighting": "Le soleil traverse les grands vitrages et projette leur dessin sur le sol.",
+        "location": "Bibliothèque publique de Lume dans un avenir possible.",
+        "midground": "Des chaises bleues et des piles de livres bordent l’allée sous les galeries fleuries."
+      },
+      "nativeSha256": "cb1e7e8cd8ede4fc7446393924fe46c2ba412300626ade4ec5de1a9ae4c0bb7f",
+      "note": "Une mèche argentée tranche sur le carré violet, tandis que les bottes lacées et le manteau restent proches du portrait. Les dossiers superposés ne permettent pas de confirmer quatre épaisseurs identiques.",
+      "poseBrief": "Élise traverse la salle de profil, le talon arrière levé et plusieurs dossiers clairs calés sous le bras droit.",
+      "summary": {
+        "en": "One day, readers might find all four histories of Lume in the same room. Élise would bring her files at opening time, just as the sunlight reaches the tables.",
+        "fr": "Un jour, les quatre histoires de Lume pourraient se lire dans la même salle. Élise apporterait ses dossiers dès l’ouverture, à l’heure où le soleil touche les tables."
+      },
+      "title": {
+        "en": "The Open Library",
+        "fr": "La bibliothèque ouverte"
+      },
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/elise-varenne/15-futureExperienced.txt",
+      "promptSha256": "981fd35a84090a135075b66e295f7d4f11334159af8e2d4ef5e9a22262600802"
+    }
+  }
+}

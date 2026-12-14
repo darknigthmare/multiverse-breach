@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "batch": "apogee",
+  "planFile": "docs/cg/ysolde-quarz-wave14-plan-2026-12-14.json",
+  "universeName": "Méridien Creux",
+  "slots": {
+    "CG02": {
+      "title": {
+        "fr": "La suture chronale",
+        "en": "The Chronal Stitch"
+      },
+      "summary": {
+        "fr": "Sur l’établi d’Ysolde, le fil forme une dernière boucle. L’heure recousue tiendra si la boucle garde son éclat jusqu’à midi.",
+        "en": "On Ysolde’s workbench, the thread curls into one last loop. The mended hour will hold if the loop keeps its glow until noon."
+      },
+      "background": {
+        "location": "L’établi de l’horlogère près du marché du Méridien.",
+        "foreground": "Une coupelle fleurie côtoie des pinces et un livre orné de laiton.",
+        "midground": "Deux supports sur un socle de bois maintiennent l’outil de verre et sa pointe fine.",
+        "background": "Derrière le verre dépoli, les auvents rayés du marché se découpent en silhouettes douces.",
+        "lighting": "Le soleil de la fenêtre trace des bandes obliques sur le bois et le métal."
+      },
+      "poseBrief": "Une seule aiguille repose en diagonale sur deux appuis. Le fil cyan forme une boucle libre à droite de la pointe.",
+      "note": "L’objet principal est entier et séparé des autres outils. Son manche de verre est plus massif que sur le sprite et la fenêtre laisse deviner de petites silhouettes.",
+      "nativeSha256": "a128b4efcce1c973daa612e7df7a068c45a9f8462f192b9ca4b2ec54e6e24b72",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/02-weaponSolo.txt",
+      "promptSha256": "08e99b026a831f51fd1c8ee81f783c4ed8b79620a5fa5aa55a78319bf0341903"
+    },
+    "CG03": {
+      "title": {
+        "fr": "Les lignes de tri du Palais",
+        "en": "The Palace Sorting Lines"
+      },
+      "summary": {
+        "fr": "Les trois lignes du Palais transportent des souffles en bocal. À chaque passage du balancier, un autre parcours se dessine au-dessus du vide.",
+        "en": "The Palace’s three rails carry breath sealed in jars. Each swing of the pendulum traces another route across the void."
+      },
+      "background": {
+        "location": "La salle de tri du Palais de l’Échéance, au-dessus du puits central.",
+        "foreground": "La balustrade fleurie borde un premier bocal de verre turquoise.",
+        "midground": "Trois rails courbes franchissent le puits sur des piles étroites.",
+        "background": "Trois sas lumineux s’ouvrent sous le balancier, à côté d’une ville suspendue.",
+        "lighting": "Des pendentifs ambrés éclairent la voûte et le jour entre par une grande arcade."
+      },
+      "poseBrief": "Vue plongeante déserte. Les trois lignes séparent leurs trajectoires autour du puits avant de rejoindre les sas.",
+      "note": "Les trois voies restent distinctes jusqu’aux portes. Les signes ambre des contrats prennent ici la forme de cristaux suspendus, sans inscription.",
+      "nativeSha256": "d54452809d06e3dc47374ab3686a6d38dcab2108a72137eec7da771818e90eaa",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/03-decorSolo.txt",
+      "promptSha256": "259f0cbe3d834822e1628d1f927aeca847a77ee05b5b65dd4a1a01dfd3e7ffa1"
+    },
+    "CG04": {
+      "title": {
+        "fr": "Douze secondes pour défaire le contrat",
+        "en": "Twelve Seconds to Undo the Contract"
+      },
+      "summary": {
+        "fr": "Ysolde soulève le fil bleu du patient et glisse son aiguille sous le lien d’ambre. Dans douze secondes, les volets du Palais se refermeront.",
+        "en": "Ysolde lifts the patient’s blue thread and slips her needle beneath the amber bond. In twelve seconds the Palace shutters will close."
+      },
+      "background": {
+        "location": "Une niche de triage du Palais de l’Échéance, côté terrasse.",
+        "foreground": "Des pétales jonchent les dalles réfléchissantes entre deux massifs fleuris.",
+        "midground": "Les volets ouverts encadrent un bocal vitré cerclé de laiton.",
+        "background": "Des passerelles voûtées relient les horloges des tours jumelles.",
+        "lighting": "Une lampe dorée éclaire la niche tandis que le bleu des fils traverse le verre."
+      },
+      "poseBrief": "Penchée au-dessus de la niche, Ysolde tient le fil de deux doigts au-dessus de la pointe de son aiguille.",
+      "note": "Le monocle, le chignon et le cylindre dorsal restent lisibles de profil. Les fils se distinguent à la main et se superposent en partie dans le verre.",
+      "nativeSha256": "09e422850162353cd0806122f2d6f1837e526eb03757190327399d5aa04ae5ce",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/04-coherentScene.txt",
+      "promptSha256": "5b075555fba6b72dc6b4337f9ccde0ffc25b664ae9fe79d985053674286490b8"
+    },
+    "CG05": {
+      "title": {
+        "fr": "Pause locale",
+        "en": "A Moment on Hold"
+      },
+      "summary": {
+        "fr": "Ysolde retient la roue du monte-charge. Le vent du Nexus continue de gonfler sa blouse et la passerelle reste ouverte.",
+        "en": "Ysolde holds the lift wheel still. The Nexus wind keeps billowing through her coat and the walkway stays open."
+      },
+      "background": {
+        "location": "La cage d’un monte-charge à la jonction du Nexus et du Méridien.",
+        "foreground": "Les dalles de métal reflètent les chaussures et la lumière du plafond.",
+        "midground": "Une roue dentée occupe le bord droit, au-delà des barreaux de la cage.",
+        "background": "Des tours à cadrans dominent des ponts voûtés et un courant de lumière bleue.",
+        "lighting": "Un plafonnier et des étincelles ambrées détachent la silhouette sur les bleus du ciel."
+      },
+      "poseBrief": "Ysolde écarte les pieds et tend un bras jusqu’à la roue. Le fil turquoise s’enroule autour du métal tandis que les pans de sa blouse volent.",
+      "note": "La doublure turquoise et les attaches du réservoir restent nettes pendant la rotation. La roue déborde du cadre et seules les dents proches de la pointe sont visibles.",
+      "nativeSha256": "f55286923d01ed2d54e31907ac87ca75ca90f87e66b3ec961af82ba7d69805dd",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/05-actionScene.txt",
+      "promptSha256": "f04a37c599fafef47cf9e032339efc60e58cf88fbdb63a9659cd94413e03608d"
+    },
+    "CG06": {
+      "title": {
+        "fr": "La première consultation du jour",
+        "en": "The Day’s First Appointment"
+      },
+      "summary": {
+        "fr": "Avant l’ouverture du marché, Ysolde vient examiner les souffles mis en vente. Aucune balance ne lui dira combien de temps rendre à chacun.",
+        "en": "Before the market opens, Ysolde comes to examine the breaths for sale. No scale can tell her how much time each person is owed."
+      },
+      "background": {
+        "location": "Le seuil d’une échoppe du Marché des minutes saisies.",
+        "foreground": "Une marche humide sépare les caisses de bois et la lanterne au ras du sol.",
+        "midground": "Des balances de laiton attendent sous des bocaux suspendus de tailles différentes.",
+        "background": "Les étals se prolongent vers les ponts et les tours à horloges dans la brume.",
+        "lighting": "L’ambre des lanternes se reflète sur les pavés bleus avant le lever du soleil."
+      },
+      "poseBrief": "Ysolde avance un pied au-delà du seuil, retient une sangle contre sa poitrine et lève le rideau bordeaux de l’autre main.",
+      "note": "Le monocle, le chignon et le réservoir sont dégagés. Quelques marchands de très petite taille apparaissent derrière les balances. Ysolde reste la seule figure au premier plan.",
+      "nativeSha256": "2ba4f57873ad3271fa6d0f15b9134b1212702556c525829f6b9f932411b4e324",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/06-introPose.txt",
+      "promptSha256": "8f8f21c4528882d9919eab5fcaf340a7a31b52deab057daee551ede106aeda7e"
+    },
+    "CG07": {
+      "title": {
+        "fr": "Le passage tient",
+        "en": "The Crossing Holds"
+      },
+      "summary": {
+        "fr": "Ysolde lâche le fil. Les trois points de suture tiennent bon et la lumière passe encore entre les deux moitiés de l’Horloge.",
+        "en": "Ysolde lets go of the thread. All three stitches hold, and light still pours between the two halves of the Clock."
+      },
+      "background": {
+        "location": "Une terrasse dans la mâchoire de l’Horloge qui Dévore Demain.",
+        "foreground": "Une couronne de laiton dessine un cercle sur les dalles sombres.",
+        "midground": "Ysolde ouvre les bras derrière deux boucles de fil turquoise.",
+        "background": "Trois attaches lumineuses franchissent la faille du grand cadran fendu.",
+        "lighting": "Un rayon de soleil traverse la fracture au milieu des lueurs violettes."
+      },
+      "poseBrief": "Ysolde se redresse, les paumes ouvertes et les jambes écartées. Elle regarde en souriant les trois points lumineux qui rapprochent les bords du cadran.",
+      "note": "Les trois sutures et le fil relâché se lisent séparément. Le cadran reste nettement ouvert entre les attaches et sa circonférence déborde du cadre.",
+      "nativeSha256": "4feeabb9122509e4f2f81daeb1269d22070730c466a05bffebd84f2e44254455",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/07-victoryPose.txt",
+      "promptSha256": "d35f030df35347060477353e064cad3ff44be6efcfbdcabae9e3811682b02cc8"
+    },
+    "CG08": {
+      "title": {
+        "fr": "Le souffle hors de portée",
+        "en": "A Breath Out of Reach"
+      },
+      "summary": {
+        "fr": "Ysolde tend la main une seconde trop tard. Le dernier souffle file dans le conduit du Comptable et la nacelle disparaît derrière la grille.",
+        "en": "Ysolde reaches out one second too late. The last breath slips through the Accountant’s conduit as the lift vanishes behind the bars."
+      },
+      "background": {
+        "location": "La fosse de collecte du Comptable, sous la nacelle du palais.",
+        "foreground": "Un cercle de lumière projette l’ombre de la main ouverte sur le dallage.",
+        "midground": "Un petit bocal bleu s’éloigne dans le conduit vitré à droite.",
+        "background": "Une nacelle monte derrière une grille et la ville se perd dans le brouillard.",
+        "lighting": "Un faisceau de lumière dorée tranche la pénombre bleue du puits."
+      },
+      "poseBrief": "Un genou au sol, Ysolde garde sa pointe baissée et tend une main ouverte vers le bocal qui lui échappe.",
+      "note": "La distance entre le bocal et les doigts traduit le revers. Le monocle reste en place et l’extrémité gauche de la blouse sort légèrement du cadre.",
+      "nativeSha256": "f0d6fcef71eda9449656cd5e4a4c9e50910b2e00d23f7fcbf2f4decb03755504",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/08-defeatPose.txt",
+      "promptSha256": "e89dbfa6c9228dddc6e83de74bc21cb2e5d9a974b217a443f5bbeea6579151b4"
+    },
+    "CG09": {
+      "title": {
+        "fr": "L’heure des coquillages",
+        "en": "Seashell Time"
+      },
+      "summary": {
+        "fr": "Ysolde compte les stries d’un coquillage. Pour la première fois depuis des jours, personne ne lui demande combien de temps il reste.",
+        "en": "Ysolde counts the ridges on a shell. For the first time in days, nobody asks her how much time is left."
+      },
+      "background": {
+        "location": "La plage de galets en contrebas de la digue de laiton.",
+        "foreground": "Une coquille rose et quelques galets blancs entourent une flaque miroir.",
+        "midground": "Ysolde est assise sur la roche au pied du mur de métal.",
+        "background": "Une promenade couverte longe la mer sous les tours et les cascades de la ville.",
+        "lighting": "Une lumière de plein jour accroche les arêtes des coquillages et des pièces de cuivre."
+      },
+      "poseBrief": "Assise de trois quarts, une jambe repliée, Ysolde ajuste son monocle devant la coquille rayée qu’elle tient de l’autre main.",
+      "note": "La tenue est opaque, les bottines et le chignon sont entiers. La veste conserve de longs pans et le réservoir dorsal demeure visible pendant cette pause.",
+      "nativeSha256": "6cceff0cabf16c0ef137afb264be400829672f9eb15a7437a70bc8901a45ec85",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/09-beachFamily.txt",
+      "promptSha256": "4f8e727a711dcdc535b2cbc38893065008d5628e773e480ea7ea23ad9ab95bb0"
+    },
+    "CG10": {
+      "title": {
+        "fr": "Infusion à la seconde près",
+        "en": "Tea to the Second"
+      },
+      "summary": {
+        "fr": "Pour une fois, Ysolde laisse le sable s’écouler jusqu’au bout. La dernière goutte annonce l’heure de la pause au dispensaire.",
+        "en": "For once, Ysolde lets the sand run out. The last drop signals the start of the clinic’s tea break."
+      },
+      "background": {
+        "location": "Le salon de repos du dispensaire sous la verrière.",
+        "foreground": "Des feuilles de menthe encadrent le sol traversé par les ombres des carreaux.",
+        "midground": "Un comptoir à engrenages porte un sablier près du plateau de thé.",
+        "background": "Les arches de la verrière découvrent des horloges et des passerelles élevées.",
+        "lighting": "Un soleil clair découpe les plantes tandis que les lampes réchauffent le bois foncé."
+      },
+      "poseBrief": "Debout en tablier turquoise, Ysolde tient une boule à thé suspendue au-dessus du sablier. Sa main libre repose sur le comptoir.",
+      "note": "Le tablier se distingue de la doublure et la coiffure reste lisible. La goutte semble tomber directement sur le sablier, la tasse étant placée plus à gauche.",
+      "nativeSha256": "b577c7fe31e0c8f9b9e1ee0c89bc67cd5d05953ed1db59ec6db5f334b9b09eda",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/10-maidService.txt",
+      "promptSha256": "da749fb38c7f3937f72a8d5825b8d40ecc1b0e335df5683101aea35bf846aace"
+    },
+    "CG11": {
+      "title": {
+        "fr": "Le coucou dans le chignon",
+        "en": "A Cuckoo in Her Hair"
+      },
+      "summary": {
+        "fr": "Ysolde a réparé la trappe. Il lui reste à convaincre le coucou qu’un chignon ferait un très mauvais nid.",
+        "en": "Ysolde has fixed the hatch. Now she must convince the cuckoo that her bun would make a very poor nest."
+      },
+      "background": {
+        "location": "La boutique des pendules à coucou du Méridien Creux.",
+        "foreground": "Les dents floues d’un engrenage bordent les dalles de l’atelier.",
+        "midground": "Une loupe et de petits outils reposent sur un établi à tiroirs.",
+        "background": "Des coucous sculptés couvrent le mur à côté d’une haute fenêtre arrondie.",
+        "lighting": "La lumière oblique cerne le chignon et les ailes dorées de l’oiseau."
+      },
+      "poseBrief": "Ysolde lève les yeux vers l’oiseau mécanique perché dans ses cheveux, une brindille au bec. Elle tient son aiguille à l’écart.",
+      "note": "La trappe ouverte et le petit oiseau sont bien distincts. La tête bascule en arrière et le monocle prend un reflet plus vif que dans le sprite.",
+      "nativeSha256": "49ac057754076b573ce14747860269d9d95ebb2a940b0a329afcbc703e0abc7c",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/11-goofy.txt",
+      "promptSha256": "75dc7c09ded11701dc131c7ccde18f5f981a4be247659c9954a240fdca566e45"
+    },
+    "CG12": {
+      "title": {
+        "fr": "La licence renouvelée",
+        "en": "A Licence Renewed"
+      },
+      "summary": {
+        "fr": "Et si Ysolde acceptait de soigner les maisons riches aux dépens du quartier ? Tandis qu’elle détourne le fil bleu, les fioles privées se remplissent.",
+        "en": "What if Ysolde agreed to treat the wealthy at her neighbours’ expense? As she diverts the blue thread, the private reservoirs begin to fill."
+      },
+      "background": {
+        "location": "Un cabinet privé au-dessus des maternités du Méridien.",
+        "foreground": "Un bouquet blanc et le damier du sol bordent le meuble de perception.",
+        "midground": "Une machine à cadrans reçoit le fil sous une rangée de réservoirs ambrés.",
+        "background": "Les fenêtres des pavillons voisins laissent deviner des silhouettes au loin.",
+        "lighting": "Le couchant illumine les bords de la blouse et le plafond couvert de motifs dorés."
+      },
+      "poseBrief": "Ysolde maintient un disque doré devant sa poitrine et accompagne le fil bleu jusqu’à l’ouverture du mécanisme.",
+      "note": "La différence entre les deux couleurs se lit dans les fioles et le fil. La licence a la forme d’un disque sans inscription. De petites silhouettes sont présentes dans les pavillons extérieurs.",
+      "nativeSha256": "29176532358b14017d3faa8272af78297c0908d196b98fcf5d8676073a0b8ced",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/12-alignmentSwap.txt",
+      "promptSha256": "1830c592887c1578285bb045f61ccd61ddc670d30f5adc2ed5e55c25a6e2cfe8"
+    },
+    "CG13": {
+      "title": {
+        "fr": "Les épaulières du percepteur",
+        "en": "The Collector’s Pauldrons"
+      },
+      "summary": {
+        "fr": "Ysolde essaie la cuirasse de Bramm. Au premier mouvement d’épaule, elle comprend pourquoi il lui a conseillé de desserrer la sangle.",
+        "en": "Ysolde tries on Bramm’s breastplate. One roll of her shoulder tells her why he suggested loosening the strap."
+      },
+      "background": {
+        "location": "Le vestiaire de l’ancien bureau de perception.",
+        "foreground": "Une bande de soleil s’étend sur les dalles entre les bottes de métal.",
+        "midground": "Une rangée de patères vides et un bureau en bois sombre encadrent Ysolde.",
+        "background": "Une baie à cadran donne sur les arches de la ville haute.",
+        "lighting": "Le jour rasant réchauffe le côté des plaques et accentue les éraflures."
+      },
+      "poseBrief": "Ysolde porte les épaulières rondes et la cuirasse ivoire empruntées à Bramm. Une main tire sur la sangle pectorale et l’autre repose sur sa hanche.",
+      "note": "Le chignon, les proportions et le monocle viennent d’Ysolde. Les épaulières et les pans sombres reprennent la tenue de Bramm sans son bouclier ni sa chaîne. La vue est de trois quarts plutôt que de profil strict.",
+      "nativeSha256": "3983c6761a5b251d736df16b7365242e7a09e6cc92c7a8e4e71a1bca664fdffd",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/13-iconicOutfitSwap.txt",
+      "promptSha256": "9d18d68cb0b0d66dbe657817280cad995f67dcad718c03aa1fb80492111edffb",
+      "costumeReference": {
+        "sourceEvidenceFile": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "sourceEvidenceSha256": "aec4d7596d7663228513e5b43197f6d0d66173f0028150ec454406950e2c2cce",
+        "path": "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+        "sha256": "d364f2c908bab2fe0aa9e28844f093cb0074b67dc7b664a6d629ece72be66fab"
+      }
+    },
+    "CG14": {
+      "title": {
+        "fr": "La patiente de la treizième seconde",
+        "en": "The Patient of the Thirteenth Second"
+      },
+      "summary": {
+        "fr": "À la treizième seconde, le fil ramène le poignet d’Ysolde à son point de départ. La même porte l’attend au bout de chaque tour.",
+        "en": "At the thirteenth second the thread pulls Ysolde’s wrist back to the start. The same door waits at the end of every circuit."
+      },
+      "background": {
+        "location": "La galerie circulaire du dispensaire, devant une porte close.",
+        "foreground": "Les carreaux brillants portent de fins cercles de laiton incrustés.",
+        "midground": "Un anneau de traces cyan encercle le sol devant la porte turquoise.",
+        "background": "Un grand cadran surplombe la porte au milieu des coursives vitrées.",
+        "lighting": "La lumière de la verrière se reflète dans les disques pâles du sol."
+      },
+      "poseBrief": "Ysolde avance d’un pas raide, un poignet pris dans une boucle turquoise. Sa main opposée tient l’outil dirigé vers le sol.",
+      "note": "Le visage et le corps restent intacts. La boucle du poignet et le cercle au sol évoquent le temps répété. Les traces ressemblent davantage à des disques qu’à des empreintes de pas.",
+      "nativeSha256": "5595d5ecd76406ae5f5b37b9cff6db3fb795f1c214c0555b34a632b985bbbd03",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/14-zombieVersion.txt",
+      "promptSha256": "78b8f23c84425b440bceb95f8a3b03496a5bafa224797ef06973b1552555fd5b"
+    },
+    "CG15": {
+      "title": {
+        "fr": "L’école des heures libres",
+        "en": "The School of Free Hours"
+      },
+      "summary": {
+        "fr": "Dans l’ancienne salle des enchères, Ysolde répète sa première leçon. Demain, chacun pourra apprendre à recoudre une heure sans avoir à l’acheter.",
+        "en": "In the old auction hall, Ysolde rehearses her first lesson. Tomorrow anyone can learn to mend an hour without having to buy it."
+      },
+      "background": {
+        "location": "La salle des enchères du Méridien transformée en école.",
+        "foreground": "Le dallage et un tabouret bleu laissent un espace libre devant le premier pupitre.",
+        "midground": "Des métiers garnis de fil bleu font face à une table munie d’une loupe.",
+        "background": "Les tours d’horloge et les cascades apparaissent par les arches ouvertes.",
+        "lighting": "Le soleil de midi découpe la charpente sur la pierre claire."
+      },
+      "poseBrief": "Ysolde présente une suture suspendue entre la pointe de son aiguille et sa paume ouverte. Son sourire accompagne la démonstration.",
+      "note": "Le fil et les points successifs ressortent sur le bleu des tours. Les traits du visage restent proches de la version initiale et le passage des années se lit surtout dans le lieu et le geste.",
+      "nativeSha256": "0f846557f08c6a7c83914243f2be031cb90007c8ad3db8faada7f213caaee052",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/ysolde-quarz/15-futureExperienced.txt",
+      "promptSha256": "9c10a6a0f4a902d4d02365b04023169dac7278252562b133459dca0e02dd88ca"
+    }
+  }
+}
