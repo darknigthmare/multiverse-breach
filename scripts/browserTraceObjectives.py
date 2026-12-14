@@ -25,8 +25,37 @@ def outfit_save():
     """], cwd=Path(__file__).resolve().parents[1], text=True))
 
 
-def exercise(browser, options, goal, width, height, lang, circuit):
+def finish_last_race(page, output, track_id, total):
+    """Run a stock, assisted time-limit objective without manipulating the simulation."""
+    page.locator('[data-pilot-id=arca_mirelle]').click()
+    page.locator('.race-preflight-launch button').click()
+    page.locator('canvas.race-mode-canvas').focus()
+    result = page.locator('.race-result-banner')
+    result.wait_for(timeout=150000)
+    expect(result).not_to_have_attribute('role', 'alert')
+    page.screenshot(path=output / 'kart-finish.png')
+    page.wait_for_function(
+        'id => JSON.parse(localStorage.multiverse_breach_save_v2).portalCollection.raceCareer.completedObjectives[id] === true',
+        arg=track_id)
+    page.reload(wait_until='domcontentloaded')
+    page.locator('[data-action=progress]').click()
+    page.locator('.trace-view button').filter(has_text='Modes').click()
+    card = page.locator('.trace-mode[data-destination=kart]')
+    expect(card).to_have_attribute('data-complete', 'true', timeout=25000)
+    expect(card).to_contain_text(f'{total} / {total}')
+    expect(page.locator('[data-trace-goal]')).to_have_attribute('data-trace-goal', 'story')
+    card.scroll_into_view_if_needed()
+    page.screenshot(path=output / 'kart-reloaded.png')
+    print(f'{track_id} · {total}/{total} after reload · story next', flush=True)
+
+
+def exercise(browser, options, goal, width, height, lang, circuit, *, finish=False):
     track_id, cleared = circuit
+    if finish:
+        # Keep the last-page selection test independent of this time-limit race.
+        cleared = {**cleared, track_id: True}
+        track_id = 'fragment_frostway'
+        del cleared[track_id]
     page = browser.new_page(viewport=dict(width=width, height=height), has_touch=width < 900, reduced_motion='reduce')
     page.set_default_timeout(30000)
     errors = []
@@ -49,7 +78,8 @@ def exercise(browser, options, goal, width, height, lang, circuit):
     if goal == 'outfits':
         save.update(inventory=outfit_save(), breachShards=1234, completedStages=[8801, 8802])
         save['portalCollection'] = {}
-    page.add_init_script('localStorage.setItem("multiverse_breach_save_v2",' + json.dumps(json.dumps(save)) + ')')
+    page.add_init_script('if (!localStorage.getItem("multiverse_breach_save_v2")) '
+                         'localStorage.setItem("multiverse_breach_save_v2",' + json.dumps(json.dumps(save)) + ')')
     page.goto(options.url, wait_until='domcontentloaded')
     try:
         page.locator('[data-action=progress]').click()
@@ -119,6 +149,8 @@ def exercise(browser, options, goal, width, height, lang, circuit):
         selected.scroll_into_view_if_needed()
         page.wait_for_timeout(350)
         page.screenshot(path=options.output / f'{goal}-{width}-target.png')
+        if finish:
+            finish_last_race(page, options.output, track_id, len(cleared) + 1)
         assert not errors, errors
         print(goal, width, lang, 'OK', flush=True)
     except Exception:
@@ -135,6 +167,8 @@ if __name__ == '__main__':
     parser.add_argument('--chromium')
     parser.add_argument('--output', type=Path, default=Path('/tmp/relai-journal'))
     parser.add_argument('--only', nargs='*')
+    parser.add_argument('--finish-race', action='store_true',
+                        help='Also finish the last kart objective and verify the saved Journal after reload')
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     tracks = circuit_save()
@@ -145,4 +179,6 @@ if __name__ == '__main__':
                         ('story', 1365, 800, 'en')]:
             if not args.only or profile[0] in args.only:
                 exercise(browser, args, *profile, tracks)
+        if args.finish_race:
+            exercise(browser, args, 'kart', 1100, 760, 'fr', tracks, finish=True)
         browser.close()

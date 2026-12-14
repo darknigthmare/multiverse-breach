@@ -46,4 +46,6 @@ Dans le Portail, les probabilités des cartes tiennent compte des raretés effec
 
 Les suites se recoupent. Les scripts Chromium utilisent des sauvegardes locales de test. `scripts/browserTraceObjectives.py` vérifie les huit parcours du Journal, dont le retour au clavier après acquisition. `scripts/browserFighterGamepads.py` simule deux manettes standard. `scripts/browserRpgAim.py`, `scripts/browserBoosterOutfits.py` et `scripts/browserExtinctionPassages.py` couvrent les interactions propres à ces écrans.
 
+L’option `--finish-race` de `scripts/browserTraceObjectives.py` ajoute une course dans l’application complète. Le profil de départ a 530 objectifs sur 531. Mirelle termine les trois tours de la Glissade des Fragments avec les deux aides, dans la limite de 92 secondes. Après rechargement, le test exige **531/531** dans le Journal et la campagne en première position des priorités. Les 530 autres résultats sont préparés dans la sauvegarde de contrôle.
+
 Les essais ont utilisé une compilation Vite locale avec les ressources publiques servies depuis le dépôt. La simulation des commandes et des circuits ne mesure ni les performances sur chaque appareil ni la difficulté pour un joueur. Les manettes physiques, le déploiement complet et la finition artistique globale restent hors de ces mesures.
