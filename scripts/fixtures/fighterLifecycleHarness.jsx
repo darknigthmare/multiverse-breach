@@ -10,14 +10,16 @@ import './combatHarness.css';
 const q = new URLSearchParams(location.search);
 const unstableProps = q.get('rerender') === '1';
 const lang = q.get('lang') === 'en' ? 'en' : 'fr';
-const heroIds = [q.get('scenario') === 'healing' ? 'aerith_ff7' : 'team_fortress_2_medic', 'cloud_ff7', 'barret_ff7'];
+const rhythm = q.get('scenario') === 'rhythm';
+const heroIds = rhythm ? ['arca_mirelle', 'arca_oryn', 'arca_bastion', 'arca_marrow']
+  : [q.get('scenario') === 'healing' ? 'aerith_ff7' : 'team_fortress_2_medic', 'cloud_ff7', 'barret_ff7'];
 const heroes = heroIds.map(id => {
   const hero = HEROES_DB.find(actor => actor.id === id);
   if (!hero) throw new Error(`Unknown Fighter QA identity: ${id}`);
   return hero;
 });
 const config = { autoStart: true, opponentControl: 'p2', difficulty: 'training',
-  playerTeamIds: heroIds.slice(0, 2), opponentTeamIds: [heroIds[0], heroIds[2]] };
+  playerTeamIds: heroIds.slice(0, 2), opponentTeamIds: rhythm ? heroIds.slice(2) : [heroIds[0], heroIds[2]] };
 const levels = {}, collection = {}, hidden = [], disabled = {}, team = heroIds.slice(0, 2);
 const audit = { engine: null, engines: [], results: [], exits: [], injectedError: false };
 window.__fighterLifecycle = audit;

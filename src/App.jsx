@@ -19,6 +19,8 @@ import { createBattleCompletionGate } from './game/battleCompletionGate.js';
 import { hasActiveModal } from './game/dialogFocus.js';
 import NetworkStatusBadge from './components/NetworkStatusBadge';
 import AuthPanel from './components/AuthPanel';
+import { destinationNavigation } from './game/gameDestinations.js';
+import { availableNexusEditions } from './game/nexusEditions.js';
 import IntroSequence from './components/IntroSequence';
 import { EQUIP_ITEMS_DB, EVENT_ITEMS_DB, HEROES_DB } from './game/heroes';
 import { getOpenAiBackdropSrc } from './game/renderer';
@@ -1360,6 +1362,8 @@ function App() {
   const runtimeHiddenUniverses = useMemo(() => getRuntimeHiddenUniverses(
     hiddenUniverses, getDlcUniverseKeys(), isUniverseInstalled
   ), [hiddenUniverses]);
+  const titleEditions = useMemo(() => availableNexusEditions(runtimeHiddenUniverses, disabledAssets.heroes),
+    [runtimeHiddenUniverses, disabledAssets.heroes]);
   const projectTeam = useCallback(team => projectPlayableTeam(team, {
     heroes: HEROES_DB,
     unlockedHeroIds: unlockedHeroes,
@@ -2575,19 +2579,31 @@ function App() {
     sound.playSfx('click');
   };
 
-  const continueTrace = async () => {
+  const continueTrace = async (modeId, wardrobeHeroId) => {
     const isCurrent = cloudEpochRef.current.capture();
     let effectiveOnboarding = onboarding;
+    let effectiveRoster = unlockedHeroes;
     if (account && cloudSyncState === 'unreconciled' && isOnline) {
       try {
         const reconciliation = await reconcileCloudSave(account);
         effectiveOnboarding = reconciliation.merged?.onboarding || onboarding;
+        effectiveRoster = reconciliation.merged?.unlockedHeroes || unlockedHeroes;
       } catch {
         // A failed cloud check never blocks access to the preserved local Trace.
       }
     }
     if (!isCurrent()) return;
-    setCurrentScreen(getTraceContinuationScreen(effectiveOnboarding));
+    const screen = getTraceContinuationScreen(effectiveOnboarding);
+    const openWardrobe = wardrobeHeroId && effectiveRoster.includes(wardrobeHeroId)
+      && titleEditions.some(item => item.heroId === wardrobeHeroId);
+    const destination = openWardrobe
+      ? { activeTab: 'roster', selectedHeroId: wardrobeHeroId, mediaFilter: 'all', revealWardrobe: wardrobeHeroId }
+      : destinationNavigation(modeId);
+    if (screen === 'hub' && destination) {
+      hubNavigationRef.current = { ...hubNavigationRef.current, ...destination };
+      setHubInitialTab(destination.activeTab);
+    }
+    setCurrentScreen(screen);
     sound.playSfx('levelup');
   };
 
@@ -2651,7 +2667,11 @@ function App() {
             seasonLevel: Math.max(1, Math.floor((activityProgress.seasonXp || 0) / 250) + 1)
           }}
           onToggleLanguage={toggleLanguage}
-          onContinue={continueTrace}
+          onContinue={() => continueTrace()}
+          onOpenMode={continueTrace}
+          editions={titleEditions}
+          ownedHeroes={unlockedHeroes}
+          onOpenWardrobe={heroId => continueTrace(null, heroId)}
           onNewTrace={startNewLocalTrace}
           onOpenCollection={openTitleCollection}
           onBackToTitle={() => { setCurrentScreen('title'); sound.playSfx('click'); }}

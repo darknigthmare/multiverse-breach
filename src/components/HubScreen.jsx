@@ -1,5 +1,8 @@
 import { createLegacyStageCatalog } from '../game/legacyStageCatalog.js';
 import { createUniverseModifiers } from '../game/universeModifiers.js';
+import { NEXUS_EDITIONS } from '../game/nexusEditions.js';
+import { GAME_DESTINATIONS, destinationNavigation } from '../game/gameDestinations.js';
+import { ModeSelector } from './NexusPanels.jsx';
 import { DISCIPLINE_SPRITE_REGISTRY } from '../game/disciplineSprites.js';
 import CloudMeadowGallery from './CloudMeadowGallery.jsx';
 import { getMosaicExhibits, getMosaicExhibitView, getMosaicExhibitZones, drawMosaicService } from '../game/mosaicExhibits.js';
@@ -12,6 +15,10 @@ import {
 import { drawMosaicMissionCargo } from '../game/mosaicMissionCargo.js';
 import { getMosaicMissionWalkApproach } from '../game/mosaicMissionWalks.js';
 import MosaicCharacterMissions from './MosaicCharacterMissions.jsx';
+import MosaicLanternJournal from './MosaicLanternJournal.jsx';
+import { chooseLanternRoute, getLanternBook, getLanternZones, isLanternBench, operateLantern,
+  pauseLantern, trackLantern, visitLanternStop } from '../game/mosaicLanterns.js';
+import { drawLanternCompanion, drawLanternMap, drawLanternTrail, getLanternDisplays } from '../game/mosaicLanternArt.js';
 import MosaicCityJourneys from './MosaicCityJourneys.jsx';
 import { getMosaicStoryDestinations, getMosaicJourneyLeg, getMosaicJourneyPage, drawMosaicJourney,
   startMirelleJourney, advanceMirelleJourney, getMirelleJourney, getMirelleJourneyZones } from '../game/mosaicCityJourneys.js';
@@ -28,11 +35,12 @@ import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinc
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
 import { drawExtinctionWorld } from '../game/extinctionWorld.js';
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
-import { EXTINCTION_ARENA, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, getExtinctionTravel, jumpExtinction } from '../game/extinctionArena.js';
+import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, getExtinctionTravel, jumpExtinction } from '../game/extinctionArena.js';
+import ExtinctionArenaPlan from './ExtinctionArenaPlan.jsx';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
 import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
-import { getMosaicResidentCatalog, getMosaicResidentView } from '../game/mosaicResidents.js';
+import { getMosaicResidentCatalog, getMosaicResidentView, MOSAIC_RESIDENT_GROUP_SIZE } from '../game/mosaicResidents.js';
 import { beginMosaicResidentDialogue, getMosaicResidentDialogue, getMosaicReconnaissanceLedger } from '../game/mosaicResidentDialogue.js';
 import { getUniverseHubPlace } from '../game/mosaicUniversePlaces.js';
 import { getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
@@ -2252,12 +2260,24 @@ function MosaicCityHub({
     districts, currentDistrict, residents: ownedHeroes, unlockedHeroIds: unlockedHeroes,
     items: EQUIP_ITEMS_DB, disabled: disabledGearIds, progress: characterMissions, lang
   }) : [], [cityMenuOpen, districts, currentDistrict, ownedHeroes, unlockedHeroes, disabledGearIds, characterMissions, lang]);
+  const lanternBook = useMemo(() => getLanternBook(characterMissions, ownedHeroes, districts, lang),
+    [characterMissions, ownedHeroes, districts, lang]);
+  const lantern = lanternBook.active;
+  stateRef.current.activeLantern = lantern;
+  const [benchId, setBenchId] = useState(null);
+  const [lastLantern, setLastLantern] = useState(null);
+  const lanternDisplays = useMemo(() => getLanternDisplays(lanternBook, district), [lanternBook, district]);
+  useEffect(() => {
+    if (!cityMenuOpen) { setBenchId(null); setLastLantern(null); }
+  }, [cityMenuOpen]);
   const cityLayout = useMemo(() => getMosaicCityLayout(district, characterMissions), [district, characterMissions]);
   const zones = useMemo(() => [...baseZones, ...getMosaicExhibitZones(district, exhibitView.items, lang),
     ...getMirelleJourneyZones(mirelleJourney, district.id, lang),
     ...getMosaicCharacterMissionZones(characterMissions, characterMissionCatalog, lang),
-    ...getMosaicRelayZones(cityLayout, lang)
-  ], [baseZones, district, exhibitView.items, lang, characterMissions, characterMissionCatalog, mirelleJourney, cityLayout]);
+    ...getMosaicRelayZones(cityLayout, lang),
+    ...getLanternZones(lantern, district, lang)
+  ], [baseZones, district, exhibitView.items, lang, characterMissions, characterMissionCatalog, mirelleJourney, cityLayout, lantern]);
+  const serviceZones = useMemo(() => zones.filter(zone => zone.action !== 'lantern'), [zones]);
   const missionWorldObjects = useMemo(() => getMosaicCharacterMissionWorldObjects(characterMissions, characterMissionCatalog, zones, lang),
     [characterMissions, characterMissionCatalog, zones, lang]);
   const missionWorldObjectsRef = useRef(missionWorldObjects);
@@ -2389,9 +2409,9 @@ function MosaicCityHub({
     }
     npcLayoutRef.current = layoutKey;
     if (sameResidentDistrict) for (const npc of stateRef.current.npcs) if (!npc.isGuide) cache.set(npc.hero.id, npc);
-    const residentZones = zones.filter(zone => zone.action !== 'relay');
+    const residentZones = serviceZones.filter(zone => zone.action !== 'relay');
     const reserved = [stateRef.current.player, district.spawn, ...district.portals, ...cityLayout.sites,
-      ...residentZones.filter(zone => zone.action && zone.action !== 'talk').map(getMosaicZoneAnchor),
+      ...zones.filter(zone => zone.action && !['talk', 'relay'].includes(zone.action)).map(getMosaicZoneAnchor),
       ...visibleResidents.map(hero => cache.get(hero.id)).filter(Boolean)];
     if (guideHero) reserved.push({ x: 910, y: 520 });
     if (cityLayout.gate) reserved.push({ ...cityLayout.gate, clearance: 135 });
@@ -2420,7 +2440,7 @@ function MosaicCityHub({
       };
     });
     if (guideHero) stateRef.current.npcs.unshift({ hero: guideHero, x: 910, y: 520, baseX: 910, baseY: 520, zoneId: 'atrium', routine: 'idle', phase: 0, facing: -1, isGuide: true });
-  }, [completedStages.length, currentDistrict, district, residentCatalog, residentGuide, residentView.groupItems, safeHeroes, sceneObstacles, zones, cityLayout]);
+  }, [completedStages.length, currentDistrict, district, residentCatalog, residentGuide, residentView.groupItems, safeHeroes, sceneObstacles, zones, cityLayout, serviceZones]);
 
   useEffect(() => {
     if (!residentTarget) return;
@@ -2550,6 +2570,31 @@ function MosaicCityHub({
     recordGuide('interact');
     if (interaction.type === 'portal') {
       switchDistrict(interaction.target, preferred?.journeyTo);
+      return;
+    }
+    const trail = state.activeLantern;
+    if (interaction.target.action === 'lantern' || (interaction.type === 'npc' && trail?.stage === 'meet'
+      && trail.hero.id === interaction.id && trail.destination === currentDistrictRef.current)) {
+      const progress = characterMissionsRef.current;
+      const next = visitLanternStop(progress, trail, district, interaction);
+      const atBench = isLanternBench(trail, district, interaction);
+      if (next === progress && !atBench) {
+        setHubLog(lang === 'fr' ? `Le verre reste sombre. Cherche d’abord le motif ${trail?.label}.`
+          : `This pane stays dark. Find the ${trail?.label} motif first.`);
+        return;
+      }
+      if (atBench) setBenchId(interaction.id);
+      if (next !== progress) commitCharacterMissions(next);
+      const fragment = trail.stage === 'trail' && trail.order[trail.record.collected.length + 1];
+      if (fragment) {
+        setHubLog(lang === 'fr' ? `Éclat retrouvé. Prochain motif · ${fragment.fr}.` : `Shard collected. Next motif · ${fragment.en}.`);
+      } else {
+        setHubLog(lang === 'fr' ? `Lanterne de ${trail.hero.name} · poursuis dans le carnet.`
+          : `${trail.hero.name}’s lantern · continue in the journal.`);
+        setTerminalSection('journal');
+        setCityMenuOpen(true);
+      }
+      sound.playSfx('confirm');
       return;
     }
     if (interaction.target.action === 'relay') {
@@ -2918,12 +2963,13 @@ function MosaicCityHub({
         const mood = place.mood || LORE_DB[district.universe]?.desc?.[lang] || district.role;
         drawMosaicUniverseScenery(ctx, district, place, districtProgress, still ? 0 : sceneTime, mood);
       }
-      drawMosaicCitySignage(ctx, district, zones, sceneTime, {
+      drawLanternTrail(ctx, lanternDisplays, zones, lantern, still ? 0 : sceneTime, interaction, lang);
+      drawMosaicCitySignage(ctx, district, serviceZones, sceneTime, {
         interaction, player: state.player, missionObjects: missionWorldObjectsRef.current, reducedMotion: still
       });
 
       let playerProtectedRects = [];
-      [...scenery, ...cityLayout.landmarks, ...zones.filter(zone => zone.action && !['talk', 'relay'].includes(zone.action)
+      [...scenery, ...cityLayout.landmarks, ...serviceZones.filter(zone => zone.action && !['talk', 'relay'].includes(zone.action)
         && !(zone.action === 'character-mission' && missionWorldObjectsRef.current.some(object => object.targetId === zone.id))).map(zone => ({ type: 'terminal', zone })),
         ...missionWorldObjectsRef.current.map(object => ({ ...object, type: 'mission-object' })), ...state.npcs, { ...state.player, hero: playerAvatar, isPlayer: true }]
         .sort((a, b) => getMosaicDrawDepth(a) - getMosaicDrawDepth(b))
@@ -2949,6 +2995,7 @@ function MosaicCityHub({
           if (npc.isPlayer) {
             playerProtectedRects = drawPixelPerson(npc.x, npc.y, '#39c5bb', '#ffea00', npc.facing, playerName.slice(0, 10), true, { ...playerAvatar, state: npc.state }) || [];
             drawMosaicMissionCargo(ctx, missionCargoRef.current, npc, state.t, Boolean(reducedMotion?.matches));
+            drawLanternCompanion(ctx, npc, lantern, still ? 0 : sceneTime);
             return;
           }
           const hero = npc.hero;
@@ -3009,6 +3056,7 @@ function MosaicCityHub({
       });
       drawMosaicJourney(ctx, state, miniX, miniY, sx, sy);
       drawRelayMap(ctx, state, cityLayout, miniX, miniY, sx, sy, miniW, lang);
+      drawLanternMap(ctx, lantern, district, state, miniX, miniY, sx, sy);
       ctx.fillStyle = '#ffea00';
       ctx.fillRect(miniX + state.player.x * sx - 2, miniY + state.player.y * sy - 2, 4, 4);
 
@@ -3031,7 +3079,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout]);
+  }, [characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3139,7 +3187,7 @@ function MosaicCityHub({
     commitCharacterMissions(next);
     setHubLog(getMirelleJourney(next, lang).text);
   };
-  const visitLetterStop = stop => {
+  const visitCityStop = stop => {
     if (sessionPausedRef.current || currentDistrict !== stop.districtId) return;
     const target = getMosaicInteractionTargets({ zones, npcs: stateRef.current.npcs })
       .find(entry => entry.type === stop.type && entry.id === stop.id);
@@ -3169,6 +3217,62 @@ function MosaicCityHub({
     setResidentTarget({ id: entry.hero.id, district: currentDistrict });
     setCityMenuOpen(false);
     setHubLog(lang === 'fr' ? `En route vers ${entry.hero.name}. Tu pourras lui parler une fois à portée.` : `On your way to ${entry.hero.name}. You can talk once you reach them.`);
+  };
+  const selectLantern = hero => {
+    if (sessionPausedRef.current || !ownedHeroes.includes(hero)) return;
+    const next = trackLantern(characterMissionsRef.current, hero, districts[getUniverseHubId(hero.universe)]);
+    if (next === characterMissionsRef.current) return;
+    setWelcomeOpen(false);
+    setGuideAutoDeferred(true);
+    setLastLantern(null);
+    commitCharacterMissions(next);
+  };
+  const guideLantern = () => {
+    if (!lantern || sessionPausedRef.current) return;
+    if (lantern.destination !== currentDistrict) {
+      travelToDistrict(lantern.destination);
+    } else if (lantern.stage === 'meet') {
+      const index = residentCatalog.findIndex(hero => hero.id === lantern.hero.id);
+      if (index >= 0) approachResident({ hero: lantern.hero, group: Math.floor(index / MOSAIC_RESIDENT_GROUP_SIZE) });
+    } else if (lantern.marker) {
+      const preferred = { id: lantern.targetId, type: 'zone', districtId: lantern.destination };
+      if (resolveMosaicInteraction(stateRef.current.player, { zones }, preferred)) interactWithNearby(preferred);
+      else visitCityStop(preferred);
+    }
+  };
+  const chooseLantern = route => {
+    if (!lantern || sessionPausedRef.current) return;
+    const next = chooseLanternRoute(characterMissionsRef.current, lantern, route);
+    if (next !== characterMissionsRef.current) commitCharacterMissions(next);
+  };
+  const workLantern = action => {
+    if (!lantern || sessionPausedRef.current || !cityMenuRef.current || !benchId || terminalSection !== 'journal') return;
+    const hit = resolveMosaicInteraction(stateRef.current.player, { zones }, { type: 'zone', id: benchId });
+    const next = operateLantern(characterMissionsRef.current, lantern, district, hit, action);
+    if (next === characterMissionsRef.current) return;
+    if (action === 'install') {
+      setLastLantern(lantern.hero.name);
+      setBenchId(null);
+      setHubLog(lang === 'fr' ? `Lanterne de ${lantern.hero.name} installée · ${district.label}.`
+        : `${lantern.hero.name}’s lantern installed · ${district.label}.`);
+    }
+    commitCharacterMissions(next);
+    sound.playSfx(action === 'install' ? 'special' : 'click');
+  };
+  const setLanternAside = () => {
+    if (sessionPausedRef.current) return;
+    setBenchId(null);
+    commitCharacterMissions(pauseLantern(characterMissionsRef.current));
+  };
+  const visitLanternDisplay = item => {
+    if (currentDistrict !== item.destination) travelToDistrict(item.destination);
+    else {
+      const display = lanternDisplays.find(entry => entry.route === item.record.route);
+      if (display) {
+        walkFromDistrictMap({ x: display.x, y: display.y + 152 });
+        setHubLog(lang === 'fr' ? `Lanterne de ${item.hero.name} · ${item.home.label}` : `${item.hero.name}’s lantern · ${item.home.label}`);
+      }
+    }
   };
   const acceptReconnaissance = () => {
     if (sessionPausedRef.current || !reconnaissanceDossier) return;
@@ -3311,10 +3415,15 @@ function MosaicCityHub({
         }} panels={{
           journal: <div ref={expeditionJournalRef} className="mosaic-expedition-entry" tabIndex={-1}
             role="region" aria-label={lang === 'fr' ? 'Carnet d’expédition' : 'Expedition journal'}>
+            {cityMenuOpen && terminalSection === 'journal' && <MosaicLanternJournal book={lanternBook} roster={residentCatalog}
+              lang={lang} district={district} districts={districts} atBench={Boolean(benchId && benchId === lantern?.targetId)}
+              onTrack={selectLantern} onRoute={chooseLantern} onGuide={guideLantern} onPause={setLanternAside}
+              onOperate={workLantern} onVisit={visitLanternDisplay} completed={lastLantern}
+              plaque={lantern ? getCharacterPlaque(lantern.hero) : null} />}
             <MosaicCityJourneys lang={lang} journey={mirelleJourney} currentDistrict={currentDistrict} compact={characterMissionCatalog.length > 0}
               districts={districts} destinations={storyDestinations}
               canStart={Boolean(residentGuide && characterMissions.mirelleJourney == null)}
-              onStart={startLetter} onVisit={visitLetterStop} onTravel={travelToDistrict} />
+              onStart={startLetter} onVisit={visitCityStop} onTravel={travelToDistrict} />
             {(characterMissionCatalog.length > 0 || (!mirelleJourney && !residentGuide && !storyDestinations.length)) && (
               <MosaicCharacterMissions missions={characterMissionCatalog} progress={characterMissions} initialMissionId={journalMissionId} heroes={safeHeroes} lang={lang}
                 onAccept={acceptCharacterMission} onApproach={approachCharacterMission} onResolve={resolveCharacterMission} onReplay={replayCharacterMission} />
@@ -3537,6 +3646,7 @@ function ExtinctionRoyale({
   const playableHeroes = useMemo(() => getExtinctionRoster(safeHeroes, unlockedHeroes), [safeHeroes, unlockedHeroes]);
   const [selectedHeroId, setSelectedHeroId] = useState(() => playableHeroes[0]?.id || '');
   const [runMode, setRunMode] = useState('extraction');
+  const arena = getExtinctionArena(runMode);
   const [relayEnabled, setRelayEnabled] = useState(false);
   const [directiveEnabled, setDirectiveEnabled] = useState(false);
   const fieldAccess = getNexusFieldAccess(reconnaissanceProgress, playableHeroes);
@@ -3684,6 +3794,8 @@ function ExtinctionRoyale({
       kills: state.kills || 0,
       clearedPads: state.clearedPads?.length || 0,
       dodgedRifts: state.dodgedRifts || 0,
+      crossings: state.crossings || 0,
+      passage: nearbyLoot ? null : getExtinctionPassage(state, getExtinctionMargin(state)),
       wave: state.wave || 1,
       loot: state.loot?.filter(item => item.used && !['beacon', 'field-return'].includes(item.type)).length || 0,
       beacons: state.beaconsStabilized || 0,
@@ -3796,6 +3908,9 @@ function ExtinctionRoyale({
       launchPad: null,
       clearedPads: [],
       dodgedRifts: 0,
+      gateReadyAt: 0,
+      nearbyGateId: null,
+      crossings: 0,
       hp: 100,
       maxHp: 100,
       ammo: 24,
@@ -3840,9 +3955,9 @@ function ExtinctionRoyale({
         hp: base.hp + wave * 5,
         fragment: universeFragments[index % universeFragments.length],
         shotTimer: 0
-      });
+      }, arena);
     });
-  }, [universeFragments]);
+  }, [arena, universeFragments]);
 
   const buildLoot = useCallback((wave = 1) => ([
     { id: `heal-${wave}`, type: 'normal', effect: 'heal', label: lang === 'fr' ? 'Cache soin' : 'Heal cache', wx: -2.8, wy: 3.8 + wave * 0.6, color: '#2ecc71' },
@@ -3858,7 +3973,7 @@ function ExtinctionRoyale({
       wy: 5.2 + wave * 1.35,
       color: '#7df9ff'
     }] : [])
-  ]).map(item => placeExtinctionEntity(item)), [lang, runMode]);
+  ]).map(item => placeExtinctionEntity(item, arena)), [arena, lang, runMode]);
 
   const projectWorld = projectExtinctionPoint;
 
@@ -3900,7 +4015,10 @@ function ExtinctionRoyale({
       wave: 1,
       enemies: buildEnemies(1),
       loot: buildLoot(1),
-      arena: EXTINCTION_ARENA,
+      arena,
+      gateReadyAt: 0,
+      nearbyGateId: null,
+      crossings: 0,
       jumpHeight: 0,
       jumpVelocity: 0,
       onPad: null,
@@ -3946,7 +4064,7 @@ function ExtinctionRoyale({
     stateRef.current = next;
     setRunSnapshot(buildRunSnapshot(next));
     sound.playSfx('levelup');
-  }, [buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
+  }, [arena, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
 
   const finishRun = useCallback((result) => {
     const state = stateRef.current;
@@ -3983,6 +4101,8 @@ function ExtinctionRoyale({
     state.jumpVelocity = 0;
     state.launchPad = null;
     state.onPad = null;
+    state.nearbyGateId = null;
+    state.gateReadyAt = 0;
     state.relaySummary = state.relayOperation ? {
       secured: Object.values(state.relayOperation.beacons).filter(entry => entry.status === 'secured').length
     } : null;
@@ -4079,7 +4199,7 @@ function ExtinctionRoyale({
               wx: boss.wx + (Math.random() - 0.5) * 3.5,
               wy: boss.wy - 1.8 - Math.random() * 1.8,
               shotTimer: 0
-            }));
+            }, state.arena));
           }
         }
 
@@ -4200,7 +4320,11 @@ function ExtinctionRoyale({
         }
         if (state.hp <= 0) finishRun('defeat');
         else if (runMode === 'infestation' && state.t >= EXTINCTION_INFESTATION_TARGET_FRAMES && canCompleteExtinctionFieldDirective(state)) finishRun('victory');
-        if (state.t % 18 === 0) {
+        // A player can walk across the entire gate between two HUD updates.
+        const gateId = getExtinctionPassage(state)?.to.id || null;
+        const gateChanged = gateId !== (state.nearbyGateId || null);
+        if (gateChanged) state.nearbyGateId = gateId;
+        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt) {
           setRunSnapshot(buildRunSnapshot(state));
         }
       }
@@ -4483,12 +4607,22 @@ function ExtinctionRoyale({
     sound.playSfx('special');
   };
 
-  const collectLoot = () => {
+  const collectLoot = (event) => {
     if (sessionPausedRef.current || intelRef.current) return;
     const state = stateRef.current;
     if (state.phase !== 'running') return;
     const item = getExtinctionLootTarget(state);
     if (!item) {
+      const passage = getExtinctionPassage(state);
+      if (passage && !getExtinctionDirectiveTarget(state, lang)) {
+        if (event?.repeat || !crossExtinctionPassage(state)) return;
+        state.statusText = lang === 'fr'
+          ? `Sortie ${passage.to.id} · face au centre. Retour dans 4 s.`
+          : `Exit ${passage.to.id} · facing centre. Return in 4 s.`;
+        sound.playSfx('confirm');
+        setRunSnapshot(buildRunSnapshot(state));
+        return;
+      }
       const directive = interactExtinctionFieldDirective(state, { lang });
       state.statusText = directive.feedback || (lang === 'fr' ? 'Aucun objet à portée.' : 'No nearby item.');
       if (directive.activated) sound.playSfx('confirm');
@@ -4548,6 +4682,7 @@ function ExtinctionRoyale({
         : (lang === 'fr' ? `${item.label} récupéré.` : `${item.label} collected.`);
     }
     sound.playSfx(item.type === 'ultimate' ? 'special' : 'coin');
+    setRunSnapshot(buildRunSnapshot(state));
   };
 
   const beginCanvasAim = (event) => {
@@ -4625,7 +4760,7 @@ function ExtinctionRoyale({
         reload();
         event.preventDefault();
       } else if (key === 'e') {
-        collectLoot();
+        collectLoot(event);
         event.preventDefault();
       } else if (['f', 'c', 'x'].includes(key)) {
         if (!event.repeat) activateSignature({ f: 'secondary', c: 'defense', x: 'special' }[key]);
@@ -4721,6 +4856,7 @@ function ExtinctionRoyale({
       </ImmersiveDrawer>
       <ImmersiveDrawer open={intelOpen} onClose={() => setIntelOpen(false)} lang={lang} title={lang === 'fr' ? 'Directive et commandes' : 'Directive and controls'}>
         <p>{objectives[runMode]}</p>
+        {intelOpen && <ExtinctionArenaPlan arena={arena} lang={lang} state={stateRef.current} />}
         {runSnapshot.objectiveText && <p data-extinction-current-objective>{runSnapshot.objectiveText}</p>}
         {runSnapshot.fieldWeapon && <p data-field-weapon-details>{lang === 'fr' ? 'Arme rangée' : 'Stowed weapon'} : {runSnapshot.fieldWeapon.name}
           {' · '}{runSnapshot.fieldWeapon.ammo}/{runSnapshot.fieldWeapon.maxAmmo}{' · '}{lang === 'fr' ? 'réserve' : 'reserve'} {runSnapshot.fieldWeapon.reserveAmmo}
@@ -4764,6 +4900,7 @@ function ExtinctionRoyale({
               ['infestation', 'Infestation', 'Infestation'], ['hunt', 'Chasse au Champion', 'Champion Hunt']
             ].map(([id, fr, en]) => <button key={id} type="button" aria-pressed={runMode === id} disabled={runActive || runEnded} onClick={() => { setRunMode(id); setDirectiveEnabled(false); if (id !== 'extraction') setFieldEnabled(false); }}><strong>{lang === 'fr' ? fr : en}</strong><small>{objectives[id]}</small></button>)}
           </div>
+          {!runActive && !runEnded && <ExtinctionArenaPlan arena={arena} lang={lang} />}
           {runMode === 'extraction' && <label className="extinction-relay-option">
             <input type="checkbox" data-relay-operation checked={relayEnabled || fieldSelected} disabled={runActive || runEnded || fieldSelected} onChange={event => setRelayEnabled(event.target.checked)} />
             <span><strong>{lang === 'fr' ? 'RELAIS SOUS PRESSION' : 'RELAYS UNDER PRESSURE'}</strong><small>{lang === 'fr' ? 'Option de terrain : active chaque balise, défends son périmètre trois secondes, puis stabilise-la. Les récompenses restent celles de l’Extraction.' : 'Field operation: activate each beacon, defend its perimeter for three seconds, then secure it. Extraction rewards apply.'}</small></span>
@@ -4784,7 +4921,7 @@ function ExtinctionRoyale({
             </label>
           )} />}
           <div className="extinction-pilot-selection">
-            <canvas width="150" height="150" aria-hidden="true" ref={canvas => { if (!canvas || !selectedHero) return; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 150, 150); drawPixelSprite(ctx, 75, 110, selectedHero, 0, 1, 104, 'nexus'); }} />
+            <canvas key={selectedHero?.id} width="150" height="150" aria-hidden="true" ref={canvas => { if (!canvas || !selectedHero) return; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 150, 150); drawPixelSprite(ctx, 75, 110, selectedHero, 0, 1, 104, 'nexus'); }} />
             <div><strong>{selectedHero?.name}</strong><span>{selectedHero?.universe}</span><small>{career.runs || 0} {lang === 'fr' ? 'runs archivées' : 'archived runs'} · {career.wins || 0} {lang === 'fr' ? 'victoires' : 'wins'} · {career.xp || 0} XP Extinction</small></div>
           </div>
           <select
@@ -4839,6 +4976,7 @@ function ExtinctionRoyale({
             <span>+{runSnapshot.rewards.gold} {lang === 'fr' ? 'Or' : 'Gold'} / +{runSnapshot.rewards.shards} {lang === 'fr' ? 'Fragments' : 'Shards'} / +{runSnapshot.rewards.modeXp} XP {lang === 'fr' ? 'Extinction' : 'Extinction'}</span>
             {runSnapshot.clearedPads > 0 && <small>{lang === 'fr' ? 'Circuit aérien' : 'Air circuit'} · {runSnapshot.clearedPads}/3</small>}
             {runSnapshot.dodgedRifts > 0 && <small>{lang === 'fr' ? 'Failles esquivées' : 'Rifts dodged'} · {runSnapshot.dodgedRifts}</small>}
+            {runSnapshot.crossings > 0 && <small>{arena.name[lang]} · {runSnapshot.crossings} {lang === 'fr' ? 'traversée' : 'crossing'}{runSnapshot.crossings > 1 ? 's' : ''}</small>}
             <small>{lang === 'fr' ? 'Récompenses transférées. Ce bilan reste ouvert jusqu’à ta validation.' : 'Rewards transferred. Results stay open until you continue.'}</small>
             {runSnapshot.relaySummary && <small>{lang === 'fr' ? 'Relais sous pression' : 'Relays under pressure'} · {runSnapshot.relaySummary.secured}/{EXTINCTION_BEACON_TARGET} {lang === 'fr' ? 'balises synchronisées' : 'beacons synchronized'}</small>}
             {runSnapshot.directiveSummary && <small data-directive-result={runSnapshot.directiveSummary.id}>{runSnapshot.directiveSummary.title} · {runSnapshot.directiveSummary.completed}/{runSnapshot.directiveSummary.required}</small>}
@@ -4897,12 +5035,20 @@ function ExtinctionRoyale({
                 </button>}
                 {runSnapshot.directive?.mode === 'hunt' && <button className="btn-retro extinction-primary-action" data-hunt-mark onClick={markHuntTarget} disabled={!runSnapshot.directive.canMark || sessionPaused || intelOpen}>{lang === 'fr' ? 'T · MARQUER' : 'T · MARK'}</button>}
                 <button className="btn-retro extinction-primary-action" onClick={activateRoleSkill} disabled={runSnapshot.skillCooldown > 0} title={lang === 'fr' ? 'Active la capacité spéciale liée au rôle du héros.' : 'Activate the selected hero role ability.'}>{runSnapshot.skillCooldown > 0 ? `ROLE ${Math.ceil(runSnapshot.skillCooldown / 60)}s` : 'ROLE'}</button>
-                <button className="btn-retro extinction-primary-action" onClick={collectLoot} disabled={!runSnapshot.nearbyLoot}
+                {runSnapshot.passage ? <button type="button" className="btn-retro extinction-primary-action" data-fps-passage={runSnapshot.passage.to.id}
+                  data-exit-risk={runSnapshot.passage.risk || undefined}
+                  onClick={collectLoot} disabled={runSnapshot.passage.ticks > 0 || sessionPaused || intelOpen}
+                  title={lang === 'fr' ? 'E · Traverse le passage violet pour rejoindre l’autre flanc.' : 'E · Cross the violet gate to the opposite side.'}>
+                  {runSnapshot.passage.ticks > 0 ? `${runSnapshot.passage.to.id} · ${Math.ceil(runSnapshot.passage.ticks / 60)}s` : `E · ${lang === 'fr' ? 'PASSAGE' : 'GATE'} ${runSnapshot.passage.to.id}`}
+                  {runSnapshot.passage.risk && <small>⚠ {(lang === 'fr'
+                    ? { rift: 'FAILLE', margin: 'MARGE', hostile: 'ENNEMI' }
+                    : { rift: 'RIFT', margin: 'MARGIN', hostile: 'ENEMY' })[runSnapshot.passage.risk]}</small>}
+                </button> : <button className="btn-retro extinction-primary-action" onClick={collectLoot} disabled={!runSnapshot.nearbyLoot}
                   aria-label={runSnapshot.nearbyLoot ? `LOOT: ${runSnapshot.nearbyLoot}` : 'LOOT'}
                   title={runSnapshot.nearbyLoot || (lang === 'fr' ? 'Approche-toi d un objet ou d une balise.' : 'Move near an item or beacon.')}>
                   <span className="extinction-action-label-full" aria-hidden="true">{runSnapshot.nearbyLoot ? `LOOT: ${runSnapshot.nearbyLoot}` : 'LOOT'}</span>
                   <span className="extinction-action-label-compact" aria-hidden="true">LOOT</span>
-                </button>
+                </button>}
                 {activeSignature && <div className="extinction-protocol-actions" role="group" aria-label={lang === 'fr' ? 'Protocoles personnels' : 'Personal protocols'}>
                   {[['secondary', 'F', 'SECONDAIRE', 'SECONDARY'], ['defense', 'C', 'DÉFENSE', 'DEFENSE'], ['special', 'X', 'ULTIME', 'ULTIMATE']].map(([slot, key, fr, en]) => {
                     const action = activeSignature.actions[slot];
@@ -5621,6 +5767,7 @@ export default function HubScreen({
   });
   // Une session active verrouille le hub sans demonter le composant de jeu.
   const gameWorkspaceRef = useRef(null);
+  const [modePickerOpen, setModePickerOpen] = useState(false);
   const [activeGameMode, setActiveGameMode] = useState(initialTab === 'mosaicHub' ? 'nexus' : null);
   const [extinctionFieldRequest, setExtinctionFieldRequest] = useState(null);
   useEffect(() => {
@@ -5710,6 +5857,18 @@ export default function HubScreen({
   }, [activeGameMode, activeTab, onGoToPortal, openNavigationTab]);
   const [selectedHeroId, setSelectedHeroId] = useState(() => unlockedHeroes.includes(initialNavigation.selectedHeroId) ? initialNavigation.selectedHeroId : unlockedHeroes[0]);
   const [squadProposal, setSquadProposal] = useState(null);
+  const wardrobeSection = useRef(null);
+  const wardrobeRequest = useRef(hubNavigationRef?.current?.revealWardrobe);
+  useEffect(() => {
+    const section = wardrobeSection.current;
+    const wardrobe = section?.querySelector('.character-wardrobe');
+    if (!wardrobe || !wardrobeRequest.current || section.dataset.hero !== wardrobeRequest.current) return;
+    wardrobeRequest.current = null;
+    section.open = true;
+    wardrobe.open = true;
+    wardrobe.querySelector('summary')?.focus({ preventScroll: true });
+    wardrobe.scrollIntoView({ block: 'start' });
+  }, []);
   const [squadProposalBusy, setSquadProposalBusy] = useState(false);
   const [squadProposalChecked, setSquadProposalChecked] = useState(0);
   const [squadUniverse, setSquadUniverse] = useState(initialNavigation.squadUniverse);
@@ -5839,7 +5998,7 @@ export default function HubScreen({
       Object.entries(CORRECTED_CANON_HERO_SPRITES).forEach(([heroId, output]) => {
         map.set(output, { output, available: true, source: heroId === 'arca_elyra' ? 'existing-project-frame-packing' : 'openai-reference-correction' });
       });
-      DISCIPLINE_SPRITE_REGISTRY.entries.filter(entry => entry.available).forEach(entry => {
+      [...NEXUS_EDITIONS, ...DISCIPLINE_SPRITE_REGISTRY.entries.filter(entry => entry.available)].forEach(entry => {
         map.set(entry.src, { output: entry.src, available: true, source: 'generated-static-costume' });
       });
       return map;
@@ -8952,7 +9111,12 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
   const isTrioArcVisibleForRoster = (stage) => {
     return Boolean(stage.trioArc && isStageUnlocked(stage));
   };
+  const browsingMode = missionScreen === 'modeMissions';
   const missionCategoryFilter = (stage) => {
+    if (browsingMode) {
+      if (isOcStoryStage(stage)) return isCurrentStoryChapterStage(stage);
+      return isUniverseCombatMission(stage) || stage.campaignDependency === 'originalCampaign';
+    }
     if (missionScreen === 'universeMissions') return isUniverseCombatMission(stage, { isMainCampaign: isOcStoryStage(stage) });
     if (missionScreen === 'ocDlc') return Boolean(stage.ocDlc);
     if (missionScreen === 'trials') return Boolean(stage.nonCombatTrial || stage.nonCombat || stage.nC);
@@ -9059,7 +9223,13 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       image: '/images/missions/universe-arcs.webp'
     }
   };
-  const selectedMissionMeta = missionScreenMeta[missionScreen] || missionScreenMeta.story;
+  const selectedMode = browsingMode && GAME_DESTINATIONS.find(mode => mode.missionMode === missionModeFilter);
+  const selectedMissionMeta = browsingMode ? {
+    ...missionScreenMeta.universeMissions,
+    image: selectedMode?.art || missionScreenMeta.universeMissions.image,
+    label: selectedMode?.title || { fr: 'Missions par mode', en: 'Missions by mode' },
+    desc: { fr: 'Retrouve le chapitre actif et les missions des mondes installés. Le combat libre permet de créer une rencontre avec tes alliés.', en: 'Explore your current chapter and missions in installed worlds. Create an encounter with your allies in Custom Battle.' }
+  } : missionScreenMeta[missionScreen] || missionScreenMeta.story;
   const missionPool = visibleStages.filter(stage => !stage.finalGameBoss && missionCategoryFilter(stage) && (missionModeFilter === 'all' || stage.mode === missionModeFilter));
   const isFactionArcScreen = missionScreen === 'factionArcs';
   const activeNarrativeArcs = missionScreen === 'universeArcs'
@@ -9155,6 +9325,28 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       return focusedNarrativeArcIds.has(arcId);
     })
     : missionPool;
+  const openMode = id => {
+    const destination = destinationNavigation(id);
+    if (!destination || activeGameMode) return;
+    setModePickerOpen(false);
+    if (destination.missionModeFilter) {
+      if (missionScreen !== destination.missionScreen) {
+        missionEntryRequestRef.current = { view: destination.missionWorkspaceView, modeFilter: destination.missionModeFilter };
+      }
+      setMissionScreen(destination.missionScreen);
+      setMissionWorkspaceView(destination.missionWorkspaceView);
+      setMissionModeFilter(destination.missionModeFilter);
+      setDirectoryQuery('');
+      setDirectoryStatus('all');
+      setMediaFilter('all');
+      setBriefingStageId(null);
+      setSelectedNarrativeArcId(null);
+      setSelectedNarrativeGroupId(null);
+      setShowMissionArchive(false);
+    }
+    openNavigationTab({ id: destination.activeTab });
+  };
+
   useEffect(() => {
     const entryRequest = missionEntryRequestRef.current;
     if (previousMissionScreenRef.current === missionScreen && !entryRequest) return;
@@ -9168,11 +9360,11 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         ? 'campaign'
         : missionScreen === 'ocDlc'
           ? 'library'
-          : missionScreen === 'universeMissions'
+          : ['universeMissions', 'modeMissions'].includes(missionScreen)
             ? 'missions'
           : 'map'
     ));
-    setMissionModeFilter('all');
+    setMissionModeFilter(entryRequest?.modeFilter || 'all');
     setDirectoryQuery('');
     setDirectoryStatus('all');
     setNarrativeGroupQuery('');
@@ -9307,7 +9499,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     .filter(mission => completedStageIdSet.has(String(mission.id)))
     .length;
   const isArcMissionScreen = Boolean(narrativeArcScreenType);
-  const showModeFilters = ['story', 'ocDlc', 'universeMissions', 'fusionMissions', 'trials'].includes(missionScreen)
+  const showModeFilters = ['story', 'ocDlc', 'universeMissions', 'modeMissions', 'fusionMissions', 'trials'].includes(missionScreen)
     && ['map', 'missions'].includes(missionWorkspaceView);
   const missionWorkspaceItems = missionScreen === 'story'
     ? [
@@ -9357,7 +9549,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
           tooltip: { fr: 'Affiche les missions des actes annexes actuellement actifs.', en: 'Show missions from currently active standalone acts.' }
         }
       ]
-      : missionScreen === 'universeMissions'
+      : browsingMode || missionScreen === 'universeMissions'
         ? [
           { id: 'map', label: { fr: 'CARTE DES FAILLES', en: 'RIFT MAP' }, count: missionPool.length,
             tooltip: { fr: 'Localise les confrontations des univers.', en: 'Locate universe encounters.' } },
@@ -9435,7 +9627,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
             ? 'Les routes marquent les cellules ou trois signatures doivent agir ensemble. Chaque arc ouvre ses chapitres de synergie.'
             : 'Routes mark cells where three signatures must act together. Each arc opens its synergy chapters.'
         }
-        : missionScreen === 'universeMissions'
+        : browsingMode || missionScreen === 'universeMissions'
           ? {
             kicker: lang === 'fr' ? 'CARTE DES FAILLES / UNIVERS' : 'RIFT MAP / UNIVERSES',
             title: lang === 'fr' ? 'Confrontations des univers' : 'Universe encounters',
@@ -10158,7 +10350,23 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       )}
 
       <nav className="hub-navigation" aria-label={lang === 'fr' ? 'Navigation du Nexus' : 'Nexus navigation'}>
+        {modePickerOpen && !activeGameMode && <ModeSelector lang={lang} onClose={() => setModePickerOpen(false)} onSelect={openMode} />}
         <div className="hub-navigation-primary">
+          {!activeGameMode && <button className="hub-modes-launcher" type="button" aria-haspopup="dialog" onClick={() => setModePickerOpen(true)}>
+            <span aria-hidden="true">◇</span> {lang === 'fr' ? 'MODES DE JEU' : 'GAME MODES'}
+          </button>}
+          <select className="hub-nav-compact" aria-label={lang === 'fr' ? 'Sections du Nexus' : 'Nexus sections'}
+            value={activeTab} onChange={event => {
+              const key = event.target.value;
+              const target = HUB_NAV_GROUPS.flatMap(group => group.portal ? [group] : group.tabs).find(tab => tab.id === key);
+              if (target) openNavigationTab(target);
+            }}>
+            {HUB_NAV_GROUPS.map(group => group.portal
+              ? <option key={group.id} value={group.id}>{getLocalizedText(group.label, lang)}</option>
+              : <optgroup key={group.id} label={getLocalizedText(group.label, lang)}>
+                  {group.tabs.map(tab => <option key={tab.id} value={tab.id}>{getLocalizedText(tab.label, lang)}</option>)}
+                </optgroup>)}
+          </select>
           {HUB_NAV_GROUPS.map(group => (
             <button
               key={group.id}
@@ -10411,7 +10619,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
         {/* Tab 1: Missions */}
         {activeTab === 'missions' && (
-          <div className="glass-panel" style={{ padding: '20px', borderRadius: '8px' }}>
+          <div className={browsingMode ? 'glass-panel mode-missions' : 'glass-panel'} style={{ padding: '20px', borderRadius: '8px' }}>
             {missionScreen === 'index' && (
               <h3 style={{ margin: '0 0 15px 0', fontSize: '18px', color: '#39c5bb' }}>
                 {lang === 'fr' ? 'ECRAN DES MISSIONS' : 'MISSION SCREEN'}
@@ -10496,7 +10704,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                   className="btn-retro"
                   title={lang === 'fr' ? 'Retourne au choix des categories de missions.' : 'Return to mission category selection.'}
                 >
-                  {lang === 'fr' ? 'RETOUR AUX ECRANS' : 'BACK TO SCREENS'}
+                  {lang === 'fr' ? 'TOUTES LES OPÉRATIONS' : 'ALL OPERATIONS'}
                 </button>
                 <div className="mission-view-hero-copy">
                   <span className="portal-focus-kicker">{lang === 'fr' ? 'OPERATIONS / ROUTE ACTIVE' : 'OPERATIONS / ACTIVE ROUTE'}</span>
@@ -10521,7 +10729,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                 </div>
               </div>
             </section>
-            <div className="mission-view-toolbar">
+            {(!browsingMode || missionWorkspaceView === 'map') && <div className="mission-view-toolbar">
               <span>
                 {isFactionArcScreen
                   ? (lang === 'fr'
@@ -10544,7 +10752,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                   {lang === 'fr' ? 'RECALCULER LA ROUTE' : 'RECALCULATE ROUTE'}
                 </button>
               )}
-            </div>
+            </div>}
             {selectedNarrativeArc ? (
               <NarrativeArcDetailPage
                 lang={lang}
@@ -10659,9 +10867,18 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                       >
                         {mode === 'all'
                           ? (lang === 'fr' ? 'TOUS LES MODES' : 'ALL MODES')
+                          : mode === 'Smash' && browsingMode ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE')
                           : (lang === 'fr' && mode === 'Tactics' ? 'TACTIQUE' : mode.toUpperCase())}
                       </button>
                     ))}
+                    {browsingMode && <button type="button" className="btn-retro mode-free-battle" onClick={() => {
+                      if (['Tactics', 'RPG', 'Smash'].includes(missionModeFilter)) {
+                        setPortalCollection(previous => ({
+                          ...previous, customBattlePreset: { ...previous.customBattlePreset, mode: missionModeFilter }
+                        }));
+                      }
+                      openNavigationTab({ id: 'customBattle' });
+                    }}>{lang === 'fr' ? 'COMBAT LIBRE' : 'CUSTOM BATTLE'} ›</button>}
                   </div>
                 )}
 
@@ -10742,7 +10959,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                         selectedStageId={briefingStageId}
                         viewType={missionScreen === 'fusionMissions'
                           ? 'fusion'
-                          : missionScreen === 'universeMissions'
+                          : browsingMode || missionScreen === 'universeMissions'
                             ? 'universe'
                           : missionScreen === 'ocDlc'
                             ? 'ocDlc'
@@ -11149,7 +11366,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                     border: `1px solid ${selectedHero.primaryColor}33`,
                     overflow: 'hidden'
                   }}>
-                    <canvas id="detailCanvas" width="300" height="250" style={{ width: '100%', maxWidth: '340px', height: '250px' }} ref={(el) => {
+                    <canvas id="detailCanvas" key={selectedHero.id + '-' + (heroSkins?.[selectedHero.id] || 'default')} width="300" height="250" style={{ width: '100%', maxWidth: '340px', height: '250px' }} ref={(el) => {
                       if (!el) return;
                       const ctx = el.getContext('2d');
                       ctx.clearRect(0, 0, 300, 250);
@@ -11270,7 +11487,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                   </div>
                 </div>
 
-                <details className="hub-dossier-section"><summary>{lang === 'fr' ? 'APPARENCES & GARDE-ROBE' : 'APPEARANCES & WARDROBE'}</summary>
+                <details className="hub-dossier-section" ref={wardrobeSection} data-hero={selectedHero.id}><summary>{lang === 'fr' ? 'APPARENCES & GARDE-ROBE' : 'APPEARANCES & WARDROBE'}</summary>
                 <div style={{ marginTop: '12px', padding: '12px', border: '1px solid rgba(57,197,187,0.18)', background: 'rgba(57,197,187,0.05)', borderRadius: '4px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', marginBottom: '10px' }}>
                     <div>

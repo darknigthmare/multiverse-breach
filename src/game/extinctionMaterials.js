@@ -1,3 +1,5 @@
+import { EXTINCTION_PASSAGE_RADIUS } from './extinctionArena.js';
+
 // Original procedural materials. Bake them once in world space, separately
 // from the universe illustration, actors, interactive objects and HUD.
 const DENSITY = 48;
@@ -73,6 +75,7 @@ function paving() {
 }
 
 function floor(arena) {
+  const accent = arena.accent || cyan;
   const ctx = surface(Math.ceil((arena.maxX - arena.minX) * DENSITY), Math.ceil((arena.maxY - arena.minY) * DENSITY));
   const { width, height } = ctx.canvas;
   ctx.fillStyle = ctx.createPattern(paving(), 'repeat');
@@ -88,14 +91,14 @@ function floor(arena) {
     ctx.fillStyle = '#307a96';
     ctx.fillRect(u - 1, 0, 3, height);
     for (let v = 30; v < height; v += 96) {
-      ctx.fillStyle = cyan;
+      ctx.fillStyle = accent;
       ctx.fillRect(u - 1, v, 3, 36);
-      light(ctx, u, v + 18, 35, '#47cbee55');
+      light(ctx, u, v + 18, 35, accent + '55');
     }
   }
   for (let y = Y(5); y < height; y += 8 * DENSITY) {
     const x = X(0);
-    light(ctx, x, y, 104, '#3e94be42');
+    light(ctx, x, y, 104, accent + '42');
     ctx.lineWidth = 1.5;
     for (const radius of [44, 58, 63]) {
       ctx.beginPath();
@@ -107,7 +110,7 @@ function floor(arena) {
     ctx.translate(x, y);
     for (let i = 0; i < 8; i++) {
       ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = i % 2 ? gold : cyan;
+      ctx.fillStyle = i % 2 ? gold : accent;
       ctx.fillRect(-1, 41, 2, 26);
       ctx.beginPath();
       ctx.moveTo(0, 6); ctx.lineTo(6, 15); ctx.lineTo(0, 36); ctx.lineTo(-6, 15);
@@ -123,12 +126,26 @@ function floor(arena) {
     ctx.fillStyle = '#070c19bb';
     ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
     ctx.restore();
-    if (box.kind === 'pylon') light(ctx, x + w / 2, y + h / 2, w * 1.6, '#2db9ff64');
+    if (box.kind === 'pylon') light(ctx, x + w / 2, y + h / 2, w * 1.6, accent + '64');
+  }
+  for (const gate of arena.gates || []) {
+    const x = X(gate.wx), y = Y(gate.wy), radius = DENSITY * EXTINCTION_PASSAGE_RADIUS;
+    light(ctx, x, y, radius * 2, '#9a4affcd');
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#e4aeff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#fbd7ff';
+      ctx.fillRect(-2, radius - 9, 4, 14);
+    }
+    ctx.restore();
   }
   return { ...material(ctx), density: DENSITY };
 }
 
-function face(kind, side) {
+function face(kind, side, accent = cyan) {
   const tower = kind === 'pylon';
   const wall = kind === 'wall';
   const height = tower ? 192 : 64;
@@ -155,17 +172,17 @@ function face(kind, side) {
       ctx.fillStyle = '#62738b'; ctx.fillRect(19, y + 2, 58, 1);
     }
     panel(ctx, 31, 14, 34, height - 28, 16, '#152139', gold);
-    ctx.fillStyle = '#26afdc'; ctx.fillRect(44, 30, 8, height - 60);
+    ctx.fillStyle = accent; ctx.fillRect(44, 30, 8, height - 60);
     ctx.fillStyle = '#d4feff'; ctx.fillRect(46, 34, 4, height - 68);
     panel(ctx, 24, 51, 48, 48, 24, '#162b41', '#ffcc80');
-    panel(ctx, 34, 61, 28, 28, 14, '#1e92bc', cyan);
-    panel(ctx, 40, 67, 16, 16, 8, '#edffff', cyan);
-    light(ctx, 48, 75, 45, '#26daff99');
+    panel(ctx, 34, 61, 28, 28, 14, '#24345b', accent);
+    panel(ctx, 40, 67, 16, 16, 8, '#edffff', accent);
+    light(ctx, 48, 75, 45, accent + 'aa');
   } else {
     ctx.fillStyle = '#0d172d'; ctx.fillRect(20, 25, 56, 14);
-    ctx.fillStyle = wall ? cyan : '#ffcb64';
+    ctx.fillStyle = wall ? accent : '#ffcb64';
     for (let x = 24; x < 72; x += 8) ctx.fillRect(x, 28, 5, 8);
-    light(ctx, 48, 32, 32, wall ? '#3bc8ff55' : '#ffad3f77');
+    light(ctx, 48, 32, 32, wall ? accent + '55' : '#ffad3f77');
   }
   if (side) {
     ctx.fillStyle = '#03092150';
@@ -177,8 +194,8 @@ function face(kind, side) {
 export function createExtinctionMaterials(arena) {
   return {
     floor: floor(arena),
-    pylon: [face('pylon', false), face('pylon', true)],
+    pylon: [face('pylon', false, arena.accent), face('pylon', true, arena.accent)],
     barrier: [face('barrier', false), face('barrier', true)],
-    wall: [face('wall', false), face('wall', true)]
+    wall: [face('wall', false, arena.accent), face('wall', true, arena.accent)]
   };
 }

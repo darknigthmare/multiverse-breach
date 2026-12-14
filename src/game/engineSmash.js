@@ -68,6 +68,8 @@ import {
   isMeleeHitLocked,
   isMeleeMovementLocked,
   performMeleeLedgeAction,
+  rebindMeleeLedge,
+  syncMeleeLedgePosition,
   releaseMeleeCharge,
   releaseMeleeShield,
   setMeleeCrouch,
@@ -593,7 +595,13 @@ export class EngineSmash {
       if (actionName === MELEE_ACTIONS.ledgeAttack || actionName === MELEE_ACTIONS.attackLight) {
         return performMeleeLedgeAction(actor, 'attack');
       }
-      if (actionName === MELEE_ACTIONS.jump) return performMeleeLedgeAction(actor, 'jump');
+      if (actionName === MELEE_ACTIONS.jump) {
+        const jumped = performMeleeLedgeAction(actor, 'jump');
+        // The held-input snapshot follows this same press in the next step.
+        // Only a release and fresh press should spend the airborne jump.
+        if (jumped) actor.jumpHeld = true;
+        return jumped;
+      }
     }
 
     if (actionName === MELEE_ACTIONS.attackLight) {
@@ -1802,15 +1810,18 @@ export class EngineSmash {
     const activeGroundTransition = groundedForLocomotion && ['land', 'turn', 'crouchExit'].includes(actor.state)
       && actor.stateElapsed < (MELEE_TRANSITION_DATA[actor.state]?.duration || 0);
 
-    actor.vx = actor.crouching ? 0 : direction * speed;
+    // Neutral steering must not erase the authored inward launch before
+    // physics sees it. A directional input can override it immediately.
+    const ledgeLaunch = actor.state === 'ledgeJump' && actor.stateElapsed === 0;
     if (direction && !actor.crouching) {
+      actor.vx = direction * speed;
       const changedDirection = actor.facing !== direction;
       actor.facing = direction;
       if (groundedForLocomotion && !activeGroundTransition) {
         transitionMeleeState(actor, changedDirection ? 'turn' : Math.abs(direction) > 0.8 ? 'run' : 'walk', { force: true, restart: changedDirection });
       }
     } else {
-      actor.vx = 0;
+      if (!ledgeLaunch) actor.vx = 0;
       if (actor.crouching) {
         if (actor.state === 'idle') transitionMeleeState(actor, 'crouchEnter', { force: true });
       } else if (['run', 'walk', 'turn', 'crouchExit'].includes(actor.state) && !activeGroundTransition) {
@@ -1952,6 +1963,10 @@ export class EngineSmash {
       const dx = platformData.x1 - oldX1;
       const dy = platformData.y - oldY;
       actors.forEach(actor => {
+        if (actor.ledge) {
+          if (actor.ledge.platform === platformData) syncMeleeLedgePosition(actor);
+          return;
+        }
         const wasStanding = actor.x >= oldX1 && actor.x <= oldX2
           && Math.abs(actor.y - oldY) <= 5
           && actor.vy >= -0.2;
@@ -2029,6 +2044,7 @@ export class EngineSmash {
     const oldPlatforms = this.platforms;
     const actors = [...this.heroes, ...this.enemies].filter(actor => actor.currentHp > 0);
     actors.forEach(actor => {
+      if (actor.ledge || actor.state === 'ledgeClimb') return;
       const support = oldPlatforms.find(platformData => (
         actor.x >= platformData.x1
         && actor.x <= platformData.x2
@@ -2044,6 +2060,7 @@ export class EngineSmash {
       this.height,
       layoutIndex
     ).map(platformData => ({ ...platformData, surface, textureId }));
+    actors.forEach(actor => rebindMeleeLedge(actor, this.platforms));
     this.arena.platforms = this.platforms;
     this.arena.groundY = this.platforms[0].y;
     this.groundY = this.platforms[0].y;

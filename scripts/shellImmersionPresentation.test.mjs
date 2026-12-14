@@ -74,3 +74,18 @@ test('creating an Anchor keeps local play primary and account controls in an opt
   assert.ok(html.includes('Mirelle'));
   assert.ok(html.includes('Bastion'));
 });
+
+test('the first title action always works with the current Trace and honors hidden editions', () => {
+  const props = { phase: 'title', lang: 'fr', progressSummary: { completedStages: 2, seasonLevel: 1, unlockedHeroes: 3 } };
+  const fresh = render(IntroSequence, props);
+  assert.ok(fresh.includes('mirelle-nocturne.webp'));
+  assert.ok(fresh.includes('data-action="start"'));
+  assert.ok(!fresh.includes('data-action="resume"'));
+  assert.ok(!fresh.includes('data-action="collection"'));
+  const returning = render(IntroSequence, { ...props, onboarding: { profileCreated: true, prologueCompleted: true }, editions: [] });
+  assert.ok(returning.includes('data-action="resume"'));
+  assert.ok(returning.indexOf('data-action="resume"') < returning.indexOf('data-action="start"'));
+  assert.ok(returning.includes('data-action="replay"'));
+  assert.ok(!returning.includes('mirelle-nocturne.webp'));
+  assert.ok(!returning.includes('data-action="gallery"'));
+});

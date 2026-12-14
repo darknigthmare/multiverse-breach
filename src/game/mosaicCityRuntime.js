@@ -59,7 +59,7 @@ export const getMosaicSceneObstacles = (district, zones = []) => [
   ...getMosaicScenery(district).map(building => ({
     id: building.id, x: building.x, y: building.y + building.h - 18 - MOSAIC_PERSON_FOOT_OFFSET, w: building.w, h: 18
   })),
-  ...zones.filter(zone => zone.action && zone.action !== 'talk' && zone.action !== 'relay').map(zone => {
+  ...zones.filter(zone => zone.action && !['talk', 'relay', 'lantern'].includes(zone.action)).map(zone => {
     const anchor = getMosaicZoneAnchor(zone);
     return { id: `terminal-${zone.id}`, x: anchor.x - 22, y: anchor.y + 8 - MOSAIC_PERSON_FOOT_OFFSET, w: 44, h: 10 };
   })

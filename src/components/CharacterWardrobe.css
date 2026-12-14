@@ -18,3 +18,22 @@
 .character-wardrobe__contract,.character-wardrobe__footer{margin-top:14px;border-top:1px solid #35505b;padding-top:10px}
 .character-wardrobe__footer p{color:#bacbd2;font-size:12px}
 @media(max-width:480px){.character-wardrobe__cards{grid-template-columns:1fr}.character-wardrobe__sections button{flex:1 1 120px}}
+
+.character-wardrobe input[type="search"] { border: 1px solid #627584; padding-inline: 12px; background: #090f1d; color: #f3f6ff; }
+.character-wardrobe input[type="search"]::placeholder { color: #b2b6c3; }
+.character-wardrobe__card.nexus-costume {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px;
+  background: linear-gradient(135deg,#181523,#0b121e); border: 1px solid #dbbd8266;
+}
+.nexus-costume h5 { font: 600 21px 'Arca Cinzel',serif; color: #ffefcb; width: 100%; margin: 0; }
+.nexus-costume-art { width: 100%; position: relative; aspect-ratio: 2.2; min-height: 195px; max-height: 338px; overflow: hidden; }
+.nexus-costume-art img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 70% 23%; }
+.nexus-costume-art img + img { width: 36%; object-fit: contain; filter: drop-shadow(1px 1px 10px #090612); }
+.nexus-costume p { margin: 0; color: #e0ddea; font: 15px/1.42 system-ui,sans-serif; flex-basis: 100%; }
+.nexus-costume button { font: 600 18px 'Arca Barlow',sans-serif; color: #ffdf9d; border-color: #f4c78590; background: #101425; }
+.nexus-costume button[aria-pressed] { margin-left: auto; }
+.nexus-costume button[aria-pressed="false"] { color: #110c1b; background: #f6d390; }
+.nexus-costume button[aria-pressed="true"] { color: #d4ffee; }
+.nexus-costume button:is(:hover,:focus-visible) { outline: 2px solid #ffe0aa; outline-offset: 2px; }
+.nexus-costume .character-wardrobe__badge { order: 1; font-size: 13px; }
+.character-wardrobe { scroll-margin-top: 12px; }

@@ -19,6 +19,10 @@ import { applyCombatHealing } from './combatHealing.js';
 import { getBespinVaderTacticsAbility } from './starWarsBespinVader.js';
 import { resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
 
+import { applyTacticsSupport } from './tacticsSupport.js';
+import { getTacticsForecast } from './tacticsForecast.js';
+import { drawTacticsGuard } from './tacticsGuard.js';
+
 const rays = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 const living = unit => (unit?.currentHp ?? unit?.hp ?? 0) > 0;
 const cell = surface => ({ ...terrainSurfaceRef(surface), gridX: surface.x, gridY: surface.y });
@@ -33,6 +37,8 @@ export class TacticsVerticalRuntime {
     this.selectedSurfaceId = null;
     this.lastMove = null;
     this.revision = 0;
+    this.threatSources = {};
+    this.threatCache = {};
   }
 
   surface(ref) { return getTerrainSurface(this.terrain, ref); }
@@ -54,7 +60,8 @@ export class TacticsVerticalRuntime {
     const profile = this.ability(unit, action);
     const raw = this.definition(unit, action) || {};
     const explicit = Object.assign({}, unit?.tacticsAttacks?.[action], raw.tactics, raw.attackProfile, raw.tacticsProfile);
-    const effect = explicit.effect || profile?.effect || raw.targeting?.effect || 'damage';
+    const fallback = action === 'defense' && raw.reduce != null && !raw.dmg ? 'guard' : 'damage';
+    const effect = explicit.effect || profile?.effect || raw.targeting?.effect || fallback;
     const delivery = explicit.delivery || profile?.delivery || raw.targeting?.delivery || 'melee';
     const shape = explicit.shape || (delivery === 'radial' ? 'radial' : profile?.shape || raw.targeting?.shape || 'single');
     const pixelRange = profile?.range || raw.targeting?.range || raw.range;
@@ -202,7 +209,7 @@ export class TacticsVerticalRuntime {
   viewState() {
     const e = this.engine, selected = this.surface(this.selectedSurfaceId);
     const move = e.movementRange?.find(entry => entry.surfaceId === selected?.id);
-    const attack = e.attackRange?.some(entry => entry.surfaceId === selected?.id);
+    const attack = e.attackRange?.find(entry => entry.surfaceId === selected?.id);
     const occupied = selected && this.occupied(selected.x, selected.y, e.activeUnit, selected.id);
     const human = e.activeUnitType === 'hero' || (e.opponentControl === 'p2' && e.activeUnitType === 'enemy');
     const reachable = human && (e.actionPhase === 'move' ? !!move : e.actionPhase === 'action' ? !!attack : false);
@@ -211,11 +218,19 @@ export class TacticsVerticalRuntime {
     else if (!human) reason = 'Tour de l’adversaire';
     else if (e.paused) reason = 'Combat en pause';
     else if (e.actionPhase === 'moving') reason = 'Déplacement en cours';
-    else if (!selected?.walkable || (e.actionPhase === 'move' && this.pathOptions(e.activeUnit).isBlocked?.(selected))) reason = 'Surface impraticable';
+    else if ((!selected?.walkable && !attack?.guard) || (e.actionPhase === 'move' && this.pathOptions(e.activeUnit).isBlocked?.(selected))) reason = 'Surface impraticable';
     else if (e.actionPhase === 'move' && occupied) reason = 'Surface occupée';
     else if (!reachable) reason = e.actionPhase === 'move' ? 'Hors budget ou aucun passage praticable' : 'Hors portée ou ligne de vue obstruée';
+    const forecast = getTacticsForecast(this, selected, move, attack);
+    // The HUD takes snapshots on selection changes and at its normal cadence.
+    // Reuse that footprint during animation instead of resolving targets per frame.
+    this.overlay = { revision: this.revision, turn: e.turnSerial, phase: e.actionPhase, action: e.selectedAction, forecast };
     return {
-      vertical: true, levels: this.levels(), visibleLevel: this.visibleLevel,
+      guardChoices: e.actionPhase === 'action' && e.attackRange?.[0]?.guard
+        ? e.attackRange.filter(option => this.isVisible(option.surfaceId)).map(option => ({
+          id: option.surfaceId, direction: option.guard.direction, stay: option.surfaceId === e.activeUnit.surfaceId
+        })) : [],
+      forecast, vertical: true, levels: this.levels(), visibleLevel: this.visibleLevel,
       battlefieldInfo: {
         id: e.battlefield.id, label: e.battlefield.label,
         universe: e.battlefield.source?.universe || e.stage.universe,
@@ -225,7 +240,7 @@ export class TacticsVerticalRuntime {
       selectedSurfaceId: this.selectedSurfaceId, revision: this.revision,
       selectedSurface: selected ? { ...cell(selected), id: selected.id, materialId: selected.materialId,
         ...(selected.materialLabel ? { materialLabel: selected.materialLabel } : {}),
-        type: selected.type, moveCost: move?.cost ?? selected.moveCost, reachable, reason,
+        type: selected.type, moveCost: e.actionPhase === 'move' ? move?.cost : undefined, reachable, reason,
         path: move?.path || [], transitions: move?.transitions || [] } : null,
       stackedSurfaces: selected ? getSurfacesAt(this.terrain, selected.x, selected.y).filter(s => this.isVisible(s.id)).map(s => ({
         id: s.id, surfaceId: s.id, x: s.x, y: s.y, z: s.z, materialId: s.materialId, type: s.type,
@@ -484,7 +499,8 @@ export class TacticsVerticalRuntime {
     const canonEffect = profile.effect === 'damage' && resolveCanonHeroAttackEffect(attacker, attack);
     if (canonEffect?.confirmedImpact && targets.length) e.playSfx(canonEffect.sfx);
     const applied = [];
-    for (const { unit } of targets) {
+    for (const entry of targets) {
+      const { unit } = entry;
       if (profile.effect === 'revive' && (!canOccupyTerrainSurface(this.terrain, unit, this.pathOptions(unit)) || living(unit))) continue;
       applied.push({ unit, type: targets.find(entry => entry.unit === unit)?.type, cell: cell(this.surface(unit)) });
       if(isSourceBubbleCaptureProfileWave17(profile)){armBubbleCaptureWave17(attacker,unit,profile,{hostile:true});continue;}
@@ -493,6 +509,13 @@ export class TacticsVerticalRuntime {
       if (profile.effect === 'damage') {
         const dealt = e.applyDamage(attacker, unit, damage, status || profile.statusEffect, { actionType: action });
         if (canonEffect?.confirmedImpact && dealt > 0) e.emitTacticsCanonAttackEffect(attacker, unit, attack);
+        continue;
+      }
+      if (entry.profile && !entry.profile.protection) {
+        if (profile.effect === 'revive') e.invalidateActorActions(unit);
+        const { amount, cleansed } = applyTacticsSupport(attacker, entry);
+        const label = amount > 0 ? '+' + Math.round(amount) + ' HP' : cleansed ? 'CLEANSE' : profile.effect.toUpperCase();
+        e.particles.add(unit.x, unit.y - 25, 0, -1, '#83e6cc', 10, 36, 'text', label);
         continue;
       }
       const ticks = Math.max(1, Math.round((profile.effectDuration || profile.duration || 2) * 60));
@@ -511,30 +534,35 @@ export class TacticsVerticalRuntime {
     }
     return applied;
   }
-  threats() {
-    const e = this.engine, result = new Map();
-    const profileSignature = e.enemies.map(unit => {
-      const p = e.getAttackProfile(unit, 'enemy');
-      return [p.effect, p.delivery, p.shape, p.range, p.minRange, p.areaRadius, p.axes,
+  threats(side = 'enemy') {
+    const e = this.engine;
+    const attackers = side === 'hero' ? e.heroes : e.enemies;
+    const slot = side === 'hero' ? 'simple' : 'enemy';
+    const profileSignature = attackers.map(unit => {
+      const p = e.getAttackProfile(unit, slot);
+      return [e.isTacticsControlled(unit), p.effect, p.delivery, p.shape, p.range, p.minRange, p.areaRadius, p.axes,
         p.directions, p.maxTargets, p.pierceUnits, p.pierceObstacles, p.pierceTerrain, p.blocksOnUnits].join(':');
     }).join('|');
     const signature = profileSignature + this.entries().map(entry => [entry.type, entry.unit.id, entry.unit.surfaceId,
       entry.unit.tacticsHeight, entry.unit.tacticsFootprint?.width, entry.unit.tacticsFootprint?.height,
       entry.unit.currentHp > 0 || entry.unit.hp > 0].join(':')).join('|');
-    if (signature === this.threatSignature && this.threatCache) return this.threatCache;
-    e.enemyThreatCells = new Map();
-    for (const enemy of e.enemies.filter(living)) {
-      const affected = new Map(), profile = e.getAttackProfile(enemy, 'enemy');
-      if (profile.effect !== 'damage'&&!isJadeInformationProfileWave17(profile)) { e.enemyThreatCells.set(enemy, affected); continue; }
+    if (this.threatCache[side]?.signature === signature
+      && attackers.every(unit => !living(unit) || this.threatSources[side].has(unit))) return this.threatCache[side].result;
+    const result = new Map(), sources = new Map();
+    for (const attacker of attackers.filter(living)) {
+      const affected = new Map(), profile = e.getAttackProfile(attacker, slot);
+      sources.set(attacker, affected);
+      if (profile.effect !== 'damage' && !isJadeInformationProfileWave17(profile)) continue;
       for (const support of this.terrain.surfaces) {
         const anchor = cell(support);
-        if (!e.canAttackCell(enemy, anchor, profile)) continue;
-        for (const impacted of this.threatCells(enemy, anchor, 'enemy', 'enemy')) affected.set(impacted.surfaceId, impacted);
+        if (!e.canAttackCell(attacker, anchor, profile)) continue;
+        for (const impacted of this.threatCells(attacker, anchor, slot, side)) affected.set(impacted.surfaceId, impacted);
       }
       for (const [id, impacted] of affected) result.set(id, { ...impacted, count: (result.get(id)?.count || 0) + 1 });
-      e.enemyThreatCells.set(enemy, affected);
     }
-    this.threatSignature = signature; this.threatCache = result;
+    this.threatSources[side] = sources;
+    if (side === 'enemy') e.enemyThreatCells = sources;
+    this.threatCache[side] = { signature, result };
     return result;
   }
   threatCells(attacker, target, action, side) {
@@ -839,11 +867,15 @@ export class TacticsVerticalRuntime {
   }
   draw(ctx, time) {
     const e = this.engine;
-    const threatMap = e.getEnemyThreatMap();
+    const threatMap = this.threats(e.activeUnitType === 'enemy' && e.opponentControl === 'p2' ? 'hero' : 'enemy');
     const movement = new Map((e.actionPhase === 'move' ? e.movementRange : []).map(entry => [entry.surfaceId, entry]));
-    const attacks = new Set((e.actionPhase === 'action' ? e.attackRange : []).map(entry => entry.surfaceId));
+    const attacks = new Map((e.actionPhase === 'action' ? e.attackRange : []).map(entry => [entry.surfaceId, entry]));
+    const overlay = this.overlay;
+    const forecast = overlay?.revision === this.revision && overlay.turn === e.turnSerial
+      && overlay.phase === e.actionPhase && overlay.action === e.selectedAction ? overlay.forecast : null;
+    const affected = new Set(forecast?.affected || []);
     const objectiveIds = new Set(e.getObjectiveFocusCells('hero').map(ref => this.surface(ref)?.id).filter(Boolean));
-    const selected = this.viewState().selectedSurface;
+    const selected = movement.get(this.selectedSurfaceId);
     const previewPath = new Set(selected?.path || []);
     const actors = e.getTacticsDrawOrder()
       .filter(entry => this.isVisible(entry.unit.terrainRenderPosition?.surfaceId || entry.unit.surfaceId))
@@ -886,8 +918,18 @@ export class TacticsVerticalRuntime {
         if (objectiveIds.has(surface.id)) paint('rgba(255,216,86,0.18)');
         if (threatMap.has(surface.id)) paint('rgba(242,96,64,0.19)');
         if (movement.has(surface.id)) paint('rgba(74,216,156,0.22)');
-        if (attacks.has(surface.id)) paint('rgba(255,112,115,0.23)');
+        const attack = attacks.get(surface.id);
+        const support = ['guard','heal','revive','buff','cleanse'].includes(attack?.profile?.effect);
+        if (attack?.guard) paint('rgba(61,220,255,0.28)');
+        else if (attack) paint(support ? 'rgba(76,226,159,0.25)' : 'rgba(255,112,115,0.23)');
         const point = this.position(surface.x, surface.y, surface.id);
+        if (attack?.guard) drawTacticsGuard(context, point, attack.guard.direction, e.cameraZoom);
+        if (affected.has(surface.id)) {
+          const friendly = ['guard','heal','revive','buff','cleanse'].includes(forecast.effect);
+          paint(friendly ? 'rgba(63,235,190,0.34)' : 'rgba(255,154,74,0.36)');
+          e.tracePolygonPath(context, getSurfacePolygon(surface, this.project, 5));
+          context.lineWidth = 2; context.strokeStyle = friendly ? '#82ffe2' : '#ffb95e'; context.stroke();
+        }
         const recoveryMarker = e.objective === 'artifact' && e.battlefield.recovery
           && (surface.recoveryIndex || surface.recoveryDestination);
         if (surface.id === this.selectedSurfaceId) {

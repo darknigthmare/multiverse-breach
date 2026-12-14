@@ -327,6 +327,26 @@ const liveState = id => ({ ...make(id), runMode: 'extraction', armor: 0, vx: 0, 
   zone: 1, wave: 1, loot: [], glitchZones: [], reloadPulse: 0, muzzle: 0, dash: 0, scan: 0, turret: 0,
   skillCooldown: 0, hitMarkerTimer: 0, screenShake: 0, enemies: [{ ...enemy(16), speed: 0.0025, dmg: 4 }] });
 
+test('The real E command prioritizes nearby loot and does not cross on key repeat or under the map', () => {
+  const state = liveState('predator');
+  state.arena = arena.EXTINCTION_ARENA;
+  const [a, b] = state.arena.gates;
+  Object.assign(state, { px: a.wx, py: a.wy });
+  state.loot = [{ ...a, type: 'normal', effect: 'heal', label: 'Cache' }];
+  const snapshot = () => callback('buildRunSnapshot', state, hero(state.heroId), { getRunObjectiveText: () => 'Test' })(state);
+  assert.equal(snapshot().passage, null);
+  callback('collectLoot', state)();
+  assert.equal(state.loot[0].used, true);
+  assert.equal(snapshot().passage.to.id, 'B');
+  callback('collectLoot', state)({ repeat: true });
+  callback('collectLoot', state, hero(state.heroId), { intelRef: { current: true } })();
+  assert.equal(state.px, a.wx);
+  callback('collectLoot', state)();
+  assert.equal(state.px, b.wx);
+  assert.equal(snapshot().passage.ticks, arena.EXTINCTION_PASSAGE_TICKS);
+  assert.equal(snapshot().crossings, 1);
+});
+
 test('the actual pickup fire callback preserves unmarked-Hunt refusal and shows an impact only after real damage', () => {
   const state = liveState('masterchief');
   Object.assign(state, { runMode: 'hunt', t: 100, wave: 3, lang: 'fr', ammo: 8,

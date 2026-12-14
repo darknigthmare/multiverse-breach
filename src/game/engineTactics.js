@@ -27,6 +27,7 @@ import { faceGridUnitToward as faceUnitToward, getGridFacingVector, getGridFacin
 import { resolveTacticsEscort, getTacticsEscortPose } from './tacticsEscort.js';
 import { drawDeadCalmLanternShip } from './tacticsCrownlessSea.js';
 import { normalizeTacticsTerrain } from './tacticsTerrain.js';
+import { getTacticsGuardOptions, getTacticsPersonalGuard, releaseTacticsGuard, drawTacticsGuard } from './tacticsGuard.js';
 import { TacticsVerticalRuntime } from './tacticsVerticalRuntime.js';
 import { drawTacticsEnvironment, getTacticsEnvironmentProfile } from './tacticsEnvironmentRenderer.js';
 import { resolveCombatAbility } from './combatIdentity.js';
@@ -325,6 +326,7 @@ export class EngineTactics {
   }
 
   invalidateActorActions(unit) {
+    releaseTacticsGuard(unit);
     clearSourceMechanicsWave17([unit], 'life-invalidated');
     if (unit?.currentHp <= 0 || unit?.state === 'dead') this.medicSupport?.onKnockout(unit);
     if (unit?.terrainMotion) {
@@ -615,6 +617,7 @@ export class EngineTactics {
     for (const timer of this.timers) if (timer.turnSerial !== undefined) this.timers.delete(timer);
     const next = this.turnQueue.shift();
     this.activeUnit = next.unit;
+    releaseTacticsGuard(this.activeUnit);
     this.activeUnitType = next.type;
     this.actionPhase = 'move';
     if (this.sourceTacticsWave16.skipControlledTurn(this.activeUnit)) return;
@@ -732,6 +735,8 @@ export class EngineTactics {
       this.attackRange = [...new Set(units)].map(target => ({ x: target.gridX, y: target.gridY, surfaceId: target.surfaceId, profile: context.profile }));
       return;
     }
+    const guardOptions = getTacticsGuardOptions(this);
+    if (guardOptions) { this.attackRange = guardOptions; return; }
     if (this.verticalTerrain) return this.verticalTerrain.attackRange();
     const unit = this.activeUnit;
     this.attackRange = [];
@@ -1134,6 +1139,7 @@ export class EngineTactics {
       this.movementRange = [];
     }
     this.calculateAttackRange();
+    if (this.verticalTerrain && this.attackRange[0]?.guard) this.selectTerrainSurface(unit.surfaceId);
     return true;
   }
 
@@ -1339,13 +1345,13 @@ export class EngineTactics {
     const terrain = ignoreCover || obstacle ? { multiplier: 1, labels: [] } : this.getTerrainDamageModifier(attacker, defender);
     const cover = ignoreCover || obstacle ? 0 : this.getCoverReduction(attacker, defender, actionType);
     const defense = obstacle ? 0 : Math.max(0, Math.min(0.3, getEffectiveCombatDefense(defender, attacker) / 100));
-    const activeGuard = defender?.state === 'defense' && defender.defense ? Math.max(0, Math.min(1, Number(defender.defense.reduce) || 0)) : 0;
+    const activeGuard = getTacticsPersonalGuard(attacker, defender);
     const guard = obstacle ? 0 : Math.max(activeGuard, getTacticsSupportGuard(defender));
     return { obstacle, cover, defense, guard, facing, terrain,
       multiplier: buff * (1 - guard) * (1 - cover) * (1 + facing.bonus) * terrain.multiplier * (1 - defense) };
   }
 
-  getDamagePreview(attacker, defender, actionType = 'simple') {
+  getDamagePreview(attacker, defender, actionType = 'simple', projectedDefender = defender) {
     if (hasStockUberProtectionWave17(defender, [...this.heroes, ...this.enemies], (a, b) => this.heroes.includes(a) === this.heroes.includes(b))) return { damage: 0, min: 0, max: 0, cover: 0, defense: 0, invulnerable: true };
     if (!this.sourceTacticsWave16.owns(attacker, actionType) && getTacticsSupportProfile(attacker, actionType)) {
       const entry = resolveTacticsSupport(this, attacker, actionType, defender).find(item => item.unit === defender);
@@ -1363,7 +1369,7 @@ export class EngineTactics {
       return { damage: 0, cover: 0, defense: 0, invulnerable: true };
     }
     const base = this.getActionBaseDamage(attacker, actionType);
-    const modifiers = this.getDamageModifiers(attacker, defender, actionType);
+    const modifiers = this.getDamageModifiers(attacker, projectedDefender, actionType);
     const hp = modifiers.obstacle ? defender?.hp : defender?.currentHp;
     if (!Number.isFinite(base) || base < 0 || !Number.isFinite(hp) || hp <= 0) return { damage: 0, cover: 0, defense: 0 };
     const amount = variance => Math.min(hp, modifiers.obstacle ? Math.max(0, Math.round(base * modifiers.multiplier))
@@ -2216,6 +2222,24 @@ export class EngineTactics {
     if (this.actionPhase === 'action' && isValHealingBurstProfile(this.getAttackProfile(this.activeUnit, this.selectedAction))) {
       if (this.activeUnitType !== 'hero' && !(this.opponentControl === 'p2' && this.activeUnitType === 'enemy')) return { handled: false, reason: 'inactive' };
       return this.performValHealingAction(c, r, surfaceId);
+    }
+    if (this.actionPhase === 'action' && this.selectedAction === 'defense' && this.attackRange[0]?.guard) {
+      const unit = this.activeUnit;
+      const surface = this.verticalTerrain?.surface(surfaceId || { x: c, y: r });
+      if (this.verticalTerrain && (!surface || !this.isTerrainSurfaceVisible(surface.id))) {
+        return { handled: false, reason: 'ambiguous-or-hidden-surface' };
+      }
+      const choice = getTacticsGuardOptions(this)?.find(option => option.x === c && option.y === r
+        && option.surfaceId === surface?.id);
+      if (!choice) return { handled: false, reason: 'out-of-range' };
+      faceUnitToward(unit, choice);
+      unit.tacticsStance = choice.guard;
+      unit.state = 'defense';
+      unit.stateTimer = 0;
+      unit.specialCharge = Math.min(100, (unit.specialCharge || 0) + 10);
+      this.playSfx('shield');
+      this.endActiveTurn();
+      return { handled: true, type: 'defense', unit };
     }
     if (this.verticalTerrain) return this.verticalTerrain.handleClick(c, r, surfaceId);
     const isP2EnemyTurn = this.opponentControl === 'p2' && this.activeUnitType === 'enemy';
@@ -4146,6 +4170,13 @@ export class EngineTactics {
     if (this.actionPhase === 'action' && isHumanControlledTurn) {
       ctx.lineWidth = 2;
       this.attackRange.forEach(cell => {
+        if (cell.guard) {
+          this.traceCellPath(ctx, cell.x, cell.y, 2);
+          ctx.fillStyle = 'rgba(61,220,255,0.24)'; ctx.fill();
+          ctx.lineWidth = 1.5; ctx.strokeStyle = '#73eefc'; ctx.stroke();
+          drawTacticsGuard(ctx, this.gridToScreen(cell.x, cell.y), cell.guard.direction, this.cameraZoom);
+          return;
+        }
         ctx.fillStyle = cell.support ? 'rgba(46, 204, 113, 0.24)' : 'rgba(231, 76, 60, 0.18)';
         ctx.strokeStyle = cell.support ? '#2ecc71' : '#e74c3c';
         this.traceCellPath(ctx, cell.x, cell.y, 2);
@@ -4268,6 +4299,9 @@ export class EngineTactics {
         height: (entry.type === 'enemy' ? 68 : 72) * renderScale }));
     }
 
+    if (unit.tacticsStance && unit.currentHp > 0) {
+      drawTacticsGuard(ctx, { x: unit.x, y: unit.y - 5 * renderScale }, unit.tacticsStance.direction, renderScale, true);
+    }
     if (unit === this.activeUnit && unit.currentHp > 0) {
       ctx.fillStyle = '#f1c40f';
       ctx.beginPath();

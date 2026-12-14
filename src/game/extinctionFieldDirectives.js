@@ -204,7 +204,7 @@ export function getExtinctionRadarPoint(state, point, radius, range = EXTINCTION
     y: -(dx * Math.sin(state.angle) + dy * Math.cos(state.angle)) * scale, distance: dist, clamped: dist > range };
 }
 
-export function drawExtinctionDirectiveMarkers(ctx, state, width, height, projectWorld, radar) {
+export function getExtinctionDirectiveMarkers(state) {
   const operation = valid(state) && state.fieldDirective;
   const points = operation ? operation.markers.filter(marker => activeMarker(state, marker) || marker.status === 'secured') : [];
   if (state.runMode === 'extraction') {
@@ -215,6 +215,12 @@ export function drawExtinctionDirectiveMarkers(ctx, state, width, height, projec
     const boss = state.enemies.find(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0);
     if (boss) points.push({ ...boss, index: 'T', status: operation.markTicks ? 'secured' : 'target' });
   }
+  return points;
+}
+
+export function drawExtinctionDirectiveMarkers(ctx, state, width, height, projectWorld, radar) {
+  const operation = valid(state) && state.fieldDirective;
+  const points = getExtinctionDirectiveMarkers(state);
   ctx.save();
   for (const point of points) {
     const color = point.status === 'secured' ? '#91e9bd' : '#ffe49d';

@@ -1,0 +1,40 @@
+.fighter-rhythm-guide {
+  margin: 0 0 1rem;
+  color: #e6ecf1;
+  font-size: calc(15px * var(--game-text-scale, 1));
+  line-height: 1.4;
+}
+.fighter-rhythm-guide > strong, .fighter-rhythm-guide kbd {
+  color: #6affde;
+}
+.fighter-rhythm-guide p {
+  margin: .45rem 0;
+}
+.fighter-rhythm-guide > div {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.fighter-rhythm-guide article {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  border-left: 2px solid #39c5bb;
+  padding: .4rem .7rem;
+  background: #071627;
+  overflow-wrap: anywhere;
+}
+.fighter-rhythm-guide small, .fighter-exchange-summary {
+  font-size: calc(13px * var(--game-text-scale, 1));
+  color: #ccdde9;
+}
+.fighter-exchange-summary {
+  display: block;
+  margin-top: 6px;
+}
+.fighter-touch-controls > :is([data-riposte~="F"], [data-riposte~="P"]) > button:nth-of-type(1):enabled,
+.fighter-touch-controls > :is([data-riposte~="G"], [data-riposte~="M"]) > button:nth-of-type(2):enabled {
+  color: #6affde;
+  border-color: #6affde;
+  box-shadow: inset 0 0 0 1px #6affde;
+}

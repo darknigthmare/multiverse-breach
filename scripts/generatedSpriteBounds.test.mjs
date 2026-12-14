@@ -177,3 +177,32 @@ test('Bastion keeps each pose inside its own strip and the boots on the ground',
     }
   }
 });
+
+test('Nexus outfits draw the measured static frame in each pose and fall back on a failed load', async () => {
+  const { NEXUS_EDITIONS } = await import('../src/game/nexusEditions.js');
+  const { applyActorAppearance } = await import('../src/game/wardrobe.js');
+  const metadata = new Map([...nexusMetadata, ...NEXUS_EDITIONS.map(item => [item.src, [480, 720]])]);
+  const { HEROES_DB } = await vite.ssrLoadModule('/src/game/heroes.js');
+  const { drawPixelSprite, getGeneratedSpriteBounds } = await loadRenderer({ metadata });
+  for (const item of NEXUS_EDITIONS) {
+    const base = HEROES_DB.find(hero => hero.id === item.heroId);
+    assert.equal(base?.universe, item.universe);
+    assert.equal(base.name, item.heroName);
+    for (const state of ['run', 'attack', 'defense', 'hit']) {
+      const actor = { ...applyActorAppearance(base, item.id), state };
+      const { ctx, images } = canvas();
+      drawPixelSprite(ctx, 200, 150, actor, 18, -1, 99, 'nexus');
+      const image = images.find(entry => entry.src === item.src);
+      assert.ok(image, item.heroId + '/' + state);
+      assert.deepEqual(image.source, { sx: 0, sy: 0, sw: 480, sh: 720 });
+      sameRect(getGeneratedSpriteBounds(200, 150, actor, 18, 99, 'nexus'), image.rect, item.heroId);
+    }
+  }
+  const item = NEXUS_EDITIONS[0];
+  const fallback = await loadRenderer({ metadata, failed: new Set([item.src]) });
+  const actor = { ...applyActorAppearance(nexusHeroes[1], item.id), state: 'idle' };
+  const { ctx, images } = canvas();
+  fallback.drawPixelSprite(ctx, 200, 150, actor, 0, 1, 80, 'nexus');
+  assert.equal(images[0].src, getHeroSpriteSheetSources(nexusHeroes[1], 'nexus')[0]);
+  assert.equal(actor.nexusOutfitId, item.id);
+});

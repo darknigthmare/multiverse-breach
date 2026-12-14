@@ -1,0 +1,76 @@
+.mosaic-lantern {
+  color: #ebf7ff;
+  font: 500 .93rem/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  margin-block: .45rem;
+  border: 1px solid #7b795c;
+  border-radius: .6rem;
+  background: linear-gradient(125deg, #302a29, #132337 45%, #12202c);
+}
+.mosaic-lantern summary {
+  cursor: pointer;
+  color: #ffe39b;
+  font-weight: 700;
+  padding: .85rem 1rem;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.mosaic-lantern-body, .mosaic-lantern-roster, .mosaic-lantern-puzzle {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+}
+.mosaic-lantern-body { padding: 0 1rem 1rem; }
+.nexus-play-copy .mosaic-lantern :is(h4, p) { margin: 0; font: inherit; color: #edf7fc; }
+.nexus-play-copy .mosaic-lantern h4 { font-size: 1.05rem; font-weight: 750; }
+.nexus-play-copy .mosaic-lantern .mosaic-lantern-motif { border-left: 3px solid; padding-left: .7rem; color: #e5e2d8; }
+.mosaic-lantern button, .mosaic-lantern input {
+  min-height: 44px;
+  min-width: 0;
+  color: #f0fbff;
+  background: #183342;
+  font: inherit;
+  padding: .65rem;
+  box-sizing: border-box;
+  border: 1px solid #618699;
+  border-radius: .4rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.mosaic-lantern input { width: 100%; margin-top: .25rem; background: #071925; }
+.mosaic-lantern button { cursor: pointer; }
+.mosaic-lantern button:hover { border-color: #ffe492; }
+.mosaic-lantern :is(button, summary, input):focus-visible { outline: 3px solid #ffdc79; outline-offset: 2px; z-index: 1; }
+.mosaic-lantern button:disabled { cursor: default; opacity: .55; }
+.mosaic-lantern button.mosaic-lantern-primary { background: #604727; color: #fff5c1; border-color: #deab56; }
+.mosaic-lantern-actions { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.mosaic-lantern-actions button { display: grid; text-align: left; align-content: center; gap: .15rem; }
+.mosaic-lantern-actions span { color: #d0e3ee; }
+.mosaic-lantern-actions small { color: #91ffde; font-size: .85rem; }
+.mosaic-lantern nav, .mosaic-lantern-order { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.mosaic-lantern-order span { color: #cee6eb; text-align: center; padding: .55rem; flex: 1; background: #071824; border-radius: .35rem; font-weight: bold; }
+.mosaic-lantern-order [aria-current] { background: #634720; color: #ffecba; outline: 1px solid #ebc27a; }
+.mosaic-lantern-glass {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 21rem);
+  justify-self: center;
+  padding: 5px;
+  border-radius: .6rem;
+  border: 2px solid #b69368;
+  background: #092031;
+}
+.mosaic-lantern-glass button {
+  position: relative;
+  color: #7ca8c3;
+  background: #193854;
+  border: 1px solid #48728a;
+  padding: 0;
+  aspect-ratio: 1;
+}
+.mosaic-lantern-glass button[data-lit=true] { color: #ffcc63; background: #654223; }
+.mosaic-lantern-glass button[data-hint=true] { box-shadow: inset 0 0 0 3px #91ffde; }
+.mosaic-lantern-glass svg { display: block; width: 100%; height: 100%; }
+.mosaic-lantern-glass button span { position: absolute; left: 3px; top: 1px; color: #f2fbff; font: 600 .7rem/1.4 system-ui, sans-serif; }

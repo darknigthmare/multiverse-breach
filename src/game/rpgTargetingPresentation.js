@@ -128,6 +128,25 @@ export function drawRpgTargeting(ctx, targeting, actors, lang = 'fr') {
   ctx.save();
   ctx.lineWidth = 2;
   drawRpgFootprint(ctx, actor, targeting, affectedColor);
+  if (actor && targeting.assist?.valid && targeting.assist.selectedId) {
+    const partner = actors.find(unit => (unit.battleId || unit.runtimeId || unit.id) === targeting.assist.selectedId);
+    if (partner) {
+      ctx.save();
+      ctx.strokeStyle = '#84f1e2';
+      ctx.fillStyle = '#52ddd338';
+      ctx.beginPath();
+      ctx.ellipse(partner.x, partner.y + 1, 23, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const offset = targeting.side === 'enemy' ? 32 : -32;
+      ctx.beginPath();
+      ctx.moveTo(actor.x, actor.y);
+      ctx.quadraticCurveTo((actor.x + partner.x) / 2 + offset, partner.y, partner.x, partner.y);
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
   const sourceEffect = getRpgSourceEffectPresentation(targeting, lang);
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';

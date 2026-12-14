@@ -1,0 +1,126 @@
+.rpg-intent {
+  --intent: #ffd28b;
+  color: #f5fbff;
+  padding: 5px 8px;
+  background: #061420ed;
+  font: 500 calc(13px * var(--game-text-scale, 1))/1.3 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.rpg-intent[data-urgent="true"] { --intent: #ff987b; }
+.rpg-intent > div, .rpg-assist-title {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.rpg-intent strong, .rpg-intent b { color: var(--intent); }
+.rpg-intent b { flex: none; }
+.rpg-intent strong, .rpg-intent span, .rpg-assist-title span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.rpg-intent-target { color: #95f6e8; }
+.rpg-intent i, .rpg-intent i > span { display: block; height: 3px; }
+.rpg-intent i { background: #284450; margin: 4px 0; }
+.rpg-intent i > span { background: var(--intent); }
+.rpg-assist {
+  background: #061923;
+  padding: 9px 11px;
+  margin-top: 9px;
+  color: #d2e4eb;
+  border-left: 3px solid #5edfcc;
+  font: 500 calc(13px * var(--game-text-scale, 1))/1.35 system-ui, sans-serif;
+}
+.rpg-assist-title { margin-bottom: 4px; color: #8ff4e9; }
+.rpg-assist-title strong { flex: none; }
+.rpg-assist-title span { color: #ffdc94; }
+.rpg-assist-partners { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.rpg-assist-partners button {
+  min-height: 44px;
+  flex: 1 1 30%;
+  padding: 6px;
+  font: inherit;
+  color: #e6f8fd;
+  background: #112f40;
+  border: 1px solid #527989;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.rpg-assist-partners button:first-child { flex: 0 0 auto; min-width: 54px; }
+.rpg-assist-partners button span { display: block; font-size: .93em; }
+.rpg-assist-partners button:disabled { color: #aebec8; background: #14202b; cursor: default; }
+.rpg-assist-partners button[aria-pressed="true"] { border-color: #8bffe6; background: #11564b; color: white; }
+.rpg-assist-partners button:focus-visible { outline: 3px solid #ffdc94; outline-offset: 1px; }
+.rpg-assist [role="status"] { color: #ffda99; margin-top: 4px; }
+@media (max-width: 650px) {
+  .rpg-assist, .rpg-intent { font-size: calc(12px * var(--game-text-scale, 1)); padding: 6px; }
+  .rpg-assist-title { flex-wrap: wrap; gap: 2px 8px; }
+  .rpg-assist-partners button:first-child { min-width: 44px; }
+  .rpg-assist-partners button { padding: 4px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .rpg-intent { font-size: 11px; padding: 3px; }
+  .rpg-intent strong span { display: none; }
+  .rpg-intent b { flex: 0 1 auto; white-space: nowrap; overflow: hidden; }
+}
+
+/* Use the available targeting panel width. Campaign stages use a full-width
+   dock, while custom arenas use the same panel in a smaller floating window. */
+.rpg-assist-panel { container-type: inline-size; }
+.rpg-assist-panel .rpg-recipients > button {
+  flex: 1 1 26%;
+  min-width: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  font: 600 calc(13px * var(--game-text-scale, 1))/1.2 system-ui, sans-serif;
+}
+.rpg-assist-panel .rpg-commit > button {
+  flex: 1 1 40%;
+  min-width: 0;
+  padding: 6px;
+  text-transform: none;
+  font: 700 calc(13px * var(--game-text-scale, 1))/1.2 system-ui, sans-serif;
+}
+.rpg-assist-panel .rpg-commit > button:first-child:enabled {
+  color: #052a2d;
+  background: #76eccf;
+}
+@container (min-width: 600px) {
+  .rpg-assist-panel .rpg-order {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 4px 14px;
+  }
+  .rpg-assist-panel .rpg-assist {
+    grid-area: 1 / 2 / 3;
+    margin: 0;
+  }
+  .rpg-assist-panel .rpg-commit,
+  .rpg-assist-panel .rpg-order > p { grid-column: 1 / -1; }
+}
+@container (max-width: 470px) {
+  .rpg-assist-panel .rpg-order { padding: 7px !important; }
+  .rpg-assist-panel .rpg-recipients > button { padding: 5px !important; font-size: 12px; }
+  .rpg-assist-panel .rpg-commit { gap: 5px !important; margin-top: 6px !important; }
+  .rpg-assist-panel .rpg-commit > button { font-size: 12px; }
+}
+@media (orientation: portrait) {
+  .combat-mode-rpg[data-targeting="true"] .combat-targeting-overlay:has(.rpg-assist-panel) {
+    max-height: 53dvh;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .combat-mode-rpg[data-campaign-arena="true"][data-targeting="true"] .combat-targeting-overlay:has(.rpg-assist-panel) {
+    max-height: 53dvh;
+    padding: 5px;
+  }
+  .rpg-assist-panel .rpg-order { padding: 5px !important; }
+  .rpg-assist-panel > label, .rpg-assist-panel > div[aria-label],
+  .rpg-assist-panel .rpg-order > [role="status"] { margin-bottom: 2px !important; }
+  .rpg-assist-panel .rpg-recipients > button { padding: 4px !important; font-size: 11px; }
+  .rpg-assist-panel .rpg-recipients > button div { margin-top: 1px !important; }
+  .rpg-assist-panel .rpg-assist { font-size: 11px; padding: 3px 7px; }
+  .rpg-assist-panel .rpg-commit { margin-top: 3px !important; }
+}

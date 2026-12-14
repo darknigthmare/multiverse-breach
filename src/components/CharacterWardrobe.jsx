@@ -4,11 +4,14 @@ import { getOfficialCostumes, getOriginalCostumes, getWardrobeEffects, getWardro
 import { filterWardrobeEntries } from '../game/wardrobeProduction.js';
 import { getWardrobeOwnership, getWardrobeBoosterRoutes } from '../game/wardrobeBoosterRewards.js';
 import { getDisciplineCostumes, resolveDisciplineCostume, DISCIPLINE_PROVENANCE_LABELS, DISCIPLINE_CATEGORY_LABELS } from '../game/disciplineSprites.js';
+import { nexusOutfitFor, resolveNexusOutfit } from '../game/nexusEditions.js';
+import { EditionPreview } from './NexusPanels.jsx';
 import './CharacterWardrobe.css';
 
 export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readOnly=false,inventory=[]}) {
   const l=lang==='fr'?'fr':'en',fr=l==='fr';
-  const produced=useMemo(()=>getDisciplineCostumes(actor),[actor]);
+  const produced=useMemo(()=>[nexusOutfitFor(actor), ...getDisciplineCostumes(actor)].filter(Boolean),[actor]);
+  const [preview,setPreview]=useState(null);
   const [section,setSection]=useState(produced.length?'produced':'official');
   const [query,setQuery]=useState('');
   const key=wardrobeActorKey(actor);
@@ -22,7 +25,10 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
   const selected=wardrobeSelectionStatus(actor,selectedId);
   const routes=getWardrobeBoosterRoutes(actor);
   return <div className="character-wardrobe__body">
-    <p className="character-wardrobe__notice">{produced.length
+    <p className="character-wardrobe__notice">{produced[0]?.scene
+      ? (fr ? 'Ces créations du Nexus comprennent une illustration et un sprite fixe. Équiper une tenue conserve toutes les capacités du personnage.'
+            : 'These Nexus designs include an illustration and a static sprite. Equipping one preserves all character abilities.')
+      : produced.length
       ? (fr
         ? 'Les tenues livrées utilisent des sprites statiques en pied. Leur provenance distingue les références des adaptations. Les tenues et effets disponibles sont équipables, sans changement de statistiques ; les concepts restent à produire.'
         : 'Delivered outfits use static full-body sprites. Their provenance distinguishes references from adaptations. Available outfits and effects can be equipped without statistic changes; concepts still need artwork.')
@@ -43,9 +49,17 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
       : 'No official outfit documented for this exact identity in this wave. Research remains open; this does not mean none exist.'}</p>}
     {!!groups[section].length && !visible.length && <p role="status">{fr?'Aucun résultat pour ce filtre.':'No result for this filter.'}</p>}
     <div className="character-wardrobe__cards">
-      {visible.map(item=><article className="character-wardrobe__card" key={item.id}>
+      {visible.map(item=><article className={'character-wardrobe__card' + (item.scene ? ' nexus-costume' : '')} key={item.id}>
         <h5>{item.name[l]}</h5>
-        {item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
+        {item.scene && <div className="nexus-costume-art">
+          <img src={item.scene} alt="" loading="lazy" />
+          <img src={item.src} alt={item.name[l]} loading="lazy" />
+        </div>}
+        {!item.scene && item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
+        {item.scene && <p>{item.story[l]}</p>}
+        {item.scene && <button type="button" onClick={()=>setPreview(item)}>
+          {fr?'Voir l’illustration':'View illustration'}
+        </button>}
         {!['procedural-effect','generated-static-costume'].includes(item.nature) && <div className="character-wardrobe__ownership">
           <strong>{getWardrobeOwnership(item,inventory)==='UNLOCKED_ARTWORK_PENDING'
             ? (fr?'Droit débloqué — graphismes à produire':'Entitlement unlocked — artwork pending')
@@ -54,7 +68,9 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
             {' '}{fr?'Obtenu comme bonus gratuit, en plus des cinq cartes. Ne débloque pas le personnage.':'Granted as a free bonus in addition to the five cards. Does not unlock the character.'}</p>
           <details><summary>{fr?'Boosters compatibles':'Compatible boosters'}</summary><ul>{routes.map(id=><li key={id}>{id}</li>)}</ul></details>
         </div>}
-        <span className="character-wardrobe__badge">{item.nature==='generated-static-costume'
+        <span className="character-wardrobe__badge">{item.scene
+          ? (fr?'Création Nexus · Sprite fixe':'Nexus design · Static sprite')
+          : item.nature==='generated-static-costume'
           ? `${DISCIPLINE_PROVENANCE_LABELS[item.provenance][l]} · ${item.category==='swimwear'
             ? (item.revision>=6 ? (fr?'Maillot de bain':'Swimming costume')
               : (fr?'Tenue aquatique antérieure':'Earlier aquatic outfit'))
@@ -84,7 +100,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
         </details>}
         {item.equippable && !readOnly && onSelect
           ? <button type="button" aria-pressed={selectedId===item.id} onClick={()=>{
-              if(resolveWardrobeEffect(actor,item.id) || resolveDisciplineCostume(actor,item.id))onSelect(item.id);
+              if(resolveWardrobeEffect(actor,item.id) || resolveNexusOutfit(actor,item.id) || resolveDisciplineCostume(actor,item.id))onSelect(item.id);
             }}>{selectedId===item.id?(fr?'Équipé':'Equipped')
               : item.nature==='generated-static-costume'?(fr?'Équiper la tenue':'Equip outfit'):(fr?'Équiper l’effet':'Equip effect')}</button>
           : <span className="character-wardrobe__muted">{item.equippable
@@ -92,6 +108,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
               : (fr?'Non équipable : aucune planche dédiée livrée':'Not equippable: no dedicated sheet delivered')}</span>}
       </article>)}
     </div>
+    {preview && <EditionPreview item={preview} lang={l} onClose={()=>setPreview(null)} />}
     {!!research.length && <details className="character-wardrobe__contract"><summary>{fr?'Pistes non confirmées et conflits de sources':'Unconfirmed research and source conflicts'}</summary>
       {research.map(row=><div key={row.entryId}><p>{row.question[l]}</p>
         {isSafeWardrobeReference(row.sourceUrl) && <a href={row.sourceUrl} target="_blank" rel="noopener noreferrer">{fr?'Examiner cette source':'Examine this source'}</a>}

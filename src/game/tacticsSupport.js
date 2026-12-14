@@ -1,3 +1,4 @@
+import { canOccupyTerrainSurface } from './tacticsTerrain.js';
 import { getTacticsHealingProfile } from './tacticsSourceHealing.js';
 import { isValHealingBurstProfile } from './combat/combatHealingBurstWave15.js';
 // Tactical support uses the same authored effects as RPG, but grid distances,
@@ -61,10 +62,17 @@ export function getTacticsSupportCandidates(engine, actor, profile) {
   return candidates.filter(unit => {
     if (!Number.isFinite(unit.currentHp) || !Number.isFinite(unit.maxHp) || unit.maxHp <= 0
       || !engine.isInsideGrid(unit.gridX, unit.gridY)) return false;
-    const distance = Math.abs(unit.gridX - actor.gridX) + Math.abs(unit.gridY - actor.gridY);
-    if (distance > profile.range || !engine.hasLineOfSight(actor, unit, profile)) return false;
+    if (profile.excludeSelf && unit === source) return false;
+    if (engine.verticalTerrain) {
+      if (!engine.canAttackCell(actor, unit, profile)) return false;
+    } else {
+      const distance = Math.abs(unit.gridX - actor.gridX) + Math.abs(unit.gridY - actor.gridY);
+      if (distance > profile.range || !engine.hasLineOfSight(actor, unit, profile)) return false;
+    }
     if (profile.effect === 'revive') return getRpgReviveHp(unit, profile.reviveRatio) > 0
-      && engine.canOccupyCell(unit, unit.gridX, unit.gridY);
+      && (engine.verticalTerrain
+        ? canOccupyTerrainSurface(engine.terrain, unit, engine.verticalTerrain.pathOptions(unit))
+        : engine.canOccupyCell(unit, unit.gridX, unit.gridY));
     if (unit.currentHp <= 0 || unit.state === 'dead') return false;
     if (profile.sourceSignatureKey && (unit.nonCombat === true || unit.combatEnabled === false
       || unit.combatEligible === false || unit.nonCombatTrial)) return false;
@@ -85,7 +93,8 @@ export function resolveTacticsSupport(engine, actor, actionType, anchor) {
   const distance = Math.abs(anchor.gridX - actor.gridX) + Math.abs(anchor.gridY - actor.gridY);
   if (distance > profile.range || !engine.hasLineOfSight(actor, anchor, profile)) return [];
   const candidates = getTacticsSupportCandidates(engine, actor, profile);
-  const atAnchor = unit => unit.gridX === anchor.gridX && unit.gridY === anchor.gridY;
+  const atAnchor = unit => unit.gridX === anchor.gridX && unit.gridY === anchor.gridY
+    && (!engine.verticalTerrain || unit.surfaceId === anchor.surfaceId);
   // A source group heal is confirmed on an eligible ally, never an enemy or
   // empty/stale cell. Ordinary area skills retain their ground targeting.
   if (profile.sourceSignatureKey && !candidates.some(atAnchor)) return [];
@@ -109,7 +118,7 @@ export function resolveTacticsSupport(engine, actor, actionType, anchor) {
       || Math.abs(a.gridX - anchor.gridX) + Math.abs(a.gridY - anchor.gridY) - Math.abs(b.gridX - anchor.gridX) - Math.abs(b.gridY - anchor.gridY));
   } else targets = candidates.filter(atAnchor);
   return targets.slice(0, profile.maxTargets).map(unit => ({ unit, type: engine.heroes.includes(unit) ? 'hero' : 'enemy',
-    cell: { x: unit.gridX, y: unit.gridY }, effect: profile.effect, profile,
+    cell: { x: unit.gridX, y: unit.gridY, ...(unit.surfaceId ? { surfaceId: unit.surfaceId } : {}) }, effect: profile.effect, profile,
     amount: profile.effect === 'heal' ? getCombatHealingAmount(unit, getTacticsSupportAmount(actor, unit, profile))
       : profile.effect === 'revive' ? getRpgReviveHp(unit, profile.reviveRatio) : 0,
     cleanses: getRpgCleansableStatuses(unit, profile.cleanses) }));

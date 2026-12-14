@@ -35,6 +35,7 @@ import { LEGACY_POSE_FALLBACKS_WAVE11 } from './combat/characterLegacyFallbacksW
 import characterPresentationWave10D from './combat/characterAnimationsWave10PartD.generated.json' with { type: 'json' };
 import { buildPresentationFallbacksWave10 } from './combat/characterPresentationFallbacksWave10.js';
 import { getSourceCaptureEnemyFrameWave17 } from './combat/sourceCaptureEnemyCatalogWave17.js';
+import { getNexusSpriteLayout, resolveNexusOutfit } from './nexusEditions.js';
 import { DISCIPLINE_SPRITE_LAYOUTS, getDisciplineSpriteLayout, getDisciplineSpriteSources } from './disciplineSprites.js';
 import { getCloudMeadowSpriteLayout, getCloudMeadowSpriteSrc } from './cloudMeadowCharacters.js';
 import { getReviewedQuarantineCorrection, REVIEWED_KOTOR_I_REVAN_CORRECTION } from './canonicalSpriteQuarantine.js';
@@ -1083,6 +1084,7 @@ export const getHeroSpriteSheetSources = (hero, context = 'auto') => {
   if (reviewed) return [reviewed.sheet];
   if (getQuarantinedCanonSprite(hero)) return [];
   return [...new Set([
+    resolveNexusOutfit(hero, hero?.nexusOutfitId)?.src,
     ...getDisciplineSpriteSources(hero),
     getOriginalHeroSpriteSheetSrc(hero, context)
   ].filter(Boolean))];
@@ -1177,7 +1179,8 @@ const normalizeSpriteSrc = (src) => {
 
 export const getSpriteSheetLayout = (src) => {
   const layout = (
-  getDisciplineSpriteLayout(src)
+  getNexusSpriteLayout(normalizeSpriteSrc(src))
+  || getDisciplineSpriteLayout(src)
   || getCloudMeadowSpriteLayout(src)
   || getMeleeSheetLayout(src)
   || historicalP0PoseLayouts[normalizeSpriteSrc(src)]

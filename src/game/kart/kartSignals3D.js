@@ -1,4 +1,19 @@
-import { addQuad, addTriangle } from './kartEnvironment3D.js';
+import { addBox, addQuad, addTriangle } from './kartEnvironment3D.js';
+
+// Local X spans the full track width. The timer is the thin stripe at Z=0.
+export function addTimingGate(mesh) {
+  addQuad(mesh, [-1, 0, -1.1], [1, 0, -1.1], [1, 0, 1.1], [-1, 0, 1.1], '#bffaff');
+  for (const side of [-1, 1]) {
+    const x = side * 1.025;
+    addBox(mesh, x, -4, 0, 0.09, 32, 5, '#172a48');
+    addBox(mesh, x, 3, 0, 0.055, 21, 5.5, '#5cedff');
+    addBox(mesh, x, 25, 0, 0.14, 4, 7, '#d6ffff');
+    for (let i = 0; i < 4; i++) {
+      const a = side * (i * 0.22 + 0.12), b = a + side * 0.15;
+      addQuad(mesh, [a, 0, 3], [b, 0, 3], [b, 0, 5], [a, 0, 5], '#63eaff');
+    }
+  }
+}
 
 export const KART_CHOICE_COLOR = Object.freeze({ boost: '#45ecff', shield: '#ffbb39' });
 

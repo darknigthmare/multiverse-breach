@@ -70,6 +70,7 @@ import { clientToCombatPoint, clientToCombatDelta, createCombatCompletionGate } 
 import './combat-immersion.css';
 import MeleeControlsPanel from './MeleeControlsPanel';
 import RpgTargetingPanel from './RpgTargetingPanel';
+import { RpgEnemyIntent } from './RpgAtbAssist.jsx';
 import TacticsTerrainPanel from './TacticsTerrainPanel';
 import RaamEncounterPanel from './RaamEncounterPanel';
 import AliensRescuePanel from './AliensRescuePanel';
@@ -2071,6 +2072,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     : null;
   const summonCaption = stage.mode === 'RPG' ? rpgSummonCaption : null;
   const rpgSceneActive = stage.mode === 'RPG' && Boolean(engineRef.current?.isSummonSceneActive?.());
+  const rpgEnemyIntent = stage.mode === 'RPG' && !battleCompleted && !summonCaption
+    ? engineRef.current?.getEnemyIntent?.() : null;
   const rpgSourceInputLocked = stage.mode === 'RPG' && Boolean(activeHeroObj?.sourceControlWave16?.active
     || activeHeroObj?.sourcePossessionBodyWave16
     || activeHeroObj?.sourceProtectionWave16?.active && activeHeroObj.sourceProtectionWave16.kind === 'yukikaze');
@@ -2272,6 +2275,12 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || originalFinale || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
   const targetingPanel = stage.mode === 'RPG' && (
     <RpgTargetingPanel targeting={rpgTargeting} lang={lang} paused={sessionPaused}
+            intent={rpgEnemyIntent}
+            onAssist={id => {
+              if (sessionPausedRef.current || battleCompleted) return;
+              engineRef.current?.selectAtbAssist(id);
+              setRpgTargeting(engineRef.current?.getTargetingState() || null);
+            }}
             sourceStatusActors={[...teamState, ...opponentState]}
             possessionCommands={['player', ...(battleConfig?.opponentControl === 'p2' ? ['enemy'] : [])].map(side => engineRef.current?.getRpgPossessionCommandState?.(side)).filter(Boolean)}
             onPossessedTargeting={(controllerId, side) => { if (sessionPausedRef.current) return; engineRef.current?.beginPossessedTargeting?.(controllerId, side); setRpgTargeting(engineRef.current?.getTargetingState() || null); }}
@@ -2428,7 +2437,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
             {campaignArena && engineRef.current?.maxWaves > 0 && <> · {lang === 'fr' ? 'Vague' : 'Wave'} {engineRef.current.wave}/{engineRef.current.maxWaves}</>}
           </span>
           <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stage.name}</h1>
-          <p hidden={Boolean(summonCaption)}>{battleObjective}</p>
+          <p hidden={Boolean(summonCaption || rpgEnemyIntent)}>{battleObjective}</p>
+          {rpgEnemyIntent && <RpgEnemyIntent intent={rpgEnemyIntent} lang={lang} speed={speedMultiplier} />}
           {stage.mode === 'RPG' && <div className="combat-rpg-caption" role="status" aria-atomic="true" lang={lang}>
             {summonCaption && <>
               <strong>{summonCaption.kind === 'reinforcement'
@@ -2836,7 +2846,9 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         </div>
         {stage.mode !== 'Smash' && <div className="combat-action-dock">
           <div className="combat-action-context"><strong>{opponentHasCommand ? 'P2 · ' : ''}{stage.mode === 'Tactics' ? engineRef.current?.activeUnit?.name : activeHeroObj?.name}</strong>
-            <span>{stage.mode === 'Tactics' ? <>{selectedAction ? (lang === 'fr' ? 'CIBLE À CONFIRMER' : 'CHOOSE A TARGET') : (lang === 'fr' ? 'DÉPLACEMENT' : 'MOVEMENT')} · {Math.max(0, (engineRef.current?.movementBudget || 0) - (engineRef.current?.movementSpent || 0))} {lang === 'fr' ? 'PA' : 'AP'}</> : `ATB ${Math.round(activeHeroObj?.atb || 0)}%`}</span>
+            <span>{stage.mode === 'Tactics' ? <>{selectedAction === 'defense' && engineRef.current?.attackRange?.[0]?.guard
+              ? (lang === 'fr' ? 'GARDE · CHOISIS UNE FLÈCHE' : 'GUARD · CHOOSE AN ARROW')
+              : selectedAction ? (lang === 'fr' ? 'CIBLE À CONFIRMER' : 'CHOOSE A TARGET') : (lang === 'fr' ? 'DÉPLACEMENT' : 'MOVEMENT')} · {Math.max(0, (engineRef.current?.movementBudget || 0) - (engineRef.current?.movementSpent || 0))} {lang === 'fr' ? 'PA' : 'AP'}</> : `ATB ${Math.round(activeHeroObj?.atb || 0)}%`}</span>
           </div>
           {standardActions}
           {missionCommandsAvailable && <button type="button" className="combat-mission-command" onClick={() => setActiveDrawer('arsenal')}

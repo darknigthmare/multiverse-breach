@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
+import { fighterRiposteKeys, fighterStyleInfo } from '../game/fighterRhythm.js';
 import { createFighterHeldInputs, synchronizeFighterControlOwners } from '../game/fighterControlOwnership.js';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
 import { createReducedMotionReader } from '../game/reducedMotion.js';
@@ -21,6 +22,7 @@ import CombatResultDialog from './CombatResultDialog.jsx';
 import GameDisplaySettings from './GameDisplaySettings.jsx';
 import ReviewedActorPortrait from './ReviewedActorPortrait.jsx';
 import './combat-immersion.css';
+import './fighter-rhythm.css';
 
 const CONTROL_KEYS = new Set([
   'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
@@ -274,6 +276,44 @@ function FighterAssistPanel({
   );
 }
 
+function FighterRhythmGuide({ lang, opponentControl, snapshot }) {
+  const fr = lang === 'fr';
+  const sides = ['player', 'cpu'].filter(side => snapshot[side]?.rhythm);
+  if (!sides.length) return null;
+  return <section className="fighter-rhythm-guide">
+    <strong>{fr ? 'Parade et riposte' : 'Parry and riposte'}</strong>
+    <p>{fr
+      ? 'La barre orange se remplit avant le coup. Face à une frappe simple ou un projectile ordinaire, lève la garde juste avant l’impact. Le violet montre la récupération.'
+      : 'The orange bar fills before a strike. Face an ordinary strike or projectile and guard just before impact. Purple shows recovery.'}</p>
+    <p>{fr
+      ? 'Après une parade, tu as 0,6 s pour riposter. Un coup léger prolonge l’étourdissement. Un coup lourd use davantage la garde. Relâche puis relève la garde pour parer à nouveau.'
+      : 'After a parry you have 0.6 s to respond. Light hits extend stun. Heavy hits drain more guard. Release and press guard again to parry another hit.'}</p>
+    <div>{sides.map(side => {
+      const team = snapshot[side];
+      const actor = team.fighters[team.activeIndex];
+      const info = fighterStyleInfo(team.rhythm.style, lang);
+      const cpu = side === 'cpu' && opponentControl !== 'p2';
+      const replies = fighterRiposteKeys(team.rhythm, side === 'cpu');
+      const guard = side === 'player' ? 'E' : 'U';
+      const keys = cpu ? 'CPU' : replies ? `${guard} → ${replies}` : guard;
+      return <article key={side}>
+        <b>{actor?.name} · {team.rhythm.canGuard ? info.name : fr ? 'Défense personnelle' : 'Personal defence'}</b>
+        {team.rhythm.canGuard ? <>
+          <kbd>{keys}</kbd>
+          <small>{fr
+            ? `Parade ${info.windowMs} ms · +${info.restore} garde`
+            : `Parry ${info.windowMs} ms · +${info.restore} guard`}</small>
+          {!replies && <small>{fr ? 'Parade seule, sans riposte offensive.' : 'Parry only, no offensive riposte.'}</small>}
+          {team.rhythm.heavy && <small>{fr ? `Coup lourd +${info.pressure} contre la garde.` : `Heavy +${info.pressure} against guard.`}</small>}
+          {team.rhythm.light && <small>{fr
+            ? `Riposte légère avec avancée de ${info.step} px maximum au contact ou recul si le coup lance un projectile.`
+            : `Light riposte steps in up to ${info.step} px for contact or steps back for a projectile.`}</small>}
+        </> : <small>{fr ? 'La technique défensive de ce combattant remplace la parade.' : "This fighter’s own defence replaces the timed parry."}</small>}
+      </article>;
+    })}</div>
+  </section>;
+}
+
 export default function FighterMode({
   lang = 'fr',
   heroes = [],
@@ -300,6 +340,7 @@ export default function FighterMode({
   const sessionPaused = externalSessionPaused || ['controls', 'leave'].includes(activeDrawer);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
+  const langRef = useRef(lang);
   const inputRef = useRef({ player: {}, cpu: {} });
   const inputOwnersRef = useRef(null);
   const heldInputsRef = useRef(null);
@@ -335,6 +376,11 @@ export default function FighterMode({
   useEffect(() => {
     onSessionEndRef.current = onSessionEnd;
   }, [onSessionEnd]);
+
+  useEffect(() => {
+    langRef.current = lang;
+    if (engineRef.current) engineRef.current.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     if (externalSessionPaused) setActiveDrawer(null);
@@ -624,6 +670,7 @@ export default function FighterMode({
       },
       {
         difficulty: configuredDifficulty,
+        lang: langRef.current,
         opponentControl,
         universe: arenaUniverse,
         levelProfile: arenaLevelProfile,
@@ -645,6 +692,7 @@ export default function FighterMode({
     const simulationClock = createFixedStepClock();
     simulationClockRef.current = simulationClock;
     let snapshotClock = 0;
+    let playerOpening = false, opponentOpening = false;
     let visualElapsedSeconds = 0;
     const readReducedMotion = createReducedMotionReader();
     const loop = now => {
@@ -680,7 +728,13 @@ export default function FighterMode({
           particles.draw(ctx);
         }
         snapshotClock += dt;
-        if (snapshotClock >= 0.1) {
+        // Touch prompts must track the canvas at both ends of the 600 ms
+        // reply, even when the next regular HUD refresh is 100 ms away.
+        const playerReady = engine.getActive('player')?.rhythm?.opening > 0;
+        const opponentReady = engine.getActive('cpu')?.rhythm?.opening > 0;
+        if (snapshotClock >= 0.1 || playerOpening !== playerReady || opponentOpening !== opponentReady) {
+          playerOpening = playerReady;
+          opponentOpening = opponentReady;
           snapshotClock = 0;
           setSnapshot(engine.getSnapshot());
         }
@@ -1145,6 +1199,8 @@ export default function FighterMode({
             data-fighter-round={snapshot.roundNumber}
             data-player-active={playerSnapshot.activeIndex}
             data-opponent-active={cpuSnapshot.activeIndex}
+            data-player-rhythm={playerSnapshot.rhythm?.phase}
+            data-opponent-rhythm={cpuSnapshot.rhythm?.phase}
           />
           <p className="gameplay-live-status">
             {lang === 'fr'
@@ -1174,6 +1230,10 @@ export default function FighterMode({
                       : (lang === 'fr' ? 'REPLI DE CELLULE' : 'CELL RETREAT')}
                 </strong>
                 <span>RANG {summary.grade} / {summary.score} PTS / COMBO {summary.maxCombo} / {summary.duration}s</span>
+                {summary.exchanges && <small className="fighter-exchange-summary">
+                  {lang === 'fr' ? 'Parades / ripostes réussies' : 'Parries / landed ripostes'} · {lang === 'fr' ? 'J1' : 'P1'} {summary.exchanges.player.parries} / {summary.exchanges.player.ripostes}
+                  {' · '}{opponentControl === 'p2' ? (lang === 'fr' ? 'J2' : 'P2') : 'CPU'} {summary.exchanges.cpu.parries} / {summary.exchanges.cpu.ripostes}
+                </small>}
                 {summary.victoryPose && (
                   <small style={{ display: 'block', marginTop: 5, color: summary.victoryPose.color || '#39c5bb' }}>
                     {getLocalizedName(summary.victoryPose, lang, lang === 'fr' ? 'Pose de victoire' : 'Victory pose')}
@@ -1245,7 +1305,7 @@ export default function FighterMode({
           <HeldControlButton title={lang === 'fr' ? 'Droite' : 'Right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'player', source)}>&rarr;</HeldControlButton>
           <HeldControlButton title={lang === 'fr' ? 'Garde [E]' : 'Guard [E]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'player', source)}>E</HeldControlButton>
         </div>
-        <div aria-label={lang === 'fr' ? 'Actions tactiles J1' : 'P1 touch actions'}>
+        <div aria-label={lang === 'fr' ? 'Actions tactiles J1' : 'P1 touch actions'} data-riposte={playerSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(playerSnapshot.rhythm, false) : ''}>
           <span style={{ gridColumn: '1 / -1', color: '#39c5bb', fontSize: 9 }}>
             {lang === 'fr' ? 'ACTIONS J1' : 'P1 ACTIONS'}
           </span>
@@ -1269,7 +1329,7 @@ export default function FighterMode({
               <HeldControlButton title={lang === 'fr' ? 'J2 droite' : 'P2 right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'cpu', source)}>&rarr;</HeldControlButton>
               <HeldControlButton title={lang === 'fr' ? 'Garde J2 [U]' : 'P2 guard [U]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'cpu', source)}>U</HeldControlButton>
             </div>
-            <div aria-label={lang === 'fr' ? 'Actions tactiles J2' : 'P2 touch actions'}>
+            <div aria-label={lang === 'fr' ? 'Actions tactiles J2' : 'P2 touch actions'} data-riposte={cpuSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(cpuSnapshot.rhythm, true) : ''}>
               <span style={{ gridColumn: '1 / -1', color: '#ff8c50', fontSize: 9 }}>
                 {lang === 'fr' ? 'ACTIONS J2' : 'P2 ACTIONS'}
               </span>
@@ -1422,6 +1482,7 @@ export default function FighterMode({
         </div>
 
         </div>
+          <FighterRhythmGuide lang={lang} snapshot={snapshot} opponentControl={opponentControl} />
           <section className="fighter-control-list">
             <span>{opponentControl === 'p2' ? (lang === 'fr' ? 'COMMANDES J1' : 'P1 CONTROLS') : (lang === 'fr' ? 'COMMANDES' : 'CONTROLS')}</span>
             <div><b>ZQSD</b><small>{lang === 'fr' ? 'Mouvement' : 'Move'}</small></div>

@@ -311,6 +311,35 @@ export const absorbMeleeGuardHit = (actor, values = {}) => {
     knockbackScale: 0.3 };
 };
 
+// The rendered hand uses the current platform edge. Keep feet, collision and
+// the starting point of every exit attached to that same edge in simulation.
+export const syncMeleeLedgePosition = actor => {
+  const { side, platform } = actor.ledge;
+  actor.x = side === 'left' ? platform.x1 - 7 : platform.x2 + 7;
+  actor.y = platform.y + 26;
+  actor.vx = 0;
+  actor.vy = 0;
+};
+
+export const rebindMeleeLedge = (actor, platforms) => {
+  const grip = actor.ledge || (actor.state === 'ledgeClimb' && actor.meleeLedgeVisual);
+  if (!grip) return;
+  // Transformations can reuse a topology index for a completely different
+  // platform. Only an edge that is physically still here can carry the grip.
+  const edge = grip.side === 'left' ? 'x1' : 'x2';
+  const support = platforms.find(p => p[edge] === grip.platform[edge] && p.y === grip.platform.y);
+  if (support) {
+    grip.platform = support;
+    return;
+  }
+  actor.ledge = null;
+  actor.meleeLedgeVisual = null;
+  actor.ledgeActionTimer = 0;
+  if (['ledgeCatch', 'ledgeHang', 'ledgeClimb'].includes(actor.state)) {
+    transitionMeleeState(actor, 'fall', { force: true });
+  }
+};
+
 export const tryCatchMeleeLedge = (actor, platforms = []) => {
   initializeMeleeActorRuntime(actor);
   if (!actor || actor.currentHp <= 0 || isMeleePresentationLocked(actor) || isMeleeHitLocked(actor) || actor.sourceProtectionWave16?.active && actor.sourceProtectionWave16.kind === 'yukikaze' || actor.ledge || actor.ledgeRegrabTimer > 0 || finite(actor.vy) < 0) return null;
@@ -323,10 +352,7 @@ export const tryCatchMeleeLedge = (actor, platforms = []) => {
   if (!candidate) return null;
   const side = Math.abs(actor.x - candidate.x1) <= Math.abs(actor.x - candidate.x2) ? 'left' : 'right';
   actor.ledge = { platform: candidate, side };
-  actor.x = side === 'left' ? candidate.x1 - 7 : candidate.x2 + 7;
-  actor.y = candidate.y + 26;
-  actor.vx = 0;
-  actor.vy = 0;
+  syncMeleeLedgePosition(actor);
   actor.airJumps = Math.max(1, finite(actor.airJumps));
   actor.meleeMetrics.ledgeRecoveries += 1;
   transitionMeleeState(actor, 'ledgeCatch', { force: true, restart: true });
@@ -359,6 +385,7 @@ export const performMeleeLedgeAction = (actor, action) => {
     return beginMeleeAction(actor, 'ledgeAttack');
   } else if (action === 'jump') {
     actor.x += insideDirection * 9;
+    actor.facing = insideDirection;
     actor.vx = insideDirection * 3.4;
     actor.vy = -6.7;
     actor.ledgeRegrabTimer = MELEE_RUNTIME_DEFAULTS.ledgeRegrabSeconds;

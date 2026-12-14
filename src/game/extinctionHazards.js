@@ -120,6 +120,16 @@ export function drawExtinctionHazardRadar(ctx, state, margin, radar) {
   };
   for (const area of margin?.areas || []) plot(area, margin.active ? '#aff8ff' : '#ffe49d', 'rgba(78,228,243,0.18)');
   for (const zone of state.glitchZones || []) plot(zone, '#ff996d', 'rgba(251,93,85,0.55)');
+  for (const gate of state.arena?.gates || []) {
+    const p = getExtinctionRadarPoint(state, gate, radar.radius);
+    if (!p) continue;
+    ctx.strokeStyle = state.gateReadyAt > state.t ? '#a795b1' : '#edb2ff';
+    ctx.fillStyle = '#590394';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(radar.x + p.x, radar.y + p.y, 3.5, 0, TAU);
+    ctx.fill(); ctx.stroke();
+  }
   ctx.restore();
 }
 

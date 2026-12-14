@@ -34,6 +34,36 @@
   border-color: #6bc8cf;
 }
 .extinction-jump > span { white-space: nowrap; }
+.extinction-arena-plan {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--arena-accent);
+  background: #071422;
+  color: #cfdeef;
+}
+.extinction-arena-plan svg { width: 100%; height: auto; }
+.extinction-arena-plan > div { display: grid; gap: 6px; font-size: calc(12px * var(--game-text-scale, 1)); line-height: 1.4; }
+.extinction-arena-plan strong { color: var(--arena-accent); letter-spacing: .04em; }
+.extinction-arena-plan span:nth-child(3) { color: #e3baff; }
+.immersive-drawer .extinction-arena-plan { grid-template-columns: minmax(72px, 28%) minmax(0, 1fr); }
+.extinction-panel-active .extinction-hud-dock button[data-fps-passage] {
+  border-color: #da98ff;
+  background: #351057ed;
+  color: #faeaff;
+}
+.extinction-panel-active .extinction-hud-dock button[data-exit-risk] {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  border-color: #ffad75;
+}
+.extinction-panel-active .extinction-hud-dock button[data-exit-risk] small { color: #ffd3a9; }
+@media (max-height: 500px) and (min-width: 600px) {
+  .immersive-drawer .extinction-arena-plan { grid-template-columns: 94px minmax(0, 1fr); gap: 10px; padding: 6px 10px; }
+}
 @media (min-width: 761px) and (min-height: 501px) {
   .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-jump) {
     grid-template-columns: repeat(12, minmax(0, 1fr));

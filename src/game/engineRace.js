@@ -6,6 +6,7 @@ import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTrack
 import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
 import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign } from './kart/kartRoute.js';
 import { createRaceGamepadState } from './raceSessionControls.js';
+import { KartTimeTrial } from './kart/kartTimeTrial.js';
 
 const MIRELLE_KART_BASE = '/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete';
 
@@ -512,13 +513,16 @@ export class EngineRace {
     trackId = 'nexus_archive_loop',
     garageUpgrades = {},
     kartLoadout = null,
-    pilotSpec = null
+    pilotSpec = null,
+    { timeTrial = false, referenceLap = null } = {}
   ) {
     this.lang = 'fr';
     this.width = width;
     this.height = height;
     this.onFinish = onFinish;
     this.trackId = trackId;
+    this.timeTrialEnabled = timeTrial;
+    this.referenceLap = referenceLap;
     this.garageUpgrades = garageUpgrades || {};
     this.kartLoadout = kartLoadout;
     this.pilotSpec = pilotSpec || getKartForHero('arca_mirelle');
@@ -539,6 +543,7 @@ export class EngineRace {
   }
 
   computeGarageStats(upgrades = {}) {
+    if (this.timeTrialEnabled) upgrades = {};
     const engine = upgrades.engine || 0;
     const grip = upgrades.grip || 0;
     const capacitor = upgrades.capacitor || 0;
@@ -661,6 +666,18 @@ export class EngineRace {
       accel: 320 + this.garageStats.accelBonus,
       turnRate: 3.2 + this.garageStats.turnBonus
     });
+    this.trial = null;
+    if (this.timeTrialEnabled) {
+      // Keep the normal circuit, lane choices, hazards and ordered lap gates.
+      // Random items and one-off fragment boosts would skew a lap comparison.
+      this.track.itemBoxes = [];
+      this.track.fragmentPickups = [];
+      this.track.objective = null;
+      this.objective = null;
+      this.opponents = [];
+      this.trial = new KartTimeTrial(this.track, this.player, this.referenceLap);
+      return;
+    }
     this.opponents = [
       this.createKart({ id: 'bastion', name: 'Bastion Korr', color: '#ffb15c', kartSpec: getKartForHero('arca_bastion'), x: start.x - 40, y: start.y + 28, angle: startAngle, ai: true, laneOffset: -26, maxSpeed: 244 }),
       this.createKart({ id: 'loom', name: 'Loom Ivara', color: '#d9b6ff', kartSpec: getKartForHero('arca_loom'), x: start.x + 42, y: start.y + 30, angle: startAngle, ai: true, laneOffset: 22, maxSpeed: 252 }),
@@ -763,6 +780,7 @@ export class EngineRace {
   }
 
   useKartItem(kart) {
+    if (this.trial) return false;
     if (!kart?.item || kart.finished || this.finished || this.countdown > 0 || kart.itemCooldown > 0) return false;
     if (this.track.raceRules?.contactItems === false && !['boost', 'shield', 'anchor'].includes(kart.item)) return false;
     const item = kart.item;
@@ -904,7 +922,7 @@ export class EngineRace {
         
         const amp = (this.track.roadWidth || 104) * 0.36;
         const speed = 2.2 + (hazard.phase || 0) * 0.42;
-        const offset = Math.sin(this.time * speed + (hazard.phase || 0)) * amp;
+        const offset = Math.sin(this.hazardTime * speed + (hazard.phase || 0)) * amp;
         
         return {
           ...hazard,
@@ -920,6 +938,7 @@ export class EngineRace {
     this.updateProjectiles(dt);
     this.resolveKartCollisions();
     this.updateProgressAndRanks();
+    if (this.trial && this.countdown === 0) this.trial.update(this.player, this.time);
     this.updateObjectiveState();
     this.updateParticles(dt);
     if (this.player.finished && !this.finishReported) {
@@ -1162,6 +1181,7 @@ export class EngineRace {
   }
 
   reanchorKartRoute(kart, road) {
+    if (this.trial && kart === this.player) this.trial.cut = true;
     const points = this.track.waypoints;
     const anchored = projectPointToSegment(points[road.segment], points[(road.segment + 1) % points.length], kart.x, kart.y);
     kart._roadAnchor = { ...anchored, segment: road.segment, sampleX: kart.x, sampleY: kart.y,
@@ -1336,10 +1356,19 @@ export class EngineRace {
     });
   }
 
+  get hazardTime() {
+    // On a flying lap the obstacles repeat the recorded lap's cycle.
+    return this.trial ? this.time - this.trial.started : this.time;
+  }
+
+  getHazardRadius(hazard) {
+    return hazard.r + Math.sin(this.hazardTime * 3.2 + (hazard.phase || 0)) * 6;
+  }
+
   applyHazards(kart) {
     if (kart.air > 0 || kart.hitCooldown > 0) return;
     this.track.hazards.forEach(hazard => {
-      const activeRadius = hazard.r + Math.sin(this.time * 3.2 + hazard.phase) * 6;
+      const activeRadius = this.getHazardRadius(hazard);
       if (distance(kart, hazard) < activeRadius && kart.hitCooldown <= 0) {
         if (kart.shield > 0) {
           kart.shield = 0;
@@ -1446,7 +1475,10 @@ export class EngineRace {
     const advanceGates = (from, to) => {
       while (kart.nextLapGate < checkpointCount
         && from <= kart.nextLapGate / checkpointCount
-        && to >= kart.nextLapGate / checkpointCount) kart.nextLapGate += 1;
+        && to >= kart.nextLapGate / checkpointCount) {
+        if (this.trial && !kart.finished) this.trial.passGate(kart.nextLapGate, this.time);
+        kart.nextLapGate += 1;
+      }
     };
     const transition = kart._portalRouteTransition;
     kart._portalRouteTransition = null;
@@ -1458,7 +1490,13 @@ export class EngineRace {
     if (!forward) {
       // Backing over the line cannot leave an armed lap waiting to be cashed
       // by immediately driving forward over that same line again.
-      if (!transition && from < 0.22 && to > 0.78) kart.nextLapGate = 1;
+      if (!transition && from < 0.22 && to > 0.78) {
+        kart.nextLapGate = 1;
+        if (this.trial) {
+          this.trial.gates = [];
+          this.trial.split = null;
+        }
+      }
       kart.lapArmed = kart.nextLapGate >= checkpointCount;
       return;
     }
@@ -1470,11 +1508,17 @@ export class EngineRace {
         kart.lap += 1;
         kart.lapTimes.push(this.time - (kart.lastLapTime || 0));
         kart.lastLapTime = this.time;
-        if (!kart.ai) this.showMessage(kart.lap >= this.track.laps ? 'Dernier verrou scelle' : `Tour ${kart.lap + 1}/${this.track.laps}`);
         if (kart.lap >= this.track.laps) {
           kart.finished = true;
           kart.finishTime = this.time;
         }
+        if (this.trial) {
+          this.trial.completeLap(kart, this.time);
+          if (!kart.finished) {
+            const label = this.lang === 'en' ? 'Lap' : 'Tour';
+            this.showMessage(`${label} ${kart.lap} · ${kart.lapTimes.at(-1).toFixed(2)} s`);
+          }
+        } else if (!kart.ai) this.showMessage(kart.finished ? 'Dernier verrou scelle' : `Tour ${kart.lap + 1}/${this.track.laps}`);
       }
       advanceGates(0, to);
     }
@@ -1550,6 +1594,10 @@ export class EngineRace {
   }
 
   getObjectiveStatus(lang = this.lang) {
+    if (this.trial) {
+      if (!this.trial.best) return lang === 'en' ? 'Set a reference lap' : 'Établis ton premier chrono';
+      return lang === 'en' ? 'Beat the ghost' : 'Bats le fantôme';
+    }
     return formatRaceObjective(this.objective, this.time, lang);
   }
 
@@ -1645,6 +1693,11 @@ export class EngineRace {
 
   getRaceSummary() {
     const time = this.player.finishTime || this.time;
+    if (this.trial) return {
+      mode: 'TimeTrial', trackId: this.track.id, pilot: this.player.name, time,
+      laps: this.track.laps, lapTimes: [...this.player.lapTimes],
+      routeTotals: { ...this.player.routeTotals }, trial: this.trial.getResult()
+    };
     const rank = this.player.rank;
     const objectiveComplete = Boolean(this.objective?.complete);
     const grade = rank === 1 && objectiveComplete && time < 88 ? 'S' : rank === 1 && objectiveComplete ? 'A' : rank <= 2 ? 'B' : 'C';
@@ -1799,6 +1852,8 @@ export class EngineRace {
     this.kartLiveryImages.clear();
     this.driverImages.clear();
     this.driverBusts.clear();
+    this.referenceLap = null;
+    this.trial = null;
     this.setInput({});
   }
 
@@ -2436,6 +2491,12 @@ export class EngineRace {
 
   drawProjectedRaceObjects(ctx) {
     const projected = [];
+    const marker = this.trial?.markers[this.player.nextLapGate - 1];
+    if (marker) {
+      const gap = ((marker.progress - this.player.routeProgress + 1) % 1) * this.track.pathMetrics.totalLength;
+      const p = this.projectToRearCamera(marker);
+      if (p && gap < 490) projected.push({ type: 'timer', p, source: marker });
+    }
     for (const pad of this.track.routeChoices) {
       if (!this.isRouteChoiceOpen(pad)) continue;
       const gap = ((pad.progress - this.player.routeProgress + 1) % 1) * this.track.pathMetrics.totalLength;
@@ -2478,15 +2539,35 @@ export class EngineRace {
       const p = this.projectToRearCamera(kart);
       if (p) projected.push({ type: 'opponent', p, source: kart });
     });
+    const ghost = this.trial?.ghost;
+    if (ghost) {
+      const p = this.projectToRearCamera(ghost);
+      if (p) projected.push({ type: 'ghost', p, source: ghost });
+    }
     projected
       // Painter order: les elements eloignes passent avant les proches.
       .sort((a, b) => b.p.forward - a.p.forward)
       .forEach(entry => {
+        if (entry.type === 'timer') {
+          const { x, y, scale, t } = entry.p;
+          const half = this.track.roadWidth * lerp(42, 390, t ** 1.08) / 250;
+          ctx.save();
+          ctx.fillStyle = '#9bf8ff';
+          ctx.fillRect(x - half, y, half * 2, 2 * scale);
+          for (const side of [-1, 1]) ctx.fillRect(x + side * half, y - 28 * scale, 4 * scale, 28 * scale);
+          ctx.restore();
+        }
         if (entry.type === 'choice') {
           const radius = entry.source.r * lerp(42, 390, entry.p.t ** 1.08) / 125;
           drawRoutePad(ctx, entry.source, entry.p, radius);
         }
         if (entry.type === 'opponent') this.drawProjectedOpponent(ctx, entry.source, entry.p);
+        if (entry.type === 'ghost') {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          this.drawProjectedOpponent(ctx, { ...entry.source, name: this.lang === 'en' ? 'Ghost' : 'Fantôme' }, entry.p);
+          ctx.restore();
+        }
         if (entry.type === 'surface') this.drawProjectedSurfaceZone(ctx, entry.source, entry.p);
         if (entry.type === 'objective') this.drawProjectedObjectiveMarker(ctx, entry.source, entry.p);
         if (entry.type === 'boost') this.drawProjectedBoostPad(ctx, entry.p);
@@ -2605,7 +2686,7 @@ export class EngineRace {
   }
 
   drawProjectedHazard(ctx, hazard, p) {
-    const activeRadius = (hazard.r + Math.sin(this.time * 3.2 + hazard.phase) * 6) * p.scale;
+    const activeRadius = this.getHazardRadius(hazard) * p.scale;
     ctx.fillStyle = 'rgba(231,76,60,0.2)';
     ctx.strokeStyle = hazard.temporary ? '#ffeb3b' : '#e74c3c';
     ctx.lineWidth = 2;
@@ -2932,6 +3013,18 @@ export class EngineRace {
       ctx.fillStyle = pad.kind === 'boost' ? '#65f6ff' : '#ffcd70';
       ctx.fillRect(pad.x - 13, pad.y - 13, 26, 26);
     }
+    for (const gate of this.trial?.markers || []) {
+      ctx.fillStyle = gate.gate === this.player.nextLapGate ? '#f6ffff' : '#49b0e0';
+      ctx.fillRect(gate.x - 11, gate.y - 11, 22, 22);
+    }
+    const ghost = this.trial?.ghost;
+    if (ghost) {
+      ctx.strokeStyle = ghost.color;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(ghost.x, ghost.y, 24, 0, TAU);
+      ctx.stroke();
+    }
     [this.player, ...this.opponents].forEach(kart => {
       ctx.fillStyle = kart.color;
       ctx.beginPath();
@@ -3094,7 +3187,7 @@ export class EngineRace {
       ctx.restore();
     });
     this.track.hazards.forEach(hazard => {
-      const activeRadius = hazard.r + Math.sin(this.time * 3.2 + hazard.phase) * 6;
+      const activeRadius = this.getHazardRadius(hazard);
       ctx.fillStyle = 'rgba(231,76,60,0.14)';
       ctx.strokeStyle = hazard.temporary ? '#ffeb3b' : '#e74c3c';
       ctx.lineWidth = 2;
@@ -3248,18 +3341,28 @@ export class EngineRace {
     drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 0, 0, hudX + 8, hudY + 10, 34, 34);
     ctx.font = 'bold 15px Share Tech Mono, monospace';
     ctx.fillStyle = '#90fff3';
-    ctx.fillText(`A.R.C.A. RACE // ${player.rank}/4`, hudX + 50, hudY + 24);
+    const trialLabel = this.lang === 'en' ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE';
+    ctx.fillText(this.trial ? trialLabel : `A.R.C.A. RACE // ${player.rank}/4`, hudX + 50, hudY + 24);
     ctx.font = '12px Share Tech Mono, monospace';
     ctx.fillStyle = '#d8fffb';
     const en = this.lang === 'en';
     ctx.fillText(`${en ? 'Lap' : 'Tour'} ${Math.min(player.lap + 1, this.track.laps)}/${this.track.laps}`, hudX + 50, hudY + 46);
     ctx.fillText(`${en ? 'Speed' : 'Vitesse'} ${Math.round(Math.abs(player.speed))}`, hudX + 50, hudY + 66);
-    ctx.fillText(`Cache ${player.item ? this.getItemName(player.item) : en ? 'empty' : 'vide'}`, hudX + 50, hudY + 86, 150);
-    ctx.fillText(`Fragments ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`, hudX + 50, hudY + 106);
+    if (this.trial) {
+      const { time, split } = this.trial.getHud();
+      ctx.fillText(`${en ? 'Time' : 'Chrono'} ${time.toFixed(2)} s`, hudX + 50, hudY + 86);
+      const delta = split?.delta;
+      ctx.fillStyle = delta == null ? '#d8fffb' : delta > 0 ? '#ffbb70' : '#72ffd3';
+      const value = delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)} s`;
+      ctx.fillText(`${en ? 'Gap' : 'Écart'} ${value}`, hudX + 50, hudY + 106);
+    } else {
+      ctx.fillText(`Cache ${player.item ? this.getItemName(player.item) : en ? 'empty' : 'vide'}`, hudX + 50, hudY + 86, 150);
+      ctx.fillText(`Fragments ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`, hudX + 50, hudY + 106);
+    }
     if (player.item) {
       const itemFrame = KART_ITEM_FRAMES[player.item] || KART_ITEM_FRAMES.cache;
       drawSheetFrame(ctx, this.images.kartItems, 7, 6, itemFrame.col, itemFrame.row, hudX + 204, hudY + 62, 34, 34);
-    } else {
+    } else if (!this.trial) {
       drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 1, 6, hudX + 204, hudY + 62, 34, 34);
     }
     this.drawDriftGauge(ctx, hudX + 14, hudY + 121, 224);

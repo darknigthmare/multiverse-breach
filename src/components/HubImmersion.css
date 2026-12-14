@@ -94,7 +94,7 @@
 /* City: world below, district + one objective above, terminals on demand. */
 .hub-screen.is-dedicated-game .mosaic-rpg-panel { position: fixed; inset: 0; z-index: 60; width: 100%; max-width: none; height: 100dvh; min-height: 0; padding: 0; margin: 0; display: block; border: 0; border-radius: 0; overflow: hidden; background: #040b15; }
 .hub-screen.is-dedicated-game .mosaic-rpg-stage { position: absolute; inset: 0; display: block; }
-.hub-screen.is-dedicated-game .mosaic-rpg-panel .mosaic-rpg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; border-radius: 0; aspect-ratio: auto; object-fit: fill; box-sizing: border-box; }
+.hub-screen.is-dedicated-game .mosaic-rpg-panel .mosaic-rpg-stage > .mosaic-rpg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; border-radius: 0; aspect-ratio: auto; object-fit: fill; box-sizing: border-box; }
 .mosaic-world-hud { position: absolute; top: 72px; left: 22px; right: 22px; z-index: 4; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; pointer-events: none; }
 .mosaic-world-hud > * { pointer-events: auto; }
 .mosaic-location { display: grid; gap: 4px; max-width: min(55vw, 440px); padding: 12px 16px; border-left: 2px solid #75eddb; background: #04121dba; }
@@ -521,3 +521,53 @@ html[data-game-motion='reduced'] .hub-screen *, html[data-game-motion='reduced']
 }
 .extinction-stowed-readout strong { color: #ffe2a8; overflow-wrap: anywhere; }
 .extinction-stowed-readout span { white-space: nowrap; }
+
+.hub-screen .hub-navigation-primary > button.hub-modes-launcher {
+  border: 1px solid #ae9462; color: #ffe1a6; background: linear-gradient(110deg, #5c462f75, #080d18ad);
+  font: 600 16px 'Arca Barlow', sans-serif; letter-spacing: .06em;
+}
+.hub-screen .hub-navigation-primary > button.hub-modes-launcher:is(:hover, :focus-visible) {
+  background-color: #503b25; border-color: #ffe09f;
+}
+
+/* A mode has already been chosen. Keep the first deployment near its filters. */
+.hub-screen .mode-missions .mission-view-hero { min-height: 0; image-rendering: auto; }
+.hub-screen .mode-missions .mission-view-hero-content { position: static; min-height: 0; padding: 15px; align-items: center; }
+.mode-missions .mission-view-hero-content > .btn-retro { align-self: center; max-width: 150px; white-space: normal; line-height: 1.25; }
+.mode-missions .mission-view-hero-copy h3 { font: 600 clamp(24px,2.5vw,36px) 'Arca Cinzel',serif; color: #ffe3a8; margin: 0 0 6px; }
+.mode-missions .mission-view-hero-copy p { color: #e7e6ef; font: 14px/1.4 system-ui,sans-serif; margin: 0; }
+.mode-missions .mission-view-hero-copy .portal-focus-kicker, .mode-missions .mission-directory-results > span { display: none; }
+.hub-screen .mode-missions .mission-mode-filter { display: flex; flex-wrap: wrap; margin: 8px 0; }
+.hub-screen .mode-missions .mission-mode-filter .btn-retro { min-height: 42px; font: 600 16px 'Arca Barlow',sans-serif; letter-spacing: .05em; padding: 7px 14px; }
+.hub-screen .mode-missions .mission-mode-filter .mode-free-battle { margin-left: auto; color: #211522; background: #f2d191; border-color: #ffe4b0; }
+.mode-missions .mission-directory-workspace .mission-directory-head {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0;
+}
+.mode-missions .mission-directory-workspace { gap: 8px; font-family: system-ui,sans-serif; }
+.mode-missions .mission-directory-workspace .mission-directory-controls { padding: 10px; gap: 8px; }
+.mode-missions .mission-directory-workspace .mission-directory-results { padding-block: 0; }
+@media (max-width: 780px) {
+  .hub-screen .mode-missions .mission-view-hero-content { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 10px; }
+  .mode-missions .mission-view-hero-copy { order: -1; flex: 1; }
+  .mode-missions .mission-view-hero-copy p, .mode-missions .mission-view-hero-stat { display: none; }
+  .hub-screen .mode-missions .mission-mode-filter .btn-retro { flex: 1 0 auto; font-size: 15px; padding: 7px; }
+}
+
+/* On small screens group the same destinations in the native touch picker. */
+.hub-nav-compact { display: none; }
+@media (max-width: 850px), (max-height: 540px) and (max-width: 1024px) {
+  .hub-screen:not(.is-dedicated-game) .hub-navigation-primary { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+  .hub-screen .hub-navigation .hub-navigation-primary > button:not(.hub-modes-launcher),
+  .hub-screen .hub-navigation .hub-navigation-secondary { display: none; }
+  .hub-screen .hub-navigation .hub-navigation-primary > button.hub-modes-launcher {
+    min-width: 0; flex: 0 0 auto; padding: 7px 10px; min-height: 44px; font-size: 16px;
+  }
+  .hub-screen .hub-nav-compact {
+    display: block; flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px;
+    font: 600 16px 'Arca Barlow', sans-serif; color: #e4faf6; background: #0e202d; border: 1px solid #54717d;
+  }
+  .hub-screen:not(.is-dedicated-game) .hub-media-filter {
+    flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: thin; margin-bottom: 0 !important;
+  }
+  .hub-screen .hub-media-filter > .btn-retro { flex-shrink: 0; }
+}

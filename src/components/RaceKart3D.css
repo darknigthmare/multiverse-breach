@@ -28,6 +28,32 @@
 .kart-presentation-choice { display: flex; flex-wrap: wrap; gap: 18px; margin: 18px 0 0; padding: 14px; border: 1px solid #7bdfcb44; color: #d6fff7; }
 .kart-presentation-choice label { display: flex; align-items: center; min-height: 44px; gap: 8px; cursor: pointer; }
 .kart-presentation-choice input { accent-color: #65eec8; width: 18px; height: 18px; }
+.kart-event-choice { align-items: center; margin: 0 0 12px; padding: 5px 14px; gap: 4px 20px; min-width: 0; }
+.kart-event-choice legend { color: #86e3ce; padding: 0 7px; font-size: 12px; }
+.kart-event-choice label { font-size: 14px; }
+.kart-event-choice p { flex: 1 1 340px; margin: 4px 0; color: #bdd9e2; line-height: 1.45; font-size: 12px; }
+.race-mode-shell .kart-trial-gap strong { color: #80ffd9; font-variant-numeric: tabular-nums; }
+.race-mode-shell .kart-trial-gap strong[data-behind="true"] { color: #ffc478; }
+.race-mode-shell .race-cache-card.kart-trial-clock {
+  display: grid; gap: 5px; pointer-events: none; background: #031422e8; border: 1px solid #80dffa80;
+}
+.race-cache-card.kart-trial-clock span { color: #9edbf0; font-size: 11px; letter-spacing: 0.1em; }
+.race-mode-shell .race-cache-card.kart-trial-clock strong { color: #9ef3ff; margin: 0; font: 700 18px ui-monospace, monospace; }
+.kart-trial-clock > div { display: flex; gap: 3px; }
+.kart-trial-clock i { flex: 1; height: 4px; background: #486379; }
+.kart-trial-clock i[data-passed="true"] { background: #80eaff; }
+.kart-trial-clock small { color: #cdefff; font: 12px ui-monospace, monospace; }
+.kart-trial-record { display: grid; gap: 3px; color: #9deaff; }
+.kart-trial-record b { font: 700 clamp(24px, 5vw, 42px) ui-monospace, monospace; }
+.kart-trial-times { border-collapse: collapse; color: #d9eeff; font: 15px ui-monospace, monospace; }
+.kart-trial-times th, .kart-trial-times td { padding: 8px clamp(5px, 1.6vw, 22px); text-align: right; }
+.kart-trial-times thead th { color: #9cc3d5; font: 12px system-ui, sans-serif; }
+.kart-trial-times tbody tr { border-top: 1px solid #6599ac66; }
+.kart-trial-times tr[data-best="true"] { color: #80ffd9; background: #14545666; }
+.kart-sector-table summary { cursor: pointer; padding: 13px; color: #9edbfb; font-size: 14px; }
+.kart-sector-table summary:focus-visible { outline: 2px solid #a3f6ff; }
+.kart-sector-table p { font-size: 12px; color: #bbddf0; }
+.kart-trial-times td[data-fastest="true"] { color: #80ffd9; text-decoration: underline; text-underline-offset: 3px; }
 .kart-camera-setting { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .race-webgl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .race-mode-shell .race-touch-controls button[data-route-choice="boost"] { --route-color: #65f6ff; background: #064759; }

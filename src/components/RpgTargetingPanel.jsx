@@ -1,4 +1,5 @@
 import React from 'react';
+import { RpgAtbAssist } from './RpgAtbAssist.jsx';
 import { getRpgSourceEffectPresentation, getRpgSourceStatusPresentation } from '../game/rpgTargetingPresentation.js';
 
 const EFFECT_LABELS = { damage: ['Dégâts estimés', 'Estimated damage'], heal: ['Soin', 'Healing'], revive: ['Réanimation', 'Revive'], guard: ['Protection', 'Protection'], buff: ['Renforcement', 'Buff'], cleanse: ['Purification', 'Cleanse'], control: ['Immobilisation', 'Immobilize'] };
@@ -7,6 +8,7 @@ const SHAPE_LABELS = { single: ['Une cible', 'Single target'], multi: ['Cibles c
 const RADIAL_LABEL = ['Zone autour du lanceur', 'Area around caster'];
 
 export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWaitChange, onSelect, onConfirm, onCancel,
+  intent, onAssist,
   possessionCommands = [], sourceStatusActors = [], onPossessedTargeting, onReleasePossession }) {
   const fr = lang === 'fr';
   const locale = fr ? 0 : 1;
@@ -15,7 +17,7 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
   const controlDuration = Number(targeting?.profile?.controlDuration);
   const sourceEffect = getRpgSourceEffectPresentation(targeting, lang);
   return (
-    <section aria-label={fr ? 'Ciblage RPG' : 'RPG targeting'} style={{ marginBottom: 12 }}>
+    <section className={targeting?.assist ? 'rpg-assist-panel' : undefined} aria-label={fr ? 'Ciblage RPG' : 'RPG targeting'} style={{ marginBottom: 12 }}>
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, marginBottom: 10 }}>
         <input type="checkbox" checked={wait} disabled={paused} onChange={event => onWaitChange(event.target.checked)} />
         {fr ? 'Attendre pendant le choix des cibles' : 'Wait while selecting targets'}
@@ -34,7 +36,7 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
         </div>
       </div>)}
       {targeting && (
-        <div style={{ padding: 12, border: '1px solid #39c5bb', borderRadius: 6, background: '#112b30' }}>
+        <div className="rpg-order" style={{ padding: 12, border: '1px solid #39c5bb', borderRadius: 6, background: '#112b30' }}>
           <div role="status" style={{ marginBottom: 8 }}>
             <strong>{targeting.side === 'enemy' ? 'P2 · ' : ''}{targeting.actorName} — {targeting.abilityName}</strong>
             <div style={{ fontSize: 12, marginTop: 5 }}>
@@ -83,7 +85,7 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
               {fr ? 'Consulter la référence' : 'Read the source reference'}
             </a>}
           </details>}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <div className="rpg-recipients" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {targeting.eligibleTargets.map(target => {
               const affected = targeting.previewTargetIds.includes(target.id);
               const selected = targeting.selectedTargetIds.includes(target.id);
@@ -91,8 +93,11 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
               return (
                 <button key={target.id} type="button" className="btn-retro" disabled={paused || fixedGroup}
                   aria-pressed={fixedGroup ? affected : selected} onClick={() => onSelect(target.id)}
-                  style={{ padding: '8px 10px', textAlign: 'left', borderColor: affected ? (controlling ? '#d0acff' : '#8effbd') : '#53636b', background: affected ? (controlling ? '#332146' : '#184731') : '#17232d' }}>
+                  style={{ padding: '8px 10px', textAlign: 'left', color: affected ? '#cbffe5' : '#eaf8ff', borderColor: affected ? (controlling ? '#d0acff' : '#8effbd') : '#53636b', background: affected ? (controlling ? '#332146' : '#184731') : '#17232d' }}>
                   <span>{affected ? '✓ ' : ''}{target.name}</span>
+                  {intent?.actorId === target.id && <div style={{ color: '#ffd28b', fontSize: 11 }}>
+                    {fr ? 'Prochaine action' : 'Next move'} · {intent.atb}% ATB
+                  </div>}
                   <div style={{ fontSize: 10, marginTop: 4 }}>{target.dead ? 'KO' : `${Math.round(target.hp)}/${Math.round(target.maxHp)} HP`}</div>
                   {affected && estimate && <div style={{ fontSize: 10, marginTop: 4 }}>
                     {sourceEffect?.label || EFFECT_LABELS[estimate.effect]?.[locale] || estimate.effect}
@@ -112,10 +117,11 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
               );
             })}
           </div>
-          {!targeting.valid && <p role="status" style={{ fontSize: 12, color: '#ffd48c' }}>
+          <RpgAtbAssist assist={targeting.assist} intent={intent} lang={lang} paused={paused} onSelect={onAssist} />
+          {!targeting.valid && targeting.assist?.valid !== false && <p role="status" style={{ fontSize: 12, color: '#ffd48c' }}>
             {fr ? 'Choisis une cible valide. Si elle est devenue indisponible, annule ou change de cible : aucune ressource ne sera dépensée.' : 'Choose a valid target. If it became unavailable, cancel or select another: no resources will be spent.'}
           </p>}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+          <div className="rpg-commit" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
             <button type="button" className="btn-retro" disabled={paused || !targeting.valid} onClick={onConfirm}>{fr ? 'Confirmer les cibles' : 'Confirm targets'}</button>
             <button type="button" className="btn-retro" disabled={paused} onClick={onCancel}>{fr ? 'Annuler sans coût' : 'Cancel without cost'}</button>
           </div>

@@ -11,7 +11,7 @@ const hubNavigationDefaults = {
   squadUniverse: '', inventoryFilter: 'all', codexView: 'canon',
   registrySection: 'milestones', adminUniverseSearch: ''
 };
-const hubMissionScreens = new Set(['index', 'story', 'ocDlc', 'originalWorlds', 'universeMissions', 'factionArcs', 'universeArcs', 'personalArcs', 'trioArcs', 'fusionMissions', 'trials']);
+const hubMissionScreens = new Set(['index', 'story', 'ocDlc', 'originalWorlds', 'universeMissions', 'modeMissions', 'factionArcs', 'universeArcs', 'personalArcs', 'trioArcs', 'fusionMissions', 'trials']);
 
 // A parent-owned ref remembers interface choices across briefing/battle mounts.
 // This whitelist deliberately excludes saves, modal visibility and simulations.

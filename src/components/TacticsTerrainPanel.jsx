@@ -1,4 +1,5 @@
 import React from 'react';
+import TacticsForecast, { TacticsGuardSelector } from './TacticsForecast.jsx';
 
 const panelStyle = {
   display: 'grid', gap: 10, padding: 12, marginBottom: 10,
@@ -77,6 +78,35 @@ export default function TacticsTerrainPanel({
   const text = value => typeof value === 'string' ? value : value?.[lang] || value?.fr || value?.en || '';
   return (
     <section aria-label={french ? 'Hauteurs et cases du terrain' : 'Terrain heights and cells'} style={panelStyle} data-tactics-terrain-panel="true">
+      <div aria-live="polite" aria-atomic="true" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', color: selected ? '#f1f9fb' : '#bbd0d5' }}>
+        <span>{french ? 'Case' : 'Cell'} : <strong>{coordinate(selected)}</strong></span>
+        {selected && <span>{french ? 'Matière' : 'Material'} : {material}</span>}
+        {selected && Number.isFinite(moveCost) && <span>{french ? 'Coût' : 'Cost'} : {moveCost} {french ? 'PA' : 'AP'}</span>}
+        {reason && <span role={blocked ? 'status' : undefined} style={{ width: '100%', color: blocked ? '#ffce94' : '#b9e5d5' }}>{reason}</span>}
+        {!selected && <span>{french ? 'Cliquer une surface ou utiliser les commandes du plateau pour l’inspecter.' : 'Click a surface or use the board controls to inspect it.'}</span>}
+      </div>
+      <TacticsGuardSelector choices={terrain.guardChoices} selectedId={selectedId} disabled={disabled}
+        onSelect={onSurfaceSelect} style={controlStyle} lang={lang} />
+      <TacticsForecast forecast={terrain.forecast} lang={lang} />
+      {selected && (
+        <button type="button" style={{ ...controlStyle, borderColor: '#79cbb1', background: '#174c43', justifySelf: 'start' }} disabled={disabled || blocked || (terrain.forecast?.kind === 'action' && !terrain.forecast.targets.length)} onClick={() => onConfirm?.(selectedId)}>
+          {terrain.forecast?.kind === 'guard'
+            ? french ? 'ORIENTER LA GARDE' : 'CONFIRM GUARD'
+            : french ? 'ALLER / CIBLER CETTE CASE' : 'MOVE / TARGET THIS CELL'} · {coordinate(selected)}
+        </button>
+      )}
+      {stacked.length > 1 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 8 }}>
+          <label style={{ display: 'grid', gap: 4, flex: '1 1 180px', minWidth: 0 }}>
+            <span>{french ? 'Surfaces à cette coordonnée' : 'Surfaces at this coordinate'}</span>
+            <select aria-label={french ? 'Surfaces à cette coordonnée' : 'Surfaces at this coordinate'} value={selectedId} disabled={disabled} onChange={event => onSurfaceSelect?.(event.target.value)} style={{ ...controlStyle, width: '100%' }}>
+              {stacked.map(surface => <option value={surface.id} key={surface.id}>{coordinate(surface)} · {materialLabel(surface, lang)}</option>)}
+            </select>
+          </label>
+          <button type="button" style={controlStyle} disabled={disabled} onClick={() => onSurfaceCycle?.(-1)} aria-label={french ? 'Inspecter la surface inférieure' : 'Inspect lower surface'}>↓ {french ? 'Case' : 'Cell'}</button>
+          <button type="button" style={controlStyle} disabled={disabled} onClick={() => onSurfaceCycle?.(1)} aria-label={french ? 'Inspecter la surface supérieure' : 'Inspect upper surface'}>↑ {french ? 'Case' : 'Cell'}</button>
+        </div>
+      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <strong>{french ? 'TERRAIN · HAUTEURS' : 'TERRAIN · HEIGHTS'}</strong>
         <span style={{ color: '#b8d8df', fontSize: 11 }}>{french ? 'Flèches : case · Page préc./suiv. : coupe · [ / ] : étage · Entrée : confirmer' : 'Arrows: cell · Page Up/Down: cut · [ / ]: level · Enter: confirm'}</span>
@@ -102,30 +132,6 @@ export default function TacticsTerrainPanel({
         <button type="button" style={controlStyle} disabled={disabled} onClick={() => onZoom?.(1.15)} aria-label={french ? 'Zoomer le plateau' : 'Zoom board in'}>+ Zoom</button>
         <button type="button" style={controlStyle} disabled={disabled} onClick={() => onResetCamera?.()}>{french ? 'Recadrer' : 'Recenter'} · {Math.round(zoom * 100)} %</button>
       </div>
-      <div aria-live="polite" aria-atomic="true" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', color: selected ? '#f1f9fb' : '#bbd0d5' }}>
-        <span>{french ? 'Case' : 'Cell'} : <strong>{coordinate(selected)}</strong></span>
-        {selected && <span>{french ? 'Matière' : 'Material'} : {material}</span>}
-        {selected && Number.isFinite(moveCost) && <span>{french ? 'Coût' : 'Cost'} : {moveCost} AP</span>}
-        {reason && <span role={blocked ? 'status' : undefined} style={{ width: '100%', color: blocked ? '#ffce94' : '#b9e5d5' }}>{reason}</span>}
-        {!selected && <span>{french ? 'Cliquer une surface ou utiliser les commandes du plateau pour l’inspecter.' : 'Click a surface or use the board controls to inspect it.'}</span>}
-      </div>
-      {stacked.length > 1 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 8 }}>
-          <label style={{ display: 'grid', gap: 4, flex: '1 1 180px', minWidth: 0 }}>
-            <span>{french ? 'Surfaces à cette coordonnée' : 'Surfaces at this coordinate'}</span>
-            <select aria-label={french ? 'Surfaces à cette coordonnée' : 'Surfaces at this coordinate'} value={selectedId} disabled={disabled} onChange={event => onSurfaceSelect?.(event.target.value)} style={{ ...controlStyle, width: '100%' }}>
-              {stacked.map(surface => <option value={surface.id} key={surface.id}>{coordinate(surface)} · {materialLabel(surface, lang)}</option>)}
-            </select>
-          </label>
-          <button type="button" style={controlStyle} disabled={disabled} onClick={() => onSurfaceCycle?.(-1)} aria-label={french ? 'Inspecter la surface inférieure' : 'Inspect lower surface'}>↓ {french ? 'Case' : 'Cell'}</button>
-          <button type="button" style={controlStyle} disabled={disabled} onClick={() => onSurfaceCycle?.(1)} aria-label={french ? 'Inspecter la surface supérieure' : 'Inspect upper surface'}>↑ {french ? 'Case' : 'Cell'}</button>
-        </div>
-      )}
-      {selected && (
-        <button type="button" style={{ ...controlStyle, borderColor: '#79cbb1', background: '#174c43', justifySelf: 'start' }} disabled={disabled} onClick={() => onConfirm?.(selectedId)}>
-          {french ? 'ALLER / CIBLER CETTE CASE' : 'MOVE / TARGET THIS CELL'} · {coordinate(selected)}
-        </button>
-      )}
       <span style={{ color: '#aac6ce', fontSize: 11 }}>{french ? 'La coupe change la vue. Les escaliers et rampes restent nécessaires pour changer de hauteur. Sélectionner une surface dans la liste ne consomme aucun AP.' : 'The cut changes the view. Stairs and ramps remain necessary to change height. Selecting a surface in the list costs no AP.'}</span>
     </section>
   );

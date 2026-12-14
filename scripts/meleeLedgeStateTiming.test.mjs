@@ -1,6 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
+import { STAGE_TOPOLOGY_IDS } from '../src/game/melee/stageTopologyCatalog.js';
 
 let vite, EngineSmash, ripley, runtime, sample, crownlessEnemies;
 before(async () => {
@@ -28,7 +29,7 @@ const prepare = (camp = 'player', side = 'left', action = 'drop') => {
   assert.equal(actor.state, 'ledgeCatch');
   for (let i = 0; i < 10; i++) runtime.tickMeleeCombatActor(actor, 1 / 60);
   assert.equal(actor.state, 'ledgeHang');
-  assert.equal(runtime.performMeleeLedgeAction(actor, action), true);
+  if (action) assert.equal(runtime.performMeleeLedgeAction(actor, action), true);
   return { engine, actor, platform };
 };
 
@@ -145,6 +146,74 @@ test('the Amiral Chain and Corsaire noyé hit poses follow simulation ticks in t
     assert.deepEqual(readCrops(31), [[256, 768, 256, 256], [256, 768, 256, 256]]);
   } finally {
     globalThis.Image = originalImage;
+    engine.dispose();
+  }
+});
+
+for (const [side, edge, axis] of [['player', 'left', 'x'], ['opponent', 'right', 'y']]) {
+  test(side + ' hangs from the live moving edge and climbs onto the current platform', () => {
+    const { engine, actor, platform } = prepare(side, edge, null);
+    Object.assign(platform, { baseX1: platform.x1, baseX2: platform.x2, baseY: platform.y,
+      motion: { axis, range: 60, periodMs: 4000 } });
+    const count = actor.meleeMetrics.ledgeRecoveries;
+    for (const time of [100, 750, 1000, 2100, 3000]) {
+      engine.mobilePlatformElapsedMs = time;
+      engine.updateDynamicPlatforms();
+      const x = edge === 'left' ? platform.x1 - 7 : platform.x2 + 7;
+      assert.equal(actor.x, x);
+      assert.equal(actor.y, platform.y + 26);
+      assert.equal(actor.meleeMetrics.ledgeRecoveries, count, 'the original grab is still active');
+      const box = runtime.getMeleeHurtbox(actor);
+      assert.equal(box.left, x - box.width / 2);
+      assert.equal(box.bottom, actor.y);
+    }
+    assert.equal(engine.triggerMeleeAction(side, 'Climb'), true);
+    assert.equal(actor.x, edge === 'left' ? platform.x1 + 15 : platform.x2 - 15);
+    assert.equal(actor.y, platform.y);
+    assert.equal(actor.meleeLedgeVisual.platform, platform);
+    engine.dispose();
+  });
+
+  test(side + ' jump press plus held input leaves one deliberate air jump available', () => {
+    const { engine, actor } = prepare(side, edge, null);
+    const jump = active => engine.update(side === 'player' ? { jump: active } : {}, side === 'opponent' ? { jump: active } : {});
+    assert.equal(engine.triggerMeleeAction(side, 'Jump'), true);
+    const startX = actor.x;
+    jump(true);
+    assert.equal(actor.state, 'ledgeJump');
+    assert.ok(edge === 'left' ? actor.x > startX : actor.x < startX);
+    for (let i = 0; i < 4; i++) jump(true);
+    assert.equal(actor.airJumps, 1);
+    jump(false); jump(true);
+    assert.equal(actor.state, 'jumpStart');
+    assert.equal(actor.airJumps, 0);
+    engine.dispose();
+  });
+}
+
+test('transforming layouts rebind an unchanged main edge, but release a vanished grip or climb', () => {
+  for (const mode of ['main', 'hang', 'climb']) {
+    const { engine, actor } = prepare('player', 'left', null);
+    engine.stageTopologyProfile = { ...engine.stageTopologyProfile, topologyId: STAGE_TOPOLOGY_IDS.transformingEvent };
+    engine.applyTelegraphedLayout(0);
+    const old = engine.platforms[mode === 'main' ? 0 : 1];
+    Object.assign(actor, { x: old.x1 - 7, y: old.y + 26, state: 'ledgeHang', ledge: { side: 'left', platform: old } });
+    if (mode === 'climb') assert.equal(runtime.performMeleeLedgeAction(actor, 'climb'), true);
+    const { x, y } = actor;
+    assert.equal(engine.applyTelegraphedLayout(1), true);
+    assert.deepEqual([actor.x, actor.y], [x, y], 'no teleport to a new platform with a reused index');
+    if (mode === 'main') {
+      assert.notEqual(old, engine.platforms[0]);
+      assert.equal(actor.ledge.platform, engine.platforms[0]);
+      assert.equal(actor.state, 'ledgeHang');
+    } else {
+      assert.equal(actor.ledge, null);
+      assert.ok(!actor.meleeLedgeVisual);
+      assert.equal(actor.ledgeActionTimer, 0);
+      assert.equal(actor.state, 'fall');
+      assert.equal(actor.airJumps, 1);
+      assert.equal(engine.triggerMeleeAction('player', 'Climb'), false);
+    }
     engine.dispose();
   }
 });

@@ -1,4 +1,4 @@
-import { EXTINCTION_ARENA, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
+import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_RADIUS, EXTINCTION_PASSAGE_TICKS, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
 import { extinctionFocalLength, extinctionScreenY, intersectExtinctionBox } from './extinctionPerspective.js';
 import { createExtinctionMaterials } from './extinctionMaterials.js';
 import { drawExtinctionHazardGround } from './extinctionHazards.js';
@@ -202,15 +202,50 @@ function clipSprite(ctx, world, x, halfWidth, z) {
   ctx.clip();
 }
 
+function drawPassage(ctx, state, world, gate, p, x) {
+  if (p.dist <= EXTINCTION_PASSAGE_RADIUS) return;
+  const { width, height } = world;
+  const unit = extinctionFocalLength(width) / p.camZ;
+  const center = extinctionScreenY(p.camZ, 1.25, width, height, state.jumpHeight);
+  const remaining = Math.max(0, (state.gateReadyAt || 0) - state.t);
+  ctx.save();
+  clipSprite(ctx, world, x, unit * 0.9 + 2, p.camZ);
+  ctx.translate(x, center);
+  ctx.scale(unit * 0.78, unit * 1.14);
+  ctx.fillStyle = remaining ? '#49396326' : '#8f40f138';
+  ctx.strokeStyle = remaining ? '#997faa' : '#db93ff';
+  ctx.lineWidth = 0.07;
+  ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 0.05; ctx.strokeStyle = '#ffedff';
+  if (remaining) {
+    ctx.beginPath(); ctx.arc(0, 0, 0.87, -TAU / 4, TAU * (0.75 - remaining / EXTINCTION_PASSAGE_TICKS)); ctx.stroke();
+  } else {
+    for (let i = 0; i < 3; i++) {
+      const start = state.t * 0.027 + TAU * i / 3;
+      ctx.beginPath(); ctx.arc(0, 0, 0.86, start, start + 1.34); ctx.stroke();
+    }
+  }
+  ctx.scale(1, 0.78 / 1.14);
+  ctx.fillStyle = '#1f0c38ee'; ctx.beginPath(); ctx.arc(0, 0, 0.37, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#faeaff'; ctx.font = 'bold 0.48px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(gate.id, 0, 0);
+  ctx.restore();
+}
+
 function drawEntities(ctx, state, world, lang, alert) {
   const { width, height } = world;
   const sprites = [];
   for (const enemy of state.enemies) if (enemy.hp > 0) sprites.push({ enemy, p: projectExtinctionPoint(enemy, state) });
   for (const item of state.loot) if (!item.used) sprites.push({ item, p: projectExtinctionPoint(item, state) });
+  for (const gate of state.arena?.gates || []) sprites.push({ gate, p: projectExtinctionPoint(gate, state) });
   let nameplate;
-  for (const { enemy, item, p } of sprites.sort((a, b) => b.p.camZ - a.p.camZ)) {
-    if (p.camZ <= 0.24 || Math.abs(p.aim) > 1.45 || !hasExtinctionSight(state, enemy || item)) continue;
+  for (const { enemy, item, gate, p } of sprites.sort((a, b) => b.p.camZ - a.p.camZ)) {
+    if (p.camZ <= 0.24 || Math.abs(p.aim) > 1.45 || !hasExtinctionSight(state, enemy || item || gate)) continue;
     const x = width / 2 + p.aim * extinctionFocalLength(width);
+    if (gate) {
+      drawPassage(ctx, state, world, gate, p, x);
+      continue;
+    }
     const ground = extinctionScreenY(p.camZ, 0, width, height, state.jumpHeight);
     const frame = enemy && getExtinctionEnemyFrame(p, enemy, width, height, state.jumpHeight);
     if (enemy && !frame) continue;

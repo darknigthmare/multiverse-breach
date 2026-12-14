@@ -1,21 +1,96 @@
 /** World units shared by movement, jump physics and the perspective renderer.
  * Rectangles use their minimum X/Y corner; Z is height above the floor. */
 const barrier = (id, x, y, w) => ({ id, x, y, w, h: 0.64, height: 0.45, kind: 'barrier', color: '#e6a247' });
-const pylon = (id, x, y) => ({ id, x, y, w: 1.15, h: 1.35, height: 2.8, kind: 'pylon', color: '#485787' });
+const pylon = (id, x, y, w = 1.15, h = 1.35) => ({ id, x, y, w, h, height: 2.8, kind: 'pylon', color: '#485787' });
 const pad = (id, x, y) => ({ id, x, y, w: 1.8, h: 1.1 });
 
-export const EXTINCTION_ARENA = {
-  minX: -7.5, maxX: 7.5, minY: -1.4, maxY: 28, eyeHeight: 1.55,
-  obstacles: [
-    barrier('west', -5.8, 3.1, 2.75), barrier('east', 3.05, 3.1, 2.75),
+// The opening jumps are familiar across modes. Past them, every route is
+// authored around the corresponding objectives and the common return point.
+function arena(id, name, route, accent, entryX, exitY, bridgeY, obstacles) {
+  return {
+    id, name, route, accent, minX: -7.5, maxX: 7.5, minY: -1.4, maxY: 28, eyeHeight: 1.55,
+    obstacles: [
+      barrier('west', -5.8, 3.1, 2.75), barrier('east', 3.05, 3.1, 2.75),
+      barrier('bridge', -2.1, bridgeY, 4.2), ...obstacles
+    ],
+    gates: [{ id: 'A', wx: entryX, wy: 0.25 }, { id: 'B', wx: -entryX, wy: exitY }],
+    boostPads: [pad('west', -5.3, 0.65), pad('east', 3.5, 0.65), pad('bridge', -0.9, bridgeY - 2.35)]
+  };
+}
+
+export const EXTINCTION_ARENA = arena('extraction',
+  { fr: 'Cour des relais', en: 'Relay Court' },
+  { fr: 'Les balises alternent de côté. Le passage B permet de les aborder par le nord.', en: 'Beacons alternate sides. Gate B lets you approach them from the north.' },
+  '#72ecf5', 6.25, 14, 12.5, [
     pylon('west-gallery', -6.7, 7.2), pylon('east-gallery', 5.55, 7.2),
-    barrier('bridge', -2.1, 12.5, 4.2),
     pylon('west-spire', -3.25, 15.8), pylon('east-spire', 2.1, 15.8),
     barrier('terrace', -1.6, 19.3, 3.2),
     pylon('west-arch', -5.4, 23.2), pylon('east-arch', 4.25, 23.2)
-  ],
-  boostPads: [pad('west', -5.3, 0.65), pad('east', 3.5, 0.65), pad('bridge', -0.9, 10.15)]
+  ]);
+
+const arenas = {
+  extraction: EXTINCTION_ARENA,
+  last_signal: arena('last_signal',
+    { fr: 'Galeries du Signal', en: 'Signal Galleries' },
+    { fr: 'Deux longues cloisons séparent les couloirs. Le passage B débouche dans la galerie est.', en: 'Two long walls split the lanes. Gate B leads to the east gallery.' },
+    '#ffd37b', -6.25, 18.25, 12.5, [
+      pylon('west-receiver', -6.75, 6.45), pylon('east-receiver', 5.95, 8.4),
+      pylon('west-gallery', -2.95, 14.8, 1.05, 4.1), pylon('east-gallery', 2, 16.5, 1.05, 4.1),
+      barrier('west-vault', -6.2, 21.25, 3.45), pylon('east-vault', 4.75, 23.6),
+      pylon('tower', -0.75, 23.5, 1.5, 1.8)
+    ]),
+  infestation: arena('infestation',
+    { fr: 'Serre fracturée', en: 'Fractured Conservatory' },
+    { fr: 'Contourne le massif central ou saute les murets latéraux. Le passage B débouche à l’ouest.', en: 'Circle the central column or vault the side rails. Gate B leads to the west side.' },
+    '#77f6ac', 6.25, 18.5, 12.5, [
+      pylon('west-root', -6.7, 7.6), pylon('east-root', 5.65, 7.45),
+      barrier('west-bed', -6.1, 15.4, 3.5), pylon('east-bed', 2.4, 14.9, 1.35, 1.6),
+      pylon('heart', -0.85, 17.45, 1.7, 2.7), barrier('east-basin', 2.05, 19.7, 4.05),
+      pylon('west-leaf', -4.1, 22.3, 1.4, 1.8), pylon('east-leaf', 2.3, 24.3)
+    ]),
+  hunt: arena('hunt',
+    { fr: 'Fosse du Champion', en: 'Champion Pit' },
+    { fr: 'Le centre reste dégagé pour le duel. Les gradins protègent les flancs et le tremplin central mène à la tribune.', en: 'Duel in the open centre. The stands shelter both sides and the central pad leads to the dais.' },
+    '#ff8e85', -6.25, 14.75, 18.4, [
+      pylon('left-stand', -5.55, 8.15, 1.4, 1.55), pylon('right-stand', 4.15, 8.15, 1.4, 1.55),
+      pylon('left-arc', -4.4, 13.15, 1.25, 2.5), pylon('right-arc', 3.15, 13.15, 1.25, 2.5),
+      pylon('left-dais', -5.55, 19.15), pylon('right-dais', 4.4, 19.15),
+      pylon('crown', -0.95, 23.5, 1.9, 1.7)
+    ])
 };
+
+export const getExtinctionArena = mode => Object.hasOwn(arenas, mode) ? arenas[mode] : EXTINCTION_ARENA;
+export const EXTINCTION_PASSAGE_RADIUS = 1.05;
+export const EXTINCTION_PASSAGE_TICKS = 240;
+
+export function getExtinctionPassage(state, margin = null) {
+  if (!state?.arena?.gates || state.phase !== 'running' || state.paused || state.hp <= 0
+    || state.jumpHeight || state.jumpVelocity) return null;
+  const index = state.arena.gates.findIndex(gate => Math.hypot(gate.wx - state.px, gate.wy - state.py) <= EXTINCTION_PASSAGE_RADIUS);
+  if (index < 0) return null;
+  const to = state.arena.gates[1 - index];
+  const distance = p => Math.hypot(p.wx - to.wx, p.wy - to.wy);
+  let risk = null;
+  if (state.glitchZones?.some(rift => rift.timer > 0 && distance(rift) < rift.r)) risk = 'rift';
+  else if (margin?.active && !margin.areas.some(area => distance(area) <= area.r)) risk = 'margin';
+  else if (state.enemies?.some(enemy => enemy.hp > 0 && distance(enemy) < 1.25)) risk = 'hostile';
+  return { to, ticks: Math.max(0, (state.gateReadyAt || 0) - state.t), risk };
+}
+
+// The lockout uses the same active ticks as the mission. Movement keys remain
+// owned by their input sources, but entry momentum cannot push past the exit.
+export function crossExtinctionPassage(state) {
+  const passage = getExtinctionPassage(state);
+  if (!passage || passage.ticks) return false;
+  state.px = passage.to.wx;
+  state.py = passage.to.wy;
+  state.angle = Math.atan2(-state.px, 9.5 - state.py);
+  state.vx = 0; state.vy = 0; state.turnVel = 0;
+  state.onPad = null; state.launchPad = null;
+  state.gateReadyAt = state.t + EXTINCTION_PASSAGE_TICKS;
+  state.crossings = (state.crossings || 0) + 1;
+  return true;
+}
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const inside = (box, x, y, radius = 0) => x > box.x - radius && x < box.x + box.w + radius

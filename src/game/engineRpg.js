@@ -30,6 +30,7 @@ import { COMBAT_SOURCE_DEFINITIONS_WAVE11 } from './combat/combatSourceDefinitio
 import { usesConfirmedSummonContactWave11 } from './combat/rosterSummonChoreographyWave11';
 // Final Fantasy Record Keeper ATB RPG Engine with Synergies & Status Effects
 import { captureRpgActionCommitment } from './rpgActionCommitment.js';
+import { RpgAtbAssist, enemyAtbRate, ticksToEnemyTurn } from './rpgAtbAssist.js';
 import { RPG_ACTION_ATB_COST } from './rpgActionEconomy.js';
 import { isBriarQueen, isBriarQueenGuard } from './originalBriarQueenGuard.js';
 import { drawPixelSprite, drawPixelEnemy, drawBoss, drawCosmeticAtlasFrame, preloadSpriteSheetSrcs } from './renderer';
@@ -110,6 +111,7 @@ export class EngineRpg {
     this.sourceRpgControlTargetsWave16 = new Set();
     this.actorActions = new Map();
     this.actorLifetimes = new WeakMap();
+    this.atbAssist = new RpgAtbAssist();
     this.enemyActionOwner = null;
 
     const heroPosition = (idx) => {
@@ -749,6 +751,7 @@ export class EngineRpg {
     actor.sourceLuteCellWave17 = from;
     actor.sourceRpgLuteMoveWave17 = { x: actor.x, y: actor.y, dx: next.dx * 64, dy: next.dy * 64,
       from, to: { x: next.x, y: next.y, z: next.z }, commitment, tick: 0, duration: 18 };
+    this.atbAssist.reset(actor);
     actor.atb = 0; actor.actionPending = true; actor.state = 'run';
     if (abilityType === 'special') actor.specialCharge = 0;
     else if (abilityType === 'secondary') actor.cooldown = Math.round((context.profile.action.cd ?? 3) * 60);
@@ -823,10 +826,19 @@ export class EngineRpg {
   }
 
   canUseAction(actor, abilityType, side = 'player') {
+    return this.canPrepareRpgAction(actor, abilityType, side, RPG_ACTION_ATB_COST);
+  }
+
+  canAssist(actor, side, cost) {
+    return !actor.sourceControlWave16?.active && !actor.sourceMediGunWave17?.connected
+      && this.canPrepareRpgAction(actor, 'simple', side, cost);
+  }
+
+  canPrepareRpgAction(actor, abilityType, side, atbCost, forecastTicks = 0) {
     if(isSourceKittenWave17(actor))return false;
     if (!['player', 'enemy'].includes(side) || !this.resolveActor(actor, side) || this.disposed || this.paused || this.gameOver || !Number.isFinite(actor.currentHp) || actor.currentHp <= 0 || !Number.isFinite(actor.atb)
       || this.activeSummon || actor.rpgControlTicks > 0 || isSourceImmobilizedWave16(actor)
-      || actor.state !== 'idle' || actor.actionPending || actor.atb < RPG_ACTION_ATB_COST) return false;
+      || actor.state !== 'idle' || actor.actionPending || actor.atb < atbCost) return false;
     const actors = [...this.heroes, ...this.enemies], state = actor.sourceControlWave16;
     if (state?.active && state.kind === 'possession') {
       const owner = actors.find(unit => rpgUnitId(unit) === state.sourceRuntimeId);
@@ -838,7 +850,7 @@ export class EngineRpg {
       && body.sourceControlWave16.sourceRuntimeId === rpgUnitId(actor))) return false;
     if (side === 'enemy' && this.enemyActionLock) return false;
     if(actor.sourceProtectionWave16?.active&&actor.sourceProtectionWave16.kind==='yukikaze')return false;
-    if (abilityType === 'secondary' && (!Number.isFinite(actor.cooldown) || actor.cooldown > 0)) return false;
+    if (abilityType === 'secondary' && (!Number.isFinite(actor.cooldown) || actor.cooldown > forecastTicks)) return false;
     if (getBlackPearlSourceAmmunition(actor, abilityType)
       && (actor.sourceAmmoRemaining <= 0 || this.piratesCurseEncounter?.curseActive)) return false;
     if (abilityType === 'special' && (!Number.isFinite(actor.specialCharge) || actor.specialCharge < 100)) return false;
@@ -952,6 +964,60 @@ export class EngineRpg {
     return sorted.slice(0, profile.shape === 'multi' ? profile.maxTargets : 1).map(rpgUnitId);
   }
 
+  // The forecast and the actual CPU both try the same abilities and use the
+  // same target resolver. Forecasting never spends ATB or starts a cast.
+  *cpuActionChoices(actor, forecastTicks = 0) {
+    const raam = getRaamBoss(this.raamEncounter, this.enemies);
+    const abilityTypes = actor === raam
+      ? [this.raamEncounter.attackCount % 2 === 1 && this.raamEncounter.swarmTicks <= 0 ? 'secondary' : 'simple']
+      : ['summon', 'special', 'secondary', 'simple'];
+    for (const type of abilityTypes) {
+      if (!this.canPrepareRpgAction(actor, type, 'enemy', forecastTicks ? 0 : RPG_ACTION_ATB_COST, forecastTicks)) continue;
+      const context = this.getActionContext(actor, type, 'enemy');
+      const selectedTargetIds = this.chooseDefaultTargets(context);
+      const resolved = resolveRpgTargets({ ...context, selectedTargetIds });
+      if (resolved.valid) yield { context, selectedTargetIds, targets: resolved.targets };
+    }
+  }
+
+  getEnemyIntent() {
+    if (this.opponentControl !== 'cpu' || this.gameOver || this.paused || this.disposed || this.activeSummon || this.signatureDirector?.busy
+      || this.enemyActionLock) return null;
+    const charging = this.enemies.filter(unit => unit.currentHp > 0 && unit.state === 'idle'
+      && !unit.actionPending && !unit.sourceControlWave16?.active)
+      .map(unit => ({ unit, ticks: ticksToEnemyTurn(unit, this.enemyGlobalRecovery) }))
+      .sort((a, b) => a.ticks - b.ticks);
+    for (const { unit, ticks } of charging) {
+      const order = this.cpuActionChoices(unit, ticks).next().value;
+      if (!order) continue;
+      return {
+        actorId: rpgUnitId(unit), actorName: unit.name, atb: Math.floor(unit.atb), ticks,
+        abilityName: order.context.profile.name, effect: order.context.profile.effect,
+        targets: order.targets.map(target => ({ id: rpgUnitId(target), name: target.name }))
+      };
+    }
+    return null;
+  }
+
+  selectAtbAssist(partnerId) {
+    if (!this.targeting || this.paused || this.disposed || this.gameOver) return false;
+    const { actor, abilityType, side, selectedTargetIds } = this.targeting;
+    if (partnerId === null) {
+      this.targeting.assist = null;
+      return true;
+    }
+    const context = this.getActionContext(actor, abilityType, side);
+    const resolved = resolveRpgTargets({ ...context, selectedTargetIds });
+    const preview = this.atbAssist.preview(this, context, resolved);
+    if (!preview?.partners.some(entry => entry.id === partnerId && entry.ready)) return false;
+    const partner = this.resolveActor(partnerId, side);
+    this.targeting.assist = {
+      side, partner, target: resolved.anchor, life: this.actorLifetimes.get(partner) || 0,
+      targetLife: this.actorLifetimes.get(resolved.anchor) || 0
+    };
+    return true;
+  }
+
   // Manual selection never spends ATB, cooldown or charge. Both simulation and
   // delayed impacts wait until confirmation/cancel, including P2 targeting.
   beginTargeting(actorOrId, abilityType, side = 'player') {
@@ -962,7 +1028,7 @@ export class EngineRpg {
     if (!this.canUseAction(actor, abilityType, side)) return false;
     const context = this.getActionContext(actor, abilityType, side);
     if (!context.eligibleTargets.length) return false;
-    if (abilityType === 'defense') return this.executeRpgAction(context, [rpgUnitId(actor)]);
+    if (abilityType === 'defense') return this.issueRpgCommand(context, [rpgUnitId(actor)]);
     this.targeting = {
       actor, abilityType, side,
       selectedTargetIds: this.chooseDefaultTargets(context)
@@ -1019,7 +1085,14 @@ export class EngineRpg {
         }
       }
     }
+    const assist = this.atbAssist.preview(this, context, resolved, this.targeting.assist);
+    if (assist && side === 'player' && this.opponentControl === 'cpu') {
+      const { impactDelay } = this.getRpgCastTiming(context);
+      const first = getSourceHitSequenceWave16(profile)?.times[0];
+      assist.impactTicks = Math.max(1, Math.ceil((first ?? impactDelay / 1000) * 60));
+    }
     return {
+      assist,
       side, actorId: rpgUnitId(actor), actorName: actor.name, abilityType,
       abilityName: profile.name, profile, zone: resolved.zone,
       summon: abilityType === 'summon' ? this.getSummonState(actor, side) : null,
@@ -1033,7 +1106,8 @@ export class EngineRpg {
       selectedTargetIds,
       previewTargetIds: resolved.targets.map(rpgUnitId),
       estimates, estimate: estimates,
-      valid: resolved.valid && this.canUseAction(actor, abilityType, side),
+      valid: resolved.valid && this.canUseAction(actor, abilityType, side)
+        && (!this.targeting.assist || assist?.valid === true),
       reason: resolved.reason
     };
   }
@@ -1055,7 +1129,10 @@ export class EngineRpg {
     const context = this.getActionContext(this.targeting.actor, this.targeting.abilityType, this.targeting.side);
     if (!context.eligibleTargets.some(unit => rpgUnitId(unit) === id)) return false;
     if (context.profile.shape === 'group' || context.profile.delivery === 'radial') return true;
-    if (context.profile.shape !== 'multi') this.targeting.selectedTargetIds = [id];
+    if (context.profile.shape !== 'multi') {
+      if (this.targeting.selectedTargetIds[0] !== id) this.targeting.assist = null;
+      this.targeting.selectedTargetIds = [id];
+    }
     else {
       // In active time a KO, movement or a completed heal can invalidate a
       // full selection. Drop stale IDs only on a new manual choice.
@@ -1082,9 +1159,12 @@ export class EngineRpg {
     if (!this.canUseAction(actor, abilityType, side)) return false;
     // The resolver is exactly the one used by preview; invalidated/dead targets
     // are rejected rather than replaced with a random survivor.
-    if (!resolveRpgTargets({ ...context, selectedTargetIds }).valid) return false;
+    const resolved = resolveRpgTargets({ ...context, selectedTargetIds });
+    const assist = this.targeting.assist;
+    if (!resolved.valid || (assist && !this.atbAssist.preview(this, context, resolved, assist)?.valid)) return false;
     this.targeting = null;
-    return this.executeRpgAction(context, selectedTargetIds);
+    // The signature director forwards exactly the action context and target IDs.
+    return this.issueRpgCommand(assist ? { ...context, assist } : context, selectedTargetIds);
   }
 
   triggerEnemyAbility(enemyOrType = 'simple', maybeType = null, selectedTargetIds = null) {
@@ -1095,13 +1175,13 @@ export class EngineRpg {
     enemy ||= this.getSelectedEnemy();
     if (!this.canUseAction(enemy, abilityType, 'enemy')) return false;
     const context = this.getActionContext(enemy, abilityType, 'enemy');
-    return this.executeRpgAction(context, selectedTargetIds || this.chooseDefaultTargets(context));
+    return this.issueRpgCommand(context, selectedTargetIds || this.chooseDefaultTargets(context));
   }
 
   triggerAbility(hero, abilityType, selectedTargetIds = null) {
     if (this.targeting || !this.canUseAction(hero, abilityType, 'player')) return false;
     const context = this.getActionContext(hero, abilityType, 'player');
-    return this.executeRpgAction(context, selectedTargetIds || this.chooseDefaultTargets(context));
+    return this.issueRpgCommand(context, selectedTargetIds || this.chooseDefaultTargets(context));
   }
 
   emitTargetedProjectile(actor, target, color) {
@@ -1170,6 +1250,7 @@ export class EngineRpg {
         target.currentHp = revivedHp;
         target.state = 'idle';
         target.stateTimer = 0;
+        this.atbAssist.reset(target);
         target.atb = 0;
         target.statusEffects = { infected: 0, glitched: 0, radiated: 0 };
         this.returnToFormation(target);
@@ -1272,6 +1353,7 @@ export class EngineRpg {
           delivery: profile.action?.targeting?.delivery || profile.delivery,
           ...(profile.sequenceParent ? { sequenceParent: profile.sequenceParent, sequenceFraction: profile.sequenceFraction } : {})
         });
+        if (target.currentHp < beforeDamage) commitment?.onAssistHit?.(target);
         if (canonImpact && target.currentHp < beforeDamage) {
           emitCanonHeroAttackEffect(this.particles, actor, target, profile.action);
         }
@@ -1325,6 +1407,7 @@ export class EngineRpg {
     const okarunSourceActorWave17=this.getRpgOkarunSourceActorWave17(actor,profile,side);
     if(!consumeOkarunAllOutWave17(okarunSourceActorWave17,profile))return false;
     if(okarunSourceActorWave17.sourceOkarunResourceOnlyWave17)(this.sourceOkarunSummonUsesWave17||={})[side]=okarunSourceActorWave17.sourceOkarunAllOutUsesWave17;
+    this.atbAssist.reset(actor);
     actor.atb = 0;
     actor.specialCharge = 0;
     actor.summonUsed = true;
@@ -1442,6 +1525,7 @@ export class EngineRpg {
     if (!this.getOriginalFinaleState(hero)?.ready) return false;
     const boss = this.enemies.find(enemy => isFinaleBoss(this.originalFinale, enemy));
     if (!boss || !advanceFinaleStep(this.originalFinale, step, input)) return false;
+    this.atbAssist.reset(hero);
     hero.atb = 0;
     hero.rpgSpecialVisual = null;
     hero.rpgSpecialDurationTicks = 0;
@@ -1452,6 +1536,7 @@ export class EngineRpg {
     const total = this.originalFinale.rule.steps.length;
     this.particles.add(boss.x, boss.y - 64, 0, -0.6, '#81ffdd', 18, 65, 'text', `${completed} / ${total}`);
     this.playSfx('portal');
+    this.atbAssist.reset(boss);
     boss.atb = 0;
     if (completed === total) {
       // The final seal ends this enemy's turn. Normal wave completion owns
@@ -1481,6 +1566,7 @@ export class EngineRpg {
     if (!this.canUsePiratesCurseAction(hero) || command !== getPiratesCurseNextCommand(encounter)) return false;
     encounter.commandPending = command;
     encounter.ritualPending = command === 'restore-chest';
+    this.atbAssist.reset(hero);
     hero.atb = 0;
     hero.state = 'special';
     hero.stateTimer = 30;
@@ -1551,6 +1637,7 @@ export class EngineRpg {
     if (command === 'frag') {
       if (this.raamEncounter.grenadesRemaining <= 0) return false;
       this.raamEncounter.grenadesRemaining--;
+      this.atbAssist.reset(hero);
       hero.atb = 0;
       hero.state = 'attack';
       hero.stateTimer = 30;
@@ -1578,6 +1665,7 @@ export class EngineRpg {
     hero.x = position.x;
     hero.y = position.y;
     this.fitCombatantToArena(hero);
+    this.atbAssist.reset(hero);
     hero.atb = 0;
     hero.state = 'defense';
     hero.stateTimer = 20;
@@ -1636,8 +1724,25 @@ export class EngineRpg {
     return true;
   }
 
+  getRpgCastTiming({ actor, abilityType, profile }) {
+    const authoredTiming = (profile.action?.sourceSligRifle || resolveCombatAbility(actor, abilityType)?.provenance.identityAuthored)
+      && Number.isFinite(profile.action.animationDuration) && Number.isFinite(profile.action.hitAt)
+      && profile.action.hitAt > 0 && profile.action.hitAt < profile.action.animationDuration;
+    const durationTicks = authoredTiming ? Math.max(1, Math.round(profile.action.animationDuration * 60)) : abilityType === 'special' ? 45 : 35;
+    const impactDelay = authoredTiming ? profile.action.hitAt * 1000 : profile.delivery === 'melee' ? 200 : 300;
+    return { durationTicks, impactDelay };
+  }
+
+  // Some authored signatures consume a command in their own director instead
+  // of entering the delayed native executor. Both start a new ATB cycle.
+  issueRpgCommand(context, targetIds) {
+    const started = this.executeRpgAction(context, targetIds);
+    if (started && this.signatureDirector?.busy) this.atbAssist.reset(context.actor);
+    return started;
+  }
+
   executeRpgAction(context, selectedTargetIds) {
-    const { actor, abilityType, side } = context || {};
+    const { actor, abilityType, side, assist } = context || {};
     if (!this.canUseAction(actor, abilityType, side)) return false;
     // Contexts from AI/previews may outlive another impact. Recompute before
     // spending resources, while still freezing confirmed identities below.
@@ -1645,6 +1750,7 @@ export class EngineRpg {
     const { profile } = context;
     const resolved = resolveRpgTargets({ ...context, selectedTargetIds });
     if (!resolved.valid) return false;
+    if (assist && (assist.side !== side || !this.atbAssist.preview(this, context, resolved, assist)?.valid)) return false;
     // Freeze object identities before moving the caster or scheduling impacts.
     // An impact never acquires a new target if one of these actors dies.
     const targets = [...resolved.targets];
@@ -1662,6 +1768,7 @@ export class EngineRpg {
     if(!consumeOkarunAllOutWave17(actor,profile))return false;
     const actionVersion = (actor.rpgActionVersion || 0) + 1;
     actor.rpgActionVersion = actionVersion;
+    if (assist) commitment.onAssistHit = this.atbAssist.commit(this, actor, assist);
     if(profile.controlKind==='possession')actor.sourceRpgPossessionCastWave16={actionVersion,targetId:rpgUnitId(anchor)};
     if (getBlackPearlSourceAmmunition(actor, abilityType)) actor.sourceAmmoRemaining--;
     const encounterKind = profile.action.encounterKind;
@@ -1670,6 +1777,7 @@ export class EngineRpg {
       if (encounterKind === 'kryll') startRaamKryll(this.raamEncounter, anchor);
     }
     if (profile.effect === 'damage') actor.focusTargetId = rpgUnitId(anchor);
+    this.atbAssist.reset(actor);
     actor.atb = 0;
     if (side === 'enemy') this.selectedEnemyId = rpgUnitId(actor);
     if (abilityType === 'secondary') actor.cooldown = Math.round((profile.action.cd ?? 3) * 60);
@@ -1704,11 +1812,7 @@ export class EngineRpg {
         || COMBAT_SOURCE_DEFINITIONS_WAVE16[sourceId]?.universe === actor.universe
         || COMBAT_SOURCE_DEFINITIONS_WAVE17[sourceId]?.universe === actor.universe);
     actor.state = abilityType === 'special' ? 'special' : sourceSupport ? 'support' : 'attack';
-    const authoredTiming = (profile.action?.sourceSligRifle || resolveCombatAbility(actor, abilityType)?.provenance.identityAuthored)
-      && Number.isFinite(profile.action.animationDuration) && Number.isFinite(profile.action.hitAt)
-      && profile.action.hitAt > 0 && profile.action.hitAt < profile.action.animationDuration;
-    const durationTicks = authoredTiming ? Math.max(1, Math.round(profile.action.animationDuration * 60)) : abilityType === 'special' ? 45 : 35;
-    const impactDelay = authoredTiming ? profile.action.hitAt * 1000 : profile.delivery === 'melee' ? 200 : 300;
+    const { durationTicks, impactDelay } = this.getRpgCastTiming(context);
     actor.stateTimer = durationTicks;
     actor.rpgSpecialDurationTicks = abilityType === 'special' ? durationTicks : 0;
     actor.rpgSpecialImpactProgress = abilityType === 'special' ? Math.ceil(impactDelay * 60 / 1000) / durationTicks : 0;
@@ -2389,7 +2493,7 @@ export class EngineRpg {
       }
 
       // Glitched (ATB charge rate halved)
-      let atbRate = (e.spd || e.atk || 8) * getCombatEventSpeedMultiplier(e) * 0.035 + 0.08;
+      let atbRate = enemyAtbRate(e);
       if (e.statusEffects?.glitched > 0) {
         e.statusEffects.glitched--;
         atbRate *= 0.5;
@@ -2410,13 +2514,8 @@ export class EngineRpg {
 
       if (!controlled && e.state === 'idle' && !e.actionPending) this.faceTarget(e, this.getFacingTarget(e));
       if (!controlled && this.opponentControl === 'cpu' && !this.enemyActionLock && this.enemyGlobalRecovery <= 0 && e.atb >= 100 && e.state === 'idle') {
-        const abilityTypes = e === raam
-          ? [this.raamEncounter.attackCount % 2 === 1 && this.raamEncounter.swarmTicks <= 0 ? 'secondary' : 'simple']
-          : ['summon', 'special', 'secondary', 'simple'];
-        for (const abilityType of abilityTypes) {
-          if (!this.canUseAction(e, abilityType, 'enemy')) continue;
-          const context = this.getActionContext(e, abilityType, 'enemy');
-          if (this.executeRpgAction(context, this.chooseDefaultTargets(context))) break;
+        for (const { context, selectedTargetIds } of this.cpuActionChoices(e)) {
+          if (this.issueRpgCommand(context, selectedTargetIds)) break;
         }
       }
     });

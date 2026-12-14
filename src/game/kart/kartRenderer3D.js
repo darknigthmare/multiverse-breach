@@ -1,5 +1,5 @@
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
-import { addBoostJet, addContactShadow, addItemCrate, addRouteSignal, addWarningRing, KART_CHOICE_COLOR } from './kartSignals3D.js';
+import { addBoostJet, addContactShadow, addItemCrate, addRouteSignal, addTimingGate, addWarningRing, KART_CHOICE_COLOR } from './kartSignals3D.js';
 import { KART_MATERIAL, KART_MESH_FRAGMENT, KART_SKY_FRAGMENT, makeKartSurfaceGrain } from './kartMaterials3D.js';
 import { buildKartMesh, KART_MODEL_SCALE } from './kartModel.js';
 import {
@@ -61,12 +61,14 @@ varying vec2 vUv;
 varying vec3 vWorld;
 uniform sampler2D uTexture;
 uniform float uOpacity;
+uniform float uGhost;
 uniform vec3 uEye;
 uniform vec3 uFog;
 uniform vec2 uFogRange;
 void main() {
   vec4 color = texture2D(uTexture, vUv);
   if (color.a < 0.035) discard;
+  if (uGhost > 0.5) color.rgb = mix(color.rgb, vec3(0.10, 0.83, 1.0), 0.65);
   float distanceToEye = length((vWorld - uEye) / 512.0) * 512.0;
   float fog = smoothstep(uFogRange.x, uFogRange.y, distanceToEye);
   gl_FragColor = vec4(mix(color.rgb, uFog, fog), color.a * uOpacity);
@@ -246,7 +248,7 @@ export class KartRenderer3D {
       ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain']);
     this.programs.add(this.meshProgram.program);
     this.spriteProgram = createProgram(gl, SPRITE_VERTEX, SPRITE_FRAGMENT,
-      ['aPosition', 'aUv'], ['uViewProjection', 'uOrigin', 'uRight', 'uSize', 'uTexture', 'uOpacity', 'uEye', 'uFog', 'uFogRange']);
+      ['aPosition', 'aUv'], ['uViewProjection', 'uOrigin', 'uRight', 'uSize', 'uTexture', 'uOpacity', 'uGhost', 'uEye', 'uFog', 'uFogRange']);
     this.programs.add(this.spriteProgram.program);
     this.skyProgram = createProgram(gl, SKY_VERTEX, SKY_FRAGMENT, ['aPosition'], ['uSky', 'uFog', 'uForward', 'uHorizontal', 'uVertical']);
     this.programs.add(this.skyProgram.program);
@@ -421,6 +423,7 @@ export class KartRenderer3D {
     if (this.primitives.has(id)) return this.primitives.get(id);
     const mesh = meshBuilder();
     if (id === 'shadow') addContactShadow(mesh);
+    else if (id === 'timer') addTimingGate(mesh);
     else if (id === 'jet') addBoostJet(mesh);
     else if (id === 'warning') addWarningRing(mesh);
     else if (id === 'crate') addItemCrate(mesh);
@@ -453,6 +456,12 @@ export class KartRenderer3D {
       this.gl.depthMask(true);
     };
     this.visibleChoices = 0;
+    for (const gate of engine.trial?.markers || []) {
+      const base = kartSurfaceMatrix(terrain, gate.x, gate.y, gate.angle, 0.72);
+      const active = gate.gate === engine.player.nextLapGate;
+      this._drawMesh(this._primitive('timer'), multiply4(base, scale4(engine.track.roadWidth * 0.5, 1, 1)),
+        active ? [1, 1, 1, 1] : [0.38, 0.56, 0.68, 1], 0.1);
+    }
     for (const pad of engine.track.routeChoices || []) {
       if (!KART_CHOICE_COLOR[pad.kind] || !engine.isRouteChoiceOpen?.(pad)) continue;
       this.visibleChoices++;
@@ -478,7 +487,8 @@ export class KartRenderer3D {
       const radius = clamp((Number(hazard.r) || 16) * 0.42, 7, 18);
       contact(hazard, radius * 1.6);
       const warning = kartSurfaceMatrix(terrain, hazard.x, hazard.y, time * 0.72, 0.92);
-      this._drawMesh(this._primitive('warning'), multiply4(warning, scale4(hazard.r || 16)), '#ff5546', 0);
+      const contactRadius = engine.getHazardRadius?.(hazard) ?? hazard.r;
+      this._drawMesh(this._primitive('warning'), multiply4(warning, scale4(contactRadius || 16)), '#ff5546', 0);
       const pose = place(hazard, radius * 0.45);
       this._drawMesh(sphere, multiply4(pose, scale4(radius, radius * 0.55, radius)), '#c04c56', 1);
       this._drawMesh(diamond, multiply4(place(hazard, radius + 5), scale4(3, 4, 3)), '#ffb0a2', 0);
@@ -512,25 +522,33 @@ export class KartRenderer3D {
 
   _drawKarts(engine, dt) {
     const racers = [engine.player, ...(engine.opponents || [])], drivers = [], shadow = this._primitive('shadow');
+    const ghost = engine.trial?.ghost;
+    // Fade the hologram into the real kart at the instant of an overtake.
+    const separation = ghost ? Math.hypot(ghost.x - engine.player.x, ghost.y - engine.player.y) : 0;
+    const fade = clamp((separation - 12) / 23, 0, 1);
+    this.ghostVisible = fade > 0;
+    if (this.ghostVisible) racers.push(ghost);
     const terrain = this.scene.terrain, material = this.meshProgram.uniforms.uMaterial;
     const time = Number(engine.time) || 0;
     for (const racer of racers) {
+      const hologram = racer === ghost;
       const spec = racer.kartSpec;
       const mesh = this._kartMesh(spec, racer);
       const altitude = kartJumpHeight(racer.air);
       const shadowScale = 1 - altitude / 80;
       this.gl.depthMask(false);
       const ground = kartSurfaceMatrix(terrain, racer.x, racer.y, racer.angle, 1.02);
-      this._drawMesh(shadow, multiply4(ground, scale4(20 * shadowScale, 1, 27 * shadowScale)),
+      if (!hologram) this._drawMesh(shadow, multiply4(ground, scale4(20 * shadowScale, 1, 27 * shadowScale)),
         [0.015, 0.025, 0.03, 0.69 * shadowScale], 0);
       if (racer.boost > 0) {
         const trail = multiply4(ground, translation4(0, 0.1, 20));
         this._drawMesh(shadow, multiply4(trail, scale4(15, 1, 21)), [0.15, 0.67, 1, 0.29 * shadowScale], 0);
       }
-      this.gl.depthMask(true);
+      this.gl.depthMask(!hologram);
       const pose = kartWorldMatrix(racer, KART_MODEL_SCALE, altitude + 0.7, terrain);
-      this.gl.uniform1f(material, KART_MATERIAL.chassis);
+      this.gl.uniform1f(material, hologram ? KART_MATERIAL.ghost : KART_MATERIAL.chassis);
       const bodyTint = racer.hitCooldown > 0 && Math.floor(time * 18) % 2 ? [1, 0.75, 0.7, 1] : [1, 1, 1, 1];
+      if (hologram) bodyTint[3] = fade * 0.78;
       const wheelRadius = mesh.parts.find(part => part.kind === 'wheel')?.radius || 0.33;
       const wheelAngle = (this.wheelAngles.get(racer.id) || 0) + (racer.speed || 0) * dt / (KART_MODEL_SCALE * wheelRadius);
       this.wheelAngles.set(racer.id, wheelAngle % (Math.PI * 2));
@@ -543,6 +561,7 @@ export class KartRenderer3D {
         const aroundPivot = multiply4(multiply4(translation4(...pivot), rotation), translation4(...pivot.map(n => -n)));
         this._drawMesh(mesh, multiply4(pose, aroundPivot), bodyTint, 1, part);
       }
+      if (hologram) this.gl.depthMask(true);
       this.gl.uniform1f(material, 0);
       if (racer.boost > 0) {
         this.gl.depthMask(false);
@@ -567,7 +586,7 @@ export class KartRenderer3D {
         const behind = clamp((-dx * c - dz * s - 4) / 14, 0, 1);
         const overlap = clamp((30 - Math.abs(dx * s - dz * c)) / 15, 0, 1);
         const opacity = this.cameraMode === 'overview' ? 1 : 1 - 0.58 * behind * overlap;
-        drivers.push({ spec, opacity, origin: transformPoint4(pose, spec.driverAnchor || mesh.driverAnchor) });
+        drivers.push({ spec, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, spec.driverAnchor || mesh.driverAnchor) });
       }
     }
     return drivers;
@@ -683,6 +702,7 @@ export class KartRenderer3D {
       const dx = eye[0] - driver.origin[0], dz = eye[2] - driver.origin[2], length = Math.hypot(dx, dz) || 1;
       const height = Math.min(18, 21 / texture.aspect), width = height * texture.aspect;
       gl.uniform1f(program.uniforms.uOpacity, driver.opacity);
+      gl.uniform1f(program.uniforms.uGhost, driver.hologram ? 1 : 0);
       gl.uniform3fv(program.uniforms.uOrigin, driver.origin);
       gl.uniform3fv(program.uniforms.uRight, [dz / length, 0, -dx / length]);
       gl.uniform2f(program.uniforms.uSize, width, height);
@@ -735,6 +755,7 @@ export class KartRenderer3D {
       cameraMode: this.cameraMode, frames: this.frames, drawCalls: this.drawCalls, triangles: this.triangles,
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
+      ghostDrawn: Boolean(this.ghostVisible),
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],
       backingWidth: this.canvas.width, backingHeight: this.canvas.height, frameCpuMs: this.lastCpuMs || 0,

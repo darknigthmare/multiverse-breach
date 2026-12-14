@@ -31,7 +31,7 @@ export default function TacticsSupportPanel({ state, lang, locked, onTarget }) {
         const cleanses = [...new Set(targets.flatMap(entry => entry.cleanses))];
         return <button type="button" className="btn-action" disabled={locked}
           key={unit.runtimeId || unit.id || `${unit.gridX}:${unit.gridY}`}
-          onClick={() => onTarget(unit.gridX, unit.gridY)}>
+          onClick={() => onTarget(unit.gridX, unit.gridY, unit.surfaceId)}>
           {unit.name} — {state.group ? `${targets.length} ${locale === 'fr' ? 'alliés' : 'allies'} · ` : ''}
           {amount > 0 ? `+${Math.round(amount)} ${locale === 'fr' ? 'PV' : 'HP'}` : EFFECTS[state.effect]?.[locale]}
           {cleanses.length > 0 && <span style={{ display: 'block', fontSize: 11 }}>{locale === 'fr' ? 'Retire : ' : 'Removes: '}{cleanses.map(key => STATUSES[key]?.[locale] || key).join(', ')}</span>}

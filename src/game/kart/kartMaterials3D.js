@@ -14,7 +14,7 @@ export function makeKartSurfaceGrain(size = 128) {
   return data;
 }
 
-export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6 };
+export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7 };
 
 export const KART_MESH_FRAGMENT = `
 varying vec3 vWorld;
@@ -60,6 +60,12 @@ void main() {
   if (uMaterial == 6.0) {
     float rim = 1.0 - abs(dot(normal, view));
     alpha *= 0.16 + rim * rim;
+  }
+  if (uMaterial == 7.0) {
+    float rim = 1.0 - abs(dot(normal, view));
+    float bands = smoothstep(0.7, 0.97, fract(vWorld.y * 0.46));
+    color = mix(color, vec3(0.05, 0.75, 1.0), 0.76) + 0.48 * rim + bands * 0.28;
+    alpha *= 0.42 + rim * rim * 0.45;
   }
   if (uMaterial == 3.0 || uMaterial == 4.0) {
     color *= 0.85 + 0.26 * smoothstep(0.0, 65.0, vWorld.y);

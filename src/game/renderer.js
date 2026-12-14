@@ -1,5 +1,6 @@
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
+import { resolveNexusOutfit } from './nexusEditions.js';
 import { getDisciplineSpriteSources } from './disciplineSprites.js';
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
 import * as dlcGearsOfWar from '../../DLC/GearsOfWar/data/renderer.js';
@@ -741,7 +742,7 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
   const quarantinedArt = getQuarantinedCanonSprite(character);
   // A validated delivered costume owns its body and fallback sources. Ground
   // effects and legacy palette choices still retain the native action artwork.
-  const selectedCostume = getDisciplineSpriteSources(character).length > 0;
+  const selectedCostume = Boolean(resolveNexusOutfit(character, character?.nexusOutfitId)) || getDisciplineSpriteSources(character).length > 0;
   if (!selectedCostume && !quarantinedArt) {
     if (drawJadeGyrodiskSpriteWave17(ctx, x, y, character, animTime, facing, targetHeight, context)) return;
     if (character?.sourceEnemyId === 'oddworld_slig' && character.universe === 'Oddworld') {
