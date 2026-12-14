@@ -220,6 +220,8 @@ export function reachableTerrainSurfaces(terrain, from, budget, options = {}) {
     queue.sort((a, b) => a.cost - b.cost || a.surfaceId.localeCompare(b.surfaceId));
     const current = queue.shift();
     if (current !== best.get(current.surfaceId)) continue;
+    // Terminal cells are valid destinations, never intermediate waypoints.
+    if (current !== initial && options.stopsMovement?.(current)) continue;
     for (const neighbor of getTerrainNeighbors(terrain, current.surfaceId, options)) {
       const cost = current.cost + neighbor.cost;
       if (cost > budget + EPSILON || cost >= (best.get(neighbor.surfaceId)?.cost ?? Infinity) - EPSILON) continue;

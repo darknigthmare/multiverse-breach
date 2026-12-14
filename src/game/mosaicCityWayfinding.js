@@ -1,0 +1,125 @@
+import { getMosaicZoneAnchor, MOSAIC_PERSON_FOOT_OFFSET } from './mosaicCityRuntime.js';
+
+const circle = Math.PI * 2;
+
+function diamond(ctx, x, y, r, fill, outline) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y);
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.strokeStyle = outline; ctx.stroke();
+}
+
+function drawRose(ctx, view, lit, time) {
+  const ink = '#06192c', bronze = '#cfa66c';
+  const light = lit ? '#ffda88' : view.seen ? '#7ef7da' : '#d9efff';
+  ctx.save();
+  ctx.translate(view.x, view.y + MOSAIC_PERSON_FOOT_OFFSET);
+  ctx.scale(1, .64);
+  ctx.lineWidth = 2;
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = bronze;
+  ctx.beginPath(); ctx.arc(0, 0, 36, 0, circle); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#39576e';
+  ctx.beginPath(); ctx.arc(0, 0, 29, 0, circle); ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    ctx.rotate(Math.PI / 4);
+    const length = i % 2 ? 34 : 25;
+    ctx.fillStyle = view.seen ? light : bronze;
+    ctx.beginPath(); ctx.moveTo(-7, -8); ctx.lineTo(0, -length); ctx.lineTo(0, -7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = view.seen ? '#137269' : '#485877';
+    ctx.beginPath(); ctx.moveTo(7, -8); ctx.lineTo(0, -length); ctx.lineTo(0, -7); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.translate(view.x, view.y + MOSAIC_PERSON_FOOT_OFFSET);
+  ctx.lineWidth = 1.5;
+  if (!view.seen) {
+    const y = -34 + Math.sin(time * 1.8 + view.number) * 2;
+    const glow = ctx.createRadialGradient(0, y, 1, 0, y, 36);
+    glow.addColorStop(0, '#e6be5e88'); glow.addColorStop(1, '#e6be5e00');
+    ctx.fillStyle = glow;
+    ctx.fillRect(-36, y - 36, 72, 72);
+    ctx.strokeStyle = bronze;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(0, -3); ctx.stroke();
+    diamond(ctx, 0, y, 15, ink, light);
+    ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = light; ctx.fillText(String(view.number), 0, y + .5);
+  }
+  diamond(ctx, 0, 0, 6, view.seen ? light : ink, light);
+  ctx.restore();
+}
+
+function drawFootpath(ctx, state, time) {
+  const points = state.destination && state.destinationRoute?.points;
+  if (!points?.length) return;
+  let from = state.player;
+  let gap = 10 + (time * 30) % 24;
+  ctx.save();
+  ctx.lineWidth = 1;
+  for (const point of points) {
+    const dx = point.x - from.x, dy = point.y - from.y;
+    const length = Math.hypot(dx, dy);
+    for (; gap < length; gap += 24) {
+      const x = from.x + dx * gap / length;
+      const y = from.y + dy * gap / length + MOSAIC_PERSON_FOOT_OFFSET;
+      diamond(ctx, x, y, 3, '#b4fff0', '#09313d');
+    }
+    gap -= length;
+    from = point;
+  }
+  ctx.restore();
+}
+
+// Draw directions under people and all nameplates. Walking points use the
+// same foot offset as the street art, even when the player's sprite bobs.
+export function drawCityBearings(ctx, state, atlas, bearing, time) {
+  for (const view of atlas.views) drawRose(ctx, view, atlas.complete, time);
+  drawFootpath(ctx, state, time);
+  if (!bearing || bearing.nearby) return;
+  ctx.save();
+  ctx.translate(state.player.x, state.player.y + MOSAIC_PERSON_FOOT_OFFSET);
+  ctx.scale(1, .8);
+  ctx.rotate(bearing.angle);
+  ctx.translate(31 + 2 * Math.sin(time * 3.2), 0);
+  ctx.fillStyle = bearing.kind === 'route' ? '#a2ffdb' : '#ffdb86';
+  ctx.strokeStyle = '#071528'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(12, 0); ctx.lineTo(0, 7); ctx.lineTo(3, 0); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+export function drawCityMiniStreets(ctx, layout, atlas, zones, rect) {
+  const { x, y, w, h, sx, sy } = rect;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#061225ed'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#83bfc6'; ctx.lineWidth = 1;
+  ctx.strokeRect(0, 0, w, h);
+  ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#285065';
+  for (const path of layout.paths) {
+    ctx.lineWidth = Math.max(2, path.width * Math.min(sx, sy) * .72);
+    ctx.beginPath();
+    for (const [px, py] of path.points) ctx.lineTo(px * sx, py * sy);
+    ctx.stroke();
+  }
+  for (const obj of layout.landmarks) {
+    if (obj.kind === 'gate') continue;
+    ctx.fillStyle = '#3b5264';
+    ctx.fillRect((obj.x - obj.w / 2) * sx, (obj.y - obj.h / 2) * sy, obj.w * sx, obj.h * sy);
+  }
+  for (const zone of zones) {
+    if (!zone.action || ['talk', 'relay', 'lantern'].includes(zone.action)) continue;
+    const anchor = getMosaicZoneAnchor(zone);
+    ctx.fillStyle = '#bdefff';
+    ctx.fillRect(anchor.x * sx - 1.5, anchor.y * sy - 1.5, 3, 3);
+  }
+  ctx.lineWidth = 1;
+  for (const view of atlas.views) {
+    diamond(ctx, view.x * sx, view.y * sy, Math.min(4.5, w * .035),
+      view.seen ? '#6cf5d1' : '#171b2e', view.seen ? '#122937' : '#ffd583');
+  }
+  ctx.restore();
+}

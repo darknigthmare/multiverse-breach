@@ -2,6 +2,7 @@ import { MOSAIC_INTERACTION_RANGE, getMosaicZoneAnchor } from './mosaicCityRunti
 import { createMosaicCharacterFollowups } from './mosaicCharacterFollowups.js';
 import { MOSAIC_CHARACTER_STORIES } from './mosaicCharacterStories.js';
 import { MOSAIC_CITY_DELIVERIES } from './mosaicCityDeliveries.js';
+import { createDistrictContracts } from './mosaicDistrictContracts.js';
 import { MOSAIC_CITY_ROUTES } from './mosaicCityRoutes.js';
 import { getMosaicMissionWalkSpec, getMosaicMissionWalkProgress, recordMosaicMissionWalk } from './mosaicMissionWalks.js';
 import { getMosaicMissionCargoTransfers, resolveMosaicMissionCargo } from './mosaicMissionCargo.js';
@@ -232,7 +233,8 @@ function applyStory(mission) {
       return next;
     }) });
 }
-export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission)]);
+export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),
+  ...createDistrictContracts(factoryTools).map(freezeMission)]);
 
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const identifier = value => typeof value === 'string' && value.trim() && value.length < 180 ? value : null;

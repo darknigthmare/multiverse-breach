@@ -10,7 +10,7 @@ export function Chevron({ back = false }) {
   </svg>;
 }
 
-function NexusPanel({ lang, label, variant, onClose, onKeyDown, children }) {
+export function NexusPanel({ lang, label, variant, onClose, onKeyDown, children }) {
   const overlayRef = useRef(null);
   const dialogRef = useRef(null);
   const initialFocusRef = useRef(null);

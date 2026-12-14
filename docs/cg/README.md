@@ -1,5 +1,40 @@
 # Production CG — fidélité et variantes
 
+## État de la galerie au 14 décembre 2026
+
+La [bible](roster-fidelity-bible-2026-10-18.json), le [plan](roster-production-2026-10-18.json) et la [file de production](roster-global-batch-wave11-2026-10-26.json) conservent leurs noms historiques. Le classeur Excel du 20 novembre reste un instantané de cette date.
+
+| Périmètre | Fiches | Cases applicables | CG livrées | À produire | Variantes conservées |
+|---|---:|---:|---:|---:|---:|
+| Ensemble des 525 univers | 1 912 | 28 672 | 1 779 | 26 893 | 94 |
+| Créations originales selon la bible | 84 | 1 257 | 1 084 | 173 | 12 |
+
+Sur 28 680 cases, huit ont une exception documentée. **98 fiches couvrent toutes les cases applicables**, 280 sont partielles et 1 534 ne présentent encore aucune CG. Parmi les cases sans illustration, 26 531 demandent une référence, 236 un brief, 106 sont prêtes pour la génération et 20 ont fait l’objet d’un refus. Une correction refusée concerne une œuvre déjà livrée et reste comptée séparément.
+
+- [Ixo-9](ixo-9-continuation-2026-12-14.json) reçoit les huit scènes CG08 à CG15. La série couvre les quinze cases. La tenue de scène en CG13 est une interprétation hypothétique.
+- [Brokk Embervein](brokk-embervein-continuation-2026-12-14.json) reçoit ses cinq premières CG. Le portrait montre une scène nocturne, un regard dirigé vers la droite et le marteau tête haute. Le brief initial prévoyait l’aube, un regard vers la gauche et la position inverse.
+- [Korr Venn](korr-venn-wave14-plan-2026-12-14.json) dispose de quinze propositions de mise en scène. Elles restent hors de la galerie.
+- La bible retrouve 56 portraits originaux dont l’image et le reçu correspondent aux empreintes déjà publiées. Elle contient désormais les 76 références internes documentées. Les fiches de 800 illustrations déjà livrées ont retrouvé le statut de production correspondant.
+
+### Reproduire le décompte
+
+Pour actualiser le [bilan du 14 décembre](BILAN_2026-12-14.md), lancer `npm run --silent cg:bible:bilan`. Les options `-- --oc --gaps` ajoutent le détail des fiches originales incomplètes. L’option `-- --hero ixo_9` limite le calcul à un seul personnage. Une case sans objet sort du dénominateur. Un fichier inaccessible reste dans le dénominateur et déclenche une anomalie.
+
+Depuis la racine, utiliser Node 22 avec les dépendances du dépôt et les médias déployés dans `public`, y compris les contenus DLC et Git LFS. Les trois premières commandes produisent du JSON sur la sortie standard.
+
+```sh
+node scripts/auditCgBibleProgress.mjs
+node scripts/auditCgBibleProgress.mjs --oc --gaps
+node scripts/auditCgBibleProgress.mjs --hero ixo_9
+node --test scripts/auditCgBibleProgress.test.mjs
+```
+
+Pour chaque case livrée, le contrôle rapproche le plan, la bible, la file et le catalogue du jeu. Il lit le PNG source, le WebP 1 536 × 2 048 et sa miniature 384 × 512, puis compare les dimensions, le format RVB opaque et les empreintes SHA-256. Deux révisions intermédiaires utilisent les empreintes de [l’audit de novembre](fidelity-delivery-wave12-2026-11-01.json). Les alternatives des cases CG13 et CG15 partagent chacune une seule case. Les anciennes versions sont contrôlées séparément.
+
+Une image active absente du poste, un pointeur LFS ou une empreinte différente produit un code de sortie non nul. La case concernée apparaît dans `unavailable`. Le champ `unproduced` recense les cases sans livraison et `--gaps` donne le détail par personnage. L’intégrité des fichiers ne certifie aucune fidélité visuelle 1:1.
+
+## Historique
+
 L’intégration W17 du 9 novembre conserve le plan et les preuves de production historiques. Les [annexes de références courantes](W17_REFERENCE_METADATA_AMENDMENTS_2026-11-09.md) décrivent les nouveaux candidats natifs et les descripteurs vérifiés par le contrôle partagé, sans nouvelle CG ni approbation de fidélité.
 
 [Vérification d’intégration à master](MASTER_INTEGRATION_2026-11-02.md) : hub, galerie, variantes, références Rift et classeur synchronisés.

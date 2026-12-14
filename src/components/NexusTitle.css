@@ -206,3 +206,15 @@
 @media (prefers-reduced-motion: reduce) {
   .prologue-screen .prologue-copy { animation: none; }
 }
+
+.nexus-progress button {
+  border: 1px solid #f0cd858c; color: var(--gold); background: #0b0b1cdb; padding: 6px 12px;
+  min-height: 38px; cursor: pointer; font: inherit; letter-spacing: .04em;
+}
+.nexus-progress button svg, .trace-journal button svg { vertical-align: middle; width: 15px; height: 16px; }
+.nexus-progress button:is(:hover,:focus-visible) { color: #fff; outline: 2px solid #ffe7b6; }
+@media (max-width: 660px) {
+  .nexus-progress { justify-content: center; gap: 6px; }
+  .nexus-progress b:not(:first-child) { margin-left: 2px; }
+  .nexus-progress button { padding-inline: 6px; min-height: 44px; }
+}

@@ -97,3 +97,20 @@ test('keyboard inspection preserves the nearest visible floor and respects empty
   assert.equal(getTacticsCursorDestination(terrain, lower, 1, 1), null);
   assert.equal(lower.x, 0); assert.equal(lower.z, 0);
 });
+
+test('compact terrain controls warn before spending movement and explain the guard zone', () => {
+  const selectedSurface = { id: 'ground:5:4', x: 5, y: 4, z: 0, moveCost: 2, reachable: true };
+  const panel = (forecast, lang) => renderToStaticMarkup(React.createElement(Panel, {
+    terrain: { vertical: true, selectedSurface, forecast }, lang
+  }));
+  const forecast = { kind: 'move', incoming: [], haltedBy: 'Sentinelle', lostMovement: 1, remainingMovement: 0 };
+  const html = panel(forecast, 'fr');
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /Garde adverse · arrêt/);
+  assert.match(html, /Sentinelle · Déplacement terminé à l’arrivée. Action disponible./);
+  assert.match(html, /−1 PA/);
+  assert.match(panel(forecast, 'en'), /Enemy guard · stop/);
+  const guard = { kind: 'guard', incoming: [], guardFront: ['ground:5:4'], reduction: 0.4, direction: { x: 1, y: 0 } };
+  assert.match(panel(guard, 'fr'), /Garde −40% · 1 case</);
+  assert.match(panel(guard, 'en'), /Guard −40% · 1 cell</);
+});

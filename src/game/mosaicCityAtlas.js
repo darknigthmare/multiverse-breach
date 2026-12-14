@@ -1,0 +1,225 @@
+import { getMosaicZoneAnchor, isMosaicSegmentClear } from './mosaicCityRuntime.js';
+
+export const getUniverseHubId = universe => `universe-${String(universe || 'nexus').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus'}`;
+
+// Centres are in walking coordinates, like the relay pads. Their sights are
+// attached to scenery; none of the inlaid compass roses is a solid terminal.
+const view = (key, x, y, fr, en, detailFr, detailEn) => ({ key, x, y, fr, en, detailFr, detailEn });
+const central = {
+  atrium: [
+    view('water', 355, 515, 'Miroir des sources', 'Mirror pool',
+      'Dans la fontaine, le cristal se reflète deux fois. La seconde lueur vient de la ville sous les dalles.',
+      'The fountain reflects the crystal twice. The second glow comes from the city below the paving.'),
+    view('watch', 1290, 392, 'Pied de la vigie', 'Watchtower steps',
+      'Le socle de la vigie domine le carrefour. À l’est, les portails de la Galerie changent de destination au fil des Trames.',
+      'The watchtower overlooks the crossroads. To the east, the Gallery portals shift with the Threads.'),
+    view('awnings', 1070, 845, 'Allée des auvents', 'Awning walk',
+      'Derrière les étals, une allée longe le marché et rejoint le relais B. Le passage du sud mène à l’Atelier.',
+      'Behind the stalls, a lane skirts the market and reaches relay B. The southern passage leads to the Workshop.')
+  ],
+  archives: [
+    view('shelves', 350, 270, 'Galerie des reliures', 'Binding gallery',
+      'Les tranches portent des couleurs plutôt que des dates. Les Archives reçoivent parfois deux éditions du même lendemain.',
+      'The spines carry colours in place of dates. The Archives sometimes receive two editions of the same tomorrow.'),
+    view('reading', 1005, 605, 'Balcon de lecture', 'Reading balcony',
+      'Un couloir traverse les rayonnages jusqu’à la salle des relectures. On y retrouve les transmissions déjà reçues.',
+      'A passage between the stacks leads to the replay room, where past transmissions can be heard again.'),
+    view('ink', 1270, 760, 'Cour de l’encrier', 'Inkwell court',
+      'Les copistes rincent leurs plumes au bord du bassin. Un reflet doré indique la direction du relais de la cour.',
+      'Copyists rinse their pens at the pool. A golden reflection points towards the courtyard relay.')
+  ],
+  forge: [
+    view('copper', 455, 310, 'Pont de cuivre', 'Copper bridge',
+      'La vibration des presses remonte jusque dans le cuivre des rambardes. Les baies de repli sont juste au sud.',
+      'The rails carry the vibration of the presses through the copper. The retreat bays lie just south.'),
+    view('drive', 1195, 310, 'Salle des turbines', 'Turbine hall',
+      'Les turbines tournent par paires pour maintenir la porte en équilibre. Les deux relais en libèrent le passage.',
+      'Paired turbines keep the gate balanced. The two relays release its lock.'),
+    view('alloy', 820, 795, 'Quai des alliages', 'Alloy wharf',
+      'Les établis encadrent une grande voie de livraison. D’ici, la perspective remonte jusqu’au simulateur.',
+      'Workbenches frame a broad delivery lane. From here you can look all the way up to the simulator.')
+  ],
+  threads: [
+    view('north', 850, 250, 'Coursive haute', 'Upper walkway',
+      'Les bornes de cette rangée se réaccordent quand tu changes de page dans le catalogue des destinations.',
+      'The terminals along this row retune as you turn the pages of the destination directory.'),
+    view('axis', 1410, 505, 'Croisée des orbites', 'Orbital crossing',
+      'Sous les arches, chaque reflet correspond à une destination disponible. La galerie centrale coupe entre les rangées.',
+      'Each reflection beneath the arches leads to an available destination. The central gallery cuts between the rows.'),
+    view('south', 1690, 1040, 'Ligne de départ', 'Departure line',
+      'Sur le quai, le bassin reflète les passages ouverts. Suis les dalles vers l’ouest pour retrouver l’Atrium.',
+      'The pool beside the quay reflects the open passages. Follow the paving west to return to the Atrium.')
+  ]
+};
+
+const localLookouts = {
+  city: ['Toits de la ville', 'City rooftops'],
+  hangar: ['Passerelle du hangar', 'Hangar catwalk'],
+  lab: ['Baie du laboratoire', 'Lab observation deck'],
+  gate: ['Seuil de la Porte', 'Gate threshold'],
+  fog: ['Terrasse des brumes', 'Mist terrace'],
+  industrial: ['Coursive des conduites', 'Pipe gallery'],
+  military: ['Poste d’observation', 'Observation post'],
+  reactor: ['Balcon du réacteur', 'Reactor balcony'],
+  ruins: ['Parvis des vestiges', 'Ruins forecourt'],
+  suburb: ['Place des maisons', 'Neighbourhood square'],
+  futureCity: ['Corniche des néons', 'Neon overlook']
+};
+
+function localViews(district, resident, exhibit) {
+  const place = district.place;
+  const [fr, en] = localLookouts[place?.type] || ['Belvédère de la Trame', 'Thread lookout'];
+  const industrial = ['city', 'reactor', 'industrial', 'military', 'hangar', 'lab'].includes(place?.type);
+  const laneX = industrial ? 1650 : 270;
+  const artifact = exhibit?.name;
+  return [
+    view('horizon', 960, 212, fr, en,
+      `${district.label} · ${place?.mood || district.universe}`,
+      `${district.label} · ${place?.mood || district.universe}`),
+    view('residents', laneX, 740, 'Ruelle des habitants', 'Residents’ lane',
+      resident ? `${resident.name} compte parmi les habitants de ${district.universe}. Le répertoire du quartier permet de retrouver sa trace.`
+        : `La place de ${district.universe} accueille les voyageurs venus de la Galerie.`,
+      resident ? `${resident.name} is a resident of ${district.universe}. Find them in the district directory.`
+        : `Travellers from the Gallery gather in the plaza of ${district.universe}.`),
+    view('showcase', district.worldW - laneX, 1010, 'Promenade des vitrines', 'Exhibit walk',
+      artifact ? `Depuis le quai, rejoins la galerie centrale. La collection locale comprend « ${artifact} ».`
+        : `Le Codex local conserve les traces de ${district.universe}. Sa borne se trouve à l’ouest du portail de retour.`,
+      artifact ? `From the promenade, head to the central gallery. The local collection includes “${artifact}”.`
+        : `The local Codex keeps the records of ${district.universe}. Its terminal is west of the return portal.`)
+  ];
+}
+
+function sceneViews(district, resident, exhibit) {
+  if (Object.hasOwn(central, district?.id)) return central[district.id];
+  return district?.universe ? localViews(district, resident, exhibit) : [];
+}
+
+export function getCityAtlas(district, progress, lang = 'fr', resident, exhibit) {
+  const saved = progress?.cityAtlas?.[district.id];
+  const seen = Array.isArray(saved) ? saved : [];
+  const views = sceneViews(district, resident?.universe === district.universe ? resident : null, exhibit)
+    .map((item, i) => ({
+      id: item.key, type: 'vista', number: i + 1, x: item.x, y: item.y,
+      title: lang === 'fr' ? item.fr : item.en,
+      note: lang === 'fr' ? item.detailFr : item.detailEn,
+      seen: seen.includes(item.key)
+    }));
+  const count = views.filter(item => item.seen).length;
+  return { districtId: district.id, views, count, complete: views.length > 0 && count === views.length };
+}
+
+export function getCityAtlasIndex(districts, progress) {
+  let total = 0, seen = 0;
+  const entries = [];
+  for (const district of Object.values(districts)) {
+    const atlas = getCityAtlas(district, progress);
+    total += atlas.views.length;
+    seen += atlas.count;
+    if (atlas.count) entries.push({ district, count: atlas.count, size: atlas.views.length, complete: atlas.complete });
+  }
+  return { total, seen, entries, complete: entries.filter(item => item.complete).length };
+}
+
+// Derive the visible districts from the same unlocked universes as the city.
+// Counting uses landmark keys only, independently of scenery and translation.
+export function cityAtlasProgress(universes, progress) {
+  const districts = Object.fromEntries(Object.keys(central).map(id => [id, { id }]));
+  for (const universe of universes) {
+    const id = getUniverseHubId(universe);
+    districts[id] = { id, universe, label: universe, worldW: 1920 };
+  }
+  const { seen, total, complete } = getCityAtlasIndex(districts, progress);
+  return { seen, total, complete, districts: Object.keys(districts).length };
+}
+
+// The same physical step bounds apply to manual control and guidance. Restoring
+// a save, switching portals and inspecting the map cannot award a discovery.
+export function discoverCityView(progress, atlas, { districtId, from, to, distance, obstacles }) {
+  if (atlas.districtId !== districtId || atlas.complete || !Number.isFinite(distance) || distance <= 0
+    || distance > 2.35 * 60 * .05 + .001) return null;
+  const displacement = Math.hypot(to.x - from.x, to.y - from.y);
+  if (!Number.isFinite(displacement) || displacement <= 0 || displacement > distance + .001) return null;
+  const saved = progress.cityAtlas?.[districtId];
+  if (saved != null && !Array.isArray(saved)) return null;
+  const view = atlas.views.find(item => !item.seen && !saved?.includes(item.id)
+    && Math.hypot(to.x - item.x, to.y - item.y) <= 45 && isMosaicSegmentClear(to, item, obstacles));
+  if (!view) return null;
+  return { view, progress: { ...progress, cityAtlas: { ...progress.cityAtlas, [districtId]: [...(saved || []), view.id] } } };
+}
+
+const nearest = (items, player) => {
+  let target = null, closest = Infinity;
+  for (const item of items) {
+    const distance = Math.hypot(item.x - player.x, item.y - player.y);
+    if (distance < closest) { target = item; closest = distance; }
+  }
+  return target;
+};
+
+function resolveTarget(state, district, zones, type, id) {
+  if (type === 'npc') {
+    const npc = state.npcs.find(n => n.hero.id === id);
+    return npc && { x: npc.x, y: npc.y, title: npc.hero.name };
+  }
+  if (type === 'portal') {
+    const portal = district.portals.find(p => p.id === id);
+    return portal && { x: portal.x, y: portal.y, title: portal.label };
+  }
+  const zone = zones.find(z => z.id === id);
+  return zone && { ...getMosaicZoneAnchor(zone), title: zone.label };
+}
+
+// Active walking orders are authoritative, ahead of optional activities.
+// The direction follows the next visible corner, not a line through a wall.
+export function getCityBearing(state, { district, zones, layout, atlas, lantern, letter, objective, onward, lang }) {
+  const fr = lang === 'fr';
+  const run = state.relayRun;
+  const request = state.pendingInteraction;
+  let goal, kind;
+  if (state.destination) {
+    kind = 'route';
+    goal = request && resolveTarget(state, district, zones, request.type, request.id);
+    if (!goal) {
+      const point = state.destination;
+      goal = atlas.views.find(p => Math.hypot(point.x - p.x, point.y - p.y) < 5)
+        || layout.sites.find(p => Math.hypot(point.x - p.x, point.y - p.y) < 5);
+      goal = { ...point, title: goal?.title || goal?.[fr ? 'fr' : 'en'] || (fr ? 'Trajet en cours' : 'On the way') };
+    }
+  }
+  if (!goal && run) {
+    kind = 'race';
+    const target = run.passed ? layout.sites.find(s => s.label === run.end) : layout.gate;
+    if (target) goal = { x: target.x, y: target.y, title: run.passed ? (fr ? 'Relais ' : 'Relay ') + run.end : (fr ? 'Franchis la porte' : 'Cross the gate') };
+  }
+  if (!goal && lantern?.destination === district.id) {
+    kind = 'lantern';
+    if (lantern.marker) goal = { ...lantern.marker, title: lantern.label };
+    else if (lantern.stage === 'meet') goal = resolveTarget(state, district, zones, 'npc', lantern.hero.id);
+  }
+  if (!goal && objective?.status === 'active' && objective.targetId) {
+    kind = 'mission';
+    goal = resolveTarget(state, district, zones, objective.targetType, objective.targetId);
+  }
+  if (!goal && letter?.districtId === district.id) {
+    kind = 'letter';
+    goal = resolveTarget(state, district, zones, letter.type, letter.id);
+  }
+  if (!goal && onward) {
+    kind = lantern?.destination === onward.pendingInteraction.journeyTo ? 'lantern' : 'letter';
+    goal = { ...onward.destination, title: onward.label };
+  }
+  if (!goal) {
+    kind = 'vista';
+    goal = nearest(atlas.views.filter(item => !item.seen), state.player);
+  }
+  if (!goal) {
+    kind = 'relay';
+    const site = nearest(layout.sites.filter(item => !item.active), state.player);
+    if (site) goal = { ...site, title: site.label + ' · ' + site[fr ? 'fr' : 'en'] };
+  }
+  if (!goal) return null;
+  const turn = kind === 'route' ? state.destinationRoute?.points?.[0] || goal : goal;
+  const angle = Math.atan2(turn.y - state.player.y, turn.x - state.player.x);
+  const sector = (8 + Math.round(angle * 4 / Math.PI)) % 8;
+  return { goal, kind, turn, angle, sector, nearby: Math.hypot(goal.x - state.player.x, goal.y - state.player.y) < 43 };
+}

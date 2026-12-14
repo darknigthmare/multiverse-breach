@@ -11,7 +11,7 @@ import { createDlcProfileTransformer } from './dlcProfileTransform.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const missionPacks = DLC_PACK_MANIFESTS.filter(pack => ['halo', 'alien'].includes(pack.id));
-const baseUniverse = 'Nexus de Convergence';
+const baseUniverses = ['Nexus de Convergence', 'Ilyr Concordat', 'Valedor: The Shattered Crown'];
 const modulePath = 'data/mosaicCharacterMissions.js';
 const adapterPath = 'src/game/mosaicCharacterMissions.js';
 
@@ -28,7 +28,7 @@ async function loadProfile(context, packIds) {
   await writeFile(path.join(directory, adapterPath), result?.code || source);
   await copyFile(path.join(root, 'src/game/mosaicCityRuntime.js'), path.join(directory, 'src/game/mosaicCityRuntime.js'));
   await copyFile(path.join(root, 'src/game/mosaicCharacterFollowups.js'), path.join(directory, 'src/game/mosaicCharacterFollowups.js'));
-  for (const dependency of ['mosaicCharacterStories.js', 'mosaicMissionOperations.js', 'mosaicCityDeliveries.js',
+  for (const dependency of ['mosaicCharacterStories.js', 'mosaicDistrictContracts.js', 'mosaicMissionOperations.js', 'mosaicCityDeliveries.js',
     'mosaicMissionCargo.js', 'mosaicCityRoutes.js', 'mosaicMissionWalks.js']) {
     await copyFile(path.join(root, 'src/game', dependency), path.join(directory, 'src/game', dependency));
   }
@@ -79,7 +79,7 @@ test('City contracts follow their installed packs and dormant dossiers resume af
   for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien']]) {
     await context.test(packIds.join('+') || 'base', async profileContext => {
       const { api, directory } = await loadProfile(profileContext, packIds);
-      const includedUniverses = new Set([baseUniverse, ...missionPacks.filter(pack => packIds.includes(pack.id)).map(pack => pack.universe)]);
+      const includedUniverses = new Set([...baseUniverses, ...missionPacks.filter(pack => packIds.includes(pack.id)).map(pack => pack.universe)]);
       assert.deepEqual(api.MOSAIC_CHARACTER_MISSIONS, MOSAIC_CHARACTER_MISSIONS.filter(mission => includedUniverses.has(mission.universe)),
         'retained contracts keep their IDs, source universe, steps and text');
       assert.deepEqual(api.MOSAIC_CHARACTER_MISSION_LEGACY, MOSAIC_CHARACTER_MISSION_LEGACY.filter(mission => includedUniverses.has(mission.universe)),

@@ -1,0 +1,82 @@
+.melee-action-card.melee-live-meters {
+  --hud-tone: #69ebd5;
+  box-sizing: border-box;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  border: 1px solid #4e8295;
+  border-left: 3px solid var(--hud-tone);
+  background: linear-gradient(125deg, #123847f7, #06141ff7 72%);
+  border-radius: 6px;
+  padding: 9px 11px;
+  color: #eafcff;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 16px #02081870;
+}
+.melee-action-card[data-alert="true"] { --hud-tone: #ffb47d; }
+.melee-action-card[data-stance="ledge"] { --hud-tone: #ffda89; }
+.melee-action-heading, .melee-gauge > div, .melee-technique {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 7px;
+}
+.melee-action-heading strong { color: var(--hud-tone); letter-spacing: .035em; }
+.melee-action-heading span, .melee-action-heading b { font-size: 11px; color: #dbeef9; }
+.melee-action-card[data-alert="true"] .melee-action-heading b { color: #ffb47d; }
+.melee-gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.melee-gauge { --gauge: #69ebd5; min-width: 0; font-size: 11px; }
+.melee-gauge b { color: #b0ceda; font-weight: 650; }
+.melee-gauge span { color: var(--gauge); }
+.melee-gauge[data-low="true"] { --gauge: #ff916e; }
+.melee-power { --gauge: #ffce76; }
+.melee-power[data-full="true"] { --gauge: #fff0a7; }
+.melee-gauge progress {
+  display: block; appearance: none; margin: 4px 0 0; width: 100%; height: 6px;
+  border: 0; border-radius: 2px; overflow: hidden; background: #2a4557; accent-color: var(--gauge);
+}
+.melee-gauge progress::-webkit-progress-bar { background: #2a4557; }
+.melee-gauge progress::-webkit-progress-value { background: var(--gauge); }
+.melee-gauge progress::-moz-progress-bar { background: var(--gauge); }
+.melee-technique { border-top: 1px solid #bfeaff28; padding-top: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.melee-technique strong { color: #ffdb97; }
+.melee-technique span, .melee-edge-note { color: #bdd7e1; font-size: 11px; }
+.melee-ledge-keys {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between;
+  color: #dfedf3; font-size: 11px;
+}
+.melee-ledge-keys kbd {
+  margin-right: 4px; display: inline-block; padding: 3px 5px; border-radius: 4px;
+  background: #ffdf98; color: #1c2530; font: 700 12px ui-monospace, monospace;
+}
+.combat-mode-smash .melee-controls-touch .melee-touch-buttons button { padding: 4px 2px !important; }
+.combat-mode-smash .melee-controls-touch .melee-touch-buttons button small { font-family: system-ui, sans-serif !important; }
+.combat-mode-smash .melee-touch-buttons button[data-meter] { position: relative; --fill: #ffd875; }
+.combat-mode-smash .melee-touch-buttons button[data-touch-slot="shield"] { --fill: #69ebd5; }
+.combat-mode-smash .melee-touch-buttons button[data-warning="true"] { --fill: #ff916e; }
+.combat-mode-smash .melee-touch-buttons button[data-warning="true"] b { color: #ff916e !important; }
+/* The touch buttons retain their meters even with the landscape HUD folded. */
+.combat-mode-smash .melee-touch-buttons button[data-meter]::after {
+  content: "";
+  position: absolute; bottom: 2px; left: 8%; right: 8%; height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--fill) var(--melee-level), #2b4557 var(--melee-level));
+}
+.combat-mode-smash .melee-controls-touch .melee-touch-buttons[data-ledge="true"] {
+  grid-template-columns: repeat(2, minmax(58px, 84px)) minmax(0, 1fr) repeat(2, minmax(58px, 84px)) !important;
+  grid-template-rows: minmax(58px, auto);
+}
+.combat-mode-smash .melee-touch-buttons[data-ledge="true"] button[data-touch-slot] {
+  grid-area: auto;
+  background: #102738f5 !important;
+  border-color: #ffda89 !important;
+  min-height: 58px !important;
+}
+.combat-mode-smash .melee-touch-buttons[data-ledge="true"] button[data-touch-slot="jump"] { grid-column: 4; }
+.combat-mode-smash .melee-touch-buttons[data-ledge="true"] button b { color: #ffda89 !important; }
+@media (max-width: 760px) {
+  .combat-mode-smash .combat-melee-status .melee-controls-hud { min-width: 0; }
+  .combat-mode-smash .combat-melee-status .combat-quick-specials { flex: 0 1 100px; }
+  .melee-action-card.melee-live-meters { padding: 7px; font-size: 12px; gap: 6px; }
+  .melee-technique { font-size: 11px; gap: 1px; }
+  .melee-gauges { gap: 7px; }
+  .melee-action-heading span, .melee-action-heading b, .melee-gauge { font-size: 10px; }
+}

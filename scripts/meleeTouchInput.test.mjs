@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { before, after, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createServer } from './fixtures/ssrTestServer.mjs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createSceneInputs } from '../src/game/sceneInputs.js';
 import { readBrowserGamepads } from '../src/game/browserGamepads.js';
 import { createMeleeGamepadInput } from '../src/game/melee/meleeGamepadInput.js';
@@ -25,10 +27,11 @@ const dispatcher = section('    const dispatchMeleeInputEdges = ', '    let anim
 const cleanup = section("    return () => {\n      window.removeEventListener('keydown', handleKeyDown);", '  // eslint-disable-next-line react-hooks/exhaustive-deps')
   .replace('return () =>', 'const cleanup = () =>');
 
-let vite, Smash;
+let vite, Smash, Panel;
 before(async () => {
   vite = await createServer({ appType: 'custom', logLevel: 'silent', server: { middlewareMode: true } });
   ({ EngineSmash: Smash } = await vite.ssrLoadModule('/src/game/engineSmash.js'));
+  ({ default: Panel } = await vite.ssrLoadModule('/src/components/MeleeControlsPanel.jsx'));
 });
 after(async () => { await vite?.close(); });
 
@@ -66,6 +69,86 @@ function fixture() {
     step(side = 'player') { return routes.dispatch(env.engineRef.current, side, routes.read(side)); }
   };
 }
+
+const heldLedge = (side = 'left') => {
+  const f = fixture();
+  const platform = f.engine.platforms[0];
+  Object.assign(f.actor, { state: 'fall', x: side === 'left' ? platform.x1 - 6 : platform.x2 + 6,
+    y: platform.y + 8, vy: 1, vx: 0, action: null, ledge: null, ledgeRegrabTimer: 0 });
+  f.engine.applyPhysics(f.actor);
+  assert.equal(f.actor.ledge?.side, side);
+  return f;
+};
+
+const markup = (actor, props) => renderToStaticMarkup(React.createElement(Panel,
+  { runtimeActor: actor, presentation: 'hud', ...props }));
+
+for (const side of ['left', 'right']) {
+  for (const [slot, state] of [['climb', 'ledgeClimb'], ['drop', 'ledgeDrop'], ['jump', 'ledgeJump'], ['ledgeAttack', 'ledgeAttack']]) {
+    test('touch ' + slot + ' leaves the ' + side + ' ledge exactly once and restores normal actions', () => {
+      const f = heldLedge(side);
+      const buttons = () => [...markup(f.actor, { presentation: 'touch' }).matchAll(/data-touch-slot="([^"]+)"/g)].map(m => m[1]);
+      assert.deepEqual(buttons(), ['climb', 'drop', 'jump', 'ledgeAttack']);
+      f.input(slot, 'down', 'pointer:1'); f.step();
+      assert.equal(f.actor.ledge, null);
+      assert.equal(f.actor.state, state);
+      const nonce = f.actor.stateNonce;
+      f.step();
+      assert.equal(f.actor.stateNonce, nonce);
+      f.input(slot, 'cancel', 'pointer:1'); f.step();
+      assert.equal(f.read('player').actions[MELEE_ACTIONS[slot]], false);
+      assert.equal(buttons().length, 9);
+      assert.ok(buttons().includes('shield'));
+    });
+  }
+}
+
+test('ledge HUD follows remapped actions, inward direction and the living squad', () => {
+  const f = heldLedge('right');
+  const maps = createDefaultMeleeInputMaps();
+  maps.player[MELEE_ACTIONS.climb] = ['KeyY'];
+  const html = markup(f.actor, { maps, lang: 'en', team: [f.actor, { currentHp: 0 }] });
+  assert.match(html, /← LEDGE OPTIONS/);
+  assert.match(html, /<kbd>Y<\/kbd>CLIMB/);
+  assert.match(html, /TEAM 1\/2/);
+  assert.doesNotMatch(markup(f.actor, { touchMode: true }), /<kbd>/);
+});
+
+test('a complete tap between two frames reaches only the next player step', () => {
+  const f = heldLedge();
+  f.input('climb', 'down', 'pointer:1');
+  f.input('climb', 'up', 'pointer:1');
+  assert.equal(f.read('cpu').actions[MELEE_ACTIONS.climb], false);
+  f.step();
+  assert.equal(f.actor.state, 'ledgeClimb');
+  assert.equal(f.read('player').actions[MELEE_ACTIONS.climb], false);
+});
+
+test('cancelled and cleared pending touches never produce an action after resume', () => {
+  const f = heldLedge();
+  f.input('drop', 'down', 'pointer:1');
+  f.input('drop', 'cancel', 'pointer:1');
+  f.step();
+  assert.ok(f.actor.ledge);
+  f.input('jump', 'down', 'pointer:2');
+  f.input('jump', 'up', 'pointer:2');
+  f.clear(); f.step();
+  assert.ok(f.actor.ledge);
+});
+
+test('air jump, guard break and held charge are driven by current combat values', () => {
+  const f = fixture();
+  Object.assign(f.actor, { state: 'fall', airJumps: 1 });
+  assert.match(markup(f.actor), /SAUT AÉRIEN/);
+  f.actor.airJumps = 0;
+  assert.match(markup(f.actor), /SAUT ÉPUISÉ/);
+  assert.match(markup(f.actor, { presentation: 'touch' }), /aria-description="Saut aérien épuisé"/);
+  Object.assign(f.actor, { state: 'shieldBreak', shieldBreakTimer: 0.64 });
+  assert.match(markup(f.actor), /GARDE BRISÉE.*0.7 s/);
+  Object.assign(f.actor, { state: 'chargeLoop', shieldBreakTimer: 0, charging: true, chargeHoldSeconds: 0.8 });
+  assert.match(markup(f.actor), /CHARGE.*50%/);
+  assert.match(markup(f.actor, { presentation: 'touch' }), /data-touch-slot="chargedAttack" data-meter="50"/);
+});
 
 test('two pointer owners keep movement until the final release', () => {
   const f = fixture();

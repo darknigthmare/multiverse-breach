@@ -30,6 +30,7 @@ import { COMBAT_SOURCE_DEFINITIONS_WAVE11 } from './combat/combatSourceDefinitio
 import { usesConfirmedSummonContactWave11 } from './combat/rosterSummonChoreographyWave11';
 // Final Fantasy Record Keeper ATB RPG Engine with Synergies & Status Effects
 import { captureRpgActionCommitment } from './rpgActionCommitment.js';
+import { RpgCover } from './rpgCover.js';
 import { RpgAtbAssist, enemyAtbRate, ticksToEnemyTurn } from './rpgAtbAssist.js';
 import { RPG_ACTION_ATB_COST } from './rpgActionEconomy.js';
 import { isBriarQueen, isBriarQueenGuard } from './originalBriarQueenGuard.js';
@@ -112,6 +113,7 @@ export class EngineRpg {
     this.actorActions = new Map();
     this.actorLifetimes = new WeakMap();
     this.atbAssist = new RpgAtbAssist();
+    this.cover = new RpgCover();
     this.enemyActionOwner = null;
 
     const heroPosition = (idx) => {
@@ -386,6 +388,7 @@ export class EngineRpg {
   }
 
   clearPendingActions() {
+    this.cover.reset();
     const actors = new Set([...this.actorActions.keys(), ...this.actionQueue.map(action => action.actor).filter(Boolean)]);
     for (const actor of actors) this.cancelActorActions(actor);
     this.actionQueue = [];
@@ -434,6 +437,7 @@ export class EngineRpg {
   }
 
   spawnWave() {
+    this.cover.reset();
     this.enemies.forEach(enemy => this.cancelActorActions(enemy));
     this.enemies = [];
     const w = this.wave;
@@ -993,6 +997,7 @@ export class EngineRpg {
       return {
         actorId: rpgUnitId(unit), actorName: unit.name, atb: Math.floor(unit.atb), ticks,
         abilityName: order.context.profile.name, effect: order.context.profile.effect,
+        cover: this.cover.preview(this, order.context, order.targets),
         targets: order.targets.map(target => ({ id: rpgUnitId(target), name: target.name }))
       };
     }
@@ -1349,7 +1354,7 @@ export class EngineRpg {
         }
         const beforeDamage = target.currentHp;
         if (profile.action.encounterKind !== 'kryll') this.applyDamage(source, target, amount, status, {
-          kind: profile.action.encounterKind, nonlethal: profile.nonlethal === true,
+          kind: profile.action.encounterKind, nonlethal: profile.nonlethal === true, coverHit: commitment?.coverHit,
           delivery: profile.action?.targeting?.delivery || profile.delivery,
           ...(profile.sequenceParent ? { sequenceParent: profile.sequenceParent, sequenceFraction: profile.sequenceFraction } : {})
         });
@@ -1756,7 +1761,11 @@ export class EngineRpg {
     const targets = [...resolved.targets];
     const commitment = captureRpgActionCommitment(this, context, targets);
     const anchor = resolved.anchor;
-    if (abilityType === 'summon') return this.executeSummon(context, targets, anchor, commitment);
+    if (abilityType === 'summon') {
+      const started = this.executeSummon(context, targets, anchor, commitment);
+      if (started && side === 'enemy') this.cover.bind(this, context, targets);
+      return started;
+    }
     if (isMelodyWave17(actor) && (profile.action?.targeting?.sourceGoldenLuteWave17 === true||profile.action?.sourceGoldenLuteWave17===true)) return this.executeRpgGoldenLuteMovementWave17(context, anchor);
     if (actor.sourceMediGunWave17?.connected && !isMediGunProfileWave17(profile)) stopMediGunBeamWave17(actor,'another-command');
     if (profile.controlKind === 'possession') {
@@ -1769,6 +1778,7 @@ export class EngineRpg {
     const actionVersion = (actor.rpgActionVersion || 0) + 1;
     actor.rpgActionVersion = actionVersion;
     if (assist) commitment.onAssistHit = this.atbAssist.commit(this, actor, assist);
+    if (side === 'enemy') commitment.coverHit = this.cover.bind(this, context, targets);
     if(profile.controlKind==='possession')actor.sourceRpgPossessionCastWave16={actionVersion,targetId:rpgUnitId(anchor)};
     if (getBlackPearlSourceAmmunition(actor, abilityType)) actor.sourceAmmoRemaining--;
     const encounterKind = profile.action.encounterKind;
@@ -2120,7 +2130,8 @@ export class EngineRpg {
       if(defender.stats)defender.stats.def=damageTarget.stats.def;else defender.def=damageTarget.def;
       this.particles.add(defender.x,defender.y-45,0,-1.2,'#3498db',11,50,'text','DEF DOWN');
     }
-    const mitigatedDmg = absorbBattleItemDamage(defender, splitDmg);
+    const unshielded = absorbBattleItemDamage(defender, splitDmg);
+    const mitigatedDmg = sourceOptions.coverHit?.(defender, unshielded) ?? unshielded;
     const minimumHp = Math.max(floor, sourceOptions.nonlethal ? 1 : 0);
     const finalDmg = minimumHp ? Math.min(mitigatedDmg, Math.max(0, defender.currentHp - minimumHp)) : mitigatedDmg;
     const dealtDamage = Math.min(defender.currentHp, finalDmg);

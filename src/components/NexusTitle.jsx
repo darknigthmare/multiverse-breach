@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { readTitleEdition, saveTitleEdition } from '../game/nexusEditions.js';
-import { Chevron, EditionPreview, ModeSelector } from './NexusPanels.jsx';
+import { Chevron, EditionPreview, ModeSelector, NexusPanel } from './NexusPanels.jsx';
 import './NexusTitle.css';
+
+const TraceJournal = React.lazy(() => import('./TraceJournal.jsx'));
 
 const paths = {
   start: 'M4 20 6 14 15 5 19 5 19 9 10 18Z M6 14 10 18 M13 7 17 11 M18 14v7 M14.5 17.5h7',
@@ -104,6 +106,9 @@ export default function NexusTitle({ lang, editions, ownedHeroes, onOpenWardrobe
         {hasFinishedPrologue && <div className="nexus-progress" aria-label={fr ? 'Progression' : 'Progress'}>
           <b>{progressSummary.completedStages}</b> {fr ? 'Brèches stables' : 'Stable breaches'}
           <b>{progressSummary.unlockedHeroes}</b> Signatures
+          {progressSummary.journal && <button type="button" data-action="progress" onClick={() => setDialog('journal')}>
+            {fr ? 'Progression' : 'Progress'} <Chevron />
+          </button>}
         </div>}
       </div>
       {eventVariant && <aside className="nexus-live" data-title-event={eventVariant.id || 'active'}>
@@ -123,6 +128,12 @@ export default function NexusTitle({ lang, editions, ownedHeroes, onOpenWardrobe
         {step && <button type="button" aria-label={fr ? 'Illustration suivante' : 'Next artwork'} onClick={() => step(1)}><Chevron /></button>}
       </section>}
     </div>
+    {dialog === 'journal' && progressSummary.journal && <NexusPanel variant="journal" lang={lang}
+      label={fr ? 'Journal de la Trace' : 'Trace journal'} onClose={close}>
+      <React.Suspense fallback={<p role="status">{fr ? 'Ouverture du journal…' : 'Opening journal…'}</p>}>
+        <TraceJournal lang={lang} data={progressSummary.journal} onNavigate={tab => { close(); onOpenMode(tab); }} />
+      </React.Suspense>
+    </NexusPanel>}
     {dialog === 'art' && item && <EditionPreview lang={lang} item={item} onClose={close} onStep={step}
       onWardrobe={hasFinishedPrologue && hasCreatedProfile && ownedHeroes.includes(item.heroId) && onOpenWardrobe
         ? () => { close(); onOpenWardrobe(item.heroId); } : null} />}

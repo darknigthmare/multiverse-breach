@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import fs, { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { register } from 'node:module';
+import { register, syncBuiltinESMExports } from 'node:module';
 
 register('./sourceSceneTestLoader.mjs', import.meta.url);
 const { HEROES_DB } = await import('../src/game/heroes.js');
 const { CG_CATALOG } = await import('../src/game/cg/cgCatalog.js');
 const { buildCgRosterProductionMetadataPlan, serializeCgRosterProductionPlan, buildCgRosterProductionReport } = await import('./buildCgRosterProductionPlan.mjs');
-const { loadCgPublishedDeliveryMetadata, CG_PUBLISHED_DELIVERY_METADATA_PINS } = await import('./cgPublishedDeliveryMetadata.mjs');
+const { loadCgPublishedDeliveryMetadata, CG_PUBLISHED_DELIVERY_METADATA_PINS, CG_GITHUB_2333_DELIVERY_METADATA_PINS } = await import('./cgPublishedDeliveryMetadata.mjs');
 const { validateCgRosterProductionSnapshot, CG_LOCAL_CANDIDATE_AMENDMENT_SHA256, CG_CURRENT_DESCRIPTOR_AMENDMENT_SHA256,
   CG_SOURCE_METADATA_AMENDMENT_SHA256 } = await import('./cgRosterPlanSnapshot.mjs');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -18,23 +18,47 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const metadata = loadCgPublishedDeliveryMetadata(ROOT);
 let resultPromise;
 const result = () => resultPromise ||= buildCgRosterProductionMetadataPlan();
-const validate = plan => validateCgRosterProductionSnapshot({ root: ROOT, rebuilt: plan,
+const validate = plan => validateCgRosterProductionSnapshot({ root: ROOT, rebuilt: plan, validationScope: 'metadata-only',
   heroes: HEROES_DB, catalog: CG_CATALOG, serialize: serializeCgRosterProductionPlan, buildReport: buildCgRosterProductionReport });
 
-test('the separate source-plan API explicitly checks metadata and preserves all 1436 published delivery declarations', async () => {
-  const envelope = await result();
+async function withoutDeliveryImages(run) {
+  const original = fs.readFileSync;
+  const reads = [];
+  fs.readFileSync = (filename, ...args) => {
+    if (/\/public\/cg\/.*\.(?:png|webp)$/i.test(String(filename).replaceAll('\\', '/'))) reads.push(filename);
+    return original(filename, ...args);
+  };
+  syncBuiltinESMExports();
+  try { return await run(); }
+  finally {
+    fs.readFileSync = original;
+    syncBuiltinESMExports();
+    assert.deepEqual(reads, [], 'Metadata validation must not read delivered CG image bytes');
+  }
+}
+
+test('metadata-only reconstruction validates the 1779 current deliveries under a complete publication pin', async () => {
+  const envelope = await withoutDeliveryImages(result);
   assert.equal(envelope.validationScope, 'metadata-only');
   assert.equal(envelope.physicalMediaChecked, false);
   assert.deepEqual(envelope.deliveryMetadataPins, CG_PUBLISHED_DELIVERY_METADATA_PINS);
-  assert.equal(envelope.plan.summary.generated, 1436);
-  assert.equal(envelope.plan.entries.length, 3248);
+  const planFile = 'docs/cg/roster-production-2026-10-18.json';
+  assert.equal(CG_GITHUB_2333_DELIVERY_METADATA_PINS[planFile], 'ce0e0a87c4308f39207b550721b94a1c6cd117775be853ba93f2336863b6132e');
+  assert.equal(CG_PUBLISHED_DELIVERY_METADATA_PINS[planFile], hash(read(planFile)));
+  assert.equal(envelope.plan.summary.generated, 1779);
+  assert.equal(envelope.plan.entries.length, 3584);
   assert.equal(envelope.plan.subjects.length, 1912);
   metadata.assertDeliveredEntries(envelope.plan);
 });
 
-test('the historical snapshot is exact after closed candidate, descriptor, current-source, availability and Revan amendments', async () => {
-  const proof = validate((await result()).plan);
-  assert.equal(proof.mode, 'github-2333-source-metadata-amendment');
+test('metadata validates both historical cohorts and preserves all source, availability and Revan receipts', async () => {
+  const { plan } = await result();
+  const proof = await withoutDeliveryImages(() => validate(plan));
+  assert.equal(proof.mode, 'current-cg-publication');
+  assert.equal(proof.validationScope, 'metadata-only');
+  assert.deepEqual(proof.historicalDeliveries, { '2333c2c0c5': 1436, f22f97912: 1766 });
+  assert.equal(proof.currentDeliveries, 1779);
+  assert.equal(proof.sourceReceipts, 1806);
   assert.equal(proof.candidateSubjects, 604);
   assert.equal(proof.descriptorFields, 211);
   assert.equal(proof.amendmentSha256, CG_SOURCE_METADATA_AMENDMENT_SHA256);
@@ -76,6 +100,12 @@ test('metadata reconstruction cannot rewrite prompts, paths, references, approva
   });
   await t.test('removed delivery', () => {
     assert.throws(() => metadata.assertDeliveredEntries({ ...plan, entries: plan.entries.filter((_, at) => at !== index) }), /cannot add or remove CG deliveries/);
+  });
+  await t.test('duplicate ID displacing a real delivery while preserving the total', () => {
+    const entries = [...plan.entries];
+    const second = entries.findIndex((row, i) => i !== index && row.generatedImageCount);
+    entries[second] = entries[index];
+    assert.throws(() => metadata.assertDeliveredEntries({ ...plan, entries }), /Duplicate CG delivery/);
   });
 });
 

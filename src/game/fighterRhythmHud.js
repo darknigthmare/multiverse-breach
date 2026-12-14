@@ -1,6 +1,6 @@
 import { fighterRiposteKeys, fighterRhythmStatus, fighterStyleInfo } from './fighterRhythm.js';
 
-const captions = {
+export const fighterRhythmCaptions = {
   ready: ['PRÊT', 'READY', '#b1c9d0'],
   ko: ['K.O.', 'K.O.', '#ff8b82'],
   broken: ['GARDE BRISÉE', 'GUARD BREAK', '#ff8378'],
@@ -21,7 +21,7 @@ export function drawFighterRhythm(ctx, actor, width, lang, opponentControl, hasA
   const reverse = actor.side === 'cpu';
   const cpu = reverse && opponentControl !== 'p2';
   const key = fighterRiposteKeys(actor.rhythm, reverse);
-  const [fr, en, color] = captions[phase === 'opening' && !key ? 'perfect' : phase];
+  const [fr, en, color] = fighterRhythmCaptions[phase === 'opening' && !key ? 'perfect' : phase];
   const suffix = phase === 'opening' && !cpu ? '   ' + key : '';
   const label = (lang === 'fr' ? fr : en) + suffix;
   const left = reverse ? width - 372 : hasAssist ? 162 : 28;
@@ -43,6 +43,12 @@ export function drawFighterRhythm(ctx, actor, width, lang, opponentControl, hasA
   ctx.textAlign = reverse ? 'right' : 'left';
   const name = canGuard ? fighterStyleInfo(style, lang).name : lang === 'fr' ? 'Technique' : 'Skill';
   ctx.fillText(name.toUpperCase(), reverse ? left + span - 7 : left + 7, y + 12, 67);
+  ctx.restore();
+  drawFighterShield(ctx, actor, phase);
+}
+
+export function drawFighterShield(ctx, actor, phase = fighterRhythmStatus(actor).phase) {
+  ctx.save();
   // The shield edge sits beside the sprite. It shrinks to a thin blue line
   // when the timed guard expires, independently from the guard stock bar.
   if (actor.guarding && phase !== 'broken') {

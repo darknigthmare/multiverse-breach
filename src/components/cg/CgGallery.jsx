@@ -11,6 +11,7 @@ import {
   filterCgCatalogByRegulation
 } from '../../game/cg/cgSchema';
 import { cgCharacterSeries, cgSearchText, cgSlot, hasCgArtwork, normalizeCgSearch } from '../../game/cg/cgGallerySelection';
+import { progressLabel, progressRatio } from '../../game/traceProgress.js';
 import './cgGallery.css';
 import './cgImmersion.css';
 
@@ -397,7 +398,7 @@ export default function CgGallery({
           </p></details>
         </div>
         <div className="cg-gallery__header-actions">
-          <span>{unlockedCount}/{catalog.length} {locale === 'fr' ? 'déverrouillées' : 'unlocked'}</span>
+          <span>{unlockedCount}/{catalog.length} {locale === 'fr' ? 'déverrouillées' : 'unlocked'} · {progressLabel(progressRatio(unlockedCount, catalog.length), locale)}</span>
           {onClose ? (
             <button type="button" className="cg-gallery__secondary-button" onClick={onClose}>
               {locale === 'fr' ? 'FERMER' : 'CLOSE'}
@@ -425,7 +426,7 @@ export default function CgGallery({
             }}
           >
             {getText(FAMILY_LABELS[family], locale, family)}
-            <small>{byFamily[family].length}</small>
+            <small>{byFamily[family].filter(hasCgArtwork).length} / {byFamily[family].length}</small>
           </button>
         ))}
       </nav>

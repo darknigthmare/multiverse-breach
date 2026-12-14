@@ -1,4 +1,5 @@
 import * as arena from '../src/game/extinctionArena.js';
+import * as roles from '../src/game/extinctionRoles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -299,7 +300,8 @@ const fpsDeclarations = fpsNode.body.body.flatMap(node => node.type === 'Variabl
 function callback(name, state, actor = hero(state.heroId), overrides = {}) {
   const initializer = fpsDeclarations.find(candidate => candidate.id?.name === name).init;
   const node = initializer.type === 'CallExpression' && initializer.callee?.name === 'useCallback' ? initializer.arguments[0] : initializer;
-  const environment = { ...protocols, ...arena, ...directives, ...relays, ...field, ...equipment, ...aiming,
+  const environment = { ...protocols, ...arena, ...directives, ...relays, ...field, ...equipment, ...aiming, ...roles,
+    document: { hidden: false },
     rememberExtinctionPersonalKit, restoreExtinctionPersonalKit,
     stateRef: { current: state }, sessionPausedRef: { current: false }, intelRef: { current: false },
     canvasRef: { current: { width: 840, height: 430 } },
@@ -312,7 +314,7 @@ function callback(name, state, actor = hero(state.heroId), overrides = {}) {
 }
 const loopStart = hubSource.indexOf('for (let step = 0; step < simulationSteps', fpsNode.start);
 const fixedLoop = hubSource.slice(loopStart, hubSource.indexOf('      ctx.save();', loopStart));
-const simulationHelpers = { ...protocols, ...arena, ...directives, ...relays, ...field };
+const simulationHelpers = { ...protocols, ...arena, ...directives, ...relays, ...field, ...roles };
 const fixedStep = new Function(...Object.keys(simulationHelpers), `return (state, selectedHero, simulationSteps) => {
   if (state.paused) return;
   const runMode = state.runMode || 'extraction', lang = 'fr';
@@ -326,6 +328,48 @@ const fixedStep = new Function(...Object.keys(simulationHelpers), `return (state
 const liveState = id => ({ ...make(id), runMode: 'extraction', armor: 0, vx: 0, vy: 0, turnVel: 0, moveKeys: {},
   zone: 1, wave: 1, loot: [], glitchZones: [], reloadPulse: 0, muzzle: 0, dash: 0, scan: 0, turret: 0,
   skillCooldown: 0, hitMarkerTimer: 0, screenShake: 0, enemies: [{ ...enemy(16), speed: 0.0025, dmg: 4 }] });
+
+test('Shift changes live state for every eligible fighter without spending their signature resources', () => {
+  const categories = new Set();
+  let activated = 0;
+  for (const actor of heroes) {
+    if (!getExtinctionFighterProfile(actor).eligible) continue;
+    categories.add(actor.category);
+    assert.ok(Object.hasOwn(roles.EXTINCTION_ROLES, actor.category), actor.id);
+    const state = { ...liveState(actor), arena: arena.EXTINCTION_ARENA, heroCategory: actor.category };
+    const before = JSON.stringify(state.protocols);
+    assert.equal(roles.activateExtinctionRole(state), true, actor.id);
+    assert.ok(state.hp > 20 || state.armor > 0 || state.scan > 0 || state.turret > 0 || state.coverUntil > 0
+      || state.sprintUntil > 0 || state.px !== 0 || state.py !== 0, actor.id);
+    assert.ok(state.skillCooldown > 0, actor.id);
+    assert.equal(roles.activateExtinctionRole(state), false, actor.id);
+    assert.equal(JSON.stringify(state.protocols), before, actor.id);
+    assert.equal(state.ammo, 24, actor.id);
+    activated++;
+  }
+  assert.equal(activated, 1811);
+  assert.deepEqual([...categories].sort(), Object.keys(roles.EXTINCTION_ROLES).sort());
+  for (const category of categories) {
+    assert.match(roles.describeExtinctionRole(category, 'fr'), /Recharge/);
+    assert.match(roles.describeExtinctionRole(category, 'en'), /Cooldown/);
+  }
+});
+
+test('The real role command ignores repeats, map, hidden tabs, pause and repeated casts', () => {
+  const state = liveState('masterchief');
+  for (const overrides of [{ sessionPausedRef: { current: true } }, { intelRef: { current: true } }, { document: { hidden: true } }]) {
+    callback('activateRoleSkill', state, hero(state.heroId), overrides)();
+  }
+  const activate = callback('activateRoleSkill', state);
+  activate({ repeat: true });
+  assert.equal(state.skillCooldown, 0);
+  assert.equal(state.armor, 0);
+  activate();
+  assert.equal(state.skillCooldown, 420);
+  assert.equal(state.armor, 18);
+  activate();
+  assert.equal(state.armor, 18);
+});
 
 test('The real E command prioritizes nearby loot and does not cross on key repeat or under the map', () => {
   const state = liveState('predator');

@@ -2598,6 +2598,9 @@ function App() {
       && titleEditions.some(item => item.heroId === wardrobeHeroId);
     const destination = openWardrobe
       ? { activeTab: 'roster', selectedHeroId: wardrobeHeroId, mediaFilter: 'all', revealWardrobe: wardrobeHeroId }
+      : modeId === 'cgGallery' ? { activeTab: 'cgGallery' }
+      : modeId === 'story' ? { activeTab: 'missions', missionScreen: 'story', missionWorkspaceView: 'campaign',
+        missionModeFilter: 'all', mediaFilter: 'all', briefingStageId: null, showMissionArchive: false }
       : destinationNavigation(modeId);
     if (screen === 'hub' && destination) {
       hubNavigationRef.current = { ...hubNavigationRef.current, ...destination };
@@ -2664,6 +2667,9 @@ function App() {
           progressSummary={{
             completedStages: completedStages.length,
             unlockedHeroes: unlockedHeroes.length,
+            journal: { heroes: [createPlayerHero(playerProfile), ...HEROES_DB], unlockedHeroes, completedStages,
+              endingHistory: ocCampaignState.endingHistory, city: activityProgress.mosaicCharacterMissions,
+              hiddenUniverses: runtimeHiddenUniverses, disabledHeroes: disabledAssets.heroes, disabledStages: disabledAssets.stages },
             seasonLevel: Math.max(1, Math.floor((activityProgress.seasonXp || 0) / 250) + 1)
           }}
           onToggleLanguage={toggleLanguage}

@@ -4,12 +4,21 @@ import { lstatSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Metadata receipts from GitHub 2333c2c0; these do not certify local image bytes.
-export const CG_PUBLISHED_DELIVERY_METADATA_PINS = Object.freeze({
+export const CG_GITHUB_2333_DELIVERY_METADATA_PINS = Object.freeze({
   'docs/cg/roster-production-2026-10-18.json': 'ce0e0a87c4308f39207b550721b94a1c6cd117775be853ba93f2336863b6132e',
   'docs/cg/roster-production-2026-10-18.md': '7f41a72e423643f671f9443b94ae50a20445a4522b95bdbd343f8e3651dbf0f4',
   'src/game/cg/cgRosterArtwork.generated.json': '1c4f17a19d17462ec9b2e4cadd3239c06706f5a7063d1420ef00da63faa47b5c',
   'src/game/cg/cgRevisions.generated.json': '243eac314849514ec628414ed534963fb1748e0daa9ecd56f251ff216c14d3ee',
   'public/cg/cg-manifest.json': 'd1432abdcaa07edfb654cfd1ef7b2f837a7ec35c6f05da57f2103f11fd236bee'
+});
+// Select one complete publication by its plan hash. Never accept a mixture
+// of a historical registry, a new report and another generation's assets.
+const PLAN = 'docs/cg/roster-production-2026-10-18.json';
+export const CG_PUBLISHED_DELIVERY_METADATA_PINS = Object.freeze({
+  ...CG_GITHUB_2333_DELIVERY_METADATA_PINS,
+  [PLAN]: 'a352390f77b72e35c8238bf265a88739bebeaa6edefeb6d4ff61bb7d1309a7ed',
+  'docs/cg/roster-production-2026-10-18.md': 'd166cd6d6af95cf1b776b2cb0da3b46134671175060b59e4d0174edeea77de6f',
+  'src/game/cg/cgRosterArtwork.generated.json': 'c9a222d8b4b521ab7f974619e822ce37d6df51ba0400692718e31df2f1805f85'
 });
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const exact = (actual, expected, label) => {
@@ -32,19 +41,26 @@ export function assertCgRecordedAssetMetadata(asset, variant) {
 /** Frozen delivery declarations only; no call here claims to inspect a CG bitmap. */
 export function loadCgPublishedDeliveryMetadata(root) {
   const documents = new Map();
-  for (const [relative, sha256] of Object.entries(CG_PUBLISHED_DELIVERY_METADATA_PINS)) {
+  const planPath = path.join(root, PLAN);
+  assert.ok(lstatSync(planPath).isFile(), 'CG plan must remain a regular file');
+  const planBytes = readFileSync(planPath);
+  const historical = digest(planBytes) === CG_GITHUB_2333_DELIVERY_METADATA_PINS[PLAN];
+  const pins = historical ? CG_GITHUB_2333_DELIVERY_METADATA_PINS : CG_PUBLISHED_DELIVERY_METADATA_PINS;
+  const expectedRoster = historical ? 1353 : 1696;
+  for (const [relative, sha256] of Object.entries(pins)) {
     const filename = path.join(root, relative);
     assert.ok(lstatSync(filename).isFile(), 'CG metadata source must remain a regular file: ' + relative);
-    const bytes = readFileSync(filename);
+    const bytes = relative === PLAN ? planBytes : readFileSync(filename);
     assert.equal(digest(bytes), sha256, 'Published CG metadata changed: ' + relative);
     if (relative.endsWith('.json')) documents.set(relative, JSON.parse(bytes));
   }
-  const published = documents.get('docs/cg/roster-production-2026-10-18.json');
+  const published = documents.get(PLAN);
   const generated = published.entries.filter(entry => entry.generatedImageCount > 0);
   const byId = new Map(generated.map(entry => [entry.id, entry]));
-  assert.equal(generated.length, 1436);
-  assert.equal(byId.size, 1436);
-  assert.equal(documents.get('src/game/cg/cgRosterArtwork.generated.json').entries.length, 1353);
+  assert.equal(generated.length, expectedRoster + 83);
+  assert.equal(byId.size, generated.length);
+  assert.equal(published.summary.generated, generated.length);
+  assert.equal(documents.get('src/game/cg/cgRosterArtwork.generated.json').entries.length, expectedRoster);
   assert.equal(documents.get('public/cg/cg-manifest.json').entries.length, 83);
   for (const entry of generated) {
     assert.equal(entry.status, 'generated');
@@ -53,7 +69,7 @@ export function loadCgPublishedDeliveryMetadata(root) {
     assert.deepEqual(Object.keys(entry.currentAssets).sort(), ['master', 'source', 'thumbnail']);
   }
   return Object.freeze({
-    pins: CG_PUBLISHED_DELIVERY_METADATA_PINS,
+    pins,
     assetsForRevision(definition, hero, currentVersion, currentRevision) {
       const entry = byId.get(definition.id);
       assert.ok(entry, 'Unknown published CG revision: ' + definition.id);
@@ -76,6 +92,7 @@ export function loadCgPublishedDeliveryMetadata(root) {
     assertDeliveredEntries(plan) {
       const actual = plan.entries.filter(entry => entry.generatedImageCount > 0);
       assert.equal(actual.length, generated.length, 'Metadata-only plan cannot add or remove CG deliveries');
+      assert.equal(new Set(actual.map(entry => entry.id)).size, generated.length, 'Duplicate CG delivery cannot replace another receipt');
       for (const entry of actual) {
         assert.ok(byId.has(entry.id), 'Metadata-only plan cannot create a CG delivery: ' + entry.id);
         exact(entry, byId.get(entry.id), 'Published delivered CG entry changed: ' + entry.id);

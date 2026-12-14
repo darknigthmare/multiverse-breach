@@ -216,3 +216,97 @@ test('support respects actor controls, targeting scope and lifetime changes', t 
   assert.equal(actor.atb, 100);
   assert.equal(partner.atb, 100);
 });
+
+for (const charge of [65, 80]) test('cover commits once at ' + charge + ' ATB and blocks only the first damaging impact', t => {
+  const e = battle(t, 'cpu');
+  e.enemies[0].atb = charge;
+  e.enemies[1].atb = 0;
+  const cover = e.getEnemyIntent().cover;
+  assert.ok(cover);
+  assert.equal(cover.precise, charge >= 80);
+  const target = e.resolveActor(cover.targetId, 'player');
+  const guard = e.resolveActor(cover.guardId, 'player');
+  const actor = e.enemies[0];
+  const bonus = target.universe === guard.universe ? 10 : 0;
+  assert.equal(cover.percent, (charge >= 80 ? 65 : 40) + bonus);
+  assert.equal(e.cover.protect(e, cover), true);
+  assert.equal(e.cover.protect(e, cover), false);
+  assert.equal(guard.atb, 65);
+  assert.equal(e.getEnemyIntent().cover.active, true);
+  const context = e.getActionContext(actor, 'secondary', 'enemy');
+  const contact = e.cover.bind(e, context, [target]);
+  assert.equal(contact(guard, 100), 100);
+  assert.equal(contact(target, 0), 0);
+  assert.equal(contact(target, 100), 100 - cover.percent);
+  assert.equal(contact(target, 100), 100);
+  assert.equal(e.cover.bind(e, context, [target]), null);
+});
+
+test('CPU impact uses cover after the item shield without spending a second ATB cost', t => {
+  const damage = protect => {
+    const e = battle(t, 'cpu');
+    const { cover } = e.getEnemyIntent();
+    const target = e.resolveActor(cover.targetId, 'player');
+    target.battleItemShield = 2;
+    if (protect) assert.ok(e.cover.protect(e, cover));
+    const hp = target.currentHp;
+    advance(e, 28);
+    assert.equal(target.battleItemShield, 0);
+    return { amount: hp - target.currentHp, percent: cover.percent };
+  };
+  t.mock.method(Math, 'random', () => .5);
+  const full = damage(false);
+  assert.ok(full.amount > 0);
+  assert.equal(damage(true).amount, full.amount - Math.floor(full.amount * full.percent / 100));
+});
+
+test('cover ignores invalidated button clicks and never charges a substitute', t => {
+  const e = battle(t, 'cpu');
+  const { cover } = e.getEnemyIntent();
+  const guard = e.resolveActor(cover.guardId, 'player');
+  e.paused = true;
+  assert.equal(e.cover.protect(e, cover), false);
+  e.paused = false;
+  e.autoBattle = true;
+  assert.equal(e.cover.protect(e, cover), false);
+  e.autoBattle = false;
+  assert.ok(e.beginTargeting(e.heroes[0], 'simple'));
+  assert.equal(e.cover.protect(e, cover), false);
+  e.cancelTargeting();
+  guard.atb = 0;
+  assert.equal(e.cover.protect(e, cover), false);
+  assert.ok(e.heroes.every(h => h === guard || h.atb === 100));
+  const duel = battle(t);
+  assert.equal(duel.cover.protect(duel, cover), false);
+});
+
+test('cover cannot transfer to another life, a new wave, an unrelated attack or a changed target', t => {
+  for (const reason of ['guard', 'target', 'wave', 'target lost']) {
+    const e = battle(t, 'cpu');
+    const { cover } = e.getEnemyIntent();
+    const guard = e.resolveActor(cover.guardId, 'player');
+    const target = e.resolveActor(cover.targetId, 'player');
+    const context = e.getActionContext(e.enemies[0], 'secondary', 'enemy');
+    assert.ok(e.cover.protect(e, cover));
+    if (reason === 'wave') e.clearPendingActions();
+    const contact = e.cover.bind(e, context, [reason === 'target lost' ? guard : target]);
+    if (reason === 'wave' || reason === 'target lost') assert.equal(contact, null);
+    else {
+      e.cancelActorActions(reason === 'guard' ? guard : target);
+      assert.equal(contact(target, 100), 100);
+    }
+  }
+});
+
+test('a stale cover command cannot charge ATB after an actor has been replaced or revived', t => {
+  for (const key of ['guardId', 'targetId', 'actorId']) {
+    const e = battle(t, 'cpu');
+    const { cover } = e.getEnemyIntent();
+    const guard = e.resolveActor(cover.guardId, 'player');
+    e.cancelActorActions(e.resolveActor(cover[key], key === 'actorId' ? 'enemy' : 'player'));
+    assert.equal(e.cover.protect(e, cover), false);
+    assert.equal(guard.atb, 100);
+    assert.equal(e.cover.protect(e, e.getEnemyIntent().cover), true);
+    assert.equal(guard.atb, 65);
+  }
+});

@@ -1,6 +1,7 @@
 import { faceGridUnitToward, getGridFacingVector } from './tacticalFacing.js';
 import { getTerrainUnitFootprint } from './tacticsTerrain.js';
 import { getCombatHealingAmount } from './combatHealing.js';
+import { getTacticsGuardFront } from './tacticsGuard.js';
 
 // Estimates use a projected position only for geometry. Buffs, barriers and
 // identity-bound protection are still read from the real combatant.
@@ -35,8 +36,15 @@ export function getTacticsForecast(runtime, selected, move, attack) {
   const e = runtime.engine, actor = e.activeUnit;
   if (!selected || !e.canCommandActiveUnit() || e.isTacticsControlled(actor)
     || (e.activeUnitType === 'enemy' && e.opponentControl !== 'p2')) return null;
-  if (e.actionPhase === 'move') return move ? exposure(runtime, selected) : null;
-  if (attack?.guard) return exposure(runtime, selected, attack.guard);
+  if (e.actionPhase === 'move') return move ? {
+    ...exposure(runtime, selected),
+    remainingMovement: Math.max(0, e.movementBudget - e.movementSpent - move.cost),
+    haltedBy: move.haltedBy, lostMovement: move.lostMovement
+  } : null;
+  if (attack?.guard) return {
+    ...exposure(runtime, selected, attack.guard),
+    guardFront: getTacticsGuardFront(e, actor, attack.guard.direction)
+  };
   if (!attack || !e.selectedAction) return null;
   const slot = e.selectedAction, profile = e.getAttackProfile(actor, slot);
   const anchor = { gridX: selected.x, gridY: selected.y, surfaceId: selected.id };

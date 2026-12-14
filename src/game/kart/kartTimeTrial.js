@@ -1,7 +1,7 @@
 // A recording belongs to one circuit. The pose is visual only. Checkpoint
 // receipts come from the same ordered gates that award a lap in EngineRace.
 const SAMPLE_PERIOD = 1 / 30;
-const MAX_POSES = 2048;
+export const MAX_POSES = 2048;
 const EPSILON = 1e-7;
 
 function timingGates({ waypoints, checkpoints, pathMetrics }) {
@@ -19,9 +19,34 @@ function timingGates({ waypoints, checkpoints, pathMetrics }) {
   });
 }
 
-function pose(kart, time) {
+function pose(kart, time, progress = kart.routeProgress) {
   const { x, y, angle, steerInput, speed, drift, air } = kart;
-  return { time, x, y, angle, steerInput, speed, drift, air };
+  return { time, x, y, angle, steerInput, speed, drift, air, progress };
+}
+
+// Compare clocks at the same distance along the connected road. A recovery,
+// portal or reversal must not invent a split in the gap between two samples.
+function referenceTimes(best) {
+  const samples = [];
+  for (const point of best?.poses || []) {
+    if (!samples.length || point.progress > samples.at(-1).progress) samples.push(point);
+  }
+  return samples;
+}
+
+export function liveTrialDelta(samples, progress, elapsed) {
+  if (samples.length < 2 || progress < 0 || progress > 1) return null;
+  let a = 0, b = samples.length - 1;
+  while (b - a > 1) {
+    const mid = (a + b) >> 1;
+    if (samples[mid].progress <= progress) a = mid;
+    else b = mid;
+  }
+  const from = samples[a], to = samples[b];
+  if (to.cut || to.progress - from.progress > 0.06) return null;
+  const t = (progress - from.progress) / (to.progress - from.progress);
+  if (!Number.isFinite(t) || t < 0 || t > 1) return null;
+  return elapsed - (from.time + t * (to.time - from.time));
 }
 
 export function sampleGhost(poses, elapsed) {
@@ -55,6 +80,7 @@ export class KartTimeTrial {
     this.markers = timingGates(track);
     this.best = reference?.trackId === track.id ? reference : null;
     this.previousBest = this.best?.time ?? null;
+    this.fastest = this.best?.fastest || [];
     this.laps = [];
     this.split = null;
     this.startLap(kart, 0);
@@ -64,7 +90,9 @@ export class KartTimeTrial {
     this.started = time;
     this.elapsed = 0;
     this.gates = [];
-    this.poses = [pose(kart, 0)];
+    this.poses = [pose(kart, 0, 0)];
+    this.reference = referenceTimes(this.best);
+    this.liveDelta = null;
     this.period = SAMPLE_PERIOD;
     this.cut = false;
     this.ghost = null;
@@ -74,7 +102,10 @@ export class KartTimeTrial {
     const elapsed = time - this.started;
     this.gates[gate - 1] = elapsed;
     const previous = this.best?.gates[gate - 1];
-    this.split = { gate, lap: this.laps.length + 1, time: elapsed, delta: previous == null ? null : elapsed - previous };
+    const sector = elapsed - (this.gates[gate - 2] || 0);
+    const pb = this.fastest[gate - 1];
+    this.split = { gate, lap: this.laps.length + 1, time: elapsed, delta: previous == null ? null : elapsed - previous,
+      sector, sectorDelta: pb == null ? null : sector - pb };
   }
 
   record(kart, time, force = false) {
@@ -83,10 +114,18 @@ export class KartTimeTrial {
     // A player may park indefinitely. Thin the samples of a very long lap
     // instead of retaining a per-frame history for the lifetime of the tab.
     if (this.poses.length >= MAX_POSES) {
-      this.poses = this.poses.filter((_, index) => index % 2 === 0);
+      this.poses = this.poses.filter((point, index, points) => {
+        if (index % 2) return false;
+        if (points[index - 1]?.cut) point.cut = true;
+        return true;
+      });
       this.period *= 2;
     }
-    const next = pose(kart, this.elapsed);
+    // A reversal across the start can project to 99% while no gate is earned.
+    // Keep its visual pose, without marking an entire lap as already covered.
+    const progress = Math.floor(kart.routeProgress * this.gateCount) === this.gates.length
+      ? kart.routeProgress : this.poses.at(-1).progress;
+    const next = pose(kart, this.elapsed, force ? 1 : progress);
     if (this.cut) next.cut = true;
     this.cut = false;
     this.poses.push(next);
@@ -95,6 +134,8 @@ export class KartTimeTrial {
   update(kart, time) {
     if (kart.finished) return;
     this.record(kart, time);
+    this.liveDelta = Math.floor(kart.routeProgress * this.gateCount) === this.gates.length
+      ? liveTrialDelta(this.reference, kart.routeProgress, this.elapsed) : null;
     const frame = this.best && sampleGhost(this.best.poses, this.elapsed);
     this.ghost = frame ? {
       ...frame, id: 'lap-ghost', kartSpec: this.best.kartSpec, color: '#87f5ff'
@@ -106,13 +147,15 @@ export class KartTimeTrial {
     this.passGate(this.gateCount, time);
     const improved = !this.best || this.elapsed + EPSILON < this.best.time;
     const sectors = this.gates.map((gate, i) => gate - (this.gates[i - 1] || 0));
+    const sectorRecord = sectors.some((sector, i) => sector + EPSILON < (this.fastest[i] ?? Infinity));
+    if (sectorRecord) this.fastest = sectors.map((sector, i) => Math.min(sector, this.fastest[i] ?? Infinity));
     this.laps.push({ ...this.split, improved, sectors });
     if (improved) {
       this.best = {
         trackId: this.trackId, kartSpec: kart.kartSpec,
-        time: this.elapsed, gates: this.gates, poses: this.poses
+        time: this.elapsed, gates: this.gates, poses: this.poses, fastest: this.fastest
       };
-    }
+    } else if (sectorRecord) this.best = { ...this.best, fastest: this.fastest };
     if (kart.finished) this.ghost = null;
     else this.startLap(kart, time);
   }
@@ -120,17 +163,16 @@ export class KartTimeTrial {
   getHud() {
     return {
       time: this.elapsed, best: this.best?.time ?? null,
+      liveDelta: this.liveDelta,
       split: this.split, gateCount: this.gateCount, gatesPassed: this.gates.length
     };
   }
 
   getResult() {
-    const fastest = (this.laps[0]?.sectors || []).map((_, i) =>
-      Math.min(...this.laps.map(lap => lap.sectors[i])));
     return {
       best: this.best?.time ?? null, previousBest: this.previousBest,
       improved: this.laps.some(lap => lap.improved),
-      fastest,
+      fastest: [...this.fastest],
       laps: this.laps.map(lap => ({ ...lap, sectors: [...lap.sectors] }))
     };
   }

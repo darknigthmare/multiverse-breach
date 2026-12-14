@@ -1,0 +1,253 @@
+.fighter-duel-hud {
+  position: absolute;
+  inset: var(--combat-top) var(--combat-right) auto var(--combat-left);
+  z-index: 11;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(68px, 8vw, 106px) minmax(0, 1fr);
+  gap: clamp(5px, 1vw, 15px);
+  align-items: start;
+  max-width: 1450px;
+  margin-inline: auto;
+  pointer-events: none;
+  font: 600 calc(clamp(12px, 1.05vw, 15px) * var(--game-hud-scale, 1))/1.22 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #f5faff;
+}
+.duel-side, .duel-clock {
+  --team: #65ece6;
+  min-width: 0;
+  position: relative;
+  border: 1px solid #7aa2b569;
+  border-top: 3px solid var(--team);
+  background: linear-gradient(110deg, #071828fa 50%, #112535f2);
+  box-shadow: 0 5px 18px #0004;
+  border-radius: 4px;
+}
+.duel-side[data-side="cpu"] {
+  --team: #ffae70;
+  background: linear-gradient(-110deg, #1c1821fa 50%, #122033f2);
+}
+.duel-side { padding: .48em .8em 0; }
+.duel-name, .duel-timing, .duel-stock {
+  display: flex;
+  align-items: center;
+  gap: .62em;
+  white-space: nowrap;
+}
+.duel-side[data-side="cpu"] :is(.duel-name, .duel-stock, .duel-timing) { flex-direction: row-reverse; }
+.duel-side[data-side="cpu"] :is(.duel-health i, .duel-stock em, .duel-phase i) { margin-left: auto; }
+.duel-side[data-side="cpu"] .duel-name strong { text-align: right; }
+.duel-name > b, .duel-timing kbd, .duel-timing small b {
+  color: #071224;
+  background: var(--team);
+  padding: .1em .4em;
+  border-radius: 3px;
+  font-weight: 850;
+}
+.duel-name strong, .duel-timing small, .duel-timing small span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.duel-name strong {
+  flex: 1;
+  font-size: 1.26em;
+  letter-spacing: -.025em;
+}
+.duel-name small {
+  color: var(--team);
+  text-transform: uppercase;
+  font-size: .8em;
+  letter-spacing: .08em;
+}
+.duel-name output { font-size: 1.25em; font-weight: 800; color: var(--life); }
+.duel-name output span { font-size: .75em; color: #b9cdd7; }
+.duel-health, .duel-stock i, .duel-phase {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #2b3947;
+  border-radius: 2px;
+}
+.duel-health { height: .93em; margin: .35em 0; }
+.duel-health::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0, transparent calc(10% - 2px), #0618288a calc(10% - 2px), #0618288a 10%);
+}
+.duel-health i, .duel-phase i, .duel-stock em { display: block; height: 100%; }
+.duel-health i { background: var(--life); box-shadow: inset 0 2px #ffffff4a; }
+.duel-stock { color: #e4ecf5; font-size: .86em; }
+.duel-stock i { flex: 1; height: .55em; }
+.duel-stock i em { background: #78d9ff; }
+.duel-stock b { color: #78d9ff; }
+.duel-stock i:last-child em { background: #f7ca73; }
+.duel-stock span:nth-child(3) b { color: #f7ca73; }
+.duel-timing {
+  height: 2.25em;
+  color: var(--phase);
+}
+.duel-timing kbd { font: 800 1em/1.2 system-ui, sans-serif; letter-spacing: .04em; background: var(--phase); }
+.duel-timing > span { flex: 1; color: #ffe39a; font-size: 1.19em; font-weight: 850; }
+.duel-timing small { font-size: .9em; display: flex; gap: .4em; align-items: center; color: #c2cede; }
+.duel-timing small b { background: #ccd7e5; }
+.duel-timing small[data-ready="true"] { color: #ffdb84; }
+.duel-timing small[data-ready="true"] b { background: #ffdb84; }
+.duel-phase { height: 4px; margin-inline: -.8em; }
+.duel-phase i { background: var(--phase); }
+.duel-assist { position: absolute; right: .2em; top: 100%; padding: 4px 7px; background: #081322ec; color: var(--team); }
+.duel-side[data-side="cpu"] .duel-assist { right: auto; left: .2em; }
+.duel-clock {
+  --team: #fff0b1;
+  display: grid;
+  gap: .15em;
+  padding: .46em .05em;
+  text-align: center;
+  font-weight: 700;
+}
+.duel-clock small { font-size: .76em; color: var(--team); }
+.duel-clock b { font-size: 2.4em; line-height: 1; letter-spacing: -.035em; }
+.duel-clock b[data-low="true"] { color: #ff987d; }
+.duel-clock span { letter-spacing: .12em; }
+.fighter-mode-active .fighter-touch-controls > :is([data-chain~="F"], [data-chain~="P"]) > button:nth-of-type(1):enabled,
+.fighter-mode-active .fighter-touch-controls > :is([data-chain~="G"], [data-chain~="M"]) > button:nth-of-type(2):enabled,
+.fighter-mode-active .fighter-touch-controls > :is([data-chain~="H"], [data-chain~="L"]) > button:nth-of-type(3):enabled {
+  color: #ffdc8b;
+  border-color: #ffdc8b;
+  background: #302310;
+  box-shadow: inset 0 0 0 1px #ffdc8b;
+}
+.fighter-rhythm-guide.fighter-chain-guide article { border-left-color: #ffdc8b; }
+.fighter-rhythm-guide.fighter-chain-guide :is(strong, kbd) { color: #ffdc8b; }
+.fighter-mode-active .fighter-hud-lineups :is(.fighter-side-heading, .fighter-lineup button) { border-radius: 4px; }
+.fighter-mode-active .fighter-hud-lineups .fighter-lineup button.active { border-color: #65ece6; }
+.fighter-mode-active .fighter-hud-lineups > section:last-child .fighter-lineup button.active { border-color: #ffae70; }
+.fighter-mode-active .fighter-hud-lineups .fighter-lineup strong { font: 650 calc(12px * var(--game-hud-scale, 1))/1.2 system-ui, sans-serif; }
+@media (max-width: 1000px) {
+  .duel-name small, .duel-timing small span { display: none; }
+}
+@media (max-width: 650px) {
+  .fighter-duel-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .duel-clock, .duel-name output span { display: none; }
+  .duel-side { padding: 6px 6px 0; }
+  .duel-phase { margin-inline: -6px; }
+  .duel-name, .duel-timing, .duel-stock { gap: 4px; }
+  .duel-name strong, .duel-name output { font-size: 1em; }
+  .duel-timing { font-size: .9em; }
+  .duel-timing:has(kbd) small { font-size: .92em; }
+  .duel-stock { font-size: .84em; }
+  .duel-name > b { font-size: .85em; }
+  .fighter-mode-active .fighter-hud-lineups .fighter-lineup strong { display: none; }
+  .fighter-mode-active .fighter-hud-lineups .fighter-lineup button { min-width: 44px; min-height: 44px; padding: 2px; }
+  .fighter-mode-active .fighter-hud-lineups .fighter-lineup button > span:last-child { width: 90%; }
+  .fighter-mode-active .fighter-hud-lineups .fighter-lineup small { display: none; }
+  .fighter-mode-active .fighter-hud-lineups .fighter-lineup i { margin: 1px 0; }
+  .fighter-mode-active .fighter-hud-lineups .fighter-side-heading { font-size: 10px; white-space: nowrap; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .fighter-mode-shell.fighter-mode-active.combat-immersive-surface[data-fighter-presenting="false"][data-touch-controls] .fighter-hud-lineups {
+    top: calc(var(--combat-shell-top) + var(--combat-top) + 95px);
+    bottom: auto;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .fighter-duel-hud { top: 4px; grid-template-columns: 1fr 56px 1fr; gap: 6px; }
+  .duel-clock { display: block; padding: 2px; }
+  .duel-clock b { font-size: 1.45em; display: block; }
+  .duel-clock small, .duel-timing small span, .duel-name small, .duel-name output span { display: none; }
+  .duel-side { padding: 1px 6px 0; border-top-width: 1px; }
+  .duel-name strong, .duel-name output { font-size: 1em; }
+  .duel-health { height: 6px; margin: 2px 0; }
+  .duel-stock { font-size: .8em; }
+  .duel-timing { height: 1.65em; font-size: .9em; }
+  .duel-phase { height: 3px; margin-inline: -6px; }
+}
+
+/* Portrait reserves one band for team changes and another for controls.
+   The logical playfield remains a 16:9 image inside the available height. */
+@media (max-aspect-ratio: 4/5) {
+  .fighter-mode-active[data-touch-controls="true"][data-fighter-presenting="false"] .fighter-canvas-panel .fighter-mode-canvas {
+    height: calc(100% - var(--combat-bottom) - 196px);
+    object-position: center bottom;
+  }
+  .fighter-mode-active[data-touch-controls="true"][data-fighter-presenting="false"]:has(.fighter-touch-controls[data-opponent-control="p2"]) .fighter-canvas-panel .fighter-mode-canvas {
+    height: calc(100% - var(--combat-bottom) - 300px);
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .fighter-mode-active.combat-immersive-surface[data-touch-controls="true"] .fighter-touch-controls:not([hidden]) {
+    grid-template-columns: repeat(2, 144px);
+    bottom: calc(var(--combat-bottom) + 56px);
+    row-gap: 4px;
+  }
+  .fighter-mode-active.combat-immersive-surface[data-touch-controls="true"] .fighter-touch-controls[data-opponent-control="p2"]:not([hidden]) {
+    grid-template-columns: repeat(2, 144px);
+    grid-template-areas: "move1 move2" "attack1 attack2";
+  }
+  .fighter-mode-active .fighter-touch-controls[data-opponent-control="p2"] > div:nth-child(1) { grid-area: move1; }
+  .fighter-mode-active .fighter-touch-controls[data-opponent-control="p2"] > div:nth-child(2) { grid-area: attack1; }
+  .fighter-mode-active .fighter-touch-controls[data-opponent-control="p2"] > div:nth-child(3) { grid-area: move2; }
+  .fighter-mode-active .fighter-touch-controls[data-opponent-control="p2"] > div:nth-child(4) { grid-area: attack2; }
+  .fighter-mode-active .fighter-touch-controls > div > span { display: none; }
+  .fighter-mode-shell.fighter-mode-active.combat-immersive-surface[data-touch-controls="true"][data-fighter-presenting="false"] .fighter-hud-lineups {
+    top: auto;
+    bottom: var(--combat-bottom);
+    right: auto;
+    align-items: center;
+    width: 292px;
+    gap: 4px;
+  }
+  .fighter-mode-active.combat-immersive-surface[data-touch-controls="true"] .combat-fighter-toolbar {
+    left: max(308px, calc(var(--combat-left) + 296px));
+    justify-content: flex-end;
+    padding: 0;
+    min-height: 44px;
+  }
+  .fighter-mode-active[data-touch-controls="true"] .combat-fighter-toolbar > div { display: none; }
+  .fighter-mode-active[data-touch-controls="true"] .combat-hud-tools { max-width: 100%; width: auto; }
+  .fighter-mode-active[data-touch-controls="true"] .fighter-hud-lineups > section { width: 144px; }
+  .fighter-mode-active[data-touch-controls="true"] .fighter-hud-lineups :is(.fighter-side-heading, .fighter-lineup button > span:last-child) { display: none; }
+  .fighter-mode-active[data-touch-controls="true"] .fighter-hud-lineups .fighter-lineup button { min-width: 44px; min-height: 44px; padding: 1px; }
+  .fighter-mode-active[data-touch-controls="true"] .fighter-hud-lineups .fighter-lineup { margin: 0; }
+  .fighter-mode-active[data-touch-controls="true"][data-fighter-presenting="false"] .fighter-canvas-panel .fighter-mode-canvas {
+    margin: 0 auto;
+    position: relative;
+    top: 68px;
+    width: calc(100% - 296px - var(--combat-left) - var(--combat-right));
+    height: calc(100% - 124px - var(--combat-bottom));
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .fighter-mode-active[data-touch-controls] .fighter-duel-hud .duel-assist { top: auto; bottom: -19px; }
+  .fighter-mode-shell.fighter-mode-active.combat-immersive-surface[data-fighter-presenting="false"][data-touch-controls]:has(.duel-assist) .fighter-hud-lineups {
+    top: calc(var(--combat-shell-top) + var(--combat-top) + 110px);
+  }
+}
+@media (max-height: 384px) and (orientation: landscape) {
+  .fighter-mode-active.combat-immersive-surface[data-touch-controls="true"] .fighter-touch-controls:not([hidden]) { bottom: calc(var(--combat-bottom) + 48px); }
+  .fighter-mode-active[data-touch-controls="true"] .fighter-touch-controls > div { gap: 2px; }
+  .fighter-mode-active.combat-immersive-surface[data-touch-controls="true"] .fighter-touch-controls[data-opponent-control="p2"]:not([hidden]) { row-gap: 2px; }
+  .fighter-mode-active[data-touch-controls="true"] .duel-phase { height: 2px; }
+}
+
+.duel-identity { display: none; }
+@media (max-aspect-ratio: 4/5) and (max-width: 650px) and (min-height: 810px) {
+  .duel-identity {
+    display: grid;
+    gap: 2px;
+    padding: 4px 0 6px;
+    border-top: 1px solid #5f869c61;
+  }
+  .duel-identity span { color: var(--team); font-size: .95em; }
+  .duel-identity strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .duel-side[data-side="cpu"] .duel-identity { text-align: right; }
+  .fighter-mode-shell.fighter-mode-active.combat-immersive-surface[data-fighter-presenting="false"][data-touch-controls] .fighter-hud-lineups {
+    top: calc(var(--combat-shell-top) + var(--combat-top) + 139px);
+  }
+  .fighter-mode-shell.fighter-mode-active.combat-immersive-surface[data-fighter-presenting="false"][data-touch-controls]:has(.duel-assist) .fighter-hud-lineups {
+    top: calc(var(--combat-shell-top) + var(--combat-top) + 158px);
+  }
+}

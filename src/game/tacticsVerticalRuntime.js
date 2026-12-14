@@ -21,7 +21,7 @@ import { resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
 
 import { applyTacticsSupport } from './tacticsSupport.js';
 import { getTacticsForecast } from './tacticsForecast.js';
-import { drawTacticsGuard } from './tacticsGuard.js';
+import { drawTacticsGuard, getTacticsGuardStops, applyTacticsGuardStop, tryTacticsTankGuard } from './tacticsGuard.js';
 
 const rays = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 const living = unit => (unit?.currentHp ?? unit?.hp ?? 0) > 0;
@@ -293,13 +293,21 @@ export class TacticsVerticalRuntime {
       getMoveCost: surface => this.moveCost(surface, unit) };
   }
   reachable(unit, range) {
-    return reachableTerrainSurfaces(this.terrain, unit, range, this.pathOptions(unit));
+    // Long-range objective planning spans several turns. Only the current
+    // turn's movement may be interrupted by a guard.
+    const stopsMovement = Number.isFinite(range) && getTacticsGuardStops(this.engine, unit);
+    const options = this.pathOptions(unit);
+    if (stopsMovement) options.stopsMovement = stopsMovement;
+    const entries = reachableTerrainSurfaces(this.terrain, unit, range, options);
+    return stopsMovement ? entries.map(entry =>
+      applyTacticsGuardStop(entry, stopsMovement(entry), range)) : entries;
   }
-  move(unit, destination, onComplete = null) {
+  move(unit, destination, onComplete = null, plannedRoute = null) {
     if (this.engine.isTacticsControlled(unit)) return false;
     const start = this.surface(unit), target = this.surface(destination);
     if (!start || !target) return false;
-    const route = findTerrainPath(this.terrain, start.id, target.id, this.pathOptions(unit));
+    // Keep the validated path, including any detour around a guarded cell.
+    const route = plannedRoute || findTerrainPath(this.terrain, start.id, target.id, this.pathOptions(unit));
     if (!route) return false;
     faceGridUnitToward(unit, target);
     unit.sourceLuteCellWave17=sourceCellWave17(unit,{grid:true});
@@ -689,7 +697,7 @@ export class TacticsVerticalRuntime {
         e.actionPhase = 'action'; e.selectedAction = 'simple'; e.selectedActionExplicit = false;
         e.calculateAttackRange();
       };
-      this.move(unit, surface.id, onComplete);
+      this.move(unit, surface.id, onComplete, entry);
       e.playSfx('jump');
       return { handled: true, type: 'move', unit, ...cell(surface), cost: entry.cost, path: entry.path };
     }
@@ -809,13 +817,13 @@ export class TacticsVerticalRuntime {
         if (action === 'special') unit.tacticsPresentationTicks = 35;
         e.applyProfiledAttack(unit, shot.anchor, action, e.getActionBaseDamage(unit, action), null, side, commitment);
         if (action !== 'special') unit.specialCharge = Math.min(100, (unit.specialCharge || 0) + (phaselock && action === 'secondary' ? 25 : 15));
-      }
+      } else if (side === 'enemy' && action === 'enemy' && profile.effect === 'damage') tryTacticsTankGuard(e, unit);
       e.endActiveTurn();
     };
     e.actionPhase = 'moving';
     if (!best) { attack(); return; }
     e.movementSpent += best.cost;
-    this.move(unit, best.surfaceId, attack);
+    this.move(unit, best.surfaceId, attack, best);
   }
   objectiveContains(zone, unit) {
     // A move reserves its destination immediately. Objectives count arrival.
@@ -844,15 +852,15 @@ export class TacticsVerticalRuntime {
     const remaining = Math.max(0, e.movementBudget - e.movementSpent);
     const plans = this.reachable(unit, Infinity);
     const route = plans.find(plan => adjacent.has(plan.surfaceId));
-    const allowed = new Set(route?.path || []);
-    const destination = plans.findLast(plan => plan.cost <= remaining && allowed.has(plan.surfaceId));
+    const affordable = new Map(this.reachable(unit, remaining).map(entry => [entry.surfaceId, entry]));
+    const destination = route?.path.slice().reverse().map(id => affordable.get(id)).find(Boolean);
     if (!destination || destination.surfaceId === unit.surfaceId) {
       e.endActiveTurn();
       return;
     }
     e.actionPhase = 'moving';
     e.movementSpent += destination.cost;
-    this.move(unit, destination.surfaceId, () => e.endActiveTurn());
+    this.move(unit, destination.surfaceId, () => e.endActiveTurn(), destination);
   }
   advanceEscort() {
     const e = this.engine, escort = e.escortUnit;
@@ -874,6 +882,7 @@ export class TacticsVerticalRuntime {
     const forecast = overlay?.revision === this.revision && overlay.turn === e.turnSerial
       && overlay.phase === e.actionPhase && overlay.action === e.selectedAction ? overlay.forecast : null;
     const affected = new Set(forecast?.affected || []);
+    const front = new Set(forecast?.guardFront || []);
     const objectiveIds = new Set(e.getObjectiveFocusCells('hero').map(ref => this.surface(ref)?.id).filter(Boolean));
     const selected = movement.get(this.selectedSurfaceId);
     const previewPath = new Set(selected?.path || []);
@@ -917,12 +926,19 @@ export class TacticsVerticalRuntime {
         const paint = color => { e.tracePolygonPath(context, polygon); context.fillStyle = color; context.fill(); };
         if (objectiveIds.has(surface.id)) paint('rgba(255,216,86,0.18)');
         if (threatMap.has(surface.id)) paint('rgba(242,96,64,0.19)');
-        if (movement.has(surface.id)) paint('rgba(74,216,156,0.22)');
+        const route = movement.get(surface.id);
+        if (route) paint(route.haltedBy ? 'rgba(255,107,34,0.47)' : 'rgba(74,216,156,0.22)');
         const attack = attacks.get(surface.id);
         const support = ['guard','heal','revive','buff','cleanse'].includes(attack?.profile?.effect);
         if (attack?.guard) paint('rgba(61,220,255,0.28)');
         else if (attack) paint(support ? 'rgba(76,226,159,0.25)' : 'rgba(255,112,115,0.23)');
         const point = this.position(surface.x, surface.y, surface.id);
+        if (front.has(surface.id) || route?.haltedBy) {
+          e.tracePolygonPath(context, getSurfacePolygon(surface, this.project, 5));
+          context.strokeStyle = route?.haltedBy ? '#ffc072' : '#5effeb';
+          context.fillStyle = route?.haltedBy ? 'rgba(150,45,8,0.5)' : 'rgba(10,255,205,0.32)';
+          context.lineWidth = 2.5; context.fill(); context.stroke();
+        }
         if (attack?.guard) drawTacticsGuard(context, point, attack.guard.direction, e.cameraZoom);
         if (affected.has(surface.id)) {
           const friendly = ['guard','heal','revive','buff','cleanse'].includes(forecast.effect);
@@ -937,10 +953,10 @@ export class TacticsVerticalRuntime {
         }
         context.fillStyle = 'rgba(235,247,255,0.62)'; context.font = Math.max(8, Math.round(9 * e.cameraZoom)) + 'px monospace';
         context.fillText(String.fromCharCode(65 + surface.x) + (surface.y + 1), polygon[0].x + 4, polygon[0].y + 11);
-        const route = movement.get(surface.id);
         if (route?.cost) {
-          context.fillStyle = '#c1ffe0';
-          context.fillText(route.cost + ' PA', point.x - 12, point.y + (recoveryMarker ? 15 : 7));
+          context.fillStyle = route.haltedBy ? '#fff2c4' : '#c1ffe0';
+          if (route.haltedBy) context.font = 'bold ' + Math.max(10, Math.round(11 * e.cameraZoom)) + 'px monospace';
+          context.fillText(route.haltedBy ? 'STOP' : route.cost + ' PA', point.x - 12, point.y + (recoveryMarker ? 15 : 7));
         }
         if (previewPath.has(surface.id) && selected?.path.length > 1 && e.actionPhase === 'move') {
           context.save();

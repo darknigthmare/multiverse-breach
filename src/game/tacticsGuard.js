@@ -1,5 +1,86 @@
-import { getGridFacingBonus, getGridFacingVector } from './tacticalFacing.js';
+import { faceGridUnitToward, getGridFacingBonus, getGridFacingVector } from './tacticalFacing.js';
 import { getTacticsSupportProfile } from './tacticsSupport.js';
+import { getSurfacesAt, getTerrainUnitFootprint } from './tacticsTerrain.js';
+
+// Only the three neighbours strictly in front of the guard project control.
+// The preview and path finder both respect the actual floor under a bridge.
+export function getTacticsGuardFront(engine, unit, direction) {
+  const front = [];
+  const vertical = engine.verticalTerrain;
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      if (dx * direction.x + dy * direction.y <= 0) continue;
+      const x = unit.gridX + dx, y = unit.gridY + dy;
+      if (!engine.isInsideGrid(x, y)) continue;
+      const surface = vertical && getSurfacesAt(engine.terrain, x, y)
+        .find(s => s.walkable && Math.abs(s.z - unit.gridZ) <= 0.5);
+      if (vertical && (!surface || !vertical.lineOfSight(unit, surface.id, {}))) continue;
+      if (!vertical && engine.isBlockedTile(x, y)) continue;
+      if (engine.obstacles.some(o => o.hp > 0 && o.gridX === x && o.gridY === y
+        && (!vertical || o.surfaceId === surface.id))) continue;
+      front.push(surface?.id || `${x},${y}`);
+    }
+  }
+  return front;
+}
+
+// An actor may leave a zone at the start of a new turn. Only entering a
+// newly covered cell ends movement, including the edge of a large footprint.
+export function getTacticsGuardStops(engine, unit) {
+  const opponents = engine.heroes.includes(unit) ? engine.enemies
+    : engine.enemies.includes(unit) ? engine.heroes : [];
+  const fronts = new Map();
+  for (const guard of opponents) {
+    if (!guard.tacticsStance || !engine.isActiveCombatant(guard) || engine.isTacticsControlled(guard)) continue;
+    for (const id of getTacticsGuardFront(engine, guard, guard.tacticsStance.direction)) {
+      if (!fronts.has(id)) fronts.set(id, guard.name || guard.id);
+    }
+  }
+  if (!fronts.size) return null;
+  if (!engine.verticalTerrain) {
+    if (!unit.tacticsFootprint) return cell => fronts.get(`${cell.x},${cell.y}`);
+    const covered = [...fronts].map(([key, name]) => {
+      const [x, y] = key.split(',').map(Number);
+      return { x, y, name };
+    }).filter(({ x, y }) => !engine.unitOccupiesCell(unit, x, y));
+    return cell => {
+      const projected = { ...unit, gridX: cell.x, gridY: cell.y };
+      return covered.find(({ x, y }) => engine.unitOccupiesCell(projected, x, y))?.name;
+    };
+  }
+  const origins = new Set(getTerrainUnitFootprint(engine.terrain, unit, unit)?.map(s => s.id));
+  for (const id of origins) fronts.delete(id);
+  return cell => getTerrainUnitFootprint(engine.terrain, cell, unit)
+    ?.map(s => fronts.get(s.id)).find(Boolean);
+}
+
+export function applyTacticsGuardStop(cell, guardName, budget) {
+  return guardName ? { ...cell, haltedBy: guardName, lostMovement: budget - cell.cost, cost: budget } : cell;
+}
+
+// A tank with no legal attack can hold a nearby approach. Scripted encounters,
+// bosses and support actions keep their own turn rules and cooldowns.
+export function tryTacticsTankGuard(engine, unit) {
+  if (unit.isBoss || engine.sourceScene || unit.scarabCrew || engine.getEnemyTacticsRole(unit) !== 'tank'
+    || engine.isTacticsControlled(unit) || engine.sourceTacticsWave16.owns(unit, 'defense')
+    || getTacticsSupportProfile(unit, 'defense')) return false;
+  const reduce = Math.min(1, unit.defense ? unit.defense.reduce : 0.4);
+  if (!(reduce > 0)) return false;
+  const distance = hero => Math.abs(unit.gridX - hero.gridX) + Math.abs(unit.gridY - hero.gridY);
+  const closest = engine.heroes.filter(hero => engine.isActiveCombatant(hero) && distance(hero) <= 3
+    && Math.abs((hero.gridZ ?? 0) - (unit.gridZ ?? 0)) <= 0.5
+    && engine.hasLineOfSight(unit, hero, { requiresLineOfSight: true }))
+    .sort((a, b) => distance(a) - distance(b))[0];
+  if (!closest) return false;
+  faceGridUnitToward(unit, closest);
+  const direction = getGridFacingVector(unit);
+  if (!getTacticsGuardFront(engine, unit, direction).length) return false;
+  unit.tacticsStance = { direction, reduce };
+  unit.state = 'defense';
+  unit.stateTimer = 0;
+  engine.playSfx('shield');
+  return true;
+}
 
 // A guard points at a direction. The adjacent cell is never a recipient or
 // destination, so a wall or another unit there does not invalidate the order.

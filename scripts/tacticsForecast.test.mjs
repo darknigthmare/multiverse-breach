@@ -163,3 +163,137 @@ test('a lethal arrival is shown before confirmation and excludes immobilized thr
   for (let i = 0; i < 26; i++) e.update();
   assert.equal(actor.currentHp, 0);
 });
+
+for (const vertical of [false, true]) {
+  test('holding a passage stops a P2 move, preserves the attack and does not refund movement, vertical=' + vertical, () => {
+    const { e, actor, east } = setup(vertical);
+    place(e, actor, 4, 1);
+    place(e, e.heroes[1], 2, 4);
+    assert.equal(e.selectAction('defense'), true);
+    const choice = e.attackRange.find(c => c.x === 5 && c.y === 1);
+    assert.equal(e.handleCellClick(5, 1, choice.surfaceId).type, 'defense');
+    for (let i = 0; i < 40; i++) e.update();
+    assert.equal(e.activeUnit, east);
+    const stop = e.movementRange.find(c => c.x === 5 && c.y === 2);
+    assert.equal(stop.haltedBy, actor.name);
+    assert.equal(stop.cost, 2);
+    assert.equal(stop.lostMovement, 1);
+    assert.ok(!e.movementRange.some(c => c.x === 4 && c.y === 2));
+    assert.equal(e.handleCellClick(4, 2, vertical ? 'ground:4:2' : undefined).handled, false);
+    if (vertical) {
+      e.selectTerrainSurface(stop.surfaceId);
+      const preview = e.getTerrainViewState().forecast;
+      assert.equal(preview.haltedBy, actor.name);
+      assert.equal(preview.remainingMovement, 0);
+      assert.equal(preview.lostMovement, 1);
+    }
+    assert.equal(e.movementSpent, 0);
+    assert.equal(e.handleCellClick(5, 2, stop.surfaceId).type, 'move');
+    for (let i = 0; i < 30; i++) e.update();
+    assert.equal(e.actionPhase, 'action');
+    assert.equal(e.movementSpent, e.movementBudget);
+    assert.equal(e.cancelSelectedAction(), true);
+    assert.equal(e.movementRange.length, 1);
+    assert.equal(e.selectAction('simple'), true);
+    const hp = actor.currentHp;
+    assert.equal(e.handleCellClick(actor.gridX, actor.gridY, actor.surfaceId).handled, true);
+    assert.ok(actor.currentHp < hp);
+  });
+}
+
+test('all eight headings protect only the three forward cells on the same floor', () => {
+  const { e, actor, ally } = setup();
+  place(e, ally, 1, 0);
+  place(e, actor, 4, 1);
+  e.selectAction('defense');
+  const { guardChoices } = e.getTerrainViewState();
+  const headings = guardChoices.filter(c => !c.stay);
+  assert.equal(headings.length, 8);
+  for (const { id, direction } of headings) {
+    e.selectTerrainSurface(id);
+    const { guardFront } = e.getTerrainViewState().forecast;
+    assert.equal(guardFront.length, 3, id);
+    for (const guarded of guardFront) {
+      const s = e.terrain.byId.get(guarded);
+      assert.equal(s.z, actor.gridZ);
+      assert.ok((s.x - actor.gridX) * direction.x + (s.y - actor.gridY) * direction.y > 0);
+    }
+  }
+  assert.equal(actor.tacticsStance, undefined);
+  assert.equal(e.turnsElapsed, 0);
+});
+
+test('ground guards allow movement on the bridge, retreat, and routes around their front', () => {
+  const { e, actor, ally, east } = setup();
+  place(e, east, 6, 2);
+  east.tacticsStance = { direction: { x: -1, y: 0 }, reduce: 0.5 };
+  place(e, actor, 4, 3, 'bridge');
+  assert.equal(e.getReachableCells(actor, 2).find(c => c.surfaceId === 'bridge:5:3').cost, 1);
+  place(e, actor, 5, 2);
+  assert.equal(e.getReachableCells(actor, 2).find(c => c.surfaceId === 'ground:4:2').cost, 1);
+  assert.equal(e.getReachableCells(actor, 2).find(c => c.surfaceId === 'ground:5:2').cost, 0);
+  place(e, actor, 4, 2); place(e, ally, 1, 0); place(e, east, 6, 1);
+  e.movementBudget = 4;
+  e.calculateMovementRange();
+  const detour = e.movementRange.find(c => c.surfaceId === 'ground:6:2');
+  assert.equal(detour.cost, 4);
+  assert.ok(!detour.path.includes('ground:5:2'));
+  assert.equal(e.handleSurfaceClick('ground:6:2').handled, true);
+  assert.deepEqual(e.verticalTerrain.lastMove.path, detour.path);
+});
+
+test('revalidation ignores allied, defeated and immobilized guards without blocking strategic routes', () => {
+  const { e, actor, ally, east } = setup();
+  place(e, east, 6, 1);
+  const stance = { direction: { x: -1, y: 0 }, reduce: 0.5 };
+  east.tacticsStance = stance;
+  assert.ok(e.getReachableCells(actor, Infinity).some(c => c.surfaceId === 'ground:6:2' && c.cost === 2));
+  assert.equal(e.handleSurfaceClick('ground:6:2').handled, false, 'stale range cannot bypass a new guard');
+  east.tacticsControl = { kind: 'phaselock', remainingTurns: 1 };
+  assert.ok(e.getReachableCells(actor, 2).some(c => c.surfaceId === 'ground:6:2'));
+  delete east.tacticsControl;
+  east.currentHp = 0;
+  place(e, ally, 6, 1);
+  ally.tacticsStance = stance;
+  assert.equal(e.handleSurfaceClick('ground:6:2').handled, true);
+});
+
+for (const vertical of [false, true]) {
+  test('a wide unit stops as soon as its leading cell enters a guarded zone, vertical=' + vertical, () => {
+    const { e, actor, east } = setup(vertical);
+    place(e, actor, 3, 2);
+    actor.tacticsFootprint = { width: 2, height: 1 };
+    east.tacticsStance = { direction: { x: -1, y: 0 }, reduce: 0.4 };
+    const range = e.getReachableCells(actor, 2);
+    const entry = range.find(c => c.x === 4 && c.y === 2);
+    assert.equal(entry.haltedBy, east.name);
+    assert.equal(entry.lostMovement, 1);
+    assert.equal(range.find(c => c.x === 3 && c.y === 2).cost, 0);
+  });
+
+  test('a nearby tank holds the approach when it has no attack, vertical=' + vertical, () => {
+    const { e, actor, east } = setup(vertical);
+    e.opponentControl = 'ai';
+    east.def = 12;
+    east.simple = { name: 'Ram', type: 'melee', dmg: 1, tactics: { delivery: 'melee', shape: 'single', range: 1 } };
+    e.startTurn();
+    e.movementBudget = 0;
+    for (let i = 0; i < 130; i++) e.update();
+    assert.equal(e.activeUnit, actor);
+    assert.deepEqual(east.tacticsStance, { direction: { x: -1, y: 0 }, reduce: 0.4 });
+    assert.equal(e.movementRange.find(c => c.x === 5 && c.y === 2).haltedBy, east.name);
+    assert.equal(actor.currentHp, actor.maxHp);
+  });
+  test('tank prioritizes a legal attack over holding the approach, vertical=' + vertical, () => {
+    const { e, actor, east } = setup(vertical);
+    e.opponentControl = 'ai';
+    east.def = 12;
+    place(e, east, 5, 2);
+    e.startTurn();
+    e.movementBudget = 0;
+    for (let i = 0; i < 130; i++) e.update();
+    assert.equal(e.activeUnit, actor);
+    assert.equal(east.tacticsStance, undefined);
+    assert.ok(actor.currentHp < actor.maxHp);
+  });
+}

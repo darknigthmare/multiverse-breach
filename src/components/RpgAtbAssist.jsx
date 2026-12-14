@@ -1,23 +1,37 @@
 import React from 'react';
 import './RpgAtbAssist.css';
 
-export function RpgEnemyIntent({ intent, lang, speed }) {
+export function RpgEnemyIntent({ intent, lang, speed, onCover, locked }) {
   if (!intent) return null;
   const fr = lang === 'fr';
   const labels = intent.targets.map(target => target.name).join(', ');
+  const ability = fr && intent.abilityName === 'Attack' ? 'Attaque' : intent.abilityName;
   const danger = intent.atb >= 80;
   const seconds = (Math.ceil(intent.ticks / (6 * speed)) / 10).toFixed(1);
+  const { cover } = intent;
+  const tip = cover && (fr
+    ? `${cover.guardName} dépense ${cover.cost} ATB pour protéger ${labels} du premier impact de cette attaque. Réduction de 40 %, ou 65 % dès 80 ATB adverses. Même univers +10 %.`
+    : `${cover.guardName} spends ${cover.cost} ATB to protect ${labels} from this attack’s first hit. Reduces damage by 40%, or 65% at 80 enemy ATB. Shared world +10%.`);
   return (
+    <div className="rpg-forecast">
     <div className="rpg-intent" data-urgent={danger} aria-label={fr ? 'Action adverse prévue' : 'Predicted enemy action'}>
       <div>
         <strong><span>{fr ? 'Prévision' : 'Forecast'} · </span>{intent.actorName}</strong>
         <b>{intent.atb}% ATB · ≈ {fr ? seconds.replace('.', ',') : seconds} s</b>
       </div>
       <i aria-hidden="true"><span style={{ width: intent.atb + '%' }} /></i>
-      <div title={intent.abilityName + ' → ' + labels}>
-        <span>{intent.abilityName}</span>
+      <div title={ability + ' → ' + labels}>
+        <span>{ability}</span>
         <span className="rpg-intent-target">→ {labels}</span>
       </div>
+    </div>
+    {cover && onCover && <button type="button" className="rpg-interpose" title={tip} aria-label={cover.active
+      ? (fr ? 'Protection active' : 'Cover active') : tip} data-precise={cover.precise}
+      disabled={locked || cover.active} aria-pressed={cover.active} onClick={() => onCover(cover)}>
+      <span>{cover.active ? '✓ ' : '◇ '}{cover.guardName.split(' ')[0]}</span>
+      <strong>{cover.active ? (fr ? 'Garde' : 'Guard') : (fr ? 'Couvrir' : 'Cover')} −{cover.percent}%</strong>
+      <span>{cover.active ? (fr ? 'En place' : 'In place') : `−${cover.cost} ATB`}</span>
+    </button>}
     </div>
   );
 }

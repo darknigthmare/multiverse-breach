@@ -113,6 +113,9 @@ const getTouchMeleeSnapshot = heldSlots => {
   actions[MELEE_ACTIONS.special] = held.has('special');
   actions[MELEE_ACTIONS.shield] = held.has('shield');
   actions[MELEE_ACTIONS.taunt] = held.has('taunt');
+  actions[MELEE_ACTIONS.climb] = held.has('climb');
+  actions[MELEE_ACTIONS.drop] = held.has('drop');
+  actions[MELEE_ACTIONS.ledgeAttack] = held.has('ledgeAttack');
   return { horizontal, vertical, actions };
 };
 
@@ -211,6 +214,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const meleePressedCodesRef = useRef(new Set());
   const meleePreviousInputRef = useRef({ player: null, cpu: null });
   const meleeTouchHeldRef = useRef({
+    pendingPresses: new Map(),
     player: createSceneInputs(MELEE_TOUCH_SLOTS),
     cpu: createSceneInputs(MELEE_TOUCH_SLOTS)
   });
@@ -320,14 +324,20 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
   const handleMeleeTouchAction = (slot, phase, source) => {
     const held = meleeTouchHeldRef.current.player;
+    const pending = meleeTouchHeldRef.current.pendingPresses;
     // Keep legacy action-only callers while separating every physical owner.
     const owner = `${slot}:${typeof source === 'string' && source ? source : 'legacy'}`;
-    if (phase === 'down') held.hold(owner, slot);
-    else if (held.release(owner) && phase === 'cancel' && slot === 'chargedAttack'
-      && !held.snapshot().chargedAttack) {
+    if (phase === 'down') {
+      // A tap can begin and end between simulation steps. Preserve a single
+      // press for one-shot actions without latching movement, guard or charge.
+      if (held.hold(owner, slot) && ['jump', 'attackLight', 'special', 'taunt', 'climb', 'drop', 'ledgeAttack'].includes(slot)) {
+        pending.set(owner, slot);
+      }
+    } else if (held.release(owner) && phase === 'cancel') {
+      pending.delete(owner);
       // Only cancelling the final touch owner terminates its charge source.
       // A stale lost-capture callback must not cancel a later independent hold.
-      meleeTouchCancelVersionRef.current.player++;
+      if (slot === 'chargedAttack' && !held.snapshot().chargedAttack) meleeTouchCancelVersionRef.current.player++;
     }
   };
 
@@ -339,6 +349,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     meleePreviousInputRef.current = { player: null, cpu: null };
     meleeTouchHeldRef.current.player.clear();
     meleeTouchHeldRef.current.cpu.clear();
+    meleeTouchHeldRef.current.pendingPresses.clear();
     meleeTouchCancelVersionRef.current = { player: 0, cpu: 0 };
     meleeGamepadInputRef.current.player.reset();
     meleeGamepadInputRef.current.cpu.reset();
@@ -1470,7 +1481,13 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       const keyboard = readKeyboardMeleeInput(meleePressedCodesRef.current, map);
       const gamepads = readBrowserGamepads();
       const gamepad = meleeGamepadInputRef.current[side].read(gamepads?.[side === 'cpu' ? 1 : 0]);
-      const touch = getTouchMeleeSnapshot(new Set(Object.keys(meleeTouchHeldRef.current[side].snapshot())));
+      const slots = new Set(Object.keys(meleeTouchHeldRef.current[side].snapshot()));
+      const pending = side === 'player' && meleeTouchHeldRef.current.pendingPresses;
+      if (pending?.size) {
+        for (const slot of pending.values()) slots.add(slot);
+        pending.clear();
+      }
+      const touch = getTouchMeleeSnapshot(slots);
       return {
         ...mergeMeleeInputSnapshots(keyboard, gamepad.snapshot, touch),
         gamepad,
@@ -2438,7 +2455,12 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           </span>
           <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stage.name}</h1>
           <p hidden={Boolean(summonCaption || rpgEnemyIntent)}>{battleObjective}</p>
-          {rpgEnemyIntent && <RpgEnemyIntent intent={rpgEnemyIntent} lang={lang} speed={speedMultiplier} />}
+          {rpgEnemyIntent && <RpgEnemyIntent intent={rpgEnemyIntent} lang={lang} speed={speedMultiplier}
+            locked={sessionPaused || !!rpgTargeting || preMatchLocked || !!activeDrawer || combatBooting}
+            onCover={cover => {
+              const engine = engineRef.current;
+              if (engine?.cover && !sessionPausedRef.current && engine.cover.protect(engine, cover)) setTeamState([...engine.heroes]);
+            }} />}
           {stage.mode === 'RPG' && <div className="combat-rpg-caption" role="status" aria-atomic="true" lang={lang}>
             {summonCaption && <>
               <strong>{summonCaption.kind === 'reinforcement'
@@ -2780,8 +2802,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
       {!battleCompleted && <div className="combat-hud-dock">
         {stage.mode === 'Tactics' && tacticsTerrainState?.vertical && (
-          <details open className="combat-terrain-overlay">
-            <summary style={{ cursor: 'pointer', minHeight: 44, padding: '8px 0', boxSizing: 'border-box' }}>{lang === 'fr' ? 'TERRAIN · HAUTEURS' : 'TERRAIN · HEIGHTS'}</summary>
+          <div className="combat-terrain-overlay tactics-terrain-dock">
             <TacticsTerrainPanel
               terrain={tacticsTerrainState}
               lang={lang}
@@ -2824,20 +2845,27 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 setTacticsTerrainState(engine?.getTerrainViewState?.() || null);
               }}
             />
-          </details>
+          </div>
         )}
         <div className="combat-squad-strip" role="group" aria-label={lang === 'fr' ? 'Escouade active' : 'Active squad'}>
           {teamState.map((hero, index) => {
             const dead = !stage.nonCombatTrial && hero.currentHp <= 0;
             const selected = hero.id === activeHeroId;
             const maximum = hero.maxHp || hero.stats.hp;
+            const underThreat = rpgEnemyIntent?.effect === 'damage' && rpgEnemyIntent.targets.some(target => target.id === rpgUnitId(hero));
             return <button type="button" key={hero.id} className={selected ? 'is-selected' : ''}
+              data-threat={underThreat ? (rpgEnemyIntent.cover?.active ? 'guarded' : 'target') : undefined}
+              data-ready={stage.mode === 'RPG' && !dead && hero.atb >= 100 && !hero.actionPending ? 'true' : undefined}
               aria-pressed={selected} onClick={() => swapActiveHero(hero.id)}
               disabled={sessionPaused || rpgSceneActive || preMatchLocked || (rpgTargeting ? !rpgTargeting.eligibleTargets.some(target => target.id === rpgUnitId(hero)) : dead)}
               title={`${hero.name}${typeof hero.atb === 'number' ? ` / ATB ${Math.round(hero.atb)}%` : ''}`}>
-              <kbd>{stage.mode === 'Smash' ? index + 1 : selected ? '◆' : '◇'}</kbd><span><strong>{hero.name}</strong>
+              <kbd>{stage.mode === 'Smash' ? index + 1 : underThreat ? (rpgEnemyIntent.cover?.active ? '◇' : '!') : selected ? '◆' : '◇'}</kbd><span><strong>{hero.name}</strong>
                 <small>{stage.nonCombatTrial ? (lang === 'fr' ? 'ACTIF' : 'ACTIVE') : dead ? 'KO' : `${Math.max(0, Math.round(hero.currentHp))}/${maximum} HP`}
                   {hero.battleItemShield > 0 ? ` +${hero.battleItemShield} PROT` : ''}</small>
+                {stage.mode === 'RPG' && !dead && <span className="rpg-turn-meter">
+                  {underThreat ? (rpgEnemyIntent.cover?.active ? (lang === 'fr' ? 'Garde' : 'Guard') : (lang === 'fr' ? 'Cible' : 'Target'))
+                    : hero.atb >= 100 && !hero.actionPending ? (lang === 'fr' ? 'Prêt' : 'Ready') : 'ATB'}
+                  <b>{Math.floor(hero.atb || 0)}%</b></span>}
                 {!stage.nonCombatTrial && <i className="combat-hp-track"><b style={{ width: `${Math.max(0, Math.min(100, hero.currentHp / maximum * 100))}%` }} /></i>}
                 {typeof hero.atb === 'number' && <i className="combat-atb-track" aria-label={`ATB ${Math.round(hero.atb)}%`}><b style={{ width: `${Math.max(0, Math.min(100, hero.atb))}%` }} /></i>}
               </span>
@@ -2857,6 +2885,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         </div>}
         {stage.mode === 'Smash' && <div className="combat-melee-status">
           <MeleeControlsPanel lang={lang} presentation="hud" trial={Boolean(stage.nonCombatTrial)} maps={meleeInputMaps}
+            team={teamState} touchMode={showTouchControls}
             runtimeActor={teamState.find(hero => hero.id === activeHeroId) || teamState[0]}
             superProfile={engineRef.current?.getMeleeSuper?.(teamState.find(hero => hero.id === activeHeroId) || teamState[0])} />
           <div className="combat-quick-specials">
@@ -2870,6 +2899,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       </div>}
       {!battleCompleted && rpgTargeting && <div className="combat-targeting-overlay">{targetingPanel}</div>}
       {stage.mode === 'Smash' && !battleCompleted && <MeleeControlsPanel lang={lang} presentation="touch"
+        runtimeActor={teamState.find(hero => hero.id === activeHeroId) || teamState[0]}
         trial={Boolean(stage.nonCombatTrial)} maps={meleeInputMaps} onTouchAction={handleMeleeTouchAction}
         disabled={sessionPaused || preMatchLocked} />}
 

@@ -33,7 +33,12 @@ import {
   createFighterRhythm, clearFighterGuard, closeFighterOpening, advanceFighterRhythm,
   sampleFighterGuard, perfectFighterGuard, isFighterStrike, commitFighterRiposte, advanceFighterRiposte, fighterRhythmStatus
 } from './fighterRhythm.js';
-import { drawFighterRhythm } from './fighterRhythmHud.js';
+import {
+  advanceFighterChain, breakFighterChain, commitFighterChain, confirmFighterChain, drawFighterTechnique,
+  fighterBranches, fighterTechniqueCost, nexusTechniqueSpec, tickFighterChain
+} from './fighterChain.js';
+import { drawFighterRhythm, drawFighterShield } from './fighterRhythmHud.js';
+import { fighterMirelleSprite } from './fighterMirelleAtlas.js';
 import { getNexusActorDesign } from './nexusActorDesigns.js';
 import { resolveMeleeSuper, resolveCombatAbility, resolveCombatPresentation } from './combatIdentity.js';
 import { samplePresentationScript, sampleCatastropheMotion, getCatastropheBeamGeometry } from './combat/presentationCatalog.js';
@@ -167,6 +172,8 @@ const createFighter = (hero, side, index, width, groundY, remainingShot) => {
     action: null,
     comboStep: 0,
     comboWindow: 0,
+    chain: null,
+    chainSource: null,
     lastHitAt: -10,
     koDelay: 0,
     superBuffSeconds: 0,
@@ -317,6 +324,7 @@ export class EngineFighter {
     const fighter = this.getActive(side);
     if (fighter) {
       clearFighterGuard(fighter);
+      if (fighter.chain) fighter.chain.queued = null;
       fighter.guarding = false;
       fighter.crouching = false;
       if (fighter.state === 'defense' && !fighter.action && live(fighter)
@@ -346,6 +354,7 @@ export class EngineFighter {
     this.fighterMelee.dispose();
     Object.values(this.teams).forEach(team => team.fighters.forEach(fighter => {
       fighter.action = null;
+      breakFighterChain(fighter);
       fighter.guarding = false;
       fighter.crouching = false;
     }));
@@ -372,7 +381,9 @@ export class EngineFighter {
   invalidateFighterLife(actor) {
     clearFighterGuard(actor);
     closeFighterOpening(actor);
+    breakFighterChain(actor);
     const opponent = this.getOpponent(actor.side);
+    if (opponent?.chainSource?.target === actor.runtimeId) breakFighterChain(opponent);
     if (opponent?.rhythm.rival === actor.runtimeId) closeFighterOpening(opponent);
     clearSourceMechanicsWave17([actor], 'knockout');
     this.fighterHealing.onKnockout(actor);
@@ -422,6 +433,12 @@ export class EngineFighter {
     if (action === 'tag') return this.requestTag(resolvedSide, index);
     if (action === 'jump') return this.tryJump(this.getActive(resolvedSide));
     const fighter = this.getActive(resolvedSide);
+    if (this.hitStop > 0 && fighter?.chain && !this.paused && !this.finished && !this.disposed) {
+      const choices = fighterBranches(fighter, this.sourceOpponentWave16(fighter));
+      if (fighter.chain.queued || choices?.[action] !== true) return false;
+      fighter.chain.queued = action;
+      return true;
+    }
     // Allow the first response during the short parry freeze. The usual
     // dispatcher still validates the move on the next active simulation tick.
     if (this.hitStop > 0 && fighter?.rhythm.opening > 0 && !this.paused && !this.finished
@@ -618,6 +635,7 @@ export class EngineFighter {
   tryJump(fighter) {
     if (fighter?.sourceControlWave16?.inputProxy || !this.canAct(fighter) || fighter.y < this.groundY - 2) return false;
     closeFighterOpening(fighter);
+    breakFighterChain(fighter);
     fighter.guarding = false;
     fighter.vy = -470;
     fighter.state = 'run';
@@ -625,7 +643,7 @@ export class EngineFighter {
     return true;
   }
 
-  canAct(fighter) {
+  canAct(fighter, followThrough = false) {
     if(isSourceKittenWave17(fighter))return false;
     return Boolean(
       this.isRosterFighter(fighter) && live(fighter) && positioned(fighter)
@@ -634,7 +652,7 @@ export class EngineFighter {
       && !isSourceImmobilizedWave16(fighter)
       && !(fighter.sourceProtectionWave16?.active && fighter.sourceProtectionWave16.kind === 'yukikaze')
       && !fighter.sourcePossessionBodyWave16
-      && !fighter.action
+      && (!fighter.action || (followThrough && fighter.action.resolved && fighter.action.chainSource === fighter.chainSource))
       && fighter.hitstun <= 0
       && fighter.guardBreak <= 0
       && !this.finished && !this.disposed && !this.paused
@@ -673,7 +691,10 @@ export class EngineFighter {
     const possessed = getPossessedBodyWave16(source, actors);
     if (possessed && type === 'super') return releaseSourcePossessionWave16(source, actors);
     const fighter = this.sourceIntentActorWave16(side);
-    if (!this.canAct(fighter)) return false;
+    const rival = fighter && this.sourceOpponentWave16(fighter);
+    const branches = fighter?.chain && fighter === source && !possessed && fighterBranches(fighter, rival);
+    const follow = branches?.[type] === true ? branches.count : 0;
+    if (!this.canAct(fighter, !!follow)) return false;
 
     const specs = {
       light: { ...BASIC_STRIKES.light },
@@ -709,6 +730,7 @@ export class EngineFighter {
       knockback: 105, delivery: 'projectile', effect: 'damage', authoredAbility: true, meterCost: 0,
       sourceSligRifle: true, identity: { ...rifle, sourceAbility: rifle, universe: 'Oddworld', effect: 'damage', delivery: 'projectile' } }
       : this.getAuthoredActionSpec(fighter, type, Object.hasOwn(specs, type) ? specs[type] : null) || (Object.hasOwn(specs, type) ? specs[type] : null);
+    if (follow && spec?.nexusTechnique) spec.meterCost = fighterTechniqueCost(fighter);
     if (!spec || fighter.meter < (spec.meterCost || 0) || (spec.cooldownSlot && fighter.abilityCooldowns[spec.cooldownSlot] > 0)
       || (spec.reservedShot && !(fighter.sourceAmmoRemaining > 0))) return false;
     if (!canBeginSourceProtectionWave16(fighter, spec.identity)) return false;
@@ -726,7 +748,8 @@ export class EngineFighter {
     faceOpponent(fighter, this.sourceOpponentWave16(fighter));
 
     if (type === 'light' && (!spec.effect || spec.effect === 'damage')) {
-      fighter.comboStep = fighter.comboWindow > 0 ? (fighter.comboStep % 3) + 1 : 1;
+      // Named kits with their own cadence keep their existing scheduler.
+      fighter.comboStep = fighter.chainEnabled ? follow + 1 : fighter.comboWindow > 0 ? (fighter.comboStep % 3) + 1 : 1;
       fighter.comboWindow = 0.68;
       spec.base += (fighter.comboStep - 1) * 2.2;
       spec.knockback += (fighter.comboStep - 1) * 28;
@@ -755,7 +778,11 @@ export class EngineFighter {
           maxDistance: Math.min(80, Math.max(0, Math.abs(target.x - fighter.x) - 58)) };
       }
     }
-    commitFighterRiposte(fighter, this.sourceOpponentWave16(fighter), fighter.action);
+    if (spec.nexusTechnique && spec.delivery === 'area' && rival) {
+      fighter.action.zoneX = fighter.x + clamp(rival.x - fighter.x, -spec.range, spec.range);
+    }
+    commitFighterChain(fighter, rival, follow);
+    commitFighterRiposte(fighter, rival, fighter.action);
     if (type === 'super' && ['lunafreya_ff15', 'rebecca_chambers'].includes(spec.identity?.sourceHeroId)) {
       const allies = this.getSupportSuperTargets(fighter, fighter.action);
       const target = [...allies].sort((a, b) => a.currentHp / a.maxHp - b.currentHp / b.maxHp)[0];
@@ -771,7 +798,7 @@ export class EngineFighter {
     if (!spec.reservedShot && spec.canonSourceFeedback?.kind !== 'cameraFlash') {
       this.playSfx(spec.canonSourceFeedback?.sfx || (spec.effect && spec.effect !== 'damage' ? 'signal' : type === 'light' ? 'slash' : type === 'heavy' ? 'hit' : 'special'));
     }
-    if (spec.authoredAbility || spec.canonSourceAbility || spec.nexusPrimary) {
+    if (spec.authoredAbility || spec.canonSourceAbility || spec.nexusPrimary || spec.nexusTechnique) {
       this.announcement = spec.identity.name;
       this.announcementTimer = 0.8;
     }
@@ -788,8 +815,13 @@ export class EngineFighter {
       for (const fighter of team.fighters) {
         // Show only native damaging commands. A buff, a limited charge or
         // a scripted sequence keeps its own rules, including after a parry.
+        fighter.chainEnabled = true;
+        const technique = fighter.nexusDuel && resolveCombatAbility(fighter, 'secondary');
+        fighter.technique = technique && technique.sourceHeroId === fighter.id && !technique.provenance.identityAuthored
+          && Number.isFinite(technique.sourceAbility.cd) ? technique : null;
         for (const [type, basic] of Object.entries(BASIC_STRIKES)) {
           const spec = this.getAuthoredActionSpec(fighter, type, basic) || basic;
+          if (spec.authoredAbility || spec.canonSourceAbility) fighter.chainEnabled = false;
           fighter.rhythm[type] = isFighterStrike({ ...spec, type }) && !getSourceHitSequenceWave16(spec.identity);
         }
       }
@@ -800,6 +832,7 @@ export class EngineFighter {
     const jadeHeavy=(fighter.sourceHeroId||fighter.sourceId||fighter.id)==='beyond_good_evil_jade'&&fighter.universe==='Beyond Good & Evil'&&type==='heavy';
     const slot = jadeHeavy?'simple':type === 'light' ? 'simple' : type === 'heavy' || type === 'special' ? 'secondary' : type === 'defense' ? 'defense' : null;
     if (!slot) return null;
+    if (type === 'special' && fighter.technique) return nexusTechniqueSpec(fighter.technique, fallback);
     const identity = resolveCombatAbility(fighter, slot);
     const sourceId = fighter.sourceHeroId || fighter.sourceId || fighter.id;
     const iconic = resolveHistoricalIconicP0FighterAction(fighter, identity);
@@ -866,6 +899,7 @@ export class EngineFighter {
       return false;
     }
     fighter.guarding = Boolean(canGuard);
+    if (fighter.guarding && fighter.chainSource) breakFighterChain(fighter);
     return fighter.guarding;
   }
 
@@ -933,6 +967,8 @@ export class EngineFighter {
     this.fighterMelee.onDeparture(active);
     this.clearSideInput(side);
     closeFighterOpening(active);
+    breakFighterChain(active);
+    if (opponent) breakFighterChain(opponent);
     if (opponent?.rhythm.rival === active.runtimeId) closeFighterOpening(opponent);
     active.action = null;
     active.guarding = false;
@@ -1078,6 +1114,9 @@ export class EngineFighter {
         }
         fighter.hitstun = Math.max(0, fighter.hitstun - dt);
         advanceFighterRhythm(fighter, dt);
+        tickFighterChain(fighter, dt);
+        if (fighter.chainSource && (isCombatControlled(fighter) || isSourceImmobilizedWave16(fighter)
+          || fighter.sourceControlWave16?.inputProxy || fighter.sourcePossessionBodyWave16)) breakFighterChain(fighter);
         fighter.guardBreak = Math.max(0, fighter.guardBreak - dt);
         fighter.invulnerable = Math.max(0, fighter.invulnerable - dt);
         fighter.comboWindow = Math.max(0, fighter.comboWindow - dt);
@@ -1120,6 +1159,11 @@ export class EngineFighter {
     if (fighter && fighter !== original && original?.currentHp > 0) this.applyPhysics(original, dt);
     const input = this.inputs[side] || {};
     if (!fighter || fighter.currentHp <= 0) return;
+    if (original.chain?.queued) {
+      const queued = original.chain.queued;
+      original.chain.queued = null;
+      if (original === fighter && fighterBranches(fighter, target)?.[queued] === true) this.tryAction(side, queued);
+    }
     if (original.rhythm.queued) {
       const queued = original.rhythm.queued;
       original.rhythm.queued = null;
@@ -1164,6 +1208,17 @@ export class EngineFighter {
     this.updateGuarding('cpu', this.aiGuardTimer > 0, fighter.y >= this.groundY - 2);
     fighter.crouching = false;
 
+    if (fighter.chain && original === fighter && this.aiThink <= 0 && this.difficulty.aggression > 0) {
+      const route = fighterBranches(fighter, target);
+      if (route && Math.random() < this.difficulty.aggression) {
+        const finisher = route.special && (fighter.technique.effect !== 'heal' || fighter.currentHp < fighter.maxHp * 0.85);
+        const next = route.count < 2 ? 'light' : finisher ? 'special' : route.heavy ? 'heavy' : 'light';
+        if (this.tryAction('cpu', next)) {
+          this.aiThink = this.difficulty.reaction;
+          return;
+        }
+      }
+    }
     if (fighter.rhythm.opening > 0 && this.canAct(fighter) && this.aiThink <= 0
       && (distance <= 98 || fighter.ranged)) {
       const strike = target.guarding && fighter.rhythm.heavy || !fighter.rhythm.light ? 'heavy' : 'light';
@@ -1243,6 +1298,7 @@ export class EngineFighter {
       if (fighter.action.meleeSignature && this.hitStop > 0) return;
       fighter.action.elapsed += dt;
       const action = fighter.action;
+      if (action.follow) advanceFighterChain(fighter, target, this.width);
       if (action.riposte) advanceFighterRiposte(fighter, target, action, this.width);
       const approach = action.sourceBladeApproachWave16;
       if (approach && action.elapsed < action.hitAt && !approach.cancelled) {
@@ -1337,7 +1393,12 @@ export class EngineFighter {
       this.playSfx(action.canonSourceFeedback.sfx);
       return attempted;
     }
-    if ((action.authoredAbility || action.canonSourceAbility || action.nexusPrimary || action.type === 'super') ? action.delivery === 'projectile' : action.type === 'special' && fighter.ranged)
+    if (action.nexusTechnique && action.zoneX != null) {
+      this.spawnBurst(action.zoneX, this.groundY - 27, action.color, 16);
+      if (!target || Math.abs(target.x - action.zoneX) > action.areaRadius || target.y < this.groundY - 48) return false;
+      return this.applyHit(fighter, target, action, false, action.facing);
+    }
+    if ((action.authoredAbility || action.canonSourceAbility || action.nexusPrimary || action.nexusTechnique || action.type === 'super') ? action.delivery === 'projectile' : action.type === 'special' && fighter.ranged)
       return this.spawnProjectile(fighter, action);
     if ((action.authoredAbility || action.canonSourceAbility || action.type === 'super') && action.delivery === 'radial') {
       const radius = Math.min(action.range, action.areaRadius || action.range);
@@ -1432,7 +1493,7 @@ export class EngineFighter {
     const starfireLaunch = getStarfireFighterLaunch(fighter, action, origin, 142);
     const originDistance = (origin.x - fighter.x) * direction;
     let vx = direction * 520, vy = 0;
-    const bounded = action.type === 'super' || action.authoredAbility || action.canonSourceAbility || action.nexusPrimary;
+    const bounded = action.type === 'super' || action.authoredAbility || action.canonSourceAbility || action.nexusPrimary || action.nexusTechnique;
     let life = bounded ? Math.max(0, action.range - originDistance) / 520 : 1.25;
     const aimedVortessence = visual?.family === 'native-wave15' && visual.heroId === 'vortigaunt_ally'
       && visual.kind === 'vortessence-hands' && nativeMuzzle && target?.currentHp > 0
@@ -1608,6 +1669,7 @@ export class EngineFighter {
     if (blocked && !itemShield && this.canAct(target) && attacker === this.getActive(attacker.side)
       && target.y >= this.groundY - 2 && !target.sourceControlWave16?.inputProxy
       && perfectFighterGuard(target, attacker, action, projectile)) {
+      breakFighterChain(attacker);
       this.stats[target.side].parries++;
       this.hitStop = 0.075;
       this.playSfx('shield');
@@ -1618,6 +1680,7 @@ export class EngineFighter {
     }
     const riposte = action.riposte?.target === target.runtimeId && attacker === this.getActive(attacker.side)
       ? action.riposte : null;
+    breakFighterChain(target);
     if (blocked) {
       target.guard = Math.max(0, target.guard - guardDamage - (riposte?.pressure || 0));
       target.vx = hitDirection * knockback * 0.26;
@@ -1661,6 +1724,10 @@ export class EngineFighter {
     // Only HP actually removed feeds score, meters and post-match rewards.
     damage = Math.min(target.currentHp, Math.round(damage * 10) / 10);
     target.currentHp = Math.max(0, target.currentHp - damage);
+    if (!blocked && damage > 0 && attacker === this.getActive(attacker.side)
+      && target === this.sourceOpponentWave16(attacker) && attacker.y >= this.groundY - 2) {
+      confirmFighterChain(attacker, target, action);
+    }
     if (riposte && damage > 0) {
       this.stats[sourceAttackSideWave16].ripostes++;
       this.spawnBurst(target.x, target.y - 70, '#f6d56e', 10);
@@ -1814,6 +1881,7 @@ export class EngineFighter {
       fighter.combatControl = null;
       clearFighterGuard(fighter);
       closeFighterOpening(fighter);
+      breakFighterChain(fighter);
       fighter.vx = 0;
       fighter.vy = 0;
       fighter.guarding = false;
@@ -2001,8 +2069,17 @@ export class EngineFighter {
     const presentation = this.getCurrentPresentation();
     const serializeTeam = side => {
       const team = this.getTeam(side);
+      const actor = this.getActive(side);
       return {
         activeIndex: team.activeIndex,
+        chainEnabled: actor.chainEnabled,
+        chain: actor.chain && fighterBranches(actor, this.sourceOpponentWave16(actor)),
+        combo: this.stats[side].currentCombo,
+        technique: actor.technique ? {
+          name: actor.technique.name, effect: actor.technique.effect, delivery: actor.technique.delivery,
+          cost: fighterTechniqueCost(actor), cooldown: actor.technique.sourceAbility.cd,
+          remaining: actor.abilityCooldowns.secondary
+        } : null,
         rhythm: fighterRhythmStatus(this.getActive(side)),
         tagCooldown: team.tagCooldown,
         commandReady: this.canAct(this.getActive(side)),
@@ -2140,7 +2217,7 @@ export class EngineFighter {
     return clamp(presentation.duration - presentation.remaining, 0, duration);
   }
 
-  draw(ctx, animTime, { reducedMotion = false, canvasCaptions = true } = {}) {
+  draw(ctx, animTime, { reducedMotion = false, canvasCaptions = true, externalHud = false } = {}) {
     this.drawArena(ctx, animTime);
     if (this.getCurrentPresentation()) {
       this.drawHud(ctx);
@@ -2162,11 +2239,12 @@ export class EngineFighter {
       ctx.save();
       if (fighter.invulnerable > 0 && Math.floor(this.elapsed * 20) % 2 === 0) ctx.globalAlpha = 0.45;
       const catastrophe = this.getCatastropheSuperVisual(fighter);
-      const sprite = catastrophe ? { ...fighter, presentationPhase: 'super', presentationProgress: catastrophe.actionProgress } : fighter;
+      const sprite = catastrophe ? { ...fighter, presentationPhase: 'super', presentationProgress: catastrophe.actionProgress } : fighterMirelleSprite(fighter);
       if (!drawStarfireFighterCast(ctx, sprite, 142, reducedMotion)) {
         drawPixelSprite(ctx, catastrophe?.x ?? fighter.x, catastrophe?.feetY ?? fighter.y, sprite, animTime, catastrophe ? (fighter.action.facing ?? fighter.facing) : fighter.facing, 142, 'melee');
       }
       ctx.restore();
+      drawFighterTechnique(ctx, fighter, this.groundY);
       drawCombatControl(ctx, fighter, 142);
       drawSourceCombatStatusWave16(ctx, fighter, 142);
     });
@@ -2180,7 +2258,9 @@ export class EngineFighter {
     }
     if (this.assistEvent) this.drawAssistEffect(ctx);
     if (this.koEffectEvent) this.drawKoEffect(ctx);
-    this.drawHud(ctx);
+    if (externalHud) {
+      for (const actor of [player, cpu]) if (actor?.guarding) drawFighterShield(ctx, actor);
+    } else this.drawHud(ctx);
     if (this.introPoseTimer > 0) this.drawIntroPoses(ctx);
     if (this.announcementTimer > 0) this.drawAnnouncement(ctx);
     if (this.victoryPoseEvent && this.presentation?.phase === 'victory') this.drawVictoryPose(ctx);

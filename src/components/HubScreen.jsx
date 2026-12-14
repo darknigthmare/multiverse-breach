@@ -24,6 +24,9 @@ import { getMosaicStoryDestinations, getMosaicJourneyLeg, getMosaicJourneyPage, 
   startMirelleJourney, advanceMirelleJourney, getMirelleJourney, getMirelleJourneyZones } from '../game/mosaicCityJourneys.js';
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
+import MosaicCompass from './MosaicCompass.jsx';
+import { getUniverseHubId, discoverCityView, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
+import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
 import { getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../game/mosaicCityLayout.js';
 import { activateMosaicRelay, advanceMosaicRelay, drawRelayMap, drawRelayPrompt } from '../game/mosaicCityRelays.js';
@@ -35,7 +38,9 @@ import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinc
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
 import { drawExtinctionWorld } from '../game/extinctionWorld.js';
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
-import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, getExtinctionTravel, jumpExtinction } from '../game/extinctionArena.js';
+import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, jumpExtinction } from '../game/extinctionArena.js';
+import { EXTINCTION_CONTACT_PERIOD, getExtinctionRole, getExtinctionRoleReadout, getExtinctionMissionMeter, describeExtinctionRole, getExtinctionContactCue, extinctionContactPressure, absorbExtinctionContact, tickExtinctionRole, activateExtinctionRole, drawExtinctionContactRing } from '../game/extinctionRoles.js';
+import { ExtinctionRoleButton, ExtinctionMissionMeter, ExtinctionContactReadout } from './ExtinctionRoleHud.jsx';
 import ExtinctionArenaPlan from './ExtinctionArenaPlan.jsx';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
 import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
@@ -957,7 +962,6 @@ const HUB_NAV_GROUPS = [
   }
 ];
 
-const getUniverseHubId = universe => `universe-${String(universe || 'nexus').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus'}`;
 
 const getUniverseHubColor = universe => {
   const hue = [...String(universe || 'Nexus')].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 360;
@@ -1816,6 +1820,10 @@ function MosaicCityHub({
 }) {
   const canvasRef = useRef(null);
   const cityLocationRef = useRef(null);
+  const compassRef = useRef(null);
+  const atlasButtonRef = useRef(null);
+  const focusAtlas = useRef(false);
+  const [discoveryMessage, setDiscoveryMessage] = useState('');
   const cityBackdropRef = useRef(null);
   useEffect(() => { const image = new Image(); image.src = MOSAIC_CITY_ART; cityBackdropRef.current = image; return () => { cityBackdropRef.current = null; }; }, []);
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
@@ -2264,12 +2272,29 @@ function MosaicCityHub({
     [characterMissions, ownedHeroes, districts, lang]);
   const lantern = lanternBook.active;
   stateRef.current.activeLantern = lantern;
+  const nextStop = lantern?.destination || mirelleJourney?.stop?.districtId;
+  const onward = useMemo(() => nextStop && getMosaicJourneyLeg(districts, currentDistrict, nextStop),
+    [districts, currentDistrict, nextStop]);
   const [benchId, setBenchId] = useState(null);
   const [lastLantern, setLastLantern] = useState(null);
   const lanternDisplays = useMemo(() => getLanternDisplays(lanternBook, district), [lanternBook, district]);
   useEffect(() => {
     if (!cityMenuOpen) { setBenchId(null); setLastLantern(null); }
   }, [cityMenuOpen]);
+  const atlas = useMemo(() => getCityAtlas(district, characterMissions, lang, residentCatalog[0], exhibits[0]),
+    [district, characterMissions, lang, residentCatalog, exhibits]);
+  const atlasIndex = useMemo(() => cityMenuOpen && terminalSection === 'district'
+    ? getCityAtlasIndex(districts, characterMissions) : null, [cityMenuOpen, terminalSection, districts, characterMissions]);
+  useEffect(() => {
+    if (!cityMenuOpen) { focusAtlas.current = false; return undefined; }
+    if (terminalSection !== 'district' || !focusAtlas.current) return undefined;
+    const frame = requestAnimationFrame(() => {
+      focusAtlas.current = false;
+      atlasButtonRef.current?.focus({ preventScroll: true });
+      atlasButtonRef.current?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [cityMenuOpen, terminalSection]);
   const cityLayout = useMemo(() => getMosaicCityLayout(district, characterMissions), [district, characterMissions]);
   const zones = useMemo(() => [...baseZones, ...getMosaicExhibitZones(district, exhibitView.items, lang),
     ...getMirelleJourneyZones(mirelleJourney, district.id, lang),
@@ -2356,7 +2381,7 @@ function MosaicCityHub({
   const playerName = playerProfile?.pseudo || playerProfile?.name || playerProfile?.username || (lang === 'fr' ? 'Ancre Joueur' : 'Player Anchor');
   const currentZoneData = zones.find(zone => zone.id === currentZone) || district;
   const cityLocationHeading = lang === 'fr' ? 'CITÉ-MOSAÏQUE' : 'MOSAIC CITY';
-  const cityLocationZoneLabel = currentZoneData?.label || 'Nexus';
+  const cityLocationZoneLabel = currentZoneData.label === district.label ? '' : currentZoneData.label;
   const sceneHudRef = useSceneViewport(canvasRef, 540, true, cityLocationRef,
     JSON.stringify([cityLocationHeading, district.label, cityLocationZoneLabel]));
   const nearZoneData = zones.find(zone => zone.id === nearZoneId) || null;
@@ -2514,6 +2539,7 @@ function MosaicCityHub({
     nearPortalRef.current = null;
     nearZoneRef.current = null;
     stateRef.current.relayRun = null;
+    stateRef.current.vistaNotice = null;
     stateRef.current.player.x = spawn.x;
     stateRef.current.player.y = spawn.y;
     stateRef.current.destination = null;
@@ -2867,6 +2893,14 @@ function MosaicCityHub({
       }
 
       let activeZone = district;
+      const discovery = discoverCityView(characterMissionsRef.current, atlas,
+        { districtId: currentDistrict, from: beforeWalk, to: state.player, distance: moved, obstacles: sceneObstacles });
+      if (discovery) {
+        commitCharacterMissions(discovery.progress);
+        state.vistaNotice = { until: state.t + 165, districtId: currentDistrict, title: discovery.view.title };
+        setDiscoveryMessage((lang === 'fr' ? 'Panorama découvert · ' : 'Lookout discovered · ') + discovery.view.title);
+        sound.playSfx('confirm');
+      }
       if (state.relayRun) {
         const run = advanceMosaicRelay(state.relayRun, district, cityLayout.gate, state.player, moved);
         if (run?.passed && !state.relayRun.passed) {
@@ -2950,6 +2984,12 @@ function MosaicCityHub({
         const mood = place.mood || LORE_DB[district.universe]?.desc?.[lang] || district.role;
         drawMosaicUniverseScenery(ctx, district, place, districtProgress, still ? 0 : sceneTime, mood);
       }
+      const bearing = getCityBearing(state, { district, zones, layout: cityLayout, atlas, lantern,
+        letter: mirelleJourney?.stop, objective: walkingObjective, onward, lang });
+      const notice = state.vistaNotice?.districtId === currentDistrict && state.vistaNotice.until > state.t
+        ? state.vistaNotice.title : null;
+      compassRef.current?.update(bearing, notice);
+      drawCityBearings(ctx, state, atlas, bearing, still ? 0 : sceneTime);
       drawLanternTrail(ctx, lanternDisplays, zones, lantern, still ? 0 : sceneTime, interaction, lang);
       drawMosaicCitySignage(ctx, district, serviceZones, sceneTime, {
         interaction, player: state.player, missionObjects: missionWorldObjectsRef.current, reducedMotion: still
@@ -3025,12 +3065,9 @@ function MosaicCityHub({
       const miniH = minimap?.height ?? 92;
       const miniX = minimap?.x ?? canvas.width - miniW - 14;
       const miniY = minimap?.y ?? canvas.height - miniH - 14;
-      ctx.fillStyle = 'rgba(0,0,0,0.62)';
-      ctx.fillRect(miniX, miniY, miniW, miniH);
-      ctx.strokeStyle = district.color;
-      ctx.strokeRect(miniX, miniY, miniW, miniH);
       const sx = miniW / district.worldW;
       const sy = miniH / district.worldH;
+      drawCityMiniStreets(ctx, cityLayout, atlas, serviceZones, { x: miniX, y: miniY, w: miniW, h: miniH, sx, sy });
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
       ctx.strokeRect(miniX + state.camera.x * sx, miniY + state.camera.y * sy, Math.min(canvas.width, district.worldW - state.camera.x) * sx, Math.min(canvas.height, district.worldH - state.camera.y) * sy);
       (district.portals || []).forEach(portal => {
@@ -3043,7 +3080,10 @@ function MosaicCityHub({
       drawRelayMap(ctx, state, cityLayout, miniX, miniY, sx, sy, miniW, lang);
       drawLanternMap(ctx, lantern, district, state, miniX, miniY, sx, sy);
       ctx.fillStyle = '#ffea00';
-      ctx.fillRect(miniX + state.player.x * sx - 2, miniY + state.player.y * sy - 2, 4, 4);
+      ctx.strokeStyle = '#061422';
+      ctx.beginPath();
+      ctx.arc(miniX + state.player.x * sx, miniY + state.player.y * sy, 3, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
 
       rafId = window.requestAnimationFrame(loop);
     };
@@ -3064,7 +3104,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones]);
+  }, [characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3137,6 +3177,7 @@ function MosaicCityHub({
 
   const clearCityDestination = () => {
     setReconnaissanceTarget(null);
+    stateRef.current.vistaNotice = null;
     sceneInputsRef.current.clear();
     stateRef.current.keys = {};
     stateRef.current.destination = null;
@@ -3150,7 +3191,8 @@ function MosaicCityHub({
     stateRef.current.destinationRoute = null;
     stateRef.current.destination = clampMosaicPosition(point, district);
     setCityMenuOpen(false);
-    setHubLog(lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.');
+    setHubLog(point.type === 'vista' ? (lang === 'fr' ? 'Vers le panorama · ' : 'Heading to the lookout · ') + point.title
+      : (lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.'));
   };
   const travelToDistrict = id => {
     if (sessionPausedRef.current || id === currentDistrict || !Object.hasOwn(districts, id)) return;
@@ -3369,7 +3411,15 @@ function MosaicCityHub({
       <span className="gameplay-live-status" id="mosaic-city-controls-help">{lang === 'fr' ? 'ZQSD / WASD ou flèches : marcher. E : interagir. M ouvre le plan. Terminal : destinations, journal et aide.' : 'WASD or arrows: walk. E: interact. M opens the map. Terminal: destinations, journal and help.'}</span>
       <div className="mosaic-world-hud">
         <div className="mosaic-world-column">
-          <div ref={cityLocationRef} className="mosaic-location"><span>{cityLocationHeading}</span><strong>{district.label}</strong><small>{cityLocationZoneLabel}</small></div>
+          <div ref={cityLocationRef} className="mosaic-location">
+            <span>{cityLocationHeading}</span><strong>{district.label}</strong>
+            {cityLocationZoneLabel && <small>{cityLocationZoneLabel}</small>}
+            <MosaicCompass ref={compassRef} atlas={atlas} lang={lang} onOpen={() => {
+              focusAtlas.current = true;
+              setTerminalSection('district');
+              setCityMenuOpen(true);
+            }} />
+          </div>
           {welcomeOpen && (
             <section className="mosaic-city-guide" style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }} aria-label={MOSAIC_WELCOME.title[welcomeLanguage]}>
               <div aria-live="polite"><strong>{MOSAIC_WELCOME.title[welcomeLanguage]}</strong><p>{MOSAIC_WELCOME.lines[welcomeLanguage][welcomeIndex]}</p></div>
@@ -3420,7 +3470,8 @@ function MosaicCityHub({
               <p>{lang === 'fr' ? 'Les habitants, les passages et les lieux que tu peux rejoindre à pied.' : 'People, passages and places you can reach on foot.'}</p>
             </header>
             <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} zones={zones} player={stateRef.current.player}
-              run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap} />
+              run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap}
+              atlas={atlas} atlasIndex={atlasIndex} atlasButtonRef={atlasButtonRef} onTravel={travelToDistrict} />
             <div className="nexus-play-stats">
               <span>{ownedHeroes.length} {lang === 'fr' ? 'signatures' : 'signatures'}</span>
               <span>{unlockedUniverses.length} {lang === 'fr' ? 'destinations disponibles' : 'available destinations'}</span>
@@ -3582,6 +3633,7 @@ function MosaicCityHub({
           <span aria-hidden="true">{sceneJournalPreview(hubLog)}</span>
         </button>
         <span className="gameplay-live-status" role="status">{hubLog}</span>
+        <span className="gameplay-live-status" role="status">{discoveryMessage}</span>
         <canvas ref={canvasRef} width="960" height="540" tabIndex={0} aria-label={lang === 'fr' ? 'Cite-Mosaique, zone d exploration interactive' : 'Mosaic City, interactive exploration area'} aria-describedby="mosaic-city-controls-help" className="nexus-hub-canvas mosaic-rpg-canvas" onPointerDown={moveToPointer} onClick={moveToPointer} />
         <div className="mosaic-mobile-pad mosaic-world-controls">
           {[['arrowleft', '←'], ['arrowup', '↑'], ['arrowdown', '↓'], ['arrowright', '→']].map(([key, label]) => (
@@ -3708,12 +3760,12 @@ function ExtinctionRoyale({
   });
 
   const roleProfile = useMemo(() => ({
-    marine: { hp: 1.18, armor: 28, ammo: 1.35, dmg: 1.05, perk: lang === 'fr' ? 'Armure et munitions renforces' : 'Extra armor and ammunition' },
-    slayer: { hp: 1.03, armor: 8, ammo: 1, dmg: 1.25, perk: lang === 'fr' ? 'Degats proches et dash agressif' : 'Close damage and aggressive dash' },
-    hacker: { hp: 0.92, armor: 6, ammo: 1.05, dmg: 0.95, perk: lang === 'fr' ? 'Scan, ralentissement et pieges' : 'Scan, slow, and traps' },
-    horror: { hp: 1.08, armor: 10, ammo: 0.95, dmg: 1.08, perk: lang === 'fr' ? 'Vol de vie sur executions' : 'Lifedrain on executions' },
-    tactical: { hp: 1.04, armor: 18, ammo: 1.12, dmg: 1, perk: lang === 'fr' ? 'Radar, couverture et tourelle courte' : 'Radar, cover, and short turret' }
-  }), [lang]);
+    marine: { hp: 1.18, armor: 28, ammo: 1.35, dmg: 1.05 },
+    slayer: { hp: 1.03, armor: 8, ammo: 1, dmg: 1.25 },
+    hacker: { hp: 0.92, armor: 6, ammo: 1.05, dmg: 0.95 },
+    horror: { hp: 1.08, armor: 10, ammo: 0.95, dmg: 1.08 },
+    tactical: { hp: 1.04, armor: 18, ammo: 1.12, dmg: 1 }
+  }), []);
 
   const weaponProfile = useMemo(() => {
     const primary = fighterProfile.signature?.actions.simple;
@@ -3785,6 +3837,8 @@ function ExtinctionRoyale({
       loot: state.loot?.filter(item => item.used && !['beacon', 'field-return'].includes(item.type)).length || 0,
       beacons: state.beaconsStabilized || 0,
       skillCooldown: state.skillCooldown || 0,
+      role: getExtinctionRoleReadout(state),
+      mission: getExtinctionMissionMeter(state),
       signatureCharge: state.protocols?.charge || 0,
       signatureCooldowns: { ...state.protocols?.cooldowns },
       signatureGuard: (state.protocols?.guard || 0) > 0 || (state.protocols?.barricade || 0) > 0,
@@ -3907,6 +3961,16 @@ function ExtinctionRoyale({
       loot: [],
       beaconsStabilized: 0,
       skillCooldown: 0,
+      roleReadyAt: 0,
+      coverUntil: 0,
+      sprintUntil: 0,
+      regenUntil: 0,
+      parryAt: null,
+      parryFeedbackUntil: 0,
+      parries: 0,
+      contactCue: null,
+      scan: 0,
+      turret: 0,
       statusText: null,
       moveKeys: {},
       vx: 0,
@@ -4082,6 +4146,11 @@ function ExtinctionRoyale({
     state.personalKit = null;
     clearExtinctionFieldEquipment(state);
     state.phase = 'ended';
+    state.coverUntil = 0;
+    state.regenUntil = 0;
+    state.sprintUntil = 0;
+    state.parryAt = null;
+    state.parryFeedbackUntil = 0;
     state.jumpHeight = 0;
     state.jumpVelocity = 0;
     state.launchPad = null;
@@ -4160,6 +4229,7 @@ function ExtinctionRoyale({
         state.scan = Math.max(0, state.scan - 1);
         state.turret = Math.max(0, state.turret - 1);
         state.skillCooldown = Math.max(0, (state.skillCooldown || 0) - 1);
+        tickExtinctionRole(state);
         state.hitMarkerTimer = Math.max(0, (state.hitMarkerTimer || 0) - 1);
         state.screenShake = Math.max(0, (state.screenShake || 0) - 0.55);
 
@@ -4223,7 +4293,8 @@ function ExtinctionRoyale({
         const forwardInput = (keys.forward ? 1 : 0) - (keys.back ? 1 : 0);
         const strafeInput = (keys.strafeRight ? 1 : 0) - (keys.strafeLeft ? 1 : 0);
         const speedStat = Math.max(4, Math.min(12, selectedHero.stats?.spd || 6));
-        const moveSpeed = 0.034 + speedStat * 0.0028 + (selectedHero.category === 'slayer' ? 0.006 : 0);
+        const moveSpeed = (0.034 + speedStat * 0.0028 + (selectedHero.category === 'slayer' ? 0.006 : 0))
+          * (state.sprintUntil >= state.t ? 1.35 : 1);
         state.turnVel = state.turnVel * 0.72 + turnInput * 0.035;
         state.angle += state.turnVel;
         const sin = Math.sin(state.angle);
@@ -4245,11 +4316,9 @@ function ExtinctionRoyale({
           const orbit = enemy.kind === 'Sniper' ? Math.sin(state.t * 0.02 + index) * 0.025 : Math.sin(state.t * 0.014 + index) * 0.01;
           return advanceExtinctionPursuit(state, enemy, pressure, orbit);
         });
-        if (state.t % 70 === 0) {
-          const pressure = state.enemies
-            .filter(enemy => enemy.hp > 0 && Math.hypot(enemy.wx - state.px, enemy.wy - state.py) < 1.25 && hasExtinctionSight(state, enemy))
-            .reduce((sum, enemy) => sum + enemy.dmg, 0);
-          if (pressure > 0) {
+        if (state.t % EXTINCTION_CONTACT_PERIOD === 0) {
+          const pressure = extinctionContactPressure(state);
+          if (pressure > 0 && !absorbExtinctionContact(state)) {
             const guarded = mitigateExtinctionProtocolDamage(state, pressure);
             const absorbed = Math.min(state.armor, Math.ceil(guarded * 0.5));
             state.armor -= absorbed;
@@ -4309,7 +4378,11 @@ function ExtinctionRoyale({
         const gateId = getExtinctionPassage(state)?.to.id || null;
         const gateChanged = gateId !== (state.nearbyGateId || null);
         if (gateChanged) state.nearbyGateId = gateId;
-        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt) {
+        const cue = getExtinctionContactCue(state);
+        const cueChanged = cue !== (state.contactCue || null);
+        if (cueChanged) state.contactCue = cue;
+        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged
+          || state.roleReadyAt === state.t || state.t % EXTINCTION_CONTACT_PERIOD === 0) {
           setRunSnapshot(buildRunSnapshot(state));
         }
       }
@@ -4332,6 +4405,7 @@ function ExtinctionRoyale({
       }
 
       drawExtinctionAimReticle(ctx, state, canvas.width, canvas.height, lang);
+      drawExtinctionContactRing(ctx, state, canvas.width, canvas.height);
 
       if (state.hitMarkerTimer > 0) {
         ctx.strokeStyle = '#e74c3c';
@@ -4559,8 +4633,8 @@ function ExtinctionRoyale({
     jumpExtinction(stateRef.current);
   };
 
-  const activateRoleSkill = () => {
-    if (sessionPausedRef.current || intelRef.current) return;
+  const activateRoleSkill = event => {
+    if (sessionPausedRef.current || intelRef.current || event?.repeat || document.hidden) return;
     const state = stateRef.current;
     if (state.phase !== 'running') return;
     if (state.skillCooldown > 0) {
@@ -4569,27 +4643,11 @@ function ExtinctionRoyale({
         : `Ability ready in ${Math.ceil(state.skillCooldown / 60)}s.`;
       return;
     }
-    if (selectedHero?.category === 'slayer' && state.dash <= 0) {
-      const destination = getExtinctionTravel(state, Math.sin(state.angle) * 2.4, Math.cos(state.angle) * 2.4);
-      state.px = destination.x;
-      state.py = destination.y;
-      state.dash = 220;
-      state.skillCooldown = 240;
-    } else if (selectedHero?.category === 'hacker') {
-      state.scan = 360;
-      state.skillCooldown = 360;
-    } else if (selectedHero?.category === 'tactical') {
-      state.turret = 520;
-      state.skillCooldown = 480;
-    } else if (selectedHero?.category === 'marine') {
-      state.armor += 18;
-      state.skillCooldown = 420;
-    } else if (selectedHero?.category === 'horror') {
-      state.hp = Math.min(state.maxHp, state.hp + 20);
-      state.skillCooldown = 480;
+    if (activateExtinctionRole(state, lang)) {
+      state.roleReadyAt = state.t + state.skillCooldown;
+      sound.playSfx('special');
     }
-    state.statusText = lang === 'fr' ? 'Capacité de rôle activée.' : 'Role ability activated.';
-    sound.playSfx('special');
+    setRunSnapshot(buildRunSnapshot(state));
   };
 
   const collectLoot = (event) => {
@@ -4763,7 +4821,7 @@ function ExtinctionRoyale({
         if (!event.repeat) jump();
         event.preventDefault();
       } else if (key === 'shift') {
-        activateRoleSkill();
+        activateRoleSkill(event);
         event.preventDefault();
       }
     };
@@ -4832,7 +4890,7 @@ function ExtinctionRoyale({
   })();
 
   return (
-    <div data-viewmodel={viewmodel.id} data-fps-mode={runMode} className={`glass-panel nexus-play-panel extinction-panel ${runActive || runEnded ? 'extinction-panel-active' : ''} ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
+    <div data-viewmodel={viewmodel.id} data-fps-mode={runMode} style={{ '--fps-accent': arena.accent }} className={`glass-panel nexus-play-panel extinction-panel ${runActive || runEnded ? 'extinction-panel-active' : ''} ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="fps" />
       <ImmersiveDrawer open={Boolean(runtimeError)} onClose={recoverRun} lang={lang} title={lang === 'fr' ? 'Affichage Extinction interrompu' : 'Extinction display interrupted'}>
         <p>{lang === 'fr' ? 'La simulation est arrêtée. Cet incident n’attribue aucune récompense supplémentaire. Retourne à la préparation pour relancer une run.' : 'The simulation has stopped. This incident grants no additional rewards. Return to preparation to start a new run.'}</p>
@@ -4842,6 +4900,10 @@ function ExtinctionRoyale({
       <ImmersiveDrawer open={intelOpen} onClose={() => setIntelOpen(false)} lang={lang} title={lang === 'fr' ? 'Directive et commandes' : 'Directive and controls'}>
         <p>{objectives[runMode]}</p>
         {intelOpen && <ExtinctionArenaPlan arena={arena} lang={lang} state={stateRef.current} />}
+        <p><strong>{lang === 'fr' ? 'Maj · ' : 'Shift · '}{getExtinctionRole(selectedHero?.category).name[lang]}</strong> · {describeExtinctionRole(selectedHero?.category, lang)}</p>
+        <p>{lang === 'fr'
+          ? 'Quand PARER apparaît, active ton rôle avec Maj ou le bouton PARER pour bloquer le prochain contact. En recharge, éloigne-toi ou passe derrière un pylône. Les failles restent à esquiver avec J.'
+          : 'When PARRY appears, activate your role with Shift or tap PARRY to block the next contact. During cooldown, move away or get behind a pillar. Jump over rifts with J.'}</p>
         {runSnapshot.objectiveText && <p data-extinction-current-objective>{runSnapshot.objectiveText}</p>}
         {runSnapshot.fieldWeapon && <p data-field-weapon-details>{lang === 'fr' ? 'Arme rangée' : 'Stowed weapon'} : {runSnapshot.fieldWeapon.name}
           {' · '}{runSnapshot.fieldWeapon.ammo}/{runSnapshot.fieldWeapon.maxAmmo}{' · '}{lang === 'fr' ? 'réserve' : 'reserve'} {runSnapshot.fieldWeapon.reserveAmmo}
@@ -4930,13 +4992,13 @@ function ExtinctionRoyale({
           </section>}
           <div className="nexus-play-intel">
             <strong>{weaponProfile.name}</strong>
-            <span>{selectedHero?.category || 'marine'} - {(roleProfile[selectedHero?.category] || roleProfile.marine).perk}</span>
+            <span>{lang === 'fr' ? 'Maj · ' : 'Shift · '}{getExtinctionRole(selectedHero?.category).name[lang]} · {describeExtinctionRole(selectedHero?.category, lang)}</span>
             <small>{universeFragments.join(' / ')} - {lang === 'fr' ? 'Z/W avancer, S reculer, A/Q-D strafes, flèches tourner, glisser sur la vue pour viser' : 'W/Z forward, S back, A/Q-D strafe, arrows turn, drag the view to aim'}</small>
           </div>
         </div>
 
         {runSnapshot.objectiveText && (
-          <div className="extinction-objective-strip">
+          <div className="extinction-objective-strip" data-fps-objective={runMode}>
             <button type="button" className="extinction-intel-button" onClick={() => setIntelOpen(true)} aria-haspopup="dialog" disabled={sessionPaused || runEnded}>{lang === 'fr' ? 'DIRECTIVE · COMMANDES' : 'DIRECTIVE · CONTROLS'}</button>
             <span>{runSnapshot.objectiveText}</span>
             {runSnapshot.statusText && <small>{runSnapshot.statusText}</small>}
@@ -4961,6 +5023,7 @@ function ExtinctionRoyale({
             <span>+{runSnapshot.rewards.gold} {lang === 'fr' ? 'Or' : 'Gold'} / +{runSnapshot.rewards.shards} {lang === 'fr' ? 'Fragments' : 'Shards'} / +{runSnapshot.rewards.modeXp} XP {lang === 'fr' ? 'Extinction' : 'Extinction'}</span>
             {runSnapshot.clearedPads > 0 && <small>{lang === 'fr' ? 'Circuit aérien' : 'Air circuit'} · {runSnapshot.clearedPads}/3</small>}
             {runSnapshot.dodgedRifts > 0 && <small>{lang === 'fr' ? 'Failles esquivées' : 'Rifts dodged'} · {runSnapshot.dodgedRifts}</small>}
+            {runSnapshot.role?.parries > 0 && <small>{lang === 'fr' ? 'Parades réussies' : 'Successful parries'} · {runSnapshot.role.parries}</small>}
             {runSnapshot.crossings > 0 && <small>{arena.name[lang]} · {runSnapshot.crossings} {lang === 'fr' ? 'traversée' : 'crossing'}{runSnapshot.crossings > 1 ? 's' : ''}</small>}
             <small>{lang === 'fr' ? 'Récompenses transférées. Ce bilan reste ouvert jusqu’à ta validation.' : 'Rewards transferred. Results stay open until you continue.'}</small>
             {runSnapshot.relaySummary && <small>{lang === 'fr' ? 'Relais sous pression' : 'Relays under pressure'} · {runSnapshot.relaySummary.secured}/{EXTINCTION_BEACON_TARGET} {lang === 'fr' ? 'balises synchronisées' : 'beacons synchronized'}</small>}
@@ -4973,8 +5036,9 @@ function ExtinctionRoyale({
         )}
 
         <div className="extinction-hud-dock" inert={runEnded}>
-          <div className="nexus-play-stats" role="group" aria-label={lang === 'fr' ? 'État du combattant' : 'Fighter status'}>
-            <span className="extinction-stat-run">{runActive ? (lang === 'fr' ? 'RUN ACTIVE' : 'RUN ACTIVE') : (lang === 'fr' ? 'PRET' : 'READY')}</span>
+          <div className="nexus-play-stats" role="group" data-fps-vitals={runActive || undefined} aria-label={lang === 'fr' ? 'État du combattant' : 'Fighter status'}>
+            {runActive ? <ExtinctionContactReadout mission={runSnapshot.mission} role={runSnapshot.role} lang={lang} />
+              : <span className="extinction-stat-run">{lang === 'fr' ? 'PRÊT' : 'READY'}</span>}
             <span className="extinction-health" data-critical={runSnapshot.hp <= runSnapshot.maxHp * 0.25}>
               {lang === 'fr' ? 'PV' : 'HP'} {Math.round(runSnapshot.hp)} / {Math.round(runSnapshot.maxHp)}
               <progress value={runSnapshot.hp} max={runSnapshot.maxHp} aria-label={lang === 'fr' ? 'Points de vie' : 'Health'} />
@@ -4988,8 +5052,10 @@ function ExtinctionRoyale({
               : `${lang === 'fr' ? 'MUN' : 'AMMO'} ${runSnapshot.ammo}+${runSnapshot.reserveAmmo}`}</span>
             <span className="extinction-stat-wave">{lang === 'fr' ? 'VAGUE' : 'WAVE'} {runSnapshot.wave}</span>
             <span className="extinction-stat-kills">K.O. {runSnapshot.kills}</span>
-            {activeSignature && <span className="extinction-stat-signature">{lang === 'fr' ? 'ULTIME' : 'ULTIMATE'} {Math.floor(runSnapshot.signatureCharge || 0)}/100{runSnapshot.signatureGuard ? (lang === 'fr' ? ' · GARDE' : ' · GUARD') : ''}</span>}
-            {runMode === 'extraction' && <span className="extinction-stat-beacons">{lang === 'fr' ? 'BALISES' : 'BEACONS'} {runSnapshot.beacons}/{EXTINCTION_BEACON_TARGET}</span>}
+            {activeSignature && <span className="extinction-stat-signature" data-ready={runSnapshot.signatureCharge >= 100}
+              style={{ '--meter-progress': `${Math.floor(runSnapshot.signatureCharge || 0)}%` }}>{lang === 'fr' ? 'ULTIME' : 'ULTIMATE'} {Math.floor(runSnapshot.signatureCharge || 0)}/100{runSnapshot.signatureGuard ? (lang === 'fr' ? ' · GARDE' : ' · GUARD') : ''}</span>}
+            {runActive ? <ExtinctionMissionMeter mission={runSnapshot.mission} lang={lang} />
+              : runMode === 'extraction' && <span className="extinction-stat-beacons">{lang === 'fr' ? 'BALISES' : 'BEACONS'} {runSnapshot.beacons}/{EXTINCTION_BEACON_TARGET}</span>}
           {runActive && runSnapshot.fieldWeapon && <span className="extinction-stowed-readout" data-field-weapon-stock>
             <strong>B · {runSnapshot.fieldWeapon.name}</strong>
             <span>{runSnapshot.fieldWeapon.ammo}/{runSnapshot.fieldWeapon.maxAmmo}{' · '}{lang === 'fr' ? 'réserve' : 'reserve'} {runSnapshot.fieldWeapon.reserveAmmo}</span>
@@ -5019,7 +5085,8 @@ function ExtinctionRoyale({
                   <span className="extinction-action-label-compact" aria-hidden="true">B · {lang === 'fr' ? 'ARME' : 'WEAPON'}</span>
                 </button>}
                 {runSnapshot.directive?.mode === 'hunt' && <button className="btn-retro extinction-primary-action" data-hunt-mark onClick={markHuntTarget} disabled={!runSnapshot.directive.canMark || sessionPaused || intelOpen}>{lang === 'fr' ? 'T · MARQUER' : 'T · MARK'}</button>}
-                <button className="btn-retro extinction-primary-action" onClick={activateRoleSkill} disabled={runSnapshot.skillCooldown > 0} title={lang === 'fr' ? 'Active la capacité spéciale liée au rôle du héros.' : 'Activate the selected hero role ability.'}>{runSnapshot.skillCooldown > 0 ? `ROLE ${Math.ceil(runSnapshot.skillCooldown / 60)}s` : 'ROLE'}</button>
+                <ExtinctionRoleButton category={selectedHero?.category} role={runSnapshot.role} lang={lang}
+                  onActivate={activateRoleSkill} paused={sessionPaused || intelOpen} />
                 {runSnapshot.passage ? <button type="button" className="btn-retro extinction-primary-action" data-fps-passage={runSnapshot.passage.to.id}
                   data-exit-risk={runSnapshot.passage.risk || undefined}
                   onClick={collectLoot} disabled={runSnapshot.passage.ticks > 0 || sessionPaused || intelOpen}

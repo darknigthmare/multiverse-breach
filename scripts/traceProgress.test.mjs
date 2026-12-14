@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { progressRatio, progressLabel, traceProgress, traceCityProgress } from '../src/game/traceProgress.js';
+
+test('the journal reserves 100% for completion and distinguishes missing and tiny totals', () => {
+  for (const [done, total, fr, en] of [
+    [0, 0, '—', '—'], [0, 12, '0 %', '0%'], [1, 3000, '< 0,1 %', '< 0.1%'],
+    [4, 12, '33,3 %', '33.3%'], [1999, 2000, '99,9 %', '99.9%'], [12, 12, '100 %', '100%']
+  ]) {
+    assert.equal(progressLabel(progressRatio(done, total), 'fr'), fr);
+    assert.equal(progressLabel(progressRatio(done, total), 'en'), en);
+  }
+});
+
+const heroes = ['a', 'b', 'c', 'd', 'e'].map((id, i) => ({ id, universe: ['Ilyr', 'Ilyr', 'Valedor', 'Secret', 'Other'][i] }));
+const missions = ['RPG', 'Tactics', 'Smash', 'Smash', 'Tactics']
+  .map((mode, i) => ({ id: i + 1, universe: heroes[i].universe, mode }));
+const locks = [2, 3, 4, 5].map(missionId => ({ missionId }));
+const catalog = heroes.slice(0, 4).map(({ id, universe }) => ({
+  characterId: id, universeName: { fr: universe }, unlock: { type: 'heroOwned', heroId: id }
+}));
+const profile = () => ({
+  heroes: [...heroes, heroes[0]], unlockedHeroes: ['c', 'a', 'a', 'd', 'deleted'],
+  completedStages: ['1', 1, 3, 4, 5, 94], hiddenUniverses: ['Secret'], disabledHeroes: ['b'], disabledStages: ['5']
+});
+
+test('counts visible missions, locks, heroes and artwork once, even with old or repeated save entries', () => {
+  const data = profile();
+  const copy = structuredClone(data);
+  const summary = traceProgress(data, missions, locks, catalog);
+  assert.deepEqual(summary.story, progressRatio(2, 3));
+  assert.deepEqual(summary.next, missions[1]);
+  assert.deepEqual(summary.locks, progressRatio(1, 2));
+  assert.deepEqual(summary.heroes, progressRatio(2, 3));
+  assert.deepEqual(summary.art, progressRatio(2, 2));
+  assert.deepEqual(summary.modes.map(row => [row.id, row.percent]), [['RPG', 100], ['Tactics', 0], ['Smash', 100]]);
+  assert.deepEqual(summary.worlds.map(row => [row.name, row.heroes.percent, row.art.percent]), [
+    ['Ilyr', 100, 100], ['Valedor', 100, 100], ['Other', 0, null]
+  ]);
+  assert.deepEqual(data, copy);
+});
+
+test('recruiting, completing missions or changing regulation recalculates the correct denominators', () => {
+  const data = profile();
+  data.disabledHeroes = [];
+  data.hiddenUniverses = [];
+  data.disabledStages = [];
+  const read = () => traceProgress(data, missions, locks, catalog);
+  assert.deepEqual(read().art, progressRatio(3, 4));
+  assert.deepEqual(read().heroes, progressRatio(3, 5));
+  data.unlockedHeroes.push('b', 'e');
+  data.completedStages.push('2');
+  assert.deepEqual(read().art, progressRatio(4, 4));
+  assert.deepEqual(read().heroes, progressRatio(5, 5));
+  assert.equal(read().next, null);
+  assert.equal(read().story.percent, 100);
+  data.hiddenUniverses = heroes.map(h => h.universe);
+  assert.equal(read().story.percent, null);
+  assert.deepEqual(read().modes, []);
+  assert.deepEqual(read().worlds, []);
+  assert.equal(read().art.percent, null);
+});
+
+test('campaign endings use actual decisions, independently of stage completion', () => {
+  const data = { ...profile(), completedStages: [1, 2, 3], endingHistory: ['seal', 'seal', 'retired'] };
+  const result = traceProgress(data, missions, locks, catalog, [{ id: 'seal' }, { id: 'break' }]);
+  assert.equal(result.story.percent, 100);
+  assert.deepEqual(result.endings, progressRatio(1, 2));
+});
+
+test('only accessible districts and validated reports advance the city page', () => {
+  const id = 'city-anchor-signature-v1';
+  const universe = 'Nexus de Convergence';
+  const hero = { id: 'player_anchor', name: 'Ancre', universe };
+  const record = { districtId: 'universe-nexus-de-convergence', heroId: hero.id, universe, completedStepIds: [] };
+  const city = { activeId: id, records: { [id]: record }, cityAtlas: {
+    atrium: ['water', 'watch', 'awnings', 'water', 'no-such-view'],
+    'universe-il yr': ['horizon'], 'universe-ilyr': ['horizon', 'residents']
+  } };
+  const data = { ...profile(), heroes: [hero, ...heroes], unlockedHeroes: [hero.id], city };
+  const read = () => traceCityProgress(data, 'fr');
+  const initial = read();
+  assert.deepEqual(initial.vistas, progressRatio(3, 15));
+  assert.deepEqual(initial.districts, progressRatio(1, 5));
+  assert.equal(initial.active.missionId, id);
+  assert.ok(initial.active.text);
+  assert.equal(initial.dossiers.done, 0);
+  record.completed = true;
+  assert.equal(read().active, null);
+  assert.equal(read().dossiers.done, 0);
+  data.unlockedHeroes.push('a');
+  assert.deepEqual(read().vistas, progressRatio(5, 18));
+  data.hiddenUniverses.push('Ilyr');
+  assert.deepEqual(read().vistas, initial.vistas);
+  assert.deepEqual(city.cityAtlas['universe-ilyr'], ['horizon', 'residents']);
+});

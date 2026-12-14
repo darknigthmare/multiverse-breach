@@ -1,3 +1,4 @@
+import { getUniverseHubId } from '../../src/game/mosaicCityAtlas.js';
 import React, { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/index.css';
@@ -20,7 +21,7 @@ const params = new URLSearchParams(location.search);
 const lang = params.get('lang') === 'en' ? 'en' : 'fr';
 document.documentElement.lang = lang;
 const authored = MOSAIC_CHARACTER_MISSIONS.find(mission => mission.id === params.get('story'));
-const districtId = { 'Nexus de Convergence': 'universe-nexus-de-convergence', Halo: 'universe-halo', Alien: 'universe-alien' }[authored?.universe];
+const districtId = authored && getUniverseHubId(authored.universe);
 const missions = authored ? MOSAIC_CHARACTER_MISSIONS.filter(mission => mission.universe === authored.universe)
   .map(mission => ({ ...mission, districtId, anchorId: `${districtId}-core` })) : journalCases;
 const currentStory = authored && missions.find(mission => mission.id === authored.id);

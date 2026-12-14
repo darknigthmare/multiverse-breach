@@ -1,0 +1,96 @@
+.mosaic-world-hud .mosaic-world-column .mosaic-location {
+  width: min(100%, 23rem);
+  display: grid;
+  gap: 3px;
+  padding: 10px 13px 4px;
+  color: #f2faff;
+  border: 1px solid #59909e99;
+  border-left: 3px solid #82eedf;
+  border-radius: 5px 12px 12px 5px;
+  box-shadow: 0 5px 16px #0005;
+  background: linear-gradient(115deg, #071924f7, #0b1c2be8 80%, #0e2534eb);
+  font-family: system-ui, sans-serif;
+  pointer-events: auto;
+}
+.mosaic-location > span:first-child { font-weight: 700; letter-spacing: .16em; }
+.mosaic-location > strong { font-weight: 700; line-height: 1.25; }
+.mosaic-location > small { color: #c6dce5; line-height: 1.3; }
+.mosaic-location .mosaic-compass {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 0;
+  min-height: 46px;
+  color: #ffdc8c;
+  border: 0;
+  border-top: 1px solid #54798888;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.mosaic-location .mosaic-compass:is([data-guidance="route"], [data-guidance="found"]) { color: #8effd6; }
+.mosaic-location .mosaic-compass:hover { background: #9defff0e; }
+.mosaic-location .mosaic-compass span { color: inherit; letter-spacing: normal; }
+.mosaic-location .mosaic-compass-copy { display: grid; gap: 1px; min-width: 0; }
+.mosaic-compass-copy b {
+  font-size: clamp(10px, calc(10px * var(--game-hud-scale, 1)), 13px);
+  line-height: 1.35;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.mosaic-compass-copy em {
+  font: 600 clamp(12px, calc(13px * var(--game-hud-scale, 1)), 15px)/1.35 system-ui, sans-serif;
+  color: #f3f9fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mosaic-location .mosaic-compass-score {
+  display: grid;
+  width: 34px;
+  text-align: center;
+  font: 700 12px/1.45 monospace;
+  gap: 3px;
+}
+.mosaic-compass svg { display: block; width: 100%; height: auto; }
+.mosaic-location .mosaic-compass:focus-visible { outline: 3px solid #ffeb88; outline-offset: 1px; }
+.mosaic-world-hud > .btn-retro { min-height: 44px; border-radius: 6px; background: #061b28f0; }
+.mosaic-rpg-panel .mosaic-world-controls button { border-radius: 8px; background: #071b28e0; border: 1px solid #6396a8; }
+.mosaic-rpg-panel .mosaic-world-controls button:last-of-type:not(:disabled) {
+  color: #071722; background: #8cf5de; border-color: #cefff5; font-weight: 750;
+}
+.mosaic-rpg-panel .mosaic-world-controls button:active { outline: 2px solid #ffdf82; outline-offset: -4px; }
+.mosaic-atlas {
+  display: grid;
+  grid-column: 1/-1;
+  gap: .6rem;
+  padding-top: .8rem;
+  border-top: 1px solid #4e7182;
+}
+.mosaic-district-map .mosaic-atlas header span { color: #ffdf90; }
+.mosaic-atlas-cards { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.mosaic-atlas-cards button { gap: .3rem; }
+.mosaic-atlas-cards [data-discovered="true"] { border-color: #6ab5a1; background: #14363a; }
+.mosaic-atlas-cards span { color: #ffdf90; font-weight: 650; }
+.mosaic-atlas-cards button small { font-size: .85rem; color: #d3e7ee; }
+.mosaic-atlas-cards button b { color: #a0f6dc; font-size: .8rem; }
+.mosaic-atlas-index nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin-block: .6rem; }
+.mosaic-atlas-index button:disabled { opacity: .65; cursor: default; }
+.mosaic-district-map .mosaic-plan-key .mosaic-plan-lookout { color: #ffdf90; }
+@media (max-width: 760px), (max-height: 560px) {
+  .mosaic-world-hud .mosaic-world-column .mosaic-location { padding: 7px 8px 2px; gap: 2px; }
+  .mosaic-location .mosaic-compass { grid-template-columns: 25px minmax(0, 1fr) auto; gap: 5px; margin-top: 2px; padding: 3px 0; }
+  .mosaic-location .mosaic-compass-score { width: 27px; }
+  .mosaic-location .mosaic-compass-copy b { font-size: 10px; letter-spacing: 0; }
+  .mosaic-location .mosaic-compass-copy em { font-size: 12px; }
+  .mosaic-location > strong { font-size: 14px; }
+  .mosaic-world-hud > .btn-retro { max-width: 7.75rem; white-space: normal; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .mosaic-world-hud .mosaic-world-column .mosaic-location { max-width: calc(50vw - var(--hub-hud-left) - 36px); }
+  .mosaic-location > :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

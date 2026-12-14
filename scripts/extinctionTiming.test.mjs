@@ -1,4 +1,5 @@
 import * as arena from '../src/game/extinctionArena.js';
+import * as roles from '../src/game/extinctionRoles.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ const loopStart = extinction.indexOf('for (let step = 0; step < simulationSteps'
 const simulationSource = extinction.slice(loopStart, extinction.indexOf('      ctx.save();', loopStart));
 assert.ok(loopStart >= 0 && simulationSource.includes('state.t += 1;'));
 // Execute the actual simulation block from the component; rendering is excluded.
-const compileUpdate = new Function('tickExtinctionProtocols', 'mitigateExtinctionProtocolDamage', 'damageExtinctionEnemy', 'tickExtinctionRelayOperation', 'getExtinctionProtocolSpeedFactor', ...Object.keys(arena), ...Object.keys(directives), `return function update(state, simulationSteps, finishRun) {
+const compileUpdate = new Function('tickExtinctionProtocols', 'mitigateExtinctionProtocolDamage', 'damageExtinctionEnemy', 'tickExtinctionRelayOperation', 'getExtinctionProtocolSpeedFactor', ...Object.keys(arena), ...Object.keys(roles), ...Object.keys(directives), `return function update(state, simulationSteps, finishRun) {
   const runMode = 'extraction', lang = 'en';
   const selectedHero = { stats: { spd: 6 }, category: 'marine' };
   const EXTINCTION_BEACON_TARGET = 3, EXTINCTION_INFESTATION_TARGET_FRAMES = 5400;
@@ -25,7 +26,7 @@ const compileUpdate = new Function('tickExtinctionProtocols', 'mitigateExtinctio
   const projectWorld = (enemy, current) => ({ dist: Math.hypot(enemy.wx - current.px, enemy.wy - current.py) });
   ${simulationSource}
 };`);
-const update = compileUpdate(tickExtinctionProtocols, mitigateExtinctionProtocolDamage, damageExtinctionEnemy, tickExtinctionRelayOperation, getExtinctionProtocolSpeedFactor, ...Object.values(arena), ...Object.values(directives));
+const update = compileUpdate(tickExtinctionProtocols, mitigateExtinctionProtocolDamage, damageExtinctionEnemy, tickExtinctionRelayOperation, getExtinctionProtocolSpeedFactor, ...Object.values(arena), ...Object.values(roles), ...Object.values(directives));
 
 const makeState = () => ({
   phase: 'running', t: 0, hp: 10000, armor: 0, wave: 1, zone: 1,
@@ -38,6 +39,116 @@ const makeState = () => ({
 
 const arenaState = (px, py) => ({
   ...makeState(), px, py, arena: arena.EXTINCTION_ARENA, jumpVelocity: 0, jumpHeight: 0, clearedPads: []
+});
+
+const closeContact = (t, heroCategory = 'hacker') => ({
+  ...arenaState(0, 0), t, heroCategory, moveKeys: {}, hp: 100, maxHp: 100, skillCooldown: 0,
+  enemies: [{ kind: 'Traqueur', wx: 0, wy: 0.5, hp: 1000, maxHp: 1000, dmg: 18, speed: 0 }]
+});
+
+test('the last 18 ticks of real contact allow one parry, with separate movement and cooldown prompts', () => {
+  const state = closeContact(51);
+  assert.equal(roles.getExtinctionContactCue(state), null);
+  update(state, 1, assert.fail);
+  assert.equal(roles.getExtinctionContactCue(state), 'counter');
+  assert.equal(roles.activateExtinctionRole(state), true);
+  assert.equal(roles.getExtinctionContactCue(state), 'covered');
+  update(state, 18, assert.fail);
+  assert.equal(state.hp, 100);
+  assert.equal(state.parries, 1);
+  assert.equal(roles.getExtinctionContactCue(state), 'parried');
+  update(state, 52, assert.fail);
+  assert.equal(roles.getExtinctionContactCue(state), 'move');
+  update(state, 18, assert.fail);
+  assert.equal(state.hp, 82);
+  assert.equal(state.parries, 1);
+});
+
+test('the parry ring fills inside the reserved reticle and never alters combat or the camera', () => {
+  const arcs = [];
+  let transform = null, saves = 0;
+  const ctx = {
+    save() { saves++; }, restore() { saves--; }, setTransform(...values) { transform = values; },
+    beginPath() {}, arc(x, y, radius, start, end) { arcs.push({ radius, angle: end - start }); },
+    stroke() { assert.ok(arcs.at(-1).radius + this.lineWidth / 2 <= 18); }
+  };
+  const state = closeContact(52);
+  roles.drawExtinctionContactRing(ctx, state, 390, 844);
+  assert.equal(arcs.length, 0);
+  for (const t of [52, 69]) {
+    state.t = t;
+    state.contactCue = roles.getExtinctionContactCue(state);
+    const before = structuredClone(state);
+    roles.drawExtinctionContactRing(ctx, state, 390, 844);
+    assert.deepEqual(transform, [1, 0, 0, 1, 195, 422]);
+    assert.equal(saves, 0);
+    assert.deepEqual(state, before);
+  }
+  assert.ok(arcs[1].angle > arcs[0].angle);
+});
+
+test('early casts, dodged contacts and hidden opponents cannot earn parries', () => {
+  const early = closeContact(51);
+  roles.activateExtinctionRole(early);
+  update(early, 19, assert.fail);
+  assert.equal(early.hp, 82);
+  assert.equal(roles.getExtinctionRoleReadout(early).parries, 0);
+  const escaped = closeContact(52);
+  roles.activateExtinctionRole(escaped);
+  escaped.px = 4;
+  update(escaped, 19, assert.fail);
+  assert.equal(roles.getExtinctionRoleReadout(escaped).parries, 0);
+  assert.equal(escaped.parryAt, null);
+  const blocked = closeContact(52);
+  blocked.arena = { ...blocked.arena, obstacles: [{ kind: 'pylon', x: -1, w: 2, y: 0.2, h: 0.1, height: 3 }] };
+  assert.equal(roles.getExtinctionContactCue(blocked), null);
+  assert.equal(roles.extinctionContactPressure(blocked), 0);
+});
+
+test('role effects expire on simulation ticks and instant recovery converts only overflow to armor', () => {
+  const dome = closeContact(0, 'guardian');
+  roles.activateExtinctionRole(dome);
+  update(dome, 70, assert.fail);
+  assert.equal(dome.hp, 100);
+  update(dome, 70, assert.fail);
+  assert.equal(dome.hp, 82);
+  const medic = { ...arenaState(0, 0), moveKeys: {}, heroCategory: 'medic', hp: 10, maxHp: 100, skillCooldown: 0 };
+  roles.activateExtinctionRole(medic);
+  assert.equal(medic.hp, 22);
+  update(medic, 239, assert.fail);
+  assert.equal(medic.hp, 40);
+  update(medic, 61, assert.fail);
+  assert.equal(medic.hp, 46);
+  const full = closeContact(0, 'horror');
+  roles.activateExtinctionRole(full);
+  assert.equal(full.hp, 100);
+  assert.equal(full.armor, 10);
+});
+
+test('sprint speeds real movement, steps follow held direction, and a blocked step preserves readiness', () => {
+  const sprint = { ...arenaState(0, 0), heroCategory: 'racer', skillCooldown: 0 };
+  const walk = structuredClone(sprint);
+  roles.activateExtinctionRole(sprint);
+  update(sprint, 12, assert.fail);
+  update(walk, 12, assert.fail);
+  assert.ok(sprint.py > walk.py * 1.2);
+  const step = { ...arenaState(7.5, 0), heroCategory: 'slayer', skillCooldown: 0, moveKeys: { strafeRight: true } };
+  assert.equal(roles.activateExtinctionRole(step), false);
+  assert.equal(step.skillCooldown, 0);
+  step.moveKeys = { strafeLeft: true };
+  assert.equal(roles.activateExtinctionRole(step), true);
+  assert.ok(Math.abs(step.px - 5.1) < 0.001);
+  assert.equal(step.py, 0);
+});
+
+test('the four mission meters use completed objectives and switch to the live champion', () => {
+  const state = { ...closeContact(181), wave: 2, beaconsStabilized: 2 };
+  for (const [runMode, kind, value, max] of [['extraction', 'beacon', 2, 3], ['last_signal', 'signal', 1, 4],
+    ['hunt', 'trail', 1, 2], ['infestation', 'time', 3, 60]]) {
+    assert.deepEqual(roles.getExtinctionMissionMeter({ ...state, runMode }), { kind, value, max, living: 1 });
+  }
+  state.enemies.push({ kind: 'Champion de Trame', hp: 100, maxHp: 400 });
+  assert.deepEqual(roles.getExtinctionMissionMeter(state), { kind: 'boss', value: 100, max: 400, living: 2 });
 });
 
 test('Extinction circuit rewards three distinct airborne crossings once, never pad contact alone', () => {

@@ -173,3 +173,14 @@ Les bilans doivent distinguer fiches écrites, propositions, données raccordée
 
 La maintenance de cette bible suit les données et décisions détaillées. Conserver les rapports antérieurs avec leur date, puis indiquer précisément ce qui a changé ; une ancienne proposition ne devient pas rétroactivement une fonctionnalité livrée.
 
+
+## 16. Suivi du 14 décembre 2026
+
+Cette mise à jour s’appuie sur la branche locale de développement. Les références du 8 novembre aux sections 8 et 9 conservent leur valeur historique. Le [bilan détaillé du 14 décembre](development/TRACE_2026-12-14.md) décrit les parcours vérifiés et les limites de la recette.
+
+- **Campagne et Journal** — Le Journal de la Trace compte les missions, les six Verrous d’origine et les quatre conclusions séparément. Les quatre conclusions restent des possibilités. Une fin découverte suffit pour terminer le récit après la dernière mission.
+- **Cité-Mosaïque** — Le catalogue contient 18 premières aventures et 20 suites pour 16 donneurs dans cinq univers. Ixo-9 et Brokk ouvrent chacun une enquête sur leur propre Trame. La visite d’un panorama ne valide aucune étape d’enquête.
+- **Modes** — Le RPG propose une couverture défensive, la Tactique une garde directionnelle et le Combat des enchaînements après impact. Les actions de rebord en Mêlée et la parade de contact dans Extinction ont leurs indications de commande. En Kart, chaque circuit conserve son meilleur tour sur l’appareil.
+- **Illustrations** — La [bible spécialisée](cg/README.md) recense 1 779 cases disponibles sur 28 672 applicables, soit 6,205 %. Le [bilan par thème](cg/BILAN_2026-12-14.md) sépare les versions archivées.
+
+Les prochains bilans indiqueront pour chaque mesure la date, l’objet compté, le numérateur, le dénominateur et le pourcentage. Distinguer les tests en simulation, les parcours en navigateur, les fichiers contrôlés et l’approbation artistique. La progression personnelle du Journal dépend de la sauvegarde et des contenus visibles.

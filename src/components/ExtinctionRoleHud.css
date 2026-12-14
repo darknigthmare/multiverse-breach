@@ -1,0 +1,144 @@
+/* Use the measured HUD dock so the reticle and held view stay unobstructed. */
+.extinction-panel-active .extinction-objective-strip[data-fps-objective] {
+  background: linear-gradient(110deg, #051020f5, #061429d9);
+  border: 1px solid #90bbd94f;
+  border-left: 3px solid var(--fps-accent);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: 0 5px 14px #0208154d;
+  font-family: 'Share Tech Mono', monospace;
+}
+.extinction-panel-active .extinction-objective-strip[data-fps-objective] .extinction-intel-button {
+  color: var(--fps-accent);
+  letter-spacing: .045em;
+}
+.extinction-panel-active .extinction-objective-strip[data-fps-objective] > small { color: #d0dfeb; }
+.extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, .92fr) minmax(0, 1.25fr);
+  grid-template-areas: 'health armor ammo' 'charge wave kills' 'mission contact contact';
+  gap: 4px 6px;
+  align-items: stretch;
+  padding: 9px 11px;
+  box-sizing: border-box;
+  background: linear-gradient(115deg, #041224f5, #050e1be8);
+  border: 1px solid #9fc6e075;
+  border-bottom: 3px solid var(--fps-accent);
+  border-radius: 12px 12px 5px 5px;
+  font-family: 'Share Tech Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  color: #e5efff;
+  box-shadow: 0 4px 14px #03091966;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] > span {
+  min-width: 0;
+  padding: 5px;
+  border: none;
+  border-radius: 4px;
+  background: #d5ecff0c;
+  font: inherit;
+  font-size: calc(13px * var(--game-hud-scale, 1));
+  line-height: 1.25;
+  color: inherit;
+  text-align: center;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+[data-fps-vitals] .extinction-health { grid-area: health; }
+[data-fps-vitals] .extinction-stat-armor { grid-area: armor; }
+[data-fps-vitals] .extinction-stat-ammo { grid-area: ammo; }
+[data-fps-vitals] .extinction-stat-signature { grid-area: charge; --stat-accent: #d7afff; }
+[data-fps-vitals] .extinction-stat-signature[data-ready='true'] { --stat-accent: #ffec97; }
+[data-fps-vitals] .extinction-stat-wave { grid-area: wave; }
+[data-fps-vitals] .extinction-stat-kills { grid-area: kills; }
+[data-fps-vitals] .extinction-mission-meter { grid-area: mission; --stat-accent: var(--fps-accent); }
+[data-fps-vitals] .extinction-mission-meter[data-fps-meter='boss'] { --stat-accent: #ff917c; }
+[data-fps-vitals] .extinction-stat-run { grid-area: contact; }
+[data-fps-vitals] .extinction-stowed-readout { grid-column: 1 / -1; }
+.extinction-panel-active .extinction-hud-dock [data-fps-vitals] .extinction-health progress {
+  width: 100%; min-width: 0; height: 5px; margin-top: 3px;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] > .extinction-health[data-critical='true'] {
+  background: #742d33;
+  color: #fff1d5;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] > :is(.extinction-stat-signature, .extinction-mission-meter) {
+  color: var(--stat-accent);
+}
+[data-fps-vitals] :is(.extinction-stat-signature, .extinction-mission-meter)::after {
+  content: '';
+  display: block;
+  height: 3px;
+  margin-top: 3px;
+  background: linear-gradient(to right, currentColor var(--meter-progress), #d5ecff27 var(--meter-progress));
+  border-radius: 2px;
+}
+[data-fps-vitals] .extinction-stat-run i,
+.extinction-role-action i {
+  display: inline-block;
+  width: .55em; height: .55em; margin-inline: .35em;
+  background: #ff9785;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] > [data-contact] {
+  background: #813732;
+  color: #fff4d7;
+  font-weight: bold;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] > :is([data-contact='covered'], [data-contact='parried']) {
+  color: #c1ffe6;
+  background: #075147;
+}
+[data-fps-vitals] .extinction-stat-run[data-contact] i { display: none; }
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions .btn-retro {
+  border-radius: 7px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: calc(12px * var(--game-hud-scale, 1));
+  text-shadow: none;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions .btn-retro:where(:not([data-fps-passage], .extinction-aim-action)) {
+  border-color: #8ddadaaa;
+  color: #d9f7ff;
+  background-color: #05182bec;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions .btn-retro:focus-visible {
+  outline: 2px solid #fff5bb; outline-offset: 1px;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions .btn-retro:is(.extinction-move-action, .extinction-jump) {
+  background-color: #101c2edb;
+  color: #b8d9ec;
+  border-color: #8fafc966;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions button.extinction-aim-action {
+  background: #05182bec;
+  border-color: var(--fps-accent);
+}
+.extinction-panel-active .extinction-hud-dock button.extinction-aim-action:is([data-fps-aim-state='mark'], [data-fps-aim-state='shield'], [data-fps-aim-state='out_of_range'], [data-fps-aim-state='boundary']) {
+  border-color: #ffe49d;
+}
+.extinction-panel-active .extinction-hud-dock button.extinction-aim-action:is([data-fps-aim-state='target'], [data-fps-aim-state='flight']) {
+  border-color: #91e9bd;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions button.extinction-role-action {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  color: #e9d7ff;
+  border-color: #d1acff;
+  background: linear-gradient(to right, #b791ff var(--role-progress), #372c55 var(--role-progress)) bottom / 100% 3px no-repeat, #211941ed;
+  opacity: 1;
+  transition: none;
+}
+.extinction-role-action i { background: #7ff7d4; }
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions button.extinction-role-action[data-contact='counter'] {
+  color: #271505; background: #ffc677; border-color: #fff3ce;
+}
+@media (max-width: 1000px), (max-height: 500px) {
+  .extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] { padding: 4px; gap: 2px; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-stats[data-fps-vitals] > span {
+    font-size: calc(11px * var(--game-hud-scale, 1)); padding: 2px 3px;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions .btn-retro {
+    font-size: calc(10px * var(--game-hud-scale, 1));
+  }
+}

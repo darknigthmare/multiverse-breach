@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import {
+  MELEE_ACTIONS,
   MELEE_REMAPPABLE_SLOTS,
   findMeleeAxisConflict,
   formatMeleeInputCode,
@@ -7,6 +8,7 @@ import {
 } from '../game/melee/meleeInputMap';
 import { CHARGED_ATTACK_DATA } from '../game/melee/meleeStateMachine';
 import HeldControlButton from './HeldControlButton.jsx';
+import './MeleeActionHud.css';
 
 const SLOT_LABELS = Object.freeze({
   moveLeft: { fr: 'GAUCHE', en: 'LEFT' },
@@ -42,6 +44,35 @@ const STATE_LABELS = Object.freeze({
   crouchIdle: { fr: 'ACCROUPI', en: 'CROUCHING' },
   jumpStart: { fr: 'SAUT', en: 'JUMP' },
   jumpRise: { fr: 'ASCENSION', en: 'RISING' },
+  jumpApex: { fr: 'SOMMET', en: 'APEX' },
+  fastFall: { fr: 'CHUTE RAPIDE', en: 'FAST FALL' },
+  land: { fr: 'RÉCEPTION', en: 'LANDING' },
+  turn: { fr: 'DEMI-TOUR', en: 'TURN' },
+  crouchEnter: { fr: 'ACCROUPI', en: 'CROUCHING' },
+  crouchExit: { fr: 'RELÈVE', en: 'STANDING' },
+  crouchLight: { fr: 'COUP BAS', en: 'LOW HIT' },
+  crouchCharge: { fr: 'CHARGE BASSE', en: 'LOW CHARGE' },
+  attackLight1: { fr: 'ENCHAÎNEMENT 1/3', en: 'COMBO 1/3' },
+  attackLight2: { fr: 'ENCHAÎNEMENT 2/3', en: 'COMBO 2/3' },
+  attackLight3: { fr: 'ENCHAÎNEMENT 3/3', en: 'COMBO 3/3' },
+  aerialNeutral: { fr: 'COUP AÉRIEN', en: 'AIR HIT' },
+  aerialForward: { fr: 'COUP AVANT', en: 'FORWARD AIR' },
+  aerialDown: { fr: 'PLONGÉE', en: 'DOWN AIR' },
+  attackRecovery: { fr: 'REPRISE', en: 'RECOVERY' },
+  chargeRecovery: { fr: 'REPRISE', en: 'RECOVERY' },
+  chargeRelease: { fr: 'COUP CHARGÉ', en: 'CHARGED HIT' },
+  shieldHit: { fr: 'BLOCAGE', en: 'BLOCK' },
+  shieldEnter: { fr: 'GARDE', en: 'GUARD' },
+  shieldExit: { fr: 'FIN DE GARDE', en: 'GUARD END' },
+  perfectShield: { fr: 'PARADE PARFAITE', en: 'PERFECT BLOCK' },
+  ledgeClimb: { fr: 'REMONTÉE', en: 'CLIMB' },
+  ledgeJump: { fr: 'SAUT DU BORD', en: 'LEDGE JUMP' },
+  ledgeDrop: { fr: 'LÂCHER PRISE', en: 'DROP' },
+  ledgeAttack: { fr: 'RIPOSTE AU BORD', en: 'LEDGE ATTACK' },
+  special: { fr: 'SPÉCIALE', en: 'SPECIAL' },
+  taunt1: { fr: 'PROVOCATION', en: 'TAUNT' },
+  victory: { fr: 'VICTOIRE', en: 'VICTORY' },
+  defeat: { fr: 'DÉFAITE', en: 'DEFEAT' },
   fall: { fr: 'CHUTE', en: 'FALLING' },
   chargeStart: { fr: 'AMORCE DE CHARGE', en: 'CHARGE START' },
   chargeLoop: { fr: 'CHARGE', en: 'CHARGING' },
@@ -64,6 +95,18 @@ const TOUCH_CONTROLS = Object.freeze([
   { id: 'special', glyph: 'S' },
   { id: 'taunt', glyph: 'T' }
 ]);
+
+const LEDGE_CONTROLS = Object.freeze([
+  { id: 'climb', glyph: '↥' },
+  { id: 'drop', glyph: '↓' },
+  { id: 'jump', glyph: '↑' },
+  { id: 'ledgeAttack', glyph: '◆' }
+]);
+
+const shortLabels = {
+  crouch: ['BAS', 'DUCK'], attackLight: ['LÉGER', 'LIGHT'], chargedAttack: ['CHARGE', 'CHARGE'],
+  taunt: ['DÉFI', 'TAUNT'], ledgeAttack: ['RIPOSTE', 'STRIKE']
+};
 
 const panelStyle = {
   color: '#dffcff',
@@ -113,6 +156,7 @@ const formatCode = (code, isFrench) => {
 const readableState = (actor, isFrench) => {
   if (!actor) return isFrench ? 'EN ATTENTE' : 'STANDBY';
   if (Number(actor.shieldBreakTimer) > 0) return STATE_LABELS.shieldBreak[isFrench ? 'fr' : 'en'];
+  if (actor.state === 'perfectShield') return STATE_LABELS.perfectShield[isFrench ? 'fr' : 'en'];
   if (actor.guarding) return isFrench ? 'EN GARDE' : 'GUARDING';
   if (actor.charging) return isFrench ? 'CHARGE' : 'CHARGING';
   if (actor.ledge) return isFrench ? 'SUSPENDU' : 'LEDGE HANG';
@@ -128,6 +172,8 @@ export default function MeleeControlsPanel({
   onRemap,
   onReset,
   runtimeActor,
+  team = [],
+  touchMode = false,
   superProfile = null,
   onTouchAction,
   trial = false,
@@ -192,6 +238,18 @@ export default function MeleeControlsPanel({
   const chargeSeconds = clamp(Number(runtimeActor?.chargeHoldSeconds) || 0, 0, CHARGED_ATTACK_DATA.maxHoldSeconds);
   const chargePercent = Math.round((chargeSeconds / CHARGED_ATTACK_DATA.maxHoldSeconds) * 100);
   const superCharge = clamp(Number(runtimeActor?.specialCharge) || 0, 0, 100);
+  const atLedge = runtimeActor?.currentHp > 0 && Boolean(runtimeActor.ledge);
+  const touchControls = atLedge ? LEDGE_CONTROLS : TOUCH_CONTROLS;
+  const airborne = ['jumpStart','jumpRise','jumpApex','fall','fastFall','ledgeDrop','ledgeJump',
+    'aerialNeutral','aerialForward','aerialDown'].includes(runtimeActor?.state);
+  const guardBroken = runtimeActor?.shieldBreakTimer > 0;
+  const secondJump = (runtimeActor?.airJumps || 0) > 0;
+  const alert = guardBroken || (airborne && !secondJump) || guardPercent < 25;
+  const heldCharge = runtimeActor?.charging;
+  const keyLabel = id => formatCode(normalizedMaps.player[MELEE_ACTIONS[id]]?.[0], isFrench);
+  const briefLabel = control => !trial && shortLabels[control.id]?.[isFrench ? 0 : 1];
+  const touchLevels = runtimeActor && !trial
+    ? { shield: guardPercent, chargedAttack: chargePercent, special: Math.floor(superCharge) } : {};
 
   const slotLabel = slot => (
     (trial ? TRIAL_SLOT_LABELS[slot.id] : null)?.[isFrench ? 'fr' : 'en']
@@ -331,41 +389,48 @@ export default function MeleeControlsPanel({
         </button>
       </header>}
 
-      {showMeters && <div className="melee-live-meters" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 5 }}>
-        <div style={{ padding: 6, border: '1px solid rgba(57, 197, 187, 0.18)', background: 'rgba(0, 0, 0, 0.22)' }}>
-          <span style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, color: '#9db8bc' }}>
-            <b>{copy.guard}</b><output>{guardPercent}%</output>
-          </span>
-          <progress aria-label={copy.guard} value={guardValue} max={guardMaximum} style={{ width: '100%', height: 8, accentColor: guardPercent < 25 ? '#ff6868' : '#62f3e8' }} />
+      {showMeters && <div className="melee-live-meters melee-action-card"
+        data-stance={atLedge ? 'ledge' : heldCharge ? 'charging' : airborne ? 'air' : 'ground'}
+        data-alert={alert}>
+        <div className="melee-action-heading">
+          <strong>{atLedge
+            ? (runtimeActor.ledge.side === 'left' ? '→ ' : '← ') + (isFrench ? 'RETOUR AU BORD' : 'LEDGE OPTIONS')
+            : readableState(runtimeActor, isFrench)}</strong>
+          {guardBroken ? <b>{(Math.ceil(runtimeActor.shieldBreakTimer * 10) / 10).toFixed(1)} s</b>
+            : airborne && !atLedge ? <b>{secondJump ? (isFrench ? '↑ SAUT AÉRIEN' : '↑ AIR JUMP')
+              : (isFrench ? 'SAUT ÉPUISÉ' : 'NO JUMPS')}</b>
+              : !trial && team.length > 0 && <span>{isFrench ? 'ÉQUIPE' : 'TEAM'} {team.filter(a => a.currentHp > 0).length}/{team.length}</span>}
         </div>
-        <div style={{ padding: 6, border: '1px solid rgba(57, 197, 187, 0.18)', background: 'rgba(0, 0, 0, 0.22)' }}>
-          <span style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, color: '#9db8bc' }}>
-            <b>{copy.charge}</b><output>{chargePercent}%</output>
-          </span>
-          <progress aria-label={copy.charge} value={chargePercent} max={100} style={{ width: '100%', height: 8, accentColor: '#ffe66d' }} />
-        </div>
-        <div style={{ minWidth: 0, padding: 6, border: '1px solid rgba(57, 197, 187, 0.18)', background: 'rgba(0, 0, 0, 0.22)' }}>
-          <span style={{ display: 'block', marginBottom: 4, color: '#9db8bc' }}><b>{copy.state}</b></span>
-          <output style={{ display: 'block', overflow: 'hidden', color: '#ffe66d', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {readableState(runtimeActor, isFrench)}
-          </output>
-        </div>
-      </div>}
-
-      {showMeters && !trial && superProfile && (
-        <div style={{ padding: 8, border: `1px solid ${superProfile.color || '#ffe66d'}`, background: 'rgba(0, 0, 0, 0.3)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 5 }}>
-            <strong>SUPER · {superProfile.name}</strong>
-            <output>{Math.floor(superCharge)}%</output>
+        {atLedge && !touchMode && <div className="melee-ledge-keys">
+          {LEDGE_CONTROLS.map(control => <span key={control.id}>
+            <kbd>{keyLabel(control.id)}</kbd>{briefLabel(control) || slotLabel(control)}
+          </span>)}
+        </div>}
+        {atLedge && touchMode && <div className="melee-edge-note">
+          {isFrench ? 'Choisir une sortie avec les commandes tactiles.' : 'Choose a ledge action below.'}
+        </div>}
+        <div className="melee-gauges">
+          <div className="melee-gauge" data-low={guardPercent < 25}>
+            <div><b>{copy.guard}</b><span>{guardPercent}%</span></div>
+            <progress aria-label={copy.guard} value={guardValue} max={guardMaximum} />
           </div>
-          <progress aria-label={`Super ${superProfile.name}`} value={superCharge} max={100} style={{ width: '100%', height: 8, accentColor: superProfile.color || '#ffe66d' }} />
-          <p style={{ margin: '6px 0 0', color: '#abc1c6', lineHeight: 1.5 }}>
-            {isFrench
-              ? 'Commande spéciale : technique à 30 % ; super à 100 %. Le super consomme toute la jauge.'
-              : 'Special command: technique at 30%; super at 100%. The super consumes the full gauge.'}
-          </p>
+          <div className="melee-gauge melee-power" data-full={heldCharge ? chargePercent === 100 : superCharge >= 100}>
+            {heldCharge || trial ? <>
+              <div><b>{copy.charge}</b><span>{chargePercent}%</span></div>
+              <progress aria-label={copy.charge} value={chargePercent} max={100} />
+            </> : <>
+              <div><b>{superProfile ? 'SUPER' : (isFrench ? 'ÉNERGIE' : 'POWER')}</b><span>{Math.floor(superCharge)}%</span></div>
+              <progress aria-label={superProfile ? 'Super ' + superProfile.name : isFrench ? 'Énergie' : 'Power'} value={superCharge} max={100} />
+            </>}
+          </div>
         </div>
-      )}
+        {!atLedge && !trial && (heldCharge || superProfile) && <div className="melee-technique">
+          {heldCharge
+            ? <strong>{isFrench ? 'Relâcher pour frapper' : 'Release to strike'}</strong>
+            : <><strong>{superProfile.name}</strong>
+              <span>{isFrench ? 'Technique' : 'Skill'} 30% · Super {superProfile.meterCost || 100}%</span></>}
+        </div>}
+      </div>}
 
       {showSettings && <p id={liveId} role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: 13, margin: 0, color: capture ? '#ffe66d' : '#8fa8ad' }}>
         {announcement || copy.instructions}
@@ -378,22 +443,29 @@ export default function MeleeControlsPanel({
 
       {showTouch && <fieldset className="melee-touch-field" style={{ margin: 0, padding: '7px 8px 8px', border: '1px solid rgba(57, 197, 187, 0.22)', borderRadius: 4 }}>
         <legend style={{ padding: '0 5px', color: '#62f3e8', letterSpacing: '0.1em' }}>{copy.touch}</legend>
-        <div className="melee-touch-buttons" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 5 }}>
-          {TOUCH_CONTROLS.map(control => {
+        <div className="melee-touch-buttons" data-ledge={atLedge} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 5 }}>
+          {touchControls.map(control => {
             const label = (trial ? TRIAL_SLOT_LABELS[control.id] : null)?.[isFrench ? 'fr' : 'en']
               || SLOT_LABELS[control.id]?.[isFrench ? 'fr' : 'en']
               || control.id;
+            const level = touchLevels[control.id];
+            const spent = control.id === 'jump' && airborne && !secondJump && !atLedge;
             return (
               <HeldControlButton
                 key={control.id}
                 type="button"
                 aria-label={label}
+                aria-description={spent ? (isFrench ? 'Saut aérien épuisé' : 'No air jumps left')
+                  : level != null ? level + '%' : undefined}
                 data-touch-slot={control.id}
+                data-meter={level}
+                data-warning={spent || (control.id === 'shield' && guardPercent < 25)}
                 disabled={disabled}
                 title={label}
                 onInput={(source, phase) => onTouchAction?.(control.id, phase, source)}
                 style={{
                   ...retroButtonStyle,
+                  '--melee-level': level != null ? level + '%' : undefined,
                   minHeight: 42,
                   padding: '5px 6px',
                   display: 'grid',
@@ -403,8 +475,8 @@ export default function MeleeControlsPanel({
                   userSelect: 'none'
                 }}
               >
-                <b aria-hidden="true" style={{ color: '#62f3e8', fontSize: 14 }}>{control.glyph}</b>
-                <small style={{ font: 'inherit', fontSize: 8 }}>{label}</small>
+                <b aria-hidden="true" style={{ color: '#62f3e8', fontSize: 14 }}>{spent ? '×' : control.glyph}</b>
+                <small style={{ font: 'inherit', fontSize: 9 }}>{briefLabel(control) || label}</small>
               </HeldControlButton>
             );
           })}

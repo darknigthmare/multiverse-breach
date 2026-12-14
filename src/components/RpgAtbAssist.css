@@ -124,3 +124,44 @@
   .rpg-assist-panel .rpg-assist { font-size: 11px; padding: 3px 7px; }
   .rpg-assist-panel .rpg-commit { margin-top: 3px !important; }
 }
+
+.rpg-forecast {
+  display: flex; align-items: stretch; gap: 5px; container-type: inline-size;
+}
+.rpg-forecast .rpg-intent { flex: 1; min-width: 0; }
+.rpg-forecast .rpg-intent-target { flex: 1 0 42%; text-align: right; }
+.rpg-interpose {
+  pointer-events: auto; flex: 0 0 118px; min-height: 44px; max-width: 38%;
+  display: grid; align-content: center; gap: 1px; cursor: pointer;
+  border: 1px solid #79d8d0; border-radius: 4px; background: linear-gradient(130deg,#104141,#051321);
+  font: 600 11px/1.1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #b9f9ec;
+}
+.rpg-interpose strong { font-size: 12px; color: white; }
+.rpg-interpose span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpg-interpose[data-precise=true] { border-color: #ffdc86; color: #ffe9a7; background: linear-gradient(135deg,#574028,#151524); }
+.rpg-interpose[aria-pressed=true] { color: #eaffff; background: #075c5a; border-color: #95fff4; }
+.rpg-interpose:is(:hover,:focus-visible):enabled { outline: 2px solid #fff0c7; outline-offset: 1px; }
+.combat-mode-rpg .combat-squad-strip button { position: relative; background: linear-gradient(140deg,#102437f7,#050c19f7); }
+.combat-mode-rpg .combat-squad-strip button.is-selected { border-color: #fbda9a; background: linear-gradient(120deg,#3e302c,#112338); box-shadow: inset 0 -2px #edc982; }
+.combat-mode-rpg .combat-squad-strip button[data-threat=target] { border-top: 2px solid #ff846f; }
+.combat-mode-rpg .combat-squad-strip [data-threat=target] kbd { color: #ff9983; opacity: 1; font: bold 18px/1 system-ui; }
+.combat-mode-rpg .combat-squad-strip strong { font-family: system-ui,sans-serif; }
+.combat-mode-rpg .combat-squad-strip .rpg-turn-meter {
+  display: flex; justify-content: space-between; gap: 2px; font: 650 10px/1.45 system-ui,sans-serif;
+  text-transform: uppercase; color: #9ec9d9; font-variant-numeric: tabular-nums;
+}
+.combat-mode-rpg .combat-squad-strip :is([data-ready=true],[data-threat=guarded]) .rpg-turn-meter { color: #78ffce; }
+.combat-mode-rpg .combat-squad-strip [data-threat=target] .rpg-turn-meter { color: #ffae92; }
+.combat-mode-rpg .combat-squad-strip .combat-hp-track { height: 5px; }
+.combat-mode-rpg .combat-squad-strip .combat-atb-track { height: 3px; margin-top: 0; }
+.combat-mode-rpg .combat-squad-strip button[data-ready=true] .combat-atb-track b { background: #79ffe1; }
+@container (max-width: 480px) {
+  .rpg-forecast .rpg-intent strong span { display: none; }
+  .rpg-interpose { flex-basis: 102px; padding: 2px; }
+  .rpg-interpose strong { font-size: 11px; }
+  .rpg-forecast .rpg-intent b { font-size: 10px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .combat-mode-rpg .combat-squad-strip .rpg-turn-meter { display: none; }
+  .rpg-interpose { gap: 0; font-size: 10px; }
+}

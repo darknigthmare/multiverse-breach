@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HEROES_DB, EQUIP_ITEMS_DB } from '../src/game/heroes.js';
+import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
+import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
 import { getMosaicExhibits, getMosaicExhibitZones } from '../src/game/mosaicExhibits.js';
@@ -8,14 +10,15 @@ import { advanceMosaicPlayer, getMosaicZoneAnchor, getMosaicSceneObstacles, reso
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, normalizeMosaicCharacterMissions,
   getMosaicCharacterMissionObjective, getMosaicCharacterMissionZones, startMosaicCharacterMission,
   advanceMosaicCharacterMission, resolveMosaicCharacterMission, getMosaicCharacterMissionWorldObjects,
-  getMosaicCharacterMissionPropZones, advanceMosaicCharacterMissionWalk } from '../src/game/mosaicCharacterMissions.js';
+  acceptMosaicCharacterMissionRequest, getMosaicCharacterMissionPropZones, advanceMosaicCharacterMissionWalk } from '../src/game/mosaicCharacterMissions.js';
 import { getMosaicMissionWalkSpec, getMosaicMissionWalkProgress, recordMosaicMissionWalk } from '../src/game/mosaicMissionWalks.js';
 
+const districtWorlds = ['Ilyr Concordat', 'Valedor: The Shattered Crown'];
 function contextFor(universe) {
   const residents = HEROES_DB.filter(hero => hero.universe === universe);
   const unlockedHeroIds = [createPlayerHero().id, ...residents.map(hero => hero.id)];
-  const slug = universe === 'Nexus de Convergence' ? 'nexus-de-convergence' : universe.toLowerCase();
-  const district = { id: `universe-${slug}`, universe, worldW: 1920, worldH: 1180, place: { type: 'city' } };
+  const slug = universe.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const district = { id: `universe-${slug}`, universe, worldW: 1920, worldH: 1180, place: districtWorlds.includes(universe) ? getUniverseHubPlace(universe, 'fr') : { type: 'city' } };
   const exhibits = getMosaicExhibits(EQUIP_ITEMS_DB, universe);
   const anchor = { id: `${district.id}-core`, universe, action: 'anchor', x: 760, y: 875, w: 400, h: 150 };
   return { district, residents, exhibits, anchor, unlockedHeroIds };
@@ -23,7 +26,7 @@ function contextFor(universe) {
 const context = contextFor('Nexus de Convergence');
 const { exhibits, anchor, unlockedHeroIds: owned } = context;
 const catalog = getMosaicCharacterMissionCatalog(context);
-const allCatalog = ['Nexus de Convergence', 'Halo', 'Alien'].flatMap(universe => getMosaicCharacterMissionCatalog(contextFor(universe)));
+const allCatalog = ['Nexus de Convergence', 'Halo', 'Alien', ...districtWorlds].flatMap(universe => getMosaicCharacterMissionCatalog(contextFor(universe)));
 function sceneFor(progress, mission) {
   const { district, anchor, residents, exhibits } = contextFor(mission.universe);
   const objective = getMosaicCharacterMissionObjective(progress, mission);
@@ -38,7 +41,7 @@ function resolved(progress, mission) {
   return resolveMosaicInteraction(target, scene, { type, id });
 }
 
-test('every Nexus identity and both DLC senders have distinct authored bilingual contracts', () => {
+test('every Nexus identity, both new district residents and both DLC senders have distinct authored bilingual contracts', () => {
   assert.deepEqual(new Set(catalog.map(mission => mission.heroId)), new Set(owned));
   assert.equal(catalog.filter(mission => !mission.requiresMissionId).length, owned.length);
   assert.equal(catalog.filter(mission => mission.requiresMissionId).length, owned.length + 8);
@@ -53,7 +56,7 @@ test('every Nexus identity and both DLC senders have distinct authored bilingual
       assert.equal(ending.type, 'npc'); assert.equal(ending.targetId, mission.heroId === 'player_anchor' ? 'arca_mirelle' : mission.heroId);
       assert.ok(ending.dialogue.fr && ending.dialogue.en);
     } else assert.equal(ending.type, 'anchor');
-    assert.ok(mission.source.startsWith(mission.universe === 'Nexus de Convergence' ? 'src/game/' : `DLC/${mission.universe}/data/`));
+    assert.ok(mission.source.startsWith(['Nexus de Convergence', ...districtWorlds].includes(mission.universe) ? 'src/game/' : `DLC/${mission.universe}/data/`));
     for (const step of mission.steps) {
       assert.ok(step.text.fr.length > 10 && step.text.en.length > 10);
       if (step.type === 'npc') assert.ok(residents.some(hero => hero.id === step.targetId));
@@ -108,6 +111,7 @@ for (const mission of allCatalog) {
     const { district, anchor } = contextFor(mission.universe);
     let progress = startMosaicCharacterMission(finishedPrerequisite(mission, originRoute), mission).progress;
     const state = { player: { x: 820, y: 760, speed: 2.35 }, keys: {}, npcs: [], obstacles: [] };
+    const buildings = getMosaicLayoutObstacles(getMosaicCityLayout(district));
     let moved = 0;
     for (let index = 0; index < mission.steps.length; index++) {
       let { objective, zones, propZones, npcs } = sceneFor(progress, mission);
@@ -127,7 +131,7 @@ for (const mission of allCatalog) {
           while (!getMosaicCharacterMissionObjective(progress, mission).walk.completed) {
             const currentScene = sceneFor(progress, mission), target = currentScene.objective.walk.next;
             state.npcs = currentScene.npcs;
-            state.obstacles = getMosaicSceneObstacles(district, [...currentScene.zones, ...currentScene.propZones]);
+            state.obstacles = getMosaicSceneObstacles(district, [...currentScene.zones, ...currentScene.propZones]).concat(buildings);
             state.destination = { x: target.x, y: target.y }; state.destinationRoute = null;
             state.pendingInteraction = { type: 'zone', id: currentScene.objective.targetId };
             let earned = false;
@@ -149,7 +153,7 @@ for (const mission of allCatalog) {
           ({ objective, zones, propZones, npcs } = sceneFor(progress, mission));
         }
         const preferred = { type: objective.targetType, id: objective.targetId };
-        state.npcs = npcs; state.obstacles = getMosaicSceneObstacles(district, [...zones, ...propZones]);
+        state.npcs = npcs; state.obstacles = getMosaicSceneObstacles(district, [...zones, ...propZones]).concat(buildings);
         state.destination = preferred.type === 'npc' ? npcs.find(npc => npc.hero.id === preferred.id) : getMosaicZoneAnchor(zones.find(zone => zone.id === preferred.id));
         state.pendingInteraction = preferred;
         let interaction = resolveMosaicInteraction(state.player, { zones, npcs }, preferred);
@@ -408,4 +412,81 @@ test('unknown DLC records survive normalization; reordered steps and invalid con
     assert.equal(startMosaicCharacterMission(corrupt, mission).changed, false);
   }
   assert.equal(MOSAIC_CHARACTER_MISSIONS.length, allCatalog.length);
+});
+
+for (const [universe, sender, item] of [
+  ['Ilyr Concordat', 'ixo_9', 'alien_nym_consensus_node'],
+  ['Valedor: The Shattered Crown', 'brokk_embervein', 'fantasy_mithral_anvil_shard']
+]) test(sender + ' · only the local resident, inspected exhibit, chosen walk and return can unlock transmission', () => {
+  const scene = contextFor(universe);
+  const [mission] = getMosaicCharacterMissionCatalog({ ...scene, unlockedHeroIds: [sender] });
+  assert.equal(mission.heroId, sender);
+  assert.equal(mission.steps[1].targetId, item);
+  for (const unavailable of [
+    { unlockedHeroIds: scene.unlockedHeroIds.filter(id => id !== sender) },
+    { residents: scene.residents.filter(hero => hero.id !== sender) },
+    { exhibits: scene.exhibits.filter(entry => entry.id !== item) }
+  ]) assert.ok(!getMosaicCharacterMissionCatalog({ ...scene, ...unavailable }).some(entry => entry.id === mission.id));
+
+  const empty = normalizeMosaicCharacterMissions({ cityAtlas: { atrium: ['watch'] } });
+  const hero = scene.residents.find(h => h.id === sender);
+  const meeting = { type: 'npc', id: sender, target: { hero }, distance: 12 };
+  assert.equal(acceptMosaicCharacterMissionRequest(empty, mission, { ...meeting, distance: 72 }).changed, false);
+  assert.equal(acceptMosaicCharacterMissionRequest(empty, mission, { ...meeting,
+    target: { hero: { ...hero, universe: 'Nexus de Convergence' } } }).changed, false);
+  const routes = [];
+  for (const [branch, lang] of ['fr', 'en'].entries()) {
+    let progress = acceptMosaicCharacterMissionRequest(empty, mission, meeting, lang).progress;
+    const objective = () => getMosaicCharacterMissionObjective(progress, mission, lang);
+    const interact = () => {
+      const hit = resolved(progress, mission);
+      assert.equal(advanceMosaicCharacterMission(progress, mission, { ...hit, distance: 100 }, lang).progress, progress);
+      const next = advanceMosaicCharacterMission(progress, mission, hit, lang);
+      assert.equal(next.changed, true);
+      assert.ok(next.feedback);
+      progress = next.progress;
+    };
+    const exhibit = resolved(progress, mission);
+    assert.equal(advanceMosaicCharacterMission(progress, mission, { ...exhibit,
+      target: { ...exhibit.target, exhibitId: 'unrelated' } }, lang).reason, 'wrong_target');
+    interact();
+    const repair = resolved(progress, mission);
+    assert.equal(advanceMosaicCharacterMission(progress, mission, { ...repair,
+      target: { ...repair.target, x: repair.target.x + 1 } }, lang).reason, 'wrong_target');
+    interact();
+    const selected = objective().step.choices.filter(c => c.valid)[branch];
+    progress = resolveMosaicCharacterMission(progress, mission, selected.id, lang).progress;
+    const step = objective().step;
+    const route = getMosaicMissionWalkSpec(step).points;
+    routes.push(route.map(p => [p.x, p.y]));
+    assert.equal(route.length, 3);
+    assert.equal(advanceMosaicCharacterMission(progress, mission, resolved(progress, mission), lang).reason, 'walk_pending');
+    const walk = point => advanceMosaicCharacterMissionWalk(progress, mission,
+      { districtId: mission.districtId, from: { x: point.x - 2, y: point.y }, to: point,
+        elapsedMs: 1000 / 60, distance: 2, speed: 2.35 }, lang);
+    assert.equal(walk(route.at(-1)).changed, false);
+    for (const [i, point] of route.entries()) {
+      assert.ok(objective().text.includes(point.label[lang]));
+      progress = walk(point).progress;
+      progress = normalizeMosaicCharacterMissions(sanitizeSaveCore({ activityProgress: { mosaicCharacterMissions: progress } })
+        .activityProgress.mosaicCharacterMissions);
+      assert.equal(objective().walk.visited, i + 1);
+    }
+    interact();
+    assert.equal(objective().targetId, sender);
+    const premature = { type: 'zone', target: scene.anchor, id: scene.anchor.id, distance: 0 };
+    assert.equal(advanceMosaicCharacterMission(progress, mission, premature, lang).changed, false);
+    interact();
+    assert.equal(objective().targetId, scene.anchor.id);
+    assert.equal(progress.records[mission.id].completed, false);
+    interact();
+    const saved = progress.records[mission.id];
+    assert.equal(saved.completed, true);
+    assert.equal(objective().resolution, selected.result[lang]);
+    assert.equal(saved.operationReceipts[step.id].branchChoiceId, selected.id);
+    assert.deepEqual(saved.operationReceipts[step.id].walkPointIds, route.map(p => p.id));
+    assert.equal(saved.operationReceipts.report.targetId, scene.anchor.id);
+    assert.deepEqual(progress.cityAtlas, empty.cityAtlas);
+  }
+  assert.notDeepEqual(routes[0], routes[1]);
 });

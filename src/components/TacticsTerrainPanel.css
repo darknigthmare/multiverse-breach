@@ -1,0 +1,99 @@
+.combat-terrain-overlay.tactics-terrain-dock {
+  width: min(100%, clamp(220px, 15.5vw, 330px));
+  padding: 0;
+  border: 1px solid #58899c;
+  border-radius: 8px;
+  background: #061923f7;
+  box-shadow: 0 5px 20px #0008;
+  scrollbar-width: thin;
+  scrollbar-color: #568995 #09212d;
+  overscroll-behavior: contain;
+}
+
+.tactics-inspector {
+  --accent: #7af4dc;
+  font: 500 13px/1.35 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #e6f6fa;
+}
+.tactics-inspector[data-danger="true"] { --accent: #ffb275; }
+.tactics-inspector button { cursor: pointer; font: inherit; }
+.tactics-inspector button:disabled { cursor: default; opacity: 0.64; }
+.tactics-inspector :is(button, select):focus-visible { outline: 2px solid #fcdf9e; outline-offset: -3px; }
+.tactics-inspector-quick { position: sticky; top: 0; z-index: 1; background: #071e2b; }
+.tactics-inspector-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: linear-gradient(115deg, #103448, #0a2131);
+  color: #e3f3ff;
+}
+.tactics-inspector-toggle strong {
+  color: var(--accent);
+  font: bold 12px ui-monospace, monospace;
+  white-space: nowrap;
+}
+.tactics-inspector-toggle:hover, .tactics-facing-control select:hover { background: #143e51; }
+.tactics-inspector-fold { color: #97c1d6; font-size: 11px; white-space: nowrap; }
+.tactics-inspector-fold b { margin-left: 4px; color: var(--accent); font-size: 15px; }
+.tactics-inspector-order { display: flex; gap: 6px; padding: 6px; }
+.tactics-facing-control { min-width: 0; flex: 1.4; }
+.tactics-facing-control select { text-overflow: ellipsis; }
+.tactics-inspector .tactics-confirm-cell {
+  flex: 1;
+  color: #07262a;
+  font-weight: 750;
+  background: var(--accent);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 5px;
+}
+.tactics-inspector .tactics-confirm-cell:hover:enabled { filter: brightness(1.1); }
+.tactics-inspector .tactics-confirm-cell:disabled { background: #385468; color: #ebfaff; }
+.tactics-confirm-cell strong {
+  margin-left: 12px;
+  border-radius: 3px;
+  padding: 2px 6px;
+  background: #052d34;
+  color: #f4ffff;
+}
+.tactics-inspector-forecast:not(:empty) { padding: 2px 6px 6px; }
+.tactics-inspector-hint { display: none; }
+.tactics-inspector-details:not([hidden]) {
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.tactics-inspector-details select { min-width: 0; }
+.tactics-inspector-details button { flex-grow: 1; }
+
+@media (max-width: 1150px), (max-height: 765px) {
+  .tactics-inspector[data-expanded="false"] .tactics-inspector-forecast { display: none; }
+}
+/* The live gap is measured between the header and the squad buttons.
+   In portrait the free space is above the board, directly under the header. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .combat-terrain-overlay.tactics-terrain-dock {
+    top: calc(-1 * var(--combat-terrain-max-height, 45dvh) - 10px);
+    bottom: auto;
+    width: 100%;
+  }
+}
+@media (max-height: 535px) {
+  .tactics-inspector-quick { position: static; }
+}
+@media (max-width: 520px) and (min-height: 770px) and (orientation: portrait) {
+  .tactics-inspector[data-expanded="false"] .tactics-inspector-hint {
+    display: block;
+    padding: 1px 9px 8px;
+    font-size: 12px;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+}

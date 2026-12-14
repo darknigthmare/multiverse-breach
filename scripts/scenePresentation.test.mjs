@@ -262,6 +262,8 @@ function walkingPointerContext() {
     destinationRoute: { points: [{ x: 100, y: 100 }] }, pendingInteraction: null };
   const interactions = [], messages = [];
   const env = { sessionPausedRef: { current: false }, cityMenuRef: { current: false }, stateRef: { current: state },
+    sceneHudRef: { current: null }, setTerminalSection: section => messages.push(section),
+    setCityMenuOpen: open => messages.push(open),
     canvasRef: { current: { width: 960, height: 540, focus() {},
       getBoundingClientRect: () => ({ left: 13, top: 17, width: 480, height: 270 }) } },
     district, zones, getMosaicInteractionTargets, resolveMosaicInteraction, clampMosaicPosition,
@@ -275,8 +277,20 @@ function walkingPointerContext() {
   const pointer = new Function(...Object.keys(env), `${source.slice(start, end)}; return moveToPointer;`)(...Object.values(env));
   const click = (target = point) => pointer({ pointerType: 'mouse', button: 0,
     clientX: 13 + (target.x - state.camera.x) / 2, clientY: 17 + (target.y - state.camera.y) / 2, preventDefault() {} });
-  return { district, mission, progress, point, zones, state, env, interactions, messages, click };
+  return { district, mission, progress, point, zones, state, env, interactions, messages, click, pointer };
 }
+
+test('a touch on the resized City minimap waits for click, then opens the map without ordering a walk', () => {
+  const { env, pointer, messages, state, interactions } = walkingPointerContext();
+  env.sceneHudRef.current = { cityMinimap: { x: 800, y: 302, width: 128, height: 76 } };
+  const tap = { pointerType: 'touch', clientX: 13 + 840 / 2, clientY: 17 + 322 / 2, preventDefault() {} };
+  pointer({ ...tap, type: 'pointerdown' });
+  assert.deepEqual(messages, []);
+  pointer({ ...tap, type: 'click' });
+  assert.deepEqual(messages, ['district', true]);
+  assert.equal(state.destination, null);
+  assert.deepEqual(interactions, []);
+});
 
 function runJournalApproach(context, overrides = {}) {
   const source = readFileSync(new URL('../src/components/HubScreen.jsx', import.meta.url), 'utf8');

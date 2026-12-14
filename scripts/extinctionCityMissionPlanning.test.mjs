@@ -254,7 +254,7 @@ test('source provenance includes static dependencies with actual hashes, not jus
 
 test('walked City branches retain their ordered places, physical endpoint and runtime sources', () => {
   const expected = new Set(['city-anchor-shared-beacon-v1', 'city-bastion-bulwark-relief-v1',
-    'city-nova-present-pulse-v1', 'city-sable-night-signs-v1']);
+    'city-nova-present-pulse-v1', 'city-sable-night-signs-v1', 'city-ixo-late-voice-v1', 'city-brokk-oath-bell-v1']);
   const found = new Set();
   for (const mission of catalog.runtimeMissions) {
     const original = MOSAIC_CHARACTER_MISSIONS.find(item => item.id === mission.id);

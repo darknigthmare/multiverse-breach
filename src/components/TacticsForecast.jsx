@@ -13,11 +13,10 @@ export function TacticsGuardSelector({ choices, selectedId, disabled, onSelect, 
   if (!choices?.length) return null;
   const french = lang === 'fr';
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-      {french ? 'Orientation' : 'Facing'}
+    <label className="tactics-facing-control">
       <select aria-label={french ? 'Orientation' : 'Facing'} value={choices.some(option => option.id === selectedId) ? selectedId : ''}
         disabled={disabled} onChange={event => onSelect?.(event.target.value)}
-        style={{ ...style, flex: '1 1 150px' }}>
+        style={{ ...style, width: '100%' }}>
         <option value="" disabled>{french ? 'Choisir une direction' : 'Choose a direction'}</option>
         {choices.map(option => <option key={option.id} value={option.id}>
           {guardHeading(option.direction, lang)}{option.stay ? french ? ' · actuelle' : ' · current' : ''}
@@ -45,6 +44,21 @@ function impactText(entry, fr) {
   return effects[entry.effect]?.[fr ? 0 : 1] || (fr ? 'Effet' : 'Effect');
 }
 
+export function TacticsSummary({ forecast, fr }) {
+  if (!forecast) return null;
+  const { kind, targets, incoming, haltedBy, tileDelta, lethal, reduction, guardFront, remainingMovement } = forecast;
+  if (kind === 'action') return targets.length === 1
+    ? impactText(targets[0], fr) : (fr ? 'Cibles ' : 'Targets ') + targets.length;
+  if (kind === 'guard') return (fr ? 'Garde −' : 'Guard −') + percent(reduction)
+    + ' · ' + guardFront.length + (fr ? ' case' : ' cell') + (guardFront.length === 1 ? '' : 's');
+  if (lethal) return fr ? 'KO à l’arrivée' : 'KO on arrival';
+  if (haltedBy) return fr ? 'Garde adverse · arrêt' : 'Enemy guard · stop';
+  const risk = tileDelta
+    ? (tileDelta > 0 ? '+' : '') + tileDelta + (fr ? ' PV' : ' HP')
+    : (fr ? 'Menaces ' : 'Threats ') + incoming.length;
+  return risk + ' · ' + remainingMovement + (fr ? ' PA après' : ' AP left');
+}
+
 export default function TacticsForecast({ forecast, lang }) {
   if (!forecast) return null;
   const fr = lang === 'fr';
@@ -66,8 +80,13 @@ export default function TacticsForecast({ forecast, lang }) {
         {aim ? <span>{fr ? 'Portée ' : 'Range '}{forecast.range} · {fr ? 'Cibles ' : 'Targets '}{entries.length}</span>
           : <span>{fr ? 'Menaces actuelles ' : 'Current threats '}{entries.length}</span>}
       </div>
-      {guard && <span>{fr ? 'Garde jusqu’au prochain tour de cette unité. Dos exposé.'
-        : 'Guard until this unit’s next turn. Back exposed.'}</span>}
+      {guard && <span>{fr ? 'Les cases encadrées stoppent l’ennemi qui entre. Garde active jusqu’au prochain tour de cette unité. Dos exposé.'
+        : 'Entering outlined cells stops enemy movement. Guard lasts until this unit’s next turn. Back exposed.'}</span>}
+      {forecast.haltedBy && !lethal && <strong style={{ color: '#ffbc88' }}>
+        {forecast.haltedBy} · {fr ? 'Déplacement terminé à l’arrivée. Action disponible.'
+          : 'Movement ends on arrival. Action available.'}
+        {forecast.lostMovement > 0 && ' −' + forecast.lostMovement + (fr ? ' PA' : ' AP')}
+      </strong>}
       {!!tileDelta && <strong style={{ color: tileDelta > 0 ? '#7ef2ae' : '#ffb198' }}>
         {tileDelta > 0 && '+'}{tileDelta}{fr ? ' PV sur cette case' : ' HP on this cell'}{lethal && ' · KO'}
       </strong>}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reach a gate in every FPS arena through input and verify the live map."""
+"""Exercise gates and the live map or time a role parry in each FPS arena."""
 import argparse
 from pathlib import Path
 
@@ -23,6 +23,50 @@ def observe(page):
     }""")
 
 
+def exercise_parry(page, args, mode, lang, touch):
+    def stats():
+        return page.evaluate("""() => {
+          const {t,hp,armor,skillCooldown,parries}=window.__sceneQA.state();
+          return {t,hp,armor,skillCooldown,parries};
+        }""")
+
+    meters = {'extraction': 'beacon', 'infestation': 'time', 'last_signal': 'signal', 'hunt': 'trail'}
+    check(page.locator(f'[data-fps-meter="{meters[mode]}"]').is_visible(), 'incorrect mission gauge')
+    if touch:
+        box = page.get_by_role('button', name='AVANT' if lang == 'fr' else 'FORWARD', exact=True).bounding_box()
+        point = {'id': 1, 'x': box['x'] + box['width'] / 2, 'y': box['y'] + box['height'] / 2}
+        cdp = page.context.new_cdp_session(page)
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [point]})
+        page.clock.run_for(465)
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        cdp.detach()
+    else:
+        page.keyboard.down('w')
+        page.clock.run_for(465)
+        page.keyboard.up('w')
+    check(observe(page)['py'] > 5, 'forward control failed')
+    role = page.locator('[data-role-skill]')
+    for _ in range(40):
+        page.clock.run_for(100)
+        if role.get_attribute('data-contact') == 'counter':
+            break
+    check(role.get_attribute('data-contact') == 'counter', 'no counter prompt')
+    in_view(page, '.extinction-hud-dock button, .extinction-intel-button')
+    before = stats()
+    page.screenshot(path=str(args.evidence / f'{mode}-counter.png'))
+    if touch:
+        role.tap()
+    else:
+        page.keyboard.press('Shift')
+    page.clock.run_for(360)
+    after = stats()
+    check(after['parries'] == 1 and after['skillCooldown'] > 0 and role.is_disabled(), f'parry failed: {after}')
+    check(after['hp'] == before['hp'] and after['armor'] == before['armor'], 'contact dealt damage')
+    check(role.get_attribute('data-contact') == 'parried', 'no parry feedback')
+    page.screenshot(path=str(args.evidence / f'{mode}-parried.png'))
+    print('PASS', mode, 'touch' if touch else 'keyboard', before, after, flush=True)
+
+
 def exercise(page, args, mode, label, lang, touch):
     load_scene(page, 'fps', lang, args)
     page.clock.install(time=REPLAY_EPOCH)
@@ -38,6 +82,8 @@ def exercise(page, args, mode, label, lang, touch):
     page.clock.run_for(96)
     start = observe(page)
     check(start['arena'] == mode, 'selection and simulation differ')
+    if args.parry:
+        return exercise_parry(page, args, mode, lang, touch)
     a, b = start['gates']
     aim(page, start, a['wx'], a['wy'])
     page.clock.run_for(64)
@@ -83,6 +129,7 @@ def main():
     parser.add_argument('--evidence', type=Path, default=Path('/tmp/extinction-passages'))
     parser.add_argument('--executable')
     parser.add_argument('--require-art', action='store_true')
+    parser.add_argument('--parry', action='store_true', help='exercise role counter timing instead of gates')
     parser.add_argument('--case', choices=[case[0] for case in CASES])
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)

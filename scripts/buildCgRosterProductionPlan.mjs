@@ -672,7 +672,7 @@ async function main() {
   const mode = parseCgRosterProductionMode(process.argv.slice(2));
   if (mode === 'check-metadata') {
     const envelope = await buildCgRosterProductionMetadataPlan();
-    const snapshotValidation = validateCgRosterProductionSnapshot({ root: ROOT, rebuilt: envelope.plan,
+    const snapshotValidation = validateCgRosterProductionSnapshot({ root: ROOT, rebuilt: envelope.plan, validationScope: envelope.validationScope,
       heroes: HEROES_DB, catalog: CG_CATALOG, serialize: serializeCgRosterProductionPlan,
       buildReport: buildCgRosterProductionReport });
     console.log(JSON.stringify({ validationScope: envelope.validationScope,

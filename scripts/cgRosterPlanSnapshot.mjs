@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import { readCgRiftDossiers } from './cgHistoricalRiftEvidence.mjs';
-import { projectCgReviewedRuntimeAmendment } from './cgReviewedRuntimeAmendment.mjs';
-import { projectCgSource64Amendment } from './cgSource64Amendment.mjs';
-import { projectCgReviewedAvailabilityAmendment } from './cgReviewedAvailabilityAmendment.mjs';
-import { projectCgContinuation02MetadataAmendment } from './cgContinuation02MetadataAmendment.mjs';
+import { CG_REVIEWED_RUNTIME_AMENDMENT_PATH, projectCgReviewedRuntimeAmendment } from './cgReviewedRuntimeAmendment.mjs';
+import { CG_SOURCE64_AMENDMENT_PATH, CG_SOURCE64_AMENDMENT_SHA256, projectCgSource64Amendment } from './cgSource64Amendment.mjs';
+import { CG_REVIEWED_AVAILABILITY_AMENDMENT_PATH, CG_REVIEWED_AVAILABILITY_AMENDMENT_SHA256,
+  inspectCgHistoricalImageAvailability, projectCgReviewedAvailabilityAmendment } from './cgReviewedAvailabilityAmendment.mjs';
+import { getCgQuarantineWorldScope, getCgReviewedQuarantineSprite } from './cgReviewedQuarantineMetadata.mjs';
+import { getHeroSpriteSheetSrc } from '../src/game/spriteAssets.js';
+import { gunzipSync } from 'node:zlib';
+import { CG_CONTINUATION02_METADATA_AMENDMENT_PATH, CG_CONTINUATION02_METADATA_AMENDMENT_SHA256, projectCgContinuation02MetadataAmendment } from './cgContinuation02MetadataAmendment.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { CG_PUBLISHED_DELIVERY_METADATA_PINS, loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
+import { CG_GITHUB_2333_DELIVERY_METADATA_PINS, CG_PUBLISHED_DELIVERY_METADATA_PINS, loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
 
 // This append-only amendment changes current unqualified local-candidate
 // metadata only. It cannot rewrite inspected CG evidence or generation history.
@@ -244,7 +248,8 @@ function validateCurrentDescriptorAmendment({ root, rebuilt, published, projecte
     assert.equal(source.universe, change.universe); assert.equal(source.characterArcStageId, change.characterArcStageId);
     if (change.kind === 'pomni-unproduced-planning-label') {
       assert.equal(change.characterId, 'pomni');
-      assert.ok(['plan.subjects.41.characterName', 'plan.entries.288.promptBrief', 'plan.backgrounds.288.characterContext'].includes(change.path));
+      const row = amendment.historicalPlan.sha256 === CURRENT_CG_PUBLICATION.plan.sha256 ? 290 : 288;
+      assert.ok(['plan.subjects.41.characterName', `plan.entries.${row}.promptBrief`, `plan.backgrounds.${row}.characterContext`].includes(change.path));
     } else {
       assert.ok(['runtime-equipment-descriptor', 'runtime-technique-descriptor'].includes(change.kind));
       assert.equal(family, 'backgrounds'); assert.equal(keys[3], 'sourceContext');
@@ -268,7 +273,7 @@ function validateCurrentDescriptorAmendment({ root, rebuilt, published, projecte
 // Both the CLI and its test use this same validator. The pre-existing private
 // evidence projection below remains strict, including every original receipt,
 // fallback declaration, unproduced-cell constraint and complete final bytes.
-export function validateCgRosterProductionSnapshot({ root, rebuilt, heroes: HEROES_DB, catalog: CG_CATALOG,
+export function validateCgRosterProductionSnapshot({ root, rebuilt, heroes: HEROES_DB, catalog: CG_CATALOG, validationScope = 'full',
   serialize: serializeCgRosterProductionPlan, buildReport: buildCgRosterProductionReport, diagnostic = () => {} }) {
   const ROOT = path.resolve(root);
   const publishedText = readFileSync(path.join(ROOT, 'docs/cg/roster-production-2026-10-18.json'), 'utf8');
@@ -280,6 +285,10 @@ export function validateCgRosterProductionSnapshot({ root, rebuilt, heroes: HERO
   };
   const plan = JSON.parse(publishedText);
   assertExact(buildCgRosterProductionReport(plan), reportText, 'Frozen CG plan must still render its original Markdown byte-for-byte');
+  if (digest(publishedText) === CURRENT_CG_PUBLICATION.plan.sha256) {
+    return validateCurrentCgPublication({ root: ROOT, rebuilt, published: plan, publishedText, heroes: HEROES_DB,
+      catalog: CG_CATALOG, serialize: serializeCgRosterProductionPlan, diagnostic, validationScope });
+  }
   if (digest(publishedText) === CG_GITHUB_2333_PUBLISHED_SHA256) {
     const reviewedRuntime = projectCgReviewedRuntimeAmendment({ root: ROOT, rebuilt, published: plan, publishedText, heroes: HEROES_DB });
     const historical = validateCgGithub2333Snapshot({ root: ROOT, rebuilt: reviewedRuntime.projected, heroes: HEROES_DB, catalog: CG_CATALOG, published: plan, publishedText, reportText,
@@ -524,7 +533,7 @@ function validateCgGithub2333Snapshot({ root, rebuilt, heroes, catalog, publishe
   assert.equal(updatedEvidence.previous.path, registryPath);
   assert.equal(updatedEvidence.current.path, registryPath);
   exact(updatedEvidence.previous, priorDescriptors.frozenEvidenceFiles.find(pin => pin.path === registryPath), 'Original registry evidence pin changed');
-  assert.equal(updatedEvidence.current.sha256, CG_PUBLISHED_DELIVERY_METADATA_PINS[registryPath], 'Only the exact newer published registry may replace that evidence pin');
+  assert.equal(updatedEvidence.current.sha256, CG_GITHUB_2333_DELIVERY_METADATA_PINS[registryPath], 'Only the exact newer published registry may replace that evidence pin');
   verifyFrozenCgFile(root, updatedEvidence.current);
   const currentDescriptors = { ...priorDescriptors,
     historicalPlan: amendment.historicalPlan, historicalReport: amendment.historicalReport,
@@ -559,4 +568,211 @@ function validateCgGithub2333Snapshot({ root, rebuilt, heroes, catalog, publishe
     historicalReferenceAvailabilityAmendment: availabilityProjection.evidence,
     continuation02CurrentMetadataAmendment: continuation02Projection.evidence,
     historicalCgMediaRevalidated: false, missingPrivateSubjects: [], unproducedCg01: [] };
+}
+
+// The historical validators above bind whole documents, including row numbers.
+// The publication below has additional deliveries. Keep the original contracts
+// closed and check every old delivery by stable ID in the enlarged catalogue.
+const currentPin = (file, bytes) => ({ path: file, bytes, sha256: CG_PUBLISHED_DELIVERY_METADATA_PINS[file] });
+const CURRENT_CG_PUBLICATION = {
+  plan: currentPin('docs/cg/roster-production-2026-10-18.json', 38268904),
+  report: currentPin('docs/cg/roster-production-2026-10-18.md', 6748),
+  registry: currentPin('src/game/cg/cgRosterArtwork.generated.json', 11261660),
+  receipts: '53ce47d5990cd546985c171eb9402928e8387b508ce6f2d7e2a61ba271a8562e',
+  rebuilt: '4e6a546fbd9cbb2683446bfc023806fd7c0a19ca33d98ec6d4195b6331442ab9'
+};
+
+// Independently taken from the two Git snapshots. Hash the roster prefix
+// and the sorted tuples [delivered entry, background, matching matrix cell].
+// The original 83 pilot entries remain part of each set.
+const DELIVERY_HISTORY = [
+  { commit: '2333c2c0c5', roster: 1353, registry: '6208228a532593f8152ee401d9e65f67912a21423a7bfeaa91ef0309a8c9ac68',
+    rows: '998d4ad36346173236c6780f4c75307960cb06713e96d1ad3021eb029749ff6e' },
+  { commit: 'f22f97912', roster: 1683, registry: '4dd8ebee0cd27b06d1f51ee6caba783ece771359a9d5848b7a33677d4f3aab17',
+    rows: 'a8e2fdb0fa1eef8b77cc11444a2637ccbccd5a5fa3739d412a3c959dc88e712f' }
+];
+
+const hashObject = object => digest(JSON.stringify(object));
+export function verifyCgDeliveryHistory(plan, registry) {
+  const backgrounds = new Map(plan.backgrounds.map(row => [row.id, row]));
+  const subjects = new Map(plan.subjects.map(subject => [subject.characterId, subject]));
+  const delivered = plan.entries.filter(row => row.generatedImageCount)
+    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const preserved = {};
+  for (const pin of DELIVERY_HISTORY) {
+    const cohort = registry.entries.slice(0, pin.roster);
+    assert.equal(hashObject(cohort), pin.registry, `Historical CG registry changed at ${pin.commit}`);
+    const ids = new Set(cohort.map(row => row.id));
+    const rows = delivered.filter(row => row.publishedPilotCatalog || ids.has(row.id)).map(row => {
+      const subject = subjects.get(row.characterId);
+      const matching = Object.values(subject.matrix).filter(cell => cell.entryId === row.id);
+      assert.equal(matching.length, 1, 'Historical CG matrix owner changed: ' + row.id);
+      return [row, backgrounds.get(row.backgroundId), matching[0]];
+    });
+    assert.equal(rows.length, pin.roster + 83);
+    assert.equal(hashObject(rows), pin.rows, `Historical CG delivery, background or matrix changed at ${pin.commit}`);
+    preserved[pin.commit] = rows.length;
+  }
+  return preserved;
+}
+
+function verifyPublicationSources(root, heroes, catalog, rebuilt) {
+  function pinned(file, sha256) {
+    const source = path.resolve(root, file);
+    assert.ok(source.startsWith(root + path.sep) && lstatSync(source).isFile());
+    const bytes = readFileSync(source);
+    assert.equal(digest(bytes), sha256, 'CG source receipt changed: ' + file);
+    return JSON.parse(bytes);
+  }
+  for (const file of ['src/game/cg/cgRevisions.generated.json', 'public/cg/cg-manifest.json']) {
+    pinned(file, CG_PUBLISHED_DELIVERY_METADATA_PINS[file]);
+  }
+  const source64 = pinned(CG_SOURCE64_AMENDMENT_PATH, CG_SOURCE64_AMENDMENT_SHA256);
+  const continuation = pinned(CG_CONTINUATION02_METADATA_AMENDMENT_PATH, CG_CONTINUATION02_METADATA_AMENDMENT_SHA256);
+  for (const pin of [...source64.sourceFiles, ...continuation.sourceFiles]) verifyFrozenCgFile(root, pin);
+  const byId = new Map(heroes.map(hero => [hero.id, hero]));
+  for (const pin of [...source64.entries, ...continuation.actors, continuation.quarantine]) {
+    const hero = byId.get(pin.characterId);
+    assert.equal(hero?.universe, pin.universe);
+    assert.equal(hashObject(hero), pin.runtimeHeroSha256, 'CG runtime declaration changed: ' + pin.characterId);
+  }
+  for (const pin of source64.pilotSources) {
+    const pilot = catalog.find(item => item.id === pin.id);
+    assert.equal(hashObject(pilot), pin.sha256, 'CG pilot source changed: ' + pin.characterId);
+  }
+  const availability = pinned(CG_REVIEWED_AVAILABILITY_AMENDMENT_PATH, CG_REVIEWED_AVAILABILITY_AMENDMENT_SHA256);
+  for (const entry of availability.cases) {
+    for (const receipt of entry.sourceReceipts) pinned(receipt.path, receipt.sha256);
+    for (const image of entry.identityImages) {
+      pinned(image.ledgerReceipt.path, image.ledgerReceipt.sha256);
+      assert.equal(inspectCgHistoricalImageAvailability(root, image).available, true,
+        'Recorded identity image unavailable: ' + image.path);
+    }
+  }
+  const runtime = pinned(CG_REVIEWED_RUNTIME_AMENDMENT_PATH, 'a535fe7b0420deef9f9b096926789d84157f4948593e9bff98d50b0193d72c3c');
+  // Pin all three reviewed current records, including the unproduced cell,
+  // independently of their shifted positions in the enlarged publication.
+  const reviewed = [
+    ['subjects', '0c56839625ba6db2d75c73654bcc9bb48dbb58fe48f5644329ca68c8ef71e504', 'Expected exact reviewed Revan subject fields'],
+    ['entries', '2a6e5c2e43e70c221f51263d33437645e48e82f6c4aa4f5e69ec8af1841bd81e', 'Revan CG01 must remain unproduced'],
+    ['backgrounds', '71bbd15ae265f79f02fae3f47bf09495af491a1b137ddc98ce1606701691cb0e', 'Expected exact pending KOTOR I background']
+  ];
+  for (const [family, sha256, label] of reviewed) {
+    const rows = rebuilt[family].filter(row => row.characterId === runtime.actorId);
+    assert.equal(rows.length, 1, label);
+    assert.equal(hashObject(rows[0]), sha256, label);
+  }
+  const hero = byId.get(runtime.actorId);
+  const correction = getCgReviewedQuarantineSprite(hero, getHeroSpriteSheetSrc(hero));
+  assert.equal(correction?.sha256, runtime.currentAssetSha256);
+  assert.equal(digest(readFileSync(path.join(root, 'public', correction.path))), runtime.currentAssetSha256);
+  const scope = getCgQuarantineWorldScope(hero);
+  const reference = readJson(path.join(root, scope.evidenceFile));
+  assert.equal(reference.url, scope.referenceUrl);
+  assert.equal(reference.httpStatus, 200);
+  assert.equal(reference.sha256, runtime.placeReferenceHtmlSha256);
+  assert.equal(reference.sourceImageInspected, false);
+  const html = readFileSync(path.join(root, scope.evidenceFile.replace(/\.json$/, '.html.gz')));
+  assert.equal(digest(gunzipSync(html)), runtime.placeReferenceHtmlSha256);
+  const amendment = pinned(CG_SOURCE_METADATA_AMENDMENT_PATH, CG_SOURCE_METADATA_AMENDMENT_SHA256);
+  const candidates = pinned(CG_LOCAL_CANDIDATE_AMENDMENT_PATH, CG_LOCAL_CANDIDATE_AMENDMENT_SHA256);
+  const descriptors = pinned(CG_CURRENT_DESCRIPTOR_AMENDMENT_PATH, CG_CURRENT_DESCRIPTOR_AMENDMENT_SHA256);
+  const sourceProof = {
+    currentSourceMetadataAmendment: { actorCount: source64.entries.length, frozenSourceFiles: source64.sourceFiles.length },
+    historicalReferenceAvailabilityAmendment: { subjectCount: availability.cases.length },
+    reviewedRuntimeCorrection: { actorId: runtime.actorId, objectsVerified: reviewed.length, selectedRuntimeSprite: correction.path,
+      visualFidelityApproved: correction.visualFidelityApproved, fullSource1to1Verified: correction.fullSource1to1Verified }
+  };
+  return { amendment, candidates, descriptors, sourceProof };
+}
+
+// Only after both plans have passed their independent full-file fingerprints.
+// Prove that rebuilding the published text needs no change to delivered entries,
+// cell status, slot applicability, generation history or report totals.
+function verifyPlanningDelta(rebuilt, published, serialize, publishedText) {
+  const projection = { ...rebuilt };
+  const fields = {
+    subjects: ['identity', 'characterName'],
+    entries: ['missing', 'themeSource', 'themeContinuity', 'promptBrief'],
+    backgrounds: ['characterContext', 'sourceContext', 'description', 'sourceSetting', 'originalScene']
+  };
+  const counts = {};
+  for (const [family, keys] of Object.entries(fields)) {
+    counts[family] = 0;
+    projection[family] = rebuilt[family].map((row, index) => {
+      const frozen = published[family][index];
+      assert.equal(row.characterId, frozen.characterId, 'Planning metadata owner changed');
+      if (row.generatedImageCount) return row;
+      const restored = { ...row };
+      for (const key of keys) {
+        if (JSON.stringify(row[key]) === JSON.stringify(frozen[key])) continue;
+        if (key === 'identity') assert.equal(row.identity.visualFidelityApproved, false);
+        restored[key] = frozen[key];
+        counts[family]++;
+      }
+      if (family === 'subjects' && JSON.stringify(row.matrix.CG01.themeSource) !== JSON.stringify(frozen.matrix.CG01.themeSource)) {
+        assert.equal(row.matrix.CG01.generatedImageCount, 0);
+        restored.matrix = { ...row.matrix, CG01: { ...row.matrix.CG01, themeSource: frozen.matrix.CG01.themeSource } };
+        counts.subjects++;
+      }
+      return restored;
+    });
+  }
+  assert.deepEqual(counts, { subjects: 720, entries: 260, backgrounds: 327 });
+  const text = serialize(projection);
+  assert.equal(digest(text), digest(publishedText), 'Unexpected CG planning or delivery change');
+  assert.ok(text === publishedText, 'CG production plan must reproduce byte for byte');
+  return counts;
+}
+
+function validateCurrentCgPublication({ root, rebuilt, published, publishedText, heroes, catalog, serialize, diagnostic, validationScope }) {
+  assert.ok(['full', 'metadata-only'].includes(validationScope), 'Unknown CG snapshot validation scope');
+  const pins = CURRENT_CG_PUBLICATION;
+  verifyFrozenCgFile(root, pins.registry);
+  const registry = readJson(path.join(root, pins.registry.path));
+  assert.equal(registry.entries.length, 1696);
+  assert.equal(rebuilt.summary.generated, 1779);
+  assert.equal(rebuilt.entries.length, published.entries.length);
+  assert.equal(rebuilt.backgrounds.length, published.backgrounds.length);
+  const history = verifyCgDeliveryHistory(published, registry);
+  const { amendment, candidates, descriptors, sourceProof } = verifyPublicationSources(root, heroes, catalog, rebuilt);
+  const selected = amendment.candidateSelection.map(row => candidates.entries[row.priorEntryIndex]);
+  const { projected, subjectIds } = projectCgCandidateEntries({ root, rebuilt, published, entries: selected });
+
+  // Rebase only the numeric position, retaining each signed path suffix,
+  // binding, old/new value, source, evidence file and delivered image check.
+  const changes = amendment.descriptorChanges.map(change => {
+    const parts = change.path.split('.');
+    const index = published[parts[1]].findIndex(row => (row.id || row.characterId) === change.objectId);
+    assert.ok(index >= 0, 'Historical CG descriptor owner disappeared');
+    parts[2] = String(index);
+    return { ...change, path: parts.join('.') };
+  });
+  const currentAmendment = { ...descriptors, changes, historicalPlan: pins.plan, historicalReport: pins.report,
+    frozenEvidenceFiles: descriptors.frozenEvidenceFiles.map(pin => pin.path === pins.registry.path ? pins.registry : pin) };
+  const verifyHistoricalCgBitmaps = validationScope === 'full';
+  const evidence = validateCurrentDescriptorAmendment({ root, rebuilt, published, projected, heroes, currentAmendment, verifyHistoricalCgBitmaps });
+  for (const [i, entry] of published.entries.entries()) {
+    const live = rebuilt.entries[i];
+    assert.equal(live.id, entry.id, 'CG delivery order changed');
+    assert.equal(live.generatedImageCount, entry.generatedImageCount);
+    if (entry.generatedImageCount) exact(jsonData(live), entry, 'Delivered CG entry changed: ' + entry.id);
+  }
+  const files = [...new Set(registry.entries.flatMap(entry => [entry.promptFile, entry.referenceReviewFile]))].sort();
+  const receipts = files.map(file => {
+    const source = path.resolve(root, file);
+    assert.ok(source.startsWith(root + path.sep) && lstatSync(source).isFile());
+    return [file, digest(readFileSync(source))];
+  });
+  assert.equal(hashObject(receipts), pins.receipts, 'Published CG prompt or reference receipt changed');
+  // Both complete serializations are pinned before comparing planning fields.
+  assert.equal(digest(serialize(rebuilt)), pins.rebuilt, 'Plan changed outside pinned current CG source metadata');
+  const planningFields = verifyPlanningDelta(rebuilt, published, serialize, publishedText);
+  diagnostic('Current publication and full reconstruction match their separate pins. All prior deliveries, their backgrounds and their matrix cells are preserved.');
+  return { mode: 'current-cg-publication', historicalDeliveries: history, planningFields, validationScope, ...sourceProof,
+    historicalCgMediaRevalidated: verifyHistoricalCgBitmaps, publishedPlanSha256: pins.plan.sha256,
+    deliveredEntriesPreserved: history['2333c2c0c5'], currentDeliveries: published.summary.generated,
+    sourceReceipts: receipts.length, candidateSubjects: subjectIds.length, amendmentSha256: CG_SOURCE_METADATA_AMENDMENT_SHA256,
+    descriptorFields: evidence.fields, descriptorAmendmentSha256: CG_CURRENT_DESCRIPTOR_AMENDMENT_SHA256,
+    deliveredDescriptorEntriesPreserved: evidence.deliveredEntriesPreserved, source1to1Verified: false };
 }

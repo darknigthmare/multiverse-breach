@@ -10,13 +10,13 @@
   "inputs": {
     "plan": {
       "path": "docs/cg/roster-production-2026-10-18.json",
-      "sha256": "b00fce3d47259e00656cdb6425072e9e4ee961b4890d5e20ff0403251be44702",
-      "bytes": 38214342
+      "sha256": "a352390f77b72e35c8238bf265a88739bebeaa6edefeb6d4ff61bb7d1309a7ed",
+      "bytes": 38268904
     },
     "bible": {
       "path": "docs/cg/roster-fidelity-bible-2026-10-18.json",
-      "sha256": "b6ecc78d6a3361df7234e54c24c6361345c0877f6876952d6217da43f0153f09",
-      "bytes": 43442811
+      "sha256": "57b03523ebef305bc177b85038daef61af00c98c4ff0a99db1d89211132812a0",
+      "bytes": 43141252
     },
     "pilot": {
       "path": "public/cg/cg-manifest.json",
@@ -25,8 +25,8 @@
     },
     "roster": {
       "path": "src/game/cg/cgRosterArtwork.generated.json",
-      "sha256": "b433b0b0dadfa81c65f82db0a04a5701822f81190aa783f0c66cb92f0edd1d3c",
-      "bytes": 11189489
+      "sha256": "c9a222d8b4b521ab7f974619e822ce37d6df51ba0400692718e31df2f1805f85",
+      "bytes": 11261660
     },
     "revisions": {
       "path": "src/game/cg/cgRevisions.generated.json",
@@ -43,31 +43,31 @@
     "subjects": 1912,
     "universes": 525,
     "cgSlots": 28680,
-    "actualDeliveredCg": 1766,
+    "actualDeliveredCg": 1779,
     "documentedNotApplicable": 8,
-    "remainingSlots": 26906,
+    "remainingSlots": 26893,
     "subjectsWithVerifiedIdentityReference": 125,
     "subjectsWithExternalIdentityReference": 49,
     "subjectsWithInternalOriginalAuthority": 76,
     "currentProviderRefusedOrCorrectionRefusedJobs": 21,
-    "jobsWithRecordedNonAttempt": 159,
+    "jobsWithRecordedNonAttempt": 154,
     "currentAtlasRefusedSubjects": 7,
     "newAtlasRefusedSubjects": 0,
     "historicalAtlasRefusedSubjects": 7,
     "subjectsWithExplicitFullBodySourceCoverageGap": 10,
     "queueStatuses": {
-      "delivered-current": 1765,
-      "needs-character-brief": 251,
+      "delivered-current": 1778,
+      "needs-character-brief": 236,
       "needs-reference": 26531,
       "not-applicable-documented": 8,
       "provider-refused": 20,
-      "ready-for-generation": 104,
+      "ready-for-generation": 106,
       "source-correction-refused": 1
     },
     "automaticPerfectFidelityApprovals": 0,
     "imageCallsMadeByThisBuilder": 0,
     "imagesInstalledByThisBuilder": 0,
-    "registeredVersions": 1860
+    "registeredVersions": 1873
   },
   "rules": {
     "wholeRosterIncluded": true,
@@ -172,6 +172,15 @@
       "bytes": 105780,
       "characterId": "brann_crow",
       "planFile": "docs/cg/brann-crow-wave6-plan-2026-10-23.json",
+      "historicalRefusalEvidenceFiles": [],
+      "historicalRefusalsSuperseded": false
+    },
+    {
+      "path": "docs/cg/brokk-embervein-continuation-2026-12-14.json",
+      "sha256": "5f8add86158830ec863d80aa87d8ac182bcfc5541aac3e938f1ac4642dff29f8",
+      "bytes": 27025,
+      "characterId": "brokk_embervein",
+      "planFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
       "historicalRefusalEvidenceFiles": [],
       "historicalRefusalsSuperseded": false
     },
@@ -343,6 +352,15 @@
       "bytes": 110455,
       "characterId": "imani_quell",
       "planFile": "docs/cg/imani-quell-wave8-plan-2026-10-24.json",
+      "historicalRefusalEvidenceFiles": [],
+      "historicalRefusalsSuperseded": false
+    },
+    {
+      "path": "docs/cg/ixo-9-continuation-2026-12-14.json",
+      "sha256": "3f219d70b3c2c56fc5ca376930c4b4b98bace5cb42429cac88659be0e9789041",
+      "bytes": 47128,
+      "characterId": "ixo_9",
+      "planFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
       "historicalRefusalEvidenceFiles": [],
       "historicalRefusalsSuperseded": false
     },
@@ -44660,7 +44678,7 @@
             {
               "sourceKind": "current-bible-field",
               "sourceFile": "docs/cg/roster-fidelity-bible-2026-10-18.json",
-              "sourceSha256": "b6ecc78d6a3361df7234e54c24c6361345c0877f6876952d6217da43f0153f09",
+              "sourceSha256": "57b03523ebef305bc177b85038daef61af00c98c4ff0a99db1d89211132812a0",
               "sourceField": "subjects[characterId=harry].readiness.currentSprite.sourceCoverageDecision",
               "observedText": "Not attempted: shoe/ankle/full-leg silhouette and readable wand missing from three inspected stills."
             }
@@ -1061707,17 +1061725,21 @@
             "type": "characterSolo",
             "entryId": "cg:ilyr-concordat:korr-venn:characterSolo:openai-v1",
             "generatedImageCount": 0,
-            "poseBrief": "Portrait entier en trois quarts, appui calme, silhouette dégagée et équipement complet; attitude de référence sans attaque.",
-            "themeBrief": "Personnage de référence dans une incarnation source précise, sans transformation.",
-            "themeStatus": "needs-reference",
+            "poseBrief": "De trois quarts, Korr garde un appui bas et large. Sa tête cuirassée se tourne vers les sièges vides et ses yeux cyan restent visibles.",
+            "themeBrief": "CG01 — Un vétéran parmi les délégués",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
-            "backgroundId": "cg-bg-ilyr-concordat-korr-venn-charactersolo"
+            "backgroundId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
+            "backgroundBrief": "Tribune de pierre sombre sous les verrières du secteur draxide. Le reflet violet de la lune borde les plaques couleur bronze.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated"
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": {
             "id": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
@@ -1061732,7 +1061754,7 @@
             },
             "characterContext": "Arc Personnage - Korr Venn",
             "originalScene": {
-              "location": "Space opera non humain, de l'Assemblée orbitale d'Ilyr à la Lune vivante Nym et au treillis de l'Architecte Pâle. — repère personnel, cour à gradins",
+              "location": "Tribune de pierre sombre sous les verrières du secteur draxide. Le reflet violet de la lune borde les plaques couleur bronze.",
               "foreground": "Sol dégagé bordé de deux masses asymétriques; passage latéral ouvert et lointain à trois profondeurs. Organisation spatiale propre à ce sujet : une cour sur trois terrasses décalées reliées par une rampe courbe.",
               "midground": "Matériaux, végétation, objets fixes et échelle à dériver exclusivement des ancrages de Ilyr Concordat; garder la silhouette du personnage entièrement lisible.",
               "background": "Profondeur originale du lieu source : Space opera non humain, de l'Assemblée orbitale d'Ilyr à la Lune vivante Nym et au treillis de l'Architecte Pâle.. Aucun fond uni, aucun motif de portail utilisé par défaut.",
@@ -1061740,8 +1061762,9 @@
             },
             "sceneIsOriginal": true,
             "status": "proposed-needs-source-and-visual-review",
-            "description": "Space opera non humain, de l'Assemblée orbitale d'Ilyr à la Lune vivante Nym et au treillis de l'Architecte Pâle. — repère personnel, cour à gradins Sol dégagé bordé de deux masses asymétriques; passage latéral ouvert et lointain à trois profondeurs. Organisation spatiale propre à ce sujet : une cour sur trois terrasses décalées reliées par une rampe courbe. Matériaux, végétation, objets fixes et échelle à dériver exclusivement des ancrages de Ilyr Concordat; garder la silhouette du personnage entièrement lisible. Profondeur originale du lieu source : Space opera non humain, de l'Assemblée orbitale d'Ilyr à la Lune vivante Nym et au treillis de l'Architecte Pâle.. Aucun fond uni, aucun motif de portail utilisé par défaut. Lumière cohérente avec les matériaux et l’époque de la source; décision finale après lecture de la référence.",
-            "currentImageUsesThisBackground": false
+            "description": "Tribune de pierre sombre sous les verrières du secteur draxide. Le reflet violet de la lune borde les plaques couleur bronze. Sol dégagé bordé de deux masses asymétriques; passage latéral ouvert et lointain à trois profondeurs. Organisation spatiale propre à ce sujet : une cour sur trois terrasses décalées reliées par une rampe courbe. Matériaux, végétation, objets fixes et échelle à dériver exclusivement des ancrages de Ilyr Concordat; garder la silhouette du personnage entièrement lisible. Profondeur originale du lieu source : Space opera non humain, de l'Assemblée orbitale d'Ilyr à la Lune vivante Nym et au treillis de l'Architecte Pâle.. Aucun fond uni, aucun motif de portail utilisé par défaut. Lumière cohérente avec les matériaux et l’époque de la source; décision finale après lecture de la référence.",
+            "currentImageUsesThisBackground": false,
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
           },
           "currentAssets": null,
           "currentRevisionId": null,
@@ -1061755,24 +1061778,29 @@
           "slot": "CG02",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "weaponSolo",
             "typeOptions": [
               "weaponSolo"
             ],
-            "poseBrief": "Arme ou équipement signature seul, entièrement visible en diagonale sur un support; aucun corps ni membre coupé.",
-            "themeBrief": "Arme ou équipement signature confirmé pour cette incarnation; N/A si aucun équipement distinct cohérent.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Un seul insigne violet de col, vu de face dans un écrin, entouré de la bordure de cuirasse visible sur le portrait. Conserver le bloc d’un seul tenant, sans décomposer ni supposer de fixation.",
+            "themeBrief": "CG02 — La marque de la cuirasse",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Vitrine des délégations, sur un velours sombre. Un rayon de lumière rasante fait ressortir le relief brun et le reflet violet.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg02",
             "backgroundTemplateId": "CG02",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Equipment references qualify equipment only; identity references may show the same equipment.",
           "background": null,
           "currentAssets": null,
@@ -1061787,24 +1061815,29 @@
           "slot": "CG03",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "decorSolo",
             "typeOptions": [
               "decorSolo"
             ],
-            "poseBrief": "Décor seul en vue d’ensemble avec premier plan bas et profondeur ouverte; aucun personnage dominant et donc aucune pose humaine.",
-            "themeBrief": "Lieu de l’univers source, fidèle à l’époque et à la continuité retenues.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Une passerelle vide décrit un arc au premier plan. Les cinq secteurs de l’Assemblée s’ouvrent en éventail au-dessus d’Ilyr. Aucun personnage.",
+            "themeBrief": "CG03 — Les cinq secteurs réunis",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Hémicycle orbital à l’heure de la relève. Les verrières bleutées, les niches de corail et les terrasses végétales entourent une aire de vote éteinte.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg03",
             "backgroundTemplateId": "CG03",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Environment references qualify setting only; no character body requested.",
           "background": null,
           "currentAssets": null,
@@ -1061819,24 +1061852,29 @@
           "slot": "CG04",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "coherentScene",
             "typeOptions": [
               "coherentScene"
             ],
-            "poseBrief": "Interaction calme avec un élément source validé, buste ou axe du corps légèrement incliné, attention orientée vers cet élément.",
-            "themeBrief": "Scène cohérente avec le rôle et les objets documentés de cette incarnation.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Korr s’incline vers la troisième lueur apparue sur la table des votes. Ses appuis antérieurs se décalent pour laisser le passage libre.",
+            "themeBrief": "CG04 — La troisième voix du quorum",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Salle du quorum, avec trois cercles lumineux projetés sur la table basse et deux cercles encore sombres derrière la verrière.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg04",
             "backgroundTemplateId": "CG04",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1061851,24 +1061889,29 @@
           "slot": "CG05",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "actionScene",
             "typeOptions": [
               "actionScene"
             ],
-            "poseBrief": "Mouvement d’action asymétrique et dirigé, appui décalé et trajectoire de technique source lisible; anatomie et équipement verrouillés.",
-            "themeBrief": "Action Nexus utilisant une technique documentée ou une adaptation de jeu explicitement identifiée.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Korr franchit de côté une dalle qui change de forme. Un appui se relève, les autres portent le poids et le thorax reste bas. Interprétation d’une épreuve du Nexus.",
+            "themeBrief": "CG05 — Un passage pour toutes les espèces",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Passage mouvant sur la lune Nym. Deux arches de matière vivante se rapprochent au-dessus d’un sillon de lumière.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg05",
             "backgroundTemplateId": "CG05",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1061883,24 +1061926,29 @@
           "slot": "CG06",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "introPose",
             "typeOptions": [
               "introPose"
             ],
-            "poseBrief": "Franchissement du seuil d’arrivée, un appui en avant et regard vers la route; équipement porté sans déclencher une attaque.",
-            "themeBrief": "Arrivée du personnage dans le lieu retenu, identité et équipement source conservés.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Le premier appui de Korr sort de l’ombre. Sa tête reste inclinée sous le linteau et un reflet turquoise cerne la plaque frontale.",
+            "themeBrief": "CG06 — À la porte de l’Assemblée",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Sas du transport diplomatique au lever de l’astre. Les lumières du quai se prolongent sur un sol métallique strié.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg06",
             "backgroundTemplateId": "CG06",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1061915,24 +1061963,29 @@
           "slot": "CG07",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "victoryPose",
             "typeOptions": [
               "victoryPose"
             ],
-            "poseBrief": "Victoire contenue, axe du corps redressé et ouvert, équipement abaissé en sécurité; aucune pose de conquête humiliante.",
-            "themeBrief": "Victoire sobre cohérente avec la personnalité et la source.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Sous la lumière des cinq délégations, Korr relève le visage et relâche les épaules. La carapace reste au-dessus des appuis écartés.",
+            "themeBrief": "CG07 — Le refus de la guerre",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Esplanade haute de la Concorde. Des rubans de couleur convergent autour d’une lucarne donnant sur les navires au repos.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg07",
             "backgroundTemplateId": "CG07",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1061947,24 +1062000,29 @@
           "slot": "CG08",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "defeatPose",
             "typeOptions": [
               "defeatPose"
             ],
-            "poseBrief": "Repli défensif bas vers un abri, appuis rapprochés et axe protégé; vivant et digne, sans blessure graphique.",
-            "themeBrief": "Repli vivant, digne et non graphique, cohérent avec la source.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "La tête de Korr s’abaisse entre ses épaulières. Les appuis se replient sous le thorax sans masquer les extrémités. Il demeure conscient et intact.",
+            "themeBrief": "CG08 — Une séance suspendue",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_PILOT_REFERENCE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Alcôve de pierre après la fermeture d’une salle de négociation. Une bande de ciel étoilé éclaire le bord du seuil.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg08",
             "backgroundTemplateId": "CG08",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1061979,24 +1062037,29 @@
           "slot": "CG09",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "beachFamily",
             "typeOptions": [
               "beachFamily"
             ],
-            "poseBrief": "Pause de loisir assise ou flottante selon l’anatomie, orientation latérale et membres relâchés; applicabilité et tenue à vérifier.",
-            "themeBrief": "Beach/family : déclinaison de loisir familiale uniquement si anatomie, âge et identité rendent le thème cohérent.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Korr laisse une vague effleurer ses appuis avant. Il suit du regard un petit groupe de coquillages qui roule sur le sable, cuirasse intacte.",
+            "themeBrief": "CG09 — La plage aux deux lunes",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_VARIANT_WAVE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Grève de Nym à marée descendante. Deux lunes pâles se reflètent dans les flaques, au pied d’une arche de corail.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg09",
             "backgroundTemplateId": "CG09",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1062011,24 +1062074,29 @@
           "slot": "CG10",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "maidService",
             "typeOptions": [
               "maidService"
             ],
-            "poseBrief": "Geste de service en déplacement court, objet de service tenu seulement si l’anatomie le permet; applicabilité à vérifier, aucune soumission.",
-            "themeBrief": "Maid/service : déclinaison de service familiale applicable seulement après validation du personnage et de la tenue.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Korr guide un chariot flottant de tasses scellées. Un tablier de service bleu nuit suit la courbe de sa cuirasse sans modifier son anatomie.",
+            "themeBrief": "CG10 — Le service du conseil",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_VARIANT_WAVE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Galerie de repos aux tables de hauteurs variées. Les veilleuses couleur miel éclairent des plantes suspendues et un hublot ovale.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg10",
             "backgroundTemplateId": "CG10",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1062043,24 +1062111,29 @@
           "slot": "CG11",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "goofy",
             "typeOptions": [
               "goofy"
             ],
-            "poseBrief": "Déséquilibre comique contrôlé, axe du corps déporté et geste de rattrapage; ni chute grave ni humiliation.",
-            "themeBrief": "Goofy : mésaventure comique originale cohérente avec la personnalité, sans altérer l’identité.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Un ruban de cérémonie s’est posé de travers sur son casque. Korr louche légèrement vers le ruban pendant que les confettis passent entre ses appuis.",
+            "themeBrief": "CG11 — Le protocole des confettis",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_VARIANT_WAVE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Petit théâtre des délégations, avec un rideau en spirale et un disque de lumière mauve sur le sol poli.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg11",
             "backgroundTemplateId": "CG11",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1062075,24 +1062148,29 @@
           "slot": "CG12",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "alignmentSwap",
             "typeOptions": [
               "alignmentSwap"
             ],
-            "poseBrief": "Posture de faction alternative vue de trois quarts arrière, tête ou regard revenu vers le spectateur; opposition morale What If à sourcer.",
-            "themeBrief": "Alignment swap : faction ou alignement inversé What If; thème précis à résoudre dans les références.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Korr tourne le dos aux sièges du conseil mais regarde vers le spectateur de trois quarts. Il occupe seul le centre du cercle des voix.",
+            "themeBrief": "CG12 — Et si Korr imposait sa seule voix ?",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_VARIANT_WAVE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Version hypothétique de la chambre des cinq secteurs où un seul pupitre de pierre est éclairé et les autres restent dans l’ombre.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg12",
             "backgroundTemplateId": "CG12",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1062107,25 +1062185,31 @@
           "slot": "CG13",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "iconicOutfitSwap",
             "typeOptions": [
               "genderSwap",
               "iconicOutfitSwap"
             ],
-            "poseBrief": "Présentation latérale de la seule transformation retenue, silhouette déployée et appui extérieur; choisir genre OU tenue iconique, jamais les fusionner.",
-            "themeBrief": "Une seule variante : gender swap OU iconic outfit swap; source et thème exacts à choisir séparément.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Korr présente de profil le voile violet d’Ixo-9 posé sur ses propres épaulières. Conserver le visage draxide, les yeux cyan et les appuis. Aucun emprunt anatomique.",
+            "themeBrief": "CG13 — Et si Korr portait le voile d’Ixo-9 ?",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_VARIANT_WAVE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Atelier de tissage orbital avec de grands anneaux de fil lumineux. Le voile du portrait d’Ixo-9 sert uniquement de référence textile.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg13",
             "backgroundTemplateId": "CG13",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Use only the single selected transformation; costume-only references never replace identity.",
           "background": null,
           "currentAssets": null,
@@ -1062140,24 +1062224,29 @@
           "slot": "CG14",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "zombieVersion",
             "typeOptions": [
               "zombieVersion"
             ],
-            "poseBrief": "Posture de corruption contenue, axe penché et mouvement interrompu, membres source lisibles; aucun gore ni ajout anatomique non validé.",
-            "themeBrief": "Zombie/corruption What If : mécanisme et motifs compatibles avec l’univers, sans gore.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Une lueur discontinue et des fragments de lumière parcourent le bord des plaques de Korr. Il interrompt sa marche, sans mutilation ni nouvel appendice.",
+            "themeBrief": "CG14 — Une faille dans le Treillis",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_VARIANT_WAVE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Matrice de l’Architecte Pâle, formée de losanges en suspension qui perdent leur couleur par vagues concentriques.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg14",
             "backgroundTemplateId": "CG14",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1062172,25 +1062261,30 @@
           "slot": "CG15",
           "production": {
             "status": "needs-theme/reference",
-            "selectedType": null,
+            "selectedType": "futureExperienced",
             "typeOptions": [
               "firstStep",
               "futureExperienced"
             ],
-            "poseBrief": "Pose temporelle en transition de profil, appui arrière quittant le sol ou équivalent anatomique; époque initiale OU expérimentée à sourcer.",
-            "themeBrief": "Une seule époque : first step OU future experienced; continuité et thème temporels à documenter.",
-            "themeStatus": "documented-template-character-theme-unresolved",
+            "poseBrief": "Korr, plus expérimenté, ouvre le chemin en reportant doucement son poids vers l’avant. Seules les patines de la cuirasse et les marques du col suggèrent les années.",
+            "themeBrief": "CG15 — L’ambassadeur des couvées",
+            "themeStatus": "documented-character-brief-not-generated",
             "themeSource": [
-              "docs/cg/CG_VARIANT_WAVE_AUDIT.md"
+              "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+              "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json"
             ],
+            "backgroundBrief": "Promenade en spirale d’un avenir possible. De jeunes arbres surplombent une maquette éclairée des cinq secteurs d’Ilyr.",
+            "authoredBriefFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+            "generationEvidenceFile": null,
+            "generationStatus": "planned-not-generated",
             "backgroundId": "cg-bg-ilyr-concordat-korr-venn-cg15",
             "backgroundTemplateId": "CG15",
             "environmentSourceId": "cg-bg-ilyr-concordat-korr-venn-charactersolo",
             "applicability": "requires-source-and-character-review",
             "generatedImageCount": 0
           },
-          "queueStatus": "needs-character-brief",
-          "nextAction": "Resolve this character’s exact theme, pose, setting and exclusive type option using its qualified source.",
+          "queueStatus": "ready-for-generation",
+          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": null,
           "currentAssets": null,
@@ -1063160,35 +1063254,90 @@
           "jobId": "ixo_9/CG08",
           "slot": "CG08",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "defeatPose",
-            "typeOptions": [
-              "defeatPose"
-            ],
-            "poseBrief": "Low guarded crouch with LEFT knee bent and RIGHT leg extended, RIGHT hand grips an unmarked chest-height rail and LEFT palm rests on thigh. Head cluster bowed slightly; two whole claw feet, shroud and complete drone above shoulder remain clear. No injury or degradation.",
-            "themeBrief": "CG08 — Retrait sans abandon du lien",
-            "themeStatus": "documented-character-brief-not-generated",
+            "status": "generated",
+            "type": "defeatPose",
+            "entryId": "cg:ilyr-concordat:ixo-9:defeatPose:openai-v1",
+            "generatedImageCount": 1,
+            "poseBrief": "Low guarded crouch with LEFT knee bent and RIGHT leg extended, RIGHT hand grips an unmarked chest-height rail and LEFT palm rests near the knee. Head cluster bowed slightly; two whole claw feet, shroud and complete drone above shoulder remain clear. No injury or degradation.",
+            "themeBrief": "Retrait sans abandon du lien",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
               "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Rain-dark living-moon shelter of ribbed organic metal.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg08",
-            "backgroundTemplateId": "CG08",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg08"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg08",
+            "characterId": "ixo_9",
+            "type": "defeatPose",
+            "sourceSetting": "Rain-dark living-moon shelter of ribbed organic metal.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Rain-dark living-moon shelter of ribbed organic metal.",
+              "foreground": "Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone.",
+              "midground": "Low guarded crouch with LEFT knee bent and RIGHT leg extended, RIGHT hand grips an unmarked chest-height rail and LEFT palm rests near the knee. Head cluster bowed slightly; two whole claw feet, shroud and complete drone above shoulder remain clear. No injury or degradation.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Gray storm light with muted purple reflections."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Rain-dark living-moon shelter of ribbed organic metal. Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone. Low guarded crouch with LEFT knee bent and RIGHT leg extended, RIGHT hand grips an unmarked chest-height rail and LEFT palm rests near the knee. Head cluster bowed slightly; two whole claw feet, shroud and complete drone above shoulder remain clear. No injury or degradation. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Gray storm light with muted purple reflections.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14.png",
+              "sha256": "ddb9ba1a13c4bd5e41e343552a10a533c15b905f32593fcc6b468e49f249bc75",
+              "bytes": 3065528,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14.webp",
+              "sha256": "37a05689db579ea185d7ae583755c58b51bc30a162d5dbf9387884f863b6a190",
+              "bytes": 773228,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14-thumb.webp",
+              "sha256": "1ac6b9515d11aa7d8c43e1c4b990002cc372e08e7d3d2dae2aca9339d7ac73d7",
+              "bytes": 59708,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "La paume gauche repose à la hauteur du genou. Les griffes et la silhouette accroupie restent visibles."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063203,18 +1063352,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG08.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1063223,35 +1063360,90 @@
           "jobId": "ixo_9/CG09",
           "slot": "CG09",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "beachFamily",
-            "typeOptions": [
-              "beachFamily"
-            ],
+            "status": "generated",
+            "type": "beachFamily",
+            "entryId": "cg:ilyr-concordat:ixo-9:beachFamily:openai-v1",
+            "generatedImageCount": 1,
             "poseBrief": "Family-safe fully intact source synthetic body and violet shroud, SEATED side-three-quarter on broad alien beach stone. BOTH hands arrange two small smooth pebbles on an unmarked board in lap; two complete claw feet rest on sand. One whole drone floats outboard at shoulder height, no swimming costume or humans.",
-            "themeBrief": "CG09 — Collecte paisible au rivage",
-            "themeStatus": "documented-character-brief-not-generated",
+            "themeBrief": "Collecte paisible au rivage",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
               "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Quiet living-moon lagoon with pale sand, dark organic rocks and calm teal tide.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg09",
-            "backgroundTemplateId": "CG09",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg09"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg09",
+            "characterId": "ixo_9",
+            "type": "beachFamily",
+            "sourceSetting": "Quiet living-moon lagoon with pale sand, dark organic rocks and calm teal tide.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Quiet living-moon lagoon with pale sand, dark organic rocks and calm teal tide.",
+              "foreground": "Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone.",
+              "midground": "Family-safe fully intact source synthetic body and violet shroud, SEATED side-three-quarter on broad alien beach stone. BOTH hands arrange two small smooth pebbles on an unmarked board in lap; two complete claw feet rest on sand. One whole drone floats outboard at shoulder height, no swimming costume or humans.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Soft pastel stellar morning and subtle violet lenses."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Quiet living-moon lagoon with pale sand, dark organic rocks and calm teal tide. Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone. Family-safe fully intact source synthetic body and violet shroud, SEATED side-three-quarter on broad alien beach stone. BOTH hands arrange two small smooth pebbles on an unmarked board in lap; two complete claw feet rest on sand. One whole drone floats outboard at shoulder height, no swimming costume or humans. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Soft pastel stellar morning and subtle violet lenses.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14.png",
+              "sha256": "04d9ad55dca25deb8702ce2246e7dbaf9907d679cb94ca5b1f64cbeb46621454",
+              "bytes": 3206090,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14.webp",
+              "sha256": "3fe8c2ac372419c5f5b18733a1826313217eaa2bba51318aa36cb7b2d1d76311",
+              "bytes": 904004,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14-thumb.webp",
+              "sha256": "b746e15d678850f116d2c806efa7a69098c4d15d7e8b7fc43ff6af0347524202",
+              "bytes": 64808,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "Assis face au rivage, Ixo-9 manipule deux galets. Les deux pieds restent visibles dans le cadre."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063266,18 +1063458,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG09.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1063286,35 +1063466,90 @@
           "jobId": "ixo_9/CG10",
           "slot": "CG10",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "maidService",
-            "typeOptions": [
-              "maidService"
-            ],
+            "status": "generated",
+            "type": "maidService",
+            "entryId": "cg:ilyr-concordat:ixo-9:maidService:openai-v1",
+            "generatedImageCount": 1,
             "poseBrief": "Ordinary family-safe service. Full body standing with a short RIGHT foot forward step, two complete claw feet. Simple opaque ivory work apron OVER the source violet shroud and synthetic body; BOTH hands hold a tray with two lidded metal cups. Complete drone waits on separate open shelf, no human face, flirtation or body change.",
-            "themeBrief": "CG10 — Service de tasses à l’assemblée",
-            "themeStatus": "documented-character-brief-not-generated",
+            "themeBrief": "Service de tasses à l’assemblée",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
               "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Quiet communal alien tea station with curved counters and an orbital window.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg10",
-            "backgroundTemplateId": "CG10",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg10"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg10",
+            "characterId": "ixo_9",
+            "type": "maidService",
+            "sourceSetting": "Quiet communal alien tea station with curved counters and an orbital window.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Quiet communal alien tea station with curved counters and an orbital window.",
+              "foreground": "Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone.",
+              "midground": "Ordinary family-safe service. Full body standing with a short RIGHT foot forward step, two complete claw feet. Simple opaque ivory work apron OVER the source violet shroud and synthetic body; BOTH hands hold a tray with two lidded metal cups. Complete drone waits on separate open shelf, no human face, flirtation or body change.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Warm amber practical lamps and cool violet window reflections."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Quiet communal alien tea station with curved counters and an orbital window. Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone. Ordinary family-safe service. Full body standing with a short RIGHT foot forward step, two complete claw feet. Simple opaque ivory work apron OVER the source violet shroud and synthetic body; BOTH hands hold a tray with two lidded metal cups. Complete drone waits on separate open shelf, no human face, flirtation or body change. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Warm amber practical lamps and cool violet window reflections.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14.png",
+              "sha256": "9327df003a2752a84681a91ffb431d7ff4d207b4272e123bcca1dcc9fcdd1b58",
+              "bytes": 2925694,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14.webp",
+              "sha256": "16756b225648f076fbec293afb85055a18e932630462f654b19157ef0d8666a5",
+              "bytes": 782436,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14-thumb.webp",
+              "sha256": "42afe24ba28008cd96c857cb91897b19a0b7f09db71520691f63ec2c912d692b",
+              "bytes": 55178,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "Le tablier ivoire recouvre le voile violet. Les deux tasses sont visibles sur le plateau."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063329,18 +1063564,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG10.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1063349,35 +1063572,90 @@
           "jobId": "ixo_9/CG11",
           "slot": "CG11",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "goofy",
-            "typeOptions": [
-              "goofy"
-            ],
-            "poseBrief": "Harmless comic action: LEFT foot planted, RIGHT knee raised with whole claw foot visible; RIGHT hand catches one drifting BLANK paper sheet and LEFT hand holds a small blank-page stack. Head node cluster tilts toward paper, no human expression added. Entire drone and tiny paper endpoints inside.",
-            "themeBrief": "CG11 — Une feuille échappe au réseau",
-            "themeStatus": "documented-character-brief-not-generated",
+            "status": "generated",
+            "type": "goofy",
+            "entryId": "cg:ilyr-concordat:ixo-9:goofy:openai-v1",
+            "generatedImageCount": 1,
+            "poseBrief": "Harmless comic action: LEFT foot planted, RIGHT knee raised with whole claw foot visible; RIGHT hand catches one drifting paper sheet and LEFT hand holds a small paper stack. Head node cluster tilts toward paper, no human expression added. Entire drone and tiny paper endpoints inside.",
+            "themeBrief": "Une feuille échappe au réseau",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
               "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Bright orbital archive reading nook with plain shelves and low bench.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg11",
-            "backgroundTemplateId": "CG11",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg11"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg11",
+            "characterId": "ixo_9",
+            "type": "goofy",
+            "sourceSetting": "Bright orbital archive reading nook with plain shelves and low bench.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Bright orbital archive reading nook with plain shelves and low bench.",
+              "foreground": "Whole synthetic figure balancing on one claw foot, drifting sheets and three Nym drones.",
+              "midground": "Harmless comic action: LEFT foot planted, RIGHT knee raised with whole claw foot visible; RIGHT hand catches one drifting paper sheet and LEFT hand holds a small paper stack. Head node cluster tilts toward paper, no human expression added. Entire drone and tiny paper endpoints inside.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Diffuse silver reading light and mild violet node glow."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Bright orbital archive reading nook with plain shelves and low bench. Whole synthetic figure balancing on one claw foot, drifting sheets and three Nym drones. Harmless comic action: LEFT foot planted, RIGHT knee raised with whole claw foot visible; RIGHT hand catches one drifting paper sheet and LEFT hand holds a small paper stack. Head node cluster tilts toward paper, no human expression added. Entire drone and tiny paper endpoints inside. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Diffuse silver reading light and mild violet node glow.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14.png",
+              "sha256": "b6abbbcf1cb3212cfbc351168eb2bbf92230dd7f15b5f6b8ffd26776f2876078",
+              "bytes": 2894034,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14.webp",
+              "sha256": "c8ed8c5ce217fd975ff1d35694f1cc5f1f2e0490349841c83171bc945ec885f9",
+              "bytes": 768546,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14-thumb.webp",
+              "sha256": "c27c8aef3e5ab56f62b0b793fac425af41c7d52d627b0dc14e0102c69cf0100a",
+              "bytes": 63766,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "Trois drones, de légères marques indistinctes sur le papier et les deux pieds visibles malgré la perte d’équilibre."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063392,18 +1063670,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG11.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1063412,35 +1063678,90 @@
           "jobId": "ixo_9/CG12",
           "slot": "CG12",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "alignmentSwap",
-            "typeOptions": [
-              "alignmentSwap"
-            ],
+            "status": "generated",
+            "type": "alignmentSwap",
+            "entryId": "cg:ilyr-concordat:ixo-9:alignmentSwap:openai-v1",
+            "generatedImageCount": 1,
             "poseBrief": "Opposite-alignment hypothetical, unchanged source body and shroud. Rigid full-body stance with parallel claw feet apart, RIGHT forearm folded across chest and LEFT open palm stopping passage at shoulder level. One whole drone held stationary beside shoulder. No prisoner, injury or new emblem.",
-            "themeBrief": "CG12 — Le collecteur impose l’unanimité",
-            "themeStatus": "documented-character-brief-not-generated",
+            "themeBrief": "Le collecteur impose l’unanimité",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
               "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Strict symmetrical pale-lattice checkpoint with unmarked sealed gates.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg12",
-            "backgroundTemplateId": "CG12",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg12"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg12",
+            "characterId": "ixo_9",
+            "type": "alignmentSwap",
+            "sourceSetting": "Strict symmetrical pale-lattice checkpoint with unmarked sealed gates.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Strict symmetrical pale-lattice checkpoint with unmarked sealed gates.",
+              "foreground": "Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone.",
+              "midground": "Opposite-alignment hypothetical, unchanged source body and shroud. Rigid full-body stance with parallel claw feet apart, RIGHT forearm folded across chest and LEFT open palm stopping passage at shoulder level. One whole drone held stationary beside shoulder. No prisoner, injury or new emblem.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Cold white geometric illumination and restrained violet optics."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Strict symmetrical pale-lattice checkpoint with unmarked sealed gates. Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone. Opposite-alignment hypothetical, unchanged source body and shroud. Rigid full-body stance with parallel claw feet apart, RIGHT forearm folded across chest and LEFT open palm stopping passage at shoulder level. One whole drone held stationary beside shoulder. No prisoner, injury or new emblem. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Cold white geometric illumination and restrained violet optics.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14.png",
+              "sha256": "a92baadc35982805187964b51c38acefa694cfc1e6bb1ba1264ea63f3bf817af",
+              "bytes": 2842746,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14.webp",
+              "sha256": "c84758dd91e497df317d19981e94041951e23cf4e8e9793a64594e100e80fd08",
+              "bytes": 692216,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14-thumb.webp",
+              "sha256": "5bd196ba37bd96fca27f8f0dabe6ee226418c363cdcbd16816fc2a6688316a63",
+              "bytes": 53312,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "La main gauche marque l’arrêt et l’avant-bras droit traverse la poitrine. Le seuil lumineux souligne la silhouette symétrique."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063455,18 +1063776,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG12.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1063475,36 +1063784,91 @@
           "jobId": "ixo_9/CG13",
           "slot": "CG13",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "iconicOutfitSwap",
-            "typeOptions": [
-              "genderSwap",
-              "iconicOutfitSwap"
-            ],
-            "poseBrief": "ONE outfit-only adaptation from the SECOND attached official Miku costume sheet: gray sleeveless collared tunic with TEAL tie and edging, BLACK pleated overskirt with teal hem, long detached black sleeves with teal edges over Ixo mechanical arms. Replace violet shroud ONLY for this costume theme; keep exact Ixo dark spherical multi-lens head/antennae, gunmetal body proportions and two long mechanical CLAW FEET uncovered. NO human face/skin, teal hair, headset, breasts, changed age or red01 mark. Turning standing pose, LEFT foot on a low platform and RIGHT on paving, RIGHT hand lightly indicates tunic tie and LEFT open palm at waist, complete drone beside shoulder.",
-            "themeBrief": "CG13 — Ixo emprunte le costume original de Miku",
-            "themeStatus": "documented-character-brief-not-generated",
+            "status": "generated",
+            "type": "iconicOutfitSwap",
+            "entryId": "cg:ilyr-concordat:ixo-9:iconicOutfitSwap:openai-v1",
+            "generatedImageCount": 1,
+            "poseBrief": "Ixo-9 adjusts the turquoise tie with the right hand, holding out the left palm. The left foot rests on the circular platform. The grey tunic and pleated skirt borrow the costume only.",
+            "themeBrief": "Ixo emprunte le costume original de Miku",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
-              "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
+              "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
+              "https://piapro.net/intl/images/official_cos_miku.jpg"
             ],
-            "backgroundBrief": "Small orbital music rehearsal platform with unmarked resonance panels.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg13",
-            "backgroundTemplateId": "CG13",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg13"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Use only the single selected transformation; costume-only references never replace identity.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg13",
+            "characterId": "ixo_9",
+            "type": "iconicOutfitSwap",
+            "sourceSetting": "Small orbital music rehearsal platform with unmarked resonance panels.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Small orbital music rehearsal platform with unmarked resonance panels.",
+              "foreground": "Synthetic body in a grey and teal stage outfit, articulated feet, violet optics and a floating Nym drone.",
+              "midground": "Ixo-9 adjusts the turquoise tie with the right hand, holding out the left palm. The left foot rests on the circular platform. The grey tunic and pleated skirt borrow the costume only.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Soft teal stage light and violet source optics."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Small orbital music rehearsal platform with unmarked resonance panels. Synthetic body in a grey and teal stage outfit, articulated feet, violet optics and a floating Nym drone. Ixo-9 adjusts the turquoise tie with the right hand, holding out the left palm. The left foot rests on the circular platform. The grey tunic and pleated skirt borrow the costume only. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Soft teal stage light and violet source optics.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14.png",
+              "sha256": "48a9576778f855cf1da8cfdbfa4874cb85fc85a36aca10632e941b81dcb4bbee",
+              "bytes": 2632960,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14.webp",
+              "sha256": "c47081ebcdf8baa74a2172fb486143a28317afdf91cd67d5ed832399cd07b202",
+              "bytes": 643244,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14-thumb.webp",
+              "sha256": "9b5fbcef80fcd0c84b15973307d06033e5f29ff3a4d015bd3f7b2b5849b0bec9",
+              "bytes": 50032,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "La tenue de scène grise à cravate turquoise se distingue du voile habituel. Les nœuds optiques, les câbles, les deux appuis mécaniques et un drone demeurent visibles."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063519,18 +1063883,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG13.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1063539,35 +1063891,90 @@
           "jobId": "ixo_9/CG14",
           "slot": "CG14",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "zombieVersion",
-            "typeOptions": [
-              "zombieVersion"
-            ],
+            "status": "generated",
+            "type": "zombieVersion",
+            "entryId": "cg:ilyr-concordat:ixo-9:zombieVersion:openai-v1",
+            "generatedImageCount": 1,
             "poseBrief": "Non-gory digital corruption visibly ON several source ocular-node shells/lenses, RIGHT forearm, chest joint and violet shroud: cyan-magenta broken pixel fissure patterns, not blood or dismemberment. Interrupted backward torso lean, LEFT knee bent and RIGHT leg long, RIGHT palm raised near head and LEFT arm low. Two whole feet and whole drone inside, distinct from quiet01.",
-            "themeBrief": "CG14 — Un consensus corrompu",
-            "themeStatus": "documented-character-brief-not-generated",
+            "themeBrief": "Un consensus corrompu",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
               "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Fractured orbital relay bridge under a dark pale-lattice storm.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg14",
-            "backgroundTemplateId": "CG14",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg14"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg14",
+            "characterId": "ixo_9",
+            "type": "zombieVersion",
+            "sourceSetting": "Fractured orbital relay bridge under a dark pale-lattice storm.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Fractured orbital relay bridge under a dark pale-lattice storm.",
+              "foreground": "Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone.",
+              "midground": "Non-gory digital corruption visibly ON several source ocular-node shells/lenses, RIGHT forearm, chest joint and violet shroud: cyan-magenta broken pixel fissure patterns, not blood or dismemberment. Interrupted backward torso lean, LEFT knee bent and RIGHT leg long, RIGHT palm raised near head and LEFT arm low. Two whole feet and whole drone inside, distinct from quiet01.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Dark violet night with contained cyan-magenta corruption on body."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Fractured orbital relay bridge under a dark pale-lattice storm. Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone. Non-gory digital corruption visibly ON several source ocular-node shells/lenses, RIGHT forearm, chest joint and violet shroud: cyan-magenta broken pixel fissure patterns, not blood or dismemberment. Interrupted backward torso lean, LEFT knee bent and RIGHT leg long, RIGHT palm raised near head and LEFT arm low. Two whole feet and whole drone inside, distinct from quiet01. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Dark violet night with contained cyan-magenta corruption on body.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14.png",
+              "sha256": "f10f90c6be56b22ea605ce330dbda3c8766e463664fa381d816fe46a7e84b7ae",
+              "bytes": 2823009,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14.webp",
+              "sha256": "6e632894a3ce60255dae6d4e54365fa863db56a2aedc189eb81e668281f44260",
+              "bytes": 745682,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14-thumb.webp",
+              "sha256": "3e352e88c8147e7d897d5569f85ddc9e195b3f43390c537f81bc50e8eff9752a",
+              "bytes": 63680,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "Les fractures numériques cyan et rose touchent plusieurs surfaces du corps et le voile. Un drone reste présent au-dessus de la passerelle."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063582,18 +1063989,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG14.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1063602,36 +1063997,90 @@
           "jobId": "ixo_9/CG15",
           "slot": "CG15",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "firstStep",
-            "typeOptions": [
-              "firstStep",
-              "futureExperienced"
-            ],
+            "status": "generated",
+            "type": "firstStep",
+            "entryId": "cg:ilyr-concordat:ixo-9:firstStep:openai-v1",
+            "generatedImageCount": 1,
             "poseBrief": "ONE explicitly hypothetical firstStep event: first dialogue with an individual mind, not younger age or verified source chronology. Same exact source node-cluster head/body/shroud/proportions. Small formal forward bow with BOTH open palms held side by side at chest, BOTH complete claw feet planted apart; one whole drone rests above an unmarked receiving pedestal. No age change or second time variant.",
-            "themeBrief": "CG15 — Hypothèse du premier dialogue individuel",
-            "themeStatus": "documented-character-brief-not-generated",
+            "themeBrief": "Hypothèse du premier dialogue individuel",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
               "docs/cg/ixo-9-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Newly opened orbital receiving chamber with broad plain threshold and distant living moon.",
-            "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-ilyr-concordat-ixo-9-cg15",
-            "backgroundTemplateId": "CG15",
-            "environmentSourceId": "ixo-9-wave11-cg01",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "ixo-9-wave11-cg15"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
+          "background": {
+            "id": "ixo-9-wave11-cg15",
+            "characterId": "ixo_9",
+            "type": "firstStep",
+            "sourceSetting": "Newly opened orbital receiving chamber with broad plain threshold and distant living moon.",
+            "sourceContext": {
+              "architecture": "Assemblée orbitale en cinq secteurs biologiquement distincts, surface lunaire organique reconfigurable et matrice abstraite qui retire progressivement les propriétés du monde.",
+              "palette": "Bleu orbital #081c2d et #010306, métal #243447, cyan de résonance #77f2ff et violet pâle #c77dff.",
+              "props": "Voies de résonance, quorum de cinq espèces, prisme auralith, plaque de carapace draxid, nœud de consensus Nym et formes géométriques compressées.",
+              "bossSilhouette": "L'Architecte Pâle est une ancienne machine d'espèce inconnue qui convertit les civilisations en formes géométriques compatibles et compresse une loi biologique ou sociale à chaque phase."
+            },
+            "characterContext": "ilyr-concordat-ixo-9-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Newly opened orbital receiving chamber with broad plain threshold and distant living moon.",
+              "foreground": "Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone.",
+              "midground": "ONE explicitly hypothetical firstStep event: first dialogue with an individual mind, not younger age or verified source chronology. Same exact source node-cluster head/body/shroud/proportions. Small formal forward bow with BOTH open palms held side by side at chest, BOTH complete claw feet planted apart; one whole drone rests above an unmarked receiving pedestal. No age change or second time variant.",
+              "background": "Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified.",
+              "lighting": "Pale rose-silver dawn and gentle violet optics."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Newly opened orbital receiving chamber with broad plain threshold and distant living moon. Whole source synthetic figure with both complete claw feet, contained violet shroud and one complete Nym drone. ONE explicitly hypothetical firstStep event: first dialogue with an individual mind, not younger age or verified source chronology. Same exact source node-cluster head/body/shroud/proportions. Small formal forward bow with BOTH open palms held side by side at chest, BOTH complete claw feet planted apart; one whole drone rests above an unmarked receiving pedestal. No age change or second time variant. Original Ilyr Concordat alien orbital or living-moon interpretation described above, no official-location geometry certified. Pale rose-silver dawn and gentle violet optics.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14.png",
+              "sha256": "250d01880b6f295baca2ad9e6b614bb6b5141ec0c6c0999b3080be62ac896d1b",
+              "bytes": 2918141,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14.webp",
+              "sha256": "c430c1049c6b91340b568f48a343fc98ade9e97d35bc94e351d0f12fd963d2e6",
+              "bytes": 737680,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14-thumb.webp",
+              "sha256": "991d0171dae26ec98b80878ccf0563c5693881fe174ceab5258dc738fe519211",
+              "bytes": 52852,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
+            }
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "Les paumes ouvertes sont proches l’une de l’autre. Le drone flotte au-dessus du socle et la silhouette inclinée conserve ses proportions."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
           "generationHistory": [
             {
               "kind": "non-attempt",
@@ -1063646,18 +1064095,6 @@
                 "reason": "No ImageGen call attempted for this slot; technical closeout decided by root for executor instability and storage reserve.",
                 "pauseReason": "Executor instability/storage reserve, technical closeout decided by root; not a provider refusal or N/A."
               }
-            },
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": "docs/cg/ixo-9-wave11-2026-10-26.json",
-              "sourceField": "production-plan.subjects.ixo_9.matrix.CG15.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/ixo-9-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": "docs/cg/ixo-9-wave11-2026-10-26.json"
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
             }
           ],
           "fidelityCertifiedByManifest": false
@@ -1070997,264 +1071434,455 @@
           "jobId": "brokk_embervein/CG01",
           "slot": "CG01",
           "production": {
-            "status": "needs-reference",
+            "status": "generated",
             "type": "characterSolo",
             "entryId": "cg:valedor-the-shattered-crown:brokk-embervein:characterSolo:openai-v1",
-            "generatedImageCount": 0,
-            "poseBrief": "Feet nearparallel, RIGHT free fist on belt viewerLEFT, LEFT holds whole hammer VERTICAL outboardviewerRIGHT, headLOW and flatrearcapHIGH, gaze viewerLEFT.",
-            "themeBrief": "CG01 — Quiet clan smith in new narrow stance.",
-            "themeStatus": "documented-character-brief-not-generated",
+            "generatedImageCount": 1,
+            "poseBrief": "Brokk stands squarely with both boots visible, his right fist on his belt. His left hand steadies an upright hammer with its head high. His gaze turns to the viewer’s right.",
+            "themeBrief": "Quiet clan smith in new narrow stance.",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
               "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
             ],
-            "backgroundId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-charactersolo",
-            "backgroundBrief": "Blue-stone forge overlook above empty harbor",
-            "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": null,
-            "generationStatus": "not-attempted-technical-closeout"
+            "backgroundId": "brokk-embervein-wave11-cg01"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
           "background": {
-            "id": "cg-bg-valedor-the-shattered-crown-brokk-embervein-charactersolo",
+            "id": "brokk-embervein-wave11-cg01",
             "characterId": "brokk_embervein",
             "type": "characterSolo",
-            "sourceSetting": "Fantasy classique originale, du Carrefour de la Cité Libre au Pic Creux du Dragon et au Trône aux Sept Fragments.",
+            "sourceSetting": "A stone forge overlooking harbour lights and a citadel.",
             "sourceContext": {
               "architecture": "Cité divisée en quartiers elfique, nain, orc et humain, corniches montagneuses remplies de trésors-mémoires et trône activant sept versions du royaume.",
               "palette": "Bleu royaume #1d3557 et #03060a, pierre #495057, vert runique #8fefb5 et orange draconique #f4a261.",
               "props": "Anneau des Sept Serments, éclat d'enclume de mithral, carquois de racine lunaire, trésors-mémoires et sept fragments de Couronne.",
               "bossSilhouette": "Vaelgor, Premier Wyrm, est un dragon primordial dont la phase et la lecture changent selon la version du récit rendue dominante par les sept fragments."
             },
-            "characterContext": "Arc Personnage - Brokk Embervein",
+            "characterContext": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
             "originalScene": {
-              "location": "Blue-stone forge overlook above empty harbor",
-              "foreground": "Sol dégagé bordé de deux masses asymétriques; passage latéral ouvert et lointain à trois profondeurs. Organisation spatiale propre à ce sujet : une cour sur trois terrasses décalées reliées par une rampe courbe.",
-              "midground": "Matériaux, végétation, objets fixes et échelle à dériver exclusivement des ancrages de Valedor: The Shattered Crown; garder la silhouette du personnage entièrement lisible.",
-              "background": "Profondeur originale du lieu source : Fantasy classique originale, du Carrefour de la Cité Libre au Pic Creux du Dragon et au Trône aux Sept Fragments.. Aucun fond uni, aucun motif de portail utilisé par défaut.",
-              "lighting": "Lumière cohérente avec les matériaux et l’époque de la source; décision finale après lecture de la référence."
+              "location": "A stone forge overlooking harbour lights and a citadel.",
+              "foreground": "Wet paving lit by the warm forge beside the boots.",
+              "midground": "One single broad dwarf and whole source hammer outside body.",
+              "background": "Distant crown citadel over blue sea and timber quays.",
+              "lighting": "Night sky, cold blue reflections, orange firelight and small amber harbour lights."
             },
             "sceneIsOriginal": true,
-            "status": "proposed-needs-source-and-visual-review",
-            "description": "Blue-stone forge overlook above empty harbor Sol dégagé bordé de deux masses asymétriques; passage latéral ouvert et lointain à trois profondeurs. Organisation spatiale propre à ce sujet : une cour sur trois terrasses décalées reliées par une rampe courbe. Matériaux, végétation, objets fixes et échelle à dériver exclusivement des ancrages de Valedor: The Shattered Crown; garder la silhouette du personnage entièrement lisible. Profondeur originale du lieu source : Fantasy classique originale, du Carrefour de la Cité Libre au Pic Creux du Dragon et au Trône aux Sept Fragments.. Aucun fond uni, aucun motif de portail utilisé par défaut. Lumière cohérente avec les matériaux et l’époque de la source; décision finale après lecture de la référence.",
-            "currentImageUsesThisBackground": false,
-            "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+            "status": "delivered-and-visually-reviewed",
+            "description": "A stone forge overlooking harbour lights and a citadel. Wet paving lit by the warm forge beside the boots. One single broad dwarf and whole source hammer outside body. Distant crown citadel over blue sea and timber quays. Night sky, cold blue reflections, orange firelight and small amber harbour lights.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json"
           },
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": "pending-new-1-to-1-review",
-          "currentRegisteredVisualReview": null,
-          "generationHistory": [
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": null,
-              "sourceField": "production-plan.subjects.brokk_embervein.matrix.CG01.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": null
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
+          "currentAssets": {
+            "source": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14.png",
+              "sha256": "35a93b25fa7dc9d3fd75077a0baf5c9868d99724178668ab8b2f5b35e349d99c",
+              "bytes": 2526952,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14.webp",
+              "sha256": "a68a5a29dfaf7219264d468a592bf6d5430e0068e34e518785ced4f2157a9958",
+              "bytes": 700830,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14-thumb.webp",
+              "sha256": "f3ee44a4d37623d84a95c5fd5e90e6be931105dd240a43ab3fadc8c4122a2b59",
+              "bytes": 62562,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
             }
-          ],
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "La silhouette, la barbe et les deux bottes sont présentes. Le marteau repose debout, tête haute, du côté droit de l’image. Le regard est dirigé vers la droite et le port apparaît de nuit. Ces trois détails divergent du brief."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
+          "generationHistory": [],
           "fidelityCertifiedByManifest": false
         },
         {
           "jobId": "brokk_embervein/CG02",
           "slot": "CG02",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "weaponSolo",
-            "typeOptions": [
-              "weaponSolo"
-            ],
-            "poseBrief": "ONE complete hammer lies diagonally on two low supports, head/orange seams/gold diamond/entire longshaft/goldcollars/flatcap all separate from background, no body/hand.",
-            "themeBrief": "CG02 — Whole source forge hammer alone.",
-            "themeStatus": "documented-character-brief-not-generated",
+            "status": "generated",
+            "type": "weaponSolo",
+            "entryId": "cg:valedor-the-shattered-crown:brokk-embervein:weaponSolo:openai-v1",
+            "generatedImageCount": 1,
+            "poseBrief": "A whole forge hammer rests diagonally across two stone supports, the head at lower left. No body or hand is present.",
+            "themeBrief": "Whole source forge hammer alone.",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
               "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Empty dwarven forge tool alcove",
-            "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": null,
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-cg02",
-            "backgroundTemplateId": "CG02",
-            "environmentSourceId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-charactersolo",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "brokk-embervein-wave11-cg02"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Equipment references qualify equipment only; identity references may show the same equipment.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
-          "generationHistory": [
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": null,
-              "sourceField": "production-plan.subjects.brokk_embervein.matrix.CG02.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": null
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
+          "background": {
+            "id": "brokk-embervein-wave11-cg02",
+            "characterId": "brokk_embervein",
+            "type": "weaponSolo",
+            "sourceSetting": "Empty dwarven forge tool alcove",
+            "sourceContext": {
+              "architecture": "Cité divisée en quartiers elfique, nain, orc et humain, corniches montagneuses remplies de trésors-mémoires et trône activant sept versions du royaume.",
+              "palette": "Bleu royaume #1d3557 et #03060a, pierre #495057, vert runique #8fefb5 et orange draconique #f4a261.",
+              "props": "Anneau des Sept Serments, éclat d'enclume de mithral, carquois de racine lunaire, trésors-mémoires et sept fragments de Couronne.",
+              "bossSilhouette": "Vaelgor, Premier Wyrm, est un dragon primordial dont la phase et la lecture changent selon la version du récit rendue dominante par les sept fragments."
+            },
+            "characterContext": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Empty dwarven forge tool alcove",
+              "foreground": "Two stone supports on a dark leather mat with a stitched border.",
+              "midground": "Exactly one full hammer with broad silhouette margins.",
+              "background": "Unlettered stone shelves and simple empty furnace recess.",
+              "lighting": "Orange side forge light and cool blue metal highlights."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Empty dwarven forge tool alcove Two stone supports on a dark leather mat with a stitched border. Exactly one full hammer with broad silhouette margins. Unlettered stone shelves and simple empty furnace recess. Orange side forge light and cool blue metal highlights.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14.png",
+              "sha256": "b6f70af85151f08de92e2b14571898e3c4a8269c8dd6de423acd38baf7dafe4b",
+              "bytes": 2680441,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14.webp",
+              "sha256": "793af1c48a9fdd27f488bcb208eb9ec0da033efd8b02f362228b92550855d885",
+              "bytes": 729678,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14-thumb.webp",
+              "sha256": "aa1b49c597d75d982c050b48a14ca35fd5003718852e425b48dc4d7f71c9d621",
+              "bytes": 47000,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
             }
-          ],
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "L’objet entier repose sur deux pierres. La face ornée d’un losange et la poignée gainée sont visibles, sans main ni personnage."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
+          "generationHistory": [],
           "fidelityCertifiedByManifest": false
         },
         {
           "jobId": "brokk_embervein/CG03",
           "slot": "CG03",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "decorSolo",
-            "typeOptions": [
-              "decorSolo"
-            ],
-            "poseBrief": "Architecture-only deep empty forge hall and harbor window, no people/statues/animals/portablehammer or personal gear.",
-            "themeBrief": "CG03 — Empty crown-fragment repair forge.",
-            "themeStatus": "documented-character-brief-not-generated",
+            "status": "generated",
+            "type": "decorSolo",
+            "entryId": "cg:valedor-the-shattered-crown:brokk-embervein:decorSolo:openai-v1",
+            "generatedImageCount": 1,
+            "poseBrief": "Three empty stone bases lead the eye from the channels in the floor towards the furnace and open harbour arch. No figure appears.",
+            "themeBrief": "Empty crown-fragment repair forge.",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
               "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Unoccupied clan forge opening toward Valedor harbor",
-            "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": null,
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-cg03",
-            "backgroundTemplateId": "CG03",
-            "environmentSourceId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-charactersolo",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "brokk-embervein-wave11-cg03"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Environment references qualify setting only; no character body requested.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
-          "generationHistory": [
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": null,
-              "sourceField": "production-plan.subjects.brokk_embervein.matrix.CG03.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": null
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
+          "background": {
+            "id": "brokk-embervein-wave11-cg03",
+            "characterId": "brokk_embervein",
+            "type": "decorSolo",
+            "sourceSetting": "Unoccupied clan forge opening toward Valedor harbor",
+            "sourceContext": {
+              "architecture": "Cité divisée en quartiers elfique, nain, orc et humain, corniches montagneuses remplies de trésors-mémoires et trône activant sept versions du royaume.",
+              "palette": "Bleu royaume #1d3557 et #03060a, pierre #495057, vert runique #8fefb5 et orange draconique #f4a261.",
+              "props": "Anneau des Sept Serments, éclat d'enclume de mithral, carquois de racine lunaire, trésors-mémoires et sept fragments de Couronne.",
+              "bossSilhouette": "Vaelgor, Premier Wyrm, est un dragon primordial dont la phase et la lecture changent selon la version du récit rendue dominante par les sept fragments."
+            },
+            "characterContext": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Unoccupied clan forge opening toward Valedor harbor",
+              "foreground": "Clear basalt paving with empty anvil bases and water channels.",
+              "midground": "Large intact furnace arch and timber work platforms.",
+              "background": "Blue sea and distant fractured crown citadel through open arch.",
+              "lighting": "Deep amber hearth glow and pale mint distant crown light."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Unoccupied clan forge opening toward Valedor harbor Clear basalt paving with empty anvil bases and water channels. Large intact furnace arch and timber work platforms. Blue sea and distant fractured crown citadel through open arch. Deep amber hearth glow and pale mint distant crown light.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14.png",
+              "sha256": "d7878f31848bffd23a7ca349fb1d303b6e7e01acbf3343c13a5881b5b0765ea0",
+              "bytes": 2968907,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14.webp",
+              "sha256": "050ddc4d329b9e091e3142c3f1320d9ba0c1f68d55aef5da1c18fad212638ab0",
+              "bytes": 889064,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14-thumb.webp",
+              "sha256": "d8a6dcab2a0ff1dbb6629f428ae3c8fd6282b4468f69c579b1e95ed44f3a031f",
+              "bytes": 65386,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
             }
-          ],
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "La forge est vide. Les trois socles, les canaux et la grande ouverture sur le port suggèrent la profondeur de la salle."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
+          "generationHistory": [],
           "fidelityCertifiedByManifest": false
         },
         {
           "jobId": "brokk_embervein/CG04",
           "slot": "CG04",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "coherentScene",
-            "typeOptions": [
-              "coherentScene"
-            ],
-            "poseBrief": "Mild forwardlean, RIGHT empty index points DOWN at blank stone blueprint tableviewerLEFT, LEFT whole hammer upright outsideviewerRIGHT; table outside both boot silhouettes.",
-            "themeBrief": "CG04 — Inspecting an unlettered repair plan.",
-            "themeStatus": "documented-character-brief-not-generated",
+            "status": "generated",
+            "type": "coherentScene",
+            "entryId": "cg:valedor-the-shattered-crown:brokk-embervein:coherentScene:openai-v1",
+            "generatedImageCount": 1,
+            "poseBrief": "Brokk leans towards the worktable at viewer left and points down at a faint drawing on a scroll. His left hand steadies the upright hammer, head high, outside his silhouette.",
+            "themeBrief": "Inspecting an unlettered repair plan.",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
               "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Roofless clan repair planning court",
-            "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": null,
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-cg04",
-            "backgroundTemplateId": "CG04",
-            "environmentSourceId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-charactersolo",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "brokk-embervein-wave11-cg04"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
-          "generationHistory": [
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": null,
-              "sourceField": "production-plan.subjects.brokk_embervein.matrix.CG04.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": null
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
+          "background": {
+            "id": "brokk-embervein-wave11-cg04",
+            "characterId": "brokk_embervein",
+            "type": "coherentScene",
+            "sourceSetting": "Roofless clan repair planning court",
+            "sourceContext": {
+              "architecture": "Cité divisée en quartiers elfique, nain, orc et humain, corniches montagneuses remplies de trésors-mémoires et trône activant sept versions du royaume.",
+              "palette": "Bleu royaume #1d3557 et #03060a, pierre #495057, vert runique #8fefb5 et orange draconique #f4a261.",
+              "props": "Anneau des Sept Serments, éclat d'enclume de mithral, carquois de racine lunaire, trésors-mémoires et sept fragments de Couronne.",
+              "bossSilhouette": "Vaelgor, Premier Wyrm, est un dragon primordial dont la phase et la lecture changent selon la version du récit rendue dominante par les sept fragments."
+            },
+            "characterContext": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Roofless clan repair planning court",
+              "foreground": "Clear paving under the two boots, scroll and inlaid wood table.",
+              "midground": "Brokk studies a parchment on the wooden planning table beside the dockside scaffolding.",
+              "background": "Empty crane timbers and unfinished stone bridge over harbor.",
+              "lighting": "Warm gold morning and small orange hammer seam glow."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Roofless clan repair planning court Clear paving under the two boots, scroll and inlaid wood table. Brokk studies a parchment on the wooden planning table beside the dockside scaffolding. Empty crane timbers and unfinished stone bridge over harbor. Warm gold morning and small orange hammer seam glow.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14.png",
+              "sha256": "a520d94947221a8eb0f3bc784728d353c12469f91d134a42cdc5adf231650319",
+              "bytes": 3069608,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14.webp",
+              "sha256": "ab9e1bbe331a3305d37ac2e8b5875e2608287ac089ee31fad8df5569e000094b",
+              "bytes": 960050,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14-thumb.webp",
+              "sha256": "e1fa194415d89ed932fbe12c6ab3c0c9e20b888f19f77e8145381244c2b86c25",
+              "bytes": 82130,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
             }
-          ],
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "La main droite suit un dessin pâle sur le parchemin. Les pieds sont entiers et l’outil reste à la verticale, tête en haut."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
+          "generationHistory": [],
           "fidelityCertifiedByManifest": false
         },
         {
           "jobId": "brokk_embervein/CG05",
           "slot": "CG05",
           "production": {
-            "status": "needs-theme/reference",
-            "selectedType": "actionScene",
-            "typeOptions": [
-              "actionScene"
-            ],
-            "poseBrief": "Deep RIGHT-foot-forward lunge, RIGHT palm sends ONE SMALL contained orange polygon ward viewerLEFT, LEFT whole hammer raised diagonal outboardviewerRIGHT, both shaftends clear.",
-            "themeBrief": "CG05 — Explicit Nexus anvil-rune ward adaptation.",
-            "themeStatus": "documented-character-brief-not-generated",
+            "status": "generated",
+            "type": "actionScene",
+            "entryId": "cg:valedor-the-shattered-crown:brokk-embervein:actionScene:openai-v1",
+            "generatedImageCount": 1,
+            "poseBrief": "Brokk stands in a low wide lunge across broken stone platforms. A single orange ward glows beside his open right hand and his left arm reaches up towards the rift.",
+            "themeBrief": "Explicit Nexus anvil-rune ward adaptation.",
+            "themeStatus": "documented-delivered-roster-theme",
             "themeSource": [
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+              "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
               "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
             ],
-            "backgroundBrief": "Broken mithral causeway across a Nexus breach",
-            "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-            "generationEvidenceFile": null,
-            "generationStatus": "not-attempted-technical-closeout",
-            "backgroundId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-cg05",
-            "backgroundTemplateId": "CG05",
-            "environmentSourceId": "cg-bg-valedor-the-shattered-crown-brokk-embervein-charactersolo",
-            "applicability": "requires-source-and-character-review",
-            "generatedImageCount": 0
+            "backgroundId": "brokk-embervein-wave11-cg05"
           },
-          "queueStatus": "ready-for-generation",
-          "nextAction": "Open the attached qualified source and create one individual reference-bound artwork, then review and install actual files.",
+          "queueStatus": "delivered-current",
+          "nextAction": "Preserve the selected delivered CG and previous variants; no duplicate production.",
           "sourceUse": "Identity requires a viewed, hash-verified identity reference for the selected incarnation.",
-          "background": null,
-          "currentAssets": null,
-          "currentRevisionId": null,
-          "currentFidelityReview": null,
-          "currentRegisteredVisualReview": null,
-          "generationHistory": [
-            {
-              "kind": "non-attempt",
-              "phase": "slot-production",
-              "receiptFile": null,
-              "sourceField": "production-plan.subjects.brokk_embervein.matrix.CG05.generationStatus",
-              "observed": {
-                "status": "not-attempted-technical-closeout",
-                "authoredBriefFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
-                "generationEvidenceFile": null
-              },
-              "factFromProductionMatrixNotAdditionalToolAttempt": true
+          "background": {
+            "id": "brokk-embervein-wave11-cg05",
+            "characterId": "brokk_embervein",
+            "type": "actionScene",
+            "sourceSetting": "Broken mithral causeway across a Nexus breach",
+            "sourceContext": {
+              "architecture": "Cité divisée en quartiers elfique, nain, orc et humain, corniches montagneuses remplies de trésors-mémoires et trône activant sept versions du royaume.",
+              "palette": "Bleu royaume #1d3557 et #03060a, pierre #495057, vert runique #8fefb5 et orange draconique #f4a261.",
+              "props": "Anneau des Sept Serments, éclat d'enclume de mithral, carquois de racine lunaire, trésors-mémoires et sept fragments de Couronne.",
+              "bossSilhouette": "Vaelgor, Premier Wyrm, est un dragon primordial dont la phase et la lecture changent selon la version du récit rendue dominante par les sept fragments."
+            },
+            "characterContext": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+            "originalScene": {
+              "location": "Broken mithral causeway across a Nexus breach",
+              "foreground": "Separated stone ledges with glowing geometric marks next to the two boots.",
+              "midground": "Single dwarf with small contained orange game ward.",
+              "background": "Floating stone fragments beneath blue-violet crown fissure.",
+              "lighting": "Mint-violet rift light against orange forge-seam accents."
+            },
+            "sceneIsOriginal": true,
+            "status": "delivered-and-visually-reviewed",
+            "description": "Broken mithral causeway across a Nexus breach Separated stone ledges with glowing geometric marks next to the two boots. Single dwarf with small contained orange game ward. Floating stone fragments beneath blue-violet crown fissure. Mint-violet rift light against orange forge-seam accents.",
+            "currentImageUsesThisBackground": true,
+            "reviewEvidence": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json"
+          },
+          "currentAssets": {
+            "source": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14.png",
+              "sha256": "9ae3e174bc627063863bce48d228a54f26e41c6c20d31727b222995ab16ee1f3",
+              "bytes": 2975945,
+              "width": 1086,
+              "height": 1448,
+              "format": "png",
+              "channels": 3
+            },
+            "master": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14.webp",
+              "sha256": "58d40647a43674c142d5c11742b0d12a630910e01a9a9df8f03dd6fe56dff1a4",
+              "bytes": 880704,
+              "width": 1536,
+              "height": 2048,
+              "format": "webp",
+              "channels": 3
+            },
+            "thumbnail": {
+              "path": "/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14-thumb.webp",
+              "sha256": "d01ffc57497460380acc4c0a11587c552a2c777dc9e0cd486eab9b3ea50e1ea1",
+              "bytes": 79828,
+              "width": 384,
+              "height": 512,
+              "format": "webp",
+              "channels": 3
             }
-          ],
+          },
+          "currentRevisionId": "catalog-original",
+          "currentFidelityReview": "pending-new-1-to-1-review",
+          "currentRegisteredVisualReview": {
+            "status": "internal-reference-compared-with-limitations",
+            "canonicalFidelityApproved": false,
+            "notes": [
+              "Un motif orange apparaît près de la main ouverte. Le corps s’étend entre deux dalles disjointes, les deux bottes sont visibles."
+            ],
+            "limitations": [
+              "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+            ]
+          },
+          "generationHistory": [],
           "fidelityCertifiedByManifest": false
         },
         {

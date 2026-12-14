@@ -7,6 +7,7 @@ import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
 import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign } from './kart/kartRoute.js';
 import { createRaceGamepadState } from './raceSessionControls.js';
 import { KartTimeTrial } from './kart/kartTimeTrial.js';
+import { KART_MODEL_SCALE } from './kart/kartModel.js';
 
 const MIRELLE_KART_BASE = '/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete';
 
@@ -514,7 +515,7 @@ export class EngineRace {
     garageUpgrades = {},
     kartLoadout = null,
     pilotSpec = null,
-    { timeTrial = false, referenceLap = null } = {}
+    { timeTrial = false, referenceLap = null, onTrialRecord = null } = {}
   ) {
     this.lang = 'fr';
     this.width = width;
@@ -523,6 +524,7 @@ export class EngineRace {
     this.trackId = trackId;
     this.timeTrialEnabled = timeTrial;
     this.referenceLap = referenceLap;
+    this.onTrialRecord = onTrialRecord;
     this.garageUpgrades = garageUpgrades || {};
     this.kartLoadout = kartLoadout;
     this.pilotSpec = pilotSpec || getKartForHero('arca_mirelle');
@@ -1224,8 +1226,14 @@ export class EngineRace {
 
   getTelemetry() {
     const road = this.getKartRoadAnchor(this.player);
+    const next = this.raceState === 'running' && this.opponents.find(other =>
+      other.rank === (this.player.rank === 1 ? 2 : this.player.rank - 1));
     return {
       raceState: this.raceState,
+      rival: next ? {
+        rank: next.rank, name: next.name,
+        metres: Math.round(Math.abs(next.progress - this.player.progress) * this.track.pathMetrics.totalLength / KART_MODEL_SCALE)
+      } : null,
       countdown: this.countdown,
       driftTier: driftTier(this.player.driftCharge) + 1,
       launchCue: this.startBoostWindow && this.countdown > 0 ? 'held' : inLaunchWindow(this.countdown) ? 'press' : '',
@@ -1513,7 +1521,9 @@ export class EngineRace {
           kart.finishTime = this.time;
         }
         if (this.trial) {
+          const previousBest = this.trial.best;
           this.trial.completeLap(kart, this.time);
+          if (this.trial.best !== previousBest) this.onTrialRecord?.(this.trial.best);
           if (!kart.finished) {
             const label = this.lang === 'en' ? 'Lap' : 'Tour';
             this.showMessage(`${label} ${kart.lap} · ${kart.lapTimes.at(-1).toFixed(2)} s`);
@@ -1853,6 +1863,7 @@ export class EngineRace {
     this.driverImages.clear();
     this.driverBusts.clear();
     this.referenceLap = null;
+    this.onTrialRecord = null;
     this.trial = null;
     this.setInput({});
   }
@@ -3349,9 +3360,9 @@ export class EngineRace {
     ctx.fillText(`${en ? 'Lap' : 'Tour'} ${Math.min(player.lap + 1, this.track.laps)}/${this.track.laps}`, hudX + 50, hudY + 46);
     ctx.fillText(`${en ? 'Speed' : 'Vitesse'} ${Math.round(Math.abs(player.speed))}`, hudX + 50, hudY + 66);
     if (this.trial) {
-      const { time, split } = this.trial.getHud();
+      const { time, liveDelta } = this.trial.getHud();
       ctx.fillText(`${en ? 'Time' : 'Chrono'} ${time.toFixed(2)} s`, hudX + 50, hudY + 86);
-      const delta = split?.delta;
+      const delta = liveDelta;
       ctx.fillStyle = delta == null ? '#d8fffb' : delta > 0 ? '#ffbb70' : '#72ffd3';
       const value = delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)} s`;
       ctx.fillText(`${en ? 'Gap' : 'Écart'} ${value}`, hudX + 50, hudY + 106);

@@ -10,12 +10,12 @@ RPG, Tactique et Mêlée filtrent les missions par mode. Le raccourci de combat 
 
 | Mode | À essayer |
 | --- | --- |
-| RPG | Sélectionner une attaque simple ou secondaire éligible sur une seule cible dont la jauge atteint 40. Comparer son prochain tour avec la disponibilité des alliés. Choisir un partenaire pour lui faire dépenser 40 ATB si le coup inflige des dégâts à temps. L’ennemi perd jusqu’à 50 ATB, 60 avec une catégorie commune ou 70 avec un univers commun. |
+| RPG | Sélectionner une attaque simple ou secondaire éligible sur une seule cible dont la jauge atteint 40. Comparer son prochain tour avec la disponibilité des alliés. Le partenaire dépense 40 ATB à la confirmation, même en cas d’échec. Si le coup inflige des dégâts à temps, l’ennemi perd jusqu’à 50 ATB, 60 avec une catégorie commune ou 70 avec un univers commun. |
 | Combat | Sur un personnage doté d’une garde compatible, appuyer sur **E** en J1 ou **U** en J2 juste avant l’impact. La fenêtre est de 7 images à 60 Hz en Assaut ou Rempart et de 9 en Distance. Après une parade, riposter en attaque légère ou lourde dans les 0,6 seconde. |
 | Tactique | Examiner dégâts, soins, relief et menaces avant validation. Pour une garde personnelle compatible, choisir l’orientation sur une case voisine ou conserver son axe sur place. La garde tient jusqu’au prochain tour du défenseur. Une attaque dans le dos la contourne. Les menaces indiquent la portée des actions simples. |
 | Mêlée | S’accrocher à une plateforme mobile, puis lâcher le bord et sauter. Les deux joueurs suivent les déplacements du support. Quand il disparaît, l’accrochage ou la remontée prend fin. |
 | Extinction | Repérer les deux extrémités du passage sur le plan de la variante, vérifier le risque à la sortie et presser **E** ou **Passage**. La collecte à proximité est prioritaire. Il faut quatre secondes avant de retraverser. |
-| Kart | Lancer le contre-la-montre, valider un tour, puis suivre le fantôme du meilleur tour du circuit. Les bornes bleues donnent les écarts. Comparer les secteurs et leur somme idéale à l’arrivée. Les records durent le temps de la session. Ce mode solo est sans objets, améliorations ni gains de carrière. |
+| Kart | Lancer le contre-la-montre, valider un tour, puis suivre le fantôme du meilleur tour du circuit. Les bornes bleues donnent les écarts. Comparer les secteurs et leur somme idéale à l’arrivée. Les records restent sur cet appareil via IndexedDB. Si le navigateur refuse l’écriture, ils restent en mémoire pour la session. Ce mode solo est sans objets, améliorations ni gains de carrière. |
 | Cité-Mosaïque | Ouvrir **Les lanternes du passage**, puis rencontrer un habitant recruté chez lui. Choisir la rosace des Archives ou le phare de l’Atelier. Suivre l’étoile pour les trois éclats et tourner les pièces jusqu’à relier les deux extrémités. Installer la lanterne. Le parcours et les rotations sont sauvegardés. |
 
 ## Illustrations et apparences

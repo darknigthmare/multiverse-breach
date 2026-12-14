@@ -27,7 +27,8 @@ import { faceGridUnitToward as faceUnitToward, getGridFacingVector, getGridFacin
 import { resolveTacticsEscort, getTacticsEscortPose } from './tacticsEscort.js';
 import { drawDeadCalmLanternShip } from './tacticsCrownlessSea.js';
 import { normalizeTacticsTerrain } from './tacticsTerrain.js';
-import { getTacticsGuardOptions, getTacticsPersonalGuard, releaseTacticsGuard, drawTacticsGuard } from './tacticsGuard.js';
+import { getTacticsGuardOptions, getTacticsPersonalGuard, releaseTacticsGuard, drawTacticsGuard,
+  getTacticsGuardStops, applyTacticsGuardStop, tryTacticsTankGuard } from './tacticsGuard.js';
 import { TacticsVerticalRuntime } from './tacticsVerticalRuntime.js';
 import { drawTacticsEnvironment, getTacticsEnvironmentProfile } from './tacticsEnvironmentRenderer.js';
 import { resolveCombatAbility } from './combatIdentity.js';
@@ -676,6 +677,7 @@ export class EngineTactics {
     if (this.rexEncounter && unit === this.rexEncounter.body) return [{ x: unit.gridX, y: unit.gridY, cost: 0 }];
     if (this.isTacticsControlled(unit)) return [];
     if (this.verticalTerrain) return this.verticalTerrain.reachable(unit, range);
+    const stopsMovement = getTacticsGuardStops(this, unit);
     const visited = new Set([`${unit.gridX},${unit.gridY}`]);
     const queue = [{ x: unit.gridX, y: unit.gridY, dist: 0 }];
     const cells = [{ x: unit.gridX, y: unit.gridY, cost: 0 }];
@@ -701,8 +703,9 @@ export class EngineTactics {
         if (nextDist > range) return;
         visited.add(key);
         const reachable = { x: next.x, y: next.y, dist: nextDist };
-        cells.push({ x: reachable.x, y: reachable.y, cost: reachable.dist });
-        queue.push(reachable);
+        const guard = stopsMovement?.(reachable);
+        cells.push(applyTacticsGuardStop({ x: reachable.x, y: reachable.y, cost: reachable.dist }, guard, range));
+        if (!guard) queue.push(reachable);
       });
     }
 
@@ -2908,7 +2911,10 @@ export class EngineTactics {
       const cell = queue.shift();
       if (cell.cost !== costs.get(`${cell.x},${cell.y}`)) continue;
       if (goals.some(goal => goal.x === cell.x && goal.y === cell.y)) {
-        return cell.path.filter(step => step.cost <= budget).at(-1);
+        const stopsMovement = getTacticsGuardStops(this, hero);
+        const steps = cell.path.filter(step => step.cost <= budget);
+        const stop = steps.find(step => step !== cell.path[0] && stopsMovement?.(step));
+        return stop ? applyTacticsGuardStop(stop, stopsMovement(stop), budget) : steps.at(-1);
       }
       for (const delta of [{ x: 1, y: 0 }, { x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: 0 }]) {
         const next = { x: cell.x + delta.x, y: cell.y + delta.y };
@@ -3159,7 +3165,7 @@ export class EngineTactics {
           enemy.state = 'attack';
           enemy.stateTimer = 20;
           this.applyDamage(enemy, obstacle, enemy.isBoss ? enemy.atk * 1.6 : enemy.atk * 1.1, null, { ignoreCover: true });
-        }
+        } else tryTacticsTankGuard(this, enemy);
       } else if (!attackAnchor && role === 'support') {
         const ally = this.enemies.filter(e => e.currentHp > 0 && e.currentHp < e.maxHp).sort((a, b) => a.currentHp - b.currentHp)[0];
         if (ally) {
@@ -4151,8 +4157,8 @@ export class EngineTactics {
     if (this.actionPhase === 'move' && isHumanControlledTurn) {
       ctx.lineWidth = 2;
       this.movementRange.forEach(cell => {
-        ctx.fillStyle = 'rgba(46, 204, 113, 0.2)';
-        ctx.strokeStyle = '#2ecc71';
+        ctx.fillStyle = cell.haltedBy ? 'rgba(255, 126, 57, 0.35)' : 'rgba(46, 204, 113, 0.2)';
+        ctx.strokeStyle = cell.haltedBy ? '#ffb865' : '#2ecc71';
         this.traceCellPath(ctx, cell.x, cell.y, 2);
         ctx.fill();
         this.traceCellPath(ctx, cell.x, cell.y, 2);
@@ -4160,9 +4166,9 @@ export class EngineTactics {
         if (cell.cost > 0) {
           const bounds = this.getCellBounds(cell.x, cell.y, 2);
           const center = this.gridToScreen(cell.x, cell.y);
-          ctx.fillStyle = '#b8ffd2';
+          ctx.fillStyle = cell.haltedBy ? '#ffe4b0' : '#b8ffd2';
           ctx.font = '9px "Press Start 2P"';
-          ctx.fillText(`${cell.cost} AP`, center.x - 18, bounds.bottom - 9);
+          ctx.fillText(cell.haltedBy ? 'STOP' : `${cell.cost} AP`, center.x - 18, bounds.bottom - 9);
         }
       });
     }

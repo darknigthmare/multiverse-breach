@@ -1,9 +1,10 @@
 import React from 'react';
 import { getMosaicZoneAnchor } from '../game/mosaicCityRuntime.js';
 import { getRelayBest, relaySeconds } from '../game/mosaicCityRelays.js';
+import { MosaicAtlasPanel } from './MosaicCompass.jsx';
 import './MosaicDistrictMap.css';
 
-export default function MosaicDistrictMap({ lang, district, layout, zones, player, run, progress, onWalk }) {
+export default function MosaicDistrictMap({ lang, district, layout, zones, player, run, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel }) {
   const fr = lang === 'fr';
   const { gate, sites, landmarks, paths } = layout;
   if (!gate) return null;
@@ -11,7 +12,7 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
     .map(z => ({ ...z, ...getMosaicZoneAnchor(z) }));
   const best = getRelayBest(progress, district.id);
   const pin = district.worldW / 35;
-  const pointers = [...sites, ...district.portals, ...services, gate];
+  const pointers = [...sites, ...district.portals, ...services, gate, ...atlas.views];
   const pick = event => {
     const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
@@ -46,10 +47,15 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
           <circle r={pin} fill={s.active ? '#80ffcb' : '#ffcf72'} />
           <text y={pin * .44} fill="#091d29" textAnchor="middle" fontSize={pin * 1.25} fontWeight="bold">{s.label}</text>
         </g>)}
+        {atlas.views.map(view => <g key={view.id} transform={`translate(${view.x} ${view.y})`}>
+          <rect x="-36" y="-36" width="72" height="72" transform="rotate(45)" fill={view.seen ? '#8effdb' : '#162638'} stroke="#ffdb86" strokeWidth="6" />
+          <text textAnchor="middle" y="19" fill={view.seen ? '#102332' : '#ffdb86'} fontSize="52" fontWeight="bold">{view.number}</text>
+        </g>)}
         <circle cx={player.x} cy={player.y} r="22" stroke="#061220" strokeWidth="9" fill="#ffea00" />
       </svg>
       <div className="mosaic-plan-key">
         <span>● {fr ? 'Toi' : 'You'}</span><span>○ {fr ? 'Portail' : 'Portal'}</span>
+        <span className="mosaic-plan-lookout">◇ {fr ? 'Panorama' : 'Lookout'}</span>
         <span>■ {fr ? 'Borne' : 'Terminal'}</span><span className={gate.opened ? 'open' : undefined}>▬ {fr ? 'Porte' : 'Gate'}</span>
       </div>
     </div>
@@ -66,6 +72,8 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
       </div>
       <p>{fr ? 'Touche un lieu pour marcher. Sur place, utilise E ou Interagir.' : 'Tap a place to walk. Use E or Interact once there.'}</p>
     </div>
+    {atlasIndex && <MosaicAtlasPanel atlas={atlas} index={atlasIndex} buttonRef={atlasButtonRef}
+      lang={lang} onWalk={onWalk} onTravel={onTravel} />}
     <details>
       <summary>{fr ? 'Rejoindre un portail ou une borne' : 'Walk to a portal or terminal'}</summary>
       <div className="mosaic-plan-actions">

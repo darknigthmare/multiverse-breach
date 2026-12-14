@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
-import { fighterRiposteKeys, fighterStyleInfo } from '../game/fighterRhythm.js';
+import FighterDuelHud, { FighterChainGuide } from './FighterDuelHud.jsx';
+import { fighterBranchKeys } from '../game/fighterChain.js';
+import { fighterRiposteKeys, fighterRhythmStatus, fighterStyleInfo } from '../game/fighterRhythm.js';
 import { createFighterHeldInputs, synchronizeFighterControlOwners } from '../game/fighterControlOwnership.js';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
 import { createReducedMotionReader } from '../game/reducedMotion.js';
@@ -161,6 +163,7 @@ function Lineup({ lang, heroes, side, snapshot, onTag, interactive = side === 'p
           <button
             key={`${side}-${hero.id}-${index}`}
             type="button"
+            aria-label={hero.name}
             className={`${state?.active ? 'active' : ''} ${state?.ko ? 'ko' : ''}`}
             disabled={locked || !interactive || state?.canTag !== true}
             onClick={() => onTag?.(index)}
@@ -692,7 +695,8 @@ export default function FighterMode({
     const simulationClock = createFixedStepClock();
     simulationClockRef.current = simulationClock;
     let snapshotClock = 0;
-    let playerOpening = false, opponentOpening = false;
+    let playerCue, opponentCue;
+    const hudCue = actor => actor?.chain || (actor && fighterRhythmStatus(actor).phase);
     let visualElapsedSeconds = 0;
     const readReducedMotion = createReducedMotionReader();
     const loop = now => {
@@ -724,17 +728,18 @@ export default function FighterMode({
             elapsedSeconds: visualElapsedSeconds,
             reducedMotion
           });
-          engine.draw(ctx, visualElapsedSeconds * 60, { reducedMotion, canvasCaptions: false });
+          engine.draw(ctx, visualElapsedSeconds * 60, { reducedMotion, canvasCaptions: false, externalHud: true });
           particles.draw(ctx);
         }
         snapshotClock += dt;
-        // Touch prompts must track the canvas at both ends of the 600 ms
-        // reply, even when the next regular HUD refresh is 100 ms away.
-        const playerReady = engine.getActive('player')?.rhythm?.opening > 0;
-        const opponentReady = engine.getActive('cpu')?.rhythm?.opening > 0;
-        if (snapshotClock >= 0.1 || playerOpening !== playerReady || opponentOpening !== opponentReady) {
-          playerOpening = playerReady;
-          opponentOpening = opponentReady;
+        // Update immediately at phase boundaries, including the short
+        // impact freeze where either player may buffer a single follow-up.
+        const player = engine.getActive('player'), cpu = engine.getActive('cpu');
+        const nextPlayer = hudCue(player), nextOpponent = hudCue(cpu);
+        const timing = player?.action || cpu?.action || player?.chain || cpu?.chain;
+        if (snapshotClock >= (timing ? 0.05 : 0.1) || playerCue !== nextPlayer || opponentCue !== nextOpponent) {
+          playerCue = nextPlayer;
+          opponentCue = nextOpponent;
           snapshotClock = 0;
           setSnapshot(engine.getSnapshot());
         }
@@ -1188,6 +1193,7 @@ export default function FighterMode({
               </div>
             </> : `${roundStatus}. ${presentationResultLabel}. ${scoreStatus}. ${snapshot.timer} ${lang === 'fr' ? 'secondes' : 'seconds'}.`}
           </div>
+          {!presentation && !summary && !runtimeError && <FighterDuelHud snapshot={snapshot} lang={lang} />}
           <canvas
             ref={canvasRef}
             width="960"
@@ -1305,13 +1311,13 @@ export default function FighterMode({
           <HeldControlButton title={lang === 'fr' ? 'Droite' : 'Right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'player', source)}>&rarr;</HeldControlButton>
           <HeldControlButton title={lang === 'fr' ? 'Garde [E]' : 'Guard [E]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'player', source)}>E</HeldControlButton>
         </div>
-        <div aria-label={lang === 'fr' ? 'Actions tactiles J1' : 'P1 touch actions'} data-riposte={playerSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(playerSnapshot.rhythm, false) : ''}>
+        <div aria-label={lang === 'fr' ? 'Actions tactiles J1' : 'P1 touch actions'} data-chain={fighterBranchKeys(playerSnapshot.chain, false)} data-riposte={playerSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(playerSnapshot.rhythm, false) : ''}>
           <span style={{ gridColumn: '1 / -1', color: '#39c5bb', fontSize: 9 }}>
             {lang === 'fr' ? 'ACTIONS J1' : 'P1 ACTIONS'}
           </span>
           <button type="button" title={lang === 'fr' ? 'Attaque legere [F]' : 'Light attack [F]'} onClick={() => triggerAction('light')}>F</button>
           <button type="button" title={playerShot ? `${flintlockLabel} [G]` : lang === 'fr' ? 'Attaque lourde [G]' : 'Heavy attack [G]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('heavy')}>G</button>
-          <button type="button" title={playerShot ? `${flintlockLabel} [H]` : 'Special [H]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('special')}>H</button>
+          <button type="button" title={playerShot ? `${flintlockLabel} [H]` : playerSnapshot.technique ? `${playerSnapshot.technique.name} [H]` : 'Special [H]'} disabled={playerShot?.remaining === 0} onClick={() => triggerAction('special')}>H</button>
           <button type="button" title={`${playerSnapshot.superName || 'Rupture'} [R]`} disabled={sessionPaused || !playerSnapshot.superReady} onClick={() => triggerAction('super')}>R</button>
           <button type="button" title={lang === 'fr' ? 'Super de terrain [T]' : 'Field super [T]'} disabled={!fieldSuperReady} onClick={() => triggerFieldSuper('player')}>T</button>
           {playerAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ [Y]' : 'NPC assist [Y]'} disabled={!playerAssistReady} onClick={() => triggerAssist('player')}>Y</button>}
@@ -1329,13 +1335,13 @@ export default function FighterMode({
               <HeldControlButton title={lang === 'fr' ? 'J2 droite' : 'P2 right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'cpu', source)}>&rarr;</HeldControlButton>
               <HeldControlButton title={lang === 'fr' ? 'Garde J2 [U]' : 'P2 guard [U]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'cpu', source)}>U</HeldControlButton>
             </div>
-            <div aria-label={lang === 'fr' ? 'Actions tactiles J2' : 'P2 touch actions'} data-riposte={cpuSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(cpuSnapshot.rhythm, true) : ''}>
+            <div aria-label={lang === 'fr' ? 'Actions tactiles J2' : 'P2 touch actions'} data-chain={fighterBranchKeys(cpuSnapshot.chain, true)} data-riposte={cpuSnapshot.rhythm?.phase === 'opening' ? fighterRiposteKeys(cpuSnapshot.rhythm, true) : ''}>
               <span style={{ gridColumn: '1 / -1', color: '#ff8c50', fontSize: 9 }}>
                 {lang === 'fr' ? 'ACTIONS J2' : 'P2 ACTIONS'}
               </span>
               <button type="button" title={lang === 'fr' ? 'Attaque legere J2 [P]' : 'P2 light attack [P]'} onClick={() => triggerAction('light', 'cpu')}>P</button>
               <button type="button" title={opponentShot ? `${flintlockLabel} [M]` : lang === 'fr' ? 'Attaque lourde J2 [M]' : 'P2 heavy attack [M]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('heavy', 'cpu')}>M</button>
-              <button type="button" title={opponentShot ? `${flintlockLabel} [L]` : lang === 'fr' ? 'Special J2 [L]' : 'P2 special [L]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('special', 'cpu')}>L</button>
+              <button type="button" title={opponentShot ? `${flintlockLabel} [L]` : cpuSnapshot.technique ? `${cpuSnapshot.technique.name} [L]` : lang === 'fr' ? 'Special J2 [L]' : 'P2 special [L]'} disabled={opponentShot?.remaining === 0} onClick={() => triggerAction('special', 'cpu')}>L</button>
               <button type="button" title={`${cpuSnapshot.superName || (lang === 'fr' ? 'Rupture J2' : 'P2 rupture')} [O]`} disabled={sessionPaused || !cpuSnapshot.superReady} onClick={() => triggerAction('super', 'cpu')}>O</button>
               <button type="button" title={lang === 'fr' ? 'Super de terrain J2 [I]' : 'P2 field super [I]'} disabled={!opponentFieldSuperReady} onClick={() => triggerFieldSuper('cpu')}>I</button>
               {opponentAssist && <button type="button" title={lang === 'fr' ? 'Assist PNJ J2 [K]' : 'P2 NPC assist [K]'} disabled={!opponentAssistReady} onClick={() => triggerAssist('cpu')}>K</button>}
@@ -1482,6 +1488,7 @@ export default function FighterMode({
         </div>
 
         </div>
+          <FighterChainGuide lang={lang} snapshot={snapshot} />
           <FighterRhythmGuide lang={lang} snapshot={snapshot} opponentControl={opponentControl} />
           <section className="fighter-control-list">
             <span>{opponentControl === 'p2' ? (lang === 'fr' ? 'COMMANDES J1' : 'P1 CONTROLS') : (lang === 'fr' ? 'COMMANDES' : 'CONTROLS')}</span>
