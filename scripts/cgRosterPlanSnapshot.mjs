@@ -11,7 +11,8 @@ import { CG_CONTINUATION02_METADATA_AMENDMENT_PATH, CG_CONTINUATION02_METADATA_A
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { CG_GITHUB_2333_DELIVERY_METADATA_PINS, CG_PUBLISHED_DELIVERY_METADATA_PINS, loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
+import { CG_GITHUB_2333_DELIVERY_METADATA_PINS, CG_GITHUB_4BB_DELIVERY_METADATA_PINS,
+  CG_PUBLISHED_DELIVERY_METADATA_PINS, loadCgPublishedDeliveryMetadata } from './cgPublishedDeliveryMetadata.mjs';
 
 // This append-only amendment changes current unqualified local-candidate
 // metadata only. It cannot rewrite inspected CG evidence or generation history.
@@ -248,7 +249,7 @@ function validateCurrentDescriptorAmendment({ root, rebuilt, published, projecte
     assert.equal(source.universe, change.universe); assert.equal(source.characterArcStageId, change.characterArcStageId);
     if (change.kind === 'pomni-unproduced-planning-label') {
       assert.equal(change.characterId, 'pomni');
-      const row = amendment.historicalPlan.sha256 === CURRENT_CG_PUBLICATION.plan.sha256 ? 290 : 288;
+      const row = PUBLICATIONS.some(pin => pin.plan.sha256 === amendment.historicalPlan.sha256) ? 290 : 288;
       assert.ok(['plan.subjects.41.characterName', `plan.entries.${row}.promptBrief`, `plan.backgrounds.${row}.characterContext`].includes(change.path));
     } else {
       assert.ok(['runtime-equipment-descriptor', 'runtime-technique-descriptor'].includes(change.kind));
@@ -285,11 +286,13 @@ export function validateCgRosterProductionSnapshot({ root, rebuilt, heroes: HERO
   };
   const plan = JSON.parse(publishedText);
   assertExact(buildCgRosterProductionReport(plan), reportText, 'Frozen CG plan must still render its original Markdown byte-for-byte');
-  if (digest(publishedText) === CURRENT_CG_PUBLICATION.plan.sha256) {
-    return validateCurrentCgPublication({ root: ROOT, rebuilt, published: plan, publishedText, heroes: HEROES_DB,
+  const publishedSha = digest(publishedText);
+  const pins = PUBLICATIONS.find(pin => pin.plan.sha256 === publishedSha);
+  if (pins) {
+    return validateCurrentCgPublication({ root: ROOT, rebuilt, published: plan, publishedText, heroes: HEROES_DB, pins,
       catalog: CG_CATALOG, serialize: serializeCgRosterProductionPlan, diagnostic, validationScope });
   }
-  if (digest(publishedText) === CG_GITHUB_2333_PUBLISHED_SHA256) {
+  if (publishedSha === CG_GITHUB_2333_PUBLISHED_SHA256) {
     const reviewedRuntime = projectCgReviewedRuntimeAmendment({ root: ROOT, rebuilt, published: plan, publishedText, heroes: HEROES_DB });
     const historical = validateCgGithub2333Snapshot({ root: ROOT, rebuilt: reviewedRuntime.projected, heroes: HEROES_DB, catalog: CG_CATALOG, published: plan, publishedText, reportText,
       serialize: serializeCgRosterProductionPlan, buildReport: buildCgRosterProductionReport, diagnostic });
@@ -573,26 +576,77 @@ function validateCgGithub2333Snapshot({ root, rebuilt, heroes, catalog, publishe
 // The historical validators above bind whole documents, including row numbers.
 // The publication below has additional deliveries. Keep the original contracts
 // closed and check every old delivery by stable ID in the enlarged catalogue.
-const currentPin = (file, bytes) => ({ path: file, bytes, sha256: CG_PUBLISHED_DELIVERY_METADATA_PINS[file] });
-const CURRENT_CG_PUBLICATION = {
-  plan: currentPin('docs/cg/roster-production-2026-10-18.json', 38268904),
-  report: currentPin('docs/cg/roster-production-2026-10-18.md', 6748),
-  registry: currentPin('src/game/cg/cgRosterArtwork.generated.json', 11261660),
+function publication(metadata, { planBytes, reportBytes, registryBytes, ...review }) {
+  const pin = (file, bytes) => ({ path: file, bytes, sha256: metadata[file] });
+  return { ...review, metadata,
+    plan: pin('docs/cg/roster-production-2026-10-18.json', planBytes),
+    report: pin('docs/cg/roster-production-2026-10-18.md', reportBytes),
+    registry: pin('src/game/cg/cgRosterArtwork.generated.json', registryBytes)
+  };
+}
+const BASELINE_4BB = publication(CG_GITHUB_4BB_DELIVERY_METADATA_PINS, {
+  roster: 1696, planBytes: 38268904, reportBytes: 6748, registryBytes: 11261660,
+  planningFields: { subjects: 720, entries: 260, backgrounds: 327 },
   receipts: '53ce47d5990cd546985c171eb9402928e8387b508ce6f2d7e2a61ba271a8562e',
   rebuilt: '4e6a546fbd9cbb2683446bfc023806fd7c0a19ca33d98ec6d4195b6331442ab9'
-};
+});
+const PUBLICATIONS = [BASELINE_4BB, publication(CG_PUBLISHED_DELIVERY_METADATA_PINS, {
+  roster: 1722, planBytes: 38437305, reportBytes: 6748, registryBytes: 11399134,
+  planningFields: { subjects: 720, entries: 260, backgrounds: 327 },
+  receipts: 'ab738bb003504b71564440068688965102aea78ffa4dbddca43cf3622fc9e8d6',
+  wave14Receipts: '0f791cbfee097f5dab582474de52d13f99eb8426c2cb239f2c2b6e200e8a0dc6',
+  rebuilt: 'd95e2be9e31c99996a123cded06f4ac407f13ece9a27838f8af27f22a157db8b'
+})];
 
-// Independently taken from the two Git snapshots. Hash the roster prefix
+// Independently taken from the Git snapshots. Hash the roster prefix
 // and the sorted tuples [delivered entry, background, matching matrix cell].
 // The original 83 pilot entries remain part of each set.
 const DELIVERY_HISTORY = [
   { commit: '2333c2c0c5', roster: 1353, registry: '6208228a532593f8152ee401d9e65f67912a21423a7bfeaa91ef0309a8c9ac68',
     rows: '998d4ad36346173236c6780f4c75307960cb06713e96d1ad3021eb029749ff6e' },
   { commit: 'f22f97912', roster: 1683, registry: '4dd8ebee0cd27b06d1f51ee6caba783ece771359a9d5848b7a33677d4f3aab17',
-    rows: 'a8e2fdb0fa1eef8b77cc11444a2637ccbccd5a5fa3739d412a3c959dc88e712f' }
+    rows: 'a8e2fdb0fa1eef8b77cc11444a2637ccbccd5a5fa3739d412a3c959dc88e712f' },
+  { commit: '4bb931b66', roster: 1696, registry: '592b58302c03800b241748bfcde96a14f13399032dc323be869ff4a805095964',
+    rows: '795710fb50cc1565cc1dc0d995a03d48af9e47b471aa81374f8ae4c23c1af8fc' }
 ];
 
 const hashObject = object => digest(JSON.stringify(object));
+const REFERENCE_OWNERS = new Set(['player_anchor', 'stage_light_mj', 'oryn_pell', 'sio_lume', 'ysolde_quarz',
+  'bramm_treize', 'cael_rhizome', 'mousse_noeud']);
+const BRIEF_OWNERS = new Set(['azael_vorn', 'elise_varenne', 'tomas_grey',
+  ...[...REFERENCE_OWNERS].filter(id => id !== 'player_anchor')]);
+const ALL_SLOTS = Array.from({ length: 15 }, (_, i) => i + 1);
+const SERIES_SLOTS = new Map([
+  ['brokk_embervein', ALL_SLOTS.slice(5)],
+  ['korr_venn', ALL_SLOTS],
+  ['mj_performer', [13]]
+]);
+
+function unchangedWave14Rows({ subjects, entries, backgrounds }) {
+  // Compare the rest of the publication against 4bb931b66 independently.
+  // Only the explicitly reviewed cells and identities may change.
+  const openEntries = new Set(), openBackgrounds = new Set();
+  const owners = subjects.map(subject => {
+    const { characterId: id, matrix } = subject;
+    const series = SERIES_SLOTS.get(id), reference = REFERENCE_OWNERS.has(id), briefs = BRIEF_OWNERS.has(id);
+    if (!series && !reference && !briefs) return subject;
+    const retained = Object.entries(matrix).filter(([slot, cell]) => {
+      const newImage = series?.includes(Number(slot.slice(2)));
+      const pending = cell.generatedImageCount === 0 && briefs;
+      if (!newImage && !pending) return true;
+      if (cell.entryId) openEntries.add(cell.entryId);
+      openBackgrounds.add(cell.backgroundId);
+      return false;
+    });
+    const stable = { ...subject, matrix: Object.fromEntries(retained) };
+    if (series) stable.entryIds = subject.entryIds.filter(entry => !openEntries.has(entry));
+    if (reference) delete stable.identity;
+    return stable;
+  });
+  return { owners, entries: entries.filter(row => !openEntries.has(row.id)),
+    backgrounds: backgrounds.filter(row => !openBackgrounds.has(row.id)) };
+}
+
 export function verifyCgDeliveryHistory(plan, registry) {
   const backgrounds = new Map(plan.backgrounds.map(row => [row.id, row]));
   const subjects = new Map(plan.subjects.map(subject => [subject.characterId, subject]));
@@ -613,10 +667,133 @@ export function verifyCgDeliveryHistory(plan, registry) {
     assert.equal(hashObject(rows), pin.rows, `Historical CG delivery, background or matrix changed at ${pin.commit}`);
     preserved[pin.commit] = rows.length;
   }
+  assert.equal(hashObject(unchangedWave14Rows(plan)), 'ef4c0207668ae69b616286005af64106b18e7831442578986140f42525acac62',
+    'Unexpected CG change outside the reviewed Wave 14 identities, briefs and series');
   return preserved;
 }
 
-function verifyPublicationSources(root, heroes, catalog, rebuilt) {
+function verifyWave14(root, plan, registry, receiptSha) {
+  const subjects = new Map(plan.subjects.map(row => [row.characterId, row]));
+  // The series reuse their original briefs, including the separate costume
+  // authority. These hashes predate every Wave 14 delivery (4bb931b66).
+  const priorPlans = new Map([
+    ['brokk_embervein', { path: 'docs/cg/brokk-embervein-wave11-plan-2026-10-26.json', bytes: 22611,
+      sha256: 'ca8a195b945c2c30d7650a5ed058d48ae9e03c307db0d8fa52c51ca465362690' }],
+    ['korr_venn', { path: 'docs/cg/korr-venn-wave14-plan-2026-12-14.json', bytes: 11852,
+      sha256: 'c1c38b0be32d618cabf038aa354002f082edd118778ddd81cae215738c2b8559' }],
+    ['mj_performer', { path: 'docs/cg/king-of-pop-avatar-wave13-plan-2026-11-20.json', bytes: 959,
+      sha256: '749cd3e112aa1a0335228d6de54f457267acfd63552488ef4e0a18e7114ab544' }]
+  ]);
+  const proofs = [];
+  const document = (owner, suffix, slug = owner.replaceAll('_', '-')) => {
+    const name = `docs/cg/${slug}-${suffix}-2026-12-14.json`;
+    const file = path.join(root, name);
+    assert.ok(lstatSync(file).isFile());
+    const bytes = readFileSync(file);
+    proofs.push([name, digest(bytes)]);
+    const value = JSON.parse(bytes);
+    assert.equal(value.characterId, owner);
+    assert.equal(value.canonicalFidelityApproved, false);
+    return { name, value };
+  };
+  for (const owner of REFERENCE_OWNERS) {
+    const { name, value } = document(owner, 'reference-evidence-wave14');
+    const { identity } = subjects.get(owner);
+    assert.equal(value.visualFidelityApproved, false);
+    assert.equal(value.references.length, 1);
+    const [reference] = value.references;
+    assert.equal(reference.viewed, true);
+    assert.equal(reference.inspected, true);
+    assert.equal(reference.canonicalProjectReference, true);
+    assert.equal(reference.referencePurpose, 'identity');
+    verifyFrozenCgFile(root, reference);
+    assert.equal(identity.visualFidelityApproved, false);
+    assert.equal(identity.evidenceStatus, 'source-inspected-target-not-fidelity-approval');
+    assert.deepEqual(identity.sourceEvidenceFiles, [name]);
+    assert.equal(identity.identityVisualReferences.length, 1);
+    const [image] = identity.identityVisualReferences;
+    assert.equal(image.sourceFile, name);
+    assert.equal(image.path, reference.path);
+    assert.equal(image.sha256, reference.sha256);
+    assert.equal(image.referencePurpose, 'identity');
+  }
+  // The CG13 garment reference is scoped to that slot. It cannot replace
+  // Korr's qualified identity or acquire approval for the other fourteen.
+  const { name: costumeFile, value: costume } = document('korr_venn', 'costume-reference-evidence-wave14');
+  assert.equal(costume.usedForIdentity, false);
+  assert.equal(costume.referenceScope, 'costume-only');
+  assert.equal(costume.references.length, 1);
+  assert.equal(costume.sourceEvidenceSha256, '6454b07be813308c4fb3429aee3752cc1f995f6448402c60a7f0bbf187d73cb7');
+  verifyFrozenCgFile(root, { path: 'docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json',
+    bytes: 10462, sha256: costume.sourceEvidenceSha256 });
+  const [garment] = costume.references;
+  assert.deepEqual(garment.slots, ['CG13']);
+  assert.equal(garment.usedForIdentity, false);
+  assert.equal(garment.referenceCharacter, 'ixo_9');
+  verifyFrozenCgFile(root, garment);
+  const korr = subjects.get('korr_venn').identity;
+  assert.ok(!korr.sourceEvidenceFiles.includes(costumeFile));
+  assert.ok(korr.identityVisualReferences.every(image => image.sha256 !== garment.sha256));
+  let pending = 0;
+  for (const owner of BRIEF_OWNERS) {
+    const { name, value } = document(owner, 'wave14-plan');
+    assert.equal(value.generatedImageCount, 0);
+    const { matrix } = subjects.get(owner);
+    const slots = Object.keys(matrix).filter(slot => matrix[slot].status !== 'generated');
+    assert.deepEqual(value.slots.map(row => row.slot).sort(), slots.sort());
+    for (const slot of slots) {
+      assert.equal(matrix[slot].authoredBriefFile, name);
+      assert.equal(matrix[slot].generatedImageCount, 0);
+      assert.match(matrix[slot].status, /^needs-(?:theme\/)?reference$/);
+      pending++;
+    }
+  }
+  assert.equal(pending, 147);
+
+  const additions = registry.entries.slice(BASELINE_4BB.roster);
+  const addedIds = new Set(additions.map(row => row.id));
+  const previous = new Set(plan.entries.filter(row => row.generatedImageCount && !addedIds.has(row.id))
+    .map(row => row.currentAssets.source.sha256));
+  let expected = 0;
+  for (const [owner, slots] of SERIES_SLOTS) {
+    const { matrix } = subjects.get(owner);
+    assert.equal(Object.keys(matrix).length, 15);
+    assert.ok(Object.values(matrix).every(cell => cell.status === 'generated' && cell.generatedImageCount === 1));
+    const series = additions.filter(entry => entry.characterId === owner).sort((a, b) => a.slotNumber - b.slotNumber);
+    assert.deepEqual(series.map(entry => entry.slotNumber), slots, 'Wrong set of delivered slots: ' + owner);
+    const { value: receipt } = document(owner, 'finale', owner === 'mj_performer' ? 'king-of-pop-avatar' : undefined);
+    assert.equal(receipt.planFile, priorPlans.get(owner).path);
+    verifyFrozenCgFile(root, priorPlans.get(owner));
+    assert.equal(receipt.deliveredNewSlots, slots.length);
+    exact(receipt.entries, series, 'Final receipt differs from the published registry: ' + owner);
+    if (owner === 'korr_venn') assert.equal(receipt.costumeReferences.CG13.usedForIdentity, false);
+    if (owner === 'mj_performer') {
+      // Keep the earlier failed attempt as a separate event with no image.
+      const file = 'docs/cg/king-of-pop-avatar-wave13-2026-11-20.json';
+      const bytes = readFileSync(path.join(root, file));
+      assert.equal(digest(bytes), '6dcb067a4b4c50dce285ed9de3b041e9c939623f2bc2a22b9a44b967334020ef');
+      assert.deepEqual(receipt.historicalRefusalEvidenceFiles, [file]);
+      assert.equal(receipt.historicalAttempt.receiptSha256, digest(bytes));
+      const [attempt] = JSON.parse(bytes).blockages;
+      for (const field of ['slot', 'status', 'requestId', 'nativeImageReturned', 'referencePaths']) {
+        assert.deepEqual(receipt.historicalAttempt[field], attempt[field]);
+      }
+    }
+    for (const entry of series) {
+      const cell = matrix['CG' + String(entry.slotNumber).padStart(2, '0')];
+      assert.equal(cell.entryId, entry.id);
+      assert.equal(cell.type, entry.type);
+      assert.ok(!previous.has(entry.assets.source.sha256), 'A new delivery must have its own source image');
+      previous.add(entry.assets.source.sha256);
+    }
+    expected += slots.length;
+  }
+  assert.equal(additions.length, expected);
+  assert.equal(hashObject(proofs.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), receiptSha, 'Wave 14 reference, planning or delivery evidence changed');
+  return { references: REFERENCE_OWNERS.size, costumeReferences: 1, pendingBriefs: pending, seriesAdditions: additions.length };
+}
+
+function verifyPublicationSources(root, heroes, catalog, rebuilt, metadata) {
   function pinned(file, sha256) {
     const source = path.resolve(root, file);
     assert.ok(source.startsWith(root + path.sep) && lstatSync(source).isFile());
@@ -625,7 +802,7 @@ function verifyPublicationSources(root, heroes, catalog, rebuilt) {
     return JSON.parse(bytes);
   }
   for (const file of ['src/game/cg/cgRevisions.generated.json', 'public/cg/cg-manifest.json']) {
-    pinned(file, CG_PUBLISHED_DELIVERY_METADATA_PINS[file]);
+    pinned(file, metadata[file]);
   }
   const source64 = pinned(CG_SOURCE64_AMENDMENT_PATH, CG_SOURCE64_AMENDMENT_SHA256);
   const continuation = pinned(CG_CONTINUATION02_METADATA_AMENDMENT_PATH, CG_CONTINUATION02_METADATA_AMENDMENT_SHA256);
@@ -689,7 +866,7 @@ function verifyPublicationSources(root, heroes, catalog, rebuilt) {
 // Only after both plans have passed their independent full-file fingerprints.
 // Prove that rebuilding the published text needs no change to delivered entries,
 // cell status, slot applicability, generation history or report totals.
-function verifyPlanningDelta(rebuilt, published, serialize, publishedText) {
+function verifyPlanningDelta(rebuilt, published, serialize, publishedText, expectedFields) {
   const projection = { ...rebuilt };
   const fields = {
     subjects: ['identity', 'characterName'],
@@ -718,24 +895,24 @@ function verifyPlanningDelta(rebuilt, published, serialize, publishedText) {
       return restored;
     });
   }
-  assert.deepEqual(counts, { subjects: 720, entries: 260, backgrounds: 327 });
+  assert.deepEqual(counts, expectedFields);
   const text = serialize(projection);
   assert.equal(digest(text), digest(publishedText), 'Unexpected CG planning or delivery change');
   assert.ok(text === publishedText, 'CG production plan must reproduce byte for byte');
   return counts;
 }
 
-function validateCurrentCgPublication({ root, rebuilt, published, publishedText, heroes, catalog, serialize, diagnostic, validationScope }) {
+function validateCurrentCgPublication({ root, rebuilt, published, publishedText, heroes, catalog, serialize, diagnostic, validationScope, pins }) {
   assert.ok(['full', 'metadata-only'].includes(validationScope), 'Unknown CG snapshot validation scope');
-  const pins = CURRENT_CG_PUBLICATION;
   verifyFrozenCgFile(root, pins.registry);
   const registry = readJson(path.join(root, pins.registry.path));
-  assert.equal(registry.entries.length, 1696);
-  assert.equal(rebuilt.summary.generated, 1779);
+  assert.equal(registry.entries.length, pins.roster);
+  assert.equal(rebuilt.summary.generated, pins.roster + 83);
   assert.equal(rebuilt.entries.length, published.entries.length);
   assert.equal(rebuilt.backgrounds.length, published.backgrounds.length);
   const history = verifyCgDeliveryHistory(published, registry);
-  const { amendment, candidates, descriptors, sourceProof } = verifyPublicationSources(root, heroes, catalog, rebuilt);
+  const wave14 = pins === BASELINE_4BB ? undefined : verifyWave14(root, published, registry, pins.wave14Receipts);
+  const { amendment, candidates, descriptors, sourceProof } = verifyPublicationSources(root, heroes, catalog, rebuilt, pins.metadata);
   const selected = amendment.candidateSelection.map(row => candidates.entries[row.priorEntryIndex]);
   const { projected, subjectIds } = projectCgCandidateEntries({ root, rebuilt, published, entries: selected });
 
@@ -758,18 +935,21 @@ function validateCurrentCgPublication({ root, rebuilt, published, publishedText,
     assert.equal(live.generatedImageCount, entry.generatedImageCount);
     if (entry.generatedImageCount) exact(jsonData(live), entry, 'Delivered CG entry changed: ' + entry.id);
   }
-  const files = [...new Set(registry.entries.flatMap(entry => [entry.promptFile, entry.referenceReviewFile]))].sort();
-  const receipts = files.map(file => {
+  const files = rows => new Set(rows.flatMap(entry => [entry.promptFile, entry.referenceReviewFile]));
+  const priorFiles = files(registry.entries.slice(0, BASELINE_4BB.roster));
+  const receipts = [...files(registry.entries)].sort().map(file => {
     const source = path.resolve(root, file);
     assert.ok(source.startsWith(root + path.sep) && lstatSync(source).isFile());
     return [file, digest(readFileSync(source))];
   });
+  assert.equal(hashObject(receipts.filter(([file]) => priorFiles.has(file))), BASELINE_4BB.receipts,
+    'Historical CG prompt or reference receipt changed at 4bb931b66');
   assert.equal(hashObject(receipts), pins.receipts, 'Published CG prompt or reference receipt changed');
   // Both complete serializations are pinned before comparing planning fields.
   assert.equal(digest(serialize(rebuilt)), pins.rebuilt, 'Plan changed outside pinned current CG source metadata');
-  const planningFields = verifyPlanningDelta(rebuilt, published, serialize, publishedText);
+  const planningFields = verifyPlanningDelta(rebuilt, published, serialize, publishedText, pins.planningFields);
   diagnostic('Current publication and full reconstruction match their separate pins. All prior deliveries, their backgrounds and their matrix cells are preserved.');
-  return { mode: 'current-cg-publication', historicalDeliveries: history, planningFields, validationScope, ...sourceProof,
+  return { mode: 'current-cg-publication', historicalDeliveries: history, planningFields, wave14, validationScope, ...sourceProof,
     historicalCgMediaRevalidated: verifyHistoricalCgBitmaps, publishedPlanSha256: pins.plan.sha256,
     deliveredEntriesPreserved: history['2333c2c0c5'], currentDeliveries: published.summary.generated,
     sourceReceipts: receipts.length, candidateSubjects: subjectIds.length, amendmentSha256: CG_SOURCE_METADATA_AMENDMENT_SHA256,

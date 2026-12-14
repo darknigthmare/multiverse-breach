@@ -1,4 +1,5 @@
 import { createLegacyStageCatalog } from '../game/legacyStageCatalog.js';
+import { recordCustomBattleResult } from '../game/customBattleHistory.js';
 import { createUniverseModifiers } from '../game/universeModifiers.js';
 import { NEXUS_EDITIONS } from '../game/nexusEditions.js';
 import { GAME_DESTINATIONS, destinationNavigation } from '../game/gameDestinations.js';
@@ -151,7 +152,7 @@ import useExtinctionViewLayout from './useExtinctionViewLayout.js';
 import SceneHoldButton from './SceneHoldButton.jsx';
 import useModalDialog from './collection/useModalDialog.js';
 import { createSceneInputs, emptySceneAim, advanceSceneAim } from '../game/sceneInputs.js';
-import { applyExtinctionReport, compareGearBoosts, getMosaicCameraPosition, normalizeExtinctionReport, normalizeHubNavigation, restoreMosaicLocation, snapshotMosaicLocation } from '../game/immersiveHubState.js';
+import { applyExtinctionReport, compareGearBoosts, EXTINCTION_VARIANTS, extinctionVariantWins, getMosaicCameraPosition, normalizeExtinctionReport, normalizeHubNavigation, restoreMosaicLocation, snapshotMosaicLocation } from '../game/immersiveHubState.js';
 
 const TAU = Math.PI * 2;
 const getFeaturedUniverseIconSrc = (universe) => FEATURED_UNIVERSE_ICONS[universe] || null;
@@ -3683,6 +3684,7 @@ function ExtinctionRoyale({
   const playableHeroes = useMemo(() => getExtinctionRoster(safeHeroes, unlockedHeroes), [safeHeroes, unlockedHeroes]);
   const [selectedHeroId, setSelectedHeroId] = useState(() => playableHeroes[0]?.id || '');
   const [runMode, setRunMode] = useState('extraction');
+  const wonVariants = useMemo(() => extinctionVariantWins(career), [career]);
   const arena = getExtinctionArena(runMode);
   const [relayEnabled, setRelayEnabled] = useState(false);
   const [directiveEnabled, setDirectiveEnabled] = useState(false);
@@ -3781,10 +3783,10 @@ function ExtinctionRoyale({
   }, [runMode, safeHeroes, selectedHeroId]);
 
   const objectives = useMemo(() => ({
-    extraction: lang === 'fr' ? 'Stabiliser 3 balises puis survivre au Champion de Trame.' : 'Stabilize 3 beacons, then survive the Thread Champion.',
-    last_signal: lang === 'fr' ? 'Dernier Signal: eliminer toutes les signatures hostiles avant dissolution.' : 'Last Signal: eliminate every hostile signature before dissolution.',
-    infestation: lang === 'fr' ? 'Infestation: survivre 60 secondes face aux essaims.' : 'Infestation: survive the swarms for 60 seconds.',
-    hunt: lang === 'fr' ? 'Chasse au Champion: faire apparaitre et abattre le noyau local.' : 'Champion Hunt: expose and kill the local core.'
+    extraction: lang === 'fr' ? 'Stabilise trois balises puis terrasse le Champion de Trame.' : 'Stabilize three beacons, then defeat the Thread Champion.',
+    last_signal: lang === 'fr' ? 'Résiste à quatre vagues puis terrasse le Champion de Trame.' : 'Clear four waves, then defeat the Thread Champion.',
+    infestation: lang === 'fr' ? 'Survis 60 secondes face aux essaims.' : 'Survive the swarms for 60 seconds.',
+    hunt: lang === 'fr' ? 'Affronte le Champion dès la troisième vague.' : 'Face the Champion in the third wave.'
   }), [lang]);
 
   const getRunObjectiveText = useCallback((state) => {
@@ -4504,19 +4506,32 @@ function ExtinctionRoyale({
       drawExtinctionHazardAlert(ctx, alert,
         canvas.width, canvas.height, sceneHudRef.current?.unitsPerCssPixel);
       if (state.phase !== 'running') {
-        ctx.fillStyle = 'rgba(0,0,0,0.72)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#ffea00';
-        ctx.font = '18px "Press Start 2P"';
-        ctx.fillText(state.phase === 'ended' ? (state.rewards?.title || 'RUN END') : 'ZONE D EXTINCTION', 46, canvas.height / 2 - 16);
-        ctx.fillStyle = '#d8f7ff';
-        ctx.font = '13px "Share Tech Mono"';
-        ctx.fillText(state.phase === 'ended'
-          ? `Kills ${state.kills} / Wave ${state.wave} / XP ${state.rewards?.modeXp || 0}`
-          : (lang === 'fr' ? 'Choisis un heros puis demarre une compression de Trame.' : 'Choose a hero, then start a Thread compression run.'),
-          48,
-          canvas.height / 2 + 18
-        );
+        const ended = state.phase === 'ended';
+        const width = canvas.width, height = canvas.height;
+        const inset = Math.min(32, width * 0.05);
+        const lineWidth = width - 2 * inset;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const shade = ctx.createLinearGradient(0, 0, 0, height);
+        shade.addColorStop(0, 'rgba(2,9,19,0.12)');
+        shade.addColorStop(0.55, 'rgba(2,9,19,0.16)');
+        shade.addColorStop(0.85, 'rgba(2,9,19,0.90)');
+        shade.addColorStop(1, '#020913');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, width, height);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffcf83';
+        ctx.font = 'bold 17px "Share Tech Mono", monospace';
+        ctx.fillText(ended ? 'A.R.C.A.' : (lang === 'fr' ? 'APERÇU DE LA ZONE' : 'ZONE PREVIEW'), inset, height - 95, lineWidth);
+        ctx.fillStyle = '#fff5e5';
+        ctx.font = 'bold 34px Georgia, serif';
+        ctx.fillText(ended ? (state.rewards?.title || (lang === 'fr' ? 'Fin de partie' : 'Run over')) : arena.name[lang], inset, height - 55, lineWidth);
+        ctx.fillStyle = '#c3f6f5';
+        ctx.font = '20px "Share Tech Mono", monospace';
+        const caption = ended
+          ? (lang === 'fr' ? 'Éliminations ' : 'Kills ') + state.kills + (lang === 'fr' ? ' · Vague ' : ' · Wave ')
+            + state.wave + ' · ' + (state.rewards?.modeXp || 0) + ' XP'
+          : objectives[runMode];
+        ctx.fillText(caption, inset, height - 24, lineWidth);
       }
       ctx.restore();
       rafId = window.requestAnimationFrame(loop);
@@ -4543,7 +4558,7 @@ function ExtinctionRoyale({
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
       if (simulationClockRef.current === clock) simulationClockRef.current = null;
     };
-  }, [buildEnemies, buildLoot, buildRunSnapshot, finishRun, renderAttempt, getRunObjectiveText, lang, projectWorld, runMode, sceneHudRef, fpsViewLayoutRef, selectedHero, triggerEnemyDrop, universeFragments, weaponProfile.color, viewmodel]);
+  }, [arena, objectives, buildEnemies, buildLoot, buildRunSnapshot, finishRun, renderAttempt, getRunObjectiveText, lang, projectWorld, runMode, sceneHudRef, fpsViewLayoutRef, selectedHero, triggerEnemyDrop, universeFragments, weaponProfile.color, viewmodel]);
 
 
   const activateSignature = (slot) => {
@@ -4934,18 +4949,28 @@ function ExtinctionRoyale({
       </ImmersiveDrawer>
       <div className="nexus-play-copy">
         <div className="extinction-setup-copy">
-          <div className="portal-focus-kicker">{lang === 'fr' ? 'ZONE D EXTINCTION / FPS ROYALE' : 'EXTINCTION ZONE / FPS ROYALE'}</div>
-          <h3>{lang === 'fr' ? 'Zone d Extinction' : 'Extinction Zone'}</h3>
+          <div className="portal-focus-kicker">{lang === 'fr' ? 'ZONE D’EXTINCTION / FPS ROYALE' : 'EXTINCTION ZONE / FPS ROYALE'}</div>
+          <h3>{lang === 'fr' ? 'Zone d’Extinction' : 'Extinction Zone'}</h3>
           <p>
             {lang === 'fr'
-              ? 'Simulation dangereuse A.R.C.A.: les Trames trop instables sont compressees avant d envahir la Cite-Mosaique. Choisis une signature, loot, survis aux vagues, evite la Marge Blanche et force une extraction.'
-              : 'Dangerous A.R.C.A. simulation: unstable Threads are compressed before they invade Mosaic City. Pick a signature, loot, survive waves, avoid the White Margin, and force extraction.'}
+              ? 'La Marge Blanche se referme sur les Trames instables. Choisis ta signature et termine chaque simulation de l’A.R.C.A. pour protéger la Cité-Mosaïque.'
+              : 'The White Margin is closing in on unstable Threads. Pick a signature and complete each A.R.C.A. simulation to protect Mosaic City.'}
           </p>
-          <div className="extinction-mode-options" role="group" aria-label={lang === 'fr' ? 'Type de run Zone d Extinction' : 'Extinction Zone run type'}>
+          <div className="extinction-variant-score">
+            <span>{lang === 'fr' ? 'Variantes remportées' : 'Variants won'}</span>
+            <strong>{wonVariants.length} / {EXTINCTION_VARIANTS.length} · {wonVariants.length * 100 / EXTINCTION_VARIANTS.length}{lang === 'fr' ? ' %' : '%'}</strong>
+          </div>
+          <div className="extinction-mode-options" role="group" aria-label={lang === 'fr' ? 'Variantes de la Zone d’Extinction' : 'Extinction Zone variants'}>
             {[
               ['extraction', 'Solo Extraction', 'Solo Extraction'], ['last_signal', 'Dernier Signal', 'Last Signal'],
               ['infestation', 'Infestation', 'Infestation'], ['hunt', 'Chasse au Champion', 'Champion Hunt']
-            ].map(([id, fr, en]) => <button key={id} type="button" aria-pressed={runMode === id} disabled={runActive || runEnded} onClick={() => { setRunMode(id); setDirectiveEnabled(false); if (id !== 'extraction') setFieldEnabled(false); }}><strong>{lang === 'fr' ? fr : en}</strong><small>{objectives[id]}</small></button>)}
+            ].map(([id, fr, en]) => <button key={id} type="button" aria-pressed={runMode === id}
+              data-variant={id} data-won={wonVariants.includes(id)} disabled={runActive || runEnded}
+              onClick={() => { setRunMode(id); setDirectiveEnabled(false); if (id !== 'extraction') setFieldEnabled(false); }}>
+              <strong>{lang === 'fr' ? fr : en}</strong>
+              <small>{objectives[id]}</small>
+              <span>{wonVariants.includes(id) ? (lang === 'fr' ? '✓ Victoire' : '✓ Won') : (lang === 'fr' ? 'À valider' : 'To complete')}</span>
+            </button>)}
           </div>
           {!runActive && !runEnded && <ExtinctionArenaPlan arena={arena} lang={lang} />}
           {runMode === 'extraction' && <label className="extinction-relay-option">
@@ -5844,7 +5869,12 @@ export default function HubScreen({
   const startFighterSession = useCallback(() => startDedicatedGame('fighter'), [startDedicatedGame]);
   const finishFighterSession = useCallback(() => finishDedicatedGame('fighter'), [finishDedicatedGame]);
   const startCustomSession = useCallback(() => startDedicatedGame('custom'), [startDedicatedGame]);
-  const finishCustomSession = useCallback(() => finishDedicatedGame('custom'), [finishDedicatedGame]);
+  const finishCustomSession = useCallback(report => {
+    finishDedicatedGame('custom');
+    if (report?.reason === 'completed') {
+      setActivityProgress(previous => recordCustomBattleResult(previous, report));
+    }
+  }, [finishDedicatedGame, setActivityProgress]);
   const finishNexusSession = useCallback((report = {}) => {
     finishDedicatedGame('nexus');
     if (report.reason === 'abandoned') setActiveTab('missions');

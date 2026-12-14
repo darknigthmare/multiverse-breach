@@ -66,7 +66,7 @@ export async function auditCgProgress({
     slots: 0, notApplicable: 0, published: 0, available: 0, unavailable: 0, unproduced: 0,
     archived: 0, archivedAvailable: 0, checkedFiles: 0, filesWithoutRecordedHash: 0
   };
-  const report = { totals, originals: { available: 0, applicable: 0 }, bySlot: {}, unproducedByQueue: {}, corrections: {},
+  const report = { totals, originals: { available: 0, applicable: 0, subjectsComplete: 0, unproduced: 0, readyForGeneration: 0 }, bySlot: {}, unproducedByQueue: {}, corrections: {},
     originalReferences: { subjects: 0, verified: 0, missing: [] }, issues: [] };
   if (hero || gaps) report.subjects = [];
   const seen = new Set();
@@ -80,11 +80,13 @@ export async function auditCgProgress({
     assert.deepEqual(Object.keys(subject.matrix).sort(), SLOT_IDS, characterId + ' incomplete matrix');
     assert.deepEqual([...jobs.keys()].sort(), SLOT_IDS, characterId + ' incomplete queue');
     if (hero && characterId !== hero) continue;
-    if (oc && profile.incarnation.status !== 'original-project-canon') continue;
+    const isOriginal = profile.incarnation?.status === 'original-project-canon';
+    if (oc && !isOriginal) continue;
+    let hasVerifiedReference = false;
     universes.add(subject.universe);
     totals.subjects++;
     const row = { characterId, universe: subject.universe, available: 0, notApplicable: [], missing: {} };
-    if (profile.incarnation?.status === 'original-project-canon') {
+    if (isOriginal) {
       report.originalReferences.subjects++;
       const refs = queue.get(characterId).references.identity.filter(ref =>
         ref.identityUse === 'internal-original-authority' && ref.qualifiesIdentity && ref.viewed);
@@ -104,7 +106,8 @@ export async function auditCgProgress({
           report.issues.push({ characterId, file: ref.resolvedPath, reason: error.message.split('\n')[0] });
         }
       }
-      if (valid.length) report.originalReferences.verified++;
+      hasVerifiedReference = valid.length > 0;
+      if (hasVerifiedReference) report.originalReferences.verified++;
       else report.originalReferences.missing.push(characterId);
       if (hero) row.identityReferences = valid;
     }
@@ -124,6 +127,10 @@ export async function auditCgProgress({
       if (cell.status !== 'generated') {
         assert(!job.currentAssets && !cell.generatedImageCount, key + ' inconsistent queue');
         count('unproduced');
+        if (isOriginal) {
+          report.originals.unproduced++;
+          if (hasVerifiedReference && job.queueStatus === 'ready-for-generation') report.originals.readyForGeneration++;
+        }
         increment(report.unproducedByQueue, job.queueStatus);
         row.missing[slot] = job.queueStatus;
         continue;
@@ -181,11 +188,12 @@ export async function auditCgProgress({
       }
     }
     row.applicable = SLOT_IDS.length - row.notApplicable.length;
-    if (profile.incarnation?.status === 'original-project-canon') {
+    const complete = row.available === row.applicable;
+    if (isOriginal) {
+      if (complete) report.originals.subjectsComplete++;
       report.originals.available += row.available;
       report.originals.applicable += row.applicable;
     }
-    const complete = row.available === row.applicable;
     if (complete) totals.subjectsComplete++;
     else if (row.available) totals.subjectsPartial++;
     else totals.subjectsUnstarted++;
@@ -226,7 +234,9 @@ export function formatCgProgress({ totals, originals, originalReferences, bySlot
   ];
   if (originalReferences.subjects) lines.push(
     ratio('Illustrations de personnages originaux', originals.available, originals.applicable),
-    ratio('Références originales vérifiées', originalReferences.verified, originalReferences.subjects)
+    ratio('Séries originales complètes', originals.subjectsComplete, originalReferences.subjects),
+    ratio('Références originales vérifiées', originalReferences.verified, originalReferences.subjects),
+    ratio('Scènes originales prêtes parmi celles à produire', originals.readyForGeneration, originals.unproduced)
   );
   lines.push('', '## Par thème', '', '| Thème | Disponibles | Applicables | Part |', '| --- | ---: | ---: | ---: |');
   SLOT_IDS.forEach((id, i) => {

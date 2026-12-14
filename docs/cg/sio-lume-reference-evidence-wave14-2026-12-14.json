@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "sio_lume",
+  "heroId": "sio_lume",
+  "characterName": "Sio Lume",
+  "incarnation": "Thalassa Mnémique — Sio Lume, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+      "sha256": "c40b15203e16a71bb7f74e2a67b9bba56575589c388d4d997218af32fecfcc6a",
+      "bytes": 929131,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Silhouette souple, haute capuche rabattue, pantalon bouffant resserré aux chevilles et rubans flottants."
+    ],
+    "anatomy": [
+      "Deux bras aux mains gantées à doigts découverts, deux jambes fléchies en mouvement."
+    ],
+    "costume": [
+      "Veste courte à capuche, sangles violettes, pantalon sombre et chaussures montantes."
+    ],
+    "equipment": [
+      "Casque audio en coquille spirale, tige à extrémités fourchues et drones ronds pendant l’action."
+    ],
+    "palette": [
+      "Noir violacé et lavande avec tracés cyan lumineux."
+    ],
+    "face": [
+      "Cheveux courts et sombres à longue frange oblique, yeux violets visibles en trois quarts."
+    ],
+    "distinguishingMarks": [
+      "Onde cyan au dos de la veste et lignes lumineuses qui serpentent sur le bras."
+    ],
+    "forbiddenMixes": [
+      "Distinguer le casque audio du scaphandre d’Oryn. Garder les drones indépendants du corps."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "Plusieurs têtes sont coupées dans la dernière rangée. Privilégier les vues de face et de dos de la première rangée."
+  ],
+  "sourceRefs": [
+    "DLC/ThalassaMnemique/data/ocDlcPacks.js",
+    "DLC/ThalassaMnemique/assets.json",
+    "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "DLC/ThalassaMnemique/assets/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+    "reason": "L’identifiant de la fiche du DLC correspond à la planche sélectionnée en jeu. Les octets du PNG de l’extension et de son chemin public sont identiques."
+  }
+}

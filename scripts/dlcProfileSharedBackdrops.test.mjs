@@ -14,7 +14,8 @@ const optional = new Set(dependencies.assets.map(asset => asset.publicPath));
 const consumers = [...new Set(dependencies.assets.flatMap(asset => asset.packIds))];
 const byUniverse = new Map(DLC_PACK_MANIFESTS.map(pack => [pack.universe, pack]));
 const modes = ['RPG', 'Tactics', 'Smash', 'Combat', 'Fighter', 'Melee'];
-const campaign = JSON.parse(readFileSync(root + '/src/game/originalUniversesManifest.json')).universes.map(value => value.universe);
+const worlds = JSON.parse(readFileSync(root + '/src/game/originalUniversesManifest.json')).universes;
+const campaign = worlds.map(value => value.universe);
 
 test('real transformed renderer keeps backdrop closure for all, base, Halo and every reviewed consumer', async t => {
   let complete;
@@ -65,7 +66,25 @@ test('real transformed renderer keeps backdrop closure for all, base, Halo and e
           assert.equal(delivered.has(asset.publicPath), asset.packIds.some(id => installed.has(id)));
         }
         assert.ok(delivered.has('/backgrounds/halo-tactics-openai.png'));
+        assert.ok(delivered.has('/images/campaign-oc/chapter-01-atrium-v1.png'));
+        // The Stargate backdrop still has a public source even though its
+        // sole remaining declaration is now in the Stargate inventory.
         assert.ok(delivered.has('/backgrounds/stargate-rpg-openai.png'));
+        for (const { key, universe, stages } of worlds) {
+          const folder = '/images/oc-worlds/v2/' + key;
+          assert.ok(delivered.has(folder + '/backdrop.png'), universe);
+          for (const { stageKey, mode } of stages.filter(stage => ['RPG', 'Smash'].includes(stage.mode))) {
+            const stageArt = folder + '/stages/' + stageKey + '.png';
+            const stage = { stageArt, stageKey, mode, universe, contentStageId: stageKey,
+              originalContent: true, contentOrigin: 'oc', contentPackId: 'original-world:' + key };
+            assert.ok(delivered.has(stageArt), stageArt);
+            assert.equal(renderer.getOpenAiBackdropSrc(universe, mode, stage), stageArt);
+            for (const url of optional) {
+              assert.equal(renderer.getOpenAiBackdropSrc(universe, mode, { ...stage, stageArt: url }),
+                resolved[universe][mode], 'A campaign override cannot load ' + url);
+            }
+          }
+        }
         if (label === 'base' || label === 'halo') assert.equal(optionalEntries, 0);
         if (label === 'consumers') assert.equal(optionalEntries, 38);
         context.diagnostic(JSON.stringify({ label, installedPacks: installed.size, checkedModes, optionalEntries,

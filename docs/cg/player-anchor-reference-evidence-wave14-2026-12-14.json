@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "player_anchor",
+  "heroId": "player_anchor",
+  "characterName": "L’Ancre",
+  "incarnation": "Nexus de Convergence — L’Ancre, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/nexus-de-convergence/player-anchor.png",
+      "sha256": "abcc68706848aae30110c3465dbb7b15c356e6c6ff3c858bdb71f38a7c568b9c",
+      "bytes": 829771,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Casque anguleux, épaules larges et deux longs pans de manteau écartés derrière les jambes."
+    ],
+    "anatomy": [
+      "Humanoïde aux deux bras protégés et aux jambes articulées sous les plaques d’armure."
+    ],
+    "costume": [
+      "Manteau sombre à pans fendus, plastron segmenté, ceinture à boucle rectangulaire et poches latérales."
+    ],
+    "equipment": [
+      "Gantelet mécanique cyan A.R.C.A. sur le bras anatomique gauche; accessoire isolé complet pour CG02, sans main ni avant-bras coupé."
+    ],
+    "palette": [
+      "Charbon et graphite, accents jaunes aux épaules et aux genoux, lumière turquoise au gantelet."
+    ],
+    "face": [
+      "Casque intégral fermé à visière jaune étroite et étagée."
+    ],
+    "distinguishingMarks": [
+      "Contraste entre la visière jaune et la projection turquoise en forme d’ancre."
+    ],
+    "forbiddenMixes": [
+      "Garder le casque fermé et le gantelet solidaire du bras. Écarter les armes ajoutées."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "Le visage et les cheveux sous le casque restent inconnus. Les projections appartiennent aux poses actives."
+  ],
+  "sourceRefs": [
+    "src/game/playerHero.js",
+    "src/game/cg/cgCatalog.js",
+    "/sprites/generated/heroes/nexus-de-convergence/player-anchor.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "public/sprites/generated/heroes/nexus-de-convergence/player-anchor.png",
+    "reason": "Le catalogue des illustrations de L’Ancre cite directement cette planche du Nexus comme référence."
+  }
+}

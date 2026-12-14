@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "sio_lume",
+  "characterName": "Sio Lume",
+  "universeKey": "thalassa-mnemique",
+  "characterKey": "sio-lume",
+  "incarnation": "Thalassa Mnémique — Sio Lume, canon original du projet (2026)",
+  "referenceEvidence": "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+  "sourceEvidenceSha256": "6d7a5d4347ad855c30b44c5182650be91f9509b99da904603619d4644cee784b",
+  "sourcePath": "/sprites/generated/heroes/thalassa-mnemique/sio-lume.png",
+  "sourceSha256": "c40b15203e16a71bb7f74e2a67b9bba56575589c388d4d997218af32fecfcc6a",
+  "manifestContext": {
+    "path": "DLC/ThalassaMnemique/data/ocDlcPacks.js",
+    "sha256": "79505150c89f40dbfd1bda3b718a6ddde35984244be5d2ba6e30a05b3d644f8e",
+    "universeKey": "thalassa_mnemique",
+    "contentPackId": "oc-dlc-drowned-dawn",
+    "loreRole": "Acousticienne mnémique qui entend les retouches de l’histoire comme des notes manquantes. Sio a déserté les Archives de Sel après avoir découvert que leur silence sacré était fabriqué.",
+    "stageIds": [
+      47001,
+      47002,
+      47003
+    ]
+  },
+  "constraints": [
+    "Prendre la première rangée de la planche pour le visage, la vue de dos et les proportions. Conserver les yeux violets, les cheveux courts presque noirs, la longue frange oblique et le casque audio en coquilles lavande. Les cadrages tronqués de la dernière rangée ne servent pas au dessin de la tête.",
+    "Veste courte à capuche rabattue, pantalon bouffant sombre resserré aux chevilles, chaussures montantes, sangles et rubans violets. Conserver les mitaines, le tracé lumineux sinueux du bras et l’onde cyan au dos. Deux bras et deux jambes. Les deux drones ronds flottent séparément en CG05.",
+    "Pixel art vertical 3:4. Laisser libres le sommet des cheveux, les rubans et les chaussures. Détacher les violets du bleu pétrole des Archives par une lumière de bord. Distinguer la forme des voix par leurs courbes et leurs intervalles sans texte, partition écrite ou interface.",
+    "Une seule Sio dans les scènes habitées. CG05 adapte Chœur entier au Nexus. Les loisirs et le service de CG09 à CG11 gardent une tenue opaque et conviennent à tous les publics. CG12 à CG15 sont hypothétiques. En CG13 seules les pièces extérieures de la tenue d’Oryn sont adaptées à Sio, qui garde son visage et ses écouteurs dégagés."
+  ],
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "generatedImageCount": 0,
+  "slots": [
+    {
+      "slot": "CG01",
+      "slotNumber": 1,
+      "type": "characterSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "L’acousticienne des Archives de Sel",
+      "poseBrief": "En pied de trois quarts, Sio lève une paume à hauteur d’épaule comme pour attendre la suite d’une phrase. La longue frange laisse voir son regard violet. Le bras lumineux se détache de la veste sombre.",
+      "backgroundBrief": "Sous une voûte de sel translucide, un mince ruban de témoignage court le long du mur. Un intervalle obscur interrompt sa courbe juste à hauteur de la main ouverte.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG02",
+      "slotNumber": 2,
+      "type": "weaponSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Les coquilles d’écoute",
+      "poseBrief": "Montrer le casque audio seul, en diagonale sur un support bas. Une coquille lavande présente sa spirale de face, l’autre de biais. Garder le fin arceau sombre dans l’ombre, sans tête ni mannequin.",
+      "backgroundBrief": "Sur une table d’écoute de verre teinté, les nervures du sel prolongent les courbes des écouteurs. La lumière du bassin voisin traverse le verre et dessine une tache cyan sous la spirale.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG03",
+      "slotNumber": 3,
+      "type": "decorSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Les neuf cloches de censure",
+      "poseBrief": "Vue plongeante du pont tactique désert, par-dessus un garde-corps bas. Neuf lignes de pression mènent chacune à une cloche distincte. Leurs ombres s’emboîtent autour du moteur central.",
+      "backgroundBrief": "La Bibliothèque Bathyscaphe affleure entre deux eaux. Une lumière blanche entre par la coupole tandis que les rayonnages suspendus descendent vers les étages immergés.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG04",
+      "slotNumber": 4,
+      "type": "coherentScene",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le silence fabriqué",
+      "poseBrief": "Près d’un pupitre, Sio incline la tête contre une coquille de son casque. Deux doigts de l’autre main suivent un enregistrement gravé dans le sel et s’arrêtent à l’endroit où la courbe a été polie.",
+      "backgroundBrief": "La salle d’écoute des Archives conserve deux plaques de la même déposition. Vue à travers la première, la seconde révèle la petite crête sonore supprimée de la copie officielle.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG05",
+      "slotNumber": 5,
+      "type": "actionScene",
+      "family": "Nexus",
+      "canonStatus": "nexus-variant",
+      "themeBrief": "Chœur entier, deux voix en une seule onde",
+      "poseBrief": "Sio pivote sur un appui bas. Deux drones ronds laissent chacun une courbe cyan à une hauteur différente. Devant sa main tendue, les voix enregistrées se rejoignent en une onde unique qui traverse le cadre en diagonale.",
+      "backgroundBrief": "Dans la salle de répétition du Nexus, des panneaux de verre suspendus renvoient la lumière de l’onde vers une scène vide. Un fond sombre sépare les deux trajectoires jusqu’à leur rencontre.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG06",
+      "slotNumber": 6,
+      "type": "introPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le retour de la déserteuse",
+      "poseBrief": "Sio passe le seuil des Archives remontées à la surface. Une chaussure se pose sur la première ligne du pont, les rubans flottent encore dehors. Elle ramène une coquille sur son oreille et observe la cloche la plus proche.",
+      "backgroundBrief": "Le sas ouvert découpe une étroite tranche de ciel sur la coque sombre. Une file de gouttes tombe de la porte et se brise en cercles sur le plancher au rythme des cloches.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG07",
+      "slotNumber": 7,
+      "type": "victoryPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "La dernière note du contre-chant",
+      "poseBrief": "Sio se redresse et laisse retomber la main qui battait la mesure. Elle écoute avec un léger sourire les voix libérées poursuivre seules leur chant. Son autre main repose sur la sangle violette de sa veste.",
+      "backgroundBrief": "La chambre centrale des Archives retrouve sa lumière. Sous le plancher transparent, la dernière vibration descend vers la Neuvième Fosse où une forme immense commence à bouger.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG08",
+      "slotNumber": 8,
+      "type": "defeatPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Une cloche de trop",
+      "poseBrief": "À couvert derrière un relais acoustique, Sio plie les genoux, pieds rapprochés. Elle protège une oreille et pose sa main libre à plat au sol, attentive au rythme qui subsiste dans les vibrations du pont.",
+      "backgroundBrief": "Au fond de la galerie, les cloches du Chœur Bathyal se rejoignent autour du moteur. Leurs ondes effacent une à une les couleurs qui couraient sur le verre. Une issue latérale reste éclairée.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG09",
+      "slotNumber": 9,
+      "type": "beachFamily",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Les galets qui chantent",
+      "poseBrief": "Assise de côté sur une natte, Sio pose ses écouteurs autour du cou et fait doucement tinter deux galets polis. Ses épaules se détendent. Les rubans violets de sa veste reposent sur le sable.",
+      "backgroundBrief": "À l’abri d’une crique de corail, des flaques de tailles différentes renvoient chacune un cercle de lumière. Une petite voile lavande traverse une bande de mer calme au loin.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG10",
+      "slotNumber": 10,
+      "type": "maidService",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Le goûter des auditeurs",
+      "poseBrief": "Un tablier lilas noué sur sa veste, Sio fait un pas court vers une table basse. Elle y apporte une corbeille de petits pains en spirale, tenue à deux mains sous le bord. Ses écouteurs restent visibles.",
+      "backgroundBrief": "Dans le café de la bibliothèque, des rideaux de feutre séparent les alcôves d’écoute. Des tasses de grès attendent sur des dessous de verre en forme de coquille.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG11",
+      "slotNumber": 11,
+      "type": "goofy",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Le hoquet en stéréo",
+      "poseBrief": "Un hoquet de Sio revient avec un temps de retard dans chacun de ses deux drones. Elle se penche de côté pour retrouver son équilibre, une main devant sa bouche et l’autre accrochée au dossier d’un siège.",
+      "backgroundBrief": "Dans une petite cabine d’essai, deux cercles de buée décalés apparaissent sur la vitre. Les drones flottent à des hauteurs inégales et une pile de gobelets en papier tressaute sur la table.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG12",
+      "slotNumber": 12,
+      "type": "alignmentSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "Et si Sio imposait le silence ?",
+      "poseBrief": "De trois quarts arrière, Sio tourne les yeux vers l’entrée. Sa main gantée rapproche les derniers anneaux de deux enregistrements jusqu’à ce que leurs voix s’annulent. L’onde de sa veste reste visible entre ses épaules.",
+      "backgroundBrief": "À la tribune du Chœur Bathyal, les neuf cloches imposent une pulsation identique. Au pied de la tribune, les rubans colorés des témoins se réduisent à une ligne blanche.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG13",
+      "slotNumber": 13,
+      "type": "iconicOutfitSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "Les couleurs de la relève d’Oryn",
+      "poseBrief": "De profil sur l’appui extérieur, Sio écarte un bras pour montrer le plastron ivoire aux cerclages de laiton et la ceinture à poche brune d’Oryn. La tenue ajustée conserve sa silhouette souple, ses mitaines et son casque en coquilles.",
+      "backgroundBrief": "Dans le vestiaire des plongeurs, un rayon traverse le hublot de la cabine et fait briller la pastille turquoise du plastron. Le visage et la frange restent entièrement dégagés, sans casque de plongée.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "docs/cg/oryn-pell-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG14",
+      "slotNumber": 14,
+      "type": "zombieVersion",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "La boucle du Larsen d’archive",
+      "poseBrief": "Son propre écho retient Sio en plein mouvement. Le buste penché, elle tend deux doigts vers le même battement qui revient sans fin. Une croûte de sel violet gagne le bord de ses manches, sans altérer son visage ni ses membres.",
+      "backgroundBrief": "Un couloir des Archives répète la même alcôve à chaque pas. Les échos forment trois courbes identiques sur les vitres et reviennent vers les coquilles de son casque.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG15",
+      "slotNumber": 15,
+      "type": "futureExperienced",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "L’école des voix rendues",
+      "poseBrief": "Dans un avenir où les témoignages sont publics, Sio avance de profil, talon arrière levé. Une mèche argentée traverse sa frange sombre. Elle suspend son geste de cheffe de chœur pour laisser entrer une voix plus lente.",
+      "backgroundBrief": "Un auditorium ouvert sur la mer occupe l’ancien pont des cloches. Des rubans de couleurs et de fréquences différentes franchissent les neuf travées et gagnent ensemble le ciel de l’aube.",
+      "sourceRefs": [
+        "docs/cg/sio-lume-reference-evidence-wave14-2026-12-14.json",
+        "DLC/ThalassaMnemique/data/ocDlcPacks.js"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    }
+  ]
+}

@@ -12,12 +12,30 @@ import ImmersiveDrawer from './ImmersiveDrawer.jsx';
 import { getKartRoster } from '../game/kart/kartRoster.js';
 import { applyKartLivery } from '../game/kart/kartLivery.js';
 import { KartRenderer3D } from '../game/kart/kartRenderer3D.js';
-import { isUniverseInstalled } from '../game/dlcInstallation.js';
+import { progressLabel, progressRatio } from '../game/progressRatio.js';
+import { TRACK_SERIES, raceTrackSeries, visibleRaceTracks, raceObjectiveProgress, raceTrackPage } from '../game/kart/visibleRaceTracks.js';
 import KartSpritePreview from './KartSpritePreview.jsx';
 import { KartTrialRecords, TrialSaveStatus } from './KartTrialRecords.jsx';
 import { useKartTrialRecord } from './useKartTrialRecord.js';
 import './HubImmersion.css';
 import './RaceKart3D.css';
+
+function TrackObjective({ objective, complete, lang }) {
+  if (!objective) return null;
+  const fr = lang === 'fr';
+  const { type, targetRank, required, seconds, rivalName, rivalId } = objective;
+  const targets = {
+    podium: `Top ${targetRank || 3}`,
+    beatRival: `${fr ? 'Devancer' : 'Beat'} ${rivalName || rivalId}`,
+    timeLimit: fr ? `Finir en ${seconds} s maximum` : `Finish within ${seconds} s`,
+    collectFragments: fr ? `Réunir ${required} fragments` : `Collect ${required} fragments`,
+    closePortals: fr ? `Fermer ${required} portails` : `Close ${required} portals`
+  };
+  return <small className="kart-track-goal" data-goal={complete ? 'done' : 'pending'}>
+    <b>{complete ? (fr ? '✓ Réussi' : '✓ Complete') : (fr ? 'À réussir' : 'To complete')}</b>
+    {' · '}{targets[type] || (fr ? 'Objectif de course' : 'Race objective')}
+  </small>;
+}
 
 const CONTROL_KEYS = new Set([
   'ArrowUp',
@@ -113,6 +131,11 @@ function TrialResult({ summary, lang, storageStatus }) {
   </>;
 }
 
+const seriesTitles = {
+  nexus: ['Nexus', 'Nexus'], original: ['Mondes originaux', 'Original worlds'],
+  adaptation: ['Adaptations', 'Adaptations'], prototype: ['Pistes d’essai', 'Test tracks']
+};
+
 export default function RaceMode({
   lang = 'fr',
   playerProfile,
@@ -158,8 +181,10 @@ export default function RaceMode({
   const [pilotUniverse, setPilotUniverse] = useState('');
   const [pilotPage, setPilotPage] = useState(0);
   const [trackQuery, setTrackQuery] = useState('');
+  const [series, setSeries] = useState('');
   const [trackUniverse, setTrackUniverse] = useState('');
   const [trackPage, setTrackPage] = useState(0);
+  const [pendingOnly, setPendingOnly] = useState(false);
   const [raceStarted, setRaceStarted] = useState(false);
   const [raceNonce, setRaceNonce] = useState(0);
   const [runtimeError, setRuntimeError] = useState(false);
@@ -221,14 +246,19 @@ export default function RaceMode({
       || a.name.localeCompare(b.name)), [roster, pilotUniverse, pilotQuery, ownedPilotIds]);
   const pilotPages = Math.max(1, Math.ceil(filteredPilots.length / 12));
   const visiblePilots = filteredPilots.slice(Math.min(pilotPage, pilotPages - 1) * 12, (Math.min(pilotPage, pilotPages - 1) + 1) * 12);
-  const trackList = useMemo(() => Object.values(RACE_TRACKS)
-    .filter(option => !hiddenUniverseSet.has(option.universe || 'Nexus de Convergence') && isUniverseInstalled(option.universe || 'Nexus de Convergence'))
-    .sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id)), [hiddenUniverseSet]);
+  const trackList = useMemo(() => visibleRaceTracks(RACE_TRACKS, hiddenUniverseSet), [hiddenUniverseSet]);
   const trackUniverses = useMemo(() => [...new Set(trackList.map(option => option.universe || 'Nexus de Convergence'))].sort((a, b) => a.localeCompare(b)), [trackList]);
-  const filteredTracks = useMemo(() => trackList.filter(option => (!trackUniverse || (option.universe || 'Nexus de Convergence') === trackUniverse)
-    && `${option.name?.fr} ${option.name?.en} ${option.universe || 'Nexus de Convergence'}`.toLocaleLowerCase().includes(trackQuery.toLocaleLowerCase())), [trackList, trackUniverse, trackQuery]);
-  const trackPages = Math.max(1, Math.ceil(filteredTracks.length / 12));
-  const visibleTracks = filteredTracks.slice(Math.min(trackPage, trackPages - 1) * 12, (Math.min(trackPage, trackPages - 1) + 1) * 12);
+  const goals = useMemo(() => raceObjectiveProgress(trackList, career), [trackList, career]);
+  const seriesGoals = useMemo(() => TRACK_SERIES.map(id => {
+    const rows = trackList.filter(track => raceTrackSeries(track) === id);
+    return { id, ...raceObjectiveProgress(rows, career) };
+  }).filter(item => item.total > 0), [trackList, career]);
+  const activeSeries = seriesGoals.find(row => row.id === series)?.id || '';
+  const { current: currentPage, pages: trackPages, matches: filteredTracks, visible: visibleTracks } = useMemo(
+    () => raceTrackPage(trackList, { series: activeSeries, query: trackQuery, universe: trackUniverse, page: trackPage,
+      remaining: pendingOnly ? goals.remaining : null }),
+    [trackList, trackQuery, trackUniverse, trackPage, pendingOnly, goals, activeSeries]
+  );
   const ownedKarts = useMemo(() => (
     (portalCollection.karts || [])
       .map(id => getUnlockableById('kart', id))
@@ -238,11 +268,12 @@ export default function RaceMode({
   const displayedKartSpec = useMemo(() => applyKartLivery(pilotSpec, selectedKart), [pilotSpec, selectedKart]);
   const selectedKartName = pilotSpec?.kartName?.[lang] || pilotSpec?.kartName?.fr
     || (lang === 'fr' ? 'Kart personnel' : 'Personal kart');
-  const track = trackId ? RACE_TRACKS[trackId] : null;
+  // Keep a finished race mounted even if its success removes the last match.
+  const track = trackId && (raceStarted || filteredTracks.some(option => option.id === trackId)) ? RACE_TRACKS[trackId] : null;
   const trialRecord = useKartTrialRecord(timeTrial ? track : null, roster);
   const referenceLap = trialRecord.record;
   const canLaunch = Boolean(pilotSpec && ownedPilotIds.has(pilotSpec.heroId)
-    && !['loading', 'clearing'].includes(trialRecord.status) && trackList.some(option => option.id === trackId));
+    && !['loading', 'clearing'].includes(trialRecord.status) && track);
   const raceMusicStage = useMemo(() => {
     if (!track) {
       return {
@@ -668,7 +699,7 @@ export default function RaceMode({
     });
   };
 
-  const selectedBestTime = career.bestTimes?.[trackId];
+  const selectedBestTime = career.bestTimes?.[track?.id];
   const lapBest = snapshot.trial?.best ?? referenceLap?.time;
   const split = snapshot.trial?.split;
   const liveDelta = snapshot.trial?.liveDelta;
@@ -873,13 +904,38 @@ export default function RaceMode({
 
           <section className="race-preflight-section">
             <span className="race-preflight-label">{lang === 'fr' ? '3. CIRCUIT' : '3. TRACK'}</span>
+            <div className="kart-objective-progress">
+              <div className="kart-objective-count" role="status">
+                <strong>{lang === 'fr' ? 'Objectifs de course' : 'Race objectives'} · {goals.completed.size} / {goals.total} · {progressLabel(progressRatio(goals.completed.size, goals.total), lang)}</strong>
+                <span>{lang === 'fr' ? `Reste à réussir · ${goals.remaining.size}` : `${goals.remaining.size} remaining`}</span>
+              </div>
+              <button type="button" className="kart-pending-filter" aria-pressed={pendingOnly}
+                onClick={() => { setPendingOnly(active => !active); setTrackPage(0); }}>
+                {lang === 'fr' ? 'Objectifs à réussir' : 'Unfinished objectives'}
+              </button>
+              <div className="kart-series" role="group" aria-label={lang === 'fr' ? 'Familles de circuits' : 'Track series'}>
+                {seriesGoals.map(({ id, completed, total }) => <button type="button" key={id} data-series={id}
+                  aria-pressed={id === activeSeries} onClick={() => {
+                    setSeries(activeSeries === id ? '' : id);
+                    setTrackPage(0);
+                  }}>
+                  <strong>{seriesTitles[id][lang === 'fr' ? 0 : 1]}</strong>
+                  <span>{completed.size} / {total} · {progressLabel(progressRatio(completed.size, total), lang)}</span>
+                  <progress value={completed.size} max={total} aria-label={seriesTitles[id][lang === 'fr' ? 0 : 1]} />
+                </button>)}
+              </div>
+              {timeTrial && goals.remaining.size > 0 && <div className="kart-goal-race">
+                <span>{lang === 'fr' ? 'Seule la course à quatre valide ces objectifs.' : 'Only four-kart races count towards these objectives.'}</span>
+                <button type="button" onClick={() => setTimeTrial(false)}>{lang === 'fr' ? 'Passer en course' : 'Switch to race'}</button>
+              </div>}
+            </div>
             <div className="kart-catalog-filters">
               <input type="search" value={trackQuery} onChange={event => { setTrackQuery(event.target.value); setTrackPage(0); }} placeholder={lang === 'fr' ? 'Rechercher un circuit…' : 'Search tracks…'} aria-label={lang === 'fr' ? 'Rechercher un circuit' : 'Search tracks'} />
               <select value={trackUniverse} onChange={event => { setTrackUniverse(event.target.value); setTrackPage(0); }} aria-label={lang === 'fr' ? 'Univers des circuits' : 'Track universe'}>
                 <option value="">{lang === 'fr' ? 'Tous les univers' : 'All universes'}</option>
                 {trackUniverses.map(universe => <option key={universe}>{universe}</option>)}
               </select>
-              {pilotSpec && <button type="button" onClick={() => { setTrackUniverse(pilotSpec.universe); setTrackQuery(''); setTrackPage(0); }}>{lang === 'fr' ? 'Univers du pilote' : 'Driver’s universe'}</button>}
+              {pilotSpec && <button type="button" onClick={() => { setSeries(''); setTrackUniverse(pilotSpec.universe); setTrackQuery(''); setTrackPage(0); }}>{lang === 'fr' ? 'Univers du pilote' : 'Driver’s universe'}</button>}
             </div>
             <div className="race-preflight-tracks">
               {visibleTracks.map(trackOption => (
@@ -887,18 +943,29 @@ export default function RaceMode({
                   <strong>{trackOption.name[lang] || trackOption.name.fr}</strong>
                   <span>{trackOption.universe || 'Nexus de Convergence'}</span>
                   <small>{lang === 'fr' ? 'Difficulté' : 'Difficulty'} {trackOption.difficulty} · {trackOption.laps} {lang === 'fr' ? 'tours' : 'laps'}</small>
+                  <TrackObjective objective={trackOption.objective} complete={goals.completed.has(trackOption.id)} lang={lang} />
                   {trackOption.fidelityStatus && <small className="kart-track-status">{trackOption.fidelityStatus === 'prototype-unverified'
                     ? (lang === 'fr' ? 'Prototype · décors à détailler' : 'Prototype · scenery in progress')
-                    : (lang === 'fr' ? 'Adaptation · fidélité à valider' : 'Adaptation · fidelity under review')}</small>}
+                    : trackOption.fidelityStatus === 'original-unverified'
+                      ? (lang === 'fr' ? 'Monde original · fidélité à valider' : 'Original world · fidelity under review')
+                      : (lang === 'fr' ? 'Adaptation · fidélité à valider' : 'Adaptation · fidelity under review')}</small>}
                 </button>
               ))}
             </div>
-            {!visibleTracks.length && <p role="status">{lang === 'fr' ? 'Aucun circuit trouvé.' : 'No tracks found.'}</p>}
-            <div className="kart-catalog-pagination" aria-label={lang === 'fr' ? 'Pages des circuits' : 'Track pages'}>
-              <button type="button" disabled={trackPage <= 0} onClick={() => setTrackPage(page => Math.max(0, page - 1))}>{lang === 'fr' ? 'Précédents' : 'Previous'}</button>
-              <span>{Math.min(trackPage + 1, trackPages)} / {trackPages} · {filteredTracks.length}</span>
-              <button type="button" disabled={trackPage >= trackPages - 1} onClick={() => setTrackPage(page => Math.min(trackPages - 1, page + 1))}>{lang === 'fr' ? 'Suivants' : 'Next'}</button>
-            </div>
+            {!visibleTracks.length ? <div className="kart-track-empty">
+              <p role="status">{!trackList.length
+                ? (lang === 'fr' ? 'Aucun circuit disponible. Vérifie les univers en réserve.' : 'No tracks available. Check reserved universes.')
+                : pendingOnly && goals.total > 0 && !goals.remaining.size
+                  ? (lang === 'fr' ? 'Tous les objectifs de course sont réussis !' : 'All race objectives completed!')
+                  : (lang === 'fr' ? 'Aucun circuit ne correspond aux filtres.' : 'No tracks match these filters.')}</p>
+              {trackList.length > 0 && <button type="button" onClick={() => {
+                setSeries(''); setTrackUniverse(''); setTrackQuery(''); setPendingOnly(false); setTrackPage(0);
+              }}>{lang === 'fr' ? 'Voir tous les circuits' : 'Show all tracks'}</button>}
+            </div> : <div className="kart-catalog-pagination" aria-label={lang === 'fr' ? 'Pages des circuits' : 'Track pages'}>
+              <button type="button" disabled={currentPage === 0} onClick={() => setTrackPage(currentPage - 1)}>{lang === 'fr' ? 'Précédents' : 'Previous'}</button>
+              <span>{currentPage + 1} / {trackPages} · {filteredTracks.length}</span>
+              <button type="button" disabled={currentPage >= trackPages - 1} onClick={() => setTrackPage(currentPage + 1)}>{lang === 'fr' ? 'Suivants' : 'Next'}</button>
+            </div>}
           </section>
         </div>
 

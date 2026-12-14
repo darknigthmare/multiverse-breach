@@ -14,12 +14,23 @@ export const CG_GITHUB_2333_DELIVERY_METADATA_PINS = Object.freeze({
 // Select one complete publication by its plan hash. Never accept a mixture
 // of a historical registry, a new report and another generation's assets.
 const PLAN = 'docs/cg/roster-production-2026-10-18.json';
-export const CG_PUBLISHED_DELIVERY_METADATA_PINS = Object.freeze({
+export const CG_GITHUB_4BB_DELIVERY_METADATA_PINS = Object.freeze({
   ...CG_GITHUB_2333_DELIVERY_METADATA_PINS,
   [PLAN]: 'a352390f77b72e35c8238bf265a88739bebeaa6edefeb6d4ff61bb7d1309a7ed',
   'docs/cg/roster-production-2026-10-18.md': 'd166cd6d6af95cf1b776b2cb0da3b46134671175060b59e4d0174edeea77de6f',
   'src/game/cg/cgRosterArtwork.generated.json': 'c9a222d8b4b521ab7f974619e822ce37d6df51ba0400692718e31df2f1805f85'
 });
+export const CG_PUBLISHED_DELIVERY_METADATA_PINS = Object.freeze({
+  ...CG_GITHUB_4BB_DELIVERY_METADATA_PINS,
+  [PLAN]: 'b8d3c9b98ebf8701be1c056e4b4770f12e31c00518216ab8dea18a78e3f77f9b',
+  'docs/cg/roster-production-2026-10-18.md': '02620640bbb136554f8346a686d1174a27508d6630f859d1bb19d1d54446cc9a',
+  'src/game/cg/cgRosterArtwork.generated.json': '8d658610dbfb3dac5d28fb3ad095e6d60315479601fc3d25af2752287a8a3492'
+});
+const publications = [
+  { pins: CG_GITHUB_2333_DELIVERY_METADATA_PINS, roster: 1353 },
+  { pins: CG_GITHUB_4BB_DELIVERY_METADATA_PINS, roster: 1696 },
+  { pins: CG_PUBLISHED_DELIVERY_METADATA_PINS, roster: 1722 }
+];
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const exact = (actual, expected, label) => {
   assert.equal(digest(JSON.stringify(actual)), digest(JSON.stringify(expected)), label);
@@ -44,14 +55,15 @@ export function loadCgPublishedDeliveryMetadata(root) {
   const planPath = path.join(root, PLAN);
   assert.ok(lstatSync(planPath).isFile(), 'CG plan must remain a regular file');
   const planBytes = readFileSync(planPath);
-  const historical = digest(planBytes) === CG_GITHUB_2333_DELIVERY_METADATA_PINS[PLAN];
-  const pins = historical ? CG_GITHUB_2333_DELIVERY_METADATA_PINS : CG_PUBLISHED_DELIVERY_METADATA_PINS;
-  const expectedRoster = historical ? 1353 : 1696;
+  const planSha = digest(planBytes);
+  const publication = publications.find(({ pins }) => pins[PLAN] === planSha);
+  assert.ok(publication, 'Published CG metadata changed: ' + PLAN);
+  const { pins, roster: expectedRoster } = publication;
   for (const [relative, sha256] of Object.entries(pins)) {
     const filename = path.join(root, relative);
     assert.ok(lstatSync(filename).isFile(), 'CG metadata source must remain a regular file: ' + relative);
     const bytes = relative === PLAN ? planBytes : readFileSync(filename);
-    assert.equal(digest(bytes), sha256, 'Published CG metadata changed: ' + relative);
+    assert.equal(relative === PLAN ? planSha : digest(bytes), sha256, 'Published CG metadata changed: ' + relative);
     if (relative.endsWith('.json')) documents.set(relative, JSON.parse(bytes));
   }
   const published = documents.get(PLAN);

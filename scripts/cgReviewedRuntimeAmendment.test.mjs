@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'node:module';
 import test from 'node:test';
+import { historicalCgText } from './fixtures/cg2333Publication.mjs';
 
 register('./sourceSceneTestLoader.mjs', import.meta.url);
 const { HEROES_DB } = await import('../src/game/heroes.js');
@@ -14,12 +15,12 @@ const { buildCgRosterProductionMetadataPlan, serializeCgRosterProductionPlan, bu
 const { validateCgRosterProductionSnapshot } = await import('./cgRosterPlanSnapshot.mjs');
 const { CG_REVIEWED_RUNTIME_AMENDMENT_PATH, projectCgReviewedRuntimeAmendment } = await import('./cgReviewedRuntimeAmendment.mjs');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const publishedText = readFileSync(path.join(ROOT, 'docs/cg/roster-production-2026-10-18.json'), 'utf8');
+const publishedText = historicalCgText(ROOT, serializeCgRosterProductionPlan);
 const published = JSON.parse(publishedText);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 let planPromise;
 const current = () => planPromise ||= buildCgRosterProductionMetadataPlan().then(result => result.plan);
-const validate = rebuilt => validateCgRosterProductionSnapshot({ root: ROOT, rebuilt, heroes: HEROES_DB, catalog: CG_CATALOG,
+const validate = rebuilt => validateCgRosterProductionSnapshot({ root: ROOT, rebuilt, validationScope: 'metadata-only', heroes: HEROES_DB, catalog: CG_CATALOG,
   serialize: serializeCgRosterProductionPlan, buildReport: buildCgRosterProductionReport });
 const mutate = (plan, family, id, edit) => {
   const array = plan[family].slice(), index = array.findIndex(item => item.characterId === id);
@@ -29,9 +30,12 @@ const mutate = (plan, family, id, edit) => {
 
 test('the real metadata producer passes the unchanged historical guards with the bounded Revan and closed source/availability amendments', async () => {
   const plan = await current(), result = validate(plan);
-  assert.equal(result.mode, 'github-2333-source-metadata-amendment');
+  const legacy = projectCgReviewedRuntimeAmendment({ root: ROOT, publishedText, published, rebuilt: plan, heroes: HEROES_DB });
+  assert.equal(result.mode, 'current-cg-publication');
   assert.equal(result.reviewedRuntimeCorrection.objectsVerified, 3);
-  assert.equal(result.reviewedRuntimeCorrection.historicalPlanPreserved, true);
+  assert.equal(legacy.evidence.historicalPlanPreserved, true);
+  assert.equal(legacy.evidence.objectsVerified, result.reviewedRuntimeCorrection.objectsVerified);
+  assert.equal(legacy.evidence.selectedRuntimeSprite, result.reviewedRuntimeCorrection.selectedRuntimeSprite);
   assert.equal(result.reviewedRuntimeCorrection.visualFidelityApproved, false);
   assert.equal(result.reviewedRuntimeCorrection.fullSource1to1Verified, false);
   assert.equal(result.deliveredEntriesPreserved, 1436);
@@ -108,8 +112,8 @@ test('the closed amendment refuses extra metadata and a changed prior amendment,
 });
 
 test('the original published plan and its three prior amendment pins stay byte-exact', () => {
+  assert.equal(hash(publishedText), 'ce0e0a87c4308f39207b550721b94a1c6cd117775be853ba93f2336863b6132e');
   for (const [file, sha256] of [
-    ['docs/cg/roster-production-2026-10-18.json', 'ce0e0a87c4308f39207b550721b94a1c6cd117775be853ba93f2336863b6132e'],
     ['scripts/fixtures/cg-source-metadata-amendment-2026-11-13.json', 'eba38c68b819869fc4cc31fd8b430c8562c9cc763fdc1c76a2ed632e30fbb0b4'],
     ['scripts/fixtures/cg-local-candidates-amendment-2026-11-09.json', '8777754e2c113b71661902e21529ec217440f9c15ac5f34467397441a34bd2a3'],
     ['scripts/fixtures/cg-current-descriptors-amendment-2026-11-09.json', '71891cbf57f7f6a580993301db9ee4ba9efc7ca0dd1e7b3d875e9975f31a2ce0']

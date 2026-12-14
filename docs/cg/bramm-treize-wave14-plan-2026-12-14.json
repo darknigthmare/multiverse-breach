@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "bramm_treize",
+  "characterName": "Bramm Treize",
+  "universeKey": "meridien-creux",
+  "characterKey": "bramm-treize",
+  "incarnation": "Méridien Creux — Bramm Treize, canon original du projet (2026)",
+  "referenceEvidence": "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+  "sourceEvidenceSha256": "aec4d7596d7663228513e5b43197f6d0d66173f0028150ec454406950e2c2cce",
+  "sourcePath": "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+  "sourceSha256": "d364f2c908bab2fe0aa9e28844f093cb0074b67dc7b664a6d629ece72be66fab",
+  "manifestContext": {
+    "path": "DLC/MeridienCreux/data/ocDlcPacks.js",
+    "sha256": "19e725e5b0e9a97e64ba2cc4ce399835946b9e310cfb8f98c733cceeb2f04d5f",
+    "universeKey": "meridien_creux",
+    "loreRole": "Ancien percepteur de dettes horaires qui vieillissait autrefois des immeubles entiers par décret.",
+    "contentPackId": "oc-dlc-borrowed-hours",
+    "missionIds": [
+      47004,
+      47005,
+      47006
+    ]
+  },
+  "constraints": [
+    "Conserver la carrure large, le front découvert, la mèche blanche dans les cheveux courts et la barbe sombre fournie. Distinguer les épaulières rondes de l’armure ivoire usée et les pans anthracite effilochés sous la ceinture.",
+    "Le grand bouclier rectangulaire porte son propre cadran cerclé de laiton et un sceau rouge. Un autre cadran pend au gantelet opposé. Ne pas inventer de chiffres lisibles. Le métal et la chaîne restent distincts de la main.",
+    "Bramm a reconnu son sceau au marché après avoir déserté la perception. Ses gestes expriment désormais le poids des dettes qu’il prend sur lui. CG13 reprend uniquement la blouse extérieure d’Ysolde à sa taille.",
+    "Illustrations verticales 3:4 en pixel art, une seule silhouette entière dans les scènes habitées. Préserver les marges autour des accessoires. Tenues opaques, tous publics, sans romance, violence graphique, inscription lisible ni logo. Les lieux proposés interprètent le monde du jeu et les scènes CG12 à CG15 restent hypothétiques."
+  ],
+  "canonicalFidelityApproved": false,
+  "generatedImageCount": 0,
+  "slots": [
+    {
+      "slot": "CG01",
+      "slotNumber": 1,
+      "type": "characterSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le percepteur qui a déserté",
+      "poseBrief": "Bramm campe ses deux pieds au sol de trois quarts, le bouclier dressé près de lui. Le cadran de la chaîne pend au ras de sa botte opposée. Sa tête nue se tourne vers la rue.",
+      "backgroundBrief": "Un porche du quartier vieilli sépare les briques neuves d’un mur couvert de soixante ans de lierre. Un mince soleil accroche les bords des pierres.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG02",
+      "slotNumber": 2,
+      "type": "weaponSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le bouclier d’arriérés",
+      "poseBrief": "Le bouclier seul tient sur un chevalet bas, rectangle complet légèrement tourné. Montrer le cadran central, les éclats de l’ivoire, la bordure dorée et les deux pans rouges du sceau.",
+      "backgroundBrief": "Des casiers en chêne ferment le fond du dépôt de perception. Une haute lucarne projette une barre claire sur le socle sombre.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG03",
+      "slotNumber": 3,
+      "type": "decorSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Les enchères du midi absent",
+      "poseBrief": "Vue déserte à hauteur d’étal. Une balance vide au premier plan ouvre la perspective vers un coffre d’enchères entouré de bocaux d’années saisies.",
+      "backgroundBrief": "Le cadran solaire creux du Prévôt descend sur les auvents du Marché des minutes saisies. Son anneau d’ombre efface le ciel au centre de la place.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG04",
+      "slotNumber": 4,
+      "type": "coherentScene",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le sceau du premier ordre",
+      "poseBrief": "Bramm se penche au-dessus d’un registre et rapproche la marque rouge du bouclier de celle d’un feuillet. Les sourcils se contractent à mesure qu’il reconnaît sa signature.",
+      "backgroundBrief": "Le guichet des saisies est ouvert sur une venelle couverte. Une empreinte de cire brisée et des rouleaux fermés encombrent la tablette de pierre.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG05",
+      "slotNumber": 5,
+      "type": "actionScene",
+      "family": "Nexus",
+      "canonStatus": "nexus-variant",
+      "themeBrief": "Moratoire au seuil du Nexus",
+      "poseBrief": "Adaptation Nexus de Moratoire. Bramm abaisse son centre de gravité derrière le bouclier incliné. Des anneaux ambre se resserrent sur le cadran pendant que la main libre indique le passage.",
+      "backgroundBrief": "La rampe du Palais de l’Échéance rejoint une passerelle suspendue du Nexus. Les vagues de dette s’arrêtent au joint entre la pierre et le métal.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG06",
+      "slotNumber": 6,
+      "type": "introPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "L’ancien titre de passage",
+      "poseBrief": "De profil, Bramm avance une botte sous une herse en train de se lever. Il présente son ancien titre de percepteur à un logement de bronze, la chaîne repliée contre son gantelet.",
+      "backgroundBrief": "Le couloir de service du marché court sous les stands. Un jour jaune filtre entre les lattes du plafond et découpe le chemin vers les coffres.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG07",
+      "slotNumber": 7,
+      "type": "victoryPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Facture annulée",
+      "poseBrief": "Bramm ouvre le poing au-dessus d’un bac. Les débris d’un sceau de dette tombent entre ses doigts. Son bouclier repose à plat contre son flanc, son visage se détend.",
+      "backgroundBrief": "Sur le parvis du palais, les guichets libérés laissent passer le vent. Des bandes de papier vierge se déroulent au-dessus de la fontaine remise en eau.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG08",
+      "slotNumber": 8,
+      "type": "defeatPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "La dette revient à la maison",
+      "poseBrief": "Assis sur un seuil, Bramm serre un avis cacheté entre ses deux gantelets. Son front s’incline vers les petites bottes vides qui lui rappellent la dette imputée à sa fille.",
+      "backgroundBrief": "Dans l’entrée d’un logement modeste, le grand bouclier s’appuie au chambranle. Une pendule domestique projette une ombre sur le portemanteau.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG09",
+      "slotNumber": 9,
+      "type": "beachFamily",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Un rempart contre la marée",
+      "poseBrief": "En chemise de toile ivoire et pantalon sombre retroussé, Bramm s’accroupit pour consolider une muraille de sable avec une pelle de bois. Sa mèche blanche vole au vent.",
+      "backgroundBrief": "Une vaguelette approche d’un château miniature à cour ronde. Des barques retournées sèchent sur les dunes de la plage municipale.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG10",
+      "slotNumber": 10,
+      "type": "maidService",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "La soupe du quartier",
+      "poseBrief": "Bramm noue un large tablier brun sur sa tunique claire. Il se penche pour remplir un bol de soupe et maintient la marmite avec un torchon plié.",
+      "backgroundBrief": "L’ancienne halle des taxes abrite de longues tables de quartier. Des fenêtres hautes éclairent le pain et les assiettes de terre cuite.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG11",
+      "slotNumber": 11,
+      "type": "goofy",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Le ressort récalcitrant",
+      "poseBrief": "Les deux bras écartés, Bramm suit du regard le long ressort qui s’est détendu autour de son épaulière. Une minuscule clé de pendule reste pincée dans son immense gant.",
+      "backgroundBrief": "Un atelier de réveils de poche tient dans une alcôve. Une loupe sur pied grossit l’ombre du ressort sur la cloison.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG12",
+      "slotNumber": 12,
+      "type": "alignmentSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "Et si Bramm reprenait les saisies ?",
+      "poseBrief": "Redressé derrière son pupitre, Bramm plaque son sceau sur une liasse neuve. Il tourne le visage vers la porte qu’il vient de barrer de son bouclier.",
+      "backgroundBrief": "Dans la chambre haute de perception, une maquette de quartier se ternit maison après maison sous une cloche ambrée.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG13",
+      "slotNumber": 13,
+      "type": "iconicOutfitSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "La blouse de la chirurgienne",
+      "poseBrief": "Sur son appui extérieur, Bramm dégage de la main un pan de la longue blouse blanche d’Ysolde adaptée à sa carrure. Conserver revers turquoise et boutons dorés, barbe et mèche blanche. Aucun monocle ni outil médical.",
+      "backgroundBrief": "Une cabine de change au fond du dispensaire ouvre sur des portants de cuivre. Le carrelage vert fait ressortir le bas de la blouse.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json",
+        "docs/cg/ysolde-quarz-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG14",
+      "slotNumber": 14,
+      "type": "zombieVersion",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "Le collecteur sans repos",
+      "poseBrief": "Revenant encore en armure, Bramm avance les épaules tombantes et le regard vide. Le balancement du cadran semble entraîner ses pas. Une lueur de cire sourd des joints, sans blessure.",
+      "backgroundBrief": "La rue des échéances est vide sous la pluie. Un même cachet rouge scelle toutes les portes et les pavés reflètent un ciel sans midi.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG15",
+      "slotNumber": 15,
+      "type": "futureExperienced",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "Le gardien de la seconde commune",
+      "poseBrief": "Dans un avenir apaisé, Bramm à la barbe grisonnante redresse le cadran de son ancien bouclier devenu horloge publique. Une main soutient le cadre, l’autre remet la chaîne d’aplomb.",
+      "backgroundBrief": "Sur la terrasse d’une maison de quartier, les toits restaurés entourent un jardin partagé. Le premier rayon de midi touche une rangée de jeunes arbres.",
+      "sourceRefs": [
+        "docs/cg/bramm-treize-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    }
+  ]
+}

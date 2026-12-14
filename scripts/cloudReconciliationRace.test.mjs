@@ -5,6 +5,7 @@ import { createLocalSaveGuard } from '../src/game/localSaveGuard.js';
 import { CLOUD_SAVE_CONFLICT_ACTIONS, resolveCloudSaveConflict } from '../src/game/cloudSaveConflictPolicy.js';
 import { CloudSaveConflictError, isCloudOperationCancelled } from '../src/game/cloudSave.js';
 import { PLAYER_HERO_ID } from '../src/game/playerHero.js';
+import { customBattleHistory } from '../src/game/customBattleHistory.js';
 
 import { createBattleCompletionGate } from '../src/game/battleCompletionGate.js';
 import { createCloudOperationEpoch } from '../src/game/cloudOperationEpoch.js';
@@ -70,6 +71,7 @@ const createHarness = (initialPayload = emptySave(), { confirmation = false } = 
     hubNavigationRef: { current: null },
     lang: 'fr',
     PLAYER_HERO_ID,
+    customBattleHistory,
     DEFAULT_SAVE: emptySave(),
     SAVE_KEY: saveKey,
     cloudEpochRef: { current: createCloudOperationEpoch() },
@@ -177,6 +179,29 @@ test('new local progress made during load prevents automatic replacement by a pr
   assert.equal(harness.calls.uploads.length, 0);
   assert.equal(harness.state.setCloudSyncState, 'conflict');
   assertNoSaveApplied(harness);
+});
+
+test('different completed Libre formats alone protect both Traces from automatic replacement', async () => {
+  const local = { ...emptySave(), activityProgress: { customBattleFormats: ['RPG'] } };
+  const cloud = { ...emptySave(), activityProgress: { customBattleFormats: ['Smash'] } };
+  const harness = createHarness(local);
+  const pending = harness.reconcileCloudSave({ access_token: 'test-only' });
+  harness.pendingCloud.resolve(cloudRow(cloud));
+  assert.equal((await pending).status, 'conflict-preserved');
+  assert.equal(harness.calls.confirm, 1);
+  assert.equal(harness.calls.uploads.length, 0);
+  assert.equal(harness.raw(), JSON.stringify(local));
+  assertNoSaveApplied(harness);
+});
+
+test('a Libre preset alone does not block restoration of a completed format from the cloud', async () => {
+  const harness = createHarness({ ...emptySave(), portalCollection: { customBattlePreset: { mode: 'RPG' } } });
+  const cloud = { ...emptySave(), activityProgress: { customBattleFormats: ['Fighter'] } };
+  const pending = harness.reconcileCloudSave({ access_token: 'test-only' });
+  harness.pendingCloud.resolve(cloudRow(cloud));
+  assert.equal((await pending).status, 'loaded-cloud');
+  assert.equal(harness.calls.confirm, 0);
+  assert.deepEqual(harness.state.setActivityProgress, cloud.activityProgress);
 });
 
 test('automatic cloud restoration succeeds with an unchanged baseline and never rebases', async () => {

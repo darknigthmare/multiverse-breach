@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "mousse_noeud",
+  "heroId": "mousse_noeud",
+  "characterName": "Mousse-Nœud",
+  "incarnation": "Viridienne Ultime — Mousse-Nœud, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+      "sha256": "eb6e4bcc186568d48f75349414916daec8d26a808badca4f8d837085a8cebf9e",
+      "bytes": 1113075,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Petit automate trapu à tête ronde surdimensionnée, jambes courtes et cylindre saillant à l’épaule."
+    ],
+    "anatomy": [
+      "Deux bras en branches articulées se prolongent en rameaux, deux jambes mécaniques à genoux ronds."
+    ],
+    "costume": [
+      "Plaques de céramique sombre couvertes de mousse sur la tête, les épaules et la taille."
+    ],
+    "equipment": [
+      "Lance-graines cylindrique bordé de bois à l’épaule et doigts en brindilles repliables."
+    ],
+    "palette": [
+      "Anthracite, vert mousse, brun bois et jaune citron lumineux."
+    ],
+    "face": [
+      "Disque facial sombre avec trois lumières rondes en triangle, une en haut et deux en bas."
+    ],
+    "distinguishingMarks": [
+      "Deux petites pousses dépassent du sommet moussu et trois nœuds brillent dans le disque facial."
+    ],
+    "forbiddenMixes": [
+      "Conserver les trois nœuds et les membres végétaux. Éviter les yeux humains et la cape rouge de Cael."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "La mousse couvre une partie des articulations mécaniques et leur structure interne reste inconnue."
+  ],
+  "sourceRefs": [
+    "DLC/ViridienneUltime/data/ocDlcPacks.js",
+    "DLC/ViridienneUltime/assets.json",
+    "/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "DLC/ViridienneUltime/assets/sprites/generated/heroes/viridienne-ultime/mousse-noeud.png",
+    "reason": "L’identifiant de la fiche du DLC correspond à la planche sélectionnée en jeu. Les octets du PNG de l’extension et de son chemin public sont identiques."
+  }
+}

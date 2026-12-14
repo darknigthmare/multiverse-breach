@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "stage_light_mj",
+  "heroId": "stage_light_mj",
+  "characterName": "Stage Light Tech",
+  "incarnation": "Michael Jackson — Stage Light Tech, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/michael-jackson/stage-light-mj.png",
+      "sha256": "a56007e7cb44d83e9204e43c6b05c0c7e83f27295211a6c282b503f40ec4f12d",
+      "bytes": 716940,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Silhouette élancée en veste courte et pantalon droit, bras relâchés au repos."
+    ],
+    "anatomy": [
+      "Proportions humaines, deux bras et deux jambes, chevilles contrastées."
+    ],
+    "costume": [
+      "Deux larges bandes dorées croisées sur le torse, ceinture assortie, bande latérale du pantalon et souliers noirs."
+    ],
+    "equipment": [
+      "Un seul gant argenté brillant remonte sur l’avant-bras. La planche ne montre aucune console de régie."
+    ],
+    "palette": [
+      "Noir, or et argent, chaussettes blanches entre pantalon et chaussures."
+    ],
+    "face": [
+      "Chevelure sombre ondulée ramenée en arrière, quelques mèches vers le visage."
+    ],
+    "distinguishingMarks": [
+      "Croisillon doré sur fond noir et gant unique brillant."
+    ],
+    "forbiddenMixes": [
+      "Conserver le rôle de technicien de scène du catalogue. Ne pas substituer les fiches mj_performer ou rhythm_guard_mj."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "Tenue scénique de l’allié fictif du jeu. Le rôle de régie vient du catalogue. La planche ne prouve aucune ressemblance avec une personne réelle. Écarter les têtes tronquées du dernier rang."
+  ],
+  "sourceRefs": [
+    "DLC/MichaelJackson/data/expandedUniverses.js",
+    "DLC/MichaelJackson/assets.json",
+    "src/game/combat/completion/capabilitiesLot1.js",
+    "/sprites/generated/heroes/michael-jackson/stage-light-mj.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "DLC/MichaelJackson/assets/sprites/generated/heroes/michael-jackson/stage-light-mj.png",
+    "reason": "L’identifiant de la fiche du DLC correspond à la planche sélectionnée en jeu. Les octets du PNG de l’extension et de son chemin public sont identiques."
+  }
+}

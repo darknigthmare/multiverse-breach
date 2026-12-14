@@ -9,7 +9,8 @@ register('./sourceSceneTestLoader.mjs', import.meta.url);
 const { HEROES_DB } = await import('../src/game/heroes.js');
 const { CG_CATALOG } = await import('../src/game/cg/cgCatalog.js');
 const { buildCgRosterProductionMetadataPlan, serializeCgRosterProductionPlan, buildCgRosterProductionReport } = await import('./buildCgRosterProductionPlan.mjs');
-const { loadCgPublishedDeliveryMetadata, CG_PUBLISHED_DELIVERY_METADATA_PINS, CG_GITHUB_2333_DELIVERY_METADATA_PINS } = await import('./cgPublishedDeliveryMetadata.mjs');
+const { loadCgPublishedDeliveryMetadata, CG_PUBLISHED_DELIVERY_METADATA_PINS,
+  CG_GITHUB_2333_DELIVERY_METADATA_PINS, CG_GITHUB_4BB_DELIVERY_METADATA_PINS } = await import('./cgPublishedDeliveryMetadata.mjs');
 const { validateCgRosterProductionSnapshot, CG_LOCAL_CANDIDATE_AMENDMENT_SHA256, CG_CURRENT_DESCRIPTOR_AMENDMENT_SHA256,
   CG_SOURCE_METADATA_AMENDMENT_SHA256 } = await import('./cgRosterPlanSnapshot.mjs');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -37,28 +38,47 @@ async function withoutDeliveryImages(run) {
   }
 }
 
-test('metadata-only reconstruction validates the 1779 current deliveries under a complete publication pin', async () => {
+test('metadata-only reconstruction validates the 1805 current deliveries under a complete publication pin', async () => {
   const envelope = await withoutDeliveryImages(result);
   assert.equal(envelope.validationScope, 'metadata-only');
   assert.equal(envelope.physicalMediaChecked, false);
   assert.deepEqual(envelope.deliveryMetadataPins, CG_PUBLISHED_DELIVERY_METADATA_PINS);
   const planFile = 'docs/cg/roster-production-2026-10-18.json';
   assert.equal(CG_GITHUB_2333_DELIVERY_METADATA_PINS[planFile], 'ce0e0a87c4308f39207b550721b94a1c6cd117775be853ba93f2336863b6132e');
+  assert.equal(CG_GITHUB_4BB_DELIVERY_METADATA_PINS[planFile], 'a352390f77b72e35c8238bf265a88739bebeaa6edefeb6d4ff61bb7d1309a7ed');
   assert.equal(CG_PUBLISHED_DELIVERY_METADATA_PINS[planFile], hash(read(planFile)));
-  assert.equal(envelope.plan.summary.generated, 1779);
-  assert.equal(envelope.plan.entries.length, 3584);
+  assert.equal(envelope.plan.summary.generated, 1805);
+  assert.equal(envelope.plan.entries.length, 3609);
   assert.equal(envelope.plan.subjects.length, 1912);
   metadata.assertDeliveredEntries(envelope.plan);
 });
 
-test('metadata validates both historical cohorts and preserves all source, availability and Revan receipts', async () => {
+test('a genuine 4bb931b66 registry cannot be combined with the later production plan', () => {
+  const registry = 'src/game/cg/cgRosterArtwork.generated.json';
+  const current = JSON.parse(read(registry));
+  const prior = Buffer.from(JSON.stringify({ ...current, entries: current.entries.slice(0, 1696) }, null, 2) + '\n');
+  assert.equal(hash(prior), CG_GITHUB_4BB_DELIVERY_METADATA_PINS[registry]);
+  const original = fs.readFileSync;
+  fs.readFileSync = (filename, ...args) => String(filename).replaceAll('\\', '/').endsWith(registry)
+    ? prior : original(filename, ...args);
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => loadCgPublishedDeliveryMetadata(ROOT), /metadata changed: src\/game\/cg\/cgRosterArtwork/);
+  } finally {
+    fs.readFileSync = original;
+    syncBuiltinESMExports();
+  }
+});
+
+test('metadata validates all three historical cohorts and preserves all source, availability and Revan receipts', async () => {
   const { plan } = await result();
   const proof = await withoutDeliveryImages(() => validate(plan));
   assert.equal(proof.mode, 'current-cg-publication');
   assert.equal(proof.validationScope, 'metadata-only');
-  assert.deepEqual(proof.historicalDeliveries, { '2333c2c0c5': 1436, f22f97912: 1766 });
-  assert.equal(proof.currentDeliveries, 1779);
-  assert.equal(proof.sourceReceipts, 1806);
+  assert.deepEqual(proof.historicalDeliveries, { '2333c2c0c5': 1436, f22f97912: 1766, '4bb931b66': 1779 });
+  assert.equal(proof.currentDeliveries, 1805);
+  assert.deepEqual(proof.wave14, { references: 8, costumeReferences: 1, pendingBriefs: 147, seriesAdditions: 26 });
+  assert.equal(proof.sourceReceipts, 1834);
   assert.equal(proof.candidateSubjects, 604);
   assert.equal(proof.descriptorFields, 211);
   assert.equal(proof.amendmentSha256, CG_SOURCE_METADATA_AMENDMENT_SHA256);

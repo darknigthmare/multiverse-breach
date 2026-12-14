@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "stage_light_mj",
+  "characterName": "Stage Light Tech",
+  "universeKey": "michael-jackson",
+  "characterKey": "stage-light-mj",
+  "incarnation": "Michael Jackson — Stage Light Tech, canon original du projet (2026)",
+  "referenceEvidence": "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json",
+  "sourceEvidenceSha256": "614388a51b54ab4917a2a173f66ada250e37e2d54cd91f2ce998ef1fd7f1135f",
+  "sourcePath": "/sprites/generated/heroes/michael-jackson/stage-light-mj.png",
+  "sourceSha256": "a56007e7cb44d83e9204e43c6b05c0c7e83f27295211a6c282b503f40ec4f12d",
+  "manifestContext": {
+    "path": "DLC/MichaelJackson/data/expandedUniverses.js",
+    "sha256": "0f8765a3d3d9c4523aa7cfc5ba2d5c1a352ed71348e749519f1cd4f550294aab",
+    "universeKey": "michael_jackson",
+    "loreRole": "Stage Light Tech assure l’éclairage scénique du pack",
+    "stage": "King of Pop Rhythm Rift",
+    "abilitySource": "src/game/combat/abilities/abilitiesLot1.js",
+    "abilitySourceSha256": "4064fd3ae9f11169109958a51372ec8424807326e3929bf366632b7dd00119de",
+    "existingDecor": {
+      "id": "cg:michael-jackson:stage-light-mj:decorSolo:openai-v1",
+      "referenceReviewFile": "docs/cg/reviews/music-domains-2026-11-20/visual-review.json"
+    }
+  },
+  "constraints": [
+    "Reprendre le technicien fictif du jeu en pied d’après la première rangée de sa planche. Cheveux sombres ondulés ramenés en arrière, veste noire à larges galons dorés croisés, ceinture dorée, pantalon à bande latérale et souliers noirs sur chaussettes blanches. Exclure les poses tronquées du dernier rang.",
+    "Un seul gant argenté monte sur l’avant-bras. Les repères lumineux indiquent le prochain pas et protègent le passage vers la coulisse. La console appartient au décor de régie. Garder les faisceaux inoffensifs et les commandes sans texte.",
+    "L’atelier des projecteurs de CG03 est déjà livré. Ses passerelles de laiton, ses câbles et ses lumières ambre et mauves guident la palette des autres lieux. Imaginer des espaces du théâtre du jeu sans reprendre une scène de concert, un clip, une personnalité réelle ni un second personnage. CG13 propose une régisseuse avec la même tenue.",
+    "Illustrations verticales 3:4 en pixel art, une seule silhouette entière dans les scènes habitées. Préserver les marges autour des accessoires. Tenues opaques, tous publics, sans romance, violence graphique, inscription lisible ni logo. Les lieux proposés interprètent le monde du jeu et les scènes CG12 à CG15 restent hypothétiques."
+  ],
+  "canonicalFidelityApproved": false,
+  "generatedImageCount": 0,
+  "slots": [
+    {
+      "slot": "CG01",
+      "slotNumber": 1,
+      "type": "characterSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le régisseur des premiers pas",
+      "poseBrief": "Le technicien de trois quarts relève son avant-bras argenté à hauteur de poitrine. Sa main nue repose près de la ceinture, les pieds parallèles sur un trait de lumière.",
+      "backgroundBrief": "Au débouché d’une coulisse du théâtre de Rhythm Rift, un rideau graphite entrouvert laisse voir un rond de parquet ambré. Les câbles remontent derrière une frise de laiton.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG02",
+      "slotNumber": 2,
+      "type": "weaponSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le gant de repérage",
+      "poseBrief": "Présenter le gant argenté seul, complet du bout des doigts au bord de la manchette. Posé en diagonale sur du velours, le pouce dégagé, il capte quelques éclats blancs. Aucune main ni source lumineuse intégrée.",
+      "backgroundBrief": "Un tiroir de la loge technique s’ouvre sous une petite applique mauve. Son rebord de cuivre sépare le velours sombre des casiers de rangement.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG04",
+      "slotNumber": 4,
+      "type": "coherentScene",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le prochain pas",
+      "poseBrief": "Une main nue fait glisser un curseur de la console. La main gantée marque le temps au-dessus du pupitre tandis que le technicien suit du regard le carré éclairé sur le plateau vide.",
+      "backgroundBrief": "Depuis une cabine vitrée en fond de salle, la pente des fauteuils sombres conduit à trois marques au sol. Une seule prend la lumière à la fois.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG05",
+      "slotNumber": 5,
+      "type": "actionScene",
+      "family": "Nexus",
+      "canonStatus": "nexus-variant",
+      "themeBrief": "Un chemin vers la coulisse",
+      "poseBrief": "Adaptation Nexus du guidage scénique. Le technicien pivote sur un pied et déploie la main gantée vers la sortie. Des projecteurs suspendus balisent le passage devant lui, sans toucher de personnage.",
+      "backgroundBrief": "Une faille déplace les planches entre le théâtre et les dalles de la Cité-Mosaïque. Des rectangles ambre indiquent les appuis stables au milieu des reflets cyan.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG06",
+      "slotNumber": 6,
+      "type": "introPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Ouverture de la régie",
+      "poseBrief": "Le technicien pousse une porte capitonnée de l’épaule. Un pied sur le seuil, il lève la main nue pour s’abriter de la clarté soudaine, le gant argenté près du flanc.",
+      "backgroundBrief": "L’escalier étroit des cintres débouche sur une terrasse de service. Une fenêtre ronde projette un disque violet au milieu des montants de fer.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG07",
+      "slotNumber": 7,
+      "type": "victoryPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le dernier rappel",
+      "poseBrief": "Les bras d’abord ouverts pour conduire le fondu, le technicien en rabat un vers le cœur et salue avec un sourire. Un reflet court encore le long du galon de sa manche.",
+      "backgroundBrief": "Au bord du balcon supérieur, les trois étages de loges s’éteignent dans l’ordre. Seule une ligne de lampes dorées dessine la rampe de scène.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG08",
+      "slotNumber": 8,
+      "type": "defeatPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le repère manqué",
+      "poseBrief": "Accroupi derrière la console, le technicien vient de retirer sa main des commandes. Il regarde le rectangle éteint à ses pieds et laisse retomber son avant-bras sur le genou.",
+      "backgroundBrief": "Dans la régie latérale, la vitre renvoie le reflet d’un unique témoin orange. Les rideaux fermés effacent le relief de la scène.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG09",
+      "slotNumber": 9,
+      "type": "beachFamily",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Une poursuite de soleil",
+      "poseBrief": "En surchemise noire à galons croisés et pantalon léger, le technicien se penche sous un parasol. Il déplace un cadre ajouré pour faire courir une étoile d’ombre sur le sable.",
+      "backgroundBrief": "Une plage voisine du théâtre de plein air descend vers des cabines rayées. La mer claire renvoie des reflets mobiles sur la toile de l’auvent.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG10",
+      "slotNumber": 10,
+      "type": "maidService",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Le service de l’entracte",
+      "poseBrief": "Un tablier à poches couvre le bas du costume. Le technicien longe les fauteuils, un plateau calé sur la paume nue, la main gantée écartant doucement une tenture.",
+      "backgroundBrief": "Dans le foyer du théâtre, des verres de limonade colorent le comptoir de petits cercles jaunes. Une double porte ouvre sur un palier bleu nuit.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG11",
+      "slotNumber": 11,
+      "type": "goofy",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Le projecteur a choisi le balai",
+      "poseBrief": "Le technicien se fige en plein salut, un sourcil levé. Son bras resté en l’air désigne malgré lui un balai parfaitement centré dans la lumière, tandis que ses souliers sont dans l’ombre.",
+      "backgroundBrief": "La réserve des accessoires sert de salle de répétition. Une lune de carton et trois nuages à roulettes encadrent le petit rond doré.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG12",
+      "slotNumber": 12,
+      "type": "alignmentSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "Et si le régisseur gardait toute la lumière ?",
+      "poseBrief": "Debout de dos, tête tournée vers la salle, le technicien ferme les curseurs des sorties et conserve le seul faisceau pointé sur son propre gant. Son sourire disparaît.",
+      "backgroundBrief": "Un pupitre circulaire domine les passerelles du théâtre. Les seuils restent sombres autour d’une seule colonne de lumière blanche.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG13",
+      "slotNumber": 13,
+      "type": "genderSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "La régisseuse de Rhythm Rift",
+      "poseBrief": "Variante féminine du même personnage. La régisseuse se présente de profil, un pied en retrait et la main nue à la ceinture. Conserver les cheveux ondulés attachés, le costume noir à galons croisés et le gant unique.",
+      "backgroundBrief": "La salle de mise au point est tapissée de panneaux de feutre gris. Deux fenêtres hautes soulignent la silhouette et le bord doré du pantalon.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG14",
+      "slotNumber": 14,
+      "type": "zombieVersion",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "La lumière après la fermeture",
+      "poseBrief": "Dans cette hypothèse de revenant, le technicien fixe un point vide devant lui. Il refait mécaniquement un geste de départ, les coudes raides et le buste penché, sans lésion visible.",
+      "backgroundBrief": "Des veilleuses mauves s’allument successivement dans le couloir des loges désertes. Le reflet du gant traîne sur les portes vernies.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG15",
+      "slotNumber": 15,
+      "type": "firstStep",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "La première conduite lumière",
+      "poseBrief": "Pour ses débuts imaginés au théâtre, le technicien s’assied au bord d’un tabouret, les deux chaussures bien à plat. Il approche avec précaution son index nu du premier curseur, la main gantée sur la cuisse.",
+      "backgroundBrief": "Une régie de répétition en bois surplombe une petite scène nue. Une ampoule d’essai suspendue éclaire les marques de craie au sol.",
+      "sourceRefs": [
+        "docs/cg/stage-light-mj-reference-evidence-wave14-2026-12-14.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    }
+  ]
+}

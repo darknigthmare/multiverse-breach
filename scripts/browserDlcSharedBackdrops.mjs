@@ -45,6 +45,7 @@ try {
   assert.deepEqual(state.installation.installedPackIds, plan.selection.packIds);
   assert.equal(state.optional.length, name === 'consumers' ? 14 : 0);
   for (const src of [...new Set(['/backgrounds/halo-tactics-openai.png', '/backgrounds/stargate-rpg-openai.png',
+    '/images/campaign-oc/chapter-01-atrium-v1.png',
     ...state.optional, ...state.cases.map(entry => entry.src).filter(Boolean)])]) {
     assert.ok(assets.has(src), 'actual renderer requests a delivered asset: ' + src);
     report.decoded.push(await page.evaluate(src => window.__sharedDlcBackdrops.decode(src), src));

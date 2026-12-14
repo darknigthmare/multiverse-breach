@@ -4,17 +4,17 @@
   "sharedDependencyCoverage": "Explicit static references, common UI literals and directory affiliations only; dynamic UI and common engine dependencies are not exhaustively inferred.",
   "distribution": {
     "dlcManifests": 505,
-    "trackedPublicPaths": 20579,
-    "assignedToDlc": 12923,
-    "unclaimedByDlc": 7656,
+    "trackedPublicPaths": 20710,
+    "assignedToDlc": 12927,
+    "unclaimedByDlc": 7783,
     "unclaimedReasons": {
-      "base-game": 682,
+      "base-game": 684,
       "global-final-boss-directory-not-the-matrix-dlc": 1,
       "historical-bucket-guitar-echo-identity-not-buckethead": 9,
       "historical-directory-without-current-universe-alias": 42,
-      "multiple-universe-references": 16,
-      "original-campaign": 2887,
-      "shared-or-unclassified": 4018,
+      "multiple-universe-references": 15,
+      "original-campaign": 3001,
+      "shared-or-unclassified": 4030,
       "unregistered-runtime-key": 1
     }
   },
@@ -261,6 +261,7 @@
       "reason": "base-game",
       "basis": [
         "src/components/IntroSequence.jsx#common-ui",
+        "src/components/NexusTitle.jsx#common-ui",
         "src/components/PortalScreen.jsx#common-ui"
       ],
       "referencedBy": [
@@ -323,19 +324,6 @@
       "referencedBy": [
         "Dungeon Meshi",
         "Rosario + Vampire"
-      ]
-    },
-    {
-      "publicPath": "/backgrounds/stargate-rpg-openai.png",
-      "sourcePath": "public/backgrounds/stargate-rpg-openai.png",
-      "reason": "multiple-universe-references",
-      "basis": [
-        "DLC/Stargate/data/renderer.js",
-        "src/components/IntroSequence.jsx#common-ui"
-      ],
-      "referencedBy": [
-        "Nexus de Convergence",
-        "Stargate"
       ]
     },
     {
@@ -5795,6 +5783,72 @@
       ]
     },
     {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/alignment-swap-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/beach-family-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
       "publicPath": "/cg/ilyr-concordat/ixo-9/character-solo-wave11-2026-10-26-thumb.webp",
       "sourcePath": "public/cg/ilyr-concordat/ixo-9/character-solo-wave11-2026-10-26-thumb.webp",
       "reason": "original-campaign",
@@ -5894,6 +5948,138 @@
       ]
     },
     {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/defeat-pose-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/first-step-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/goofy-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/iconic-outfit-swap-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
       "publicPath": "/cg/ilyr-concordat/ixo-9/intro-pose-wave11-2026-10-26-thumb.webp",
       "sourcePath": "public/cg/ilyr-concordat/ixo-9/intro-pose-wave11-2026-10-26-thumb.webp",
       "reason": "original-campaign",
@@ -5918,6 +6104,39 @@
     {
       "publicPath": "/cg/ilyr-concordat/ixo-9/intro-pose-wave11-2026-10-26.webp",
       "sourcePath": "public/cg/ilyr-concordat/ixo-9/intro-pose-wave11-2026-10-26.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/maid-service-continuation-2026-12-14.webp",
       "reason": "original-campaign",
       "basis": [
         "exact-universe-directory:ilyr-concordat"
@@ -5984,6 +6203,534 @@
     {
       "publicPath": "/cg/ilyr-concordat/ixo-9/victory-pose-wave11-2026-10-26.webp",
       "sourcePath": "public/cg/ilyr-concordat/ixo-9/victory-pose-wave11-2026-10-26.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/ixo-9/zombie-version-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14.png",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:ilyr-concordat"
+      ],
+      "referencedBy": [
+        "Ilyr Concordat"
+      ]
+    },
+    {
+      "publicPath": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14.webp",
       "reason": "original-campaign",
       "basis": [
         "exact-universe-directory:ilyr-concordat"
@@ -32087,6 +32834,501 @@
     {
       "publicPath": "/cg/valedor-the-shattered-crown/aelwen-starbough/zombie-version-wave7-2026-10-23.webp",
       "sourcePath": "public/cg/valedor-the-shattered-crown/aelwen-starbough/zombie-version-wave7-2026-10-23.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/action-scene-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/character-solo-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/coherent-scene-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/decor-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/signature-weapon-continuation-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14-thumb.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14-thumb.webp",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14.png",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14.png",
+      "reason": "original-campaign",
+      "basis": [
+        "exact-universe-directory:valedor-the-shattered-crown"
+      ],
+      "referencedBy": [
+        "Valedor: The Shattered Crown"
+      ]
+    },
+    {
+      "publicPath": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14.webp",
+      "sourcePath": "public/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14.webp",
       "reason": "original-campaign",
       "basis": [
         "exact-universe-directory:valedor-the-shattered-crown"
@@ -59874,6 +61116,88 @@
     {
       "publicPath": "/visuals/cosmetics/openai/victory-poses-atlas-v1.png",
       "sourcePath": "public/visuals/cosmetics/openai/victory-poses-atlas-v1.png",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/bastion-convergence-sprite.webp",
+      "sourcePath": "public/visuals/nexus/bastion-convergence-sprite.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/bastion-convergence.webp",
+      "sourcePath": "public/visuals/nexus/bastion-convergence.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mirelle-nocturne-sprite.webp",
+      "sourcePath": "public/visuals/nexus/mirelle-nocturne-sprite.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mirelle-nocturne.webp",
+      "sourcePath": "public/visuals/nexus/mirelle-nocturne.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-city.webp",
+      "sourcePath": "public/visuals/nexus/mode-city.webp",
+      "reason": "base-game",
+      "basis": [
+        "src/components/TraceJournal.jsx#common-ui"
+      ],
+      "referencedBy": [
+        "Nexus de Convergence"
+      ]
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-custom.webp",
+      "sourcePath": "public/visuals/nexus/mode-custom.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-fighter.webp",
+      "sourcePath": "public/visuals/nexus/mode-fighter.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-fps.webp",
+      "sourcePath": "public/visuals/nexus/mode-fps.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-kart.webp",
+      "sourcePath": "public/visuals/nexus/mode-kart.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-rpg.webp",
+      "sourcePath": "public/visuals/nexus/mode-rpg.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-smash.webp",
+      "sourcePath": "public/visuals/nexus/mode-smash.webp",
+      "reason": "base-game",
+      "basis": [
+        "src/components/TraceJournal.jsx#common-ui"
+      ],
+      "referencedBy": [
+        "Nexus de Convergence"
+      ]
+    },
+    {
+      "publicPath": "/visuals/nexus/mode-tactics.webp",
+      "sourcePath": "public/visuals/nexus/mode-tactics.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/seraphine-expedition-sprite.webp",
+      "sourcePath": "public/visuals/nexus/seraphine-expedition-sprite.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/seraphine-expedition.webp",
+      "sourcePath": "public/visuals/nexus/seraphine-expedition.webp",
       "reason": "shared-or-unclassified"
     }
   ]

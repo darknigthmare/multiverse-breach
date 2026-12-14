@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, relative, resolve, sep } from 'node:path';
 import { DISPLAY_PREFERENCES_KEY } from '../src/game/displayPreferences.js';
 import { AUDIO_PREFERENCES_KEY } from '../src/game/audioPreferences.js';
+import { customBattleHistory, recordCustomBattleResult } from '../src/game/customBattleHistory.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 const fixture = resolve(process.env.PLAYWRIGHT_FIXTURE_DIR || '.tmp/custom-battle-lobby');
@@ -169,6 +170,7 @@ try {
       await field('STAGE').selectOption('qa-archive');
       await expectPreset(page, { stageArchiveId: 'qa-archive' });
       record.handoffs = [];
+      let progress = {};
       const expectedSettings = { stageArchiveId: 'qa-archive' };
       for (const [mode, index] of [['Tactics', 1], ['Smash', 2], ['Fighter', 3], ['RPG', 0]]) {
         await tabs.nth(0).click(); await root.locator('.custom-mode-options button').nth(index).click();
@@ -246,9 +248,20 @@ try {
         await page.getByRole('button', { name: 'Return to preparation', exact: true }).click();
         await root.waitFor(); await focused(root.locator('.custom-lobby-actions button').last());
         assert.deepEqual(await presetOf(page), prepared, 'return preserves the complete preparation');
+        const abandoned = await page.evaluate(() => window.__customLobbyQA.reports.at(-1));
+        assert.equal(abandoned.reason, 'abandoned');
+        assert.equal(recordCustomBattleResult(progress, abandoned), progress);
+        await launch.click();
+        await page.getByRole('button', { name: 'Simulate match completion', exact: true }).click();
+        await root.waitFor();
+        const completed = await page.evaluate(() => window.__customLobbyQA.reports.at(-1));
+        progress = recordCustomBattleResult(progress, completed);
+        assert.equal(customBattleHistory(progress).done, record.handoffs.length);
+        assert.ok(progress.customBattleFormats.includes(mode));
       }
-      assert.equal(await page.evaluate(() => window.__customLobbyQA.starts), 4);
-      assert.equal(await page.evaluate(() => window.__customLobbyQA.reports.length), 4);
+      assert.equal(await page.evaluate(() => window.__customLobbyQA.starts), 8);
+      assert.equal(await page.evaluate(() => window.__customLobbyQA.reports.length), 8);
+      record.simulatedHistory = customBattleHistory(progress);
       record.rulesLayout = await inspectLayout(root, viewport);
       await panel.scrollIntoViewIfNeeded();
       await page.screenshot({ path: resolve(evidence, `${name}-rules.png`) });

@@ -4,6 +4,14 @@
   "classificationScope": "Organizational affiliation from directory names and explicit source references; not proof of exclusive usage or artwork validity.",
   "assets": [
     {
+      "publicPath": "/backgrounds/stargate-rpg-openai.png",
+      "sourcePath": "public/backgrounds/stargate-rpg-openai.png",
+      "classificationConfidence": "high",
+      "basis": [
+        "DLC/Stargate/data/renderer.js"
+      ]
+    },
+    {
       "publicPath": "/boosters/stargate.webp",
       "sourcePath": "DLC/Stargate/assets/boosters/stargate.webp",
       "classificationConfidence": "high",
@@ -917,7 +925,5 @@
       ]
     }
   ],
-  "sharedDependencies": [
-    "/backgrounds/stargate-rpg-openai.png"
-  ]
+  "sharedDependencies": []
 }

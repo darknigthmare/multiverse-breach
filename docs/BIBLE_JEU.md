@@ -184,3 +184,22 @@ Cette mise à jour s’appuie sur la branche locale de développement. Les réf�
 - **Illustrations** — La [bible spécialisée](cg/README.md) recense 1 779 cases disponibles sur 28 672 applicables, soit 6,205 %. Le [bilan par thème](cg/BILAN_2026-12-14.md) sépare les versions archivées.
 
 Les prochains bilans indiqueront pour chaque mesure la date, l’objet compté, le numérateur, le dénominateur et le pourcentage. Distinguer les tests en simulation, les parcours en navigateur, les fichiers contrôlés et l’approbation artistique. La progression personnelle du Journal dépend de la sauvegarde et des contenus visibles.
+
+## 17. Objectifs du Journal et séries originales · 14 décembre 2026
+
+Depuis le titre, ouvrir **Journal de la Trace → Modes**. Chaque carte indique la progression de la sauvegarde sur les contenus visibles et mène au mode correspondant. Réactiver des univers ou recruter des héros peut ajouter des objectifs en Kart et des panoramas dans la Cité.
+
+| Mode | Mesure et condition de progression |
+|---|---|
+| RPG, Tactique, Mêlée | Terminer les missions de campagne du format. La campagne complète en compte quatre par format. |
+| Combat | Le taux de victoire évolue après chaque duel décidé. Le meilleur enchaînement est affiché séparément. |
+| Extinction | Remporter Extraction, Dernier Signal, Infestation et Chasse au Champion. Le panneau de préparation indique les victoires enregistrées. |
+| Kart | Réussir l’objectif de chaque circuit disponible en course à quatre. Le garage indique les pourcentages du Nexus, des mondes originaux, des adaptations et des pistes d’essai. Chaque famille peut être filtrée pour retrouver ses objectifs restants. Les temps du contre-la-montre restent séparés. |
+| Cité-Mosaïque | Découvrir les panoramas des quartiers accessibles. Les dossiers d’enquête restent dans l’onglet Cité. |
+| Libre | Aller au bout d’une partie en RPG, Tactique, Mêlée et Combat. Victoire et défaite comptent. Un abandon laisse le compteur inchangé. |
+
+Les anciennes sauvegardes conservent leur progression. Une victoire en Extinction nécessite un identifiant de partie et une variante identifiable. Un ancien préréglage Libre ne suffit pas à prouver un résultat. En l’absence d’historique, le Journal affiche un tiret.
+
+**Illustrations et création originale.** Brokk Embervein, Korr Venn et l’avatar musical du DLC atteignent 15/15. Le [bilan actualisé](cg/BILAN_FINALE_2026-12-14.md) compte 1 110 illustrations originales sur 1 257 (88,31 %) et 1 805 illustrations sur 28 672 dans le catalogue (6,30 %). Les 84 identités originales ont une référence contrôlée. Les 147 scènes originales restantes ont une fiche de mise en scène et attendent leur illustration. Les [revues](cg/reviews/README-finale-2026-12-14.md) signalent les écarts avec les intentions. La fidélité artistique reste à valider.
+
+Les contrôles du Journal utilisent des profils locaux temporaires. Les captures à 100 % servent à vérifier les seuils de l’interface. La couverture du catalogue, les résultats de test et les statistiques du joueur sont des mesures distinctes.

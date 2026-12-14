@@ -14,7 +14,7 @@ test('the actual application renders its title with inaccessible browser persist
   assert.match(html, /role="alert"/);
   assert.match(html, /Sauvegarde locale impossible/);
   assert.match(html, /Exporter cette Trace/);
-  assert.match(html, /NEXUS|MULTIVERSE|MULTIVERSELLE/);
+  assert.match(html, /<h1 aria-label="Brèche multiverselle" lang="fr">/);
 });
 
 for (const lang of ['fr', 'en']) {

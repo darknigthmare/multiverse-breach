@@ -19,7 +19,7 @@ def journal(browser, config, w, h):
                   districtId:'universe-nexus-de-convergence',completedStepIds:[]}}
           }},
           completedStages:[8801,8802,8803,8804],
-          unlockedHeroes:['player_anchor','arca_mirelle','arca_bastion','ixo_9','brokk_embervein'],
+          unlockedHeroes:['player_anchor','arca_mirelle','arca_bastion','ixo_9','brokk_embervein','korr_venn','mj_performer'],
           activeTeam:['player_anchor','arca_mirelle'],hiddenUniverses:[]
         }));
     }""")
@@ -64,9 +64,10 @@ def journal(browser, config, w, h):
     print(w, gallery.locator('header').inner_text()[:200],flush=True)
     gallery.locator('.cg-gallery__filter-drawer summary').click()
     search = gallery.locator('input[type=search]')
-    for query, hero, expected in [('Ixo', 'ixo_9', 15), ('Brokk', 'brokk_embervein', 5)]:
+    for query, hero in [('Ixo', 'ixo_9'), ('Brokk', 'brokk_embervein'),
+                        ('Korr', 'korr_venn'), ('King of Pop', 'mj_performer')]:
         search.fill(query)
-        count = 0
+        images = set()
         for tab in gallery.locator('button[role=tab]').all():
             tab.click()
             cards = gallery.locator(f'[data-cg-character="{hero}"][data-cg-unlocked="true"]')
@@ -74,12 +75,17 @@ def journal(browser, config, w, h):
                 awaitable = card.locator('img').first
                 awaitable.scroll_into_view_if_needed()
                 awaitable.evaluate('e=>e.decode()')
-                count += 1
+                card.locator('.cg-gallery-card__open').click()
+                expect(card.locator('.cg-gallery-card__open')).to_have_attribute('aria-pressed', 'true')
+                preview = gallery.locator('.cg-gallery__stage-open img')
+                path, width, height = preview.evaluate('async e=>{await e.decode();return [e.src,e.naturalWidth,e.naturalHeight]}')
+                assert (width, height) == (1536, 2048), path
+                images.add(path)
             if w > 1000 and cards.count():
                 cards.first.locator('button').first.click()
                 capture(f'{hero}-{tab.get_attribute("id")}')
-        print(w, hero, count, 'decoded',flush=True)
-        assert count == expected, (query, count, expected)
+        print(w, hero, len(images), 'decoded', flush=True)
+        assert len(images) == 15, (query, len(images))
     page.reload(wait_until='domcontentloaded')
     progress.click()
     panel.locator('.trace-story button').click()

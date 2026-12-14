@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "cael_rhizome",
+  "heroId": "cael_rhizome",
+  "characterName": "Cael Rhizome",
+  "incarnation": "Viridienne Ultime — Cael Rhizome, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+      "sha256": "602e3eabd4be816a0e1af51d9942972c2b70aeaed7613ac4521e05cd23636ffd",
+      "bytes": 1013355,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Rôdeur élancé, tête couronnée de ramifications et large cape de feuilles rouges pointues."
+    ],
+    "anatomy": [
+      "Deux jambes et deux bras asymétriques. Un seul avant-bras se déploie en racines lumineuses."
+    ],
+    "costume": [
+      "Armure d’écorce et de corail, col rouge, épaule hérissée, ceinture à capsules rondes et cape feuillue."
+    ],
+    "equipment": [
+      "Lame-greffe recourbée à bord irrégulier dans la main opposée au bras de racines."
+    ],
+    "palette": [
+      "Rouge braise sur vert sombre et brun, saillies corail, racines jaune pâle."
+    ],
+    "face": [
+      "Visage sombre sous un relief d’écorce ramifié, petit reflet bleu à hauteur de l’œil."
+    ],
+    "distinguishingMarks": [
+      "Le dos montre plusieurs couches de feuilles rouges effilées et superposées."
+    ],
+    "forbiddenMixes": [
+      "Conserver un seul bras lumineux et une seule lame. Ne pas transférer les trois points lumineux de Mousse-Nœud."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "Le visage dans l’ombre et la jonction des greffes ne permettent pas de déduire des traits humains cachés."
+  ],
+  "sourceRefs": [
+    "DLC/ViridienneUltime/data/ocDlcPacks.js",
+    "DLC/ViridienneUltime/assets.json",
+    "/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "DLC/ViridienneUltime/assets/sprites/generated/heroes/viridienne-ultime/cael-rhizome.png",
+    "reason": "L’identifiant de la fiche du DLC correspond à la planche sélectionnée en jeu. Les octets du PNG de l’extension et de son chemin public sont identiques."
+  }
+}

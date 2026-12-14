@@ -243,13 +243,13 @@ async function scenario(viewport) {
   const screenshot = (label, width = viewport.width) => page.screenshot({ path: join(output, width + 'px-' + label + '.png'), fullPage: true });
   try {
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-    const continueButton = page.getByRole('button', { name: 'CONTINUE', exact: true });
+    const continueButton = page.getByRole('button', { name: /^Continue$/i });
     await continueButton.waitFor({ state: 'visible' });
     assertPreserved(await savedTrace(page));
     await assertResponsive(page, 'title', result);
     await screenshot('title');
     await activateWithKeyboard(page, continueButton);
-    await page.getByRole('button', { name: 'OPERATIONS', exact: true }).waitFor();
+    await page.getByRole('navigation', { name: 'Nexus navigation', exact: true }).waitFor();
     result.actions.push('Title to Hub using Enter');
     await assertHubNavigationViewports(page, viewport, 'en', result, screenshot);
 
@@ -353,11 +353,11 @@ async function scenario(viewport) {
     result.actions.push('Portal opens without spending resources');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'CONTINUE', exact: true }).waitFor();
+    await page.getByRole('button', { name: /^Continue$/i }).waitFor();
     const reloaded = await savedTrace(page);
     assertPreserved(reloaded);
     assert.ok(reloaded.hiddenUniverses.includes('Halo'));
-    await activateWithKeyboard(page, page.getByRole('button', { name: 'CONTINUE', exact: true }));
+    await activateWithKeyboard(page, page.getByRole('button', { name: /^Continue$/i }));
     await openTab(page, 'OPERATIONS', 'RIFT MAP');
     if (await back.isVisible()) await back.click();
     await page.getByTitle('Open this mission screen: OC campaign.', { exact: true }).click();
@@ -382,9 +382,9 @@ async function scenario(viewport) {
     assert.deepEqual(missingGameResources, [], 'Built distribution requested missing resources');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'CONTINUE', exact: true }).waitFor();
+    await page.getByRole('button', { name: /^Continue$/i }).waitFor();
     await page.getByTitle('Switch the whole interface to French.', { exact: true }).click();
-    const continueFrench = page.getByRole('button', { name: 'CONTINUER', exact: true });
+    const continueFrench = page.getByRole('button', { name: /^Continuer$/i });
     await continueFrench.waitFor({ state: 'visible' });
     await screenshot('title-fr');
     await page.getByTitle('Menu système', { exact: true }).click();
@@ -444,16 +444,16 @@ async function freshProfileScenario(viewport) {
   try {
     assert.deepEqual((await context.storageState()).origins, [], 'New profile starts without a seeded save');
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'NOUVELLE TRACE', exact: true }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'CONTINUER', exact: true }).isDisabled(), true);
-    await page.getByTitle('Passe toute l interface en anglais.', { exact: true }).click();
-    await page.getByRole('button', { name: 'NEW TRACE', exact: true }).click();
+    await page.getByRole('button', { name: /^Nouvelle Trace$/i }).waitFor();
+    assert.equal(await page.getByRole('button', { name: /^Continuer$/i }).count(), 0, 'No resume action before profile creation');
+    await page.getByTitle('Passer en anglais.', { exact: true }).click();
+    await page.getByRole('button', { name: /^New Trace$/i }).click();
     const nameInput = page.getByLabel('Anchor name', { exact: true });
     await nameInput.waitFor();
     const playerName = 'Fresh ' + profile.mode + ' ' + viewport.width;
     await nameInput.fill(playerName);
     const profileImages = await decodedBackgrounds(page.locator('.intro-profile-screen'), 'profile', result);
-    assert.ok(profileImages.some(image => image.url === '/backgrounds/stargate-rpg-openai.png'), 'Shared profile artwork retains its original URL');
+    assert.ok(profileImages.some(image => image.url === '/images/campaign-oc/chapter-01-atrium-v1.png'), 'The shared Atrium artwork is available on the profile screen');
     await assertResponsive(page, 'new profile', result);
     await screenshot('identification');
     await page.getByRole('button', { name: 'CONTINUE LOCALLY', exact: true }).click();
@@ -466,7 +466,7 @@ async function freshProfileScenario(viewport) {
       await screenshot('prologue-' + index);
       await page.getByRole('button', { name: index === scenes.length - 1 ? 'ENTER THE NEXUS' : 'NEXT', exact: true }).click();
     }
-    await page.getByRole('button', { name: 'OPERATIONS', exact: true }).waitFor();
+    await page.getByRole('navigation', { name: 'Nexus navigation', exact: true }).waitFor();
     await page.waitForFunction(({ key, name }) => {
       const save = JSON.parse(localStorage.getItem(key));
       return save?.playerProfile?.name === name && save?.onboarding?.prologueCompleted === true;
@@ -479,7 +479,7 @@ async function freshProfileScenario(viewport) {
     await assertResponsive(page, 'new profile Hub', result);
     await screenshot('hub');
     await page.reload({ waitUntil: 'domcontentloaded' });
-    const continueButton = page.getByRole('button', { name: 'CONTINUE', exact: true });
+    const continueButton = page.getByRole('button', { name: /^Continue$/i });
     await continueButton.waitFor();
     assert.equal(await continueButton.isEnabled(), true);
     const reloaded = await savedTrace(page);
@@ -488,7 +488,7 @@ async function freshProfileScenario(viewport) {
     assert.deepEqual(reloaded.activeTeam, created.activeTeam);
     assert.deepEqual(reloaded.completedStages, created.completedStages);
     await activateWithKeyboard(page, continueButton);
-    await page.getByRole('button', { name: 'OPERATIONS', exact: true }).waitFor();
+    await page.getByRole('navigation', { name: 'Nexus navigation', exact: true }).waitFor();
     result.actions.push('All five prologue pages decode; new save reloads and continues to the Hub');
     assert.deepEqual(result.pageErrors, []);
     assert.deepEqual([...missing].filter(path => path !== '/favicon.ico'), [], 'New profile requested missing resources');

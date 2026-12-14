@@ -1,0 +1,1559 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "korr_venn",
+  "heroId": "korr_venn",
+  "incarnation": "Ilyr Concordat — Korr Venn, canon original du projet (2026) — selected individual V2 portrait",
+  "planFile": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "b333edbd275965fb7eeee7770979e8b3c27e714e94c0fc51aa5a0862a3b7fecd",
+  "reviewFile": "docs/cg/reviews/korr-venn-finale-2026-12-14.json",
+  "reviewSha256": "dee54d721b227c07f4b64b52e8027054401b56034308e7fafc271c215a02a9a4",
+  "entries": [
+    {
+      "id": "cg:ilyr-concordat:korr-venn:characterSolo:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Avant la séance",
+        "en": "Korr Venn — Before the Session"
+      },
+      "type": "characterSolo",
+      "slotNumber": 1,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-characterSolo-finale-2026-12-14",
+      "promptSummary": {
+        "en": "Korr clasps his hands before the empty seats. The Draxid veteran has come to defend the peace between broods.",
+        "fr": "Korr joint les mains face aux sièges vides. Le vétéran draxide est venu défendre la paix entre les couvées."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/01-characterSolo.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg01",
+      "backgroundDescription": "Au-delà de la verrière, une lune violette se lève au-dessus de la courbe bleue d’une planète. Les appuis pointus projettent leurs ombres sur les dalles d’obsidienne polie. Les reflets mauves et cyan dessinent le contour des épaulières brunes et des plaques de tête. Tribune du secteur draxide dans l’Assemblée orbitale. Une volée de marches relie la tribune aux sièges vides bordés d’or.",
+      "background": {
+        "background": "Au-delà de la verrière, une lune violette se lève au-dessus de la courbe bleue d’une planète.",
+        "foreground": "Les appuis pointus projettent leurs ombres sur les dalles d’obsidienne polie.",
+        "lighting": "Les reflets mauves et cyan dessinent le contour des épaulières brunes et des plaques de tête.",
+        "location": "Tribune du secteur draxide dans l’Assemblée orbitale.",
+        "midground": "Une volée de marches relie la tribune aux sièges vides bordés d’or."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg01",
+      "poseBrief": "Le thorax bas entre les appuis écartés, Korr joint les mains à hauteur du col et tourne sa tête cuirassée de trois quarts.",
+      "themeBrief": "Un vétéran parmi les délégués",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Tête striée, mandibules, regard cyan et col violet concordent avec le portrait. Cinq appuis se distinguent et les superpositions empêchent de confirmer la totalité de l’anatomie hexapode."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14.png",
+          "sha256": "5bc4c86f144bd13044a3bca6b3b0c70da48bebfa8148dfe6132d6eb85601f60a",
+          "bytes": 2671112,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14.webp",
+          "sha256": "21ac2fae8ff7183944bc18b499fda638bd95863bcfb4c6b89e6e52325caa1902",
+          "bytes": 733390,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/character-solo-finale-2026-12-14-thumb.webp",
+          "sha256": "605ac0a2d9602beeb787fe783c84fe8de1d5b7767c64f20ddfc9cf21f4c0a41b",
+          "bytes": 55302,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:weaponSolo:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — L’insigne violet",
+        "en": "Korr Venn — The Violet Insignia"
+      },
+      "type": "weaponSolo",
+      "slotNumber": 2,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-weaponSolo-finale-2026-12-14",
+      "promptSummary": {
+        "en": "Korr’s collar rests on a velvet cushion. The little violet light that sets him apart in the council chamber still glows.",
+        "fr": "Sur le velours des délégations, le col de Korr porte encore la petite lueur violette qui le distingue au conseil."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/02-weaponSolo.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg02",
+      "backgroundDescription": "Des étendards, une tour annulaire et un dôme violet émergent derrière la vitrine. Un socle de verre et de métal bruni renvoie deux reflets ambrés sur le sol. Un rai oblique dore la gauche du col et les filets bleus du verre en dessinent le contour. Vitrine de la galerie des délégations d’Ilyr. Le large col aux plaques de bronze épouse le creux d’un coussin violet.",
+      "background": {
+        "background": "Des étendards, une tour annulaire et un dôme violet émergent derrière la vitrine.",
+        "foreground": "Un socle de verre et de métal bruni renvoie deux reflets ambrés sur le sol.",
+        "lighting": "Un rai oblique dore la gauche du col et les filets bleus du verre en dessinent le contour.",
+        "location": "Vitrine de la galerie des délégations d’Ilyr.",
+        "midground": "Le large col aux plaques de bronze épouse le creux d’un coussin violet."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg02",
+      "poseBrief": "Le col annulaire repose seul sur du velours sombre, incliné vers le regard avec son insigne violet au centre du bord avant.",
+      "themeBrief": "La marque de la cuirasse",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le témoin violet et les plaques bronze sont bien détachés. Le col entier est visible, avec un pourtour arrière interprété que le portrait V2 ne permet pas de confirmer."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14.png",
+          "sha256": "1330575e0c92a22224a900a575e55af008a77a75c29f3fe51197f6aef288c0a9",
+          "bytes": 2330878,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14.webp",
+          "sha256": "ae8559267a583c18069c12ba6c52e686b5e2b1c922e7cdfb1da6ebfdb09bf7f6",
+          "bytes": 591780,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/signature-weapon-finale-2026-12-14-thumb.webp",
+          "sha256": "5a55301a840674735d9b49331d1c564e08f2904b306e9c461fe46c210a473a41",
+          "bytes": 43782,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:decorSolo:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Les cinq tribunes",
+        "en": "Korr Venn — The Five Galleries"
+      },
+      "type": "decorSolo",
+      "slotNumber": 3,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-decorSolo-finale-2026-12-14",
+      "promptSummary": {
+        "en": "A walkway winds through the hanging gardens to the voting floor. Each of the five peoples has a gallery of its own.",
+        "fr": "Une passerelle traverse les jardins suspendus et mène au cercle des voix. Chacun des cinq peuples dispose de sa propre tribune."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/03-decorSolo.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg03",
+      "backgroundDescription": "Les arches de la verrière découpent le ciel étoilé, les stations suspendues et une planète indigo au-dessus de la cité. Le garde-corps bordé d’ambre et de cyan suit les courbes d’un chemin de pierre lustrée. Les lanternes dorées se reflètent sur les dalles bleues sous la lueur rose de l’horizon. Hémicycle de l’Assemblée orbitale d’Ilyr à la relève. Cinq tribunes en éventail entourent un disque de vote entre les terrasses plantées et le corail violet.",
+      "background": {
+        "background": "Les arches de la verrière découpent le ciel étoilé, les stations suspendues et une planète indigo au-dessus de la cité.",
+        "foreground": "Le garde-corps bordé d’ambre et de cyan suit les courbes d’un chemin de pierre lustrée.",
+        "lighting": "Les lanternes dorées se reflètent sur les dalles bleues sous la lueur rose de l’horizon.",
+        "location": "Hémicycle de l’Assemblée orbitale d’Ilyr à la relève.",
+        "midground": "Cinq tribunes en éventail entourent un disque de vote entre les terrasses plantées et le corail violet."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg03",
+      "poseBrief": "Une passerelle décrit une ample courbe depuis le bas du cadre jusqu’à l’hémicycle désert, vu en plongée.",
+      "themeBrief": "Les cinq secteurs réunis",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les cinq secteurs, l’aire centrale et les terrasses se lisent sans personnage. Les gradins ont des formes semblables et distinguent peu les besoins des cinq espèces."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14.png",
+          "sha256": "190ce0bd91f6a7b2d2f4c8405bfb580c4c6d4122ebeb627404dc4178270d0273",
+          "bytes": 3266209,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14.webp",
+          "sha256": "13ef4c9da8a2981742fa0f99e19c313460dd9f08a7f20444caed018263016e61",
+          "bytes": 1061662,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/decor-finale-2026-12-14-thumb.webp",
+          "sha256": "14d6b51ccd999eb3250a26a0a4e560795772edb79192ae380a343fc5572b8380",
+          "bytes": 82050,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:coherentScene:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — La troisième voix",
+        "en": "Korr Venn — The Third Vote"
+      },
+      "type": "coherentScene",
+      "slotNumber": 4,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-coherentScene-finale-2026-12-14",
+      "promptSummary": {
+        "en": "A third circle lights up before Korr’s eyes. Two votes are still outstanding, but the Assembly has a quorum.",
+        "fr": "Un troisième cercle s’allume sous les yeux de Korr. Les cinq peuples n’ont pas encore tous voté, mais le quorum est atteint."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/04-coherentScene.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg04",
+      "backgroundDescription": "Des tentures violettes encadrent les verrières ouvertes sur deux stations orbitales. Le dallage poli reflète un pied de table violet et les anneaux de la tribune. Le troisième vote projette des étincelles dorées sur les mandibules, face au bleu des verrières. Salle du quorum de l’Assemblée orbitale d’Ilyr. Trois cercles orange brillent sur la table de verre devant deux cercles éteints.",
+      "background": {
+        "background": "Des tentures violettes encadrent les verrières ouvertes sur deux stations orbitales.",
+        "foreground": "Le dallage poli reflète un pied de table violet et les anneaux de la tribune.",
+        "lighting": "Le troisième vote projette des étincelles dorées sur les mandibules, face au bleu des verrières.",
+        "location": "Salle du quorum de l’Assemblée orbitale d’Ilyr.",
+        "midground": "Trois cercles orange brillent sur la table de verre devant deux cercles éteints."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg04",
+      "poseBrief": "Korr abaisse la tête vers le cercle de droite, les deux mains posées aux bords opposés de la table translucide.",
+      "themeBrief": "La troisième voix du quorum",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le front strié et les yeux cyan restent lisibles. La table masque une partie des articulations et l’appui arrière gauche dans l’image touche le bord."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14.png",
+          "sha256": "6545eac5992300a87749975eaa099e656d454910beb5bfb6e2cbd2dc18063476",
+          "bytes": 2628272,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14.webp",
+          "sha256": "d72360cd34a9a9b3baa1256d149ded223afdb3d6a4e6e4225624cb3f07c49d94",
+          "bytes": 727140,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/coherent-scene-finale-2026-12-14-thumb.webp",
+          "sha256": "d8f3155cb971f274154ca1a3fa7186ea23e43ded0601bae39dc776c04b63bca3",
+          "bytes": 59234,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:actionScene:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Le pas de traverse",
+        "en": "Korr Venn — A Sideways Step"
+      },
+      "type": "actionScene",
+      "slotNumber": 5,
+      "family": "Nexus",
+      "rarity": "stable",
+      "canonStatus": "nexus-variant",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-actionScene-finale-2026-12-14",
+      "promptSummary": {
+        "en": "In the Nexus trial on Nym, the path shifts beneath Korr. A slab tilts just as he sets foot on it.",
+        "fr": "Dans l’épreuve du Nexus sur Nym, la chaussée change sous les pas de Korr. Une dalle se soulève au moment où il y prend appui."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/05-actionScene.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg05",
+      "backgroundDescription": "Des plateformes circulaires s’élèvent dans une vallée violette sous une lune bleutée. Une veine de lumière orange soulève une plaque angulaire entre les dalles aux joints bleus. Les lueurs ambrées du sol contrastent avec les nervures cyan et violettes des arches. Passage mobile de la lune vivante Nym. Deux arches de corail lumineux se rejoignent presque au-dessus du Draxid.",
+      "background": {
+        "background": "Des plateformes circulaires s’élèvent dans une vallée violette sous une lune bleutée.",
+        "foreground": "Une veine de lumière orange soulève une plaque angulaire entre les dalles aux joints bleus.",
+        "lighting": "Les lueurs ambrées du sol contrastent avec les nervures cyan et violettes des arches.",
+        "location": "Passage mobile de la lune vivante Nym.",
+        "midground": "Deux arches de corail lumineux se rejoignent presque au-dessus du Draxid."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg05",
+      "poseBrief": "Korr garde les mains jointes et le thorax bas, un appui posé sur le bord haut de la dalle qui bascule.",
+      "themeBrief": "Un passage pour toutes les espèces",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La dalle soulevée traduit le mouvement du terrain. Les mains restent jointes et quatre appuis seulement se lisent, dont un à la limite gauche du cadre."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14.png",
+          "sha256": "b250270027d07469b5514b613f47c6cf5470d9635dc2e2b7ab85bc149e9cde39",
+          "bytes": 3088479,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14.webp",
+          "sha256": "0ac66695063a06e131e6ba67ff8767ed5732c564d52c77f3e9073fff3b4b6d8d",
+          "bytes": 954414,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/action-scene-finale-2026-12-14-thumb.webp",
+          "sha256": "d2ea7c4b66f8e298933c4de9590d53810495fa0b8e06cfa176c5aab27f204417",
+          "bytes": 82106,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:introPose:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Le salut du matin",
+        "en": "Korr Venn — A Morning Greeting"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-introPose-finale-2026-12-14",
+      "promptSummary": {
+        "en": "The shuttle ramp is still down. Korr bows his head in greeting as he reaches the Assembly.",
+        "fr": "La rampe du transport est encore baissée. Korr incline déjà la tête pour saluer l’Assemblée."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg06",
+      "backgroundDescription": "Une station annulaire et plusieurs vaisseaux survolent les tours de la ville au lever du jour. Les ombres s’allongent sur les stries du sol métallique, parmi des reflets bleus et orangés. Le soleil rasant dore le flanc gauche de l’image et un reflet turquoise parcourt la plaque frontale. Quai d’arrivée des transports diplomatiques d’Ilyr. Le sas aux deux étendards violets encadre Korr et la rampe ouverte à sa droite dans l’image.",
+      "background": {
+        "background": "Une station annulaire et plusieurs vaisseaux survolent les tours de la ville au lever du jour.",
+        "foreground": "Les ombres s’allongent sur les stries du sol métallique, parmi des reflets bleus et orangés.",
+        "lighting": "Le soleil rasant dore le flanc gauche de l’image et un reflet turquoise parcourt la plaque frontale.",
+        "location": "Quai d’arrivée des transports diplomatiques d’Ilyr.",
+        "midground": "Le sas aux deux étendards violets encadre Korr et la rampe ouverte à sa droite dans l’image."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg06",
+      "poseBrief": "La tête inclinée, les mains jointes devant le thorax, Korr avance son appui gauche dans l’image au-delà du seuil.",
+      "themeBrief": "À la porte de l’Assemblée",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les six appuis sont visibles, dont deux qui se chevauchent à droite. Les mains jointes rappellent le portrait de la tribune et donnent une arrivée plus posée que le pas prévu."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14.png",
+          "sha256": "7b8ee24c6ab067ebc227f05ff02e62a24d9d4bf2ef4d016ea8ca01b9ca57255a",
+          "bytes": 2802524,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14.webp",
+          "sha256": "d1bda0233bdf5b7601294512db1aa2e16b9c1b82f65dc4e41d250e15c70e1331",
+          "bytes": 829762,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/intro-pose-finale-2026-12-14-thumb.webp",
+          "sha256": "1fecad908f7ad02c657fb0b1b3d432845427865c3a7d7e58e4da2a388407b854",
+          "bytes": 68048,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:victoryPose:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Cinq couleurs pour la paix",
+        "en": "Korr Venn — Five Colours for Peace"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-victoryPose-finale-2026-12-14",
+      "promptSummary": {
+        "en": "Korr opens his hands beneath the five beams of the delegations. Beyond the skylight, the ships lie still.",
+        "fr": "Korr ouvre les mains sous les cinq faisceaux des délégations. Au-dessus de la verrière, les vaisseaux restent au repos."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg07",
+      "backgroundDescription": "La flotte se détache dans un ciel turquoise au-delà de la lucarne et des tours d’Ilyr. Le dallage miroitant porte des traits dorés et les ombres des pieds de Korr. Cinq rayons orange, cyan, violet, vert et rose tombent de la verrière sur la place. Esplanade de la Concorde sous sa grande lucarne circulaire. Des rubans de cérémonie flottent entre deux terrasses où fleurissent des arbres violets.",
+      "background": {
+        "background": "La flotte se détache dans un ciel turquoise au-delà de la lucarne et des tours d’Ilyr.",
+        "foreground": "Le dallage miroitant porte des traits dorés et les ombres des pieds de Korr.",
+        "lighting": "Cinq rayons orange, cyan, violet, vert et rose tombent de la verrière sur la place.",
+        "location": "Esplanade de la Concorde sous sa grande lucarne circulaire.",
+        "midground": "Des rubans de cérémonie flottent entre deux terrasses où fleurissent des arbres violets."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg07",
+      "poseBrief": "Korr relève la tête et ouvre les deux bras, paumes vers le ciel, le thorax dressé au-dessus des pattes écartées.",
+      "themeBrief": "Le refus de la guerre",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les cinq faisceaux et les mains ouvertes rendent la victoire lisible. Le thorax se redresse davantage que sur le portrait V2 et seuls cinq appuis se détachent au sol."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14.png",
+          "sha256": "2087d1c6186f4c43e6eb85f6d2ac6563468599658ae80aecbd03e5d8bad97983",
+          "bytes": 3286799,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14.webp",
+          "sha256": "fa7fd52a8012d7d37df07a1eb2c7527db6c12bd12e499d432675d1339017d931",
+          "bytes": 1074406,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/victory-pose-finale-2026-12-14-thumb.webp",
+          "sha256": "ae216a7d3a67c5ac0d48140afbd9116fac56147e1c3ab7bda1e5f56956e0dd1f",
+          "bytes": 90402,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:defeatPose:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — La porte close",
+        "en": "Korr Venn — Behind Closed Doors"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-defeatPose-finale-2026-12-14",
+      "promptSummary": {
+        "en": "The session has ended without an agreement. In the quiet of the corridor, Korr lets his shoulders drop.",
+        "fr": "La séance a pris fin sans accord. Dans le silence du couloir, Korr laisse retomber ses épaules."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg08",
+      "backgroundDescription": "Une baie latérale donne sur des tours fines et un dôme de lumière dans le ciel étoilé. Une bande de lumière froide coupe les arcs dorés du dallage sombre. Le jour bleu traverse la baie en diagonale et ourle les plaques du front. Alcôve de pierre près de la salle des négociations. La porte close et deux longues bannières violettes s’élèvent derrière les épaules du vétéran.",
+      "background": {
+        "background": "Une baie latérale donne sur des tours fines et un dôme de lumière dans le ciel étoilé.",
+        "foreground": "Une bande de lumière froide coupe les arcs dorés du dallage sombre.",
+        "lighting": "Le jour bleu traverse la baie en diagonale et ourle les plaques du front.",
+        "location": "Alcôve de pierre près de la salle des négociations.",
+        "midground": "La porte close et deux longues bannières violettes s’élèvent derrière les épaules du vétéran."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg08",
+      "poseBrief": "Korr s’accroupit devant la porte fermée, la tête basse entre les épaulières et les mains croisées sur ses appuis avant.",
+      "themeBrief": "Une séance suspendue",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La carapace reste intacte et la silhouette tient dans le cadre. Les appuis repliés sous le thorax se superposent et masquent certaines jointures."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14.png",
+          "sha256": "431f862fd55118d37bb6d2b07d942a91690adaba6c1eb5122cea54ff91cc834f",
+          "bytes": 2469191,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14.webp",
+          "sha256": "ec4b3a96f526123b0518f1568342aa8f1582648eafbc692a47631146bbcf7ffd",
+          "bytes": 611296,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/defeat-pose-finale-2026-12-14-thumb.webp",
+          "sha256": "68dd02c13338e731dfb06ee8906e4b4846fff7cad1b20483f7403c199eac4150",
+          "bytes": 43938,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:beachFamily:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — La marée des deux lunes",
+        "en": "Korr Venn — Tide of Two Moons"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-beachFamily-finale-2026-12-14",
+      "promptSummary": {
+        "en": "Korr watches the tide leave a trail of shells at his feet. Both moons are reflected in the tidal pools of Nym.",
+        "fr": "Korr suit du regard les coquillages que la vague dépose à ses pieds. Les deux lunes se reflètent dans les flaques de Nym."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg09",
+      "backgroundDescription": "Deux lunes blanches surplombent les petites îles et les tours circulaires de l’horizon. Des coquillages striés d’orange s’alignent devant un ourlet de mousse blanche. Le soleil éclaire vivement les pointes du corail et les reflets turquoise des flaques. Grève de la lune vivante Nym à marée descendante. Les appuis de Korr et les branches d’une arche de corail se reflètent dans la grève mouillée.",
+      "background": {
+        "background": "Deux lunes blanches surplombent les petites îles et les tours circulaires de l’horizon.",
+        "foreground": "Des coquillages striés d’orange s’alignent devant un ourlet de mousse blanche.",
+        "lighting": "Le soleil éclaire vivement les pointes du corail et les reflets turquoise des flaques.",
+        "location": "Grève de la lune vivante Nym à marée descendante.",
+        "midground": "Les appuis de Korr et les branches d’une arche de corail se reflètent dans la grève mouillée."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg09",
+      "poseBrief": "Korr penche la tête au-dessus de ses mains croisées, les pieds avant dans l’écume d’une vague très basse.",
+      "themeBrief": "La plage aux deux lunes",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux lunes, les coquillages et la cuirasse intacte sont visibles. Les bras croisés donnent une pose statique et les deux appuis à droite se chevauchent."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14.png",
+          "sha256": "ad472e265cdcae5efff29026978db5b169068994fddf2f2b138063b09a39687e",
+          "bytes": 3649920,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14.webp",
+          "sha256": "e778195b1f1e79bf5c6c78427c5a9cf1e9259cc10dae035c0d8363d00e74d62b",
+          "bytes": 1227908,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/beach-family-finale-2026-12-14-thumb.webp",
+          "sha256": "0ab885f932061d679672b964c43f3cdd2b177d665d439954bd5540a709688365",
+          "bytes": 96004,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:maidService:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Cinq tasses à la ronde",
+        "en": "Korr Venn — Tea for Five"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-maidService-finale-2026-12-14",
+      "promptSummary": {
+        "en": "One cup for each delegation. Korr guides the floating tray between the tables of the lounge.",
+        "fr": "Une tasse pour chaque délégation. Korr guide le plateau entre les tables de la galerie."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg10",
+      "backgroundDescription": "Les végétaux retombent en guirlandes devant le hublot ouvert sur les stations d’Ilyr. Une table ronde porte un pot de fleurs mauves et une lanterne ambrée. Les veilleuses couleur miel et le halo cyan du plateau éclairent le tablier de part et d’autre. Galerie de repos du conseil avec un grand hublot ovale. Cinq tasses couvertes reposent sur un plateau à bord doré entre les petites tables de la galerie.",
+      "background": {
+        "background": "Les végétaux retombent en guirlandes devant le hublot ouvert sur les stations d’Ilyr.",
+        "foreground": "Une table ronde porte un pot de fleurs mauves et une lanterne ambrée.",
+        "lighting": "Les veilleuses couleur miel et le halo cyan du plateau éclairent le tablier de part et d’autre.",
+        "location": "Galerie de repos du conseil avec un grand hublot ovale.",
+        "midground": "Cinq tasses couvertes reposent sur un plateau à bord doré entre les petites tables de la galerie."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg10",
+      "poseBrief": "En tablier bleu à liseré d’or, Korr incline le buste et garde les deux mains ouvertes autour du plateau flottant.",
+      "themeBrief": "Le service du conseil",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le tablier s’adapte à la cuirasse et les cinq tasses sont distinctes. Le plateau masque le haut d’un appui et le pied le plus à gauche est partiellement coupé."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14.png",
+          "sha256": "4583fb7626e855995979e1a66fcbc89889892efc436999297f1fff68c585c844",
+          "bytes": 3008955,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14.webp",
+          "sha256": "bfbd436305d06267e1dd3b5f446c9d9200e36d04d41a5a4f3b8fe3d0043380ba",
+          "bytes": 934952,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/maid-service-finale-2026-12-14-thumb.webp",
+          "sha256": "94c98358c74b536069262378fb557fc1ee71a481841131a4abadea5e6750d1e5",
+          "bytes": 76644,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:goofy:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Un imprévu au protocole",
+        "en": "Korr Venn — A Break in Protocol"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-goofy-finale-2026-12-14",
+      "promptSummary": {
+        "en": "The ceremony calls for a shower of confetti. Protocol says nothing about the gold bow that just landed on Korr’s head.",
+        "fr": "Le protocole prévoit une pluie de confettis. Il ne dit rien du nœud doré qui vient d’atterrir sur la tête de Korr."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg11",
+      "backgroundDescription": "Une ouverture derrière la scène laisse voir les stations dans le ciel étoilé. Des étoiles de papier doré et des confettis roses couvrent le sol lisse de la scène. Sous les lumières mauves, les reflets dorés du ruban répondent à ceux des broderies du rideau. Petit théâtre des délégations d’Ilyr. Korr se tient dans un cercle violet, entre des fanions brodés et un rideau en spirale.",
+      "background": {
+        "background": "Une ouverture derrière la scène laisse voir les stations dans le ciel étoilé.",
+        "foreground": "Des étoiles de papier doré et des confettis roses couvrent le sol lisse de la scène.",
+        "lighting": "Sous les lumières mauves, les reflets dorés du ruban répondent à ceux des broderies du rideau.",
+        "location": "Petit théâtre des délégations d’Ilyr.",
+        "midground": "Korr se tient dans un cercle violet, entre des fanions brodés et un rideau en spirale."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg11",
+      "poseBrief": "Korr incline la tête sous un large nœud d’or, les doigts rapprochés devant le thorax au milieu des confettis.",
+      "themeBrief": "Le protocole des confettis",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le ruban laisse le regard cyan et les mandibules dégagés. Le nœud posé sur la tête se lit mieux que le regard amusé prévu au départ."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14.png",
+          "sha256": "10b13ce3a360516a19afaf2b109be1ec19ca9c42fe409dfac93dde4e279f137f",
+          "bytes": 2686126,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14.webp",
+          "sha256": "b56626aed4817a27f27774b5b53b3f3da9d7f123a312251277f2bb648600d781",
+          "bytes": 780550,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/goofy-finale-2026-12-14-thumb.webp",
+          "sha256": "eb1ee70c8403fe4f6c74f70270ddcf99539697f4cd29ef4731eaa8d586523537",
+          "bytes": 71276,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:alignmentSwap:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Une seule voix",
+        "en": "Korr Venn — A Single Voice"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-alignmentSwap-finale-2026-12-14",
+      "promptSummary": {
+        "en": "What if Korr claimed the right to speak for all five peoples? Only one lectern would remain lit in the council chamber.",
+        "fr": "Et si Korr s’arrogeait le droit de parler pour les cinq peuples ? Un seul pupitre resterait éclairé dans la chambre du conseil."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg12",
+      "backgroundDescription": "Un pupitre unique domine les marches sous cinq bannières au même emblème circulaire. Une ombre large s’étend vers le bas de l’image à l’intérieur de cercles bleus et dorés. Un faisceau rouge tombe au centre entre deux rais violets et laisse les tribunes dans la pénombre. Chambre du conseil dans une version autoritaire du Concordat. Les quatre emplacements latéraux fermés entourent le Draxid au pied de l’escalier.",
+      "background": {
+        "background": "Un pupitre unique domine les marches sous cinq bannières au même emblème circulaire.",
+        "foreground": "Une ombre large s’étend vers le bas de l’image à l’intérieur de cercles bleus et dorés.",
+        "lighting": "Un faisceau rouge tombe au centre entre deux rais violets et laisse les tribunes dans la pénombre.",
+        "location": "Chambre du conseil dans une version autoritaire du Concordat.",
+        "midground": "Les quatre emplacements latéraux fermés entourent le Draxid au pied de l’escalier."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg12",
+      "poseBrief": "Korr se tient seul au centre des anneaux du vote, les doigts réunis en pointe et la tête légèrement tournée vers la droite de l’image.",
+      "themeBrief": "Et si Korr imposait sa seule voix ?",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le pupitre unique et l’ombre allongée traduisent l’hypothèse autoritaire. La pose est presque frontale avec cinq appuis distincts et les mains jointes."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14.png",
+          "sha256": "74a09337842a9270755ae92134966d37f08540c4e859cda6f66a1eb806fc6719",
+          "bytes": 2418793,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14.webp",
+          "sha256": "3adba5c72fdcd2921fae7cd20fdcc518f42ed183bf3690dee2e05a99fd072aab",
+          "bytes": 610434,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/alignment-swap-finale-2026-12-14-thumb.webp",
+          "sha256": "2357a6d580dcae54615539a3e34bb3ef7905c1848462a4ce1ab74f483970345d",
+          "bytes": 42778,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:iconicOutfitSwap:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — Le voile du collectif",
+        "en": "Korr Venn — The Collective’s Veil"
+      },
+      "type": "iconicOutfitSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-iconicOutfitSwap-finale-2026-12-14",
+      "promptSummary": {
+        "en": "What if Korr borrowed Ixo-9’s veil? In the orbital weaving room, its purple folds would drape over his curved armour.",
+        "fr": "Et si Korr empruntait le voile d’Ixo-9 ? Dans l’atelier orbital, les plis violets épouseraient les courbes de sa cuirasse."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+        "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/13-iconicOutfitSwap.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg13",
+      "backgroundDescription": "Des anneaux suspendus conduisent les fils violets au-dessus de l’atelier ouvert sur les stations. Le pan du voile frôle les dalles aux reflets bleus et or. Des filets de lumière mauve et des motifs dorés soulignent les plis du tissu. Atelier de tissage orbital du Concordat. Un métier à tisser et des bobines lumineuses encadrent les bras étendus du Draxid.",
+      "background": {
+        "background": "Des anneaux suspendus conduisent les fils violets au-dessus de l’atelier ouvert sur les stations.",
+        "foreground": "Le pan du voile frôle les dalles aux reflets bleus et or.",
+        "lighting": "Des filets de lumière mauve et des motifs dorés soulignent les plis du tissu.",
+        "location": "Atelier de tissage orbital du Concordat.",
+        "midground": "Un métier à tisser et des bobines lumineuses encadrent les bras étendus du Draxid."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg13",
+      "poseBrief": "De profil, Korr présente ses paumes ouvertes au métier à tisser, le voile retombant depuis ses épaulières jusqu’au sol.",
+      "themeBrief": "Et si Korr portait le voile d’Ixo-9 ?",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le visage et les yeux restent draxides. Le drapé violet bordé d’or évoque bien le portrait d’Ixo-9, avec des pans élargis qui masquent une partie des appuis arrière."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier.",
+          "La deuxième référence documente uniquement le costume emprunté."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14.png",
+          "sha256": "426fc69a15d8a417fc6c67249c710dd9189e5af5fc3faf9b3c3afa345502ea41",
+          "bytes": 3048575,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14.webp",
+          "sha256": "b0c0e095c7a799dae22db39b1ae245a2c7da3f8c4b91a7a6f21708918778e1a8",
+          "bytes": 928734,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/iconic-outfit-swap-finale-2026-12-14-thumb.webp",
+          "sha256": "8ee0be201f1f3800b6f10ef7aab0fc20e274446ddb599c9078b20b526a4b0101",
+          "bytes": 76678,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:zombieVersion:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — La couleur qui s’efface",
+        "en": "Korr Venn — The Fading Colour"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-zombieVersion-finale-2026-12-14",
+      "promptSummary": {
+        "en": "What if the Lattice began to erase Korr’s colours? Flecks of light would drift from his armour with every step.",
+        "fr": "Et si le Treillis commençait à effacer les couleurs de Korr ? Des éclats de lumière se détacheraient de sa cuirasse à chaque pas."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg14",
+      "backgroundDescription": "Des rangs concentriques de losanges surplombent le dôme et les tours du conseil. Des losanges cyan se reflètent sur le sol noir entre les pattes écartées. L’éclat des motifs suspendus passe du violet vif au blanc pâle à la périphérie. Projection du Treillis de l’Architecte Pâle dans l’enceinte orbitale. Des pixels vert menthe se détachent du bord de la cuirasse devant les bannières violettes.",
+      "background": {
+        "background": "Des rangs concentriques de losanges surplombent le dôme et les tours du conseil.",
+        "foreground": "Des losanges cyan se reflètent sur le sol noir entre les pattes écartées.",
+        "lighting": "L’éclat des motifs suspendus passe du violet vif au blanc pâle à la périphérie.",
+        "location": "Projection du Treillis de l’Architecte Pâle dans l’enceinte orbitale.",
+        "midground": "Des pixels vert menthe se détachent du bord de la cuirasse devant les bannières violettes."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg14",
+      "poseBrief": "Korr reste immobile sous les losanges suspendus, mains réunies et tête inclinée, des fragments turquoise le long des épaules et des jambes.",
+      "themeBrief": "Une faille dans le Treillis",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les éclats restent sur le pourtour des plaques, sans altération visible du corps. Les mains jointes et les cinq appuis lisibles reprennent une posture proche du portrait initial."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14.png",
+          "sha256": "0fa7738202fc241957769f920050fbcfc27e0361b51ba9cfefd0256f0aa9b5fe",
+          "bytes": 2755355,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14.webp",
+          "sha256": "fbdde5a0af15eb481cefd2f59d4ac64bee7d8338cabd27c52da289e9289cc7a9",
+          "bytes": 770668,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/zombie-version-finale-2026-12-14-thumb.webp",
+          "sha256": "4343bdad50826a8b9a3e6921cf8a48de6fb3b6e5406e7b6b45e5a176527b9f86",
+          "bytes": 65454,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:ilyr-concordat:korr-venn:futureExperienced:openai-v1",
+      "universeKey": "ilyr-concordat",
+      "universeName": "Ilyr Concordat",
+      "characterKey": "korr-venn",
+      "characterId": "korr_venn",
+      "heroId": "korr_venn",
+      "characterName": "Korr Venn",
+      "title": {
+        "fr": "Korr Venn — La promenade des couvées",
+        "en": "Korr Venn — The Broods’ Promenade"
+      },
+      "type": "futureExperienced",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "ilyr-concordat-korr-venn-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "korr-venn-current-selected-v2-original-2026",
+      "promptId": "cg-korr-venn-futureExperienced-finale-2026-12-14",
+      "promptSummary": {
+        "en": "One day, Korr might guide the new broods through Ilyr’s gardens. At his feet, the five sectors of the Concordat would shine side by side.",
+        "fr": "Un jour, Korr pourrait guider les nouvelles couvées dans les jardins d’Ilyr. À ses pieds, les cinq secteurs du Concordat brilleraient côte à côte."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/ilyr_concordat/heroes/korr_venn.png",
+        "docs/cg/korr-venn-wave14-plan-2026-12-14.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "korr_venn"
+      },
+      "imagePath": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave14-2026-12-14/korr-venn/15-futureExperienced.txt",
+      "referenceReviewFile": "docs/cg/korr-venn-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "korr-venn-finale-2026-12-14-cg15",
+      "backgroundDescription": "Une rampe en spirale passe au-dessus de cascades et rejoint une tour annulaire dans le ciel bleu. Une maquette circulaire lumineuse réunit les cinq secteurs entre deux massifs de fleurs mauves. Le soleil matinal traverse les feuilles et fait ressortir la patine verte des plaques bronze. Jardins suspendus d’Ilyr dans un avenir possible du Concordat. Une balustrade incurvée longe la promenade où se tient Korr sous des branches feuillues.",
+      "background": {
+        "background": "Une rampe en spirale passe au-dessus de cascades et rejoint une tour annulaire dans le ciel bleu.",
+        "foreground": "Une maquette circulaire lumineuse réunit les cinq secteurs entre deux massifs de fleurs mauves.",
+        "lighting": "Le soleil matinal traverse les feuilles et fait ressortir la patine verte des plaques bronze.",
+        "location": "Jardins suspendus d’Ilyr dans un avenir possible du Concordat.",
+        "midground": "Une balustrade incurvée longe la promenade où se tient Korr sous des branches feuillues."
+      },
+      "poseId": "korr-venn-finale-2026-12-14-cg15",
+      "poseBrief": "Le Draxid se penche au-dessus de la maquette, une paume ouverte devant son thorax et l’autre tendue vers la promenade.",
+      "themeBrief": "L’ambassadeur des couvées",
+      "themeSource": "docs/cg/korr-venn-wave14-plan-2026-12-14.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La patine vert pâle est visible sur les épaulières et les avant-bras. La maquette masque le bout d’un appui à droite et l’âge du personnage reste une hypothèse."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14.png",
+          "sha256": "0aef5f10757486f70f5ffc81f7920bc51e708601e11f02485fd780928535d802",
+          "bytes": 3365817,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14.webp",
+          "sha256": "882fc4b645177eccaf27ff719bf8e37cb5838fd8d4cb91d591fc8ec3d3e4cde4",
+          "bytes": 1117922,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/ilyr-concordat/korr-venn/future-experienced-finale-2026-12-14-thumb.webp",
+          "sha256": "e3379fcb5f5c4dfbbd4c257e1fffc48239bbf9f2f51dfc85047e546dbd59e6d0",
+          "bytes": 96540,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG01": "48af76cb5427130d7deba13eddf19af72caceea4a87546f480754d5ba1ebde57",
+    "CG02": "957371dc920c7827fdc63867d85757617417a580247e1de696d4d681271ecc19",
+    "CG03": "b610f407535f2758d6f965ff33fcf43ae9f1950325db27953cd8e9f44c48be63",
+    "CG04": "4cfacec1d14d0b0154813907025321df1e85a0c04aac407a4cd258e4f04eb7f5",
+    "CG05": "69019ef4be36979e8c934cb458b4e6692533c94f0c059743dfcb21048370f0ce",
+    "CG06": "a374ea4462a1d19a0b5ffea0a3870be728bd8c4fa5fb177a94c843727d6a1489",
+    "CG07": "8f594f3c9a717a3a4cdb0e99880f209f85e876ff3e00720adfa851270841f1c7",
+    "CG08": "884ada5d6869e7c13e21615901c5ca040117c1ee4f6df2721c423d9c14f59a6a",
+    "CG09": "72e33e9fbb89cee984970252979b8af88e89e3d061f999e2da14c311d9c6a028",
+    "CG10": "c29dd96fa9d8224900793705fe9871df16be4e4ea8c9905272cbb22809486945",
+    "CG11": "1fbf0b95dfba7116f18d7708842c761dcd4de6fbe30c67d4b6ca4b40ad3a479a",
+    "CG12": "4e886189753dd1646ff78c673b52eae98b84dd7699b0c53c4905f22827bcf335",
+    "CG13": "11eff324392887ee7274aeefcd2b76d7adaba4492143efdb211db2f10fd8b9b6",
+    "CG14": "04e4702844190c0b06f391eb26c4c8f211ebb14fc2aaa41358eea00d42bef9aa",
+    "CG15": "dd39d1660d1f1224a40a7a6f29a5d149448ab7068f4e3ed4963da31de23874d9"
+  },
+  "deliveredNewSlots": 15,
+  "costumeReferences": {
+    "CG13": {
+      "sourceEvidenceFile": "docs/cg/ixo-9-reference-evidence-wave11-2026-10-26.json",
+      "sourceEvidenceSha256": "6454b07be813308c4fb3429aee3752cc1f995f6448402c60a7f0bbf187d73cb7",
+      "path": "/images/oc-worlds/v2/ilyr_concordat/heroes/ixo_9.png",
+      "sha256": "b5edc20da450a13088888f66d9b356286e36d25c2cb6c182d8f924b99b8978be",
+      "usedForIdentity": false
+    }
+  }
+}

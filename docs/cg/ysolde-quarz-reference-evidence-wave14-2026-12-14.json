@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "ysolde_quarz",
+  "heroId": "ysolde_quarz",
+  "characterName": "Ysolde Quarz",
+  "incarnation": "Méridien Creux — Ysolde Quarz, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+      "sha256": "ddb7b7cb946b60c1c130fd2ff04afb53d4bac09275a1cdd8e37e82887b783f61",
+      "bytes": 1001073,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Silhouette fine avec chignon haut, manteau long ouvert et cylindre vertical dans le dos."
+    ],
+    "anatomy": [
+      "Deux bras fins, jambes droites au repos, main libre portée au monocle dans la troisième pose."
+    ],
+    "costume": [
+      "Blouse blanche cintrée à revers turquoise, bordures dorées et pantalon blanc."
+    ],
+    "equipment": [
+      "Monocle rond, réservoir dorsal vitré cerclé de métal doré et outil en aiguille qui déroule un fil cyan."
+    ],
+    "palette": [
+      "Blanc argenté, turquoise, petits raccords or et semelles sombres."
+    ],
+    "face": [
+      "Cheveux blancs relevés, mèches autour des joues et verre cyan devant un seul œil."
+    ],
+    "distinguishingMarks": [
+      "Monocle et sac à métronome vitré visibles ensemble, fil de suture dans les poses actives."
+    ],
+    "forbiddenMixes": [
+      "Conserver le monocle unique et l’aiguille fine. Exclure l’armure de Bramm."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "Les détails internes du métronome et la fixation du verre restent partiellement masqués. Utiliser le chignon entier du premier rang."
+  ],
+  "sourceRefs": [
+    "DLC/MeridienCreux/data/ocDlcPacks.js",
+    "DLC/MeridienCreux/assets.json",
+    "/sprites/generated/heroes/meridien-creux/ysolde-quarz.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "DLC/MeridienCreux/assets/sprites/generated/heroes/meridien-creux/ysolde-quarz.png",
+    "reason": "L’identifiant de la fiche du DLC correspond à la planche sélectionnée en jeu. Les octets du PNG de l’extension et de son chemin public sont identiques."
+  }
+}

@@ -139,6 +139,25 @@ export const normalizeExtinctionReport = report => {
   };
 };
 
+export const EXTINCTION_VARIANTS = Object.freeze(['extraction', 'last_signal', 'infestation', 'hunt']);
+
+// Retain one winning run ID per variant. Older saves can prove only the last
+// result, and only if that run also appears in the permanent receipt list.
+function variantReceipts(career) {
+  const ids = new Set(Array.isArray(career?.receipts) ? career.receipts : []);
+  const last = normalizeExtinctionReport(career?.lastReport);
+  const valid = {};
+  for (const mode of EXTINCTION_VARIANTS) {
+    const id = career?.variantReceipts?.[mode];
+    if (typeof id === 'string' && id && ids.has(id) && !Object.values(valid).includes(id)) valid[mode] = id;
+  }
+  if (last?.result === 'victory' && EXTINCTION_VARIANTS.includes(last.mode) && ids.has(last.runId)
+      && !Object.values(valid).includes(last.runId)) valid[last.mode] ??= last.runId;
+  return valid;
+}
+
+export const extinctionVariantWins = career => Object.keys(variantReceipts(career));
+
 // The receipt is persisted with progression. Re-delivery never awards a run twice.
 // This function is pure because React may evaluate a state updater more than once.
 export const applyExtinctionReport = (progress = {}, rawReport) => {
@@ -146,11 +165,16 @@ export const applyExtinctionReport = (progress = {}, rawReport) => {
   const career = progress.extinctionCareer || {};
   const receipts = Array.isArray(career.receipts) ? career.receipts : [];
   if (!report || receipts.includes(report.runId)) return progress;
+  const variants = variantReceipts(career);
+  const incompleteHistory = career.incompleteHistory === true
+    || (!career.variantReceipts && nonNegativeInteger(career.wins) > Object.keys(variants).length);
+  if (report.result === 'victory' && EXTINCTION_VARIANTS.includes(report.mode)) variants[report.mode] ??= report.runId;
   const fieldCareer = recordNexusFieldCompletion(career, report, progress.mosaicReconnaissance);
   return {
     ...progress,
     extinctionCareer: {
       ...fieldCareer,
+      variantReceipts: variants, incompleteHistory,
       xp: nonNegativeInteger(career.xp) + report.rewards.modeXp,
       runs: nonNegativeInteger(career.runs) + 1,
       wins: nonNegativeInteger(career.wins) + (report.result === 'victory' ? 1 : 0),

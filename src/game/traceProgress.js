@@ -2,18 +2,8 @@ import { getMosaicUniverseCatalog } from './mosaicCityRuntime.js';
 import { cityAtlasProgress, getUniverseHubId } from './mosaicCityAtlas.js';
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionObjective, normalizeMosaicCharacterMissions } from './mosaicCharacterMissions.js';
 import { filterCgCatalogByRegulation } from './cg/cgSchema.js';
-
-export function progressRatio(done, total) {
-  // Reserve 100% for an actual completion, even for very large catalogs.
-  const percent = !total ? null : done === total ? 100 : Math.min(99.9, Math.round(done * 1000 / total) / 10);
-  return { done, total, percent };
-}
-
-export function progressLabel(ratio, lang) {
-  if (ratio.percent === null) return '—';
-  if (!ratio.percent && ratio.done) return lang === 'fr' ? '< 0,1 %' : '< 0.1%';
-  return lang === 'fr' ? String(ratio.percent).replace('.', ',') + ' %' : ratio.percent + '%';
-}
+import { progressRatio } from './progressRatio.js';
+export { progressLabel, progressRatio } from './progressRatio.js';
 
 const visibleHero = (hero, hidden, excluded) => hero.id === 'player_anchor'
   || (!hidden.has(hero.universe) && !excluded.has(hero.id));

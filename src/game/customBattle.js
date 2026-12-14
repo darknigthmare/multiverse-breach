@@ -1,4 +1,5 @@
 import { ENEMIES_DB } from './enemies';
+import { CUSTOM_BATTLE_MODES } from './customBattleHistory.js';
 import { TACTICS_BATTLEFIELDS, getUniverseTacticsBattlefield } from './tacticsBattlefields';
 import {
   STAGE_EVENT_INTENSITIES,
@@ -8,7 +9,7 @@ import {
   normalizeStageVariant
 } from './melee/stageTopologyCatalog';
 
-export const CUSTOM_BATTLE_MODES = Object.freeze(['RPG', 'Tactics', 'Smash', 'Fighter']);
+export { CUSTOM_BATTLE_MODES };
 export const CUSTOM_OPPONENT_CONTROLS = Object.freeze(['cpu', 'p2']);
 
 export const DEFAULT_CUSTOM_BATTLE_PRESET = Object.freeze({

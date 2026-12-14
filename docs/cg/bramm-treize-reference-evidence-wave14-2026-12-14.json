@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "bramm_treize",
+  "heroId": "bramm_treize",
+  "characterName": "Bramm Treize",
+  "incarnation": "Méridien Creux — Bramm Treize, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+      "sha256": "d364f2c908bab2fe0aa9e28844f093cb0074b67dc7b664a6d629ece72be66fab",
+      "bytes": 1415948,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Carrure large, épaulières rondes et grand bouclier vertical rectangulaire d’un côté."
+    ],
+    "anatomy": [
+      "Humain massif à deux bras et deux jambes, tête découverte au-dessus du col blindé."
+    ],
+    "costume": [
+      "Armure ivoire usée et ébréchée, ceinture brune à boucle métallique, pans sombres déchirés."
+    ],
+    "equipment": [
+      "Bouclier bordé de laiton à cadran rond et sceau rouge. Un second cadran pend à la chaîne du gantelet opposé."
+    ],
+    "palette": [
+      "Ivoire patiné, or terni, brun et anthracite, touches de rouge sombre."
+    ],
+    "face": [
+      "Barbe sombre fournie, sourcils épais et cheveux courts balayés en arrière avec mèche blanche."
+    ],
+    "distinguishingMarks": [
+      "Deux cadrans distincts, sur le bouclier et au bout de la chaîne."
+    ],
+    "forbiddenMixes": [
+      "Conserver le visage découvert et le bouclier rectangulaire. Écarter le monocle et la blouse d’Ysolde."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "Les chiffres des cadrans et les inscriptions éventuelles des sceaux sont illisibles à cette échelle."
+  ],
+  "sourceRefs": [
+    "DLC/MeridienCreux/data/ocDlcPacks.js",
+    "DLC/MeridienCreux/assets.json",
+    "/sprites/generated/heroes/meridien-creux/bramm-treize.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "DLC/MeridienCreux/assets/sprites/generated/heroes/meridien-creux/bramm-treize.png",
+    "reason": "L’identifiant de la fiche du DLC correspond à la planche sélectionnée en jeu. Les octets du PNG de l’extension et de son chemin public sont identiques."
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "elise_varenne",
+  "characterName": "Élise Varenne",
+  "universeKey": "aevum-fracture",
+  "characterKey": "elise-varenne",
+  "incarnation": "Aevum Fracture — selected individual Élise Varenne V2 original-project portrait2026",
+  "referenceEvidence": "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json",
+  "sourceEvidenceSha256": "b950b86f127b4157a113a68825194b4d7d9c0643525535cdc2e33bc01bbfa80e",
+  "sourcePath": "/images/oc-worlds/v2/aevum_fracture/heroes/elise_varenne.png",
+  "sourceSha256": "7b2a7638651cf2c7ab6380d60eb1f095488170a4dc91bfa4aaaf08d9b648c712",
+  "manifestContext": {
+    "path": "src/game/originalUniversesManifest.json",
+    "sha256": "8fafbd428fb0233fac58661a9bf09d941af4fba6607ceb18e92217b1dc88e234",
+    "universeKey": "aevum_fracture",
+    "arcId": "arc_uchronia_no_only_timeline",
+    "loreRole": "Agente de la République de Lume, seule personne à se souvenir de quatre versions incompatibles de la capitale.",
+    "stageIds": [
+      "uchronia_four_midnights",
+      "uchronia_ministry_correct_history",
+      "uchronia_one_history_engine"
+    ]
+  },
+  "constraints": [
+    "Le portrait individuel V2 fixe le visage fin, les yeux gris bleu, le carré court violet-noir balayé sur le côté, le foulard bleu nuit et le manteau marine à liseré cyan. Conserver les gants noirs, le pantalon anthracite et les bottes hautes lacées. Les cheveux longs de l’ancien atlas sont exclus.",
+    "Une seule Élise en pied dans les scènes habitées. Les différences entre les quatre histoires se lisent dans l’architecture et les objets. Respecter les côtés du portrait, les proportions et les parties documentées du costume. CG13 emprunte seulement la tenue extérieure de Tomas Grey.",
+    "Pixel art vertical 3:4. Préserver les diagonales de lumière cyan sur fond de pierre sombre et les accents ambre des fenêtres. Laisser une marge autour des bottes et des pans du manteau. Aucun texte, uniforme historique réel ou emblème ajouté.",
+    "Les lieux et gestes proposés interprètent le récit de la République de Lume. Préserver les contradictions de chaque chronologie. Tous publics, tenues opaques, sans romance ni violence graphique. Les hypothèses de CG12 à CG15 restent distinctes du récit établi."
+  ],
+  "canonicalFidelityApproved": false,
+  "generatedImageCount": 0,
+  "slots": [
+    {
+      "slot": "CG01",
+      "slotNumber": 1,
+      "type": "characterSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "L’agente qui se souvient de Lume",
+      "poseBrief": "Élise de trois quarts, debout au repos, tourne ses yeux gris bleu vers un dôme qu’elle reconnaît. Ses deux mains gantées restent dégagées et le vent soulève le pan gauche de son manteau.",
+      "backgroundBrief": "Les toits de la Capitale aux Quatre Minuits découpent un ciel indigo. Un dôme éclairé en bleu domine les toits bas, à distance des fenêtres orange de la rive opposée.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG02",
+      "slotNumber": 2,
+      "type": "weaponSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le foulard de la République de Lume",
+      "poseBrief": "Le seul foulard bleu nuit du portrait, posé en diagonale sur un présentoir bas. Reproduire ses larges plis superposés et sa pointe bleue. Laisser le contour entier visible, sans mannequin ni insigne.",
+      "backgroundBrief": "Vestiaire de l’agence avant la relève. Une lucarne découpe un rectangle cyan sur le bois gris et dessine une ombre chaude au bord du tissu.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG03",
+      "slotNumber": 3,
+      "type": "decorSolo",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "La place aux quatre horizons",
+      "poseBrief": "Vue d’ensemble déserte depuis une marche basse. Les joints cyan du pavage divergent vers quatre silhouettes successives de la même capitale, réunies autour d’une seule place.",
+      "backgroundBrief": "À minuit, un dôme de cuivre, un viaduc ferroviaire, un quartier aux tours noires et un jardin en terrasse occupent chacun une profondeur différente. Des fenêtres éteintes ponctuent chaque quartier.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG04",
+      "slotNumber": 4,
+      "type": "coherentScene",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Un dossier pour trois témoignages",
+      "poseBrief": "Penchée sur un pupitre, Élise fait glisser de la main gauche trois vues contradictoires du même pont dans une chemise ouverte. Son index droit retient celle où le pont manque.",
+      "backgroundBrief": "Dans les archives labyrinthiques du Ministère de l’Histoire Correcte, un rai de lumière tombe sur les trois silhouettes du pont. Les tiroirs entrouverts disparaissent dans le bleu.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG05",
+      "slotNumber": 5,
+      "type": "actionScene",
+      "family": "Nexus",
+      "canonStatus": "nexus-variant",
+      "themeBrief": "Passeport Impossible",
+      "poseBrief": "Adaptation Nexus de sa technique de passage. Élise pivote sur le pied droit et franchit en diagonale une découpe de lumière, le bras gauche en avant. Le bord cyan du manteau prolonge sa trajectoire.",
+      "backgroundBrief": "Au milieu d’un escalier diplomatique, les marches de marbre se changent en caillebotis suspendus. Seul le rectangle de la porte appartient aux deux époques.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG06",
+      "slotNumber": 6,
+      "type": "introPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le train arrivé à deux minuits",
+      "poseBrief": "Une botte dépasse le seuil du wagon. Élise garde la main gantée sur le montant, le menton relevé vers la sortie. Le foulard bleu suit le courant d’air du quai.",
+      "backgroundBrief": "Sous la grande verrière, deux ombres de la même locomotive tombent en sens inverse. Un passage éclairé au gaz mène à la ville quadrillée de bleu.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG07",
+      "slotNumber": 7,
+      "type": "victoryPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Quatre passés sauvegardés",
+      "poseBrief": "Élise se redresse et desserre les poings. Quatre lueurs se reflètent sur la boucle argentée de sa ceinture, tandis que son regard suit celle qui a tardé à se rallumer.",
+      "backgroundBrief": "Salle d’archivage du Moteur de l’Histoire Unique. Quatre alvéoles de même taille retiennent chacune la silhouette intacte d’un quartier, à égale hauteur.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG08",
+      "slotNumber": 8,
+      "type": "defeatPose",
+      "family": "Canon",
+      "canonStatus": "project-canon",
+      "themeBrief": "Le témoin a changé d’adresse",
+      "poseBrief": "À demi accroupie dans le renfoncement d’une porte, Élise protège une enveloppe sous son manteau. Elle regarde le seuil voisin disparaître, les deux bottes rapprochées sur la dernière dalle stable.",
+      "backgroundBrief": "Couloir de Lume où une façade de brique recouvre une rangée de portes. La lumière ambrée d’un vestibule persiste dans un joint bleu du mur.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG09",
+      "slotNumber": 9,
+      "type": "beachFamily",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Quatre marées sur la plage de Lume",
+      "poseBrief": "Assise de profil sur une serviette, Élise compare deux coquillages avec un sourire. Son carré violet reste au vent, sa veste marine légère bordée de cyan couvre un pantalon de toile.",
+      "backgroundBrief": "Une plage de sable clair porte quatre lignes d’algues parallèles. Des cabines bleues et une jetée de bois se reflètent dans des flaques à des hauteurs différentes.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG10",
+      "slotNumber": 10,
+      "type": "maidService",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Le thé du dernier train",
+      "poseBrief": "En tablier clair sur ses manches marine, Élise avance d’un petit pas entre les tables. Elle tient à deux mains un plateau dont les quatre tasses dépareillées dessinent un carré.",
+      "backgroundBrief": "Salon de thé d’une gare suspendue. Le soleil traverse une verrière à losanges et la vapeur des tasses se mêle à celle des trains derrière la vitre.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG11",
+      "slotNumber": 11,
+      "type": "goofy",
+      "family": "Fan Art",
+      "canonStatus": "fan-art",
+      "themeBrief": "Un parapluie en avance",
+      "poseBrief": "Une bourrasque retourne son parapluie juste avant la première goutte. Élise penche le buste de côté pour le rattraper, un sourcil levé, tandis que son foulard file en sens inverse.",
+      "backgroundBrief": "Sur un quai sec, un unique petit nuage carré arrose déjà le reflet du parapluie dans la vitrine d’un marchand.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG12",
+      "slotNumber": 12,
+      "type": "alignmentSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "Et si Élise choisissait un seul souvenir ?",
+      "poseBrief": "Tournée de trois quarts vers les casiers du Ministère, Élise regarde par-dessus son col. Sa main retient une seule vue de Lume pendant que les trois autres s’effacent au fond du tiroir.",
+      "backgroundBrief": "Bureau du Ministre d’Hier. Les empreintes pâles de trois cartes retirées entourent le plan intact d’une capitale aux fenêtres toutes identiques.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG13",
+      "slotNumber": 13,
+      "type": "iconicOutfitSwap",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "La tenue de chantier de Tomas Grey",
+      "poseBrief": "Élise se présente de côté sur son appui extérieur, le bras écarté pour dégager les pans doublés d’orange du manteau de Tomas. Seuls le manteau, le foulard ardoise et les épaulières changent. Conserver son carré et sa morphologie.",
+      "backgroundBrief": "Cabine d’essayage du Commonwealth du Ciel ouverte sur une place en travaux. Le portrait V2 de Tomas sert uniquement au dessin de la tenue, sans autre accessoire ni second personnage.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json",
+        "docs/cg/tomas-grey-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG14",
+      "slotNumber": 14,
+      "type": "zombieVersion",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "La mémoire en boucle",
+      "poseBrief": "L’effet du Moteur interrompt le pas d’Élise. Elle s’incline, le regard fixe, une paume arrêtée juste au-dessus d’une poignée. Des carrés cyan figent successivement le bas de son manteau, le visage et les membres restant entiers.",
+      "backgroundBrief": "Un palier du Ministère revient à l’identique à chaque étage. L’ombre de la poignée se répète sur les portes closes comme une image restée en mémoire.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    },
+    {
+      "slot": "CG15",
+      "slotNumber": 15,
+      "type": "futureExperienced",
+      "family": "What If",
+      "canonStatus": "what-if",
+      "themeBrief": "L’archiviste des quatre futurs",
+      "poseBrief": "Dans un avenir possible après l’archivage des quatre histoires, Élise avance de profil et lève le talon arrière. Une mèche argentée se glisse dans son carré violet. Elle tient quatre chemises de même épaisseur contre son flanc.",
+      "backgroundBrief": "Nouvelle bibliothèque publique de Lume. Quatre galeries de matériaux différents convergent vers une salle de lecture commune dont les hautes fenêtres donnent sur les anciens quartiers.",
+      "sourceRefs": [
+        "docs/cg/elise-varenne-reference-evidence-wave11-2026-10-26.json"
+      ],
+      "status": "planned-not-generated",
+      "generatedImageCount": 0
+    }
+  ]
+}

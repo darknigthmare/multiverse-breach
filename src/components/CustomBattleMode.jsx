@@ -456,7 +456,10 @@ export default function CustomBattleMode({
 
   const returnToSetup = (reason = 'quit') => {
     setLaunchedBattle(null);
-    endDedicatedSession({ ...pendingBattleReportRef.current, reason: reason === 'quit' ? 'abandoned' : 'completed', result: reason });
+    const pending = pendingBattleReportRef.current;
+    endDedicatedSession(reason !== 'quit' && pending?.result === reason
+      ? { ...pending, reason: 'completed' }
+      : { reason: 'abandoned', result: reason });
     pendingBattleReportRef.current = null;
   };
 
@@ -508,7 +511,7 @@ export default function CustomBattleMode({
         customBattle={runtimeStage.customBattle}
         hudTheme={resolveActiveHudTheme(portalCollection)}
         onSessionComplete={(result, summary) => {
-          pendingBattleReportRef.current = { result, summary };
+          pendingBattleReportRef.current = { mode: runtimeStage.mode, result, summary };
         }}
         onBattleEnd={(result) => returnToSetup(result)}
         onPauseRequest={onPauseRequest}

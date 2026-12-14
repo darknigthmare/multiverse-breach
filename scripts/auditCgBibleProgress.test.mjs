@@ -123,17 +123,25 @@ test('an internal reference needs its own matching bitmap, receipt and bible rec
   }
   Object.assign(input.bible.subjects[0], { incarnation: { status: 'original-project-canon' },
     localVisuals: [{ ...ref, canonicalProjectReference: true }] });
-  assert.equal((await auditCgProgress(input)).originalReferences.verified, 1);
+  input.batch.subjects[0].jobs[0].queueStatus = 'ready-for-generation';
+  const valid = await auditCgProgress(input);
+  assert.equal(valid.originalReferences.verified, 1);
+  assert.deepEqual(valid.originals, { available: 2, applicable: 14, subjectsComplete: 0, unproduced: 12, readyForGeneration: 1 });
+  assert.match(formatCgProgress(valid), /Scènes originales prêtes parmi celles à produire \| 1 \| 12 \| 8,333 %/);
   await writeFile(path.join(root, ref.sourceFile), 'changed');
   const report = await auditCgProgress(input);
   assert.equal(report.originalReferences.verified, 0);
+  assert.equal(report.originals.readyForGeneration, 0);
   assert.match(report.issues[0].reason, /Reference SHA-256/);
 });
 
 test('December deliveries are accessible through hero ownership, with no invented revisions or approvals', async () => {
   const load = async name => JSON.parse(await readFile(new URL('../docs/cg/' + name, import.meta.url)));
-  for (const [name, count] of [['ixo-9', 8], ['brokk-embervein', 5]]) {
-    const receipt = await load(name + '-continuation-2026-12-14.json');
+  for (const [name, count] of [
+    ['ixo-9-continuation', 8], ['brokk-embervein-continuation', 5], ['brokk-embervein-finale', 10],
+    ['korr-venn-finale', 15], ['king-of-pop-avatar-finale', 1]
+  ]) {
+    const receipt = await load(name + '-2026-12-14.json');
     assert.equal(receipt.entries.length, count);
     const owner = { unlockedHeroes: [receipt.characterId] };
     for (const entry of receipt.entries) {

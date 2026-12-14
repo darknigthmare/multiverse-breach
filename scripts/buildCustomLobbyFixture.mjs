@@ -29,6 +29,9 @@ await build({ root, configFile: false, publicDir: false, base: './', plugins: [{
         useEffect(() => { window.__customLobbyQA.handoff = ${fighter ? '{ mode: "Fighter", config: props.customConfig, paused: props.sessionPaused }' : '{ mode: props.stage.mode, stage: props.stage, team: props.activeTeam, custom: props.customBattle, paused: props.sessionPaused }'}; }, [props]);
         return React.createElement('section', {className: 'custom-lobby-battle-fixture', 'data-testid': 'battle-handoff'},
           React.createElement('h2', {}, 'Battle handoff fixture'),
+          React.createElement('button', {type: 'button', onClick: () => {
+            ${fighter ? "props.onSessionEnd({ reason: 'completed', report: { mode: 'Fighter', result: 'defeat' } }); props.onExit();" : "props.onSessionComplete('victory', null); props.onBattleEnd('victory');"}
+          }}, 'Simulate match completion'),
           React.createElement('button', {type: 'button', onClick: () => ${fighter ? 'props.onExit()' : "props.onBattleEnd('quit')"}}, 'Return to preparation'));
       }`;
   },

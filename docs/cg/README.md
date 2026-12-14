@@ -1,6 +1,29 @@
 # Production CG — fidélité et variantes
 
-## État de la galerie au 14 décembre 2026
+## Avancement au 14 décembre 2026 · deuxième livraison
+
+Le [bilan par thème](BILAN_FINALE_2026-12-14.md) mesure les images qui s’ouvrent dans la galerie locale avec tous les médias installés. Les huit exceptions documentées restent hors du total applicable. Le classeur Excel du 20 novembre reste un instantané de cette date.
+
+| Périmètre | Première livraison | Après cette livraison | Avancement |
+|---|---:|---:|---:|
+| [Brokk Embervein](brokk-embervein-finale-2026-12-14.json) | 5/15 | 15/15 | 100 % |
+| [Korr Venn](korr-venn-finale-2026-12-14.json) | 0/15 | 15/15 | 100 % |
+| [King of Pop Avatar](king-of-pop-avatar-finale-2026-12-14.json) | 14/15 | 15/15 | 100 % |
+| Références d’identité des originaux | 76/84 | 84/84 | 100 % |
+| Séries originales complètes | 71/84 | 74/84 | 88,10 % |
+| Illustrations originales | 1 084/1 257 | 1 110/1 257 | 88,31 % |
+| Séries complètes sur tous les univers | 98/1 912 | 101/1 912 | 5,28 % |
+| Illustrations sur les 525 univers | 1 779/28 672 | 1 805/28 672 | 6,30 % |
+
+Les dix personnages originaux encore incomplets disposent de **147 fiches de scène prêtes sur 147**. Chaque scène figure dans le plan, la bible et la file de production. L’audit exige le statut `ready-for-generation` et une référence d’identité vérifiée. Les 147 images restent à créer. Les sprites documentent l’identité à leur propre échelle. Les détails de costume qu’ils ne montrent pas demandent une revue.
+
+Le catalogue compte 278 séries partielles et 1 533 sans illustration. Sur 26 867 cases à produire, 26 427 attendent une référence, 193 un brief individuel, 228 sont prêtes et 19 ont fait l’objet d’un refus. Les 94 variantes antérieures sont accessibles. Les [notes de revue](reviews/README-finale-2026-12-14.md) détaillent les écarts visuels et l’historique de la tenue Rhythm Guard. Aucune validation de fidélité 1:1 n’est déduite de ces chiffres.
+
+### Consulter une copie hors ligne
+
+La commande `python3 scripts/buildCgBibleGallery.py /chemin/vers/nouveau-dossier` exporte un index de 1 912 personnages et une sélection de 46 illustrations en pleine résolution. Ouvrir `index.html` dans le dossier produit. Pour contrôler ensuite le dossier et son ZIP avec les médias du dépôt, ajouter `--check` avant le chemin.
+
+## Historique du 14 décembre 2026 · première livraison
 
 La [bible](roster-fidelity-bible-2026-10-18.json), le [plan](roster-production-2026-10-18.json) et la [file de production](roster-global-batch-wave11-2026-10-26.json) conservent leurs noms historiques. Le classeur Excel du 20 novembre reste un instantané de cette date.
 
@@ -18,7 +41,7 @@ Sur 28 680 cases, huit ont une exception documentée. **98 fiches couvrent toute
 
 ### Reproduire le décompte
 
-Pour actualiser le [bilan du 14 décembre](BILAN_2026-12-14.md), lancer `npm run --silent cg:bible:bilan`. Les options `-- --oc --gaps` ajoutent le détail des fiches originales incomplètes. L’option `-- --hero ixo_9` limite le calcul à un seul personnage. Une case sans objet sort du dénominateur. Un fichier inaccessible reste dans le dénominateur et déclenche une anomalie.
+Le [premier bilan du 14 décembre](BILAN_2026-12-14.md) reste consultable. Pour produire un bilan à jour, lancer `npm run --silent cg:bible:bilan`. Les options `-- --oc --gaps` ajoutent le détail des fiches originales incomplètes. L’option `-- --hero ixo_9` limite le calcul à un seul personnage. Une case sans objet sort du dénominateur. Un fichier inaccessible reste dans le dénominateur et déclenche une anomalie.
 
 Depuis la racine, utiliser Node 22 avec les dépendances du dépôt et les médias déployés dans `public`, y compris les contenus DLC et Git LFS. Les trois premières commandes produisent du JSON sur la sortie standard.
 

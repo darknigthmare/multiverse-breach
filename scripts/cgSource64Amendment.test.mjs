@@ -6,13 +6,15 @@ import path from 'node:path';
 import { register } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { historicalCgRoot } from './fixtures/cg2333Publication.mjs';
 import { CG_SOURCE64_ACTOR_IDS, CG_SOURCE64_AMENDMENT_PATH, CG_SOURCE64_AMENDMENT_SHA256,
   CG_SOURCE64_HISTORICAL_PLAN_SHA256, projectCgSource64Amendment } from './cgSource64Amendment.mjs';
 
 register('./sourceSceneTestLoader.mjs', import.meta.url);
 const { HEROES_DB } = await import('../src/game/heroes.js');
 const { CG_CATALOG } = await import('../src/game/cg/cgCatalog.js');
-const root = fileURLToPath(new URL('../', import.meta.url));
+const { serializeCgRosterProductionPlan } = await import('./buildCgRosterProductionPlan.mjs');
+const root = historicalCgRoot(fileURLToPath(new URL('../', import.meta.url)), serializeCgRosterProductionPlan);
 const digest = value => createHash('sha256').update(value).digest('hex');
 const hash = value => digest(JSON.stringify(value));
 const amendment = JSON.parse(readFileSync(path.join(root, CG_SOURCE64_AMENDMENT_PATH)));

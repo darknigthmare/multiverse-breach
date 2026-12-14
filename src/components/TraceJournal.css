@@ -52,3 +52,41 @@
   .trace-view button { flex:1 1 auto; min-width:0; padding:6px 5px; font-size:16px; }
   .trace-city .trace-meter strong { line-height:1.1; }
 }
+.trace-modes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.trace-modes .trace-mode {
+  isolation:isolate; position:relative; display:grid; justify-content:stretch;
+  grid-template-rows:minmax(85px,1fr) auto auto auto auto;
+  padding:16px; gap:7px; text-align:left; background:#10152b; border-color:#d2b78866;
+}
+.trace-mode img, .trace-mode::before {
+  position:absolute; inset:0; width:100%; height:100%; z-index:-2; object-fit:cover; object-position:50% 20%;
+}
+.trace-mode::before { content:""; z-index:-1; background:linear-gradient(0deg,#070d1e 10%,#090f21f5 38%,#090e1ed6 55%,#090d1908 100%); }
+.trace-mode strong { display:flex; align-items:center; justify-content:space-between; align-self:end;
+  font:600 clamp(17px,1.6vw,24px)/1.15 'Arca Cinzel',serif; text-shadow:0 1px 4px #000; }
+.trace-mode strong svg { color:var(--accent); }
+.trace-mode .trace-score { display:flex; align-items:baseline; gap:8px; justify-content:space-between; color:var(--muted); }
+.trace-score b { color:var(--accent); font-size:clamp(23px,2vw,32px); line-height:1.1; }
+.trace-mode small { font-size:15px; color:var(--muted); }
+.trace-mode i { display:block; background:#bfc8ed30; height:4px; }
+.trace-mode i i { background:linear-gradient(90deg,#6db8bf,#92fff9); }
+.trace-mode[data-complete="true"] { border-color:#ffc876; }
+.trace-mode[data-complete="true"] i i { background:var(--accent); }
+.trace-mode[data-complete="true"] small { color:var(--accent); }
+@media(max-width:930px) {
+  .trace-modes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .trace-modes .trace-mode { grid-template-rows:minmax(66px,1fr) auto auto auto auto; padding:11px; }
+}
+@media(max-width:520px) {
+  .trace-view { gap:4px; }
+  .trace-view button { padding-inline:3px; font-size:15px; }
+  .trace-modes .trace-mode { padding:9px; font-size:15px; letter-spacing:0; gap:5px; }
+  .trace-mode strong { font-size:16px; }
+  .trace-mode small { font-size:14px; }
+}
+@media(max-width:355px) {
+  .trace-mode .trace-score { flex-wrap:wrap; gap:2px; }
+  .trace-modes .trace-mode { font-size:14px; }
+  .trace-mode strong { font-size:14px; }
+  .trace-view button { font-size:14px; letter-spacing:0; }
+}

@@ -1,0 +1,1037 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "brokk_embervein",
+  "heroId": "brokk_embervein",
+  "incarnation": "Valedor: The Shattered Crown — Brokk Embervein, canon original du projet (2026) — selected V2",
+  "planFile": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+  "canonicalFidelityApproved": false,
+  "sourceSha256": "55a67509843e0e45b4f2a66ac92b4ddcbbb0d1874f4e5360c4e815ab1ab97579",
+  "reviewFile": "docs/cg/reviews/brokk-embervein-finale-2026-12-14.json",
+  "reviewSha256": "9d50d10f825b2a4fa9007c5908f9f218e5dc3b4fec5d5c1f0c240a41aed18a1f",
+  "entries": [
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:introPose:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — La porte rouverte",
+        "en": "Brokk Embervein — The gate reopens"
+      },
+      "type": "introPose",
+      "slotNumber": 6,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-introPose-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Brokk passe sous l’arche restaurée. Au-delà du seuil, les fours de la cité libre brûlent de nouveau.",
+        "en": "Brokk steps through the restored arch. Beyond the threshold, the furnaces of the free city burn again."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/06-introPose.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg06",
+      "backgroundDescription": "Open stone gate into the free-city forge quarter Both boots cross a low threshold above glistening stonework. Whole dwarf with hammer safely clear of arch and cloak panels. Stone streets and timber workstalls below distant mint citadel. Silver blue mist and warm orange lantern pools.",
+      "background": {
+        "location": "Open stone gate into the free-city forge quarter",
+        "foreground": "Both boots cross a low threshold above glistening stonework.",
+        "midground": "Whole dwarf with hammer safely clear of arch and cloak panels.",
+        "background": "Stone streets and timber workstalls below distant mint citadel.",
+        "lighting": "Silver blue mist and warm orange lantern pools."
+      },
+      "poseId": "brokk-embervein-wave11-cg06",
+      "poseBrief": "Brokk strides through the arch with his left boot forward. His right hand gathers the apron and his left holds the hammer upright, head high.",
+      "themeBrief": "Arrival at the repaired free-city gate.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le pied gauche franchit le seuil, le droit reste en appui sur la pointe. La tête du marteau est en haut, alors que le brief la plaçait en bas. Les pavés brillent d’humidité."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14.png",
+          "sha256": "2e5fa6bcf4f7206ed44aa92f6321ceefc751e945edcc6e0fd43b4e8826ddc2df",
+          "bytes": 3035177,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14.webp",
+          "sha256": "9d4c26a1e3ba4d8c8fdd5c5d877f44a43195c803d37c47e5dd60b1421604fef8",
+          "bytes": 928142,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/intro-pose-finale-2026-12-14-thumb.webp",
+          "sha256": "a443d8ae4c138dd9e4711aba35db9798aa5f8cbda5542e284ef05b756962e359",
+          "bytes": 78582,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:victoryPose:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — Un serment tenu",
+        "en": "Brokk Embervein — A promise kept"
+      },
+      "type": "victoryPose",
+      "slotNumber": 7,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-victoryPose-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "À la fin du chantier, Brokk s’assied sur la terrasse. La grue du port se découpe sur le soleil couchant.",
+        "en": "With the repairs complete, Brokk rests on the terrace. The harbour crane stands against the setting sun."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/07-victoryPose.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg07",
+      "backgroundDescription": "High clan forge garden terrace Wide clear paving and two complete strapped boot soles. Single bearded dwarf at rest with whole separate hammer. Quiet blue harbor and restored crane silhouette at sunset. Copper sunset with cool blue stone and restrained orange seams.",
+      "background": {
+        "location": "High clan forge garden terrace",
+        "foreground": "Wide clear paving and two complete strapped boot soles.",
+        "midground": "Single bearded dwarf at rest with whole separate hammer.",
+        "background": "Quiet blue harbor and restored crane silhouette at sunset.",
+        "lighting": "Copper sunset with cool blue stone and restrained orange seams."
+      },
+      "poseId": "brokk-embervein-wave11-cg07",
+      "poseBrief": "Seated upright on a stone bench with both boots planted apart, Brokk rests his right hand on his knee and steadies the vertical hammer with his left.",
+      "themeBrief": "Quiet victory after repairing a broken oath.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le gantelet droit repose à plat sur le genou, doigts vers le bas. La tête du marteau touche les dalles et les deux bottes restent visibles."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14.png",
+          "sha256": "a15065e6930c78e4941f8be25780b3913bd0f46ec855504553fe25f42161dc8b",
+          "bytes": 2955858,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14.webp",
+          "sha256": "078730d6bfd9466838c3624d9991b7b3a1969b0eaa83f04181ee7292d86b3928",
+          "bytes": 931818,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/victory-pose-finale-2026-12-14-thumb.webp",
+          "sha256": "0b6c25e58cb49298719fd2638442e844ccd8ec2804fdc65776e90aaa75650b40",
+          "bytes": 84056,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:defeatPose:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — Repli sous la pluie",
+        "en": "Brokk Embervein — Retreat in the rain"
+      },
+      "type": "defeatPose",
+      "slotNumber": 8,
+      "family": "Canon",
+      "rarity": "stable",
+      "canonStatus": "project-canon",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-defeatPose-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Brokk cède du terrain jusqu’à l’aqueduc. Sous l’arche, il reprend son souffle en gardant un œil sur les quais.",
+        "en": "Brokk falls back to the aqueduct. He catches his breath beneath the arch, keeping watch over the docks."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/08-defeatPose.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg08",
+      "backgroundDescription": "Rain shelter beneath an old dwarven aqueduct Wet grey paving below two entire braced boots. One intact stone shelter arch and complete single dwarf. Empty rain-dark stonework and timber docks beyond arch. Muted blue rain with small orange furnace reflections.",
+      "background": {
+        "location": "Rain shelter beneath an old dwarven aqueduct",
+        "foreground": "Wet grey paving below two entire braced boots.",
+        "midground": "One intact stone shelter arch and complete single dwarf.",
+        "background": "Empty rain-dark stonework and timber docks beyond arch.",
+        "lighting": "Muted blue rain with small orange furnace reflections."
+      },
+      "poseId": "brokk-embervein-wave11-cg08",
+      "poseBrief": "Brokk braces under the arch with knees bent and his right gauntlet raised towards his beard. He holds the hammer low and horizontal in his left hand.",
+      "themeBrief": "Dignified living retreat into shelter.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La main droite se rapproche de la barbe, légèrement au-dessus de la poitrine. Les jambes sont fléchies, les bottes et le marteau horizontal restent entiers."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14.png",
+          "sha256": "a2166fc30c192177daf67909b8edc902c4d25e561e8575b12cbd5894f8b6acb4",
+          "bytes": 2971341,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14.webp",
+          "sha256": "02d998038097729aaf75a1ff0b11c1665ea28cbc81495a1b66d2fdad4cc89b76",
+          "bytes": 888468,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/defeat-pose-finale-2026-12-14-thumb.webp",
+          "sha256": "ac384263e727040bbf11fbee60a10f413a3cf10ddfc3dca80cd9d1858449d388",
+          "bytes": 74004,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:beachFamily:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — Une coque en papier",
+        "en": "Brokk Embervein — A paper hull"
+      },
+      "type": "beachFamily",
+      "slotNumber": 9,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-beachFamily-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Le marteau peut attendre. Sur la plage du port, Brokk marque le dernier pli d’un bateau en papier.",
+        "en": "The hammer can wait. On the harbour beach, Brokk makes the last fold in a paper boat."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/09-beachFamily.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg09",
+      "backgroundDescription": "Quiet sheltered Valedor harbor beach Dry pale sand and three smooth pebbles below complete boots. Single source-clothed dwarf with complete paperboat and hammer rack. Empty small timber boats and distant blue crown citadel. Soft pink morning and blue-gold water reflection.",
+      "background": {
+        "location": "Quiet sheltered Valedor harbor beach",
+        "foreground": "Dry pale sand and three smooth pebbles below complete boots.",
+        "midground": "Single source-clothed dwarf with complete paperboat and hammer rack.",
+        "background": "Empty small timber boats and distant blue crown citadel.",
+        "lighting": "Soft pink morning and blue-gold water reflection."
+      },
+      "poseId": "brokk-embervein-wave11-cg09",
+      "poseBrief": "Brokk sits on a driftwood log with both boots on the sand. He holds a small folded paper boat between his gauntlets beside the hammer rack.",
+      "themeBrief": "Fully clothed family-safe harbor leisure.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les deux gantelets encadrent la barque de papier déjà formée. Le marteau est sur un portant distinct et les trois galets sont visibles sur le sable."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14.png",
+          "sha256": "dad5e1d51b5a4a1b70842cb0f355334f76442e902a1549b406f19ecb028e6ee9",
+          "bytes": 3049073,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14.webp",
+          "sha256": "04cbe478a5ad39132b2ecec2ce8c37127c5380f118427085f7017bd7ae724182",
+          "bytes": 901492,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/beach-family-finale-2026-12-14-thumb.webp",
+          "sha256": "b5387e235561e51fc84d31d677b788687557a6ed4c30aec995bc47f468f50ed2",
+          "bytes": 70420,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:maidService:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — La soupe de la forge",
+        "en": "Brokk Embervein — Soup from the forge"
+      },
+      "type": "maidService",
+      "slotNumber": 10,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-maidService-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Brokk quitte le chaudron avec un bol de soupe fumante et un petit pichet de terre cuite.",
+        "en": "Brokk steps away from the cauldron carrying a steaming bowl of soup and a little clay jug."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/10-maidService.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg10",
+      "backgroundDescription": "Quiet clan guest kitchen alcove Clean grey paving clear of both entire boots and apron hem. One dwarf serves simple bowl with full separate hammer rack. Stone hearth, plain shelves and small unlettered jars. Warm amber hearth and soft cool blue window highlights.",
+      "background": {
+        "location": "Quiet clan guest kitchen alcove",
+        "foreground": "Clean grey paving clear of both entire boots and apron hem.",
+        "midground": "One dwarf serves simple bowl with full separate hammer rack.",
+        "background": "Stone hearth, plain shelves and small unlettered jars.",
+        "lighting": "Warm amber hearth and soft cool blue window highlights."
+      },
+      "poseId": "brokk-embervein-wave11-cg10",
+      "poseBrief": "Brokk steps forward on his right foot, cradling the bowl in his right gauntlet while carrying the jug in his left. The hammer stays on its rack.",
+      "themeBrief": "Voluntary warm soup service at the forge.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La main droite porte directement le bol sans plateau. Le pichet est à gauche, le tablier opaque reste visible et le marteau repose sur un support."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14.png",
+          "sha256": "a6122984b7e6ce91f46c2833322bd8769c7d7e0c0c6833ce977b301c02ccaf96",
+          "bytes": 2762207,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14.webp",
+          "sha256": "60fa283d4b93d1e347525f539a9caeb3a0916bdc9826d4a64e9f4a61ac99466a",
+          "bytes": 802414,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/maid-service-finale-2026-12-14-thumb.webp",
+          "sha256": "c1a74ec9ed4deeda2652738a265442937d88ca3c22c774d454f661ca533b79c1",
+          "bytes": 69726,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:goofy:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — La feuille intruse",
+        "en": "Brokk Embervein — The wayward leaf"
+      },
+      "type": "goofy",
+      "slotNumber": 11,
+      "family": "Fan Art",
+      "rarity": "rare",
+      "canonStatus": "fan-art",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-goofy-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Une rafale d’automne traverse la cour. Brokk lève un pied pour retrouver son équilibre et une feuille s’accroche à sa barbe.",
+        "en": "An autumn gust sweeps across the yard. As Brokk lifts one foot to steady himself, a leaf catches in his beard."
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/11-goofy.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg11",
+      "backgroundDescription": "Breezy autumn repair court Orange leaves on clear grey stone beneath complete feet. Single dwarf with full beardbraids and harmless caught leaf. Empty timber scaffold and low unlettered clan plaques. Warm light from the open furnace against dark blue evening clouds.",
+      "background": {
+        "location": "Breezy autumn repair court",
+        "foreground": "Orange leaves on clear grey stone beneath complete feet.",
+        "midground": "Single dwarf with full beardbraids and harmless caught leaf.",
+        "background": "Empty timber scaffold and low unlettered clan plaques.",
+        "lighting": "Warm light from the open furnace against dark blue evening clouds."
+      },
+      "poseId": "brokk-embervein-wave11-cg11",
+      "poseBrief": "Balanced on his right boot with the left knee raised, Brokk reaches into his beard with his right hand. The hammer hangs upright in his left.",
+      "themeBrief": "Harmless falling leaf caught in orange beard.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La feuille orangée se confond en partie avec la tresse. Le ciel sombre et les lueurs de la forge donnent à la cour un aspect de crépuscule."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14.png",
+          "sha256": "70ff02be4b52b4187a9a8bc1e2394a3e25d3a0d6feffa22d0de2e863e4414db0",
+          "bytes": 3034338,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14.webp",
+          "sha256": "fff3b784e778408770aaac773059c6ba5c65e0ea041f5ab5bdc5a123a8491014",
+          "bytes": 957124,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/goofy-finale-2026-12-14-thumb.webp",
+          "sha256": "2815f5cae66f2341129a90ef5bde63a0911bfad0e16bbfbf905f39e525ac68a0",
+          "bytes": 88190,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:alignmentSwap:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — Le gardien de la Couronne",
+        "en": "Brokk Embervein — Guardian of the Crown"
+      },
+      "type": "alignmentSwap",
+      "slotNumber": 12,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-alignmentSwap-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Et si Brokk prêtait serment à la Couronne et interdisait aux délégués de la cité libre l’accès au conseil ?",
+        "en": "What if Brokk swore allegiance to the Crown and barred the free city’s delegates from the council chamber?"
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/12-alignmentSwap.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg12",
+      "backgroundDescription": "Closed free-city crown council threshold Unlettered geometric slabs below two whole closed boots. Brokk stands between two pairs of grey stone columns and raised braziers. Closed double doors bear a split golden crown beneath the distant citadel. Severe blue-gold crosslight with unchanged warm face.",
+      "background": {
+        "location": "Closed free-city crown council threshold",
+        "foreground": "Unlettered geometric slabs below two whole closed boots.",
+        "midground": "Brokk stands between two pairs of grey stone columns and raised braziers.",
+        "background": "Closed double doors bear a split golden crown beneath the distant citadel.",
+        "lighting": "Severe blue-gold crosslight with unchanged warm face."
+      },
+      "poseId": "brokk-embervein-wave11-cg12",
+      "poseBrief": "Brokk stands squarely with feet apart and his right palm raised towards the viewer. He holds the hammer upright in his left hand beside the council doors.",
+      "themeBrief": "Hypothetical rigid crown-restoration alignment.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La paume droite est levée, le marteau reste vertical à sa gauche. Quatre colonnes encadrent une porte ornée d’une couronne fendue, le brief en proposait trois."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14.png",
+          "sha256": "d53d8fc1e05f30134863d86015813cb9ff7b8ba9583cbbf546a7312422001445",
+          "bytes": 2889241,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14.webp",
+          "sha256": "d8b8e78642579145b2929484a3211aadea8faaec81a363c577f2f91c30203a16",
+          "bytes": 873942,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/alignment-swap-finale-2026-12-14-thumb.webp",
+          "sha256": "87fddc0f8830c7435d7dc1bf92e805b95850dfb9fbb10eeaa273bf3bba29772e",
+          "bytes": 74486,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:genderSwap:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — Les trois tresses",
+        "en": "Brokk Embervein — The three braids"
+      },
+      "type": "genderSwap",
+      "slotNumber": 13,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-genderSwap-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Et si la forgeronne du clan montait la garde sur les marches du bassin, face aux quais de Valedor ?",
+        "en": "What if the clan’s smith stood guard on the steps of the reflecting pool, looking out over the quays of Valedor?"
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/13-genderSwap.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg13",
+      "backgroundDescription": "Quiet clan oath stair beside a reflecting pool Two broad steps supporting two entire strapped boots. ONE female counterpart with source gear, no second outfit variation. Blue stone vaults and empty timber quays far behind. Clear cool dawn with restrained warm orange side light.",
+      "background": {
+        "location": "Quiet clan oath stair beside a reflecting pool",
+        "foreground": "Two broad steps supporting two entire strapped boots.",
+        "midground": "ONE female counterpart with source gear, no second outfit variation.",
+        "background": "Blue stone vaults and empty timber quays far behind.",
+        "lighting": "Clear cool dawn with restrained warm orange side light."
+      },
+      "poseId": "brokk-embervein-wave11-cg13",
+      "poseBrief": "A single female dwarf stands on two steps with her right boot higher and her right fist lowered. Three orange braids fall over her armour as she holds the hammer low in her left hand.",
+      "themeBrief": "ONE female dwarf interpretation only.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Le visage est dégagé, sans barbe ni moustache. Les trois tresses rousses passent devant le plastron. La botte droite repose sur la marche haute et les deux pieds sont cadrés."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14.png",
+          "sha256": "4037bac0be2c20896f7f7054444ff8baa18758504381f27416e0fbf0547efb57",
+          "bytes": 2790023,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14.webp",
+          "sha256": "c55239f61524913c683eea46f515ea7fd5b29a1ef21dd4f1da72c49448cac983",
+          "bytes": 813006,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/gender-swap-finale-2026-12-14-thumb.webp",
+          "sha256": "752f724afbbfa12ff0e4ceec46c567cbfd3637bc47acd775f7e069ce17f72411",
+          "bytes": 71852,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:zombieVersion:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — Sous l’éclipse",
+        "en": "Brokk Embervein — Under the eclipse"
+      },
+      "type": "zombieVersion",
+      "slotNumber": 14,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-zombieVersion-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Et si le serment brisé laissait sur la peau, les tresses et l’armure de Brokk les mêmes fissures que sur les dalles du port ?",
+        "en": "What if the broken oath marked Brokk’s skin, braids and armour with the same fractures that split the harbour stones?"
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/14-zombieVersion.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg14",
+      "backgroundDescription": "Fractured anvil platform below a dark crown eclipse Whole planted boot and clear lifted strapped boot above grey slabs. Visible non-gory corruption on the single source dwarf. A crane with loose chains rises over the stormy harbour below the eclipsed citadel. Pulsing cyan-orange corruption against deep blue storm sky.",
+      "background": {
+        "location": "Fractured anvil platform below a dark crown eclipse",
+        "foreground": "Whole planted boot and clear lifted strapped boot above grey slabs.",
+        "midground": "Visible non-gory corruption on the single source dwarf.",
+        "background": "A crane with loose chains rises over the stormy harbour below the eclipsed citadel.",
+        "lighting": "Pulsing cyan-orange corruption against deep blue storm sky."
+      },
+      "poseId": "brokk-embervein-wave11-cg14",
+      "poseBrief": "Brokk steps onto a cracked slab with his left boot, right foot lifted. Cyan and orange fractures spread across his cheek, braids, gauntlets, apron and greaves.",
+      "themeBrief": "Non-gory oath-code corruption ON source body.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "Les motifs cyan et orange gagnent le visage, les tresses, le tablier et les bottes. Les chaînes pendent de la grue, qui reste debout. La citadelle et l’éclipse restent lisibles."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14.png",
+          "sha256": "da37293e90c968d8dd17837318ac1b146ba0c482df041e9c429d62bca07f079e",
+          "bytes": 2943730,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14.webp",
+          "sha256": "af146cb623ab51c548b186dfec3e1fcd06bc03d5dccf0004f9669772463683e3",
+          "bytes": 900972,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/zombie-version-finale-2026-12-14-thumb.webp",
+          "sha256": "25360af15dd04e3b218f2129030258ce8efa93f88bf0788b960e53188fac4571",
+          "bytes": 77514,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    },
+    {
+      "id": "cg:valedor-the-shattered-crown:brokk-embervein:futureExperienced:openai-v1",
+      "universeKey": "valedor-the-shattered-crown",
+      "universeName": "Valedor: The Shattered Crown",
+      "characterKey": "brokk-embervein",
+      "characterId": "brokk_embervein",
+      "heroId": "brokk_embervein",
+      "characterName": "Brokk Embervein",
+      "title": {
+        "fr": "Brokk Embervein — Le pont des hivers",
+        "en": "Brokk Embervein — The winter bridge"
+      },
+      "type": "futureExperienced",
+      "slotNumber": 15,
+      "family": "What If",
+      "rarity": "anomaly",
+      "canonStatus": "what-if",
+      "continuityId": "valedor-the-shattered-crown-brokk-embervein-current-selected-v2-2026",
+      "contentRating": "family",
+      "ageStatus": "unknown-family-safe-only",
+      "consentStatus": "no-romance",
+      "characterReferenceId": "brokk-embervein-current-selected-v2-original-2026",
+      "promptId": "cg-brokk-embervein-futureExperienced-finale-2026-12-14",
+      "promptSummary": {
+        "fr": "Et si, devenu maître de forge, Brokk passait les matins d’hiver à dessiner les prochains ponts de Valedor ?",
+        "en": "What if Brokk became master smith and spent winter mornings drawing plans for Valedor’s next bridges?"
+      },
+      "publishedAt": "2026-12-14",
+      "source": "openai",
+      "rightsClass": "project-original",
+      "sourceRefs": [
+        "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+        "/images/oc-worlds/v2/valedor_shattered_crown/heroes/brokk_embervein.png",
+        "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json"
+      ],
+      "credits": {
+        "fr": "Création originale de Multiverse Breach, illustrée avec OpenAI ImageGen à partir du portrait interne V2.",
+        "en": "Original Multiverse Breach artwork illustrated with OpenAI ImageGen from the internal V2 portrait."
+      },
+      "unlock": {
+        "type": "heroOwned",
+        "heroId": "brokk_embervein"
+      },
+      "imagePath": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14.webp",
+      "thumbnailPath": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14-thumb.webp",
+      "generationMode": "openai-imagegen-built-in",
+      "promptFile": "docs/cg/prompts/wave11-2026-10-26/brokk-embervein/15-futureExperienced.txt",
+      "referenceReviewFile": "docs/cg/brokk-embervein-reference-evidence-wave11-2026-10-26.json",
+      "backgroundId": "brokk-embervein-wave11-cg15",
+      "backgroundDescription": "Restored harbor repair terrace at winter furnace dawn Two complete boots on clear blue stone without blocking props. Single source dwarf with map task and whole hammer beside bench. Repaired empty bridgework over snow-lined blue harbor roofs. Gentle gold dawn and restrained cool mint citadel glow.",
+      "background": {
+        "location": "Restored harbor repair terrace at winter furnace dawn",
+        "foreground": "Two complete boots on clear blue stone without blocking props.",
+        "midground": "Single source dwarf with map task and whole hammer beside bench.",
+        "background": "Repaired empty bridgework over snow-lined blue harbor roofs.",
+        "lighting": "Gentle gold dawn and restrained cool mint citadel glow."
+      },
+      "poseId": "brokk-embervein-wave11-cg15",
+      "poseBrief": "Brokk sits with a bridge plan on his right thigh and his right gauntlet on the page. His left hand steadies the hammer on the paving beside the bench.",
+      "themeBrief": "Single explicitly hypothetical future master smith.",
+      "themeSource": "docs/cg/brokk-embervein-wave11-plan-2026-10-26.json",
+      "visualReview": {
+        "status": "internal-reference-compared-with-limitations",
+        "canonicalFidelityApproved": false,
+        "notes": [
+          "La feuille porte un dessin de pont, sans inscription lisible à cette échelle. L’hiver et la restauration du pont distinguent la scène. Aucun vieillissement précis du visage n’est attesté."
+        ],
+        "limitations": [
+          "Une seule vue de référence du personnage. Les détails non visibles et la fidélité absolue restent à vérifier."
+        ]
+      },
+      "assets": {
+        "source": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14.png",
+          "sha256": "92edf6d2a6c70ae72c547d380509785425ebca6f98f2617a51504732da9885fa",
+          "bytes": 3046791,
+          "width": 1086,
+          "height": 1448,
+          "format": "png",
+          "channels": 3
+        },
+        "master": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14.webp",
+          "sha256": "54dcbf4df22ae08c99f076f2dab0399b4206b18d858d89d00b7fae4f1ca1c416",
+          "bytes": 947948,
+          "width": 1536,
+          "height": 2048,
+          "format": "webp",
+          "channels": 3
+        },
+        "thumbnail": {
+          "path": "/cg/valedor-the-shattered-crown/brokk-embervein/future-experienced-finale-2026-12-14-thumb.webp",
+          "sha256": "7fb0728c72f93f42613f6f598ebde062f3973087ee111bc79033e01bde65d1d4",
+          "bytes": 81406,
+          "width": 384,
+          "height": 512,
+          "format": "webp",
+          "channels": 3
+        }
+      }
+    }
+  ],
+  "promptSha256": {
+    "CG06": "8511f8b033fc78816e54e245976662b385e34c4c7a5c7c9c26c0ffe3f6809d98",
+    "CG07": "7dde634309d9258c8019cadc67f5a626f695d00068f22e19d4ae25078ace272c",
+    "CG08": "c22c76be4fd36d8381f68467d74961a7c00feae396006b992b69e0da6c7a95d4",
+    "CG09": "a79e251a2b15c48dc8c42bb038872ae9e4cc9ecbfe59d22d3b1b98dbc4ceb38a",
+    "CG10": "68332555353e33b3d7115d85d393d5cf661969c26326db114919973225d1dc1b",
+    "CG11": "71426ab296b085cc35cb92c82281d34d4d33ca791d0bdbadcad92254ff413c8f",
+    "CG12": "1c09d90d5f4d0af75680e225c1a3ba929bccdb5febb842c2142672d8776f43cf",
+    "CG13": "e838e6a720cb4eb7a8553b9687719661d7b505e72afa7e554ed2f5c4bf036360",
+    "CG14": "57a03d85cda66a3b64dc8f21541766aaa6e448c62f3efd8a409849b5b07223ac",
+    "CG15": "96f39c671a0583283a654c4fe97fca744b68211d07fe6e55961c3ffa836fc445"
+  },
+  "deliveredNewSlots": 10
+}

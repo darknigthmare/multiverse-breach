@@ -20,6 +20,7 @@ import { hasActiveModal } from './game/dialogFocus.js';
 import NetworkStatusBadge from './components/NetworkStatusBadge';
 import AuthPanel from './components/AuthPanel';
 import { destinationNavigation } from './game/gameDestinations.js';
+import { customBattleHistory } from './game/customBattleHistory.js';
 import { availableNexusEditions } from './game/nexusEditions.js';
 import IntroSequence from './components/IntroSequence';
 import { EQUIP_ITEMS_DB, EVENT_ITEMS_DB, HEROES_DB } from './game/heroes';
@@ -343,6 +344,7 @@ const hasMeaningfulTrace = payload => {
   if ((payload.completedStages || []).length > 0) return true;
   if ((payload.portalStats?.pulls || payload.portalStats?.packsOpened || 0) > 0) return true;
   if ((payload.activityProgress?.lifetimeAttempts || 0) > 0) return true;
+  if (customBattleHistory(payload.activityProgress).done > 0) return true;
   if ((payload.unlockedHeroes || []).some(heroId => heroId !== PLAYER_HERO_ID)) return true;
   // A payload from a legacy schema without onboarding metadata represents an
   // existing trace and must never be treated as an empty default.
@@ -2669,6 +2671,7 @@ function App() {
             unlockedHeroes: unlockedHeroes.length,
             journal: { heroes: [createPlayerHero(playerProfile), ...HEROES_DB], unlockedHeroes, completedStages,
               endingHistory: ocCampaignState.endingHistory, city: activityProgress.mosaicCharacterMissions,
+              activityProgress, raceCareer: portalCollection.raceCareer,
               hiddenUniverses: runtimeHiddenUniverses, disabledHeroes: disabledAssets.heroes, disabledStages: disabledAssets.stages },
             seasonLevel: Math.max(1, Math.floor((activityProgress.seasonXp || 0) / 250) + 1)
           }}

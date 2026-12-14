@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "characterId": "oryn_pell",
+  "heroId": "oryn_pell",
+  "characterName": "Oryn Pell",
+  "incarnation": "Thalassa Mnémique — Oryn Pell, canon original du projet (2026)",
+  "status": "qualified-internal-runtime-sprite-inspected",
+  "canonicalFidelityApproved": false,
+  "visualFidelityApproved": false,
+  "references": [
+    {
+      "path": "/sprites/generated/heroes/thalassa-mnemique/oryn-pell.png",
+      "sha256": "ba9a591e8ba1e092252b4786a8d032cc3bf65843bb34d1d8c19dc5281d651f10",
+      "bytes": 1105442,
+      "width": 1024,
+      "height": 1024,
+      "format": "png",
+      "role": "canonical-original-project-sprite-pack",
+      "sourceScope": "original-project-canon",
+      "canonicalProjectReference": true,
+      "referencePurpose": "identity",
+      "viewed": true,
+      "inspected": true,
+      "viewedAt": "2026-12-14"
+    }
+  ],
+  "visualLocks": {
+    "silhouette": [
+      "Plongeur massif au casque sphérique surmonté d’une poignée, pieds à pointes recourbées."
+    ],
+    "anatomy": [
+      "Deux bras gainés, deux jambes épaisses et genoux sous coques rondes. Corps entièrement enfermé."
+    ],
+    "costume": [
+      "Scaphandre ivoire à cerclages de laiton, ceinture à poche brune, gants sombres et bottes d’ancrage."
+    ],
+    "equipment": [
+      "Réserve dorsale cyan et tuyau sombre. La troisième rangée montre la lance de pression tenue à deux mains."
+    ],
+    "palette": [
+      "Ivoire, laiton, cuir brun, hublot et pastille thoracique turquoise."
+    ],
+    "face": [
+      "Le hublot circulaire lumineux quadrillé occupe tout l’avant du casque."
+    ],
+    "distinguishingMarks": [
+      "Poignée au sommet du casque et doubles crochets dorés des bottes."
+    ],
+    "forbiddenMixes": [
+      "Garder le casque scellé, sans traits humains derrière le hublot ni casque audio emprunté à Sio."
+    ]
+  },
+  "scopeLimitations": [
+    "Référence interne limitée au personnage du jeu. La planche ne certifie ni la fidélité absolue d’une illustration ni des droits de diffusion.",
+    "La planche laisse cachés le visage et une partie des raccords dorsaux."
+  ],
+  "sourceRefs": [
+    "DLC/ThalassaMnemique/data/ocDlcPacks.js",
+    "DLC/ThalassaMnemique/assets.json",
+    "/sprites/generated/heroes/thalassa-mnemique/oryn-pell.png"
+  ],
+  "incarnationDecision": {
+    "selectedSprite": "DLC/ThalassaMnemique/assets/sprites/generated/heroes/thalassa-mnemique/oryn-pell.png",
+    "reason": "L’identifiant de la fiche du DLC correspond à la planche sélectionnée en jeu. Les octets du PNG de l’extension et de son chemin public sont identiques."
+  }
+}

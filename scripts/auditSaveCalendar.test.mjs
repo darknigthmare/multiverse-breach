@@ -3,6 +3,7 @@ import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { getProgressKeys, getNextProgressRolloverDelay, migrateProgressCalendar } from '../src/game/progressCalendar.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
+import { customBattleHistory, recordCustomBattleResult } from '../src/game/customBattleHistory.js';
 import { readLocalSaveSnapshot, backupLocalSave, getSaveBackupKey } from '../src/game/saveRecovery.js';
 import { createLocalSaveGuard } from '../src/game/localSaveGuard.js';
 import { createCloudOperationEpoch } from '../src/game/cloudOperationEpoch.js';
@@ -103,13 +104,51 @@ test('a midnight defeat/result resets every daily field before setting the new d
   assert.equal(rollProgressCalendar(next, getProgressKeys(new Date('2026-10-17T12:00:00Z'))), next);
 });
 
+test('Libre preserves unknown history for old Traces and only restores valid, distinct format IDs', () => {
+  const legacy = { saveVersion: 9, portalCollection: { customBattlePreset: { mode: 'RPG' } }, activityProgress: { modeWins: { RPG: 7 } } };
+  for (const value of [undefined, null, 'Fighter', { RPG: true }, ['kart', 2, null]]) {
+    const save = sanitizeSaveCore({ ...legacy, activityProgress: { ...legacy.activityProgress, customBattleFormats: value } });
+    assert.equal(Object.hasOwn(save.activityProgress, 'customBattleFormats'), false);
+    assert.deepEqual(customBattleHistory(save.activityProgress), { known: false, formats: [], done: 0, total: 4 });
+  }
+  const imported = sanitizeSaveCore({ activityProgress: { customBattleFormats: ['Fighter', 'Smash', 'Smash', 'FPS', {}, null] } });
+  assert.deepEqual(imported.activityProgress.customBattleFormats, ['Smash', 'Fighter']);
+  assert.deepEqual(customBattleHistory(imported.activityProgress), { known: true, formats: ['Smash', 'Fighter'], done: 2, total: 4 });
+});
+
+test('Libre only records completed games, once per format, without changing campaign rewards or attempts', () => {
+  const original = Object.freeze({ lifetimeAttempts: 8, lifetimeWins: 4, modeWins: { RPG: 4 }, seasonXp: 43 });
+  for (const session of [
+    null, { reason: 'abandoned', mode: 'Smash', result: 'victory' },
+    { reason: 'error', report: { mode: 'Fighter', result: 'victory' } },
+    { reason: 'completed', mode: 'RPG', result: 'quit' },
+    { reason: 'completed', mode: 'Fighter' },
+    { reason: 'completed', mode: 'FPS', result: 'victory' }
+  ]) assert.equal(recordCustomBattleResult(original, session), original);
+  let progress = original;
+  for (const session of [
+    { reason: 'completed', report: { mode: 'Fighter', result: 'defeat', rewards: { seasonXp: 500 } } },
+    { reason: 'completed', mode: 'Smash', result: 'victory' },
+    { reason: 'completed', mode: 'RPG', result: 'defeat', summary: null },
+    { reason: 'completed', mode: 'Tactics', result: 'victory' }
+  ]) {
+    progress = recordCustomBattleResult(progress, session);
+    assert.equal(recordCustomBattleResult(progress, session), progress);
+  }
+  const formats = ['RPG', 'Tactics', 'Smash', 'Fighter'];
+  assert.deepEqual(progress, { ...original, customBattleFormats: formats });
+  const restored = sanitizeSaveCore(JSON.parse(JSON.stringify({ activityProgress: progress })));
+  assert.deepEqual(customBattleHistory(restored.activityProgress), { known: true, formats, done: 4, total: 4 });
+});
+
 test('Monday reset clears weekly claims, counters and modes together', async () => {
   const { rollProgressCalendar } = await import('../src/game/progressCalendar.js');
   const result = rollProgressCalendar({ ...getProgressKeys(new Date('2026-10-18T23:59:59Z')),
-    claimedWeekly: ['weekly'], weeklyWins: 9, weeklyItemActivations: 3, weeklyModeWins: { Fighter: 9 } },
+    claimedWeekly: ['weekly'], weeklyWins: 9, weeklyItemActivations: 3, weeklyModeWins: { Fighter: 9 }, customBattleFormats: ['Smash'] },
     getProgressKeys(new Date('2026-10-19T00:00:00Z')));
   assert.deepEqual(result.claimedWeekly, []);
   assert.equal(result.weeklyWins, 0);
   assert.equal(result.weeklyItemActivations, 0);
+  assert.deepEqual(result.customBattleFormats, ['Smash']);
   assert.deepEqual(result.weeklyModeWins, {});
 });

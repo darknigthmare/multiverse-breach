@@ -60,7 +60,9 @@ const cleanAst = node => JSON.stringify(node, (key, value) =>
 // These are reviewed producers of backdrop URLs. A changed algorithm requires
 // reviewing its reachable URLs before changing the recorded fingerprint.
 const REVIEWED_RESOLVERS = {
-  getter: '629b6aa14a80aa1873381c94c30caeed86a4b0f57917faa1601b91802382f91d',
+  // The mission override accepts only /images/oc-worlds/v2/<world>/stages/<key>.png.
+  // Profile tests cover the campaign files and rejection of optional DLC URLs.
+  getter: '70fb408d8c9e5e4e588a7d46a12a42062f00565c29c540ff2d2361726f1ef7fa',
   extension: 'f2709923afea57c612c7b68180aa60b23b911342b6b637d5ca698428a911707c',
   loreBuilder: '8c11760857ab00eb77cc013c4a23b5aa5914d77bb30064621ba288c42026b679',
   generatedModule: 'bef4698beb0d0aca6f681328dc3c46fd3361a2ebda9df8c7ff30657ba2bef05e',

@@ -26,7 +26,7 @@ export function buildDlcSharedDependencyReport({ root = ROOT } = {}) {
       excludedSharedFiles: plan.excludedSharedAssets.length,
       excludedSharedBytes: plan.excludedSharedAssets.reduce((sum, asset) => sum + measure(asset), 0),
       commonIntroIncluded: plan.publicAssets.some(asset => asset.publicPath === '/backgrounds/halo-tactics-openai.png'),
-      commonProfileIncluded: plan.publicAssets.some(asset => asset.publicPath === '/backgrounds/stargate-rpg-openai.png') });
+      commonProfileIncluded: plan.publicAssets.some(asset => asset.publicPath === '/images/campaign-oc/chapter-01-atrium-v1.png') });
   }
   const proof = plans.find(plan => plan.sharedDependencyProof).sharedDependencyProof;
   return { schemaVersion: 1,

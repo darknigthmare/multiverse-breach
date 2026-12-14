@@ -6,6 +6,8 @@ import { OC_CAMPAIGN_MISSIONS, OC_ORIGIN_LOCKS, OC_CAMPAIGN_ENDINGS } from '../g
 import { Chevron } from './NexusPanels.jsx';
 import './TraceJournal.css';
 
+const TraceModes = React.lazy(() => import('./TraceModes.jsx'));
+
 function Meter({ label, value, lang }) {
   return <div className="trace-meter">
     <div><strong>{label}</strong><span>{value.done} / {value.total}</span><b>{progressLabel(value, lang)}</b></div>
@@ -61,11 +63,14 @@ export default function TraceJournal({ data, lang, onNavigate }) {
   const modes = { RPG: 'RPG', Tactics: fr ? 'Tactique' : 'Tactics', Smash: fr ? 'Mêlée' : 'Melee' };
   return <div className="trace-journal">
     <div className="trace-view">
-      <button type="button" aria-pressed={view === 'summary'} onClick={() => setView('summary')}>{fr ? 'Vue d’ensemble' : 'Overview'}</button>
+      <button type="button" aria-pressed={view === 'summary'} onClick={() => setView('summary')}>{fr ? 'Bilan' : 'Overview'}</button>
       <button type="button" aria-pressed={view === 'city'} onClick={() => setView('city')}>{fr ? 'Cité' : 'City'}</button>
-      <button type="button" aria-pressed={view === 'worlds'} onClick={() => setView('worlds')}>{fr ? 'Par univers' : 'By world'} · {worlds.length}</button>
+      <button type="button" aria-pressed={view === 'modes'} onClick={() => setView('modes')}>Modes</button>
+      <button type="button" aria-pressed={view === 'worlds'} onClick={() => setView('worlds')}>{fr ? 'Univers' : 'Worlds'} · {worlds.length}</button>
     </div>
-    {view === 'city' ? <CityPage data={data} lang={lang} onNavigate={onNavigate} /> : view === 'summary' ? <div className="trace-overview">
+    {view === 'modes' ? <React.Suspense fallback={<p role="status">{fr ? 'Ouverture…' : 'Loading…'}</p>}>
+      <TraceModes data={data} lang={lang} summary={summary} onNavigate={onNavigate} />
+    </React.Suspense> : view === 'city' ? <CityPage data={data} lang={lang} onNavigate={onNavigate} /> : view === 'summary' ? <div className="trace-overview">
       <div className="trace-story">
         <img alt="" src={next?.image || '/visuals/nexus/mode-smash.webp'} />
         <div className="trace-story-rank">
@@ -111,7 +116,7 @@ export default function TraceJournal({ data, lang, onNavigate }) {
         <button type="button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>{fr ? 'Suivant' : 'Next'}</button>
       </div>}
     </>}
-    {view === 'city' ? <p>{fr ? 'Le total comprend les quartiers ouverts et les dossiers des héros recrutés, y compris leurs suites. Il évolue avec ta collection.'
+    {view === 'modes' ? null : view === 'city' ? <p>{fr ? 'Le total comprend les quartiers ouverts et les dossiers des héros recrutés, y compris leurs suites. Il évolue avec ta collection.'
       : 'Totals include open districts and reports for recruited heroes, including follow-ups. They grow with your collection.'}</p>
     : <p>{fr ? 'Progression de cette Trace sur les contenus installés et visibles. Chaque illustration compte une fois, toutes versions confondues.'
       : 'Progress for this Trace across visible installed content. Each illustration counts once across all versions.'}</p>}

@@ -1,4 +1,5 @@
 import { migrateProgressCalendar } from './progressCalendar.js';
+import { customBattleHistory } from './customBattleHistory.js';
 const unsafeKeys = new Set(['__proto__', 'prototype', 'constructor']);
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const stringIds = value => Array.isArray(value)
@@ -38,6 +39,11 @@ export function sanitizeSaveCore(save, { defaults = {}, knownHeroIds = [], playe
   result.portalStats = { ...record(save.portalStats), history: Array.isArray(save.portalStats?.history) ? save.portalStats.history.filter(entry => entry && typeof entry === 'object') : [] };
   for (const key of ['pulls', 'packsOpened', 'duplicateStreak']) result.portalStats[key] = safeSaveInteger(save.portalStats?.[key]);
   const progress = { ...record(save.activityProgress) };
+  if (Object.hasOwn(progress, 'customBattleFormats')) {
+    const history = customBattleHistory(progress);
+    if (history.known) progress.customBattleFormats = history.formats;
+    else delete progress.customBattleFormats;
+  }
   for (const key of ['itemActivations', 'weeklyItemActivations', 'dailyWins', 'weeklyWins', 'lifetimeWins', 'lifetimeAttempts', 'seasonXp', 'loginStreak']) progress[key] = safeSaveInteger(progress[key]);
   for (const key of ['claimedDaily', 'claimedWeekly', 'claimedMilestones']) progress[key] = [...new Set(stringIds(progress[key]))];
   for (const key of ['modeWins', 'dailyModeWins', 'weeklyModeWins', 'heroInstability']) progress[key] = safeRecord(progress[key], value => safeSaveInteger(value));

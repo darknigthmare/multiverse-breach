@@ -463,18 +463,22 @@ const document = {
   incarnationStatuses: count(subjects, s => s.incarnation.status)
  }, subjects
 };
-const encoded = `${JSON.stringify(document, null, 2)}\n`;
 if (process.argv.includes('--inspect')) {
- const id = process.argv[process.argv.indexOf('--inspect') + 1];
- const subject = subjects.find(subject => subject.characterId === id);
- assert(subject, `Unknown character to inspect: ${id}`);
- console.log(JSON.stringify(subject, null, 2));
+ // A named set can be reviewed together without replacing unrelated published dossiers.
+ const ids = process.argv[process.argv.indexOf('--inspect') + 1]?.split(',') || [];
+ assert(ids.length && new Set(ids).size === ids.length, 'Expected unique character IDs');
+ const selected = ids.map(id => {
+  const subject = subjects.find(subject => subject.characterId === id);
+  assert(subject, `Unknown character to inspect: ${id}`);
+  return subject;
+ });
+ console.log(JSON.stringify(selected.length === 1 ? selected[0] : selected, null, 2));
 } else if (process.argv.includes('--summary')) {
  console.log(JSON.stringify(document.summary, null, 2));
 } else if (process.argv.includes('--check')) {
- assert.equal(readFileSync(path.resolve(ROOT, OUTPUT), 'utf8'), encoded, 'Fidelity bible is stale; rerun builder.');
+ assert.equal(readFileSync(path.resolve(ROOT, OUTPUT), 'utf8'), `${JSON.stringify(document, null, 2)}\n`, 'Fidelity bible is stale; rerun builder.');
  console.log(`Fidelity bible current: ${subjects.length} subjects, ${subjects.length * 15} slots.`);
 } else {
- writeFileSync(path.resolve(ROOT, OUTPUT), encoded);
+ writeFileSync(path.resolve(ROOT, OUTPUT), `${JSON.stringify(document, null, 2)}\n`);
  console.log(JSON.stringify(document.summary, null, 2));
 }

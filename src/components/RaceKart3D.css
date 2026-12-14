@@ -111,6 +111,29 @@
 .kart-identity-brief { display: grid; gap: 5px; margin: 12px 0; padding: 10px 12px; border-left: 3px solid #75d8bc; background: #16313988; color: #d5eee9; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .kart-identity-brief span { color: #afc9c9; }
 .race-preflight-shell .race-track-option .kart-track-status { color: #decf9b; }
+.kart-objective-progress, .kart-track-empty, .kart-goal-race {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; color: #cde5e6;
+  font-size: 12px; line-height: 1.45; overflow-wrap: anywhere;
+}
+.kart-objective-progress, .kart-track-empty {
+  margin-bottom: 12px; padding: 10px; border: 1px solid #65c9be50; border-radius: 6px; background: #091d27;
+}
+.kart-objective-count { display: grid; flex: 1 1 162px; gap: 3px; font-variant-numeric: tabular-nums; }
+.kart-objective-count strong { color: #e7fffb; }
+.kart-objective-count span { color: #a7dbd6; }
+.kart-objective-progress button, .kart-track-empty button {
+  min-height: 44px; max-width: 100%; padding: 8px 12px; border: 1px solid #71cfc6; border-radius: 4px;
+  color: #d4fff7; background: #102e35; font: inherit; font-weight: 700; cursor: pointer;
+}
+.kart-pending-filter[aria-pressed="true"], .kart-series button[aria-pressed="true"] { color: #082128; background: #8bfce1; border-color: #c8ffeb; }
+.kart-goal-race { padding-top: 8px; border-top: 1px solid #65c9be50; }
+.kart-goal-race span, .kart-track-empty p { flex: 1 1 170px; margin: 0; }
+.race-preflight-shell .race-track-option .kart-track-goal {
+  color: #f1f7f7; font-size: 12px; line-height: 1.45; text-transform: none;
+  overflow-wrap: anywhere; padding-top: 4px;
+}
+.kart-track-goal b { color: #ffdf87; }
+.kart-track-goal[data-goal="done"] b { color: #87f5bd; }
 .race-preflight-shell :is(input, select, button):focus-visible { outline: 2px solid #e8ffc4; outline-offset: 3px; }
 @media (max-width: 860px) {
   .race-preflight-shell .race-preflight-grid { grid-template-columns: minmax(0, 1fr); }
@@ -120,6 +143,7 @@
   .race-mode-shell.race-world-3d .race-stat-grid { gap: 12px; }
 }
 @media (max-width: 480px) {
+  .kart-objective-progress button, .kart-track-empty button { width: 100%; }
   .kart-driver-grid, .race-preflight-shell .race-preflight-tracks { grid-template-columns: minmax(0, 1fr); }
   .race-world-3d .race-world-hud small { display: none; }
   .race-world-3d .race-world-hud .btn-retro { font-size: 10px; min-height: 42px; padding: 7px; }
@@ -180,3 +204,15 @@
 @media (max-width: 350px) {
   .race-mode-shell .race-hud-dock .race-touch-controls { grid-template-columns: repeat(3, 1fr); }
 }
+
+.kart-series {
+  flex: 1 1 100%; min-width: 0; display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px,100%), 1fr));
+}
+.kart-objective-progress .kart-series button {
+  display: grid; gap: 6px; align-content: space-between; min-width: 0; text-align: left;
+  padding: 10px; line-height: 1.35; font-size: 13px; overflow-wrap: anywhere;
+}
+.kart-series button span { font-variant-numeric: tabular-nums; font-size: 12px; }
+.kart-series progress { width: 100%; height: 5px; accent-color: #69efcf; }
+.kart-series [aria-pressed="true"] progress { accent-color: #084b49; }
