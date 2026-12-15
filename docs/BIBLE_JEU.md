@@ -287,3 +287,15 @@ Le [bilan des relais](audits/relais-2026-12-15/README.md) mesure la révision `5
 **De la Cité aux dossiers personnels.** À Balamb Garden, écoute Quistis, examine le pli de la carte et suis la piste jusqu’à la table de jeu. Le carnet permet de reprendre le parcours. Pour retrouver un récit, cherche son titre français ou anglais dans les cartes narratives. Les pages au-delà de la cent-vingtième carte sont accessibles.
 
 **Extinction et vestiaire.** Sur les terrains de Résonance, repère les deux cercles au briefing. Visite les deux pour ouvrir une traverse et déclencher le bonus local. Dans le vestiaire, les tenues de terrain du Nexus sont incluses avec leurs personnages. Le bouton de retour restaure la tenue de départ et les caractéristiques demeurent identiques.
+
+## 27. Du vestiaire aux terrains des Trames · 15 décembre 2026
+
+**RPG.** Dans les vingt mondes qui entourent le Nexus et les trois extensions originales, une action simple ou secondaire permet de choisir une borne. Deux bornes peuvent être activées par combat. Après la première, une flèche indique la liaison qui ajoute un bonus. À Ilyr, Nym puis Venn soigne l’équipe. Si tu as besoin d’agir immédiatement, Tal donne de l’ATB. Tu peux aussi garder ton action sans sélectionner de borne.
+
+**Combat et Mêlée.** En duel, saute depuis une plaque à emblème et surveille le repère d’atterrissage. Maintiens bas avant le sommet pour freiner ou laisse le saut se prolonger. Au Parvis des Trames, tu récupères de la garde sur le trajet court et de la jauge sur le trajet long. En Mêlée, lis la règle locale avant de changer de plateforme. Au Bazar de la Ligne-Pluie, le dessous d’un rail te protège quand la pluie devient acide.
+
+**Extinction et Cité.** Sur les nouvelles cartes de Résonance, choisis le premier cercle en fonction du bonus recherché. Le deuxième débloque la traverse. En Cité, une enquête peut te demander de reconstituer l’ordre du trajet. Le carnet conserve ton premier choix si tu dois corriger une réponse.
+
+**Portail.** Le vestiaire de chaque héros de base propose une tenue fixe et quatre versions de terrain à débloquer par les boosters. Le droit obtenu reste dans la collection quand tu reviens à la tenue de départ. Les modifications d’apparence n’affectent ni les statistiques ni les scènes à tenue imposée.
+
+Le [bilan des terrains](audits/terrains-2026-12-15/README.md), l’[atlas par univers](audits/terrains-2026-12-15/index.html) et le [carnet de captures](audits/terrains-2026-12-15/carnet.html) distinguent les objectifs terminés en campagne et le travail restant dans les extensions.
