@@ -37,3 +37,12 @@
 .nexus-costume button:is(:hover,:focus-visible) { outline: 2px solid #ffe0aa; outline-offset: 2px; }
 .nexus-costume .character-wardrobe__badge { order: 1; font-size: 13px; }
 .character-wardrobe { scroll-margin-top: 12px; }
+.character-wardrobe__fitting {
+  display:block;
+  width:100%;
+  height:205px;
+  margin-bottom:10px;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 70%,#254861,#071320 76%);
+  image-rendering:pixelated;
+}

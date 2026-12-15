@@ -65,6 +65,9 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
     choice: extinctionGuidanceChoice(state), via: state?.guideGateId ? 'gate-' + state.guideGateId : 'direct'
   }));
   const { choice, via } = selection;
+  const link = arena.link;
+  const twoStarts = link?.reverseReward && !link.open && !state?.linkArmed;
+  const benefit = state?.linkReverse && !link?.open ? link?.reverseBenefit : link?.benefit;
   const plans = active ? getExtinctionPassagePlans(state, lang) : [];
   const plan = plans.find(p => p.id === via);
   const route = plan?.route;
@@ -128,10 +131,17 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
             <b style={{ color: arena.accent }}>{c.number && c.number + ' · '}{c.wx < 0 ? (fr ? 'Ouest' : 'West') : (fr ? 'Est' : 'East')}</b>
             {c.call && ' · ' + c.call[lang]} · {c.label[lang]}
           </span>)}
-          {arena.link && <span data-map-link={arena.link.open ? 'open' : 'closed'}>
-            {arena.link.open ? (fr ? 'Raccourci ouvert' : 'Shortcut open')
+          {twoStarts ? <div className="extinction-link-choice" data-map-link="choice">
+            <strong>{fr ? 'Raccourci ↔' : 'Shortcut ↔'}</strong>
+            <span>{fr ? 'Le premier cercle fixe le bonus. Rejoins l’autre pour le recevoir.' :
+              'The first circle locks your bonus. Reach the other one to claim it.'}</span>
+            <span><b>1 → 2</b> {link.benefit[lang]}</span>
+            <span><b>2 → 1</b> {link.reverseBenefit[lang]}</span>
+          </div> : link && <span data-map-link={link.open ? 'open' : 'closed'}>
+            {link.open ? (fr ? 'Raccourci ouvert' : 'Shortcut open')
+              : state?.linkArmed ? (fr ? 'Rejoins le cercle ' : 'Reach circle ') + (state.linkReverse ? 1 : 2)
               : (fr ? 'Traverse 1 puis 2 pour ouvrir le raccourci ↔' : 'Cross 1 then 2 to open the ↔ shortcut')}
-            {' · '}{arena.link.benefit[lang]}
+            {' · '}{benefit[lang]}
           </span>}
         </>}
         <span>{arena.route[lang]}</span>
@@ -158,12 +168,14 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
             </button>
           </React.Fragment>)}
         </div>
-        {arena.link && !arena.link.open && <div className="extinction-guidance-options">
-          <button type="button" data-guide="link" aria-pressed={choice === 'link'}
-            style={{ gridColumn: '1 / -1' }}
-            onClick={() => { if (onGuide('link')) setSelection({ choice: 'link', via: 'direct' }); }}>
-            {fr ? 'Suivre le raccourci' : 'Guide to shortcut'} · {state.linkArmed ? '1/2' : '0/2'}
-          </button>
+        {link && !link.open && <div className="extinction-guidance-options extinction-link-guides">
+          <strong>{fr ? 'Raccourci ↔' : 'Shortcut ↔'}</strong>
+          {(twoStarts ? ['link', 'link-reverse'] : ['link']).map((id, i) =>
+            <button key={id} type="button" data-guide={id} aria-pressed={choice === id}
+              onClick={() => { if (onGuide(id)) setSelection({ choice: id, via: 'direct' }); }}>
+              {twoStarts ? (fr ? 'Guider vers ' : 'Guide to ') + (i + 1) + ' · ' + arena.circles[i].call[lang]
+                : (fr ? 'Suivre le raccourci' : 'Guide to shortcut') + (state.linkArmed ? ' · 1/2' : ' · 0/2')}
+            </button>)}
         </div>}
         {arena.controls && <div className="extinction-guidance-options extinction-switch-guides">
           <strong>{fr ? 'Portes ouvertes' : 'Doors open'} · {arena.controls.filter(item => item.open).length}/2</strong>
@@ -181,6 +193,9 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
         <p>{route?.passage
           ? (fr ? 'Rejoins le cercle violet puis utilise E ou PASSAGE. Le guidage reprend à la sortie. Les dangers peuvent évoluer.'
             : 'Reach the violet ring and use E or GATE. Guidance resumes at the exit. Hazards can change.')
+          : choice === 'link' || choice === 'link-reverse'
+          ? (fr ? 'Suis les chevrons. Traverse les deux cercles au sol pour ouvrir le passage et reprendre ta mission.'
+            : 'Follow the chevrons. Cross both rings on foot to open the path and resume your mission.')
           : route?.control
           ? (fr ? 'Suis les chevrons vers la commande, puis utilise E ou OUVRIR. Le tracé revient ensuite à ton objectif.'
             : 'Follow the chevrons to the switch and press E or tap OPEN. Guidance then resumes to your objective.')

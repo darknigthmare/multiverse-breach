@@ -15,7 +15,7 @@ before(async () => {
 });
 after(async () => { await server.close(); });
 
-function battle(t, id) {
+function battle(t, id, stage = getOcCampaignMission(id)) {
   const heroes = ['Ancre', 'Bastion', 'Mirelle'].map(name => ({
     name, id: name, stats: { hp: 200, atk: 15, def: 3, spd: 3 }, universe: 'Nexus de Convergence',
     simple: { name: 'Strike', type: 'melee', dmg: 1 },
@@ -24,7 +24,7 @@ function battle(t, id) {
   const monsters = ['Echo Sans-Auteur', 'Drone', 'Archiviste'].map(name =>
     ({ id: name, name, hp: 420, atk: 15, def: 0, spd: 1 }));
   const e = new EngineRpg(760, 360, heroes, { monsters, bosses: [monsters[1]] },
-    { add() {} }, () => {}, () => {}, getOcCampaignMission(id));
+    { add() {} }, () => {}, () => {}, stage);
   installSignatureDirector(e, { mode: 'RPG' });
   t.after(() => e.dispose());
   e.enemyGlobalRecovery = 9999;
@@ -221,4 +221,72 @@ test('the sites are optional and an automatic party can still finish both waves 
     assert.deepEqual(results, ['victory']);
     assert.equal(e.terrain.claimed.size, 0);
   }
+});
+
+test('the core and optional original sites bind the exact mission and stay out of free battles', async () => {
+  const { getExpandedStages } = await server.ssrLoadModule('/src/game/expandedUniverses.js');
+  const { originalRpgSite } = await import('../src/game/originalRpgSites.js');
+  const stages = getExpandedStages().filter(stage => stage.mode === 'RPG' && stage.originalContent);
+  assert.equal(stages.filter(stage => !stage.ocDlc).length, 20);
+  assert.equal(stages.length, 23);
+  assert.equal(new Set(stages.map(stage => originalRpgSite(stage).title[0])).size, 23);
+  for (const stage of stages) {
+    const site = originalRpgSite(stage);
+    assert.equal(site.nodes.length, 3);
+    for (const patch of [{ mode: 'Smash' }, { universe: 'wrong' }, { id: -1 }, { customBattle: {} },
+      { contentPackId: '' }, { isCustomBattle: true }, { forceBaseArena: true }, { dlcSuppressedArena: true }])
+      assert.equal(originalRpgSite({ ...stage, ...patch }), null);
+  }
+});
+
+test('each of the 138 site orders commits two distinct choices, with only 69 linked rewards', async t => {
+  const { getExpandedStages } = await server.ssrLoadModule('/src/game/expandedUniverses.js');
+  const stages = getExpandedStages().filter(stage => stage.mode === 'RPG' && stage.originalContent);
+  const variants = new Set();
+  let linked = 0, paths = 0;
+  for (const stage of stages) {
+    for (let first = 0; first < 3; first++) for (let second = 0; second < 3; second++) {
+      if (first === second) continue;
+      const engine = battle(t, stage.id, stage);
+      const a = engine.heroes[0], b = engine.heroes[1], witness = engine.heroes[2];
+      assert.equal(engine.terrain.site.id, stage.id);
+      assert.ok(engine.beginTargeting(a, 'simple'));
+      assert.ok(engine.selectTerrain(first));
+      assert.ok(engine.cancelTargeting());
+      assert.equal(engine.terrain.next, null);
+      choose(engine, first, a);
+      const expected = engine.terrain.site.nodes[first].next;
+      assert.notEqual(expected, first);
+      assert.equal(engine.terrain.next, expected);
+      assert.ok(engine.beginTargeting(b, 'simple'));
+      assert.equal(engine.selectTerrain(first), false);
+      assert.ok(engine.selectTerrain(second));
+      const snapshot = engine.getTargetingState().terrain;
+      assert.equal(snapshot.next, expected);
+      const node = snapshot.nodes[second], bonus = snapshot.link;
+      const success = second === expected;
+      const applied = key => (node[key] || 0) + (success ? bonus[key] || 0 : 0);
+      Object.assign(witness, { cooldown: 20, currentHp: 40, specialCharge: 0, atb: 10 });
+      engine.enemies[0].atb = 64;
+      Object.assign(engine.enemies[1], { atb: 60, actionPending: true });
+      engine.setPaused(true);
+      assert.equal(engine.confirmTargeting(), false);
+      engine.setPaused(false);
+      assert.ok(engine.confirmTargeting());
+      assert.equal(engine.terrain.claimed.size, 2);
+      assert.equal(engine.terrain.linked, success);
+      assert.equal(witness.currentHp, 40 + applied('heal') * 2);
+      assert.equal(witness.atb, 10 + applied('atb'));
+      assert.equal(witness.specialCharge, applied('charge'));
+      assert.equal(witness.cooldown, applied('reset') ? 0 : 20);
+      assert.equal(engine.enemies[0].atb, 64 - applied('delay') + (node.pressure || 0));
+      assert.equal(engine.enemies[1].atb, 60);
+      assert.equal(engine.terrain.absorb(100), 100 - applied('shield'));
+      assert.equal(engine.terrain.absorb(100), 100);
+      assert.ok(snapshot.nodes.every((_, i) => !engine.terrain.available(i)));
+      paths++;
+      if (success) { linked++; variants.add(Object.keys(bonus)[0]); }
+    }
+  }
+  assert.deepEqual([paths, linked, variants.size], [138, 69, 6]);
 });

@@ -3,7 +3,7 @@ import { HEROES_DB } from './heroes.js';
 import { ENEMIES_DB } from './enemies.js';
 import { createPlayerHero } from './playerHero.js';
 import { PERMANENT_OC_BOOSTERS, ORIGINAL_WORLD_BOOSTERS } from './portalBoosterCatalog.js';
-import { getOfficialCostumes, getOriginalCostumes, wardrobeActorKey } from './wardrobe.js';
+import { fieldVariantFor, getOfficialCostumes, getOriginalCostumes, wardrobeActorKey } from './wardrobe.js';
 
 const NEXUS = 'Nexus de Convergence';
 const EMPTY = Object.freeze([]);
@@ -49,6 +49,7 @@ export function getWardrobeUnlockCatalogue() {
         collection: costume.collection || '', artworkStatus: costume.artworkStatus,
         // Unlocking a right is never approval of a sprite or a grant of its actor.
         artApproved: false, equippable: false, rewardKind: 'costume',
+        fieldVersion: kind === 'hero' && !!fieldVariantFor(actor, costume.id),
         routes: getWardrobeBoosterRoutes(actor)
       }));
     }

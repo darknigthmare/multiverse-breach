@@ -10,7 +10,8 @@ import { OFFICIAL_WARDROBE } from './wardrobeOfficial.js';
 import { ORIGINAL_COLLECTIONS, SIGNATURE_DESIGNS } from './wardrobeOriginals.js';
 import { OFFICIAL_COSTUME_EXTENSION, ORIGINAL_COLLECTION_EXTENSION, SIGNATURE_DESIGN_EXTENSION, WARDROBE_RESEARCH_TARGETS } from './wardrobeExpansion.js';
 import { getCostumeProductionContract, assertUniqueWardrobeEntries } from './wardrobeProduction.js';
-import { resolveNexusOutfit } from './nexusEditions.js';
+import { fieldTailoring } from './fieldTailoring.js';
+import { nexusOutfitFor, resolveNexusOutfit } from './nexusEditions.js';
 import { resolveDisciplineCostume } from './disciplineSprites.js';
 import { getOriginalActorDesign } from './originalActorDesigns.js';
 
@@ -114,10 +115,33 @@ export function resolveWardrobeEffect(actor, selectedId) {
   if(!prefix || !selectedId.startsWith(prefix))return null;
   return effectByKey.get(selectedId.slice(prefix.length)) || null;
 }
+// A field variant is a fitted outer layer over a delivered base outfit.
+// Keep the original brief, redemption ID and artwork approval independent.
+export function fieldVariantFor(actor, selectedId) {
+  if (typeof selectedId !== 'string' || !selectedId.startsWith('wardrobe-v1:')) return null;
+  const outfit = nexusOutfitFor(actor);
+  if (!outfit) return null;
+  const collection = [...ORIGINAL_COLLECTIONS, ...ORIGINAL_COLLECTION_EXTENSION].find(
+    item => wardrobeEntryId(actor, 'original-' + item.key) === selectedId
+  );
+  if (!collection || !fieldTailoring(outfit, collection.key)) return null;
+  return { id: selectedId, base: outfit, key: collection.key, name: collection.name };
+}
+
+export function ownedFieldVariant(actor, selectedId, inventory) {
+  return typeof selectedId === 'string' && selectedId.startsWith('wardrobe-v1:')
+    && Array.isArray(inventory) && inventory.includes(selectedId) ? fieldVariantFor(actor, selectedId) : null;
+}
+
 const LEGACY_COLOR_KEYS=['primaryColor','secondaryColor','weaponColor','color'];
 export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={}) {
   if(!actor || !wardrobeActorKey(actor))return actor;
   if(!selectedId || selectedId==='default' || options.sourceLocked)return actor;
+  const variant = ownedFieldVariant(actor, selectedId, options.inventory);
+  if (variant) return {
+    ...actor, nexusOutfitId: variant.base.id, fieldCollection: variant.key,
+    activeSkin: { id: selectedId, name: variant.name, colors: {}, kind: 'field-variant', canonical: false }
+  };
   const outfit=resolveNexusOutfit(actor,selectedId);
   if(outfit)return {...actor,nexusOutfitId:outfit.id,activeSkin:{id:outfit.id,name:outfit.name,colors:{},
     kind:outfit.nature,canonical:false,provenance:outfit.provenance}};
@@ -135,7 +159,8 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
   for(const key of LEGACY_COLOR_KEYS) if(typeof skin.colors?.[key]==='string' && /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i.test(skin.colors[key]))colors[key]=skin.colors[key];
   return {...actor,...colors,activeSkin:skin};
 }
-export function wardrobeSelectionStatus(actor,selectedId) {
+export function wardrobeSelectionStatus(actor,selectedId,inventory) {
+  if(ownedFieldVariant(actor,selectedId,inventory))return 'FIELD_VARIANT';
   if(!selectedId || selectedId==='default')return 'ORIGIN';
   if(resolveNexusOutfit(actor,selectedId) || resolveDisciplineCostume(actor,selectedId))return 'GENERATED_STATIC_COSTUME';
   if(resolveWardrobeEffect(actor,selectedId))return 'PROCEDURAL_EFFECT';

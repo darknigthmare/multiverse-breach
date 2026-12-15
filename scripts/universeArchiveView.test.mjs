@@ -6,13 +6,17 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from './fixtures/ssrTestServer.mjs';
-import { buildArchiveThreatCatalog, canInspectUniverseArchive, getArchiveNeighbour, normalizeArchiveLivingWorld } from '../src/game/universeArchiveView.js';
+import { paginateCatalog } from '../src/game/catalogPagination.js';
+import { CANON_ROSTER_DESCRIPTIONS } from '../src/game/canonRosterDescriptions.js';
+import { CANON_ROSTER_WAVE } from '../src/game/canonRosterWave.js';
+import { codexRecordSearchText, buildArchiveThreatCatalog, canInspectUniverseArchive, getArchiveNeighbour, normalizeArchiveLivingWorld } from '../src/game/universeArchiveView.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let vite;
 let UniverseArchiveDialog;
 let OcCampaignChronicle;
 let LORE_DB;
+let getUniverseLoreDescription;
 let OC_CAMPAIGN;
 let OC_CAMPAIGN_CHAPTERS;
 let OC_CAMPAIGN_MISSIONS;
@@ -21,6 +25,7 @@ before(async () => {
   vite = await createServer({ root, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true } });
   ({ default: UniverseArchiveDialog } = await vite.ssrLoadModule('/src/components/UniverseArchiveDialog.jsx?archive-tests'));
   ({ OcCampaignChronicle } = await vite.ssrLoadModule('/src/components/HubScreen.jsx?archive-tests'));
+  ({ getUniverseLoreDescription } = await vite.ssrLoadModule('/src/game/loreDescriptions.js'));
   ({ LORE_DB } = await vite.ssrLoadModule('/src/game/lore.js'));
   ({ OC_CAMPAIGN, OC_CAMPAIGN_CHAPTERS, OC_CAMPAIGN_MISSIONS } = await vite.ssrLoadModule('/src/game/ocCampaign.js'));
 });
@@ -181,4 +186,51 @@ test('OC chronicle distinguishes twelve operations from a chosen ending', () => 
   assert.match(complete, /REJOUER LA CONCLUSION/);
   assert.match(complete, /Conclusion inscrite/);
   assert.doesNotMatch(complete, /CONCLUSION A CHOISIR/);
+});
+
+test('the full archive has a distinct localized synopsis per universe, printed once in its own language', () => {
+  const worlds = Object.entries(LORE_DB);
+  assert.ok(worlds.length >= 525);
+  const packs = new Map(CANON_ROSTER_WAVE.map(pack => [pack.key, pack]));
+  for (const [id, desc] of Object.entries(CANON_ROSTER_DESCRIPTIONS)) {
+    const pack = packs.get(id);
+    assert.ok(pack, id);
+    assert.deepEqual(pack.desc, desc, id);
+    assert.deepEqual(LORE_DB[pack.universe].desc, desc, id);
+  }
+  for (const lang of ['fr', 'en']) {
+    const other = lang === 'fr' ? 'en' : 'fr';
+    const seen = new Set();
+    for (const [universe, lore] of worlds) {
+      const text = lore.desc[lang];
+      assert.ok(text?.trim() && text !== lore.desc[other], universe);
+      assert.doesNotMatch(text, /sa continuité verrouillée|in its locked continuity/, universe);
+      assert.ok(!seen.has(text), universe);
+      seen.add(text);
+      const brief = getUniverseLoreDescription({ universe, lang, lore });
+      assert.ok(brief.startsWith(text), universe);
+      assert.ok(!brief.slice(text.length).includes(text), universe);
+      assert.ok(!brief.slice(text.length).includes(lore.desc[other]), universe);
+    }
+  }
+});
+
+test('Codex searches both titles and synopses before pagination without indexing secret contents', () => {
+  const records = Object.entries(LORE_DB).map(([universe, { title, desc }]) => ({ universe, title, desc }));
+  const page = (query, n = 1, items = records) => paginateCatalog(items, {
+    query, page: n, pageSize: 12, getSearchText: codexRecordSearchText
+  });
+  const all = [];
+  for (let n = 1; n <= page('').pageCount; n++) all.push(...page('', n).items);
+  assert.deepEqual(all, records);
+  for (const query of ['le testament noye', 'The Drowned Testament']) {
+    assert.ok(page(query, 999).items.some(entry => entry.universe === 'The Drowned Testament'));
+  }
+  for (const query of ['emelka tristepin', 'emelka percedal']) {
+    assert.equal(page(query).items[0].universe, 'Wakfu');
+    assert.equal(page(query, 1, records.filter(record => record.universe !== 'Wakfu')).total, 0);
+  }
+  const arc = { title: { fr: 'L’île perdue', en: 'Lost Island' }, reward: 'spoiler', ending: 'spoiler' };
+  assert.equal(page("l'ile", 1, [arc]).total, 1);
+  assert.equal(page('spoiler', 1, [arc]).total, 0);
 });

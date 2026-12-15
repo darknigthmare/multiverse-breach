@@ -66,7 +66,7 @@ function catalogContext(universe) {
 }
 
 test('City contracts follow their installed packs and dormant dossiers resume after source-only removal', async context => {
-  assert.equal(missionPacks.length, 23);
+  assert.equal(missionPacks.length, 40);
   const witnesses = missionPacks.map(pack => {
     const mission = MOSAIC_CHARACTER_MISSIONS.find(entry => entry.universe === pack.universe);
     assert.ok(mission, 'the complete catalog must contain a City contract for ' + pack.universe);
@@ -85,7 +85,7 @@ test('City contracts follow their installed packs and dormant dossiers resume af
     }]))
   };
   let retained = structuredClone(rawProgress);
-  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien'], ['final-fantasy-viii', 'stargate-atlantis'],
+  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien'], ['final-fantasy-viii', 'stargate-atlantis'], ['minecraft', 'naruto-shippuden'],
     missionPacks.map(pack => pack.id)]) {
     await context.test(packIds.join('+') || 'base', async profileContext => {
       const { api, directory, places } = await loadProfile(profileContext, packIds);
@@ -165,9 +165,11 @@ for (const [universe, digest] of Object.entries(legacyGuestDigests)) {
   });
 }
 
-test('removing and reinstalling Insomnia keeps the exact branch, carried lamp and first walking stamp', async context => {
-  const pack = ['final-fantasy-xv'];
-  const universe = 'Final Fantasy XV';
+for (const [packId, universe, route, nextLabel] of [
+  ['final-fantasy-xv', 'Final Fantasy XV', 'car', 'Departures'],
+  ['aliens-vs-predator-requiem', 'Aliens vs Predator: Requiem', 'lift', 'Lift']
+]) test(`removing and reinstalling ${universe} keeps the exact branch, carried lamp and first walking stamp`, async context => {
+  const pack = [packId];
   const { api } = await loadProfile(context, pack);
   const local = catalogContext(universe);
   const [mission] = api.getMosaicCharacterMissionCatalog(local);
@@ -176,7 +178,7 @@ test('removing and reinstalling Insomnia keeps the exact branch, carried lamp an
   const inspect = api.getMosaicCharacterMissionObjective(progress, mission);
   const exhibit = { id: inspect.targetId, universe, action: 'exhibit', exhibitId: inspect.step.targetId, x: 1048, y: 618, w: 64, h: 64 };
   progress = api.advanceMosaicCharacterMission(progress, mission, { type: 'zone', id: exhibit.id, target: exhibit, distance: 3 }).progress;
-  progress = api.resolveMosaicCharacterMission(progress, mission, 'car').progress;
+  progress = api.resolveMosaicCharacterMission(progress, mission, route).progress;
   const [lamp] = api.getMosaicCharacterMissionZones(progress, [mission]);
   progress = api.advanceMosaicCharacterMission(progress, mission, { type: 'zone', id: lamp.id, target: lamp, distance: 3 }).progress;
   const walk = point => ({ from: { x: point.x - 2, y: point.y }, to: point, speed: 2.35, distance: 2, elapsedMs: 1000 / 60, districtId: mission.districtId });
@@ -195,7 +197,28 @@ test('removing and reinstalling Insomnia keeps the exact branch, carried lamp an
   assert.deepEqual(restored.getMosaicCharacterMissionCargo(resumed, 'en'), cargo);
   const objective = restored.getMosaicCharacterMissionObjective(resumed, reinstalled, 'en');
   assert.equal(objective.walk.visited, 1);
-  assert.equal(objective.walk.next.label.en, 'Departures');
-  assert.equal(resumed.records[reinstalled.id].choiceId, 'car');
+  assert.equal(objective.walk.next.label.en, nextLabel);
+  assert.equal(resumed.records[reinstalled.id].choiceId, route);
   assert.equal(restored.advanceMosaicCharacterMissionWalk(resumed, reinstalled, walk(start)).changed, false);
+
+  if (route === 'lift') {
+    let journey = resumed;
+    for (const point of objective.step.walk.points.slice(1)) {
+      journey = restored.advanceMosaicCharacterMissionWalk(journey, reinstalled, walk(point)).progress;
+    }
+    const [terrace] = restored.getMosaicCharacterMissionZones(journey, [reinstalled]);
+    const handoff = restored.advanceMosaicCharacterMission(journey, reinstalled,
+      { type: 'zone', id: terrace.id, target: terrace, distance: 3 });
+    assert.equal(handoff.changed, true);
+    assert.equal(restored.getMosaicCharacterMissionCargo(handoff.progress), null);
+    const reloaded = restored.normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(handoff.progress)));
+    const recall = restored.getMosaicCharacterMissionObjective(reloaded, reinstalled);
+    assert.equal(recall.step.id, 'recall');
+    assert.equal(recall.step.choices.find(option => option.valid).label.fr, 'Ascenseur');
+    assert.equal(restored.resolveMosaicCharacterMission(reloaded, reinstalled, 'landmark-3').changed, false);
+    const answer = restored.resolveMosaicCharacterMission(reloaded, reinstalled, 'landmark-2');
+    assert.equal(answer.changed, true);
+    assert.equal(answer.progress.records[reinstalled.id].choiceId, route);
+    assert.equal(restored.getMosaicCharacterMissionObjective(answer.progress, reinstalled).step.id, 'witness');
+  }
 });

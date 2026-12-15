@@ -2821,6 +2821,7 @@ function App() {
               equippedEventItems={equippedEventItems}
               heroTalents={heroTalents}
               heroSkins={heroSkins}
+              inventory={inventory}
               completedStages={completedStages}
               reputationProgress={activityProgress.reputationProgress}
               collectionBonusCount={collectionBonusCount}

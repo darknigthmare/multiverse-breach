@@ -62,6 +62,26 @@ def run(browser, args, width, height, lang, side, method):
         assert (result[0]-result[1]) * (1 if p1 else -1) > 62, result
         assert result[2] == (-1 if p1 else 1) and result[3] == -result[2]
         capture('landing')
+        expect(page.locator('[data-landing="suture"]')).to_have_count(2)
+        if method == 'keyboard':
+            # Aim the inner jump at the central nexus relay, with an empty meter.
+            page.evaluate('''() => {
+              const lane = e.arena.lanes[2];
+              a.x = (lane.left + lane.right) / 2;
+              a.meter = 0;
+              b.x = 850;
+            }''')
+            page.keyboard.down('d')
+            page.keyboard.press('z')
+            page.wait_for_function('a.leap?.targets && a.y < e.groundY - 20')
+            page.keyboard.up('d')
+            capture('relay')
+            page.wait_for_function('e.arena.charges.player.cooldown > 0')
+            assert page.evaluate('a.meter') == 10
+            bonus = page.locator('.duel-side[data-side="player"] .duel-landing')
+            expect(bonus).to_contain_text('Recharge')
+            assert bonus.bounding_box()['y'] + bonus.bounding_box()['height'] < page.locator('.fighter-hud-lineups').bounding_box()['y']
+            capture('bonus')
         page.get_by_role('button', name='COMMANDES' if lang == 'fr' else 'CONTROLS', exact=True).click()
         expect(page.locator('dialog [data-arena-guide]')).to_be_visible()
         page.wait_for_function('e.paused')

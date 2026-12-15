@@ -20,7 +20,7 @@ const paths = {
 export function drawFieldOutfitAccent(ctx, outfit, actor, time, left, top, width, height) {
   if (actor.nexusOutfitId !== outfit.id || actor.id !== outfit.heroId || actor.universe !== outfit.universe
     || actor.state === 'dead' || reducedMotion() || !Number.isFinite(time)) return;
-  const path = paths[outfit.key];
+  const path = outfit.fieldPose?.accent || paths[outfit.key];
   if (!path) return;
   const duration = actor.state === 'special' ? 50 : 100;
   const t = Math.abs(time % duration) / duration;
@@ -28,8 +28,8 @@ export function drawFieldOutfitAccent(ctx, outfit, actor, time, left, top, width
   const segment = Math.floor(position);
   const [ax, ay] = path[segment + 1];
   const [bx, by] = path[segment + 2];
-  const x = Math.round(left + (ax + (bx - ax) * (position - segment)) * width / 80);
-  const y = Math.round(top + (ay + (by - ay) * (position - segment)) * height / 100);
+  const x = Math.round(left + (ax + (bx - ax) * (position - segment)) * width / (outfit.fieldPose ? 200 : 80));
+  const y = Math.round(top + (ay + (by - ay) * (position - segment)) * height / (outfit.fieldPose ? 200 : 100));
   const pixel = Math.max(1, Math.round(height / 100));
   ctx.save();
   try {

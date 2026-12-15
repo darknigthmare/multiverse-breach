@@ -39,7 +39,8 @@ import {
 } from './fighterChain.js';
 import { drawFighterRhythm, drawFighterShield } from './fighterRhythmHud.js';
 import {
-  FIGHTER_WALL, FIGHTER_GRAVITY, fighterArena, fighterLane, launchFighter, drawFighterArena
+  FIGHTER_WALL, FIGHTER_GRAVITY, fighterArena, fighterLane, launchFighter, drawFighterArena,
+  arenaAiLaunch, brakeFighter, resetArenaCharges, resolveArenaLanding, tickArenaCharges
 } from './fighterArena.js';
 import { fighterMirelleSprite } from './fighterMirelleAtlas.js';
 import { getNexusActorDesign } from './nexusActorDesigns.js';
@@ -1072,6 +1073,7 @@ export class EngineFighter {
       return;
     }
 
+    tickArenaCharges(this.arena, step);
     this.updatePassive(step);
     this.updatePlayer(step);
     if (this.opponentControl === 'p2') this.updateControlledSide('cpu', step);
@@ -1261,6 +1263,16 @@ export class EngineFighter {
         this.applyPhysics(fighter, dt);
         return;
       }
+      if (this.difficultyId !== 'training' && !fighter.guarding && fighter === original
+        && !fighter.leap && distance > 155 && !this.canUseSuper('cpu')) {
+        const plan = arenaAiLaunch(this.arena, fighter, target);
+        if (plan && this.tryJump(fighter, plan.direction)) {
+          fighter.leap.autoBrake = plan.brake;
+          this.aiMove = 0;
+          this.applyPhysics(fighter, dt);
+          return;
+        }
+      }
       const charged = fighter.meter >= 100 && getFighterMeleeDefinition(fighter);
       if (charged && distance > charged.range) {
         // Keep the charge while closing into the signature's launch window.
@@ -1312,17 +1324,18 @@ export class EngineFighter {
       if (direction) launchFighter(fighter, this.arena, direction);
       else fighter.leap = null; // neutral jumps retain the original arc
     }
-    if (fighter.leap && !fighter.leap.braking && fighter.vy >= 0 && this.inputs[fighter.side].down) {
-      fighter.leap.braking = true;
-      fighter.vx *= 0.32;
-      fighter.vy = Math.max(fighter.vy, 325);
+    if (fighter.leap && !fighter.leap.braking && fighter.vy >= 0 && (fighter.leap.autoBrake || this.inputs[fighter.side].down)) {
+      brakeFighter(fighter);
     }
     fighter.vy += FIGHTER_GRAVITY * dt;
     fighter.x = clamp(fighter.x + fighter.vx * dt, FIGHTER_WALL, this.width - FIGHTER_WALL);
     fighter.y += fighter.vy * dt;
     if (!fighter.leap) fighter.vx *= Math.pow(0.82, dt * 60);
     if (fighter.y >= this.groundY) {
-      if (fighter.leap) fighter.vx = 0;
+      if (fighter.leap) {
+        fighter.vx = 0;
+        if (fighter === this.getActive(fighter.side)) resolveArenaLanding(this.arena, fighter);
+      }
       fighter.leap = null;
       fighter.y = this.groundY;
       fighter.vy = 0;
@@ -1987,6 +2000,7 @@ export class EngineFighter {
     // Every round starts with full life/guard and empty personal meter.
     // Field supers and assists receive their initial charge and one use again.
     this.roundNumber += 1;
+    resetArenaCharges(this.arena);
     this.projectileVisualImpacts = [];
     Object.entries(this.teams).forEach(([side, team]) => {
       team.fighters = team.fighters.map((fighter, index) => createFighter(fighter, side, index, this.width, this.groundY, fighter.sourceAmmoRemaining));
@@ -2124,6 +2138,8 @@ export class EngineFighter {
           remaining: actor.abilityCooldowns.secondary
         } : null,
         rhythm: fighterRhythmStatus(this.getActive(side)),
+        landingBonus: this.arena.charges?.[side].result,
+        landingCooldown: Math.ceil(this.arena.charges?.[side].cooldown || 0),
         tagCooldown: team.tagCooldown,
         commandReady: this.canAct(this.getActive(side)),
         superReady: this.canUseSuper(side),

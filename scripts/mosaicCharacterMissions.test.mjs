@@ -80,8 +80,8 @@ test('every Nexus identity, all original districts and installed DLC senders hav
       if (step.type === 'npc') assert.ok(residents.some(hero => hero.id === step.targetId));
       if (step.type === 'exhibit') assert.ok(exhibits.some(item => item.id === step.targetId));
       if (step.type === 'decision') {
-        assert.equal(step.choices.filter(item => item.valid).length, 2);
-        assert.equal(step.choices.filter(item => !item.valid).length, 1);
+        assert.equal(step.choices.filter(item => item.valid).length, step.id === 'recall' ? 1 : 2);
+        assert.equal(step.choices.filter(item => !item.valid).length, step.id === 'recall' ? 2 : 1);
         for (const item of step.choices) assert.ok(item.result.fr && item.result.en && item.label.fr && item.label.en);
       }
     }
@@ -148,7 +148,20 @@ for (const mission of allCatalog) {
         const before = JSON.stringify(progress), invalid = objective.step.choices.find(item => !item.valid);
         const wrong = resolveMosaicCharacterMission(progress, mission, invalid.id);
         assert.equal(wrong.changed, false); assert.equal(JSON.stringify(wrong.progress), before);
-        progress = resolveMosaicCharacterMission(progress, mission, objective.step.choices.filter(item => item.valid)[route].id).progress;
+        if (objective.step.id === 'recall') {
+          const originalChoice = progress.records[mission.id].choiceId;
+          const path = mission.steps[index - 1].byChoice[originalChoice].walk.points;
+          const expected = Number(objective.text.match(/\d+/)[0]);
+          assert.deepEqual(objective.step.choices.find(answer => answer.valid).label, path[expected - 1].label);
+          for (const option of objective.step.choices.filter(answer => !answer.valid)) {
+            const retry = resolveMosaicCharacterMission(progress, mission, option.id, 'en');
+            assert.equal(retry.feedback, option.result.en);
+            assert.equal(JSON.stringify(retry.progress), before);
+          }
+          progress = resolveMosaicCharacterMission(progress, mission, objective.step.choices.find(answer => answer.valid).id).progress;
+          assert.equal(progress.records[mission.id].choiceId, originalChoice);
+          assert.deepEqual(getMosaicCharacterMissionObjective(progress, mission).step.dialogue, mission.steps[index + 1].byChoice[originalChoice].dialogue);
+        } else progress = resolveMosaicCharacterMission(progress, mission, objective.step.choices.filter(item => item.valid)[route].id).progress;
       } else {
         if (objective.walk) {
           const previousSteps = [...progress.records[mission.id].completedStepIds];
@@ -635,7 +648,7 @@ test('an original-world delivery survives a district change, blocks a second pic
 
 test('every new pack case needs its own live sender and exhibit and offers two distinct journeys', () => {
   const cases = allCatalog.filter(m => guestWorlds.includes(m.universe) && !['Halo', 'Alien'].includes(m.universe));
-  assert.equal(cases.length, 21);
+  assert.equal(cases.length, 38);
   const orders = new Set(), itineraries = new Set();
   for (const mission of cases) {
     const { universe, heroId } = mission;

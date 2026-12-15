@@ -1079,12 +1079,15 @@ const getOriginalHeroSpriteSheetSrc = (hero, context = 'auto') => {
   return `/sprites/generated/heroes/${slugifyAsset(hero.universe)}/${slugifyAsset(assetId)}.png`;
 };
 
-export const getHeroSpriteSheetSources = (hero, context = 'auto') => {
+// Direct image consumers (portraits, kart drivers) need a complete figure.
+// Only the layered renderer can composite a garment with its original pose.
+export const getHeroSpriteSheetSources = (hero, context = 'auto', { layered = false } = {}) => {
   const reviewed = getReviewedQuarantinedHeroSprite(hero);
   if (reviewed) return [reviewed.sheet];
   if (getQuarantinedCanonSprite(hero)) return [];
+  const outfit = resolveNexusOutfit(hero, hero?.nexusOutfitId);
   return [...new Set([
-    resolveNexusOutfit(hero, hero?.nexusOutfitId)?.src,
+    (!outfit?.fieldPose || layered) && outfit?.src,
     ...getDisciplineSpriteSources(hero),
     getOriginalHeroSpriteSheetSrc(hero, context)
   ].filter(Boolean))];

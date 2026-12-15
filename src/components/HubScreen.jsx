@@ -4437,7 +4437,7 @@ function ExtinctionRoyale({
               if (dist < zone.r && state.jumpHeight > 0.5) {
                 state.dodgedRifts = (state.dodgedRifts || 0) + 1;
                 state.statusText = lang === 'fr' ? 'Faille esquivée en plein saut' : 'Rift dodged in midair';
-              } else if (dist < zone.r) {
+              } else if (dist < zone.r && terrain.riftDamage > 0) {
                 state.hp = Math.max(0, state.hp - terrain.riftDamage);
                 sound.playSfx('hit');
                 state.screenShake = 12;
@@ -4547,7 +4547,9 @@ function ExtinctionRoyale({
         const circle = getExtinctionCircle(state);
         const circleChanged = circle !== (state.circle || null);
         if (circleChanged) state.circle = circle;
+        const bonusTicks = (state.arena?.link?.expires ?? -1) - state.t;
         if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged || circleChanged
+          || (bonusTicks >= 0 && bonusTicks % 60 === 0)
           || armed !== state.linkArmed || beforeTerrain !== state.arena
           || state.roleReadyAt === state.t || state.t % EXTINCTION_CONTACT_PERIOD === 0) {
           setRunSnapshot(buildRunSnapshot(state));
@@ -6366,8 +6368,8 @@ export default function HubScreen({
   )).length;
   const playerHero = useMemo(() => createPlayerHero(playerProfile), [playerProfile]);
   const applySkin = useCallback((hero) => {
-    return applyActorAppearance(hero, heroSkins?.[hero.id], SKIN_CATALOG);
-  }, [heroSkins]);
+    return applyActorAppearance(hero, heroSkins?.[hero.id], SKIN_CATALOG, { inventory });
+  }, [heroSkins, inventory]);
   const ALL_HEROES_DB = useMemo(() => [playerHero, ...BASE_HEROES_DB].map(applySkin), [applySkin, playerHero]);
   const HEROES_DB = useMemo(
     () => ALL_HEROES_DB.filter(hero => (
@@ -10912,6 +10914,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
             equippedEventItems={equippedEventItems}
             heroTalents={heroTalents}
             heroSkins={heroSkins}
+            inventory={inventory}
             completedStages={completedStages}
             portalCollection={portalCollection}
             setPortalCollection={setPortalCollection}
@@ -13150,25 +13153,32 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
             {codexView === 'universes' && (
               <section aria-label={lang === 'fr' ? 'Dossiers des univers' : 'Universe dossiers'}>
-                <div style={{ color: '#a9c8d5', fontSize: '11px', marginBottom: '10px' }}>
+                <div style={{ color: '#a9c8d5', fontSize: '.875rem', marginBottom: '10px' }}>
                   {lang === 'fr'
-                    ? `${codexUniverseKeys.length} univers consultables. Ouvre un dossier pour consulter ses rubriques sans quitter le Codex.`
-                    : `${codexUniverseKeys.length} available universes. Open a dossier to browse its sections without leaving the Codex.`}
+                    ? `${codexUniverseKeys.length} univers consultables. Recherche un titre ou un mot du récit en français ou en anglais.`
+                    : `${codexUniverseKeys.length} available universes. Search by title or a word from the story in English or French.`}
                 </div>
-                <HubCodexRecords id="codex-universes" title={lang === 'fr' ? 'Univers accessibles' : 'Available universes'} lang={lang} records={codexUniverseKeys}>
-                  {universe => {
+                <HubCodexRecords id="codex-universes" title={lang === 'fr' ? 'Univers accessibles' : 'Available universes'} lang={lang}
+                  records={codexUniverseKeys.map(universe => ({ universe, title: LORE_DB[universe].title, desc: LORE_DB[universe].desc }))}>
+                  {({ universe, title, desc }) => {
+                    const otherLang = lang === 'fr' ? 'en' : 'fr';
+                    const otherTitle = title?.[otherLang];
                     const lore = LORE_DB[universe];
                     const stageId = UNIVERSE_TO_STAGE_ID[universe];
                     const cleared = !stageId || completedStages.includes(stageId);
                     return (
-                      <button key={universe} type="button" data-universe-open={universe} aria-haspopup="dialog" onClick={() => openUniverseArchive(universe)} style={{ padding: '12px', color: '#ddd', textAlign: 'left', cursor: 'pointer', background: 'rgba(57,197,187,0.04)', border: `1px solid ${cleared ? '#39c5bb77' : '#666'}`, borderRadius: '6px', display: 'grid', gap: '8px' }}>
+                      <button key={universe} type="button" data-universe-open={universe} aria-haspopup="dialog" onClick={() => openUniverseArchive(universe)} style={{ minWidth: 0, overflowWrap: 'anywhere', padding: '12px', color: '#ddd', textAlign: 'left', cursor: 'pointer', background: 'rgba(57,197,187,0.04)', border: `1px solid ${cleared ? '#39c5bb77' : '#666'}`, borderRadius: '6px', display: 'grid', gap: '8px' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
                           {getFeaturedUniverseIconSrc(universe) && <img src={getFeaturedUniverseIconSrc(universe)} alt="" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} style={{ width: '42px', height: '42px', objectFit: 'cover', borderRadius: '4px' }} />}
-                          <strong style={{ color: '#39c5bb', fontSize: '13px' }}>{getLocalizedText(lore.title, lang, universe)}</strong>
+                          <span style={{ minWidth: 0, overflowWrap: 'anywhere', lineHeight: 1.4 }}>
+                            <strong style={{ color: '#62e3d9', fontSize: '1rem' }}>{getLocalizedText(title, lang, universe)}</strong>
+                            {otherTitle && otherTitle !== title?.[lang] && <span lang={otherLang} style={{ display: 'block', color: '#b9d5df', fontSize: '.85rem' }}>{otherTitle}</span>}
+                          </span>
                         </span>
-                        <span style={{ fontSize: '10px', color: '#aaa' }}>{getMediaTypeLabel(lore.mediaType)} / {(lore.isOriginal || OC_DLC_UNIVERSE_KEYS.includes(universe) || universe === 'Nexus de Convergence') ? (lang === 'fr' ? 'Création originale' : 'Original creation') : (lang === 'fr' ? 'Franchise — adaptation Breach' : 'Franchise — Breach adaptation')}</span>
-                        <span style={{ fontSize: '9px', color: cleared ? '#2ecc71' : '#ffcf70' }}>{cleared ? (lang === 'fr' ? 'Coordonnées stabilisées' : 'Coordinates stabilized') : (lang === 'fr' ? 'Dossier consultable — coordonnées instables' : 'Dossier available — unstable coordinates')}</span>
-                        <span style={{ fontSize: '10px', color: '#fff' }}>{lang === 'fr' ? 'OUVRIR LE DOSSIER →' : 'OPEN DOSSIER →'}</span>
+                        <span style={{ color: '#d0e3ea', fontSize: '.875rem', lineHeight: 1.55, overflowWrap: 'anywhere' }}>{getLocalizedText(desc, lang)}</span>
+                        <span style={{ fontSize: '.8rem', color: '#aaa' }}>{getMediaTypeLabel(lore.mediaType)} / {(lore.isOriginal || OC_DLC_UNIVERSE_KEYS.includes(universe) || universe === 'Nexus de Convergence') ? (lang === 'fr' ? 'Création originale' : 'Original creation') : (lang === 'fr' ? 'Franchise — adaptation Breach' : 'Franchise — Breach adaptation')}</span>
+                        <span style={{ fontSize: '.8rem', color: cleared ? '#2ecc71' : '#ffcf70' }}>{cleared ? (lang === 'fr' ? 'Coordonnées stabilisées' : 'Coordinates stabilized') : (lang === 'fr' ? 'Dossier consultable — coordonnées instables' : 'Dossier available — unstable coordinates')}</span>
+                        <span style={{ fontSize: '.8rem', color: '#fff' }}>{lang === 'fr' ? 'OUVRIR LE DOSSIER →' : 'OPEN DOSSIER →'}</span>
                       </button>
                     );
                   }}

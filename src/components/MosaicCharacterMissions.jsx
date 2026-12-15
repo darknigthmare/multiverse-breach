@@ -134,6 +134,8 @@ export default function MosaicCharacterMissions({ missions, progress, heroes, la
             <p role="status" ref={objectiveRef} tabIndex={-1} data-city-contract-objective data-contract-id={mission.id} data-step={objective.step?.id || (objective.status === 'completed' ? 'done' : objective.status)}>
               {objective.text}
             </p>
+            {objective.walk && mission.steps[objective.index + 1]?.id === 'recall' &&
+              <p>{fr ? 'Retiens l’ordre des repères pour compléter ton relevé.' : 'Remember the landmarks in order to complete your record.'}</p>}
             {objective.step?.operation && <p className="mosaic-contract-on-location" data-city-contract-operation={objective.step.operation.kind}>
               <span>{fr ? 'Une fois sur place' : 'Once you get there'}</span>
               <strong>{localizeCityMission(objective.step.operation.label, lang)}</strong>
@@ -145,7 +147,8 @@ export default function MosaicCharacterMissions({ missions, progress, heroes, la
             {fr ? 'REVENIR À L’HISTOIRE PRÉCÉDENTE' : 'RETURN TO THE PREVIOUS STORY'}
           </button>}
           {objective.status === 'active' && objective.step?.type === 'decision' ? <fieldset>
-            <legend>{fr ? 'Que décides-tu ?' : 'What will you do?'}</legend>
+            <legend>{objective.step.id === 'recall' ? (fr ? 'Reconstitue ton trajet' : 'Retrace your journey')
+              : (fr ? 'Que décides-tu ?' : 'What will you do?')}</legend>
             {objective.step.choices.map(item => <button type="button" className="btn-retro" key={item.id}
               data-city-contract-choice={item.id} onClick={() => {
                 const result = onResolve(mission.id, item.id);

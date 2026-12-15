@@ -7,12 +7,12 @@
   "catalogOrder": 21,
   "modules": [
     {
-      "path": "data/canonicalArchiveLore.js",
-      "runtimeAdapter": "src/game/canonicalArchiveLore.js"
-    },
-    {
       "path": "data/canonPriorityStages.js",
       "runtimeAdapter": "src/game/canonPriorityStages.js"
+    },
+    {
+      "path": "data/canonicalArchiveLore.js",
+      "runtimeAdapter": "src/game/canonicalArchiveLore.js"
     },
     {
       "path": "data/enemies.js",
@@ -41,6 +41,14 @@
     {
       "path": "data/loreWorldBossOverrides.js",
       "runtimeAdapter": "src/game/loreWorldBossOverrides.js"
+    },
+    {
+      "path": "data/mosaicCharacterMissions.js",
+      "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+    },
+    {
+      "path": "data/mosaicUniversePlaces.js",
+      "runtimeAdapter": "src/game/mosaicUniversePlaces.js"
     },
     {
       "path": "data/renderer.js",

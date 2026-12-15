@@ -182,6 +182,18 @@ html[data-game-motion='reduced'] .combat-immersive-surface .custom-battle-presen
 .combat-immersive-surface .melee-pre-match-skip { position: absolute; z-index: 14; top: 35%; left: 50%; transform: translateX(-50%); min-height: 44px; }
 .combat-immersive-surface .combat-anomaly-toast { top: 26% !important; max-width: 70%; }
 .combat-immersive-surface .combat-item-toast { bottom: 30% !important; pointer-events: none; }
+.combat-mode-smash .combat-hud-dock .combat-item-toast {
+  bottom: calc(100% + 6px) !important;
+  width: max-content;
+  max-width: 100% !important;
+  overflow-wrap: anywhere;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .combat-mode-smash[data-touch-controls='true'][data-hud-expanded='true'] .combat-hud-dock .combat-item-toast {
+    top: calc(100% + 6px);
+    bottom: auto !important;
+  }
+}
 .combat-targeting-overlay {
   position: absolute; z-index: 30; right: var(--combat-right);
   bottom: calc(var(--combat-bottom) + 114px); width: min(520px, calc(100% - 24px));

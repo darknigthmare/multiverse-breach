@@ -33,6 +33,8 @@ import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultipl
 import { getSmashAbilityProfile, getSmashAbilityTargets } from './smashAbilityProfiles.js';
 import { emitCanonHeroAttackEffect, resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
 import { getBlackPearlSourceAmmunition } from './canonBlackPearlSourceKits.js';
+import { OriginalArenaFlow } from './melee/originalArenaFlow.js';
+import { drawOriginalArenaCue, drawOriginalArenaHud } from './melee/originalArenaPresentation.js';
 import { createSmashArena, getSmashObjectiveLabel, getSmashObjectiveText } from './smashArenas';
 import { getGeneratedStageTexturePattern } from './generatedStageAssets';
 import { getRecentUniverseTexturePattern } from './recentUniverseTextureAssets';
@@ -351,6 +353,10 @@ export class EngineSmash {
     this.activeOpponentId = null;
     this.groundY = this.arena.groundY;
     this.platforms = this.arena.platforms;
+    this.realmFlow = this.arena.realm ? new OriginalArenaFlow(this) : null;
+    this.realmMission = !!this.realmFlow && !stage.isCustomBattle && !this.isFixedCustomRoster
+      && stage.universe === this.arena.source.universe
+      && (stage.stageKey || stage.contentStageId) === this.arena.source.stageKey;
 
     if (this.isLocalP2) {
       this.maxWaves = 1;
@@ -1147,7 +1153,9 @@ export class EngineSmash {
 
     if (waveType >= this.maxWaves) {
       isBoss = true;
-      template = this.enemiesData.worldBoss || this.enemiesData.bosses[0];
+      const chapterBoss = this.realmMission && [this.enemiesData.worldBoss, ...(this.enemiesData.bosses || [])]
+        .find(b => b && ((this.stage.bossId && this.stage.bossId === b.id) || this.stage.bossName === b.name));
+      template = chapterBoss || this.enemiesData.worldBoss || this.enemiesData.bosses[0];
     } else if (waveType === 1) {
       template = this.enemiesData.monsters[0];
     } else if (waveType === 2) {
@@ -1779,6 +1787,7 @@ export class EngineSmash {
 
   followVerticalRoute(actor, target, support) {
     if (!support) return false;
+    if (this.realmFlow?.routeBot(this, actor, target, support)) return true;
     const dy = target.y - actor.y;
     if (dy > 48 && Math.abs(target.x - actor.x) < 130 && this.platforms.some(p =>
       p.y > actor.y + 8 && actor.x >= p.x1 + 4 && actor.x <= p.x2 - 4)) {
@@ -1997,6 +2006,7 @@ export class EngineSmash {
       actor.stageSlowMs = Math.max(0, (actor.stageSlowMs || 0) - stepMs);
     });
     this.updateDynamicPlatforms();
+    this.realmFlow?.update(this);
     const emissions = tickStageEventRuntime(this.stageEventRuntime, stepMs);
     emissions.forEach(emission => this.applyStageEventEmission(emission));
     this.stageEventSnapshot = getStageEventSnapshot(this.stageEventRuntime);
@@ -2252,7 +2262,10 @@ export class EngineSmash {
       if (this.gameOver) return;
     }
 
-    if (!enemiesAlive && !this.gameOver && !this.aliensRescueEncounter?.queen) {
+    // Clearing a guard is not a substitute for holding a beacon, sealing
+    // portals or lasting until the last pulse. Leave the arena navigable.
+    const needsField = this.realmMission && ['survival', 'capture', 'collect', 'portals'].includes(this.arena.objective);
+    if (!enemiesAlive && !this.gameOver && !this.aliensRescueEncounter?.queen && (!needsField || this.wave < this.maxWaves)) {
       if (this.wave < this.maxWaves) {
         this.wave++;
         this.enemies = [];
@@ -2288,7 +2301,9 @@ export class EngineSmash {
     }
 
     if (activeHero && activeHero.currentHp > 0 && !this.gameOver) {
-      const movementKeys = this.updateAliensRescueAutoBattle(activeHero, keysPressed);
+      const movementKeys = this.realmFlow
+        ? this.realmFlow.inputs(this, activeHero, keysPressed)
+        : this.updateAliensRescueAutoBattle(activeHero, keysPressed);
       if (this.gameOver) return;
       this.updateLocalVersusMovement(activeHero, this.getNearestEnemy(activeHero), movementKeys, 'p1');
     }
@@ -2530,7 +2545,8 @@ export class EngineSmash {
       return;
     }
     const objectiveComplete = this.objectiveProgress >= this.objectiveTarget;
-    if (['collect', 'portals', 'protect'].includes(objective) && objectiveComplete) {
+    const fieldGoal = this.realmMission && ['capture', 'survival'].includes(objective);
+    if ((fieldGoal || ['collect', 'portals', 'protect'].includes(objective)) && objectiveComplete) {
       this.setMeleeOutcomeStates('victory');
       this.gameOver = true;
       this.victoryTimer = 0;
@@ -2730,7 +2746,8 @@ export class EngineSmash {
     }
 
     if (objective === 'waves') {
-      this.objectiveProgress = Math.min(this.objectiveTarget, this.wave);
+      const remaining = this.realmMission && aliveEnemies.length ? 1 : 0;
+      this.objectiveProgress = Math.min(this.objectiveTarget, this.wave - remaining);
       return;
     }
 
@@ -2749,7 +2766,11 @@ export class EngineSmash {
       const zone = this.getObjectiveZone();
       const heroesInZone = aliveHeroes.filter(hero => this.isInZone(hero, zone)).length;
       const enemiesInZone = aliveEnemies.filter(enemy => this.isInZone(enemy, zone)).length;
-      const delta = heroesInZone * 0.18 - enemiesInZone * 0.12;
+      // The beacon changes hands once per side, independent of party size.
+      // Three stacked allies must not finish before the first bell or era.
+      const delta = this.realmMission
+        ? Math.min(1, heroesInZone) * .18 - Math.min(1, enemiesInZone) * .12
+        : heroesInZone * 0.18 - enemiesInZone * 0.12;
       this.objectiveProgress = Math.max(0, Math.min(this.objectiveTarget, this.objectiveProgress + delta));
       if (this.objectiveProgress >= this.objectiveTarget && this.objectiveTick % 90 === 0) {
         aliveHeroes.forEach(hero => {
@@ -2805,7 +2826,7 @@ export class EngineSmash {
         }
       });
       this.portalSpawnTick++;
-      if (this.portalSpawnTick > 240 && this.enemies.filter(enemy => enemy.currentHp > 0).length < 4 && this.objectiveNodes.some(node => !node.sealed)) {
+      if ((!this.realmMission || this.wave < this.maxWaves) && this.portalSpawnTick > 240 && this.enemies.filter(enemy => enemy.currentHp > 0).length < 4 && this.objectiveNodes.some(node => !node.sealed)) {
         this.portalSpawnTick = 0;
         this.spawnEnemy();
       }
@@ -2876,7 +2897,7 @@ export class EngineSmash {
       }
       this.objectiveProgress = boss
         ? Math.max(0, this.objectiveTarget - Math.ceil((boss.currentHp / Math.max(1, boss.maxHp)) * this.objectiveTarget))
-        : this.wave;
+        : this.realmMission ? this.objectiveTarget : this.wave;
       if (boss && this.objectiveTick % 210 === 0) {
         boss.vx *= 0.5;
         this.objectivePulse = 'FENETRE BOSS';
@@ -2885,7 +2906,7 @@ export class EngineSmash {
 
     if (objective === 'overload') {
       const boss = aliveEnemies.find(enemy => enemy.isBoss);
-      this.objectiveProgress = Math.min(this.objectiveTarget, this.objectiveTick);
+      this.objectiveProgress = this.realmMission && !boss ? this.objectiveTarget : Math.min(this.objectiveTarget, this.objectiveTick);
       if (boss && this.objectiveTick % 180 === 0) {
         boss.vx *= 0.45;
         boss.statusEffects.glitched = Math.max(boss.statusEffects.glitched || 0, 90);
@@ -2895,6 +2916,7 @@ export class EngineSmash {
   }
 
   getObjectiveZone() {
+    if (this.realmFlow?.focus && this.arena.objective === 'capture') return this.realmFlow.zone();
     return {
       x1: this.width * 0.39,
       x2: this.width * 0.61,
@@ -2978,6 +3000,7 @@ export class EngineSmash {
     });
 
     if (this.arena.field) drawCampaignField(ctx, this, lang);
+    if (this.realmFlow) drawOriginalArenaCue(ctx, this);
     this.drawHazards(ctx, animTime);
     this.drawStageEvent(ctx, animTime, lang);
     if (!this.isFixedCustomRoster) this.drawObjectiveNodes(ctx, animTime);
@@ -3002,7 +3025,7 @@ export class EngineSmash {
         const barWidth = e.isBoss ? 80 : 30;
         const barHeight = e.isBoss ? 6 : 4;
         const xOffset = e.isBoss ? -40 : -15;
-        const yOffset = e.isBoss ? -60 : -32;
+        const yOffset = Math.max(20 - e.y, e.isBoss ? -106 : -72);
 
         ctx.fillStyle = 'rgba(0,0,0,0.5)';
         ctx.fillRect(e.x + xOffset, e.y + yOffset, barWidth, barHeight);
@@ -3031,23 +3054,24 @@ export class EngineSmash {
       drawCombatControl(ctx, h, 72);
       drawSourceCombatStatusWave16(ctx, h, 72);
 
+      const barY = Math.max(20, h.y - 74);
       if (h.id === this.activeHeroId && h.currentHp > 0) {
         ctx.fillStyle = '#39c5bb';
         ctx.beginPath();
         const pt = Math.sin(animTime * 0.1) * 3;
-        ctx.moveTo(h.x, h.y - 36 + pt);
-        ctx.lineTo(h.x - 5, h.y - 44 + pt);
-        ctx.lineTo(h.x + 5, h.y - 44 + pt);
+        ctx.moveTo(h.x, barY - 5 + pt);
+        ctx.lineTo(h.x - 5, barY - 13 + pt);
+        ctx.lineTo(h.x + 5, barY - 13 + pt);
         ctx.fill();
       }
 
       if (h.currentHp > 0) {
         ctx.fillStyle = 'rgba(0,0,0,0.5)';
-        ctx.fillRect(h.x - 15, h.y - 32, 30, 4);
+        ctx.fillRect(h.x - 15, barY, 30, 4);
 
         const pct = h.currentHp / h.maxHp;
         ctx.fillStyle = '#2ecc71';
-        ctx.fillRect(h.x - 15, h.y - 32, 30 * pct, 4);
+        ctx.fillRect(h.x - 15, barY, 30 * pct, 4);
       }
     });
 
@@ -3070,17 +3094,18 @@ export class EngineSmash {
     if (this.isLocalP2) {
       const p1Alive = this.heroes.filter(hero => hero.currentHp > 0).length;
       const p2Alive = this.enemies.filter(enemy => enemy.currentHp > 0).length;
-      ctx.fillText(`LOCAL VS  P1 ${p1Alive} / P2 ${p2Alive}`, 20, 30);
+      ctx.fillText(`${lang === 'fr' ? 'LOCAL  J1' : 'LOCAL  P1'} ${p1Alive} / ${lang === 'fr' ? 'J2' : 'P2'} ${p2Alive}`, 20, 30);
     } else if (this.singleRoster) {
       const cpuAlive = this.enemies.filter(enemy => enemy.currentHp > 0).length;
-      ctx.fillText(`CUSTOM CPU  ${cpuAlive}/${this.fixedRosterOpponentCount}`, 20, 30);
+      ctx.fillText(`${lang === 'fr' ? 'ADVERSAIRES' : 'CUSTOM CPU'}  ${cpuAlive}/${this.fixedRosterOpponentCount}`, 20, 30);
     } else {
-      ctx.fillText(`WAVE: ${this.wave}/${this.maxWaves}`, 20, 30);
+      ctx.fillText(`${lang === 'fr' ? 'VAGUE' : 'WAVE'} · ${this.wave}/${this.maxWaves}`, 20, 30);
     }
     ctx.fillStyle = this.arena.theme.accent;
     ctx.font = '9px "Share Tech Mono", monospace';
     ctx.fillText(this.arena.label[lang] || this.arena.label.fr || this.arena.id, 20, 48);
     if (!this.isFixedCustomRoster) this.drawObjectiveHud(ctx, lang);
+    if (this.realmFlow) drawOriginalArenaHud(ctx, this, lang);
     this.drawPreMatchOverlay(ctx, lang);
   }
 
@@ -3274,7 +3299,7 @@ export class EngineSmash {
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = theme.accent;
     const pulse = Math.sin(animTime * 0.05) * 4;
-    if (this.arena.objective === 'capture') {
+    if (this.arena.objective === 'capture' && !this.realmFlow) {
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = 2;
       ctx.strokeRect(this.width * 0.39, this.height * 0.34 + pulse, this.width * 0.22, this.height * 0.2);
@@ -3532,6 +3557,12 @@ export class EngineSmash {
   }
 
   getObjectiveText(lang = 'fr') {
+    if (this.realmFlow) {
+      const win = this.isFixedCustomRoster
+        ? lang === 'en' ? 'Eliminate the opposing team.' : 'Élimine l’équipe adverse.'
+        : getSmashObjectiveText(this.arena, lang);
+      return this.realmFlow.enabled ? win + ' ' + this.arena.realm.hint[lang] : win;
+    }
     if (this.arena.field) {
       return getSmashObjectiveText(this.arena, lang) + ' ' + this.arena.field.hint[lang === 'fr' ? 0 : 1];
     }
@@ -3550,6 +3581,7 @@ export class EngineSmash {
     clearSourceMechanicsWave17([...this.heroes,...this.enemies],'dispose');
     this.disposed = true;
     this.eventContacts = [];
+    this.realmFlow?.hits.clear();
     clearSourceCombatStatusesWave16([...this.heroes, ...this.enemies], 'scene-exit');
     this.sourceRifleProjectilesWave16 = [];
     for (const actor of [...this.heroes, ...this.enemies]) { cancelMeleeHeldInputs(actor); actor.action = null; actor.queuedMeleeAction = null; }
@@ -3593,6 +3625,7 @@ export class EngineSmash {
       topologyId: this.arena.topologyId,
       stageVariant: this.arena.stageVariant,
       eventIntensity: this.arena.eventIntensity,
+      ...(this.realmFlow ? { arenaRule: this.realmFlow.rule, arenaPulses: this.realmFlow.pulses } : {}),
       stageEventSeed: this.stageEventRuntime.seed,
       stageEventOccurrences: { ...this.stageEventRuntime.occurrences },
       objective: this.isFixedCustomRoster ? 'elimination' : this.arena.objective,

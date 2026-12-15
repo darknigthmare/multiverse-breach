@@ -5,10 +5,17 @@ import { createRoot } from 'react-dom/client';
 import GameCanvas from '../../src/components/GameCanvas.jsx';
 import { EngineSmash } from '../../src/game/engineSmash.js';
 import { getOcCampaignMission } from '../../src/game/ocCampaign.js';
+import { getExpandedStages } from '../../src/game/expandedUniverses.js';
+import { HEROES_DB } from '../../src/game/heroes.js';
 import '../../src/index.css';
 
 const params = new URLSearchParams(location.search);
-const stage = getOcCampaignMission(params.get('mission'));
+const mission = params.get('mission');
+const nexus = getOcCampaignMission(mission);
+const stage = nexus || getExpandedStages().find(s => s.mode === 'Smash' && s.originalContent && s.stageKey === mission);
+if (!stage || stage.mode !== 'Smash') throw new Error('Unknown melee mission ' + mission);
+const team = nexus ? ['arca_mirelle'] :
+  HEROES_DB.filter(h => h.universe === stage.universe && !h.nonCombat).slice(0, 3).map(h => h.id);
 const lang = params.get('lang') === 'en' ? 'en' : 'fr';
 const audit = { left: 0, engine: null };
 window.__meleeCourse = audit;
@@ -19,7 +26,8 @@ EngineSmash.prototype.update = function (...args) {
     this.syncPreMatchFromServer(3000);
     this.preMatchReleaseCueMs = 0;
     const h = this.getActiveHero();
-    h.x = this.arena.field.pads[0] * this.width;
+    const deck = this.realmFlow?.decks[1];
+    h.x = deck ? (deck.baseX1 + deck.baseX2) / 2 : this.arena.field.pads[0] * this.width;
     h.y = this.platforms[0].y;
   }
   if (audit.left > 0) {
@@ -28,7 +36,7 @@ EngineSmash.prototype.update = function (...args) {
   }
 };
 createRoot(document.getElementById('root')).render(
-  <GameCanvas stage={stage} lang={lang} playerProfile={{ name: 'Ancre' }} activeTeam={['arca_mirelle']}
+  <GameCanvas stage={stage} lang={lang} playerProfile={{ name: 'Ancre' }} activeTeam={team}
     heroLevels={{}} equippedGear={{}} equippedEventItems={{}} heroTalents={{}} heroSkins={{}}
     completedStages={[]} onBattleEnd={() => {}} />
 );

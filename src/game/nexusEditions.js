@@ -1,3 +1,5 @@
+import { NEXUS_EXPEDITION_OUTFITS } from './nexusExpeditionOutfits.js';
+
 // A title illustration is a public preview. Ownership of a hero, a booster
 // entitlement and their equipped skin remain separate from this preference.
 const edition = (id, heroId, name, universe, collection, fr, en, storyFr, storyEn) => Object.freeze({
@@ -68,7 +70,7 @@ export const NEXUS_FIELD_OUTFITS = Object.freeze([
     'On Route X, Oryn clips the plates still waiting their turn to his apron. By the end of the watch, every name will be on the threshold blade.')
 ]);
 
-const outfits = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS];
+const outfits = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS];
 export function nexusOutfitFor(actor) {
   return outfits.find(item => item.heroId === actor?.id && item.universe === actor.universe);
 }
@@ -95,7 +97,7 @@ export function saveTitleEdition(key) {
 // Foot positions in the 480 × 720 title sprites and 240 × 300 field sprites.
 const baselineByKey = { 'mirelle-nocturne': 706, 'seraphine-expedition': 697, 'bastion-convergence': 706 };
 const spriteLayouts = new Map(outfits.map(item => [item.src, Object.freeze({
-  columns: 1, rows: 1, baseline: item.collection === 'field' ? 292 : baselineByKey[item.key],
+  columns: 1, rows: 1, baseline: item.fieldPose?.baseline ?? (item.collection === 'field' ? 292 : baselineByKey[item.key]),
   ...(item.collection === 'field' ? { fieldOutfit: item } : {}),
   rowByState: Object.freeze({ idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0, jump: 0, fall: 0, reload: 0 })
 })]));

@@ -27,6 +27,21 @@ import { extinctionSourceConsumerAmendment as sourceAmendment, assertExtinctionS
 
 const heroes = [createPlayerHero(), ...HEROES_DB];
 const hero = id => heroes.find(candidate => candidate.id === id);
+
+test('every optional terrain is reachable by an eligible owner and all-peaceful worlds stay out of Extinction', () => {
+  const owned = getExtinctionRoster(HEROES_DB, HEROES_DB.map(hero => hero.id));
+  const accessible = new Set(owned.map(hero => hero.universe));
+  const base = arena.getExtinctionArena('hunt');
+  const worlds = new Set(HEROES_DB.map(hero => hero.universe));
+  const supported = [...worlds].filter(universe => resonance.createExtinctionResonance(base, universe));
+  assert.equal(supported.length, 107);
+  assert.equal(owned.filter(hero => supported.includes(hero.universe)).length, 525);
+  for (const universe of worlds) {
+    if (!accessible.has(universe)) assert.equal(resonance.createExtinctionResonance(base, universe), null, universe);
+  }
+  assert.equal(worlds.size - accessible.size, 22);
+});
+
 const enemy = (wy = 1, hp = 500) => ({ id: 'target', kind: 'Traqueur', wx: 0, wy, hp, maxHp: hp, size: 1 });
 const make = actor => {
   const profile = getExtinctionFighterProfile(typeof actor === 'string' ? hero(actor) : actor);

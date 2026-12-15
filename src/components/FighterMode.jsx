@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
 import { readBrowserGamepads } from '../game/browserGamepads.js';
-import { fighterArena } from '../game/fighterArena.js';
+import { fighterArena, fighterFieldChoices } from '../game/fighterArena.js';
 import { createFighterGamepads } from '../game/fighterGamepads.js';
 import FighterDuelHud, { FighterChainGuide, FighterGamepadGuide } from './FighterDuelHud.jsx';
 import { fighterBranchKeys } from '../game/fighterChain.js';
@@ -1193,7 +1193,7 @@ export default function FighterMode({
       <header className="fighter-battle-header combat-fighter-toolbar" style={{ flexDirection: 'row' }}>
         <div>
           <span id="fighter-mode-title">{arenaUniverse}</span>
-          <strong>{arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'DUEL DE RÉSONANCE' : 'RESONANCE DUEL')}</strong>
+          <strong>{arena.field?.place[lang] || arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'DUEL DE RÉSONANCE' : 'RESONANCE DUEL')}</strong>
           <small>{lang === 'fr' ? 'MANCHE' : 'ROUND'} {snapshot.roundNumber || 1} · J1 {snapshot.roundWins?.player || 0} – {snapshot.roundWins?.cpu || 0} J2 · {snapshot.roundsToWin || 2} {lang === 'fr' ? 'GAGNANTES' : 'TO WIN'}</small>
         </div>
         <div>
@@ -1240,7 +1240,7 @@ export default function FighterMode({
               </div>
             </> : `${roundStatus}. ${presentationResultLabel}. ${scoreStatus}. ${snapshot.timer} ${lang === 'fr' ? 'secondes' : 'seconds'}.`}
           </div>
-          {!presentation && !summary && !runtimeError && <FighterDuelHud snapshot={snapshot} lang={lang} padHints={padHints} />}
+          {!presentation && !summary && !runtimeError && <FighterDuelHud field={arena.field} snapshot={snapshot} lang={lang} padHints={padHints} />}
           <canvas
             ref={canvasRef}
             width="960"
@@ -1248,6 +1248,8 @@ export default function FighterMode({
             className="fighter-mode-canvas combat-stage-canvas"
             aria-label={lang === 'fr' ? 'Arene de combat A.R.C.A. jouable' : 'Playable A.R.C.A. fighting arena'}
             data-fighter-arena={arena.id}
+            data-fighter-field={arena.field?.id}
+            aria-description={arena.field && arena.field.place[lang] + '. ' + fighterFieldChoices(arena.field, lang)}
             data-fighter-phase={snapshot.phase}
             data-fighter-timer={snapshot.timer}
             data-fighter-round={snapshot.roundNumber}
@@ -1522,7 +1524,7 @@ export default function FighterMode({
         <div className="fighter-drawer-status">
         <div>
           <span>ARENE D IMPACT A.R.C.A. / {arenaUniverse}</span>
-          <strong>{arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'Duel de convergence' : 'Convergence Duel')}</strong>
+          <strong>{arena.field?.place[lang] || arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'Duel de convergence' : 'Convergence Duel')}</strong>
         </div>
         <div>
           <b>{snapshot.phase === 'countdown' ? snapshot.countdown : snapshot.timer}s</b>
@@ -1546,6 +1548,12 @@ export default function FighterMode({
             <p>{lang === 'fr'
               ? 'L’anneau indique où tu vas retomber. Maintiens bas en descente pour atterrir plus tôt. Une frappe peut interrompre le saut.'
               : 'The ring predicts your landing. Hold down as you descend to land early. A hit can interrupt your jump.'}</p>
+            {arena.field && <>
+              <strong>{arena.field.place[lang]} · {fighterFieldChoices(arena.field, lang)}</strong>
+              <p>{lang === 'fr'
+                ? 'Saute du centre d’une plaque à emblème. Vise le repère au-dessus de l’anneau. Pour le saut court, maintiens bas avant le sommet. Le bonus se recharge en ' + arena.field.recharge + ' s pour toute l’équipe.'
+                : 'Jump from the centre of a marked plate. Line up the ring with the bracket above it. Hold down before the apex for a short jump. The bonus recharges in ' + arena.field.recharge + ' s for the whole team.'}</p>
+            </>}
           </section>
           <FighterGamepadGuide lang={lang} opponentControl={opponentControl} />
           <FighterChainGuide lang={lang} snapshot={snapshot} padHints={padHints} />

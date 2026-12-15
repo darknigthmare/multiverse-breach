@@ -155,6 +155,16 @@
   margin-top: 6px;
 }
 .extinction-guidance-options strong { grid-column: 1 / -1; margin-top: 5px; }
+.extinction-link-choice {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-left: 2px solid var(--arena-accent);
+  background: #112439;
+  overflow-wrap: anywhere;
+}
+.extinction-link-choice b { color: var(--arena-accent); white-space: nowrap; }
+.extinction-link-guides { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
 .extinction-guidance-options button {
   background: #0c2036;
   color: #e2f6ff;

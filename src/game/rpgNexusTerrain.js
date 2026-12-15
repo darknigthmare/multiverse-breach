@@ -76,6 +76,8 @@ export class RpgNexusTerrain {
     this.claimed = new Set();
     this.holds = new Map();
     this.shield = 0;
+    this.next = null;
+    this.linked = false;
     this.limit = site.limit ?? site.nodes.length;
   }
 
@@ -116,6 +118,7 @@ export class RpgNexusTerrain {
     return {
       title: this.site.title, hint: this.site.hint, siteId: this.site.id, index,
       echo: this.echoes(engine).length > 0,
+      link: this.site.link, next: this.next, linked: this.linked,
       count: this.claimed.size, limit: this.limit, shield: this.shield,
       nodes: this.site.nodes.map((node, i) => ({
         ...node, pressure: this.pressure(node), claimed: this.claimed.has(i),
@@ -137,11 +140,20 @@ export class RpgNexusTerrain {
       actor.homeY = y;
       return;
     }
-    const pressure = this.pressure(node);
-    if (pressure) for (const enemy of engine.enemies) {
-      if (enemy.currentHp > 0 && !enemy.actionPending) enemy.atb = Math.min(100, enemy.atb + pressure);
+    if (this.site.link) {
+      this.linked = index === this.next;
+      this.next = this.claimed.size ? null : node.next;
     }
-    this.shield = node.shield || 0;
+    const extra = this.linked && this.site.link;
+    const pressure = this.pressure(node) - (node.delay || 0) - (extra?.delay || 0);
+    if (pressure) for (const enemy of engine.enemies) {
+      if (enemy.currentHp > 0 && !enemy.actionPending) enemy.atb = Math.max(0, Math.min(100, enemy.atb + pressure));
+    }
+    this.shield = node.shield || extra?.shield || 0;
+    if (extra) {
+      teamBonus(engine, extra);
+      engine.playSfx('shield');
+    }
     this.claimed.add(index);
     teamBonus(engine, node);
     teamBonus(engine, node, this.echoes(engine));
@@ -205,15 +217,30 @@ export class RpgNexusTerrain {
     ctx.strokeStyle = '#050c16';
     ctx.lineWidth = size * .52;
     ctx.stroke();
-    ctx.strokeStyle = '#80d7ef';
+    ctx.strokeStyle = this.site.color || '#80d7ef';
     ctx.lineWidth = size * .10;
     ctx.stroke();
+    const next = this.next ?? (this.claimed.size === 0 ? nodes[selected]?.next : null);
+    if (this.site.link && next != null) {
+      const from = nodes[this.claimed.size ? this.claimed.values().next().value : selected];
+      const to = nodes[next];
+      const dx = (to.x - from.x) * width, dy = (to.y - from.y) * height;
+      const len = Math.hypot(dx, dy) || 1;
+      const x = from.x * width + dx * .54, y = from.y * height + dy * .54;
+      ctx.fillStyle = '#ffdb71';
+      ctx.beginPath();
+      ctx.moveTo(x + dx * size / len, y + dy * size / len);
+      ctx.lineTo(x - dy * size / len * .55, y + dx * size / len * .55);
+      ctx.lineTo(x + dy * size / len * .55, y - dx * size / len * .55);
+      ctx.closePath();
+      ctx.fill();
+    }
     nodes.forEach((node, i) => {
       const hold = this.holds.get(i);
       const done = this.claimed.has(i);
       const locked = !done && this.claimed.size === this.limit;
       const accent = selected === i ? '#ffffff' : done ? '#5fffc5' : locked ? '#805059' :
-        (safest && node.shield === safest) || hold ? '#ffd15a' : '#8fe9ff';
+        (safest && node.shield === safest) || hold || i === next ? '#ffd15a' : this.site.color || '#8fe9ff';
       ctx.save();
       ctx.translate(node.x * width, node.y * height);
       const r = size * (selected === i ? 1.28 : 1);

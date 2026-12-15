@@ -21,6 +21,7 @@ export default function WardrobeBoosterBonus({
   const [page, setPage] = useState(0);
   const owned = useMemo(() => new Set(inventory), [inventory]);
   const progress = useMemo(() => getWardrobeBoosterProgress(pool, inventory), [pool, inventory]);
+  const ready = useMemo(() => pool.reduce((count, row) => count + Number(!!row.fieldVersion), 0), [pool]);
   const percent = progressLabel(progressRatio(progress.unlocked, progress.total), l);
   const [showOwned, setShowOwned] = useState(!progress.remaining);
   const [expanded, setExpanded] = useState(Boolean(wardrobeIndex));
@@ -42,7 +43,10 @@ export default function WardrobeBoosterBonus({
     <p>{fr ? 'Droits de tenue' : 'Outfit rights'} · {progress.unlocked}/{progress.total} · {percent}</p>
     {award && <><h4>{award.actorName} — {award.name[l]}</h4><p>{award.universe} · {award.origin === 'OFFICIAL'
       ? (fr ? 'variante officielle documentée' : 'documented official variant') : (fr ? 'création originale' : 'original concept')}</p>
-      <p>{fr ? 'Conservé dans le vestiaire. Graphismes à produire : non équipable. Aucun personnage, avantage ou statistique accordé.'
+      <p>{award.fieldVersion
+        ? (fr ? 'Version de terrain prête à équiper dans le vestiaire du personnage. Le personnage reste à recruter si nécessaire.'
+          : 'Equip the field version in this character’s wardrobe. Recruit the wearer first if needed.')
+        : fr ? 'Conservé dans le vestiaire. Graphismes à produire : non équipable. Aucun personnage, avantage ou statistique accordé.'
         : 'Saved in the wardrobe. Artwork pending: not equippable. No character, advantage or statistic granted.'}</p></>}
   </aside>;
   return <section className="wardrobe-booster" aria-label={fr ? 'Costumes dans ce booster' : 'Outfits in this booster'}>
@@ -55,7 +59,10 @@ export default function WardrobeBoosterBonus({
     {progress.remaining > 0 && <p className="wardrobe-booster__odds" data-outfit-remaining={progress.remaining}>
       {fr ? 'Chance par droit manquant' : 'Chance per missing right'} · <strong>{odds(progress.remaining, l)}</strong>
     </p>}
-    <p>{fr ? 'Graphismes en attente. Ces droits ne sont pas équipables et ne débloquent aucun personnage.'
+    <p>{ready ? (fr
+      ? ready + ' variantes de terrain dans ce booster. Le droit permet de les porter une fois le personnage recruté. Les autres projets restent en attente.'
+      : ready + ' field variants in this booster. Equip each unlocked version after recruiting its wearer. Other artwork is pending.')
+      : fr ? 'Graphismes en attente. Ces droits ne sont pas équipables et ne débloquent aucun personnage.'
       : 'Artwork pending. These entitlements cannot be equipped and do not unlock characters.'}</p>
     <details open={expanded} onToggle={event => {
       if (event.target === event.currentTarget) setExpanded(event.currentTarget.open);
@@ -74,7 +81,10 @@ export default function WardrobeBoosterBonus({
         : `${filtered.length} match${filtered.length === 1 ? '' : 'es'} · filters do not alter draw odds.`}</p>
       <ul className="wardrobe-booster__list">{filtered.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE).map(row => <li key={row.id} data-outfit={row.id} data-target={row.id === targetId}>
         <strong>{row.actorName} — {row.name[l]}</strong><span>{row.universe} · {row.sourceWork || (fr ? 'Création Nexus' : 'Nexus original')}</span>
-        <span>{owned.has(row.id) ? (fr ? 'Débloqué, graphismes en attente' : 'Unlocked, artwork pending')
+        <span>{row.fieldVersion ? (owned.has(row.id)
+          ? (fr ? 'Version de terrain disponible' : 'Field version available')
+          : (fr ? 'Version de terrain à débloquer' : 'Field version locked'))
+          : owned.has(row.id) ? (fr ? 'Débloqué, graphismes en attente' : 'Unlocked, artwork pending')
           : (fr ? 'À débloquer, graphismes en attente' : 'Locked, artwork pending')}</span>
         {!owned.has(row.id) && wardrobeIndex && <OutfitRoutes row={row} currentId={bannerId} lang={l}
           index={wardrobeIndex} available={availableBannerIds} onPreview={onPreviewOutfit} />}

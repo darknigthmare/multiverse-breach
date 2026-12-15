@@ -1,9 +1,10 @@
+import { ORIGINAL_MELEE_ARENAS, originalArenaId } from './melee/originalArenas.js';
 import { getUniverseStageAtmosphereDefault } from './melee/stageAtmosphereUniverseDefaults.js';
 import { campaignField, campaignPlatforms } from './melee/campaignPlatforms.js';
 import { EXPANDED_UNIVERSE_SIGNATURES } from './expandedUniverses';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
 import {
-  decoratePlatformsForTopology,
+  decoratePlatformsForTopology, STAGE_TOPOLOGY_IDS, STAGE_TOPOLOGY_CATALOG,
   resolveStageTopologyProfile
 } from './melee/stageTopologyCatalog';
 
@@ -36,55 +37,8 @@ const objectiveNode = (width, height, x, y, type, id) => ({
   sealed: false
 });
 
-// Keep the whole roster on continuous ground, even when the player swaps
-// the topology in Custom. The upper route is a choice after the first jump.
-const relaySpawns = (width, height) => {
-  const onFloor = x => ({ x: Math.round(x * width), y: Math.round(.76 * height) });
-  return { heroes: [.14, .23, .32].map(onFloor), enemies: [.86, .77, .68].map(onFloor), boss: onFloor(.58) };
-};
-
 export const SMASH_ARENA_LAYOUTS = {
-  nexus_relay: {
-    id: 'nexus_relay',
-    label: { fr: 'Nexus — Relais A.R.C.A.', en: 'Nexus — A.R.C.A. Relay' },
-    tags: ['loreArena', 'platformHeavy'],
-    objective: 'waves', objectiveTarget: 4, gravity: .24, jump: -8.2, dropDelay: 480,
-    platforms: (w, h) => [
-      scaledPlatform(w, h, .05, .95, .76, 'main', false),
-      scaledPlatform(w, h, .12, .42, .60, 'soft'),
-      scaledPlatform(w, h, .58, .88, .60, 'soft'),
-      scaledPlatform(w, h, .34, .66, .44, 'soft')
-    ],
-    spawns: relaySpawns,
-    pickups: (w, h) => [
-      { x: .17 * w, y: .70 * h }, { x: .83 * w, y: .70 * h },
-      { x: .29 * w, y: .54 * h }, { x: .71 * w, y: .54 * h },
-      { x: .50 * w, y: .38 * h }
-    ]
-  },
-  ilyr_nym_moon: {
-    id: 'ilyr_nym_moon',
-    label: { fr: 'Lune vivante Nym', en: 'Nym Living Moon' },
-    tags: ['loreArena', 'survival', 'platformHeavy'],
-    objective: 'survival', objectiveTarget: 900, gravity: .23, jump: -8.35, dropDelay: 460,
-    // The two membranes breathe together. At their closest both overlap
-    // the central perch. Even at full extension, the floor remains open.
-    platforms: (w, h) => [
-      scaledPlatform(w, h, .05, .95, .76, 'main', false),
-      ...[0, 1].map(side => ({
-        ...scaledPlatform(w, h, .135 + side * .48, .385 + side * .48, .60, 'soft'),
-        motion: { axis: 'x', range: Math.round(w * .064), periodMs: 5600, phase: side * Math.PI }
-      })),
-      { ...scaledPlatform(w, h, .37, .63, .46, 'soft'),
-        motion: { axis: 'y', range: Math.round(h * .04), periodMs: 5600, phase: Math.PI } }
-    ],
-    spawns: relaySpawns,
-    pickups: (w, h) => [
-      { x: .19 * w, y: .70 * h }, { x: .81 * w, y: .70 * h },
-      { x: .26 * w, y: .54 * h }, { x: .74 * w, y: .54 * h },
-      { x: .50 * w, y: .39 * h }
-    ]
-  },
+  ...ORIGINAL_MELEE_ARENAS,
   training_flat: {
     id: 'training_flat',
     label: { fr: 'Plateforme d ancrage', en: 'Anchor Platform' },
@@ -847,32 +801,6 @@ const ABSURD_UNIVERSES = ['Velocipastor', 'Rubber', 'Sausage Party', 'Spermagedd
 const WAR_FRONT_UNIVERSES = ['Halo', 'Borderlands', 'Starship Troopers', 'Defiance', 'Banlieue 13', 'Doom', 'Mass Effect', 'Gears of War', 'Stargate', 'Warhammer 40K', 'Terminator'];
 const CITY_UNIVERSES = ['Ghostbusters', 'Le Cinquieme Element', 'M3GAN', 'Malcolm in the Middle', 'The Visitor from the Future', 'Camera Cafe', 'La Cite de la Peur', 'Roger Rabbit'];
 
-// Free battle has no scripted mission. Prefer a compatible path and
-// objective to an incidental keyword in the selected opponent's name.
-const customOriginalArenas = new Map([
-  ['Nexus de Convergence', 'nexus_relay'],
-  ['Neon Requiem', 'city_rooftops'],
-  ['The Aether Crown', 'triplat_duel'],
-  ['Meridian Clockwork', 'triplat_duel'],
-  ['Iron Tempest', 'war_front'],
-  ['Helios 56', 'triplat_duel'],
-  ['Kemet: The Devoured Sun', 'portal_lockdown'],
-  ['Imperium Aeternum', 'boss_overload'],
-  ['Aegea: War of the Moirai', 'triplat_duel'],
-  ['Nine Realms: Last Twilight', 'portal_lockdown'],
-  ['Tawantinsuyu: The Split Sun', 'arcane_ruins'],
-  ['Yomi no Kage', 'portal_lockdown'],
-  ['Mandate of Nine Heavens', 'city_rooftops'],
-  ['Mythos Primordia', 'split_pit'],
-  ['The Crownless Sea', 'city_rooftops'],
-  ['Aetherion: Seven Laws of Magic', 'arcane_ruins'],
-  ['Infernum: Nine Pits', 'arcane_ruins'],
-  ['Ilyr Concordat', 'ilyr_nym_moon'],
-  ['The Drowned Testament', 'split_pit'],
-  ['Valedor: The Shattered Crown', 'artifact_sweep'],
-  ['Aevum Fracture', 'vertical_tower']
-]);
-
 const getUniverseSignature = (universe) => EXPANDED_UNIVERSE_SIGNATURES[universe] || null;
 
 const getStageSearchText = (stage = {}, signature = null) => [
@@ -910,8 +838,8 @@ function getArenaIdForStage(stage = {}) {
   if (stage.forceBaseArena || stage.dlcSuppressedArena) return 'training_flat';
   if (stage.smashArenaId && SMASH_ARENA_LAYOUTS[stage.smashArenaId]) return stage.smashArenaId;
   if (stage.isSurvival) return 'split_pit';
-  if (stage.isCustomBattle && customOriginalArenas.has(universe)) return customOriginalArenas.get(universe);
-  if (universe === 'Ilyr Concordat' && (stage.stageKey || stage.contentStageId) === 'alien_nym_living_moon') return 'ilyr_nym_moon';
+  const original = originalArenaId(stage);
+  if (original) return original;
   if (textMatches(missionText, [/artifact/, /artefact/, /anchor/, /ancrage/, /relic defense/, /protect/])) return 'artifact_bastion';
   if (textMatches(missionText, [/fragment/, /collect/, /recuper/, /sweep/, /cache/])) return 'artifact_sweep';
   if (textMatches(missionText, [/portal/, /portail/, /spawn gate/, /lockdown/])) return 'portal_lockdown';
@@ -947,7 +875,14 @@ function getArenaIdForStage(stage = {}) {
 export function createSmashArena(stage, width, height) {
   const arenaId = getArenaIdForStage(stage);
   const base = SMASH_ARENA_LAYOUTS[arenaId] || SMASH_ARENA_LAYOUTS.training_flat;
-  const topologyProfile = resolveStageTopologyProfile(stage, base.id);
+  const resolved = resolveStageTopologyProfile(stage, base.id);
+  // An explicit layout has its own collision map. Never attach a world
+  // mechanic to a platform that the player has deliberately replaced.
+  const native = base.realm && !resolved.explicitTopology;
+  const moving = native && resolved.eventsEnabled && base.realm.decks.some(deck => deck[3]);
+  const topologyId = moving ? STAGE_TOPOLOGY_IDS.mobilePlatform : STAGE_TOPOLOGY_IDS.threePlatform;
+  const topologyProfile = native
+    ? Object.freeze({ ...resolved, topologyId, topology: STAGE_TOPOLOGY_CATALOG[topologyId] }) : resolved;
   const recentProfile = stage.forceBaseArena || stage.dlcSuppressedArena
     ? null
     : getRecentUniverseLevelProfile(stage.universe);
@@ -956,10 +891,12 @@ export function createSmashArena(stage, width, height) {
     campaignPlatforms(field, base.platforms(width, height), width, height),
     topologyProfile,
     width,
-    height
+    height,
+    native
   );
   const platforms = topologyPlatforms.map(p => ({
     ...p,
+    ...(native && !resolved.eventsEnabled ? { motion: null } : {}),
     x1: clamp(p.x1, 12, width - 24),
     x2: clamp(p.x2, 24, width - 12),
     y: clamp(p.y, 58, height - 24),
@@ -978,6 +915,7 @@ export function createSmashArena(stage, width, height) {
   })) : [];
   return {
     ...base,
+    ...(base.realm ? { realm: native ? base.realm : null } : {}),
     label: field ? { fr: field.name[0], en: field.name[1] } : base.label,
     field,
     platforms,
@@ -1001,6 +939,7 @@ export function getSmashPickupPositions(stage, width = 760, height = 360) {
 }
 
 export function getSmashArenaTheme(stage = {}, arena = {}) {
+  if (arena.realmTheme) return { ...arena.realmTheme };
   const universe = stage.universe || '';
   if (arena.id === 'hadleys_processor_hive') return { material: 'hive', accent: '#869a9f', secondary: '#1e2d30', danger: '#c1a05f' };
   if (arena.id === 'xen_nihilanth_chamber') return { material: 'arcane', accent: '#b086bf', secondary: '#e6a551', danger: '#73d775' };
@@ -1016,8 +955,6 @@ export function getSmashArenaTheme(stage = {}, arena = {}) {
     platformTexture: recentProfile.melee.platformTexture,
     levelName: recentProfile.melee.name
   };
-  if (arena.id === 'nexus_relay') return { material: 'nexus', accent: '#56f7dc', secondary: '#ffce71', danger: '#ff5b6e' };
-  if (arena.id === 'ilyr_nym_moon') return { material: 'organic', accent: '#c77dff', secondary: '#77f2ff', danger: '#ff9f1c' };
   if (arena.id === 'oc_authorless_finale') return { material: 'palimpsest', accent: '#f3eee2', secondary: '#7df9ff', danger: '#ff5b6e' };
   if (ALIEN_UNIVERSES.includes(universe) || arena.id === 'hive_corridor') return { material: 'hive', accent: '#86ffb0', secondary: '#1a5f4a', danger: '#b6ff38' };
   if (MUSIC_UNIVERSES.includes(universe) || arena.id === 'concert_stage') return { material: 'concert', accent: '#ff4fd8', secondary: '#ffe15a', danger: '#ff5b2e' };
@@ -1035,6 +972,17 @@ export function getSmashArenaTheme(stage = {}, arena = {}) {
 }
 
 export function getSmashObjectiveText(arena, lang = 'fr') {
+  if (arena?.realm) {
+    const en = lang === 'en';
+    switch (arena.objective) {
+      case 'capture': return en ? 'Hold the marked deck until the gauge fills.' : 'Tiens la plateforme marquée jusqu’au remplissage de la jauge.';
+      case 'survival': return en ? 'Survive for 15 seconds.' : 'Survis pendant 15 secondes.';
+      case 'portals': return en ? 'Stay near each portal until both are sealed.' : 'Reste près de chaque portail pour les sceller tous les deux.';
+      case 'collect': return en ? 'Recover the three memories.' : 'Recueille les trois souvenirs.';
+      case 'boss': return en ? 'Defeat the airfield commander.' : 'Triomphe du commandant de l’aérodrome.';
+      case 'overload': return en ? 'Beat Janus within 40 seconds.' : 'Bats Janus en moins de 40 secondes.';
+    }
+  }
   const objectives = {
     waves: { fr: 'Tenir les vagues et briser le champion local.', en: 'Hold the waves and break the local champion.' },
     survival: { fr: 'Survivre a la pression de terrain sans perdre l escouade.', en: 'Survive field pressure without losing the squad.' },

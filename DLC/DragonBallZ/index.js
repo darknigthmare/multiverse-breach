@@ -2,6 +2,8 @@
 export { default as manifest } from './manifest.json' with { type: 'json' };
 export * as loreItemOverrides from './data/loreItemOverrides.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
+export * as mosaicUniversePlaces from './data/mosaicUniversePlaces.js';
 export * as recentUniverseLevels from './data/recentUniverseLevels.js';
 export * as requestedUniverseWave from './data/requestedUniverseWave.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';

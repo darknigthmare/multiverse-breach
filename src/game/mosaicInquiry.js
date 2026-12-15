@@ -7,12 +7,27 @@ export function createMosaicInquiryTools({ text: t, person, exhibit, marker, dec
   const work = (step, kind, propName, finding) => ({ ...step, finding, actionLabel: step.text,
     operation: { kind, propName, label: step.text, completedText: finding } });
   const contract = ({ key, heroId, itemId, title, premise, request, dialogue, clue, site, question, paths, refused,
-    universe, name, place, item, source, sourceRefs, contentFile, lead }) => {
+    universe, name, place, item, source, sourceRefs, contentFile, lead, recall }) => {
     const cargo = action => site.appearance
       ? { cargo: { action, id: key, label: site.post.label, appearance: site.appearance } } : {};
     const branch = build => {
       const byChoice = Object.fromEntries(paths.map(path => [path.id, build(path)]));
       return { ...byChoice[paths[0].id], byChoice };
+    };
+    // The witness asks for one missing landmark from the route actually walked.
+    // Each path specifies the ordinal to recall. The choices never change the
+    // original fork, even after closing the journal or reloading a save.
+    const reconstruct = path => {
+      const expected = recall[paths.indexOf(path)];
+      const question = t(`Quel était le repère nº ${expected} de ta traversée ?`, `Which landmark was stop ${expected} on your crossing?`);
+      const answers = path.points.map(({ label }, index) => {
+        const position = index + 1, correct = position === expected;
+        return choice('landmark-' + position, label.fr, label.en,
+          correct ? `Le relevé est complet. Retrouve ${name}.` : `« ${label.fr} » était le repère nº ${position}. Essaie encore.`,
+          correct ? `The record is complete. Find ${name}.` : `“${label.en}” was stop ${position}. Try again.`, correct);
+      });
+      answers.sort((a, b) => a.label.fr.localeCompare(b.label.fr, 'fr'));
+      return { ...decision(question.fr, question.en, answers), id: 'recall' };
     };
     const options = paths.map(({ id, task, outcome }) => choice(id, task.fr, task.en, outcome.fr, outcome.en));
     const [mistake, warning] = refused;
@@ -37,6 +52,7 @@ export function createMosaicInquiryTools({ text: t, person, exhibit, marker, dec
           return { ...work(localMarker('crossing', last, task), 'route', last.label, outcome), ...cargo('deliver'),
             walk: { points: points.map((p, i) => ({ ...p, id: 'post-' + (i + 1) })) } };
         }),
+        ...(recall ? [branch(reconstruct)] : []),
         branch(({ reply }) => ({ ...person(heroId, 'Revenir voir ' + name + '.', 'Return to ' + name + '.'),
           id: 'witness', dialogue: reply })),
         work({ ...report, text: t('Consigner « ' + title.fr + ' » à l’ancre.', 'File “' + title.en + '” at the anchor.') },

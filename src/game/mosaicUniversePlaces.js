@@ -25,9 +25,44 @@ import * as dlcFinalFantasyVIII from '../../DLC/FinalFantasyVIII/data/mosaicUniv
 import * as dlcFinalFantasyXIII from '../../DLC/FinalFantasyXIII/data/mosaicUniversePlaces.js';
 import * as dlcFinalFantasyXV from '../../DLC/FinalFantasyXV/data/mosaicUniversePlaces.js';
 
+import * as dlcPredator from '../../DLC/Predator/data/mosaicUniversePlaces.js';
+import * as dlcFallout from '../../DLC/Fallout/data/mosaicUniversePlaces.js';
+import * as dlcHarryPotter from '../../DLC/HarryPotter/data/mosaicUniversePlaces.js';
+import * as dlcStarWars from '../../DLC/StarWars/data/mosaicUniversePlaces.js';
+import * as dlcAliensVsPredatorRequiem from '../../DLC/AliensVsPredatorRequiem/data/mosaicUniversePlaces.js';
+import * as dlcCrashBandicoot from '../../DLC/CrashBandicoot/data/mosaicUniversePlaces.js';
+import * as dlcTheLordOfTheRings from '../../DLC/TheLordOfTheRings/data/mosaicUniversePlaces.js';
+import * as dlcSonic from '../../DLC/Sonic/data/mosaicUniversePlaces.js';
+import * as dlcMinecraft from '../../DLC/Minecraft/data/mosaicUniversePlaces.js';
+import * as dlcDragonBallZ from '../../DLC/DragonBallZ/data/mosaicUniversePlaces.js';
+import * as dlcNaruto from '../../DLC/Naruto/data/mosaicUniversePlaces.js';
+import * as dlcNarutoShippuden from '../../DLC/NarutoShippuden/data/mosaicUniversePlaces.js';
+import * as dlcThalassaMnemique from '../../DLC/ThalassaMnemique/data/mosaicUniversePlaces.js';
+import * as dlcMeridienCreux from '../../DLC/MeridienCreux/data/mosaicUniversePlaces.js';
+import * as dlcViridienneUltime from '../../DLC/ViridienneUltime/data/mosaicUniversePlaces.js';
+import * as dlcLesAventuriersDuSurvivaure from '../../DLC/LesAventuriersDuSurvivaure/data/mosaicUniversePlaces.js';
+import * as dlcDoomSweeperSafeApocalypse from '../../DLC/DoomSweeperSafeApocalypse/data/mosaicUniversePlaces.js';
+
 /** Each installed district owns its translated ambience and atlas coordinates. */
 export const UNIVERSE_HUB_PLACES = {
   ...ORIGINAL_CITY_PLACES,
+  "Predator": dlcPredator.createUniverseHubPlaces(),
+  "Fallout": dlcFallout.createUniverseHubPlaces(),
+  "Harry Potter": dlcHarryPotter.createUniverseHubPlaces(),
+  "Star Wars": dlcStarWars.createUniverseHubPlaces(),
+  "Aliens vs Predator: Requiem": dlcAliensVsPredatorRequiem.createUniverseHubPlaces(),
+  "Crash Bandicoot": dlcCrashBandicoot.createUniverseHubPlaces(),
+  "The Lord of the Rings": dlcTheLordOfTheRings.createUniverseHubPlaces(),
+  "Sonic": dlcSonic.createUniverseHubPlaces(),
+  "Minecraft": dlcMinecraft.createUniverseHubPlaces(),
+  "Dragon Ball Z": dlcDragonBallZ.createUniverseHubPlaces(),
+  "Naruto": dlcNaruto.createUniverseHubPlaces(),
+  "Naruto Shippuden": dlcNarutoShippuden.createUniverseHubPlaces(),
+  "Thalassa Mnémique": dlcThalassaMnemique.createUniverseHubPlaces(),
+  "Méridien Creux": dlcMeridienCreux.createUniverseHubPlaces(),
+  "Viridienne Ultime": dlcViridienneUltime.createUniverseHubPlaces(),
+  "Les Aventuriers du Survivaure": dlcLesAventuriersDuSurvivaure.createUniverseHubPlaces(),
+  "Doom Sweeper — Safe Apocalypse": dlcDoomSweeperSafeApocalypse.createUniverseHubPlaces(),
   "Alien": dlcAlien.createUniverseHubPlaces(),
   "The Matrix": dlcTheMatrix.createUniverseHubPlaces(),
   "Portal": dlcPortal.createUniverseHubPlaces(),

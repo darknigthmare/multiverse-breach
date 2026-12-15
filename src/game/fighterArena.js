@@ -1,3 +1,4 @@
+import { fighterVenue } from './fighterFields.js';
 import { COMBAT_STEP_MS } from './fixedStepClock.js';
 import { getUniverseStageAtmosphereDefault } from './melee/stageAtmosphereUniverseDefaults.js';
 
@@ -7,34 +8,23 @@ export const FIGHTER_WALL = 66;
 export const FIGHTER_GRAVITY = 1250;
 const layouts = [
   { id: 'cross', fr: 'Ponts croisés', en: 'Crossroads', color: '#4ee8dd',
-    worlds: ['Aevum Fracture', 'Neon Requiem', 'Meridian Clockwork', 'Méridien Creux', 'Helios 56'],
+    worlds: ['Méridien Creux'],
     // Start from the outer thirds and carry speed towards the middle.
     offset: .25, inward: true, lift: 565, speed: 369 },
-  { id: 'nexus-relay', fr: 'Relais A.R.C.A.', en: 'A.R.C.A. relay', color: '#56f7dc',
-    worlds: ['Nexus de Convergence'],
-    // An unbraked approach from either side connects to the central relay.
-    offset: .22, inward: true, lift: 554, speed: 264,
-    relay: { lift: 600, speed: 329 } },
-  { id: 'ilyr-resonance', fr: 'Voies de résonance', en: 'Resonance lanes', color: '#c77dff',
-    worlds: ['Ilyr Concordat'],
-    // Five stations. Leave the rostrum via a high arc, then use a low
-    // return arc from the outer stations to re-enter from either flank.
-    offset: .28, inward: true, lift: 530, speed: 412,
-    relay: { lift: 648, speed: 180 } },
   { id: 'crest', fr: 'Crête', en: 'Crest', color: '#ffe391',
-    worlds: ['The Aether Crown', 'Iron Tempest', 'Mandate of Nine Heavens', 'Aetherion: Seven Laws of Magic', 'Mythos Primordia', 'Viridienne Ultime'],
+    worlds: ['Viridienne Ultime'],
     effects: ['vent-steam', 'foliage', 'spores', 'starfield', 'aurora', 'coffee-steam'],
     materials: ['roots', 'organic', 'moss', 'wood', 'miniature'],
     // A single central perch offers either exit.
     offset: .5, lift: 620, speed: 272 },
   { id: 'tide', fr: 'Ressac', en: 'Undertow', color: '#8cbaff',
-    worlds: ['The Crownless Sea', 'The Drowned Testament', 'Thalassa Mnémique', 'Aegea: War of the Moirai', 'Nine Realms: Last Twilight'],
+    worlds: ['Thalassa Mnémique'],
     effects: ['cold-haze', 'gate-ripples', 'snow', 'water-ripples', 'rain'],
     materials: ['wetStone', 'glass', 'ice'],
     // Back out of close range; both strips launch away from centre.
     offset: .39, inward: false, lift: 566, speed: 258 },
   { id: 'steps', fr: 'Gradins', en: 'Terraces', color: '#ffa272',
-    worlds: ['Kemet: The Devoured Sun', 'Imperium Aeternum', 'Tawantinsuyu: The Split Sun', 'Yomi no Kage', 'Infernum: Nine Pits', 'Valedor: The Shattered Crown'],
+    worlds: [],
     effects: ['dust', 'candlelight', 'desert-drift', 'embers'],
     materials: ['stone', 'dungeon', 'alchemy', 'infernal', 'ninja'],
     // The two steps sit nearer the centre than the bridges.
@@ -44,7 +34,7 @@ const layouts = [
 export function fighterArena(universe, material, width) {
   // Reuse the authored environment only for stages without a floor material.
   const effect = !material && getUniverseStageAtmosphereDefault(universe)?.effect;
-  const layout = layouts.find(entry => entry.worlds.includes(universe))
+  const layout = fighterVenue(universe) || layouts.find(entry => entry.worlds.includes(universe))
     || layouts.find(entry => entry.materials?.includes(material?.pattern) || entry.effects?.includes(effect)) || layouts[0];
   const span = Math.max(0, width - FIGHTER_WALL * 2);
   const half = Math.min(57, .061 * span);
@@ -67,7 +57,13 @@ export function fighterArena(universe, material, width) {
     const middle = width / 2;
     lanes.push(lane(middle - half, middle + half, 0, layout.relay.lift, layout.relay.speed));
   }
-  return { id: layout.id, fr: layout.fr, en: layout.en, color: layout.color, lanes };
+  const arena = { id: layout.id, fr: layout.fr, en: layout.en, color: layout.color, lanes };
+  if (layout.field) {
+    arena.field = layout.field;
+    resetArenaCharges(arena);
+    for (const strip of lanes) if (!strip.edge) strip.reach = launchReach(strip);
+  }
+  return arena;
 }
 
 export function fighterLane(arena, x, direction) {
@@ -79,7 +75,16 @@ export function launchFighter(fighter, arena, direction) {
   const lane = fighterLane(arena, fighter.x, direction);
   fighter.vx = direction * (lane?.speed || 246);
   fighter.vy = -(lane?.lift || 516);
+  const autoBrake = fighter.leap?.autoBrake;
   fighter.leap = { boosted: Boolean(lane), braking: false };
+  if (lane?.reach && arena.charges[fighter.side].cooldown === 0) {
+    const center = (lane.left + lane.right) / 2;
+    fighter.leap.targets = {
+      short: center + direction * lane.reach.short,
+      long: center + direction * lane.reach.long
+    };
+    if (autoBrake) fighter.leap.autoBrake = true;
+  }
 }
 
 // The landing ring uses the same semi-implicit gravity as applyPhysics. Convert
@@ -93,6 +98,81 @@ function landing(fighter, width, groundY) {
   return Math.max(FIGHTER_WALL, Math.min(width - FIGHTER_WALL, projected));
 }
 
+const BRAKE_SPEED = .32;
+const BRAKE_DROP = 325;
+
+export function brakeFighter(fighter) {
+  fighter.leap.braking = true;
+  fighter.vx *= BRAKE_SPEED;
+  fighter.vy = Math.max(fighter.vy, BRAKE_DROP);
+}
+
+// Targets are fixed to the centre of the launch pad, never the fighter. The
+// short mark assumes holding down from the apex. Braking late carries past it.
+function launchReach({ lift, speed }) {
+  const hz = 1000 / COMBAT_STEP_MS;
+  const ticks = Math.ceil(lift * hz / FIGHTER_GRAVITY);
+  const height = ticks * (lift - FIGHTER_GRAVITY * (ticks + 1) / (2 * hz)) / hz;
+  return {
+    long: landing({ x: 0, y: 0, vx: speed, vy: -lift }, Infinity, 0),
+    short: landing({ x: ticks * speed / hz, y: -height, vx: speed * BRAKE_SPEED, vy: BRAKE_DROP }, Infinity, 0)
+  };
+}
+
+export function resetArenaCharges(arena) {
+  if (!arena.field) return;
+  const ready = () => ({ cooldown: 0, notice: 0, result: null });
+  arena.charges = { player: ready(), cpu: ready() };
+}
+
+export function tickArenaCharges(arena, dt) {
+  if (!arena.charges) return;
+  for (const charge of Object.values(arena.charges)) {
+    charge.cooldown = Math.max(0, charge.cooldown - dt);
+    charge.notice = Math.max(0, charge.notice - dt);
+    if (!charge.notice) charge.result = null;
+  }
+}
+
+export function resolveArenaLanding(arena, fighter) {
+  const { targets, braking } = fighter.leap;
+  if (!targets) return;
+  const charge = arena.charges[fighter.side];
+  if (charge.cooldown > 0) return;
+  const arc = braking ? 'short' : 'long';
+  const { resource, amount } = arena.field[arc];
+  charge.notice = 1.3;
+  if (Math.abs(fighter.x - targets[arc]) > arena.field.radius) {
+    charge.result = 'miss';
+    return;
+  }
+  const gain = Math.min(amount, 100 - fighter[resource]);
+  if (gain <= 0) {
+    charge.result = 'full';
+    return;
+  }
+  fighter[resource] += gain;
+  charge.cooldown = arena.field.recharge;
+  charge.result = { resource, amount: Math.ceil(gain) };
+}
+
+// An AI may take a launch in its path if it needs the resource and can
+// land outside immediate reach. It uses the same strip and brake as P2.
+export function arenaAiLaunch(arena, fighter, target) {
+  if (!arena.field || arena.charges[fighter.side].cooldown > 0) return;
+  const approach = Math.sign(target.x - fighter.x);
+  const lane = arena.lanes.find(strip => strip.reach && strip.left <= fighter.x && strip.right >= fighter.x);
+  if (!lane || Math.abs(fighter.x - (lane.left + lane.right) / 2) > arena.field.radius) return;
+  const direction = lane.direction || approach;
+  const defensive = fighter.guard < 55;
+  if (!defensive && (fighter.meter >= 30 || direction !== approach)) return;
+  const resource = defensive ? 'guard' : 'meter';
+  const brake = arena.field.short.resource === resource;
+  const distance = direction * lane.reach[brake ? 'short' : 'long'];
+  if (Math.abs(target.x - fighter.x - distance) < 108) return;
+  return { direction, brake };
+}
+
 function chevrons(ctx, x, y, direction) {
   for (const shift of [-8, 8]) {
     const tip = x + shift + direction * 5;
@@ -101,6 +181,54 @@ function chevrons(ctx, x, y, direction) {
     ctx.lineTo(tip, y);
     ctx.lineTo(tip - direction * 10, y + 8);
     ctx.stroke();
+  }
+}
+
+export function fighterBonusText(result, lang) {
+  const fr = lang === 'fr';
+  if (result === 'miss') return fr ? 'Hors cible' : 'Off target';
+  if (result === 'full') return fr ? 'Déjà au max.' : 'Already full';
+  if (!result) return '';
+  const label = result.resource === 'guard' ? (fr ? 'garde' : 'guard') : (fr ? 'jauge' : 'meter');
+  return '+' + result.amount + ' ' + label;
+}
+
+export function fighterFieldChoices(field, lang) {
+  const short = fighterBonusText(field.short, lang);
+  const long = fighterBonusText(field.long, lang);
+  return lang === 'fr' ? '↓ Frein  ' + short + '     /     Saut long  ' + long
+    : '↓ Brake  ' + short + '     /     Long jump  ' + long;
+}
+
+function drawInlay(ctx, field, x, y) {
+  for (let row = 0; row < 7; row++) {
+    for (let col = 0; col < 7; col++) {
+      if (field.tile[row] & (64 >> col)) ctx.fillRect(x + (col - 3) * 3 - 1.5, y + (row - 3) * 3 - 1.5, 3, 3);
+    }
+  }
+}
+
+// Use brackets and the projected ring, not colour alone. The two sides
+// sit at different heights so both destinations survive a simultaneous jump.
+function drawArenaTarget(ctx, actor, field, x, y, accent) {
+  const aim = actor.leap.targets[actor.leap.braking ? 'short' : 'long'];
+  const radius = field.radius;
+  const good = Math.abs(x - aim) <= radius;
+  const base = y - (actor.side === 'player' ? 25 : 37);
+  ctx.beginPath();
+  ctx.moveTo(aim - radius, base - 7);
+  ctx.lineTo(aim - radius, base);
+  ctx.lineTo(aim + radius, base);
+  ctx.lineTo(aim + radius, base - 7);
+  ctx.strokeStyle = '#031021';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  if (good) {
+    ctx.fillStyle = accent;
+    ctx.fillRect(x - 4, base - 8, 8, 8);
   }
 }
 
@@ -127,7 +255,12 @@ export function drawFighterArena(ctx, arena, fighters, width, groundY) {
     ctx.fillRect(lane.left, y - 5, lane.right - lane.left, 3);
     ctx.strokeStyle = occupied ? '#081827' : accent;
     ctx.lineWidth = 5;
-    if (lane.direction) chevrons(ctx, x, y + 16, lane.direction);
+    const inlay = arena.field && !lane.edge;
+    if (inlay) {
+      ctx.fillStyle = ctx.strokeStyle;
+      drawInlay(ctx, arena.field, x - lane.direction * 19, y + 16);
+    }
+    if (lane.direction) chevrons(ctx, x + (inlay ? lane.direction * 17 : 0), y + 16, lane.direction);
     else {
       chevrons(ctx, x - 30, y + 16, -1);
       chevrons(ctx, x + 30, y + 16, 1);
@@ -137,6 +270,7 @@ export function drawFighterArena(ctx, arena, fighters, width, groundY) {
     if (!actor?.leap) continue;
     const x = landing(actor, width, groundY);
     const accent = actor.side === 'player' ? '#62fff1' : '#ff9866';
+    if (actor.leap.targets) drawArenaTarget(ctx, actor, arena.field, x, y, accent);
     ctx.fillStyle = '#031021';
     ctx.strokeStyle = accent;
     ctx.lineWidth = 3;

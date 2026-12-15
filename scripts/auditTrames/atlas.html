@@ -340,7 +340,7 @@
       const filters = {
         'Tous les constats': () => true,
         'Piste éditoriale ciblée': (w) => w.review,
-        'Artefact adapté dans cette passe': (w) => w.eventAdaptation,
+        'Artefact avec règle de relais': (w) => w.eventAdaptation,
         'Arc d’un non-combattant à revoir': (w) => w.peacefulDefeat || w.peacefulTrials < w.peaceful,
         'Arc avec épreuve sans combat': (w) => w.peacefulTrials,
         'Extinction avec terrain de Résonance': (w) => w.fpsLayouts,
@@ -364,6 +364,10 @@
         'Circuit sans combat': (w) => w.kartScenic,
         'Quartier avec mission personnelle': (w) => w.cityStories,
         'Tenue de terrain Nexus': (w) => w.nexusFieldOutfits,
+        'RPG avec bornes de terrain': (w) => w.rpgSites,
+        'Combat avec bonus d’atterrissage': (w) => w.fighterField,
+        'Mêlée avec règle locale': (w) => w.meleeRealm,
+        'Variantes de booster équipables': (w) => w.wearableHeroRights,
       };
       for (const k of Object.keys(filters)) $('issue').add(new Option(k, k));
       const fold = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -522,7 +526,7 @@
               line('RPG · Mêlée · Tactique', effect[w.eventDispatch]) +
               (w.eventMechanics !== w.eventPromise ? line('Effet ordinaire', w.eventMechanics) : '') +
               (w.signatureHeroes ? line('Porteurs avec signature', w.signatureNames) : '') +
-              (w.eventAdaptation ? line('Règle', 'Adaptation de cette passe') : '') +
+              (w.eventAdaptation ? line('Règle', 'Adaptation de relais') : '') +
               line('Identifiant', w.eventId),
           ) +
           card(
@@ -530,6 +534,9 @@
             metric('Quatre commandes', w.completeKits, w.fighters) +
               line('Profils simplifiés distincts', w.kitPatterns) +
               line('Renforts automatiques', w.fallbackSupports) +
+              (w.rpgSites ? line('RPG · Bornes de campagne', w.rpgSiteNames) : '') +
+              (w.fighterField ? line('Combat · Atterrissage', w.fighterPlace) : '') +
+              (w.meleeRealm ? line('Mêlée · Règle locale', w.meleeHint) : '') +
               line('Plateau tactique', w.tacticsSource ? 'Dédié' : 'Commun') +
               line('Combat · Tactique · Mêlée', [w.fighter, w.tactics, w.melee].join(' · ')) +
               line('Adversaires du catalogue libre', w.distinctEnemyIds),

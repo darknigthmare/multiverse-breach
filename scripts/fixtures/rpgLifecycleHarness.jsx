@@ -6,6 +6,7 @@ import { EngineRpg } from '../../src/game/engineRpg.js';
 import { getOcCampaignMission } from '../../src/game/ocCampaign.js';
 import { getExpandedStages } from '../../src/game/expandedUniverses.js';
 import { HEROES_DB } from '../../src/game/heroes.js';
+import { wardrobeEntryId } from '../../src/game/wardrobe.js';
 import '../../src/index.css';
 import './combatHarness.css';
 
@@ -26,6 +27,13 @@ const campaign = mission && (nexus?.mode === 'RPG' ? nexus
 if (mission && !campaign) throw new Error('Unknown RPG mission: ' + mission);
 const team = campaign && !nexus ? HEROES_DB.filter(hero => hero.universe === campaign.universe).map(hero => hero.id)
   : ['player_anchor', 'arca_mirelle', 'arca_bastion'];
+// A saved selection can survive a missing right. Exercise both cases through
+// the same GameCanvas path as a regular campaign launch.
+const outfit = new URLSearchParams(location.search).get('outfit');
+const actor = outfit && HEROES_DB.find(hero => hero.id === team[0]);
+const right = actor && wardrobeEntryId(actor, 'original-convergence');
+const inventory = right && outfit === 'owned' ? [right] : [];
+const heroSkins = right ? { [actor.id]: right } : {};
 const eventItems = eventName === 'rhythm' ? { seyra_tal: 'evt_bit_trip_perfect_chain' }
   : !withEvent ? {} : mission === 'alien_pale_lattice'
   ? { seyra_tal: 'alien_concordat_unbroken' }
@@ -44,7 +52,7 @@ export function Harness() {
       <button type="button" onClick={() => setMounted(false)}>QA unmount</button>
     </header>}
     {mounted && <GameCanvas lang={lang} playerProfile={{ name: 'QA Anchor' }} activeTeam={team} stage={campaign || stage}
-      heroLevels={{}} equippedGear={{}} equippedEventItems={eventItems} heroTalents={{}} heroSkins={{}} completedStages={[]}
+      heroLevels={{}} equippedGear={{}} equippedEventItems={eventItems} heroTalents={{}} heroSkins={heroSkins} inventory={inventory} completedStages={[]}
       sessionPaused={paused} onBattleEnd={(...result) => audit.results.push(result)} onSessionComplete={(...result) => audit.results.push(result)} />}
   </>;
 }

@@ -1,3 +1,4 @@
+import manifest from '../src/game/originalUniversesManifest.json' with { type: 'json' };
 import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from './fixtures/ssrTestServer.mjs';
@@ -69,7 +70,7 @@ test('all floors have symmetric, disjoint launch strips and an ordinary approach
       strips++;
     }
   }
-  assert.equal(choices.size, 6);
+  assert.equal(choices.size, 25);
   assert.equal(choices.get('nexus-relay'), 1);
   assert.equal(choices.get('ilyr-resonance'), 1);
   t.diagnostic(roster.size + ' universes, ' + strips + ' strips: ' + JSON.stringify(Object.fromEntries(choices)));
@@ -177,4 +178,126 @@ test('a standard CPU uses the corner exit with a weak guard', () => {
   tick(engine);
   assert.equal(actor.leap?.boosted, true);
   assert.ok(actor.vx < 0);
+});
+
+const originals = [worlds[0], ...manifest.universes.map(world => world.universe)];
+
+function takeoff(pair, index, short = false, offset = 0) {
+  const { engine, actor, rival } = pair;
+  const lane = engine.arena.lanes[index];
+  pair.dir = lane.direction || pair.dir;
+  actor.x = (lane.left + lane.right) / 2 + offset;
+  rival.x = pair.dir > 0 ? FIGHTER_WALL : 960 - FIGHTER_WALL;
+  jump(pair);
+  if (short) engine.setSideInput(actor.side, { down: true });
+}
+
+test('21 original venues have distinct geometry, bilateral marks and both landing choices on every interior pad', t => {
+  const geometry = new Set(), fields = new Set(), marks = new Set();
+  let jumps = 0;
+  for (const universe of originals) {
+    const { lanes, field } = fighterArena(universe, null, 960);
+    geometry.add(JSON.stringify(lanes.map(({ left, direction, lift, speed }) => [left, direction, lift, speed])));
+    fields.add(field.id);
+    marks.add(JSON.stringify(field.tile));
+    assert.ok(field.place.fr && field.place.en);
+    assert.notEqual(field.short.resource, field.long.resource);
+    for (let index = 2; index < lanes.length; index++) {
+      for (const side of ['player', 'cpu']) {
+        for (const arc of ['long', 'short']) {
+          const pair = fixture(side, universe);
+          const { engine, actor } = pair;
+          const charge = engine.arena.charges[side];
+          actor.guard = 20;
+          takeoff(pair, index, arc === 'short');
+          const destination = actor.leap.targets[arc];
+          const steps = land(pair) + 1;
+          assert.ok(Math.abs(actor.x - destination) < 1, [universe, side, index, arc, actor.x, destination].join(' '));
+          assert.equal(charge.cooldown, field.recharge);
+          assert.deepEqual(charge.result, field[arc]);
+          const { resource, amount } = field[arc];
+          assert.equal(actor.meter, resource === 'meter' ? amount : 0);
+          assert.ok(Math.abs(actor.guard - (20 + steps / 6 + (resource === 'guard' ? amount : 0))) < .01);
+          assert.equal(actor.currentHp, actor.maxHp);
+          assert.equal(engine.arena.charges[pair.rival.side].cooldown, 0);
+          jumps++;
+          engines.pop().dispose();
+        }
+      }
+    }
+  }
+  assert.deepEqual([geometry.size, fields.size, marks.size], [21, 21, 21]);
+  t.diagnostic(jumps + ' successful jumps from interior pads');
+});
+
+test('the bonus requires an uninterrupted, accurate landing and room in its resource', () => {
+  for (const failure of ['gold', 'outside', 'late', 'hit', 'full']) {
+    const pair = fixture('player', 'Infernum: Nine Pits');
+    const { actor, engine, rival } = pair;
+    const charge = engine.arena.charges.player;
+    if (failure === 'full') actor.meter = 100;
+    takeoff(pair, failure === 'gold' ? 0 : 2, false, failure === 'outside' ? 42 : 0);
+    if (failure === 'hit') {
+      tick(engine, 8);
+      assert.ok(engine.applyHit(rival, actor, { base: 7, type: 'heavy', knockback: 175 }) > 0);
+    }
+    if (failure === 'late') {
+      tick(engine, 40);
+      engine.setSideInput('player', { down: true });
+    }
+    const meter = actor.meter;
+    land(pair);
+    assert.equal(actor.meter, meter);
+    assert.equal(charge.cooldown, 0);
+    assert.equal(charge.result, failure === 'full' ? 'full' : ['late', 'outside'].includes(failure) ? 'miss' : null);
+  }
+});
+
+test('bonus respects caps, team swaps, hit stop, pause, recharge and round resets', () => {
+  const pair = fixture();
+  const { engine, actor } = pair;
+  const charge = engine.arena.charges.player;
+  actor.meter = 97;
+  takeoff(pair, 2);
+  land(pair);
+  assert.equal(actor.meter, 100);
+  assert.equal(engine.getSnapshot().player.landingBonus.amount, 3);
+  assert.ok(engine.requestTag('player', 1));
+  engine.setPaused(true);
+  tick(engine, 50);
+  engine.setPaused(false);
+  engine.hitStop = .25;
+  tick(engine, 10);
+  assert.equal(charge.cooldown, 5);
+  tick(engine, 60);
+  pair.actor = engine.getActive('player');
+  takeoff(pair, 2);
+  land(pair);
+  assert.equal(pair.actor.meter, 0);
+  tick(engine, 215);
+  assert.equal(charge.cooldown, 0);
+  takeoff(pair, 2);
+  land(pair);
+  assert.equal(pair.actor.meter, 10);
+  engine.resetForNextRound();
+  assert.equal(engine.arena.charges.player.cooldown, 0);
+  assert.equal(engine.getSnapshot().player.landingBonus, null);
+});
+
+test('CPU can choose the appropriate arc, avoids a covered landing and leaves training alone', () => {
+  for (const mode of ['meter', 'guard', 'covered', 'training']) {
+    const pair = fixture('cpu', worlds[0], { opponentControl: 'cpu', difficulty: mode === 'training' ? 'training' : 'standard' });
+    const { engine, actor, rival } = pair;
+    actor.guard = mode === 'guard' ? 30 : 100;
+    const lane = engine.arena.lanes[3];
+    actor.x = (lane.left + lane.right) / 2;
+    rival.x = mode === 'covered' ? 480 : 110;
+    tick(engine);
+    if (['covered', 'training'].includes(mode)) assert.equal(actor.leap, null);
+    else {
+      assert.ok(actor.leap?.targets);
+      land(pair);
+      assert.equal(engine.arena.charges.cpu.result.resource, mode);
+    }
+  }
 });

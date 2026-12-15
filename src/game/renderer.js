@@ -1,3 +1,4 @@
+import { drawFieldTailoring } from './fieldTailoring.js';
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
 import { nexusSite } from './rpgNexusTerrain.js';
@@ -525,7 +526,7 @@ function generatedSpriteMetrics(image, layout, frame, targetHeight) {
 export const getGeneratedSpriteBounds = (x, y, entity, animTime, targetHeight = 72, context = 'auto') => {
   if (typeof Image === 'undefined' || ![x, y, targetHeight].every(Number.isFinite) || targetHeight <= 0) return null;
   let entry = null;
-  for (const src of getHeroSpriteSheetSources(entity, context)) {
+  for (const src of getHeroSpriteSheetSources(entity, context, { layered: true })) {
     const candidate = spriteSheetCache.get(src);
     if (!candidate) return null;
     if (candidate.status === 'error') continue;
@@ -541,7 +542,7 @@ export const getGeneratedSpriteBounds = (x, y, entity, animTime, targetHeight = 
 };
 
 const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHeight, srcGetter, redrawWhenResolved, context = 'auto') => {
-  const entry = getFirstAvailableSpriteSheet(srcGetter(entity, context));
+  const entry = getFirstAvailableSpriteSheet(srcGetter(entity, context, { layered: true }));
   if (!entry) return 'missing';
   if (entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth === 0) {
     queueSpriteSheetRedraw(entry, ctx, () => {
@@ -552,6 +553,22 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
 
   const spriteSource = entry.image.currentSrc || entry.image.src;
   const layout = entity.sourceSpriteLayoutWave16 || getSpriteSheetLayout(spriteSource);
+  // Expedition garments are drawn over the exact opening pose, never over
+  // a running frame, a temporary form or a different hero's atlas.
+  const outfit = layout.fieldOutfit;
+  let wearer;
+  if (outfit?.fieldPose) {
+    if (resolveNexusOutfit(entity, entity.nexusOutfitId) !== outfit) return 'missing';
+    wearer = getFirstAvailableSpriteSheet(getHeroSpriteSheetSources({
+      id: outfit.heroId, universe: outfit.universe
+    }, 'nexus'));
+    if (!wearer) return 'missing';
+    if (wearer.status !== 'ready') {
+      queueSpriteSheetRedraw(wearer, ctx, () => redrawWhenResolved?.());
+      return 'loading';
+    }
+    if (wearer.image.naturalWidth !== 1024 || wearer.image.naturalHeight !== 1024) return 'missing';
+  }
   const frame = getSpriteFrameForLayout(entity.state, context === 'melee' ? getMeleeElapsedMs(entity, animTime) * 60 / 1000 : animTime, layout);
   const pose = entity.presentationFrame;
   const matchesPoseSheet = !pose?.sheet || (pose.columns === layout.columns && pose.rows === layout.rows
@@ -580,9 +597,22 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
   if (sourceX !== 0 || sourceY !== 0 || sourceW !== entry.image.naturalWidth || sourceH !== entry.image.naturalHeight
     || !(drawTwelveBellJudgesMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH)
       || drawOriginalStaticBossMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH))) {
+    if (wearer) {
+      ctx.drawImage(wearer.image, 0, 0, 256, 256, -drawW / 2, -baseline * scale, drawW, drawH);
+      // Retain the shading and fabric grain of the underlying atlas.
+      ctx.save();
+      ctx.globalAlpha *= outfit.fieldPose.opacity;
+    }
     ctx.drawImage(entry.image, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+    if (wearer) ctx.restore();
     if (layout.fieldOutfit) {
       drawFieldOutfitAccent(ctx, layout.fieldOutfit, entity, animTime, -drawW / 2, -baseline * scale, drawW, drawH);
+    }
+    if (entity.fieldCollection) {
+      const base = resolveNexusOutfit(entity, entity.nexusOutfitId);
+      if (base && new URL(spriteSource, 'https://sprite.invalid').pathname === base.src) {
+        drawFieldTailoring(ctx, entity, base, -drawW / 2, -baseline * scale, drawW, drawH);
+      }
     }
   }
   ctx.restore();

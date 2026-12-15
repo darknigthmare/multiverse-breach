@@ -34,6 +34,24 @@ import * as dlcTombRaider from '../../DLC/TombRaider/data/mosaicCharacterMission
 import * as dlcTheSimpsons from '../../DLC/TheSimpsons/data/mosaicCharacterMissions.js';
 import * as dlcFuturama from '../../DLC/Futurama/data/mosaicCharacterMissions.js';
 
+import * as dlcPredator from '../../DLC/Predator/data/mosaicCharacterMissions.js';
+import * as dlcFallout from '../../DLC/Fallout/data/mosaicCharacterMissions.js';
+import * as dlcHarryPotter from '../../DLC/HarryPotter/data/mosaicCharacterMissions.js';
+import * as dlcStarWars from '../../DLC/StarWars/data/mosaicCharacterMissions.js';
+import * as dlcAliensVsPredatorRequiem from '../../DLC/AliensVsPredatorRequiem/data/mosaicCharacterMissions.js';
+import * as dlcCrashBandicoot from '../../DLC/CrashBandicoot/data/mosaicCharacterMissions.js';
+import * as dlcTheLordOfTheRings from '../../DLC/TheLordOfTheRings/data/mosaicCharacterMissions.js';
+import * as dlcSonic from '../../DLC/Sonic/data/mosaicCharacterMissions.js';
+import * as dlcMinecraft from '../../DLC/Minecraft/data/mosaicCharacterMissions.js';
+import * as dlcDragonBallZ from '../../DLC/DragonBallZ/data/mosaicCharacterMissions.js';
+import * as dlcNaruto from '../../DLC/Naruto/data/mosaicCharacterMissions.js';
+import * as dlcNarutoShippuden from '../../DLC/NarutoShippuden/data/mosaicCharacterMissions.js';
+import * as dlcThalassaMnemique from '../../DLC/ThalassaMnemique/data/mosaicCharacterMissions.js';
+import * as dlcMeridienCreux from '../../DLC/MeridienCreux/data/mosaicCharacterMissions.js';
+import * as dlcViridienneUltime from '../../DLC/ViridienneUltime/data/mosaicCharacterMissions.js';
+import * as dlcLesAventuriersDuSurvivaure from '../../DLC/LesAventuriersDuSurvivaure/data/mosaicCharacterMissions.js';
+import * as dlcDoomSweeperSafeApocalypse from '../../DLC/DoomSweeperSafeApocalypse/data/mosaicCharacterMissions.js';
+
 const text = (fr, en) => ({ fr, en });
 export const localizeCityMission = (value, lang = 'fr') => value?.[lang === 'fr' ? 'fr' : 'en'] || '';
 const person = (id, fr, en) => ({ id: `meet-${id}`, type: 'npc', targetId: id, text: text(fr, en) });
@@ -279,7 +297,24 @@ const guestInquiries = [
   dlcFinalFantasyXV.createCityInquiry(inquiryTools),
   dlcTombRaider.createCityInquiry(inquiryTools),
   dlcTheSimpsons.createCityInquiry(inquiryTools),
-  dlcFuturama.createCityInquiry(inquiryTools)
+  dlcFuturama.createCityInquiry(inquiryTools),
+  dlcPredator.createCityInquiry(inquiryTools),
+  dlcFallout.createCityInquiry(inquiryTools),
+  dlcHarryPotter.createCityInquiry(inquiryTools),
+  dlcStarWars.createCityInquiry(inquiryTools),
+  dlcAliensVsPredatorRequiem.createCityInquiry(inquiryTools),
+  dlcCrashBandicoot.createCityInquiry(inquiryTools),
+  dlcTheLordOfTheRings.createCityInquiry(inquiryTools),
+  dlcSonic.createCityInquiry(inquiryTools),
+  dlcMinecraft.createCityInquiry(inquiryTools),
+  dlcDragonBallZ.createCityInquiry(inquiryTools),
+  dlcNaruto.createCityInquiry(inquiryTools),
+  dlcNarutoShippuden.createCityInquiry(inquiryTools),
+  dlcThalassaMnemique.createCityInquiry(inquiryTools),
+  dlcMeridienCreux.createCityInquiry(inquiryTools),
+  dlcViridienneUltime.createCityInquiry(inquiryTools),
+  dlcLesAventuriersDuSurvivaure.createCityInquiry(inquiryTools),
+  dlcDoomSweeperSafeApocalypse.createCityInquiry(inquiryTools)
 ];
 export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),
   ...createDistrictContracts(factoryTools).map(freezeMission), ...createOriginalContracts(factoryTools).map(freezeMission),
@@ -373,7 +408,8 @@ export function getMosaicCharacterMissionStep(progress, mission, index) {
   const prerequisite = getMosaicCharacterMissionPrerequisite(progress, mission);
   const origin = saved?.originChoiceId || prerequisite?.choiceId;
   const branch = own(step.byOriginChoice, origin) || own(step.byChoice, saved?.choiceId);
-  return branch ? { ...step, x: branch.x, y: branch.y, ...narrativePatch(branch) } : step;
+  return branch ? { ...step, x: branch.x, y: branch.y, ...narrativePatch(branch),
+    ...(step.id === 'recall' ? { choices: branch.choices } : {}) } : step;
 }
 
 /** Carrying persists across districts, mission selection and remounts. Only the
@@ -639,5 +675,8 @@ export function resolveMosaicCharacterMission(progress, mission, choiceId, lang 
   const selected = objective.step.choices.find(item => item.id === choiceId);
   if (!selected) return outcome(progress, progress, 'wrong_target', lang);
   if (!selected.valid) return outcome(progress, progress, 'wrong_target', lang, selected.result);
-  return completeStep(progress, mission, objective.step, lang, selected.id, selected.result);
+  // Reconstructing the traversal confirms a landmark without changing the
+  // chosen route, which also owns the physical receipts and the witness reply.
+  const fork = objective.step.id === 'recall' ? null : selected.id;
+  return completeStep(progress, mission, objective.step, lang, fork, selected.result);
 }

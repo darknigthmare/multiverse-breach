@@ -80,5 +80,5 @@ export const reviews = {
     'Pour chaque scène source, comparer le groupe imposé et les personnes à sauver. Tester le résultat sur une extraction partielle et une extraction complète.',
   Halo: 'Comparer le point d’arrivée de la balise aux couloirs praticables de la mission. Distinguer la reconstitution de la scène et la course imaginée par A.R.C.A.',
   Torbahead:
-    'Remplacer la description de continuité verrouillée par le contexte du message quotidien et de ses remixes. Valider l’épreuve sur le montage ou la synchronisation.',
+    'Comparer le rythme de la salutation quotidienne et les reprises du public. Valider l’épreuve sur le montage ou la synchronisation.',
 };

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { codexRecordSearchText } from '../game/universeArchiveView';
 import CatalogPagination from './CatalogPagination';
 import { paginateCatalog } from '../game/catalogPagination';
 
@@ -7,8 +8,8 @@ import { paginateCatalog } from '../game/catalogPagination';
 export default function HubCodexRecords({ id, title, lang, records, children }) {
   const [view, setView] = useState({ query: '', page: 1, pageSize: 12 });
   const page = useMemo(() => paginateCatalog(records, {
-    ...view, getSearchText: record => typeof record === 'string' ? record : [record.id, record.title?.[lang], record.universe, record.universes?.join(' '), record.intro?.[lang], record.premise?.[lang]].filter(Boolean).join(' ')
-  }), [records, view, lang]);
+    ...view, getSearchText: codexRecordSearchText
+  }), [records, view]);
   return (
     <section aria-label={title}>
       <CatalogPagination catalogId={id} title={title} lang={lang} page={page} query={view.query} collapsibleFilters

@@ -296,3 +296,40 @@
     box-sizing: border-box;
   }
 }
+
+/* The physical pads stay on the canvas. Bonuses scale with the HUD text. */
+.duel-landing {
+  display: flex;
+  justify-content: center;
+  gap: 1.4em;
+  border-top: 1px solid #5f869c61;
+  padding-block: .24em;
+  color: var(--team);
+  font-size: .94em;
+}
+.duel-landing [role="status"]:empty { display: none; }
+.duel-landing b { color: #eff6ff; }
+@media (max-width: 880px), (max-height: 600px) {
+  .duel-landing { gap: .5em; padding-block: 1px; font-size: .86em; }
+  .duel-landing b { display: none; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .fighter-mode-active:has(.duel-landing) .fighter-hud-lineups { margin-top: 18px; }
+}
+/* Leave the launch strips clear of the bench and bottom toolbar. */
+@media (min-height: 601px) and (min-aspect-ratio: 4/5) {
+  .fighter-mode-shell.fighter-mode-active.combat-immersive-surface[data-fighter-presenting="false"][data-touch-controls]:has(.duel-landing) .fighter-hud-lineups {
+    top: calc(var(--combat-shell-top) + var(--combat-top) + 12px + 10em * var(--game-hud-scale, 1));
+    bottom: auto;
+    font-size: clamp(12px, 1.05vw, 15px);
+  }
+  .fighter-mode-active[data-fighter-presenting="false"]:has(.duel-landing) .fighter-canvas-panel .fighter-mode-canvas {
+    height: calc(100% - var(--combat-bottom) - 50px);
+  }
+  .fighter-mode-active[data-touch-controls="true"]:has(.duel-landing) .fighter-canvas-panel .fighter-mode-canvas {
+    height: calc(100% - var(--combat-bottom) - 180px);
+  }
+  .fighter-mode-active[data-touch-controls="true"]:has(.duel-landing):has(.fighter-touch-controls[data-opponent-control="p2"]) .fighter-canvas-panel .fighter-mode-canvas {
+    height: calc(100% - var(--combat-bottom) - 290px);
+  }
+}

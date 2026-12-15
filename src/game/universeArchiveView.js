@@ -10,6 +10,15 @@ export function archiveSearchText(value) {
   return String(value);
 }
 
+// Search both editions of the public synopsis, never the whole dossier.
+// Individual stages, locked endings and rewards may still be hidden.
+export function codexRecordSearchText(record) {
+  const text = typeof record === 'string' ? record : archiveSearchText([
+    record.id, record.universe, record.universes, record.title, record.desc, record.intro, record.premise
+  ]);
+  return text + ' ' + text.replace(/[’‘]/g, "'").replace(/[–—]/g, '-');
+}
+
 export const canInspectUniverseArchive = (universe, loreDb, isVisible = () => true) => (
   typeof universe === 'string' && Boolean(loreDb && Object.hasOwn(loreDb, universe) && loreDb[universe]) && isVisible(universe)
 );

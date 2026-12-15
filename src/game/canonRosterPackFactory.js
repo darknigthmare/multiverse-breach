@@ -1,3 +1,5 @@
+import { CANON_ROSTER_DESCRIPTIONS } from './canonRosterDescriptions.js';
+
 const RESEARCH_DATE = '2026-08-12';
 
 const slugify = value => String(value || 'unknown')
@@ -221,9 +223,10 @@ export const defineCanonRosterPack = rawPack => {
   const eventFrName = pack.event?.frName || `Événement ${pack.universe}`;
   const eventId = pack.event?.id || 'breach_event';
   const eventAnchor = pack.event?.visualAnchor || `${eventName}, an original environmental event image grounded in ${pack.visualAnchor}`;
+  const archive = CANON_ROSTER_DESCRIPTIONS[pack.key];
   const desc = lore(
-    pack.descFr || `${pack.universe} rejoint la brèche dans sa continuité verrouillée.`,
-    pack.descEn || `${pack.universe} enters the breach in its locked continuity.`
+    pack.descFr || archive?.fr || `${pack.universe} rejoint la brèche dans sa continuité verrouillée.`,
+    pack.descEn || archive?.en || `${pack.universe} enters the breach in its locked continuity.`
   );
 
   return Object.freeze({

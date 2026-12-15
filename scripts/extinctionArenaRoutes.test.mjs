@@ -761,10 +761,11 @@ test('Dynamic retreat can be followed with the movement engine as active termina
 
 for (const mode of modes) test(mode + ' · optional worlds have playable paths before and after their two-ring shortcut', () => {
   const layouts = new Set();
-  assert.equal(EXTINCTION_OPTIONAL_TERRAINS.size, 40);
+  assert.equal([...EXTINCTION_OPTIONAL_TERRAINS.values()].filter(x => !x.reverseReward).length, 40);
+  assert.equal(EXTINCTION_OPTIONAL_TERRAINS.size, 86);
   for (const [universe] of EXTINCTION_OPTIONAL_TERRAINS) {
     const preview = createExtinctionResonance(getExtinctionArena(mode), universe);
-    const state = { ...run(mode), arena: preview, loot: [], enemies: [], lang: 'en' };
+    const state = { ...run(mode), arena: preview, maxHp: 140, loot: [], enemies: [], lang: 'en' };
     assert.ok(preview.name.fr && preview.name.en && preview.link.benefit.fr && preview.link.benefit.en);
     layouts.add(JSON.stringify(preview.obstacles.map(({ x, y, w, h }) => [x, y, w, h])));
     const [first, second] = preview.circles;
@@ -813,7 +814,10 @@ for (const mode of modes) test(mode + ' · optional worlds have playable paths b
       Object.assign(state, { px: circle.wx, py: circle.wy, t: state.t + 1 });
       tickExtinctionTerrain(state);
     };
-    enter(second);
+    if (!preview.link.reverseReward) {
+      assert.equal(selectExtinctionGuidance(state, 'link-reverse'), false);
+      enter(second);
+    }
     assert.equal(getExtinctionGuidance(state).id, 'link-1');
     assert.ok(getExtinctionLinkHint(state, 'fr').includes(first.call.fr));
     state.paused = true;
@@ -835,13 +839,14 @@ for (const mode of modes) test(mode + ' · optional worlds have playable paths b
     assert.equal(blocked(), false, universe);
     assert.equal(state.routeChoice, 'mission');
     assert.equal(selectExtinctionGuidance(state, 'link'), false);
-    const before = [state.armor, state.scan, state.sprintUntil];
+    const rewardState = () => [state.armor, state.scan, state.sprintUntil, state.hp, state.riftGuardUntil, state.roleReadyAt];
+    const before = rewardState();
     assert.equal(state.armor, reward === 'armor' ? 27 : 12);
     if (reward === 'scan') assert.equal(state.scan, 300);
     if (reward === 'sprint') assert.equal(state.sprintUntil, state.t + 240);
     enter(first);
     enter(second);
-    assert.deepEqual([state.armor, state.scan, state.sprintUntil], before);
+    assert.deepEqual(rewardState(), before);
     checkPath();
   }
   assert.equal(layouts.size, EXTINCTION_OPTIONAL_TERRAINS.size);
@@ -861,4 +866,92 @@ test('A/B recharge expires on an active tick and never moves the player or exten
   tickExtinctionTerrain(state);
   assert.ok(state.gateReadyAt < state.t);
   assert.equal(state.px, entry.wx);
+});
+
+// Follow every leg through the same wall collision and ring checks used in play.
+// Looking at a route does not spend the choice. Only the first landing commits it.
+function walkLink(state, number) {
+  let openedAt;
+  const route = getExtinctionGuidance(state);
+  assert.equal(route.id, 'link-' + number);
+  checkWalk(state, route.points);
+  for (const point of route.points) {
+    const dx = point.wx - state.px, dy = point.wy - state.py;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / .14));
+    for (let n = 0; n < steps; n++) {
+      const travel = getExtinctionTravel(state, dx / steps, dy / steps);
+      state.px = travel.x;
+      state.py = travel.y;
+      state.t++;
+      tickExtinctionTerrain(state);
+      if (state.arena.link.open) openedAt ??= state.t;
+    }
+  }
+  assert.equal(getExtinctionCircle(state)?.number, number, state.arena.universe);
+  return openedAt;
+}
+
+for (const mode of modes) test(mode + ' · both relay directions are walkable and grant only the chosen benefit', () => {
+  const rewards = new Set();
+  for (const [universe, site] of EXTINCTION_OPTIONAL_TERRAINS) {
+    if (!site.reverseReward) continue;
+    const arena = createExtinctionResonance(getExtinctionArena(mode), universe);
+    assert.notEqual(site.reverseReward, site.reward);
+    for (const lang of ['fr', 'en']) assert.ok(arena.link.reverseBenefit[lang]);
+    for (const reverse of [false, true]) {
+      const state = { ...run(mode), arena, loot: [], enemies: [], lang: 'fr', maxHp: 110, skillCooldown: 900, gateReadyAt: 900 };
+      const start = reverse ? 2 : 1, finish = 3 - start;
+      const pin = reverse ? 'link-reverse' : 'link';
+      assert.ok(selectExtinctionGuidance(state, pin));
+      assert.equal(extinctionGuidanceChoice(state), pin);
+      assert.equal(getExtinctionPassagePlans(state)[0].route.id, 'link-' + start);
+      assert.ok(!state.linkArmed);
+      walkLink(state, start);
+      assert.ok(state.linkArmed && !state.arena.link.open);
+      assert.equal(state.linkReverse, reverse);
+      assert.equal(selectExtinctionGuidance(state, 'link-reverse'), false);
+      assert.ok(getExtinctionLinkHint(state, 'en').includes(arena.circles[finish - 1].call.en));
+      const openedAt = walkLink(state, finish);
+      const reward = reverse ? site.reverseReward : site.reward;
+      rewards.add(reward);
+      assert.equal(state.arena.link.reward, reward);
+      assert.ok(state.arena.link.open && !arena.link.open);
+      assert.equal(state.routeChoice, 'mission');
+      assert.equal(state.hp, reward === 'heal' ? 110 : 100);
+      assert.equal(state.armor, reward === 'armor' ? 27 : reward === 'heal' ? 19 : 12);
+      assert.equal(!!state.scan, reward === 'scan');
+      assert.equal(!!state.sprintUntil, reward === 'sprint');
+      assert.equal(state.skillCooldown === 0 && state.gateReadyAt <= state.t, reward === 'refresh');
+      assert.equal(tickExtinctionTerrain(state).riftDamage === 0, reward === 'cleanse');
+      const duration = { cleanse: 360, sprint: 240, scan: 300 }[reward] || 0;
+      assert.equal(state.arena.link.expires, openedAt + duration);
+      if (duration) {
+        const beforeExpiry = { ...state, t: state.arena.link.expires - 1 };
+        assert.match(getExtinctionLinkHint(beforeExpiry, 'fr'), /1 s$/);
+        assert.equal(getExtinctionLinkHint({ ...beforeExpiry, t: beforeExpiry.t + 1 }, 'en'), 'Shortcut open');
+      }
+      if (reward === 'cleanse') {
+        assert.match(getExtinctionLinkHint(state, 'en'), /Rift shield/);
+        state.t = state.riftGuardUntil;
+        assert.ok(tickExtinctionTerrain(state).riftDamage > 0);
+      }
+    }
+  }
+  assert.deepEqual(rewards, new Set(['heal', 'armor', 'refresh', 'cleanse', 'scan', 'sprint']));
+});
+
+test('a different first landing overrides a planned direction and respects unrelated pins', () => {
+  const arena = createExtinctionResonance(getExtinctionArena('hunt'), 'Vocaloid');
+  for (const routeChoice of ['off', 'mission', 'link-reverse']) {
+    const state = { ...run('hunt'), arena, routeChoice, lang: 'en' };
+    const [first, second] = arena.circles;
+    Object.assign(state, { px: first.wx, py: first.wy });
+    tickExtinctionTerrain(state);
+    assert.equal(state.linkReverse, false);
+    if (routeChoice === 'link-reverse') assert.equal(getExtinctionGuidance(state).id, 'link-2');
+    Object.assign(state, { px: second.wx, py: second.wy });
+    tickExtinctionTerrain(state);
+    assert.equal(state.arena.link.reward, 'refresh');
+    assert.equal(state.routeChoice, routeChoice === 'off' ? 'off' : 'mission');
+  }
 });

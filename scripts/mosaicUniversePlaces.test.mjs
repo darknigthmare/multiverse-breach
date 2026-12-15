@@ -47,7 +47,7 @@ test('expansion districts retain independent landmarks and do not borrow another
     assert.notEqual(fr.lookout[0], fr.lookout[1]);
     routes.add(JSON.stringify(fr.views));
   }
-  assert.equal(keys.length, 23);
+  assert.equal(keys.length, 40);
   assert.equal(routes.size, keys.length);
   for (const [universe, name] of [
     ['Final Fantasy VII', 'Mako'], ['Final Fantasy VIII', 'Balamb'],

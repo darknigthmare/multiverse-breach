@@ -1,4 +1,5 @@
 import React from 'react';
+import { fighterBonusText } from '../game/fighterArena.js';
 import { fighterBranchKeys } from '../game/fighterChain.js';
 import { fighterRiposteKeys, fighterStyleInfo } from '../game/fighterRhythm.js';
 import { fighterRhythmCaptions } from '../game/fighterRhythmHud.js';
@@ -59,7 +60,23 @@ export function FighterChainGuide({ snapshot, lang, padHints = {} }) {
 
 const percentage = value => Math.min(100, Math.max(0, value)) + '%';
 
-function DuelSide({ team, assist, side, cpu, lang, gamepad }) {
+function LandingBonus({ team, field, player, lang }) {
+  const fr = lang === 'fr';
+  const result = fighterBonusText(team.landingBonus, lang);
+  return <div className="duel-landing" data-landing={field.id}>
+    <span role="status" aria-live="polite" aria-atomic="true">
+      {result && <><span className="gameplay-live-status">{player} </span>{result}</>}
+    </span>
+    {team.landingCooldown > 0
+      ? <span>Recharge · {team.landingCooldown} s</span>
+      : !result && <>
+        <span>↓ <b>{fr ? 'Frein' : 'Brake'} </b>{fighterBonusText(field.short, lang)}</span>
+        <span>↑ <b>{fr ? 'Saut long' : 'Long jump'} </b>{fighterBonusText(field.long, lang)}</span>
+      </>}
+  </div>;
+}
+
+function DuelSide({ team, assist, side, cpu, lang, gamepad, field }) {
   const actor = team.fighters[team.activeIndex];
   if (!actor || !team.rhythm) return null;
   const fr = lang === 'fr', reverse = side === 'cpu';
@@ -105,20 +122,21 @@ function DuelSide({ team, assist, side, cpu, lang, gamepad }) {
       <span>{style}</span>
       <strong>{technique?.name || actor.activeAbility?.name || team.superName}</strong>
     </div>
+    {field && <LandingBonus field={field} team={team} player={player} lang={lang}/>}
     <div className="duel-phase"><i style={{ width: percentage((chain?.progress ?? rhythm.progress) * 100) }}/></div>
     {assist?.id && <small className="duel-assist">{gamepad ? '[L3]' : fr ? 'RENFORT' : 'ASSIST'} · {assist.used ? '—' : Math.floor(assist.charge) + '%'}</small>}
   </div>;
 }
 
-export default function FighterDuelHud({ snapshot, lang, padHints = {} }) {
+export default function FighterDuelHud({ snapshot, lang, padHints = {}, field }) {
   if (!snapshot.player?.rhythm || !snapshot.cpu?.rhythm) return null;
   return <div className="fighter-duel-hud">
-    <DuelSide team={snapshot.player} side="player" gamepad={padHints.player} lang={lang} assist={snapshot.assists?.player}/>
+    <DuelSide field={field} team={snapshot.player} side="player" gamepad={padHints.player} lang={lang} assist={snapshot.assists?.player}/>
     <div className="duel-clock">
       <small>{lang === 'fr' ? 'MANCHE' : 'ROUND'} {snapshot.roundNumber}</small>
       <b data-low={snapshot.timer <= 10}>{snapshot.timer}</b>
       <span>{snapshot.roundWins.player} – {snapshot.roundWins.cpu}</span>
     </div>
-    <DuelSide team={snapshot.cpu} side="cpu" gamepad={padHints.cpu} cpu={snapshot.opponentControl !== 'p2'} lang={lang} assist={snapshot.assists?.opponent}/>
+    <DuelSide field={field} team={snapshot.cpu} side="cpu" gamepad={padHints.cpu} cpu={snapshot.opponentControl !== 'p2'} lang={lang} assist={snapshot.assists?.opponent}/>
   </div>;
 }

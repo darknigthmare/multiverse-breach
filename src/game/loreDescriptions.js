@@ -45,25 +45,32 @@ const localizedValue = signatureText;
 
 const MEDIA_LINES = {
   game: {
-    fr: 'A.R.C.A. traite cette Trame comme une architecture de regles: routes, ressources et routines de combat peuvent etre ancrees sans nier leur origine.',
-    en: 'A.R.C.A. treats this Thread as a rules architecture: routes, resources, and combat routines can be anchored without denying their origin.'
+    fr: 'A.R.C.A. préserve les règles de cette Trame en reconstituant ses parcours, ses ressources et ses défis.',
+    en: 'A.R.C.A. preserves the rules of this Thread by reconstructing its routes, resources and challenges.'
   },
   movie: {
-    fr: 'La breche conserve un montage cinematographique: les symboles arrivent comme des plans courts, violents et impossibles a ignorer.',
-    en: 'The breach keeps a cinematic cut: symbols arrive as short, violent shots that cannot be ignored.'
+    fr: 'La brèche restitue les symboles de ce monde par une succession de plans courts.',
+    en: 'The breach reveals the symbols of this world through a sequence of short shots.'
   },
   series: {
-    fr: 'La Trame fonctionne par episodes: le Nexus isole les lieux recurrents, les loyautes mouvantes et les menaces qui savent revenir.',
+    fr: 'Le Nexus relie les épisodes de cette Trame par les lieux, les alliances et les menaces qui reviennent.',
     en: 'The Thread works in episodes: the Nexus isolates recurring places, shifting loyalties, and threats that know how to return.'
   },
   manga: {
-    fr: 'La compression garde une logique d arc: rivalites, transformations et serments montent en intensite a chaque faille.',
+    fr: 'À chaque faille, les rivalités et les serments gagnent en intensité.',
     en: 'Compression keeps an arc logic: rivalries, transformations, and vows escalate with every breach.'
   },
   music: {
-    fr: 'Le Nexus ne capture pas une personne civile: il stabilise une Persona de Resonance nee d une empreinte culturelle, visuelle et sonore.',
+    fr: 'Le Nexus stabilise une Persona de Résonance née d’une empreinte culturelle, visuelle et sonore.',
     en: 'The Nexus does not capture a civilian person: it stabilizes a Resonance Persona born from a cultural, visual, and sonic imprint.'
   }
+};
+
+const ARCHIVE_MEDIA = {
+  'video-game': 'game', 'game-franchise': 'game', 'visual-novel': 'game',
+  film: 'movie', 'movie-franchise': 'movie', 'animated-series-film': 'movie',
+  webseries: 'series', 'audio-drama': 'series', 'animated-series': 'series', 'puppet-series': 'series',
+  'music-meme': 'music'
 };
 
 const MODE_LINES = {
@@ -161,36 +168,36 @@ const universeLexicon = (signature, lang = 'fr') => {
 
 const FACTION_LINES = {
   sciFi: {
-    fr: 'Famille Alliance du Nexus: cette Trame sert a tenir des fronts, evacuer des civils et transformer la technologie en rempart narratif.',
+    fr: 'L’Alliance du Nexus protège les civils grâce aux technologies de cette Trame.',
     en: 'Nexus Alliance family: this Thread holds fronts, evacuates civilians, and turns technology into narrative armor.'
   },
   horror: {
-    fr: 'Famille Effaces: la peur y retire les noms avant les corps; A.R.C.A. exige temoins, lampes, protocoles et memoire froide.',
+    fr: 'Chez les Effacés, la peur fait disparaître les noms avant les corps. A.R.C.A. préserve la mémoire des témoins.',
     en: 'Erased family: fear removes names before bodies; A.R.C.A. demands witnesses, lamps, protocols, and cold memory.'
   },
   arcane: {
-    fr: 'Famille Archivistes: magie, mythes et pactes y deviennent des methodes de stabilisation si leurs regles sont respectees.',
+    fr: 'Les Archivistes étudient les règles de la magie et des pactes pour stabiliser cette Trame.',
     en: 'Archivist family: magic, myths, and pacts become stabilization methods when their rules are respected.'
   },
   cyber: {
-    fr: 'Famille Zone 404: le code, l identite et la permission y sont des champs de bataille plus dangereux que la matiere.',
+    fr: 'En Zone 404, le code et les droits d’accès déterminent jusqu’à l’identité de chacun.',
     en: 'Zone 404 family: code, identity, and permission are battlefields more dangerous than matter.'
   },
   tactical: {
-    fr: 'Famille Libres-Fractures: contrats, duels, operations et coups precis transforment le chaos en avantage lisible.',
+    fr: 'Les Libres-Fractures trouvent dans les contrats et les duels un moyen de maîtriser le chaos.',
     en: 'Free-Fractures family: contracts, duels, operations, and precise strikes turn chaos into readable advantage.'
   },
   apocalypse: {
-    fr: 'Famille Trone Brise: les mondes deja ruines savent survivre, mais risquent toujours de confondre victoire et domination.',
+    fr: 'Les mondes dévastés du Trône Brisé savent survivre mais risquent de confondre victoire et domination.',
     en: 'Broken Throne family: already-ruined worlds know survival, but may confuse victory with domination.'
   },
   stage: {
-    fr: 'Famille Scene Fantome: musique, humour, spectacle et personas transforment la memoire collective en signal de combat.',
+    fr: 'La Scène Fantôme fait résonner la mémoire collective par la musique, l’humour et le spectacle.',
     en: 'Ghost Stage family: music, comedy, spectacle, and personas turn collective memory into combat signal.'
   },
   unknown: {
-    fr: 'Famille non classee: A.R.C.A. maintient l archive ouverte jusqu a ce que la Trame revele sa vraie loi.',
-    en: 'Unclassified family: A.R.C.A. keeps the archive open until the Thread reveals its true law.'
+    fr: 'A.R.C.A. garde ce dossier ouvert jusqu’à ce que la Trame révèle ses règles.',
+    en: 'A.R.C.A. keeps the file open until the Thread reveals its rules.'
   }
 };
 
@@ -213,23 +220,25 @@ export const getUniverseLoreDescription = ({
   arcCount = 0
 }) => {
   const signature = getUniverseSignature(universe, lore);
-  const media = MEDIA_LINES[lore?.mediaType] || MEDIA_LINES.game;
+  const media = MEDIA_LINES[lore?.mediaType] || MEDIA_LINES[ARCHIVE_MEDIA[lore?.mediaType]];
   const factionLine = FACTION_LINES[faction || signature.faction] || FACTION_LINES.unknown;
-  const base = lore?.desc?.[lang] || (lang === 'fr'
-    ? 'Archive partielle: la Trame emet encore trop de bruit pour une lecture definitive.'
-    : 'Partial archive: the Thread still emits too much noise for a definitive reading.');
+  const fr = lang === 'fr';
+  const base = lore?.desc?.[lang] || (fr
+    ? 'La Trame est encore trop brouillée pour lire cette archive.'
+    : 'The Thread is still too noisy to read this archive.');
   const status = cleared
-    ? (lang === 'fr'
-      ? 'Statut: coordonnees stabilisees, mais la Trame reste vivante et peut encore generer des echos.'
-      : 'Status: coordinates stabilized, but the Thread remains alive and can still generate echoes.')
-    : (lang === 'fr'
-      ? 'Statut: coordonnees instables; chaque mission sert a distinguer son origine de la corruption du Sans-Auteur.'
-      : 'Status: coordinates unstable; each mission separates its origin from Authorless corruption.');
-  const inventory = lang === 'fr'
-    ? `Index A.R.C.A.: ${heroCount} signature(s), ${enemyCount} menace(s), ${relicCount} relique(s), ${stageCount} faille(s), ${arcCount} arc(s) lies.`
-    : `A.R.C.A. index: ${heroCount} signature(s), ${enemyCount} threat(s), ${relicCount} relic(s), ${stageCount} breach(es), ${arcCount} linked arc(s).`;
+    ? (fr ? 'Les coordonnées sont stables. Des échos peuvent encore apparaître.' : 'Coordinates are stable. Echoes can still appear.')
+    : (fr ? 'Les coordonnées restent instables. Chaque mission sépare la Trame de la corruption du Sans-Auteur.'
+      : 'Coordinates are unstable. Each mission separates the Thread from the corruption of the Authorless.');
+  const count = (n, word) => n + ' ' + word + (n === 1 || (fr && n === 0) ? '' : 's');
+  const inventory = [
+    count(heroCount, 'signature'), count(enemyCount, fr ? 'menace' : 'threat'), count(relicCount, fr ? 'relique' : 'relic'),
+    count(stageCount, fr ? 'faille' : 'rift'), count(arcCount, 'arc')
+  ].join(' · ');
 
-  return `${base} ${universeLexicon(signature, lang)} ${media[lang]} ${factionLine[lang]} ${status} ${inventory}`.trim();
+  // Many packs store their English synopsis as theme. It is a source hint,
+  // not a second paragraph to append to either localized synopsis.
+  return [base, media?.[lang], factionLine[lang], status, 'A.R.C.A. · ' + inventory].filter(Boolean).join(' ');
 };
 
 export const getStageLoreDescription = ({

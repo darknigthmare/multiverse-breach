@@ -241,7 +241,7 @@ export const createCanonicalTopologyPlatforms = (topologyId, width, height, layo
   }));
 };
 
-export const decoratePlatformsForTopology = (platforms = [], profile, width, height) => {
+export const decoratePlatformsForTopology = (platforms = [], profile, width, height, authoredMotion = false) => {
   const topologyId = profile?.topologyId || STAGE_TOPOLOGY_IDS.flat;
   const explicit = Boolean(profile?.explicitTopology);
   const source = explicit
@@ -255,7 +255,7 @@ export const decoratePlatformsForTopology = (platforms = [], profile, width, hei
     baseY: Number.isFinite(entry.baseY) ? entry.baseY : entry.y
   }));
 
-  if (topologyId !== STAGE_TOPOLOGY_IDS.mobilePlatform) return decorated;
+  if (authoredMotion || topologyId !== STAGE_TOPOLOGY_IDS.mobilePlatform) return decorated;
   let mobileIndex = 0;
   return decorated.map(entry => {
     if (entry.kind === 'main' || mobileIndex >= 3 || entry.motion) return entry;

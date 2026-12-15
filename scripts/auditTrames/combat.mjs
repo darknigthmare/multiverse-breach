@@ -9,6 +9,14 @@ export async function auditCombat(vite) {
   const { createSmashArena } = await load('smashArenas');
   const { fighterArena } = await load('fighterArena');
   const { getRecentUniverseLevelProfile } = await load('recentUniverseLevels');
+  const { originalRpgSite } = await load('originalRpgSites');
+  const { nexusSite } = await load('rpgNexusTerrain');
+  const { OC_CAMPAIGN_MISSIONS } = await load('ocCampaign');
+  const { getExpandedStages } = await load('expandedUniverses');
+  const sites = [...OC_CAMPAIGN_MISSIONS, ...getExpandedStages()].flatMap((stage) => {
+    const site = originalRpgSite(stage) || nexusSite(stage);
+    return site ? [{ universe: stage.universe, name: site.title[0] }] : [];
+  });
   const slots = ['simple', 'secondary', 'defense', 'special'];
   const enemies = buildCustomEnemyCatalog();
   const report = {};
@@ -28,6 +36,8 @@ export async function auditCombat(vite) {
     const t = getTacticsBattlefield(stage('Tactics'));
     const m = createSmashArena(stage('Smash'), 960, 540);
     const profile = getRecentUniverseLevelProfile(universe);
+    const duel = fighterArena(universe, profile?.material, 960);
+    const localSites = sites.filter((s) => s.universe === universe);
     report[universe] = {
       fighters: heroes.length,
       completeKits: kits.filter((k) => k.every(Boolean)).length,
@@ -63,7 +73,13 @@ export async function auditCombat(vite) {
       rpgRecentProfile: Boolean(profile?.rpg),
       tactics: t.id,
       tacticsSource: t.source?.universe === universe,
-      fighter: fighterArena(universe, profile?.material, 960).id,
+      rpgSites: localSites.length,
+      rpgSiteNames: localSites.map((s) => s.name).join(' · '),
+      fighter: duel.id,
+      fighterField: duel.field?.id || '',
+      fighterPlace: duel.field?.place.fr || '',
+      meleeRealm: m.realm?.rule || '',
+      meleeHint: m.realm?.hint.fr || '',
       melee: m.id,
       topology: m.topologyId,
       eventProfile: m.topologyProfile.eventProfileId,

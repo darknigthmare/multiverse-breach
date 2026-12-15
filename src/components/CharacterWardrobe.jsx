@@ -1,28 +1,36 @@
 import React, { useMemo, useState } from 'react';
 import { getOfficialCostumes, getOriginalCostumes, getWardrobeEffects, getWardrobeResearchTargets,
-  wardrobeActorKey, resolveWardrobeEffect, wardrobeSelectionStatus, isSafeWardrobeReference } from '../game/wardrobe.js';
+  fieldVariantFor, ownedFieldVariant, wardrobeActorKey, resolveWardrobeEffect, wardrobeSelectionStatus, isSafeWardrobeReference } from '../game/wardrobe.js';
 import { filterWardrobeEntries } from '../game/wardrobeProduction.js';
 import { getWardrobeOwnership, getWardrobeBoosterRoutes } from '../game/wardrobeBoosterRewards.js';
 import { getDisciplineCostumes, resolveDisciplineCostume, DISCIPLINE_PROVENANCE_LABELS, DISCIPLINE_CATEGORY_LABELS } from '../game/disciplineSprites.js';
 import { nexusOutfitFor, resolveNexusOutfit } from '../game/nexusEditions.js';
 import { EditionPreview } from './NexusPanels.jsx';
+import FieldVariantPreview from './FieldVariantPreview.jsx';
+import FieldOutfitPreview from './FieldOutfitPreview.jsx';
 import './CharacterWardrobe.css';
 
 export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readOnly=false,inventory=[]}) {
   const l=lang==='fr'?'fr':'en',fr=l==='fr';
-  const produced=useMemo(()=>[nexusOutfitFor(actor), ...getDisciplineCostumes(actor)].filter(Boolean),[actor]);
+  const baseOutfits=useMemo(()=>[nexusOutfitFor(actor), ...getDisciplineCostumes(actor)].filter(Boolean),[actor]);
   const [preview,setPreview]=useState(null);
-  const [section,setSection]=useState(produced.length?'produced':'official');
+  const [section,setSection]=useState(baseOutfits.length?'produced':'official');
   const [query,setQuery]=useState('');
   const key=wardrobeActorKey(actor);
   const official=useMemo(()=>getOfficialCostumes(actor),[actor]);
-  const originals=useMemo(()=>getOriginalCostumes(actor),[actor]);
+  const originals=useMemo(()=>getOriginalCostumes(actor).map(item => {
+    const variant = !readOnly && fieldVariantFor(actor, item.id);
+    if (!variant) return item;
+    return { ...item, variant, equippable: !!ownedFieldVariant(actor, item.id, inventory),
+      nature: 'field-variant', production: null, identityRule: null };
+  }),[actor, inventory, readOnly]);
+  const produced = [...baseOutfits, ...originals.filter(item => item.variant && item.equippable)];
   const effects=useMemo(()=>getWardrobeEffects(actor),[actor]);
   const research=useMemo(()=>getWardrobeResearchTargets(actor),[actor]);
   if(!key)return null;
   const groups={produced,official,original:originals,effects};
   const visible=filterWardrobeEntries(groups[section],query);
-  const selected=wardrobeSelectionStatus(actor,selectedId);
+  const selected=wardrobeSelectionStatus(actor,selectedId,inventory);
   const routes=getWardrobeBoosterRoutes(actor);
   return <div className="character-wardrobe__body">
     <p className="character-wardrobe__notice">{produced[0]?.collection==='field'
@@ -58,20 +66,27 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
           <img src={item.scene} alt="" loading="lazy" />
           <img src={item.src} alt={item.name[l]} loading="lazy" />
         </div>}
-        {!item.scene && item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
+        {item.variant && <FieldVariantPreview variant={item.variant} lang={l} />}
+        {item.fieldPose && <FieldOutfitPreview item={item} lang={lang} />}
+        {!item.scene && !item.fieldPose && item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
         {item.story && <p>{item.story[l]}</p>}
         {item.scene && <button type="button" onClick={()=>setPreview(item)}>
           {fr?'Voir l’illustration':'View illustration'}
         </button>}
         {!['procedural-effect','generated-static-costume'].includes(item.nature) && <div className="character-wardrobe__ownership">
-          <strong>{getWardrobeOwnership(item,inventory)==='UNLOCKED_ARTWORK_PENDING'
+          <strong>{item.variant
+            ? (item.equippable ? (fr ? 'Version de terrain débloquée' : 'Field version unlocked')
+              : (fr ? 'Version de terrain à débloquer' : 'Unlock this field version'))
+            : getWardrobeOwnership(item,inventory)==='UNLOCKED_ARTWORK_PENDING'
             ? (fr?'Droit débloqué — graphismes à produire':'Entitlement unlocked — artwork pending')
             : (fr?'À débloquer dans les boosters correspondants':'Unlock in the matching boosters')}</strong>
           <p>{fr?'Trame du porteur':'Wearer’s universe'} : {actor.universe}.
             {' '}{fr?'Obtenu comme bonus gratuit, en plus des cinq cartes. Ne débloque pas le personnage.':'Granted as a free bonus in addition to the five cards. Does not unlock the character.'}</p>
           <details><summary>{fr?'Boosters compatibles':'Compatible boosters'}</summary><ul>{routes.map(id=><li key={id}>{id}</li>)}</ul></details>
         </div>}
-        <span className="character-wardrobe__badge">{item.scene || item.collection==='field'
+        <span className="character-wardrobe__badge">{item.variant
+          ? (fr ? 'Booster · Variante de terrain sur sprite fixe' : 'Booster · Static field variant')
+          : item.scene || item.collection==='field'
           ? (fr?'Création Nexus · Sprite fixe':'Nexus design · Static sprite')
           : item.nature==='generated-static-costume'
           ? `${DISCIPLINE_PROVENANCE_LABELS[item.provenance][l]} · ${item.category==='swimwear'
@@ -87,7 +102,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
         {item.nature==='official-hairstyle' && <p>{fr?'Coiffure uniquement, pas une tenue complète.':'Hairstyle only, not a full outfit.'}</p>}
         {item.nature==='official-model' && <p>{fr?'Modèle alternatif officiel : le porteur et ses capacités restent inchangés.':'Official alternate model: the wearer and abilities remain unchanged.'}</p>}
         {item.nature==='official-accessory' && <p>{fr?'Accessoire uniquement.':'Accessory only.'}</p>}
-        {item.brief && <p>{item.brief[l]}</p>}
+        {item.brief && !item.variant && <p>{item.brief[l]}</p>}
         {item.visualSpec && <p>{item.visualSpec[l]}</p>}
         {item.identityRule && <p className="character-wardrobe__muted">{item.identityRule[l]}</p>}
         {item.origin==='OFFICIAL' && <>
@@ -103,11 +118,12 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
         </details>}
         {item.equippable && !readOnly && onSelect
           ? <button type="button" aria-pressed={selectedId===item.id} onClick={()=>{
-              if(resolveWardrobeEffect(actor,item.id) || resolveNexusOutfit(actor,item.id) || resolveDisciplineCostume(actor,item.id))onSelect(item.id);
+              if(ownedFieldVariant(actor,item.id,inventory) || resolveWardrobeEffect(actor,item.id) || resolveNexusOutfit(actor,item.id) || resolveDisciplineCostume(actor,item.id))onSelect(item.id);
             }}>{selectedId===item.id?(fr?'Équipé':'Equipped')
-              : item.nature==='generated-static-costume'?(fr?'Équiper la tenue':'Equip outfit'):(fr?'Équiper l’effet':'Equip effect')}</button>
+              : item.variant || item.nature==='generated-static-costume'?(fr?'Équiper la tenue':'Equip outfit'):(fr?'Équiper l’effet':'Equip effect')}</button>
           : <span className="character-wardrobe__muted">{item.equippable
               ? (fr?'Consultation uniquement — pas de sélection de skin ennemi':'Read only — no enemy skin selection')
+              : item.variant ? (fr ? 'Trouve son droit dans un booster.' : 'Find its entitlement in a booster.')
               : (fr?'Non équipable : aucune planche dédiée livrée':'Not equippable: no dedicated sheet delivered')}</span>}
       </article>)}
     </div>
@@ -124,7 +140,9 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
     {!readOnly && onSelect && <div className="character-wardrobe__footer">
       <button type="button" onClick={()=>onSelect(null)}>{fr?'Revenir à l’apparence d’origine':'Restore origin appearance'}</button>
       <p>{fr?'Les scènes à incarnation verrouillée gardent l’apparence d’origine, quelle que soit la palette, la tenue ou l’effet choisi.':'Incarnation-locked scenes keep the original look regardless of the selected palette, outfit or effect.'}</p>
-      {selected==='ASSET_PENDING' && <p role="status">{fr?'La sélection sauvegardée attend ses graphismes : l’apparence d’origine est utilisée.':'Saved selection needs artwork: origin appearance is used.'}</p>}
+      {selected==='ASSET_PENDING' && fieldVariantFor(actor, selectedId)
+        ? <p role="status">{fr ? 'Le droit de cette variante manque dans l’inventaire. La tenue d’origine reste active.' : 'This field version is missing from inventory. The original outfit is active.'}</p>
+        : selected==='ASSET_PENDING' && <p role="status">{fr?'La sélection sauvegardée attend ses graphismes : l’apparence d’origine est utilisée.':'Saved selection needs artwork: origin appearance is used.'}</p>}
     </div>}
   </div>;
 }

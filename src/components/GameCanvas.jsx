@@ -1,3 +1,4 @@
+import { battleItemReceipt } from '../game/battleItemReceipt.js';
 import { isEventAccent } from '../game/combatEventBuffs.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
 import { isFullGaugeEvent } from '../game/resonanceEventRules.js';
@@ -199,7 +200,7 @@ function CosmeticAtlasPresentation({ mode, type, side = 'player', cosmetic }) {
   );
 }
 
-export default function GameCanvas({ lang, playerProfile, activeTeam, stage, heroLevels, equippedGear, equippedEventItems, heroTalents, heroSkins, completedStages, reputationProgress = {}, collectionBonusCount = 0, hiddenUniverses = [], disabledAssets = {}, customBattle = null, hudTheme = null, anchorCollection = null, onBattleEnd, onSessionComplete, onPauseRequest, sessionPaused: externalSessionPaused = false, dedicatedSession = false }) {
+export default function GameCanvas({ lang, playerProfile, activeTeam, stage, heroLevels, equippedGear, equippedEventItems, heroTalents, heroSkins, inventory, completedStages, reputationProgress = {}, collectionBonusCount = 0, hiddenUniverses = [], disabledAssets = {}, customBattle = null, hudTheme = null, anchorCollection = null, onBattleEnd, onSessionComplete, onPauseRequest, sessionPaused: externalSessionPaused = false, dedicatedSession = false }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [showTouchControls, setShowTouchControls] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(any-pointer: coarse)')?.matches || window.innerWidth < 760));
   const [hudExpanded, setHudExpanded] = useState(() => !globalThis.matchMedia?.('(orientation: landscape) and (max-height: 600px)')?.matches);
@@ -303,9 +304,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   // HUD updates must not rebuild the entire multi-universe roster each frame.
   const HEROES_DB = useMemo(() => [createPlayerHero(playerProfile), ...BASE_HEROES_DB].map(hero => {
     return applyActorAppearance(hero, heroSkins?.[hero.id], SKIN_CATALOG, {
+      inventory,
       sourceLocked: Boolean(stage.sourceSceneId || (stage.incarnation && stage.enemyRosterExclusive))
     });
-  }), [playerProfile, heroSkins, stage.sourceSceneId, stage.incarnation, stage.enemyRosterExclusive]);
+  }), [playerProfile, heroSkins, inventory, stage.sourceSceneId, stage.incarnation, stage.enemyRosterExclusive]);
   const disabledHeroSet = new Set(disabledAssets.heroes || []);
   const disabledEnemySet = new Set(disabledAssets.enemies || []);
   const disabledGearSet = new Set(disabledAssets.gear || []);
@@ -897,6 +899,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     const symmetricEffect = hasSymmetricBattleItemEffect(effect);
     // Unknown/neutral catalogue entries cannot consume a turn or a pickup.
     if (!symmetricEffect) return false;
+    const receipt = battleItemReceipt(allies, targets);
 
     if (stage.mode === 'RPG') {
       if (!activeAlly || activeAlly.currentHp <= 0 || activeAlly.atb < 100) {
@@ -941,16 +944,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       engine.itemTriggers++;
     }
 
-    const neutralNote = opponentTriggered && !symmetricEffect
-      ? (lang === 'fr' ? ' Effet P2 inconnu: signal neutre.' : ' Unknown P2 effect: neutral signal.')
-      : '';
-    setBattleItemLog({
-      id: pickup.pickupId,
-      color,
-      text: lang === 'fr'
-        ? `${pickup.name.fr}: ${(stage.mode === 'RPG' ? pickup.rpg : stage.mode === 'Tactics' ? pickup.tactics : pickup.melee)?.fr || pickup.desc?.fr || ''}${neutralNote}`
-        : `${pickup.name.en}: ${(stage.mode === 'RPG' ? pickup.rpg : stage.mode === 'Tactics' ? pickup.tactics : pickup.melee)?.en || pickup.desc?.en || ''}${neutralNote}`
-    });
+    const side = battleConfig?.opponentControl === 'p2' ? (opponentTriggered ? 2 : 1) : null;
+    setBattleItemLog({ id: pickup.pickupId, color, text: receipt(pickup, lang, side) });
     scheduleBattleItemLogClear(4200);
     sound.playSfx(pickup.tier === 'ultimate' ? 'levelup' : pickup.tier === 'summon' ? 'portal' : 'confirm');
   };
@@ -2330,10 +2325,32 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const battleObjective = stage.nonCombatTrial
     ? `${lang === 'fr' ? 'Directive A.R.C.A. épreuve' : 'A.R.C.A. trial directive'}: ${smashObjective || stage.nonCombatTrial.objective?.[lang] || stage.nonCombatTrial.objective?.fr || stage.nonCombatTrial.objective?.en}`
     : stage.mode === 'Tactics'
-    ? `${lang === 'fr' ? 'Directive A.R.C.A. tactique' : 'A.R.C.A. tactics directive'}: ${engineRef.current?.getObjectiveText?.(lang) || (lang === 'fr' ? 'securiser la grille et garder l escouade lisible.' : 'secure the grid and keep the squad readable.')}`
+    ? `${lang === 'fr' ? 'Directive A.R.C.A. tactique' : 'A.R.C.A. tactics directive'}: ${engineRef.current?.getObjectiveText?.(lang) || (lang === 'fr' ? 'sécuriser la grille et protéger l’escouade.' : 'secure the grid and keep the squad readable.')}`
     : stage.mode === 'Smash'
-      ? `${lang === 'fr' ? 'Directive A.R.C.A. melee' : 'A.R.C.A. melee directive'}: ${smashObjective || (lang === 'fr' ? 'tenir les vagues, recuperer les artefacts et briser le champion.' : 'hold the waves, recover artifacts, and break the champion.')}`
-      : (lang === 'fr' ? 'Directive A.R.C.A.: synchroniser l ATB, declencher les reliques et fermer la breche.' : 'A.R.C.A. directive: sync ATB, trigger relics, and close the breach.');
+      ? `${lang === 'fr' ? 'Directive A.R.C.A. de mêlée' : 'A.R.C.A. melee directive'}: ${smashObjective || (lang === 'fr' ? 'tenir les vagues, récupérer les artefacts et briser le champion.' : 'hold the waves, recover artifacts, and break the champion.')}`
+      : (lang === 'fr' ? 'Directive A.R.C.A.: synchroniser l’ATB, déclencher les reliques et fermer la brèche.' : 'A.R.C.A. directive: sync ATB, trigger relics, and close the breach.');
+  const itemNotice = battleItemLog && !battleCompleted && (
+    <div className="combat-item-toast" role="status" aria-atomic="true" style={{
+      position: 'absolute',
+      bottom: '12px',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      zIndex: 6,
+      maxWidth: '86%',
+      padding: '7px 12px',
+      background: 'rgba(0,0,0,0.78)',
+      border: `1px solid ${battleItemLog.color}`,
+      color: '#fff',
+      borderRadius: '4px',
+      fontSize: '12px',
+      lineHeight: 1.35,
+      textAlign: 'center',
+      boxShadow: `0 0 14px ${battleItemLog.color}44`
+    }}>
+      {battleItemLog.text}
+    </div>
+  );
+
   const modeSignal = stage.nonCombatTrial
     ? (lang === 'fr'
         ? 'Épreuve: aucun adversaire ni barre de vie; accomplis uniquement l’objectif du stage.'
@@ -2341,7 +2358,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     : stage.mode === 'Tactics'
     ? (lang === 'fr' ? 'Tactique: les items deviennent des ressources de carte.' : 'Tactics: items behave as map resources.')
     : stage.mode === 'Smash'
-      ? (lang === 'fr' ? 'Melee: les drops se ramassent dans l arene ou via le panneau.' : 'Melee: drops can be collected in-arena or from the panel.')
+      ? (lang === 'fr' ? 'Mêlée · Ramasse les objets dans l’arène ou utilise le panneau.' : 'Melee: drops can be collected in-arena or from the panel.')
       : (lang === 'fr' ? 'RPG: les reliques soutiennent le tempo ATB.' : 'RPG: relics support ATB tempo.');
 
   const backdropSrc = getSourceSceneBackdropArt(resolveSourceScene(arenaStage))?.path
@@ -2775,27 +2792,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           </div>
         )}
 
-        {battleItemLog && !battleCompleted && (
-          <div className="combat-item-toast" style={{
-            position: 'absolute',
-            bottom: '12px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 6,
-            maxWidth: '86%',
-            padding: '7px 12px',
-            background: 'rgba(0,0,0,0.78)',
-            border: `1px solid ${battleItemLog.color}`,
-            color: '#fff',
-            borderRadius: '4px',
-            fontSize: '10px',
-            lineHeight: 1.35,
-            textAlign: 'center',
-            boxShadow: `0 0 14px ${battleItemLog.color}44`
-          }}>
-            {battleItemLog.text}
-          </div>
-        )}
+        {stage.mode !== 'Smash' && itemNotice}
 
         {/* Victory/Defeat Overlay */}
         {battleCompleted && (
@@ -2879,6 +2876,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
 
       {!battleCompleted && <div className="combat-hud-dock">
+        {stage.mode === 'Smash' && itemNotice}
         {campaignPlanOpen && <div className="combat-terrain-overlay tactics-terrain-dock">
           <TacticsCampaignPlan key={campaignPlanTurn} engine={engineRef.current} lang={lang}
             disabled={tacticsInputLocked} onCell={activateTacticsCell} onClose={() => setCampaignPlanTurn(null)} />

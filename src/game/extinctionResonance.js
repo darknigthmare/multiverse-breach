@@ -96,24 +96,30 @@ const terrains = new Map([
 const benefits = {
   scan: text('Ennemis ralentis 5 s', 'Enemies slowed for 5s'),
   armor: text('+15 armure', '+15 armor'),
+  heal: text('+24 PV · surplus converti en armure à 50 %', '+24 HP · half of excess becomes armor'),
+  cleanse: text('Protection contre les failles 6 s', 'Rift shield for 6s'),
+  refresh: text('Rôle et passages A/B prêts', 'Role and gates A/B ready'),
   sprint: text('Sprint 4 s', 'Sprint for 4s')
 };
+const bonusTicks = { cleanse: 360, sprint: 240, scan: 300 };
 // Each gate sits clear of the mandatory beacons, launch rails and landing
 // lanes. The narrow gates split the central path, broad ones shelter a turn.
 const sealDepth = { extraction: 7.75, last_signal: 8.1, infestation: 6.65, hunt: 12.25 };
 function linkedTerrain(base, universe, site) {
-  const { name, accent, landmarks, seal, reward } = site;
+  const { name, accent, landmarks, seal, reward, reverseReward } = site;
   const pair = landmarks.map(c => flank(c.effect, c.x, c.y, c.deep, text(c.fr, c.en)));
-  const column = seal === 'spine';
+  const fin = seal === 'finWest' || seal === 'finEast';
+  const column = seal === 'spine' || fin;
   const w = column ? .86 : seal === 'bar' ? 2.4 : 1.58;
   const h = column ? 2.05 : .72;
-  const offset = seal === 'west' ? -.4 : seal === 'east' ? .4 : 0;
+  const offset = { finWest: -.54, finEast: .54, west: -.4, east: .4 }[seal] || 0;
   const wall = { id: 'resonance-seal', kind: 'pylon', height: 2.8, shutter: 'link',
     x: offset - w / 2, y: sealDepth[base.id] - h / 2, w, h, color: accent };
   return {
     ...base, layout: 'resonance', universe, name, accent,
     circles: pair.map(({ circle }, i) => ({ ...circle, number: i + 1 })),
-    link: { wall, reward, benefit: benefits[reward], open: false },
+    link: { wall, reward, benefit: benefits[reward], open: false,
+      ...(reverseReward ? { reverseReward, reverseBenefit: benefits[reverseReward] } : {}) },
     obstacles: [...base.obstacles, ...pair.map(p => p.cover), wall]
   };
 }
@@ -130,35 +136,81 @@ export function createExtinctionResonance(base, universe) {
   };
 }
 
-// The active run owns its progress. Swapping arena identity invalidates the
-// visibility graph and baked materials together, without mutating the preview.
+// A map pin suggests a direction. Only a grounded visit commits the route,
+// so the player can still change their mind on the way to the first circle.
+export function getExtinctionLinkTarget(state) {
+  const reverse = state.linkArmed ? state.linkReverse : state.routeChoice === 'link-reverse';
+  const index = state.linkArmed ? (reverse ? 0 : 1) : (reverse ? 1 : 0);
+  return state.arena.circles[index];
+}
+
+function applyLinkReward(state, reward, expires) {
+  if (reward === 'armor') state.armor = (state.armor || 0) + 15;
+  if (reward === 'sprint') state.sprintUntil = Math.max(state.sprintUntil || 0, expires);
+  if (reward === 'scan') state.scan = Math.max(state.scan || 0, bonusTicks.scan);
+  if (reward === 'cleanse') state.riftGuardUntil = expires;
+  if (reward === 'refresh') {
+    state.skillCooldown = 0;
+    state.roleReadyAt = state.gateReadyAt = state.t;
+  }
+  if (reward === 'heal') {
+    const gained = Math.min(24, Math.max(0, state.maxHp - state.hp));
+    state.hp += gained;
+    state.armor = (state.armor || 0) + Math.floor((24 - gained) / 2);
+  }
+}
+
+// Swapping arena identity invalidates both the visibility graph and baked
+// materials. Neither the preview nor the next run inherits an open shortcut.
 function touchLink(state, circle) {
   const { arena, lang = 'fr' } = state;
-  if (arena.link.open || !circle || circle.number !== (state.linkArmed ? 2 : 1)) return;
+  const { link } = arena;
+  if (link.open || !circle) return;
+  const guiding = state.routeChoice === 'link' || state.routeChoice === 'link-reverse';
   if (!state.linkArmed) {
+    if (circle.number === 2 && !link.reverseReward) return;
     state.linkArmed = true;
-    state.statusText = (lang === 'fr' ? 'Relais 1/2 · Rejoins ' : 'Relay 1/2 · Reach ') + arena.circles[1].call[lang];
+    state.linkReverse = circle.number === 2;
+    if (guiding) {
+      state.routeChoice = 'link';
+      state.guideGateId = null;
+    }
+    state.statusText = (lang === 'fr' ? 'Relais 1/2 · Rejoins ' : 'Relay 1/2 · Reach ') + getExtinctionLinkTarget(state).call[lang];
     return;
   }
-  state.arena = { ...arena, link: { ...arena.link, open: true },
-    obstacles: arena.obstacles.filter(box => box.id !== arena.link.wall.id) };
-  if (state.routeChoice === 'link') {
+  if (circle !== getExtinctionLinkTarget(state)) return;
+  const reward = state.linkReverse ? link.reverseReward : link.reward;
+  const expires = state.t + (bonusTicks[reward] || 0);
+  state.arena = { ...arena, link: { ...link, reward, benefit: benefits[reward], open: true, expires },
+    obstacles: arena.obstacles.filter(box => box.id !== link.wall.id) };
+  if (guiding) {
     state.routeChoice = 'mission';
     state.guideGateId = null;
   }
-  if (arena.link.reward === 'armor') state.armor = (state.armor || 0) + 15;
-  if (arena.link.reward === 'sprint') state.sprintUntil = Math.max(state.sprintUntil || 0, state.t + 240);
-  if (arena.link.reward === 'scan') state.scan = Math.max(state.scan || 0, 300);
-  state.statusText = (lang === 'fr' ? 'Raccourci ouvert · ' : 'Shortcut open · ') + arena.link.benefit[lang];
+  applyLinkReward(state, reward, expires);
+  state.statusText = (lang === 'fr' ? 'Raccourci ouvert · ' : 'Shortcut open · ') + benefits[reward][lang];
 }
 
 export function getExtinctionLinkHint(state, lang) {
   const arena = state.arena;
   if (!arena?.link || state.phase !== 'running') return null;
-  if (arena.link.open) return lang === 'fr' ? 'Raccourci ouvert' : 'Shortcut open';
-  const target = arena.circles[state.linkArmed ? 1 : 0];
-  const side = target.wx < 0 ? (lang === 'fr' ? 'Ouest' : 'West') : (lang === 'fr' ? 'Est' : 'East');
-  return target.number + '/2 · ' + target.call[lang] + ' · ' + side;
+  const { link } = arena;
+  const fr = lang === 'fr';
+  if (link.open) {
+    const ticks = link.expires - state.t;
+    if (ticks > 0) {
+      const label = link.reward === 'cleanse' ? (fr ? 'Bouclier de faille' : 'Rift shield')
+        : link.reward === 'scan' ? (fr ? 'Ralentissement' : 'Slow') : 'Sprint';
+      return '↔ ' + label + ' · ' + Math.ceil(ticks / 60) + ' s';
+    }
+    return fr ? 'Raccourci ouvert' : 'Shortcut open';
+  }
+  if (link.reverseReward && !state.linkArmed && !['link', 'link-reverse'].includes(state.routeChoice)) {
+    return fr ? '↔ Départ au choix · 1 ou 2' : '↔ Start at 1 or 2';
+  }
+  const target = getExtinctionLinkTarget(state);
+  const side = target.wx < 0 ? (fr ? 'Ouest' : 'West') : (fr ? 'Est' : 'East');
+  return (link.reverseReward ? '↔ ' + target.number : target.number + '/2') + ' · ' + target.call[lang] + ' · ' + side;
 }
 
 export function getExtinctionCircle(state) {
@@ -170,6 +222,8 @@ export function getExtinctionCircle(state) {
 const normal = { speed: 1, riftDamage: 22 };
 const current = { speed: 1.25, riftDamage: 22 };
 const haven = { speed: 1, riftDamage: 11 };
+const shield = { speed: 1, riftDamage: 0 };
+const shieldCurrent = { speed: 1.25, riftDamage: 0 };
 
 // Called only on active simulation ticks. Keep the ready cue synchronized
 // with the real cooldown, including the tick that reaches zero.
@@ -183,5 +237,6 @@ export function tickExtinctionTerrain(state) {
     state.skillCooldown = Math.max(0, state.skillCooldown - (effect === 'chorus' ? 2 : 1));
     if (effect === 'chorus') state.roleReadyAt = state.t + state.skillCooldown;
   }
+  if (state.riftGuardUntil > state.t) return effect === 'current' ? shieldCurrent : shield;
   return effect === 'current' ? current : effect === 'haven' ? haven : normal;
 }

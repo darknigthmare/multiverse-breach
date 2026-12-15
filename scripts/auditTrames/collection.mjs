@@ -82,7 +82,14 @@ export async function auditCollection(vite) {
     const assignable = awardable.filter((item) => {
       const actor = characters.get(item.actorKey);
       assert(actor, item.id);
-      return applyActorAppearance(actor, item.id, SKIN_CATALOG)?.activeSkin?.id === item.id;
+      // Supply the actual entitlement in isolation. An empty inventory must
+      // never equip a free bonus on the basis of its saved selection alone.
+      const activated = applyActorAppearance(actor, item.id, SKIN_CATALOG, { inventory: [item.id] });
+      if (item.fieldVersion) {
+        assert.equal(activated.activeSkin?.kind, 'field-variant');
+        assert.equal(applyActorAppearance(actor, item.id, SKIN_CATALOG), actor);
+      }
+      return activated.activeSkin?.id === item.id;
     });
     const active = all.map((hero) => [
       hero,

@@ -1,3 +1,4 @@
+import { getExtinctionLinkTarget } from './extinctionResonance.js';
 import { extinctionExitHeading, getExtinctionApproachRoute, getExtinctionPassage, getExtinctionPassagePreview, getExtinctionSwitch, getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
 import { EXTINCTION_DIRECTIVE_RANGE, EXTINCTION_HUNT_MARK_RANGE, getExtinctionActiveMarker, getExtinctionHuntLock, getExtinctionMargin, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
@@ -14,6 +15,7 @@ export function extinctionGuidanceChoice(state) {
   const pin = state?.routeChoice;
   if (!pin || pin === 'mission' || pin === 'off') return pin || 'mission';
   if (pin === 'aid') return aidCache(state) ? 'aid' : 'mission';
+  if (pin === 'link-reverse') return state.arena.link?.reverseReward && !state.arena.link.open && !state.linkArmed ? pin : 'mission';
   if (pin === 'link') return state.arena.link && !state.arena.link.open ? pin : 'mission';
   if (pin === 'switch-1' || pin === 'switch-2') return availableSwitch(state, pin) ? pin : 'mission';
   const remaining = remainingPads(state);
@@ -29,8 +31,9 @@ export function selectExtinctionGuidance(state, choice) {
     state.guideGateId = id;
     return true;
   }
-  if (choice === 'link') {
+  if (choice === 'link' || choice === 'link-reverse') {
     if (!state.arena.link || state.arena.link.open) return false;
+    if (choice === 'link-reverse' && (!state.arena.link.reverseReward || state.linkArmed)) return false;
   } else if (choice === 'aid') {
     const start = origin(state);
     const nearest = state.loot.filter(item => !item.used && item.effect === 'heal')
@@ -82,8 +85,8 @@ function padLeg(state, pad, lang) {
 }
 
 function destinationLeg(state, choice, lang) {
-  if (choice === 'link') {
-    const point = state.arena.circles[state.linkArmed ? 1 : 0];
+  if (choice === 'link' || choice === 'link-reverse') {
+    const point = getExtinctionLinkTarget(state);
     const reached = !state.jumpHeight && !state.jumpVelocity && distance(origin(state), point) <= point.radius;
     const points = reached ? [point] : getExtinctionWalkingRoute(state, point);
     return points.length ? { name: point.call[lang || 'fr'], id: 'link-' + point.number,
