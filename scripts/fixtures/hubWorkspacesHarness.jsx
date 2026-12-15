@@ -10,15 +10,22 @@ import '../../src/index.css';
 const params = new URLSearchParams(location.search);
 const lang = params.get('lang') === 'en' ? 'en' : 'fr';
 document.documentElement.lang = lang;
-const allowedTabs = ['inventory', 'shop', 'party', 'roster', 'codex', 'anchorProfile', 'admin'];
+const allowedTabs = ['inventory', 'shop', 'party', 'roster', 'codex', 'anchorProfile', 'admin', 'fighter'];
 const initialTab = allowedTabs.includes(params.get('tab')) ? params.get('tab') : 'inventory';
 const owned = params.get('owned') === 'none' ? [] : ['player_anchor', 'arca_mirelle', 'arca_bastion', 'arca_nova', 'cloud_ff7'];
+const sample = params.get('palette');
+if (['masterchief', 'arca_nova', 'nyra_vale'].includes(sample)) {
+  const pos = owned.indexOf(sample);
+  if (pos >= 0) owned.splice(pos, 1);
+  owned.unshift(sample);
+}
 const relics = EQUIP_ITEMS_DB.slice(0, 4).map(item => item.id);
 const events = Object.values(EVENT_ITEMS_DB).slice(0, 2).map(item => item.id);
 const initialModel = {
   gold: 50000, breachShards: 400, eventTokens: params.get('funds') === 'empty' ? 0 : 120, unlockedHeroes: owned,
-  heroLevels: {}, activeTeam: owned.slice(0, 3), inventory: [...relics, ...events],
-  equippedGear: {}, equippedEventItems: {}, heroTalents: {}, heroSkins: {},
+  heroLevels: sample ? { [sample]: Number(params.get('level')) || 1 } : {},
+  activeTeam: owned.slice(0, 3), inventory: [...relics, ...events, ...(sample === 'masterchief' ? ['char_masterchief_atrium'] : [])],
+  equippedGear: {}, equippedEventItems: {}, heroTalents: {}, heroSkins: {}, heroPalettes: {},
   activityProgress: {}, portalCollection: params.get('rewards') === 'owned' ? { profileTitles: PROFILE_TITLE_CATALOG.slice(0, 2).map(item => item.id) } : {}, publicProfile: {}, hiddenUniverses: [], disabledAssets: {}
 };
 const audit = { changes: [], launches: [], portalVisits: 0, initialTab, lang };

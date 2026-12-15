@@ -201,6 +201,7 @@ const DEFAULT_SAVE = {
   ocCampaignState: buildOcMainCampaignState([], {}),
   heroTalents: {},
   heroSkins: {},
+  heroPalettes: {},
   portalStats: { pulls: 0, duplicateStreak: 0, history: [] },
   portalCollection: {
     cards: {},
@@ -516,6 +517,7 @@ const normalizeSavePayload = (save = {}, { existing = false } = {}) => {
     heroLevels: normalizedHeroLevels,
     heroTalents: merged.heroTalents || {},
     heroSkins: merged.heroSkins || {},
+    heroPalettes: merged.heroPalettes || {},
     completedStages: normalizedCompletedStages,
     hiddenUniverses: hiddenUniverses.filter(universe => !isBaseGameUniverse(universe)),
     enabledContentPacks,
@@ -1364,6 +1366,7 @@ function App() {
   const [lastBattleSummary, setLastBattleSummary] = useState(null);
   const [heroTalents, setHeroTalents] = useState(initialSave.heroTalents); // heroId -> talentId
   const [heroSkins, setHeroSkins] = useState(initialSave.heroSkins);
+  const [heroPalettes, setHeroPalettes] = useState(initialSave.heroPalettes || {});
   const [hiddenUniverses, setHiddenUniverses] = useState(initialSave.hiddenUniverses);
   const [disabledAssets, setDisabledAssets] = useState(initialSave.disabledAssets);
   // Keep the saved squad and visibility choices intact across distributions.
@@ -1531,6 +1534,7 @@ function App() {
       ocCampaignState: buildOcMainCampaignState(completedStages, ocCampaignState),
       heroTalents,
       heroSkins,
+      heroPalettes,
       hiddenUniverses,
       disabledAssets,
       portalStats,
@@ -1542,7 +1546,7 @@ function App() {
       equippedGear,
       equippedEventItems
     };
-  }, [lang, gold, breachShards, eventTokens, playerProfile, unlockedHeroes, heroLevels, activeTeam, completedStages, completedArcIds, arcReplayUnlockedIds, campaignProgress, ocCampaignState, heroTalents, heroSkins, hiddenUniverses, disabledAssets, portalStats, portalCollection, publicProfile, onboarding, activityProgress, inventory, equippedGear, equippedEventItems]);
+  }, [lang, gold, breachShards, eventTokens, playerProfile, unlockedHeroes, heroLevels, activeTeam, completedStages, completedArcIds, arcReplayUnlockedIds, campaignProgress, ocCampaignState, heroTalents, heroSkins, heroPalettes, hiddenUniverses, disabledAssets, portalStats, portalCollection, publicProfile, onboarding, activityProgress, inventory, equippedGear, equippedEventItems]);
   getCurrentSaveRef.current = getCurrentSave;
 
   const persistLocalSave = useCallback(payload => {
@@ -2189,7 +2193,7 @@ function App() {
     }));
     setInventory(prev => appendUnique(prev, [ending.rewardItemId, OC_CAMPAIGN_SKIN_ID].filter(Boolean)));
     const appearance = getEndingAppearance(ocCampaignState, ending, lang);
-    if (appearance.equipSkin) setHeroSkins(prev => ({ ...prev, [PLAYER_HERO_ID]: OC_CAMPAIGN_SKIN_ID }));
+    if (appearance.equipSkin) setHeroPalettes(prev => ({ ...prev, [PLAYER_HERO_ID]: OC_CAMPAIGN_SKIN_ID }));
     if (appearance.title) setPublicProfile(prev => ({ ...prev, title: appearance.title }));
     setCurrentScreen('hub');
     setActiveStage(null);
@@ -2249,6 +2253,7 @@ function App() {
     setOcCampaignState(merged.ocCampaignState || DEFAULT_SAVE.ocCampaignState);
     setHeroTalents(merged.heroTalents);
     setHeroSkins(merged.heroSkins || {});
+    setHeroPalettes(merged.heroPalettes || {});
     setHiddenUniverses(merged.hiddenUniverses || []);
     setDisabledAssets(merged.disabledAssets || DEFAULT_SAVE.disabledAssets);
     setPortalStats(merged.portalStats || DEFAULT_SAVE.portalStats);
@@ -2769,6 +2774,8 @@ function App() {
             setHeroTalents={setHeroTalents}
             heroSkins={heroSkins}
             setHeroSkins={setHeroSkins}
+            heroPalettes={heroPalettes}
+            setHeroPalettes={setHeroPalettes}
             hiddenUniverses={hiddenUniverses}
             setHiddenUniverses={setHiddenUniverses}
             disabledAssets={disabledAssets}
@@ -2821,6 +2828,7 @@ function App() {
               equippedEventItems={equippedEventItems}
               heroTalents={heroTalents}
               heroSkins={heroSkins}
+              heroPalettes={heroPalettes}
               inventory={inventory}
               completedStages={completedStages}
               reputationProgress={activityProgress.reputationProgress}
@@ -2873,6 +2881,9 @@ function App() {
         <Suspense fallback={<NexusLoadingScreen lang={lang} label={lang === 'fr' ? 'Ouverture du portail...' : 'Opening portal...'} />}>
           <PortalScreen
             lang={lang}
+            activeTeam={activeTeam}
+            equippedGear={equippedGear}
+            equippedEventItems={equippedEventItems}
             initialHeroId={portalMode === 'store' ? journalVisit?.heroId : null}
             initialOutfitPackId={portalMode === 'store' ? journalVisit?.outfitPackId : null}
             gold={gold}

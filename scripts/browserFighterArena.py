@@ -38,8 +38,9 @@ def run(browser, args, width, height, lang, side, method):
             page.evaluate('pad.axes[0]=-1; pad.buttons[0].pressed = true')
         else:
             scene = page.locator('.fighter-touch-controls')
-            hold = scene.locator('button[title]').filter(has_text='→' if p1 else '←').nth(0 if p1 else 1)
-            jump = scene.get_by_role('button', name='↑', exact=True).nth(0 if p1 else 1)
+            direction = 'right' if p1 else 'left'
+            hold = scene.locator(f'[data-seat="{side}"] [data-action="{direction}"]')
+            jump = scene.locator(f'[data-seat="{side}"] [data-action="jump"]')
             cdp = page.context.new_cdp_session(page)
 
             def center(button, index):
@@ -82,7 +83,9 @@ def run(browser, args, width, height, lang, side, method):
             expect(bonus).to_contain_text('Recharge')
             assert bonus.bounding_box()['y'] + bonus.bounding_box()['height'] < page.locator('.fighter-hud-lineups').bounding_box()['y']
             capture('bonus')
-        page.get_by_role('button', name='COMMANDES' if lang == 'fr' else 'CONTROLS', exact=True).click()
+        page.locator('.duel-pause-button').click()
+        expect(page.locator('dialog[open] [data-kit-side]')).to_have_count(2)
+        page.locator('dialog[open] [data-page="arena"]').click()
         expect(page.locator('dialog [data-arena-guide]')).to_be_visible()
         page.wait_for_function('e.paused')
         capture('guide')

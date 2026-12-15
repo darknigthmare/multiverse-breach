@@ -623,3 +623,14 @@ html[data-game-motion='reduced'] .hub-screen *, html[data-game-motion='reduced']
   }
   .extinction-mode-options button { min-width:0; }
 }
+
+/* The in-match pause button replaces the generic session bar during a duel. */
+.hub-screen.is-dedicated-game[data-game-mode="fighter"]:has(.fighter-mode-active) > .dedicated-game-toolbar {
+  display: none;
+}
+.hub-screen.is-dedicated-game[data-game-mode="fighter"]:has(.fighter-mode-active) > .hub-tab-workspace {
+  padding: 0;
+}
+.hub-screen.is-dedicated-game[data-game-mode="fighter"] .fighter-mode-active.combat-immersive-surface {
+  --combat-shell-top: 0px;
+}

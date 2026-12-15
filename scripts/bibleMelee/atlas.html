@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Plateformes de Mêlée · Multiverse Breach</title>
+<style>@@css@@</style>
+</head>
+<body>
+<header><span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 33 9 7 20 22 31 7 39 33H31L28 22 20 34 12 22 9 33Z" fill="currentColor"/></svg> MULTIVERSE BREACH</span><span>Bible de production <b> / </b> Mêlée</span><button id="print">Imprimer la fiche</button></header>
+<div id="desk">
+<aside>
+<h1>Plateformes</h1>
+<p id="totals"></p>
+<label for="search">Recherche dans l’index</label>
+<input type="search" id="search" placeholder="Lieu, univers, titre, numéro…" autocomplete="off">
+<div class="row"><select id="group" aria-label="Type de niveau"><option value="">Toutes les séries</option></select>
+<select id="origin" aria-label="Origine"><option value="">Tous</option><option>Socle</option><option>DLC</option></select></div>
+<div class="row"><select id="engine" aria-label="Moteur"><option value="">Tous les terrains</option><option>Arène</option><option>Épreuve</option></select><button id="clear">Effacer</button></div>
+<div class="row"><strong id="count" aria-live="polite"></strong><button id="prev" aria-label="Fiche précédente">↑</button><button id="next" aria-label="Fiche suivante">↓</button></div>
+<nav id="index" aria-label="Fiches de terrain"></nav>
+</aside>
+<main>
+<div id="identity"></div>
+<div class="row" id="choices" hidden></div>
+<section class="plan">
+<div class="tools"><strong>Plan de collision</strong><button id="zoom" aria-pressed="false">Agrandir</button>
+<label><input type="checkbox" id="players" checked> Départs</label>
+<label><input type="checkbox" id="tasks" checked> Objectifs</label>
+<label id="itemsLabel"><input type="checkbox" id="items"> Objets</label>
+<label id="hazardsLabel"><input type="checkbox" id="hazards" checked> Effets</label>
+<label><input type="checkbox" id="grips"> Rebords</label>
+<select aria-label="Trajectoire de saut" id="direction"><option value="">Sans saut</option><option value="-1">Saut gauche</option><option value="0">Saut vertical</option><option value="1">Saut droite</option></select></div>
+<div id="map"></div>
+<div class="tools" id="timeline"><button id="play">Lire</button><input id="time" type="range" aria-label="Temps du terrain en millisecondes" min="0" max="60000" step="1" value="0"><output id="elapsed" for="time"></output><button id="reset">Début</button></div>
+<div id="legend"></div>
+</section>
+<div id="live"></div>
+<div id="schedule"></div>
+<div id="production"></div>
+<footer>Références du dépôt · src/game/smashArenas.js · engineSmash.js · nonCombatTrial.js · melee/{stageTopologyCatalog, stageEventEngine, campaignPlatforms, originalArenaFlow}.js · scripts/bibleMelee/build.mjs</footer>
+</main>
+</div>
+<noscript>Activer JavaScript dans le navigateur pour consulter les données locales.</noscript>
+<script type="application/json" id="data">@@data@@</script>
+<script>@@js@@</script>
+</body></html>

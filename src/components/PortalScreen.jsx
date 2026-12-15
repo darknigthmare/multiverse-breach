@@ -24,6 +24,7 @@ import { paginateCatalog } from '../game/catalogPagination.js';
 import PortalCatalogPager from './PortalCatalogPager.jsx';
 import { getPersonalPortalRotation, ROTATION_REROLL_GOLD_COST } from '../game/portalRotationReroll';
 import PortalBoosterDossier from './PortalBoosterDossier';
+import { createPortalArmory, isPortalEquipment } from '../game/portalEquipment.js';
 import { BoosterGauge, BoosterProgress, BoosterRarities, OutfitProgress } from './BoosterProgress.jsx';
 import { boosterProgress, indexBoosterOutfits, orderBoosterGroups, recruitmentOffers, regulatedPackCards } from '../game/boosterProgress.js';
 import { openingChance, openingChanceLabel } from '../game/boosterCardOdds.js';
@@ -770,6 +771,10 @@ export default function PortalScreen({
   setUnlockedHeroes,
   inventory = EMPTY_ENTRIES,
   setInventory,
+  playerProfile = EMPTY_STATE,
+  activeTeam = EMPTY_ENTRIES,
+  equippedGear = EMPTY_STATE,
+  equippedEventItems = EMPTY_STATE,
   hiddenUniverses = EMPTY_ENTRIES,
   disabledAssets = EMPTY_STATE,
   completedStages = EMPTY_ENTRIES,
@@ -793,6 +798,7 @@ export default function PortalScreen({
   const packSearchRef = useRef(null);
   const packGroupRefs = useRef({});
   const [dossierBannerId, setDossierBannerId] = useState(null);
+  const [equipmentTarget, setEquipmentTarget] = useState(null);
   const [trackedCard, setTrackedCard] = useState(null);
   const trackingRef = useRef(null);
   const [outfitTarget, setOutfitTarget] = useState(null);
@@ -1261,7 +1267,14 @@ export default function PortalScreen({
   };
   const dossierBanner = useMemo(() => catalogPortalBanners.find(banner => banner.id === dossierBannerId) || null, [catalogPortalBanners, dossierBannerId]);
   const dossierCandidates = useMemo(() => dossierBanner ? getPool(dossierBanner) : [], [dossierBanner, getPool]);
+  const armory = useMemo(() => dossierBanner && createPortalArmory({
+    heroes: HEROES_DB, gear: EQUIP_ITEMS_DB, events: EVENT_ITEMS_DB,
+    playerProfile, activeTeam, unlockedHeroes, equippedGear, equippedEventItems,
+    inventory, hiddenUniverses, disabledAssets
+  }), [dossierBanner, playerProfile, activeTeam, unlockedHeroes, equippedGear, equippedEventItems,
+    inventory, hiddenUniverses, disabledAssets]);
   const closeDossier = useCallback(() => {
+    setEquipmentTarget(null);
     setDossierBannerId(null);
     setOutfitTarget(null);
     setMissingOnly(false);
@@ -1271,6 +1284,7 @@ export default function PortalScreen({
     lang
   );
   const activeRewardCandidates = useMemo(() => getPool(activeBannerData), [activeBannerData, getPool]);
+  const activeEquipment = useMemo(() => activeRewardCandidates.filter(isPortalEquipment), [activeRewardCandidates]);
   const activeProgress = useMemo(() => boosterProgress(activeRewardCandidates, isCandidateOwned),
     [activeRewardCandidates, isCandidateOwned]);
   const compareCard = useCallback(reward => {
@@ -2155,6 +2169,15 @@ export default function PortalScreen({
               receipt={openingPhase === 'complete' ? receipt : null}
               onMissing={() => { setMissingOnly(true); setDossierBannerId(activeBannerData.id); }} />
           )}
+          {(openingPhase === 'sealed' || openingPhase === 'complete') && activeEquipment.length > 0 && (
+            <button type="button" className="portal-armory-link" aria-haspopup="dialog" onClick={() => {
+              setEquipmentTarget(isPortalEquipment(tracked?.card) ? tracked.card.id : activeEquipment[0].id);
+              setDossierBannerId(activeBannerData.id);
+            }}>
+              {lang === 'fr' ? 'Comparer l’équipement' : 'Compare gear'}
+              <strong>{activeEquipment.length} ›</strong>
+            </button>
+          )}
           {(openingPhase === 'sealed' || openingPhase === 'complete') && activeOutfits.total > 0 && (
             <button type="button" className="booster-outfit-link" aria-haspopup="dialog"
               onClick={() => { setOutfitTarget({ id: null }); setDossierBannerId(activeBannerData.id); }}>
@@ -2418,6 +2441,8 @@ export default function PortalScreen({
           banner={dossierBanner}
           candidates={dossierCandidates}
           initialMissingOnly={missingOnly}
+          armory={armory}
+          initialEquipmentId={dossierBanner.id === activeBannerData.id && !outfitTarget ? equipmentTarget : null}
           inventory={inventory}
           wardrobeIndex={wardrobeIndex}
           availableBannerIds={availableBannerIds}

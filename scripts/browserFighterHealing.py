@@ -2,7 +2,6 @@
 import argparse
 import json
 import os
-import re
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
@@ -38,7 +37,7 @@ with sync_playwright() as pw:
                 prepared = page.evaluate('(side)=>window.__fighterLifecycle.prepare(side)', side)
                 assert prepared['source'] == 'aerith_ff7'
                 key = 'R' if side == 'player' else 'O'
-                button = page.locator('.fighter-touch-controls button').filter(has_text=re.compile('^' + key + '$'))
+                button = page.locator(f'.fighter-touch-controls [data-seat="{side}"] button[data-action="super"]')
                 result['step'] = 'full-team-refusal'
                 expect(button).to_be_disabled()
                 page.keyboard.press(key.lower())

@@ -1,3 +1,4 @@
+import { paletteSpriteImage, SPRITE_PALETTES } from '../game/spritePalette.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
 import { createLegacyStageCatalog } from '../game/legacyStageCatalog.js';
 import { recordCustomBattleResult } from '../game/customBattleHistory.js';
@@ -59,7 +60,7 @@ import { getUniverseHubPlace } from '../game/mosaicUniversePlaces.js';
 import { getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
 import CharacterWardrobe from './CharacterWardrobe.jsx';
 import PaletteWardrobe from './PaletteWardrobe.jsx';
-import { applyActorAppearance } from '../game/wardrobe.js';
+import { applyActorAppearance, applyPlayerAppearance } from '../game/wardrobe.js';
 import React, { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HEROES_DB as BASE_HEROES_DB, EQUIP_ITEMS_DB, EVENT_ITEMS_DB, SYNERGIES_DB } from '../game/heroes';
 import { getTranslation } from '../game/translation';
@@ -4654,7 +4655,7 @@ function ExtinctionRoyale({
         // Held views occupy measured HUD-free space. Camera shake still applies
         // to the world and aimed VFX, but cannot slide the view under a button.
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(sheet, handSource.x, handSource.y, handSource.w, handSource.h,
+        ctx.drawImage(paletteSpriteImage(sheet, selectedHero), handSource.x, handSource.y, handSource.w, handSource.h,
           handPlacement.x, handPlacement.y, handPlacement.w, handPlacement.h);
         ctx.restore();
         if (state.muzzle && fpsProjectileRef.current?.complete && fpsProjectileRef.current.naturalWidth) {
@@ -6035,7 +6036,7 @@ export default function HubScreen({
   equippedGear, setEquippedGear,
   equippedEventItems, setEquippedEventItems,
   heroTalents, setHeroTalents,
-  heroSkins, setHeroSkins,
+  heroSkins, setHeroSkins, heroPalettes, setHeroPalettes,
   hiddenUniverses = [],
   setHiddenUniverses,
   disabledAssets = {},
@@ -6234,13 +6235,16 @@ export default function HubScreen({
     if (!activeGameMode) return undefined;
     const onKeyDown = (event) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
+      // The duel owns its moveset pause. Escape still closes the session menu.
+      if (activeGameMode === 'fighter' && !pauseMenuOpen
+        && gameWorkspaceRef.current?.querySelector('.fighter-mode-active')) return;
       event.preventDefault();
       if (event.repeat) return;
       setPauseMenuOpen(open => !open);
     };
     window.addEventListener('keydown', onKeyDown, { passive: false });
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeGameMode]);
+  }, [activeGameMode, pauseMenuOpen]);
 
   // inert bloque aussi le clavier et le pointeur derriere la modale de pause.
   useEffect(() => {
@@ -6368,8 +6372,10 @@ export default function HubScreen({
   )).length;
   const playerHero = useMemo(() => createPlayerHero(playerProfile), [playerProfile]);
   const applySkin = useCallback((hero) => {
-    return applyActorAppearance(hero, heroSkins?.[hero.id], SKIN_CATALOG, { inventory });
-  }, [heroSkins, inventory]);
+    return applyPlayerAppearance(hero, heroSkins?.[hero.id], SKIN_CATALOG, {
+      inventory, paletteId: heroPalettes?.[hero.id], level: heroLevels?.[hero.id]
+    });
+  }, [heroSkins, heroPalettes, heroLevels, inventory]);
   const ALL_HEROES_DB = useMemo(() => [playerHero, ...BASE_HEROES_DB].map(applySkin), [applySkin, playerHero]);
   const HEROES_DB = useMemo(
     () => ALL_HEROES_DB.filter(hero => (
@@ -7528,6 +7534,15 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       : `Coordinates locked: stabilize ${missing} more breach${missing > 1 ? 'es' : ''} to open ${stage.universe}.`;
   };
 
+  const announceLevel = heroId => {
+    const next = (heroLevels[heroId] || 1) + 1;
+    const colour = SPRITE_PALETTES.find(p => p.level === next);
+    const message = lang === 'fr' ? 'Niveau ' + next + ' atteint.' : 'Level ' + next + ' reached.';
+    notifyNexus(colour ? message + (lang === 'fr'
+      ? ' Palette ' + colour.name.fr + ' débloquée dans le vestiaire.'
+      : ' ' + colour.name.en + ' palette unlocked in the wardrobe.') : message, 'success');
+  };
+
   const handleLevelUp = (heroId) => {
     const cost = getUpgradeCost(heroId);
     if (gold < cost) {
@@ -7540,7 +7555,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       ...prev,
       [heroId]: (prev[heroId] || 1) + 1
     }));
-    notifyNexus(lang === 'fr' ? 'Signature heroique renforcee dans le Nexus.' : 'Heroic signature reinforced in the Nexus.', 'success');
+    announceLevel(heroId);
     sound.playSfx('levelup');
   };
 
@@ -7556,7 +7571,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       ...prev,
       [heroId]: (prev[heroId] || 1) + 1
     }));
-    notifyNexus(lang === 'fr' ? 'Potion convertie: niveau de signature augmente.' : 'Potion converted: signature level increased.', 'success');
+    announceLevel(heroId);
     sound.playSfx('levelup');
   };
 
@@ -7813,19 +7828,31 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
   const selectedBreachLore = selectedPlaque.breachLore?.[lang] || (lang === 'fr'
     ? `${selectedHero.name} n a pas ete arrache a sa Trame par hasard. Sa signature a resiste a la Premiere Breche assez longtemps pour qu A.R.C.A. la classe comme operateur ${selectedHero.category}. Dans notre lore, "${selectedHero.special?.name || selectedPlaque.role.fr}" n est pas seulement une competence: c est la maniere dont ce heros impose les lois de son monde d origine dans une breche que le Sans-Auteur tente de rendre muette. ${breachRoleLore[selectedHero.category]?.fr || breachRoleLore.tactical.fr}${mediaPersonaLore}`
     : `${selectedHero.name} was not pulled from the origin Thread by chance. The signature resisted the First Breach long enough for A.R.C.A. to classify it as a ${selectedHero.category} operator. In our lore, "${selectedHero.special?.name || selectedPlaque.role.en}" is not just a skill: it is how this hero forces origin-world laws into a breach the Authorless wants to silence. ${breachRoleLore[selectedHero.category]?.en || breachRoleLore.tactical.en}${mediaPersonaLore}`);
-  const getAvailableSkinsForHero = (hero) => {
-    const ownedSkinIds = ['default', ...inventory.filter(itemId => SKIN_CATALOG[itemId])];
-    return ownedSkinIds
-      .map(itemId => SKIN_CATALOG[itemId])
-      .filter(Boolean)
-      .filter((skin, index, list) => list.findIndex(item => item.id === skin.id) === index)
-      .filter(skin => {
-        if (skin.id === 'default') return true;
-        if (skin.heroId) return skin.heroId === hero.id;
-        return true;
-      });
+  const selectedHeroSkins = useMemo(() => {
+    const choices = [SKIN_CATALOG.default];
+    for (const id of new Set(inventory)) {
+      if (id === 'default' || !Object.hasOwn(SKIN_CATALOG, id)) continue;
+      const skin = SKIN_CATALOG[id];
+      if ((!skin.heroId || skin.heroId === selectedHero.id)
+        && (!skin.universe || skin.universe === selectedHero.universe)) choices.push(skin);
+    }
+    return choices;
+  }, [inventory, selectedHero.id, selectedHero.universe]);
+  const oldAppearance = heroSkins?.[selectedHero.id];
+  const oldPalette = oldAppearance && oldAppearance !== 'default' && Object.hasOwn(SKIN_CATALOG, oldAppearance);
+  const clothingId = oldPalette ? null : oldAppearance;
+  const originalActor = selectedHero.id === playerHero.id ? playerHero : BASE_HEROES_DB.find(hero => hero.id === selectedHero.id);
+  const setDossierPalette = id => {
+    // Older saves used the costume slot for both kinds of appearance.
+    if (oldPalette) setHeroSkins(prev => ({ ...prev, [selectedHero.id]: null }));
+    setHeroPalettes(prev => ({ ...prev, [selectedHero.id]: id }));
   };
-  const selectedHeroSkins = getAvailableSkinsForHero(selectedHero);
+  const setDossierOutfit = id => {
+    if (oldPalette && selectedHero.spritePalette) {
+      setHeroPalettes(prev => ({ ...prev, [selectedHero.id]: selectedHero.spritePalette.id }));
+    }
+    setHeroSkins(prev => ({ ...prev, [selectedHero.id]: id }));
+  };
 
   const formatBoostText = (boost) => Object.keys(boost || {})
     .map(key => `+${boost[key]} ${key.toUpperCase()}`)
@@ -8004,7 +8031,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       const hero = ALL_HEROES_DB.find(item => item.id === arc.heroId);
       return hero && isUniverseVisible(hero.universe) && inventory.includes(arc.rewardItemId);
     }).length,
-    skins: Object.keys(heroSkins || {}).filter(heroId => heroSkins[heroId]).length
+    skins: [...new Set([...Object.keys(heroSkins || {}), ...Object.keys(heroPalettes || {})])]
+      .filter(id => heroSkins?.[id] || heroPalettes?.[id]).length
   };
 
   const getStageRequiredClears = (stage) => {
@@ -10914,6 +10942,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
             equippedEventItems={equippedEventItems}
             heroTalents={heroTalents}
             heroSkins={heroSkins}
+            heroPalettes={heroPalettes}
             inventory={inventory}
             completedStages={completedStages}
             portalCollection={portalCollection}
@@ -10933,6 +10962,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {activeTab === 'race' && (
           <Suspense fallback={<p role="status">{lang === 'fr' ? 'Chargement du mode...' : 'Loading mode...'}</p>}>
           <RaceMode
+            heroes={HEROES_DB}
             initialObjectiveId={journalGoal?.kind === 'kart' ? journalGoal.id : undefined}
             lang={lang}
             playerProfile={playerProfile}
@@ -11655,7 +11685,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                     border: `1px solid ${selectedHero.primaryColor}33`,
                     overflow: 'hidden'
                   }}>
-                    <canvas id="detailCanvas" key={selectedHero.id + '-' + (heroSkins?.[selectedHero.id] || 'default')} width="300" height="250" style={{ width: '100%', maxWidth: '340px', height: '250px' }} ref={(el) => {
+                    <canvas id="detailCanvas" key={selectedHero.id + '-' + (clothingId || 'default') + '-' + (selectedHero.spritePalette?.id || '')} width="300" height="250" style={{ width: '100%', maxWidth: '340px', height: '250px' }} ref={(el) => {
                       if (!el) return;
                       const ctx = el.getContext('2d');
                       ctx.clearRect(0, 0, 300, 250);
@@ -11778,12 +11808,13 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
                 <details className="hub-dossier-section" ref={wardrobeSection} data-hero={selectedHero.id}><summary>{lang === 'fr' ? 'APPARENCES & GARDE-ROBE' : 'APPEARANCES & WARDROBE'}</summary>
                 <PaletteWardrobe
-                  actor={selectedHero.id === playerHero.id ? playerHero : BASE_HEROES_DB.find(hero => hero.id === selectedHero.id)}
-                  palettes={selectedHeroSkins} selectedId={heroSkins?.[selectedHero.id]} lang={lang}
-                  onSelect={id => setHeroSkins(prev => ({ ...prev, [selectedHero.id]: id }))} />
+                  key={selectedHero.id + '/' + (clothingId || '')}
+                  actor={applyActorAppearance(originalActor, clothingId, SKIN_CATALOG, { inventory })}
+                  level={heroLevels[selectedHero.id] || 1} palettes={selectedHeroSkins}
+                  selectedId={selectedHero.spritePalette?.id} lang={lang} onSelect={setDossierPalette} />
 
-                <CharacterWardrobe actor={selectedHero} lang={lang} inventory={inventory} selectedId={heroSkins?.[selectedHero.id]}
-                  onSelect={appearanceId => setHeroSkins(prev => ({...prev, [selectedHero.id]: appearanceId}))} />
+                <CharacterWardrobe actor={selectedHero} lang={lang} inventory={inventory} selectedId={clothingId}
+                  onSelect={setDossierOutfit} />
 
                 </details>
 

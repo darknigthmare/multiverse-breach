@@ -301,3 +301,26 @@ test('CPU can choose the appropriate arc, avoids a covered landing and leaves tr
     }
   }
 });
+
+test('move sheets reflect the actual active and reserve kits without executing them', () => {
+  const { engine, actor } = fixture();
+  const before = engine.getSnapshot();
+  const roster = engine.getMoveList('player');
+  assert.deepEqual(engine.getSnapshot(), before);
+  assert.equal(roster.length, 2);
+  assert.equal(roster[0].active, true);
+  assert.equal(roster[1].active, false);
+  assert.notEqual(roster[0].moves.find(move => move.type === 'special').name,
+    roster[1].moves.find(move => move.type === 'special').name);
+  actor.meter = 100;
+  const technique = roster[0].moves.find(move => move.type === 'special');
+  assert.ok(engine.triggerPlayerAction('special'));
+  assert.equal(technique.name, actor.action.identity.name);
+  assert.equal(technique.cost, 100 - actor.meter);
+  assert.equal(technique.cooldown, actor.action.cooldown);
+  engine.setPaused(true);
+  const paused = engine.getSnapshot();
+  assert.equal(engine.getMoveList('player')[0].moves.find(move => move.type === 'special').remaining, actor.action.cooldown);
+  assert.deepEqual(engine.getSnapshot(), paused);
+  assert.equal(engine.getMoveList('cpu')[0].id, engine.getActive('cpu').id);
+});

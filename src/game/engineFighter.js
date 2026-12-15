@@ -147,6 +147,10 @@ const BASIC_STRIKES = {
   heavy: { duration: 0.5, hitAt: 0.23, base: 17, range: 96, guardDamage: 19, knockback: 205 }
 };
 
+const specialStrike = fighter => ({
+  duration: 0.64, hitAt: 0.28, base: 23, range: fighter.ranged ? 430 : 132, guardDamage: 24, knockback: 245, meterCost: 30
+});
+
 const createFighter = (hero, side, index, width, groundY, remainingShot) => {
   const stats = hero.stats || { hp: 120, atk: 12, def: 8, spd: 6 };
   const maxHp = Math.round(clamp(150 + stats.hp * 0.8, 220, 430));
@@ -694,6 +698,51 @@ export class EngineFighter {
     return !getFighterHealingDefinition(fighter) || this.fighterHealing.available(fighter);
   }
 
+  // Called only on opening the pause menu. Reading a kit must never arm an
+  // attack, allocate a signature contact plan or spend a limited resource.
+  getMoveList(side) {
+    const team = this.getTeam(side);
+    return team.fighters.map((fighter, index) => {
+      const moves = ['light', 'heavy', 'special'].map(type => {
+        const fallback = type === 'special' ? specialStrike(fighter) : BASIC_STRIKES[type];
+        const spec = this.getAuthoredActionSpec(fighter, type, fallback) || fallback;
+        const { identity } = spec;
+        return {
+          type, name: identity?.name, effect: spec.effect || 'damage',
+          delivery: spec.delivery || (type === 'special' && fighter.ranged ? 'projectile' : 'melee'),
+          cost: spec.nexusTechnique ? fighterTechniqueCost(fighter) : (spec.meterCost || 0),
+          cooldown: spec.cooldown, remaining: fighter.abilityCooldowns[spec.cooldownSlot],
+          range: spec.range, hitAt: spec.hitAt, stock: spec.reservedShot ? fighter.sourceAmmoRemaining : undefined
+        };
+      });
+      const defense = resolveCombatAbility(fighter, 'defense');
+      const authored = defense?.provenance.identityAuthored;
+      if (authored && !(defense.effect === 'guard' && defense.targetSide === 'self')) {
+        if (defense.effect !== 'damage') {
+          const spec = this.getAuthoredActionSpec(fighter, 'defense');
+          moves.push({ type: 'defense', name: defense.name, effect: defense.effect,
+            cooldown: spec?.cooldown, remaining: fighter.abilityCooldowns.defense });
+        }
+      } else {
+        const custom = authored || (fighter.nexusDuel && defense && Number.isFinite(fighter.defense?.reduce));
+        moves.push({ type: 'defense', name: custom ? defense.name : null, effect: 'guard',
+          reduction: custom ? clamp(defense.guardReduce, 0, .95) : .8 });
+      }
+      const personal = this.getPersonalSuperSpec(fighter);
+      if (personal && !isMediGunProfileWave17(personal.identity)) {
+        const contact = getFighterMeleeDefinition(fighter);
+        const healing = getFighterHealingDefinition(fighter);
+        const medic = getStockMedicDefinition(fighter, 'Fighter');
+        moves.push({ type: 'super', name: contact ? fighter.special.name : personal.identity.name,
+          effect: healing ? 'heal' : medic ? 'guard' : personal.effect,
+          delivery: contact?.delivery || personal.delivery, cost: 100,
+          range: healing || medic ? null : contact?.range ?? personal.range });
+      }
+      return { id: fighter.id, name: fighter.name, universe: fighter.universe, active: index === team.activeIndex,
+        ko: !live(fighter), moves };
+    });
+  }
+
   tryAction(side, type) {
     side = resolveSide(side);
     if (!side) return false;
@@ -710,7 +759,7 @@ export class EngineFighter {
     const specs = {
       light: { ...BASIC_STRIKES.light },
       heavy: { ...BASIC_STRIKES.heavy },
-      special: { duration: 0.64, hitAt: 0.28, base: 23, range: fighter.ranged ? 430 : 132, guardDamage: 24, knockback: 245, meterCost: 30 },
+      special: specialStrike(fighter),
       super: this.getPersonalSuperSpec(fighter)
     };
     // Legacy adapters retain the upstream Fighter startup and recovery. Their
@@ -2276,8 +2325,8 @@ export class EngineFighter {
     return clamp(presentation.duration - presentation.remaining, 0, duration);
   }
 
-  draw(ctx, animTime, { reducedMotion = false, canvasCaptions = true, externalHud = false } = {}) {
-    this.drawArena(ctx, animTime);
+  draw(ctx, animTime, { reducedMotion = false, canvasCaptions = true, externalHud = false, camera } = {}) {
+    this.drawArena(ctx, animTime, camera?.floor);
     if (this.getCurrentPresentation()) {
       this.drawHud(ctx);
       this.drawCharacterPresentation(ctx, animTime, { reducedMotion, canvasCaptions });
@@ -2313,7 +2362,8 @@ export class EngineFighter {
       ctx.save();
       ctx.globalAlpha = clamp(this.fieldSuperFlash * 0.38, 0, 0.42);
       ctx.fillStyle = this.fieldSuperFlashColor;
-      ctx.fillRect(0, 0, this.width, this.height);
+      if (camera) ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillRect(0, 0, camera?.width ?? this.width, camera?.height ?? this.height);
       ctx.restore();
     }
     if (this.assistEvent) this.drawAssistEffect(ctx);
@@ -2322,7 +2372,7 @@ export class EngineFighter {
       for (const actor of [player, cpu]) if (actor?.guarding) drawFighterShield(ctx, actor);
     } else this.drawHud(ctx);
     if (this.introPoseTimer > 0) this.drawIntroPoses(ctx);
-    if (this.announcementTimer > 0) this.drawAnnouncement(ctx);
+    if (this.announcementTimer > 0) this.drawAnnouncement(ctx, camera);
     if (this.victoryPoseEvent && this.presentation?.phase === 'victory') this.drawVictoryPose(ctx);
     ['player', 'cpu'].forEach(side => {
       const fighter = this.getActive(side);
@@ -2994,66 +3044,69 @@ export class EngineFighter {
     ctx.restore();
   }
 
-  drawArena(ctx, animTime) {
+  drawArena(ctx, animTime, bounds) {
+    const { left = 0, right = this.width, bottom = this.height } = bounds || {};
+    const center = this.width / 2;
+    const start = Math.floor(left / 88) * 88;
     ctx.save();
     const material = this.levelProfile?.material;
     const edge = material?.edge || '#39c5bb';
     const detail = material?.detail || '#8dffea';
     const shadow = material?.shadow || '#020207';
     const floorY = this.groundY + 12;
-    const floor = ctx.createLinearGradient(0, floorY, 0, this.height);
+    const floor = ctx.createLinearGradient(0, floorY, 0, bottom);
     floor.addColorStop(0, rgba(edge, 0.42));
     floor.addColorStop(0.08, material ? rgba(material.base, 0.9) : 'rgba(10, 12, 20, 0.88)');
     floor.addColorStop(1, rgba(shadow, 0.98));
     ctx.fillStyle = floor;
-    ctx.fillRect(0, floorY, this.width, this.height - floorY);
-    drawRecentUniverseTextureCover(ctx, this.universe, 'Combat', 0, floorY, this.width, this.height - floorY, 0.82);
+    ctx.fillRect(left, floorY, right - left, bottom - floorY);
+    drawRecentUniverseTextureCover(ctx, this.universe, 'Combat', left, floorY, right - left, bottom - floorY, 0.82);
     ctx.strokeStyle = rgba(edge, 0.66);
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, floorY);
-    ctx.lineTo(this.width, floorY);
+    ctx.moveTo(left, floorY);
+    ctx.lineTo(right, floorY);
     ctx.stroke();
     ctx.strokeStyle = rgba(detail, 0.13);
     ctx.lineWidth = 1;
-    for (let x = -120; x < this.width + 120; x += 80) {
+    for (let x = Math.floor(left / 80) * 80 - 120; x < right + 120; x += 80) {
       ctx.beginPath();
-      ctx.moveTo(this.width / 2 + (x - this.width / 2) * 0.38, floorY);
-      ctx.lineTo(x, this.height);
+      ctx.moveTo(center + (x - center) * 0.38, floorY);
+      ctx.lineTo(x, bottom);
       ctx.stroke();
     }
-    for (let y = floorY + 32; y < this.height; y += 30) {
+    for (let y = floorY + 32; y < bottom; y += 30) {
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.width, y);
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
       ctx.stroke();
     }
     if (material) {
       ctx.fillStyle = rgba(material.mid, 0.22);
       ctx.strokeStyle = rgba(material.detail, 0.2);
       if (['wood', 'miniature'].includes(material.pattern)) {
-        for (let y = floorY + 16; y < this.height; y += 24) ctx.fillRect(0, y, this.width, 3);
+        for (let y = floorY + 16; y < bottom; y += 24) ctx.fillRect(left, y, right - left, 3);
       } else if (['organic', 'roots', 'infernal'].includes(material.pattern)) {
-        for (let x = 16; x < this.width; x += 88) {
+        for (let x = start + 16; x < right; x += 88) {
           ctx.beginPath();
-          ctx.moveTo(x, this.height);
+          ctx.moveTo(x, bottom);
           ctx.quadraticCurveTo(x + 28, floorY + 32, x + 62, floorY);
           ctx.stroke();
         }
       } else if (['stone', 'alchemy', 'dungeon', 'moss', 'wetStone', 'ninja'].includes(material.pattern)) {
-        for (let y = floorY + 18; y < this.height; y += 28) {
+        for (let y = floorY + 18; y < bottom; y += 28) {
           const offset = Math.round((y / 28) % 2) * 22;
-          for (let x = -offset; x < this.width; x += 44) ctx.strokeRect(x, y, 38, 16);
+          for (let x = start - offset; x < right; x += 44) ctx.strokeRect(x, y, 38, 16);
         }
       } else {
-        for (let x = 24; x < this.width; x += 72) {
+        for (let x = Math.floor(left / 72) * 72 + 24; x < right; x += 72) {
           ctx.fillRect(x, floorY + 18 + (x % 3) * 11, 18, 3);
         }
       }
     }
     const pulse = 0.45 + Math.sin(animTime * 0.04) * 0.18;
     ctx.fillStyle = rgba(material?.danger || '#ff4500', pulse * 0.12);
-    ctx.fillRect(this.width / 2 - 2, 122, 4, floorY - 122);
+    ctx.fillRect(center - 2, 122, 4, floorY - 122);
     ctx.restore();
   }
 
@@ -3220,7 +3273,9 @@ export class EngineFighter {
     });
   }
 
-  drawAnnouncement(ctx) {
+  drawAnnouncement(ctx, camera) {
+    const center = camera?.focus ?? this.width / 2;
+    const width = camera ? Math.min(this.width, camera.width / camera.scale) : this.width;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -3228,7 +3283,7 @@ export class EngineFighter {
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = '#ff4500';
     ctx.shadowBlur = 18;
-    ctx.fillText(this.countdown > 0 ? String(Math.ceil(this.countdown)) : this.announcement, this.width / 2, this.height * 0.38, this.width * 0.92);
+    ctx.fillText(this.countdown > 0 ? String(Math.ceil(this.countdown)) : this.announcement, center, this.height * 0.38, width * 0.92);
     ctx.restore();
   }
 }

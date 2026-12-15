@@ -2,7 +2,6 @@
 import argparse
 import json
 import os
-import re
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
 from playwright.sync_api import sync_playwright, expect
@@ -38,7 +37,7 @@ with sync_playwright() as pw:
                 initial = page.evaluate('side => window.__fighterMelee.prepare(side, true)', side)
                 assert initial['id'] == actor
                 key = 'R' if side == 'player' else 'O'
-                button = page.locator('.fighter-touch-controls button').filter(has_text=re.compile('^' + key + '$'))
+                button = page.locator(f'.fighter-touch-controls [data-seat="{side}"] button[data-action="super"]')
                 result['step'] = 'out-of-range-refusal'
                 page.locator('#qa-pause').click()
                 page.wait_for_function('!window.__fighterMelee.engine.paused')

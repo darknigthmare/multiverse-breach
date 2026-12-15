@@ -28,7 +28,7 @@ export function sanitizeSaveCore(save, { defaults = {}, knownHeroIds = [], playe
   result.inventory = stringIds(save.inventory ?? defaults.inventory);
   result.heroLevels = safeRecord(save.heroLevels, value => Math.max(1, safeSaveInteger(value, 1)));
   result.heroLevels[playerHeroId] = result.heroLevels[playerHeroId] || 1;
-  for (const key of ['heroTalents', 'heroSkins', 'equippedGear', 'equippedEventItems']) {
+  for (const key of ['heroTalents', 'heroSkins', 'heroPalettes', 'equippedGear', 'equippedEventItems']) {
     result[key] = safeRecord(save[key], value => typeof value === 'string' ? value : null);
   }
   result.playerProfile = { ...record(save.playerProfile), name: String(save.playerProfile?.name || defaults.playerProfile?.name || 'Ancre').trim().slice(0, 80) || 'Ancre' };

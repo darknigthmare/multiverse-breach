@@ -1,8 +1,9 @@
+import { paletteSpriteImage } from './spritePalette.js';
 import { formatRaceObjective, raceObjectiveLabel } from './scenePresentation.js';
 import { getKartForHero, getKartDriverFrame } from './kart/kartRoster.js';
 import { applyKartLivery, getKartRelativeDirection, recolorKartAtlas } from './kart/kartLivery.js';
 import { getKartDriverBustBounds, getKartDriver2DPlacement } from './kart/kartDriver2D.js';
-import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTracks.js';
+import { getKartUniverseTracks, getKartTrackEnvironment, kartRoadWidth } from './kart/kartTracks.js';
 import { RALLY_TERRAIN, createKartRally, crossRallyFork, rallyBonusLane, rallyLift, rallySurface } from './kart/kartRally.js';
 import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
 import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign, routeLinkTarget, routeLights } from './kart/kartRoute.js';
@@ -175,7 +176,7 @@ export const KART_TRACK_LAYOUTS = {
     objective: { type: 'podium', targetRank: 3 },
     start: { x: 480, y: 474, angle: -Math.PI / 2 },
     laps: 3,
-    roadWidth: 118,
+    ...kartRoadWidth(118),
     offroadDrag: 0.91,
     checkpoints: [
       { x: 480, y: 466, r: 90 },
@@ -207,7 +208,7 @@ export const KART_TRACK_LAYOUTS = {
       { x: 254, y: 244, respawn: 0 },
       { x: 480, y: 122, respawn: 0 },
       { x: 704, y: 246, respawn: 0 },
-      { x: 526, y: 438, respawn: 0 }
+      { x: 600, y: 438, respawn: 0 }
     ],
     hazards: [
       { x: 480, y: 300, r: 46, phase: 0 },
@@ -225,7 +226,7 @@ export const KART_TRACK_LAYOUTS = {
     objective: { type: 'beatRival', rivalId: 'loom', rivalName: 'Loom-07' },
     start: { x: 480, y: 474, angle: -Math.PI / 2 },
     laps: 3,
-    roadWidth: 104,
+    ...kartRoadWidth(104),
     offroadDrag: 0.88,
     checkpoints: [
       { x: 480, y: 458, r: 78 },
@@ -291,7 +292,7 @@ export const KART_TRACK_LAYOUTS = {
     },
     start: { x: 440, y: 488, angle: -Math.PI / 2 },
     laps: 4,
-    roadWidth: 96,
+    ...kartRoadWidth(96),
     offroadDrag: 0.86,
     checkpoints: [
       { x: 440, y: 468, r: 72 },
@@ -349,7 +350,7 @@ export const KART_TRACK_LAYOUTS = {
     routeApproaches: [null, { segment: 8, along: 78 }],
     start: { x: 520, y: 486, angle: -Math.PI / 2 },
     laps: 3,
-    roadWidth: 126,
+    ...kartRoadWidth(126),
     offroadDrag: 0.83,
     surfaceZones: [
       { type: 'ice', x: 236, y: 236, r: 92 },
@@ -399,7 +400,8 @@ export const KART_TRACK_LAYOUTS = {
     family: 'nexus',
     difficulty: 3,
     tags: ['hairpin', 'hazard', 'technical'],
-    routeApproaches: [{ segment: 2, along: 125 }, { segment: 10, along: 149 }],
+    // Give the outer lane room to recover after the double hairpin.
+    routeApproaches: [{ segment: 2, along: 125 }, { segment: 11, along: 46 }],
     objective: {
       type: 'closePortals',
       required: 2,
@@ -410,7 +412,7 @@ export const KART_TRACK_LAYOUTS = {
     },
     start: { x: 456, y: 492, angle: -Math.PI / 2 },
     laps: 3,
-    roadWidth: 92,
+    ...kartRoadWidth(92),
     offroadDrag: 0.84,
     checkpoints: [
       { x: 456, y: 468, r: 70 },
@@ -470,7 +472,7 @@ export const KART_TRACK_LAYOUTS = {
     objective: { type: 'timeLimit', seconds: 78 },
     start: { x: 480, y: 482, angle: -Math.PI / 2 },
     laps: 2,
-    roadWidth: 140,
+    ...kartRoadWidth(140),
     offroadDrag: 0.87,
     checkpoints: [
       { x: 480, y: 462, r: 94 },
@@ -599,6 +601,11 @@ export class EngineRace {
       } : null
     };
     const normalized = this.normalizeTrackObjects(track);
+    // The six legacy Nexus routes extend into the default top/bottom
+    // run-off. Let a kart reach either painted edge before the world clamp.
+    const ys = track.waypoints.map(point => point.y);
+    normalized.top = Math.min(34, Math.min(...ys) - track.roadWidth / 2);
+    normalized.bottom = Math.max(this.height - 34, Math.max(...ys) + track.roadWidth / 2);
     normalized.routeChoices = buildRouteChoices(normalized, closestPointOnPath);
     for (const pad of normalized.routeChoices) pad.lights = routeLights(pad);
     normalized.turns = buildRouteTurns(normalized);
@@ -707,10 +714,23 @@ export class EngineRace {
       this.trial = new KartTimeTrial(this.track, this.player, this.referenceLap);
       return;
     }
+    // Place the pursuing pair and the last row on the approach to the line.
+    // Screen-space offsets used to spawn a rival on the grass at every start.
+    const line = this.track.waypoints[0], back = this.track.waypoints.at(-1);
+    const heading = Math.atan2(line.y - back.y, line.x - back.x);
+    const gridSlot = (behind, side) => {
+      const along = Math.min(behind, distance(line, back) - 7);
+      const lateral = side * Math.min(32, this.track.roadWidth * 0.26);
+      return {
+        x: line.x - Math.cos(heading) * along - Math.sin(heading) * lateral,
+        y: line.y - Math.sin(heading) * along + Math.cos(heading) * lateral,
+        angle: heading
+      };
+    };
     this.opponents = [
-      this.createKart({ id: 'bastion', name: 'Bastion Korr', color: '#ffb15c', kartSpec: getKartForHero('arca_bastion'), x: start.x - 40, y: start.y + 28, angle: startAngle, ai: true, laneOffset: -26, maxSpeed: 244 }),
-      this.createKart({ id: 'loom', name: 'Loom Ivara', color: '#d9b6ff', kartSpec: getKartForHero('arca_loom'), x: start.x + 42, y: start.y + 30, angle: startAngle, ai: true, laneOffset: 22, maxSpeed: 252 }),
-      this.createKart({ id: 'sable', name: 'Sable Orison', color: '#e74c3c', kartSpec: getKartForHero('arca_sable'), x: start.x, y: start.y + 58, angle: startAngle, ai: true, laneOffset: 8, maxSpeed: 238 })
+      this.createKart({ id: 'bastion', name: 'Bastion Korr', color: '#ffb15c', kartSpec: getKartForHero('arca_bastion'), ...gridSlot(40, -1), ai: true, laneOffset: -26, maxSpeed: 244 }),
+      this.createKart({ id: 'loom', name: 'Loom Ivara', color: '#d9b6ff', kartSpec: getKartForHero('arca_loom'), ...gridSlot(40, 1), ai: true, laneOffset: 22, maxSpeed: 252 }),
+      this.createKart({ id: 'sable', name: 'Sable Orison', color: '#e74c3c', kartSpec: getKartForHero('arca_sable'), ...gridSlot(80, 0), ai: true, laneOffset: 8, maxSpeed: 238 })
     ];
   }
 
@@ -1138,7 +1158,10 @@ export class EngineRace {
   updateAiKart(kart, dt) {
     if (kart.finished) return this.updateKart(kart, dt);
     const road = this.getKartRoadAnchor(kart);
-    const lookAhead = 78 + clamp(Math.abs(kart.speed), 0, 260) * 0.42;
+    // A long racing line across the eight targets the wrong branch of the
+    // crossover. Keep the next target inside its shorter connected approach.
+    const speed = clamp(Math.abs(kart.speed), 0, 260);
+    const lookAhead = this.track.tags.includes('crossing') ? 60 + speed * 0.22 : 78 + speed * 0.42;
     const target = this.getTrackPointAhead(road, lookAhead) || this.track.waypoints[kart.waypoint];
     const nextTarget = this.getTrackPointAhead(road, lookAhead + 42) || target;
     const laneAngle = Math.atan2(nextTarget.y - target.y, nextTarget.x - target.x) + Math.PI / 2;
@@ -1191,7 +1214,7 @@ export class EngineRace {
 
   applyTrackBounds(kart, dt = 1 / 60) {
     kart.x = clamp(kart.x, 34, this.width - 34);
-    kart.y = clamp(kart.y, 34, this.height - 34);
+    kart.y = clamp(kart.y, this.track.top, this.track.bottom);
     const road = this.getKartRoadAnchor(kart);
     if (road.factor < 0.28) {
       const pull = clamp((0.32 - road.factor) * dt * 4.8, 0.018, 0.12);
@@ -1531,7 +1554,7 @@ export class EngineRace {
       const dy = kart.y - this.player.y;
       const forward = Math.cos(this.player.angle) * dx + Math.sin(this.player.angle) * dy;
       const lateral = Math.abs(-Math.sin(this.player.angle) * dx + Math.cos(this.player.angle) * dy);
-      return forward > 32 && forward < 150 && lateral < 38 && Math.abs(angleDelta(this.player.angle, kart.angle)) < 0.62;
+      return forward > 32 && forward < 150 && lateral < 48 && Math.abs(angleDelta(this.player.angle, kart.angle)) < 0.62;
     });
     // Keep the passive tow independent. A spin can cancel a manual burst
     // but must not alter the simulated line for a player who never taps.
@@ -2189,7 +2212,7 @@ export class EngineRace {
       // Keep scenery outside its visible verge without moving simulation data.
       const side = point.lateral >= 0 ? 1 : -1;
       const center = this.width / 2 + this.getRoadCurveOffset(point.t);
-      const verge = center + side * (lerp(42, 470, point.t ** 1.08) + width * .42 + 8);
+      const verge = center + side * (this.getRearRoadHalfWidth(point.t) + width * .42 + 8);
       const x = side < 0 ? Math.min(point.x, verge) : Math.max(point.x, verge);
       if (x + width < 0 || x - width > this.width) return [];
       return [{ landmark, projection: { ...point, x, width, height, alpha: lerp(.64, 1, point.t) } }];
@@ -2593,6 +2616,14 @@ export class EngineRace {
     ctx.restore();
   }
 
+  // Use one projection for paint, lane signs, roadside props and the kart.
+  // A wider camera on the broad Nexus tracks keeps both fork signs visible.
+  // Its framing stays fixed when the shoulders are extended.
+  getRearRoadHalfWidth(t) {
+    const framing = lerp(96, this.track.previousRoadWidth ?? 96, .8);
+    return lerp(42, 470, t ** 1.08) * this.track.roadWidth / framing;
+  }
+
   drawFallbackRearRoad(ctx) {
     const environment = this.track.environment ? getKartTrackEnvironment(this.track) : null;
     const horizon = this.getRaceCameraHorizon();
@@ -2604,8 +2635,8 @@ export class EngineRace {
       const t1 = i / segments;
       const y0 = lerp(horizon, roadBottom, t0 ** 1.65);
       const y1 = lerp(horizon, roadBottom, t1 ** 1.65);
-      const w0 = lerp(42, 470, t0 ** 1.08);
-      const w1 = lerp(42, 470, t1 ** 1.08);
+      const w0 = this.getRearRoadHalfWidth(t0);
+      const w1 = this.getRearRoadHalfWidth(t1);
       const c0 = centerX + this.getRoadCurveOffset(t0);
       const c1 = centerX + this.getRoadCurveOffset(t1);
       if (environment) {
@@ -2637,7 +2668,7 @@ export class EngineRace {
       for (let i = 0; i <= segments; i += 1) {
         const t = i / segments;
         const y = lerp(horizon, roadBottom, t ** 1.65);
-        const w = lerp(42, 470, t ** 1.08);
+        const w = this.getRearRoadHalfWidth(t);
         const c = centerX + this.getRoadCurveOffset(t);
         if (i === 0) ctx.moveTo(c + side * w, y);
         else ctx.lineTo(c + side * w, y);
@@ -2686,7 +2717,7 @@ export class EngineRace {
     if (t < 0 || t > 1.15) return null;
     // A sign follows the scanline at its foot. Scale its face uniformly,
     // otherwise the wide road projection stretches the arrows sideways.
-    const lateral = 2 * (signCenter ?? across) * lerp(42, 470, t ** 1.08);
+    const lateral = 2 * (signCenter ?? across) * this.getRearRoadHalfWidth(t);
     const face = signCenter == null ? 0 : (across - signCenter) * this.track.roadWidth * 3 * t;
     return {
       x: this.width / 2 + this.getRoadCurveOffset(t) + lateral + face,
@@ -2695,6 +2726,24 @@ export class EngineRace {
   }
 
   drawProjectedRaceObjects(ctx, guide) {
+    for (const turn of this.track.turns) {
+      const gap = ((turn.progress - this.player.routeProgress + 1.5) % 1 - .5) * this.track.pathMetrics.totalLength;
+      if (gap < -210 || gap > 510) continue;
+      const inside = turn.inner / this.track.roadWidth, outside = turn.outer / this.track.roadWidth;
+      for (const { start, end, color } of turn.kerbs) {
+        const a = this.projectRallyRoad(gap + start, inside), b = this.projectRallyRoad(gap + end, inside);
+        const c = this.projectRallyRoad(gap + end, outside), d = this.projectRallyRoad(gap + start, outside);
+        if (!a || !b || !c || !d) continue;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(c.x, c.y);
+        ctx.lineTo(d.x, d.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
     for (const fork of this.rally?.forks || []) {
       const gap = (fork.progress - this.player.routeProgress) * this.track.pathMetrics.totalLength;
       if (gap < -fork.span - 160 || gap > 430 + fork.span) continue;
@@ -3132,7 +3181,7 @@ export class EngineRace {
   getCharacterDriverBust(spec, source, driver, ownerDocument = globalThis.document) {
     const frame = getKartDriverFrame(spec, source);
     if (!frame) return null;
-    const key = `${spec.heroId}|${source}|${JSON.stringify(frame)}`;
+    const key = `${spec.spritePalette?.id || ''}|${spec.heroId}|${source}|${JSON.stringify(frame)}`;
     if (this.driverBusts.has(key)) return this.driverBusts.get(key);
     const makeCanvas = (width, height) => {
       const canvas = ownerDocument?.createElement('canvas')
@@ -3150,7 +3199,7 @@ export class EngineRace {
       const cell = makeCanvas(Math.max(1, Math.round(sw * ratio)), Math.max(1, Math.round(sh * ratio)));
       const context = cell?.getContext('2d', { willReadFrequently: true });
       if (!context) return null;
-      context.drawImage(driver, frame.col * fw + (trim.left || 0), frame.row * fh + (trim.top || 0), sw, sh, 0, 0, cell.width, cell.height);
+      context.drawImage(paletteSpriteImage(driver, spec), frame.col * fw + (trim.left || 0), frame.row * fh + (trim.top || 0), sw, sh, 0, 0, cell.width, cell.height);
       const bounds = getKartDriverBustBounds(context.getImageData(0, 0, cell.width, cell.height).data,
         cell.width, cell.height, frame.upperBodyRatio);
       if (!bounds) { this.driverBusts.set(key, null); return null; }

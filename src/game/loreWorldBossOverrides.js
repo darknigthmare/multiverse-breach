@@ -404,6 +404,7 @@ const normalizePolicy = (entry) => {
       fr: entry.finale.fr ?? defaultFinale.fr,
       en: entry.finale.en ?? defaultFinale.en,
     }),
+    ...(entry.finale.nonCombatTrial ? { nonCombatTrial: entry.finale.nonCombatTrial } : {}),
     reason: Object.freeze({ fr: entry.reasonFr, en: entry.reasonEn }),
     referenceUrls: Object.freeze([...entry.referenceUrls]),
     visualAnchor: entry.visualAnchor,

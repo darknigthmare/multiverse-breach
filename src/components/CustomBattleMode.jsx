@@ -290,6 +290,7 @@ export default function CustomBattleMode({
   equippedEventItems = {},
   heroTalents = {},
   heroSkins = {},
+  heroPalettes,
   inventory,
   completedStages = [],
   portalCollection = {},
@@ -552,6 +553,7 @@ export default function CustomBattleMode({
         equippedEventItems={equippedEventItems}
         heroTalents={heroTalents}
         heroSkins={heroSkins}
+        heroPalettes={heroPalettes}
         inventory={inventory}
         completedStages={completedStages}
         hiddenUniverses={hiddenUniverses}

@@ -13,7 +13,7 @@ def probe(browser, args, track, w, h, lang, mode):
                in ('localhost', '127.0.0.1') else route.abort())
     name = f'{track}-{mode}-{w}'
     try:
-        page.goto(args.base + '/scripts/fixtures/race-lifecycle.html?lang=' + lang, wait_until='domcontentloaded')
+        page.goto(args.base + '/scripts/fixtures/race-lifecycle.html?lang=' + lang + ('&palette' if w >= 1000 else ''), wait_until='domcontentloaded')
         page.locator('input[value=rally]').check()
         if mode == '2d':
             page.get_by_role('radio', name='2D · sprites', exact=True).check()
@@ -48,6 +48,24 @@ def probe(browser, args, track, w, h, lang, mode):
         if mode == '3d':
             page.wait_for_function('e.renderer3D?.getTelemetry().drivers.every(d => d.status === "ready")')
             assert page.evaluate('e.renderer3D.gl.getError()') == 0
+        if w >= 1000:
+            page.wait_for_function('''() => {
+              const spec = e.player.kartSpec;
+              if (!spec.spritePalette) return false;
+              const original = {...spec, spritePalette: null};
+              const records = e.renderer3D?.driverTextures || e.driverBusts;
+              const picked = [...records].find(([key, value]) =>
+                key.startsWith(spec.spritePalette.id) && value)?.[1];
+              if (!picked) return false;
+              const a = picked.bitmap || picked.image;
+              const b = e.renderer3D ? e.renderer3D._driver(original).bitmap
+                : e.getCharacterDriverBust(original, picked.source, e.driverImages.get(picked.source))?.image;
+              if (!b || a.width !== b.width || a.height !== b.height) return false;
+              const rgba = canvas => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+              const first = rgba(a), second = rgba(b);
+              return first.every((v, i) => i % 4 !== 3 || v === second[i])
+                && first.some((v, i) => v !== second[i]);
+            }''')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.wait_for_timeout(220)
         page.screenshot(path=args.evidence / (name + '.jpg'), quality=93)

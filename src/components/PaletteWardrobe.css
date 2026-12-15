@@ -1,44 +1,57 @@
 .palette-wardrobe {
   margin-top: 12px;
-  padding: 12px;
-  border: 1px solid #304857;
-  border-radius: 6px;
-  background: #0b1822;
+  padding: clamp(10px,2vw,18px);
+  border: 1px solid #345162;
+  border-radius: 8px;
+  background: #091622;
   color: #f2f7fa;
 }
-.palette-wardrobe h4 { margin: 0; font-size: 1rem; }
+.palette-wardrobe header, .palette-wardrobe__apply {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; color: #a4eff1;
+}
+.palette-wardrobe h4, .palette-wardrobe h5 { margin: 0; color: #effbff; font-size: 1rem; }
+.palette-wardrobe h5 { margin: 18px 0 8px; font-size: .92rem; }
 .palette-wardrobe p { margin: 6px 0 12px; color: #c1d2df; font-size: .875rem; line-height: 1.45; }
+.palette-wardrobe__stage {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid #28465c; border-radius: 6px; overflow: hidden;
+}
+.palette-wardrobe figure {
+  margin: 0; display: grid; grid-template-rows: auto 1fr;
+  background: linear-gradient(90deg, #13273455 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(#13273455 1px, transparent 1px) center / 24px 24px,
+    radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--palette-light) 23%, #142238), #050d19 78%);
+}
+.palette-wardrobe figure + figure { border-left: 1px solid #365364; }
+.palette-wardrobe figcaption {
+  font-size: .91rem; text-align: center; overflow-wrap: anywhere;
+  padding: 8px; background: #040e19; border-top: 2px solid var(--palette-light);
+}
+.palette-wardrobe canvas { width: min(176px, 100%); margin: auto; height: auto; image-rendering: pixelated; }
+.palette-wardrobe__apply { margin: 10px 0; font-size: .86rem; }
+.palette-wardrobe button {
+  min-height: 44px; border: 1px solid #486779; border-radius: 5px;
+  color: inherit; font: inherit; background: #112232; cursor: pointer;
+}
+.palette-wardrobe__apply button { padding: 8px 20px; font-weight: bold; color: #041625; background: #83f7e6; }
+.palette-wardrobe__apply button:disabled { background: #192d3d; color: #acbfcb; cursor: default; }
 .palette-wardrobe__choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
-  gap: 10px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr)); gap: 6px;
 }
 .palette-wardrobe__choices button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid #546877;
-  border-radius: 5px;
-  color: #f2f7fa;
-  font: inherit;
-  font-size: .8125rem;
-  background: radial-gradient(ellipse at 50% 35%, #233844, #09131c 75%);
-  cursor: pointer;
-  overflow-wrap: anywhere;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 7px; min-width: 0; font-size: .82rem; overflow-wrap: anywhere;
 }
-.palette-wardrobe__choices button:hover { border-color: #f4f8fc; }
-.palette-wardrobe__choices button:focus-visible { outline: 3px solid #ffe093; outline-offset: 2px; }
-.palette-wardrobe__choices button[aria-pressed=true] { border-color: #56dcd2; box-shadow: inset 0 0 0 1px #56dcd2; }
-.palette-wardrobe__choices canvas { display: block; width: min(104px, 100%); height: auto; image-rendering: pixelated; }
-.palette-wardrobe__choices strong { flex: 1; max-width: 100%; }
+.palette-wardrobe__choices strong { max-width: 100%; flex: 1; }
+.palette-wardrobe__choices small { font-size: .76rem; color: #bdd2e2; }
+.palette-wardrobe__choices [data-equipped=true] small { color: #91f6dd; }
+.palette-wardrobe button:enabled:hover { border-color: #e5ffff; }
+.palette-wardrobe button:focus-visible { outline: 3px solid #ffe093; outline-offset: 2px; }
+.palette-wardrobe__choices button[aria-pressed=true] {
+  border-color: #78ebf5; box-shadow: inset 0 0 0 1px #78ebf5; background: #16384a;
+}
 .palette-wardrobe__colour {
-  width: min(82px, 90%);
-  height: 8px;
-  border-radius: 2px;
-  border: 1px solid #a3b7c6;
-  background: linear-gradient(125deg, var(--palette-light) 50%, var(--palette-dark) 50%);
+  width: 100%; max-width: 132px; height: 14px; border-radius: 2px; border: 1px solid #abc5d4;
+  background: linear-gradient(125deg, var(--palette-light) 62%, var(--palette-dark) 62%);
 }
-.palette-wardrobe__choices button > span:last-child { color: #98eee7; }

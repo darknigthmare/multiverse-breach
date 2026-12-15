@@ -10,6 +10,7 @@ function sample(pad) {
     left: button(14) || x < -.45,
     right: button(15) || x > .45,
     down: button(13) || y > .45,
+    up: button(12) || y < -.45, confirm: button(0),
     guard: button(6),
     jump: button(0) || button(12),
     light: button(2), heavy: button(3), special: button(1),
@@ -70,6 +71,18 @@ export function createFighterGamepads() {
         for (const key of held) if (current[key] && !blocked[key]) movement[key] = true;
         result[side] = { movement, command, used: !!(command || menu || held.some(pressed)) };
         result.menu ||= menu;
+        if (paused && !attached && !result.navigation) {
+          const fresh = key => current[key] && !seat.previous[key];
+          if (fresh('previous')) result.navigation = 'previous';
+          else if (fresh('next')) result.navigation = 'next';
+          else if (fresh('guard')) result.navigation = 'pageUp';
+          else if (fresh('super')) result.navigation = 'pageDown';
+          else if (fresh('special')) result.navigation = 'back';
+          else if (fresh('left') || fresh('right')) result.navigation = fresh('left') ? 'left' : 'right';
+          else if (fresh('down')) result.navigation = 'down';
+          else if (fresh('up')) result.navigation = 'up';
+          else if (fresh('confirm')) result.navigation = 'select';
+        }
         seats.set(index, { id: pad.id, previous: current, blocked, actor, locked: !!locked });
       }
       // A simultaneous pause owns the whole frame, including the other pad.
@@ -86,4 +99,30 @@ export function createFighterGamepads() {
       return result;
     }
   };
+}
+
+export function navigateFighterPause(shell, command) {
+  const dialog = shell?.querySelector('dialog.fighter-pause[open]');
+  if (!dialog || !command) return;
+  if (command === 'back') return dialog.querySelector('[data-drawer-close]')?.click();
+  if (command === 'pageUp' || command === 'pageDown') {
+    const panel = dialog.querySelector('.fighter-pause-body');
+    if (panel) panel.scrollBy(0, Math.max(40, panel.clientHeight - 24) * (command === 'pageDown' ? 1 : -1));
+    return;
+  }
+  const selected = dialog.ownerDocument.activeElement;
+  const actions = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, select:enabled, summary'))
+    .filter(el => el.getClientRects().length);
+  if (command === 'select') {
+    if (actions.includes(selected)) selected.click();
+    return;
+  }
+  const across = ['previous', 'next', 'left', 'right'].includes(command);
+  const targets = across ? actions.filter(el => el.dataset.page) : actions;
+  if (!targets.length) return;
+  const pos = across ? targets.findIndex(el => el.getAttribute('aria-pressed') === 'true') : targets.indexOf(selected);
+  const step = ['previous', 'left', 'up'].includes(command) ? -1 : 1;
+  const next = targets[(pos + step + targets.length) % targets.length];
+  next?.focus();
+  if (across) next?.click();
 }

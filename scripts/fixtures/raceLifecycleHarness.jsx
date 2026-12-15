@@ -3,9 +3,13 @@ import React, { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import RaceMode from '../../src/components/RaceMode.jsx';
 import { EngineRace } from '../../src/game/engineRace.js';
+import { SPRITE_PALETTES } from '../../src/game/spritePalette.js';
 import '../../src/index.css';
 import './combatHarness.css';
 const lang = globalThis.__raceQaLang || (new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fr');
+const heroes = new URLSearchParams(location.search).has('palette')
+  ? [{ id: 'arca_mirelle', universe: 'Nexus de Convergence', spritePalette: SPRITE_PALETTES[0] }]
+  : undefined;
 const audit = { engine: null, engines: [], exits: [], starts: 0, resets: 0, revision: 0, collection: null };
 window.__raceLifecycle = audit;
 const reset = EngineRace.prototype.reset;
@@ -45,7 +49,7 @@ export default function Harness() {
       <button id="qa-unmount" onClick={() => setMounted(false)}>Unmount</button>
     </header>
     <main className={`hub-screen ${dedicated ? 'is-dedicated-game' : ''}`} style={{ paddingTop: 60 }}>
-      {mounted && <RaceMode lang={lang} playerProfile={{ name: 'QA' }}
+      {mounted && <RaceMode lang={lang} heroes={heroes} playerProfile={{ name: 'QA' }}
         portalCollection={{ ...collection }} setPortalCollection={updater => setCollection(updater)}
         hiddenUniverses={[]} sessionPaused={paused} dedicatedSession={dedicated}
         onSessionStart={() => { audit.starts++; setDedicated(true); }}

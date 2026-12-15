@@ -516,6 +516,8 @@ export class EngineNonCombatTrial {
     ));
     this.enemies = [];
     this.objects = this.trial.objects.map(object => cloneRuntimeObject(object, width, height));
+    this.passiveClueRoute = this.trial.type === 'escape-evidence' && this.trial.forbidAttacks === true
+      && this.objects.every(o => o.kind === 'evidence' || o.kind === 'extraction');
     this.activeHeroId = this.heroes[0]?.id || null;
     this.activeOpponentId = null;
     this.elapsedFrames = 0;
@@ -583,11 +585,21 @@ export class EngineNonCombatTrial {
     return true;
   }
 
+  getClueStatus(lang = 'fr') {
+    const clues = this.objects.filter(o => o.kind === 'evidence');
+    const count = clues.filter(o => o.completed).length;
+    const open = count === clues.length;
+    return lang === 'fr'
+      ? 'INDICES ' + count + '/' + clues.length + (open ? ' · SORTIE OUVERTE' : ' · SORTIE FERMÉE')
+      : 'CLUES ' + count + '/' + clues.length + (open ? ' · EXIT OPEN' : ' · EXIT LOCKED');
+  }
+
   getObjectiveText(lang = 'fr') {
     const locale = lang === 'fr' ? 'fr' : 'en';
     const objective = this.trial.objective[locale] || this.trial.objective.fr || this.trial.objective.en;
     const progress = Math.round(this.getProgressRatio() * 100);
     const remaining = Math.max(0, Math.ceil((this.trial.timeLimitFrames - this.elapsedFrames) / 60));
+    if (this.passiveClueRoute) return objective + ' ' + this.getClueStatus(lang) + ' · ' + remaining + ' s';
     return locale === 'fr'
       ? `${objective} Progression ${progress} %, ${remaining} s restantes, erreurs ${this.mistakes}/${this.trial.mistakeLimit}.`
       : `${objective} Progress ${progress}%, ${remaining}s remaining, mistakes ${this.mistakes}/${this.trial.mistakeLimit}.`;
@@ -637,6 +649,9 @@ export class EngineNonCombatTrial {
       const label = active.label[locale] || active.label.fr || active.label.en;
       if (active.requiresGuard) {
         return locale === 'fr' ? `DÉPLACE-TOI DISCRÈTEMENT · MAINTIENS GARDE · ${label}` : `MOVE QUIETLY · HOLD GUARD · ${label}`;
+      }
+      if (this.passiveClueRoute && active.y < this.groundY - 50) {
+        return (locale === 'fr' ? 'SAUTE VERS · ' : 'JUMP TO · ') + label;
       }
       if (['collectible', 'evidence', 'checkpoint', 'extraction'].includes(active.kind)) {
         return locale === 'fr' ? `APPROCHE-TOI · ${label}` : `MOVE CLOSER · ${label}`;
@@ -698,7 +713,8 @@ export class EngineNonCombatTrial {
     this.successfulInteractions++;
     this.setFeedback(
       object.completed ? `${object.label.fr} validé.` : `${object.label.fr}: progression enregistrée.`,
-      object.completed ? `${object.label.en} cleared.` : `${object.label.en}: progress registered.`
+      object.completed ? `${object.label.en} cleared.` : `${object.label.en}: progress registered.`,
+      this.passiveClueRoute ? 15 : 120
     );
     this.playSfx(object.completed ? 'confirm' : 'hit');
     this.particles?.add?.(object.x, object.y - 14, 0, -1, object.completed ? '#39c5bb' : '#ffea00', 4, 24, 'spark');
@@ -855,19 +871,22 @@ export class EngineNonCombatTrial {
 
   updateAutoBattle(hero) {
     if (!this.autoBattle || !hero) return;
-    const nearest = this.objects.filter(object => !object.completed)
+    const nearest = this.objects.filter(object => !object.completed && (!this.passiveClueRoute || !this.isObjectLocked(object)))
       .sort((left, right) => Math.abs(left.x - hero.x) - Math.abs(right.x - hero.x))[0];
     if (nearest) hero.facing = nearest.x >= hero.x ? 1 : -1;
-    const target = this.getActiveTrialObject(hero, this.width + this.height, true);
+    const target = this.passiveClueRoute ? nearest : this.getActiveTrialObject(hero, this.width + this.height, true);
     if (!target) return;
     // Automated traversal obeys the same quiet-marker prerequisite as manual
     // play instead of repeatedly detecting an unguarded actor.
     if (target.requiresGuard) hero.guardHeld = true;
     const dx = target.x - hero.x;
-    if (Math.abs(dx) > 36) {
+    if (Math.abs(dx) > (this.passiveClueRoute ? 24 : 36)) {
       hero.vx = Math.sign(dx) * 2.6;
       hero.x = clamp(hero.x + hero.vx, 24, this.width - 24);
       hero.facing = Math.sign(dx);
+    } else if (this.passiveClueRoute) {
+      // Only proximity can collect a clue or reach the exit on this route.
+      if (target.y < this.groundY - 50) this.triggerMeleeAction('player', 'Jump');
     } else if (target.kind !== 'safety-zone' && this.elapsedFrames % 24 === 0) {
       this.applyObjectProgress(target, 1);
     }
@@ -1107,7 +1126,10 @@ export class EngineNonCombatTrial {
     ctx.fillStyle = '#d8f7ff';
     ctx.font = 'bold 11px Share Tech Mono, monospace';
     const remaining = Math.max(0, Math.ceil((this.trial.timeLimitFrames - this.elapsedFrames) / 60));
-    ctx.fillText(`${Math.round(progress * 100)}% · ${remaining}s · ${lang === 'fr' ? 'ERREURS' : 'MISTAKES'} ${this.mistakes}/${this.trial.mistakeLimit}`, 29, 72);
+    const status = this.passiveClueRoute
+      ? this.getClueStatus(lang) + ' · ' + remaining + ' s'
+      : `${Math.round(progress * 100)}% · ${remaining}s · ${lang === 'fr' ? 'ERREURS' : 'MISTAKES'} ${this.mistakes}/${this.trial.mistakeLimit}`;
+    ctx.fillText(status, 29, 72);
     ctx.fillStyle = this.feedbackFrames > 0 ? '#ffea00' : '#f4f7ff';
     const feedback = this.feedbackFrames > 0
       ? (this.feedback[lang === 'fr' ? 'fr' : 'en'] || this.feedback.fr || this.feedback.en)

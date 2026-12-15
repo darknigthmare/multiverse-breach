@@ -1,5 +1,6 @@
 import { ORIGINAL_CHARACTER_STORIES } from './originalCharacterStories.js';
 import { OPTIONAL_CHARACTER_STORIES } from './optionalCharacterStories.js';
+import { getThreadIncident } from './threadIncidents.js';
 import { personalTrialFor } from './personalTrials.js';
 import { isUniverseInstalled } from './dlcInstallation.js';
 import { nexusPaletteColors } from './nexusPalette.js';
@@ -496,10 +497,12 @@ const GENERATED_CHARACTER_NARRATIVE_ARCS = HEROES_DB
     const stableIndex = getStableContentIndex('generatedCharacterArcs', hero.id, index);
     const profile = getCharacterArcProfile(hero);
     const slug = slugifyArcId(hero.id);
-    const specialName = hero.special?.name || hero.secondary?.name || hero.simple?.name || hero.weaponType || hero.category;
     const levelUnlock = stableIndex % 2 === 0;
     const personalStory = Object.hasOwn(ORIGINAL_CHARACTER_STORIES, hero.id) ? ORIGINAL_CHARACTER_STORIES[hero.id]
       : Object.hasOwn(OPTIONAL_CHARACTER_STORIES, hero.id) ? OPTIONAL_CHARACTER_STORIES[hero.id] : null;
+    const trial = personalTrialFor(hero);
+    const incident = personalStory || hero.nonCombat ? null : getThreadIncident(hero);
+    const story = personalStory || incident || trial;
     return {
       id: `${slug}_personal_thread`,
       stageId: 9300 + stableIndex,
@@ -511,38 +514,20 @@ const GENERATED_CHARACTER_NARRATIVE_ARCS = HEROES_DB
       unlock: levelUnlock
         ? { type: 'level', value: 2 + (stableIndex % 4) }
         : { type: 'clears', value: 2 + (stableIndex % 10) },
-      intro: {
-        fr: `${hero.name} arrive depuis ${hero.universe} avec une signature que le Nexus ne peut pas copier sans la comprendre. Son arc personnel sert a ${profile.role.fr}.`,
-        en: `${hero.name} arrives from ${hero.universe} with a signature the Nexus can only stabilize by respecting its Thread laws. This personal arc is about how they ${profile.role.en}.`
-      },
-      missions: [
-        {
-          fr: `Stabiliser la signature ${hero.universe} de ${hero.name} avant qu elle ne devienne une simple donnee d archive.`,
-          en: `Stabilize ${hero.name}'s ${hero.universe} signature before it becomes a simple archive record.`
-        },
-        {
-          fr: `Transformer "${specialName}" en protocole anti-breche compatible avec une escouade multivers.`,
-          en: `Turn "${specialName}" into an anti-breach protocol compatible with a multiverse squad.`
-        },
-        {
-          fr: `Vaincre ${profile.boss.fr} pour prouver que ${hero.name} reste fidele a son lore meme dans la Compression de Resonance.`,
-          en: `Defeat the ${profile.boss.en} to prove ${hero.name} stays true to their lore even inside Resonance Compression.`
-        }
-      ],
-      outro: {
-        fr: `${hero.name} garde sa memoire de ${hero.universe}, mais gagne une fonction claire dans Breach Multiverse.`,
-        en: `${hero.name} keeps their ${hero.universe} memory, but gains a clear function inside Breach Multiverse.`
-      },
+      intro: story.intro,
+      missions: story.missions,
+      outro: story.outro,
       reward: {
         fr: `Palette Nexus de ${hero.name} + ${profile.reward.fr}`,
         en: `${hero.name} Nexus Palette + ${profile.reward.en}`
       },
       rewardItemId: `char_auto_${slug}_nexus`,
+      ...incident,
       ...(personalStory && {
         ...personalStory,
         title: { fr: hero.name + ' · ' + personalStory.title.fr, en: hero.name + ' · ' + personalStory.title.en }
       }),
-      ...personalTrialFor(hero),
+      ...trial,
       // Original rescue adaptation: Saturnin is the protected identity, never
       // both the deployed fighter and the escorted duckling in this mission.
       ...(hero.id === 'saturnin_duck' ? {

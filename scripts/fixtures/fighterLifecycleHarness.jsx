@@ -18,7 +18,7 @@ const heroes = heroIds.map(id => {
   if (!hero) throw new Error(`Unknown Fighter QA identity: ${id}`);
   return hero;
 });
-const config = { autoStart: true, opponentControl: 'p2', difficulty: 'training',
+const config = { autoStart: true, opponentControl: q.get('solo') === '1' ? 'cpu' : 'p2', difficulty: 'training',
   playerTeamIds: heroIds.slice(0, 2), opponentTeamIds: rhythm ? heroIds.slice(2) : [heroIds[0], heroIds[2]] };
 const levels = {}, collection = {}, hidden = [], disabled = {}, team = heroIds.slice(0, 2);
 const audit = { engine: null, engines: [], results: [], exits: [], injectedError: false };
@@ -69,12 +69,12 @@ export default function Harness() {
     customConfig: { ...config, difficulty: nextDifficulty, playerTeamIds: [...config.playerTeamIds], opponentTeamIds: [...config.opponentTeamIds] }
   } : { heroes, unlockedHeroes: heroIds, activeTeam: team, heroLevels: levels,
     portalCollection: collection, hiddenUniverses: hidden, disabledAssets: disabled, customConfig: config };
-  return <><header className="combat-qa-toolbar"><p>Isolated Fighter QA: prepared state, real controls, no campaign rewards.</p>
+  return <>{q.get('fullscreen') !== '1' && <header className="combat-qa-toolbar"><p>Isolated Fighter QA: prepared state, real controls, no campaign rewards.</p>
     <button id="qa-pause" onClick={() => setPaused(value => !value)}>Pause</button>
     {unstableProps && <><button id="qa-rerender" onClick={() => setRevision(value => value + 1)}>Render {revision}</button>
     <button id="qa-expert" onClick={() => setNextDifficulty('expert')}>Next</button></>}
     <button id="qa-unmount" onClick={() => setMounted(false)}>Unmount</button>
-  </header>{mounted && <FighterMode lang={lang} {...liveProps} sessionPaused={paused}
+  </header>}{mounted && <FighterMode lang={lang} {...liveProps} sessionPaused={paused}
     onMatchComplete={report => { audit.results.push(report); if (unstableProps) setRevision(value => value + 1); }}
     onSessionEnd={result => audit.exits.push(result)} />}</>;
 }

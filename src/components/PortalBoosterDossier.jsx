@@ -15,6 +15,8 @@ import { getPortalBoosterArt, getPortalBoosterPackArt } from '../game/portalBoos
 import { getOcBoosterContentUpdate } from '../game/ocBoosterContentUpdates';
 import { resolvePortalBoosterEditorialWave } from '../game/portalBoosterEditorialWaves';
 import PortalCatalogPager from './PortalCatalogPager.jsx';
+import { isPortalEquipment } from '../game/portalEquipment.js';
+import PortalEquipmentPreview from './PortalEquipmentPreview.jsx';
 
 const localize = (value, lang) => typeof value === 'string' ? value : value?.[lang] || value?.fr || value?.en || '';
 const percentage = (rate, lang) => `${((Number(rate) || 0) * 100).toLocaleString(lang, { maximumFractionDigits: 4 })}%`;
@@ -24,7 +26,7 @@ export default function PortalBoosterDossier({
   banner, candidates, lang, available, selected, duplicateStreak, pityLimit,
   isCandidateOwned, onSelect, onClose, kindLabels, kindOrder, rarities, Artwork, getRewardDetail,
   inventory, wardrobeIndex, availableBannerIds, outfitTarget, onPreviewOutfit,
-  compareCard, onTrackCard,
+  compareCard, onTrackCard, armory, initialEquipmentId = null,
   initialMissingOnly = false, targetOffers = [], onPreviewOffer, hasFreeCredit = false
 }) {
   const fr = lang === 'fr';
@@ -42,6 +44,10 @@ export default function PortalBoosterDossier({
   const [kind, setKind] = useState('all');
   const [page, setPage] = useState(0);
   const [comparison, setComparison] = useState(null);
+  const equipment = useMemo(() => armory ? candidates.filter(isPortalEquipment) : [], [armory, candidates]);
+  const [inspection, setInspection] = useState(() => initialEquipmentId ? { id: initialEquipmentId, key: 0 } : null);
+  const armoryRef = useRef(null);
+  const armoryTrigger = useRef(null);
   const comparisonRef = useRef(null);
   const trigger = useRef(null);
   const rates = useMemo(() => getBoosterFreeDrawRates(candidates), [candidates]);
@@ -88,6 +94,15 @@ export default function PortalBoosterDossier({
     ref.current?.focus({ preventScroll: true });
     ref.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
+  const inspect = (origin, id) => {
+    armoryTrigger.current = origin;
+    // The inspector has its own filters. Reopening the same catalog card
+    // must still select that card after browsing a different item inside it.
+    setInspection(previous => ({ id, key: (previous?.key || 0) + 1 }));
+  };
+  useEffect(() => {
+    if (inspection) focusSection(armoryRef);
+  }, [inspection]);
   const compare = (origin, card) => {
     trigger.current = origin;
     if (comparison === card) focusSection(comparisonRef);
@@ -134,6 +149,10 @@ export default function PortalBoosterDossier({
             <button type="button" className="btn-retro" onClick={() => showCards('all')}>{lang === 'fr' ? 'TOUTES LES CARTES' : 'EVERY CARD'} ({candidates.length})</button>
             {progress.remaining > 0 && <button type="button" className="btn-retro" onClick={() => showCards('missing')}>
               {fr ? 'CARTES MANQUANTES' : 'MISSING CARDS'} ({progress.remaining})
+            </button>}
+            {equipment.length > 0 && <button type="button" className="btn-retro"
+              onClick={event => inspect(event.currentTarget, equipment[0].id)}>
+              {fr ? 'COMPARER L’ÉQUIPEMENT' : 'COMPARE GEAR'} ({equipment.length})
             </button>}
             {outfits?.pool.length > 0 && <button type="button" className="btn-retro" onClick={() => focusSection(outfitsRef)}>
               <OutfitProgress progress={outfits.progress} lang={lang} />
@@ -218,6 +237,16 @@ export default function PortalBoosterDossier({
               </button>
             </footer>
           </section>
+          {inspection && equipment.length > 0 && <section className="portal-armory" ref={armoryRef}
+            tabIndex={-1} aria-labelledby="portal-equipment-title">
+            <PortalEquipmentPreview key={inspection.key} armory={armory} items={equipment} initialId={inspection.id}
+              banner={banner} available={available} lang={lang} candidates={candidates} owned={progress.owned}
+              pityReady={pityReady} onTrackCard={onTrackCard} onReturn={() => {
+                if (!armoryTrigger.current) return onClose();
+                setInspection(null);
+                requestAnimationFrame(() => focusSection(armoryTrigger.current?.isConnected ? armoryTrigger : rewardsRef));
+              }} />
+          </section>}
           <section aria-labelledby="booster-dossier-rewards-title" className="booster-dossier-rewards">
             <h3 ref={rewardsRef} tabIndex={-1} id="booster-dossier-rewards-title">{lang === 'fr' ? 'CATALOGUE COMPLET DES CARTES' : 'COMPLETE CARD CATALOG'} ({candidates.length})</h3>
             {comparison && <section className="booster-compare" ref={comparisonRef} tabIndex={-1}
@@ -281,6 +310,12 @@ export default function PortalBoosterDossier({
                 <p style={{ color: reward.rarity.color }}>{localize(reward.rarity.label, lang)} · {rateLabel(rates.get(reward.id), lang)}</p>
                 {reward.kind === 'hero' && <p>{fr ? 'Tirage du personnage garanti' : 'Guaranteed character draw'} · {percentage(heroRates.get(reward.id), lang)}</p>}
                 <small>{progress.owned.has(reward.id) ? (lang === 'fr' ? 'OBTENUE' : 'OWNED') : (lang === 'fr' ? 'À OBTENIR' : 'NOT OWNED')}{featuredIds.has(reward.id) ? (lang === 'fr' ? ' · SÉLECTION' : ' · FEATURED') : ''}</small>
+                {armory && isPortalEquipment(reward) && <button type="button" className="btn-retro"
+                  data-inspect-equipment={reward.id}
+                  aria-label={(fr ? 'Comparer l’équipement' : 'Compare gear') + ' · ' + localize(reward.name, lang)}
+                  onClick={event => inspect(event.currentTarget, reward.id)}>
+                  {fr ? 'Comparer l’équipement' : 'Compare gear'}
+                </button>}
                 {compareCard && !progress.owned.has(reward.id) && <button type="button" className="btn-retro booster-compare-trigger"
                   aria-label={(fr ? 'Chances par booster' : 'Odds per booster') + ' · ' + localize(reward.name, lang)}
                   onClick={event => compare(event.currentTarget, reward)}>{fr ? 'Chances par booster' : 'Odds per booster'}</button>}

@@ -14,7 +14,22 @@ for(const [universe,r] of Object.entries(ENEMIES_DB))for(const a of [...(r.monst
 const byKey=new Map(actors.map(a=>[wardrobeActorKey(a),a]));
 test('every documented costume binds to an actual exact actor',()=>{for(const c of OFFICIAL_WARDROBE)for(const id of c.actorIds)assert.ok(byKey.has(wardrobeActorKey({id,universe:c.universe})),`${id} / ${c.universe}`);});
 test('every bespoke concept belongs to an actual exact actor',()=>{for(const c of SIGNATURE_DESIGNS)assert.ok(byKey.has(wardrobeActorKey(c)),`${c.id} / ${c.universe}`);});
-test('all 4936 runtime actors get distinct identity-safe design records',()=>{assert.equal(actors.length,4936);assert.equal(byKey.size,actors.length);const ids=new Set();for(const actor of actors){const rows=[...getOfficialCostumes(actor),...getOriginalCostumes(actor),...getWardrobeEffects(actor)];assert.ok(getOriginalCostumes(actor).length>=3);for(const row of rows){assert.ok(!ids.has(row.id),row.id);ids.add(row.id);assert.equal(row.actorKey,wardrobeActorKey(actor));}}});
+test('the 4936 existing actors and the W17 kitten get distinct identity-safe design records', () => {
+  const kitten = actors.filter(a => a.id === 'tail_concerto_red_vest_kitten' && a.universe === 'Tail Concerto');
+  assert.equal(kitten.length, 1);
+  assert.equal(actors.length - kitten.length, 4936);
+  assert.equal(byKey.size, actors.length);
+  const ids = new Set();
+  for (const actor of actors) {
+    const originals = getOriginalCostumes(actor);
+    assert.ok(originals.length >= 3);
+    for (const row of [...getOfficialCostumes(actor), ...originals, ...getWardrobeEffects(actor)]) {
+      assert.ok(!ids.has(row.id), row.id);
+      ids.add(row.id);
+      assert.equal(row.actorKey, wardrobeActorKey(actor));
+    }
+  }
+});
 test('all playable heroes retain all nonvisual fields when effects are applied',()=>{for(const actor of heroes){const before=JSON.stringify(actor);for(const e of getWardrobeEffects(actor)){const result=applyActorAppearance(actor,e.id,SKIN_CATALOG);const {activeSkin,wardrobeEffect,...base}=result;assert.equal(JSON.stringify(base),before,actor.id);assert.ok(activeSkin);assert.equal(wardrobeEffect,e.id);}assert.equal(JSON.stringify(actor),before);}});
 test('save normalization preserves per-actor effect selection without inventory grants',()=>{const hero=heroes.find(h=>h.id==='leon');const id=getWardrobeEffects(hero)[0].id;const input={unlockedHeroes:['leon'],activeTeam:['leon'],inventory:['owned_old'],heroSkins:{leon:id}};const out=sanitizeSaveCore(input,{knownHeroIds:heroes.map(h=>h.id)});assert.equal(out.heroSkins.leon,id);assert.deepEqual(out.inventory,['owned_old']);assert.equal(out.gold,0);});
 test('all original and official outfit plans refuse equip on actual roster',()=>{for(const a of actors)for(const c of [...getOfficialCostumes(a),...getOriginalCostumes(a)])assert.equal(applyActorAppearance(a,c.id,SKIN_CATALOG),a);});

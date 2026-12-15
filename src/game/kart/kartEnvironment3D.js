@@ -402,6 +402,14 @@ function addRoad(mesh, track, environment) {
           point(end, 0.85, 0.16), point(t, 0.85, 0.16), tint(paint, 0.83));
       }
     }
+    const turn = track.turns?.find(turn => turn.index === (index + 1) % ribbon.length);
+    if (!turn) return;
+    // Keep the bars on the same mitred edge as the underlying triangles.
+    for (const { start, end, color } of turn.kerbs) {
+      const t = 1 + start / turn.length, u = 1 + end / turn.length;
+      addQuad(mesh, point(t, turn.inner, .17), point(u, turn.inner, .17),
+        point(u, turn.outer, .17), point(t, turn.outer, .17), color);
+    }
   });
 }
 

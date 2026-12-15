@@ -1,3 +1,4 @@
+import { paletteSpriteImage } from './spritePalette.js';
 import { drawFieldTailoring } from './fieldTailoring.js';
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
@@ -359,7 +360,7 @@ export const drawCombatantBust = (ctx, x, y, width, height, entity, kind = 'hero
   ctx.scale(entity?.facing || (kind === 'hero' ? 1 : -1), 1);
   ctx.imageSmoothingEnabled = reviewedBust?.smooth === true;
   ctx.drawImage(
-    entry.image,
+    paletteSpriteImage(entry.image, entity),
     sourceX,
     sourceY,
     sourceW,
@@ -488,7 +489,7 @@ const drawMeleeManifestSpriteSheet = (
   ctx.filter = entity?.spriteFilter || 'none';
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(
-    entry.image,
+    paletteSpriteImage(entry.image, entity),
     sourceX,
     sourceY,
     sourceW,
@@ -598,12 +599,12 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
     || !(drawTwelveBellJudgesMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH)
       || drawOriginalStaticBossMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH))) {
     if (wearer) {
-      ctx.drawImage(wearer.image, 0, 0, 256, 256, -drawW / 2, -baseline * scale, drawW, drawH);
+      ctx.drawImage(paletteSpriteImage(wearer.image, entity), 0, 0, 256, 256, -drawW / 2, -baseline * scale, drawW, drawH);
       // Retain the shading and fabric grain of the underlying atlas.
       ctx.save();
       ctx.globalAlpha *= outfit.fieldPose.opacity;
     }
-    ctx.drawImage(entry.image, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+    ctx.drawImage(paletteSpriteImage(entry.image, entity), sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
     if (wearer) ctx.restore();
     if (layout.fieldOutfit) {
       drawFieldOutfitAccent(ctx, layout.fieldOutfit, entity, animTime, -drawW / 2, -baseline * scale, drawW, drawH);
@@ -722,7 +723,7 @@ const drawDedicatedCharacterAnimation = (ctx, x, y, character, animTime, facing,
   ctx.scale(facing < 0 ? -1 : 1, 1);
   ctx.filter = character.spriteFilter || 'none';
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(entry.image, frame.col * sourceWidth, frame.row * sourceHeight, sourceWidth, sourceHeight,
+  ctx.drawImage(paletteSpriteImage(entry.image, character), frame.col * sourceWidth, frame.row * sourceHeight, sourceWidth, sourceHeight,
     -sourceWidth * scale / 2, -baseline * scale, sourceWidth * scale, sourceHeight * scale);
   ctx.restore();
   return true;
@@ -742,7 +743,7 @@ const drawCharacterForm = (ctx, x, y, character, animTime, facing, targetHeight,
   const scale = targetHeight / height, baseline = Number(asset.normalization?.baseline) || height * 0.953125;
   ctx.save(); ctx.translate(x, y); ctx.scale(facing < 0 ? -1 : 1, 1);
   ctx.filter = character.spriteFilter || 'none'; ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(entry.image, frame.col * width, frame.row * height, width, height, -width * scale / 2, -baseline * scale, width * scale, height * scale);
+  ctx.drawImage(paletteSpriteImage(entry.image, character), frame.col * width, frame.row * height, width, height, -width * scale / 2, -baseline * scale, width * scale, height * scale);
   ctx.restore();
   return 'drawn';
 };
@@ -763,7 +764,7 @@ const drawJadeGyrodiskSpriteWave17 = (ctx, x, y, character, animTime, facing, ta
   const baseline = frame.asset.normalization?.baseline || 244;
   ctx.save(); ctx.translate(x, y); ctx.scale(facing < 0 ? -1 : 1, 1);
   ctx.filter = character.spriteFilter || 'none'; ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(entry.image, frame.col * sourceWidth, frame.row * sourceHeight, sourceWidth, sourceHeight,
+  ctx.drawImage(paletteSpriteImage(entry.image, character), frame.col * sourceWidth, frame.row * sourceHeight, sourceWidth, sourceHeight,
     -sourceWidth * scale / 2, -baseline * scale, sourceWidth * scale, sourceHeight * scale);
   ctx.restore();
   return true;

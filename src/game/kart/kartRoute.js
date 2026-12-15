@@ -80,7 +80,7 @@ export function routeLights(pad) {
   return lights;
 }
 
-export function buildRouteTurns({ waypoints, pathMetrics }) {
+export function buildRouteTurns({ waypoints, pathMetrics, roadWidth }) {
   const turns = [];
   waypoints.forEach((point, index) => {
     const before = waypoints[(index + waypoints.length - 1) % waypoints.length];
@@ -88,7 +88,20 @@ export function buildRouteTurns({ waypoints, pathMetrics }) {
     const delta = heading(point, after) - heading(before, point);
     const angle = Math.atan2(Math.sin(delta), Math.cos(delta));
     if (Math.abs(angle) < 0.42) return;
-    turns.push({ angle, progress: pathMetrics.cumulative[index] / pathMetrics.totalLength });
+    // Paint the inside edge before the apex. A sharp bend has two extra
+    // bars, so the warning remains legible even without colour perception.
+    const length = Math.hypot(point.x - before.x, point.y - before.y);
+    const sharp = Math.abs(angle) >= 1.35;
+    const count = sharp ? 7 : 5;
+    const step = Math.min(12, length * .82 / count);
+    const sign = Math.sign(angle);
+    const inner = sign * (roadWidth / 2 - 8), outer = sign * (roadWidth / 2 - 3.4);
+    const kerbs = Array.from({ length: count }, (_, i) => ({
+      start: (i - count) * step, end: (i + 1 - count) * step,
+      color: i % 2 ? '#f5f8ec' : sharp ? '#ed4d3e' : '#f9aa3b'
+    }));
+    turns.push({ index, angle, length, inner, outer, kerbs,
+      progress: pathMetrics.cumulative[index] / pathMetrics.totalLength });
   });
   return turns;
 }

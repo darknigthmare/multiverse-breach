@@ -1,0 +1,110 @@
+.combat-drawer.fighter-pause.is-paused {
+  inset: max(var(--combat-top), 2vh) var(--combat-right) var(--combat-bottom) var(--combat-left);
+  margin: auto;
+  width: min(920px, calc(100% - var(--combat-left) - var(--combat-right)));
+  height: min(750px, calc(100% - var(--combat-top) - var(--combat-bottom)));
+  color: #f4fbff;
+  background: #071321f7;
+  border: 1px solid #557182;
+  border-radius: 14px;
+  font: 500 calc(14px * var(--game-text-scale, 1))/1.4 system-ui, sans-serif;
+  box-shadow: 0 32px 76px #0008;
+}
+.fighter-pause::backdrop { background: #03101bb8; }
+.fighter-pause .combat-drawer-heading { padding: .8rem 1.2rem; background: #10283b; }
+.fighter-pause .combat-drawer-heading h2 { font-size: 1.25em; letter-spacing: -.02em; }
+.fighter-pause .combat-drawer-heading span { color: #8af6e7; font-weight: 800; }
+.fighter-pause .combat-drawer-content {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  flex: 1;
+  overflow: hidden;
+  padding: 0;
+}
+.fighter-pause-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #091826;
+  border-bottom: 1px solid #273d4e;
+}
+.fighter-pause button {
+  cursor: pointer;
+  padding: .4em .72em;
+  border: 1px solid #56728180;
+  background: #112a3a;
+  color: #e1effa;
+  border-radius: 6px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+}
+.fighter-pause button:hover { background: #20485a; }
+.fighter-pause button:focus-visible, .fighter-pause-body:focus-visible { outline: 3px solid #ffd681; outline-offset: -3px; }
+.fighter-pause-tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; }
+.fighter-pause-tabs button[aria-pressed="true"] { color: #82ffea; border-bottom-color: currentColor; background: #12343b; }
+.fighter-pause-body {
+  min-height: 0;
+  min-width: 0;
+  padding: clamp(10px, 2vw, 22px);
+  overflow: auto;
+  scrollbar-color: #538286 #081b29;
+  overscroll-behavior: contain;
+}
+.fighter-pause-actions, .kit-roster, .kit-move, .kit-inputs, .kit-help { display: flex; align-items: center; gap: .6em; }
+.fighter-pause-actions { padding: .7em 1em; border-top: 1px solid #325061; background: #0e2131; }
+.fighter-pause-actions small { margin-right: auto; color: #bdd0dc; }
+.fighter-pause-actions .resume-duel { color: #051d27; background: #86f6df; }
+.fighter-pause .kit-help { color: #bfd2de; margin: 0 0 .8em; flex-wrap: wrap; }
+.fighter-kit-grid {
+  display: grid;
+  gap: .9em;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+.fighter-kit {
+  --accent: #7af0dc;
+  border-top: 3px solid var(--accent);
+  background: linear-gradient(158deg, #153141, #0c1a2a 58%);
+  border-radius: 5px;
+  min-width: 0;
+  padding: 1em;
+  overflow-wrap: anywhere;
+}
+.fighter-kit[data-kit-side="cpu"] {
+  --accent: #ffb580;
+  background: linear-gradient(158deg, #362c34, #101d2d 58%);
+}
+.kit-roster b { color: var(--accent); font-size: 1.25em; }
+.kit-roster button { min-width: 44px; padding: 2px; display: grid; place-items: center; }
+.kit-roster .fighter-portrait { width: 36px; height: 36px; min-width: 36px; }
+.kit-roster button[aria-pressed="true"] { border: 2px solid var(--accent); background: #020c19; }
+.kit-roster small { margin-left: auto; text-align: right; color: var(--accent); }
+.fighter-kit h3 { font-size: 1.45em; margin: .4em 0 0; }
+.fighter-kit > small { display: block; margin-bottom: .65em; color: var(--accent); }
+.kit-move { justify-content: space-between; padding: .65em 0; border-top: 1px solid #69809c4d; }
+.kit-move small { display: block; color: #c1d5e0; line-height: 1.5; font-size: .92em; }
+.kit-move strong { font-size: 1.04em; }
+.kit-inputs { gap: .35em; }
+.fighter-pause :is(.kit-help, .kit-inputs) kbd {
+  min-width: 1em;
+  text-align: center;
+  border-radius: 4px;
+  background: #d2e8f5;
+  color: #14283a;
+  font: 750 .87em system-ui, sans-serif;
+  padding: .25em .49em;
+}
+.fighter-pause :is(.kit-help, .kit-inputs) kbd:last-of-type { border-radius: 15px; color: #ffe39a; background: #483b26; }
+.fighter-pause .fighter-control-list { background: #102438; padding: 1em; border-radius: 6px; }
+@media (max-height: 500px), (max-width: 620px) {
+  .fighter-pause .combat-drawer-heading { padding: 4px 9px; gap: 5px; }
+  .fighter-pause .combat-drawer-heading h2 { font-size: 1em; margin: 0; }
+  .fighter-pause .combat-drawer-heading span { font-size: .75em; }
+  .fighter-pause-tabs { grid-template-columns: 1fr 1.48fr 1fr 1.2fr; }
+  .fighter-pause-tabs button { font-size: .82em; padding: 2px; }
+  .fighter-pause-actions { padding: 4px; gap: 4px; }
+  .fighter-pause-actions button { flex: 1; font-size: .88em; padding: .25em; }
+  .fighter-pause-actions small, .fighter-pause-actions kbd { display: none; }
+  .fighter-kit { padding: .72em; }
+  .fighter-pause .kit-help { font-size: .86em; }
+  .fighter-pause .kit-help > span { flex-basis: 100%; }
+}

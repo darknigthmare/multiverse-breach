@@ -31,6 +31,12 @@ export const getKartUniverseTrackId = universe => {
   return `kart-${slug}-${stableHash(universe).toString(16).padStart(8, '0')}`;
 };
 
+// Four extra world units at each shoulder, without moving the centreline.
+// Keep the original width to recognize laps recorded on this same path.
+export const kartRoadWidth = previousRoadWidth => ({
+  previousRoadWidth, roadWidth: previousRoadWidth + 8
+});
+
 // All coordinates belong to EngineRace's 960 x 540 simulation. Renderers must use
 // these segments as-is; visually smoothing a corner would move the actual road.
 const sharedLayouts = Object.freeze({
@@ -233,7 +239,7 @@ const makeCourse = (universe, heroes) => {
     || expanded?.nonCombat === true || expanded?.mode === 'Trial'
     || heroes.every(hero => hero.nonCombat === true || hero.mode === 'Trial');
   const difficulty = design?.difficulty || (original ? 2 : 1 + seed % 3);
-  const roadWidth = design?.roadWidth || 92 + (seed % 3) * 4;
+  const { previousRoadWidth, roadWidth } = kartRoadWidth(design?.roadWidth || 92 + (seed % 3) * 4);
   const isOriginal = Boolean(design?.original || original || expanded?.originalContent);
   const fidelityStatus = design ? (isOriginal ? 'original-unverified' : 'adaptation-unverified')
     : original ? 'original-unverified' : 'prototype-unverified';
@@ -244,7 +250,7 @@ const makeCourse = (universe, heroes) => {
       : { fr: `${universe} — Piste d’essai`, en: `${universe} — Test Circuit` };
   const track = {
     id: getKartUniverseTrackId(universe), name, universe, sourceUniverses: [universe],
-    family: 'universe', layoutKey, difficulty, laps: 3, roadWidth, offroadDrag: 0.9,
+    family: 'universe', layoutKey, difficulty, laps: 3, previousRoadWidth, roadWidth, offroadDrag: 0.9,
     rallyProfile: design?.rally, rallyRule: design?.rallyRule,
     // The inside line of the grove's first switchback cuts across the apex.
     // Place the decision on the exit rather than in that bend.

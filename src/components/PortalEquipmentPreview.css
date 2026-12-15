@@ -1,0 +1,87 @@
+.portal-armory-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem .75rem;
+  margin: .55rem 0;
+  background: #0c2b35;
+  border: 1px solid #337884;
+  border-radius: 6px;
+  color: #e2fbff;
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+  text-align: left;
+}
+.portal-armory-link strong { color: #69efdb; white-space: nowrap; }
+.portal-armory-link:hover, .portal-armory-link:focus-visible { background: #164750; outline: 2px solid #a4fbea; }
+.portal-armory {
+  margin-block: 1.15rem;
+  border: 1px solid #376476;
+  border-radius: .65rem;
+  padding: clamp(.55rem, 2vw, 1.2rem);
+  background: linear-gradient(108deg, #10293c, #06131f 80%);
+  color: #e3f6ff;
+  overflow-wrap: anywhere;
+  font-size: .92rem;
+  line-height: 1.4;
+}
+.portal-armory-heading, .portal-inspection-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.portal-armory-heading h3 { margin: 0; flex: 1 1 9rem; }
+.portal-armory-controls, .portal-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .6rem;
+  margin-top: .6rem;
+}
+.portal-armory-controls > div { display: grid; align-content: end; gap: .25rem; min-width: 0; }
+.portal-armory-controls input, .portal-armory-controls select { width: 100%; text-overflow: ellipsis; }
+.portal-equipment-filter {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-block: .6rem;
+}
+.portal-equipment-filter select { flex: 1 1 0; min-width: 0; }
+.portal-slots { margin-top: 0; }
+.portal-slot {
+  padding: .65rem .8rem;
+  display: grid;
+  align-content: start;
+  border-left: 3px solid #93abc3;
+  background: #081827;
+}
+.portal-slot:last-child { background: #0a3037; border-color: #6cf8da; }
+.portal-slot small, .portal-slot span { color: #c6d9eb; font-size: .82rem; }
+.portal-slot strong { font-size: 1rem; }
+.portal-armory [data-gear-status] { font-weight: 700; color: #92f6db; margin: .5rem 0; }
+.portal-armory [data-gear-status=incompatible] { color: #ffce90; }
+.portal-relic-delta { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.portal-relic-delta caption { text-align: left; color: #b6d2e7; font-size: .82rem; margin-bottom: .35rem; }
+.portal-relic-delta :is(td, th) { padding: .32rem .25rem; text-align: right; border-bottom: 1px solid #274656; }
+.portal-relic-delta th:first-child { text-align: left; }
+.portal-relic-delta thead { color: #c4deec; background: #081827; }
+.portal-relic-delta td:last-child { font-weight: bold; }
+.portal-relic-delta [data-delta=gain] { color: #80f4b1; }
+.portal-relic-delta [data-delta=loss] { color: #ffab99; }
+.portal-relic-delta [data-delta=same] { color: #aec1cf; }
+.portal-inspection-source { border-top: 1px solid #48657b; padding-top: .65rem; }
+.portal-inspection-source > div { display: grid; flex: 1 1 14rem; }
+.portal-inspection-source strong { color: #ffdd98; }
+@media (max-width: 480px) {
+  .portal-armory { font-size: .85rem; }
+  .portal-armory .portal-relic-delta { font-size: .8rem; }
+  .portal-armory .portal-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .portal-slot { padding: .35rem .45rem; }
+  .portal-slot strong { font-size: .86rem; }
+  .portal-inspection-source button { width: 100%; }
+}

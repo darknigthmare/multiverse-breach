@@ -126,3 +126,12 @@ test('a runtime without IndexedDB reports storage failure without rejecting the 
   const unavailable = await accessTrialRecord(track, 'read');
   assert.equal(unavailable.status, 'unavailable');
 });
+
+test('a wider road accepts old ghosts on the same centreline only', () => {
+  const best = complete(track.id).trial.best;
+  const old = encodeTrialRecord({ ...track, roadWidth: track.previousRoadWidth }, best);
+  assert.equal(decodeTrialRecord(track, old)?.time, best.time);
+  const moved = track.waypoints.map((point, i) => i ? point : { ...point, x: point.x + 1 });
+  assert.equal(decodeTrialRecord({ ...track, waypoints: moved }, old), null);
+  assert.equal(decodeTrialRecord({ ...track, checkpoints: track.checkpoints.slice(1) }, old), null);
+});

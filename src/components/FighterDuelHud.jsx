@@ -1,6 +1,5 @@
 import React from 'react';
 import { fighterBonusText } from '../game/fighterArena.js';
-import { fighterBranchKeys } from '../game/fighterChain.js';
 import { fighterRiposteKeys, fighterStyleInfo } from '../game/fighterRhythm.js';
 import { fighterRhythmCaptions } from '../game/fighterRhythmHud.js';
 import './fighter-duel-hud.css';
@@ -61,18 +60,12 @@ export function FighterChainGuide({ snapshot, lang, padHints = {} }) {
 const percentage = value => Math.min(100, Math.max(0, value)) + '%';
 
 function LandingBonus({ team, field, player, lang }) {
-  const fr = lang === 'fr';
   const result = fighterBonusText(team.landingBonus, lang);
   return <div className="duel-landing" data-landing={field.id}>
     <span role="status" aria-live="polite" aria-atomic="true">
       {result && <><span className="gameplay-live-status">{player} </span>{result}</>}
     </span>
-    {team.landingCooldown > 0
-      ? <span>Recharge · {team.landingCooldown} s</span>
-      : !result && <>
-        <span>↓ <b>{fr ? 'Frein' : 'Brake'} </b>{fighterBonusText(field.short, lang)}</span>
-        <span>↑ <b>{fr ? 'Saut long' : 'Long jump'} </b>{fighterBonusText(field.long, lang)}</span>
-      </>}
+    {team.landingCooldown > 0 && <span>Recharge · {team.landingCooldown} s</span>}
   </div>;
 }
 
@@ -80,19 +73,15 @@ function DuelSide({ team, assist, side, cpu, lang, gamepad, field }) {
   const actor = team.fighters[team.activeIndex];
   if (!actor || !team.rhythm) return null;
   const fr = lang === 'fr', reverse = side === 'cpu';
-  const { rhythm, chain, technique } = team;
+  const { rhythm, chain } = team;
   const counters = fighterRiposteKeys(rhythm, reverse, gamepad);
   const [labelFr, labelEn, phaseColor] = fighterRhythmCaptions[
     rhythm.phase === 'opening' && !counters ? 'perfect' : rhythm.phase
   ];
   const phase = chain ? (fr ? 'SUITE' : 'LINK') : fr ? labelFr : labelEn;
-  const keys = cpu ? '' : chain ? fighterBranchKeys(chain, reverse, gamepad) : rhythm.phase === 'opening' ? counters : '';
   const style = rhythm.canGuard ? fighterStyleInfo(rhythm.style, lang).name : fr ? 'Technique' : 'Skill';
   const health = 100 * actor.currentHp / actor.maxHp;
-  const available = technique && technique.remaining <= 0 && technique.cost <= actor.meter;
   const player = cpu ? 'CPU' : (fr ? 'J' : 'P') + (reverse ? 2 : 1);
-  const status = technique?.remaining > 0 ? (Math.ceil(technique.remaining * 10) / 10).toFixed(1) + ' s' : technique?.cost;
-  const ready = actor.meter >= 100;
   return <div className="duel-side" data-side={side} data-gamepad={Boolean(gamepad)} data-phase={chain ? 'chain' : rhythm.phase}
     style={{ '--phase': chain ? '#ffd375' : phaseColor, '--life': health <= 25 ? '#ff816d' : '#60e4ba' }}>
     <div className="duel-name">
@@ -105,26 +94,18 @@ function DuelSide({ team, assist, side, cpu, lang, gamepad, field }) {
       <i style={{ width: percentage(health) }}/>
     </div>
     <div className="duel-stock">
-      <span>{gamepad ? '[LT]' : fr ? 'GARDE' : 'GUARD'} <b>{Math.floor(actor.guard)}</b></span>
+      <span>{fr ? 'GARDE' : 'GUARD'} <b>{Math.floor(actor.guard)}</b></span>
       <i><em style={{ width: percentage(actor.guard) }}/></i>
-      <span>{ready && !cpu ? gamepad ? '[RT]' : reverse ? '[O]' : '[R]' : fr ? 'JAUGE' : 'METER'} <b>{Math.floor(actor.meter)}</b></span>
+      <span>{fr ? 'JAUGE' : 'METER'} <b>{Math.floor(actor.meter)}</b></span>
       <i><em style={{ width: percentage(actor.meter) }}/></i>
     </div>
     <div className="duel-timing">
-      <b>{phase}</b>{keys && <kbd>{keys}</kbd>}
+      <b>{phase}</b>
       <span>{team.combo > 1 ? '×' + team.combo : ''}</span>
-      {technique && <small data-ready={available}>
-        {!cpu && <b>{gamepad ? 'B' : reverse ? 'L' : 'H'}</b>}<span>{technique.name}</span> {status}
-      </small>}
-      {!technique && actor.activeAbility && <small>{actor.activeAbility.name}</small>}
-    </div>
-    <div className="duel-identity">
-      <span>{style}</span>
-      <strong>{technique?.name || actor.activeAbility?.name || team.superName}</strong>
     </div>
     {field && <LandingBonus field={field} team={team} player={player} lang={lang}/>}
     <div className="duel-phase"><i style={{ width: percentage((chain?.progress ?? rhythm.progress) * 100) }}/></div>
-    {assist?.id && <small className="duel-assist">{gamepad ? '[L3]' : fr ? 'RENFORT' : 'ASSIST'} · {assist.used ? '—' : Math.floor(assist.charge) + '%'}</small>}
+    {assist?.id && <small className="duel-assist">{fr ? 'RENFORT' : 'ASSIST'} · {assist.used ? '—' : Math.floor(assist.charge) + '%'}</small>}
   </div>;
 }
 

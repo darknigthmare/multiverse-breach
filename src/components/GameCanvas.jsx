@@ -3,7 +3,7 @@ import { isEventAccent } from '../game/combatEventBuffs.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
 import { isFullGaugeEvent } from '../game/resonanceEventRules.js';
 import OriginalRpgFinale from './OriginalRpgFinale';
-import { applyActorAppearance } from '../game/wardrobe.js';
+import { applyPlayerAppearance } from '../game/wardrobe.js';
 import { resolveSourceScene } from '../game/sourceSceneStages.js';
 import { getSourceSceneEnemyPreloadOverride } from '../game/sourceSceneThreatAssets.js';
 import { getSourceSceneBackdropArt } from '../game/sourceSceneArtAssets.js';
@@ -200,7 +200,7 @@ function CosmeticAtlasPresentation({ mode, type, side = 'player', cosmetic }) {
   );
 }
 
-export default function GameCanvas({ lang, playerProfile, activeTeam, stage, heroLevels, equippedGear, equippedEventItems, heroTalents, heroSkins, inventory, completedStages, reputationProgress = {}, collectionBonusCount = 0, hiddenUniverses = [], disabledAssets = {}, customBattle = null, hudTheme = null, anchorCollection = null, onBattleEnd, onSessionComplete, onPauseRequest, sessionPaused: externalSessionPaused = false, dedicatedSession = false }) {
+export default function GameCanvas({ lang, playerProfile, activeTeam, stage, heroLevels, equippedGear, equippedEventItems, heroTalents, heroSkins, heroPalettes, inventory, completedStages, reputationProgress = {}, collectionBonusCount = 0, hiddenUniverses = [], disabledAssets = {}, customBattle = null, hudTheme = null, anchorCollection = null, onBattleEnd, onSessionComplete, onPauseRequest, sessionPaused: externalSessionPaused = false, dedicatedSession = false }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [showTouchControls, setShowTouchControls] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(any-pointer: coarse)')?.matches || window.innerWidth < 760));
   const [hudExpanded, setHudExpanded] = useState(() => !globalThis.matchMedia?.('(orientation: landscape) and (max-height: 600px)')?.matches);
@@ -303,11 +303,11 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const [activeSynergies, setActiveSynergies] = useState([]);
   // HUD updates must not rebuild the entire multi-universe roster each frame.
   const HEROES_DB = useMemo(() => [createPlayerHero(playerProfile), ...BASE_HEROES_DB].map(hero => {
-    return applyActorAppearance(hero, heroSkins?.[hero.id], SKIN_CATALOG, {
-      inventory,
+    return applyPlayerAppearance(hero, heroSkins?.[hero.id], SKIN_CATALOG, {
+      inventory, paletteId: heroPalettes?.[hero.id], level: heroLevels?.[hero.id],
       sourceLocked: Boolean(stage.sourceSceneId || (stage.incarnation && stage.enemyRosterExclusive))
     });
-  }), [playerProfile, heroSkins, inventory, stage.sourceSceneId, stage.incarnation, stage.enemyRosterExclusive]);
+  }), [playerProfile, heroSkins, heroPalettes, heroLevels, inventory, stage.sourceSceneId, stage.incarnation, stage.enemyRosterExclusive]);
   const disabledHeroSet = new Set(disabledAssets.heroes || []);
   const disabledEnemySet = new Set(disabledAssets.enemies || []);
   const disabledGearSet = new Set(disabledAssets.gear || []);

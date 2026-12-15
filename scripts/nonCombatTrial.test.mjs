@@ -176,6 +176,91 @@ test('legacy performers and pursuit abstractions no longer appear in the enemy c
   assert.ok(ENEMIES_DB['Le Cinquième Element'].monsters.length > 0);
 });
 
+function forestTrial(width = 1040, height = 460) {
+  const policy = LORE_WORLD_BOSS_POLICIES['Slender Man'];
+  const nonCombatTrial = inferNonCombatTrial(policy, {
+    universe: policy.universe, sourceId: 'legacy-stage-18', sourceName: 'Black Forest Page Rift'
+  });
+  const results = [];
+  const engine = new EngineNonCombatTrial(width, height, [hero('scout')], policy, {}, () => {},
+    (result, summary) => results.push({ result, summary }), { id: 18, universe: policy.universe, nonCombatTrial });
+  return { engine, results, actor: engine.getActiveHero(), clues: engine.objects.slice(0, -1), exit: engine.objects.at(-1) };
+}
+
+test('Black Forest accepts eight clues in any order, then requires walking to extraction', () => {
+  const { engine, results, actor, clues, exit } = forestTrial();
+  assert.equal(engine.trial.id, 'legacy-stage-18');
+  assert.equal(engine.trial.type, 'escape-evidence');
+  assert.equal(engine.trial.requiredProgress, 9);
+  assert.equal(clues.length, 8);
+  assert.ok(clues.every(o => o.kind === 'evidence' && !o.gatedBy && !('integrity' in o)));
+  assert.equal(exit.kind, 'extraction');
+  assert.equal(exit.gatedBy, 'all-evidence');
+  assert.equal(engine.triggerMeleeAction('player', 'AttackLight'), false);
+  assert.equal(engine.beginChargedMeleeAttack('player'), false);
+  assert.equal(engine.triggerAbility(actor, 'special'), false);
+  assert.deepEqual(engine.enemies, []);
+  assert.match(engine.getObjectiveText('fr'), /INDICES 0\/8 · SORTIE FERMÉE/);
+  // Visit the exit first, collecting only the four ground-level clues on the way.
+  const walkTo = p => {
+    for (let n = 0; n < 500 && !engine.gameOver && Math.abs(actor.x - p.x) > 1.5; n++) {
+      engine.update({ left: actor.x > p.x, right: actor.x < p.x });
+    }
+  };
+  walkTo(exit);
+  assert.ok(Math.abs(actor.x - exit.x) <= 1.5);
+  assert.deepEqual(clues.map(o => o.completed), [true, false, true, false, true, false, true, false]);
+  assert.equal(engine.isObjectLocked(exit), true);
+  assert.equal(exit.completed, false);
+  assert.equal(engine.mistakes, 0);
+  for (const clue of clues.filter(o => !o.completed).reverse()) {
+    walkTo(clue);
+    assert.match(engine.getInteractionHint('fr'), /SAUTE/);
+    engine.update({ jump: true });
+    for (let n = 0; n < 48; n++) engine.update({});
+    assert.equal(clue.completed, true);
+  }
+  assert.equal(results.length, 0);
+  assert.equal(engine.isObjectLocked(exit), false);
+  assert.match(engine.getObjectiveText('en'), /CLUES 8\/8 · EXIT OPEN/);
+  walkTo(exit);
+  engine.update({});
+  assert.equal(exit.completed, true);
+  assert.equal(results.length, 1);
+  assert.equal(results[0].result, 'victory');
+  assert.equal(results[0].summary.successfulInteractions, 9);
+});
+
+test('Black Forest auto traversal reaches every clue physically, including from a locked exit', () => {
+  for (const [width,height] of [[1040,460],[640,360]]) for (const reverse of [false,true]) {
+    const {engine,results,actor,exit} = forestTrial(width,height);
+    if (reverse) actor.x = exit.x;
+    engine.autoBattle = true;
+    const seen = new Set();
+    for (let n = 0; n < engine.trial.timeLimitFrames && !engine.gameOver; n++) {
+      engine.update({});
+      for (const o of engine.objects) if (o.completed && !seen.has(o.id)) {
+        assert.ok(Math.hypot(actor.x-o.x, actor.y-o.y)<=50, o.id);
+        seen.add(o.id);
+      }
+    }
+    assert.equal(results[0].result,'victory');
+    assert.equal(seen.size,9);
+    assert.equal([...seen].at(-1),exit.id);
+  }
+});
+
+test('Black Forest preserves its timeout and leaves an explicit author override intact', () => {
+  const {engine,results} = forestTrial();
+  assert.equal(engine.trial.timeLimitFrames, 1800);
+  for (let n = 0; n < engine.trial.timeLimitFrames; n++) engine.update({});
+  assert.equal(results[0].result, 'defeat');
+  const override = inferNonCombatTrial(engine.policy, {nonCombatTrial: {type:'evidence', targetCount:2}});
+  assert.equal(override.objects.length,3);
+  assert.equal(override.objects.at(-1).kind,'submission');
+  assert.equal(override.forbidAttacks,undefined);
+});
+
 test('explicit composite evidence extraction and custom neutral objects stay deterministic', () => {
   const trial = inferNonCombatTrial(makePolicy('Recover proof and escape.', {
     type: 'escape/evidence',

@@ -10,9 +10,9 @@ const STRIDE = 10;
 export const MAX_TRAIL_BYTES = MAX_POSES * STRIDE * Float32Array.BYTES_PER_ELEMENT;
 const EPSILON = 1e-7;
 
-function layout(track) {
+function layout(track, width = track.roadWidth) {
   // A stable id can outlive an edited road. Retire its incompatible ghost.
-  const data = JSON.stringify([track.roadWidth, track.waypoints.map(p => [p.x, p.y]), track.checkpoints.length]);
+  const data = JSON.stringify([width, track.waypoints.map(p => [p.x, p.y]), track.checkpoints.length]);
   let hash = 2166136261;
   for (let i = 0; i < data.length; i++) hash = Math.imul(hash ^ data.charCodeAt(i), 16777619);
   return hash >>> 0;
@@ -34,7 +34,11 @@ export function encodeTrialRecord(track, record) {
 const inRange = (number, min, max) => Number.isFinite(number) && number >= min && number <= max;
 
 export function decodeTrialRecord(track, raw, lookup = getKartForHero) {
-  if (raw?.version !== 1 || raw.trackId !== track.id || raw.layout !== layout(track)) return null;
+  if (raw?.version !== 1 || raw.trackId !== track.id) return null;
+  // A wider shoulder keeps old trajectories and sectors valid. The hash still
+  // covers every centreline point and checkpoint count, including old records.
+  if (raw.layout !== layout(track) && !(track.previousRoadWidth < track.roadWidth
+    && raw.layout === layout(track, track.previousRoadWidth))) return null;
   const { frames, time, gates, fastest, heroId, paint } = raw;
   const count = track.checkpoints.length;
   if (!(frames instanceof Float32Array) || frames.length < STRIDE * 2 || frames.length % STRIDE

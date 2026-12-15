@@ -1,3 +1,4 @@
+import { paletteSpriteImage } from '../game/spritePalette.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { getKartDriverFrame } from '../game/kart/kartRoster.js';
 import { recolorKartAtlas } from '../game/kart/kartLivery.js';
@@ -27,7 +28,7 @@ export default function KartSpritePreview({ spec, kind = 'driver', className = '
       image = new Image();
       image.onload = () => {
         if (disposed) return;
-        let drawable = image;
+        let drawable = kind === 'driver' ? paletteSpriteImage(image, spec) : image;
         if (kind === 'kart' && spec?.livery && source === spec.sprite2D?.src) {
           const key = `${spec.id}|${source}|${spec.livery.sourceColor}|${spec.color}`;
           if (paintCacheRef.current?.key !== key) {

@@ -1,3 +1,4 @@
+import { applyDriverPalettes } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EngineRace, KART_GARAGE_UPGRADES, RACE_ASSETS, RACE_TRACKS } from '../game/engineRace';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
@@ -238,6 +239,7 @@ export default function RaceMode({
   setPortalCollection,
   hiddenUniverses = [],
   unlockedHeroes = null,
+  heroes,
   onSessionStart,
   onSessionEnd,
   onPauseRequest,
@@ -327,7 +329,9 @@ export default function RaceMode({
 
   const activeHudTheme = resolveActiveHudTheme(portalCollection, hiddenUniverses);
   const hiddenUniverseSet = useMemo(() => new Set(hiddenUniverses), [hiddenUniverses]);
-  const roster = useMemo(() => getKartRoster({ hiddenUniverses, playerProfile }), [hiddenUniverses, playerProfile]);
+  const roster = useMemo(() => applyDriverPalettes(
+    getKartRoster({ hiddenUniverses, playerProfile }), heroes
+  ), [hiddenUniverses, playerProfile, heroes]);
   const rosterUniverses = useMemo(() => [...new Set(roster.map(pilot => pilot.universe))].sort((a, b) => a.localeCompare(b)), [roster]);
   const ownedPilotIds = useMemo(() => new Set(unlockedHeroes == null
     ? roster.map(pilot => pilot.heroId)

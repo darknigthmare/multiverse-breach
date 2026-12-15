@@ -44,7 +44,7 @@ with sync_playwright() as pw:
                 initial = page.evaluate('side => window.__fighterRanged.prepare(side, "far")', side)
                 assert initial['id'] == actor
                 key = 'R' if side == 'player' else 'O'
-                button = page.locator('.fighter-touch-controls button').filter(has_text=re.compile('^' + key + '$'))
+                button = page.locator(f'.fighter-touch-controls [data-seat="{side}"] button[data-action="super"]')
                 result['step'] = 'out-of-range-refusal'
                 page.locator('#qa-pause').click()
                 page.wait_for_function('!window.__fighterRanged.engine.paused')

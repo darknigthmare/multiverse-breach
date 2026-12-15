@@ -1,3 +1,4 @@
+import { unlockedSpritePalette } from './spritePalette.js';
 import { OFFICIAL_COSTUMES_R14, WARDROBE_RESEARCH_R14, WARDROBE_SOURCE_SCOPES_R14 } from './wardrobeOfficialR14.js';
 import { OFFICIAL_COSTUMES_R13, WARDROBE_RESEARCH_R13, WARDROBE_SOURCE_SCOPES_R13 } from './wardrobeOfficialR13.js';
 import { OFFICIAL_COSTUMES_R12, WARDROBE_RESEARCH_R12, WARDROBE_SOURCE_SCOPES_R12 } from './wardrobeOfficialR12.js';
@@ -157,7 +158,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
   if(!skin || (skin.heroId && skin.heroId!==actor.id) || (skin.universe && skin.universe!==actor.universe))return actor;
   const colors={};
   for(const key of LEGACY_COLOR_KEYS) if(typeof skin.colors?.[key]==='string' && /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i.test(skin.colors[key]))colors[key]=skin.colors[key];
-  return {...actor,...colors,activeSkin:skin};
+  return {...actor,...colors,activeSkin:skin,spritePalette:skin};
 }
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
   if(ownedFieldVariant(actor,selectedId,inventory))return 'FIELD_VARIANT';
@@ -166,4 +167,19 @@ export function wardrobeSelectionStatus(actor,selectedId,inventory) {
   if(resolveWardrobeEffect(actor,selectedId))return 'PROCEDURAL_EFFECT';
   if([...getOfficialCostumes(actor),...getOriginalCostumes(actor)].some(c=>c.id===selectedId))return 'ASSET_PENDING';
   return 'UNKNOWN_OR_LEGACY';
+}
+
+// A colour channel is independent of the outfit slot. Saves made before that
+// split keep resolving their existing palette ID until the player changes it.
+export function applyPlayerAppearance(actor, selectedId, catalogue, options = {}) {
+  if (!actor || options.sourceLocked || actor.sourceLocked || actor.sourceSceneId) return actor;
+  const legacy = selectedId && selectedId !== 'default' && Object.hasOwn(catalogue, selectedId);
+  const dressed = legacy ? actor : applyActorAppearance(actor, selectedId, catalogue, options);
+  const id = options.paletteId ?? (legacy ? selectedId : null);
+  if (!id || id === 'default') return dressed;
+  const swatch = unlockedSpritePalette(id, options.level);
+  if (swatch) return { ...dressed, ...swatch.colors, spritePalette: swatch };
+  if (!Object.hasOwn(catalogue, id) || !Array.isArray(options.inventory) || !options.inventory.includes(id)) return dressed;
+  const coloured = applyActorAppearance(dressed, id, catalogue);
+  return dressed.activeSkin && coloured !== dressed ? { ...coloured, activeSkin: dressed.activeSkin } : coloured;
 }

@@ -108,3 +108,25 @@ test('both seats display only available controller links and counters', () => {
     assert.equal(fighterRiposteKeys({ light: false, heavy: true }, reverse, true), 'Y');
   }
 });
+
+test('while paused, either pad navigates the pause menu with fresh presses and never acts in the duel', () => {
+  const { calls, pads, engine, reader } = setup();
+  const paused = () => reader.read(engine, pads, true);
+  for (const pad of pads) {
+    for (const [key, action] of [[4, 'previous'], [5, 'next'], [12, 'up'], [13, 'down'], [14, 'left'],
+      [15, 'right'], [0, 'select'], [1, 'back'], [6, 'pageUp'], [7, 'pageDown']]) {
+      pad.buttons[key] = { pressed: true };
+      assert.equal(paused().navigation, action);
+      assert.equal(paused().navigation, undefined);
+      pad.buttons = [];
+      paused();
+    }
+    pad.axes = [0, -1];
+    assert.equal(paused().navigation, 'up');
+    reader.reset(pad.index);
+    assert.equal(paused().navigation, undefined);
+    pad.axes = [0, 0];
+    paused();
+  }
+  assert.deepEqual(calls, []);
+});

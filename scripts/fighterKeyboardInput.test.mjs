@@ -61,6 +61,7 @@ function fixture(opponentControl = 'cpu') {
     sessionExitRequestRef: { current: 0 }, sessionExitRequest: 1,
     summary: null, customConfig: null, onExit: noop,
     sound: { playSfx: noop, stopBgm: noop }, active: true,
+    viewport: { dispose() { this.disposed = true; } },
     cancelAnimationFrame: noop, animationId: 1, console: { error: noop }, error: new Error('fixture render failure')
   };
   synchronizeFighterControlOwners(engine, env.inputRef, env.inputOwnersRef, env.heldInputsRef.current);
@@ -305,6 +306,7 @@ for (const [name, reset] of resets) test(`${name} clears sources; late releases 
   f.down(event('q', 'KeyQ')); f.down(event('e', 'KeyE'));
   f.down(event('ArrowLeft', 'ArrowLeft')); f.touch('guard', true, 'cpu');
   f.step(); reset(f);
+  if (name === 'unmount') assert.equal(f.env.viewport.disposed, true);
   assert.deepEqual(f.held(), { player: {}, cpu: {} });
   assert.deepEqual(f.env.inputRef.current, { player: {}, cpu: {} });
   f.up(event('Q', 'KeyQ')); f.up(event('u', 'KeyE')); f.up(event('ArrowLeft', 'ArrowLeft'));
