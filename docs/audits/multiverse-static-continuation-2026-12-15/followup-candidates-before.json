@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "auditDate": "2026-12-15",
+  "treeHead": "c805d59d0024c134620d1193f6b946717e02897b",
+  "trackedBlobCount": 34140,
+  "projectedPathCount": 46712,
+  "treeListingSha256": "338d44333c76e24a60ce9b452ca54b235beca722a7497d81bd04fe24542f6f1d",
+  "method": "Candidate identities, resolved paths and layouts were observed in a successful loadSpritePromptCatalogs execution earlier in this same agent turn. Their path absences were checked against complete projected git tree then and checked again now against explicit treeHead. Media sparsity is not used as an absence signal.",
+  "candidates": [
+    {
+      "universe": "Portal",
+      "sourceRecord": "ENEMIES_DB[\"Portal\"].monsters[0]",
+      "actorId": null,
+      "actorName": "Aperture Security Turret",
+      "manifestId": "portal-aperture-security-turret",
+      "kind": "enemy",
+      "manifestAvailable": false,
+      "manifestProvenanceStatus": "missing",
+      "runtimeSource": "/sprites/generated/bosses/portal/aperture-security-turret.png",
+      "runtimeLayout": {
+        "columns": 4,
+        "rows": 4,
+        "rowByState": null
+      },
+      "inProjectedGit": false
+    },
+    {
+      "universe": "Portal",
+      "sourceRecord": "ENEMIES_DB[\"Portal\"].monsters[3]",
+      "actorId": null,
+      "actorName": "Frankenturret Cube",
+      "manifestId": "portal-frankenturret-cube",
+      "kind": "enemy",
+      "manifestAvailable": false,
+      "manifestProvenanceStatus": "missing",
+      "runtimeSource": "/sprites/generated/bosses/portal/frankenturret-cube.png",
+      "runtimeLayout": {
+        "columns": 4,
+        "rows": 4,
+        "rowByState": null
+      },
+      "inProjectedGit": false
+    },
+    {
+      "universe": "Mass Effect",
+      "sourceRecord": "ENEMIES_DB[\"Mass Effect\"].monsters[2]",
+      "actorId": null,
+      "actorName": "Geth Trooper Robot",
+      "manifestId": "mass-effect-geth-trooper-robot",
+      "kind": "enemy",
+      "manifestAvailable": false,
+      "manifestProvenanceStatus": "missing",
+      "runtimeSource": "/sprites/generated/bosses/mass-effect/geth-trooper-robot.png",
+      "runtimeLayout": {
+        "columns": 4,
+        "rows": 4,
+        "rowByState": null
+      },
+      "inProjectedGit": false
+    },
+    {
+      "universe": "Mass Effect",
+      "sourceRecord": "ENEMIES_DB[\"Mass Effect\"].monsters[5]",
+      "actorId": null,
+      "actorName": "Cerberus Phantom",
+      "manifestId": "mass-effect-cerberus-phantom",
+      "kind": "enemy",
+      "manifestAvailable": false,
+      "manifestProvenanceStatus": "missing",
+      "runtimeSource": "/sprites/generated/bosses/mass-effect/cerberus-phantom.png",
+      "runtimeLayout": {
+        "columns": 4,
+        "rows": 4,
+        "rowByState": null
+      },
+      "inProjectedGit": false
+    },
+    {
+      "universe": "Mass Effect",
+      "sourceRecord": "ENEMIES_DB[\"Mass Effect\"].bosses[2]",
+      "actorId": null,
+      "actorName": "Saren Arterius",
+      "manifestId": "mass-effect-saren-arterius",
+      "kind": "boss",
+      "manifestAvailable": false,
+      "manifestProvenanceStatus": "missing",
+      "runtimeSource": "/sprites/generated/bosses/mass-effect/saren-arterius.png",
+      "runtimeLayout": {
+        "columns": 4,
+        "rows": 4,
+        "rowByState": null
+      },
+      "inProjectedGit": false
+    }
+  ],
+  "runtimeMutations": 0,
+  "limitations": [
+    "A second attempt to reload the entire game graph failed when the new scripts/recordedStaticSpriteDelivery.mjs became unmaterialized during concurrent sparse-checkout work. No success is claimed for that final graph reload. The successful earlier graph load had these exact5 actor rows.",
+    "No generation, visual acceptance or artwork delivery is claimed by this candidate audit."
+  ]
+}

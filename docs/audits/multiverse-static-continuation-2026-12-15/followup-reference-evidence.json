@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Read-only candidate and reference research; no art generated and no runtime files edited by this agent.",
+  "auditFile": "followup-candidates-before.json",
+  "references": [
+    {
+      "referenceId": "portal-turret-valve-trailer-9s",
+      "subject": "Aperture Security Turret",
+      "incarnation": "Portal 2 sentry turret, 2011 official Valve promotional trailer",
+      "primarySource": true,
+      "sourcePage": "https://www.thinkwithportals.com/media_15.php",
+      "sourceDescription": "Valve official site: Investment Opportunity #3: Turrets. Same clip listed as Portal 2 - Turrets (English), movie80752 in Valve Steam app620 API.",
+      "catalogUrl": "https://store.steampowered.com/api/appdetails?appids=620",
+      "videoManifestUrl": "https://video.akamai.steamstatic.com/store_trailers/620/4971/b727f5d233494afd55752c6e189b6e8b539d8480/1750108756/dash_h264.mpd?t=1682715720",
+      "frameTimeSeconds": 9,
+      "extraction": "ffmpeg frame extracted at9s from stream0 init + first4 chunks. No content retouching, background removal, recoloring or recomposition.",
+      "filename": "turret_official_9s.png",
+      "bytes": 141359,
+      "sha256": "bb9627536bedb26e5c4b267cab47dd0b490b4060c810f4d9c712750961c6cb45",
+      "dimensions": [
+        940,
+        528
+      ],
+      "visuallyInspected": true,
+      "observations": [
+        "Complete three-quarter turret with all three tripod feet and antenna visible.",
+        "White outer armor, narrow central red eye, dark mechanical core, open lateral weapon panels.",
+        "Source includes gray ground/shadow and Aperture watermark; these are reference elements, not production output."
+      ],
+      "framingLimits": [
+        "Only this single three-quarter view inspected; rear surface and full rotation are not demonstrated.",
+        "A generated static cutout must use actual alpha and preserve the complete silhouette."
+      ],
+      "clip": {
+        "filename": "turret-reference-clip-0-12s.mp4",
+        "bytes": 3350704,
+        "sha256": "ce50b482b3521a68c087991d40752c7cbeb8e64fad344fe48c49abc3bb84de61",
+        "dimensions": null
+      }
+    },
+    {
+      "referenceId": "portal-frankenturret-model-screenshot",
+      "subject": "Frankenturret Cube",
+      "incarnation": "Portal2 original game model screenshot",
+      "primarySource": false,
+      "sourcePage": "https://theportalwiki.com/wiki/File:Portal2_MonsterTurret_b.png",
+      "imageUrl": "https://i1.theportalwiki.net/img/c/c5/Portal2_MonsterTurret_b.png",
+      "sourceDescription": "PortalWiki file page labels this as a screenshot of Portal2 with Valve Corporation copyright, original uploaded April2011. This is a community host of game imagery, not an official Valve CDN.",
+      "webPageRevision": "https://theportalwiki.com/w/index.php?title=File:Portal2_MonsterTurret_b.png&oldid=9550",
+      "filename": "frankenturret_portal2_model.png",
+      "bytes": 425408,
+      "sha256": "aa6563223aa0ef5da4745ef5a4f6ec5cd1006e2165ff8ffdb0375f495a060924",
+      "dimensions": [
+        687,
+        856
+      ],
+      "visuallyInspected": true,
+      "observations": [
+        "Two tall turret front shells with two red lenses attached to Weighted Storage Cube assembly.",
+        "Front mechanical limbs and feet visible; side cube face and internal dark machinery visible.",
+        "White casing carries wear/scratches."
+      ],
+      "framingLimits": [
+        "Very tight frame: foot tips approach canvas edges.",
+        "Rear feet/surfaces occluded; no rotation/multiview proof.",
+        "No claim that model screenshot alone certifies new generated sprite fidelity."
+      ],
+      "productionStatus": "reference-prepared-no-generation-by-this-agent"
+    }
+  ],
+  "pendingGethReference": {
+    "subject": "Geth Trooper Robot",
+    "incarnation": "Mass Effect3 Geth Trooper",
+    "primaryCreatorPage": "https://jwurzbach.artstation.com/projects/RKglX",
+    "creator": "Jaemus Wurzbach",
+    "primaryCreatorEvidence": "Portfolio states he created Hi Poly, Game res, Textures and Materials for the named Mass Effect3 Geth Trooper.",
+    "teamInterviewPage": "https://www.zbrushcentral.com/t/interview-mass-effect-3-bioware-new-images-added-may-3/309131",
+    "referenceCandidates": [
+      "https://www.zbrushcentral.com/uploads/default/original/3X/e/6/e6b4aa9ec813213f6415390f1a2befac7201fa5a.jpeg",
+      "https://www.zbrushcentral.com/uploads/default/original/4X/8/b/8/8b8ac4d8c57b14715d9a34575049e5df7130a3e2.jpeg"
+    ],
+    "webEvidenceVerified": true,
+    "localImagesRetrieved": false,
+    "visuallyInspected": false,
+    "block": "Public direct image/creator page requests returned HTTP403. No image bytes available locally. No alternate identity or guessed silhouette used.",
+    "nextAction": "Retrieve an accessible exact creator/game reference and inspect it before generation. Distinguish normal Trooper from Prime, Legion, Hunter and other lineup units."
+  },
+  "canonicalFidelityApproved": false,
+  "copyrightHandling": "Reference files remain scratch research inputs. Do not redistribute source movie/model images as newly generated project sprites."
+}

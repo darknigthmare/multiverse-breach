@@ -1,5 +1,6 @@
 import { selectSourceSceneParticipants, createSourceSceneEncounter, executeSourceSceneCommand, aimSourceSceneMask, advanceSourceScene, getSourceSceneState, getSourceSceneSummary, runSourceSceneAI } from './sourceSceneEncounter.js';
 import { drawSourceSceneBoard } from './sourceScenePresentation.js';
+import { getSourceSceneActorRenderContext } from './sourceSceneActorVisuals.js';
 import { canUseTacticsAttack, captureTacticsAttackCommitment } from './tacticsAttackCommitment.js';
 import { prepareTacticsHealing } from './tacticsSourceHealing.js';
 // FF Tactics / Metal Slug Tactics Grid Battle Engine with Obstacles & Synergies
@@ -3539,11 +3540,21 @@ export class EngineTactics {
         this.traceCellPath(ctx, cell.x, cell.y, 2);
         ctx.stroke();
         if (cell.cost > 0) {
-          const bounds = this.getCellBounds(cell.x, cell.y, 2);
-          const center = this.gridToScreen(cell.x, cell.y);
           ctx.fillStyle = '#b8ffd2';
           ctx.font = '9px "Press Start 2P"';
-          ctx.fillText(`${cell.cost} AP`, center.x - 18, bounds.bottom - 9);
+          if (this.sourceScene) {
+            // Scene props reserve the center and lower edge for their labels.
+            const corner = this.getCellPolygon(cell.x, cell.y)[1];
+            ctx.save();
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(`${cell.cost} AP`, corner.x - 8, corner.y + 13);
+            ctx.restore();
+          } else {
+            const bounds = this.getCellBounds(cell.x, cell.y, 2);
+            const center = this.gridToScreen(cell.x, cell.y);
+            ctx.fillText(`${cell.cost} AP`, center.x - 18, bounds.bottom - 9);
+          }
         }
       });
     }
@@ -3656,7 +3667,8 @@ export class EngineTactics {
         drawPixelEnemy(ctx, unit.x, unit.y, unit, animTime, unit.facing, 68 * renderScale);
       }
     } else {
-      drawPixelSprite(ctx, unit.x, unit.y, unit, animTime, unit.facing, 72 * renderScale, 'tactics');
+      drawPixelSprite(ctx, unit.x, unit.y, unit, animTime, unit.facing, 72 * renderScale,
+        getSourceSceneActorRenderContext(this, unit));
     }
 
     if (unit === this.activeUnit && unit.currentHp > 0) {
@@ -3847,7 +3859,8 @@ export class EngineTactics {
     ctx.fill();
     ctx.fillRect(x + 7, y + 13, width - 14, height - 11);
 
-    drawCombatantBust(ctx, x, y, width, height, entry.unit, entry.type);
+    drawCombatantBust(ctx, x, y, width, height, entry.unit, entry.type,
+      getSourceSceneActorRenderContext(this, entry.unit));
     ctx.restore();
   }
 

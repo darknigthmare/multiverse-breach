@@ -1,6 +1,7 @@
 import { DISCIPLINE_SPRITE_LAYOUTS, getDisciplineSpriteLayout, getDisciplineSpriteSources } from './disciplineSprites.js';
 import { getCloudMeadowSpriteLayout, getCloudMeadowSpriteSrc } from './cloudMeadowCharacters.js';
 import { getQuarantinedCanonSprite } from './canonicalSpriteQuarantine.js';
+import { FREEMAN_SOURCE_SCENE_VISUAL, RIPLEY_PRESSURE_SUIT_SOURCE_SCENE_VISUAL, getSourceSceneActorVisualAsset } from './sourceSceneActorVisuals.js';
 import {
   getMeleeAnimationFrame,
   getMeleeAnimationManifest,
@@ -40,6 +41,7 @@ export const ROI_BURGONDE_BOSS_SPRITE = '/sprites/generated/bosses/kaamelott/roi
 // Reviewed sprite corrections have their own audited sheets. Historical PNGs
 // remain available with their original provenance and as documented variants.
 export const CORRECTED_CANON_HERO_SPRITES = Object.freeze({
+  naru_prey: "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
   hicks: "/sprites/generated/heroes/alien/hicks-v2-fidelity-wave13-2026-11-09.png",
   feral_predator: "/sprites/generated/heroes/prey/feral-predator-v2-fidelity-wave13-2026-11-09.png",
   ripley: "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
@@ -105,6 +107,18 @@ export const CORRECTED_CANON_HERO_SPRITES = Object.freeze({
 });
 
 export const CORRECTED_HERO_SPRITE_VARIANTS = Object.freeze({
+  naru_prey: Object.freeze([
+    Object.freeze({
+      id: 'fidelity-2026-12-14',
+      label: 'Naru — Prey 2022, tenue de chasse et hache à corde',
+      src: CORRECTED_CANON_HERO_SPRITES.naru_prey,
+      current: true,
+      visualReviewStatus: 'close-to-reference',
+      canonicalFidelityApproved: false,
+      animationStatus: 'adapted-4x4-gameplay-not-cinematic-motion'
+    }),
+    Object.freeze({ id: 'original', label: 'Ancien atlas du projet conservé', src: '/sprites/generated/heroes/prey/naru-prey.png', current: false })
+  ]),
   hicks: Object.freeze([
     Object.freeze({ id: "fidelity-wave13-2026-11-09", label: "Hicks — Aliens 1986, fidélité revue et 16 poses (2026-11-09)", src: CORRECTED_CANON_HERO_SPRITES.hicks, current: true }),
     Object.freeze({ id: 'original', label: 'Ancien atlas du projet conservé', src: "/sprites/generated/heroes/alien/hicks.png", current: false })
@@ -516,14 +530,21 @@ export const HALO_COMPLETE_SPRITE_PACKS = {
 };
 
 export const SPRITE_SHEET_LAYOUTS = {
+  [FREEMAN_SOURCE_SCENE_VISUAL.assetPath]: FREEMAN_SOURCE_SCENE_VISUAL.layout,
+  [RIPLEY_PRESSURE_SUIT_SOURCE_SCENE_VISUAL.assetPath]: RIPLEY_PRESSURE_SUIT_SOURCE_SCENE_VISUAL.layout,
   ...DISCIPLINE_SPRITE_LAYOUTS,
+  [CORRECTED_CANON_HERO_SPRITES.naru_prey]: {
+    // Four gameplay pose rows; this is not a reconstruction of film motion.
+    columns: 4,
+    rows: 4,
+    rowByState: { idle:0,run:1,attack:2,hit:3 }
+  },
   '/sprites/generated/bosses/predator/feral-predator.png': {
-    // Reuse the existing full-body Prey Feral image as one static figure.
-    // No invented animation frames or 4x4 cropping of a single character.
-    // Film 2022 visual acceptance and independent animation still pending.
-    columns: 1,
-    rows: 1,
-    rowByState: { idle:0,run:0,attack:0,defense:0,support:0,special:0,hit:0,dead:0 }
+    // The existing 1024-square PNG is a 4x4 atlas, not one static figure.
+    // Its masked appearance must still not be used after the mask is stolen.
+    columns: 4,
+    rows: 4,
+    rowByState: { idle:0,run:1,attack:2,hit:3 }
   },
   '/sprites/generated/bosses/godzilla-the-animated-series/crustaceous-rex.png': {
     // One complete static figure. Movement/combat animation is not supplied.
@@ -532,6 +553,16 @@ export const SPRITE_SHEET_LAYOUTS = {
     // Native 1254 px image: retain the silhouette and 24 px below its feet,
     // matching the generated-sprite renderer's source-space ground offset.
     trim: { bottom: 69 },
+    rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
+  },
+  '/sprites/generated/bosses/portal/frankenturret-cube.png': {
+    // One static left-facing figure; movement/combat animations remain pending.
+    columns: 1,
+    rows: 1,
+    sourceFacing: 'left',
+    // Native 1254 px PNG: all alpha > 1 pixels end at y=1120. Keep 24 px
+    // below the feet for the renderer's source-space ground offset.
+    trim: { bottom: 110 },
     rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
   },
   '/sprites/generated/bosses/the-aether-crown/lord-pneuma.png': {
@@ -938,10 +969,16 @@ const getOriginalHeroSpriteSheetSrc = (hero, context = 'auto') => {
   return `/sprites/generated/heroes/${slugifyAsset(hero.universe)}/${slugifyAsset(hero.id)}.png`;
 };
 
-export const getHeroSpriteSheetSources = (hero, context = 'auto') => getQuarantinedCanonSprite(hero) ? [] : [...new Set([
-  ...getDisciplineSpriteSources(hero),
-  getOriginalHeroSpriteSheetSrc(hero, context)
-].filter(Boolean))];
+export const getHeroSpriteSheetSources = (hero, context = 'auto') => {
+  if (getQuarantinedCanonSprite(hero)) return [];
+  const sceneAsset = getSourceSceneActorVisualAsset(hero, context);
+  if (sceneAsset) return [sceneAsset.assetPath];
+  const mode = typeof context === 'string' ? context : context?.mode || 'auto';
+  return [...new Set([
+    ...getDisciplineSpriteSources(hero),
+    getOriginalHeroSpriteSheetSrc(hero, mode)
+  ].filter(Boolean))];
+};
 
 export const getHeroSpriteSheetSrc = (hero, context = 'auto') => (
   getHeroSpriteSheetSources(hero, context)[0] || ''

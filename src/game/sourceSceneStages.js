@@ -44,6 +44,11 @@ export function getSourceSceneCompanionCell(scene, prop) {
   const actor = scene.actor, field = scene.definition.field;
   if (!Number.isInteger(actor?.gridX) || !Number.isInteger(actor?.gridY) || !field) return fallback;
   const forbidden = new Set((field.blocked || []).map(([x, y]) => `${x},${y}`));
+  // Sarii accompanies the hunter along the bank; he does not stand in the
+  // mire prepared for Feral when Naru moves to its right-hand neighbour.
+  for (const obstacle of field.props || []) {
+    if (obstacle.kind === 'bog') forbidden.add(`${obstacle.x},${obstacle.y}`);
+  }
   const adjacent = [
     { x: actor.gridX - 1, y: actor.gridY },
     { x: actor.gridX, y: actor.gridY + 1 },

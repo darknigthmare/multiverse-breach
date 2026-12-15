@@ -32,13 +32,13 @@
   },
   "availableCounts": {
     "heroes": 1912,
-    "enemies": 608,
+    "enemies": 609,
     "bosses": 713,
     "trials": 334,
     "items": 1597,
     "finales": 55,
     "stages": 304,
-    "total": 5523
+    "total": 5524
   },
   "verifiedOpenAiCounts": {
     "heroes": 1101,
@@ -52,13 +52,13 @@
   },
   "missingCounts": {
     "heroes": 0,
-    "enemies": 910,
+    "enemies": 909,
     "bosses": 794,
     "trials": 0,
     "items": 0,
     "finales": 0,
     "stages": 888,
-    "total": 2592
+    "total": 2591
   },
   "entries": [
     {
@@ -49728,19 +49728,33 @@
       "universe": "Portal",
       "output": "/sprites/generated/bosses/portal/frankenturret-cube.png",
       "frame": {
-        "width": 256,
-        "height": 256,
-        "columns": 4,
+        "width": 1254,
+        "height": 1254,
+        "columns": 1,
         "rows": [
-          "idle",
-          "run",
-          "attack",
-          "hit"
+          "idle"
         ]
       },
-      "available": false,
-      "source": null,
-      "provenanceStatus": "missing"
+      "available": true,
+      "source": "openai",
+      "provenanceStatus": "recorded-static-imagegen",
+      "provenanceRecord": "docs/assets/FRANKENTURRET_STATIC_2026-12-15.json",
+      "referenceUrl": "https://theportalwiki.com/wiki/File:Portal2_MonsterTurret_b.png",
+      "visualAnchor": "Portal 2 Weighted Storage Cube joined to two sentry turret fronts, white worn shells, two red optics and exposed black mechanical legs.",
+      "incarnation": "Portal 2 (2011) — Wheatley turret-cube hybrid",
+      "generationId": "exec-75cf8e39-ba7a-433d-8ccb-85abdaa6f9ac",
+      "outputSha256": "3bb56b7d39cad638be4fbf182ef47814276ca8ea17364d9bfcb95336de6c593a",
+      "spritePrompt": "Use case: style-transfer. Asset type: one full-body static 2D game sprite for Multiverse Breach. The attached reference is the original Portal 2 Frankenturret (Monster Turret) model, a single cube-and-turret hybrid. Redraw this exact complete machine as a crisp hand-painted 2D sprite. Preserve the twin tall narrow white turret front shells with two separate red radial optical eyes, their staggered heights, scratched off-white surfaces, dark exposed interior, compact gray weighted-cube body with large recessed circular side detail and beveled reinforced corners, visible cables and the two slender black front legs with white curved upper guards. Keep the mechanical proportions, the physical joins and the recognizable silhouette of the game reference. Use a three-quarter side view facing right, neutral still pose, whole body and every foot and shell tip inside a square canvas with generous clear padding. Clean dark contours and controlled cel shading suitable for a 2D battle game at 128–256px display height. Match the reference's white, gray, dark metal and red-eye palette. True transparent background. No floor, shadow, scenery, new appendages, other robot, effects, captions, labels or watermark. Exactly one single static pose, no grid and no animation sheet. The original source is tightly framed: make the subject smaller within the canvas to retain its entire outline.",
+      "frameCount": 1,
+      "animated": false,
+      "animationStatus": "pending",
+      "renderTrim": {
+        "bottom": 110
+      },
+      "sourceFacing": "left",
+      "visualReviewStatus": "close-to-reference",
+      "canonicalFidelityApproved": false,
+      "exactOneToOneStatus": "unverified"
     },
     {
       "kind": "enemy",

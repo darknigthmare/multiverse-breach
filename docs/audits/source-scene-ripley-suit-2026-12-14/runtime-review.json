@@ -1,0 +1,5507 @@
+{
+  "date": "2026-12-14",
+  "renderer": "@napi-rs/canvas Canvas2D",
+  "browserTested": false,
+  "logicalCanvas": "1040x460",
+  "inventory": "git-index",
+  "clock": {
+    "implementation": "src/game/fixedStepClock.js",
+    "stepMs": 16.666666666666668,
+    "timestamps": "deterministic 60 Hz frame timestamps; no wall-clock waits",
+    "speed": 1
+  },
+  "scope": "Actual EngineTactics movement/action methods, update/draw, scene costume selection and native body/timeline portrait draws. The mission is completed through its eight commands and emits one native victory callback. No application navigation, React UI, browser, CSS responsiveness, DOM keyboard/pointer dispatch, WebAudio or performance measurement.",
+  "canonicalFidelityApproved": false,
+  "reviewedSceneIds": [
+    50102
+  ],
+  "limitations": [
+    "The generated costume and gameplay poses require source comparison; native draw success does not certify canonical 1:1 fidelity.",
+    "The tactical room layout and native mission actions are gameplay adaptations.",
+    "The scene capture covers the naturally reached animation states, while the separate atlas composite displays every packed pose.",
+    "Asynchronous stale-callback regression tests live in scripts/sourceSceneActorVisuals.test.mjs; this fixture verifies stable native loaded rendering."
+  ],
+  "scene": {
+    "id": 50102,
+    "sourceSceneId": "narcissus_escape_1979",
+    "frames": [
+      {
+        "file": "narcissus-initial-1040x460.png",
+        "animationTick": 0,
+        "timestampMs": 0,
+        "sourceSceneId": "narcissus_escape_1979",
+        "board": {
+          "left": 210.45999999999998,
+          "right": 829.54,
+          "top": 143,
+          "bottom": 423,
+          "width": 619.0799999999999,
+          "height": 280
+        },
+        "actor": {
+          "id": "ripley",
+          "x": 284.57007999999996,
+          "y": 298.68,
+          "gridX": 0,
+          "gridY": 2,
+          "state": "idle",
+          "hp": 130,
+          "maxHp": 130
+        },
+        "heroCount": 1,
+        "completedCommands": [],
+        "sceneComplete": false,
+        "gameOver": false,
+        "expectedHero": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+        "expectedBackdrop": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 2.0096153846153584,
+              "width": 1881,
+              "height": 831.9807692307693
+            },
+            "destination": {
+              "x": 0,
+              "y": 0,
+              "width": 1040,
+              "height": 460
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 0,
+              "f": 0
+            },
+            "worldBounds": {
+              "left": 0,
+              "right": 1040,
+              "top": 0,
+              "bottom": 460
+            }
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 297.268,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 365.51199999999994,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 638.4879999999999,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 706.732,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 278.292,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 348.78,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 419.268,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 489.756,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 560.2439999999999,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 630.732,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 701.22,
+            "y": 211
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 720.196,
+            "y": 246
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 262.58399999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 337.55999999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 412.53599999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 487.51199999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 562.488,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 637.4639999999999,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 712.44,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 246.87600000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 326.34000000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 405.80400000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 485.26800000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 564.732,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 644.196,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 723.6600000000001,
+            "y": 323
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 747.124,
+            "y": 358
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 231.168,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 243.41199999999998,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 315.12,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 329.60799999999995,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 399.072,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 483.024,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 566.976,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 650.928,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 674.392,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 734.88,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 760.588,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "SUIT",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "CONTROLS",
+            "x": 520,
+            "y": 344
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "HATCH",
+            "x": 751.66,
+            "y": 288
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "JONES",
+            "x": 347.60799999999995,
+            "y": 400
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 592.732,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 597.22,
+            "y": 288
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/bosses/alien/big-chap-stalker.png",
+            "source": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -38,
+              "y": -68.875,
+              "width": 76,
+              "height": 76
+            },
+            "matrix": {
+              "a": -1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 665.4639892578125,
+              "f": 227
+            },
+            "worldBounds": {
+              "left": 627.4639892578125,
+              "right": 703.4639892578125,
+              "top": 158.125,
+              "bottom": 234.125
+            }
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 399.53599999999994,
+            "y": 268
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 313.34000000000003,
+            "y": 324
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 335.78,
+            "y": 212
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 474.51199999999994,
+            "y": 268
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 392.80400000000003,
+            "y": 324
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 406.268,
+            "y": 212
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+            "source": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -33.48,
+              "y": -60.68249999999999,
+              "width": 66.96,
+              "height": 66.96
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 284.570068359375,
+              "f": 298.67999267578125
+            },
+            "worldBounds": {
+              "left": 251.090068359375,
+              "right": 318.050068359375,
+              "top": 237.99749267578125,
+              "bottom": 304.9574926757813
+            }
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "ELLEN",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+            "source": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 174.08
+            },
+            "destination": {
+              "x": -17.64705882352941,
+              "y": -12,
+              "width": 35.29411764705882,
+              "height": 24
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 819,
+              "f": 107
+            },
+            "worldBounds": {
+              "left": 801.3529411764706,
+              "right": 836.6470588235294,
+              "top": 95,
+              "bottom": 119
+            }
+          },
+          {
+            "type": "text",
+            "text": "ELLEN RIPLEY",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "NARCISSUS — DERNIÈRE FUITE",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 0/8 · 0/24",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "0/8",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "backgroundBeforeGrid": true,
+        "propLabels": [
+          {
+            "id": "locker",
+            "label": "SUIT",
+            "at": {
+              "x": 374.536,
+              "y": 227
+            },
+            "drawn": true
+          },
+          {
+            "id": "seat",
+            "label": "CONTROLS",
+            "at": {
+              "x": 520,
+              "y": 339
+            },
+            "drawn": true
+          },
+          {
+            "id": "hatch",
+            "label": "HATCH",
+            "at": {
+              "x": 751.66,
+              "y": 283
+            },
+            "drawn": true
+          },
+          {
+            "id": "pod",
+            "label": "JONES",
+            "at": {
+              "x": 347.60799999999995,
+              "y": 395
+            },
+            "drawn": true
+          }
+        ],
+        "heroSilhouette": {
+          "alphaThreshold": 12,
+          "sourceBounds": {
+            "left": 86,
+            "top": 27,
+            "right": 170,
+            "bottom": 243
+          },
+          "sourceFrame": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "worldBounds": {
+            "left": 273.584443359375,
+            "right": 295.555693359375,
+            "top": 245.05968017578127,
+            "bottom": 301.55718017578124
+          },
+          "visibleHeight": 56.497499999999974,
+          "foot": {
+            "x": 284.570068359375,
+            "y": 301.55718017578124
+          },
+          "footOffsetFromActorY": 2.877180175781234
+        },
+        "heroBodySource": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+        "heroPortraitSources": [
+          "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+        ],
+        "sha256": "df9c9abfd9efd68c4d5f4bc00b892c301a0ec1c3625e9398cfee56642119790d"
+      },
+      {
+        "file": "narcissus-before-suit-1040x460.png",
+        "animationTick": 30,
+        "timestampMs": 500.0000000000002,
+        "sourceSceneId": "narcissus_escape_1979",
+        "board": {
+          "left": 210.45999999999998,
+          "right": 829.54,
+          "top": 143,
+          "bottom": 423,
+          "width": 619.0799999999999,
+          "height": 280
+        },
+        "actor": {
+          "id": "ripley",
+          "x": 371.9144588754028,
+          "y": 242.74932464219998,
+          "gridX": 1,
+          "gridY": 1,
+          "state": "idle",
+          "hp": 130,
+          "maxHp": 130
+        },
+        "heroCount": 1,
+        "completedCommands": [],
+        "sceneComplete": false,
+        "gameOver": false,
+        "expectedHero": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+        "expectedBackdrop": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 2.0096153846153584,
+              "width": 1881,
+              "height": 831.9807692307693
+            },
+            "destination": {
+              "x": 0,
+              "y": 0,
+              "width": 1040,
+              "height": 460
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 0,
+              "f": 0
+            },
+            "worldBounds": {
+              "left": 0,
+              "right": 1040,
+              "top": 0,
+              "bottom": 460
+            }
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 297.268,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 365.51199999999994,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 638.4879999999999,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 706.732,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 278.292,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 348.78,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 419.268,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 489.756,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 560.2439999999999,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 630.732,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 701.22,
+            "y": 211
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 720.196,
+            "y": 246
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 262.58399999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 337.55999999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 412.53599999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 487.51199999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 562.488,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 637.4639999999999,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 712.44,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 246.87600000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 326.34000000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 405.80400000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 485.26800000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 564.732,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 644.196,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 723.6600000000001,
+            "y": 323
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 747.124,
+            "y": 358
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 231.168,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 243.41199999999998,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 315.12,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 329.60799999999995,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 399.072,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 483.024,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 566.976,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 650.928,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 674.392,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 734.88,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 760.588,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "SUIT",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "CONTROLS",
+            "x": 520,
+            "y": 344
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "HATCH",
+            "x": 751.66,
+            "y": 288
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "JONES",
+            "x": 347.60799999999995,
+            "y": 400
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 592.732,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 597.22,
+            "y": 288
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/bosses/alien/big-chap-stalker.png",
+            "source": {
+              "x": 768,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -38,
+              "y": -68.875,
+              "width": 76,
+              "height": 76
+            },
+            "matrix": {
+              "a": -1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 665.4639892578125,
+              "f": 227
+            },
+            "worldBounds": {
+              "left": 627.4639892578125,
+              "right": 703.4639892578125,
+              "top": 158.125,
+              "bottom": 234.125
+            }
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+            "source": {
+              "x": 768,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -31.895999999999997,
+              "y": -57.811499999999995,
+              "width": 63.791999999999994,
+              "height": 63.791999999999994
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 371.9144592285156,
+              "f": 242.74932861328125
+            },
+            "worldBounds": {
+              "left": 340.0184592285156,
+              "right": 403.81045922851564,
+              "top": 184.93782861328125,
+              "bottom": 248.72982861328126
+            }
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "ELLEN",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+            "source": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 174.08
+            },
+            "destination": {
+              "x": -17.64705882352941,
+              "y": -12,
+              "width": 35.29411764705882,
+              "height": 24
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 819,
+              "f": 107
+            },
+            "worldBounds": {
+              "left": 801.3529411764706,
+              "right": 836.6470588235294,
+              "top": 95,
+              "bottom": 119
+            }
+          },
+          {
+            "type": "text",
+            "text": "ELLEN RIPLEY",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "NARCISSUS — DERNIÈRE FUITE",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 0/8 · 0/24",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "0/8",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "backgroundBeforeGrid": true,
+        "propLabels": [
+          {
+            "id": "locker",
+            "label": "SUIT",
+            "at": {
+              "x": 374.536,
+              "y": 227
+            },
+            "drawn": true
+          },
+          {
+            "id": "seat",
+            "label": "CONTROLS",
+            "at": {
+              "x": 520,
+              "y": 339
+            },
+            "drawn": true
+          },
+          {
+            "id": "hatch",
+            "label": "HATCH",
+            "at": {
+              "x": 751.66,
+              "y": 283
+            },
+            "drawn": true
+          },
+          {
+            "id": "pod",
+            "label": "JONES",
+            "at": {
+              "x": 347.60799999999995,
+              "y": 395
+            },
+            "drawn": true
+          }
+        ],
+        "heroSilhouette": {
+          "alphaThreshold": 12,
+          "sourceBounds": {
+            "left": 65,
+            "top": 36,
+            "right": 190,
+            "bottom": 243
+          },
+          "sourceFrame": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "worldBounds": {
+            "left": 356.21564672851565,
+            "right": 387.36408422851565,
+            "top": 193.90857861328124,
+            "bottom": 245.49039111328125
+          },
+          "visibleHeight": 51.58181250000001,
+          "foot": {
+            "x": 371.9144592285156,
+            "y": 245.49039111328125
+          },
+          "footOffsetFromActorY": 2.741066471081268
+        },
+        "heroBodySource": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+        "heroPortraitSources": [
+          "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+        ],
+        "sha256": "6a283e34d3ae8a878b6766c4fbc6f0225484153c99e9ee2065b6ba2ede4e4ac7"
+      },
+      {
+        "file": "narcissus-suit-equipped-1040x460.png",
+        "animationTick": 66,
+        "timestampMs": 1099.9999999999993,
+        "sourceSceneId": "narcissus_escape_1979",
+        "board": {
+          "left": 210.45999999999998,
+          "right": 829.54,
+          "top": 143,
+          "bottom": 423,
+          "width": 619.0799999999999,
+          "height": 280
+        },
+        "actor": {
+          "id": "ripley",
+          "x": 372.0226848672564,
+          "y": 242.68002249713265,
+          "gridX": 1,
+          "gridY": 1,
+          "state": "idle",
+          "hp": 130,
+          "maxHp": 130
+        },
+        "heroCount": 1,
+        "completedCommands": [
+          "suit"
+        ],
+        "sceneComplete": false,
+        "gameOver": false,
+        "expectedHero": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "expectedBackdrop": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 2.0096153846153584,
+              "width": 1881,
+              "height": 831.9807692307693
+            },
+            "destination": {
+              "x": 0,
+              "y": 0,
+              "width": 1040,
+              "height": 460
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 0,
+              "f": 0
+            },
+            "worldBounds": {
+              "left": 0,
+              "right": 1040,
+              "top": 0,
+              "bottom": 460
+            }
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 297.268,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 365.51199999999994,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 638.4879999999999,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 706.732,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 278.292,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 348.78,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 419.268,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 489.756,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 560.2439999999999,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 630.732,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 701.22,
+            "y": 211
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 720.196,
+            "y": 246
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 262.58399999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 337.55999999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 412.53599999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 487.51199999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 562.488,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 637.4639999999999,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 712.44,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 246.87600000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 326.34000000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 405.80400000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 485.26800000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 564.732,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 644.196,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 723.6600000000001,
+            "y": 323
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 747.124,
+            "y": 358
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 231.168,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 243.41199999999998,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 315.12,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 329.60799999999995,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 399.072,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 483.024,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 566.976,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 650.928,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 674.392,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 734.88,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 760.588,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "SUIT",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "CONTROLS",
+            "x": 520,
+            "y": 344
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "HATCH",
+            "x": 751.66,
+            "y": 288
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "JONES",
+            "x": 347.60799999999995,
+            "y": 400
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 520,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "!",
+            "x": 520,
+            "y": 288
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/bosses/alien/big-chap-stalker.png",
+            "source": {
+              "x": 512,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -38,
+              "y": -68.875,
+              "width": 76,
+              "height": 76
+            },
+            "matrix": {
+              "a": -1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 665.4639892578125,
+              "f": 227
+            },
+            "worldBounds": {
+              "left": 627.4639892578125,
+              "right": 703.4639892578125,
+              "top": 158.125,
+              "bottom": 234.125
+            }
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 476.756,
+            "y": 212
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 335.78,
+            "y": 212
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "1 AP",
+            "x": 399.53599999999994,
+            "y": 268
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 547.2439999999999,
+            "y": 212
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 474.51199999999994,
+            "y": 268
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 479,
+            "y": 156
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 324.55999999999995,
+            "y": 268
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "2 AP",
+            "x": 392.80400000000003,
+            "y": 324
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+            "source": {
+              "x": 512,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -31.895999999999997,
+              "y": -57.811499999999995,
+              "width": 63.791999999999994,
+              "height": 63.791999999999994
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 372.0226745605469,
+              "f": 242.68002319335938
+            },
+            "worldBounds": {
+              "left": 340.12667456054686,
+              "right": 403.9186745605469,
+              "top": 184.86852319335938,
+              "bottom": 248.66052319335938
+            }
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "ELLEN",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 174.08
+            },
+            "destination": {
+              "x": -17.64705882352941,
+              "y": -12,
+              "width": 35.29411764705882,
+              "height": 24
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 819,
+              "f": 107
+            },
+            "worldBounds": {
+              "left": 801.3529411764706,
+              "right": 836.6470588235294,
+              "top": 95,
+              "bottom": 119
+            }
+          },
+          {
+            "type": "text",
+            "text": "ELLEN RIPLEY",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "NARCISSUS — DERNIÈRE FUITE",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 1/8 · 1/24",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "1/8",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "backgroundBeforeGrid": true,
+        "propLabels": [
+          {
+            "id": "locker",
+            "label": "SUIT",
+            "at": {
+              "x": 374.536,
+              "y": 227
+            },
+            "drawn": true
+          },
+          {
+            "id": "seat",
+            "label": "CONTROLS",
+            "at": {
+              "x": 520,
+              "y": 339
+            },
+            "drawn": true
+          },
+          {
+            "id": "hatch",
+            "label": "HATCH",
+            "at": {
+              "x": 751.66,
+              "y": 283
+            },
+            "drawn": true
+          },
+          {
+            "id": "pod",
+            "label": "JONES",
+            "at": {
+              "x": 347.60799999999995,
+              "y": 395
+            },
+            "drawn": true
+          }
+        ],
+        "heroSilhouette": {
+          "alphaThreshold": 12,
+          "sourceBounds": {
+            "left": 80,
+            "top": 18,
+            "right": 177,
+            "bottom": 241
+          },
+          "sourceFrame": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "worldBounds": {
+            "left": 360.06167456054686,
+            "right": 384.2328620605469,
+            "top": 189.35389819335938,
+            "bottom": 244.92271069335936
+          },
+          "visibleHeight": 55.56881249999998,
+          "foot": {
+            "x": 372.0226745605469,
+            "y": 244.92271069335936
+          },
+          "footOffsetFromActorY": 2.242688196226709
+        },
+        "heroBodySource": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "heroPortraitSources": [
+          "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png"
+        ],
+        "sha256": "afc174b311ee4c93fca7adb483246f2f7c32982ad9361f3b3e5be2f5b9e63c03"
+      },
+      {
+        "file": "narcissus-hatch-open-1040x460.png",
+        "animationTick": 276,
+        "timestampMs": 4599.9999999999945,
+        "sourceSceneId": "narcissus_escape_1979",
+        "board": {
+          "left": 210.45999999999998,
+          "right": 829.54,
+          "top": 143,
+          "bottom": 423,
+          "width": 619.0799999999999,
+          "height": 280
+        },
+        "actor": {
+          "id": "ripley",
+          "x": 519.9999999999998,
+          "y": 354.6799999999953,
+          "gridX": 3,
+          "gridY": 3,
+          "state": "idle",
+          "hp": 130,
+          "maxHp": 130
+        },
+        "heroCount": 1,
+        "completedCommands": [
+          "suit",
+          "grappleGun",
+          "harness",
+          "flush",
+          "hatch"
+        ],
+        "sceneComplete": false,
+        "gameOver": false,
+        "expectedHero": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "expectedBackdrop": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 2.0096153846153584,
+              "width": 1881,
+              "height": 831.9807692307693
+            },
+            "destination": {
+              "x": 0,
+              "y": 0,
+              "width": 1040,
+              "height": 460
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 0,
+              "f": 0
+            },
+            "worldBounds": {
+              "left": 0,
+              "right": 1040,
+              "top": 0,
+              "bottom": 460
+            }
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 297.268,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 365.51199999999994,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 638.4879999999999,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 706.732,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 278.292,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 348.78,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 419.268,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 489.756,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 560.2439999999999,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 630.732,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 701.22,
+            "y": 211
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 720.196,
+            "y": 246
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 262.58399999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 337.55999999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 412.53599999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 487.51199999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 562.488,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 637.4639999999999,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 712.44,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 246.87600000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 326.34000000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 405.80400000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 485.26800000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 564.732,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 644.196,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 723.6600000000001,
+            "y": 323
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 747.124,
+            "y": 358
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 231.168,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 243.41199999999998,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 315.12,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 329.60799999999995,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 399.072,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 483.024,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 566.976,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 650.928,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 674.392,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 734.88,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 760.588,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "SUIT",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "CONTROLS",
+            "x": 520,
+            "y": 344
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "HATCH",
+            "x": 751.66,
+            "y": 288
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "JONES",
+            "x": 347.60799999999995,
+            "y": 400
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "◆",
+            "x": 520,
+            "y": 344
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/bosses/alien/big-chap-stalker.png",
+            "source": {
+              "x": 768,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -38,
+              "y": -68.875,
+              "width": 76,
+              "height": 76
+            },
+            "matrix": {
+              "a": -1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 674.4400024414062,
+              "f": 283
+            },
+            "worldBounds": {
+              "left": 636.4400024414062,
+              "right": 712.4400024414062,
+              "top": 214.125,
+              "bottom": 290.125
+            }
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+            "source": {
+              "x": 768,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -35.064,
+              "y": -63.5535,
+              "width": 70.128,
+              "height": 70.128
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 520,
+              "f": 354.67999267578125
+            },
+            "worldBounds": {
+              "left": 484.936,
+              "right": 555.064,
+              "top": 291.12649267578126,
+              "bottom": 361.25449267578125
+            }
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "ELLEN",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 174.08
+            },
+            "destination": {
+              "x": -17.64705882352941,
+              "y": -12,
+              "width": 35.29411764705882,
+              "height": 24
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 819,
+              "f": 107
+            },
+            "worldBounds": {
+              "left": 801.3529411764706,
+              "right": 836.6470588235294,
+              "top": 95,
+              "bottom": 119
+            }
+          },
+          {
+            "type": "text",
+            "text": "ELLEN RIPLEY",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "NARCISSUS — DERNIÈRE FUITE",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 5/8 · 6/24",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "5/8",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "backgroundBeforeGrid": true,
+        "propLabels": [
+          {
+            "id": "locker",
+            "label": "SUIT",
+            "at": {
+              "x": 374.536,
+              "y": 227
+            },
+            "drawn": true
+          },
+          {
+            "id": "seat",
+            "label": "CONTROLS",
+            "at": {
+              "x": 520,
+              "y": 339
+            },
+            "drawn": true
+          },
+          {
+            "id": "hatch",
+            "label": "HATCH",
+            "at": {
+              "x": 751.66,
+              "y": 283
+            },
+            "drawn": true
+          },
+          {
+            "id": "pod",
+            "label": "JONES",
+            "at": {
+              "x": 347.60799999999995,
+              "y": 395
+            },
+            "drawn": true
+          }
+        ],
+        "heroSilhouette": {
+          "alphaThreshold": 12,
+          "sourceBounds": {
+            "left": 80,
+            "top": 15,
+            "right": 175,
+            "bottom": 241
+          },
+          "sourceFrame": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "worldBounds": {
+            "left": 506.851,
+            "right": 532.8750625,
+            "top": 295.23555517578126,
+            "bottom": 357.14543017578126
+          },
+          "visibleHeight": 61.909875,
+          "foot": {
+            "x": 520,
+            "y": 357.14543017578126
+          },
+          "footOffsetFromActorY": 2.4654301757859685
+        },
+        "heroBodySource": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "heroPortraitSources": [
+          "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png"
+        ],
+        "sha256": "e77e746de32cfd4e4f63748819da10411902a1a21f95d1258149eebfa730145f"
+      },
+      {
+        "file": "narcissus-complete-1040x460.png",
+        "animationTick": 348,
+        "timestampMs": 5800.000000000016,
+        "sourceSceneId": "narcissus_escape_1979",
+        "board": {
+          "left": 210.45999999999998,
+          "right": 829.54,
+          "top": 143,
+          "bottom": 423,
+          "width": 619.0799999999999,
+          "height": 280
+        },
+        "actor": {
+          "id": "ripley",
+          "x": 519.9999999999998,
+          "y": 354.6799999999999,
+          "gridX": 3,
+          "gridY": 3,
+          "state": "idle",
+          "hp": 130,
+          "maxHp": 130
+        },
+        "heroCount": 1,
+        "completedCommands": [
+          "suit",
+          "grappleGun",
+          "harness",
+          "flush",
+          "hatch",
+          "harpoon",
+          "close",
+          "thrust"
+        ],
+        "sceneComplete": true,
+        "gameOver": true,
+        "expectedHero": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "expectedBackdrop": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+        "events": [
+          {
+            "type": "image",
+            "src": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 2.0096153846153584,
+              "width": 1881,
+              "height": 831.9807692307693
+            },
+            "destination": {
+              "x": 0,
+              "y": 0,
+              "width": 1040,
+              "height": 460
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 0,
+              "f": 0
+            },
+            "worldBounds": {
+              "left": 0,
+              "right": 1040,
+              "top": 0,
+              "bottom": 460
+            }
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "A1",
+            "x": 294,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 297.268,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "B1",
+            "x": 360,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 365.51199999999994,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "C1",
+            "x": 426,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "D1",
+            "x": 492,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "x": 558,
+            "y": 155
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "F1",
+            "x": 624,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 638.4879999999999,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "type": "text",
+            "text": "G1",
+            "x": 690,
+            "y": 155
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 706.732,
+            "y": 190
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "A2",
+            "x": 278.292,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "B2",
+            "x": 348.78,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "C2",
+            "x": 419.268,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "D2",
+            "x": 489.756,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "x": 560.2439999999999,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "F2",
+            "x": 630.732,
+            "y": 211
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "G2",
+            "x": 701.22,
+            "y": 211
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 720.196,
+            "y": 246
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "A3",
+            "x": 262.58399999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "B3",
+            "x": 337.55999999999995,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "C3",
+            "x": 412.53599999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "D3",
+            "x": 487.51199999999994,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "x": 562.488,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "F3",
+            "x": 637.4639999999999,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "G3",
+            "x": 712.44,
+            "y": 267
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "A4",
+            "x": 246.87600000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "B4",
+            "x": 326.34000000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "C4",
+            "x": 405.80400000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "D4",
+            "x": 485.26800000000003,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "x": 564.732,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "F4",
+            "x": 644.196,
+            "y": 323
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "G4",
+            "x": 723.6600000000001,
+            "y": 323
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 747.124,
+            "y": 358
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "A5",
+            "x": 231.168,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 243.41199999999998,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "B5",
+            "x": 315.12,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 329.60799999999995,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "C5",
+            "x": 399.072,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "D5",
+            "x": 483.024,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "x": 566.976,
+            "y": 379
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "F5",
+            "x": 650.928,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 674.392,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "G5",
+            "x": 734.88,
+            "y": 379
+          },
+          {
+            "type": "text",
+            "text": "BLOC",
+            "x": 760.588,
+            "y": 414
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "type": "text",
+            "text": "SUIT",
+            "x": 374.536,
+            "y": 232
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "cell",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "type": "text",
+            "text": "CONTROLS",
+            "x": 520,
+            "y": 344
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "cell",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "type": "text",
+            "text": "HATCH",
+            "x": 751.66,
+            "y": 288
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "cell",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "type": "text",
+            "text": "JONES",
+            "x": 347.60799999999995,
+            "y": 400
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+            "source": {
+              "x": 512,
+              "y": 0,
+              "width": 256,
+              "height": 256
+            },
+            "destination": {
+              "x": -35.064,
+              "y": -63.5535,
+              "width": 70.128,
+              "height": 70.128
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 520,
+              "f": 354.67999267578125
+            },
+            "worldBounds": {
+              "left": 484.936,
+              "right": 555.064,
+              "top": 291.12649267578126,
+              "bottom": 361.25449267578125
+            }
+          },
+          {
+            "type": "text",
+            "text": "ACTIVE:",
+            "x": 805,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "ELLEN",
+            "x": 870,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "NEXT:",
+            "x": 805,
+            "y": 40
+          },
+          {
+            "type": "text",
+            "text": "END",
+            "x": 805,
+            "y": 56
+          },
+          {
+            "type": "text",
+            "text": "INITIATIVE",
+            "x": 805,
+            "y": 83
+          },
+          {
+            "type": "image",
+            "src": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+            "source": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 174.08
+            },
+            "destination": {
+              "x": -17.64705882352941,
+              "y": -12,
+              "width": 35.29411764705882,
+              "height": 24
+            },
+            "matrix": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 819,
+              "f": 107
+            },
+            "worldBounds": {
+              "left": 801.3529411764706,
+              "right": 836.6470588235294,
+              "top": 95,
+              "bottom": 119
+            }
+          },
+          {
+            "type": "text",
+            "text": "ELLEN RIPLEY",
+            "x": 805,
+            "y": 136
+          },
+          {
+            "type": "text",
+            "text": "NARCISSUS — DERNIÈRE FUITE",
+            "x": 20,
+            "y": 22
+          },
+          {
+            "type": "text",
+            "text": "COMMANDES DE MISSION 8/8 · 9/24",
+            "x": 28,
+            "y": 48
+          },
+          {
+            "type": "text",
+            "text": "8/8",
+            "x": 284,
+            "y": 68
+          },
+          {
+            "type": "text",
+            "text": "RENCONTRE SOURCE",
+            "x": 28,
+            "y": 86
+          }
+        ],
+        "backgroundBeforeGrid": true,
+        "propLabels": [
+          {
+            "id": "locker",
+            "label": "SUIT",
+            "at": {
+              "x": 374.536,
+              "y": 227
+            },
+            "drawn": true
+          },
+          {
+            "id": "seat",
+            "label": "CONTROLS",
+            "at": {
+              "x": 520,
+              "y": 339
+            },
+            "drawn": true
+          },
+          {
+            "id": "hatch",
+            "label": "HATCH",
+            "at": {
+              "x": 751.66,
+              "y": 283
+            },
+            "drawn": true
+          },
+          {
+            "id": "pod",
+            "label": "JONES",
+            "at": {
+              "x": 347.60799999999995,
+              "y": 395
+            },
+            "drawn": true
+          }
+        ],
+        "heroSilhouette": {
+          "alphaThreshold": 12,
+          "sourceBounds": {
+            "left": 80,
+            "top": 18,
+            "right": 177,
+            "bottom": 241
+          },
+          "sourceFrame": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "worldBounds": {
+            "left": 506.851,
+            "right": 533.4229375,
+            "top": 296.0573676757813,
+            "bottom": 357.14543017578126
+          },
+          "visibleHeight": 61.08806249999998,
+          "foot": {
+            "x": 520,
+            "y": 357.14543017578126
+          },
+          "footOffsetFromActorY": 2.465430175781364
+        },
+        "heroBodySource": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "heroPortraitSources": [
+          "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png"
+        ],
+        "sha256": "9a91ea28a3c7ef5579434b1293534618cd7416ff615d9d493dbd20625d498f99"
+      }
+    ],
+    "resources": [
+      {
+        "src": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+        "sourcePath": "DLC/Alien/assets/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+        "bytes": 2094325,
+        "sha256": "682de695c4cecfda4c799324bbde21e0f2773dea077afd196f486b6e2e53fc79",
+        "requested": true,
+        "loaded": true,
+        "width": 1881,
+        "height": 836
+      },
+      {
+        "src": "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+        "sourcePath": "DLC/Alien/assets/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png",
+        "bytes": 591827,
+        "sha256": "9ace11dc65acf293675cbbd934a371688091b10dd4bff7112e2cd7b2aa09b35d",
+        "requested": true,
+        "loaded": true,
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "src": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "sourcePath": "DLC/Alien/assets/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+        "bytes": 812982,
+        "sha256": "c6ba8208360a713c939c072446dec9317aee9c14947db2bddd53df0640aab3ca",
+        "requested": true,
+        "loaded": true,
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "src": "/sprites/generated/bosses/alien/big-chap-stalker.png",
+        "sourcePath": "DLC/Alien/assets/sprites/generated/bosses/alien/big-chap-stalker.png",
+        "bytes": 846788,
+        "sha256": "c5175715537bf37728fd6df62db6b3ebd1b666708d4c5a7d98e7a3e7a706221b",
+        "requested": true,
+        "loaded": true,
+        "width": 1024,
+        "height": 1024
+      }
+    ],
+    "alphaComposite": {
+      "file": "ripley-pressure-suit-alpha-review.png",
+      "sha256": "e67e1bc6018ff69c8861bd66510c09972bbae56f4ae5ed75a7128a7a965691f7",
+      "source": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+      "sourceSha256": "c6ba8208360a713c939c072446dec9317aee9c14947db2bddd53df0640aab3ca",
+      "width": 1024,
+      "height": 1024,
+      "operation": "Untouched final atlas composited over a checkerboard, with review cell borders and numbers."
+    },
+    "nativeCommands": [
+      {
+        "command": "suit",
+        "turn": 1,
+        "cell": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "command": "grappleGun",
+        "turn": 2,
+        "cell": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "command": "harness",
+        "turn": 4,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "flush",
+        "turn": 5,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "hatch",
+        "turn": 6,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "harpoon",
+        "turn": 7,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "close",
+        "turn": 8,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "thrust",
+        "turn": 9,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    ],
+    "finalTurn": 9,
+    "sceneComplete": true,
+    "completionCallbacks": [
+      {
+        "result": "victory",
+        "summary": {
+          "mode": "Tactics",
+          "battlefieldId": "narcissus_escape_1979",
+          "battlefieldLabel": {
+            "fr": "Narcissus — dernière fuite",
+            "en": "Narcissus — Final Escape"
+          },
+          "objective": "source_scene",
+          "objectiveText": {
+            "fr": "Commandes de mission 8/8 · 9/24",
+            "en": "Mission commands 8/8 · 9/24"
+          },
+          "objectivePct": 100,
+          "objectiveProgress": 8,
+          "objectiveTarget": 8,
+          "sourceEncounter": {
+            "kind": "source_scene",
+            "id": "narcissus_escape_1979",
+            "incarnation": "Alien (1979) — Narcissus final confrontation",
+            "complete": true,
+            "failed": false,
+            "reason": "",
+            "turns": 9,
+            "commands": [
+              {
+                "command": "suit",
+                "turn": 1,
+                "cell": {
+                  "x": 1,
+                  "y": 1
+                }
+              },
+              {
+                "command": "grappleGun",
+                "turn": 2,
+                "cell": {
+                  "x": 1,
+                  "y": 1
+                }
+              },
+              {
+                "command": "harness",
+                "turn": 4,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "flush",
+                "turn": 5,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "hatch",
+                "turn": 6,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "harpoon",
+                "turn": 7,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "close",
+                "turn": 8,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "thrust",
+                "turn": 9,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              }
+            ],
+            "decoysRemaining": 3,
+            "escapeTurnsRemaining": null,
+            "honorTrophy": null,
+            "narrativeProof": null,
+            "maskAimTarget": null,
+            "companionAid": null,
+            "artApproved": false
+          },
+          "missionProfile": {
+            "tier": "source-scene",
+            "label": {
+              "fr": "Rencontre source",
+              "en": "Source encounter"
+            },
+            "reinforcementEvery": 0,
+            "hazardPulseEvery": 0,
+            "hazardRadius": 0,
+            "pressure": 0
+          },
+          "reinforcementsCalled": 0,
+          "hazardPulses": 0,
+          "tacticalItemsUsed": 0,
+          "tacticalItemImpact": 0,
+          "sealedPortals": 0,
+          "collectedArtifacts": 0,
+          "artifactHp": null,
+          "escortHp": null,
+          "escortIdentity": null,
+          "turnsElapsed": 9,
+          "defeatedEnemies": 0,
+          "survivingHeroes": 1,
+          "damageDealt": 0,
+          "damageTaken": 0,
+          "grade": "A",
+          "score": 843
+        }
+      }
+    ],
+    "globalModesBefore": {
+      "tactics": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ],
+      "rpg": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ],
+      "melee": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ],
+      "auto": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ]
+    },
+    "globalModesAfter": {
+      "tactics": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ],
+      "rpg": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ],
+      "melee": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ],
+      "auto": [
+        "/sprites/generated/heroes/alien/ripley-v2-fidelity-wave12-2026-11-01.png"
+      ]
+    },
+    "globalHeroUnchanged": true,
+    "authoredStageUnchanged": true,
+    "beforeSuitContextInvalidated": true,
+    "equippedContextInvalidatedAfterDispose": true
+  }
+}

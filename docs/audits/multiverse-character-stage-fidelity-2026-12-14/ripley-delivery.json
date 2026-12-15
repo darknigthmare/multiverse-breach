@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "repository": "darknigthmare/multiverse-breach",
+  "branch": "feat/fidelity-characters-source-stages-20261214",
+  "priorLocalCommit": "7c5c51e5369b6886fc9ae935d2238bda5ed1df52",
+  "priorRemoteCommit": "7523227cbf485eb07e1a45e3c4c1e1e5671c02fa",
+  "scope": "Ripley Narcissus costume plus publication of the preserved second lot.",
+  "canonicalFidelityApproved": false,
+  "newCostumeAssets": [
+    {
+      "sourcePath": "DLC/Alien/assets/images/characters/ripley-narcissus-pressure-suit-reference-seed-2026-12-14.png",
+      "publicPath": "/images/characters/ripley-narcissus-pressure-suit-reference-seed-2026-12-14.png",
+      "bytes": 1952300,
+      "sha256": "60cfea382543cd77c43d83844e80e00b463b5e92634ed67f23b7b2477100ce09",
+      "builtBytesIdentical": true
+    },
+    {
+      "sourcePath": "DLC/Alien/assets/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+      "publicPath": "/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+      "bytes": 812982,
+      "sha256": "c6ba8208360a713c939c072446dec9317aee9c14947db2bddd53df0640aab3ca",
+      "builtBytesIdentical": true
+    }
+  ],
+  "preservedContinuationAssets": [
+    {
+      "sourcePath": "DLC/Alien/assets/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+      "publicPath": "/images/source-scenes/narcissus-escape-1979-v1-2026-12-14.png",
+      "bytes": 2094325,
+      "sha256": "682de695c4cecfda4c799324bbde21e0f2773dea077afd196f486b6e2e53fc79",
+      "builtBytesIdentical": true
+    },
+    {
+      "sourcePath": "DLC/HalfLife/assets/images/characters/freeman-hev-mark-iv-reference-seed-2026-12-14.png",
+      "publicPath": "/images/characters/freeman-hev-mark-iv-reference-seed-2026-12-14.png",
+      "bytes": 1689525,
+      "sha256": "6a6a5b398bd865ea86f2d19d69793fc702d03d3b8a490b52f39b6c6d0e5612d7",
+      "builtBytesIdentical": true
+    },
+    {
+      "sourcePath": "DLC/HalfLife/assets/images/source-scenes/blast-pit-test-silo-1998-v1-2026-12-14.png",
+      "publicPath": "/images/source-scenes/blast-pit-test-silo-1998-v1-2026-12-14.png",
+      "bytes": 2445200,
+      "sha256": "f244e7c3d8afeacfb2526fc88a82e5389135678db0f9b5a36a28838dc4601425",
+      "builtBytesIdentical": true
+    },
+    {
+      "sourcePath": "DLC/HalfLife/assets/sprites/generated/heroes/half-life/freeman-hev-mark-iv-source-scene-2026-12-14.png",
+      "publicPath": "/sprites/generated/heroes/half-life/freeman-hev-mark-iv-source-scene-2026-12-14.png",
+      "bytes": 663007,
+      "sha256": "925adb1b05184c93309ce7acb1d8df08dfc794b8962df75e64180bbde955f4fe",
+      "builtBytesIdentical": true
+    },
+    {
+      "sourcePath": "DLC/Prey/assets/images/characters/sarii-prey-2022-motion-v1-2026-12-14.png",
+      "publicPath": "/images/characters/sarii-prey-2022-motion-v1-2026-12-14.png",
+      "bytes": 1077120,
+      "sha256": "5a657952ca5e00ceb0465a6fd7b9168c71962b0b5900fda45b52c2108e3b89ef",
+      "builtBytesIdentical": true
+    }
+  ],
+  "atlasChecks": {
+    "width": 1024,
+    "height": 1024,
+    "columns": 4,
+    "rows": 4,
+    "nonemptyCells": 16,
+    "minimumGuard": 15,
+    "visibleFootBaselinesByCell": [
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240
+    ]
+  },
+  "checks": [
+    {
+      "name": "Focused source scenes and stages",
+      "command": "node --test --test-concurrency=1 scripts/reauditSourceScenes.test.mjs scripts/reauditSourceSceneDlcFactories.test.mjs scripts/sourceSceneVisualAssets.test.mjs scripts/sourceSceneCompanionVisuals.test.mjs scripts/sourceSceneActorVisuals.test.mjs scripts/preySpriteFidelity.test.mjs scripts/stageTopologyCatalog.test.mjs scripts/stageEventEngine.test.mjs",
+      "exitCode": 0,
+      "tests": 256,
+      "failures": 0,
+      "logSha256": "dd41b2e88603b60fec78aab5f12830c767d7e10cd8f410eadab85555120cb8b2"
+    },
+    {
+      "name": "Existing referenced PNG audits",
+      "assets": [
+        "ripley",
+        "freeman",
+        "naru_prey",
+        "sarii"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "DLC registry, asset manifests and content identities",
+      "exitCode": 0,
+      "packages": 505,
+      "entryPoints": 506,
+      "trackedAssetPaths": 18694
+    },
+    {
+      "name": "Targeted oxlint and git diff --check",
+      "exitCode": 0
+    },
+    {
+      "name": "Direct Vite compilation",
+      "command": "vite build --outDir <temporary-preview>",
+      "exitCode": 0,
+      "completeNpmPrebuildExecuted": false,
+      "logSha256": "f9a609fb201370baf4d18ba6bfcb8336bf1d8cba1d5ca6c5f99a00d8469f104a",
+      "newAssetsInOutput": 7
+    }
+  ],
+  "nativeReview": {
+    "path": "../source-scene-ripley-suit-2026-12-14/runtime-review.json",
+    "sha256": "4aa92dd07169c6f89b88925d4902017a9749341c9df0dd680618649eeaeeeb7e",
+    "browserTested": false,
+    "canvas": [
+      1040,
+      460
+    ],
+    "sceneId": 50102,
+    "commands": [
+      {
+        "command": "suit",
+        "turn": 1,
+        "cell": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "command": "grappleGun",
+        "turn": 2,
+        "cell": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "command": "harness",
+        "turn": 4,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "flush",
+        "turn": 5,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "hatch",
+        "turn": 6,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "harpoon",
+        "turn": 7,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "close",
+        "turn": 8,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      {
+        "command": "thrust",
+        "turn": 9,
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    ],
+    "finalTurn": 9,
+    "sceneComplete": true,
+    "completionCallbacks": [
+      {
+        "result": "victory",
+        "summary": {
+          "mode": "Tactics",
+          "battlefieldId": "narcissus_escape_1979",
+          "battlefieldLabel": {
+            "fr": "Narcissus — dernière fuite",
+            "en": "Narcissus — Final Escape"
+          },
+          "objective": "source_scene",
+          "objectiveText": {
+            "fr": "Commandes de mission 8/8 · 9/24",
+            "en": "Mission commands 8/8 · 9/24"
+          },
+          "objectivePct": 100,
+          "objectiveProgress": 8,
+          "objectiveTarget": 8,
+          "sourceEncounter": {
+            "kind": "source_scene",
+            "id": "narcissus_escape_1979",
+            "incarnation": "Alien (1979) — Narcissus final confrontation",
+            "complete": true,
+            "failed": false,
+            "reason": "",
+            "turns": 9,
+            "commands": [
+              {
+                "command": "suit",
+                "turn": 1,
+                "cell": {
+                  "x": 1,
+                  "y": 1
+                }
+              },
+              {
+                "command": "grappleGun",
+                "turn": 2,
+                "cell": {
+                  "x": 1,
+                  "y": 1
+                }
+              },
+              {
+                "command": "harness",
+                "turn": 4,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "flush",
+                "turn": 5,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "hatch",
+                "turn": 6,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "harpoon",
+                "turn": 7,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "close",
+                "turn": 8,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "command": "thrust",
+                "turn": 9,
+                "cell": {
+                  "x": 3,
+                  "y": 3
+                }
+              }
+            ],
+            "decoysRemaining": 3,
+            "escapeTurnsRemaining": null,
+            "honorTrophy": null,
+            "narrativeProof": null,
+            "maskAimTarget": null,
+            "companionAid": null,
+            "artApproved": false
+          },
+          "missionProfile": {
+            "tier": "source-scene",
+            "label": {
+              "fr": "Rencontre source",
+              "en": "Source encounter"
+            },
+            "reinforcementEvery": 0,
+            "hazardPulseEvery": 0,
+            "hazardRadius": 0,
+            "pressure": 0
+          },
+          "reinforcementsCalled": 0,
+          "hazardPulses": 0,
+          "tacticalItemsUsed": 0,
+          "tacticalItemImpact": 0,
+          "sealedPortals": 0,
+          "collectedArtifacts": 0,
+          "artifactHp": null,
+          "escortHp": null,
+          "escortIdentity": null,
+          "turnsElapsed": 9,
+          "defeatedEnemies": 0,
+          "survivingHeroes": 1,
+          "damageDealt": 0,
+          "damageTaken": 0,
+          "grade": "A",
+          "score": 843
+        }
+      }
+    ],
+    "captures": 5,
+    "alphaComposite": 1
+  },
+  "limitations": [
+    "Reference-based interpretation, no absolute canonical 1:1 approval.",
+    "Native Canvas2D, not a browser playthrough.",
+    "Local asset checkout is partial; full prebuild outcome is determined by remote CI.",
+    "No held harpoon gun, seated harness pose or suit-equipping animation.",
+    "Other character and stage backlog entries remain open."
+  ]
+}

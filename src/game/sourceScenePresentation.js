@@ -1,7 +1,9 @@
-import { resolveSourceScene, isSourceScenePropVisible, getSourceSceneCompanionCell } from './sourceSceneStages.js';
+import { resolveSourceScene, isSourceScenePropVisible } from './sourceSceneStages.js';
 import { getSourceSceneDanger } from './sourceSceneEncounter.js';
 import { HEROES_DB } from './heroes.js';
 import { drawPixelSprite } from './renderer.js';
+import { drawSourceSceneVisualBackdrop } from './sourceSceneVisualAssets.js';
+import { drawSourceSceneCompanionVisual, getSourceSceneCompanionPresentation } from './sourceSceneCompanionVisuals.js';
 
 const JUNGLE_HUNTER_HERO = HEROES_DB.find(hero => hero.id==='predator' && hero.universe==='Predator');
 const GREYBACK_ELDER_HERO = HEROES_DB.find(hero => hero.id==='greyback_yautja' && hero.universe==='Predator');
@@ -30,10 +32,11 @@ function drawUnapprovedUnmaskedLocator(ctx, at, title) {
   ctx.restore();
 }
 
-/** Distinct in-engine schematics; existing actor PNGs are reused, not certified 1:1. */
+/** Scene-specific art when loaded; playable schematics remain the fallback. */
 export function drawSourceSceneBackdrop(ctx, stage, width, height) {
   const d=resolveSourceScene(stage);
   if(!d)return false;
+  if(drawSourceSceneVisualBackdrop(ctx, d, width, height))return true;
   ctx.save();
   ctx.fillStyle=d.material==='prey'?'#1c3029':d.material==='ship'?'#0b1616':d.material==='jungle'?'#0d2019':d.material==='shuttle'?'#17292e':d.material==='silo'?'#211d18':'#151e28';
   ctx.fillRect(0,0,width,height);
@@ -115,15 +118,17 @@ export function drawSourceSceneBoard(ctx, engine, animTime, drawEnemy) {
   for(const prop of d.field.props) {
     // Avoid prematurely drawing a mask, trophy or other story prop before its beat.
     if(!isSourceScenePropVisible(s,prop))continue;
-    // Follow Naru on the actual tactical board, without inventing a second
-    // combatant or teleporting the story marker onto blocked terrain.
-    const companionCell=d.material==='prey'&&prop.id==='sarii'
-      ? getSourceSceneCompanionCell(s,prop) : null;
-    const p=companionCell ? {...prop,...companionCell} : prop;
+    // The dog's bitmap and label share a continuous route over free tile
+    // edges. Its visual motion never creates a second combatant.
+    const companionPresentation=d.material==='prey'&&prop.id==='sarii'
+      ? getSourceSceneCompanionPresentation(s,prop,animTime,{paused:engine.paused||engine.gameOver||engine.disposed}) : null;
+    const p=companionPresentation ? {...prop,...companionPresentation.cell} : prop;
     const at=engine.gridToScreen(p.x,p.y),bounds=engine.getCellBounds(p.x,p.y,4);
-    cell(p.x,p.y,p.kind==='pit'||p.kind==='airlock'?'#04090c':p.kind==='refuge'?'#213e41':'#344049');
-    ctx.strokeStyle=p.kind==='refuge'?'#6cc8bc':d.accent;ctx.lineWidth=2;
-    engine.traceCellPath(ctx,p.x,p.y,5);ctx.stroke();
+    if(!companionPresentation){
+      cell(p.x,p.y,p.kind==='pit'||p.kind==='airlock'?'#04090c':p.kind==='refuge'?'#213e41':'#344049');
+      ctx.strokeStyle=p.kind==='refuge'?'#6cc8bc':d.accent;ctx.lineWidth=2;
+      engine.traceCellPath(ctx,p.x,p.y,5);ctx.stroke();
+    }
     if(p.kind==='ladder')for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(at.x-7,bounds.top+5+i*6);ctx.lineTo(at.x+7,bounds.top+5+i*6);ctx.stroke();}
     if(p.kind==='valve'){ctx.beginPath();ctx.arc(at.x,at.y-9,9,0,Math.PI*2);ctx.stroke();}
     if(p.kind==='generator'){ctx.fillStyle='#549d74';ctx.fillRect(at.x-11,at.y-14,22,7);}
@@ -135,8 +140,9 @@ export function drawSourceSceneBoard(ctx, engine, animTime, drawEnemy) {
       ctx.strokeStyle='#b98e4f';ctx.lineWidth=5;
       ctx.beginPath();ctx.moveTo(at.x-13,at.y-11);ctx.lineTo(at.x+12,at.y-22);ctx.stroke();
     }
-    if(p.kind==='companion'){
-      // Provisional dog-shaped tactical marker; Sarii's 2022 PNG remains open.
+    if(p.kind==='companion' && !drawSourceSceneCompanionVisual(ctx,engine.stage,p,at,companionPresentation)){
+      // The native dog marker remains while Sarii's dedicated PNG loads,
+      // or if it is unavailable. Follow movement and mission labels stay native.
       ctx.fillStyle='#c8ac82';
       ctx.beginPath();ctx.ellipse(at.x-2,at.y-11,10,5,0,0,Math.PI*2);ctx.fill();
       ctx.beginPath();ctx.arc(at.x+10,at.y-16,6,0,Math.PI*2);ctx.fill();

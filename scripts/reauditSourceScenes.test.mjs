@@ -314,10 +314,11 @@ test('Prey 2022: Naru and Feral are exact 1719 roles, never silver Jungle Hunter
  const expectedSrc='/sprites/generated/bosses/predator/feral-predator.png';
  assert.equal(spriteApi.getEnemySpriteSheetSrc(e.sourceScene.threat),expectedSrc);
  const layout=spriteApi.getSpriteSheetLayout(expectedSrc);
- assert.equal(layout.columns,1);
- assert.equal(layout.rows,1);
- assert.equal(spriteApi.getSpriteFrameForLayout('hit',999,layout).col,0);
- assert.equal(spriteApi.getSpriteFrameForLayout('run',999,layout).row,0);
+ assert.equal(layout.columns,4);
+ assert.equal(layout.rows,4);
+ assert.equal(spriteApi.getSpriteFrameForLayout('hit',999,layout).col,3);
+ assert.equal(spriteApi.getSpriteFrameForLayout('hit',999,layout).row,3);
+ assert.equal(spriteApi.getSpriteFrameForLayout('run',999,layout).row,1);
  assert.equal(e.getSourceSceneState().maskAimTarget,null);
  if(e.sourceScene.threat)e.sourceScene.threat.currentHp=0;
  for(let n=0;n<120;n++)e.update();

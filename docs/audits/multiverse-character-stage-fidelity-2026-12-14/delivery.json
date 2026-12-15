@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "baseCommit": "36aa8b2788352c7b122b358b49437f43b24cf1ac",
+  "scope": "Reviewed source references, two dedicated source-scene backgrounds, Naru costume/hatchet atlas, Sarii static story companion, Feral atlas decoding correction. Baseline backlogs are recorded separately.",
+  "provider": "OpenAI",
+  "interface": "built-in image_gen",
+  "canonicalFidelityApproved": false,
+  "assets": [
+    {
+      "identity": "sulaco_cargo_airlock_1986",
+      "kind": "tactical-background",
+      "sourcePath": "DLC/Aliens/assets/images/source-scenes/sulaco-cargo-airlock-1986-v1-2026-12-14.png",
+      "publicPath": "/images/source-scenes/sulaco-cargo-airlock-1986-v1-2026-12-14.png",
+      "sha256": "7d1b59e913c72405737dd6c4163edb56ea706d300f0003c1276947888c635ddc",
+      "bytes": 2416536,
+      "width": 1881,
+      "height": 836,
+      "mode": "RGB",
+      "alphaExtrema": null,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "identity": "prey_1719_naru_feral_bog",
+      "kind": "tactical-background",
+      "sourcePath": "DLC/Prey/assets/images/source-scenes/prey-1719-naru-feral-bog-v1-2026-12-14.png",
+      "publicPath": "/images/source-scenes/prey-1719-naru-feral-bog-v1-2026-12-14.png",
+      "sha256": "88af95bb3b7c00bd99e39d35a4b7f12d8f4aea66da4fe8b4051a433464aa7f65",
+      "bytes": 2882889,
+      "width": 1881,
+      "height": 836,
+      "mode": "RGB",
+      "alphaExtrema": null,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "identity": "naru_prey",
+      "kind": "4x4-animated-atlas",
+      "sourcePath": "DLC/Prey/assets/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+      "publicPath": "/sprites/generated/heroes/prey/naru-prey-v2-fidelity-2026-12-14.png",
+      "sha256": "6f255be54db0b38d94108ca41b2d7bf598296ce795255429a0566f99e73d4c58",
+      "bytes": 1001627,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "canonicalFidelityApproved": false
+    },
+    {
+      "identity": "naru_prey_seed",
+      "kind": "reference-seed",
+      "sourcePath": "DLC/Prey/assets/images/characters/naru-prey-2022-reference-seed-2026-12-14.png",
+      "publicPath": "/images/characters/naru-prey-2022-reference-seed-2026-12-14.png",
+      "sha256": "d4def3231b18d485e29b0887cce6e8d4d5483fc90be5c88df4f9d23e4f52c5d1",
+      "bytes": 1177737,
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "canonicalFidelityApproved": false
+    },
+    {
+      "identity": "sarii",
+      "kind": "static-noncombat-companion",
+      "sourcePath": "DLC/Prey/assets/images/characters/sarii-prey-2022-v1-2026-12-14.png",
+      "publicPath": "/images/characters/sarii-prey-2022-v1-2026-12-14.png",
+      "sha256": "d02b3959b652091b770a4992a9bbc80a52aca94abacf5582b354d86c15b1839d",
+      "bytes": 1164451,
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "canonicalFidelityApproved": false
+    }
+  ],
+  "privateGenerationEvidenceSha256": "de674b4503da056fa0536d7ba686a2d881cf34fc7e876f5e3bb854b29f75ff19",
+  "blockedCharacterOutputs": [
+    {
+      "heroId": "ahsoka_padawan",
+      "reason": "image-service-output-moderation-blocked",
+      "runtimeQuarantineRetained": true
+    },
+    {
+      "heroId": "ahsoka",
+      "reason": "image-service-output-moderation-blocked",
+      "runtimeQuarantineRetained": true
+    },
+    {
+      "heroId": "darth_revan",
+      "reason": "image-service-output-moderation-blocked",
+      "runtimeQuarantineRetained": true
+    },
+    {
+      "identity": "aliens-1986-lv-426-queen",
+      "reason": "image-service-output-moderation-blocked",
+      "newAssetCreated": false,
+      "existingFallbackRetained": true,
+      "requestIds": [
+        "4ecfb3cf-a7d1-49ed-b4e2-8a6099e750d3",
+        "d4fa4aa7-a767-4f1e-9e8f-133c05b5917f"
+      ],
+      "privateEvidenceSha256": "243c78a92d97ff5d34cbf570503356b9a23bb3079ebef26484b8d92235b357ee"
+    }
+  ],
+  "status": "complete-ready-for-review",
+  "limitations": [
+    "Source-scene floor geometry and animation timing are gameplay adaptations, not certified exact film reproductions.",
+    "Sarii has one static pose; feet and part of the back are reconstructed beyond the available official still.",
+    "Naru flintlock art is not supplied; the weapon remains a separate scene prop.",
+    "Sulaco Alien Queen and maskless Feral art remain missing at this recording.",
+    "Partial asset checkout: direct Vite compilation and focused tests do not constitute the full npm prebuild/deployment gate."
+  ],
+  "validationEvidence": [
+    {
+      "kind": "focused-regression",
+      "command": "node --test scripts/sourceSceneVisualAssets.test.mjs scripts/sourceSceneCompanionVisuals.test.mjs scripts/preySpriteFidelity.test.mjs scripts/reauditSourceScenes.test.mjs scripts/reauditSourceSceneDlcFactories.test.mjs",
+      "logSha256": "b5023612b367072a33a0a2b1e6cad2841a0c81fabeeb0e529a2985d2a74a1219",
+      "tail": [
+        "✔ native scene presentation retains its schematic until the dedicated image loads (1880.969759ms)",
+        "ℹ tests 210",
+        "ℹ suites 0",
+        "ℹ pass 210",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 2427.952978"
+      ],
+      "result": "passed"
+    },
+    {
+      "kind": "stage-gate",
+      "command": "npm run test:stages",
+      "logSha256": "de7f6bc192995f2e1d879de03ad484ba4905111e724bb09de1c30285bd40161d",
+      "tail": [
+        "✔ explicit options stay normalized while Competitive always disables events (0.260912ms)",
+        "ℹ tests 36",
+        "ℹ suites 0",
+        "ℹ pass 36",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1626.366217"
+      ],
+      "result": "passed"
+    },
+    {
+      "kind": "dlc-asset-manifests",
+      "command": "node scripts/buildDlcAssetManifests.mjs --check",
+      "logSha256": "ba2bb7b9608fd068289025370f27267fcd06f4772a26351d2a3b1a9f1a76992f",
+      "tail": [
+        "    \"historical-bucket-guitar-echo-identity-not-buckethead\": 9,",
+        "    \"historical-directory-without-current-universe-alias\": 42,",
+        "    \"multiple-universe-references\": 16,",
+        "    \"original-campaign\": 2844,",
+        "    \"shared-or-unclassified\": 2528,",
+        "    \"unregistered-runtime-key\": 1",
+        "  },",
+        "  \"inputSource\": \"git-index\"",
+        "}"
+      ],
+      "result": "passed"
+    },
+    {
+      "kind": "dlc-registry",
+      "command": "node scripts/buildDlcRegistry.mjs --check",
+      "logSha256": "d68ac65c6c5aa4f4fd45093be53c0d6cee2444ae3b285d22ace43f35fcdf9d9d",
+      "tail": [
+        "DLC registry: 505 packages, 504 registered universes, 506 entry points verified."
+      ],
+      "result": "passed"
+    },
+    {
+      "kind": "dlc-content-identities",
+      "command": "node scripts/buildDlcContentIdentities.mjs --check",
+      "logSha256": "a41c12ab357df935d511c53368e03a1063866eb36445a3539cce59c175dd8770",
+      "tail": [
+        "DLC identities: 1911 heroes, 1973 replay arcs, 3 OC saves."
+      ],
+      "result": "passed"
+    },
+    {
+      "kind": "vite-only-compilation",
+      "command": "vite build",
+      "logSha256": "f701154a906e0b98c4b4a0896529d26e8987ee67de8c5463788eba6ef57cbaf4",
+      "tail": [
+        "../multiverse-build-preview/assets/game-data-C6zN9nJo.js                 3,141.11 kB │ gzip:   959.90 kB",
+        "../multiverse-build-preview/assets/HubScreen-BVkr_UyC.js                10,499.59 kB │ gzip: 1,664.68 kB",
+        "",
+        "[plugin builtin:vite-reporter] ",
+        "(!) Some chunks are larger than 1000 kB after minification. Consider:",
+        "- Using dynamic import() to code-split the application",
+        "- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting",
+        "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+        "✓ built in 1.96s"
+      ],
+      "result": "passed"
+    }
+  ],
+  "runtimeReview": "docs/audits/source-scene-visuals-2026-12-14/runtime-review.json",
+  "validationSummary": {
+    "focusedRegressionTests": {
+      "passed": 210,
+      "failed": 0
+    },
+    "stageGateTests": {
+      "passed": 36,
+      "failed": 0
+    },
+    "newAssetsInViteOutput": {
+      "verified": 5,
+      "byteIdenticalToSource": true
+    },
+    "naruAtlasAudit": {
+      "verified": true,
+      "nonemptyCells": 16,
+      "minimumGuardPixels": 14,
+      "footBaselinePerCell": 240
+    },
+    "dlcRegistry": {
+      "packages": 505,
+      "entryPoints": 506,
+      "passed": true
+    },
+    "dlcAssetManifests": {
+      "passed": true,
+      "inputSource": "git-index"
+    },
+    "contentIdentityCheck": {
+      "passed": true,
+      "catalogHeroes": 1911,
+      "replayArcs": 1973,
+      "originalCampaignSaves": 3
+    },
+    "changedCodeLint": {
+      "passed": true
+    },
+    "directViteCompilation": {
+      "passed": true,
+      "fullNpmBuildPrebuildExecuted": false,
+      "assetCheckoutIsPartial": true
+    },
+    "browser": {
+      "tested": false,
+      "reason": "Chromium executable absent; official Playwright download returned HTTP403."
+    },
+    "nativeCanvas": {
+      "tested": true,
+      "logicalSize": [
+        1040,
+        460
+      ],
+      "captures": 4
+    }
+  }
+}

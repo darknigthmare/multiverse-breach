@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-15",
+  "method": "Native @napi-rs/canvas rasterization of the exact current drawGeneratedSpriteSheet and source resolver, with real decoded PNG and current layout/frame helpers.",
+  "source": "/sprites/generated/bosses/portal/frankenturret-cube.png",
+  "sourceImageUnchanged": true,
+  "backgroundSource": "DLC/Portal/assets/backgrounds/portal-rpg-openai.png",
+  "measurements": [
+    {
+      "height": 68,
+      "facing": 1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 117,
+        "top": 225,
+        "right": 163,
+        "bottom": 280
+      },
+      "visiblePixels": 1276,
+      "baseline": 281
+    },
+    {
+      "height": 96,
+      "facing": 1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 108,
+        "top": 202,
+        "right": 172,
+        "bottom": 281
+      },
+      "visiblePixels": 2535,
+      "baseline": 281
+    },
+    {
+      "height": 128,
+      "facing": 1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 98,
+        "top": 175,
+        "right": 183,
+        "bottom": 281
+      },
+      "visiblePixels": 4505,
+      "baseline": 281
+    },
+    {
+      "height": 240,
+      "facing": 1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 60,
+        "top": 82,
+        "right": 221,
+        "bottom": 281
+      },
+      "visiblePixels": 15813,
+      "baseline": 281
+    },
+    {
+      "height": 68,
+      "facing": -1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 117,
+        "top": 225,
+        "right": 163,
+        "bottom": 280
+      },
+      "visiblePixels": 1276,
+      "baseline": 281
+    },
+    {
+      "height": 96,
+      "facing": -1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 108,
+        "top": 202,
+        "right": 172,
+        "bottom": 281
+      },
+      "visiblePixels": 2535,
+      "baseline": 281
+    },
+    {
+      "height": 128,
+      "facing": -1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 97,
+        "top": 175,
+        "right": 182,
+        "bottom": 281
+      },
+      "visiblePixels": 4505,
+      "baseline": 281
+    },
+    {
+      "height": 240,
+      "facing": -1,
+      "sourceFacing": "left",
+      "visibleAlphaThreshold": 12,
+      "bounds": {
+        "left": 59,
+        "top": 82,
+        "right": 220,
+        "bottom": 281
+      },
+      "visiblePixels": 15813,
+      "baseline": 281
+    }
+  ],
+  "limitations": [
+    "Static idle presentation only; state selection covered by unit tests.",
+    "No browser, input, audio, combat-playthrough or performance certification.",
+    "Background fitted into review rows; gameplay viewport and camera not simulated."
+  ]
+}

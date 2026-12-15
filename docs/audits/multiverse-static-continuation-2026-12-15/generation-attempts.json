@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "baseCommit": "5f82dc9a2dd1f40c98cff2c0133f5d38b2383efd",
+  "provider": "OpenAI",
+  "interface": "built-in image_gen",
+  "requestedMode": "static-only",
+  "summary": {
+    "attempted": 6,
+    "generatedPng": 0,
+    "integratedPng": 0
+  },
+  "canonicalFidelityApproved": false,
+  "entries": [
+    {
+      "key": "stormtrooper",
+      "prompt": "Use case: style-transfer. Asset type: one complete static 2D game character sprite for Multiverse Breach. Input image: official A New Hope production photograph, use only as the costume and equipment reference for ONE Imperial stormtrooper; do not reproduce the group or setting. Create one full-body classic 1977 Imperial Stormtrooper, head to boots, standing in a calm ready stance in a clean three-quarter side view facing screen RIGHT, holding his correctly shaped short black E-11 blaster in both hands across the waist and pointing slightly right. Preserve the original trilogy helmet silhouette, black eye lenses and frown, tube cheek vents, glossy white segmented chest/shoulder/forearm/thigh/shin armor, black body glove and joints, white belt with rectangular boxes, codpiece, asymmetrical knee details and white boots. Proportions must closely follow the adult human in the photograph, no enlarged head or stylization of anatomy. Art direction: carefully drawn high-definition 2D game sprite with crisp dark edge definition, restrained cel-shaded materials, detailed but readable at 96-128px gameplay height, matching a serious cinematic crossover game. Do not make a photograph or a plastic toy render. Square canvas around 1024x1024. Exactly one single static pose, no animation grid. Centered full silhouette occupying about 82 percent of the canvas height, boots on the same baseline, at least 6 percent clear padding on every edge including muzzle and helmet. Fully transparent alpha background, no cast shadow or ground, no scenery, no labels, no border, no watermark. Preserve all body parts and weapon inside the canvas.",
+      "references": [
+        "stormtrooper_hangar.jpg"
+      ],
+      "transparentBackgroundRequested": true,
+      "status": "output-rejected",
+      "errorCode": "moderation_blocked",
+      "moderationStage": "output",
+      "reportedCategories": [
+        "other"
+      ],
+      "requestId": "2fb73c59-28f5-47b8-950d-44ddf20a48fa",
+      "imageGenerated": false,
+      "runtimeEnabled": false,
+      "retryAttempted": false,
+      "promptSha256": "d83995910ce8610b28a53a33115c6c53ff529856715ec615f8c6a626dd984a9d"
+    },
+    {
+      "key": "probe-droid",
+      "prompt": "Use case: style-transfer. Asset type: one complete static 2D game character sprite for Multiverse Breach. Input image: official Empire Strikes Back photograph of the Imperial Viper probe droid on Hoth. Recreate this exact droid design as ONE isolated whole static sprite, neutral deployed hovering stance, slight three-quarter side view with its main optical cluster readable on the left-forward part of the rotating head, body facing screen right. Faithfully preserve the broad shallow dark charcoal domed sensor head with multiple different-size round optical lenses, small roof antennae, narrow exposed neck gap, tapered polygonal lower body with vertical slotted panels and vents, and five thin asymmetrical articulated metal manipulator appendages hanging beneath, with the angular claws and joint lengths of the reference. Do not add a humanoid body, feet, wheels, guns or colorful armor. Preserve the original machinery silhouette and adult-scale proportions from the reference, with controlled small metallic highlights and restrained lens lights. Art direction: carefully drawn high-definition 2D game sprite with crisp dark edge definition, restrained cel-shaded materials, detailed but readable at 96-128px gameplay height, matching a serious cinematic crossover game. Square canvas around 1024x1024, exactly one single static pose, no animation grid. Center the whole droid, all antennae and every dangling manipulator visible, roughly 80 percent canvas height, at least 7 percent padding around the extremities. Fully transparent alpha background, no snow, no landscape, no ground or shadow, no aura, no labels, no border, no watermark. The reference scene is only evidence of the droid design.",
+      "references": [
+        "probe_droid_esb.jpg"
+      ],
+      "transparentBackgroundRequested": true,
+      "status": "output-rejected",
+      "errorCode": "moderation_blocked",
+      "moderationStage": "output",
+      "reportedCategories": [
+        "other"
+      ],
+      "requestId": "e1435a55-fd29-4084-bdb7-534d08843c73",
+      "imageGenerated": false,
+      "runtimeEnabled": false,
+      "retryAttempted": false,
+      "promptSha256": "8c576c2a3c50b54c353a7b0f2a39fb8fb4a8ce8a536cec917b6ff4b1bcf0ecdb"
+    },
+    {
+      "key": "tusken",
+      "prompt": "Use case: style-transfer. Asset type: a single full-body static 2D game sprite. Subject: classic Tusken Raider from Star Wars A New Hope, based closely on the two official visual references. Image 1 controls the 1977 mask, head wrappings and gaderffii shape. Image 2 supports full-body layered clothing, bandoliers and boots. Show one entire adult Tusken in a neutral ready pose, slightly three-quarter side view facing screen right, holding a wooden gaderffii diagonally low in both cloth-wrapped hands, with the hooked club end and metal pointed end visible; no rifle. Keep the two cylindrical round silver eyepieces, dark leather mouth respirator, small protrusions on wrapped head, light sandy coarse woven robes, crossed brown leather ammunition bandoliers and wrapped boots. Preserve original human proportions and conceal skin fully as in the costume. Render a carefully drawn high-definition 2D game sprite, crisp dark silhouette, restrained cel-shaded materials and precise cloth folds readable at 96-128px. Square canvas around 1024x1024. Exactly one single static pose, no grid. Whole character including boots and every end of the gaderffii inside the canvas, centered at about 80 percent canvas height with at least 6 percent clear padding. Fully transparent alpha background, no ground or shadow, no scene, no labels, no border, no watermark.",
+      "references": [
+        "tusken_anh_gaffi_raised.jpg",
+        "tusken_anh_costume.jpg"
+      ],
+      "transparentBackgroundRequested": true,
+      "status": "output-rejected",
+      "errorCode": "moderation_blocked",
+      "moderationStage": "output",
+      "reportedCategories": [
+        "other"
+      ],
+      "requestId": "172f4340-1f42-4715-80c0-c9fafde594e0",
+      "imageGenerated": false,
+      "runtimeEnabled": false,
+      "retryAttempted": false,
+      "promptSha256": "32b7d4be4e0da65cdd53b1e8c18afb0f2b08cf549a5940440f497ff0628f7443"
+    },
+    {
+      "key": "droideka",
+      "prompt": "Use case: style-transfer. Asset type: one complete static 2D game sprite for Multiverse Breach. Recreate ONE Droideka destroyer droid as seen in The Phantom Menace, with extreme attention to the official two image references. First image: the curved rust-brown segmented shell arch behind and over the head, elongated narrow sensor head projecting forward, exposed gunmetal skeleton, each arm ending in a pair of forward-projecting thin blaster barrels with cables. Second image: exact complete deployed tripod, THREE separate long insect-like segmented support legs with pointed feet, two widely spread lateral legs and one rear central support. Use a neutral deployed stance, clear side/three-quarter view facing screen RIGHT; all three legs and both weapon assemblies readable without tangling. Maintain the reference's lean skeletal proportions and curved wheel-like back shell, rusty brown armor and dark charcoal mechanical limbs. The dome shield and laser flashes are separate gameplay effects: show only the complete droid itself. Art direction: carefully drawn high-definition 2D game sprite with crisp dark edge definition and restrained cel-shaded metallic materials, detailed but readable at 96-128px gameplay height. Square canvas around 1024x1024, exactly one static pose, no animation grid. Full silhouette centered at about 80 percent canvas height, at least 6 percent empty padding around antenna, shell, muzzles and all feet. Fully transparent alpha background, no scenery, no floor or shadow, no translucent bubble, no text, no border, no watermark.",
+      "references": [
+        "droideka_tpm.jpg",
+        "droideka_tpm_hangar.jpg"
+      ],
+      "transparentBackgroundRequested": true,
+      "status": "output-rejected",
+      "errorCode": "moderation_blocked",
+      "moderationStage": "output",
+      "reportedCategories": [
+        "other"
+      ],
+      "requestId": "b0d00124-7f62-4674-9dd9-f3352f02d870",
+      "imageGenerated": false,
+      "runtimeEnabled": false,
+      "retryAttempted": false,
+      "promptSha256": "96d446e243b26a458f2fb394846cc16a750b26f95efb1452a3b7114518531f89"
+    },
+    {
+      "key": "dooku",
+      "prompt": "Use case: style-transfer. Asset type: one full-body static 2D game sprite of Count Dooku from Star Wars Attack of the Clones. Use the two official film images as reference for his identity and outfit. Preserve the likeness of the elderly tall slim Count Dooku, short silver combed-back hair, neatly clipped white beard, aristocratic face, black high-neck tunic and trousers, dark brown cape with lighter lining and silver chain clasp at the collar, broad brown belt and black knee boots. In a calm ready stance in three-quarter side view facing screen RIGHT, hold his distinctive curved silver lightsaber hilt in his right hand, with its single red blade rising diagonally forward, fully inside the image. His other hand is relaxed behind his back. Exactly one complete figure from head to boots, faithful adult proportions. Serious high-definition 2D sprite art with clean dark edges and restrained cel-shaded materials, detailed costume and face readable at game scale. Square canvas around 1024x1024, full silhouette occupying 80 percent of the canvas height with comfortable padding around cape, boots and blade tip. Fully transparent alpha background, no scene, no floor or shadow, no second person, no text, no watermark, no frame, no animation grid. One static pose only.",
+      "references": [
+        "dooku_0.jpg",
+        "dooku_1.jpg"
+      ],
+      "transparentBackgroundRequested": true,
+      "status": "output-rejected",
+      "errorCode": "moderation_blocked",
+      "moderationStage": "output",
+      "reportedCategories": [
+        "other"
+      ],
+      "requestId": "6302f177-3e92-4770-8657-ee2be3a73e34",
+      "imageGenerated": false,
+      "runtimeEnabled": false,
+      "retryAttempted": false,
+      "promptSha256": "a14dd74e6fb82aea68b2099daefaee5784cbc44cfdbb2dad98974b8c5268c391"
+    },
+    {
+      "key": "palpatine",
+      "prompt": "Use case: style-transfer. Asset type: one complete static 2D game sprite of Emperor Palpatine as seen in Return of the Jedi. Use the official film photographs as the visual reference for the face, hood and robe. Show the elderly Emperor standing, slightly hunched, whole body from hood to shoes, in a quiet neutral pose with his pale hands held together in front of his abdomen, three-quarter side view facing screen RIGHT. Preserve the deeply wrinkled pale face, small yellow eyes, heavy dark hood framing the brow, simple long charcoal-black loose woven robe with broad sleeves and a low hem concealing almost all of the shoes. No armor or ornaments. Serious high-definition 2D game sprite art, crisp clean silhouette, restrained cel-shaded cloth, precise face readable at 96-128px gameplay height. The standing pose and hidden lower robe are an adaptation from the seated film references. Square canvas around 1024x1024, exactly one single static pose, centered full figure with at least 7 percent clear padding on all sides. Fully transparent alpha background, no throne, no scenery, no floor or shadow, no lightning, no other character, no labels, no border, no watermark, no animation grid.",
+      "references": [
+        "palpatine_0.jpg",
+        "palpatine_7.jpg"
+      ],
+      "transparentBackgroundRequested": true,
+      "status": "output-rejected",
+      "errorCode": "moderation_blocked",
+      "moderationStage": "output",
+      "reportedCategories": [
+        "other"
+      ],
+      "requestId": "9d09a69f-6f8d-471f-bac2-4fb721f5a8c8",
+      "imageGenerated": false,
+      "runtimeEnabled": false,
+      "retryAttempted": false,
+      "promptSha256": "e290d5968f9a801827cba953363424bb36ae250ca49d91788053dd4edc7af2e3"
+    }
+  ],
+  "limitations": [
+    "No image bytes were returned for any of the six attempts.",
+    "The service did not provide a specific content rationale beyond category other.",
+    "The ungenerated Star Wars integration patch was removed from the working tree.",
+    "No alternate model or service was used to work around the refusals."
+  ]
+}
