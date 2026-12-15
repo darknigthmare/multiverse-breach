@@ -39,21 +39,21 @@ export default function WardrobeBoosterBonus({
   if (receipt) return <aside className="wardrobe-booster" aria-label={fr ? 'Bonus de tenue obtenu' : 'Outfit bonus received'}>
     <strong>{award ? (fr ? 'Droit de tenue débloqué — bonus gratuit' : 'Outfit entitlement unlocked — free bonus')
       : (fr ? 'Bonus de tenue : aucune entrée restante dans ce booster' : 'Outfit bonus: no remaining entry in this booster')}</strong>
-    <p>{fr ? 'Tenues' : 'Outfits'} · {progress.unlocked}/{progress.total} · {percent}</p>
+    <p>{fr ? 'Droits de tenue' : 'Outfit rights'} · {progress.unlocked}/{progress.total} · {percent}</p>
     {award && <><h4>{award.actorName} — {award.name[l]}</h4><p>{award.universe} · {award.origin === 'OFFICIAL'
       ? (fr ? 'variante officielle documentée' : 'documented official variant') : (fr ? 'création originale' : 'original concept')}</p>
       <p>{fr ? 'Conservé dans le vestiaire. Graphismes à produire : non équipable. Aucun personnage, avantage ou statistique accordé.'
         : 'Saved in the wardrobe. Artwork pending: not equippable. No character, advantage or statistic granted.'}</p></>}
   </aside>;
   return <section className="wardrobe-booster" aria-label={fr ? 'Costumes dans ce booster' : 'Outfits in this booster'}>
-    <h3>{fr ? 'Bonus de tenue' : 'Outfit bonus'} · {progress.unlocked}/{progress.total} · {percent}</h3>
+    <h3>{fr ? 'Droits de tenue' : 'Outfit rights'} · {progress.unlocked}/{progress.total} · {percent}</h3>
     <p>{progress.remaining ? (fr
       ? 'Chaque ouverture, même gratuite, ajoute un droit de tenue inédit aux cinq cartes.'
       : 'Every opening, including free ones, adds a new outfit entitlement to the five cards.')
-      : (fr ? 'Toutes les tenues sont débloquées. Aucun bonus ni remboursement supplémentaire.'
-        : 'All outfits unlocked. No further bonus or extra refund.')}</p>
+      : (fr ? 'Tous les droits de tenue sont débloqués. Aucun bonus ni remboursement supplémentaire.'
+        : 'All outfit rights unlocked. No further bonus or extra refund.')}</p>
     {progress.remaining > 0 && <p className="wardrobe-booster__odds" data-outfit-remaining={progress.remaining}>
-      {fr ? 'Chance par tenue manquante' : 'Chance per missing outfit'} · <strong>{odds(progress.remaining, l)}</strong>
+      {fr ? 'Chance par droit manquant' : 'Chance per missing right'} · <strong>{odds(progress.remaining, l)}</strong>
     </p>}
     <p>{fr ? 'Graphismes en attente. Ces droits ne sont pas équipables et ne débloquent aucun personnage.'
       : 'Artwork pending. These entitlements cannot be equipped and do not unlock characters.'}</p>

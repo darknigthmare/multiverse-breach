@@ -1,5 +1,5 @@
 import { resolveSourceSignature } from './signatureSourceKits.js';
-import { hasSelectedCombatSource } from './combat/sourceKitPriority.js';
+import { resolveSelectedCombatSource } from './combat/sourceKitPriority.js';
 // A presentation/dispatch registry, NOT a certificate of source fidelity.
 // No global name regex grants a spell, a support faction, or a new weapon.
 const freeze = value => {
@@ -54,17 +54,24 @@ export function resolveSignatureInvocation(event, actor) {
 
 // Inherited actions never gain an invented name, family spell or damage type.
 // Whether the inherited kit is actually source-faithful remains a separate audit.
-export function describeNativeSignature(actor, abilityType = 'special') {
-  // These actions already use their selected source timeline. Wrapping their
-  // raw catalog fallback would reserve resources and dispatch the action twice.
-  if (hasSelectedCombatSource(actor, abilityType)) return null;
+export function describeNativeSignature(actor, abilityType = 'special', mode = null) {
   const action = actor?.[abilityType];
+  const selected = resolveSelectedCombatSource(actor, abilityType);
+  // A selected revision normally owns its timeline. The reviewed follow-up
+  // can refine the very same contact with a mode-specific range. Only that
+  // matching action may use the director's windup in place of its own.
+  const selectedContact = mode === 'Smash' && abilityType === 'special'
+    && selected?.priority === 'canon-followup-final-rex-duel'
+    && selected.action.name === action?.name && selected.action.type === action.type
+    && action.smashProfile?.delivery === 'melee' && action.smashProfile.shape === 'single';
+  if (selected && !selectedContact) return null;
   if (!isSignatureCombatant(actor) || !action || typeof action !== 'object'
     || typeof action.name !== 'string' || !action.name.trim()
     || !Number.isFinite(action.dmg) || action.dmg < 0) return null;
   const source = abilityType === 'special' && action.sourceSignatureKey ? resolveSourceSignature(actor) : null;
   return { id: `${signatureUniverse(actor)}::${signatureActorId(actor) || actor.canonicalName || actor.name}::${abilityType}`,
     name: { fr: action.name, en: action.name }, universe: signatureUniverse(actor),
+    ...(selectedContact ? { selectedContact: true } : {}),
     kind: source?.kind || (['summon', 'summon_aoe'].includes(action.type) ? 'summon' : 'personal'), action,
     fidelity: source?.fidelity || (actor.originalContent || actor.contentOrigin === 'project-original' ? 'project-original' : 'inherited-unverified'),
     color: action.color || actor.secondaryColor || actor.color || '#39c5bb',

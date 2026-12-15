@@ -118,6 +118,29 @@ function floor(arena) {
     }
     ctx.restore();
   }
+  for (const circle of arena.circles || []) {
+    const x = X(circle.wx), y = Y(circle.wy), radius = DENSITY * circle.radius;
+    light(ctx, x, y, radius * 1.5, accent + 'bb');
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#071128ed';
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * .82, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    for (const [dx, dy] of circle.glyph) ctx.lineTo(dx * radius, dy * radius);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
   for (const box of arena.obstacles) {
     const x = X(box.x), y = Y(box.y), w = box.w * DENSITY, h = box.h * DENSITY;
     ctx.save();

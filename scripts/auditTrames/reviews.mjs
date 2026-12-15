@@ -33,7 +33,7 @@ export const reviews = {
   'Aetherion: Seven Laws of Magic':
     'À l’Académie, annoncer la Loi sollicitée et le coût du sort de Lyra avant confirmation. Comparer le coût au résultat, y compris dans le Cercle Blanc.',
   'Infernum: Nine Pits':
-    'Permettre à Mercy de repérer une clause dans le Marché des Contrats Brûlants. Remplacer la glace générique du rallye par un péage lisible qui respecte la même fenêtre de décision.',
+    'Permettre à Mercy de repérer une clause dans le Marché des Contrats Brûlants. Vérifier que le péage du rallye reste lisible avant la bifurcation et que le détour est praticable.',
   'Ilyr Concordat':
     'Faire arbitrer à Seyra Tal la gravité de l’Assemblée orbitale. Vérifier que les cinq espèces ont voix au chapitre et que le récit local conserve son noyau sans humains.',
   'The Drowned Testament':
@@ -51,13 +51,13 @@ export const reviews = {
   'Michael Jackson':
     'Distinguer les créations du projet et les Personas de Résonance. Valider une épreuve rythmique sur les repères lumineux et le tempo du spectacle.',
   'Ghost in the Shell':
-    'Le terrain automatique tombe sur horror_chokepoint via le fragment « hell » de Shell. Tester la priorité de la règle cyber_vertical_node par identifiant.',
+    'Vérifier la priorité du terrain cyber_vertical_node et contrôler que « hell » dans Shell ne réactive pas le couloir horrifique.',
   'Doom Sweeper — Safe Apocalypse':
-    'Le profil se résout en mus-doom. Séparer la survie de Paper Dog de Doom et écouter les transitions après normalisation du nom.',
+    'Comparer le profil de survie de Paper Dog à celui de Doom et écouter les transitions après normalisation du nom.',
   'Bring Me the Horizon':
-    'Vérifier le choix de split_pit issu de « ring » dans Bring. En scène musicale, valider la progression rythmique et la représentation symbolique.',
+    'Vérifier que « ring » dans Bring ne déclenche plus une fosse centrale. En scène musicale, valider la progression rythmique et la représentation symbolique.',
   'The Lord of the Rings':
-    'Vérifier la provenance de split_pit. « Rings » déclenche la règle de terrain qui cherche ring. Comparer au lieu de la mission avant validation.',
+    'Vérifier que « Rings » ne suffit plus à imposer une fosse centrale. Comparer le terrain au lieu de la mission.',
   'Final Fantasy VIII':
     'La règle de famille reprend le lieu de VII. Contrôler le nom et la silhouette du quartier avec le lieu déjà indiqué sur le circuit de VIII.',
   'Final Fantasy XIII':
@@ -69,7 +69,7 @@ export const reviews = {
   Prometheus:
     'Blessure et état négatif sur un allié, puis MedPod urgence. Vérifier soin et purge dans les trois moteurs et l’identité de cette expédition.',
   BlazBlue:
-    'Trancher entre les 50 PV du français et les 50 % de l’anglais. Mesurer le vol de vie après le choix de règle.',
+    'Mesurer le drainage sur un groupe affaibli et contrôler que les soins restent bornés aux PV perdus, avec une base de 50 PV par cible en français et en anglais.',
   Portal:
     'Comparer les dix porteurs pour distinguer la signature du cube et l’effet ordinaire. Annoncer la condition du porteur avant de dépenser la ressource.',
   'Les Aventures de Saturnin':

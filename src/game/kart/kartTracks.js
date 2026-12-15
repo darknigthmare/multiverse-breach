@@ -33,7 +33,7 @@ export const getKartUniverseTrackId = universe => {
 
 // All coordinates belong to EngineRace's 960 x 540 simulation. Renderers must use
 // these segments as-is; visually smoothing a corner would move the actual road.
-export const KART_COURSE_LAYOUTS = Object.freeze({
+const sharedLayouts = Object.freeze({
   atrium: [[480, 432], [325, 423], [210, 365], [153, 272], [205, 174], [320, 116], [480, 101], [642, 120], [755, 181], [812, 278], [747, 377], [624, 428]],
   coast: [[480, 435], [308, 420], [181, 359], [126, 268], [172, 161], [305, 109], [465, 102], [642, 116], [782, 178], [833, 286], [746, 398], [611, 440]],
   canyon: [[480, 440], [332, 435], [191, 387], [128, 293], [178, 183], [275, 115], [405, 105], [526, 149], [650, 112], [787, 163], [832, 266], [765, 365], [666, 426], [566, 403]],
@@ -49,6 +49,14 @@ export const KART_COURSE_LAYOUTS = Object.freeze({
   quarry: [[480, 440], [340, 440], [205, 390], [132, 288], [182, 178], [295, 113], [443, 111], [583, 118], [725, 146], [809, 236], [813, 340], [704, 408], [590, 437]],
   laboratory: [[480, 440], [344, 440], [224, 394], [148, 315], [146, 211], [222, 134], [351, 104], [490, 104], [633, 111], [762, 159], [815, 260], [795, 367], [680, 426], [586, 440]],
   village: [[480, 439], [346, 425], [220, 387], [147, 292], [173, 191], [284, 118], [429, 106], [562, 121], [701, 145], [799, 221], [818, 332], [722, 408], [603, 437]]
+});
+
+// Keep the prototype pool stable when adding a bespoke route.
+const sharedLayoutKeys = Object.keys(sharedLayouts);
+export const KART_COURSE_LAYOUTS = Object.freeze({
+  ...sharedLayouts,
+  ...Object.fromEntries(Object.values(KART_CURATED_TRACK_DESIGNS)
+    .filter(d => d.points).map(d => [d.layout, d.points]))
 });
 
 export const KART_TRACK_FIDELITY_LABELS = Object.freeze({
@@ -211,7 +219,7 @@ const makeCourse = (universe, heroes) => {
     colors.fog = colors.sky;
     colors.accent = colorHex(expanded?.decor?.accent, colors.accent);
   }
-  const layouts = Object.keys(KART_COURSE_LAYOUTS);
+  const layouts = sharedLayoutKeys;
   const layoutKey = design?.layout || KART_OC_LAYOUT_BY_MOTIF[original?.visual?.motif]
     || (seed % 3 === 0 ? layouts[seed % layouts.length] : themeLayout[theme]);
   const waypoints = KART_COURSE_LAYOUTS[layoutKey].map(([x, y], index) => {
@@ -237,6 +245,7 @@ const makeCourse = (universe, heroes) => {
   const track = {
     id: getKartUniverseTrackId(universe), name, universe, sourceUniverses: [universe],
     family: 'universe', layoutKey, difficulty, laps: 3, roadWidth, offroadDrag: 0.9,
+    rallyProfile: design?.rally, rallyRule: design?.rallyRule,
     // The inside line of the grove's first switchback cuts across the apex.
     // Place the decision on the exit rather than in that bend.
     routeApproaches: layoutKey === 'grove' ? [{ segment: 5, along: 61 }] : undefined,
@@ -246,9 +255,9 @@ const makeCourse = (universe, heroes) => {
       fr: design?.description || (original
         ? `Parcours de course original dans ${sourceLocation}, avec la palette et les repères de la bible de ${universe}.`
         : `Piste de conduite dédiée à ${universe}. Le tracé et les volumes sont provisoires ; les détails du lieu de référence restent à produire.`),
-      en: design ? `${design.place}. Original kart adaptation; visual fidelity remains unverified.`
+      en: design?.descriptionEn || (design ? `${design.place}. Original kart adaptation; visual fidelity remains unverified.`
         : original ? `Original race route through ${sourceLocation}, using ${universe}'s project palette and locations.`
-          : `Driving prototype for ${universe}. Source-specific environment details are still pending.`
+          : `Driving prototype for ${universe}. Source-specific environment details are still pending.`)
     },
     objective: { type: 'podium', targetRank: 3 },
     start: { ...waypoints[0], angle: Math.atan2(waypoints[1].y - waypoints[0].y, waypoints[1].x - waypoints[0].x) },

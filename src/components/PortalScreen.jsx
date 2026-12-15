@@ -4,6 +4,7 @@ import ArchiveDrawer from './collection/ArchiveDrawer.jsx';
 import useModalDialog from './collection/useModalDialog.js';
 import './PortalImmersion.css';
 import WardrobeBoosterBonus from './WardrobeBoosterBonus.jsx';
+import { PalettePreview } from './PaletteWardrobe.jsx';
 import { getWardrobeBoosterPool, drawWardrobeBoosterBonus, grantWardrobeBoosterBonus, makeWardrobeBonusHistory } from '../game/wardrobeBoosterRewards.js';
 import { EQUIP_ITEMS_DB, EVENT_ITEMS_DB, HEROES_DB } from '../game/heroes';
 import sound from '../game/soundEngine';
@@ -107,8 +108,8 @@ const REWARD_KIND_LABELS = {
   hero: { fr: 'PERSONNAGE', en: 'CHARACTER' },
   equipment: { fr: 'EQUIPEMENT', en: 'EQUIPMENT' },
   event: { fr: 'PROTOCOLE', en: 'PROTOCOL' },
-  skin: { fr: 'APPARENCE', en: 'APPEARANCE' },
-  costume: { fr: 'BONUS DE TENUE', en: 'OUTFIT BONUS' },
+  skin: { fr: 'PALETTE', en: 'PALETTE' },
+  costume: { fr: 'DROIT DE TENUE', en: 'OUTFIT RIGHT' },
   archive: { fr: 'STAGE CUSTOM', en: 'CUSTOM STAGE' },
   kart: { fr: 'KART', en: 'KART' },
   battleMusic: { fr: 'MUSIQUE DE COMBAT', en: 'BATTLE MUSIC' },
@@ -334,7 +335,7 @@ const getRewardDetail = (reward, lang) => {
     return lang === 'fr' ? 'Objet evenementiel equipable' : 'Equippable event item';
   }
   if (reward.kind === 'skin') {
-    return `${lang === 'fr' ? 'Pour' : 'For'} ${reward.data.hero.name}`;
+    return lang === 'fr' ? `Éclats pour ${reward.data.hero.name}` : `Shards for ${reward.data.hero.name}`;
   }
   if (reward.kind === 'archive') {
     return `${reward.data.mode} / ${lang === 'fr' ? 'stage custom jouable' : 'playable custom stage'}`;
@@ -601,7 +602,11 @@ const makeBoosterCandidates = ({
 };
 
 function RewardArtwork({ reward, lang }) {
-  if (reward.kind === 'hero' || reward.kind === 'skin') {
+  if (reward.kind === 'skin') {
+    const { skin, hero } = reward.data;
+    return <PalettePreview className="booster-reward-sprite" actor={HERO_BY_ID.get(skin.heroId) || hero} skin={skin} />;
+  }
+  if (reward.kind === 'hero') {
     const hero = reward.data.hero;
     if (hero.originalContent && hero.portrait) {
       return (
@@ -1966,11 +1971,11 @@ export default function PortalScreen({
               <option value="all">{lang === 'fr' ? 'Toutes les offres' : 'All offers'}</option>
               <option value="closest">{lang === 'fr' ? 'À terminer · plus avancées en tête' : 'Incomplete · closest first'}</option>
               <option value="last-card">{lang === 'fr' ? 'Une carte restante' : 'One card left'}</option>
-              <option value="last-outfit">{lang === 'fr' ? 'Une tenue restante' : 'One outfit left'}</option>
+              <option value="last-outfit">{lang === 'fr' ? 'Un droit de tenue restant' : 'One outfit right left'}</option>
               <option value="recruit">{lang === 'fr' ? 'Personnages à recruter' : 'Characters to recruit'}</option>
-              <option value="outfits">{lang === 'fr' ? 'Tenues manquantes · plus avancées en tête' : 'Missing outfits · closest first'}</option>
+              <option value="outfits">{lang === 'fr' ? 'Droits de tenue manquants · plus avancés en tête' : 'Missing outfit rights · closest first'}</option>
               <option value="complete">{lang === 'fr' ? 'Cartes complètes' : 'Card set complete'}</option>
-              <option value="finished">{lang === 'fr' ? 'Cartes et tenues complètes' : 'Cards and outfits complete'}</option>
+              <option value="finished">{lang === 'fr' ? 'Cartes et droits de tenue complets' : 'Cards and outfit rights complete'}</option>
             </select>
           </label>
           <p id="booster-catalog-search-scope">{lang === 'fr'

@@ -85,6 +85,11 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
           rx=".45" fill="#06101f" stroke={arena.accent} strokeWidth=".14" />
         {margin?.areas?.map((area, index) => <circle key={index} cx={area.wx} cy={-area.wy} r={area.r}
           fill="#98faff16" stroke={margin.active ? '#99faff' : '#ffe49d'} strokeWidth=".14" />)}
+        {arena.circles?.map(c => <g key={c.effect} data-map-circle={c.effect}
+          transform={`translate(${c.wx} ${-c.wy}) scale(${c.radius})`}>
+          <circle r="1" stroke={arena.accent} strokeWidth=".14" fill="#071128" />
+          <polygon points={c.glyph.map(([x, y]) => x + ',' + -y).join(' ')} fill={arena.accent} />
+        </g>)}
         {state?.glitchZones?.map(zone => <circle key={zone.id} cx={zone.wx} cy={-zone.wy} r={zone.r}
           fill="#ff814066" stroke="#ff996d" strokeWidth=".15" />)}
         {arena.obstacles.map(box => <rect key={box.id} x={box.x} y={-box.y - box.h} width={box.w} height={box.h}
@@ -115,6 +120,13 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
       </svg>
       <div>
         <strong>{arena.name[lang]}</strong>
+        {arena.circles && <>
+          <span>{fr ? 'Reste au sol dans un cercle pour profiter de son effet.' : 'Stay grounded inside a circle to use its effect.'}</span>
+          {arena.circles.map(c => <span key={c.effect}>
+            <b style={{ color: arena.accent }}>{c.wx < 0 ? (fr ? 'Ouest' : 'West') : (fr ? 'Est' : 'East')}</b>
+            {c.call && ' · ' + c.call[lang]} · {c.label[lang]}
+          </span>)}
+        </>}
         <span>{arena.route[lang]}</span>
         <span>{fr ? `Au départ, passage A à ${side}. Appuie sur E ou PASSAGE dans le cercle violet pour rejoindre l’autre côté.`
           : `Gate A starts on your ${side}. Press E or tap GATE inside the violet ring to cross.`}</span>

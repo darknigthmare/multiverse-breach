@@ -2,6 +2,18 @@ const material = (family, top, mid, side, underside, detail, accent, edge, sideF
   ({ family, sideFamily, top, mid, side, underside, detail, accent, edge });
 
 export const TACTICS_ORIGINAL_MATERIALS = Object.freeze({
+  'onmyo-floor': material('wood', '#77524a', '#533936', '#492424', '#260f1e', '#aa7563', '#ffbb8e', '#a47d6e'),
+  'onmyo-walk': material('wood', '#983b47', '#66203b', '#471934', '#280e20', '#e36f7a', '#ffcc95', '#d76051'),
+  'mandate-hall': material('stone', '#467365', '#2a5f54', '#1c443e', '#09201f', '#79b7a1', '#acffda', '#669480'),
+  'mandate-desk': material('wood', '#986738', '#7b4926', '#572c1b', '#2c1410', '#eca96b', '#ffd975', '#b98453'),
+  'primordia-block': material('rock', '#8a8272', '#6b6157', '#534641', '#302a2b', '#b8997e', '#f9dcac', '#b0a285'),
+  'primordia-clay': material('mud', '#955747', '#814531', '#5b352b', '#331811', '#e09566', '#ffbe6e', '#ac745a'),
+  'ilyr-deck': material('panel', '#304355', '#243447', '#1b2a40', '#081c2d', '#526f8d', '#77f2ff', '#556f93'),
+  'ilyr-auralith': material('panel', '#347897', '#245c85', '#1c4255', '#081c2d', '#78c4df', '#77f2ff', '#5fb0d7'),
+  'ilyr-draxid': material('rock', '#976542', '#78492e', '#5b3a29', '#251b21', '#eaac72', '#ff9f1c', '#bd8355'),
+  'ilyr-nym': material('panel', '#634c93', '#48366c', '#382860', '#181933', '#9976d0', '#c77dff', '#9376d2'),
+  'ilyr-velari': material('grate', '#827451', '#625637', '#493f29', '#251c18', '#e3cc86', '#ffe297', '#caba81'),
+  'ilyr-kesh': material('panel', '#397965', '#2e5e58', '#154746', '#0c292e', '#65bd8d', '#7affad', '#60b7a1'),
   'helix-floor': material('panel', '#214955', '#173546', '#153441', '#081725', '#5ea5b1', '#64ffdd', '#487782'),
   'helix-grate': material('grate', '#66527f', '#443d60', '#352c52', '#1a1430', '#ba92cd', '#ff8bac', '#b186cc'),
   'helix-cooling': material('panel', '#294475', '#18355b', '#172d53', '#101531', '#618bd4', '#87c4ff', '#5b81b7'),
@@ -41,6 +53,26 @@ export const TACTICS_ORIGINAL_MATERIALS = Object.freeze({
 });
 
 export const TACTICS_ORIGINAL_ENVIRONMENTS = Object.freeze({
+  'onmyo-archive': {
+    sky: ['#190927', '#843550'], ground: '#2a102b', haze: '#b06a93',
+    far: '#472543', near: '#341433', ridge: 'hills', flora: 'none',
+    accent: '#f7b483', architecture: 'none'
+  },
+  'mandate-bureau': {
+    sky: ['#162a42', '#86b4bf'], ground: '#233740', haze: '#f7deb2',
+    far: '#536b80', near: '#214e5b', ridge: 'spires', flora: 'none',
+    accent: '#ffd872', architecture: 'none'
+  },
+  'primordia-temple': {
+    sky: ['#2a203e', '#ffb877'], ground: '#31221c', haze: '#e5b17f',
+    far: '#9c6558', near: '#59413c', ridge: 'mesas', flora: 'none',
+    accent: '#ffce79', architecture: 'none'
+  },
+  'ilyr-orbit': {
+    sky: ['#010306', '#081c2d'], ground: '#243447', haze: '#7764a9',
+    far: '#22344d', near: '#193356', ridge: 'spires', flora: 'none',
+    accent: '#77f2ff', architecture: 'none'
+  },
   'helix-vault': {
     sky: ['#110e2c', '#675182'], ground: '#102537', haze: '#9e7ab3',
     far: '#472f5e', near: '#221f47', ridge: 'city', flora: 'none',

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { HEROES_DB, EQUIP_ITEMS_DB } from '../src/game/heroes.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
 import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
+import { ORIGINAL_CAMPAIGN_UNIVERSES } from '../src/game/originalUniverseWave.js';
+import { getUniverseHubId, getCityAtlas } from '../src/game/mosaicCityAtlas.js';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
 import { getMosaicExhibits, getMosaicExhibitZones } from '../src/game/mosaicExhibits.js';
@@ -14,12 +16,12 @@ import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, normalizeM
 import { getCityContractStory } from '../src/game/mosaicContractJournal.js';
 import { getMosaicMissionWalkSpec, getMosaicMissionWalkProgress, recordMosaicMissionWalk } from '../src/game/mosaicMissionWalks.js';
 
-const districtWorlds = ['Ilyr Concordat', 'Valedor: The Shattered Crown'];
+const districtWorlds = ORIGINAL_CAMPAIGN_UNIVERSES;
+const returningWorlds = ['Ilyr Concordat', 'Valedor: The Shattered Crown'];
 function contextFor(universe) {
   const residents = HEROES_DB.filter(hero => hero.universe === universe);
   const unlockedHeroIds = [createPlayerHero().id, ...residents.map(hero => hero.id)];
-  const slug = universe.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const district = { id: `universe-${slug}`, universe, worldW: 1920, worldH: 1180, place: districtWorlds.includes(universe) ? getUniverseHubPlace(universe, 'fr') : { type: 'city' } };
+  const district = { id: getUniverseHubId(universe), universe, worldW: 1920, worldH: 1180, place: getUniverseHubPlace(universe, 'fr') };
   const exhibits = getMosaicExhibits(EQUIP_ITEMS_DB, universe);
   const anchor = { id: `${district.id}-core`, universe, action: 'anchor', x: 760, y: 875, w: 400, h: 150 };
   return { district, residents, exhibits, anchor, unlockedHeroIds };
@@ -42,12 +44,17 @@ function resolved(progress, mission) {
   return resolveMosaicInteraction(target, scene, { type, id });
 }
 
-test('every Nexus identity, both new district residents and both DLC senders have distinct authored bilingual contracts', () => {
+test('every Nexus identity, all original districts and both DLC senders have distinct authored bilingual contracts', () => {
   assert.deepEqual(new Set(catalog.map(mission => mission.heroId)), new Set(owned));
   assert.equal(catalog.filter(mission => !mission.requiresMissionId).length, owned.length);
   assert.equal(catalog.filter(mission => mission.requiresMissionId).length, owned.length * 2);
   for (const heroId of owned) assert.equal(catalog.filter(mission => mission.heroId === heroId).length, 3, heroId);
+  assert.equal(districtWorlds.length, 20);
   for (const world of districtWorlds) {
+    if (!returningWorlds.includes(world)) {
+      assert.equal(allCatalog.filter(mission => mission.universe === world && !mission.requiresMissionId).length, 1, world);
+      continue;
+    }
     const [first, followup, ...extra] = allCatalog.filter(mission => mission.universe === world);
     assert.equal(extra.length, 0);
     assert.equal(followup.heroId, first.heroId);
@@ -272,8 +279,8 @@ function atNewRoute(choiceIndex = 0, missionId = 'city-anchor-shared-beacon-v1',
   return { mission, progress, step: getMosaicCharacterMissionObjective(progress, mission).step };
 }
 
-const handovers = allCatalog.filter(mission => mission.steps.some(step => step.type === 'npc' && step.byChoice));
-test('six residents answer in person according to the chosen route', () => {
+const handovers = allCatalog.filter(mission => mission.requiresMissionId && mission.steps.some(step => step.type === 'npc' && step.byChoice));
+test('six returning residents answer in person according to the chosen follow-up route', () => {
   assert.deepEqual(new Set(handovers.map(mission => mission.heroId)),
     new Set(['arca_loom', 'arca_marrow', 'arca_elyra', 'arca_oryn', 'ixo_9', 'brokk_embervein']));
 });
@@ -480,7 +487,36 @@ test('unknown DLC records survive normalization; reordered steps and invalid con
   assert.equal(MOSAIC_CHARACTER_MISSIONS.length, allCatalog.length);
 });
 
+const newContracts = allCatalog.filter(m => m.contentFile === 'src/game/mosaicOriginalContracts.js');
+test('the new contracts carry the exact local identities, bilingual directions and district landmarks', () => {
+  assert.equal(newContracts.length, 18);
+  for (const lang of ['fr', 'en']) {
+    const titles = new Set(), lookouts = new Set();
+    for (const m of newContracts) {
+      const district = contextFor(m.universe).district;
+      district.place = getUniverseHubPlace(m.universe, lang);
+      assert.equal(m.location[lang], district.place.name);
+      assert.ok(m.sourceRefs.includes('src/game/originalUniversesManifest.json#' + district.place.stageId));
+      titles.add(m.title[lang]);
+      lookouts.add(getCityAtlas(district, {}, lang).views[0].title);
+      const choices = m.steps.find(step => step.type === 'decision').choices.filter(c => c.valid);
+      const replies = new Set();
+      for (const option of choices) {
+        const walk = m.steps.find(step => step.walk).byChoice[option.id];
+        assert.ok(getMosaicMissionWalkSpec(walk));
+        assert.ok(walk.walk.points.every(point => point.label[lang]));
+        const reply = m.steps.find(step => step.type === 'npc' && step.byChoice).byChoice[option.id];
+        assert.ok(reply.dialogue[lang]);
+        replies.add(reply.dialogue[lang]);
+      }
+      assert.equal(replies.size, 2);
+    }
+    assert.equal(titles.size, newContracts.length);
+    assert.equal(lookouts.size, newContracts.length);
+  }
+});
 for (const [universe, sender, item] of [
+  ...newContracts.map(m => [m.universe, m.heroId, m.steps[1].targetId]),
   ['Ilyr Concordat', 'ixo_9', 'alien_nym_consensus_node'],
   ['Valedor: The Shattered Crown', 'brokk_embervein', 'fantasy_mithral_anvil_shard']
 ]) test(sender + ' · only the local resident, inspected exhibit, chosen walk and return can unlock transmission', () => {
@@ -525,7 +561,10 @@ for (const [universe, sender, item] of [
     const step = objective().step;
     const route = getMosaicMissionWalkSpec(step).points;
     routes.push(route.map(p => [p.x, p.y]));
-    assert.equal(route.length, 3);
+    if (returningWorlds.includes(universe)) assert.equal(route.length, 3);
+    else assert.ok(route.length >= 2 && route.length <= 4);
+    const carrying = getMosaicCharacterMissionCargo(progress, lang);
+    assert.equal(carrying?.id, step.cargo?.id);
     assert.equal(advanceMosaicCharacterMission(progress, mission, resolved(progress, mission), lang).reason, 'walk_pending');
     const walk = point => advanceMosaicCharacterMissionWalk(progress, mission,
       { districtId: mission.districtId, from: { x: point.x - 2, y: point.y }, to: point,
@@ -537,9 +576,11 @@ for (const [universe, sender, item] of [
       progress = normalizeMosaicCharacterMissions(sanitizeSaveCore({ activityProgress: { mosaicCharacterMissions: progress } })
         .activityProgress.mosaicCharacterMissions);
       assert.equal(objective().walk.visited, i + 1);
+      assert.deepEqual(getMosaicCharacterMissionCargo(progress, lang), carrying);
     }
     interact();
     assert.equal(objective().targetId, sender);
+    assert.equal(getMosaicCharacterMissionCargo(progress, lang), null);
     const premature = { type: 'zone', target: scene.anchor, id: scene.anchor.id, distance: 0 };
     assert.equal(advanceMosaicCharacterMission(progress, mission, premature, lang).changed, false);
     interact();
@@ -555,4 +596,36 @@ for (const [universe, sender, item] of [
     assert.deepEqual(progress.cityAtlas, empty.cityAtlas);
   }
   assert.notDeepEqual(routes[0], routes[1]);
+});
+
+test('an original-world delivery survives a district change, blocks a second pickup and rejects a stale route', () => {
+  const { mission, step, progress } = atNewRoute(0, 'city-elara-breath-v1');
+  const other = newContracts.find(m => m.id === 'city-oona-corner-v1');
+  const first = getMosaicCharacterMissionCargo(progress, 'en');
+  assert.equal(first.id, 'elara-breath');
+  let next = startMosaicCharacterMission(progress, other).progress;
+  for (const type of ['npc', 'exhibit']) {
+    assert.equal(getMosaicCharacterMissionObjective(next, other).step.type, type);
+    next = advanceMosaicCharacterMission(next, other, resolved(next, other)).progress;
+  }
+  const blocked = advanceMosaicCharacterMission(next, other, resolved(next, other));
+  assert.equal(blocked.reason, 'cargo_occupied');
+  assert.equal(blocked.progress, next);
+  const saved = sanitizeSaveCore(JSON.parse(JSON.stringify({
+    inventory: ['kept'], gold: 73, activityProgress: { mosaicCharacterMissions: next }
+  })));
+  assert.equal(saved.gold, 73);
+  assert.deepEqual(saved.inventory, ['kept']);
+  next = startMosaicCharacterMission(normalizeMosaicCharacterMissions(saved.activityProgress.mosaicCharacterMissions), mission).progress;
+  assert.deepEqual(getMosaicCharacterMissionCargo(next, 'en'), first);
+  const [point] = step.walk.points;
+  const movement = { from: { x: point.x - 2, y: point.y }, to: point, elapsedMs: 1000 / 60, distance: 2, speed: 2.35 };
+  assert.equal(advanceMosaicCharacterMissionWalk(next, mission, { ...movement, districtId: other.districtId }).changed, false);
+  next = advanceMosaicCharacterMissionWalk(next, mission, { ...movement, districtId: mission.districtId }).progress;
+  assert.equal(getMosaicCharacterMissionObjective(next, mission).walk.visited, 1);
+  const stale = structuredClone(next);
+  stale.records[mission.id].choiceId = 'yard';
+  assert.equal(getMosaicCharacterMissionObjective(stale, mission).walk.visited, 0);
+  assert.equal(advanceMosaicCharacterMission(stale, mission, resolved(stale, mission)).reason, 'walk_pending');
+  assert.deepEqual(getMosaicCharacterMissionCargo(stale, 'en'), first);
 });

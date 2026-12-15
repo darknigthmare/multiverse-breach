@@ -70,20 +70,21 @@ const localLookouts = {
 
 function localViews(district, resident, exhibit) {
   const place = district.place;
-  const [fr, en] = localLookouts[place?.type] || ['Belvédère de la Trame', 'Thread lookout'];
+  const [fr, en] = place?.lookout || localLookouts[place?.type] || ['Belvédère de la Trame', 'Thread lookout'];
   const industrial = ['city', 'reactor', 'industrial', 'military', 'hangar', 'lab'].includes(place?.type);
   const laneX = industrial ? 1650 : 270;
+  const [hx, hy, rx, ry, ex, ey] = place?.views || [960, 212, laneX, 740, district.worldW - laneX, 1010];
   const artifact = exhibit?.name;
   return [
-    view('horizon', 960, 212, fr, en,
+    view('horizon', hx, hy, fr, en,
       `${district.label} · ${place?.mood || district.universe}`,
       `${district.label} · ${place?.mood || district.universe}`),
-    view('residents', laneX, 740, 'Ruelle des habitants', 'Residents’ lane',
+    view('residents', rx, ry, 'Ruelle des habitants', 'Residents’ lane',
       resident ? `${resident.name} compte parmi les habitants de ${district.universe}. Le répertoire du quartier permet de retrouver sa trace.`
         : `La place de ${district.universe} accueille les voyageurs venus de la Galerie.`,
       resident ? `${resident.name} is a resident of ${district.universe}. Find them in the district directory.`
         : `Travellers from the Gallery gather in the plaza of ${district.universe}.`),
-    view('showcase', district.worldW - laneX, 1010, 'Promenade des vitrines', 'Exhibit walk',
+    view('showcase', ex, ey, 'Promenade des vitrines', 'Exhibit walk',
       artifact ? `Depuis le quai, rejoins la galerie centrale. La collection locale comprend « ${artifact} ».`
         : `Le Codex local conserve les traces de ${district.universe}. Sa borne se trouve à l’ouest du portail de retour.`,
       artifact ? `From the promenade, head to the central gallery. The local collection includes “${artifact}”.`

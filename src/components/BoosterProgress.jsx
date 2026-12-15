@@ -47,7 +47,7 @@ export function BoosterProgress({ progress, lang, receipt, onMissing }) {
 export function OutfitProgress({ progress, lang }) {
   if (!progress?.total) return null;
   return <span className="booster-outfit-progress" data-outfits-left={progress.remaining}>
-    <span>{progress.done}/{progress.total} {lang === 'fr' ? 'tenues' : 'outfits'}</span>
+    <span>{progress.done}/{progress.total} {lang === 'fr' ? 'droits de tenue' : 'outfit rights'}</span>
     <strong>{progressLabel(progress, lang)}</strong>
   </span>;
 }

@@ -1,6 +1,11 @@
 // Event power-ups have independent clocks. Reusing one refreshes its duration;
 // distinct sources multiply without ever changing a unit's prepared stats.
 const EVENT_BUFFS = Object.freeze({
+  resonance_rally: Object.freeze({ ticks: 480, damage: 1.35, speed: 1 }),
+  resonance_haste: Object.freeze({ ticks: 480, damage: 1, speed: 1.3 }),
+  resonance_slow: Object.freeze({ ticks: 360, damage: 1, speed: 0.4 }),
+  resonance_weaken: Object.freeze({ ticks: 360, damage: 0.6, speed: 1 }),
+  iris_invuln: Object.freeze({ ticks: 240, damage: 1, speed: 1 }),
   quad_damage: Object.freeze({ ticks: 600, damage: 2, speed: 1 }),
   magia_erebea: Object.freeze({ ticks: 900, damage: 1.5, speed: 1.2 })
 });

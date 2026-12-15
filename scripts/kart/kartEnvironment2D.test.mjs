@@ -26,7 +26,7 @@ function recordCanvas() {
   return { context, calls };
 }
 
-for (const universe of ['Halo', 'Alien', 'Sonic', 'Star Wars']) {
+for (const universe of ['Halo', 'Alien', 'Sonic', 'Star Wars', 'Ilyr Concordat', 'Infernum: Nine Pits']) {
   test(`${universe} sprite view uses its shared environment and never the Nexus image`, () => {
     const engine = new EngineRace(960, 540, () => {}, getKartUniverseTrackId(universe));
     const nexusImage = { complete: true, naturalWidth: 1024 };

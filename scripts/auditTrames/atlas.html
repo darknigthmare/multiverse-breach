@@ -340,8 +340,10 @@
       const filters = {
         'Tous les constats': () => true,
         'Piste éditoriale ciblée': (w) => w.review,
-        'Objet à effet générique': (w) => w.eventDispatch === 'generic',
-        'Arc d’un non-combattant à revoir': (w) => w.peacefulDefeat,
+        'Objet à règle partagée': (w) => w.eventDispatch === 'shared',
+        'Arc d’un non-combattant à revoir': (w) => w.peacefulDefeat || w.peacefulTrials < w.peaceful,
+        'Arc avec épreuve sans combat': (w) => w.peacefulTrials,
+        'Extinction avec terrain de Résonance': (w) => w.fpsLayouts,
         'Intro partagée par tous': (w) => w.sharedIntro === w.personal,
         'Description standardisée': (w) => w.shortTemplate,
         'Description identique en anglais': (w) => w.loreSameEN,
@@ -373,6 +375,7 @@
               w.eventName,
               w.cityName,
               w.kartPlace,
+              w.fpsTerrain,
               w.stageIds,
             ].join(' '),
           ),
@@ -430,7 +433,7 @@
             place +
             ' » avant de remplacer la description standard.'
           );
-        if (w.eventDispatch === 'generic')
+        if (w.eventDispatch === 'shared')
           return (
             'Comparer la promesse de « ' +
             w.eventName +
@@ -472,7 +475,7 @@
           return;
         }
         const effect = {
-          generic: '120 de base par ennemi vivant dans les trois moteurs',
+          shared: 'Adaptation partagée de la règle de combat',
           explicit: 'Effet dédié',
           signature: 'Signature selon le porteur, effet ordinaire générique',
           both: 'Effet dédié et signature selon le porteur',
@@ -498,6 +501,7 @@
               text(w.anchor) +
               '</p>' +
               notice +
+              (w.peaceful ? metric('Arcs avec épreuve pacifique', w.peacefulTrials, w.peaceful) : '') +
               metric('Intros personnelles hors modèle', w.personal - w.sharedIntro, w.personal) +
               line('Arcs d’univers associés', w.universeArcs) +
               '<details><summary>Lieux et identifiants des catalogues</summary>' +
@@ -511,6 +515,7 @@
             'Objet événementiel',
             line(w.eventName, w.eventPromise) +
               line('RPG · Mêlée · Tactique', effect[w.eventDispatch]) +
+              (w.eventMechanics !== w.eventPromise ? line('Effet ordinaire', w.eventMechanics) : '') +
               (w.signatureHeroes ? line('Porteurs avec signature', w.signatureNames) : '') +
               line('Identifiant', w.eventId),
           ) +
@@ -539,7 +544,9 @@
           ) +
           card(
             'Extinction · FPS',
-            metric('Quatre actions', w.fpsFullKit, w.fpsEligible) +
+            (w.fpsTerrain ? line('Résonance', w.fpsTerrain) : '') +
+              metric('Modes avec terrain de Résonance', w.fpsLayouts, 4) +
+              metric('Quatre actions', w.fpsFullKit, w.fpsEligible) +
               metric('Sans alerte d’action générique', w.fpsEligible - w.fpsGenericReview, w.fpsEligible) +
               metric('Sources de mains, même partielles', w.fpsHands, w.fpsEligible) +
               (w.fpsReviewNames ? line('Actions à revoir', w.fpsReviewNames) : '') +

@@ -186,3 +186,16 @@ test('every explicit actor binding completes in both native engines with one ite
     });
   }
 });
+
+test('the final melee blast is a local hazard and ordinary teammate hits remain blocked', () => {
+  const e = make('Smash', 'freeman');
+  const [caster] = e.heroes;
+  const before = caster.currentHp;
+  assert.equal(e.applyDamage(caster, caster, 18, 5), 0);
+  assert.equal(caster.currentHp, before);
+  e.enemies[0].x = 620;
+  e.enemies[1].x = 410;
+  assert.equal(e.signatureDirector.triggerInvocation(events['Half-Life'], caster), true);
+  tick(e, 100);
+  assert.equal(caster.currentHp, before);
+});

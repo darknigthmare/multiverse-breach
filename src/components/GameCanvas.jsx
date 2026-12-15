@@ -1,3 +1,5 @@
+import { combatEventPreview } from '../game/combatEventPreview.js';
+import { isFullGaugeEvent } from '../game/resonanceEventRules.js';
 import OriginalRpgFinale from './OriginalRpgFinale';
 import { applyActorAppearance } from '../game/wardrobe.js';
 import { resolveSourceScene } from '../game/sourceSceneStages.js';
@@ -2082,7 +2084,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     const signature = engineRef.current.signatureDirector?.eventReadiness(eventDetails, actor);
     const activated = signature?.supported
       ? engineRef.current.signatureDirector.triggerInvocation(eventDetails, actor)
-      : engineRef.current.triggerCombatEvent(eventDetails.effect);
+      : engineRef.current.triggerCombatEvent(eventDetails.effect, actor);
     if (activated === true) {
       setEventItemUsed(true);
     } else {
@@ -2267,6 +2269,9 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     ? resolveEquippedCombatEvent(equippedEventId, EVENT_ITEMS_DB, hiddenUniverseSet, disabledGearSet) : null;
   const invocationReadiness = equippedEvent && engineRef.current?.signatureDirector?.eventReadiness(
     equippedEvent, engineRef.current?.heroes?.find(hero => hero.id === activeHeroId));
+  const eventPreview = combatEventPreview(equippedEvent, activeHeroStatic, lang, stage.mode);
+  const requiresGauge = stage.mode === 'RPG' && isFullGaugeEvent(equippedEvent?.effect);
+  const awaitingGauge = requiresGauge && (!(activeHeroObj?.atb >= 100) || activeHeroObj?.actionPending);
   const preMatchLocked = stage.mode === 'Smash'
     && !stage.nonCombatTrial
     && preMatchAnnouncement?.locked !== false;
@@ -3176,13 +3181,13 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
             <button
               onClick={handleActivateEventItem}
               data-signature-invocation={equippedEventId}
-              disabled={eventItemUsed || sessionPaused || battleCompleted || preMatchLocked || !!signatureState || (invocationReadiness?.supported && !invocationReadiness.ready) || !activeHeroObj || activeHeroObj.currentHp <= 0}
+              disabled={eventItemUsed || awaitingGauge || sessionPaused || battleCompleted || preMatchLocked || !!signatureState || (invocationReadiness?.supported && !invocationReadiness.ready) || !activeHeroObj || activeHeroObj.currentHp <= 0}
               className="btn-retro"
               title={preMatchLocked
                 ? (lang === 'fr' ? 'Indisponible pendant le pre-match.' : 'Unavailable during pre-match.')
                 : eventItemUsed
                 ? (lang === 'fr' ? 'Objet evenementiel deja utilise pendant ce combat.' : 'Event item already used in this combat.')
-                : (lang === 'fr' ? 'Active l objet evenementiel equipe une seule fois pendant ce combat.' : 'Activate the equipped event item once during this combat.')}
+                : (lang === 'fr' ? 'Une utilisation par combat. ' : 'Once per battle. ') + eventPreview}
               style={{
                 marginTop: '10px',
                 width: '100%',
@@ -3201,7 +3206,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 : eventItemUsed
                   ? getTranslation(lang, 'eventUsed')
                   : equippedEvent.name[lang].toUpperCase()}
-              {invocationReadiness?.supported && stage.mode === 'RPG' && !eventItemUsed && <span style={{ display: 'block' }}>ATB 100 %</span>}
+              {(invocationReadiness?.supported || requiresGauge) && stage.mode === 'RPG' && !eventItemUsed &&
+                <span style={{ display: 'block' }}>ATB {awaitingGauge ? Math.floor(activeHeroObj?.atb || 0) + ' / ' : ''}100 %</span>}
+              {eventPreview && !preMatchLocked && !eventItemUsed && eventPreview !== equippedEvent.desc?.[lang] &&
+                <span style={{ display: 'block', marginTop: 4, fontSize: '0.75rem', lineHeight: 1.3, textTransform: 'none', whiteSpace: 'normal' }}>{eventPreview}</span>}
             </button>
           )}
 

@@ -11,6 +11,8 @@ import { getMosaicResidentCatalog } from '../../src/game/mosaicResidents.js';
 import { MOSAIC_DIALOGUE_RESIDENT_IDS } from '../../src/game/mosaicResidentDialogue.js';
 import { getKartUniverseTracks, KART_CURATED_TRACK_DESIGNS } from '../../src/game/kart/kartTracks.js';
 import { getKartForHero } from '../../src/game/kart/kartRoster.js';
+import { getExtinctionArena } from '../../src/game/extinctionArena.js';
+import { createExtinctionResonance } from '../../src/game/extinctionResonance.js';
 import { getExtinctionFighterProfile } from '../../src/game/extinctionFighterProfiles.js';
 
 import { createKartRally } from '../../src/game/kart/kartRally.js';
@@ -35,6 +37,9 @@ export function auditTerrain() {
       const track = RACE_TRACKS[course.id];
       const forks = createKartRally(EngineRace.prototype.normalizeTrackObjects(track)).forks;
       const drivers = roster.map((hero) => getKartForHero(hero.id)).filter(Boolean);
+      const resonances = ['extraction', 'last_signal', 'infestation', 'hunt']
+        .map((mode) => createExtinctionResonance(getExtinctionArena(mode), universe))
+        .filter(Boolean);
       const fighters = roster.map(getExtinctionFighterProfile).filter((profile) => profile.eligible);
       const flagged = fighters.filter((profile) =>
         Object.values(profile.signature?.actions || {}).some(
@@ -72,6 +77,8 @@ export function auditTerrain() {
             .length,
           kartIdle: drivers.filter((spec) => spec.driverSprite.directionalStatus.includes('idle-billboard'))
             .length,
+          fpsTerrain: resonances[0]?.name.fr || '',
+          fpsLayouts: resonances.length,
           fpsEligible: fighters.length,
           fpsFullKit: fighters.filter((profile) => Object.keys(profile.signature?.actions || {}).length === 4)
             .length,

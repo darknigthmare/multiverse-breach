@@ -79,8 +79,8 @@ const PROLOGUE_SCENES = [
       en: 'A.R.C.A. places two Nexus signatures under your command. Mirelle Suture stitches Thread wounds before they erase a memory. Bastion Korr locks down the lines a rift tries to force open. Together, you will open the first stable route.'
     },
     signal: {
-      fr: 'Rejoins la Cité-Mosaïque et stabilise ta première Trame.',
-      en: 'Anchor directive: reach Mosaic City and stabilize the first Thread.'
+      fr: 'Au Nexus, ouvre le briefing du Verrou des noms pour stabiliser ta première Trame.',
+      en: 'At the Nexus, open the Lock of Names briefing to stabilize your first Thread.'
     }
   }
 ];
@@ -390,6 +390,7 @@ function TitleAttractMode({ lang, entry, card, position, total, onClose }) {
 
 export default function IntroSequence({
   phase,
+  saveIssue,
   lang,
   playerProfile,
   setPlayerProfile,
@@ -529,7 +530,7 @@ export default function IntroSequence({
     return (
       <main className="nexus-title">
         <IntroLanguageButton lang={lang} onToggleLanguage={onToggleLanguage} />
-        <NexusTitle lang={lang} editions={editions} ownedHeroes={ownedHeroes} onOpenWardrobe={onOpenWardrobe} hasCreatedProfile={hasCreatedProfile}
+        <NexusTitle lang={lang} saveIssue={saveIssue} editions={editions} ownedHeroes={ownedHeroes} onOpenWardrobe={onOpenWardrobe} hasCreatedProfile={hasCreatedProfile}
           hasFinishedPrologue={hasFinishedPrologue} playerName={playerName} progressSummary={progressSummary}
           account={account} eventVariant={eventVariant} onLaunchEvent={onLaunchEvent} onNewTrace={onNewTrace}
           onContinue={onContinue} onOpenCollection={onOpenCollection} onReplayPrologue={onReplayPrologue}
@@ -613,7 +614,9 @@ export default function IntroSequence({
               >
                 {lang === 'fr' ? 'CONTINUER EN LOCAL' : 'CONTINUE LOCALLY'}
               </button>
-              <p className="intro-local-explanation">{lang === 'fr' ? 'Ta progression est enregistrée sur cet appareil. Le compte reste facultatif et peut être lié plus tard.' : 'Progress is saved on this device. An account is optional and can be connected later.'}</p>
+              <p className="intro-local-explanation">{saveIssue
+                ? (lang === 'fr' ? 'Sauvegarde suspendue. Exporte ta Trace dans le menu Système avant de quitter.' : 'Saving paused. Export your Trace from the System menu before leaving.')
+                : (lang === 'fr' ? 'Ta progression est enregistrée sur cet appareil. Le compte reste facultatif et peut être lié plus tard.' : 'Progress is saved on this device. An account is optional and can be connected later.')}</p>
             </form>
 
             <details className="intro-optional-account" open={Boolean(account)}>
@@ -686,7 +689,7 @@ export default function IntroSequence({
             className="btn-retro intro-primary-action"
             onClick={prologueStep === PROLOGUE_SCENES.length - 1 ? onFinishPrologue : onNextPrologue}
             title={prologueStep === PROLOGUE_SCENES.length - 1
-              ? (lang === 'fr' ? 'Termine le prologue et ouvre le Nexus.' : 'Finish the prologue and open Mosaic City.')
+              ? (lang === 'fr' ? 'Termine le prologue et ouvre le Nexus.' : 'Finish the prologue and open the Nexus.')
               : (lang === 'fr' ? 'Afficher la scène suivante du prologue.' : 'Show the next prologue scene.')}
           >
             {prologueStep === PROLOGUE_SCENES.length - 1

@@ -28,6 +28,7 @@ import { resolveCombatAbility, resolveCombatHeroSpriteActor, resolveCombatPresen
 import { samplePresentationScript } from './combat/presentationCatalog.js';
 import { hasSelectedCombatSource } from './combat/sourceKitPriority.js';
 import { applyCombatHealing } from './combatHealing.js';
+import { activateResonanceEvent, advanceEventContacts } from './resonanceEvents.js';
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getSmashAbilityProfile, getSmashAbilityTargets } from './smashAbilityProfiles.js';
 import { emitCanonHeroAttackEffect, resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
@@ -872,7 +873,20 @@ export class EngineSmash {
     return targets.slice(0, targetLimit);
   }
 
-  resolveMeleeSuperHit(attacker, action) {
+  // The director has already spent the windup and confirmed this contact.
+  // Keep the selected super's damage, effects and remaining recovery while
+  // preventing its normal clock from firing a second hit or changing targets.
+  commitSignatureContact(actor, target) {
+    const action = actor.action;
+    if (!action?.superProfile || action.hitApplied || action.impactResolved) return false;
+    action.elapsed = action.hitAt;
+    action.hitApplied = true;
+    const spatial = getSmashAbilityProfile(actor, 'special');
+    const confirmed = getSmashAbilityTargets(actor, [target], spatial);
+    return this.resolveMeleeSuperHit(actor, action, confirmed);
+  }
+
+  resolveMeleeSuperHit(attacker, action, confirmedTargets = null) {
     const profile = action.superProfile || action.abilityProfile;
     const gyroReleaseWave17=projectJadeGyrodiskOriginWave17(attacker,action,72);if(gyroReleaseWave17)attacker.sourceGyrodiskLastReleaseWave17=gyroReleaseWave17;
     const sourceSequence = getSourceHitSequenceWave16(profile), sequenceHit = action.sourceSequenceImpact;
@@ -882,11 +896,11 @@ export class EngineSmash {
       action.lastSequenceImpactIndex = sequenceHit.index;
       action.impactResolved = sequenceHit.final;
     } else action.impactResolved = true;
-    const currentTargets = isSourceControlProfileWave16(profile)
+    const currentTargets = confirmedTargets ?? (isSourceControlProfileWave16(profile)
       ? this.getSourceControlTargetsWave16(attacker, profile, action.controlTargetId || '__no-accepted-target__')
       : isPhaselockProfile(profile)
       ? this.getMeleePhaselockTargets(attacker, profile, action.controlTargetId || '__no-accepted-target__')
-      : this.getMeleeSuperTargets(attacker, profile, action.facing);
+      : this.getMeleeSuperTargets(attacker, profile, action.facing));
     const physicallyAccepted = profile.sourceHeroId === 'kirito_sao' && sourceSequence ? currentTargets.filter(target => {
       const approach = action.sourceBladeApproachWave16;
       const blade = projectSourceBladeContactWave16(attacker, profile, sequenceHit.time, 72), box = getMeleeHurtbox(target);
@@ -1334,12 +1348,13 @@ export class EngineSmash {
     return true;
   }
 
-  triggerCombatEvent(effect) {
+  triggerCombatEvent(effect, carrier = null) {
     if (this.disposed || this.paused || this.gameOver || typeof effect !== 'string' || !effect.trim() || this.isMatchInputLocked()) return false;
-    this.itemTriggers++;
-    this.playSfx('special');
-    this.particles.add(this.width/2, this.height/2, 0, 0, '#ffffff', 300, 35, 'glitch');
-
+    const handled = activateResonanceEvent(this, 'Smash', effect, carrier);
+    if (handled !== null) {
+      if (handled) this.itemTriggers++;
+      return handled;
+    }
     switch (effect) {
       case 'hammer_strike':
       case 'redeemer_blast':
@@ -1415,6 +1430,7 @@ export class EngineSmash {
         break;
       }
       case 'iris_invuln': {
+        this.heroes.forEach(hero => grantCombatEventBuff(hero, effect));
         const duration = 240;
         this.heroes.forEach(h => {
           if (h.currentHp > 0) {
@@ -1459,19 +1475,18 @@ export class EngineSmash {
         }
         break;
       }
-      default: {
-        this.enemies.forEach(e => {
-          if (e.currentHp > 0) {
-            this.applyDamage({ x: e.x - 30, y: e.y, stats: { atk: 1 }, simple: { dmg: 1 }, primaryColor: '#ffeb3b' }, e, 120, 10);
-          }
-        });
-      }
+      default:
+        return false;
     }
+    this.itemTriggers++;
+    this.playSfx('special');
+    this.particles.add(this.width/2, this.height/2, 0, 0, '#ffffff', 300, 35, 'glitch');
     return true;
   }
 
 
   applyDamage(attacker, defender, baseDmg, knockbackForce = 10, statusEffect = null, guardDamage = 8, sourceOptions = {}) {
+    if (defender?.combatEventBuffs?.iris_invuln > 0) return 0;
     if (this.disposed || this.paused || this.gameOver || !attacker || !defender || !Number.isFinite(defender.currentHp) || defender.currentHp <= 0 || !Number.isFinite(baseDmg) || baseDmg <= 0) return 0;
     if(isSourceKittenWave17(attacker))return 0;
     if(isMelodyWave17(attacker)&&!sourceOptions.sourceGoldenLuteContactWave17)return 0;
@@ -1971,6 +1986,7 @@ export class EngineSmash {
 
   updateStageFlow(deltaMs = 1000 / 60) {
     const stepMs = Math.max(0, Math.min(100, Number(deltaMs) || 0));
+    advanceEventContacts(this);
     this.mobilePlatformElapsedMs += stepMs;
     this.stageEventWeatherMs = Math.max(0, this.stageEventWeatherMs - stepMs);
     this.layoutTransitionMs = Math.max(0, this.layoutTransitionMs - stepMs);
@@ -3533,6 +3549,7 @@ export class EngineSmash {
   dispose() {
     clearSourceMechanicsWave17([...this.heroes,...this.enemies],'dispose');
     this.disposed = true;
+    this.eventContacts = [];
     clearSourceCombatStatusesWave16([...this.heroes, ...this.enemies], 'scene-exit');
     this.sourceRifleProjectilesWave16 = [];
     for (const actor of [...this.heroes, ...this.enemies]) { cancelMeleeHeldInputs(actor); actor.action = null; actor.queuedMeleeAction = null; }

@@ -24,6 +24,16 @@ export function projectCharacterArcStage(arc) {
     rewardItemId: arc.rewardItemId,
     rewardItemName: arc.reward,
     characterArc: arc,
+    ...(arc.nonCombatTrial ? {
+      nonCombat: true,
+      nonCombatTrial: arc.nonCombatTrial,
+      finalePolicy: arc.finalePolicy,
+      objectiveType: arc.nonCombatTrial.type,
+      enemyRoster: [],
+      enemyRosterExclusive: true,
+      disableItems: true,
+      disableHazards: true
+    } : {}),
     ...(arc.escort ? { escort: arc.escort, tacticsBattlefieldId: arc.tacticsBattlefieldId } : {}),
     requiredTeam: {
       ...(arc.requiredTeam || {

@@ -19,3 +19,53 @@ export function drawWardrobeEffect(ctx,x,y,actor,targetHeight=72) {
   } finally {ctx.restore();}
   return true;
 }
+
+/** Two static facets frame the lower silhouette. Keep the native artwork,
+ * sprite filters, floor anchor and collision bounds untouched. */
+export function drawPaletteShards(ctx, x, y, actor, targetHeight = 72) {
+  const skin = actor?.activeSkin;
+  if (!skin?.colors?.primaryColor || !skin.colors.secondaryColor
+    || (skin.heroId && skin.heroId !== actor.id && skin.heroId !== actor.sourceId)
+    || (skin.universe && skin.universe !== actor.universe)
+    || actor.wardrobeEffect || actor.nexusOutfitId || actor.disciplineSpriteId
+    || actor.state === 'dead' || actor.sourceLocked || actor.sourceSceneId
+    || ![x, y, targetHeight].every(Number.isFinite) || targetHeight <= 0) return false;
+
+  const scale = Math.min(4, Math.max(0.5, targetHeight / 72));
+  ctx.save();
+  try {
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    // A pixel-cut inlay remains recognisable on both snow and dark floors.
+    // The two faces are drawn under the body so they never tint faces or props.
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = skin.colors.secondaryColor;
+      ctx.strokeStyle = '#0a101e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(side * 13, -3);
+      ctx.lineTo(side * 24, -8);
+      ctx.lineTo(side * 30, -24);
+      ctx.lineTo(side * 21, -17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = skin.colors.primaryColor;
+      ctx.beginPath();
+      ctx.moveTo(side * 13, -3);
+      ctx.lineTo(side * 22, -11);
+      ctx.lineTo(side * 30, -24);
+      ctx.lineTo(side * 21, -17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(side * 26, -5);
+      ctx.lineTo(side * 30, -11);
+      ctx.lineTo(side * 32, -8);
+      ctx.lineTo(side * 30, -4);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } finally { ctx.restore(); }
+  return true;
+}

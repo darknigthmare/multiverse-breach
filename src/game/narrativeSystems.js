@@ -1,4 +1,8 @@
+import { ORIGINAL_CHARACTER_STORIES } from './originalCharacterStories.js';
+import { personalTrialFor } from './personalTrials.js';
 import { isUniverseInstalled } from './dlcInstallation.js';
+import { nexusPaletteColors } from './nexusPalette.js';
+import { EXPANDED_STAGE_ACCENT_BY_UNIVERSE } from './expandedUniverses.js';
 import { getStableContentIndex } from './dlcContentIdentity.js';
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
 import * as dlcHalo from '../../DLC/Halo/data/narrativeSystems.js';
@@ -493,6 +497,7 @@ const GENERATED_CHARACTER_NARRATIVE_ARCS = HEROES_DB
     const slug = slugifyArcId(hero.id);
     const specialName = hero.special?.name || hero.secondary?.name || hero.simple?.name || hero.weaponType || hero.category;
     const levelUnlock = stableIndex % 2 === 0;
+    const personalStory = Object.hasOwn(ORIGINAL_CHARACTER_STORIES, hero.id) ? ORIGINAL_CHARACTER_STORIES[hero.id] : null;
     return {
       id: `${slug}_personal_thread`,
       stageId: 9300 + stableIndex,
@@ -527,10 +532,15 @@ const GENERATED_CHARACTER_NARRATIVE_ARCS = HEROES_DB
         en: `${hero.name} keeps their ${hero.universe} memory, but gains a clear function inside Breach Multiverse.`
       },
       reward: {
-        fr: `Apparence ${hero.name} Nexus + ${profile.reward.fr}`,
-        en: `${hero.name} Nexus Appearance + ${profile.reward.en}`
+        fr: `Palette Nexus de ${hero.name} + ${profile.reward.fr}`,
+        en: `${hero.name} Nexus Palette + ${profile.reward.en}`
       },
       rewardItemId: `char_auto_${slug}_nexus`,
+      ...(personalStory && {
+        ...personalStory,
+        title: { fr: hero.name + ' · ' + personalStory.title.fr, en: hero.name + ' · ' + personalStory.title.en }
+      }),
+      ...personalTrialFor(hero),
       // Original rescue adaptation: Saturnin is the protected identity, never
       // both the deployed fighter and the escorted duckling in this mission.
       ...(hero.id === 'saturnin_duck' ? {
@@ -576,25 +586,17 @@ export const CHARACTER_NARRATIVE_ARCS = [
   ...GENERATED_CHARACTER_NARRATIVE_ARCS
 ];
 
+const heroById = new Map(HEROES_DB.map(hero => [hero.id, hero]));
 const GENERATED_CHARACTER_SKINS = Object.fromEntries(
   GENERATED_CHARACTER_NARRATIVE_ARCS.map(arc => {
-    const hero = HEROES_DB.find(item => item.id === arc.heroId);
-    const profile = getCharacterArcProfile(hero || {});
-    return [
-      arc.rewardItemId,
-      {
-        id: arc.rewardItemId,
-        heroId: arc.heroId,
-        name: {
-          fr: `${hero?.name || arc.heroId} Nexus`,
-          en: `${hero?.name || arc.heroId} Nexus`
-        },
-        colors: {
-          primaryColor: hero?.primaryColor || profile.color,
-          secondaryColor: hero?.secondaryColor || profile.color
-        }
-      }
-    ];
+    const hero = heroById.get(arc.heroId);
+    return [arc.rewardItemId, {
+      id: arc.rewardItemId,
+      heroId: hero.id,
+      universe: hero.universe,
+      name: { fr: `Palette Nexus de ${hero.name}`, en: `${hero.name} Nexus Palette` },
+      colors: nexusPaletteColors(hero, EXPANDED_STAGE_ACCENT_BY_UNIVERSE[hero.universe], getCharacterArcProfile(hero).color)
+    }];
   })
 );
 

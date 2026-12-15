@@ -1,3 +1,4 @@
+import { getUniverseStageAtmosphereDefault } from './melee/stageAtmosphereUniverseDefaults.js';
 import { getSourceSceneBattlefield, resolveSourceScene } from './sourceSceneStages.js';
 import { campaignField } from './tacticsCampaignFields.js';
 import { EXPANDED_UNIVERSE_SIGNATURES } from './expandedUniverses';
@@ -343,7 +344,13 @@ export const TACTICS_BATTLEFIELDS = {
 };
 
 const getSignature = (universe) => EXPANDED_UNIVERSE_SIGNATURES[universe] || null;
-const textIncludes = (text, terms) => terms.some(term => text.includes(term));
+// Check full tokens for short, ambiguous tags (Shell, Labyrinth, etc.).
+// Keep stems such as 'arcane' and 'ruin' for authored descriptions.
+const wholeTags = new Map([
+  ['hell', /\bhell\b/], ['war', /\bwars?\b/], ['lab', /\blabs?\b/], ['saw', /\bsaw\b/],
+  ['halo', /\bhalo\b/], ['core', /\bcore\b/], ['rift', /\brifts?\b/]
+]);
+const textIncludes = (text, terms) => terms.some(term => wholeTags.get(term)?.test(text) ?? text.includes(term));
 const difficultyRank = (difficulty = 'Medium') => ({
   Personal: 0,
   Easy: 0,
@@ -419,8 +426,26 @@ const sourceLocationMatchers = {
 
 const originalFields = Object.values(TACTICS_ORIGINAL_BATTLEFIELDS);
 
+// In free battles, honour the world's objective even when it has no full
+// sector yet. Campaign stage keys, explicit boards and v2 sectors take priority.
+const customObjectiveBoards = new Map([
+  ['The Aether Crown', 'ruined_highground'],
+  ['Meridian Clockwork', 'facility_lockdown'],
+  ['Helios 56', 'nexus_escort_route'],
+  ['Kemet: The Devoured Sun', 'artifact_bastion'],
+  ['Imperium Aeternum', 'boss_command_zone'],
+  ['Aegea: War of the Moirai', 'urban_crossfire'],
+  ['Nine Realms: Last Twilight', 'artifact_bastion'],
+  ['Aetherion: Seven Laws of Magic', 'facility_lockdown']
+]);
+
 function getOriginalTacticsBattlefield(stage, allowDefault) {
   if (stage.mode && stage.mode !== 'Tactics') return null;
+  // Only select the pass by default for custom terrain selection. Never
+  // intercept the four chapter boards or unnamed story stages.
+  if (allowDefault && stage.universe === TACTICS_NEXUS_HIGHGRASS_BATTLEFIELD.source.universe) {
+    return TACTICS_NEXUS_HIGHGRASS_BATTLEFIELD;
+  }
   const candidates = originalFields.filter(field => field.source.universe === stage.universe);
   const stageKey = stage.stageKey || stage.contentStageId;
   const exact = stageKey ? candidates.find(field => field.source.stageKey === stageKey)
@@ -470,6 +495,7 @@ export function getTacticsBattlefield(stage = {}) {
   else if (stage.fusionMission?.id === TACTICS_RELIC_INVESTIGATION.source.stageKey && stage.mode === 'Tactics') battlefield = TACTICS_RELIC_INVESTIGATION;
   else if (universeField && Object.hasOwn(TACTICS_ORIGINAL_BATTLEFIELDS, universeField.id)) battlefield = universeField;
   else if (stage.isCustomBattle && universeField) battlefield = universeField;
+  else if (stage.isCustomBattle && customObjectiveBoards.has(universe)) battlefield = TACTICS_BATTLEFIELDS[customObjectiveBoards.get(universe)];
   else if (stage.finalGameBoss || stage.worldBoss || /final|world boss|singularity/i.test(stage.difficulty || '')) battlefield = TACTICS_BATTLEFIELDS.boss_command_zone;
   else if (textIncludes(missionText, ['overload', 'surcharge', 'timer', 'core'])) battlefield = TACTICS_BATTLEFIELDS.boss_overload_zone;
   else if (textIncludes(missionText, ['escort', 'convoi', 'civilian', 'nexus agent'])) battlefield = TACTICS_BATTLEFIELDS.nexus_escort_route;
@@ -484,6 +510,15 @@ export function getTacticsBattlefield(stage = {}) {
   else if (textIncludes(loreText, ['magic', 'arcane', 'ruin', 'castle', 'dungeon', 'academy', 'discworld'])) battlefield = TACTICS_BATTLEFIELDS.ruined_highground;
   else if (textIncludes(loreText, ['city', 'gotham', 'office', 'urban', 'police', 'street'])) battlefield = TACTICS_BATTLEFIELDS.urban_crossfire;
   else if (stage.difficulty === 'Very Hard' || stage.difficulty === 'Hard') battlefield = TACTICS_BATTLEFIELDS.boss_command_zone;
+
+  if (stage.isCustomBattle && battlefield === TACTICS_BATTLEFIELDS.training_grid
+    && !stage.forceBaseArena && !stage.dlcSuppressedArena && !stage.tacticsBattlefieldId) {
+    const effect = getUniverseStageAtmosphereDefault(universe)?.effect;
+    if (effect === 'network-traces' || effect === 'neon-signals') battlefield = TACTICS_BATTLEFIELDS.cyber_vertical_node;
+    else if (effect === 'lab-monitors') battlefield = TACTICS_BATTLEFIELDS.facility_lockdown;
+    else if (effect === 'city-lights') battlefield = TACTICS_BATTLEFIELDS.urban_crossfire;
+    else if (signature?.faction === 'sciFi') battlefield = TACTICS_BATTLEFIELDS.war_frontline;
+  }
 
   battlefield = campaignField(stage, battlefield);
   if (battlefield.modeExclusive === 'Tactics' || !recentProfile) return battlefield;

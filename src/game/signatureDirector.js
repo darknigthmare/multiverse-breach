@@ -73,9 +73,17 @@ export function installSignatureDirector(engine, { mode, disabled = false } = {}
       });
       if (hit === d.hits && d.friendlyBlastRadius && !engine.gameOver) {
         engine.heroes.filter(alive).forEach(ally => {
-          if ([...lastImpactPositions.values()].some(point => Math.hypot(point.x - ally.x, point.y - ally.y) <= d.friendlyBlastRadius)) {
-            engine.applyDamage(actor, ally, d.friendlyBlastDamage, ...(mode === 'Smash' ? [5] : []));
+          // A final blast originates at the nearest impact, even after its
+          // target dies. Treat it like a local arena hazard in Smash so it
+          // pushes away from the impact and cannot grant credit to a teammate.
+          let blast = null, distance = d.friendlyBlastRadius;
+          for (const point of lastImpactPositions.values()) {
+            const gap = Math.hypot(point.x - ally.x, point.y - ally.y);
+            if (gap <= distance) { blast = point; distance = gap; }
           }
+          if (!blast) return;
+          if (mode === 'Smash') engine.applyDamage(blast, ally, d.friendlyBlastDamage, 5);
+          else engine.applyDamage(actor, ally, d.friendlyBlastDamage);
         });
       }
       engine.playSfx?.(d.shield ? 'shield' : 'hit');
@@ -98,7 +106,7 @@ export function installSignatureDirector(engine, { mode, disabled = false } = {}
     if (sequence || blocked()) return false;
     const sourceResult = source.triggerMelee(actor, abilityType, resolveActiveActor);
     if (sourceResult !== null) return sourceResult;
-    const d = abilityType === 'special' && describeNativeSignature(actor);
+    const d = abilityType === 'special' && describeNativeSignature(actor, abilityType, mode);
     const profile = d && getSmashAbilityProfile(actor, abilityType);
     // Do not upgrade unprofiled legacy attacks into an invented full-screen super.
     if (!d || !profile) return original.apply(engine, args);
@@ -108,10 +116,13 @@ export function installSignatureDirector(engine, { mode, disabled = false } = {}
     const started = begin(d, actor, targets, () => {
       actor.specialCharge = 100;
       // Original spatial rules, source ammunition and hit dispatcher remain authoritative.
-      try { original.apply(engine, args); }
-      finally { actor.specialCharge = 0; }
+      try {
+        const started = original.apply(engine, args);
+        if (started && d.selectedContact) engine.commitSignatureContact(actor, targets[0]);
+      } finally { actor.specialCharge = 0; }
     }, { native: true, action: actor.special, validate: () => {
       if (actor.special !== d.action || (resolveActiveActor && resolveActiveActor() !== actor)) return false;
+      if (d.selectedContact && !describeNativeSignature(actor, abilityType, mode)?.selectedContact) return false;
       const currentCandidates = enemiesOf(actor);
       if (!candidates.every(target => currentCandidates.includes(target))
         || !currentCandidates.every(target => candidates.includes(target))) return false;
@@ -237,7 +248,7 @@ export function installSignatureDirector(engine, { mode, disabled = false } = {}
     getProjectileState: () => source.flights.snapshot(),
     superReadiness(actor) {
       if (mode === 'Smash' && source.definitionFor(actor)) return source.readiness(actor);
-      const descriptor = mode === 'Smash' && describeNativeSignature(actor);
+      const descriptor = mode === 'Smash' && describeNativeSignature(actor, 'special', mode);
       const profile = descriptor && getSmashAbilityProfile(actor, 'special');
       if (!descriptor || !profile) return { supported: false, ready: false, reason: 'source-profile-missing' };
       const reason = blocked() || sequence ? 'locked' : !sideOf(actor) || !eligibleState(actor) ? 'actor-unavailable'

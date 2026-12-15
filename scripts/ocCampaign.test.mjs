@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import {
   OC_CAMPAIGN_ACTS,
@@ -17,6 +19,7 @@ import {
   getOcCampaignMission,
   getOcCampaignProgress
 } from '../src/game/ocCampaign.js';
+import { getCityEndingEchoes, getEndingAppearance } from '../src/game/ocCampaignEchoes.js';
 import { resolveStageEnemyData } from '../src/game/stageEnemyResolver.js';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -412,6 +415,7 @@ test('save migration derives OC state and preserves only a valid completed endin
   assert.equal(partial.saveVersion, 9);
   assert.deepEqual(partial.ocCampaignState.completedMissionIds, ids.slice(0, 4));
   assert.equal(partial.ocCampaignState.endingId, null);
+  assert.deepEqual(getCityEndingEchoes(partial.ocCampaignState, 'fr'), []);
   assert.equal(partial.ocCampaignState.nextMissionId, ids[4]);
   assert.equal(partial.ocCampaignState.recoveredLockIds.length, 4);
   assert.ok(partial.unlockedHeroes.includes('arca_tessera'));
@@ -449,6 +453,46 @@ test('save migration derives OC state and preserves only a valid completed endin
     assert.ok(stringBacked.unlockedHeroes.includes(heroId), `${heroId}: string-backed save must recover campaign recruit`);
     assert.equal(stringBacked.heroLevels[heroId], 1, `${heroId}: string-backed recruit must start at level 1`);
   });
+});
+
+test('the City journal derives localized echoes from recorded endings without altering the Trace', async () => {
+  const { CityEndingJournal } = await vite.ssrLoadModule('/src/components/HubScreen.jsx?oc-ending-tests');
+  const completedStages = OC_CAMPAIGN_MISSIONS.map(mission => mission.id);
+  const journal = (echoes, lang) => renderToStaticMarkup(createElement(CityEndingJournal, { echoes, lang }));
+  assert.equal(journal(getCityEndingEchoes(null, 'fr'), 'fr'), '');
+  assert.deepEqual(getCityEndingEchoes({ finalMissionComplete: true, endingId: 'unknown' }, 'fr'), []);
+  for (const ending of OC_CAMPAIGN_ENDINGS) {
+    const profile = App.normalizeSavePayload({
+      saveVersion: 7, completedStages,
+      ocCampaignState: { endingId: ending.id, endingHistory: ['seal', 'seal', 'unknown'], completionRewardClaimed: true }
+    }, { existing: true });
+    const roundTrip = App.normalizeSavePayload(JSON.parse(JSON.stringify(profile)), { existing: true });
+    assert.deepEqual(roundTrip.ocCampaignState, profile.ocCampaignState);
+    for (const lang of ['fr', 'en']) {
+      const echoes = getCityEndingEchoes(roundTrip.ocCampaignState, lang);
+      assert.deepEqual(echoes.map(item => item.id), ending.id === 'seal' ? ['seal'] : [ending.id, 'seal']);
+      const html = journal(echoes, lang);
+      assert.ok(html.includes('data-city-ending="' + ending.id + '"'));
+      assert.equal(html.includes('data-city-ending-history="seal"'), ending.id !== 'seal');
+      assert.match(echoes[0].text, {
+        seal: /Contradiction/, converge: /Nova/, break: /archive/, surrender: /Mirelle\. Bastion\. Nova\. Marrow\. Sable\. Loom\./
+      }[ending.id]);
+      assert.notEqual(echoes[0].text, getCityEndingEchoes(roundTrip.ocCampaignState, lang === 'fr' ? 'en' : 'fr')[0].text);
+    }
+    assert.deepEqual(roundTrip.ocCampaignState, profile.ocCampaignState);
+  }
+});
+
+test('recording a seen ending preserves custom outfits and titles, even after another ending or a language change', () => {
+  const first = getOcCampaignEnding('seal');
+  const second = getOcCampaignEnding('break');
+  assert.deepEqual(getEndingAppearance({}, first, 'fr'), { equipSkin: true, title: first.profileTitle.fr });
+  const state = { endingId: first.id, endingHistory: [first.id], completionRewardClaimed: true };
+  assert.deepEqual(getEndingAppearance(state, second, 'en'), { equipSkin: false, title: second.profileTitle.en });
+  const replay = { equipSkin: false, title: null };
+  assert.deepEqual(getEndingAppearance(state, first, 'en'), replay);
+  assert.deepEqual(getEndingAppearance({ ...state, endingId: second.id }, first, 'fr'), replay);
+  assert.deepEqual(getEndingAppearance({ endingId: first.id }, first, 'fr'), replay);
 });
 
 test('the UI consumes canonical story beats, grants endings, and supports replay', () => {

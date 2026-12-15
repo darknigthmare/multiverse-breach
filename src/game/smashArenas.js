@@ -1,3 +1,4 @@
+import { getUniverseStageAtmosphereDefault } from './melee/stageAtmosphereUniverseDefaults.js';
 import { campaignField, campaignPlatforms } from './melee/campaignPlatforms.js';
 import { EXPANDED_UNIVERSE_SIGNATURES } from './expandedUniverses';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
@@ -35,7 +36,55 @@ const objectiveNode = (width, height, x, y, type, id) => ({
   sealed: false
 });
 
+// Keep the whole roster on continuous ground, even when the player swaps
+// the topology in Custom. The upper route is a choice after the first jump.
+const relaySpawns = (width, height) => {
+  const onFloor = x => ({ x: Math.round(x * width), y: Math.round(.76 * height) });
+  return { heroes: [.14, .23, .32].map(onFloor), enemies: [.86, .77, .68].map(onFloor), boss: onFloor(.58) };
+};
+
 export const SMASH_ARENA_LAYOUTS = {
+  nexus_relay: {
+    id: 'nexus_relay',
+    label: { fr: 'Nexus — Relais A.R.C.A.', en: 'Nexus — A.R.C.A. Relay' },
+    tags: ['loreArena', 'platformHeavy'],
+    objective: 'waves', objectiveTarget: 4, gravity: .24, jump: -8.2, dropDelay: 480,
+    platforms: (w, h) => [
+      scaledPlatform(w, h, .05, .95, .76, 'main', false),
+      scaledPlatform(w, h, .12, .42, .60, 'soft'),
+      scaledPlatform(w, h, .58, .88, .60, 'soft'),
+      scaledPlatform(w, h, .34, .66, .44, 'soft')
+    ],
+    spawns: relaySpawns,
+    pickups: (w, h) => [
+      { x: .17 * w, y: .70 * h }, { x: .83 * w, y: .70 * h },
+      { x: .29 * w, y: .54 * h }, { x: .71 * w, y: .54 * h },
+      { x: .50 * w, y: .38 * h }
+    ]
+  },
+  ilyr_nym_moon: {
+    id: 'ilyr_nym_moon',
+    label: { fr: 'Lune vivante Nym', en: 'Nym Living Moon' },
+    tags: ['loreArena', 'survival', 'platformHeavy'],
+    objective: 'survival', objectiveTarget: 900, gravity: .23, jump: -8.35, dropDelay: 460,
+    // The two membranes breathe together. At their closest both overlap
+    // the central perch. Even at full extension, the floor remains open.
+    platforms: (w, h) => [
+      scaledPlatform(w, h, .05, .95, .76, 'main', false),
+      ...[0, 1].map(side => ({
+        ...scaledPlatform(w, h, .135 + side * .48, .385 + side * .48, .60, 'soft'),
+        motion: { axis: 'x', range: Math.round(w * .064), periodMs: 5600, phase: side * Math.PI }
+      })),
+      { ...scaledPlatform(w, h, .37, .63, .46, 'soft'),
+        motion: { axis: 'y', range: Math.round(h * .04), periodMs: 5600, phase: Math.PI } }
+    ],
+    spawns: relaySpawns,
+    pickups: (w, h) => [
+      { x: .19 * w, y: .70 * h }, { x: .81 * w, y: .70 * h },
+      { x: .26 * w, y: .54 * h }, { x: .74 * w, y: .54 * h },
+      { x: .50 * w, y: .39 * h }
+    ]
+  },
   training_flat: {
     id: 'training_flat',
     label: { fr: 'Plateforme d ancrage', en: 'Anchor Platform' },
@@ -790,13 +839,39 @@ const MUSIC_UNIVERSES = ['Vocaloid', 'Rammstein', 'System of a Down', 'Rob Zombi
 const HORROR_LAB_UNIVERSES = ['Resident Evil', 'Dino Crisis', 'Toxic Avenger', 'The Thing', 'Virus', 'House of the Dead', 'Rec', 'Re-Animator'];
 const HUNT_UNIVERSES = ['Predator', 'Predator 2', 'Predators', 'Prey', 'The Predator', 'Predator: Badlands', 'Predator: Killer of Killers', 'Alien vs Predator', 'Aliens vs Predator: Requiem'];
 const VERTICAL_UNIVERSES = ['Ghost in the Shell', 'The Matrix', 'Digital Circus', 'Portal', 'Halo', 'Attack on Titan', 'Dandadan', 'Gunnm', 'Unreal'];
-const PIT_UNIVERSES = ['Silent Hill', 'Hellraiser', 'Saw', 'Slender Man', 'Uzumaki', 'From', 'Terrifier', 'Chucky', 'Evil Dead'];
+const PIT_UNIVERSES = ['The Ring', 'Silent Hill', 'Hellraiser', 'Saw', 'Slender Man', 'Uzumaki', 'From', 'Terrifier', 'Chucky', 'Evil Dead'];
 const DUEL_UNIVERSES = ['Guilty Gear', 'BlazBlue', 'Yu-Gi-Oh', 'Kung Pow', 'Onechanbara', 'Star Wars', 'Joker New 52', 'The Batman Who Laughs'];
 const BOSS_UNIVERSES = ['Godzilla The Animated Series', 'Cloverfield', 'Tremors', 'War of the Worlds - Steven Spielberg', 'The War of the Worlds', 'Mars Attacks', 'Skyline'];
 const ARCANE_UNIVERSES = ['Discworld', 'Kaamelott', 'Dungeon Meshi', 'Negima!', 'Rosario + Vampire', 'Overlord the Anime', 'Inuyasha', 'Voyage de Chihiro', 'Hazbin Hotel'];
 const ABSURD_UNIVERSES = ['Velocipastor', 'Rubber', 'Sausage Party', 'Spermageddon', 'Killer Tomatoes from Outer Space', 'Sharknado', 'Pingu', 'Pee-wee', 'Kung Pow', 'Les Feebles', 'Kazaam', 'Spoof Movie', 'Grrrrrrrrrrrrrrrrr', 'Les Tuche', 'Camera Cafe', 'Samantha Oups', 'Les Chevaliers du Fiel', 'Les Inconnus', 'La Cite de la Peur', 'Les Visiteurs'];
 const WAR_FRONT_UNIVERSES = ['Halo', 'Borderlands', 'Starship Troopers', 'Defiance', 'Banlieue 13', 'Doom', 'Mass Effect', 'Gears of War', 'Stargate', 'Warhammer 40K', 'Terminator'];
 const CITY_UNIVERSES = ['Ghostbusters', 'Le Cinquieme Element', 'M3GAN', 'Malcolm in the Middle', 'The Visitor from the Future', 'Camera Cafe', 'La Cite de la Peur', 'Roger Rabbit'];
+
+// Free battle has no scripted mission. Prefer a compatible path and
+// objective to an incidental keyword in the selected opponent's name.
+const customOriginalArenas = new Map([
+  ['Nexus de Convergence', 'nexus_relay'],
+  ['Neon Requiem', 'city_rooftops'],
+  ['The Aether Crown', 'triplat_duel'],
+  ['Meridian Clockwork', 'triplat_duel'],
+  ['Iron Tempest', 'war_front'],
+  ['Helios 56', 'triplat_duel'],
+  ['Kemet: The Devoured Sun', 'portal_lockdown'],
+  ['Imperium Aeternum', 'boss_overload'],
+  ['Aegea: War of the Moirai', 'triplat_duel'],
+  ['Nine Realms: Last Twilight', 'portal_lockdown'],
+  ['Tawantinsuyu: The Split Sun', 'arcane_ruins'],
+  ['Yomi no Kage', 'portal_lockdown'],
+  ['Mandate of Nine Heavens', 'city_rooftops'],
+  ['Mythos Primordia', 'split_pit'],
+  ['The Crownless Sea', 'city_rooftops'],
+  ['Aetherion: Seven Laws of Magic', 'arcane_ruins'],
+  ['Infernum: Nine Pits', 'arcane_ruins'],
+  ['Ilyr Concordat', 'ilyr_nym_moon'],
+  ['The Drowned Testament', 'split_pit'],
+  ['Valedor: The Shattered Crown', 'artifact_sweep'],
+  ['Aevum Fracture', 'vertical_tower']
+]);
 
 const getUniverseSignature = (universe) => EXPANDED_UNIVERSE_SIGNATURES[universe] || null;
 
@@ -835,6 +910,8 @@ function getArenaIdForStage(stage = {}) {
   if (stage.forceBaseArena || stage.dlcSuppressedArena) return 'training_flat';
   if (stage.smashArenaId && SMASH_ARENA_LAYOUTS[stage.smashArenaId]) return stage.smashArenaId;
   if (stage.isSurvival) return 'split_pit';
+  if (stage.isCustomBattle && customOriginalArenas.has(universe)) return customOriginalArenas.get(universe);
+  if (universe === 'Ilyr Concordat' && (stage.stageKey || stage.contentStageId) === 'alien_nym_living_moon') return 'ilyr_nym_moon';
   if (textMatches(missionText, [/artifact/, /artefact/, /anchor/, /ancrage/, /relic defense/, /protect/])) return 'artifact_bastion';
   if (textMatches(missionText, [/fragment/, /collect/, /recuper/, /sweep/, /cache/])) return 'artifact_sweep';
   if (textMatches(missionText, [/portal/, /portail/, /spawn gate/, /lockdown/])) return 'portal_lockdown';
@@ -842,17 +919,28 @@ function getArenaIdForStage(stage = {}) {
   if (recentProfile?.melee?.layout) return recentProfile.melee.layout;
   if (ALIEN_UNIVERSES.includes(universe)) return 'hive_corridor';
   if (BOSS_UNIVERSES.includes(universe) || textMatches(searchText, [/kaiju/, /titan/, /colossal/, /behemoth/, /tripod/, /scarab/, /godzilla/, /cloverfield/])) return 'boss_coliseum';
-  if (MUSIC_UNIVERSES.includes(universe)) return 'concert_stage';
-  if (HORROR_LAB_UNIVERSES.includes(universe) || textMatches(searchText, [/laboratory/, /lab/, /infection/, /virus/, /mutation/, /toxic/, /biohazard/])) return 'containment_lab';
+  if (MUSIC_UNIVERSES.includes(universe) || hasExpandedMedia(signature, 'music')) return 'concert_stage';
+  if (HORROR_LAB_UNIVERSES.includes(universe) || textMatches(searchText, [/laboratory/, /\blabs?\b/, /infection/, /virus/, /mutation/, /toxic/, /biohazard/])) return 'containment_lab';
   if (HUNT_UNIVERSES.includes(universe)) return 'asym_hunt';
-  if (PIT_UNIVERSES.includes(universe) || textMatches(searchText, [/nightmare/, /spiral/, /curse/, /haunt/, /grudge/, /ring/, /sinister/])) return 'split_pit';
+  if (PIT_UNIVERSES.includes(universe) || textMatches(searchText, [/nightmare/, /spiral/, /curse/, /haunt/, /grudge/, /sinister/])) return 'split_pit';
   if (VERTICAL_UNIVERSES.includes(universe) || textMatches(searchText, [/tower/, /skyline/, /vertical/, /cyber/, /matrix/, /titan wall/])) return 'vertical_tower';
   if (DUEL_UNIVERSES.includes(universe)) return 'triplat_duel';
-  if (WAR_FRONT_UNIVERSES.includes(universe) || hasExpandedFaction(signature, 'sciFi') || textMatches(searchText, [/war/, /marine/, /soldier/, /battle/, /front/, /trooper/, /covenant/, /borderlands/])) return 'war_front';
+  if (stage.isCustomBattle && hasExpandedFaction(signature, 'arcane')) return 'arcane_ruins';
+  if (WAR_FRONT_UNIVERSES.includes(universe) || hasExpandedFaction(signature, 'sciFi') || textMatches(searchText, [/\bwars?\b/, /marine/, /soldier/, /battle/, /front/, /trooper/, /covenant/, /borderlands/])) return 'war_front';
   if (ARCANE_UNIVERSES.includes(universe) || hasExpandedFaction(signature, 'arcane') || textMatches(searchText, [/arcane/, /magic/, /dungeon/, /castle/, /grail/, /wizard/, /witch/, /vampire/])) return 'arcane_ruins';
   if (ABSURD_UNIVERSES.includes(universe) || hasExpandedFaction(signature, 'absurd') || textMatches(searchText, [/absurd/, /comedy/, /parody/, /gag/, /party/, /food/, /toy/, /rubber/, /pneu/, /pingu/])) return 'absurd_party';
   if (CITY_UNIVERSES.includes(universe) || hasExpandedMedia(signature, 'series') || textMatches(searchText, [/city/, /gotham/, /office/, /rooftop/, /urban/, /police/, /cafe/])) return 'city_rooftops';
   if (stage.difficulty === 'Very Hard' || stage.difficulty === 'Hard') return 'boss_coliseum';
+  if (stage.isCustomBattle) {
+    // Only infer geometry when the existing authored scene gives a useful
+    // physical cue. Leave ambiguous light, dust and weather on the drill floor.
+    const effect = getUniverseStageAtmosphereDefault(universe)?.effect;
+    if (effect === 'network-traces' || effect === 'neon-signals') return 'vertical_tower';
+    if (effect === 'lab-monitors') return 'containment_lab';
+    if (effect === 'city-lights') return 'city_rooftops';
+    if (effect === 'concert-lights') return 'concert_stage';
+    if (hasExpandedFaction(signature, 'horror')) return 'split_pit';
+  }
   return 'training_flat';
 }
 
@@ -928,6 +1016,8 @@ export function getSmashArenaTheme(stage = {}, arena = {}) {
     platformTexture: recentProfile.melee.platformTexture,
     levelName: recentProfile.melee.name
   };
+  if (arena.id === 'nexus_relay') return { material: 'nexus', accent: '#56f7dc', secondary: '#ffce71', danger: '#ff5b6e' };
+  if (arena.id === 'ilyr_nym_moon') return { material: 'organic', accent: '#c77dff', secondary: '#77f2ff', danger: '#ff9f1c' };
   if (arena.id === 'oc_authorless_finale') return { material: 'palimpsest', accent: '#f3eee2', secondary: '#7df9ff', danger: '#ff5b6e' };
   if (ALIEN_UNIVERSES.includes(universe) || arena.id === 'hive_corridor') return { material: 'hive', accent: '#86ffb0', secondary: '#1a5f4a', danger: '#b6ff38' };
   if (MUSIC_UNIVERSES.includes(universe) || arena.id === 'concert_stage') return { material: 'concert', accent: '#ff4fd8', secondary: '#ffe15a', danger: '#ff5b2e' };

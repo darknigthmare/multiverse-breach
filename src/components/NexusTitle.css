@@ -18,6 +18,10 @@
   padding: max(45px,6dvh) var(--edge) max(60px,6dvh); box-sizing: border-box;
 }
 .nexus-title-column { width: min(41vw, 66dvh, 665px); container-type: inline-size; }
+.nexus-save-notice {
+  margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid #ffbd7e;
+  color: #ffe5c9; background: #311e19ed; font: 600 .875rem/1.35 system-ui, sans-serif; overflow-wrap: anywhere;
+}
 .nexus-brand, .nexus-rule, .nexus-feature, .nexus-caption div, .nexus-profile-line, .nexus-progress { display: flex; align-items: center; }
 .nexus-brand { gap: 13px; font: 600 clamp(15px, 3.5cqw, 22px) 'Arca Cinzel', serif; letter-spacing: .36em; color: var(--gold); }
 .nexus-emblem { width: 13cqw; max-height: 9cqw; }

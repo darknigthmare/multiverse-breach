@@ -1,3 +1,4 @@
+import originalManifest from '../src/game/originalUniversesManifest.json' with { type: 'json' };
 import {
   MUSIC_PROFILE_OVERRIDES,
   normalizeMusicUniverse,
@@ -68,6 +69,50 @@ const coverageCases = [
 const overrideProfileIds = Object.values(MUSIC_PROFILE_OVERRIDES).map(profile => profile.id);
 assert(overrideProfileIds.every(id => id.startsWith('mus-')), 'Every dedicated override must use a mus-* profile ID');
 assert(new Set(overrideProfileIds).size === overrideProfileIds.length, 'Dedicated music profile IDs must be unique');
+
+// Check the actual notes, rests and cue IDs for every original world.
+const originalKeys = new Set();
+const openingPhrases = new Set();
+assert(MUSIC_PROFILE_OVERRIDES['Nexus de Convergence']?.confidence === 'A-OC', 'Nexus score missing');
+for (const { key, universe, worldBoss } of originalManifest.universes) {
+  const profile = MUSIC_PROFILE_OVERRIDES[universe];
+  assert(profile?.worldKey === key && profile.confidence === 'A-OC', `${universe}: missing original score`);
+  assert(profile.sourcePolicy === 'original-procedural-only', `${universe}: original policy missing`);
+  const phrase = profile.patterns.motif;
+  assert(phrase.length === profile.meter.beats * profile.meter.subdivisions, `${key}: incomplete phrase`);
+  assert(profile.patterns.drums.length === phrase.length, `${key}: drum meter mismatch`);
+  for (const mode of ['RPG', 'Tactics', 'Fighter', 'Smash', 'FPS', 'Race']) {
+    const stage = { id: 'original-audit-' + key, universe, mode };
+    const grid = resolveStageMusicProfile(stage, 'grid');
+    const battle = resolveStageMusicProfile(stage, 'battle');
+    const boss = resolveStageMusicProfile(stage, 'boss');
+    const finale = resolveStageMusicProfile({ ...stage, worldBoss }, 'boss');
+    assert(grid.density < battle.density && battle.density < boss.density && boss.density < finale.density,
+      `${key}/${mode}: encounter dynamics lost`);
+    assert(boss.encounterVariant === 'boss' && finale.encounterVariant === 'worldBoss'
+      && finale.sections.length === 3 && finale.bossLayerEnabled, `${key}/${mode}: incomplete world encounter`);
+    const opening = battle.steps.slice(0, battle.stepsPerBar).map(step => step.lead);
+    assert(phrase.every((degree, index) => opening[index] === (degree === null ? null
+      : profile.rootMidi + 12 + profile.scale[degree])), `${key}/${mode}: motif or rests changed`);
+    openingPhrases.add(opening.join(','));
+    for (const plan of [grid, battle, boss, finale]) {
+      assert(plan.profileId === profile.id && plan.cue === `oc.${key}.music.${plan.state}`,
+        `${key}/${mode}: wrong cue for ${plan.state}`);
+      assert(plan.instrumentation.length >= 5 && plan.modeVariant !== 'generic', `${key}/${mode}: missing arrangement`);
+      assert(plan.tempo >= 48 && plan.tempo <= 196 && plan.steps.length, `${key}/${mode}: invalid timing`);
+      assert(plan.steps.every(step => [step.lead, step.bass, step.boss, ...(step.chord || [])]
+        .every(note => note === null || Number.isInteger(note) && note >= 0 && note <= 127)), `${key}/${mode}: invalid note`);
+      assert(!originalKeys.has(plan.key), `${key}/${mode}: duplicate cache key`);
+      originalKeys.add(plan.key);
+    }
+  }
+}
+assert(openingPhrases.size === originalManifest.universes.length, 'Original worlds reuse an opening phrase');
+const sweeper = 'Doom Sweeper — Safe Apocalypse';
+const sweeperPlan = resolveStageMusicProfile({ universe: sweeper }, 'battle');
+assert(normalizeMusicUniverse(sweeper) === sweeper && sweeperPlan.profileId !== MUSIC_PROFILE_OVERRIDES.Doom.id,
+  'Doom Sweeper must retain its own musical identity');
+assert(normalizeMusicUniverse('Doom Eternal') === 'Doom', 'The Doom alias no longer resolves');
 
 const rows = coverageCases.map(([universe, expectedProfileId], index) => {
   const plan = resolveStageMusicProfile({
@@ -407,6 +452,7 @@ assert(proceduralUniverseViews > 0, 'No procedural universe profile was exercise
 assert(familyFallbackViews === 0, 'One or more lore views still use a raw family fallback');
 
 console.log(JSON.stringify({
+  originalWorlds: { motifs: openingPhrases.size, distinctPlans: originalKeys.size },
   coverage: rows,
   states: statePlans.map(plan => ({
     state: plan.state,

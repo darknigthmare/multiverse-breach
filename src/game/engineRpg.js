@@ -41,6 +41,7 @@ import { SYNERGIES_DB } from './heroes';
 import { resolveArchetypeCombatStats } from './combatStatPreparation';
 import { cleanseRpgStatuses, getRpgCleansableStatuses, getRpgReviveHp } from './rpgSupport.js';
 import { applyCombatHealing, getCombatHealingAmount } from './combatHealing.js';
+import { activateResonanceEvent, advanceEventContacts } from './resonanceEvents.js';
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
 import { campaignFloorMaterial, drawCampaignFloor, drawFloorObjective, drawFloorShadow, rpgFloorHorizon } from './rpgArenaFloor.js';
@@ -431,6 +432,7 @@ export class EngineRpg {
     if (this.terrain) this.heroes.forEach(actor => this.terrain.release(actor));
     clearSourceMechanicsWave17([...this.heroes,...this.enemies],'dispose');
     this.disposed = true;
+    this.eventContacts = [];
     this.finishSummon();
     this.timers.forEach(timer => clearTimeout(timer));
     this.timers.clear();
@@ -1979,11 +1981,12 @@ export class EngineRpg {
     this.particles.add(this.width / 2, this.height / 2 - 50, 0, -1, '#ff3333', 180, 45, 'text', `BREACH INSTABILITY: ${randomEffect.toUpperCase()}`);
   }
 
-  triggerCombatEvent(effect) {
+  triggerCombatEvent(effect, carrier = null) {
     if (this.disposed || this.paused || this.gameOver || this.activeSummon || typeof effect !== 'string' || !effect.trim()) return false;
-    this.playSfx('special');
-    this.particles.add(this.width/2, this.height/2, 0, 0, '#ffffff', 300, 30, 'glitch');
-
+    const handled = activateResonanceEvent(this, 'RPG', effect, carrier);
+    if (handled !== null) {
+      return handled;
+    }
     switch (effect) {
       case 'hammer_strike':
       case 'redeemer_blast':
@@ -2057,6 +2060,7 @@ export class EngineRpg {
         break;
       }
       case 'iris_invuln': {
+        this.heroes.forEach(hero => grantCombatEventBuff(hero, effect));
         const duration = 240;
         this.heroes.forEach(h => {
           if (h.currentHp > 0) {
@@ -2099,14 +2103,11 @@ export class EngineRpg {
         }
         break;
       }
-      default: {
-        this.enemies.forEach(e => {
-          if (e.currentHp > 0) {
-            this.applyDamage({ x: e.x - 30, y: e.y, stats: { atk: 1 }, simple: { dmg: 1 }, primaryColor: '#ffeb3b' }, e, 120);
-          }
-        });
-      }
+      default:
+        return false;
     }
+    this.playSfx('special');
+    this.particles.add(this.width/2, this.height/2, 0, 0, '#ffffff', 300, 30, 'glitch');
     return true;
   }
   hasRpgUberProtection(actor) {
@@ -2115,6 +2116,7 @@ export class EngineRpg {
   }
 
   applyDamage(attacker, defender, baseDmg, statusEffect = null, sourceOptions = {}) {
+    if (defender?.combatEventBuffs?.iris_invuln > 0) return 0;
     if (this.disposed || this.paused || this.gameOver || !defender || !Number.isFinite(defender.currentHp) || defender.currentHp <= 0 || !Number.isFinite(baseDmg) || baseDmg < 0) return 0;
     const floor = finaleHpFloor(this.originalFinale, defender);
     if (floor && defender.currentHp <= floor) return 0;
@@ -2377,6 +2379,7 @@ export class EngineRpg {
     this.advanceRpgSourceBladeApproachWave16();
     this.advanceActions();
     this.terrain?.tick(this);
+    advanceEventContacts(this);
     [...this.heroes, ...this.enemies].forEach(tickCombatEventBuffs);
     // Repair legacy/event HP writes before wave/victory checks. A body falling
     // during the curse or the source finale is not a mortal crew death. The

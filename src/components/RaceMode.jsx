@@ -11,6 +11,7 @@ import GameHudThemeLayer from './GameHudThemeLayer';
 import ImmersiveDrawer from './ImmersiveDrawer.jsx';
 import { getKartRoster } from '../game/kart/kartRoster.js';
 import { applyKartLivery } from '../game/kart/kartLivery.js';
+import { RALLY_TERRAIN, rallyBriefing, rallyDirections, rallyJumpSide } from '../game/kart/kartRally.js';
 import { scoutKartRoute } from '../game/kart/kartRecon.js';
 import { KartRenderer3D } from '../game/kart/kartRenderer3D.js';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
@@ -69,15 +70,17 @@ function KartScout({ id, upgrades, plan, onPlan, lang }) {
   </section>;
 }
 
-function RallyBranches({ seen = [], active, lang }) {
+function RallyBranches({ track, seen = [], active, lang }) {
   return <div className="kart-rally-branches">
     {[0, 1].map(index => <div key={index} data-active={active === index}>
       F{index + 1}
       {[0, 1].map(i => {
         const done = seen[index * 2 + i];
         const title = i === 0 ? (lang === 'fr' ? 'Gauche' : 'Left') : (lang === 'fr' ? 'Droite' : 'Right');
-        return <b key={i} data-rally={index === i ? 'jump' : 'grip'}
-          aria-label={title + (done ? ' ✓' : ' —')}>{i === 0 ? '←' : '→'}{done ? '✓' : '·'}</b>;
+        const jump = rallyJumpSide(track, index) === (i ? 1 : -1);
+        const effect = jump ? (lang === 'fr' ? 'Saut' : 'Jump') : (lang === 'fr' ? 'Appui' : 'Grip');
+        return <b key={i} data-rally={jump ? 'jump' : 'grip'}
+          aria-label={title + ' · ' + effect + (done ? ' ✓' : ' —')}>{i === 0 ? '←' : '→'}{done ? '✓' : '·'}</b>;
       })}
     </div>)}
   </div>;
@@ -825,12 +828,17 @@ export default function RaceMode({
     ? 'Deux fourches par tour. Maintiens ← ou → jusqu’à la ligne blanche et change de côté au tour suivant pour valider les quatre voies. Le centre te freine. En solo, sans objets, améliorations, records ni gains de carrière.'
     : 'Two forks per lap. Hold ← or → to the white line, then switch sides next lap to clear all four branches. The centre slows you down. Solo, without items, upgrades, records or career rewards.';
   const rallyFork = snapshot.rally?.fork;
-  const rallyTerrain = snapshot.rally?.surface === 'ice'
-    ? (lang === 'fr' ? 'Glace' : 'Ice') : (lang === 'fr' ? 'Boue' : 'Mud');
+  const rallyTerrain = RALLY_TERRAIN[snapshot.rally?.surface]?.[lang];
+  const jumpSide = rallyFork == null ? null : rallyJumpSide(track, rallyFork);
+  const localRule = rallyBriefing(track, lang);
   const rallyBrief = <div className="kart-rally-brief">
     <strong>{lang === 'fr' ? '4 voies à franchir' : 'Clear all 4 branches'}</strong>
-    <span>{lang === 'fr' ? '↑ Saut · survole la glace ou la boue avec un turbo' : '↑ Jump · boost over ice or mud'}</span>
+    <span>{lang === 'fr' ? '↑ Saut · survole la zone avec un turbo' : '↑ Jump · boost over the hazard'}</span>
     <span>{lang === 'fr' ? '≡ Appui · garde ton adhérence pendant 1,65 s' : '≡ Grip · hold the road for 1.65 s'}</span>
+    {track?.rallyProfile?.map(({ surface }, index) => <div key={index}>
+      <strong>F{index + 1} · {RALLY_TERRAIN[surface][lang]}</strong> · {rallyDirections(track, index, lang)}
+    </div>)}
+    {localRule && <strong>{localRule}</strong>}
   </div>;
   const trialHelp = lang === 'fr'
     ? 'Le fantôme de ton meilleur tour reste sur cet appareil. Compare ton avance aux bornes bleues. Roule en solo, sans objets, améliorations ni récompenses de carrière.'
@@ -974,6 +982,9 @@ export default function RaceMode({
           {rally && <p>{rallyHelp}</p>}
         </fieldset>
         {rally ? rallyBrief : <RouteBrief lang={lang} />}
+        {track?.rallyProfile && <p className="race-preflight-description">
+          <strong>{track.name[lang]}</strong> · {track.description[lang]}
+        </p>}
         <div className="race-preflight-grid">
           <section className="race-preflight-section">
             <span className="race-preflight-label">{lang === 'fr' ? '1. PILOTE' : '1. PILOT'}</span>
@@ -1197,7 +1208,7 @@ export default function RaceMode({
             data-pilot-id={pilotSpec?.heroId}
           />
           <p className="gameplay-live-status" role="status" aria-live="polite">
-            {rally ? `${rallyName}. ${snapshot.objective || ''}. ${rallyFork != null ? rallyTerrain : ''}` : timeTrial
+            {rally ? `${rallyName}. ${snapshot.objective || ''}. ${rallyFork != null ? rallyTerrain + '. ' + rallyDirections(track, rallyFork, lang) : ''}` : timeTrial
               ? `${trialName}. ${lang === 'fr' ? 'Tour' : 'Lap'} ${snapshot.lap}/${track.laps}. ${splitString(split?.delta)}`
               : lang === 'fr'
               ? `Course ${snapshot.raceState}. Position ${snapshot.rank} sur 4. Tour ${snapshot.lap} sur ${track.laps}.`
@@ -1222,7 +1233,7 @@ export default function RaceMode({
                   ? (lang === 'fr' ? 'FAILLE STABILISÉE' : 'RIFT STABILISED')
                   : (lang === 'fr' ? 'FAILLE INCOMPLÈTE' : 'RIFT INCOMPLETE')} · {summary.rally.count}/4</strong>
                 <span>{formatRaceTime(summary.time)} · {lang === 'fr' ? 'Passages manqués' : 'Missed gates'} · {summary.rally.missed}</span>
-                <RallyBranches seen={summary.rally.seen} lang={lang} />
+                <RallyBranches track={track} seen={summary.rally.seen} lang={lang} />
               </> : summary.trial ? <TrialResult summary={summary} lang={lang} storageStatus={trialRecord.status} /> : <>
               <strong>{lang === 'fr' ? 'COURSE STABILISEE' : 'RACE STABILIZED'} // {summary.grade}</strong>
               <span>
@@ -1259,7 +1270,7 @@ export default function RaceMode({
           <div className="race-hud-dock">
             {rally ? <div className="race-cache-card kart-rally-card">
               <span>{lang === 'fr' ? 'Voies' : 'Branches'} · {snapshot.rally?.count || 0}/4</span>
-              <RallyBranches seen={snapshot.rally?.seen} active={rallyFork} lang={lang} />
+              <RallyBranches track={track} seen={snapshot.rally?.seen} active={rallyFork} lang={lang} />
             </div> : timeTrial ? <div className="race-cache-card kart-trial-clock">
               <span>{lang === 'fr' ? 'Fantôme' : 'Ghost'}</span>
               <strong>{lapBest == null ? (lang === 'fr' ? '1er tour' : 'First lap') : formatRaceTime(lapBest)}</strong>
@@ -1287,8 +1298,8 @@ export default function RaceMode({
             </div>}
             <div ref={touchControlsRef} className="race-touch-controls">
               <button type="button" className="btn-retro" data-burst={snapshot.draftReady || undefined} onClick={tapAccelerator} {...touchControlProps('up')}>ACC{snapshot.draftReady ? ' +' : snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
-              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection < 0 || undefined} data-rally={rallyFork == null ? undefined : rallyFork === 0 ? "jump" : "grip"} data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
-              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection > 0 || undefined} data-rally={rallyFork == null ? undefined : rallyFork === 1 ? "jump" : "grip"} data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
+              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection < 0 || undefined} data-rally={rallyFork == null ? undefined : jumpSide === -1 ? 'jump' : 'grip'} data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
+              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection > 0 || undefined} data-rally={rallyFork == null ? undefined : jumpSide === 1 ? 'jump' : 'grip'} data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT{snapshot.driftTier > 0 && <small> {snapshot.driftTier}/3</small>}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('down'); }} {...touchControlProps('down')}>{lang === 'fr' ? 'FREIN' : 'BRAKE'}</button>
               <button type="button" className="btn-retro" onClick={recoverPlayer}>{lang === 'fr' ? 'REANCRER' : 'RECOVER'}</button>

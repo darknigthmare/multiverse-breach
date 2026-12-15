@@ -3,6 +3,8 @@
  * Dimensions and paths are gameplay measurements; no entry claims a 1:1 rebuild.
  * Geometry keys are consumed by KartRenderer3D. Exact sources stay beside each brief.
  */
+import { ORIGINAL_KART_TRACKS } from './kartOriginalTracks.js';
+
 const local = path => `https://github.com/darknigthmare/multiverse-breach/blob/master/${path}`;
 const ocSource = local('src/game/ocDlcPacks.js');
 const palette = (sky, ground, road, shoulder, accent, fog = sky) => ({ sky, ground, road, shoulder, accent, fog });
@@ -51,6 +53,7 @@ export const KART_THEME_LANDMARKS = Object.freeze({
 // These names, routes and shape combinations are deliberate per-universe designs.
 // A checked official page supports only the named subject, never model accuracy.
 export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
+  ...ORIGINAL_KART_TRACKS,
   'Nexus de Convergence': {
     name: ['Atrium — Tour des Ancres', 'Atrium — Anchor Circuit'],
     place: 'Atrium central et infrastructure A.R.C.A.',

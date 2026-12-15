@@ -20,6 +20,7 @@ const { getTacticsEscortBriefing } = await import('../src/game/tacticsEscort.js'
 const { getHeroSpriteSheetSrc, getSpriteFrameForLayout, getSpriteSheetLayout } = await import('../src/game/spriteAssets.js');
 
 const observatory = TACTICS_ORIGINAL_BATTLEFIELDS.drowned_observatory_angles_tactics;
+const assembly = TACTICS_ORIGINAL_BATTLEFIELDS.ilyr_orbital_assembly_tactics;
 const crossroads = TACTICS_ORIGINAL_BATTLEFIELDS.valedor_free_city_crossroads_tactics;
 const cliffs = TACTICS_ORIGINAL_BATTLEFIELDS.tawantinsuyu_qhapaq_nan_tactics;
 const auditors = TACTICS_ORIGINAL_BATTLEFIELDS.infernum_pit_of_auditors_tactics;
@@ -29,7 +30,7 @@ const terrainOptions = field => ({ isBlocked: surface => field.obstacles.some(o 
 const armyOptions = { tacticsFootprint: { width: 2, height: 2 }, tacticsHeight: 3 };
 const noop = () => {};
 
-for (const field of [observatory, crossroads, cliffs, auditors]) {
+for (const field of [observatory, crossroads, cliffs, auditors, assembly]) {
   test(`${field.id} routes the real campaign and custom presets to the same exclusive topology`, () => {
     const stage = campaignStage(field);
     assert.equal(stage?.mode, 'Tactics');
@@ -127,18 +128,22 @@ test('an objective override does not report the original terrain directive', () 
   assert.match(EngineTactics.prototype.getObjectiveText.call(tactics, 'en'), /neutralize the hostile cell/);
 });
 
-function playField(field, heroId, { disableHazards = false } = {}) {
+function playField(field, heroId, { disableHazards = false, freeBattle = false } = {}) {
   const stage = campaignStage(field);
   const hero = HEROES_DB.find(unit => unit.id === heroId);
   const threat = ENEMIES_DB[stage.universe].bosses.find(unit => unit.id === stage.bossId);
   assert.ok(hero && threat, stage.bossId);
   const enemies = { monsters: [threat], bosses: [], customRoster: [threat] };
   const outcomes = [], arrivals = [];
+  const selected = freeBattle ? buildCustomRuntimeStage({
+    preset: normalizeCustomBattlePreset({ mode: 'Tactics', opponentControl: 'p2' }),
+    archive: { universe: stage.universe }, enemyData: enemies
+  }) : stage;
   // The real campaign stage runs with its authored boss and layout. Local
   // second-player control removes AI variance during this deterministic replay.
   const engine = new EngineTactics(1040, 560, [hero], enemies,
     { add: noop }, noop, result => outcomes.push(result),
-    { ...stage, disableHazards, customBattle: { singleRoster: true, opponentControl: 'p2' } }, event => arrivals.push(event));
+    { ...selected, disableHazards, customBattle: { singleRoster: true, opponentControl: 'p2' } }, event => arrivals.push(event));
   return { engine, outcomes, arrivals, actor: engine.heroes[0] };
 }
 
@@ -454,3 +459,177 @@ test('an intervening 2×2 boss in the Free City blocks a shot through its second
     engine.dispose();
   }
 });
+
+test('Ilyr has five seats and four independent approaches to the raised Nym rostrum', () => {
+  const terrain = normalizeTacticsTerrain(assembly);
+  const stairs = terrain.surfaces.filter(s => s.shape === 'stairs');
+  const seat = assembly.tiles.find(tile => tile.label === 'Nym');
+  assert.equal(assembly.tiles.length, 5);
+  assert.equal(stairs.length, 4);
+  assert.equal(seat.z, 1.5);
+  const blocked = terrainOptions(assembly).isBlocked;
+  for (const active of stairs) {
+    const route = findTerrainPath(terrain, assembly.heroSpawns[0], seat, {
+      isBlocked: s => blocked(s) || (s.shape === 'stairs' && s.id !== active.id)
+    });
+    assert.ok(route?.path.includes(active.id), active.id);
+  }
+});
+
+test('in free battle a lone delegate can collect six votes without a campaign quorum or refresh farming', () => {
+  const { engine, actor, outcomes } = playField(assembly, 'seyra_tal', { freeBattle: true });
+  const seat = assembly.tiles.find(tile => tile.label === 'Nym');
+  try {
+    assert.match(engine.getObjectiveText('fr'), /six voix/);
+    for (let turn = 0; turn < 40 && !engine.gameOver; turn++) {
+      if (engine.activeUnit === actor && actor.surfaceId !== seat.surfaceId) advanceToward(engine, actor, seat.surfaceId);
+      const before = engine.objectiveProgress;
+      engine.updateTacticsObjective();
+      engine.updateTacticsObjective();
+      assert.equal(engine.objectiveProgress, before);
+      runTurn(engine);
+    }
+    assert.equal(engine.objectiveEvents, 6);
+    assertVictoryOnce(engine, outcomes);
+  } finally { engine.dispose(); }
+});
+
+test('every original world routes custom battles to the intended tactical objective and a non-training melee arena', async () => {
+  const { createSmashArena } = await import('../src/game/smashArenas.js');
+  const { default: manifest } = await import('../src/game/originalUniversesManifest.json');
+  const stage = (mode, universe) => buildCustomRuntimeStage({
+    preset: normalizeCustomBattlePreset({ mode }),
+    archive: { universe }, enemyData: { customRoster: [{ name: 'Portal Guardian' }] }
+  });
+  for (const { universe, stages } of manifest.universes) {
+    const expected = stages.find(item => item.mode === 'Tactics');
+    const field = getTacticsBattlefield(stage('Tactics', universe));
+    assert.equal(field.objective, expected.objectiveType, universe);
+    assert.notEqual(field.id, 'training_grid', universe);
+    assert.notEqual(createSmashArena(stage('Smash', universe), 960, 540).id, 'training_flat', universe);
+  }
+  const nexus = stage('Tactics', 'Nexus de Convergence');
+  assert.equal(getTacticsBattlefield(nexus).id, 'nexus_highgrass_pass');
+  assert.equal(getTacticsBattlefield({ ...nexus, tacticsBattlefieldId: 'training_grid' }).id, 'training_grid');
+  const moon = campaign.find(item => item.stageKey === 'alien_nym_living_moon');
+  const arena = createSmashArena(moon, 960, 540);
+  assert.equal(arena.id, 'ilyr_nym_moon');
+  assert.equal(arena.objective, 'survival');
+  assert.equal(createSmashArena({ ...moon, forceBaseArena: true }, 960, 540).id, 'training_flat');
+  assert.equal(createSmashArena({ ...moon, smashArenaId: 'triplat_duel' }, 960, 540).id, 'triplat_duel');
+});
+
+test('automatic tags respect word boundaries and deliberate titles', async () => {
+  const { createSmashArena } = await import('../src/game/smashArenas.js');
+  const custom = universe => ({ isCustomBattle: true, universe });
+  assert.equal(getTacticsBattlefield(custom('Ghost in the Shell')).id, 'cyber_vertical_node');
+  assert.equal(getTacticsBattlefield(custom('The Conjuring')).id, 'horror_chokepoint');
+  assert.equal(getTacticsBattlefield(custom('Star Wars')).id, 'war_frontline');
+  assert.equal(createSmashArena(custom('Bring Me the Horizon'), 960, 540).id, 'concert_stage');
+  assert.equal(createSmashArena(custom('The Lord of the Rings'), 960, 540).id, 'arcane_ruins');
+  assert.equal(createSmashArena(custom('The Ring'), 960, 540).id, 'split_pit');
+  assert.equal(createSmashArena(custom('Spring Labyrinth'), 960, 540).id, 'training_flat');
+  assert.equal(getTacticsBattlefield(custom('Spring Labyrinth')).id, 'training_grid');
+});
+
+test('60160 requires six votes AND three distinct pledges that persist when a solo hero leaves', () => {
+  const { engine, actor, outcomes } = playField(assembly, 'seyra_tal', { disableHazards: true });
+  const seat = name => assembly.tiles.find(tile => tile.label === name);
+  const sign = name => {
+    const goal = seat(name);
+    for (let i = 0; i < 20 && !engine.gameOver && !engine.assemblyQuorum.signed.has(name.toLowerCase()); i++) {
+      if (engine.activeUnit === actor && actor.surfaceId !== goal.surfaceId) {
+        advanceToward(engine, actor, goal.surfaceId);
+        const votes = engine.objectiveProgress;
+        engine.updateTacticsObjective();
+        assert.equal(engine.objectiveProgress, votes);
+        assert.equal(engine.assemblyQuorum.signed.has(name.toLowerCase()), false, 'a move alone grants no agreement');
+      }
+      runTurn(engine);
+    }
+    assert.ok(engine.assemblyQuorum.signed.has(name.toLowerCase()), name);
+  };
+  try {
+    assert.equal(engine.stage.id, 60160);
+    const hud = lang => {
+      const lines = [];
+      engine.drawTacticsObjectiveHud({ fillRect: noop, strokeRect: noop, fillText: text => lines.push(text) }, lang);
+      return lines.join(' ');
+    };
+    assert.match(hud('fr'), /PEUPLES 0\/3 · VOIX 0\/6/);
+    assert.match(hud('en'), /PEOPLES 0\/3 · VOTES 0\/6/);
+    sign('Nym');
+    for (let i = 0; i < 10; i++) runTurn(engine);
+    assert.equal(engine.gameOver, false);
+    assert.equal(engine.objectiveProgress, 6);
+    assert.equal(engine.getCombatSummary().objectivePct, 78);
+    assert.equal(engine.objectiveEvents, 6);
+    assert.match(hud('fr'), /PEUPLES 1\/3 · VOIX 6\/6/);
+    assert.deepEqual(engine.getCombatSummary().signedDelegations, ['nym']);
+    assert.equal(engine.getObjectiveFocusCells('hero').length, 4);
+    assert.equal(engine.getObjectiveFocusCells('enemy').length, 5);
+    sign('Auralith');
+    assert.equal(engine.gameOver, false);
+    assert.match(engine.getObjectiveText('en'), /Peoples 2\/3 · Votes 6\/6/);
+    assert.equal(engine.getCombatSummary().objectivePct, 89);
+    sign('Draxid');
+    assert.deepEqual(engine.getCombatSummary().signedDelegations, ['nym', 'auralith', 'draxid']);
+    assert.equal(engine.getCombatSummary().objectivePct, 100);
+    assertVictoryOnce(engine, outcomes);
+  } finally { engine.dispose(); }
+});
+
+test('60160 auto-battle reaches unsigned seats, then holds a seat until six votes even with no foes left', () => {
+  const { engine, outcomes } = playField(assembly, 'seyra_tal', { disableHazards: true });
+  try {
+    assert.equal(engine.assemblyQuorum.signed.size, 0);
+    engine.enemies[0].currentHp = 0;
+    engine.update();
+    assert.equal(engine.gameOver, false);
+    engine.autoBattle = true;
+    engine.runHeroAI();
+    let sawEarlyQuorum = false;
+    for (let tick = 0; tick < 6000 && !engine.gameOver; tick++) {
+      engine.update();
+      if (engine.assemblyQuorum.signed.size === 3 && engine.objectiveProgress < 6) {
+        assert.equal(engine.gameOver, false);
+        sawEarlyQuorum = true;
+      }
+    }
+    assert.equal(sawEarlyQuorum, true);
+    const summary = engine.getCombatSummary();
+    assert.equal(summary.signedDelegations.length, 3);
+    assert.equal(summary.objectiveProgress, 6);
+    assert.equal(summary.objectivePct, 100);
+    assertVictoryOnce(engine, outcomes);
+  } finally { engine.dispose(); }
+});
+
+for (const ids of [['seyra_tal'], ['seyra_tal', 'korr_venn', 'ixo_9']]) {
+  test('60160 campaign AI wins the vote against Sevrix and the native guard with ' + ids.length + ' delegate(s)', async t => {
+    const { resolveStageEnemyData } = await import('../src/game/stageEnemyResolver.js');
+    const stage = campaignStage(assembly);
+    const heroes = ids.map(id => HEROES_DB.find(hero => hero.id === id));
+    const enemies = resolveStageEnemyData({ stage, ...ENEMIES_DB[stage.universe] });
+    const outcomes = [];
+    // Use midpoint damage variance, without enabling Custom or removing foes.
+    t.mock.method(Math, 'random', () => .5);
+    const engine = new EngineTactics(1040, 560, heroes, enemies, { add: noop }, noop,
+      result => outcomes.push(result), stage);
+    try {
+      assert.deepEqual(engine.enemies.filter(unit => unit.isBoss).map(unit => unit.name), [stage.bossName]);
+      assert.equal(engine.enemies.filter(unit => !unit.isBoss).length, 3);
+      assert.ok(enemies.worldBoss, 'the shared enemy pool remains available to the later chapters');
+      engine.autoBattle = true;
+      engine.runHeroAI();
+      for (let tick = 0; tick < 9000 && !engine.gameOver; tick++) engine.update();
+      const result = engine.getCombatSummary();
+      assert.equal(result.objectiveProgress, 6);
+      assert.ok(result.signedDelegations.length >= result.requiredDelegations);
+      assert.equal(result.objectivePct, 100);
+      assert.equal(result.reinforcementsCalled, 0);
+      assertVictoryOnce(engine, outcomes);
+      t.diagnostic(engine.turnsElapsed + ' turns · ' + result.signedDelegations.join(', '));
+    } finally { engine.dispose(); }
+  });
+}

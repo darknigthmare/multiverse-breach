@@ -1,4 +1,5 @@
 import * as arena from '../src/game/extinctionArena.js';
+import * as resonance from '../src/game/extinctionResonance.js';
 import * as roles from '../src/game/extinctionRoles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -300,7 +301,7 @@ const fpsDeclarations = fpsNode.body.body.flatMap(node => node.type === 'Variabl
 function callback(name, state, actor = hero(state.heroId), overrides = {}) {
   const initializer = fpsDeclarations.find(candidate => candidate.id?.name === name).init;
   const node = initializer.type === 'CallExpression' && initializer.callee?.name === 'useCallback' ? initializer.arguments[0] : initializer;
-  const environment = { ...protocols, ...arena, ...directives, ...relays, ...field, ...equipment, ...aiming, ...roles,
+  const environment = { ...protocols, ...arena, ...resonance, ...directives, ...relays, ...field, ...equipment, ...aiming, ...roles,
     document: { hidden: false },
     rememberExtinctionPersonalKit, restoreExtinctionPersonalKit,
     stateRef: { current: state }, sessionPausedRef: { current: false }, intelRef: { current: false },
@@ -314,7 +315,7 @@ function callback(name, state, actor = hero(state.heroId), overrides = {}) {
 }
 const loopStart = hubSource.indexOf('for (let step = 0; step < simulationSteps', fpsNode.start);
 const fixedLoop = hubSource.slice(loopStart, hubSource.indexOf('      ctx.save();', loopStart));
-const simulationHelpers = { ...protocols, ...arena, ...directives, ...relays, ...field, ...roles };
+const simulationHelpers = { ...protocols, ...arena, ...resonance, ...directives, ...relays, ...field, ...roles };
 const fixedStep = new Function(...Object.keys(simulationHelpers), `return (state, selectedHero, simulationSteps) => {
   if (state.paused) return;
   const runMode = state.runMode || 'extraction', lang = 'fr';

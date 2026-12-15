@@ -13,7 +13,7 @@ before(async () => {
 afterEach(() => engines.splice(0).forEach(engine => engine.dispose()));
 after(async () => vite?.close());
 
-const worlds = ['Nexus de Convergence', 'The Aether Crown', 'The Crownless Sea', 'Kemet: The Devoured Sun'];
+const worlds = ['Nexus de Convergence', 'The Aether Crown', 'The Crownless Sea', 'Kemet: The Devoured Sun', 'Ilyr Concordat', 'Aevum Fracture'];
 const tick = (engine, steps = 1) => {
   for (let i = 0; i < steps; i++) engine.update(1 / 60);
 };
@@ -69,7 +69,9 @@ test('all floors have symmetric, disjoint launch strips and an ordinary approach
       strips++;
     }
   }
-  assert.equal(choices.size, 4);
+  assert.equal(choices.size, 6);
+  assert.equal(choices.get('nexus-relay'), 1);
+  assert.equal(choices.get('ilyr-resonance'), 1);
   t.diagnostic(roster.size + ' universes, ' + strips + ' strips: ' + JSON.stringify(Object.fromEntries(choices)));
 });
 

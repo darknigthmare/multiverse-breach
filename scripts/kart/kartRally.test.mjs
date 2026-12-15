@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EngineRace, RACE_TRACKS } from '../../src/game/engineRace.js';
-import { crossRallyFork } from '../../src/game/kart/kartRally.js';
+import { getKartUniverseTrackId } from '../../src/game/kart/kartTracks.js';
+import { crossRallyFork, RALLY_TERRAIN, rallyJumpSide, rallyBriefing, rallyDirections } from '../../src/game/kart/kartRally.js';
 import { routeLabels } from '../../src/game/kart/kartRoute.js';
 
 function race(id = 'nexus_archive_loop', options = {}) {
@@ -83,4 +84,72 @@ test('a gate requires a forward physical crossing on its segment and closes afte
   const cue = { type: 'rally', fork: b, seen: e.rally.seen };
   assert.deepEqual(routeLabels(cue, 'fr').map(l => l.text), ['APPUI ✓', 'SAUT']);
   assert.deepEqual(routeLabels(cue, 'en').map(l => l.text), ['GRIP ✓', 'JUMP']);
+});
+
+test('all four opening lines are playable on every original route and both languages match the real fork', () => {
+  const originals = Object.values(RACE_TRACKS).filter(t => t.rallyProfile);
+  assert.equal(originals.length, 20);
+  for (const track of originals) {
+    const times = [];
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      const engine = race(track.id);
+      for (const fork of engine.rally.forks) {
+        const i = fork.index;
+        const jump = fork.lanes.find(p => p.jump);
+        assert.equal(fork.roadAnchor, track.rallyProfile[i].segment, track.id);
+        assert.equal(jump.side, rallyJumpSide(track, i));
+        const index = jump.side < 0 ? 0 : 1;
+        for (const lang of ['fr', 'en']) {
+          const labels = routeLabels({ type: 'rally', fork, seen: engine.rally.seen }, lang);
+          assert.ok(RALLY_TERRAIN[fork.surface][lang]);
+          assert.equal(labels[index].text, lang === 'fr' ? 'SAUT' : 'JUMP');
+          const left = rallyDirections(track, i, lang).split(',')[0];
+          assert.equal(/^(Saut|Jump)/.test(left), index === 0);
+        }
+      }
+      const result = drive(engine, (lap, cue) => (cue.fork.index ? b : a) * (lap % 2 ? -1 : 1));
+      assert.equal(result.rally.count, 4, track.id);
+      assert.equal(result.rally.missed, 0, track.id);
+      times.push(result.time);
+      engine.dispose();
+    }
+    assert.ok(Math.max(...times) - Math.min(...times) < 1.5, track.id);
+  }
+});
+
+test('Ilyr grants quorum only on the third distinct lane and replay starts from zero', () => {
+  const engine = race(getKartUniverseTrackId('Ilyr Concordat'));
+  const messages = [];
+  engine.showMessage = text => messages.push(text);
+  const result = drive(engine, lap => lap === 2 ? 1 : -1);
+  assert.equal(result.rally.count, 4);
+  assert.equal(messages.filter(text => text.includes('Quorum')).length, 1);
+  assert.match(messages.find(text => text.includes('Quorum')), /3\/4/);
+  assert.match(rallyBriefing(engine.track, 'fr'), /troisième voie/);
+  assert.match(rallyBriefing(engine.track, 'en'), /third distinct/);
+  engine.reset();
+  assert.equal(engine.rally.count, 0);
+  assert.equal(engine.player.gripTime, 0);
+  assert.equal(engine.player.boost, 0);
+  engine.dispose();
+});
+
+test('Infernum charges speed once at the toll and a missed gate can be recovered on later laps', () => {
+  const e = race(getKartUniverseTrackId('Infernum: Nine Pits'));
+  const toll = e.rally.forks[1];
+  assert.deepEqual(e.rally.forks.map(f => f.surface), ['ash', 'toll']);
+  assert.match(rallyBriefing(e.track, 'fr'), /60 %/);
+  assert.match(rallyBriefing(e.track, 'en'), /60%/);
+  const dx = Math.cos(toll.angle), dy = Math.sin(toll.angle);
+  Object.assign(e.player, { x: toll.x + dx, y: toll.y + dy, routeSegment: toll.roadAnchor, speed: 200, boost: 0.7 });
+  for (let n = 0; n < 2; n++) crossRallyFork(e, toll.x - dx, toll.y - dy, { turn: 0 });
+  assert.equal(e.player.speed, 80);
+  assert.equal(e.player.boost, 0);
+  assert.equal(e.rally.missed, 1);
+  e.reset();
+  const result = drive(e, (lap, cue) => !lap && cue.fork.index ? 0 : lap === 1 ? 1 : -1);
+  assert.equal(result.rally.missed, 1);
+  assert.equal(result.rally.count, 4);
+  assert.ok(!result.rewards && !result.trial);
+  e.dispose();
 });

@@ -25,6 +25,7 @@
 .hub-workspace .catalog-refinements[open] .catalog-filters { padding: 8px 0; }
 .hub-screen .hub-resource-strip { flex-wrap: wrap !important; overflow: visible; }
 .hub-screen .hub-resource { white-space: normal; }
+.hub-resource-short { display: none; }
 .hub-archive-body { padding: 20px !important; }
 .hub-archive-body :is(p, li) { font-size: calc(14px * var(--game-text-scale, 1)) !important; line-height: 1.65 !important; }
 .hub-archive-body :is(strong, b) { font-size: calc(15px * var(--game-text-scale, 1)) !important; line-height: 1.5; }
@@ -61,9 +62,10 @@
   .hub-archive-body { padding: 14px !important; }
   .hub-screen .hub-navigation-primary { display: flex; flex-wrap: wrap; gap: 4px; overflow: visible; }
   .hub-screen .hub-navigation-primary > button { flex: 1 1 100px; min-width: 100px; min-height: 44px; padding: 7px 4px; font-size: calc(10px * var(--game-text-scale, 1)); letter-spacing: 0; white-space: normal; overflow-wrap: normal; }
-  .hub-screen .hub-resource-strip { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); width: 100%; gap: 5px !important; margin-left: 0; }
-  .hub-screen .hub-resource-strip .hub-resource { min-width: 0; padding: 7px !important; font-size: calc(11px * var(--game-text-scale, 1)) !important; }
-  .hub-screen .hub-resource-strip .hub-resource strong { font-size: calc(17px * var(--game-text-scale, 1)) !important; }
+  .hub-screen .hub-resource-strip { display: grid !important; grid-template-columns: repeat(3, minmax(max-content, 1fr)); width: 100%; gap: 5px !important; margin-left: 0; overflow-x: auto; }
+  .hub-screen .hub-resource-strip .hub-resource { display: grid; padding: 0 !important; font-size: calc(11px * var(--game-text-scale, 1)) !important; line-height: 1.15; }
+  .hub-resource-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hub-resource-short { display: block; }
 }
 
 .hub-workspace .hub-media-filter .btn-retro { min-height: 44px; }

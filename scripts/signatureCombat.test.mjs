@@ -181,3 +181,25 @@ test('unprofiled legacy supers are not reported as source-profiled', () => {
 test('repeated updates after disposal cannot advance a melee fight', () => {
   const e=make('liquid_snake','Smash');e.dispose();const before=e.enemies[0].currentHp;ticks(e,200);assert.equal(e.enemies[0].currentHp,before);
 });
+
+test('the selected contact spends once, keeps its reviewed damage and cannot strike again during recovery', () => {
+  const e = make('liquid_snake', 'Smash');
+  const [actor] = e.heroes, [target] = e.enemies;
+  Object.assign(actor, { x: 200, y: 250, facing: 1 });
+  Object.assign(target, { x: 271, y: 250 });
+  assert.equal(e.signatureDirector.superReadiness(actor).reason, 'no-target');
+  assert.equal(e.triggerAbility(actor, 'special'), false);
+  assert.equal(actor.specialCharge, 100);
+  target.x = 270;
+  const contacts = [], applyDamage = e.applyDamage;
+  e.applyDamage = (...args) => { contacts.push(args); return applyDamage(...args); };
+  assert.equal(e.triggerAbility(actor, 'special'), true);
+  ticks(e, 42);
+  assert.equal(contacts.length, 1);
+  assert.equal(contacts[0][1], target);
+  assert.equal(actor.action.superProfile.multiplier, 4.7);
+  assert.equal(actor.action.impactResolved, true);
+  ticks(e, 75);
+  assert.equal(contacts.length, 1);
+  assert.equal(e.signatureDirector.busy, false);
+});

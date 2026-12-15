@@ -227,3 +227,22 @@ test('starting a new race restores boxes, pickups and hazards without mutating t
   assert.equal(second.track.hazards.length, track.hazards.length);
   assert.equal(track.itemBoxes[0].respawn, 0);
 });
+
+test('the twenty original worlds and Nexus have independent authored roads and landmarks', () => {
+  const routes = new Set();
+  const silhouettes = new Set();
+  for (const universe of ['Nexus de Convergence', ...originalManifest.universes.map(world => world.universe)]) {
+    const track = getKartUniverseTracks()[getKartUniverseTrackId(universe)];
+    assert.ok(Object.hasOwn(KART_CURATED_TRACK_DESIGNS, universe));
+    assert.ok(track.tags.includes('authored-layout'));
+    assert.equal(track.fidelityStatus, 'original-unverified');
+    assert.equal(track.fidelityReviewed, false);
+    routes.add(JSON.stringify(track.waypoints));
+    const landmarks = track.environment.landmarks.filter(l => !l.decorative);
+    assert.ok(landmarks.length >= 3);
+    assert.ok(landmarks.every(l => l.label && !l.label.includes('à détailler')));
+    silhouettes.add(landmarks.map(l => l.kind).join('/'));
+  }
+  assert.equal(routes.size, 21);
+  assert.equal(silhouettes.size, 21);
+});

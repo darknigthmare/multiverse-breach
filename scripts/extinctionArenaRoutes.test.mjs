@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_TICKS, advanceExtinctionPlayer, crossExtinctionPassage,
+import worlds from '../src/game/originalUniversesManifest.json' with { type: 'json' };
+import { createExtinctionResonance, getExtinctionCircle, tickExtinctionTerrain } from '../src/game/extinctionResonance.js';
+import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_TICKS, advanceExtinctionPlayer, advanceExtinctionPursuit, crossExtinctionPassage,
   getExtinctionArena, getExtinctionPassage, getExtinctionSwitch, getExtinctionTravel, getExtinctionWalkingRoute,
   hasExtinctionSight, hasExtinctionWalkPath, openExtinctionShutter, placeExtinctionEntity } from '../src/game/extinctionArena.js';
 import { createExtinctionFieldDirective, getExtinctionDirectiveMarkers, getExtinctionFieldDirectiveStatus, getExtinctionHuntLock,
@@ -24,6 +26,116 @@ test('Four mode-specific layouts retain the original extraction fallback', () =>
   assert.equal(getExtinctionArena('unknown'), EXTINCTION_ARENA);
   assert.equal(new Set(modes.map(mode => JSON.stringify(getExtinctionArena(mode).obstacles))).size, 4);
   assert.equal(new Set(modes.map(mode => getExtinctionArena(mode).accent)).size, 4);
+});
+
+const worldKeys = ['Nexus de Convergence', ...worlds.universes.map(world => world.universe)];
+test('Resonance is optional, never substitutes another world and never replaces doors', () => {
+  assert.equal(worldKeys.length, 21);
+  for (const mode of modes) {
+    assert.equal(createExtinctionResonance(getExtinctionArena(mode), 'unknown'), null);
+    assert.equal(createExtinctionResonance(getExtinctionArena(mode, 'switches'), worldKeys[0]), null);
+    assert.equal(getExtinctionCircle(run(mode)), null);
+  }
+});
+
+for (const mode of modes) test(mode + ' · each original world keeps walkable objectives, both gates and the full air circuit', () => {
+  const base = getExtinctionArena(mode);
+  const before = structuredClone(base);
+  const layouts = new Set();
+  for (const universe of worldKeys) {
+    const arena = createExtinctionResonance(base, universe);
+    const state = { ...run(mode), arena };
+    assert.equal(arena.universe, universe);
+    assert.ok(arena.name.fr && arena.name.en);
+    assert.deepEqual(arena.gates, base.gates);
+    assert.deepEqual(arena.boostPads, base.boostPads);
+    layouts.add(JSON.stringify(arena.obstacles.map(({ x, y, w, h }) => [x, y, w, h])));
+    const directive = createExtinctionFieldDirective(state, { mode, enabled: true });
+    const goals = mode === 'extraction' ? [
+      { wx: -6, wy: .5 }, { wx: -1.7, wy: 6.55 }, { wx: 1.7, wy: 7.9 }, { wx: -1.7, wy: 9.25 }
+    ] : directive.markers;
+    const floor = reachableFloor(state);
+    for (const goal of [...arena.gates, ...arena.circles, ...goals, { wx: 0, wy: 27 }]) {
+      assert.deepEqual(placeExtinctionEntity(goal, arena), goal, universe);
+      assert.ok(floor.some(([px, py]) => Math.hypot(px - goal.wx, py - goal.wy) < .4
+        && hasExtinctionWalkPath({ ...state, px, py }, goal.wx, goal.wy)), universe);
+      const route = getExtinctionWalkingRoute(state, goal);
+      assert.deepEqual(route.at(-1), goal, universe);
+      checkWalk(state, route);
+    }
+    for (const circle of arena.circles) {
+      assert.ok(circle.label.fr && circle.label.en);
+      // The visibly marked surface must be fully traversable.
+      for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 8;
+        assert.ok(hasExtinctionWalkPath({ ...state, px: circle.wx, py: circle.wy },
+          circle.wx + Math.cos(a) * circle.radius, circle.wy + Math.sin(a) * circle.radius), universe);
+      }
+    }
+    for (const obstacle of arena.obstacles.slice(base.obstacles.length)) {
+      const px = obstacle.x + obstacle.w / 2, py = obstacle.y - .45;
+      const travel = getExtinctionTravel({ ...state, px, py }, 0, 3);
+      assert.ok(travel.hitY && travel.y < obstacle.y, universe);
+      assert.equal(hasExtinctionSight({ ...state, px, py }, { wx: px, wy: py + 3 }), false);
+      const target = { ...state, px, py };
+      let pursuer = { wx: px, wy: obstacle.y + obstacle.h + .45 };
+      for (let tick = 0; tick < 160; tick++) {
+        pursuer = advanceExtinctionPursuit(target, pursuer, .055, 0);
+        assert.ok(pursuer.wx < obstacle.x || pursuer.wx > obstacle.x + obstacle.w
+          || pursuer.wy < obstacle.y || pursuer.wy > obstacle.y + obstacle.h, universe);
+      }
+      assert.ok(Math.hypot(pursuer.wx - px, pursuer.wy - py) < .05, universe);
+    }
+    for (const pad of arena.boostPads) {
+      Object.assign(state, { px: pad.x + pad.w / 2, py: pad.y - .55, vx: 0, vy: 0 });
+      for (let i = 0; i < 42; i++) {
+        state.vy = state.vy * .78 + .0508;
+        advanceExtinctionPlayer(state);
+      }
+      assert.equal(state.jumpHeight, 0, universe);
+    }
+    assert.equal(state.armor, 37, universe);
+    Object.assign(state, { px: arena.gates[0].wx, py: arena.gates[0].wy });
+    assert.ok(crossExtinctionPassage(state));
+    state.t += EXTINCTION_PASSAGE_TICKS;
+    assert.ok(crossExtinctionPassage(state));
+    assert.equal(state.px, arena.gates[0].wx);
+  }
+  assert.equal(layouts.size, worldKeys.length);
+  assert.deepEqual(base, before);
+});
+
+test('Nym’s two voices affect the role timer and rift damage independently, only while grounded', () => {
+  const state = run('extraction');
+  state.arena = createExtinctionResonance(state.arena, 'Ilyr Concordat');
+  const enter = circle => Object.assign(state, { px: circle.wx, py: circle.wy });
+  const [choir, voice] = state.arena.circles;
+  assert.equal(choir.call.fr, 'Chœur Nym');
+  assert.equal(voice.call.en, 'Late voice');
+  enter(choir);
+  state.skillCooldown = 3;
+  state.paused = true;
+  tickExtinctionTerrain(state);
+  assert.equal(state.skillCooldown, 3);
+  state.paused = false;
+  assert.equal(tickExtinctionTerrain(state).riftDamage, 22);
+  assert.equal(state.skillCooldown, 1);
+  state.t++;
+  tickExtinctionTerrain(state);
+  assert.equal(state.skillCooldown, 0);
+  assert.equal(state.roleReadyAt, state.t);
+  enter(voice);
+  state.skillCooldown = 5;
+  assert.equal(tickExtinctionTerrain(state).riftDamage, 11);
+  assert.equal(state.skillCooldown, 4);
+  state.jumpVelocity = .115;
+  assert.equal(tickExtinctionTerrain(state).riftDamage, 22);
+  state.jumpVelocity = 0;
+  state.arena = createExtinctionResonance(EXTINCTION_ARENA, 'Nexus de Convergence');
+  enter(state.arena.circles[0]);
+  assert.equal(tickExtinctionTerrain(state).speed, 1.25);
+  state.py = 0;
+  assert.equal(tickExtinctionTerrain(state).speed, 1);
 });
 
 test('A passage reports hazards at the destination and leaves the decision to the player', () => {

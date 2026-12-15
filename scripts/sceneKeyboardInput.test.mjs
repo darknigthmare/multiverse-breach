@@ -6,6 +6,7 @@ import { createSceneInputs, emptySceneAim } from '../src/game/sceneInputs.js';
 import { advanceMosaicPlayer } from '../src/game/mosaicCityRuntime.js';
 import { tickExtinctionRelayOperation } from '../src/game/extinctionRelayOperation.js';
 import { tickExtinctionFieldDirective } from '../src/game/extinctionFieldDirectives.js';
+import { tickExtinctionTerrain } from '../src/game/extinctionResonance.js';
 
 const source = readFileSync(new URL('../src/components/HubScreen.jsx', import.meta.url), 'utf8');
 const cityStart = source.indexOf('function MosaicCityHub(');
@@ -61,7 +62,8 @@ function fixture(mode) {
     + `return { down: onKeyDown, up: onKeyUp, clear: ${city ? 'clearInput' : 'clearMovement'}, visibility: onVisibilityChange, touch: ${city ? 'setVirtualKey' : 'setVirtualMove'} };`);
   const step = city
     ? () => advanceMosaicPlayer(state, { worldW: 1920, worldH: 1180 }, 1000 / 60)
-    : () => new Function('advanceExtinctionPlayer', 'state', 'selectedHero', 'tickExtinctionRelayOperation', 'tickExtinctionFieldDirective', fpsMovement)(advanceExtinctionPlayer, state, { stats: { spd: 6 }, category: 'marine' }, tickExtinctionRelayOperation, tickExtinctionFieldDirective);
+    : () => new Function('advanceExtinctionPlayer', 'state', 'selectedHero', 'tickExtinctionRelayOperation', 'tickExtinctionFieldDirective', 'terrain', fpsMovement)(
+      advanceExtinctionPlayer, state, { stats: { spd: 6 }, category: 'marine' }, tickExtinctionRelayOperation, tickExtinctionFieldDirective, tickExtinctionTerrain(state));
   return {
     ...routes, state, env, calls, step,
     keys: () => city ? state.keys : state.moveKeys,

@@ -1,3 +1,4 @@
+import { combatEventPreview } from '../game/combatEventPreview.js';
 import { createLegacyStageCatalog } from '../game/legacyStageCatalog.js';
 import { recordCustomBattleResult } from '../game/customBattleHistory.js';
 import { createUniverseModifiers } from '../game/universeModifiers.js';
@@ -25,6 +26,8 @@ import { getMosaicStoryDestinations, getDistrictStories, canOpenCityEntry, getMo
   startMirelleJourney, advanceMirelleJourney, getMirelleJourney, getMirelleJourneyZones } from '../game/mosaicCityJourneys.js';
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
+import { getRouteGuidance } from '../game/missionRouteGuidance.js';
+import MissionIndex, { MissionRouteHelp } from './MissionIndex.jsx';
 import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
@@ -46,6 +49,7 @@ import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, getEx
 import { EXTINCTION_CONTACT_PERIOD, getExtinctionRole, getExtinctionRoleReadout, getExtinctionMissionMeter, describeExtinctionRole, getExtinctionContactCue, extinctionContactPressure, absorbExtinctionContact, tickExtinctionRole, activateExtinctionRole, drawExtinctionContactRing } from '../game/extinctionRoles.js';
 import { ExtinctionRoleButton, ExtinctionMissionMeter, ExtinctionContactReadout, ExtinctionMarkButton } from './ExtinctionRoleHud.jsx';
 import ExtinctionArenaPlan from './ExtinctionArenaPlan.jsx';
+import { createExtinctionResonance, getExtinctionCircle, tickExtinctionTerrain } from '../game/extinctionResonance.js';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
 import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, getExtinctionHuntLock, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
@@ -54,6 +58,7 @@ import { beginMosaicResidentDialogue, getMosaicResidentDialogue, getMosaicReconn
 import { getUniverseHubPlace } from '../game/mosaicUniversePlaces.js';
 import { getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
 import CharacterWardrobe from './CharacterWardrobe.jsx';
+import PaletteWardrobe from './PaletteWardrobe.jsx';
 import { applyActorAppearance } from '../game/wardrobe.js';
 import React, { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HEROES_DB as BASE_HEROES_DB, EQUIP_ITEMS_DB, EVENT_ITEMS_DB, SYNERGIES_DB } from '../game/heroes';
@@ -115,6 +120,7 @@ const CustomBattleMode = lazy(() => import('./CustomBattleMode'));
 import RegulationImagePreview from './RegulationImagePreview';
 import UniverseArchiveReader from './UniverseArchiveReader.jsx';
 import { getOcCampaignResumeTarget, getOcCampaignUiProgress } from '../game/ocCampaignUiProgress';
+import { getCityEndingEchoes } from '../game/ocCampaignEchoes.js';
 import { OC_DLC_UNIVERSE_KEYS } from '../game/ocDlcPacks';
 import { buildArchiveThreatCatalog, canInspectUniverseArchive, normalizeArchiveLivingWorld } from '../game/universeArchiveView';
 import GameHudThemeLayer from './GameHudThemeLayer';
@@ -1796,8 +1802,25 @@ function FactionArcBrowser({ lang, arcProgress, onClaimArcReward }) {
   );
 }
 
+export function CityEndingJournal({ echoes, lang }) {
+  const [current, ...previous] = echoes;
+  if (!current) return null;
+  return <section className="mosaic-terminal-intro" data-city-ending={current.id}
+    style={{ padding: '1rem', marginBottom: '1rem', borderLeft: '3px solid ' + current.color, background: '#0d202b' }}>
+    <h3>{current.heading}</h3>
+    <p>{current.text}</p>
+    {previous.map(echo => (
+      <details className="mosaic-other-districts" key={echo.id} data-city-ending-history={echo.id}>
+        <summary>{lang === 'fr' ? 'Écho antérieur' : 'Earlier echo'} · {echo.heading}</summary>
+        <p>{echo.text}</p>
+      </details>
+    ))}
+  </section>;
+}
+
 function MosaicCityHub({
   lang,
+  campaignProgress,
   initialObjective,
   heroes,
   unlockedHeroes,
@@ -2394,7 +2417,8 @@ function MosaicCityHub({
   const leadHero = selectedHero || nearHero || ownedHeroes[0];
   const playerName = playerProfile?.pseudo || playerProfile?.name || playerProfile?.username || (lang === 'fr' ? 'Ancre Joueur' : 'Player Anchor');
   const currentZoneData = zones.find(zone => zone.id === currentZone) || district;
-  const cityLocationHeading = lang === 'fr' ? 'CITÉ-MOSAÏQUE' : 'MOSAIC CITY';
+  const cityEchoes = getCityEndingEchoes(campaignProgress, lang);
+  const cityLocationHeading = cityEchoes[0]?.heading || (lang === 'fr' ? 'CITÉ-MOSAÏQUE' : 'MOSAIC CITY');
   const cityLocationZoneLabel = currentZoneData.label === district.label ? '' : currentZoneData.label;
   const sceneHudRef = useSceneViewport(canvasRef, 540, true, cityLocationRef,
     JSON.stringify([cityLocationHeading, district.label, cityLocationZoneLabel]));
@@ -3529,7 +3553,7 @@ function MosaicCityHub({
       <span className="gameplay-live-status" id="mosaic-city-controls-help">{lang === 'fr' ? 'ZQSD / WASD ou flèches : marcher. E : interagir. M ouvre le plan. Terminal : destinations, journal et aide.' : 'WASD or arrows: walk. E: interact. M opens the map. Terminal: destinations, journal and help.'}</span>
       <div className="mosaic-world-hud">
         <div className="mosaic-world-column">
-          <div ref={cityLocationRef} className="mosaic-location">
+          <div ref={cityLocationRef} className="mosaic-location" style={{ borderLeftColor: cityEchoes[0]?.color }}>
             <span>{cityLocationHeading}</span><strong>{district.label}</strong>
             {cityLocationZoneLabel && <small>{cityLocationZoneLabel}</small>}
             <MosaicCompass ref={compassRef} atlas={atlas} lang={lang} onOpen={() => {
@@ -3568,6 +3592,7 @@ function MosaicCityHub({
         }} panels={{
           journal: <div ref={expeditionJournalRef} className="mosaic-expedition-entry" tabIndex={-1}
             role="region" aria-label={lang === 'fr' ? 'Carnet d’expédition' : 'Expedition journal'}>
+            <CityEndingJournal echoes={cityEchoes} lang={lang} />
             {cityMenuOpen && terminalSection === 'journal' && <MosaicLanternJournal book={lanternBook} roster={residentCatalog}
               initialResidentId={journalLanternId}
               lang={lang} district={district} districts={districts} atBench={Boolean(benchId && benchId === lantern?.targetId)}
@@ -3807,7 +3832,6 @@ function ExtinctionRoyale({
   const [runMode, setRunMode] = useState(() => EXTINCTION_VARIANTS.includes(initialVariant)
     && !wonVariants.includes(initialVariant) ? initialVariant : 'extraction');
   const [layout, setLayout] = useState('classic');
-  const arena = getExtinctionArena(runMode, layout);
   const [relayEnabled, setRelayEnabled] = useState(false);
   const [directiveEnabled, setDirectiveEnabled] = useState(false);
   const fieldAccess = getNexusFieldAccess(reconnaissanceProgress, playableHeroes);
@@ -3841,6 +3865,9 @@ function ExtinctionRoyale({
     rewards: null
   });
   const selectedHero = playableHeroes.find(hero => hero.id === selectedHeroId) || playableHeroes[0] || null;
+  const resonance = useMemo(() => createExtinctionResonance(getExtinctionArena(runMode), selectedHero?.universe),
+    [runMode, selectedHero?.universe]);
+  const arena = layout === 'resonance' && resonance ? resonance : getExtinctionArena(runMode, layout);
   const fpsViewLayoutRef = useExtinctionViewLayout(canvasRef, sceneHudRef, runSnapshot.phase === 'running' || runSnapshot.phase === 'ended');
   const fighterProfile = useMemo(() => getExtinctionFighterProfile(selectedHero), [selectedHero]);
   const viewmodel = fighterProfile.view;
@@ -3961,6 +3988,7 @@ function ExtinctionRoyale({
       reserveAmmo: state.reserveAmmo || 0,
       kills: state.kills || 0,
       clearedPads: state.clearedPads?.length || 0,
+      circle: getExtinctionCircle(state),
       dodgedRifts: state.dodgedRifts || 0,
       crossings: state.crossings || 0,
       passage: nearbyLoot ? null : getExtinctionPassage(state, getExtinctionMargin(state)),
@@ -4365,7 +4393,7 @@ function ExtinctionRoyale({
         state.dash = Math.max(0, state.dash - 1);
         state.scan = Math.max(0, state.scan - 1);
         state.turret = Math.max(0, state.turret - 1);
-        state.skillCooldown = Math.max(0, (state.skillCooldown || 0) - 1);
+        const terrain = tickExtinctionTerrain(state);
         tickExtinctionRole(state);
         state.hitMarkerTimer = Math.max(0, (state.hitMarkerTimer || 0) - 1);
         state.screenShake = Math.max(0, (state.screenShake || 0) - 0.55);
@@ -4415,7 +4443,7 @@ function ExtinctionRoyale({
                 state.dodgedRifts = (state.dodgedRifts || 0) + 1;
                 state.statusText = lang === 'fr' ? 'Faille esquivée en plein saut' : 'Rift dodged in midair';
               } else if (dist < zone.r) {
-                state.hp = Math.max(0, state.hp - 22);
+                state.hp = Math.max(0, state.hp - terrain.riftDamage);
                 sound.playSfx('hit');
                 state.screenShake = 12;
               }
@@ -4431,7 +4459,7 @@ function ExtinctionRoyale({
         const strafeInput = (keys.strafeRight ? 1 : 0) - (keys.strafeLeft ? 1 : 0);
         const speedStat = Math.max(4, Math.min(12, selectedHero.stats?.spd || 6));
         const moveSpeed = (0.034 + speedStat * 0.0028 + (selectedHero.category === 'slayer' ? 0.006 : 0))
-          * (state.sprintUntil >= state.t ? 1.35 : 1);
+          * (state.sprintUntil >= state.t ? 1.35 : 1) * terrain.speed;
         state.turnVel = state.turnVel * 0.72 + turnInput * 0.035;
         state.angle += state.turnVel;
         const sin = Math.sin(state.angle);
@@ -4521,7 +4549,10 @@ function ExtinctionRoyale({
         const huntCue = getExtinctionHuntLock(state)?.cue || null;
         const huntChanged = huntCue !== (state.huntCue || null);
         if (huntChanged) state.huntCue = huntCue;
-        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged
+        const circle = getExtinctionCircle(state);
+        const circleChanged = circle !== (state.circle || null);
+        if (circleChanged) state.circle = circle;
+        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged || circleChanged
           || state.roleReadyAt === state.t || state.t % EXTINCTION_CONTACT_PERIOD === 0) {
           setRunSnapshot(buildRunSnapshot(state));
         }
@@ -5129,10 +5160,15 @@ function ExtinctionRoyale({
           {!runActive && !runEnded && <>
             <div className="extinction-layout" role="group" aria-label={lang === 'fr' ? 'Choix du terrain' : 'Arena selection'}>
               {['classic', 'switches'].map(id => <button type="button" key={id} data-fps-layout={id}
-                aria-pressed={layout === id} onClick={() => setLayout(id)}>
+                aria-pressed={(arena.layout || 'classic') === id} onClick={() => setLayout(id)}>
                 <small>{id === 'classic' ? (lang === 'fr' ? 'Classique' : 'Classic') : (lang === 'fr' ? 'Portes mobiles' : 'Moving doors')}</small>
                 <strong>{getExtinctionArena(runMode, id).name[lang]}</strong>
               </button>)}
+              {resonance && <button type="button" data-fps-layout="resonance"
+                aria-pressed={arena.layout === 'resonance'} onClick={() => setLayout('resonance')}>
+                <small>{lang === 'fr' ? 'Résonance' : 'Resonance'} · {resonance.universe}</small>
+                <strong>{resonance.name[lang]}</strong>
+              </button>}
             </div>
             <ExtinctionArenaPlan arena={arena} lang={lang} />
           </>}
@@ -5188,7 +5224,11 @@ function ExtinctionRoyale({
         {runSnapshot.objectiveText && (
           <div className="extinction-objective-strip" data-fps-objective={runMode}>
             <button type="button" className="extinction-intel-button" onClick={() => setIntelOpen(true)} aria-haspopup="dialog" disabled={sessionPaused || runEnded}>{lang === 'fr' ? 'DIRECTIVE · COMMANDES' : 'DIRECTIVE · CONTROLS'}</button>
-            <span>{runSnapshot.objectiveText}</span>
+            <span>{runSnapshot.objectiveText}
+              {runActive && runSnapshot.circle && <b data-fps-circle={runSnapshot.circle.effect} style={{ color: arena.accent }}>
+                {' · '}{runSnapshot.circle.call && runSnapshot.circle.call[lang] + ' · '}{runSnapshot.circle.label[lang]}
+              </b>}
+            </span>
             {runSnapshot.statusText && <small>{runSnapshot.statusText}</small>}
             {runActive && runSnapshot.relay?.status !== 'disabled' && runSnapshot.relay && <div className="extinction-relay-status" data-relay-status={runSnapshot.relay.status}>
               <strong>{lang === 'fr' ? 'RELAIS' : 'RELAY'} · {Math.round(runSnapshot.relay.progress * 100)}%</strong>
@@ -5709,6 +5749,7 @@ export function RiftBriefingPanel({
   onLaunch,
   onClose,
   returnToLibrary = false,
+  focusRequest,
   getStageModifier,
   getStageArc,
   getLootRarity,
@@ -5730,10 +5771,11 @@ export function RiftBriefingPanel({
     setActiveSection('briefing');
   }, [stage?.id]);
   useLayoutEffect(() => {
-    if (!returnToLibrary) return;
+    if (stage?.id == null || (!returnToLibrary && focusRequest?.current !== stage.id)) return;
+    if (focusRequest) focusRequest.current = null;
     titleRef.current?.focus({ preventScroll: true });
     titleRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
-  }, [returnToLibrary, stage?.id]);
+  }, [returnToLibrary, stage?.id, focusRequest]);
 
   if (!stage) {
     return (
@@ -5834,7 +5876,7 @@ export function RiftBriefingPanel({
           <div className="portal-focus-kicker">
             {lang === 'fr' ? 'DOSSIER DE FAILLE' : 'RIFT DOSSIER'}
           </div>
-          <div className="rift-briefing-title" ref={titleRef} role="heading" aria-level={3} tabIndex={returnToLibrary ? -1 : undefined}>
+          <div className="rift-briefing-title" ref={titleRef} role="heading" aria-level={3} tabIndex={-1}>
             #{stage.id} {stage.displayName?.[lang] || stage.name}
           </div>
           <div className="rift-briefing-tags">
@@ -6141,6 +6183,7 @@ export default function HubScreen({
   const [missionScreen, setMissionScreen] = useState(initialNavigation.missionScreen); // 'index' | 'story' | 'ocDlc' | narrative arc screens
   const [missionWorkspaceView, setMissionWorkspaceView] = useState(initialNavigation.missionWorkspaceView);
   const missionEntryRequestRef = useRef(null);
+  const briefingFocusRequest = useRef(null);
   const previousMissionScreenRef = useRef(missionScreen);
   const [narrativeGroupView, setNarrativeGroupView] = useState(initialNavigation.narrativeGroupView);
   const [missionSeed, setMissionSeed] = useState(() => initialNavigation.missionSeed ?? Date.now());
@@ -8045,7 +8088,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     const clearRequirement = getStageRequiredClears(stage);
     const clearText = clearRequirement > 0
       ? (lang === 'fr'
-        ? `Progression Nexus: ${Math.min(completedStages.length, clearRequirement)}/${clearRequirement} breches stabilisees.`
+        ? `Progression du Nexus · ${Math.min(completedStages.length, clearRequirement)}/${clearRequirement} brèches stabilisées.`
         : `Nexus progress: ${Math.min(completedStages.length, clearRequirement)}/${clearRequirement} breaches stabilized.`)
       : null;
 
@@ -8055,7 +8098,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       const owned = hero ? unlockedHeroes.includes(hero.id) : false;
       const currentLevel = hero ? getHeroLevelValue(hero.id) : 0;
       const rosterText = lang === 'fr'
-        ? `Condition personnelle: ${hero?.name || stage.characterArc.heroId} ${owned ? 'possede' : 'manquant'}, niveau ${currentLevel}/${requiredLevel}.`
+        ? `${hero?.name || stage.characterArc.heroId} ${owned ? 'recruté' : 'à recruter'}, niveau ${currentLevel}/${requiredLevel}.`
         : `Personal condition: ${hero?.name || stage.characterArc.heroId} ${owned ? 'owned' : 'missing'}, level ${currentLevel}/${requiredLevel}.`;
       return [rosterText, clearText].filter(Boolean).join(' ');
     }
@@ -8064,10 +8107,10 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
       const roster = getUniverseArcRosterStatus(stage);
       const sourceNeed = Math.min(2, stage.sourceUniverses?.length || 1);
       const sourceText = lang === 'fr'
-        ? `Sources stabilisees: ${getFusionSourceClears(stage)}/${sourceNeed}.`
+        ? `Sources stabilisées · ${getFusionSourceClears(stage)}/${sourceNeed}.`
         : `Stabilized sources: ${getFusionSourceClears(stage)}/${sourceNeed}.`;
       const rosterText = lang === 'fr'
-        ? `Condition univers: ${roster.readyCount}/${roster.requiredCount} heros ${roster.universe} niveau ${ARC_UNLOCK_RULES.universeMinLevel}+ possedes.`
+        ? `${roster.universe} · ${roster.readyCount}/${roster.requiredCount} héros de niveau ${ARC_UNLOCK_RULES.universeMinLevel} ou plus.`
         : `Universe condition: ${roster.readyCount}/${roster.requiredCount} ${roster.universe} heroes level ${ARC_UNLOCK_RULES.universeMinLevel}+ owned.`;
       const bypassesProjectedArcPhase = isArcReplayProgressionBypassed(stage, {
         completedArcIds,
@@ -8077,7 +8120,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         && !completedStages.includes(stage.previousArcStageId)
         && !bypassesProjectedArcPhase
         ? (lang === 'fr'
-          ? `Phase precedente requise: mission #${stage.previousArcStageId}.`
+          ? `Termine la mission n° ${stage.previousArcStageId}.`
           : `Previous phase required: mission #${stage.previousArcStageId}.`)
         : null;
       return [previousPhaseText, rosterText, sourceText, clearText].filter(Boolean).join(' ');
@@ -8086,7 +8129,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     if (stage.trioArc) {
       const roster = getTrioArcRosterStatus(stage);
       const rosterText = lang === 'fr'
-        ? `Condition trio: ${roster.readyCount}/${roster.requiredCount} membres possedes niveau ${ARC_UNLOCK_RULES.trioMinLevel}+.`
+        ? `Trio · ${roster.readyCount}/${roster.requiredCount} membres de niveau ${ARC_UNLOCK_RULES.trioMinLevel} ou plus.`
         : `Trio condition: ${roster.readyCount}/${roster.requiredCount} members owned at level ${ARC_UNLOCK_RULES.trioMinLevel}+.`;
       return [rosterText, clearText].filter(Boolean).join(' ');
     }
@@ -9405,7 +9448,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     },
     story: {
       label: { fr: 'Campagne OC', en: 'OC campaign' },
-      desc: { fr: 'Campagne principale du Nexus: uniquement stages OC, chapitre actif et seuil du Sans-Auteur.', en: 'Main Nexus campaign: OC stages only, active chapter, and Authorless threshold.' },
+      desc: { fr: 'Suis la Cellule Zéro du premier Verrou au seuil du Sans-Auteur. Consulte ton chapitre et les transmissions du Nexus.', en: 'Follow Cell Zero from the first Lock to the Authorless threshold. Review your chapter and Nexus transmissions.' },
       count: storyMissionCount,
       color: '#39c5bb',
       image: '/images/missions/campaign-oc.webp'
@@ -9432,35 +9475,35 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     },
     factionArcs: {
       label: { fr: 'Arcs narratifs de faction', en: 'Faction narrative arcs' },
-      desc: { fr: 'Conflits transversaux entre factions du Nexus, avec progression, traces et recompenses dediees.', en: 'Cross-faction Nexus conflicts with dedicated progress, traces, and rewards.' },
+      desc: { fr: 'Conflits entre factions du Nexus, avec progression, Traces et récompenses dédiées.', en: 'Cross-faction Nexus conflicts with dedicated progress, Traces, and rewards.' },
       count: factionArcCount,
       color: '#ffeb3b',
       image: '/images/missions/faction-arcs.webp'
     },
     universeArcs: {
       label: { fr: 'Arcs narratifs par univers', en: 'Universe narrative arcs' },
-      desc: { fr: 'Suites d univers lies par franchise, theme ou consequence de Trame.', en: 'Universe chains linked by franchise, theme, or Thread consequence.' },
+      desc: { fr: 'Explore des univers liés par un thème ou par les conséquences d’une rupture de Trame.', en: 'Explore worlds linked by a theme or by the consequences of a broken Thread.' },
       count: universeArcMissionCount,
       color: '#ffb15c',
       image: '/images/missions/universe-arcs.webp'
     },
     personalArcs: {
       label: { fr: 'Arcs narratifs personnels', en: 'Personal narrative arcs' },
-      desc: { fr: 'Missions centrees sur le dilemme propre de chaque heros possede.', en: 'Missions centered on each owned hero personal dilemma.' },
+      desc: { fr: 'Aide chaque héros recruté à résoudre son propre dilemme.', en: 'Help each recruited hero resolve a personal dilemma.' },
       count: personalArcMissionCount,
       color: '#9b59b6',
       image: '/images/missions/personal-arcs.webp'
     },
     trioArcs: {
       label: { fr: 'Arcs narratifs trio', en: 'Trio narrative arcs' },
-      desc: { fr: 'Cellules de trois personnages avec liens croises et histoire commune.', en: 'Three-character cells with crossed bonds and a shared story.' },
+      desc: { fr: 'Forme une cellule de trois personnages unis par une histoire commune.', en: 'Form a three-hero cell with a shared history.' },
       count: trioArcMissionCount,
       color: '#2ecc71',
       image: '/images/missions/trio-arcs.webp'
     },
     fusionMissions: {
-      label: { fr: 'Failles fusionnees', en: 'Fused rifts' },
-      desc: { fr: 'Missions hybrides ou plusieurs univers imposent leurs decors, ennemis et objets dans une meme breche.', en: 'Hybrid missions where several universes force their stages, enemies, and items into one breach.' },
+      label: { fr: 'Failles fusionnées', en: 'Fused rifts' },
+      desc: { fr: 'Affronte les ennemis de plusieurs univers dans une même brèche, avec leurs décors et leurs objets.', en: 'Face enemies from several worlds in one breach, with their own locations and items.' },
       count: fusionMissionCount,
       color: '#ff5f7e',
       image: '/images/missions/fusion-rifts.webp'
@@ -9484,6 +9527,32 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     desc: { fr: 'Retrouve le chapitre actif et les missions des mondes installés. Le combat libre permet de créer une rencontre avec tes alliés.', en: 'Explore your current chapter and missions in installed worlds. Create an encounter with your allies in Custom Battle.' }
   } : missionScreenMeta[missionScreen] || missionScreenMeta.story;
   const missionPool = visibleStages.filter(stage => !stage.finalGameBoss && missionCategoryFilter(stage) && (missionModeFilter === 'all' || stage.mode === missionModeFilter));
+  // The tabs share a scrolling viewport. A link near the bottom of the route
+  // list must land on the destination's heading, not the same scroll offset.
+  const resetRouteViewport = () => {
+    gameWorkspaceRef.current?.focus({ preventScroll: true });
+    gameWorkspaceRef.current?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  };
+  const getMissionRouteGuide = key => {
+    const arcKey = { personalArcs: 'characterArc', universeArcs: 'universeArc', trioArcs: 'trioArc' }[key];
+    const example = arcKey && visibleStages.find(stage => stage[arcKey]);
+    return getRouteGuidance({
+      lang,
+      route: key,
+      filtered: mediaFilter !== 'all' || (missionScreen !== 'index' && missionModeFilter !== 'all'),
+      requirement: example && getArcUnlockRequirementText(example),
+      onReset: () => {
+        resetRouteViewport();
+        setMissionModeFilter('all');
+        setMediaFilter('all');
+        setDirectoryQuery('');
+        setDirectoryStatus('all');
+        sound.playSfx('click');
+      },
+      onRoster: () => { resetRouteViewport(); openMissionRoster(); },
+      onRegulation: () => { resetRouteViewport(); openNavigationTab({ id: 'admin' }); }
+    });
+  };
   const isFactionArcScreen = missionScreen === 'factionArcs';
   const activeNarrativeArcs = missionScreen === 'universeArcs'
     ? UNIVERSE_NARRATIVE_ARCS.filter(arc => missionPool.some(stage => stage.universeArc?.id === arc.id) && isNarrativeArcAvailable(arc))
@@ -10540,13 +10609,15 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
         <div className="hub-resource-strip" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           <div className="hub-resource hub-resource-gold" style={{ padding: '6px 12px', background: 'rgba(241, 196, 15, 0.1)', border: '1px solid #f1c40f', borderRadius: '4px', fontSize: '12px' }}>
-            {getTranslation(lang, 'gold')}: <span style={{ color: '#f1c40f', fontWeight: 'bold' }}>{gold}</span>
+            <span>{getTranslation(lang, 'gold')}</span> <span style={{ color: '#f1c40f', fontWeight: 'bold' }}>{gold}</span>
           </div>
           <div className="hub-resource hub-resource-shards" style={{ padding: '6px 12px', background: 'rgba(155, 89, 182, 0.1)', border: '1px solid #9b59b6', borderRadius: '4px', fontSize: '12px' }}>
-            {getTranslation(lang, 'shards')}: <span style={{ color: '#d7b8ff', fontWeight: 'bold' }}>{breachShards}</span>
+            <span className="hub-resource-label">{getTranslation(lang, 'shards')}</span>
+            <span aria-hidden="true" className="hub-resource-short">{lang === 'fr' ? 'FRAG.' : 'SHARDS'}</span> <span style={{ color: '#d7b8ff', fontWeight: 'bold' }}>{breachShards}</span>
           </div>
           <div className="hub-resource hub-resource-tokens" style={{ padding: '6px 12px', background: 'rgba(231, 76, 60, 0.1)', border: '1px solid #e74c3c', borderRadius: '4px', fontSize: '12px' }}>
-            {getTranslation(lang, 'tokens')}: <span style={{ color: '#ff8a7e', fontWeight: 'bold' }}>{eventTokens}</span>
+            <span className="hub-resource-label">{getTranslation(lang, 'tokens')}</span>
+            <span aria-hidden="true" className="hub-resource-short">{lang === 'fr' ? 'JETONS' : 'TOKENS'}</span> <span style={{ color: '#ff8a7e', fontWeight: 'bold' }}>{eventTokens}</span>
           </div>
         </div>
       </header>
@@ -10724,6 +10795,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {activeTab === 'mosaicHub' && (
           <MosaicCityHub
             initialObjective={journalGoal}
+            campaignProgress={campaignProgress}
             lang={lang}
             heroes={HEROES_DB}
             unlockedHeroes={unlockedHeroes}
@@ -10878,74 +10950,26 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {/* Tab 1: Missions */}
         {activeTab === 'missions' && (
           <div className={browsingMode ? 'glass-panel mode-missions' : 'glass-panel'} style={{ padding: '20px', borderRadius: '8px' }}>
-            {missionScreen === 'index' && (
-              <h3 style={{ margin: '0 0 15px 0', fontSize: '18px', color: '#39c5bb' }}>
-                {lang === 'fr' ? 'ECRAN DES MISSIONS' : 'MISSION SCREEN'}
-              </h3>
-            )}
             {missionScreen === 'index' ? (
-              <div style={{ display: 'grid', gap: '14px' }}>
-                <div style={{
-                  padding: '12px',
-                  border: '1px solid rgba(57,197,187,0.24)',
-                  background: 'rgba(57,197,187,0.06)',
-                  color: '#c8f7f4',
-                  fontSize: '11px',
-                  lineHeight: 1.45,
-                  borderRadius: '4px'
-                }}>
-                  {lang === 'fr'
-                    ? 'A.R.C.A. compartimente la carte des missions pour éviter la surcharge de Trame. Choisis un écran : missions des univers, campagne principale, univers OC, actes annexes, arcs narratifs, failles fusionnées ou épreuves sans combat.'
-                    : 'A.R.C.A. compartments the mission map to avoid Thread overload. Choose a screen: universe missions, main campaign, OC universes, standalone acts, narrative arcs, fused rifts, or non-combat trials.'}
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '12px' }}>
-                  {Object.entries(missionScreenMeta).map(([key, entry]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => { setMissionScreen(key); setMissionSeed(Date.now()); setBriefingStageId(null); setSelectedNarrativeArcId(null); setSelectedNarrativeGroupId(null); setShowMissionArchive(false); sound.playSfx('coin'); }}
-                      className="btn-retro"
-                      title={lang === 'fr' ? `Ouvre cet ecran de missions: ${entry.label.fr}.` : `Open this mission screen: ${entry.label.en}.`}
-                      style={{
-                        minHeight: '226px',
-                        padding: 0,
-                        textAlign: 'left',
-                        borderColor: entry.color,
-                        background: `${entry.color}10`,
-                        color: '#fff',
-                        display: 'grid',
-                        gridTemplateRows: '104px minmax(0, 1fr) auto',
-                        overflow: 'hidden'
-                      }}
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          display: 'block',
-                          width: '100%',
-                          height: '104px',
-                          backgroundImage: `linear-gradient(180deg, transparent 55%, rgba(2,1,8,0.86)), url("${entry.image}")`,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
-                          borderBottom: `1px solid ${entry.color}55`
-                        }}
-                      />
-                      <span style={{ display: 'block', padding: '12px 14px 8px' }}>
-                        <span style={{ display: 'block', color: entry.color, fontSize: '11px', marginBottom: '8px', textTransform: 'uppercase' }}>
-                          {entry.label[lang]}
-                        </span>
-                        <span style={{ display: 'block', color: '#cfd8dc', fontSize: '10px', lineHeight: 1.4 }}>
-                          {entry.desc[lang]}
-                        </span>
-                      </span>
-                      <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#ffeb3b', fontSize: '10px', padding: '4px 14px 13px' }}>
-                        <b>{entry.count} {key === 'factionArcs' ? (lang === 'fr' ? 'arcs' : 'arcs') : (lang === 'fr' ? 'missions' : 'missions')}</b>
-                        <span>{lang === 'fr' ? 'OUVRIR' : 'OPEN'}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <MissionIndex
+                lang={lang}
+                entries={missionScreenMeta}
+                nextMission={campaignResumeTarget.kind === 'mission'
+                  && storyChapterStages.find(stage => stage.id === campaignResumeTarget.stage.id)}
+                getGuidance={getMissionRouteGuide}
+                onBriefing={() => {
+                  briefingFocusRequest.current = campaignResumeTarget.stage.id;
+                  setShowMissionArchive(false);
+                  openMissionDirective();
+                }}
+                onOpen={key => {
+                  resetRouteViewport();
+                  setMissionScreen(key);
+                  setMissionSeed(Date.now());
+                  setShowMissionArchive(false);
+                  sound.playSfx('coin');
+                }}
+              />
             ) : (
               <>
             <section
@@ -10958,7 +10982,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
               <div className="mission-view-hero-content">
                 <button
                   type="button"
-                  onClick={() => { setMissionScreen('index'); setBriefingStageId(null); setSelectedNarrativeArcId(null); setSelectedNarrativeGroupId(null); sound.playSfx('click'); }}
+                  onClick={() => { resetRouteViewport(); setMissionScreen('index'); setBriefingStageId(null); setSelectedNarrativeArcId(null); setSelectedNarrativeGroupId(null); sound.playSfx('click'); }}
                   className="btn-retro"
                   title={lang === 'fr' ? 'Retourne au choix des categories de missions.' : 'Return to mission category selection.'}
                 >
@@ -11229,6 +11253,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                         isUnlocked={isStageUnlocked}
                         onLaunch={launchStage}
                         returnToLibrary={isLibraryBriefing}
+                        focusRequest={briefingFocusRequest}
                         onClose={() => {
                           setBriefingStageId(null);
                           setLibraryBriefingId(null);
@@ -11252,7 +11277,10 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                   </>
                 )}
 
-                {missionWorkspaceView === 'missions' && (
+                {missionWorkspaceView === 'missions' && !missionPool.length && (
+                  <MissionRouteHelp guide={getMissionRouteGuide(missionScreen)} />
+                )}
+                {missionWorkspaceView === 'missions' && missionPool.length > 0 && (
                   <MissionDirectory
                     getNonCombatStageDetails={getNonCombatStageDetails}
                     getRiftDossierArtSrc={getRiftDossierArtSrc}
@@ -11746,72 +11774,10 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                 </div>
 
                 <details className="hub-dossier-section" ref={wardrobeSection} data-hero={selectedHero.id}><summary>{lang === 'fr' ? 'APPARENCES & GARDE-ROBE' : 'APPEARANCES & WARDROBE'}</summary>
-                <div style={{ marginTop: '12px', padding: '12px', border: '1px solid rgba(57,197,187,0.18)', background: 'rgba(57,197,187,0.05)', borderRadius: '4px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', marginBottom: '10px' }}>
-                    <div>
-                      <div style={{ fontSize: '.75rem', color: '#39c5bb', fontWeight: 'bold', textTransform: 'uppercase' }}>
-                        {lang === 'fr' ? 'Palettes héritées' : 'Legacy palettes'}
-                      </div>
-                      <div style={{ marginTop: '4px', fontSize: '.8125rem', color: '#aeb8c2', lineHeight: 1.35 }}>
-                        {lang === 'fr'
-                          ? 'Palettes historiques : ce ne sont pas des costumes 1:1 et elles ne remplacent pas les PNG existants.'
-                          : 'Legacy palettes: not 1:1 outfits, and they do not replace existing PNGs.'}
-                      </div>
-                    </div>
-                    <div style={{ flexShrink: 0, fontSize: '.75rem', color: selectedHero.primaryColor, textTransform: 'uppercase' }}>
-                      {selectedHero.activeSkin?.name?.[lang] || SKIN_CATALOG.default.name[lang]}
-                    </div>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px' }}>
-                    {selectedHeroSkins.map(skin => {
-                      const activeSkinId = heroSkins?.[selectedHero.id] || 'default';
-                      const isActive = activeSkinId === skin.id;
-                      const skinPrimary = skin.colors.primaryColor || selectedHero.primaryColor || '#39c5bb';
-                      const skinSecondary = skin.colors.secondaryColor || selectedHero.secondaryColor || '#ffffff';
-                      return (
-                        <button
-                          key={skin.id}
-                          type="button"
-                          onClick={() => setHeroSkins(prev => ({
-                            ...prev,
-                            [selectedHero.id]: skin.id === 'default' ? null : skin.id
-                          }))}
-                          style={{
-                            minHeight: '42px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '8px',
-                            border: `1px solid ${isActive ? skinPrimary : 'rgba(255,255,255,0.12)'}`,
-                            borderRadius: '4px',
-                            background: isActive ? `${skinPrimary}22` : 'rgba(0,0,0,0.25)',
-                            color: '#f5f5f5',
-                            cursor: 'pointer',
-                            textAlign: 'left'
-                          }}
-                        >
-                          <span style={{
-                            width: '28px',
-                            height: '28px',
-                            flexShrink: 0,
-                            borderRadius: '3px',
-                            border: '1px solid rgba(255,255,255,0.18)',
-                            background: `linear-gradient(135deg, ${skinPrimary} 0 50%, ${skinSecondary} 50% 100%)`,
-                            boxShadow: isActive ? `0 0 10px ${skinPrimary}66` : 'none'
-                          }} />
-                          <span style={{ minWidth: 0 }}>
-                            <span style={{ display: 'block', fontSize: '.8125rem', fontWeight: 'bold', textTransform: 'uppercase', overflowWrap: 'anywhere' }}>
-                              {skin.name[lang]}
-                            </span>
-                            <span style={{ display: 'block', marginTop: '2px', fontSize: '.75rem', color: isActive ? '#ffffff' : '#8f98a3', textTransform: 'uppercase' }}>
-                              {isActive ? (lang === 'fr' ? 'Equipe' : 'Equipped') : (lang === 'fr' ? 'Disponible' : 'Available')}
-                            </span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <PaletteWardrobe
+                  actor={selectedHero.id === playerHero.id ? playerHero : BASE_HEROES_DB.find(hero => hero.id === selectedHero.id)}
+                  palettes={selectedHeroSkins} selectedId={heroSkins?.[selectedHero.id]} lang={lang}
+                  onSelect={id => setHeroSkins(prev => ({ ...prev, [selectedHero.id]: id }))} />
 
                 <CharacterWardrobe actor={selectedHero} lang={lang} inventory={inventory} selectedId={heroSkins?.[selectedHero.id]}
                   onSelect={appearanceId => setHeroSkins(prev => ({...prev, [selectedHero.id]: appearanceId}))} />
@@ -12502,7 +12468,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                         const matchesUniverse = item.id === EVENT_ITEMS_DB[selectedHero.universe]?.id;
                         const isEquippedOnSelf = equippedEventItems[selectedHero.id] === item.id;
                         return (
-                          <HubLogisticsItem key={item.id} kind="event" name={item.name[lang]} lang={lang} effect={item.desc?.[lang]}
+                          <HubLogisticsItem key={item.id} kind="event" name={item.name[lang]} lang={lang} effect={combatEventPreview(item, selectedHero, lang)}
                             status={isEquippedOnSelf ? 'equipped' : matchesUniverse ? 'available' : 'blocked'}
                             statusLabel={isEquippedOnSelf ? (lang === 'fr' ? 'Équipé sur ce héros' : 'Equipped on this hero') : matchesUniverse ? (lang === 'fr' ? 'Univers compatible' : 'Matching universe') : (lang === 'fr' ? 'Univers incompatible avec ce héros' : 'Universe does not match this hero')}
                             action={!isEquippedOnSelf && <button type="button" className="hub-logistics-action" onClick={() => equipEventItem(selectedHero.id, item.id)} disabled={!matchesUniverse}

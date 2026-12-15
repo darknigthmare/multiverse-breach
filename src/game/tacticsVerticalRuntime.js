@@ -648,6 +648,10 @@ export class TacticsVerticalRuntime {
       const list = e.objective === 'disable' ? e.obstacles.filter(unit => unit.type === 'objective') : e.enemies.filter(unit => unit.isBoss);
       return list.filter(living).map(unit => cell(this.surface(unit)));
     }
+    const quorum = e.assemblyQuorum;
+    if (quorum && side === 'hero' && quorum.signed.size < quorum.required) {
+      return this.terrain.surfaces.filter(surface => surface.delegation && !quorum.signed.has(surface.delegation)).map(cell);
+    }
     const type = { control: 'objective', portals: 'portalSpawn', artifact: 'artifact' }[e.objective];
     return this.terrain.surfaces.filter(surface => type ? surface.type === type
       : e.objective === 'survive' && ['heal', 'heavyCover', 'lightCover'].includes(surface.type))
@@ -831,15 +835,15 @@ export class TacticsVerticalRuntime {
     // A sum of distances to all remaining sites strands the squad between
     // floors. Commit movement to one reachable site, retaining normal combat
     // behaviour if all routes are blocked by opponents.
-    let recoveryStep;
-    if (side === 'hero' && e.objective === 'artifact' && e.battlefield.recovery) {
+    let objectiveStep;
+    if (side === 'hero' && (e.assemblyQuorum || (e.objective === 'artifact' && e.battlefield.recovery))) {
       const ids = new Set(goals.map(goal => goal.id));
       const route = this.reachable(unit, Infinity).find(entry => ids.has(entry.surfaceId));
       const affordable = new Map(reachable.map(entry => [entry.surfaceId, entry]));
-      recoveryStep = route?.path.slice().reverse().map(id => affordable.get(id)).find(Boolean);
+      objectiveStep = route?.path.slice().reverse().map(id => affordable.get(id)).find(Boolean);
     }
-    let best = recoveryStep || reachable[0], bestScore = -Infinity;
-    for (const candidate of recoveryStep ? [] : reachable) {
+    let best = objectiveStep || reachable[0], bestScore = -Infinity;
+    for (const candidate of objectiveStep ? [] : reachable) {
       const simulated = { ...unit, gridX: candidate.x, gridY: candidate.y, gridZ: candidate.z, surfaceId: candidate.surfaceId, _tacticsSourceUnit: unit };
       let score = -candidate.cost * 0.15;
       let distance = Infinity;
@@ -937,7 +941,7 @@ export class TacticsVerticalRuntime {
     if (route.path.length <= 1) { e.updateTacticsObjective(); return; }
     this.move(escort, route.path[1], () => { escort.state = 'idle'; e.updateTacticsObjective(); });
   }
-  draw(ctx, time) {
+  draw(ctx, time, lang = 'fr') {
     const e = this.engine;
     const threatMap = this.threats(e.activeUnitType === 'enemy' && e.opponentControl === 'p2' ? 'hero' : 'enemy');
     const movement = new Map((e.actionPhase === 'move' ? e.movementRange : []).map(entry => [entry.surfaceId, entry]));
@@ -988,7 +992,9 @@ export class TacticsVerticalRuntime {
         const polygon = getSurfacePolygon(surface, this.project, 2);
         if (!polygon.length) return;
         const paint = color => { e.tracePolygonPath(context, polygon); context.fillStyle = color; context.fill(); };
-        if (objectiveIds.has(surface.id)) paint('rgba(255,216,86,0.18)');
+        const signed = e.assemblyQuorum?.signed.has(surface.delegation);
+        if (signed) paint('rgba(84,255,208,0.30)');
+        else if (objectiveIds.has(surface.id)) paint('rgba(255,216,86,0.18)');
         if (threatMap.has(surface.id)) paint('rgba(242,96,64,0.19)');
         const route = movement.get(surface.id);
         if (route) paint(route.haltedBy ? 'rgba(255,107,34,0.47)' : 'rgba(74,216,156,0.22)');
@@ -1039,11 +1045,20 @@ export class TacticsVerticalRuntime {
           // the confirmation control, away from the arrow and route.
           drawTacticsGuard(context, point, forecast.direction, 1.4 * e.cameraZoom);
         }
+        if (signed) {
+          context.save();
+          context.font = 'bold 13px sans-serif';
+          context.fillStyle = '#06252a';
+          context.fillRect(polygon[1].x - 17, polygon[1].y + 1, 16, 15);
+          context.fillStyle = '#8dffe4';
+          context.fillText('✓', polygon[1].x - 15, polygon[1].y + 13);
+          context.restore();
+        }
         if (recoveryMarker) drawRecoveryMarker(context, point, surface, objectiveIds.has(surface.id), e.cameraZoom);
       }
     });
     e.drawTurnTimeline(ctx);
-    e.drawTacticsObjectiveHud(ctx);
+    e.drawTacticsObjectiveHud(ctx, lang);
     ctx.fillStyle = e.getBattlefieldAccent(); ctx.font = '10px monospace';
     ctx.fillText(e.battlefield.label?.fr || e.battlefield.id, 16, 20);
   }

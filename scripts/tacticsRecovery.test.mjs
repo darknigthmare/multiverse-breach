@@ -17,9 +17,13 @@ const fusion = FUSION_MISSIONS.find(mission => mission.id === 'relic_investigati
 const stages = [
   campaign.find(stage => stage.stageKey === 'neon_helix_memory_vault'),
   campaign.find(stage => stage.stageKey === 'uchronia_ministry_correct_history'),
-  { id: fusion.stageId, fusionMission: fusion, name: fusion.title.en, universe: fusion.primaryUniverse, mode: fusion.mode }
+  { id: fusion.stageId, fusionMission: fusion, name: fusion.title.en, universe: fusion.primaryUniverse, mode: fusion.mode },
+  campaign.find(stage => stage.stageKey === 'japan_onmyo_archive'),
+  campaign.find(stage => stage.stageKey === 'china_bureau_scrolls'),
+  campaign.find(stage => stage.stageKey === 'primordia_first_temple')
 ];
-const boards = ['neon_helix_memory_vault_tactics', 'aevum_history_ministry_tactics', 'fusion_three_relics_tactics'];
+const boards = ['neon_helix_memory_vault_tactics', 'aevum_history_ministry_tactics', 'fusion_three_relics_tactics',
+  'yomi_onmyo_archive_tactics', 'mandate_scroll_bureau_tactics', 'mythos_first_temple_tactics'];
 const engines = [];
 afterEach(() => engines.splice(0).forEach(engine => engine.dispose()));
 

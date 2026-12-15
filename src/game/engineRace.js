@@ -3,7 +3,7 @@ import { getKartForHero, getKartDriverFrame } from './kart/kartRoster.js';
 import { applyKartLivery, getKartRelativeDirection, recolorKartAtlas } from './kart/kartLivery.js';
 import { getKartDriverBustBounds, getKartDriver2DPlacement } from './kart/kartDriver2D.js';
 import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTracks.js';
-import { createKartRally, crossRallyFork, rallyLift, rallySurface } from './kart/kartRally.js';
+import { RALLY_TERRAIN, createKartRally, crossRallyFork, rallyLift, rallySurface } from './kart/kartRally.js';
 import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
 import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign, routeLinkTarget, routeLights } from './kart/kartRoute.js';
 import { createRaceGamepadState } from './raceSessionControls.js';
@@ -1028,11 +1028,12 @@ export class EngineRace {
     // les remontant systematiquement a 0.965, ce qui rendait les sorties de
     // route presque aussi rapides que l'asphalte.
     const offroadDrag = clamp(Number(this.track.offroadDrag) || 0.9, 0.82, 0.965);
-    const drag = surface === 'ice' ? 0.994 : surface === 'slow' ? 0.952 : onTrack ? 0.992 : offroadDrag;
+    const rallyTerrain = this.rally && RALLY_TERRAIN[surface];
+    const drag = rallyTerrain?.drag ?? (surface === 'ice' ? 0.994 : surface === 'slow' ? 0.952 : onTrack ? 0.992 : offroadDrag);
     kart.speed *= Math.pow(drag, dt * 60);
     if (kart.spin > 0) kart.speed *= 0.965;
     this.updateDrift(kart, input, dt);
-    const grip = clamp((surface === 'ice' ? 0.68 : 1) + (kart.ai ? 0 : this.garageStats.gripBonus), 0.62, 1.22);
+    const grip = clamp((rallyTerrain?.grip ?? (surface === 'ice' ? 0.68 : 1)) + (kart.ai ? 0 : this.garageStats.gripBonus), 0.62, 1.22);
     const speedRatio = clamp(Math.abs(kart.speed) / 220, 0, 1);
     const turnPower = (0.24 + speedRatio * 1.02) * (1 + kart.drift * 0.35) * grip;
     kart.angle += kart.steerInput * kart.turnRate * turnPower * dt * (kart.speed >= 0 ? 1 : -1);
@@ -1910,7 +1911,7 @@ export class EngineRace {
     else if (this.countdown > 0 && inLaunchWindow(this.countdown)) label = english ? 'PRESS ACC!' : 'APPUIE SUR ACC !';
     else if (tierIndex >= 0) label = `TURBO ${tierIndex + 1}/3 · ${english ? 'RELEASE' : 'RELÂCHE'}`;
     else if (this.draftWindow > 0) label = english ? 'TAP ACC · BURST' : 'APPUIE SUR ACC';
-    else if (this.player.air > 0) label = 'TRICK BOOST';
+    else if (this.player.air > 0) label = english ? 'TRICK BOOST' : 'TURBO AÉRIEN';
     else if (this.player.gripTime > 0) label = `${english ? 'GRIP' : 'ADHÉRENCE'} · ${this.player.gripTime.toFixed(1)} s`;
     else if (this.draftCharge && !this.draftSpent) label = english ? 'DRAFTING' : 'ASPIRATION';
     else if (this.slipstreamTimer > 0.72) label = english ? 'SLIPSTREAM' : 'ASPIRATION ACTIVE';
@@ -2229,7 +2230,24 @@ export class EngineRace {
       ctx.stroke();
     };
     const kind = landmark.kind;
-    if (['ring', 'halo-ring', 'portal'].includes(kind)) {
+    if (kind === 'quorum') {
+      oval(0, -.08, .46, .08, shadow);
+      for (const i of [-2, -1, 0, 1, 2]) {
+        const x = i * .19, top = -.94 + Math.abs(i) * .17;
+        polygon([[x - .09, -.07], [x - .04, top], [x + .04, top], [x + .09, -.07]], i % 2 ? color : light);
+        polygon([[x - .05, top], [x, top - .06], [x + .05, top]], accent);
+      }
+      oval(0, -.44, .055, .17, '#77f2ff');
+    } else if (kind === 'toll-gate') {
+      for (const x of [-.5, .38]) box(x, -1, .12, 1, color);
+      box(-.5, -.94, 1, .11, shadow);
+      for (const i of [-1, 0, 1]) {
+        const x = i * .24;
+        box(x - .012, -.83, .024, .36, accent);
+        box(x - .085, -.58, .17, .29, color);
+        box(x - .048, -.42, .096, .06, '#ffe5a7');
+      }
+    } else if (['ring', 'halo-ring', 'portal'].includes(kind)) {
       ctx.strokeStyle = color; ctx.lineWidth = Math.max(3, w * (kind === 'halo-ring' ? .045 : .09));
       ctx.beginPath(); ctx.ellipse(0, -h * .5, w * .43, h * .46, 0, 0, TAU); ctx.stroke();
       ctx.strokeStyle = accent; ctx.lineWidth = Math.max(1, w * .012);
@@ -3600,11 +3618,17 @@ export class EngineRace {
     drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 0, 0, hudX + 8, hudY + 10, 34, 34);
     ctx.font = 'bold 15px Share Tech Mono, monospace';
     ctx.fillStyle = '#90fff3';
-    const trialLabel = this.lang === 'en' ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE';
-    ctx.fillText(this.rally ? 'A.R.C.A. RALLY' : this.trial ? trialLabel : `A.R.C.A. RACE // ${player.rank}/4`, hudX + 50, hudY + 24);
+    const en = this.lang === 'en';
+    const guidance = this.getRouteGuidance();
+    const fork = guidance?.fork;
+    const rallyLabel = fork
+      ? `F${fork.index + 1} · ${RALLY_TERRAIN[fork.surface][en ? 'en' : 'fr']}`
+      : en ? 'A.R.C.A. RALLY' : 'RALLYE A.R.C.A.';
+    const trialLabel = en ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE';
+    const raceLabel = `A.R.C.A. RACE // ${player.rank}/4`;
+    ctx.fillText(this.rally ? rallyLabel : this.trial ? trialLabel : raceLabel, hudX + 50, hudY + 24, 190);
     ctx.font = '12px Share Tech Mono, monospace';
     ctx.fillStyle = '#d8fffb';
-    const en = this.lang === 'en';
     ctx.fillText(`${en ? 'Lap' : 'Tour'} ${Math.min(player.lap + 1, this.track.laps)}/${this.track.laps}`, hudX + 50, hudY + 46);
     ctx.fillText(`${en ? 'Speed' : 'Vitesse'} ${Math.round(Math.abs(player.speed))}`, hudX + 50, hudY + 66);
     if (this.trial) {
@@ -3633,7 +3657,7 @@ export class EngineRace {
     ctx.fillText(this.getObjectiveStatus(), hudX + 14, hudY + 158, 224);
 
     this.drawTopDownMinimap(ctx, undefined, guide);
-    drawRouteSign(ctx, this.getRouteGuidance(), this.lang, 336, 85, 288);
+    drawRouteSign(ctx, guidance, this.lang, 336, 85, 288);
 
     if (this.countdown > 0) {
       this.drawCountdown(ctx, this.width, this.height, this.height / 2);

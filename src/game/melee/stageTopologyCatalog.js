@@ -62,6 +62,8 @@ export const STAGE_TOPOLOGY_CATALOG = Object.freeze({
 
 const ARENA_TOPOLOGY_MAP = Object.freeze({
   training_flat: STAGE_TOPOLOGY_IDS.flat,
+  nexus_relay: STAGE_TOPOLOGY_IDS.threePlatform,
+  ilyr_nym_moon: STAGE_TOPOLOGY_IDS.mobilePlatform,
   triplat_duel: STAGE_TOPOLOGY_IDS.threePlatform,
   vertical_tower: STAGE_TOPOLOGY_IDS.threePlatform,
   split_pit: STAGE_TOPOLOGY_IDS.twoPlatform,

@@ -68,7 +68,7 @@ import * as dlcRammstein from '../../DLC/Rammstein/data/renderer.js';
 import * as dlcRobZombie from '../../DLC/RobZombie/data/renderer.js';
 import * as dlcOliverTree from '../../DLC/OliverTree/data/renderer.js';
 
-import { drawWardrobeEffect } from './wardrobeEffects.js';
+import { drawPaletteShards, drawWardrobeEffect } from './wardrobeEffects.js';
 import { drawFallbackEnergyBlades } from './energyBladeFallback.js';
 import { getQuarantinedCanonSprite } from './runtimeSpriteQuarantine.js';
 import { getReviewedDcP0Bust } from './historicalDcP0SpriteQuarantine.js';
@@ -739,6 +739,7 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
   character = getSourceNativeSupportViewWave17(getSourceRuntimeViewWave16(character));
   if (character.sourceMedicBeamPoseWave17) facing = character.facing;
   if (drawSourceCaptureEnemyWave17(ctx, x, y, character, animTime, facing, targetHeight)) return;
+  if (character.activeSkin) drawPaletteShards(ctx, x, y, character, targetHeight);
   drawWardrobeEffect(ctx, x, y, character, targetHeight);
   const quarantinedArt = getQuarantinedCanonSprite(character);
   // A validated delivered costume owns its body and fallback sources. Ground

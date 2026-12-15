@@ -9,6 +9,18 @@ const frEn = (fr, en) => ({ fr, en });
 const reference = 'src/game/originalUniversesManifest.json';
 
 const materialNames = {
+  'onmyo-floor': frEn('Lames de cèdre', 'Cedar boards'),
+  'onmyo-walk': frEn('Coursive laquée', 'Lacquered gallery'),
+  'mandate-hall': frEn('Dalles de jade', 'Jade tiles'),
+  'mandate-desk': frEn('Estrade du greffe', 'Clerk’s dais'),
+  'primordia-block': frEn('Pierre brute', 'Uncut stone'),
+  'primordia-clay': frEn('Argile des signes', 'Clay of signs'),
+  'ilyr-deck': frEn('Pont orbital', 'Orbital deck'),
+  'ilyr-auralith': frEn('Prismes auralith', 'Auralith prisms'),
+  'ilyr-draxid': frEn('Carapace draxid', 'Draxid carapace'),
+  'ilyr-nym': frEn('Nœud de consensus nym', 'Nym consensus node'),
+  'ilyr-velari': frEn('Passerelle velari', 'Velari walkway'),
+  'ilyr-kesh': frEn('Membrane kesh', 'Kesh membrane'),
   'helix-floor': frEn('Sol conducteur', 'Conductive floor'),
   'helix-grate': frEn('Passerelle ajourée', 'Service grating'),
   'helix-cooling': frEn('Circuit de refroidissement', 'Cooling circuit'),
@@ -96,6 +108,48 @@ function finish(board, { objectiveText, ...spec }) {
       .map(({ id: surfaceId, x, y, z, type, label }) => ({ surfaceId, x, y, z, type, label })),
     ...spec
   };
+}
+
+// Each delegation owns one seat. The four lower seats can be approached
+// around the rim or from the raised Nym rostrum via the four staircases.
+function orbitalAssembly() {
+  const deck = 'ilyr-deck';
+  const b = makeBoard('ilyr_orbital_assembly_tactics', 13, 9, deck);
+  for (const [x, y, z, people] of [
+    [4, 1, 0, 'Auralith'], [8, 1, 0, 'Draxid'], [6, 4, 1.5, 'Nym'],
+    [4, 7, 0, 'Velari'], [8, 7, 0, 'Kesh']
+  ]) {
+    b.area(x - 1, y - 1, x + 1, y + 1, z, 'ilyr-' + people.toLowerCase());
+    Object.assign(b.get(x, y), { type: 'objective', delegation: people.toLowerCase(), label: people });
+  }
+  for (const [x, y, direction] of [[4, 4, 'east'], [8, 4, 'west'], [6, 2, 'south'], [6, 6, 'north']]) {
+    b.incline(x, y, 0, 1.5, direction, deck, 'stairs');
+  }
+  // The lateral seats protect a delegate from the centre but expose the rim.
+  for (const x of [4, 8]) {
+    b.get(x, 1).coverEdges = { south: { height: .7, reduction: .25 } };
+    b.get(x, 7).coverEdges = { north: { height: .7, reduction: .25 } };
+  }
+  return finish(b, {
+    label: frEn('Assemblée orbitale d’Ilyr', 'Ilyr Orbital Assembly'),
+    objective: 'control', objectiveTarget: 6,
+    campaignQuorum: { mission: 60160, required: 3 },
+    objectiveText: frEn('Obtenez six voix. Chaque siège occupé en fin de tour rapporte une voix. Les quatre escaliers mènent à la tribune nym.',
+      'Gather six votes. Each seat held at turn end grants one vote. Four staircases lead to the Nym rostrum.'),
+    tags: ['vertical', 'universeSector', 'objective', 'highGround'],
+    source: {
+      universe: 'Ilyr Concordat', work: 'Multiverse Breach',
+      stageKey: 'alien_orbital_concordat', location: 'Assemblée orbitale d’Ilyr',
+      sourceReference: reference, source1to1Verified: false
+    },
+    tacticsPresentation: { biome: 'ilyr-orbit', skyline: 'Ilyr Orbital Assembly' },
+    heroSpawns: refs(b, [[0, 4], [0, 2], [0, 6]]),
+    monsterSpawns: refs(b, [[10, 4], [10, 2], [10, 6]]),
+    bossSpawns: refs(b, [[11, 0], [11, 7]]), worldBossSpawn: b.ref(11, 3),
+    pickupSpawns: refs(b, [[2, 4], [6, 0], [6, 8], [5, 4], [7, 4]]),
+    obstacles: [[3, 3], [3, 5], [9, 3], [9, 5]].map(([x, y]) =>
+      obstacle(b, 'Prisme de résonance', x, y, 'barrier', { color: '#77f2ff' }))
+  });
 }
 
 function observatory() {
@@ -366,6 +420,76 @@ function recoverySector(b, { sites, destination, label, universe, stageKey, biom
   });
 }
 
+function onmyoArchive() {
+  const cedar = 'onmyo-floor', lacquer = 'onmyo-walk';
+  const b = makeBoard('yomi_onmyo_archive_tactics', 12, 9, cedar);
+  // Cross the stacks on the gallery, or pass beneath it to reach the
+  // southern tablet. The ground passage stays open under the entire bridge.
+  b.area(4, 4, 7, 4, 2, lacquer, { layerId: 'gallery', shape: 'slab', solidBottom: 1.8 });
+  b.incline(3, 4, 0, 2, 'east', lacquer, 'stairs');
+  b.incline(8, 4, 0, 2, 'west', lacquer, 'stairs');
+  return recoverySector(b, {
+    label: frEn('Archive Onmyō des Cent Noms', 'Onmyo Archive of a Hundred Names'),
+    universe: 'Yomi no Kage', stageKey: 'japan_onmyo_archive', biome: 'onmyo-archive',
+    objectiveText: frEn('Retrouvez les trois tablettes nominatives. Celle du centre repose sur la coursive au-dessus des rayonnages.',
+      'Recover the three name tablets. The middle one lies on the gallery above the stacks.'),
+    sites: [[4, 1, false, 'I'], [6, 4, true, 'II'], [7, 7, false, 'III']],
+    destination: [1, 5, false, 'Onmyō'],
+    returnText: frEn('Replacez les trois noms au registre en B6.', 'Restore the three names to the register at B6.'),
+    pickups: [[2, 1], [4, 4, true], [6, 4], [8, 2], [4, 7]],
+    obstacles: [[3, 2], [4, 2], [7, 2], [4, 6], [7, 6], [8, 6]].map(([x, y]) =>
+      obstacle(b, 'Rayonnage de rouleaux', x, y, 'barrier', { color: '#a84947' }))
+  });
+}
+
+function scrollBureau() {
+  const floor = 'mandate-hall', desk = 'mandate-desk';
+  const b = makeBoard('mandate_scroll_bureau_tactics', 13, 9, floor);
+  // Opposite entrances to the two desks keep the public aisle open. The
+  // rear stairs make it possible to visit both without backtracking.
+  for (const y of [1, 6]) {
+    b.area(4, y, 7, y + 1, 1.5, desk);
+    b.incline(3, y, 0, 1.5, 'east', desk, 'stairs');
+    b.incline(8, y + 1, 0, 1.5, 'west', desk, 'stairs');
+  }
+  return recoverySector(b, {
+    label: frEn('Bureau des Dix Mille Rouleaux', 'Bureau of Ten Thousand Scrolls'),
+    universe: 'Mandate of Nine Heavens', stageKey: 'china_bureau_scrolls', biome: 'mandate-bureau',
+    objectiveText: frEn('Scellez les requêtes des deux estrades et celle de l’allée centrale. Chaque estrade possède deux escaliers.',
+      'Seal the petitions on both raised desks and in the central aisle. Each desk has two staircases.'),
+    sites: [[5, 1, false, 'I'], [8, 4, false, 'II'], [6, 7, false, 'III']],
+    destination: [2, 4, false, 'Greffe'],
+    returnText: frEn('Déposez les trois requêtes au greffe en C5.', 'File the three petitions at C5.'),
+    pickups: [[1, 6], [6, 2], [5, 4], [4, 6], [9, 5]],
+    obstacles: [[3, 3], [6, 3], [6, 5], [3, 5]].map(([x, y]) =>
+      obstacle(b, 'Pupitre', x, y, 'barrier', { color: '#b68b4c' }))
+  });
+}
+
+function firstTemple() {
+  const stone = 'primordia-block', clay = 'primordia-clay';
+  const b = makeBoard('mythos_first_temple_tactics', 12, 9, stone);
+  // A costly sunken pit and two dry paths around it offer a trade between
+  // crossing the centre and taking the high rim to the eastern symbol.
+  b.area(3, 2, 7, 6, -1, clay, { moveCost: 2 });
+  b.incline(2, 4, -1, 0, 'west', clay);
+  b.incline(8, 4, -1, 0, 'east', clay);
+  b.incline(5, 1, -1, 0, 'north', clay);
+  b.incline(5, 7, -1, 0, 'south', clay);
+  return recoverySector(b, {
+    label: frEn('Temple avant les Dieux', 'Temple Before Gods'),
+    universe: 'Mythos Primordia', stageKey: 'primordia_first_temple', biome: 'primordia-temple',
+    objectiveText: frEn('Relevez les signes de la rive, du creux et du ciel. L’argile du bassin ralentit la marche.',
+      'Trace the signs of the rim, the hollow and the sky. Clay slows movement in the basin.'),
+    sites: [[3, 1, false, 'Rive'], [5, 4, false, 'Creux'], [8, 7, false, 'Ciel']],
+    destination: [1, 7, false, 'Stèle'],
+    returnText: frEn('Gravez les trois sens sur la stèle en B8.', 'Carve the three meanings into the stele at B8.'),
+    pickups: [[1, 2], [6, 0], [3, 4], [7, 4], [4, 8]],
+    obstacles: [[4, 3], [6, 5], [7, 1], [3, 7]].map(([x, y]) =>
+      obstacle(b, 'Pierre inachevée', x, y, 'boulder', { color: '#a19378' }))
+  });
+}
+
 function memoryVault() {
   const floor = 'helix-floor', grate = 'helix-grate', coolant = 'helix-cooling';
   const b = makeBoard('neon_helix_memory_vault_tactics', 12, 9, floor);
@@ -442,5 +566,6 @@ export const TACTICS_RELIC_INVESTIGATION = relicInvestigation();
 
 export const TACTICS_ORIGINAL_BATTLEFIELDS = Object.freeze(Object.fromEntries(
   [observatory(), crossroads(), qhapaqNan(), pitOfAuditors(), TACTICS_IRON_ASHLINE_BATTLEFIELD,
-    deadCalmGraveyard(), memoryVault(), historyMinistry()].map(field => [field.id, field])
+    deadCalmGraveyard(), memoryVault(), historyMinistry(), orbitalAssembly(),
+    onmyoArchive(), scrollBureau(), firstTemple()].map(field => [field.id, field])
 ));

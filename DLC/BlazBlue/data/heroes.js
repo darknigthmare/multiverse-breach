@@ -35,7 +35,7 @@ export function createEventItemsDb() {
   return ({
     id: 'evt_bb_azure',
     name: { en: 'Azure Grimoire Core', fr: 'Cœur de Grimoire d\'Azure' },
-    desc: { en: 'Drains 50% health of all enemies and transfers it as healing to the squad.', fr: 'Vole 50 PV à tous les ennemis présents pour soigner les membres de l\'escouade.' },
+    desc: { en: 'Deals 50 base damage per enemy. The squad shares up to 50 HP actually drained per target.', fr: 'Inflige 50 dégâts de base par ennemi. Le groupe partage les PV réellement volés, jusqu’à 50 par cible.' },
     effect: 'azure_drain'
   });
 }

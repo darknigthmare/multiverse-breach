@@ -1,6 +1,48 @@
 import { crossedChoice } from './kartRoute.js';
 import { KART_JUMP_SECONDS } from './kart3DMath.js';
 
+// Drag is integrated at the same 60 Hz reference as EngineRace. The running
+// surface is exposed between the two safe lanes and behind the white line.
+const terrain = (fr, en, drag, grip, a, b, boost = 0.58) => ({ fr, en, drag, grip, a, b, boost });
+export const RALLY_TERRAIN = Object.freeze({
+  ice: terrain('Glace', 'Ice', 0.994, 0.68, '#79adc8', '#628cbe'),
+  slow: terrain('Boue', 'Mud', 0.952, 1, '#854d4a', '#763a45'),
+  rain: terrain('Pluie', 'Rain', 0.986, 0.78, '#385781', '#327697'),
+  flux: terrain('Flux', 'Stream', 0.995, 0.74, '#743b88', '#97528e', 0.73),
+  gust: terrain('Rafales', 'Gusts', 0.978, 0.76, '#49879a', '#496878'),
+  steam: terrain('Vapeur', 'Steam', 0.973, 0.89, '#967764', '#74655b'),
+  oil: terrain('Huile', 'Oil', 0.995, 0.65, '#363451', '#495764'),
+  gear: terrain('Engrenages', 'Gears', 0.966, 0.95, '#976736', '#624530', 0.64),
+  ash: terrain('Cendres', 'Ash', 0.97, 0.84, '#6c4b47', '#905744'),
+  sand: terrain('Sable', 'Sand', 0.96, 0.94, '#a17742', '#825332'),
+  roots: terrain('Racines', 'Roots', 0.962, 0.88, '#4b5938', '#745134'),
+  mist: terrain('Brume', 'Mist', 0.987, 0.87, '#576280', '#745e8a'),
+  gravity: terrain('Gravité faible', 'Low gravity', 0.996, 0.70, '#55419b', '#3c6f97', 0.76),
+  resonance: terrain('Résonance', 'Resonance', 0.989, 0.84, '#7849b0', '#426c97'),
+  toll: terrain('Péage', 'Toll', 0.965, 1, '#8f301e', '#60211c')
+});
+
+export function rallyJumpSide(track, index) {
+  return track.rallyProfile?.[index]?.jumpSide ?? (index === 0 ? -1 : 1);
+}
+
+export function rallyBriefing(track, lang) {
+  const en = lang === 'en';
+  if (track?.rallyRule === 'toll') return en
+    ? 'Toll at F2. Missing both seals cancels your boost and costs 60% of your speed. No coins charged.'
+    : 'Péage en F2. Manquer les deux sceaux annule ton turbo et coûte 60 % de ta vitesse. Aucune pièce prélevée.';
+  if (track?.rallyRule === 'quorum') return en
+    ? 'Assembly quorum. The third distinct branch grants boost and grip together.'
+    : 'Quorum de l’Assemblée. La troisième voie distincte donne le turbo et l’appui simultanément.';
+  return null;
+}
+
+export function rallyDirections(track, index, lang) {
+  const left = rallyJumpSide(track, index) < 0;
+  if (lang === 'en') return left ? 'Jump left, grip right' : 'Grip left, jump right';
+  return left ? 'Saut à gauche, appui à droite' : 'Appui à gauche, saut à droite';
+}
+
 // One straight per half. Keep the whole apron, launch edge and merge on
 // one connected segment, even on the crossing of a figure eight.
 export function createKartRally(track) {
@@ -8,7 +50,7 @@ export function createKartRally(track) {
   const forks = [null, null];
   const cold = track.tags?.some(tag => ['snow', 'coast', 'slippery'].includes(tag));
   // Avoid the tight exits where the outer approach is blind.
-  const approaches = {
+  const approaches = track.rallyProfile?.map(f => f.segment) || {
     nexus_suture_eight: [1, 10],
     portal_hairpin_ritual: [2, 6],
     overload_bossway: [1, 5]
@@ -23,7 +65,7 @@ export function createKartRally(track) {
     const fork = {
       index, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, angle, progress, length, roadAnchor,
       span: Math.min(126, length / 2 - 4), r: roadWidth * 0.68,
-      surface: cold === (index === 0) ? 'ice' : 'slow'
+      surface: track.rallyProfile?.[index].surface || (cold === (index === 0) ? 'ice' : 'slow')
     };
     const point = (s, t, h = 0) => ({
       x: fork.x + Math.cos(angle) * s * fork.span - Math.sin(angle) * t * roadWidth,
@@ -31,7 +73,7 @@ export function createKartRally(track) {
       along: s * fork.span, across: t, h
     });
     fork.lanes = [-1, 1].map((side, i) => {
-      const jump = i === index;
+      const jump = side === rallyJumpSide(track, index);
       return {
         ...point(0, side * 0.265), roadAnchor, angle, side, id: index * 2 + i,
         jump, color: jump ? '#65f6ff' : '#ffcd70', r: roadWidth * 0.19
@@ -48,12 +90,12 @@ export function createKartRally(track) {
 function buildForkDeck(fork, point) {
   const quads = [];
   const quad = (color, ...points) => quads.push({ color, points });
-  const ice = fork.surface === 'ice';
+  const surface = RALLY_TERRAIN[fork.surface];
   for (let n = 0; n < 8; n++) {
     const start = n / 8, end = (n + 1) / 8;
     for (let i = -3; i < 3; i++) {
       const a = i * 0.46 / 3, b = (i + 1) * 0.46 / 3;
-      quad(n % 2 ? (ice ? '#628cbe' : '#763a45') : (ice ? '#79adc8' : '#854d4a'),
+      quad(n % 2 ? surface.b : surface.a,
         point(start, a), point(end, a), point(end, b), point(start, b));
     }
   }
@@ -80,6 +122,15 @@ function buildForkDeck(fork, point) {
     const a = n / 10, b = (n + 1) / 10;
     quad(n % 2 ? '#ff533e' : '#28182a', point(a, -0.068, 0.4), point(b, -0.068, 0.4),
       point(b, 0.068, 0.4), point(a, 0.068, 0.4));
+  }
+  if (fork.surface === 'toll') {
+    // Mark both valid exits with the Auditors’ seals. Keep the striped
+    // median empty so the toll cannot be mistaken for a collectible.
+    for (const { side } of fork.lanes) {
+      const x = side * 0.25;
+      quad('#ffe5a7', point(-0.95, x - 0.09, 0.8), point(-0.88, x, 0.8),
+        point(-0.95, x + 0.09, 0.8), point(-1, x, 0.8));
+    }
   }
   return quads;
 }
@@ -112,21 +163,34 @@ export function crossRallyFork(engine, x, y, input) {
     const lane = fork.lanes.find(p => crossedChoice(p, x, y, player)
       && (!engine.keys.laneAssist || input.turn * p.side > 0));
     if (!lane) {
-      player.speed *= 0.55;
       rally.missed++;
+      if (fork.surface === 'toll') {
+        player.boost = 0;
+        player.speed *= 0.4;
+        engine.showMessage(en ? 'Toll · Boost lost, speed −60%' : 'Péage · Turbo perdu, vitesse −60 %');
+        return;
+      }
+      player.speed *= 0.55;
       engine.showMessage(en ? 'Missed fork · Hold left or right' : 'Voie manquée · Maintiens ← ou →');
       return;
     }
-    if (!rally.seen[lane.id]) rally.count++;
+    const newLane = !rally.seen[lane.id];
+    if (newLane) rally.count++;
     rally.seen[lane.id] = true;
     if (lane.jump) {
       player.air = KART_JUMP_SECONDS;
-      player.boost = Math.max(player.boost, 0.58);
+      player.boost = Math.max(player.boost, RALLY_TERRAIN[fork.surface].boost);
       player.speed = Math.max(player.speed, 215);
     } else {
       player.gripTime = Math.max(player.gripTime, 1.65);
     }
     engine.spawnParticles(player.x, player.y, lane.color, 9);
+    if (newLane && rally.count === 3 && engine.track.rallyRule === 'quorum') {
+      player.boost = Math.max(player.boost, 0.85);
+      player.gripTime = Math.max(player.gripTime, 1.65);
+      engine.showMessage(en ? 'Quorum · Boost + grip · 3/4' : 'Quorum · Turbo + appui · 3/4');
+      return;
+    }
     const label = lane.jump ? (en ? 'Launch' : 'Envol') : (en ? 'Grip' : 'Appui');
     engine.showMessage(label + ' · ' + rally.count + '/4');
     return;

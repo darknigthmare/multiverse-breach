@@ -5,13 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { ORIGINAL_CAMPAIGN_UNIVERSES } from '../src/game/originalUniverseWave.js';
 import { DLC_PACK_MANIFESTS } from '../DLC/index.js';
 import { MOSAIC_CHARACTER_MISSIONS, MOSAIC_CHARACTER_MISSION_LEGACY } from '../src/game/mosaicCharacterMissions.js';
 import { createDlcProfileTransformer } from './dlcProfileTransform.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const missionPacks = DLC_PACK_MANIFESTS.filter(pack => ['halo', 'alien'].includes(pack.id));
-const baseUniverses = ['Nexus de Convergence', 'Ilyr Concordat', 'Valedor: The Shattered Crown'];
+const baseUniverses = ['Nexus de Convergence', ...ORIGINAL_CAMPAIGN_UNIVERSES];
 const modulePath = 'data/mosaicCharacterMissions.js';
 const adapterPath = 'src/game/mosaicCharacterMissions.js';
 
@@ -29,7 +30,8 @@ async function loadProfile(context, packIds) {
   await copyFile(path.join(root, 'src/game/mosaicCityRuntime.js'), path.join(directory, 'src/game/mosaicCityRuntime.js'));
   await copyFile(path.join(root, 'src/game/mosaicCharacterFollowups.js'), path.join(directory, 'src/game/mosaicCharacterFollowups.js'));
   for (const dependency of ['mosaicCharacterStories.js', 'mosaicDistrictContracts.js', 'mosaicMissionOperations.js', 'mosaicCityDeliveries.js',
-    'mosaicMissionCargo.js', 'mosaicCityRoutes.js', 'mosaicMissionWalks.js']) {
+    'mosaicMissionCargo.js', 'mosaicCityRoutes.js', 'mosaicMissionWalks.js',
+    'mosaicOriginalContracts.js', 'mosaicOriginalPlaces.js', 'originalUniversesManifest.json']) {
     await copyFile(path.join(root, 'src/game', dependency), path.join(directory, 'src/game', dependency));
   }
   for (const pack of missionPacks) {

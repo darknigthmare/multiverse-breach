@@ -198,3 +198,46 @@ test('enemy pursuit reaches a high player from the floor and can descend without
   }
   t.diagnostic(count + ' CPU climbs, descents and pit checks');
 });
+
+test('Nexus and Nym support both teams and each upper path across a whole breathing cycle', t => {
+  let jumps = 0;
+  for (const [universe, id] of [['Nexus de Convergence', 'nexus_relay'], ['Ilyr Concordat', 'ilyr_nym_moon']]) {
+    for (const [w, h] of [[760, 360], [1040, 460], [960, 540]]) {
+      const stage = { universe, mode: 'Smash', isCustomBattle: true };
+      const e = new EngineSmash(w, h, team, enemies, { add() {} }, () => {}, () => {}, stage);
+      try {
+        e.syncPreMatchFromServer(3000);
+        assert.equal(e.arena.id, id);
+        assert.equal(e.platforms.filter(p => p.motion).length, id === 'nexus_relay' ? 0 : 3);
+        const [floor, left, right, top] = e.platforms;
+        const { heroes, enemies: rivals, boss } = e.arena.spawns;
+        for (const { x, y } of [...heroes, ...rivals, boss]) {
+          assert.ok(floor.x1 < x && x < floor.x2 && y === floor.y);
+        }
+        const hero = e.getActiveHero();
+        for (const phase of [0, 1400, 2800, 4200]) {
+          for (const [base, x] of [[floor, .26], [floor, .74], [left, .5], [right, .5]]) {
+            e.mobilePlatformElapsedMs = phase;
+            e.updateDynamicPlatforms();
+            // The two lower shelves are reachable vertically from the deck.
+            // On the way up, move from their inside edge towards the centre.
+            const direction = base === left ? 1 : base === right ? -1 : 0;
+            const start = direction === 1 ? left.x2 - 10 : direction === -1 ? right.x1 + 10 : x * w;
+            place(hero, base, start);
+            step(e, { jump: true });
+            let ticks = 0;
+            while (!e.isOnGround(hero) && ticks++ < 110) {
+              const move = direction && direction * (x * w - hero.x) > 15;
+              step(e, { right: move && direction > 0, left: move && direction < 0 });
+            }
+            const target = direction ? top : x < .5 ? left : right;
+            assert.equal(e.isOnGround(hero), target, id + ' ' + phase + 'ms, ' + start + ' at ' + w);
+            assert.equal(hero.airJumps, 1);
+            jumps++;
+          }
+        }
+      } finally { e.dispose(); }
+    }
+  }
+  t.diagnostic(jumps + ' first-jump routes at three simulation sizes');
+});

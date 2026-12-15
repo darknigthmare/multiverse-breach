@@ -7,9 +7,20 @@ export const FIGHTER_WALL = 66;
 export const FIGHTER_GRAVITY = 1250;
 const layouts = [
   { id: 'cross', fr: 'Ponts croisés', en: 'Crossroads', color: '#4ee8dd',
-    worlds: ['Nexus de Convergence', 'Aevum Fracture', 'Neon Requiem', 'Meridian Clockwork', 'Méridien Creux', 'Ilyr Concordat', 'Helios 56'],
+    worlds: ['Aevum Fracture', 'Neon Requiem', 'Meridian Clockwork', 'Méridien Creux', 'Helios 56'],
     // Start from the outer thirds and carry speed towards the middle.
     offset: .25, inward: true, lift: 565, speed: 369 },
+  { id: 'nexus-relay', fr: 'Relais A.R.C.A.', en: 'A.R.C.A. relay', color: '#56f7dc',
+    worlds: ['Nexus de Convergence'],
+    // An unbraked approach from either side connects to the central relay.
+    offset: .22, inward: true, lift: 554, speed: 264,
+    relay: { lift: 600, speed: 329 } },
+  { id: 'ilyr-resonance', fr: 'Voies de résonance', en: 'Resonance lanes', color: '#c77dff',
+    worlds: ['Ilyr Concordat'],
+    // Five stations. Leave the rostrum via a high arc, then use a low
+    // return arc from the outer stations to re-enter from either flank.
+    offset: .28, inward: true, lift: 530, speed: 412,
+    relay: { lift: 648, speed: 180 } },
   { id: 'crest', fr: 'Crête', en: 'Crest', color: '#ffe391',
     worlds: ['The Aether Crown', 'Iron Tempest', 'Mandate of Nine Heavens', 'Aetherion: Seven Laws of Magic', 'Mythos Primordia', 'Viridienne Ultime'],
     effects: ['vent-steam', 'foliage', 'spores', 'starfield', 'aurora', 'coffee-steam'],
@@ -51,6 +62,10 @@ export function fighterArena(universe, material, width) {
   } else {
     lanes.push(lane(center - half, center + half, direction, layout.lift, layout.speed),
       lane(width - center - half, width - center + half, -direction, layout.lift, layout.speed));
+  }
+  if (layout.relay) {
+    const middle = width / 2;
+    lanes.push(lane(middle - half, middle + half, 0, layout.relay.lift, layout.relay.speed));
   }
   return { id: layout.id, fr: layout.fr, en: layout.en, color: layout.color, lanes };
 }

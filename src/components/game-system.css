@@ -111,3 +111,16 @@ body:has(.hub-screen.is-dedicated-game) .game-system-trigger { display: none; }
 .game-system-controls .network-status-badge { flex: 1 1 180px; }
 .game-system-menu .archive-drawer { max-width: 620px; }
 .game-system-menu .archive-drawer-content { display: block; }
+.game-save-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.game-save-badge {
+  position: absolute; top: -6px; right: -6px; border: 2px solid #311e19; border-radius: 50%;
+  width: 22px; height: 22px; display: grid; place-items: center; background: #ffbd7e; color: #311e19;
+  font: 800 16px/1 system-ui, sans-serif;
+}
+.game-save-recovery {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; margin-bottom: 18px;
+  border: 1px solid #ffbd7e; border-radius: 8px; color: #ffe5c9; background: #311e19;
+  font: .9375rem/1.45 system-ui, sans-serif; overflow-wrap: anywhere;
+}
+.game-save-recovery h3, .game-save-recovery p { margin: 0; }
+.game-save-recovery .btn-retro { min-width: 0; min-height: 44px; padding: 8px; font-size: .875rem; white-space: normal; overflow-wrap: anywhere; }

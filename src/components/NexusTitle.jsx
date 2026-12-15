@@ -25,7 +25,7 @@ function Emblem() {
   </svg>;
 }
 
-export default function NexusTitle({ lang, editions, ownedHeroes, onOpenWardrobe, hasCreatedProfile, hasFinishedPrologue, playerName, progressSummary,
+export default function NexusTitle({ lang, saveIssue, editions, ownedHeroes, onOpenWardrobe, hasCreatedProfile, hasFinishedPrologue, playerName, progressSummary,
   account, eventVariant, onLaunchEvent, onNewTrace, onContinue, onOpenCollection, onReplayPrologue,
   onOpenMode, dialog, setDialog, blocked, children }) {
   const fr = lang === 'fr';
@@ -100,6 +100,9 @@ export default function NexusTitle({ lang, editions, ownedHeroes, onOpenWardrobe
           {hasFinishedPrologue ? <span>Cycle {progressSummary.seasonLevel}</span>
             : <span>Prologue</span>}
         </div>}
+        {saveIssue && <p className="nexus-save-notice">{fr
+          ? 'Sauvegarde suspendue. Ouvre le menu Système pour récupérer ta Trace.'
+          : 'Saving paused. Open the System menu to recover your Trace.'}</p>}
         <nav ref={nav} aria-label={fr ? 'Menu principal' : 'Main menu'}>
           {entries.map(([id, label, onClick]) => <button type="button" key={id} data-action={id} onClick={onClick}>
             <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" strokeWidth="1.6" strokeLinejoin="round">

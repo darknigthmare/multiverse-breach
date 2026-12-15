@@ -1,3 +1,4 @@
+import { addOriginalWorldEnglish } from './originalUniverseEnglish.js';
 import originalUniversesManifest from './originalUniversesManifest.json' with { type: 'json' };
 import {
   ORIGINAL_CONTENT_NOTICE,
@@ -193,7 +194,10 @@ const prepareDefinition = (rawWorld) => {
 };
 
 export const ORIGINAL_UNIVERSE_MANIFEST = Object.freeze(
-  deepHydrateLocalization(originalUniversesManifest)
+  deepHydrateLocalization({
+    ...originalUniversesManifest,
+    universes: originalUniversesManifest.universes.map(addOriginalWorldEnglish)
+  })
 );
 
 export const ORIGINAL_UNIVERSE_DEFINITIONS = Object.freeze(

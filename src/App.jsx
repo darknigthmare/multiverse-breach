@@ -115,6 +115,7 @@ import {
   getOcCampaignEnding,
   getOcCampaignMission
 } from './game/ocCampaign';
+import { getEndingAppearance } from './game/ocCampaignEchoes.js';
 
 const SAVE_KEY = 'multiverse_breach_save_v2';
 const TUTORIAL_COMPANION_IDS = ['arca_mirelle', 'arca_bastion'];
@@ -1120,6 +1121,9 @@ function OcCampaignEndingScreen({
               <span>{lang === 'fr' ? 'CONSEQUENCE PERSISTANTE' : 'PERSISTENT CONSEQUENCE'}</span>
               <p>{localize(selectedEnding.consequence)}</p>
               <b>{localize(selectedEnding.rewardItemName)}</b>
+              <p>{lang === 'fr'
+                ? 'Après inscription, retrouve cet écho dans la Cité-Mosaïque en ouvrant le Carnet du terminal.'
+                : 'Once recorded, this echo is available in Mosaic City. Open the terminal’s Journal to read it.'}</p>
               <div className="oc-ending-credits">
                 {(OC_CAMPAIGN_EPILOGUE.credits || []).map((credit, index) => (
                   <span key={`${credit.name}-${index}`}>
@@ -2184,11 +2188,9 @@ function App() {
       completionRewardClaimed: true
     }));
     setInventory(prev => appendUnique(prev, [ending.rewardItemId, OC_CAMPAIGN_SKIN_ID].filter(Boolean)));
-    setHeroSkins(prev => ({ ...prev, [PLAYER_HERO_ID]: OC_CAMPAIGN_SKIN_ID }));
-    setPublicProfile(prev => ({
-      ...prev,
-      title: ending.profileTitle?.[lang] || ending.profileTitle?.fr || ending.profileTitle?.en || prev.title
-    }));
+    const appearance = getEndingAppearance(ocCampaignState, ending, lang);
+    if (appearance.equipSkin) setHeroSkins(prev => ({ ...prev, [PLAYER_HERO_ID]: OC_CAMPAIGN_SKIN_ID }));
+    if (appearance.title) setPublicProfile(prev => ({ ...prev, title: appearance.title }));
     setCurrentScreen('hub');
     setActiveStage(null);
     setLastBattleResult(null);
@@ -2643,7 +2645,8 @@ function App() {
     <>
       <GameDisplayPreferencesSync />
       {systemDialog && <GameSystemDialog key={systemDialog.id} dialog={systemDialog} lang={lang} onResolve={(id, value) => dialogQueueRef.current.settle(id, value)} />}
-      {currentScreen !== 'battle' && <GameSystemMenu key={currentScreen} lang={lang}>
+      {currentScreen !== 'battle' && <GameSystemMenu key={currentScreen} lang={lang}
+        saveIssue={localSaveIssue} onExportSave={exportSave} onExportBackup={exportPreservedSave}>
       <AudioControl lang={lang} muted={audioSettings.muted} onToggleMute={toggleMute} />
       <NetworkStatusBadge lang={lang} isOnline={isOnline} />
       {(currentScreen === 'hub' || (currentScreen === 'portal' && portalMode === 'store')) && (
@@ -2665,22 +2668,13 @@ function App() {
       )}
 
       </GameSystemMenu>}
-      {localSaveIssue && <aside role="alert" style={{ position: 'fixed', zIndex: 18000, bottom: 16, left: 16, right: 16, padding: 16, background: '#3b1717', color: '#fff0df', border: '2px solid #ffb478' }}>
-        <p>{['invalid-save', 'backup-failed'].includes(localSaveIssue)
-          ? (lang === 'fr' ? 'Trace illisible ou copie de secours impossible. Le fichier original est conserve; sauvegarde automatique bloquee. Exporte la trace conservee avant de choisir un import ou une nouvelle partie.' : 'Unreadable Trace or backup unavailable. Original bytes preserved; automatic saving blocked. Export the preserved Trace before importing or starting over.')
-          : localSaveIssue === 'save-conflict'
-          ? (lang === 'fr' ? 'Une autre fenêtre a modifié la Trace. Sauvegarde automatique suspendue pour ne pas écraser sa progression. Exporte tes changements de cette fenêtre avant de recharger.' : 'Another window changed the Trace. Automatic saving is paused to preserve its progress. Export this window’s changes before reloading.')
-          : (lang === 'fr' ? 'Sauvegarde locale impossible. Les achats de rotation sont bloqués. Exporte ta Trace avant de quitter ou de recharger.' : 'Local saving failed. Rotation purchases are blocked. Export your Trace before leaving or reloading.')}</p>
-        <button type="button" className="btn-retro" onClick={exportSave}>{lang === 'fr' ? 'Exporter cette Trace' : 'Export this Trace'}</button>
-        <button type="button" className="btn-retro" onClick={exportPreservedSave}>{lang === 'fr' ? 'Exporter la trace conservee' : 'Export preserved Trace'}</button>
-        <button type="button" className="btn-retro" onClick={() => window.location.reload()}>{lang === 'fr' ? 'Recharger la sauvegarde conservée' : 'Reload preserved save'}</button>
-      </aside>}
 
       {/* Screen Router */}
       {currentScreen === 'title' && <BuildIdentity lang={lang} />}
       {['title', 'profile', 'prologue'].includes(currentScreen) && (
         <IntroSequence
           phase={currentScreen}
+          saveIssue={localSaveIssue}
           lang={lang}
           playerProfile={playerProfile}
           setPlayerProfile={setPlayerProfile}

@@ -1,3 +1,5 @@
+import { getResonanceEvent } from '../../src/game/resonanceEventRules.js';
+import { combatEventPreview } from '../../src/game/combatEventPreview.js';
 import assert from 'node:assert/strict';
 import { HEROES_DB, EQUIP_ITEMS_DB, EVENT_ITEMS_DB } from '../../src/game/heroes.js';
 import { createPlayerHero } from '../../src/game/playerHero.js';
@@ -57,7 +59,7 @@ export async function auditCollection(vite) {
       [...invoke.toString().matchAll(/case\s+['"]([^'"]+)['"]\s*:/g)].map((m) => m[1]),
     );
     assert(explicit.size > 0, mode);
-    handlers.push({ invoke, explicit });
+    handlers.push({ explicit });
   }
   const stats = {};
   for (const universe of worlds) {
@@ -106,41 +108,12 @@ export async function auditCollection(vite) {
     const signatureHeroes = signatureActors.length;
     const direct = handlers.filter((handler) => handler.explicit.has(event?.effect)).length;
     assert(direct === 0 || direct === handlers.length, 'Mode-specific dispatch in ' + universe);
-    const eventDispatch = !event
-      ? 'missing'
-      : direct
-        ? signatureHeroes
-          ? 'both'
-          : 'explicit'
-        : signatureHeroes
-          ? 'signature'
-          : 'generic';
-    if (eventDispatch === 'generic') {
-      for (const { invoke } of handlers) {
-        // Call actual engine method on a minimal scene. Record base damage before defense.
-        const seen = [];
-        const scene = {
-          isMatchInputLocked: () => false,
-          playSfx() {},
-          particles: { add() {} },
-          itemTriggers: 0,
-          heroes: [{ currentHp: 5 }],
-          enemies: [{ currentHp: 25 }, { currentHp: 25 }, { currentHp: 0 }],
-          applyDamage(_, target, amount) {
-            seen.push([this.enemies.indexOf(target), amount]);
-          },
-        };
-        assert.equal(invoke.call(scene, event.effect), true, universe);
-        assert.deepEqual(
-          seen,
-          [
-            [0, 120],
-            [1, 120],
-          ],
-          universe,
-        );
-        assert.deepEqual(scene.heroes, [{ currentHp: 5 }], universe);
-      }
+    const rule = getResonanceEvent(event?.effect);
+    let eventDispatch = 'missing';
+    if (event && (direct || rule)) {
+      eventDispatch = rule?.family ? 'shared' : signatureHeroes ? 'both' : 'explicit';
+    } else if (signatureHeroes) {
+      eventDispatch = 'signature';
     }
     stats[universe] = {
       heroes: heroes.length,
@@ -153,6 +126,8 @@ export async function auditCollection(vite) {
       gearInPacks: gear.filter((g) => gearIds.has(g.id)).length,
       eventItem: Number(!!event),
       eventDispatch,
+      eventFamily: rule?.family || '',
+      eventMechanics: combatEventPreview(event, null, 'fr'),
       signatureHeroes,
       signatureNames: signatureActors.map((h) => h.name).join(' · '),
       outfitRights: pool.length,

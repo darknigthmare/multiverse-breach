@@ -58,6 +58,7 @@
   overflow-wrap: anywhere;
 }
 .extinction-layout small { text-transform: uppercase; letter-spacing: .04em; }
+.extinction-layout [data-fps-layout="resonance"] { grid-column: 1 / -1; }
 .extinction-layout button[aria-pressed=true] {
   border-color: var(--fps-accent);
   color: var(--fps-accent);

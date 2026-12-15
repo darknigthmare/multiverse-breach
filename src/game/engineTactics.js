@@ -23,6 +23,7 @@ import { SYNERGIES_DB } from './heroes';
 import { getEffectiveCombatDefense, resolveArchetypeCombatStats } from './combatStatPreparation';
 import { applyCombatHealing } from './combatHealing.js';
 import { captureTacticsSupportCommitment, getTacticsSupportProfile, getTacticsSupportCandidates, resolveTacticsSupport, applyTacticsSupport, tickTacticsSupport, getTacticsSupportDamageMultiplier, getTacticsSupportGuard } from './tacticsSupport.js';
+import { activateResonanceEvent, advanceEventContacts } from './resonanceEvents.js';
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getTacticsBattlefield, getTacticsMissionProfile } from './tacticsBattlefields';
 import { getGeneratedStageTexturePattern } from './generatedStageAssets';
@@ -151,6 +152,12 @@ export class EngineTactics {
     this.tiles = this.verticalTerrain
       ? this.terrain.surfaces.filter(surface => surface.type !== 'normal').map(surface => ({ ...surface, surfaceId: surface.id }))
       : this.battlefield.tiles || [];
+    // Signatures belong to the mission, never to a hero or the shared map.
+    // In Custom the same board keeps its six-vote control objective.
+    const quorum = this.battlefield.campaignQuorum;
+    this.assemblyQuorum = quorum && !stage.isCustomBattle && Number(stage.id) === quorum.mission
+      && stage.universe === this.battlefield.source.universe && this.objective === 'control'
+      ? { required: quorum.required, signed: new Set() } : null;
     const artifactTile = this.tiles.find(tile => tile.type === 'artifact');
     if (artifactTile && this.objective === 'protect') {
       this.protectedArtifact = {
@@ -219,6 +226,17 @@ export class EngineTactics {
       hero.archetypeSynergiesPrepared = true;
     });
 
+    // This vote concerns Sevrix alone. Keep the later campaign bosses out
+    // of the assembly and a finite guard so the five seats stay contestable.
+    if (this.assemblyQuorum) {
+      this.missionProfile = { ...this.missionProfile, reinforcementEvery: 0 };
+      if (!this.singleRoster && !this.exclusiveEnemyRoster) {
+        const archon = enemiesData.bosses?.find(enemy =>
+          (stage.bossId && enemy.id === stage.bossId) || (stage.bossName && enemy.name === stage.bossName));
+        enemiesData = { ...enemiesData, bosses: archon ? [archon] : [], worldBoss: null };
+        this.exclusiveEnemyRoster = true;
+      }
+    }
     this.enemiesData = enemiesData;
     this.finalePolicy = enemiesData.finalePolicy || null;
     this.enemies = [];
@@ -411,6 +429,7 @@ export class EngineTactics {
     this._sourceTacticsWave16?.releaseAll('dispose');
     this.clearSourceGyrodiskActionsWave17();
     this.disposed = true;
+    this.eventContacts = [];
     this.medicSupport?.dispose();
     this.timers.clear();
     this.turnQueue = [];
@@ -2569,12 +2588,20 @@ export class EngineTactics {
         const enemyOnTile = this.enemies.some(enemy => enemy.currentHp > 0 && (this.verticalTerrain ? this.verticalTerrain.objectiveContains(tile, enemy) : enemy.gridX === tile.x && enemy.gridY === tile.y));
         return heroOnTile && !enemyOnTile;
       });
+      const quorum = this.assemblyQuorum;
       if (advanceTurn && heldTiles.length > 0) {
-        this.objectiveProgress = Math.min(this.objectiveTarget, this.objectiveProgress + heldTiles.length);
-        this.objectiveEvents++;
-        this.particles.add(this.width / 2, 42, 0, -1, '#ffeb3b', 11, 38, 'text', 'ANCRAGE');
+        const newSeats = quorum ? heldTiles.filter(tile => tile.delegation && !quorum.signed.has(tile.delegation)) : [];
+        for (const seat of newSeats) quorum.signed.add(seat.delegation);
+        if (this.objectiveProgress < this.objectiveTarget || newSeats.length) {
+          this.objectiveProgress = Math.min(this.objectiveTarget, this.objectiveProgress + heldTiles.length);
+          this.objectiveEvents++;
+          const message = newSeats.length ? newSeats.map(tile => '✓ ' + tile.label).join(' · ') : quorum ? '+' + heldTiles.length : 'ANCRAGE';
+          this.particles.add(this.width / 2, 42, 0, -1, '#ffeb3b', 11, 38, 'text', message);
+        }
       }
-      if (this.objectiveProgress >= this.objectiveTarget) this.completeBattle('victory');
+      if (this.objectiveProgress >= this.objectiveTarget && (!quorum || quorum.signed.size >= quorum.required)) {
+        this.completeBattle('victory');
+      }
       return;
     }
 
@@ -3621,6 +3648,7 @@ export class EngineTactics {
   }
 
   applyDamage(attacker, defender, baseDmg, statusEffect = null, options = {}) {
+    if (defender?.combatEventBuffs?.iris_invuln > 0) return 0;
     if (!defender || !Number.isFinite(baseDmg) || baseDmg < 0 || this.disposed || this.paused || this.gameOver) return 0;
     const hp = defender === this.protectedArtifact || ['barrier', 'barrel', 'objective'].includes(defender.type) ? defender.hp : defender.currentHp;
     if (!Number.isFinite(hp) || hp <= 0) return 0;
@@ -3824,12 +3852,13 @@ export class EngineTactics {
   }
 
   // Active Combat Event Item trigger
-  triggerCombatEvent(effect) {
+  triggerCombatEvent(effect, carrier = null) {
     if (this.sourceScene) return false;
     if (this.disposed || this.paused || this.gameOver || typeof effect !== 'string' || !effect.trim()) return false;
-    this.playSfx('special');
-    this.particles.add(this.width/2, this.height/2, 0, 0, '#ffffff', 300, 30, 'glitch');
-
+    const handled = activateResonanceEvent(this, 'Tactics', effect, carrier);
+    if (handled !== null) {
+      return handled;
+    }
     switch (effect) {
       case 'hammer_strike':
       case 'redeemer_blast':
@@ -3908,6 +3937,7 @@ export class EngineTactics {
         break;
       }
       case 'iris_invuln': {
+        this.heroes.forEach(hero => grantCombatEventBuff(hero, effect));
         const duration = 240;
         this.heroes.forEach(h => {
           if (h.currentHp > 0) {
@@ -3950,14 +3980,11 @@ export class EngineTactics {
         }
         break;
       }
-      default: {
-        this.enemies.forEach(e => {
-          if (e.currentHp > 0) {
-            this.applyDamage({ gridX: e.gridX - 1, gridY: e.gridY, stats: { atk: 1 }, simple: { dmg: 1 }, primaryColor: '#ffeb3b' }, e, 120, null, { ignoreCover: true });
-          }
-        });
-      }
+      default:
+        return false;
     }
+    this.playSfx('special');
+    this.particles.add(this.width/2, this.height/2, 0, 0, '#ffffff', 300, 30, 'glitch');
     return true;
   }
   update() {
@@ -3987,6 +4014,7 @@ export class EngineTactics {
       this.completeBattle('victory');
       return;
     }
+    advanceEventContacts(this);
     this.medicSupport.advance();
     [...this.heroes, ...this.enemies].forEach(unit => { tickCombatEventBuffs(unit); if (!this.verticalTerrain) tickTacticsSupport(unit); });
 
@@ -4095,8 +4123,8 @@ export class EngineTactics {
     this.advanceScheduledActions();
   }
 
-  draw(ctx, animTime) {
-    if (this.verticalTerrain) {const result=this.verticalTerrain.draw(ctx, animTime);
+  draw(ctx, animTime, lang = 'fr') {
+    if (this.verticalTerrain) {const result=this.verticalTerrain.draw(ctx, animTime, lang);
     drawPhotographicEvidenceWave17(ctx,[...this.heroes,...this.enemies]);
     drawBubbleCapturesWave17(ctx,[...this.heroes,...this.enemies]);
     drawMediGunBeamsWave17(ctx,[...this.heroes,...this.enemies],{height:unit=>(this.heroes.includes(unit)?72:68)*this.getUnitRenderScale(unit.terrainRenderPosition?.y??unit.gridY)});
@@ -4481,8 +4509,23 @@ export class EngineTactics {
     }
   }
 
-  drawTacticsObjectiveHud(ctx) {
-    const pct = Math.min(1, this.objectiveProgress / Math.max(1, this.objectiveTarget));
+  getObjectiveFraction() {
+    // Count each vote and each required delegation once. A full tally with
+    // only one signature must not display a completed bar or grant full score.
+    const quorum = this.assemblyQuorum;
+    const agreements = quorum ? Math.min(quorum.required, quorum.signed.size) : 0;
+    return Math.min(1, (this.objectiveProgress + agreements) / Math.max(1, this.objectiveTarget + (quorum?.required || 0)));
+  }
+
+  getAssemblyTally(lang) {
+    const { signed, required } = this.assemblyQuorum;
+    const votes = this.objectiveProgress + '/' + this.objectiveTarget;
+    const count = Math.min(required, signed.size) + '/' + required;
+    return lang === 'en' ? 'Peoples ' + count + ' · Votes ' + votes : 'Peuples ' + count + ' · Voix ' + votes;
+  }
+
+  drawTacticsObjectiveHud(ctx, lang = 'fr') {
+    const pct = this.getObjectiveFraction();
     ctx.fillStyle = 'rgba(0,0,0,0.72)';
     ctx.fillRect(18, 32, 315, this.escortIdentity ? 80 : 62);
     ctx.strokeStyle = this.getBattlefieldAccent();
@@ -4490,22 +4533,30 @@ export class EngineTactics {
     ctx.fillStyle = '#dff';
     const recovering = this.objective === 'artifact' && this.battlefield.recovery;
     const collecting = recovering && !this.isRecoveryReady();
-    ctx.font = recovering ? 'bold 12px monospace' : '8px "Press Start 2P"';
-    const directive = collecting
+    const quorum = this.assemblyQuorum;
+    ctx.font = recovering || quorum ? 'bold 12px monospace' : '8px "Press Start 2P"';
+    const directive = quorum ? this.getAssemblyTally(lang) : collecting
       ? `Collecte ${this.collectedArtifactKeys.size}/${recovering.sites.length} · puis dépôt en ${String.fromCharCode(65 + recovering.destination.x)}${recovering.destination.y + 1}`
-      : this.getObjectiveText('fr');
+      : this.getObjectiveText(lang);
     ctx.fillText(directive.toUpperCase().slice(0, 44), 28, 48, 295);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.fillRect(28, 60, 248, 8);
     ctx.fillStyle = this.getBattlefieldAccent();
     ctx.fillRect(28, 60, 248 * pct, 8);
     ctx.fillStyle = '#fff';
-    ctx.fillText(`${this.objectiveProgress}/${this.objectiveTarget}`, 284, 68);
+    ctx.fillText(quorum ? Math.round(pct * 100) + '%' : `${this.objectiveProgress}/${this.objectiveTarget}`, 284, 68);
     ctx.fillStyle = this.getBattlefieldAccent();
-    ctx.font = recovering ? 'bold 12px monospace' : '7px "Press Start 2P"';
-    const hint = collecting
+    ctx.font = recovering || quorum ? 'bold 12px monospace' : '7px "Press Start 2P"';
+    let hint = collecting
       ? this.getRecoveryLocations()
-      : this.missionProfile.label?.fr || this.missionProfile.tier;
+      : this.missionProfile.label?.[lang] || this.missionProfile.tier;
+    if (quorum) {
+      const open = this.tiles.filter(tile => tile.delegation && !quorum.signed.has(tile.delegation))
+        .map(tile => String.fromCharCode(65 + tile.x) + (tile.y + 1)).join(' ');
+      hint = quorum.signed.size < quorum.required
+        ? (lang === 'en' ? 'Seek support at ' : 'Accords possibles en ') + open
+        : lang === 'en' ? 'Quorum met · Hold a seat' : 'Quorum atteint · Tenez un siège';
+    }
     ctx.fillText(hint.toUpperCase().slice(0, 38), 28, 86, 295);
     if (this.escortIdentity) {
       ctx.fillStyle = this.escortIdentity.provisional ? '#ffdf8b' : '#9ff9eb';
@@ -4589,6 +4640,11 @@ export class EngineTactics {
   }
 
   getObjectiveText(lang = 'fr') {
+    if (this.assemblyQuorum && this.objective === 'control') {
+      return this.getAssemblyTally(lang) + (lang === 'en'
+        ? ' · Hold a seat at turn end for one vote. Pledges remain in effect after you leave.'
+        : ' · Chaque siège tenu en fin de tour rapporte une voix. Chaque peuple reste allié après votre départ.');
+    }
     const instruction = campaignDirective(this, lang);
     if (instruction) return instruction;
     if (this.sourceScene) {
@@ -4671,7 +4727,7 @@ export class EngineTactics {
   }
 
   getCombatSummary() {
-    const objectivePct = Math.round(Math.min(1, this.objectiveProgress / Math.max(1, this.objectiveTarget)) * 100);
+    const objectivePct = Math.round(this.getObjectiveFraction() * 100);
     const defeatedEnemies = this.enemies.filter(enemy => enemy.currentHp <= 0).length;
     const survivingHeroes = this.heroes.filter(hero => hero.currentHp > 0).length;
     const score = Math.max(0, Math.round(
@@ -4695,6 +4751,10 @@ export class EngineTactics {
       objectivePct,
       objectiveProgress: this.objectiveProgress,
       objectiveTarget: this.objectiveTarget,
+      ...(this.assemblyQuorum ? {
+        requiredDelegations: this.assemblyQuorum.required,
+        signedDelegations: [...this.assemblyQuorum.signed]
+      } : {}),
       sourceEncounter: getSourceSceneSummary(this.sourceScene) || getRexEncounterSummary(this.rexEncounter) || getScarabEncounterSummary(this.scarabEncounter),
       missionProfile: this.missionProfile,
       reinforcementsCalled: this.reinforcementsCalled,

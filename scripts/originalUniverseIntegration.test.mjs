@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createServer } from 'vite';
+import { createServer } from './fixtures/ssrTestServer.mjs';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, '..');
@@ -368,4 +368,48 @@ test('originalCampaign worlds are visible and excluded from DLC classification',
     assert.equal(defaultHidden.has(universe), false, `${universe} must be visible by default`);
     assert.equal(dlcUniverses.has(universe), false, `${universe} must not be classified as DLC`);
   });
+});
+
+test('Cell ZERO and the twenty original worlds have individual FR/EN stories on their existing personal stages', async () => {
+  const { ORIGINAL_CHARACTER_STORIES: stories } = await vite.ssrLoadModule('/src/game/originalCharacterStories.js');
+  const { projectCharacterArcStage } = await vite.ssrLoadModule('/src/game/characterArcStage.js');
+  const { getStableContentIndex } = await vite.ssrLoadModule('/src/game/dlcContentIdentity.js');
+  const worlds = new Set(['Nexus de Convergence', ...originalUniverseModule.ORIGINAL_CAMPAIGN_UNIVERSES]);
+  const roster = heroModule.HEROES_DB.filter(hero => worlds.has(hero.universe));
+  assert.equal(roster.length, 71);
+  assert.deepEqual(new Set(Object.keys(stories)), new Set(roster.map(h => h.id)));
+
+  const modes = { RPG: 0, Tactics: 0, Smash: 0 };
+  const seen = { fr: new Set(), en: new Set() };
+  for (const hero of roster) {
+    const arcs = narrativeModule.CHARACTER_NARRATIVE_ARCS.filter(arc => arc.heroId === hero.id);
+    assert.equal(arcs.length, 1, hero.id);
+    const [arc] = arcs;
+    const index = getStableContentIndex('generatedCharacterArcs', hero.id);
+    const stage = projectCharacterArcStage(arc);
+    assert.equal(arc.id, hero.id + '_personal_thread');
+    assert.equal(stage.id, 9300 + index);
+    assert.equal(stage.requiredTeam.heroId, hero.id);
+    assert.equal(stage.universe, hero.universe);
+    assert.deepEqual(arc.unlock, index % 2 === 0
+      ? { type: 'level', value: 2 + index % 4 }
+      : { type: 'clears', value: 2 + index % 10 });
+    assert.equal(stage.rewardItemId, 'char_auto_' + hero.id + '_nexus');
+    assert.equal(narrativeModule.SKIN_CATALOG[stage.rewardItemId].heroId, hero.id);
+    assert.deepEqual([stage.goldPrize, stage.shardPrize, stage.tokenPrize], [150, 60, 2]);
+    modes[stage.mode]++;
+    assert.equal(arc.missions.length, 3);
+    const story = stories[hero.id];
+    assert.deepEqual([arc.intro, arc.missions, arc.outro], [story.intro, story.missions, story.outro]);
+    for (const lang of ['fr', 'en']) {
+      assert.equal(stage.displayName[lang], hero.name + ' · ' + story.title[lang]);
+      for (const words of [story.title, arc.intro, ...arc.missions, arc.outro]) {
+        const text = words[lang].trim();
+        assert.ok(text && words.fr !== words.en, hero.id + ' ' + lang);
+        assert.ok(!seen[lang].has(text), 'Repeated passage for ' + hero.id + ' in ' + lang);
+        seen[lang].add(text);
+      }
+    }
+  }
+  assert.deepEqual(modes, { RPG: 24, Tactics: 36, Smash: 11 });
 });

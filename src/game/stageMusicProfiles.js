@@ -1,4 +1,5 @@
-// Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
+// Base worlds and individually packaged DLC share the same music runtime.
+import { createOriginalWorldMusic } from './originalWorldMusic.js';
 import * as dlcThalassaMnemique from '../../DLC/ThalassaMnemique/data/stageMusicProfiles.js';
 import * as dlcMeridienCreux from '../../DLC/MeridienCreux/data/stageMusicProfiles.js';
 import * as dlcViridienneUltime from '../../DLC/ViridienneUltime/data/stageMusicProfiles.js';
@@ -536,6 +537,7 @@ export const MUSIC_PROFILE_FAMILIES = {
 const detailedOverride = (family, override) => mergeProfile(MUSIC_PROFILE_FAMILIES[family], override);
 
 export const MUSIC_PROFILE_OVERRIDES = {
+  ...createOriginalWorldMusic({ SCALE_LIBRARY, detailedOverride }),
   'Nexus de Convergence': detailedOverride('nexusArchive', {
     id: 'mus-nexus-de-convergence',
     confidence: 'A-OC',
@@ -631,6 +633,7 @@ export const MUSIC_PROFILE_OVERRIDES = {
 };
 
 const LOOKUP_ALIASES = {
+  'doom sweeper safe apocalypse': 'Doom Sweeper — Safe Apocalypse',
   nexus: 'Nexus de Convergence',
   'nexus de convergence': 'Nexus de Convergence',
   matrix: 'The Matrix',
@@ -941,8 +944,14 @@ const buildSequence = (profile, seed, stateConfig, modeConfig) => {
         const patternIndex = stepInBar % profile.patterns.lead.length;
         const pulse = profile.patterns.lead[patternIndex] || 0;
         const sectionDensity = Math.max(0.08, density * section.density);
-        const allowLead = pulse > 0 && rng() < Math.min(0.98, pulse * sectionDensity) && rng() > profile.restChance;
-        if (allowLead) {
+        const motif = profile.patterns.motif;
+        // Play the full authored phrase once at each section entrance.
+        // Subsequent bars thin it according to the current game state.
+        const allowLead = pulse > 0 && ((motif && bar === 0)
+          || (rng() < Math.min(0.98, pulse * sectionDensity) && rng() > profile.restChance));
+        if (allowLead && motif) {
+          melodyDegree = motif[patternIndex] + chordDegree + (section.transpose || 0);
+        } else if (allowLead) {
           const directionRoll = rng();
           melodyDegree += directionRoll < 0.18 ? -2 : directionRoll < 0.46 ? -1 : directionRoll < 0.7 ? 0 : directionRoll < 0.9 ? 1 : 2;
           melodyDegree = Math.max(-profile.scale.length, Math.min(profile.scale.length * 2, melodyDegree));
@@ -1037,6 +1046,9 @@ export const resolveStageMusicProfile = (stage = {}, requestedState = 'battle') 
     key,
     seed,
     profileId: profile.id,
+    ...(profile.worldKey && sourceUniverses.length === 1 ? {
+      cue: `oc.${profile.worldKey}.music.${state === 'grid' || state === 'hub' ? 'grid' : bossLayerEnabled ? 'boss' : 'battle'}`
+    } : {}),
     family: profile.family,
     confidence: profile.confidence,
     sourcePolicy: profile.sourcePolicy,

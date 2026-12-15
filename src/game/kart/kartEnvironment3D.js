@@ -9,7 +9,7 @@ export const KART_LANDMARK_KINDS = Object.freeze([
   'tree', 'palm', 'voxel-tree', 'rock', 'mountain', 'canyon', 'ruins', 'ring',
   'halo-ring', 'pipe', 'mushroom', 'temple', 'pyramid', 'industrial', 'reactor',
   'castle', 'house', 'checker-hill', 'frigate', 'ship', 'antenna', 'dish', 'block',
-  'forerunner', 'bulkhead', 'sandstone-terrace'
+  'forerunner', 'bulkhead', 'sandstone-terrace', 'quorum', 'toll-gate'
 ]);
 
 export function meshBuilder() {
@@ -130,7 +130,27 @@ export function buildLandmarkMesh(landmark) {
   const d = Math.max(2, Number(landmark.depth) || 36);
   const color = landmark.color || '#657785', accent = landmark.accent || '#8ad8d3';
   const kind = landmark.kind || 'rock';
-  if (kind === 'block') {
+  if (kind === 'quorum') {
+    // Five tapered resonators, one per Assembly sector, around a common core.
+    addCylinder(mesh, 0, 0, 0, d * 0.48, h * 0.1, color, 5);
+    for (let i = 0; i < 5; i++) {
+      const angle = i * 2 * Math.PI / 5;
+      const x = Math.sin(angle) * w * 0.37, z = Math.cos(angle) * d * 0.37;
+      const top = h * (0.74 - Math.cos(angle) * 0.2);
+      addTaperedBlock(mesh, x, 0, z, w * 0.18, top, d * 0.18, 0.42, color);
+      addCylinder(mesh, x, top, z, d * 0.065, h * 0.06, accent, 5, 0);
+    }
+    addCylinder(mesh, 0, h * 0.3, 0, d * 0.07, h * 0.45, '#77f2ff', 5);
+  } else if (kind === 'toll-gate') {
+    for (const side of [-1, 1]) addBox(mesh, side * w * 0.44, 0, 0, w * 0.12, h, d, color);
+    addBox(mesh, 0, h * 0.83, 0, w, h * 0.11, d, tint(color, 0.7));
+    for (const i of [-1, 0, 1]) {
+      const x = i * w * 0.24;
+      addBox(mesh, x, h * 0.48, 0, w * 0.025, h * 0.36, d * 0.12, accent);
+      addBox(mesh, x, h * 0.29, 0, w * 0.17, h * 0.29, d * 0.44, color);
+      for (const z of [-1, 1]) addBox(mesh, x, h * 0.36, z * d * 0.22, w * 0.095, h * 0.06, 1, '#ffe5a7');
+    }
+  } else if (kind === 'block') {
     addBox(mesh, 0, 0, 0, w, h, d, color);
     addBox(mesh, 0, h, 0, w, Math.max(1, h * 0.025), d, accent);
   } else if (kind === 'forerunner') {

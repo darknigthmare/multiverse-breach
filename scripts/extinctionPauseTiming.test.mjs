@@ -1,4 +1,5 @@
 import * as arena from '../src/game/extinctionArena.js';
+import * as resonance from '../src/game/extinctionResonance.js';
 import * as roles from '../src/game/extinctionRoles.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -45,7 +46,7 @@ const makeState = () => ({
 const makeHarness = () => {
   const state = makeState();
   const environment = {
-    ...arena, ...directives, ...roles,
+    ...arena, ...resonance, ...directives, ...roles,
     getExtinctionProtocolSpeedFactor,
     createFixedStepClock,
     tickExtinctionProtocols,

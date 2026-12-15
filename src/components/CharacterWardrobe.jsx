@@ -33,8 +33,8 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
         ? 'Les tenues livrées utilisent des sprites statiques en pied. Leur provenance distingue les références des adaptations. Les tenues et effets disponibles sont équipables, sans changement de statistiques ; les concepts restent à produire.'
         : 'Delivered outfits use static full-body sprites. Their provenance distinguishes references from adaptations. Available outfits and effects can be equipped without statistic changes; concepts still need artwork.')
       : (fr
-        ? 'Officiel décrit la provenance, pas une validation 1:1 du sprite. Les costumes sont à produire ; seuls les effets au sol sont équipables. Aucun changement de statistiques.'
-        : 'Official describes provenance, not 1:1 sprite approval. Outfits still need artwork; only ground effects can be equipped. No statistic changes.')}</p>
+        ? 'Les tenues officielles documentées et les créations du Nexus attendent leurs graphismes. Les droits débloqués restent dans le vestiaire. Les effets au sol sont déjà disponibles.'
+        : 'Documented official outfits and Nexus concepts still need artwork. Unlocked rights stay in the wardrobe. Ground effects are available now.')}</p>
     <div className="character-wardrobe__sections" role="group" aria-label={fr?'Catégories du vestiaire':'Wardrobe categories'}>
       {[...(produced.length?[[ 'produced',fr?'Tenues disponibles':'Available outfits',produced.length ]]:[]),[ 'official',fr?'Officiels':'Official',official.length ],['original',fr?'Créations Nexus':'Nexus concepts',originals.length],['effects',fr?'Effets disponibles':'Available effects',effects.length]].map(([id,label,count])=>
         <button type="button" key={id} aria-pressed={section===id} onClick={()=>{setSection(id);setQuery('');}}>{label} <span>{count}</span></button>)}
@@ -120,7 +120,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
     </details>}
     {!readOnly && onSelect && <div className="character-wardrobe__footer">
       <button type="button" onClick={()=>onSelect(null)}>{fr?'Revenir à l’apparence d’origine':'Restore origin appearance'}</button>
-      <p>{fr?'Les tenues et effets sélectionnés sont désactivés dans les scènes à incarnation verrouillée.':'Selected outfits and effects are disabled in incarnation-locked scenes.'}</p>
+      <p>{fr?'Les scènes à incarnation verrouillée gardent l’apparence d’origine, quelle que soit la palette, la tenue ou l’effet choisi.':'Incarnation-locked scenes keep the original look regardless of the selected palette, outfit or effect.'}</p>
       {selected==='ASSET_PENDING' && <p role="status">{fr?'La sélection sauvegardée attend ses graphismes : l’apparence d’origine est utilisée.':'Saved selection needs artwork: origin appearance is used.'}</p>}
     </div>}
   </div>;

@@ -1,4 +1,5 @@
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
+import { ORIGINAL_CITY_PLACES } from './mosaicOriginalPlaces.js';
 import * as dlcResidentEvil from '../../DLC/ResidentEvil/data/mosaicUniversePlaces.js';
 import * as dlcHalo from '../../DLC/Halo/data/mosaicUniversePlaces.js';
 import * as dlcHalfLife from '../../DLC/HalfLife/data/mosaicUniversePlaces.js';
@@ -14,6 +15,7 @@ import * as dlcFuturama from '../../DLC/Futurama/data/mosaicUniversePlaces.js';
 
 /** City source places, with localized ambience; geometry and service IDs unchanged. */
 export const UNIVERSE_HUB_PLACES = {
+  ...ORIGINAL_CITY_PLACES,
   'Resident Evil': dlcResidentEvil.createUniverseHubPlaces(),
   Halo: dlcHalo.createUniverseHubPlaces(),
   'Half-Life': dlcHalfLife.createUniverseHubPlaces(),
@@ -43,7 +45,7 @@ const MOODS_EN = {
   "Futurama": "transport tubes, neon lights, orbital deliveries"
 };
 const localizedPlace = (key, lang) => ({ ...UNIVERSE_HUB_PLACES[key],
-  mood: lang === 'en' ? (MOODS_EN[key] || UNIVERSE_HUB_PLACES[key].mood) : UNIVERSE_HUB_PLACES[key].mood });
+  mood: lang === 'en' ? (UNIVERSE_HUB_PLACES[key].englishMood || MOODS_EN[key] || UNIVERSE_HUB_PLACES[key].mood) : UNIVERSE_HUB_PLACES[key].mood });
 
 export const getUniverseHubPlace = (universe, lang = 'fr') => {
   const direct = Object.hasOwn(UNIVERSE_HUB_PLACES, universe) ? localizedPlace(universe, lang) : null;
