@@ -263,3 +263,13 @@ Le [bilan des niveaux et des règles de terrain](development/BILAN_NIVEAUX_2026-
 Le [rapport des 525 Trames](audits/trames-2026-12-15/README.md) couvre le Nexus, les 20 mondes de la campagne originale et les 504 univers optionnels. L’[atlas consultable hors ligne](audits/trames-2026-12-15/index.html) et son [tableau par univers](audits/trames-2026-12-15/univers.csv) distinguent présence en catalogue, comportement des moteurs et état des illustrations.
 
 Pour la révision `bc4a63a76`, les 1 810 combattants ont quatre commandes. Sur les 525 objets événementiels, 493 empruntent le même traitement de dégâts dans les trois moteurs testés. Comparer la promesse du dossier, l’action du personnage et la conséquence conservée dans la Trace reste prioritaire. Les scénarios proposés dans l’audit sont des pistes de travail.
+
+## 25. Les Trames en jeu · 15 décembre 2026
+
+Le [bilan de continuité](audits/continuite-2026-12-15/README.md) actualise les mesures de la section 24 pour la révision `13467dc0c`. L’[atlas des 525 mondes](audits/continuite-2026-12-15/index.html) permet de retrouver un héros, un contrat de la Cité par son monde, un lieu, une épreuve pacifique ou un objet. Le [carnet de jeu](audits/continuite-2026-12-15/carnet.html) montre les commandes et les terrains. Sa dernière capture révèle une fin.
+
+**Assemblée d’Ilyr.** En campagne tactique, six voix et les accords de trois délégations différentes sont nécessaires. Un accord survit au départ du siège. En kart, la troisième branche distincte sur l’Anneau des cinq voix réunit turbo et appui. En Extinction, sélectionne Ixo-9 et Résonance pour comparer sur le plan les deux cercles actifs au sol.
+
+**Arsenal.** Chaque ultime des 20 mondes originaux demande une jauge ATB pleine en RPG. L’artefact équipé est utilisable une fois par combat. Les reliques de mission apparaissent dans une section distincte. Vérifie le porteur avant une invocation liée.
+
+**Cité et récits.** Depuis le Parvis des Trames, retrouve le registre de Mirelle au balcon de la Route X. Ouvre le Carnet du terminal pour relire les fins découvertes. Les 71 héros de base ont chacun un arc bilingue. Les 101 arcs de personnages non combattants des Trames optionnelles proposent des épreuves sans adversaire.
