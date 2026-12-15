@@ -345,3 +345,13 @@ A.R.C.A. maintient un passage vers une parcelle de chaque univers dont l’Ancre
 **La traversée** relie cinq anneaux. Dans le plan, commence par l’aller. Repère les sorties vers la place puis tente le retour. Le meilleur temps et la plus longue série sont enregistrés pour chaque sens. Les deux relais ouvrent un raccourci permanent dans la progression du quartier.
 
 L’[atlas interactif](bible/cite.html) permet d’étudier ces embranchements avant d’entrer dans la Galerie. Le [guide de visite](bible/CITE.md) décrit le partage entre les décors propres à un lieu et les constructions issues des 24 milieux.
+
+## 30. Konoha et les promenades de la Cité
+
+**À Konoha**, une sortie de classe donne le rythme du quartier. Depuis la place, on voit le rideau d’Ichiraku, le toit de la rotonde et les fenêtres de l’Académie. Les sentiers du sud conduisent aux bambous du terrain d’exercice. À l’est, trois ponts distribuent les rues des bains et des cascades. Les quatre sceaux du relief ocre sont une interprétation graphique propre à cette Trame.
+
+**À Ame**, la pluie coule le long des passerelles et rassemble les reflets au pied des conduites. Dans la **Feuille modernisée**, la voie ferrée longe l’arène. Les marques qui traversent les gradins de **Two Blue Vortex** permettent de reconnaître la même structure après la rupture.
+
+**Le carnet de promenade** garde trois étapes par quartier. Dans le plan, sélectionner P1, P2 ou P3 et rejoindre la destination à pied. La visite est enregistrée séparément des panoramas. L’ordre est libre, un retour dans un quartier retrouve les marques déjà obtenues.
+
+L’[atelier de Konoha](bible/cite.html#universe-naruto) et le [registre des sources et des choix de production](bible/CITE.md) documentent la réalisation des 525 quartiers. Chaque élément exporté a un PNG transparent, un pivot, une emprise et un prompt individuel. Le sol et les trajectoires s’exportent séparément.

@@ -1,8 +1,15 @@
 """Offline inspection with the same Canvas layers as the City and no asset server."""
+import argparse
+import base64
+import json
 from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
 from shutil import which
 from playwright.sync_api import sync_playwright,expect
 
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--pack', type=Path, help='Also export all independent sprites and briefs in a ZIP file.')
+args=parser.parse_args()
 html = (Path(__file__).parents[2] / 'docs/bible/cite.html').read_text(encoding='utf-8')
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
@@ -14,8 +21,23 @@ with sync_playwright() as pw:
     assert not errors, errors
     expect(p.locator('#places a')).to_have_count(525)
     expect(p.locator('#type option')).to_have_count(25)
-    expect(p.locator('#world')).to_have_text('Halo')
+    expect(p.locator('#world')).to_have_text('Naruto')
     p.screenshot(path='/tmp/land-guide.png')
+    expect(p.locator('#element')).to_have_value('office')
+    p.locator('#element').select_option('ramen')
+    assert 'Ichiraku' in p.locator('#brief').input_value()
+    for control, ext in [('extract', '.png'), ('savebrief','.txt')]:
+        with p.expect_download() as grab:
+            p.locator('#'+control).click()
+        assert grab.value.suggested_filename=='universe-naruto-ramen'+ext
+        assert grab.value.path().stat().st_size>500
+    for control, name in [('baseLayer','sol.png'), ('sceneBrief','quartier.txt')]:
+        with p.expect_download() as grab:
+            p.locator('#'+control).click()
+        assert grab.value.suggested_filename=='universe-naruto-'+name
+        assert grab.value.path().stat().st_size>1000
+    p.locator('#studio').scroll_into_view_if_needed()
+    p.screenshot(path='/tmp/k-studio.png')
     for w in [1366,390,320]:
         p.set_viewport_size({'width':w,'height':820})
         p.locator('#search').fill('raccoon')
@@ -30,7 +52,7 @@ with sync_playwright() as pw:
         expect(p.locator('#open')).to_have_attribute('aria-pressed','true')
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
         p.locator('#zoom').click()
-        assert p.evaluate("document.getElementById('field').scrollWidth===1920")
+        assert p.evaluate("document.getElementById('field').scrollWidth===2880")
         p.locator('#zoom').click()
         p.get_by_role('link', name='Viridienne',exact=True).click()
         expect(p.locator('#world')).to_have_text('Viridienne Ultime')
@@ -41,15 +63,45 @@ with sync_playwright() as pw:
     assert not errors, errors
     print('3 viewport checks, 525 districts, links, zoom, detours and gate controls OK',flush=True)
     # Force every district through the actual drawing and route handlers.
-    total = p.evaluate("""() => {
+    archive=ZipFile(args.pack,'w',compression=ZIP_DEFLATED) if args.pack else None
+    if archive:
+        def save(folder, brief, sprites):
+            archive.writestr(folder + '/quartier.txt',brief)
+            archive.writestr(folder + '/ancrages.json',json.dumps({s['id']:s['geometry'] for s in sprites},indent=2))
+            for s in sprites:
+                file=folder + '/' + s['id']
+                archive.writestr(file+'.png',base64.b64decode(s['png']))
+                archive.writestr(file+'.txt',s['text'])
+        p.expose_function('saveSprites',save)
+    total = p.evaluate("""async () => {
       const byId = id => document.getElementById(id);
       const canvas = byId('plan'), ctx = canvas.getContext('2d');
       const samples = new Set(), titles = new Set();
+      let spriteCount=0;
       const links = Array.from(byId('places').children);
       for(const a of links) {
         history.replaceState(null,'',a.hash);
         window.onhashchange();
         if(byId('world').textContent !== a.firstChild.textContent) throw Error(a.hash);
+        const element=byId('element'), sprite=byId('sample'), bundle=[];
+        const options=Array.from(element.options).map(o=>o.value);
+        if(options.length<4) throw Error(a.hash+' missing props');
+        for(const [id,open] of [...options.map(k=>[k,false]),['pass',true]]) {
+          if(open) byId('open').click();
+          element.value=id;
+          element.onchange();
+          const name=id==='pass'?(open?'pass-open':'pass-closed'):id;
+          const geometry=JSON.parse(sprite.dataset.geometry);
+          if(sprite.hidden || !geometry.pivot || geometry.pivot.w!==sprite.width || geometry.pivot.h!==sprite.height)
+            throw Error(a.hash+' invisible '+name);
+          const text=byId('brief').value;
+          if(!text.includes('https://github.com/') || !text.includes('pivot') || !text.includes(id))
+            throw Error(a.hash+' brief '+name);
+          if(window.saveSprites) bundle.push({id:name,text,geometry,png:sprite.toDataURL().split(',')[1]});
+          spriteCount++;
+        }
+        if(window.saveSprites) await window.saveSprites(a.hash.slice(1),byId('scene').value,bundle);
+        byId('open').click();
         const to=byId('to');
         to.value='0';
         to.onchange({target:to});
@@ -64,8 +116,10 @@ with sync_playwright() as pw:
         titles.add(byId('name').textContent);
         if(ctx.getImageData(960,590,1,1).data[3]!==255) throw Error(a.hash+' alpha');
       }
-      return [links.length,samples.size,titles.size];
+      return [links.length,samples.size,titles.size,spriteCount];
     }""")
-    print('Rendered districts, distinct previews and names',total,flush=True)
-    assert total == [525,525,525] and not errors, errors
+    if archive:
+        archive.close()
+    print('Rendered districts, distinct previews, names, sprite layers',total,flush=True)
+    assert total[:3]==[525,525,525] and total[3]>=525*5 and not errors, errors
     browser.close()

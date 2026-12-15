@@ -60,6 +60,9 @@ export function localMapDestinations(district, layout, atlas, services, lang, fl
     ...services.map(s => ({ key: 'service/' + s.id, label: s.label, point: s })),
     ...district.portals.map(p => ({ key: 'portal/' + p.id, label: p.label, point: p })),
     ...siteEntries,
+    ...(layout.promenades || []).map(p => ({
+      key: 'walk/' + p.id, label: (p.seen ? '✓ ' : '') + 'P' + p.number + ' · ' + (fr ? p.fr : p.en), point: p
+    })),
     ...atlas.views.map(v => ({ key: 'vista/' + v.id, label: v.number + ' · ' + v.title, point: v }))
   ];
   if (layout.flow) {

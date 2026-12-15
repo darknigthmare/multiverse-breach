@@ -1,3 +1,7 @@
+import { drawLeafEraFloor, drawLeafEraAir } from './mosaicLeafEras.js';
+import { drawLeafGround, drawLeafAir } from './mosaicLeafGround.js';
+import { drawLeafLandmark } from './mosaicLeafArchitecture.js';
+import { drawOuterLandmark } from './mosaicOuterArchitecture.js';
 import { drawRingGround, drawRingLandmark, drawRingAir } from './mosaicRingArt.js';
 import { drawRainGround, drawRainLandmark, drawRainAir } from './mosaicRainArt.js';
 import { drawBiomeGround, drawBiomeAir } from './mosaicBiomeGround.js';
@@ -10,11 +14,13 @@ const FOOT = MOSAIC_PERSON_FOOT_OFFSET;
 const CIRCLE = Math.PI * 2;
 const floors = new WeakMap();
 const worldArt = { ground: drawBiomeGround, prop: drawBiomeLandmark, air: drawBiomeAir };
+const leafArt = { ground: drawLeafGround, prop: drawLeafLandmark, air: drawLeafAir };
 const ringArt = { ground: drawRingGround, prop: drawRingLandmark, air: drawRingAir };
 const rainArt = { ground: drawRainGround, prop: drawRainLandmark, air: drawRainAir };
 
 function localArt(district) {
   if (!district.place?.biome) return null;
+  if (district.universe === 'Naruto' && district.worldW >= 2880 && district.worldH >= 1800) return leafArt;
   if (district.universe === 'Halo') return ringArt;
   if (district.universe === 'Resident Evil' || district.universe === 'Resident Evil 2') return rainArt;
   return worldArt;
@@ -234,7 +240,11 @@ function drawSeal(ctx, x, y, radius, theme) {
 
 function drawFloor(ctx,district,layout,theme) {
   const local = localArt(district);
-  if (local) return local.ground(ctx, district, layout);
+  if (local) {
+    local.ground(ctx, district, layout);
+    drawLeafEraFloor(ctx, district, layout);
+    return;
+  }
   const {worldW:w,worldH:h} = district;
   const random = randomSequence(w + h * 31);
   drawPaving(ctx,district,theme,random);
@@ -338,6 +348,24 @@ export function drawMosaicCityTerrain(ctx, district, layout, timeSeconds, { redu
     ctx.globalAlpha = 1;
   }
   for (const site of layout.sites) drawRelay(ctx,site,time);
+  for (const spot of layout.promenades || []) drawPromenade(ctx, spot, time);
+  ctx.restore();
+}
+
+// A stamped brass footprint marks a stop on the local walk. It stays
+// flush with the road and is passable with or without a journal stamp.
+function drawPromenade(ctx, spot, time) {
+  const edge = spot.seen ? '#70f5be' : '#ffe5a0';
+  ctx.save();
+  ctx.translate(spot.x, spot.y + FOOT);
+  if (!spot.seen) glow(ctx, 0, -4, 53 + 4 * Math.sin(time*2), edge, .23);
+  oval(ctx, 0, 0, 32, 19, '#051628cc', edge, 2);
+  oval(ctx, 0, 0, 26, 14, '#0f2c39', '#957644', 1);
+  ctx.fillStyle = edge;
+  ctx.font = 'bold 19px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText((spot.seen ? '✓' : 'P') + spot.number, 0, 0);
   ctx.restore();
 }
 
@@ -510,6 +538,9 @@ function drawTurbine(ctx,w,h,time,theme) {
 
 export function drawMosaicCityLandmark(ctx, district, landmark, timeSeconds, {reducedMotion = false, player} = {}) {
   const local = localArt(district);
+  if (local && landmark.id.startsWith('outer-')) {
+    return drawOuterLandmark(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion });
+  }
   if (local) return local.prop(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion });
   const {x,y,w,h,kind,opened} = landmark;
   const time = reducedMotion ? 0 : timeSeconds;
@@ -690,7 +721,11 @@ export function drawMosaicCityBuilding(ctx, building, progress, player) {
 
 export function drawMosaicUniverseScenery(ctx, district, place, progress, time, mood, options = {}) {
   const local = localArt(district);
-  if (local && options.layout) return local.air(ctx, district, options.layout, time, options);
+  if (local && options.layout) {
+    local.air(ctx, district, options.layout, time, options);
+    drawLeafEraAir(ctx, district, options.layout, time, options);
+    return;
+  }
   const { worldW: w, color } = district;
   ctx.save();
   ctx.globalAlpha = .26 + progress * .25;

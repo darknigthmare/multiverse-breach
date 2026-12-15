@@ -1,5 +1,6 @@
+import { updateStudio } from './studio.mjs';
 import {getUniverseHubId, getCityAtlas} from '../../src/game/mosaicCityAtlas.js';
-import {getMosaicCityLayout, getMosaicLayoutObstacles} from '../../src/game/mosaicCityLayout.js';
+import {MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles} from '../../src/game/mosaicCityLayout.js';
 import {getMosaicSceneObstacles, planMosaicPath, MOSAIC_PERSON_FOOT_OFFSET} from '../../src/game/mosaicCityRuntime.js';
 import {drawMosaicCityTerrain, drawMosaicCityLandmark, drawMosaicUniverseScenery} from '../../src/game/mosaicCityTerrain.js';
 import {localMapInk} from '../../src/game/mosaicLocalMap.js';
@@ -12,9 +13,9 @@ const types = {
   village:'Villages', dream:'Mondes oniriques', stage:'Scènes', manor:'Manoirs', arena:'Arènes', highland:'Hautes terres'
 };
 const key = s => s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
-const worlds=JSON.parse($('data').textContent).map(([universe,place])=>({
-  universe, place, id:getUniverseHubId(universe), label:place.name,
-  search:key([universe,place.name,place.landmark,place.mood].join(' ')), worldW:1920, worldH:1180
+const worlds=JSON.parse($('data').textContent).map(([universe,place,file,refs,original])=>({
+  universe, place, file, refs, original, id:getUniverseHubId(universe), label:place.name,
+  search:key([universe,place.name,place.landmark,place.mood].join(' ')), ...MOSAIC_DISTRICT_SIZE
 }));
 const plan=$('plan'), ctx=plan.getContext('2d');
 const paper=document.createElement('canvas');
@@ -34,9 +35,9 @@ function pin({x,y},label,fill) {
   ctx.translate(x,y+MOSAIC_PERSON_FOOT_OFFSET);
   ctx.strokeStyle='#07111d';ctx.lineWidth=5;
   ctx.fillStyle=fill;
-  ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='bold 24px system-ui';ctx.fillStyle='#061320';ctx.fillText(label,0,-1);
+  ctx.font='bold 27px system-ui';ctx.fillStyle='#061320';ctx.fillText(label,0,-1);
   ctx.restore();
 }
 function renderPath() {
@@ -44,6 +45,7 @@ function renderPath() {
   stops.forEach((s,i)=>pin(s,['C','M','S','I','II','III'][i],'#9cd9f1'));
   pin(returnPoint,'R','#e7b5ff');
   pin(origin,'D','#80ffd6');
+  layout.promenades.forEach(p=>pin(p,'P'+p.number,'#ffc891'));
   const crossing=target?.course;
   $('course').setAttribute('aria-pressed',String(!!crossing));
   if(!target) {
@@ -79,19 +81,31 @@ function renderPath() {
   $('route').textContent=target.title+' · '+Math.round(length)+(crossing?' unités entre les cinq étapes':' unités depuis l’arrivée');
 }
 
-function draw() {
+function draw(reset=false) {
   const saved=pressed('open')?{cityRelays:{[room.id]:{A:true,B:true}}}:{};
   layout=getMosaicCityLayout(room,saved);
   obstacles=[...counters,...getMosaicLayoutObstacles(layout)];
   const settings={reducedMotion:true,layout};
+  $('baseLayer').onclick=()=>{
+    const terrain=document.createElement('canvas');
+    terrain.width=room.worldW;terrain.height=room.worldH;
+    const c=terrain.getContext('2d');
+    drawMosaicCityTerrain(c,room,{...layout,sites:[],promenades:[]},0,settings);
+    const link=document.createElement('a');
+    link.download=room.id+'-sol.png';
+    link.href=terrain.toDataURL();link.click();
+  };
   drawMosaicCityTerrain(brush,room,layout,0,settings);
   drawMosaicUniverseScenery(brush,room,room.place,0,0,room.place.mood,settings);
   for(const prop of [...layout.landmarks].sort((a,b)=>a.y-b.y)) drawMosaicCityLandmark(brush,room,prop,0,settings);
   places=[...layout.sites.map(s=>({...s,title:s.label+' · '+s.fr})),
-    ...getCityAtlas(room,{},'fr').views,...stops,returnPoint,...layout.flow.points.map((p,i)=>({...p,title:layout.flow.fr+' · '+(i+1)}))];
+    ...getCityAtlas(room,{},'fr').views,...stops,returnPoint,
+    ...layout.promenades.map(p=>({...p,title:'P'+p.number+' · '+p.fr})),...layout.flow.points.map((p,i)=>({...p,title:layout.flow.fr+' · '+(i+1)}))];
   $('to').replaceChildren(new Option('Tracer un chemin…',''),...places.map((p,i)=>new Option(p.title,i)));
   const index=places.findIndex(p=>p.title===target?.title);
   if(index>=0) $('to').value=String(index);
+  $('studioPlace').textContent=room.universe+' · '+room.label;
+  updateStudio(room,layout,reset);
   renderPath();
 }
 function filter() {
@@ -119,7 +133,7 @@ function sync() {
   });
 }
 function load() {
-  room=worlds.find(d=>d.id===location.hash.slice(1))||worlds.find(d=>d.universe==='Halo');
+  room=worlds.find(d=>d.id===location.hash.slice(1))||worlds.find(d=>d.universe==='Naruto');
   if(!filtered.includes(room)) {
     $('search').value=$('type').value='';
     filter();
@@ -132,7 +146,7 @@ function load() {
   $('name').textContent=room.label;
   $('note').textContent=room.place.mood;
   document.documentElement.style.setProperty('--tone',localMapInk(room).accent);
-  sync();draw();
+  sync();draw(true);
   if(pressed('zoom')) centre();
 }
 function centre() {
@@ -174,5 +188,7 @@ plan.onclick=e=>{
   $('to').value=index===-1?'':String(index);
   renderPath();
 };
+$('jump').onclick=e=>{e.preventDefault();$('studio').focus();$('studio').scrollIntoView();};
+$('back').onclick=()=>{$('field').scrollIntoView();$('jump').focus({preventScroll:true});};
 window.onhashchange=load;
 filter();load();

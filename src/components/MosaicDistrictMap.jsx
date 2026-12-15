@@ -40,7 +40,7 @@ export default function MosaicDistrictMap(props) {
 
 function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles }) {
   const fr = lang === 'fr';
-  const { gate, sites, landmarks, paths } = layout;
+  const { gate, sites, landmarks, paths, promenades = [] } = layout;
   const ink = localMapInk(district);
   const patternId = useId();
   const [picked, setPicked] = useState('');
@@ -65,7 +65,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
     frame.scrollLeft = centerX * frame.scrollWidth / district.worldW - frame.clientWidth / 2;
     frame.scrollTop = centerY * frame.scrollHeight / district.worldH - frame.clientHeight / 2;
   }, [zoom, centerX, centerY, district.worldW, district.worldH]);
-  const pointers = [...(targetRing ? [targetRing] : []), ...sites, ...district.portals, ...services, gate, ...atlas.views,
+  const pointers = [...(targetRing ? [targetRing] : []), ...sites, ...district.portals, ...services, gate, ...atlas.views, ...promenades,
     ...(ink && flow ? flow.points : [])];
   const crossing = useMemo(() => {
     if (!flow) return [];
@@ -142,6 +142,11 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
           <circle r={pin} fill={s.active ? '#80ffcb' : '#ffcf72'} />
           <text y={pin * .44} fill="#091d29" textAnchor="middle" fontSize={pin * 1.25} fontWeight="bold">{s.label}</text>
         </g>)}
+        {promenades.map(p => <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+          <title>{fr ? p.fr : p.en}</title>
+          <circle r="49" fill="#071625" stroke={p.seen ? '#80ffcb' : '#ffda82'} strokeWidth="7" />
+          <text y="14" fontSize="43" fontWeight="bold" fill={p.seen ? '#80ffcb' : '#ffda82'} textAnchor="middle">P{p.number}</text>
+        </g>)}
         {atlas.views.map(view => <g key={view.id} transform={`translate(${view.x} ${view.y})`}>
           <rect x="-36" y="-36" width="72" height="72" transform="rotate(45)" fill={view.seen ? '#8effdb' : '#162638'} stroke="#ffdb86" strokeWidth="6" />
           <text textAnchor="middle" y="19" fill={view.seen ? '#102332' : '#ffdb86'} fontSize="52" fontWeight="bold">{view.number}</text>
@@ -173,6 +178,13 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
           </button> : <span>{fr ? 'Passage inaccessible.' : 'No clear route.'}</span>)}
         </div>
       </div>}
+      {!!promenades.length && <section className="mosaic-walk-stops" aria-label={fr ? 'Promenade' : 'District walk'}>
+        <strong>{fr ? 'Promenade' : 'District walk'} · {promenades.filter(p => p.seen).length}/{promenades.length}</strong>
+        {promenades.map(p => <button key={p.id} type="button" aria-pressed={point === p}
+          onClick={() => setPicked('walk/' + p.id)}>
+          <b>{p.seen ? '✓' : 'P'}{p.number}</b> {fr ? p.fr : p.en}
+        </button>)}
+      </section>}
       <p>{help}</p>
       <div className="mosaic-plan-actions">
         {sites.map(s => <button key={s.id} type="button" data-relay={s.label} data-objective={target === s.label} onClick={() => onWalk(s)}>

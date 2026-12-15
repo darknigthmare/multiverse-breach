@@ -1,5 +1,16 @@
 import { path, block, site } from './mosaicStreetPlans.js';
 import { universeLayout } from './mosaicStreetDistricts.js';
+import { extendMosaicDistrict } from './mosaicOuterDistrict.js';
+import { leafPlan } from './mosaicLeafPlan.js';
+
+export const MOSAIC_DISTRICT_SIZE = Object.freeze({ worldW: 2880, worldH: 1800 });
+
+function streets(district) {
+  // Smaller rooms are used by old previews and by independent campaign tools.
+  if (district.worldW < MOSAIC_DISTRICT_SIZE.worldW || district.worldH < MOSAIC_DISTRICT_SIZE.worldH) return universeLayout(district);
+  if (district.universe === 'Naruto') return leafPlan();
+  return extendMosaicDistrict(district, universeLayout(district));
+}
 
 // Each shortcut cuts across a longer, always open loop. Keep portal spawns,
 // service counters and Mirelle's route clear even when the shutters are down.
@@ -84,7 +95,7 @@ const layouts = {
   }
 };
 
-const promenades = {
+const centralCrossings = {
   atrium: ['Boucle des sources', 'Spring Loop', [[205, 455], [205, 715], [520, 795], [520, 520], [790, 350]]],
   archives: ['Entre les rayons', 'Between the Stacks', [[375, 760], [505, 545], [610, 265], [762, 256], [1120, 392]]],
   forge: ['Ligne des presses', 'Press Line', [[340, 790], [455, 480], [650, 310], [969, 310], [1195, 496]]],
@@ -96,15 +107,19 @@ const empty = { paths: [], sites: [], landmarks: [] };
 export function getMosaicCityLayout(district, progress) {
   const id = district?.id;
   const source = Object.hasOwn(layouts, id) ? layouts[id]
-    : id && district?.universe ? universeLayout(district) : null;
+    : id && district?.universe ? streets(district) : null;
   if (!source) return empty;
   const saved = progress?.cityRelays?.[id];
   const sites = source.sites.map(item => ({ ...item, active: saved?.[item.label] === true }));
   const opened = sites.every(item => item.active);
   const landmarks = source.landmarks.map(item => item.kind === 'gate' ? { ...item, opened } : item);
-  const [fr, en, pins] = promenades[id] || [];
+  const [fr, en, pins] = centralCrossings[id] || [];
   const flow = source.flow || { fr, en, points: pins.map(([x, y]) => ({ x, y })) };
-  return { paths: source.paths, landmarks, sites, flow, gate: landmarks.find(item => item.kind === 'gate') };
+  const visited = progress?.cityPromenades?.[id];
+  const promenades = (source.promenades || []).map((p,i) => ({
+    ...p, number: i + 1, seen: Array.isArray(visited) && visited.includes(p.id)
+  }));
+  return { paths: source.paths, landmarks, sites, flow, promenades, gate: landmarks.find(item => item.kind === 'gate') };
 }
 
 export function getMosaicLayoutObstacles(layout) {

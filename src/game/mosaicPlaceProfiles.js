@@ -745,7 +745,7 @@ export const CITY_SATELLITES = Object.freeze({
     "Une dispute résonne dans le donjon.", "An argument echoes through the dungeon."),
   "Adoprixtoxis": district('orbital', "Aire d’Adoprixtoxis", "Adoprixtoxis landing site", "Rampe du vaisseau", "Ship ramp",
     "La rampe grince en touchant terre.", "The ramp creaks on landing."),
-  "Reflets d’Acide": district('cavern', "Gouffre de Mortepierre", "Mortepierre chasm", "Corniche de la descente", "Descent ledge",
+  "Reflets d’Acide": district('cavern', "Gouffre de AAAAAAHHH", "AAAAAAHHH chasm", "Corniche de la descente", "Descent ledge",
     "Les voix se perdent dans l’abîme.", "Voices fade into the abyss."),
   "Unreal Tournament": district('foundry', "Passerelles de Deck16][", "Deck16][ catwalks", "Cuves du tournoi", "Tournament vats",
     "Le rouge et le bleu zèbrent les cuves.", "Red and blue streak the vats."),

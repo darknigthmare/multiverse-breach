@@ -1,4 +1,4 @@
-"""Walk two live world districts and return to the Gallery through the real portal.
+"""Walk three live world districts and return to the Gallery through the real portal.
 
 Serve the built scripts/fixtures/city-extinction.html with its public files.
 The fixture restores the arrival through a saved location. All subsequent
@@ -12,6 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 WORLDS = [
+    ('Naruto', 'universe-naruto', 'village'),
     ('Halo', 'universe-halo', 'orbital'),
     ('Resident Evil', 'universe-resident-evil', 'noir'),
 ]
@@ -56,7 +57,11 @@ def walk(browser, args, world, district, biome, width, height):
         expect(plan.locator('.mosaic-plan-key .open')).to_have_count(0 if gate_closed else 1)
         lines = plan.locator('svg polyline')
         line_count = lines.count()
-        choice.select_option(key)
+        if key.startswith('walk/'):
+            press(plan.locator('.mosaic-walk-stops button').nth(['cascade','baths','lotus'].index(key.split('/')[1])))
+            expect(choice).to_have_value(key)
+        else:
+            choice.select_option(key)
         go = plan.locator('[data-map-walk="' + key + '"]')
         expect(go).to_be_visible()
         expect(lines).to_have_count(line_count + 2)
@@ -104,12 +109,23 @@ def walk(browser, args, world, district, biome, width, height):
         press(pause)
         page.wait_for_function('t => __sceneQA.snapshot().t > t + 3', arg=frozen['t'])
         assert here()['x'] == initial['x']
-        for label, x, y in [('B', 180, 1040), ('A', 1740, 245)]:
+        relays = [('B', 2590, 416), ('A', 360, 1525)] if world == 'Naruto' else [('B', 180, 1040), ('A', 1740, 245)]
+        for label, x, y in relays:
             travel('relay/relay-' + label, x, y)
             capture('relay-' + label)
             interact()
             page.wait_for_function('''([id,label]) => __sceneQA.characterMissions?.cityRelays?.[id]?.[label] === true''',
                                    arg=[district, label])
+        if world == 'Naruto':
+            for key, x, y in [('lotus', 1090, 1620), ('baths', 2540, 810), ('cascade', 2225, 416)]:
+                travel('walk/' + key, x, y)
+                page.wait_for_function('''([id,stop]) => __sceneQA.characterMissions?.cityPromenades?.[id]?.includes(stop)''',
+                                       arg=[district, key])
+                capture(key)
+            show_map()
+            expect(plan.locator('.mosaic-walk-stops strong')).to_contain_text('3/3')
+            page.keyboard.press('Escape')
+            expect(plan).to_be_hidden()
         travel('portal/back-' + district, 820, 910)
         interact()
         page.wait_for_function('''() => __sceneQA.saved?.districtId === 'threads' ''')

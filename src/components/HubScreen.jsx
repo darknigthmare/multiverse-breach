@@ -30,10 +30,10 @@ import MissionDirectory from './MissionDirectory.jsx';
 import { getRouteGuidance } from '../game/missionRouteGuidance.js';
 import MissionIndex, { MissionRouteHelp } from './MissionIndex.jsx';
 import MosaicCompass from './MosaicCompass.jsx';
-import { getUniverseHubId, discoverCityView, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
+import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
-import { getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../game/mosaicCityLayout.js';
+import { MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../game/mosaicCityLayout.js';
 import { startCityFlow, advanceCityFlow, cityFlowMessage, cityFlowPoint, cityFlowSpeed } from '../game/mosaicCityFlow.js';
 import { drawCityFlow, drawFlowMap } from '../game/mosaicCityFlowArt.js';
 import { activateMosaicRelay, advanceMosaicRelay, drawRelayMap, drawRelayPrompt } from '../game/mosaicCityRelays.js';
@@ -2099,8 +2099,7 @@ function MosaicCityHub({
         place: getUniverseHubPlace(universe, lang),
         role: lang === 'fr' ? `lieu reconstruit depuis ${universe}` : `${universe} reconstructed place`,
         color: getUniverseHubColor(universe),
-        worldW: 1920,
-        worldH: 1180,
+        ...MOSAIC_DISTRICT_SIZE,
         spawn: { x: 820, y: 760 },
         portals: [
           {
@@ -2431,7 +2430,7 @@ function MosaicCityHub({
   const cityEchoes = getCityEndingEchoes(campaignProgress, lang);
   const cityLocationHeading = district.universe || cityEchoes[0]?.heading || (lang === 'fr' ? 'CITÉ-MOSAÏQUE' : 'MOSAIC CITY');
   const cityLocationZoneLabel = currentZoneData.label === district.label ? '' : currentZoneData.label;
-  const sceneHudRef = useSceneViewport(canvasRef, district.place?.biome ? 664 : 540, true, cityLocationRef,
+  const sceneHudRef = useSceneViewport(canvasRef, district.universe === 'Naruto' ? 764 : district.place?.biome ? 664 : 540, true, cityLocationRef,
     JSON.stringify([cityLocationHeading, district.label, cityLocationZoneLabel]));
   const nearZoneData = zones.find(zone => zone.id === nearZoneId) || null;
   const districtStats = district.universe ? (universeStageStats[district.universe] || { total: 0, cleared: 0 }) : null;
@@ -2964,9 +2963,19 @@ function MosaicCityHub({
       }
 
       let activeZone = district;
-      const discovery = discoverCityView(characterMissionsRef.current, atlas,
-        { districtId: currentDistrict, from: beforeWalk, to: state.player, distance: moved,
-          obstacles: sceneObstacles, flowRun: state.flowRun, tick: state.t });
+      const step = { districtId: currentDistrict, from: beforeWalk, to: state.player, distance: moved,
+        obstacles: sceneObstacles, flowRun: state.flowRun, tick: state.t };
+      const discovery = discoverCityView(characterMissionsRef.current, atlas, step);
+      const walk = !discovery && discoverPromenade(characterMissionsRef.current, cityLayout, step);
+      if (walk) {
+        commitCharacterMissions(walk.progress);
+        const title = lang === 'fr' ? walk.spot.fr : walk.spot.en;
+        const count = cityLayout.promenades.filter(p => p.seen).length + 1;
+        const label = lang === 'fr' ? 'Promenade' : 'District walk';
+        state.vistaNotice = { until: state.t + 190, districtId: currentDistrict, title, id: walk.spot.id };
+        setDiscoveryMessage(label + ' · ' + title + ' · ' + count + '/' + cityLayout.promenades.length);
+        sound.playSfx('confirm');
+      }
       if (discovery) {
         commitCharacterMissions(discovery.progress);
         const mapped = atlas.count + 1 === atlas.views.length;

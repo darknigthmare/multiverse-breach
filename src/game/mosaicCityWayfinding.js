@@ -171,6 +171,12 @@ export function drawCityMiniStreets(ctx, layout, atlas, zones, rect) {
     ctx.fillRect(ax, ay, size, size);
   }
   ctx.lineWidth = 1;
+  for (const p of layout.promenades || []) {
+    ctx.fillStyle = p.seen ? '#80ffcb' : '#ffda82';
+    ctx.beginPath();
+    ctx.arc(p.x * sx, p.y * sy, 2.4, 0, circle);
+    ctx.fill();
+  }
   for (const view of atlas.views) {
     diamond(ctx, view.x * sx, view.y * sy, Math.min(4.5, w * .035),
       view.seen ? '#6cf5d1' : '#171b2e', view.seen ? '#122937' : '#ffd583');

@@ -73,7 +73,7 @@ function localViews(district, resident, exhibit) {
   const [fr, en] = place?.lookout || localLookouts[place?.type] || ['Belvédère de la Trame', 'Thread lookout'];
   const industrial = ['city', 'reactor', 'industrial', 'military', 'hangar', 'lab'].includes(place?.type);
   const laneX = industrial ? 1650 : 270;
-  const [hx, hy, rx, ry, ex, ey] = place?.views || [960, 212, laneX, 740, district.worldW - laneX, 1010];
+  const [hx, hy, rx, ry, ex, ey] = place?.views || [960, 212, laneX, 740, 1920 - laneX, 1010];
   const artifact = exhibit?.name;
   return [
     view('horizon', hx, hy, fr, en,
@@ -327,4 +327,14 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
   const vistaId = kind === 'route' ? request?.vistaId || state.destination.vistaId : null;
   return { goal, kind, turn, angle, sector, vistaId, relayId, trail, crossing: Boolean(request?.journeyTo),
     nearby: Math.hypot(goal.x - state.player.x, goal.y - state.player.y) < 43 };
+}
+
+// Keep the optional walk independent of the three historical vistas. A
+// completed atlas, its achievements and the Trace keep their original meaning.
+export function discoverPromenade(progress, layout, step) {
+  if (!step.distance || !layout.promenades?.length) return null;
+  const { districtId } = step;
+  const walk = { districtId, views: layout.promenades };
+  const entry = discoverCityView({ cityAtlas: progress.cityPromenades }, walk, step);
+  return entry && { spot: entry.view, progress: { ...progress, cityPromenades: entry.progress.cityAtlas } };
 }

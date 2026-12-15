@@ -16,6 +16,7 @@ export function mosaicResidentArrivals({
   });
   const reserved = [
     player, district.spawn, ...district.portals, ...layout.sites,
+    ...(layout.promenades || []),
     ...layout.flow.points.map(point => ({ ...point, clearance: 74 })),
     ...zones.filter(zone => zone.action && !['talk', 'relay'].includes(zone.action)).map(getMosaicZoneAnchor),
     ...returning.filter(Boolean)

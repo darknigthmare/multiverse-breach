@@ -354,7 +354,7 @@ export const STREET_ROUTES = {
   "REC": ["SNSNN", "04", "E", "Les paliers sous quarantaine", "Quarantine Landings"],
   "Red Faction": ["SSMFN", "02", "W", "Le filon de poussière rouge", "Red Dust Seam"],
   "Redneck Rampage": ["SNFSM", "0134", "B", "La course aux poules", "Chicken Chase"],
-  "Reflets d’Acide": ["NNSMS", "24", "-", "Les échos de Mortepierre", "Mortepierre Echoes"],
+  "Reflets d’Acide": ["NNSMS", "24", "-", "Les échos du mont Mucus", "Mount Mucus Echoes"],
   "Remember Me": ["NNFSN", "123", "E", "Les toits de la mémoire volée", "Rooftops of Stolen Memory"],
   "Repo! The Genetic Opera": ["NSFMN", "014", "W", "Le rappel des héritiers", "The Heirs’ Encore"],
   "Richard au pays des livres magiques": ["FMFNS", "024", "B", "Les trois reliures de la rotonde", "Three Bindings Walk"],

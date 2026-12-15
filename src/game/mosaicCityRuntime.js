@@ -96,23 +96,33 @@ export const findMosaicWalkablePosition = (point, district, obstacles = []) => {
 
 // Visibility paths use the same expanded floor footprints as movement. This
 // keeps tapping a portal or terminal useful after adding scenery collisions.
-export const isMosaicSegmentClear = (from, to, obstacles = []) => !obstacles.some(obstacle => {
-  const { left, right, top, bottom } = expandedObstacle(obstacle);
-  let enter = 0;
-  let leave = 1;
-  for (const [start, delta, min, max] of [[from.x, to.x - from.x, left, right], [from.y, to.y - from.y, top, bottom]]) {
-    if (Math.abs(delta) < 1e-9) {
-      if (start <= min || start >= max) return false;
-    } else {
-      const first = (min - start) / delta;
-      const last = (max - start) / delta;
-      enter = Math.max(enter, Math.min(first, last));
-      leave = Math.min(leave, Math.max(first, last));
-      if (enter >= leave) return false;
-    }
+// A segment touching an edge is legal. Reject boxes outside its bounds
+// first. This hot loop is shared by residents, previews and the path solver.
+export function isMosaicSegmentClear(from, to, obstacles = []) {
+  const x = from.x, y = from.y;
+  const dx = to.x - x, dy = to.y - y;
+  const xMin = Math.min(x, to.x), xMax = Math.max(x, to.x);
+  const yMin = Math.min(y, to.y), yMax = Math.max(y, to.y);
+  for (const o of obstacles) {
+    const left = o.x - MOSAIC_PERSON_RADIUS, right = o.x + o.w + MOSAIC_PERSON_RADIUS;
+    if (xMax <= left || xMin >= right) continue;
+    const top = o.y - MOSAIC_PERSON_RADIUS, bottom = o.y + o.h + MOSAIC_PERSON_RADIUS;
+    if (yMax <= top || yMin >= bottom) continue;
+    let enter = 0, leave = 1;
+    if (Math.abs(dx) >= 1e-9) {
+      const t0 = (left - x) / dx, t1 = (right - x) / dx;
+      enter = Math.max(enter, Math.min(t0, t1));
+      leave = Math.min(leave, Math.max(t0, t1));
+    } else if (x <= left || x >= right) continue;
+    if (Math.abs(dy) >= 1e-9) {
+      const t0 = (top - y) / dy, t1 = (bottom - y) / dy;
+      enter = Math.max(enter, Math.min(t0, t1));
+      leave = Math.min(leave, Math.max(t0, t1));
+    } else if (y <= top || y >= bottom) continue;
+    if (enter < leave) return false;
   }
-  return enter < leave && leave > 0 && enter < 1;
-});
+  return true;
+}
 
 export const planMosaicPath = (from, destination, district, obstacles = []) => {
   const target = findMosaicWalkablePosition(destination, district, obstacles);
@@ -128,12 +138,17 @@ export const planMosaicPath = (from, destination, district, obstacles = []) => {
   const nodes = [from, target, ...corners];
   const costs = nodes.map(() => Infinity);
   const previous = nodes.map(() => -1);
-  const visited = new Set();
+  // Straight-line distance is a lower bound on every walk around a
+  // building. A* can therefore skip unrelated streets in the larger towns.
+  const remaining = nodes.map(p => Math.hypot(p.x - target.x, p.y - target.y));
+  const order = nodes.map(() => Infinity);
+  order[0] = remaining[0];
+  const visited = new Uint8Array(nodes.length);
   costs[0] = 0;
-  while (visited.size < nodes.length) {
+  for (let step = 0; step < nodes.length; step++) {
     let nearest = -1;
     for (let index = 0; index < nodes.length; index++) {
-      if (!visited.has(index) && (nearest === -1 || costs[index] < costs[nearest])) nearest = index;
+      if (!visited[index] && (nearest === -1 || order[index] < order[nearest])) nearest = index;
     }
     if (nearest === -1 || !Number.isFinite(costs[nearest])) break;
     if (nearest === 1) {
@@ -141,11 +156,15 @@ export const planMosaicPath = (from, destination, district, obstacles = []) => {
       for (let index = 1; index !== 0; index = previous[index]) path.unshift(nodes[index]);
       return path;
     }
-    visited.add(nearest);
+    visited[nearest] = 1;
     for (let index = 0; index < nodes.length; index++) {
-      if (visited.has(index) || !isMosaicSegmentClear(nodes[nearest], nodes[index], obstacles)) continue;
+      if (visited[index]) continue;
       const cost = costs[nearest] + Math.hypot(nodes[index].x - nodes[nearest].x, nodes[index].y - nodes[nearest].y);
-      if (cost < costs[index]) { costs[index] = cost; previous[index] = nearest; }
+      if (cost >= costs[index] || cost + remaining[index] >= costs[1]) continue;
+      if (!isMosaicSegmentClear(nodes[nearest], nodes[index], obstacles)) continue;
+      costs[index] = cost;
+      order[index] = cost + remaining[index];
+      previous[index] = nearest;
     }
   }
   return [];

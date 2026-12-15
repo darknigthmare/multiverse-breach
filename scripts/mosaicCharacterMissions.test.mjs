@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DLC_PACK_MANIFESTS, getDlcManifest } from '../DLC/index.js';
 import { HEROES_DB, EQUIP_ITEMS_DB } from '../src/game/heroes.js';
-import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
+import { MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
 import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
 import { ORIGINAL_CAMPAIGN_UNIVERSES } from '../src/game/originalUniverseWave.js';
 import { getUniverseHubId, getCityAtlas } from '../src/game/mosaicCityAtlas.js';
@@ -23,7 +23,7 @@ const returningWorlds = ['Ilyr Concordat', 'Valedor: The Shattered Crown'];
 function contextFor(universe) {
   const residents = HEROES_DB.filter(hero => hero.universe === universe);
   const unlockedHeroIds = [createPlayerHero().id, ...residents.map(hero => hero.id)];
-  const district = { id: getUniverseHubId(universe), universe, worldW: 1920, worldH: 1180, place: getUniverseHubPlace(universe, 'fr'),
+  const district = { id: getUniverseHubId(universe), universe, ...MOSAIC_DISTRICT_SIZE, place: getUniverseHubPlace(universe, 'fr'),
     spawn: { x: 820, y: 760 }, portals: [{ x: 820, y: 910 }] };
   const exhibits = getMosaicExhibits(EQUIP_ITEMS_DB, universe);
   const anchor = { id: `${district.id}-core`, universe, action: 'anchor', x: 760, y: 875, w: 400, h: 150 };

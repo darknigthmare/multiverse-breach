@@ -1,6 +1,6 @@
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { getUniverseHubPlace } from '../../src/game/mosaicUniversePlaces.js';
-import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../../src/game/mosaicCityLayout.js';
+import { MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles } from '../../src/game/mosaicCityLayout.js';
 import { getMosaicUniverseCatalog, getMosaicSceneObstacles } from '../../src/game/mosaicCityRuntime.js';
 import { getUniverseHubId } from '../../src/game/mosaicCityAtlas.js';
 
@@ -17,7 +17,7 @@ export const districts = [
   ...worlds.map(universe => {
     const place = getUniverseHubPlace(universe, 'fr');
     const id = getUniverseHubId(universe);
-    return { ...room(id, 1920, 1180, 820, 760,
+    return { ...room(id, MOSAIC_DISTRICT_SIZE.worldW, MOSAIC_DISTRICT_SIZE.worldH, 820, 760,
       [[405, 812.5], [1460, 812.5], [960, 950], [600, 650], [840, 650], [1080, 650]]),
     universe, place, label: place.name };
   })

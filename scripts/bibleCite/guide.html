@@ -37,7 +37,7 @@ aside p{margin:10px 0}
 #note{margin:11px 0 17px;font-size:1.04rem;color:#c5d5e0}
 #field{border:1px solid var(--line);border-top:3px solid var(--tone);overflow:auto;background:#091424;line-height:0;border-radius:4px}
 canvas{display:block;width:100%;height:auto;cursor:crosshair}
-#field.zoomed canvas{width:1920px}
+#field.zoomed canvas{width:2880px}
 .tools{gap:8px;margin:12px 0}
 #to{flex:1;min-width:min(180px,100%)}
 .legend{margin-top:10px;font-size:.81rem;letter-spacing:.03em}
@@ -46,12 +46,28 @@ summary{cursor:pointer;font-weight:650}
 details p{max-width:90ch;margin:7px 0}
 #picker{display:none}
 @media(max-width:900px){main{grid-template-columns:1fr;gap:6px;padding-top:14px}#places{display:none}#picker{display:block}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}aside p{margin:0 0 8px}#selection{grid-column:1/-1}aside .tools{display:none}header{padding-block:12px;gap:6px}nav{gap:8px 14px;font-size:.87rem}.tools button{flex-grow:1}button,select,input{font-size:16px}#field.zoomed{max-height:65svh}h1{overflow-wrap:anywhere}#to{flex-basis:100%}}
+#studio{margin-top:24px;padding-top:24px;border-top:2px solid var(--tone);outline:none}
+#studio h2{font-size:clamp(1.6rem,3.8vw,2.1rem);letter-spacing:-.03em}
+#studioPlace{margin:2px 0 16px}
+.studioGrid{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:22px}
+.studioGrid>*{min-width:0}
+.studioGrid label{min-width:0;grid-template-columns:minmax(0,1fr)}
+#brief,#scene{width:100%;height:330px;resize:vertical;background:#0d1926;color:#e3eff7;border:1px solid var(--line);font:inherit;padding:15px;line-height:1.55;border-radius:4px}
+.mat{display:grid;place-items:center;min-height:210px;padding:12px;background:repeating-conic-gradient(#2b3942 0 25%,#22313d 0 50%) 0 0/24px 24px;border-radius:5px}
+#sample{width:auto;max-width:100%;max-height:300px;image-rendering:pixelated;cursor:auto}
+#sample[hidden]{display:none}
+#metrics{font-size:.9rem;margin-top:8px}
+#sources{padding-left:20px;overflow-wrap:anywhere}
+#sources li{padding-bottom:10px}
+#studio h3{margin:16px 0 6px}
+#studio .tools button{flex:1}
+@media(max-width:740px){.studioGrid{grid-template-columns:minmax(0,1fr);gap:8px}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M1 33 9 7 20 22 31 7 39 33H31L28 22 20 34 12 22 9 33Z"/></svg>Cité-Mosaïque</div>
-<nav aria-label="Accès rapides"><a href="#universe-halo">Halo</a><a href="#universe-resident-evil">Raccoon City</a><a href="#universe-neon-requiem">Neon Requiem</a><a href="#universe-viridienne-ultime">Viridienne</a></nav>
+<nav aria-label="Accès rapides"><a href="#universe-naruto">Konoha</a><a href="#universe-halo">Halo</a><a href="#universe-resident-evil">Raccoon City</a><a href="#universe-neon-requiem">Neon Requiem</a><a href="#universe-viridienne-ultime">Viridienne</a></nav>
 </header>
 <main>
 <aside aria-label="Quartiers">
@@ -63,17 +79,42 @@ details p{max-width:90ch;margin:7px 0}
 </aside>
 <section>
 <div class="heading"><div><small id="world"></small><h1 id="name"></h1></div><small id="surface"></small></div>
+<div class="tools"><a href="#studio" id="jump">Atelier des sprites ↓</a></div>
 <p id="note"></p>
-<div id="field"><canvas id="plan" width="1920" height="1180" aria-label="Carte du terrain. Sélectionne une destination sous la carte ou touche le sol."></canvas></div>
+<div id="field"><canvas id="plan" width="2880" height="1800" aria-label="Carte du terrain. Sélectionne une destination sous la carte ou touche le sol."></canvas></div>
 <div class="tools"><select id="to" aria-label="Tracer un chemin depuis le point d’arrivée"></select>
 <button id="course" aria-pressed="false">Traversée 1–5</button><button id="open" aria-pressed="false">Ouvrir le raccourci</button><button id="zoom" aria-pressed="false">Agrandir</button></div>
 <p class="legend" id="route" aria-live="polite"></p>
 <details><summary>Lire le plan et préparer la visite</summary>
-<p>Choisis un point sur la carte ou dans la liste pour tracer le chemin depuis l’arrivée. Pour préparer la traversée, affiche les cinq étapes et suis les numéros dans un sens ou dans l’autre. En vue agrandie, fais défiler le terrain pour examiner les détails. Les lettres A et B désignent les deux relais. Active-les dans le jeu pour déverrouiller le raccourci.</p>
+<p>Choisis un point sur la carte ou dans la liste pour tracer le chemin depuis l’arrivée. Pour préparer la traversée, affiche les cinq étapes et suis les numéros dans un sens ou dans l’autre. En vue agrandie, fais défiler le terrain pour examiner les détails. P1, P2 et P3 désignent les étapes de la promenade. Les lettres A et B désignent les deux relais. Active-les dans le jeu pour déverrouiller le raccourci.</p>
 <p>D · départ &nbsp; R · retour à la Galerie &nbsp; S · stabilisation à l’Ancre &nbsp; C · Codex &nbsp; M · missions &nbsp; I, II, III · vitrines.</p>
 <p>Le plan utilise le sol, les décors et les obstacles fixes du jeu. Les trois vitrines, les services et le retour sont indiqués comme repères. Le tracé se recalcule sans les habitants mobiles ni les objets de mission. La simulation de la porte ne touche pas à la sauvegarde.</p>
-<p>L’avant-poste UNSC et Raccoon City ont une mise en scène spécifique. Les autres cartes déclinent les matières et les constructions de leur milieu. Ces lieux sont des reconstructions de la Cité-Mosaïque.</p>
+<p>Konoha, l’avant-poste UNSC et Raccoon City ont une mise en scène spécifique. Les autres cartes déclinent les matières et les constructions de leur milieu. Ces lieux sont des reconstructions de la Cité-Mosaïque.</p>
 </details>
+<section id="studio" aria-label="Atelier des sprites" tabindex="-1">
+<small>Direction artistique · Décors indépendants</small>
+<h2>Atelier des sprites</h2>
+<p id="studioPlace"></p>
+<div class="tools"><button id="baseLayer">Sol seul · PNG</button><button id="sceneBrief">Prompt du quartier et tracés · TXT</button></div>
+<details><summary>Lire le prompt du quartier et les coordonnées de ses rues</summary>
+<label>Plan de production<textarea id="scene" spellcheck="false" readonly></textarea></label>
+</details>
+<div class="studioGrid">
+<div>
+<label>Élément du quartier<select id="element"></select></label>
+<div class="mat"><canvas id="sample" aria-label="Sprite isolé sur fond transparent"></canvas></div>
+<p id="metrics"></p>
+<div class="tools"><button id="extract">PNG transparent</button><button id="savebrief">Prompt .txt</button></div>
+</div>
+<div>
+<label>Prompt de production<textarea id="brief" spellcheck="false" readonly></textarea></label>
+<p>Le PNG reprend le dessin jouable actuel. Le prompt décrit la prochaine passe artistique. Vérifier les proportions et les matériaux à partir de la documentation avant validation.</p>
+</div>
+</div>
+<h3 id="sourcing"></h3>
+<ul id="sources"></ul>
+<button id="back">Retour au plan ↑</button>
+</section>
 </section>
 </main>
 <script type="application/json" id="data">@@places@@</script>

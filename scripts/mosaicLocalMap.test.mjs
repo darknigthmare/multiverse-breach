@@ -33,7 +33,7 @@ test('both local languages preserve every live service and vista, and reverse cr
     const reversed = localMapDestinations(station, layout, atlas, services, 'en', { reverse: true });
     assert.deepEqual(normal.map(s => s.key), reversed.map(s => s.key));
     assert.equal(new Set(normal.map(s => s.key)).size, normal.length);
-    assert.deepEqual(normal.map(s => s.point), [...services, ...station.portals, ...layout.sites, ...atlas.views, ...layout.flow.points]);
+    assert.deepEqual(normal.map(s => s.point), [...services, ...station.portals, ...layout.sites, ...layout.promenades, ...atlas.views, ...layout.flow.points]);
     assert.deepEqual(reversed.slice(-5).map(s => s.point), [...layout.flow.points].reverse());
     assert.ok(!normal.some(s => s.key === 'gate'));
     const opened = getMosaicCityLayout(district, { cityRelays: { [district.id]: { A: true, B: true } } });
@@ -46,7 +46,7 @@ test('paths shown at the spawn bend round real closed gates and reach every serv
   for (const d of worlds) {
     const layout = getMosaicCityLayout(d);
     const obstacles = [...getMosaicSceneObstacles(d, d.zones), ...getMosaicLayoutObstacles(layout)];
-    const points = [...d.zones.map(getMosaicZoneAnchor), ...getCityAtlas(d, {}).views, ...layout.sites, ...layout.flow.points, { x: 820, y: 910 }];
+    const points = [...d.zones.map(getMosaicZoneAnchor), ...getCityAtlas(d, {}).views, ...layout.sites, ...layout.promenades, ...layout.flow.points, { x: 820, y: 910 }];
     for (const dest of points) {
       const route = localMapRoute(d.spawn, dest, d, obstacles);
       assert.ok(route, d.universe);
@@ -66,6 +66,7 @@ test('paths shown at the spawn bend round real closed gates and reach every serv
       total++;
     }
   }
+  assert.equal(total, worlds.length * 20);
   assert.ok(bent > 0);
   assert.equal(localMapRoute({ x: 55, y: 100 }, { x: 345, y: 100 }, { worldW: 400, worldH: 200 },
     [{ x: 160, y: 0, w: 80, h: 200 }]), null);

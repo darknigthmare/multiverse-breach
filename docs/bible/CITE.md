@@ -1,6 +1,6 @@
 # La Cité-Mosaïque · Guide de visite
 
-[Explorer l’atlas hors ligne](cite.html) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Retour à la bible](index.html)
+[Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Retour à la bible](index.html)
 
 ## Entrer dans un univers
 
@@ -13,7 +13,25 @@ Les habitants du lieu circulent près de leurs points de rendez-vous. Le répert
 3. Dans **Traversée**, choisis **Aller** ou **Retour**. Rallie les cinq anneaux dans l’ordre. Le premier mouvement après le départ lance le chronomètre. Une liaison manquée interrompt la série, tu peux terminer la traversée.
 4. Cherche les trois panoramas avec la boussole. Le portail violet au sud du point d’arrivée ramène à la Galerie.
 
-## Deux itinéraires à essayer
+5. Dans **Promenade**, choisis une étape P1, P2 ou P3, puis **Rejoindre**. L’arrivée à pied valide le passage. Tu peux commencer par l’étape de ton choix. Les trois marques se conservent dans la sauvegarde, séparément des panoramas.
+
+## Les rues de Konoha
+
+Entre par [Naruto](cite.html#universe-naruto). À la sortie du portail, la rotonde rouge sert de point de repère. À l’ouest, le rideau et les bols signalent Ichiraku. À l’est, la longue façade de l’Académie ouvre sur le chemin du canal. Le relief ocre du nord porte quatre sceaux de pierre originaux.
+
+**Promenade conseillée.** Remonte la rue du marché vers l’Académie. La chaussée qui longe le canal permet de passer derrière la palissade lorsque la porte est encore fermée. Prends le pont haut vers le **belvédère des cascades**. Suis la rive orientale vers les **sources des bains** puis le pont bas vers l’**anse des lotus**. Des chemins dans les bambous mènent au terrain des genins. Le troisième pont, au milieu du canal, ramène au quartier des commerces.
+
+**Lecture du plan.** Les 30 voies relient 45 emprises, dont 25 ouvrages dessinés indépendamment et 20 éléments du terrain. Le passage central s’ouvre après activation des deux relais. Les trois ponts restent praticables avant l’ouverture. La position des trois panoramas et les étapes de l’enquête de Sakura sont conservées.
+
+Le [tome 1](https://naruto-official.com/en/comics/01_83) fixe l’époque. Les épisodes [1](https://naruto-official.com/en/anime/naruto1/list/01_225), [2](https://naruto-official.com/en/anime/naruto1/list/01_226) et [168](https://naruto-official.com/en/anime/naruto1/list/01_392) documentent le village, l’Académie et la boutique de nouilles. Les volumes, les distances, le tracé du canal et les sceaux sont des choix de la Cité.
+
+| Autre Trame | Repères à chercher |
+|---|---|
+| [Naruto Shippuden](cite.html#universe-naruto-shippuden) | À [Ame](https://naruto-official.com/en/anime/naruto2/list/01_573), les passerelles ont des caniveaux, des tuyaux et des reflets mobiles sous l’averse. |
+| [Boruto](cite.html#universe-boruto-naruto-next-generations) | Les rails et l’ombre des trains ponctuent la ville [modernisée](https://naruto-official.com/en/anime/boruto). L’arène rappelle le [rassemblement des équipes](https://naruto-official.com/en/anime/boruto/list/01_1000). |
+| [Two Blue Vortex](cite.html#universe-boruto-two-blue-vortex) | Les griffures et les gradins brisés reprennent le tracé de l’arène pour rendre le changement d’époque visible. Ce rapprochement est une proposition artistique. |
+
+## Deux autres itinéraires
 
 ### Halo · Liaison des hangars
 
@@ -29,7 +47,7 @@ Face au commissariat, le passage piéton de gauche mène à la pharmacie et à l
 
 ## Du territoire au tracé
 
-Les 523 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
+Les 522 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
 
 | Quartier | Traversée | Ce qui change sur le terrain |
 |---|---|---|
@@ -42,6 +60,20 @@ Les 523 autres quartiers disposent chacun de cinq choix de passage consécutifs,
 
 Les horloges de Meridian Clockwork, le phare du Drowned Testament et la verrière de Viridienne reprennent des motifs de leurs panoramas. Le bâtiment visible et l’endroit d’où l’on observe le paysage ont des positions distinctes.
 
+## Atelier des sprites
+
+Dans l’[atlas interactif](cite.html), choisis un lieu, puis **Atelier des sprites**. Deux fichiers décrivent l’ensemble du quartier. **Sol seul** fournit le fond à l’échelle de jeu, sans personnages, bâtiments indépendants, relais ou interface. **Prompt du quartier et tracés** décrit la composition, le centre des emprises et les axes de circulation.
+
+Choisis ensuite un bâtiment dans la liste. Le damier permet de contrôler ses contours. **PNG transparent** extrait le rendu de référence. **Prompt .txt** conserve les sources, les matières, les dimensions, le pivot et la base de collision. Pour la porte des relais, bascule le raccourci dans le plan afin de comparer ses deux états. Le pivot est exprimé depuis le coin supérieur gauche du PNG. Place-le au centre du bord inférieur de la collision, décalé de 24 unités vers le bas pour retrouver l’appui des pieds.
+
+La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
+
+## Provenance et limites
+
+Le catalogue compte 24 mondes originaux avec leurs propres dossiers et 501 univers adaptés. Les 504 citations en ligne correspondent à 497 adresses distinctes. Sur les 501 adaptations, **456 ont une source externe consultée** (91,02 %). Pour **55** d’entre elles (10,98 % des adaptations), au moins une fiche concerne le lieu ou le décor du clip. Les **401** autres disposent de références de contexte. Les **45** restantes (8,98 %) gardent la fiche du jeu avec une mention de la recherche encore à faire.
+
+Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou une ambiance. La mention « lieu » ne garantit ni le visionnage de la séquence, ni l’exactitude des distances. Les prompts distinguent le contexte documentaire de la composition proposée. Pour corriger ou compléter les références, éditer [le registre](../../scripts/bibleCite/references.json), puis reconstruire l’atlas.
+
 ## Couverture du catalogue complet
 
 | Critère | Mesure | Couverture |
@@ -49,13 +81,15 @@ Les horloges de Meridian Clockwork, le phare du Drowned Testament et la verrièr
 | Quartiers avec nom, repère, ambiance et traversée en français et anglais | 525 / 525 | 100 % |
 | Quartiers avec plan, tracé et collisions distincts | 525 / 525 | 100 % |
 | Mondes originaux avec bâtiment repère spécifique | 24 / 24 | 100 % |
-| Trajets depuis l’arrivée vers 17 destinations fixes, porte fermée | 8 925 / 8 925 | 100 % |
+| Trajets depuis l’arrivée vers 20 destinations fixes, porte fermée | 10 500 / 10 500 | 100 % |
 | Panoramas accessibles dans les quartiers | 1 575 / 1 575 | 100 % |
 | Traversées aller et retour validées puis relues en sauvegarde | 1 050 / 1 050 | 100 % |
-| Quartiers avec un dessin intégral propre au lieu | 2 / 525 | 0,38 % |
+| Promenades avec validation des trois étapes et rechargement | 1 575 / 1 575 | 100 % |
+| Quartiers avec prompt d’ensemble, export de sol et atelier de décors | 525 / 525 | 100 % |
+| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 3 / 525 | 0,57 % |
 | Univers avec missions de personnages, 100 missions au total | 61 / 525 | 11,62 % |
 
-Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 464 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
+Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 464 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
 
 ## Vérification et mise à jour
 
