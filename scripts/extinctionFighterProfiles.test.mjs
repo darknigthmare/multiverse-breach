@@ -1059,3 +1059,66 @@ test('the actual aiming draw stays inside the reserved reticle and cancels camer
   }
   assert.equal(shapes.size, 7); assert.equal(new Set(shapes.values()).size, 7, 'different actions do not share a generic gun crosshair');
 });
+
+const originalSkillHeroes = ['neris_vale', 'oryn_pell', 'sio_lume', 'kael_venn', 'ysolde_quarz',
+  'bramm_treize', 'eira_solenne', 'cael_rhizome', 'mousse_noeud'];
+
+test('three original expansions bind the actual 27 skills and nine equipment actions without relabelling missing data', () => {
+  const before = sourceAmendment.beforeOriginalSkillBindings.expectedCurrentCounts;
+  assert.equal(before.genericSourceReview, 1576);
+  assert.equal(before.genericSourceReview - sourceAmendment.expectedCurrentCounts.genericSourceReview, originalSkillHeroes.length);
+  const assigned = heroes.filter(actor => getExtinctionFighterProfile(actor).signature?.actions.simple.fieldName);
+  assert.deepEqual(assigned.map(actor => actor.id).sort(), [...originalSkillHeroes].sort());
+  for (const actor of assigned) {
+    const profile = getExtinctionFighterProfile(actor);
+    assert.equal(profile.reviewStatus, 'SOURCE_TYPE_ADAPTED_ART_PENDING');
+    const actions = Object.values(profile.signature.actions);
+    assert.deepEqual(actions.map(a => a.skillId).filter(Boolean).sort(), actor.skills.map(s => s.id).sort());
+    for (const a of actions) {
+      assert.ok(a.fieldName.en && a.fieldName.fr && a.skillSource.startsWith(actor.id + '.'));
+      assert.equal(a.adaptationStatus, 'SOURCE_TYPE_ADAPTED');
+      const skill = actor.skills.find(s => s.id === a.skillId);
+      if (skill) assert.deepEqual(a.fieldName, skill.name);
+      else assert.equal(a.skillSource, actor.id + '.weapon.' + actor.weapon);
+      for (const lang of ['en', 'fr']) {
+        const state = make(actor);
+        state.protocols.charge = 100;
+        assert.ok(activateExtinctionProtocol(state, a.slot, { lang }).activated);
+        assert.equal(state.statusText, a.fieldName[lang]);
+      }
+    }
+    const peer = assigned.find(other => other.universe !== actor.universe);
+    for (const patch of [{ universe: peer.universe, contentPackId: peer.contentPackId }, { skills: [] }, { contentPackId: 'other' }, { name: 'other' }, { originalContent: false },
+      { universe: 'Nexus de Convergence' }, { weapon: 'other' }]) {
+      assert.equal(getExtinctionFighterProfile({ ...actor, ...patch }).reviewStatus, 'GENERIC_SOURCE_REVIEW_REQUIRED');
+    }
+  }
+});
+
+test('optional skills affect live resources, targets and timers only after a successful cast', () => {
+  const cast = (id, slot, patch = {}) => {
+    const state = Object.assign(make(id), patch);
+    state.protocols.charge = 100;
+    state.protocols.cooldowns.secondary = slot === 'special' ? 180 : 0;
+    assert.ok(activateExtinctionProtocol(state, slot).activated, id);
+    const after = structuredClone(state);
+    assert.equal(activateExtinctionProtocol(state, slot).activated, false);
+    assert.deepEqual(state, after);
+    return state;
+  };
+  assert.equal(cast('neris_vale', 'defense').sprintUntil, 90);
+  assert.equal(cast('oryn_pell', 'defense').armor, 8);
+  const song = cast('sio_lume', 'secondary');
+  assert.ok(getExtinctionProtocolSpeedFactor(song, song.enemies[0]) < 1);
+  assert.equal(cast('kael_venn', 'defense', { skillCooldown: 73 }).skillCooldown, 13);
+  const far = { wx: 0, wy: 5 };
+  assert.deepEqual(cast('ysolde_quarz', 'special', { glitchZones: [far, { wx: 0, wy: 2 }] }).glitchZones, [far]);
+  assert.equal(cast('bramm_treize', 'special').protocols.cooldowns.secondary, 0);
+  const seed = cast('eira_solenne', 'secondary');
+  assert.equal(seed.hp, 32);
+  assert.ok(seed.protocols.summon);
+  assert.equal(cast('cael_rhizome', 'simple').protocols.buff, 90);
+  assert.ok(!cast('cael_rhizome', 'simple', { enemies: [] }).protocols.buff);
+  assert.equal(cast('mousse_noeud', 'defense').hp, 44);
+  assert.equal(cast('mousse_noeud', 'defense', { hp: 110 }).protocols.buff, 240);
+});

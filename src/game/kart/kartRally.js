@@ -22,12 +22,29 @@ export const RALLY_TERRAIN = Object.freeze({
   toll: terrain('Péage', 'Toll', 0.965, 1, '#8f301e', '#60211c')
 });
 
+// Shared surfaces follow the environment. They do not confer authored status
+// on a prototype. The six legacy courses retain their historical pair.
+const terrainByTheme = {
+  nexus: ['flux', 'resonance'], coast: ['rain', 'gust'], industrial: ['oil', 'steam'],
+  desert: ['sand', 'gust'], forest: ['roots', 'slow'], snow: ['ice', 'mist'],
+  city: ['rain', 'oil'], castle: ['mist', 'rain'], ruins: ['sand', 'roots'],
+  infernal: ['ash', 'steam'], ocean: ['rain', 'mist'], clockwork: ['gear', 'flux'],
+  orbital: ['gravity', 'resonance'], stage: ['resonance', 'flux'], voxel: ['sand', 'slow'],
+  laboratory: ['steam', 'flux']
+};
+
 export function rallyJumpSide(track, index) {
   return track.rallyProfile?.[index]?.jumpSide ?? (index === 0 ? -1 : 1);
 }
 
 export function rallyBriefing(track, lang) {
   const en = lang === 'en';
+  if (track?.rallyRule === 'echo') return en
+    ? 'Echo · Repeat the first move at F2 for extra boost. Follow the + sign.'
+    : 'Écho · À la seconde fourche, répète la première manœuvre pour un turbo bonus. Suis le signe +.';
+  if (track?.rallyRule === 'relay') return en
+    ? 'Relay · Switch from jump to grip or vice versa at F2 for extra boost. Follow the + sign.'
+    : 'Relais · Passe du saut à l’appui ou inversement à la seconde fourche pour un turbo bonus. Suis le signe +.';
   if (track?.rallyRule === 'toll') return en
     ? 'Toll at F2. Missing both seals cancels your boost and costs 60% of your speed. No coins charged.'
     : 'Péage en F2. Manquer les deux sceaux annule ton turbo et coûte 60 % de ta vitesse. Aucune pièce prélevée.';
@@ -65,7 +82,8 @@ export function createKartRally(track) {
     const fork = {
       index, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, angle, progress, length, roadAnchor,
       span: Math.min(126, length / 2 - 4), r: roadWidth * 0.68,
-      surface: track.rallyProfile?.[index].surface || (cold === (index === 0) ? 'ice' : 'slow')
+      surface: track.rallyProfile?.[index].surface ?? terrainByTheme[track.environment?.theme]?.[index]
+        ?? (cold === (index === 0) ? 'ice' : 'slow')
     };
     const point = (s, t, h = 0) => ({
       x: fork.x + Math.cos(angle) * s * fork.span - Math.sin(angle) * t * roadWidth,
@@ -80,9 +98,36 @@ export function createKartRally(track) {
       };
     });
     fork.quads = buildForkDeck(fork, point);
+    fork.signs = buildForkSigns(fork, point);
     forks[index] = fork;
   });
-  return { forks, usedLap: [-1, -1], seen: [false, false, false, false], count: 0, missed: 0 };
+  return { forks, usedLap: [-1, -1], seen: [false, false, false, false], count: 0, missed: 0,
+    bonusLane: null, links: 0 };
+}
+
+// The signs share the lane orientation and gate position in both cameras.
+// Raised chevrons and horizontal bars distinguish the actions without colour.
+function buildForkSigns(fork, point) {
+  const signs = [];
+  for (const { side, color, jump } of fork.lanes) {
+    const panel = (fill, depth, ...vertices) => signs.push({
+      color: fill, center: side * 0.64,
+      points: vertices.map(([offset, h]) => point(-0.36 - depth / fork.span, side * 0.64 + offset, h))
+    });
+    panel('#24374b', 0, [-0.015, 0], [0.015, 0], [0.015, 12], [-0.015, 12]);
+    panel('#071626', 0, [-0.095, 9], [0.095, 9], [0.095, 30], [-0.095, 30]);
+    panel(color, 0.3, [-0.095, 28], [0.095, 28], [0.095, 30], [-0.095, 30]);
+    if (jump) {
+      for (const y of [12, 18]) for (const edge of [-0.061, 0.061]) {
+        panel(color, 0.4, [edge, y], [0, y + 4], [0, y + 7], [edge, y + 3]);
+      }
+    } else {
+      for (const y of [13, 18, 23]) {
+        panel(color, 0.4, [-0.06, y], [0.06, y], [0.06, y + 2], [-0.06, y + 2]);
+      }
+    }
+  }
+  return signs;
 }
 
 // Shared world-space polygons for canvas and WebGL. The two coloured
@@ -152,12 +197,20 @@ export function rallyLift(forks, player) {
   return player.air > 0 ? 5.2 * player.air / KART_JUMP_SECONDS : 0;
 }
 
+// F1 earns the opportunity only. Recovery, skipping the first
+// gate or crossing a lap boundary cannot grant a bonus on the next approach.
+export function rallyBonusLane(rally, lap) {
+  return rally.usedLap[0] === lap && rally.usedLap[1] !== lap ? rally.bonusLane : null;
+}
+
 export function crossRallyFork(engine, x, y, input) {
   const { rally, player } = engine;
   const en = engine.lang === 'en';
   for (const fork of rally.forks) {
     if (rally.usedLap[fork.index] === player.lap || !crossedChoice(fork, x, y, player)) continue;
+    const target = rallyBonusLane(rally, player.lap);
     rally.usedLap[fork.index] = player.lap;
+    rally.bonusLane = null;
     // Steering alone cannot claim the opposite lane. With lane assist a
     // neutral stick on a bend must not collect either branch automatically.
     const lane = fork.lanes.find(p => crossedChoice(p, x, y, player)
@@ -174,6 +227,11 @@ export function crossRallyFork(engine, x, y, input) {
       engine.showMessage(en ? 'Missed fork · Hold left or right' : 'Voie manquée · Maintiens ← ou →');
       return;
     }
+    const rule = engine.track.rallyRule;
+    if (fork.index === 0 && (rule === 'relay' || rule === 'echo')) {
+      const jump = rule === 'echo' ? lane.jump : !lane.jump;
+      rally.bonusLane = rally.forks[1].lanes.find(p => p.jump === jump).id;
+    }
     const newLane = !rally.seen[lane.id];
     if (newLane) rally.count++;
     rally.seen[lane.id] = true;
@@ -185,6 +243,13 @@ export function crossRallyFork(engine, x, y, input) {
       player.gripTime = Math.max(player.gripTime, 1.65);
     }
     engine.spawnParticles(player.x, player.y, lane.color, 9);
+    if (target === lane.id) {
+      rally.links++;
+      player.boost = Math.max(player.boost, lane.jump ? 0.94 : 0.48);
+      const bonus = rule === 'echo' ? (en ? 'Echo' : 'Écho') : (en ? 'Relay' : 'Relais');
+      engine.showMessage(bonus + ' · Turbo + · ' + rally.count + '/4');
+      return;
+    }
     if (newLane && rally.count === 3 && engine.track.rallyRule === 'quorum') {
       player.boost = Math.max(player.boost, 0.85);
       player.gripTime = Math.max(player.gripTime, 1.65);

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worlds from '../src/game/originalUniversesManifest.json' with { type: 'json' };
-import { createExtinctionResonance, getExtinctionCircle, tickExtinctionTerrain } from '../src/game/extinctionResonance.js';
+import { EXTINCTION_OPTIONAL_TERRAINS } from '../src/game/extinctionOptionalTerrains.js';
+import { createExtinctionResonance, getExtinctionCircle, getExtinctionLinkHint, tickExtinctionTerrain } from '../src/game/extinctionResonance.js';
 import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_TICKS, advanceExtinctionPlayer, advanceExtinctionPursuit, crossExtinctionPassage,
   getExtinctionArena, getExtinctionPassage, getExtinctionSwitch, getExtinctionTravel, getExtinctionWalkingRoute,
   hasExtinctionSight, hasExtinctionWalkPath, openExtinctionShutter, placeExtinctionEntity } from '../src/game/extinctionArena.js';
@@ -755,4 +756,109 @@ test('Dynamic retreat can be followed with the movement engine as active termina
   }
   assert.ok(outsideCore > 0);
   t.diagnostic(rescued + ' approaches using real movement, including ' + outsideCore + ' to temporary shelters');
+});
+
+
+for (const mode of modes) test(mode + ' · optional worlds have playable paths before and after their two-ring shortcut', () => {
+  const layouts = new Set();
+  assert.equal(EXTINCTION_OPTIONAL_TERRAINS.size, 40);
+  for (const [universe] of EXTINCTION_OPTIONAL_TERRAINS) {
+    const preview = createExtinctionResonance(getExtinctionArena(mode), universe);
+    const state = { ...run(mode), arena: preview, loot: [], enemies: [], lang: 'en' };
+    assert.ok(preview.name.fr && preview.name.en && preview.link.benefit.fr && preview.link.benefit.en);
+    layouts.add(JSON.stringify(preview.obstacles.map(({ x, y, w, h }) => [x, y, w, h])));
+    const [first, second] = preview.circles;
+    const { wall, reward } = preview.link;
+    const markers = mode === 'extraction' ? [
+      { wx: -6, wy: .5 }, { wx: -1.7, wy: 6.55 }, { wx: 1.7, wy: 7.9 }, { wx: -1.7, wy: 9.25 }
+    ] : createExtinctionFieldDirective(state, { mode, enabled: true }).markers;
+    const checkPath = () => {
+      const origin = { ...state, px: 0, py: 0 };
+      const floor = reachableFloor(origin);
+      for (const target of [...preview.gates, first, second, ...markers, { wx: 0, wy: 27 }]) {
+        assert.deepEqual(placeExtinctionEntity(target, state.arena), target, universe);
+        const route = getExtinctionWalkingRoute(origin, target);
+        assert.deepEqual(route.at(-1), target, universe);
+        checkWalk(origin, route);
+        assert.ok(floor.some(([px, py]) => Math.hypot(px - target.wx, py - target.wy) < .4
+          && hasExtinctionWalkPath({ ...origin, px, py }, target.wx, target.wy)), universe);
+      }
+      const flight = { ...origin, clearedPads: [], armor: 0 };
+      for (const pad of preview.boostPads) {
+        Object.assign(flight, { px: pad.x + pad.w / 2, py: pad.y - .55, vx: 0, vy: 0 });
+        for (let i = 0; i < 42; i++) {
+          flight.vy = flight.vy * .78 + .0508;
+          advanceExtinctionPlayer(flight);
+        }
+        assert.equal(flight.jumpHeight, 0);
+      }
+      assert.equal(flight.armor, 25, universe);
+      for (const gate of preview.gates) {
+        assert.equal(crossExtinctionPassage({ ...origin, px: gate.wx, py: gate.wy }), true, universe);
+      }
+    };
+    checkPath();
+    for (const c of preview.circles) {
+      assert.ok(c.call.fr && c.call.en && c.label.fr && c.label.en);
+      for (let i = 0; i < 24; i++) {
+        const angle = i * Math.PI / 12;
+        assert.ok(hasExtinctionWalkPath({ ...state, px: c.wx, py: c.wy },
+          c.wx + Math.cos(angle) * c.radius, c.wy + Math.sin(angle) * c.radius), universe);
+      }
+    }
+    const blocked = () => getExtinctionTravel({ ...state, px: wall.x + wall.w / 2, py: wall.y - .4 }, 0, wall.h + .8).hitY;
+    assert.equal(blocked(), true, universe);
+    assert.equal(selectExtinctionGuidance(state, 'link'), true);
+    const enter = circle => {
+      Object.assign(state, { px: circle.wx, py: circle.wy, t: state.t + 1 });
+      tickExtinctionTerrain(state);
+    };
+    enter(second);
+    assert.equal(getExtinctionGuidance(state).id, 'link-1');
+    assert.ok(getExtinctionLinkHint(state, 'fr').includes(first.call.fr));
+    state.paused = true;
+    enter(first);
+    assert.ok(!state.linkArmed);
+    state.paused = false;
+    state.jumpHeight = .4;
+    enter(first);
+    assert.ok(!state.linkArmed);
+    state.jumpHeight = 0;
+    enter(first);
+    assert.equal(state.arena.link.open, false);
+    assert.equal(getExtinctionGuidance(state).id, 'link-2');
+    assert.ok(getExtinctionLinkHint(state, 'en').includes(second.call.en));
+    checkWalk(state, getExtinctionGuidance(state).points);
+    enter(second);
+    assert.equal(state.arena.link.open, true);
+    assert.equal(preview.link.open, false);
+    assert.equal(blocked(), false, universe);
+    assert.equal(state.routeChoice, 'mission');
+    assert.equal(selectExtinctionGuidance(state, 'link'), false);
+    const before = [state.armor, state.scan, state.sprintUntil];
+    assert.equal(state.armor, reward === 'armor' ? 27 : 12);
+    if (reward === 'scan') assert.equal(state.scan, 300);
+    if (reward === 'sprint') assert.equal(state.sprintUntil, state.t + 240);
+    enter(first);
+    enter(second);
+    assert.deepEqual([state.armor, state.scan, state.sprintUntil], before);
+    checkPath();
+  }
+  assert.equal(layouts.size, EXTINCTION_OPTIONAL_TERRAINS.size);
+});
+
+test('A/B recharge expires on an active tick and never moves the player or extends a ready gate', () => {
+  const state = run('extraction');
+  state.arena = createExtinctionResonance(state.arena, 'Méridien Creux');
+  const entry = state.arena.circles.find(c => c.effect === 'gate');
+  Object.assign(state, { px: entry.wx, py: entry.wy, gateReadyAt: state.t + 5 });
+  tickExtinctionTerrain(state);
+  assert.equal(state.gateReadyAt, state.t + 2);
+  state.t++;
+  tickExtinctionTerrain(state);
+  assert.equal(state.gateReadyAt, state.t);
+  state.t++;
+  tickExtinctionTerrain(state);
+  assert.ok(state.gateReadyAt < state.t);
+  assert.equal(state.px, entry.wx);
 });

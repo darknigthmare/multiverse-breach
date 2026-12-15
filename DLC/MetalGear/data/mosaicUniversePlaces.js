@@ -1,6 +1,11 @@
-// Metal Gear — definitions consumed by src/game/mosaicUniversePlaces.js.
-// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.
-
+// Public reconstruction in the City. Coordinates retain the horizon,
+// residents and showcase discovery keys in both languages.
 export function createUniverseHubPlaces() {
-  return ({ fr: 'Plateforme Shadow Moses', en: 'Shadow Moses Platform', mood: 'neige tactique, caisses militaires, radars brouilles', type: 'military' });
+  return {
+    fr: "Plateforme Shadow Moses", en: "Shadow Moses platform", type: 'military',
+    lookout: ["Passerelle enneigée", "Snowbound walkway"],
+    views: [795, 235, 1470, 760, 465, 1040],
+    mood: "La neige s’accumule sous les projecteurs du quai de fret de Shadow Moses.",
+    englishMood: "Snow gathers under the floodlights on the Shadow Moses freight dock."
+  };
 }

@@ -1,3 +1,5 @@
+import { EXTINCTION_OPTIONAL_TERRAINS } from './extinctionOptionalTerrains.js';
+
 /** Optional world layout. Keep the route, passages, mission coordinates and
  * launch rails of the selected classic arena. Distances are in world units.
  * The two cover pieces frame a clear central lane for relay operations.
@@ -18,6 +20,10 @@ const effects = {
   haven: {
     label: text('Dégâts des failles ÷2', 'Rift damage halved'),
     glyph: [[0, .56], [.5, .35], [.4, -.23], [0, -.6], [-.4, -.23], [-.5, .35]]
+  },
+  gate: {
+    label: text('Recharge A/B ×4', 'A/B recharge ×4'),
+    glyph: [[-.5, -.55], [-.5, .5], [.5, .5], [.5, -.55], [.2, -.55], [.2, .2], [-.2, .2], [-.2, -.55]]
   }
 };
 
@@ -87,13 +93,72 @@ const terrains = new Map([
     flank('chorus', -2.9, 9.95), flank('current', 3.01, 7.1, true))]
 ]);
 
+const benefits = {
+  scan: text('Ennemis ralentis 5 s', 'Enemies slowed for 5s'),
+  armor: text('+15 armure', '+15 armor'),
+  sprint: text('Sprint 4 s', 'Sprint for 4s')
+};
+// Each gate sits clear of the mandatory beacons, launch rails and landing
+// lanes. The narrow gates split the central path, broad ones shelter a turn.
+const sealDepth = { extraction: 7.75, last_signal: 8.1, infestation: 6.65, hunt: 12.25 };
+function linkedTerrain(base, universe, site) {
+  const { name, accent, landmarks, seal, reward } = site;
+  const pair = landmarks.map(c => flank(c.effect, c.x, c.y, c.deep, text(c.fr, c.en)));
+  const column = seal === 'spine';
+  const w = column ? .86 : seal === 'bar' ? 2.4 : 1.58;
+  const h = column ? 2.05 : .72;
+  const offset = seal === 'west' ? -.4 : seal === 'east' ? .4 : 0;
+  const wall = { id: 'resonance-seal', kind: 'pylon', height: 2.8, shutter: 'link',
+    x: offset - w / 2, y: sealDepth[base.id] - h / 2, w, h, color: accent };
+  return {
+    ...base, layout: 'resonance', universe, name, accent,
+    circles: pair.map(({ circle }, i) => ({ ...circle, number: i + 1 })),
+    link: { wall, reward, benefit: benefits[reward], open: false },
+    obstacles: [...base.obstacles, ...pair.map(p => p.cover), wall]
+  };
+}
+
 export function createExtinctionResonance(base, universe) {
+  if (!base || base.layout || !Object.hasOwn(sealDepth, base.id)) return null;
+  const site = EXTINCTION_OPTIONAL_TERRAINS.get(universe);
+  if (site) return linkedTerrain(base, universe, site);
   const terrain = terrains.get(universe);
-  if (!terrain || !base || base.layout) return null;
+  if (!terrain) return null;
   return {
     ...base, layout: 'resonance', universe, name: terrain.name, accent: terrain.accent,
     circles: terrain.circles, obstacles: [...base.obstacles, ...terrain.cover]
   };
+}
+
+// The active run owns its progress. Swapping arena identity invalidates the
+// visibility graph and baked materials together, without mutating the preview.
+function touchLink(state, circle) {
+  const { arena, lang = 'fr' } = state;
+  if (arena.link.open || !circle || circle.number !== (state.linkArmed ? 2 : 1)) return;
+  if (!state.linkArmed) {
+    state.linkArmed = true;
+    state.statusText = (lang === 'fr' ? 'Relais 1/2 · Rejoins ' : 'Relay 1/2 · Reach ') + arena.circles[1].call[lang];
+    return;
+  }
+  state.arena = { ...arena, link: { ...arena.link, open: true },
+    obstacles: arena.obstacles.filter(box => box.id !== arena.link.wall.id) };
+  if (state.routeChoice === 'link') {
+    state.routeChoice = 'mission';
+    state.guideGateId = null;
+  }
+  if (arena.link.reward === 'armor') state.armor = (state.armor || 0) + 15;
+  if (arena.link.reward === 'sprint') state.sprintUntil = Math.max(state.sprintUntil || 0, state.t + 240);
+  if (arena.link.reward === 'scan') state.scan = Math.max(state.scan || 0, 300);
+  state.statusText = (lang === 'fr' ? 'Raccourci ouvert · ' : 'Shortcut open · ') + arena.link.benefit[lang];
+}
+
+export function getExtinctionLinkHint(state, lang) {
+  const arena = state.arena;
+  if (!arena?.link || state.phase !== 'running') return null;
+  if (arena.link.open) return lang === 'fr' ? 'Raccourci ouvert' : 'Shortcut open';
+  const target = arena.circles[state.linkArmed ? 1 : 0];
+  const side = target.wx < 0 ? (lang === 'fr' ? 'Ouest' : 'West') : (lang === 'fr' ? 'Est' : 'East');
+  return target.number + '/2 · ' + target.call[lang] + ' · ' + side;
 }
 
 export function getExtinctionCircle(state) {
@@ -110,7 +175,10 @@ const haven = { speed: 1, riftDamage: 11 };
 // with the real cooldown, including the tick that reaches zero.
 export function tickExtinctionTerrain(state) {
   if (state.phase !== 'running' || state.paused || state.hp <= 0) return normal;
-  const effect = getExtinctionCircle(state)?.effect;
+  const circle = getExtinctionCircle(state);
+  if (state.arena?.link) touchLink(state, circle);
+  const effect = circle?.effect;
+  if (effect === 'gate' && state.gateReadyAt > state.t) state.gateReadyAt = Math.max(state.t, state.gateReadyAt - 3);
   if (state.skillCooldown > 0) {
     state.skillCooldown = Math.max(0, state.skillCooldown - (effect === 'chorus' ? 2 : 1));
     if (effect === 'chorus') state.roleReadyAt = state.t + state.skillCooldown;

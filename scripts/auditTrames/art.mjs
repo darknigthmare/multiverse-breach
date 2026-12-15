@@ -62,6 +62,7 @@ export async function auditArt() {
         cgCostumeApplicable: 0,
         ocSubjects: 0,
         nexusOutfits: 0,
+        nexusFieldOutfits: 0,
         heroSheets: 0,
         heroNoSource: 0,
         heroNoSourceNames: [],
@@ -110,8 +111,10 @@ export async function auditArt() {
     if (!s.matrix.CG13.status.startsWith('not-applicable-')) w.cgCostumeApplicable++;
     if (s.matrix.CG13.status === 'generated') w.cgCostume++;
     const edition = resolveNexusOutfit(hero, nexusOutfitFor(hero)?.id);
-    if (edition?.equippable && (await imageExists(edition.src)) && (await imageExists(edition.scene)))
-      w.nexusOutfits++;
+    if (edition?.equippable && (await imageExists(edition.src))) {
+      if (!edition.scene) w.nexusFieldOutfits++;
+      else if (await imageExists(edition.scene)) w.nexusOutfits++;
+    }
     const sources = getHeroSpriteSheetSources(hero);
     if (!sources.length) {
       w.heroNoSource++;

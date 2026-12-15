@@ -174,7 +174,9 @@ const listTracked = root => {
   }
 };
 
-export async function buildKartAssets({ root = ROOT, heroIds = null } = {}) {
+// A separate staging directory allows a full export and checksum review
+// before replacing any existing models. Inputs always come from the checkout.
+export async function buildKartAssets({ root = ROOT, outputRoot = root, heroIds = null } = {}) {
   const specs = heroIds ? KART_ROSTER.filter(spec => heroIds.includes(spec.heroId)) : KART_ROSTER;
   if (heroIds && specs.length !== new Set(heroIds).size) throw new Error('Unknown or duplicate requested kart hero ID');
   const sourceFor = createAssetSourceResolver(root), tracked = listTracked(root);
@@ -185,7 +187,10 @@ export async function buildKartAssets({ root = ROOT, heroIds = null } = {}) {
     const modelPath = sourceFor(spec.modelAsset, spec.universe);
     const spritePath = sourceFor(spec.sprite2D.src, spec.universe);
     for (const [path, data] of [[modelPath, glb], [spritePath, atlas.png]]) {
-      mkdirSync(dirname(resolve(root, path)), { recursive: true }); writeFileSync(resolve(root, path), data); bytes += data.length;
+      const output = resolve(outputRoot, path);
+      mkdirSync(dirname(output), { recursive: true });
+      if (!existsSync(output) || !readFileSync(output).equals(data)) writeFileSync(output, data);
+      bytes += data.length;
     }
     const drivers = spec.driverSprite.candidates.map(candidate => {
       const sourcePath = sourceFor(candidate.src, spec.universe);
@@ -237,8 +242,8 @@ export async function buildKartAssets({ root = ROOT, heroIds = null } = {}) {
       distinctDesignProfiles: new Set(assets.map(asset => asset.vehicleIdentity.id)).size,
       bytes }, assets
   };
-  mkdirSync(resolve(root, 'docs/kart'), { recursive: true });
-  writeFileSync(resolve(root, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
+  mkdirSync(resolve(outputRoot, 'docs/kart'), { recursive: true });
+  writeFileSync(resolve(outputRoot, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
 }
 

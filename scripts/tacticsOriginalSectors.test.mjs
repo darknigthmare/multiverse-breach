@@ -30,7 +30,8 @@ const terrainOptions = field => ({ isBlocked: surface => field.obstacles.some(o 
 const armyOptions = { tacticsFootprint: { width: 2, height: 2 }, tacticsHeight: 3 };
 const noop = () => {};
 
-for (const field of [observatory, crossroads, cliffs, auditors, assembly]) {
+const sectors = Object.values(TACTICS_ORIGINAL_BATTLEFIELDS).filter(field => field.sectorRule);
+for (const field of [observatory, crossroads, cliffs, auditors, assembly, ...sectors]) {
   test(`${field.id} routes the real campaign and custom presets to the same exclusive topology`, () => {
     const stage = campaignStage(field);
     assert.equal(stage?.mode, 'Tactics');
@@ -505,9 +506,15 @@ test('every original world routes custom battles to the intended tactical object
     const expected = stages.find(item => item.mode === 'Tactics');
     const field = getTacticsBattlefield(stage('Tactics', universe));
     assert.equal(field.objective, expected.objectiveType, universe);
+    assert.equal(field.source.universe, universe);
+    assert.equal(field.source.stageKey, expected.stageKey);
+    assert.equal(field.formatVersion, 2);
+    assert.equal(field.modeExclusive, 'Tactics');
+    assert.equal(getTacticsBattlefield(campaignStage(field)), field);
     assert.notEqual(field.id, 'training_grid', universe);
     assert.notEqual(createSmashArena(stage('Smash', universe), 960, 540).id, 'training_flat', universe);
   }
+  assert.equal(new Set(manifest.universes.map(({ universe }) => getTacticsBattlefield(stage('Tactics', universe)).id)).size, 20);
   const nexus = stage('Tactics', 'Nexus de Convergence');
   assert.equal(getTacticsBattlefield(nexus).id, 'nexus_highgrass_pass');
   assert.equal(getTacticsBattlefield({ ...nexus, tacticsBattlefieldId: 'training_grid' }).id, 'training_grid');
@@ -633,3 +640,223 @@ for (const ids of [['seyra_tal'], ['seyra_tal', 'korr_venn', 'ixo_9']]) {
     } finally { engine.dispose(); }
   });
 }
+
+const sector = rule => sectors.find(s => s.sectorRule === rule);
+const nativeHero = field => HEROES_DB.find(hero => hero.universe === field.source.universe);
+const readHud = (engine, lang) => {
+  const lines = [];
+  engine.drawTacticsObjectiveHud({ fillRect: noop, strokeRect: noop, fillText: s => lines.push(s) }, lang);
+  return lines.join(' ');
+};
+
+test('the eight new sectors have independent geometry, materials, objective states and saved selections', () => {
+  assert.equal(sectors.length, 8);
+  const geometry = new Set();
+  for (const field of sectors) {
+    geometry.add(field.surfaces.map(s => [s.x, s.y, s.z, s.shape].join(',')).join('|'));
+    assert.ok(new Set(field.surfaces.map(s => s.z)).size >= 3);
+    const saved = JSON.stringify(normalizeCustomBattlePreset({ mode: 'Tactics', tacticsBattlefieldId: field.id }));
+    const preset = normalizeCustomBattlePreset(JSON.parse(saved));
+    assert.equal(preset.tacticsBattlefieldId, field.id);
+    const { engine } = playField(field, nativeHero(field).id, { freeBattle: true });
+    try {
+      assert.equal(engine.battlefield.id, field.id);
+      assert.equal(engine.objectiveTarget, field.objectiveTarget);
+      assert.equal(engine.nativeSector, false);
+      assert.equal(engine.sectorObjective.done.size, 0);
+      assert.equal(engine.getObjectiveText('fr'), field.scenario.fr);
+      assert.equal(engine.getObjectiveText('en'), field.scenario.en);
+      assert.notEqual(readHud(engine, 'fr'), readHud(engine, 'en'));
+      assert.doesNotMatch(readHud(engine, 'en'), /UNDEFINED|NAN/);
+      for (const lang of ['fr', 'en']) {
+        const [title, hint] = engine.sectorObjective.hud(engine, lang);
+        assert.ok(title.length <= 44 && hint.length <= 38, title + ' / ' + hint);
+      }
+    } finally { engine.dispose(); }
+  }
+  assert.equal(geometry.size, sectors.length);
+  for (const id of ['ruined_highground', 'facility_lockdown', 'nexus_escort_route', 'artifact_bastion', 'boss_command_zone', 'urban_crossfire']) {
+    const preset = normalizeCustomBattlePreset({ mode: 'Tactics', tacticsBattlefieldId: id });
+    assert.equal(getTacticsBattlefield({ isCustomBattle: true, universe: 'Helios 56', ...preset }).id, id);
+  }
+});
+
+for (const field of sectors) for (const count of [1, 3]) {
+  test(field.id + ' campaign Auto completes with ' + count + ' native hero(es) against the stage boss and guards', async t => {
+    const { resolveStageEnemyData } = await import('../src/game/stageEnemyResolver.js');
+    const stage = campaignStage(field);
+    const heroes = HEROES_DB.filter(hero => hero.universe === stage.universe).slice(0, count);
+    const opponents = resolveStageEnemyData({ stage, ...ENEMIES_DB[stage.universe] });
+    const outcomes = [];
+    t.mock.method(Math, 'random', () => .5);
+    const engine = new EngineTactics(1040, 560, heroes, opponents, { add: noop }, noop,
+      result => outcomes.push(result), stage);
+    try {
+      assert.equal(engine.heroes.length, count);
+      assert.deepEqual(engine.enemies.filter(unit => unit.isBoss).map(unit => unit.name), [stage.bossName]);
+      assert.equal(engine.enemies.filter(unit => !unit.isBoss).length, count);
+      assert.equal(engine.objectiveTarget, field.objectiveTarget);
+      assert.equal(engine.getCombatSummary().objectivePct, 0);
+      engine.autoBattle = true;
+      engine.runHeroAI();
+      for (let tick = 0; tick < 9000 && !engine.gameOver; tick++) engine.update();
+      const result = engine.getCombatSummary();
+      assertVictoryOnce(engine, outcomes);
+      assert.equal(result.objectivePct, 100);
+      assert.equal(result.objectiveProgress, field.objectiveTarget);
+      assert.equal(result.reinforcementsCalled, 0);
+      if (field.sectorRule === 'decrees') assert.deepEqual(result.completedSites, [1, 2, 3, 4]);
+      if (field.sectorRule === 'locks') assert.deepEqual(result.completedSites, [1, 2, 3, 4, 5, 6]);
+      if (field.sectorRule === 'witnesses') assert.deepEqual(result.completedSites.sort(), [1, 2]);
+      if (field.objective === 'protect') assert.ok(result.protectedSites.length === 3 && result.protectedSites.every(item => item.hp > 0));
+      if (field.objective === 'escort') {
+        assert.equal(engine.escortUnit.surfaceId, field.extractionZone[0].surfaceId);
+        assert.ok(engine.escortUnit.extracted);
+        assert.equal(engine.escortIdentity.renderKind, 'civilian-rover');
+      }
+      t.diagnostic(stage.id + ' · ' + engine.turnsElapsed + ' turns · ' + result.objectivePct + '%');
+    } finally { engine.dispose(); }
+  });
+}
+
+for (const rule of ['scales', 'roots']) {
+  test(rule + ' protects three independent, occupied and vulnerable targets', () => {
+    const field = sector(rule);
+    for (let index = 0; index < 3; index++) {
+      const { engine } = playField(field, nativeHero(field).id);
+      try {
+        assert.equal(engine.getObjectiveFocusCells('enemy').length, 3);
+        const artifact = engine.protectedArtifacts[index];
+        const { gridX, gridY, surfaceId } = artifact;
+        assert.equal(engine.verticalTerrain.unitAt(gridX, gridY, surfaceId).unit, artifact);
+        assert.equal(engine.verticalTerrain.occupied(gridX, gridY, null, surfaceId), true);
+        engine.applyDamage(engine.enemies[0], artifact, 2000);
+        assert.equal(artifact.hp, 0);
+        assert.equal(engine.protectedArtifacts.filter(item => item.hp > 0).length, 2);
+        assert.equal(engine.battleResult, 'defeat');
+      } finally { engine.dispose(); }
+    }
+  });
+}
+
+test('the six locks reject a wrong order and repeat arrivals while the seven glyphs accept a free choice', () => {
+  for (const rule of ['locks', 'glyphs']) {
+    const field = sector(rule);
+    const { engine, actor } = playField(field, nativeHero(field).id);
+    try {
+      const state = engine.sectorObjective;
+      const visit = n => {
+        const site = state.sites[n - 1];
+        Object.assign(actor, { gridX: site.x, gridY: site.y, surfaceId: site.id });
+        engine.applyStartTileEffect(actor, true);
+      };
+      visit(5);
+      visit(5);
+      assert.equal(engine.objectiveProgress, rule === 'locks' ? 0 : 1);
+      visit(1);
+      visit(1);
+      assert.equal(engine.objectiveProgress, rule === 'locks' ? 1 : 2);
+      if (rule === 'locks') assert.match(readHud(engine, 'en'), /LOCK 2/);
+      else {
+        visit(7);
+        assert.deepEqual([...state.done], [5, 1, 7]);
+        assert.equal(engine.battleResult, 'victory');
+      }
+    } finally { engine.dispose(); }
+  }
+});
+
+test('rotating gates reject an empty trip, a closed exit and a missed deadline', () => {
+  const field = sector('witnesses');
+  const { engine, actor } = playField(field, nativeHero(field).id);
+  try {
+    const state = engine.sectorObjective;
+    const visit = site => {
+      Object.assign(actor, { gridX: site.x, gridY: site.y, surfaceId: site.id });
+      engine.applyStartTileEffect(actor, true);
+    };
+    const open = state.gates.find(g => state.gateOpen(engine, g));
+    const shut = state.gates.find(g => !state.gateOpen(engine, g));
+    visit(open);
+    assert.equal(engine.objectiveProgress, 0);
+    visit(state.sites[0]);
+    visit(state.sites[1]);
+    visit(shut);
+    assert.equal(state.carriers.get(actor), 1);
+    assert.equal(engine.objectiveProgress, 0);
+    engine.alliedTurnsElapsed = 3;
+    visit(shut);
+    assert.equal(engine.objectiveProgress, 1);
+    engine.alliedTurnsElapsed = field.objectiveTurnLimit;
+    engine.updateTacticsObjective(true);
+    assert.equal(engine.battleResult, 'defeat');
+  } finally { engine.dispose(); }
+});
+
+test('all eight skylines and the pressurized civilian rover render independently at finite coordinates', async () => {
+  const { drawOriginalTacticsLandmarks } = await import('../src/game/tacticsOriginalPresentation.js');
+  const { drawCivilianRover } = await import('../src/game/tacticsOriginalObjectives.js');
+  const silhouettes = new Set();
+  for (const field of sectors) {
+    const shapes = [];
+    const ctx = new Proxy({}, {
+      get: (target, key) => target[key] || ((...args) => {
+        assert.ok(args.every(Number.isFinite), String(key));
+        shapes.push([key, ...args]);
+      })
+    });
+    const profile = getTacticsEnvironmentProfile(field);
+    assert.equal(drawOriginalTacticsLandmarks(ctx, profile, 780, 155, 10), true);
+    assert.ok(shapes.length >= 8);
+    silhouettes.add(JSON.stringify(shapes));
+    if (field.sectorRule === 'airlock') {
+      shapes.length = 0;
+      drawCivilianRover(ctx, { x: 310, y: 220, facing: 1 }, 1);
+      assert.ok(shapes.filter(([key]) => key === 'fillRect').length > 9);
+    }
+  }
+  assert.equal(silhouettes.size, 8);
+});
+
+test('a solo free battle allows genuine clicks on all three boilers, no passive or repeated scoring', () => {
+  const field = sector('boilers');
+  const { engine, actor, outcomes } = playField(field, nativeHero(field).id, { freeBattle: true, disableHazards: true });
+  try {
+    assert.equal(engine.movementBudget, 2);
+    for (const site of engine.sectorObjective.sites) {
+      const before = engine.objectiveProgress;
+      for (let turn = 0; turn < 40 && engine.objectiveProgress === before; turn++) {
+        if (engine.activeUnit === actor && actor.surfaceId !== site.id) {
+          advanceToward(engine, actor, site.id);
+          engine.updateTacticsObjective();
+          assert.equal(engine.objectiveProgress, before);
+        }
+        runTurn(engine);
+      }
+      assert.equal(engine.objectiveProgress, before + 1);
+      if (!engine.gameOver) {
+        runTurn(engine);
+        runTurn(engine);
+        assert.equal(engine.objectiveProgress, before + 1);
+      }
+    }
+    assertVictoryOnce(engine, outcomes);
+  } finally { engine.dispose(); }
+});
+
+test('native sector origins preserve local boss selection without swallowing custom or fused teams', async () => {
+  const { usesLocalTacticsRoster } = await import('../src/game/tacticsOriginalObjectives.js');
+  const { getBossesForUniverse } = await import('../src/game/enemies.js');
+  let alternate = 0;
+  for (const field of sectors) {
+    const stage = campaignStage(field);
+    assert.ok(usesLocalTacticsRoster(stage, field), field.id);
+    assert.ok(!usesLocalTacticsRoster({ ...stage, isCustomBattle: true }, field));
+    assert.ok(!usesLocalTacticsRoster({ ...stage, sourceUniverses: ['Nexus de Convergence'] }, field));
+    assert.ok(!usesLocalTacticsRoster({ ...stage, sourceUniverses: [...stage.sourceUniverses, 'Nexus de Convergence'] }, field));
+    const pool = getBossesForUniverse(stage.universe);
+    assert.ok(pool.some(enemy => enemy.name === stage.bossName), field.id);
+    if (pool[0].name !== stage.bossName) alternate++;
+  }
+  assert.equal(alternate, 6);
+});

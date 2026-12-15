@@ -1,5 +1,5 @@
 import manifest from './originalUniversesManifest.json' with { type: 'json' };
-import { sharedEventRule } from './resonanceFamilies.js';
+import { adaptedEventRule } from './resonanceAdaptations.js';
 // The Compression translates a local artefact into battle units. Amounts are
 // base values. Contacts still go through the current engine's combat rules.
 const patterns = {
@@ -143,4 +143,4 @@ export const getResonanceEvent = (effect) =>
     ? originals[effect]
     : Object.hasOwn(dedicated, effect)
       ? dedicated[effect]
-      : sharedEventRule(effect);
+      : adaptedEventRule(effect);

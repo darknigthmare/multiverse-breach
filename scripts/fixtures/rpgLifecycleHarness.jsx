@@ -17,7 +17,8 @@ EngineRpg.prototype.update = function (...args) {
   audit.updates++;
   return original.apply(this, args);
 };
-const withEvent = new URLSearchParams(location.search).has('events');
+const eventName = new URLSearchParams(location.search).get('events');
+const withEvent = eventName !== null;
 const mission = new URLSearchParams(location.search).get('mission');
 const nexus = mission && getOcCampaignMission(mission);
 const campaign = mission && (nexus?.mode === 'RPG' ? nexus
@@ -25,7 +26,8 @@ const campaign = mission && (nexus?.mode === 'RPG' ? nexus
 if (mission && !campaign) throw new Error('Unknown RPG mission: ' + mission);
 const team = campaign && !nexus ? HEROES_DB.filter(hero => hero.universe === campaign.universe).map(hero => hero.id)
   : ['player_anchor', 'arca_mirelle', 'arca_bastion'];
-const eventItems = !withEvent ? {} : mission === 'alien_pale_lattice'
+const eventItems = eventName === 'rhythm' ? { seyra_tal: 'evt_bit_trip_perfect_chain' }
+  : !withEvent ? {} : mission === 'alien_pale_lattice'
   ? { seyra_tal: 'alien_concordat_unbroken' }
   : { arca_mirelle: 'evt_re_cure' };
 const enemy = { name: 'QA target', id: 'qa-target', hp: 500, atk: 5, def: 0, spd: 1, color: '#888888', universe: 'Nexus de Convergence' };

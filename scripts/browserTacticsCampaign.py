@@ -1,4 +1,4 @@
-"""Exercise the four OC routes through the real GameCanvas planner, with QA opponents."""
+"""Exercise the four OC routes with QA opponents or eight native boards with their campaign rosters."""
 import argparse
 from pathlib import Path
 from urllib.parse import urlparse
@@ -79,10 +79,49 @@ def check(browser, args, mission, width, height, lang):
         page.close()
 
 
+# Loading the production component is important here. The engine in isolation
+# receives the whole universe pool, while the component also handles fusions.
+SECTORS = {
+    60011: 'boilers', 60021: 'locks', 60041: 'airlock', 60050: 'scales',
+    60060: 'decrees', 60070: 'witnesses', 60081: 'roots', 60141: 'glyphs',
+}
+
+
+def check_sector(browser, args, mission, width, height, lang):
+    page = browser.new_page(viewport=dict(width=width, height=height), has_touch=width < 900, reduced_motion='reduce')
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    try:
+        page.goto(args.url.rstrip('/') + f'/scripts/fixtures/tactics-lifecycle.html?sector={mission}&lang={lang}',
+                  wait_until='domcontentloaded')
+        page.wait_for_function('window.__tacticsAudit?.engine && window.__tacticsAudit.updates >= 4')
+        state = page.evaluate("""() => {
+          const e = window.__tacticsAudit.engine;
+          return { id:e.stage.id, rule:e.battlefield.sectorRule, expected:e.stage.bossName,
+            team:e.heroes.length, guards:e.enemies.filter(u=>!u.isBoss).length,
+            commanders:e.enemies.filter(u=>u.isBoss).map(u=>u.name) };
+        }""")
+        assert state['id'] == mission and state['rule'] == SECTORS[mission], state
+        assert state['team'] == state['guards'] == 3, state
+        assert state['expected'] and state['commanders'] == [state['expected']], state
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if width < height:
+            expect(page.locator('.combat-boss-hud')).to_be_visible()
+            expect(page.locator('.tactics-terrain-dock')).to_be_visible()
+            page.wait_for_function("""() => document.querySelector('.combat-boss-hud').getBoundingClientRect().bottom
+                <= document.querySelector('.tactics-terrain-dock').getBoundingClientRect().top""")
+        page.screenshot(path=args.output / f'{mission}-{width}-sector.png')
+        assert not errors, errors
+        print('PASS', mission, width, state['expected'], flush=True)
+    finally:
+        page.close()
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:4496')
     parser.add_argument('--chromium')
+    parser.add_argument('--sectors', action='store_true', help='Check the eight native campaign rosters')
     parser.add_argument('--output', type=Path, default=Path('/tmp/niv-tactique-shots'))
     args = parser.parse_args()
     if urlparse(args.url).hostname not in ('127.0.0.1', 'localhost', '::1'):
@@ -91,6 +130,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium, args=['--disable-dev-shm-usage'])
         for profile in [(1366, 840, 'fr'), (390, 844, 'en')]:
-            for mission in ROUTES:
-                check(browser, args, mission, *profile)
+            for mission in (SECTORS if args.sectors else ROUTES):
+                run = check_sector if args.sectors else check
+                run(browser, args, mission, *profile)
         browser.close()

@@ -9,6 +9,22 @@ const frEn = (fr, en) => ({ fr, en });
 const reference = 'src/game/originalUniversesManifest.json';
 
 const materialNames = {
+  'crown-grate': frEn('Grilles d’atelier', 'Workshop grate'),
+  'crown-brass': frEn('Laiton', 'Brass'),
+  'meridian-dial': frEn('Cadran', 'Dial'),
+  'meridian-gear': frEn('Engrenage', 'Gear'),
+  'helios-deck': frEn('Pont lunaire', 'Lunar deck'),
+  'helios-silo': frEn('Paroi du silo', 'Silo shell'),
+  'kemet-sandstone': frEn('Grès du jugement', 'Judgment sandstone'),
+  'kemet-gold': frEn('Or funéraire', 'Funerary gold'),
+  'forum-marble': frEn('Marbre du forum', 'Forum marble'),
+  'forum-porphyry': frEn('Porphyre', 'Porphyry'),
+  'aegea-marble': frEn('Marbre du dédale', 'Labyrinth marble'),
+  'aegea-ring': frEn('Anneau des Moires', 'Ring of the Moirai'),
+  'norse-shale': frEn('Schiste bleu', 'Blue shale'),
+  'norse-root': frEn('Bois d’Yggdrasil', 'Yggdrasil wood'),
+  'magic-slate': frEn('Ardoise runique', 'Runic slate'),
+  'magic-crystal': frEn('Cristal des lois', 'Law crystal'),
   'onmyo-floor': frEn('Lames de cèdre', 'Cedar boards'),
   'onmyo-walk': frEn('Coursive laquée', 'Lacquered gallery'),
   'mandate-hall': frEn('Dalles de jade', 'Jade tiles'),
@@ -562,10 +578,231 @@ function relicInvestigation() {
   });
 }
 
+// The eastern strip remains flat for two independent 2×2 leaders and a
+// world boss. Sector rules live on numbered surfaces, never on XY alone.
+function sectorField(b, spec) {
+  const { universe, stageKey, label, biome, rule, sites, names, pickups, covers, scenery, accent, ...options } = spec;
+  sites.forEach(([x, y, upper], index) => {
+    Object.assign(b.get(x, y, upper), {
+      type: options.objective === 'protect' ? 'artifact' : 'objective',
+      sectorSite: index + 1, label: names[index]
+    });
+  });
+  return finish(b, {
+    ...options, label, sectorRule: rule,
+    tags: ['vertical', 'universeSector', options.objective, rule],
+    source: { universe, work: 'Multiverse Breach', stageKey, location: label.fr,
+      sourceReference: reference, source1to1Verified: false },
+    tacticsPresentation: { biome, skyline: label.en },
+    heroSpawns: refs(b, [[0, 4], [0, 2], [0, 6]]),
+    monsterSpawns: refs(b, [[10, 4], [10, 2], [10, 6]]),
+    bossSpawns: refs(b, [[11, 0], [11, 7]]), worldBossSpawn: b.ref(11, 3),
+    pickupSpawns: refs(b, pickups),
+    obstacles: covers.map(([x, y]) => obstacle(b, scenery, x, y, 'barrier', { color: accent }))
+  });
+}
+
+function crownFoundry() {
+  const grate = 'crown-grate', brass = 'crown-brass';
+  const b = makeBoard('aether_crown_foundry_tactics', 13, 9, grate);
+  // Two raised workshops look across molten conduits at the central boiler.
+  for (const y of [1, 7]) {
+    b.area(3, y - 1, 6, y + 1, 1, brass);
+    b.incline(2, y, 0, 1, 'east', grate);
+    b.incline(7, y, 0, 1, 'west', grate);
+    b.incline(5, y === 1 ? 3 : 5, 0, 1, y === 1 ? 'north' : 'south', brass, 'stairs');
+  }
+  b.area(7, 3, 9, 5, 0, brass);
+  for (const y of [3, 5]) b.area(6, y, 8, y, 0, grate, { type: 'hazard', label: 'Vapeur' });
+  return sectorField(b, {
+    universe: 'The Aether Crown', stageKey: 'aether_crown_foundry', biome: 'crown-foundry',
+    label: frEn('Fonderie de la Couronne', 'Crown Foundry'),
+    objective: 'control', objectiveTarget: 3, rule: 'boilers',
+    objectiveText: frEn('Terminez un tour sur chacune des trois chaudières. Les conduites de vapeur brûlent.',
+      'End a turn at each of the three boilers. Steam pipes burn.'),
+    sites: [[4, 1], [8, 4], [4, 7]], names: ['Chaudière nord', 'Chaudière centrale', 'Chaudière sud'],
+    pickups: [[2, 4], [6, 1], [6, 7], [9, 2], [9, 6]],
+    covers: [[3, 3], [3, 5], [8, 1], [8, 7]], scenery: 'Presse à vapeur', accent: '#e7b85a'
+  });
+}
+
+function astrarium() {
+  const floor = 'meridian-dial', brass = 'meridian-gear';
+  const b = makeBoard('meridian_astrarium_tactics', 13, 9, floor);
+  // Clockwise outer escapement, then descend into the spindle for lock VI.
+  b.area(3, 1, 8, 7, 1.25, brass);
+  b.area(5, 3, 6, 5, 0, floor);
+  for (const y of [2, 6]) {
+    b.incline(2, y, 0, 1.25, 'east', brass, 'stairs');
+    b.incline(9, y, 0, 1.25, 'west', brass, 'stairs');
+  }
+  b.incline(4, 4, 0, 1.25, 'west', floor);
+  b.incline(7, 4, 0, 1.25, 'east', floor);
+  return sectorField(b, {
+    universe: 'Meridian Clockwork', stageKey: 'meridian_astrarium', biome: 'meridian-astrarium',
+    label: frEn('Atelier de l’Astrarium', 'Astrarium Workshop'),
+    objective: 'disable', objectiveTarget: 6, rule: 'locks',
+    objectiveText: frEn('Marchez dans l’ordre sur les verrous 1 à 6. Le dernier se trouve au fond de l’axe.',
+      'Step on locks 1 to 6 in order. The last lock lies at the foot of the spindle.'),
+    sites: [[3, 2], [6, 1], [8, 3], [7, 6], [4, 6], [5, 4]],
+    names: ['Verrou I', 'Verrou II', 'Verrou III', 'Verrou IV', 'Verrou V', 'Verrou VI'],
+    pickups: [[1, 4], [4, 1], [8, 5], [5, 7], [6, 5]],
+    covers: [[4, 3], [7, 5], [1, 1], [9, 7]], scenery: 'Balancier', accent: '#f6d68a'
+  });
+}
+
+function lunarSilo() {
+  const floor = 'helios-deck', hull = 'helios-silo';
+  const b = makeBoard('helios_lunar_silo_7_tactics', 13, 9, floor);
+  // The vehicle has its own pressure conduit. Troops use either walkway.
+  b.area(1, 4, 9, 4, 0, hull, { layerId: 'airlock' });
+  for (const y of [1, 7]) {
+    b.area(4, y - 1, 7, y + 1, 1.5, hull);
+    b.incline(3, y, 0, 1.5, 'east', floor, 'stairs');
+    b.incline(8, y, 0, 1.5, 'west', floor, 'stairs');
+  }
+  for (const [x, y] of [[3, 3], [6, 5], [8, 3]]) {
+    Object.assign(b.get(x, y), { type: 'hazard', label: 'Vide' });
+  }
+  return sectorField(b, {
+    universe: 'Helios 56', stageKey: 'helios_lunar_silo_7', biome: 'helios-lunar',
+    label: frEn('Silo lunaire 7', 'Lunar Silo 7'),
+    objective: 'escort', objectiveTarget: 1, rule: 'airlock',
+    objectiveText: frEn('Longez le sas jusqu’en J5. Une unité à côté du rover fait avancer les civils. Évitez les brèches sous vide.',
+      'Follow the airlock to J5. Stay next to the rover to move the civilians forward. Avoid vacuum breaches.'),
+    sites: [[9, 4]], names: ['Sas de sortie'],
+    escort: { id: 'helios_civilian_rover', universe: 'Helios 56', terrainLayer: 'airlock',
+      name: frEn('Rover civil', 'Civilian rover'), role: frEn('Évacuation du silo', 'Silo evacuation') },
+    escortSpawn: b.ref(1, 4), extractionZone: [b.ref(9, 4)],
+    pickups: [[1, 3], [5, 1], [4, 5], [6, 7], [8, 5]],
+    covers: [[2, 2], [2, 6], [9, 2], [9, 6]], scenery: 'Réservoir d’air', accent: '#23a9b0'
+  });
+}
+
+function twoTruths() {
+  const floor = 'kemet-sandstone', inlay = 'kemet-gold';
+  const b = makeBoard('kemet_hall_two_truths_tactics', 13, 9, floor);
+  // The scales flank the judge's recessed aisle, open towards the west.
+  b.area(0, 3, 7, 5, 0, inlay);
+  for (const y of [1, 7]) {
+    b.area(3, y - 1, 5, y + 1, 1, inlay);
+    for (const x of [2, 6]) b.incline(x, y, 0, 1, x === 2 ? 'east' : 'west', floor, 'stairs');
+    b.incline(4, y === 1 ? 3 : 5, 0, 1, y === 1 ? 'north' : 'south', inlay, 'stairs');
+  }
+  b.area(8, 2, 9, 6, -1, floor);
+  b.incline(7, 4, -1, 0, 'west', floor);
+  b.incline(8, 1, -1, 0, 'north', floor);
+  b.incline(8, 7, -1, 0, 'south', floor);
+  return sectorField(b, {
+    universe: 'Kemet: The Devoured Sun', stageKey: 'kemet_hall_two_truths', biome: 'kemet-scales',
+    label: frEn('Salle des Deux Vérités', 'Hall of Two Truths'),
+    objective: 'protect', objectiveTarget: 18, rule: 'scales',
+    objectiveText: frEn('Préservez la plume, le cœur et le registre pendant 18 tours de combattant. La perte d’une relique interrompt le jugement.',
+      'Defend the feather, heart and ledger for 18 unit turns. The loss of any one relic ends the judgment.'),
+    sites: [[4, 1], [4, 7], [3, 4]], names: ['Plume', 'Cœur', 'Registre'],
+    pickups: [[1, 4], [4, 2], [4, 6], [6, 4], [9, 4]],
+    covers: [[6, 2], [6, 6], [8, 3], [8, 5]], scenery: 'Pilier du jugement', accent: '#f4d35e'
+  });
+}
+
+function fourEras() {
+  const floor = 'forum-marble', paving = 'forum-porphyry';
+  const b = makeBoard('roman_forum_four_eras_tactics', 13, 9, floor);
+  b.area(3, 3, 8, 5, 2, paving, { layerId: 'gallery', shape: 'slab', solidBottom: 1.7 });
+  for (const x of [3, 8]) {
+    b.incline(x, 2, 0, 2, 'south', paving, 'stairs');
+    b.incline(x, 6, 0, 2, 'north', paving, 'stairs');
+  }
+  b.area(3, 4, 8, 4, 0, paving);
+  return sectorField(b, {
+    universe: 'Imperium Aeternum', stageKey: 'roman_forum_four_eras', biome: 'forum-eras',
+    label: frEn('Forum des Quatre Époques', 'Forum of Four Eras'),
+    objective: 'control', objectiveTarget: 4, rule: 'decrees',
+    objectiveText: frEn('Terminez votre tour sur le point contesté. Chaque décret rend le suivant à la faction adverse. Les points 2 et 3 dominent le forum.',
+      'End your turn on the contested site. Each decree hands the next site to the opposition. Sites 2 and 3 overlook the forum.'),
+    sites: [[2, 4], [4, 3, true], [7, 5, true], [9, 4]], names: ['Voie', 'Rostres', 'Curie', 'Basilique'],
+    pickups: [[1, 2], [5, 4], [5, 4, true], [8, 3, true], [9, 7]],
+    covers: [[4, 2], [7, 6], [4, 5], [7, 3]], scenery: 'Colonne du forum', accent: '#d4af37'
+  });
+}
+
+function livingLabyrinth() {
+  const floor = 'aegea-marble', ring = 'aegea-ring';
+  const b = makeBoard('greek_living_labyrinth_tactics', 13, 9, floor);
+  b.area(4, 2, 6, 6, 1.5, ring);
+  b.incline(3, 4, 0, 1.5, 'east', ring, 'stairs');
+  b.incline(7, 4, 0, 1.5, 'west', ring, 'stairs');
+  b.incline(5, 1, 0, 1.5, 'south', ring, 'stairs');
+  b.incline(5, 7, 0, 1.5, 'north', ring, 'stairs');
+  // The four gates of the outer ring rotate in opposite pairs. A closed
+  // gate costs more AP but never traps a carrier in a disconnected cell.
+  const extractionZone = refs(b, [[2, 4], [4, 1], [8, 4], [6, 7]]);
+  extractionZone.forEach(({ x, y }, gateIndex) => {
+    Object.assign(b.get(x, y), { type: 'objective', gateIndex, label: 'Porte des Moires' });
+  });
+  return sectorField(b, {
+    universe: 'Aegea: War of the Moirai', stageKey: 'greek_living_labyrinth', biome: 'aegea-labyrinth',
+    label: frEn('Labyrinthe Vivant', 'Living Labyrinth'),
+    objective: 'extract', objectiveTarget: 2, rule: 'witnesses', extractionZone, objectiveTurnLimit: 30,
+    objectiveText: frEn('Rejoignez chaque témoin, puis conduisez-le à une porte ouverte. Les portes pivotent tous les trois tours alliés. Sauvez les deux en 30 tours alliés.',
+      'Reach each witness and take them to an open gate. The gates rotate every three allied turns. Save both within 30 allied turns.'),
+    sites: [[3, 1], [7, 7]], names: ['Témoin nord', 'Témoin sud'],
+    pickups: [[1, 4], [4, 3], [6, 5], [8, 1], [8, 7]],
+    covers: [[2, 2], [2, 6], [8, 2], [8, 6], [5, 4]], scenery: 'Mur du dédale', accent: '#54a0ff'
+  });
+}
+
+function gnawedRoots() {
+  const bed = 'norse-shale', root = 'norse-root';
+  const b = makeBoard('norse_yggdrasil_roots_tactics', 13, 9, bed);
+  b.area(2, 0, 7, 2, 2, root);
+  b.area(3, 3, 6, 5, 1, root);
+  b.area(2, 6, 8, 8, -1, root);
+  for (const [x, y, low, high, dir] of [[1, 1, 0, 2, 'east'], [8, 1, 0, 2, 'west'],
+    [4, 3, 1, 2, 'north'], [2, 4, 0, 1, 'east'], [7, 4, 0, 1, 'west'],
+    [5, 5, -1, 1, 'north'], [1, 7, -1, 0, 'west'], [9, 7, -1, 0, 'east']]) {
+    b.incline(x, y, low, high, dir, root);
+  }
+  return sectorField(b, {
+    universe: 'Nine Realms: Last Twilight', stageKey: 'norse_yggdrasil_roots', biome: 'norse-roots',
+    label: frEn('Racines rongées d’Yggdrasil', 'Gnawed Roots of Yggdrasil'),
+    objective: 'protect', objectiveTarget: 21, rule: 'roots',
+    objectiveText: frEn('Interceptez les rejetons de Níðhöggr sur les trois niveaux. Préservez toutes les racines pendant 21 tours de combattant.',
+      'Intercept Níðhöggr’s brood across three levels. Keep all three roots alive for 21 unit turns.'),
+    sites: [[5, 1], [4, 4], [5, 7]], names: ['Cime', 'Tronc', 'Souche'],
+    pickups: [[2, 1], [6, 4], [2, 7], [8, 7], [9, 4]],
+    covers: [[6, 2], [6, 6], [8, 3], [8, 5]], scenery: 'Écorce fossile', accent: '#8ecae6'
+  });
+}
+
+function sevenLaws() {
+  const floor = 'magic-slate', prism = 'magic-crystal';
+  const b = makeBoard('magic_seven_law_academy_tactics', 13, 9, floor);
+  // Six satellite wings and a seventh central lecture hall.
+  for (const y of [1, 7]) for (const x of [2, 5, 8]) {
+    b.area(x, y - 1, x + 1, y + 1, 1, prism);
+    b.incline(x - 1, y, 0, 1, 'east', floor);
+    b.incline(x, y === 1 ? 3 : 5, 0, 1, y === 1 ? 'north' : 'south', prism, 'stairs');
+  }
+  b.area(4, 4, 6, 4, 0, prism);
+  return sectorField(b, {
+    universe: 'Aetherion: Seven Laws of Magic', stageKey: 'magic_seven_law_academy', biome: 'magic-academy',
+    label: frEn('Académie des Sept Lois', 'Academy of Seven Laws'),
+    objective: 'disable', objectiveTarget: 3, rule: 'glyphs',
+    objectiveText: frEn('Marchez sur trois glyphes distincts parmi les sept ailes pour libérer les écoles. L’ordre est libre.',
+      'Step on three different glyphs in any of the seven wings to free the schools, in any order.'),
+    sites: [[2, 1], [5, 1], [8, 1], [5, 4], [2, 7], [5, 7], [8, 7]],
+    names: ['Glyphe I', 'Glyphe II', 'Glyphe III', 'Glyphe IV', 'Glyphe V', 'Glyphe VI', 'Glyphe VII'],
+    pickups: [[1, 4], [3, 0], [6, 8], [9, 0], [9, 8]],
+    covers: [[3, 3], [3, 5], [7, 3], [7, 5]], scenery: 'Folio scellé', accent: '#b56dff'
+  });
+}
+
 export const TACTICS_RELIC_INVESTIGATION = relicInvestigation();
 
 export const TACTICS_ORIGINAL_BATTLEFIELDS = Object.freeze(Object.fromEntries(
   [observatory(), crossroads(), qhapaqNan(), pitOfAuditors(), TACTICS_IRON_ASHLINE_BATTLEFIELD,
     deadCalmGraveyard(), memoryVault(), historyMinistry(), orbitalAssembly(),
-    onmyoArchive(), scrollBureau(), firstTemple()].map(field => [field.id, field])
+    onmyoArchive(), scrollBureau(), firstTemple(), crownFoundry(), astrarium(), lunarSilo(),
+    twoTruths(), fourEras(), livingLabyrinth(), gnawedRoots(), sevenLaws()].map(field => [field.id, field])
 ));

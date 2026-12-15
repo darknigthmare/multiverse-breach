@@ -158,7 +158,7 @@ export function getExtinctionAimReadout(state, lang = 'fr', viewport = null) {
     source: pickup ? 'pickup' : 'personal', kind, shape: shape(kind), readiness, condition: displayed,
     targetId: target?.id ?? null, targetCondition: protection, range: reach.value,
     readyFraction: readiness === 'reload' ? clamp(1 - state.reloadPulse / 36, 0, 1) : clamp(1 - ticks / duration, 0, 1),
-    command: command(kind, lang), name: pickup ? text(weapon.name, lang) : text(action.name, lang), ...words
+    command: command(kind, lang), name: pickup ? text(weapon.name, lang) : text(action.fieldName || action.name, lang), ...words
   };
 }
 

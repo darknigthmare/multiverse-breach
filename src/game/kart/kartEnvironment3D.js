@@ -444,6 +444,11 @@ function addRoadDecor(mesh, track) {
 // turn and the board stays on the opposite side of the road.
 function addTrackSigns(mesh, track, environment, terrain) {
   const points = track.waypoints, half = track.roadWidth / 2;
+  for (const fork of track.forks || []) {
+    for (const { color, points: panel } of fork.signs) {
+      addQuad(mesh, ...panel.map(p => [p.x, terrain(p.x, p.y) + p.h, p.y]), color);
+    }
+  }
   const sign = meshBuilder();
   addBox(sign, 0, 6, 0, 34, 15, 2, '#10202c');
   addBox(sign, 0, 20, 0, 34, 1, 2.2, environment.shoulder);

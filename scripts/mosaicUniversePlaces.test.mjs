@@ -6,7 +6,7 @@ for(const [name,source] of Object.entries(UNIVERSE_HUB_PLACES)) test(`city ambie
  assert.equal(fr.name,source.fr);assert.equal(en.name,source.en);
  assert.equal(fr.type,en.type);assert.equal(fr.mood,source.mood);assert.notEqual(fr.mood,en.mood);
 });
-test('family fallback moods follow the language while preserving the current names',()=>{
+test('direct and legacy family labels keep the same terrain across languages',()=>{
  for(const name of ['Stargate Atlantis','Final Fantasy VIII','Resident Evil 2']){
   const fr=getUniverseHubPlace(name,'fr'),en=getUniverseHubPlace(name,'en');assert.notEqual(fr.mood,en.mood);assert.equal(fr.type,en.type);
  }
@@ -34,4 +34,28 @@ test('the twenty reconstructed original districts have distinct atlas routes and
     routes.add(JSON.stringify(route));
   }
   assert.equal(routes.size, 20);
+});
+
+test('expansion districts retain independent landmarks and do not borrow another episode’s scenery', async () => {
+  const { DLC_PACK_MANIFESTS } = await import('../DLC/index.js');
+  const keys = DLC_PACK_MANIFESTS.filter(pack => pack.modules.some(m => m.path === 'data/mosaicUniversePlaces.js'));
+  const routes = new Set();
+  for (const { universe } of keys) {
+    const fr = getUniverseHubPlace(universe, 'fr'), en = getUniverseHubPlace(universe, 'en');
+    assert.ok(fr.views.length === 6 && fr.views.every(Number.isFinite));
+    assert.deepEqual(fr.views, en.views);
+    assert.notEqual(fr.lookout[0], fr.lookout[1]);
+    routes.add(JSON.stringify(fr.views));
+  }
+  assert.equal(keys.length, 23);
+  assert.equal(routes.size, keys.length);
+  for (const [universe, name] of [
+    ['Final Fantasy VII', 'Mako'], ['Final Fantasy VIII', 'Balamb'],
+    ['Final Fantasy XIII', 'Hanging Edge'], ['Final Fantasy XV', 'Insomnia'],
+    ['Stargate Atlantis', 'Atlantis'], ['Stargate Universe', 'Destiny'], ['Stargate Infinity', 'SGC']
+  ]) for (const lang of ['fr', 'en']) {
+    const place = getUniverseHubPlace(universe, lang);
+    assert.ok(place.name.includes(name));
+    if (name !== 'Mako') assert.doesNotMatch(place.mood, /Mako|Midgar/);
+  }
 });

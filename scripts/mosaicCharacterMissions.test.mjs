@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { DLC_PACK_MANIFESTS, getDlcManifest } from '../DLC/index.js';
 import { HEROES_DB, EQUIP_ITEMS_DB } from '../src/game/heroes.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
 import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
@@ -29,7 +30,9 @@ function contextFor(universe) {
 const context = contextFor('Nexus de Convergence');
 const { exhibits, anchor, unlockedHeroIds: owned } = context;
 const catalog = getMosaicCharacterMissionCatalog(context);
-const allCatalog = ['Nexus de Convergence', 'Halo', 'Alien', ...districtWorlds].flatMap(universe => getMosaicCharacterMissionCatalog(contextFor(universe)));
+const guestWorlds = DLC_PACK_MANIFESTS.filter(pack =>
+  pack.modules.some(module => module.path === 'data/mosaicCharacterMissions.js')).map(pack => pack.universe);
+const allCatalog = ['Nexus de Convergence', ...guestWorlds, ...districtWorlds].flatMap(universe => getMosaicCharacterMissionCatalog(contextFor(universe)));
 function sceneFor(progress, mission) {
   const { district, anchor, residents, exhibits } = contextFor(mission.universe);
   const objective = getMosaicCharacterMissionObjective(progress, mission);
@@ -44,7 +47,7 @@ function resolved(progress, mission) {
   return resolveMosaicInteraction(target, scene, { type, id });
 }
 
-test('every Nexus identity, all original districts and both DLC senders have distinct authored bilingual contracts', () => {
+test('every Nexus identity, all original districts and installed DLC senders have distinct authored bilingual contracts', () => {
   assert.deepEqual(new Set(catalog.map(mission => mission.heroId)), new Set(owned));
   assert.equal(catalog.filter(mission => !mission.requiresMissionId).length, owned.length);
   assert.equal(catalog.filter(mission => mission.requiresMissionId).length, owned.length * 2);
@@ -71,7 +74,7 @@ test('every Nexus identity, all original districts and both DLC senders have dis
       assert.equal(ending.type, 'npc'); assert.equal(ending.targetId, mission.heroId === 'player_anchor' ? 'arca_mirelle' : mission.heroId);
       assert.ok(ending.dialogue.fr && ending.dialogue.en);
     } else assert.equal(ending.type, 'anchor');
-    assert.ok(mission.source.startsWith(['Nexus de Convergence', ...districtWorlds].includes(mission.universe) ? 'src/game/' : `DLC/${mission.universe}/data/`));
+    assert.ok(mission.source.startsWith(['Nexus de Convergence', ...districtWorlds].includes(mission.universe) ? 'src/game/' : `${getDlcManifest(mission.universe).directory}/data/`));
     for (const step of mission.steps) {
       assert.ok(step.text.fr.length > 10 && step.text.en.length > 10);
       if (step.type === 'npc') assert.ok(residents.some(hero => hero.id === step.targetId));
@@ -628,4 +631,50 @@ test('an original-world delivery survives a district change, blocks a second pic
   assert.equal(getMosaicCharacterMissionObjective(stale, mission).walk.visited, 0);
   assert.equal(advanceMosaicCharacterMission(stale, mission, resolved(stale, mission)).reason, 'walk_pending');
   assert.deepEqual(getMosaicCharacterMissionCargo(stale, 'en'), first);
+});
+
+test('every new pack case needs its own live sender and exhibit and offers two distinct journeys', () => {
+  const cases = allCatalog.filter(m => guestWorlds.includes(m.universe) && !['Halo', 'Alien'].includes(m.universe));
+  assert.equal(cases.length, 21);
+  const orders = new Set(), itineraries = new Set();
+  for (const mission of cases) {
+    const { universe, heroId } = mission;
+    const district = contextFor(universe);
+    const hero = district.residents.find(h => h.id === heroId);
+    const display = mission.steps.find(step => step.type === 'exhibit');
+    assert.ok(district.exhibits.some(item => item.id === display.targetId && !item.owned));
+    for (const hidden of [
+      { unlockedHeroIds: [] }, { residents: [] },
+      { exhibits: district.exhibits.filter(item => item.id !== display.targetId) }
+    ]) assert.deepEqual(getMosaicCharacterMissionCatalog({ ...district, ...hidden }), [], universe);
+
+    const empty = normalizeMosaicCharacterMissions();
+    const live = { type: 'npc', id: heroId, target: { hero }, distance: 8 };
+    assert.equal(acceptMosaicCharacterMissionRequest(empty, mission, { ...live, distance: 130 }).changed, false);
+    const accepted = acceptMosaicCharacterMissionRequest(empty, mission, live);
+    assert.equal(accepted.changed, true);
+    assert.equal(getMosaicCharacterMissionObjective(accepted.progress, mission).index, 1);
+    orders.add(mission.steps.slice(1, 4).map(step => step.type).join('/'));
+
+    const routes = [];
+    for (const [index, lang] of ['fr', 'en'].entries()) {
+      const { step, progress } = atNewRoute(index, mission.id);
+      const walk = getMosaicMissionWalkSpec(step);
+      assert.ok(walk);
+      routes.push(walk.points.map(point => [point.x, point.y]));
+      itineraries.add(JSON.stringify(routes.at(-1)));
+      assert.equal(getMosaicCharacterMissionCargo(progress, lang)?.id, step.cargo?.id);
+      const active = getMosaicCharacterMissionObjective(progress, mission, lang);
+      assert.ok(active.text.includes(walk.points[0].label[lang]));
+      assert.equal(advanceMosaicCharacterMission(progress, mission, resolved(progress, mission)).reason, 'walk_pending');
+      assert.equal(mission.location[lang], getUniverseHubPlace(universe, lang).name);
+      const reply = mission.steps.find(item => item.id === 'witness');
+      const [a, b] = Object.values(reply.byChoice);
+      assert.notEqual(a.dialogue[lang], b.dialogue[lang]);
+    }
+    assert.notDeepEqual(routes[0], routes[1]);
+    assert.notDeepEqual(routes[0].at(-1), routes[1].at(-1));
+  }
+  assert.equal(itineraries.size, 2 * cases.length);
+  assert.deepEqual(orders, new Set(['marker/exhibit/decision', 'exhibit/marker/decision', 'exhibit/decision/marker']));
 });

@@ -35,13 +35,64 @@ const NEXUS_CHARACTER_IDENTITIES = {
   arca_oryn: nexus('Serment d’Oryn', 'reliquary', ['swords', 'shield'], ['Reliquaire d’acier', 'Lames de serment', 'Bouclier de garde'])
 };
 
+// The remaining campaign drivers keep their own Thread colours. Racing
+// dimensions and named mesh features belong to the vehicle, never the pilot.
+function racer(label, labelEn, model, motifs, recognition, wheelbase, width, extra = {}) {
+  return {
+    label, labelEn, model, motifs, recognition, wheelbase, width,
+    color: null, accent: null, detailColor: null,
+    sourceKind: 'original-universe-design', referenceVehicle: null, sourceUrls: [],
+    rationale: recognition.join(' · '),
+    ...extra
+  };
+}
+
+const CAMPAIGN_KART_IDENTITIES = {
+  nyra_vale: racer('Passe-clé Ghostline', 'Ghostline Keyrunner', 'lightcycle',
+    ['circuit', 'neon', 'cards'], ['Châssis étroit de coursière', 'Pistes de mémoire', 'Cartes de clés dérobées'], 2.25, 1.36),
+  elara_voss: racer('Corsaire des quartiers bas', 'Lower Borough Corsair', 'biplane',
+    ['steam', 'sail', 'helm'], ['Aile simple du port aérien', 'Voile de course', 'Barre de la capitaine'], 2.15, 1.69, { variant: 'monoplane' }),
+  thaleia_naxos: racer('Navette de Naxos', 'Naxos Shuttle', 'ship',
+    ['sail', 'suture', 'star'], ['Proue de navigatrice', 'Fil rompu des Moires', 'Étoile de cap'], 2.16, 1.61),
+  melantho_seer: racer('Orbite inachevée', 'Unfinished Orbit', 'reliquary',
+    ['eye-sigil', 'clock', 'scrolls'], ['Écrin de l’oracle', 'Temps divergents', 'Rouleaux de prophéties'], 1.85, 1.52),
+  doros_bronzehand: racer('Atelier des îles', 'Island Workshop', 'mech',
+    ['tools', 'gears', 'armor'], ['Pattes d’automate', 'Trousse de réparation', 'Protections de bronze'], 1.92, 1.84),
+  eira_hrafnsdottir: racer('Dernière travée', 'Last Span', 'apc',
+    ['shield', 'runes', 'snow'], ['Porte-bouclier du pont', 'Traverses runiques', 'Plaques prises par le givre'], 2.21, 1.89),
+  killa_mayu: racer('Relais de la route haute', 'High Road Relay', 'hoverboard',
+    ['sun', 'scrolls', 'feathers'], ['Plateforme de messagère', 'Soleil de relais', 'Plumes de route'], 1.91, 1.39),
+  rumi_illa: racer('Assise des quatre voies', 'Four Roads Keystone', 'truck',
+    ['blocks', 'tools', 'sun'], ['Plateau de maçonne', 'Pierres emboîtées', 'Outils du rempart'], 2.28, 1.92),
+  sumaq_khipu: racer('Nœud des archives', 'Archive Knot', 'wagon',
+    ['suture', 'gems', 'scrolls'], ['Caisse des registres', 'Liens entre les quartiers', 'Pierres de compte'], 1.98, 1.63),
+  lyra_hexwind: racer('Marge des sept lois', 'Margin of Seven Laws', 'book',
+    ['runes', 'crystals', 'gate-ring'], ['Grimoire ouvert', 'Loi gravée', 'Cercle de franchissement'], 1.96, 1.67),
+  orin_vale: racer('Cornue itinérante', 'Travelling Retort', 'cauldron',
+    ['bottles', 'pipes', 'gems'], ['Cuve de transmutation', 'Fioles à redistribuer', 'Circuit de décantation'], 1.86, 1.58),
+  nessa_vire: racer('Contresceau', 'Counterseal', 'motorbike',
+    ['armor', 'runes', 'swords'], ['Cadre de chevalière', 'Inscription du verrou', 'Lames de rupture'], 2.14, 1.39),
+  mercy_ash: racer('Bac des affranchis', 'Freed Souls Ferry', 'ship',
+    ['lanterns', 'scrolls', 'chains'], ['Bac de la passeuse', 'Lanternes de sortie', 'Contrats annulés'], 2.03, 1.62),
+  azael_vorn: racer('Échappée du troisième gouffre', 'Third Pit Breakout', 'muscle-car',
+    ['horns', 'fire', 'exhaust'], ['Capot bas et large', 'Cornes du transfuge', 'Échappements de soufre'], 2.27, 1.81),
+  morcant_bound: racer('Contrepoids du geôlier', 'Warden’s Counterweight', 'tank',
+    ['chains', 'shield', 'tracks'], ['Chenilles du geôlier', 'Chaînes assumées', 'Écu de protection'], 2.18, 1.95),
+  seyra_tal: racer('Balance des colonies', 'Colonies in Balance', 'saucer',
+    ['ring', 'crystals', 'solar-panels'], ['Plateau de gravité', 'Couronne auralith', 'Panneaux en équilibre'], 1.89, 1.82),
+  korr_venn: racer('Rempart de couvée', 'Brood Rampart', 'mech',
+    ['armor', 'shield', 'thrusters'], ['Train articulé draxid', 'Plastron de couvée', 'Propulseurs latéraux'], 2.12, 1.91),
+  ixo_9: racer('Chœur mobile Nym', 'Nym Roaming Choir', 'lab-pod',
+    ['antenna', 'radar', 'circuit'], ['Capsule de dialogue', 'Relais de voix Nym', 'Réseau de liaison'], 1.87, 1.51),
+};
+
 export const UNIVERSE_KART_IDENTITIES = Object.freeze({
   ...UNIVERSE_KART_IDENTITIES_A, ...UNIVERSE_KART_IDENTITIES_B
 });
 
 export const CHARACTER_KART_IDENTITIES = Object.freeze({
   ...CHARACTER_KART_IDENTITIES_A, ...CHARACTER_KART_IDENTITIES_B,
-  ...NEXUS_CHARACTER_IDENTITIES
+  ...NEXUS_CHARACTER_IDENTITIES, ...CAMPAIGN_KART_IDENTITIES
 });
 
 const modelSizes = {

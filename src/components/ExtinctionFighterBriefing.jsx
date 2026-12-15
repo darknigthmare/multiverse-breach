@@ -13,14 +13,14 @@ export default function ExtinctionFighterBriefing({ profile, lang = 'fr' }) {
   const primary = profile.signature?.actions.simple;
   const equipment = profile.equipment
     .filter(item => !item.reviewRequired && (item.provenance === 'hero.equipment'
-      || (item.provenance === 'hero.weapon' && !legacyWeaponLabel.test(text(item.label, lang).trim()))))
+      || (item.provenance === 'hero.weapon' && !primary?.fieldName && !legacyWeaponLabel.test(text(item.label, lang).trim()))))
     .map(item => text(item.label, lang)).filter(Boolean);
   return <section className="extinction-fighter-briefing" data-fighter-profile={profile.heroId} data-profile-status={profile.reviewStatus} data-fps-view-src={profile.view.src}
     aria-label={fr ? 'Équipement et vue du personnage' : 'Character equipment and view'}>
     <strong>{fr ? 'ÉQUIPEMENT ET VUE' : 'EQUIPMENT AND VIEW'}</strong>
     <p data-fps-loadout={equipment.length ? 'equipment' : 'primary-action'}>
       <span>{equipment.length ? (fr ? 'Équipement : ' : 'Equipment: ') : (fr ? 'Action principale du kit : ' : 'Kit primary action: ')}</span>
-      <span data-fps-loadout-value>{equipment.length ? equipment.join(' · ') : text(primary?.name, lang)}</span>
+      <span data-fps-loadout-value>{equipment.length ? equipment.join(' · ') : text(primary?.fieldName || primary?.name, lang)}</span>
     </p>
     <div className="extinction-fighter-facts">
       <span data-fps-view-status={profile.view.artStatus}>{profile.view.src

@@ -46,11 +46,18 @@ function impact(engine, mode, target, amount, push) {
   return Math.max(0, hp - target.currentHp);
 }
 
+function addCharge(engine, hero, amount) {
+  if (!amount || !Number.isFinite(hero.specialCharge)) return;
+  const gained = Math.max(0, Math.min(amount, 100 - hero.specialCharge));
+  hero.specialCharge += gained;
+  if (gained) feedback(engine, hero, '#f3e5ff', '✦ +' + gained, 26);
+}
+
 // Entries hold the original target identities. Never retarget a later wave.
 // The same simulation clock that advances event buffs drives these contacts.
-function schedule(engine, mode, targets, delays, amounts) {
+function schedule(engine, mode, targets, delays, amounts, kind = 'hit', push) {
   engine.eventContacts ||= [];
-  amounts.forEach((amount, i) => engine.eventContacts.push({ mode, targets, amount, ticks: (i + 1) * delays }));
+  amounts.forEach((amount, i) => engine.eventContacts.push({ mode, targets, amount, kind, push, ticks: (i + 1) * delays }));
 }
 
 export function advanceEventContacts(engine) {
@@ -62,9 +69,13 @@ export function advanceEventContacts(engine) {
       engine.eventContacts.push(entry);
       continue;
     }
-    for (const enemy of entry.targets) {
-      if (!engine.gameOver && engine.enemies.includes(enemy) && alive(enemy))
-        impact(engine, entry.mode, enemy, entry.amount, 4);
+    const roster = entry.kind === 'hit' ? engine.enemies : engine.heroes;
+    for (const unit of entry.targets) {
+      if (engine.gameOver || engine.disposed) return;
+      if (!roster.includes(unit) || !alive(unit)) continue;
+      if (entry.kind === 'regen') heal(engine, unit, entry.amount);
+      else if (entry.kind === 'recharge') addCharge(engine, unit, entry.amount);
+      else impact(engine, entry.mode, unit, entry.amount, entry.push ?? 4);
     }
   }
 }
@@ -78,8 +89,11 @@ export function activateResonanceEvent(engine, mode, effect, carrier) {
   const heroes = engine.heroes.filter(alive);
   const enemies = engine.enemies.filter(alive);
   if (!heroes.length || (carrier && !heroes.includes(carrier))) return false;
-  const targets = rule.strongest && enemies.length ? [enemies.reduce(strongest)] : enemies;
-  if ((rule.hit || rule.delayed) && !targets.length) return false;
+  const selection = rule.strongest ? strongest : rule.weakestFoe ? weakest : null;
+  const targets = selection && enemies.length ? [enemies.reduce(selection)] : enemies;
+  if ((rule.hit || rule.delayed || selection) && !targets.length) return false;
+  const acting = carrier || engine.getActiveHero?.() || heroes[0];
+  const critical = rule.lastStand && acting.currentHp * 2 <= acting.maxHp ? rule.lastStand : 0;
   if (mode === 'RPG' && isFullGaugeEvent(effect)) {
     const actor = carrier || engine.getActiveHero?.();
     if (!heroes.includes(actor) || !(actor.atb >= 100) || actor.actionPending || engine.getTargetingState?.())
@@ -103,10 +117,14 @@ export function activateResonanceEvent(engine, mode, effect, carrier) {
   for (const hero of heroes) {
     if (rule.cleanse) removed += cleanseRpgStatuses(hero, rule.cleanse);
     if (rule.heal || rescue === hero) heal(engine, hero, rule.heal || rule.rescue);
-    if (rule.charge && Number.isFinite(hero.specialCharge)) {
-      const charge = Math.max(0, Math.min(rule.charge, 100 - hero.specialCharge));
-      hero.specialCharge += charge;
-      if (charge) feedback(engine, hero, '#f3e5ff', '✦ +' + charge, 26);
+    addCharge(engine, hero, rule.charge);
+    if (rule.ward) {
+      grantCombatEventBuff(hero, 'iris_invuln', rule.ward * 60);
+      feedback(engine, hero, '#77dbff', '◇ ' + rule.ward + ' s', 78);
+    }
+    if (rule.rhythm) {
+      grantCombatEventBuff(hero, 'resonance_rhythm');
+      feedback(engine, hero, '#ffb8ed', '♫ ×1.5', 112);
     }
     if (rule.shield) {
       const gained = grantBattleItemShield(hero, rule.shield);
@@ -124,21 +142,25 @@ export function activateResonanceEvent(engine, mode, effect, carrier) {
   let drained = 0;
   for (const enemy of targets) {
     if (rule.dispel && enemy.combatEventBuffs) {
-      for (const id of ['quad_damage', 'magia_erebea', 'resonance_rally', 'resonance_haste'])
+      for (const id of ['quad_damage', 'magia_erebea', 'resonance_rally', 'resonance_haste', 'resonance_rhythm', 'iris_invuln'])
         delete enemy.combatEventBuffs[id];
     }
+    const shatter = enemy.battleItemShield > 0 ? rule.perBrokenShield || 0 : 0;
     if (rule.breach) enemy.battleItemShield = 0;
     if (rule.slow) grantCombatEventBuff(enemy, 'resonance_slow');
     if (rule.weaken) grantCombatEventBuff(enemy, 'resonance_weaken');
     if (rule.weaken || rule.slow) feedback(engine, enemy, '#ccabff', rule.slow ? '» −60%' : '×0.6', 60);
     if (rule.hit) {
-      const amount = rule.hit + Math.min(5, removed) * (rule.perCleanse || 0);
+      const amount = rule.hit + critical + shatter + Math.min(5, removed) * (rule.perCleanse || 0);
       const lost = impact(engine, mode, enemy, amount, rule.push);
       if (rule.drain) drained += Math.min(lost, rule.hit);
     }
   }
   if (drained > 0) shareDrain(engine, heroes, drained);
-  if (rule.delayed) schedule(engine, mode, targets, 180, [rule.delayed]);
+  for (const kind of ['regen', 'recharge']) {
+    if (rule[kind]) schedule(engine, mode, heroes, 60, Array(3).fill(rule[kind]), kind);
+  }
+  if (rule.delayed) schedule(engine, mode, targets, 180, [rule.delayed], 'hit', rule.push);
   if (rule.pulses) schedule(engine, mode, targets, 12, rule.pulses);
   if (rule.burn) schedule(engine, mode, targets, 60, [rule.burn, rule.burn, rule.burn]);
   return true;

@@ -14,6 +14,7 @@ export function extinctionGuidanceChoice(state) {
   const pin = state?.routeChoice;
   if (!pin || pin === 'mission' || pin === 'off') return pin || 'mission';
   if (pin === 'aid') return aidCache(state) ? 'aid' : 'mission';
+  if (pin === 'link') return state.arena.link && !state.arena.link.open ? pin : 'mission';
   if (pin === 'switch-1' || pin === 'switch-2') return availableSwitch(state, pin) ? pin : 'mission';
   const remaining = remainingPads(state);
   return remaining.find(pad => pad.id === pin)?.id || remaining[0]?.id || 'mission';
@@ -28,7 +29,9 @@ export function selectExtinctionGuidance(state, choice) {
     state.guideGateId = id;
     return true;
   }
-  if (choice === 'aid') {
+  if (choice === 'link') {
+    if (!state.arena.link || state.arena.link.open) return false;
+  } else if (choice === 'aid') {
     const start = origin(state);
     const nearest = state.loot.filter(item => !item.used && item.effect === 'heal')
       .sort((a, b) => distance(a, start) - distance(b, start))[0];
@@ -79,6 +82,13 @@ function padLeg(state, pad, lang) {
 }
 
 function destinationLeg(state, choice, lang) {
+  if (choice === 'link') {
+    const point = state.arena.circles[state.linkArmed ? 1 : 0];
+    const reached = !state.jumpHeight && !state.jumpVelocity && distance(origin(state), point) <= point.radius;
+    const points = reached ? [point] : getExtinctionWalkingRoute(state, point);
+    return points.length ? { name: point.call[lang || 'fr'], id: 'link-' + point.number,
+      reached, points, color: state.arena.accent } : null;
+  }
   const control = availableSwitch(state, choice);
   if (control) {
     const reached = getExtinctionSwitch(state)?.id === choice;

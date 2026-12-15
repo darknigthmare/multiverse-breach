@@ -2,6 +2,22 @@ const material = (family, top, mid, side, underside, detail, accent, edge, sideF
   ({ family, sideFamily, top, mid, side, underside, detail, accent, edge });
 
 export const TACTICS_ORIGINAL_MATERIALS = Object.freeze({
+  'crown-grate': material('grate', '#5f504d', '#4c403e', '#39302e', '#221c1b', '#74625e', '#65d8ff', '#6c5b57'),
+  'crown-brass': material('panel', '#997048', '#7b5a3a', '#5d442b', '#372819', '#bc8958', '#65d8ff', '#ae7f52'),
+  'meridian-dial': material('wood', '#785544', '#614437', '#493329', '#2b1e18', '#936853', '#2e79b9', '#88604d'),
+  'meridian-gear': material('panel', '#9a763e', '#7c5f32', '#5d4725', '#372a16', '#bd914c', '#2e79b9', '#af8646'),
+  'helios-deck': material('panel', '#a9a490', '#888474', '#676457', '#3c3b33', '#cfc9b1', '#23a9b0', '#c0baa4'),
+  'helios-silo': material('grate', '#397478', '#2e5d61', '#224649', '#14292b', '#468e93', '#23a9b0', '#408488'),
+  'kemet-sandstone': material('stone', '#93643f', '#775133', '#593d26', '#342416', '#b47b4d', '#22a6b3', '#a77147'),
+  'kemet-gold': material('stone', '#b58742', '#926d35', '#6e5228', '#413017', '#dea651', '#22a6b3', '#ce994b'),
+  'forum-marble': material('stone', '#998875', '#7b6e5e', '#5d5247', '#37302a', '#bca78f', '#c0392b', '#ae9b85'),
+  'forum-porphyry': material('rock', '#85454d', '#6b373e', '#512a2e', '#2f181b', '#a3545e', '#c0392b', '#974e57'),
+  'aegea-marble': material('stone', '#b29d80', '#907f67', '#6c5f4e', '#40382e', '#dac19d', '#9b59b6', '#cab291'),
+  'aegea-ring': material('panel', '#455a80', '#374867', '#2a364e', '#18202e', '#546e9d', '#9b59b6', '#4e6691'),
+  'norse-shale': material('rock', '#415769', '#344655', '#273540', '#171f25', '#4f6b81', '#9b59b6', '#4a6377'),
+  'norse-root': material('wood', '#735468', '#5d4454', '#46333f', '#291e25', '#8d677f', '#9b59b6', '#835f76'),
+  'magic-slate': material('rock', '#4f3a68', '#3f2e54', '#30233f', '#1c1425', '#61477f', '#7df9ff', '#5a4276'),
+  'magic-crystal': material('panel', '#5966a3', '#485284', '#363e63', '#20243a', '#6d7dc8', '#7df9ff', '#6574b9'),
   'onmyo-floor': material('wood', '#77524a', '#533936', '#492424', '#260f1e', '#aa7563', '#ffbb8e', '#a47d6e'),
   'onmyo-walk': material('wood', '#983b47', '#66203b', '#471934', '#280e20', '#e36f7a', '#ffcc95', '#d76051'),
   'mandate-hall': material('stone', '#467365', '#2a5f54', '#1c443e', '#09201f', '#79b7a1', '#acffda', '#669480'),
@@ -53,6 +69,46 @@ export const TACTICS_ORIGINAL_MATERIALS = Object.freeze({
 });
 
 export const TACTICS_ORIGINAL_ENVIRONMENTS = Object.freeze({
+  'crown-foundry': {
+    sky: ['#7a5b3a', '#172333'], ground: '#3d2d22', haze: '#e7b85a',
+    far: '#5a422a', near: '#3a2a1b', ridge: 'city', flora: 'none',
+    accent: '#65d8ff', architecture: 'crown-foundry'
+  },
+  'meridian-astrarium': {
+    sky: ['#18304a', '#f0c879'], ground: '#4a3728', haze: '#f6d68a',
+    far: '#5a4524', near: '#3a2c17', ridge: 'spires', flora: 'none',
+    accent: '#2e79b9', architecture: 'meridian-astrarium'
+  },
+  'helios-lunar': {
+    sky: ['#56bfc4', '#ffcf72'], ground: '#f0e4c6', haze: '#e8503d',
+    far: '#214446', near: '#152c2d', ridge: 'mesas', flora: 'none',
+    accent: '#23a9b0', architecture: 'helios-lunar'
+  },
+  'kemet-scales': {
+    sky: ['#120b22', '#020105'], ground: '#6b3e1f', haze: '#f4d35e',
+    far: '#6a4f26', near: '#443319', ridge: 'mesas', flora: 'none',
+    accent: '#22a6b3', architecture: 'kemet-scales'
+  },
+  'forum-eras': {
+    sky: ['#281414', '#050202'], ground: '#5e4a3b', haze: '#d4af37',
+    far: '#4e282d', near: '#321a1d', ridge: 'city', flora: 'none',
+    accent: '#c0392b', architecture: 'forum-eras'
+  },
+  'aegea-labyrinth': {
+    sky: ['#172a46', '#03060d'], ground: '#d7c7a1', haze: '#54a0ff',
+    far: '#28354b', near: '#1a2230', ridge: 'hills', flora: 'none',
+    accent: '#9b59b6', architecture: 'aegea-labyrinth'
+  },
+  'norse-roots': {
+    sky: ['#101a2e', '#02040a'], ground: '#283845', haze: '#8ecae6',
+    far: '#43313d', near: '#2b1f27', ridge: 'basalt', flora: 'none',
+    accent: '#9b59b6', architecture: 'norse-roots'
+  },
+  'magic-academy': {
+    sky: ['#21103d', '#030105'], ground: '#34294f', haze: '#b56dff',
+    far: '#343c60', near: '#21263d', ridge: 'spires', flora: 'none',
+    accent: '#7df9ff', architecture: 'magic-academy'
+  },
   'onmyo-archive': {
     sky: ['#190927', '#843550'], ground: '#2a102b', haze: '#b06a93',
     far: '#472543', near: '#341433', ridge: 'hills', flora: 'none',
@@ -127,7 +183,103 @@ const outline = (ctx, points) => {
   ctx.closePath();
 };
 
+// Local silhouettes stay behind the playable volume. All lengths scale
+// from the horizon so the landmarks also fit on the small arena preview.
+const sectorLandmarks = {
+  'crown-foundry'(ctx, p, shape) {
+    for (let i = 0; i < 3; i++) {
+      const x = -70 + 66 * i, y = -60 - 13 * i;
+      shape(p.near, [[x - 18, 20], [x - 9, y], [x + 9, y], [x + 18, 20]]);
+      ctx.fillStyle = p.haze;
+      for (const offset of [4, 11]) ctx.fillRect(x - 10, y + offset, 20, 3);
+      ctx.strokeStyle = p.far; ctx.lineWidth = 8; ctx.beginPath();
+      ctx.moveTo(x, -22); ctx.lineTo(x + 36, -22); ctx.lineTo(x + 36, 15); ctx.stroke();
+    }
+  },
+  'meridian-astrarium'(ctx, p) {
+    ctx.fillStyle = p.near; ctx.fillRect(-11, -43, 22, 72);
+    ctx.strokeStyle = p.haze; ctx.lineWidth = 3;
+    for (const r of [34, 49]) {
+      ctx.beginPath(); ctx.arc(0, -52, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = p.haze;
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      ctx.fillRect(42 * Math.cos(a) - 2, 42 * Math.sin(a) - 54, 4, 4);
+    }
+    ctx.beginPath(); ctx.moveTo(-13, -33); ctx.lineTo(0, -52); ctx.lineTo(26, -68); ctx.stroke();
+  },
+  'helios-lunar'(ctx, p) {
+    for (const x of [-65, 0, 65]) {
+      ctx.fillStyle = p.near; ctx.beginPath(); ctx.arc(x, -43, 25, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillRect(x - 25, -44, 50, 68);
+      ctx.fillStyle = p.haze; ctx.fillRect(x - 25, -39, 50, 7);
+      ctx.fillStyle = p.accent;
+      for (let i = -1; i <= 1; i++) ctx.fillRect(x + i * 11 - 3, -21, 6, 7);
+    }
+  },
+  'kemet-scales'(ctx, p, shape) {
+    ctx.fillStyle = p.haze; ctx.beginPath(); ctx.arc(0, -67, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.sky[0]; ctx.beginPath(); ctx.arc(7, -73, 23, 0, Math.PI * 2); ctx.fill();
+    for (const x of [-59, 59]) {
+      shape(p.near, [[x - 15, 23], [x - 8, -58], [x, -83], [x + 8, -58], [x + 15, 23]]);
+      shape(p.haze, [[x - 8, -58], [x, -83], [x + 8, -58]]);
+    }
+  },
+  'forum-eras'(ctx, p, shape) {
+    shape(p.near, [[-90, -53], [0, -87], [90, -53]]);
+    ctx.fillStyle = p.haze; ctx.fillRect(-88, -52, 176, 4);
+    for (let i = -3; i <= 3; i++) {
+      ctx.fillStyle = p.near; ctx.fillRect(i * 23 - 7, -48, 14, 75);
+      ctx.fillRect(i * 23 - 10, -48, 20, 6);
+      ctx.fillStyle = p.accent; ctx.fillRect(i * 23, -41, 3, 42);
+    }
+  },
+  'aegea-labyrinth'(ctx, p) {
+    ctx.strokeStyle = p.haze; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo(0, -41);
+    for (let i = 1; i <= 5; i++) {
+      const r = i * 8, s = i % 2 ? 1 : -1;
+      ctx.lineTo(s * r, -41 - s * (r - 8)); ctx.lineTo(s * r, -41 + s * r);
+    }
+    ctx.stroke();
+    ctx.fillStyle = p.near;
+    for (const x of [-74, 74]) {
+      ctx.fillRect(x - 11, -74, 22, 101);
+      ctx.fillRect(x - 17, -82, 34, 9);
+    }
+  },
+  'norse-roots'(ctx, p, shape) {
+    shape(p.near, [[-56, 24], [-17, -14], [-7, -83], [12, -83], [19, -9], [54, 24]]);
+    for (const sign of [-1, 1]) {
+      shape(p.far, [[0, -35], [sign * 62, -62], [sign * 91, -99], [sign * 53, -74], [0, -71]]);
+      shape(p.near, [[0, -65], [sign * 47, -112], [sign * 57, -83], [sign * 83, -78], [0, -52]]);
+      ctx.fillStyle = p.haze; ctx.fillRect(sign * 52, -67, 3, 18);
+    }
+  },
+  'magic-academy'(ctx, p, shape) {
+    for (let i = -3; i <= 3; i++) {
+      const x = 26 * i, y = -92 + 12 * Math.abs(i);
+      shape(p.near, [[x - 11, 20], [x - 11, y + 29], [x, y], [x + 11, y + 29], [x + 11, 20]]);
+      shape(p.accent, [[x - 5, y + 31], [x, y + 20], [x + 5, y + 31], [x, y + 42]]);
+    }
+  }
+};
+
 export function drawOriginalTacticsLandmarks(ctx, profile, width, horizon, pan) {
+  if (Object.hasOwn(sectorLandmarks, profile.architecture)) {
+    ctx.save();
+    ctx.translate(width * 0.76 + pan, horizon);
+    const scale = Math.min(1.6, width / 620, horizon / 134);
+    ctx.scale(scale, scale);
+    sectorLandmarks[profile.architecture](ctx, profile, (color, points) => {
+      ctx.fillStyle = color;
+      outline(ctx, points);
+      ctx.fill();
+    });
+    ctx.restore();
+    return true;
+  }
   if (profile.architecture === 'helix-vault') {
     ctx.save();
     for (let i = -1; i < width / 42 + 1; i++) {

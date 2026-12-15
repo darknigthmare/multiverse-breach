@@ -11,7 +11,7 @@ import { MOSAIC_CHARACTER_MISSIONS, MOSAIC_CHARACTER_MISSION_LEGACY } from '../s
 import { createDlcProfileTransformer } from './dlcProfileTransform.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const missionPacks = DLC_PACK_MANIFESTS.filter(pack => ['halo', 'alien'].includes(pack.id));
+const missionPacks = DLC_PACK_MANIFESTS.filter(pack => pack.modules.some(module => module.path === 'data/mosaicCharacterMissions.js'));
 const baseUniverses = ['Nexus de Convergence', ...ORIGINAL_CAMPAIGN_UNIVERSES];
 const modulePath = 'data/mosaicCharacterMissions.js';
 const adapterPath = 'src/game/mosaicCharacterMissions.js';
@@ -31,9 +31,13 @@ async function loadProfile(context, packIds) {
   await copyFile(path.join(root, 'src/game/mosaicCharacterFollowups.js'), path.join(directory, 'src/game/mosaicCharacterFollowups.js'));
   for (const dependency of ['mosaicCharacterStories.js', 'mosaicDistrictContracts.js', 'mosaicMissionOperations.js', 'mosaicCityDeliveries.js',
     'mosaicMissionCargo.js', 'mosaicCityRoutes.js', 'mosaicMissionWalks.js',
-    'mosaicOriginalContracts.js', 'mosaicOriginalPlaces.js', 'originalUniversesManifest.json']) {
+    'mosaicInquiry.js', 'mosaicOriginalContracts.js', 'mosaicOriginalPlaces.js', 'originalUniversesManifest.json']) {
     await copyFile(path.join(root, 'src/game', dependency), path.join(directory, 'src/game', dependency));
   }
+  const placesPath = 'src/game/mosaicUniversePlaces.js';
+  const placesSource = await readFile(path.join(root, placesPath), 'utf8');
+  const transformed = transformer.transform(placesSource, path.join(root, placesPath));
+  await writeFile(path.join(directory, placesPath), transformed?.code || placesSource);
   for (const pack of missionPacks) {
     if (!packIds.includes(pack.id)) continue;
     assert.ok(pack.modules.some(module => module.path === modulePath && module.runtimeAdapter === adapterPath),
@@ -41,9 +45,12 @@ async function loadProfile(context, packIds) {
     const relative = path.join(pack.directory, modulePath);
     await mkdir(path.dirname(path.join(directory, relative)), { recursive: true });
     await copyFile(path.join(root, relative), path.join(directory, relative));
+    const places = path.join(pack.directory, 'data/mosaicUniversePlaces.js');
+    await copyFile(path.join(root, places), path.join(directory, places));
   }
   const api = await import(pathToFileURL(path.join(directory, adapterPath)));
-  return { api, directory };
+  const places = await import(pathToFileURL(path.join(directory, placesPath)));
+  return { api, directory, places };
 }
 
 function catalogContext(universe) {
@@ -59,7 +66,7 @@ function catalogContext(universe) {
 }
 
 test('City contracts follow their installed packs and dormant dossiers resume after source-only removal', async context => {
-  assert.equal(missionPacks.length, 2);
+  assert.equal(missionPacks.length, 23);
   const witnesses = missionPacks.map(pack => {
     const mission = MOSAIC_CHARACTER_MISSIONS.find(entry => entry.universe === pack.universe);
     assert.ok(mission, 'the complete catalog must contain a City contract for ' + pack.universe);
@@ -78,9 +85,14 @@ test('City contracts follow their installed packs and dormant dossiers resume af
     }]))
   };
   let retained = structuredClone(rawProgress);
-  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien']]) {
+  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien'], ['final-fantasy-viii', 'stargate-atlantis'],
+    missionPacks.map(pack => pack.id)]) {
     await context.test(packIds.join('+') || 'base', async profileContext => {
-      const { api, directory } = await loadProfile(profileContext, packIds);
+      const { api, directory, places } = await loadProfile(profileContext, packIds);
+      for (const pack of missionPacks) {
+        const place = places.getUniverseHubPlace(pack.universe, 'fr');
+        assert.equal(place.type === 'generic', !packIds.includes(pack.id), pack.id);
+      }
       const includedUniverses = new Set([...baseUniverses, ...missionPacks.filter(pack => packIds.includes(pack.id)).map(pack => pack.universe)]);
       assert.deepEqual(api.MOSAIC_CHARACTER_MISSIONS, MOSAIC_CHARACTER_MISSIONS.filter(mission => includedUniverses.has(mission.universe)),
         'retained contracts keep their IDs, source universe, steps and text');
@@ -152,3 +164,38 @@ for (const [universe, digest] of Object.entries(legacyGuestDigests)) {
     }
   });
 }
+
+test('removing and reinstalling Insomnia keeps the exact branch, carried lamp and first walking stamp', async context => {
+  const pack = ['final-fantasy-xv'];
+  const universe = 'Final Fantasy XV';
+  const { api } = await loadProfile(context, pack);
+  const local = catalogContext(universe);
+  const [mission] = api.getMosaicCharacterMissionCatalog(local);
+  const contact = { type: 'npc', id: mission.heroId, target: { hero: local.residents[0] }, distance: 1 };
+  let progress = api.acceptMosaicCharacterMissionRequest(api.normalizeMosaicCharacterMissions(), mission, contact).progress;
+  const inspect = api.getMosaicCharacterMissionObjective(progress, mission);
+  const exhibit = { id: inspect.targetId, universe, action: 'exhibit', exhibitId: inspect.step.targetId, x: 1048, y: 618, w: 64, h: 64 };
+  progress = api.advanceMosaicCharacterMission(progress, mission, { type: 'zone', id: exhibit.id, target: exhibit, distance: 3 }).progress;
+  progress = api.resolveMosaicCharacterMission(progress, mission, 'car').progress;
+  const [lamp] = api.getMosaicCharacterMissionZones(progress, [mission]);
+  progress = api.advanceMosaicCharacterMission(progress, mission, { type: 'zone', id: lamp.id, target: lamp, distance: 3 }).progress;
+  const walk = point => ({ from: { x: point.x - 2, y: point.y }, to: point, speed: 2.35, distance: 2, elapsedMs: 1000 / 60, districtId: mission.districtId });
+  const start = api.getMosaicCharacterMissionObjective(progress, mission).walk.next;
+  progress = api.advanceMosaicCharacterMissionWalk(progress, mission, walk(start)).progress;
+  const cargo = api.getMosaicCharacterMissionCargo(progress, 'en');
+  assert.equal(cargo.appearance, 'lamp');
+  const { api: removed } = await loadProfile(context, []);
+  const dormant = removed.normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(progress)));
+  assert.deepEqual(dormant, progress);
+  assert.deepEqual(removed.getMosaicCharacterMissionCatalog(local), []);
+  assert.equal(removed.getMosaicCharacterMissionCargo(dormant), null);
+  const { api: restored } = await loadProfile(context, pack);
+  const [reinstalled] = restored.getMosaicCharacterMissionCatalog(local);
+  const resumed = restored.normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(dormant)));
+  assert.deepEqual(restored.getMosaicCharacterMissionCargo(resumed, 'en'), cargo);
+  const objective = restored.getMosaicCharacterMissionObjective(resumed, reinstalled, 'en');
+  assert.equal(objective.walk.visited, 1);
+  assert.equal(objective.walk.next.label.en, 'Departures');
+  assert.equal(resumed.records[reinstalled.id].choiceId, 'car');
+  assert.equal(restored.advanceMosaicCharacterMissionWalk(resumed, reinstalled, walk(start)).changed, false);
+});

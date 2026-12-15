@@ -27,13 +27,15 @@ const ROLE_PROFILES = [
 ];
 
 export const resolveTacticsEscort = (stage = {}, roster = HEROES_DB, battlefieldEscort = {}) => {
-  if (battlefieldEscort.id === LANTERN_SHIP_ID && battlefieldEscort.universe === LANTERN_SHIP_UNIVERSE) {
+  const rover = battlefieldEscort.id === 'helios_civilian_rover' && battlefieldEscort.universe === 'Helios 56';
+  if (rover || (battlefieldEscort.id === LANTERN_SHIP_ID && battlefieldEscort.universe === LANTERN_SHIP_UNIVERSE)) {
     const { id, name, role, universe } = battlefieldEscort;
     return {
       id, name, role, universe,
-      provisional: false, identitySource: 'mission', renderKind: 'lantern-ship',
+      provisional: false, identitySource: 'mission', renderKind: rover ? 'civilian-rover' : 'lantern-ship',
       sourceHeroId: null, sourceHeroName: null, sourceUniverse: universe, spritePath: null,
-      representation: { fr: 'Navire original de la mission.', en: 'Original mission vessel.' },
+      representation: rover ? { fr: 'Véhicule civil pressurisé.', en: 'Pressurized civilian vehicle.' }
+        : { fr: 'Navire original de la mission.', en: 'Original mission vessel.' },
       spriteHero: { id, name: name.fr, universe, tacticsHeight: 1.4 }
     };
   }
@@ -83,7 +85,7 @@ export const getTacticsEscortBriefing = (stage = {}, lang = 'fr', battlefieldEsc
 
 export const getTacticsEscortPose = escort => {
   if (!escort?.extracted) return escort?.state || 'idle';
-  if (escort.identity?.renderKind === 'lantern-ship') return 'idle';
+  if (['lantern-ship', 'civilian-rover'].includes(escort.identity?.renderKind)) return 'idle';
   const layout = getSpriteSheetLayout(getHeroSpriteSheetSrc(escort, 'tactics'));
   if (Number.isInteger(layout?.rowByState?.extract)) return 'extract';
   if (Number.isInteger(layout?.rowByState?.victory)) return 'victory';

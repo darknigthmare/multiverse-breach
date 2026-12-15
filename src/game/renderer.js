@@ -2,6 +2,7 @@ import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendere
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
 import { nexusSite } from './rpgNexusTerrain.js';
 import { resolveNexusOutfit } from './nexusEditions.js';
+import { drawFieldOutfitAccent } from './nexusFieldAccents.js';
 import { getDisciplineSpriteSources } from './disciplineSprites.js';
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
 import * as dlcGearsOfWar from '../../DLC/GearsOfWar/data/renderer.js';
@@ -580,6 +581,9 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
     || !(drawTwelveBellJudgesMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH)
       || drawOriginalStaticBossMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH))) {
     ctx.drawImage(entry.image, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+    if (layout.fieldOutfit) {
+      drawFieldOutfitAccent(ctx, layout.fieldOutfit, entity, animTime, -drawW / 2, -baseline * scale, drawW, drawH);
+    }
   }
   ctx.restore();
   drawMirelleItemVfx(ctx, x, y, entity, animTime, facing, targetHeight, context, redrawWhenResolved);

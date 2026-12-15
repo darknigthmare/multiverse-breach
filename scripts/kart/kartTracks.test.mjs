@@ -246,3 +246,23 @@ test('the twenty original worlds and Nexus have independent authored roads and l
   assert.equal(routes.size, 21);
   assert.equal(silhouettes.size, 21);
 });
+
+test('all optional expansion courses have dedicated routes, named off-road scenery and project sources', async () => {
+  const { KART_EXPANSION_TRACKS } = await import('../../src/game/kart/kartExpansionTracks.js');
+  const extra = tracks.filter(t => Object.hasOwn(KART_EXPANSION_TRACKS, t.universe));
+  assert.equal(extra.length, 50);
+  assert.equal(new Set(extra.map(t => JSON.stringify(t.waypoints))).size, extra.length);
+  assert.equal(new Set(extra.map(t => t.layoutKey)).size, extra.length);
+  const peaceful = tracks.filter(t => t.raceRules.sourceNonCombat);
+  assert.ok(peaceful.length >= 39 && peaceful.every(t => extra.includes(t)));
+  for (const t of extra) {
+    assert.equal(t.fidelityStatus, 'adaptation-unverified');
+    assert.equal(t.fidelityReviewed, false);
+    assert.ok(t.environment.references.some(path => path.includes('/DLC/')));
+    assert.ok(t.tags.includes('authored-layout') && t.rallyProfile?.length === 2);
+    assert.notEqual(t.description.fr, t.description.en);
+    const props = t.environment.landmarks.filter(l => !l.decorative);
+    assert.equal(props.length, 3);
+    assert.ok(props.every(l => l.x > 0 && l.x < 960 && l.label && isKartLandmarkClearOfRoad(l, t)));
+  }
+});

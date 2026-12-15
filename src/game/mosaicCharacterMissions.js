@@ -2,6 +2,7 @@ import { MOSAIC_INTERACTION_RANGE, getMosaicZoneAnchor } from './mosaicCityRunti
 import { createMosaicCharacterFollowups } from './mosaicCharacterFollowups.js';
 import { MOSAIC_CHARACTER_STORIES } from './mosaicCharacterStories.js';
 import { MOSAIC_CITY_DELIVERIES } from './mosaicCityDeliveries.js';
+import { createMosaicInquiryTools } from './mosaicInquiry.js';
 import { createOriginalContracts } from './mosaicOriginalContracts.js';
 import { createDistrictContracts } from './mosaicDistrictContracts.js';
 import { MOSAIC_CITY_ROUTES } from './mosaicCityRoutes.js';
@@ -10,6 +11,28 @@ import { getMosaicMissionCargoTransfers, resolveMosaicMissionCargo } from './mos
 import { getMosaicMissionOperation, getMosaicMissionCargoSpec, createMosaicMissionOperationReceipt, matchesMosaicMissionOperationReceipt, getMosaicMissionObjectView } from './mosaicMissionOperations.js';
 import * as dlcHalo from '../../DLC/Halo/data/mosaicCharacterMissions.js';
 import * as dlcAlien from '../../DLC/Alien/data/mosaicCharacterMissions.js';
+
+import * as dlcResidentEvil from '../../DLC/ResidentEvil/data/mosaicCharacterMissions.js';
+import * as dlcSilentHill from '../../DLC/SilentHill/data/mosaicCharacterMissions.js';
+import * as dlcTheMatrix from '../../DLC/TheMatrix/data/mosaicCharacterMissions.js';
+import * as dlcStargate from '../../DLC/Stargate/data/mosaicCharacterMissions.js';
+import * as dlcHalfLife from '../../DLC/HalfLife/data/mosaicCharacterMissions.js';
+import * as dlcPortal from '../../DLC/Portal/data/mosaicCharacterMissions.js';
+import * as dlcMetalGear from '../../DLC/MetalGear/data/mosaicCharacterMissions.js';
+import * as dlcMassEffect from '../../DLC/MassEffect/data/mosaicCharacterMissions.js';
+import * as dlcDoom from '../../DLC/Doom/data/mosaicCharacterMissions.js';
+import * as dlcAliens from '../../DLC/Aliens/data/mosaicCharacterMissions.js';
+import * as dlcStargateAtlantis from '../../DLC/StargateAtlantis/data/mosaicCharacterMissions.js';
+import * as dlcStargateUniverse from '../../DLC/StargateUniverse/data/mosaicCharacterMissions.js';
+import * as dlcStargateInfinity from '../../DLC/StargateInfinity/data/mosaicCharacterMissions.js';
+import * as dlcSpiderTheVideoGame from '../../DLC/SpiderTheVideoGame/data/mosaicCharacterMissions.js';
+import * as dlcFinalFantasyVII from '../../DLC/FinalFantasyVII/data/mosaicCharacterMissions.js';
+import * as dlcFinalFantasyVIII from '../../DLC/FinalFantasyVIII/data/mosaicCharacterMissions.js';
+import * as dlcFinalFantasyXIII from '../../DLC/FinalFantasyXIII/data/mosaicCharacterMissions.js';
+import * as dlcFinalFantasyXV from '../../DLC/FinalFantasyXV/data/mosaicCharacterMissions.js';
+import * as dlcTombRaider from '../../DLC/TombRaider/data/mosaicCharacterMissions.js';
+import * as dlcTheSimpsons from '../../DLC/TheSimpsons/data/mosaicCharacterMissions.js';
+import * as dlcFuturama from '../../DLC/Futurama/data/mosaicCharacterMissions.js';
 
 const text = (fr, en) => ({ fr, en });
 export const localizeCityMission = (value, lang = 'fr') => value?.[lang === 'fr' ? 'fr' : 'en'] || '';
@@ -234,8 +257,33 @@ function applyStory(mission) {
       return next;
     }) });
 }
+const inquiryTools = createMosaicInquiryTools(factoryTools);
+const guestInquiries = [
+  dlcResidentEvil.createCityInquiry(inquiryTools),
+  dlcSilentHill.createCityInquiry(inquiryTools),
+  dlcTheMatrix.createCityInquiry(inquiryTools),
+  dlcStargate.createCityInquiry(inquiryTools),
+  dlcHalfLife.createCityInquiry(inquiryTools),
+  dlcPortal.createCityInquiry(inquiryTools),
+  dlcMetalGear.createCityInquiry(inquiryTools),
+  dlcMassEffect.createCityInquiry(inquiryTools),
+  dlcDoom.createCityInquiry(inquiryTools),
+  dlcAliens.createCityInquiry(inquiryTools),
+  dlcStargateAtlantis.createCityInquiry(inquiryTools),
+  dlcStargateUniverse.createCityInquiry(inquiryTools),
+  dlcStargateInfinity.createCityInquiry(inquiryTools),
+  dlcSpiderTheVideoGame.createCityInquiry(inquiryTools),
+  dlcFinalFantasyVII.createCityInquiry(inquiryTools),
+  dlcFinalFantasyVIII.createCityInquiry(inquiryTools),
+  dlcFinalFantasyXIII.createCityInquiry(inquiryTools),
+  dlcFinalFantasyXV.createCityInquiry(inquiryTools),
+  dlcTombRaider.createCityInquiry(inquiryTools),
+  dlcTheSimpsons.createCityInquiry(inquiryTools),
+  dlcFuturama.createCityInquiry(inquiryTools)
+];
 export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),
-  ...createDistrictContracts(factoryTools).map(freezeMission), ...createOriginalContracts(factoryTools).map(freezeMission)]);
+  ...createDistrictContracts(factoryTools).map(freezeMission), ...createOriginalContracts(factoryTools).map(freezeMission),
+  ...guestInquiries.map(freezeMission)]);
 
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const identifier = value => typeof value === 'string' && value.trim() && value.length < 180 ? value : null;

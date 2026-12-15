@@ -25,7 +25,10 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
   const selected=wardrobeSelectionStatus(actor,selectedId);
   const routes=getWardrobeBoosterRoutes(actor);
   return <div className="character-wardrobe__body">
-    <p className="character-wardrobe__notice">{produced[0]?.scene
+    <p className="character-wardrobe__notice">{produced[0]?.collection==='field'
+      ? (fr ? 'Cette tenue de terrain est incluse avec le personnage. Elle utilise un sprite fixe et conserve toutes ses capacités. Les droits obtenus dans les boosters restent disponibles pour les autres créations.'
+            : 'This field outfit comes with the character. It uses a static sprite and preserves all abilities. Booster entitlements for other designs stay in your wardrobe.')
+      : produced[0]?.scene
       ? (fr ? 'Ces créations du Nexus comprennent une illustration et un sprite fixe. Équiper une tenue conserve toutes les capacités du personnage.'
             : 'These Nexus designs include an illustration and a static sprite. Equipping one preserves all character abilities.')
       : produced.length
@@ -49,14 +52,14 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
       : 'No official outfit documented for this exact identity in this wave. Research remains open; this does not mean none exist.'}</p>}
     {!!groups[section].length && !visible.length && <p role="status">{fr?'Aucun résultat pour ce filtre.':'No result for this filter.'}</p>}
     <div className="character-wardrobe__cards">
-      {visible.map(item=><article className={'character-wardrobe__card' + (item.scene ? ' nexus-costume' : '')} key={item.id}>
+      {visible.map(item=><article className={'character-wardrobe__card' + (item.scene || item.collection==='field' ? ' nexus-costume' : '')} key={item.id}>
         <h5>{item.name[l]}</h5>
         {item.scene && <div className="nexus-costume-art">
           <img src={item.scene} alt="" loading="lazy" />
           <img src={item.src} alt={item.name[l]} loading="lazy" />
         </div>}
         {!item.scene && item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
-        {item.scene && <p>{item.story[l]}</p>}
+        {item.story && <p>{item.story[l]}</p>}
         {item.scene && <button type="button" onClick={()=>setPreview(item)}>
           {fr?'Voir l’illustration':'View illustration'}
         </button>}
@@ -68,7 +71,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
             {' '}{fr?'Obtenu comme bonus gratuit, en plus des cinq cartes. Ne débloque pas le personnage.':'Granted as a free bonus in addition to the five cards. Does not unlock the character.'}</p>
           <details><summary>{fr?'Boosters compatibles':'Compatible boosters'}</summary><ul>{routes.map(id=><li key={id}>{id}</li>)}</ul></details>
         </div>}
-        <span className="character-wardrobe__badge">{item.scene
+        <span className="character-wardrobe__badge">{item.scene || item.collection==='field'
           ? (fr?'Création Nexus · Sprite fixe':'Nexus design · Static sprite')
           : item.nature==='generated-static-costume'
           ? `${DISCIPLINE_PROVENANCE_LABELS[item.provenance][l]} · ${item.category==='swimwear'

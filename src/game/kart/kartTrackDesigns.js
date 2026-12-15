@@ -3,6 +3,7 @@
  * Dimensions and paths are gameplay measurements; no entry claims a 1:1 rebuild.
  * Geometry keys are consumed by KartRenderer3D. Exact sources stay beside each brief.
  */
+import { KART_EXPANSION_TRACKS } from './kartExpansionTracks.js';
 import { ORIGINAL_KART_TRACKS } from './kartOriginalTracks.js';
 
 const local = path => `https://github.com/darknigthmare/multiverse-breach/blob/master/${path}`;
@@ -54,10 +55,16 @@ export const KART_THEME_LANDMARKS = Object.freeze({
 // A checked official page supports only the named subject, never model accuracy.
 export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   ...ORIGINAL_KART_TRACKS,
+  ...KART_EXPANSION_TRACKS,
   'Nexus de Convergence': {
     name: ['Atrium — Tour des Ancres', 'Atrium — Anchor Circuit'],
     place: 'Atrium central et infrastructure A.R.C.A.',
     theme: 'nexus', layout: 'atrium', difficulty: 1, roadWidth: 108, original: true,
+    rallyRule: 'relay', rally: [
+      { segment: 4, jumpSide: -1, surface: 'flux' },
+      { segment: 9, jumpSide: 1, surface: 'resonance' }
+    ],
+    descriptionEn: 'Circle the Atrium core, follow the suture gates and return to the grid beacons.',
     description: 'La voie des Ancres contourne le cœur de l’Atrium, passe entre les portiques de suture et retrouve les balises de la grille.',
     references: [local('src/game/ocCampaign.js'), local('src/game/lore.js')],
     landmarks: [
@@ -69,7 +76,13 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Thalassa Mnémique': {
     name: ['Récif des Registres', 'Registry Reef'], place: 'Récif des Registres sous les Archives de Sel',
-    theme: 'ocean', layout: 'lagoon', difficulty: 2, roadWidth: 90, original: true,
+    theme: 'ocean', layout: 'saltReef', difficulty: 2, roadWidth: 90, original: true,
+    points: [[480, 441], [339, 418], [202, 383], [129, 278], [183, 173], [309, 110], [445, 151], [576, 114], [727, 138], [823, 224], [810, 351], [699, 421], [579, 445]],
+    rallyRule: 'echo', rally: [
+      { segment: 4, jumpSide: 1, surface: 'rain' },
+      { segment: 7, jumpSide: -1, surface: 'mist' }
+    ],
+    descriptionEn: 'Follow the dry galleries beneath the false dawn. Copper locks mark the last turn.',
     description: 'Les sas de cuivre et les cartes de verre bordent le récif mnémique. La piste reste dans les coursives sèches sous la fausse aube.',
     references: [ocSource, local('DLC/ThalassaMnemique/data/stageLoreProfiles.js')],
     landmarks: [
@@ -81,7 +94,13 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Méridien Creux': {
     name: ['Grand Cadran — Chronobanque', 'Great Dial — Chronobank'], place: 'Quartier du Grand Cadran et Chronobanque',
-    theme: 'clockwork', layout: 'dial', difficulty: 3, roadWidth: 94, original: true,
+    theme: 'clockwork', layout: 'minuteVault', difficulty: 3, roadWidth: 94, original: true,
+    points: [[480, 443], [329, 418], [210, 351], [162, 227], [257, 142], [402, 94], [549, 94], [698, 152], [798, 264], [734, 378], [623, 432]],
+    rallyRule: 'relay', rally: [
+      { segment: 2, jumpSide: -1, surface: 'gear' },
+      { segment: 7, jumpSide: -1, surface: 'flux' }
+    ],
+    descriptionEn: 'Follow the cyan second hand past the Chronobank and around the Great Dial.',
     description: 'Le tour du Grand Cadran suit les conduites d’heures saisies. Les secondes cyan éclairent les contre-allées de la Chronobanque.',
     references: [ocSource, local('DLC/MeridienCreux/data/stageLoreProfiles.js')],
     landmarks: [
@@ -92,8 +111,14 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Viridienne Ultime': {
     name: ['Canopée des Orbites', 'Canopy of Orbits'], place: 'Canopée des Orbites et Pépinière des graines-planètes',
-    theme: 'forest', layout: 'grove', difficulty: 2, roadWidth: 92, original: true,
+    theme: 'forest', layout: 'seedCanopy', difficulty: 2, roadWidth: 92, original: true,
     palette: palette('#122c39', '#284b47', '#7d9476', '#50c88f', '#dfbbf0'),
+    points: [[480, 442], [353, 419], [236, 392], [147, 309], [165, 197], [260, 123], [384, 102], [514, 138], [651, 102], [789, 176], [818, 287], [746, 382], [628, 430]],
+    rallyRule: 'echo', rally: [
+      { segment: 4, jumpSide: 1, surface: 'roots' },
+      { segment: 8, jumpSide: 1, surface: 'gravity' }
+    ],
+    descriptionEn: 'Follow the luminous roots around the nursery. Lift off beside the seed orbit.',
     description: 'Les racines lumineuses portent les graines-planètes hors de la chaussée. La course suit les branches de la pépinière autour du Soleil-Racine.',
     references: [ocSource, local('DLC/ViridienneUltime/data/stageLoreProfiles.js')],
     landmarks: [
@@ -171,21 +196,33 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Stargate Atlantis': {
     name: ['Atlantis — Digues de la Cité', 'Atlantis — City Piers'],
-    place: 'Cité d’Atlantis, tours et quais', theme: 'ocean', layout: 'lagoon', difficulty: 3, roadWidth: 88,
+    place: 'Salle de la Porte d’Atlantis', theme: 'ocean', layout: 'lagoon', difficulty: 3, roadWidth: 88,
     palette: palette('#78aebf', '#255a70', '#8397a2', '#b5bdb6', '#66bcd3'),
-    description: 'Les tours des Anciens et leurs baies bleutées dominent une boucle sur les quais ; la mer reste sous les voies de la cité.',
+    rallyRule: 'relay', rally: [
+      { segment: 4, jumpSide: -1, surface: 'rain' },
+      { segment: 7, jumpSide: 1, surface: 'gravity' }
+    ],
+    descriptionEn: 'Leave the Atlantis Gate Room and follow the sea wall between the Ancient towers.',
+    description: 'Quitte la salle de la Porte et longe les digues entre les tours des Anciens.',
     landmarks: [
       prop('spire', 'Tour centrale', 480, 255, 86, 220, 90, '#a6b6bc', '#87d5e6'),
       prop('tower', 'Tour des quais', 320, 265, 68, 140, 72, '#8f9fa9', '#8bcfdb'),
+      prop('ring', 'Salle de la Porte', 553, 265, 81, 90, 16, '#6695a5', '#c4ebff'),
       prop('tower', 'Tour du conseil', 660, 265, 68, 115, 72, '#8f9fa9', '#8bcfdb')
     ]
   },
   'Stargate Universe': {
     name: ['Destiny — Coursives anciennes', 'Destiny — Ancient Corridors'],
-    place: 'Destiny, coursives et noyau technique', theme: 'industrial', layout: 'freighter', difficulty: 3, roadWidth: 86,
+    place: 'Galerie d’observation du Destiny', theme: 'industrial', layout: 'freighter', difficulty: 3, roadWidth: 86,
     palette: palette('#1a2026', '#393934', '#776c55', '#bda778', '#b6cbd0'),
-    description: 'Des masses métalliques anciennes, des nervures usées et des éclairages ambre accompagnent la boucle technique du Destiny.',
+    rallyRule: 'echo', rally: [
+      { segment: 3, jumpSide: 1, surface: 'steam' },
+      { segment: 7, jumpSide: -1, surface: 'resonance' }
+    ],
+    descriptionEn: 'From the Destiny observation gallery, follow the amber lights past the engineering core.',
+    description: 'Depuis la galerie d’observation du Destiny, suis les lumières ambre autour du noyau technique.',
     landmarks: [
+      prop('bulkhead', 'Galerie d’observation', 305, 261, 89, 114, 34, '#796c59', '#efb366'),
       prop('hangar', 'Noyau technique', 480, 270, 170, 92, 104, '#756e5b', '#c8b17f'),
       prop('arch', 'Nervures de coursive', 480, 270, 236, 116, 22, '#92856a', '#c8b17f'),
       prop('pipe', 'Conduite ancienne', 665, 260, 50, 105, 40, '#5f6359', '#b6cbd0')

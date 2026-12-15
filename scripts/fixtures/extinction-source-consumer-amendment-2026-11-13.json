@@ -2460,26 +2460,63 @@
       }
     }
   ],
+  "beforeOriginalSkillBindings": {
+    "expectedCurrentCounts": {
+      "characters": 1912,
+      "combatants": 1811,
+      "peaceful": 101,
+      "authoredKits": 12,
+      "sourceAdaptedKits": 1799,
+      "genericSourceReview": 1576,
+      "boundPersonalViews": 3,
+      "actions": 7244
+    },
+    "expectedCurrentSchematicStyles": {
+      "contact": 813,
+      "projectile": 350,
+      "ballistic": 552,
+      "cone": 2,
+      "support": 17,
+      "beam": 7,
+      "scatter": 5,
+      "control": 19,
+      "focus": 43,
+      "movement": 3
+    },
+    "expectedCurrentPrimaryKinds": [
+      "beam",
+      "buff",
+      "cone",
+      "control",
+      "dash",
+      "focus",
+      "guard",
+      "hitscan",
+      "melee",
+      "projectile",
+      "scatter"
+    ]
+  },
   "expectedCurrentCounts": {
     "characters": 1912,
     "combatants": 1811,
     "peaceful": 101,
     "authoredKits": 12,
     "sourceAdaptedKits": 1799,
-    "genericSourceReview": 1576,
+    "genericSourceReview": 1567,
     "boundPersonalViews": 3,
     "actions": 7244
   },
   "expectedCurrentSchematicStyles": {
-    "contact": 813,
-    "projectile": 350,
+    "contact": 808,
+    "projectile": 353,
     "ballistic": 552,
     "cone": 2,
     "support": 17,
-    "beam": 7,
+    "beam": 8,
     "scatter": 5,
     "control": 19,
-    "focus": 43,
+    "focus": 44,
     "movement": 3
   },
   "expectedCurrentPrimaryKinds": [
@@ -2487,13 +2524,15 @@
     "buff",
     "cone",
     "control",
+    "counter",
     "dash",
     "focus",
     "guard",
     "hitscan",
     "melee",
     "projectile",
-    "scatter"
+    "scatter",
+    "sweep"
   ],
   "ballisticSourceBindings": [
     "marcus",

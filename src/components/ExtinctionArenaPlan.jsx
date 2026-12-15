@@ -89,6 +89,8 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
           transform={`translate(${c.wx} ${-c.wy}) scale(${c.radius})`}>
           <circle r="1" stroke={arena.accent} strokeWidth=".14" fill="#071128" />
           <polygon points={c.glyph.map(([x, y]) => x + ',' + -y).join(' ')} fill={arena.accent} />
+          {c.number && <text x={c.wx < 0 ? -1.75 : 1.75} y=".45" textAnchor="middle" fontSize="1.45"
+            fill="#fff" fontWeight="bold">{c.number}</text>}
         </g>)}
         {state?.glitchZones?.map(zone => <circle key={zone.id} cx={zone.wx} cy={-zone.wy} r={zone.r}
           fill="#ff814066" stroke="#ff996d" strokeWidth=".15" />)}
@@ -123,9 +125,14 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
         {arena.circles && <>
           <span>{fr ? 'Reste au sol dans un cercle pour profiter de son effet.' : 'Stay grounded inside a circle to use its effect.'}</span>
           {arena.circles.map(c => <span key={c.effect}>
-            <b style={{ color: arena.accent }}>{c.wx < 0 ? (fr ? 'Ouest' : 'West') : (fr ? 'Est' : 'East')}</b>
+            <b style={{ color: arena.accent }}>{c.number && c.number + ' · '}{c.wx < 0 ? (fr ? 'Ouest' : 'West') : (fr ? 'Est' : 'East')}</b>
             {c.call && ' · ' + c.call[lang]} · {c.label[lang]}
           </span>)}
+          {arena.link && <span data-map-link={arena.link.open ? 'open' : 'closed'}>
+            {arena.link.open ? (fr ? 'Raccourci ouvert' : 'Shortcut open')
+              : (fr ? 'Traverse 1 puis 2 pour ouvrir le raccourci ↔' : 'Cross 1 then 2 to open the ↔ shortcut')}
+            {' · '}{arena.link.benefit[lang]}
+          </span>}
         </>}
         <span>{arena.route[lang]}</span>
         <span>{fr ? `Au départ, passage A à ${side}. Appuie sur E ou PASSAGE dans le cercle violet pour rejoindre l’autre côté.`
@@ -151,6 +158,13 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
             </button>
           </React.Fragment>)}
         </div>
+        {arena.link && !arena.link.open && <div className="extinction-guidance-options">
+          <button type="button" data-guide="link" aria-pressed={choice === 'link'}
+            style={{ gridColumn: '1 / -1' }}
+            onClick={() => { if (onGuide('link')) setSelection({ choice: 'link', via: 'direct' }); }}>
+            {fr ? 'Suivre le raccourci' : 'Guide to shortcut'} · {state.linkArmed ? '1/2' : '0/2'}
+          </button>
+        </div>}
         {arena.controls && <div className="extinction-guidance-options extinction-switch-guides">
           <strong>{fr ? 'Portes ouvertes' : 'Doors open'} · {arena.controls.filter(item => item.open).length}/2</strong>
           {arena.controls.map(({ id, number, open, color }) => <button type="button" key={id} data-guide={id}

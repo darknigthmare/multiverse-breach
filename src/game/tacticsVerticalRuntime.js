@@ -143,7 +143,7 @@ export class TacticsVerticalRuntime {
     e.enemies.forEach(unit => this.bindActor(unit));
     e.obstacles.forEach(unit => this.bindActor(unit));
     this.bindActor(e.escortUnit, e.battlefield.escortSpawn);
-    this.bindActor(e.protectedArtifact, e.tiles.find(tile => tile.type === 'artifact'));
+    e.protectedArtifacts.forEach(artifact => this.bindActor(artifact));
     // The character keeps its real footprint and body height. A custom boss
     // cannot inherit a narrow bridge spawn intended for a small infantry unit.
     for (const unit of [...e.heroes, ...e.enemies, ...(e.escortUnit ? [e.escortUnit] : [])]) {
@@ -301,7 +301,7 @@ export class TacticsVerticalRuntime {
       ...e.enemies.map(unit => ({ unit, type: 'enemy' })),
       ...(e.obstacles || []).map(unit => ({ unit, type: 'obstacle' })),
       ...(e.escortUnit ? [{ unit: e.escortUnit, type: 'escort' }] : []),
-      ...(e.objective === 'protect' && e.protectedArtifact ? [{ unit: e.protectedArtifact, type: 'artifact' }] : [])
+      ...e.protectedArtifacts.map(unit => ({ unit, type: 'artifact' }))
     ].filter(entry => living(entry.unit) || (includeDead && ['hero', 'enemy'].includes(entry.type)));
   }
   unitAt(x, y, surfaceId) {
@@ -314,6 +314,9 @@ export class TacticsVerticalRuntime {
   }
   moveCost(surface, unit) {
     const e = this.engine;
+    if (Number.isInteger(surface.gateIndex) && e.sectorObjective && !e.sectorObjective.gateOpen(e, surface)) {
+      return Math.max(2, surface.moveCost || 1);
+    }
     if (surface.type === 'hazard' && (e.hazardsDisabled || e.enemies.includes(unit))) return 1;
     if (surface.type === 'portalSpawn' && e.enemies.includes(unit)) return 1;
     return surface.moveCost;
@@ -639,11 +642,19 @@ export class TacticsVerticalRuntime {
     if (e.isRecoveryReady()) {
       return e.recoveryDelivered ? [] : [cell(this.surface(e.battlefield.recovery.destination))];
     }
+    if (e.sectorObjective?.manual) {
+      // Guards intercept intruders. They cannot use locks, decrees or exits.
+      return side === 'hero' ? e.sectorObjective.goals(e).map(cell) : [];
+    }
+    if (side === 'hero' && e.sectorObjective?.rule === 'airlock' && living(e.escortUnit)) {
+      return getTerrainNeighbors(this.terrain, e.escortUnit, this.pathOptions(e.activeUnit))
+        .map(edge => cell(this.surface(edge.surfaceId)));
+    }
     if (['extract', 'escort'].includes(e.objective)) {
       if (side === 'enemy' && e.objective === 'escort' && living(e.escortUnit)) return [cell(this.surface(e.escortUnit))];
       return (e.battlefield.extractionZone || []).map(ref => this.surface(ref)).filter(Boolean).map(cell);
     }
-    if (e.objective === 'protect') return e.protectedArtifact ? [cell(this.surface(e.protectedArtifact))] : [];
+    if (e.objective === 'protect') return e.protectedArtifacts.map(unit => cell(this.surface(unit)));
     if (['commander', 'overload', 'disable'].includes(e.objective)) {
       const list = e.objective === 'disable' ? e.obstacles.filter(unit => unit.type === 'objective') : e.enemies.filter(unit => unit.isBoss);
       return list.filter(living).map(unit => cell(this.surface(unit)));
@@ -820,7 +831,8 @@ export class TacticsVerticalRuntime {
     }
     const devices = e.objective === 'disable' ? e.obstacles.filter(obstacle => obstacle.type === 'objective' && living(obstacle)) : [];
     const opponents = side === 'hero' ? [...devices, ...e.enemies]
-      : [...e.heroes, ...(e.objective === 'protect' && e.protectedArtifact ? [e.protectedArtifact] : []), ...(e.escortUnit ? [e.escortUnit] : [])];
+      : e.sectorObjective && e.objective === 'protect' ? [...e.protectedArtifacts, ...e.heroes]
+      : [...e.heroes, ...e.protectedArtifacts, ...(e.escortUnit ? [e.escortUnit] : [])];
     const healingBurst = isValHealingBurstProfile(this.ability(unit, 'special'));
     const phaselock = isTacticsPhaselockProfile(this.ability(unit, 'special'));
     const action = side === 'enemy' && !healingBurst && !phaselock ? 'enemy' : unit.specialCharge >= 100 ? 'special' : unit.cooldown <= 0 ? 'secondary' : 'simple';
@@ -836,9 +848,16 @@ export class TacticsVerticalRuntime {
     // floors. Commit movement to one reachable site, retaining normal combat
     // behaviour if all routes are blocked by opponents.
     let objectiveStep;
-    if (side === 'hero' && (e.assemblyQuorum || (e.objective === 'artifact' && e.battlefield.recovery))) {
+    if (side === 'hero' && (e.sectorObjective?.manual || e.sectorObjective?.rule === 'airlock' || e.assemblyQuorum || (e.objective === 'artifact' && e.battlefield.recovery))) {
       const ids = new Set(goals.map(goal => goal.id));
-      const route = this.reachable(unit, Infinity).find(entry => ids.has(entry.surfaceId));
+      const plans = this.reachable(unit, Infinity);
+      let route = plans.find(entry => ids.has(entry.surfaceId));
+      if (e.sectorObjective?.carriers.has(unit) && (!route || route.cost > remaining)) {
+        // If the ring will turn before we arrive, hold the nearest gate.
+        // Chasing the currently open one forever strands a solo witness.
+        const gates = new Set(e.sectorObjective.gates.map(gate => gate.id));
+        route = plans.find(entry => gates.has(entry.surfaceId));
+      }
       const affordable = new Map(reachable.map(entry => [entry.surfaceId, entry]));
       objectiveStep = route?.path.slice().reverse().map(id => affordable.get(id)).find(Boolean);
     }
@@ -963,7 +982,7 @@ export class TacticsVerticalRuntime {
           surfaceId: render?.surfaceId || unit.surfaceId, x: render?.x ?? unit.gridX,
           y: render?.y ?? unit.gridY, z: render?.z ?? unit.gridZ, height: unit.tacticsHeight || 1.6,
           bounds: { left: unit.x - radius, right: unit.x + radius, top: unit.y - radius * 1.6, bottom: unit.y + 12 * scale },
-          draw: () => e.drawTacticsUnit(ctx, entry, time)
+          draw: () => e.drawTacticsUnit(ctx, entry, time, lang)
         };
       });
     for (const obstacle of e.obstacles.filter(living)) {
@@ -1054,12 +1073,13 @@ export class TacticsVerticalRuntime {
           context.fillText('✓', polygon[1].x - 15, polygon[1].y + 13);
           context.restore();
         }
+        e.sectorObjective?.drawMarker(e, context, surface, point, objectiveIds.has(surface.id));
         if (recoveryMarker) drawRecoveryMarker(context, point, surface, objectiveIds.has(surface.id), e.cameraZoom);
       }
     });
     e.drawTurnTimeline(ctx);
     e.drawTacticsObjectiveHud(ctx, lang);
     ctx.fillStyle = e.getBattlefieldAccent(); ctx.font = '10px monospace';
-    ctx.fillText(e.battlefield.label?.fr || e.battlefield.id, 16, 20);
+    ctx.fillText(e.battlefield.label?.[lang] || e.battlefield.label?.fr || e.battlefield.id, 16, 20);
   }
 }

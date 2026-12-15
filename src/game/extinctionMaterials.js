@@ -139,6 +139,13 @@ function floor(arena) {
     for (const [dx, dy] of circle.glyph) ctx.lineTo(dx * radius, dy * radius);
     ctx.closePath();
     ctx.fill();
+    if (circle.number) {
+      ctx.scale(1, -1);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 22px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(circle.number), 0, 43);
+    }
     ctx.restore();
   }
   for (const box of arena.obstacles) {
@@ -264,9 +271,11 @@ function face(kind, side, accent = cyan) {
 }
 
 export function createExtinctionMaterials(arena) {
+  const shutters = Object.fromEntries((arena.controls || []).filter(item => !item.open).map(item => [item.number, shutterFace(item)]));
+  if (arena.link && !arena.link.open) shutters.link = shutterFace({ number: '↔', color: arena.accent });
   return {
     floor: floor(arena),
-    shutters: Object.fromEntries((arena.controls || []).filter(item => !item.open).map(item => [item.number, shutterFace(item)])),
+    shutters,
     pylon: [face('pylon', false, arena.accent), face('pylon', true, arena.accent)],
     barrier: [face('barrier', false), face('barrier', true)],
     wall: [face('wall', false, arena.accent), face('wall', true, arena.accent)]

@@ -426,19 +426,6 @@ const sourceLocationMatchers = {
 
 const originalFields = Object.values(TACTICS_ORIGINAL_BATTLEFIELDS);
 
-// In free battles, honour the world's objective even when it has no full
-// sector yet. Campaign stage keys, explicit boards and v2 sectors take priority.
-const customObjectiveBoards = new Map([
-  ['The Aether Crown', 'ruined_highground'],
-  ['Meridian Clockwork', 'facility_lockdown'],
-  ['Helios 56', 'nexus_escort_route'],
-  ['Kemet: The Devoured Sun', 'artifact_bastion'],
-  ['Imperium Aeternum', 'boss_command_zone'],
-  ['Aegea: War of the Moirai', 'urban_crossfire'],
-  ['Nine Realms: Last Twilight', 'artifact_bastion'],
-  ['Aetherion: Seven Laws of Magic', 'facility_lockdown']
-]);
-
 function getOriginalTacticsBattlefield(stage, allowDefault) {
   if (stage.mode && stage.mode !== 'Tactics') return null;
   // Only select the pass by default for custom terrain selection. Never
@@ -495,7 +482,6 @@ export function getTacticsBattlefield(stage = {}) {
   else if (stage.fusionMission?.id === TACTICS_RELIC_INVESTIGATION.source.stageKey && stage.mode === 'Tactics') battlefield = TACTICS_RELIC_INVESTIGATION;
   else if (universeField && Object.hasOwn(TACTICS_ORIGINAL_BATTLEFIELDS, universeField.id)) battlefield = universeField;
   else if (stage.isCustomBattle && universeField) battlefield = universeField;
-  else if (stage.isCustomBattle && customObjectiveBoards.has(universe)) battlefield = TACTICS_BATTLEFIELDS[customObjectiveBoards.get(universe)];
   else if (stage.finalGameBoss || stage.worldBoss || /final|world boss|singularity/i.test(stage.difficulty || '')) battlefield = TACTICS_BATTLEFIELDS.boss_command_zone;
   else if (textIncludes(missionText, ['overload', 'surcharge', 'timer', 'core'])) battlefield = TACTICS_BATTLEFIELDS.boss_overload_zone;
   else if (textIncludes(missionText, ['escort', 'convoi', 'civilian', 'nexus agent'])) battlefield = TACTICS_BATTLEFIELDS.nexus_escort_route;

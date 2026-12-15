@@ -330,7 +330,10 @@ export function activateExtinctionProtocol(state, slot, { onKill, lang = 'fr' } 
     const contact = ['melee', 'sweep', 'counter'].includes(a.kind);
     const targets = getExtinctionAimCandidates(state, a.range, getExtinctionActionAimCone(a));
     for (const { enemy } of (a.kind === 'beam' || wide ? targets : targets.slice(0, 1))) {
-      if (hit(enemy)) effect(state, 'impact', a, enemy.wx, enemy.wy);
+      if (hit(enemy)) {
+        effect(state, 'impact', a, enemy.wx, enemy.wy);
+        if (a.skillId === 'cael_graft_cut') p.buff = 90;
+      }
     }
     if (a.kind === 'counter') { p.guard = Math.min(90, a.duration); p.reduction = a.reduction; }
     if (!contact) state.muzzle = 12;
@@ -397,7 +400,24 @@ export function activateExtinctionProtocol(state, slot, { onKill, lang = 'fr' } 
       life: 360, color: a.color };
     effect(state, 'return', a);
   }
-  state.statusText = text(a.name, lang);
+  // Extra effects apply only after validation and payment of the original
+  // slot. They share existing run-local timers and never grant inventory.
+  if (a.skillId === 'neris_safe_current') state.sprintUntil = Math.max(state.sprintUntil || 0, state.t + 90);
+  if (a.skillId === 'oryn_bulkhead') state.armor = (state.armor || 0) + 8;
+  if (a.skillId === 'kael_spare_second') {
+    state.skillCooldown = Math.max(0, (state.skillCooldown || 0) - 60);
+    state.roleReadyAt = state.t + state.skillCooldown;
+  }
+  if (a.skillId === 'ysolde_clean_cut') {
+    state.glitchZones = (state.glitchZones || []).filter(z => Math.hypot(z.wx - state.px, z.wy - state.py) > 4);
+  }
+  if (a.skillId === 'bramm_void_invoice') p.cooldowns.secondary = 0;
+  if (a.skillId === 'eira_sun_seed') state.hp = Math.min(state.maxHp, state.hp + 12);
+  if (a.skillId === 'mousse_vote' && state.hp < state.maxHp / 2) {
+    p.buff = 0;
+    state.hp = Math.min(state.maxHp, state.hp + 24);
+  }
+  state.statusText = text(a.fieldName || a.name, lang);
   return { activated: true, action: a, damage };
 }
 /** Continuous segment/circle hit prevents a fast bolt skipping a close target. */

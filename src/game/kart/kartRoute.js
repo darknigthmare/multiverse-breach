@@ -97,7 +97,8 @@ export function routeLabels(signal, lang) {
   if (!signal) return [];
   const en = lang === 'en';
   if (signal.type === 'rally') return signal.fork.lanes.map(lane => ({
-    text: (lane.jump ? (en ? 'JUMP' : 'SAUT') : (en ? 'GRIP' : 'APPUI')) + (signal.seen[lane.id] ? ' ✓' : ''),
+    text: (lane.jump ? (en ? 'JUMP' : 'SAUT') : (en ? 'GRIP' : 'APPUI'))
+      + (signal.bonusLane === lane.id ? ' +' : '') + (signal.seen[lane.id] ? ' ✓' : ''),
     color: lane.color
   }));
   if (signal.type === 'choice') {

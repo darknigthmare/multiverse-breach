@@ -3,7 +3,7 @@ import { getKartForHero, getKartDriverFrame } from './kart/kartRoster.js';
 import { applyKartLivery, getKartRelativeDirection, recolorKartAtlas } from './kart/kartLivery.js';
 import { getKartDriverBustBounds, getKartDriver2DPlacement } from './kart/kartDriver2D.js';
 import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTracks.js';
-import { RALLY_TERRAIN, createKartRally, crossRallyFork, rallyLift, rallySurface } from './kart/kartRally.js';
+import { RALLY_TERRAIN, createKartRally, crossRallyFork, rallyBonusLane, rallyLift, rallySurface } from './kart/kartRally.js';
 import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
 import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign, routeLinkTarget, routeLights } from './kart/kartRoute.js';
 import { createRaceGamepadState } from './raceSessionControls.js';
@@ -1275,6 +1275,7 @@ export class EngineRace {
     kart.air = 0;
     this.cancelDrift(kart);
     kart.stuckTimer = 0;
+    if (this.rally && kart === this.player) this.rally.bonusLane = null;
     kart.recoveryCooldown = 1.2;
     if (kart === this.player) this.clearDraft();
     this.spawnParticles(kart.x, kart.y, '#d8fffb', 14);
@@ -1321,7 +1322,7 @@ export class EngineRace {
     for (const fork of this.rally?.forks || []) {
       const gap = ahead(fork.progress);
       if (gap < horizon && this.rally.usedLap[fork.index] !== kart.lap) {
-        return { type: 'rally', fork, seen: this.rally.seen, gap, horizon };
+        return { type: 'rally', fork, seen: this.rally.seen, bonusLane: rallyBonusLane(this.rally, kart.lap), gap, horizon };
       }
     }
     let next;
@@ -2678,14 +2679,18 @@ export class EngineRace {
 
   // Place the split on the same curved scanlines as the continuous 2D road.
   // Projecting straight onto the camera plane would cut across a hairpin.
-  projectRallyRoad(gap, across, h = 0) {
+  projectRallyRoad(gap, across, h = 0, signCenter = null) {
     const horizon = this.getRaceCameraHorizon();
     const range = this.height + 32 - horizon;
     const t = ((this.height - 92 - horizon) / range) ** (1 / 1.65) - gap / 510;
     if (t < 0 || t > 1.15) return null;
+    // A sign follows the scanline at its foot. Scale its face uniformly,
+    // otherwise the wide road projection stretches the arrows sideways.
+    const lateral = 2 * (signCenter ?? across) * lerp(42, 470, t ** 1.08);
+    const face = signCenter == null ? 0 : (across - signCenter) * this.track.roadWidth * 3 * t;
     return {
-      x: this.width / 2 + this.getRoadCurveOffset(t) + 2 * across * lerp(42, 470, t ** 1.08),
-      y: horizon + range * t ** 1.65 - h * 2 * t
+      x: this.width / 2 + this.getRoadCurveOffset(t) + lateral + face,
+      y: horizon + range * t ** 1.65 - h * (signCenter == null ? 2 : 3) * t
     };
   }
 
@@ -2693,14 +2698,16 @@ export class EngineRace {
     for (const fork of this.rally?.forks || []) {
       const gap = (fork.progress - this.player.routeProgress) * this.track.pathMetrics.totalLength;
       if (gap < -fork.span - 160 || gap > 430 + fork.span) continue;
-      for (const { points, color } of fork.quads) {
-        const corners = points.map(p => this.projectRallyRoad(gap + p.along, p.across, p.h));
-        if (corners.includes(null)) continue;
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        corners.forEach(p => ctx.lineTo(p.x, p.y));
-        ctx.closePath();
-        ctx.fill();
+      for (const layer of [fork.quads, fork.signs]) {
+        for (const { points, color, center } of layer) {
+          const corners = points.map(p => this.projectRallyRoad(gap + p.along, p.across, p.h, center));
+          if (corners.includes(null)) continue;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          corners.forEach(p => ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+          ctx.fill();
+        }
       }
     }
     const projected = [];
@@ -3607,15 +3614,19 @@ export class EngineRace {
   drawHud(ctx, guide) {
     const player = this.player;
     const hudX = 14;
-    const hudY = 104;
+    // The projected rally signs pass under this corner on the approach.
+    // Keep the time and missed turns beside lap and speed, above the horizon.
+    const hudY = this.rally ? 56 : 104;
+    const hudHeight = this.rally ? 134 : 174;
+    const labelX = hudX + (this.rally ? 14 : 50);
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(2,1,8,0.78)';
-    ctx.fillRect(hudX, hudY, 250, 174);
+    ctx.fillRect(hudX, hudY, 250, hudHeight);
     ctx.strokeStyle = '#62c9c2';
-    ctx.strokeRect(hudX, hudY, 250, 174);
-    drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 0, 0, hudX + 8, hudY + 10, 34, 34);
+    ctx.strokeRect(hudX, hudY, 250, hudHeight);
+    if (!this.rally) drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 0, 0, hudX + 8, hudY + 10, 34, 34);
     ctx.font = 'bold 15px Share Tech Mono, monospace';
     ctx.fillStyle = '#90fff3';
     const en = this.lang === 'en';
@@ -3626,11 +3637,11 @@ export class EngineRace {
       : en ? 'A.R.C.A. RALLY' : 'RALLYE A.R.C.A.';
     const trialLabel = en ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE';
     const raceLabel = `A.R.C.A. RACE // ${player.rank}/4`;
-    ctx.fillText(this.rally ? rallyLabel : this.trial ? trialLabel : raceLabel, hudX + 50, hudY + 24, 190);
+    ctx.fillText(this.rally ? rallyLabel : this.trial ? trialLabel : raceLabel, labelX, hudY + 24, this.rally ? 224 : 190);
     ctx.font = '12px Share Tech Mono, monospace';
     ctx.fillStyle = '#d8fffb';
-    ctx.fillText(`${en ? 'Lap' : 'Tour'} ${Math.min(player.lap + 1, this.track.laps)}/${this.track.laps}`, hudX + 50, hudY + 46);
-    ctx.fillText(`${en ? 'Speed' : 'Vitesse'} ${Math.round(Math.abs(player.speed))}`, hudX + 50, hudY + 66);
+    ctx.fillText(`${en ? 'Lap' : 'Tour'} ${Math.min(player.lap + 1, this.track.laps)}/${this.track.laps}`, labelX, hudY + 46);
+    ctx.fillText(`${en ? 'Speed' : 'Vitesse'} ${Math.round(Math.abs(player.speed))}`, labelX, hudY + 66);
     if (this.trial) {
       const { time, liveDelta } = this.trial.getHud();
       ctx.fillText(`${en ? 'Time' : 'Chrono'} ${time.toFixed(2)} s`, hudX + 50, hudY + 86);
@@ -3639,8 +3650,8 @@ export class EngineRace {
       const value = delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)} s`;
       ctx.fillText(`${en ? 'Gap' : 'Écart'} ${value}`, hudX + 50, hudY + 106);
     } else if (this.rally) {
-      ctx.fillText(this.time.toFixed(2) + ' s', hudX + 50, hudY + 86);
-      ctx.fillText((en ? 'Missed' : 'Ratés') + ' · ' + this.rally.missed, hudX + 50, hudY + 106);
+      ctx.fillText(this.time.toFixed(2) + ' s', hudX + 138, hudY + 46, 100);
+      ctx.fillText((en ? 'Missed' : 'Ratés') + ' · ' + this.rally.missed, hudX + 138, hudY + 66, 100);
     } else {
       ctx.fillText(`Cache ${player.item ? this.getItemName(player.item) : en ? 'empty' : 'vide'}`, hudX + 50, hudY + 86, 150);
       ctx.fillText(`Fragments ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`, hudX + 50, hudY + 106);
@@ -3651,10 +3662,10 @@ export class EngineRace {
     } else if (!this.trial && !this.rally) {
       drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 1, 6, hudX + 204, hudY + 62, 34, 34);
     }
-    this.drawDriftGauge(ctx, hudX + 14, hudY + 121, 224);
+    this.drawDriftGauge(ctx, hudX + 14, hudY + hudHeight - 53, 224);
     ctx.fillStyle = this.objective?.complete ? '#39c5bb' : this.objective?.failed ? '#e74c3c' : '#d8fffb';
     ctx.font = '12px Share Tech Mono, monospace';
-    ctx.fillText(this.getObjectiveStatus(), hudX + 14, hudY + 158, 224);
+    ctx.fillText(this.getObjectiveStatus(), hudX + 14, hudY + hudHeight - 16, 224);
 
     this.drawTopDownMinimap(ctx, undefined, guide);
     drawRouteSign(ctx, guidance, this.lang, 336, 85, 288);

@@ -340,7 +340,7 @@
       const filters = {
         'Tous les constats': () => true,
         'Piste éditoriale ciblée': (w) => w.review,
-        'Objet à règle partagée': (w) => w.eventDispatch === 'shared',
+        'Artefact adapté dans cette passe': (w) => w.eventAdaptation,
         'Arc d’un non-combattant à revoir': (w) => w.peacefulDefeat || w.peacefulTrials < w.peaceful,
         'Arc avec épreuve sans combat': (w) => w.peacefulTrials,
         'Extinction avec terrain de Résonance': (w) => w.fpsLayouts,
@@ -360,6 +360,10 @@
         'Aucune illustration produite': (w) => !w.cgAvailable,
         'Illustrations prêtes à produire': (w) => w.cgReady,
         'Profil musical procédural': (w) => !w.musicOverride,
+        'Plateau tactique dédié': (w) => w.tacticsSource,
+        'Circuit sans combat': (w) => w.kartScenic,
+        'Quartier avec mission personnelle': (w) => w.cityStories,
+        'Tenue de terrain Nexus': (w) => w.nexusFieldOutfits,
       };
       for (const k of Object.keys(filters)) $('issue').add(new Option(k, k));
       const fold = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -434,7 +438,7 @@
             place +
             ' » avant de remplacer la description standard.'
           );
-        if (w.eventDispatch === 'shared')
+        if (w.eventAdaptation)
           return (
             'Comparer la promesse de « ' +
             w.eventName +
@@ -476,7 +480,6 @@
           return;
         }
         const effect = {
-          shared: 'Adaptation partagée de la règle de combat',
           explicit: 'Effet dédié',
           signature: 'Signature selon le porteur, effet ordinaire générique',
           both: 'Effet dédié et signature selon le porteur',
@@ -519,6 +522,7 @@
               line('RPG · Mêlée · Tactique', effect[w.eventDispatch]) +
               (w.eventMechanics !== w.eventPromise ? line('Effet ordinaire', w.eventMechanics) : '') +
               (w.signatureHeroes ? line('Porteurs avec signature', w.signatureNames) : '') +
+              (w.eventAdaptation ? line('Règle', 'Adaptation de cette passe') : '') +
               line('Identifiant', w.eventId),
           ) +
           card(
@@ -526,6 +530,7 @@
             metric('Quatre commandes', w.completeKits, w.fighters) +
               line('Profils simplifiés distincts', w.kitPatterns) +
               line('Renforts automatiques', w.fallbackSupports) +
+              line('Plateau tactique', w.tacticsSource ? 'Dédié' : 'Commun') +
               line('Combat · Tactique · Mêlée', [w.fighter, w.tactics, w.melee].join(' · ')) +
               line('Adversaires du catalogue libre', w.distinctEnemyIds),
           ) +
@@ -561,7 +566,9 @@
               metric('Équipement en booster', w.gearInPacks, w.gear) +
               metric('Palettes avec variation en booster', w.changedPalettesInPacks, w.recolorsInPacks) +
               metric('Sujets avec tenue à sprite fixe', w.heroesWithSprite, w.cgSubjects) +
-              metric('Droits de héros équipables', w.wearableHeroRights, w.heroRights),
+              metric('Droits de héros équipables', w.wearableHeroRights, w.heroRights) +
+              line('Tenues Nexus avec scène', w.nexusOutfits) +
+              line('Tenues de terrain Nexus', w.nexusFieldOutfits),
           ) +
           card(
             'Illustrations',

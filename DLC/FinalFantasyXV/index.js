@@ -3,6 +3,8 @@ export { default as manifest } from './manifest.json' with { type: 'json' };
 export * as actorSourceContracts from './data/actorSourceContracts.js';
 export * as expandedUniverses from './data/expandedUniverses.js';
 export * as heroes from './data/heroes.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
+export * as mosaicUniversePlaces from './data/mosaicUniversePlaces.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';
 export * as wardrobeOfficialR11 from './data/wardrobeOfficialR11.js';
 export * as wardrobeOfficialR9 from './data/wardrobeOfficialR9.js';

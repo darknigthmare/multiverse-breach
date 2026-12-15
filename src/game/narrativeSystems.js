@@ -1,4 +1,5 @@
 import { ORIGINAL_CHARACTER_STORIES } from './originalCharacterStories.js';
+import { OPTIONAL_CHARACTER_STORIES } from './optionalCharacterStories.js';
 import { personalTrialFor } from './personalTrials.js';
 import { isUniverseInstalled } from './dlcInstallation.js';
 import { nexusPaletteColors } from './nexusPalette.js';
@@ -497,7 +498,8 @@ const GENERATED_CHARACTER_NARRATIVE_ARCS = HEROES_DB
     const slug = slugifyArcId(hero.id);
     const specialName = hero.special?.name || hero.secondary?.name || hero.simple?.name || hero.weaponType || hero.category;
     const levelUnlock = stableIndex % 2 === 0;
-    const personalStory = Object.hasOwn(ORIGINAL_CHARACTER_STORIES, hero.id) ? ORIGINAL_CHARACTER_STORIES[hero.id] : null;
+    const personalStory = Object.hasOwn(ORIGINAL_CHARACTER_STORIES, hero.id) ? ORIGINAL_CHARACTER_STORIES[hero.id]
+      : Object.hasOwn(OPTIONAL_CHARACTER_STORIES, hero.id) ? OPTIONAL_CHARACTER_STORIES[hero.id] : null;
     return {
       id: `${slug}_personal_thread`,
       stageId: 9300 + stableIndex,

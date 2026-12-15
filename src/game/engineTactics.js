@@ -14,6 +14,7 @@ import { canUseTacticsAttack, captureTacticsAttackCommitment } from './tacticsAt
 import { prepareTacticsHealing } from './tacticsSourceHealing.js';
 import { activateCampaignTile, campaignDirective, campaignGoals, campaignKind, campaignProgress,
   convoyGoals, syncConvoy } from './tacticsCampaignFields.js';
+import { SectorObjective, drawCivilianRover, isNativeTacticsSector } from './tacticsOriginalObjectives.js';
 import { drawCampaignMarkers, drawCampaignPlatform, drawCampaignRoutes } from './tacticsCampaignPresentation.js';
 // FF Tactics / Metal Slug Tactics Grid Battle Engine with Obstacles & Synergies
 import { prepareStockMedic, createTacticsMedicSupport, getTacticsMedicDefinition } from './stockMedicModes.js';
@@ -82,6 +83,10 @@ const colorWithAlpha = (hex, alpha) => {
 };
 
 export class EngineTactics {
+  // Preserve the single-relic interface used by earlier missions and saves.
+  get protectedArtifact() { return this.protectedArtifacts[0] || null; }
+  set protectedArtifact(value) { this.protectedArtifacts = value ? [value] : []; }
+
   constructor(width, height, heroes, enemiesData, particles, playSfx, onComplete, stage = {}, onManualMoveArrival = null) {
     this.width = width;
     this.height = height;
@@ -114,7 +119,6 @@ export class EngineTactics {
     this.sealedPortalKeys = new Set();
     this.collectedArtifactKeys = new Set();
     this.recoveryDelivered = false;
-    this.protectedArtifact = null;
     this.escortUnit = null;
     this.turnsElapsed = 0;
     this.alliedTurnsElapsed = 0;
@@ -158,17 +162,13 @@ export class EngineTactics {
     this.assemblyQuorum = quorum && !stage.isCustomBattle && Number(stage.id) === quorum.mission
       && stage.universe === this.battlefield.source.universe && this.objective === 'control'
       ? { required: quorum.required, signed: new Set() } : null;
-    const artifactTile = this.tiles.find(tile => tile.type === 'artifact');
-    if (artifactTile && this.objective === 'protect') {
-      this.protectedArtifact = {
-        name: artifactTile.label || 'Origin Shard',
-        gridX: artifactTile.x,
-        gridY: artifactTile.y,
-        surfaceId: artifactTile.surfaceId,
-        hp: 140,
-        maxHp: 140
-      };
-    }
+    this.sectorObjective = this.battlefield.sectorRule ? new SectorObjective(this) : null;
+    const artifacts = this.objective === 'protect' ? this.tiles.filter(tile => tile.type === 'artifact') : [];
+    if (this.sectorObjective) artifacts.sort((a, b) => a.sectorSite - b.sectorSite);
+    this.protectedArtifacts = artifacts.slice(0, this.sectorObjective ? artifacts.length : 1).map(tile => ({
+      name: tile.label || 'Origin Shard', gridX: tile.x, gridY: tile.y,
+      surfaceId: tile.surfaceId, hp: 140, maxHp: 140
+    }));
     if (this.battlefield.escortSpawn) {
       this.escortIdentity = resolveTacticsEscort(stage, undefined, this.battlefield.escort);
       this.escortUnit = {
@@ -208,7 +208,7 @@ export class EngineTactics {
       facing: 1,
       statusEffects: { infected: 0, glitched: 0, radiated: 0 }
     }));
-    if (this.objective === 'extract') {
+    if (this.objective === 'extract' && !this.sectorObjective) {
       this.objectiveTarget = Math.max(1, Math.min(this.objectiveTarget, this.heroes.length));
     }
 
@@ -226,14 +226,15 @@ export class EngineTactics {
       hero.archetypeSynergiesPrepared = true;
     });
 
-    // This vote concerns Sevrix alone. Keep the later campaign bosses out
-    // of the assembly and a finite guard so the five seats stay contestable.
-    if (this.assemblyQuorum) {
+    // The campaign's named adversary commands a finite guard. Do not
+    // import later chapter bosses or modify a custom roster.
+    this.nativeSector = isNativeTacticsSector(stage, this.battlefield);
+    if (this.assemblyQuorum || this.nativeSector) {
       this.missionProfile = { ...this.missionProfile, reinforcementEvery: 0 };
       if (!this.singleRoster && !this.exclusiveEnemyRoster) {
-        const archon = enemiesData.bosses?.find(enemy =>
+        const commander = enemiesData.bosses?.find(enemy =>
           (stage.bossId && enemy.id === stage.bossId) || (stage.bossName && enemy.name === stage.bossName));
-        enemiesData = { ...enemiesData, bosses: archon ? [archon] : [], worldBoss: null };
+        enemiesData = { ...enemiesData, bosses: commander ? [commander] : [], worldBoss: null };
         this.exclusiveEnemyRoster = true;
       }
     }
@@ -367,7 +368,7 @@ export class EngineTactics {
   // lives, source identity, skill and turn ownership without charging twice.
   captureSourceActionCommitmentWave16(actor, slot, targets) {
     const kind = unit => this.heroes.includes(unit) ? 'hero' : this.enemies.includes(unit) ? 'enemy'
-      : this.obstacles?.includes(unit) ? 'obstacle' : unit === this.protectedArtifact ? 'artifact'
+      : this.obstacles?.includes(unit) ? 'obstacle' : this.protectedArtifacts.includes(unit) ? 'artifact'
         : unit === this.escortUnit ? 'escort' : null;
     const identity = unit => JSON.stringify([unit.sourceHeroId, unit.sourceId, unit.id,
       unit.universe, unit.sourceUniverse, unit.incarnation, unit.continuityScope]);
@@ -488,7 +489,7 @@ export class EngineTactics {
       const reservedCells = new Set(this.verticalTerrain ? [
         ...this.heroes.map(hero => hero.surfaceId),
         ...(this.battlefield.obstacles || []).map(item => item.surfaceId),
-        this.protectedArtifact?.surfaceId, this.escortUnit?.surfaceId
+        ...this.protectedArtifacts.map(item => item.surfaceId), this.escortUnit?.surfaceId
       ].filter(Boolean) : [
         ...this.heroes.map(hero => `${hero.gridX},${hero.gridY}`),
         ...(this.battlefield.obstacles || []).map(obstacle => `${obstacle.gridX},${obstacle.gridY}`),
@@ -540,7 +541,8 @@ export class EngineTactics {
     }
 
     // 1. Spawning monsters from the active battlefield profile
-    for (let i = 0; i < 3 && monstersList.length; i++) {
+    const guardSize = this.nativeSector ? Math.min(3, this.heroes.length) : 3;
+    for (let i = 0; i < guardSize && monstersList.length; i++) {
       const template = monstersList[i] || monstersList[0];
       const spawn = monsterSpawns[i] || monsterSpawns[monsterSpawns.length - 1] || { x: this.cols - 3, y: i + 1 };
       this.enemies.push({
@@ -655,7 +657,11 @@ export class EngineTactics {
       this.endActiveTurn();
       return;
     }
-    this.movementBudget = this.activeUnit.statusEffects?.glitched > 0 ? 1 : 2;
+    // A lone campaign scout gets one additional movement point on the
+    // long routes, without changing free battles, attacks or enemy budgets.
+    const scout = this.nativeSector && this.objective !== 'protect' && this.heroes.length === 1
+      && this.activeUnitType === 'hero';
+    this.movementBudget = this.activeUnit.statusEffects?.glitched > 0 ? 1 : scout ? 3 : 2;
     this.movementSpent = 0;
     this.actionPhase = 'move';
     this.applyStartTileEffect(this.activeUnit);
@@ -1335,6 +1341,9 @@ export class EngineTactics {
       if (arrived) activateCampaignTile(this, tile, unit);
       return;
     }
+    if (arrived && this.sectorObjective && this.heroes.includes(unit)) {
+      this.sectorObjective.arrive(this, unit, tile);
+    }
     if (tile.type === 'portalSpawn' && this.heroes.includes(unit)) {
       const key = this.verticalTerrain ? tile.id : `${tile.x},${tile.y}`;
       if (!this.sealedPortalKeys.has(key)) {
@@ -1374,7 +1383,7 @@ export class EngineTactics {
   }
 
   getDamageModifiers(attacker, defender, actionType = 'simple', ignoreCover = false) {
-    const obstacle = defender === this.protectedArtifact || ['barrier', 'barrel', 'objective'].includes(defender?.type);
+    const obstacle = this.protectedArtifacts.includes(defender) || ['barrier', 'barrel', 'objective'].includes(defender?.type);
     const buff = getCombatEventDamageMultiplier(attacker) * getTacticsSupportDamageMultiplier(attacker);
     const facing = ignoreCover || obstacle || actionType === 'special' ? { bonus: 0, label: null } : this.getFacingBonus(attacker, defender);
     const terrain = ignoreCover || obstacle ? { multiplier: 1, labels: [] } : this.getTerrainDamageModifier(attacker, defender);
@@ -2522,8 +2531,9 @@ export class EngineTactics {
       return;
     }
 
+    if (this.sectorObjective?.update(this, advanceTurn)) return;
     if (this.objective === 'protect') {
-      if (!this.protectedArtifact || this.protectedArtifact.hp <= 0) {
+      if (!this.protectedArtifact || this.protectedArtifacts.some(item => item.hp <= 0)) {
         this.completeBattle('defeat');
         return;
       }
@@ -3650,7 +3660,7 @@ export class EngineTactics {
   applyDamage(attacker, defender, baseDmg, statusEffect = null, options = {}) {
     if (defender?.combatEventBuffs?.iris_invuln > 0) return 0;
     if (!defender || !Number.isFinite(baseDmg) || baseDmg < 0 || this.disposed || this.paused || this.gameOver) return 0;
-    const hp = defender === this.protectedArtifact || ['barrier', 'barrel', 'objective'].includes(defender.type) ? defender.hp : defender.currentHp;
+    const hp = this.protectedArtifacts.includes(defender) || ['barrier', 'barrel', 'objective'].includes(defender.type) ? defender.hp : defender.currentHp;
     if (!Number.isFinite(hp) || hp <= 0) return 0;
     if(isSourceKittenWave17(attacker))return 0;
     if(isMelodyWave17(attacker)&&!options.sourceGoldenLuteContactWave17)return 0;
@@ -3665,7 +3675,7 @@ export class EngineTactics {
     }
     const modifiers = this.getDamageModifiers(attacker, defender, options.actionType || 'simple', options.ignoreCover);
     baseDmg *= modifiers.multiplier;
-    if (defender === this.protectedArtifact) {
+    if (this.protectedArtifacts.includes(defender)) {
       const wasAlive = defender.hp > 0;
       defender.hp = Math.max(0, defender.hp - Math.round(baseDmg));
       const { x: targetPxX, y: targetPxY } = this.getUnitScreenPosition(defender.gridX, defender.gridY, defender.surfaceId);
@@ -4349,7 +4359,7 @@ export class EngineTactics {
     });
   }
 
-  drawTacticsUnit(ctx, entry, animTime) {
+  drawTacticsUnit(ctx, entry, animTime, lang = 'fr') {
     const unit = entry.unit;
     const actorForDraw = this.verticalTerrain ? this.verticalTerrain.drawActor(unit) : this.sourceTacticsWave16.drawActor(unit);
     const renderScale = this.getUnitRenderScale(unit.terrainRenderPosition?.y ?? unit.gridY);
@@ -4360,6 +4370,8 @@ export class EngineTactics {
       } else {
         drawPixelEnemy(ctx, unit.x, unit.y, actorForDraw, animTime, unit.facing, 68 * renderScale);
       }
+    } else if (entry.type === 'escort' && unit.identity?.renderKind === 'civilian-rover') {
+      drawCivilianRover(ctx, unit, renderScale);
     } else if (entry.type === 'escort' && unit.identity?.renderKind === 'lantern-ship') {
       drawDeadCalmLanternShip(ctx, unit, renderScale);
     } else {
@@ -4408,7 +4420,7 @@ export class EngineTactics {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#9ff9eb';
       ctx.font = '7px "Press Start 2P"';
-      ctx.fillText(unit.extracted ? 'EXTRACTION OK' : 'ESCORTE', unit.x, unit.y + 12 * renderScale);
+      ctx.fillText(unit.extracted ? 'EXTRACTION OK' : lang === 'en' ? 'ESCORT' : 'ESCORTE', unit.x, unit.y + 12 * renderScale);
       ctx.restore();
     }
 
@@ -4534,8 +4546,9 @@ export class EngineTactics {
     const recovering = this.objective === 'artifact' && this.battlefield.recovery;
     const collecting = recovering && !this.isRecoveryReady();
     const quorum = this.assemblyQuorum;
-    ctx.font = recovering || quorum ? 'bold 12px monospace' : '8px "Press Start 2P"';
-    const directive = quorum ? this.getAssemblyTally(lang) : collecting
+    ctx.font = recovering || quorum || this.sectorObjective ? 'bold 12px monospace' : '8px "Press Start 2P"';
+    const sectorHud = this.sectorObjective?.hud(this, lang);
+    const directive = sectorHud ? sectorHud[0] : quorum ? this.getAssemblyTally(lang) : collecting
       ? `Collecte ${this.collectedArtifactKeys.size}/${recovering.sites.length} · puis dépôt en ${String.fromCharCode(65 + recovering.destination.x)}${recovering.destination.y + 1}`
       : this.getObjectiveText(lang);
     ctx.fillText(directive.toUpperCase().slice(0, 44), 28, 48, 295);
@@ -4546,8 +4559,8 @@ export class EngineTactics {
     ctx.fillStyle = '#fff';
     ctx.fillText(quorum ? Math.round(pct * 100) + '%' : `${this.objectiveProgress}/${this.objectiveTarget}`, 284, 68);
     ctx.fillStyle = this.getBattlefieldAccent();
-    ctx.font = recovering || quorum ? 'bold 12px monospace' : '7px "Press Start 2P"';
-    let hint = collecting
+    ctx.font = recovering || quorum || this.sectorObjective ? 'bold 12px monospace' : '7px "Press Start 2P"';
+    let hint = sectorHud ? sectorHud[1] : collecting
       ? this.getRecoveryLocations()
       : this.missionProfile.label?.[lang] || this.missionProfile.tier;
     if (quorum) {
@@ -4560,7 +4573,8 @@ export class EngineTactics {
     ctx.fillText(hint.toUpperCase().slice(0, 38), 28, 86, 295);
     if (this.escortIdentity) {
       ctx.fillStyle = this.escortIdentity.provisional ? '#ffdf8b' : '#9ff9eb';
-      ctx.fillText(this.escortIdentity.provisional ? 'REPRESENTATION PROVISOIRE' : 'IDENTITE DEFINIE PAR LA MISSION', 28, 104);
+      const identity = lang === 'en' ? ['PROVISIONAL ART', 'MISSION IDENTITY'] : ['REPRESENTATION PROVISOIRE', 'IDENTITE DEFINIE PAR LA MISSION'];
+      ctx.fillText(identity[this.escortIdentity.provisional ? 0 : 1], 28, 104);
     }
   }
 
@@ -4605,7 +4619,8 @@ export class EngineTactics {
   drawTurnTimeline(ctx) {
     const timeline = this.getTurnTimeline(6);
     const x = this.width - 245;
-    const y = 70;
+    // Leave the upper-right 2×2 boss and its health bar visible on sector boards.
+    const y = this.sectorObjective ? 25 : 70;
     ctx.fillStyle = 'rgba(0,0,0,0.64)';
     ctx.fillRect(x, y, 235, 72);
     ctx.strokeStyle = '#2980b9';
@@ -4640,6 +4655,9 @@ export class EngineTactics {
   }
 
   getObjectiveText(lang = 'fr') {
+    if (this.sectorObjective && this.battlefield.objective === this.objective) {
+      return this.battlefield.scenario[lang] || this.battlefield.scenario.fr;
+    }
     if (this.assemblyQuorum && this.objective === 'control') {
       return this.getAssemblyTally(lang) + (lang === 'en'
         ? ' · Hold a seat at turn end for one vote. Pledges remain in effect after you leave.'
@@ -4751,6 +4769,10 @@ export class EngineTactics {
       objectivePct,
       objectiveProgress: this.objectiveProgress,
       objectiveTarget: this.objectiveTarget,
+      ...(this.sectorObjective ? {
+        sectorRule: this.sectorObjective.rule, completedSites: [...this.sectorObjective.done],
+        protectedSites: this.protectedArtifacts.map(a => ({ name: a.name, hp: a.hp, maxHp: a.maxHp }))
+      } : {}),
       ...(this.assemblyQuorum ? {
         requiredDelegations: this.assemblyQuorum.required,
         signedDelegations: [...this.assemblyQuorum.signed]

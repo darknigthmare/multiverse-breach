@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { ORIGINAL_CAMPAIGN_UNIVERSES } from '../../src/game/originalUniverseWave.js';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { KART_ROSTER, createKartSpec, getKartForHero } from '../../src/game/kart/kartRoster.js';
 import { UNIVERSE_KART_IDENTITIES, getKartVehicleIdentity } from '../../src/game/kart/kartIdentityCatalog.js';
@@ -130,5 +131,24 @@ test('the exported GLB keeps its vehicle reference and livery never replaces its
     const root = json.nodes[json.scenes[0].nodes[0]];
     assert.deepEqual(root.extras.vehicleIdentity, original.vehicleIdentity);
     assert.equal(json.nodes.find(node => node.name === 'DriverSpriteAnchor').extras.heroId, id);
+  }
+});
+
+test('every home pilot including the Anchor owns an individual kart with separate driver and eight vehicle views', () => {
+  const worlds = new Set(['Nexus de Convergence', ...ORIGINAL_CAMPAIGN_UNIVERSES]);
+  const home = KART_ROSTER.filter(spec => worlds.has(spec.universe));
+  assert.equal(home.length, 72);
+  for (const world of worlds) {
+    const pilots = home.filter(kart => kart.universe === world);
+    const designs = new Set();
+    assert.ok(pilots.length, world);
+    for (const spec of pilots) {
+      const { model, variant, motifs, designScope } = spec.vehicleIdentity;
+      assert.equal(designScope, 'character-specific', spec.heroId);
+      assert.equal(spec.sprite2D.containsDriver, false);
+      assert.equal(spec.sprite2D.directions.length, 8);
+      designs.add(JSON.stringify([model, variant, [...motifs].sort()]));
+    }
+    assert.equal(designs.size, pilots.length, world);
   }
 });

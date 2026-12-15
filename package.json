@@ -138,7 +138,7 @@
     "test:cloud-meadow": "node --test-reporter=tap scripts/cloudMeadowCharacters.test.mjs && npm run cloud-meadow:check",
     "cloud-meadow:review": "node scripts/buildCloudMeadowReview.mjs --write",
     "cloud-meadow:check": "node scripts/buildCloudMeadowReview.mjs --check",
-    "test:discipline": "node --test scripts/disciplineSprites.test.mjs scripts/wardrobe.test.mjs scripts/nexusPalettes.test.mjs",
+    "test:discipline": "node --test scripts/disciplineSprites.test.mjs scripts/wardrobe.test.mjs scripts/nexusPalettes.test.mjs scripts/nexusFieldOutfits.test.mjs",
     "cg:roster:plan": "node scripts/buildCgRosterProductionPlan.mjs",
     "cg:roster:plan:check": "node scripts/buildCgRosterProductionPlan.mjs --check",
     "test:cg-roster": "node --test scripts/cgRosterProductionPlan.test.mjs",

@@ -30,6 +30,10 @@ export function combatEventPreview(item, carrier, lang = 'fr', mode = null) {
     parts.push((fr ? 'Purge ' : 'Cleanse ') + status);
   }
   if (rule.heal) parts.push((fr ? 'Équipe +' : 'Team +') + rule.heal + (fr ? ' PV' : ' HP'));
+  if (rule.regen) parts.push((fr ? 'Soin ' : 'Heal ') + '3×' + rule.regen + (fr ? ' PV en 3 s' : ' HP in 3 s'));
+  if (rule.recharge) parts.push((fr ? 'Spécial ' : 'Special ') + '3×' + rule.recharge + (fr ? ' en 3 s' : ' in 3 s'));
+  if (rule.ward) parts.push((fr ? 'Protection contre les coups ' : 'Hit protection ') + rule.ward + ' s');
+  if (rule.rhythm) parts.push(fr ? '♫ Dégâts ×1,5 une seconde sur deux pendant 8 s' : '♫ Damage ×1.5 every other second for 8 s');
   if (rule.charge) parts.push((fr ? 'Spécial +' : 'Special +') + rule.charge);
   if (rule.rescue)
     parts.push((fr ? 'Allié le plus faible +' : 'Weakest ally +') + rule.rescue + (fr ? ' PV' : ' HP'));
@@ -46,6 +50,10 @@ export function combatEventPreview(item, carrier, lang = 'fr', mode = null) {
     const countdown = rule.delayed ? (fr ? ' après 3 s' : ' after 3 s') : '';
     parts.push('Base ' + (rule.hit || rule.delayed) + pulses + countdown);
   }
+  if (rule.lastStand) parts.push('+' + rule.lastStand + (fr ? ' si le porteur a 50 % de PV ou moins' : ' at or below 50% carrier HP'));
+  if (rule.perBrokenShield) parts.push('+' + rule.perBrokenShield + (fr ? ' sur la cible dont le bouclier cède' : ' against a target with a broken shield'));
+  if (rule.push && (!mode || mode === 'Smash')) parts.push((fr ? 'Recul en Mêlée ' : 'Melee knockback ') + rule.push);
+  if (rule.weakestFoe) parts.push(fr ? 'Ennemi au plus faible % de PV' : 'Enemy with lowest HP %');
   if (rule.perCleanse)
     parts.push('+' + rule.perCleanse + (fr ? ' par malus purgé (max. 5)' : ' per cleanse (max 5)'));
   if (rule.burn) parts.push((fr ? 'Brûlure ' : 'Burn ') + '3×' + rule.burn);

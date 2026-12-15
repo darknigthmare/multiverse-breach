@@ -3,4 +3,6 @@ export { default as manifest } from './manifest.json' with { type: 'json' };
 export * as expandedUniverses from './data/expandedUniverses.js';
 export * as gearShopVisualContractsFirst40 from './data/gearShopVisualContractsFirst40.js';
 export * as loreBossOverrides from './data/loreBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
+export * as mosaicUniversePlaces from './data/mosaicUniversePlaces.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';

@@ -242,7 +242,8 @@ test('source provenance includes static dependencies with actual hashes, not jus
   for (const file of ['DLC/Halo/data/heroes.js', 'DLC/Portal/data/loreDescriptions.js', 'src/game/canonRosterWavePartM.js',
     'DLC/Alien/data/sourceSceneStages.js',
     'src/game/canonP0SourceKits.js', 'src/game/mosaicCharacterMissions.js', 'src/game/mosaicCharacterFollowups.js',
-    'src/game/mosaicCharacterStories.js', 'src/game/mosaicMissionOperations.js', 'src/game/mosaicCityDeliveries.js',
+    'src/game/mosaicCharacterStories.js', 'src/game/mosaicInquiry.js', 'src/game/mosaicOriginalContracts.js',
+    'DLC/FinalFantasyVIII/data/mosaicCharacterMissions.js', 'src/game/mosaicMissionOperations.js', 'src/game/mosaicCityDeliveries.js',
     'src/game/mosaicMissionCargo.js', 'src/game/mosaicCityRoutes.js', 'src/game/mosaicMissionWalks.js',
     'src/game/ocCampaign.js', 'scripts/extinction-city/missionPlanning.mjs']) {
     const row = sources.get(file);
@@ -257,6 +258,10 @@ test('walked City branches retain their ordered places, physical endpoint and ru
     'city-nova-present-pulse-v1', 'city-sable-night-signs-v1', 'city-ixo-late-voice-v1', 'city-brokk-oath-bell-v1',
     'city-ixo-rest-v1', 'city-brokk-fog-v1', 'city-loom-bedside-light-v1', 'city-marrow-doorbells-v1',
     'city-elyra-low-handle-v1', 'city-oryn-left-hand-v1']);
+  const districts = MOSAIC_CHARACTER_MISSIONS.filter(item =>
+    item.contentFile === 'src/game/mosaicOriginalContracts.js' || item.steps.some(step => step.id === 'witness' && step.byChoice));
+  assert.equal(new Set(districts.map(item => item.universe)).size, 39);
+  for (const story of districts) expected.add(story.id);
   const found = new Set();
   for (const mission of catalog.runtimeMissions) {
     const original = MOSAIC_CHARACTER_MISSIONS.find(item => item.id === mission.id);
@@ -289,7 +294,8 @@ test('walked City branches retain their ordered places, physical endpoint and ru
 
 test('carried quest objects retain ordered transfers and a return to their actual resident', () => {
   const linked = catalog.runtimeMissions.filter(mission => mission.steps.some(step => step.cargo));
-  assert.equal(linked.length, 12);
+  assert.equal(linked.filter(mission => mission.steps.at(-1).type === 'npc').length, 12);
+  assert.equal(linked.filter(mission => mission.steps.at(-1).type === 'anchor').length, 14);
   const carriedIds = new Set();
   let transfers = 0;
   for (const mission of linked) {
@@ -312,13 +318,22 @@ test('carried quest objects retain ordered transfers and a return to their actua
     assert.equal(held, null, 'A story must return or install its carried object before completion');
     const closing = mission.steps.at(-1);
     assert.equal(closing.id, 'report');
+    if (closing.type === 'anchor') {
+      const witness = mission.steps.at(-2);
+      assert.equal(witness.type, 'npc');
+      assert.equal(witness.targetId, mission.characterId);
+      for (const option of mission.steps.find(step => step.type === 'decision').choices.filter(choice => choice.valid)) {
+        assert.equal(witness.byChoice[option.id].dialogue, original.steps.at(-2).byChoice[option.id].dialogue.fr);
+      }
+      continue;
+    }
     assert.equal(closing.type, 'npc');
     assert.equal(closing.targetId, mission.characterId === 'player_anchor' ? 'arca_mirelle' : mission.characterId,
       'The Anchor returns the intake request to Mirelle instead of meeting themselves.');
     assert.ok(closing.dialogue && closing.dialogue === original.steps.at(-1).dialogue.fr);
   }
-  assert.equal(carriedIds.size, 14);
-  assert.equal(transfers, 28);
+  assert.equal(carriedIds.size, 28);
+  assert.equal(transfers, 56);
 });
 
 test('generation is deterministic and rejects mutable or malformed source revisions', () => {

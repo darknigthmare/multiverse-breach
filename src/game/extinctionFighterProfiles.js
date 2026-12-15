@@ -4,6 +4,7 @@
  */
 import { EXTINCTION_SIGNATURE_SLOTS, getExtinctionSignature, getExtinctionActionReach } from './extinctionSignatures.js';
 import { getExtinctionViewmodel, isExtinctionCombatant } from './extinctionContent.js';
+import { getExtinctionOriginalSkill } from './extinctionOriginalSkills.js';
 
 const finite = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -167,7 +168,8 @@ function selectedBallisticSource(hero, slot, source) {
 }
 
 export function adaptExtinctionSourceAction(hero, slot) {
-  const source = hero?.[slot];
+  const field = getExtinctionOriginalSkill(hero, slot);
+  const source = field || hero?.[slot];
   if (!source || typeof source !== 'object' || typeof source.type !== 'string' || !Object.hasOwn(DELIVERY, source.type)) return null;
   // Explicit delivery on the source action is stronger than a generic type.
   const explicit = Object.assign({}, source.targeting, source.attackProfile, source.rpgProfile);
@@ -185,7 +187,11 @@ export function adaptExtinctionSourceAction(hero, slot) {
   const sourceRange = contact ? (slot === 'simple' ? 2.3 : 3.2)
     : ['cone', 'scatter'].includes(kind) ? 9 : ['pulse', 'control_pulse', 'focus'].includes(kind) ? 8 : 24;
   return Object.freeze({
-    slot, name: copy(source.name), sourceType: source.type, kind,
+    // Source catalogs retain their exact legacy slot identity. The action
+    // actually executed, displayed and reviewed comes from the skill above.
+    slot, name: copy(hero[slot].name), sourceType: hero[slot].type, kind,
+    ...(field ? { fieldName: copy(field.name), fieldType: field.type,
+      skillId: field.skillId, skillSource: field.skillSource } : {}),
     cooldown: slot === 'simple' ? (contact ? 26 : control ? 45 : 20)
       : slot === 'defense' ? Math.max(360, duration + 60)
         : Math.round(clamp(finite(source.cd ?? source.cooldown, slot === 'special' ? 12 : 7), 1, 60) * 60),

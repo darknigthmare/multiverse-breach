@@ -1,51 +1,19 @@
+import { createMosaicInquiryTools } from './mosaicInquiry.js';
 import ORIGINAL_UNIVERSE_MANIFEST from './originalUniversesManifest.json' with { type: 'json' };
 import { ORIGINAL_CITY_PLACES } from './mosaicOriginalPlaces.js';
 
 // These incidents belong to the reconstructed districts, independently of the
 // campaign. A display is evidence. Only an explicit field pickup creates cargo.
-export function createOriginalContracts({ text: t, person, exhibit, marker, decision, choice, report }) {
-  const point = (x, y, fr, en) => ({ x, y, label: t(fr, en) });
-  const route = (id, task, outcome, reply, ...points) => ({ id, task, outcome, reply, points });
-  const field = (kind, post, task, finding, appearance) => ({ kind, post, task, finding, appearance });
-  const work = (step, kind, propName, finding) => ({ ...step, finding, actionLabel: step.text,
-    operation: { kind, propName, label: step.text, completedText: finding } });
+export function createOriginalContracts(tools) {
+  const { t, point, field, route, contract: build } = createMosaicInquiryTools(tools);
   const source = id => 'src/game/originalUniversesManifest.json#' + id;
-  const contract = ({ key, heroId, itemId, title, premise, request, dialogue, clue, site, question, paths, refused }) => {
+  const contract = data => {
+    const { heroId, itemId } = data;
     const world = ORIGINAL_UNIVERSE_MANIFEST.universes.find(w => w.heroes.some(h => h.id === heroId));
     const { universe } = world, { name } = world.heroes.find(h => h.id === heroId);
     const place = ORIGINAL_CITY_PLACES[universe], item = world.gear.find(g => g.id === itemId);
-    const cargo = action => site.appearance
-      ? { cargo: { action, id: key, label: site.post.label, appearance: site.appearance } } : {};
-    const branch = build => {
-      const byChoice = Object.fromEntries(paths.map(path => [path.id, build(path)]));
-      return { ...byChoice[paths[0].id], byChoice };
-    };
-    const options = paths.map(({ id, task, outcome }) => choice(id, task.fr, task.en, outcome.fr, outcome.en));
-    const [mistake, warning] = refused;
-    options.push(choice('refuse', mistake.fr, mistake.en, warning.fr, warning.en, false));
-    const localMarker = (id, at, task) => marker(id, at.x, at.y, task.fr, task.en);
-    return {
-      id: 'city-' + key + '-v1', heroId, universe, title, premise, request, chapter: 1, storyRevision: 2,
-      location: t(place.fr, place.en), continuity: t(place.mood, place.englishMood),
-      source: source(heroId), sourceRefs: [heroId, itemId, place.stageId].map(source),
-      contentFile: 'src/game/mosaicOriginalContracts.js',
-      steps: [
-        { ...person(heroId, 'Écouter ' + name + '.', 'Hear ' + name + ' out.'), dialogue },
-        work(exhibit(itemId, 'Examiner la vitrine « ' + item.name.fr + ' ».', 'Inspect the ' + item.name.en + ' exhibit.'),
-          'scan', item.name, clue),
-        { ...work(localMarker('field', site.post, site.task), site.kind, site.post.label, site.finding), ...cargo('take') },
-        decision(question.fr, question.en, options),
-        branch(({ task, outcome, points }) => {
-          const last = points.at(-1);
-          return { ...work(localMarker('crossing', last, task), 'route', last.label, outcome), ...cargo('deliver'),
-            walk: { points: points.map((p, i) => ({ ...p, id: 'post-' + (i + 1) })) } };
-        }),
-        branch(({ reply }) => ({ ...person(heroId, 'Revenir voir ' + name + '.', 'Return to ' + name + '.'),
-          id: 'witness', dialogue: reply })),
-        work({ ...report, text: t('Consigner « ' + title.fr + ' » à l’ancre.', 'File “' + title.en + '” at the anchor.') },
-          'beacon', title, t('Le quartier conserve ton rapport « ' + title.fr + ' ».', 'The district keeps your report “' + title.en + '”.'))
-      ]
-    };
+    return build({ ...data, universe, name, place, item, source: source(heroId),
+      sourceRefs: [heroId, itemId, place.stageId].map(source), contentFile: 'src/game/mosaicOriginalContracts.js' });
   };
   return [
     contract({

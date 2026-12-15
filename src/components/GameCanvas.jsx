@@ -1,3 +1,4 @@
+import { isEventAccent } from '../game/combatEventBuffs.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
 import { isFullGaugeEvent } from '../game/resonanceEventRules.js';
 import OriginalRpgFinale from './OriginalRpgFinale';
@@ -37,6 +38,7 @@ import { isSourceBubbleCaptureProfileWave17 } from '../game/combat/sourceBubbleC
 import { grantBattleItemShield } from '../game/battleItemShield';
 import { applyEncounterOrDirectDamage } from '../game/encounterDamage';
 import { EngineTactics } from '../game/engineTactics';
+import { usesLocalTacticsRoster } from '../game/tacticsOriginalObjectives.js';
 import { getTacticsEscortBriefing } from '../game/tacticsEscort';
 import { EngineNonCombatTrial } from '../game/nonCombatTrial';
 import { ParticleSystem, getOpenAiBackdropSrc, drawItemIcon, drawPixelSprite, drawUniverseBackground, drawSynergyOverlay, preloadMeleeSpriteSheetSrcs, preloadSpriteSheetSrcs } from '../game/renderer';
@@ -277,7 +279,9 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const canPlanCampaign = stage.mode === 'Tactics' && !!stage.chapterId && tacticsTerrainState?.vertical === false
     && engineRef.current?.activeUnitType === 'hero' && !autoBattle && !battleCompleted;
   const campaignPlanOpen = canPlanCampaign && campaignPlanTurn === engineRef.current?.turnSerial;
-  useCombatTerrainMenuBounds(canvasRef, stage.mode === 'Tactics' && (tacticsTerrainState?.vertical || campaignPlanOpen) && !battleCompleted);
+  useCombatTerrainMenuBounds(canvasRef,
+    stage.mode === 'Tactics' && (tacticsTerrainState?.vertical || campaignPlanOpen) && !battleCompleted,
+    bossState?.currentHp > 0);
   const [battleResult, setBattleResult] = useState(null);
   const [battleSummary, setBattleSummary] = useState(null);
   const [battleAnomaly, setBattleAnomaly] = useState(null);
@@ -701,7 +705,11 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       list.length ? list : [fallbackEnemy(universe, isBoss)]
     );
 
-    if (stage.sourceUniverses?.length) {
+    // A native sector needs its full pool to select the named commander.
+    // Fused encounters still contribute one boss per source universe.
+    const localSector = stage.mode === 'Tactics' && stage.sourceUniverses?.length === 1
+      && usesLocalTacticsRoster(stage, getTacticsBattlefield(arenaStage));
+    if (stage.sourceUniverses?.length && !localSector) {
       const fusedMonsters = stage.sourceUniverses.flatMap(universe =>
         filterEnemyList(universe, getMonstersForUniverse(universe)).slice(0, 2).map(enemy => scaleEnemy({ ...enemy, universe }))
       );
@@ -2944,6 +2952,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               <kbd>{stage.mode === 'Smash' ? index + 1 : underThreat ? (rpgEnemyIntent.cover?.active ? '◇' : '!') : selected ? '◆' : '◇'}</kbd><span><strong>{hero.name}</strong>
                 <small>{stage.nonCombatTrial ? (lang === 'fr' ? 'ACTIF' : 'ACTIVE') : dead ? 'KO' : `${Math.max(0, Math.round(hero.currentHp))}/${maximum} HP`}
                   {hero.battleItemShield > 0 ? ` +${hero.battleItemShield} PROT` : ''}</small>
+                {!dead && hero.combatEventBuffs?.resonance_rhythm > 0 &&
+                  <span className="combat-rhythm" data-accent={isEventAccent(hero)}
+                    title={lang === 'fr' ? 'Rythme de la Trame' : 'Thread rhythm'}>
+                    {isEventAccent(hero) ? (lang === 'fr' ? '♫ ×1,5' : '♫ ×1.5') : '♫ ×1'}
+                    <b>{Math.ceil(hero.combatEventBuffs.resonance_rhythm / 60)} s</b>
+                  </span>}
+                {!dead && hero.combatEventBuffs?.iris_invuln > 0 &&
+                  <span className="combat-ward">{lang === 'fr' ? 'Abri' : 'Ward'}
+                    <b>{Math.ceil(hero.combatEventBuffs.iris_invuln / 60)} s</b>
+                  </span>}
                 {stage.mode === 'RPG' && !dead && <span className="rpg-turn-meter">
                   {underThreat ? (rpgEnemyIntent.cover?.active ? (lang === 'fr' ? 'Garde' : 'Guard') : (lang === 'fr' ? 'Cible' : 'Target'))
                     : hero.atb >= 100 && !hero.actionPending ? (lang === 'fr' ? 'Prêt' : 'Ready') : 'ATB'}

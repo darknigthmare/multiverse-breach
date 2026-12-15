@@ -86,10 +86,11 @@ test('a gate requires a forward physical crossing on its segment and closes afte
   assert.deepEqual(routeLabels(cue, 'en').map(l => l.text), ['GRIP ✓', 'JUMP']);
 });
 
-test('all four opening lines are playable on every original route and both languages match the real fork', () => {
-  const originals = Object.values(RACE_TRACKS).filter(t => t.rallyProfile);
-  assert.equal(originals.length, 20);
-  for (const track of originals) {
+test('all four opening lines are playable on authored rally profiles and both languages match the real fork', () => {
+  const authored = Object.values(RACE_TRACKS).filter(t => t.rallyProfile);
+  assert.equal(authored.filter(t => t.fidelityStatus === 'original-unverified').length, 24);
+  assert.ok(authored.length >= 76);
+  for (const track of authored) {
     const times = [];
     for (const a of [-1, 1]) for (const b of [-1, 1]) {
       const engine = race(track.id);
@@ -151,5 +152,92 @@ test('Infernum charges speed once at the toll and a missed gate can be recovered
   assert.equal(result.rally.missed, 1);
   assert.equal(result.rally.count, 4);
   assert.ok(!result.rewards && !result.trial);
+  e.dispose();
+});
+
+test('echo repeats the move and relay switches it, even when the ramps swap sides', () => {
+  for (const universe of ['Back to the Future', 'Final Fantasy VIII', 'Stargate Infinity']) {
+    const e = race(getKartUniverseTrackId(universe));
+    const echo = e.track.rallyRule === 'echo';
+    assert.match(rallyBriefing(e.track, 'en'), echo ? /Echo/ : /Relay/);
+    assert.match(rallyBriefing(e.track, 'fr'), echo ? /Écho/ : /Relais/);
+    let firstJump;
+    const result = drive(e, (lap, cue) => {
+      const { index, lanes } = cue.fork;
+      if (!index) {
+        firstJump = lap % 2 === 0;
+        assert.equal(cue.bonusLane, null);
+        return lanes.find(p => p.jump === firstJump).side;
+      }
+      const target = lanes.find(p => p.jump === (echo ? firstJump : !firstJump));
+      assert.equal(cue.bonusLane, target.id);
+      const labels = routeLabels(cue, 'fr');
+      assert.equal(labels.filter(l => l.text.includes('+')).length, 1);
+      assert.match(labels[target.side === -1 ? 0 : 1].text, /\+/);
+      return target.side;
+    });
+    assert.equal(result.rally.count, 4);
+    assert.equal(e.rally.links, 3);
+    assert.equal(e.rally.bonusLane, null);
+    e.reset();
+    assert.equal(e.rally.links, 0);
+    e.dispose();
+  }
+});
+
+test('recovery, a neutral pass and taking the other lane cannot earn a relay turbo', () => {
+  const e = race(getKartUniverseTrackId('Final Fantasy VIII'));
+  let reset = false;
+  const result = drive(e, (lap, cue) => {
+    const { index, lanes } = cue.fork;
+    if (!index) return lap === 1 ? 0 : lanes.find(p => p.jump).side;
+    if (lap === 0 && !reset) {
+      assert.ok(cue.bonusLane != null);
+      assert.equal(e.recoverPlayer(), true);
+      reset = true;
+      assert.equal(e.rally.bonusLane, null);
+    } else if (lap === 1) assert.equal(cue.bonusLane, null);
+    return lanes.find(p => p.jump).side;
+  });
+  assert.ok(reset);
+  assert.ok(result.rally.missed >= 1);
+  assert.equal(e.rally.links, 0);
+  e.dispose();
+});
+
+test('fork signs stay outside the road and inherited surfaces match the environment', () => {
+  const domains = new Set();
+  for (const track of Object.values(RACE_TRACKS)) {
+    const e = race(track.id);
+    for (const fork of e.rally.forks) {
+      assert.ok(RALLY_TERRAIN[fork.surface]);
+      for (const lane of fork.lanes) {
+        const shapes = fork.signs.filter(sign => sign.color === lane.color);
+        assert.ok(shapes.length >= 4);
+        for (const shape of shapes) for (const p of shape.points) {
+          assert.ok(p.across * lane.side > 0.5);
+          assert.ok(Math.abs(p.along) < fork.span);
+        }
+      }
+    }
+    if (track.environment && !track.rallyProfile) {
+      const { theme } = track.environment;
+      domains.add(theme);
+      assert.equal(e.rally.forks.some(f => f.surface === 'ice'), theme === 'snow', track.universe);
+    }
+    e.dispose();
+  }
+  assert.ok(domains.size >= 10);
+});
+
+test('the 2D gate post follows the road while its sign keeps the mesh aspect ratio', () => {
+  const e = race(getKartUniverseTrackId('Back to the Future'));
+  const panel = e.rally.forks[0].signs[1];
+  for (const gap of [68, 130, 250]) {
+    const [a, b, c] = panel.points.map(p => e.projectRallyRoad(gap, p.across, p.h, panel.center));
+    const anchor = e.projectRallyRoad(gap, panel.center);
+    assert.ok(Math.abs((a.x + b.x) / 2 - anchor.x) < 1e-6);
+    assert.ok(Math.abs((b.x - a.x) / (b.y - c.y) - 0.19 * e.track.roadWidth / 21) < 1e-6);
+  }
   e.dispose();
 });

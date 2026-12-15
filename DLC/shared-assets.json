@@ -4,9 +4,9 @@
   "sharedDependencyCoverage": "Explicit static references, common UI literals and directory affiliations only; dynamic UI and common engine dependencies are not exhaustively inferred.",
   "distribution": {
     "dlcManifests": 505,
-    "trackedPublicPaths": 21151,
+    "trackedPublicPaths": 21161,
     "assignedToDlc": 13239,
-    "unclaimedByDlc": 7912,
+    "unclaimedByDlc": 7922,
     "unclaimedReasons": {
       "base-game": 684,
       "global-final-boss-directory-not-the-matrix-dlc": 1,
@@ -14,7 +14,7 @@
       "historical-directory-without-current-universe-alias": 42,
       "multiple-universe-references": 15,
       "original-campaign": 3130,
-      "shared-or-unclassified": 4030,
+      "shared-or-unclassified": 4040,
       "unregistered-runtime-key": 1
     }
   },
@@ -186,6 +186,7 @@
       "sourcePath": "public/backgrounds/lore-stages/nexus-de-convergence/rpg.webp",
       "reason": "base-game",
       "basis": [
+        "src/components/AnchorCustomizationPanel.jsx#common-ui",
         "src/components/IntroSequence.jsx#common-ui",
         "exact-universe-directory:nexus-de-convergence"
       ],
@@ -62545,6 +62546,56 @@
     {
       "publicPath": "/visuals/nexus/bastion-convergence.webp",
       "sourcePath": "public/visuals/nexus/bastion-convergence.webp",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/anchor.svg",
+      "sourcePath": "public/visuals/nexus/field/anchor.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/elyra.svg",
+      "sourcePath": "public/visuals/nexus/field/elyra.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/loom.svg",
+      "sourcePath": "public/visuals/nexus/field/loom.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/marrow.svg",
+      "sourcePath": "public/visuals/nexus/field/marrow.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/nadir.svg",
+      "sourcePath": "public/visuals/nexus/field/nadir.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/nova.svg",
+      "sourcePath": "public/visuals/nexus/field/nova.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/oryn.svg",
+      "sourcePath": "public/visuals/nexus/field/oryn.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/quillon.svg",
+      "sourcePath": "public/visuals/nexus/field/quillon.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/sable.svg",
+      "sourcePath": "public/visuals/nexus/field/sable.svg",
+      "reason": "shared-or-unclassified"
+    },
+    {
+      "publicPath": "/visuals/nexus/field/tessera.svg",
+      "sourcePath": "public/visuals/nexus/field/tessera.svg",
       "reason": "shared-or-unclassified"
     },
     {

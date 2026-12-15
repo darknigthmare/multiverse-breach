@@ -49,7 +49,7 @@ import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, getEx
 import { EXTINCTION_CONTACT_PERIOD, getExtinctionRole, getExtinctionRoleReadout, getExtinctionMissionMeter, describeExtinctionRole, getExtinctionContactCue, extinctionContactPressure, absorbExtinctionContact, tickExtinctionRole, activateExtinctionRole, drawExtinctionContactRing } from '../game/extinctionRoles.js';
 import { ExtinctionRoleButton, ExtinctionMissionMeter, ExtinctionContactReadout, ExtinctionMarkButton } from './ExtinctionRoleHud.jsx';
 import ExtinctionArenaPlan from './ExtinctionArenaPlan.jsx';
-import { createExtinctionResonance, getExtinctionCircle, tickExtinctionTerrain } from '../game/extinctionResonance.js';
+import { createExtinctionResonance, getExtinctionCircle, getExtinctionLinkHint, tickExtinctionTerrain } from '../game/extinctionResonance.js';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
 import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, getExtinctionHuntLock, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
@@ -133,6 +133,7 @@ import CatalogPagination from './CatalogPagination';
 import HubCodexRecords from './HubCodexRecords.jsx';
 import { HubLogisticsHero, HubEquipmentSlot, HubLogisticsItem, HubRelicFusionCard, HubLogisticsEmpty, HubShopCard } from './HubLogisticsWorkspace.jsx';
 import { catalogSearchText, paginateCatalog, updateCatalogView } from '../game/catalogPagination';
+import { getNarrativePage, getPersonalStoryTimeline } from '../game/narrativeArcIndex.js';
 import { calculateSquadReadiness, proposeRelicAssignment, proposeSquad } from '../game/squadPreparation';
 import SquadProposalPanel from './SquadProposalPanel';
 import AnchorCustomizationPanel from './AnchorCustomizationPanel';
@@ -1005,6 +1006,7 @@ const getLinkedStagesForArc = (arc, allStages = [], allHeroes = []) => {
 };
 
 const buildArcTimeline = (arc, linkedStages = [], completedStages = [], lang = 'fr') => {
+  if (arc?.personalObjective) return getPersonalStoryTimeline(arc, linkedStages, completedStages, lang);
   const missions = Array.isArray(arc?.missions) && arc.missions.length ? arc.missions : [];
   const bossStage = linkedStages.find(stage => stage.id === arc?.stageId) || linkedStages[linkedStages.length - 1];
   const bossName = arc?.bossName || bossStage?.bossName;
@@ -1091,13 +1093,10 @@ function NarrativeArcGroupBrowser({
   groupQuery = '',
   onGroupQueryChange
 }) {
-  const normalizedGroupQuery = groupQuery.trim().toLowerCase();
-  const filteredGroups = normalizedGroupQuery
-    ? groups.filter(group => [group.label, group.desc, group.kicker, group.primaryUniverse]
-      .filter(Boolean)
-      .some(value => String(value).toLowerCase().includes(normalizedGroupQuery)))
-    : groups;
-  const visibleGroups = filteredGroups.slice(0, 120);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(24);
+  const results = getNarrativePage(groups, { page, pageSize, query: groupQuery });
+  const visibleGroups = results.items;
   const selectedGroup = groups.find(group => group.id === selectedGroupId) || null;
   const getPrimaryArcStage = (arc) => (
     stages.find(stage => stage.universeArc?.id === arc?.id || stage.characterArc?.id === arc?.id || stage.trioArc?.id === arc?.id)
@@ -1114,25 +1113,22 @@ function NarrativeArcGroupBrowser({
             </div>
             <h4>{lang === 'fr' ? 'Choisir une vue narrative' : 'Choose a narrative view'}</h4>
           </div>
-          <span>{filteredGroups.length}/{groups.length} {lang === 'fr' ? 'cartes' : 'cards'}</span>
+          <span>{results.total}/{groups.length} {lang === 'fr' ? 'cartes' : 'cards'}</span>
         </div>
-        <div className="arc-browser-tools">
-          <input
-            value={groupQuery}
-            onChange={(event) => onGroupQueryChange(event.target.value)}
-            placeholder={lang === 'fr' ? 'Filtrer par univers, heros ou trio...' : 'Filter by universe, hero, or trio...'}
-            aria-label={lang === 'fr' ? 'Filtrer les cartes narratives' : 'Filter narrative cards'}
-          />
-          {filteredGroups.length > visibleGroups.length && (
-            <span>
-              {lang === 'fr'
-                ? `${visibleGroups.length} cartes affichees - affine le filtre pour trouver une signature precise.`
-                : `${visibleGroups.length} cards shown - refine the filter to find a precise signature.`}
-            </span>
-          )}
-        </div>
+        <CatalogPagination catalogId="narrative-groups" lang={lang} page={results} query={groupQuery}
+          title={lang === 'fr' ? 'Héros, univers, titre ou mode' : 'Hero, universe, title or mode'}
+          onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }}
+          onQueryChange={query => { onGroupQueryChange(query); setPage(1); }} />
         <div className="arc-group-grid">
-          {visibleGroups.length === 0 && (
+          {!results.total && groups.length > 0 && (
+            <div className="arc-empty-state">
+              <strong>{lang === 'fr' ? 'Aucun récit ne correspond à ta recherche.' : 'No stories match your search.'}</strong>
+              <button className="btn-retro" type="button" onClick={() => { onGroupQueryChange(''); setPage(1); }}>
+                {lang === 'fr' ? 'Effacer la recherche' : 'Clear search'}
+              </button>
+            </div>
+          )}
+          {groups.length === 0 && (
             <div
               className="arc-empty-state"
               style={{
@@ -1407,16 +1403,14 @@ function NarrativeArcDetailPage({ lang, arc, stages, completedStages, introDone,
             <p>{getLocalizedText(arc.intro, lang)}</p>
             <div className={`arc-intro-status ${introDone ? 'is-complete' : ''}`}>
               <span>{introDone
-                ? (lang === 'fr' ? 'Transmission lue, premiere coordonnee ouverte.' : 'Transmission read, first coordinate open.')
-                : (lang === 'fr' ? 'Transmission requise avant la premiere mission.' : 'Transmission required before the first mission.')}</span>
+                ? (lang === 'fr' ? 'Transmission lue, première coordonnée ouverte.' : 'Transmission read, first coordinate open.')
+                : (lang === 'fr' ? 'Transmission requise avant la première mission.' : 'Transmission required before the first mission.')}</span>
               <button
                 type="button"
                 className="btn-retro"
-                onClick={onCompleteIntro}
-                disabled={introDone}
-                title={lang === 'fr' ? 'Valide l introduction et ouvre la premiere mission.' : 'Confirm the introduction and open the first mission.'}
+                onClick={() => { if (!introDone) onCompleteIntro(); setActiveSection('missions'); }}
               >
-                {introDone ? (lang === 'fr' ? 'INTRO STABILISEE' : 'INTRO STABILIZED') : (lang === 'fr' ? 'LIRE L INTRO' : 'READ INTRO')}
+                {introDone ? (lang === 'fr' ? 'VOIR LES MISSIONS' : 'VIEW MISSIONS') : (lang === 'fr' ? 'VALIDER ET CONTINUER' : 'CONFIRM AND CONTINUE')}
               </button>
             </div>
           </div>
@@ -3920,7 +3914,7 @@ function ExtinctionRoyale({
 
   const weaponProfile = useMemo(() => {
     const primary = fighterProfile.signature?.actions.simple;
-    return { name: getLocalizedText(primary?.name, lang) || (lang === 'fr' ? 'Kit de signature' : 'Signature kit'),
+    return { name: getLocalizedText(primary?.fieldName || primary?.name, lang) || (lang === 'fr' ? 'Kit de signature' : 'Signature kit'),
       color: primary?.color || selectedHero?.weaponColor || selectedHero?.primaryColor || '#39c5bb',
       fireRate: 1, spread: 0.12, resource: fighterProfile.resource.kind };
   }, [fighterProfile, lang, selectedHero]);
@@ -4393,6 +4387,7 @@ function ExtinctionRoyale({
         state.dash = Math.max(0, state.dash - 1);
         state.scan = Math.max(0, state.scan - 1);
         state.turret = Math.max(0, state.turret - 1);
+        const armed = state.linkArmed, beforeTerrain = state.arena;
         const terrain = tickExtinctionTerrain(state);
         tickExtinctionRole(state);
         state.hitMarkerTimer = Math.max(0, (state.hitMarkerTimer || 0) - 1);
@@ -4553,6 +4548,7 @@ function ExtinctionRoyale({
         const circleChanged = circle !== (state.circle || null);
         if (circleChanged) state.circle = circle;
         if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged || circleChanged
+          || armed !== state.linkArmed || beforeTerrain !== state.arena
           || state.roleReadyAt === state.t || state.t % EXTINCTION_CONTACT_PERIOD === 0) {
           setRunSnapshot(buildRunSnapshot(state));
         }
@@ -5210,7 +5206,7 @@ function ExtinctionRoyale({
           <ExtinctionFighterBriefing profile={fighterProfile} lang={lang} />
           {signatureProfile && <section className="extinction-signature-brief" aria-label={lang === 'fr' ? 'Actions personnelles disponibles' : 'Available personal actions'}>
             <strong>{lang === 'fr' ? 'PROTOCOLES DE SIGNATURE' : 'SIGNATURE PROTOCOLS'}</strong>
-            {Object.entries(signatureProfile.actions).map(([slot, action]) => <span key={slot}>{slot === 'simple' ? (lang === 'fr' ? 'TIR / FRAPPE' : 'FIRE / STRIKE') : {secondary: 'F', defense: 'C', special: 'X'}[slot]} · {getLocalizedText(action.name, lang)}</span>)}
+            {Object.entries(signatureProfile.actions).map(([slot, action]) => <span key={slot}>{slot === 'simple' ? (lang === 'fr' ? 'TIR / FRAPPE' : 'FIRE / STRIKE') : {secondary: 'F', defense: 'C', special: 'X'}[slot]} · {getLocalizedText(action.fieldName || action.name, lang)}</span>)}
             {getExtinctionProtocolBrief(signatureProfile.actions.secondary, lang) && <p>{getExtinctionProtocolBrief(signatureProfile.actions.secondary, lang)}</p>}
             <small>{lang === 'fr' ? 'Les secondaires, défenses et ultimes restent disponibles avec une arme ramassée. Maj active le soutien de rôle A.R.C.A.' : 'Secondary, defense and ultimate actions remain available with a pickup weapon. Shift activates A.R.C.A. role support.'}</small>
           </section>}
@@ -5225,6 +5221,9 @@ function ExtinctionRoyale({
           <div className="extinction-objective-strip" data-fps-objective={runMode}>
             <button type="button" className="extinction-intel-button" onClick={() => setIntelOpen(true)} aria-haspopup="dialog" disabled={sessionPaused || runEnded}>{lang === 'fr' ? 'DIRECTIVE · COMMANDES' : 'DIRECTIVE · CONTROLS'}</button>
             <span>{runSnapshot.objectiveText}
+              {runActive && arena.link && <b data-fps-link style={{ color: arena.accent }}>
+                {' · '}{getExtinctionLinkHint(stateRef.current, lang)}
+              </b>}
               {runActive && runSnapshot.circle && <b data-fps-circle={runSnapshot.circle.effect} style={{ color: arena.accent }}>
                 {' · '}{runSnapshot.circle.call && runSnapshot.circle.call[lang] + ' · '}{runSnapshot.circle.label[lang]}
               </b>}
@@ -5341,7 +5340,7 @@ function ExtinctionRoyale({
                     const cooldown = Math.ceil((runSnapshot.signatureCooldowns?.[slot] || 0) / 60);
                     const returnReady = action.kind === 'return_probe' && runSnapshot.signatureReturnTicks > 0;
                     const supportSeconds = Math.ceil((action.kind === 'reflection' ? runSnapshot.signatureReflectionTicks : 0) / 60);
-                    const label = getLocalizedText(action.name, lang);
+                    const label = getLocalizedText(action.fieldName || action.name, lang);
                     return <button key={slot} type="button" className="btn-retro" data-protocol={slot}
                       aria-label={`${returnReady ? (lang === 'fr' ? 'Rappel' : 'Recall') : (lang === 'fr' ? fr : en)}: ${label}`} title={label}
                       disabled={sessionPaused || intelOpen || (!returnReady && cooldown > 0) || (slot === 'special' && (runSnapshot.signatureCharge || 0) < 100)}
@@ -9597,7 +9596,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     if (narrativeArcScreenType === 'personal') {
       activeNarrativeArcs.forEach(arc => {
         const hero = BASE_HEROES_DB.find(item => item.id === arc.heroId);
-        const label = hero?.name || getLocalizedText(arc.title, lang, arc.id);
+        const label = arc.personalObjective ? getLocalizedText(arc.title, lang, hero?.name)
+          : hero?.name || getLocalizedText(arc.title, lang, arc.id);
         const universe = hero?.universe || getArcUniverses(arc, BASE_HEROES_DB)[0];
         addToGroup(`hero-${arc.heroId || arc.id}`, {
           id: `hero-${arc.heroId || arc.id}`,

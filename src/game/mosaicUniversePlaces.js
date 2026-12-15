@@ -13,9 +13,32 @@ import * as dlcSpiderTheVideoGame from '../../DLC/SpiderTheVideoGame/data/mosaic
 import * as dlcTheSimpsons from '../../DLC/TheSimpsons/data/mosaicUniversePlaces.js';
 import * as dlcFuturama from '../../DLC/Futurama/data/mosaicUniversePlaces.js';
 
-/** City source places, with localized ambience; geometry and service IDs unchanged. */
+import * as dlcAlien from '../../DLC/Alien/data/mosaicUniversePlaces.js';
+import * as dlcTheMatrix from '../../DLC/TheMatrix/data/mosaicUniversePlaces.js';
+import * as dlcPortal from '../../DLC/Portal/data/mosaicUniversePlaces.js';
+import * as dlcMassEffect from '../../DLC/MassEffect/data/mosaicUniversePlaces.js';
+import * as dlcAliens from '../../DLC/Aliens/data/mosaicUniversePlaces.js';
+import * as dlcStargateAtlantis from '../../DLC/StargateAtlantis/data/mosaicUniversePlaces.js';
+import * as dlcStargateUniverse from '../../DLC/StargateUniverse/data/mosaicUniversePlaces.js';
+import * as dlcStargateInfinity from '../../DLC/StargateInfinity/data/mosaicUniversePlaces.js';
+import * as dlcFinalFantasyVIII from '../../DLC/FinalFantasyVIII/data/mosaicUniversePlaces.js';
+import * as dlcFinalFantasyXIII from '../../DLC/FinalFantasyXIII/data/mosaicUniversePlaces.js';
+import * as dlcFinalFantasyXV from '../../DLC/FinalFantasyXV/data/mosaicUniversePlaces.js';
+
+/** Each installed district owns its translated ambience and atlas coordinates. */
 export const UNIVERSE_HUB_PLACES = {
   ...ORIGINAL_CITY_PLACES,
+  "Alien": dlcAlien.createUniverseHubPlaces(),
+  "The Matrix": dlcTheMatrix.createUniverseHubPlaces(),
+  "Portal": dlcPortal.createUniverseHubPlaces(),
+  "Mass Effect": dlcMassEffect.createUniverseHubPlaces(),
+  "Aliens": dlcAliens.createUniverseHubPlaces(),
+  "Stargate Atlantis": dlcStargateAtlantis.createUniverseHubPlaces(),
+  "Stargate Universe": dlcStargateUniverse.createUniverseHubPlaces(),
+  "Stargate Infinity": dlcStargateInfinity.createUniverseHubPlaces(),
+  "Final Fantasy VIII": dlcFinalFantasyVIII.createUniverseHubPlaces(),
+  "Final Fantasy XIII": dlcFinalFantasyXIII.createUniverseHubPlaces(),
+  "Final Fantasy XV": dlcFinalFantasyXV.createUniverseHubPlaces(),
   'Nexus de Convergence': {
     fr: 'Parvis des Trames', en: 'Thread Plaza', type: 'gate',
     lookout: ['Balcon de la Route X', 'Route X balcony'],
@@ -37,30 +60,16 @@ export const UNIVERSE_HUB_PLACES = {
   Futurama: dlcFuturama.createUniverseHubPlaces()
 };
 
-const MOODS_EN = {
-  "Resident Evil": "contaminated streets, R.P.D. barricades, looted pharmacies",
-  "Halo": "armored hangars, Forerunner beacons, dropship silhouettes",
-  "Half-Life": "sealed laboratories, HEV conduits, orange resonances",
-  "Stargate": "metal ramp, active chevrons, A.R.C.A. consoles",
-  "Silent Hill": "wet asphalt, distant sirens, dark signs",
-  "Doom": "red steel, heated runes, containment airlocks",
-  "Metal Gear": "tactical snow, military crates, jammed radars",
-  "Final Fantasy VII": "green reactors, suspended rails, industrial smoke",
-  "Tomb Raider": "ancient stone, low torches, sealed traps",
-  "Spider: The Video Game": "giant circuits, glassware, microprocessors and mechanical insects",
-  "The Simpsons": "colorful houses, distant power plant, absurd signs",
-  "Futurama": "transport tubes, neon lights, orbital deliveries"
+const localizedPlace = (key, lang) => {
+  const place = UNIVERSE_HUB_PLACES[key];
+  return { ...place, mood: lang === 'en' ? place.englishMood || place.mood : place.mood };
 };
-const localizedPlace = (key, lang) => ({ ...UNIVERSE_HUB_PLACES[key],
-  mood: lang === 'en' ? (UNIVERSE_HUB_PLACES[key].englishMood || MOODS_EN[key] || UNIVERSE_HUB_PLACES[key].mood) : UNIVERSE_HUB_PLACES[key].mood });
 
 export const getUniverseHubPlace = (universe, lang = 'fr') => {
   const direct = Object.hasOwn(UNIVERSE_HUB_PLACES, universe) ? localizedPlace(universe, lang) : null;
   if (direct) return { ...direct, name: direct[lang] || direct.fr || direct.en };
   const lower = String(universe || '').toLowerCase();
-  if (lower.includes('stargate')) return { ...localizedPlace('Stargate', lang), name: lang === 'fr' ? `Salle de Porte ${universe}` : `${universe} Gate Room` };
-  if (lower.includes('final fantasy')) return { ...localizedPlace('Final Fantasy VII', lang), name: lang === 'fr' ? `District Cristal ${universe}` : `${universe} Crystal District` };
-  if (lower.includes('resident')) return { ...localizedPlace('Resident Evil', lang), name: 'Raccoon City' };
+  if (lower.includes('resident') && Object.hasOwn(UNIVERSE_HUB_PLACES, 'Resident Evil')) return { ...localizedPlace('Resident Evil', lang), name: 'Raccoon City' };
   return {
     name: lang === 'fr' ? `Quartier ${universe || 'Nexus'}` : `${universe || 'Nexus'} District`,
     mood: lang === 'fr' ? 'decor reconstruit par la Trame, balises A.R.C.A. et fragments locaux' : 'Thread-built scenery, A.R.C.A. beacons, and local fragments',

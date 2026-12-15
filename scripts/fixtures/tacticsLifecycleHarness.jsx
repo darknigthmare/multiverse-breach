@@ -4,6 +4,8 @@ import React, { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import GameCanvas from '../../src/components/GameCanvas.jsx';
 import { EngineTactics } from '../../src/game/engineTactics.js';
+import { getExpandedStages } from '../../src/game/expandedUniverses.js';
+import { HEROES_DB } from '../../src/game/heroes.js';
 import { getOcCampaignMission } from '../../src/game/ocCampaign.js';
 import '../../src/index.css';
 import './combatHarness.css';
@@ -15,7 +17,11 @@ EngineTactics.prototype.update = function (...args) {
   audit.engine = this; audit.updates++;
   return original.apply(this, args);
 };
-const team = ['player_anchor', 'arca_mirelle', 'arca_bastion'];
+// Exercise the real authored battlefields with the first three native heroes.
+const sectorId = Number(new URLSearchParams(location.search).get('sector'));
+const sector = sectorId && getExpandedStages().find(entry => entry.id === sectorId && entry.mode === 'Tactics');
+const team = sector ? HEROES_DB.filter(hero => hero.universe === sector.universe && !hero.nonCombat)
+  .slice(0, 3).map(hero => hero.id) : ['player_anchor', 'arca_mirelle', 'arca_bastion'];
 const enemy = { name: 'QA target', id: 'qa-target', hp: 500, atk: 5, def: 0, spd: 1, color: '#888888', universe: 'Nexus de Convergence' };
 const stage = { id: 'qa-tactics-lifecycle', name: 'Tactics synthetic fixture', universe: 'Nexus de Convergence', mode: 'Tactics',
   disableItems: true, disableHazards: true,
@@ -65,12 +71,12 @@ export function Harness() {
   const [mounted, setMounted] = useState(true);
   const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fr';
   return <>
-    <header className="combat-qa-toolbar" style={{ padding: 12 }}>
+    {!sector && <header className="combat-qa-toolbar" style={{ padding: 12 }}>
       <span>QA: synthetic Tactics setup, production controls and renderer. </span>
       <button id="qa-pause" type="button" onClick={() => setPaused(value => !value)}>QA pause</button>
       <button id="qa-unmount" type="button" onClick={() => setMounted(false)}>QA unmount</button>
-    </header>
-    {mounted && <GameCanvas lang={lang} playerProfile={{ name: 'QA Anchor' }} activeTeam={team} stage={stage}
+    </header>}
+    {mounted && <GameCanvas lang={lang} playerProfile={{ name: 'QA Anchor' }} activeTeam={team} stage={sector || stage}
       heroLevels={{}} equippedGear={{}} equippedEventItems={{}} heroTalents={{}} heroSkins={{}} completedStages={[]}
       sessionPaused={paused} onBattleEnd={(...result) => audit.results.push(result)} onSessionComplete={(...result) => audit.results.push(result)} />}
   </>;

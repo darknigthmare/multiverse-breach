@@ -59,11 +59,11 @@ export const reviews = {
   'The Lord of the Rings':
     'Vérifier que « Rings » ne suffit plus à imposer une fosse centrale. Comparer le terrain au lieu de la mission.',
   'Final Fantasy VIII':
-    'La règle de famille reprend le lieu de VII. Contrôler le nom et la silhouette du quartier avec le lieu déjà indiqué sur le circuit de VIII.',
+    'Comparer les panneaux du hall de Balamb Garden au balcon des élèves puis retrouver le lieu sur le circuit de Balamb.',
   'Final Fantasy XIII':
-    'Confronter le quartier hérité de VII au lieu du circuit de XIII et à son itinéraire propre avant de décliner la signalétique.',
+    'Suivre les voies de la Purge depuis le viaduc de Cocoon et vérifier la continuité avec le départ de Hanging Edge.',
   'Final Fantasy XV':
-    'Séparer le lieu de VII du quartier de XV. Partir du trajet du circuit de XV pour choisir le repère de départ et la destination du groupe.',
+    'Retrouver le parvis de la Citadelle d’Insomnia depuis le balcon de Lucis et comparer les repères avec la route du groupe.',
   'Dungeon Meshi':
     'Comparer les PV et le bonus des alliés avant et après le Festin de monstre dans les trois modes. Vérifier le lien entre cuisine, groupe et ressources.',
   Prometheus:

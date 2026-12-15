@@ -1,3 +1,4 @@
+import { adaptedEventRule } from '../../src/game/resonanceAdaptations.js';
 import { getResonanceEvent } from '../../src/game/resonanceEventRules.js';
 import { combatEventPreview } from '../../src/game/combatEventPreview.js';
 import assert from 'node:assert/strict';
@@ -111,7 +112,7 @@ export async function auditCollection(vite) {
     const rule = getResonanceEvent(event?.effect);
     let eventDispatch = 'missing';
     if (event && (direct || rule)) {
-      eventDispatch = rule?.family ? 'shared' : signatureHeroes ? 'both' : 'explicit';
+      eventDispatch = signatureHeroes ? 'both' : 'explicit';
     } else if (signatureHeroes) {
       eventDispatch = 'signature';
     }
@@ -126,7 +127,7 @@ export async function auditCollection(vite) {
       gearInPacks: gear.filter((g) => gearIds.has(g.id)).length,
       eventItem: Number(!!event),
       eventDispatch,
-      eventFamily: rule?.family || '',
+      eventAdaptation: Boolean(adaptedEventRule(event?.effect)),
       eventMechanics: combatEventPreview(event, null, 'fr'),
       signatureHeroes,
       signatureNames: signatureActors.map((h) => h.name).join(' · '),

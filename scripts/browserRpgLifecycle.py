@@ -203,6 +203,41 @@ def main():
                 ctx.close()
                 (output/'results.json').write_text(json.dumps(results, indent=2))
             print(('PASS ' if results[-1]['passed'] else 'FAIL ') + name, flush=True)
+        for width, lang in [(390, 'fr'), (1280, 'en')]:
+            name = f'rhythm-{width}-{lang}'
+            ctx = browser.new_context(viewport={'width': width, 'height': 844}, has_touch=width == 390, reduced_motion='reduce')
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda err: errors.append(str(err)))
+            page.route('**/*', lambda route: route.continue_() if urlparse(route.request.url).hostname in ('localhost', '127.0.0.1', '::1') else route.abort())
+            try:
+                page.goto(base + '/scripts/fixtures/rpg-lifecycle.html?events=rhythm&mission=alien_pale_lattice&lang=' + lang)
+                page.wait_for_function('window.__rpgAudit?.engine?.heroes.length === 3')
+                page.evaluate("window.__rpgAudit.engine.selectHero('seyra_tal')")
+                drawer = open_arsenal(page)
+                button = drawer.locator('[data-signature-invocation="evt_bit_trip_perfect_chain"]')
+                expect(button).to_contain_text('8 s')
+                if width == 390:
+                    button.tap()
+                else:
+                    button.click()
+                drawer.locator('[data-drawer-close]').click()
+                expect(page.locator('.combat-squad-strip .combat-rhythm')).to_have_count(3)
+                for accent in ('true','false','true'):
+                    items = page.locator(f'.combat-rhythm[data-accent="{accent}"]')
+                    expect(items).to_have_count(3)
+                assert page.locator('.combat-rhythm').evaluate_all('(nodes) => nodes.every(n => n.scrollWidth <= n.clientWidth)')
+                page.screenshot(path=str(output / f'{name}.png'))
+                expect(page.locator('.combat-rhythm')).to_have_count(0, timeout=16000)
+                assert not errors, errors
+                results.append({'case': name, 'passed': True})
+            except Exception as error:
+                page.screenshot(path=str(output / f'FAIL-{name}.png'))
+                results.append({'case': name, 'passed': False, 'error': str(error), 'trace': traceback.format_exc(), 'page_errors': errors})
+            finally:
+                ctx.close()
+                (output/'results.json').write_text(json.dumps(results, indent=2))
+            print(('PASS ' if results[-1]['passed'] else 'FAIL ') + name, flush=True)
         browser.close()
     assert all(result['passed'] for result in results), results
 

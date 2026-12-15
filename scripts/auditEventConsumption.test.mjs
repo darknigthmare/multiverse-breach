@@ -6,7 +6,7 @@ import { createServer } from './fixtures/ssrTestServer.mjs';
 import { advanceEventContacts } from '../src/game/resonanceEvents.js';
 import { combatEventPreview } from '../src/game/combatEventPreview.js';
 import { getResonanceEvent, isFullGaugeEvent } from '../src/game/resonanceEventRules.js';
-import { getCombatEventDamageMultiplier, tickCombatEventBuffs } from '../src/game/combatEventBuffs.js';
+import { getCombatEventDamageMultiplier, isEventAccent, tickCombatEventBuffs } from '../src/game/combatEventBuffs.js';
 import { resolveEquippedCombatEvent } from '../src/game/combatEventItem.js';
 
 let vite, types;
@@ -114,12 +114,17 @@ for (const mode of ['RPG', 'Tactics', 'Smash']) {
         }
         if (rule.heal) assert.ok(actor.currentHp > 50,universe);
         if (rule.shield) assert.equal(actor.battleItemShield,rule.shield,universe);
-        if (rule.rally) assert.equal(getCombatEventDamageMultiplier(actor),1.35,universe);
+        if (rule.rally || rule.rhythm)
+          assert.equal(getCombatEventDamageMultiplier(actor), (rule.rally ? 1.35 : 1) * (rule.rhythm ? 1.5 : 1), universe);
+        if (rule.ward) assert.equal(actor.combatEventBuffs.iris_invuln, rule.ward * 60, universe);
+        if (rule.strongest || rule.weakestFoe) assert.ok(rule.hit || rule.delayed || rule.weaken || rule.slow || rule.breach || rule.dispel, universe);
         if (rule.slow) assert.equal(enemy.combatEventBuffs.resonance_slow,360,universe);
         if (rule.weaken) assert.equal(getCombatEventDamageMultiplier(enemy),0.6,universe);
-        if (rule.pulses || rule.burn || rule.delayed) {
+        if (rule.pulses || rule.burn || rule.delayed || rule.recharge || rule.regen) {
           for (let t=0;t<180;t++) advanceEventContacts(engine);
           assert.equal(engine.eventContacts.length,0,universe);
+          if (rule.recharge) assert.equal(actor.specialCharge, 3 + (rule.charge || 0) + 3 * rule.recharge, universe);
+          if (rule.regen) assert.ok(actor.currentHp > 50, universe);
         }
         if (rule.hit || rule.delayed) assert.ok(enemy.currentHp < enemy.maxHp,universe);
         else assert.equal(enemy.currentHp,enemy.maxHp,universe);
@@ -216,3 +221,79 @@ test('the ordinary shield and bound signature previews respect the actual carrie
   assert.match(combatEventPreview(event,{id:'chell',name:'Chell',universe:'Portal'},'fr'),/Invocation.*Chell/);
   assert.match(combatEventPreview(event,{id:'not-bound',name:'Other',universe:'Portal'},'en'),/Shield 140/);
 });
+
+for (const mode of ['RPG', 'Tactics', 'Smash']) {
+  test(mode + ' relay pulses are on the simulation clock and do not follow a replacement', () => {
+    const e = make(mode);
+    const hero = e.heroes[0];
+    hero.currentHp = 25;
+    hero.specialCharge = 80;
+    e.triggerCombatEvent('rayman_lum_king', hero);
+    assert.equal(hero.currentHp, 100);
+    const tick = n => { for (let i=0; i<n; i++) advanceEventContacts(e); };
+    tick(59);
+    e.paused = true;
+    tick(90);
+    assert.deepEqual([hero.currentHp, hero.specialCharge], [100, 80]);
+    e.paused = false;
+    tick(1);
+    assert.deepEqual([hero.currentHp, hero.specialCharge], [125, 88]);
+    tick(60);
+    assert.deepEqual([hero.currentHp, hero.specialCharge], [150, 96]);
+    const replacement = { ...hero };
+    e.heroes = [replacement];
+    tick(60);
+    assert.deepEqual([replacement.currentHp, hero.currentHp, replacement.specialCharge], [150, 150, 96]);
+    assert.deepEqual(e.eventContacts, []);
+  });
+
+  test(mode + ' dispel removes active wards and rhythm before the hit and leaves penalties in place', () => {
+    const e = make(mode), enemy = e.enemies[0];
+    enemy.combatEventBuffs = { iris_invuln: 40, resonance_rhythm: 90, resonance_slow: 30 };
+    const hp = enemy.currentHp;
+    e.triggerCombatEvent('wotw_emp', e.heroes[0]);
+    assert.ok(enemy.currentHp < hp);
+    assert.deepEqual(enemy.combatEventBuffs, { resonance_slow: 30, resonance_weaken: 360 });
+  });
+
+  test(mode + ' four downbeats, exact ward expiry and normal damage afterwards', () => {
+    const e = make(mode), hero = e.heroes[0];
+    e.triggerCombatEvent('michael_jackson_breach', hero);
+    e.triggerCombatEvent('aku_aku_invincibility', hero);
+    let amplified = 0;
+    for (let frame = 0; frame < 480; frame++) {
+      const expected = frame % 120 < 60;
+      assert.equal(isEventAccent(hero), expected);
+      assert.equal(getCombatEventDamageMultiplier(hero), expected ? 1.5 : 1);
+      if (expected) amplified++;
+      if (frame === 179 || frame === 180) {
+        const hp = hero.currentHp;
+        if (mode === 'Smash') e.applyDamage(e.enemies[0], hero, 45, 2);
+        else e.applyDamage(e.enemies[0], hero, 45);
+        assert.equal(hero.currentHp < hp, frame === 180);
+      }
+      tickCombatEventBuffs(hero);
+    }
+    assert.equal(isEventAccent(hero), false);
+    assert.equal(getCombatEventDamageMultiplier(hero), 1);
+    assert.equal(amplified, 240);
+  });
+
+  test(mode + ' targeted bonus uses actual shield, lowest HP ratio or the carrier threshold', () => {
+    const e = make(mode), hero=e.heroes[0], main=e.enemies[0];
+    const second = { ...main, currentHp: 180, maxHp: 900, battleItemShield: 50 };
+    main.currentHp = 150;
+    main.maxHp = 300;
+    e.enemies.push(second);
+    const contacts = [];
+    e.applyDamage = (_source, target, amount) => contacts.push([target === second, amount, target.battleItemShield || 0]);
+    e.triggerCombatEvent('robocop_directive_four', hero);
+    e.triggerCombatEvent('robocop_directive_four', hero);
+    e.triggerCombatEvent('friday_13th_breach_event', hero);
+    hero.currentHp = 101;
+    e.triggerCombatEvent('rage_art', hero);
+    hero.currentHp = 100;
+    e.triggerCombatEvent('rage_art', hero);
+    assert.deepEqual(contacts, [[true,205,0],[true,160,0],[true,240,0],[true,90,0],[true,175,0]]);
+  });
+}

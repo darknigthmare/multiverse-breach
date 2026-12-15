@@ -572,3 +572,20 @@ html[data-game-motion='reduced'] .combat-immersive-surface .crt-overlay { displa
   [data-campaign-arena='true'] .combat-primary-actions > button { padding: 3px; }
   [data-campaign-arena='true'] .combat-mission-command { min-height: 36px; }
 }
+
+/* The number gives the same cue with high contrast or reduced motion. */
+.combat-squad-strip .combat-rhythm,
+.combat-squad-strip .combat-ward {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  min-height: 1.4em;
+  gap: .15em;
+  flex-wrap: wrap;
+  padding-inline: .2em;
+  font: 700 max(11px, .85em)/1.4 monospace;
+  color: #d3dae2;
+  background: #04101a;
+}
+.combat-squad-strip .combat-rhythm[data-accent='true'] { background: #ffc966; color: #18120a; }
+.combat-squad-strip .combat-ward { color: #abfaff; background: #062734; }

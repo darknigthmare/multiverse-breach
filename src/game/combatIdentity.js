@@ -1,3 +1,4 @@
+import { rosterRelayFor } from './combat/rosterRelayPartners.js';
 import { ROSTER_REINFORCEMENTS_WAVE17 } from './combat/rosterReinforcementsWave17.js';
 import { ROSTER_REINFORCEMENTS_WAVE15 } from './combat/rosterReinforcementsWave15.js';
 import { ROSTER_PARTNERS_WAVE16 } from './combat/rosterPartnersWave16.js';
@@ -292,7 +293,8 @@ export function resolveUniverseSummon(actor) {
     return attachCombatEntityAsset(canonicalSummon(actor, sourceSummon));
   const selectedPartner = ROSTER_REINFORCEMENTS_WAVE17[identity(actor)] || ROSTER_REINFORCEMENTS_WAVE16[identity(actor)] || ROSTER_PARTNERS_WAVE16[identity(actor)]
     || ROSTER_REINFORCEMENTS_WAVE15[identity(actor)] || ROSTER_REINFORCEMENTS_WAVE14[identity(actor)] || ROSTER_REINFORCEMENTS_WAVE13[identity(actor)] || ROSTER_REINFORCEMENTS_WAVE12[identity(actor)] || ROSTER_REINFORCEMENTS_WAVE11[identity(actor)] || ROSTER_REINFORCEMENTS_WAVE10[identity(actor)]
-    || resolveMassEffectSoldierPartner(actor);
+    || resolveMassEffectSoldierPartner(actor)
+    || rosterRelayFor(identity(actor), actor, heroSpriteIdentities.get(identity(actor)));
   if (selectedPartner?.universe === actor.universe) {
     const performer = heroSpriteIdentities.get(selectedPartner.performerHeroId);
     const slot = selectedPartner.slot;
@@ -313,7 +315,7 @@ export function resolveUniverseSummon(actor) {
         provenance: { ...effective.provenance, kind: 'same-universe-reinforcement',
           sourceAbilityName: action.name,
           canonicalEntity: false, entityAssetMissing: false, sourceRosterHeroId: performer.id,
-          partnerSelection: `wave${selectedPartner.sourceWave}-explicit-source-version`,
+          partnerSelection: selectedPartner.selectionId || `wave${selectedPartner.sourceWave}-explicit-source-version`,
           sourceRulesLimit: selectedPartner.adaptationNote || 'Real same-universe partner; one bounded effect, no invented entity or transferred biology.' }
       });
     }

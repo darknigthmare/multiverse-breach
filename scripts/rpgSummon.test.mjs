@@ -523,3 +523,37 @@ test('RPG reinforcement uses its existing partner identity and matches buffed da
     assert.ok(damage >= estimate.min && damage <= estimate.max, `${damage} is outside ${estimate.min}–${estimate.max}`);
   }
 });
+
+test('Cité relays use a named local performer and preserve its real slot and target side', async () => {
+  const { resolveCombatAbility } = await vite.ssrLoadModule('/src/game/combatIdentity.js?rpg-summon-tests');
+  const { ORIGINAL_CAMPAIGN_UNIVERSES } = await vite.ssrLoadModule('/src/game/originalUniverseWave.js');
+  const homeWorlds = new Set(['Nexus de Convergence', ...ORIGINAL_CAMPAIGN_UNIVERSES]);
+  const trios = new Map();
+  let local = 0, visiting = 0;
+  for (const actor of HEROES_DB.filter(h => !h.nonCombat)) {
+    const descriptor = resolveUniverseSummon(actor);
+    if (homeWorlds.has(actor.universe)) {
+      assert.ok(descriptor, actor.name);
+      if (descriptor.provenance.kind === 'same-universe-reinforcement')
+        assert.ok(descriptor.provenance.partnerSelection, actor.id);
+    }
+    if (descriptor?.provenance.partnerSelection !== 'city-roster-relay') continue;
+    const { performer, action, sourceAbility } = descriptor;
+    assert.notEqual(performer.id, actor.id);
+    assert.equal(performer.universe, actor.universe);
+    assert.ok(!performer.nonCombat);
+    const choice = resolveCombatAbility(performer, sourceAbility.slot);
+    assert.equal(action.name, choice.name);
+    assert.equal(action.targeting.effect, choice.effect, actor.id);
+    assert.equal(action.targeting.targetSide, choice.targetSide, actor.id);
+    assert.notEqual(resolveUniverseSummon({ ...actor, sourceUniverse: 'Other' })?.provenance.partnerSelection, 'city-roster-relay', actor.id);
+    if (!homeWorlds.has(actor.universe)) { visiting++; continue; }
+    local++;
+    if (!trios.has(actor.universe)) trios.set(actor.universe, new Set());
+    trios.get(actor.universe).add(performer.id);
+  }
+  assert.equal(local, 36);
+  assert.equal(trios.size, 12);
+  for (const trio of trios.values()) assert.equal(trio.size, 3);
+  assert.equal(visiting, 57);
+});

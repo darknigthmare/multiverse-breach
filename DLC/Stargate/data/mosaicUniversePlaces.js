@@ -1,6 +1,11 @@
-// Stargate — definitions consumed by src/game/mosaicUniversePlaces.js.
-// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.
-
+// Public reconstruction in the City. Coordinates retain the horizon,
+// residents and showcase discovery keys in both languages.
 export function createUniverseHubPlaces() {
-  return ({ fr: 'Salle de Porte SGC', en: 'SGC Gate Room', mood: 'rampe metallique, chevrons actifs, consoles A.R.C.A.', type: 'gate' });
+  return {
+    fr: "Salle de Porte SGC", en: "SGC gate room", type: 'gate',
+    lookout: ["Poste du calendrier", "Schedule desk"],
+    views: [1105, 335, 340, 705, 1410, 1035],
+    mood: "Les passerelles métalliques résonnent au retour des équipes de la Terre.",
+    englishMood: "Metal walkways echo as the teams return to Earth."
+  };
 }
