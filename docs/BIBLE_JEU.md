@@ -273,3 +273,17 @@ Le [bilan de continuité](audits/continuite-2026-12-15/README.md) actualise les 
 **Arsenal.** Chaque ultime des 20 mondes originaux demande une jauge ATB pleine en RPG. L’artefact équipé est utilisable une fois par combat. Les reliques de mission apparaissent dans une section distincte. Vérifie le porteur avant une invocation liée.
 
 **Cité et récits.** Depuis le Parvis des Trames, retrouve le registre de Mirelle au balcon de la Route X. Ouvre le Carnet du terminal pour relire les fins découvertes. Les 71 héros de base ont chacun un arc bilingue. Les 101 arcs de personnages non combattants des Trames optionnelles proposent des épreuves sans adversaire.
+
+## 26. Les relais de la campagne · 15 décembre 2026
+
+Le [bilan des relais](audits/relais-2026-12-15/README.md) mesure la révision `5b541dca7`. Ouvre l’[atlas des 525 mondes](audits/relais-2026-12-15/index.html), le [carnet de jeu](audits/relais-2026-12-15/carnet.html) ou le [garage des 18 nouveaux karts](audits/relais-2026-12-15/garage.html) pour examiner les parcours, les tenues et les véhicules.
+
+**Le Labyrinthe vivant.** À Aegea, rejoins les deux témoins et guide chacun jusqu’à une porte ouverte. Les sorties alternent par paires tous les trois tours alliés. Le compteur affiche les coordonnées actives. Si une porte va se fermer, amorce le trajet vers la sortie suivante. Les deux témoins doivent sortir en trente tours alliés.
+
+**Les relais de la cellule.** Chaque combattant de la campagne a désormais un renfort déterminé. La technique appartient au partenaire et conserve ses cibles. Dans l’arsenal, vérifie la portée de l’artefact et son calendrier. Pour un effet rythmé, le symbole musical signale une seconde de puissance accrue suivie d’une seconde normale, pendant quatre cycles.
+
+**Rallye des failles.** Observe le signe + à la deuxième fourche. Sur un tracé Écho, reproduis la manœuvre de la première fourche. Sur un tracé Relais, alterne saut et appui pour obtenir le turbo. Le chronomètre du rallye 2D laisse les panneaux de voie dégagés. La carrosserie, les huit vues du véhicule et l’apparence du pilote se chargent séparément.
+
+**De la Cité aux dossiers personnels.** À Balamb Garden, écoute Quistis, examine le pli de la carte et suis la piste jusqu’à la table de jeu. Le carnet permet de reprendre le parcours. Pour retrouver un récit, cherche son titre français ou anglais dans les cartes narratives. Les pages au-delà de la cent-vingtième carte sont accessibles.
+
+**Extinction et vestiaire.** Sur les terrains de Résonance, repère les deux cercles au briefing. Visite les deux pour ouvrir une traverse et déclencher le bonus local. Dans le vestiaire, les tenues de terrain du Nexus sont incluses avec leurs personnages. Le bouton de retour restaure la tenue de départ et les caractéristiques demeurent identiques.

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garage A.R.C.A. · 18 karts de campagne</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:clamp(16px,4vw,48px);background:#07101d;color:#eef8ff;font:16px/1.5 system-ui,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:14px}a{color:#7ef5ec}h1{font-size:clamp(1.7rem,5vw,3.8rem);line-height:1.04;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:1.15rem;line-height:1.15;margin:6px 0}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:16px}
+section{min-width:0;background:#0d1d2c;border:1px solid #264355;border-radius:12px;padding:16px}
+b{color:#ffd88c}small{display:block;color:#a6c3d6}p{color:#c3d8e6}section p{font-size:.88rem;margin:.75rem 0}
+div{background:radial-gradient(ellipse at 50% 70%,#395671,transparent 70%);display:flex;justify-content:center}
+i{display:block;width:min(100%,230px);aspect-ratio:1;background-size:800% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+header{display:flex;justify-content:center;align-items:center;gap:14px;position:sticky;top:0;background:#07101df5;padding:12px 0}
+button{color:#91fff2;background:#123342;border:1px solid #66dbd6;border-radius:6px;width:50px;height:46px;font-size:1.5rem;cursor:pointer}
+output{width:160px;text-align:center}button:focus-visible,a:focus-visible{outline:3px solid #ffd88c;outline-offset:3px}
+</style><nav><a href="carnet.html">Carnet de jeu</a><a href="index.html">Atlas des Trames</a></nav>
+<h1>Garage de campagne</h1>
+<p>Les 18 nouveaux karts sont présentés sans pilote. Utilise les flèches pour comparer leurs huit vues. Le nom de chaque modèle ouvre sa planche complète.</p>
+<header><button id="prev" aria-label="Vue précédente">←</button><output aria-live="polite"></output><button id="next" aria-label="Vue suivante">→</button></header>
+<article></article>
+<script>
+const designs = [
+  [
+    "Nyra Vale",
+    "Neon Requiem",
+    "Passe-clé Ghostline",
+    [
+      "Châssis étroit de coursière",
+      "Pistes de mémoire",
+      "Cartes de clés dérobées"
+    ],
+    "captures/nyra_vale.png"
+  ],
+  [
+    "Elara Voss",
+    "The Aether Crown",
+    "Corsaire des quartiers bas",
+    [
+      "Aile simple du port aérien",
+      "Voile de course",
+      "Barre de la capitaine"
+    ],
+    "captures/elara_voss.png"
+  ],
+  [
+    "Thaleia de Naxos",
+    "Aegea: War of the Moirai",
+    "Navette de Naxos",
+    [
+      "Proue de navigatrice",
+      "Fil rompu des Moires",
+      "Étoile de cap"
+    ],
+    "captures/thaleia_naxos.png"
+  ],
+  [
+    "Melantho l’Inachevée",
+    "Aegea: War of the Moirai",
+    "Orbite inachevée",
+    [
+      "Écrin de l’oracle",
+      "Temps divergents",
+      "Rouleaux de prophéties"
+    ],
+    "captures/melantho_seer.png"
+  ],
+  [
+    "Doros Main-de-Bronze",
+    "Aegea: War of the Moirai",
+    "Atelier des îles",
+    [
+      "Pattes d’automate",
+      "Trousse de réparation",
+      "Protections de bronze"
+    ],
+    "captures/doros_bronzehand.png"
+  ],
+  [
+    "Eira Hrafnsdóttir",
+    "Nine Realms: Last Twilight",
+    "Dernière travée",
+    [
+      "Porte-bouclier du pont",
+      "Traverses runiques",
+      "Plaques prises par le givre"
+    ],
+    "captures/eira_hrafnsdottir.png"
+  ],
+  [
+    "Killa Mayu",
+    "Tawantinsuyu: The Split Sun",
+    "Relais de la route haute",
+    [
+      "Plateforme de messagère",
+      "Soleil de relais",
+      "Plumes de route"
+    ],
+    "captures/killa_mayu.png"
+  ],
+  [
+    "Rumi Illa",
+    "Tawantinsuyu: The Split Sun",
+    "Assise des quatre voies",
+    [
+      "Plateau de maçonne",
+      "Pierres emboîtées",
+      "Outils du rempart"
+    ],
+    "captures/rumi_illa.png"
+  ],
+  [
+    "Sumaq Khipu",
+    "Tawantinsuyu: The Split Sun",
+    "Nœud des archives",
+    [
+      "Caisse des registres",
+      "Liens entre les quartiers",
+      "Pierres de compte"
+    ],
+    "captures/sumaq_khipu.png"
+  ],
+  [
+    "Lyra Hexwind",
+    "Aetherion: Seven Laws of Magic",
+    "Marge des sept lois",
+    [
+      "Grimoire ouvert",
+      "Loi gravée",
+      "Cercle de franchissement"
+    ],
+    "captures/lyra_hexwind.png"
+  ],
+  [
+    "Orin Vale",
+    "Aetherion: Seven Laws of Magic",
+    "Cornue itinérante",
+    [
+      "Cuve de transmutation",
+      "Fioles à redistribuer",
+      "Circuit de décantation"
+    ],
+    "captures/orin_vale.png"
+  ],
+  [
+    "Nessa Vire",
+    "Aetherion: Seven Laws of Magic",
+    "Contresceau",
+    [
+      "Cadre de chevalière",
+      "Inscription du verrou",
+      "Lames de rupture"
+    ],
+    "captures/nessa_vire.png"
+  ],
+  [
+    "Mercy Ash",
+    "Infernum: Nine Pits",
+    "Bac des affranchis",
+    [
+      "Bac de la passeuse",
+      "Lanternes de sortie",
+      "Contrats annulés"
+    ],
+    "captures/mercy_ash.png"
+  ],
+  [
+    "Azael Vorn",
+    "Infernum: Nine Pits",
+    "Échappée du troisième gouffre",
+    [
+      "Capot bas et large",
+      "Cornes du transfuge",
+      "Échappements de soufre"
+    ],
+    "captures/azael_vorn.png"
+  ],
+  [
+    "Morcant l’Enchaîné",
+    "Infernum: Nine Pits",
+    "Contrepoids du geôlier",
+    [
+      "Chenilles du geôlier",
+      "Chaînes assumées",
+      "Écu de protection"
+    ],
+    "captures/morcant_bound.png"
+  ],
+  [
+    "Seyra Tal",
+    "Ilyr Concordat",
+    "Balance des colonies",
+    [
+      "Plateau de gravité",
+      "Couronne auralith",
+      "Panneaux en équilibre"
+    ],
+    "captures/seyra_tal.png"
+  ],
+  [
+    "Korr Venn",
+    "Ilyr Concordat",
+    "Rempart de couvée",
+    [
+      "Train articulé draxid",
+      "Plastron de couvée",
+      "Propulseurs latéraux"
+    ],
+    "captures/korr_venn.png"
+  ],
+  [
+    "Ixo-9",
+    "Ilyr Concordat",
+    "Chœur mobile Nym",
+    [
+      "Capsule de dialogue",
+      "Relais de voix Nym",
+      "Réseau de liaison"
+    ],
+    "captures/ixo_9.png"
+  ]
+];
+const views=['Arrière','Arrière droit','Droite','Avant droit','Avant','Avant gauche','Gauche','Arrière gauche'];
+const article=document.querySelector('article');
+let angle=1;
+function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+for(const [driver,world,name,features,path] of designs){
+ const card=add(article,'section','');
+ add(card,'small',world);
+ add(card,'h2',driver);
+ const tile=add(add(card,'div',''),'i','');
+ tile.style.backgroundImage='url("'+path+'")';
+ const full=add(card,'a',name);full.href=path;
+ add(card,'p',features.join(' · '));
+}
+function rotate(delta){
+ angle=(angle+delta+8)%8;
+ document.querySelector('output').value=views[angle]+' · '+(angle+1)+'/8';
+ for(const tile of article.querySelectorAll('i'))tile.style.backgroundPosition=angle*100/7+'% 0';
+}
+document.querySelector('#prev').onclick=()=>rotate(-1);
+document.querySelector('#next').onclick=()=>rotate(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')rotate(1);if(e.key==='ArrowLeft')rotate(-1)});
+rotate(0);
+</script></html>
