@@ -1,3 +1,5 @@
+import { nexusSite } from './rpgNexusTerrain.js';
+
 // The RPG simulation places feet in screen coordinates. Both the staging
 // lanes and the painted back edge use this horizon, even on a short canvas.
 export const rpgFloorHorizon = profile => Math.min(.68, Math.max(.42, profile?.rpg?.horizon ?? .52));
@@ -30,7 +32,15 @@ const surfaces = {
   valedor_shattered_crown: material('compass', '#827474', '#45414b', '#171727', '#bba269', '#a6bffc')
 };
 
+const nexusSurfaces = {
+  first_lock: material('alloy', '#47899c', '#244257', '#09172a', '#e8b965', '#54efdd'),
+  deep_archive: material('temple', '#937168', '#483744', '#130e21', '#e09159', '#e87cab'),
+  route_x: material('deck', '#8b7553', '#4c403b', '#151729', '#dbac66', '#a1eed4'),
+  veyr_observatory: material('compass', '#757fa5', '#353b5c', '#130b29', '#af95e7', '#99eaff')
+};
+
 export function campaignFloorMaterial(stage) {
+  if (nexusSite(stage)) return nexusSurfaces[stage.chapterId];
   if (!stage?.originalContent || stage.mode !== 'RPG' || stage.contentOrigin !== 'oc'
     || stage.dlcSuppressedArena || stage.forceBaseArena || stage.customBattle) return null;
   const world = /^original-world:([a-z0-9_]+)$/.exec(stage.contentPackId)?.[1];

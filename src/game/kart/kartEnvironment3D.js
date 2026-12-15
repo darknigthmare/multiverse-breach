@@ -387,6 +387,11 @@ function addRoad(mesh, track, environment) {
 
 function addRoadDecor(mesh, track) {
   const points = track.waypoints, half = track.roadWidth / 2;
+  for (const fork of track.forks || []) {
+    for (const { points, color } of fork.quads) {
+      addQuad(mesh, ...points.map(p => [p.x, 0.95 + p.h, p.y]), color);
+    }
+  }
   for (const pad of track.boostPads || []) {
     const road = points.reduce((best, point, index) => {
       const next = points[(index + 1) % points.length], dx = next.x - point.x, dz = next.y - point.y;

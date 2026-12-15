@@ -184,7 +184,7 @@ export const getMosaicNavigationObstacles = state => [
 
 // Update in elapsed time, not display frames. Axis sliding avoids walking
 // through NPC bodies; every substep remains bounded even on a delayed frame.
-export const advanceMosaicPlayer = (state, district, elapsedMs = 1000 / 60) => {
+export const advanceMosaicPlayer = (state, district, elapsedMs = 1000 / 60, stride = state.player.speed || 2.35) => {
   const seconds = clamp(Number(elapsedMs) || 0, 0, 50) / 1000;
   const keys = state.keys || {};
   let dx = Number(Boolean(keys.arrowright || keys.d)) - Number(Boolean(keys.arrowleft || keys.a || keys.q));
@@ -236,7 +236,7 @@ export const advanceMosaicPlayer = (state, district, elapsedMs = 1000 / 60) => {
     remaining = Math.hypot(dx, dy);
     if (remaining <= 0.5) state.destination = null;
   }
-  const distance = Math.min(remaining, Math.max(0, state.player.speed || 2.35) * 60 * seconds);
+  const distance = Math.min(remaining, Math.max(0, stride) * 60 * seconds);
   const length = Math.hypot(dx, dy);
   const from = { x: state.player.x, y: state.player.y };
   if (length > 0 && distance > 0) {

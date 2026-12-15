@@ -46,6 +46,8 @@ function CityPage({ data, lang, onNavigate }) {
         <Meter label={fr ? 'Relais activés' : 'Relays activated'} value={relays} lang={lang} />
         <Meter label={fr ? 'Raccourcis ouverts' : 'Shortcuts opened'} value={shortcuts} lang={lang} />
         <Meter label={fr ? 'Chronos validés' : 'Trials cleared'} value={trials} lang={lang} />
+        <Meter label={fr ? 'Traversées terminées' : 'Crossings finished'} value={city.crossings} lang={lang} />
+        <Meter label={fr ? 'Séries parfaites' : 'Perfect chains'} value={city.perfectCrossings} lang={lang} />
         <h3>{fr ? 'Habitants' : 'Residents'}</h3>
         <Meter label={fr ? 'Dossiers transmis' : 'Reports delivered'} value={dossiers} lang={lang} />
         {lanterns.total > 0 && <Meter label={fr ? 'Lanternes posées' : 'Lanterns installed'} value={lanterns} lang={lang} />}

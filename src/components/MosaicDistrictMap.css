@@ -62,3 +62,18 @@
 .mosaic-plan-instructions, .mosaic-plan-graphic { display: grid; align-content: start; gap: .6rem; }
 .mosaic-district-map { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 40%)), 1fr)); }
 .mosaic-district-map header, .mosaic-district-map details { grid-column: 1/-1; }
+.mosaic-flow-panel {
+  grid-column: 1/-1;
+  display: grid;
+  align-content: start;
+  gap: .55rem;
+  padding: .85rem;
+  color: #f3eaff;
+  background: linear-gradient(105deg, #261e40, #101c31);
+  border: 1px solid #806ca8;
+  border-radius: .5rem;
+}
+.mosaic-flow-panel header span,
+.mosaic-location .mosaic-compass[data-guidance="flow"] { color: #dbbaff; }
+.mosaic-flow-panel button { background: #252043; border-color: #9884c3; }
+.mosaic-flow-panel [data-flow="stop"] { color: #ffd9b9; }

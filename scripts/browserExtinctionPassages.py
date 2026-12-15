@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise gates and the live map or time a role parry in each FPS arena."""
 import argparse
+from math import hypot
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -67,6 +68,87 @@ def exercise_parry(page, args, mode, lang, touch):
     print('PASS', mode, 'touch' if touch else 'keyboard', before, after, flush=True)
 
 
+def exercise_doors(page, args, mode, touch, plan):
+    def snapshot():
+        return page.evaluate("""() => {
+          const {arena,routeChoice,t,px,py}=window.__sceneQA.state();
+          return {mask:arena.mask, walls:arena.obstacles.length,routeChoice,t,px,py};
+        }""")
+
+    def select_switch(number):
+        page.locator('.extinction-intel-button').click()
+        page.clock.run_for(96)
+        target = plan.locator(f'[data-guide="switch-{number}"]')
+        if touch:
+            target.tap()
+        else:
+            target.focus()
+            page.keyboard.press('Enter')
+        page.clock.run_for(48)
+        check(plan.locator(f'[data-route-target="switch-{number}"]').count() == 1, 'no switch route')
+        check(plan.locator(f'[data-map-switch="{number}"][data-open=false]').count() == 1, 'wrong switch state')
+
+    def close_map():
+        page.keyboard.press('Escape')
+        page.locator('.fps-royale-canvas').focus()
+        page.clock.run_for(64)
+
+    start = snapshot()
+    check(start['mask'] == 0, 'doors must start closed')
+    page.screenshot(path=str(args.evidence / f'{mode}-doors.png'))
+    select_switch(1)
+    check(snapshot()['t'] == start['t'], 'map consumed play time')
+    close_map()
+    page.keyboard.down('w')
+    page.clock.run_for(296)
+    page.keyboard.up('w')
+    page.clock.run_for(240)
+    button = page.locator('[data-fps-switch="1"]')
+    check(button.is_visible() and button.is_enabled(), f'no door prompt {snapshot()}')
+    in_view(page, '.extinction-hud-dock button, .extinction-intel-button')
+    page.screenshot(path=str(args.evidence / f'{mode}-switch.png'))
+    if touch:
+        button.tap()
+    else:
+        page.keyboard.press('e')
+    page.clock.run_for(64)
+    opened = snapshot()
+    check(opened['mask'] == 1 and opened['walls'] == start['walls'] - 1, f'closed door {opened}')
+    check(opened['routeChoice'] == 'mission' and not button.is_visible(), 'stale prompt or route')
+    page.screenshot(path=str(args.evidence / f'{mode}-opened.png'))
+    select_switch(2)
+    check(plan.locator('[data-map-switch="1"][data-open=true]').count() == 1, 'map did not update')
+    check(plan.locator('[data-guide="switch-1"]').is_disabled(), 'used switch can still be pinned')
+    page.keyboard.press('e')
+    page.clock.run_for(96)
+    check(snapshot()['mask'] == 1 and snapshot()['t'] == opened['t'], 'interaction in pause')
+    plan.locator('svg').scroll_into_view_if_needed()
+    page.screenshot(path=str(args.evidence / f'{mode}-map.png'))
+    close_map()
+    # Leave clearance for inertia at the first doorway and the bridge rail.
+    bends = {'extraction': [(0, 7.35)], 'last_signal': [(-2.6, 11.3), (-2.6, 14.3)]}
+    target = page.evaluate('() => window.__sceneQA.state().arena.controls[1]')
+    for x, y in [*bends.get(mode, []), (target['wx'], target['wy'])]:
+        position = observe(page)
+        aim(page, position, x, y)
+        page.keyboard.down('w')
+        page.clock.run_for(round(64 * hypot(x - position['px'], y - position['py'])))
+        page.keyboard.up('w')
+        page.clock.run_for(240)
+    second = page.locator('[data-fps-switch="2"]')
+    check(second.is_visible() and second.is_enabled(), f'no second prompt {snapshot()}')
+    if touch:
+        second.tap()
+    else:
+        page.keyboard.press('e')
+    page.clock.run_for(64)
+    both = snapshot()
+    check(both['mask'] == 3 and both['walls'] == start['walls'] - 2, f'second door {both}')
+    check(both['routeChoice'] == 'mission' and not second.is_visible(), 'second pin or prompt still active')
+    page.screenshot(path=str(args.evidence / f'{mode}-both.png'))
+    print('PASS', mode, 'touch' if touch else 'keyboard', snapshot(), flush=True)
+
+
 def exercise(page, args, mode, label, lang, touch):
     load_scene(page, 'fps', lang, args)
     page.clock.install(time=REPLAY_EPOCH)
@@ -76,6 +158,15 @@ def exercise(page, args, mode, label, lang, touch):
     page.clock.run_for(48)
     plan = page.locator(f'[data-arena-plan="{mode}"]')
     check(plan.is_visible(), 'selected mode lacks a plan')
+    if args.doors:
+        check(plan.get_attribute('data-arena-layout') == 'classic', 'classic map was not default')
+        page.locator('[data-fps-layout="switches"]').click()
+        page.clock.run_for(48)
+        check(plan.get_attribute('data-arena-layout') == 'switches', 'layout selection failed')
+        check(plan.locator('[data-map-switch]').count() == 2, 'missing switches')
+        page.locator('.fps-royale-canvas').screenshot(path=str(args.evidence / f'{mode}-preview.png'))
+        plan.scroll_into_view_if_needed()
+        page.screenshot(path=str(args.evidence / f'{mode}-selection.png'))
     page.evaluate('seed => window.__sceneQA.prepareReplay(seed)', scenario_seed(mode))
     page.get_by_role('button', name='DEMARRER RUN' if lang == 'fr' else 'START RUN', exact=True).click()
     page.locator('.fps-royale-canvas').focus()
@@ -84,6 +175,8 @@ def exercise(page, args, mode, label, lang, touch):
     check(start['arena'] == mode, 'selection and simulation differ')
     if args.parry:
         return exercise_parry(page, args, mode, lang, touch)
+    if args.doors:
+        return exercise_doors(page, args, mode, touch, plan)
     a, b = start['gates']
     page.locator('.extinction-intel-button').click()
     page.clock.run_for(100)
@@ -180,7 +273,9 @@ def main():
     parser.add_argument('--evidence', type=Path, default=Path('/tmp/extinction-passages'))
     parser.add_argument('--executable')
     parser.add_argument('--require-art', action='store_true')
-    parser.add_argument('--parry', action='store_true', help='exercise role counter timing instead of gates')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--parry', action='store_true', help='exercise role counter timing instead of gates')
+    group.add_argument('--doors', action='store_true', help='exercise the alternate switch-controlled layouts')
     parser.add_argument('--case', choices=[case[0] for case in CASES])
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)

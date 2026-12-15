@@ -1,4 +1,4 @@
-import { EXTINCTION_PASSAGE_RADIUS } from './extinctionArena.js';
+import { EXTINCTION_PASSAGE_RADIUS, EXTINCTION_SWITCH_RADIUS } from './extinctionArena.js';
 
 // Original procedural materials. Bake them once in world space, separately
 // from the universe illustration, actors, interactive objects and HUD.
@@ -142,7 +142,56 @@ function floor(arena) {
     }
     ctx.restore();
   }
+  for (const { wx, wy, color, open, number, wall } of arena.controls || []) {
+    const r = EXTINCTION_SWITCH_RADIUS * DENSITY;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    if (open) {
+      ctx.setLineDash([8, 7]);
+      ctx.strokeRect(X(wall.x), Y(wall.y), wall.w * DENSITY, wall.h * DENSITY);
+    }
+    ctx.translate(X(wx), Y(wy));
+    ctx.scale(1, -1);
+    light(ctx, 0, 0, r * 1.55, color + (open ? '55' : 'ce'));
+    panel(ctx, -r * .8, -r * .8, r * 1.6, r * 1.6, 10, '#081321dd', color);
+    ctx.fillStyle = color;
+    ctx.font = 'bold 46px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(open ? '✓' : String(number), 0, 1);
+    ctx.restore();
+  }
   return { ...material(ctx), density: DENSITY };
+}
+
+function shutterFace({ number, color }) {
+  const ctx = surface(160, 192);
+  ctx.fillStyle = '#10192f';
+  ctx.fillRect(0, 0, 160, 192);
+  for (let y = 4; y < 188; y += 16) {
+    ctx.fillStyle = '#384568';
+    ctx.fillRect(4, y, 152, 13);
+    ctx.fillStyle = color;
+    ctx.fillRect(6, y, 148, 2);
+  }
+  ctx.lineWidth = 3;
+  panel(ctx, 49, 12, 62, 63, 10, '#101d32', color);
+  light(ctx, 80, 42, 58, color + '55');
+  ctx.fillStyle = color;
+  ctx.font = 'bold 44px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(number), 80, 59);
+  ctx.lineWidth = 5;
+  for (const direction of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(80 + direction * 35, 100);
+    ctx.lineTo(80 + direction * 56, 120);
+    ctx.lineTo(80 + direction * 35, 140);
+    ctx.stroke();
+  }
+  for (const x of [4, 150]) ctx.fillRect(x, 0, 6, 192);
+  return material(ctx);
 }
 
 function face(kind, side, accent = cyan) {
@@ -194,6 +243,7 @@ function face(kind, side, accent = cyan) {
 export function createExtinctionMaterials(arena) {
   return {
     floor: floor(arena),
+    shutters: Object.fromEntries((arena.controls || []).filter(item => !item.open).map(item => [item.number, shutterFace(item)])),
     pylon: [face('pylon', false, arena.accent), face('pylon', true, arena.accent)],
     barrier: [face('barrier', false), face('barrier', true)],
     wall: [face('wall', false, arena.accent), face('wall', true, arena.accent)]

@@ -1,4 +1,5 @@
 import { getSourceSceneBattlefield, resolveSourceScene } from './sourceSceneStages.js';
+import { campaignField } from './tacticsCampaignFields.js';
 import { EXPANDED_UNIVERSE_SIGNATURES } from './expandedUniverses';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
 import { TACTICS_VERTICAL_BATTLEFIELDS } from './tacticsVerticalBattlefields.js';
@@ -484,6 +485,7 @@ export function getTacticsBattlefield(stage = {}) {
   else if (textIncludes(loreText, ['city', 'gotham', 'office', 'urban', 'police', 'street'])) battlefield = TACTICS_BATTLEFIELDS.urban_crossfire;
   else if (stage.difficulty === 'Very Hard' || stage.difficulty === 'Hard') battlefield = TACTICS_BATTLEFIELDS.boss_command_zone;
 
+  battlefield = campaignField(stage, battlefield);
   if (battlefield.modeExclusive === 'Tactics' || !recentProfile) return battlefield;
   return {
     ...battlefield,
@@ -508,6 +510,8 @@ export function getTacticsPickupPositions(stage = {}) {
   for (let y = 0; y < field.rows; y++) {
     for (let x = 0; x < field.cols; x++) {
       const key = `${x},${y}`;
+      if (field.campaignKind && (field.tiles.some(cell => cell.x === x && cell.y === y)
+        || (field.escortSpawn?.x === x && field.escortSpawn.y === y))) continue;
       const blocked = field.tiles.some(cell => cell.x === x && cell.y === y && ['blocked', 'portalSpawn', 'artifact'].includes(cell.type));
       const occupied = [
         ...(field.heroSpawns || []),

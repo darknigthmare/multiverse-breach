@@ -5,7 +5,7 @@ import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import './MosaicCompass.css';
 
 const labels = {
-  vista: ['Panorama', 'Lookout'], route: ['Trajet', 'Walking'], race: ['Chrono', 'Trial'],
+  flow: ['Anneaux', 'Rings'], vista: ['Panorama', 'Lookout'], route: ['Trajet', 'Walking'], race: ['Chrono', 'Trial'],
   atlas: ['Atlas', 'Atlas'], crossing: ['Portail', 'Portal'],
   relay: ['Relais', 'Relay'], lantern: ['Lanterne', 'Lantern'], mission: ['Mission', 'Mission'],
   letter: ['Courrier', 'Mail'], found: ['Découverte', 'Discovered'], cleared: ['Quartier relevé', 'District mapped']
@@ -23,9 +23,10 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
       const sector = notice || !bearing || bearing.nearby ? -1 : bearing.sector;
       const kind = notice ? 'found' : bearing?.relayId ? 'relay'
         : bearing?.vistaId ? (bearing.crossing ? 'crossing' : 'atlas') : bearing?.kind || 'cleared';
+      const next = kind === 'flow' ? bearing.goal.next : null;
       const last = previous.current;
-      if (last && last.title === title && last.sector === sector && last.kind === kind) return;
-      previous.current = { title, sector, kind };
+      if (last && last.title === title && last.sector === sector && last.kind === kind && last.next === next) return;
+      previous.current = { title, sector, kind, next };
       setReading(previous.current);
     }
   }), []);
@@ -37,7 +38,7 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
   const title = reading?.title || (fr ? 'Ouvrir le plan' : 'Open map');
   const plan = fr ? 'Plan du quartier' : 'District map';
   const relay = reading?.kind === 'relay' || reading?.kind === 'race';
-  const score = relay ? atlas.relay.count + '/2' : atlas.count + '/' + atlas.views.length;
+  const score = reading?.kind === 'flow' ? reading.next + '/5' : relay ? atlas.relay.count + '/2' : atlas.count + '/' + atlas.views.length;
   return <button type="button" className="mosaic-compass" data-guidance={reading?.kind} onClick={onOpen}
     aria-haspopup="dialog" aria-label={[plan, label, title, directions[sector], score].filter(Boolean).join(' · ')}
     title={title + ' · ' + plan + ' (M)'}>
@@ -56,7 +57,10 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
     </span>
     <span className="mosaic-compass-score" aria-hidden="true">
       {score}
-      {relay ? <span className="mosaic-compass-relays">{['A', 'B'].map(key =>
+      {reading?.kind === 'flow' ? <svg viewBox="0 0 40 9">
+        {[0, 1, 2, 3, 4].map(i => <circle key={i} cx={4 + 8 * i} cy="4" r="3"
+          fill={i < reading.next ? 'currentColor' : 'none'} stroke="currentColor" />)}
+      </svg> : relay ? <span className="mosaic-compass-relays">{['A', 'B'].map(key =>
         <b key={key} data-lit={atlas.relay[key]}>{key}</b>)}</span> : <svg viewBox="0 0 38 10">
         {atlas.views.map((item, i) => <path key={item.id} d={`M${i * 14 + 5} 1l4 4-4 4-4-4Z`}
           fill={item.seen ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" />)}

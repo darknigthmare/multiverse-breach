@@ -113,3 +113,23 @@ test('any resident can be the last missing lantern and a suspended trail is neve
   assert.equal(active.lanterns.activeId, null);
   t.diagnostic(HEROES_DB.length + ' resident identities checked against their home district');
 });
+
+test('finish the return before another neighborhood, filter hidden records and recheck after walking', () => {
+  const best = { ms: 6500, chain: 4 };
+  const city = { cityFlows: { forge: { out: best }, unknown: { out: best, back: best },
+    archives: { out: { ms: 0, chain: 4 } } } };
+  const view = read(city);
+  assert.equal(view.crossings.done, 1);
+  assert.equal(view.perfectCrossings.done, 1);
+  assert.equal(view.crossings.total, 2 * Object.keys(districts).length);
+  const target = traceCityObjectives(view).find(goal => goal.kind === 'crossing');
+  assert.equal(target.districtId, 'forge');
+  assert.equal(target.id, 'back');
+  const context = { district: districts.forge, progress: city };
+  assert.ok(canOpenCityEntry(target, context));
+  assert.ok(!canOpenCityEntry({ ...target, id: 'unknown' }, context));
+  city.cityFlows.forge.back = { ms: 9000, chain: 2 };
+  assert.ok(!canOpenCityEntry(target, context));
+  assert.equal(read(city).crossings.done, 2);
+  assert.equal(read(city).perfectCrossings.done, 1);
+});

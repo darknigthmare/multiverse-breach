@@ -2,6 +2,7 @@
 import React, { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MosaicCityHub, ExtinctionRoyale } from '../../src/components/HubScreen.jsx';
+import { getExtinctionWalkingRoute } from '../../src/game/extinctionArena.js';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { createPlayerHero } from '../../src/game/playerHero.js';
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionStep, localizeCityMission } from '../../src/game/mosaicCharacterMissions.js';
@@ -67,6 +68,8 @@ const readSceneRef = predicate => {
 };
 audit.state = () => readSceneRef(value => mode === 'city'
   ? value.player && value.camera && value.npcs : value.phase && value.enemies && 'px' in value);
+// Read-only. Use the same walkable bends as the arena HUD, including shutters.
+audit.walkRoute = (wx, wy) => getExtinctionWalkingRoute(audit.state(), { wx, wy });
 audit.hudLayout = () => readSceneRef(value => value.fpsRadar && value.cityMinimap && Number.isFinite(value.unitsPerCssPixel));
 audit.fpsViewLayout = () => readSceneRef(value => value.kind === 'extinction-view-layout');
 // Read the actual nearby zone ref; this never chooses or moves a target.

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_TICKS, advanceExtinctionPlayer, crossExtinctionPassage,
-  getExtinctionArena, getExtinctionPassage, getExtinctionWalkingRoute, hasExtinctionWalkPath, placeExtinctionEntity } from '../src/game/extinctionArena.js';
+  getExtinctionArena, getExtinctionPassage, getExtinctionSwitch, getExtinctionTravel, getExtinctionWalkingRoute,
+  hasExtinctionSight, hasExtinctionWalkPath, openExtinctionShutter, placeExtinctionEntity } from '../src/game/extinctionArena.js';
 import { createExtinctionFieldDirective, getExtinctionDirectiveMarkers, getExtinctionFieldDirectiveStatus, getExtinctionHuntLock,
   getExtinctionMargin, markExtinctionHuntTarget, EXTINCTION_HUNT_MARK_TICKS, EXTINCTION_HUNT_MARK_RANGE,
   interactExtinctionFieldDirective, tickExtinctionFieldDirective } from '../src/game/extinctionFieldDirectives.js';
@@ -10,6 +11,9 @@ import { drawExtinctionGroundTrail, drawExtinctionRouteRadar, extinctionGuidance
   selectExtinctionGuidance } from '../src/game/extinctionGuidance.js';
 
 const modes = ['extraction', 'last_signal', 'infestation', 'hunt'];
+const allTerrains = modes.flatMap(mode => [
+  getExtinctionArena(mode), ...[0, 1, 2, 3].map(mask => getExtinctionArena(mode, 'switches', mask))
+]);
 const run = mode => ({
   phase: 'running', arena: getExtinctionArena(mode), runMode: mode, heroId: 'anchor', runId: 'test',
   px: 0, py: 0, vx: 0, vy: 0, angle: 0, turnVel: 0, hp: 100, armor: 12, t: 70,
@@ -129,6 +133,99 @@ function checkWalk(state, points) {
     assert.ok(hasExtinctionWalkPath(walker, wx, wy), JSON.stringify([state.runMode, walker.px, walker.py, wx, wy]));
     walker.px = wx;
     walker.py = wy;
+  }
+}
+
+test('The four alternate maps change geometry even with both shutters removed', () => {
+  const layouts = modes.flatMap(mode => [getExtinctionArena(mode), getExtinctionArena(mode, 'switches', 3)]);
+  const signature = map => JSON.stringify(map.obstacles.map(({ x, y, w, h }) => [x, y, w, h]));
+  assert.equal(new Set(layouts.map(signature)).size, 8);
+  assert.equal(new Set(layouts.map(map => map.name.fr)).size, 8);
+  assert.equal(getExtinctionArena('unknown', 'switches'), EXTINCTION_ARENA);
+  assert.equal(getExtinctionArena('extraction', 'unknown'), EXTINCTION_ARENA);
+});
+
+for (const mode of modes) {
+  for (const mask of [0, 1, 2, 3]) {
+    test(mode + ' · doors ' + mask + ' · objectives, core, gates, switches and three launches stay accessible', () => {
+      const arena = getExtinctionArena(mode, 'switches', mask);
+      const state = { ...run(mode), arena, wave: 1, loot: [] };
+      const floor = reachableFloor(state);
+      const directive = createExtinctionFieldDirective(state, { mode, enabled: true });
+      const goals = mode === 'extraction' ? [
+        { wx: -6, wy: .5 }, { wx: -1.7, wy: 6.55 }, { wx: 1.7, wy: 7.9 }, { wx: -1.7, wy: 9.25 }
+      ] : directive.markers;
+      const launches = arena.boostPads.map(box => ({ wx: box.x + box.w / 2, wy: box.y - .55 }));
+      for (const point of [...arena.gates, ...arena.controls, ...goals, ...launches, { wx: 0, wy: 9.5 }, { wx: 0, wy: 27 }]) {
+        assert.ok(floor.some(([x, y]) => Math.hypot(x - point.wx, y - point.wy) < .4
+          && hasExtinctionWalkPath({ arena, px: x, py: y }, point.wx, point.wy)), JSON.stringify(point));
+        for (const from of [{ wx: 0, wy: 0 }, ...arena.gates]) {
+          const walker = { ...state, px: from.wx, py: from.wy };
+          const path = getExtinctionWalkingRoute(walker, point);
+          assert.equal(path.at(-1), point);
+          checkWalk(walker, path);
+        }
+      }
+      for (const { wx, wy } of launches) {
+        Object.assign(state, { px: wx, py: wy, vx: 0, vy: 0 });
+        for (let i = 0; i < 42; i++) {
+          state.vy = state.vy * .78 + .0508;
+          advanceExtinctionPlayer(state);
+        }
+        assert.equal(state.jumpHeight, 0);
+      }
+      assert.equal(state.armor, 37);
+      assert.deepEqual(state.clearedPads, ['west', 'east', 'bridge']);
+      for (let wave = 1; wave <= 4; wave++) {
+        for (const [wx, wy] of [[-2.8, 3.8 + wave * .6], [2.6, 4.8 + wave * .55]]) {
+          const cache = placeExtinctionEntity({ type: 'normal', wx, wy }, arena);
+          assert.equal(getExtinctionWalkingRoute(state, cache).at(-1), cache);
+        }
+      }
+    });
+  }
+
+  for (const order of [[1, 2], [2, 1]]) {
+    test(mode + ' · order ' + order.join('→') + ' · physical shortcut and sight change only on activation', () => {
+      const initial = getExtinctionArena(mode, 'switches');
+      const state = { ...run(mode), arena: initial, loot: [] };
+      assert.equal(openExtinctionShutter(state), false);
+      for (const number of order) {
+        const control = state.arena.controls[number - 1];
+        assert.ok(selectExtinctionGuidance(state, control.id));
+        const plans = getExtinctionPassagePlans(state, 'fr');
+        assert.equal(plans.length, 3);
+        assert.equal(plans[0].route.id, control.id);
+        checkWalk(state, plans[0].route.points);
+        for (const plan of plans.slice(1)) assert.equal(plan.after.id, control.id);
+        const { x, y, w, h } = control.wall;
+        const dx = w < h ? .8 : 0, dy = h < w ? .8 : 0;
+        const walker = { ...state, px: x + w / 2 - dx, py: y + h / 2 - dy };
+        const destination = { wx: walker.px + 2 * dx, wy: walker.py + 2 * dy };
+        const walk = () => getExtinctionTravel(walker, 2 * dx, 2 * dy);
+        assert.ok(walk().hitX || walk().hitY);
+        assert.equal(hasExtinctionSight(walker, destination), false);
+        assert.ok(getExtinctionWalkingRoute(walker, destination).length > 1);
+        Object.assign(state, { px: control.wx, py: control.wy });
+        for (const blocked of [{ paused: true }, { phase: 'ready' }, { jumpHeight: .2 }, { jumpVelocity: .1 }, { hp: 0 }]) {
+          assert.equal(openExtinctionShutter({ ...state, ...blocked }), false);
+        }
+        assert.equal(getExtinctionSwitch(state), control);
+        assert.equal(getExtinctionGuidance(state).reached, true);
+        assert.equal(openExtinctionShutter(state), true);
+        assert.equal(openExtinctionShutter(state), false);
+        assert.equal(selectExtinctionGuidance(state, control.id), false);
+        assert.equal(extinctionGuidanceChoice(state), 'mission');
+        walker.arena = state.arena;
+        assert.equal(walk().hitX || walk().hitY, false);
+        assert.equal(hasExtinctionSight(walker, destination), true);
+        assert.deepEqual(getExtinctionWalkingRoute(walker, destination), [destination]);
+      }
+      assert.equal(state.arena.mask, 3);
+      assert.deepEqual([state.t, state.hp, state.armor, state.clearedPads, state.loot], [70, 100, 12, [], []]);
+      assert.equal(getExtinctionArena(mode, 'switches'), initial);
+      assert.ok(initial.controls.every(item => !item.open));
+    });
   }
 }
 
@@ -389,9 +486,9 @@ function huntState() {
 
 const champion = (wx, wy) => ({ wx, wy, id: 'core', kind: 'Champion de Trame', hp: 100 });
 
-test('Hunt reaches an actual marking point from spawn, both gates and the north end, even with a wall-hugging core', t => {
-  const state = huntState();
-  const { arena } = state;
+for (const arena of allTerrains.filter(map => map.id === 'hunt')) test(
+  'Hunt · ' + (arena.mask ?? 'classic') + ' · marking point from spawn, both gates and the north end with a wall-hugging core', t => {
+  const state = { ...huntState(), arena };
   let checked = 0, detours = 0;
   for (const start of [{ wx: 0, wy: 0 }, ...arena.gates, { wx: 0, wy: 27 }]) {
     state.px = start.wx;
@@ -490,8 +587,8 @@ test('Hunt follows a moving core, shares the turn cue with the button, suspends 
 
 test('Retreat points to the first reachable turn toward the safe circle on every walkable half-metre grid point', t => {
   let routed = 0, straight = 0;
-  for (const mode of modes) {
-    const state = { ...run(mode), loot: [], angle: .65, zone: .22 };
+  for (const arena of allTerrains) {
+    const state = { ...run(arena.id), arena, loot: [], angle: .65, zone: .22 };
     for (const [px, py] of reachableFloor(state)) {
       Object.assign(state, { px, py });
       const margin = getExtinctionMargin(state);
@@ -520,9 +617,10 @@ test('Retreat points to the first reachable turn toward the safe circle on every
 
 test('Dynamic retreat can be followed with the movement engine as active terminals and vents add shelter', t => {
   let rescued = 0, outsideCore = 0;
-  for (const mode of modes) {
+  for (const arena of allTerrains) {
+    const mode = arena.id;
     for (let x = -7; x <= 7; x++) for (let y = -1; y <= 28; y++) {
-      const state = { ...run(mode), loot: [], px: x, py: y, wave: 4, t: 4900, zone: .22 };
+      const state = { ...run(mode), arena, loot: [], px: x, py: y, wave: 4, t: 4900, zone: .22 };
       state.fieldDirective = createExtinctionFieldDirective(state, { enabled: true, mode });
       if (!hasExtinctionWalkPath(state, x, y) || !getExtinctionMargin(state).gap) continue;
       for (let i = 0; i < 160; i++) {
@@ -538,7 +636,7 @@ test('Dynamic retreat can be followed with the movement engine as active termina
         advanceExtinctionPlayer(state);
       }
       const refuge = getExtinctionMargin(state);
-      assert.equal(refuge.damage, 0, JSON.stringify([mode, x, y]));
+      assert.equal(refuge.damage, 0, JSON.stringify([mode, arena.mask, x, y]));
       if (refuge.nearest !== refuge.areas[0]) outsideCore++;
       rescued++;
     }

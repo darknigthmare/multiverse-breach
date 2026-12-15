@@ -362,9 +362,30 @@ def walk(page, current, point, aim_input=aim):
     return {'kind': 'walk', 'target': point['id'], 'milliseconds': duration + 70}
 
 
-def combat(page, current, targets):
+def follow_bend(page, current, target):
+    # The classic replay steers straight at the target. A closed shutter
+    # can separate the same coordinates on the alternate layout.
+    route = page.evaluate('([x,y]) => window.__sceneQA.walkRoute(x,y)', [target['wx'], target['wy']])
+    if len(route) < 2:
+        return None
+    corner = route[0]
+    gap = math.hypot(corner['wx'] - current['px'], corner['wy'] - current['py'])
+    aim(page, current, corner['wx'], corner['wy'])
+    duration = max(17, min(170, round(gap / .25) * 17))
+    page.keyboard.down('w')
+    page.clock.run_for(duration)
+    page.keyboard.up('w')
+    page.clock.run_for(100)
+    return {'kind': 'corner', 'target': target['id'], 'point': corner, 'milliseconds': duration + 100}
+
+
+def combat(page, current, targets, doors=False):
     drones = [target for target in targets if target['kind'] == 'Drone Protecteur']
     target = min(drones or targets, key=lambda item: math.hypot(item['wx'] - current['px'], item['wy'] - current['py']))
+    if doors:
+        turn = follow_bend(page, current, target)
+        if turn:
+            return turn
     aim(page, current, target['wx'], target['wy'])
     distance = math.hypot(target['wx'] - current['px'], target['wy'] - current['py'])
     protocol = current['protocols']; actions = protocol['actions']; cooldowns = protocol['cooldowns']
@@ -707,8 +728,12 @@ def pickup_layout_case(page, out, name):
             'restoredKit': True, 'abandonNoReward': True}
 
 
-def full_directive(page, mode, lang, out, name, pickup_type=None):
+def full_directive(page, mode, lang, out, name, pickup_type=None, doors=False):
     page.locator('.extinction-mode-options button').filter(has=page.locator('strong', has_text=MODES[mode][0 if lang == 'fr' else 1])).click()
+    if doors:
+        control = page.locator('[data-fps-layout=switches]')
+        control.click()
+        expect(control).to_have_attribute('aria-pressed', 'true')
     page.locator('[data-relay-operation]' if mode == 'extraction' else '[data-field-directive]').check()
     prepare_fps_clock(page); page.clock.run_for(32)
     seed = seed_for(mode); page.evaluate('seed=>window.__sceneQA.prepareReplay(seed)', seed)
@@ -777,14 +802,16 @@ def full_directive(page, mode, lang, out, name, pickup_type=None):
                     current = observe({'kind': 'mark'}); directive = current['directive']
             close = [enemy for enemy in enemies if math.hypot(enemy['wx'] - current['px'], enemy['wy'] - current['py']) < 3]
             if mode == 'infestation' and pickup is marker and close:
-                action = combat(page, current, close)
+                action = combat(page, current, close, doors)
             elif pickup:
                 distance = math.hypot(pickup['wx'] - current['px'], pickup['wy'] - current['py'])
-                if distance >= 1.05: action = walk(page, current, pickup)
+                turn = follow_bend(page, current, pickup) if doors else None
+                if turn: action = turn
+                elif distance >= 1.05: action = walk(page, current, pickup)
                 else:
                     page.keyboard.press('e'); page.clock.run_for(180)
                     action = {'kind': 'interact', 'target': pickup['id'], 'milliseconds': 180}
-            elif enemies: action = combat(page, current, enemies)
+            elif enemies: action = combat(page, current, enemies, doors)
             else:
                 page.clock.run_for(180); action = {'kind': 'wait', 'milliseconds': 180}
             current = observe(action)
@@ -816,6 +843,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--url', default='http://127.0.0.1:4173'); parser.add_argument('--evidence', default='/tmp/extinction-roster-directives')
     parser.add_argument('--executable'); parser.add_argument('--require-art', action='store_true'); parser.add_argument('--case', default='')
+    parser.add_argument('--doors', action='store_true', help='Play the four moving-door variants with native controls')
     parser.add_argument('--replays', type=int, default=2, choices=range(1, 6)); args = parser.parse_args()
     out = Path(args.evidence); out.mkdir(parents=True, exist_ok=True); results = []; reference = {}
     profiles = [('arca_mirelle', 1280, 900, 'fr'), ('masterchief', 1280, 900, 'en'), ('predator', 1280, 900, 'fr'),
@@ -829,6 +857,7 @@ def main():
     # replays below keep all their original objectives and comparison gates.
     cases += [('pickup', weapon, 1280, 900, 'fr', 0) for weapon in ['plasma', 'rocket']]
     cases += [('profile', hero, width, height, lang, 0) for hero, width, height, lang in profiles]
+    if args.doors: cases = []
     cases += [('directive', mode, 1280, 900, 'fr' if mode in ['extraction', 'last_signal'] else 'en', replay)
               for mode in MODES for replay in range(1, args.replays + 1)]
     with sync_playwright() as playwright:
@@ -836,6 +865,7 @@ def main():
         try:
             for kind, identity, width, height, lang, replay in cases:
                 name = f'{kind}-{identity}-{width}x{height}-{lang}' + (f'-{replay}' if replay else '')
+                if args.doors: name = 'doors-' + name
                 if args.case and args.case not in name: continue
                 print('START ' + name, flush=True)
                 context = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True); media_capture(context)
@@ -846,7 +876,7 @@ def main():
                     record.update(profile_case(page, identity, lang, args, out, name) if kind == 'profile'
                                   else pickup_layout_case(page, out, name) if kind == 'layout'
                                   else full_directive(page, 'extraction', lang, out, name, pickup_type=identity) if kind == 'pickup'
-                                  else full_directive(page, identity, lang, out, name))
+                                  else full_directive(page, identity, lang, out, name, doors=args.doors))
                     if kind == 'directive':
                         if identity in reference: check(record['traceDigest'] == reference[identity], 'fresh-context deterministic replay differs')
                         reference[identity] = record['traceDigest']

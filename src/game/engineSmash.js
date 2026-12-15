@@ -1,3 +1,5 @@
+import { collectCampaignMark, finalePlatforms, launchVelocity } from './melee/campaignPlatforms.js';
+import { drawCampaignField, drawCampaignLandmark } from './melee/campaignPlatformArt.js';
 import { clearSourceMechanicsWave17 } from './combat/sourceMechanicsWave17.js';
 import { projectJadeGyrodiskOriginWave17 } from './combat/jadeGyrodiskActionWave17.js';
 import { isJadeStaffActionWave17, projectJadeStaffContactWave17, intersectsJadeStaffHurtboxWave17 } from './combat/jadeStaffContactWave17.js';
@@ -1760,6 +1762,43 @@ export class EngineSmash {
     return true;
   }
 
+  followVerticalRoute(actor, target, support) {
+    if (!support) return false;
+    const dy = target.y - actor.y;
+    if (dy > 48 && Math.abs(target.x - actor.x) < 130 && this.platforms.some(p =>
+      p.y > actor.y + 8 && actor.x >= p.x1 + 4 && actor.x <= p.x2 - 4)) {
+      return this.descendPlatform(actor, support);
+    }
+    if (!this.arena.field || support.kind !== 'main' || dy >= -(this.jumpVelocity ** 2 / (2 * this.gravity) - 6)) return false;
+    // Close the horizontal gap to the right launch strip first. Stopping at
+    // ordinary melee range leaves the fighter jumping underneath a high perch.
+    const launch = this.arena.field.pads.map(at => this.width * at)
+      .sort((a, b) => Math.abs(a - target.x) - Math.abs(b - target.x))[0];
+    const dx = launch - actor.x;
+    if (Math.abs(dx) > this.width * .032) {
+      actor.facing = Math.sign(dx);
+      actor.vx = actor.facing * (actor.behavior?.speed || 2.5) * getCombatEventSpeedMultiplier(actor);
+      if (!isMeleeLedgeExitPlaying(actor)) actor.state = 'run';
+    } else {
+      actor.vy = launchVelocity(this, actor, support);
+      actor.vx = 0;
+    }
+    return true;
+  }
+
+  descendPlatform(actor, platform) {
+    if (!platform?.passThrough || actor.ledge || actor.currentHp <= 0) return false;
+    // Clear the five-pixel support tolerance without disabling collisions on
+    // the next floor. A drop never costs an air jump or re-grabs the same lip.
+    actor.y = platform.y + 6;
+    actor.vy = 2.5;
+    actor.ledgeRegrabTimer = Math.max(actor.ledgeRegrabTimer || 0, .25);
+    actor.crouching = false;
+    actor.fastFallHeld = true;
+    transitionMeleeState(actor, 'fastFall', { force: true, restart: true });
+    return true;
+  }
+
   updateLocalVersusMovement(actor, target, keys = {}, side = 'p1') {
     const source = actor, possessed = getPossessedBodyWave16(source, [...this.heroes, ...this.enemies]);
     if (possessed) { actor = possessed; target = [...this.heroes, ...this.enemies].find(unit => unit.currentHp > 0
@@ -1832,8 +1871,12 @@ export class EngineSmash {
 
     if (!possessed && jumpPressed && !actor.jumpHeld) {
       const grounded = this.isOnGround(actor);
+      if (groundedForLocomotion && crouchPressed && this.descendPlatform(actor, grounded)) {
+        actor.jumpHeld = true;
+        return;
+      }
       if (grounded || actor.airJumps > 0) {
-        actor.vy = grounded ? this.jumpVelocity : this.jumpVelocity * 0.82;
+        actor.vy = grounded ? launchVelocity(this, actor, grounded) : this.jumpVelocity * 0.82;
         if (!grounded) actor.airJumps--;
         actor.recoveryLock = 12;
         actor.crouching = false;
@@ -2054,12 +2097,10 @@ export class EngineSmash {
     });
     const surface = oldPlatforms[0]?.surface || this.arena.theme.surface || null;
     const textureId = oldPlatforms[0]?.textureId || null;
-    this.platforms = createCanonicalTopologyPlatforms(
-      STAGE_TOPOLOGY_IDS.transformingEvent,
-      this.width,
-      this.height,
-      layoutIndex
-    ).map(platformData => ({ ...platformData, surface, textureId }));
+    const layout = this.arena.field?.type === 'lock'
+      ? finalePlatforms(this.width, this.height, layoutIndex)
+      : createCanonicalTopologyPlatforms(STAGE_TOPOLOGY_IDS.transformingEvent, this.width, this.height, layoutIndex);
+    this.platforms = layout.map(platformData => ({ ...platformData, surface, textureId }));
     actors.forEach(actor => rebindMeleeLedge(actor, this.platforms));
     this.arena.platforms = this.platforms;
     this.arena.groundY = this.platforms[0].y;
@@ -2306,10 +2347,10 @@ export class EngineSmash {
         }
 
         const leaderDeltaY = activeHero.y - h.y;
-        if (Math.abs(distToLeader) > 50 && this.isOnGround(h) && (leaderDeltaY < -28 || Math.random() < 0.02)) {
+        const support = this.isOnGround(h);
+        if (support && !this.followVerticalRoute(h, activeHero, support) && Math.abs(distToLeader) > 50
+          && (leaderDeltaY < -28 || Math.random() < 0.02)) {
           h.vy = this.jumpVelocity * 0.85;
-        } else if (this.isOnGround(h) && leaderDeltaY > 48 && Math.abs(distToLeader) < 120) {
-          h.vy = 1.5;
         }
 
         const nearestEnemy = this.getNearestEnemy(h);
@@ -2389,10 +2430,13 @@ export class EngineSmash {
 
         const ground = this.isOnGround(e);
         const behavior = e.behavior || this.getEnemyBehavior(e, e.isBoss);
+        if (this.followVerticalRoute(e, target, ground)) {
+          e.vy += this.gravity;
+          this.applyPhysics(e);
+          return;
+        }
         if (ground && dy < -34 && Math.abs(dx) < behavior.verticalAggro) {
-          e.vy = this.jumpVelocity * 0.78 * behavior.jumpBias;
-        } else if (ground && dy > 48 && Math.abs(dx) < 130) {
-          e.vy = 1.5;
+          e.vy = this.arena.field ? launchVelocity(this, e, ground) : this.jumpVelocity * 0.78 * behavior.jumpBias;
         }
 
         if (Math.abs(dx) > Math.max(48, behavior.attackRange - 18)) {
@@ -2658,6 +2702,7 @@ export class EngineSmash {
   updateArenaObjective() {
     if (this.gameOver) return;
     this.objectiveTick++;
+    if (this.arena.field) collectCampaignMark(this);
     const objective = this.arena.objective || 'waves';
     const aliveHeroes = this.heroes.filter(hero => hero.currentHp > 0);
     const aliveEnemies = this.enemies.filter(enemy => enemy.currentHp > 0);
@@ -2705,8 +2750,10 @@ export class EngineSmash {
       const enemiesOnArtifact = aliveEnemies.filter(enemy => Math.hypot(enemy.x - artifact.x, enemy.y - artifact.y) < artifact.radius + 12).length;
       const heroesOnArtifact = aliveHeroes.filter(hero => Math.hypot(hero.x - artifact.x, hero.y - artifact.y) < artifact.radius + 18).length;
       if (enemiesOnArtifact && this.objectiveTick % 28 === 0) {
-        this.artifactHp = Math.max(0, this.artifactHp - enemiesOnArtifact * 5);
-        this.objectivePulse = 'ARTEFACT -';
+        const blocked = Math.min(enemiesOnArtifact, this.arena.field?.shields || 0);
+        if (blocked) this.arena.field.shields -= blocked;
+        this.artifactHp = Math.max(0, this.artifactHp - (enemiesOnArtifact - blocked) * 5);
+        this.objectivePulse = blocked === enemiesOnArtifact ? '◇' : 'ARTEFACT -';
       } else if (heroesOnArtifact && this.objectiveTick % 90 === 0) {
         this.artifactHp = Math.min(100, this.artifactHp + heroesOnArtifact * 3);
         this.objectivePulse = 'ANCRAGE +';
@@ -2907,12 +2954,14 @@ export class EngineSmash {
 
   draw(ctx, animTime, lang = 'fr') {
     this.drawArena(ctx, animTime);
+    if (this.arena.field) drawCampaignLandmark(ctx, this);
 
     this.platforms.forEach(p => {
       this.drawPlatformRail(ctx, p);
       this.drawPlatform(ctx, p, animTime);
     });
 
+    if (this.arena.field) drawCampaignField(ctx, this, lang);
     this.drawHazards(ctx, animTime);
     this.drawStageEvent(ctx, animTime, lang);
     if (!this.isFixedCustomRoster) this.drawObjectiveNodes(ctx, animTime);
@@ -3467,6 +3516,9 @@ export class EngineSmash {
   }
 
   getObjectiveText(lang = 'fr') {
+    if (this.arena.field) {
+      return getSmashObjectiveText(this.arena, lang) + ' ' + this.arena.field.hint[lang === 'fr' ? 0 : 1];
+    }
     return getAliensRescueObjectiveText(this.aliensRescueEncounter, lang)
       || getNihilanthObjectiveText(this.nihilanthEncounter, lang) || getSmashObjectiveText(this.arena, lang);
   }

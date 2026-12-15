@@ -3,6 +3,7 @@ import React, { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import GameCanvas from '../../src/components/GameCanvas.jsx';
 import { EngineRpg } from '../../src/game/engineRpg.js';
+import { getOcCampaignMission } from '../../src/game/ocCampaign.js';
 import { getExpandedStages } from '../../src/game/expandedUniverses.js';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import '../../src/index.css';
@@ -18,9 +19,11 @@ EngineRpg.prototype.update = function (...args) {
 };
 const withEvent = new URLSearchParams(location.search).has('events');
 const mission = new URLSearchParams(location.search).get('mission');
-const campaign = mission && getExpandedStages().find(stage => stage.stageKey === mission && stage.mode === 'RPG');
+const nexus = mission && getOcCampaignMission(mission);
+const campaign = mission && (nexus?.mode === 'RPG' ? nexus
+  : getExpandedStages().find(stage => stage.stageKey === mission && stage.mode === 'RPG'));
 if (mission && !campaign) throw new Error('Unknown RPG mission: ' + mission);
-const team = campaign ? HEROES_DB.filter(hero => hero.universe === campaign.universe).map(hero => hero.id)
+const team = campaign && !nexus ? HEROES_DB.filter(hero => hero.universe === campaign.universe).map(hero => hero.id)
   : ['player_anchor', 'arca_mirelle', 'arca_bastion'];
 const enemy = { name: 'QA target', id: 'qa-target', hp: 500, atk: 5, def: 0, spd: 1, color: '#888888', universe: 'Nexus de Convergence' };
 const stage = { id: 'qa-rpg-lifecycle', name: 'RPG synthetic fixture', universe: 'Nexus de Convergence', mode: 'RPG', disableItems: !withEvent,

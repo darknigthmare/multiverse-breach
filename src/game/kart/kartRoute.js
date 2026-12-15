@@ -96,6 +96,10 @@ export function buildRouteTurns({ waypoints, pathMetrics }) {
 export function routeLabels(signal, lang) {
   if (!signal) return [];
   const en = lang === 'en';
+  if (signal.type === 'rally') return signal.fork.lanes.map(lane => ({
+    text: (lane.jump ? (en ? 'JUMP' : 'SAUT') : (en ? 'GRIP' : 'APPUI')) + (signal.seen[lane.id] ? ' ✓' : ''),
+    color: lane.color
+  }));
   if (signal.type === 'choice') {
     const turbo = { text: 'TURBO' + (signal.link === 'boost' ? ' +' : ''), color: '#65f6ff' };
     const shield = { text: (en ? 'SHIELD' : 'BOUCLIER') + (signal.link === 'shield' ? ' +' : ''), color: '#ffcd70' };

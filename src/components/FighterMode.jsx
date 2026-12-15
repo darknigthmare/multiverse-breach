@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
 import { readBrowserGamepads } from '../game/browserGamepads.js';
+import { fighterArena } from '../game/fighterArena.js';
 import { createFighterGamepads } from '../game/fighterGamepads.js';
 import FighterDuelHud, { FighterChainGuide, FighterGamepadGuide } from './FighterDuelHud.jsx';
 import { fighterBranchKeys } from '../game/fighterChain.js';
@@ -281,6 +282,14 @@ function FighterAssistPanel({
   );
 }
 
+// The second finger of a direction + jump chord does not produce a click
+// on all touch devices. Fire on press, with click-only assistive activation.
+function FighterJumpButton({ title, disabled, onJump }) {
+  return <HeldControlButton title={title} disabled={disabled}
+    onInput={(_, phase) => { if (phase === 'down') onJump(); }}
+    onClick={event => { if (event.detail === 0) onJump(); }}>&uarr;</HeldControlButton>;
+}
+
 function FighterRhythmGuide({ lang, opponentControl, snapshot, padHints }) {
   const fr = lang === 'fr';
   const sides = ['player', 'cpu'].filter(side => snapshot[side]?.rhythm);
@@ -540,6 +549,7 @@ export default function FighterMode({
       || 'Nexus de Convergence'
   ), [activeArchive, opponentHeroes, playerHeroes]);
   const arenaLevelProfile = useMemo(() => getRecentUniverseLevelProfile(arenaUniverse), [arenaUniverse]);
+  const arena = useMemo(() => fighterArena(arenaUniverse, arenaLevelProfile?.material, 960), [arenaLevelProfile, arenaUniverse]);
   const fighterMusicStage = useMemo(() => ({
     id: `fighter-${arenaUniverse}-${opponentHeroes.map(hero => hero.id).join('-') || 'echo'}`,
     name: arenaLevelProfile?.combat?.name || `A.R.C.A. Impact Arena - ${arenaUniverse}`,
@@ -1043,8 +1053,8 @@ export default function FighterMode({
             <span>PROTOCOLE DUEL A.R.C.A.</span>
             <h3 id="fighter-mode-title">{lang === 'fr' ? 'Combat de resonance' : 'Resonance Fighter'}</h3>
             <p>{lang === 'fr'
-              ? 'Une seule arene plane. Une signature active par camp. Les remplacements gardent leurs PV et entrent manuellement ou apres un K.-O.'
-              : 'One flat arena. One active signature per side. Bench fighters keep their health and enter manually or after a K.O.'}</p>
+              ? 'Saute dans le sens des chevrons pour franchir ton rival. Les réservistes conservent leurs PV et entrent sur commande ou après un K.-O.'
+              : 'Jump in the direction of the chevrons to vault your rival. Bench fighters keep their health and enter manually or after a K.O.'}</p>
           </div>
           <div className="fighter-career-summary">
             <span>{lang === 'fr' ? 'ARCHIVE DUEL' : 'FIGHT ARCHIVE'}</span>
@@ -1056,7 +1066,7 @@ export default function FighterMode({
         <div className="fighter-arena-preview">
           <span>{lang === 'fr' ? 'PROCHAINE ARÈNE' : 'NEXT ARENA'}</span>
           <strong>{arenaUniverse}</strong>
-          <small>{arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'Duel de convergence' : 'Convergence duel')}</small>
+          <small>{arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'Duel de convergence' : 'Convergence duel')} · {arena[lang]}</small>
         </div>
         <div className="fighter-versus-grid">
           <section>
@@ -1237,6 +1247,7 @@ export default function FighterMode({
             height="540"
             className="fighter-mode-canvas combat-stage-canvas"
             aria-label={lang === 'fr' ? 'Arene de combat A.R.C.A. jouable' : 'Playable A.R.C.A. fighting arena'}
+            data-fighter-arena={arena.id}
             data-fighter-phase={snapshot.phase}
             data-fighter-timer={snapshot.timer}
             data-fighter-round={snapshot.roundNumber}
@@ -1344,7 +1355,8 @@ export default function FighterMode({
           <span style={{ gridColumn: '1 / -1', color: '#39c5bb', fontSize: 9 }}>J1 / P1</span>
           <HeldControlButton title={lang === 'fr' ? 'Gauche' : 'Left'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('left', phase === 'down', 'player', source)}>&larr;</HeldControlButton>
           <HeldControlButton title={lang === 'fr' ? 'Accroupi' : 'Crouch'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('down', phase === 'down', 'player', source)}>&darr;</HeldControlButton>
-          <button type="button" title={lang === 'fr' ? 'Saut' : 'Jump'} onClick={() => triggerAction('jump')}>&uarr;</button>
+          <FighterJumpButton title={lang === 'fr' ? 'Saut' : 'Jump'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError}
+            onJump={() => triggerAction('jump')} />
           <HeldControlButton title={lang === 'fr' ? 'Droite' : 'Right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'player', source)}>&rarr;</HeldControlButton>
           <HeldControlButton title={lang === 'fr' ? 'Garde [E]' : 'Guard [E]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'player', source)}>{padHints.player ? 'LT' : 'E'}</HeldControlButton>
         </div>
@@ -1368,7 +1380,8 @@ export default function FighterMode({
               <span style={{ gridColumn: '1 / -1', color: '#ff8c50', fontSize: 9 }}>J2 / P2</span>
               <HeldControlButton title={lang === 'fr' ? 'J2 gauche' : 'P2 left'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('left', phase === 'down', 'cpu', source)}>&larr;</HeldControlButton>
               <HeldControlButton title={lang === 'fr' ? 'J2 accroupi' : 'P2 crouch'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('down', phase === 'down', 'cpu', source)}>&darr;</HeldControlButton>
-              <button type="button" title={lang === 'fr' ? 'J2 saut' : 'P2 jump'} onClick={() => triggerAction('jump', 'cpu')}>&uarr;</button>
+              <FighterJumpButton title={lang === 'fr' ? 'J2 saut' : 'P2 jump'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError}
+                onJump={() => triggerAction('jump', 'cpu')} />
               <HeldControlButton title={lang === 'fr' ? 'J2 droite' : 'P2 right'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('right', phase === 'down', 'cpu', source)}>&rarr;</HeldControlButton>
               <HeldControlButton title={lang === 'fr' ? 'Garde J2 [U]' : 'P2 guard [U]'} disabled={!matchStarted || sessionPaused || Boolean(summary) || runtimeError} onInput={(source, phase) => setHeldInput('guard', phase === 'down', 'cpu', source)}>{padHints.cpu ? 'LT' : 'U'}</HeldControlButton>
             </div>
@@ -1525,6 +1538,15 @@ export default function FighterMode({
         </div>
 
         </div>
+          <section className="fighter-rhythm-guide" data-arena-guide={arena.id}>
+            <strong>{arena[lang]} · {lang === 'fr' ? 'Saut directionnel' : 'Directional jump'}</strong>
+            <p>{lang === 'fr'
+              ? 'Maintiens une direction au moment de sauter. Suis les chevrons pour prolonger le saut. Les plaques dorées permettent de sortir du coin.'
+              : 'Hold a direction as you jump. Follow the chevrons for a longer leap. Use the gold plates to escape a corner.'}</p>
+            <p>{lang === 'fr'
+              ? 'L’anneau indique où tu vas retomber. Maintiens bas en descente pour atterrir plus tôt. Une frappe peut interrompre le saut.'
+              : 'The ring predicts your landing. Hold down as you descend to land early. A hit can interrupt your jump.'}</p>
+          </section>
           <FighterGamepadGuide lang={lang} opponentControl={opponentControl} />
           <FighterChainGuide lang={lang} snapshot={snapshot} padHints={padHints} />
           <FighterRhythmGuide lang={lang} snapshot={snapshot} opponentControl={opponentControl} padHints={padHints} />

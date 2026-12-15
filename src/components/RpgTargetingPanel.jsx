@@ -1,4 +1,5 @@
 import React from 'react';
+import RpgTerrainOrder from './RpgTerrainOrder.jsx';
 import { RpgAtbAssist } from './RpgAtbAssist.jsx';
 import { getRpgSourceEffectPresentation, getRpgSourceStatusPresentation } from '../game/rpgTargetingPresentation.js';
 
@@ -8,7 +9,7 @@ const SHAPE_LABELS = { single: ['Une cible', 'Single target'], multi: ['Cibles c
 const RADIAL_LABEL = ['Zone autour du lanceur', 'Area around caster'];
 
 export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWaitChange, onSelect, onConfirm, onCancel,
-  intent, onAssist, onCycle,
+  intent, onAssist, onCycle, onTerrain,
   possessionCommands = [], sourceStatusActors = [], onPossessedTargeting, onReleasePossession }) {
   const fr = lang === 'fr';
   const locale = fr ? 0 : 1;
@@ -19,7 +20,7 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
   const controlDuration = Number(targeting?.profile?.controlDuration);
   const sourceEffect = getRpgSourceEffectPresentation(targeting, lang);
   return (
-    <section className={targeting?.assist ? 'rpg-assist-panel' : canCycle ? 'rpg-aim-panel' : undefined} aria-label={fr ? 'Ciblage RPG' : 'RPG targeting'} style={{ marginBottom: 12 }}>
+    <section className={targeting?.assist ? 'rpg-assist-panel' : canCycle || targeting?.terrain ? 'rpg-aim-panel' : undefined} aria-label={fr ? 'Ciblage RPG' : 'RPG targeting'} style={{ marginBottom: 12 }}>
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, marginBottom: 10 }}>
         <input type="checkbox" checked={wait} disabled={paused} onChange={event => onWaitChange(event.target.checked)} />
         {fr ? 'Attendre pendant le choix des cibles' : 'Wait while selecting targets'}
@@ -134,6 +135,7 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
               );
             })}
           </div>
+          <RpgTerrainOrder terrain={targeting.terrain} lang={lang} paused={paused} onTerrain={onTerrain} />
           <RpgAtbAssist assist={targeting.assist} intent={intent} lang={lang} paused={paused} onSelect={onAssist} />
           {!targeting.valid && targeting.assist?.valid !== false && <p role="status" style={{ fontSize: 12, color: '#ffd48c' }}>
             {fr ? 'Choisis une cible valide. Si elle est devenue indisponible, annule ou change de cible : aucune ressource ne sera dépensée.' : 'Choose a valid target. If it became unavailable, cancel or select another: no resources will be spent.'}

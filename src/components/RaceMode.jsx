@@ -69,6 +69,20 @@ function KartScout({ id, upgrades, plan, onPlan, lang }) {
   </section>;
 }
 
+function RallyBranches({ seen = [], active, lang }) {
+  return <div className="kart-rally-branches">
+    {[0, 1].map(index => <div key={index} data-active={active === index}>
+      F{index + 1}
+      {[0, 1].map(i => {
+        const done = seen[index * 2 + i];
+        const title = i === 0 ? (lang === 'fr' ? 'Gauche' : 'Left') : (lang === 'fr' ? 'Droite' : 'Right');
+        return <b key={i} data-rally={index === i ? 'jump' : 'grip'}
+          aria-label={title + (done ? ' ✓' : ' —')}>{i === 0 ? '←' : '→'}{done ? '✓' : '·'}</b>;
+      })}
+    </div>)}
+  </div>;
+}
+
 function TrackObjective({ objective, complete, lang }) {
   if (!objective) return null;
   const fr = lang === 'fr';
@@ -252,7 +266,9 @@ export default function RaceMode({
   const closeRaceMenu = useCallback(() => setRaceMenuOpen(false), []);
   const [pilotId, setPilotId] = useState(null);
   const [renderMode, setRenderMode] = useState('3d');
-  const [timeTrial, setTimeTrial] = useState(false);
+  const [eventType, setEventType] = useState('race');
+  const timeTrial = eventType === 'trial';
+  const rally = eventType === 'rally';
   const [cameraMode, setCameraMode] = useState('chase');
   const [pilotQuery, setPilotQuery] = useState('');
   const [pilotUniverse, setPilotUniverse] = useState('');
@@ -349,7 +365,7 @@ export default function RaceMode({
   // Keep a finished race mounted even if its success removes the last match.
   const track = trackId && (raceStarted || filteredTracks.some(option => option.id === trackId)) ? RACE_TRACKS[trackId] : null;
   const [scout, setScout] = useState(null);
-  const linePlan = !timeTrial && scout?.id === track?.id && scout?.upgrades === garageUpgrades ? scout.result : null;
+  const linePlan = !timeTrial && !rally && scout?.id === track?.id && scout?.upgrades === garageUpgrades ? scout.result : null;
   const trialRecord = useKartTrialRecord(timeTrial ? track : null, roster);
   const referenceLap = trialRecord.record;
   const canLaunch = Boolean(pilotSpec && ownedPilotIds.has(pilotSpec.heroId)
@@ -380,7 +396,7 @@ export default function RaceMode({
   // Parent callbacks and collection objects may change without starting a race.
   // A setup is captured at launch/restart; garage upgrades intentionally stay live.
   const raceSetupRef = useRef(null);
-  raceSetupRef.current = { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, lang, timeTrial, linePlan, referenceLap, saveTrial: trialRecord.save };
+  raceSetupRef.current = { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, lang, timeTrial, rally, linePlan, referenceLap, saveTrial: trialRecord.save };
   useEffect(() => { if (engineRef.current) engineRef.current.lang = lang; }, [lang]);
   useEffect(() => { rendererRef.current?.setCameraMode(cameraMode); }, [cameraMode]);
   const updateCareerRef = useRef(updateCareer);
@@ -444,13 +460,13 @@ export default function RaceMode({
     if (!raceStarted || !RACE_TRACKS[trackId]) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, timeTrial, linePlan, referenceLap, saveTrial } = raceSetupRef.current;
+    const { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, timeTrial, rally, linePlan, referenceLap, saveTrial } = raceSetupRef.current;
     const runGuard = createRaceRunGuard();
     runGuardRef.current = runGuard;
     setRuntimeError(false);
     const engine = new EngineRace(960, 540, raceSummary => {
       if (!runGuard.claim()) return;
-      if (!timeTrial) updateCareerRef.current(prev => applyRaceResult(prev, raceSummary));
+      if (!timeTrial && !rally) updateCareerRef.current(prev => applyRaceResult(prev, raceSummary));
       setSummary(raceSummary);
       setSnapshot(prev => ({ ...prev, grade: raceSummary.grade, rank: raceSummary.rank, time: raceSummary.time }));
       raceMusicStateRef.current = 'result';
@@ -462,7 +478,7 @@ export default function RaceMode({
       });
       onSessionEndRef.current?.({ reason: 'completed', report: raceSummary });
     }, trackId, garageUpgradesRef.current, selectedKart, pilotSpec, {
-      timeTrial, linePlan, referenceLap,
+      timeTrial, rally, linePlan, referenceLap,
       onTrialRecord: record => { if (runGuard.isActive()) saveTrial(record); }
     });
     engine.lang = raceSetupRef.current.lang;
@@ -560,6 +576,10 @@ export default function RaceMode({
             scoutDirection: engine.getScoutTarget()?.side || 0,
             time: engine.player.finishTime || engine.time,
             trial: engine.trial?.getHud(),
+            rally: engine.rally && {
+              seen: [...engine.rally.seen], count: engine.rally.count,
+              fork: signal?.fork?.index, surface: signal?.fork?.surface
+            },
             progress: engine.player.finished ? 100 : Math.floor(telemetry.routeProgress * 100),
             rival: telemetry.rival,
             grade: engine.player.finished ? engine.getRaceSummary().grade : null,
@@ -664,7 +684,7 @@ export default function RaceMode({
   const resetRace = () => {
     if (sessionPaused || (sessionPausedRef.current && !raceMenuOpen)) return;
     if (raceMenuOpen) {
-      if (!timeTrial || summary || runtimeError) return;
+      if ((!timeTrial && !rally) || summary || runtimeError) return;
       // Retain completed laps only. A retry abandons the partial lap without
       // reporting a race completion or ending the dedicated session.
       closeRaceMenu();
@@ -800,6 +820,18 @@ export default function RaceMode({
   const splitLabel = split && (split.delta != null || split.gate === snapshot.trial.gateCount
     ? (lang === 'fr' ? 'Tour' : 'Lap') : `S${split.gate}`);
   const trialName = lang === 'fr' ? 'Contre-la-montre' : 'Time trial';
+  const rallyName = lang === 'fr' ? 'Rallye des failles' : 'Rift rally';
+  const rallyHelp = lang === 'fr'
+    ? 'Deux fourches par tour. Maintiens ← ou → jusqu’à la ligne blanche et change de côté au tour suivant pour valider les quatre voies. Le centre te freine. En solo, sans objets, améliorations, records ni gains de carrière.'
+    : 'Two forks per lap. Hold ← or → to the white line, then switch sides next lap to clear all four branches. The centre slows you down. Solo, without items, upgrades, records or career rewards.';
+  const rallyFork = snapshot.rally?.fork;
+  const rallyTerrain = snapshot.rally?.surface === 'ice'
+    ? (lang === 'fr' ? 'Glace' : 'Ice') : (lang === 'fr' ? 'Boue' : 'Mud');
+  const rallyBrief = <div className="kart-rally-brief">
+    <strong>{lang === 'fr' ? '4 voies à franchir' : 'Clear all 4 branches'}</strong>
+    <span>{lang === 'fr' ? '↑ Saut · survole la glace ou la boue avec un turbo' : '↑ Jump · boost over ice or mud'}</span>
+    <span>{lang === 'fr' ? '≡ Appui · garde ton adhérence pendant 1,65 s' : '≡ Grip · hold the road for 1.65 s'}</span>
+  </div>;
   const trialHelp = lang === 'fr'
     ? 'Le fantôme de ton meilleur tour reste sur cet appareil. Compare ton avance aux bornes bleues. Roule en solo, sans objets, améliorations ni récompenses de carrière.'
     : 'Your fastest lap stays on this device as a ghost. Compare your pace at blue checkpoints. Drive solo without items, upgrades or career rewards.';
@@ -818,27 +850,28 @@ export default function RaceMode({
 
   const raceSystemPanel = <ImmersiveDrawer open={raceMenuOpen} onClose={closeRaceMenu} lang={lang} title={lang === 'fr' ? 'Garage & carnet de course' : 'Garage & race log'}>
     {timeTrial && <p>{trialHelp}</p>}
+    {rally && <p>{rallyHelp}</p>}
     {timeTrial && track && <KartTrialRecords key={track.id} trial={trialRecord} track={track} formatTime={formatRaceTime} lang={lang} editable={!raceStarted} />}
-    {timeTrial && raceStarted && <button className="btn-retro" type="button" onClick={resetRace}>
-      {lang === 'fr' ? 'REPARTIR DU DÉPART' : 'RESTART TRIAL'}
+    {(timeTrial || rally) && raceStarted && <button className="btn-retro" type="button" onClick={resetRace}>
+      {lang === 'fr' ? 'REPARTIR DU DÉPART' : rally ? 'RESTART RALLY' : 'RESTART TRIAL'}
     </button>}
     <p>{lang === 'fr'
       ? 'Au signal ACC, accélère et maintiens jusqu’au départ. En virage, maintiens DRIFT dès que tu dépasses 80. Relâche après un, deux ou trois paliers pour déclencher le turbo. Freiner annule la charge.'
       : 'Press and hold the accelerator at the ACC cue until launch. Above 80, hold DRIFT through turns. Release after one, two or three bars to boost. Braking cancels the charge.'}</p>
-    {!timeTrial && <p>{lang === 'fr'
+    {!timeTrial && !rally && <p>{lang === 'fr'
       ? 'Le cercle sur la carte suit ton objectif. Pour le podium, repère le dernier pilote à dépasser ou le premier poursuivant hors du top 3. En course chronométrée, le cercle avance à l’allure moyenne requise.'
       : 'The map ring tracks your goal. For a podium, watch the last driver to pass or the first challenger outside the top three. In a timed race, the ring moves at the required average pace.'}</p>}
-    {!timeTrial && <p>{lang === 'fr'
+    {!timeTrial && !rally && <p>{lang === 'fr'
       ? 'Reste 0,4 s dans le sillage d’un kart à plus de 120. Quand ACC s’allume, appuie de nouveau sur l’accélérateur dans les 1,25 s pour une relance. Quitte le sillage pour recharger. Freiner annule la relance.'
       : 'Draft behind a kart for 0.4 s above 120. When ACC lights up, tap the accelerator again within 1.25 s for a burst. Leave the slipstream to recharge. Braking cancels the burst.'}</p>}
     {steeringToggle}
     <p>{lang === 'fr'
       ? 'Avec l’assistance, maintiens gauche ou droite pour choisir ta voie. Relâche pour revenir au centre. Coupe l’assistance pour diriger le kart librement.'
       : 'With lane assist, hold left or right to pick your line. Release to centre the kart. Turn it off for free steering.'}</p>
-    <p>{lang === 'fr'
+    {!rally && <p>{lang === 'fr'
       ? 'Franchis une borne par paire et par tour. Les chevrons cyan donnent un turbo. Le bouclier ambre absorbe un choc et améliore l’adhérence pendant 2,5 s.'
-      : 'Cross one pad per pair each lap. Cyan arrows grant a turbo. The amber shield absorbs one hit and improves grip for 2.5 s.'}</p>
-    <RouteBrief lang={lang} />
+      : 'Cross one pad per pair each lap. Cyan arrows grant a turbo. The amber shield absorbs one hit and improves grip for 2.5 s.'}</p>}
+    {rally ? rallyBrief : <RouteBrief lang={lang} />}
     <p>{lang === 'fr'
       ? 'Manette standard · stick gauche pour tourner, RT ou A pour accélérer, LT ou B pour freiner, RB pour déraper, X pour l’objet, Y pour se réancrer.'
       : 'Standard gamepad · steer with the left stick, RT or A to accelerate, LT or B to brake, RB to drift, X for item, Y to recover.'}</p>
@@ -848,10 +881,10 @@ export default function RaceMode({
         <option value="overview">{lang === 'fr' ? 'Vue aérienne 3D' : '3D overview'}</option>
       </select>
     </label>}
-    {raceStarted && <p role="status">{timeTrial
+    {raceStarted && <p role="status">{timeTrial || rally
       ? (lang === 'fr' ? 'Chrono en pause.' : 'Timer paused.')
       : (lang === 'fr' ? 'Course en pause. Les améliorations conservent la course en cours.' : 'Race paused. Upgrades preserve the current race.')}</p>}
-          {!timeTrial && <div className="race-career-card">
+          {!timeTrial && !rally && <div className="race-career-card">
             <span>{lang === 'fr' ? 'Carriere kart' : 'Kart career'}</span>
             <div className="race-career-grid">
               <strong>{career.garageParts}</strong><small>parts</small>
@@ -864,7 +897,7 @@ export default function RaceMode({
             <span>{lang === 'fr' ? 'Garage Nexus' : 'Nexus garage'}</span>
             {displayedKartSpec && <KartSpritePreview spec={displayedKartSpec} kind="kart" className="kart-garage-preview" />}
             <strong>{selectedKartName}</strong>
-            {!timeTrial && <div className="race-upgrade-list">
+            {!timeTrial && !rally && <div className="race-upgrade-list">
               {Object.entries(KART_GARAGE_UPGRADES).map(([upgradeId, upgrade]) => {
                 const level = career.upgrades[upgradeId] || 0;
                 const cost = upgrade.cost(level);
@@ -931,13 +964,16 @@ export default function RaceMode({
 
         <fieldset className="kart-presentation-choice kart-event-choice">
           <legend>{lang === 'fr' ? 'Épreuve' : 'Event'}</legend>
-          <label><input type="radio" name="kart-event" value="race" checked={!timeTrial} onChange={() => setTimeTrial(false)} />
+          <label><input type="radio" name="kart-event" value="race" checked={eventType === 'race'} onChange={() => setEventType('race')} />
             {lang === 'fr' ? 'Course à quatre' : 'Four-kart race'}</label>
-          <label><input type="radio" name="kart-event" value="trial" checked={timeTrial} onChange={() => setTimeTrial(true)} />
+          <label><input type="radio" name="kart-event" value="trial" checked={timeTrial} onChange={() => setEventType('trial')} />
             {trialName}</label>
+          <label><input type="radio" name="kart-event" value="rally" checked={rally} onChange={() => setEventType('rally')} />
+            {rallyName}</label>
           {timeTrial && <p>{trialHelp}</p>}
+          {rally && <p>{rallyHelp}</p>}
         </fieldset>
-        <RouteBrief lang={lang} />
+        {rally ? rallyBrief : <RouteBrief lang={lang} />}
         <div className="race-preflight-grid">
           <section className="race-preflight-section">
             <span className="race-preflight-label">{lang === 'fr' ? '1. PILOTE' : '1. PILOT'}</span>
@@ -1030,9 +1066,9 @@ export default function RaceMode({
                   <progress value={completed.size} max={total} aria-label={seriesTitles[id][lang === 'fr' ? 0 : 1]} />
                 </button>)}
               </div>
-              {timeTrial && goals.remaining.size > 0 && <div className="kart-goal-race">
+              {(timeTrial || rally) && goals.remaining.size > 0 && <div className="kart-goal-race">
                 <span>{lang === 'fr' ? 'Seule la course à quatre valide ces objectifs.' : 'Only four-kart races count towards these objectives.'}</span>
-                <button type="button" onClick={() => setTimeTrial(false)}>{lang === 'fr' ? 'Passer en course' : 'Switch to race'}</button>
+                <button type="button" onClick={() => setEventType('race')}>{lang === 'fr' ? 'Passer en course' : 'Switch to race'}</button>
               </div>}
             </div>
             <div className="kart-catalog-filters">
@@ -1049,7 +1085,8 @@ export default function RaceMode({
                   <strong>{trackOption.name[lang] || trackOption.name.fr}</strong>
                   <span>{trackOption.universe || 'Nexus de Convergence'}</span>
                   <small>{lang === 'fr' ? 'Difficulté' : 'Difficulty'} {trackOption.difficulty} · {trackOption.laps} {lang === 'fr' ? 'tours' : 'laps'}</small>
-                  <TrackObjective objective={trackOption.objective} complete={goals.completed.has(trackOption.id)} lang={lang} />
+                  {rally ? <small>{lang === 'fr' ? '2 fourches · 4 voies' : '2 forks · 4 branches'}</small>
+                    : <TrackObjective objective={trackOption.objective} complete={goals.completed.has(trackOption.id)} lang={lang} />}
                   {trackOption.fidelityStatus && <small className="kart-track-status">{trackOption.fidelityStatus === 'prototype-unverified'
                     ? (lang === 'fr' ? 'Prototype · décors à détailler' : 'Prototype · scenery in progress')
                     : trackOption.fidelityStatus === 'original-unverified'
@@ -1076,7 +1113,7 @@ export default function RaceMode({
         </div>
 
         {timeTrial && track && <KartTrialRecords key={track.id} trial={trialRecord} track={track} formatTime={formatRaceTime} lang={lang} editable />}
-        {!timeTrial && track && <KartScout key={track.id + JSON.stringify(garageUpgrades)} id={track.id}
+        {!timeTrial && !rally && track && <KartScout key={track.id + JSON.stringify(garageUpgrades)} id={track.id}
           upgrades={garageUpgrades} plan={linePlan} onPlan={setScout} lang={lang} />}
         <div className="race-preflight-launch">
           <div>
@@ -1107,7 +1144,8 @@ export default function RaceMode({
         {!dedicatedSession && onPauseRequest && <button type="button" className="btn-retro" onClick={onPauseRequest}>PAUSE</button>}
         <div className="race-telemetry" role="region" aria-label={lang === 'fr' ? 'Telemetrie de course' : 'Race telemetry'}>
           <div className="race-stat-grid">
-            {timeTrial ? <div className="kart-trial-gap">
+            {rally ? <div><span>{lang === 'fr' ? 'Voies' : 'Branches'}</span><strong>{snapshot.rally?.count || 0}/4</strong></div>
+              : timeTrial ? <div className="kart-trial-gap">
               <span>{lang === 'fr' ? 'Écart' : 'Gap'} · s</span>
               <strong data-behind={liveDelta > 0.005}>{splitString(liveDelta)}</strong>
             </div> : <div><span>Position</span><strong>{snapshot.rank}/4</strong></div>}
@@ -1116,7 +1154,8 @@ export default function RaceMode({
             <div><span>{lang === 'fr' ? 'Temps' : 'Time'}</span><strong>{formatRaceTime(timeTrial ? snapshot.trial?.time : snapshot.time)}</strong></div>
           </div>
           {renderMode === '3d' && <div className="kart-lap-bar">
-            {!timeTrial && <RaceGoal objective={track.objective} snapshot={snapshot} lang={lang} />}
+            {!timeTrial && !rally && <RaceGoal objective={track.objective} snapshot={snapshot} lang={lang} />}
+            {rally && <span>{rallyFork == null ? rallyName : 'F' + (rallyFork + 1) + ' · ' + rallyTerrain}</span>}
             <div className="kart-lap-track" aria-hidden="true"><i style={{ width: `${snapshot.progress || 0}%` }} /></div>
             <b>{snapshot.progress || 0}%</b>
             {linePlan && <span className="kart-scout-direction">{scoutLabel}</span>}
@@ -1154,11 +1193,11 @@ export default function RaceMode({
             data-lap={snapshot.lap}
             data-track-factor={snapshot.trackFactor.toFixed(2)}
             data-render-mode={renderMode}
-            data-event={timeTrial ? 'trial' : 'race'}
+            data-event={eventType}
             data-pilot-id={pilotSpec?.heroId}
           />
           <p className="gameplay-live-status" role="status" aria-live="polite">
-            {timeTrial
+            {rally ? `${rallyName}. ${snapshot.objective || ''}. ${rallyFork != null ? rallyTerrain : ''}` : timeTrial
               ? `${trialName}. ${lang === 'fr' ? 'Tour' : 'Lap'} ${snapshot.lap}/${track.laps}. ${splitString(split?.delta)}`
               : lang === 'fr'
               ? `Course ${snapshot.raceState}. Position ${snapshot.rank} sur 4. Tour ${snapshot.lap} sur ${track.laps}.`
@@ -1178,7 +1217,13 @@ export default function RaceMode({
           </div>}
           {summary && (
             <div className="race-result-banner" role="region" aria-label={lang === 'fr' ? 'Bilan de course' : 'Race results'}>
-              {summary.trial ? <TrialResult summary={summary} lang={lang} storageStatus={trialRecord.status} /> : <>
+              {summary.rally ? <>
+                <strong>{summary.rally.count === 4
+                  ? (lang === 'fr' ? 'FAILLE STABILISÉE' : 'RIFT STABILISED')
+                  : (lang === 'fr' ? 'FAILLE INCOMPLÈTE' : 'RIFT INCOMPLETE')} · {summary.rally.count}/4</strong>
+                <span>{formatRaceTime(summary.time)} · {lang === 'fr' ? 'Passages manqués' : 'Missed gates'} · {summary.rally.missed}</span>
+                <RallyBranches seen={summary.rally.seen} lang={lang} />
+              </> : summary.trial ? <TrialResult summary={summary} lang={lang} storageStatus={trialRecord.status} /> : <>
               <strong>{lang === 'fr' ? 'COURSE STABILISEE' : 'RACE STABILIZED'} // {summary.grade}</strong>
               <span>
                 {lang === 'fr'
@@ -1212,7 +1257,10 @@ export default function RaceMode({
 
         <aside className="race-side-panel" inert={Boolean(summary || runtimeError)}>
           <div className="race-hud-dock">
-            {timeTrial ? <div className="race-cache-card kart-trial-clock">
+            {rally ? <div className="race-cache-card kart-rally-card">
+              <span>{lang === 'fr' ? 'Voies' : 'Branches'} · {snapshot.rally?.count || 0}/4</span>
+              <RallyBranches seen={snapshot.rally?.seen} active={rallyFork} lang={lang} />
+            </div> : timeTrial ? <div className="race-cache-card kart-trial-clock">
               <span>{lang === 'fr' ? 'Fantôme' : 'Ghost'}</span>
               <strong>{lapBest == null ? (lang === 'fr' ? '1er tour' : 'First lap') : formatRaceTime(lapBest)}</strong>
               <div aria-hidden="true">{Array.from({ length: track.checkpoints.length }, (_, i) => (
@@ -1239,8 +1287,8 @@ export default function RaceMode({
             </div>}
             <div ref={touchControlsRef} className="race-touch-controls">
               <button type="button" className="btn-retro" data-burst={snapshot.draftReady || undefined} onClick={tapAccelerator} {...touchControlProps('up')}>ACC{snapshot.draftReady ? ' +' : snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
-              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection < 0 || undefined} data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
-              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection > 0 || undefined} data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
+              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection < 0 || undefined} data-rally={rallyFork == null ? undefined : rallyFork === 0 ? "jump" : "grip"} data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
+              <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection > 0 || undefined} data-rally={rallyFork == null ? undefined : rallyFork === 1 ? "jump" : "grip"} data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT{snapshot.driftTier > 0 && <small> {snapshot.driftTier}/3</small>}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('down'); }} {...touchControlProps('down')}>{lang === 'fr' ? 'FREIN' : 'BRAKE'}</button>
               <button type="button" className="btn-retro" onClick={recoverPlayer}>{lang === 'fr' ? 'REANCRER' : 'RECOVER'}</button>

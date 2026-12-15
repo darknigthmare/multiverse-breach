@@ -58,6 +58,15 @@ export function traceCityObjectives(city) {
   if (vista) add('vista', city.vistas, vista.vistaId, vista.label + ' · ' + vista.title, vista.districtId);
   if (relay) add('relay', city.relays, relay.relayId, relay.label, relay.districtId);
   if (trial) add('trial', city.trials, 'relay-A', trial.label, trial.id);
+  const crossing = city.nextCrossing;
+  if (crossing) {
+    const { label, id } = crossing.district;
+    const reverse = crossing.id === 'back';
+    add('crossing', city.crossings, crossing.id, {
+      fr: label + (reverse ? ' · Retour' : ' · Aller'),
+      en: label + (reverse ? ' · Return' : ' · Outbound')
+    }, id);
+  }
   if (report) {
     const useSteps = report.status !== 'available' && report.index * city.dossiers.total >= city.dossiers.done * report.total;
     add('report', useSteps ? progressRatio(report.index, report.total) : city.dossiers,

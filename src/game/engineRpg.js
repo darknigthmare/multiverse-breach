@@ -43,7 +43,8 @@ import { cleanseRpgStatuses, getRpgCleansableStatuses, getRpgReviveHp } from './
 import { applyCombatHealing, getCombatHealingAmount } from './combatHealing.js';
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
-import { campaignFloorMaterial, drawFloorObjective, drawFloorShadow, rpgFloorHorizon } from './rpgArenaFloor.js';
+import { campaignFloorMaterial, drawCampaignFloor, drawFloorObjective, drawFloorShadow, rpgFloorHorizon } from './rpgArenaFloor.js';
+import { nexusSite, RpgNexusTerrain } from './rpgNexusTerrain.js';
 import { calculateRpgDamage, getRpgActionProfile, getRpgEligibleTargets, resolveRpgTargets, rpgUnitId } from './rpgTargeting';
 import { resolveCombatAbility, resolveCombatHeroSpriteActor, resolveUniverseSummon } from './combatIdentity';
 import { getCombatEntityFrame } from './combat/entityAssets';
@@ -98,6 +99,8 @@ export class EngineRpg {
     this.piratesCurseEncounter = createPiratesCurseEncounter(stage);
     this.levelProfile = getRecentUniverseLevelProfile(stage.universe);
     this.floorMaterial = campaignFloorMaterial(stage);
+    const site = nexusSite(stage);
+    this.terrain = site && new RpgNexusTerrain(site);
     this.opponentControl = stage.customBattle?.opponentControl === 'p2' ? 'p2' : 'cpu';
     this.singleRoster = stage.customBattle?.singleRoster === true
       && Array.isArray(enemiesData.customRoster);
@@ -366,6 +369,7 @@ export class EngineRpg {
     // Invalidate incoming effects synchronously, even when this actor had no
     // queued action of its own. A same-tick revival cannot hide the old life.
     this.actorLifetimes.set(actor, (this.actorLifetimes.get(actor) || 0) + 1);
+    this.terrain?.release(actor);
     actor.rpgActionVersion = (actor.rpgActionVersion || 0) + 1;
     if (actor.rpgSourceSequence) actor.rpgSourceSequence.cancelled = true;
     actor.rpgSourceSequence = null;
@@ -424,6 +428,7 @@ export class EngineRpg {
   }
 
   dispose() {
+    if (this.terrain) this.heroes.forEach(actor => this.terrain.release(actor));
     clearSourceMechanicsWave17([...this.heroes,...this.enemies],'dispose');
     this.disposed = true;
     this.finishSummon();
@@ -1004,6 +1009,10 @@ export class EngineRpg {
     return null;
   }
 
+  selectTerrain(index) {
+    return this.terrain?.select(this, index) ?? false;
+  }
+
   selectAtbAssist(partnerId) {
     if (!this.targeting || this.paused || this.disposed || this.gameOver) return false;
     const { actor, abilityType, side, selectedTargetIds } = this.targeting;
@@ -1099,6 +1108,7 @@ export class EngineRpg {
     const manual = profile.shape !== 'group' && profile.delivery !== 'radial';
     const compareAim = manual && ['area', 'line', 'cone'].includes(profile.shape);
     return {
+      terrain: this.terrain?.preview(this.targeting, this),
       assist,
       side, actorId: rpgUnitId(actor), actorName: actor.name, abilityType,
       abilityName: profile.name, profile, zone: resolved.zone,
@@ -1121,6 +1131,7 @@ export class EngineRpg {
       previewTargetIds: resolved.targets.map(rpgUnitId),
       estimates, estimate: estimates,
       valid: resolved.valid && this.canUseAction(actor, abilityType, side)
+        && (this.targeting.terrainIndex == null || this.terrain?.available(this.targeting.terrainIndex))
         && (!this.targeting.assist || assist?.valid === true),
       reason: resolved.reason
     };
@@ -1193,9 +1204,13 @@ export class EngineRpg {
     const resolved = resolveRpgTargets({ ...context, selectedTargetIds });
     const assist = this.targeting.assist;
     if (!resolved.valid || (assist && !this.atbAssist.preview(this, context, resolved, assist)?.valid)) return false;
+    const { terrainIndex } = this.targeting;
+    if (terrainIndex != null && (!this.terrain?.choiceAllowed(this.targeting) || !this.terrain.available(terrainIndex))) return false;
     this.targeting = null;
     // The signature director forwards exactly the action context and target IDs.
-    return this.issueRpgCommand(assist ? { ...context, assist } : context, selectedTargetIds);
+    const started = this.issueRpgCommand(assist ? { ...context, assist } : context, selectedTargetIds);
+    if (started && terrainIndex != null) this.terrain.commit(this, actor, terrainIndex);
+    return started;
   }
 
   triggerEnemyAbility(enemyOrType = 'simple', maybeType = null, selectedTargetIds = null) {
@@ -2157,7 +2172,10 @@ export class EngineRpg {
       this.particles.add(defender.x,defender.y-45,0,-1.2,'#3498db',11,50,'text','DEF DOWN');
     }
     const unshielded = absorbBattleItemDamage(defender, splitDmg);
-    const mitigatedDmg = sourceOptions.coverHit?.(defender, unshielded) ?? unshielded;
+    let mitigatedDmg = sourceOptions.coverHit?.(defender, unshielded) ?? unshielded;
+    if (this.terrain?.shield && this.enemies.includes(attacker) && this.heroes.includes(defender)) {
+      mitigatedDmg = this.terrain.absorb(mitigatedDmg);
+    }
     const minimumHp = Math.max(floor, sourceOptions.nonlethal ? 1 : 0);
     const finalDmg = minimumHp ? Math.min(mitigatedDmg, Math.max(0, defender.currentHp - minimumHp)) : mitigatedDmg;
     const dealtDamage = Math.min(defender.currentHp, finalDmg);
@@ -2358,6 +2376,7 @@ export class EngineRpg {
 
     this.advanceRpgSourceBladeApproachWave16();
     this.advanceActions();
+    this.terrain?.tick(this);
     [...this.heroes, ...this.enemies].forEach(tickCombatEventBuffs);
     // Repair legacy/event HP writes before wave/victory checks. A body falling
     // during the curse or the source finale is not a mortal crew death. The
@@ -2866,6 +2885,10 @@ export class EngineRpg {
   draw(ctx, animTime, lang = 'fr', { showSummonCaption = true } = {}) {
     const sceneMedic = this.activeSummon?.sourceMedicWave17;
     if (this.floorMaterial) {
+      if (this.terrain) {
+        drawCampaignFloor(ctx, this.stage, this.width, this.height, this.getFloorHorizon());
+        this.terrain.draw(ctx, this);
+      }
       const selected = this.getSelectedHero();
       drawFloorObjective(ctx, this.stage, this.width, this.height, this.getFloorHorizon(),
         finaleSnapshot(this.originalFinale, this.enemies));

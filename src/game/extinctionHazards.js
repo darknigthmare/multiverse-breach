@@ -121,7 +121,7 @@ export function drawExtinctionHazardRadar(ctx, state, margin, radar) {
     ctx.lineWidth = 1 / scale;
     ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
     for (const box of obstacles) {
-      ctx.fillStyle = box.kind === 'pylon' ? '#a9b3cf' : '#dfaa58';
+      ctx.fillStyle = box.shutter ? box.color : box.kind === 'pylon' ? '#a9b3cf' : '#dfaa58';
       ctx.fillRect(box.x, box.y, box.w, box.h);
     }
     for (const pad of boostPads) {
@@ -145,6 +145,15 @@ export function drawExtinctionHazardRadar(ctx, state, margin, radar) {
   };
   for (const area of margin?.areas || []) plot(area, margin.active ? '#aff8ff' : '#ffe49d', 'rgba(78,228,243,0.18)');
   for (const zone of state.glitchZones || []) plot(zone, '#ff996d', 'rgba(251,93,85,0.55)');
+  for (const control of state.arena?.controls || []) {
+    const p = getExtinctionRadarPoint(state, control, radar.radius);
+    if (!p || control.open) continue;
+    ctx.fillStyle = control.color;
+    ctx.strokeStyle = '#06101f';
+    ctx.lineWidth = 1;
+    ctx.fillRect(radar.x + p.x - 3, radar.y + p.y - 3, 6, 6);
+    ctx.strokeRect(radar.x + p.x - 3, radar.y + p.y - 3, 6, 6);
+  }
   for (const gate of state.arena?.gates || []) {
     const p = getExtinctionRadarPoint(state, gate, radar.radius);
     if (!p) continue;

@@ -1,4 +1,5 @@
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
+import { rallyLift } from './kartRally.js';
 import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addObjectivePin, addRouteSignal, addScoutArrow, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
 import { KART_MATERIAL, KART_MESH_FRAGMENT, KART_SKY_FRAGMENT, makeKartSurfaceGrain } from './kartMaterials3D.js';
 import { buildKartMesh, KART_MODEL_SCALE } from './kartModel.js';
@@ -565,10 +566,11 @@ export class KartRenderer3D {
       const hologram = racer === ghost;
       const spec = racer.kartSpec;
       const mesh = this._kartMesh(spec, racer);
-      const altitude = kartJumpHeight(racer.air);
+      const lift = engine.rally ? rallyLift(engine.rally.forks, racer) : 0;
+      const altitude = kartJumpHeight(racer.air) + lift;
       const shadowScale = 1 - altitude / 80;
       this.gl.depthMask(false);
-      const ground = kartSurfaceMatrix(terrain, racer.x, racer.y, racer.angle, 1.02);
+      const ground = kartSurfaceMatrix(terrain, racer.x, racer.y, racer.angle, 1.02 + (racer.air > 0 ? 0 : lift));
       if (!hologram) this._drawMesh(shadow, multiply4(ground, scale4(20 * shadowScale, 1, 27 * shadowScale)),
         [0.015, 0.025, 0.03, 0.69 * shadowScale], 0);
       if (racer.boost > 0) {

@@ -1,3 +1,4 @@
+import { cityFlowReading, cityFlowSpeed } from './mosaicCityFlow.js';
 import { getMosaicZoneAnchor, getMosaicNavigationObstacles, isMosaicPositionBlocked, isMosaicSegmentClear, planMosaicPath } from './mosaicCityRuntime.js';
 import { getCityRelayState, summarizeCityRelays } from './mosaicCityRelays.js';
 
@@ -196,9 +197,9 @@ export function cityAtlasProgress(universes, progress) {
 
 // The same physical step bounds apply to manual control and guidance. Restoring
 // a save, switching portals and inspecting the map cannot award a discovery.
-export function discoverCityView(progress, atlas, { districtId, from, to, distance, obstacles }) {
+export function discoverCityView(progress, atlas, { districtId, from, to, distance, obstacles, flowRun, tick }) {
   if (atlas.districtId !== districtId || atlas.complete || !Number.isFinite(distance) || distance <= 0
-    || distance > 2.35 * 60 * .05 + .001) return null;
+    || distance > cityFlowSpeed(flowRun, tick) * 60 * .05 + .001) return null;
   const displacement = Math.hypot(to.x - from.x, to.y - from.y);
   if (!Number.isFinite(displacement) || displacement <= 0 || displacement > distance + .001) return null;
   const saved = progress.cityAtlas?.[districtId];
@@ -260,7 +261,10 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
   const run = state.relayRun;
   const request = state.pendingInteraction;
   let goal, kind, relayId;
-  if (state.destination) {
+  if (state.flowRun?.districtId === district.id && !request) {
+    kind = 'flow';
+    goal = cityFlowReading(layout.flow, state.flowRun, state.t, lang);
+  } else if (state.destination) {
     kind = 'route';
     goal = request && resolveTarget(state, district, zones, request.type, request.id);
     if (!goal) {
@@ -315,7 +319,7 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
     if (site) goal = { ...site, title: site.label + ' · ' + site[fr ? 'fr' : 'en'] };
   }
   if (!goal) return null;
-  const trail = kind === 'race' && layout.gate.opened ? trialPath(state, district, goal) : null;
+  const trail = kind === 'flow' || (kind === 'race' && layout.gate.opened) ? trialPath(state, district, goal) : null;
   const turn = kind === 'route' ? state.destinationRoute?.points?.[0] || goal : trail?.[0] || goal;
   const angle = Math.atan2(turn.y - state.player.y, turn.x - state.player.x);
   const sector = (8 + Math.round(angle * 4 / Math.PI)) % 8;

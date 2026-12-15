@@ -38,6 +38,9 @@ import {
   fighterBranches, fighterTechniqueCost, nexusTechniqueSpec, tickFighterChain
 } from './fighterChain.js';
 import { drawFighterRhythm, drawFighterShield } from './fighterRhythmHud.js';
+import {
+  FIGHTER_WALL, FIGHTER_GRAVITY, fighterArena, fighterLane, launchFighter, drawFighterArena
+} from './fighterArena.js';
 import { fighterMirelleSprite } from './fighterMirelleAtlas.js';
 import { getNexusActorDesign } from './nexusActorDesigns.js';
 import { resolveMeleeSuper, resolveCombatAbility, resolveCombatPresentation } from './combatIdentity.js';
@@ -170,6 +173,7 @@ const createFighter = (hero, side, index, width, groundY, remainingShot) => {
     guardBreak: 0,
     invulnerable: 0,
     action: null,
+    leap: null,
     comboStep: 0,
     comboWindow: 0,
     chain: null,
@@ -215,6 +219,7 @@ export class EngineFighter {
     this.groundY = Math.round(height * 0.82);
     this.universe = options.universe || 'Nexus de Convergence';
     this.levelProfile = options.levelProfile || getRecentUniverseLevelProfile(this.universe);
+    this.arena = fighterArena(this.universe, this.levelProfile?.material, width);
     this.opponentControl = options.opponentControl === 'p2' ? 'p2' : 'cpu';
     this.lang = options.lang === 'en' ? 'en' : 'fr';
     this.fieldSuper = options.fieldSupers?.player || options.fieldSuper || null;
@@ -379,6 +384,7 @@ export class EngineFighter {
   }
 
   invalidateFighterLife(actor) {
+    actor.leap = null;
     clearFighterGuard(actor);
     closeFighterOpening(actor);
     breakFighterChain(actor);
@@ -632,11 +638,15 @@ export class EngineFighter {
     this.spawnBurst(x, y, effect.color || '#ffea00', 30);
   }
 
-  tryJump(fighter) {
-    if (fighter?.sourceControlWave16?.inputProxy || !this.canAct(fighter) || fighter.y < this.groundY - 2) return false;
+  tryJump(fighter, cpuDirection = null) {
+    if (fighter?.sourceControlWave16?.inputProxy || !this.canAct(fighter) || fighter.leap || fighter.y < this.groundY - 2) return false;
     closeFighterOpening(fighter);
     breakFighterChain(fighter);
     fighter.guarding = false;
+    // Direction is sampled on the first simulation step, after keyboard,
+    // touch and gamepad held inputs have been merged for this frame.
+    fighter.crouching = false;
+    fighter.leap = { pending: true, cpuDirection };
     fighter.vy = -470;
     fighter.state = 'run';
     this.playSfx('jump');
@@ -970,6 +980,7 @@ export class EngineFighter {
     breakFighterChain(active);
     if (opponent) breakFighterChain(opponent);
     if (opponent?.rhythm.rival === active.runtimeId) closeFighterOpening(opponent);
+    active.leap = null;
     active.action = null;
     active.guarding = false;
     if (active.currentHp > 0) active.state = 'idle';
@@ -1126,7 +1137,10 @@ export class EngineFighter {
         Object.keys(fighter.abilityCooldowns).forEach(slot => {
           fighter.abilityCooldowns[slot] = Math.max(0, fighter.abilityCooldowns[slot] - dt);
         });
-        if (tickCombatControl(fighter, dt)) return;
+        if (tickCombatControl(fighter, dt)) {
+          fighter.leap = null;
+          return;
+        }
         if (fighter.currentHp > 0 && index !== team.activeIndex) {
           fighter.currentHp = Math.min(fighter.maxHp, fighter.currentHp + fighter.maxHp * 0.0045 * dt);
           fighter.guard = Math.min(100, fighter.guard + 18 * dt);
@@ -1171,7 +1185,7 @@ export class EngineFighter {
         this.tryAction(side, queued);
       }
     }
-    const grounded = fighter.y >= this.groundY - 2;
+    const grounded = !fighter.leap && fighter.y >= this.groundY - 2;
     const canInput = this.canAct(fighter);
     if (canInput) faceOpponent(fighter, target);
     const guard = fighter === original && !fighter.sourceControlWave16?.inputProxy && this.updateGuarding(side, Boolean(input.guard), grounded);
@@ -1205,7 +1219,7 @@ export class EngineFighter {
     if (this.canAct(fighter) && target.action && distance < 118 && Math.random() < this.difficulty.guardChance * dt * 8) {
       this.aiGuardTimer = 0.24 + Math.random() * 0.24;
     }
-    this.updateGuarding('cpu', this.aiGuardTimer > 0, fighter.y >= this.groundY - 2);
+    this.updateGuarding('cpu', this.aiGuardTimer > 0, !fighter.leap && fighter.y >= this.groundY - 2);
     fighter.crouching = false;
 
     if (fighter.chain && original === fighter && this.aiThink <= 0 && this.difficulty.aggression > 0) {
@@ -1237,6 +1251,16 @@ export class EngineFighter {
         this.requestTag('cpu', healthierIndex);
         return;
       }
+      // Escape a corner only at a decision point, under pressure. Both
+      // players can interrupt the takeoff or cover the visible landing.
+      const escape = Math.sign(target.x - fighter.x);
+      if (this.difficultyId !== 'training' && !fighter.guarding && fighter === original && distance <= 115
+        && fighter.guard < 60 && fighterLane(this.arena, fighter.x, escape)?.edge
+        && this.tryJump(fighter, escape)) {
+        this.aiMove = 0;
+        this.applyPhysics(fighter, dt);
+        return;
+      }
       const charged = fighter.meter >= 100 && getFighterMeleeDefinition(fighter);
       if (charged && distance > charged.range) {
         // Keep the charge while closing into the signature's launch window.
@@ -1266,7 +1290,7 @@ export class EngineFighter {
   }
 
   moveFighter(fighter, target, direction, dt) {
-    if (!this.canAct(fighter) || fighter.y < this.groundY - 2) {
+    if (fighter.leap || !this.canAct(fighter) || fighter.y < this.groundY - 2) {
       this.applyPhysics(fighter, dt);
       return;
     }
@@ -1278,12 +1302,28 @@ export class EngineFighter {
   }
 
   applyPhysics(fighter, dt) {
+    if (fighter.leap && (isCombatControlled(fighter) || isSourceImmobilizedWave16(fighter)
+      || fighter.sourceControlWave16?.inputProxy || fighter.sourcePossessionBodyWave16
+      || fighter.hitstun > 0 || fighter.guardBreak > 0 || fighter.currentHp <= 0)) fighter.leap = null;
     if (holdCombatControl(fighter)) return;
-    fighter.vy += 1250 * dt;
-    fighter.x = clamp(fighter.x + fighter.vx * dt, 66, this.width - 66);
+    if (fighter.leap?.pending) {
+      const input = this.inputs[fighter.side];
+      const direction = fighter.leap.cpuDirection ?? (Number(Boolean(input.right)) - Number(Boolean(input.left)));
+      if (direction) launchFighter(fighter, this.arena, direction);
+      else fighter.leap = null; // neutral jumps retain the original arc
+    }
+    if (fighter.leap && !fighter.leap.braking && fighter.vy >= 0 && this.inputs[fighter.side].down) {
+      fighter.leap.braking = true;
+      fighter.vx *= 0.32;
+      fighter.vy = Math.max(fighter.vy, 325);
+    }
+    fighter.vy += FIGHTER_GRAVITY * dt;
+    fighter.x = clamp(fighter.x + fighter.vx * dt, FIGHTER_WALL, this.width - FIGHTER_WALL);
     fighter.y += fighter.vy * dt;
-    fighter.vx *= Math.pow(0.82, dt * 60);
+    if (!fighter.leap) fighter.vx *= Math.pow(0.82, dt * 60);
     if (fighter.y >= this.groundY) {
+      if (fighter.leap) fighter.vx = 0;
+      fighter.leap = null;
       fighter.y = this.groundY;
       fighter.vy = 0;
     }
@@ -1308,14 +1348,14 @@ export class EngineFighter {
           const step = Math.min(200 * dt, Math.max(0, approach.maxDistance - approach.attempted));
           // Flat Fighter terrain uses its existing boundary and body-spacing
           // solver below. Never redirect toward a later target position.
-          fighter.x = clamp(fighter.x + approach.facing * step, 66, this.width - 66);
+          fighter.x = clamp(fighter.x + approach.facing * step, FIGHTER_WALL, this.width - FIGHTER_WALL);
           approach.attempted += step;
         }
       }
       if (action.sourceCounterWave16 && action.elapsed <= .24) {
         const remaining = Math.max(0, action.counterDashRemaining);
         const distance = Math.min(remaining, 140 / .24 * dt);
-        fighter.x = clamp(fighter.x + action.facing * distance, 66, this.width - 66);
+        fighter.x = clamp(fighter.x + action.facing * distance, FIGHTER_WALL, this.width - FIGHTER_WALL);
         action.counterDashRemaining -= distance;
       }
       const sequence = getSourceHitSequenceWave16(action.identity);
@@ -1616,6 +1656,7 @@ export class EngineFighter {
     if (this.medicSupport.blockHit(attacker, target, action.base)) {
       // Protection is not knockback immunity, and creates no damage/meter/KO.
       const direction = impactDirection || Math.sign(target.x - attacker.x) || attacker.facing;
+      target.leap = null;
       target.vx = direction * knockback;
       return 0;
     }
@@ -1711,6 +1752,7 @@ export class EngineFighter {
       target.hitstun = Math.max(ordinaryHitstun, spellImpact ? finiteOr(action.canonSourceFeedback.fighterHitstun, 0) : 0);
       if (riposte && action.type === 'light') target.hitstun += 0.1;
       target.state = 'hit';
+      target.leap = null;
       target.vx = hitDirection * knockback;
       target.vy = (action.sequenceParent && !action.sequenceFinal) || (action.meleeContact && !action.meleeContact.final) ? 0
         : action.type === 'super' ? -235 : action.type === 'heavy' ? -130 : -60;
@@ -1824,8 +1866,8 @@ export class EngineFighter {
     if (Math.abs(delta) < minDistance && Math.abs(player.y - cpu.y) < 82) {
       const push = (minDistance - Math.abs(delta)) * 0.5;
       const sign = delta === 0 ? 1 : Math.sign(delta);
-      player.x = clamp(player.x - push * sign, 66, this.width - 66);
-      cpu.x = clamp(cpu.x + push * sign, 66, this.width - 66);
+      player.x = clamp(player.x - push * sign, FIGHTER_WALL, this.width - FIGHTER_WALL);
+      cpu.x = clamp(cpu.x + push * sign, FIGHTER_WALL, this.width - FIGHTER_WALL);
     }
     if (this.canAct(player)) faceOpponent(player, cpu);
     if (this.canAct(cpu)) faceOpponent(cpu, player);
@@ -1878,6 +1920,7 @@ export class EngineFighter {
     this.playerInput = this.inputs.player;
     Object.values(this.teams).forEach(team => team.fighters.forEach(fighter => {
       fighter.action = null;
+      fighter.leap = null;
       fighter.combatControl = null;
       clearFighterGuard(fighter);
       closeFighterOpening(fighter);
@@ -2226,6 +2269,7 @@ export class EngineFighter {
       if (this.victoryPoseEvent && this.presentation?.phase === 'victory') this.drawVictoryPose(ctx);
       return;
     }
+    drawFighterArena(ctx, this.arena, [this.getActive('player'), this.getActive('cpu')], this.width, this.groundY);
     drawPhotographicEvidenceWave17(ctx,[this.getActive('player'),this.getActive('cpu')]);
     drawBubbleCapturesWave17(ctx,[this.getActive('player'),this.getActive('cpu')]);
     drawMediGunBeamsWave17(ctx,[this.getActive('player'),this.getActive('cpu')],{height:142});

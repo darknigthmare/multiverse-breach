@@ -1,10 +1,11 @@
-import { extinctionExitHeading, getExtinctionApproachRoute, getExtinctionPassage, getExtinctionPassagePreview, getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
+import { extinctionExitHeading, getExtinctionApproachRoute, getExtinctionPassage, getExtinctionPassagePreview, getExtinctionSwitch, getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
 import { EXTINCTION_DIRECTIVE_RANGE, EXTINCTION_HUNT_MARK_RANGE, getExtinctionActiveMarker, getExtinctionHuntLock, getExtinctionMargin, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 
 const distance = (a, b) => Math.hypot(a.wx - b.wx, a.wy - b.wy);
 const origin = state => ({ wx: state.px, wy: state.py });
 const remainingPads = state => state.arena.boostPads.filter(pad => !state.clearedPads?.includes(pad.id));
+const availableSwitch = (state, id) => state.arena.controls?.find(item => item.id === id && !item.open);
 const aidCache = state => state.loot.find(item => item.id === state.guideCacheId && item.effect === 'heal' && !item.used);
 
 // Pins live only on this run. A cleared pin advances to the next uncleared
@@ -13,6 +14,7 @@ export function extinctionGuidanceChoice(state) {
   const pin = state?.routeChoice;
   if (!pin || pin === 'mission' || pin === 'off') return pin || 'mission';
   if (pin === 'aid') return aidCache(state) ? 'aid' : 'mission';
+  if (pin === 'switch-1' || pin === 'switch-2') return availableSwitch(state, pin) ? pin : 'mission';
   const remaining = remainingPads(state);
   return remaining.find(pad => pad.id === pin)?.id || remaining[0]?.id || 'mission';
 }
@@ -32,7 +34,8 @@ export function selectExtinctionGuidance(state, choice) {
       .sort((a, b) => distance(a, start) - distance(b, start))[0];
     if (!nearest) return false;
     state.guideCacheId = nearest.id;
-  } else if (choice !== 'mission' && choice !== 'off' && !remainingPads(state).some(pad => pad.id === choice)) return false;
+  } else if (choice !== 'mission' && choice !== 'off' && !availableSwitch(state, choice)
+    && !remainingPads(state).some(pad => pad.id === choice)) return false;
   state.routeChoice = choice;
   state.guideGateId = null;
   return true;
@@ -76,6 +79,13 @@ function padLeg(state, pad, lang) {
 }
 
 function destinationLeg(state, choice, lang) {
+  const control = availableSwitch(state, choice);
+  if (control) {
+    const reached = getExtinctionSwitch(state)?.id === choice;
+    const points = reached ? [control] : getExtinctionWalkingRoute(state, control);
+    return points.length ? { name: (lang === 'fr' ? 'Commande ' : 'Switch ') + control.number,
+      id: choice, control, reached, points, color: control.color } : null;
+  }
   if (choice !== 'mission' && choice !== 'aid') return padLeg(state, state.arena.boostPads.find(pad => pad.id === choice), lang);
   const start = origin(state);
   if (choice === 'mission' && state.runMode === 'hunt') {

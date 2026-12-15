@@ -1,4 +1,4 @@
-import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_RADIUS, EXTINCTION_PASSAGE_TICKS, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
+import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_RADIUS, EXTINCTION_PASSAGE_TICKS, EXTINCTION_SWITCH_RADIUS, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
 import { extinctionFocalLength, extinctionScreenY, intersectExtinctionBox } from './extinctionPerspective.js';
 import { createExtinctionMaterials } from './extinctionMaterials.js';
 import { drawExtinctionHazardGround } from './extinctionHazards.js';
@@ -92,8 +92,8 @@ function projectSolids(world, state, sin, cos, focal, eye) {
       nearest[x] = Math.min(nearest[x], z);
       const top = horizon + (eye - box.height) * focal / z;
       const bottom = horizon + eye * focal / z;
-      const face = materials[box.kind][Number(hit.side)];
-      const repeats = box.kind === 'pylon' ? 1 : Math.max(1, Math.round((hit.side ? box.h : box.w) / 1.4));
+      const face = box.shutter ? materials.shutters[box.shutter] : materials[box.kind][Number(hit.side)];
+      const repeats = box.shutter ? 1 : Math.max(1, Math.round((hit.side ? box.h : box.w) / 1.4));
       const tx = Math.floor(Math.max(0, hit.u) * repeats * face.width) % face.width;
       for (let y = Math.max(0, Math.round(top)); y < height && y + 0.5 < bottom; y++) {
         const i = y * width + x;
@@ -274,16 +274,43 @@ function drawPassage(ctx, state, world, gate, p, x) {
   ctx.restore();
 }
 
+function drawSwitch(ctx, state, world, control, p, x) {
+  if (p.dist <= EXTINCTION_SWITCH_RADIUS) return;
+  const unit = extinctionFocalLength(world.width) / p.camZ;
+  const ground = extinctionScreenY(p.camZ, 0, world.width, world.height, state.jumpHeight);
+  ctx.save();
+  clipSprite(ctx, world, x, unit * .36 + 2, p.camZ);
+  ctx.translate(x, ground);
+  ctx.scale(unit, unit);
+  ctx.fillStyle = ctx.strokeStyle = control.color;
+  ctx.fillRect(-.018, -.65, .036, .65);
+  ctx.fillStyle = '#081321';
+  ctx.lineWidth = .035;
+  ctx.fillRect(-.24, -1.13, .48, .48);
+  ctx.strokeRect(-.24, -1.13, .48, .48);
+  ctx.fillStyle = control.color;
+  ctx.font = 'bold .36px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(control.number), 0, -.89);
+  ctx.restore();
+}
+
 function drawEntities(ctx, state, world, lang, alert) {
   const { width, height } = world;
   const sprites = [];
   for (const enemy of state.enemies) if (enemy.hp > 0) sprites.push({ enemy, p: projectExtinctionPoint(enemy, state) });
   for (const item of state.loot) if (!item.used) sprites.push({ item, p: projectExtinctionPoint(item, state) });
   for (const gate of state.arena?.gates || []) sprites.push({ gate, p: projectExtinctionPoint(gate, state) });
+  for (const control of state.arena?.controls || []) if (!control.open) sprites.push({ control, p: projectExtinctionPoint(control, state) });
   let nameplate;
-  for (const { enemy, item, gate, p } of sprites.sort((a, b) => b.p.camZ - a.p.camZ)) {
-    if (p.camZ <= 0.24 || Math.abs(p.aim) > 1.45 || !hasExtinctionSight(state, enemy || item || gate)) continue;
+  for (const { enemy, item, gate, control, p } of sprites.sort((a, b) => b.p.camZ - a.p.camZ)) {
+    if (p.camZ <= 0.24 || Math.abs(p.aim) > 1.45 || !hasExtinctionSight(state, enemy || item || gate || control)) continue;
     const x = width / 2 + p.aim * extinctionFocalLength(width);
+    if (control) {
+      drawSwitch(ctx, state, world, control, p, x);
+      continue;
+    }
     if (gate) {
       drawPassage(ctx, state, world, gate, p, x);
       continue;

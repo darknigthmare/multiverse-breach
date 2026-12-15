@@ -247,3 +247,13 @@ Dans **Journal de la Trace → Cité** ou **Modes → À terminer**, une piste p
 En Tactique, **Avancer et viser** prépare une action depuis la case d’arrivée. Confirme la cible après le déplacement. Dans Extinction en Chasse, approche du noyau et tourne-toi vers lui pour le marquer avec **T**. En kart, relâche puis réappuie sur **ACC** quand l’aspiration est prête. Au Portail, suis une carte pour comparer ses chances sur les cinq cartes de chaque offre.
 
 Le [bilan des trajectoires et des collections](development/BILAN_TRAJECTOIRES_2026-12-15.md) précise les commandes à la manette, les mesures par mode et les limites des essais.
+
+## 23. Les chemins du Nexus · 15 décembre 2026
+
+**Extinction.** Avant de partir, choisis *Classique* ou *Portes mobiles*. Sur les quatre nouveaux terrains, les deux interrupteurs ouvrent des passages différents. Regarde les numéros sur le plan, approche de la commande et utilise **E** ou **Ouvrir**. Une porte ouverte le reste jusqu’à la fin de la partie.
+
+**Kart.** Choisis le *Rallye des failles*. À chaque bifurcation, la rampe turquoise lance le kart au-dessus du sol glissant, la voie dorée renforce l’adhérence. Prends les deux côtés de chacune des deux bifurcations au fil des tours pour obtenir **4/4**. Le tableau de bord indique les voies déjà prises.
+
+**Cité.** Ouvre le plan avec **M** ou la boussole. Dans *Traversée*, choisis le sens et rejoins le premier anneau. Le temps commence au premier déplacement après le départ. Passe dans les quatre anneaux suivants pour atteindre l’arrivée. Le cercle à tes pieds mesure l’élan restant. Si tu le perds, le prochain anneau le rétablit. Le Journal distingue les traversées terminées des séries parfaites.
+
+Le [bilan des niveaux et des règles de terrain](development/BILAN_NIVEAUX_2026-12-15.md) détaille aussi les douze missions originales, les sorties de coin en Combat et les essais réalisés.

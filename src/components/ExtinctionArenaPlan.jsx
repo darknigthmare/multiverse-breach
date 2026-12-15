@@ -79,7 +79,7 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
     if (exit) markers.push(exit);
   }
   return (
-    <div className="extinction-arena-plan" data-arena-plan={arena.id} style={{ '--arena-accent': arena.accent }}>
+    <div className="extinction-arena-plan" data-arena-plan={arena.id} data-arena-layout={arena.layout || 'classic'} style={{ '--arena-accent': arena.accent }}>
       <svg viewBox="-8 -28.5 16 30.5" aria-hidden="true" focusable="false">
         <rect x={arena.minX} y={-arena.maxY} width={arena.maxX - arena.minX} height={arena.maxY - arena.minY}
           rx=".45" fill="#06101f" stroke={arena.accent} strokeWidth=".14" />
@@ -88,7 +88,7 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
         {state?.glitchZones?.map(zone => <circle key={zone.id} cx={zone.wx} cy={-zone.wy} r={zone.r}
           fill="#ff814066" stroke="#ff996d" strokeWidth=".15" />)}
         {arena.obstacles.map(box => <rect key={box.id} x={box.x} y={-box.y - box.h} width={box.w} height={box.h}
-          fill={box.kind === 'barrier' ? '#ffbf69' : '#94a6bf'} />)}
+          fill={box.shutter ? box.color : box.kind === 'barrier' ? '#ffbf69' : '#94a6bf'} />)}
         {arena.boostPads.map(box => <rect key={box.id} x={box.x} y={-box.y - box.h} width={box.w} height={box.h}
           fill={state?.clearedPads?.includes(box.id) ? '#55ff97' : '#44ebff'} />)}
         {retreat && <polyline data-retreat-route stroke="#99faff" strokeWidth=".32" fill="none"
@@ -96,6 +96,14 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
             .map(pair => pair.join(',')).join(' ')} />}
         {route && <MapLeg route={route} x={state.px} y={state.py} />}
         {plan?.after && <MapLeg route={plan.after} x={route.passage.to.wx} y={route.passage.to.wy} onward />}
+        {arena.controls?.map(({ id, open, number, color, wx, wy, wall }) => <g key={id} data-map-switch={number} data-open={open}>
+          {open && <rect x={wall.x} y={-wall.y - wall.h} width={wall.w} height={wall.h}
+            stroke={color} strokeDasharray=".28 .21" strokeWidth=".11" fill="none" />}
+          <rect x={wx - 1} y={-wy - 1} width="2" height="2" rx=".32" stroke={color} strokeWidth=".15" fill={open ? '#06101f' : color} />
+          <text x={wx} y={-wy + .62} fill={open ? color : '#06101f'} textAnchor="middle" fontSize="1.8" fontWeight="bold">
+            {open ? '✓' : number}
+          </text>
+        </g>)}
         {arena.gates.map(gate => <g key={gate.id} transform={`translate(${gate.wx}, ${-gate.wy})`}>
           <circle r="1.32" fill="#6419a3" stroke="#edc4ff" strokeWidth=".2" />
           <text x="0" y=".69" fill="#fff" textAnchor="middle" fontSize="2" fontWeight="bold">{gate.id}</text>
@@ -110,6 +118,9 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
         <span>{arena.route[lang]}</span>
         <span>{fr ? `Au départ, passage A à ${side}. Appuie sur E ou PASSAGE dans le cercle violet pour rejoindre l’autre côté.`
           : `Gate A starts on your ${side}. Press E or tap GATE inside the violet ring to cross.`}</span>
+        {arena.controls && <span>{fr
+          ? 'Sur un carré numéroté, utilise E ou OUVRIR. La porte de même couleur reste ouverte pour tous.'
+          : 'Stand on a numbered square and press E or tap OPEN. The matching door stays open for everyone.'}</span>}
         {active && <span>{fr ? 'Retour après 4 s de jeu. La flèche blanche indique ta position et ton regard.'
           : 'Return after 4 s of play. The white arrow shows your position and heading.'}</span>}
         {retreat && <span>{fr ? 'Repli · ligne cyan vers un abri' : 'Retreat · cyan line to shelter'} · {Math.ceil(retreat.metres)} m</span>}
@@ -128,6 +139,14 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
             </button>
           </React.Fragment>)}
         </div>
+        {arena.controls && <div className="extinction-guidance-options extinction-switch-guides">
+          <strong>{fr ? 'Portes ouvertes' : 'Doors open'} · {arena.controls.filter(item => item.open).length}/2</strong>
+          {arena.controls.map(({ id, number, open, color }) => <button type="button" key={id} data-guide={id}
+            disabled={open} aria-pressed={choice === id} style={{ '--arena-accent': color, borderColor: color }}
+            onClick={() => { if (onGuide(id)) setSelection({ choice: id, via: 'direct' }); }}>
+            {open && '✓ '}{fr ? 'Commande' : 'Switch'} {number}
+          </button>)}
+        </div>}
         {plans.length > 1 && <PassagePlans plans={plans} fr={fr} active={via}
           choose={id => { if (onGuide(id)) setSelection({ choice, via: id }); }} />}
         {(route?.core || plan?.after?.core) && <p>{fr
@@ -136,6 +155,9 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
         <p>{route?.passage
           ? (fr ? 'Rejoins le cercle violet puis utilise E ou PASSAGE. Le guidage reprend à la sortie. Les dangers peuvent évoluer.'
             : 'Reach the violet ring and use E or GATE. Guidance resumes at the exit. Hazards can change.')
+          : route?.control
+          ? (fr ? 'Suis les chevrons vers la commande, puis utilise E ou OUVRIR. Le tracé revient ensuite à ton objectif.'
+            : 'Follow the chevrons to the switch and press E or tap OPEN. Guidance then resumes to your objective.')
           : route?.core
           ? (fr ? 'Suis la flèche du radar pour te tourner vers le noyau. Quand le cercle devient vert, marque-le avec T ou MARQUER.'
             : 'Follow the radar arrow to face the core. When the ring turns green, press T or MARK.')

@@ -1,5 +1,6 @@
 import { getMosaicUniverseCatalog } from './mosaicCityRuntime.js';
 import { accessibleDistricts, filterCityAtlas, getCityAtlasIndex } from './mosaicCityAtlas.js';
+import { summarizeCityFlows } from './mosaicCityFlow.js';
 import { summarizeCityRelays } from './mosaicCityRelays.js';
 import { getMosaicCharacterMissionObjective, normalizeMosaicCharacterMissions } from './mosaicCharacterMissions.js';
 import { getDistrictStories, getMirelleJourney } from './mosaicCityJourneys.js';
@@ -23,6 +24,7 @@ export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, dis
   const closest = filterCityAtlas(atlas)[0];
   const vista = closest?.views.find(view => !view.seen);
   const relays = summarizeCityRelays(atlas.entries);
+  const flows = summarizeCityFlows(atlas.entries, progress);
   const trial = atlas.entries.find(entry => entry.relay.opened && !entry.relay.bestMs);
   const residents = getMosaicResidentCatalog(visible, unlockedHeroes);
   const options = { residents, unlockedHeroIds: unlockedHeroes, items: cityItems, disabled: disabledGear, lang };
@@ -45,6 +47,9 @@ export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, dis
     shortcuts: progressRatio(relays.opened, relays.districts),
     nextRelay: relays.next,
     trials: progressRatio(relays.timed, relays.districts),
+    crossings: progressRatio(flows.done, flows.total),
+    perfectCrossings: progressRatio(flows.perfect, flows.total),
+    nextCrossing: flows.next,
     nextTrial: trial?.district,
     letter,
     lanterns: progressRatio(lanterns.installed.length, residents.length),

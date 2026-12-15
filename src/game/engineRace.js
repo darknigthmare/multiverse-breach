@@ -3,6 +3,7 @@ import { getKartForHero, getKartDriverFrame } from './kart/kartRoster.js';
 import { applyKartLivery, getKartRelativeDirection, recolorKartAtlas } from './kart/kartLivery.js';
 import { getKartDriverBustBounds, getKartDriver2DPlacement } from './kart/kartDriver2D.js';
 import { getKartUniverseTracks, getKartTrackEnvironment } from './kart/kartTracks.js';
+import { createKartRally, crossRallyFork, rallyLift, rallySurface } from './kart/kartRally.js';
 import { KART_JUMP_SECONDS, kartJumpHeight } from './kart/kart3DMath.js';
 import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRouteSign, routeLinkTarget, routeLights } from './kart/kartRoute.js';
 import { createRaceGamepadState } from './raceSessionControls.js';
@@ -523,7 +524,7 @@ export class EngineRace {
     garageUpgrades = {},
     kartLoadout = null,
     pilotSpec = null,
-    { timeTrial = false, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
+    { timeTrial = false, rally = false, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
   ) {
     this.lang = 'fr';
     this.width = width;
@@ -531,7 +532,8 @@ export class EngineRace {
     this.onFinish = onFinish;
     this.trackId = trackId;
     this.timeTrialEnabled = timeTrial;
-    this.linePlan = timeTrial ? null : linePlan;
+    this.rallyEnabled = !timeTrial && rally;
+    this.linePlan = timeTrial || rally ? null : linePlan;
     this.scouting = scouting;
     this.referenceLap = referenceLap;
     this.onTrialRecord = onTrialRecord;
@@ -555,7 +557,7 @@ export class EngineRace {
   }
 
   computeGarageStats(upgrades = {}) {
-    if (this.timeTrialEnabled) upgrades = {};
+    if (this.timeTrialEnabled || this.rallyEnabled) upgrades = {};
     const engine = upgrades.engine || 0;
     const grip = upgrades.grip || 0;
     const capacitor = upgrades.capacitor || 0;
@@ -683,6 +685,17 @@ export class EngineRace {
       turnRate: 3.2 + this.garageStats.turnBonus
     });
     this.trial = null;
+    this.rally = null;
+    if (this.rallyEnabled) {
+      this.rally = createKartRally(this.track);
+      Object.assign(this.track, {
+        forks: this.rally.forks, routeChoices: [], surfaceZones: [], hazards: [],
+        itemBoxes: [], boostPads: [], fragmentPickups: [], objective: null
+      });
+      this.objective = null;
+      this.opponents = [];
+      return;
+    }
     if (this.timeTrialEnabled) {
       // Keep the normal circuit, lane choices, hazards and ordered lap gates.
       // Random items and one-off fragment boosts would skew a lap comparison.
@@ -799,7 +812,7 @@ export class EngineRace {
   }
 
   useKartItem(kart) {
-    if (this.trial) return false;
+    if (this.trial || this.rally) return false;
     if (!kart?.item || kart.finished || this.finished || this.countdown > 0 || kart.itemCooldown > 0) return false;
     if (this.track.raceRules?.contactItems === false && !['boost', 'shield', 'anchor'].includes(kart.item)) return false;
     const item = kart.item;
@@ -993,7 +1006,7 @@ export class EngineRace {
     const road = this.getKartRoadAnchor(kart);
     const trackFactor = road.factor;
     const onTrack = trackFactor > 0.34 || (kart.gripTime > 0 && trackFactor >= 0.15);
-    const surface = kart.gripTime > 0 ? 'road' : this.getSurfaceAt(kart.x, kart.y);
+    const surface = kart.gripTime > 0 || (this.rally && kart.air > 0) ? 'road' : this.getSurfaceAt(kart.x, kart.y);
     // A held accelerator (including assist) must never override the brake.
     // Reverse stays available in manual mode by holding only the brake.
     const canReverse = input.brake && !input.accel;
@@ -1036,13 +1049,14 @@ export class EngineRace {
     kart.x += Math.cos(kart.angle) * kart.speed * dt;
     kart.y += Math.sin(kart.angle) * kart.speed * dt;
     this.applyTrackBounds(kart, dt);
+    if (this.rally) crossRallyFork(this, previousX, previousY, input);
     if (!input.brake) this.applyRouteChoices(kart, previousX, previousY);
     if (!input.brake) this.applyBoostPads(kart);
     this.applySurfaceZones(kart, input.brake);
     this.applyHazards(kart);
     this.collectTrackFragments(kart);
     this.collectItem(kart);
-    if (!kart.ai && !this.trial) this.applySlipstream(dt, input.brake, input.manualAccel);
+    if (!kart.ai && !this.trial && !this.rally) this.applySlipstream(dt, input.brake, input.manualAccel);
     this.updateCheckpoints(kart);
     const wantsForward = input.accel && !input.brake;
     if (wantsForward && Math.abs(kart.speed) < 18 && road.factor < 0.38) {
@@ -1303,6 +1317,12 @@ export class EngineRace {
     const length = this.track.pathMetrics.totalLength;
     const ahead = progress => ((progress - kart.routeProgress + 1) % 1) * length;
     const horizon = clamp(kart.speed * 1.45, 185, 410);
+    for (const fork of this.rally?.forks || []) {
+      const gap = ahead(fork.progress);
+      if (gap < horizon && this.rally.usedLap[fork.index] !== kart.lap) {
+        return { type: 'rally', fork, seen: this.rally.seen, gap, horizon };
+      }
+    }
     let next;
     for (const pad of this.track.routeChoices) {
       if (pad.side !== -1 || !this.isRouteChoiceOpen(pad)) continue;
@@ -1332,6 +1352,7 @@ export class EngineRace {
   }
 
   getSurfaceAt(x, y) {
+    if (this.rally) return rallySurface(this.rally.forks, x, y, this.track.roadWidth);
     const zone = (this.track.surfaceZones || []).find(surface => distance({ x, y }, surface) < surface.r);
     return zone?.type || 'road';
   }
@@ -1718,6 +1739,7 @@ export class EngineRace {
   }
 
   getObjectiveStatus(lang = this.lang) {
+    if (this.rally) return (lang === 'en' ? 'Branches' : 'Voies') + ' · ' + this.rally.count + '/4';
     if (this.trial) {
       if (!this.trial.best) return lang === 'en' ? 'Set a reference lap' : 'Établis ton premier chrono';
       return lang === 'en' ? 'Beat the ghost' : 'Bats le fantôme';
@@ -1818,6 +1840,11 @@ export class EngineRace {
 
   getRaceSummary() {
     const time = this.player.finishTime || this.time;
+    if (this.rally) return {
+      mode: 'Rally', trackId: this.track.id, pilot: this.player.name, time,
+      laps: this.track.laps, lapTimes: [...this.player.lapTimes],
+      rally: { count: this.rally.count, seen: [...this.rally.seen], missed: this.rally.missed }
+    };
     if (this.trial) return {
       mode: 'TimeTrial', trackId: this.track.id, pilot: this.player.name, time,
       laps: this.track.laps, lapTimes: [...this.player.lapTimes],
@@ -2351,7 +2378,7 @@ export class EngineRace {
       && hasNearRoad
       && hasFarRoad
       && maxY - minY >= this.height * 0.24;
-    if (!hasUsefulCoverage) {
+    if (!hasUsefulCoverage || this.rally) {
       if (environment) this.drawUniverseRaceLandmarks(ctx);
       return;
     }
@@ -2631,7 +2658,33 @@ export class EngineRace {
     return { x, y, scale, t, forward, lateral };
   }
 
+  // Place the split on the same curved scanlines as the continuous 2D road.
+  // Projecting straight onto the camera plane would cut across a hairpin.
+  projectRallyRoad(gap, across, h = 0) {
+    const horizon = this.getRaceCameraHorizon();
+    const range = this.height + 32 - horizon;
+    const t = ((this.height - 92 - horizon) / range) ** (1 / 1.65) - gap / 510;
+    if (t < 0 || t > 1.15) return null;
+    return {
+      x: this.width / 2 + this.getRoadCurveOffset(t) + 2 * across * lerp(42, 470, t ** 1.08),
+      y: horizon + range * t ** 1.65 - h * 2 * t
+    };
+  }
+
   drawProjectedRaceObjects(ctx, guide) {
+    for (const fork of this.rally?.forks || []) {
+      const gap = (fork.progress - this.player.routeProgress) * this.track.pathMetrics.totalLength;
+      if (gap < -fork.span - 160 || gap > 430 + fork.span) continue;
+      for (const { points, color } of fork.quads) {
+        const corners = points.map(p => this.projectRallyRoad(gap + p.along, p.across, p.h));
+        if (corners.includes(null)) continue;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        corners.forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
     const projected = [];
     for (const point of this.getScoutLine()) {
       const p = this.projectToRearCamera(point);
@@ -2945,9 +2998,14 @@ export class EngineRace {
   drawRearPlayerKart(ctx) {
     const isDrifting = this.player.drift > 0.12;
     const sprite = this.images.kartDirections;
-    const centerX = this.width / 2 + clamp(this.player.drift * Math.sign(this.getPlayerInput().turn || 0) * 34, -34, 34);
+    let centerX = this.width / 2 + clamp(this.player.drift * Math.sign(this.getPlayerInput().turn || 0) * 34, -34, 34);
+    if (this.rally) {
+      const road = this.getPlayerRoadAnchor();
+      const offset = (this.player.y - road.y) * Math.cos(road.angle) - (this.player.x - road.x) * Math.sin(road.angle);
+      centerX = clamp(this.projectRallyRoad(0, offset / this.track.roadWidth).x, 88, this.width - 88);
+    }
     const groundY = this.height - 92;
-    const lift = kartJumpHeight(this.player.air);
+    const lift = kartJumpHeight(this.player.air) + (this.rally ? rallyLift(this.rally.forks, this.player) : 0);
     const baseY = groundY - lift * 2;
     if (lift > 0) {
       ctx.fillStyle = 'rgba(0,0,0,0.36)';
@@ -3207,6 +3265,12 @@ export class EngineRace {
     }
     ctx.fillStyle = '#efb1ff';
     for (const point of this.getScoutLine()) ctx.fillRect(point.x - 9, point.y - 9, 18, 18);
+    for (const fork of this.rally?.forks || []) {
+      for (const lane of fork.lanes) {
+        ctx.fillStyle = this.rally.seen[lane.id] ? '#557180' : lane.color;
+        ctx.fillRect(lane.x - 15, lane.y - 15, 30, 30);
+      }
+    }
     for (const gate of this.trial?.markers || []) {
       ctx.fillStyle = gate.gate === this.player.nextLapGate ? '#f6ffff' : '#49b0e0';
       ctx.fillRect(gate.x - 11, gate.y - 11, 22, 22);
@@ -3537,7 +3601,7 @@ export class EngineRace {
     ctx.font = 'bold 15px Share Tech Mono, monospace';
     ctx.fillStyle = '#90fff3';
     const trialLabel = this.lang === 'en' ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE';
-    ctx.fillText(this.trial ? trialLabel : `A.R.C.A. RACE // ${player.rank}/4`, hudX + 50, hudY + 24);
+    ctx.fillText(this.rally ? 'A.R.C.A. RALLY' : this.trial ? trialLabel : `A.R.C.A. RACE // ${player.rank}/4`, hudX + 50, hudY + 24);
     ctx.font = '12px Share Tech Mono, monospace';
     ctx.fillStyle = '#d8fffb';
     const en = this.lang === 'en';
@@ -3550,6 +3614,9 @@ export class EngineRace {
       ctx.fillStyle = delta == null ? '#d8fffb' : delta > 0 ? '#ffbb70' : '#72ffd3';
       const value = delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)} s`;
       ctx.fillText(`${en ? 'Gap' : 'Écart'} ${value}`, hudX + 50, hudY + 106);
+    } else if (this.rally) {
+      ctx.fillText(this.time.toFixed(2) + ' s', hudX + 50, hudY + 86);
+      ctx.fillText((en ? 'Missed' : 'Ratés') + ' · ' + this.rally.missed, hudX + 50, hudY + 106);
     } else {
       ctx.fillText(`Cache ${player.item ? this.getItemName(player.item) : en ? 'empty' : 'vide'}`, hudX + 50, hudY + 86, 150);
       ctx.fillText(`Fragments ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`, hudX + 50, hudY + 106);
@@ -3557,7 +3624,7 @@ export class EngineRace {
     if (player.item) {
       const itemFrame = KART_ITEM_FRAMES[player.item] || KART_ITEM_FRAMES.cache;
       drawSheetFrame(ctx, this.images.kartItems, 7, 6, itemFrame.col, itemFrame.row, hudX + 204, hudY + 62, 34, 34);
-    } else if (!this.trial) {
+    } else if (!this.trial && !this.rally) {
       drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 1, 6, hudX + 204, hudY + 62, 34, 34);
     }
     this.drawDriftGauge(ctx, hudX + 14, hudY + 121, 224);

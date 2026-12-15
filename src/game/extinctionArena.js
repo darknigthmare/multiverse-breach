@@ -59,7 +59,88 @@ const arenas = {
     ])
 };
 
-export const getExtinctionArena = mode => Object.hasOwn(arenas, mode) ? arenas[mode] : EXTINCTION_ARENA;
+// Each switch retracts one solid wall for the rest of this run. The four
+// possible geometries have stable identities for the navigation caches.
+export const EXTINCTION_SWITCH_RADIUS = 1.1;
+const shutter = (id, x, y, w, h) => ({
+  ...pylon('shutter-' + id, x, y, w, h), color: id === 1 ? '#ff9874' : '#62ffca', shutter: id
+});
+function switchyard(base, first, second, wx, wy) {
+  return Array.from({ length: 4 }, (_, mask) => {
+    const controls = [first, second].map((wall, index) => ({
+      id: 'switch-' + wall.shutter, number: wall.shutter, color: wall.color,
+      wx: index ? wx : 0, wy: index ? wy : first.w > first.h ? first.y - 1.1 : 4.2,
+      wall, open: Boolean(mask & (1 << index))
+    }));
+    return { ...base, layout: 'switches', mask, controls,
+      obstacles: [...base.obstacles, ...controls.filter(item => !item.open).map(item => item.wall)] };
+  });
+}
+
+const switchyards = {
+  extraction: switchyard(arena('extraction',
+    { fr: 'Écluses jumelles', en: 'Twin Locks' },
+    { fr: 'La première écluse donne accès aux balises. La seconde relie les deux rives.', en: 'The first lock opens a path to the beacons. The second connects the two banks.' },
+    '#91deff', -6.25, 16, 14, [
+      pylon('west-bank', -5.3, 5.4, 4.15, .86), pylon('east-bank', 1.15, 5.4, 2.8, .86),
+      pylon('divider', .35, 9.15, .6, 2.6), pylon('spillway', 4.2, 11, 1.35, 4.6),
+      barrier('overflow', -6.25, 12.5, 3), pylon('levee', -4.85, 17.6, 5.4, .8),
+      pylon('reservoir', 2.3, 20, 1.4, 4), barrier('dock', -5.45, 23.15, 4.5)
+    ]), shutter(1, -1.15, 5.4, 2.3, .86), shutter(2, .35, 7, .6, 2.15), -4.25, 8.8),
+  last_signal: switchyard(arena('last_signal',
+    { fr: 'Relais en chicane', en: 'Relay Switchbacks' },
+    { fr: 'Ouvre la coursive est ou passe par le nord pour libérer la traverse ouest.', en: 'Open the east gallery or approach from the north to unlock the west crossing.' },
+    '#ffbe76', 6.25, 16.5, 12.5, [
+      pylon('east-spine', 3.35, 4.7, .65, 3.65), pylon('east-aerial', 3.35, 10.65, .65, 3.9),
+      pylon('west-spine', -3.8, 7.2, .7, 6.2), pylon('west-aerial', -6.4, 13.4, 1.15, .65),
+      pylon('tower', -.9, 16.55, 5.6, .75), barrier('catwalk', -5.75, 20, 4.1),
+      pylon('roof', 1.95, 20.25, .85, 4.7), pylon('signal', -4.3, 23, 2.75, .9)
+    ]), shutter(1, 3.35, 8.35, .65, 2.3), shutter(2, -5.25, 13.4, 2.15, .65), -1.75, 15.35),
+  infestation: switchyard(arena('infestation',
+    { fr: 'Roseraie des brumes', en: 'Mist Garden' },
+    { fr: 'Ouvre la serre ouest. La seconde vanne raccourcit la boucle autour du bassin est.', en: 'Open the west greenhouse. The second valve cuts across the east pond loop.' },
+    '#a0ef9b', -6.25, 17.5, 14, [
+      pylon('hedge', -3.8, 6.65, .65, 4.25), pylon('pond', 1.95, 9.65, 1.5, .75),
+      pylon('east-root', 5.65, 9.65, .95, 4), pylon('west-root', -5.6, 13, 2.1, 2.1),
+      barrier('deck', 2.65, 16, 2.25), pylon('willow', -.55, 17.4, 1.1, 3.65),
+      pylon('willow-east', 3.3, 21.2, 2.5, 1.45), barrier('grove', -5.1, 22.6, 3.1)
+    ]), shutter(1, -3.8, 4.55, .65, 2.1), shutter(2, 3.45, 9.65, 2.2, .75), 4.65, 8.35),
+  hunt: switchyard(arena('hunt',
+    { fr: 'Anneau du Champion', en: 'Champion Ring' },
+    { fr: 'Ouvre le parvis pour dégager la vue au centre. La porte ouest relie la piste extérieure au cercle.', en: 'Open the forecourt for a clear view of the centre. The west door links the outer track to the ring.' },
+    '#ffa2d2', 6.25, 15.5, 18.4, [
+      pylon('south-west', -3.85, 6.1, 2.45, .65), pylon('south-east', 1.4, 6.1, 2.45, .65),
+      pylon('west-seat', -4.5, 7.15, .8, 3.4), pylon('west-aisle', -4.5, 13.15, .8, 1.95),
+      pylon('east-seat', 3.7, 8.8, .8, 4.7), barrier('north-seat', -.95, 14.1, 3.85),
+      pylon('box', -5.3, 18.3, 1.5, 3.25), pylon('box-east', 3.8, 18.3, 1.5, 3.25),
+      pylon('podium', -2, 23.85, 4, .95)
+    ]), shutter(1, -1.4, 6.1, 2.8, .65), shutter(2, -4.5, 10.55, .8, 2.6), -2.45, 11.9)
+};
+
+export function getExtinctionArena(mode, layout = 'classic', mask = 0) {
+  if (!Object.hasOwn(arenas, mode)) return EXTINCTION_ARENA;
+  return layout === 'switches' ? switchyards[mode][mask & 3] : arenas[mode];
+}
+
+export function getExtinctionSwitch(state) {
+  if (!state?.arena?.controls || state.phase !== 'running' || state.paused || state.hp <= 0
+    || state.jumpHeight || state.jumpVelocity) return null;
+  return state.arena.controls.find(item => !item.open
+    && Math.hypot(item.wx - state.px, item.wy - state.py) <= EXTINCTION_SWITCH_RADIUS
+    && hasExtinctionWalkPath(state, item.wx, item.wy)) || null;
+}
+
+export function openExtinctionShutter(state) {
+  const item = getExtinctionSwitch(state);
+  if (!item) return false;
+  const { id, layout, mask } = state.arena;
+  state.arena = getExtinctionArena(id, layout, mask | (1 << (item.number - 1)));
+  if (state.routeChoice === item.id) {
+    state.routeChoice = 'mission';
+    state.guideGateId = null;
+  }
+  return true;
+}
 export const EXTINCTION_PASSAGE_RADIUS = 1.05;
 export const EXTINCTION_PASSAGE_TICKS = 240;
 
@@ -227,12 +308,25 @@ export function advanceExtinctionPlayer(state) {
 
 // Spawn positions and drops must stay on the playable floor even at high waves.
 export function placeExtinctionEntity(entity, arena = EXTINCTION_ARENA) {
-  return placeOnFloor(entity, arena, enemyRadius + 0.01);
+  const radius = arena.controls && entity.type ? playerRadius : enemyRadius;
+  return placeOnFloor(entity, arena, radius + 0.01);
 }
 
 function placeOnFloor(entity, arena, r) {
   let wx = clamp(entity.wx, arena.minX, arena.maxX);
   let wy = clamp(entity.wy, arena.minY, arena.maxY);
+  // The end of a closed door can touch the jamb. Never push a spawn
+  // straight into its neighbour or leave a cache inside a joined wall.
+  if (arena.controls && arena.obstacles.some(box => inside(box, wx, wy, r))) {
+    const edges = arena.obstacles.flatMap(box => [
+      [box.x - r, wy], [box.x + box.w + r, wy], [wx, box.y - r], [wx, box.y + box.h + r]
+    ]);
+    const cost = ([x, y]) => Math.hypot(wx - x, wy - y);
+    const [x, y] = edges.sort((a, b) => cost(a) - cost(b)).find(([x, y]) =>
+      x >= arena.minX && x <= arena.maxX && y >= arena.minY && y <= arena.maxY
+      && !arena.obstacles.some(box => inside(box, x, y, r)));
+    return { ...entity, wx: x, wy: y };
+  }
   for (const box of arena.obstacles) {
     if (!inside(box, wx, wy, r)) continue;
     const edges = [[box.x - r, wy], [box.x + box.w + r, wy], [wx, box.y - r], [wx, box.y + box.h + r]];
@@ -293,9 +387,9 @@ function routeField(arena, goal, radius, links) {
 const routing = new WeakMap();
 function pursuitCosts(state) {
   const previous = routing.get(state);
-  if (previous && previous.px === state.px && previous.py === state.py) return previous;
+  if (previous && previous.arena === state.arena && previous.px === state.px && previous.py === state.py) return previous;
   const goal = placeExtinctionEntity({ wx: state.px, wy: state.py }, state.arena);
-  const field = { ...routeField(state.arena, goal, enemyRadius), px: state.px, py: state.py };
+  const field = { ...routeField(state.arena, goal, enemyRadius), arena: state.arena, px: state.px, py: state.py };
   routing.set(state, field);
   return field;
 }

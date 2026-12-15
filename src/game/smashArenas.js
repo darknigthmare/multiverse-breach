@@ -1,3 +1,4 @@
+import { campaignField, campaignPlatforms } from './melee/campaignPlatforms.js';
 import { EXPANDED_UNIVERSE_SIGNATURES } from './expandedUniverses';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
 import {
@@ -862,8 +863,9 @@ export function createSmashArena(stage, width, height) {
   const recentProfile = stage.forceBaseArena || stage.dlcSuppressedArena
     ? null
     : getRecentUniverseLevelProfile(stage.universe);
+  const field = campaignField(stage, base.id, topologyProfile);
   const topologyPlatforms = decoratePlatformsForTopology(
-    base.platforms(width, height),
+    campaignPlatforms(field, base.platforms(width, height), width, height),
     topologyProfile,
     width,
     height
@@ -888,6 +890,8 @@ export function createSmashArena(stage, width, height) {
   })) : [];
   return {
     ...base,
+    label: field ? { fr: field.name[0], en: field.name[1] } : base.label,
+    field,
     platforms,
     objectiveNodes,
     hazards: base.hazards ? base.hazards(width, height) : [],

@@ -2,6 +2,7 @@ import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, getMosaicC
 import { MOSAIC_INTERACTION_RANGE, clampMosaicPosition, getMosaicDestinationView } from './mosaicCityRuntime.js';
 import { getMosaicExhibits } from './mosaicExhibits.js';
 import { getCityAtlas, getCityVistaDestination } from './mosaicCityAtlas.js';
+import { cityFlowBest } from './mosaicCityFlow.js';
 import { getMosaicCityLayout } from './mosaicCityLayout.js';
 
 const storyWorlds = new Set(MOSAIC_CHARACTER_MISSIONS.map(mission => mission.universe));
@@ -22,6 +23,9 @@ export function getDistrictStories(district, { residents, unlockedHeroIds, items
 // Check the current page again on arrival in case the save changed mid-walk.
 export function canOpenCityEntry(request, { district, missions, progress, lantern, lang }) {
   if (!request?.id || request.districtId !== district?.id) return false;
+  if (request.kind === 'crossing') {
+    return ['out', 'back'].includes(request.id) && !cityFlowBest(progress, district.id, request.id === 'back');
+  }
   if (request.kind === 'letter') {
     const stop = getMirelleJourney(progress, lang)?.stop;
     return stop?.districtId === district.id && stop.id === request.id;

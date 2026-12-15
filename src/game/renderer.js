@@ -1,5 +1,6 @@
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
+import { nexusSite } from './rpgNexusTerrain.js';
 import { resolveNexusOutfit } from './nexusEditions.js';
 import { getDisciplineSpriteSources } from './disciplineSprites.js';
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
@@ -1554,6 +1555,8 @@ function getOpenAiBackdrop(src) {
 }
 
 export function getOpenAiBackdropSrc(universe, mode, stage = null) {
+  const site = mode === 'RPG' && stage?.universe === universe && nexusSite(stage);
+  if (site) return site.panorama;
   // Campaign artwork is keyed by mission. Never let custom or suppressed
   // arenas supply arbitrary image URLs to either Canvas or the combat shell.
   if ((mode === 'RPG' || mode === 'Smash') && stage?.mode === mode && stage.universe === universe

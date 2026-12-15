@@ -12,6 +12,9 @@ import { selectSourceSceneParticipants, createSourceSceneEncounter, executeSourc
 import { drawSourceSceneBoard } from './sourceScenePresentation.js';
 import { canUseTacticsAttack, captureTacticsAttackCommitment } from './tacticsAttackCommitment.js';
 import { prepareTacticsHealing } from './tacticsSourceHealing.js';
+import { activateCampaignTile, campaignDirective, campaignGoals, campaignKind, campaignProgress,
+  convoyGoals, syncConvoy } from './tacticsCampaignFields.js';
+import { drawCampaignMarkers, drawCampaignPlatform, drawCampaignRoutes } from './tacticsCampaignPresentation.js';
 // FF Tactics / Metal Slug Tactics Grid Battle Engine with Obstacles & Synergies
 import { prepareStockMedic, createTacticsMedicSupport, getTacticsMedicDefinition } from './stockMedicModes.js';
 import { drawPixelSprite, drawPixelEnemy, drawBoss, drawCombatantBust } from './renderer';
@@ -123,16 +126,17 @@ export class EngineTactics {
 
     this.rows = this.battlefield.rows || 5;
     this.cols = this.battlefield.cols || 8;
-    this.perspectiveSpread = 0.34;
+    const campaignGrid = !!this.battlefield.campaignKind;
+    this.perspectiveSpread = campaignGrid ? 0.22 : 0.34;
     this.tacticsEnvironment = getTacticsEnvironmentProfile(this.battlefield, 'Tactics', this.stage);
     this.sourceTacticsSector = this.battlefield.modeExclusive === 'Tactics'
       && this.battlefield.formatVersion === 2 && this.tacticsEnvironment?.sourceSpecific === true;
-    const perspectiveWidth = this.sourceTacticsSector ? 1 + this.perspectiveSpread : 1;
-    this.cellW = Math.min(66, Math.floor((this.width - 140) / (this.cols * perspectiveWidth)));
-    this.gridStartY = Math.max(106, Math.round(this.height * 0.31));
+    const perspectiveWidth = this.sourceTacticsSector || campaignGrid ? 1 + this.perspectiveSpread : 1;
+    this.cellW = Math.min(campaignGrid ? 110 : 66, Math.floor((this.width - (campaignGrid ? 42 : 140)) / (this.cols * perspectiveWidth)));
+    this.gridStartY = Math.max(campaignGrid ? 146 : 106, Math.round(this.height * (campaignGrid ? 0.28 : 0.31)));
     this.cellH = Math.min(
-      56,
-      Math.floor(Math.max(180, this.height - this.gridStartY - (this.sourceTacticsSector ? 56 : 24)) / this.rows)
+      campaignGrid ? 84 : 56,
+      Math.floor(Math.max(180, this.height - this.gridStartY - (campaignGrid ? 72 : this.sourceTacticsSector ? 56 : 24)) / this.rows)
     );
     this.gridStartX = Math.round((this.width - this.cols * this.cellW) / 2);
     // Shared perspective-camera metrics keep rendering and hit-testing aligned.
@@ -1308,6 +1312,10 @@ export class EngineTactics {
       const gained = applyCombatHealing(unit, 8);
       if (gained > 0) this.particles.add(px, py - 18, 0, -1, '#2ecc71', 10, 40, 'text', `+${gained} HP`);
     }
+    if (campaignKind(this)) {
+      if (arrived) activateCampaignTile(this, tile, unit);
+      return;
+    }
     if (tile.type === 'portalSpawn' && this.heroes.includes(unit)) {
       const key = this.verticalTerrain ? tile.id : `${tile.x},${tile.y}`;
       if (!this.sealedPortalKeys.has(key)) {
@@ -1533,7 +1541,8 @@ export class EngineTactics {
 
   getUnitRenderScale(gridY) {
     const depth = Math.max(0, Math.min(1, (gridY + 0.5) / Math.max(1, this.rows)));
-    const density = this.sourceTacticsSector ? Math.max(0.64, Math.min(1, this.baseCellH / 34)) : 1;
+    const density = this.battlefield?.campaignKind ? Math.max(0.62, Math.min(1, this.baseCellH / 57))
+      : this.sourceTacticsSector ? Math.max(0.64, Math.min(1, this.baseCellH / 34)) : 1;
     return this.cameraZoom * (0.82 + depth * 0.22) * density;
   }
 
@@ -2283,7 +2292,7 @@ export class EngineTactics {
       this.activeUnit.gridX = c;
       this.activeUnit.gridY = r;
       this.movementSpent = Math.min(this.movementBudget, this.movementSpent + (selectedCell.cost || 0));
-      if (!sameCell) this.applyStartTileEffect(this.activeUnit);
+      if (!sameCell || campaignKind(this)) this.applyStartTileEffect(this.activeUnit, true, sameCell);
       if (this.gameOver) return { handled: true, type: 'move', unit: this.activeUnit, x: c, y: r };
       if (!this.isActiveCombatant()) {
         this.endActiveTurn();
@@ -2466,6 +2475,12 @@ export class EngineTactics {
       return;
     }
     if (this.sourceScene) { advanceSourceScene(this, advanceTurn); return; }
+    const progress = campaignProgress(this, aliveHeroes);
+    if (progress !== null) {
+      this.objectiveProgress = progress;
+      if (progress >= this.objectiveTarget) this.completeBattle('victory');
+      return;
+    }
     if (this.objective === 'rex_weakpoints' && this.rexEncounter) {
       // Generic HP edits, hazards and special events cannot skip source targets.
       const rex = this.rexEncounter.body;
@@ -2519,8 +2534,12 @@ export class EngineTactics {
       }
       const extractionZone = this.battlefield.extractionZone || [];
       const inZone = extractionZone.some(cell => (this.verticalTerrain ? this.verticalTerrain.objectiveContains(cell, this.escortUnit) : cell.x === this.escortUnit.gridX && cell.y === this.escortUnit.gridY));
-      this.objectiveProgress = inZone ? 1 : 0;
+      if (campaignKind(this) === 'relay') {
+        syncConvoy(this);
+        if (this.objectiveProgress < 2) return;
+      } else this.objectiveProgress = inZone ? 1 : 0;
       if (inZone) {
+        if (campaignKind(this) === 'relay') this.objectiveProgress = this.objectiveTarget;
         this.escortUnit.extracted = true;
         this.escortUnit.state = getTacticsEscortPose(this.escortUnit);
         Object.assign(this.escortUnit, this.getUnitScreenPosition(this.escortUnit.gridX, this.escortUnit.gridY, this.escortUnit.surfaceId));
@@ -2619,7 +2638,8 @@ export class EngineTactics {
     const aliveHeroes = this.heroes.filter(hero => hero.currentHp > 0);
     const hasEscort = aliveHeroes.some(hero => Math.abs(hero.gridX - this.escortUnit.gridX) + Math.abs(hero.gridY - this.escortUnit.gridY) <= 1);
     if (!hasEscort) return;
-    const extractionZone = this.battlefield.extractionZone || [];
+    syncConvoy(this);
+    const extractionZone = convoyGoals(this);
     if (!extractionZone.length) return;
     // Breadth-first routing may briefly move away from extraction to get
     // around cover; the former greedy step could stay on its own cell forever.
@@ -2843,7 +2863,9 @@ export class EngineTactics {
     return true;
   }
 
-  getObjectiveFocusCells(unitType = 'hero') {
+  getObjectiveFocusCells(unitType = 'hero', actor = this.activeUnit) {
+    const goals = campaignGoals(this, unitType, actor);
+    if (goals) return goals;
     if (this.objective === 'scarab_boarding' && this.scarabEncounter && unitType === 'hero') {
       if (!this.scarabEncounter.boarded) return [{ ...this.scarabEncounter.boardingCell }];
       return this.scarabEncounter.crew.filter(enemy => enemy.currentHp > 0)
@@ -2886,7 +2908,7 @@ export class EngineTactics {
 
   getClosestObjectiveCell(unit, unitType = 'hero') {
     if (this.verticalTerrain) return this.verticalTerrain.closestObjective(unit, unitType);
-    const cells = this.getObjectiveFocusCells(unitType);
+    const cells = this.getObjectiveFocusCells(unitType, unit);
     if (!cells.length) return null;
     return cells.reduce((best, cell) => {
       const dist = Math.abs(unit.gridX - cell.x) + Math.abs(unit.gridY - cell.y);
@@ -2895,7 +2917,7 @@ export class EngineTactics {
   }
 
   getObjectiveRouteMove(hero, actionType = 'simple') {
-    let goals = this.getObjectiveFocusCells('hero');
+    let goals = this.getObjectiveFocusCells('hero', hero);
     if (this.objective === 'disable' || (this.scarabEncounter && this.scarabEncounter.boarded)) {
       const devices = goals.map(goal => goal.unit).filter(Boolean);
       goals = [];
@@ -3021,7 +3043,7 @@ export class EngineTactics {
     faceUnitToward(actor, best.cell);
     actor.gridX = best.cell.x; actor.gridY = best.cell.y;
     this.movementSpent += best.cell.cost || 0;
-    if (moved) this.applyStartTileEffect(actor);
+    if (moved) this.applyStartTileEffect(actor, true);
     if (this.gameOver) return true;
     if (!this.isActiveCombatant(actor)) { this.endActiveTurn(); return true; }
     const anchor = { gridX: best.target.gridX, gridY: best.target.gridY };
@@ -3207,7 +3229,9 @@ export class EngineTactics {
     if (this.gameOver || this.activeUnit.currentHp <= 0 || this.activeUnitType !== 'hero') return;
 
     const hero = this.activeUnit;
-    if (this.trySupportAI()) return;
+    // Recasting a buff forever must not keep an agent away from the last pad.
+    const kind = campaignKind(this);
+    if ((!kind || (kind !== 'proof' && this.enemies.some(u => u.currentHp > 0))) && this.trySupportAI()) return;
     let chosenAction = 'simple';
     if (canUseTacticsAttack(this, hero, 'special')) {
       chosenAction = 'special';
@@ -3265,7 +3289,7 @@ export class EngineTactics {
           hero.gridX = best.x;
           hero.gridY = best.y;
           this.movementSpent += best.cost || 0;
-          if (moved) this.applyStartTileEffect(hero);
+          if (moved || campaignKind(this)) this.applyStartTileEffect(hero, true, !moved);
         }
       }
       this.endActiveTurn();
@@ -3309,7 +3333,7 @@ export class EngineTactics {
     if (enemiesCleared && this.objective === 'disable') {
       bestMoveCell = this.getObjectiveRouteMove(hero, chosenAction) || bestMoveCell;
     }
-    if (this.scarabEncounter) {
+    if (this.scarabEncounter || campaignGoals(this, 'hero', hero)) {
       bestMoveCell = this.getObjectiveRouteMove(hero, chosenAction) || bestMoveCell;
     }
 
@@ -3319,7 +3343,8 @@ export class EngineTactics {
     hero.gridX = bestMoveCell.x;
     hero.gridY = bestMoveCell.y;
     this.movementSpent += bestMoveCell.cost || 0;
-    if (bestMoveCell.x !== startCell.x || bestMoveCell.y !== startCell.y) this.applyStartTileEffect(hero);
+    const moved = bestMoveCell.x !== startCell.x || bestMoveCell.y !== startCell.y;
+    if (moved || campaignKind(this)) this.applyStartTileEffect(hero, true, !moved);
     if (this.gameOver) return;
     if (!this.isActiveCombatant(hero)) { this.endActiveTurn(); return; }
     this.playSfx('jump');
@@ -4082,6 +4107,7 @@ export class EngineTactics {
       this.generatedTilePattern = getGeneratedStageTexturePattern(ctx, this.stage.universe, 'Tactics', 'tiles');
     }
     // 1. Draw Grid board
+    if (campaignKind(this)) drawCampaignPlatform(this, ctx);
     ctx.strokeStyle = colorWithAlpha(this.getBattlefieldAccent(), 0.62);
     ctx.lineWidth = 1;
 
@@ -4100,7 +4126,7 @@ export class EngineTactics {
         ctx.fillStyle = 'rgba(255,255,255,0.15)';
         ctx.font = '8px monospace';
         ctx.fillText(`${String.fromCharCode(65 + c)}${r + 1}`, polygon[0].x + 5, polygon[0].y + 12);
-        if (tile?.type && tile.type !== 'normal') {
+        if (!this.battlefield.campaignKind && tile?.type && tile.type !== 'normal') {
           ctx.fillStyle = this.getTileLabelColor(tile);
           ctx.font = '7px "Press Start 2P"';
           ctx.fillText(this.getTileLabel(tile), center.x - 18, polygon[3].y - 9);
@@ -4108,7 +4134,8 @@ export class EngineTactics {
       }
     }
 
-    this.drawTacticsObjectiveZones(ctx, animTime);
+    if (campaignKind(this)) drawCampaignRoutes(this, ctx);
+    else this.drawTacticsObjectiveZones(ctx, animTime);
     drawSourceSceneBoard(ctx, this, animTime, drawPixelEnemy);
 
     const threatMap = this.getEnemyThreatMap();
@@ -4180,7 +4207,8 @@ export class EngineTactics {
           const center = this.gridToScreen(cell.x, cell.y);
           ctx.fillStyle = cell.haltedBy ? '#ffe4b0' : '#b8ffd2';
           ctx.font = '9px "Press Start 2P"';
-          ctx.fillText(cell.haltedBy ? 'STOP' : `${cell.cost} AP`, center.x - 18, bounds.bottom - 9);
+          ctx.fillText(cell.haltedBy ? 'STOP' : `${cell.cost} AP`,
+            this.battlefield.campaignKind ? bounds.left + 10 : center.x - 18, bounds.bottom - 9);
         }
       });
     }
@@ -4246,6 +4274,7 @@ export class EngineTactics {
       });
     }
 
+    if (campaignKind(this)) drawCampaignMarkers(this, ctx);
     this.getTacticsDrawOrder().forEach(entry => this.drawTacticsUnit(ctx, entry, animTime));
 
     ctx.fillStyle = 'rgba(0,0,0,0.68)';
@@ -4560,6 +4589,8 @@ export class EngineTactics {
   }
 
   getObjectiveText(lang = 'fr') {
+    const instruction = campaignDirective(this, lang);
+    if (instruction) return instruction;
     if (this.sourceScene) {
       const s = this.sourceScene;
       return `${lang === 'fr' ? 'Commandes de mission' : 'Mission commands'} ${s.done.size}/${this.objectiveTarget} · ${s.turns}/${s.definition.turnLimit}`;
@@ -4795,6 +4826,7 @@ export class EngineTactics {
   }
 
   getBattlefieldAccent() {
+    if (this.battlefield.campaignAccent) return this.battlefield.campaignAccent;
     if (this.battlefield.tileTheme?.edge) return this.battlefield.tileTheme.edge;
     if (this.battlefield.tags?.includes('horror')) return '#d72f2f';
     if (this.battlefield.tags?.includes('cyber')) return '#39c5bb';

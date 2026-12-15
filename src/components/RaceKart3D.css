@@ -266,3 +266,32 @@
   border-color: #e1fff4;
   box-shadow: inset 0 -4px #32b998;
 }
+
+/* Rift rally shares the same lane colours at the gate, on the map and under the thumbs. */
+.kart-rally-brief {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: 8px 0 12px;
+  padding: 10px 14px;
+  background: #071b29;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.kart-rally-brief span:first-of-type, .kart-rally-branches [data-rally="jump"] { color: #65f6ff; }
+.kart-rally-brief span:last-of-type, .kart-rally-branches [data-rally="grip"] { color: #ffcd70; }
+.race-mode-shell .race-cache-card.kart-rally-card { padding: 6px; gap: 2px; }
+.kart-rally-card > span { font-size: 11px; color: #c4efff; }
+.kart-rally-branches { display: grid; gap: 2px; min-width: 95px; font: 700 13px/1.35 ui-monospace, monospace; }
+.kart-rally-branches > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  color: #bfd3dd;
+  background: #041120;
+  border: 1px solid #31607a;
+}
+.kart-rally-branches > div[data-active="true"] { border-color: #fff; background: #1a3b53; }
+.race-mode-shell .race-touch-controls button[data-rally="jump"] { color: #65f6ff; border-color: currentColor; background: #064759; }
+.race-mode-shell .race-touch-controls button[data-rally="grip"] { color: #ffcd70; border-color: currentColor; background: #653719; }

@@ -1,0 +1,61 @@
+.rpg-terrain-order {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 6px;
+  background: #081926;
+  border: 1px solid #405e71;
+  border-radius: 7px;
+  color: #d4efef;
+  padding: 7px;
+  font: 500 calc(13px * var(--game-text-scale, 1))/1.27 system-ui, sans-serif;
+}
+.rpg-terrain-order > div:first-child { display: grid; align-content: center; gap: 2px; }
+.rpg-terrain-order strong { color: #ffdd8f; }
+.rpg-terrain-order strong b { margin-inline-start: 5px; color: #8effdf; }
+.rpg-terrain-order:has([aria-pressed="true"]) [role=status] { color: white; }
+.rpg-terrain-options {
+  display: grid;
+  gap: 4px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+}
+.rpg-terrain-options button {
+  background: #132d3e;
+  color: #e8f5ff;
+  cursor: pointer;
+  border: 1px solid #537486;
+  border-radius: 5px;
+  min-height: 44px;
+  text-transform: none;
+  padding: 3px;
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.rpg-terrain-options button[data-safest=true] { border-color: #efc46b; color: #ffde9d; }
+.rpg-terrain-options button[aria-pressed=true] { background: #105549; color: #ddfff4; border-color: #75ffdd; }
+.rpg-terrain-options button:disabled { cursor: default; background: #091b24; color: #99bdbb; }
+.rpg-terrain-options button:enabled:is(:hover,:focus-visible) { outline: 2px solid #ffdc86; }
+.rpg-terrain-options small { display: block; font-size: .9em; font-weight: 500; }
+@container (min-width: 800px) {
+  .rpg-terrain-order:has(.rpg-terrain-options) { grid-template-columns: 2fr 3fr; }
+}
+@container (max-width: 470px) {
+  .rpg-terrain-order { font-size: calc(12px * var(--game-text-scale, 1)); padding: 5px; }
+  .rpg-terrain-options:has(:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Keep cancel/confirm reachable without hiding the cost on narrow phones.
+   The overlay still scrolls for long translations and large type. */
+@media (orientation: portrait) {
+  .combat-mode-rpg[data-campaign-arena=true][data-targeting=true] .combat-targeting-overlay:has(.rpg-terrain-order) {
+    max-height: 58dvh;
+    scroll-padding-bottom: 54px;
+  }
+  .rpg-order:has(.rpg-terrain-order) .rpg-commit {
+    position: sticky;
+    bottom: 0;
+    background: #112b30;
+    box-shadow: 0 -2px 0 3px #112b30;
+  }
+}

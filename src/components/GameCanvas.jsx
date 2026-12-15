@@ -2342,6 +2342,11 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               const engine = engineRef.current;
               if (engine?.cycleTargeting(step)) setRpgTargeting(engine.getTargetingState());
             }}
+            onTerrain={index => {
+              if (sessionPausedRef.current || battleCompleted) return;
+              const engine = engineRef.current;
+              if (engine?.selectTerrain(index)) setRpgTargeting(engine.getTargetingState());
+            }}
             onAssist={id => {
               if (sessionPausedRef.current || battleCompleted) return;
               engineRef.current?.selectAtbAssist(id);

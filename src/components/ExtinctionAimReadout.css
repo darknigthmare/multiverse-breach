@@ -34,6 +34,38 @@
   border-color: #6bc8cf;
 }
 .extinction-jump > span { white-space: nowrap; }
+.extinction-setup-copy .extinction-mode-options button strong {
+  font-size: calc(14px * var(--game-text-scale, 1));
+}
+.extinction-layout, .extinction-guidance-options.extinction-switch-guides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.extinction-layout button {
+  display: grid;
+  gap: 4px;
+  min-height: 48px;
+  text-align: left;
+  font: inherit;
+  font-size: calc(13px * var(--game-text-scale, 1));
+  line-height: 1.2;
+  padding: 8px 10px;
+  color: #d8e6fb;
+  background: #0a182a;
+  border: 1px solid #40577a;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.extinction-layout small { text-transform: uppercase; letter-spacing: .04em; }
+.extinction-layout button[aria-pressed=true] {
+  border-color: var(--fps-accent);
+  color: var(--fps-accent);
+  background: #142a3e;
+  box-shadow: inset 3px 0 var(--fps-accent);
+}
+.extinction-layout button:focus-visible { outline: 2px solid white; }
+.extinction-layout button:hover { border-color: white; }
 .extinction-arena-plan {
   display: grid;
   grid-template-columns: 66px minmax(0, 1fr);
@@ -53,6 +85,11 @@
   border-color: #da98ff;
   background: #351057ed;
   color: #faeaff;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions button.btn-retro[data-fps-switch] {
+  background: #091320;
+  border-color: var(--switch-color);
+  color: var(--switch-color);
 }
 .extinction-panel-active .extinction-hud-dock button[data-exit-risk] {
   display: grid;

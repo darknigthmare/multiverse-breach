@@ -3,6 +3,7 @@ import { getTerrainUnitFootprint } from './tacticsTerrain.js';
 import { getCombatHealingAmount } from './combatHealing.js';
 import { getTacticsGuardFront, getTacticsGuardOptions } from './tacticsGuard.js';
 import { canUseTacticsAttack } from './tacticsAttackCommitment.js';
+import { projectedCampaignGrid } from './tacticsCampaignFields.js';
 
 const address = unit => unit.surfaceId ?? (unit.gridX + ',' + unit.gridY);
 
@@ -83,7 +84,8 @@ export function campaignApproach(e, id) {
   if (!selected) return null;
   const targets = [...e.enemies.filter(unit => unit.currentHp > 0),
     ...e.obstacles.filter(unit => unit.type === 'objective' && unit.hp > 0)];
-  const arrivalAims = canPlanArrival({ engine: e }, selected) ? directAims(e, selected, targets) : [];
+  const arrivalAims = canPlanArrival({ engine: e }, selected)
+    ? directAims(projectedCampaignGrid(e, selected), selected, targets) : [];
   return { moves, selected, arrivalAims };
 }
 

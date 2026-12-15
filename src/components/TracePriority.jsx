@@ -8,7 +8,7 @@ const goalNames = {
   custom: ['Libre', 'Custom'], fps: ['Extinction', 'Extinction'],
   reports: ['Dossiers transmis', 'Reports delivered'], report: ['Étapes du dossier', 'Case steps'],
   letter: ['Courrier', 'Mail'], lantern: ['Lanterne', 'Lantern'], lanterns: ['Lanternes posées', 'Lanterns installed'],
-  trial: ['Chronos', 'Trials'],
+  trial: ['Chronos', 'Trials'], crossing: ['Traversées', 'Crossings'],
   vista: ['Panoramas', 'Landmarks'], relay: ['Relais', 'Relays'], outfits: ['Tenues', 'Outfits']
 };
 

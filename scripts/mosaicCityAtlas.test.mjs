@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HEROES_DB } from '../src/game/heroes.js';
-import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
+import { districts, worlds, obstaclesFor } from './fixtures/mosaicDistricts.mjs';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
 import { getCityAtlas, getCityAtlasIndex, discoverCityView, getCityBearing, filterCityAtlas, cityRelayProgress,
@@ -9,31 +9,8 @@ import { getCityAtlas, getCityAtlasIndex, discoverCityView, getCityBearing, filt
 import { getMosaicAtlasLeg, getMosaicJourneyPage } from '../src/game/mosaicCityJourneys.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../src/game/mosaicCityLayout.js';
 import { activateMosaicRelay, advanceMosaicRelay, summarizeCityRelays } from '../src/game/mosaicCityRelays.js';
-import { getMosaicUniverseCatalog, getMosaicDestinationView, advanceMosaicPlayer, getMosaicSceneObstacles, isMosaicPositionBlocked, resolveMosaicInteraction,
+import { getMosaicDestinationView, advanceMosaicPlayer, getMosaicSceneObstacles, isMosaicPositionBlocked, resolveMosaicInteraction,
   isMosaicSegmentClear, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
-
-const room = (id, worldW, worldH, x, y, terminals) => ({
-  id, worldW, worldH, spawn: { x, y }, portals: [],
-  zones: terminals.map(([a, b], i) => ({ id: 'terminal-' + i, action: 'mission', x: a - 25, y: b - 25, w: 50, h: 50 }))
-});
-const worlds = getMosaicUniverseCatalog(HEROES_DB, HEROES_DB.map(hero => hero.id));
-const districts = [
-  room('atrium', 1680, 1080, 780, 520, [[1030, 290]]),
-  room('archives', 1640, 980, 820, 760, [[500, 270], [1130, 270], [820, 605], [230, 625]]),
-  room('forge', 1640, 980, 820, 260, [[455, 595], [1185, 595], [820, 310], [820, 660]]),
-  room('threads', 2200, 1260, 220, 700, []),
-  ...worlds.map(universe => {
-    const place = getUniverseHubPlace(universe, 'fr');
-    const id = 'universe-' + (universe.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus');
-    return { ...room(id, 1920, 1180, 820, 760,
-      [[405, 812.5], [1460, 812.5], [960, 950], [600, 650], [840, 650], [1080, 650]]),
-    universe, place, label: place.name };
-  })
-];
-
-function obstaclesFor(district) {
-  return [...getMosaicSceneObstacles(district, district.zones), ...getMosaicLayoutObstacles(getMosaicCityLayout(district))];
-}
 
 test('each catalogue lookout has a collision-free walk from spawn with the shortcut sealed', t => {
   assert.equal(new Set(districts.map(d => d.id)).size, districts.length);

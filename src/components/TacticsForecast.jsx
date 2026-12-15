@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { campaignApproach, advanceCampaignApproach } from '../game/tacticsForecast.js';
+import { campaignTileHint } from '../game/tacticsCampaignFields.js';
 
 const percent = value => Math.round(value * 100) + '%';
 const directions = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
@@ -211,6 +212,7 @@ export function TacticsCampaignPlan({ engine, lang, disabled, onCell, onClose })
         onChange={event => { setDestination(event.target.value); setAimId(''); }}>
         {plan.moves.map(cell => <option key={cell.id} value={cell.id}>
           {String.fromCharCode(65 + cell.x)}{cell.y + 1} · {cell.cost} {fr ? 'PA' : 'AP'}
+          {cell.type && engine.battlefield.campaignKind && ' · ' + campaignTileHint(engine, engine.getTileAt(cell.x, cell.y), lang)}
           {cell.tileDelta ? ' · ' + (cell.tileDelta > 0 ? '+' : '') + cell.tileDelta + (fr ? ' PV' : ' HP') : ''}
           {cell.haltedBy ? (fr ? ' · Arrêt' : ' · Stop') : ''}
         </option>)}
