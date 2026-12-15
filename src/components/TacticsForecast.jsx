@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { campaignApproach, advanceCampaignApproach } from '../game/tacticsForecast.js';
 
 const percent = value => Math.round(value * 100) + '%';
 const directions = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
@@ -26,10 +27,15 @@ export function TacticsGuardSelector({ choices, selectedId, disabled, onSelect, 
   );
 }
 
-export function TacticsArrivalGuard({ forecast, lang, disabled, onChange }) {
-  if (!forecast?.arrivalGuards?.length || !onChange) return null;
+const aimNames = { simple: ['Simple', 'Basic'], secondary: ['Secondaire', 'Secondary'], special: ['Spéciale', 'Special'] };
+
+export function TacticsArrivalOrder({ forecast, lang, disabled, onChange }) {
+  const aims = forecast?.arrivalAims || [];
+  const guards = forecast?.arrivalGuards || [];
+  if ((!guards.length && !aims.length) || !onChange) return null;
   const fr = lang === 'fr';
-  const order = forecast.arrivalGuard;
+  const aim = forecast.arrivalAim;
+  const order = forecast.arrivalGuard || aim;
   const threats = forecast.incoming.length;
   const behind = option => threats ? (fr ? 'Dos ' : 'Rear ') + option.exposed + '/' + threats : '';
   return (
@@ -39,18 +45,30 @@ export function TacticsArrivalGuard({ forecast, lang, disabled, onChange }) {
         <select value={order?.id || ''} disabled={disabled}
           aria-label={fr ? 'Action à l’arrivée' : 'Action on arrival'}
           onChange={event => onChange(event.target.value)}>
-          <option value="">{fr ? 'Garde facultative' : 'Optional guard'}</option>
-          <optgroup label={fr ? 'Garde · fin du tour' : 'Guard · end turn'}>
-            {forecast.arrivalGuards.map(option => <option key={option.id} value={option.id}>
+          <option value="">{fr ? 'Choisir sur place' : 'Decide on arrival'}</option>
+          {Object.keys(aimNames).map(slot => {
+            const choices = aims.filter(option => option.slot === slot);
+            if (!choices.length) return null;
+            const label = aimNames[slot][fr ? 0 : 1];
+            return <optgroup key={slot} label={(fr ? 'Viser · ' : 'Aim · ') + (choices[0].name || label)}>
+              {choices.map(option => <option key={option.id} value={option.id}>
+                {label} · {option.target.name} · {impactText(option.target, fr)}
+                {option.targets.length > 1 && ' (×' + option.targets.length + ')'}
+              </option>)}
+            </optgroup>;
+          })}
+          {!!guards.length && <optgroup label={fr ? 'Garde · fin du tour' : 'Guard · end turn'}>
+            {guards.map(option => <option key={option.id} value={option.id}>
               {guardHeading(option.direction, lang)}{threats > 0 && ' · ' + behind(option)}
             </option>)}
-          </optgroup>
+          </optgroup>}
         </select>
       </label>
       {order && <div className="tactics-arrival-summary" aria-live="polite">
-        <span>{fr ? 'Fin du tour' : 'End turn'}</span>
+        <span>{aim ? (fr ? 'À confirmer' : 'Confirm later') : (fr ? 'Fin du tour' : 'End turn')}</span>
         <button type="button" disabled={disabled} onClick={() => onChange('')}
-          aria-label={fr ? 'Annuler la garde à l’arrivée' : 'Cancel guard on arrival'}>{fr ? 'Annuler' : 'Cancel'}</button>
+          aria-label={aim ? (fr ? 'Annuler la visée à l’arrivée' : 'Cancel aim on arrival')
+            : (fr ? 'Annuler la garde à l’arrivée' : 'Cancel guard on arrival')}>{fr ? 'Annuler' : 'Cancel'}</button>
       </div>}
     </div>
   );
@@ -82,6 +100,12 @@ export function TacticsSummary({ forecast, fr }) {
   if (kind === 'guard') return (fr ? 'Garde −' : 'Guard −') + percent(reduction)
     + ' · ' + guardFront.length + (fr ? ' case' : ' cell') + (guardFront.length === 1 ? '' : 's');
   if (lethal) return fr ? 'KO à l’arrivée' : 'KO on arrival';
+  if (forecast.arrivalAim) {
+    const { target } = forecast.arrivalAim;
+    return target.name + ' · ' + impactText(target, fr) + (tileDelta
+      ? ' · ' + (tileDelta > 0 ? '+' : '') + tileDelta + (fr ? ' PV ici' : ' HP here')
+      : ' · ' + (fr ? 'Menaces ' : 'Threats ') + incoming.length);
+  }
   if (forecast.arrivalGuard) return (tileDelta ? (tileDelta > 0 ? '+' : '') + tileDelta + (fr ? ' PV · ' : ' HP · ') : '')
     + (fr ? 'Garde −' : 'Guard −') + percent(reduction) + (incoming.length
       ? ' · ' + (fr ? 'Dos ' : 'Rear ') + forecast.arrivalGuard.exposed + '/' + incoming.length : '');
@@ -123,6 +147,13 @@ export default function TacticsForecast({ forecast, lang }) {
       {!!tileDelta && <strong style={{ color: tileDelta > 0 ? '#7ef2ae' : '#ffb198' }}>
         {tileDelta > 0 && '+'}{tileDelta}{fr ? ' PV sur cette case' : ' HP on this cell'}{lethal && ' · KO'}
       </strong>}
+      {forecast.arrivalAim && <div className="tactics-planned-aim">
+        <strong>{forecast.arrivalAim.name} · {fr ? 'Visée prévue' : 'Planned aim'}</strong>
+        {forecast.arrivalAim.targets.map(target => <div key={target.surfaceId}>
+          <span>{target.name}</span><b>{impactText(target, fr)}</b>
+        </div>)}
+        <span>{fr ? 'Après la marche, confirme ou change de cible.' : 'After moving, confirm or change your target.'}</span>
+      </div>}
       {!entries.length && aim && <span>{fr ? 'Aucune cible valide ici.' : 'No valid target here.'}</span>}
       {entries.map(entry => {
         const modifiers = [
@@ -149,4 +180,52 @@ export default function TacticsForecast({ forecast, lang }) {
         : 'Choose a guard to end your turn on arrival. Rear counts threats that bypass your guard.'}</span>}
     </div>
   );
+}
+
+export function TacticsCampaignPlan({ engine, lang, disabled, onCell, onClose }) {
+  const [destination, setDestination] = useState('');
+  const [aimId, setAimId] = useState('');
+  const [pending, setPending] = useState(null);
+  const fr = lang === 'fr';
+  const turn = engine.turnSerial;
+  const plan = campaignApproach(engine, destination);
+  const aim = plan?.arrivalAims.find(entry => entry.id === aimId);
+  const valid = () => pending && engine.turnSerial === turn && engine.actionPhase === 'action'
+    && engine.selectedAction === pending.aim.slot && engine.getUnitAtCell(pending.aim.x, pending.aim.y)?.unit === pending.target
+    && pending.life === engine.actorLifetimes.get(pending.target) && engine.canCommandActiveUnit()
+    && engine.canAttackCell(engine.activeUnit, pending.target, pending.aim.slot)
+    && engine.getAttackTargets(engine.activeUnit, pending.target, pending.aim.slot).some(hit => hit.unit === pending.target);
+  const move = () => {
+    const next = advanceCampaignApproach(engine, turn, plan.selected.id, aim?.id, onCell);
+    if (next) setPending(next);
+    else onClose();
+  };
+  const hit = valid() && engine.getDamagePreview(engine.activeUnit, pending.target, pending.aim.slot);
+  return <section className="tactics-inspector tactics-campaign-plan" aria-label={fr ? 'Plan de marche' : 'Movement plan'}>
+    <div className="tactics-plan-heading">
+      <strong>{fr ? 'Plan de marche' : 'Movement plan'}</strong>
+      <button type="button" onClick={onClose}>{fr ? 'Fermer' : 'Close'}</button>
+    </div>
+    {plan ? <>
+      <select aria-label={fr ? 'Case d’arrivée' : 'Destination cell'} value={plan.selected.id} disabled={disabled}
+        onChange={event => { setDestination(event.target.value); setAimId(''); }}>
+        {plan.moves.map(cell => <option key={cell.id} value={cell.id}>
+          {String.fromCharCode(65 + cell.x)}{cell.y + 1} · {cell.cost} {fr ? 'PA' : 'AP'}
+          {cell.tileDelta ? ' · ' + (cell.tileDelta > 0 ? '+' : '') + cell.tileDelta + (fr ? ' PV' : ' HP') : ''}
+          {cell.haltedBy ? (fr ? ' · Arrêt' : ' · Stop') : ''}
+        </option>)}
+      </select>
+      <TacticsArrivalOrder forecast={{ arrivalAims: plan.arrivalAims, arrivalAim: aim, incoming: [] }}
+        lang={lang} disabled={disabled} onChange={setAimId} />
+      <button className="tactics-confirm-cell" type="button" onClick={move} disabled={disabled}>
+        {aim ? (fr ? 'Avancer et viser' : 'Move and aim') : (fr ? 'Avancer' : 'Move')}
+      </button>
+    </> : hit ? <>
+      <span role="status">{pending.aim.name} · {pending.aim.target.name} · {impactText(hit, fr)}</span>
+      <button className="tactics-confirm-cell" type="button" disabled={disabled} onClick={() => {
+        if (valid()) onCell(pending.aim.x, pending.aim.y);
+        onClose();
+      }}>{fr ? 'Confirmer la cible' : 'Confirm target'}</button>
+    </> : <span>{fr ? 'Aucun déplacement disponible.' : 'No movement available.'}</span>}
+  </section>;
 }

@@ -6,18 +6,42 @@ import { getMosaicCityLayout } from './mosaicCityLayout.js';
 
 const storyWorlds = new Set(MOSAIC_CHARACTER_MISSIONS.map(mission => mission.universe));
 
-// Use the same ownership, exhibit and prerequisite filters as the local journal.
-// Only inspect districts which actually ship stories in this installation.
-export function getMosaicStoryDestinations({ districts, currentDistrict, residents, unlockedHeroIds, items, disabled, progress, lang }) {
+// The title and the remote terminal must honour the local journal's requirements,
+// including witnesses and exhibits that can disappear when changing editions.
+export function getDistrictStories(district, { residents, unlockedHeroIds, items, disabled, lang }) {
+  if (!storyWorlds.has(district.universe)) return [];
+  const { id, universe } = district;
+  return getMosaicCharacterMissionCatalog({
+    district, residents, unlockedHeroIds,
+    exhibits: getMosaicExhibits(items, universe, { disabled, lang }),
+    anchor: { id: `${id}-core`, action: 'anchor', universe }
+  });
+}
+
+// A route carries identifiers, never a cached mission object or a reward.
+// Check the current page again on arrival in case the save changed mid-walk.
+export function canOpenCityEntry(request, { district, missions, progress, lantern, lang }) {
+  if (!request?.id || request.districtId !== district?.id) return false;
+  if (request.kind === 'letter') {
+    const stop = getMirelleJourney(progress, lang)?.stop;
+    return stop?.districtId === district.id && stop.id === request.id;
+  }
+  if (request.kind === 'lantern') {
+    return lantern?.destination === district.id && lantern.hero.id === request.id;
+  }
+  if (request.kind !== 'report') return false;
+  const mission = missions.find(item => item.id === request.id && item.districtId === district.id);
+  const objective = getMosaicCharacterMissionObjective(progress, mission, lang);
+  return ['active', 'paused', 'available'].includes(objective?.status);
+}
+
+export function getMosaicStoryDestinations(options) {
+  const { districts, currentDistrict, progress, lang } = options;
   const destinations = [];
   for (const district of Object.values(districts)) {
     const { id, universe } = district;
-    if (id === currentDistrict || !storyWorlds.has(universe)) continue;
-    const missions = getMosaicCharacterMissionCatalog({
-      district, residents, unlockedHeroIds,
-      exhibits: getMosaicExhibits(items, universe, { disabled, lang }),
-      anchor: { id: `${id}-core`, action: 'anchor', universe }
-    });
+    if (id === currentDistrict) continue;
+    const missions = getDistrictStories(district, options);
     const objectives = missions.map(mission => getMosaicCharacterMissionObjective(progress, mission, lang))
       .filter(objective => ['active', 'paused', 'available'].includes(objective.status));
     if (!objectives.length) continue;
@@ -36,7 +60,7 @@ export function getMosaicJourneyPage(universes, universe) {
 
 // The graph contains only rendered portals. Recheck each leg after the room
 // changes. Store the final destination on the existing cancellable input.
-export function getMosaicJourneyLeg(districts, from, to) {
+export function getMosaicJourneyLeg(districts, from, to, journalEntry) {
   if (!Object.hasOwn(districts, from) || !Object.hasOwn(districts, to) || from === to) return null;
   const visited = new Set([from]);
   const queue = [{ id: from }];
@@ -46,7 +70,8 @@ export function getMosaicJourneyLeg(districts, from, to) {
       const first = room.first || portal;
       if (portal.target === to) return {
         destination: clampMosaicPosition(first, districts[from]),
-        pendingInteraction: { type: 'portal', id: first.id, journeyTo: to },
+        pendingInteraction: { type: 'portal', id: first.id, journeyTo: to,
+          ...(journalEntry?.districtId === to && { journalEntry }) },
         destinationRoute: null,
         label: first.label
       };
@@ -76,8 +101,8 @@ export function getMosaicAtlasLeg(districts, { from, to, vistaId }, state, progr
   return { ...leg, pendingInteraction: { ...leg.pendingInteraction, vistaId } };
 }
 
-export function drawMosaicJourney(ctx, state, miniX, miniY, sx, sy) {
-  const points = state.destination && state.destinationRoute?.points;
+export function drawMosaicJourney(ctx, state, miniX, miniY, sx, sy, trail) {
+  const points = trail || (state.destination && state.destinationRoute?.points);
   if (!points?.length) return;
   ctx.save();
   ctx.lineJoin = 'round';
@@ -89,7 +114,7 @@ export function drawMosaicJourney(ctx, state, miniX, miniY, sx, sy) {
   ctx.strokeStyle = '#03141e';
   ctx.stroke();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = '#88ffe1';
+  ctx.strokeStyle = trail && !state.relayRun?.passed ? '#ffdb86' : '#88ffe1';
   ctx.stroke();
   const end = points.at(-1);
   ctx.beginPath();

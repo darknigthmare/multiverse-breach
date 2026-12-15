@@ -105,7 +105,8 @@ test('journal full text and explicit 60-second Infestation brief remain present'
   const source=readFileSync(new URL('../src/components/HubScreen.jsx',import.meta.url),'utf8');
   assert.match(source, /ref=\{journalRef\}[\s\S]*?<span>\{hubLog\}<\/span>/);
   assert.match(source, /className="mosaic-world-log" onClick=\{openTransmission\}/);
-  assert.match(source, /Infestation: survive the swarms for 60 seconds/);
+  assert.match(source, /infestation: lang === 'fr' \? 'Survis 60 secondes face aux essaims\.' : 'Survive the swarms for 60 seconds\.'/);
+  assert.match(source, /data-variant=\{id\}[^]*?<small>\{objectives\[id\]\}<\/small>/);
 });
 
 test('a zero-time offer reopening ends only the running pose and the actual acceptance callback preserves the whole player', () => {

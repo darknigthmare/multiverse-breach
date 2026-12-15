@@ -1,5 +1,5 @@
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
-import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addRouteSignal, addScoutArrow, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
+import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addObjectivePin, addRouteSignal, addScoutArrow, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
 import { KART_MATERIAL, KART_MESH_FRAGMENT, KART_SKY_FRAGMENT, makeKartSurfaceGrain } from './kartMaterials3D.js';
 import { buildKartMesh, KART_MODEL_SCALE } from './kartModel.js';
 import {
@@ -426,6 +426,7 @@ export class KartRenderer3D {
     else if (id.startsWith('timer-')) addTimingGate(mesh, Number(id.slice(6)));
     else if (id === 'link') addLinkLight(mesh);
     else if (id === 'scout') addScoutArrow(mesh);
+    else if (id === 'objective') addObjectivePin(mesh);
     else if (id === 'jet') addBoostJet(mesh);
     else if (id === 'warning') addWarningRing(mesh);
     else if (id === 'crate') addItemCrate(mesh);
@@ -447,7 +448,7 @@ export class KartRenderer3D {
     return result;
   }
 
-  _drawRaceObjects(engine) {
+  _drawRaceObjects(engine, guide) {
     const crate = this._primitive('crate'), diamond = this._primitive('diamond'), sphere = this._primitive('sphere'), disc = this._primitive('disc');
     const time = Number(engine.time) || 0;
     const terrain = this.scene.terrain, shadow = this._primitive('shadow');
@@ -514,7 +515,18 @@ export class KartRenderer3D {
     }
     for (const marker of engine.track.objective?.markers || []) {
       if (marker.collected) continue;
-      this._drawMesh(diamond, multiply4(place(marker, 24 + Math.sin(time * 2) * 3), scale4(7, 12, 7)), '#b4a0f4', 0);
+      const color = engine.objective?.type === 'closePortals' ? '#39c5bb' : '#ffeb3b';
+      this._drawMesh(diamond, multiply4(place(marker, 24 + Math.sin(time * 2) * 3), scale4(7, 12, 7)), color, 0);
+      const surface = kartSurfaceMatrix(terrain, marker.x, marker.y, 0, 1.25);
+      this._drawMesh(this._primitive('warning'), multiply4(surface, scale4(marker.r)), color, 0);
+    }
+    if (guide?.point && engine.objective?.type !== 'timeLimit' && this.cameraMode !== 'overview'
+      && (guide.point.x - player.x) * Math.cos(player.angle) + (guide.point.y - player.y) * Math.sin(player.angle) > 20) {
+      const target = guide.point;
+      const rise = 44 + kartJumpHeight(target.air || 0);
+      const [ex, , ez] = this.camera.eye;
+      const pose = multiply4(place(target, rise), rotationY4(Math.atan2(ex - target.x, ez - target.y)));
+      this._drawMesh(this._primitive('objective'), multiply4(pose, scale4(.72)), guide.color, 0);
     }
     for (const projectile of engine.projectiles || []) {
       this._drawMesh(diamond, multiply4(place(projectile, 9), scale4(5, 5, 5)), '#f7aef4', 0);
@@ -731,7 +743,7 @@ export class KartRenderer3D {
     }
   }
 
-  draw(engine, elapsed = 1 / 60) {
+  draw(engine, elapsed = 1 / 60, guide = null) {
     if (this.disposed) return false;
     if (this.contextLost || this.gl.isContextLost()) throw new Error('The 3D kart graphics context was lost. Restart the race or select 2D.');
     if (!engine?.player || !engine.track) throw new Error('The 3D kart renderer needs a live race state.');
@@ -755,7 +767,7 @@ export class KartRenderer3D {
       this._drawMesh(this.sceneMesh, this.identity, [1, 1, 1, 1], 1, layer);
     }
     gl.uniform1f(u.uMaterial, 0);
-    this._drawRaceObjects(engine);
+    this._drawRaceObjects(engine, guide);
     const drivers = this._drawKarts(engine, dt);
     this._drawDrivers(drivers);
     if (this.checkFirstFrame) {

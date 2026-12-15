@@ -59,6 +59,10 @@ DELIVERIES = [
      'prelude': [], 'parentEntry': NEXUS_CONTRACTS[3]},
     {'id': 'city-sable-night-signs-v1', 'parent': NEXUS_CONTRACTS[4][0], 'origins': ['signed-correction', 'annotated-original'],
      'prelude': [], 'parentEntry': NEXUS_CONTRACTS[4]},
+    *[{'id': mission_id, 'parent': FOLLOWUP_IDS[index], 'origins': ['apply', 'hold'],
+       'prelude': [NEXUS_CONTRACTS[index]], 'parentEntry': FOLLOWUPS[index]}
+      for index, mission_id in [(5, 'city-loom-bedside-light-v1'), (6, 'city-marrow-doorbells-v1'),
+                                (10, 'city-elyra-low-handle-v1'), (11, 'city-oryn-left-hand-v1')]],
 ]
 DELIVERY_IDS = {story['id'] for story in DELIVERIES}
 PREREQUISITES.update({story['id']: story['parent'] for story in DELIVERIES})
@@ -594,11 +598,12 @@ def play_contract(page, entry, out, case_name, district, universe, remount=False
                 check(conversation.get_attribute('data-city-conversation') == expected_target['id'],
                       'a different resident answered the final meeting')
                 expect(conversation.locator('[data-dialogue-quest]')).to_have_attribute('data-dialogue-quest', mission_id)
-                final_words = page.evaluate('''async missionId=>{
+                final_words = page.evaluate('''async ([missionId,choiceId])=>{
                   const {MOSAIC_CHARACTER_MISSIONS,localizeCityMission}=await import('/src/game/mosaicCharacterMissions.js');
                   const lang=new URLSearchParams(globalThis.__sceneQaParams||location.search).get('lang')==='en'?'en':'fr';
-                  return localizeCityMission(MOSAIC_CHARACTER_MISSIONS.find(item=>item.id===missionId).steps.find(step=>step.id==='report').dialogue,lang);
-                }''', mission_id)
+                  const report=MOSAIC_CHARACTER_MISSIONS.find(item=>item.id===missionId).steps.find(step=>step.id==='report');
+                  return localizeCityMission(report.byChoice?.[choiceId]?.dialogue ?? report.dialogue,lang);
+                }''', [mission_id, valid_choice])
                 expect(conversation.locator('[data-dialogue-quest] blockquote p')).to_have_text(final_words)
                 expect(conversation.locator('[data-dialogue-next]')).to_have_count(0)
                 page.screenshot(path=str(out / f'{case_name}-{mission_id}-resident-ending.png'))

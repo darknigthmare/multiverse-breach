@@ -43,6 +43,14 @@ export function addTimingGate(mesh, postMask = 3) {
 
 export const KART_CHOICE_COLOR = Object.freeze({ boost: '#45ecff', shield: '#ffbb39' });
 
+// Face the camera while still respecting terrain and kart depth.
+export function addObjectivePin(mesh) {
+  for (const side of [-1, 1]) {
+    addQuad(mesh, [0, 0, 0], [side * 11, 6, 0], [side * 11, 13, 0], [0, 7, 0], '#081727');
+    addQuad(mesh, [0, 1.5, .15], [side * 10, 7, .15], [side * 10, 10.5, .15], [0, 5, .15]);
+  }
+}
+
 // The nose points down local -Z. A contrasting edge survives ice and sand.
 export function addScoutArrow(mesh) {
   for (const side of [-1, 1]) {

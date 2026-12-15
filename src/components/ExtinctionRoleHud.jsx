@@ -33,6 +33,24 @@ export function ExtinctionContactReadout({ mission, role, lang }) {
   </span>;
 }
 
+const huntHints = {
+  fr: { left: '← GAUCHE', right: 'DROITE →', far: 'AVANCE', blocked: 'DÉTOUR', overlap: 'RECULE', ready: '✓ PRÊT' },
+  en: { left: '← LEFT', right: 'RIGHT →', far: 'CLOSER', blocked: 'DETOUR', overlap: 'BACK UP', ready: '✓ READY' }
+};
+
+// On short screens the directive details live inside the paused map. Keep
+// the current cue beside the real action, including the time left on a mark.
+export function ExtinctionMarkButton({ directive, onActivate, lang, paused }) {
+  const cue = directive.markCue;
+  const label = lang === 'fr' ? 'T · MARQUER' : 'T · MARK';
+  const hint = cue === 'marked' ? Math.ceil(directive.markTicks / 60) + ' s' : huntHints[lang][cue];
+  return <button type="button" className="btn-retro extinction-primary-action" data-hunt-mark
+    data-mark-cue={cue} onClick={onActivate} disabled={!directive.canMark || paused}
+    title={directive.text} aria-label={label + ' · ' + directive.text} aria-keyshortcuts="T">
+    <span>{label}</span>{hint && <small>{hint}</small>}
+  </button>;
+}
+
 const meterLabels = {
   fr: { boss: 'NOYAU', beacon: 'BALISES', time: 'SURVIE', signal: 'PASSÉES', trail: 'PASSÉES' },
   en: { boss: 'CORE', beacon: 'BEACONS', time: 'SURVIVAL', signal: 'CLEARED', trail: 'CLEARED' }

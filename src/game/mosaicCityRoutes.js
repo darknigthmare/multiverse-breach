@@ -17,8 +17,16 @@ const route = (id, points, nameFr, nameEn, fr, en, resultFr, resultEn) => ({
   ...work(id, points.at(-1)[1], points.at(-1)[2], 'route', nameFr, nameEn, fr, en, resultFr, resultEn),
   walk: { points: points.map(([pointId, x, y, labelFr, labelEn]) => ({ id: pointId, x, y, label: t(labelFr, labelEn) })) }
 });
-const story = (heroId, id, requiresMissionId, title, premise, request, location, steps) => ({
-  id, heroId, requiresMissionId, chapter: 2, title, premise, request, location, steps, storyRevision: 2,
+// A carried object stays in the player’s hands through every waypoint. Only
+// interacting at the last stop hands it over, whichever route was chosen.
+const delivery = (id, cargoId, fr, en, appearance, routes) =>
+  carry(fork(id, 'byChoice', routes), 'deliver', cargoId, fr, en, appearance);
+const reply = (heroId, fr, en, apply, hold) => ({
+  ...talk('report', heroId, fr, en, apply.fr, apply.en),
+  byChoice: { apply: { dialogue: apply }, hold: { dialogue: hold } }
+});
+const story = (heroId, id, requiresMissionId, title, premise, request, location, steps, chapter = 2) => ({
+  id, heroId, requiresMissionId, chapter, title, premise, request, location, steps, storyRevision: 2,
   source: `src/game/characterPlaques.js#${heroId}; src/game/lore.js; src/game/ocCampaign.js`,
   sourceRefs: ['src/game/lore.js', `src/game/characterPlaques.js#${heroId}`, `src/game/heroes.js#${heroId}`, 'src/game/ocCampaign.js'],
   contentFile: 'src/game/mosaicCityRoutes.js'
@@ -297,5 +305,218 @@ export const MOSAIC_CITY_ROUTES = Object.freeze([
       talk('report', 'arca_sable', 'Revenir à Sable après avoir fixé le panneau.', 'Return to Sable after fastening the sign.',
         'Ce soir, je sais où elle mène. S’il faut la décrocher demain, je reviendrai avec toi. Une carte, ça s’use aussi par les semelles.',
         'Tonight, I know where it leads. If it has to come down tomorrow, I will come back with you. A map wears out through the soles of your feet too.')
-    ])
+    ]),
+  story('arca_loom', 'city-loom-bedside-light-v1', 'city-loom-receiving-end-v1',
+    t('La lampe du lit neuf', 'The lamp at bed nine'),
+    t('Au refuge, une patiente veut pouvoir appeler sans réveiller les autres. Le drone de Loom a déjà les voix de la dixième route à garder.',
+      'At the refuge a patient wants to call for help without waking the others. Loom’s drone already has the voices of the tenth road to keep safe.'),
+    t('La nuit dernière, elle a agité la main jusqu’à en avoir mal. Emporte cette lampe. Je me coucherai à sa place et tu me diras où tu vois ma lumière.',
+      'Last night she waved until her hand hurt. Take this lamp. I’ll lie down in her place and you can tell me where you see my light.'),
+    t('Nexus · Dortoir du refuge et veille de nuit', 'Nexus · Refuge ward and night watch'), [
+      talk('meet-arca_loom', 'arca_loom', 'S’asseoir au chevet de Loom.', 'Sit at Loom’s bedside.',
+        'Essaie le cordon. Tu peux le tirer avec le petit doigt. Voyons jusqu’où le signal va.',
+        'Try the cord. You can pull it with your little finger. Let’s see how far the signal goes.'),
+      fork('check-call', 'byOriginChoice', {
+        apply: work('', 1180, 580, 'scan', 'filtre de la liaison technique', 'technical link filter',
+          'Tester le filtre avec le cordon du lit neuf.', 'Test the filter with the cord at bed nine.',
+          'Le voyant s’allume sans un son. Le filtre retient les voix et laisse passer l’appel.',
+          'The indicator lights up without a sound. The filter keeps the voices in and lets the call through.'),
+        hold: work('', 520, 580, 'repair', 'cordon de chevet', 'bedside cord',
+          'Tendre le cordon jusqu’au couloir sans rouvrir la ligne.', 'Run the cord into the hall without reopening the line.',
+          'Un anneau de bois tire la commande de la lampe. La ligne du refuge reste hors service.',
+          'A wooden ring pulls the lamp switch. The refuge line stays disconnected.')
+      }),
+      carry(work('take-call-lamp', 820, 790, 'recover', 'lampe de chevet', 'bedside lamp',
+        'Décrocher la lampe à verre bleu du lit neuf.', 'Unhook the blue glass lamp at bed nine.',
+        'Loom tire le cordon. La lumière bleue tient jusqu’à ce que tu tournes la bague.',
+        'Loom pulls the cord. The blue light stays on until you turn the ring.', 'lamp'),
+      'take', 'loom-call-lamp', 'Lampe du lit neuf', 'Bed nine lamp', 'lamp'),
+      decide('Qui doit voir la lampe en premier ?', 'Who should see the lamp first?', [
+        option('apply', 'L’équipe qui passe dans le couloir.', 'The team patrolling the hall.',
+          'Sous la voûte, la lampe reste visible des deux bouts du couloir.', 'Under the arch the lamp can be seen from either end of the hall.'),
+        option('hold', 'La personne assise au poste de nuit.', 'The attendant at the night desk.',
+          'Un écran dirige la lumière vers le registre de nuit. Les lits restent dans le noir.', 'A shade casts the light onto the night ledger. The beds stay dark.'),
+        option('shortcut', 'Faire répéter son nom par le drone.', 'Have the drone repeat her name.',
+          '« Elle m’a demandé de la lumière. Et ces voix-là dorment aussi. »', '“She asked me for light. And those voices sleep too.”', false)
+      ]),
+      delivery('hang-call-lamp', 'loom-call-lamp', 'Lampe du lit neuf', 'Bed nine lamp', 'lamp', {
+        apply: route('', [
+          ['door', 1100, 680, 'Porte du dortoir', 'Ward door'], ['end', 1380, 570, 'Bout du couloir', 'End of the hall'],
+          ['arch', 1300, 380, 'Voûte des rondes', 'Watch arch']
+        ], 'crochet de la voûte', 'arch hook',
+        'Porter la lampe le long de la ronde et la suspendre sous la voûte.', 'Carry the lamp along the patrol and hang it under the arch.',
+        'Le halo suit la courbe du plafond. Les deux équipes peuvent le voir.', 'The glow follows the curve of the ceiling. Both teams can see it.'),
+        hold: route('', [
+          ['drape', 620, 570, 'Rideau du dortoir', 'Ward curtain'], ['alcove', 410, 545, 'Alcôve', 'Alcove'],
+          ['desk', 515, 775, 'Pupitre de nuit', 'Night desk']
+        ], 'abat-jour du pupitre', 'desk shade',
+        'Longer les rideaux puis glisser la lampe sous l’abat-jour du pupitre.', 'Follow the curtains and slip the lamp under the desk shade.',
+        'Une tache bleue apparaît sur la page du registre. Aucun lit ne reçoit sa lumière.', 'A blue spot appears on the ledger page. None of the beds catch its light.')
+      }),
+      reply('arca_loom', 'Revenir aider Loom à se relever.', 'Help Loom sit up again.',
+        t('Je voyais vos deux ombres accourir de chaque côté. Il faudra vous mettre d’accord sur qui répond en premier.',
+          'I saw both your shadows running in from either side. You’ll have to agree who answers first.'),
+        t('La veilleuse a levé le nez de son livre au premier appel. J’ai entendu tourner une page, et ses pas.',
+          'The attendant looked up from her book at the first call. I heard a page turn, then footsteps.'))
+    ], 3),
+  story('arca_marrow', 'city-marrow-doorbells-v1', 'city-marrow-independent-answers-v1',
+    t('Deux sonnettes', 'Two doorbells'),
+    t('Deux habitantes qui se ressemblent reçoivent encore les mêmes visites. Le portier appelle les deux logements dès qu’il reconnaît un visage.',
+      'Two residents who look alike keep getting the same visitors. The door system rings both flats whenever it recognises a face.'),
+    t('L’une attend une amie. L’autre vient de s’endormir. J’ai passé ma vie à surveiller des passages et je ne sais même pas faire sonner une seule porte.',
+      'One is expecting a friend. The other just fell asleep. I’ve spent my life guarding passages and I can’t get a single doorbell to ring.'),
+    t('Nexus · Entrée des logements et coursives', 'Nexus · Lodging entrance and galleries'), [
+      talk('meet-arca_marrow', 'arca_marrow', 'Écouter les deux sonneries avec Marrow.', 'Listen to both bells with Marrow.',
+        'Deux notes à la fois. Écoute bien la plus grave. C’est celle qu’on doit laisser tranquille.',
+        'Two notes at once. Listen for the lower one. That’s the one we need to leave alone.'),
+      fork('trace-bell', 'byOriginChoice', {
+        apply: work('', 1340, 580, 'scan', 'bornes des deux accueils', 'twin reception desks',
+          'Comparer les deux fiches sur les bornes séparées.', 'Compare the cards at the separate desks.',
+          'Les fiches ont bien deux adresses. Au bout du fil, les deux sonnettes partagent une seule roue.',
+          'The cards have different addresses. At the end of the wire both bells share one wheel.'),
+        hold: work('', 540, 770, 'secure', 'portier de service', 'service entrance buzzer',
+          'Garder la rencontre en attente et isoler le portier de service.', 'Keep the meeting on hold and isolate the service buzzer.',
+          'Aucune rencontre commune au registre. Le portier relie encore les deux noms à la même roue.',
+          'No joint meeting in the ledger. The buzzer still links both names to the same wheel.')
+      }),
+      carry(work('take-bell-wheel', 1100, 680, 'recover', 'roue de sonnette', 'bell wheel',
+        'Prendre la seconde roue sur l’établi du portier.', 'Pick up the second wheel at the porter’s bench.',
+        'Une seule encoche, pour un seul battant. Marrow essaie de la faire tinter du pouce.',
+        'One notch for one clapper. Marrow tries to make it chime with his thumb.', 'rotor'),
+      'take', 'marrow-bell-wheel', 'Roue de sonnette', 'Bell wheel', 'rotor'),
+      decide('Où installer la sonnette de la visiteuse ?', 'Where should the visitor’s bell go?', [
+        option('apply', 'À la grille, avec le numéro choisi par son amie.', 'At the gate with the number her friend chose.',
+          'La visiteuse peut sonner depuis la rue avec le numéro reçu sur son invitation.', 'The visitor can ring from the street with the number on her invitation.'),
+        option('hold', 'Dans le vestibule, derrière le portier.', 'In the lobby behind the porter’s desk.',
+          'Le portier laisse entrer la visiteuse attendue. Elle peut sonner à l’abri des regards.', 'The porter lets the expected visitor inside. She can ring in private.'),
+        option('shortcut', 'Réveiller les deux pour leur demander qui reçoit.', 'Wake them both to ask who is expecting company.',
+          '« Moi qui venais de réussir à la laisser dormir. » Marrow retient ton doigt.', '“And I’d just managed to let her sleep.” Marrow stops your finger.', false)
+      ]),
+      delivery('mount-bell-wheel', 'marrow-bell-wheel', 'Roue de sonnette', 'Bell wheel', 'rotor', {
+        apply: route('', [
+          ['rail', 980, 790, 'Rampe de sortie', 'Exit rail'], ['street', 1240, 825, 'Trottoir', 'Pavement'],
+          ['gate', 1560, 985, 'Grille numérotée', 'Numbered gate']
+        ], 'sonnette de rue', 'street bell',
+        'Suivre le trajet de la visiteuse et monter la roue à la grille.', 'Walk the visitor’s route and fit the wheel at the gate.',
+        'Le numéro de l’invitation déclenche une note aiguë. Le second battant reste immobile.', 'The invitation number sounds a high note. The other clapper stays still.'),
+        hold: route('', [
+          ['office', 820, 550, 'Loge', 'Porter’s room'], ['stairs', 765, 325, 'Escaliers', 'Stairs'],
+          ['lobby', 505, 285, 'Vestibule', 'Lobby']
+        ], 'sonnette intérieure', 'indoor bell',
+        'Traverser la loge et monter la roue sur le bouton du vestibule.', 'Cross the porter’s room and fit the wheel to the lobby button.',
+        'La note aiguë passe par le plafond de la loge. La porte voisine reste silencieuse.', 'The high note travels through the ceiling. The next door stays silent.')
+      }),
+      reply('arca_marrow', 'Retrouver Marrow au pied des coursives.', 'Meet Marrow below the galleries.',
+        t('Elle avait plié son invitation en quatre. J’ai eu le temps de compter les plis avant la réponse. Une seule réponse.',
+          'She folded her invitation in quarters. I had time to count the folds before the answer came. Just one answer.'),
+        t('Le portier m’a demandé si je voulais attendre avec lui. On a fini par chuchoter. Ça m’a fait du bien.',
+          'The porter asked me to wait with him. We ended up whispering. It felt good.'))
+    ], 3),
+  story('arca_elyra', 'city-elyra-low-handle-v1', 'city-elyra-renewed-passage-v1',
+    t('À portée de main', 'Within reach'),
+    t('À mi-chemin du seuil, la commande d’arrêt disparaît derrière le vantail. Une voyageuse assise ne peut plus l’atteindre.',
+      'Halfway across the threshold the stop control disappears behind the door. A seated traveller can no longer reach it.'),
+    t('On lui a proposé de crier si elle changeait d’avis. Elle m’a demandé une poignée. Tiens celle-ci à sa hauteur pendant que j’ouvre le vantail d’essai.',
+      'They told her to shout if she changed her mind. She asked me for a handle. Hold this one at her height while I open the test door.'),
+    t('Nexus · Seuil blanc et rampe d’essai', 'Nexus · White Threshold and test ramp'), [
+      talk('meet-arca_elyra', 'arca_elyra', 'Observer la course du vantail avec Elyra.', 'Watch the test door move with Elyra.',
+        'Sur ce châssis, on peut essayer autant de fois qu’on veut. Personne ne traverse pendant les essais.',
+        'We can try as many times as we like on this frame. Nobody crosses during a test.'),
+      fork('check-stop', 'byOriginChoice', {
+        apply: work('', 1100, 550, 'secure', 'commande révocable', 'revocable control',
+          'Détacher le châssis de la demande de passage en cours.', 'Disconnect the frame from the current passage request.',
+          'La commande de départ reste liée à sa seule demande. Le châssis affiche un glyphe violet indépendant.',
+          'The departure control remains tied to its own request. A separate violet glyph appears on the frame.'),
+        hold: work('', 490, 790, 'repair', 'châssis de réserve', 'spare frame',
+          'Monter le vantail sur la rampe de réserve.', 'Set up the test door on the spare ramp.',
+          'Le châssis coulisse sur la rampe. La demande de départ reste en attente, hors du circuit.',
+          'The frame slides on the ramp. The departure request stays on hold outside the circuit.')
+      }),
+      carry(work('take-stop-bar', 820, 550, 'recover', 'barre d’arrêt basse', 'low stop bar',
+        'Retirer la barre basse du gabarit de l’atelier.', 'Lift the low bar off the workshop jig.',
+        'Une pression sur la barre suffit à tracer le glyphe violet. Le ressort la ramène en place.',
+        'Press the bar once and a violet glyph appears. The spring brings it back.', 'brace'),
+      'take', 'elyra-stop-bar', 'Barre d’arrêt', 'Stop bar', 'brace'),
+      decide('Comment garder la barre à portée pendant le passage ?', 'How can the bar stay within reach during the crossing?', [
+        option('apply', 'La fixer au chariot qui accompagne la voyageuse.', 'Fit it to the trolley beside the traveller.',
+          'La barre suit le chariot jusque dans le virage. La voyageuse peut la pousser du coude.', 'The bar follows the trolley around the bend. The traveller can press it with her elbow.'),
+        option('hold', 'La relier à une main courante sur toute la rampe.', 'Link it to a handrail along the whole ramp.',
+          'Le long de la rampe, chaque pression sur la main courante déclenche le même arrêt.', 'Anywhere along the ramp a push on the handrail triggers the same stop.'),
+        option('shortcut', 'Confier la barre au préposé derrière la porte.', 'Give the bar to the attendant behind the door.',
+          '« Et quand le vantail nous cache sa main, comment fait-elle ? »', '“And how does she ask when the door hides her hand from us?”', false)
+      ]),
+      delivery('fit-stop-bar', 'elyra-stop-bar', 'Barre d’arrêt', 'Stop bar', 'brace', {
+        apply: route('', [
+          ['wheels', 990, 335, 'Roues du chariot', 'Trolley wheels'], ['bend', 1300, 380, 'Virage du rail', 'Rail bend'],
+          ['frame', 1380, 570, 'Chariot d’essai', 'Test trolley']
+        ], 'barre du chariot', 'trolley bar',
+        'Faire le tour du rail et fixer la barre sur le chariot.', 'Follow the rail around and fit the bar to the trolley.',
+        'Le chariot s’immobilise à mi-course. La marque violette reste visible sous le coude.', 'The trolley stops halfway. The violet mark stays visible beneath the elbow.'),
+        hold: route('', [
+          ['start', 620, 570, 'Entrée de la rampe', 'Ramp entrance'], ['halfway', 515, 775, 'Palier', 'Landing'],
+          ['lower', 550, 1000, 'Pied de la rampe', 'Ramp exit']
+        ], 'barre de la rampe', 'ramp bar',
+        'Longer la main courante puis y raccorder la barre basse.', 'Follow the handrail and connect the low bar to it.',
+        'La pression au pied de la rampe immobilise le vantail. Le glyphe reste à hauteur de main.', 'A push at the foot of the ramp stops the door. The glyph stays at hand level.')
+      }),
+      reply('arca_elyra', 'Montrer le dernier arrêt à Elyra.', 'Show Elyra the last stop.',
+        t('Le chariot s’est arrêté dans le virage. Elle en a profité pour regarder les étoiles. Aussi longtemps qu’elle a voulu.',
+          'The trolley stopped on the bend. She took the chance to look at the stars. For as long as she wanted.'),
+        t('Elle a refait la rampe en sens inverse pour vérifier. J’aime ce genre de seconde visite.',
+          'She went back up the ramp to make sure. I like that kind of second visit.'))
+    ], 3),
+  story('arca_oryn', 'city-oryn-left-hand-v1', 'city-oryn-manifest-delivery-v1',
+    t('De la main gauche', 'Left-handed'),
+    t('Une artisane de la Route X reconnaît sa marque sur une garde, à l’envers. Elle demande à Oryn de lui rendre son geste sans publier son nom.',
+      'An artisan from Route X recognises her mark on a guard, reversed. She asks Oryn to restore her gesture without making her name public.'),
+    t('Quand elle a tracé le signe sur ma paume, j’ai senti le crochet partir vers le pouce. Je l’avais toujours recopié dans l’autre sens. Apporte-moi le miroir de l’atelier.',
+      'When she traced the sign on my palm I felt the hook turn towards the thumb. I always copied it the other way. Bring me the workshop mirror.'),
+    t('Nexus · Atelier de la Route X et galerie des empreintes', 'Nexus · Route X workshop and impression gallery'), [
+      talk('meet-arca_oryn', 'arca_oryn', 'Présenter la paume à Oryn.', 'Hold out your palm to Oryn.',
+        'Ferme les yeux. C’est la main gauche qui a fait ce crochet. Le moule a gardé le geste en creux.',
+        'Close your eyes. A left hand made that hook. The mould kept a hollow impression of the gesture.'),
+      fork('check-imprint', 'byOriginChoice', {
+        apply: work('', 620, 570, 'scan', 'établi silencieux', 'silent bench',
+          'Examiner la garde près de la borne de diffusion coupée.', 'Inspect the guard by the disconnected broadcast unit.',
+          'La borne reste muette. Une empreinte de cire sous le socle présente le crochet à l’envers.',
+          'The unit stays silent. A wax impression under its base shows the hook in reverse.'),
+        hold: work('', 1240, 825, 'secure', 'table de relecture', 'review table',
+          'Isoler le moule sur la table de relecture.', 'Set the mould apart on the review table.',
+          'La copie reste scellée pour la relecture. Le moule libre porte la même entaille tournée vers la droite.',
+          'The copy stays sealed for review. The loose mould bears the same notch pointing right.')
+      }),
+      carry(work('take-mark-mirror', 820, 790, 'recover', 'miroir de graveur', 'engraver’s mirror',
+        'Décrocher le petit miroir de graveur.', 'Unhook the little engraver’s mirror.',
+        'Dans la glace, le crochet rejoint la base du pouce. L’artisane a demandé à revoir sa marque avant toute gravure.',
+        'In the glass the hook meets the base of the thumb. The artisan asked to see her mark before any engraving.', 'reflector'),
+      'take', 'oryn-mark-mirror', 'Miroir de graveur', 'Engraver’s mirror', 'reflector'),
+      decide('Où lui laisser le miroir ?', 'Where will you leave her the mirror?', [
+        option('apply', 'À sa place sur le banc de gauche.', 'At her seat on the left bench.',
+          'L’artisane peut comparer le geste de sa main au reflet, seule à l’établi.', 'The artisan can compare the gesture of her own hand with the reflection alone at the bench.'),
+        option('hold', 'Dans la boîte à empreintes qu’elle emporte chez elle.', 'In the impression case she takes home.',
+          'La marque et son reflet quittent ensemble l’atelier dans la boîte fermée.', 'The mark and its reflection leave the workshop together inside the closed case.'),
+        option('shortcut', 'Corriger la marque et signer pour elle.', 'Correct the mark and sign for her.',
+          '« Elle m’a confié sa main le temps d’un geste. Je ne la lui ai pas achetée. »',
+          '“She lent me her hand for one gesture. I didn’t buy it from her.”', false)
+      ]),
+      delivery('leave-mark-mirror', 'oryn-mark-mirror', 'Miroir de graveur', 'Engraver’s mirror', 'reflector', {
+        apply: route('', [
+          ['tools', 490, 790, 'Râtelier', 'Tool rack'], ['moulds', 410, 545, 'Étagère des moules', 'Mould shelf'],
+          ['seat', 505, 285, 'Banc de gauche', 'Left bench']
+        ], 'support du banc', 'bench mount',
+        'Passer derrière les moules et orienter le miroir pour une main gauche.', 'Pass behind the moulds and angle the mirror for a left hand.',
+        'La lumière atteint la paume au lieu du visage. Du couloir, on ne lit rien.', 'Light reaches the palm instead of the face. Nothing can be read from the hall.'),
+        hold: route('', [
+          ['felt', 1100, 680, 'Garniture de feutre', 'Felt lining'], ['hinge', 1380, 570, 'Charnière', 'Hinge'],
+          ['case', 1510, 305, 'Boîte à empreintes', 'Impression case']
+        ], 'logement du couvercle', 'lid recess',
+        'Suivre les étapes du montage et loger le miroir dans la boîte.', 'Follow the assembly stations and set the mirror in the case.',
+        'Le feutre protège le miroir. La cire reste intacte sous le couvercle.', 'The felt protects the mirror. The wax stays intact beneath the lid.')
+      }),
+      reply('arca_oryn', 'Rejoindre Oryn devant l’atelier.', 'Meet Oryn outside the workshop.',
+        t('Je lui ai laissé ma chaise. Quand je suis revenu, elle avait tourné tout l’établi pour travailler de la gauche.',
+          'I left her my chair. When I came back she had turned the whole bench round to work left-handed.'),
+        t('La boîte est partie avec elle. Demain, on recommence la leçon si elle en a envie.',
+          'She took the case home. Tomorrow we can resume our lesson, if she feels like it.'))
+    ], 3)
 ]);

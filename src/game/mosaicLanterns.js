@@ -118,6 +118,24 @@ export function getLanternBook(progress, owned, districts, lang) {
   return { active, installed, byId, unavailable: Boolean(saved?.activeId && !active) };
 }
 
+// Keep a followed trail first. Otherwise prefer the most advanced paused
+// resident, then a missing light in a collection that has already begun.
+export function nextCityLantern(book, residents, districts, progress) {
+  if (book.unavailable) return null;
+  const steps = record => Number(record.met) + Number(Boolean(record.route)) + record.collected.length;
+  let candidate = book.active;
+  if (!candidate) {
+    for (const quest of book.byId.values()) {
+      if (!quest.record.installed && (!candidate || steps(quest.record) > steps(candidate.record))) candidate = quest;
+    }
+  }
+  if (candidate) return { hero: candidate.hero, destination: candidate.destination, steps: steps(candidate.record) };
+  if (!book.installed.length) return null;
+  const hero = residents.find(item => !own(progress.lanterns?.records, item.id));
+  const home = hero && Object.values(districts).find(item => item.universe === hero.universe);
+  return home ? { hero, destination: home.id, steps: 0 } : null;
+}
+
 function write(progress, quest, changes) {
   const saved = progress.lanterns;
   if (saved?.activeId !== quest?.hero.id || !quest || own(saved.records, saved.activeId) !== quest.record) return progress;

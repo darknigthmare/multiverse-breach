@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { readTitleEdition, saveTitleEdition } from '../game/nexusEditions.js';
 import { Chevron, EditionPreview, ModeSelector, NexusPanel } from './NexusPanels.jsx';
+import NexusGamepad from './NexusGamepad.jsx';
 import './NexusTitle.css';
 
 const TraceJournal = React.lazy(() => import('./TraceJournal.jsx'));
@@ -81,6 +82,8 @@ export default function NexusTitle({ lang, editions, ownedHeroes, onOpenWardrobe
   }, [dialog, blocked, step]);
 
   return <>
+    <NexusGamepad nav={nav} lang={lang} dialog={dialog} blocked={blocked} step={step}
+      hasJournal={hasFinishedPrologue && Boolean(progressSummary?.journal)} />
     <img className="nexus-title-art" key={item?.key} src={item?.scene || '/backgrounds/multiverse-breach-title-arca-v1.png'}
       fetchPriority="high" alt="" />
     <div className={'nexus-title-stage' + (hasCreatedProfile ? ' has-profile' : '')}>

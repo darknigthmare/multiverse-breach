@@ -239,3 +239,11 @@ Dans **Journal de la Trace → Modes → À terminer**, les flèches font défil
 Le Portail distingue les cartes de la collection et les droits de tenue. Le dossier indique les tenues manquantes et permet de comparer les offres avant de dépenser des fragments. Après un tirage, **Retour au Journal** actualise la série et propose la prochaine étape. L’obtention d’un droit et la disponibilité des sprites pour l’équiper sont deux étapes distinctes.
 
 Le [bilan des objectifs et des commandes](development/BILAN_RELAIS_2026-12-14.md) détaille les trajectoires de kart, les relais de la Cité, les passages d’Extinction, les commandes des deux joueurs en Combat et le ciblage RPG. Consulter une trajectoire ou préparer une partie laisse la réalisation de l’objectif au joueur.
+
+## 22. De la dernière étape au terrain · 15 décembre 2026
+
+Dans **Journal de la Trace → Cité** ou **Modes → À terminer**, une piste peut mener au prochain chrono, à un dossier à transmettre, à la lettre de Mirelle ou à la lanterne d’un habitant. Les dossiers suspendus attendent ta confirmation. Pendant le chrono, suis les marques dorées jusqu’à la porte, puis les marques vert menthe jusqu’au relais d’arrivée. Ixo-9, Brokk, Loom, Marrow, Elyra et Oryn ont chacun un nouveau dossier à deux issues.
+
+En Tactique, **Avancer et viser** prépare une action depuis la case d’arrivée. Confirme la cible après le déplacement. Dans Extinction en Chasse, approche du noyau et tourne-toi vers lui pour le marquer avec **T**. En kart, relâche puis réappuie sur **ACC** quand l’aspiration est prête. Au Portail, suis une carte pour comparer ses chances sur les cinq cartes de chaque offre.
+
+Le [bilan des trajectoires et des collections](development/BILAN_TRAJECTOIRES_2026-12-15.md) précise les commandes à la manette, les mesures par mode et les limites des essais.

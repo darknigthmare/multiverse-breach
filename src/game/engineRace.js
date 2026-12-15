@@ -8,6 +8,7 @@ import { buildRouteChoices, buildRouteTurns, crossedChoice, drawRoutePad, drawRo
 import { createRaceGamepadState } from './raceSessionControls.js';
 import { KartTimeTrial } from './kart/kartTimeTrial.js';
 import { KART_MODEL_SCALE } from './kart/kartModel.js';
+import { drawObjectivePin, drawObjectiveReadout, kartObjectiveGuide } from './kart/kartObjectiveGuide.js';
 
 const MIRELLE_KART_BASE = '/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete';
 
@@ -24,6 +25,8 @@ export const RACE_ASSETS = {
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const lerp = (a, b, t) => a + (b - a) * t;
 const TAU = Math.PI * 2;
+const DRAFT_CHARGE = 0.4;
+const DRAFT_WINDOW = 1.25;
 
 const mixRaceEnvironmentColor = (color, other, amount) => {
   const a = parseInt(color.slice(1), 16), b = parseInt(other.slice(1), 16);
@@ -661,6 +664,8 @@ export class EngineRace {
     this.projectiles = [];
     this.fragmentsCollected = 0;
     this.slipstreamTimer = 0;
+    this.draftBursts = 0;
+    this.clearDraft();
     this.objective = this.createObjectiveState();
     this.player = this.createKart({
       id: 'mirelle',
@@ -766,6 +771,7 @@ export class EngineRace {
     this.keys = keys;
     if (cancel) {
       this.gamepad.reset();
+      this.clearDraft();
       this.launchHeld = false;
       this.startBoostWindow = false;
       this.player.steerInput = 0;
@@ -955,6 +961,7 @@ export class EngineRace {
     this.updateObjectiveState();
     this.updateParticles(dt);
     if (this.player.finished && !this.finishReported) {
+      this.clearDraft();
       this.finishReported = true;
       this.finished = true;
       this.raceState = 'finished';
@@ -1035,7 +1042,7 @@ export class EngineRace {
     this.applyHazards(kart);
     this.collectTrackFragments(kart);
     this.collectItem(kart);
-    if (!kart.ai) this.applySlipstream(dt, input.brake);
+    if (!kart.ai && !this.trial) this.applySlipstream(dt, input.brake, input.manualAccel);
     this.updateCheckpoints(kart);
     const wantsForward = input.accel && !input.brake;
     if (wantsForward && Math.abs(kart.speed) < 18 && road.factor < 0.38) {
@@ -1254,6 +1261,7 @@ export class EngineRace {
     this.cancelDrift(kart);
     kart.stuckTimer = 0;
     kart.recoveryCooldown = 1.2;
+    if (kart === this.player) this.clearDraft();
     this.spawnParticles(kart.x, kart.y, '#d8fffb', 14);
     if (!kart.ai && message) this.showMessage(message);
     return true;
@@ -1265,10 +1273,13 @@ export class EngineRace {
 
   getTelemetry() {
     const road = this.getKartRoadAnchor(this.player);
+    const guide = kartObjectiveGuide(this);
     const next = this.raceState === 'running' && this.opponents.find(other =>
       other.rank === (this.player.rank === 1 ? 2 : this.player.rank - 1));
     return {
       raceState: this.raceState,
+      objectiveFocus: guide?.title,
+      draftReady: this.draftWindow > 0,
       rival: next ? {
         rank: next.rank, name: next.name,
         metres: Math.round(Math.abs(next.progress - this.player.progress) * this.track.pathMetrics.totalLength / KART_MODEL_SCALE)
@@ -1477,7 +1488,20 @@ export class EngineRace {
     });
   }
 
-  applySlipstream(dt = 1 / 60, braking = false) {
+  clearDraft() {
+    this.draftCharge = 0;
+    this.draftTapped = false;
+    this.draftWindow = 0;
+    this.draftSpent = false;
+    this.draftHeld = false;
+  }
+
+  // A tap may start and end between two simulation frames.
+  requestDraftTap() {
+    if (this.draftWindow > 0 && !this.draftHeld) this.draftTapped = true;
+  }
+
+  applySlipstream(dt = 1 / 60, braking = false, manualAccel = false) {
     const target = this.opponents.find(kart => {
       if (kart.finished) return false;
       const dx = kart.x - this.player.x;
@@ -1486,7 +1510,10 @@ export class EngineRace {
       const lateral = Math.abs(-Math.sin(this.player.angle) * dx + Math.cos(this.player.angle) * dy);
       return forward > 32 && forward < 150 && lateral < 38 && Math.abs(angleDelta(this.player.angle, kart.angle)) < 0.62;
     });
-    if (!braking && target && this.player.speed > 120) {
+    // Keep the passive tow independent. A spin can cancel a manual burst
+    // but must not alter the simulated line for a player who never taps.
+    const towing = !braking && target && this.player.speed > 120;
+    if (towing) {
       this.slipstreamTimer = Math.min(1.6, this.slipstreamTimer + dt);
       if (this.slipstreamTimer > 0.72) {
         this.player.boost = Math.max(this.player.boost, 0.3 + this.garageStats.boostBonus * 0.45);
@@ -1495,6 +1522,30 @@ export class EngineRace {
     } else {
       this.slipstreamTimer = Math.max(0, this.slipstreamTimer - 2.4 * dt);
     }
+    if (braking || this.player.spin > 0 || this.player.speed <= 120) {
+      this.clearDraft();
+      return;
+    }
+    // Holding the accelerator or using auto-accel never spends a burst.
+    const pressed = this.draftTapped || (manualAccel && !this.draftHeld);
+    this.draftHeld = manualAccel;
+    this.draftTapped = false;
+    if (pressed && this.draftWindow > 0) {
+      this.draftWindow = 0;
+      this.draftBursts++;
+      this.player.boost = Math.max(this.player.boost, .9);
+      this.player.speed = Math.min(this.player.maxSpeed + 118, this.player.speed + 42);
+      this.spawnParticles(this.player.x, this.player.y, '#83ffcb', 14);
+      this.showMessage(this.lang === 'en' ? 'Slipstream burst!' : 'Relance par aspiration !');
+    }
+    this.draftWindow = Math.max(0, this.draftWindow - dt);
+    this.draftCharge = towing ? Math.min(DRAFT_CHARGE, this.draftCharge + dt)
+      : Math.max(0, this.draftCharge - 2.4 * dt);
+    if (!this.draftSpent && this.draftCharge >= DRAFT_CHARGE - 1e-8) {
+      this.draftWindow = DRAFT_WINDOW;
+      this.draftSpent = true;
+    }
+    if (!this.draftCharge && !this.draftWindow) this.draftSpent = false;
   }
 
   rollItem(kart) {
@@ -1797,6 +1848,7 @@ export class EngineRace {
       objective: this.getObjectiveStatus(),
       objectiveComplete,
       trackFragments,
+      draftBursts: this.draftBursts,
       rewards: {
         fragments: fragments + trackFragments,
         xp,
@@ -1808,17 +1860,18 @@ export class EngineRace {
 
   draw(ctx, dt = 1 / 60) {
     ctx.clearRect(0, 0, this.width, this.height);
+    const guide = kartObjectiveGuide(this);
     if (this.renderer3D) {
-      this.renderer3D.draw(this, dt);
-      this.draw3DOverlay(ctx);
+      this.renderer3D.draw(this, dt, guide);
+      this.draw3DOverlay(ctx, guide);
       return;
     }
     this.drawRaceCameraBackdrop(ctx);
     this.drawRearRoad(ctx);
-    this.drawProjectedRaceObjects(ctx);
+    this.drawProjectedRaceObjects(ctx, guide);
     this.drawRearPlayerKart(ctx);
     this.drawSlipstreamWindLines(ctx);
-    this.drawHud(ctx);
+    this.drawHud(ctx, guide);
   }
 
   drawDriftGauge(ctx, x, y, width) {
@@ -1829,16 +1882,27 @@ export class EngineRace {
     if (this.startBoostWindow && this.countdown > 0) label = english ? 'HOLD ACC' : 'MAINTIENS ACC';
     else if (this.countdown > 0 && inLaunchWindow(this.countdown)) label = english ? 'PRESS ACC!' : 'APPUIE SUR ACC !';
     else if (tierIndex >= 0) label = `TURBO ${tierIndex + 1}/3 · ${english ? 'RELEASE' : 'RELÂCHE'}`;
+    else if (this.draftWindow > 0) label = english ? 'TAP ACC · BURST' : 'APPUIE SUR ACC';
     else if (this.player.air > 0) label = 'TRICK BOOST';
     else if (this.player.gripTime > 0) label = `${english ? 'GRIP' : 'ADHÉRENCE'} · ${this.player.gripTime.toFixed(1)} s`;
+    else if (this.draftCharge && !this.draftSpent) label = english ? 'DRAFTING' : 'ASPIRATION';
     else if (this.slipstreamTimer > 0.72) label = english ? 'SLIPSTREAM' : 'ASPIRATION ACTIVE';
     else if (this.player.boost > 0) label = 'TURBO';
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillStyle = DRIFT_TIERS[tierIndex]?.color || '#effffc';
+    ctx.fillStyle = DRIFT_TIERS[tierIndex]?.color || (this.draftWindow ? '#87ffcc' : '#effffc');
     ctx.fillText(label, x + width / 2, y + 7, width);
+    if ((this.draftWindow && tierIndex < 0) || (!charge && this.draftCharge && !this.draftSpent)) {
+      const fraction = this.draftWindow ? this.draftWindow / DRAFT_WINDOW : this.draftCharge / DRAFT_CHARGE;
+      ctx.fillStyle = '#334956';
+      ctx.fillRect(x, y + 17, width, 5);
+      ctx.fillStyle = this.draftWindow ? '#87ffcc' : '#73bfff';
+      ctx.fillRect(x, y + 17, fraction * width, 5);
+      ctx.restore();
+      return;
+    }
     const barWidth = (width - 8) / 3;
     DRIFT_TIERS.forEach(({ at, color }, index) => {
       const prev = DRIFT_TIERS[index - 1]?.at || 0;
@@ -1872,24 +1936,26 @@ export class EngineRace {
 
   // WebGL owns world rendering only. The existing simulation, UI, minimap,
   // clock, finish guard and career remain shared by both presentations.
-  draw3DOverlay(ctx) {
+  draw3DOverlay(ctx, guide) {
     // CSS-pixel layout follows the actual HUD and controls, independently of
     // the simulation's 960×540 coordinate space and the WebGL backing buffer.
     const width = this.overlayViewport?.width || this.width;
     const height = this.overlayViewport?.height || this.height;
     const top = this.overlayViewport?.top ?? 88;
     const bottom = this.overlayViewport?.bottom ?? 80;
+    const compact = height <= 500 || height - top - bottom < 265;
     const minimap = {
       x: width - (width <= 480 ? 128 : 150) - 12,
       y: top,
       width: width <= 480 ? 128 : 150,
-      height: height <= 500 ? 72 : 94
+      height: compact ? 72 : 94
     };
-    const boost = { x: 12, y: Math.max(top, height - bottom - 36), width: 180, height: 36 };
-    this.overlayLayout = { width, height, minimap, boost };
+    const boost = { x: 12, y: Math.max(top, height - bottom - 36), width: Math.min(180, width - 154), height: 36 };
+    const fullMap = guide && !compact ? { ...minimap, height: minimap.height + 38 } : minimap;
+    this.overlayLayout = { width, height, minimap: fullMap, boost };
     ctx.save();
     ctx.scale(this.width / width, this.height / height);
-    this.drawTopDownMinimap(ctx, minimap);
+    this.drawTopDownMinimap(ctx, minimap, guide, compact);
     ctx.fillStyle = 'rgba(5,12,22,0.78)';
     ctx.fillRect(boost.x, boost.y, boost.width, boost.height);
     this.drawDriftGauge(ctx, boost.x + 10, boost.y + 7, boost.width - 20);
@@ -2565,7 +2631,7 @@ export class EngineRace {
     return { x, y, scale, t, forward, lateral };
   }
 
-  drawProjectedRaceObjects(ctx) {
+  drawProjectedRaceObjects(ctx, guide) {
     const projected = [];
     for (const point of this.getScoutLine()) {
       const p = this.projectToRearCamera(point);
@@ -2684,6 +2750,10 @@ export class EngineRace {
         }
         if (entry.type === 'surface') this.drawProjectedSurfaceZone(ctx, entry.source, entry.p);
         if (entry.type === 'objective') this.drawProjectedObjectiveMarker(ctx, entry.source, entry.p);
+        if (guide?.point && entry.source === guide.point) {
+          const rise = entry.type === 'opponent' ? 76 + kartJumpHeight(entry.source.air) : 52;
+          drawObjectivePin(ctx, entry.p.x, entry.p.y - rise * entry.p.scale, Math.max(7, 14 * entry.p.scale), guide.color);
+        }
         if (entry.type === 'boost') this.drawProjectedBoostPad(ctx, entry.p);
         if (entry.type === 'item') this.drawProjectedItemBox(ctx, entry.p);
         if (entry.type === 'fragment') this.drawProjectedTrackFragment(ctx, entry.p);
@@ -3064,7 +3134,8 @@ export class EngineRace {
     ctx.restore();
   }
 
-  drawTopDownMinimap(ctx, bounds = { x: this.width - 172, y: 92, width: 150, height: 94 }) {
+  drawTopDownMinimap(ctx, bounds = { x: this.width - 172, y: 92, width: 150, height: 94 }, guide, compact = false) {
+    if (guide && compact) bounds = { ...bounds, height: bounds.height - 20 };
     ctx.fillStyle = 'rgba(2,1,8,0.78)';
     ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
     ctx.strokeStyle = 'rgba(255,235,59,0.45)';
@@ -3155,6 +3226,7 @@ export class EngineRace {
       ctx.fill();
     });
     ctx.restore();
+    if (guide) drawObjectiveReadout(ctx, guide, bounds, this.width, this.height, compact);
   }
 
   drawBackdrop(ctx) {
@@ -3450,7 +3522,7 @@ export class EngineRace {
     ctx.globalAlpha = 1;
   }
 
-  drawHud(ctx) {
+  drawHud(ctx, guide) {
     const player = this.player;
     const hudX = 14;
     const hudY = 104;
@@ -3493,7 +3565,7 @@ export class EngineRace {
     ctx.font = '12px Share Tech Mono, monospace';
     ctx.fillText(this.getObjectiveStatus(), hudX + 14, hudY + 158, 224);
 
-    this.drawTopDownMinimap(ctx);
+    this.drawTopDownMinimap(ctx, undefined, guide);
     drawRouteSign(ctx, this.getRouteGuidance(), this.lang, 336, 85, 288);
 
     if (this.countdown > 0) {

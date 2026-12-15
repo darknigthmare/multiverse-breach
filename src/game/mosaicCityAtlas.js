@@ -1,4 +1,4 @@
-import { getMosaicZoneAnchor, getMosaicNavigationObstacles, isMosaicPositionBlocked, isMosaicSegmentClear } from './mosaicCityRuntime.js';
+import { getMosaicZoneAnchor, getMosaicNavigationObstacles, isMosaicPositionBlocked, isMosaicSegmentClear, planMosaicPath } from './mosaicCityRuntime.js';
 import { getCityRelayState, summarizeCityRelays } from './mosaicCityRelays.js';
 
 export const getUniverseHubId = universe => `universe-${String(universe || 'nexus').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus'}`;
@@ -231,6 +231,28 @@ function resolveTarget(state, district, zones, type, id) {
   return zone && { ...getMosaicZoneAnchor(zone), title: zone.label };
 }
 
+// A timed run never sets a walking order. Reuse its visible bends until the
+// player leaves the path, the scenery changes or the gate has been crossed.
+// Residents can move across this line and still have to be avoided in play.
+const trialRoutes = new WeakMap();
+function trialPath(state, district, goal) {
+  const { player, obstacles } = state;
+  const last = trialRoutes.get(state);
+  if (last?.district === district && last.obstacles === obstacles
+    && goal.x === last.x && goal.y === last.y && last.points.length) {
+    // A player steering manually may bypass several corners at once.
+    const { points } = last;
+    for (let i = points.length - 1; i >= 0; i--) {
+      if (!isMosaicSegmentClear(player, points[i], obstacles)) continue;
+      if (i) last.points = points.slice(i);
+      return last.points;
+    }
+  }
+  const points = planMosaicPath(player, goal, district, obstacles);
+  trialRoutes.set(state, { district, obstacles, x: goal.x, y: goal.y, points });
+  return points;
+}
+
 // Active walking orders are authoritative, ahead of optional activities.
 // The direction follows the next visible corner, not a line through a wall.
 export function getCityBearing(state, { district, zones, layout, atlas, lantern, letter, objective, onward, lang }) {
@@ -293,10 +315,11 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
     if (site) goal = { ...site, title: site.label + ' · ' + site[fr ? 'fr' : 'en'] };
   }
   if (!goal) return null;
-  const turn = kind === 'route' ? state.destinationRoute?.points?.[0] || goal : goal;
+  const trail = kind === 'race' && layout.gate.opened ? trialPath(state, district, goal) : null;
+  const turn = kind === 'route' ? state.destinationRoute?.points?.[0] || goal : trail?.[0] || goal;
   const angle = Math.atan2(turn.y - state.player.y, turn.x - state.player.x);
   const sector = (8 + Math.round(angle * 4 / Math.PI)) % 8;
   const vistaId = kind === 'route' ? request?.vistaId || state.destination.vistaId : null;
-  return { goal, kind, turn, angle, sector, vistaId, relayId, crossing: Boolean(request?.journeyTo),
+  return { goal, kind, turn, angle, sector, vistaId, relayId, trail, crossing: Boolean(request?.journeyTo),
     nearby: Math.hypot(goal.x - state.player.x, goal.y - state.player.y) < 43 };
 }

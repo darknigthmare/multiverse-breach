@@ -197,7 +197,7 @@
   display: flex; gap: 7px; align-items: center; color: #d9edfb; padding: 0 8px 2px;
   font: 12px/1.2 ui-monospace, monospace; font-variant-numeric: tabular-nums;
 }
-.kart-lap-track { flex: 1 1 80px; height: 5px; background: #405771; border-radius: 2px; overflow: hidden; }
+.kart-lap-track { flex: 1 1 0; min-width: 14px; height: 5px; background: #405771; border-radius: 2px; overflow: hidden; }
 .kart-lap-track i { display: block; height: 100%; background: #73f8df; }
 .kart-lap-bar b { min-width: 4ch; color: #73f8df; }
 .kart-live-goal { color: #ffe4a3; font-weight: 700; }
@@ -259,4 +259,10 @@
   outline: 3px solid #efb1ff;
   outline-offset: -3px;
   box-shadow: inset 0 0 0 5px #220d41;
+}
+.race-mode-shell .race-touch-controls button[data-burst] {
+  background: #85ffcc;
+  color: #061920;
+  border-color: #e1fff4;
+  box-shadow: inset 0 -4px #32b998;
 }

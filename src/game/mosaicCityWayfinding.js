@@ -51,12 +51,13 @@ function drawRose(ctx, view, lit, time) {
 }
 
 function drawFootpath(ctx, state, time, bearing) {
-  const points = state.destination && state.destinationRoute?.points;
+  const points = bearing?.trail || (state.destination && state.destinationRoute?.points);
   if (!points?.length) return;
   let from = state.player;
   let gap = 10 + (time * 30) % 24;
-  const guiding = Boolean(bearing?.vistaId || bearing?.relayId);
-  const tint = bearing?.crossing ? '#debeff' : bearing?.relayId ? '#ffdb86' : '#a2ffdb';
+  const guiding = Boolean(bearing?.vistaId || bearing?.relayId || bearing?.trail);
+  const tint = bearing?.crossing ? '#debeff'
+    : bearing?.relayId || (bearing?.trail && !state.relayRun?.passed) ? '#ffdb86' : '#a2ffdb';
   ctx.save();
   if (guiding) {
     ctx.beginPath();

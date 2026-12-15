@@ -22,9 +22,9 @@ const RARITY_RANKS = {
   mythic: 5
 };
 
-const isHero = (candidate) => HERO_KINDS.has(candidate.kind);
+export const isHero = (candidate) => HERO_KINDS.has(candidate.kind);
 
-const isRareOrBetter = (candidate) => {
+export const isRareOrBetter = (candidate) => {
   const rarityId = String(candidate.rarity?.id || '').toLowerCase();
   return (RARITY_RANKS[rarityId] || 0) >= RARITY_RANKS.rare;
 };
@@ -41,7 +41,7 @@ const getWeight = (candidate) => {
   return Number.isFinite(weight) && weight > 0 ? weight : 0;
 };
 
-const getCardWeight = (candidate) => {
+export const getCardWeight = (candidate) => {
   const weight = Number(candidate.dropWeight);
   return Number.isFinite(weight) && weight > 0 ? weight : 1;
 };
@@ -94,7 +94,7 @@ const weightedPick = (pool, rng) => {
   return weightedPickBy(rarityGroup.candidates, rng, getCardWeight);
 };
 
-const uniqueById = (candidates) => {
+export const uniqueById = (candidates) => {
   const seenIds = new Set();
   return candidates.filter(candidate => {
     if (!candidate || candidate.id === undefined || candidate.id === null) {

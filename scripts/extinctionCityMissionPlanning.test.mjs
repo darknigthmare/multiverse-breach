@@ -254,7 +254,9 @@ test('source provenance includes static dependencies with actual hashes, not jus
 
 test('walked City branches retain their ordered places, physical endpoint and runtime sources', () => {
   const expected = new Set(['city-anchor-shared-beacon-v1', 'city-bastion-bulwark-relief-v1',
-    'city-nova-present-pulse-v1', 'city-sable-night-signs-v1', 'city-ixo-late-voice-v1', 'city-brokk-oath-bell-v1']);
+    'city-nova-present-pulse-v1', 'city-sable-night-signs-v1', 'city-ixo-late-voice-v1', 'city-brokk-oath-bell-v1',
+    'city-ixo-rest-v1', 'city-brokk-fog-v1', 'city-loom-bedside-light-v1', 'city-marrow-doorbells-v1',
+    'city-elyra-low-handle-v1', 'city-oryn-left-hand-v1']);
   const found = new Set();
   for (const mission of catalog.runtimeMissions) {
     const original = MOSAIC_CHARACTER_MISSIONS.find(item => item.id === mission.id);
@@ -287,7 +289,7 @@ test('walked City branches retain their ordered places, physical endpoint and ru
 
 test('carried quest objects retain ordered transfers and a return to their actual resident', () => {
   const linked = catalog.runtimeMissions.filter(mission => mission.steps.some(step => step.cargo));
-  assert.equal(linked.length, 8);
+  assert.equal(linked.length, 12);
   const carriedIds = new Set();
   let transfers = 0;
   for (const mission of linked) {
@@ -315,8 +317,8 @@ test('carried quest objects retain ordered transfers and a return to their actua
       'The Anchor returns the intake request to Mirelle instead of meeting themselves.');
     assert.ok(closing.dialogue && closing.dialogue === original.steps.at(-1).dialogue.fr);
   }
-  assert.equal(carriedIds.size, 10);
-  assert.equal(transfers, 20);
+  assert.equal(carriedIds.size, 14);
+  assert.equal(transfers, 28);
 });
 
 test('generation is deterministic and rejects mutable or malformed source revisions', () => {

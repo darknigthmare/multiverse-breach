@@ -402,6 +402,7 @@ export class EngineTactics {
   }
 
   dispose() {
+    this.verticalTerrain?.clearArrivalOrder();
     clearSourceMechanicsWave17([...this.heroes,...this.enemies],'dispose');
     this._sourceTacticsWave16?.releaseAll('dispose');
     this.clearSourceGyrodiskActionsWave17();
@@ -613,7 +614,7 @@ export class EngineTactics {
     if (this.gameOver || this.turnQueue.length === 0) return;
 
     this.turnSerial++;
-    if (this.verticalTerrain) this.verticalTerrain.arrivalGuardId = null;
+    this.verticalTerrain?.clearArrivalOrder();
     this.interruptedTurn = null;
     if (this.rexEncounter) this.rexEncounter.attackResolving = false;
     for (const timer of this.timers) if (timer.turnSerial !== undefined) this.timers.delete(timer);
@@ -1137,7 +1138,7 @@ export class EngineTactics {
     if (getBlackPearlSourceAmmunition(unit, selected) && unit.sourceAmmoRemaining <= 0) return false;
     if (selected === 'special' && (!Number.isFinite(unit.specialCharge) || unit.specialCharge < 100)) return false;
     this.selectedAction = selected;
-    if (this.verticalTerrain) this.verticalTerrain.arrivalGuardId = null;
+    this.verticalTerrain?.clearArrivalOrder();
     this.selectedActionExplicit = true;
     if (this.actionPhase === 'move') {
       this.actionPhase = 'action';
@@ -1358,7 +1359,7 @@ export class EngineTactics {
       multiplier: buff * (1 - guard) * (1 - cover) * (1 + facing.bonus) * terrain.multiplier * (1 - defense) };
   }
 
-  getDamagePreview(attacker, defender, actionType = 'simple', projectedDefender = defender) {
+  getDamagePreview(attacker, defender, actionType = 'simple', projectedDefender = defender, projectedAttacker = attacker) {
     if (hasStockUberProtectionWave17(defender, [...this.heroes, ...this.enemies], (a, b) => this.heroes.includes(a) === this.heroes.includes(b))) return { damage: 0, min: 0, max: 0, cover: 0, defense: 0, invulnerable: true };
     if (!this.sourceTacticsWave16.owns(attacker, actionType) && getTacticsSupportProfile(attacker, actionType)) {
       const entry = resolveTacticsSupport(this, attacker, actionType, defender).find(item => item.unit === defender);
@@ -1376,7 +1377,7 @@ export class EngineTactics {
       return { damage: 0, cover: 0, defense: 0, invulnerable: true };
     }
     const base = this.getActionBaseDamage(attacker, actionType);
-    const modifiers = this.getDamageModifiers(attacker, projectedDefender, actionType);
+    const modifiers = this.getDamageModifiers(projectedAttacker, projectedDefender, actionType);
     const hp = modifiers.obstacle ? defender?.hp : projectedDefender?.currentHp ?? defender?.currentHp;
     if (!Number.isFinite(base) || base < 0 || !Number.isFinite(hp) || hp <= 0) return { damage: 0, cover: 0, defense: 0 };
     const amount = variance => Math.min(hp, modifiers.obstacle ? Math.max(0, Math.round(base * modifiers.multiplier))
@@ -1559,7 +1560,10 @@ export class EngineTactics {
 
   selectTerrainSurface(id) { return this.verticalTerrain?.select(id) || false; }
   selectArrivalGuard(id, destination, turn) {
-    return this.verticalTerrain?.selectArrivalGuard(id, destination, turn) || false;
+    return this.selectArrivalOrder(id, destination, turn);
+  }
+  selectArrivalOrder(id, destination, turn) {
+    return this.verticalTerrain?.selectArrivalOrder(id, destination, turn) || false;
   }
   cycleSelectedSurface(direction) { return this.verticalTerrain?.cycleSurface(direction) || false; }
   setTerrainLevel(level) { return this.verticalTerrain?.setLevel(level) || false; }
@@ -2440,7 +2444,7 @@ export class EngineTactics {
     if((this.sourceGyrodiskActionsWave17||[]).some(action=>action.actor===this.activeUnit))return false;
     if (!this.sourceTacticsWave16.endTurn()) return false;
     if (this.verticalTerrain && this.activeUnit?.terrainMotion) return false;
-    if (this.verticalTerrain) this.verticalTerrain.arrivalGuardId = null;
+    this.verticalTerrain?.clearArrivalOrder();
     this.actionPhase = 'end';
     this.turnsElapsed++;
     if (this.activeUnitType === 'hero') this.alliedTurnsElapsed++;

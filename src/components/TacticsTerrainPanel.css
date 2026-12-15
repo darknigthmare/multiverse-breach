@@ -55,6 +55,10 @@
 .tactics-arrival[data-armed="true"] select { border-color: var(--accent); }
 .tactics-arrival-summary { margin-top: 5px; font-size: 12px; color: var(--accent); }
 .tactics-arrival-summary button { min-width: 60px; }
+.tactics-inspector-toggle > span[aria-live] { min-width: 0; overflow-wrap: anywhere; }
+.tactics-planned-aim { display: grid; gap: 4px; padding: 6px; color: #ffda93; background: #312819; border-left: 2px solid #ffb95e; }
+.tactics-planned-aim > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; color: #fff4df; }
+.tactics-planned-aim > span { font-size: 12px; }
 .tactics-facing-control { min-width: 0; flex: 1.4; }
 .tactics-facing-control select { text-overflow: ellipsis; }
 .tactics-inspector .tactics-confirm-cell {
@@ -70,6 +74,7 @@
 .tactics-inspector .tactics-confirm-cell:hover:enabled { filter: brightness(1.1); }
 .tactics-inspector .tactics-confirm-cell:disabled { background: #385468; color: #ebfaff; }
 .tactics-confirm-cell strong {
+  white-space: nowrap;
   margin-left: 12px;
   border-radius: 3px;
   padding: 2px 6px;
@@ -124,6 +129,20 @@
 @media (max-height: 535px) {
   .tactics-inspector-quick { position: static; }
 }
+@media (orientation: landscape) and (max-height: 600px) {
+  /* A second toolbar row steals the space for the arrival selector. */
+  .combat-mode-tactics .combat-hud-header { display: flex; justify-content: space-between; }
+  .combat-mode-tactics .combat-hud-tools {
+    flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: thin;
+  }
+  .combat-mode-tactics .combat-hud-tools button { flex-shrink: 0; }
+  .tactics-arrival { display: flex; align-items: center; padding: 2px 4px 0; gap: 4px; }
+  .tactics-arrival label { flex: 1; min-width: 0; }
+  .tactics-arrival label > span, .tactics-arrival-summary span { display: none; }
+  .tactics-arrival-summary { margin: 0; }
+  .tactics-inspector-order { padding: 2px 4px; }
+  .tactics-inspector-toggle { gap: 4px; padding: 3px 6px; font-size: 12px; }
+}
 @media (max-width: 520px) and (min-height: 770px) and (orientation: portrait) {
   .tactics-inspector[data-expanded="false"] .tactics-inspector-hint {
     display: block;
@@ -133,3 +152,11 @@
     overflow-wrap: anywhere;
   }
 }
+.tactics-campaign-plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 6px; }
+.tactics-plan-heading { display: flex; align-items: center; justify-content: space-between; color: #9ae7d2; }
+.tactics-campaign-plan > select, .tactics-plan-heading button {
+  color: #efffff; background: #113343; border: 1px solid #5a92a8;
+  min-width: 0; min-height: 44px; font: inherit; padding: 4px; border-radius: 4px;
+}
+.tactics-campaign-plan .tactics-arrival { padding: 0; }
+.tactics-campaign-plan .tactics-arrival label > span { display: none; }

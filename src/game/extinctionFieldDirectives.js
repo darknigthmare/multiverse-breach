@@ -10,6 +10,7 @@ const distance = (state, point) => Math.hypot(state.px - point.wx, state.py - po
 export const EXTINCTION_DIRECTIVE_HOLD_TICKS = 120;
 export const EXTINCTION_DIRECTIVE_RANGE = 1.25;
 export const EXTINCTION_HUNT_MARK_TICKS = 240;
+export const EXTINCTION_HUNT_MARK_RANGE = 12;
 
 export const EXTINCTION_FIELD_DIRECTIVES = Object.freeze({
   extraction: { id: 'pressure-relays-v1', label: { fr: 'Relais sous pression', en: 'Relays under pressure' },
@@ -101,21 +102,47 @@ export function tickExtinctionFieldDirective(state) {
   }
 }
 
+// One geometric test for the paused map, the radar, the live prompt and the
+// action itself. The camera can turn freely while the Champion is in range.
+export function getExtinctionHuntLock(state) {
+  if (!valid(state) || state.runMode !== 'hunt' || state.phase !== 'running' || !(state.hp > 0)) return null;
+  const boss = state.enemies?.find(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0);
+  if (!finitePosition(boss) || ![state.px, state.py, state.angle].every(Number.isFinite)) return null;
+  const metres = distance(state, boss);
+  const lock = cue => ({ boss, metres, cue });
+  if (state.fieldDirective.markTicks > 0 && state.fieldDirective.markedEnemyId === boss.id) return lock('marked');
+  if (!hasExtinctionSight(state, boss)) return lock('blocked');
+  if (metres > EXTINCTION_HUNT_MARK_RANGE) return lock('far');
+  if (!metres) return lock('overlap');
+  const dx = boss.wx - state.px, dy = boss.wy - state.py;
+  const forward = dx * Math.sin(state.angle) + dy * Math.cos(state.angle);
+  const side = dx * Math.cos(state.angle) - dy * Math.sin(state.angle);
+  if (forward > 0 && Math.abs(side / forward) <= 0.24) return lock('ready');
+  return lock(side < 0 ? 'left' : 'right');
+}
+
+function describeHuntLock(lock, lang) {
+  const metres = Math.ceil(lock.metres) + ' m';
+  switch (lock.cue) {
+    case 'blocked': return local('VUE BLOQUÉE · contourne le pilier', 'BLOCKED · move around the pillar', lang);
+    case 'far': return local('RAPPROCHE-TOI · ', 'MOVE CLOSER · ', lang) + metres + ' / ' + EXTINCTION_HUNT_MARK_RANGE + ' m';
+    case 'overlap': return local('RECULE POUR MARQUER', 'STEP BACK TO MARK', lang);
+    case 'left': return local('← TOURNE À GAUCHE', '← TURN LEFT', lang) + ' · ' + metres;
+    case 'right': return local('TOURNE À DROITE →', 'TURN RIGHT →', lang) + ' · ' + metres;
+    default: return local('NOYAU ALIGNÉ · T / MARQUER', 'CORE ALIGNED · T / MARK', lang);
+  }
+}
+
 export function markExtinctionHuntTarget(state, { lang = 'fr' } = {}) {
   const outcome = (activated, reason, feedback) => ({ activated, reason, feedback });
   if (!valid(state) || state.fieldDirective.mode !== 'hunt') return outcome(false, 'unavailable', '');
   if (!live(state)) return outcome(false, 'inactive', local('Marquage suspendu.', 'Marking paused.', lang));
-  const boss = state.enemies?.find(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0);
-  if (!boss) return outcome(false, 'no_target', local('Élimine les gardiens pour exposer le Champion.', 'Clear the guards to expose the Champion.', lang));
-  const dx = boss.wx - state.px, dy = boss.wy - state.py;
-  const forward = dx * Math.sin(state.angle) + dy * Math.cos(state.angle);
-  const side = dx * Math.cos(state.angle) - dy * Math.sin(state.angle);
-  if (!hasExtinctionSight(state, boss) || ![dx, dy, forward, side].every(Number.isFinite) || Math.hypot(dx, dy) > 12 || forward <= 0 || Math.abs(side / forward) > 0.24) {
-    return outcome(false, 'aim_required', local('Vise le Champion à moins de douze unités, puis utilise T.', 'Aim at the Champion within twelve units, then use T.', lang));
-  }
+  const lock = getExtinctionHuntLock(state);
+  if (!lock) return outcome(false, 'no_target', local('Élimine les gardiens pour exposer le Champion.', 'Clear the guards to expose the Champion.', lang));
+  if (lock.cue === 'marked') return outcome(false, 'already_marked', local('Le noyau est déjà marqué.', 'The core is already marked.', lang));
+  if (lock.cue !== 'ready') return outcome(false, 'aim_required', describeHuntLock(lock, lang));
   const operation = state.fieldDirective;
-  if (operation.markTicks > 0 && operation.markedEnemyId === boss.id) return outcome(false, 'already_marked', local('Le noyau est déjà marqué.', 'The core is already marked.', lang));
-  operation.markTicks = EXTINCTION_HUNT_MARK_TICKS; operation.markedEnemyId = boss.id; operation.marks += 1;
+  operation.markTicks = EXTINCTION_HUNT_MARK_TICKS; operation.markedEnemyId = lock.boss.id; operation.marks += 1;
   return outcome(true, 'marked', local('Noyau marqué : quatre secondes de vulnérabilité. Détruis d’abord ses drones.', 'Core marked: four seconds of vulnerability. Destroy its drones first.', lang));
 }
 
@@ -152,14 +179,15 @@ export function getExtinctionFieldDirectiveStatus(state, lang = 'fr') {
   const completed = operation.mode === 'hunt' ? Math.min(1, operation.marks)
     : operation.markers.filter(marker => marker.status === 'secured').length;
   const marker = getExtinctionActiveMarker(state);
-  const boss = operation.mode === 'hunt' && state.enemies?.find(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0);
-  const progress = marker ? marker.ticks / EXTINCTION_DIRECTIVE_HOLD_TICKS : operation.mode === 'hunt' ? operation.markTicks / EXTINCTION_HUNT_MARK_TICKS : 0;
+  const lock = getExtinctionHuntLock(state);
+  const progress = marker ? marker.ticks / EXTINCTION_DIRECTIVE_HOLD_TICKS : lock?.cue === 'marked' ? operation.markTicks / EXTINCTION_HUNT_MARK_TICKS : 0;
   const waiting = operation.markers.find(candidate => candidate.status !== 'secured');
   let text;
-  if (operation.mode === 'hunt') text = boss ? operation.markTicks > 0
+  if (operation.mode === 'hunt') text = lock ? lock.cue === 'marked'
     ? local(`NOYAU MARQUÉ · ${Math.ceil(operation.markTicks / 60)} s · drones ${state.enemies.filter(enemy => enemy.kind === 'Drone Protecteur' && enemy.hp > 0).length}`, `CORE MARKED · ${Math.ceil(operation.markTicks / 60)}s · drones ${state.enemies.filter(enemy => enemy.kind === 'Drone Protecteur' && enemy.hp > 0).length}`, lang)
-    : local('VISE LE CHAMPION · ≤ 12 unités · T / MARQUER', 'AIM AT CHAMPION · ≤ 12 units · T / MARK', lang)
-    : local('Élimine les gardiens pour exposer le noyau à marquer.', 'Clear the guards to expose the core for marking.', lang);
+    : describeHuntLock(lock, lang)
+    : completed ? local('Marquage effectué.', 'Mark confirmed.', lang)
+      : local('Élimine les gardiens pour exposer le noyau à marquer.', 'Clear the guards to expose the core for marking.', lang);
   else if (!marker) text = completed === definition.required
     ? local('Tous les repères sécurisés. Termine l’objectif de survie ou de combat.', 'All markers secured. Finish the survival or combat objective.', lang)
     : operation.mode === 'infestation' ? local(`PROCHAIN ÉVENT · ${Math.max(0, Math.ceil((waiting.opensAt - state.t) / 60))} s`, `NEXT VENT · ${Math.max(0, Math.ceil((waiting.opensAt - state.t) / 60))}s`, lang)
@@ -172,7 +200,7 @@ export function getExtinctionFieldDirectiveStatus(state, lang = 'fr') {
     : local('ACTIVE E / LOOT', 'ACTIVATE E / LOOT', lang)}`;
   return { id: operation.id, mode: operation.mode, title: definition.label[lang === 'fr' ? 'fr' : 'en'], text,
     completed, required: definition.required, progress, markTicks: operation.markTicks,
-    canMark: Boolean(boss && operation.markTicks <= 0), markerStatus: marker?.status || null,
+    canMark: lock?.cue === 'ready' && live(state), markCue: lock?.cue || null, markerStatus: marker?.status || null,
     rule: definition.rule[lang === 'fr' ? 'fr' : 'en'] };
 }
 
@@ -225,8 +253,8 @@ export function getExtinctionDirectiveMarkers(state) {
     if (beacon) points.push({ ...beacon, index: beacon.wave, status: 'beacon' });
   }
   if (operation?.mode === 'hunt') {
-    const boss = state.enemies.find(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0);
-    if (boss) points.push({ ...boss, index: 'T', status: operation.markTicks ? 'secured' : 'target' });
+    const lock = getExtinctionHuntLock(state);
+    if (lock) points.push({ ...lock.boss, index: 'T', status: lock.cue === 'marked' ? 'secured' : 'target' });
   }
   return points;
 }

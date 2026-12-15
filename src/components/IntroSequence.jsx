@@ -434,7 +434,8 @@ export default function IntroSequence({
   const [attractActive, setAttractActive] = useState(false);
   const [attractIndex, setAttractIndex] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => (
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    globalThis.document?.documentElement?.dataset.gameMotion === 'reduced'
+      || globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
   ));
   const closeTitleDialog = useCallback(() => setTitleDialog(null), []);
   const closeAttract = useCallback(() => setAttractActive(false), []);
@@ -449,17 +450,21 @@ export default function IntroSequence({
 
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (!media) return undefined;
     const handleChange = () => {
-      setPrefersReducedMotion(media.matches);
-      if (media.matches) setAttractActive(false);
+      const reduced = media?.matches === true || document.documentElement.dataset.gameMotion === 'reduced';
+      setPrefersReducedMotion(reduced);
+      if (reduced) setAttractActive(false);
     };
+    // The applied choice also covers session-only settings when storage is unavailable.
+    const observer = new MutationObserver(handleChange);
+    observer.observe(document.documentElement, { attributeFilter: ['data-game-motion'] });
     handleChange();
-    if (media.addEventListener) media.addEventListener('change', handleChange);
-    else media.addListener?.(handleChange);
+    if (media?.addEventListener) media.addEventListener('change', handleChange);
+    else media?.addListener?.(handleChange);
     return () => {
-      if (media.removeEventListener) media.removeEventListener('change', handleChange);
-      else media.removeListener?.(handleChange);
+      observer.disconnect();
+      if (media?.removeEventListener) media.removeEventListener('change', handleChange);
+      else media?.removeListener?.(handleChange);
     };
   }, []);
 
@@ -502,11 +507,13 @@ export default function IntroSequence({
     window.addEventListener('pointerdown', handleActivity);
     window.addEventListener('pointermove', handleActivity);
     window.addEventListener('keydown', handleActivity);
+    window.addEventListener('nexus-pad-activity', handleActivity);
     return () => {
       window.clearTimeout(idleTimer);
       window.removeEventListener('pointerdown', handleActivity);
       window.removeEventListener('pointermove', handleActivity);
       window.removeEventListener('keydown', handleActivity);
+      window.removeEventListener('nexus-pad-activity', handleActivity);
     };
   }, [phase, titleDialog, prefersReducedMotion, attractStages.length]);
 

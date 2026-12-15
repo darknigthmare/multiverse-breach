@@ -570,6 +570,8 @@ export default function RaceMode({
             raceState: telemetry.raceState,
             driftTier: telemetry.driftTier,
             launchCue: telemetry.launchCue,
+            objectiveFocus: telemetry.objectiveFocus,
+            draftReady: telemetry.draftReady,
             trackFactor: telemetry.trackFactor,
             missingDrivers: engine.renderer3D?.getTelemetry().drivers.filter(driver => driver.status === 'missing').length || 0
           });
@@ -607,6 +609,7 @@ export default function RaceMode({
         return;
       }
       keyboardStateRef.current.hold(event, key);
+      if (key === 'up' || key === 'w') engine.requestDraftTap?.();
       keysRef.current = keyboardStateRef.current.snapshot();
     };
     const onKeyUp = (event) => {
@@ -753,6 +756,12 @@ export default function RaceMode({
     keyPulseRef.current[key] = performance.now() + 680;
   };
 
+  const tapAccelerator = event => {
+    if (sessionPausedRef.current || !runGuardRef.current?.isActive()) return;
+    if (event.detail === 0) pulseVirtualKey('up');
+    else engineRef.current?.requestDraftTap();
+  };
+
   const triggerItem = () => {
     if (sessionPausedRef.current) return;
     engineRef.current?.useItem();
@@ -816,6 +825,12 @@ export default function RaceMode({
     <p>{lang === 'fr'
       ? 'Au signal ACC, accélère et maintiens jusqu’au départ. En virage, maintiens DRIFT dès que tu dépasses 80. Relâche après un, deux ou trois paliers pour déclencher le turbo. Freiner annule la charge.'
       : 'Press and hold the accelerator at the ACC cue until launch. Above 80, hold DRIFT through turns. Release after one, two or three bars to boost. Braking cancels the charge.'}</p>
+    {!timeTrial && <p>{lang === 'fr'
+      ? 'Le cercle sur la carte suit ton objectif. Pour le podium, repère le dernier pilote à dépasser ou le premier poursuivant hors du top 3. En course chronométrée, le cercle avance à l’allure moyenne requise.'
+      : 'The map ring tracks your goal. For a podium, watch the last driver to pass or the first challenger outside the top three. In a timed race, the ring moves at the required average pace.'}</p>}
+    {!timeTrial && <p>{lang === 'fr'
+      ? 'Reste 0,4 s dans le sillage d’un kart à plus de 120. Quand ACC s’allume, appuie de nouveau sur l’accélérateur dans les 1,25 s pour une relance. Quitte le sillage pour recharger. Freiner annule la relance.'
+      : 'Draft behind a kart for 0.4 s above 120. When ACC lights up, tap the accelerator again within 1.25 s for a burst. Leave the slipstream to recharge. Braking cancels the burst.'}</p>}
     {steeringToggle}
     <p>{lang === 'fr'
       ? 'Avec l’assistance, maintiens gauche ou droite pour choisir ta voie. Relâche pour revenir au centre. Coupe l’assistance pour diriger le kart librement.'
@@ -1151,6 +1166,8 @@ export default function RaceMode({
             {snapshot.routeLeft && ' ' + routeLabel}
             {linePlan && ' ' + scoutLabel}
             {snapshot.routeLink && ' ' + targetLabel}
+            {snapshot.objectiveFocus && ' · ' + snapshot.objectiveFocus}
+            {snapshot.draftReady && (lang === 'fr' ? ' · Relance avec ACC' : ' · Tap ACC for a burst')}
           </p>
           {snapshot.missingDrivers > 0 && <p className="kart-visual-status" role="status">{lang === 'fr' ? 'Une image de pilote n’a pas pu être chargée.' : 'A driver image could not be loaded.'}</p>}
           {runtimeError && !summary && <div className="race-result-banner" role="alert" data-race-runtime-error>
@@ -1176,6 +1193,7 @@ export default function RaceMode({
                 {' · '}Turbo ×{summary.routeTotals.boost}
                 {' · '}{lang === 'fr' ? 'Bouclier' : 'Shield'} ×{summary.routeTotals.shield}
               </span>}
+              {summary.draftBursts > 0 && <span>{lang === 'fr' ? 'Relances par aspiration' : 'Slipstream bursts'} ×{summary.draftBursts}</span>}
               </>}
               {summary.routeLinks && <div className="kart-link-result">
                 <strong>{lang === 'fr' ? 'Enchaînements' : 'Linked pairs'} · {summary.routeLinks.boost + summary.routeLinks.shield}/{summary.laps}</strong>
@@ -1220,7 +1238,7 @@ export default function RaceMode({
               </button>
             </div>}
             <div ref={touchControlsRef} className="race-touch-controls">
-              <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('up'); }} {...touchControlProps('up')}>ACC{snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
+              <button type="button" className="btn-retro" data-burst={snapshot.draftReady || undefined} onClick={tapAccelerator} {...touchControlProps('up')}>ACC{snapshot.draftReady ? ' +' : snapshot.launchCue === 'press' ? ' !' : snapshot.launchCue === 'held' ? ' ✓' : ''}</button>
               <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection < 0 || undefined} data-route-choice={snapshot.routeLeft} data-link={snapshot.routeLeft && snapshot.routeLink === snapshot.routeLeft ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('left'); }} {...touchControlProps('left')}>{lang === 'fr' ? 'GAUCHE' : 'LEFT'}</button>
               <button type="button" className="btn-retro" data-scout={linePlan && snapshot.scoutDirection > 0 || undefined} data-route-choice={routeRight} data-link={routeRight && snapshot.routeLink === routeRight ? snapshot.routeLink : undefined} onClick={event => { if (event.detail === 0) pulseVirtualKey('right'); }} {...touchControlProps('right')}>{lang === 'fr' ? 'DROITE' : 'RIGHT'}</button>
               <button type="button" className="btn-retro" onClick={event => { if (event.detail === 0) pulseVirtualKey('space'); }} {...touchControlProps('space')}>DRIFT{snapshot.driftTier > 0 && <small> {snapshot.driftTier}/3</small>}</button>

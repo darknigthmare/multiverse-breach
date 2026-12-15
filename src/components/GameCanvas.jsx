@@ -74,6 +74,7 @@ import { RpgEnemyIntent } from './RpgAtbAssist.jsx';
 import { campaignVisuals } from '../game/anchorWorkshop.js';
 import { drawRpgCoverLink } from '../game/rpgCoverPresentation.js';
 import TacticsTerrainPanel from './TacticsTerrainPanel';
+import { TacticsCampaignPlan } from './TacticsForecast.jsx';
 import RaamEncounterPanel from './RaamEncounterPanel';
 import AliensRescuePanel from './AliensRescuePanel';
 import PiratesCursePanel from './PiratesCursePanel';
@@ -261,6 +262,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const [bossState, setBossState] = useState(null);
   const [selectedAction, setSelectedAction] = useState(null); // tactics
   const [tacticsTerrainState, setTacticsTerrainState] = useState(null);
+  const [campaignPlanTurn, setCampaignPlanTurn] = useState(null);
   const [rpgTargeting, setRpgTargeting] = useState(null);
   const [rpgSummonCaption, setRpgSummonCaption] = useState(null);
   const [rpgTargetingWait, setRpgTargetingWait] = useState(true);
@@ -270,7 +272,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const [autoBattle, setAutoBattle] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1); // 1 | 2
   const [battleCompleted, setBattleCompleted] = useState(false);
-  useCombatTerrainMenuBounds(canvasRef, stage.mode === 'Tactics' && tacticsTerrainState?.vertical && !battleCompleted);
+  const canPlanCampaign = stage.mode === 'Tactics' && !!stage.chapterId && tacticsTerrainState?.vertical === false
+    && engineRef.current?.activeUnitType === 'hero' && !autoBattle && !battleCompleted;
+  const campaignPlanOpen = canPlanCampaign && campaignPlanTurn === engineRef.current?.turnSerial;
+  useCombatTerrainMenuBounds(canvasRef, stage.mode === 'Tactics' && (tacticsTerrainState?.vertical || campaignPlanOpen) && !battleCompleted);
   const [battleResult, setBattleResult] = useState(null);
   const [battleSummary, setBattleSummary] = useState(null);
   const [battleAnomaly, setBattleAnomaly] = useState(null);
@@ -1379,9 +1384,9 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         const engine = engineRef.current;
         const view = engine?.getTerrainViewState?.();
         if (view?.vertical) {
-          if (e.code === 'Backspace' && view.forecast?.arrivalGuard) {
+          if (e.code === 'Backspace' && (view.forecast?.arrivalGuard || view.forecast?.arrivalAim)) {
             e.preventDefault();
-            engine.selectArrivalGuard('', view.selectedSurfaceId, view.turnSerial);
+            engine.selectArrivalOrder('', view.selectedSurfaceId, view.turnSerial);
             setTacticsTerrainState(engine.getTerrainViewState());
             return;
           }
@@ -1886,6 +1891,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     }
     setSelectedAction(engine.selectedAction);
     setTacticsTerrainState(engine.getTerrainViewState?.() || null);
+    return result;
   };
 
   const handleCanvasClick = (e) => {
@@ -1921,7 +1927,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         setTacticsTerrainState(engine.getTerrainViewState());
         return;
       }
-      activateTacticsCell(gridC, gridR, grid.surfaceId);
+      if (activateTacticsCell(gridC, gridR, grid.surfaceId)?.handled) setCampaignPlanTurn(null);
     }
   };
 
@@ -2036,7 +2042,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     } else if (stage.mode === 'Tactics') {
       const canControlEnemy = battleConfig?.opponentControl === 'p2' && engine.activeUnitType === 'enemy';
       if ((!canControlEnemy && engine.activeUnitType !== 'hero') || engine.actionPhase === 'enemy_ai' || engine.actionPhase === 'end') return;
-      engine.selectAction?.(type);
+      if (engine.selectAction?.(type)) setCampaignPlanTurn(null);
       setSelectedAction(engine.selectedAction);
       setTacticsTerrainState(engine.getTerrainViewState?.() || null);
     }
@@ -2046,6 +2052,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     if (sessionPausedRef.current) return;
     if (stage.mode !== 'Tactics' || !engineRef.current || battleCompleted) return;
     if (engineRef.current.cancelSelectedAction?.()) {
+      setCampaignPlanTurn(null);
       setSelectedAction(engineRef.current.selectedAction);
       setTacticsTerrainState(engineRef.current.getTerrainViewState?.() || null);
       sound.playSfx('click');
@@ -2230,6 +2237,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const toggleAuto = () => {
     if (sessionPausedRef.current) return;
     const nextVal = !autoBattle;
+    setCampaignPlanTurn(null);
     setAutoBattle(nextVal);
     if (engineRef.current) {
       engineRef.current.autoBattle = nextVal;
@@ -2516,6 +2524,11 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           </div>}
         </div>
         <nav className="combat-hud-tools" aria-label={lang === 'fr' ? 'Menu du combat' : 'Combat menu'}>
+          {canPlanCampaign && <button type="button" data-campaign-plan aria-expanded={campaignPlanOpen}
+            disabled={tacticsInputLocked || (!campaignPlanOpen && engineRef.current.actionPhase !== 'move')}
+            onClick={() => setCampaignPlanTurn(campaignPlanOpen ? null : engineRef.current.turnSerial)}>
+            {lang === 'fr' ? 'PLANIFIER' : 'PLAN'}
+          </button>}
           {(stage.mode === 'RPG' || stage.mode === 'Tactics') && <button type="button" onClick={toggleAuto}
             aria-pressed={autoBattle} disabled={sessionPaused || battleCompleted}>
             AUTO <b>{autoBattle ? 'ON' : 'OFF'}</b>
@@ -2847,6 +2860,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
 
       {!battleCompleted && <div className="combat-hud-dock">
+        {campaignPlanOpen && <div className="combat-terrain-overlay tactics-terrain-dock">
+          <TacticsCampaignPlan key={campaignPlanTurn} engine={engineRef.current} lang={lang}
+            disabled={tacticsInputLocked} onCell={activateTacticsCell} onClose={() => setCampaignPlanTurn(null)} />
+        </div>}
         {stage.mode === 'Tactics' && tacticsTerrainState?.vertical && (
           <div className="combat-terrain-overlay tactics-terrain-dock">
             <TacticsTerrainPanel
@@ -2884,10 +2901,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 engineRef.current?.cycleSelectedSurface?.(direction);
                 setTacticsTerrainState(engineRef.current?.getTerrainViewState?.() || null);
               }}
-              onArrivalGuard={(id, destination, turn) => {
+              onArrivalOrder={(id, destination, turn) => {
                 if (sessionPausedRef.current || battleCompleted) return;
                 const engine = engineRef.current;
-                engine?.selectArrivalGuard(id, destination, turn);
+                engine?.selectArrivalOrder(id, destination, turn);
                 setTacticsTerrainState(engine?.getTerrainViewState() || null);
               }}
               onConfirm={id => {

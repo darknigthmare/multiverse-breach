@@ -7,6 +7,7 @@ import { createBoosterRewards, getBoosterFreeDrawRates } from '../src/game/porta
 import { getRewardCatalogPage } from '../src/game/portalCatalogView.js';
 import { progressLabel } from '../src/game/progressRatio.js';
 import { denseCandidates, denseOwned } from './fixtures/portalDenseCatalogData.mjs';
+import { openingChance, openingChanceLabel } from '../src/game/boosterCardOdds.js';
 
 test('card, character and type progress share distinct draw identities and exclude wardrobe bonuses', () => {
   const snapshot = boosterProgress([...denseCandidates, denseCandidates[0]], denseOwned);
@@ -77,4 +78,78 @@ test('authored packs use the same regulation as dynamic packs, including skins a
   const cards = regulatedPackCards(pack, visible, new Set(['badge','key']));
   assert.deepEqual(cards.map(card => card.id), ['b','glove','hud']);
   assert.equal(pack.candidatePool.length, 7);
+});
+
+test('last-card and last-outfit filters use their own denominator across all groups', () => {
+  const packs = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+  const rows = new Map(packs.map(({ id }, i) => [id, {
+    total: 12, remaining: [1, 0, 2, 0][i], outfits: { total: 8, remaining: [1, 1, 2, 0][i] }
+  }]));
+  const groups = [{ banners: packs.slice(0, 1) }, { banners: packs.slice(1) }];
+  const view = key => orderBoosterGroups(groups, rows, key).flatMap(group => group.banners.map(p => p.id));
+  assert.deepEqual(view('last-card'), ['a']);
+  assert.deepEqual(view('last-outfit'), ['a', 'b']);
+  assert.deepEqual(view('finished'), ['d']);
+});
+
+// Independent reference for small pools. Enumerate each ordered hand without
+// the runtime compression into equivalent weights, rarities and worlds.
+function enumerateHands({ candidates, banner, owned, pityReady }) {
+  const cards = new Map(candidates.map(card => [card.id, card]));
+  const probabilities = new Map([...cards.keys()].map(id => [id, 0]));
+  let anyNew = 0;
+  const rare = card => ['rare', 'epic', 'anomaly'].includes(card.rarity.id);
+  const nonHeroRare = card => card.kind !== 'hero' && rare(card);
+  function visit(hand, probability) {
+    if (hand.length === 5) {
+      for (const card of hand) probabilities.set(card.id, probabilities.get(card.id) + probability);
+      if (hand.some(card => !owned.has(card.id))) anyNew += probability;
+      return;
+    }
+    const left = [...cards.values()].filter(card => !hand.includes(card));
+    const options = [];
+    if (!hand.length) {
+      const heroes = left.filter(card => card.kind === 'hero');
+      if (pityReady) options.push(heroes.filter(card => !owned.has(card.id)));
+      options.push(heroes);
+    }
+    if (banner.guaranteeNonHeroRare && !hand.some(nonHeroRare)) options.push(left.filter(nonHeroRare));
+    if (!hand.some(rare)) options.push(left.filter(rare));
+    if (banner.id === 'multi' && new Set(hand.map(c => c.universe)).size < 2) {
+      options.push(left.filter(card => card.universe !== hand[0]?.universe));
+    }
+    options.push(left);
+    for (const [id, rate] of getBoosterFreeDrawRates(options.find(pool => pool.length))) {
+      visit([...hand, cards.get(id)], probability * rate);
+    }
+  }
+  visit([], 1);
+  return { probabilities, anyNew };
+}
+
+test('five-card odds match every ordered outcome with Compass, both rare rules, weights and spread', () => {
+  const pool = denseCandidates.slice(0, 9).map((card, i) => ({
+    ...card, universe: i < 4 ? 'A' : i < 8 ? 'B' : 'C', dropWeight: i === 5 ? 2 : 1
+  }));
+  const owned = new Set(pool.filter((_, i) => ![3, 4, 7].includes(i)).map(c => c.id));
+  for (const id of ['targeted', 'multi']) for (const pityReady of [true, false]) {
+    for (const guaranteeNonHeroRare of [true, false]) {
+      const options = { candidates: [...pool, pool[0]], banner: { id, guaranteeNonHeroRare }, owned, pityReady };
+      const { probabilities, anyNew } = enumerateHands(options);
+      const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, a + ' vs ' + b);
+      for (const [cardId, expected] of probabilities) {
+        near(openingChance(options, c => c.id === cardId), expected);
+      }
+      near(openingChance(options, c => !owned.has(c.id)), anyNew);
+    }
+  }
+});
+
+test('a tiny pack draws every eligible card once, and no-hero offers have no purchasable odds', () => {
+  const options = { candidates: denseCandidates.slice(0, 3), owned: new Set(), banner: {} };
+  assert.equal(openingChance(options, card => card === options.candidates[1]), 1);
+  assert.equal(openingChance(options, () => false), 0);
+  assert.equal(openingChance({ ...options, candidates: options.candidates.slice(1) }, () => true), null);
+  assert.match(openingChanceLabel(0.999999999, 'fr'), /^> 99,9999/);
+  assert.match(openingChanceLabel(0.000000001, 'en'), /^< 0.0001/);
 });

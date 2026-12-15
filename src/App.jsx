@@ -2693,6 +2693,7 @@ function App() {
             onDismissJournal: () => setJournalVisit(null),
             journal: { heroes: [createPlayerHero(playerProfile), ...HEROES_DB], unlockedHeroes, completedStages,
               visit: journalVisit, portalCollection, inventory, disabledEnemies: disabledAssets.enemies,
+              cityItems: EQUIP_ITEMS_DB, disabledGear: disabledAssets.gear,
               endingHistory: ocCampaignState.endingHistory, city: activityProgress.mosaicCharacterMissions,
               activityProgress, raceCareer: portalCollection.raceCareer,
               hiddenUniverses: runtimeHiddenUniverses, disabledHeroes: disabledAssets.heroes, disabledStages: disabledAssets.stages },

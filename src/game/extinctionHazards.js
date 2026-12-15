@@ -1,6 +1,7 @@
 import { EXTINCTION_RADAR_RANGE, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
-import { hasExtinctionWalkPath } from './extinctionArena.js';
+import { getExtinctionApproachRoute, hasExtinctionWalkPath } from './extinctionArena.js';
+import { extinctionRouteLength } from './extinctionGuidance.js';
 
 const TAU = 2 * Math.PI;
 const inside = (state, zone) => Math.hypot(state.px - zone.wx, state.py - zone.wy) < zone.r;
@@ -22,6 +23,28 @@ function exitBearing(state, zone) {
   return Math.atan2(-state.px, 9.5 - state.py) - state.angle;
 }
 
+// Compare walking distances to active shelters, including vents and the
+// airlock. The closest circle in a straight line can sit behind a wall.
+export function getExtinctionRetreat(state, margin) {
+  if (!state.arena || !margin?.gap || state.phase !== 'running' || state.hp <= 0) return null;
+  let shortest = null;
+  for (const area of margin.areas) {
+    const dx = area.wx - state.px, dy = area.wy - state.py;
+    const distance = Math.hypot(dx, dy);
+    const gap = distance - area.r;
+    if (shortest && gap >= shortest.metres) continue;
+    // Aim barely inside so arriving at the projected point is actually safe.
+    const scale = (gap + .001) / distance;
+    const goal = { wx: state.px + dx * scale, wy: state.py + dy * scale };
+    const direct = hasExtinctionWalkPath(state, goal.wx, goal.wy);
+    const points = direct ? [goal] : getExtinctionApproachRoute(state, area, area.r, { requireSight: false });
+    if (!points.length) continue;
+    const metres = direct ? gap : extinctionRouteLength(state, { points });
+    if (!shortest || metres < shortest.metres) shortest = { points, metres };
+  }
+  return shortest;
+}
+
 /** The arrow rotates with the view, including when the hazard is behind it. */
 export function getExtinctionHazardAlert(state, margin, lang) {
   if (state.phase !== 'running') return null;
@@ -38,12 +61,14 @@ export function getExtinctionHazardAlert(state, margin, lang) {
     };
   }
   if (!margin?.gap) return null;
+  const retreat = getExtinctionRetreat(state, margin);
+  const next = retreat?.points[0] || margin.nearest;
   const label = margin.active
     ? (lang === 'fr' ? 'MARGE · ' : 'MARGIN · ')
     : (lang === 'fr' ? 'REPLI · ' : 'RETREAT · ');
   return {
-    label: label + Math.ceil(margin.gap) + ' m',
-    angle: Math.atan2(margin.nearest.wx - state.px, margin.nearest.wy - state.py) - state.angle,
+    label: label + Math.ceil(retreat?.metres ?? margin.gap) + ' m',
+    angle: Math.atan2(next.wx - state.px, next.wy - state.py) - state.angle,
     color: margin.active ? '#ebfaff' : '#ffe49d'
   };
 }

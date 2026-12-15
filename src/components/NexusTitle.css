@@ -213,6 +213,53 @@
 }
 .nexus-progress button svg, .trace-journal button svg { vertical-align: middle; width: 15px; height: 16px; }
 .nexus-progress button:is(:hover,:focus-visible) { color: #fff; outline: 2px solid #ffe7b6; }
+
+/* Reserve a separate row outside scrolling dialogs, including lazy Journal pages. */
+.nexus-overlay:has(> .nexus-pad-hints), .intro-title-dialog-backdrop:has(> .nexus-pad-hints) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.intro-title-dialog:has(+ .nexus-pad-hints) { max-height: 100%; }
+.intro-title-dialog:has(+ .nexus-pad-hints) .intro-dialog-dismiss { position: static; }
+.nexus-pad-hints {
+  width: min(1100px, 100%);
+  display: flex; justify-content: center; align-items: center;
+  gap: clamp(8px, 3vw, 38px); padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  background: #090e1df7; border-top: 1px solid #f1ce8960; color: #fff5dc;
+  font: 600 clamp(14px, 1.4vw, 18px)/1 'Arca Barlow', sans-serif;
+}
+.nexus-title > .nexus-pad-hints { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 4; }
+.nexus-pad-hints span { display: inline-flex; align-items: center; gap: 5px; }
+.nexus-pad-hints kbd {
+  display: grid; place-items: center; box-sizing: border-box;
+  height: 24px; min-width: 24px; padding: 0 4px; font: inherit;
+  border: 1px solid #f0cd89; border-radius: 5px; color: #ffdf9c; background: #2d2430;
+}
+.nexus-pad-hints span:first-child kbd { border-radius: 50%; background: #86f0d9; border-color: #cdfffa; color: #04142b; }
+.nexus-title:has(> .nexus-pad-hints) {
+  scroll-padding-block: 8px calc(54px + env(safe-area-inset-bottom));
+}
+.nexus-title:has(> .nexus-pad-hints) :focus,
+:is(.nexus-panel, .intro-title-dialog):has(+ .nexus-pad-hints) :focus {
+  outline: 3px solid #82ffe4; outline-offset: -3px; scroll-margin-block: 6px;
+}
+.nexus-title:has(> .nexus-pad-hints) nav button:focus::before { opacity: 1; }
+.nexus-title:has(> .nexus-pad-hints) nav button:focus,
+.nexus-title:has(> .nexus-pad-hints) nav button:focus svg { color: #1b1320; text-shadow: none; visibility: visible; }
+.nexus-title:has(> .nexus-pad-hints) nav button:first-child:not(:focus) { color: #fff5dc; }
+.nexus-title:has(> .nexus-pad-hints) nav button:first-child:not(:focus)::before { opacity: 0; }
+.nexus-title:has(> .nexus-pad-hints) nav button:first-child:not(:focus) svg:last-child { visibility: hidden; }
+.nexus-title:has(> .nexus-pad-hints) .nexus-feature { bottom: max(56px, 7dvh); }
+.nexus-title:has(> .nexus-pad-hints) .nexus-title-stage { padding-bottom: max(64px, env(safe-area-inset-bottom)); }
+@media (max-width: 700px) {
+  .nexus-title > .nexus-pad-hints { padding-bottom: max(38px, env(safe-area-inset-bottom)); }
+  .nexus-title:has(> .nexus-pad-hints) { scroll-padding-bottom: 86px; }
+  .nexus-title:has(> .nexus-pad-hints) .nexus-title-stage { padding-bottom: 92px; }
+}
+@media (max-width: 400px) {
+  .nexus-pad-hints { gap: 8px; }
+  .nexus-pad-hints span { gap: 3px; }
+}
 @media (max-width: 660px) {
   .nexus-progress { justify-content: center; gap: 6px; }
   .nexus-progress b:not(:first-child) { margin-left: 2px; }

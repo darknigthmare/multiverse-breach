@@ -442,3 +442,233 @@ test('arrival damage estimates include the destination tile and an invalidated d
   assert.equal(e.selectedAction, 'simple');
   assert.equal(e.actionPhase, 'action');
 });
+
+function aimSetup(side = 'hero') {
+  const { e, actor, east, west, ally } = setup();
+  if (side === 'enemy') e.startTurn();
+  const caster = e.activeUnit;
+  for (const slot of ['simple', 'secondary', 'special']) {
+    caster[slot] = { name: slot, type: 'bullet', dmg: 1.5, cd: 3,
+      tacticsProfile: { effect: 'damage', delivery: 'ranged', shape: 'single', range: 1, targetSide: 'enemy' } };
+  }
+  caster.specialCharge = 100;
+  caster.cooldown = 0;
+  const destination = 'ground:5:2', target = side === 'enemy' ? actor : east;
+  e.selectTerrainSurface(destination);
+  const plan = slot => e.selectArrivalOrder('aim:' + slot + ':' + target.surfaceId, destination, e.turnSerial);
+  return { e, caster, target, destination, plan, ally, west };
+}
+
+for (const side of ['hero', 'enemy']) {
+  for (const slot of ['simple', 'secondary', 'special']) {
+    test(side + ' can plan ' + slot + ' from the destination and confirms the same recipient and estimate separately', () => {
+      const { e, caster, target, destination, plan } = aimSetup(side);
+      const initial = JSON.stringify([caster, target]);
+      assert.equal(e.canAttackCell(caster, target, slot), false);
+      const { arrivalAims } = e.getTerrainViewState().forecast;
+      assert.deepEqual(arrivalAims.map(option => option.slot), ['simple', 'secondary', 'special']);
+      assert.equal(plan(slot), true);
+      const { arrivalAim, affected } = e.getTerrainViewState().forecast;
+      assert.equal(arrivalAim.target.name, target.name);
+      assert.deepEqual(affected, [target.surfaceId]);
+      assert.equal(JSON.stringify([caster, target]), initial);
+      assert.equal(e.movementSpent, 0);
+      const hp = target.currentHp;
+      assert.equal(e.handleSurfaceClick(destination).type, 'move');
+      assert.equal(e.handleSurfaceClick(target.surfaceId).handled, false);
+      for (let frame = 0; frame < 18; frame++) e.update();
+      assert.equal(e.actionPhase, 'action');
+      assert.equal(e.selectedAction, slot);
+      assert.equal(e.getTerrainViewState().selectedSurfaceId, target.surfaceId);
+      assert.equal(e.movementSpent, 1);
+      assert.equal(e.turnsElapsed, 0);
+      assert.equal(caster.specialCharge, 100);
+      assert.equal(caster.cooldown, 0);
+      assert.equal(target.currentHp, hp);
+      assert.deepEqual(e.getTerrainViewState().forecast.targets, arrivalAim.targets);
+      const result = e.handleSurfaceClick(target.surfaceId);
+      assert.equal(result.action, slot);
+      assert.equal(result.target.unit, target);
+      assert.ok(target.currentHp < hp);
+      assert.equal(e.turnsElapsed, 1);
+      assert.equal(e.handleSurfaceClick(target.surfaceId).handled, false);
+    });
+  }
+}
+
+test('arrival aim, guard, cancel and changes of turn or destination cannot retain a conflicting order', () => {
+  const { e, caster, target, destination, plan } = aimSetup();
+  const order = () => e.getTerrainViewState().forecast?.arrivalAim;
+  assert.equal(plan('simple'), true);
+  assert.equal(e.selectArrivalGuard(target.surfaceId, destination, e.turnSerial), true);
+  assert.equal(order(), undefined);
+  assert.equal(plan('special'), true);
+  assert.equal(e.getTerrainViewState().forecast.arrivalGuard, undefined);
+  assert.equal(e.selectArrivalOrder('', destination, e.turnSerial), true);
+  assert.equal(order(), undefined);
+  assert.equal(plan('simple'), true);
+  e.selectTerrainSurface(caster.surfaceId);
+  e.selectTerrainSurface(destination);
+  assert.equal(order(), undefined);
+  assert.equal(plan('secondary'), true);
+  e.setPaused(true);
+  assert.equal(e.handleSurfaceClick(destination).handled, false);
+  assert.equal(plan('special'), false);
+  e.setPaused(false);
+  assert.equal(order().slot, 'secondary');
+  e.selectAction('simple');
+  e.cancelSelectedAction();
+  assert.equal(order(), undefined);
+  assert.equal(plan('special'), true);
+  e.skipActiveTurn();
+  assert.equal(e.verticalTerrain.arrivalAim, null);
+  assert.equal(caster.specialCharge, 100);
+});
+
+test('projected direct attacks respect cooldown, charge, blocking terrain and lethal tiles', () => {
+  const { e, caster, destination, target, plan } = aimSetup();
+  caster.cooldown = 3;
+  caster.specialCharge = 99;
+  assert.deepEqual(e.getTerrainViewState().forecast.arrivalAims.map(option => option.slot), ['simple']);
+  place(e, target, 7, 2);
+  caster.simple.tacticsProfile.range = 3;
+  assert.equal(plan('simple'), true);
+  e.obstacles.push({ surfaceId: 'ground:6:2', gridX: 6, gridY: 2, hp: 100, type: 'barrier' });
+  assert.deepEqual(e.getTerrainViewState().forecast.arrivalAims, []);
+  assert.equal(e.handleSurfaceClick(destination).reason, 'aim-unavailable');
+  e.obstacles = [];
+  e.terrain.byId.get(destination).type = 'hazard';
+  caster.currentHp = 3;
+  assert.equal(plan('simple'), false);
+  assert.equal(e.movementSpent, 0);
+});
+
+test('a changed ability, target life, occupant or cover during travel falls back to normal manual control', () => {
+  for (const change of ['ability', 'life', 'occupant', 'cover']) {
+    const { e, caster, destination, target, plan, west } = aimSetup();
+    caster.secondary.tacticsProfile.range = 3;
+    place(e, target, 7, 2);
+    assert.equal(plan('secondary'), true);
+    assert.equal(e.handleSurfaceClick(destination).type, 'move');
+    if (change === 'ability') caster.secondary = { ...caster.secondary, dmg: 2 };
+    if (change === 'life') e.actorLifetimes.set(target, 1 + (e.actorLifetimes.get(target) || 0));
+    if (change === 'occupant') { place(e, target, 8, 2); place(e, west, 7, 2); }
+    if (change === 'cover') e.obstacles.push({ surfaceId: 'ground:6:2', gridX: 6, gridY: 2, hp: 100, type: 'barrier' });
+    for (let frame = 0; frame < 18; frame++) e.update();
+    assert.equal(e.selectedAction, 'simple', change);
+    assert.equal(e.getTerrainViewState().selectedSurfaceId, destination, change);
+    assert.equal(e.turnsElapsed, 0);
+    assert.equal(caster.cooldown, 0);
+    assert.equal(e.cancelSelectedAction(), true);
+    assert.equal(e.movementSpent, 1);
+  }
+});
+
+test('direct plans match the native attack forecasts on every reachable Skybridge destination', t => {
+  // Unlimited movement is for surveying geometry only. Real commands recheck the normal AP budget.
+  const { e, caster } = aimSetup();
+  const origin = { gridX: caster.gridX, gridY: caster.gridY, gridZ: caster.gridZ, surfaceId: caster.surfaceId };
+  Object.assign(caster.simple.tacticsProfile, { shape: 'line', range: 6, blocksOnUnits: true });
+  Object.assign(caster.secondary.tacticsProfile, { shape: 'area', range: 5, areaRadius: 2, maxTargets: 2 });
+  Object.assign(caster.special.tacticsProfile, { shape: 'single', range: 7 });
+  const routes = e.getReachableCells(caster, Infinity).filter(cell => cell.surfaceId !== origin.surfaceId);
+  let checked = 0;
+  for (const destination of routes) {
+    Object.assign(caster, origin);
+    Object.assign(e, { actionPhase: 'move', selectedAction: null, selectedActionExplicit: false, movementRange: routes });
+    e.selectTerrainSurface(destination.surfaceId);
+    const predicted = e.getTerrainViewState().forecast.arrivalAims;
+    Object.assign(caster, { gridX: destination.x, gridY: destination.y, gridZ: destination.z, surfaceId: destination.surfaceId });
+    const ids = [];
+    for (const slot of ['simple', 'secondary', 'special']) {
+      assert.equal(e.selectAction(slot), true);
+      for (const enemy of e.enemies) {
+        e.selectTerrainSurface(enemy.surfaceId);
+        const { forecast } = e.getTerrainViewState();
+        if (!forecast?.targets.some(hit => hit.surfaceId === enemy.surfaceId)) continue;
+        const id = 'aim:' + slot + ':' + enemy.surfaceId;
+        ids.push(id);
+        const planned = predicted.find(aim => aim.id === id);
+        assert.deepEqual(planned?.targets, forecast.targets, destination.surfaceId + ' · ' + id);
+        checked++;
+      }
+    }
+    assert.deepEqual(predicted.map(option => option.id), ids, destination.surfaceId);
+  }
+  assert.ok(routes.some(cell => cell.surfaceId.startsWith('bridge:')));
+  assert.ok(checked > routes.length);
+  t.diagnostic(routes.length + ' destinations, ' + checked + ' direct aims compared');
+});
+
+test('a visible aim on the upper bridge clears on cut and never transfers to a ground occupant', () => {
+  const { e, caster, target, west } = aimSetup();
+  place(e, caster, 4, 3, 'bridge');
+  place(e, target, 6, 3, 'bridge');
+  place(e, west, 6, 3);
+  e.calculateMovementRange();
+  e.selectTerrainSurface('bridge:5:3');
+  const aim = e.getTerrainViewState().forecast.arrivalAims[0];
+  assert.equal(aim.surfaceId, target.surfaceId);
+  assert.ok(e.selectArrivalOrder(aim.id, 'bridge:5:3', e.turnSerial));
+  assert.ok(e.setTerrainLevel(0));
+  assert.equal(e.verticalTerrain.arrivalAim, null);
+  assert.equal(e.movementSpent, 0);
+  assert.equal(e.turnsElapsed, 0);
+});
+
+test('a ray through the vacated tile stops at a real occupant and keeps the predicted damage after a move', () => {
+  const { e, caster, west, destination, ally } = aimSetup();
+  Object.assign(caster.simple.tacticsProfile, { shape: 'line', range: 5, blocksOnUnits: true });
+  const option = () => e.getTerrainViewState().forecast.arrivalAims.find(a => a.target.name === west.name);
+  const aim = option();
+  assert.ok(aim);
+  place(e, ally, 3, 2);
+  assert.equal(option(), undefined);
+  place(e, ally, 4, 1);
+  assert.equal(e.selectArrivalOrder(aim.id, destination, e.turnSerial), true);
+  assert.equal(e.handleSurfaceClick(destination).handled, true);
+  for (let frame = 0; frame < 20; frame++) e.update();
+  assert.deepEqual(e.getTerrainViewState().forecast.targets, aim.targets);
+  assert.equal(e.cancelSelectedAction(), true);
+  assert.equal(e.movementSpent, 1);
+  assert.equal(e.turnsElapsed, 0);
+  assert.equal(caster.specialCharge, 100);
+});
+
+test('every OC tactics mission supports planning, moving and confirming separately', async t => {
+  const { OC_CAMPAIGN_MISSIONS } = await vite.ssrLoadModule('/src/game/ocCampaign.js');
+  const { campaignApproach, advanceCampaignApproach } = await vite.ssrLoadModule('/src/game/tacticsForecast.js');
+  const missions = OC_CAMPAIGN_MISSIONS.filter(m => m.mode === 'Tactics');
+  assert.equal(missions.length, 4);
+  for (const stage of missions) {
+    const foes = [{ id: 'east', name: 'Echo', hp: 250, atk: 30, spd: 1, def: 0, universe: stage.universe }];
+    const heroes = [HEROES_DB.find(h => h.id === 'arca_mirelle')];
+    const e = new EngineTactics(960, 540, heroes, { monsters: foes, bosses: [], customRoster: foes },
+      { add: noop }, noop, noop, { ...stage, customBattle: { singleRoster: true } });
+    engines.push(e);
+    assert.ok(!e.verticalTerrain);
+    e.timers.clear();
+    e.obstacles = []; e.tiles = []; e.escortUnit = null; e.protectedArtifact = null; e.objective = 'rout';
+    const caster = e.heroes[0], target = e.enemies[0];
+    place(e, caster, 0, 1); place(e, target, 2, 1);
+    caster.simple = { name: 'Prism', type: 'bullet', dmg: 1,
+      tacticsProfile: { effect: 'damage', delivery: 'ranged', shape: 'single', range: 1, targetSide: 'enemy' } };
+    e.turnQueue = [{ unit: caster, type: 'hero' }, { unit: target, type: 'enemy' }];
+    e.startTurn();
+    const plan = campaignApproach(e, '1,1');
+    assert.equal(plan.selected.id, '1,1');
+    const aim = plan.arrivalAims.find(a => a.slot === 'simple' && a.x === 2 && a.y === 1);
+    assert.ok(aim);
+    assert.equal(advanceCampaignApproach(e, e.turnSerial - 1, '1,1', aim.id, assert.fail), null);
+    assert.equal(advanceCampaignApproach(e, e.turnSerial, '2,1', aim.id, assert.fail), null);
+    const before = target.currentHp;
+    const next = advanceCampaignApproach(e, e.turnSerial, '1,1', aim.id, (x, y) => e.handleCellClick(x, y));
+    assert.equal(next?.target, target);
+    assert.equal(target.currentHp, before);
+    assert.equal(e.movementSpent, 1);
+    assert.equal(e.selectedAction, 'simple');
+    e.handleCellClick(2, 1);
+    assert.ok(target.currentHp < before);
+    t.diagnostic('Mission ' + stage.id + ': preflight, move and explicit confirmation OK');
+  }
+});

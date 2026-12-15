@@ -92,7 +92,9 @@ def exercise(browser, options, goal, width, height, lang, circuit, *, finish=Fal
         else:
             expect(button).to_have_attribute('data-goal-id', track_id)
             expect(panel).to_contain_text(f'{len(cleared)} / {len(cleared)+1}')
-        for _ in range(7):
+        counter = panel.locator('.trace-priority-nav span')
+        goal_count = int(counter.inner_text().split('/')[-1]) if counter.count() else 1
+        for _ in range(goal_count):
             if button.get_attribute('data-trace-goal') == goal:
                 break
             panel.locator('.trace-priority-nav button').last.click()
@@ -131,6 +133,7 @@ def exercise(browser, options, goal, width, height, lang, circuit, *, finish=Fal
             selected = page.locator('[data-variant=infestation]')
             expect(selected).to_have_attribute('aria-pressed', 'true')
             expect(selected).to_have_attribute('data-won', 'false')
+            expect(selected).to_contain_text('Survive the swarms for 60 seconds.')
         elif goal == 'custom':
             selected = page.locator('.custom-mode-options [aria-pressed=true]')
             expect(selected).to_contain_text('TACT')

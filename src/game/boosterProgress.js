@@ -28,12 +28,14 @@ export function boosterProgress(candidates, isOwned) {
 
 export function orderBoosterGroups(groups, progressById, view) {
   if (view === 'all') return groups;
-  const stats = pack => view === 'outfits' ? progressById.get(pack.id)?.outfits : progressById.get(pack.id);
+  const outfits = view === 'outfits' || view === 'last-outfit';
+  const stats = pack => outfits ? progressById.get(pack.id)?.outfits : progressById.get(pack.id);
   return groups.map(group => ({
     ...group,
     banners: group.banners.filter(pack => {
       const row = stats(pack);
       if (!row?.total) return false;
+      if (view === 'last-card' || view === 'last-outfit') return row.remaining === 1;
       if (view === 'complete') return !row.remaining;
       if (view === 'finished') return !row.remaining && !row.outfits?.remaining;
       if (view === 'recruit') {

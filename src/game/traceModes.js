@@ -3,6 +3,12 @@ import { EXTINCTION_VARIANTS, extinctionVariantWins } from './immersiveHubState.
 import { progressRatio } from './traceProgress.js';
 import { raceObjectiveProgress } from './kart/visibleRaceTracks.js';
 
+export const traceVariantNames = {
+  extraction: ['Extraction', 'Extraction'], last_signal: ['Dernier signal', 'Last signal'],
+  infestation: ['Infestation', 'Infestation'], hunt: ['Chasse', 'Hunt'],
+  RPG: ['RPG', 'RPG'], Tactics: ['Tactique', 'Tactics'], Smash: ['Mêlée', 'Melee'], Fighter: ['Combat', 'Fighter']
+};
+
 const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
 
 // Keep rates, campaign coverage and distinct completed challenges separate.
@@ -37,6 +43,36 @@ export function traceModes({ activityProgress, raceCareer }, summary, city, trac
   };
 }
 
+// Two entries that both display 99.9% may have different priorities.
+const byProgress = ({ progress: a }, { progress: b }) =>
+  b.done * a.total - a.done * b.total || (a.total - a.done) - (b.total - b.done);
+
+export function traceCityObjectives(city) {
+  const targets = [];
+  const add = (kind, progress, id, label, districtId, metric = kind) => {
+    if (id && districtId && progress?.total && progress.done < progress.total) {
+      targets.push({ kind, progress, id, label, districtId, destination: 'city', metric });
+    }
+  };
+  const { nextVista: vista, nextRelay: relay, nextTrial: trial, nextReport: report, lantern, letter } = city;
+  if (vista) add('vista', city.vistas, vista.vistaId, vista.label + ' · ' + vista.title, vista.districtId);
+  if (relay) add('relay', city.relays, relay.relayId, relay.label, relay.districtId);
+  if (trial) add('trial', city.trials, 'relay-A', trial.label, trial.id);
+  if (report) {
+    const useSteps = report.status !== 'available' && report.index * city.dossiers.total >= city.dossiers.done * report.total;
+    add('report', useSteps ? progressRatio(report.index, report.total) : city.dossiers,
+      report.missionId, report.giver + ' · ' + report.storyTitle, report.districtId, useSteps ? 'report' : 'reports');
+  }
+  if (letter?.stop) add('letter', progressRatio(letter.index, letter.total), letter.stop.id,
+    { fr: 'Mirelle · La lettre sans signature', en: 'Mirelle · The unsigned letter' }, letter.stop.districtId);
+  if (lantern) {
+    const useSteps = lantern.progress.done * city.lanterns.total >= city.lanterns.done * lantern.progress.total;
+    add('lantern', useSteps ? lantern.progress : city.lanterns, lantern.id,
+      lantern.name + ' · ' + lantern.label, lantern.districtId, useSteps ? 'lantern' : 'lanterns');
+  }
+  return targets.sort(byProgress);
+}
+
 // Keep only the next actionable step in each collection. A duel win rate
 // fluctuates, and an unavailable campaign stage cannot unlock a later one.
 export function traceObjectives(data, summary, city, tracks, rows, outfits) {
@@ -54,12 +90,7 @@ export function traceObjectives(data, summary, city, tracks, rows, outfits) {
   if (circuit) offer('kart', rows.kart, 'kart', circuit.id, circuit.name);
   offer('fps', rows.fps, 'fps', rows.fps.remaining[0]);
   if (rows.custom.known) offer('custom', rows.custom, 'custom', rows.custom.remaining[0]);
-  const vista = city.nextVista;
-  if (vista) offer('vista', city.vistas, 'city', vista.vistaId, vista.label + ' · ' + vista.title, vista.districtId);
-  const relay = city.nextRelay;
-  if (relay) offer('relay', city.relays, 'city', relay.relayId, relay.label, relay.districtId);
+  targets.push(...traceCityObjectives(city));
   if (outfits) offer('outfits', outfits.progress, 'outfits', outfits.id, outfits.label);
-  // Two entries that both display 99.9% may have different priorities.
-  return targets.sort(({ progress: a }, { progress: b }) =>
-    b.done * a.total - a.done * b.total || (a.total - a.done) - (b.total - b.done));
+  return targets.sort(byProgress);
 }

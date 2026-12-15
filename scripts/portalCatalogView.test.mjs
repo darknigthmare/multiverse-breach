@@ -75,7 +75,7 @@ test('filters clamp stale pages and report empty selections coherently', () => {
 
 test('opening the dossier is separate from selecting or purchasing a booster', async () => {
   const source = await readFile(new URL('../src/components/PortalScreen.jsx', import.meta.url), 'utf8');
-  assert.match(source, /onClick=\{\(\) => setDossierBannerId\(banner\.id\)\}/u);
+  assert.match(source, /data-preview-booster=\{banner\.id\}\s*onClick=\{\(\) => \{[^;]*;\s*setMissingOnly\(packView === 'last-card'\);\s*setDossierBannerId\(banner\.id\);\s*\}\}/u);
   assert.match(source, /onClick=\{\(\) => setDossierBannerId\(activeBannerData\.id\)\}/u);
   assert.match(source, /onSelect=\{bannerId => \{\s*handleSelectBanner\(bannerId\);\s*closeDossier\(\);/u);
   assert.match(source, /onClick=\{handleOpenBooster\}/u);
@@ -100,7 +100,7 @@ test('dossier uses the shared modal lifecycle and has no economic writes', async
   assert.match(source, /useModalDialog\(\{ overlayRef, dialogRef, initialFocusRef: closeRef, onClose \}\)/u);
   assert.match(source, /ref=\{overlayRef\}/u);
   assert.match(source, /ref=\{dialogRef\}/u);
-  assert.match(source, /disabled=\{!available\}/u);
+  assert.match(source, /disabled=\{!eligible \|\| !available\}/u);
   assert.doesNotMatch(source, /setBreachShards|applyBoosterTransaction|createBoosterRewards/u);
 });
 

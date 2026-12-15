@@ -69,13 +69,15 @@ function GlassPuzzle({ record, fr, onOperate }) {
   </section>;
 }
 
-function Roster({ roster, book, fr, onTrack, onVisit }) {
-  const [filter, setFilter] = useState('');
+function Roster({ roster, book, fr, onTrack, onVisit, initialResidentId }) {
+  const [filter, setFilter] = useState(null);
+  const pinned = filter === null && initialResidentId && roster.find(hero => hero.id === initialResidentId);
   const [page, setPage] = useState(0);
   const [litOnly, setLitOnly] = useState(false);
-  const needle = normalise(filter.trim());
+  const needle = normalise((filter || '').trim());
   const matching = roster.filter(hero => Boolean(book.byId.get(hero.id)?.record.installed) === litOnly
-    && (!needle || normalise(`${hero.name} ${hero.universe} ${hero.id}`).includes(needle)));
+    && (pinned ? hero.id === pinned.id
+      : !needle || normalise(`${hero.name} ${hero.universe} ${hero.id}`).includes(needle)));
   const pages = Math.max(1, Math.ceil(matching.length / 4));
   const current = Math.min(page, pages - 1);
   return <div className="mosaic-lantern-roster">
@@ -85,7 +87,7 @@ function Roster({ roster, book, fr, onTrack, onVisit }) {
         : (fr ? 'Lanternes installées' : 'Installed lanterns') + ' · ' + book.installed.length}
     </button>}
     <label>{fr ? 'Habitant ou univers' : 'Resident or universe'}
-      <input type="search" data-lantern-search value={filter} onChange={e => { setFilter(e.target.value); setPage(0); }} />
+      <input type="search" data-lantern-search value={pinned?.name || filter || ''} onChange={e => { setFilter(e.target.value); setPage(0); }} />
     </label>
     <div className="mosaic-lantern-actions">
       {matching.slice(current * 4, current * 4 + 4).map(hero => {
@@ -108,13 +110,13 @@ function Roster({ roster, book, fr, onTrack, onVisit }) {
   </div>;
 }
 
-export default function MosaicLanternJournal({ book, roster, lang, district, districts, atBench, onTrack, onRoute,
+export default function MosaicLanternJournal({ book, roster, initialResidentId, lang, district, districts, atBench, onTrack, onRoute,
   onGuide, onPause, onOperate, onVisit, completed, plaque }) {
   const fr = lang === 'fr';
   const { active: quest } = book;
   const panel = useRef(null);
   const title = useRef(null);
-  const [expanded, setExpanded] = useState(Boolean(quest || completed));
+  const [expanded, setExpanded] = useState(Boolean(quest || completed || initialResidentId));
   const stage = quest?.stage;
   const contact = quest?.hero;
   const local = quest?.destination === district.id;
@@ -140,7 +142,7 @@ export default function MosaicLanternJournal({ book, roster, lang, district, dis
       {!quest && <>
         <p role="status">{completed ? (fr ? 'La lumière brille désormais ici et dans le quartier d’origine de cet habitant.' : 'The light now shines here and in the resident’s home district.')
           : (fr ? 'Retrouve un habitant chez lui. Cherche trois éclats de verre, puis compose une lanterne à ses couleurs.' : 'Meet a resident at home. Gather three glass shards and build a lantern in their colours.')}</p>
-        {expanded && <Roster roster={roster} book={book} fr={fr} onTrack={onTrack} onVisit={onVisit} />}
+        {expanded && <Roster roster={roster} book={book} initialResidentId={initialResidentId} fr={fr} onTrack={onTrack} onVisit={onVisit} />}
       </>}
       {quest && <>
         <p className="mosaic-lantern-motif" style={{ borderColor: quest.color }}>{motif || quest.home.place?.mood || quest.home.universe}</p>

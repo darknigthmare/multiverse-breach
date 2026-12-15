@@ -142,3 +142,27 @@
     font-size: calc(10px * var(--game-hud-scale, 1));
   }
 }
+.extinction-panel-active .extinction-hud-dock button[data-hunt-mark] {
+  display: grid;
+  gap: 1px;
+  align-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.extinction-panel-active .extinction-hud-dock button[data-mark-cue]:disabled {
+  opacity: 1;
+  color: #c3d4e7;
+  background: #0c1e33;
+  border-color: #526986;
+}
+.extinction-panel-active .extinction-hud-dock button[data-mark-cue] small {
+  color: #ffe594;
+  font-size: .92em;
+}
+.extinction-panel-active .extinction-hud-dock button[data-mark-cue="ready"]:enabled {
+  background: #104438;
+  color: #e2fff2;
+  border-color: #8cfcc1;
+}
+.extinction-panel-active .extinction-hud-dock button:is([data-mark-cue="ready"], [data-mark-cue="marked"]) small {
+  color: #8cfcc1;
+}

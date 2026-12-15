@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { getExtinctionDirectiveMarkers, getExtinctionMargin } from '../game/extinctionFieldDirectives.js';
+import { getExtinctionRetreat } from '../game/extinctionHazards.js';
 import { extinctionGuidanceChoice, extinctionPadName, getExtinctionPassagePlans } from '../game/extinctionGuidance.js';
 
 function routeCaption(plan, choice, fr) {
@@ -7,6 +8,7 @@ function routeCaption(plan, choice, fr) {
   const route = plan?.route;
   if (!route) return fr ? 'Aucun point à rejoindre pour le moment.' : 'No destination right now.';
   if (route.passage && plan.after) return route.direction + ' · ' + plan.after.name;
+  if (route.aligned) return fr ? 'Noyau aligné · T / Marquer' : 'Core aligned · T / Mark';
   if (route.reached) return route.name + (fr ? ' · À portée' : ' · Within reach');
   return route.name + ' · ' + Math.ceil(plan.metres) + ' m';
 }
@@ -19,6 +21,8 @@ function MapLeg({ route, x, y, onward = false }) {
       <polyline strokeLinejoin="round" strokeDasharray=".6 .25"
         points={[[x, -y], ...route.points.map(p => [p.wx, -p.wy])].map(pair => pair.join(',')).join(' ')} />
       <circle cx={end.wx} cy={-end.wy} r={route.passage ? 1.65 : 1} />
+      {route.core && <line data-hunt-sight x1={end.wx} y1={-end.wy}
+        x2={route.core.wx} y2={-route.core.wy} stroke="#abf3ff" strokeDasharray=".2 .35" />}
     </g>
   );
 }
@@ -55,6 +59,7 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
   const active = state?.phase === 'running';
   const angle = active ? state.angle * 180 / Math.PI : 0;
   const margin = active && getExtinctionMargin(state);
+  const retreat = active && getExtinctionRetreat(state, margin);
   const markers = active ? getExtinctionDirectiveMarkers(state) : [];
   const [selection, setSelection] = useState(() => ({
     choice: extinctionGuidanceChoice(state), via: state?.guideGateId ? 'gate-' + state.guideGateId : 'direct'
@@ -86,6 +91,9 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
           fill={box.kind === 'barrier' ? '#ffbf69' : '#94a6bf'} />)}
         {arena.boostPads.map(box => <rect key={box.id} x={box.x} y={-box.y - box.h} width={box.w} height={box.h}
           fill={state?.clearedPads?.includes(box.id) ? '#55ff97' : '#44ebff'} />)}
+        {retreat && <polyline data-retreat-route stroke="#99faff" strokeWidth=".32" fill="none"
+          strokeLinejoin="round" points={[[state.px, -state.py], ...retreat.points.map(p => [p.wx, -p.wy])]
+            .map(pair => pair.join(',')).join(' ')} />}
         {route && <MapLeg route={route} x={state.px} y={state.py} />}
         {plan?.after && <MapLeg route={plan.after} x={route.passage.to.wx} y={route.passage.to.wy} onward />}
         {arena.gates.map(gate => <g key={gate.id} transform={`translate(${gate.wx}, ${-gate.wy})`}>
@@ -104,6 +112,7 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
           : `Gate A starts on your ${side}. Press E or tap GATE inside the violet ring to cross.`}</span>
         {active && <span>{fr ? 'Retour après 4 s de jeu. La flèche blanche indique ta position et ton regard.'
           : 'Return after 4 s of play. The white arrow shows your position and heading.'}</span>}
+        {retreat && <span>{fr ? 'Repli · ligne cyan vers un abri' : 'Retreat · cyan line to shelter'} · {Math.ceil(retreat.metres)} m</span>}
         {markers.length > 0 && <span>{fr ? 'Jaune · objectif en cours. Vert · objectif sécurisé.' : 'Yellow · active objective. Green · secured objective.'}</span>}
       </div>
       {active && onGuide && <section className="extinction-guidance" aria-label={fr ? 'Guidage au sol' : 'Ground guidance'}>
@@ -121,9 +130,15 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
         </div>
         {plans.length > 1 && <PassagePlans plans={plans} fr={fr} active={via}
           choose={id => { if (onGuide(id)) setSelection({ choice, via: id }); }} />}
+        {(route?.core || plan?.after?.core) && <p>{fr
+          ? 'Le cercle indique où le noyau devient visible à portée de marquage. Les points bleus montrent la ligne de vue. Le tracé suit le Champion en mouvement.'
+          : 'The circle marks a clear view within marking range. Blue dots show the sight line. The trail follows the moving Champion.'}</p>}
         <p>{route?.passage
           ? (fr ? 'Rejoins le cercle violet puis utilise E ou PASSAGE. Le guidage reprend à la sortie. Les dangers peuvent évoluer.'
             : 'Reach the violet ring and use E or GATE. Guidance resumes at the exit. Hazards can change.')
+          : route?.core
+          ? (fr ? 'Suis la flèche du radar pour te tourner vers le noyau. Quand le cercle devient vert, marque-le avec T ou MARQUER.'
+            : 'Follow the radar arrow to face the core. When the ring turns green, press T or MARK.')
           : route?.circuit
           ? (fr ? 'Suis les chevrons jusqu’à la dalle puis avance vers le nord. Après chaque saut réussi, le tracé passe à la dalle suivante.'
             : 'Follow the chevrons to the pad, then head north. Clearing a rail selects the next pad.')

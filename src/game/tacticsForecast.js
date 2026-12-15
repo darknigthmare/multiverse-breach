@@ -2,23 +2,89 @@ import { faceGridUnitToward, getGridFacingBonus, getGridFacingVector } from './t
 import { getTerrainUnitFootprint } from './tacticsTerrain.js';
 import { getCombatHealingAmount } from './combatHealing.js';
 import { getTacticsGuardFront, getTacticsGuardOptions } from './tacticsGuard.js';
+import { canUseTacticsAttack } from './tacticsAttackCommitment.js';
+
+const address = unit => unit.surfaceId ?? (unit.gridX + ',' + unit.gridY);
 
 function arrivalDelta(engine, surface) {
   const actor = engine.activeUnit;
-  if (actor.surfaceId === surface.id) return 0;
+  if (address(actor) === surface.id) return 0;
   if (surface.type === 'hazard' && !engine.hazardsDisabled) {
     return -Math.min(6, Math.max(0, actor.currentHp - (actor.isBoss ? 1 : 0)));
   }
   return surface.type === 'heal' && engine.activeUnitType === 'hero' ? getCombatHealingAmount(actor, 8) : 0;
 }
 
-export function arrivalGuardOptions(runtime, surface) {
+function canPlanArrival(runtime, surface) {
   const e = runtime.engine, actor = e.activeUnit;
-  if (!surface || !e.canCommandActiveUnit() || e.actionPhase !== 'move' || actor.surfaceId === surface.id
+  if (!surface || !e.canCommandActiveUnit() || e.actionPhase !== 'move' || address(actor) === surface.id
     || e.isTacticsControlled(actor) || e.sourceTacticsWave16.proxy || e.sourceTacticsWave16.action
     || (e.activeUnitType === 'hero' ? e.autoBattle : e.opponentControl !== 'p2')
-    || actor.currentHp + arrivalDelta(e, surface) <= 0) return [];
+    || actor.currentHp + arrivalDelta(e, surface) <= 0) return false;
+  return true;
+}
+
+export function arrivalGuardOptions(runtime, surface) {
+  if (!canPlanArrival(runtime, surface)) return [];
+  const e = runtime.engine;
   return (getTacticsGuardOptions(e, surface) || []).filter(choice => runtime.isVisible(choice.surfaceId));
+}
+
+// Only offer direct aims at visible occupants. Indirect area attacks on an
+// empty surface and scripted abilities keep their normal manual controls.
+export function arrivalAimOptions(runtime, surface) {
+  const e = runtime.engine;
+  if (!canPlanArrival(runtime, surface) || e.sourceScene) return [];
+  const valid = e.getValidAttackTargetTypes();
+  const direct = runtime.entries().filter(({ type, unit }) => valid.includes(type)
+    && (type !== 'obstacle' || unit.type === 'objective') && runtime.isVisible(unit.surfaceId));
+  return directAims(e, surface, direct.map(entry => entry.unit));
+}
+
+function directAims(e, surface, direct) {
+  const actor = e.activeUnit;
+  const projected = { ...actor, _tacticsSourceUnit: actor, gridX: surface.x,
+    gridY: surface.y, gridZ: surface.z, surfaceId: e.verticalTerrain ? surface.id : undefined };
+  const options = [];
+  for (const slot of ['simple', 'secondary', 'special']) {
+    if (!actor[slot] || e.sourceTacticsWave16.owns(actor, slot) || !canUseTacticsAttack(e, actor, slot)) continue;
+    const profile = e.getAttackProfile(actor, slot);
+    if (profile.effect && profile.effect !== 'damage') continue;
+    for (const unit of direct) {
+      if (!e.canAttackCell(projected, unit, profile)) continue;
+      const entries = e.getAttackTargets(projected, unit, slot);
+      if (!entries.some(entry => entry.unit === unit)) continue;
+      const targets = entries.map(({ unit: target }) => ({
+        name: target.name || target.label || target.type, surfaceId: address(target),
+        hp: target.currentHp ?? target.hp, effect: 'damage',
+        ...e.getDamagePreview(actor, target, slot, target, projected)
+      }));
+      const surfaceId = address(unit);
+      options.push({ id: 'aim:' + slot + ':' + surfaceId, slot, surfaceId, targets,
+        x: unit.gridX, y: unit.gridY,
+        name: e.getActionDefinition(actor, slot)?.name,
+        target: targets.find(entry => entry.surfaceId === surfaceId) });
+    }
+  }
+  return options;
+}
+
+// Flat campaign maps keep their immediate board clicks. An optional planning
+// menu exposes the same direct aims without converting the map to a 3D board.
+export function campaignApproach(e, id) {
+  if (!e || e.verticalTerrain || e.sourceScene || e.activeUnitType !== 'hero'
+    || e.actionPhase !== 'move' || !e.canCommandActiveUnit() || e.autoBattle) return null;
+  const moves = e.movementRange.filter(move => move.cost > 0).map(move => {
+    const type = e.getTileAt(move.x, move.y)?.type;
+    const surface = { ...move, id: move.x + ',' + move.y, type };
+    return { ...surface, tileDelta: arrivalDelta(e, surface) };
+  });
+  const selected = moves.find(move => move.id === id) || moves[0];
+  if (!selected) return null;
+  const targets = [...e.enemies.filter(unit => unit.currentHp > 0),
+    ...e.obstacles.filter(unit => unit.type === 'objective' && unit.hp > 0)];
+  const arrivalAims = canPlanArrival({ engine: e }, selected) ? directAims(e, selected, targets) : [];
+  return { moves, selected, arrivalAims };
 }
 
 // Estimates use a projected position only for geometry. Buffs, barriers and
@@ -60,6 +126,8 @@ export function getTacticsForecast(runtime, selected, move, attack) {
     if (!move) return null;
     const options = arrivalGuardOptions(runtime, selected);
     const choice = options.find(option => option.surfaceId === runtime.arrivalGuardId);
+    const arrivalAims = arrivalAimOptions(runtime, selected);
+    const arrivalAim = arrivalAims.find(option => runtime.matchesArrivalAim(option));
     const risk = exposure(runtime, selected, choice?.guard, true);
     const arrivalGuards = options.map(({ surfaceId, guard }) => {
       const defender = { gridX: selected.x, gridY: selected.y, facingVector: guard.direction };
@@ -68,6 +136,7 @@ export function getTacticsForecast(runtime, selected, move, attack) {
     });
     return {
       ...risk, arrivalGuards, arrivalGuard: arrivalGuards.find(option => option.id === choice?.surfaceId),
+      arrivalAims, arrivalAim, affected: arrivalAim?.targets.map(target => target.surfaceId),
       remainingMovement: choice ? 0 : Math.max(0, e.movementBudget - e.movementSpent - move.cost),
       haltedBy: move.haltedBy, lostMovement: move.lostMovement
     };
@@ -96,4 +165,22 @@ export function getTacticsForecast(runtime, selected, move, attack) {
     : targets.map(entry => entry.surfaceId);
   return { kind: 'action', effect: profile.effect, range: profile.range, shape: profile.shape,
     name: e.getActionDefinition(actor, slot)?.name || profile.name, targets, affected };
+}
+
+// Run the same move as a board click (including the GameCanvas pickup hook).
+// The caller confirms the follow-up separately and may always change targets.
+export function advanceCampaignApproach(e, turn, destination, aimId, onMove) {
+  const plan = campaignApproach(e, destination);
+  if (!plan || turn !== e.turnSerial || plan.selected.id !== destination) return null;
+  const aim = plan.arrivalAims.find(entry => entry.id === aimId);
+  if (aimId && !aim) return null;
+  const caster = e.activeUnit;
+  const target = aim && e.getUnitAtCell(aim.x, aim.y)?.unit;
+  const result = onMove(plan.selected.x, plan.selected.y);
+  if (result?.type !== 'move' || !target || turn !== e.turnSerial || caster !== e.activeUnit
+    || !e.canCommandActiveUnit() || e.actionPhase !== 'action'
+    || !e.canAttackCell(caster, target, aim.slot)
+    || !e.getAttackTargets(caster, target, aim.slot).some(hit => hit.unit === target)
+    || !e.selectAction(aim.slot)) return null;
+  return { aim, target, life: e.actorLifetimes.get(target) };
 }

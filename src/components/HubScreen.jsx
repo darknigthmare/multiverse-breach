@@ -18,10 +18,10 @@ import { getMosaicMissionWalkApproach } from '../game/mosaicMissionWalks.js';
 import MosaicCharacterMissions from './MosaicCharacterMissions.jsx';
 import MosaicLanternJournal from './MosaicLanternJournal.jsx';
 import { chooseLanternRoute, getLanternBook, getLanternZones, isLanternBench, operateLantern,
-  pauseLantern, trackLantern, visitLanternStop } from '../game/mosaicLanterns.js';
+  nextCityLantern, pauseLantern, trackLantern, visitLanternStop } from '../game/mosaicLanterns.js';
 import { drawLanternCompanion, drawLanternMap, drawLanternTrail, getLanternDisplays } from '../game/mosaicLanternArt.js';
 import MosaicCityJourneys from './MosaicCityJourneys.jsx';
-import { getMosaicStoryDestinations, getMosaicJourneyLeg, getMosaicAtlasLeg, getMosaicJourneyPage, drawMosaicJourney,
+import { getMosaicStoryDestinations, getDistrictStories, canOpenCityEntry, getMosaicJourneyLeg, getMosaicAtlasLeg, getMosaicJourneyPage, drawMosaicJourney,
   startMirelleJourney, advanceMirelleJourney, getMirelleJourney, getMirelleJourneyZones } from '../game/mosaicCityJourneys.js';
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
@@ -42,10 +42,10 @@ import { getExtinctionGuidance, drawExtinctionRouteRadar, selectExtinctionGuidan
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
 import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, jumpExtinction } from '../game/extinctionArena.js';
 import { EXTINCTION_CONTACT_PERIOD, getExtinctionRole, getExtinctionRoleReadout, getExtinctionMissionMeter, describeExtinctionRole, getExtinctionContactCue, extinctionContactPressure, absorbExtinctionContact, tickExtinctionRole, activateExtinctionRole, drawExtinctionContactRing } from '../game/extinctionRoles.js';
-import { ExtinctionRoleButton, ExtinctionMissionMeter, ExtinctionContactReadout } from './ExtinctionRoleHud.jsx';
+import { ExtinctionRoleButton, ExtinctionMissionMeter, ExtinctionContactReadout, ExtinctionMarkButton } from './ExtinctionRoleHud.jsx';
 import ExtinctionArenaPlan from './ExtinctionArenaPlan.jsx';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
-import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
+import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, getExtinctionHuntLock, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
 import { getMosaicResidentCatalog, getMosaicResidentView, MOSAIC_RESIDENT_GROUP_SIZE } from '../game/mosaicResidents.js';
 import { beginMosaicResidentDialogue, getMosaicResidentDialogue, getMosaicReconnaissanceLedger } from '../game/mosaicResidentDialogue.js';
@@ -53,7 +53,7 @@ import { getUniverseHubPlace } from '../game/mosaicUniversePlaces.js';
 import { getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
 import CharacterWardrobe from './CharacterWardrobe.jsx';
 import { applyActorAppearance } from '../game/wardrobe.js';
-import React, { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HEROES_DB as BASE_HEROES_DB, EQUIP_ITEMS_DB, EVENT_ITEMS_DB, SYNERGIES_DB } from '../game/heroes';
 import { getTranslation } from '../game/translation';
 import { drawPixelSprite, getGeneratedSpriteBounds, getOpenAiBackdropSrc } from '../game/renderer';
@@ -1834,6 +1834,7 @@ function MosaicCityHub({
   const [missionConversation, setMissionConversation] = useState(null);
   const [terminalSection, setTerminalSection] = useState('journal');
   const [journalMissionId, setJournalMissionId] = useState(null);
+  const [journalLanternId, setJournalLanternId] = useState(null);
   const cityTerminalButtonRef = useRef(null);
   const expeditionJournalRef = useRef(null);
   const journalRef = useRef(null);
@@ -1867,8 +1868,13 @@ function MosaicCityHub({
     const frame = requestAnimationFrame(() => {
       // A tab change or close can cancel the request before the effect cleanup.
       if (!journalFocusRequestedRef.current && !guideFocusRequestedRef.current && !transmissionFocusRequestedRef.current) return;
+      const selector = journalFocusRequestedRef.current === 'letter' ? '[data-letter-visit]'
+        : journalFocusRequestedRef.current === 'resident' ? '[data-lantern-resident]'
+        : journalFocusRequestedRef.current === 'lantern' ? '.mosaic-lantern-body h4' : '.mosaic-contract-reader h4';
       const target = guideFocusRequestedRef.current ? guideDetailsRef.current : transmissionFocusRequestedRef.current ? journalRef.current
-        : expeditionJournalRef.current?.querySelector('.mosaic-contract-reader h4') || expeditionJournalRef.current;
+        : expeditionJournalRef.current?.querySelector(selector) || expeditionJournalRef.current;
+      const fold = target?.closest?.('details');
+      if (fold) fold.open = true;
       target?.scrollIntoView({ block: 'nearest' });
       target?.focus({ preventScroll: true });
       journalFocusRequestedRef.current = false;
@@ -1886,6 +1892,7 @@ function MosaicCityHub({
   useEffect(() => {
     if (!cityMenuOpen) {
       setConversationHeroId(null); setMissionConversation(null);
+      setJournalLanternId(null);
       journalFocusRequestedRef.current = false;
       transmissionFocusRequestedRef.current = false;
       guideFocusRequestedRef.current = false;
@@ -2274,6 +2281,8 @@ function MosaicCityHub({
   const lanternBook = useMemo(() => getLanternBook(characterMissions, ownedHeroes, districts, lang),
     [characterMissions, ownedHeroes, districts, lang]);
   const lantern = lanternBook.active;
+  const lanternLead = useMemo(() => nextCityLantern(lanternBook, ownedHeroes, districts, characterMissions),
+    [lanternBook, ownedHeroes, districts, characterMissions]);
   stateRef.current.activeLantern = lantern;
   const nextStop = lantern?.destination || mirelleJourney?.stop?.districtId;
   const onward = useMemo(() => nextStop && getMosaicJourneyLeg(districts, currentDistrict, nextStop),
@@ -2508,6 +2517,15 @@ function MosaicCityHub({
     setReconnaissanceTarget(null);
   }, [reconnaissanceTarget, currentDistrict, sessionPaused, runtimeError, cityMenuOpen, zones, characterMissionCatalog, district, lang]);
 
+  const openArrivalEntry = useEffectEvent(entry => {
+    if (!canOpenCityEntry(entry, { district, missions: characterMissionCatalog,
+      progress: characterMissionsRef.current, lantern: lanternLead, lang })) return;
+    openJournal(entry.kind === 'report' ? entry.id : null);
+    if (entry.kind === 'lantern' && !lantern) {
+      setJournalLanternId(entry.id);
+      journalFocusRequestedRef.current = 'resident';
+    } else if (entry.kind !== 'report') journalFocusRequestedRef.current = entry.kind;
+  });
   // Wait for the selected gallery page and the new room's NPCs to be mounted.
   // Each subsequent leg must come from a real portal interaction in range.
   useEffect(() => {
@@ -2515,9 +2533,13 @@ function MosaicCityHub({
     setJourneyRequest(null);
     if (sessionPaused || cityMenuOpen || runtimeError || document.hidden
       || currentDistrict !== journeyRequest.from || Object.values(stateRef.current.keys).some(Boolean)) return;
+    if (journeyRequest.journalEntry && journeyRequest.to === currentDistrict) {
+      openArrivalEntry(journeyRequest.journalEntry);
+      return;
+    }
     const leg = journeyRequest.vistaId
       ? getMosaicAtlasLeg(districts, journeyRequest, stateRef.current, characterMissionsRef.current, lang)
-      : getMosaicJourneyLeg(districts, currentDistrict, journeyRequest.to);
+      : getMosaicJourneyLeg(districts, currentDistrict, journeyRequest.to, journeyRequest.journalEntry);
     if (!leg) {
       setHubLog(lang === 'fr' ? 'Aucun passage ouvert vers ce quartier.' : 'There is no open route to this district.');
       return;
@@ -2533,7 +2555,7 @@ function MosaicCityHub({
       : `To ${districts[journeyRequest.to].label} · next portal: ${label}.`);
   }, [journeyRequest, sessionPaused, cityMenuOpen, runtimeError, currentDistrict, districts, lang]);
 
-  const switchDistrict = useCallback((portal, journeyTo, vistaId) => {
+  const switchDistrict = useCallback((portal, journeyTo, vistaId, journalEntry) => {
     if (sessionPausedRef.current) return;
     const target = districts[portal.target] || districts.atrium;
     const spawn = clampMosaicPosition(portal.spawn || target.spawn, target);
@@ -2563,7 +2585,9 @@ function MosaicCityHub({
     setNearZoneId(null);
     setCurrentDistrict(target.id);
     setCurrentZone(target.id);
-    if (journeyTo && (journeyTo !== target.id || vistaId)) setJourneyRequest({ from: target.id, to: journeyTo, vistaId });
+    if (journeyTo && (journeyTo !== target.id || vistaId || journalEntry)) {
+      setJourneyRequest({ from: target.id, to: journeyTo, vistaId, journalEntry });
+    }
     setHubLog(journeyTo === target.id
       ? (lang === 'fr'
         ? `Arrivée · ${target.label}. Ouvre le carnet pour choisir la suite.`
@@ -2604,7 +2628,7 @@ function MosaicCityHub({
     state.pendingInteraction = null;
     recordGuide('interact');
     if (interaction.type === 'portal') {
-      switchDistrict(interaction.target, preferred?.journeyTo, preferred?.vistaId);
+      switchDistrict(interaction.target, preferred?.journeyTo, preferred?.vistaId, preferred?.journalEntry);
       return;
     }
     const trail = state.activeLantern;
@@ -3088,7 +3112,7 @@ function MosaicCityHub({
         ctx.arc(miniX + portal.x * sx, miniY + portal.y * sy, 3, 0, Math.PI * 2);
         ctx.fill();
       });
-      drawMosaicJourney(ctx, state, miniX, miniY, sx, sy);
+      drawMosaicJourney(ctx, state, miniX, miniY, sx, sy, bearing?.trail);
       drawRelayMap(ctx, state, cityLayout, miniX, miniY, sx, sy, miniW, lang);
       drawLanternMap(ctx, lantern, district, state, miniX, miniY, sx, sy);
       ctx.fillStyle = '#ffea00';
@@ -3210,7 +3234,7 @@ function MosaicCityHub({
     setCityMenuOpen(false);
     setHubLog(lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.');
   };
-  const travelToDistrict = useCallback((id, vistaId) => {
+  const travelToDistrict = useCallback((id, vistaId, journalEntry) => {
     if (sessionPausedRef.current || id === currentDistrict || !Object.hasOwn(districts, id)) return;
     const target = districts[id];
     if (target.universe) {
@@ -3221,7 +3245,7 @@ function MosaicCityHub({
     }
     clearCityDestination();
     setResidentTarget(null);
-    setJourneyRequest({ from: currentDistrict, to: id, vistaId });
+    setJourneyRequest({ from: currentDistrict, to: id, vistaId, journalEntry });
     setCityMenuOpen(false);
   }, [clearCityDestination, currentDistrict, districts, unlockedUniverses]);
   // The Journal requests one walk after the saved position has been restored.
@@ -3232,13 +3256,28 @@ function MosaicCityHub({
     if (!request || currentDistrictRef.current !== currentDistrict || sessionPaused) return;
     pendingWalk.current = null;
     const target = districts[request.districtId];
-    if (!target || !['vista', 'relay'].includes(request.kind)) return;
-    const live = getCityAtlas(target, characterMissionsRef.current, lang);
-    if (request.kind === 'vista' && !live.views.some(view => view.id === request.id && !view.seen)) return;
-    if (request.kind === 'relay' && (!['relay-A', 'relay-B'].includes(request.id) || live.relay[request.id.slice(-1)])) return;
-    if (currentDistrict !== target.id) travelToDistrict(target.id, request.id);
-    else setJourneyRequest({ from: currentDistrict, to: currentDistrict, vistaId: request.id });
-  }, [districts, currentDistrict, lang, sessionPaused, travelToDistrict]);
+    if (!target) return;
+    const progress = characterMissionsRef.current;
+    const pin = ['vista', 'relay', 'trial'].includes(request.kind);
+    if (pin) {
+      const live = getCityAtlas(target, progress, lang);
+      if (request.kind === 'vista' && !live.views.some(view => view.id === request.id && !view.seen)) return;
+      if (request.kind === 'relay' && (!['relay-A', 'relay-B'].includes(request.id) || live.relay[request.id.slice(-1)])) return;
+      if (request.kind === 'trial' && (request.id !== 'relay-A' || !live.relay.opened || live.relay.bestMs)) return;
+    } else {
+      const missions = getDistrictStories(target, { residents: ownedHeroes, unlockedHeroIds: unlockedHeroes,
+        items: EQUIP_ITEMS_DB, disabled: disabledGearIds, lang });
+      if (!canOpenCityEntry(request, { district: target, missions, progress, lantern: lanternLead, lang })) return;
+    }
+    // A chosen route needs the same clear view as a resumed adventure.
+    // The welcome is still unread and remains available from the terminal.
+    setGuideAutoDeferred(true);
+    setWelcomeOpen(false);
+    const vistaId = pin ? request.id : undefined;
+    const journalEntry = pin ? undefined : request;
+    if (currentDistrict !== target.id) travelToDistrict(target.id, vistaId, journalEntry);
+    else setJourneyRequest({ from: currentDistrict, to: currentDistrict, vistaId, journalEntry });
+  }, [districts, currentDistrict, lang, sessionPaused, travelToDistrict, ownedHeroes, unlockedHeroes, disabledGearIds, lanternLead]);
   const startLetter = first => {
     if (sessionPausedRef.current || currentDistrict !== 'atrium' || !residentGuide) return;
     const next = startMirelleJourney(characterMissionsRef.current, first);
@@ -3281,6 +3320,7 @@ function MosaicCityHub({
     if (sessionPausedRef.current || !ownedHeroes.includes(hero)) return;
     const next = trackLantern(characterMissionsRef.current, hero, districts[getUniverseHubId(hero.universe)]);
     if (next === characterMissionsRef.current) return;
+    setJournalLanternId(null);
     setWelcomeOpen(false);
     setGuideAutoDeferred(true);
     setLastLantern(null);
@@ -3483,6 +3523,7 @@ function MosaicCityHub({
           journal: <div ref={expeditionJournalRef} className="mosaic-expedition-entry" tabIndex={-1}
             role="region" aria-label={lang === 'fr' ? 'Carnet d’expédition' : 'Expedition journal'}>
             {cityMenuOpen && terminalSection === 'journal' && <MosaicLanternJournal book={lanternBook} roster={residentCatalog}
+              initialResidentId={journalLanternId}
               lang={lang} district={district} districts={districts} atBench={Boolean(benchId && benchId === lantern?.targetId)}
               onTrack={selectLantern} onRoute={chooseLantern} onGuide={guideLantern} onPause={setLanternAside}
               onOperate={workLantern} onVisit={visitLanternDisplay} completed={lastLantern}
@@ -3843,6 +3884,13 @@ function ExtinctionRoyale({
         : `HOLD ${remaining}S · automatic extraction follows`;
     }
     if (runMode === 'hunt') {
+      const lock = getExtinctionHuntLock(state);
+      if (lock) {
+        if (lock.boss.shieldActive && state.enemies.some(enemy => enemy.hp > 0 && enemy.kind === 'Drone Protecteur')) {
+          return lang === 'fr' ? 'BOUCLIER · neutralise les drones' : 'SHIELD · clear the drones';
+        }
+        if (lock.cue !== 'marked') return lang === 'fr' ? 'CHAMPION · marque le noyau à 12 m ou moins' : 'CHAMPION · mark the core within 12 m';
+      }
       return state.enemies?.some(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0)
         ? (lang === 'fr' ? 'CHAMPION EXPOSE · détruis le noyau local' : 'CHAMPION EXPOSED · destroy the local core')
         : (lang === 'fr' ? `PISTE ${Math.min(2, state.wave || 1)}/2 · élimine les gardiens` : `TRAIL ${Math.min(2, state.wave || 1)}/2 · clear the guards`);
@@ -4004,6 +4052,7 @@ function ExtinctionRoyale({
       parryFeedbackUntil: 0,
       parries: 0,
       contactCue: null,
+      huntCue: null,
       scan: 0,
       turret: 0,
       statusText: null,
@@ -4416,7 +4465,10 @@ function ExtinctionRoyale({
         const cue = getExtinctionContactCue(state);
         const cueChanged = cue !== (state.contactCue || null);
         if (cueChanged) state.contactCue = cue;
-        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged
+        const huntCue = getExtinctionHuntLock(state)?.cue || null;
+        const huntChanged = huntCue !== (state.huntCue || null);
+        if (huntChanged) state.huntCue = huntCue;
+        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged
           || state.roleReadyAt === state.t || state.t % EXTINCTION_CONTACT_PERIOD === 0) {
           setRunSnapshot(buildRunSnapshot(state));
         }
@@ -4665,8 +4717,12 @@ function ExtinctionRoyale({
   const markHuntTarget = () => {
     if (sessionPausedRef.current || intelRef.current) return;
     const state = stateRef.current, outcome = markExtinctionHuntTarget(state, { lang });
-    if (outcome.feedback) state.statusText = outcome.feedback;
-    if (outcome.activated) sound.playSfx('confirm');
+    // The live cue changes as the player turns. Don't pin an old direction
+    // or an expired mark in the persistent notification line.
+    if (outcome.activated) {
+      state.statusText = null;
+      sound.playSfx('confirm');
+    }
     setRunSnapshot(buildRunSnapshot(state));
   };
 
@@ -5145,7 +5201,8 @@ function ExtinctionRoyale({
                   <span className="extinction-action-label-full" aria-hidden="true">B · {runSnapshot.fieldWeapon.name}</span>
                   <span className="extinction-action-label-compact" aria-hidden="true">B · {lang === 'fr' ? 'ARME' : 'WEAPON'}</span>
                 </button>}
-                {runSnapshot.directive?.mode === 'hunt' && <button className="btn-retro extinction-primary-action" data-hunt-mark onClick={markHuntTarget} disabled={!runSnapshot.directive.canMark || sessionPaused || intelOpen}>{lang === 'fr' ? 'T · MARQUER' : 'T · MARK'}</button>}
+                {runSnapshot.directive?.mode === 'hunt' && <ExtinctionMarkButton directive={runSnapshot.directive}
+                  lang={lang} onActivate={markHuntTarget} paused={sessionPaused || intelOpen} />}
                 <ExtinctionRoleButton category={selectedHero?.category} role={runSnapshot.role} lang={lang}
                   onActivate={activateRoleSkill} paused={sessionPaused || intelOpen} />
                 {runSnapshot.passage ? <button type="button" className="btn-retro extinction-primary-action" data-fps-passage={runSnapshot.passage.to.id}

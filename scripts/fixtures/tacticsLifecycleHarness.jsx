@@ -4,6 +4,7 @@ import React, { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import GameCanvas from '../../src/components/GameCanvas.jsx';
 import { EngineTactics } from '../../src/game/engineTactics.js';
+import { getOcCampaignMission } from '../../src/game/ocCampaign.js';
 import '../../src/index.css';
 import './combatHarness.css';
 
@@ -19,6 +20,14 @@ const enemy = { name: 'QA target', id: 'qa-target', hp: 500, atk: 5, def: 0, spd
 const stage = { id: 'qa-tactics-lifecycle', name: 'Tactics synthetic fixture', universe: 'Nexus de Convergence', mode: 'Tactics',
   disableItems: true, disableHazards: true,
   customBattle: { singleRoster: true, opponentControl: 'p2', enemyData: { customRoster: [enemy, { ...enemy, id: 'qa-two', name: 'QA other target' }], monsters: [enemy], bosses: [], worldBoss: null } } };
+if (new URLSearchParams(location.search).has('arrival')) {
+  stage.tacticsBattlefieldId = 'nexus_skybridge';
+  stage.name = 'A.R.C.A. · Nexus';
+}
+const campaign = getOcCampaignMission(new URLSearchParams(location.search).get('campaign'));
+if (campaign?.mode === 'Tactics') {
+  Object.assign(stage, { ...campaign, disableItems: true, disableHazards: true });
+}
 
 // Battle-state setup only. Actual decisions are made through production buttons.
 audit.prepare = kind => {

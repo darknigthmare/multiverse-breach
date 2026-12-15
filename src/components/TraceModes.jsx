@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import PriorityGoal from './TracePriority.jsx';
 import { RACE_TRACKS } from '../game/engineRace.js';
 import { visibleRaceTracks } from '../game/kart/visibleRaceTracks.js';
-import { traceModes, traceObjectives } from '../game/traceModes.js';
+import { traceModes, traceObjectives, traceVariantNames } from '../game/traceModes.js';
 import { journalOutfits } from '../game/traceOutfits.js';
 import { progressLabel, traceCityProgress } from '../game/traceProgress.js';
 import { GAME_DESTINATIONS } from '../game/gameDestinations.js';
@@ -17,12 +18,6 @@ const activities = {
   city: ['Panoramas découverts', 'Landmarks found'],
   custom: ['Formats terminés', 'Formats completed']
 };
-const variants = {
-  extraction: ['Extraction', 'Extraction'], last_signal: ['Dernier signal', 'Last signal'],
-  infestation: ['Infestation', 'Infestation'], hunt: ['Chasse', 'Hunt'],
-  RPG: ['RPG', 'RPG'], Tactics: ['Tactique', 'Tactics'], Smash: ['Mêlée', 'Melee'], Fighter: ['Combat', 'Fighter']
-};
-
 function nextGoal(row, id, lang) {
   const fr = lang === 'fr';
   if (id === 'fighter') {
@@ -30,52 +25,11 @@ function nextGoal(row, id, lang) {
     return (fr ? 'Meilleur combo · ' : 'Best combo · ') + row.bestCombo;
   }
   if (id === 'custom' && !row.known) return fr ? 'Historique indisponible' : 'History unavailable';
-  if (row.remaining?.length) return (fr ? 'À valider · ' : 'Up next · ') + variants[row.remaining[0]][fr ? 0 : 1];
+  if (row.remaining?.length) return (fr ? 'À valider · ' : 'Up next · ') + traceVariantNames[row.remaining[0]][fr ? 0 : 1];
   if (!row.total) return fr ? 'Indisponible' : 'Unavailable';
   if (row.done === row.total) return fr ? 'Objectifs remplis' : 'Goals achieved';
   const left = row.total - row.done;
   return fr ? left + ' à terminer' : left + ' remaining';
-}
-
-const goalNames = {
-  story: ['Campagne', 'Campaign'], endings: ['Fins', 'Endings'], kart: ['Kart', 'Kart'],
-  custom: ['Libre', 'Custom'], fps: ['Extinction', 'Extinction'],
-  vista: ['Panoramas', 'Landmarks'], relay: ['Relais', 'Relays'], outfits: ['Tenues', 'Outfits']
-};
-
-function PriorityGoal({ targets, lang, onNavigate }) {
-  const [index, setIndex] = useState(0);
-  if (!targets.length) return null;
-  const fr = lang === 'fr';
-  const active = index % targets.length;
-  const { kind, id, label, progress, destination, districtId } = targets[active];
-  const title = kind === 'endings' ? (fr ? 'Registre primordial' : 'Primordial Ledger')
-    : kind === 'relay' ? label + ' · ' + (fr ? 'Relais ' : 'Relay ') + id.slice(-1)
-    : variants[id]?.[fr ? 0 : 1] || label?.[lang] || label?.fr || label;
-  const action = destination === 'city' ? (fr ? 'Suivre la piste' : 'Follow route')
-    : destination === 'outfits' ? (fr ? 'Voir le dossier' : 'View pack')
-    : destination === 'story' ? (fr ? 'Voir la campagne' : 'Open campaign')
-    : (fr ? 'Préparer' : 'Set up');
-  const step = delta => setIndex((active + delta + targets.length) % targets.length);
-  return <section className="trace-priority" aria-label={fr ? 'Objectifs à terminer' : 'Goals to finish'}>
-    <div className="trace-priority-nav">
-      <strong>{fr ? 'À terminer' : 'To finish'}</strong>
-      {targets.length > 1 && <div>
-        <button type="button" aria-label={fr ? 'Objectif précédent' : 'Previous goal'} onClick={() => step(-1)}>‹</button>
-        <span>{active + 1} / {targets.length}</span>
-        <button type="button" aria-label={fr ? 'Objectif suivant' : 'Next goal'} onClick={() => step(1)}>›</button>
-      </div>}
-    </div>
-    <div className="trace-priority-line" role="status" aria-atomic="true">
-      <span>{goalNames[kind][fr ? 0 : 1]} · {progress.done} / {progress.total} <b>{progressLabel(progress, lang)}</b></span>
-      <strong>{title}</strong>
-      <i aria-hidden="true"><i style={{ width: progress.percent + '%' }} /></i>
-    </div>
-    <button type="button" data-trace-goal={kind} data-goal-id={id}
-      onClick={() => onNavigate(destination, { objective: { kind, id, districtId } })}>
-      {action} <Chevron />
-    </button>
-  </section>;
 }
 
 export default function TraceModes({ data, lang, summary, onNavigate }) {

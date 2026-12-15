@@ -6,6 +6,8 @@ import { journalRecruitmentRoutes, matchJournalWorlds, recruitName } from '../ga
 import { buildAnchorWorkshop } from '../game/anchorWorkshop.js';
 import { OC_CAMPAIGN_MISSIONS, OC_ORIGIN_LOCKS, OC_CAMPAIGN_ENDINGS } from '../game/ocCampaign.js';
 import { Chevron } from './NexusPanels.jsx';
+import PriorityGoal from './TracePriority.jsx';
+import { traceCityObjectives } from '../game/traceModes.js';
 import './TraceJournal.css';
 
 const TraceModes = React.lazy(() => import('./TraceModes.jsx'));
@@ -19,36 +21,44 @@ function Meter({ label, value, lang }) {
 
 function CityPage({ data, lang, onNavigate }) {
   const fr = lang === 'fr';
-  const { active, districts, vistas, dossiers, relays, shortcuts } = useMemo(() => traceCityProgress(data, lang), [data, lang]);
-  return <div className="trace-overview trace-city">
-    <div className="trace-story">
-      <img alt="" src="/visuals/nexus/mode-city.webp" />
-      <div className="trace-story-rank">
-        <strong>{progressLabel(vistas, lang)}</strong>
-        <span>{fr ? 'Atlas de la Cité' : 'City atlas'} · {vistas.done} / {vistas.total}</span>
+  const city = useMemo(() => traceCityProgress(data, lang), [data, lang]);
+  const { active, districts, vistas, dossiers, relays, shortcuts, trials, lanterns, letter } = city;
+  return <>
+    <PriorityGoal targets={traceCityObjectives(city)} lang={lang} onNavigate={onNavigate} />
+    <div className="trace-overview trace-city">
+      <div className="trace-story">
+        <img alt="" src="/visuals/nexus/mode-city.webp" />
+        <div className="trace-story-rank">
+          <strong>{progressLabel(vistas, lang)}</strong>
+          <span>{fr ? 'Atlas de la Cité' : 'City atlas'} · {vistas.done} / {vistas.total}</span>
+        </div>
+        <div className="trace-story-next">
+          <span>{fr ? 'Cité-Mosaïque' : 'Mosaic City'}</span>
+          <h3>{active?.storyTitle || (fr ? 'Sur les traces des habitants' : 'In the residents’ footsteps')}</h3>
+          {active && <p>{active.giver} · {active.universe}</p>}
+          <button type="button" onClick={() => onNavigate('city')}>{fr ? 'Rejoindre la Cité' : 'Enter the city'} <Chevron /></button>
+        </div>
       </div>
-      <div className="trace-story-next">
-        <span>{fr ? 'Cité-Mosaïque' : 'Mosaic City'}</span>
-        <h3>{active?.storyTitle || (fr ? 'Sur les traces des habitants' : 'In the residents’ footsteps')}</h3>
-        {active && <p>{active.giver} · {active.universe}</p>}
-        <button type="button" onClick={() => onNavigate('city')}>{fr ? 'Rejoindre la Cité' : 'Enter the city'} <Chevron /></button>
-      </div>
+      <section className="trace-stats">
+        <h3>Exploration</h3>
+        <Meter label={fr ? 'Panoramas découverts' : 'Landmarks found'} value={vistas} lang={lang} />
+        <Meter label={fr ? 'Quartiers explorés à 100 %' : 'Fully explored districts'} value={districts} lang={lang} />
+        <Meter label={fr ? 'Relais activés' : 'Relays activated'} value={relays} lang={lang} />
+        <Meter label={fr ? 'Raccourcis ouverts' : 'Shortcuts opened'} value={shortcuts} lang={lang} />
+        <Meter label={fr ? 'Chronos validés' : 'Trials cleared'} value={trials} lang={lang} />
+        <h3>{fr ? 'Habitants' : 'Residents'}</h3>
+        <Meter label={fr ? 'Dossiers transmis' : 'Reports delivered'} value={dossiers} lang={lang} />
+        {lanterns.total > 0 && <Meter label={fr ? 'Lanternes posées' : 'Lanterns installed'} value={lanterns} lang={lang} />}
+        {letter && <Meter label={fr ? 'Lettre de Mirelle' : 'Mirelle’s letter'}
+          value={progressRatio(letter.index, letter.total)} lang={lang} />}
+        {active ? <>
+          <Meter label={fr ? 'Étapes du dossier en cours' : 'Current report steps'} value={progressRatio(active.index, active.total)} lang={lang} />
+          <p>{active.text}</p>
+        </> : <p>{fr ? 'Ouvre les dossiers dans le terminal de la Cité. Transmets chaque conclusion à l’ancre du quartier.'
+          : 'Open the reports at the city terminal. Deliver each conclusion to its district anchor.'}</p>}
+      </section>
     </div>
-    <section className="trace-stats">
-      <h3>Exploration</h3>
-      <Meter label={fr ? 'Panoramas découverts' : 'Landmarks found'} value={vistas} lang={lang} />
-      <Meter label={fr ? 'Quartiers explorés à 100 %' : 'Fully explored districts'} value={districts} lang={lang} />
-      <Meter label={fr ? 'Relais activés' : 'Relays activated'} value={relays} lang={lang} />
-      <Meter label={fr ? 'Raccourcis ouverts' : 'Shortcuts opened'} value={shortcuts} lang={lang} />
-      <h3>{fr ? 'Habitants' : 'Residents'}</h3>
-      <Meter label={fr ? 'Dossiers transmis' : 'Reports delivered'} value={dossiers} lang={lang} />
-      {active ? <>
-        <Meter label={fr ? 'Étapes du dossier en cours' : 'Current report steps'} value={progressRatio(active.index, active.total)} lang={lang} />
-        <p>{active.text}</p>
-      </> : <p>{fr ? 'Ouvre les dossiers dans le terminal de la Cité. Transmets chaque conclusion à l’ancre du quartier.'
-        : 'Open the reports at the city terminal. Deliver each conclusion to its district anchor.'}</p>}
-    </section>
-  </div>;
+  </>;
 }
 
 export default function TraceJournal({ data, lang, onNavigate }) {

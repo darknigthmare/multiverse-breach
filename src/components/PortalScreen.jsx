@@ -25,6 +25,7 @@ import { getPersonalPortalRotation, ROTATION_REROLL_GOLD_COST } from '../game/po
 import PortalBoosterDossier from './PortalBoosterDossier';
 import { BoosterGauge, BoosterProgress, BoosterRarities, OutfitProgress } from './BoosterProgress.jsx';
 import { boosterProgress, indexBoosterOutfits, orderBoosterGroups, recruitmentOffers, regulatedPackCards } from '../game/boosterProgress.js';
+import { openingChance, openingChanceLabel } from '../game/boosterCardOdds.js';
 import { getOcBoosterContentUpdate } from '../game/ocBoosterContentUpdates';
 import { resolvePortalBoosterEditorialWave } from '../game/portalBoosterEditorialWaves';
 import { getUniverseUnlockables, getUnlockableById } from '../game/universeUnlockables';
@@ -787,6 +788,8 @@ export default function PortalScreen({
   const packSearchRef = useRef(null);
   const packGroupRefs = useRef({});
   const [dossierBannerId, setDossierBannerId] = useState(null);
+  const [trackedCard, setTrackedCard] = useState(null);
+  const trackingRef = useRef(null);
   const [outfitTarget, setOutfitTarget] = useState(null);
   const [rotationConfirmation, setRotationConfirmation] = useState(null);
   const [rotationPending, setRotationPending] = useState(false);
@@ -1126,6 +1129,7 @@ export default function PortalScreen({
     clearOpeningTimers();
     openingGuardRef.current = false;
     setActiveBanner(DEFAULT_OC_BOOSTER_ID);
+    setTrackedCard(null);
     setOpeningPhase('sealed');
     setBoosterRewards([]);
     setWardrobeBonus(null);
@@ -1149,11 +1153,11 @@ export default function PortalScreen({
   const activeBoosterPrice = getBoosterPrice(activeBannerData);
   const cardSets = useMemo(() => new Map(cardSetCatalog.definitions.map(set => [set.universe, set])), [cardSetCatalog]);
   const activeCardSet = cardSets.get(activeBannerData.universe);
-  const freeCredits = banner => {
+  const freeCredits = useCallback(banner => {
     const set = cardSets.get(banner.universe);
     return banner.id === 'multi' || !set ? 0
       : Math.max(0, Number(portalCollection.freeBoosterCredits?.[set.id]) || 0);
-  };
+  }, [cardSets, portalCollection.freeBoosterCredits]);
   const activeFreeBoosterCredits = freeCredits(activeBannerData);
   const boosterVisual = activeBoosterArt
     || activeBackdrop
@@ -1264,6 +1268,38 @@ export default function PortalScreen({
   const activeRewardCandidates = useMemo(() => getPool(activeBannerData), [activeBannerData, getPool]);
   const activeProgress = useMemo(() => boosterProgress(activeRewardCandidates, isCandidateOwned),
     [activeRewardCandidates, isCandidateOwned]);
+  const compareCard = useCallback(reward => {
+    const key = getCardRewardKey(reward);
+    const rows = [];
+    for (const banner of catalogPortalBanners) {
+      if (banner.id !== 'multi' && banner.universe !== reward.universe) continue;
+      const candidates = getPool(banner);
+      // An authored pack and the Multiverse can expose different draw IDs
+      // for the same album entry. Match the album first, then use local IDs.
+      const card = candidates.find(candidate => getCardRewardKey(candidate) === key);
+      if (!card || isCandidateOwned(card)) continue;
+      const progress = boosterProgress(candidates, isCandidateOwned);
+      const chance = openingChance({ candidates, banner, owned: progress.owned, pityReady }, item => item.id === card.id);
+      const cost = freeCredits(banner) ? 0 : getBoosterPrice(banner);
+      rows.push({ banner, card, chance, cost, available: availableBannerIds.has(banner.id), remaining: progress.remaining,
+        art: getPortalBoosterPackArt(banner.id) || getPortalBoosterArt(banner.universe) });
+    }
+    return rows.sort((a, b) => Number(b.available) - Number(a.available)
+      || b.chance - a.chance || a.cost - b.cost);
+  }, [catalogPortalBanners, getPool, isCandidateOwned, pityReady, freeCredits, availableBannerIds]);
+  const tracked = useMemo(() => {
+    if (trackedCard?.bannerId !== activeBannerData.id) return null;
+    const card = activeRewardCandidates.find(item => item.id === trackedCard.id);
+    if (!card) return null;
+    if (openingPhase === 'complete') return { card, hit: boosterRewards.some(item => item.id === card.id) };
+    if (openingPhase !== 'sealed' || activeProgress.owned.has(card.id)) return null;
+    return { card, chance: openingChance({
+      candidates: activeRewardCandidates, banner: activeBannerData, owned: activeProgress.owned, pityReady
+    }, item => item.id === card.id) };
+  }, [trackedCard, activeBannerData, activeRewardCandidates, activeProgress, pityReady, openingPhase, boosterRewards]);
+  useEffect(() => {
+    if (trackedCard) trackingRef.current?.focus();
+  }, [trackedCard]);
   const activeWardrobePool = useMemo(() => getWardrobeBoosterPool({
     banner: activeBannerData, ...wardrobeScope
   }), [activeBannerData, wardrobeScope]);
@@ -1575,6 +1611,7 @@ export default function PortalScreen({
   const handleSelectBanner = (bannerId) => {
     if (openingLocked || !availableBannerIds.has(bannerId) || bannerId === activeBannerData.id) return;
     resetBooster();
+    setTrackedCard(null);
     setActiveBanner(bannerId);
     sound.playSfx('click');
   };
@@ -1928,6 +1965,8 @@ export default function PortalScreen({
             }}>
               <option value="all">{lang === 'fr' ? 'Toutes les offres' : 'All offers'}</option>
               <option value="closest">{lang === 'fr' ? 'À terminer · plus avancées en tête' : 'Incomplete · closest first'}</option>
+              <option value="last-card">{lang === 'fr' ? 'Une carte restante' : 'One card left'}</option>
+              <option value="last-outfit">{lang === 'fr' ? 'Une tenue restante' : 'One outfit left'}</option>
               <option value="recruit">{lang === 'fr' ? 'Personnages à recruter' : 'Characters to recruit'}</option>
               <option value="outfits">{lang === 'fr' ? 'Tenues manquantes · plus avancées en tête' : 'Missing outfits · closest first'}</option>
               <option value="complete">{lang === 'fr' ? 'Cartes complètes' : 'Card set complete'}</option>
@@ -2027,7 +2066,8 @@ export default function PortalScreen({
                 type="button"
                 data-preview-booster={banner.id}
                 onClick={() => {
-                  setOutfitTarget(packView === 'outfits' ? { id: null } : null);
+                  setOutfitTarget(packView === 'outfits' || packView === 'last-outfit' ? { id: null } : null);
+                  setMissingOnly(packView === 'last-card');
                   setDossierBannerId(banner.id);
                 }}
                 disabled={openingLocked}
@@ -2090,6 +2130,21 @@ export default function PortalScreen({
             {activeBannerData.mode} / {activeBannerData.universe}
           </div>
           <h2>{activeBannerData.label[lang]}</h2>
+          {tracked && <div className="booster-track" ref={trackingRef} tabIndex={-1} role="status"
+            data-tracked-card={tracked.card.id} data-hit={tracked.hit}>
+            <div>
+              <small>{tracked.hit === true ? (lang === 'fr' ? 'Carte obtenue' : 'Card obtained')
+                : tracked.hit === false ? (lang === 'fr' ? 'Carte absente du tirage' : 'Not in this opening')
+                  : (lang === 'fr' ? 'Carte suivie' : 'Tracked card')}</small>
+              <strong>{getLocalizedText(tracked.card.name, lang)}</strong>
+              {tracked.hit === undefined && <span>{openingChanceLabel(tracked.chance, lang)}
+                {lang === 'fr' ? ' sur cette ouverture' : ' in this opening'}</span>}
+            </div>
+            <button type="button" className="btn-retro" onClick={() => {
+              setTrackedCard(null);
+              catalogTrigger.current?.focus();
+            }}>{lang === 'fr' ? 'Arrêter le suivi' : 'Stop tracking'}</button>
+          </div>}
           {(openingPhase === 'sealed' || openingPhase === 'complete') && (
             <BoosterProgress progress={activeProgress} lang={lang}
               receipt={openingPhase === 'complete' ? receipt : null}
@@ -2369,6 +2424,15 @@ export default function PortalScreen({
           hasFreeCredit={freeCredits(dossierBanner) > 0}
           targetOffers={targetOffers}
           onPreviewOffer={setDossierBannerId}
+          compareCard={compareCard}
+          onTrackCard={(bannerId, id) => {
+            if (openingLocked || !availableBannerIds.has(bannerId)) return;
+            if (bannerId === activeBannerData.id) resetBooster();
+            else handleSelectBanner(bannerId);
+            setTrackedCard({ bannerId, id });
+            closeDossier();
+            setCatalogOpen(false);
+          }}
           lang={lang}
           available={availableBannerIds.has(dossierBanner.id) && !openingLocked}
           selected={activeBannerData.id === dossierBanner.id}

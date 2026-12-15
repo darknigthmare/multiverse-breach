@@ -20,7 +20,8 @@ import { getBespinVaderTacticsAbility } from './starWarsBespinVader.js';
 import { resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
 
 import { applyTacticsSupport } from './tacticsSupport.js';
-import { getTacticsForecast, arrivalGuardOptions } from './tacticsForecast.js';
+import { getTacticsForecast, arrivalGuardOptions, arrivalAimOptions } from './tacticsForecast.js';
+import { captureTacticsAttackCommitment } from './tacticsAttackCommitment.js';
 import { drawTacticsGuard, getTacticsGuardOptions, getTacticsGuardStops, applyTacticsGuardStop, tryTacticsTankGuard } from './tacticsGuard.js';
 
 const rays = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
@@ -35,7 +36,7 @@ export class TacticsVerticalRuntime {
     this.terrain = engine.terrain;
     this.visibleLevel = null;
     this.selectedSurfaceId = null;
-    this.arrivalGuardId = null;
+    this.clearArrivalOrder();
     this.lastMove = null;
     this.revision = 0;
     this.threatSources = {};
@@ -179,26 +180,47 @@ export class TacticsVerticalRuntime {
   select(id) {
     const surface = this.surface(id);
     if (!surface || !this.isVisible(id)) return false;
-    if (surface.id !== this.selectedSurfaceId) this.arrivalGuardId = null;
+    if (surface.id !== this.selectedSurfaceId) this.clearArrivalOrder();
     this.selectedSurfaceId = surface.id;
     this.revision++;
     return true;
   }
-  selectArrivalGuard(id, destination, turn) {
+  clearArrivalOrder() {
+    this.arrivalGuardId = null;
+    this.arrivalAim = null;
+  }
+  matchesArrivalAim(option) {
+    const aim = this.arrivalAim;
+    return aim?.id === option.id && aim.target.surfaceId === option.surfaceId
+      && aim.commitment.canResolve() && aim.commitment.accepts(aim.target);
+  }
+  selectArrivalOrder(id, destination, turn) {
     const e = this.engine;
     if (!e.canCommandActiveUnit() || e.actionPhase !== 'move' || e.turnSerial !== turn
       || this.selectedSurfaceId !== destination || !e.movementRange.some(move => move.surfaceId === destination)) return false;
-    if (id && !arrivalGuardOptions(this, this.surface(destination)).some(option => option.surfaceId === id)) return false;
-    this.arrivalGuardId = id || null;
+    const arrival = this.surface(destination);
+    if (id?.startsWith('aim:')) {
+      const option = arrivalAimOptions(this, arrival).find(entry => entry.id === id);
+      if (!option) return false;
+      const { surfaceId, slot } = option;
+      const target = this.entries().find(entry => entry.unit.surfaceId === surfaceId)?.unit;
+      if (!target) return false;
+      this.arrivalGuardId = null;
+      this.arrivalAim = { id, slot, target, surfaceId,
+        commitment: captureTacticsAttackCommitment(e, e.activeUnit, slot, [{ unit: target }], e.activeUnitType) };
+    } else {
+      if (id && !arrivalGuardOptions(this, arrival).some(option => option.surfaceId === id)) return false;
+      this.arrivalAim = null;
+      this.arrivalGuardId = id || null;
+    }
     this.revision++;
     return true;
   }
   setLevel(level) {
     if (level !== null && !this.levels().includes(Number(level))) return false;
     this.visibleLevel = level === null ? null : Number(level);
-    if (this.arrivalGuardId && (!this.isVisible(this.arrivalGuardId) || !this.isVisible(this.selectedSurfaceId))) {
-      this.arrivalGuardId = null;
-    }
+    const planned = this.arrivalGuardId || this.arrivalAim?.surfaceId;
+    if (planned && (!this.isVisible(planned) || !this.isVisible(this.selectedSurfaceId))) this.clearArrivalOrder();
     if (!this.isVisible(this.selectedSurfaceId)) {
       const old = this.surface(this.selectedSurfaceId);
       const next = old && getSurfacesAt(this.terrain, old.x, old.y).filter(surface => this.isVisible(surface.id)).at(-1);
@@ -463,7 +485,7 @@ export class TacticsVerticalRuntime {
         if (distance < profile.minRange || distance > profile.range) continue;
         result.set(surface.id, cell(surface));
         const occupant = this.unitAt(x, y, surface.id);
-        if (occupant && profile.blocksOnUnits && !profile.pierceUnits) break;
+        if (occupant && occupant.unit !== attacker._tacticsSourceUnit && profile.blocksOnUnits && !profile.pierceUnits) break;
       }
     }
     return [...result.values()];
@@ -698,11 +720,16 @@ export class TacticsVerticalRuntime {
       const entry = this.reachable(unit, Math.max(0, e.movementBudget - e.movementSpent)).find(candidate => candidate.surfaceId === surface.id);
       if (!entry) return { handled: false, reason: 'blocked' };
       const guardId = this.arrivalGuardId;
+      const aim = this.arrivalAim;
+      if (aim && !arrivalAimOptions(this, surface).some(option => this.matchesArrivalAim(option))) {
+        this.clearArrivalOrder();
+        return { handled: false, reason: 'aim-unavailable' };
+      }
       if (guardId && !arrivalGuardOptions(this, surface).some(option => option.surfaceId === guardId)) {
         this.arrivalGuardId = null;
         return { handled: false, reason: 'guard-unavailable' };
       }
-      this.arrivalGuardId = null;
+      this.clearArrivalOrder();
       const stationary = unit.surfaceId === surface.id;
       e.actionPhase = 'moving';
       e.movementSpent += entry.cost;
@@ -722,6 +749,16 @@ export class TacticsVerticalRuntime {
         if (guardId && e.canCommandActiveUnit() && this.isVisible(guardId)
           && getTacticsGuardOptions(e, surface)?.some(c => c.surfaceId === guardId)
           && e.selectAction('defense') && e.handleSurfaceClick(guardId).handled) return;
+        // Restore only the cursor. A second, explicit input still confirms
+        // the attack, using the actual board after hazards and pickups.
+        if (aim && e.canCommandActiveUnit() && this.isVisible(aim.surfaceId)
+          && aim.target.surfaceId === aim.surfaceId && aim.commitment.canResolve() && aim.commitment.accepts(aim.target)
+          && e.canAttackCell(unit, aim.target, aim.slot)
+          && e.getAttackTargets(unit, aim.target, aim.slot).some(hit => hit.unit === aim.target)
+          && e.selectAction(aim.slot)) {
+          this.select(aim.surfaceId);
+          return;
+        }
         e.calculateAttackRange();
       };
       this.move(unit, surface.id, onComplete, entry);

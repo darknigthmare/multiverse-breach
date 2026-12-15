@@ -124,7 +124,7 @@ test('directional guard on arrival advertises the end of the turn, exposed threa
   };
   for (const lang of ['fr', 'en']) {
     const html = renderToStaticMarkup(React.createElement(Panel, {
-      terrain: { vertical: true, turnSerial: 3, selectedSurface, forecast }, onArrivalGuard() {}, lang
+      terrain: { vertical: true, turnSerial: 3, selectedSurface, forecast }, onArrivalOrder() {}, lang
     }));
     for (const label of lang === 'fr'
       ? ['Dos 1/1', 'Fin du tour', 'Annuler la garde à l’arrivée', 'Avancer et garder', '→ Est']

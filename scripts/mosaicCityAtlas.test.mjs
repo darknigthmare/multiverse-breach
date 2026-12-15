@@ -325,3 +325,50 @@ test('relay targets across all districts require physical interaction and a real
   assert.deepEqual(reloaded.cityRelays.absent, { A: true });
   t.diagnostic(walked + ' relay routes, ' + summary.opened + ' gates, ' + summary.timed + ' time trials after reload');
 });
+
+test('a manual trial gives collision-free directions in both senses without walking or validating a crossing', t => {
+  let routes = 0, bends = 0, direct = 0;
+  for (const district of districts) {
+    const progress = { cityRelays: { [district.id]: { A: true, B: true } } };
+    const layout = getMosaicCityLayout(district, progress);
+    const atlas = getCityAtlas(district, progress);
+    const obstacles = [...getMosaicSceneObstacles(district, district.zones), ...getMosaicLayoutObstacles(layout)];
+    for (const [start, finish] of [layout.sites, [...layout.sites].reverse()]) {
+      const state = { player: { x: start.x, y: start.y }, obstacles,
+        relayRun: { districtId: district.id, start: start.label, end: finish.label, passed: false, started: 10 } };
+      const read = () => getCityBearing(state, { district, atlas, layout, zones: district.zones, lang: 'fr' });
+      const clear = isMosaicSegmentClear(start, layout.gate, obstacles)
+        && isMosaicSegmentClear(layout.gate, finish, obstacles);
+      if (clear) direct++;
+      for (const target of [layout.gate, finish]) {
+        const before = { ...state.player };
+        const passed = state.relayRun.passed;
+        const bearing = read();
+        assert.equal(bearing.kind, 'race');
+        assert.ok(bearing.trail.length, district.id);
+        assert.deepEqual(bearing.turn, bearing.trail[0]);
+        assert.deepEqual(read().trail, bearing.trail);
+        assert.deepEqual(state.player, before);
+        assert.equal(state.relayRun.passed, passed);
+        assert.equal(state.destination, undefined);
+        let from = before;
+        for (const point of bearing.trail) {
+          assert.ok(isMosaicSegmentClear(from, point, obstacles), district.id);
+          from = point;
+        }
+        bends += bearing.trail.length - 1;
+        assert.deepEqual(from, { x: target.x, y: target.y });
+        state.player = { ...from };
+        state.relayRun = advanceMosaicRelay(state.relayRun, district, layout.gate, state.player, 1);
+        assert.ok(state.relayRun.passed);
+      }
+      state.relayRun = null;
+      assert.ok(!read()?.trail);
+      assert.equal(progress.cityRelays[district.id].bestMs, undefined);
+      routes++;
+    }
+  }
+  assert.equal(routes, districts.length * 2);
+  assert.ok(bends > 0);
+  t.diagnostic(direct + ' straight paths clear, ' + routes + ' guided paths clear, ' + bends + ' bends');
+});

@@ -1,5 +1,5 @@
-import { getExtinctionPassage, getExtinctionPassagePreview, getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
-import { EXTINCTION_DIRECTIVE_RANGE, getExtinctionActiveMarker, getExtinctionMargin, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
+import { extinctionExitHeading, getExtinctionApproachRoute, getExtinctionPassage, getExtinctionPassagePreview, getExtinctionWalkingRoute, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
+import { EXTINCTION_DIRECTIVE_RANGE, EXTINCTION_HUNT_MARK_RANGE, getExtinctionActiveMarker, getExtinctionHuntLock, getExtinctionMargin, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 
 const distance = (a, b) => Math.hypot(a.wx - b.wx, a.wy - b.wy);
@@ -78,6 +78,16 @@ function padLeg(state, pad, lang) {
 function destinationLeg(state, choice, lang) {
   if (choice !== 'mission' && choice !== 'aid') return padLeg(state, state.arena.boostPads.find(pad => pad.id === choice), lang);
   const start = origin(state);
+  if (choice === 'mission' && state.runMode === 'hunt') {
+    const lock = getExtinctionHuntLock(state);
+    if (!lock || lock.cue === 'marked' || lock.cue === 'overlap') return null;
+    const reached = lock.cue !== 'blocked' && lock.cue !== 'far';
+    const points = reached ? [start] : getExtinctionApproachRoute(state, lock.boss, EXTINCTION_HUNT_MARK_RANGE);
+    if (!points.length) return null;
+    return { name: lang === 'fr' ? 'Marquage' : 'Marking', id: 'hunt-core', points, reached,
+      core: { wx: lock.boss.wx, wy: lock.boss.wy }, aligned: lock.cue === 'ready',
+      color: lock.cue === 'ready' ? '#91e9bd' : '#ffe28a' };
+  }
   const target = choice === 'aid'
     ? { point: aidCache(state), name: lang === 'fr' ? 'Soins' : 'Aid' }
     : missionTarget(state, lang === 'fr');
@@ -131,7 +141,8 @@ export function getExtinctionPassagePlans(state, lang = state?.lang) {
     const route = gateLeg(state, gate, lang, margin);
     if (!route) continue;
     const exit = route.passage.to;
-    const next = { ...state, px: exit.wx, py: exit.wy, jumpHeight: 0, jumpVelocity: 0, launchPad: null, guideGateId: null };
+    const next = { ...state, px: exit.wx, py: exit.wy, angle: extinctionExitHeading(exit),
+      jumpHeight: 0, jumpVelocity: 0, launchPad: null, guideGateId: null };
     const after = destinationLeg(next, choice, lang);
     const metres = extinctionRouteLength(state, route) + extinctionRouteLength(next, after);
     plans.push({ id: route.id, route, after, metres });
@@ -177,7 +188,7 @@ export function drawExtinctionGroundTrail(ctx, state, route, width, height) {
 export function drawExtinctionRouteRadar(ctx, state, route, radar) {
   if (!route) return;
   const { x, y, radius } = radar;
-  const mark = getExtinctionRadarPoint(state, route.points[0], radius);
+  const mark = getExtinctionRadarPoint(state, route.reached && route.core ? route.core : route.points[0], radius);
   if (!mark) return;
   ctx.save();
   ctx.translate(x, y);
@@ -185,12 +196,12 @@ export function drawExtinctionRouteRadar(ctx, state, route, radar) {
   ctx.fillStyle = route.color;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  if (route.reached) {
+  if (route.reached && (!route.core || route.aligned)) {
     ctx.arc(0, 0, radius - 4, 0, Math.PI * 2);
     ctx.stroke();
   } else {
     ctx.moveTo(0, 0);
-    for (const point of route.points) {
+    for (const point of route.reached ? [route.core] : route.points) {
       const p = getExtinctionRadarPoint(state, point, radius);
       ctx.lineTo(p.x, p.y);
       if (p.clamped) break;

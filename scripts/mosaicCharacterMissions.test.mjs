@@ -10,7 +10,8 @@ import { advanceMosaicPlayer, getMosaicZoneAnchor, getMosaicSceneObstacles, reso
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, normalizeMosaicCharacterMissions,
   getMosaicCharacterMissionObjective, getMosaicCharacterMissionZones, startMosaicCharacterMission,
   advanceMosaicCharacterMission, resolveMosaicCharacterMission, getMosaicCharacterMissionWorldObjects,
-  acceptMosaicCharacterMissionRequest, getMosaicCharacterMissionPropZones, advanceMosaicCharacterMissionWalk } from '../src/game/mosaicCharacterMissions.js';
+  acceptMosaicCharacterMissionRequest, getMosaicCharacterMissionCargo, getMosaicCharacterMissionPropZones, advanceMosaicCharacterMissionWalk } from '../src/game/mosaicCharacterMissions.js';
+import { getCityContractStory } from '../src/game/mosaicContractJournal.js';
 import { getMosaicMissionWalkSpec, getMosaicMissionWalkProgress, recordMosaicMissionWalk } from '../src/game/mosaicMissionWalks.js';
 
 const districtWorlds = ['Ilyr Concordat', 'Valedor: The Shattered Crown'];
@@ -44,7 +45,14 @@ function resolved(progress, mission) {
 test('every Nexus identity, both new district residents and both DLC senders have distinct authored bilingual contracts', () => {
   assert.deepEqual(new Set(catalog.map(mission => mission.heroId)), new Set(owned));
   assert.equal(catalog.filter(mission => !mission.requiresMissionId).length, owned.length);
-  assert.equal(catalog.filter(mission => mission.requiresMissionId).length, owned.length + 8);
+  assert.equal(catalog.filter(mission => mission.requiresMissionId).length, owned.length * 2);
+  for (const heroId of owned) assert.equal(catalog.filter(mission => mission.heroId === heroId).length, 3, heroId);
+  for (const world of districtWorlds) {
+    const [first, followup, ...extra] = allCatalog.filter(mission => mission.universe === world);
+    assert.equal(extra.length, 0);
+    assert.equal(followup.heroId, first.heroId);
+    assert.equal(followup.requiresMissionId, first.id);
+  }
   assert.equal(new Set(allCatalog.map(mission => mission.id)).size, allCatalog.length);
   assert.deepEqual(new Set(allCatalog.map(mission => mission.id)), new Set(MOSAIC_CHARACTER_MISSIONS.map(mission => mission.id)));
   for (const mission of allCatalog) {
@@ -98,6 +106,15 @@ function finishedPrerequisite(mission, route) {
   progress = finishedPrerequisite(previous, route);
   progress = startMosaicCharacterMission(progress, previous).progress;
   for (const step of previous.steps) {
+    const selected = getMosaicCharacterMissionObjective(progress, previous).step;
+    for (const point of selected.walk?.points || []) {
+      const moved = advanceMosaicCharacterMissionWalk(progress, previous, {
+        districtId: previous.districtId, from: { x: point.x - 2, y: point.y }, to: point,
+        elapsedMs: 1000 / 60, distance: 2, speed: 2.35
+      });
+      assert.equal(moved.changed, true);
+      progress = moved.progress;
+    }
     progress = step.type === 'decision'
       ? resolveMosaicCharacterMission(progress, previous, step.choices.filter(item => item.valid)[route].id).progress
       : advanceMosaicCharacterMission(progress, previous, resolved(progress, previous)).progress;
@@ -184,12 +201,12 @@ for (const mission of allCatalog) {
 }
 
 test('follow-ups require the full preceding report, preserve its choice, and change both physical destinations', () => {
-  for (const mission of catalog.filter(item => item.requiresMissionId)) {
+  for (const mission of allCatalog.filter(item => item.requiresMissionId)) {
     const empty = normalizeMosaicCharacterMissions();
     assert.equal(getMosaicCharacterMissionObjective(empty, mission).status, 'locked');
     const refused = startMosaicCharacterMission(empty, mission);
     assert.equal(refused.reason, 'locked'); assert.equal(refused.progress, empty);
-    assert.equal(getMosaicCharacterMissionZones({ ...empty, activeId: mission.id }, catalog).length, 0);
+    assert.equal(getMosaicCharacterMissionZones({ ...empty, activeId: mission.id }, allCatalog).length, 0);
     const origins = [];
     for (const route of [0, 1]) {
       const completed = finishedPrerequisite(mission, route);
@@ -202,7 +219,7 @@ test('follow-ups require the full preceding report, preserve its choice, and cha
       assert.deepEqual(progress.records[mission.requiresMissionId], previous);
       assert.equal(progress.records[mission.id].originChoiceId, previous.choiceId);
       progress = advanceMosaicCharacterMission(progress, mission, resolved(progress, mission)).progress;
-      const zone = getMosaicCharacterMissionZones(progress, catalog)[0];
+      const zone = getMosaicCharacterMissionZones(progress, allCatalog)[0];
       assert.ok(zone); origins.push([zone.x, zone.y]);
       // Even a valid alternate receipt cannot silently rewrite an accepted route.
       const divergent = structuredClone(progress);
@@ -218,7 +235,7 @@ test('follow-ups require the full preceding report, preserve its choice, and cha
       const destinations = ['apply', 'hold'].map(choiceId => {
         const chosen = resolveMosaicCharacterMission(progress, mission, choiceId).progress;
         assert.equal(chosen.records[mission.id].completed, false, 'A choice alone is not a completed intervention');
-        const target = getMosaicCharacterMissionZones(chosen, catalog)[0];
+        const target = getMosaicCharacterMissionZones(chosen, allCatalog)[0];
         assert.ok(target);
         const selected = getMosaicCharacterMissionObjective(chosen, mission).step;
         // A route can share its departure with the alternative. Its complete
@@ -244,7 +261,7 @@ test('remote, forged, mismatched and unordered interactions cannot record eviden
 });
 
 function atNewRoute(choiceIndex = 0, missionId = 'city-anchor-shared-beacon-v1', originRoute = 0) {
-  const mission = catalog.find(item => item.id === missionId);
+  const mission = allCatalog.find(item => item.id === missionId);
   let progress = startMosaicCharacterMission(finishedPrerequisite(mission, originRoute), mission).progress;
   while (!getMosaicCharacterMissionObjective(progress, mission).walk) {
     const current = getMosaicCharacterMissionObjective(progress, mission).step;
@@ -254,6 +271,55 @@ function atNewRoute(choiceIndex = 0, missionId = 'city-anchor-shared-beacon-v1',
   }
   return { mission, progress, step: getMosaicCharacterMissionObjective(progress, mission).step };
 }
+
+const handovers = allCatalog.filter(mission => mission.steps.some(step => step.type === 'npc' && step.byChoice));
+test('six residents answer in person according to the chosen route', () => {
+  assert.deepEqual(new Set(handovers.map(mission => mission.heroId)),
+    new Set(['arca_loom', 'arca_marrow', 'arca_elyra', 'arca_oryn', 'ixo_9', 'brokk_embervein']));
+});
+for (const source of handovers) test(source.id + ' · the last checkpoint, delivery and reply are separate, persistent actions', () => {
+  const replies = { fr: new Set(), en: new Set() };
+  for (const origin of [0, 1]) for (const branch of [0, 1]) {
+    const { mission, progress, step } = atNewRoute(branch, source.id, origin);
+    let current = progress;
+    const holding = step.cargo?.action === 'deliver';
+    assert.equal(holding, source.universe === 'Nexus de Convergence');
+    const carried = getMosaicCharacterMissionCargo(progress);
+    assert.equal(carried?.id, step.cargo?.id);
+    const reload = value => normalizeMosaicCharacterMissions(sanitizeSaveCore(JSON.parse(JSON.stringify({
+      activityProgress: { mosaicCharacterMissions: value }
+    }))).activityProgress.mosaicCharacterMissions);
+    for (const point of step.walk.points) {
+      assert.equal(advanceMosaicCharacterMission(current, mission, resolved(current, mission)).reason, 'walk_pending');
+      const result = advanceMosaicCharacterMissionWalk(current, mission, {
+        districtId: mission.districtId, from: { x: point.x - 2, y: point.y }, to: point,
+        elapsedMs: 1000 / 60, distance: 2, speed: 2.35
+      });
+      assert.equal(result.changed, true);
+      current = reload(result.progress);
+      assert.deepEqual(getMosaicCharacterMissionCargo(current), carried, 'Walking alone must never deliver cargo');
+    }
+    current = reload(advanceMosaicCharacterMission(current, mission, resolved(current, mission)).progress);
+    assert.equal(getMosaicCharacterMissionCargo(current), null);
+    const meet = getMosaicCharacterMissionObjective(current, mission);
+    assert.equal(meet.targetId, source.heroId);
+    assert.equal(meet.status, 'active');
+    for (const lang of ['fr', 'en']) {
+      const result = advanceMosaicCharacterMission(current, mission, resolved(current, mission), lang);
+      assert.ok(result.changed);
+      assert.equal(result.feedback, meet.step.dialogue[lang]);
+      replies[lang].add(result.feedback);
+      const final = reload(result.progress);
+      const objective = getMosaicCharacterMissionObjective(final, mission, lang);
+      assert.equal(objective.status, holding ? 'completed' : 'active');
+      if (!holding) assert.equal(objective.targetId, mission.anchorId);
+      const story = getCityContractStory({ mission, progress: final, objective, lang });
+      assert.equal(story.latest.dialogue, result.feedback, 'The journal must replay the chosen reply in the current language');
+      assert.deepEqual(final.records[mission.requiresMissionId], progress.records[mission.requiresMissionId]);
+    }
+  }
+  for (const lines of Object.values(replies)) assert.equal(lines.size, 2);
+});
 
 test('all route objects keep their mission and step identity at every checkpoint, across save and after the final operation', () => {
   for (const authored of catalog.filter(mission => mission.contentFile === 'src/game/mosaicCityRoutes.js')) {

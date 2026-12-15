@@ -15,7 +15,9 @@ import { getExpandedStages } from '../src/game/expandedUniverses.js';
 import { getSceneCanvasSize, getSceneHudLayout } from '../src/game/immersiveHubState.js';
 import { getExtinctionRelayStatus } from '../src/game/extinctionRelayOperation.js';
 import { getExtinctionLootTarget, getNexusFieldObjective } from '../src/game/nexusFieldOperation.js';
-import { getExtinctionDirectiveTarget, getExtinctionFieldDirectiveStatus } from '../src/game/extinctionFieldDirectives.js';
+import { createExtinctionFieldDirective, getExtinctionDirectiveTarget, getExtinctionFieldDirectiveStatus, getExtinctionMargin } from '../src/game/extinctionFieldDirectives.js';
+import { getExtinctionArena, getExtinctionPassage } from '../src/game/extinctionArena.js';
+import { getExtinctionRoleReadout, getExtinctionMissionMeter } from '../src/game/extinctionRoles.js';
 import { getExtinctionFieldWeaponReadout } from '../src/game/extinctionFieldEquipment.js';
 import { getExtinctionAimReadout } from '../src/game/extinctionAimReadout.js';
 
@@ -447,10 +449,13 @@ test('Extinction Zone contracts keep real objectives, bounded resources, aiming,
   // The callback boundary is structural: adding a real dependency such as lang
   // must not turn this health regression into a truncated-source SyntaxError.
   const buildSnapshot = new Function('getRunObjectiveText', 'getExtinctionRelayStatus', 'getExtinctionLootTarget',
+    'getExtinctionPassage', 'getExtinctionMargin', 'getExtinctionRoleReadout', 'getExtinctionMissionMeter',
     'getNexusFieldObjective', 'getExtinctionDirectiveTarget', 'getExtinctionFieldDirectiveStatus', 'getExtinctionFieldWeaponReadout',
     'getExtinctionAimReadout', 'canvasRef', 'EXTINCTION_BEACON_TARGET', 'lang',
     `return (${hubSource.slice(callback.start, callback.end)});`)(
-    () => 'Objectif', getExtinctionRelayStatus, getExtinctionLootTarget, getNexusFieldObjective, getExtinctionDirectiveTarget,
+    () => 'Objectif', getExtinctionRelayStatus, getExtinctionLootTarget,
+    getExtinctionPassage, getExtinctionMargin, getExtinctionRoleReadout, getExtinctionMissionMeter,
+    getNexusFieldObjective, getExtinctionDirectiveTarget,
     getExtinctionFieldDirectiveStatus, getExtinctionFieldWeaponReadout, getExtinctionAimReadout,
     { current: getSceneCanvasSize(840, 430, 430) }, 3, 'fr');
   for (const [hp, expected] of [[80, 80], [-5, 0], [240, 200]]) {
@@ -459,6 +464,15 @@ test('Extinction Zone contracts keep real objectives, bounded resources, aiming,
     assert.equal(snapshot.maxHp, 200);
   }
   assert.equal(buildSnapshot({ hp: 20 }).maxHp, 100, 'preparation has a valid fallback maximum');
+  const hunt = { phase: 'running', hp: 100, px: 0, py: 0, angle: 0, t: 600, wave: 3, loot: [],
+    heroId: 'arca_mirelle', runId: 'hud', runMode: 'hunt', arena: getExtinctionArena('hunt'),
+    enemies: [{ id: 'champion', kind: 'Champion de Trame', hp: 100, maxHp: 125, wx: 4, wy: 4 }] };
+  hunt.fieldDirective = createExtinctionFieldDirective(hunt, { mode: 'hunt', enabled: true });
+  assert.equal(buildSnapshot(hunt).directive.markCue, 'right');
+  assert.equal(buildSnapshot(hunt).directive.canMark, false);
+  hunt.angle = Math.PI / 4;
+  assert.equal(buildSnapshot(hunt).directive.canMark, true);
+  assert.equal(buildSnapshot(hunt).mission.kind, 'boss');
   assert.match(hubSource, /<progress value=\{runSnapshot\.hp\} max=\{runSnapshot\.maxHp\} aria-label=/);
   assert.match(hubSource, /Math\.round\(runSnapshot\.hp\)[\s\S]{0,30}Math\.round\(runSnapshot\.maxHp\)/);
 

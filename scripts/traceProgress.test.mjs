@@ -122,7 +122,8 @@ test('only accessible districts and validated reports advance the city page', ()
     atrium: ['water', 'watch', 'awnings', 'water', 'no-such-view'],
     'universe-il yr': ['horizon'], 'universe-ilyr': ['horizon', 'residents']
   } };
-  const data = { ...profile(), heroes: [hero, ...heroes], unlockedHeroes: [hero.id], city };
+  const cityItems = ['nexus_anchor_coil', 'arca_signal_lens'].map(id => ({ id, universe }));
+  const data = { ...profile(), heroes: [hero, ...heroes], unlockedHeroes: [hero.id], city, cityItems };
   const read = () => traceCityProgress(data, 'fr');
   const initial = read();
   assert.deepEqual(initial.vistas, progressRatio(3, 15));
@@ -130,6 +131,7 @@ test('only accessible districts and validated reports advance the city page', ()
   assert.equal(initial.active.missionId, id);
   assert.ok(initial.active.text);
   assert.equal(initial.dossiers.done, 0);
+  assert.equal(traceCityProgress({ ...data, disabledGear: ['arca_signal_lens'] }, 'fr').active, null);
   record.completed = true;
   assert.equal(read().active, null);
   assert.equal(read().dossiers.done, 0);

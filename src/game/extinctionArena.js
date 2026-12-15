@@ -85,6 +85,8 @@ export function getExtinctionPassagePreview(state, entranceId, margin = null) {
   return { to, ticks: Math.max(0, (state.gateReadyAt || 0) - state.t), risk };
 }
 
+export const extinctionExitHeading = exit => Math.atan2(-exit.wx, 9.5 - exit.wy);
+
 // The lockout uses the same active ticks as the mission. Movement keys remain
 // owned by their input sources, but entry momentum cannot push past the exit.
 export function crossExtinctionPassage(state) {
@@ -92,7 +94,7 @@ export function crossExtinctionPassage(state) {
   if (!passage || passage.ticks) return false;
   state.px = passage.to.wx;
   state.py = passage.to.wy;
-  state.angle = Math.atan2(-state.px, 9.5 - state.py);
+  state.angle = extinctionExitHeading(passage.to);
   state.vx = 0; state.vy = 0; state.turnVel = 0;
   state.onPad = null; state.launchPad = null;
   state.gateReadyAt = state.t + EXTINCTION_PASSAGE_TICKS;
@@ -225,7 +227,10 @@ export function advanceExtinctionPlayer(state) {
 
 // Spawn positions and drops must stay on the playable floor even at high waves.
 export function placeExtinctionEntity(entity, arena = EXTINCTION_ARENA) {
-  const r = enemyRadius + 0.01;
+  return placeOnFloor(entity, arena, enemyRadius + 0.01);
+}
+
+function placeOnFloor(entity, arena, r) {
   let wx = clamp(entity.wx, arena.minX, arena.maxX);
   let wy = clamp(entity.wy, arena.minY, arena.maxY);
   for (const box of arena.obstacles) {
@@ -324,6 +329,28 @@ export function getExtinctionWalkingRoute(state, goal) {
   }
   route.push(goal);
   return route;
+}
+
+// A moving objective may hug a wall more closely than the player can. Use
+// player clearance for the underlying walk, then stop as soon as the view
+// opens inside the requested radius. Never lead the player into the actor.
+export function getExtinctionApproachRoute(state, target, range, { requireSight = true } = {}) {
+  const goal = placeOnFloor(target, state.arena, playerRadius + 0.01);
+  const walk = getExtinctionWalkingRoute(state, goal);
+  let start = { wx: state.px, wy: state.py };
+  for (let i = 0; i < walk.length; i++) {
+    const dx = walk[i].wx - start.wx, dy = walk[i].wy - start.wy;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / .25));
+    for (let j = 1; j <= steps; j++) {
+      const point = { wx: start.wx + dx * j / steps, wy: start.wy + dy * j / steps };
+      const gap = Math.hypot(point.wx - target.wx, point.wy - target.wy);
+      if (gap <= range && (!requireSight || (gap > 0 && hasExtinctionSight(state, target, point)))) {
+        return [...walk.slice(0, i), point];
+      }
+    }
+    start = walk[i];
+  }
+  return [];
 }
 
 export function advanceExtinctionPursuit(state, enemy, speed, orbit) {

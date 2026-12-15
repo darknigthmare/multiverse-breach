@@ -1,7 +1,10 @@
 import { getMosaicUniverseCatalog } from './mosaicCityRuntime.js';
-import { accessibleDistricts, filterCityAtlas, getCityAtlasIndex, getUniverseHubId } from './mosaicCityAtlas.js';
+import { accessibleDistricts, filterCityAtlas, getCityAtlasIndex } from './mosaicCityAtlas.js';
 import { summarizeCityRelays } from './mosaicCityRelays.js';
-import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionObjective, normalizeMosaicCharacterMissions } from './mosaicCharacterMissions.js';
+import { getMosaicCharacterMissionObjective, normalizeMosaicCharacterMissions } from './mosaicCharacterMissions.js';
+import { getDistrictStories, getMirelleJourney } from './mosaicCityJourneys.js';
+import { getMosaicResidentCatalog } from './mosaicResidents.js';
+import { getLanternBook, nextCityLantern } from './mosaicLanterns.js';
 import { filterCgCatalogByRegulation } from './cg/cgSchema.js';
 import { progressRatio } from './progressRatio.js';
 export { progressLabel, progressRatio } from './progressRatio.js';
@@ -9,28 +12,31 @@ export { progressLabel, progressRatio } from './progressRatio.js';
 const visibleHero = (hero, hidden, excluded) => hero.id === 'player_anchor'
   || (!hidden.has(hero.universe) && !excluded.has(hero.id));
 
-export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, disabledHeroes, city }, lang) {
+export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, disabledHeroes, city, cityItems, disabledGear }, lang) {
   const hidden = new Set(hiddenUniverses);
   const excluded = new Set(disabledHeroes);
   const visible = heroes.filter(hero => visibleHero(hero, hidden, excluded));
   const worlds = getMosaicUniverseCatalog(visible, unlockedHeroes);
   const progress = normalizeMosaicCharacterMissions(city);
-  const atlas = getCityAtlasIndex(accessibleDistricts(worlds, lang), progress, lang);
+  const districts = accessibleDistricts(worlds, lang);
+  const atlas = getCityAtlasIndex(districts, progress, lang);
   const closest = filterCityAtlas(atlas)[0];
   const vista = closest?.views.find(view => !view.seen);
   const relays = summarizeCityRelays(atlas.entries);
-  const owned = new Set(unlockedHeroes);
-  const givers = new Map(visible.filter(hero => owned.has(hero.id)).map(hero => [hero.id, hero]));
-  const reports = [];
-  for (const mission of MOSAIC_CHARACTER_MISSIONS) {
-    const giver = givers.get(mission.heroId);
-    if (giver?.universe !== mission.universe) continue;
-    const districtId = getUniverseHubId(mission.universe);
-    const objective = getMosaicCharacterMissionObjective(progress, {
-      ...mission, districtId, anchorId: districtId + '-core'
-    }, lang);
-    reports.push({ ...objective, giver: giver.name, universe: mission.universe });
-  }
+  const trial = atlas.entries.find(entry => entry.relay.opened && !entry.relay.bestMs);
+  const residents = getMosaicResidentCatalog(visible, unlockedHeroes);
+  const options = { residents, unlockedHeroIds: unlockedHeroes, items: cityItems, disabled: disabledGear, lang };
+  const givers = new Map(visible.map(hero => [hero.id, hero]));
+  const reports = Object.values(districts).flatMap(district => getDistrictStories(district, options))
+    .filter(mission => givers.get(mission.heroId)?.universe === mission.universe)
+    .map(mission => ({ ...getMosaicCharacterMissionObjective(progress, mission, lang),
+      giver: givers.get(mission.heroId).name, universe: mission.universe, districtId: mission.districtId }));
+  const started = reports.filter(row => row.status === 'active' || row.status === 'paused');
+  started.sort((a, b) => b.index * a.total - a.index * b.total || (a.total - a.index) - (b.total - b.index)
+    || Number(b.status === 'active') - Number(a.status === 'active'));
+  const letter = getMirelleJourney(progress, lang);
+  const lanterns = getLanternBook(progress, residents, districts, lang);
+  const lantern = nextCityLantern(lanterns, residents, districts, progress);
   return {
     vistas: progressRatio(atlas.seen, atlas.total),
     districts: progressRatio(atlas.complete, atlas.entries.length),
@@ -38,7 +44,15 @@ export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, dis
     relays: progressRatio(relays.lit, relays.total),
     shortcuts: progressRatio(relays.opened, relays.districts),
     nextRelay: relays.next,
+    trials: progressRatio(relays.timed, relays.districts),
+    nextTrial: trial?.district,
+    letter,
+    lanterns: progressRatio(lanterns.installed.length, residents.length),
+    // Meet, choose a workshop, collect three shards, then install the light.
+    lantern: lantern && { id: lantern.hero.id, name: lantern.hero.name, districtId: lantern.destination,
+      label: districts[lantern.destination].label, progress: progressRatio(lantern.steps, 6) },
     dossiers: progressRatio(reports.filter(row => row.status === 'completed').length, reports.length),
+    nextReport: started[0] || reports.find(row => row.status === 'available'),
     active: reports.find(row => row.status === 'active') || null
   };
 }

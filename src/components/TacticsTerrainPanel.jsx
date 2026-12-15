@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './TacticsTerrainPanel.css';
-import TacticsForecast, { TacticsArrivalGuard, TacticsGuardSelector, TacticsSummary } from './TacticsForecast.jsx';
+import TacticsForecast, { TacticsArrivalOrder, TacticsGuardSelector, TacticsSummary } from './TacticsForecast.jsx';
 
 const controlStyle = {
   minHeight: 44, padding: '7px 10px', color: '#e4f5f7',
@@ -55,7 +55,7 @@ const ENGLISH_REASONS = {
 
 export default function TacticsTerrainPanel({
   terrain, lang = 'fr', disabled = false, zoom = 1,
-  onLevelChange, onLevelCycle, onSurfaceSelect, onSurfaceCycle, onArrivalGuard, onConfirm, onZoom, onResetCamera
+  onLevelChange, onLevelCycle, onSurfaceSelect, onSurfaceCycle, onArrivalOrder, onConfirm, onZoom, onResetCamera
 }) {
   const [expanded, setExpanded] = useState(false);
   if (!terrain?.vertical) return null;
@@ -74,13 +74,15 @@ export default function TacticsTerrainPanel({
   const text = value => typeof value === 'string' ? value : value?.[lang] || value?.fr || value?.en || '';
   const { forecast } = terrain;
   const guard = forecast?.kind === 'guard';
-  const advancing = !!forecast?.arrivalGuard;
+  const advancing = !!(forecast?.arrivalGuard || forecast?.arrivalAim);
   const danger = forecast?.lethal || forecast?.haltedBy || forecast?.arrivalGuard?.exposed > 0;
   const caption = reason || (forecast ? <TacticsSummary forecast={forecast} fr={french} /> : material);
-  const confirmLabel = advancing ? (french ? 'AVANCER ET GARDER' : 'MOVE AND GUARD')
+  const confirmLabel = forecast?.arrivalAim ? (french ? 'AVANCER ET VISER' : 'MOVE AND AIM')
+    : advancing ? (french ? 'AVANCER ET GARDER' : 'MOVE AND GUARD')
     : guard ? (french ? 'ORIENTER LA GARDE' : 'CONFIRM GUARD')
     : (french ? 'ALLER / CIBLER CETTE CASE' : 'MOVE / TARGET THIS CELL');
-  const confirmText = advancing ? (french ? 'Avancer et garder' : 'Move and guard')
+  const confirmText = forecast?.arrivalAim ? (french ? 'Avancer et viser' : 'Move and aim')
+    : advancing ? (french ? 'Avancer et garder' : 'Move and guard')
     : guard ? (french ? 'Garder' : 'Guard')
     : forecast?.kind === 'move' ? (french ? 'Aller' : 'Move') : (french ? 'Cibler' : 'Target');
   return (
@@ -96,8 +98,8 @@ export default function TacticsTerrainPanel({
             <b aria-hidden="true">{expanded ? '−' : '+'}</b>
           </span>
         </button>
-        <TacticsArrivalGuard forecast={forecast} lang={lang} disabled={disabled}
-          onChange={onArrivalGuard && (id => onArrivalGuard(id, selectedId, terrain.turnSerial))} />
+        <TacticsArrivalOrder forecast={forecast} lang={lang} disabled={disabled}
+          onChange={onArrivalOrder && (id => onArrivalOrder(id, selectedId, terrain.turnSerial))} />
         <div className="tactics-inspector-order">
           <TacticsGuardSelector choices={terrain.guardChoices} selectedId={selectedId} disabled={disabled}
             onSelect={onSurfaceSelect} style={controlStyle} lang={lang} />
@@ -143,9 +145,9 @@ export default function TacticsTerrainPanel({
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <strong>{french ? 'TERRAIN · HAUTEURS' : 'TERRAIN · HEIGHTS'}</strong>
-          {!!forecast?.arrivalGuards?.length && <span>{french
-            ? 'Sur le plateau, Retour arrière annule la garde prévue avant le déplacement.'
-            : 'With the board focused, Backspace cancels a planned guard before moving.'}</span>}
+          {!!(forecast?.arrivalGuards?.length || forecast?.arrivalAims?.length) && <span>{french
+            ? 'Sur le plateau, Retour arrière annule l’ordre prévu avant le déplacement.'
+            : 'With the board focused, Backspace cancels a planned order before moving.'}</span>}
           <span style={{ color: '#b8d8df', fontSize: 11 }}>{french ? 'Flèches : case · Page préc./suiv. : coupe · [ / ] : étage · Entrée : confirmer' : 'Arrows: cell · Page Up/Down: cut · [ / ]: level · Enter: confirm'}</span>
         </div>
         {place && (
