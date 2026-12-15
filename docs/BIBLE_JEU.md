@@ -257,3 +257,9 @@ Le [bilan des trajectoires et des collections](development/BILAN_TRAJECTOIRES_20
 **Cité.** Ouvre le plan avec **M** ou la boussole. Dans *Traversée*, choisis le sens et rejoins le premier anneau. Le temps commence au premier déplacement après le départ. Passe dans les quatre anneaux suivants pour atteindre l’arrivée. Le cercle à tes pieds mesure l’élan restant. Si tu le perds, le prochain anneau le rétablit. Le Journal distingue les traversées terminées des séries parfaites.
 
 Le [bilan des niveaux et des règles de terrain](development/BILAN_NIVEAUX_2026-12-15.md) détaille aussi les douze missions originales, les sorties de coin en Combat et les essais réalisés.
+
+## 24. Audit de cohérence · 15 décembre 2026
+
+Le [rapport des 525 Trames](audits/trames-2026-12-15/README.md) couvre le Nexus, les 20 mondes de la campagne originale et les 504 univers optionnels. L’[atlas consultable hors ligne](audits/trames-2026-12-15/index.html) et son [tableau par univers](audits/trames-2026-12-15/univers.csv) distinguent présence en catalogue, comportement des moteurs et état des illustrations.
+
+Pour la révision `bc4a63a76`, les 1 810 combattants ont quatre commandes. Sur les 525 objets événementiels, 493 empruntent le même traitement de dégâts dans les trois moteurs testés. Comparer la promesse du dossier, l’action du personnage et la conséquence conservée dans la Trace reste prioritaire. Les scénarios proposés dans l’audit sont des pistes de travail.

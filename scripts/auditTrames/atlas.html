@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+    />
+    <title>Atlas de production · Multiverse Breach</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 75% -22%, #164047 0, transparent 55%), #09121d;
+        color: #ebf4fc;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        min-height: 100vh;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1440px;
+        margin: auto;
+        padding: clamp(14px, 3.2vw, 50px);
+      }
+      header,
+      .visit,
+      .pager {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+      }
+      header {
+        border-bottom: 1px solid #33515f;
+        padding-bottom: 18px;
+        margin-bottom: 26px;
+        flex-wrap: wrap;
+      }
+      small,
+      .label {
+        font:
+          600 0.75rem/1.6 ui-monospace,
+          monospace;
+        color: #7be3db;
+        letter-spacing: 0.095em;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font:
+          500 clamp(2rem, 3.2vw, 3.1rem) Georgia,
+          serif;
+        letter-spacing: -0.03em;
+      }
+      h2 {
+        font:
+          500 clamp(1.8rem, 2.7vw, 2.75rem) Georgia,
+          serif;
+        color: #ffe4ae;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin-bottom: 9px;
+      }
+      p {
+        color: #c0d2df;
+        margin-top: 6px;
+      }
+      b {
+        color: #f4f8ff;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        min-height: 44px;
+        max-width: 100%;
+        min-width: 0;
+        background: #112333;
+        border: 1px solid #416073;
+        border-radius: 7px;
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        background: #183649;
+      }
+      input {
+        cursor: text;
+      }
+      input::placeholder {
+        color: #adbfce;
+      }
+      button:disabled {
+        opacity: 0.43;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #ffd787;
+        outline-offset: 2px;
+      }
+      aside,
+      article,
+      .grid > * {
+        min-width: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 28%) 1fr;
+        gap: clamp(22px, 3vw, 52px);
+        align-items: start;
+      }
+      aside {
+        display: grid;
+        gap: 12px;
+      }
+      aside label {
+        display: grid;
+        gap: 5px;
+        color: #c4d6df;
+        font-size: 0.88rem;
+      }
+      aside input,
+      aside select {
+        font-size: 1rem;
+        color: #ecf5ff;
+        width: 100%;
+      }
+      aside header {
+        margin: 0;
+        border: none;
+        padding: 0;
+      }
+      .pager {
+        justify-content: flex-start;
+        gap: 7px;
+      }
+      .pager button {
+        min-width: 45px;
+      }
+      #matches {
+        max-height: 56vh;
+        overflow: auto;
+        display: grid;
+        gap: 4px;
+        padding: 4px;
+      }
+      #matches button {
+        text-align: left;
+        border-color: transparent;
+        background: transparent;
+        font-size: 0.93rem;
+      }
+      #matches button:hover {
+        background: #142d3d;
+      }
+      #matches [aria-current='true'] {
+        border-color: #41716f;
+        background: #12363f;
+        color: #94f3e1;
+      }
+      .visit {
+        margin-bottom: 12px;
+      }
+      .memo {
+        border-left: 3px solid #f4c475;
+        padding: 13px 17px;
+        margin: 18px 0;
+        background: #262733;
+        border-radius: 0 8px 8px 0;
+      }
+      .memo small {
+        color: #ffda9c;
+      }
+      .memo p {
+        color: #f6e9d4;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      section {
+        padding: 18px;
+        background: #101f2e;
+        border: 1px solid #273f50;
+        border-radius: 12px;
+        min-width: 0;
+      }
+      section p,
+      details,
+      footer {
+        font-size: 0.92rem;
+      }
+      section.wide {
+        grid-column: 1/-1;
+      }
+      .metric {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 3px;
+        color: #b7cbd8;
+        font-size: 0.87rem;
+      }
+      meter {
+        display: block;
+        width: 100%;
+        height: 11px;
+        accent-color: #66dcca;
+      }
+      meter::-webkit-meter-bar {
+        background: #293e50;
+        border: none;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: #6cd3c6;
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        color: #84e2d3;
+        padding: 5px 0;
+      }
+      footer {
+        border-top: 1px solid #2d4554;
+        margin-top: 32px;
+        padding-top: 14px;
+        color: #a6bfcc;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 950px) {
+        .facts {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 730px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        #matches {
+          display: none;
+        }
+        aside {
+          gap: 8px;
+        }
+        #picker {
+          width: 100%;
+        }
+        .visit {
+          flex-wrap: wrap;
+        }
+        header {
+          margin-bottom: 16px;
+        }
+      }
+      @media (min-width: 731px) {
+        #picker {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>Multiverse Breach &nbsp; / &nbsp; A.R.C.A.</small>
+          <h1>Atlas de production</h1>
+        </div>
+        <div>
+          <small id="version"></small>
+          <p>Audit du catalogue complet</p>
+        </div>
+      </header>
+      <div class="grid">
+        <aside aria-label="Choisir une Trame">
+          <label
+            >Univers, personnage ou lieu<input
+              id="search"
+              type="search"
+              placeholder="Rechercher…"
+              autocomplete="off"
+          /></label>
+          <label
+            >Périmètre<select id="scope">
+              <option value="all">Toutes les Trames</option>
+              <option value="base">Jeu de base</option>
+              <option value="dlc">Univers optionnels</option>
+            </select></label
+          >
+          <label>Point à vérifier<select id="issue"></select></label>
+          <header><b id="count" aria-live="polite"></b><button id="reset">Effacer</button></header>
+          <select id="picker" aria-label="Résultats"></select>
+          <nav id="matches" aria-label="Résultats"></nav>
+        </aside>
+        <article>
+          <div class="visit">
+            <small id="edition"></small>
+            <div class="pager">
+              <button id="prev" aria-label="Univers précédent">←</button
+              ><button id="next" aria-label="Univers suivant">→</button>
+            </div>
+          </div>
+          <div id="detail"></div>
+        </article>
+      </div>
+      <footer>
+        Les mesures portent sur les données et les chemins de code du jeu. Les plans d’illustrations incluent
+        l’Ancre. Les commandes, les pilotes et le recrutement excluent l’Ancre. Une valeur absente du catalogue ne
+        suffit pas à conclure à une panne. Les pistes de travail sont des propositions. Voir le rapport pour les
+        tests en partie, les priorités et les limites.
+      </footer>
+    </main>
+    <script type="application/json" id="db">
+      <!--DATA-->
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const { rows, revision } = JSON.parse($('db').textContent);
+      $('version').textContent = rows.length + ' univers · ' + revision.slice(0, 9);
+      const filters = {
+        'Tous les constats': () => true,
+        'Piste éditoriale ciblée': (w) => w.review,
+        'Objet à effet générique': (w) => w.eventDispatch === 'generic',
+        'Arc d’un non-combattant à revoir': (w) => w.peacefulDefeat,
+        'Intro partagée par tous': (w) => w.sharedIntro === w.personal,
+        'Description standardisée': (w) => w.shortTemplate,
+        'Description identique en anglais': (w) => w.loreSameEN,
+        'Cité sans mission personnelle': (w) => !w.cityStories,
+        'Kart sans fiche dédiée': (w) => !w.kartAuthored,
+        'Extinction avec action à revoir': (w) => w.fpsGenericReview,
+        'Trois arènes communes': (w) =>
+          w.fighters && w.tactics === 'training_grid' && w.melee === 'training_flat' && w.fighter === 'cross',
+        'Profils de commandes proches': (w) => w.fighters > 1 && w.kitPatterns === 1,
+        'Renfort automatique': (w) => w.fallbackSupports,
+        'Palette de booster inchangée': (w) => w.recolorsInPacks > w.changedPalettesInPacks,
+        'Sans tenue à sprite fixe': (w) => !w.sprites,
+        'Planche de base en attente': (w) => w.heroNoSource,
+        'Aucune illustration produite': (w) => !w.cgAvailable,
+        'Illustrations prêtes à produire': (w) => w.cgReady,
+        'Profil musical procédural': (w) => !w.musicOverride,
+      };
+      for (const k of Object.keys(filters)) $('issue').add(new Option(k, k));
+      const fold = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+      const queryIndex = new Map(
+        rows.map((w) => [
+          w,
+          fold(
+            [
+              w.universe,
+              w.title,
+              w.roster,
+              w.sourceStages,
+              w.eventName,
+              w.cityName,
+              w.kartPlace,
+              w.stageIds,
+            ].join(' '),
+          ),
+        ]),
+      );
+      const text = (x) =>
+        String(x ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;');
+      const line = (k, v) => '<p><b>' + text(k) + '</b> · ' + text(v) + '</p>';
+      const card = (title, body, wide = false) =>
+        '<section class="' + (wide ? 'wide' : '') + '"><h3>' + text(title) + '</h3>' + body + '</section>';
+      const metric = (k, n, d) =>
+        d
+          ? '<div class="metric"><span>' +
+            text(k) +
+            '</span><b>' +
+            n +
+            ' / ' +
+            d +
+            ' · ' +
+            ((100 * n) / d).toLocaleString('fr', { maximumFractionDigits: 2 }) +
+            ' %</b></div><meter aria-label="' +
+            k +
+            '" value="' +
+            n +
+            '" max="' +
+            d +
+            '"></meter>'
+          : line(k, 'Sans objet');
+      function suggestion(w) {
+        const place = (w.sourceStages || w.universe).split(' · ')[0];
+        if (w.peacefulDefeat)
+          return (
+            'Revoir la condition de victoire pour ' +
+            w.peacefulNames +
+            '. Tester une issue de soutien ou de protection à partir du lieu « ' +
+            place +
+            ' ».'
+          );
+        if (w.finale === 'nonCombatFinal' || w.kartScenic || w.media.startsWith('music'))
+          return (
+            'À partir de « ' +
+            place +
+            ' », vérifier le rôle de ' +
+            w.roster.split(' · ')[0] +
+            ' et la réussite par interaction, rythme ou parcours. Conserver les épreuves pacifiques.'
+          );
+        if (w.shortTemplate)
+          return (
+            'Documenter la version de ' +
+            w.roster.split(' · ')[0] +
+            ' et l’origine de « ' +
+            place +
+            ' » avant de remplacer la description standard.'
+          );
+        if (w.eventDispatch === 'generic')
+          return (
+            'Comparer la promesse de « ' +
+            w.eventName +
+            ' » au résultat avec ' +
+            w.roster.split(' · ')[0] +
+            '. Établir les cibles et la conséquence attendues dans le contexte de « ' +
+            place +
+            ' ».'
+          );
+        return (
+          'Reprendre « ' +
+          place +
+          ' » avec ' +
+          w.roster.split(' · ')[0] +
+          ' et vérifier que le résultat de la mission change le témoignage retrouvé dans « ' +
+          w.cityName +
+          ' ».'
+        );
+      }
+      let subset = [],
+        index = 0;
+      function show(i) {
+        index = i;
+        const w = subset[i];
+        $('prev').disabled = !w || i === 0;
+        $('next').disabled = !w || i === subset.length - 1;
+        $('picker').hidden = !w;
+        $('picker').selectedIndex = i;
+        for (const el of $('matches').children)
+          el.setAttribute('aria-current', String(Number(el.dataset.i) === i));
+        const current = $('matches').children[i];
+        if (current) $('matches').scrollTop = current.offsetTop - $('matches').firstElementChild.offsetTop - 80;
+        $('edition').textContent = w
+          ? (w.dlc ? 'Optionnel' : 'Jeu de base') + ' · ' + (i + 1) + ' / ' + subset.length
+          : '';
+        if (!w) {
+          $('detail').textContent =
+            'Aucun univers ne correspond. Effacez les filtres pour retrouver le catalogue.';
+          return;
+        }
+        const effect = {
+          generic: '120 de base par ennemi vivant dans les trois moteurs',
+          explicit: 'Effet dédié',
+          signature: 'Signature selon le porteur, effet ordinaire générique',
+          both: 'Effet dédié et signature selon le porteur',
+          missing: 'Aucun objet résolu',
+        };
+        const notice =
+          (w.peacefulDefeat ? line('Consigne « Vaincre »', w.peacefulNames) : '') +
+          (w.shortTemplate ? line('Relecture', 'Description de continuité standardisée') : '') +
+          (w.loreSameEN ? line('Localisation', 'Même description en français et en anglais') : '');
+        $('detail').innerHTML =
+          '<h2>' +
+          text(w.universe) +
+          '</h2><p>' +
+          text(w.roster) +
+          '</p><div class="memo"><small>' +
+          (w.review ? 'Piste éditoriale' : 'Contrôle proposé à partir des données') +
+          '</small><p>' +
+          text(w.review || suggestion(w)) +
+          '</p></div><div class="facts">' +
+          card(
+            'Récit et lieux',
+            '<p>' +
+              text(w.anchor) +
+              '</p>' +
+              notice +
+              metric('Intros personnelles hors modèle', w.personal - w.sharedIntro, w.personal) +
+              line('Arcs d’univers associés', w.universeArcs) +
+              '<details><summary>Lieux et identifiants des catalogues</summary>' +
+              line('Entrées', w.sourceStages) +
+              line('Missions', w.stageIds) +
+              line('Règle de finale', w.finale || 'Aucune règle spéciale relevée') +
+              '</details>',
+            true,
+          ) +
+          card(
+            'Objet événementiel',
+            line(w.eventName, w.eventPromise) +
+              line('RPG · Mêlée · Tactique', effect[w.eventDispatch]) +
+              (w.signatureHeroes ? line('Porteurs avec signature', w.signatureNames) : '') +
+              line('Identifiant', w.eventId),
+          ) +
+          card(
+            'Combats et terrain libre',
+            metric('Quatre commandes', w.completeKits, w.fighters) +
+              line('Profils simplifiés distincts', w.kitPatterns) +
+              line('Renforts automatiques', w.fallbackSupports) +
+              line('Combat · Tactique · Mêlée', [w.fighter, w.tactics, w.melee].join(' · ')) +
+              line('Adversaires du catalogue libre', w.distinctEnemyIds),
+          ) +
+          card(
+            'Cité-Mosaïque',
+            line(w.cityName, w.cityFlow) +
+              line('Fiche du lieu', { generic: 'Générique', direct: 'Dédiée', shared: 'Partagée' }[w.cityPlace]) +
+              line('Missions personnelles', w.cityStories) +
+              line('Vitrines', w.cityExhibits),
+          ) +
+          card(
+            'Kart',
+            line(w.kartAuthored ? 'Fiche dédiée' : 'Modèle partagé', w.kartPlace || w.kartLayout) +
+              line('Tracé', w.kartLayout + (w.kartScenic ? ' · panoramique' : '')) +
+              line('Rallye', w.kartSurfaces.replace('slow', 'ralentissement').replace('ice', 'glace')) +
+              metric('Véhicules individualisés', w.kartPersonal, w.kartDrivers) +
+              line('Fidélité validée', w.kartReviewed ? 'Oui' : 'En attente'),
+          ) +
+          card(
+            'Extinction · FPS',
+            metric('Quatre actions', w.fpsFullKit, w.fpsEligible) +
+              metric('Sans alerte d’action générique', w.fpsEligible - w.fpsGenericReview, w.fpsEligible) +
+              metric('Sources de mains, même partielles', w.fpsHands, w.fpsEligible) +
+              (w.fpsReviewNames ? line('Actions à revoir', w.fpsReviewNames) : '') +
+              line('Écartés du FPS', w.heroes - w.fpsEligible),
+          ) +
+          card(
+            'Portail et apparences',
+            metric('Recrutement par cartes', w.portalHeroes, w.heroes - w.campaignOnly) +
+              metric('Équipement en booster', w.gearInPacks, w.gear) +
+              metric('Palettes avec variation en booster', w.changedPalettesInPacks, w.recolorsInPacks) +
+              metric('Sujets avec tenue à sprite fixe', w.heroesWithSprite, w.cgSubjects) +
+              metric('Droits de héros équipables', w.wearableHeroRights, w.heroRights),
+          ) +
+          card(
+            'Illustrations',
+            metric('Planches CG', w.cgAvailable, w.cgApplicable) +
+              metric('Sujets complets', w.cgComplete, w.cgSubjects) +
+              metric('Variantes CG13', w.cgCostume, w.cgCostumeApplicable) +
+              line(
+                'À produire',
+                w.cgReady +
+                  ' prêtes · ' +
+                  w.cgNeedsReference +
+                  ' à documenter · ' +
+                  w.cgNeedsBrief +
+                  ' à cadrer · ' +
+                  w.cgRefused +
+                  ' refusées',
+              ),
+          ) +
+          card(
+            'Animation et musique',
+            metric('Sprites de base', w.heroSheets, w.cgSubjects) +
+              (w.heroNoSourceNames ? line('Source en attente', w.heroNoSourceNames) : '') +
+              metric('Atlas de présentation', w.animationAssets, w.cgSubjects) +
+              metric('Mêlée native', w.meleeNative, w.cgSubjects) +
+              line(w.musicOverride ? 'Profil musical explicite' : 'Musique procédurale', w.musicFamily) +
+              line('Clé audio', w.musicId),
+          ) +
+          '</div>';
+      }
+      function update() {
+        const words = fold($('search').value.trim()).split(/\s+/);
+        const scope = $('scope').value;
+        subset = rows.filter(
+          (w) =>
+            (scope === 'all' || (scope === 'dlc') === w.dlc) &&
+            filters[$('issue').value](w) &&
+            words.every((q) => queryIndex.get(w).includes(q)),
+        );
+        $('count').textContent = subset.length + ' univers';
+        $('matches').replaceChildren();
+        $('picker').replaceChildren();
+        subset.forEach((w, i) => {
+          const b = document.createElement('button');
+          b.textContent = w.universe;
+          b.dataset.i = i;
+          b.onclick = () => show(i);
+          $('matches').append(b);
+          $('picker').add(new Option(w.universe, String(i)));
+        });
+        show(
+          Math.max(
+            0,
+            subset.findIndex((w) => w.universe === 'Nexus de Convergence'),
+          ),
+        );
+      }
+      for (const id of ['search', 'scope', 'issue']) $(id).oninput = update;
+      $('picker').onchange = (e) => show(e.target.selectedIndex);
+      $('prev').onclick = () => show(index - 1);
+      $('next').onclick = () => show(index + 1);
+      $('reset').onclick = () => {
+        $('search').value = '';
+        $('scope').selectedIndex = 0;
+        $('issue').selectedIndex = 0;
+        update();
+      };
+      update();
+    </script>
+  </body>
+</html>
