@@ -5,6 +5,8 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
+**Complément du 15 décembre 2026** · [Bible interactive et captures](bible/index.html) · [Plateformes par niveau](bible/plateformes.html) · [Costumes Nexus et crossover par personnage](bible/costumes.html) · [Avancement vérifié](bible/README.md)
+
 ## 1. Concept fondateur
 
 **Des brèches ont rapproché des univers incompatibles dans un monde interconnecté. Le joueur, une Ancre, rassemble une équipe, explore leurs traces et lutte pour préserver les identités menacées d’effacement.** Le Nexus de Convergence sert de point commun à la campagne originale, à la collection, aux portails et aux différents modes de jeu. [S1][S2]
@@ -299,3 +301,35 @@ Le [bilan des relais](audits/relais-2026-12-15/README.md) mesure la révision `5
 **Portail.** Le vestiaire de chaque héros de base propose une tenue fixe et quatre versions de terrain à débloquer par les boosters. Le droit obtenu reste dans la collection quand tu reviens à la tenue de départ. Les modifications d’apparence n’affectent ni les statistiques ni les scènes à tenue imposée.
 
 Le [bilan des terrains](audits/terrains-2026-12-15/README.md), l’[atlas par univers](audits/terrains-2026-12-15/index.html) et le [carnet de captures](audits/terrains-2026-12-15/carnet.html) distinguent les objectifs terminés en campagne et le travail restant dans les extensions.
+
+## 28. Les appuis et les couleurs de la Convergence · 15 décembre 2026
+
+### Mêlée et campagne
+
+L’[atlas des plateformes](bible/plateformes.html) contient les plans des 1 106 niveaux du catalogue de Mêlée. Il couvre aussi les 525 univers en combat libre et les 41 gabarits du moteur. Cherche un titre ou un numéro, puis sélectionne un appui sur le plan. Les sommets, les vides, les amplitudes, les points d’apparition et les repères utiles sont mesurés dans le jeu. Les consignes de production séparent le fond, les plateformes et les effets. Un élément décoratif ne doit pas dessiner un faux rebord praticable.
+
+Dans [la Forge des vies possibles](bible/plateformes.html#niveau-8803), sur une vue de 1 040 × 460, le sol va de x = 62 à x = 978 à la hauteur y = 359. Le premier ascenseur occupe x = 187 à 395 et oscille de 35 unités autour de y = 262 en 5,3 secondes. Prévoir un bord lisible pendant toute la montée et assez d’espace sous la dalle pour distinguer sa position basse. Dans la [finale](bible/plateformes.html#niveau-8812), consulter les trois plans successifs avant de dessiner les fonds.
+
+Les 536 épreuves pacifiques disposent de leur propre description. Dans la [forêt du niveau 18](bible/plateformes.html#niveau-18), les éléments en hauteur sont des indices. Ce sont les sauts qui les rendent accessibles. Il faut relever huit indices, dont quatre en l’air, puis rejoindre la sortie déverrouillée. Le compteur signale son ouverture. Les attaques restent désactivées.
+
+### Une silhouette, deux affiliations
+
+Le [recueil du vestiaire](bible/costumes.html) contient deux études de costume pour chacun des 1 912 personnages, Ancre comprise. L’identité de départ détermine ce qui doit rester visible. La version **Nexus** indique le rôle au sein d’A.R.C.A. par la coupe, les attaches et l’insigne. La version **crossover** emprunte des matières et des motifs à un autre monde. Un emprunt visuel ne donne aucun pouvoir supplémentaire et ne réécrit pas le canon d’origine.
+
+- [L’Ancre](bible/costumes.html#player_anchor) porte au Nexus deux pans de sergé graphite. Le fil ivoire dessine l’ancre lorsque le gantelet rejoint la poitrine. À Méridien Creux, chaque pan reçoit un demi-cadran de laiton.
+- [Mirelle Suture](bible/costumes.html#arca_mirelle) conserve son chapeau recourbé et ses cartes turquoise. Le fil des Archives suit le dessous du chapeau pour rester visible quand elle tend la main.
+- [John-117](bible/costumes.html#masterchief) garde la Mark VI de son incarnation jouable, le 117 et la visière dorée. La version Nexus ajoute deux plaques ivoire et un anneau cyan interrompu. À Thalassa Mnémique, des courbes bathymétriques de nacre bleue suivent le relief du plastron.
+
+Ces études sont des indications pour la production artistique. Le recueil distingue les références à compléter et les tenues déjà présentes dans le vestiaire.
+
+### Commandes et progression en jeu
+
+**Combat.** L’arène occupe la fenêtre. Ouvre la pause avec Échap, Start ou le bouton de pause. Dans **Coups**, choisis le portrait du combattant actif ou d’un renfort pour lire les touches, le coût en jauge et les délais. **Commandes** regroupe les déplacements, les changements d’équipe et les raccourcis. Sur un clavier partagé, P reste le coup léger du deuxième joueur.
+
+**Vestiaire.** Ouvre **Apparences & garde-robe** sur la fiche du personnage. Cobalt est disponible dès le premier niveau. Les niveaux 2, 4, 6, 8 et 10 débloquent Braise, Jade, Améthyste, Solaire et Givre. L’aperçu permet de comparer une teinte verrouillée à l’original. La couleur et la tenue se sauvegardent séparément. Rétablir la teinte d’origine conserve la tenue. Les scènes à apparence imposée gardent leur version.
+
+**Kart.** Les quatre concurrents démarrent sur la chaussée. Chaque bord a été repoussé de quatre unités en 2D et en 3D. Sur la boucle des Archives, lis le choix entre saut et appui avant l’embranchement. La couleur du pilote est indépendante de la peinture du kart.
+
+**Portail.** Le dossier du booster compare les reliques au matériel porté, améliorations comprises. Vérifie les pertes en PV autant que les gains en attaque. Pour un protocole, choisis un porteur compatible. Changer de filtre ou suivre une carte laisse les probabilités et les ressources intactes.
+
+Le [carnet de jeu](bible/index.html#carnet) illustre ces parcours. Le [bilan détaillé](bible/README.md) distingue les mesures du moteur, les essais en navigateur et les productions graphiques restantes.

@@ -1,0 +1,90 @@
+# Multiverse Breach · Guide des Trames
+
+**15 décembre 2026** · Jeu `de4b559f6` · Référence précédente `5674370be`
+
+[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [13 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
+
+Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi le chapitre 28 de `docs/BIBLE_JEU.md`.
+
+## Avancement par critère
+
+Les 21 univers de base et les 504 univers optionnels représentent 525 univers jouables. Le compte des personnages inclut l’Ancre. Chaque pourcentage a son propre dénominateur. Une couverture complète mesure ici la présence d’une fonctionnalité, d’un texte ou d’un contrôle précis. La conformité artistique et l’équilibrage nécessitent des revues distinctes.
+
+| Critère vérifié | Couverture | Reste |
+|---|---:|---:|
+| Mêlée, arènes documentées à partir des collisions | 570/570 · 100 % | 0 |
+| Mêlée, épreuves pacifiques documentées | 536/536 · 100 % | 0 |
+| Arènes libres par univers et gabarits du moteur | 525/525 et 41/41 · 100 % | 0 |
+| Personnages avec étude Nexus | 1 912/1 912 · 100 % | 0 |
+| Personnages avec étude crossover | 1 912/1 912 · 100 % | 0 |
+| Personnages avec six choix de couleur liés au niveau | 1 912/1 912 · 100 % | 0 |
+| Personnages dont les sprites changent dans les six teintes | 1 893/1 912 · 99,01 % | 19 |
+| Palettes individuelles de récompense avec un changement visible | 1 954/1 973 · 99,04 % | 19 |
+| Introductions d’arc hors de l’ancienne formule | 357 → 1 912/1 912 · 18,67 → 100 % | 0 |
+| Niveau 18, indices placés conformément à la consigne | 5 → 8/8 · 62,50 → 100 % | 0 |
+| Combat, formats testés avec arène sur toute la fenêtre et pause consultable | 5/5 · 100 % | 0 sur ces formats |
+| Kart, circuits élargis | 531/531 · 100 % | 0 |
+| Kart, positions de départ intégralement sur la route | 2 124/2 124 · 100 % | 0 |
+| Portail, boosters comportant du matériel comparable | 530/530 · 100 % | 0 |
+| Portail, entrées de matériel identifiées dans ces boosters | 4 238/4 238 · 100 % | 0 |
+
+## Lecture des fiches et essais en jeu
+
+**Mêlée.** Les [deux ascenseurs de la Forge](plateformes.html#niveau-8803), les [trois plans de la finale](plateformes.html#niveau-8812) et [l’épreuve des huit indices](plateformes.html#niveau-18) montrent trois situations différentes. Le repère de référence mesure 1 040 × 460. La vue libre propose 42 réglages par univers, soit 22 050 combinaisons. Certaines partagent leur géométrie. Le tracé de saut représente un saut simple sur les appuis à l’instant affiché. Il ne prédit pas tous les mouvements ultérieurs. Les plans sont des instructions de génération, les fonds restent à produire ou à contrôler séparément.
+
+**Histoire.** Les 1 555 arcs repris associent 458 incidents locaux, des indices individuels et six familles de récit. Chaque langue a 1 912 introductions distinctes. Les titres, ouvertures et conclusions des 1 555 arcs repris sont distincts au sein de ce lot. Les 357 autres arcs sont conservés. Les tests comparent les objectifs, les terrains et les parcours pacifiques. Le niveau 18 demande huit indices libres d’ordre, dont quatre en saut, puis le passage à la sortie. Les effets de désorientation évoqués dans le récit restent à développer.
+
+**Combat.** Les fiches de pause montrent les deux équipes et leurs réserves. Les coûts et délais viennent des coups du personnage. Le bouton de pause reste accessible en jeu. Le contrôle des deux menus depuis le Hub a été refait en 1 440 × 900 et 390 × 844. Les autres essais du duel isolé couvrent aussi 844 × 390, 320 × 640 et 1 920 × 720, avec clavier, commandes tactiles et manettes simulées. Le plein écran désigne ici toute la surface disponible dans la fenêtre du jeu.
+
+**Palette.** Le choix de couleur se superpose à la tenue et respecte les apparences imposées. Les teintes du niveau et celles du Portail sont séparées. La recoloration détecte une famille de couleurs sur la planche entière. Un traitement dédié aux armures de Halo ménage notamment les visières. Le système garde l’alpha et les appuis de l’animation. Ses règles de détection peuvent aussi toucher un accessoire dont la couleur est proche.
+
+L’[audit des sprites](palettes.json) a lu les premières planches du Nexus, du RPG, de la Mêlée et de la Tactique. Les chemins identiques sont réunis par personnage. Les 1 916 couples personnage-planche fournissent 11 496 échantillons de teinte, distincts de l’origine et les uns des autres pour une même planche. La mesure utilise une réduction sans interpolation à 128 pixels au maximum. Sur les exemples du navigateur, les pixels ont aussi été comparés sur le canevas de l’aperçu. Les 19 identités en révision restent exclues du rendu. Une différence de pixels ne vaut pas validation artistique de chaque pose.
+
+**Costumes.** Les 3 824 propositions associent 1 912 motifs individuels à dix types de silhouette ou de support. Les croisements font appel à 23 mondes originaux. Les descriptions partagent les règles de leur atelier et six paires sont écrites sur mesure. Les 1 259 références à compléter sont signalées avant toute production d’illustration.
+
+**Kart.** Les 525 circuits d’univers et les six circuits historiques gagnent huit unités de largeur. La moyenne passe de 96,17 à 104,17 unités, soit environ +8,32 %. Les 4 022 virages disposent de vibreurs de cinq ou sept segments. Les deux rendus utilisent la même route. Le pilote reste séparé du châssis. Un ancien fantôme reste utilisable quand seul cet élargissement distingue les deux versions de la piste. Le test de course couvre les quatre embranchements du rallye et des arrivées en 2D et 3D. La barre « QA » visible sur les captures appartient au banc de test.
+
+**Portail.** Les 4 238 entrées peuvent désigner plusieurs fois le même objet. Elles couvrent 1 587 reliques et 525 protocoles distincts. La comparaison prend les améliorations permanentes en compte avant les modificateurs temporaires de déploiement. Le contrôle de la Lentille de Signal vérifie le passage de +90 à 0 PV et de 0 à +7 en attaque. Il vérifie aussi la compatibilité des protocoles, les chances affichées, le retour du focus clavier et la conservation des ressources.
+
+## Travaux ouverts
+
+Les repères du bilan des terrains du 15 décembre sont repris pour situer les tâches qui restent. Ils ne comptent aucune nouvelle image livrée par les fiches de cette mise à jour.
+
+| Production | Couverture | Reste |
+|---|---:|---:|
+| Missions RPG avec bornes, en univers distincts | 24/525 · 4,57 % | 501 |
+| Combat, univers avec plaques de bonus | 21/525 · 4,00 % | 504 |
+| Tactique, univers avec plateau dédié | 41/525 · 7,81 % | 484 |
+| FPS, univers avec Résonance | 107/525 · 20,38 % | 418 |
+| Cité, quartier avec lieu dédié et mission personnelle | 61/525 · 11,62 % | 464 |
+| Kart, univers avec tracé dédié | 100/525 · 19,05 % | 425 |
+| Kart, modèles individuels | 448/1 912 · 23,43 % | 1 464 |
+| Tenues fixes disponibles par personnage | 75/1 912 · 3,92 % | 1 837 |
+| Droits de tenue de héros équipables après tirage | 288/8 053 · 3,58 % | 7 765 |
+| Illustrations disponibles au plan CG | 1 952/28 672 · 6,81 % | 26 720 |
+| Profils musicaux spécifiques | 95/525 · 18,10 % | 430 |
+
+## Reproduire les contrôles
+
+Depuis le dépôt complet, sous Node 22, les commandes suivantes régénèrent les recueils et testent leur concordance avec les données du jeu. L’audit de palettes nécessite les planches de `public/` présentes sur disque.
+
+```sh
+npm run bible:melee
+npm run bible:costumes
+npm run test:bible
+npm run --silent audit:palettes
+python3 scripts/bibleMelee/browser.py
+node --test --test-concurrency=1 scripts/spritePalettes.test.mjs scripts/threadIncidents.test.mjs scripts/portalEquipment.test.mjs scripts/fighterViewport.test.mjs scripts/kart/kartRoadWidth.test.mjs scripts/nonCombatTrial.test.mjs
+node --max-old-space-size=8950 --test scripts/dlcProfileRuntime.test.mjs
+```
+
+Les essais interactifs nécessitent Playwright pour Python, Chromium et le serveur de développement local ou la compilation locale des pages de test du dépôt. Les essais de cette édition ont utilisé des compilations locales.
+
+```sh
+python3 scripts/browserHubFighterPause.py --url http://127.0.0.1:5173
+python3 scripts/browserFighterFullscreen.py --url http://127.0.0.1:5173 --chromium /usr/bin/chromium
+python3 scripts/browserPaletteWardrobe.py --url http://127.0.0.1:5173 --output /tmp/vestiaire
+python3 scripts/browserPortalEquipment.py --url http://127.0.0.1:5173
+```
+
+Les suites ciblées ont réussi, dont 110 tests Combat, 198 Kart, 632 Portail, 40 sur les épreuves pacifiques et 10 sur les recueils. Les groupes de tests peuvent se recouper. Le catalogue et le dossier du Portail sont aussi passés dans 12 configurations de navigateur. Les profils complet, de base, Halo et mixte ont été chargés avec l’application React. Le registre DLC et les manifestes des extensions et des karts ont été vérifiés. Oxlint conserve les 16 avertissements antérieurs. La compilation de production Vite a été vérifiée sans recopier `public/`. Le cycle complet de `npm run build` et ses contrôles préalables restent à exécuter.

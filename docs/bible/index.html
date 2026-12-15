@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'">
+<title>Bible du jeu · Multiverse Breach</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f8fc;--quiet:#b2c4d6;--sea:#7af3dc;--sun:#ffca81;--line:#294050}
+*{box-sizing:border-box}
+body{margin:0;background:#09121d;color:var(--ink);font:16px/1.53 system-ui,sans-serif}
+main,header,footer{max-width:1270px;padding-inline:clamp(16px,4vw,56px);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:20px;border-bottom:1px solid var(--line);font-size:.88rem}
+.brand,small,dt,footer{font:700 .77rem/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em}
+.brand{display:flex;align-items:center;gap:12px;color:var(--sea)}
+a{color:inherit;text-underline-offset:.25em}
+nav{display:flex;gap:12px 24px;flex-wrap:wrap}
+nav a{text-decoration:none}
+a:hover,nav a:hover{color:var(--sea);text-decoration:underline}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.04}
+h1{font-size:clamp(2.6rem,6.1vw,5.6rem);margin:.23em 0}
+h2{font-size:clamp(1.7rem,3vw,2.4rem)}
+p{color:var(--quiet);max-width:70ch;text-wrap:pretty}
+main>section{padding-block:clamp(28px,4vw,52px);border-bottom:1px solid var(--line)}
+#atelier{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#atelier>div{grid-column:1/-1;margin-bottom:12px}
+small,.folio{color:var(--sea)}
+article{--tone:var(--sea);background:linear-gradient(120deg,#132935,#0e1c29);padding:clamp(20px,3vw,34px);border-top:3px solid var(--tone);display:flex;flex-direction:column;gap:18px}
+article+article{--tone:var(--sun);background:linear-gradient(120deg,#28252a,#101e2b)}
+article small,article nav{color:var(--tone)}
+article h2 a{text-decoration:none}
+article nav{font-size:.89rem;font-weight:650;margin-top:auto}
+article nav a{white-space:normal}
+#carnet{display:grid;grid-template-columns:minmax(0,2fr) minmax(238px,1fr);gap:22px 4%}
+#carnet h2{grid-column:1/-1}
+#plein{display:flex;align-items:center;justify-content:center;aspect-ratio:1.6;background:#050b13;min-height:0}
+img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+figcaption{margin-top:12px;font-size:.94rem;color:var(--quiet)}
+figcaption strong{display:block;color:var(--ink);font-size:1.14rem;margin-bottom:4px}
+#fiches{display:grid;grid-template-columns:1fr;align-content:start}
+button{border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--quiet);font:inherit;font-size:.94rem;display:flex;gap:14px;cursor:pointer;text-align:left;align-items:center;min-height:44px;padding:8px 10px}
+button span{font:.78rem monospace;color:#91acbd}
+button:hover{background:#112533}
+button[aria-pressed=true]{background:#183c42;color:var(--sea);font-weight:750;box-shadow:inset 3px 0 var(--sea)}
+button[aria-pressed=true] span{color:var(--sea)}
+#bilan>p{margin:14px 0 22px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 5%}
+dl>div{padding-block:8px}
+dd{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+dd b{margin-left:auto;font-size:1.3rem;color:var(--sea)}
+progress{width:100%;height:7px;accent-color:var(--sea);border:0;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--sea)}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+summary{cursor:pointer;color:var(--sun);font-weight:700}
+details p{margin:8px 0}
+footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
+#select-label{display:none}
+@media(max-width:860px){#select-label{display:grid;gap:8px;color:var(--quiet)}#mobile-shot{padding:10px 12px;min-height:44px;background:#13313d;border:1px solid #477f86;color:var(--sea);font:inherit;width:100%}#carnet #fiches{display:none}#carnet{grid-template-columns:1fr}#fiches{grid-template-columns:1fr 1fr}}
+@media(max-width:660px){#atelier,dl{grid-template-columns:1fr}nav{gap:10px 15px}#plein{aspect-ratio:auto;height:min(62svh,470px)}#plein.wide{aspect-ratio:1.6;height:auto}button{font-size:.87rem;gap:7px;padding:8px 6px}}
+@media(max-width:400px){#fiches{grid-template-columns:1fr}header{font-size:.8rem}body{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M1 33 9 7 20 22 31 7 39 33H31L28 22 20 34 12 22 9 33Z"/></svg>Multiverse Breach</div>
+<nav aria-label="Sommaire"><a href="#atelier">Fiches</a><a href="#carnet">Captures</a><a href="#bilan">Progression</a></nav>
+</header>
+<main>
+<section id="atelier">
+<div>
+<small>Archives A.R.C.A. &nbsp; / &nbsp; 15 décembre 2026</small>
+<h1>Bible du jeu</h1>
+<p>Retrouve les appuis d’une arène au fil du combat ou explore les tenues imaginées pour chaque membre de la Convergence.</p>
+</div>
+<article>
+<small>01 &nbsp; / &nbsp; 1 106 niveaux</small>
+<h2><a href="plateformes.html">Plateformes de Mêlée&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
+<p>Place le sol, repère les vides et vérifie les hauteurs de saut. Déplace le curseur temporel pour suivre les supports mobiles et les changements de plan.</p>
+<nav aria-label="Accès direct aux niveaux"><a href="plateformes.html#niveau-8803">La Forge</a><a href="plateformes.html#niveau-8812">Finale</a><a href="plateformes.html#niveau-18">Les huit indices</a></nav>
+</article>
+<article>
+<small>02 &nbsp; / &nbsp; 1 912 personnages</small>
+<h2><a href="costumes.html">Costumes des Trames&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
+<p>Compare une tenue de service du Nexus à une création crossover. Chaque fiche précise ce qui doit rester reconnaissable et indique les matières de l’univers d’accueil.</p>
+<nav aria-label="Accès direct aux personnages"><a href="costumes.html#player_anchor">L’Ancre</a><a href="costumes.html#arca_mirelle">Mirelle</a><a href="costumes.html#masterchief">John-117</a></nav>
+</article>
+</section>
+<section id="carnet">
+<h2>Carnet de jeu</h2>
+<label id="select-label">Choisir une capture <select id="mobile-shot"></select></label>
+<figure><a id="plein" class="wide" href="captures/parvis.png" aria-label="Ouvrir la capture à sa taille d’origine"><img src="captures/parvis.png" alt="Mirelle Suture affronte Bastion Korr au Parvis des Trames"></a>
+<figcaption aria-live="polite"><strong id="titre">Parvis des Trames</strong><span id="legende">Mirelle Suture face à Bastion Korr.</span></figcaption></figure>
+<div id="fiches" role="group" aria-label="Choisir la capture"></div>
+</section>
+<section id="bilan">
+<h2>Progression du jeu</h2>
+<p>Les mesures couvrent le catalogue complet, extensions comprises. Une fiche rédigée, une image livrée et une tenue à équiper correspondent à trois étapes distinctes.</p>
+<dl id="mesures"></dl>
+<details><summary>Repères de production et limites</summary>
+<p>Les introductions utilisent des structures narratives communes et des indices individuels. La relecture du canon de chaque incarnation reste ouverte.</p>
+<p>Les costumes sont des propositions artistiques. 1 259 références graphiques demandent des précisions avant illustration. Les palettes modifient la couleur du sprite existant. Les 19 identités en révision figurent dans le <a href="palettes.json">relevé des palettes</a>.</p>
+<p>Les données sur les illustrations, les tenues fixes et les tracés dédiés viennent des bilans précédents. Les captures montrent les écrans de test du jeu. La barre « QA » du kart appartient à l’outil de vérification.</p>
+</details>
+</section>
+</main>
+<footer><span>Multiverse Breach &nbsp; / &nbsp; A.R.C.A.</span><a href="#atelier">Retour aux fiches</a></footer>
+<script>
+const shots = [
+ ['parvis.png','Parvis des Trames','Le duel occupe la fenêtre entière. Les jauges restent en haut et les repères au sol indiquent les deux distances d’atterrissage.'],
+ ['coups.png','Pause · Coups','Ouvre la pause avec Échap ou Start. Sélectionne un portrait pour consulter les touches, les coûts en jauge et les délais du personnage, y compris dans la réserve.'],
+ ['commandes.png','Pause · Commandes','Retrouve les raccourcis des deux joueurs. En duel local, la touche P reste disponible pour le deuxième joueur.'],
+ ['duel-mobile.png','Duel tactile','Sur téléphone, les commandes tactiles restent à portée des pouces. Le décor et les personnages gardent leurs proportions.'],
+ ['nova.png','Nova · Cobalt','Compare la teinte d’origine et la teinte équipée. Cobalt est disponible dès le premier niveau. Braise, Jade, Améthyste, Solaire et Givre suivent aux niveaux 2, 4, 6, 8 et 10.'],
+ ['armure.png','Armure · Cobalt','La teinte de l’armure change. La visière conserve son or. La notification annonce la couleur Braise au niveau 2.'],
+ ['kart.jpg','Huit de Suture','La chaussée gagne quatre unités de chaque côté. Les vibreurs accompagnent le virage et les quatre coureurs partent sur la piste.'],
+ ['archives.jpg','Boucle Archive · 2D','Au premier embranchement, choisis le saut ou l’appui. Les deux itinéraires utilisent les mêmes limites de piste dans les deux rendus.'],
+ ['archives-mobile.jpg','Boucle Archive · 3D','Même embranchement au format portrait. Le pilote reste séparé du véhicule et du décor.'],
+ ['relique.png','Portail · Reliques','La Lentille de Signal donne sept points d’attaque mais retire les 90 PV de la Bobine d’Ancre améliorée. Le comparateur indique le coût du changement avant tout tirage.'],
+ ['protocole.png','Portail · Protocoles','Si le protocole est incompatible, le dossier propose de sélectionner un membre de l’équipe qui peut le porter.'],
+ ['forge.png','Mêlée · Plan de collision','Chaque fiche distingue les surfaces où atterrir du décor à illustrer. Lis les mesures dans le repère du jeu puis sélectionne un support pour vérifier le saut.'],
+ ['indices.png','Épreuve · Niveau 18','Collecte les huit indices dans l’ordre de ton choix. Quatre exigent un saut. Rejoins ensuite la sortie sans attaquer.']
+];
+const find = id => document.getElementById(id);
+shots.forEach(([file,title,note],i) => {
+ const button = document.createElement('button');
+ const n = document.createElement('span');
+ n.textContent = String(i+1).padStart(2,'0');
+ find('mobile-shot').add(new Option(n.textContent+'  /  '+title,i));
+ button.append(n,title);
+ button.setAttribute('aria-pressed','false');
+ button.onclick = () => {
+  for (const other of find('fiches').children) other.setAttribute('aria-pressed',String(other === button));
+  find('mobile-shot').selectedIndex=i;
+  find('titre').textContent=title;
+  find('legende').textContent=note;
+  find('plein').href='captures/'+file;
+  find('plein').classList.toggle('wide',![5,8,9,10,12].includes(i));
+  const image = find('plein').firstElementChild;
+  image.alt=title;
+  image.src='captures/'+file;
+ };
+ find('fiches').append(button);
+});
+find('mobile-shot').onchange = e => find('fiches').children[e.target.selectedIndex].click();
+find('fiches').firstElementChild.click();
+for (const [criterion,value,total] of [
+ ['Niveaux de Mêlée documentés',1106,1106],['Propositions de costumes',3824,3824],
+ ['Introductions distinctes en français et anglais',1912,1912],['Départs de kart sur la chaussée',2124,2124],
+ ['Boosters couverts par le comparateur',530,530],['Sprites avec six teintes vérifiées',1893,1912],
+ ['Récompenses de couleur individuelles visibles',1954,1973],['Univers avec circuit dédié',100,525],
+ ['Personnages avec tenue fixe équipable',75,1912],['Illustrations livrées',1952,28672]
+]) {
+ const row = document.createElement('div'), label=document.createElement('dt'), data=document.createElement('dd');
+ label.textContent=criterion;
+ const format=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
+ const percent=document.createElement('b');
+ percent.textContent=format(100*value/total)+' %';
+ data.append(format(value)+' / '+format(total), percent);
+ const bar=document.createElement('progress');
+ bar.max=total; bar.value=value; bar.setAttribute('aria-label',criterion);
+ row.append(label,data,bar);
+ find('mesures').append(row);
+}
+</script>
+</body></html>
