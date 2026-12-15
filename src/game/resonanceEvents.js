@@ -103,6 +103,11 @@ export function activateResonanceEvent(engine, mode, effect, carrier) {
   for (const hero of heroes) {
     if (rule.cleanse) removed += cleanseRpgStatuses(hero, rule.cleanse);
     if (rule.heal || rescue === hero) heal(engine, hero, rule.heal || rule.rescue);
+    if (rule.charge && Number.isFinite(hero.specialCharge)) {
+      const charge = Math.max(0, Math.min(rule.charge, 100 - hero.specialCharge));
+      hero.specialCharge += charge;
+      if (charge) feedback(engine, hero, '#f3e5ff', '✦ +' + charge, 26);
+    }
     if (rule.shield) {
       const gained = grantBattleItemShield(hero, rule.shield);
       if (gained) feedback(engine, hero, '#74dfff', '◇ +' + gained, 62);

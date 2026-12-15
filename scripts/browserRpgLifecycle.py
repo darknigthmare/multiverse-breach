@@ -146,7 +146,7 @@ def main():
                 button = page.get_by_role('button', name=re.compile('MALLETTE VACCIN ANTIVIRAL'))
                 expect(button).to_be_enabled()
                 button.evaluate('button => {button.click();button.click();}')
-                expect(page.get_by_role('button', name=re.compile('ARTEFACT DEPENSE'))).to_be_disabled()
+                expect(page.get_by_role('button', name=re.compile('ARTEFACT DÉPENSÉ'))).to_be_disabled()
                 assert page.evaluate('window.__rpgAudit.events') == ['heal_squad']
                 assert page.evaluate('window.__rpgAudit.engine.heroes.every(h=>h.currentHp===h.maxHp)')
                 page.screenshot(path=str(output / f'event-{width}-spent.png'), full_page=True)
@@ -154,6 +154,50 @@ def main():
                 results.append({'case': name, 'passed': True})
             except Exception as error:
                 page.screenshot(path=str(output / f'FAIL-{name}.png'), full_page=True)
+                results.append({'case': name, 'passed': False, 'error': str(error), 'trace': traceback.format_exc(), 'page_errors': errors})
+            finally:
+                ctx.close()
+                (output/'results.json').write_text(json.dumps(results, indent=2))
+            print(('PASS ' if results[-1]['passed'] else 'FAIL ') + name, flush=True)
+        for width, lang in [(390, 'fr'), (1280, 'en')]:
+            name = f'concordat-full-gauge-{width}-{lang}'
+            ctx = browser.new_context(viewport={'width': width, 'height': 844}, has_touch=width == 390)
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda err: errors.append(str(err)))
+            page.route('**/*', lambda route: route.continue_() if urlparse(route.request.url).hostname in ('localhost', '127.0.0.1', '::1') else route.abort())
+            try:
+                page.goto(base + '/scripts/fixtures/rpg-lifecycle.html?events=1&mission=alien_pale_lattice&lang=' + lang)
+                page.wait_for_function('window.__rpgAudit?.engine?.heroes.length === 3')
+                title = 'Treillis de l’Architecte Pâle' if lang == 'fr' else 'Pale Architect Lattice'
+                expect(page.locator('h1').first).to_have_text(re.compile(re.escape(title), re.I))
+                page.evaluate("""() => {
+                  const e = window.__rpgAudit.engine;
+                  e.selectHero('seyra_tal');
+                  for (const h of e.heroes) { h.atb = 1; h.specialCharge = 0; }
+                }""")
+                drawer = open_arsenal(page)
+                button = drawer.locator('[data-signature-invocation="alien_concordat_unbroken"]')
+                expect(button).to_be_disabled()
+                expect(button).to_contain_text('118 + 4×20')
+                page.evaluate('window.__rpgAudit.engine.heroes.find(h => h.id === "seyra_tal").atb = 100')
+                expect(button).to_be_enabled()
+                page.screenshot(path=str(output / f'{name}.png'))
+                if width == 390:
+                    button.tap()
+                else:
+                    button.click()
+                expect(button).to_be_disabled()
+                expect(button).to_contain_text('DÉPENSÉ' if lang == 'fr' else 'SPENT')
+                assert page.evaluate("""() => {
+                  const h = window.__rpgAudit.engine.heroes;
+                  return h.find(u => u.id === 'seyra_tal').atb < 100 &&
+                    h.every(u => u.specialCharge === 20 && u.battleItemShield === 100);
+                }""")
+                assert not errors, errors
+                results.append({'case': name, 'passed': True})
+            except Exception as error:
+                page.screenshot(path=str(output / f'FAIL-{name}.png'))
                 results.append({'case': name, 'passed': False, 'error': str(error), 'trace': traceback.format_exc(), 'page_errors': errors})
             finally:
                 ctx.close()

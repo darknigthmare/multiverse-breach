@@ -30,6 +30,7 @@ export function combatEventPreview(item, carrier, lang = 'fr', mode = null) {
     parts.push((fr ? 'Purge ' : 'Cleanse ') + status);
   }
   if (rule.heal) parts.push((fr ? 'Équipe +' : 'Team +') + rule.heal + (fr ? ' PV' : ' HP'));
+  if (rule.charge) parts.push((fr ? 'Spécial +' : 'Special +') + rule.charge);
   if (rule.rescue)
     parts.push((fr ? 'Allié le plus faible +' : 'Weakest ally +') + rule.rescue + (fr ? ' PV' : ' HP'));
   if (rule.shield) parts.push((fr ? 'Bouclier ' : 'Shield ') + rule.shield);

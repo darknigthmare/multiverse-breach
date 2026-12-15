@@ -372,6 +372,7 @@
               w.title,
               w.roster,
               w.sourceStages,
+              w.trialTitles,
               w.eventName,
               w.cityName,
               w.kartPlace,
@@ -502,7 +503,8 @@
               '</p>' +
               notice +
               (w.peaceful ? metric('Arcs avec épreuve pacifique', w.peacefulTrials, w.peaceful) : '') +
-              metric('Intros personnelles hors modèle', w.personal - w.sharedIntro, w.personal) +
+              (w.trialTitles ? line('Épreuves pacifiques', w.trialTitles) : '') +
+              metric('Intros hors formule historique', w.personal - w.sharedIntro, w.personal) +
               line('Arcs d’univers associés', w.universeArcs) +
               '<details><summary>Lieux et identifiants des catalogues</summary>' +
               line('Entrées', w.sourceStages) +
@@ -538,7 +540,8 @@
             'Kart',
             line(w.kartAuthored ? 'Fiche dédiée' : 'Modèle partagé', w.kartPlace || w.kartLayout) +
               line('Tracé', w.kartLayout + (w.kartScenic ? ' · panoramique' : '')) +
-              line('Rallye', w.kartSurfaces.replace('slow', 'ralentissement').replace('ice', 'glace')) +
+              line('Rallye', w.kartTerrainNames) +
+              (w.kartBriefing ? line('Règle locale', w.kartBriefing) : '') +
               metric('Véhicules individualisés', w.kartPersonal, w.kartDrivers) +
               line('Fidélité validée', w.kartReviewed ? 'Oui' : 'En attente'),
           ) +

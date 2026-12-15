@@ -1,28 +1,41 @@
+import manifest from './originalUniversesManifest.json' with { type: 'json' };
 import { sharedEventRule } from './resonanceFamilies.js';
 // The Compression translates a local artefact into battle units. Amounts are
 // base values. Contacts still go through the current engine's combat rules.
-const originals = {
+const patterns = {
   neon_total_blackout: { slow: true, haste: true, shield: 55 },
-  aether_tempest_overdrive: { hit: 145, push: 22, slow: true },
-  meridian_noonfall: { hit: 130, weaken: true, slow: true },
-  iron_thunder_run: { hit: 170, push: 26, breach: true },
-  helios_sunrise_protocol: { hit: 105, burn: 22, cleanse: ['radiated'] },
-  kemet_barque_of_dawn: { cleanse: true, shield: 80, hit: 85, push: 18 },
-  roman_eternal_forum: { cleanse: true, hit: 110, rally: true },
-  greek_fourth_choice: { cleanse: true, hit: 100, perCleanse: 45 },
-  norse_bifrost_reopened: { heal: 110, hit: 75, burn: 16 },
-  inca_four_quarters_align: { heal: 130, hit: 100, shield: 40 },
-  japan_seal_yomi: { cleanse: ['glitched'], hit: 100, pulses: [35, 35] },
-  china_mandate_returned: { cleanse: true, hit: 90, perCleanse: 30, weaken: true },
-  primordia_many_beginnings: { strongest: true, hit: 110, pulses: [45, 45, 45] },
-  pirate_black_tide_broadside: { hit: 125, breach: true, rally: true },
+  aether_tempest_overdrive: { push: 22, slow: true },
+  meridian_noonfall: { weaken: true, slow: true },
+  iron_thunder_run: { push: 26, breach: true },
+  helios_sunrise_protocol: { burn: 22, cleanse: ['radiated'] },
+  kemet_barque_of_dawn: { cleanse: true, shield: 80, push: 18 },
+  roman_eternal_forum: { cleanse: true, rally: true },
+  greek_fourth_choice: { cleanse: true, perCleanse: 45 },
+  norse_bifrost_reopened: { burn: 16 },
+  inca_four_quarters_align: { shield: 40 },
+  japan_seal_yomi: { cleanse: ['glitched'], pulses: [35, 35] },
+  china_mandate_returned: { cleanse: true, perCleanse: 30, weaken: true },
+  primordia_many_beginnings: { strongest: true, pulses: [45, 45, 45] },
+  pirate_black_tide_broadside: { breach: true, rally: true },
   magic_unwritten_exception: { haste: true, rally: true, cleanse: true },
-  hell_nine_pits_revolt: { hit: 90, breach: true, pulses: [90] },
-  alien_concordat_unbroken: { cleanse: true, shield: 100, hit: 80, perCleanse: 25, pulses: [20, 20, 20, 20] },
+  hell_nine_pits_revolt: { breach: true, pulses: [98] },
+  alien_concordat_unbroken: { cleanse: true, shield: 100, perCleanse: 25, pulses: [20, 20, 20, 20] },
   lovecraft_break_testament: { cleanse: true, weaken: true, shield: 95 },
-  fantasy_seven_oaths_united: { strongest: true, hit: 80, pulses: [30, 30, 30, 30, 30, 30] },
-  uchronia_history_plural: { hit: 65, pulses: [40, 40, 40], slow: true },
+  fantasy_seven_oaths_united: { strongest: true, pulses: [28, 28, 28, 28, 28, 28] },
+  uchronia_history_plural: { pulses: [40, 40, 40], slow: true },
 };
+
+// Divide each world's authored base damage between its opening hit, echoes
+// and burn. A cleanse bonus is conditional and damage mitigation still applies.
+const originals = Object.fromEntries(
+  manifest.universes.map((world) => {
+    const { id, effect } = world.battleItems.find((item) => item.tier === 'ultimate');
+    const pattern = patterns[id];
+    const echoes = pattern.pulses?.reduce((total, amount) => total + amount, 0) || 0;
+    const hit = effect.ultimateDamage - echoes - 3 * (pattern.burn || 0);
+    return [id, { ...pattern, hit, charge: effect.charge, heal: effect.heal }];
+  }),
+);
 
 // Keep these separate from the twenty full-ATB artefacts of the campaign.
 // A signature invocation, when supported by the carrier, takes precedence.

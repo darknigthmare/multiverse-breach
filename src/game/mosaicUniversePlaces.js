@@ -16,6 +16,13 @@ import * as dlcFuturama from '../../DLC/Futurama/data/mosaicUniversePlaces.js';
 /** City source places, with localized ambience; geometry and service IDs unchanged. */
 export const UNIVERSE_HUB_PLACES = {
   ...ORIGINAL_CITY_PLACES,
+  'Nexus de Convergence': {
+    fr: 'Parvis des Trames', en: 'Thread Plaza', type: 'gate',
+    lookout: ['Balcon de la Route X', 'Route X balcony'],
+    views: [960, 212, 280, 765, 1530, 1020],
+    mood: 'Sous le balcon, Mirelle a laissé une ligne vide dans le registre pour chaque nom perdu sur la Route X.',
+    englishMood: 'Below the balcony, Mirelle left a blank line in the register for each name lost on Route X.'
+  },
   'Resident Evil': dlcResidentEvil.createUniverseHubPlaces(),
   Halo: dlcHalo.createUniverseHubPlaces(),
   'Half-Life': dlcHalfLife.createUniverseHubPlaces(),

@@ -15,7 +15,7 @@ import { getExtinctionArena } from '../../src/game/extinctionArena.js';
 import { createExtinctionResonance } from '../../src/game/extinctionResonance.js';
 import { getExtinctionFighterProfile } from '../../src/game/extinctionFighterProfiles.js';
 
-import { createKartRally } from '../../src/game/kart/kartRally.js';
+import { createKartRally, rallyBriefing, RALLY_TERRAIN } from '../../src/game/kart/kartRally.js';
 import { EngineRace, RACE_TRACKS } from '../../src/game/engineRace.js';
 const characters = Object.groupBy(HEROES_DB, (hero) => hero.universe);
 const unlockedHeroIds = [createPlayerHero().id, ...HEROES_DB.map((h) => h.id)];
@@ -69,6 +69,8 @@ export function auditTerrain() {
           kartTheme: course?.environment?.theme ?? null,
           kartLayout: course.layoutKey,
           kartSurfaces: forks.map((f) => f.surface).join(' / '),
+          kartTerrainNames: forks.map((f) => RALLY_TERRAIN[f.surface]?.fr || f.surface).join(' / '),
+          kartBriefing: rallyBriefing(track, 'fr') || '',
           kartGoal: course?.objective.type ?? null,
           kartPlace: course?.sourceLocation ?? null,
           kartScenic: Boolean(course?.raceRules.sourceNonCombat),

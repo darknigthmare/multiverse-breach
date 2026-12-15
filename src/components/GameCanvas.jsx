@@ -2318,6 +2318,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const smashObjective = stage.mode === 'Smash'
     ? engineRef.current?.getObjectiveText?.(lang)
     : null;
+  const stageTitle = stage.displayName?.[lang] || stage.name;
   const battleObjective = stage.nonCombatTrial
     ? `${lang === 'fr' ? 'Directive A.R.C.A. épreuve' : 'A.R.C.A. trial directive'}: ${smashObjective || stage.nonCombatTrial.objective?.[lang] || stage.nonCombatTrial.objective?.fr || stage.nonCombatTrial.objective?.en}`
     : stage.mode === 'Tactics'
@@ -2512,7 +2513,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           <span>{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}
             {campaignArena && engineRef.current?.maxWaves > 0 && <> · {lang === 'fr' ? 'Vague' : 'Wave'} {engineRef.current.wave}/{engineRef.current.maxWaves}</>}
           </span>
-          <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stage.name}</h1>
+          <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stageTitle}</h1>
           <p hidden={Boolean(summonCaption || rpgEnemyIntent)}>{battleObjective}</p>
           {rpgEnemyIntent && <RpgEnemyIntent intent={rpgEnemyIntent} lang={lang} speed={speedMultiplier}
             locked={sessionPaused || !!rpgTargeting || preMatchLocked || !!activeDrawer || combatBooting}
@@ -2632,7 +2633,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           tabIndex={stage.mode === 'Tactics' ? 0 : undefined}
           aria-label={stage.mode === 'Tactics'
             ? (lang === 'fr' ? 'Plateau tactique : cliquer ou utiliser les flèches pour sélectionner, Entrée pour confirmer sur les terrains à plusieurs hauteurs' : 'Tactical board: click or use arrow keys to select, Enter to confirm on multi-height terrain')
-            : (lang === 'fr' ? `Terrain de ${stage.name}` : `${stage.name} battlefield`)}
+            : (lang === 'fr' ? `Terrain de ${stageTitle}` : `${stageTitle} battlefield`)}
           onClick={handleCanvasClick}
           onPointerDown={handleTacticsPointerDown}
           onPointerMove={handleTacticsPointerMove}
@@ -3186,7 +3187,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               title={preMatchLocked
                 ? (lang === 'fr' ? 'Indisponible pendant le pre-match.' : 'Unavailable during pre-match.')
                 : eventItemUsed
-                ? (lang === 'fr' ? 'Objet evenementiel deja utilise pendant ce combat.' : 'Event item already used in this combat.')
+                ? (lang === 'fr' ? 'Objet événementiel déjà utilisé pendant ce combat.' : 'Event item already used in this combat.')
                 : (lang === 'fr' ? 'Une utilisation par combat. ' : 'Once per battle. ') + eventPreview}
               style={{
                 marginTop: '10px',
@@ -3201,8 +3202,12 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 cursor: eventItemUsed || preMatchLocked ? 'not-allowed' : 'pointer'
               }}
             >
+              {!preMatchLocked && !eventItemUsed &&
+                <span style={{ display: 'block', marginBottom: 4, fontSize: '0.75rem' }}>
+                  {lang === 'fr' ? 'Artefact équipé · 1 fois par combat' : 'Equipped artifact · Once per battle'}
+                </span>}
               🌟 {preMatchLocked
-                ? (lang === 'fr' ? 'PRE-MATCH VERROUILLE' : 'PRE-MATCH LOCKED')
+                ? (lang === 'fr' ? 'PRÉ-MATCH VERROUILLÉ' : 'PRE-MATCH LOCKED')
                 : eventItemUsed
                   ? getTranslation(lang, 'eventUsed')
                   : equippedEvent.name[lang].toUpperCase()}
@@ -3287,8 +3292,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               {stage.mode === 'RPG' && (
                 <div style={{ fontSize: '8px', color: '#aaa', marginTop: '7px', lineHeight: 1.4 }}>
                   {lang === 'fr'
-                    ? 'Commande de relique: utilisable seulement quand le combattant actif a son ATB pleine.'
-                    : 'Relic command: usable only when the active fighter has full ATB.'}
+                    ? 'Chaque relique de mission utilise la jauge ATB pleine du personnage actif.'
+                    : 'Each mission relic spends the active fighter’s full ATB gauge.'}
                 </div>
               )}
             </div>
@@ -3368,7 +3373,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         title={lang === 'fr' ? 'Briefing de mission' : 'Mission briefing'} lang={lang}>
         <div>
           <h2 style={{ margin: 0, fontSize: '18px', color: '#ff4500' }}>
-            BREACH ZONE: {stage.name}
+            {lang === 'fr' ? 'ZONE DE BRÈCHE' : 'BREACH ZONE'} · {stageTitle}
           </h2>
           <span style={{ fontSize: '11px', color: '#aaa' }}>
             {lang === 'fr' ? 'Univers' : 'Universe'}: {stage.sourceUniverses?.join(' / ') || stage.universe} ({stage.mode.toUpperCase()})

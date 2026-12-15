@@ -66,6 +66,7 @@ export function auditNarrative() {
       sharedIntro: shared.length,
       peaceful: peaceful.length,
       peacefulTrials: personal.filter((s) => s.nonCombatTrial).length,
+      trialTitles: personal.filter((s) => s.nonCombatTrial).map((s) => s.displayName.fr).join(' · '),
       peacefulDefeat: defeat.length,
       peacefulNames: defeat.map((h) => h.name).join(' · '),
       universeArcs: UNIVERSE_NARRATIVE_ARCS.filter((a) => a.universes.includes(universe)).length,

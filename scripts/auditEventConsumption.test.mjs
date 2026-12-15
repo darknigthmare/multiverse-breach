@@ -1,3 +1,4 @@
+import manifest from '../src/game/originalUniversesManifest.json' with { type: 'json' };
 import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -83,14 +84,28 @@ for (const mode of ['RPG', 'Tactics', 'Smash']) {
       const engine = make(mode);
       const actor = engine.heroes[0];
       actor.atb = 100;
+      actor.specialCharge = 3;
       actor.currentHp = 50;
       actor.statusEffects.glitched = 120;
       const enemy = engine.enemies[0];
       const original = ORIGINAL_CAMPAIGN_UNIVERSES.includes(universe);
       const rule = getResonanceEvent(item.effect);
       assert.equal(isFullGaugeEvent(item.effect), original, universe);
-      if (original) assert.ok(rule && !rule.family,universe);
+      if (original) {
+        assert.ok(rule && !rule.family,universe);
+        const world = manifest.universes.find(w => w.universe === universe);
+        const {effect} = world.battleItems.find(i => i.id === item.effect);
+        const echoes = (rule.pulses || []).reduce((sum, n) => sum + n, 0);
+        assert.equal(rule.hit + echoes + 3 * (rule.burn || 0), effect.ultimateDamage, universe);
+        assert.ok(rule.hit > 0, universe);
+        assert.equal(rule.charge, effect.charge, universe);
+        assert.equal(rule.heal, effect.heal, universe);
+      }
       assert.equal(engine.triggerCombatEvent(item.effect, actor), true, universe);
+      if (original) {
+        assert.equal(actor.specialCharge, 3 + rule.charge, universe);
+        assert.equal(actor.currentHp, 50 + (rule.heal || 0), universe);
+      }
       if (mode === 'RPG' && original) assert.equal(actor.atb, 0, universe);
       if (rule) {
         for (const lang of ['fr','en']) {
@@ -117,6 +132,7 @@ for (const mode of ['RPG', 'Tactics', 'Smash']) {
   test(`${mode} a full gauge is required in RPG and a disabled or empty activation is free`, () => {
     const engine = make(mode);
     const hero = engine.heroes[0];
+    hero.specialCharge=94;
     hero.atb=99;
     const id='alien_concordat_unbroken';
     if (mode==='RPG') assert.equal(engine.triggerCombatEvent(id,hero),false);
@@ -129,10 +145,12 @@ for (const mode of ['RPG', 'Tactics', 'Smash']) {
     assert.equal(engine.triggerCombatEvent(id,hero),false);
     engine.paused=false;
     assert.equal(hero.atb,100);
+    assert.equal(hero.specialCharge,94);
     hero.statusEffects.glitched=40;
     assert.equal(engine.triggerCombatEvent(id,hero),true);
     assert.equal(hero.statusEffects.glitched,0);
     assert.equal(hero.battleItemShield,100);
+    assert.equal(hero.specialCharge,100);
     assert.equal(engine.eventContacts.length,4);
     const before=engine.enemies[0].currentHp;
     engine.paused=true;

@@ -168,7 +168,7 @@ export const translations = {
     weaponRelic: 'RELIQUE D ARME',
     eventItem: 'ARTEFACT DE SCENE',
     useEventBtn: 'DECLENCHER L ARTEFACT',
-    eventUsed: 'ARTEFACT DEPENSE',
+    eventUsed: 'ARTEFACT DÉPENSÉ',
 
     teamSquad: 'CELLULE',
     autoBattle: 'COMBAT AUTO',
