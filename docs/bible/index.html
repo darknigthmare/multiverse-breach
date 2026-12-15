@@ -30,6 +30,7 @@ main>section{padding-block:clamp(28px,4vw,52px);border-bottom:1px solid var(--li
 small,.folio{color:var(--sea)}
 article{--tone:var(--sea);background:linear-gradient(120deg,#132935,#0e1c29);padding:clamp(20px,3vw,34px);border-top:3px solid var(--tone);display:flex;flex-direction:column;gap:18px}
 article+article{--tone:var(--sun);background:linear-gradient(120deg,#28252a,#101e2b)}
+article:last-of-type{grid-column:1/-1;--tone:#94dbff;background:linear-gradient(120deg,#102f42,#121928)}
 article small,article nav{color:var(--tone)}
 article h2 a{text-decoration:none}
 article nav{font-size:.89rem;font-weight:650;margin-top:auto}
@@ -74,7 +75,7 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <div>
 <small>Archives A.R.C.A. &nbsp; / &nbsp; 15 décembre 2026</small>
 <h1>Bible du jeu</h1>
-<p>Retrouve les appuis d’une arène au fil du combat ou explore les tenues imaginées pour chaque membre de la Convergence.</p>
+<p>Prépare un combat, imagine une tenue de la Convergence ou repère une route dans la Cité-Mosaïque.</p>
 </div>
 <article>
 <small>01 &nbsp; / &nbsp; 1 106 niveaux</small>
@@ -87,6 +88,12 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <h2><a href="costumes.html">Costumes des Trames&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
 <p>Compare une tenue de service du Nexus à une création crossover. Chaque fiche précise ce qui doit rester reconnaissable et indique les matières de l’univers d’accueil.</p>
 <nav aria-label="Accès direct aux personnages"><a href="costumes.html#player_anchor">L’Ancre</a><a href="costumes.html#arca_mirelle">Mirelle</a><a href="costumes.html#masterchief">John-117</a></nav>
+</article>
+<article>
+<small>03 &nbsp; / &nbsp; 525 quartiers</small>
+<h2><a href="cite.html">Atlas de la Cité-Mosaïque&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
+<p>Trace un trajet jusqu’à un relais ou suis les cinq étapes de la traversée. Ouvre le raccourci pour voir comment le parcours change.</p>
+<nav aria-label="Accès direct aux quartiers"><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
 </article>
 </section>
 <section id="carnet">
@@ -122,6 +129,9 @@ const shots = [
  ['relique.png','Portail · Reliques','La Lentille de Signal donne sept points d’attaque mais retire les 90 PV de la Bobine d’Ancre améliorée. Le comparateur indique le coût du changement avant tout tirage.'],
  ['protocole.png','Portail · Protocoles','Si le protocole est incompatible, le dossier propose de sélectionner un membre de l’équipe qui peut le porter.'],
  ['forge.png','Mêlée · Plan de collision','Chaque fiche distingue les surfaces où atterrir du décor à illustrer. Lis les mesures dans le repère du jeu puis sélectionne un support pour vérifier le saut.'],
+ ['cite-halo.jpg','Cité · Avant-poste UNSC','Depuis le pont d’envol, passe entre les deux pylônes. Les fossés coupent la ligne droite vers le nord. La voie périphérique mène aux relais.'],
+ ['cite-raccoon.jpg','Cité · Raccoon City','Suis les passages piétons jusqu’au commissariat. La ruelle derrière la pharmacie rejoint la cour du garage.'],
+ ['cite-reperes.png','Cité · 24 repères','Planche des bâtiments originaux dans l’ordre du jeu de base et des trois extensions originales. Les horloges, la verrière et le phare se reconnaissent depuis la rue.'],
  ['indices.png','Épreuve · Niveau 18','Collecte les huit indices dans l’ordre de ton choix. Quatre exigent un saut. Rejoins ensuite la sortie sans attaquer.']
 ];
 const find = id => document.getElementById(id);
@@ -138,7 +148,7 @@ shots.forEach(([file,title,note],i) => {
   find('titre').textContent=title;
   find('legende').textContent=note;
   find('plein').href='captures/'+file;
-  find('plein').classList.toggle('wide',![5,8,9,10,12].includes(i));
+  find('plein').classList.toggle('wide',![5,8,9,10,14,15].includes(i));
   const image = find('plein').firstElementChild;
   image.alt=title;
   image.src='captures/'+file;
@@ -148,6 +158,8 @@ shots.forEach(([file,title,note],i) => {
 find('mobile-shot').onchange = e => find('fiches').children[e.target.selectedIndex].click();
 find('fiches').firstElementChild.click();
 for (const [criterion,value,total] of [
+ ['Quartiers avec traversée et plan local',525,525],['Cartes entièrement dessinées sur mesure',2,525],
+ ['Mondes originaux avec bâtiment repère dédié',24,24],['Quartiers avec missions de personnage',61,525],
  ['Niveaux de Mêlée documentés',1106,1106],['Propositions de costumes',3824,3824],
  ['Introductions distinctes en français et anglais',1912,1912],['Départs de kart sur la chaussée',2124,2124],
  ['Boosters couverts par le comparateur',530,530],['Sprites avec six teintes vérifiées',1893,1912],

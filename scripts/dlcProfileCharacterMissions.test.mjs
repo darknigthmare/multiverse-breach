@@ -31,7 +31,7 @@ async function loadProfile(context, packIds) {
   await copyFile(path.join(root, 'src/game/mosaicCharacterFollowups.js'), path.join(directory, 'src/game/mosaicCharacterFollowups.js'));
   for (const dependency of ['mosaicCharacterStories.js', 'mosaicDistrictContracts.js', 'mosaicMissionOperations.js', 'mosaicCityDeliveries.js',
     'mosaicMissionCargo.js', 'mosaicCityRoutes.js', 'mosaicMissionWalks.js',
-    'mosaicInquiry.js', 'mosaicOriginalContracts.js', 'mosaicOriginalPlaces.js', 'originalUniversesManifest.json']) {
+    'mosaicInquiry.js', 'mosaicOriginalContracts.js', 'mosaicOriginalPlaces.js', 'mosaicPlaceProfiles.js', 'originalUniversesManifest.json']) {
     await copyFile(path.join(root, 'src/game', dependency), path.join(directory, 'src/game', dependency));
   }
   const placesPath = 'src/game/mosaicUniversePlaces.js';

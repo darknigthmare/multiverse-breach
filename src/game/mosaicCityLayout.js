@@ -1,8 +1,5 @@
-// Ground coordinates follow the actor centre. Terrain painters add the same
-// 24-unit foot offset as the existing City sprites and scenery.
-const path = (id, width, ...points) => ({ id, width, points });
-const block = (id, kind, x, y, w, h) => ({ type: 'landmark', id, kind, x, y, w, h });
-const site = (label, x, y, fr, en) => ({ id: 'relay-' + label, label, x, y, kind: 'relay', fr, en });
+import { path, block, site } from './mosaicStreetPlans.js';
+import { universeLayout } from './mosaicStreetDistricts.js';
 
 // Each shortcut cuts across a longer, always open loop. Keep portal spawns,
 // service counters and Mirelle's route clear even when the shutters are down.
@@ -87,102 +84,12 @@ const layouts = {
   }
 };
 
-// The old places, exhibits and cargo keep their coordinates. The upper
-// promenade weaves through four new islands, with a second way round each
-// one. The southern quays leave a clear walk between the three services.
-const styles = [
-  ['Jardins suspendus', 'Hanging Gardens', 'planter', 'fountain', [1, 0, 1, 0, 1]],
-  ['Machines jumelles', 'Twin Engines', 'turbine', 'plinth', [0, 1, 1, 1, 0]],
-  ['Marché des copistes', 'Scribes’ Market', 'stacks', 'kiosk', [1, 1, 0, 0, 1]],
-  ['Cour des astres', 'Star Court', 'plinth', 'fountain', [0, 0, 1, 0, 0]],
-  ['Passage des brumes', 'Mist Passage', 'fountain', 'planter', [1, 0, 0, 1, 1]],
-  ['Faubourg des verrières', 'Glass Quarter', 'kiosk', 'turbine', [0, 1, 0, 1, 0]]
-];
-
-const profiles = { forest: 0, reactor: 1, industrial: 1, military: 1, ruins: 2, gate: 3,
-  lab: 3, fog: 4, city: 5, futureCity: 5, suburb: 5, hangar: 1 };
-
-// Stable across languages, DLC filtering and roster order. Hand-picked
-// themes for the home worlds take precedence over the fallback seed.
-const homeProfiles = {
-  'Viridienne Ultime': 0, 'The Aether Crown': 0, 'Mandate of Nine Heavens': 0,
-  'Helios 56': 1, 'Iron Tempest': 1, 'Meridian Clockwork': 1, 'Infernum: Nine Pits': 1,
-  'Valedor: The Shattered Crown': 2, 'Imperium Aeternum': 2, 'Kemet: The Devoured Sun': 2,
-  'Aegea: War of the Moirai': 2, 'Tawantinsuyu: The Split Sun': 2,
-  'Nexus de Convergence': 3, 'Mythos Primordia': 3, 'Aetherion: Seven Laws of Magic': 3,
-  'Aevum Fracture': 3, 'Ilyr Concordat': 3,
-  'Thalassa Mnémique': 4, 'The Crownless Sea': 4, 'The Drowned Testament': 4,
-  'Nine Realms: Last Twilight': 4, 'Yomi no Kage': 4, 'Méridien Creux': 4, 'Neon Requiem': 5
-};
-function avenue(district) {
-  let seed = 2166136261;
-  for (const ch of district.id) seed = Math.imul(seed ^ ch.codePointAt(0), 16777619) >>> 0;
-  const profile = Object.hasOwn(homeProfiles, district.universe) ? homeProfiles[district.universe]
-    : Object.hasOwn(profiles, district.place?.type) ? profiles[district.place.type] : seed % styles.length;
-  const [fr, en, main, accent, lanes] = styles[profile];
-  const pins = [280, 635, 930, 1195, 1630].map((x, i) => {
-    const offset = ((seed >>> (i * 4)) & 15) - 8;
-    return [x + (i ? 3 : 2) * offset, (lanes[i] ? 365 : 111) + offset * 2];
-  });
-  const islands = [0, 1, 3, 4].map((i, j) => {
-    const wide = (seed >>> (20 + j)) & 1;
-    return block('island-' + i, j === 0 || j === 3 ? main : accent,
-      pins[i][0], lanes[i] ? 207 : 280, wide ? 128 : 96, wide ? 76 : 114);
-  });
-  // Keep the turn outside the full collision footprint. Each bend leaves
-  // room for the avatar to pass on either side, including the widest kiosk.
-  const lane = (id, width, ys) => path(id, width, [180, 245], [180, ys[0]],
-    ...pins.flatMap(([x], i) => i === 2 ? [[x, ys[i]]] : [[x - 80, ys[i]], [x + 80, ys[i]]]),
-    [1740, ys[4]], [1740, 245]);
-  return {
-    flow: { fr, en, points: pins.map(([x, y]) => ({ x, y })) },
-    paths: [
-      lane('skyline', 76, pins.map(p => p[1])),
-      lane('bypass', 60, lanes.map(side => side ? 100 : 395)),
-      path('ramp', 73, [930, 212], [930, 472], [750, 650]),
-      path('quays', 68, [405, 812], [405, 940], [650, 1040], [1360, 1040], [1510, 812])
-    ],
-    landmarks: [
-      ...islands,
-      block('quay-west', main, 610, 910, 118, 57),
-      block('quay-east', accent, 1310, 928, 126, 64)
-    ]
-  };
-}
-
 const promenades = {
   atrium: ['Boucle des sources', 'Spring Loop', [[205, 455], [205, 715], [520, 795], [520, 520], [790, 350]]],
   archives: ['Entre les rayons', 'Between the Stacks', [[375, 760], [505, 545], [610, 265], [762, 256], [1120, 392]]],
   forge: ['Ligne des presses', 'Press Line', [[340, 790], [455, 480], [650, 310], [969, 310], [1195, 496]]],
   threads: ['Orbite basse', 'Low Orbit', [[310, 615], [580, 962], [925, 1040], [1130, 842], [1410, 750]]]
 };
-
-function universeLayout(district) {
-  const industrial = ['city', 'reactor', 'industrial', 'military', 'hangar', 'lab'].includes(district.place?.type);
-  const x = industrial ? 1740 : 180;
-  const opposite = district.worldW - x;
-  const streets = avenue(district);
-  const bend = industrial ? 316 : 1604;
-  return {
-    flow: streets.flow,
-    paths: [
-      path('rim', 88, [x, 245], [x, 1040], [opposite, 1040], [opposite, 815],
-        [bend, 710], [bend, 542], [opposite, 425], [opposite, 245]),
-      path('core', 80, [960, 1040], [960, 650], [600, 650]),
-      path('portal', 84, [820, 1040], [820, 760]),
-      path('local', 84, [180, 812], [1740, 812]),
-      ...streets.paths
-    ],
-    landmarks: [
-      block('west', industrial ? 'turbine' : 'planter', x - 96, 580, 78, 74),
-      block('pass', 'gate', x, 580, 108, 44),
-      block('east', industrial ? 'turbine' : 'planter', x + 96, 580, 78, 74),
-      block('lookout', industrial ? 'kiosk' : 'fountain', opposite, 635, 110, 86),
-      ...streets.landmarks
-    ],
-    sites: [site('A', x, 245, 'Terrasse haute', 'Upper terrace'), site('B', opposite, 1040, 'Promenade basse', 'Lower promenade')]
-  };
-}
 
 const empty = { paths: [], sites: [], landmarks: [] };
 

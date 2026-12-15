@@ -95,9 +95,12 @@ export const getSceneHudLayout = ({ width, height, logicalHeight, hudScale = 1, 
 export const getMosaicCameraPosition = (player, district, viewport = null) => {
   const width = Number.isFinite(viewport?.width) && viewport.width > 0 ? viewport.width : 960;
   const height = Number.isFinite(viewport?.height) && viewport.height > 0 ? viewport.height : 540;
+  // Look north across the entrance plaza of a reconstructed world. The
+  // north wall and portal remain in view, even on a wide, shallow screen.
+  const focus = district.place?.biome ? .63 : .5;
   return {
     x: Math.max(0, Math.min(district.worldW - width, player.x - width / 2)),
-    y: Math.max(0, Math.min(district.worldH - height, player.y - height / 2))
+    y: Math.max(0, Math.min(district.worldH - height, player.y - height * focus))
   };
 };
 

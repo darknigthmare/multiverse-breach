@@ -1,21 +1,77 @@
-import React from 'react';
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { localHatches, localMapDestinations, localMapInk, localMapRoute } from '../game/mosaicLocalMap.js';
 import { getMosaicZoneAnchor } from '../game/mosaicCityRuntime.js';
 import { cityFlowBest, cityFlowPoint } from '../game/mosaicCityFlow.js';
 import { getRelayBest, relaySeconds } from '../game/mosaicCityRelays.js';
 import { MosaicAtlasPanel } from './MosaicCompass.jsx';
 import './MosaicDistrictMap.css';
 
-export default function MosaicDistrictMap({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel }) {
+const serviceIcons = {
+  codex: 'M-24-19L0-13L24-19V16L0 22L-24 16ZM0-13V22',
+  mission: 'M4-24L-16 4H-3L-6 24L16-6H2Z',
+  anchor: 'M0-24V19M-16-9H16M-21 5Q-11 30 0 17Q11 30 21 5',
+  exhibit: 'M-22-17H22V12H-22ZM-13 22H13M0 12V22M0-8L7-2L0 5L-7-2Z',
+  'character-mission': 'M0-21V6M0 17V23'
+};
+
+function SurveyPaper({ district, ink, patternId, paths }) {
+  return <>
+    <defs>
+      <pattern id={patternId} width="128" height="128" patternUnits="userSpaceOnUse">
+        <path d={localHatches[ink.hatch]} stroke={ink.accent} strokeWidth="3" fill="none" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill={ink.paper} />
+    <rect width="100%" height="100%" fill={`url(#${patternId})`} opacity=".11" />
+    {district.universe === 'Halo' && <g stroke={ink.accent} opacity=".2" fill="none">
+      <ellipse cx="960" cy="590" rx="958" ry="470" strokeWidth="22" transform="rotate(-16 960 590)" />
+      <ellipse cx="960" cy="590" rx="926" ry="441" strokeWidth="8" transform="rotate(-16 960 590)" />
+    </g>}
+    <g fill="none" stroke={ink.accent} strokeOpacity=".52" strokeLinejoin="round" strokeLinecap="round">
+      {paths.map(path => <polyline key={path.id} strokeWidth={path.width + 10}
+        points={path.points.map(p => p.join(',')).join(' ')} />)}
+    </g>
+  </>;
+}
+
+export default function MosaicDistrictMap(props) {
+  return props.layout.gate ? <DistrictPlan key={props.district.id} {...props} /> : null;
+}
+
+function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles }) {
   const fr = lang === 'fr';
   const { gate, sites, landmarks, paths } = layout;
-  if (!gate) return null;
+  const ink = localMapInk(district);
+  const patternId = useId();
+  const [picked, setPicked] = useState('');
+  const [zoom, setZoom] = useState(false);
+  const viewport = useRef(null);
   const services = zones.filter(z => z.action && !['relay', 'talk'].includes(z.action))
     .map(z => ({ ...z, ...getMosaicZoneAnchor(z) }));
   const best = getRelayBest(progress, district.id);
   const pin = district.worldW / 35;
   const flow = onFlow && layout.flow;
   const targetRing = flowRun && cityFlowPoint(flow, flowRun);
-  const pointers = [...(targetRing ? [targetRing] : []), ...sites, ...district.portals, ...services, gate, ...atlas.views];
+  const stops = ink && localMapDestinations(district, layout, atlas, services, lang, flowRun);
+  const destination = stops?.find(item => item.key === picked);
+  const point = destination?.point;
+  const preview = point && localMapRoute(player, point, district, obstacles);
+  const walkingSeconds = preview && Math.ceil(preview.length / ((player.speed || 2.35) * 60));
+  const centerX = point?.x ?? player.x;
+  const centerY = point?.y ?? player.y;
+  useLayoutEffect(() => {
+    const frame = viewport.current;
+    if (!zoom || !frame) return;
+    frame.scrollLeft = centerX * frame.scrollWidth / district.worldW - frame.clientWidth / 2;
+    frame.scrollTop = centerY * frame.scrollHeight / district.worldH - frame.clientHeight / 2;
+  }, [zoom, centerX, centerY, district.worldW, district.worldH]);
+  const pointers = [...(targetRing ? [targetRing] : []), ...sites, ...district.portals, ...services, gate, ...atlas.views,
+    ...(ink && flow ? flow.points : [])];
+  const crossing = useMemo(() => {
+    if (!flow) return [];
+    if (!ink) return [flow.points.map(p => p.x + ',' + p.y).join(' ')];
+    return flow.points.slice(1).map((next, i) => localMapRoute(flow.points[i], next, district, obstacles)?.path).filter(Boolean);
+  }, [district, ink, flow, obstacles]);
   const pick = event => {
     const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
@@ -33,20 +89,40 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
         : `Clock paused. ${run.passed ? 'Activate ' + run.end : 'Cross the gate'}. Return to ${run.start} to stop.`)
       : (fr ? 'Raccourci ouvert ! Active un relais pour lancer le chrono, franchis la porte puis active l’autre relais.'
         : 'Shortcut open! Start the timer at either relay, cross the gate, then activate the other relay.');
-  return <section className="mosaic-district-map" aria-label={fr ? 'Plan du quartier' : 'District map'}>
-    <header><strong>{fr ? 'Plan du quartier' : 'District map'} · M</strong>
+  return <section className="mosaic-district-map" data-map-biome={ink ? district.place.biome : undefined}
+    style={ink ? { '--map-paper': ink.paper, '--map-street': ink.street, '--map-accent': ink.accent } : undefined}
+    aria-label={fr ? 'Plan du quartier' : 'District map'}>
+    <header><strong>{ink ? district.universe : fr ? 'Plan du quartier' : 'District map'} · M</strong>
       <span>{best ? 'Record · ' + relaySeconds(best) : (fr ? 'Relais ' : 'Relays ') + sites.filter(s => s.active).length + '/2'}</span>
     </header>
     <div className="mosaic-plan-graphic">
+      {ink && <div className="mosaic-survey-title">
+        <div>
+          <strong>{district.place.landmark}</strong>
+          <span>{gate.opened ? (fr ? 'Passage ouvert' : 'Open passage') : (fr ? 'Passage fermé' : 'Closed passage')}</span>
+        </div>
+        <button type="button" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>
+          {zoom ? (fr ? 'Vue globale' : 'Fit map') : (fr ? 'Agrandir' : 'Zoom in')}
+        </button>
+      </div>}
+      <div className="mosaic-plan-viewport" ref={viewport} data-zoom={zoom} tabIndex={zoom ? 0 : undefined}
+        role={zoom ? 'region' : undefined} aria-label={zoom ? (fr ? 'Plan agrandi' : 'Magnified map') : undefined}>
       <svg viewBox={`0 0 ${district.worldW} ${district.worldH}`} onClick={pick} aria-hidden="true">
-        {paths.map(path => <polyline key={path.id} stroke="#234458" fill="none" strokeWidth={path.width}
+        {ink && <SurveyPaper district={district} ink={ink} paths={paths} patternId={patternId} />}
+        {paths.map(path => <polyline key={path.id} stroke={ink?.street || '#234458'} fill="none" strokeWidth={path.width}
           strokeLinejoin="round" strokeLinecap="round" points={path.points.map(p => p.join(',')).join(' ')} />)}
         {landmarks.map(item => <rect key={item.id} x={item.x - item.w / 2} y={item.y - item.h / 2}
-          width={item.w} height={item.h} rx="9" stroke="#98b7bd" strokeWidth="4"
-          fill={item === gate ? item.opened ? '#80ffcb' : '#ff8d9b' : '#3a5768'} />)}
+          width={item.w} height={item.h} rx="9" stroke={ink?.accent || '#98b7bd'} strokeWidth="4"
+          fill={item === gate ? item.opened ? '#80ffcb' : '#ff8d9b' : ink?.structure || '#3a5768'} />)}
+        {ink && <path transform={`translate(${gate.x} ${gate.y})`} stroke="#101c2a" strokeWidth="7" fill="none"
+          d={gate.opened ? 'M-18 2L-5 15L19-13' : 'M-14-14L14 14M-14 14L14-14'} />}
+        {preview && <g fill="none" strokeLinejoin="round" strokeLinecap="round">
+          <polyline points={preview.path} stroke="#071722" strokeWidth="30" />
+          <polyline points={preview.path} stroke="#a2ffdb" strokeWidth="14" />
+        </g>}
         {flow && <g>
-          <polyline points={flow.points.map(p => p.x + ',' + p.y).join(' ')}
-            fill="none" stroke="#d1a7ff" strokeDasharray="16 10" strokeWidth="7" />
+          {crossing.map((leg, i) => <polyline key={i} points={leg}
+            fill="none" stroke="#d1a7ff" strokeDasharray="16 10" strokeWidth="7" />)}
           {flow.points.map((p, i) => {
             const order = flowRun?.reverse ? flow.points.length - i - 1 : i;
             const color = p === targetRing ? '#ffe49b' : order < flowRun?.next ? '#85ffd9' : '#d7baff';
@@ -56,7 +132,11 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
             </g>;
           })}
         </g>}
-        {services.map(s => <rect key={s.id} x={s.x - 18} y={s.y - 18} width="36" height="36" fill="#aef6ff"><title>{s.label}</title></rect>)}
+        {services.map(s => ink ? <g key={s.id} transform={`translate(${s.x} ${s.y})`}>
+          <title>{s.label}</title>
+          <rect x="-37" y="-37" width="74" height="74" rx="10" stroke="#062234" strokeWidth="7" fill="#aef6ff" />
+          <path d={serviceIcons[s.action] || 'M-16 0H16M0-16V16'} fill="none" stroke="#051e2a" strokeWidth="7" strokeLinejoin="round" />
+        </g> : <rect key={s.id} x={s.x - 18} y={s.y - 18} width="36" height="36" fill="#aef6ff"><title>{s.label}</title></rect>)}
         {district.portals.map(p => <circle key={p.id} cx={p.x} cy={p.y} r="30" fill="#170f2c" stroke="#cfafff" strokeWidth="12"><title>{p.label}</title></circle>)}
         {sites.map(s => <g key={s.id} transform={`translate(${s.x} ${s.y})`}>
           <circle r={pin} fill={s.active ? '#80ffcb' : '#ffcf72'} />
@@ -66,8 +146,10 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
           <rect x="-36" y="-36" width="72" height="72" transform="rotate(45)" fill={view.seen ? '#8effdb' : '#162638'} stroke="#ffdb86" strokeWidth="6" />
           <text textAnchor="middle" y="19" fill={view.seen ? '#102332' : '#ffdb86'} fontSize="52" fontWeight="bold">{view.number}</text>
         </g>)}
-        <circle cx={player.x} cy={player.y} r="22" stroke="#061220" strokeWidth="9" fill="#ffea00" />
+        {preview && <circle cx={point.x} cy={point.y} r="76" stroke="#a2ffdb" fill="none" strokeWidth="11" strokeDasharray="60 19" />}
+        <circle cx={player.x} cy={player.y} r={ink ? 31 : 22} stroke="#061220" strokeWidth="9" fill="#ffea00" />
       </svg>
+      </div>
       <div className="mosaic-plan-key">
         <span>● {fr ? 'Toi' : 'You'}</span><span>○ {fr ? 'Portail' : 'Portal'}</span>
         <span className="mosaic-plan-lookout">◇ {fr ? 'Panorama' : 'Lookout'}</span>
@@ -75,6 +157,22 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
       </div>
     </div>
     <div className="mosaic-plan-instructions">
+      {ink && <div className="mosaic-local-routes">
+        <label>
+          {fr ? 'Itinéraire à pied' : 'Walking route'}
+          <select value={destination?.key || ''} onChange={event => setPicked(event.target.value)}>
+            <option value="">{fr ? 'Choisir une destination' : 'Choose a destination'}</option>
+            {stops.map(stop => <option key={stop.key} value={stop.key}>{stop.label}</option>)}
+          </select>
+        </label>
+        <div aria-live="polite">
+          {destination && (preview ? <button type="button" onClick={() => onWalk(point)} data-map-walk={destination.key}>
+            <strong>{fr ? 'Rejoindre' : 'Walk to'} · {destination.label}</strong>
+            <small>{walkingSeconds ? (fr ? 'À pied · environ ' : 'On foot · about ') + walkingSeconds + ' s'
+              : fr ? 'Sur place' : 'Already here'}</small>
+          </button> : <span>{fr ? 'Passage inaccessible.' : 'No clear route.'}</span>)}
+        </div>
+      </div>}
       <p>{help}</p>
       <div className="mosaic-plan-actions">
         {sites.map(s => <button key={s.id} type="button" data-relay={s.label} data-objective={target === s.label} onClick={() => onWalk(s)}>
@@ -113,11 +211,11 @@ export default function MosaicDistrictMap({ lang, district, layout, zones, playe
     </section>}
     {atlasIndex && <MosaicAtlasPanel atlas={atlas} index={atlasIndex} buttonRef={atlasButtonRef}
       lang={lang} onWalk={onWalk} onTravel={onTravel} />}
-    <details>
+    {!ink && <details>
       <summary>{fr ? 'Rejoindre un portail ou une borne' : 'Walk to a portal or terminal'}</summary>
       <div className="mosaic-plan-actions">
         {district.portals.concat(services).map(s => <button type="button" key={s.id} onClick={() => onWalk(s)}>{s.label}</button>)}
       </div>
-    </details>
+    </details>}
   </section>;
 }

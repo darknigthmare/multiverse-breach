@@ -9,7 +9,8 @@ import { getUniverseHubId, getCityAtlas } from '../src/game/mosaicCityAtlas.js';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
 import { getMosaicExhibits, getMosaicExhibitZones } from '../src/game/mosaicExhibits.js';
-import { advanceMosaicPlayer, getMosaicZoneAnchor, getMosaicSceneObstacles, resolveMosaicInteraction } from '../src/game/mosaicCityRuntime.js';
+import { mosaicResidentArrivals } from '../src/game/mosaicStreetResidents.js';
+import { advanceMosaicPlayer, getMosaicZoneAnchor, getMosaicSceneObstacles, isMosaicPositionBlocked, resolveMosaicInteraction } from '../src/game/mosaicCityRuntime.js';
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, normalizeMosaicCharacterMissions,
   getMosaicCharacterMissionObjective, getMosaicCharacterMissionZones, startMosaicCharacterMission,
   advanceMosaicCharacterMission, resolveMosaicCharacterMission, getMosaicCharacterMissionWorldObjects,
@@ -22,7 +23,8 @@ const returningWorlds = ['Ilyr Concordat', 'Valedor: The Shattered Crown'];
 function contextFor(universe) {
   const residents = HEROES_DB.filter(hero => hero.universe === universe);
   const unlockedHeroIds = [createPlayerHero().id, ...residents.map(hero => hero.id)];
-  const district = { id: getUniverseHubId(universe), universe, worldW: 1920, worldH: 1180, place: getUniverseHubPlace(universe, 'fr') };
+  const district = { id: getUniverseHubId(universe), universe, worldW: 1920, worldH: 1180, place: getUniverseHubPlace(universe, 'fr'),
+    spawn: { x: 820, y: 760 }, portals: [{ x: 820, y: 910 }] };
   const exhibits = getMosaicExhibits(EQUIP_ITEMS_DB, universe);
   const anchor = { id: `${district.id}-core`, universe, action: 'anchor', x: 760, y: 875, w: 400, h: 150 };
   return { district, residents, exhibits, anchor, unlockedHeroIds };
@@ -33,13 +35,29 @@ const catalog = getMosaicCharacterMissionCatalog(context);
 const guestWorlds = DLC_PACK_MANIFESTS.filter(pack =>
   pack.modules.some(module => module.path === 'data/mosaicCharacterMissions.js')).map(pack => pack.universe);
 const allCatalog = ['Nexus de Convergence', ...guestWorlds, ...districtWorlds].flatMap(universe => getMosaicCharacterMissionCatalog(contextFor(universe)));
-function sceneFor(progress, mission) {
+function sceneFor(progress, mission, cache = new Map()) {
   const { district, anchor, residents, exhibits } = contextFor(mission.universe);
   const objective = getMosaicCharacterMissionObjective(progress, mission);
-  const zones = [anchor, ...getMosaicExhibitZones(district, exhibits), ...getMosaicCharacterMissionZones(progress, allCatalog)];
+  // Include all service desks and the full street plan. A fixed line of
+  // residents at y=520 put some senders in the middle of solid buildings.
+  const zones = [
+    { id: district.id + '-anchor', action: 'talk', x: 610, y: 280, w: 640, h: 280 },
+    { id: district.id + '-memory', action: 'codex', x: 190, y: 710, w: 430, h: 205 },
+    { id: district.id + '-breach', action: 'mission', x: 1245, y: 710, w: 430, h: 205 },
+    anchor, ...getMosaicExhibitZones(district, exhibits), ...getMosaicCharacterMissionZones(progress, allCatalog)
+  ];
   const objects = getMosaicCharacterMissionWorldObjects(progress, allCatalog, zones);
-  return { zones, propZones: getMosaicCharacterMissionPropZones(objects, zones),
-    npcs: residents.map((hero, index) => ({ hero, x: 720 + index * 38, y: 520 })), objective };
+  const propZones = getMosaicCharacterMissionPropZones(objects, zones);
+  const layout = getMosaicCityLayout(district);
+  const obstacles = [...getMosaicSceneObstacles(district, [...zones, ...propZones]), ...getMosaicLayoutObstacles(layout)];
+  const arrivals = mosaicResidentArrivals({ district, layout, residents, zones, obstacles, cache });
+  const npcs = residents.map((hero, index) => {
+    const point = arrivals[index];
+    cache.set(hero.id, point);
+    assert.ok(!isMosaicPositionBlocked(point, obstacles), district.id + ' ' + hero.id);
+    return { hero, ...point };
+  });
+  return { zones, propZones, npcs, objective };
 }
 function resolved(progress, mission) {
   const scene = sceneFor(progress, mission), { targetId: id, targetType: type } = scene.objective;
@@ -139,9 +157,10 @@ for (const mission of allCatalog) {
     let progress = startMosaicCharacterMission(finishedPrerequisite(mission, originRoute), mission).progress;
     const state = { player: { x: 820, y: 760, speed: 2.35 }, keys: {}, npcs: [], obstacles: [] };
     const buildings = getMosaicLayoutObstacles(getMosaicCityLayout(district));
+    const residentCache = new Map();
     let moved = 0;
     for (let index = 0; index < mission.steps.length; index++) {
-      let { objective, zones, propZones, npcs } = sceneFor(progress, mission);
+      let { objective, zones, propZones, npcs } = sceneFor(progress, mission, residentCache);
       assert.equal(objective.index, index);
       assert.equal(progress.records[mission.id].completed, false);
       if (objective.step.type === 'decision') {
@@ -169,7 +188,7 @@ for (const mission of allCatalog) {
           assert.equal(advanceMosaicCharacterMission(progress, mission, resolved(progress, mission)).reason, 'walk_pending');
           assert.equal(JSON.stringify(progress), beforeWalk, 'an interaction alone cannot invent a route');
           while (!getMosaicCharacterMissionObjective(progress, mission).walk.completed) {
-            const currentScene = sceneFor(progress, mission), target = currentScene.objective.walk.next;
+            const currentScene = sceneFor(progress, mission, residentCache), target = currentScene.objective.walk.next;
             state.npcs = currentScene.npcs;
             state.obstacles = getMosaicSceneObstacles(district, [...currentScene.zones, ...currentScene.propZones]).concat(buildings);
             state.destination = { x: target.x, y: target.y }; state.destinationRoute = null;
@@ -190,7 +209,7 @@ for (const mission of allCatalog) {
             assert.deepEqual(getMosaicCharacterMissionObjective(restored, mission).walk, savedWalk);
             progress = restored;
           }
-          ({ objective, zones, propZones, npcs } = sceneFor(progress, mission));
+          ({ objective, zones, propZones, npcs } = sceneFor(progress, mission, residentCache));
         }
         const preferred = { type: objective.targetType, id: objective.targetId };
         state.npcs = npcs; state.obstacles = getMosaicSceneObstacles(district, [...zones, ...propZones]).concat(buildings);

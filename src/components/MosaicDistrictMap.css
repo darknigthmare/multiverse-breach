@@ -77,3 +77,86 @@
 .mosaic-location .mosaic-compass[data-guidance="flow"] { color: #dbbaff; }
 .mosaic-flow-panel button { background: #252043; border-color: #9884c3; }
 .mosaic-flow-panel [data-flow="stop"] { color: #ffd9b9; }
+
+.mosaic-district-map[data-map-biome] {
+  background: linear-gradient(120deg, var(--map-paper), #091725 84%);
+  border-color: var(--map-street);
+  border-top: 3px solid var(--map-accent);
+  padding: clamp(.55rem, 2.8vw, 1rem);
+  gap: .9rem;
+}
+.mosaic-district-map[data-map-biome] > header strong {
+  color: var(--map-accent);
+  font-size: 1.07rem;
+}
+.mosaic-district-map[data-map-biome] :is(.mosaic-plan-graphic, .mosaic-plan-instructions, .mosaic-local-routes, .mosaic-local-routes label) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.mosaic-survey-title {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .15rem .4rem;
+  font-size: .87rem;
+  color: var(--map-accent);
+}
+.mosaic-survey-title span { color: #d7e5e9; }
+.mosaic-district-map[data-map-biome] svg {
+  outline-color: var(--map-accent);
+  border-radius: .2rem;
+  min-width: 0;
+}
+.mosaic-district-map[data-map-biome] svg text { font-family: system-ui, sans-serif; }
+.mosaic-district-map[data-map-biome] .mosaic-plan-key { justify-content: start; gap: .3rem .85rem; }
+.mosaic-local-routes, .mosaic-local-routes label {
+  display: grid;
+  gap: .4rem;
+  color: var(--map-accent);
+  font-weight: 650;
+}
+.mosaic-local-routes select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: .5rem;
+  font: 500 1rem/1.35 system-ui, sans-serif;
+  color: #effbff;
+  background: #0e2230;
+  border: 1px solid var(--map-accent);
+  border-radius: .3rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.mosaic-local-routes select:focus-visible { outline: 3px solid #ffdc79; outline-offset: 2px; }
+.mosaic-local-routes button {
+  width: 100%;
+  background: #123b39;
+  border-color: #9af4d6;
+  gap: .12rem;
+}
+.mosaic-district-map[data-map-biome] :is(button, select, summary) { scroll-margin-block: 7rem 2rem; }
+.mosaic-local-routes div:empty { display: none; }
+.mosaic-survey-title > div { display: grid; align-content: center; }
+.mosaic-survey-title button {
+  background: var(--map-paper);
+  color: var(--map-accent);
+  border-color: var(--map-street);
+  padding: .5rem .85rem;
+}
+.mosaic-plan-viewport { min-width: 0; }
+.mosaic-plan-viewport svg { display: block; }
+.mosaic-plan-viewport[data-zoom=true] {
+  overflow: auto;
+  max-height: min(52dvh, 30rem);
+  scrollbar-color: var(--map-accent) var(--map-paper);
+  outline: 1px solid var(--map-accent);
+}
+.mosaic-plan-viewport[data-zoom=true]:focus-visible { outline: 3px solid #ffdc79; }
+.mosaic-district-map[data-map-biome] .mosaic-plan-viewport[data-zoom=true] svg {
+  width: 185%;
+  min-width: 38rem;
+  outline: none;
+}

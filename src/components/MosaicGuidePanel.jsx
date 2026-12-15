@@ -6,7 +6,7 @@ const GUIDE_STEPS = ['move', 'interact', 'objective'];
 const CITY_COMMAND_KEYS = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', 'z', 'q', 'e']);
 
 /** Presentation state only: folding the guide never pauses or advances it. */
-export default function MosaicGuidePanel({ lang = 'fr', title, body, step, onPause, onOpenDetails }) {
+export default function MosaicGuidePanel({ lang = 'fr', localDistrict = false, title, body, step, onPause, onOpenDetails }) {
   const fr = lang === 'fr';
   const contentId = useId();
   const toggleRef = useRef(null);
@@ -35,6 +35,11 @@ export default function MosaicGuidePanel({ lang = 'fr', title, body, step, onPau
       lowViewport.removeEventListener('change', collapseForShortViewport);
     };
   }, []);
+
+  // The introductory directions refer to the central Atrium, so leave a
+  // shortcut to the same instructions without covering the street on arrival.
+  if (localDistrict) return <button type="button" className="mosaic-local-guide" onClick={onOpenDetails}
+    aria-haspopup="dialog" aria-label={fr ? 'Lire le guide dans le terminal' : 'Read the guide in the terminal'}>Guide</button>;
 
   return <section className={`mosaic-city-guide mosaic-city-guide--collapsible${compact ? ' mosaic-city-guide--compact' : ''}`} aria-label={fr ? 'Premiers pas dans la Cité' : 'First steps in the City'} onKeyDown={event => {
     // Keep native scrolling and activation, while the focused guide owns City

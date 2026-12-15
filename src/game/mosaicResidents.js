@@ -30,3 +30,14 @@ export function getMosaicResidentView(residents = [], { group = 0, guideId = nul
     total: residents.length, matching: matches.length, page: currentPage, pageCount
   };
 }
+
+// The directory still includes every recruit. Only the neighbours of this
+// particular world wander in by default. A visitor joins by explicit request.
+export function getMosaicStreetResidents(catalog, view, universe, invitedId) {
+  if (!universe) return view.groupItems;
+  const local = view.groupItems.filter(hero => hero.universe === universe);
+  const guest = invitedId && catalog.find(hero => hero.id === invitedId && hero.universe !== universe);
+  if (!guest) return local;
+  const hosts = local.length ? local : catalog.filter(hero => hero.universe === universe);
+  return [...hosts.slice(0, MOSAIC_RESIDENT_GROUP_SIZE - 1), guest];
+}

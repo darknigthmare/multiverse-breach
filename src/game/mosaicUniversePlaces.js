@@ -1,4 +1,5 @@
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
+import { CITY_SATELLITES, MISSION_BIOMES } from './mosaicPlaceProfiles.js';
 import { ORIGINAL_CITY_PLACES } from './mosaicOriginalPlaces.js';
 import * as dlcResidentEvil from '../../DLC/ResidentEvil/data/mosaicUniversePlaces.js';
 import * as dlcHalo from '../../DLC/Halo/data/mosaicUniversePlaces.js';
@@ -97,12 +98,21 @@ export const UNIVERSE_HUB_PLACES = {
 
 const localizedPlace = (key, lang) => {
   const place = UNIVERSE_HUB_PLACES[key];
-  return { ...place, mood: lang === 'en' ? place.englishMood || place.mood : place.mood };
+  return { ...place, biome: MISSION_BIOMES[key], landmark: place.lookout[lang === 'en' ? 1 : 0],
+    mood: lang === 'en' ? place.englishMood || place.mood : place.mood };
 };
 
 export const getUniverseHubPlace = (universe, lang = 'fr') => {
   const direct = Object.hasOwn(UNIVERSE_HUB_PLACES, universe) ? localizedPlace(universe, lang) : null;
   if (direct) return { ...direct, name: direct[lang] || direct.fr || direct.en };
+  // Keep the original generic collision family and the corresponding atlas
+  // coordinates. The art and street plan are chosen by biome, independently.
+  if (Object.hasOwn(CITY_SATELLITES, universe)) {
+    const place = CITY_SATELLITES[universe];
+    return { ...place, type: 'generic', name: lang === 'en' ? place.en : place.fr,
+      landmark: place.lookout[lang === 'en' ? 1 : 0],
+      mood: lang === 'en' ? place.englishMood : place.mood };
+  }
   const lower = String(universe || '').toLowerCase();
   if (lower.includes('resident') && Object.hasOwn(UNIVERSE_HUB_PLACES, 'Resident Evil')) return { ...localizedPlace('Resident Evil', lang), name: 'Raccoon City' };
   return {

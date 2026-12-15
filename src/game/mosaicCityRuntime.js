@@ -41,7 +41,7 @@ export const MOSAIC_PERSON_RADIUS = 14;
 
 // Only raised scenery has a solid footprint. Roads, fog, rings and the
 // translucent district outlines are floor markings, not invisible walls.
-export const getMosaicScenery = district => district?.universe && district.place?.type === 'city'
+export const getMosaicScenery = district => district?.universe && !district.place?.biome && district.place?.type === 'city'
   ? Array.from({ length: 9 }, (_, index) => {
     const y = 250 + (index % 3) * 28;
     const h = 250 - (index % 2) * 44;

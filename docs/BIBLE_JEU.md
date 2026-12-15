@@ -5,7 +5,7 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
-**Complément du 15 décembre 2026** · [Bible interactive et captures](bible/index.html) · [Plateformes par niveau](bible/plateformes.html) · [Costumes Nexus et crossover par personnage](bible/costumes.html) · [Avancement vérifié](bible/README.md)
+**Complément du 15 décembre 2026** · [Bible interactive et captures](bible/index.html) · [Plateformes par niveau](bible/plateformes.html) · [Costumes Nexus et crossover par personnage](bible/costumes.html) · [Atlas de la Cité](bible/cite.html) · [Avancement vérifié](bible/README.md)
 
 ## 1. Concept fondateur
 
@@ -333,3 +333,15 @@ Ces études sont des indications pour la production artistique. Le recueil disti
 **Portail.** Le dossier du booster compare les reliques au matériel porté, améliorations comprises. Vérifie les pertes en PV autant que les gains en attaque. Pour un protocole, choisis un porteur compatible. Changer de filtre ou suivre une carte laisse les probabilités et les ressources intactes.
 
 Le [carnet de jeu](bible/index.html#carnet) illustre ces parcours. Le [bilan détaillé](bible/README.md) distingue les mesures du moteur, les essais en navigateur et les productions graphiques restantes.
+
+## 29. La Galerie des Trames · 15 décembre 2026
+
+A.R.C.A. maintient un passage vers une parcelle de chaque univers dont l’Ancre a recruté un habitant. Les trois vitrines, le Codex et le passage de retour sont les points communs du réseau. Les habitants du lieu accueillent l’Ancre. Depuis le répertoire du terminal, elle peut aussi faire venir un compagnon d’une autre Trame.
+
+**L’avant-poste UNSC** se lit depuis les hauteurs. Le pont d’envol s’interrompt devant des failles où l’on aperçoit l’anneau. Les pylônes encadrent la montée, la coursive mène au hangar et le retour par le bord du plateau offre une seconde approche.
+
+**Raccoon City** se lit à hauteur de rue. Sous la pluie, le parvis du commissariat ferme la perspective du boulevard. Les feux des voitures se reflètent sur le bitume. Pour gagner l’arrière du bâtiment, cherche la rue de la pharmacie ou l’escalier de service.
+
+**La traversée** relie cinq anneaux. Dans le plan, commence par l’aller. Repère les sorties vers la place puis tente le retour. Le meilleur temps et la plus longue série sont enregistrés pour chaque sens. Les deux relais ouvrent un raccourci permanent dans la progression du quartier.
+
+L’[atlas interactif](bible/cite.html) permet d’étudier ces embranchements avant d’entrer dans la Galerie. Le [guide de visite](bible/CITE.md) décrit le partage entre les décors propres à un lieu et les constructions issues des 24 milieux.

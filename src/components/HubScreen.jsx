@@ -54,8 +54,12 @@ import { createExtinctionResonance, getExtinctionCircle, getExtinctionLinkHint, 
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
 import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, getExtinctionHuntLock, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
-import { getMosaicResidentCatalog, getMosaicResidentView, MOSAIC_RESIDENT_GROUP_SIZE } from '../game/mosaicResidents.js';
+import { mosaicResidentArrivals } from '../game/mosaicStreetResidents.js';
+import { getMosaicResidentCatalog, getMosaicResidentView, getMosaicStreetResidents, MOSAIC_RESIDENT_GROUP_SIZE } from '../game/mosaicResidents.js';
 import { beginMosaicResidentDialogue, getMosaicResidentDialogue, getMosaicReconnaissanceLedger } from '../game/mosaicResidentDialogue.js';
+import { getPortalBoosterArt } from '../game/portalBoosterCatalog.js';
+import { drawStreetService } from '../game/mosaicStreetServices.js';
+import { drawStreetCodex } from '../game/mosaicStreetCodex.js';
 import { getUniverseHubPlace } from '../game/mosaicUniversePlaces.js';
 import { getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
 import CharacterWardrobe from './CharacterWardrobe.jsx';
@@ -139,7 +143,7 @@ import { calculateSquadReadiness, proposeRelicAssignment, proposeSquad } from '.
 import SquadProposalPanel from './SquadProposalPanel';
 import AnchorCustomizationPanel from './AnchorCustomizationPanel';
 import { HeroRosterList, HeroTrainingControls, SquadMemberCard, SquadReserveCard, AnchorIdentityPanel } from './HubCommandDeck';
-import { advanceMosaicGuide, advanceMosaicPlayer, clampMosaicPosition, createMosaicGuide, findMosaicResidentSpot, findMosaicWalkablePosition, getMosaicDestinationView, getMosaicDrawDepth, getMosaicGuideStep, getMosaicInteractionTargets, getMosaicScenery, getMosaicSceneObstacles, getMosaicUniverseCatalog, getMosaicZoneAnchor, isMosaicPositionBlocked, isMosaicSegmentClear, MOSAIC_CITY_ART, MOSAIC_WELCOME, resolveMosaicInteraction, transitionMosaicGuide } from '../game/mosaicCityRuntime';
+import { advanceMosaicGuide, advanceMosaicPlayer, clampMosaicPosition, createMosaicGuide, findMosaicWalkablePosition, getMosaicDestinationView, getMosaicDrawDepth, getMosaicGuideStep, getMosaicInteractionTargets, getMosaicScenery, getMosaicSceneObstacles, getMosaicUniverseCatalog, getMosaicZoneAnchor, isMosaicPositionBlocked, isMosaicSegmentClear, MOSAIC_CITY_ART, MOSAIC_WELCOME, resolveMosaicInteraction, transitionMosaicGuide } from '../game/mosaicCityRuntime';
 import { createFixedStepClock } from '../game/fixedStepClock';
 import {
   ARC_UNLOCK_RULES,
@@ -2040,6 +2044,7 @@ function MosaicCityHub({
   const [residentPage, setResidentPage] = useState(0);
   const [residentGroups, setResidentGroups] = useState({});
   const [residentTarget, setResidentTarget] = useState(null);
+  const [invited, setInvited] = useState(null);
   const residentCacheRef = useRef({ district: '', entries: new Map() });
   const [nearHeroId, setNearHeroId] = useState(null);
   const [nearZoneId, setNearZoneId] = useState(null);
@@ -2050,9 +2055,7 @@ function MosaicCityHub({
   const nearHeroIdRef = useRef(null);
   const currentZoneRef = useRef('atrium');
   const currentDistrictRef = useRef(savedLocation?.districtId || 'atrium');
-  const [hubLog, setHubLog] = useState(lang === 'fr'
-    ? 'A.R.C.A. maintient la Cite-Mosaique stable. Deplace ton Ancre et synchronise les signatures proches.'
-    : 'A.R.C.A. keeps Mosaic City stable. Move your Anchor and synchronize nearby signatures.');
+  const [lastMessage, setHubLog] = useState('');
   const unlockedSet = useMemo(() => new Set(unlockedHeroes), [unlockedHeroes]);
   const safeHeroes = useMemo(() => (heroes || []).filter(Boolean), [heroes]);
   const ownedHeroes = useMemo(() => safeHeroes.filter(hero => hero.id !== 'player_anchor' && unlockedSet.has(hero.id)), [safeHeroes, unlockedSet]);
@@ -2168,6 +2171,19 @@ function MosaicCityHub({
   };
   }, [lang, unlockedUniverses, visibleThreadUniverses]);
   const district = districts[currentDistrict] || districts.atrium;
+  const hubLog = lastMessage || district.place?.mood || (lang === 'fr'
+    ? 'A.R.C.A. maintient la Cité-Mosaïque stable. Déplace ton Ancre et synchronise les signatures proches.'
+    : 'A.R.C.A. keeps Mosaic City stable. Move your Anchor and synchronize nearby signatures.');
+  const codexCover = useRef(null);
+  useEffect(() => {
+    const url = district.universe && getPortalBoosterArt(district.universe);
+    if (!url) return;
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = url;
+    codexCover.current = image;
+    return () => { codexCover.current = null; };
+  }, [district.universe]);
   const exhibits = useMemo(() => getMosaicExhibits(EQUIP_ITEMS_DB, district.universe, { inventory, disabled: disabledGearIds, lang }), [district.universe, inventory, disabledGearIds, lang]);
   const exhibitView = useMemo(() => getMosaicExhibitView(exhibits, { query: exhibitQuery, page: exhibitPage }), [exhibits, exhibitQuery, exhibitPage]);
   const residentCatalog = useMemo(() => getMosaicResidentCatalog(safeHeroes, unlockedHeroes, district.universe), [safeHeroes, unlockedHeroes, district.universe]);
@@ -2413,9 +2429,9 @@ function MosaicCityHub({
   const playerName = playerProfile?.pseudo || playerProfile?.name || playerProfile?.username || (lang === 'fr' ? 'Ancre Joueur' : 'Player Anchor');
   const currentZoneData = zones.find(zone => zone.id === currentZone) || district;
   const cityEchoes = getCityEndingEchoes(campaignProgress, lang);
-  const cityLocationHeading = cityEchoes[0]?.heading || (lang === 'fr' ? 'CITÉ-MOSAÏQUE' : 'MOSAIC CITY');
+  const cityLocationHeading = district.universe || cityEchoes[0]?.heading || (lang === 'fr' ? 'CITÉ-MOSAÏQUE' : 'MOSAIC CITY');
   const cityLocationZoneLabel = currentZoneData.label === district.label ? '' : currentZoneData.label;
-  const sceneHudRef = useSceneViewport(canvasRef, 540, true, cityLocationRef,
+  const sceneHudRef = useSceneViewport(canvasRef, district.place?.biome ? 664 : 540, true, cityLocationRef,
     JSON.stringify([cityLocationHeading, district.label, cityLocationZoneLabel]));
   const nearZoneData = zones.find(zone => zone.id === nearZoneId) || null;
   const districtStats = district.universe ? (universeStageStats[district.universe] || { total: 0, cleared: 0 }) : null;
@@ -2454,7 +2470,8 @@ function MosaicCityHub({
   useEffect(() => {
     const districtHeroes = residentCatalog;
     const guideHero = residentGuide;
-    const visibleResidents = residentView.groupItems;
+    const visibleResidents = getMosaicStreetResidents(residentCatalog, residentView, district.universe,
+      invited?.district === currentDistrict ? invited.id : null);
     const layoutKey = JSON.stringify([currentDistrict, completedStages.length, zones.map(zone => [zone.id, zone.x, zone.y, zone.w, zone.h]), visibleResidents.map(hero => hero.id), guideHero?.id]);
     const sameResidentDistrict = residentCacheRef.current.district === currentDistrict;
     if (!sameResidentDistrict) residentCacheRef.current = { district: currentDistrict, entries: new Map() };
@@ -2467,31 +2484,22 @@ function MosaicCityHub({
     }
     npcLayoutRef.current = layoutKey;
     if (sameResidentDistrict) for (const npc of stateRef.current.npcs) if (!npc.isGuide) cache.set(npc.hero.id, npc);
-    const residentZones = serviceZones.filter(zone => zone.action !== 'relay');
-    const reserved = [stateRef.current.player, district.spawn, ...district.portals, ...cityLayout.sites,
-      ...cityLayout.flow.points.map(point => ({ ...point, clearance: 74 })),
-      ...zones.filter(zone => zone.action && !['talk', 'relay'].includes(zone.action)).map(getMosaicZoneAnchor),
-      ...visibleResidents.map(hero => cache.get(hero.id)).filter(Boolean)];
-    if (guideHero) reserved.push({ x: 910, y: 520 });
-    if (cityLayout.gate) reserved.push({ ...cityLayout.gate, clearance: 135 });
+    const arrivals = mosaicResidentArrivals({
+      district, layout: cityLayout, residents: visibleResidents, zones, obstacles: sceneObstacles,
+      player: stateRef.current.player, cache, guide: guideHero ? { x: 910, y: 520 } : null
+    });
     stateRef.current.npcs = visibleResidents.map((hero, index) => {
-      const previous = cache.get(hero.id);
-      if (previous) return { ...previous, hero };
-      const zone = residentZones[index % Math.max(1, residentZones.length)] || district;
+      const position = arrivals[index];
+      if (position === cache.get(hero.id)) return { ...position, hero };
       const compatibleCount = districtHeroes.filter(other => other.id !== hero.id && (other.universe === hero.universe || other.category === hero.category)).length;
       const routine = compatibleCount && index % 4 === 1 ? 'talk' : index % 3 === 0 ? 'walk' : 'idle';
-      const position = findMosaicResidentSpot({
-        x: zone.x + 34 + ((index * 41) % Math.max(60, zone.w - 68)),
-        y: zone.y + 32 + ((index * 29) % Math.max(38, zone.h - 54))
-      }, district, sceneObstacles, reserved);
-      reserved.push(position);
       return {
         hero,
         x: position.x,
         y: position.y,
         baseX: position.x,
         baseY: position.y,
-        zoneId: zone.id,
+        zoneId: position.zoneId,
         routine,
         reaction: completedStages.length > 0 && index % 5 === 0,
         phase: index * 0.73,
@@ -2499,7 +2507,7 @@ function MosaicCityHub({
       };
     });
     if (guideHero) stateRef.current.npcs.unshift({ hero: guideHero, x: 910, y: 520, baseX: 910, baseY: 520, zoneId: 'atrium', routine: 'idle', phase: 0, facing: -1, isGuide: true });
-  }, [completedStages.length, currentDistrict, district, residentCatalog, residentGuide, residentView.groupItems, safeHeroes, sceneObstacles, zones, cityLayout, serviceZones]);
+  }, [completedStages.length, currentDistrict, district, residentCatalog, residentGuide, residentView, invited, safeHeroes, sceneObstacles, zones, cityLayout]);
 
   useEffect(() => {
     if (!residentTarget) return;
@@ -2586,6 +2594,7 @@ function MosaicCityHub({
     const target = districts[portal.target] || districts.atrium;
     const spawn = clampMosaicPosition(portal.spawn || target.spawn, target);
     setResidentTarget(null);
+    setInvited(null);
     setReconnaissanceTarget(null);
     setResidentQuery(''); setResidentPage(0);
     setExhibitQuery(''); setExhibitPage(0); setSelectedExhibitId(null);
@@ -2615,13 +2624,11 @@ function MosaicCityHub({
     if (journeyTo && (journeyTo !== target.id || vistaId || journalEntry)) {
       setJourneyRequest({ from: target.id, to: journeyTo, vistaId, journalEntry });
     }
-    setHubLog(journeyTo === target.id
+    setHubLog(target.place?.mood || (journeyTo === target.id
       ? (lang === 'fr'
         ? `Arrivée · ${target.label}. Ouvre le carnet pour choisir la suite.`
         : `Arrived · ${target.label}. Open the journal to choose your next step.`)
-      : lang === 'fr'
-      ? `Transition de portail: ${target.label}. ${target.universe ? 'Salle d univers dediee ouverte dans la Galerie des Trames.' : 'La camera suit ton Ancre dans une zone plus large.'}`
-      : `Portal transition: ${target.label}. ${target.universe ? 'Dedicated universe room opened inside the Thread Gallery.' : 'The camera now follows your Anchor through a larger zone.'}`);
+      : (lang === 'fr' ? 'Arrivée · ' : 'Arrival · ') + target.label));
     sound.playSfx('special');
   }, [districts, lang]);
 
@@ -2881,6 +2888,8 @@ function MosaicCityHub({
         ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.fillRect(x - 18, y + 21, 36, 7);
         drawPixelSprite(ctx, x, y + 24 + bob, renderedHero, stateRef.current.t, facing, isPlayer ? 78 : 68, 'nexus');
+        // Keep shop signs and silhouettes legible on a busy street.
+        if (district.universe && !isPlayer && Math.hypot(stateRef.current.player.x - x, stateRef.current.player.y - y) > 160) return null;
         const nameplate = drawMosaicNameplate(ctx, x, y, label, { player: isPlayer, cargo: missionCargoRef.current, hint });
         if (!isPlayer) return null;
         return [
@@ -3064,7 +3073,8 @@ function MosaicCityHub({
       if (district.universe) {
         const place = district.place || getUniverseHubPlace(district.universe, lang);
         const mood = place.mood || LORE_DB[district.universe]?.desc?.[lang] || district.role;
-        drawMosaicUniverseScenery(ctx, district, place, districtProgress, still ? 0 : sceneTime, mood);
+        drawMosaicUniverseScenery(ctx, district, place, districtProgress, still ? 0 : sceneTime, mood,
+          { layout: cityLayout, player: state.player, reducedMotion: still });
       }
       const bearing = getCityBearing(state, { district, zones, layout: cityLayout, atlas, lantern,
         letter: mirelleJourney?.stop, objective: walkingObjective, onward, lang });
@@ -3095,7 +3105,13 @@ function MosaicCityHub({
           if (npc.type === 'terminal') {
             const zone = npc.zone;
             const anchor = getMosaicZoneAnchor(zone);
-            drawMosaicService(ctx, zone, anchor);
+            if (district.place?.biome && zone.action === 'codex') {
+              drawStreetCodex(ctx, district, anchor, codexCover.current, state.player);
+            } else if (district.place?.biome && ['mission', 'anchor', 'exhibit'].includes(zone.action)) {
+              drawStreetService(ctx, district, zone, anchor, { player: state.player, time: sceneTime, reducedMotion: still });
+            } else {
+              drawMosaicService(ctx, zone, anchor);
+            }
             return;
           }
           if (npc.type === 'mission-object') {
@@ -3115,7 +3131,7 @@ function MosaicCityHub({
           else if (npc.reaction) hint = lang === 'fr' ? 'Arc scellé ?' : 'Arc sealed?';
           else if (npc.routine === 'talk') hint = lang === 'fr' ? 'Discussion' : 'Talking';
           drawPixelPerson(npc.x, npc.y, hero.primaryColor, hero.secondaryColor, npc.facing,
-            String(hero.name || '?').slice(0, 8), false, { ...hero, state: npc.sceneState }, hint);
+            String(hero.name || '?').slice(0, district.universe ? 21 : 8), false, { ...hero, state: npc.sceneState }, hint);
           if (canTalk) {
             ctx.strokeStyle = '#ffea00';
             ctx.lineWidth = 2;
@@ -3150,7 +3166,7 @@ function MosaicCityHub({
       const miniY = minimap?.y ?? canvas.height - miniH - 14;
       const sx = miniW / district.worldW;
       const sy = miniH / district.worldH;
-      drawCityMiniStreets(ctx, cityLayout, atlas, serviceZones, { x: miniX, y: miniY, w: miniW, h: miniH, sx, sy });
+      drawCityMiniStreets(ctx, cityLayout, atlas, serviceZones, { x: miniX, y: miniY, w: miniW, h: miniH, sx, sy, district });
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
       ctx.strokeRect(miniX + state.camera.x * sx, miniY + state.camera.y * sy, Math.min(canvas.width, district.worldW - state.camera.x) * sx, Math.min(canvas.height, district.worldH - state.camera.y) * sy);
       (district.portals || []).forEach(portal => {
@@ -3376,6 +3392,8 @@ function MosaicCityHub({
     clearCityDestination();
     nearHeroRef.current = null; nearHeroIdRef.current = null; setNearHeroId(null);
     nearbyInteractionRef.current = null; setNearbyLabel('');
+    setInvited(district.universe && entry.hero.universe !== district.universe
+      ? { district: currentDistrict, id: entry.hero.id } : null);
     setResidentGroups(previous => ({ ...previous, [currentDistrict]: entry.group }));
     setResidentTarget({ id: entry.hero.id, district: currentDistrict });
     setCityMenuOpen(false);
@@ -3567,7 +3585,7 @@ function MosaicCityHub({
             </section>
           )}
           {!welcomeOpen && !guideAutoDeferred && guideState.status === 'active' ? (
-            <MosaicGuidePanel lang={lang} title={guideCopy.title} body={guideCopy.body} step={guideStep} onPause={() => { cityTerminalButtonRef.current?.focus({ preventScroll: true }); controlGuide('pause'); }} onOpenDetails={openGuideDetails} />
+            <MosaicGuidePanel localDistrict={Boolean(district.universe)} lang={lang} title={guideCopy.title} body={guideCopy.body} step={guideStep} onPause={() => { cityTerminalButtonRef.current?.focus({ preventScroll: true }); controlGuide('pause'); }} onOpenDetails={openGuideDetails} />
           ) : null}
         </div>
         <button ref={cityTerminalButtonRef} type="button" className="btn-retro" onClick={() => { setJournalMissionId(null); setCityMenuOpen(true); }} aria-haspopup="dialog">{lang === 'fr' ? 'TERMINAL · JOURNAL' : 'TERMINAL · JOURNAL'}</button>
@@ -3608,7 +3626,7 @@ function MosaicCityHub({
               <h3>{district.label}</h3>
               <p>{lang === 'fr' ? 'Les habitants, les passages et les lieux que tu peux rejoindre à pied.' : 'People, passages and places you can reach on foot.'}</p>
             </header>
-            <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} zones={zones} player={stateRef.current.player}
+            <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} obstacles={sceneObstacles} zones={zones} player={stateRef.current.player}
               run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap}
               flowRun={stateRef.current.flowRun} onFlow={selectCityFlow}
               atlas={atlas} atlasIndex={atlasIndex} atlasButtonRef={atlasButtonRef} onTravel={travelToDistrict} />
@@ -3627,7 +3645,10 @@ function MosaicCityHub({
               <p role="status">{residentView.matching} / {residentView.total} · {lang === 'fr' ? 'Groupe présent' : 'Present group'} {residentView.group + 1} / {residentView.groupCount}</p>
               <div className="mosaic-resident-results">
                 {residentView.items.map(entry => <button key={entry.hero.id} type="button" className="btn-retro" data-resident-id={entry.hero.id} onClick={() => approachResident(entry)}>
-                  <strong>{entry.hero.name}</strong><span>{entry.hero.universe}</span><small>{lang === 'fr' ? 'Rejoindre' : 'Approach'} · {lang === 'fr' ? 'groupe' : 'group'} {entry.group + 1}</small>
+                  <strong>{entry.hero.name}</strong><span>{entry.hero.universe}</span>
+                  <small>{district.universe && district.universe !== entry.hero.universe
+                    ? (lang === 'fr' ? 'Inviter ici' : 'Invite here')
+                    : (lang === 'fr' ? 'Rejoindre' : 'Approach') + ' · ' + (lang === 'fr' ? 'groupe ' : 'group ') + (entry.group + 1)}</small>
                 </button>)}
               </div>
               {!residentView.matching && <p>{lang === 'fr' ? 'Aucun habitant possédé ne correspond.' : 'No owned resident matches.'}</p>}

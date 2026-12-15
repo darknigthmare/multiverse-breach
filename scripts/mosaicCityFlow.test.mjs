@@ -7,7 +7,7 @@ import { MOSAIC_CHARACTER_MISSIONS, normalizeMosaicCharacterMissions } from '../
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
 import { districts, obstaclesFor } from './fixtures/mosaicDistricts.mjs';
 
-test('the six avenues preserve every cargo, mission and lantern coordinate and all the entry points', t => {
+test('the local street networks preserve every cargo, mission and lantern coordinate and all the entry points', t => {
   const protectedPoints = [{x:395,y:160},{x:1480,y:165},{x:1240,y:1040},{x:820,y:910}];
   function collect(value) {
     if (!value || typeof value !== 'object') return;
@@ -33,11 +33,11 @@ test('the six avenues preserve every cargo, mission and lantern coordinate and a
     shapes.add(coords);
     themes.add(layout.flow.fr);
     assert.equal(JSON.stringify(getMosaicLayoutObstacles(getMosaicCityLayout({ ...district, label: 'EN' }))), coords);
-    assert.equal(layout.landmarks.length, 10);
+    assert.ok(layout.landmarks.length >= 10, district.id);
   }
   t.diagnostic(shapes.size + ' distinct footprints, ' + themes.size + ' avenue themes');
-  assert.equal(themes.size, 6);
-  assert.ok(shapes.size > 500);
+  assert.equal(themes.size, districts.filter(d => d.universe).length);
+  assert.equal(shapes.size, districts.filter(d => d.universe).length);
 });
 
 test('a run needs movement in the correct district and order, never loses progress on a missed link', () => {

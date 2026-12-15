@@ -63,3 +63,17 @@
   overflow-wrap: anywhere;
 }
 .mosaic-carried-item strong { color: #ffe2a8; }
+
+.mosaic-world-column > .mosaic-local-guide {
+  justify-self: start;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 6px 14px;
+  color: #d3fff5;
+  background: #051826e8;
+  border: 1px solid #65bead;
+  border-radius: 6px;
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+}
+.mosaic-local-guide:focus-visible { outline: 3px solid #ffe486; }

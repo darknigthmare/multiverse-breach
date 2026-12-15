@@ -1,3 +1,4 @@
+import { localMapInk } from './mosaicLocalMap.js';
 import { getMosaicZoneAnchor, MOSAIC_PERSON_FOOT_OFFSET } from './mosaicCityRuntime.js';
 
 const circle = Math.PI * 2;
@@ -131,30 +132,43 @@ export function drawCityBearings(ctx, state, atlas, bearing, time) {
 
 export function drawCityMiniStreets(ctx, layout, atlas, zones, rect) {
   const { x, y, w, h, sx, sy } = rect;
+  const ink = localMapInk(rect.district);
   ctx.save();
   ctx.translate(x, y);
-  ctx.fillStyle = '#061225ed'; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = '#83bfc6'; ctx.lineWidth = 1;
+  ctx.fillStyle = ink?.paper || '#061225ed'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = ink?.accent || '#83bfc6'; ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, w, h);
   ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#285065';
+  ctx.strokeStyle = ink?.street || '#285065';
   for (const path of layout.paths) {
-    ctx.lineWidth = Math.max(2, path.width * Math.min(sx, sy) * .72);
+    ctx.lineWidth = Math.max(2, path.width * Math.min(sx, sy) * (ink ? 1 : .72));
     ctx.beginPath();
     for (const [px, py] of path.points) ctx.lineTo(px * sx, py * sy);
     ctx.stroke();
   }
   for (const obj of layout.landmarks) {
     if (obj.kind === 'gate') continue;
-    ctx.fillStyle = '#3b5264';
-    ctx.fillRect((obj.x - obj.w / 2) * sx, (obj.y - obj.h / 2) * sy, obj.w * sx, obj.h * sy);
+    const left = (obj.x - obj.w / 2) * sx, top = (obj.y - obj.h / 2) * sy;
+    ctx.fillStyle = ink?.structure || '#3b5264';
+    ctx.fillRect(left, top, obj.w * sx, obj.h * sy);
+    if (ink) {
+      ctx.lineWidth = .75;
+      ctx.strokeStyle = ink.accent;
+      ctx.strokeRect(left, top, obj.w * sx, obj.h * sy);
+    }
   }
   for (const zone of zones) {
     if (!zone.action || ['talk', 'relay', 'lantern'].includes(zone.action)) continue;
     const anchor = getMosaicZoneAnchor(zone);
+    const size = ink ? Math.max(3, Math.min(5, w * .035)) : 3;
+    const ax = anchor.x * sx - size / 2, ay = anchor.y * sy - size / 2;
+    if (ink) {
+      ctx.fillStyle = '#051e2a';
+      ctx.fillRect(ax - 1, ay - 1, size + 2, size + 2);
+    }
     ctx.fillStyle = '#bdefff';
-    ctx.fillRect(anchor.x * sx - 1.5, anchor.y * sy - 1.5, 3, 3);
+    ctx.fillRect(ax, ay, size, size);
   }
   ctx.lineWidth = 1;
   for (const view of atlas.views) {

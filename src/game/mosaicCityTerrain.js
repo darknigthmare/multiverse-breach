@@ -1,3 +1,7 @@
+import { drawRingGround, drawRingLandmark, drawRingAir } from './mosaicRingArt.js';
+import { drawRainGround, drawRainLandmark, drawRainAir } from './mosaicRainArt.js';
+import { drawBiomeGround, drawBiomeAir } from './mosaicBiomeGround.js';
+import { drawBiomeLandmark } from './mosaicBiomeArchitecture.js';
 import { MOSAIC_PERSON_FOOT_OFFSET, getMosaicZoneAnchor } from './mosaicCityRuntime.js';
 
 // All layout points live in actor space. Only the renderer translates to the
@@ -5,6 +9,17 @@ import { MOSAIC_PERSON_FOOT_OFFSET, getMosaicZoneAnchor } from './mosaicCityRunt
 const FOOT = MOSAIC_PERSON_FOOT_OFFSET;
 const CIRCLE = Math.PI * 2;
 const floors = new WeakMap();
+const worldArt = { ground: drawBiomeGround, prop: drawBiomeLandmark, air: drawBiomeAir };
+const ringArt = { ground: drawRingGround, prop: drawRingLandmark, air: drawRingAir };
+const rainArt = { ground: drawRainGround, prop: drawRainLandmark, air: drawRainAir };
+
+function localArt(district) {
+  if (!district.place?.biome) return null;
+  if (district.universe === 'Halo') return ringArt;
+  if (district.universe === 'Resident Evil' || district.universe === 'Resident Evil 2') return rainArt;
+  return worldArt;
+}
+
 const palettes = {
   atrium:   { floor: '#1b3543', path: '#315766', trim: '#b99358', light: '#62efda', shade: '#081724' },
   archives: { floor: '#392a31', path: '#235155', trim: '#d09d5c', light: '#ffdc84', shade: '#160f1a' },
@@ -218,6 +233,8 @@ function drawSeal(ctx, x, y, radius, theme) {
 }
 
 function drawFloor(ctx,district,layout,theme) {
+  const local = localArt(district);
+  if (local) return local.ground(ctx, district, layout);
   const {worldW:w,worldH:h} = district;
   const random = randomSequence(w + h * 31);
   drawPaving(ctx,district,theme,random);
@@ -293,13 +310,17 @@ export function drawMosaicCityTerrain(ctx, district, layout, timeSeconds, { redu
     ctx.drawImage(backdrop,(w-bw)/2,(h-bh)/2,bw,bh);
   }
   let floor = floors.get(ctx);
-  if (!floor || floor.id !== district.id || floor.paths !== layout.paths || floor.image.width !== w || floor.image.height !== h) {
+  // The route generator depends only on the world. A quest update creates
+  // a fresh layout object, but leaves the ground unchanged. Gate and relay
+  // states are always rendered on the live layer.
+  const key = district.place?.biome || layout.paths;
+  if (!floor || floor.id !== district.id || floor.key !== key || floor.image.width !== w || floor.image.height !== h) {
     const image = ctx.canvas?.ownerDocument?.createElement('canvas');
     if (image) {
       image.width = w;
       image.height = h;
       drawFloor(image.getContext('2d'), district, layout, theme);
-      floor = { id: district.id, paths: layout.paths, image };
+      floor = { id: district.id, key, image };
       floors.set(ctx,floor);
     } else {
       drawFloor(ctx,district,layout,theme);
@@ -488,6 +509,8 @@ function drawTurbine(ctx,w,h,time,theme) {
 }
 
 export function drawMosaicCityLandmark(ctx, district, landmark, timeSeconds, {reducedMotion = false, player} = {}) {
+  const local = localArt(district);
+  if (local) return local.prop(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion });
   const {x,y,w,h,kind,opened} = landmark;
   const time = reducedMotion ? 0 : timeSeconds;
   const theme=palette(district);
@@ -607,6 +630,14 @@ export function drawMosaicCitySignage(ctx, district, zones, timeSeconds, {
       }
       continue;
     }
+    if (district.place?.biome && ['codex', 'exhibit', 'mission', 'anchor'].includes(zone.action)) {
+      if (nearby) {
+        glow(ctx,x,y+10,68,tone,.38);
+        const below = player && player.y <= y && Math.abs(player.x-x)<105;
+        nameplate(ctx,'E · '+zone.label,x,below ? y+54 : y-(zone.action==='codex'?100:78),tone,true);
+      }
+      continue;
+    }
     glow(ctx,x,y+10,74,tone,nearby ? .46 : .15);
     oval(ctx,x,y+14,40,16,'#0b1425',tone,nearby ? 3 : 1);
     if (zone.action !== 'exhibit' || nearby) {
@@ -657,7 +688,9 @@ export function drawMosaicCityBuilding(ctx, building, progress, player) {
   ctx.restore();
 }
 
-export function drawMosaicUniverseScenery(ctx, district, place, progress, time, mood) {
+export function drawMosaicUniverseScenery(ctx, district, place, progress, time, mood, options = {}) {
+  const local = localArt(district);
+  if (local && options.layout) return local.air(ctx, district, options.layout, time, options);
   const { worldW: w, color } = district;
   ctx.save();
   ctx.globalAlpha = .26 + progress * .25;

@@ -7,6 +7,7 @@ import { HEROES_DB } from '../../src/game/heroes.js';
 import { createPlayerHero } from '../../src/game/playerHero.js';
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionStep, localizeCityMission } from '../../src/game/mosaicCharacterMissions.js';
 import { getMosaicMissionOperation } from '../../src/game/mosaicMissionOperations.js';
+import { getUniverseHubId } from '../../src/game/mosaicCityAtlas.js';
 import { getMosaicZoneAnchor, getMosaicSceneObstacles, MOSAIC_INTERACTION_RANGE } from '../../src/game/mosaicCityRuntime.js';
 import '../../src/index.css';
 import './combatHarness.css';
@@ -178,7 +179,12 @@ audit.failRender = () => {
 export function Harness(){
   const [paused,setPaused]=useState(false), [dedicated,setDedicated]=useState(mode==='city');
   const [mounted,setMounted]=useState(true), [revision,setRevision]=useState(0);
-  const [saved,setSaved]=useState(null), [guide,setGuide]=useState(null);
+  // Start at the normal arrival point through the same restoration path as a saved location.
+  const entry = mode === 'city' && catalog.find(hero => hero.universe === params.get('district'));
+  const [saved,setSaved]=useState(() => entry ? {
+    districtId: getUniverseHubId(entry.universe), player: { x: 820, y: 760, facing: 1 }
+  } : null);
+  const [guide,setGuide]=useState(entry ? { welcomeSeen: true } : null);
   const [reconnaissance,setReconnaissance]=useState(null);
   const [characterMissions,setCharacterMissions]=useState(null);
   const [exit,setExit]=useState(0);

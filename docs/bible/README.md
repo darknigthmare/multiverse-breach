@@ -1,10 +1,12 @@
 # Multiverse Breach · Guide des Trames
 
-**15 décembre 2026** · Jeu `de4b559f6` · Référence précédente `5674370be`
+**15 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente `5674370be`
 
-[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [13 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
+[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [Guide de visite](CITE.md) · [16 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
-Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi le chapitre 28 de `docs/BIBLE_JEU.md`.
+Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi les chapitres 28 et 29 de `docs/BIBLE_JEU.md`.
+
+Les nouvelles mesures et les trois images de la Cité sont détaillées dans le [guide de visite](CITE.md). Les mesures des autres modes restent celles du relevé initial.
 
 ## Avancement par critère
 
@@ -12,6 +14,11 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 
 | Critère vérifié | Couverture | Reste |
 |---|---:|---:|
+| Cité, quartier thématique et traversée bilingue | 525/525 · 100 % | 0 |
+| Cité, traversées réalisées dans les deux sens | 1 050/1 050 · 100 % | 0 |
+| Cité, bâtiments repères des mondes originaux | 24/24 · 100 % | 0 |
+| Cité, cartes avec dessin intégral propre au lieu | 2/525 · 0,38 % | 523 |
+| Cité, univers avec missions de personnages | 61/525 · 11,62 % | 464 |
 | Mêlée, arènes documentées à partir des collisions | 570/570 · 100 % | 0 |
 | Mêlée, épreuves pacifiques documentées | 536/536 · 100 % | 0 |
 | Arènes libres par univers et gabarits du moteur | 525/525 et 41/41 · 100 % | 0 |
