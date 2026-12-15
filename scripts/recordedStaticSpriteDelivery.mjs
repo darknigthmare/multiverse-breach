@@ -55,6 +55,10 @@ export async function verifyRecordedStaticSpriteDelivery({ entry, previous, rece
     && receipt.image.channels === 4 && receipt.image.format === 'png', 'recorded image dimensions mismatch');
   require(layout?.columns === 1 && layout.rows === 1 && receipt.layout?.columns === 1
     && receipt.layout.rows === 1, 'runtime/receipt layout is not 1x1');
+  const sourceFacing = receipt.layout.sourceFacing ?? 'right';
+  require(['left', 'right'].includes(sourceFacing)
+    && (layout.sourceFacing ?? 'right') === sourceFacing
+    && (previous.sourceFacing ?? 'right') === sourceFacing, 'source facing mismatch');
   require(previous.frameCount === 1 && previous.animated === false
     && receipt.layout.frameCount === 1 && receipt.layout.animated === false, 'frame count mismatch');
   require(isDeepStrictEqual(previous.frame, { width: metadata.width, height: metadata.height, columns: 1, rows: ['idle'] }), 'recorded frame geometry mismatch');
@@ -84,6 +88,7 @@ export async function verifyRecordedStaticSpriteDelivery({ entry, previous, rece
     animated: false,
     animationStatus: 'pending',
     renderTrim: { ...receipt.layout.trim },
+    ...(sourceFacing === 'left' ? { sourceFacing } : {}),
     visualReviewStatus: receipt.visualReview.status,
     canonicalFidelityApproved: false,
     exactOneToOneStatus: 'unverified'

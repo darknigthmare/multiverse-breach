@@ -1,5 +1,10 @@
 # Reprise des poses statiques — 15 décembre 2026
 
+**Suite publiée après autorisation :** [Frankenturret statique, rendu natif et
+correctif de l’audit Naru](frankenturret-continuation.md). Cette suite ajoute
+un PNG. Le bilan ci-dessous conserve le résultat de la passe initiale, sans
+nouvelle image, publiée séparément au commit `c805d59`.
+
 ## État réel de cette continuation
 
 La reprise part de la PR #36, commit `5f82dc9a2dd1f40c98cff2c0133f5d38b2383efd`.

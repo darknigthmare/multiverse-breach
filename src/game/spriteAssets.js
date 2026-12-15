@@ -555,6 +555,16 @@ export const SPRITE_SHEET_LAYOUTS = {
     trim: { bottom: 69 },
     rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
   },
+  '/sprites/generated/bosses/portal/frankenturret-cube.png': {
+    // One static left-facing figure; movement/combat animations remain pending.
+    columns: 1,
+    rows: 1,
+    sourceFacing: 'left',
+    // Native 1254 px PNG: all alpha > 1 pixels end at y=1120. Keep 24 px
+    // below the feet for the renderer's source-space ground offset.
+    trim: { bottom: 110 },
+    rowByState: { idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0 }
+  },
   '/sprites/generated/bosses/the-aether-crown/lord-pneuma.png': {
     columns: 1,
     rows: 1,

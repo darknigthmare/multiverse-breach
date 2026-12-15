@@ -485,7 +485,9 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(facing, 1);
+  // Generated sheets normally face right; preserve an explicitly documented
+  // left-facing source while still making the actor face its current target.
+  ctx.scale(facing * (layout.sourceFacing === 'left' ? -1 : 1), 1);
   ctx.filter = entity?.spriteFilter || 'none';
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(

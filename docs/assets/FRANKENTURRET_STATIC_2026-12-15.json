@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-15",
+  "scope": "One full-body static Portal 2 enemy image; no completed animation sheet or exact 1:1 certification.",
+  "kind": "enemy",
+  "id": "portal-frankenturret-cube",
+  "name": "Frankenturret Cube",
+  "universe": "Portal",
+  "output": "/sprites/generated/bosses/portal/frankenturret-cube.png",
+  "referenceUrl": "https://theportalwiki.com/wiki/File:Portal2_MonsterTurret_b.png",
+  "references": [
+    {
+      "role": "Portal 2 game-model screenshot; two visible front feet, rear occluded; community hosting with Valve game provenance",
+      "url": "https://theportalwiki.com/wiki/File:Portal2_MonsterTurret_b.png",
+      "imageUrl": "https://i1.theportalwiki.net/img/c/c5/Portal2_MonsterTurret_b.png",
+      "localReferenceFilename": "frankenturret_portal2_model.png",
+      "bytes": 425408,
+      "sha256": "aa6563223aa0ef5da4745ef5a4f6ec5cd1006e2165ff8ffdb0375f495a060924",
+      "width": 687,
+      "height": 856
+    }
+  ],
+  "referenceCredit": "Portal 2 game model, Valve Corporation (2011); source screenshot hosted by Portal Wiki, not an official Valve CDN.",
+  "referenceImagesRedistributed": false,
+  "generation": {
+    "provider": "OpenAI",
+    "interface": "built-in image_gen",
+    "model": "not reported by tool",
+    "generationId": "exec-75cf8e39-ba7a-433d-8ccb-85abdaa6f9ac",
+    "transparentBackground": true,
+    "prompt": "Use case: style-transfer. Asset type: one full-body static 2D game sprite for Multiverse Breach. The attached reference is the original Portal 2 Frankenturret (Monster Turret) model, a single cube-and-turret hybrid. Redraw this exact complete machine as a crisp hand-painted 2D sprite. Preserve the twin tall narrow white turret front shells with two separate red radial optical eyes, their staggered heights, scratched off-white surfaces, dark exposed interior, compact gray weighted-cube body with large recessed circular side detail and beveled reinforced corners, visible cables and the two slender black front legs with white curved upper guards. Keep the mechanical proportions, the physical joins and the recognizable silhouette of the game reference. Use a three-quarter side view facing right, neutral still pose, whole body and every foot and shell tip inside a square canvas with generous clear padding. Clean dark contours and controlled cel shading suitable for a 2D battle game at 128–256px display height. Match the reference's white, gray, dark metal and red-eye palette. True transparent background. No floor, shadow, scenery, new appendages, other robot, effects, captions, labels or watermark. Exactly one single static pose, no grid and no animation sheet. The original source is tightly framed: make the subject smaller within the canvas to retain its entire outline.",
+    "promptSha256": "5b09cfea35ecd826a2b1aa6bb5a500deca0ac47e7dfa828b7776cb629bd3046e"
+  },
+  "image": {
+    "format": "png",
+    "width": 1254,
+    "height": 1254,
+    "channels": 4,
+    "bytes": 832328,
+    "sha256": "3bb56b7d39cad638be4fbf182ef47814276ca8ea17364d9bfcb95336de6c593a"
+  },
+  "processing": {
+    "operation": "Original generated PNG copied byte-for-byte; no pixel edits, resizing, recoloring or duplicated animation frames.",
+    "bytesUnchangedFromGeneration": true,
+    "alphaBoundsThreshold": 1,
+    "visibleAlphaBounds": {
+      "left": 240,
+      "top": 171,
+      "right": 1008,
+      "bottom": 1120
+    },
+    "boundsConvention": "right and bottom are exclusive; visible means alpha > 1",
+    "visiblePixels": 364452,
+    "fullyTransparentPixels": 1203878,
+    "maximumAlphaOutsideRenderRectangle": 1
+  },
+  "layout": {
+    "columns": 1,
+    "rows": 1,
+    "frameCount": 1,
+    "animated": false,
+    "sourceFacing": "left",
+    "trim": {
+      "bottom": 110
+    },
+    "sourceRectangle": {
+      "x": 0,
+      "y": 0,
+      "width": 1254,
+      "height": 1144
+    },
+    "groundOffsetSourcePixels": 24,
+    "statesSharingStaticFrame": [
+      "idle",
+      "run",
+      "attack",
+      "defense",
+      "support",
+      "special",
+      "hit",
+      "dead"
+    ]
+  },
+  "animationStatus": "pending",
+  "fileAvailable": true,
+  "provenanceStatus": "recorded-static-imagegen",
+  "historicalAnimationLedgerModified": false,
+  "visualReview": {
+    "status": "close-to-reference",
+    "reviewedAt": "2026-12-15",
+    "method": "Independent comparison against the Portal 2 model screenshot, followed by native Canvas2D game-scale review.",
+    "observations": [
+      "The cube, recessed side disk, two staggered turret shells, paired red radial eyes and two visible narrow feet match the reference silhouette.",
+      "The complete shell and feet fit inside the generated image; no meaningful silhouette pixel lies outside the render rectangle.",
+      "Native facing is left like the reference. The renderer uses explicit sourceFacing to match gameplay target orientation."
+    ],
+    "canonicalFidelityApproved": false,
+    "exactOneToOneStatus": "unverified",
+    "limitations": [
+      "One static pose shared by every combat state; movement, attack and hit animations remain pending.",
+      "The image is more illustrated and contrasted than the original game model. Fine panels, cable routing and interior markings are interpreted.",
+      "Shell thickness, elongation and cube perspective differ slightly from the source; exact 1:1 fidelity is not approved.",
+      "The source view shows two feet and occludes the rear; no unseen geometry is claimed.",
+      "The prompt requested right-facing, but the result follows the left-facing source; this is corrected by runtime orientation, without altering the PNG."
+    ]
+  },
+  "canonicalFidelityApproved": false,
+  "visualAnchor": "Portal 2 Weighted Storage Cube joined to two sentry turret fronts, white worn shells, two red optics and exposed black mechanical legs.",
+  "incarnation": "Portal 2 (2011) — Wheatley turret-cube hybrid"
+}

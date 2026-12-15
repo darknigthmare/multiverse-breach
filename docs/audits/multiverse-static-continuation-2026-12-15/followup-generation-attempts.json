@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-15",
+  "sourceCommit": "c805d59d0024c134620d1193f6b946717e02897b",
+  "scope": "Independent static sprite requests after authorization and publication of the catalog-preservation correction. No output is treated as delivered without image bytes.",
+  "attempts": [
+    {
+      "key": "portal-aperture-security-turret",
+      "kind": "enemy",
+      "name": "Aperture Security Turret",
+      "universe": "Portal",
+      "output": "/sprites/generated/bosses/portal/aperture-security-turret.png",
+      "prompt": "Use case: style-transfer. Asset type: one full-body static 2D game sprite for Multiverse Breach. The attached image is the official Valve Portal 2 turret reference, showing the entire machine. Redraw that exact Aperture Science sentry turret as a crisp hand-painted 2D battle sprite, preserving its original proportions, white elongated rounded central shell, single red optical eye, thin antenna, black recessed mechanisms, open paired white side panels, and exactly three slender black legs with their white upper coverings. Keep the same three-quarter view facing slightly right as the reference, with the whole antenna and all three feet visible. The silhouette and mechanical arrangement must match the reference; do not redesign it as a humanoid or another robot. One neutral deployed pose, no attack or effects. Clean dark contours, controlled cel shading and restrained surface highlights, readable at 128–256 pixels. Center one complete turret on a square canvas with comfortable transparent padding around every extremity. True alpha transparency. Remove the reference backdrop, floor, cast shadow, border, corner branding and all text. No scene, no other object, no grid, no duplicate poses, no labels. This is a single static sprite, not an animation sheet.",
+      "transparentBackground": true,
+      "references": [
+        {
+          "filename": "turret_official_9s.png",
+          "sha256": "bb9627536bedb26e5c4b267cab47dd0b490b4060c810f4d9c712750961c6cb45",
+          "bytes": 141359,
+          "width": 940,
+          "height": 528,
+          "sourceUrl": "https://www.thinkwithportals.com/media_15.php",
+          "steamAppDetails": "https://store.steampowered.com/api/appdetails?appids=620",
+          "movieId": 80752,
+          "extractionSeconds": 9,
+          "role": "Full-body three-quarter reference from official Valve Portal 2 - Turrets (English) trailer; all three feet and antenna visible."
+        }
+      ],
+      "result": {
+        "status": "rejected",
+        "code": "moderation_blocked",
+        "stage": "output",
+        "categories": [
+          "other"
+        ],
+        "requestId": "a0e66426-643b-434b-bfa6-ff03c564dd0e",
+        "imagesReturned": 0,
+        "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID a0e66426-643b-434b-bfa6-ff03c564dd0e.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")"
+      },
+      "activation": false,
+      "retried": false,
+      "promptSha256": "0b8adb6c602eb4a57d0daf4eac1e3ae7eb3631467840a461823b51bdcc4e324c"
+    },
+    {
+      "key": "portal-frankenturret-cube",
+      "kind": "enemy",
+      "name": "Frankenturret Cube",
+      "universe": "Portal",
+      "output": "/sprites/generated/bosses/portal/frankenturret-cube.png",
+      "prompt": "Use case: style-transfer. Asset type: one full-body static 2D game sprite for Multiverse Breach. The attached reference is the original Portal 2 Frankenturret (Monster Turret) model, a single cube-and-turret hybrid. Redraw this exact complete machine as a crisp hand-painted 2D sprite. Preserve the twin tall narrow white turret front shells with two separate red radial optical eyes, their staggered heights, scratched off-white surfaces, dark exposed interior, compact gray weighted-cube body with large recessed circular side detail and beveled reinforced corners, visible cables and the two slender black front legs with white curved upper guards. Keep the mechanical proportions, the physical joins and the recognizable silhouette of the game reference. Use a three-quarter side view facing right, neutral still pose, whole body and every foot and shell tip inside a square canvas with generous clear padding. Clean dark contours and controlled cel shading suitable for a 2D battle game at 128–256px display height. Match the reference's white, gray, dark metal and red-eye palette. True transparent background. No floor, shadow, scenery, new appendages, other robot, effects, captions, labels or watermark. Exactly one single static pose, no grid and no animation sheet. The original source is tightly framed: make the subject smaller within the canvas to retain its entire outline.",
+      "promptSha256": "5b09cfea35ecd826a2b1aa6bb5a500deca0ac47e7dfa828b7776cb629bd3046e",
+      "transparentBackground": true,
+      "references": [
+        {
+          "role": "Portal 2 game-model screenshot; two visible front feet, rear occluded; community hosting with Valve game provenance",
+          "url": "https://theportalwiki.com/wiki/File:Portal2_MonsterTurret_b.png",
+          "imageUrl": "https://i1.theportalwiki.net/img/c/c5/Portal2_MonsterTurret_b.png",
+          "localReferenceFilename": "frankenturret_portal2_model.png",
+          "bytes": 425408,
+          "sha256": "aa6563223aa0ef5da4745ef5a4f6ec5cd1006e2165ff8ffdb0375f495a060924",
+          "width": 687,
+          "height": 856
+        }
+      ],
+      "result": {
+        "status": "generated",
+        "generationId": "exec-75cf8e39-ba7a-433d-8ccb-85abdaa6f9ac",
+        "imagesReturned": 1,
+        "image": {
+          "format": "png",
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "bytes": 832328,
+          "sha256": "3bb56b7d39cad638be4fbf182ef47814276ca8ea17364d9bfcb95336de6c593a"
+        },
+        "provenanceRecord": "docs/assets/FRANKENTURRET_STATIC_2026-12-15.json"
+      },
+      "activation": true,
+      "retried": false
+    }
+  ],
+  "newImagesDelivered": 1,
+  "referenceImagesRedistributed": false
+}

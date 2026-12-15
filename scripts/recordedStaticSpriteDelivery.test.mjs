@@ -79,6 +79,7 @@ const receiptFailures = [
   ['changed prompt', value => { value.generation.prompt += '\nchanged'; }, /prompt hash mismatch/],
   ['different generation', value => { value.generation.generationId = 'exec-other'; }, /identifier mismatch/],
   ['incorrect image dimensions', value => { value.image.width = 1024; }, /dimensions mismatch/],
+  ['incorrect source facing', value => { value.layout.sourceFacing = 'left'; }, /source facing mismatch/],
   ['incorrect source rectangle', value => { value.layout.sourceRectangle.height -= 1; }, /source rectangle mismatch/],
   ['animation claimed complete', value => { value.animationStatus = 'complete'; }, /claims completed animation/],
   ['unverified fidelity claimed approved', value => { value.canonicalFidelityApproved = true; }, /artistic approval/]
@@ -94,6 +95,7 @@ for (const [label, change, error] of receiptFailures) {
 test('runtime atlas or trim changes cannot silently reuse the old static receipt', async () => {
   await assert.rejects(load({ getSpriteSheetLayout: () => ({ columns: 4, rows: 4 }) }), /layout is not 1x1/);
   await assert.rejects(load({ getSpriteSheetLayout: () => ({ ...getSpriteSheetLayout(output), trim: { bottom: 68 } }) }), /render trim mismatch/);
+  await assert.rejects(load({ getSpriteSheetLayout: () => ({ ...getSpriteSheetLayout(output), sourceFacing: 'left' }) }), /source facing mismatch/);
 });
 
 test('identity/output conflicts and unsafe receipt paths fail before reading proof files', async () => {
