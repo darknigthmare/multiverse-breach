@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "baseCommit": "5f82dc9a2dd1f40c98cff2c0133f5d38b2383efd",
+  "nodeVersion": "v24.24.0",
+  "targetedTests": {
+    "command": "node --test scripts/recordedStaticSpriteDelivery.test.mjs scripts/crustaceousRexSprite.test.mjs scripts/crustaceousRexCanon.test.mjs scripts/enemyRosterIdentityContracts.test.mjs scripts/spriteCatalogContracts.test.mjs scripts/spritePromptCatalogLoader.test.mjs",
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "log": "targeted-tests.txt",
+    "logSha256": "968f6a961df5b7b30fbe1222d89dede64640a6c39484d115dc9a327bab510101"
+  },
+  "realGeneratorFailureCheck": {
+    "command": "node scripts/buildSpritePromptPack.mjs",
+    "fixture": "Public C-Rex copy temporarily appended with invalid bytes; canonical DLC source untouched.",
+    "expectedExit": "nonzero",
+    "actualExitCode": 1,
+    "expectedDiagnostic": "image hash mismatch",
+    "diagnosticPresent": true,
+    "outputSha256Checks": [
+      {
+        "path": "public/sprites/generated/openai-sprite-prompts.jsonl",
+        "before": "01d7f266de73e8c4193ff0a66b879e3b9ee3dacb05cf01d62a526b34af8f3c4d",
+        "after": "01d7f266de73e8c4193ff0a66b879e3b9ee3dacb05cf01d62a526b34af8f3c4d",
+        "unchanged": true
+      },
+      {
+        "path": "public/sprites/generated/sprite-manifest.json",
+        "before": "667394beb35651637452ce050497a0221d494ad98dfea7a15d8c5e69321d3afd",
+        "after": "667394beb35651637452ce050497a0221d494ad98dfea7a15d8c5e69321d3afd",
+        "unchanged": true
+      },
+      {
+        "path": "src/game/generatedStageAssets.json",
+        "before": "a118e0ef23d7fad21d4c6b00115867227ad0c2c53a8e289763232e05101220f4",
+        "after": "a118e0ef23d7fad21d4c6b00115867227ad0c2c53a8e289763232e05101220f4",
+        "unchanged": true
+      },
+      {
+        "path": "public/sprites/generated/sprite-availability.json",
+        "before": "6fbc8b575fbe2b0a0cb59eea6c6136cf591ec210f3bf058b6b4afa8cafe71b00",
+        "after": "6fbc8b575fbe2b0a0cb59eea6c6136cf591ec210f3bf058b6b4afa8cafe71b00",
+        "unchanged": true
+      }
+    ],
+    "noCatalogWritten": true,
+    "stderr": "Error: Recorded static sprite boss:godzilla-the-animated-series-crustaceous-rex: image hash mismatch\n    at requireProof (file://REPO_ROOT/scripts/recordedStaticSpriteDelivery.mjs:17:25)\n    at require (file://REPO_ROOT/scripts/recordedStaticSpriteDelivery.mjs:32:42)\n    at verifyRecordedStaticSpriteDelivery (file://REPO_ROOT/scripts/recordedStaticSpriteDelivery.mjs:48:3)\n    at loadRecordedStaticSpriteDeliveries (file://REPO_ROOT/scripts/recordedStaticSpriteDelivery.mjs:111:31)\n    at async main (file://REPO_ROOT/scripts/buildSpritePromptPack.mjs:368:28)",
+    "stdout": "",
+    "publicImageRestoredSha256": "5d758f8884a14065eb835e300dda13085baf68a296458d4326d0486917a9d2bc",
+    "publicImageRestoredExactly": true
+  },
+  "lint": {
+    "command": "node node_modules/oxlint/bin/oxlint --max-warnings 0 scripts/buildSpritePromptPack.mjs scripts/recordedStaticSpriteDelivery.mjs scripts/recordedStaticSpriteDelivery.test.mjs",
+    "exitCode": 0,
+    "warnings": 0
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "independentReview": "No blocking finding after correcting malformed existing manifest handling.",
+  "media": {
+    "newGeneratedPng": 0,
+    "newIntegratedPng": 0,
+    "referenceImagesRedistributed": false
+  },
+  "publication": {
+    "status": "awaiting-explicit-approval-after-automatic-review-rejection",
+    "requestedCheck": "git push --dry-run origin HEAD:feat/fidelity-characters-source-stages-20261214",
+    "reviewReason": "The approval review considered authorization insufficient for transmitting local ref/commit metadata or unpublished objects to this GitHub branch. No alternate publication route was attempted.",
+    "remoteHeadRechecked": "5f82dc9a2dd1f40c98cff2c0133f5d38b2383efd",
+    "pullRequest": 36,
+    "pullRequestDraft": true
+  },
+  "limitations": [
+    "The local checks ran under Node 24.24.0; the project production engine remains Node 22.x.",
+    "No complete npm run build or browser playthrough was performed.",
+    "Full successful catalog reconstruction was not run on the partial media checkout.",
+    "Other unrecorded-static entries still use materialized-file availability; this patch does not make a full sparse-checkout rebuild safe.",
+    "The seven previously announced static images were not recovered and are not counted as delivered."
+  ]
+}
