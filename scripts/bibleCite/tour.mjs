@@ -1,3 +1,4 @@
+import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
 import { updateStudio } from './studio.mjs';
 import {getUniverseHubId, getCityAtlas} from '../../src/game/mosaicCityAtlas.js';
 import {MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles} from '../../src/game/mosaicCityLayout.js';
@@ -17,6 +18,8 @@ const worlds=JSON.parse($('data').textContent).map(([universe,place,file,refs,or
   universe, place, file, refs, original, id:getUniverseHubId(universe), label:place.name,
   search:key([universe,place.name,place.landmark,place.mood].join(' ')), ...MOSAIC_DISTRICT_SIZE
 }));
+const customCount=worlds.filter(getCustomCityCore).length;
+$('custom').textContent='Centres sur mesure · '+customCount;
 const plan=$('plan'), ctx=plan.getContext('2d');
 const paper=document.createElement('canvas');
 paper.width=plan.width;paper.height=plan.height;
@@ -110,7 +113,8 @@ function draw(reset=false) {
 }
 function filter() {
   const words=key($('search').value.trim()).split(/\s+/);
-  filtered=worlds.filter(d=>(!$('type').value||d.place.biome===$('type').value)&&words.every(w=>d.search.includes(w)));
+  filtered=worlds.filter(d=>(!pressed('custom')||getCustomCityCore(d))
+    &&(!$('type').value||d.place.biome===$('type').value)&&words.every(w=>d.search.includes(w)));
   $('count').textContent=filtered.length+' / '+worlds.length+' quartiers';
   $('picker').replaceChildren(new Option('Choisir un quartier',''),...filtered.map(d=>new Option(d.universe,d.id)));
   $('places').replaceChildren(...filtered.map(d=>{
@@ -135,6 +139,7 @@ function sync() {
 function load() {
   room=worlds.find(d=>d.id===location.hash.slice(1))||worlds.find(d=>d.universe==='Naruto');
   if(!filtered.includes(room)) {
+    if(!getCustomCityCore(room)) $('custom').setAttribute('aria-pressed','false');
     $('search').value=$('type').value='';
     filter();
   }
@@ -142,22 +147,27 @@ function load() {
   $('open').setAttribute('aria-pressed','false');
   $('open').textContent='Ouvrir le raccourci';
   $('world').textContent=room.universe;
-  $('surface').textContent=types[room.place.biome];
+  $('surface').textContent=types[room.place.biome]+(getCustomCityCore(room)?' · Centre sur mesure':'');
   $('name').textContent=room.label;
   $('note').textContent=room.place.mood;
   document.documentElement.style.setProperty('--tone',localMapInk(room).accent);
   sync();draw(true);
   if(pressed('zoom')) centre();
 }
-function centre() {
+function centre(point=origin) {
   const box=$('field');
-  box.scrollTop=origin.y-box.clientHeight/2;
-  box.scrollLeft=origin.x-box.clientWidth/2;
+  box.scrollTop=point.y-box.clientHeight/2;
+  box.scrollLeft=point.x-box.clientWidth/2;
 }
 for(const [id,label] of Object.entries(types).sort((a,b)=>a[1].localeCompare(b[1],'fr'))) $('type').add(new Option(label,id));
 $('search').oninput=filter;
 $('search').onkeydown=e=>{if(e.key==='Enter'&&filtered.length)location.hash=filtered[0].id;};
 $('type').onchange=filter;
+$('custom').onclick=()=>{
+  $('custom').setAttribute('aria-pressed',String(!pressed('custom')));
+  filter();
+  if(filtered.length && !filtered.includes(room)) location.hash=filtered[0].id;
+};
 $('picker').onchange=e=>{if(e.target.value)location.hash=e.target.value;};
 for(const [id,delta] of [['prev',-1],['next',1]]) $(id).onclick=()=>{
   const i=filtered.indexOf(room);
@@ -179,6 +189,24 @@ $('zoom').onclick=()=>{
   $('zoom').setAttribute('aria-pressed',String(large));
   $('zoom').textContent=large?'Vue entière':'Agrandir';
   if(large) centre();
+};
+$('locate').onclick=()=>{
+  const item=layout.landmarks.find(p=>p.id===$('element').value);
+  if(!item) return;
+  if(!pressed('zoom')) $('zoom').click();
+  renderPath();
+  const {x,y,w,h}=item;
+  ctx.save();
+  ctx.translate(x,y+MOSAIC_PERSON_FOOT_OFFSET);
+  for(const [color,width] of [['#061522',6],['#ffdf77',3]]) {
+    ctx.strokeStyle=color;
+    ctx.lineWidth=width;
+    ctx.strokeRect(-w/2,-h/2,w,h);
+  }
+  ctx.restore();
+  $('field').scrollIntoView({block:'center'});
+  centre({x,y:y-48});
+  $('zoom').focus({preventScroll:true});
 };
 plan.onclick=e=>{
   const r=plan.getBoundingClientRect();

@@ -45,14 +45,41 @@ La bande centrale sépare deux pylônes. En montant, tu débouches sur la coursi
 
 Face au commissariat, le passage piéton de gauche mène à la pharmacie et à la ruelle arrière. À droite, l’escalier de service rejoint la même ruelle, plus près du garage. Les véhicules immobilisés découpent les places de stationnement. En bas du boulevard, le quai des ambulances marque le second relais. Le détour reste praticable dans les deux sens avant l’ouverture de la barrière.
 
+## Les seize nouveaux centres
+
+Dans le jeu, ouvre la **boussole**, puis **Parcourir les quartiers** et choisis **Centres sur mesure**. Le filtre suit les destinations débloquées par tes recrutements. Il conserve les quartiers où tu as déjà relevé tous les panoramas. Dans l’[atlas hors ligne](cite.html), la même sélection donne accès aux 19 centres du catalogue, y compris les trois parcours décrits ci-dessus.
+
+Chaque ligne correspond au cœur jouable. Les voies et les emprises du pourtour ne sont pas incluses. Une emprise peut être un bâtiment, une porte ou un obstacle du terrain.
+
+| Quartier | Voies | Emprises | Parcours conseillé |
+|---|---:|---:|---|
+| [Viridienne Ultime](cite.html#universe-viridienne-ultime) | 12 | 13 | Pars de la pépinière, longe les prismes et remonte les racines jusqu’à la terrasse du Soleil-Racine. |
+| [Méridien Creux](cite.html#universe-m-ridien-creux) | 13 | 15 | Repère le grand cadran au sol et passe entre les comptoirs pour contourner le péage. |
+| [Thalassa Mnémique](cite.html#universe-thalassa-mn-mique) | 12 | 15 | Depuis la rose des vents, suis les allées de part et d’autre de l’Archive de sel jusqu’aux sondes. |
+| [Naruto Shippuden](cite.html#universe-naruto-shippuden) | 14 | 15 | Remonte la coursive d’Ame au-dessus des écluses. Les conduites indiquent les changements de direction. |
+| [Boruto: Naruto Next Generations](cite.html#universe-boruto-naruto-next-generations) | 15 | 15 | Traverse le sable jusqu’aux gradins incurvés, puis repère les deux compteurs. |
+| [Boruto: Two Blue Vortex](cite.html#universe-boruto-two-blue-vortex) | 14 | 15 | Retrouve le cercle des examens sous les décombres et cherche les passages qui ont survécu. |
+| [Silent Hill](cite.html#universe-silent-hill) | 14 | 16 | Suis l’ancienne ligne 07 entre la clinique et les sapins de South Vale. |
+| [The Matrix](cite.html#universe-the-matrix) | 16 | 16 | Compte les cabines de part et d’autre du central pour retrouver la bonne rue. |
+| [Nexus de Convergence](cite.html#universe-nexus-de-convergence) | 14 | 14 | Suis les allées violettes jusqu’à la rose astrale et remonte vers le balcon de la Route X. |
+| [Neon Requiem](cite.html#universe-neon-requiem) | 15 | 15 | Cherche le comptoir sous le soleil artificiel de Nadir-9 et suis les reflets du bazar. |
+| [Final Fantasy VII](cite.html#universe-final-fantasy-vii) | 14 | 14 | Longe la cuve éclairée au Mako et observe les rails sous la passerelle. |
+| [Half-Life](cite.html#universe-half-life) | 13 | 15 | Repère le chariot, puis suis la bifurcation orange jusqu’à la chambre d’essai. |
+| [Dragon Ball Z](cite.html#universe-dragon-ball-z) | 14 | 16 | Suis les lagunes en remontant les falaises sous les trois soleils de Namek. |
+| [Star Wars](cite.html#universe-star-wars) | 14 | 16 | Prends les lacets du canyon pour atteindre les tribunes des mécaniciens de Mos Espa. |
+| [Harry Potter](cite.html#universe-harry-potter) | 14 | 14 | Choisis un des deux escaliers depuis la rose des vents et retrouve la galerie des hiboux. |
+| [The Lord of the Rings](cite.html#universe-the-lord-of-the-rings) | 15 | 16 | Compare les deux chaussées de la tour de veille au-dessus des coulées de lave. |
+
+Ces 16 centres totalisent **223 voies** et **240 emprises**. Leur atelier contient **99 fiches de décors centraux**, dont 16 passages à deux états. Le bouton **Situer sur le plan** agrandit la carte et encadre la base de l’élément choisi. Les effets atmosphériques et les fonds restent séparés des sprites.
+
+Pour cette mise à jour, les 19 centres ont passé 380 trajets en simulation et 38 traversées complètes dans les deux sens. La vérification visuelle de la version publiée et le contrôle de transparence des nouveaux PNG restent à faire dans un navigateur.
+
 ## Du territoire au tracé
 
-Les 522 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
+Les 506 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
 
 | Quartier | Traversée | Ce qui change sur le terrain |
 |---|---|---|
-| [Neon Requiem](cite.html#universe-neon-requiem) | Le jour à crédit de Nadir-9 | Passage entre les immeubles au départ, bifurcation au quatrième îlot, percée sur le quai ouest. |
-| [Viridienne Ultime](cite.html#universe-viridienne-ultime) | Les éclipses des jeunes pousses | Fourche sous la canopée au deuxième îlot, puis détour au sud et accès au quai est. |
 | [The Aether Crown](cite.html#universe-the-aether-crown) | La montée des vapeurs de cuivre | Fourche centrale, deux descentes voisines vers le marché et passage sur le quai est. |
 | [The Crownless Sea](cite.html#universe-the-crownless-sea) | Le vote des capitaines | Deux chemins aux extrémités, cinq descentes vers la place et un accès sur chaque quai. |
 
@@ -86,7 +113,7 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Traversées aller et retour validées puis relues en sauvegarde | 1 050 / 1 050 | 100 % |
 | Promenades avec validation des trois étapes et rechargement | 1 575 / 1 575 | 100 % |
 | Quartiers avec prompt d’ensemble, export de sol et atelier de décors | 525 / 525 | 100 % |
-| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 3 / 525 | 0,57 % |
+| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 19 / 525 | 3,62 % |
 | Univers avec missions de personnages, 100 missions au total | 61 / 525 | 11,62 % |
 
 Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 464 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.

@@ -17,7 +17,7 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 | Cité, quartier thématique et traversée bilingue | 525/525 · 100 % | 0 |
 | Cité, traversées réalisées dans les deux sens | 1 050/1 050 · 100 % | 0 |
 | Cité, bâtiments repères des mondes originaux | 24/24 · 100 % | 0 |
-| Cité, quartiers avec plan et bâtiments centraux entièrement spécifiques | 3/525 · 0,57 % | 522 |
+| Cité, quartiers avec plan et bâtiments centraux entièrement spécifiques | 19/525 · 3,62 % | 506 |
 | Cité, étapes de promenade validées puis rechargées | 1 575/1 575 · 100 % | 0 |
 | Cité, atelier avec prompts et export PNG | 525/525 · 100 % | 0 |
 | Cité, adaptations avec source en ligne | 456/501 · 91,02 % | 45 |

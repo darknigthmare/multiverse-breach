@@ -1,3 +1,4 @@
+import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
 import { drawMosaicCityLandmark } from '../../src/game/mosaicCityTerrain.js';
 import { MOSAIC_PERSON_FOOT_OFFSET } from '../../src/game/mosaicCityRuntime.js';
 import { outerArchitecture } from '../../src/game/mosaicOuterArchitecture.js';
@@ -87,6 +88,8 @@ const matter = {
 const $=id=>document.getElementById(id);
 function describe(room,prop) {
   const {universe:u}=room, id=prop.id;
+  const feature=getCustomCityCore(room)?.sprites?.[id];
+  if(feature) return feature;
   const design=outerArchitecture[u];
   if(id==='outer-spire') return silhouettes[design[0]];
   if(id==='outer-hall') return silhouettes[design[1]];
@@ -134,11 +137,11 @@ function choices(room,layout) {
     Naruto:['office','ramen','academy','bath','training','pass','shop-0','house-0','wall-west'],
     Halo:['pier-west','pass'], 'Resident Evil':['station','shop-west','shop-east','car-west','pass']
   };
-  const names=[...(priority[room.universe]||[]),'outer-spire','outer-hall'];
+  const sprites=getCustomCityCore(room)?.sprites;
+  const names=[...(sprites?Object.keys(sprites):priority[room.universe]||['lookout','pass']),'outer-spire','outer-hall'];
   if(room.universe==='Naruto') {
     for(const prop of layout.landmarks) if(!prop.id.startsWith('terrain-')&&!names.includes(prop.id)) names.push(prop.id);
   }
-  if(!priority[room.universe]) names.push('lookout','pass');
   return names.map(id=>layout.landmarks.find(p=>p.id===id)).filter(Boolean);
 }
 function download(name,url) {
@@ -149,9 +152,9 @@ function sceneGuide(room,layout,links) {
   const propNames=choices(room,layout);
   const title=room.universe+' · '+room.label;
   const elements=propNames.map(p=>p.id+' · '+describe(room,p)+' — '+p.w+' × '+p.h+' au sol, centre ('+p.x+', '+p.y+')');
-  const overview=room.universe==='Naruto'
+  const overview=getCustomCityCore(room)?.brief || (room.universe==='Naruto'
     ? 'Au nord, falaise ocre gravée de quatre sceaux abstraits et ligne de cèdres contre un ciel pâle. Séparer les corniches, deux étages de végétation et la chute d’eau en plans transparents. Au centre, ordonner la rue commerciale autour de la rotonde, de l’Académie et d’Ichiraku. À l’est, canal turquoise traversé de trois ponts aux matériaux différents. Au sud, bambouseraie et étang aux lotus, avec les bancs de carpes sur une couche distincte.'
-    : 'Composer la ligne d’horizon en gardant visible le repère « '+room.place.landmark+' ». Réserver le premier plan à la traversée « '+layout.flow.fr+' ». À l’est, faire reconnaître de loin la silhouette du bâtiment haut. Au sud-est, ouvrir le parvis sur le second ouvrage. Varier les matériaux exposés aux intempéries et ceux protégés par les auvents.';
+    : 'Composer la ligne d’horizon en gardant visible le repère « '+room.place.landmark+' ». Réserver le premier plan à la traversée « '+layout.flow.fr+' ». À l’est, faire reconnaître de loin la silhouette du bâtiment haut. Au sud-est, ouvrir le parvis sur le second ouvrage. Varier les matériaux exposés aux intempéries et ceux protégés par les auvents.');
   const location=p=>'('+p.x+', '+p.y+')';
   return [
     title+' · feuille de production du quartier',
@@ -208,6 +211,7 @@ export function updateStudio(room,layout,reset) {
     const brief=[
       room.universe+' · '+room.label+' · '+prop.id,
       'Créer un seul sprite de décor indépendant pour une rue jouable de Multiverse Breach. '+describe(room,prop),
+      ...(prop.kind==='gate'?[prop.opened?'État ouvert. Conserver les montants et dégager entièrement le passage.':'État fermé. Marquer toute la largeur de la collision entre les montants.']:[]),
       'Contexte de la rue « '+layout.flow.fr+' ». '+room.place.mood+' Composer la rue autour du repère '+room.place.landmark+'.',
       'Pour cet univers, privilégier '+matter[room.place.biome]+'. Contraste local du côté supérieur gauche, face sud légèrement plus sombre, arêtes en lumière. Conserver les couleurs identitaires de l’élément présenté.',
       'Vue de trois quarts depuis le sud, nord en haut, projection orthographique, verticales droites. Pixel art à échelle native, aplats nets, contours fins, trois valeurs par matière. Rendre la silhouette reconnaissable à 50 %.',

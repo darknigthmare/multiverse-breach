@@ -40,6 +40,21 @@ with sync_playwright() as pw:
     p.screenshot(path='/tmp/k-studio.png')
     for w in [1366,390,320]:
         p.set_viewport_size({'width':w,'height':820})
+        p.locator('#custom').click()
+        expect(p.locator('#places a')).to_have_count(19)
+        p.locator('#search').fill('namek')
+        p.locator('#search').press('Enter')
+        expect(p.locator('#world')).to_have_text('Dragon Ball Z')
+        expect(p.locator('#places a')).to_have_count(1)
+        expect(p.locator('#surface')).to_contain_text('Centre sur mesure')
+        p.locator('#locate').click()
+        expect(p.locator('#zoom')).to_have_attribute('aria-pressed','true')
+        box=p.evaluate('''() => {
+            const field=document.querySelector('#field'), base=JSON.parse(document.querySelector('#sample').dataset.geometry).base;
+            return [base.x-field.scrollLeft, base.y+24-field.scrollTop, field.clientWidth, field.clientHeight];
+        }''')
+        assert 0<=box[0]<=box[2] and 0<=box[1]<=box[3],box
+        p.locator('#zoom').click()
         p.locator('#search').fill('raccoon')
         p.locator('#search').press('Enter')
         expect(p.locator('#name')).to_have_text('Raccoon City')
@@ -56,6 +71,9 @@ with sync_playwright() as pw:
         p.locator('#zoom').click()
         p.get_by_role('link', name='Viridienne',exact=True).click()
         expect(p.locator('#world')).to_have_text('Viridienne Ultime')
+        expect(p.locator('#custom')).to_have_attribute('aria-pressed','true')
+        p.locator('#custom').click()
+        expect(p.locator('#places a')).to_have_count(525)
         expect(p.locator('#open')).to_have_attribute('aria-pressed','false')
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
         if w==390:
