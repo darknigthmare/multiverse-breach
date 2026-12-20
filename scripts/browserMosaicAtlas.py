@@ -112,6 +112,10 @@ def play(browser, args, lang, width, height):
         click('[data-vista="horizon"]')
         wait_for_view('horizon')
         atlas()
+        click('.mosaic-postcards summary')
+        expect(page.locator('[data-postcard]')).to_have_count(0)
+        expect(page.locator('.mosaic-postcards summary')).to_contain_text('0/')
+        click('.mosaic-postcards summary')
         expect(page.locator('[data-next-vista]')).to_have_attribute('data-next-vista', 'showcase')
         click('[data-next-vista]')
         wait_for_view('showcase')
@@ -120,6 +124,24 @@ def play(browser, args, lang, width, height):
         atlas()
         expect(page.locator('[data-survey-count="3"]')).to_contain_text('100')
         capture('complete')
+        click('.mosaic-postcards summary')
+        postcard = page.locator('[data-postcard="bronze"]')
+        expect(postcard).to_be_visible()
+        expect(page.locator('.mosaic-postcards select')).to_have_value(world)
+        assert page.locator('.mosaic-postcards').evaluate('e => e.scrollWidth <= e.clientWidth+1')
+        postcard.evaluate("e => e.scrollIntoView({block:'center'})")
+        capture('postcard')
+        with page.expect_download() as save:
+            click('[data-print-save]')
+        image = save.value
+        assert image.suggested_filename == world + '-bronze.png'
+        output = args.output / f'postcard-{lang}.png'
+        image.save_as(output)
+        header = output.read_bytes()[:24]
+        assert header[:4] == b'\x89PNG'
+        assert (int.from_bytes(header[16:20], 'big'), int.from_bytes(header[20:24], 'big')) == (1200, 840)
+        click('.mosaic-postcards summary')
+        expect(postcard).to_have_count(0)
         click('.mosaic-atlas-index summary')
         page.locator('.mosaic-atlas-filters select').select_option('complete')
         expect(page.locator(f'[data-atlas-district="{world}"] [data-discovered=true]')).to_have_count(3)

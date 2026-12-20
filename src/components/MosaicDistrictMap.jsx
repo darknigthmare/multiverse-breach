@@ -1,5 +1,5 @@
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { localHatches, localMapDestinations, localMapInk, localMapRoute } from '../game/mosaicLocalMap.js';
+import { localHatches, localMapDestinations, localMapInk, localMapRoute, scenicStops } from '../game/mosaicLocalMap.js';
 import { drawMosaicDistrictPlan } from '../game/mosaicCityTerrain.js';
 import { getMosaicZoneAnchor, MOSAIC_PERSON_FOOT_OFFSET } from '../game/mosaicCityRuntime.js';
 import { cityFlowBest, cityFlowPoint } from '../game/mosaicCityFlow.js';
@@ -74,7 +74,10 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
   const flow = onFlow && layout.flow;
   const targetRing = flowRun && cityFlowPoint(flow, flowRun);
   const stops = ink && localMapDestinations(district, layout, atlas, services, lang, flowRun);
-  const destination = stops?.find(item => item.key === picked);
+  const scenery = useMemo(() => ink ? scenicStops(district, layout, obstacles, lang) : [],
+    [ink, district, layout, obstacles, lang]);
+  const destination = stops?.find(item => item.key === picked) ?? scenery.find(item => item.key === picked);
+  const focus = destination?.prop;
   const point = destination?.point;
   const preview = point && localMapRoute(player, point, district, obstacles);
   const walkingSeconds = preview && Math.ceil(preview.length / ((player.speed || 2.35) * 60));
@@ -178,6 +181,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
           <rect x="-36" y="-36" width="72" height="72" transform="rotate(45)" fill={view.seen ? '#8effdb' : '#162638'} stroke="#ffdb86" strokeWidth="6" />
           <text textAnchor="middle" y="19" fill={view.seen ? '#102332' : '#ffdb86'} fontSize="52" fontWeight="bold">{view.number}</text>
         </g>)}
+        {focus && <rect data-map-scenery={focus.id} x={focus.x - focus.w / 2} y={focus.y - focus.h / 2}
+          width={focus.w} height={focus.h} rx="10" stroke="#ffe597" strokeWidth="10" fill="#ffdd7022" />}
         {preview && <circle cx={point.x} cy={point.y} r="76" stroke="#a2ffdb" fill="none" strokeWidth="11" strokeDasharray="60 19" />}
         <circle cx={player.x} cy={player.y} r={ink ? 31 : 22} stroke="#061220" strokeWidth="9" fill="#ffea00" />
       </svg>
@@ -192,9 +197,16 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
       {ink && <div className="mosaic-local-routes">
         <label>
           {fr ? 'Itinéraire à pied' : 'Walking route'}
-          <select value={destination?.key || ''} onChange={event => setPicked(event.target.value)}>
+          <select value={destination?.key || ''} onChange={event => {
+            const key = event.target.value;
+            setPicked(key);
+            if (key.startsWith('scenery/')) setIllustrated(true);
+          }}>
             <option value="">{fr ? 'Choisir une destination' : 'Choose a destination'}</option>
             {stops.map(stop => <option key={stop.key} value={stop.key}>{stop.label}</option>)}
+            {scenery.length > 0 && <optgroup label={fr ? 'Au pied des décors' : 'Scenic stops'}>
+              {scenery.map(stop => <option key={stop.key} value={stop.key}>{stop.label}</option>)}
+            </optgroup>}
           </select>
         </label>
         <div aria-live="polite">

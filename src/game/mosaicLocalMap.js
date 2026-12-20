@@ -1,4 +1,5 @@
-import { planMosaicPath } from './mosaicCityRuntime.js';
+import { getCustomCityCore } from './mosaicCustomCores.js';
+import { findMosaicWalkablePosition, planMosaicPath } from './mosaicCityRuntime.js';
 
 // The plan and the small HUD share the same inks. The hatch is only on the
 // survey paper, behind all roads and collisions. It never indicates a wall.
@@ -72,6 +73,70 @@ export function localMapDestinations(district, layout, atlas, services, lang, fl
     }));
   }
   return targets;
+}
+
+// The atelier and the district map share the same set of isolated sprites.
+// Three early maps predate sprite briefs and keep their original art IDs.
+const earlyArt = {
+  Naruto: ['office','ramen','academy','bath','training','pass','shop-0','house-0','wall-west'],
+  Halo: ['pier-west','pass'],
+  'Resident Evil': ['station','shop-west','shop-east','car-west','pass']
+};
+
+export function districtScenery(room, layout) {
+  const sprites = getCustomCityCore(room)?.sprites;
+  const names = new Set(sprites ? Object.keys(sprites) : earlyArt[room.universe] ?? ['lookout','pass']);
+  names.add('outer-spire');
+  names.add('outer-hall');
+  if (room.universe === 'Naruto') {
+    for (const prop of layout.landmarks) if (!prop.id.startsWith('terrain-')) names.add(prop.id);
+  }
+  const landmarks = new Map(layout.landmarks.map(item => [item.id, item]));
+  return [...names].map(id => landmarks.get(id)).filter(Boolean);
+}
+
+const outerNames = {
+  'outer-spire': ['Repère des hauteurs', 'High landmark'], 'outer-hall': ['Halle', 'Hall']
+};
+
+// IDs are local to the art module. A station can be a railway stop,
+// a police station or a checkpoint depending on the world.
+const localNames = {
+  Naruto: {
+    office: ['Bureau', 'Office'], ramen: ['Ichiraku', 'Ichiraku'], academy: ['Académie', 'Academy'],
+    bath: ['Bains', 'Baths'], shop: ['Boutique', 'Shop'], house: ['Maison', 'House'], wall: ['Enceinte', 'Wall']
+  },
+  Halo: { 'pier-west': ['Quai ouest', 'West pier'] },
+  'Resident Evil': { station: ['Commissariat', 'Police station'], shop: ['Boutique', 'Shop'], car: ['Voiture', 'Car'] },
+  'Final Fantasy VII': { station: ['Gare suspendue', 'Elevated station'] },
+  Cyberpunk: { ramen: ['Échoppe de nouilles', 'Noodle stall'] },
+  'Metal Gear Rising': { station: ['Poste de contrôle', 'Checkpoint'] },
+  Minecraft: { station: ['Abri de l’aiguillage', 'Switch house'] }
+};
+
+// Aim for the front of the footprint, in walking coordinates. The same
+// projection as the movement engine accounts for walls and terminal bases.
+export function scenicStops(district, layout, obstacles, lang) {
+  const sprites = getCustomCityCore(district)?.sprites;
+  const stops = [];
+  const titles = localNames[district.universe];
+  for (const prop of districtScenery(district, layout)) {
+    if (prop.id === layout.gate.id) continue;
+    const point = findMosaicWalkablePosition({x: prop.x, y: prop.y + prop.h / 2 + 42}, district, obstacles);
+    if (!point) continue;
+    const number = String(stops.length + 1).padStart(2, '0');
+    // Keep the artist's short French title when provided. The coordinates
+    // disambiguate repeated pieces of scenery and need no translation.
+    const title = sprites?.[prop.id]?.split(/[.,·]/)[0].trim();
+    const names = outerNames[prop.id] ?? titles?.[prop.id] ?? titles?.[prop.id.split('-')[0]];
+    const fallback = names?.[lang === 'fr' ? 0 : 1] || (lang === 'fr' ? 'Décor' : 'Scenery');
+    const caption = prop.id === 'lookout' && !sprites && lang === 'fr' ? district.place.landmark
+      : lang === 'fr' && title && title.length <= 52 ? title : fallback;
+    const label = number + ' · ' + caption
+      + ' (' + Math.round(prop.x) + ', ' + Math.round(prop.y) + ')';
+    stops.push({key: 'scenery/' + prop.id, label, point, prop});
+  }
+  return stops;
 }
 
 // Use walkable corners and the same terminal approach as live movement.

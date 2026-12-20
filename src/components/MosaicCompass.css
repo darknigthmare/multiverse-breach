@@ -214,3 +214,12 @@
 @media (max-width: 760px) {
   .mosaic-atlas-filters { scroll-margin-block-start: 8rem; }
 }
+.mosaic-postcards { min-width: 0; padding: .65rem; border: 1px solid #536e79; background: #0a2330; border-radius: .4rem; }
+.mosaic-postcards summary { min-height: 44px; align-content: center; cursor: pointer; color: #ffdf90; font-weight: 700; }
+.mosaic-postcards strong { display: block; margin-block: .65rem; text-align: center; overflow-wrap: anywhere; }
+.mosaic-postcards canvas { image-rendering: auto; display: block; width: min(100%, 42rem); height: auto; margin: auto; }
+.mosaic-print-tools { display: flex; justify-content: center; align-items: center; gap: .5rem; margin-top: .6rem; }
+.mosaic-postcards div.mosaic-print-tools { flex-wrap: wrap; }
+.mosaic-print-tools select { width: min(100%, 28rem); min-width: 0; min-height: 44px; font-size: 1rem; color: #fff; background: #061822; border: 1px solid #7da8b2; padding-inline: .5rem; }
+.mosaic-district-map .mosaic-print-tools button { min-width: 44px; min-height: 44px; text-align: center; }
+.mosaic-postcards :is(summary, select, button):focus-visible { outline: 3px solid #ffdc79; }

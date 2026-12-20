@@ -88,7 +88,16 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
             choice.select_option(key)
         go = plan.locator('[data-map-walk="' + key + '"]')
         expect(go).to_be_visible()
-        expect(lines).to_have_count(line_count + 2)
+        if key.startswith('scenery/'):
+            expect(plan.locator('.mosaic-plan-art')).to_be_visible()
+            expect(plan.locator('[data-map-scenery]')).to_have_attribute('data-map-scenery', key.split('/')[1])
+            expect(lines).to_have_count(6)
+            assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
+            x, y = map(float, lines.first.get_attribute('points').split()[-1].split(','))
+            plan.locator('.mosaic-plan-graphic').scroll_into_view_if_needed()
+            capture('scenery')
+        else:
+            expect(lines).to_have_count(line_count + 2)
         if key == 'relay/relay-B':
             plan.locator('.mosaic-plan-graphic').scroll_into_view_if_needed()
             capture('plan')
@@ -201,6 +210,9 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
             expect(plan.locator('.mosaic-walk-stops strong')).to_contain_text('3/3')
             page.keyboard.press('Escape')
             expect(plan).to_be_hidden()
+        if args.scenery:
+            travel('scenery/' + ('bath' if world == 'Naruto' else 'outer-hall'), None, None)
+            capture('at-scenery')
         travel('portal/back-' + district, 820, 910)
         interact()
         page.wait_for_function('''() => __sceneQA.saved?.districtId === 'threads' ''')
@@ -223,6 +235,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--world', action='append', help='Limit to these universes. Repeat for multiple districts.')
     parser.add_argument('--notes', action='store_true', help='Read a discovered lookout story or walk the three field notes in original worlds.')
+    parser.add_argument('--scenery', action='store_true', help='Follow an illustrated route to a piece of scenery.')
     parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')
     options = parser.parse_args()
     worlds = districts()

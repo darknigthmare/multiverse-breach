@@ -1,3 +1,4 @@
+import { districtScenery } from '../../src/game/mosaicLocalMap.js';
 import { getCityAtlas } from '../../src/game/mosaicCityAtlas.js';
 import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
 import { drawMosaicCityLandmark } from '../../src/game/mosaicCityTerrain.js';
@@ -148,18 +149,6 @@ function isolate(room,prop) {
   return {x:x-l+4,y:y-t+4,w:sprite.width,h:sprite.height};
 }
 
-function choices(room,layout) {
-  const priority={
-    Naruto:['office','ramen','academy','bath','training','pass','shop-0','house-0','wall-west'],
-    Halo:['pier-west','pass'], 'Resident Evil':['station','shop-west','shop-east','car-west','pass']
-  };
-  const sprites=getCustomCityCore(room)?.sprites;
-  const names=[...(sprites?Object.keys(sprites):priority[room.universe]||['lookout','pass']),'outer-spire','outer-hall'];
-  if(room.universe==='Naruto') {
-    for(const prop of layout.landmarks) if(!prop.id.startsWith('terrain-')&&!names.includes(prop.id)) names.push(prop.id);
-  }
-  return names.map(id=>layout.landmarks.find(p=>p.id===id)).filter(Boolean);
-}
 function download(name,url) {
   const a=document.createElement('a');
   a.download=name; a.href=url; a.click();
@@ -170,7 +159,7 @@ function palette(room) {
   return ['Palette de l’illustration du jeu · ciel '+sky.join(' → ')+', sol '+floor+', accent '+accent+'. Réserver l’accent aux repères lisibles de loin.'];
 }
 function sceneGuide(room,layout,links) {
-  const propNames=choices(room,layout);
+  const propNames=districtScenery(room,layout);
   const title=room.universe+' · '+room.label;
   const elements=propNames.map(p=>p.id+' · '+describe(room,p)+' — '+p.w+' × '+p.h+' au sol, centre ('+p.x+', '+p.y+')');
   const overview=getCustomCityCore(room)?.brief || (room.universe==='Naruto'
@@ -199,7 +188,7 @@ function downloadText(name,text) {
 }
 const artRoot='https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/';
 export function updateStudio(room,layout,reset) {
-  const props=choices(room,layout);
+  const props=districtScenery(room,layout);
   const source=$('sources');
   const references=room.refs||[];
   const select=$('element');

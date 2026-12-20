@@ -1,6 +1,6 @@
 # Multiverse Breach · Guide des Trames
 
-**20 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente de la Cité `d1f328138`
+**20 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente de la Cité `fd4415ded`
 
 [Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
@@ -17,16 +17,18 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 | Cité, quartier thématique et traversée bilingue | 525/525 · 100 % | 0 |
 | Cité, traversées réalisées dans les deux sens | 1 050/1 050 · 100 % | 0 |
 | Cité, bâtiments repères des mondes originaux | 24/24 · 100 % | 0 |
-| Cité, quartiers avec plan et bâtiments centraux entièrement spécifiques | 250/525 · 47,62 % | 275 |
+| Cité, quartiers avec plan et bâtiments centraux entièrement spécifiques | 300/525 · 57,14 % | 225 |
 | Cité, extensions avec fiche de lieu locale et centre sur mesure | 40/40 · 100 % | 0 |
 | Cité, mondes originaux avec centre sur mesure | 24/24 · 100 % | 0 |
 | Cité, notes de promenade bilingues des mondes originaux | 72/72 · 100 % | 0 |
-| Cité, univers adaptés avec centre sur mesure | 226/501 · 45,11 % | 275 |
-| Cité, adaptations avec récit bilingue du premier panorama | 150/501 · 29,94 % | 351 |
+| Cité, univers adaptés avec centre sur mesure | 276/501 · 55,09 % | 225 |
+| Cité, adaptations avec récit bilingue du premier panorama | 200/501 · 39,92 % | 301 |
 | Cité, étapes de promenade validées puis rechargées | 1 575/1 575 · 100 % | 0 |
+| Cité, cartes postales à débloquer | 525/525 · 100 % | 0 |
+| Cité, visites au pied des décors | 4 943/4 943 · 100 % | 0 |
 | Cité, atelier avec prompts et export PNG | 525/525 · 100 % | 0 |
 | Cité, adaptations avec source en ligne | 501/501 · 100 % | 0 |
-| Cité, adaptations avec référence du lieu ou du décor | 232/501 · 46,31 % | 269 |
+| Cité, adaptations avec référence du lieu ou du décor | 275/501 · 54,89 % | 226 |
 | Cité, univers avec missions de personnages | 61/525 · 11,62 % | 464 |
 | Mêlée, arènes documentées à partir des collisions | 570/570 · 100 % | 0 |
 | Mêlée, épreuves pacifiques documentées | 536/536 · 100 % | 0 |

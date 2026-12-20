@@ -4,6 +4,7 @@ import { drawMosaicArrival } from '../game/mosaicCityTerrain.js';
 import { getCityStory } from '../game/mosaicCityStories.js';
 import { filterCityAtlas } from '../game/mosaicCityAtlas.js';
 import MosaicCityRelays from './MosaicCityRelays.jsx';
+import MosaicPostcards from './MosaicPostcards.jsx';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import './MosaicCompass.css';
 
@@ -161,6 +162,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         {suggested.district.label} · {next.title}
       </button> : <strong>✦ {fr ? 'Tous les panoramas accessibles ont été relevés.' : 'Every accessible lookout is mapped.'}</strong>}
     </div>
+    <MosaicPostcards index={index} currentId={atlas.districtId} fr={fr} onTravel={onTravel} />
     <details className="mosaic-atlas-index" onToggle={event => setBrowsing(event.currentTarget.open)}>
       <summary>{fr ? 'Parcourir les quartiers' : 'Browse districts'} · {fr ? `${remaining.length} à terminer` : `${remaining.length} unfinished`}</summary>
       <div className="mosaic-atlas-filters">

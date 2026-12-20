@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { localHatches, localMapDestinations, localMapInk, localMapRoute } from '../src/game/mosaicLocalMap.js';
+import { localHatches, localMapDestinations, localMapInk, localMapRoute, scenicStops } from '../src/game/mosaicLocalMap.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
 import { getMosaicSceneObstacles, getMosaicZoneAnchor, isMosaicSegmentClear, isMosaicPositionBlocked } from '../src/game/mosaicCityRuntime.js';
 import { getCityAtlas } from '../src/game/mosaicCityAtlas.js';
@@ -89,4 +89,40 @@ test('the HUD paints solid footprints to scale, while the gate is reserved for i
   assert.equal(floors[0][0], localMapInk(district).paper);
   assert.deepEqual(strokes.slice(1), layout.landmarks.filter(item => item.kind !== 'gate').map(b =>
     [(b.x - b.w/2) * sx, (b.y - b.h/2) * sy, b.w * sx, b.h * sy]));
+});
+
+test('scenery visits stop on a free approach beside a real prop in every district', t => {
+  let total = 0;
+  for (const d of worlds) {
+    const layout = getMosaicCityLayout(d);
+    const obstacles = [...getMosaicSceneObstacles(d, d.zones), ...getMosaicLayoutObstacles(layout)];
+    const stops = scenicStops(d, layout, obstacles, 'fr');
+    assert.ok(stops.length, d.universe);
+    assert.deepEqual(stops.map(s => s.key), scenicStops(d, layout, obstacles, 'en').map(s => s.key));
+    assert.equal(new Set(stops.map(s => s.key)).size, stops.length);
+    for (const {key, point, prop} of stops) {
+      const title = d.universe + ' ' + key;
+      assert.notEqual(prop.id, layout.gate.id);
+      const gap = Math.hypot(Math.max(0, Math.abs(point.x - prop.x) - prop.w / 2), Math.max(0, Math.abs(point.y - prop.y) - prop.h / 2));
+      assert.ok(gap <= 72, title + ' approach too far ' + gap);
+      assert.ok(!isMosaicPositionBlocked(point, obstacles), title);
+      const route = localMapRoute(d.spawn, point, d, obstacles);
+      assert.ok(route, title);
+      assert.equal(route.path.split(' ').at(-1), point.x + ',' + point.y, title);
+      total++;
+    }
+  }
+  t.diagnostic(total + ' scenic approaches with the gate closed');
+});
+
+test('matching scenery IDs retain the local meaning of their labels', () => {
+  function name(universe, id) {
+    const d = worlds.find(room => room.universe === universe);
+    const layout = getMosaicCityLayout(d);
+    return scenicStops(d, layout, getMosaicLayoutObstacles(layout), 'en').find(s => s.prop.id === id).label;
+  }
+  assert.match(name('Resident Evil', 'station'), /Police station/);
+  assert.match(name('Final Fantasy VII', 'station'), /Elevated station/);
+  assert.match(name('Naruto', 'ramen'), /Ichiraku/);
+  assert.match(name('Cyberpunk', 'ramen'), /Noodle stall/);
 });

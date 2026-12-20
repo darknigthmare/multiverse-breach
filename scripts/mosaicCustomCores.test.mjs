@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { CUSTOM_CITY_CORES, getCustomCityCore } from '../src/game/mosaicCustomCores.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
 import { CITY_STORIES, getCityStory } from '../src/game/mosaicCityStories.js';
+import { cityAlbum } from '../src/game/mosaicPostcards.js';
 import { filterCityAtlas, getCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
 import { getMosaicSceneObstacles, getMosaicZoneAnchor, isMosaicSegmentClear, isMosaicPositionBlocked, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
@@ -21,7 +22,7 @@ const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.ok(worlds.length >= 250);
+  assert.ok(worlds.length >= 300);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);
@@ -146,7 +147,7 @@ test('local lookout stories keep saved discovery keys and remain searchable in b
   }
   assert.equal(names.size, 4 * Object.keys(CITY_STORIES).length);
   assert.equal(stories.size, 2 * Object.keys(CITY_STORIES).length);
-  assert.ok(stories.size >= 300);
+  assert.ok(stories.size >= 400);
   const index = getCityAtlasIndex(worlds, {}, 'fr');
   const narrated = filterCityAtlas(index, { filter:'stories' });
   assert.deepEqual(new Set(narrated.map(e => e.district.universe)), new Set(Object.keys(CITY_STORIES)));
@@ -160,4 +161,29 @@ test('local lookout stories keep saved discovery keys and remain searchable in b
     const matches = filterCityAtlas(index, { filter:'adapted', query });
     assert.deepEqual(matches.map(item=>item.district.universe), ['Tintin']);
   }
+});
+
+test('postcards follow accessible districts and earned panoramas, even after reloading older saves', () => {
+  const keys = ['horizon', 'residents', 'showcase'];
+  const mapped = Object.fromEntries(districts.map(d => [d.id, keys]));
+  const album = (rooms, cityAtlas, cityRelays) => cityAlbum(getCityAtlasIndex(rooms, {cityAtlas, cityRelays}).entries);
+  const all = album(districts, mapped);
+  assert.equal(all.cards.length, 525);
+  assert.equal(all.total, 525);
+  assert.ok(all.cards.every(c => c.tier === 'bronze'));
+  const [a,b,c] = all.cards.map(card => card.district);
+  const records = {
+    [a.id]: { A: true, bestMs: 1200 },
+    [b.id]: { A: true, B: true, bestMs: -1 },
+    [c.id]: { A: true, B: true, bestMs: 7200 }
+  };
+  const rooms = [a,b,c];
+  const initial = album(rooms, { ...mapped, [c.id]: ['horizon','residents','residents','old'] }, records);
+  assert.equal(initial.total, 3);
+  assert.equal(initial.gold, 0);
+  assert.deepEqual(initial.cards.map(c => c.tier), ['bronze','silver']);
+  const loaded = album(rooms, mapped, JSON.parse(JSON.stringify(records)));
+  assert.equal(loaded.gold, 1);
+  assert.deepEqual(loaded.cards.map(c => c.tier), ['bronze','silver','gold']);
+  assert.equal(album([b], mapped, records).cards.length, 1);
 });
