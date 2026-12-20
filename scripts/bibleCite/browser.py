@@ -60,9 +60,13 @@ with sync_playwright() as pw:
         p.locator('#galleryQuery').fill('zzzzzz')
         expect(p.locator('#later')).to_be_disabled()
         expect(p.locator('#cards a')).to_have_count(0)
+        p.locator('#galleryQuery').fill('allee domestiques')
+        expect(p.locator('#cards a')).to_have_count(1)
+        expect(p.locator('#cards a')).to_contain_text('Tintin')
         p.locator('#galleryQuery').fill('ile melee')
         expect(p.locator('#cards a')).to_have_count(1)
-        p.wait_for_function("document.querySelector('#cards canvas')?.getContext('2d').getImageData(300,175,1,1).data[3]===255")
+        expect(p.locator('#cards')).to_have_attribute('aria-busy','false')
+        assert p.locator('#cards canvas').evaluate("c => c.getContext('2d').getImageData(300,175,1,1).data[3]===255")
         p.locator('#cards a').click()
         expect(p.locator('#world')).to_have_text('Secret of Monkey Island')
         p.locator('#browse').click()
@@ -71,7 +75,7 @@ with sync_playwright() as pw:
         expect(p.locator('#gallery')).to_be_hidden()
         p.locator('#custom').click()
         custom_count = int(p.locator('#custom').inner_text().split()[-1])
-        assert custom_count>=100
+        assert custom_count>=150
         expect(p.locator('#places a')).to_have_count(custom_count)
         p.locator('#original').click()
         expect(p.locator('#places a')).to_have_count(24)
@@ -128,10 +132,9 @@ with sync_playwright() as pw:
     shown = []
     images = set()
     while len(shown) < len(expected):
-        p.wait_for_function("""() => {
-            const canvas = document.querySelectorAll('#cards canvas');
-            return canvas.length && [...canvas].every(c => c.getContext('2d').getImageData(300,175,1,1).data[3]===255);
-        }""")
+        expect(p.locator('#cards')).to_have_attribute('aria-busy','false',timeout=15000)
+        assert p.locator('#cards canvas').evaluate_all("""canvases => canvases.length &&
+            canvases.every(c => c.getContext('2d').getImageData(300,175,1,1).data[3]===255)""")
         shown.extend(p.locator('#cards a').evaluate_all('links => links.map(a => a.hash)'))
         images.update(p.locator('#cards canvas').evaluate_all("""canvases => canvases.map(c => {
             const thumb = document.createElement('canvas');

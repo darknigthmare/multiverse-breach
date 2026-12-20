@@ -30,6 +30,7 @@ export function setupGallery(centres,types,normalize) {
       link.onclick=()=>dialog.close();
       return link;
     });
+    cards.setAttribute('aria-busy',String(items.length>0));
     cards.replaceChildren(...thumbnails);
     cards.scrollTop=0;
     if(!items.length) {
@@ -47,12 +48,13 @@ export function setupGallery(centres,types,normalize) {
       drawMosaicDistrictPlan(ctx,d,getMosaicCityLayout(d));
       thumbnails[i].firstChild.getContext('2d').drawImage(buffer,0,0);
       if(++i<items.length)frame=requestAnimationFrame(paintCard);
+      else cards.setAttribute('aria-busy','false');
     }
     frame=requestAnimationFrame(paintCard);
   }
   $('browse').onclick=()=>{dialog.showModal();show();};
   $('dismiss').onclick=()=>dialog.close();
-  dialog.onclose=()=>{cancelAnimationFrame(frame);cards.replaceChildren();};
+  dialog.onclose=()=>{cancelAnimationFrame(frame);cards.removeAttribute('aria-busy');cards.replaceChildren();};
   search.oninput=()=>{page=0;show();};
   search.onkeydown=e=>{if(e.key==='Enter')cards.querySelector('a')?.click();};
   $('earlier').onclick=()=>{page--;show();};

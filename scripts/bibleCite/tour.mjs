@@ -19,6 +19,7 @@ const worlds=JSON.parse($('data').textContent).map(([universe,place,file,refs,or
   universe, place, file, refs, original, concept, id:getUniverseHubId(universe), label:place.name,
   search:key([universe,place.name,place.landmark,place.mood].join(' ')), ...MOSAIC_DISTRICT_SIZE
 }));
+for(const d of worlds) d.search+=' '+key(getCityAtlas(d,{}).views.map(v=>v.title).join(' '));
 const centres=worlds.filter(getCustomCityCore);
 setupGallery(centres,types,key);
 const customCount=centres.length;

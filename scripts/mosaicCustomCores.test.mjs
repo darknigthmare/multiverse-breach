@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CUSTOM_CITY_CORES, getCustomCityCore } from '../src/game/mosaicCustomCores.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
-import { filterCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
+import { CITY_STORIES, getCityStory } from '../src/game/mosaicCityStories.js';
+import { filterCityAtlas, getCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
 import { getMosaicSceneObstacles, isMosaicSegmentClear, isMosaicPositionBlocked, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
 import { DLC_PACK_MANIFESTS } from '../DLC/index.js';
@@ -20,7 +21,7 @@ const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.ok(worlds.length >= 100);
+  assert.ok(worlds.length >= 150);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);
@@ -118,4 +119,35 @@ test('all 24 original districts have their own centre and 72 bilingual notes key
   assert.equal(notes.size,144);
   assert.deepEqual(filterCityAtlas(full, {filter:'original', query:'Konoha'}),[]);
   assert.equal(filterCityAtlas(full, {filter:'original', query:'meridien creux'}).length,1);
+});
+
+test('local lookout stories keep saved discovery keys and remain searchable in both languages', () => {
+  const keys = ['horizon', 'residents', 'showcase'];
+  const names = new Set(), stories = new Set();
+  const byName = new Map(worlds.map(d => [d.universe, d]));
+  for (const universe of Object.keys(CITY_STORIES)) {
+    const district = byName.get(universe);
+    assert.ok(district, universe);
+    const saved = { cityAtlas: { [district.id]: keys } };
+    for (const lang of ['fr','en']) {
+      const atlas = getCityAtlas(district, saved, lang, { name:'R1', universe }, { name:'E1' });
+      assert.deepEqual(atlas.views.map(v=>v.id), keys);
+      assert.equal(atlas.complete, true);
+      const [horizon, lane, collection] = atlas.views;
+      assert.ok(horizon.note.length > 40);
+      assert.ok(lane.note.includes('R1') && collection.note.includes('E1'));
+      names.add(lane.title);
+      names.add(collection.title);
+      stories.add(horizon.note);
+    }
+  }
+  assert.equal(names.size, 4 * Object.keys(CITY_STORIES).length);
+  assert.equal(stories.size, 2 * Object.keys(CITY_STORIES).length);
+  assert.ok(stories.size >= 100);
+  assert.equal(getCityStory('constructor'), null);
+  for (const [lang,query] of [['fr','allee domestiques'],['en','household walk']]) {
+    const index = getCityAtlasIndex(worlds, {}, lang);
+    const matches = filterCityAtlas(index, { filter:'adapted', query });
+    assert.deepEqual(matches.map(item=>item.district.universe), ['Tintin']);
+  }
 });

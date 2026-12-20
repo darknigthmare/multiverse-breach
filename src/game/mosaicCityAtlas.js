@@ -1,3 +1,4 @@
+import { getCityStory } from './mosaicCityStories.js';
 import { originalWalk } from './mosaicOriginalWalks.js';
 import { getCustomCityCore } from './mosaicCustomCores.js';
 import { cityFlowReading, cityFlowSpeed } from './mosaicCityFlow.js';
@@ -77,16 +78,17 @@ function localViews(district, resident, exhibit) {
   const laneX = industrial ? 1650 : 270;
   const [hx, hy, rx, ry, ex, ey] = place?.views || [960, 212, laneX, 740, 1920 - laneX, 1010];
   const artifact = exhibit?.name;
+  const story = getCityStory(district.universe);
+  const mood = district.label + ' · ' + (place?.mood || district.universe);
   return [
     view('horizon', hx, hy, fr, en,
-      `${district.label} · ${place?.mood || district.universe}`,
-      `${district.label} · ${place?.mood || district.universe}`),
-    view('residents', rx, ry, 'Ruelle des habitants', 'Residents’ lane',
+      story?.fr ?? mood, story?.en ?? mood),
+    view('residents', rx, ry, story?.laneFr ?? 'Ruelle des habitants', story?.laneEn ?? 'Residents’ lane',
       resident ? `${resident.name} compte parmi les habitants de ${district.universe}. Le répertoire du quartier permet de retrouver sa trace.`
         : `La place de ${district.universe} accueille les voyageurs venus de la Galerie.`,
       resident ? `${resident.name} is a resident of ${district.universe}. Find them in the district directory.`
         : `Travellers from the Gallery gather in the plaza of ${district.universe}.`),
-    view('showcase', ex, ey, 'Promenade des vitrines', 'Exhibit walk',
+    view('showcase', ex, ey, story?.collectionFr ?? 'Promenade des vitrines', story?.collectionEn ?? 'Exhibit walk',
       artifact ? `Depuis le quai, rejoins la galerie centrale. La collection locale comprend « ${artifact} ».`
         : `Le Codex local conserve les traces de ${district.universe}. Sa borne se trouve à l’ouest du portail de retour.`,
       artifact ? `From the promenade, head to the central gallery. The local collection includes “${artifact}”.`

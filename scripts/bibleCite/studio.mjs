@@ -1,3 +1,4 @@
+import { getCityAtlas } from '../../src/game/mosaicCityAtlas.js';
 import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
 import { drawMosaicCityLandmark } from '../../src/game/mosaicCityTerrain.js';
 import { MOSAIC_PERSON_FOOT_OFFSET } from '../../src/game/mosaicCityRuntime.js';
@@ -183,6 +184,7 @@ function sceneGuide(room,layout,links) {
     'Conserver la grille de '+room.worldW+' × '+room.worldH+' et le tracé du plan. Centre de l’Ancre à l’arrivée (820, 760), retour (820, 910). Le contact des pieds se trouve 24 unités sous le centre du personnage. Séparer les surfaces franchissables, les ombres, les volumes, les toits occultants et les effets animés. Densifier les bords sans empiéter sur les passages.',
     'Sol raccordable par tuiles de 64 px. Utiliser les matières suivantes — '+matter[room.place.biome]+'. Respecter les intersections ci-dessous. Garder les bordures franchissables au niveau du sol. Aucune lumière portée sur un sprite voisin.',
     'Points de composition à voir en suivant la promenade\n'+[...layout.sites,...layout.promenades].map(p=>p.fr+' '+location(p)).join('\n'),
+    'Panoramas du quartier · garder les trois points accessibles\n'+getCityAtlas(room,{}).views.map(v=>v.title+' '+location(v)+(v.id==='horizon'?' — '+v.note:'')).join('\n'),
     ...(room.original ? ['Carnet des trois étapes · détails à évoquer dans le décor\n'+layout.promenades.map(p=>p.fr+' — '+p.noteFr).join('\n')] : []),
     'Éléments à produire sur fond transparent, chacun dans un PNG distinct. Voir le prompt individuel pour la taille et le point d’appui.\n'+elements.join('\n'),
     'Tracé jouable · largeur en unités et ligne centrale avant décalage des pieds\n'+layout.paths.map(p=>p.id+' · '+p.width+' · '+p.points.map(([x,y])=>'('+x+', '+y+')').join(' → ')).join('\n'),
