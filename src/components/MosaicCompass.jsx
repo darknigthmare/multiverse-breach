@@ -126,6 +126,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const current = Math.min(page, pages - 1);
   const visible = useMemo(() => filtered.slice(current * 6, current * 6 + 6), [filtered, current]);
   const cards = useArrivalCards(browsing, visible);
+  const hunts = index.entries.filter(e => e.photos != null);
+  const pictures = hunts.reduce((n, entry) => n + entry.photos, 0);
   const suggested = remaining[0];
   const next = suggested?.views.find(view => !view.seen);
   const travel = (id, vistaId) => {
@@ -156,6 +158,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         <strong>{fr ? 'Atlas de la Cité' : 'City atlas'} · {percent(index.seen, index.total)}</strong>
         <progress value={index.seen} max={index.total} aria-label={fr ? 'Panoramas découverts' : 'Lookouts discovered'} />
         <small>{index.seen}/{index.total} {fr ? 'panoramas' : 'lookouts'} · {index.complete}/{index.entries.length} {fr ? 'quartiers relevés' : 'districts mapped'}</small>
+        {hunts.length > 0 && <small data-atlas-photos={pictures}>
+          Photos · {pictures}/{hunts.length * 3} · {percent(pictures, hunts.length * 3)}
+          {' · '}{hunts.filter(e => e.photos === 3).length}/{hunts.length} {fr ? 'triptyques' : 'triptychs'}
+        </small>}
       </div>
       {next ? <button type="button" data-next-vista={next.id} onClick={() => travel(suggested.district.id, next.id)}>
         <b>{suggested.count === suggested.size - 1 ? (fr ? 'Terminer le quartier' : 'Finish mapping') : (fr ? 'Prochain panorama' : 'Next lookout')} →</b>
@@ -179,6 +185,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="custom">{fr ? 'Centres sur mesure' : 'Handcrafted centres'}</option>
             <option value="stories">{fr ? 'Panoramas racontés' : 'Lookout stories'}</option>
             <option value="adapted">{fr ? 'Centres adaptés' : 'Adapted centres'}</option>
+            <option value="hunts">{fr ? 'Rallyes photo à terminer' : 'Unfinished photo hunts'}</option>
+            <option value="triptychs">{fr ? 'Triptyques débloqués' : 'Unlocked triptychs'}</option>
             <option value="all">{fr ? 'Tous' : 'All'}</option>
           </select>
         </label>
@@ -198,6 +206,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               {browsing && <Arrival entry={entry} fr={fr} />}
               <span>{district.label}</span>
               {district.universe && !district.label.includes(district.universe) && <small>{district.universe}</small>}
+              {entry.photos != null && <small data-photo-count={entry.photos}>
+                {entry.photos === 3 ? (fr ? '✓ Triptyque' : '✓ Triptych') : 'Photos'} · {entry.photos}/3
+              </small>}
               {story && <small className="mosaic-arrival-story">{fr ? story.fr : story.en}</small>}
               <b>{count}/{size} · {percent(count, size)} · {district.id === atlas.districtId ? (fr ? 'Ici' : 'Here') : (fr ? 'Rejoindre' : 'Walk here')}</b>
             </button>

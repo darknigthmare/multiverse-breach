@@ -33,6 +33,8 @@ import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
+import { takeDistrictPhoto } from '../game/mosaicPhotoRally.js';
+import { scenicStops } from '../game/mosaicLocalMap.js';
 import { MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../game/mosaicCityLayout.js';
 import { startCityFlow, advanceCityFlow, cityFlowMessage, cityFlowPoint, cityFlowSpeed } from '../game/mosaicCityFlow.js';
 import { drawCityFlow, drawFlowMap } from '../game/mosaicCityFlowArt.js';
@@ -3309,6 +3311,15 @@ function MosaicCityHub({
     } else setHubLog(lang === 'fr' ? 'Traversée arrêtée.' : 'Crossing stopped.');
     setCityMenuOpen(false);
   };
+  const photographScenery = subjectId => {
+    if (sessionPausedRef.current || !cityMenuOpen || currentDistrictRef.current !== district.id) return;
+    const stops = scenicStops(district, cityLayout, sceneObstacles, lang);
+    const next = takeDistrictPhoto(characterMissionsRef.current, district.id, stops,
+      stateRef.current.player, sceneObstacles, subjectId);
+    if (!next) return;
+    commitCharacterMissions(next);
+    sound.playSfx('confirm');
+  };
   const walkFromDistrictMap = point => {
     if (sessionPausedRef.current) return;
     clearCityDestination();
@@ -3636,7 +3647,7 @@ function MosaicCityHub({
               <p>{lang === 'fr' ? 'Les habitants, les passages et les lieux que tu peux rejoindre à pied.' : 'People, passages and places you can reach on foot.'}</p>
             </header>
             <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} obstacles={sceneObstacles} zones={zones} player={stateRef.current.player}
-              run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap}
+              run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap} onTakePhoto={photographScenery}
               flowRun={stateRef.current.flowRun} onFlow={selectCityFlow}
               atlas={atlas} atlasIndex={atlasIndex} atlasButtonRef={atlasButtonRef} onTravel={travelToDistrict} />
             <div className="nexus-play-stats">

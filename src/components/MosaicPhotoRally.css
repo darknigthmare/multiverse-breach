@@ -1,0 +1,16 @@
+.mosaic-rally { background:#091e2c; padding:.75rem; border:1px solid #456877; border-radius:6px; min-width:0; }
+.mosaic-rally summary { min-height:44px; align-content:center; cursor:pointer; color:#ffe096; font-weight:700; }
+.mosaic-rally summary b, .mosaic-rally [data-taken=true] strong { color:#91f5d6; }
+.mosaic-photo-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; margin-block:.8rem; }
+.mosaic-photo-strip article { display:grid; gap:.4rem; grid-template-rows:auto 1fr auto; min-width:0; padding:.45rem; border:1px solid #456877; }
+.mosaic-photo-strip [data-taken=true] { border-color:#91f5d6; }
+.mosaic-photo-strip canvas { display:block; image-rendering:auto; width:100%; max-width:440px; height:auto; margin:auto; }
+.mosaic-photo-strip strong { overflow-wrap:anywhere; color:#fff1cd; font-size:.9rem; }
+.mosaic-district-map .mosaic-rally button { min-height:44px; font:inherit; border:1px solid #84bcce; background:#12334a; color:#fff; cursor:pointer; padding:.4rem; border-radius:4px; }
+.mosaic-district-map .mosaic-rally :is([data-shutter=true],[data-save-triptych]) { background:#99f2d5; color:#071e2a; font-weight:700; }
+.mosaic-rally :is(summary,button):focus-visible { outline:3px solid #ffdc79; }
+@media (max-width:760px) {
+  .mosaic-photo-strip { grid-template-columns:minmax(0,1fr); }
+  .mosaic-photo-strip article { grid-template-columns:36% minmax(0,1fr); grid-template-rows:auto auto; }
+  .mosaic-photo-strip canvas { grid-row:1/3; }
+}

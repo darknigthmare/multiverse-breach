@@ -72,6 +72,60 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         expect(plan).to_have_attribute('data-map-biome', biome)
         assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
 
+    def photo_hunt():
+        show_map()
+        panel = plan.locator('.mosaic-rally')
+        if not panel.evaluate('p => p.open'):
+            press(panel.locator('summary'))
+        expect(panel.locator('[data-subject]')).to_have_count(3)
+        expect(panel.locator('[data-save-triptych]')).to_have_count(0)
+        subjects = panel.locator('[data-subject]').evaluate_all('els => els.map(el => el.dataset.subject)')
+        assert len(set(subjects)) == 3
+        for n, subject in enumerate(subjects):
+            item = panel.locator(f'[data-subject="{subject}"]')
+            expect(item).to_have_attribute('data-taken', 'false')
+            if not item.locator('[data-shutter=true]').count():
+                press(item.locator('button'))
+                expect(choice).to_have_value('scenery/' + subject)
+                expect(plan.locator('[data-map-scenery]')).to_have_attribute('data-map-scenery', subject)
+                assert not page.evaluate('([id,k]) => __sceneQA.characterMissions?.cityPhotos?.[id]?.includes(k)', [district,subject])
+                x,y = map(float, plan.locator('svg polyline').first.get_attribute('points').split()[-1].split(','))
+                press(plan.locator(f'[data-map-walk="scenery/{subject}"]'))
+                expect(plan).to_be_hidden()
+                page.wait_for_function('''([x,y]) => {
+                    const state = __sceneQA.snapshot();
+                    return state && !state.destination && Math.hypot(x-state.player.x, y-state.player.y) < 3;
+                }''', arg=[x,y], timeout=75000)
+                show_map()
+            expect(item.locator('[data-shutter=true]')).to_be_visible()
+            press(item.locator('button'))
+            expect(item).to_have_attribute('data-taken', 'true')
+            assert page.evaluate('id => __sceneQA.characterMissions.cityPhotos[id]', district) == subjects[:n+1]
+            assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
+        panel.scroll_into_view_if_needed()
+        capture('photos')
+        expect(plan.locator('[data-atlas-photos]')).to_have_attribute('data-atlas-photos', '3')
+        with page.expect_download() as grab:
+            press(panel.locator('[data-save-triptych]'))
+        result = grab.value
+        assert result.suggested_filename == district + '-triptyque.png'
+        output = args.output / f'{district}-{width}-triptych.png'
+        result.save_as(output)
+        header = output.read_bytes()[:24]
+        assert header[:4] == b'\x89PNG'
+        assert (int.from_bytes(header[16:20], 'big'), int.from_bytes(header[20:24], 'big')) == (1400,600)
+        press(plan.locator('.mosaic-atlas-index summary'))
+        select = plan.locator('.mosaic-atlas-filters select')
+        select.select_option('triptychs')
+        card = plan.locator(f'[data-atlas-district="{district}"]')
+        expect(card.locator('[data-photo-count]')).to_have_attribute('data-photo-count', '3')
+        expect(plan.locator('[data-atlas-district]')).to_have_count(1)
+        select.select_option('hunts')
+        expect(card).to_have_count(0)
+        page.keyboard.press('Escape')
+        expect(plan).to_be_hidden()
+        print(world, width, 'photos 3/3', subjects, flush=True)
+
     def travel(key, x, y):
         show_map()
         before = here()
@@ -165,6 +219,8 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         press(pause)
         page.wait_for_function('t => __sceneQA.snapshot().t > t + 3', arg=frozen['t'])
         assert here()['x'] == initial['x']
+        if args.photos:
+            photo_hunt()
         for label, x, y in relays:
             travel('relay/relay-' + label, x, y)
             capture('relay-' + label)
@@ -236,6 +292,7 @@ if __name__ == '__main__':
     parser.add_argument('--world', action='append', help='Limit to these universes. Repeat for multiple districts.')
     parser.add_argument('--notes', action='store_true', help='Read a discovered lookout story or walk the three field notes in original worlds.')
     parser.add_argument('--scenery', action='store_true', help='Follow an illustrated route to a piece of scenery.')
+    parser.add_argument('--photos', action='store_true', help='Walk to all three photo subjects and export the triptych.')
     parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')
     options = parser.parse_args()
     worlds = districts()

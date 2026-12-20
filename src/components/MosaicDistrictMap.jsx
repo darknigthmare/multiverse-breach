@@ -5,6 +5,7 @@ import { getMosaicZoneAnchor, MOSAIC_PERSON_FOOT_OFFSET } from '../game/mosaicCi
 import { cityFlowBest, cityFlowPoint } from '../game/mosaicCityFlow.js';
 import { getRelayBest, relaySeconds } from '../game/mosaicCityRelays.js';
 import { MosaicAtlasPanel } from './MosaicCompass.jsx';
+import MosaicPhotoRally from './MosaicPhotoRally.jsx';
 import './MosaicDistrictMap.css';
 
 const serviceIcons = {
@@ -58,7 +59,7 @@ export default function MosaicDistrictMap(props) {
   return props.layout.gate ? <DistrictPlan key={props.district.id} {...props} /> : null;
 }
 
-function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles }) {
+function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto }) {
   const fr = lang === 'fr';
   const { gate, sites, landmarks, paths, promenades = [] } = layout;
   const ink = localMapInk(district);
@@ -67,6 +68,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
   const [illustrated, setIllustrated] = useState(false);
   const [zoom, setZoom] = useState(false);
   const viewport = useRef(null);
+  const routes = useRef(null);
   const services = zones.filter(z => z.action && !['relay', 'talk'].includes(z.action))
     .map(z => ({ ...z, ...getMosaicZoneAnchor(z) }));
   const best = getRelayBest(progress, district.id);
@@ -197,7 +199,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
       {ink && <div className="mosaic-local-routes">
         <label>
           {fr ? 'Itinéraire à pied' : 'Walking route'}
-          <select value={destination?.key || ''} onChange={event => {
+          <select ref={routes} value={destination?.key || ''} onChange={event => {
             const key = event.target.value;
             setPicked(key);
             if (key.startsWith('scenery/')) setIllustrated(true);
@@ -266,6 +268,14 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         })}
       </div>}
     </section>}
+    {ink && onTakePhoto && <MosaicPhotoRally district={district} layout={layout} stops={scenery}
+      progress={progress} player={player} obstacles={obstacles} fr={fr} onTake={onTakePhoto}
+      onLocate={key => {
+        setPicked(key);
+        setIllustrated(true);
+        routes.current.focus({ preventScroll: true });
+        routes.current.scrollIntoView({ block: 'center' });
+      }} />}
     {atlasIndex && <MosaicAtlasPanel atlas={atlas} index={atlasIndex} buttonRef={atlasButtonRef}
       lang={lang} onWalk={onWalk} onTravel={onTravel} />}
     {!ink && <details>

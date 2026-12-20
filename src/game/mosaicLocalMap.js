@@ -1,3 +1,4 @@
+import { sceneryNamesEn } from './mosaicSceneryNames.js';
 import { getCustomCityCore } from './mosaicCustomCores.js';
 import { findMosaicWalkablePosition, planMosaicPath } from './mosaicCityRuntime.js';
 
@@ -102,6 +103,8 @@ const outerNames = {
 // IDs are local to the art module. A station can be a railway stop,
 // a police station or a checkpoint depending on the world.
 const localNames = {
+  'Oggy et les Cafards': { fridge: ['Réfrigérateur menthe', 'Mint green fridge'] },
+  'Solar Opposites': { cones: ['Pointes de verre bleu', 'Blue glass spires'] },
   Naruto: {
     office: ['Bureau', 'Office'], ramen: ['Ichiraku', 'Ichiraku'], academy: ['Académie', 'Academy'],
     bath: ['Bains', 'Baths'], shop: ['Boutique', 'Shop'], house: ['Maison', 'House'], wall: ['Enceinte', 'Wall']
@@ -130,8 +133,10 @@ export function scenicStops(district, layout, obstacles, lang) {
     const title = sprites?.[prop.id]?.split(/[.,·]/)[0].trim();
     const names = outerNames[prop.id] ?? titles?.[prop.id] ?? titles?.[prop.id.split('-')[0]];
     const fallback = names?.[lang === 'fr' ? 0 : 1] || (lang === 'fr' ? 'Décor' : 'Scenery');
-    const caption = prop.id === 'lookout' && !sprites && lang === 'fr' ? district.place.landmark
-      : lang === 'fr' && title && title.length <= 52 ? title : fallback;
+    const landmark = prop.id === 'lookout' && !sprites;
+    const french = landmark ? district.place.landmark : title && title.length <= 52 ? title : null;
+    const english = landmark ? district.place.lookout?.[1] : sceneryNamesEn[district.universe]?.[prop.id];
+    const caption = (lang === 'fr' ? french : english) || fallback;
     const label = number + ' · ' + caption
       + ' (' + Math.round(prop.x) + ', ' + Math.round(prop.y) + ')';
     stops.push({key: 'scenery/' + prop.id, label, point, prop});

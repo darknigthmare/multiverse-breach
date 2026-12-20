@@ -1,3 +1,4 @@
+import { districtPhotoCount } from './mosaicPhotoRally.js';
 import { getCityStory } from './mosaicCityStories.js';
 import { originalWalk } from './mosaicOriginalWalks.js';
 import { getCustomCityCore } from './mosaicCustomCores.js';
@@ -125,6 +126,7 @@ export function getCityAtlasIndex(districts, progress, lang = 'fr') {
     total += atlas.views.length;
     seen += atlas.count;
     entries.push({ district, count: atlas.count, size: atlas.views.length, complete: atlas.complete, relay: atlas.relay,
+      photos: districtPhotoCount(district, progress),
       // Keep undiscovered stories private. The live room owns the notes and coordinates.
       views: atlas.views.map(({ id, number, title, seen }) => ({ id, number, title, seen })) });
   }
@@ -149,7 +151,9 @@ const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').
 // Filters narrow the visible list only. The denominator is shared with the Trace.
 export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
   const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
-  return index.entries.filter(({ district, complete, count, views }) => {
+  return index.entries.filter(({ district, complete, count, views, photos }) => {
+    if (filter === 'hunts' && (photos == null || photos === 3)) return false;
+    if (filter === 'triptychs' && photos !== 3) return false;
     if (filter === 'missing' && complete) return false;
     if (filter === 'started' && (!count || complete)) return false;
     if (filter === 'complete' && !complete) return false;
@@ -162,7 +166,8 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark,
       ...views.map(view => view.title)].join(' '));
     return words.every(word => text.includes(word));
-  }).sort((a, b) => Number(a.complete) - Number(b.complete)
+  }).sort((a, b) => (filter === 'hunts' ? b.photos - a.photos : 0)
+    || Number(a.complete) - Number(b.complete)
     || b.count * a.size - a.count * b.size
     || Number(b.district.id === currentId) - Number(a.district.id === currentId));
 }

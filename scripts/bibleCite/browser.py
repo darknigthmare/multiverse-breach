@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         expect(p.locator('#gallery')).to_be_hidden()
         p.locator('#custom').click()
         custom_count = int(p.locator('#custom').inner_text().split()[-1])
-        assert custom_count>=300
+        assert custom_count>=350
         expect(p.locator('#places a')).to_have_count(custom_count)
         p.locator('#original').click()
         expect(p.locator('#places a')).to_have_count(24)
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
         p.locator('#original').click()
         p.locator('#narrated').click()
         narrated_count = int(p.locator('#narrated').inner_text().split()[-1])
-        assert narrated_count>=200
+        assert narrated_count>=250
         expect(p.locator('#places a')).to_have_count(narrated_count)
         p.locator('#search').fill('laying ledger')
         p.locator('#search').press('Enter')
