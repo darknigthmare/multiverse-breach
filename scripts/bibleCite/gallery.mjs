@@ -1,8 +1,6 @@
 import { getMosaicCityLayout } from '../../src/game/mosaicCityLayout.js';
-import { drawMosaicDistrictPlan } from '../../src/game/mosaicCityTerrain.js';
+import { drawMosaicArrival } from '../../src/game/mosaicCityTerrain.js';
 
-// The preview crops the playable approach. One drawing context per page keeps
-// the full-size floor cache bounded regardless of how many cards are visited.
 export function setupGallery(centres,types,normalize) {
   const $ = id => document.getElementById(id);
   const dialog = $('gallery'), search = $('galleryQuery'), cards = $('cards');
@@ -37,16 +35,11 @@ export function setupGallery(centres,types,normalize) {
       cards.textContent='Essaie le nom d’un univers, d’un lieu ou d’un repère.';
       return;
     }
-    const buffer=document.createElement('canvas');
-    buffer.width=600; buffer.height=350;
-    const ctx=buffer.getContext('2d');
-    ctx.setTransform(.5,0,0,.5,-110,-112);
     let i=0;
     function paintCard() {
       if(!dialog.open)return;
       const d=items[i];
-      drawMosaicDistrictPlan(ctx,d,getMosaicCityLayout(d));
-      thumbnails[i].firstChild.getContext('2d').drawImage(buffer,0,0);
+      drawMosaicArrival(thumbnails[i].firstChild.getContext('2d'),d,getMosaicCityLayout(d));
       if(++i<items.length)frame=requestAnimationFrame(paintCard);
       else cards.setAttribute('aria-busy','false');
     }

@@ -57,7 +57,25 @@ def play(browser, args, lang, width, height):
         page.locator('.mosaic-atlas-filters input').fill('zorro')
         expect(page.locator('[data-atlas-district]')).to_have_count(0)
         page.locator('.mosaic-atlas-filters select').select_option('stories')
-        page.locator('.mosaic-atlas-filters input').fill('chicken run')
+        search = page.locator('.mosaic-atlas-filters input')
+        search.fill('')
+        arrivals = page.locator('canvas[data-arrival][data-ready=true]')
+        expect(arrivals).to_have_count(6, timeout=16000)
+        assert arrivals.evaluate_all('''cards => {
+            const unique = new Set(cards.map(c => c.toDataURL()));
+            return unique.size === 6 && cards.every(c =>
+                c.dataset.arrival === c.closest('section').dataset.atlasDistrict &&
+                c.getContext('2d').getImageData(300,175,1,1).data[3] === 255);
+        }''')
+        page.locator('.mosaic-atlas-filters').evaluate("e => e.scrollIntoView({block:'start'})")
+        capture('arrivals')
+        click('.mosaic-atlas-index summary')
+        expect(arrivals).to_have_count(0)
+        click('.mosaic-atlas-index summary')
+        search.fill('chicken run')
+        expect(arrivals).to_have_count(1)
+        expect(arrivals).to_have_attribute('data-arrival', 'universe-chicken-run')
+        expect(page.locator('.mosaic-arrival-story')).to_have_count(0)
         expect(page.locator('[data-atlas-district="universe-chicken-run"]')).to_have_count(1)
         page.locator('.mosaic-atlas-filters input').fill('Neon Requiem')
         expect(page.locator('[data-atlas-district]')).to_have_count(0)

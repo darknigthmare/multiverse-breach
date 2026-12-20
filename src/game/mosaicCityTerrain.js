@@ -297,14 +297,26 @@ function drawFloor(ctx,district,layout,theme) {
   }
 }
 
-// One cached, camera-independent floor per game canvas. Raised objects and
-// relays always render from current state, including during a route change.
+// A single static crop of the approach for both atlases. Draw the floor at
+// thumbnail scale so the game never retains a full 2880 × 1800 floor per card.
+export function drawMosaicArrival(ctx, district, layout) {
+  ctx.save();
+  ctx.scale(ctx.canvas.width / 1200, ctx.canvas.height / 700);
+  ctx.translate(-220, -224);
+  drawMosaicDistrictPlan(ctx, district, layout, { thumbnail: true });
+  ctx.restore();
+}
+
 // Static survey shared by the in-game map and the offline studio. Relays
 // and walk stamps have their own interactive overlay in the game.
-export function drawMosaicDistrictPlan(ctx, district, layout, { groundOnly=false, showSites=false } = {}) {
+export function drawMosaicDistrictPlan(ctx, district, layout, { groundOnly=false, showSites=false, thumbnail=false } = {}) {
   const terrain = showSites ? layout : { ...layout, sites: [], promenades: [] };
   const settings = { reducedMotion: true, layout: terrain };
-  drawMosaicCityTerrain(ctx, district, terrain, 0, settings);
+  if (thumbnail) {
+    ctx.save();
+    drawFloor(ctx, district, terrain, palette(district));
+    ctx.restore();
+  } else drawMosaicCityTerrain(ctx, district, terrain, 0, settings);
   if (groundOnly) return;
   drawMosaicUniverseScenery(ctx, district, district.place, 0, 0, district.place.mood, settings);
   const props = [...layout.landmarks].sort((a, b) => a.y - b.y);

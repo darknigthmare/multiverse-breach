@@ -27,8 +27,8 @@ label,summary,p{color:var(--label)}
 aside .tools{grid-template-columns:1fr 1fr}
 input,select{width:100%;color:var(--fg)}
 aside p{margin:10px 0}
-#custom,#original{width:100%;margin-bottom:6px;grid-column:1/-1}
-:is(#custom,#original)[aria-pressed=true]{background:var(--tone);color:#061320;font-weight:650}
+#custom,#original,#narrated{width:100%;margin-bottom:6px;grid-column:1/-1}
+:is(#custom,#original,#narrated)[aria-pressed=true]{background:var(--tone);color:#061320;font-weight:650}
 #places{max-height:calc(100vh - 430px);min-height:255px;overflow:auto;overscroll-behavior:contain}
 #places a{display:grid;gap:2px;padding:10px;border-bottom:1px solid var(--line);border-left:3px solid transparent;text-decoration:none}
 #places a[aria-current=true]{border-left-color:var(--tone);background:#1b3444}
@@ -90,9 +90,10 @@ details p{max-width:90ch;margin:7px 0}
 </header>
 <main>
 <aside aria-label="Quartiers">
-<label>Rechercher<input id="search" type="search" placeholder="Univers, lieu, repère" autocomplete="off"></label>
+<label>Rechercher<input id="search" type="search" placeholder="Univers, lieu, panorama…" autocomplete="off"></label>
 <label>Milieu<select id="type"><option value="">Tous les milieux</option></select></label>
 <button id="original" aria-pressed="false">Mondes originaux</button>
+<button id="narrated" aria-pressed="false">Panoramas racontés</button>
 <button id="custom" aria-pressed="false">Centres sur mesure</button>
 <div class="tools"><button id="prev">Précédent</button><button id="next">Suivant</button></div>
 <div id="selection"><p id="count" aria-live="polite"></p><select aria-label="Destination" id="picker"></select></div>
@@ -106,11 +107,17 @@ details p{max-width:90ch;margin:7px 0}
 <div class="tools"><select id="to" aria-label="Tracer un chemin depuis le point d’arrivée"></select>
 <button id="course" aria-pressed="false">Traversée 1–5</button><button id="open" aria-pressed="false">Ouvrir le raccourci</button><button id="zoom" aria-pressed="false">Agrandir</button></div>
 <p class="legend" id="route" aria-live="polite"></p>
+<details id="story" hidden>
+<summary id="storyTitle"></summary>
+<p id="storyFr"></p><p id="storyEn" lang="en"></p>
+<button id="toStory">Tracer le chemin du panorama</button>
+</details>
 <details><summary>Lire le plan et préparer la visite</summary>
 <p>Choisis un point sur la carte ou dans la liste pour tracer le chemin depuis l’arrivée. Pour préparer la traversée, affiche les cinq étapes et suis les numéros dans un sens ou dans l’autre. En vue agrandie, fais défiler le terrain pour examiner les détails. P1, P2 et P3 désignent les étapes de la promenade. Les lettres A et B désignent les deux relais. Active-les dans le jeu pour déverrouiller le raccourci.</p>
 <p>D · départ &nbsp; R · retour à la Galerie &nbsp; S · stabilisation à l’Ancre &nbsp; C · Codex &nbsp; M · missions &nbsp; I, II, III · vitrines.</p>
 <p>Le plan utilise le sol, les décors et les obstacles fixes du jeu. Les trois vitrines, les services et le retour sont indiqués comme repères. Le tracé se recalcule sans les habitants mobiles ni les objets de mission. La simulation de la porte ne touche pas à la sauvegarde.</p>
 <p>« Mondes originaux » réunit les 24 univers de Multiverse Breach. Dans le jeu, les notes des étapes P1 à P3 se lisent sur le plan du quartier après la visite.</p>
+<p>« Panoramas racontés » affiche les quartiers qui ont un récit au premier panorama. Ouvre le récit sous la carte pour lire les deux langues ou tracer le chemin. La recherche reconnaît les noms des panoramas en français et en anglais.</p>
 <p>Le filtre « Centres sur mesure » regroupe les quartiers dont les rues, le sol et les bâtiments centraux ont été conçus ensemble pour ce lieu. Il se combine avec le milieu et la recherche. Les autres cartes déclinent les matières et les constructions de leur milieu. Ces lieux sont des reconstructions de la Cité-Mosaïque.</p>
 </details>
 <section id="studio" aria-label="Atelier des sprites" tabindex="-1">
@@ -142,7 +149,7 @@ details p{max-width:90ch;margin:7px 0}
 </main>
 <dialog id="gallery" aria-labelledby="galleryTitle">
 <div class="tools"><h2 id="galleryTitle">Centres sur mesure</h2><button id="dismiss">Fermer</button>
-<input id="galleryQuery" aria-label="Rechercher dans la galerie" type="search" placeholder="Univers, lieu, repère" autocomplete="off"></div>
+<input id="galleryQuery" aria-label="Rechercher dans la galerie" type="search" placeholder="Univers, lieu, panorama…" autocomplete="off"></div>
 <div id="cards"></div>
 <div class="tools"><button id="earlier" aria-label="Page précédente">←</button><span id="galleryCount" aria-live="polite"></span><button id="later" aria-label="Page suivante">→</button></div>
 </dialog>

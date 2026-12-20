@@ -18,19 +18,20 @@ def districts():
     # reading expected relay positions separately from the district data.
     script = """
         import { districts } from './scripts/fixtures/mosaicDistricts.mjs';
+        import { getCityStory } from './src/game/mosaicCityStories.js';
         import { getCustomCityCore } from './src/game/mosaicCustomCores.js';
         import { getMosaicCityLayout } from './src/game/mosaicCityLayout.js';
         console.log(JSON.stringify(districts.filter(getCustomCityCore).map(d => [
           d.universe, d.id, d.place.biome,
           getMosaicCityLayout(d).sites.map(s => [s.label, s.x, s.y]).reverse(),
-          getMosaicCityLayout(d).promenades.filter(p => p.noteFr)
+          getMosaicCityLayout(d).promenades.filter(p => p.noteFr), getCityStory(d.universe)
         ])));
     """
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script],
                                               cwd=Path(__file__).resolve().parents[1]))
 
 
-def walk(browser, args, world, district, biome, relays, notes, width, height):
+def walk(browser, args, world, district, biome, relays, notes, story, width, height):
     mobile = width < 600
     lang = 'en' if mobile else 'fr'
     page = browser.new_page(viewport=dict(width=width, height=height), has_touch=mobile,
@@ -161,6 +162,23 @@ def walk(browser, args, world, district, biome, relays, notes, width, height):
             interact()
             page.wait_for_function('''([id,label]) => __sceneQA.characterMissions?.cityRelays?.[id]?.[label] === true''',
                                    arg=[district, label])
+        if args.notes and story:
+            show_map()
+            press(plan.locator('[data-vista="horizon"]'))
+            page.wait_for_function('''id => __sceneQA.characterMissions?.cityAtlas?.[id]?.includes('horizon')
+                                      && !__sceneQA.snapshot().destination''', arg=district)
+            show_map()
+            press(plan.locator('.mosaic-atlas-index summary'))
+            plan.locator('.mosaic-atlas-filters select').select_option('stories')
+            plan.locator('.mosaic-atlas-filters input').fill(world)
+            card = plan.locator(f'[data-atlas-district="{district}"]')
+            expect(card.locator('.mosaic-arrival-story')).to_have_text(story[lang])
+            expect(card.locator('.mosaic-arrival small')).to_have_attribute('data-open', 'true')
+            expect(card.locator('canvas')).to_have_attribute('data-ready', 'true')
+            card.scroll_into_view_if_needed()
+            capture('story')
+            page.keyboard.press('Escape')
+            expect(plan).to_be_hidden()
         if args.notes and notes:
             for item in notes:
                 travel('walk/' + item['id'], item['x'], item['y'])
@@ -204,7 +222,7 @@ if __name__ == '__main__':
     parser.add_argument('--chromium', default='/usr/bin/chromium')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--world', action='append', help='Limit to these universes. Repeat for multiple districts.')
-    parser.add_argument('--notes', action='store_true', help='Walk all three stops and check the unlocked field notes in original worlds.')
+    parser.add_argument('--notes', action='store_true', help='Read a discovered lookout story or walk the three field notes in original worlds.')
     parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')
     options = parser.parse_args()
     worlds = districts()

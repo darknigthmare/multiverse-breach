@@ -1,4 +1,7 @@
-import React, { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { getMosaicCityLayout } from '../game/mosaicCityLayout.js';
+import { drawMosaicArrival } from '../game/mosaicCityTerrain.js';
+import { getCityStory } from '../game/mosaicCityStories.js';
 import { filterCityAtlas } from '../game/mosaicCityAtlas.js';
 import MosaicCityRelays from './MosaicCityRelays.jsx';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
@@ -69,10 +72,49 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
   </button>;
 });
 
+// Only draw the visible page, one district per frame. The board may close
+// while a search is pending. Cancelling also releases the old page's canvases.
+function useArrivalCards(open, entries) {
+  const panel = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const queue = entries.filter(({ district }) => district.place?.biome);
+    const canvases = panel.current.querySelectorAll('canvas[data-arrival]');
+    let frame;
+    let i = 0;
+    function draw() {
+      const { district, relay } = queue[i];
+      const canvas = canvases[i];
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const layout = getMosaicCityLayout(district, { cityRelays: { [district.id]: relay } });
+        drawMosaicArrival(ctx, district, layout);
+        canvas.dataset.ready = 'true';
+      }
+      if (++i < queue.length) frame = requestAnimationFrame(draw);
+    }
+    if (queue.length) frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [open, entries]);
+  return panel;
+}
+
+function Arrival({ entry, fr }) {
+  const { district, relay } = entry;
+  if (!district.place?.biome) return null;
+  return <span className="mosaic-arrival">
+      <canvas data-arrival={district.id} width={600} height={350} aria-hidden="true" />
+      <small data-open={relay.opened}>{relay.opened
+        ? (fr ? 'Passage ouvert' : 'Shortcut open')
+        : (fr ? 'Relais ' : 'Relays ') + relay.count + '/2'}</small>
+    </span>;
+}
+
 export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTravel }) {
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(index.total === index.seen ? 'all' : 'missing');
+  const [browsing, setBrowsing] = useState(false);
   const resultsRef = useRef(null);
   const fr = lang === 'fr';
   const percent = (done, total) => progressLabel(progressRatio(done, total), lang);
@@ -81,6 +123,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
     [index, atlas.districtId, filter, query]);
   const pages = Math.max(1, Math.ceil(filtered.length / 6));
   const current = Math.min(page, pages - 1);
+  const visible = useMemo(() => filtered.slice(current * 6, current * 6 + 6), [filtered, current]);
+  const cards = useArrivalCards(browsing, visible);
   const suggested = remaining[0];
   const next = suggested?.views.find(view => !view.seen);
   const travel = (id, vistaId) => {
@@ -117,7 +161,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         {suggested.district.label} · {next.title}
       </button> : <strong>✦ {fr ? 'Tous les panoramas accessibles ont été relevés.' : 'Every accessible lookout is mapped.'}</strong>}
     </div>
-    <details className="mosaic-atlas-index">
+    <details className="mosaic-atlas-index" onToggle={event => setBrowsing(event.currentTarget.open)}>
       <summary>{fr ? 'Parcourir les quartiers' : 'Browse districts'} · {fr ? `${remaining.length} à terminer` : `${remaining.length} unfinished`}</summary>
       <div className="mosaic-atlas-filters">
         <label>{fr ? 'Quartier, univers ou panorama' : 'District, world or lookout'}
@@ -143,12 +187,16 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         {pages > 1 && ` · Page ${current + 1}/${pages}`}</p>
       {!filtered.length && <button type="button" onClick={() => { setPage(0); setFilter('all'); setQuery(''); }}>
         {fr ? 'Aucun résultat · Afficher tous les quartiers' : 'No results · Show all districts'}</button>}
-      <div className="mosaic-atlas-cards">
-        {filtered.slice(current * 6, current * 6 + 6).map(({ district, count, size, views }) =>
-          <section className="mosaic-atlas-district" key={district.id} data-atlas-district={district.id} aria-label={district.label}>
+      <div className="mosaic-atlas-cards" ref={cards}>
+        {visible.map(entry => {
+          const { district, count, size, views } = entry;
+          const story = views.some(v => v.id === 'horizon' && v.seen) && getCityStory(district.universe);
+          return <section className="mosaic-atlas-district" key={district.id} data-atlas-district={district.id} aria-label={district.label}>
             <button type="button" disabled={district.id === atlas.districtId} onClick={() => onTravel(district.id)}>
+              {browsing && <Arrival entry={entry} fr={fr} />}
               <span>{district.label}</span>
               {district.universe && !district.label.includes(district.universe) && <small>{district.universe}</small>}
+              {story && <small className="mosaic-arrival-story">{fr ? story.fr : story.en}</small>}
               <b>{count}/{size} · {percent(count, size)} · {district.id === atlas.districtId ? (fr ? 'Ici' : 'Here') : (fr ? 'Rejoindre' : 'Walk here')}</b>
             </button>
             {views.map(view => <button type="button" key={view.id} data-atlas-vista={view.id} data-discovered={view.seen}
@@ -156,7 +204,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               onClick={() => travel(district.id, view.id)}>
               <span aria-hidden="true">{view.seen ? '◆' : '◇'} {view.number}</span>{view.title}
             </button>)}
-          </section>)}
+          </section>;
+        })}
       </div>
       {pages > 1 && <nav aria-label={fr ? 'Pages de l’atlas' : 'Atlas pages'}>
         <button type="button" disabled={!current} onClick={() => turn(current - 1)}>{fr ? 'Précédent' : 'Previous'}</button>

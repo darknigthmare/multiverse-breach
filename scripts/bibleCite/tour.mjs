@@ -1,3 +1,4 @@
+import { getCityStory } from '../../src/game/mosaicCityStories.js';
 import { setupGallery } from './gallery.mjs';
 import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
 import { updateStudio } from './studio.mjs';
@@ -19,10 +20,11 @@ const worlds=JSON.parse($('data').textContent).map(([universe,place,file,refs,or
   universe, place, file, refs, original, concept, id:getUniverseHubId(universe), label:place.name,
   search:key([universe,place.name,place.landmark,place.mood].join(' ')), ...MOSAIC_DISTRICT_SIZE
 }));
-for(const d of worlds) d.search+=' '+key(getCityAtlas(d,{}).views.map(v=>v.title).join(' '));
+for(const d of worlds) for(const lang of ['fr','en']) d.search+=' '+key(getCityAtlas(d,{},lang).views.map(v=>v.title).join(' '));
 const centres=worlds.filter(getCustomCityCore);
 setupGallery(centres,types,key);
 const customCount=centres.length;
+$('narrated').textContent='Panoramas racontés · '+worlds.filter(d=>getCityStory(d.universe)).length;
 $('custom').textContent='Centres sur mesure · '+customCount;
 $('original').textContent='Mondes originaux · '+worlds.filter(d=>d.original).length;
 const plan=$('plan'), ctx=plan.getContext('2d');
@@ -118,6 +120,7 @@ function draw(reset=false) {
 function filter() {
   const words=key($('search').value.trim()).split(/\s+/);
   filtered=worlds.filter(d=>(!pressed('custom')||getCustomCityCore(d))
+    &&(!pressed('narrated')||getCityStory(d.universe))
     &&(!pressed('original')||d.original)
     &&(!$('type').value||d.place.biome===$('type').value)&&words.every(w=>d.search.includes(w)));
   $('count').textContent=filtered.length+' / '+worlds.length+' quartiers';
@@ -144,6 +147,7 @@ function sync() {
 function load() {
   room=worlds.find(d=>d.id===location.hash.slice(1))||worlds.find(d=>d.universe==='Naruto');
   if(!filtered.includes(room)) {
+    if(!getCityStory(room.universe)) $('narrated').setAttribute('aria-pressed','false');
     if(!room.original) $('original').setAttribute('aria-pressed','false');
     if(!getCustomCityCore(room)) $('custom').setAttribute('aria-pressed','false');
     $('search').value=$('type').value='';
@@ -156,6 +160,12 @@ function load() {
   $('surface').textContent=types[room.place.biome]+(getCustomCityCore(room)?' · Centre sur mesure':'');
   $('name').textContent=room.label;
   $('note').textContent=room.place.mood;
+  const story=getCityStory(room.universe);
+  $('story').open=false;
+  $('story').hidden=!story;
+  $('storyTitle').textContent=story?'Récit du panorama · '+getCityAtlas(room,{}).views[0].title:'';
+  $('storyFr').textContent=story?.fr||'';
+  $('storyEn').textContent=story?.en||'';
   document.documentElement.style.setProperty('--tone',localMapInk(room).accent);
   sync();draw(true);
   if(pressed('zoom')) centre();
@@ -169,7 +179,7 @@ for(const [id,label] of Object.entries(types).sort((a,b)=>a[1].localeCompare(b[1
 $('search').oninput=filter;
 $('search').onkeydown=e=>{if(e.key==='Enter'&&filtered.length)location.hash=filtered[0].id;};
 $('type').onchange=filter;
-for(const id of ['custom','original']) $(id).onclick=()=>{
+for(const id of ['custom','original','narrated']) $(id).onclick=()=>{
   $(id).setAttribute('aria-pressed',String(!pressed(id)));
   filter();
   if(filtered.length && !filtered.includes(room)) location.hash=filtered[0].id;
@@ -180,6 +190,15 @@ for(const [id,delta] of [['prev',-1],['next',1]]) $(id).onclick=()=>{
   location.hash=filtered[(i===-1?0:i+delta+filtered.length)%filtered.length].id;
 };
 $('to').onchange=e=>{target=places[e.target.value];renderPath();};
+$('toStory').onclick=()=>{
+  const index=places.findIndex(p=>p.type==='vista'&&p.id==='horizon');
+  if(index<0)return;
+  target=places[index];
+  $('to').value=String(index);
+  renderPath();
+  if(pressed('zoom')) centre(target);
+  $('field').scrollIntoView({block:'center'});
+};
 $('course').onclick=()=>{
   target=target?.course?null:{course:true,title:layout.flow.fr};
   $('to').value='';
