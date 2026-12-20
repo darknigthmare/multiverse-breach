@@ -182,3 +182,12 @@
 .mosaic-walk-stops button {display:flex;align-items:center;gap:10px;text-align:left;background:#102633;color:#e7f6fc;border:1px solid #335866;border-radius:4px;padding:8px;cursor:pointer;min-height:44px;font:inherit;overflow-wrap:anywhere}
 .mosaic-walk-stops b {color:#ffd47d;min-width:2em}
 .mosaic-walk-stops button:is(:hover,:focus-visible,[aria-pressed=true]) {border-color:#8efadc;background:#1a3b45}
+
+.mosaic-walk-stops .mosaic-walk-note {
+  display:block;
+  line-height:1.45;
+  margin-top:.3rem;
+  color:#bedadd;
+  font-size:.86rem;
+  font-weight:400;
+}

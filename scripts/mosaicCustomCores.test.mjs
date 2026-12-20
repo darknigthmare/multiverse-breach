@@ -12,7 +12,7 @@ const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.ok(worlds.length >= 37);
+  assert.ok(worlds.length >= 62);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);
@@ -69,4 +69,27 @@ test('each centre owns its geometry, five stops and artwork in the playable room
     t.diagnostic(key + ' · ' + core.length + ' footprints · ' + plan.paths.length + ' streets');
   }
   for(const set of [geometry, streets, names]) assert.equal(set.size, worlds.length);
+});
+
+test('all 24 original districts have their own centre and 72 bilingual notes keyed to existing promenade stamps', () => {
+  const full = getCityAtlasIndex(districts, {});
+  const originals = filterCityAtlas(full, {filter:'original'});
+  assert.equal(originals.length, 24);
+  const notes = new Set();
+  for (const {district} of originals) {
+    assert.ok(getCustomCityCore(district),district.universe);
+    const old = {cityPromenades:{[district.id]:['outer-landing','outer-vista']}};
+    const {promenades} = getMosaicCityLayout(district,old);
+    assert.deepEqual(promenades.map(p=>p.id),['outer-vista','outer-square','outer-landing']);
+    assert.deepEqual(promenades.map(p=>p.seen),[true,false,true]);
+    for (const {noteFr,noteEn} of promenades) {
+      for(const note of [noteFr,noteEn]) {
+        assert.ok(note.length>28,district.universe);
+        notes.add(note);
+      }
+    }
+  }
+  assert.equal(notes.size,144);
+  assert.deepEqual(filterCityAtlas(full, {filter:'original', query:'Konoha'}),[]);
+  assert.equal(filterCityAtlas(full, {filter:'original', query:'meridien creux'}).length,1);
 });

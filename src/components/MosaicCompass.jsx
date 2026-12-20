@@ -129,6 +129,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="started">{fr ? 'En cours' : 'In progress'}</option>
             <option value="new">{fr ? 'Inexplorés' : 'Unexplored'}</option>
             <option value="complete">{fr ? 'Relevés' : 'Mapped'}</option>
+            <option value="original">{fr ? 'Mondes originaux' : 'Original worlds'}</option>
             <option value="custom">{fr ? 'Centres sur mesure' : 'Handcrafted centres'}</option>
             <option value="all">{fr ? 'Tous' : 'All'}</option>
           </select>

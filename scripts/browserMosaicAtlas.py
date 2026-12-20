@@ -42,6 +42,11 @@ def play(browser, args, lang, width, height):
 
     def choose():
         click('.mosaic-atlas-index summary')
+        page.locator('.mosaic-atlas-filters select').select_option('original')
+        page.locator('.mosaic-atlas-filters input').fill('Neon Requiem')
+        expect(page.locator('[data-atlas-district="universe-neon-requiem"]')).to_have_count(1)
+        page.locator('.mosaic-atlas-filters input').fill('Konoha')
+        expect(page.locator('[data-atlas-district]')).to_have_count(0)
         page.locator('.mosaic-atlas-filters select').select_option('custom')
         page.locator('.mosaic-atlas-filters input').fill('Neon Requiem')
         expect(page.locator('[data-atlas-district="universe-neon-requiem"]')).to_have_count(1)

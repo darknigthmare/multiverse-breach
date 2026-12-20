@@ -51,8 +51,16 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':w,'height':820})
         p.locator('#custom').click()
         custom_count = int(p.locator('#custom').inner_text().split()[-1])
-        assert custom_count>=37
+        assert custom_count>=62
         expect(p.locator('#places a')).to_have_count(custom_count)
+        p.locator('#original').click()
+        expect(p.locator('#places a')).to_have_count(24)
+        p.get_by_role('link', name='Port Sans Pavillon',exact=True).click()
+        expect(p.locator('#world')).to_have_text('The Crownless Sea')
+        assert 'pirate_port_no_flag.png' in p.locator('#brief').input_value()
+        assert 'Palette de l’illustration du jeu' in p.locator('#brief').input_value()
+        assert 'Quai des voix portées' in p.locator('#scene').input_value()
+        p.locator('#original').click()
         p.locator('#search').fill('namek')
         p.locator('#search').press('Enter')
         expect(p.locator('#world')).to_have_text('Dragon Ball Z')

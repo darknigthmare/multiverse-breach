@@ -2,6 +2,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DLC_PACK_MANIFESTS } from '../../DLC/index.js';
 import { ORIGINAL_CITY_PLACES } from '../../src/game/mosaicOriginalPlaces.js';
+import originalManifest from '../../src/game/originalUniversesManifest.json' with { type: 'json' };
+import { originalWalk } from '../../src/game/mosaicOriginalWalks.js';
 import { getCustomCityCore, MOSAIC_DISTRICT_SIZE } from '../../src/game/mosaicCustomCores.js';
 import { rolldown } from 'rolldown';
 import { HEROES_DB } from '../../src/game/heroes.js';
@@ -18,8 +20,17 @@ const records = worlds.map(universe => {
     : universe==='Nexus de Convergence' ? 'src/game/mosaicUniversePlaces.js'
     : Object.hasOwn(ORIGINAL_CITY_PLACES,universe) ? 'src/game/mosaicOriginalPlaces.js' : 'src/game/mosaicPlaceProfiles.js';
   if (!existsSync(new URL('../../'+file,import.meta.url))) throw Error('Missing local reference '+file);
-  const original=Object.hasOwn(ORIGINAL_CITY_PLACES,universe)||['Nexus de Convergence','Thalassa Mnémique','Méridien Creux','Viridienne Ultime'].includes(universe);
-  return [universe,{name,biome,mood,type,landmark,lookout,views},file,sources[universe] || [],original];
+  const original = Boolean(originalWalk(universe));
+  const stageId = ORIGINAL_CITY_PLACES[universe]?.stageId;
+  const world = originalManifest.universes.find(w => w.universe===universe);
+  const stage = world?.stages.find(entry => entry.id===stageId);
+  if(world && !stage) throw Error('Missing local stage for '+universe);
+  const concept = stage ? {
+    file:'public/images/oc-worlds/v2/'+world.key+'/stages/'+stageId+'.png',
+    note:stage.setting.fr,
+    colors:world.visual.colors
+  } : null;
+  return [universe,{name,biome,mood,type,landmark,lookout,views},file,sources[universe] || [],original,concept];
 });
 for(const [universe, refs] of Object.entries(sources)) {
   if(!worlds.includes(universe) || !refs.length) throw Error('Unknown world or empty source list '+universe);
@@ -32,6 +43,8 @@ const adapted = records.filter(record => !record[4]);
 const counts = {
   total: worlds.length,
   custom: worlds.filter(universe => getCustomCityCore({ universe, ...MOSAIC_DISTRICT_SIZE })).length,
+  originals: records.length - adapted.length,
+  originalCentres: records.filter(([universe,,,,original]) => original && getCustomCityCore({universe,...MOSAIC_DISTRICT_SIZE})).length,
   adapted: adapted.length,
   documented: adapted.filter(record => record[3].length).length,
   places: adapted.filter(record => record[3].some(ref => ref[3]==='lieu')).length

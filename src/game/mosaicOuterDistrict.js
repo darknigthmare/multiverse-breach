@@ -1,4 +1,5 @@
 import { block, path } from './mosaicStreetPlans.js';
+import { originalWalk } from './mosaicOriginalWalks.js';
 import { STREET_ROUTES } from './mosaicStreetRoutes.js';
 
 // Cross-section of the eastern bazaar, width of its avenues, corner cut,
@@ -44,11 +45,12 @@ const special = {
 function stops(district, course, names, points) {
   const { universe, place } = district;
   const local = universe === 'Resident Evil 2' ? special['Resident Evil'] : special[universe];
+  const walk = originalWalk(universe);
   const references = [place?.lookout || [], [place?.fr, place?.en], course.slice(3)];
   return points.map(([x, y], i) => {
     const title = lang => local ? local[3 + i * 2 + lang]
       : [names[i * 2 + lang], references[i][lang] || universe].join(' · ');
-    return { id: ['outer-vista', 'outer-square', 'outer-landing'][i], x, y, fr: title(0), en: title(1) };
+    return { id: ['outer-vista', 'outer-square', 'outer-landing'][i], x, y, ...(walk?.[i] || { fr: title(0), en: title(1) }) };
   });
 }
 

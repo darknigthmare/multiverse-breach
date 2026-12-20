@@ -22,14 +22,15 @@ def districts():
         import { getMosaicCityLayout } from './src/game/mosaicCityLayout.js';
         console.log(JSON.stringify(districts.filter(getCustomCityCore).map(d => [
           d.universe, d.id, d.place.biome,
-          getMosaicCityLayout(d).sites.map(s => [s.label, s.x, s.y]).reverse()
+          getMosaicCityLayout(d).sites.map(s => [s.label, s.x, s.y]).reverse(),
+          getMosaicCityLayout(d).promenades.filter(p => p.noteFr)
         ])));
     """
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script],
                                               cwd=Path(__file__).resolve().parents[1]))
 
 
-def walk(browser, args, world, district, biome, relays, width, height):
+def walk(browser, args, world, district, biome, relays, notes, width, height):
     mobile = width < 600
     lang = 'en' if mobile else 'fr'
     page = browser.new_page(viewport=dict(width=width, height=height), has_touch=mobile,
@@ -79,7 +80,8 @@ def walk(browser, args, world, district, biome, relays, width, height):
         lines = plan.locator('svg polyline')
         line_count = lines.count()
         if key.startswith('walk/'):
-            press(plan.locator('.mosaic-walk-stops button').nth(['cascade','baths','lotus'].index(key.split('/')[1])))
+            keys = [stop['id'] for stop in notes] if notes else ['cascade', 'baths', 'lotus']
+            press(plan.locator('.mosaic-walk-stops button').nth(keys.index(key.split('/')[1])))
             expect(choice).to_have_value(key)
         else:
             choice.select_option(key)
@@ -159,6 +161,18 @@ def walk(browser, args, world, district, biome, relays, width, height):
             interact()
             page.wait_for_function('''([id,label]) => __sceneQA.characterMissions?.cityRelays?.[id]?.[label] === true''',
                                    arg=[district, label])
+        if args.notes and notes:
+            for item in notes:
+                travel('walk/' + item['id'], item['x'], item['y'])
+                page.wait_for_function('''([id,stop]) => __sceneQA.characterMissions?.cityPromenades?.[id]?.includes(stop)''',
+                                       arg=[district, item['id']])
+            show_map()
+            entries = plan.locator('.mosaic-walk-note')
+            expect(entries).to_have_text([item['noteEn' if mobile else 'noteFr'] for item in notes])
+            entries.first.scroll_into_view_if_needed()
+            capture('notes')
+            page.keyboard.press('Escape')
+            expect(plan).to_be_hidden()
         if world == 'Naruto':
             for key, x, y in [('lotus', 1090, 1620), ('baths', 2540, 810), ('cascade', 2225, 416)]:
                 travel('walk/' + key, x, y)
@@ -190,6 +204,7 @@ if __name__ == '__main__':
     parser.add_argument('--chromium', default='/usr/bin/chromium')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--world', action='append', help='Limit to these universes. Repeat for multiple districts.')
+    parser.add_argument('--notes', action='store_true', help='Walk all three stops and check the unlocked field notes in original worlds.')
     parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')
     options = parser.parse_args()
     worlds = districts()

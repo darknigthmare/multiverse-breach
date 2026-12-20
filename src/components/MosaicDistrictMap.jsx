@@ -207,9 +207,15 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
       </div>}
       {!!promenades.length && <section className="mosaic-walk-stops" aria-label={fr ? 'Promenade' : 'District walk'}>
         <strong>{fr ? 'Promenade' : 'District walk'} · {promenades.filter(p => p.seen).length}/{promenades.length}</strong>
+        {promenades[0]?.noteFr && promenades.some(p => !p.seen) && <small>
+          {fr ? 'Passe à pied sur une étape pour lire sa note ici.' : 'Walk to a stop to uncover its note here.'}
+        </small>}
         {promenades.map(p => <button key={p.id} type="button" aria-pressed={point === p}
           onClick={() => setPicked('walk/' + p.id)}>
-          <b>{p.seen ? '✓' : 'P'}{p.number}</b> {fr ? p.fr : p.en}
+          <b>{p.seen ? '✓' : 'P'}{p.number}</b>
+          <span>{fr ? p.fr : p.en}
+            {p.seen && p.noteFr && <small className="mosaic-walk-note">{fr ? p.noteFr : p.noteEn}</small>}
+          </span>
         </button>)}
       </section>}
       <p>{help}</p>

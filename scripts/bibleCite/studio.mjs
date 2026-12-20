@@ -163,6 +163,11 @@ function download(name,url) {
   const a=document.createElement('a');
   a.download=name; a.href=url; a.click();
 }
+function palette(room) {
+  if(!room.concept) return [];
+  const {sky,floor,accent}=room.concept.colors;
+  return ['Palette de l’illustration du jeu · ciel '+sky.join(' → ')+', sol '+floor+', accent '+accent+'. Réserver l’accent aux repères lisibles de loin.'];
+}
 function sceneGuide(room,layout,links) {
   const propNames=choices(room,layout);
   const title=room.universe+' · '+room.label;
@@ -174,9 +179,11 @@ function sceneGuide(room,layout,links) {
   return [
     title+' · feuille de production du quartier',
     'Reconstituer un lieu original de la Cité-Mosaïque en pixel art à trois quarts. Projection orthographique, nord en haut. '+room.place.mood+' '+overview,
+    ...palette(room),
     'Conserver la grille de '+room.worldW+' × '+room.worldH+' et le tracé du plan. Centre de l’Ancre à l’arrivée (820, 760), retour (820, 910). Le contact des pieds se trouve 24 unités sous le centre du personnage. Séparer les surfaces franchissables, les ombres, les volumes, les toits occultants et les effets animés. Densifier les bords sans empiéter sur les passages.',
     'Sol raccordable par tuiles de 64 px. Utiliser les matières suivantes — '+matter[room.place.biome]+'. Respecter les intersections ci-dessous. Garder les bordures franchissables au niveau du sol. Aucune lumière portée sur un sprite voisin.',
     'Points de composition à voir en suivant la promenade\n'+[...layout.sites,...layout.promenades].map(p=>p.fr+' '+location(p)).join('\n'),
+    ...(room.original ? ['Carnet des trois étapes · détails à évoquer dans le décor\n'+layout.promenades.map(p=>p.fr+' — '+p.noteFr).join('\n')] : []),
     'Éléments à produire sur fond transparent, chacun dans un PNG distinct. Voir le prompt individuel pour la taille et le point d’appui.\n'+elements.join('\n'),
     'Tracé jouable · largeur en unités et ligne centrale avant décalage des pieds\n'+layout.paths.map(p=>p.id+' · '+p.width+' · '+p.points.map(([x,y])=>'('+x+', '+y+')').join(' → ')).join('\n'),
     'Vérifier en situation à taille native et à demi-échelle, avec et sans animations. Garder les repères identifiables de jour comme à l’ombre. Aucun personnage, texte d’interface ou emblème de marque.',
@@ -189,10 +196,6 @@ function downloadText(name,text) {
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 const artRoot='https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/';
-const conceptArt={
-  'The Aether Crown':['aether_crown/stages/aether_coppermarket.png','Marché du cuivre','Toitures de cuivre, enseignes et travées du marché'],
-  'The Crownless Sea':['crownless_sea/stages/pirate_port_no_flag.png','Port Sans Pavillon','Profil des quais, des voiles et des façades du port']
-};
 export function updateStudio(room,layout,reset) {
   const props=choices(room,layout);
   const source=$('sources');
@@ -203,9 +206,9 @@ export function updateStudio(room,layout,reset) {
   if(!reset && props.some(p=>p.id===old)) select.value=old;
   source.replaceChildren();
   const links=[...references,[artRoot+room.file,'Dossier de la Trame',room.place.name+' · '+room.place.landmark,'jeu']];
-  if(Object.hasOwn(conceptArt,room.universe)) {
-    const [file,label,note]=conceptArt[room.universe];
-    links.push([artRoot+'public/images/oc-worlds/v2/'+file,label,note,'illustration du jeu']);
+  if(room.concept) {
+    const {file,note}=room.concept;
+    links.push([artRoot+file,room.label,note,'illustration du jeu']);
   }
   for(const [url,label,note,scope] of links) {
     const row=document.createElement('li'), a=document.createElement('a');
@@ -237,6 +240,7 @@ export function updateStudio(room,layout,reset) {
       ...(prop.kind==='gate'?[prop.opened?'État ouvert. Conserver les montants et dégager entièrement le passage.':'État fermé. Marquer toute la largeur de la collision entre les montants.']:[]),
       'Contexte de la rue « '+layout.flow.fr+' ». '+room.place.mood+' Composer la rue autour du repère '+room.place.landmark+'.',
       'Pour cet univers, privilégier '+matter[room.place.biome]+'. Contraste local du côté supérieur gauche, face sud légèrement plus sombre, arêtes en lumière. Conserver les couleurs identitaires de l’élément présenté.',
+      ...palette(room),
       'Vue de trois quarts depuis le sud, nord en haut, projection orthographique, verticales droites. Pixel art à échelle native, aplats nets, contours fins, trois valeurs par matière. Rendre la silhouette reconnaissable à 50 %.',
       'Utiliser la grille de '+spec+'. Emprise au sol de '+prop.w+' × '+prop.h+' unités, centrée sur ('+prop.x+', '+prop.y+'). Garder la base libérée sur quatre pixels de marge transparente. Les débords du toit sont visuels.',
       'Exporter en PNG RGBA. Séparer occlusion, éclairage, vapeur ou pluie dans leurs propres calques. Exclure personnages, interfaces, texte, logo, arrière-plan et autres édifices. Conserver les mêmes dimensions et le même pivot entre états.',

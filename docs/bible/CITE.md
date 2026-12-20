@@ -46,11 +46,58 @@ Face au commissariat, le passage piéton de gauche mène à la pharmacie et à l
 
 ## Choisir un centre sur mesure
 
-Dans le jeu, ouvre la **boussole**, puis **Parcourir les quartiers** et choisis **Centres sur mesure**. Le filtre suit les destinations débloquées par tes recrutements. Il conserve les quartiers où tu as déjà relevé tous les panoramas. Dans l’[atlas hors ligne](cite.html), la même sélection donne accès aux 37 centres du catalogue, y compris les trois parcours décrits ci-dessus.
+Dans le jeu, ouvre la **boussole**, puis **Parcourir les quartiers** et choisis **Centres sur mesure**. Le filtre suit les destinations débloquées par tes recrutements. Il conserve les quartiers où tu as déjà relevé tous les panoramas. Dans l’[atlas hors ligne](cite.html), la même sélection donne accès aux 62 centres du catalogue, y compris les trois parcours décrits ci-dessus.
 
 Chaque ligne correspond au cœur jouable. Les voies et les emprises du pourtour ne sont pas incluses. Une emprise peut être un bâtiment, une porte ou un obstacle du terrain.
 
-### Les 18 nouveaux quartiers
+### Les 24 mondes originaux
+
+Ouvre la boussole et choisis **Mondes originaux**. Les destinations proposées dépendent de tes recrutements. Sur le plan local, rejoins les trois étapes de la **Promenade** dans l’ordre qui te plaît. Une phrase se révèle sous chaque étape après le passage à pied. Au Port Sans Pavillon, par exemple, les trois observations vont des nœuds sur les mâts au vote d’une voix venue de la mer.
+
+Les 72 notes existent en français et en anglais. Les visites des anciennes sauvegardes les révèlent aussi. Les notes ne consomment aucune ressource et ne modifient ni le score de traversée ni les trois panoramas. Dans l’atelier, le prompt d’ensemble rassemble les notes et les coordonnées du parcours.
+
+Les 17 nouveaux centres originaux ci-dessous complètent ceux du [Nexus](cite.html#universe-nexus-de-convergence), de [Neon Requiem](cite.html#universe-neon-requiem), de [The Aether Crown](cite.html#universe-the-aether-crown), de [The Crownless Sea](cite.html#universe-the-crownless-sea), de [Thalassa](cite.html#universe-thalassa-mn-mique), de [Méridien Creux](cite.html#universe-m-ridien-creux) et de [Viridienne](cite.html#universe-viridienne-ultime). Pour les 20 univers du manifeste de campagne, chaque prompt cite le tableau de référence du niveau et la palette du jeu.
+
+![La place aux Mille Cadrans de Méridiana](captures/cite-meridiana.jpg)
+
+| Quartier | Voies | Emprises | Parcours conseillé |
+|---|---:|---:|---|
+| [Meridian Clockwork](cite.html#universe-meridian-clockwork) | 14 | 15 | Fais le tour de la rose de lapis de Méridiana. Les cadrans et les contrepoids donnent la cadence de chaque bifurcation. |
+| [Aevum Fracture](cite.html#universe-aevum-fracture) | 14 | 15 | Passe d’une gare à la suivante. Trois failles bleues divisent la chaussée en quatre époques qui se rejoignent à minuit. |
+| [Mythos Primordia](cite.html#universe-mythos-primordia) | 15 | 16 | Entre les rayonnages vides, retrouve les cinq sons autour de la table des archives. Le fond indigo laisse voir les formes suspendues. |
+| [Aetherion: Seven Laws of Magic](cite.html#universe-aetherion-seven-laws-of-magic) | 15 | 16 | Pars des sept branches de l’étoile incrustée dans le parquet. Retrouve le livre ouvert parmi les travées violettes. |
+| [Infernum: Nine Pits](cite.html#universe-infernum-nine-pits) | 15 | 16 | Compte les neuf points du plateau de pesée avant de traverser le marché. Le fléau de la balance domine les chaînes des étals. |
+| [Valedor: The Shattered Crown](cite.html#universe-valedor-the-shattered-crown) | 15 | 16 | Depuis la couronne fendue, remonte vers la cloche. Les ateliers encadrent la place à égale distance du bronze. |
+| [Imperium Aeternum](cite.html#universe-imperium-aeternum) | 13 | 16 | Au Forum, pars de la mosaïque et suis les deux branches de la voie sacrée qui contournent la colonne aux quatre ombres. |
+| [Kemet: The Devoured Sun](cite.html#universe-kemet-the-devoured-sun) | 15 | 16 | Descends entre les cartouches de la Salle des Deux Vérités. Le disque noir ailé surplombe la pesée. |
+| [Aegea: War of the Moirai](cite.html#universe-aegea-war-of-the-moirai) | 18 | 16 | À chaque tournant, retrouve le fil rouge parmi les courbes des rails en bronze. Les passages coupent les anneaux du labyrinthe. |
+| [Mandate of Nine Heavens](cite.html#universe-mandate-of-nine-heavens) | 17 | 16 | Remonte les lacets du fleuve jusqu’aux guichets des pétitions. Cherche les neuf sceaux vermillon du Bureau. |
+| [Ilyr Concordat](cite.html#universe-ilyr-concordat) | 14 | 14 | Longe la coursive bleue vers les arbres de Nym. Les voies des délégations se rejoignent sous le verre violet. |
+| [Helios 56](cite.html#universe-helios-56) | 14 | 14 | Place-toi sur la rosace de la parade de Tomorrowville. La fusée indique le côté des départs lunaires. |
+| [Iron Tempest](cite.html#universe-iron-tempest) | 14 | 14 | Repère les deux bandes de roulage de Zephyr. Elles séparent les abris voûtés de la voie du train blindé. |
+| [The Drowned Testament](cite.html#universe-the-drowned-testament) | 16 | 16 | La rose des vents de Greywake sépare l’Institut Pelagic à l’ouest et la goélette à l’est. Reviens par le phare. |
+| [Yomi no Kage](cite.html#universe-yomi-no-kage) | 13 | 17 | Fais le tour de la cour octogonale de l’Archive Onmyō, puis retrouve les tablettes qui blanchissent au passage de la Parade. |
+| [Tawantinsuyu: The Split Sun](cite.html#universe-tawantinsuyu-the-split-sun) | 17 | 16 | Pars du palier en croix sous le Soleil Noir. Les fanions indiquent les quatre itinéraires de la route haute. |
+| [Nine Realms: Last Twilight](cite.html#universe-nine-realms-last-twilight) | 16 | 15 | Suis les paliers irisés du Bifröst entre Yggdrasil et le cercle des neuf pierres. Le givre marque les changements de direction. |
+
+### Huit nouvelles adaptations
+
+![Le pont laqué des bains au crépuscule](captures/cite-bains.jpg)
+
+| Quartier | Voies | Emprises | Parcours conseillé |
+|---|---:|---:|---|
+| [Voyage de Chihiro](cite.html#universe-voyage-de-chihiro) | 17 | 17 | Franchis le pont laqué face aux lanternes. À gauche, la roue du moulin indique le chemin des cèdres. À droite, passe derrière les chaudières pour contourner l’écluse. |
+| [Blade Runner](cite.html#universe-blade-runner) | 17 | 14 | Repère l’œil lumineux sur la façade. Les rues obliques montent vers les terrasses et la ligne de tram sous la pluie. |
+| [Mirror's Edge](cite.html#universe-mirror-s-edge) | 13 | 15 | Suis la trace rouge à travers les toits blancs. Les diagonales débouchent sur la flèche vitrée. |
+| [Metal Gear](cite.html#universe-metal-gear) | 15 | 14 | Traverse le cercle de l’héliport de Shadow Moses. Repère les deux pistes de service qui quittent le quai dans la neige. |
+| [Borderlands](cite.html#universe-borderlands) | 15 | 18 | À Fyrestone, la grande éolienne signale la séparation des ornières. Suis celle qui longe le panneau de récupération. |
+| [Borderlands 2](cite.html#universe-borderlands-2) | 13 | 17 | Sur le plateau de Southern Shelf, retrouve les deux branches de la piste entre le disque d’amarrage et les portes de Liar’s Berg. |
+| [Spyro](cite.html#universe-spyro) | 16 | 16 | Depuis la prairie des Artisans, remonte entre les gemmes de la lagune et le moulin. Le chemin tourne deux fois avant le portail. |
+| [Minecraft](cite.html#universe-minecraft) | 16 | 14 | Dans la carrière, repère la galerie boisée et les deux treuils. Les rails suivent les créneaux du bord supérieur. |
+
+Ces 25 nouveaux centres représentent **377 voies**, **389 emprises** et **343 décors indépendants**. Les 46 autres emprises sont intégrées au sol. Avec les 25 portes ouvertes, on obtient 368 PNG centraux pour ce lot.
+
+### Dix-huit autres quartiers
 
 ![Les quais et le navire au Port Sans Pavillon](captures/cite-port.jpg)
 
@@ -102,13 +149,13 @@ Ces 18 centres ajoutent **262 voies** et **279 emprises**. Parmi celles-ci, **23
 
 Ces 16 centres comptent **235 voies**, **249 emprises** et **111 fiches de décors centraux**. Les façades, le sol et les itinéraires d’Ame, des deux époques de Boruto, de Namek, de Mos Espa, de South Vale, de Matrix, du Nexus et de Nadir-9 ont été retravaillés.
 
-Les 37 centres réunissent **549 voies** et **601 emprises** dans leurs plans dédiés. La simulation vérifie 740 trajets et 74 traversées chronométrées dans les deux sens. Les captures montrent l’arrivée dans le jeu. Les essais au clavier et au tactile simulé à Rapture et au Marché de Cuivre couvrent aussi le plan illustré, le zoom, les deux relais, l’ouverture du passage et le retour à la Galerie.
+Les 62 centres réunissent **926 voies** et **990 emprises** dans leurs plans dédiés. La simulation vérifie 1 240 trajets et 124 traversées chronométrées dans les deux sens. Les captures montrent l’arrivée dans le jeu. Les essais au clavier et au tactile simulé à Rapture et au Marché de Cuivre couvrent aussi le plan illustré, le zoom, les deux relais, l’ouverture du passage et le retour à la Galerie.
 
 ![Les passerelles et les trois chutes de la Vallée perdue](captures/cite-vallee.jpg)
 
 ## Du territoire au tracé
 
-Les 488 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
+Les 463 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
 
 ![Les 24 bâtiments repères des mondes originaux](captures/cite-reperes.png)
 
@@ -120,11 +167,11 @@ Dans l’[atlas interactif](cite.html), choisis un lieu, puis **Atelier des spri
 
 Choisis ensuite un bâtiment dans la liste. **Situer sur le plan** agrandit la carte et encadre le bâtiment. Le damier permet de contrôler ses contours. **PNG transparent** extrait le rendu de référence. **Prompt .txt** conserve les sources, les matières, les dimensions, le pivot et la base de collision. Pour la porte des relais, bascule le raccourci dans le plan afin de comparer ses deux états. Les deux états partagent la même taille et le même pivot, y compris pour les barrières suspendues. Le pivot est exprimé depuis le coin supérieur gauche du PNG. Place-le au centre du bord inférieur de la collision, décalé de 24 unités vers le bas pour retrouver l’appui des pieds.
 
-La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 2 924 PNG transparents, dont 525 paires de passages. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
+La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 3 217 PNG transparents, dont 525 paires de passages. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
 
 ## Provenance et limites
 
-Le catalogue compte 24 mondes originaux avec leurs propres dossiers et 501 univers adaptés. Les 519 citations en ligne correspondent à 513 adresses distinctes. Sur les 501 adaptations, **456 ont une source externe consultée** (91,02 %). Pour **68** d’entre elles (13,57 % des adaptations), au moins une fiche concerne le lieu ou le décor du clip. Les **388** autres disposent de références de contexte. Les **45** restantes (8,98 %) gardent la fiche du jeu avec une mention de la recherche encore à faire.
+Le catalogue compte 24 mondes originaux avec leurs propres dossiers et 501 univers adaptés. Les 529 citations en ligne correspondent à 523 adresses distinctes. Sur les 501 adaptations, **456 ont une source externe consultée** (91,02 %). Pour **75** d’entre elles (14,97 % des adaptations), au moins une fiche concerne le lieu ou le décor du clip. Les **381** autres disposent de références de contexte. Les **45** restantes (8,98 %) gardent la fiche du jeu avec une mention de la recherche encore à faire.
 
 Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou une ambiance. La mention « lieu » ne garantit ni le visionnage de la séquence, ni l’exactitude des distances. Les prompts distinguent le contexte documentaire de la composition proposée. Pour corriger ou compléter les références, éditer [le registre](../../scripts/bibleCite/references.json), puis reconstruire l’atlas.
 
@@ -140,7 +187,10 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Traversées aller et retour validées puis relues en sauvegarde | 1 050 / 1 050 | 100 % |
 | Promenades avec validation des trois étapes et rechargement | 1 575 / 1 575 | 100 % |
 | Quartiers avec prompt d’ensemble, export de sol et atelier de décors | 525 / 525 | 100 % |
-| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 37 / 525 | 7,05 % |
+| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 62 / 525 | 11,81 % |
+| Mondes originaux avec centre sur mesure | 24 / 24 | 100 % |
+| Notes de promenade bilingues des mondes originaux | 72 / 72 | 100 % |
+| Univers adaptés avec centre sur mesure | 38 / 501 | 7,58 % |
 | Univers avec missions de personnages, 100 missions au total | 61 / 525 | 11,62 % |
 
 Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 464 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
@@ -152,4 +202,4 @@ L’[atlas](cite.html) fonctionne hors connexion. Cherche un lieu, sélectionne 
 - `npm run test:cite` contrôle les trajets, les interactions, le placement des habitants et les missions.
 - `npm run bible:cite` actualise le fichier de visite. `npm run test:bible` contrôle sa fraîcheur et les fiches de Mêlée et de costumes.
 - `python3 scripts/bibleCite/browser.py` vérifie les 525 rendus hors ligne avec Chromium et Playwright.
-- Les essais de jeu utilisent le composant de la Cité et le profil de test « QA ». Pour limiter la visite à un quartier, ajoute `--world BioShock --profile both` à la commande de visite. Les scripts `scripts/browserMosaicWorlds.py` et `scripts/browserMosaicAtlas.py` exercent le clavier, le tactile simulé et le portail de retour dans une version locale de `scripts/fixtures/city-extinction.html`.
+- Les essais de jeu utilisent le composant de la Cité et le profil de test « QA ». Avec `scripts/browserMosaicWorlds.py`, les options `--world "The Crownless Sea" --profile both --notes` testent aussi le déblocage des trois notes dans les deux langues. Les scripts `scripts/browserMosaicWorlds.py` et `scripts/browserMosaicAtlas.py` exercent le clavier, le tactile simulé et le portail de retour dans une version locale de `scripts/fixtures/city-extinction.html`.

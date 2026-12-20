@@ -14,12 +14,13 @@ const types = {
   village:'Villages', dream:'Mondes oniriques', stage:'Scènes', manor:'Manoirs', arena:'Arènes', highland:'Hautes terres'
 };
 const key = s => s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
-const worlds=JSON.parse($('data').textContent).map(([universe,place,file,refs,original])=>({
-  universe, place, file, refs, original, id:getUniverseHubId(universe), label:place.name,
+const worlds=JSON.parse($('data').textContent).map(([universe,place,file,refs,original,concept])=>({
+  universe, place, file, refs, original, concept, id:getUniverseHubId(universe), label:place.name,
   search:key([universe,place.name,place.landmark,place.mood].join(' ')), ...MOSAIC_DISTRICT_SIZE
 }));
 const customCount=worlds.filter(getCustomCityCore).length;
 $('custom').textContent='Centres sur mesure · '+customCount;
+$('original').textContent='Mondes originaux · '+worlds.filter(d=>d.original).length;
 const plan=$('plan'), ctx=plan.getContext('2d');
 const paper=document.createElement('canvas');
 paper.width=plan.width;paper.height=plan.height;
@@ -113,6 +114,7 @@ function draw(reset=false) {
 function filter() {
   const words=key($('search').value.trim()).split(/\s+/);
   filtered=worlds.filter(d=>(!pressed('custom')||getCustomCityCore(d))
+    &&(!pressed('original')||d.original)
     &&(!$('type').value||d.place.biome===$('type').value)&&words.every(w=>d.search.includes(w)));
   $('count').textContent=filtered.length+' / '+worlds.length+' quartiers';
   $('picker').replaceChildren(new Option('Choisir un quartier',''),...filtered.map(d=>new Option(d.universe,d.id)));
@@ -138,6 +140,7 @@ function sync() {
 function load() {
   room=worlds.find(d=>d.id===location.hash.slice(1))||worlds.find(d=>d.universe==='Naruto');
   if(!filtered.includes(room)) {
+    if(!room.original) $('original').setAttribute('aria-pressed','false');
     if(!getCustomCityCore(room)) $('custom').setAttribute('aria-pressed','false');
     $('search').value=$('type').value='';
     filter();
@@ -162,8 +165,8 @@ for(const [id,label] of Object.entries(types).sort((a,b)=>a[1].localeCompare(b[1
 $('search').oninput=filter;
 $('search').onkeydown=e=>{if(e.key==='Enter'&&filtered.length)location.hash=filtered[0].id;};
 $('type').onchange=filter;
-$('custom').onclick=()=>{
-  $('custom').setAttribute('aria-pressed',String(!pressed('custom')));
+for(const id of ['custom','original']) $(id).onclick=()=>{
+  $(id).setAttribute('aria-pressed',String(!pressed(id)));
   filter();
   if(filtered.length && !filtered.includes(room)) location.hash=filtered[0].id;
 };

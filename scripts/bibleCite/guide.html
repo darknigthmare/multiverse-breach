@@ -27,9 +27,9 @@ label,summary,p{color:var(--label)}
 aside .tools{grid-template-columns:1fr 1fr}
 input,select{width:100%;color:var(--fg)}
 aside p{margin:10px 0}
-#custom{width:100%;margin-bottom:6px;grid-column:1/-1}
-#custom[aria-pressed=true]{background:var(--tone);color:#061320;font-weight:650}
-#places{max-height:calc(100vh - 382px);min-height:255px;overflow:auto;overscroll-behavior:contain}
+#custom,#original{width:100%;margin-bottom:6px;grid-column:1/-1}
+:is(#custom,#original)[aria-pressed=true]{background:var(--tone);color:#061320;font-weight:650}
+#places{max-height:calc(100vh - 430px);min-height:255px;overflow:auto;overscroll-behavior:contain}
 #places a{display:grid;gap:2px;padding:10px;border-bottom:1px solid var(--line);border-left:3px solid transparent;text-decoration:none}
 #places a[aria-current=true]{border-left-color:var(--tone);background:#1b3444}
 #places a:hover{background:#1c3143}
@@ -75,6 +75,7 @@ details p{max-width:90ch;margin:7px 0}
 <aside aria-label="Quartiers">
 <label>Rechercher<input id="search" type="search" placeholder="Univers, lieu, repère" autocomplete="off"></label>
 <label>Milieu<select id="type"><option value="">Tous les milieux</option></select></label>
+<button id="original" aria-pressed="false">Mondes originaux</button>
 <button id="custom" aria-pressed="false">Centres sur mesure</button>
 <div class="tools"><button id="prev">Précédent</button><button id="next">Suivant</button></div>
 <div id="selection"><p id="count" aria-live="polite"></p><select aria-label="Destination" id="picker"></select></div>
@@ -92,6 +93,7 @@ details p{max-width:90ch;margin:7px 0}
 <p>Choisis un point sur la carte ou dans la liste pour tracer le chemin depuis l’arrivée. Pour préparer la traversée, affiche les cinq étapes et suis les numéros dans un sens ou dans l’autre. En vue agrandie, fais défiler le terrain pour examiner les détails. P1, P2 et P3 désignent les étapes de la promenade. Les lettres A et B désignent les deux relais. Active-les dans le jeu pour déverrouiller le raccourci.</p>
 <p>D · départ &nbsp; R · retour à la Galerie &nbsp; S · stabilisation à l’Ancre &nbsp; C · Codex &nbsp; M · missions &nbsp; I, II, III · vitrines.</p>
 <p>Le plan utilise le sol, les décors et les obstacles fixes du jeu. Les trois vitrines, les services et le retour sont indiqués comme repères. Le tracé se recalcule sans les habitants mobiles ni les objets de mission. La simulation de la porte ne touche pas à la sauvegarde.</p>
+<p>« Mondes originaux » réunit les 24 univers de Multiverse Breach. Dans le jeu, les notes des étapes P1 à P3 se lisent sur le plan du quartier après la visite.</p>
 <p>Le filtre « Centres sur mesure » regroupe les quartiers dont les rues, le sol et les bâtiments centraux ont été conçus ensemble pour ce lieu. Il se combine avec le milieu et la recherche. Les autres cartes déclinent les matières et les constructions de leur milieu. Ces lieux sont des reconstructions de la Cité-Mosaïque.</p>
 </details>
 <section id="studio" aria-label="Atelier des sprites" tabindex="-1">
