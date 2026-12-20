@@ -22,7 +22,7 @@ const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.ok(worlds.length >= 400);
+  assert.ok(worlds.length >= 450);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);

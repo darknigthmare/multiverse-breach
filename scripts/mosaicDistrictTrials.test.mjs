@@ -1,3 +1,4 @@
+import { advanceWorkshop, armGoals, atCup, beatSlot, createWorkshop, operateWorkshop, workshopSolved } from '../src/game/mosaicWorkshop.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { districts } from './fixtures/mosaicDistricts.mjs';
@@ -5,7 +6,7 @@ import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosai
 import { getMosaicSceneObstacles, advanceMosaicPlayer, planMosaicPath, isMosaicPositionBlocked } from '../src/game/mosaicCityRuntime.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { scenicStops } from '../src/game/mosaicLocalMap.js';
-import { districtTrial, districtTrialStride, interactDistrictTrial, openArch, startDistrictTrial,
+import { calibratedStations, districtTrial, districtTrialStride, interactDistrictTrial, openArch, startDistrictTrial,
   stepDistrictTrial, trialPoint, trialRecord, trialReading } from '../src/game/mosaicDistrictTrials.js';
 
 const make = (name, open = false) => {
@@ -17,6 +18,93 @@ const make = (name, open = false) => {
 };
 
 const seed = {cityPhotos:{other:['sign']}, districtTrials:{future:{version:5}}, cityFlows:{track:{out:{ms:100,chain:1}}}};
+function solve(station,stage) {
+  let m=createWorkshop(station,stage);
+  const act=verb=>{m=operateWorkshop(m,verb);};
+  if(station==='arms'){
+    for(let j=0;j<(stage===2?2:1);j++){
+      const i=m.selected;
+      const diff=armGoals[stage][i]-m.arms[i];
+      for(let k=0;k<Math.abs(diff);k++) act(diff>0?'right':'left');
+      if(j===0 && stage===2) act('select');
+    }
+    act('lock');
+  } else if (station==='pulse') {
+    for(let i=0;i<500 && !m.done;i++) {
+      m=advanceWorkshop(m,25);
+      if(beatSlot(m)===3) act('hit');
+    }
+  } else {
+    act(stage===1?'left':'right');
+    for(let i=0;i<300 && !m.done;i++) {
+      m=advanceWorkshop(m,20);
+      if(m.slope && atCup(m)) act('brake');
+    }
+  }
+  assert.ok(workshopSolved(m,station,stage),station+' '+stage);
+  return m;
+}
+
+test('station controls protect old errand records and require the right solution at the actual prop',()=>{
+  for (const name of ['BIT.TRIP','The Ball','Chappie']) {
+    const {d,trial,obstacles}=make(name);
+    assert.ok(trial.workshop);
+    const saved=next=>({districtTrials:{[d.id]:{id:'errand',next,complete:next===3}}});
+    for(let n=0;n<3;n++) {
+      const run=startDistrictTrial(trial,d.id,saved(n));
+      assert.equal(run.next,n);
+      assert.deepEqual([...calibratedStations(d,saved(n))],trial.points.slice(0,n).map(p=>p.id));
+      const point=trialPoint(run);
+      const attempt=(solution,p=point)=>interactDistrictTrial(run,saved(n),d.id,p,obstacles,solution);
+      assert.equal(attempt(),null);
+      assert.equal(attempt({...createWorkshop(trial.workshop,n),done:true}),null);
+      assert.equal(attempt(solve(trial.workshop,(n+1)%3)),null);
+      const win=solve(trial.workshop,n);
+      assert.equal(attempt(win,{x:-100,y:-100}),null);
+      assert.deepEqual(attempt(win).progress,saved(n+1));
+    }
+    const replay=startDistrictTrial(trial,d.id,saved(3));
+    assert.deepEqual([...calibratedStations(d,saved(3))],trial.points.map(p=>p.id));
+    assert.equal(replay.next,0);
+    assert.equal(interactDistrictTrial(replay,saved(3),d.id,trialPoint(replay),obstacles,solve(trial.workshop,0)).progress,undefined);
+    assert.equal(trialRecord(saved(3),d.id,trial).complete,true);
+  }
+});
+
+test('one strike per cycle, accessible stepping, rebound and brake, arm travel limits',()=>{
+  let m=createWorkshop('pulse',2,true);
+  assert.equal(advanceWorkshop(m,45),m);
+  assert.equal(operateWorkshop(m,'hit').feedback,'early');
+  for(let i=0;i<3;i++) m=operateWorkshop(m,'advance');
+  m=operateWorkshop(m,'hit');
+  assert.equal(m.hits,1);
+  assert.equal(operateWorkshop(operateWorkshop(m,'advance'),'hit').hits,1);
+  let rail=createWorkshop('jade',0);
+  for (const dt of [-1,0,51,NaN]) assert.equal(advanceWorkshop(rail,dt),rail);
+  rail=operateWorkshop(rail,'left');
+  for(let i=0;i<30 && rail.velocity<=0;i++) rail=advanceWorkshop(rail,50);
+  assert.ok(rail.x>=0 && rail.velocity>0 && !rail.done);
+  rail=operateWorkshop(rail,'right');
+  for(let i=0;i<200;i++)rail=advanceWorkshop(rail,40);
+  assert.equal(rail.done,false);
+  let arm=createWorkshop('arms',2);
+  for(let i=0;i<10;i++) arm=operateWorkshop(arm,'right');
+  assert.deepEqual(arm.arms,[5,0]);
+  assert.equal(operateWorkshop(arm,'lock').done,false);
+});
+
+test('the jade rail leaves time to brake on a delayed touch input at all three slopes',()=>{
+  for (const stage of [0,1,2]) for(const dt of [10,25,50]) {
+    let m=operateWorkshop(createWorkshop('jade',stage),stage===1?'left':'right');
+    for(let i=0;i<500 && !atCup(m);i++) m=advanceWorkshop(m,dt);
+    assert.ok(atCup(m));
+    for(let t=0;t<300;t+=dt) m=advanceWorkshop(m,dt);
+    m=operateWorkshop(m,'brake');
+    for(let t=0;t<1000;t+=dt) m=advanceWorkshop(m,dt);
+    assert.ok(m.done);
+  }
+});
+
 function play(world, progress = seed, dt = 25) {
   const {d,trial,obstacles} = world;
   let run = startDistrictTrial(trial,d.id,progress);
@@ -33,7 +121,7 @@ function play(world, progress = seed, dt = 25) {
       const from = {...state.player};
       advanceMosaicPlayer(state,d,dt,districtTrialStride(run,from));
       const change = current.interact
-        ? !state.destination && interactDistrictTrial(run,progress,d.id,state.player,obstacles)
+        ? !state.destination && interactDistrictTrial(run,progress,d.id,state.player,obstacles, trial.workshop && solve(trial.workshop,n))
         : stepDistrictTrial(run,progress,{districtId:d.id,elapsedMs:dt,from,to:state.player,obstacles});
       if (change) {
         run = change.run;
@@ -124,11 +212,11 @@ test('Motorball times the complete lap including pit service and keeps all secto
   assert.deepEqual(trialRecord({districtTrials:{[d.id]:{id:'motorball',splits:[1,3,2]}}},d.id,trial),{next:0});
 });
 
-test('all fifty local itineraries use distinct scenery and resume between every action in both languages', async t => {
+test('all one hundred local itineraries use distinct scenery and resume between every action in both languages', async t => {
   const { localErrands } = await import('../src/game/mosaicLocalErrands.js');
   const { getCityAtlasIndex, filterCityAtlas } = await import('../src/game/mosaicCityAtlas.js');
   const names = Object.keys(localErrands);
-  assert.equal(names.length,50);
+  assert.equal(names.length,100);
   let progress = seed;
   for (const name of names) {
     const entry = make(name);
@@ -141,8 +229,8 @@ test('all fifty local itineraries use distinct scenery and resume between every 
   const index = getCityAtlasIndex(districts,progress);
   const open = filterCityAtlas(index,{filter:'unfinishedTrials'});
   assert.equal(open.length,3);
-  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,53);
+  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,103);
   assert.equal(filterCityAtlas(index,{filter:'challenges',query:'absence en 3-3'})[0].district.universe,'Another');
   assert.equal(filterCityAtlas(getCityAtlasIndex([open[0].district],progress),{filter:'challenges'}).length,1);
-  t.diagnostic('150 actions, closed and open gates, 53 challenges in atlas');
+  t.diagnostic('300 actions, closed and open gates, 103 challenges in atlas');
 });

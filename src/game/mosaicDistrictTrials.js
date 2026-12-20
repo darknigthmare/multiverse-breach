@@ -1,3 +1,4 @@
+import { workshopFor, workshopSolved } from './mosaicWorkshop.js';
 import { isMosaicSegmentClear, isMosaicPositionBlocked, getMosaicNavigationObstacles } from './mosaicCityRuntime.js';
 import { localErrands } from './mosaicLocalErrands.js';
 
@@ -87,9 +88,11 @@ export function districtTrial(district, layout, stops) {
     const stop = stops.find(s => s.prop.id === id);
     return stop && { ...stop.point, id, ...format(name, english), interact:true };
   });
+  const workshop=workshopFor(world);
   return points.every(Boolean) ? {
-    ...info, points,
-    hint:format('Rejoins chaque repère, puis utilise E ou Interagir sur place. Les étapes validées sont conservées.',
+    ...info, points, workshop,
+    hint:workshop ? format('Rejoins chaque poste et ouvre son mécanisme avec E ou Interagir. Réussis le réglage puis valide pour enregistrer l’étape.',
+      'Reach each station and open its controls with E or Interact. Solve the task and confirm to save the step.') : format('Rejoins chaque repère, puis utilise E ou Interagir sur place. Les étapes validées sont conservées.',
       'Reach each marker and use E or Interact there. Completed steps are saved.')
   } : null;
 }
@@ -110,6 +113,17 @@ export function trialRecord(progress, districtId, trial) {
   }
   if (value.complete === true) return {next:0, complete:true};
   return {next:Number.isInteger(value.next) && value.next > 0 && value.next < trial.size ? value.next : 0};
+}
+
+// Prop IDs come from the errand, not the current HUD. A replay, a closed
+// panel or a reload must never switch off a station already calibrated.
+export function calibratedStations(district, progress) {
+  const world = district.universe;
+  if (!workshopFor(world)) return null;
+  const trial = trialInfo(world);
+  const record = trialRecord(progress,district.id,trial);
+  const count = record.complete ? trial.size : record.next;
+  return new Set(localErrands[world].slice(2,2+count).map(([id])=>id));
 }
 
 export function startDistrictTrial(trial, districtId, progress) {
@@ -150,8 +164,9 @@ function validate(run, progress) {
   return result;
 }
 
-export function interactDistrictTrial(run, progress, districtId, player, obstacles) {
+export function interactDistrictTrial(run, progress, districtId, player, obstacles, solution) {
   if (!run || run.districtId !== districtId || !trialPoint(run).interact || !trialInReach(run,player,obstacles)) return null;
+  if (run.trial.workshop && !workshopSolved(solution,run.trial.workshop,run.next)) return null;
   return validate(run,progress);
 }
 

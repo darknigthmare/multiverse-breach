@@ -67,7 +67,7 @@ function catalogContext(universe) {
 }
 
 test('City contracts follow their installed packs and dormant dossiers resume after source-only removal', async context => {
-  assert.equal(missionPacks.length, 64);
+  assert.equal(missionPacks.length, 79);
   assert.equal(missionPacks.filter(pack => pack.modules.some(module => module.path === 'data/mosaicUniversePlaces.js')).length, 40);
   const witnesses = missionPacks.map(pack => {
     const mission = MOSAIC_CHARACTER_MISSIONS.find(entry => entry.universe === pack.universe);
@@ -87,7 +87,7 @@ test('City contracts follow their installed packs and dormant dossiers resume af
     }]))
   };
   let retained = structuredClone(rawProgress);
-  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien'], ['final-fantasy-viii', 'stargate-atlantis'], ['minecraft', 'naruto-shippuden'], ['gunnm', 'murder-drones'],
+  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien'], ['final-fantasy-viii', 'stargate-atlantis'], ['minecraft', 'naruto-shippuden'], ['gunnm', 'murder-drones'], ['h2-g2', 'zootopia'],
     missionPacks.map(pack => pack.id)]) {
     await context.test(packIds.join('+') || 'base', async profileContext => {
       const { api, directory, places } = await loadProfile(profileContext, packIds);
@@ -183,7 +183,9 @@ for (const [packId, universe, route, nextLabel, appearance] of [
   ['final-fantasy-xv', 'Final Fantasy XV', 'car', 'Departures', 'lamp'],
   ['aliens-vs-predator-requiem', 'Aliens vs Predator: Requiem', 'lift', 'Lift', 'lamp'],
   ['dungeon-meshi', 'Dungeon Meshi', 'oven', 'Ruins', 'lamp'],
-  ['gantz', 'Gantz', 'foyer', 'Sofa', 'probe']
+  ['gantz', 'Gantz', 'foyer', 'Sofa', 'probe'],
+  ['h2-g2', 'H2G2', 'radio', 'Pocket sun', 'rotor'],
+  ['fullmetal-alchemist', 'Fullmetal Alchemist', 'cart', 'South road', 'brace']
 ]) test(`removing and reinstalling ${universe} keeps the exact branch, carried ${appearance} and first walking stamp`, async context => {
   const pack = [packId];
   const { api } = await loadProfile(context, pack);

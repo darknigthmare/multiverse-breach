@@ -5,4 +5,5 @@ export * as gearShopVisualContractsRemaining47 from './data/gearShopVisualContra
 export * as loreBossOverrides from './data/loreBossOverrides.js';
 export * as loreEnemyOverrides from './data/loreEnemyOverrides.js';
 export * as loreItemOverrides from './data/loreItemOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';

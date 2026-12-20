@@ -1268,12 +1268,12 @@ function led(c,x,y,w,h,t){
   floor(c,x,y,w,h,t);
   rect(c,x,y+3,w,2,'#ffedeaa9');rect(c,x,y+h-5,w,5,'#130d417a');
 }
-function soundArt(c,id){
+function soundArt(c,id,calibrated){
   const plum='#35195d',periwinkle='#877de3';
   if(id==='equalizer'){
     led(c,-164,-141,328,141,plum);led(c,-153,-129,306,117,ink);
     for(let i=0;i<17;i++){
-      const n=[4,6,9,13,9,6,4,5,8,7,5,11,13,7,5,4,1][i],x=i*17-143;
+      const n=calibrated ? [5,8,10,8,5,8,10,8,13,8,10,8,5,8,10,8,5][i] : [4,6,9,13,9,6,4,5,8,7,5,11,13,7,5,4,1][i],x=i*17-143;
       for(let j=0;j<n;j++)rect(c,x,-35-j*12,14,9,j<3?cyan:j<6?periwinkle:j<10?magenta:rose);
       rect(c,x,-40-n*12,14,5,gold);
     }
@@ -1282,7 +1282,8 @@ function soundArt(c,id){
   }else if(id==='pulse'){
     led(c,-60,-117,120,117,plum);led(c,-48,-105,96,92,ink);
     const points=[[-41,-51],[-22,-51],[-22,-66],[-8,-66],[-8,-92],[6,-92],[6,-34],[17,-34],[17,-51],[41,-51]];
-    line(c,points,cyan,6);
+    line(c,points,calibrated?mint:cyan,6);
+    if(calibrated) for(let j=0;j<4;j++)rect(c,-31+17*j,-24,11,5,mint);
   }else if(id==='peak'||id==='spikes'){
     const flip=id==='peak'?1:-1;
     led(c,-71,-25,142,24,periwinkle);
@@ -1306,7 +1307,11 @@ function soundArt(c,id){
     }
   }else if(id==='wave'){
     led(c,-98,-88,196,88,plum);
-    for(let i=0;i<12;i++)pixel(c,-92+i*15,-48+Math.round(Math.sin(i)*2)*12,14,tiles[i%6]);
+    for(let i=0;i<12;i++){
+      const y=-48+Math.round(Math.sin(i)*2)*12;
+      pixel(c,-92+i*15,y,14,tiles[i%6]);
+      if(calibrated)pixel(c,-89+i*15,-83-y,9,mint);
+    }
   }else if(id==='rest'){
     led(c,-51,-88,102,88,plum);
     for(const x of [-23,8])led(c,x,-72,16,56,gold);
@@ -1325,18 +1330,18 @@ function clamp(c,x,y,s,tone){
     lamp(c,0,-34,cyan);
   },s);
 }
-function factoryArt(c,id){
+function factoryArt(c,id,calibrated){
   const tangerine='#ec781e',slate='#344358';
   if(id==='gantry'){
     bevel(c,-155,-152,310,148,rim,steel);
     for(let a=0;a<8;a++)rect(c,-143,-133+a*15,285,8,'#1d1b27');
     for(const d of sides){
       bevel(c,d*146-11,-164,22,164,'#b67b2e',gold);
-      lamp(c,d*146,-122,red,5);
+      lamp(c,d*146,-122,calibrated?mint:red,5);
     }
     bevel(c,-168,-178,336,29,steel,ice);stripe(c,-163,-164,326);
     for(let j=0;j<3;j++){
-      const x=j*84-84,y=j===1?-82:-62;
+      const x=j*84-84,y=calibrated?-76:j===1?-82:-62;
       bevel(c,x-22,-158,44,24,zinc,ice);
       band(c,[[x,-137],[x,y-32]],7,zinc);
       poly(c,[[x-31,y-32],[x+31,y-32],[x+26,y+11],[x+14,y+28],[x-14,y+28],[x-26,y+11]],blue,ink,3);
@@ -1352,6 +1357,13 @@ function factoryArt(c,id){
     c.scale(left?1:-1,1);
     bevel(c,-74,-37,102,37,steel);
     stripe(c,-67,-26,86);bevel(c,-57,-68,72,40,tangerine,gold);
+    if(calibrated){
+      const x=left?63:0;
+      band(c,[[-21,-71],[-54,-156],[x,-115],[x,-69]],24,tangerine);
+      for(const [a,b] of [[-21,-71],[-54,-156],[x,-115]])ring(c,a,b,19,mint,rim);
+      clamp(c,x,-25,.88,steel);
+      return;
+    }
     band(c,[[-21,-71],[-56,-151],[42,-96]],28,tangerine);
     band(c,[[-8,-77],[-30,-121],[22,-84]],6,zinc);
     for(const [x,y] of [[-21,-71],[-56,-151],[42,-96]])ring(c,x,y,21,tangerine,rim);
@@ -1573,9 +1585,9 @@ const drawings={[march]:feastArt,[house]:manorArt,[vegas]:vegasArt,[nest]:cavern
 // Save the static silhouette once per visible canvas and prop. A short-lived
 // export or map canvas releases its own snapshots when closed.
 const painted=new WeakMap();
-function prop(c,d,p,time,{player}={}){
+function prop(c,d,p,time,{player,calibrated}={}){
   const w=d.universe,base=p.y+p.h/2;
-  const paint=ctx=>p.id==='pass'?barrier(ctx,p,w):drawings[w](ctx,p.id);
+  const paint=ctx=>p.id==='pass'?barrier(ctx,p,w):drawings[w](ctx,p.id,calibrated);
   c.save();
   c.translate(p.x,base+FOOT);
   if(player && player.y<base && player.y>base-234 && Math.abs(player.x-p.x)<p.w/2+21)c.globalAlpha*=.38;
@@ -1583,7 +1595,7 @@ function prop(c,d,p,time,{player}={}){
   if(!cache){cache=new Map();painted.set(c,cache);}
   // A single context is reused across districts by the atlas.
   if(cache.world!==w){cache.clear();cache.world=w;}
-  const key=p.id+(p.opened?'-open':'');
+  const key=p.id+(p.opened?'-open':'')+(calibrated?'-on':'');
   let canvas=cache.get(key);
   const x=Math.ceil(p.w/2)+45,y=253;
   if(!canvas&&c.canvas?.ownerDocument){

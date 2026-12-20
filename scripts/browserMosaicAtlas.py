@@ -42,7 +42,7 @@ def play(browser, args, lang, width, height):
 
     def choose():
         click('.mosaic-atlas-index summary')
-        expect(page.locator('[data-trial-count]')).to_contain_text('0/53')
+        expect(page.locator('[data-trial-count]')).to_contain_text('0/103')
         filters = page.locator('.mosaic-atlas-filters select')
         search = page.locator('.mosaic-atlas-filters input')
         filters.select_option('challenges')
@@ -66,6 +66,8 @@ def play(browser, args, lang, width, height):
         page.locator('.mosaic-atlas-filters input').fill('island monkey')
         expect(page.locator('[data-atlas-district="universe-secret-of-monkey-island"]')).to_have_count(1)
         page.locator('.mosaic-atlas-filters input').fill('zorro')
+        expect(page.locator('[data-atlas-district="universe-zorro"]')).to_have_count(1)
+        search.fill('asmrz')
         expect(page.locator('[data-atlas-district]')).to_have_count(0)
         page.locator('.mosaic-atlas-filters select').select_option('stories')
         search.fill('')

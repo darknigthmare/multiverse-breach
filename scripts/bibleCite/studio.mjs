@@ -1,3 +1,5 @@
+import { workshopFor } from '../../src/game/mosaicWorkshop.js';
+import { localErrands } from '../../src/game/mosaicLocalErrands.js';
 import { districtScenery } from '../../src/game/mosaicLocalMap.js';
 import { getCityAtlas } from '../../src/game/mosaicCityAtlas.js';
 import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
@@ -107,7 +109,7 @@ function describe(room,prop) {
 
 // Render the exact actor layer at native scale and trim only empty pixels.
 // The world contact point stays fixed even for asymmetrical roofs and shadows.
-function isolate(room,prop) {
+function isolate(room,prop,calibrated) {
   const stage=document.createElement('canvas');
   stage.width=Math.ceil(prop.w)+380;
   stage.height=Math.ceil(prop.h)+660;
@@ -115,16 +117,17 @@ function isolate(room,prop) {
   const y=stage.height-142;
   const c=stage.getContext('2d',{willReadFrequently:true});
   c.translate(x-prop.x,y-prop.y-MOSAIC_PERSON_FOOT_OFFSET-prop.h/2);
-  // Both positions of a gate share one frame, including protruding bolts
+  // Gate and workshop variants share one frame, including protruding bolts
   // and shadows. Render the requested state last so only it gets exported.
   let l=stage.width, r=-1, t=stage.height, b=-1;
-  const states=prop.kind==='gate'?[{...prop,opened:!prop.opened},prop]:[prop];
+  const states=prop.kind==='gate' ? [{...prop,opened:!prop.opened},prop]
+    : calibrated!==undefined ? [{...prop,calibrated:!calibrated},{...prop,calibrated}] : [prop];
   for(const state of states) {
     c.save();
     c.resetTransform();
     c.clearRect(0,0,stage.width,stage.height);
     c.restore();
-    drawMosaicCityLandmark(c,room,state,0,{reducedMotion:true});
+    drawMosaicCityLandmark(c,room,state,0,{reducedMotion:true,calibrated:state.calibrated});
     const data=c.getImageData(0,0,stage.width,stage.height).data;
     let visible=false;
     for(let i=3;i<data.length;i+=4) if(data[i]) {
@@ -215,13 +218,20 @@ export function updateStudio(room,layout,reset) {
     : room.original?'Univers original · bible du jeu':'Dossier du jeu · référence externe à documenter';
   $('scene').value=sceneGuide(room,layout,links);
   $('sceneBrief').onclick=()=>downloadText(room.id+'-quartier',$('scene').value);
-  function paint() {
+  const stations=workshopFor(room.universe) ? localErrands[room.universe].slice(2) : [];
+  const toggle=$('calibrate');
+  function paint(active=false) {
     const prop=props.find(p=>p.id===select.value);
-    const pivot=isolate(room,prop);
-    const name=room.id+'-'+prop.id+(prop.kind==='gate'?(prop.opened?'-open':'-closed'):'');
+    const station=stations.find(([id])=>id===prop.id);
+    const calibrated=station ? active : undefined;
+    toggle.hidden=!station;
+    toggle.setAttribute('aria-pressed',String(Boolean(calibrated)));
+    toggle.onclick=()=>paint(!active);
+    const pivot=isolate(room,prop,calibrated);
+    const name=room.id+'-'+prop.id+(prop.kind==='gate'?(prop.opened?'-open':'-closed'):calibrated?'-calibrated':'');
     const spec=pivot?pivot.w+' × '+pivot.h+' px, pivot ('+pivot.x+', '+pivot.y+') depuis le coin supérieur gauche':'couche absente dans cet état';
-    $('metrics').textContent=spec;
-    $('sample').dataset.geometry=JSON.stringify({pivot,base:{x:prop.x,y:prop.y,w:prop.w,h:prop.h},opened:prop.opened});
+    $('metrics').textContent=(station ? (active?'Poste réglé · ':'Poste au repos · ') : '')+spec;
+    $('sample').dataset.geometry=JSON.stringify({pivot,base:{x:prop.x,y:prop.y,w:prop.w,h:prop.h},opened:prop.opened,calibrated});
     $('extract').disabled=!pivot;
     $('extract').onclick=()=>download(name+'.png',$('sample').toDataURL());
     $('sample').hidden=!pivot;
@@ -229,6 +239,7 @@ export function updateStudio(room,layout,reset) {
       room.universe+' · '+room.label+' · '+prop.id,
       'Créer un seul sprite de décor indépendant pour une rue jouable de Multiverse Breach. '+describe(room,prop),
       ...(prop.kind==='gate'?[prop.opened?'État ouvert. Conserver les montants et dégager entièrement le passage.':'État fermé. Marquer toute la largeur de la collision entre les montants.']:[]),
+      ...(station?['Poste de l’épreuve « '+station[1]+' ». '+(active?'Après validation, reprendre le signal de réussite visible sur le PNG.':'Avant validation, conserver le réglage de départ.')+' Garder les points de fixation et la silhouette dans le même cadre.']:[]),
       'Contexte de la rue « '+layout.flow.fr+' ». '+room.place.mood+' Composer la rue autour du repère '+room.place.landmark+'.',
       'Pour cet univers, privilégier '+matter[room.place.biome]+'. Contraste local du côté supérieur gauche, face sud légèrement plus sombre, arêtes en lumière. Conserver les couleurs identitaires de l’élément présenté.',
       ...palette(room),
@@ -240,6 +251,6 @@ export function updateStudio(room,layout,reset) {
     $('brief').value=brief;
     $('savebrief').onclick=()=>downloadText(name,brief);
   }
-  select.onchange=paint;
+  select.onchange=()=>paint();
   paint();
 }

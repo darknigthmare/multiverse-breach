@@ -75,6 +75,21 @@ import * as dlcBioShock from '../../DLC/BioShock/data/mosaicCharacterMissions.js
 import * as dlcSpyro from '../../DLC/Spyro/data/mosaicCharacterMissions.js';
 import * as dlcRayman from '../../DLC/Rayman/data/mosaicCharacterMissions.js';
 import * as dlcKaamelott from '../../DLC/Kaamelott/data/mosaicCharacterMissions.js';
+import * as dlcH2G2 from '../../DLC/H2G2/data/mosaicCharacterMissions.js';
+import * as dlcZootopia from '../../DLC/Zootopia/data/mosaicCharacterMissions.js';
+import * as dlcDiscworld from '../../DLC/Discworld/data/mosaicCharacterMissions.js';
+import * as dlcDinoCrisis from '../../DLC/DinoCrisis/data/mosaicCharacterMissions.js';
+import * as dlcDigimon from '../../DLC/Digimon/data/mosaicCharacterMissions.js';
+import * as dlcDeathNote from '../../DLC/DeathNote/data/mosaicCharacterMissions.js';
+import * as dlcGhostInTheShell from '../../DLC/GhostInTheShell/data/mosaicCharacterMissions.js';
+import * as dlcExit8 from '../../DLC/Exit8/data/mosaicCharacterMissions.js';
+import * as dlcEccoTheDolphin from '../../DLC/EccoTheDolphin/data/mosaicCharacterMissions.js';
+import * as dlcFreddiFish from '../../DLC/FreddiFish/data/mosaicCharacterMissions.js';
+import * as dlcLesVisiteursDuFutur from '../../DLC/LesVisiteursDuFutur/data/mosaicCharacterMissions.js';
+import * as dlcFullmetalAlchemist from '../../DLC/FullmetalAlchemist/data/mosaicCharacterMissions.js';
+import * as dlcFrierenBeyondJourneysEnd from '../../DLC/FrierenBeyondJourneysEnd/data/mosaicCharacterMissions.js';
+import * as dlcCowboyBebop from '../../DLC/CowboyBebop/data/mosaicCharacterMissions.js';
+import * as dlcPingu from '../../DLC/Pingu/data/mosaicCharacterMissions.js';
 
 const text = (fr, en) => ({ fr, en });
 export const localizeCityMission = (value, lang = 'fr') => value?.[lang === 'fr' ? 'fr' : 'en'] || '';
@@ -362,7 +377,22 @@ const guestInquiries = [
   dlcBioShock.createCityInquiry(inquiryTools),
   dlcSpyro.createCityInquiry(inquiryTools),
   dlcRayman.createCityInquiry(inquiryTools),
-  dlcKaamelott.createCityInquiry(inquiryTools)
+  dlcKaamelott.createCityInquiry(inquiryTools),
+  dlcH2G2.createCityInquiry(inquiryTools),
+  dlcZootopia.createCityInquiry(inquiryTools),
+  dlcDiscworld.createCityInquiry(inquiryTools),
+  dlcDinoCrisis.createCityInquiry(inquiryTools),
+  dlcDigimon.createCityInquiry(inquiryTools),
+  dlcDeathNote.createCityInquiry(inquiryTools),
+  dlcGhostInTheShell.createCityInquiry(inquiryTools),
+  dlcExit8.createCityInquiry(inquiryTools),
+  dlcEccoTheDolphin.createCityInquiry(inquiryTools),
+  dlcFreddiFish.createCityInquiry(inquiryTools),
+  dlcLesVisiteursDuFutur.createCityInquiry(inquiryTools),
+  dlcFullmetalAlchemist.createCityInquiry(inquiryTools),
+  dlcFrierenBeyondJourneysEnd.createCityInquiry(inquiryTools),
+  dlcCowboyBebop.createCityInquiry(inquiryTools),
+  dlcPingu.createCityInquiry(inquiryTools)
 ];
 export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),
   ...createDistrictContracts(factoryTools).map(freezeMission), ...createOriginalContracts(factoryTools).map(freezeMission),

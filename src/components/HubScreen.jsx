@@ -1,3 +1,4 @@
+import MosaicWorkshop from './MosaicWorkshop.jsx';
 import { paletteSpriteImage, SPRITE_PALETTES } from '../game/spritePalette.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
 import { createLegacyStageCatalog } from '../game/legacyStageCatalog.js';
@@ -33,7 +34,7 @@ import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
-import { districtTrial, districtTrialStride, interactDistrictTrial, openArch, startDistrictTrial,
+import { calibratedStations, districtTrial, districtTrialStride, interactDistrictTrial, openArch, startDistrictTrial,
   stepDistrictTrial, trialInReach, trialPoint, trialText, trialTime } from '../game/mosaicDistrictTrials.js';
 import { drawDistrictTrial, drawTrialMini } from '../game/mosaicDistrictTrialArt.js';
 import { takeDistrictPhoto } from '../game/mosaicPhotoRally.js';
@@ -1930,7 +1931,8 @@ function MosaicCityHub({
   const cityMenuRef = useRef(false);
   const [runtimeError, setRuntimeError] = useState(null);
   const [renderAttempt, setRenderAttempt] = useState(0);
-  cityMenuRef.current = cityMenuOpen || Boolean(runtimeError);
+  const [workshopRun, setWorkshopRun] = useState(null);
+  cityMenuRef.current = cityMenuOpen || Boolean(runtimeError) || Boolean(workshopRun);
   const sceneInputsRef = useRef(createSceneInputs(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','z','q']));
   const npcLayoutRef = useRef('');
   useEffect(() => () => { sceneInputsRef.current.clear(); }, []);
@@ -2348,6 +2350,7 @@ function MosaicCityHub({
     return () => cancelAnimationFrame(frame);
   }, [cityMenuOpen, terminalSection]);
   const cityLayout = useMemo(() => getMosaicCityLayout(district, characterMissions), [district, characterMissions]);
+  const calibrated = useMemo(() => calibratedStations(district, characterMissions), [district, characterMissions]);
   const zones = useMemo(() => [...baseZones, ...getMosaicExhibitZones(district, exhibitView.items, lang),
     ...getMirelleJourneyZones(mirelleJourney, district.id, lang),
     ...getMosaicCharacterMissionZones(characterMissions, characterMissionCatalog, lang),
@@ -2611,6 +2614,7 @@ function MosaicCityHub({
     stateRef.current.relayRun = null;
     stateRef.current.flowRun = null;
     stateRef.current.trialRun = null;
+    setWorkshopRun(null);
     stateRef.current.vistaNotice = null;
     stateRef.current.player.x = spawn.x;
     stateRef.current.player.y = spawn.y;
@@ -2674,6 +2678,17 @@ function MosaicCityHub({
     const state = stateRef.current;
     const preferred = requestedTarget?.id && requestedTarget?.type ? requestedTarget : null;
     if (!preferred && state.trialRun) {
+      if (state.trialRun.trial.workshop && state.trialRun.districtId === district.id &&
+          trialInReach(state.trialRun, state.player, state.obstacles)) {
+        sceneInputsRef.current.clear();
+        state.keys = {};
+        state.destination = null;
+        state.destinationRoute = null;
+        state.pendingInteraction = null;
+        cityMenuRef.current = true;
+        setWorkshopRun(state.trialRun);
+        return;
+      }
       const result = interactDistrictTrial(state.trialRun, characterMissionsRef.current, district.id, state.player, state.obstacles);
       if (result) {
         state.destination = null;
@@ -3148,7 +3163,8 @@ function MosaicCityHub({
         .sort((a, b) => getMosaicDrawDepth(a) - getMosaicDrawDepth(b))
         .forEach(npc => {
           if (npc.type === 'landmark') {
-            drawMosaicCityLandmark(ctx, district, npc, state.t / 60, { reducedMotion: Boolean(reducedMotion?.matches), player: state.player });
+            drawMosaicCityLandmark(ctx, district, npc, state.t / 60, { reducedMotion: still,
+              player: state.player, calibrated: calibrated?.has(npc.id) });
             return;
           }
           if (npc.type === 'building') {
@@ -3258,7 +3274,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [applyDistrictTrial, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
+  }, [applyDistrictTrial, calibrated, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3381,6 +3397,15 @@ function MosaicCityHub({
       setHubLog(lang === 'fr' ? 'Épreuve arrêtée.' : 'Challenge stopped.');
     }
     setCityMenuOpen(false);
+  };
+  const confirmWorkshop = solution => {
+    const state = stateRef.current;
+    if (sessionPausedRef.current || !workshopRun || state.trialRun !== workshopRun) return;
+    const result = interactDistrictTrial(workshopRun, characterMissionsRef.current, currentDistrictRef.current,
+      state.player, state.obstacles, solution);
+    if (!result) return;
+    setWorkshopRun(null);
+    applyDistrictTrial(result);
   };
   const photographScenery = subjectId => {
     if (sessionPausedRef.current || !cityMenuOpen || currentDistrictRef.current !== district.id) return;
@@ -3654,6 +3679,8 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
+      {workshopRun && <MosaicWorkshop run={workshopRun} lang={lang} sessionPaused={sessionPaused}
+        onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
       <ImmersiveDrawer open={Boolean(runtimeError)} onClose={recoverCity} lang={lang} title={lang === 'fr' ? 'Affichage de la Cité interrompu' : 'City display interrupted'}>
         <p>{lang === 'fr' ? 'Ta position est conservée. Relance l’affichage pour reprendre, sans effacer ta progression.' : 'Your position is preserved. Restart the display to resume without erasing progress.'}</p>
         <button type="button" className="btn-retro" onClick={recoverCity}>{lang === 'fr' ? 'REPRENDRE LA CITÉ' : 'RESUME CITY'}</button>

@@ -63,6 +63,11 @@ import mirrorsCores from './mosaicMirrorsCores.js';
 import prismsCores from './mosaicPrismsCores.js';
 import aftershockCores from './mosaicAftershockCores.js';
 import orbitsCores from './mosaicOrbitsCores.js';
+import airlocksCores from './mosaicAirlocksCores.js';
+import backstageCores from './mosaicBackstageCores.js';
+import boulevardsCores from './mosaicBoulevardsCores.js';
+import wildlandsCores from './mosaicWildlandsCores.js';
+import sanctuariesCores from './mosaicSanctuariesCores.js';
 import { flightDeck, policeQuarter } from './mosaicStreetPlans.js';
 import { leafPlan } from './mosaicLeafPlan.js';
 import { drawLeafGround, drawLeafAir } from './mosaicLeafGround.js';
@@ -139,6 +144,11 @@ export const CUSTOM_CITY_CORES = Object.freeze({
   ...prismsCores,
   ...aftershockCores,
   ...orbitsCores,
+  ...airlocksCores,
+  ...backstageCores,
+  ...boulevardsCores,
+  ...wildlandsCores,
+  ...sanctuariesCores,
   Naruto: { plan: leafPlan, ground: drawLeafGround, prop: drawLeafLandmark, air: drawLeafAir },
   Halo: { plan: flightDeck, ground: drawRingGround, prop: drawRingLandmark, air: drawRingAir },
   'Resident Evil': { plan: policeQuarter, ground: drawRainGround, prop: drawRainLandmark, air: drawRainAir }

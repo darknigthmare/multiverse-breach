@@ -5,5 +5,6 @@ export * as expandedUniverses from './data/expandedUniverses.js';
 export * as heroes from './data/heroes.js';
 export * as loreBossOverrides from './data/loreBossOverrides.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';
 export * as stageMusicProfiles from './data/stageMusicProfiles.js';

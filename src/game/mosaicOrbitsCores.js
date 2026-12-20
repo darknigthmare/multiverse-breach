@@ -1565,7 +1565,7 @@ function keyStone(c,x,y,w,h,tint,light){
     line(c,[[-dx*.43,h*.21],[-dx*.24,h*.21],[-dx*.24,-h*.21],[dx*.22,-h*.21],[dx*.22,h*.21],[0,h*.21],[0,0]],'#482b34',3);
   });
 }
-function temple(c,id){
+function temple(c,id,calibrated){
   const jade='#259787', stoneFace='#af7946',deep='#6e4235',sand='#f8c56d';
   if(id==='sphere'){
     keyStone(c,-77,-31,154,26,stoneFace,sand);
@@ -1601,7 +1601,7 @@ function temple(c,id){
         line(c,[[d*12,-42],[d*12,-65],[d*24,-65],[d*24,-104],[d*11,-104],[d*11,-119]],cyan,6);
         jewel(c,d*12,-46,6,cyan);
       }
-      gem(c,0,-87,13,22,sand);
+      gem(c,0,-87,13,22,calibrated?mint:sand);
     }else{
       for(const i of [0,1,2])lozenge(c,0,-111+i*31,24,16,jade,sand,3);
     }
@@ -1619,6 +1619,7 @@ function temple(c,id){
   }else if(id==='gear'){
     stone(c,-49,-124,98,116,deep,stoneFace);
     cog(c,0,-86,68,brass,jade);
+    if(calibrated)line(c,[[-32,-101],[32,-71]],mint,8);
     keyStone(c,-71,-35,142,33,stoneFace,sand);
   }else if(id==='lintel'||id==='brick'){
     for(const [x,y] of [[-36,-33],[34,-33],[0,-67]])keyStone(c,x-36,y,72,30,stoneFace,sand);
@@ -1628,6 +1629,12 @@ function temple(c,id){
     pit(c,0,-47,74,brass,ink);
     oval(c,0,-49,48,20,deep,jade,5);
     oval(c,0,-43,26,11,ink);
+    if(calibrated){
+      oval(c,0,-72,35,35,jade,deep,5);
+      oval(c,0,-72,27,27,deep,mint,4);
+      gem(c,0,-72,13,19,mint);
+      flare(c,-21,-95,8);
+    }
   }else if(id==='bones'){
     rubble(c,deep,'#85624a','#baa679');
     for(const d of sides) {
@@ -1791,16 +1798,16 @@ function threshold(c,world,open) {
     rect(c,-12,-39,24,7,white);
   }
 }
-function paint(c,b,world){
+function paint(c,b,world,calibrated){
   c.lineJoin='round';
   c.scale(b.w/160,b.id==='pass'?1:Math.min(1.29,b.h/120));
   oval(c,0,-7,79,14,'#170e2f5c');
   if(b.id==='pass')threshold(c,world,b.opened);
-  else artists[world](c,b.id);
+  else artists[world](c,b.id,calibrated);
 }
 
 const layers=new WeakMap();
-function prop(c,room,b,time,{player}={}) {
+function prop(c,room,b,time,{player,calibrated}={}) {
   const world=room.universe,base=b.y+b.h/2,center=Math.ceil(b.w/2)+65;
   c.save();
   c.translate(b.x,base+FOOT);
@@ -1808,17 +1815,17 @@ function prop(c,room,b,time,{player}={}) {
   if(player&&c.canvas?.ownerDocument) {
     let store=layers.get(c);
     if(store?.world!==world){store={world,tiles:new Map()};layers.set(c,store);}
-    const key=b.id+(b.opened?'-open':'');
+    const key=b.id+(b.opened?'-open':'')+(calibrated?'-on':'');
     let tile=store.tiles.get(key);
     if(!tile){
       tile=c.canvas.ownerDocument.createElement('canvas');
       tile.width=2*center;tile.height=342;
       const brush=tile.getContext('2d');
-      brush.translate(center,297);paint(brush,b,world);
+      brush.translate(center,297);paint(brush,b,world,calibrated);
       store.tiles.set(key,tile);
     }
     c.drawImage(tile,-center,-297);
-  }else paint(c,b,world);
+  }else paint(c,b,world,calibrated);
   c.restore();
 }
 

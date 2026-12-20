@@ -73,6 +73,69 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         expect(plan).to_have_attribute('data-map-biome', biome)
         assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
 
+    def workshop(mechanism, n):
+        dialog = page.locator('.mosaic-workshop')
+        expect(dialog).to_be_visible()
+        expect(dialog).to_have_attribute('data-station', mechanism)
+        assert dialog.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
+        if not n:
+            page.keyboard.press('Escape')
+            expect(dialog).to_be_hidden()
+            assert not page.evaluate('id => __sceneQA.characterMissions?.districtTrials?.[id]', district)
+            interact()
+            expect(dialog).to_be_visible()
+            page.keyboard.press('p')
+            expect(dialog.locator('fieldset button').first).to_be_disabled()
+            frozen = here()
+            page.keyboard.press('ArrowLeft')
+            page.wait_for_timeout(160)
+            assert frozen == here()
+            page.keyboard.press('p')
+        capture('station-' + str(n))
+
+        def command(verb, key):
+            if mobile:
+                press(dialog.locator('[data-operation="' + verb + '"]'))
+            else:
+                page.keyboard.press(key)
+
+        if mechanism == 'arms':
+            for joint, count in enumerate([(4,), (-4,), (-3, 4)][n]):
+                if joint:
+                    command('select', 'q')
+                for _ in range(abs(count)):
+                    command('right', 'ArrowRight') if count > 0 else command('left', 'ArrowLeft')
+            command('lock', 'e')
+        elif mechanism == 'pulse':
+            # Test the step mode without editing the clock or game state.
+            mode = dialog.locator('[data-operation="mode"]')
+            if not mobile:
+                press(mode)
+            expect(mode).to_have_attribute('aria-pressed', 'true')
+            for beat in range(3 + n):
+                for _ in range(8):
+                    if any(f' {slot} · ' in dialog.locator('output').inner_text() for slot in (4, 5)):
+                        break
+                    command('advance', 'ArrowRight')
+                else:
+                    raise AssertionError('No playable beat in a full cycle')
+                command('hit', 'e')
+                if beat < 2+n:
+                    for _ in range(6):
+                        command('advance', 'ArrowRight')
+        elif mechanism == 'jade':
+            command('left', 'ArrowLeft') if n == 1 else command('right', 'ArrowRight')
+            page.wait_for_function("""() => /Freine maintenant|Brake now/.test(document.querySelector('.mosaic-workshop output').textContent)""",
+                                   polling='raf')
+            command('brake', 'e')
+        confirm = dialog.locator('[data-confirm]')
+        expect(confirm).to_be_enabled()
+        assert page.evaluate('__sceneQA.state().trialRun.next') == n
+        if n == 2:
+            capture('station-complete')
+        press(confirm)
+        expect(dialog).to_be_hidden()
+
     def challenge():
         show_map()
         panel = plan.locator('[data-trial]')
@@ -89,6 +152,7 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         press(panel.locator('[data-trial-start]'))
         expect(plan).to_be_hidden()
         total = page.evaluate('__sceneQA.state().trialRun.trial.points.length')
+        mechanism = page.evaluate('__sceneQA.state().trialRun.trial.workshop')
         for n in range(total):
             if n:
                 show_map()
@@ -112,6 +176,8 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
                     capture('trial-action')
                     assert not page.evaluate('id => __sceneQA.characterMissions?.districtTrials?.[id]',district)
                 interact()
+                if mechanism:
+                    workshop(mechanism, n)
             page.wait_for_function('''n => {
                 const state = __sceneQA.state();
                 return !state.destination && (!state.trialRun || state.trialRun.next===n+1);

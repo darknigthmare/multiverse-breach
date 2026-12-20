@@ -9,6 +9,7 @@ export * as lore from './data/lore.js';
 export * as loreAccuratePacks from './data/loreAccuratePacks.js';
 export * as loreDescriptions from './data/loreDescriptions.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as narrativeSystems from './data/narrativeSystems.js';
 export * as renderer from './data/renderer.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';

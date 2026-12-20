@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         expect(p.locator('#gallery')).to_be_hidden()
         p.locator('#custom').click()
         custom_count = int(p.locator('#custom').inner_text().split()[-1])
-        assert custom_count>=400
+        assert custom_count>=450
         expect(p.locator('#places a')).to_have_count(custom_count)
         p.locator('#original').click()
         expect(p.locator('#places a')).to_have_count(24)
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
         p.locator('#original').click()
         p.locator('#narrated').click()
         narrated_count = int(p.locator('#narrated').inner_text().split()[-1])
-        assert narrated_count>=300
+        assert narrated_count>=350
         expect(p.locator('#places a')).to_have_count(narrated_count)
         p.locator('#search').fill('laying ledger')
         p.locator('#search').press('Enter')
@@ -179,7 +179,7 @@ with sync_playwright() as pw:
       const byId = id => document.getElementById(id);
       const canvas = byId('plan'), ctx = canvas.getContext('2d');
       const samples = new Set(), titles = new Set();
-      let spriteCount=0;
+      let spriteCount=0, calibratedCount=0;
       const links = Array.from(byId('places').children);
       for(const a of links) {
         history.replaceState(null,'',a.hash);
@@ -211,6 +211,21 @@ with sync_playwright() as pw:
             throw Error(a.hash+' brief '+name);
           if(window.saveSprites) bundle.push({id:name,text,geometry,png:image.split(',')[1]});
           spriteCount++;
+          const toggle=byId('calibrate');
+          if(!toggle.hidden) {
+            if(geometry.calibrated!==false) throw Error(a.hash+' unexpected initial state '+id);
+            toggle.click();
+            const active=JSON.parse(sprite.dataset.geometry);
+            const png=sprite.toDataURL(), prompt=byId('brief').value;
+            if(!active.calibrated || png===image || prompt===text ||
+              JSON.stringify(active.pivot)!==JSON.stringify(geometry.pivot))
+              throw Error(a.hash+' invalid workshop variant '+id);
+            if(window.saveSprites) bundle.push({id:id+'-calibrated',text:prompt,geometry:active,png:png.split(',')[1]});
+            toggle.click();
+            if(sprite.toDataURL()!==image) throw Error(a.hash+' failed to restore '+id);
+            spriteCount++;
+            calibratedCount++;
+          }
         }
         if(window.saveSprites) await window.saveSprites(a.hash.slice(1),byId('scene').value,bundle);
         byId('open').click();
@@ -228,6 +243,7 @@ with sync_playwright() as pw:
         titles.add(byId('name').textContent);
         if(ctx.getImageData(960,590,1,1).data[3]!==255) throw Error(a.hash+' alpha');
       }
+      if(calibratedCount!==9) throw Error('Expected 9 workshop variants, got '+calibratedCount);
       return [links.length,samples.size,titles.size,spriteCount];
     }""")
     if archive:

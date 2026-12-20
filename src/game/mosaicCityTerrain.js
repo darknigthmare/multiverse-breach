@@ -550,12 +550,12 @@ function drawTurbine(ctx,w,h,time,theme) {
   oval(ctx,0,0,r*.29,r*.29,theme.shade,theme.trim,3);
 }
 
-export function drawMosaicCityLandmark(ctx, district, landmark, timeSeconds, {reducedMotion = false, player} = {}) {
+export function drawMosaicCityLandmark(ctx, district, landmark, timeSeconds, {reducedMotion = false, player, calibrated = false} = {}) {
   const local = localArt(district);
   if (local && landmark.id.startsWith('outer-')) {
     return drawOuterLandmark(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion });
   }
-  if (local) return local.prop(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion });
+  if (local) return local.prop(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion, calibrated });
   const {x,y,w,h,kind,opened} = landmark;
   const time = reducedMotion ? 0 : timeSeconds;
   const theme=palette(district);
