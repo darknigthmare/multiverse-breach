@@ -299,6 +299,18 @@ function drawFloor(ctx,district,layout,theme) {
 
 // One cached, camera-independent floor per game canvas. Raised objects and
 // relays always render from current state, including during a route change.
+// Static survey shared by the in-game map and the offline studio. Relays
+// and walk stamps have their own interactive overlay in the game.
+export function drawMosaicDistrictPlan(ctx, district, layout, { groundOnly=false, showSites=false } = {}) {
+  const terrain = showSites ? layout : { ...layout, sites: [], promenades: [] };
+  const settings = { reducedMotion: true, layout: terrain };
+  drawMosaicCityTerrain(ctx, district, terrain, 0, settings);
+  if (groundOnly) return;
+  drawMosaicUniverseScenery(ctx, district, district.place, 0, 0, district.place.mood, settings);
+  const props = [...layout.landmarks].sort((a, b) => a.y - b.y);
+  for (const prop of props) drawMosaicCityLandmark(ctx, district, prop, 0, settings);
+}
+
 export function drawMosaicCityTerrain(ctx, district, layout, timeSeconds, { reducedMotion = false, backdrop } = {}) {
   const theme = palette(district);
   const time = reducedMotion ? 0 : timeSeconds;

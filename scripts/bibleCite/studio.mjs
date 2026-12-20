@@ -113,19 +113,34 @@ function isolate(room,prop) {
   const y=stage.height-142;
   const c=stage.getContext('2d',{willReadFrequently:true});
   c.translate(x-prop.x,y-prop.y-MOSAIC_PERSON_FOOT_OFFSET-prop.h/2);
-  drawMosaicCityLandmark(c,room,prop,0,{reducedMotion:true});
-  const data=c.getImageData(0,0,stage.width,stage.height).data;
+  // Both positions of a gate share one frame, including protruding bolts
+  // and shadows. Render the requested state last so only it gets exported.
   let l=stage.width, r=-1, t=stage.height, b=-1;
-  for(let i=3;i<data.length;i+=4) if(data[i]) {
-    const row=Math.floor((i>>2)/stage.width), col=(i>>2)%stage.width;
-    if(col<l) l=col;
-    if(col>r) r=col;
-    if(row<t) t=row;
-    if(row>b) b=row;
+  const states=prop.kind==='gate'?[{...prop,opened:!prop.opened},prop]:[prop];
+  for(const state of states) {
+    c.save();
+    c.resetTransform();
+    c.clearRect(0,0,stage.width,stage.height);
+    c.restore();
+    drawMosaicCityLandmark(c,room,state,0,{reducedMotion:true});
+    const data=c.getImageData(0,0,stage.width,stage.height).data;
+    let visible=false;
+    for(let i=3;i<data.length;i+=4) if(data[i]) {
+      visible=true;
+      const row=Math.floor((i>>2)/stage.width), col=(i>>2)%stage.width;
+      if(col<l) l=col;
+      if(col>r) r=col;
+      if(row<t) t=row;
+      if(row>b) b=row;
+    }
+    if(!visible) return null;
   }
-  if(r<0) return null;
   const sprite=$('sample');
   if(l===0 || t===0 || r===stage.width-1 || b===stage.height-1) throw Error('Cropped sprite '+room.id+' '+prop.id);
+  // Some suspended barriers end above their collision footprint.
+  // Keep the ground anchor inside the PNG, even if it is transparent.
+  l=Math.min(l,x); r=Math.max(r,x);
+  t=Math.min(t,y); b=Math.max(b,y);
   sprite.width=r-l+9;
   sprite.height=b-t+9;
   sprite.getContext('2d').drawImage(stage,4-l,4-t);
@@ -174,6 +189,10 @@ function downloadText(name,text) {
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 const artRoot='https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/';
+const conceptArt={
+  'The Aether Crown':['aether_crown/stages/aether_coppermarket.png','Marché du cuivre','Toitures de cuivre, enseignes et travées du marché'],
+  'The Crownless Sea':['crownless_sea/stages/pirate_port_no_flag.png','Port Sans Pavillon','Profil des quais, des voiles et des façades du port']
+};
 export function updateStudio(room,layout,reset) {
   const props=choices(room,layout);
   const source=$('sources');
@@ -184,6 +203,10 @@ export function updateStudio(room,layout,reset) {
   if(!reset && props.some(p=>p.id===old)) select.value=old;
   source.replaceChildren();
   const links=[...references,[artRoot+room.file,'Dossier de la Trame',room.place.name+' · '+room.place.landmark,'jeu']];
+  if(Object.hasOwn(conceptArt,room.universe)) {
+    const [file,label,note]=conceptArt[room.universe];
+    links.push([artRoot+'public/images/oc-worlds/v2/'+file,label,note,'illustration du jeu']);
+  }
   for(const [url,label,note,scope] of links) {
     const row=document.createElement('li'), a=document.createElement('a');
     a.textContent=label;

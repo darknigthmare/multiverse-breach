@@ -1,6 +1,7 @@
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { localHatches, localMapDestinations, localMapInk, localMapRoute } from '../game/mosaicLocalMap.js';
-import { getMosaicZoneAnchor } from '../game/mosaicCityRuntime.js';
+import { drawMosaicDistrictPlan } from '../game/mosaicCityTerrain.js';
+import { getMosaicZoneAnchor, MOSAIC_PERSON_FOOT_OFFSET } from '../game/mosaicCityRuntime.js';
 import { cityFlowBest, cityFlowPoint } from '../game/mosaicCityFlow.js';
 import { getRelayBest, relaySeconds } from '../game/mosaicCityRelays.js';
 import { MosaicAtlasPanel } from './MosaicCompass.jsx';
@@ -13,6 +14,25 @@ const serviceIcons = {
   exhibit: 'M-22-17H22V12H-22ZM-13 22H13M0 12V22M0-8L7-2L0 5L-7-2Z',
   'character-mission': 'M0-21V6M0 17V23'
 };
+
+function IllustratedPlan({ district, layout }) {
+  const surface = useRef(null);
+  const { worldW, worldH } = district;
+  useLayoutEffect(() => {
+    const canvas = surface.current;
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    // The overlay and pointer coordinates follow the actor centre. Artwork
+    // is painted at the feet. Shift the picture, keeping hit testing intact.
+    ctx.scale(canvas.width / worldW, canvas.height / worldH);
+    ctx.translate(0, -MOSAIC_PERSON_FOOT_OFFSET);
+    drawMosaicDistrictPlan(ctx, district, layout);
+    ctx.restore();
+  }, [district, layout, worldW, worldH]);
+  return <foreignObject width={worldW} height={worldH} pointerEvents="none">
+    <canvas className="mosaic-plan-art" ref={surface} width={worldW / 2} height={worldH / 2} />
+  </foreignObject>;
+}
 
 function SurveyPaper({ district, ink, patternId, paths }) {
   return <>
@@ -44,6 +64,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
   const ink = localMapInk(district);
   const patternId = useId();
   const [picked, setPicked] = useState('');
+  const [illustrated, setIllustrated] = useState(false);
   const [zoom, setZoom] = useState(false);
   const viewport = useRef(null);
   const services = zones.filter(z => z.action && !['relay', 'talk'].includes(z.action))
@@ -101,17 +122,23 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
           <strong>{district.place.landmark}</strong>
           <span>{gate.opened ? (fr ? 'Passage ouvert' : 'Open passage') : (fr ? 'Passage fermé' : 'Closed passage')}</span>
         </div>
-        <button type="button" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>
-          {zoom ? (fr ? 'Vue globale' : 'Fit map') : (fr ? 'Agrandir' : 'Zoom in')}
-        </button>
+        <div className="mosaic-survey-controls">
+          <button type="button" aria-pressed={illustrated} onClick={() => setIllustrated(value => !value)}>
+            {fr ? 'Vue illustrée' : 'Illustrated map'}
+          </button>
+          <button type="button" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>
+            {zoom ? (fr ? 'Vue globale' : 'Fit map') : (fr ? 'Agrandir' : 'Zoom in')}
+          </button>
+        </div>
       </div>}
       <div className="mosaic-plan-viewport" ref={viewport} data-zoom={zoom} tabIndex={zoom ? 0 : undefined}
         role={zoom ? 'region' : undefined} aria-label={zoom ? (fr ? 'Plan agrandi' : 'Magnified map') : undefined}>
       <svg viewBox={`0 0 ${district.worldW} ${district.worldH}`} onClick={pick} aria-hidden="true">
-        {ink && <SurveyPaper district={district} ink={ink} paths={paths} patternId={patternId} />}
-        {paths.map(path => <polyline key={path.id} stroke={ink?.street || '#234458'} fill="none" strokeWidth={path.width}
+        {illustrated && <IllustratedPlan district={district} layout={layout} />}
+        {!illustrated && ink && <SurveyPaper district={district} ink={ink} paths={paths} patternId={patternId} />}
+        {!illustrated && paths.map(path => <polyline key={path.id} stroke={ink?.street || '#234458'} fill="none" strokeWidth={path.width}
           strokeLinejoin="round" strokeLinecap="round" points={path.points.map(p => p.join(',')).join(' ')} />)}
-        {landmarks.map(item => <rect key={item.id} x={item.x - item.w / 2} y={item.y - item.h / 2}
+        {landmarks.map(item => illustrated && item !== gate ? null : <rect key={item.id} x={item.x - item.w / 2} y={item.y - item.h / 2}
           width={item.w} height={item.h} rx="9" stroke={ink?.accent || '#98b7bd'} strokeWidth="4"
           fill={item === gate ? item.opened ? '#80ffcb' : '#ff8d9b' : ink?.structure || '#3a5768'} />)}
         {ink && <path transform={`translate(${gate.x} ${gate.y})`} stroke="#101c2a" strokeWidth="7" fill="none"

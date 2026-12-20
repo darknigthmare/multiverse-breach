@@ -3,7 +3,7 @@ import { updateStudio } from './studio.mjs';
 import {getUniverseHubId, getCityAtlas} from '../../src/game/mosaicCityAtlas.js';
 import {MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles} from '../../src/game/mosaicCityLayout.js';
 import {getMosaicSceneObstacles, planMosaicPath, MOSAIC_PERSON_FOOT_OFFSET} from '../../src/game/mosaicCityRuntime.js';
-import {drawMosaicCityTerrain, drawMosaicCityLandmark, drawMosaicUniverseScenery} from '../../src/game/mosaicCityTerrain.js';
+import {drawMosaicDistrictPlan} from '../../src/game/mosaicCityTerrain.js';
 import {localMapInk} from '../../src/game/mosaicLocalMap.js';
 
 const $ = id => document.getElementById(id);
@@ -88,19 +88,18 @@ function draw(reset=false) {
   const saved=pressed('open')?{cityRelays:{[room.id]:{A:true,B:true}}}:{};
   layout=getMosaicCityLayout(room,saved);
   obstacles=[...counters,...getMosaicLayoutObstacles(layout)];
-  const settings={reducedMotion:true,layout};
-  $('baseLayer').onclick=()=>{
-    const terrain=document.createElement('canvas');
-    terrain.width=room.worldW;terrain.height=room.worldH;
-    const c=terrain.getContext('2d');
-    drawMosaicCityTerrain(c,room,{...layout,sites:[],promenades:[]},0,settings);
+  function exportMap(groundOnly) {
+    const canvas=document.createElement('canvas');
+    canvas.width=room.worldW;canvas.height=room.worldH;
+    drawMosaicDistrictPlan(canvas.getContext('2d'),room,layout,{groundOnly});
     const link=document.createElement('a');
-    link.download=room.id+'-sol.png';
-    link.href=terrain.toDataURL();link.click();
-  };
-  drawMosaicCityTerrain(brush,room,layout,0,settings);
-  drawMosaicUniverseScenery(brush,room,room.place,0,0,room.place.mood,settings);
-  for(const prop of [...layout.landmarks].sort((a,b)=>a.y-b.y)) drawMosaicCityLandmark(brush,room,prop,0,settings);
+    const suffix=pressed('open')?'passage-ouvert':'passage-ferme';
+    link.download=room.id+'-'+(groundOnly?'sol':'decor-'+suffix)+'.png';
+    link.href=canvas.toDataURL();link.click();
+  }
+  $('baseLayer').onclick=()=>exportMap(true);
+  $('districtLayer').onclick=()=>exportMap(false);
+  drawMosaicDistrictPlan(brush,room,layout,{showSites:true});
   places=[...layout.sites.map(s=>({...s,title:s.label+' · '+s.fr})),
     ...getCityAtlas(room,{},'fr').views,...stops,returnPoint,
     ...layout.promenades.map(p=>({...p,title:'P'+p.number+' · '+p.fr})),...layout.flow.points.map((p,i)=>({...p,title:layout.flow.fr+' · '+(i+1)}))];

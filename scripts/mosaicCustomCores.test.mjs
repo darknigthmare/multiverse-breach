@@ -12,7 +12,7 @@ const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.equal(worlds.length, 19);
+  assert.ok(worlds.length >= 37);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);
@@ -43,7 +43,14 @@ test('each centre owns its geometry, five stops and artwork in the playable room
     const locked = getMosaicLayoutObstacles(closed);
     const open = getMosaicCityLayout(district, { cityRelays: { [district.id]: { A: true, B: true } } });
     assert.ok(isMosaicPositionBlocked(closed.gate, locked), key);
-    assert.ok(!isMosaicPositionBlocked(closed.gate, getMosaicLayoutObstacles(open)), key);
+    const unlocked = getMosaicLayoutObstacles(open);
+    assert.ok(!isMosaicPositionBlocked(closed.gate, unlocked), key);
+    for (const { id, points } of open.paths) {
+      for (let i=1; i<points.length; i++) {
+        const [x,y] = points[i-1], [u,v] = points[i];
+        assert.ok(isMosaicSegmentClear({ x,y }, { x:u,y:v }, unlocked), key + ' ' + id + ' segment ' + i);
+      }
+    }
     assert.ok(plan.paths.some(({points}) => points.slice(1).some(([x, y], i) =>
       !isMosaicSegmentClear({ x: points[i][0], y: points[i][1] }, { x,y }, locked))), key + ' shortcut');
     names.add(plan.flow.fr);

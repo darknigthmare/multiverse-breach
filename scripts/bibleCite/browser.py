@@ -3,6 +3,7 @@ import argparse
 import base64
 import json
 from pathlib import Path
+from struct import unpack
 from zipfile import ZipFile, ZIP_DEFLATED
 from shutil import which
 from playwright.sync_api import sync_playwright,expect
@@ -31,17 +32,27 @@ with sync_playwright() as pw:
             p.locator('#'+control).click()
         assert grab.value.suggested_filename=='universe-naruto-ramen'+ext
         assert grab.value.path().stat().st_size>500
-    for control, name in [('baseLayer','sol.png'), ('sceneBrief','quartier.txt')]:
+    for control, name in [('baseLayer','sol.png'), ('districtLayer','decor-passage-ferme.png'), ('sceneBrief','quartier.txt')]:
         with p.expect_download() as grab:
             p.locator('#'+control).click()
         assert grab.value.suggested_filename=='universe-naruto-'+name
         assert grab.value.path().stat().st_size>1000
+        if name.endswith('.png'):
+            with grab.value.path().open('rb') as png:
+                assert unpack('>II',png.read(24)[16:24])==(2880,1800)
+    p.locator('#open').click()
+    with p.expect_download() as grab:
+        p.locator('#districtLayer').click()
+    assert grab.value.suggested_filename=='universe-naruto-decor-passage-ouvert.png'
+    p.locator('#open').click()
     p.locator('#studio').scroll_into_view_if_needed()
     p.screenshot(path='/tmp/k-studio.png')
     for w in [1366,390,320]:
         p.set_viewport_size({'width':w,'height':820})
         p.locator('#custom').click()
-        expect(p.locator('#places a')).to_have_count(19)
+        custom_count = int(p.locator('#custom').inner_text().split()[-1])
+        assert custom_count>=37
+        expect(p.locator('#places a')).to_have_count(custom_count)
         p.locator('#search').fill('namek')
         p.locator('#search').press('Enter')
         expect(p.locator('#world')).to_have_text('Dragon Ball Z')
@@ -104,6 +115,7 @@ with sync_playwright() as pw:
         const element=byId('element'), sprite=byId('sample'), bundle=[];
         const options=Array.from(element.options).map(o=>o.value);
         if(options.length<4) throw Error(a.hash+' missing props');
+        let closedPivot, closedImage;
         for(const [id,open] of [...options.map(k=>[k,false]),['pass',true]]) {
           if(open) byId('open').click();
           element.value=id;
@@ -112,10 +124,19 @@ with sync_playwright() as pw:
           const geometry=JSON.parse(sprite.dataset.geometry);
           if(sprite.hidden || !geometry.pivot || geometry.pivot.w!==sprite.width || geometry.pivot.h!==sprite.height)
             throw Error(a.hash+' invisible '+name);
+          const {x,y,w,h}=geometry.pivot;
+          if(x<0 || y<0 || x>=w || y>=h) throw Error(a.hash+' misplaced pivot '+id);
+          const image=sprite.toDataURL();
+          if(id==='pass') {
+            const pivot=JSON.stringify(geometry.pivot);
+            if(!open) {closedPivot=pivot;closedImage=image;}
+            else if(closedImage===image) throw Error(a.hash+' identical gate states');
+            else if(closedPivot!==pivot) throw Error(a.hash+' unstable gate alignment');
+          }
           const text=byId('brief').value;
           if(!text.includes('https://github.com/') || !text.includes('pivot') || !text.includes(id))
             throw Error(a.hash+' brief '+name);
-          if(window.saveSprites) bundle.push({id:name,text,geometry,png:sprite.toDataURL().split(',')[1]});
+          if(window.saveSprites) bundle.push({id:name,text,geometry,png:image.split(',')[1]});
           spriteCount++;
         }
         if(window.saveSprites) await window.saveSprites(a.hash.slice(1),byId('scene').value,bundle);

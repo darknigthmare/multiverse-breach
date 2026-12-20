@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { Script } from 'node:vm';
+import { fileURLToPath } from 'node:url';
 import { DLC_PACK_MANIFESTS } from '../../DLC/index.js';
 import { ORIGINAL_CITY_PLACES } from '../../src/game/mosaicOriginalPlaces.js';
-import { cityScript } from './offline.mjs';
+import { getCustomCityCore, MOSAIC_DISTRICT_SIZE } from '../../src/game/mosaicCustomCores.js';
+import { rolldown } from 'rolldown';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { getUniverseHubPlace } from '../../src/game/mosaicUniversePlaces.js';
 
@@ -26,15 +27,33 @@ for(const [universe, refs] of Object.entries(sources)) {
     if(new URL(url).protocol!=='https:' || !label || !note || !['lieu','univers'].includes(scope)) throw Error('Invalid source for '+universe+' '+url+' '+scope);
   }
 }
-const root = new URL('../../',import.meta.url);
-const script = cityScript(path => readFileSync(new URL(path,root),'utf8'));
-// Parse the exact script destined for the file without running browser code.
-new Script(script, { filename:'cite.html' });
-const template = readFileSync(new URL('guide.html',import.meta.url),'utf8');
-const guide = template.replace('@@places@@',()=>JSON.stringify(records).replaceAll('<','\\u003c'))
-  .replace('@@tour@@',()=>script.replace(/<\/script/gi,'<\\/script'));
-const dest = new URL('../../docs/bible/cite.html',import.meta.url);
-if(process.argv.includes('--check')) {
-  if(readFileSync(dest,'utf8')!==guide) throw Error('Run npm run bible:cite to refresh the city tour');
-} else writeFileSync(dest,guide);
-console.log(worlds.length,'quartiers ·',Buffer.byteLength(guide),'octets');
+// The overview must report the same catalogue as the offline map.
+const adapted = records.filter(record => !record[4]);
+const counts = {
+  total: worlds.length,
+  custom: worlds.filter(universe => getCustomCityCore({ universe, ...MOSAIC_DISTRICT_SIZE })).length,
+  adapted: adapted.length,
+  documented: adapted.filter(record => record[3].length).length,
+  places: adapted.filter(record => record[3].some(ref => ref[3]==='lieu')).length
+};
+const index = new URL('../../docs/bible/index.html',import.meta.url);
+const overview = readFileSync(index,'utf8');
+const marker = /^const cityCounts = .*;$/m;
+if(!marker.test(overview)) throw Error('Missing cityCounts line in the bible overview');
+const updated = overview.replace(marker, 'const cityCounts = '+JSON.stringify(counts)+';');
+const bundle = await rolldown({input:fileURLToPath(new URL('tour.mjs',import.meta.url))});
+try {
+  const {output} = await bundle.generate({format:'iife',minify:true});
+  if(output.length!==1) throw Error('Expected a single offline script');
+  const template = readFileSync(new URL('guide.html',import.meta.url),'utf8');
+  const guide = template.replace('@@places@@',()=>JSON.stringify(records).replaceAll('<','\\u003c'))
+    .replace('@@tour@@',()=>output[0].code.replace(/<\/script/gi,'<\\/script'));
+  const dest = new URL('../../docs/bible/cite.html',import.meta.url);
+  if(process.argv.includes('--check')) {
+    if(overview!==updated || readFileSync(dest,'utf8')!==guide) throw Error('Run npm run bible:cite to refresh the city tour');
+  } else {
+    writeFileSync(dest,guide);
+    if(overview!==updated) writeFileSync(index,updated);
+  }
+  console.log(worlds.length,'quartiers ·',Buffer.byteLength(guide),'octets');
+} finally { await bundle.close(); }

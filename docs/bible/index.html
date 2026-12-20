@@ -73,7 +73,7 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <main>
 <section id="atelier">
 <div>
-<small>Archives A.R.C.A. &nbsp; / &nbsp; 15 décembre 2026</small>
+<small>Archives A.R.C.A. &nbsp; / &nbsp; 20 décembre 2026</small>
 <h1>Bible du jeu</h1>
 <p>Prépare un combat, imagine une tenue de la Convergence ou repère une route dans la Cité-Mosaïque.</p>
 </div>
@@ -92,8 +92,8 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <article>
 <small>03 &nbsp; / &nbsp; 525 quartiers</small>
 <h2><a href="cite.html">Atlas de la Cité-Mosaïque&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
-<p>Explore les trois ponts de Konoha ou les ruelles de Raccoon City. Dans l’atelier, isole un bâtiment et récupère son PNG, son prompt et ses références.</p>
-<nav aria-label="Accès direct aux quartiers"><a href="cite.html#universe-naruto">Konoha</a><a href="cite.html#universe-naruto-shippuden">Ame</a><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
+<p>Explore les <span id="custom-count"></span> centres sur mesure, des trois ponts de Konoha au pavillon médical de Rapture. Dans l’atelier, isole un bâtiment et récupère son PNG, son prompt et ses références.</p>
+<nav aria-label="Accès direct aux quartiers"><a href="cite.html#universe-naruto">Konoha</a><a href="cite.html#universe-naruto-shippuden">Ame</a><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-bioshock">Rapture</a><a href="cite.html#universe-the-crownless-sea">Port Sans Pavillon</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
 </article>
 </section>
 <section id="carnet">
@@ -116,6 +116,8 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 </main>
 <footer><span>Multiverse Breach &nbsp; / &nbsp; A.R.C.A.</span><a href="#atelier">Retour aux fiches</a></footer>
 <script>
+const cityCounts = {"total":525,"custom":37,"adapted":501,"documented":456,"places":68};
+document.getElementById('custom-count').textContent=cityCounts.custom;
 const shots = [
  ['parvis.png','Parvis des Trames','Le duel occupe la fenêtre entière. Les jauges restent en haut et les repères au sol indiquent les deux distances d’atterrissage.'],
  ['coups.png','Pause · Coups','Ouvre la pause avec Échap ou Start. Sélectionne un portrait pour consulter les touches, les coûts en jauge et les délais du personnage, y compris dans la réserve.'],
@@ -131,6 +133,9 @@ const shots = [
  ['forge.png','Mêlée · Plan de collision','Chaque fiche distingue les surfaces où atterrir du décor à illustrer. Lis les mesures dans le repère du jeu puis sélectionne un support pour vérifier le saut.'],
  ['cite-halo.jpg','Cité · Avant-poste UNSC','Depuis le pont d’envol, passe entre les deux pylônes. Les fossés coupent la ligne droite vers le nord. La voie périphérique mène aux relais.'],
  ['cite-raccoon.jpg','Cité · Raccoon City','Suis les passages piétons jusqu’au commissariat. La ruelle derrière la pharmacie rejoint la cour du garage.'],
+ ['cite-rapture.jpg','Cité · Pavillon médical de Rapture','Les hublots des coursives reviennent au pied du pavillon. Les incrustations du marbre relient la pharmacie et la station des bathysphères.'],
+ ['cite-port.jpg','Cité · Port Sans Pavillon','La passerelle longe les coques au mouillage. Suis les planches depuis la rose des vents pour regagner le quai.'],
+ ['cite-vallee.jpg','Cité · Vallée perdue','Rejoins le haut des terrasses par les passerelles de bois. Les trois chutes restent visibles au-dessus des vitrines.'],
  ['cite-reperes.png','Cité · 24 repères','Planche des bâtiments originaux dans l’ordre du jeu de base et des trois extensions originales. Les horloges, la verrière et le phare se reconnaissent depuis la rue.'],
  ['indices.png','Épreuve · Niveau 18','Collecte les huit indices dans l’ordre de ton choix. Quatre exigent un saut. Rejoins ensuite la sortie sans attaquer.']
 ];
@@ -148,7 +153,7 @@ shots.forEach(([file,title,note],i) => {
   find('titre').textContent=title;
   find('legende').textContent=note;
   find('plein').href='captures/'+file;
-  find('plein').classList.toggle('wide',![5,8,9,10,14,15].includes(i));
+  find('plein').classList.toggle('wide',![5,8,9,10,17,18].includes(i));
   const image = find('plein').firstElementChild;
   image.alt=title;
   image.src='captures/'+file;
@@ -158,9 +163,9 @@ shots.forEach(([file,title,note],i) => {
 find('mobile-shot').onchange = e => find('fiches').children[e.target.selectedIndex].click();
 find('fiches').firstElementChild.click();
 for (const [criterion,value,total] of [
- ['Quartiers avec traversée et plan local',525,525],['Cœurs de quartier entièrement spécifiques',3,525],
+ ['Quartiers avec traversée et plan local',cityCounts.total,cityCounts.total],['Cœurs de quartier entièrement spécifiques',cityCounts.custom,cityCounts.total],
  ['Étapes de promenade validées',1575,1575],['Quartiers avec atelier de sprites',525,525],
- ['Adaptations avec documentation web',456,501],['Références du lieu ou du décor',55,501],
+ ['Adaptations avec documentation web',cityCounts.documented,cityCounts.adapted],['Références du lieu ou du décor',cityCounts.places,cityCounts.adapted],
  ['Mondes originaux avec bâtiment repère dédié',24,24],['Quartiers avec missions de personnage',61,525],
  ['Niveaux de Mêlée documentés',1106,1106],['Propositions de costumes',3824,3824],
  ['Introductions distinctes en français et anglais',1912,1912],['Départs de kart sur la chaussée',2124,2124],

@@ -146,6 +146,22 @@
   border-color: var(--map-street);
   padding: .5rem .85rem;
 }
+.mosaic-survey-title .mosaic-survey-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.mosaic-survey-title button[aria-pressed=true] {
+  background: var(--map-accent);
+  color: #071320;
+  border-color: var(--map-accent);
+}
+.mosaic-plan-viewport .mosaic-plan-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .8;
+}
 .mosaic-plan-viewport { min-width: 0; }
 .mosaic-plan-viewport svg { display: block; }
 .mosaic-plan-viewport[data-zoom=true] {

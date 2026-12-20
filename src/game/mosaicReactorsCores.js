@@ -84,7 +84,7 @@ function mesaPlan() {
   };
 }
 
-const ink='#101827', seam='#252539', brass='#bf754b', lime='#74ffcf', ivory='#fff4bf';
+const ink='#101827', brass='#bf754b', lime='#74ffcf', ivory='#fff4bf';
 const hazard='#ff9c3d', ice='#a4f5ff', tau=Math.PI*2;
 function rect(c,x,y,w,h,tint) {
   c.fillStyle=tint;

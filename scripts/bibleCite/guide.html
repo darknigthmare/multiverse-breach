@@ -62,14 +62,14 @@ details p{max-width:90ch;margin:7px 0}
 #sources{padding-left:20px;overflow-wrap:anywhere}
 #sources li{padding-bottom:10px}
 #studio h3{margin:16px 0 6px}
-#studio .tools button{flex:1}
+#studio .tools button{flex:1 1 152px}
 @media(max-width:740px){.studioGrid{grid-template-columns:minmax(0,1fr);gap:8px}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M1 33 9 7 20 22 31 7 39 33H31L28 22 20 34 12 22 9 33Z"/></svg>Cité-Mosaïque</div>
-<nav aria-label="Accès rapides"><a href="#universe-naruto">Konoha</a><a href="#universe-halo">Halo</a><a href="#universe-resident-evil">Raccoon City</a><a href="#universe-neon-requiem">Neon Requiem</a><a href="#universe-viridienne-ultime">Viridienne</a></nav>
+<nav aria-label="Accès rapides"><a href="#universe-naruto">Konoha</a><a href="#universe-halo">Halo</a><a href="#universe-resident-evil">Raccoon City</a><a href="#universe-bioshock">Rapture</a><a href="#universe-the-crownless-sea">Port Sans Pavillon</a><a href="#universe-neon-requiem">Neon Requiem</a><a href="#universe-viridienne-ultime">Viridienne</a></nav>
 </header>
 <main>
 <aside aria-label="Quartiers">
@@ -98,7 +98,8 @@ details p{max-width:90ch;margin:7px 0}
 <small>Direction artistique · Décors indépendants</small>
 <h2>Atelier des sprites</h2>
 <p id="studioPlace"></p>
-<div class="tools"><button id="baseLayer">Sol seul · PNG</button><button id="sceneBrief">Prompt du quartier et tracés · TXT</button></div>
+<div class="tools"><button id="baseLayer">Sol seul · PNG</button><button id="districtLayer">Décor complet · PNG</button><button id="sceneBrief">Prompt du quartier et tracés · TXT</button></div>
+<p>Le décor complet réunit le sol et les bâtiments à taille réelle, sans interface. Pour exporter la seconde version du passage, change son état sur le plan.</p>
 <details><summary>Lire le prompt du quartier et les coordonnées de ses rues</summary>
 <label>Plan de production<textarea id="scene" spellcheck="false" readonly></textarea></label>
 </details>

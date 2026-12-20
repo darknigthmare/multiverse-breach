@@ -1,29 +1,50 @@
-"""Walk three live world districts and return to the Gallery through the real portal.
+"""Walk handcrafted districts and return to the Gallery through the real portal.
 
 Serve the built scripts/fixtures/city-extinction.html with its public files.
 The fixture restores the arrival through a saved location. All subsequent
 changes use in-game controls. The QA observer is read-only throughout the walk.
 """
 import argparse
+import json
+import subprocess
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
 
-WORLDS = [
-    ('Naruto', 'universe-naruto', 'village'),
-    ('Halo', 'universe-halo', 'orbital'),
-    ('Resident Evil', 'universe-resident-evil', 'noir'),
-]
+def districts():
+    # Keep coordinates in one place. Walk against the actual game bundle,
+    # reading expected relay positions separately from the district data.
+    script = """
+        import { districts } from './scripts/fixtures/mosaicDistricts.mjs';
+        import { getCustomCityCore } from './src/game/mosaicCustomCores.js';
+        import { getMosaicCityLayout } from './src/game/mosaicCityLayout.js';
+        console.log(JSON.stringify(districts.filter(getCustomCityCore).map(d => [
+          d.universe, d.id, d.place.biome,
+          getMosaicCityLayout(d).sites.map(s => [s.label, s.x, s.y]).reverse()
+        ])));
+    """
+    return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script],
+                                              cwd=Path(__file__).resolve().parents[1]))
 
 
-def walk(browser, args, world, district, biome, width, height):
+def walk(browser, args, world, district, biome, relays, width, height):
     mobile = width < 600
     lang = 'en' if mobile else 'fr'
     page = browser.new_page(viewport=dict(width=width, height=height), has_touch=mobile,
                             reduced_motion='reduce' if mobile else 'no-preference')
     page.set_default_timeout(45000)
+    # Match the atlas test. Keep every movement frame within the 50 ms
+    # simulation limit without jumping the player or mutating QA state.
+    page.add_init_script('''{
+        const raf = window.requestAnimationFrame.bind(window);
+        let clock = performance.now(), last;
+        window.requestAnimationFrame = f => raf(t => {
+            if (t !== last) { clock += 50; last = t; }
+            f(clock);
+        });
+    }''')
     origin = urlsplit(args.url).netloc
     page.route('**/*', lambda route: route.continue_() if urlsplit(route.request.url).netloc == origin else route.abort())
     errors = []
@@ -68,6 +89,24 @@ def walk(browser, args, world, district, biome, width, height):
         if key == 'relay/relay-B':
             plan.locator('.mosaic-plan-graphic').scroll_into_view_if_needed()
             capture('plan')
+            controls = plan.locator('.mosaic-survey-controls button')
+            press(controls.first)
+            art = plan.locator('.mosaic-plan-art')
+            expect(art).to_be_visible()
+            assert art.evaluate('''canvas => {
+                const c = canvas.getContext('2d');
+                const sample = c.getImageData(180, 80, 600, 260).data;
+                return new Set(new Uint32Array(sample.buffer)).size > 32;
+            }''')
+            expect(lines).to_have_count(6)  # Four course legs and the outlined walking route
+            capture('illustrated')
+            press(controls.last)
+            expect(plan.locator('.mosaic-plan-viewport')).to_have_attribute('data-zoom', 'true')
+            assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
+            press(controls.last)
+            press(controls.first)
+            expect(art).to_have_count(0)
+            expect(choice).to_have_value(key)
         assert here() == before, 'Map did not pause the simulation'
         press(go)
         expect(plan).to_be_hidden()
@@ -97,6 +136,11 @@ def walk(browser, args, world, district, biome, width, height):
         initial = here()
         assert (initial['x'], initial['y']) == (820, 760), initial
         capture('arrival')
+        # Hide only the external fixture toolbar in the player-facing capture.
+        toolbar = page.locator('.combat-qa-toolbar')
+        toolbar.evaluate("el => el.style.visibility='hidden'")
+        page.locator('.mosaic-rpg-panel').screenshot(path=args.output / f'{district}-{width}.jpg', quality=92)
+        toolbar.evaluate("el => el.style.removeProperty('visibility')")
         # The toolbar toggles the same sessionPaused prop as the parent game.
         pause = page.locator('#qa-pause')
         press(pause)
@@ -109,7 +153,6 @@ def walk(browser, args, world, district, biome, width, height):
         press(pause)
         page.wait_for_function('t => __sceneQA.snapshot().t > t + 3', arg=frozen['t'])
         assert here()['x'] == initial['x']
-        relays = [('B', 2590, 416), ('A', 360, 1525)] if world == 'Naruto' else [('B', 180, 1040), ('A', 1740, 245)]
         for label, x, y in relays:
             travel('relay/relay-' + label, x, y)
             capture('relay-' + label)
@@ -146,14 +189,24 @@ if __name__ == '__main__':
     parser.add_argument('--url', required=True, help='Local URL of city-extinction.html without a query')
     parser.add_argument('--chromium', default='/usr/bin/chromium')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--world', action='append', help='Limit to these universes. Repeat for multiple districts.')
+    parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')
     options = parser.parse_args()
+    worlds = districts()
+    if options.world:
+        unknown = set(options.world) - {entry[0] for entry in worlds}
+        if unknown:
+            parser.error('Unknown district(s): ' + ', '.join(sorted(unknown)))
+        worlds = [entry for entry in worlds if entry[0] in options.world]
     if urlsplit(options.url).hostname not in {'localhost', '127.0.0.1', '::1'}:
         parser.error('Use a local fixture server')
     options.output.mkdir(exist_ok=True, parents=True)
     expect.set_options(timeout=12000)
     with sync_playwright() as pw:
         chromium = pw.chromium.launch(executable_path=options.chromium)
-        for profile in [(1280, 760), (390, 844)]:
-            for entry in WORLDS:
+        for name, profile in [('desktop', (1280, 760)), ('mobile', (390, 844))]:
+            if options.profile not in (name, 'both'):
+                continue
+            for entry in worlds:
                 walk(chromium, options, *entry, *profile)
         chromium.close()
