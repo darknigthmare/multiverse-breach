@@ -56,6 +56,11 @@ def play(browser, args, lang, width, height):
         expect(page.locator('[data-atlas-district="universe-secret-of-monkey-island"]')).to_have_count(1)
         page.locator('.mosaic-atlas-filters input').fill('zorro')
         expect(page.locator('[data-atlas-district]')).to_have_count(0)
+        page.locator('.mosaic-atlas-filters select').select_option('stories')
+        page.locator('.mosaic-atlas-filters input').fill('chicken run')
+        expect(page.locator('[data-atlas-district="universe-chicken-run"]')).to_have_count(1)
+        page.locator('.mosaic-atlas-filters input').fill('Neon Requiem')
+        expect(page.locator('[data-atlas-district]')).to_have_count(0)
         page.locator('.mosaic-atlas-filters select').select_option('new')
         page.locator('.mosaic-atlas-filters input').fill('viridienne')
         destination = f'[data-atlas-district="{world}"]'

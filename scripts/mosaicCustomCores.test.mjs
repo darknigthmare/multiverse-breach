@@ -4,7 +4,7 @@ import { CUSTOM_CITY_CORES, getCustomCityCore } from '../src/game/mosaicCustomCo
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
 import { CITY_STORIES, getCityStory } from '../src/game/mosaicCityStories.js';
 import { filterCityAtlas, getCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
-import { getMosaicSceneObstacles, isMosaicSegmentClear, isMosaicPositionBlocked, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
+import { getMosaicSceneObstacles, getMosaicZoneAnchor, isMosaicSegmentClear, isMosaicPositionBlocked, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
 import { DLC_PACK_MANIFESTS } from '../DLC/index.js';
 
@@ -21,7 +21,7 @@ const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.ok(worlds.length >= 150);
+  assert.ok(worlds.length >= 200);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);
@@ -55,6 +55,9 @@ test('each centre owns its geometry, five stops and artwork in the playable room
     assert.equal(closed.gate.id, 'pass', key);
     assert.deepEqual(closed.sites.map(s => s.label), ['A', 'B'], key);
     const locked = getMosaicLayoutObstacles(closed);
+    for (const zone of district.zones) {
+      assert.ok(!isMosaicPositionBlocked(getMosaicZoneAnchor(zone), locked), key + ' ' + zone.id);
+    }
     const open = getMosaicCityLayout(district, { cityRelays: { [district.id]: { A: true, B: true } } });
     assert.ok(isMosaicPositionBlocked(closed.gate, locked), key);
     const unlocked = getMosaicLayoutObstacles(open);
@@ -143,7 +146,14 @@ test('local lookout stories keep saved discovery keys and remain searchable in b
   }
   assert.equal(names.size, 4 * Object.keys(CITY_STORIES).length);
   assert.equal(stories.size, 2 * Object.keys(CITY_STORIES).length);
-  assert.ok(stories.size >= 100);
+  assert.ok(stories.size >= 200);
+  const index = getCityAtlasIndex(worlds, {}, 'fr');
+  const narrated = filterCityAtlas(index, { filter:'stories' });
+  assert.deepEqual(new Set(narrated.map(e => e.district.universe)), new Set(Object.keys(CITY_STORIES)));
+  for (const [lang, query] of [['fr','registRe ponte'], ['en','laying ledger']]) {
+    const matches = filterCityAtlas(getCityAtlasIndex(worlds, {}, lang), { filter:'stories', query });
+    assert.deepEqual(matches.map(e => e.district.universe), ['Chicken Run']);
+  }
   assert.equal(getCityStory('constructor'), null);
   for (const [lang,query] of [['fr','allee domestiques'],['en','household walk']]) {
     const index = getCityAtlasIndex(worlds, {}, lang);

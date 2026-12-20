@@ -131,6 +131,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="complete">{fr ? 'Relevés' : 'Mapped'}</option>
             <option value="original">{fr ? 'Mondes originaux' : 'Original worlds'}</option>
             <option value="custom">{fr ? 'Centres sur mesure' : 'Handcrafted centres'}</option>
+            <option value="stories">{fr ? 'Panoramas racontés' : 'Lookout stories'}</option>
             <option value="adapted">{fr ? 'Centres adaptés' : 'Adapted centres'}</option>
             <option value="all">{fr ? 'Tous' : 'All'}</option>
           </select>

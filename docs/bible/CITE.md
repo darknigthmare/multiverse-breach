@@ -46,13 +46,106 @@ Face au commissariat, le passage piéton de gauche mène à la pharmacie et à l
 
 ## Choisir un centre sur mesure
 
-Dans le jeu, ouvre la **boussole**, puis **Parcourir les quartiers** et choisis **Centres sur mesure**. Le filtre suit les destinations débloquées par tes recrutements. Il conserve les quartiers où tu as déjà relevé tous les panoramas. Dans l’[atlas hors ligne](cite.html), la même sélection donne accès aux 150 centres du catalogue, y compris les trois parcours décrits ci-dessus.
+Dans le jeu, ouvre la **boussole**, puis **Parcourir les quartiers** et choisis **Centres sur mesure**. Le filtre suit les destinations débloquées par tes recrutements. Il conserve les quartiers où tu as déjà relevé tous les panoramas. Dans l’[atlas hors ligne](cite.html), la même sélection donne accès aux 200 centres du catalogue, y compris les trois parcours décrits ci-dessus.
 
 Chaque ligne correspond au cœur jouable. Les voies et les emprises du pourtour ne sont pas incluses. Une emprise peut être un bâtiment, une porte ou un obstacle du terrain.
 
+### Des clairières de Knowby à West Wallaby Street
+
+Les 50 nouveaux centres réunissent **751 voies**, **740 emprises** et **671 décors indépendants**. Le terrain intègre directement les 69 autres emprises. Avec les 50 versions ouvertes des passages, la série fournit 721 PNG centraux.
+
+Dans la **boussole**, ouvre **Parcourir les quartiers**, puis **Panoramas racontés**. Ce filtre rassemble les 100 quartiers dotés d’une observation locale en français et en anglais, parmi ceux que tu as débloqués. Cherche « registre de ponte » pour retrouver la ferme des Tweedy ou « miettes » pour rejoindre la cuisine d’Oggy. Marche jusqu’au premier panorama pour lire le récit. Les deux autres panoramas ont des noms propres au lieu. Le filtre conserve tes découvertes et le total de l’atlas.
+
+Les fiches de ce lot ajoutent 44 références qui évoquent le lieu et 6 références de contexte. Les tracés, les raccourcis et les dessins du jeu sont des créations pour la Cité. Ouvre le lien de chaque quartier pour examiner ses deux états de passage et exporter ses calques.
+
+#### Chalets, fermes et campements
+
+| Univers | Voies | Emprises | Repères de visite |
+|---|---:|---:|---|
+| [Evil Dead](cite.html#universe-evil-dead) | 18 | 15 | Entre le chalet des Knowby et la trappe, suis le sentier de la clairière jusqu’aux arbres tordus. |
+| [Evil Dead (2013)](cite.html#universe-evil-dead-2013) | 18 | 15 | Retrouve les deux rives du ruisseau devant le chalet familial. Les planches servent de repères au milieu des flaques. |
+| [Friday the 13th](cite.html#universe-friday-the-13th) | 17 | 14 | À Crystal Lake, compare les deux accès au lac et suis les reflets des cabanes jusqu’au ponton. |
+| [Halloween](cite.html#universe-halloween) | 17 | 16 | À Haddonfield, passe d’une rue à l’autre par les allées des maisons. Suis les feuilles et les citrouilles. |
+| [Night of the Living Dead](cite.html#universe-night-of-the-living-dead) | 17 | 15 | Suis les sillons gris de la ferme jusqu’aux fenêtres barricadées. Repère les sorties entre les champs. |
+| [Dead by Daylight](cite.html#universe-dead-by-daylight) | 18 | 16 | Au domaine MacMillan, cherche l’aiguillage dans la brume. Les rails rouillés mènent aux bâtiments de la mine. |
+| [The Texas Chain Saw Massacre](cite.html#universe-the-texas-chain-saw-massacre) | 18 | 16 | Longe la route écrasée de soleil, puis quitte le goudron au niveau du moulin pour retrouver la ferme texane. |
+
+#### Cités anciennes et sanctuaires
+
+| Univers | Voies | Emprises | Repères de visite |
+|---|---:|---:|---|
+| [Cthulhu](cite.html#universe-cthulhu) | 13 | 13 | À R’lyeh, suis l’arête de pierre qui surplombe la mer. Compare les angles des escaliers et les reflets. |
+| [Necronomicon](cite.html#universe-necronomicon) | 13 | 13 | Depuis le tapis grenat de Miskatonic, cherche les pupitres au pied des vitraux. Passe entre les rayonnages. |
+| [The Mummy](cite.html#universe-the-mummy) | 12 | 13 | À Hamunaptra, longe le bord des tranchées pour retrouver le chemin des terrasses de pierre. |
+| [Altered Beast](cite.html#universe-altered-beast) | 13 | 12 | Monte la bande pourpre de la nécropole grecque en prenant les colonnades comme repères. |
+| [MediEvil](cite.html#universe-medievil) | 13 | 13 | Dans le cimetière de Gallowmere, suis la bifurcation des pavés de guingois entre les tombes. |
+| [Legacy of Kain](cite.html#universe-legacy-of-kain) | 13 | 13 | Compte les neuf piliers de Nosgoth et cherche la traversée de la fracture lumineuse. |
+| [Dante's Inferno](cite.html#universe-dante-s-inferno) | 13 | 13 | Aux portes de l’Enfer, remonte les neuf degrés de basalte jusqu’au seuil le plus étroit. |
+
+#### Usines et villes du futur
+
+| Univers | Voies | Emprises | Repères de visite |
+|---|---:|---:|---|
+| [Atomic Heart](cite.html#universe-atomic-heart) | 16 | 15 | Au complexe 3826, remonte les rayons du parvis jusqu’à la fusée de l’exposition. |
+| [Deus Ex](cite.html#universe-deus-ex) | 15 | 15 | Sur le parvis de Sarif, les reflets ambrés des laboratoires révèlent l’angle des façades de Détroit. |
+| [RoboCop](cite.html#universe-robocop) | 16 | 15 | À la fonderie du vieux Détroit, relève le croisement des rails à la lumière du métal en fusion. |
+| [Oddworld](cite.html#universe-oddworld) | 15 | 15 | Dans les enclos de RuptureFarms, passe des cages au broyeur en prenant la sirène comme repère. |
+| [NieR](cite.html#universe-nier) | 15 | 15 | Au camp de la Résistance, suis les dalles soulevées par les racines entre les abris de fortune. |
+| [The Surge](cite.html#universe-the-surge) | 15 | 15 | Dans le secteur abandonné de CREO, remonte les chevrons orange jusqu’aux bras articulés. |
+| [Remember Me](cite.html#universe-remember-me) | 15 | 15 | Sur les toits de Néo-Paris, cherche les marches de métal entre les mansardes éclairées au néon. |
+
+#### Laboratoires et lieux sinistrés
+
+| Univers | Voies | Emprises | Repères de visite |
+|---|---:|---:|---|
+| [House of the Dead](cite.html#universe-house-of-the-dead) | 15 | 15 | Remonte le tapis du manoir Curien. Le fiacre et les pétales signalent le départ de l’allée. |
+| [House of the Dead 2](cite.html#universe-house-of-the-dead-2) | 16 | 16 | Prends le campanile comme repère et retrouve la gondole en longeant les quais de la ville de Goldman. |
+| [House of the Dead 3](cite.html#universe-house-of-the-dead-3) | 17 | 15 | Compare les trois directions du centre de recherche EFI. Le verre brisé indique la serre éventrée. |
+| [Dead Rising](cite.html#universe-dead-rising) | 16 | 15 | Dans le centre commercial de Willamette, suis les losanges du carrelage en direction de l’escalator. |
+| [Dino Crisis](cite.html#universe-dino-crisis) | 15 | 15 | Suis les empreintes à trois doigts qui coupent la piste de service du complexe d’Ibis Island. |
+| [Parasite Eve](cite.html#universe-parasite-eve) | 14 | 16 | Au Carnegie Hall, choisis une branche de l’allée de velours pour rejoindre la scène du piano. |
+| [Stranger Things](cite.html#universe-stranger-things) | 16 | 15 | Remonte la faille rouge du parking de Hawkins en direction du laboratoire. |
+
+#### Des rues de Londres aux toits de Manhattan
+
+| Univers | Voies | Emprises | Repères de visite |
+|---|---:|---:|---|
+| [28 Days Later](cite.html#universe-28-days-later) | 15 | 15 | À Westminster, suis le décalage de la chaussée du pont jusqu’au bus à l’arrêt. |
+| [Breaking Bad](cite.html#universe-breaking-bad) | 15 | 15 | Sous la blanchisserie, compare les caillebotis des deux chaînes de lavage et la desserte des cuves. |
+| [Ghostbusters](cite.html#universe-ghostbusters) | 15 | 15 | Sur le toit du 55 Central Park West, suis les degrés violets au-dessus de Manhattan. |
+| [Extreme Ghostbusters](cite.html#universe-extreme-ghostbusters) | 16 | 15 | Devant les portes de garage de la caserne 23, repère les accès à la cour de manœuvre. |
+| [John Wick](cite.html#universe-john-wick) | 16 | 15 | Aux bains du Red Circle, longe les bassins rectangulaires en suivant les coudes des passerelles. |
+| [La Casa de Papel](cite.html#universe-la-casa-de-papel) | 14 | 14 | Dans la Fabrique de Madrid, les convoyeurs se croisent près des presses. Repère le chemin des billets. |
+| [HITMAN — World of Assassination](cite.html#universe-hitman-world-of-assassination) | 15 | 15 | Dans la cour du palais parisien, parcours les deux branches du podium en T entre les projecteurs. |
+
+#### Couloirs, épreuves et pistes
+
+| Univers | Voies | Emprises | Repères de visite |
+|---|---:|---:|---|
+| [Exit 8](cite.html#universe-exit-8) | 14 | 15 | Sous les néons de la sortie 8, remonte les deux boucles du marquage jaune. Compare les affiches. |
+| [The Backrooms — Kane Pixels](cite.html#universe-the-backrooms-kane-pixels) | 14 | 16 | Suis les marques des anciennes cloisons dans la moquette. Les angles du couloir brisent les lignes de vue. |
+| [SUPERHOT](cite.html#universe-superhot) | 13 | 14 | Dans l’atrium blanc, relie les passerelles en observant l’orientation des éclats rouges. |
+| [Zero Escape: The Nonary Games](cite.html#universe-zero-escape-the-nonary-games) | 13 | 14 | Sur le pont du Gigantic, remonte le teck jusqu’à la proue et repère les portes numérotées. |
+| [Squid Game](cite.html#universe-squid-game) | 13 | 14 | Traverse le sable entre les deux lignes de craie. Observe la cour depuis le bout du terrain. |
+| [Digital Circus](cite.html#universe-digital-circus) | 14 | 15 | Sous le chapiteau, suis les damiers colorés vers la grande roue et compare les pistes. |
+| [Buckshot Roulette](cite.html#universe-buckshot-roulette) | 14 | 15 | Dans le sous-sol du club, suis les deux câbles du haut-parleur et du vumètre vers la table. |
+
+#### Banlieues, ateliers et demeures
+
+| Univers | Voies | Emprises | Repères de visite |
+|---|---:|---:|---|
+| [Family Guy](cite.html#universe-family-guy) | 14 | 17 | À Quahog, traverse par les bandes blanches. L’allée fleurie rejoint le perron à double pignon. |
+| [American Dad](cite.html#universe-american-dad) | 16 | 15 | Dans le sous-sol des Smith, suis les câbles bleus depuis l’escalier de bois jusqu’au grand radar. |
+| [Disenchantment](cite.html#universe-disenchantment) | 16 | 16 | Depuis la couronne pavée de Dreamland, cherche le balcon royal entre la flèche penchée et le beffroi. |
+| [Rick & Morty](cite.html#universe-rick-morty) | 16 | 15 | Fais le tour de la fosse entre les bandes jaunes. À gauche de l’établi, la spirale verte domine le garage. |
+| [Solar Opposites](cite.html#universe-solar-opposites) | 15 | 16 | Remonte les sillons de la pelouse vers la soucoupe plantée dans le toit du pavillon bleu. |
+| [Oggy et les Cafards](cite.html#universe-oggy-et-les-cafards) | 15 | 15 | Dans la cuisine, suis les miettes du frigo à la pièce montée. La confiture indique le chemin du retour. |
+| [Chicken Run](cite.html#universe-chicken-run) | 15 | 15 | À la ferme des Tweedy, suis les empreintes du convoyeur jusqu’au manomètre du four. Retrouve les quatre poulaillers. |
+| [Wallace & Gromit](cite.html#universe-wallace-gromit) | 14 | 15 | Du 62 West Wallaby Street, gagne le grille-pain mécanique en suivant les tartines beurrées. |
+
 ### Des allées de Moulinsart aux faubourgs de Jacinto
 
-Ces 50 nouveaux centres réunissent **753 voies**, **742 emprises** et **643 décors indépendants**. Les 99 autres emprises sont peintes dans le sol. Avec les 50 versions ouvertes des passages, la série fournit 693 PNG centraux.
+Ces 50 centres réunissent **753 voies**, **742 emprises** et **643 décors indépendants**. Les 99 autres emprises sont peintes dans le sol. Avec les 50 versions ouvertes des passages, la série fournit 693 PNG centraux.
 
 Dans la **boussole**, ouvre **Parcourir les quartiers**, puis **Centres adaptés**. Cherche « allée des domestiques » à Moulinsart ou « Échos du réseau » à New Port City. Chaque quartier de cette série possède deux noms de panorama locaux et une observation à découvrir sur le premier panorama. Les trois identifiants de visite et les découvertes de ta sauvegarde restent les mêmes. L’atelier de la bible donne les trois positions et l’observation dans la fiche d’ensemble.
 
@@ -143,9 +236,9 @@ Dans la **boussole**, ouvre **Parcourir les quartiers**, puis **Centres adaptés
 
 ### Des quais de Port Royal au village gaulois
 
-Ouvre **Galerie des 150 centres** dans l’atlas pour comparer les arrivées par groupes de six. Choisis une image pour passer au plan complet et à ses fiches de décor. Le champ de recherche accepte les mots dans le désordre, sans accents. Dans la boussole du jeu, le filtre **Centres adaptés** permet de parcourir les univers adaptés déjà accessibles. Essaie « Destiny Stargate » ou « île Mêlée ».
+Ouvre **Galerie des 200 centres** dans l’atlas pour comparer les arrivées par groupes de six. Choisis une image pour passer au plan complet et à ses fiches de décor. Le champ de recherche accepte les mots dans le désordre, sans accents. Dans la boussole du jeu, le filtre **Centres adaptés** permet de parcourir les univers adaptés déjà accessibles. Essaie « Destiny Stargate » ou « île Mêlée ».
 
-Les 38 centres de cette série ajoutent **593 voies**, **574 emprises** et **494 décors indépendants**. Les 80 emprises restantes appartiennent au sol. Avec les 38 variantes de portes ouvertes, la série fournit 532 PNG centraux. Les 40 extensions disposant d’une fiche locale `data/mosaicUniversePlaces.js` ont désormais toutes un centre sur mesure. Elles font partie du total de 150.
+Les 38 centres de cette série ajoutent **593 voies**, **574 emprises** et **494 décors indépendants**. Les 80 emprises restantes appartiennent au sol. Avec les 38 variantes de portes ouvertes, la série fournit 532 PNG centraux. Les 40 extensions disposant d’une fiche locale `data/mosaicUniversePlaces.js` ont désormais toutes un centre sur mesure. Elles font partie du total de 200.
 
 | Univers | Voies | Emprises | Repères de visite |
 |---|---:|---:|---|
@@ -287,13 +380,13 @@ Ces 18 centres ajoutent **262 voies** et **279 emprises**. Parmi celles-ci, **23
 
 Ces 16 centres comptent **235 voies**, **249 emprises** et **111 fiches de décors centraux**. Les façades, le sol et les itinéraires d’Ame, des deux époques de Boruto, de Namek, de Mos Espa, de South Vale, de Matrix, du Nexus et de Nadir-9 ont été retravaillés.
 
-Les 150 centres réunissent **2 272 voies** et **2 306 emprises** dans leurs plans dédiés. La simulation vérifie 3 000 trajets et 300 traversées chronométrées dans les deux sens. Les captures montrent l’arrivée dans le jeu. Les essais au clavier et au tactile simulé à Moulinsart, dans le gouffre de Reflets d’Acide, à Port Royal, sur l’île de Mêlée, à Rapture et au Marché de Cuivre couvrent aussi le plan illustré, le zoom, les deux relais, l’ouverture du passage et le retour à la Galerie.
+Les 200 centres réunissent **3 023 voies** et **3 046 emprises** dans leurs plans dédiés. La simulation vérifie 4 000 trajets et 400 traversées chronométrées dans les deux sens. Les captures montrent l’arrivée dans le jeu. Les essais au clavier et au tactile simulé à Moulinsart, dans le gouffre de Reflets d’Acide, à Port Royal, sur l’île de Mêlée, à Rapture et au Marché de Cuivre couvrent aussi le plan illustré, le zoom, les deux relais, l’ouverture du passage et le retour à la Galerie.
 
 ![Les passerelles et les trois chutes de la Vallée perdue](captures/cite-vallee.jpg)
 
 ## Du territoire au tracé
 
-Les 375 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
+Les 325 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
 
 ![Les 24 bâtiments repères des mondes originaux](captures/cite-reperes.png)
 
@@ -305,11 +398,11 @@ Dans l’[atlas interactif](cite.html), choisis un lieu, puis **Atelier des spri
 
 Choisis ensuite un bâtiment dans la liste. **Situer sur le plan** agrandit la carte et encadre le bâtiment. Le damier permet de contrôler ses contours. **PNG transparent** extrait le rendu de référence. **Prompt .txt** conserve les sources, les matières, les dimensions, le pivot et la base de collision. Pour la porte des relais, bascule le raccourci dans le plan afin de comparer ses deux états. Les deux états partagent la même taille et le même pivot, y compris pour les barrières suspendues. Le pivot est exprimé depuis le coin supérieur gauche du PNG. Place-le au centre du bord inférieur de la collision, décalé de 24 unités vers le bas pour retrouver l’appui des pieds.
 
-La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 4 178 PNG transparents, dont 525 paires de passages. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
+La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 4 749 PNG transparents, dont 525 paires de passages. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
 
 ## Provenance et limites
 
-Le catalogue compte 24 mondes originaux avec leurs propres dossiers et 501 univers adaptés. Les 619 citations en ligne correspondent à 613 adresses distinctes. Sur les 501 adaptations, **457 ont une source externe consultée** (91,22 %). Pour **136** d’entre elles (27,15 % des adaptations), au moins une fiche concerne le lieu ou le décor du clip. Les **321** autres disposent de références de contexte. Les **44** restantes (8,78 %) gardent la fiche du jeu avec une mention de la recherche encore à faire.
+Le catalogue compte 24 mondes originaux avec leurs propres dossiers et 501 univers adaptés. Les 669 citations en ligne correspondent à 663 adresses distinctes. Sur les 501 adaptations, **460 ont une source externe consultée** (91,82 %). Pour **178** d’entre elles (35,53 % des adaptations), au moins une fiche concerne le lieu ou le décor du clip. Les **282** autres disposent de références de contexte. Les **41** restantes (8,18 %) gardent la fiche du jeu avec une mention de la recherche encore à faire.
 
 Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou une ambiance. La mention « lieu » ne garantit ni le visionnage de la séquence, ni l’exactitude des distances. Les prompts distinguent le contexte documentaire de la composition proposée. Pour corriger ou compléter les références, éditer [le registre](../../scripts/bibleCite/references.json), puis reconstruire l’atlas.
 
@@ -325,11 +418,11 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Traversées aller et retour validées puis relues en sauvegarde | 1 050 / 1 050 | 100 % |
 | Promenades avec validation des trois étapes et rechargement | 1 575 / 1 575 | 100 % |
 | Quartiers avec prompt d’ensemble, export de sol et atelier de décors | 525 / 525 | 100 % |
-| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 150 / 525 | 28,57 % |
+| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 200 / 525 | 38,10 % |
 | Extensions avec fiche de lieu locale et centre sur mesure | 40 / 40 | 100 % |
 | Mondes originaux avec centre sur mesure | 24 / 24 | 100 % |
 | Notes de promenade bilingues des mondes originaux | 72 / 72 | 100 % |
-| Univers adaptés avec centre sur mesure | 126 / 501 | 25,15 % |
+| Univers adaptés avec centre sur mesure | 176 / 501 | 35,13 % |
 | Univers avec missions de personnages, 100 missions au total | 61 / 525 | 11,62 % |
 
 Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 464 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.

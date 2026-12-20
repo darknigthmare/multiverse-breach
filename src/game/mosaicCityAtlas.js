@@ -156,6 +156,7 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'new' && count) return false;
     if (filter === 'original' && !originalWalk(district.universe)) return false;
     if (filter === 'custom' && !getCustomCityCore(district)) return false;
+    if (filter === 'stories' && !getCityStory(district.universe)) return false;
     if (filter === 'adapted' && (originalWalk(district.universe) || !getCustomCityCore(district))) return false;
     if (!words.length) return true;
     const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark,

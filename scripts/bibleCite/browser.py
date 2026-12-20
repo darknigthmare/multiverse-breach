@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         expect(p.locator('#gallery')).to_be_hidden()
         p.locator('#custom').click()
         custom_count = int(p.locator('#custom').inner_text().split()[-1])
-        assert custom_count>=150
+        assert custom_count>=200
         expect(p.locator('#places a')).to_have_count(custom_count)
         p.locator('#original').click()
         expect(p.locator('#places a')).to_have_count(24)
