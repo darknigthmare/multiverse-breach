@@ -1,0 +1,198 @@
+import { isMosaicSegmentClear, isMosaicPositionBlocked, getMosaicNavigationObstacles } from './mosaicCityRuntime.js';
+import { localErrands } from './mosaicLocalErrands.js';
+
+const format = (fr, en) => ({fr, en});
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const spot = (x, y, fr, en, extra) => ({x, y, ...format(fr, en), ...extra});
+const arches = [
+  ['sun', 'Soleil', 'Sun', '#ffaf31'], ['moon', 'Lune', 'Moon', '#9ea9ff'],
+  ['star', 'Étoile', 'Star', '#ffe677'], ['storm', 'Orage', 'Storm', '#e576fa'],
+  ['river', 'Rivière', 'River', '#41c8f4'], ['ember', 'Braise', 'Ember', '#ff545a'],
+  ['thorn', 'Épine', 'Thorn', '#78e662']
+];
+
+// The atlas must not build 525 layouts or expose locked districts to count trials.
+const specials = {
+  Gunnm:['motorball',16,'Motorball · Tour des stands','Motorball · Pit lap'],
+  GTFO:['scan',4,'Cycle de décontamination','Decontamination cycle'],
+  Hexen:['arches',7,'Les sept sceaux de Cronos','Seven seals of Cronos']
+};
+function trialInfo(world) {
+  if (Object.hasOwn(specials,world)) {
+    const [id,size,fr,en] = specials[world];
+    return {id,size,title:format(fr,en)};
+  }
+  if (!Object.hasOwn(localErrands,world)) return null;
+  const [fr,en,...actions] = localErrands[world];
+  return {id:'errand',size:actions.length,title:format(fr,en)};
+}
+
+export function trialSummary(district, progress, lang) {
+  const info = trialInfo(district.universe);
+  if (!info) return null;
+  const record = trialRecord(progress,district.id,info);
+  return {label:trialText(info.title,lang), size:info.size, count:record.complete ? info.size : record.next};
+}
+
+// These are the vertices of the painted banking. The last stretch leaves
+// the oval for the service lane, then joins the straight at the starting line.
+function motorball(layout, info) {
+  const track = layout.paths.find(p => p.id === 'velodrome').points;
+  const lane = layout.paths.find(p => p.id === 'pit-lane').points;
+  const gate = (index, fr, en, extra) => spot(...track[index], fr, en, extra);
+  return {
+    ...info,
+    hint: format('Passe les balises dans l’ordre. Le chrono part au premier mouvement après la grille. Reste sur la piste pour accélérer. Immobilise-toi une seconde au stand, puis franchis la ligne.',
+      'Pass the markers in order. Move off the grid to start the clock. Stay on the track for speed. Stop for one second in the pit box, then cross the line.'),
+    points: [
+      gate(0,'Grille','Grid'), gate(1,'Virage relevé','Banked turn'), gate(2,'Dévers','Banking'),
+      gate(3,'Secteur 1','Sector 1',{split:true}), gate(4,'Chicane','Chicane'), gate(5,'Ligne haute','High line'),
+      gate(6,'Crête','Crest'), gate(7,'Secteur 2','Sector 2',{split:true}), gate(8,'Descente','Descent'),
+      gate(9,'Long virage','Long bend'), gate(10,'Sortie du virage','Turn exit'),
+      spot(...lane[4],'Arrêt au stand','Pit stop',{hold:1000, color:'#ffb159'}),
+      spot(...lane[3],'Relance','Pit exit'), spot(...lane[2],'Ligne droite','Straight'),
+      spot(...lane[1],'Dernier virage','Last turn'), gate(0,'Arrivée','Finish',{split:true})
+    ]
+  };
+}
+
+export function districtTrial(district, layout, stops) {
+  const world = district.universe;
+  const info = trialInfo(world);
+  if (!info) return null;
+  if (world === 'Gunnm') return motorball(layout, info);
+  if (world === 'GTFO') return {
+    ...info,
+    hint: format('Entre dans chaque cercle et reste immobile jusqu’au verrouillage. Si tu bouges, seule la charge en cours retombe. Termine devant l’iris du sas.',
+      'Stand still inside each ring until it locks. Moving only resets the current charge. Finish at the airlock iris.'),
+    points: [
+      spot(824,680,'Calibrage','Calibration',{hold:1100}), spot(573,705,'Pression','Pressure',{hold:1400}),
+      spot(1077,690,'Filtrage','Filtration',{hold:1600}), spot(819,546,'Verrou du sas','Airlock seal',{hold:1900})
+    ]
+  };
+  if (world === 'Hexen') {
+    const points = arches.map(([id,fr,en,color]) => {
+      const stop = stops.find(s => s.prop.id === id);
+      return stop && {...stop.point, id, fr, en, color, interact:true};
+    });
+    if (points.some(point => !point)) return null;
+    return {
+      ...info, points,
+      hint: format('Suis les rayons de la rosace. Devant chaque arche, utilise E ou Interagir pour accorder sa pierre. Les numéros reprennent l’ordre des vitraux.',
+        'Follow the rose window. Press E or Interact at each arch to tune its stone. Numbers match the order of the stained glass.')
+    };
+  }
+  const actions = localErrands[world].slice(2);
+  const points = actions.map(([id, name, english]) => {
+    const stop = stops.find(s => s.prop.id === id);
+    return stop && { ...stop.point, id, ...format(name, english), interact:true };
+  });
+  return points.every(Boolean) ? {
+    ...info, points,
+    hint:format('Rejoins chaque repère, puis utilise E ou Interagir sur place. Les étapes validées sont conservées.',
+      'Reach each marker and use E or Interact there. Completed steps are saved.')
+  } : null;
+}
+
+export const trialText = (text, lang) => text[lang === 'fr' ? 'fr' : 'en'];
+export const trialTime = ms => (ms / 1000).toFixed(2) + ' s';
+export const trialRadius = point => point.hold ? 33 : point.interact ? 54 : 38;
+export const trialPoint = run => run.trial.points[run.next];
+
+export function trialRecord(progress, districtId, trial) {
+  const value = progress?.districtTrials?.[districtId];
+  if (value?.id !== trial.id) return {next:0};
+  if (trial.id === 'motorball') {
+    const splits = value.splits;
+    return Array.isArray(splits) && splits.length === 3 &&
+      splits.every((ms, i) => Number.isSafeInteger(ms) && ms > (splits[i-1] || 0))
+      ? {next:0, complete:true, splits, bestMs:splits[2]} : {next:0};
+  }
+  if (value.complete === true) return {next:0, complete:true};
+  return {next:Number.isInteger(value.next) && value.next > 0 && value.next < trial.size ? value.next : 0};
+}
+
+export function startDistrictTrial(trial, districtId, progress) {
+  return {trial, districtId, next:trialRecord(progress, districtId, trial).next,
+    held:0, ms:0, splits:[], started:false};
+}
+
+// A short cut across the infield is walkable but loses the speed boost.
+export function districtTrialStride(run, player) {
+  if (run.trial.id !== 'motorball' || !run.next) return 2.35;
+  const a = run.trial.points[run.next-1], b = trialPoint(run);
+  const x = b.x-a.x, y = b.y-a.y;
+  const t = Math.max(0, Math.min(1, ((player.x-a.x)*x + (player.y-a.y)*y) / (x*x+y*y)));
+  return Math.hypot(player.x-a.x-t*x, player.y-a.y-t*y) < 52 ? 4.65 : 2.35;
+}
+
+export function trialInReach(run, player, obstacles) {
+  const p = trialPoint(run);
+  return distance(p,player) <= trialRadius(p) && isMosaicSegmentClear(player,p,obstacles);
+}
+
+function validate(run, progress) {
+  const {trial, districtId} = run;
+  const motor = trial.id === 'motorball';
+  const next = run.next + 1;
+  const splits = trialPoint(run).split ? [...run.splits, Math.round(run.ms)] : run.splits;
+  const complete = next === trial.points.length;
+  const result = { run:complete ? null : {...run, next, held:0, splits}, event:complete ? 'finish' : 'step' };
+  const old = trialRecord(progress,districtId,trial);
+  if (motor && !complete) return result;
+  if (motor) {
+    result.ms = Math.round(run.ms);
+    result.record = !old.bestMs || old.bestMs > result.ms;
+    if (!result.record) return result;
+  } else if (old.complete) return result;
+  const entry = motor ? {id:trial.id, splits} : {id:trial.id, next, complete};
+  result.progress = {...progress, districtTrials:{...progress.districtTrials, [districtId]:entry}};
+  return result;
+}
+
+export function interactDistrictTrial(run, progress, districtId, player, obstacles) {
+  if (!run || run.districtId !== districtId || !trialPoint(run).interact || !trialInReach(run,player,obstacles)) return null;
+  return validate(run,progress);
+}
+
+// Called by the simulation clock only. The map, help, tab suspension and
+// session pause freeze both the lap time and the stationary hold.
+export function stepDistrictTrial(run, progress, {districtId, from, to, elapsedMs, obstacles}) {
+  if (!run || run.districtId !== districtId || !(elapsedMs > 0 && elapsedMs <= 50)) return null;
+  const point = trialPoint(run);
+  if (point.interact) return null;
+  const delta = distance(from,to);
+  if (!(delta <= districtTrialStride(run,from) * elapsedMs * .06 + .001) || !isMosaicSegmentClear(from,to,obstacles)) return null;
+  const moving = delta > .001;
+  if (run.trial.id === 'motorball' && run.next && (moving || run.started)) {
+    run = {...run, started:true, ms:run.ms + elapsedMs};
+  }
+  const inRange = trialInReach(run, to, obstacles);
+  if (point.hold) {
+    const held = inRange && !moving ? run.held + elapsedMs : 0;
+    if (held < point.hold) return {run:held === run.held ? run : {...run,held}};
+  } else if (!inRange || (run.next && !moving)) return {run};
+  return validate(run,progress);
+}
+
+export function trialReading(run, player, obstacles, lang) {
+  const point = trialPoint(run);
+  const nearby = trialInReach(run,player,obstacles);
+  let title = trialText(point,lang);
+  if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
+  if (nearby && point.interact) title = 'E · ' + title;
+  if (run.started) title += ' · ' + (run.ms / 1000).toFixed(1) + ' s';
+  return {...point, title, next:run.next, size:run.trial.points.length};
+}
+
+// An unlocked arch can reach any other arch in the same courtyard. No step
+// of a walk, time trial or panorama is simulated by taking this passage.
+export function openArch(trial, state, districtId, progress, targetId) {
+  if (trial?.id !== 'arches' || state.relayRun || state.flowRun || state.trialRun ||
+    !trialRecord(progress,districtId,trial).complete) return null;
+  const source = trial.points.find(p => distance(p,state.player) <= trialRadius(p) &&
+    isMosaicSegmentClear(state.player,p,state.obstacles));
+  const destination = trial.points.find(p => p.id === targetId);
+  return source && destination && source !== destination && !isMosaicPositionBlocked(destination,getMosaicNavigationObstacles({...state, pendingInteraction:null}))
+    ? destination : null;
+}

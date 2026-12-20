@@ -1,3 +1,5 @@
+import { CITY_SATELLITES } from './mosaicPlaceProfiles.js';
+
 // District authors choose the evidence, its order and two different journeys.
 // The live character-mission engine owns interaction, movement and delivery receipts.
 export function createMosaicInquiryTools({ text: t, person, exhibit, marker, decision, choice, report }) {
@@ -7,7 +9,7 @@ export function createMosaicInquiryTools({ text: t, person, exhibit, marker, dec
   const work = (step, kind, propName, finding) => ({ ...step, finding, actionLabel: step.text,
     operation: { kind, propName, label: step.text, completedText: finding } });
   const contract = ({ key, heroId, itemId, title, premise, request, dialogue, clue, site, question, paths, refused,
-    universe, name, place, item, source, sourceRefs, contentFile, lead, recall }) => {
+    universe, name, place = CITY_SATELLITES[universe], item, source, sourceRefs, contentFile, lead, recall }) => {
     const cargo = action => site.appearance
       ? { cargo: { action, id: key, label: site.post.label, appearance: site.appearance } } : {};
     const branch = build => {

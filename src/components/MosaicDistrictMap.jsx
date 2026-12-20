@@ -1,3 +1,5 @@
+import MosaicDistrictTrial, { TrialMapPins } from './MosaicDistrictTrial.jsx';
+import { districtTrial } from '../game/mosaicDistrictTrials.js';
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { localHatches, localMapDestinations, localMapInk, localMapRoute, scenicStops } from '../game/mosaicLocalMap.js';
 import { drawMosaicDistrictPlan } from '../game/mosaicCityTerrain.js';
@@ -59,7 +61,7 @@ export default function MosaicDistrictMap(props) {
   return props.layout.gate ? <DistrictPlan key={props.district.id} {...props} /> : null;
 }
 
-function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto }) {
+function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto, trialRun, onTrial }) {
   const fr = lang === 'fr';
   const { gate, sites, landmarks, paths, promenades = [] } = layout;
   const ink = localMapInk(district);
@@ -78,6 +80,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
   const stops = ink && localMapDestinations(district, layout, atlas, services, lang, flowRun);
   const scenery = useMemo(() => ink ? scenicStops(district, layout, obstacles, lang) : [],
     [ink, district, layout, obstacles, lang]);
+  const trial = ink && onTrial && districtTrial(district,layout,scenery);
   const destination = stops?.find(item => item.key === picked) ?? scenery.find(item => item.key === picked);
   const focus = destination?.prop;
   const point = destination?.point;
@@ -91,7 +94,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
     frame.scrollLeft = centerX * frame.scrollWidth / district.worldW - frame.clientWidth / 2;
     frame.scrollTop = centerY * frame.scrollHeight / district.worldH - frame.clientHeight / 2;
   }, [zoom, centerX, centerY, district.worldW, district.worldH]);
-  const pointers = [...(targetRing ? [targetRing] : []), ...sites, ...district.portals, ...services, gate, ...atlas.views, ...promenades,
+  const pointers = [...(trialRun ? trialRun.trial.points : []), ...(targetRing ? [targetRing] : []), ...sites, ...district.portals, ...services, gate, ...atlas.views, ...promenades,
     ...(ink && flow ? flow.points : [])];
   const crossing = useMemo(() => {
     if (!flow) return [];
@@ -152,7 +155,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
           <polyline points={preview.path} stroke="#071722" strokeWidth="30" />
           <polyline points={preview.path} stroke="#a2ffdb" strokeWidth="14" />
         </g>}
-        {flow && <g>
+        {flow && !trialRun && <g>
           {crossing.map((leg, i) => <polyline key={i} points={leg}
             fill="none" stroke="#d1a7ff" strokeDasharray="16 10" strokeWidth="7" />)}
           {flow.points.map((p, i) => {
@@ -183,6 +186,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
           <rect x="-36" y="-36" width="72" height="72" transform="rotate(45)" fill={view.seen ? '#8effdb' : '#162638'} stroke="#ffdb86" strokeWidth="6" />
           <text textAnchor="middle" y="19" fill={view.seen ? '#102332' : '#ffdb86'} fontSize="52" fontWeight="bold">{view.number}</text>
         </g>)}
+        {trialRun && <TrialMapPins run={trialRun} />}
         {focus && <rect data-map-scenery={focus.id} x={focus.x - focus.w / 2} y={focus.y - focus.h / 2}
           width={focus.w} height={focus.h} rx="10" stroke="#ffe597" strokeWidth="10" fill="#ffdd7022" />}
         {preview && <circle cx={point.x} cy={point.y} r="76" stroke="#a2ffdb" fill="none" strokeWidth="11" strokeDasharray="60 19" />}
@@ -195,6 +199,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         <span>■ {fr ? 'Borne' : 'Terminal'}</span><span className={gate.opened ? 'open' : undefined}>▬ {fr ? 'Porte' : 'Gate'}</span>
       </div>
     </div>
+    {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}
+      run={trialRun} lang={lang} blocked={!!run || !!flowRun} onSelect={onTrial} onWalk={onWalk} />}
     <div className="mosaic-plan-instructions">
       {ink && <div className="mosaic-local-routes">
         <label>
@@ -244,7 +250,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
       </div>
       <p>{fr ? 'Touche un lieu pour marcher. Sur place, utilise E ou Interagir.' : 'Tap a place to walk. Use E or Interact once there.'}</p>
     </div>
-    {flow && <section className="mosaic-flow-panel">
+    {flow && !trialRun && <section className="mosaic-flow-panel">
       <header><strong>{fr ? 'Traversée' : 'Crossing'} · {fr ? flow.fr : flow.en}</strong>
         <span>{flowRun ? flowRun.next + '/5' : (fr ? '5 anneaux' : '5 rings')}</span>
       </header>

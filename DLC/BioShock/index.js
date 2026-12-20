@@ -4,4 +4,5 @@ export * as canonRosterWavePartG from './data/canonRosterWavePartG.js';
 export * as expandedUniverses from './data/expandedUniverses.js';
 export * as heroes from './data/heroes.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';

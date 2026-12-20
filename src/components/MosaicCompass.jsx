@@ -9,7 +9,7 @@ import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import './MosaicCompass.css';
 
 const labels = {
-  flow: ['Anneaux', 'Rings'], vista: ['Panorama', 'Lookout'], route: ['Trajet', 'Walking'], race: ['Chrono', 'Trial'],
+  trial: ['Épreuve', 'Challenge'], flow: ['Anneaux', 'Rings'], vista: ['Panorama', 'Lookout'], route: ['Trajet', 'Walking'], race: ['Chrono', 'Trial'],
   atlas: ['Atlas', 'Atlas'], crossing: ['Portail', 'Portal'],
   relay: ['Relais', 'Relay'], lantern: ['Lanterne', 'Lantern'], mission: ['Mission', 'Mission'],
   letter: ['Courrier', 'Mail'], found: ['Découverte', 'Discovered'], cleared: ['Quartier relevé', 'District mapped']
@@ -27,10 +27,11 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
       const sector = notice || !bearing || bearing.nearby ? -1 : bearing.sector;
       const kind = notice ? 'found' : bearing?.relayId ? 'relay'
         : bearing?.vistaId ? (bearing.crossing ? 'crossing' : 'atlas') : bearing?.kind || 'cleared';
-      const next = kind === 'flow' ? bearing.goal.next : null;
+      const next = kind === 'flow' || kind === 'trial' ? bearing.goal.next : null;
+      const size = kind === 'trial' ? bearing.goal.size : null;
       const last = previous.current;
-      if (last && last.title === title && last.sector === sector && last.kind === kind && last.next === next) return;
-      previous.current = { title, sector, kind, next };
+      if (last && last.title === title && last.sector === sector && last.kind === kind && last.next === next && last.size === size) return;
+      previous.current = { title, sector, kind, next, size };
       setReading(previous.current);
     }
   }), []);
@@ -42,7 +43,8 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
   const title = reading?.title || (fr ? 'Ouvrir le plan' : 'Open map');
   const plan = fr ? 'Plan du quartier' : 'District map';
   const relay = reading?.kind === 'relay' || reading?.kind === 'race';
-  const score = reading?.kind === 'flow' ? reading.next + '/5' : relay ? atlas.relay.count + '/2' : atlas.count + '/' + atlas.views.length;
+  const score = reading?.kind === 'trial' ? reading.next + '/' + reading.size
+    : reading?.kind === 'flow' ? reading.next + '/5' : relay ? atlas.relay.count + '/2' : atlas.count + '/' + atlas.views.length;
   return <button type="button" className="mosaic-compass" data-guidance={reading?.kind} onClick={onOpen}
     aria-haspopup="dialog" aria-label={[plan, label, title, directions[sector], score].filter(Boolean).join(' · ')}
     title={title + ' · ' + plan + ' (M)'}>
@@ -61,7 +63,10 @@ export default forwardRef(function MosaicCompass({ atlas, lang, onOpen }, ref) {
     </span>
     <span className="mosaic-compass-score" aria-hidden="true">
       {score}
-      {reading?.kind === 'flow' ? <svg viewBox="0 0 40 9">
+      {reading?.kind === 'trial' ? <svg viewBox="0 0 40 9">
+        <rect x="1" y="2" width="38" height="5" stroke="currentColor" fill="none" />
+        <rect x="1" y="2" width={38 * reading.next/reading.size} height="5" fill="currentColor" />
+      </svg> : reading?.kind === 'flow' ? <svg viewBox="0 0 40 9">
         {[0, 1, 2, 3, 4].map(i => <circle key={i} cx={4 + 8 * i} cy="4" r="3"
           fill={i < reading.next ? 'currentColor' : 'none'} stroke="currentColor" />)}
       </svg> : relay ? <span className="mosaic-compass-relays">{['A', 'B'].map(key =>
@@ -126,6 +131,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const current = Math.min(page, pages - 1);
   const visible = useMemo(() => filtered.slice(current * 6, current * 6 + 6), [filtered, current]);
   const cards = useArrivalCards(browsing, visible);
+  const challenges = index.entries.filter(e => e.challenge);
+  const completed = challenges.filter(e => e.challenge.count === e.challenge.size).length;
   const hunts = index.entries.filter(e => e.photos != null);
   const pictures = hunts.reduce((n, entry) => n + entry.photos, 0);
   const suggested = remaining[0];
@@ -158,6 +165,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         <strong>{fr ? 'Atlas de la Cité' : 'City atlas'} · {percent(index.seen, index.total)}</strong>
         <progress value={index.seen} max={index.total} aria-label={fr ? 'Panoramas découverts' : 'Lookouts discovered'} />
         <small>{index.seen}/{index.total} {fr ? 'panoramas' : 'lookouts'} · {index.complete}/{index.entries.length} {fr ? 'quartiers relevés' : 'districts mapped'}</small>
+        {challenges.length > 0 && <small data-trial-count={completed}>
+          {fr ? 'Épreuves locales' : 'Local challenges'} · {completed}/{challenges.length} · {percent(completed,challenges.length)}
+        </small>}
         {hunts.length > 0 && <small data-atlas-photos={pictures}>
           Photos · {pictures}/{hunts.length * 3} · {percent(pictures, hunts.length * 3)}
           {' · '}{hunts.filter(e => e.photos === 3).length}/{hunts.length} {fr ? 'triptyques' : 'triptychs'}
@@ -185,6 +195,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="custom">{fr ? 'Centres sur mesure' : 'Handcrafted centres'}</option>
             <option value="stories">{fr ? 'Panoramas racontés' : 'Lookout stories'}</option>
             <option value="adapted">{fr ? 'Centres adaptés' : 'Adapted centres'}</option>
+            <option value="challenges">{fr ? 'Épreuves locales' : 'Local challenges'}</option>
+            <option value="unfinishedTrials">{fr ? 'Épreuves à terminer' : 'Unfinished challenges'}</option>
             <option value="hunts">{fr ? 'Rallyes photo à terminer' : 'Unfinished photo hunts'}</option>
             <option value="triptychs">{fr ? 'Triptyques débloqués' : 'Unlocked triptychs'}</option>
             <option value="all">{fr ? 'Tous' : 'All'}</option>
@@ -206,6 +218,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               {browsing && <Arrival entry={entry} fr={fr} />}
               <span>{district.label}</span>
               {district.universe && !district.label.includes(district.universe) && <small>{district.universe}</small>}
+              {entry.challenge && <small>{entry.challenge.label} · {entry.challenge.count}/{entry.challenge.size}</small>}
               {entry.photos != null && <small data-photo-count={entry.photos}>
                 {entry.photos === 3 ? (fr ? '✓ Triptyque' : '✓ Triptych') : 'Photos'} · {entry.photos}/3
               </small>}

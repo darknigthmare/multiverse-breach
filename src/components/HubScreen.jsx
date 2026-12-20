@@ -33,6 +33,9 @@ import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
+import { districtTrial, districtTrialStride, interactDistrictTrial, openArch, startDistrictTrial,
+  stepDistrictTrial, trialInReach, trialPoint, trialText, trialTime } from '../game/mosaicDistrictTrials.js';
+import { drawDistrictTrial, drawTrialMini } from '../game/mosaicDistrictTrialArt.js';
 import { takeDistrictPhoto } from '../game/mosaicPhotoRally.js';
 import { scenicStops } from '../game/mosaicLocalMap.js';
 import { MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles, getMosaicRelayZones } from '../game/mosaicCityLayout.js';
@@ -2607,6 +2610,7 @@ function MosaicCityHub({
     nearZoneRef.current = null;
     stateRef.current.relayRun = null;
     stateRef.current.flowRun = null;
+    stateRef.current.trialRun = null;
     stateRef.current.vistaNotice = null;
     stateRef.current.player.x = spawn.x;
     stateRef.current.player.y = spawn.y;
@@ -2650,10 +2654,35 @@ function MosaicCityHub({
     callback(destination, options);
   }, []);
 
+  const applyDistrictTrial = useCallback(result => {
+    const state = stateRef.current;
+    const trial = state.trialRun.trial;
+    state.trialRun = result.run;
+    if (!result.event) return;
+    if (result.progress) commitCharacterMissions(result.progress);
+    const fr = lang === 'fr';
+    const title = result.run ? trialText(trialPoint(result.run), lang)
+      : trialText(trial.title, lang) + (fr ? ' · Réussi !' : ' · Cleared!');
+    const message = result.ms ? [result.record ? (fr ? 'Record !' : 'Best!') : (fr ? 'Arrivée' : 'Finish'),trialTime(result.ms)].join(' · ') : title;
+    if (!result.run) state.vistaNotice = { until: state.t + 240, districtId: currentDistrictRef.current, title:message, id:'trial' };
+    setHubLog(message);
+    sound.playSfx('confirm');
+  }, [lang, commitCharacterMissions]);
+
   const interactWithNearby = useCallback((requestedTarget = null) => {
     if (sessionPausedRef.current) return;
     const state = stateRef.current;
     const preferred = requestedTarget?.id && requestedTarget?.type ? requestedTarget : null;
+    if (!preferred && state.trialRun) {
+      const result = interactDistrictTrial(state.trialRun, characterMissionsRef.current, district.id, state.player, state.obstacles);
+      if (result) {
+        state.destination = null;
+        state.destinationRoute = null;
+        state.pendingInteraction = null;
+        applyDistrictTrial(result);
+        return;
+      }
+    }
     const interaction = resolveMosaicInteraction(state.player, { portals: district.portals, npcs: state.npcs, zones }, preferred);
     if (!interaction) {
       setHubLog(lang === 'fr' ? 'Approche une personne, un portail ou une borne lumineuse.' : 'Move near a person, portal, or glowing terminal.');
@@ -2696,7 +2725,10 @@ function MosaicCityHub({
       const result = activateMosaicRelay(progress, district, interaction, state.relayRun, state.t, lang);
       if (result) {
         state.relayRun = result.run;
-        if (result.run) state.flowRun = null;
+        if (result.run) {
+          state.flowRun = null;
+          state.trialRun = null;
+        }
         if (result.progress !== progress) commitCharacterMissions(result.progress);
         setHubLog(result.message);
         sound.playSfx('confirm');
@@ -2825,7 +2857,7 @@ function MosaicCityHub({
       ? `${target.name} synchronise sa Trame avec ${playerName}. ${compatible.length ? `Discussion compatible avec ${compatible.join(' / ')}. ` : ''}${target.universe}: ${stats.cleared}/${stats.total || '?'} faille(s) stabilisee(s).`
       : `${target.name} synchronizes their Thread with ${playerName}. ${compatible.length ? `Compatible discussion with ${compatible.join(' / ')}. ` : ''}${target.universe}: ${stats.cleared}/${stats.total || '?'} stabilized rift(s).`));
     sound.playSfx('confirm');
-  }, [commitReconnaissance, commitCharacterMissions, characterMissionCatalog, district, exhibits, lang, onOpenCodex, onOpenMissions, onOpenService, openCityService, playerName, reconnaissanceDossier, recordGuide, switchDistrict, universeStageStats, unlockedHeroes, zones]);
+  }, [applyDistrictTrial, commitReconnaissance, commitCharacterMissions, characterMissionCatalog, district, exhibits, lang, onOpenCodex, onOpenMissions, onOpenService, openCityService, playerName, reconnaissanceDossier, recordGuide, switchDistrict, universeStageStats, unlockedHeroes, zones]);
 
   useEffect(() => {
     const onKeyDown = event => {
@@ -2929,23 +2961,26 @@ function MosaicCityHub({
       lastFrame = timestamp;
       state.t += elapsedMs * 60 / 1000;
       const beforeWalk = { x: state.player.x, y: state.player.y };
-      const stride = state.flowRun ? cityFlowSpeed(state.flowRun, state.t) : state.player.speed || 2.35;
+      const stride = state.trialRun ? districtTrialStride(state.trialRun, state.player)
+        : state.flowRun ? cityFlowSpeed(state.flowRun, state.t) : state.player.speed || 2.35;
       const moved = advanceMosaicPlayer(state, district, elapsedMs, stride);
       recordGuide('move', moved);
       const walkingMission = characterMissionCatalog.find(mission => mission.id === characterMissionsRef.current.activeId);
       const walkingResult = advanceMosaicCharacterMissionWalk(characterMissionsRef.current, walkingMission,
         { districtId: currentDistrict, from: beforeWalk, to: state.player, distance: moved,
           speed: stride, elapsedMs }, lang);
+      const walkingObjective = getMosaicCharacterMissionObjective(
+        walkingResult.changed ? walkingResult.progress : characterMissionsRef.current, walkingMission, lang);
       if (walkingResult.changed) {
         commitCharacterMissions(walkingResult.progress);
         // Follow only an approach the player already requested. Manual walking
         // never creates an automatic destination when a marker is reached.
-        if (state.pendingInteraction?.id === `${walkingMission.id}::${getMosaicCharacterMissionObjective(walkingResult.progress, walkingMission, lang).step.id}`) {
+        if (state.pendingInteraction && state.pendingInteraction.id === walkingObjective.targetId) {
+          setHubLog(walkingObjective.text);
           state.destination = { x: walkingResult.walk.next.x, y: walkingResult.walk.next.y };
           state.destinationRoute = null;
         }
       }
-      const walkingObjective = getMosaicCharacterMissionObjective(characterMissionsRef.current, walkingMission, lang);
       const waitingForWalk = walkingObjective?.walk && !walkingObjective.walk.completed
         && state.pendingInteraction?.id === walkingObjective.targetId;
       const cameraTarget = getMosaicCameraPosition(state.player, district, canvas);
@@ -2986,6 +3021,10 @@ function MosaicCityHub({
           : (lang === 'fr' ? 'Panorama découvert' : 'Lookout discovered');
         setDiscoveryMessage(`${notice} · ${discovery.view.title} · ${atlas.count + 1}/${atlas.views.length}`);
         sound.playSfx('confirm');
+      }
+      if (state.trialRun) {
+        const result = stepDistrictTrial(state.trialRun, characterMissionsRef.current, {...step, elapsedMs});
+        if (result) applyDistrictTrial(result);
       }
       if (state.flowRun) {
         const crossing = advanceCityFlow(state.flowRun, cityLayout.flow, characterMissionsRef.current,
@@ -3064,10 +3103,12 @@ function MosaicCityHub({
       nearPortalRef.current = nearestPortal;
       const interactionScene = { portals: district.portals, npcs: state.npcs, zones };
       const interaction = resolveMosaicInteraction(state.player, interactionScene);
-      const interactionKey = interaction ? `${interaction.type}:${interaction.id}` : '';
+      const action = state.trialRun && trialPoint(state.trialRun).interact &&
+        trialInReach(state.trialRun, state.player, state.obstacles) ? trialText(trialPoint(state.trialRun), lang) : '';
+      const interactionKey = action || (interaction ? `${interaction.type}:${interaction.id}` : '');
       if (interactionKey !== nearbyInteractionRef.current?.key) {
-        nearbyInteractionRef.current = interaction ? { ...interaction, key: interactionKey } : null;
-        setNearbyLabel(interaction?.target?.label || interaction?.target?.hero?.name || '');
+        nearbyInteractionRef.current = interactionKey ? { ...interaction, key: interactionKey } : null;
+        setNearbyLabel(action || interaction?.target?.label || interaction?.target?.hero?.name || '');
       }
       if (!walkingResult.changed && !waitingForWalk
         && state.pendingInteraction && resolveMosaicInteraction(state.player, interactionScene, state.pendingInteraction)) {
@@ -3091,9 +3132,10 @@ function MosaicCityHub({
         letter: mirelleJourney?.stop, objective: walkingObjective, onward, lang });
       const notice = state.vistaNotice?.districtId === currentDistrict && state.vistaNotice.until > state.t
         ? state.vistaNotice.title : null;
-      compassRef.current?.update(bearing, state.flowRun ? null : notice);
+      compassRef.current?.update(bearing, state.flowRun || state.trialRun ? null : notice);
       drawCityBearings(ctx, state, atlas, bearing, still ? 0 : sceneTime);
       drawCityFlow(ctx, state, cityLayout.flow, still ? 0 : sceneTime);
+      if (state.trialRun) drawDistrictTrial(ctx, state.trialRun, still ? 0 : sceneTime);
       drawLanternTrail(ctx, lanternDisplays, zones, lantern, still ? 0 : sceneTime, interaction, lang);
       drawMosaicCitySignage(ctx, district, serviceZones, sceneTime, {
         interaction, player: state.player, missionObjects: missionWorldObjectsRef.current, reducedMotion: still
@@ -3190,6 +3232,7 @@ function MosaicCityHub({
       drawRelayMap(ctx, state, cityLayout, miniX, miniY, sx, sy, miniW, lang);
       drawLanternMap(ctx, lantern, district, state, miniX, miniY, sx, sy);
       drawFlowMap(ctx, state, cityLayout.flow, miniX, miniY, sx, sy);
+      if (state.trialRun) drawTrialMini(ctx,state.trialRun,miniX,miniY,sx,sy);
       ctx.fillStyle = '#ffea00';
       ctx.strokeStyle = '#061422';
       ctx.beginPath();
@@ -3215,7 +3258,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
+  }, [applyDistrictTrial, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3296,7 +3339,7 @@ function MosaicCityHub({
   }, []);
   const selectCityFlow = reverse => {
     const state = stateRef.current;
-    if (sessionPausedRef.current || state.relayRun) return;
+    if (sessionPausedRef.current || state.relayRun || state.trialRun) return;
     clearCityDestination();
     setResidentTarget(null);
     setJourneyRequest(null);
@@ -3309,6 +3352,34 @@ function MosaicCityHub({
       setGuideAutoDeferred(true);
       setHubLog(cityFlowMessage({ event: state.flowRun.next ? 'ready' : 'start' }, lang));
     } else setHubLog(lang === 'fr' ? 'Traversée arrêtée.' : 'Crossing stopped.');
+    setCityMenuOpen(false);
+  };
+  const selectDistrictTrial = (action, id) => {
+    const state = stateRef.current;
+    if (!cityMenuOpen || sessionPausedRef.current || state.relayRun || state.flowRun || currentDistrictRef.current !== district.id) return;
+    const trial = districtTrial(district, cityLayout, scenicStops(district,cityLayout,sceneObstacles,lang));
+    if (!trial) return;
+    const progress = characterMissionsRef.current;
+    const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
+    if (action === 'arch' && !destination) return false;
+    clearCityDestination();
+    setResidentTarget(null);
+    setJourneyRequest(null);
+    state.destinationRoute = null;
+    if (destination) {
+      Object.assign(state.player, {x:destination.x, y:destination.y});
+      cameraViewportRef.current = null;
+      sound.playSfx('confirm');
+      setHubLog(trialText(destination,lang));
+    } else if (action === 'start') {
+      state.trialRun = startDistrictTrial(trial,district.id,progress);
+      state.destination = trialPoint(state.trialRun);
+      setGuideAutoDeferred(true);
+      setHubLog(trialText(trial.title,lang));
+    } else {
+      state.trialRun = null;
+      setHubLog(lang === 'fr' ? 'Épreuve arrêtée.' : 'Challenge stopped.');
+    }
     setCityMenuOpen(false);
   };
   const photographScenery = subjectId => {
@@ -3333,7 +3404,12 @@ function MosaicCityHub({
     setJourneyRequest(null);
     stateRef.current.destination = clampMosaicPosition(point, district);
     setCityMenuOpen(false);
-    setHubLog(lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.');
+    const trial = stateRef.current.trialRun;
+    if (trial && point === trialPoint(trial)) {
+      setHubLog(point.hold ? (lang === 'fr' ? 'Reste immobile dans le cercle.' : 'Stand still inside the ring.')
+        : point.interact ? (lang === 'fr' ? 'Sur place, utilise E ou Interagir.' : 'Use E or Interact on arrival.')
+          : trialText(point,lang));
+    } else setHubLog(lang === 'fr' ? 'Trajet en cours. À proximité, utilise E ou Interagir.' : 'On the way. Use E or Interact when close.');
   };
   const travelToDistrict = useCallback((id, vistaId, journalEntry) => {
     if (sessionPausedRef.current || id === currentDistrict || !Object.hasOwn(districts, id)) return;
@@ -3649,6 +3725,7 @@ function MosaicCityHub({
             <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} obstacles={sceneObstacles} zones={zones} player={stateRef.current.player}
               run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap} onTakePhoto={photographScenery}
               flowRun={stateRef.current.flowRun} onFlow={selectCityFlow}
+              trialRun={stateRef.current.trialRun} onTrial={selectDistrictTrial}
               atlas={atlas} atlasIndex={atlasIndex} atlasButtonRef={atlasButtonRef} onTravel={travelToDistrict} />
             <div className="nexus-play-stats">
               <span>{ownedHeroes.length} {lang === 'fr' ? 'signatures' : 'signatures'}</span>

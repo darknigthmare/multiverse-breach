@@ -22,7 +22,7 @@ const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.ok(worlds.length >= 350);
+  assert.ok(worlds.length >= 400);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);
@@ -147,7 +147,7 @@ test('local lookout stories keep saved discovery keys and remain searchable in b
   }
   assert.equal(names.size, 4 * Object.keys(CITY_STORIES).length);
   assert.equal(stories.size, 2 * Object.keys(CITY_STORIES).length);
-  assert.ok(stories.size >= 500);
+  assert.ok(stories.size >= 600);
   const index = getCityAtlasIndex(worlds, {}, 'fr');
   const narrated = filterCityAtlas(index, { filter:'stories' });
   assert.deepEqual(new Set(narrated.map(e => e.district.universe)), new Set(Object.keys(CITY_STORIES)));

@@ -45,6 +45,7 @@ async function loadProfile(context, packIds) {
     const relative = path.join(pack.directory, modulePath);
     await mkdir(path.dirname(path.join(directory, relative)), { recursive: true });
     await copyFile(path.join(root, relative), path.join(directory, relative));
+    if (!pack.modules.some(module => module.path === 'data/mosaicUniversePlaces.js')) continue;
     const places = path.join(pack.directory, 'data/mosaicUniversePlaces.js');
     await copyFile(path.join(root, places), path.join(directory, places));
   }
@@ -66,7 +67,8 @@ function catalogContext(universe) {
 }
 
 test('City contracts follow their installed packs and dormant dossiers resume after source-only removal', async context => {
-  assert.equal(missionPacks.length, 40);
+  assert.equal(missionPacks.length, 64);
+  assert.equal(missionPacks.filter(pack => pack.modules.some(module => module.path === 'data/mosaicUniversePlaces.js')).length, 40);
   const witnesses = missionPacks.map(pack => {
     const mission = MOSAIC_CHARACTER_MISSIONS.find(entry => entry.universe === pack.universe);
     assert.ok(mission, 'the complete catalog must contain a City contract for ' + pack.universe);
@@ -85,13 +87,25 @@ test('City contracts follow their installed packs and dormant dossiers resume af
     }]))
   };
   let retained = structuredClone(rawProgress);
-  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien'], ['final-fantasy-viii', 'stargate-atlantis'], ['minecraft', 'naruto-shippuden'],
+  for (const packIds of [[], ['halo'], ['alien'], ['halo', 'alien'], ['final-fantasy-viii', 'stargate-atlantis'], ['minecraft', 'naruto-shippuden'], ['gunnm', 'murder-drones'],
     missionPacks.map(pack => pack.id)]) {
     await context.test(packIds.join('+') || 'base', async profileContext => {
       const { api, directory, places } = await loadProfile(profileContext, packIds);
       for (const pack of missionPacks) {
         const place = places.getUniverseHubPlace(pack.universe, 'fr');
-        assert.equal(place.type === 'generic', !packIds.includes(pack.id), pack.id);
+        const localPlace = pack.modules.some(module => module.path === 'data/mosaicUniversePlaces.js');
+        assert.equal(place.type === 'generic', !localPlace || !packIds.includes(pack.id), pack.id);
+        // A satellite keeps the same streets, lookout and bilingual place name
+        // in a base-only build. Only its case file follows the character pack.
+        if (!localPlace) {
+          const mission = witnesses.find(item => item.universe === pack.universe);
+          for (const lang of ['fr', 'en']) {
+            const district = places.getUniverseHubPlace(pack.universe, lang);
+            assert.equal(district.name, mission.location[lang]);
+            assert.equal(district.mood, mission.continuity[lang]);
+            assert.ok(district.landmark);
+          }
+        }
       }
       const includedUniverses = new Set([...baseUniverses, ...missionPacks.filter(pack => packIds.includes(pack.id)).map(pack => pack.universe)]);
       assert.deepEqual(api.MOSAIC_CHARACTER_MISSIONS, MOSAIC_CHARACTER_MISSIONS.filter(mission => includedUniverses.has(mission.universe)),
@@ -165,10 +179,12 @@ for (const [universe, digest] of Object.entries(legacyGuestDigests)) {
   });
 }
 
-for (const [packId, universe, route, nextLabel] of [
-  ['final-fantasy-xv', 'Final Fantasy XV', 'car', 'Departures'],
-  ['aliens-vs-predator-requiem', 'Aliens vs Predator: Requiem', 'lift', 'Lift']
-]) test(`removing and reinstalling ${universe} keeps the exact branch, carried lamp and first walking stamp`, async context => {
+for (const [packId, universe, route, nextLabel, appearance] of [
+  ['final-fantasy-xv', 'Final Fantasy XV', 'car', 'Departures', 'lamp'],
+  ['aliens-vs-predator-requiem', 'Aliens vs Predator: Requiem', 'lift', 'Lift', 'lamp'],
+  ['dungeon-meshi', 'Dungeon Meshi', 'oven', 'Ruins', 'lamp'],
+  ['gantz', 'Gantz', 'foyer', 'Sofa', 'probe']
+]) test(`removing and reinstalling ${universe} keeps the exact branch, carried ${appearance} and first walking stamp`, async context => {
   const pack = [packId];
   const { api } = await loadProfile(context, pack);
   const local = catalogContext(universe);
@@ -179,13 +195,13 @@ for (const [packId, universe, route, nextLabel] of [
   const exhibit = { id: inspect.targetId, universe, action: 'exhibit', exhibitId: inspect.step.targetId, x: 1048, y: 618, w: 64, h: 64 };
   progress = api.advanceMosaicCharacterMission(progress, mission, { type: 'zone', id: exhibit.id, target: exhibit, distance: 3 }).progress;
   progress = api.resolveMosaicCharacterMission(progress, mission, route).progress;
-  const [lamp] = api.getMosaicCharacterMissionZones(progress, [mission]);
-  progress = api.advanceMosaicCharacterMission(progress, mission, { type: 'zone', id: lamp.id, target: lamp, distance: 3 }).progress;
+  const [pickup] = api.getMosaicCharacterMissionZones(progress, [mission]);
+  progress = api.advanceMosaicCharacterMission(progress, mission, { type: 'zone', id: pickup.id, target: pickup, distance: 3 }).progress;
   const walk = point => ({ from: { x: point.x - 2, y: point.y }, to: point, speed: 2.35, distance: 2, elapsedMs: 1000 / 60, districtId: mission.districtId });
   const start = api.getMosaicCharacterMissionObjective(progress, mission).walk.next;
   progress = api.advanceMosaicCharacterMissionWalk(progress, mission, walk(start)).progress;
   const cargo = api.getMosaicCharacterMissionCargo(progress, 'en');
-  assert.equal(cargo.appearance, 'lamp');
+  assert.equal(cargo.appearance, appearance);
   const { api: removed } = await loadProfile(context, []);
   const dormant = removed.normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(progress)));
   assert.deepEqual(dormant, progress);

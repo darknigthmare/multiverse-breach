@@ -14,7 +14,7 @@
 .nexus-play-copy .mosaic-character-missions button, .mosaic-character-missions summary { min-height: 44px; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; font: inherit; font-size: .875rem; line-height: 1.5; text-align: left; color: #eef5f8; cursor: pointer; }
 .mosaic-character-missions button { padding: .65rem .75rem; background: #112631; border: 1px solid #6f8d9d; border-radius: .25rem; }
 .mosaic-character-missions button:disabled { opacity: .5; cursor: default; }
-.mosaic-character-missions button:hover:not(:disabled) { background: #193c49; border-color: #b4e2df; }
+.mosaic-character-missions button:hover:not(:disabled) { color: #eef5f8; background: #193c49; border-color: #b4e2df; }
 .mosaic-character-missions summary { padding: .75rem; }
 .mosaic-character-missions summary > span { margin-inline-start: .5rem; color: #f3d58e; }
 .mosaic-character-missions .mosaic-contract-tracked { display: grid; gap: .25rem; width: 100%; border-left: .25rem solid #7ce4cf; background: #102e35; }

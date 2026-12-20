@@ -1,3 +1,4 @@
+import { trialReading, trialSummary } from './mosaicDistrictTrials.js';
 import { districtPhotoCount } from './mosaicPhotoRally.js';
 import { getCityStory } from './mosaicCityStories.js';
 import { originalWalk } from './mosaicOriginalWalks.js';
@@ -126,7 +127,7 @@ export function getCityAtlasIndex(districts, progress, lang = 'fr') {
     total += atlas.views.length;
     seen += atlas.count;
     entries.push({ district, count: atlas.count, size: atlas.views.length, complete: atlas.complete, relay: atlas.relay,
-      photos: districtPhotoCount(district, progress),
+      photos: districtPhotoCount(district, progress), challenge: trialSummary(district, progress, lang),
       // Keep undiscovered stories private. The live room owns the notes and coordinates.
       views: atlas.views.map(({ id, number, title, seen }) => ({ id, number, title, seen })) });
   }
@@ -151,7 +152,9 @@ const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').
 // Filters narrow the visible list only. The denominator is shared with the Trace.
 export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
   const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
-  return index.entries.filter(({ district, complete, count, views, photos }) => {
+  return index.entries.filter(({ district, complete, count, views, photos, challenge }) => {
+    if (filter === 'challenges' && !challenge) return false;
+    if (filter === 'unfinishedTrials' && (!challenge || challenge.count === challenge.size)) return false;
     if (filter === 'hunts' && (photos == null || photos === 3)) return false;
     if (filter === 'triptychs' && photos !== 3) return false;
     if (filter === 'missing' && complete) return false;
@@ -163,7 +166,7 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'stories' && !getCityStory(district.universe)) return false;
     if (filter === 'adapted' && (originalWalk(district.universe) || !getCustomCityCore(district))) return false;
     if (!words.length) return true;
-    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark,
+    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label,
       ...views.map(view => view.title)].join(' '));
     return words.every(word => text.includes(word));
   }).sort((a, b) => (filter === 'hunts' ? b.photos - a.photos : 0)
@@ -277,7 +280,10 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
   const run = state.relayRun;
   const request = state.pendingInteraction;
   let goal, kind, relayId;
-  if (state.flowRun?.districtId === district.id && !request) {
+  if (state.trialRun?.districtId === district.id && !request) {
+    kind = 'trial';
+    goal = trialReading(state.trialRun,state.player,state.obstacles,lang);
+  } else if (state.flowRun?.districtId === district.id && !request) {
     kind = 'flow';
     goal = cityFlowReading(layout.flow, state.flowRun, state.t, lang);
   } else if (state.destination) {
@@ -335,7 +341,7 @@ export function getCityBearing(state, { district, zones, layout, atlas, lantern,
     if (site) goal = { ...site, title: site.label + ' · ' + site[fr ? 'fr' : 'en'] };
   }
   if (!goal) return null;
-  const trail = kind === 'flow' || (kind === 'race' && layout.gate.opened) ? trialPath(state, district, goal) : null;
+  const trail = kind === 'trial' || kind === 'flow' || (kind === 'race' && layout.gate.opened) ? trialPath(state, district, goal) : null;
   const turn = kind === 'route' ? state.destinationRoute?.points?.[0] || goal : trail?.[0] || goal;
   const angle = Math.atan2(turn.y - state.player.y, turn.x - state.player.x);
   const sector = (8 + Math.round(angle * 4 / Math.PI)) % 8;

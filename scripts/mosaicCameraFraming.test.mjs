@@ -91,7 +91,7 @@ const makeFrame = new Function('environment', `
     district, currentDistrict, recordGuide, advanceMosaicPlayer,
     getMosaicCameraPosition, characterMissionCatalog, characterMissionsRef,
     advanceMosaicCharacterMissionWalk, getMosaicCharacterMissionObjective,
-    commitCharacterMissions, lang, document, window } = environment;
+    commitCharacterMissions, setHubLog, lang, document, window } = environment;
   let lastFrame = null;
   let rafId;
   const loop = () => {};
@@ -106,10 +106,12 @@ const makeEnvironment = (canvas = { width: 250, height: 540 }) => {
   // correction reproduces the native failure instead of being hidden by setup.
   const restored = restoreMosaicLocation(saved, districts);
   const movements = [];
+  const logs = [];
   return {
     stateRef: { current: { ...restored, t: 0, player: { ...restored.player, speed: 2.35 }, keys: {}, npcs: [], destination: null } },
     sessionPausedRef: { current: false }, cityMenuRef: { current: false }, cameraViewportRef: { current: null },
     canvas, district, currentDistrict: district.id, movements,
+    logs, setHubLog: text => logs.push(text),
     recordGuide: (event, distance) => movements.push({ event, distance }),
     advanceMosaicPlayer, getMosaicCameraPosition, document: { hidden: false },
     characterMissionCatalog: [], characterMissionsRef: { current: normalizeMosaicCharacterMissions() },
@@ -204,6 +206,8 @@ test('the production frame earns one walked marker, follows the requested next p
   frame(1000 + 1000 / 60);
   assert.equal(saves.length, 1);
   const after = getMosaicCharacterMissionObjective(environment.characterMissionsRef.current, mission);
+  assert.deepEqual(environment.logs, [after.text]);
+  assert.notEqual(after.text, current.text);
   assert.equal(after.walk.visited, 1); assert.equal(after.index, index);
   assert.deepEqual(state.destination, { x: after.walk.next.x, y: after.walk.next.y });
   close(state.player.x, current.walk.next.x - 65 + 2.35, 'the player was never placed at the next marker');
@@ -242,4 +246,5 @@ test('manual walking earns the same checkpoint without creating a destination or
   const frame = makeFrame(environment);
   frame(1000); frame(1000 + 1000 / 60);
   assert.equal(state.destination, null); assert.equal(state.pendingInteraction, null);
+  assert.deepEqual(environment.logs, []);
 });

@@ -14,6 +14,53 @@ Les habitants du lieu circulent près de leurs points de rendez-vous. Le répert
 4. Cherche les trois panoramas avec la boussole. Le portail violet au sud du point d’arrivée ramène à la Galerie.
 5. Dans **Promenade**, choisis une étape P1, P2 ou P3, puis **Rejoindre**. L’arrivée à pied valide le passage. Tu peux commencer par l’étape de ton choix. Les trois marques se conservent dans la sauvegarde, séparément des panoramas.
 
+## Épreuves et parcours locaux
+
+Ouvre le plan avec **M** ou touche la mini-carte. Sous le plan, déplie **Étapes du parcours** pour lire la liste des balises et les arrêts imposés. Choisis **Commencer**. La boussole et les balises au sol indiquent l’étape active. Utilise les touches de déplacement, touche un point du sol ou choisis **Rejoindre** pour marcher jusqu’à la prochaine balise. Dans la boussole, les filtres **Épreuves locales** et **Épreuves à terminer** affichent les lieux débloqués et la progression. La recherche accepte aussi le nom d’une épreuve. Le menu fige l’action. Tu peux arrêter l’épreuve depuis cette même section. Les traversées à cinq anneaux et le chrono des relais sont des activités séparées.
+
+| Lieu | Objectif | Résultat |
+|---|---|---|
+| [Complexe de GTFO](cite.html#universe-gtfo) | Calibre le scanner au centre de l’octogone. Passe par la pression à l’ouest, le filtrage à l’est, puis le verrou du sas. Immobilise-toi respectivement 1,1 s, 1,4 s, 1,6 s et 1,9 s. Le mouvement interrompt la charge en cours. | Les cercles validés restent acquis après changement de quartier et rechargement. |
+| [Sept Portails de Cronos](cite.html#universe-hexen) | Suis les numéros et les couleurs des vitraux. Devant chaque arche, utilise **E** ou **Interagir** dans l’ordre Soleil, Lune, Étoile, Orage, Rivière, Braise et Épine. | Une fois les sept pierres accordées, rouvre le plan au pied d’une arche pour passer à l’une des six autres. Le réseau est indisponible pendant les chronos et les épreuves. Si la sortie est occupée, choisis une autre arche ou attends que le passage se libère. |
+| [Circuit de Motorball](cite.html#universe-gunnm) | Rejoins la grille, puis bouge pour lancer le chrono. Suis les 16 passages de la boucle, du virage relevé à la ligne des stands. La vitesse augmente à proximité du tracé. À la douzième balise, immobilise-toi une seconde avant de repartir. | Le plan conserve le meilleur tour avec ses trois secteurs. Un tour abandonné ou inachevé ne remplace aucun temps. La pause arrête le chrono. |
+
+### Parcours de proximité
+
+Les 50 centres de la série « Des bureaux d’Usseewa aux écluses de Tromaville » proposent des actions liées aux décors. Sur place, **E** ou **Interagir** valide l’action en surbrillance. Une prévisualisation du trajet ne la valide pas. Les étapes et le résultat sont conservés dans la sauvegarde. Ces interactions font progresser un objectif guidé. Les installations ne changent pas physiquement de forme et les collisions du quartier restent les mêmes.
+
+### Contrats de personnages
+
+Les 24 contrats ajoutés dans les extensions comportent deux itinéraires chacun, soit 48 trajets avec trois repères et un retour. Les objectifs comprennent 15 récupérations avec livraison, 3 réparations, 3 analyses, 2 poses de balise et 1 sécurisation. Dans les 24 quartiers, l’accès dépend du résident recruté et de la disponibilité de son extension. Les contrats et les épreuves locales ont des sauvegardes distinctes au sein de la progression de la Cité.
+
+Ouvre **Terminal · Journal**, puis **Carnet** pour retrouver la demande. Après la décision, suis les trois repères dans l’ordre. Le message de trajet s’actualise à chaque passage. À ton retour, le carnet te demande de reconnaître un repère de la branche choisie. Une erreur permet de réessayer.
+
+| Quartier | Résident | Contrat | Première piste |
+|---|---|---|---|
+| [BioShock](cite.html#universe-bioshock) | Brigid Tenenbaum | Du sel sur les ordonnances | Découvre où l’océan entre avant de déplacer les patients. |
+| [Deadman Wonderland](cite.html#universe-deadman-wonderland) | Ganta Igarashi | Le tour de trop | Vérifie si les derniers ont eu leur part. |
+| [Deponia](cite.html#universe-deponia) | Goal | Café en altitude | Il me reste une tasse et trois boulons. Fais vite. |
+| [Dungeon Meshi](cite.html#universe-dungeon-meshi) | Senshi | Une part pour le retour | Marque le passage avant que la soupe épaississe. |
+| [Elfen Lied](cite.html#universe-elfen-lied) | Kouta | Une mesure entre deux vagues | Trouve un rythme qui traverse le bruit des vagues. |
+| [Flashback](cite.html#universe-flashback) | Conrad B. Hart | Le souvenir à rebours | Retrouve une preuve que je peux vérifier sur place. |
+| [Gantz](cite.html#universe-gantz) | Masaru Kato | La place vide | Assure-toi qu’on ne laisse personne derrière. |
+| [Ghostbusters](cite.html#universe-ghostbusters) | Egon Spengler | Le fantôme de la plomberie | Vérifie si notre pensionnaire sait traverser les tuyaux. |
+| [Goat Simulator](cite.html#universe-goat-simulator) | Pilgor | Atterrissage à la ferme | Bêêê ! Une empreinte de sabot pointe vers le clocher. |
+| [Gunnm](cite.html#universe-gunnm) | Gally | Le tour fantôme | Cherche ce qui tourne encore sous les stands. |
+| [Inuyashiki](cite.html#universe-inuyashiki) | Ichiro Inuyashiki | Une fenêtre reste allumée | Aide-moi à distinguer un appel d’un reflet. |
+| [Invincible](cite.html#universe-invincible) | Atom Eve | Le poids du ciel | Repère où la charge se reporte sur le toit. |
+| [Kaamelott](cite.html#universe-kaamelott) | Arthur Pendragon | La séance des absents | Éclaircissez ça avant que je convoque les absents pour leur demander où ils étaient. |
+| [Magicka](cite.html#universe-magicka) | Blue Wizard | Chaud devant, glace derrière | Trouve une sortie pour l’eau avant le prochain sort. |
+| [Murder Drones](cite.html#universe-murder-drones) | Uzi Doorman | Le sas éternue | Trouve qui insiste pour entrer à moins quarante. |
+| [Noob](cite.html#universe-noob) | Sparadrap | Une guilde pour le prix de deux | J’ai accepté les deux invitations. Comment je fais maintenant ? |
+| [Palworld](cite.html#universe-palworld) | Lamball | Le vent de travers | Lamball s’accroche à une aile de toile trempée. |
+| [Rayman](cite.html#universe-rayman) | Globox | Le refrain des feuilles | Retrouve la mesure avant que tout s’endorme. |
+| [Sam & Max](cite.html#universe-sam-max) | Sam | Un appel sur quatre roues | Retrouve qui a commandé une voiture de patrouille pour notre bureau. |
+| [Spy x Family](cite.html#universe-spy-x-family) | Loid Forger | Une minute de récréation | Synchronise le retour en classe sans désigner de fautif. |
+| [Spyro](cite.html#universe-spyro) | Spyro | Un soleil de poche | Cherche un rayon qui dure plus longtemps qu’un battement d’ailes. |
+| [Sword Art Online: Gun Gale Online](cite.html#universe-sword-art-online-gun-gale-online) | Sinon | La silhouette fixe | Vérifie ce que le mirage fait au classement. |
+| [Tail Concerto](cite.html#universe-tail-concerto) | Waffle Ryebread | Le quai qui monte | Vérifie ce qui soulève le ponton sans effrayer les passagers. |
+| [Tomba](cite.html#universe-tomba) | Charles | Le courrier des spores | Retrouve un signe que je puisse lire même en plein nuage. |
+
 ## Rallye photo
 
 Les 525 quartiers d’univers possèdent chacun trois détails à reconnaître et à photographier. Les quatre secteurs de liaison restent hors concours. À [Resaca](cite.html#universe-tail-concerto), observe la silhouette du dirigeable et les pontons avant d’ouvrir le plan.
@@ -29,7 +76,7 @@ Les prises sont indépendantes des timbres de la boussole. Les trois photos peuv
 
 ## Visiter un décor et collectionner les cartes postales
 
-Sur le plan du quartier, ouvre **Itinéraire à pied** et descends jusqu’à **Au pied des décors**. Chaque option correspond à un élément que tu peux isoler dans l’atelier de la bible. Choisis par exemple **Ichiraku** à Konoha. La vue illustrée s’ouvre et un cadre doré désigne le bâtiment. Le cercle vert marque le point où tu t’arrêteras. **Rejoindre** lance le trajet. Tu peux reprendre la main à tout moment. Les 5 571 destinations de ce groupe excluent les portes, dont l’accès dépend des deux relais.
+Sur le plan du quartier, ouvre **Itinéraire à pied** et descends jusqu’à **Au pied des décors**. Chaque option correspond à un élément que tu peux isoler dans l’atelier de la bible. Choisis par exemple **Ichiraku** à Konoha. La vue illustrée s’ouvre et un cadre doré désigne le bâtiment. Le cercle vert marque le point où tu t’arrêteras. **Rejoindre** lance le trajet. Tu peux reprendre la main à tout moment. Les 6 205 destinations de ce groupe excluent les portes, dont l’accès dépend des deux relais.
 
 Dans la **boussole**, ouvre **Cartes postales**. Chaque carte donne le nom du lieu et celui de sa traversée. Son timbre retrace la position des cinq anneaux. Les visites déjà inscrites dans ta sauvegarde comptent dès l’ouverture du carnet. Seuls les quartiers accessibles à ton équipe apparaissent.
 
@@ -73,13 +120,94 @@ Face au commissariat, le passage piéton de gauche mène à la pharmacie et à l
 
 ## Choisir un centre sur mesure
 
-Dans le jeu, ouvre la **boussole**, puis **Parcourir les quartiers** et choisis **Centres sur mesure**. Le filtre suit les destinations débloquées par tes recrutements. Il conserve les quartiers où tu as déjà relevé tous les panoramas. Dans l’[atlas hors ligne](cite.html), la même sélection donne accès aux 350 centres du catalogue, y compris les trois parcours décrits ci-dessus.
+Dans le jeu, ouvre la **boussole**, puis **Parcourir les quartiers** et choisis **Centres sur mesure**. Le filtre suit les destinations débloquées par tes recrutements. Il conserve les quartiers où tu as déjà relevé tous les panoramas. Dans l’[atlas hors ligne](cite.html), la même sélection donne accès aux 400 centres du catalogue, y compris les trois parcours décrits ci-dessus.
 
 Chaque ligne correspond au cœur jouable. Les voies et les emprises du pourtour ne sont pas incluses. Une emprise peut être un bâtiment, une porte ou un obstacle du terrain.
 
+### Des bureaux d’Usseewa aux écluses de Tromaville
+
+Ces 50 nouveaux centres réunissent **617 voies**, **734 emprises** et **734 décors indépendants**. En comptant les 50 versions ouvertes des passages, la série fournit 784 PNG centraux. Les deux décors du pourtour de chaque quartier portent le total de ce lot à 884 PNG.
+
+Les 50 lieux ont chacun un parcours de trois actions et un premier panorama raconté dans les deux langues. Dans **Panoramas racontés**, cherche « registre de la 3-3 » ou « jade inscriptions ». Les indications de visite décrivent le décor. La dernière colonne donne les interactions dans leur ordre de jeu.
+
+#### Des baies vitrées aux gradins
+
+| Univers | Voies | Emprises | Repères de visite | Parcours en jeu |
+|---|---:|---:|---|---|
+| [Ado](cite.html#universe-ado) | 13 | 14 | Traverse la passerelle vitrée entre les tours pour distinguer la fenêtre dorée au milieu des bandes rouges des bureaux. | **La fenêtre de veille** · Relever le signal → Inverser le faisceau → Identifier le bureau |
+| [Another](cite.html#universe-another) | 13 | 16 | Sur le palier de la 3-3, compare les deux tableaux de présence entre les casiers et la porte de la salle vide. | **L’absence en 3-3** · Compter les inscrits → Comparer les appels → Marquer la porte |
+| [Bella Poarch](cite.html#universe-bella-poarch) | 18 | 15 | Suis les bobines de fil le long de la chaîne des mannequins jusqu’au poste de couture de la fabrique. | **Réglage de la chaîne** · Débrayer le bras → Retendre le fil → Relancer la chaîne |
+| [Bible Black](cite.html#universe-bible-black) | 14 | 17 | Au-delà des rayonnages circulaires de la réserve, cherche le grand registre au pied de l’escalier scellé. | **L’inventaire clos** · Relever la cote → Comparer les sceaux → Déchiffrer le verrou |
+| [Billie Eilish](cite.html#universe-billie-eilish) | 15 | 15 | Emprunte le couloir blanc entre les cloisons colorées pour découvrir la paroi jaune au dernier virage de la chicane. | **Le code des trois portes** · Lire le bleu → Accorder le vert → Confirmer le corail |
+| [Black Eyed Peas](cite.html#universe-black-eyed-peas) | 17 | 16 | Depuis la régie du studio, observe les trois faisceaux de lumière qui convergent sur le grand écran blanc. | **La convergence des faisceaux** · Orienter la source → Régler le miroir → Tester la projection |
+| [Blackpink](cite.html#universe-blackpink) | 16 | 15 | Entre les lotus et les pierres du jardin, retrouve la scène du geomungo en passant sous la grande arche. | **Les accords du jardin** · Frapper le cercle → Pincer le losange → Tenir le triangle |
+| [Daft Punk](cite.html#universe-daft-punk) | 14 | 15 | Depuis le bord de la scène, repère les arêtes sombres de la pyramide qui séparent les rangées de diodes. | **Courant de crête** · Armer le circuit → Raccorder le relais → Allumer le sommet |
+| [Gorillaz](cite.html#universe-gorillaz) | 16 | 15 | Longe les filets de la plage de débris pour retrouver le disque échoué entre les flotteurs et la barge du studio. | **La barge prisonnière** · Dénouer la maille → Libérer le flotteur → Hisser le filet |
+| [Guns N Roses](cite.html#universe-guns-n-roses) | 17 | 15 | Du haut de la coursive, compte les blocs de sièges qui entourent la pelouse entre les projecteurs du stade. | **Les places dorées** · Pointer la place A → Régler le faisceau → Isoler la place C |
+
+#### Plateaux, places et coulisses
+
+| Univers | Voies | Emprises | Repères de visite | Parcours en jeu |
+|---|---:|---:|---|---|
+| [How to Make a Monster](cite.html#universe-how-to-make-a-monster) | 11 | 14 | À hauteur de l’objectif central, compare les marques du plateau avec celles qui bordent le rail de capture. | **Le cadre témoin** · Fixer la première mire → Mesurer la parallaxe → Calibrer la caméra |
+| [Indila](cite.html#universe-indila) | 11 | 14 | En faisant le tour du kiosque, cherche la coupole de l’immeuble d’angle au croisement des boulevards. | **L’eau du carrefour** · Repérer le ruissellement → Dévier l’eau → Dégager la grille |
+| [Korn](cite.html#universe-korn) | 12 | 14 | Arrête-toi à la dernière case de marelle pour voir le bord de la fosse entre le toboggan et les balançoires. | **Le chemin de la fosse** · Aligner la balançoire → Repérer la pente → Baliser le bord |
+| [Lady Gaga](cite.html#universe-lady-gaga) | 12 | 14 | D’un escalier à l’autre, observe la silhouette du cristal au milieu des harpes qui encadrent la place. | **Le cristal de pluie** · Ouvrir la vanne → Accorder le débit → Lire les reflets |
+| [Lil Nas X](cite.html#universe-lil-nas-x) | 12 | 14 | Descends la rampe depuis le disque solaire pour suivre le changement de couleur entre le marbre clair et le gouffre. | **Deux ombres à midi** · Mesurer le disque → Reporter l’ombre → Aligner les arches |
+| [Linkin Park](cite.html#universe-linkin-park) | 10 | 14 | Explore les trois lits de pierre au pied du monument pour voir l’anneau se détacher sur la poussière du désert. | **Les lits de pierre** · Copier le tracé → Mesurer la dalle → Recomposer l’anneau |
+| [MagiC JacK](cite.html#universe-magic-jack) | 12 | 14 | Depuis la tribune du tribunal, retrouve le banc des témoins en suivant l’allée qui longe les dossiers empilés. | **L’heure de l’audience** · Ouvrir le dossier → Vérifier l’heure → Déposer la preuve |
+| [Michael Jackson](cite.html#universe-michael-jackson) | 11 | 14 | Avance depuis le guichet du Palace jusqu’à la grille du cimetière pour voir les barreaux sous les ampoules de la marquise. | **La dernière séance** · Lire le billet → Rallumer le fronton → Vérifier la grille |
+| [Moonwalker](cite.html#universe-moonwalker) | 12 | 13 | Derrière les banquettes du Club 30, cherche le meilleur angle sur la piste entre le piano et le comptoir. | **Le pas manquant** · Retrouver la partition → Rejouer les notes → Marquer le dernier pas |
+| [Noelle Perna](cite.html#universe-noelle-perna) | 11 | 13 | Sous l’auvent jaune du bar, retrouve la chaise qui fait face à la ruelle entre les volets turquoise et l’estrade. | **La balance du café** · Brancher l’ampli → Tester le retour → Ouvrir le micro |
+
+#### Prismes, machines et maquettes
+
+| Univers | Voies | Emprises | Repères de visite | Parcours en jeu |
+|---|---:|---:|---|---|
+| [Nyan Cat](cite.html#universe-nyan-cat) | 12 | 14 | Gravis les escaliers de pixels qui relient les sept couleurs du ciel entre l’île de gâteau et l’observatoire. | **La couleur perdue** · Observer la traîne → Extraire la nuance → Aligner le prisme |
+| [Oliver Tree](cite.html#universe-oliver-tree) | 13 | 14 | Redescends de la rampe en bois par les lacets de la piste jusqu’au monte-charge qui dessert les silos. | **La remontée** · Pointer la descente → Baliser la sortie → Relancer le treuil |
+| [PSY](cite.html#universe-psy) | 12 | 14 | Au bout des allées de service jaunes, cherche le carré de lumière bleue entre les voitures et les projecteurs. | **Les reflets du garage** · Relever la plaque → Comparer les reflets → Valider le numéro |
+| [Rammstein](cite.html#universe-rammstein) | 12 | 14 | Depuis la console de mixage, suis l’avenue métallique jusqu’aux deux pylônes en feu qui marquent l’accès aux coulisses. | **Avant les flammes** · Inspecter la tour ouest → Tester la tour est → Autoriser la régie |
+| [Rob Zombie](cite.html#universe-rob-zombie) | 13 | 14 | Dans la lumière des ampoules du tunnel, retrouve le bolide violet entre la voûte noire et le carrousel de cuivre. | **La roue du tunnel** · Couper le moteur → Aligner les dents → Caler le carrousel |
+| [Seaman](cite.html#universe-seaman) | 12 | 14 | Depuis le canapé du salon, compare les trois vitres de l’aquarium en suivant la courbe de la moquette. | **La fuite du salon** · Observer les remous → Éclairer les bulles → Colmater la vitre |
+| [Shakira](cite.html#universe-shakira) | 13 | 14 | Suis l’une des passerelles jumelles jusqu’à la cage blanche dont l’ombre s’étire entre deux escaliers métalliques. | **Ombre de lune** · Orienter la parabole → Lire la phase → Aligner les barreaux |
+| [Splice](cite.html#universe-splice) | 13 | 14 | Depuis les bacs de la serre, cherche les symboles qui surmontent les trois vitres vert d’eau du laboratoire. | **La serre isolée** · Lire le premier motif → Superposer les reflets → Transmettre le code |
+| [Sub Urban](cite.html#universe-sub-urban) | 12 | 14 | Monte l’escalier des jouets pour comparer la largeur de sa dernière marche à celle du berceau sous la fenêtre de travers. | **La cour impossible** · Compter les marches → Mesurer le berceau → Vérifier la perspective |
+| [Subverse — Safe Galactic Rebellion](cite.html#universe-subverse-safe-galactic-rebellion) | 12 | 14 | Près du sas hexagonal, compare les postes de bâbord et de tribord qui encadrent la coursive en fer à cheval. | **Le pont déployé** · Alimenter bâbord → Alimenter tribord → Déployer la passerelle |
+
+#### Du banquet aux deux chœurs
+
+| Univers | Voies | Emprises | Repères de visite | Parcours en jeu |
+|---|---:|---:|---|---|
+| [System of a Down](cite.html#universe-system-of-a-down) | 13 | 15 | Entre les tables du banquet, remonte la piste des roues du chariot jusqu’aux cuivres et aux tambours du défilé. | **Service en plein défilé** · Charger le chariot → Préparer les plateaux → Dresser la table |
+| [The Collector](cite.html#universe-the-collector) | 10 | 16 | Repère les fils du vestibule entre le piano et la bibliothèque avant d’approcher les marches qui descendent au sous-sol. | **Une pièce de plus** · Retrouver le plan → Reporter les mesures → Débloquer la serrure |
+| [The Weeknd](cite.html#universe-the-weeknd) | 12 | 14 | Depuis le pied du palmier, repère la grande enseigne du casino au-dessus des voitures baignées de néons. | **La lettre éteinte** · Relever le reflet → Compter les lettres → Réparer l’enseigne |
+| [Them!](cite.html#universe-them) | 10 | 14 | Remonte la crête depuis le camion du désert pour situer l’entrée du nid entre les deux parois rocheuses. | **Sous les dunes** · Mesurer à l’ouest → Comparer à l’est → Localiser le nid |
+| [Virus](cite.html#universe-virus) | 10 | 14 | Sur le pont du Volkov, compte les pales de cuivre des deux hélices déposées près du treuil et du canot orange. | **Les cales du Volkov** · Isoler les cales → Contrôler la pression → Réarmer la pince |
+| [Angels Fall First](cite.html#universe-angels-fall-first) | 11 | 15 | Approche de la rampe du transport par la voie du débarquement pour comparer les disques bleus des turbines du quai. | **Les amarres jumelles** · Arrimer le nez → Bloquer le palan → Stabiliser la rampe |
+| [BIT.TRIP](cite.html#universe-bit-trip) | 9 | 14 | Sur la seconde rangée de dalles, retrouve la pulsation des carrés dans les barres colorées de l’égaliseur. | **Battement décalé** · Relever la pulsation → Superposer les ondes → Caler le rythme |
+| [Chappie](cite.html#universe-chappie) | 15 | 15 | Au bord de la fosse des châssis, compare la position des deux bras mécaniques par rapport aux rails de montage. | **Le châssis témoin** · Libérer le bras gauche → Recentrer le bras droit → Vérifier le gabarit |
+| [Defiance](cite.html#universe-defiance) | 10 | 15 | Tourne dans la ruelle des générateurs pour retrouver les néons du NeedWant au-dessus des auvents rouillés de la grande rue. | **L’arrière du NeedWant** · Réamorcer le groupe → Tester l’enseigne → Rouvrir la ruelle |
+| [E.Y.E: Divine Cybermancy](cite.html#universe-e-y-e-divine-cybermancy) | 9 | 14 | À mi-chemin entre les deux chœurs, cherche le grand sceau turquoise au-dessus de la faille qui traverse la nef. | **Les deux chœurs** · Accorder le chœur ouest → Accorder le chœur est → Sceller la nef |
+
+#### Mines, galeries et passages couverts
+
+| Univers | Voies | Emprises | Repères de visite | Parcours en jeu |
+|---|---:|---:|---|---|
+| [Ghosts of Mars](cite.html#universe-ghosts-of-mars) | 11 | 15 | Pars de la trémie de la mine pour suivre la seconde voie de l’aiguillage à travers la poussière rouge du canyon. | **La desserte du canyon** · Fermer la trémie → Libérer le wagon → Aiguiller vers le quai |
+| [H2G2](cite.html#universe-h2g2) | 11 | 16 | Depuis la carte du ciel, fais le tour de la console d’improbabilité en suivant les courbes de la passerelle. | **Un saut très improbable** · Choisir une orbite → Régler la fréquence → Fixer la destination |
+| [Hell House LLC](cite.html#universe-hell-house-llc) | 11 | 15 | Compare le plan du sous-sol à l’escalier de l’hôtel depuis le palier où les lampes de secours brillent en rouge. | **La fausse sortie** · Lire le premier plan → Comparer les sorties → Identifier l’escalier |
+| [Interstellar Marines](cite.html#universe-interstellar-marines) | 12 | 16 | Dans la galerie d’exercice, cherche le point où la cible se détache du bord de la cloison rayée face aux capteurs. | **Hors du cône** · Lire le champ de vision → Dévier le capteur → Valider le parcours |
+| [Iron Sky](cite.html#universe-iron-sky) | 13 | 16 | Suis les rails du hangar lunaire jusqu’au traîneau pour distinguer les contacts de cuivre au pied du dôme. | **Les rails du hangar** · Charger la batterie → Tester la bobine → Alimenter le rail |
+| [Jersey Devil](cite.html#universe-jersey-devil) | 12 | 16 | À la balustrade de la mezzanine, compare les ailes du papillon de la vitrine aux côtes du fossile du musée. | **Ombres de collection** · Orienter la lampe → Tracer les ailes → Compléter la silhouette |
+| [Killing Floor 2](cite.html#universe-killing-floor-2) | 10 | 16 | Depuis la terrasse du café, suis la verrière de la galerie jusqu’au bus calciné qui barre la rue des décombres. | **La galerie de secours** · Baliser le bus → Évaluer la brèche → Poser la passerelle |
+| [Phantasmagoria](cite.html#universe-phantasmagoria) | 13 | 16 | Emprunte les deux couloirs de la bibliothèque pour retrouver le miroir voilé entre la cheminée et la chapelle du manoir. | **Le plan du manoir** · Lire le cadastre → Inverser le dessin → Repérer le passage |
+| [The Ball](cite.html#universe-the-ball) | 12 | 15 | Entre les deux galeries des grottes, compare les trois cuvettes de pierre qui jalonnent la rampe de la sphère. | **Le poids du jade** · Tracer le glyphe → Orienter la rampe → Vérifier la cuvette |
+| [Toxic Avenger](cite.html#universe-toxic-avenger) | 12 | 16 | Remonte le canal industriel depuis les écluses pour repérer les reflets verts des cuves près de la grille du club de sport. | **Le canal de livraison** · Couper l’arrivée → Tourner la roue → Libérer l’écluse |
+
 ### Du pont de la Guidance aux îlots de Resaca
 
-Les 50 nouveaux centres réunissent **693 voies**, **728 emprises** et **728 décors indépendants**. Avec les 50 versions ouvertes des passages, la série fournit 778 PNG centraux. Les deux décors du pourtour de chaque quartier portent le total de ce lot à 878 PNG.
+Les 50 centres de cette série réunissent **693 voies**, **728 emprises** et **728 décors indépendants**. Avec les 50 versions ouvertes des passages, la série fournit 778 PNG centraux. Les deux décors du pourtour de chaque quartier portent le total de ce lot à 878 PNG.
 
 Essaie [Kurouzu](cite.html#universe-uzumaki) et [Resaca](cite.html#universe-tail-concerto). Le premier quartier enroule ses rues autour d’un phare. Dans le second, les quais des îlots suspendus donnent sur un dirigeable. Dans **Panoramas racontés**, cherche « pêcheurs de Kurouzu » ou « pilotes de Resaca ». Le premier panorama de chaque quartier de cette série révèle une note en français et en anglais.
 
@@ -255,7 +383,7 @@ Les 50 centres de cette série réunissent **749 voies**, **726 emprises** et **
 
 Dans la **boussole**, ouvre **Parcourir les quartiers**. L’aperçu de chaque lieu montre les environs de l’arrivée et indique combien de relais sont activés. Une fois les deux relais allumés, la mention **Passage ouvert** apparaît. Choisis l’image pour rejoindre le quartier ou l’un des trois boutons pour viser un panorama précis. Les aperçus apparaissent par pages de six, uniquement pendant la consultation de l’index.
 
-Le filtre **Panoramas racontés** rassemble 250 quartiers. Cherche « palier du huitième » pour trouver l’hôtel de Chainsaw Man, puis marche jusqu’au premier panorama. Après la découverte, tu peux relire le récit depuis la fiche de la boussole, même après avoir changé de quartier.
+Le filtre **Panoramas racontés** rassemble 300 quartiers. Cherche « palier du huitième » pour trouver l’hôtel de Chainsaw Man, puis marche jusqu’au premier panorama. Après la découverte, tu peux relire le récit depuis la fiche de la boussole, même après avoir changé de quartier.
 
 Dans l’[atlas hors ligne](cite.html), ouvre **Panoramas racontés** puis cherche « sentier des igloos » ou « igloo trail ». Sous la carte, ouvre **Récit du panorama** pour lire les textes français et anglais et tracer le chemin de la visite. La bible présente les textes avant déblocage pour faciliter la revue des décors. Elle ne modifie aucune sauvegarde.
 
@@ -343,7 +471,7 @@ Dans l’[atlas hors ligne](cite.html), ouvre **Panoramas racontés** puis cherc
 
 Les 50 centres de cette série réunissent **751 voies**, **740 emprises** et **671 décors indépendants**. Le terrain intègre directement les 69 autres emprises. Avec les 50 versions ouvertes des passages, la série fournit 721 PNG centraux.
 
-Dans la **boussole**, ouvre **Parcourir les quartiers**, puis **Panoramas racontés**. Ce filtre rassemble les 250 quartiers dotés d’une observation locale en français et en anglais, parmi ceux que tu as débloqués. Cherche « registre de ponte » pour retrouver la ferme des Tweedy ou « miettes » pour rejoindre la cuisine d’Oggy. Marche jusqu’au premier panorama pour lire le récit. Les deux autres panoramas ont des noms propres au lieu. Le filtre conserve tes découvertes et le total de l’atlas.
+Dans la **boussole**, ouvre **Parcourir les quartiers**, puis **Panoramas racontés**. Ce filtre rassemble les 300 quartiers dotés d’une observation locale en français et en anglais, parmi ceux que tu as débloqués. Cherche « registre de ponte » pour retrouver la ferme des Tweedy ou « miettes » pour rejoindre la cuisine d’Oggy. Marche jusqu’au premier panorama pour lire le récit. Les deux autres panoramas ont des noms propres au lieu. Le filtre conserve tes découvertes et le total de l’atlas.
 
 Les fiches de ce lot ajoutent 44 références qui évoquent le lieu et 6 références de contexte. Les tracés, les raccourcis et les dessins du jeu sont des créations pour la Cité. Ouvre le lien de chaque quartier pour examiner ses deux états de passage et exporter ses calques.
 
@@ -525,9 +653,9 @@ Dans la **boussole**, ouvre **Parcourir les quartiers**, puis **Centres adaptés
 
 ### Des quais de Port Royal au village gaulois
 
-Ouvre **Galerie des 350 centres** dans l’atlas pour comparer les arrivées par groupes de six. Choisis une image pour passer au plan complet et à ses fiches de décor. Le champ de recherche accepte les mots dans le désordre, sans accents. Dans la boussole du jeu, le filtre **Centres adaptés** permet de parcourir les univers adaptés déjà accessibles. Essaie « Destiny Stargate » ou « île Mêlée ».
+Ouvre **Galerie des 400 centres** dans l’atlas pour comparer les arrivées par groupes de six. Choisis une image pour passer au plan complet et à ses fiches de décor. Le champ de recherche accepte les mots dans le désordre, sans accents. Dans la boussole du jeu, le filtre **Centres adaptés** permet de parcourir les univers adaptés déjà accessibles. Essaie « Destiny Stargate » ou « île Mêlée ».
 
-Les 38 centres de cette série ajoutent **593 voies**, **574 emprises** et **494 décors indépendants**. Les 80 emprises restantes appartiennent au sol. Avec les 38 variantes de portes ouvertes, la série fournit 532 PNG centraux. Les 40 extensions disposant d’une fiche locale `data/mosaicUniversePlaces.js` ont désormais toutes un centre sur mesure. Elles font partie du total de 350.
+Les 38 centres de cette série ajoutent **593 voies**, **574 emprises** et **494 décors indépendants**. Les 80 emprises restantes appartiennent au sol. Avec les 38 variantes de portes ouvertes, la série fournit 532 PNG centraux. Les 40 extensions disposant d’une fiche locale `data/mosaicUniversePlaces.js` ont désormais toutes un centre sur mesure. Elles font partie du total de 400.
 
 | Univers | Voies | Emprises | Repères de visite |
 |---|---:|---:|---|
@@ -669,13 +797,13 @@ Ces 18 centres ajoutent **262 voies** et **279 emprises**. Parmi celles-ci, **23
 
 Ces 16 centres comptent **235 voies**, **249 emprises** et **111 fiches de décors centraux**. Les façades, le sol et les itinéraires d’Ame, des deux époques de Boruto, de Namek, de Mos Espa, de South Vale, de Matrix, du Nexus et de Nadir-9 ont été retravaillés.
 
-Les 350 centres réunissent **5 207 voies** et **5 228 emprises** dans leurs plans dédiés. La simulation vérifie 7 000 trajets et 700 traversées chronométrées dans les deux sens. Les captures montrent l’arrivée dans le jeu. Les essais au clavier et au tactile simulé à Moulinsart, dans le gouffre de Reflets d’Acide, à Port Royal, sur l’île de Mêlée, à Rapture et au Marché de Cuivre couvrent aussi le plan illustré, le zoom, les deux relais, l’ouverture du passage et le retour à la Galerie.
+Les 400 centres réunissent **5 824 voies** et **5 962 emprises** dans leurs plans dédiés. La simulation vérifie 8 000 trajets et 800 traversées chronométrées dans les deux sens. Les captures montrent l’arrivée dans le jeu. Les essais au clavier et au tactile simulé à Moulinsart, dans le gouffre de Reflets d’Acide, à Port Royal, sur l’île de Mêlée, à Rapture et au Marché de Cuivre couvrent aussi le plan illustré, le zoom, les deux relais, l’ouverture du passage et le retour à la Galerie.
 
 ![Les passerelles et les trois chutes de la Vallée perdue](captures/cite-vallee.jpg)
 
 ## Du territoire au tracé
 
-Les 175 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
+Les 125 autres quartiers disposent chacun de cinq choix de passage consécutifs, d’un ensemble de sorties sur la place et d’accès aux quais. Ces choix déterminent les rues, les îlots bâtis et les portes. Les variations de dimensions restent stables entre deux visites et entre les langues. Les sols, les constructions et les effets atmosphériques sont partagés selon 24 milieux.
 
 ![Les 24 bâtiments repères des mondes originaux](captures/cite-reperes.png)
 
@@ -687,11 +815,11 @@ Dans l’[atlas interactif](cite.html), choisis un lieu, puis **Atelier des spri
 
 Choisis ensuite un bâtiment dans la liste. **Situer sur le plan** agrandit la carte et encadre le bâtiment. Le damier permet de contrôler ses contours. **PNG transparent** extrait le rendu de référence. **Prompt .txt** conserve les sources, les matières, les dimensions, le pivot et la base de collision. Pour la porte des relais, bascule le raccourci dans le plan afin de comparer ses deux états. Les deux états partagent la même taille et le même pivot, y compris pour les barrières suspendues. Le pivot est exprimé depuis le coin supérieur gauche du PNG. Place-le au centre du bord inférieur de la collision, décalé de 24 unités vers le bas pour retrouver l’appui des pieds.
 
-La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 6 621 PNG transparents, dont 525 paires de passages. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
+La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 7 255 PNG transparents, dont 525 paires de passages. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
 
 ## Provenance et limites
 
-Le catalogue compte 24 mondes originaux avec leurs propres dossiers et 501 univers adaptés. Les 855 citations renvoient à 849 adresses distinctes. Les **501 adaptations** ont une référence externe consultée. Pour **323** d’entre elles (64,47 %), une source évoque le lieu ou un élément de son décor. Les **178** autres ont des références de contexte. Les 50 nouvelles compositions ont chacune au moins une source liée au lieu ou au décor. Les 51 références ajoutées comprennent la galerie de Metal Slug 2 pour les toiles et le terrain du désert.
+Le catalogue compte 24 mondes originaux avec leurs propres dossiers et 501 univers adaptés. Les 871 citations renvoient à 865 adresses distinctes. Les **501 adaptations** ont une référence externe consultée. Pour **338** d’entre elles (67,47 %), une source évoque le lieu ou un élément de son décor. Les **163** autres ont des références de contexte. Les 50 nouvelles compositions ont une référence de lieu ou de décor. Pour Jersey Devil, la description de MobyGames nomme le musée d’art. Pour Killing Floor 2, le passage des Panoramas documente l’architecture des galeries couvertes parisiennes. Le trajet de secours dans la Cité est original.
 
 Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou une ambiance. La mention « lieu » ne garantit ni le visionnage de la séquence, ni l’exactitude des distances. Les prompts distinguent le contexte documentaire de la composition proposée. Pour corriger ou compléter les références, éditer [le registre](../../scripts/bibleCite/references.json), puis reconstruire l’atlas.
 
@@ -706,22 +834,23 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Panoramas accessibles dans les quartiers | 1 575 / 1 575 | 100 % |
 | Traversées aller et retour validées puis relues en sauvegarde | 1 050 / 1 050 | 100 % |
 | Promenades avec validation des trois étapes et rechargement | 1 575 / 1 575 | 100 % |
+| Quartiers avec épreuve ou parcours de proximité | 53 / 525 | 10,10 % |
 | Quartiers avec rallye photo et triptyque à débloquer | 525 / 525 | 100 % |
 | Clichés accessibles et relus en sauvegarde par simulation | 1 575 / 1 575 | 100 % |
 | Cartes postales de quartier déblocables | 525 / 525 | 100 % |
-| Approches des décors, passage fermé | 5 571 / 5 571 | 100 % |
+| Approches des décors, passage fermé | 6 205 / 6 205 | 100 % |
 | Quartiers avec prompt d’ensemble, export de sol et atelier de décors | 525 / 525 | 100 % |
-| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 350 / 525 | 66,67 % |
+| Cœurs de quartiers avec plan et architecture entièrement spécifiques | 400 / 525 | 76,19 % |
 | Extensions avec fiche de lieu locale et centre sur mesure | 40 / 40 | 100 % |
 | Mondes originaux avec centre sur mesure | 24 / 24 | 100 % |
 | Notes de promenade bilingues des mondes originaux | 72 / 72 | 100 % |
-| Univers adaptés avec centre sur mesure | 326 / 501 | 65,07 % |
-| Adaptations avec récit bilingue du premier panorama | 250 / 501 | 49,90 % |
+| Univers adaptés avec centre sur mesure | 376 / 501 | 75,05 % |
+| Adaptations avec récit bilingue du premier panorama | 300 / 501 | 59,88 % |
 | Adaptations avec source externe | 501 / 501 | 100 % |
-| Adaptations avec source sur le lieu ou le décor | 323 / 501 | 64,47 % |
-| Univers avec missions de personnages, 100 missions au total | 61 / 525 | 11,62 % |
+| Adaptations avec source sur le lieu ou le décor | 338 / 501 | 67,47 % |
+| Univers avec missions de personnages, 124 missions au total | 85 / 525 | 16,19 % |
 
-Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 464 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
+Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 440 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
 
 ## Vérification et mise à jour
 

@@ -58,7 +58,8 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         control.tap() if mobile else control.click()
 
     def capture(step):
-        page.screenshot(path=args.output / f'{district}-{width}-{step}.png')
+        page.screenshot(path=args.output / f'{district}-{width}-{step}.png',
+                        style='.combat-qa-toolbar { visibility: hidden !important }')
 
     def here():
         return page.evaluate('''() => {
@@ -71,6 +72,77 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         expect(plan).to_be_visible()
         expect(plan).to_have_attribute('data-map-biome', biome)
         assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
+
+    def challenge():
+        show_map()
+        panel = plan.locator('[data-trial]')
+        kind = panel.get_attribute('data-trial')
+        panel.scroll_into_view_if_needed()
+        expect(panel.locator('.trial-lights')).to_have_css('display', 'flex')
+        assert panel.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
+        capture('trial')
+        checklist = panel.locator('.trial-route')
+        press(checklist.locator('summary'))
+        expect(checklist.locator('[aria-current=step]')).to_have_count(1)
+        assert checklist.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
+        press(checklist.locator('summary'))
+        press(panel.locator('[data-trial-start]'))
+        expect(plan).to_be_hidden()
+        total = page.evaluate('__sceneQA.state().trialRun.trial.points.length')
+        for n in range(total):
+            if n:
+                show_map()
+                expect(panel).to_have_attribute('data-step', str(n))
+                before = page.evaluate('JSON.stringify(__sceneQA.state().trialRun)')
+                if n == 1:
+                    page.wait_for_timeout(200)
+                    assert before == page.evaluate('JSON.stringify(__sceneQA.state().trialRun)')
+                press(panel.locator('[data-trial-walk]'))
+                expect(plan).to_be_hidden()
+            if n in [0,1] or (kind == 'motorball' and n == 11):
+                page.wait_for_timeout(260)
+                capture('trial-run-' + str(n))
+            if kind in ('arches','errand'):
+                page.wait_for_function('''n => {
+                    const state = __sceneQA.state();
+                    const point = state.trialRun.trial.points[n];
+                    return !state.destination && Math.hypot(point.x-state.player.x, point.y-state.player.y) < 54;
+                }''',arg=n)
+                if n == 0:
+                    capture('trial-action')
+                    assert not page.evaluate('id => __sceneQA.characterMissions?.districtTrials?.[id]',district)
+                interact()
+            page.wait_for_function('''n => {
+                const state = __sceneQA.state();
+                return !state.destination && (!state.trialRun || state.trialRun.next===n+1);
+            }''',arg=n)
+            if n < total - 1:
+                assert page.evaluate('__sceneQA.state().trialRun.next') == n + 1
+        page.wait_for_function('''id => __sceneQA.characterMissions?.districtTrials?.[id] &&
+            !__sceneQA.state().trialRun''',arg=district)
+        record = page.evaluate('id => __sceneQA.characterMissions.districtTrials[id]',district)
+        assert record['id'] == kind
+        if kind == 'motorball':
+            a,b,c = record['splits']
+            assert 0 < a < b < c - 1000
+        else:
+            assert record['complete']
+        capture('trial-finish')
+        show_map()
+        expect(panel).to_have_attribute('data-step', str(total))
+        panel.scroll_into_view_if_needed()
+        assert panel.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
+        expect(panel.locator('.trial-lights [data-lit=true]')).to_have_count(total)
+        capture('trial-record')
+        if kind == 'arches':
+            press(panel.locator('[data-arch="sun"]'))
+            page.wait_for_function('''() => Math.hypot(__sceneQA.state().player.x - 205,
+                __sceneQA.state().player.y - 550) < 1''')
+            capture('arch-arrival')
+        else:
+            page.keyboard.press('Escape')
+        expect(plan).to_be_hidden()
+        print(world, width, 'challenge', kind, record, flush=True)
 
     def photo_hunt():
         show_map()
@@ -219,6 +291,11 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         press(pause)
         page.wait_for_function('t => __sceneQA.snapshot().t > t + 3', arg=frozen['t'])
         assert here()['x'] == initial['x']
+        if args.challenge or args.challenge_only:
+            challenge()
+            if args.challenge_only:
+                assert not errors, errors
+                return
         if args.photos:
             photo_hunt()
         for label, x, y in relays:
@@ -293,6 +370,8 @@ if __name__ == '__main__':
     parser.add_argument('--notes', action='store_true', help='Read a discovered lookout story or walk the three field notes in original worlds.')
     parser.add_argument('--scenery', action='store_true', help='Follow an illustrated route to a piece of scenery.')
     parser.add_argument('--photos', action='store_true', help='Walk to all three photo subjects and export the triptych.')
+    parser.add_argument('--challenge', action='store_true', help='Complete the local challenge and verify its record.')
+    parser.add_argument('--challenge-only', action='store_true', help='Stop after verifying the local challenge record.')
     parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')
     options = parser.parse_args()
     worlds = districts()

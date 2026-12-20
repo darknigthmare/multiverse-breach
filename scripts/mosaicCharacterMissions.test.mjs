@@ -667,7 +667,7 @@ test('an original-world delivery survives a district change, blocks a second pic
 
 test('every new pack case needs its own live sender and exhibit and offers two distinct journeys', () => {
   const cases = allCatalog.filter(m => guestWorlds.includes(m.universe) && !['Halo', 'Alien'].includes(m.universe));
-  assert.equal(cases.length, 38);
+  assert.equal(cases.length, 62);
   const orders = new Set(), itineraries = new Set();
   for (const mission of cases) {
     const { universe, heroId } = mission;
@@ -709,4 +709,49 @@ test('every new pack case needs its own live sender and exhibit and offers two d
   }
   assert.equal(itineraries.size, 2 * cases.length);
   assert.deepEqual(orders, new Set(['marker/exhibit/decision', 'exhibit/marker/decision', 'exhibit/decision/marker']));
+});
+
+test('satellite investigations keep the walked evidence and the sender’s reply across a language change', () => {
+  const cases = allCatalog.filter(({ universe }) => guestWorlds.includes(universe)
+    && !getDlcManifest(universe).modules.some(module => module.path === 'data/mosaicUniversePlaces.js'));
+  assert.equal(new Set(cases.map(m => m.universe)).size, 24);
+  for (const mission of cases) for (const branch of [0, 1]) {
+    const { step, progress: initial } = atNewRoute(branch, mission.id);
+    const chosen = initial.records[mission.id].choiceId;
+    const points = getMosaicMissionWalkSpec(step).points;
+    const [before, after] = branch ? ['en', 'fr'] : ['fr', 'en'];
+    let progress = initial;
+    for (const [index, point] of points.entries()) {
+      // Save on the first leg. The next clue and the quiz must refer to the
+      // very same places even when the journal reopens in the other language.
+      const lang = index ? after : before;
+      const objective = getMosaicCharacterMissionObjective(progress, mission, lang);
+      assert.equal(objective.walk.visited, index);
+      assert.ok(objective.text.includes(point.label[lang]));
+      assert.equal(getMosaicCharacterMissionCargo(progress, lang)?.label, step.cargo?.label[lang]);
+      const move = advanceMosaicCharacterMissionWalk(progress, mission, {
+        districtId: mission.districtId, from: { x: point.x - 2, y: point.y }, to: point,
+        distance: 2, speed: 2.35, elapsedMs: 1000 / 60
+      }, lang);
+      assert.ok(move.changed);
+      progress = normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(move.progress)));
+    }
+    const delivery = advanceMosaicCharacterMission(progress, mission, resolved(progress, mission), after);
+    assert.ok(delivery.changed);
+    assert.equal(getMosaicCharacterMissionCargo(delivery.progress, after), null);
+    const quiz = getMosaicCharacterMissionObjective(delivery.progress, mission, after).step;
+    assert.equal(quiz.id, 'recall');
+    for (const lang of ['fr', 'en']) {
+      const labels = quiz.choices.map(answer => answer.label[lang]);
+      assert.equal(new Set(labels).size, points.length);
+      assert.deepEqual(new Set(labels), new Set(points.map(point => point.label[lang])));
+    }
+    const answer = quiz.choices.find(option => option.valid);
+    const recalled = resolveMosaicCharacterMission(delivery.progress, mission, answer.id, after);
+    assert.equal(recalled.progress.records[mission.id].choiceId, chosen);
+    const reply = advanceMosaicCharacterMission(recalled.progress, mission, resolved(recalled.progress, mission), after);
+    assert.ok(reply.changed);
+    assert.equal(reply.feedback, mission.steps.at(-2).byChoice[chosen].dialogue[after]);
+    assert.equal(getMosaicCharacterMissionObjective(reply.progress, mission, before).targetId, mission.anchorId);
+  }
 });

@@ -51,6 +51,30 @@ import * as dlcMeridienCreux from '../../DLC/MeridienCreux/data/mosaicCharacterM
 import * as dlcViridienneUltime from '../../DLC/ViridienneUltime/data/mosaicCharacterMissions.js';
 import * as dlcLesAventuriersDuSurvivaure from '../../DLC/LesAventuriersDuSurvivaure/data/mosaicCharacterMissions.js';
 import * as dlcDoomSweeperSafeApocalypse from '../../DLC/DoomSweeperSafeApocalypse/data/mosaicCharacterMissions.js';
+import * as dlcDeadmanWonderland from '../../DLC/DeadmanWonderland/data/mosaicCharacterMissions.js';
+import * as dlcElfenLied from '../../DLC/ElfenLied/data/mosaicCharacterMissions.js';
+import * as dlcGantz from '../../DLC/Gantz/data/mosaicCharacterMissions.js';
+import * as dlcGunnm from '../../DLC/Gunnm/data/mosaicCharacterMissions.js';
+import * as dlcInuyashiki from '../../DLC/Inuyashiki/data/mosaicCharacterMissions.js';
+import * as dlcInvincible from '../../DLC/Invincible/data/mosaicCharacterMissions.js';
+import * as dlcMurderDrones from '../../DLC/MurderDrones/data/mosaicCharacterMissions.js';
+import * as dlcSwordArtOnlineGunGaleOnline from '../../DLC/SwordArtOnlineGunGaleOnline/data/mosaicCharacterMissions.js';
+import * as dlcDeponia from '../../DLC/Deponia/data/mosaicCharacterMissions.js';
+import * as dlcFlashback from '../../DLC/Flashback/data/mosaicCharacterMissions.js';
+import * as dlcGoatSimulator from '../../DLC/GoatSimulator/data/mosaicCharacterMissions.js';
+import * as dlcMagicka from '../../DLC/Magicka/data/mosaicCharacterMissions.js';
+import * as dlcNoob from '../../DLC/Noob/data/mosaicCharacterMissions.js';
+import * as dlcPalworld from '../../DLC/Palworld/data/mosaicCharacterMissions.js';
+import * as dlcSamMax from '../../DLC/SamMax/data/mosaicCharacterMissions.js';
+import * as dlcTailConcerto from '../../DLC/TailConcerto/data/mosaicCharacterMissions.js';
+import * as dlcTomba from '../../DLC/Tomba/data/mosaicCharacterMissions.js';
+import * as dlcDungeonMeshi from '../../DLC/DungeonMeshi/data/mosaicCharacterMissions.js';
+import * as dlcGhostbusters from '../../DLC/Ghostbusters/data/mosaicCharacterMissions.js';
+import * as dlcSpyXFamily from '../../DLC/SpyXFamily/data/mosaicCharacterMissions.js';
+import * as dlcBioShock from '../../DLC/BioShock/data/mosaicCharacterMissions.js';
+import * as dlcSpyro from '../../DLC/Spyro/data/mosaicCharacterMissions.js';
+import * as dlcRayman from '../../DLC/Rayman/data/mosaicCharacterMissions.js';
+import * as dlcKaamelott from '../../DLC/Kaamelott/data/mosaicCharacterMissions.js';
 
 const text = (fr, en) => ({ fr, en });
 export const localizeCityMission = (value, lang = 'fr') => value?.[lang === 'fr' ? 'fr' : 'en'] || '';
@@ -314,7 +338,31 @@ const guestInquiries = [
   dlcMeridienCreux.createCityInquiry(inquiryTools),
   dlcViridienneUltime.createCityInquiry(inquiryTools),
   dlcLesAventuriersDuSurvivaure.createCityInquiry(inquiryTools),
-  dlcDoomSweeperSafeApocalypse.createCityInquiry(inquiryTools)
+  dlcDoomSweeperSafeApocalypse.createCityInquiry(inquiryTools),
+  dlcDeadmanWonderland.createCityInquiry(inquiryTools),
+  dlcElfenLied.createCityInquiry(inquiryTools),
+  dlcGantz.createCityInquiry(inquiryTools),
+  dlcGunnm.createCityInquiry(inquiryTools),
+  dlcInuyashiki.createCityInquiry(inquiryTools),
+  dlcInvincible.createCityInquiry(inquiryTools),
+  dlcMurderDrones.createCityInquiry(inquiryTools),
+  dlcSwordArtOnlineGunGaleOnline.createCityInquiry(inquiryTools),
+  dlcDeponia.createCityInquiry(inquiryTools),
+  dlcFlashback.createCityInquiry(inquiryTools),
+  dlcGoatSimulator.createCityInquiry(inquiryTools),
+  dlcMagicka.createCityInquiry(inquiryTools),
+  dlcNoob.createCityInquiry(inquiryTools),
+  dlcPalworld.createCityInquiry(inquiryTools),
+  dlcSamMax.createCityInquiry(inquiryTools),
+  dlcTailConcerto.createCityInquiry(inquiryTools),
+  dlcTomba.createCityInquiry(inquiryTools),
+  dlcDungeonMeshi.createCityInquiry(inquiryTools),
+  dlcGhostbusters.createCityInquiry(inquiryTools),
+  dlcSpyXFamily.createCityInquiry(inquiryTools),
+  dlcBioShock.createCityInquiry(inquiryTools),
+  dlcSpyro.createCityInquiry(inquiryTools),
+  dlcRayman.createCityInquiry(inquiryTools),
+  dlcKaamelott.createCityInquiry(inquiryTools)
 ];
 export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),
   ...createDistrictContracts(factoryTools).map(freezeMission), ...createOriginalContracts(factoryTools).map(freezeMission),

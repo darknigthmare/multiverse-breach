@@ -5,6 +5,7 @@ export * as expandedUniverses from './data/expandedUniverses.js';
 export * as gearShopVisualContractsFirst40 from './data/gearShopVisualContractsFirst40.js';
 export * as heroes from './data/heroes.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as renderer from './data/renderer.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';
 export * as universeModifiers from './data/universeModifiers.js';
