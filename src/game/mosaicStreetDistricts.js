@@ -1,5 +1,5 @@
-import { path, block, site, checkpoint, run, flightDeck, policeQuarter } from './mosaicStreetPlans.js';
-
+import { path, block, site, checkpoint, run } from './mosaicStreetPlans.js';
+import { getCustomCityCore } from './mosaicCustomCores.js';
 import { STREET_ROUTES } from './mosaicStreetRoutes.js';
 
 // Street width and the piers flanking the square depend on construction
@@ -167,8 +167,8 @@ function foundation(district, biome) {
 }
 
 export function universeLayout(district) {
-  if (district.universe === 'Halo') return flightDeck();
-  if (district.universe === 'Resident Evil' || district.universe === 'Resident Evil 2') return policeQuarter();
+  const custom = getCustomCityCore(district);
+  if (custom) return custom.plan(district);
   const biome = district.place?.biome;
   const type = district.place?.type;
   return foundation(district, Object.hasOwn(courses, biome) ? biome

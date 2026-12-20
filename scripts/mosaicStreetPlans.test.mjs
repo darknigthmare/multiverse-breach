@@ -142,7 +142,10 @@ test('each street direction describes a local crossing, with its own intersectio
     assert.match(quays, /^[EWB-]$/);
     const layout = getMosaicCityLayout(district);
     assert.deepEqual([layout.flow.fr, layout.flow.en], [fr,en]);
-    const sections = layout.paths.map(p=>p.id);
+    // Keep checking the original intersections in compact campaign previews.
+    const preview = getMosaicCityLayout({ ...district, worldW:1920, worldH:1180 });
+    assert.deepEqual([preview.flow.fr, preview.flow.en], [fr,en]);
+    const sections = preview.paths.map(p=>p.id);
     for (let n = 0; n < 5; n++) {
       assert.equal(sections.includes('ramp-' + n), exits.includes(String(n)));
       assert.equal(sections.includes('fork-' + n), blocks[n] === 'F');

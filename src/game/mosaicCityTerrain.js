@@ -1,9 +1,6 @@
+import { getCustomCityCore } from './mosaicCustomCores.js';
 import { drawLeafEraFloor, drawLeafEraAir } from './mosaicLeafEras.js';
-import { drawLeafGround, drawLeafAir } from './mosaicLeafGround.js';
-import { drawLeafLandmark } from './mosaicLeafArchitecture.js';
 import { drawOuterLandmark } from './mosaicOuterArchitecture.js';
-import { drawRingGround, drawRingLandmark, drawRingAir } from './mosaicRingArt.js';
-import { drawRainGround, drawRainLandmark, drawRainAir } from './mosaicRainArt.js';
 import { drawBiomeGround, drawBiomeAir } from './mosaicBiomeGround.js';
 import { drawBiomeLandmark } from './mosaicBiomeArchitecture.js';
 import { MOSAIC_PERSON_FOOT_OFFSET, getMosaicZoneAnchor } from './mosaicCityRuntime.js';
@@ -14,16 +11,9 @@ const FOOT = MOSAIC_PERSON_FOOT_OFFSET;
 const CIRCLE = Math.PI * 2;
 const floors = new WeakMap();
 const worldArt = { ground: drawBiomeGround, prop: drawBiomeLandmark, air: drawBiomeAir };
-const leafArt = { ground: drawLeafGround, prop: drawLeafLandmark, air: drawLeafAir };
-const ringArt = { ground: drawRingGround, prop: drawRingLandmark, air: drawRingAir };
-const rainArt = { ground: drawRainGround, prop: drawRainLandmark, air: drawRainAir };
 
 function localArt(district) {
-  if (!district.place?.biome) return null;
-  if (district.universe === 'Naruto' && district.worldW >= 2880 && district.worldH >= 1800) return leafArt;
-  if (district.universe === 'Halo') return ringArt;
-  if (district.universe === 'Resident Evil' || district.universe === 'Resident Evil 2') return rainArt;
-  return worldArt;
+  return district.place?.biome ? getCustomCityCore(district) || worldArt : null;
 }
 
 const palettes = {

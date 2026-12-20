@@ -123,12 +123,13 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         <label>{fr ? 'Quartier, univers ou panorama' : 'District, world or lookout'}
           <input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
         </label>
-        <label>{fr ? 'Progression' : 'Progress'}
+        <label>{fr ? 'Filtrer les quartiers' : 'Filter districts'}
           <select value={filter} onChange={event => { setFilter(event.target.value); setPage(0); }}>
             <option value="missing">{fr ? 'À terminer' : 'Unfinished'}</option>
             <option value="started">{fr ? 'En cours' : 'In progress'}</option>
             <option value="new">{fr ? 'Inexplorés' : 'Unexplored'}</option>
             <option value="complete">{fr ? 'Relevés' : 'Mapped'}</option>
+            <option value="custom">{fr ? 'Centres sur mesure' : 'Handcrafted centres'}</option>
             <option value="all">{fr ? 'Tous' : 'All'}</option>
           </select>
         </label>

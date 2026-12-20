@@ -1,0 +1,40 @@
+import civicCores from './mosaicCivicCores.js';
+import reefCore from './mosaicReefCore.js';
+import leafCores from './mosaicLeafCores.js';
+import midnightCores from './mosaicMidnightCores.js';
+import originsCores from './mosaicOriginsCores.js';
+import reactorsCores from './mosaicReactorsCores.js';
+import sunsCores from './mosaicSunsCores.js';
+import towersCores from './mosaicTowersCores.js';
+import { flightDeck, policeQuarter } from './mosaicStreetPlans.js';
+import { leafPlan } from './mosaicLeafPlan.js';
+import { drawLeafGround, drawLeafAir } from './mosaicLeafGround.js';
+import { drawLeafLandmark } from './mosaicLeafArchitecture.js';
+import { drawRingGround, drawRingLandmark, drawRingAir } from './mosaicRingArt.js';
+import { drawRainGround, drawRainLandmark, drawRainAir } from './mosaicRainArt.js';
+
+export const MOSAIC_DISTRICT_SIZE = Object.freeze({ worldW: 2880, worldH: 1800 });
+
+// The streets, architecture and studio always refer to the same district.
+export const CUSTOM_CITY_CORES = Object.freeze({
+  ...civicCores,
+  ...reefCore,
+  ...leafCores,
+  ...midnightCores,
+  ...originsCores,
+  ...reactorsCores,
+  ...sunsCores,
+  ...towersCores,
+  Naruto: { plan: leafPlan, ground: drawLeafGround, prop: drawLeafLandmark, air: drawLeafAir },
+  Halo: { plan: flightDeck, ground: drawRingGround, prop: drawRingLandmark, air: drawRingAir },
+  'Resident Evil': { plan: policeQuarter, ground: drawRainGround, prop: drawRainLandmark, air: drawRainAir }
+});
+
+export function getCustomCityCore({ universe, worldW, worldH }) {
+  // The two original compact plans also fit the smaller campaign previews.
+  if (universe === 'Halo') return CUSTOM_CITY_CORES.Halo;
+  if (universe === 'Resident Evil' || universe === 'Resident Evil 2') return CUSTOM_CITY_CORES['Resident Evil'];
+  if (worldW >= MOSAIC_DISTRICT_SIZE.worldW && worldH >= MOSAIC_DISTRICT_SIZE.worldH
+    && Object.hasOwn(CUSTOM_CITY_CORES, universe)) return CUSTOM_CITY_CORES[universe];
+  return null;
+}

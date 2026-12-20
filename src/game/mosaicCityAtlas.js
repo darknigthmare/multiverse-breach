@@ -1,3 +1,4 @@
+import { getCustomCityCore } from './mosaicCustomCores.js';
 import { cityFlowReading, cityFlowSpeed } from './mosaicCityFlow.js';
 import { getMosaicZoneAnchor, getMosaicNavigationObstacles, isMosaicPositionBlocked, isMosaicSegmentClear, planMosaicPath } from './mosaicCityRuntime.js';
 import { getCityRelayState, summarizeCityRelays } from './mosaicCityRelays.js';
@@ -150,6 +151,7 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'started' && (!count || complete)) return false;
     if (filter === 'complete' && !complete) return false;
     if (filter === 'new' && count) return false;
+    if (filter === 'custom' && !getCustomCityCore(district)) return false;
     return !term || [district.label, district.universe, ...views.map(view => view.title)]
       .some(value => value && searchable(value).includes(term));
   }).sort((a, b) => Number(a.complete) - Number(b.complete)

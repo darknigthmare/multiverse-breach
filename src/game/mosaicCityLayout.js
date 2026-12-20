@@ -1,14 +1,14 @@
 import { path, block, site } from './mosaicStreetPlans.js';
 import { universeLayout } from './mosaicStreetDistricts.js';
 import { extendMosaicDistrict } from './mosaicOuterDistrict.js';
-import { leafPlan } from './mosaicLeafPlan.js';
+import { MOSAIC_DISTRICT_SIZE } from './mosaicCustomCores.js';
 
-export const MOSAIC_DISTRICT_SIZE = Object.freeze({ worldW: 2880, worldH: 1800 });
+export { MOSAIC_DISTRICT_SIZE };
 
 function streets(district) {
   // Smaller rooms are used by old previews and by independent campaign tools.
   if (district.worldW < MOSAIC_DISTRICT_SIZE.worldW || district.worldH < MOSAIC_DISTRICT_SIZE.worldH) return universeLayout(district);
-  if (district.universe === 'Naruto') return leafPlan();
+  if (district.universe === 'Naruto') return universeLayout(district);
   return extendMosaicDistrict(district, universeLayout(district));
 }
 
