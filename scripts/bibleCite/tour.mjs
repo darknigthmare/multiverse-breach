@@ -1,3 +1,4 @@
+import { setupGallery } from './gallery.mjs';
 import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
 import { updateStudio } from './studio.mjs';
 import {getUniverseHubId, getCityAtlas} from '../../src/game/mosaicCityAtlas.js';
@@ -18,7 +19,9 @@ const worlds=JSON.parse($('data').textContent).map(([universe,place,file,refs,or
   universe, place, file, refs, original, concept, id:getUniverseHubId(universe), label:place.name,
   search:key([universe,place.name,place.landmark,place.mood].join(' ')), ...MOSAIC_DISTRICT_SIZE
 }));
-const customCount=worlds.filter(getCustomCityCore).length;
+const centres=worlds.filter(getCustomCityCore);
+setupGallery(centres,types,key);
+const customCount=centres.length;
 $('custom').textContent='Centres sur mesure · '+customCount;
 $('original').textContent='Mondes originaux · '+worlds.filter(d=>d.original).length;
 const plan=$('plan'), ctx=plan.getContext('2d');

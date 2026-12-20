@@ -49,9 +49,29 @@ with sync_playwright() as pw:
     p.screenshot(path='/tmp/k-studio.png')
     for w in [1366,390,320]:
         p.set_viewport_size({'width':w,'height':820})
+        p.locator('#browse').click()
+        expect(p.locator('#cards a')).to_have_count(6)
+        assert p.evaluate("gallery.scrollWidth <= gallery.clientWidth")
+        first = p.locator('#cards a').first.get_attribute('href')
+        p.locator('#later').click()
+        assert p.locator('#cards a').first.get_attribute('href') != first
+        p.locator('#earlier').click()
+        assert p.locator('#cards a').first.get_attribute('href') == first
+        p.locator('#galleryQuery').fill('zzzzzz')
+        expect(p.locator('#later')).to_be_disabled()
+        expect(p.locator('#cards a')).to_have_count(0)
+        p.locator('#galleryQuery').fill('ile melee')
+        expect(p.locator('#cards a')).to_have_count(1)
+        p.wait_for_function("document.querySelector('#cards canvas')?.getContext('2d').getImageData(300,175,1,1).data[3]===255")
+        p.locator('#cards a').click()
+        expect(p.locator('#world')).to_have_text('Secret of Monkey Island')
+        p.locator('#browse').click()
+        p.locator('#galleryQuery').fill('')
+        p.keyboard.press('Escape')
+        expect(p.locator('#gallery')).to_be_hidden()
         p.locator('#custom').click()
         custom_count = int(p.locator('#custom').inner_text().split()[-1])
-        assert custom_count>=62
+        assert custom_count>=100
         expect(p.locator('#places a')).to_have_count(custom_count)
         p.locator('#original').click()
         expect(p.locator('#places a')).to_have_count(24)
@@ -99,6 +119,32 @@ with sync_playwright() as pw:
             p.screenshot(path='/tmp/land-guide-390.png', full_page=True)
     assert not errors, errors
     print('3 viewport checks, 525 districts, links, zoom, detours and gate controls OK',flush=True)
+    # Compare every gallery page, including a partial last page, to the filter.
+    p.set_viewport_size({'width':1366,'height':920})
+    p.locator('#custom').click()
+    expected = p.locator('#places a').evaluate_all('links => links.map(a => a.hash)')
+    p.locator('#custom').click()
+    p.locator('#browse').click()
+    shown = []
+    images = set()
+    while len(shown) < len(expected):
+        p.wait_for_function("""() => {
+            const canvas = document.querySelectorAll('#cards canvas');
+            return canvas.length && [...canvas].every(c => c.getContext('2d').getImageData(300,175,1,1).data[3]===255);
+        }""")
+        shown.extend(p.locator('#cards a').evaluate_all('links => links.map(a => a.hash)'))
+        images.update(p.locator('#cards canvas').evaluate_all("""canvases => canvases.map(c => {
+            const thumb = document.createElement('canvas');
+            thumb.width=72; thumb.height=42;
+            thumb.getContext('2d').drawImage(c,0,0,72,42);
+            return thumb.toDataURL();
+        })"""))
+        if p.locator('#later').is_disabled():
+            break
+        p.locator('#later').click()
+    assert shown == expected and len(images) == len(expected)
+    p.locator('#dismiss').click()
+    print(len(images),'distinct arrivals in the offline gallery',flush=True)
     # Force every district through the actual drawing and route handlers.
     archive=ZipFile(args.pack,'w',compression=ZIP_DEFLATED) if args.pack else None
     if archive:

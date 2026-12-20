@@ -1,6 +1,6 @@
 # Multiverse Breach · Guide des Trames
 
-**20 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente de la Cité `9974bdfa9`
+**20 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente de la Cité `b3f8c61b7`
 
 [Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
@@ -17,14 +17,15 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 | Cité, quartier thématique et traversée bilingue | 525/525 · 100 % | 0 |
 | Cité, traversées réalisées dans les deux sens | 1 050/1 050 · 100 % | 0 |
 | Cité, bâtiments repères des mondes originaux | 24/24 · 100 % | 0 |
-| Cité, quartiers avec plan et bâtiments centraux entièrement spécifiques | 62/525 · 11,81 % | 463 |
+| Cité, quartiers avec plan et bâtiments centraux entièrement spécifiques | 100/525 · 19,05 % | 425 |
+| Cité, extensions avec fiche de lieu locale et centre sur mesure | 40/40 · 100 % | 0 |
 | Cité, mondes originaux avec centre sur mesure | 24/24 · 100 % | 0 |
 | Cité, notes de promenade bilingues des mondes originaux | 72/72 · 100 % | 0 |
-| Cité, univers adaptés avec centre sur mesure | 38/501 · 7,58 % | 463 |
+| Cité, univers adaptés avec centre sur mesure | 76/501 · 15,17 % | 425 |
 | Cité, étapes de promenade validées puis rechargées | 1 575/1 575 · 100 % | 0 |
 | Cité, atelier avec prompts et export PNG | 525/525 · 100 % | 0 |
 | Cité, adaptations avec source en ligne | 456/501 · 91,02 % | 45 |
-| Cité, adaptations avec référence du lieu ou du décor | 75/501 · 14,97 % | 426 |
+| Cité, adaptations avec référence du lieu ou du décor | 103/501 · 20,56 % | 398 |
 | Cité, univers avec missions de personnages | 61/525 · 11,62 % | 464 |
 | Mêlée, arènes documentées à partir des collisions | 570/570 · 100 % | 0 |
 | Mêlée, épreuves pacifiques documentées | 536/536 · 100 % | 0 |

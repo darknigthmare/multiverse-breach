@@ -146,7 +146,7 @@ const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').
 
 // Filters narrow the visible list only. The denominator is shared with the Trace.
 export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
-  const term = searchable(query.trim());
+  const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
   return index.entries.filter(({ district, complete, count, views }) => {
     if (filter === 'missing' && complete) return false;
     if (filter === 'started' && (!count || complete)) return false;
@@ -154,8 +154,11 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'new' && count) return false;
     if (filter === 'original' && !originalWalk(district.universe)) return false;
     if (filter === 'custom' && !getCustomCityCore(district)) return false;
-    return !term || [district.label, district.universe, ...views.map(view => view.title)]
-      .some(value => value && searchable(value).includes(term));
+    if (filter === 'adapted' && (originalWalk(district.universe) || !getCustomCityCore(district))) return false;
+    if (!words.length) return true;
+    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark,
+      ...views.map(view => view.title)].join(' '));
+    return words.every(word => text.includes(word));
   }).sort((a, b) => Number(a.complete) - Number(b.complete)
     || b.count * a.size - a.count * b.size
     || Number(b.district.id === currentId) - Number(a.district.id === currentId));

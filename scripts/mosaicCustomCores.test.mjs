@@ -3,19 +3,31 @@ import assert from 'node:assert/strict';
 import { CUSTOM_CITY_CORES, getCustomCityCore } from '../src/game/mosaicCustomCores.js';
 import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
 import { filterCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
-import { isMosaicSegmentClear, isMosaicPositionBlocked } from '../src/game/mosaicCityRuntime.js';
+import { getMosaicSceneObstacles, isMosaicSegmentClear, isMosaicPositionBlocked, planMosaicPath } from '../src/game/mosaicCityRuntime.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
+import { DLC_PACK_MANIFESTS } from '../DLC/index.js';
 
 const worlds = districts.filter(getCustomCityCore);
+test('each DLC with a dedicated place profile has a playable custom centre', () => {
+  const dedicated = DLC_PACK_MANIFESTS.filter(p => p.modules.some(m => m.path === 'data/mosaicUniversePlaces.js'));
+  assert.ok(dedicated.length >= 40);
+  const names = new Set(worlds.map(d => d.universe));
+  assert.deepEqual(dedicated.filter(p => !names.has(p.universe)).map(p => p.universe), []);
+});
+
 const original = new Set(['Naruto', 'Halo', 'Resident Evil']);
 
 test('the compass limits custom districts to accessible worlds, including completed ones', () => {
   const full = getCityAtlasIndex(districts, {});
   const listed = (index, query) => filterCityAtlas(index, { filter: 'custom', query }).map(x => x.district.universe);
-  assert.ok(worlds.length >= 62);
+  assert.ok(worlds.length >= 100);
   assert.deepEqual(new Set(listed(full)), new Set(Object.keys(CUSTOM_CITY_CORES)));
   assert.deepEqual(listed(full, 'poudlard'), ['Harry Potter']);
   assert.deepEqual(listed(full, 'konoha').sort(), ['Boruto: Naruto Next Generations', 'Boruto: Two Blue Vortex', 'Naruto']);
+  const adapted = filterCityAtlas(full, { filter: 'adapted' });
+  assert.equal(adapted.length, worlds.length - 24);
+  assert.deepEqual(listed(full, 'ile melee monkey'), ['Secret of Monkey Island']);
+  assert.deepEqual(listed(full, 'destiny stargate'), ['Stargate Universe']);
   const only = worlds.find(d => d.universe === 'Neon Requiem');
   const party = getCityAtlasIndex([districts[0], only], {
     cityAtlas: { [only.id]: ['horizon', 'residents', 'showcase'] }
@@ -23,6 +35,7 @@ test('the compass limits custom districts to accessible worlds, including comple
   assert.equal(party.complete, 1);
   assert.deepEqual(listed(party), [only.universe]);
   assert.equal(party.total, 6);
+  assert.deepEqual(filterCityAtlas(party, { filter: 'adapted' }), []);
   assert.equal(getCustomCityCore({ universe:'constructor', worldW:2880, worldH:1800 }), null);
 });
 
@@ -45,6 +58,19 @@ test('each centre owns its geometry, five stops and artwork in the playable room
     assert.ok(isMosaicPositionBlocked(closed.gate, locked), key);
     const unlocked = getMosaicLayoutObstacles(open);
     assert.ok(!isMosaicPositionBlocked(closed.gate, unlocked), key);
+    // Both approaches must be standable with the gate still down. Include
+    // service desks so the detour is one that a player can actually follow.
+    const scenery = getMosaicSceneObstacles(district, district.zones);
+    const solid = [...scenery, ...locked];
+    const gate = closed.gate;
+    const north = { x: gate.x, y: gate.y - gate.h / 2 - 24 };
+    const south = { x: gate.x, y: gate.y + gate.h / 2 + 24 };
+    assert.ok(!isMosaicPositionBlocked(north, solid) && !isMosaicPositionBlocked(south, solid), key);
+    assert.ok(!isMosaicSegmentClear(north, south, solid), key);
+    const detour = planMosaicPath(north, south, district, solid);
+    assert.ok(detour.length > 1, key);
+    assert.deepEqual(detour.at(-1), south, key);
+    assert.ok(isMosaicSegmentClear(north, south, [...scenery, ...unlocked]), key);
     for (const { id, points } of open.paths) {
       for (let i=1; i<points.length; i++) {
         const [x,y] = points[i-1], [u,v] = points[i];

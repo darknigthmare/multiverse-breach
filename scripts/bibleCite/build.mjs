@@ -40,7 +40,10 @@ for(const [universe, refs] of Object.entries(sources)) {
 }
 // The overview must report the same catalogue as the offline map.
 const adapted = records.filter(record => !record[4]);
+const localPacks = DLC_PACK_MANIFESTS.filter(p => p.modules.some(m => m.path==='data/mosaicUniversePlaces.js'));
 const counts = {
+  localPacks: localPacks.length,
+  localCentres: localPacks.filter(({universe}) => getCustomCityCore({universe,...MOSAIC_DISTRICT_SIZE})).length,
   total: worlds.length,
   custom: worlds.filter(universe => getCustomCityCore({ universe, ...MOSAIC_DISTRICT_SIZE })).length,
   originals: records.length - adapted.length,
