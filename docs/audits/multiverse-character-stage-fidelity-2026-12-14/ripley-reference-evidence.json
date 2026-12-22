@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-14",
+  "baselineCommit": "7c5c51e",
+  "scene": {
+    "id": 50102,
+    "sourceSceneId": "narcissus_escape_1979",
+    "universe": "Alien",
+    "actorId": "ripley",
+    "requiredCommand": "suit"
+  },
+  "scope": "Scene-specific generated costume; no global wardrobe or save mutation.",
+  "canonicalFidelityApproved": false,
+  "referencePhotosRedistributed": false,
+  "references": [
+    {
+      "id": "ripley-1979-official-helmet",
+      "page": "https://www.20thcenturystudios.com/movies/alien",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/alien-40th_still1_4028x2692_2c8615ad.jpeg",
+      "classification": "Official distributor film still",
+      "generationInput": true,
+      "observed": [
+        "Adult Ripley face and curly brown hair inside the large clear pressure helmet.",
+        "Grey-white curved visor rim and warm facial lighting."
+      ],
+      "limits": [
+        "Close-up does not establish the entire suit or walking poses."
+      ],
+      "sha256": "90157a660a50f4fa827a303b61355c038df2dfd809a24d68bc60a3e296de6b85",
+      "bytes": 313910,
+      "dimensions": [
+        1300,
+        730
+      ],
+      "reviewedVisually": true,
+      "referenceOnly": true
+    },
+    {
+      "id": "ripley-compression-neca-full-body",
+      "page": "https://store.necaonline.com/blogs/behind-the-scenes/closer-look-alien-series-4-action-figures",
+      "url": "https://necaonline.com/wp-content/uploads/2015/06/1300x-Ripley_Spacesuitsuit.jpg",
+      "classification": "Manufacturer photograph of licensed NECA figure; secondary costume reconstruction",
+      "generationInput": true,
+      "observed": [
+        "White-grey rounded helmet, crest and twin lower fittings; clear visor showing Ripley.",
+        "Layered trapezoid chest and shoulder plates, cross-laced arms/thighs, ribbed shin coverings, bulky boots and gloves.",
+        "Forearm controls, fabric folds and practical suit bulk."
+      ],
+      "limits": [
+        "Toy proportions, articulation seams and sculpted detail are not frame-accurate evidence of the screen costume.",
+        "Harpoon gun and Jones are visible in the photograph but excluded from this unarmed costume atlas."
+      ],
+      "sha256": "00989b50047e9b552ab6f3e897631bad20e90a19d92f33015a2098654d056759",
+      "bytes": 167153,
+      "dimensions": [
+        961,
+        1300
+      ],
+      "reviewedVisually": true,
+      "referenceOnly": true
+    },
+    {
+      "id": "ripley-compression-neca-angle",
+      "page": "https://store.necaonline.com/blogs/behind-the-scenes/closer-look-alien-series-4-action-figures",
+      "url": "https://necaonline.com/wp-content/uploads/2015/06/1300x-Ripley17.jpg",
+      "classification": "Manufacturer staged photograph of licensed figure",
+      "generationInput": false,
+      "observed": [
+        "Three-quarter view corroborates suit bulk, chest overlap and helmet silhouette."
+      ],
+      "limits": [
+        "Staged toy scene, not a released-film still."
+      ],
+      "sha256": "b530f4550da0b99963a198a73c3470a58c5d3eff2668ca5b5c9c88f7953659d5",
+      "bytes": 193323,
+      "dimensions": [
+        861,
+        1300
+      ],
+      "reviewedVisually": true,
+      "referenceOnly": true
+    },
+    {
+      "id": "excluded-hanging-emergency-suit",
+      "page": "https://propstore.com/product/alien-1979/nostromo-shuttle-emergency-spacesuit/",
+      "url": "https://images.propstore.com/7a58618e709730317472f48a16e566f2.jpg",
+      "classification": "Auction photograph of a different hanging Narcissus emergency suit",
+      "generationInput": false,
+      "excluded": true,
+      "observed": [
+        "Plain fabric garment with sewn tubes, rectangular front control box and brown gloves."
+      ],
+      "limits": [
+        "Different visible construction from the selected Ripley compression-suit incarnation; excluded to avoid mixing costumes."
+      ],
+      "sha256": "0e307b061c9ee11cd73c5a172adcbe2dd93b2a57c8ba232a5399b44d37bf3caf",
+      "bytes": 243350,
+      "dimensions": [
+        826,
+        1800
+      ],
+      "reviewedVisually": true,
+      "referenceOnly": true
+    }
+  ],
+  "generated": {
+    "provider": "OpenAI",
+    "interface": "built-in image_gen",
+    "seed": "DLC/Alien/assets/images/characters/ripley-narcissus-pressure-suit-reference-seed-2026-12-14.png",
+    "atlas": "DLC/Alien/assets/sprites/generated/heroes/alien/ripley-narcissus-pressure-suit-source-scene-2026-12-14.png",
+    "process": "Costume/identity seed from inspected references, then sixteen generated poses, then existing deterministic atlas packing.",
+    "normalizationAudit": "../ripley-narcissus-pressure-suit-reference-sprite-2026-12-14.json",
+    "poses": {
+      "idle": 4,
+      "walk": 4,
+      "controlInteraction": 4,
+      "reaction": 4
+    },
+    "locks": [
+      "Adult face and body proportions.",
+      "White-grey compression suit, domed visor and helmet fittings.",
+      "Chest plates, layered shoulders, crossed lacing and ribbed shins."
+    ],
+    "limits": [
+      "Small costume details are reconstructed from the licensed figure rather than fully verified film frames.",
+      "Locomotion and interaction gestures are game adaptations.",
+      "No held grapple gun, seated harness pose or dedicated suit-equipping animation is delivered.",
+      "The existing pre-suit outfit remains the global Ripley sheet.",
+      "No full canonical 1:1 certification."
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-15",
+  "baseCommit": "c805d59d0024c134620d1193f6b946717e02897b",
+  "tests": {
+    "command": "node --test --test-reporter=spec scripts/portalFrankenturretSprite.test.mjs scripts/crustaceousRexSprite.test.mjs scripts/recordedStaticSpriteDelivery.test.mjs scripts/enemyRosterIdentityContracts.test.mjs scripts/spriteCatalogContracts.test.mjs scripts/crustaceousRexCanon.test.mjs scripts/spritePromptCatalogLoader.test.mjs scripts/riftDossierCharacterSourceLocks.test.mjs",
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "log": "followup-tests.txt"
+  },
+  "nativeRendering": {
+    "proof": "frankenturret-native.json",
+    "preview": "frankenturret-native.png",
+    "heightSamples": [
+      68,
+      96,
+      128,
+      240
+    ],
+    "facings": [
+      -1,
+      1
+    ],
+    "renders": 8,
+    "wholeSilhouette": true,
+    "feetWithinOnePixelOfGround": true,
+    "browserPlaythrough": false
+  },
+  "dataIntegrity": {
+    "newStaticImages": 1,
+    "unchangedOtherSpriteManifestEntries": 8114,
+    "otherRiftCatalogEntriesUnchanged": 3198,
+    "otherQualityArcsUnchanged": 1911,
+    "otherQualityReferencesUnchanged": 1908,
+    "fullSpritePromptQueueRegenerated": false,
+    "historicalAnimationLedgerModified": false
+  },
+  "additionalChecks": [
+    {
+      "command": "node node_modules/oxlint/bin/oxlint --max-warnings 0 scripts/portalFrankenturretSprite.test.mjs scripts/recordedStaticSpriteDelivery.mjs scripts/recordedStaticSpriteDelivery.test.mjs src/game/renderer.js src/game/spriteAssets.js DLC/Portal/data/enemies.js",
+      "status": "passed"
+    },
+    {
+      "command": "node scripts/buildDlcAssetManifests.mjs --check",
+      "status": "passed",
+      "dlcManifests": 505,
+      "assignedToDlc": 12573
+    },
+    {
+      "command": "node scripts/buildSpriteAvailability.mjs --check",
+      "status": "passed",
+      "uniqueAvailablePaths": 5522
+    },
+    {
+      "command": "node scripts/buildRiftDossierCatalog.mjs --check",
+      "status": "passed",
+      "entries": 3199
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "Node 24.24.0 locally; production engine declares Node 22.x.",
+    "No complete build or browser combat playthrough claimed.",
+    "The full npm run rift:audit is not passed locally: its asset-registry phase requires scene thumbnails not materialized in this sparse checkout.",
+    "Canonical artistic fidelity remains unverified; this is one static pose with pending animations."
+  ]
+}

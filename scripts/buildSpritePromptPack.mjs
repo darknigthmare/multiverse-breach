@@ -7,6 +7,7 @@ import {
   applySpriteCatalogContracts,
   LEGACY_SPRITE_ID_ALIASES
 } from './spriteCatalogContracts.mjs';
+import { loadRecordedStaticSpriteDeliveries } from './recordedStaticSpriteDelivery.mjs';
 
 const root = process.cwd();
 const sourceDir = path.join(root, 'src', 'game');
@@ -120,7 +121,7 @@ const main = async () => {
     { LORE_ITEM_OVERRIDES },
     { LORE_WORLD_BOSS_POLICIES },
     { STAGE_LORE_PROFILES, STAGE_ARC_LORE_PROFILES },
-    { getItemSpriteSrc }
+    { getItemSpriteSrc, getSpriteSheetLayout }
   ] = await loadSpritePromptCatalogs();
 
   const heroEntries = HEROES_DB.map(hero => {
@@ -355,12 +356,30 @@ const main = async () => {
   ], { strict: true });
   const provenanceLedger = await loadProvenanceLedger();
   const provenanceByAsset = new Map(provenanceLedger.map(record => [`${record.kind}:${record.id}`, record]));
+  let previousManifest;
+  try { previousManifest = JSON.parse(await fs.readFile(outManifest, 'utf8')); }
+  catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    previousManifest = { entries: [] };
+  }
+  // The prompt queue describes future work. A separately proven static
+  // delivery keeps its actual one-frame geometry and receipt in the manifest.
+  // Reject inconsistent receipts before writing the JSONL or either registry.
+  const staticDeliveries = await loadRecordedStaticSpriteDeliveries({
+    entries: all,
+    previousManifest,
+    readReceipt: async relative => JSON.parse(await fs.readFile(path.join(root, relative), 'utf8')),
+    readImage: output => fs.readFile(path.join(root, 'public', output.replace(/^\/+/, ''))),
+    getSpriteSheetLayout
+  });
   await fs.mkdir(outDir, { recursive: true });
   await fs.writeFile(outJsonl, all.map(entry => JSON.stringify(entry)).join('\n') + '\n', 'utf8');
   const manifestEntries = await Promise.all(all.map(async (item) => {
     const entry = { ...item };
     delete entry.prompt;
     delete entry.curatedPrompt;
+    const staticDelivery = staticDeliveries.get(`${item.kind}:${item.id}`);
+    if (staticDelivery) return { ...entry, ...staticDelivery };
     entry.available = await fileExists(entry.output);
     entry.source = entry.available ? 'openai' : null;
     const provenanceRecord = provenanceByAsset.get(`${item.kind}:${item.id}`);

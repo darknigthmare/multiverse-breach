@@ -1,0 +1,63 @@
+{
+  "baseline": "36aa8b2788352c7b122b358b49437f43b24cf1ac",
+  "head": "7523227cbf485eb07e1a45e3c4c1e1e5671c02fa",
+  "file": "docs/cg/roster-production-2026-10-18.json",
+  "previousSha256": "b6c2b1adbbd4deeb206973f6fb2859f3150df49392f0efecdfc065428e8b720f",
+  "currentSha256": "1de2bacb449cd3ff1d336b7f56ca1da8415e188afd86b1d38dfa7b7c546f39bf",
+  "wholePlanRebuilt": false,
+  "validation": "The current exported evidenceForSubject helper reproduces the baseline Naru identity exactly; it then derives the new identity. The existing generator rules propagate her unchanged unproduced CG01 continuity/missing fields and background characterContext. Every other roster row, summary, gallery status, and concise report remains byte-exact. Full build requires complete asset checkout in CI.",
+  "changes": [
+    {
+      "field": "plan.subjects.401.identity.incarnation",
+      "previous": null,
+      "current": "Prey (2022) - Naru, 1719 hunt costume with black eye paint"
+    },
+    {
+      "field": "plan.subjects.401.identity.identityLock",
+      "previous": null,
+      "current": "Naru from Prey (2022), during the 1719 hunt: long dark hair, black paint across the eyes, earth-toned fringed buckskin clothing, leggings and high fringed boots. Carry her hatchet with its attached rope. Keep the rope visible and preserve the costume, proportions and equipment across the gameplay poses."
+    },
+    {
+      "field": "plan.subjects.401.identity.equipment",
+      "previous": [],
+      "current": [
+        "Rope-tethered hatchet"
+      ]
+    },
+    {
+      "field": "plan.subjects.401.identity.missing",
+      "previous": [
+        "Choisir l’incarnation précise et sa continuité.",
+        "Ouvrir une référence visuelle source correspondant à cette incarnation et valider silhouette, visage ou anatomie, tenue et équipement."
+      ],
+      "current": [
+        "Ouvrir une référence visuelle source correspondant à cette incarnation et valider silhouette, visage ou anatomie, tenue et équipement."
+      ]
+    },
+    {
+      "field": "plan.subjects.401.identity.adaptationNote",
+      "previous": null,
+      "current": "source-locked-gameplay-adaptation"
+    },
+    {
+      "field": "plan.entries.805.themeContinuity",
+      "previous": null,
+      "current": "Prey (2022) - Naru, 1719 hunt costume with black eye paint"
+    },
+    {
+      "field": "plan.entries.805.missing",
+      "previous": [
+        "Choisir l’incarnation précise et sa continuité.",
+        "Ouvrir une référence visuelle source correspondant à cette incarnation et valider silhouette, visage ou anatomie, tenue et équipement."
+      ],
+      "current": [
+        "Ouvrir une référence visuelle source correspondant à cette incarnation et valider silhouette, visage ou anatomie, tenue et équipement."
+      ]
+    },
+    {
+      "field": "plan.backgrounds.805.characterContext",
+      "previous": "Arc Personnage - Naru",
+      "current": "Prey (2022) - Naru, 1719 hunt costume with black eye paint"
+    }
+  ]
+}

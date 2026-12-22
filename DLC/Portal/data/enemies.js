@@ -19,7 +19,13 @@ export function createEnemiesDb() {
 export function createCanonEnemyExpansion() {
   return ({
     monsters: [
-      { name: 'Frankenturret Cube', hp: 90, atk: 10, spd: 4, color: '#dfe6e9', weapon: 'hop_crush' },
+      {
+        name: 'Frankenturret Cube', hp: 90, atk: 10, spd: 4, color: '#dfe6e9', weapon: 'hop_crush',
+        incarnation: 'Portal 2 (2011) — Wheatley turret-cube hybrid',
+        spriteSource: '/sprites/generated/bosses/portal/frankenturret-cube.png',
+        referenceUrl: 'https://theportalwiki.com/wiki/File:Portal2_MonsterTurret_b.png',
+        visualAnchor: 'Portal 2 Weighted Storage Cube joined to two sentry turret fronts, white worn shells, two red optics and exposed black mechanical legs.'
+      },
       { name: 'Rocket Turret Mount', hp: 100, atk: 15, spd: 3, color: '#bdc3c7', weapon: 'rocket' },
       { name: 'Excursion Funnel Hazard', hp: 80, atk: 9, spd: 5, color: '#85c1e9', weapon: 'tractor_beam' }
     ],
