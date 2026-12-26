@@ -56,7 +56,7 @@ with sync_playwright() as pw:
                   changed(mode);
                   if(!document.querySelector('#fps svg rect'))throw Error(world.value+' walls');
                 }
-                if(document.querySelectorAll('svg').length!==3 || !document.querySelector('#kart polygon') ||
+                if(document.querySelectorAll('svg').length!==5 || !document.querySelector('#melee svg rect') || !document.querySelector('#duel svg path') || !document.querySelector('#kart polygon') ||
                   document.querySelectorAll('#runes button').length!==3 ||
                   new URL(document.getElementById('depth').href).searchParams.get('world')!==option.value)throw Error(world.value);
               }

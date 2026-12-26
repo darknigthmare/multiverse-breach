@@ -34,6 +34,7 @@ import { getMosaicStoryDestinations, getDistrictStories, canOpenCityEntry, getMo
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
 import { getRouteGuidance } from '../game/missionRouteGuidance.js';
+import WatchCampaign from './WatchCampaign.jsx';
 import MissionIndex, { MissionRouteHelp } from './MissionIndex.jsx';
 import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
@@ -8224,6 +8225,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     .map(itemId => SPECIAL_NEXUS_ITEMS[itemId])
     .filter(Boolean);
   const visibleUnlockedHeroes = HEROES_DB.filter(hero => unlockedHeroes.includes(hero.id));
+  const watchWorlds = useMemo(() => getMosaicUniverseCatalog(HEROES_DB,unlockedHeroes),[HEROES_DB,unlockedHeroes]);
   const inventoryGroups = [
     { id: 'all', label: { fr: 'Tout', en: 'All' }, count: getGearInInventory().length + getEventItemsInInventory().length + getSpecialNexusItemsInInventory().length },
     { id: 'gear', label: { fr: 'Reliques', en: 'Relics' }, count: getGearInInventory().length },
@@ -11200,6 +11202,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {/* Tab 1: Missions */}
         {activeTab === 'missions' && (
           <div className={browsingMode ? 'glass-panel mode-missions' : 'glass-panel'} style={{ padding: '20px', borderRadius: '8px' }}>
+            {missionScreen === 'index' && <WatchCampaign lang={lang} worlds={watchWorlds}
+              progress={activityProgress} update={setActivityProgress}/>}
             {missionScreen === 'index' ? (
               <MissionIndex
                 lang={lang}

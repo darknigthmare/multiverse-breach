@@ -1,3 +1,4 @@
+import { renderKartFrame } from '../game/kart/kartProjection.js';
 import { paletteSpriteImage } from '../game/spritePalette.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { getKartDriverFrame } from '../game/kart/kartRoster.js';
@@ -16,6 +17,19 @@ export default function KartSpritePreview({ spec, kind = 'driver', className = '
     if (!ctx) return undefined;
     setStatus('loading');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if(kind==='kart' && spec?.vehicleIdentity?.fit){
+      // A portable model may be newer than the pilot's installed static atlas.
+      const key=[spec.id,spec.modelVersion,spec.color,spec.accent,spec.detailColor].join('|');
+      if(paintCacheRef.current?.key!==key){
+        const frame=renderKartFrame(spec);
+        const pixels=ctx.createImageData(frame.width,frame.height);
+        pixels.data.set(frame.data);
+        paintCacheRef.current={key,pixels};
+      }
+      ctx.putImageData(paintCacheRef.current.pixels,0,0);
+      setStatus('ready');
+      return undefined;
+    }
     const illustration = typeof spec?.illustration2D === 'string' ? spec.illustration2D : spec?.illustration2D?.src;
     // Collection paint is defined on the model's projected atlas. A separately
     // authored illustration is never recoloured by the technical face mask.

@@ -122,3 +122,25 @@ test('Black Forest keeps its eight clues and locked exit in the Hub projection',
   assert.equal(objects.at(-1).kind, 'extraction');
   assert.equal(objects.at(-1).gatedBy, 'all-evidence');
 });
+
+test('504 district rules project the same named pads onto the atlas and every playable layout', () => {
+  let worlds = 0;
+  for (const row of free) {
+    const [ci,,di] = row.configs[2];
+    if (di == null) continue;
+    const c = pool[ci], description = pool[di], a = createSmashArena(customStage(row.name), W, H);
+    assert.equal(description.title, a.realm.title.fr);
+    assert.deepEqual(description.names, a.realm.marks.map(m => m.label.fr));
+    assert.deepEqual(description.plans[0], a.realm.marks.map(m => [m.deck, m.x, m.y, m.half]));
+    for (const [k, id] of c.maps.entries()) {
+      for (const [index, x, y, half] of description.plans[k]) {
+        const p = pool[id][index];
+        assert.ok(p.kind === 'main' && Math.abs(p.y - y) < .01 && p.x1 <= x - half && p.x2 >= x + half);
+      }
+    }
+    assert.ok(row.configs[0][2] == null && row.configs[8][2] == null);
+    worlds++;
+  }
+  assert.equal(worlds, 504);
+  assert.equal(missions.filter(m => m.config[2] != null).length, 541);
+});

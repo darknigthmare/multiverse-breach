@@ -1,3 +1,4 @@
+import { districtVenue } from './fighterDistricts.js';
 import manifest from './originalUniversesManifest.json' with { type: 'json' };
 
 // Local designs for Fighter. The venue and colours come from the world bible.
@@ -125,5 +126,5 @@ for (const { key, universe, stages, visual } of manifest.universes) {
 }
 
 export function fighterVenue(universe) {
-  return venues.get(universe);
+  return venues.get(universe) || districtVenue(universe);
 }

@@ -1,12 +1,12 @@
 # Multiverse Breach · Guide des Trames
 
-**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `e83840922`
+**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `776e315cb`
 
-[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des quatre modes](TERRAINS.md) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
+[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
 Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi les chapitres 28 et 29 de `docs/BIBLE_JEU.md`.
 
-Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [guide de visite](CITE.md). Le [bilan des terrains](TERRAINS.md) détaille les mesures actuelles du Kart, du FPS, de la Tactique et du RPG. Les compteurs de personnages et d’illustrations conservent leur périmètre initial.
+Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [guide de visite](CITE.md). Le [bilan des terrains](TERRAINS.md) détaille les mesures actuelles du Kart, du FPS, de la Tactique, du RPG, du Combat et de la Mêlée. Les compteurs de personnages et d’illustrations conservent leur périmètre initial.
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
@@ -58,6 +58,12 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 | Introductions d’arc hors de l’ancienne formule | 357 → 1 912/1 912 · 18,67 → 100 % | 0 |
 | Niveau 18, indices placés conformément à la consigne | 5 → 8/8 · 62,50 → 100 % | 0 |
 | Combat, formats testés avec arène sur toute la fenêtre et pause consultable | 5/5 · 100 % | 0 sur ces formats |
+| Combat, univers avec plaques de bonus | 525/525 · 100 % | 0 |
+| Mêlée, univers avec règle de royaume | 525/525 · 100 % | 0 |
+| Kart, pilotes avec carrosserie distincte | 1 912/1 912 · 100 % | 0 |
+| RPG, univers avec mission à bornes en incluant Les Veilleurs | 525/525 · 100 % | 0 |
+| Les Veilleurs, routes terminées dans le navigateur | 1 050/1 050 · 100 % | 0 |
+| Les Veilleurs, modules achetables répartis en six familles | 1 050/1 050 · 100 % | 0 |
 | Cité, annexes et souterrains distincts | 1 050/1 050 · 100 % | 0 |
 | Cité, caveaux avec gardien et tenue d’éclaireur | 525/525 · 100 % | 0 |
 | Cité, solutions validées avec ou sans liaison | 3 150/3 150 · 100 % | 0 |
@@ -120,14 +126,11 @@ Le [rapport de couleurs](palettes.json) s’obtient avec `npm run --silent audit
 
 ## Travaux ouverts
 
-Le relevé RPG inclut les 383 missions compatibles. Les tenues de l’éclaireur restent dans la collection de la Cité. Les lignes sur les modèles, tenues de héros et illustrations suivent les actifs dédiés.
+Les deux registres initiaux du RPG comptent 383 missions compatibles dans 239 univers. Les Veilleurs proposent une campagne parallèle dans les 525 univers, dont les 286 absents de ce relevé. Les tenues de l’éclaireur restent dans la collection de la Cité. Les lignes sur les tenues de héros et les illustrations suivent les actifs dédiés.
 
 | Production | Couverture | Reste |
 |---|---:|---:|
-| Missions RPG avec bornes, en univers distincts | 239/525 · 45,52 % | 286 |
-| Combat, univers avec plaques de bonus | 21/525 · 4,00 % | 504 |
-| Mêlée, univers avec règle de royaume | 21/525 · 4,00 % | 504 |
-| Kart, modèles individuels | 448/1 912 · 23,43 % | 1 464 |
+| RPG à bornes dans les deux registres initiaux, en univers distincts | 239/525 · 45,52 % | 286 |
 | Tenues fixes disponibles par personnage | 75/1 912 · 3,92 % | 1 837 |
 | Droits de tenue de héros équipables après tirage | 288/8 053 · 3,58 % | 7 765 |
 | Illustrations disponibles au plan CG | 1 952/28 672 · 6,81 % | 26 720 |
@@ -144,6 +147,9 @@ python3 scripts/bibleCite/practice.py
 python3 scripts/bibleCite/guardians.py
 python3 scripts/bibleCite/descent.py
 python3 scripts/bibleCite/terrains.py
+python3 scripts/bibleCite/garage.py
+python3 scripts/bibleCite/watch.py
+npm run test:districts
 node --test scripts/tacticsCityBattlefields.test.mjs scripts/extinctionDistricts.test.mjs scripts/rpgNexusTerrain.test.mjs
 npm run test:kart
 npm run bible:melee

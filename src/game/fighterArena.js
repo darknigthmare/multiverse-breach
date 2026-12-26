@@ -1,3 +1,4 @@
+import { acceptsPad, districtFollowUp, followsRoute } from './fighterDistricts.js';
 import { fighterVenue } from './fighterFields.js';
 import { COMBAT_STEP_MS } from './fixedStepClock.js';
 import { getUniverseStageAtmosphereDefault } from './melee/stageAtmosphereUniverseDefaults.js';
@@ -61,7 +62,11 @@ export function fighterArena(universe, material, width) {
   if (layout.field) {
     arena.field = layout.field;
     resetArenaCharges(arena);
-    for (const strip of lanes) if (!strip.edge) strip.reach = launchReach(strip);
+    const interior = lanes.filter(strip => !strip.edge).sort((a, b) => a.left - b.left);
+    for (const [index, strip] of interior.entries()) {
+      if (arena.field.district) strip.pad = index;
+      strip.reach = launchReach(strip);
+    }
   }
   return arena;
 }
@@ -83,6 +88,10 @@ export function launchFighter(fighter, arena, direction) {
       short: center + direction * lane.reach.short,
       long: center + direction * lane.reach.long
     };
+    if (lane.pad != null) {
+      fighter.leap.pad = lane.pad;
+      fighter.leap.direction = direction;
+    }
     if (autoBrake) fighter.leap.autoBrake = true;
   }
 }
@@ -131,6 +140,10 @@ export function tickArenaCharges(arena, dt) {
     charge.cooldown = Math.max(0, charge.cooldown - dt);
     charge.notice = Math.max(0, charge.notice - dt);
     if (!charge.notice) charge.result = null;
+    if (charge.follow) {
+      charge.follow.remaining -= dt;
+      if (charge.follow.remaining < 1e-8) charge.follow = null;
+    }
   }
 }
 
@@ -146,14 +159,28 @@ export function resolveArenaLanding(arena, fighter) {
     charge.result = 'miss';
     return;
   }
-  const gain = Math.min(amount, 100 - fighter[resource]);
-  if (gain <= 0) {
+  const district = arena.field.district;
+  const linked = district && followsRoute(charge.follow, fighter.leap, arc);
+  const gain = Math.max(0, Math.min(amount, 100 - fighter[resource]));
+  const extra = linked ? Math.max(0, Math.min(district.reward.amount,
+    100 - fighter.meter - (resource === 'meter' ? gain : 0))) : 0;
+  if (!gain && !extra) {
     charge.result = 'full';
     return;
   }
   fighter[resource] += gain;
   charge.cooldown = arena.field.recharge;
   charge.result = { resource, amount: Math.ceil(gain) };
+  if (district) {
+    // A different valid jump starts a new pair. A miss does not spend the
+    // old one. The second landing must happen before the window expires.
+    charge.follow = linked ? null : districtFollowUp(district, fighter.leap, arc, charge.cooldown);
+    if (linked) {
+      fighter.meter += extra;
+      charge.result.linked = true;
+      charge.result.extra = Math.ceil(extra);
+    }
+  }
 }
 
 // An AI may take a launch in its path if it needs the resource and can
@@ -163,7 +190,17 @@ export function arenaAiLaunch(arena, fighter, target) {
   const approach = Math.sign(target.x - fighter.x);
   const lane = arena.lanes.find(strip => strip.reach && strip.left <= fighter.x && strip.right >= fighter.x);
   if (!lane || Math.abs(fighter.x - (lane.left + lane.right) / 2) > arena.field.radius) return;
-  const direction = lane.direction || approach;
+  const follow = arena.charges[fighter.side].follow;
+  const direction = lane.direction || follow?.direction || approach;
+  // Finish a reachable pair if there is room in the meter and no threat
+  // at that destination. Never steer the CPU into a covered landing.
+  if (follow && fighter.meter < 100) {
+    for (const arc of ['long', 'short']) {
+      if (!followsRoute(follow, { pad: lane.pad, direction }, arc)) continue;
+      if (Math.abs(target.x - fighter.x - direction * lane.reach[arc]) >= 108)
+        return { direction, brake: arc === 'short' };
+    }
+  }
   const defensive = fighter.guard < 55;
   if (!defensive && (fighter.meter >= 30 || direction !== approach)) return;
   const resource = defensive ? 'guard' : 'meter';
@@ -190,7 +227,10 @@ export function fighterBonusText(result, lang) {
   if (result === 'full') return fr ? 'Déjà au max.' : 'Already full';
   if (!result) return '';
   const label = result.resource === 'guard' ? (fr ? 'garde' : 'guard') : (fr ? 'jauge' : 'meter');
-  return '+' + result.amount + ' ' + label;
+  const base = result.amount ? '+' + result.amount + ' ' + label : '';
+  if (!result.linked) return base;
+  return (base ? base + ' ' : '') + '✓' +
+    (result.extra ? ' +' + result.extra + (fr ? ' jauge' : ' meter') : '');
 }
 
 export function fighterFieldChoices(field, lang) {
@@ -232,9 +272,58 @@ function drawArenaTarget(ctx, actor, field, x, y, accent) {
   }
 }
 
+// The survey line is below the playable plane. Its five diamonds use
+// the same horizontal order and relief as the street route.
+function drawSurvey(ctx, arena, width, y) {
+  const { points } = arena.field.district;
+  ctx.beginPath();
+  const pin = ([x, height]) => [width * .11 + x * width * .78 / 1920, y + 46 + height * .028];
+  for (const [i, point] of points.entries()) {
+    if (i) ctx.lineTo(...pin(point));
+    else ctx.moveTo(...pin(point));
+  }
+  ctx.strokeStyle = '#061124';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.strokeStyle = arena.color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  for (const point of points) {
+    const [x, h] = pin(point);
+    ctx.save();
+    ctx.translate(x, h);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#061124';
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.fillStyle = arena.color;
+    ctx.fillRect(-4, -4, 8, 8);
+    ctx.restore();
+  }
+}
+
+function drawRelayMarks(ctx, arena, lane, x, y, occupied) {
+  const accent = occupied ? '#081827' : arena.color;
+  ctx.fillStyle = accent;
+  ctx.font = '900 17px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(String.fromCharCode(65 + lane.pad), x, y + 22);
+  for (const [side, dx, number, tint] of [['player', -1, 1, '#62fff1'], ['cpu', 1, 2, '#ff9866']]) {
+    const { follow, cooldown } = arena.charges[side];
+    if (!follow || cooldown > 0 || !acceptsPad(follow, lane.pad, lane.direction)) continue;
+    // Notches are on opposite ends, with the team number inside the tab.
+    const tip = x + dx * (lane.right - lane.left) / 2;
+    ctx.fillStyle = tint;
+    ctx.fillRect(tip - 9, y - 10, 18, 19);
+    ctx.fillStyle = '#081827';
+    ctx.font = '900 14px system-ui, sans-serif';
+    ctx.fillText(number, tip, y + 5);
+  }
+}
+
 export function drawFighterArena(ctx, arena, fighters, width, groundY) {
   const y = groundY + 13;
   ctx.save();
+  if (arena.field?.district) drawSurvey(ctx, arena, width, y);
   for (const lane of arena.lanes) {
     const x = (lane.left + lane.right) / 2;
     const occupied = fighters.some(actor => actor && actor.currentHp > 0 && actor.y >= groundY - 2
@@ -256,11 +345,18 @@ export function drawFighterArena(ctx, arena, fighters, width, groundY) {
     ctx.strokeStyle = occupied ? '#081827' : accent;
     ctx.lineWidth = 5;
     const inlay = arena.field && !lane.edge;
-    if (inlay) {
+    if (lane.pad != null) {
+      drawRelayMarks(ctx, arena, lane, x, y, occupied);
+      // A two-way relay has arrows on both sides instead of an emblem.
+      if (lane.direction) {
+        ctx.fillStyle = occupied ? '#081827' : accent;
+        drawInlay(ctx, arena.field, x - lane.direction * 28, y + 16);
+      }
+    } else if (inlay) {
       ctx.fillStyle = ctx.strokeStyle;
       drawInlay(ctx, arena.field, x - lane.direction * 19, y + 16);
     }
-    if (lane.direction) chevrons(ctx, x + (inlay ? lane.direction * 17 : 0), y + 16, lane.direction);
+    if (lane.direction) chevrons(ctx, x + (inlay ? lane.direction * (lane.pad == null ? 17 : 28) : 0), y + 16, lane.direction);
     else {
       chevrons(ctx, x - 30, y + 16, -1);
       chevrons(ctx, x + 30, y + 16, 1);

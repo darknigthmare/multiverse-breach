@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garage du Nexus · Multiverse Breach</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.45 system-ui;background:#08121f;color:#f4f4f9;--mint:#8ff0cf;--gold:#ffda8b}
+body{max-width:1330px;padding:22px clamp(14px,4vw,48px) 42px;margin:auto}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{border-bottom:1px solid #284253;padding-bottom:15px}
+header{margin:18px auto}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,49px);letter-spacing:-.04em}
+h2{font-size:clamp(19px,2.4vw,28px);line-height:1.15}
+label{display:grid;gap:5px;min-width:0}
+small,label,nav b{font:700 .83rem/1.55 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.065em;color:var(--mint)}
+a{color:var(--mint);text-underline-offset:4px;padding-block:9px}
+input,button,select{min-width:0;width:100%;font:600 16px/1.3 system-ui;cursor:pointer;background:#15273b;border:1px solid #506680;color:inherit;min-height:44px;border-radius:6px;padding:9px 10px;letter-spacing:normal}
+input{cursor:text}
+button{width:auto}
+button:hover,a:hover{color:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#bay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-block:18px}
+article{border:1px solid #445870;border-top:4px solid var(--tone);border-radius:11px;overflow:hidden;background:#112030;display:flex;flex-direction:column}
+article>div{padding:14px;display:grid;gap:8px;min-width:0}
+article .row{margin-top:auto}
+article p{color:#c3d6e5}
+article strong{color:var(--gold)}
+article .stage{display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at 50% 80%,#366077 0%,transparent 65%),repeating-linear-gradient(#7ccdee0d 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,#7ccdee0d 0 1px,transparent 1px 30px),#091321;overflow:hidden;padding:0}
+.stage>span{position:absolute;left:15px;top:10px;color:var(--mint);background:#081323;padding:2px 6px;border-radius:4px;font:bold 1rem monospace}
+canvas{image-rendering:pixelated;width:100%;display:block}
+.stage canvas{width:min(87%,350px)}
+.views{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.views button{padding:0;min-width:0;border-color:transparent;background:#0b1524}
+.views button[aria-pressed=true]{border-color:var(--mint);background:#21344d}
+#angles{width:min(250px,40vw)}
+footer{color:#a1bbd9;font-size:.94rem}
+[hidden]{display:none}
+@media(max-width:780px){#bay,#filters{grid-template-columns:1fr}.stage canvas{width:min(84%,280px)}.views{grid-template-columns:repeat(4,1fr)}.views canvas{margin:auto;max-width:64px}header{margin-block:12px}#angles{width:53vw}article>div{padding:12px}}
+</style>
+<nav><b>A.R.C.A. / Multiverse Breach</b><button id="lang">English</button></nav>
+<header>
+<div><small id="count"></small><h1 id="title"></h1></div>
+<div class="row"><button id="prev">←</button><select id="angles"></select><button id="next">→</button></div>
+</header>
+<section id="filters">
+<label><span id="what"></span><input id="query" type="search" autocomplete="off"></label>
+<label><span id="where"></span><select id="world"></select></label>
+</section>
+<p id="none" hidden role="status"></p>
+<main id="bay"></main>
+<template id="card"><article>
+<div><select class="choice"></select><h2></h2><small></small></div>
+<div class="stage"><canvas width="128" height="128"></canvas><span></span></div>
+<div><div class="views"></div><strong></strong><p></p></div>
+<div class="row"><a></a><button type="button" class="png"></button></div>
+</article></template>
+<footer><span id="note"></span></footer>
+<script type="application/json" id="models">@@models@@</script>
+<script>@@code@@</script>
+</html>

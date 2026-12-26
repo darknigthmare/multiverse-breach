@@ -8,6 +8,7 @@ const game = file => import('../../src/game/' + file + '.js');
 const { createSmashArena, SMASH_ARENA_LAYOUTS } = await game('smashArenas');
 const { STAGE_TOPOLOGY_CATALOG, createCanonicalTopologyPlatforms } = await game('melee/stageTopologyCatalog');
 const { createStageEventRuntime, tickStageEventRuntime } = await game('melee/stageEventEngine');
+const { projectDistrictMarks } = await game('melee/districtRealm');
 const { OriginalArenaFlow } = await game('melee/originalArenaFlow');
 const { finalePlatforms } = await game('melee/campaignPlatforms');
 const { EngineNonCombatTrial } = await game('nonCombatTrial');
@@ -89,7 +90,18 @@ function makeRepository() {
         ? finalePlatforms(W, H, index) : createCanonicalTopologyPlatforms(a.topologyId, W, H, index)));
     }
     const custom = !!stage.customBattle?.singleRoster;
-    if (a.realm && !realmData.has(a.id)) realmData.set(a.id, ref(realmCycles(a)));
+    const district = a.realm?.district ? a.realm : null;
+    const original = a.realm && !district;
+    if (original && !realmData.has(a.id)) realmData.set(a.id, ref(realmCycles(a)));
+    // A third slot carries the switches separately. Hundreds of neighbourhoods
+    // share identical physical layouts and must keep sharing that geometry.
+    const extra = district && a.eventIntensity !== 'off' ? [ref({
+      title: district.title.fr, task: district.task.fr, charge: district.charge, reward: district.reward,
+      window: district.window, first: district.first, count: district.count, period: district.periodMs,
+      names: district.marks.map(m => m.label.fr),
+      plans: maps.map(id => projectDistrictMarks(district.places, pool[id], W)
+        .map(({ deck, x, y, half }) => [deck, x, y, half]))
+    })] : [];
     return [ref({
       id: a.id, name: a.label.fr, topology: a.topologyId, intensity: a.eventIntensity, maps, theme: ref(a.theme),
       gravity: a.gravity || .25, jump: a.jump || -7.8, goal: custom ? 'elimination' : a.objective || 'waves',
@@ -97,9 +109,9 @@ function makeRepository() {
       anchors: ref({ spawns: a.spawns, pickups: a.pickups, nodes: custom ? [] : a.objectiveNodes,
         hazards: a.eventIntensity === 'off' ? [] : a.hazards, special: special(stage, a) }),
       events: ref(runtime.definitions), field: a.field ? ref(pick(a.field, 'type pads hint count')) : undefined,
-      realm: a.realm && a.eventIntensity !== 'off' ? realmData.get(a.id) : undefined,
-      mission: !!a.realm && !custom && stage.universe === a.source.universe && (stage.stageKey || stage.contentStageId) === a.source.stageKey
-    }), ref(sequence)];
+      realm: original && a.eventIntensity !== 'off' ? realmData.get(a.id) : undefined,
+      mission: !!original && !custom && stage.universe === a.source.universe && (stage.stageKey || stage.contentStageId) === a.source.stageKey
+    }), ref(sequence), ...extra];
   }
   function art(stage) {
     const plan = getStageLoreAssetPlan(stage, 'Smash');

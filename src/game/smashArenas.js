@@ -1,3 +1,4 @@
+import { districtRealm } from './melee/districtRealm.js';
 import { ORIGINAL_MELEE_ARENAS, originalArenaId } from './melee/originalArenas.js';
 import { getUniverseStageAtmosphereDefault } from './melee/stageAtmosphereUniverseDefaults.js';
 import { campaignField, campaignPlatforms } from './melee/campaignPlatforms.js';
@@ -904,6 +905,15 @@ export function createSmashArena(stage, width, height) {
     surface: recentProfile?.material || null
   }));
   const spawnData = base.spawns(width, height);
+  // Pilot topologies can lift the entire floor above the native spawn (e.g.
+  // the mobile office). Keep the original x and any valid airborne starts.
+  if (resolved.explicitTopology) {
+    for (const spawn of [...spawnData.heroes, ...spawnData.enemies, spawnData.boss]) {
+      if (!spawn) continue;
+      const floor = platforms.find(p => p.kind === 'main' && spawn.x >= p.x1 && spawn.x <= p.x2);
+      if (floor && spawn.y > floor.y) spawn.y = floor.y;
+    }
+  }
   const safePickups = base.pickups(width, height).map(pos => ({
     x: Math.round(clamp(pos.x, 36, width - 36)),
     y: Math.round(clamp(pos.y, 46, height - 38))
@@ -913,9 +923,11 @@ export function createSmashArena(stage, width, height) {
     x: Math.round(clamp(node.x, 36, width - 36)),
     y: Math.round(clamp(node.y, 46, height - 38))
   })) : [];
+  const district = !base.realm && !field ? districtRealm(stage, platforms, width) : null;
   return {
     ...base,
     ...(base.realm ? { realm: native ? base.realm : null } : {}),
+    ...(district ? { realm: district } : {}),
     label: field ? { fr: field.name[0], en: field.name[1] } : base.label,
     field,
     platforms,
@@ -972,7 +984,7 @@ export function getSmashArenaTheme(stage = {}, arena = {}) {
 }
 
 export function getSmashObjectiveText(arena, lang = 'fr') {
-  if (arena?.realm) {
+  if (arena?.realm && !arena.realm.district) {
     const en = lang === 'en';
     switch (arena.objective) {
       case 'capture': return en ? 'Hold the marked deck until the gauge fills.' : 'Tiens la plateforme marquée jusqu’au remplissage de la jauge.';

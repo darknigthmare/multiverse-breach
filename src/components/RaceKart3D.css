@@ -306,3 +306,33 @@
 .race-preflight-shell .race-track-option { overflow-wrap: anywhere; align-content: start; }
 .race-preflight-shell .race-track-option strong { font-size: 13px; line-height: 1.35; }
 .race-preflight-shell .race-track-option small { font-size: 11px; }
+
+.kart-inspector {
+  display:grid; min-width:0; margin:9px 0; border:1px solid #477781; border-radius:8px;
+  overflow:hidden; background:#0b1821; text-align:center;
+}
+.kart-inspector-image {
+  position:relative; height:174px; display:grid; place-items:center; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 70%,#1d535c 0%,#13283690 60%,transparent),
+    repeating-linear-gradient(90deg,transparent 0 23px,#6de1ec0c 23px 24px),
+    repeating-linear-gradient(transparent 0 23px,#6de1ec0c 23px 24px);
+}
+.kart-inspector-image canvas {
+  width:min(230px,100%);height:auto;position:absolute;top:50%;
+  transform:translateY(-56%);image-rendering:pixelated;
+}
+.kart-inspector[data-zoom=true] canvas { transform:translateY(-56%) scale(1.43) }
+.kart-inspector .kart-inspector-rotate {
+  display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;
+  gap:4px;border-top:1px solid #284857;font-size:13px;font-weight:700;color:#e9fffa
+}
+.kart-inspector button {
+  min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation;
+  border:1px solid #38616d;border-radius:4px;background:#183642;color:#dcfffa;font:inherit;
+}
+.kart-inspector .kart-inspector-rotate button,.kart-inspector-image button { font:600 24px/1 system-ui }
+.kart-inspector-image button { position:absolute;right:5px;top:5px;background:#112934da }
+.kart-inspector button:hover,.kart-inspector button[aria-pressed=true] { color:#ffe19d;border-color:currentColor }
+.kart-inspector button:focus-visible { outline:3px solid #f4c578;outline-offset:-3px }
+.kart-inspector-parts { display:grid;gap:3px;padding:8px 11px;text-align:left;color:#c1ddde;font-size:13px;line-height:1.45 }
+.kart-inspector-parts b { color:#81e7cd }

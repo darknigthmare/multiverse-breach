@@ -1,3 +1,6 @@
+import { NEXUS_KART_BODIES } from './kartWorkshop.js';
+import { buildWorkshopKart, buildWorkshopTail } from './kartWorkshopGeometry.js';
+
 /**
  * Recognisable vehicle silhouettes for the crossover kart catalogue.
  *
@@ -7,7 +10,7 @@
  * by putting its name into metadata. Nothing is picked from a hash or role.
  */
 export const KART_IDENTITY_MODELS = Object.freeze([
-  'warthog', 'narcissus', 'ghost', 'banshee', 'mako', 'x-wing', 'tie-fighter',
+  ...NEXUS_KART_BODIES, 'warthog', 'narcissus', 'ghost', 'banshee', 'mako', 'x-wing', 'tie-fighter',
   'falcon', 'puddle-jumper', 'lightcycle', 'delorean', 'ecto-wagon', 'batmobile',
   'tumbler', 'interceptor', 'saucer', 'gunship', 'dropship', 'starfighter',
   'shuttle', 'podracer', 'speeder', 'hoverboard', 'tank', 'apc', 'jeep', 'buggy',
@@ -148,7 +151,12 @@ export function buildKartIdentityGeometry(spec, context) {
   features.push(`identity:${model}`);
 
   // The reference silhouettes below are authored independently of driver role.
-  switch (model) {
+  const localBody = NEXUS_KART_BODIES.indexOf(model);
+  const fit = identity.fit || (localBody >= 0 ? { body:localBody, nose:0, side:0, tail:0, stance:0 } : null);
+  const workshop = fit && { ...context, landmark, slab };
+  if (localBody >= 0) {
+    ({ wheelX, wheelZ, radius, wheelWidth } = buildWorkshopKart(fit,workshop));
+  } else switch (model) {
     case 'warthog':
       wheelX = 0.95; wheelZ = 1.0; radius = 0.38; wheelWidth = 0.35;
       landmark('warthog-sloped-armored-bonnet', () => {
@@ -1836,6 +1844,7 @@ export function buildKartIdentityGeometry(spec, context) {
 
   // Even spacecraft adaptations are grounded karts. Their small dark rollers
   // sit beneath the hull instead of covering the iconic flight silhouette.
+  if (fit) buildWorkshopTail(fit.tail,workshop);
   const wheels = wheelLayout || SIDES.flatMap(side => (model === 'mako' ? [-1, 0, 1] : SIDES).map(front => ({
     id: `wheel-${front < 0 ? 'front' : front > 0 ? 'rear' : 'middle'}-${side < 0 ? 'left' : 'right'}`,
     pivot: [side * wheelX, radius, front * wheelZ], radius, width: wheelWidth, steering: front < 0

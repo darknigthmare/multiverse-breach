@@ -1,3 +1,4 @@
+import KartInspector from './KartInspector.jsx';
 import { applyDriverPalettes } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EngineRace, KART_GARAGE_UPGRADES, RACE_ASSETS, RACE_TRACKS } from '../game/engineRace';
@@ -361,7 +362,8 @@ export default function RaceMode({
     : ['arca_mirelle', 'player_anchor', ...unlockedHeroes]), [roster, unlockedHeroes]);
   const pilotSpec = useMemo(() => roster.find(pilot => pilot.heroId === pilotId) || null, [roster, pilotId]);
   const filteredPilots = useMemo(() => roster.filter(pilot => (!pilotUniverse || pilot.universe === pilotUniverse)
-    && `${pilot.name} ${pilot.universe}`.toLocaleLowerCase().includes(pilotQuery.toLocaleLowerCase()))
+    && (!pilotQuery || `${pilot.name} ${pilot.universe} ${pilot.kartName.fr} ${pilot.kartName.en}`
+      .normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().includes(pilotQuery.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase())))
     .sort((a, b) => Number(ownedPilotIds.has(b.heroId)) - Number(ownedPilotIds.has(a.heroId))
       || Number(b.heroId === 'arca_mirelle') - Number(a.heroId === 'arca_mirelle')
       || a.name.localeCompare(b.name)), [roster, pilotUniverse, pilotQuery, ownedPilotIds]);
@@ -1016,7 +1018,7 @@ export default function RaceMode({
           <section className="race-preflight-section">
             <span className="race-preflight-label">{lang === 'fr' ? '1. PILOTE' : '1. PILOT'}</span>
             <div className="kart-catalog-filters">
-              <input type="search" value={pilotQuery} onChange={event => { setPilotQuery(event.target.value); setPilotPage(0); }} placeholder={lang === 'fr' ? 'Rechercher un personnage…' : 'Search characters…'} aria-label={lang === 'fr' ? 'Rechercher un pilote' : 'Search drivers'} />
+              <input type="search" value={pilotQuery} onChange={event => { setPilotQuery(event.target.value); setPilotPage(0); }} placeholder={lang === 'fr' ? 'Pilote, univers ou kart…' : 'Driver, world or kart…'} aria-label={lang === 'fr' ? 'Rechercher un pilote' : 'Search drivers'} />
               <select value={pilotUniverse} onChange={event => { setPilotUniverse(event.target.value); setPilotPage(0); }} aria-label={lang === 'fr' ? 'Univers des pilotes' : 'Driver universe'}>
                 <option value="">{lang === 'fr' ? 'Tous les univers' : 'All universes'}</option>
                 {rosterUniverses.map(universe => <option key={universe}>{universe}</option>)}
@@ -1043,8 +1045,9 @@ export default function RaceMode({
 
           <section className="race-preflight-section">
             <span className="race-preflight-label">{lang === 'fr' ? '2. CHÂSSIS ET LIVRÉE' : '2. CHASSIS AND LIVERY'}</span>
-            <p className="race-preflight-description">{lang === 'fr' ? 'Le châssis appartient au pilote. Vos karts de collection apportent leur peinture ; les améliorations du garage règlent les performances.' : 'The pilot keeps their personal chassis. Collection karts provide their paint; garage upgrades determine performance.'}</p>
-            {pilotSpec?.vehicleIdentity && <div className="kart-identity-brief" data-vehicle-model={pilotSpec.vehicleIdentity.model}>
+            <p className="race-preflight-description">{lang === 'fr' ? 'Le châssis appartient au pilote. Les karts de collection apportent leur peinture. Le garage règle les performances.' : 'The pilot keeps their personal chassis. Collection karts provide their paint. Garage upgrades determine performance.'}</p>
+            {displayedKartSpec && <KartInspector key={displayedKartSpec.id+'-'+selectedKart?.id} spec={displayedKartSpec} lang={lang}/>}
+            {pilotSpec?.vehicleIdentity && (!pilotSpec.vehicleIdentity.fit || pilotSpec.vehicleIdentity.fit.edition) && <div className="kart-identity-brief" data-vehicle-model={pilotSpec.vehicleIdentity.model}>
               <strong>{pilotSpec.vehicleIdentity.referenceVehicle
                 ? (lang === 'fr' ? `Référence : ${pilotSpec.vehicleIdentity.referenceVehicle}` : `Inspired by ${pilotSpec.vehicleIdentity.referenceVehicle}`)
                 : (lang === 'fr' ? `Création pour ${pilotSpec.universe}` : `Created for ${pilotSpec.universe}`)}</strong>

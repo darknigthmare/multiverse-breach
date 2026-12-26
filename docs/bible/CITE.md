@@ -4,7 +4,7 @@
 
 ## Annexes, souterrains et tenues
 
-[Explorer le caveau du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Comparer les quatre modes](terrains.html) · [Commandes et règles du caveau](TERRAINS.md)
+[Explorer le caveau du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Comparer les six modes](terrains.html) · [Les Veilleurs](veilleurs.html) · [Garage](garage.html) · [Commandes et règles du caveau](TERRAINS.md)
 
 Le deuxième point de promenade ouvre une annexe indépendante dans chacun des 525 quartiers. Depuis la carte, choisis **Annexe et souterrain**, rejoins le repère et appuie sur **E**. Une borne par étage suffit pour descendre. Les points dorés précèdent un danger. Patiente avec **T** pour traverser au bon tour. Au deuxième étage, le repère doré offre un bonus de liaison.
 

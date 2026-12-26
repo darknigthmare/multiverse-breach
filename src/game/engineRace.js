@@ -1,3 +1,4 @@
+import { raceKartFrame } from './kart/kartProjection.js';
 import { paletteSpriteImage } from './spritePalette.js';
 import { formatRaceObjective, raceObjectiveLabel } from './scenePresentation.js';
 import { getKartForHero, getKartDriverFrame } from './kart/kartRoster.js';
@@ -3218,10 +3219,13 @@ export class EngineRace {
 
   drawCharacterKart2D(ctx, kart, x, bottom, width, height, direction = 0) {
     const spec = kart.kartSpec;
-    const image = this.getCharacterImage(this.kartImages, spec?.sprite2D?.src);
+    const fitted = spec?.vehicleIdentity?.fit;
+    const image = fitted
+      ? raceKartFrame(spec,direction % 8,this.kartImages,ctx.canvas?.ownerDocument)
+      : this.getCharacterImage(this.kartImages, spec?.sprite2D?.src);
     if (!image) return false;
     const liveryKey = `${spec.sprite2D.src}|${spec.livery?.sourceColor || ''}|${spec.color}`;
-    if (spec.livery && !this.kartLiveryImages.has(liveryKey)) {
+    if (!fitted && spec.livery && !this.kartLiveryImages.has(liveryKey)) {
       try { this.kartLiveryImages.set(liveryKey, recolorKartAtlas(image, spec)); }
       catch { this.kartLiveryImages.set(liveryKey, image); }
     }
@@ -3237,8 +3241,8 @@ export class EngineRace {
       ctx.drawImage(bust.image, seat.x, seat.y, seat.width, seat.height);
       break;
     }
-    const fw = image.naturalWidth / 8;
-    ctx.drawImage(kartImage, (direction % 8) * fw, 0, fw, image.naturalHeight, x - width / 2, bottom - height, width, height);
+    const fw = fitted ? image.width : image.naturalWidth / 8;
+    ctx.drawImage(kartImage, fitted ? 0 : (direction % 8) * fw, 0, fw, fitted ? image.height : image.naturalHeight, x - width / 2, bottom - height, width, height);
     ctx.restore();
     return true;
   }

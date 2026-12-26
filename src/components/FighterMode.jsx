@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
 import { readBrowserGamepads } from '../game/browserGamepads.js';
+import FighterDistrictGuide from './FighterDistrictGuide.jsx';
 import { fighterArena, fighterFieldChoices } from '../game/fighterArena.js';
 import { DUEL_WIDTH, DUEL_HEIGHT, fighterViewport, observeFighterViewport } from '../game/fighterViewport.js';
 import { createFighterGamepads, navigateFighterPause } from '../game/fighterGamepads.js';
@@ -627,14 +628,19 @@ export default function FighterMode({
     return sorted.slice(0, Math.max(1, playerHeroes.length)).map(hero => scaleHeroForFight(hero, averageLevel));
   }, [averageLevel, customConfig?.opponentTeamIds, heroLevels, heroes, opponentSeed, playerHeroes]);
 
+  const district = customConfig?.fighterDistrict;
+  const availableDistrict = district && !hiddenSet.has(district) && heroes.some(hero =>
+    hero.universe === district && (hero.id === 'player_anchor' || unlockedSet.has(hero.id))
+    && !disabledAssets.heroes?.includes(hero.id)
+  ) ? district : null;
   const arenaUniverse = useMemo(() => (
-    activeArchive?.universe
+    availableDistrict || activeArchive?.universe
       || playerHeroes.find(hero => getRecentUniverseLevelProfile(hero.universe))?.universe
       || opponentHeroes.find(hero => getRecentUniverseLevelProfile(hero.universe))?.universe
       || playerHeroes.find(hero => hero.universe)?.universe
       || opponentHeroes.find(hero => hero.universe)?.universe
       || 'Nexus de Convergence'
-  ), [activeArchive, opponentHeroes, playerHeroes]);
+  ), [activeArchive, availableDistrict, opponentHeroes, playerHeroes]);
   const arenaLevelProfile = useMemo(() => getRecentUniverseLevelProfile(arenaUniverse), [arenaUniverse]);
   const arena = useMemo(() => fighterArena(arenaUniverse, arenaLevelProfile?.material, 960), [arenaLevelProfile, arenaUniverse]);
   const fighterMusicStage = useMemo(() => ({
@@ -1166,7 +1172,8 @@ export default function FighterMode({
         <div className="fighter-arena-preview">
           <span>{lang === 'fr' ? 'PROCHAINE ARÈNE' : 'NEXT ARENA'}</span>
           <strong>{arenaUniverse}</strong>
-          <small>{arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'Duel de convergence' : 'Convergence duel')} · {arena[lang]}</small>
+          <small>{arena.field?.place[lang] || arenaLevelProfile?.combat?.name || (lang === 'fr' ? 'Duel de convergence' : 'Convergence duel')} · {arena[lang]}</small>
+          {arena.field?.district && <small>{arena.field.district.rule[lang]} · {arena.field.district.instruction[lang]}</small>}
         </div>
         <div className="fighter-versus-grid">
           <section>
@@ -1340,7 +1347,8 @@ export default function FighterMode({
             aria-label={lang === 'fr' ? 'Arene de combat A.R.C.A. jouable' : 'Playable A.R.C.A. fighting arena'}
             data-fighter-arena={arena.id}
             data-fighter-field={arena.field?.id}
-            aria-description={arena.field && arena.field.place[lang] + '. ' + fighterFieldChoices(arena.field, lang)}
+            aria-description={arena.field && arena.field.place[lang] + '. ' + fighterFieldChoices(arena.field, lang)
+              + (arena.field.district ? '. ' + arena.field.district.instruction[lang] : '')}
             data-fighter-phase={snapshot.phase}
             data-fighter-timer={snapshot.timer}
             data-fighter-round={snapshot.roundNumber}
@@ -1577,6 +1585,7 @@ export default function FighterMode({
         onLeave={() => setActiveDrawer('leave')}
         showTouchControls={showTouchControls} setShowTouchControls={setShowTouchControls}
         arenaGuide={<>
+          <FighterDistrictGuide arena={arena} snapshot={snapshot} lang={lang}/>
           <section className="fighter-rhythm-guide" data-arena-guide={arena.id}>
             <strong>{arena[lang]} · {lang === 'fr' ? 'Saut directionnel' : 'Directional jump'}</strong>
             <p>{lang === 'fr'

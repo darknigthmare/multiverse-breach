@@ -1,4 +1,4 @@
-// Take a compact snapshot from the same factories used by the four modes.
+// Take a compact snapshot from the same factories used by the six modes.
 // Load this AFTER districtRoutes has written the current street survey.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -19,6 +19,8 @@ const hook=registerHooks({
   }
 });
 const {getUniverseTacticsBattlefield}=await import('../../src/game/tacticsBattlefields.js');
+const {createSmashArena}=await import('../../src/game/smashArenas.js');
+const {fighterArena,fighterFieldChoices}=await import('../../src/game/fighterArena.js');
 hook.deregister();
 
 const pair=value=>value && [value.fr,value.en];
@@ -64,8 +66,20 @@ function rpg(world){
   const {title,nodes,color,link}=districtSiteFor(world);
   return {name:title,nodes:nodes.map(n=>[n.place,n.next,bonus(n)]),accent:color,link:bonus(link)};
 }
+function extras(world){
+  const arena=fighterArena(world,null,960);
+  const a=createSmashArena({mode:'Smash',isCustomBattle:true,universe:world},1040,460);
+  const {field}=arena,{realm}=a;
+  if(!realm || !field)throw Error('Missing arena for '+world);
+  return {
+    melee:{name:pair(realm.title||a.label),accent:realm.accent,intro:pair(realm.hint),first:realm.first,
+      decks:a.platforms.map(p=>[p.x1,p.x2,p.y]),marks:realm.marks?.map(m=>[m.x,m.y,pair(m.label)])},
+    duel:{name:pair(field.place),accent:arena.color,lanes:arena.lanes.map(l=>[l.left,l.right,l.direction,l.reach?.short,l.reach?.long]),
+      intro:['fr','en'].map(lang=>fighterFieldChoices(field,lang)),rule:pair(field.district?.instruction)}
+  };
+}
 const rows=Object.keys(interiorPlans).sort((a,b)=>a.localeCompare(b,'fr')).map(world=>({
-  world,id:getUniverseHubId(world),kart:kart(world),tactics:tactics(world),rpg:rpg(world),
+  world,id:getUniverseHubId(world),...extras(world),kart:kart(world),tactics:tactics(world),rpg:rpg(world),
   fps:['extraction','last_signal','infestation','hunt'].map(mode=>fps(world,mode))
 }));
 if(rows.length!==525)throw Error('Unexpected survey size');

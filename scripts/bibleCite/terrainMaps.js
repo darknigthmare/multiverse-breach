@@ -132,12 +132,48 @@ function showOrders(){
     picks.length?(picks[0]+1)+' → '+(target+1):t('Choisis la première borne','Choose a first marker');
   key('rpg',t('Bonus de liaison · ','Link bonus · ')+effect(r.link));
 }
+function showDuel(){
+  const d=page.duel;
+  heading('duel',d);
+  const draw=plot('duel',960,374,d.name[lang]);
+  draw('rect',{x:35,y:298,width:890,height:8,fill:'#536e8a'});
+  for(const [a,b,dir,short,long] of d.lanes){
+    const x=(a+b)/2;
+    draw('rect',{x:a,y:282,width:b-a,height:24,rx:6,fill:short?d.accent:gold});
+    draw('text',{x,y:350,fill:'white','font-size':40,'text-anchor':'middle'},dir>0?'→':dir<0?'←':'↔');
+    if(!short)continue;
+    for(const sign of dir?[dir]:[1,-1]){
+      for(const [dist,y,color] of [[long,24,mint],[short,160,gold]]){
+        const end=x+dist*sign;
+        draw('path',{d:['M',x,280,'Q',(x+end)/2,y-120,end,262].join(' '),fill:'none',
+          stroke:color,'stroke-width':6,'stroke-dasharray':color===mint?'none':'10 10'});
+        mark(draw,end,265,14,color);
+      }
+    }
+  }
+  key('duel',[d.rule?.[lang],t('Or · saut freiné. Vert · saut long. Portées depuis le centre des plaques.',
+    'Gold · braked jump. Green · long jump. Range from the centre of each plate.')].filter(Boolean).join(' '));
+}
+function showMelee(){
+  const m=page.melee;
+  heading('melee',m);
+  const draw=plot('melee',1040,460,m.name[lang]);
+  for(const [a,b,y] of m.decks){
+    draw('rect',{x:a,y,width:b-a,height:18,rx:6,fill:'#426281'});
+    draw('rect',{x:a,y,width:b-a,height:6,fill:mint});
+  }
+  m.marks?.forEach(([x,y],i)=>mark(draw,x,y-33,29,m.first===i?gold:blue,i?'B':'A'));
+  key('melee',m.marks?.map(([,,name],i)=>(i?'B':'A')+' · '+name[lang]).join(' / ')||
+    t('Plateformes au départ','Starting platforms'));
+}
 function render(){
   const l=$('layer');
   l.replaceChildren(new Option(t('Vue du dessus','Top view'),-1),
     ...page.tactics.layers.map((name,i)=>new Option(name==='ground'?t('Sol','Ground'):name,i)));
   picks=[];
-  showKart();showBoard();showArena();showOrders();
+  showKart();showBoard();showArena();showOrders();showDuel();showMelee();
+  const suffix='?world='+encodeURIComponent(page.world)+(lang?'&lang=en':'');
+  $('watch').href='veilleurs.html'+suffix;$('garage').href='garage.html'+suffix;
   const url='interieurs.html?world='+encodeURIComponent(page.world)+(lang?'&lang=en':'');
   $('depth').href=url+'&depths=1';$('counter').href=url+'&counter=1';$('city').href='cite.html#'+page.id;
   const hash='#'+encodeURIComponent(page.world);
@@ -162,7 +198,8 @@ function filter(){
 }
 function setup(){
   document.documentElement.lang=lang?'en':'fr';
-  const strings={title:['Atlas des terrains','Terrain atlas'],language:['English','Français'],none:['Aucun résultat','No results'],
+  const strings={watch:['Jouer aux Veilleurs →','Play The Watch →'],garage:['Garage des karts →','Kart garage →'],
+    'm-title':['06  /  Mêlée','06  /  Melee'],title:['Atlas des terrains','Terrain atlas'],language:['English','Français'],none:['Aucun résultat','No results'],
     city:['Plan du quartier →','District map →'],depth:['Explorer le souterrain →','Explore underground →'],
     counter:['Gardien et boutique →','Guardian and shop →'],reset:['Effacer la séquence','Reset sequence'],
     'search-label':['Recherche','Search'],'world-label':['Univers','World'],'t-title':['02  /  Tactique','02  /  Tactics'],

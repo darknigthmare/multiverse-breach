@@ -1,10 +1,10 @@
-# Les quatre terrains d’un quartier
+# Les six modes d’un quartier
 
-[Ouvrir l’atlas interactif](terrains.html) · [Jouer dans le souterrain du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Guide de la Cité](CITE.md) · [Retour à la bible](index.html)
+[Ouvrir l’atlas interactif](terrains.html) · [Jouer aux Veilleurs](veilleurs.html) · [Ouvrir le garage](garage.html) · [Jouer dans le souterrain du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Guide de la Cité](CITE.md) · [Retour à la bible](index.html)
 
 Tape le nom d’un univers, d’une borne ou d’un terrain. Les flèches parcourent les résultats. Compare le départ du kart, les accès sous la passerelle, les obstacles du FPS et les enchaînements du RPG. Les liens en bas de page ouvrent directement le quartier, son annexe ou son comptoir. Conserve les fichiers HTML ensemble après décompression.
 
-Les quatre vues de l’atlas sont extraites du moteur. La vue tactique trie les surfaces par hauteur et permet d’isoler chaque calque. Le plan du FPS se lit de gauche à droite. Les deux bornes du RPG peuvent être essayées ici sans dépenser de tour en jeu. Les plans sont des schémas de jeu. Le tracé par segments, les symboles et les couleurs de lecture simplifient le rendu.
+Les six vues de l’atlas sont extraites du moteur. En Combat, repère les sauts courts et longs depuis chaque plaque. En Mêlée, examine les bornes sur leurs plateformes. La vue tactique trie les surfaces par hauteur et permet d’isoler chaque calque. Le plan du FPS se lit de gauche à droite. Les deux bornes du RPG peuvent être essayées ici sans dépenser de tour en jeu. Les plans sont des schémas de jeu. Le tracé par segments, les symboles et les couleurs de lecture simplifient le rendu.
 
 | Couverture du catalogue complet | Précédemment | Maintenant | Gain |
 |---|---:|---:|---:|
@@ -12,7 +12,11 @@ Les quatre vues de l’atlas sont extraites du moteur. La vue tactique trie les 
 | Résonance en FPS | 107 · 20,38 % | 525/525 · 100 % | 418 |
 | Plateaux tactiques dédiés | 41 · 7,81 % | 525/525 · 100 % | 484 |
 | Expéditions avec bornes dans le simulateur RPG | Sélecteur absent | 525/525 · 100 % | 525 |
-| Univers avec mission de campagne RPG à bornes | 24 · 4,57 % | 239/525 · 45,52 % | 215 |
+| Univers avec bornes RPG dans les deux registres initiaux | 24 · 4,57 % | 239/525 · 45,52 % | 215 |
+| Univers avec mission RPG à bornes, Les Veilleurs inclus | 239 · 45,52 % | 525/525 · 100 % | 286 |
+| Univers avec plaques en Combat | 21 · 4 % | 525/525 · 100 % | 504 |
+| Univers avec règle locale en Mêlée libre | 21 · 4 % | 525/525 · 100 % | 504 |
+| Pilotes avec modèle personnel | 448 · 23,43 % | 1 912/1 912 · 100 % | 1 464 |
 | Annexes avec descente, gardien et tenue locale | 0 | 525/525 · 100 % | 525 |
 
 Le jeu utilise les mondes installés et visibles du profil. Les chiffres indiquent la présence et le fonctionnement d’une mécanique. Les déclinaisons de la Cité utilisent ses relevés, les noms de ses deux relais, son climat et son itinéraire. Ce travail laisse ouverte la revue artistique de chaque adaptation et la difficulté de chaque rencontre.
@@ -27,7 +31,7 @@ Lorsque tu prépares une attaque simple ou secondaire, choisis une borne avant d
 
 Le simulateur teste six couples ordonnés par univers, dont trois avec bonus. Les positions et l’ordre des bornes viennent des deux relais et de la deuxième promenade. Les cinq balises de traversée déterminent l’orientation et les valeurs des effets. Neuf familles d’épreuves répartissent vitesse, soin, recharge, pression et bouclier.
 
-**Campagne** · Le relevé de `OC_CAMPAIGN_MISSIONS` et de `getExpandedStages()` donne 383 missions à bornes réparties dans 239 univers. Les quatre rencontres scénarisées du Nexus et les 23 plans originaux gardent leurs propres règles. Les tutoriels, scènes protégées et épreuves pacifiques restent à part. Il reste 286 univers sans cette mécanique en campagne. Le simulateur n’ajoute aucune récompense de campagne.
+**Campagne** · Le relevé de `OC_CAMPAIGN_MISSIONS` et de `getExpandedStages()` donne 383 missions à bornes réparties dans 239 univers. Les quatre rencontres scénarisées du Nexus et les 23 plans originaux gardent leurs propres règles. Les tutoriels, scènes protégées et épreuves pacifiques restent à part. Les 286 univers absents de ces deux registres sont accessibles dans la campagne parallèle des Veilleurs. Le simulateur n’ajoute aucune récompense de campagne.
 
 ## Cité · Une seconde entrée par univers
 
@@ -121,3 +125,103 @@ python3 scripts/browserExtinctionDistricts.py --url http://127.0.0.1:4823 --exec
 ```sh
 node --test --test-name-pattern='all eight opening positions' scripts/extinctionDistricts.test.mjs
 ```
+
+## Les Veilleurs et les ateliers du Nexus
+
+### RPG · Deux sorties par quartier
+
+Depuis **Missions → Campagne RPG · Les Veilleurs**, choisis un quartier disponible. La carte et les étapes viennent de sa promenade. Les neuf types d’incident de la Cité déterminent le rythme des vagues. Les lieux, le récit d’arrivée et l’archive changent avec le quartier. Cette campagne de secours suit l’éclaireur. Elle ne modifie ni les scènes des arcs d’origine ni les objectifs pacifiques.
+
+- **Guider le convoi** donne une case de plus si tu pares au moment où la vague arrive.
+- **Sauver les archives** demande une copie à chaque étape. Suis la liaison dorée ou répare pour récupérer une copie manquée.
+- Les deux chemins ont chacun deux étapes de huit tours au maximum. Sur les deux premiers tours de chaque étape, choisis deux bornes différentes avec **1**, **2** ou **3**. La seconde borne dorée active la liaison du quartier. Le risque indiqué et les PV prévus pour chaque ordre incluent la borne sélectionnée.
+- L’éclaireur part avec 28 PV et 20 points de spécial. La faille frappe à 100 points d’initiative. La fin de la première étape rend 6 PV et réinitialise la faille. **P** suspend le jeu. **Retour arrière** annule un tour. Les commandes sont également tactiles.
+
+| Ordre | Déplacement | Effet de départ |
+|---|---:|---|
+| A · Avancer | 4 | +25 spécial |
+| Z · Parer | 2 | Absorbe 9 dégâts et rend 20 spécial |
+| E · Réparer | 0 | Rend 10 PV et 15 spécial. Deux tours de recharge |
+| R · Percer | 8 | Protège de la vague pour 60 spécial |
+
+**Sceller la route** fait rejouer les ordres par le moteur avant d’enregistrer le score. La première victoire sur chaque route rapporte un crédit valable dans ce quartier. Une nouvelle victoire peut améliorer le record. Le filtre **Crédit en boutique** retrouve les crédits disponibles. Chaque atelier propose deux modules de familles différentes, parmi Cœur, Bobine, Égide, Baume, Prisme et Ancre. Un seul module peut être porté à la fois dans toute cette campagne. Son effet reste réservé aux Veilleurs. Retouche la pièce pour la retirer.
+
+L’[entraînement de la Bible](veilleurs.html?world=Neon%20Requiem) propose les deux routes dans chaque univers. Les résultats restent dans ce navigateur si le stockage local est autorisé. Ils sont indépendants du profil de jeu. Ajoute `&lang=en` au lien pour le texte anglais.
+
+**Contrôles.** Le test de simulation termine 6 300 parcours sans équipement en variant l’ordre des bornes, la liaison et la branche. Il vérifie aussi 18 900 prévisions, les achats de 1 050 modules et les six effets. Chromium a terminé les 1 050 routes de l’entraînement. Les tests de reprise, déséquipement, achat et recharge concernent quatre formats, de 320 à 1 280 px de large. Dans le jeu, les essais depuis Missions couvrent Halo et Neon Requiem avec retour à la boutique après fermeture du panneau.
+
+### Garage hors ligne
+
+Dans le [garage de la Bible](garage.html), filtre par univers et saisis le nom d’un pilote, d’un kart ou d’une pièce. Choisis deux modèles et fais tourner les deux vues ensemble. Clique sur une miniature pour comparer les silhouettes au même angle. **Planche PNG** exporte une bande transparente de 1 024 × 128 px, sans le pilote. Les huit cases commencent à l’arrière puis passent par le côté droit. Le lien du circuit ouvre l’atlas sur le monde du pilote. Les fichiers de la Bible doivent rester dans le même dossier pour la navigation entre les pages.
+
+### Combat — plaques de quartier et relais
+
+**525 arènes sur 525 disposent de plaques actives (100 %, contre 21 sur 525, soit 4 %).** Les 21 arènes Nexus conservent leurs tracés et leurs bonus. Les 504 autres tirent leur configuration de la rue et de la salle du quartier. Cette mesure couvre les règles de sol jouables. Le dessin des décors et la fidélité visuelle demandent une évaluation distincte.
+
+Dans le combat personnalisé, choisir **Combat → Arène**, puis un quartier parmi les univers des combattants disponibles. Les deux camps partagent les mêmes plaques. Le terrain reprend les cinq points de la rue dans sa frise, les murs centraux de la salle dans son emblème et la palette du lieu dans les lignes du sol. La longueur du trajet détermine l'écartement des plaques. Les dénivelés et la première section du chemin règlent l'impulsion, la vitesse et la tolérance de réception. Les deux côtés du terrain restent symétriques.
+
+1. Partir du centre d'une plaque à lettre et sauter dans le sens des chevrons. Les plaques dorées des bords servent à sortir du coin. Un saut ordinaire reste possible entre les plaques.
+2. Viser le repère avec l'anneau de réception. Maintenir bas avant le sommet pour freiner, ou laisser filer le saut. Une réception précise peut restaurer la garde ou remplir la jauge. La pause, onglet **Arène**, donne les deux montants et le schéma des départs.
+3. Sur les 504 terrains de quartier, un premier gain ouvre un relais. Le numéro de l'équipe balise ses prochains départs possibles. Le HUD précise la consigne et le temps disponible. Après 5 ou 6 secondes de recharge, il reste 7 secondes pour **atterrir** selon la règle locale. Le relais ajoute 5 à 7 points de jauge dans la limite du maximum.
+4. Une réception manquée laisse le décompte courir. Un autre bonus valide hors consigne ouvre une nouvelle paire. Un changement de combattant conserve le relais de l'équipe. La pause et le gel d'impact suspendent les délais. Une nouvelle manche remet les compteurs à zéro.
+
+| Relais | Quartiers | Deuxième saut |
+| --- | ---: | --- |
+| Écho | 67 | Repartir de la même plaque |
+| Couverture | 34 | Freiner avant le sommet |
+| Délestage | 73 | Aller au bout du saut long |
+| Transbordement | 55 | Partir d'une autre plaque |
+| Pas feutrés | 62 | Repartir de la même plaque et freiner |
+| Revers | 45 | Inverser le sens du saut |
+| Sillage | 35 | Garder le sens du premier saut |
+| Réplique | 70 | Répéter la longueur du premier saut |
+| Contretemps | 63 | Alterner saut court et saut long |
+
+L'adversaire automatique peut choisir le second saut et évite les réceptions couvertes par son rival. Les relais restent dans le duel et n'ajoutent aucun combat aux parcours pacifiques de la Cité.
+
+**Vérifications.** Les 21 tests de `scripts/fighterArena.test.mjs` passent. Ils couvrent 2 437 plaques dont 1 050 sorties de coin, 1 728 directions de départ sur les plaques intérieures, 204 réceptions dans les 21 arènes initiales et 6 656 sur les 504 nouvelles. Les deux équipes ont également réalisé 1 008 relais complets en se déplaçant à pied entre les sauts face à un adversaire immobile. Le test Chromium `scripts/browserFighterDistricts.py` valide la sélection, la pause, la reprise et le gain réel de jauge sur Halo au clavier (français, 1 280 × 800) et Resident Evil en tactile simulé (anglais, 390 × 844). Ces deux essais utilisent le salon de test instrumenté, un rival immobile et des positions de départ imposées.
+
+Pour reproduire les essais navigateur depuis la racine du dépôt, exécuter `node scripts/fixtures/buildDistrictLobby.mjs`, puis `python3 -m http.server 4826 --bind 127.0.0.1 --directory CHEMIN` en remplaçant `CHEMIN` par le répertoire temporaire affiché. Dans un second terminal avec Chromium et Playwright Python, lancer `python3 scripts/browserFighterDistricts.py`. Le même serveur permet d'exécuter `python3 scripts/browserSmashDistricts.py`. La compilation de test déverrouille le catalogue et expose les moteurs uniquement dans ce salon de vérification.
+
+### Mêlée • Les deux bornes du quartier
+
+Dans le combat personnalisé, choisis Mêlée, un quartier et la topologie automatique. Laisse les événements actifs. Sous les pieds des combattants, un trait plein signale une borne ouverte, des tirets une borne en attente. Le bandeau du bas affiche le lieu, la manœuvre demandée, la progression de chaque joueur local, le temps restant et le bonus. L'objectif de victoire reste affiché en haut.
+
+| Couverture | Avant | Maintenant |
+| --- | ---: | ---: |
+| Univers avec règle locale en Mêlée libre | 21/525 · 4,00 % | 525/525 · 100 % |
+| Quartiers additionnels avec deux bornes jouables | 0/504 | 504/504 · 100 % |
+
+Les 21 royaumes d'origine gardent leurs propres cycles. Les 504 quartiers supplémentaires partagent neuf manœuvres, choisies selon le défi de leur intérieur dans la Cité. Leurs deux lieux, leur couleur et leur trajet proviennent du relevé du quartier. Les virages d'approche déplacent et resserrent les bornes. La longueur du trajet module le temps du cycle. À 1 040 × 460, les 504 couples de positions et largeurs sont distincts. Ces chiffres mesurent les règles de jeu. Le sol, les plateformes et les illustrations peuvent rester communs à plusieurs univers.
+
+| Manœuvre | Quartiers | Action | Gain à intensité pleine |
+| --- | ---: | --- | --- |
+| Signal de fin | 73 | Occuper la borne dans les 1,5 dernières secondes | +16 spécial et recharge |
+| Relais | 67 | Toucher A, B, A ou B, A, B | +24 spécial et vitesse |
+| Défense | 34 | Garder sur la borne pendant 0,5 s | +12 spécial et garde |
+| Duel | 70 | Tenir la borne sans adversaire pendant 0,8 s | +16 spécial et vitesse |
+| Réception | 45 | Atterrir sur la borne après un saut | +14 spécial et garde |
+| Ascension | 63 | Sauter depuis la borne | +12 spécial et vitesse |
+| Livraison | 55 | Prendre le colis en garde et rejoindre l'autre borne | +20 spécial et garde |
+| Course | 35 | Passer sur les deux bornes en courant | +18 spécial et vitesse |
+| Infiltration | 62 | Rester accroupi sur la borne pendant 0,6 s | +14 spécial et recharge |
+
+Chaque combattant peut gagner une fois par cycle. Les bonus ajoutent 28 points de garde, accélèrent le déplacement de 15 % pendant 2,5 s ou réduisent le délai de recharge de 90 trames. L'intensité légère divise par deux les points gagnés et les durées. Une pause fige le cycle. À la rotation, les défis à une borne changent de côté. En cas de transformation du terrain, les deux bornes suivent les nouveaux appuis.
+
+Le même système accompagne 541 missions compatibles, dont 364 arcs personnels. Les 536 épreuves pacifiques conservent leurs propres conditions. La variante compétitive, la désactivation des événements et le choix manuel d'une topologie écartent les défis de quartier. L'[atlas des plateformes](plateformes.html) indique les bornes, le délai et la récompense pour chaque configuration concernée.
+
+**Vérifications.** Un pilote de test a réussi les 504 défis depuis les points de départ, avec les commandes du moteur, en alternant J1 et J2 selon le quartier. Cette traversée a révélé un départ sous le sol dans une topologie de Caméra Café, désormais corrigé. Les tests vérifient également le gain de chaque camp, la limite par cycle, les changements de terrain et les positions de l'atlas. Dans Chromium, deux parties contrôlées ont validé le déclenchement du bonus et la pause sur Halo en français à 1 280 px et Alien: Covenant en anglais à 390 px. L'équilibrage en duel et la lisibilité des 525 arènes sur appareil réel restent à évaluer.
+
+### Atelier Nexus — un kart par pilote
+
+Les **1 912 pilotes sur 1 912** du catalogue ont désormais une carrosserie distincte, soit **100 %** contre 448 fiches personnelles auparavant (23,43 %). Cette mesure concerne le parc jouable en 2D et 3D, extensions comprises. Les conditions d’accès des extensions restent les mêmes.
+
+Dans le garage avant la course, chercher un pilote, un univers ou un modèle, puis sélectionner sa fiche. Les chevrons font tourner le modèle par pas de 45°. Au clavier, une fois le focus sur les commandes de l’aperçu, utiliser les flèches gauche et droite. Le bouton + agrandit la vue. Si une livrée est équipée, on peut comparer avec la peinture d’origine sans modifier son équipement.
+
+- **1 464 créations modulaires Nexus.** Les plans individuels associent huit familles de carrosseries, dix nez, dix paires de flancs, dix ensembles arrière et neuf configurations de roues. La géographie et le type de véhicule du quartier guident le châssis. Les équipements du pilote orientent le choix du nez, avec par exemple une optique de visée pour les instruments de précision. La route locale, le rôle et les attributs du pilote interviennent dans les autres choix. Les assemblages sont enregistrés par identifiant dans `kartWorkshopPlans.json` afin que l’arrivée d’un pilote ne change pas les précédents.
+- **448 modèles historiques conservés.** 25 reçoivent un équipement arrière distinctif pour séparer des variantes auparavant identiques en géométrie ou en silhouette. Les 423 autres gardent leur forme.
+- Le maillage 3D fournit les vues 2D à la demande. Les nouvelles vues sont mises en cache pendant la course. Le pilote reste un sprite indépendant. La livrée ne modifie ni la géométrie ni les règles de conduite.
+
+**Contrôle.** Les corps sans roues et les maillages complets présentent chacun 1 912 géométries distinctes. Les 15 296 projections à 128 × 128 donnent 1 912 séries distinctes de huit silhouettes opaques, sans tenir compte de la couleur, des ombres ni des inscriptions. Vus sous un seul angle, certains profils restent proches ou identiques, avec 1 851 silhouettes différentes de dos et 1 895 de face. Ce taux de couverture ne mesure ni une validation artistique manuelle de chaque vue ni la livraison de 1 912 fichiers redessinés individuellement.
+
+**Vérification en jeu.** Regina en français à 390 × 844 avec commandes tactiles et course 2D, puis Marcus en anglais à 1 300 × 900 au clavier et à la souris avec course WebGL. Les deux contrôles couvrent la recherche, les huit angles, le zoom et le départ. Les tests de données sont dans `scripts/kart/kartWorkshop.test.mjs`, le parcours navigateur dans `scripts/kart/browserKartWorkshop.py`. Les anciens fichiers PNG et GLB préexportés ne sont pas régénérés dans cette livraison. Le jeu utilise directement les nouvelles géométries. L’exporteur et le garage partagent la même projection, vérifiée sur trois modèles.

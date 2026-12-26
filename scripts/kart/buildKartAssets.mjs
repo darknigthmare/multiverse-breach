@@ -1,3 +1,4 @@
+import { rasterKartMesh } from '../../src/game/kart/kartProjection.js';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -12,7 +13,6 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const MANIFEST = 'docs/kart/kart-assets.json';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const align4 = value => (value + 3) & ~3;
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const linear = value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 
 /** glTF 2.0 binary with an individual scene node and pivot for every wheel. */
@@ -59,7 +59,7 @@ export function exportKartGlb(spec, mesh = buildKartMesh(spec)) {
     extras: { heroId: spec.heroId, sprite: spec.driverSprite, note: 'Attach the existing character sprite as a camera-facing layer. No substitute driver mesh.' } });
   const rootNode = nodes.length;
   nodes.push({ name: spec.kartName.fr, children: Array.from({ length: driverNode + 1 }, (_, index) => index),
-    extras: { heroId: spec.heroId, universe: spec.universe, modelVersion: KART_MODEL_VERSION,
+    extras: { heroId: spec.heroId, universe: spec.universe, modelVersion: spec.modelVersion || KART_MODEL_VERSION,
       forwardAxis: '-Z', upAxis: '+Y', unit: 'metre', sourceReferences: spec.sourceReferences,
       referenceAsset: spec.referenceAsset, fidelityStatus: spec.fidelityStatus,
       vehicleIdentity: spec.vehicleIdentity, originalCrossoverAdaptation: true } });
@@ -83,52 +83,8 @@ export function exportKartGlb(spec, mesh = buildKartMesh(spec)) {
   return Buffer.concat([header, jsonHeader, jsonPadded, binaryHeader, binary]);
 }
 
-/**
- * Technical render of the real mesh, not generated concept art or hand-drawn
- * replacement imagery. Every view uses the same geometry, scale and pivot.
- */
-export function rasterKartFrame(mesh, view, size = 128) {
-  const pixels = Buffer.alloc(size * size * 4), depth = new Float64Array(size * size).fill(-Infinity);
-  const angle = view * Math.PI / 4, elevation = 0.56;
-  const sa = Math.sin(angle), ca = Math.cos(angle), se = Math.sin(elevation), ce = Math.cos(elevation);
-  const right = [ca, 0, -sa], up = [-sa * se, ce, -ca * se], forward = [sa * ce, se, ca * ce];
-  const dot = (vector, basis) => vector[0] * basis[0] + vector[1] * basis[1] + vector[2] * basis[2];
-  const scale = size * 0.203125, center = [size * 0.5, size * 0.67];
-  const project = position => [center[0] + dot(position, right) * scale, center[1] - dot(position, up) * scale, dot(position, forward)];
-  const keyLight = [-0.42, 0.82, 0.38];
-  // A soft ground shadow remains transparent and does not hide the silhouette.
-  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const value = ((x - center[0]) / (size * 0.25)) ** 2 + ((y - center[1]) / (size * 0.13)) ** 2;
-    if (value >= 1) continue;
-    const index = (y * size + x) * 4;
-    pixels[index] = 8; pixels[index + 1] = 13; pixels[index + 2] = 19; pixels[index + 3] = Math.round((1 - value) * 48);
-  }
-  const edge = (a, b, x, y) => (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
-  for (let triangle = 0; triangle < mesh.positions.length / 9; triangle += 1) {
-    const vertex = triangle * 3, normal = mesh.normals.subarray(vertex * 3, vertex * 3 + 3);
-    if (dot(normal, forward) <= 0) continue;
-    const points = [0, 1, 2].map(corner => project(mesh.positions.subarray((vertex + corner) * 3, (vertex + corner + 1) * 3)));
-    const [a, b, c] = points, area = edge(a, b, c[0], c[1]);
-    if (Math.abs(area) < 1e-8) continue;
-    const minX = clamp(Math.floor(Math.min(a[0], b[0], c[0])), 0, size - 1);
-    const maxX = clamp(Math.ceil(Math.max(a[0], b[0], c[0])), 0, size - 1);
-    const minY = clamp(Math.floor(Math.min(a[1], b[1], c[1])), 0, size - 1);
-    const maxY = clamp(Math.ceil(Math.max(a[1], b[1], c[1])), 0, size - 1);
-    const illumination = 0.5 + Math.max(0, dot(normal, keyLight)) * 0.48;
-    const color = [0, 1, 2].map(channel => clamp(Math.round(mesh.colors[vertex * 4 + channel] * 255 * illumination), 0, 255));
-    for (let y = minY; y <= maxY; y += 1) for (let x = minX; x <= maxX; x += 1) {
-      const w0 = edge(b, c, x + 0.5, y + 0.5) / area;
-      const w1 = edge(c, a, x + 0.5, y + 0.5) / area;
-      const w2 = 1 - w0 - w1;
-      if (w0 < -1e-7 || w1 < -1e-7 || w2 < -1e-7) continue;
-      const z = w0 * a[2] + w1 * b[2] + w2 * c[2], index = y * size + x;
-      if (z <= depth[index]) continue;
-      depth[index] = z;
-      const pixel = index * 4;
-      pixels[pixel] = color[0]; pixels[pixel + 1] = color[1]; pixels[pixel + 2] = color[2]; pixels[pixel + 3] = 255;
-    }
-  }
-  return pixels;
+export function rasterKartFrame(mesh,view,size=128) {
+  return Buffer.from(rasterKartMesh(mesh,view,size).buffer);
 }
 
 export function scanAlphaBounds(pixels, width, height) {
@@ -163,6 +119,8 @@ const readSources = root => Object.fromEntries([
   'src/game/kart/kartRoster.js', 'src/game/kart/kartModel.js',
   'src/game/kart/kartIdentityCatalog.js', 'src/game/kart/kartIdentityCatalogA.js',
   'src/game/kart/kartIdentityCatalogB.js', 'src/game/kart/kartIdentityGeometry.js',
+  'src/game/kart/kartWorkshopPlans.json', 'src/game/kart/kartWorkshopGeometry.js',
+  'src/game/kart/kartWorkshop.js', 'src/game/kart/kartProjection.js',
   'scripts/kart/buildKartAssets.mjs', 'src/game/spriteAssets.js'
 ].map(path => [path, hash(readFileSync(resolve(root, path)))]));
 
@@ -232,6 +190,7 @@ export async function buildKartAssets({ root = ROOT, outputRoot = root, heroIds 
       driverSpritesPresentInGit: assets.filter(asset => asset.driverSprites.some(driver => driver.tracked)).length,
       driverSpritesMaterialized: assets.filter(asset => asset.driverSprites.some(driver => driver.materialized)).length,
       driverSpritesUnresolved: assets.filter(asset => !asset.driverAvailable).length,
+      nexusWorkshop: assets.filter(asset => asset.designSource === 'personal-nexus-workshop').length,
       identityAuthored: assets.filter(asset => asset.designSource === 'authored-character-adaptation').length,
       universeFamily: assets.filter(asset => asset.designSource === 'universe-family-adaptation').length,
       roleAndPalette: assets.filter(asset => asset.designSource === 'character-palette-and-role').length,

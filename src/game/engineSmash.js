@@ -33,6 +33,8 @@ import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultipl
 import { getSmashAbilityProfile, getSmashAbilityTargets } from './smashAbilityProfiles.js';
 import { emitCanonHeroAttackEffect, resolveCanonHeroAttackEffect } from './canonHeroAttackEffects.js';
 import { getBlackPearlSourceAmmunition } from './canonBlackPearlSourceKits.js';
+import { DistrictRealmFlow } from './melee/districtRealmFlow.js';
+import { drawDistrictCue, drawDistrictHud } from './melee/districtRealmPresentation.js';
 import { OriginalArenaFlow } from './melee/originalArenaFlow.js';
 import { drawOriginalArenaCue, drawOriginalArenaHud } from './melee/originalArenaPresentation.js';
 import { createSmashArena, getSmashObjectiveLabel, getSmashObjectiveText } from './smashArenas';
@@ -353,8 +355,10 @@ export class EngineSmash {
     this.activeOpponentId = null;
     this.groundY = this.arena.groundY;
     this.platforms = this.arena.platforms;
-    this.realmFlow = this.arena.realm ? new OriginalArenaFlow(this) : null;
-    this.realmMission = !!this.realmFlow && !stage.isCustomBattle && !this.isFixedCustomRoster
+    const district = this.arena.realm?.district;
+    this.realmFlow = district ? new DistrictRealmFlow(this)
+      : this.arena.realm ? new OriginalArenaFlow(this) : null;
+    this.realmMission = !!this.realmFlow && !district && !stage.isCustomBattle && !this.isFixedCustomRoster
       && stage.universe === this.arena.source.universe
       && (stage.stageKey || stage.contentStageId) === this.arena.source.stageKey;
 
@@ -1787,7 +1791,7 @@ export class EngineSmash {
 
   followVerticalRoute(actor, target, support) {
     if (!support) return false;
-    if (this.realmFlow?.routeBot(this, actor, target, support)) return true;
+    if (this.realmFlow?.routeBot?.(this, actor, target, support)) return true;
     const dy = target.y - actor.y;
     if (dy > 48 && Math.abs(target.x - actor.x) < 130 && this.platforms.some(p =>
       p.y > actor.y + 8 && actor.x >= p.x1 + 4 && actor.x <= p.x2 - 4)) {
@@ -2006,7 +2010,7 @@ export class EngineSmash {
       actor.stageSlowMs = Math.max(0, (actor.stageSlowMs || 0) - stepMs);
     });
     this.updateDynamicPlatforms();
-    this.realmFlow?.update(this);
+    this.realmFlow?.update(this, stepMs);
     const emissions = tickStageEventRuntime(this.stageEventRuntime, stepMs);
     emissions.forEach(emission => this.applyStageEventEmission(emission));
     this.stageEventSnapshot = getStageEventSnapshot(this.stageEventRuntime);
@@ -2129,6 +2133,7 @@ export class EngineSmash {
     this.platforms = layout.map(platformData => ({ ...platformData, surface, textureId }));
     actors.forEach(actor => rebindMeleeLedge(actor, this.platforms));
     this.arena.platforms = this.platforms;
+    this.realmFlow?.rebind?.(this);
     this.arena.groundY = this.platforms[0].y;
     this.groundY = this.platforms[0].y;
     this.layoutTransitionMs = 520;
@@ -2301,7 +2306,7 @@ export class EngineSmash {
     }
 
     if (activeHero && activeHero.currentHp > 0 && !this.gameOver) {
-      const movementKeys = this.realmFlow
+      const movementKeys = this.realmFlow?.inputs
         ? this.realmFlow.inputs(this, activeHero, keysPressed)
         : this.updateAliensRescueAutoBattle(activeHero, keysPressed);
       if (this.gameOver) return;
@@ -3000,7 +3005,8 @@ export class EngineSmash {
     });
 
     if (this.arena.field) drawCampaignField(ctx, this, lang);
-    if (this.realmFlow) drawOriginalArenaCue(ctx, this);
+    if (this.arena.realm?.district) drawDistrictCue(ctx, this.realmFlow);
+    else if (this.realmFlow) drawOriginalArenaCue(ctx, this);
     this.drawHazards(ctx, animTime);
     this.drawStageEvent(ctx, animTime, lang);
     if (!this.isFixedCustomRoster) this.drawObjectiveNodes(ctx, animTime);
@@ -3105,7 +3111,8 @@ export class EngineSmash {
     ctx.font = '9px "Share Tech Mono", monospace';
     ctx.fillText(this.arena.label[lang] || this.arena.label.fr || this.arena.id, 20, 48);
     if (!this.isFixedCustomRoster) this.drawObjectiveHud(ctx, lang);
-    if (this.realmFlow) drawOriginalArenaHud(ctx, this, lang);
+    if (this.arena.realm?.district) drawDistrictHud(ctx, this, lang);
+    else if (this.realmFlow) drawOriginalArenaHud(ctx, this, lang);
     this.drawPreMatchOverlay(ctx, lang);
   }
 
@@ -3299,7 +3306,7 @@ export class EngineSmash {
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = theme.accent;
     const pulse = Math.sin(animTime * 0.05) * 4;
-    if (this.arena.objective === 'capture' && !this.realmFlow) {
+    if (this.arena.objective === 'capture' && !this.realmFlow?.focus) {
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = 2;
       ctx.strokeRect(this.width * 0.39, this.height * 0.34 + pulse, this.width * 0.22, this.height * 0.2);
@@ -3561,7 +3568,7 @@ export class EngineSmash {
       const win = this.isFixedCustomRoster
         ? lang === 'en' ? 'Eliminate the opposing team.' : 'Élimine l’équipe adverse.'
         : getSmashObjectiveText(this.arena, lang);
-      return this.realmFlow.enabled ? win + ' ' + this.arena.realm.hint[lang] : win;
+      return this.realmFlow.enabled ? win + ' ' + this.arena.realm.hint[lang === 'en' ? 'en' : 'fr'] : win;
     }
     if (this.arena.field) {
       return getSmashObjectiveText(this.arena, lang) + ' ' + this.arena.field.hint[lang === 'fr' ? 0 : 1];

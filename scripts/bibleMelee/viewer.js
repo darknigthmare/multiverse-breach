@@ -19,11 +19,12 @@ for (const m of rows) {
   const c = pool[(m.config || m.configs[2])[0]];
   m.origin = w ? w.dlc ? 'DLC' : 'Socle' : 'Technique';
   m.type = c.trial == null ? 'Arène' : 'Épreuve';
-  m.key = searchKey([m.id,m.name,m.code,m.en,m.site,m.group,w?.name,m.allies,a?.reference,a?.scene,w?.place,c.name,c.id,pool[c.trial]?.type].join(' '));
+  const local = pool[(m.config || m.configs[2])[2]];
+  m.key = searchKey([local?.title,...(local?.names||[]),m.id,m.name,m.code,m.en,m.site,m.group,w?.name,m.allies,a?.reference,a?.scene,w?.place,c.name,c.id,pool[c.trial]?.type].join(' '));
 }
 $('group').insertAdjacentHTML('beforeend', [...new Set(rows.map(m => m.group))].map(g=>'<option>'+esc(g)+'</option>').join(''));
 $('totals').textContent = missions.length + ' niveaux · ' + free.length + ' univers · ' + templates.length + ' gabarits';
-let filtered, current, config, trial, field, realm, anchors, sequence, frame, activeDeck = 0, timer;
+let filtered, current, config, trial, field, realm, district, anchors, sequence, frame, activeDeck = 0, timer;
 function filter() {
   const terms = searchKey($('search').value.trim()).split(/\s+/);
   filtered = rows.filter(m => ['origin','group','engine'].every(k => !$(k).value || $(k).value === m[k === 'engine' ? 'type' : k]) && terms.every(t=>m.key.includes(t)));
@@ -98,11 +99,11 @@ function navigate() {
 $('choices').onchange=configure;
 function configure() {
   stop();
-  const [ci,si] = current.config || current.configs[(+$('topology').value * variants.length + +$('variant').value) * intensities.length + +$('power').value];
-  config = pool[ci]; trial = pool[config.trial]; realm = pool[config.realm]; field = pool[config.field];
+  const [ci,si,di] = current.config || current.configs[(+$('topology').value * variants.length + +$('variant').value) * intensities.length + +$('power').value];
+  district = pool[di]; config = pool[ci]; trial = pool[config.trial]; realm = pool[config.realm]; field = pool[config.field];
   anchors = pool[config.anchors]; sequence = pool[si] || []; activeDeck=0;
-  const dynamic = !!(realm || sequence.length || pool[config.maps[0]].some(p=>p.motion));
-  $('time').max = Math.max(30000,realm ? 4*realm.period : 0, (sequence.at(-1)?.[0] || 0) + 5000);
+  const dynamic = !!(district || realm || sequence.length || pool[config.maps[0]].some(p=>p.motion));
+  $('time').max = Math.max(30000,district ? 4*district.period : 0,realm ? 4*realm.period : 0, (sequence.at(-1)?.[0] || 0) + 5000);
   $('timeline').hidden = !dynamic;
   $('itemsLabel').hidden = !!trial || current.items === false;
   $('hazardsLabel').hidden = !!trial;
@@ -157,6 +158,14 @@ function draw(time, trace) {
       for(const [index,r] of p.marks||[]) out+=pin(x1+(x2-x1)*r,y,'M'+(index+1),colors.objective,0);
     }
   }
+  if ($('tasks').checked && district) {
+    for(const [i,[,x,y,half]] of district.plans[frame.layout].entries()){
+      const ready=frame.lit===null || frame.lit===i;
+      const color=ready?colors.objective:'#a3b6ca';
+      out+=rect(x-half,y+2,2*half,6,color,ready&&!frame.wait?.95:.3);
+      out+=text(x-5,y+42,'AB'[i]+(ready?frame.wait?' …':' ◆':' ×'),color,18);
+    }
+  }
   if ($('players').checked) for (const [name,p,color] of starts()) out+=pin(p.x,p.y,name,color);
   if ($('items').checked && current.items!==false) anchors.pickups?.forEach((p,i)=>{out+=pin(p.x,p.y,'I'+(i+1),colors.item);});
   if ($('tasks').checked) targets().forEach((p,i)=>{out+=pin(p.x,p.y,'O'+(i+1),colors.objective,p.radius);});
@@ -172,6 +181,10 @@ function paint() {
   const time = +$('time').value;
   frame = referenceFrame(pool,config,sequence,time);
   const { decks, layout, effect, focus, warning, active }=frame;
+  if (district) {
+    frame.lit=district.count>1 ? null : (district.first + Math.floor(time/district.period)) % 2;
+    frame.wait=district.window && district.period-time%district.period>district.window;
+  }
   if (!decks[activeDeck] || decks[activeDeck].hidden) activeDeck=0;
   const p=decks[activeDeck];
   const trace = $('direction').value ? jumpTrace(W,H,config,field,decks,p,+$('direction').value) : null;
@@ -184,6 +197,7 @@ function paint() {
   const status = [config.name || trial.title,config.topology,
     config.intensity && ({off:'Effets désactivés',light:'Intensité légère',full:'Intensité complète'})[config.intensity],
     config.maps.length>1?'Plan '+(layout+1):'',
+    district ? (frame.lit===null?'A et B':(frame.wait?'En attente · ':'Borne active · ')+'AB'[frame.lit]) + ' · '+sec(district.period-time%district.period):'',
     realm ? (warning?'Alerte locale':active?'Impulsion locale':'Cycle '+(frame.cycle+1))+(focus?' · P'+(focus.index+1):''):'',
     effect ? (effect.warning?'Annonce ':'Activation ')+effect.event.id:''].filter(Boolean);
   const lines = decks.map(d => {
@@ -193,6 +207,9 @@ function paint() {
     return '<tr class="'+(p===d?'selected':'')+'"><td><button data-deck="'+d.index+'" aria-pressed="'+(d===p)+'">P'+(d.index+1)+'</button></td>'+cells.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>';
   });
   const marks=decks.flatMap(d=>(d.marks||[]).map(([index,r])=>'M'+(index+1)+' sur P'+(d.index+1)+' '+xy({x:d.x1+r*(d.x2-d.x1),y:d.y})));
+  if(district) district.plans[layout].forEach(([slot,x,y,half],i)=>{
+    marks.push('AB'[i]+' · '+district.names[i]+' sur P'+(slot+1)+' '+xy({x,y})+' ±'+fmt(half)+' px');
+  });
   $('live').innerHTML='<section><h3>'+list(status)+'</h3><div class="scroll"><table><thead><tr><th>Appui</th><th>Fonction</th><th>X₁</th><th>X₂</th><th>Y pieds</th><th>Largeur</th><th>Descente</th><th>Course · période · rad</th></tr></thead><tbody>'+lines.join('')+'</tbody></table></div>'+
     '<p class="minor">Sélectionnez un appui puis une direction de saut. Les pointillés délimitent la course des éléments mobiles.</p>'+
     (marks.length?'<p>'+list(marks)+'</p>':'')+
@@ -279,6 +296,13 @@ function describe() {
       'Pieds de X = 20 à 1 020. Appui entre X₁ et X₂ inclus, de Y − 3 à Y + 5 avec vitesse verticale ≥ −0,2. Réception en descente dès Y − 2 si les pieds étaient au plus à Y + 5. Bas + saut traverse les appuis signalés.')+
     (!trial?paragraph('Saut aérien à 82 % et chute rapide à gravité ×1,75. En descente, la prise va de 13 px à l’extérieur à 1 px à l’intérieur, entre Y + 4 et Y + 42. À Y > 532, sortie sous réserve des récupérations et exceptions du mode.'): '');
   let details='';
+  if(district) {
+    const scale=config.intensity==='light'?.5:1;
+    const reward={guard:'+'+28*scale+' de garde',speed:'vitesse +15 % pendant '+sec(2500*scale),recovery:'recharge réduite de '+sec(1500*scale)};
+    details+=card(district.title+' · '+sec(district.period),paragraph(district.task)+
+      paragraph('+'+district.charge*scale+' de spécial et '+reward[district.reward]+'. Chaque combattant peut réussir une fois par cycle. Une interruption efface son trajet en cours.')+
+      '<div class="plate">'+[0,1,2,3].map(i=>stamp((i+1)*district.period-(district.window||district.period),'Cycle '+(i+1))).join('')+'</div>');
+  }
   if(realm) details+=card('Cycle local · '+sec(realm.period),paragraph(realm.hint)+paragraph(rules[realm.rule])+
     paragraph('Alerte pendant 1,25 s puis impulsion pendant les 1,05 dernières secondes. Un bonus ou impact par acteur et par cycle. Les bandes de vapeur, de sirène et de phare ont un demi-écart de 109,2 px.'+(config.intensity==='light'?' Les charges, dégâts, durées des statuts et impulsions de danger sont réduits de moitié.':''))+
     '<div class="plate">'+[0,1,2,3].map(i=>stamp(i*realm.period+realm.period-1050,'Impulsion '+(i+1))).join('')+'</div>');

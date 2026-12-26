@@ -1,3 +1,5 @@
+import { followsRoute, followUpText } from '../src/game/fighterDistricts.js';
+import { arenaAiLaunch, fighterBonusText, resetArenaCharges, tickArenaCharges } from '../src/game/fighterArena.js';
 import manifest from '../src/game/originalUniversesManifest.json' with { type: 'json' };
 import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,10 +72,11 @@ test('all floors have symmetric, disjoint launch strips and an ordinary approach
       strips++;
     }
   }
-  assert.equal(choices.size, 25);
+  assert.equal(choices.size, 525);
+  assert.equal(choices.size, roster.size);
   assert.equal(choices.get('nexus-relay'), 1);
   assert.equal(choices.get('ilyr-resonance'), 1);
-  t.diagnostic(roster.size + ' universes, ' + strips + ' strips: ' + JSON.stringify(Object.fromEntries(choices)));
+  t.diagnostic(roster.size + ' universes, ' + strips + ' strips, ' + choices.size + ' distinct venues');
 });
 
 for (const side of ['player', 'cpu']) {
@@ -323,4 +326,251 @@ test('move sheets reflect the actual active and reserve kits without executing t
   assert.equal(engine.getMoveList('player')[0].moves.find(move => move.type === 'special').remaining, actor.action.cooldown);
   assert.deepEqual(engine.getSnapshot(), paused);
   assert.equal(engine.getMoveList('cpu')[0].id, engine.getActive('cpu').id);
+});
+
+const districts = () => [...new Set(heroes.map(h => h.universe))].filter(name => !originals.includes(name));
+
+test('all 525 local launch profiles and room inlays are distinct, with both arcs inside the playable walls', t => {
+  const tiles = new Set(), plans = new Set(), places = new Set(), modes = new Set();
+  let directions = 0;
+  for (const world of [...originals, ...districts()]) {
+    const { lanes, field } = fighterArena(world, null, 960);
+    tiles.add(field.tile.join(','));
+    places.add(field.place.fr);
+    plans.add(JSON.stringify(lanes.filter(l => !l.edge).map(l => [Math.round(l.left),l.direction,l.lift,l.speed])));
+    assert.ok(field.tile.length === 7 && field.tile.every(n => Number.isInteger(n) && n >= 0 && n < 128));
+    for (const lane of lanes.filter(lane => !lane.edge)) {
+      for (const sign of lane.direction ? [lane.direction] : [-1, 1]) {
+        const base=(lane.left + lane.right) / 2;
+        for (const arc of ['short', 'long']) {
+          const aim=base + lane.reach[arc] * sign;
+          assert.ok(aim > FIGHTER_WALL && aim < 960 - FIGHTER_WALL, world + ' ' + aim);
+        }
+        directions++;
+      }
+    }
+    const mission = field.district;
+    if (!mission) continue;
+    modes.add(mission.mode);
+    for (const lang of ['fr','en']) {
+      assert.ok(mission.instruction[lang] && mission.rule[lang] && field.place[lang]);
+      assert.ok(mission.relay.length === 2 && mission.relay.every(node => node[lang]));
+    }
+  }
+  assert.deepEqual([tiles.size, places.size, plans.size, modes.size], [525,525,525,9]);
+  assert.equal(fighterArena('Unknown city',null,960).field, undefined);
+  t.diagnostic(directions+' inward, outward and two-way directions');
+});
+
+test('both seats can earn short and long awards on every new marked strip and direction', t => {
+  let total=0;
+  for (const world of districts()) {
+    const pair = fixture('player', world);
+    const { engine } = pair;
+    const { lanes, field } = engine.arena;
+    for (const [index,lane] of lanes.entries()) {
+      if (lane.edge) continue;
+      for (const dir of lane.direction ? [lane.direction] : [-1, 1]) {
+        for (const side of ['player','cpu']) for (const arc of ['long','short']) {
+          resetArenaCharges(engine.arena);
+          const actor=engine.getActive(side), rival=engine.getOpponent(side);
+          const charge=engine.arena.charges[side];
+          engine.timer=99;
+          actor.guard=10;
+          actor.meter=0;
+          takeoff({engine,actor,rival,dir},index,arc==='short');
+          const dest=actor.leap.targets[arc];
+          assert.equal(actor.leap.pad, lane.pad);
+          const steps=land({engine,actor})+1;
+          engine.setSideInput(side,{});
+          assert.ok(Math.abs(actor.x-dest)<1, [world,index,side,arc,actor.x,dest].join(' '));
+          assert.deepEqual(charge.result, field[arc]);
+          assert.equal(charge.cooldown, field.recharge);
+          assert.equal(charge.follow.remaining, field.recharge+field.district.window);
+          assert.equal(actor.meter, field[arc].resource === 'meter' ? field[arc].amount : 0);
+          assert.ok(Math.abs(actor.guard-(10+steps/6+(field[arc].resource==='guard'?field[arc].amount:0))) < .01);
+          assert.equal(engine.arena.charges[rival.side].follow, undefined);
+          total++;
+        }
+      }
+    }
+    engines.pop().dispose();
+  }
+  assert.equal(total,6656);
+  t.diagnostic(total+' successful district launches');
+});
+
+function stepTo(pair, pad) {
+  const { engine, actor } = pair;
+  const x = (pad.left + pad.right) / 2;
+  for (let n=0; n<300; n++) {
+    const delta=x-actor.x;
+    if (Math.abs(delta)<3) {
+      engine.setSideInput(actor.side,{});
+      tick(engine,18);
+      assert.ok(Math.abs(x-actor.x)<engine.arena.field.radius);
+      return;
+    }
+    engine.setSideInput(actor.side,{left:delta<0,right:delta>0});
+    tick(engine);
+  }
+  assert.fail(engine.universe + ' could not reach ' + x + ' from ' + actor.x);
+}
+
+test('two actual walks and jumps link every district from either seat, with control handed back after pause', t => {
+  let linked = 0;
+  for (const world of districts()) for (const side of ['player','cpu']) {
+    const pair=fixture(side, world);
+    const { engine, actor, rival, dir }=pair;
+    // Keep the other player in the opposite corner. No teleportation after spawn.
+    rival.x=960-actor.x;
+    actor.guard=10;
+    const { field, lanes, charges }=engine.arena, charge=charges[side];
+    const pad=lanes[dir===1 ? 2 : 3];
+    stepTo(pair,pad);
+    pair.dir=pad.direction;
+    jump(pair);
+    if (field.short.resource==='meter') engine.setSideInput(side,{down:true});
+    land(pair);
+    engine.setSideInput(side,{});
+    const follow=charge.follow;
+    assert.ok(follow,world);
+    for (const lang of ['fr','en']) assert.ok(followUpText(follow,lang).length);
+    const remaining=follow.remaining;
+    engine.setPaused(true);
+    tick(engine,24);
+    assert.equal(follow.remaining,remaining);
+    engine.setPaused(false);
+    const arc=follow.arc || (field.short.resource==='meter' ? 'short':'long');
+    const next=lanes.find(l=>!l.edge && followsRoute(follow,
+      {pad:l.pad,direction:l.direction || follow.direction || dir},arc));
+    assert.ok(next,world);
+    stepTo(pair,next);
+    while (charge.cooldown>0) tick(engine);
+    assert.ok(charge.follow,world);
+    pair.dir=next.direction || follow.direction || dir;
+    const meter=actor.meter;
+    jump(pair);
+    if (arc==='short') engine.setSideInput(side,{down:true});
+    land(pair);
+    assert.equal(charge.result.linked,true,world);
+    assert.equal(charge.result.extra,field.district.reward.amount,world);
+    assert.equal(actor.meter,meter+field.district.reward.amount+(field[arc].resource==='meter'?field[arc].amount:0),world);
+    assert.equal(charge.follow,null);
+    assert.ok(fighterBonusText(charge.result,'fr').includes('✓'));
+    assert.equal(engine.getSnapshot()[side].landingBonus.linked,true);
+    linked++;
+    engines.pop().dispose();
+  }
+  assert.equal(linked,1008);
+  t.diagnostic(linked+' two-jump relays on foot, both teams');
+});
+
+test('pairs are per team, survive a tag and freeze during hit stop, then expire or reset on a new round', () => {
+  for (const reason of ['expire','round','tag']) {
+    const pair = fixture('player','Halo');
+    const { engine } = pair;
+    takeoff(pair,2,true);
+    land(pair);
+    const { player, cpu } = engine.arena.charges;
+    const remaining = player.follow.remaining;
+    assert.equal(cpu.follow,undefined);
+    assert.ok(engine.requestTag('player',1));
+    assert.equal(player.follow.remaining,remaining);
+    engine.hitStop=.25;
+    tick(engine,10);
+    assert.equal(player.follow.remaining,remaining);
+    tick(engine,40);
+    assert.ok(player.follow.remaining < remaining);
+    if(reason==='expire') {
+      tick(engine,Math.ceil(remaining*60));
+      assert.equal(player.follow,null);
+      assert.equal(player.result,null);
+    } else if (reason==='round') {
+      engine.resetForNextRound();
+      assert.equal(engine.getSnapshot().player.landingFollow,undefined);
+    } else {
+      tick(engine,360);
+      pair.actor=engine.getActive('player');
+      takeoff(pair,2,true);
+      land(pair);
+      assert.ok(player.result.linked);
+    }
+  }
+});
+
+test('missing a mark preserves a pair, the wrong arc replaces it, and relay bonuses cannot exceed the meter cap', () => {
+  const pair=fixture('player','Halo');
+  const { engine, actor }=pair;
+  const charge=engine.arena.charges.player;
+  takeoff(pair,2,true);
+  land(pair);
+  const old=charge.follow;
+  tick(engine,360);
+  takeoff(pair,2,true,-47);
+  land(pair);
+  assert.equal(charge.result,'miss');
+  assert.equal(charge.follow,old);
+  assert.equal(charge.cooldown,0);
+  actor.guard=10;
+  engine.setSideInput('player',{});
+  takeoff(pair,2,false);
+  land(pair);
+  assert.equal(charge.result.linked,undefined);
+  assert.notEqual(charge.follow,old);
+  assert.equal(charge.follow.remaining,engine.arena.field.recharge+7);
+  tick(engine,360);
+  actor.meter=100-engine.arena.field.short.amount-2;
+  takeoff(pair,2,true);
+  land(pair);
+  assert.equal(actor.meter,100);
+  assert.equal(charge.result.extra,2);
+  assert.equal(charge.result.linked,true);
+});
+
+test('all relay rules can reject a wrong finish and guide the CPU to a safe second landing', () => {
+  const seen=new Set();
+  for (const world of districts()) {
+    const arena=fighterArena(world,null,960);
+    const { mode }=arena.field.district;
+    if (seen.has(mode)) continue;
+    seen.add(mode);
+    const pair=fixture('cpu',world);
+    const { engine, actor, rival }=pair;
+    actor.guard=10;
+    takeoff(pair,3);
+    land(pair);
+    const charge=engine.arena.charges.cpu;
+    tickArenaCharges(engine.arena,charge.cooldown);
+    actor.meter=36;
+    actor.guard=100;
+    let valid=0,invalid=0;
+    const interior=engine.arena.lanes.filter(l=>!l.edge);
+    for (const lane of interior) {
+      for (const direction of lane.direction?[lane.direction]:[-1,1]) for (const arc of ['short','long']) {
+        if (followsRoute(charge.follow,{pad:lane.pad,direction},arc)) valid++;
+        else invalid++;
+      }
+    }
+    for (const lane of interior) {
+      actor.x=(lane.left+lane.right)/2;
+      for (const x of [FIGHTER_WALL,960-FIGHTER_WALL]) {
+        rival.x=x;
+        const plan=arenaAiLaunch(engine.arena,actor,rival);
+        if (!plan) continue;
+        const arc=plan.brake?'short':'long';
+        assert.ok(followsRoute(charge.follow,{pad:lane.pad,direction:plan.direction},arc));
+        assert.ok(Math.abs(rival.x-actor.x-plan.direction*lane.reach[arc]) >= 108);
+        pair.dir=plan.direction;
+        jump(pair);
+        if (plan.brake) engine.setSideInput('cpu',{down:true});
+        land(pair);
+        assert.equal(charge.result.linked,true);
+        break;
+      }
+      if (charge.result?.linked) break;
+    }
+    assert.ok(invalid && valid && charge.result?.linked,mode);
+  }
+  assert.equal(seen.size,9);
 });

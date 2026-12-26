@@ -1,3 +1,4 @@
+import { workshopProfiles, workshopMotifs } from './kartWorkshop.js';
 import { UNIVERSE_KART_IDENTITIES_A, CHARACTER_KART_IDENTITIES_A } from './kartIdentityCatalogA.js';
 import { UNIVERSE_KART_IDENTITIES_B, CHARACTER_KART_IDENTITIES_B } from './kartIdentityCatalogB.js';
 
@@ -90,11 +91,12 @@ export const UNIVERSE_KART_IDENTITIES = Object.freeze({
   ...UNIVERSE_KART_IDENTITIES_A, ...UNIVERSE_KART_IDENTITIES_B
 });
 
-export const CHARACTER_KART_IDENTITIES = Object.freeze({
+export const HISTORICAL_KART_IDENTITIES = Object.freeze({
   ...CHARACTER_KART_IDENTITIES_A, ...CHARACTER_KART_IDENTITIES_B,
   ...NEXUS_CHARACTER_IDENTITIES, ...CAMPAIGN_KART_IDENTITIES
 });
 
+export const CHARACTER_KART_IDENTITIES = Object.freeze(workshopProfiles(HISTORICAL_KART_IDENTITIES));
 const modelSizes = {
   warthog: [2.18, 1.84, 0.38], narcissus: [2.04, 1.72, 0.27], ghost: [2.08, 1.72, 0.27],
   banshee: [2.04, 1.74, 0.27], mako: [2.18, 1.84, 0.35], 'x-wing': [2.15, 1.68, 0.28],
@@ -114,6 +116,14 @@ export function getKartVehicleIdentity(hero) {
   const characterDesign = CHARACTER_KART_IDENTITIES[hero.id];
   if (!universeDesign && !characterDesign) return null;
   const design = { ...universeDesign, ...characterDesign };
+  if(design.fit && !design.fit.edition){
+    design.motifs=workshopMotifs(design.fit.body,universeDesign?.motifs);
+    design.label=design.recognition[0]+' · '+hero.name;
+    design.labelEn=design.recognitionEn[0]+' · '+hero.name;
+    design.color=hero.primaryColor;
+    design.accent=hero.secondaryColor;
+    design.detailColor=hero.weaponColor;
+  }
   // Structural variants belong to a particular body. A character replacing
   // a duel disk with a dragon must not inherit the disk's geometry modifier.
   if (characterDesign?.model && characterDesign.model !== universeDesign?.model
@@ -138,8 +148,8 @@ export function getKartVehicleIdentity(hero) {
       wheelbase: design.wheelbase || wheelbase, width: design.width || width,
       wheelRadius: design.wheelRadius || wheelRadius, nose: design.nose || 0.78, fin: design.fin || 0.4
     }),
-    adaptation: 'Single-seat racing proportions and open cockpit; source silhouette and visual cues retained.',
+    adaptation: design.fit && !design.fit.edition ? 'Original Nexus track chassis with personal racing hardware.' : 'Single-seat racing proportions and open cockpit; source silhouette and visual cues retained.',
     reviewStatus: 'recognizable-adaptation-awaiting-individual-visual-review',
-    modelVersion: KART_IDENTITY_VERSION
+    modelVersion: design.fit ? 'nexus-workshop-v3' : KART_IDENTITY_VERSION
   });
 }

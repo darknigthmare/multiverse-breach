@@ -2188,6 +2188,7 @@ export class EngineFighter {
         } : null,
         rhythm: fighterRhythmStatus(this.getActive(side)),
         landingBonus: this.arena.charges?.[side].result,
+        landingFollow: this.arena.charges?.[side].follow && { ...this.arena.charges[side].follow },
         landingCooldown: Math.ceil(this.arena.charges?.[side].cooldown || 0),
         tagCooldown: team.tagCooldown,
         commandReady: this.canAct(this.getActive(side)),
@@ -3049,7 +3050,11 @@ export class EngineFighter {
     const center = this.width / 2;
     const start = Math.floor(left / 88) * 88;
     ctx.save();
-    const material = this.levelProfile?.material;
+    const colors = this.arena.field?.district?.colors;
+    const material = this.levelProfile?.material || (colors && {
+      edge: colors[3], detail: colors[3], shadow: colors[0], base: colors[1], mid: colors[2],
+      pattern: ({ cell:'stone', masonry:'stone', leaf:'wood', ridge:'organic', swell:'roots' })[colors[4]]
+    });
     const edge = material?.edge || '#39c5bb';
     const detail = material?.detail || '#8dffea';
     const shadow = material?.shadow || '#020207';

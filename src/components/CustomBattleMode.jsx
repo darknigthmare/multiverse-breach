@@ -1,4 +1,4 @@
-import RpgDistrictPicker from './RpgDistrictPicker.jsx';
+import DistrictPicker from './RpgDistrictPicker.jsx';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import GameCanvas from './GameCanvas';
 import FighterMode from './FighterMode';
@@ -308,7 +308,7 @@ export default function CustomBattleMode({
 }) {
   const [launchedBattle, setLaunchedBattle] = useState(null);
   const phase = launchedBattle ? (launchedBattle.fighterConfig ? 'fighter' : 'battle') : 'setup';
-  const [rpgWorld, setRpgWorld] = useState('');
+  const [districtByMode, setDistrictByMode] = useState({});
   const [lobbyStep, setLobbyStep] = useState(0);
   const lobbyId = useId();
   const stepRefs = useRef([]);
@@ -479,17 +479,20 @@ export default function CustomBattleMode({
     () => buildCustomEnemyData(preset.enemyIds, enemyCatalog),
     [enemyCatalog, preset.enemyIds]
   );
-  const rpgWorlds = useMemo(() => [...new Set(availableHeroes.map(h=>h.universe))]
+  const fieldWorlds = useMemo(() => [...new Set(availableHeroes.map(h=>h.universe))]
     .filter(Boolean).sort((a,b)=>a.localeCompare(b,lang)), [availableHeroes,lang]);
-  const showRpgWorlds = preset.mode==='RPG' && preset.opponentControl==='cpu';
-  const fieldWorld = showRpgWorlds && rpgWorlds.includes(rpgWorld) ? rpgWorld : '';
+  const showDistricts = preset.mode==='Fighter' || preset.mode==='Smash' ||
+    (preset.mode==='RPG' && preset.opponentControl==='cpu');
+  const chosenWorld = districtByMode[preset.mode];
+  const fieldWorld = showDistricts && fieldWorlds.includes(chosenWorld) ? chosenWorld : '';
 
   const runtimePreset = useMemo(() => {
     const source = preset.mode === 'Tactics' && TACTICS_BATTLEFIELDS[preset.tacticsBattlefieldId]?.source;
     return source && hiddenSet.has(source.universe) ? { ...preset, tacticsBattlefieldId: 'auto' } : preset;
   }, [preset, hiddenSet]);
   const createRuntimeStage = useCallback(nonce => buildCustomRuntimeStage({
-    rpgDistrict: fieldWorld,
+    rpgDistrict: runtimePreset.mode==='RPG' ? fieldWorld : null,
+    arenaDistrict: runtimePreset.mode==='RPG' ? null : fieldWorld,
     preset: runtimePreset,
     archive: selectedArchive,
     enemyData,
@@ -537,10 +540,11 @@ export default function CustomBattleMode({
       stage: createRuntimeStage(++runtimeNonceRef.current),
       team: preset.playerTeamIds,
       fighterConfig: preset.mode === 'Fighter' ? {
+        fighterDistrict: fieldWorld || null,
         playerTeamIds: preset.playerTeamIds,
         opponentTeamIds: preset.opponentTeamIds,
         opponentControl: preset.opponentControl,
-        archiveId: selectedArchive?.id || null,
+        archiveId: fieldWorld ? null : selectedArchive?.id || null,
         battleMusicId: preset.battleMusicId,
         stageMusicId: preset.stageMusicId,
         fieldSuperId: preset.fieldSuperId,
@@ -739,8 +743,9 @@ export default function CustomBattleMode({
               ))}
             </select>
           </label>
-          {showRpgWorlds && lobbyStep===2 && <RpgDistrictPicker worlds={rpgWorlds} value={fieldWorld}
-            lang={lang} style={selectStyle} onChange={setRpgWorld} />}
+          {showDistricts && lobbyStep===2 && <DistrictPicker key={preset.mode} preset={runtimePreset}
+            worlds={fieldWorlds} value={fieldWorld} lang={lang} style={selectStyle}
+            onChange={world=>setDistrictByMode(previous=>({...previous,[preset.mode]:world}))} />}
           {preset.mode === 'Tactics' && lobbyStep === 2 && (
             <TacticsTerrainPicker lang={lang} style={selectStyle} field={tacticalTerrain} hiddenSet={hiddenSet}
               value={runtimePreset.tacticsBattlefieldId} onChange={tacticsBattlefieldId => updatePreset({ tacticsBattlefieldId })} />

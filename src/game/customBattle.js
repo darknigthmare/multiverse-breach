@@ -178,6 +178,7 @@ export const buildCustomEnemyData = (enemyIds, catalog) => {
 
 export const buildCustomRuntimeStage = ({
   rpgDistrict = null,
+  arenaDistrict = null,
   preset,
   archive = null,
   enemyData,
@@ -188,7 +189,8 @@ export const buildCustomRuntimeStage = ({
   nonce = 0
 }) => {
   const field = preset.mode === 'RPG' && preset.opponentControl === 'cpu' && rpgDistrict;
-  const archiveUniverse = field || archive?.universe || 'Nexus de Convergence';
+  const selectedArena = (preset.mode==='Fighter' || preset.mode==='Smash') && arenaDistrict;
+  const archiveUniverse = field || selectedArena || archive?.universe || 'Nexus de Convergence';
   const selectedTerrain = preset.mode === 'Tactics'
     ? TACTICS_BATTLEFIELDS[preset.tacticsBattlefieldId]
       || getUniverseTacticsBattlefield({ universe: archiveUniverse, name: archive?.name }, { allowDefault: true })
@@ -248,7 +250,8 @@ export const buildCustomRuntimeStage = ({
     shardPrize: 0,
     tokenPrize: 0,
     ...(field ? { rpgDistrict:field } : {}),
-    image: preset.mode === 'Tactics' || field ? null : archive?.image || null,
+    ...(selectedArena && preset.mode==='Smash' ? {smashDistrict:selectedArena} : {}),
+    image: preset.mode === 'Tactics' || field || selectedArena ? null : archive?.image || null,
     isCustomBattle: true,
     tacticsBattlefieldId: selectedTerrain?.id || null,
     tacticsSource: terrainSource || null,

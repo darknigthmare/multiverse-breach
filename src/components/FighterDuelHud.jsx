@@ -1,4 +1,5 @@
 import React from 'react';
+import { followUpText } from '../game/fighterDistricts.js';
 import { fighterBonusText } from '../game/fighterArena.js';
 import { fighterRiposteKeys, fighterStyleInfo } from '../game/fighterRhythm.js';
 import { fighterRhythmCaptions } from '../game/fighterRhythmHud.js';
@@ -61,6 +62,21 @@ const percentage = value => Math.min(100, Math.max(0, value)) + '%';
 
 function LandingBonus({ team, field, player, lang }) {
   const result = fighterBonusText(team.landingBonus, lang);
+  if (field.district) {
+    const follow = team.landingFollow;
+    const hint = follow && followUpText(follow,lang);
+    const cooldown = team.landingCooldown;
+    return <div className="duel-landing" data-landing={field.id} data-link-target={hint || undefined}
+      data-linked={team.landingBonus?.linked || undefined}>
+      <span role="status" aria-live="polite" aria-atomic="true">
+        <span className="gameplay-live-status">{player} </span>
+        {result || hint || (lang === 'fr' ? 'Relais' : 'Relay')}
+      </span>
+      {!team.landingBonus?.linked && <span>{cooldown > 0
+        ? (lang === 'fr' ? 'Recharge ' : 'Cooldown ') + cooldown + ' s'
+        : follow ? '2/2 · ' + Math.ceil(follow.remaining) + ' s' : field.district.rule[lang]}</span>}
+    </div>;
+  }
   return <div className="duel-landing" data-landing={field.id}>
     <span role="status" aria-live="polite" aria-atomic="true">
       {result && <><span className="gameplay-live-status">{player} </span>{result}</>}
