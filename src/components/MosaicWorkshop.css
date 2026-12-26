@@ -32,3 +32,19 @@ dialog.mosaic-workshop button:is(:hover,:focus-visible,[aria-pressed=true]):enab
   .mosaic-workshop p, .mosaic-workshop output { margin:.35em 0; }
   .mosaic-workshop footer { padding-top:4px; margin-top:5px; }
 }
+
+.mosaic-workshop[data-station="optics"] { --station:#ffcf72; background:linear-gradient(145deg,#412531,#1a1323); }
+.mosaic-workshop[data-station="cart"] { --station:#ffc67c; }
+.mosaic-workshop[data-station="grid"] { --station:#8de9ff; }
+
+.mosaic-workshop .station-board { position:relative; margin-inline:auto; }
+dialog.mosaic-workshop button.station-switch {
+  position:absolute; transform:translate(-50%,-50%); padding:0;
+  width:min(48px,10.5%); height:min(48px,25%); min-height:0;
+  border:0; border-radius:8px; background:transparent;
+}
+dialog.mosaic-workshop button.station-switch[aria-pressed]:enabled:not(:focus-visible):not(:hover) { outline:none; }
+@media (max-height:490px) {
+  .mosaic-workshop .station-board { max-width:87.18dvh; }
+  .mosaic-workshop .station-board canvas { width:100%; max-height:none; }
+}

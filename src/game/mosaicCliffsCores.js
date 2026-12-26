@@ -608,6 +608,14 @@ function valleyPiece(c,b) {
     frond(c,-w*.43,-18,27,51);
   } else if(id==='chamber'||id==='sluice'){
     spire(c,0,53,22);
+    if(id==='chamber'){
+      for(const [w,y] of [[56,-79],[40,-87],[24,-95]]){
+        box(c,-w/2,y,w,8,'#68533d');box(c,-w/2,y,w,3,'#e3c179');
+      }
+      lozenge(c,0,-32,12,gold);lozenge(c,0,-32,7,'#785225');
+      box(c,-28,-10,56,9,'#806146');box(c,-29,-12,58,4,'#eed497');
+      frond(c,17,-8,16,128);
+    }
   } else {
     for(let i=0;i<3;i++) {
       const h=78+i*33;
@@ -826,7 +834,23 @@ function wallPiece(c,b) {
   const {w,id}=b;
   if(id==='gatehouse')return gatehouse(c,w);
   if(id==='pass')return grate(c,w-15,68,b.opened);
-  if(['keep','watch','patrol'].includes(id))return bastion(c,0,w-9,id==='patrol'?183:151);
+  if(['keep','watch','patrol'].includes(id)){
+    bastion(c,0,w-9,id==='patrol'?183:151);
+    if(id==='watch'){
+      // Quay patrols can ring the bell from the lower balcony.
+      for(const s of [-1,1]) {
+        shape(c,[[s*27,-9],[s*43,-43],[s*27,-43]],oak);
+        box(c,s*35-3,-86,6,43,oak);
+      }
+      box(c,-46,-46,92,9,oak);box(c,-46,-46,92,3,sun);
+      box(c,-39,-89,78,6,oak);box(c,-3,-84,6,9,ash);
+      oval(c,0,-53,5,6,gold,oak);
+      const bell=[[-18,-57],[-12,-64],[-10,-75],[0,-80],[10,-75],[12,-64],[18,-57],[-18,-57]];
+      shape(c,bell,sun);shape(c,bell,oak,3);
+      box(c,-7,-72,4,11,light);box(c,-13,-60,26,2,gold);
+    }
+    return;
+  }
   if(['mill','guard','market','granary'].includes(id)){
     hall(c,w,id==='granary'?81:104);
     if(id==='market')for(let j=0;j<12;j++) {
@@ -1040,7 +1064,7 @@ export default {
       ruin:'Ruines du sentier haut. Trois stèles rapprochées montant vers la droite, frises géométriques dorées, lianes sur le dernier linteau et feuilles au ras du socle.',
       shelf:'Corniche des rapides. Empilement compact de dalles à joints noirs, couronnements en saillie et fougères décalées vers la droite à chaque étage.',
       sluice:'Montant de la prise d’eau. Pilier bas à gauche de la vanne, fût gris brun, bande verticale claire et frise de pierre ocre débordant du chapiteau.',
-      chamber:'Borne de la chambre. Stèle du côté droit de la vanne, niche sombre ornée d’un losange doré sous une corniche de pierre à motifs en escalier.',
+      chamber:'Borne de la chambre. Stèle du côté droit de la vanne, niche sombre ornée d’un losange doré sous une corniche de pierre à trois degrés. Ajouter une fougère à droite du socle.',
       pass:'Vanne du canal. Poteaux de bois ligaturés, six planches et croisillons bruns sous verrou circulaire d’or. Traversée ouverte entre deux montants aux cabochons turquoise.'
     }
   },
@@ -1055,7 +1079,7 @@ export default {
       arsenal:'Batterie de la courtine. Canon en fonte à frettes et roues de chêne cerclées sur affût de pierre crénelé.',
       boat:'Bac des quais. Coque brune bordée de planches claires, deux voiles ocre asymétriques sur une darse ombrée.',
       keep:'Tour de la rive intérieure. Fût maçonné étroit à gauche de la herse, base de granit, étendard bleu pétrole et toit pointu éclairé sur son versant gauche.',
-      watch:'Échauguette du quai. Tour jumelle sur la droite du passage, créneaux sous un toit de tuile rouge, fanion au vent et paires de meurtrières au-dessus du soubassement.',
+      watch:'Échauguette du quai. Tour jumelle sur la droite du passage, créneaux sous un toit de tuile rouge, fanion au vent et meurtrières au-dessus du soubassement. Accrocher une cloche de guet en laiton au balcon bas sur consoles.',
       guard:'Corps de garde. Bâtisse à pans de bois sur crépi blond et deux bannières à losanges encadrant la porte centrale, cheminée courte sur toit de tuiles.',
       timber:'Réserve de charpente. Quatre grumes horizontales superposées, tranches claires visibles à gauche, longues arêtes ambrées sur écorce brune.',
       granary:'Grenier des quais. Façade basse et étirée, croix de charpente régulières, fenêtres à meneaux et porte à lames sous une toiture de terre cuite.',

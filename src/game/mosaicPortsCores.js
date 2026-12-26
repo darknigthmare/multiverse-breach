@@ -509,6 +509,16 @@ function lock(c,b,night) {
   if(b.id!=='pass') {
     for(let y=-13;y>=-70;y-=9)oval(c,0,y,33,13,Math.abs(y)%2?timber:brass,ink);
     oval(c,0,-70,24,8,'#325473',ink);oval(c,0,-70,9,5,ink,brass);
+    if(b.id==='south-capstan'){
+      // The quay winch carries its removable winding bar and mooring ring.
+      for(const [w,col] of [[11,ink],[7,timber],[2,foam]])
+        line(c,[[-48,-83],[0,-96],[46,-109]],col,w);
+      box(c,-8,-101,16,30,ink);box(c,-5,-101,10,28,'#325473');
+      oval(c,0,-102,11,6,brass,ink);
+      oval(c,18,-34,17,20,null,ink,8);
+      oval(c,18,-34,17,20,null,brass,4);
+      box(c,14,-61,8,12,ink);box(c,16,-61,4,11,foam);
+    }
     return;
   }
   const w=b.w/2-4,color=b.opened?'#63ffe0':'#ff854c';
@@ -593,7 +603,7 @@ export default {
       corvette:'Corvette à deux mâts décalés. Voiles carrées à lés ivoire sur vergues noires, cordages triangulés et pavillons de corail. Or fin sur la lisse au-dessus des sabords.',
       'north-capstan':'Cabestan des pilotes. Cylindre bas de bois cerclé de bronze, roue bleutée largement évasée et gorge sombre.',
       pass:'Chaîne des douanes. Fermée, treize maillons d’acier creusent un arc sous deux feux orange. Ouverte, la chaîne est rentrée et les deux feux passent au turquoise.',
-      'south-capstan':'Treuil de la digue. Tours de cordage d’ocre autour d’un axe à capot de fer bleu et anneau de bronze.',
+      'south-capstan':'Treuil de la digue. Tours de cordage d’ocre autour d’un axe à capot de fer bleu, barre d’enroulement oblique et anneau de bronze suspendu à droite.',
       sails:'Voilerie. Échoppe étroite sous des tuiles rouges, auvent bicolore et porte à ferrures entre deux petits piliers.',
       market:'Marché du quai sud. Long bâtiment bas coiffé d’un toit vert de gris, alternance de toile crème et de vert marin. Deux fenêtres encadrent la porte.',
       dockmaster:'Bureau du capitaine. Galerie de quatre colonnes sous auvent de toile rouge et blanche. Grande toiture de tuile et battants cloués.',

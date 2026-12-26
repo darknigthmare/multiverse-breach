@@ -909,6 +909,21 @@ function crossing(c,b,fog) {
   }
   for(const x of [-r+6,r-6]){
     pillar(c,x,0,88,11);
+    if(!fog) {
+      // The card readers face the path. Light the two data tracks once
+      // the five red beams have dropped, keeping the lane itself clear.
+      box(c,x-11,-75,22,47,sea);
+      box(c,x-9,-73,18,43,black);
+      box(c,x-7,-69,14,4,b.opened?mint:'#ff7252');
+      if(b.opened) {
+        const digits=x<0 ? [1,3,2,1,2,3] : [2,1,2,3,1,1];
+        digits.forEach((value,i)=>{
+          if(value&1)box(c,x-6,-60+5*i,4,3,jade);
+          if(value&2)box(c,x+2,-60+5*i,4,3,mint);
+        });
+        line(c,[[x-7,-22],[x,-14],[x+7,-22]],4,mint);
+      }
+    }
     box(c,x-7,-92,14,12,b.opened?mint:'#ff7252');
     glow(c,x,-89,38,b.opened?'#68ff9389':'#ff3e37a3');
   }
@@ -947,7 +962,24 @@ function paintStructure(c,b,fog) {
     else facade(c,id,w);
   } else {
     if(id==='central')central(c,w);
-    else if(id==='booths'||id==='echo')phones(c,w);
+    else if(id==='booths'||id==='echo'){
+      phones(c,w);
+      if(id==='echo'){
+        // Keep the four appliances and blinking second lamp in order.
+        // Two offset outlines echo the roof, with broken trails on the glass.
+        for(const shift of [0,10]){
+          const x=shift-66,y=-148-shift;
+          line(c,[[x-13,y+11],[x,y],[x+121,y],[x+139,y+11]],4,shift?'#77ffc7':'#4bc799');
+          for(let i=0;i<4;i++)box(c,x+8+i*31,y+4,18,4,shift?'#bcffc9':'#44b580');
+        }
+        for(const x of [-80,-40,0,40,80]){
+          for(let i=0;i<4;i++)box(c,x-3+(i%2)*4,-98+i*21,5,14-i,'#9bffbf');
+        }
+        for(const x of [-60,-20,20,60]){
+          line(c,[[x-15,-16],[x+1,-28],[x+13,-28]],3,'#88ffc5');
+        }
+      }
+    }
     else if(id==='subway')subway(c,w);
     else if(['garage','line','ticker'].includes(id))terminal(c,id,w);
     else tower(c,id,w);
@@ -1104,10 +1136,10 @@ const valeSprites={
 const exchangeSprites={
   central:'Central téléphonique. Masse Art déco en trois retraits, verrières miroir, reflets des cabines, nervures de bronze vert, horloge ivoire et trois portes éclairées en contrebas.',
   booths:'Cabines de la ligne. Quatre coffres de verre vert, enseigne TEL, combinés noirs suspendus, cadrans lumineux et cordons bouclés derrière le verre.',
-  echo:'Cabines du déjà-vu. Répéter exactement l’ordre des quatre cabines de la ligne, y compris le voyant pulsé du deuxième appareil.',
+  echo:'Cabines du déjà-vu. Répéter exactement l’ordre des quatre cabines de la ligne, y compris le voyant pulsé du deuxième appareil. Doubler le trait du toit en décalage et zébrer les montants de tirets menthe.',
   subway:'Entrée du métro. Escalier plongeant en perspective noire, globes de verre opalin sur deux fûts et enseigne vert menthe.',
   stock:'Immeuble de la Bourse. Grille étroite de bureaux au néon, stores à différentes hauteurs et échelles de secours en zigzag sur cinq étages.',
-  pass:'Contrôle de transfert. Fermé, cinq lignes rouges horizontales et le mot OFFLINE. Ouvert, couloir vide entre deux lecteurs à témoin vert.'
+  pass:'Contrôle de transfert. Fermé, cinq lignes rouges horizontales et le mot OFFLINE. Ouvert, couloir libre entre deux lecteurs vert sombre. Deux pistes de données menthe descendent du témoin au chevron de chaque lecteur.'
 };
 const painter={ground:paintGround,prop:paintProp,air:paintAir};
 export default {

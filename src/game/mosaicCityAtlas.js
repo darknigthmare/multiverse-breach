@@ -153,6 +153,7 @@ const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').
 export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
   const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
   return index.entries.filter(({ district, complete, count, views, photos, challenge }) => {
+    if (filter === 'workshops' && !challenge?.workshop) return false;
     if (filter === 'challenges' && !challenge) return false;
     if (filter === 'unfinishedTrials' && (!challenge || challenge.count === challenge.size)) return false;
     if (filter === 'hunts' && (photos == null || photos === 3)) return false;
@@ -166,7 +167,7 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'stories' && !getCityStory(district.universe)) return false;
     if (filter === 'adapted' && (originalWalk(district.universe) || !getCustomCityCore(district))) return false;
     if (!words.length) return true;
-    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label,
+    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label, challenge?.workshop, challenge?.next,
       ...views.map(view => view.title)].join(' '));
     return words.every(word => text.includes(word));
   }).sort((a, b) => (filter === 'hunts' ? b.photos - a.photos : 0)

@@ -1291,6 +1291,20 @@ function deckArt(c,b) {
   }else if(id==='plate'){
     panel(c,-r,-62,2*r,56,blue,white);
     for(let i=-2;i<=2;i++)card(c,i*36,-46,.78,i%2?blue:scarlet);
+  }else if(id==='packs'){
+    tile(c,-r,-111,2*r,69,pearl,navy);
+    floor(c,7-r,-102,2*r-14,53,'#55233e',gold);
+    for(const i of [-1,1,0])at(c,i*28,-85+Math.abs(i)*11,()=>{
+      c.rotate(i*.54);card(c,0,0,1.15,i?sky:scarlet);
+    });
+    tile(c,-r,-57,2*r,53,gold,blue);
+    for(const s of [-1,1]){
+      floor(c,s*(r-10)-5,-55,10,50,pearl);
+      rect(c,s*(r-10)-3,-51,6,17,white);
+      oval(c,s*(r-10),-14,3,3,navy);
+    }
+    lozenge(c,0,-35,23,20,gold,navy,3);
+    lozenge(c,0,-35,12,11,scarlet,cream);
   }else{
     caseBox(c,-r,-4,r*2,45,slate,pearl);
     for(let i=-1;i<=1;i++)at(c,i*23,-73,()=>{c.rotate(i*.36);card(c,0,0,.98,i?blue:scarlet);});
@@ -1571,7 +1585,7 @@ export default {
     pass:'Champ de protection. Cinq lignes or sur le portillon de pont, losange rouge au milieu. Éteindre le champ et garder les piliers aux sommets verts en position ouverte.',
     cards:'Boîte de cartes. Trois rectangles dorés en éventail, deux bleus et un rouge, ouverts au-dessus d’un étui de métal.',
     booth:'Cabine du pont. Cinq baies horizontales sur un mur bleu bordé de blanc et cinq voyants jaunes au pied.',
-    packs:'Malle de duel. Large coffre à fermoir et trois cartes à bord doré déployées à des angles différents.',
+    packs:'Malle de duel. Coffre bleu ouvert à bretelles d’acier et fermoir en losange rouge. Déployer trois cartes à bord doré en éventail sur le velours du couvercle.',
     plate:'Plateau escamoté. Cinq logements occupés par des cartes bleues et rouges sur une plaque à coins biseautés.',
     tail:'Empennage. Ailette blanche à trait rouge oblique dressée sur un mât de métal bleu derrière le carénage.'
   },'Sur le dirigeable de Battle City, deux rangées de cinq emplacements se font face sur le plateau de duel. Le losange central est aligné sur la cabine aux turbines jumelles. Les coursives rouge et bleue encadrent la table puis divergent vers la coursive de service. Le passage de proue ouvre un accès court au radar.'),

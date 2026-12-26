@@ -1,3 +1,4 @@
+import { cartWarning, readGrid, traceLight } from '../src/game/mosaicStationPuzzles.js';
 import { advanceWorkshop, armGoals, atCup, beatSlot, createWorkshop, operateWorkshop, workshopSolved } from '../src/game/mosaicWorkshop.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +22,19 @@ const seed = {cityPhotos:{other:['sign']}, districtTrials:{future:{version:5}}, 
 function solve(station,stage) {
   let m=createWorkshop(station,stage);
   const act=verb=>{m=operateWorkshop(m,verb);};
-  if(station==='arms'){
+  if (station==='optics' || station==='grid') {
+    const mask=(station==='optics' ? [2,10,57] : [10,22,77])[stage];
+    for(let i=0;i<7 && !m.done;i++) {
+      if(mask & (1<<i)) act('flip');
+      if(!m.done) act('right');
+    }
+  } else if (station==='cart') {
+    for(let i=0;i<1250 && !m.done;i++) {
+      if(m.drive===0) act('right');
+      if(cartWarning(m)) act('brake');
+      m=advanceWorkshop(m,20);
+    }
+  } else if(station==='arms'){
     for(let j=0;j<(stage===2?2:1);j++){
       const i=m.selected;
       const diff=armGoals[stage][i]-m.arms[i];
@@ -46,7 +59,7 @@ function solve(station,stage) {
 }
 
 test('station controls protect old errand records and require the right solution at the actual prop',()=>{
-  for (const name of ['BIT.TRIP','The Ball','Chappie']) {
+  for (const name of ['BIT.TRIP','The Ball','Chappie','R.E.P.O.','The Da Vinci Code','Sanctum']) {
     const {d,trial,obstacles}=make(name);
     assert.ok(trial.workshop);
     const saved=next=>({districtTrials:{[d.id]:{id:'errand',next,complete:next===3}}});
@@ -212,11 +225,11 @@ test('Motorball times the complete lap including pit service and keeps all secto
   assert.deepEqual(trialRecord({districtTrials:{[d.id]:{id:'motorball',splits:[1,3,2]}}},d.id,trial),{next:0});
 });
 
-test('all one hundred local itineraries use distinct scenery and resume between every action in both languages', async t => {
+test('all 175 local itineraries use distinct scenery and resume between every action in both languages', async t => {
   const { localErrands } = await import('../src/game/mosaicLocalErrands.js');
   const { getCityAtlasIndex, filterCityAtlas } = await import('../src/game/mosaicCityAtlas.js');
   const names = Object.keys(localErrands);
-  assert.equal(names.length,100);
+  assert.equal(names.length,175);
   let progress = seed;
   for (const name of names) {
     const entry = make(name);
@@ -229,8 +242,70 @@ test('all one hundred local itineraries use distinct scenery and resume between 
   const index = getCityAtlasIndex(districts,progress);
   const open = filterCityAtlas(index,{filter:'unfinishedTrials'});
   assert.equal(open.length,3);
-  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,103);
+  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,178);
   assert.equal(filterCityAtlas(index,{filter:'challenges',query:'absence en 3-3'})[0].district.universe,'Another');
   assert.equal(filterCityAtlas(getCityAtlasIndex([open[0].district],progress),{filter:'challenges'}).length,1);
-  t.diagnostic('300 actions, closed and open gates, 103 challenges in atlas');
+  t.diagnostic('525 actions, closed and open gates, 178 challenges in atlas');
+});
+
+test('every mirror is needed for the receiver, every lane must have exactly the requested power',()=>{
+  for (let stage=0;stage<3;stage++) {
+    for (const kind of ['grid','optics']) {
+      const start=createWorkshop(kind,stage);
+      const read=kind==='grid'?readGrid:traceLight;
+      const count=kind==='grid'?read(start).pins.length:read(start).tiles.length;
+      const last=operateWorkshop(start,'left');
+      assert.equal(last.selected,count-1);
+      assert.deepEqual(operateWorkshop(last,'right'),start);
+      assert.equal(read(start).connected,false);
+      assert.equal(workshopSolved({...start,done:true},kind,stage),false);
+      let valid=0;
+      for(let bits=0;bits<2**count;bits++) {
+        const view=read({...start,bits});
+        if(view.connected) {
+          valid++;
+          if(kind==='grid') assert.deepEqual(view.power,view.demand);
+          else assert.equal(view.lit.size,count);
+        }
+      }
+      assert.equal(valid,kind==='grid'?[3,3,2][stage]:1);
+    }
+  }
+});
+
+test('cart crashes under sustained thrust and is recoverable with a 300 ms reaction at every crest',()=>{
+  for(let stage=0;stage<3;stage++)for(const frame of [10,25,50]) {
+    const start=operateWorkshop(createWorkshop('cart',stage),'right');
+    let crash=start;
+    for(let t=0;t<4500;t+=frame) crash=advanceWorkshop(crash,frame);
+    assert.ok(crash.broken);
+    assert.equal(workshopSolved(crash,'cart',stage),false);
+    assert.equal(advanceWorkshop(operateWorkshop(crash,'right'),frame),crash);
+    let elapsed=0, m=start;
+    for(let t=0;t<24000 && !m.done;t+=frame) {
+      if(!m.drive)m=operateWorkshop(m,'right');
+      elapsed=cartWarning(m)?elapsed+frame:0;
+      if(elapsed>=300)m=operateWorkshop(m,'brake');
+      m=advanceWorkshop(m,frame);
+    }
+    assert.ok(workshopSolved(m,'cart',stage));
+    assert.equal(m.crossed,stage+1);
+  }
+});
+
+test('workshop selection is local to the unlocked districts and finds the next saved operation', async()=>{
+  const { getCityAtlasIndex, filterCityAtlas }=await import('../src/game/mosaicCityAtlas.js');
+  const {d}=make('Sanctum');
+  const other=make('R.E.P.O.').d;
+  for (const [lang,query,action] of [['fr','reseau electrique','Alimenter le noyau'],['en','power grid','Power the core']]) {
+    const index=getCityAtlasIndex([d,other],{districtTrials:{
+      [d.id]:{id:'errand',next:1},[other.id]:{id:'errand',next:3,complete:true}
+    }},lang);
+    const find=query=>filterCityAtlas(index,{filter:'workshops',query});
+    assert.equal(find('').length,2);
+    assert.equal(find(query)[0].challenge.next,action);
+    assert.equal(find(action)[0].challenge.count,1);
+    assert.equal(find('R.E.P.O.')[0].challenge.next,null);
+    assert.equal(find('BIT.TRIP').length,0);
+  }
 });

@@ -909,6 +909,16 @@ function props(c,b) {
       floor(c,-21,-32,42,6,gold);
       rect(c,-13,-31,5,31,ink);rect(c,8,-31,5,31,ink);rect(c,-3,-26,6,9,gold);
     });
+    if(b.id==='loot'){
+      // A tiny crown wedged under one latch and a trail of loose coins.
+      poly(c,[[-17,-77],[-24,-99],[-10,-90],[0,-104],[10,-90],[24,-99],[17,-77]],gold,ink,3);
+      floor(c,-18,-80,36,7,'#cc7824');oval(c,0,-87,5,6,'#a84466',ink);
+      for(let j=-2;j<=2;j++){
+        const x=13*j,y=-9-Math.abs(j)*3;
+        for(let k=0;k<3-Math.abs(j);k++)oval(c,x,y-5*k,9,4,gold,ink,1.5);
+        rect(c,x-4,y-5*(2-Math.abs(j))-2,6,2,cream);
+      }
+    }
   }else{
     for(let x=7-w;x<w;x+=14)poly(c,[[x-6,-6],[x-6,-55],[x,-67],[x+6,-55],[x+6,-6]],chestnut);
     for(const y of [-19,-44])floor(c,-w,y,w*2,7,'#db9247');
@@ -935,7 +945,7 @@ function coast(c,b) {
     door(c,0,-5,cream,14,18);
   }else if(id==='palm'||id==='coconut'||id==='frond'){
     for(const d of [-1,1]) {
-      const x=d*29,top=d<0?-109:-148;
+      const x=d*(id==='frond'?41:29),top=id==='coconut'?(d<0?-151:-104):d<0?-109:-148;
       line(c,[[d*7,-20],[d*11,-65],[x,top]],ink,17);
       line(c,[[d*7,-20],[d*11,-65],[x,top]],'#ad683d',11);
       for(let j=0;j<7;j++)at(c,x,top,()=>{
@@ -944,6 +954,20 @@ function coast(c,b) {
         line(c,[[1,-3],[22,-11],[40,-8]],'#97ce52',2);
       });
       oval(c,x,top+5,9,10,chestnut,ink);
+      if(id==='coconut')for(const s of [-1,1]){
+        oval(c,x+s*10,top+15,9,10,chestnut,ink);oval(c,x+s*10-3,top+11,3,3,'#dc9f51');
+      }
+    }
+    if(id==='frond'){
+      line(c,[[-34,-91],[-23,-73],[23,-74],[34,-105]],cream,3);
+      poly(c,[[-27,-79],[0,-65],[28,-81],[21,-60],[1,-48],[-18,-59]],'#ae3c37');
+      line(c,[[-22,-70],[0,-56],[24,-70]],cream,4);
+    }
+    if(id==='coconut'){
+      for(const x of [-18,0,18])oval(c,x,-31,10,11,chestnut,ink);
+      poly(c,[[-32,-32],[32,-32],[24,-5],[-24,-5]],'#b86631');
+      for(const y of [-28,-20,-12])rect(c,y,y,-2*y,3,gold);
+      for(const x of [-18,-6,6,18])rect(c,x,-29,2,22,chestnut);
     }
   }else if(id==='reef'){
     for(let i=0;i<7;i++){
@@ -1098,7 +1122,7 @@ const paintings={
   dungeon:[dungeon,'Cellules de garde. Épais linteau de pierre, blason violet de la forteresse et deux colonnes à torches.'],
   salt:[props,'Coffres de sel. Boîtes épaisses en planches acajou cerclées de noir, une paire au sol et une troisième au-dessus.'],
   vats:[props,'Conteneurs de l’alchimiste. Trois petits coffres à poignées plates, face brune et bande dorée au bord des couvercles.'],
-  loot:[props,'Trésor du couloir. Pile de malles fermées aux contours noirs, trois coffrets au verrou de métal jaune.']
+  loot:[props,'Trésor du couloir. Pile de malles fermées aux contours noirs, trois coffrets au verrou de métal jaune. Poser une couronne sertie sur la malle haute et des pièces au premier plan.']
  },
  [grove]:{
   beech:[gardenPlot,'Hêtraie de la clairière. Trois couronnes rondes au cœur vert profond, soleil par touches sur les feuilles hautes.'],
@@ -1177,12 +1201,12 @@ const paintings={
   light:[coast,'Phare de l’anse. Fût sable à trois bandes rouges, lanterne d’ambre rayonnante et chapeau pointu écarlate.'],
   reef:[coast,'Récif de l’anse. Série de dents de roche brune à reflets blonds et mousse blanche à la base.'],
   chest:[props,'Magot du cap. Trois coffres en bois de cale à grandes sangles et bande de laiton sur chaque couvercle.'],
-  frond:[coast,'Palmeraie du chemin haut. Deux couronnes palmées à contre-jour et deux noix de coco suspendues.'],
+  frond:[coast,'Palmeraie du chemin haut. Deux couronnes palmées à contre-jour et deux noix de coco suspendues. Tendre un hamac rayé rouge et crème entre les troncs écartés.'],
   dinghy:[coast,'Canot d’abordage. Petite coque d’acajou aux flancs inclinés et clous dorés, deux pointes de proue.'],
   ship:[coast,'Galion du grand ponton. Double mât à pavillons noirs, deux étages de voiles crème, fanal à la proue et sabords sous une lisse d’or.'],
   pass:[barrier,'Chaîne du péage. Fermée, elle pend en arc de cuivre avec un verrou orange. Ouverte, deux lanternes vertes indiquent le passage.'],
   turtle:[props,'Pierre de la Tortue. Petite statue verte au dos enroulé en spirale et à la tête levée vers la droite.'],
-  coconut:[coast,'Bosquet de cocotiers. Deux troncs anguleux, sept palmes aux pointes biseautées et grappes en haut des fûts.'],
+  coconut:[coast,'Bosquet de cocotiers. Deux troncs anguleux, sept palmes aux pointes biseautées et grappes en haut des fûts. Poser une corbeille tressée remplie de noix entre les troncs.'],
   cabin:[cottage,'Cabane des pêcheurs. Pignon roux sur un quadrillage de bois bruni. Porte de bois et vitrages jaune beurre.'],
   nets:[props,'Coffres des filets. Trois boîtes de ravitaillement épaisses aux sangles noires et aux verrous de laiton.']
  }

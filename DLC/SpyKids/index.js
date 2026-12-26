@@ -2,3 +2,4 @@
 export { default as manifest } from './manifest.json' with { type: 'json' };
 export * as expandedUniverses from './data/expandedUniverses.js';
 export * as gearShopVisualContractsRemaining47 from './data/gearShopVisualContractsRemaining47.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';

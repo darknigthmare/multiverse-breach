@@ -1,6 +1,9 @@
+import { cartControl, circuitState, optics, ramps, rollCart, switchCircuit } from './mosaicStationPuzzles.js';
+
 // Each machine sits at one of the three existing errand stops. Only a
 // completed stop is saved. Leaving a panel discards its unfinished attempt.
-const kits = { 'BIT.TRIP':'pulse', 'The Ball':'jade', Chappie:'arms' };
+const kits = { 'BIT.TRIP':'pulse', 'The Ball':'jade', Chappie:'arms',
+  'R.E.P.O.':'cart', 'The Da Vinci Code':'optics', Sanctum:'grid' };
 
 export const workshopFor = world => Object.hasOwn(kits,world) ? kits[world] : null;
 
@@ -15,7 +18,10 @@ export const armGoals = [[4,2],[4,0],[1,4]];
 export const armsAligned = m => armGoals[m.stage].every((v,i)=>m.arms[i]===v);
 
 export function createWorkshop(kind, stage, manual=false) {
+  if (!Number.isInteger(stage) || stage<0 || stage>2) return null;
   const base = {kind,stage,done:false};
+  if (kind==='cart') return {...base,x:0,velocity:0,crossed:0,drive:0,broken:false};
+  if (kind==='grid' || kind==='optics') return {...base,selected:0,bits:kind==='grid'?0:optics[stage].bits};
   if (kind==='pulse') return {...base,time:0,manual,hits:0,hitCycle:-1,feedback:''};
   if (kind==='jade') return {...base, x:[.08,.88,.17][stage], goal:[.65,.31,.73][stage],
     slope:0, velocity:0, settled:0, angle:0};
@@ -25,6 +31,8 @@ export function createWorkshop(kind, stage, manual=false) {
 
 export function operateWorkshop(m, action) {
   if (!m || m.done) return m;
+  if (m.kind==='cart') return cartControl(m,action);
+  if (m.kind==='grid' || m.kind==='optics') return switchCircuit(m,action);
   if (m.kind==='pulse') {
     const period=beatPeriod(m.stage);
     if (action==='mode') return {...m,manual:!m.manual,feedback:''};
@@ -57,6 +65,7 @@ export function advanceWorkshop(m, ms) {
     const time=m.time+ms;
     return {...m,time,feedback:beatSlot({...m,time}) < beatSlot(m) ? '' : m.feedback};
   }
+  if (m.kind==='cart') return rollCart(m,ms);
   if (m.kind!=='jade') return m;
   // x spans the usable length of the rail. Small substeps keep rebound and
   // braking predictable on a slow device. A moving ball cannot score a catch.
@@ -75,7 +84,9 @@ export function advanceWorkshop(m, ms) {
 }
 
 export function workshopSolved(m,kind,stage) {
-  if (!m?.done || m.stage!==stage || m.kind!==kind) return false;
+  if (!Number.isInteger(stage) || stage<0 || stage>2 || !m?.done || m.stage!==stage || m.kind!==kind) return false;
+  if (kind==='cart') return !m.broken && m.velocity===0 && m.x===1 && m.crossed===ramps[stage].length;
+  if (kind==='grid' || kind==='optics') return Number.isInteger(m.bits) && circuitState(m).connected;
   if (kind==='pulse') return m.hits===waveCount(stage);
   if (kind==='jade') return !m.slope && m.velocity===0 && atCup(m) && m.settled>=400;
   return kind==='arms' && armsAligned(m);

@@ -132,6 +132,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const visible = useMemo(() => filtered.slice(current * 6, current * 6 + 6), [filtered, current]);
   const cards = useArrivalCards(browsing, visible);
   const challenges = index.entries.filter(e => e.challenge);
+  const stations = challenges.filter(e => e.challenge.workshop).map(e => e.challenge);
   const completed = challenges.filter(e => e.challenge.count === e.challenge.size).length;
   const hunts = index.entries.filter(e => e.photos != null);
   const pictures = hunts.reduce((n, entry) => n + entry.photos, 0);
@@ -196,6 +197,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="stories">{fr ? 'Panoramas racontés' : 'Lookout stories'}</option>
             <option value="adapted">{fr ? 'Centres adaptés' : 'Adapted centres'}</option>
             <option value="challenges">{fr ? 'Épreuves locales' : 'Local challenges'}</option>
+            {stations.length>0 && <option value="workshops">
+              {fr ? 'Ateliers interactifs' : 'Interactive workshops'} · {stations.length}
+            </option>}
             <option value="unfinishedTrials">{fr ? 'Épreuves à terminer' : 'Unfinished challenges'}</option>
             <option value="hunts">{fr ? 'Rallyes photo à terminer' : 'Unfinished photo hunts'}</option>
             <option value="triptychs">{fr ? 'Triptyques débloqués' : 'Unlocked triptychs'}</option>
@@ -207,6 +211,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         : 'Pick a lookout to walk there through the portals. Steer at any time to end the route.'}</p>
       <p ref={resultsRef} tabIndex={-1} role="status">{fr ? 'Quartiers' : 'Districts'} · {filtered.length}/{index.entries.length}
         {pages > 1 && ` · Page ${current + 1}/${pages}`}</p>
+      {filter==='workshops' && <p data-workshop-total="">
+        {fr?'Postes réglés':'Calibrated stations'} · {stations.reduce((sum,c)=>sum+c.count,0)}/{stations.reduce((sum,c)=>sum+c.size,0)}
+        {' · '}{fr?'Sur place, lance l’épreuve depuis le plan.':'In the district, start the challenge from the map.'}
+      </p>}
       {!filtered.length && <button type="button" onClick={() => { setPage(0); setFilter('all'); setQuery(''); }}>
         {fr ? 'Aucun résultat · Afficher tous les quartiers' : 'No results · Show all districts'}</button>}
       <div className="mosaic-atlas-cards" ref={cards}>
@@ -219,6 +227,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <span>{district.label}</span>
               {district.universe && !district.label.includes(district.universe) && <small>{district.universe}</small>}
               {entry.challenge && <small>{entry.challenge.label} · {entry.challenge.count}/{entry.challenge.size}</small>}
+              {entry.challenge?.workshop && <small data-workshop-label="">
+                {entry.challenge.workshop} · {entry.challenge.next || (fr?'✓ Terminé':'✓ Complete')}
+              </small>}
               {entry.photos != null && <small data-photo-count={entry.photos}>
                 {entry.photos === 3 ? (fr ? '✓ Triptyque' : '✓ Triptych') : 'Photos'} · {entry.photos}/3
               </small>}

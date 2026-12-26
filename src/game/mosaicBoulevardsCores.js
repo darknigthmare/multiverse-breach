@@ -1521,7 +1521,7 @@ function arch(c,x,y,r,h,body,shadow){
   for(const s of [-1,1])rect(c,x+s*r-3,y-h,6,h,body);
   floor(c,x-7,y-h-r-4,14,13,body);
 }
-function museumArt(c,b){
+function museumArt(c,b,calibrated){
   switch(b.id){
     case 'gatehouse':
       stone(c,-68,-148,136,135,'#876249','#d2aa70');
@@ -1546,7 +1546,7 @@ function museumArt(c,b){
         const x=i*106;
         arch(c,x,-20,43,84,'#e9b46b','#4a2632');
         painting(c,x-33,-113,66,79,i<0?'#97604a':i===0?'#425665':'#557768');
-        star(c,x,-132,8,gold,null,6);
+        star(c,x,-132,calibrated?14:8,calibrated?cream:gold,null,6);
       }
       for(const x of [-159,-53,53,159])column(c,x,-18,135,'#ecc997');
       floor(c,-183,-173,366,14,'#bb7445');
@@ -1590,10 +1590,12 @@ function museumArt(c,b){
     case 'panel':
       for(const x of [-79,79])floor(c,x,-93,8,90,bronze);
       box(c,-98,-109,196,81,'#eaca95');
-      for(const x of [-52,4,57])star(c,x,-69,18,'#955536',ink,6);break;
+      for(const x of [-52,4,57])star(c,x,-69,18,calibrated?'#fffbd9':'#955536',ink,6);break;
     case 'desk':
       board(c,0,0,154);
-      for(const x of [-49,0])paper(c,x,-99,47,51);break;
+      for(const x of [-49,0])paper(c,x,-99,47,51);
+      if(calibrated)for(const x of [-27,24])star(c,x,-67,13,gold,ink,6);
+      break;
   }
 }
 function roofTiles(c,x,y,w){
@@ -1731,14 +1733,14 @@ const artists={
   [news]:chicagoArt,[zinc]:zincArt,[inn]:innArt,[movie]:movieArt,[pitch]:footballArt,
   [arena]:arenaArt,[storm]:surfArt,[beam]:marinaArt,[gallery]:museumArt,[ranch]:haciendaArt
 };
-function prop(c,room,b,time,{player}={}){
+function prop(c,room,b,time,{player,calibrated}={}){
   const base=b.y+b.h/2;
   c.save();
   c.translate(b.x,base+FOOT);
   if(player&&player.y<base&&player.y>base-234&&Math.abs(player.x-b.x)<=b.w/2+12)c.globalAlpha*=.38;
   if(!b.opened)oval(c,0,-3,b.w*.51,Math.min(14,b.h*.17),'#140c2c62');
   if(b.id==='pass')barrier(c,b,room.universe);
-  else artists[room.universe](c,b);
+  else artists[room.universe](c,b,calibrated);
   c.restore();
 }
 function air(c,room,layout,time,{reducedMotion=false}={}){

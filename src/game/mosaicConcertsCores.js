@@ -887,7 +887,7 @@ const jazz=venue(JAZZ,
     ['kiosk',429,660,121,111,'Kiosque des programmes. Petite façade vert d’eau, corniche à gradins et comptoir en cuivre.'],
     ['taxi',1586,665,211,91,'Taxi de soirée. Berline jaune d’époque vue de côté, roues à flancs blancs, vitres d’eau et petit voyant sur le toit.'],
     ['cab',373,915,258,109,'Voiture du théâtre. Long capot jaune, deux portes de laiton, ailes carmin, fenêtres bleu clair et pneus à flancs blancs.'],
-    ['poster',661,921,121,112,'Kiosque de rue. Baie turquoise sous une arche, rebord laiton et lanternon en forme de diamant.'],
+    ['poster',661,921,121,112,'Kiosque à l’affiche de jazz. Sous le lanternon en diamant, encadrer de laiton une affiche aubergine au saxophone doré devant un soleil corail.'],
     ['keys',1151,918,194,128,'Enseigne de piano. Grandes touches d’ivoire en corniche au-dessus d’une fenêtre de cabaret à motif rayonnant.'],
     ['rooms',1442,903,155,114,'Petit hôtel de l’angle. Fenêtres en rubans de couleur émeraude, étagement du toit et flèche jaune.']
   ],[[302,245,'Balcon du foyer','Lobby balcony'],[1740,1040,'Terminus des taxis','Cab rank']],
@@ -975,6 +975,18 @@ function jazzArt(c,id,r) {
     gem(c,0,-155,19,ice);
     oval(c,0,-76,39,39,'#64baba',ink,5);floor(c,-39,-72,78,35,'#64baba','#64baba');
     for(let i=-2;i<=2;i++)rect(c,13*i-2,-101,4,63,'#264865');
+    if(id==='poster'){
+      // A framed concert print, with a brass horn over a rising sun.
+      floor(c,-35,-114,70,80,gold);
+      floor(c,-30,-109,60,70,'#422443');
+      oval(c,-5,-83,21,21,'#e46361',cream,2);
+      for(let j=0;j<3;j++)rect(c,-26,-79+6*j,43,3,'#422443');
+      line(c,[[18,-98],[8,-95],[8,-59],[1,-51],[-10,-51],[-16,-59],[-16,-69]],ink,11);
+      line(c,[[18,-98],[8,-95],[8,-59],[1,-51],[-10,-51],[-16,-59],[-16,-69]],gold,6);
+      poly(c,[[-21,-66],[-27,-79],[-5,-79],[-12,-66]],gold,ink,2);
+      rect(c,-27,-79,22,4,cream);
+      for(const y of [-82,-74,-66])oval(c,13,y,3,3,cream,ink,1);
+    }
     floor(c,-r-4,-35,2*r+8,12,gold);
   }
 }
@@ -995,7 +1007,7 @@ const pier=venue(PIER,
     ['ride',1573,645,212,105,'Berline du quai. Tôle fuchsia sous un toit bleu sombre, phares crème, vitrages clairs et grands pneus noirs.'],
     ['posts',255,923,183,120,'Amarre du port. Trois pieux foncés avec cordage clair et bouée orange à bandes blanches.'],
     ['boat',632,915,246,118,'Canot à moteur. Coque effilée en blanc et corail, cabine turquoise et courte antenne sur un pont à deux hublots.'],
-    ['jetty',1125,916,183,114,'Poteaux du ponton. Trois pilotis en bois brun et lignes de corde derrière une bouée rayée orange.'],
+    ['jetty',1125,916,183,114,'Cloche du ponton. Suspendre une cloche de laiton au grand pilotis droit à fanion rouge. Conserver les cordes et la bouée orange sous la potence.'],
     ['speedboat',1461,906,220,110,'Hors-bord du quai. Coque rose et blanche avec hublots, vitrage bleu et mat télescopique sombre.']
   ],[[65,762,'Borne du bar','Bar marker'],[1740,1040,'Ponton du large','Offshore jetty']],
   [[352,101],[570,236],[871,133],[1180,254],[1469,232]],[
@@ -1026,6 +1038,21 @@ function pierArt(c,id,r) {
     line(c,[[-r+2,-58],[r-5,-67]],snow,8);
     for(const s of sides)oval(c,s*28,-35,10,10,ink,snow,4);
   } else if(id==='posts'||id==='jetty'){
+    if(id==='jetty'){
+      const x=r*.74;
+      // The landing bell hangs above the mooring rope.
+      pillar(c,x,-86,14,102,chestnut,'#d79562');
+      line(c,[[x,-130],[x-47,-176]],chestnut,10);
+      floor(c,x-85,-183,95,11,chestnut);
+      rect(c,x-84,-181,93,3,cream);
+      line(c,[[x-65,-175],[x-65,-153]],gold,5);
+      oval(c,x-65,-119,7,9,gold,ink,2);
+      oval(c,x-65,-142,15,16,gold,ink,3);
+      poly(c,[[x-80,-144],[x-86,-124],[x-44,-124],[x-50,-144]],gold,ink,3);
+      rect(c,x-77,-149,6,20,snow);
+      floor(c,x-88,-129,46,8,'#da893c');
+      poly(c,[[x+5,-186],[x+40,-172],[x+5,-158]],red,ink,3);
+    }
     for(let i=-1;i<=1;i++)pillar(c,i*r*.74,-4,23,108,chestnut,'#d79562');
     for(let i=0;i<3;i++)line(c,[[-r*.74,-91+6*i],[0,-75+6*i],[r*.74,-91+6*i]],cream,4);
     oval(c,0,-42,33,33,null,ink,23);oval(c,0,-42,33,33,null,'#ff5531',16);

@@ -1187,7 +1187,20 @@ function mibArt(c,b){
       panel(c,x-22,-101,44,43,s<0?'#7a452a':night,ivory);
       rect(c,x-12,-95,5,34,brass);
     }
-  }else if(id==='chair'||id==='seat'){
+  }else if(id==='chair'){
+    // A slim airport bench. A scan strip and an ID reader face the queue.
+    panel(c,-82,-23,164,10,steel,ivory);
+    for(const s of [-1,1])floor(c,s*58-6,-12,12,10,steel);
+    for(let i=-1;i<=1;i++){
+      const x=i*49;
+      panel(c,x-21,-94,42,55,night,steel);
+      for(let j=0;j<4;j++)rect(c,x-14,-78+j*8,28,2,'#536886');
+      panel(c,x-22,-42,44,16,'#354053',ivory);
+    }
+    panel(c,-23,-114,46,26,night,steel);
+    lens(c,-9,-101,7,sky);
+    for(let j=0;j<3;j++)rect(c,3,-107+j*5,12,2,ivory);
+  }else if(id==='seat'){
     for(let i=-1;i<=1;i++){
       const x=i*51;
       floor(c,x-5,-51,10,45,steel);
@@ -1568,7 +1581,7 @@ const plans={
       bags:'Retour des valises à l’ouest. Deux mallettes sanglées de laiton se détachent sur le caoutchouc noir strié.',
       belt:'Carrousel de la salle est. Bâti en métal bleu, rouleaux gris et deux bagages à poignée courte.',
       hatch:'Guichet de réception des dossiers. Écran de conférence vert et bleu, porte-documents en retrait sous le clavier.',
-      chair:'Banc de trois places compactes. Assises bleu nuit à dossier droit, barre d’acier au sol.',
+      chair:'Banc de trois places compactes. Assises bleu nuit à dossier ajouré, barre d’acier au sol et lecteur de badges à lentille bleue en hauteur.',
       camera:'Caméra de sécurité sur tige blanche. Grand objectif bleu et voyant rouge logés dans un carter oblong.',
       rail:'Petit convoyeur à bagages. Rails transversaux sur plateau sombre, deux valises courtes à bande jaune.',
       pass:'Portique de détection. Quatre faisceaux de lumière froide entre deux bornes métalliques. Couper les rayons et activer les voyants verts en position ouverte.',

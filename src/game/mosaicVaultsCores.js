@@ -440,7 +440,20 @@ function raptureWall(c,b) {
     for(let i=0;i<4;i++) {
       box(c,-r-6,-6-6*i,r*2+12,6,ink);box(c,-r-5,-6-6*i,r*2+10,3,bronze);
     }
-    brassPort(c,0,-r-14,r,sub?ice:gold);
+    const east=b.id==='pier-b';
+    brassPort(c,0,-r-14,r,sub||east?ice:gold);
+    if(east) {
+      // The east pillar carries a pressure dial above the waterline.
+      marquee(c,26,110);
+      disc(c,0,-91,20,20,ink,bronze,4);
+      disc(c,0,-91,16,16,salt,gold);
+      for(let j=-3;j<=3;j++){
+        const a=j*.48;
+        disc(c,13*Math.sin(a),-91-13*Math.cos(a),1.5,1.5,j>1?coral:ink);
+      }
+      line(c,[[0,-88],[9,-99]],'#ad3436',3);
+      disc(c,0,-88,3,3,ink);
+    }
     if(sub) {
       for(const sign of [-1,1]) lamp(c,sign*58,-69,15,27,gold);
       flare(c,0,-80,70,'#57fff54d');
@@ -944,7 +957,7 @@ export default {
       booth:'Guichet des admissions. Long comptoir encadré par deux colonnes nervurées, vitrines turquoise rythmées de croisillons noirs et marquise horizontale à petites ampoules.',
       dock:'Treuil du quai. Petit tambour circulaire en cuivre riveté au pied d’une haute colonne, fenêtre bombée couleur lagon et marches métalliques en éventail.',
       'pier-a':'Pile ouest du sas. Montant mince à arêtes cuivrées, petit hublot de contrôle à bague d’or sur trois gradins bas, lumière rasante du côté de la grille.',
-      'pier-b':'Pile est du sas. Étroit support en bronze à cannelures, œilleton bas de verre épais souligné de clous clairs, reflet turquoise au bord du verre.',
+      'pier-b':'Pile est du sas. Étroit support en bronze à cannelures, œilleton bas de verre épais souligné de clous clairs, reflet turquoise au bord du verre. Au-dessus, manomètre à aiguille rouge sous une couronne à trois étages.',
       pass:'Écluse. Fermée, deux bras en chevron et un oculus corail. Ouverte, les bras se rétractent dans les montants de laiton et les petits hublots virent au vert d’eau.'
     }
   },

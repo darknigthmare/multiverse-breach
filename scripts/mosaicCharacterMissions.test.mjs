@@ -667,7 +667,7 @@ test('an original-world delivery survives a district change, blocks a second pic
 
 test('every new pack case needs its own live sender and exhibit and offers two distinct journeys', () => {
   const cases = allCatalog.filter(m => guestWorlds.includes(m.universe) && !['Halo', 'Alien'].includes(m.universe));
-  assert.equal(cases.length, 77);
+  assert.equal(cases.length, 102);
   const orders = new Set(), itineraries = new Set();
   for (const mission of cases) {
     const { universe, heroId } = mission;
@@ -714,7 +714,7 @@ test('every new pack case needs its own live sender and exhibit and offers two d
 test('satellite investigations keep the walked evidence and the sender’s reply across a language change', () => {
   const cases = allCatalog.filter(({ universe }) => guestWorlds.includes(universe)
     && !getDlcManifest(universe).modules.some(module => module.path === 'data/mosaicUniversePlaces.js'));
-  assert.equal(new Set(cases.map(m => m.universe)).size, 39);
+  assert.equal(new Set(cases.map(m => m.universe)).size, 64);
   for (const mission of cases) for (const branch of [0, 1]) {
     const { step, progress: initial } = atNewRoute(branch, mission.id);
     const chosen = initial.records[mission.id].choiceId;

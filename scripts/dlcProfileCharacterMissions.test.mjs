@@ -67,7 +67,7 @@ function catalogContext(universe) {
 }
 
 test('City contracts follow their installed packs and dormant dossiers resume after source-only removal', async context => {
-  assert.equal(missionPacks.length, 79);
+  assert.equal(missionPacks.length, 104);
   assert.equal(missionPacks.filter(pack => pack.modules.some(module => module.path === 'data/mosaicUniversePlaces.js')).length, 40);
   const witnesses = missionPacks.map(pack => {
     const mission = MOSAIC_CHARACTER_MISSIONS.find(entry => entry.universe === pack.universe);

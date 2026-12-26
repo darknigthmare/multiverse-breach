@@ -1090,6 +1090,19 @@ function domeArt(c,b) {
     }
     disc(c,0,-63,23,23,ocean,black,4);
     disc(c,0,-63,13,13,null,fog,2);
+    if(b.id==='jaw') {
+      // The lock pivots around the same axle as the five ribs.
+      for(const s of [-1,1]) {
+        const arm=[[s*16,-51],[s*42,-101],[s*40,-140],[s*21,-157],[s*14,-136]];
+        stroke(c,arm,black,17);
+        stroke(c,arm,fog,10);
+        stroke(c,arm,ocean,5);
+        disc(c,s*42,-101,10,10,black,fog,3);
+        disc(c,s*42,-101,4,4,cyan);
+        for(let i=0;i<3;i++)stroke(c,[[s*32,-111-i*9],[s*21,-113-i*9]],fog,4);
+      }
+      stroke(c,[[-11,-64],[0,-75],[11,-64],[0,-53],[-11,-64]],cyan,4);
+    }
   } else if(b.id==='probe') {
     for(const s of [-1,1]) stroke(c,[[s*46,-2],[0,-85]],honey,6);
     stroke(c,[[0,-2],[0,-101]],orange,6);
@@ -1777,7 +1790,7 @@ export default {
       bowl:'Échantillons du bassin. Trois vases à col court en alliage gris sur une tablette bleue, écoulement huileux au premier plan.',
       ledge:'Montant du déversoir. Cinq lames bleu sombre ajourées en haut, pastille circulaire à deux anneaux sertie au tiers inférieur.',
       pass:'Opercule du puits. Fermé, arche nervurée sur un disque de métal froid. Ouvert, bords verticaux séparés à témoins verts et vide au milieu.',
-      jaw:'Mâchoire du passage. Faisceau de cinq ailettes verticales échelonnées, creux rectangulaires noirs et articulation frontale ronde.',
+      jaw:'Mâchoire du passage. Faisceau de cinq ailettes verticales échelonnées, creux rectangulaires noirs et articulation frontale ronde. Deux bras en crochet à joint cyan referment leurs dents sur les ailettes.',
       eggs:'Urnes du chenal. Quatre capsules dressées en rang serré sur la corniche, couvercles rainurés et deux coulures noires.',
       probe:'Sonde de terrain. Trépied jaune vif, mât orange et objectif turquoise saillant dans un boîtier octogonal à bords noirs.'
     },

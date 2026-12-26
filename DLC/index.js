@@ -3437,6 +3437,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreWorldBossOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/renderer.js",
         "runtimeAdapter": "src/game/renderer.js"
       },
@@ -3497,6 +3501,10 @@ const manifests = [
       {
         "path": "data/gearShopVisualContractsFirst40.js",
         "runtimeAdapter": "src/game/gearShopVisualContractsFirst40.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/narrativeSystems.js",
@@ -3753,6 +3761,10 @@ const manifests = [
       {
         "path": "data/loreBossOverrides.js",
         "runtimeAdapter": "src/game/loreBossOverrides.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -4034,6 +4046,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreBossOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/stageLoreProfiles.js",
         "runtimeAdapter": "src/game/stageLoreProfiles.js"
       }
@@ -4187,6 +4203,10 @@ const manifests = [
       {
         "path": "data/loreWorldBossOverrides.js",
         "runtimeAdapter": "src/game/loreWorldBossOverrides.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -4357,6 +4377,10 @@ const manifests = [
       {
         "path": "data/loreWorldBossOverrides.js",
         "runtimeAdapter": "src/game/loreWorldBossOverrides.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -4858,6 +4882,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreWorldBossOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/stageLoreProfiles.js",
         "runtimeAdapter": "src/game/stageLoreProfiles.js"
       }
@@ -4933,6 +4961,10 @@ const manifests = [
       {
         "path": "data/loreItemOverrides.js",
         "runtimeAdapter": "src/game/loreItemOverrides.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -5042,6 +5074,10 @@ const manifests = [
       {
         "path": "data/loreItemOverrides.js",
         "runtimeAdapter": "src/game/loreItemOverrides.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -5495,6 +5531,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreWorldBossOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/stageLoreProfiles.js",
         "runtimeAdapter": "src/game/stageLoreProfiles.js"
       }
@@ -5840,6 +5880,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreItemOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/stageLoreProfiles.js",
         "runtimeAdapter": "src/game/stageLoreProfiles.js"
       }
@@ -6032,6 +6076,10 @@ const manifests = [
       {
         "path": "data/loreItemOverrides.js",
         "runtimeAdapter": "src/game/loreItemOverrides.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -6255,6 +6303,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreItemOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/stageLoreProfiles.js",
         "runtimeAdapter": "src/game/stageLoreProfiles.js"
       }
@@ -6280,6 +6332,10 @@ const manifests = [
       {
         "path": "data/loreItemOverrides.js",
         "runtimeAdapter": "src/game/loreItemOverrides.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       },
       {
         "path": "data/stageLoreProfiles.js",
@@ -7862,6 +7918,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreItemOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/stageLoreProfiles.js",
         "runtimeAdapter": "src/game/stageLoreProfiles.js"
       }
@@ -9383,6 +9443,10 @@ const manifests = [
         "runtimeAdapter": "src/game/loreItemOverrides.js"
       },
       {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
+      },
+      {
         "path": "data/stageLoreProfiles.js",
         "runtimeAdapter": "src/game/stageLoreProfiles.js"
       }
@@ -9785,6 +9849,10 @@ const manifests = [
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -9815,6 +9883,10 @@ const manifests = [
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -9845,6 +9917,10 @@ const manifests = [
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -9890,6 +9966,10 @@ const manifests = [
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -9905,6 +9985,10 @@ const manifests = [
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -9965,6 +10049,10 @@ const manifests = [
       {
         "path": "data/expandedUniverses.js",
         "runtimeAdapter": "src/game/expandedUniverses.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -10372,6 +10460,10 @@ const manifests = [
       {
         "path": "data/gearShopVisualContractsRemaining47.js",
         "runtimeAdapter": "src/game/gearShopVisualContractsRemaining47.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -10486,6 +10578,10 @@ const manifests = [
       {
         "path": "data/gearShopVisualContractsRemaining47.js",
         "runtimeAdapter": "src/game/gearShopVisualContractsRemaining47.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"
@@ -10524,6 +10620,10 @@ const manifests = [
       {
         "path": "data/gearShopVisualContractsRemaining47.js",
         "runtimeAdapter": "src/game/gearShopVisualContractsRemaining47.js"
+      },
+      {
+        "path": "data/mosaicCharacterMissions.js",
+        "runtimeAdapter": "src/game/mosaicCharacterMissions.js"
       }
     ],
     "assetManifest": "assets.json"

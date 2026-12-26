@@ -99,7 +99,27 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
             else:
                 page.keyboard.press(key)
 
-        if mechanism == 'arms':
+        if mechanism in ('optics', 'grid'):
+            flips = ([1], [1, 3], [0, 3, 4, 5]) if mechanism == 'optics' else ([1, 3], [1, 2, 4], [0, 2, 3, 6])
+            selected = 0
+            for relay in flips[n]:
+                if mobile:
+                    press(dialog.locator(f'[data-switch="{relay}"]'))
+                    continue
+                while selected < relay:
+                    command('right', 'ArrowRight')
+                    selected += 1
+                command('flip', 'e')
+        elif mechanism == 'cart':
+            for _ in range(n + 1):
+                command('right', 'ArrowRight')
+                page.wait_for_function("""() => /Freine maintenant|Brake now/.test(document.querySelector('.mosaic-workshop output').textContent)""",
+                                       polling='raf')
+                command('brake', 'e')
+                page.wait_for_function("""() => /Pousse le chariot|Push the cart/.test(document.querySelector('.mosaic-workshop output').textContent)""",
+                                       polling='raf')
+            command('right', 'ArrowRight')
+        elif mechanism == 'arms':
             for joint, count in enumerate([(4,), (-4,), (-3, 4)][n]):
                 if joint:
                     command('select', 'q')

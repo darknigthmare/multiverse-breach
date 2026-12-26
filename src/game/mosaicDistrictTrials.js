@@ -28,11 +28,23 @@ function trialInfo(world) {
   return {id:'errand',size:actions.length,title:format(fr,en)};
 }
 
+const workshopLabels = {
+  cart:format('Transport fragile','Fragile cargo'), optics:format('Jeu de miroirs','Mirror puzzle'),
+  grid:format('Réseau électrique','Power grid'), arms:format('Bras articulés','Robot arms'),
+  jade:format('Rail à bascule','Tilting rail'), pulse:format('Rythme','Rhythm')
+};
+
 export function trialSummary(district, progress, lang) {
   const info = trialInfo(district.universe);
   if (!info) return null;
   const record = trialRecord(progress,district.id,info);
-  return {label:trialText(info.title,lang), size:info.size, count:record.complete ? info.size : record.next};
+  const count=record.complete ? info.size : record.next;
+  const summary={label:trialText(info.title,lang),size:info.size,count};
+  const kind=workshopFor(district.universe);
+  if (!kind) return summary;
+  const next=localErrands[district.universe][count+2];
+  return {...summary,workshop:trialText(workshopLabels[kind],lang),
+    next:next ? next[lang==='fr'?1:2] : null};
 }
 
 // These are the vertices of the painted banking. The last stretch leaves

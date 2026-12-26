@@ -89,6 +89,31 @@ import * as dlcLesVisiteursDuFutur from '../../DLC/LesVisiteursDuFutur/data/mosa
 import * as dlcFullmetalAlchemist from '../../DLC/FullmetalAlchemist/data/mosaicCharacterMissions.js';
 import * as dlcFrierenBeyondJourneysEnd from '../../DLC/FrierenBeyondJourneysEnd/data/mosaicCharacterMissions.js';
 import * as dlcCowboyBebop from '../../DLC/CowboyBebop/data/mosaicCharacterMissions.js';
+import * as dlcAnother from '../../DLC/Another/data/mosaicCharacterMissions.js';
+import * as dlcChappie from '../../DLC/Chappie/data/mosaicCharacterMissions.js';
+import * as dlcCommando from '../../DLC/Commando/data/mosaicCharacterMissions.js';
+import * as dlcDefiance from '../../DLC/Defiance/data/mosaicCharacterMissions.js';
+import * as dlcDigimonCelestialRift from '../../DLC/DigimonCelestialRift/data/mosaicCharacterMissions.js';
+import * as dlcDynamiteDuke from '../../DLC/DynamiteDuke/data/mosaicCharacterMissions.js';
+import * as dlcEarlyEdition from '../../DLC/EarlyEdition/data/mosaicCharacterMissions.js';
+import * as dlcFantomas from '../../DLC/Fantomas/data/mosaicCharacterMissions.js';
+import * as dlcGhostsOfMars from '../../DLC/GhostsOfMars/data/mosaicCharacterMissions.js';
+import * as dlcHazbinHotel from '../../DLC/HazbinHotel/data/mosaicCharacterMissions.js';
+import * as dlcHeartEyes from '../../DLC/HeartEyes/data/mosaicCharacterMissions.js';
+import * as dlcHeavyMetal2000 from '../../DLC/HeavyMetal2000/data/mosaicCharacterMissions.js';
+import * as dlcHellHouseLLC from '../../DLC/HellHouseLLC/data/mosaicCharacterMissions.js';
+import * as dlcIronSky from '../../DLC/IronSky/data/mosaicCharacterMissions.js';
+import * as dlcLastActionHero from '../../DLC/LastActionHero/data/mosaicCharacterMissions.js';
+import * as dlcLesTuche from '../../DLC/LesTuche/data/mosaicCharacterMissions.js';
+import * as dlcPoliceSquad from '../../DLC/PoliceSquad/data/mosaicCharacterMissions.js';
+import * as dlcRichardAuPaysDesLivresMagiques from '../../DLC/RichardAuPaysDesLivresMagiques/data/mosaicCharacterMissions.js';
+import * as dlcRocky from '../../DLC/Rocky/data/mosaicCharacterMissions.js';
+import * as dlcRubber from '../../DLC/Rubber/data/mosaicCharacterMissions.js';
+import * as dlcSharknado from '../../DLC/Sharknado/data/mosaicCharacterMissions.js';
+import * as dlcSkyline from '../../DLC/Skyline/data/mosaicCharacterMissions.js';
+import * as dlcSpyKids from '../../DLC/SpyKids/data/mosaicCharacterMissions.js';
+import * as dlcTheDaVinciCode from '../../DLC/TheDaVinciCode/data/mosaicCharacterMissions.js';
+import * as dlcZorro from '../../DLC/Zorro/data/mosaicCharacterMissions.js';
 import * as dlcPingu from '../../DLC/Pingu/data/mosaicCharacterMissions.js';
 
 const text = (fr, en) => ({ fr, en });
@@ -392,6 +417,31 @@ const guestInquiries = [
   dlcFullmetalAlchemist.createCityInquiry(inquiryTools),
   dlcFrierenBeyondJourneysEnd.createCityInquiry(inquiryTools),
   dlcCowboyBebop.createCityInquiry(inquiryTools),
+  dlcAnother.createCityInquiry(inquiryTools),
+  dlcChappie.createCityInquiry(inquiryTools),
+  dlcCommando.createCityInquiry(inquiryTools),
+  dlcDefiance.createCityInquiry(inquiryTools),
+  dlcDigimonCelestialRift.createCityInquiry(inquiryTools),
+  dlcDynamiteDuke.createCityInquiry(inquiryTools),
+  dlcEarlyEdition.createCityInquiry(inquiryTools),
+  dlcFantomas.createCityInquiry(inquiryTools),
+  dlcGhostsOfMars.createCityInquiry(inquiryTools),
+  dlcHazbinHotel.createCityInquiry(inquiryTools),
+  dlcHeartEyes.createCityInquiry(inquiryTools),
+  dlcHeavyMetal2000.createCityInquiry(inquiryTools),
+  dlcHellHouseLLC.createCityInquiry(inquiryTools),
+  dlcIronSky.createCityInquiry(inquiryTools),
+  dlcLastActionHero.createCityInquiry(inquiryTools),
+  dlcLesTuche.createCityInquiry(inquiryTools),
+  dlcPoliceSquad.createCityInquiry(inquiryTools),
+  dlcRichardAuPaysDesLivresMagiques.createCityInquiry(inquiryTools),
+  dlcRocky.createCityInquiry(inquiryTools),
+  dlcRubber.createCityInquiry(inquiryTools),
+  dlcSharknado.createCityInquiry(inquiryTools),
+  dlcSkyline.createCityInquiry(inquiryTools),
+  dlcSpyKids.createCityInquiry(inquiryTools),
+  dlcTheDaVinciCode.createCityInquiry(inquiryTools),
+  dlcZorro.createCityInquiry(inquiryTools),
   dlcPingu.createCityInquiry(inquiryTools)
 ];
 export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),

@@ -619,6 +619,19 @@ function future(c,b){
       tubeColumn(c,x,-118+j*17,103-j*17);
     }
     roundTower(c,0,-12,r-4,37,mint,steel);
+    if(id==='meter'){
+      frame(c,-5,-158,10,44,steel);
+      dot(c,0,-159,11,ink);dot(c,0,-159,8,coral);dot(c,-2,-162,3,chalk);
+      dot(c,0,-107,29,ink);dot(c,0,-107,25,mint);dot(c,0,-107,21,chalk);
+      for(let i=-3;i<=3;i++){
+        const a=i*.49;
+        dot(c,16*Math.sin(a),-107-16*Math.cos(a),2,navy);
+      }
+      line(c,0,-107,10,-118,coral,4);dot(c,0,-107,4,ink);
+      for(const x of [-19,0,19]){
+        dot(c,x,-32,7,navy);dot(c,x,-32,4,sky);dot(c,x-1,-34,2,chalk);
+      }
+    }
     return;
   }
   if(id==='rings'){
@@ -1407,7 +1420,7 @@ export default {
       parcels:'Annexe des colis. Guichet jaune paille à corniche elliptique et petites fenêtres lumineuses. Cartons aux rubans croisés en façade.',
       pump:'Aspiration ouest. Tube unique à ouverture elliptique bleu sombre, colliers turquoise et filet de lumière blanche sur un socle circulaire.',
       pass:'Sas des livraisons. Volet bleu rayé de vert et emblème de caisse sur disque orange. Le volet rentre sous le sol et les deux tubes latéraux passent au vert.',
-      meter:'Manomètre est. Haute conduite vitrée dont les bagues épaisses laissent voir un courant turquoise. Base de métal à hublots et balise rouge.',
+      meter:'Manomètre est. Haute conduite vitrée dont les bagues épaisses laissent voir un courant turquoise. Trois hublots en pied, manomètre rond à aiguille et balise rouge au sommet.',
       desk:'Réception du fret. Rotonde à trois rangées de petites baies bleues. Dôme transparent, rive jaune et colis à la sortie du tapis.',
       hopper:'Bifurcation des tubes. Deux canalisations décalées montent au-dessus du collecteur circulaire, avec raccords verts et embouchures bleu marine.',
       skiff:'Navette de livraison. Coque turquoise effilée, grande verrière ronde et ailerons corail au-dessus de deux patins à sustentation bleue.',

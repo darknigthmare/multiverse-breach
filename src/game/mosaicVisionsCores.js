@@ -1406,6 +1406,16 @@ function passage(c,b,world){
     const x=r*s;
     panel(c,x-9,-102,18,101,post,wood?brass:silver);
     panel(c,x-15,-16,30,15,post,brass);
+    if(world===DRAIN){
+      // A pressure line loops outside each filter, clear of the moving bars.
+      const bend=x+s*27;
+      pipe(c,[[x,-81],[bend,-81],[bend,-22],[x,-22]],8,copper,brass);
+      dial(c,bend,-57,16,!b.opened);
+      if(b.opened){
+        line(c,[[bend,-57],[bend-10,-49]],light,5);
+        oval(c,bend,-57,3,3,ink);
+      }
+    }
     if(world===VOID)root(c,x,-16,3,-95,14,brass);
     if(world===WEST)candelabra(c,x,-98,gold,.52);
     oval(c,x,-97,11,12,light,ink,3);glow(c,x,-97,29,light+'88');
@@ -1577,7 +1587,7 @@ export default {
       sink:'Lavabo commun. Grande vasque de céramique usée sur deux pieds. Deux robinets à volant rouge et bleu, bec d’acier en retour et eau sombre.',
       shower:'Double douche. Au fond de la niche carrelée, deux tuyaux verticaux surmontés de larges pommeaux métalliques. Volants de couleurs opposées, plinthe de céramique claire.',
       clock:'Minuterie du sous-sol. Horloge ronde ivoire à bord d’acier au-dessus d’un boîtier de chiffres rouges à segments. Encadrer la baie de deux canalisations flanquées de vannes rouge et bleue.',
-      pass:'Grille des filtres. Barreaux bleu gris rivetés entre deux traverses claires. Ajouter le verrou rouge. À l’ouverture conserver les montants latéraux et passer leurs témoins au vert.',
+      pass:'Grille des filtres. Barreaux bleu gris rivetés entre deux traverses claires. Ajouter le verrou rouge. De chaque côté, une boucle de cuivre longe le montant et porte un manomètre à cadran ivoire. À l’ouverture, abaisser les aiguilles et passer les témoins au vert.',
       duct:'Conduit de ventilation. Grande grille aux lames bleues sur une cloison de faïence grisée. Un câble noir pend sous la grille.',
       tank:'Réservoir sous pression. Cylindre vert sombre ceint de trois anneaux. Une conduite métallique remonte sur sa droite et revient vers le couvercle.',
       tub:'Baignoire de service. Vasque claire, rebord émaillé, robinet courbé et chaînette pendante à droite. Eau d’un bleu terne.',

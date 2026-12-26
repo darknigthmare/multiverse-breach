@@ -1395,7 +1395,7 @@ function scale(c,x,y,r,arrow) {
     line(c,[[0,0],[arrow,-28]],scarlet,5);jewel(c,0,0,7,brass);
   },r/50);
 }
-function freight(c,id) {
+function freight(c,id,calibrated) {
   const auburn='#884134',iron='#666177',yellow='#f5b545';
   if(id==='trolley'){
     for(const d of sides)wheel(c,d*49,-15,17);
@@ -1409,17 +1409,21 @@ function freight(c,id) {
     for(let j=0;j<6;j++)rect(c,-60+j*23,-73,5,40,yellow);
     for(const y of [-76,-39])pane(c,-72,y,143,11,yellow,cream);
     hazard(c,-35,-38,76,11);
+    if(calibrated) for(const d of sides)line(c,[[d*53,-97],[d*41,-49],[d*36,-32]],teal,7);
     for(const x of [-39,36])flare(c,x,-131,11);
   }else if(id==='vase'){
     pane(c,-72,-28,144,21,iron,steel);
-    urn(c,'#376d9d',yellow);for(const d of sides)flare(c,d*54,-109,12);
+    urn(c,'#376d9d',yellow);
+    if(calibrated)gem(c,0,-75,18,23,cyan);
+    for(const d of sides)flare(c,d*54,-109,12);
   }else if(id==='scale'||id==='gauge'){
     pipe(c,-16,-96,32,69,iron,steel);
     pane(c,-61,-34,122,26,auburn,peach);
-    scale(c,0,-98,50,id==='scale'?18:-22);
+    scale(c,0,-98,50,id==='scale'?(calibrated?0:18):-22);
     if(id==='scale'){
       oval(c,0,-33,71,13,steel,ink,4);
       hazard(c,-46,-22,95,11);
+      if(calibrated)rect(c,-20,-22,40,9,cyan);
     }
   }else if(id==='shelf'){
     planks(c,-66,-141,132,133,auburn,brass);
@@ -1463,7 +1467,7 @@ function freight(c,id) {
   }
 }
 
-function defense(c,id){
+function defense(c,id,calibrated){
   const marine='#17405e',ceramic='#dcebf5',aqua='#25cfd9',azureLight='#7bacd4';
   if(id==='wall') {
     poly(c,[[-78,-5],[-78,-106],[-62,-134],[-32,-133],[-23,-111],[23,-111],[32,-133],[62,-134],[78,-106],[78,-5]],marine,ink,4);
@@ -1478,6 +1482,7 @@ function defense(c,id){
     for(let i=0;i<7;i++)rect(c,-24,-91+i*13,48,4,cyan);
     glow(c,0,-50,49,'#50ebff7a');
     gem(c,0,-115,15,28,cyan);
+    if(calibrated)for(const d of sides)line(c,[[0,-105],[d*19,-81],[d*7,-66],[d*24,-45],[0,-19]],white,6);
   }else if(id==='core'||id==='crystal'){
     const high=id==='core';
     pane(c,-54,-35,108,32,marine,azureLight);
@@ -1488,6 +1493,7 @@ function defense(c,id){
     }
     gem(c,0,high?-92:-77,32,high?74:55,high?cyan:amethyst);
     orbit(c,0,-86,62,.13,high?aqua:violet);
+    if(calibrated)for(const d of sides)orbit(c,0,-86,56,d*.82,white);
     glow(c,0,-79,69,'#6cf9fe74');
   }else if(id==='beam'||id==='light'){
     const tint=id==='beam'?cyan:gold;
@@ -1513,6 +1519,7 @@ function defense(c,id){
     for(const x of [-47,0,47]){
       pipe(c,x-20,-121,40,107,marine,ceramic);
       glass(c,x-12,-95,24,55,teal);rect(c,x-6,-87,12,40,cyan);
+      if(calibrated)for(let i=0;i<5;i++)rect(c,x-9,-86+i*9,18,5,white);
     }
     pane(c,-73,-25,146,21,ceramic,steel);
   }else if(id==='generator'||id==='unit'){
@@ -1666,16 +1673,16 @@ function threshold(c,world,open) {
     rect(c,-12,-39,24,7,white);
   }
 }
-function paint(c,b,world){
+function paint(c,b,world,calibrated){
   c.lineJoin='round';
   c.scale(b.w/160,b.id==='pass'?1:Math.min(1.29,b.h/120));
   oval(c,0,-7,79,14,'#170e2f5c');
   if(b.id==='pass')threshold(c,world,b.opened);
-  else artists[world](c,b.id);
+  else artists[world](c,b.id,calibrated);
 }
 
 const layers=new WeakMap();
-function prop(c,room,b,time,{player}={}) {
+function prop(c,room,b,time,{player,calibrated}={}) {
   const world=room.universe,base=b.y+b.h/2,center=Math.ceil(b.w/2)+65;
   c.save();
   c.translate(b.x,base+FOOT);
@@ -1683,17 +1690,17 @@ function prop(c,room,b,time,{player}={}) {
   if(player&&c.canvas?.ownerDocument) {
     let store=layers.get(c);
     if(store?.world!==world){store={world,tiles:new Map()};layers.set(c,store);}
-    const key=b.id+(b.opened?'-open':'');
+    const key=b.id+(b.opened?'-open':'')+(calibrated?'-on':'');
     let tile=store.tiles.get(key);
     if(!tile){
       tile=c.canvas.ownerDocument.createElement('canvas');
       tile.width=2*center;tile.height=342;
       const brush=tile.getContext('2d');
-      brush.translate(center,297);paint(brush,b,world);
+      brush.translate(center,297);paint(brush,b,world,calibrated);
       store.tiles.set(key,tile);
     }
     c.drawImage(tile,-center,-297);
-  }else paint(c,b,world);
+  }else paint(c,b,world,calibrated);
   c.restore();
 }
 

@@ -1803,7 +1803,20 @@ function terraceArt(c,b){
       }
       floor(c,-3,-69,6,63,steel);
       oval(c,0,-65,49,12,cream,bronze);
-      goblet(c,0,-68,'#ed803a');break;
+      goblet(c,0,-68,'#ed803a');
+      if(b.id==='chair-east'){
+        // A striped awning and a stemmed glass mark the east terrace.
+        floor(c,48,-137,7,69,bronze);
+        for(let i=0;i<9;i++){
+          const x=-67+15*i,col=i%2?cream:'#b54442';
+          poly(c,[[x,-129],[x+15,-129],[x*.5+7,-156],[x*.5,-156]],col,ink,1);
+          oval(c,x+7,-128,7,6,col,ink,1);
+        }
+        floor(c,-28,-146,56,5,cream);
+        oval(c,-24,-64,12,4,white,bronze);
+        oval(c,-24,-70,7,6,'#e6a351',bronze);
+      }
+      break;
     case 'shade':
       floor(c,-5,-155,10,148,'#bd8246');
       oval(c,0,-14,27,9,'#896041',ink);
@@ -2134,7 +2147,7 @@ const sprites={
     delivery:'Fourgon du marché. Utilitaire crème avec large losange vert en flanc, pare-brise bleu et pneus à jantes claires.',
     chair:'Table de terrasse. Deux chaises rouges à assise de bois de part et d’autre d’une table ronde avec un petit verre orange.',
     shade:'Parasol de la place. Toile blanche et rouge à pans rayonnants et festons arrondis, bouton doré au sommet et long mât sur un pied ovale.',
-    'chair-east':'Guéridon sous les volets. Plateau crème sur pied étroit et verre à pied orange, deux dossiers rouge brique de chaque côté.'
+    'chair-east':'Guéridon sous les volets. Plateau crème sur pied étroit et verre à pied orange, deux dossiers rouge brique et petit parasol rayé de crème et de rouge.'
   }
 };
 

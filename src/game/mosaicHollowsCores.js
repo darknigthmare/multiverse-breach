@@ -694,7 +694,21 @@ function porchPiece(c,{id,w,opened}){
       siding(c,-w*.43,-103,w*.86,101,'#48403e','#6b5650');
       shape(c,shale,-w*.51,-90,-w*.4,-136,w*.39,-114,w*.51,-92);
       line(c,zinc,5,-w*.41,-135,w*.42,-112);
-      panel(c,-30,-79,61,80,ink);brace(c,-34,-60,69,42,10,'#8b7465');break;
+      panel(c,-30,-79,61,80,ink);brace(c,-34,-60,69,42,10,'#8b7465');
+      if(id==='sticks'){
+        for(let i=0;i<3;i++) {
+          const y=-13-i*18;
+          for(let j=0;j<3-i;j++) {
+            const x=29+i*10+j*21;
+            panel(c,x,y-9,24,17,'#503536',ink,'#84564a');
+            oval(c,x,y,12,11,ink);oval(c,x,y,9,8,'#ce9962');
+            oval(c,x+1,y,5,5,'#805444');oval(c,x+1,y,3,3,cream);
+          }
+        }
+        brace(c,-61,-6,9,-83,5,'#936d51');
+        shape(c,zinc,-64,-80,-41,-89,-35,-69,-56,-73);
+      }
+      break;
     case 'truck':
       shape(c,ink,-94,-12,-94,-67,-21,-67,-17,-102,32,-102,62,-65,98,-59,98,-12);
       panel(c,-92,-68,187,52,'#53483e',ink,'#907770');
@@ -844,7 +858,15 @@ function campPiece(c,{id,w,opened}){
     case 'lookout':
       for(const s of [1,-1])brace(c,49*s,0,-22*s,-98,8,ash);
       for(let i=0;i<6;i++)panel(c,-31,-i*14-9,62,9,ash,dusk,cream);
-      panel(c,-51,-117,102,37,brick,dusk,fire);buoy(c,0,-103,26);break;
+      panel(c,-51,-117,102,37,brick,dusk,fire);buoy(c,0,-103,26);
+      if(id==='lookout'){
+        panel(c,40,-174,6,102,ash,dusk,cream);
+        shape(c,dusk,43,-174,81,-162,54,-140,43,-143);
+        shape(c,lemon,45,-171,76,-162,54,-143,45,-145);
+        line(c,brick,5,47,-163,62,-154);
+        line(c,cream,3,-47,-92,-56,-65,-43,-49,-29,-63,-28,-87);
+      }
+      break;
     case 'swim':
       for(const x of [-60,0,60])buoy(c,x,-26,26);break;
     default:
@@ -1505,7 +1527,7 @@ export default {
       truck:'Camionnette de la berge. Benne brun noir, cabine surélevée à pare-brise incliné et éclat de lumière oblique. Roues cerclées et feu rouge.',
       wood:'Sapinière du marais. Trois conifères de tailles nettement différentes. Superposer les branches en dents de scie dans des verts et bleus assourdis.',
       logs:'Bois humide. Quatre rondins empilés très serrés et assombris par la pluie. Montrer les coupes en petits disques bruns à droite.',
-      sticks:'Cabanon des rondins. Large remise en planches verticales, ouverture sombre sous un toit de zinc irrégulier et planche en travers de la porte.',
+      sticks:'Cabanon des rondins. Large remise en planches verticales, ouverture sombre sous un toit de zinc irrégulier et planche en travers de la porte. Hache au mur à gauche et six rondins sciés en pyramide à droite.',
       border:'Derniers arbres du marais. Déployer deux troncs à branches nues autour d’un sapin bas. Dessiner de minces reflets froids sur les fûts.'
     }),
   'Friday the 13th':district(camp,lakeFloor,campPiece,lakeAir,light,
@@ -1520,7 +1542,7 @@ export default {
       tent:'Tente des bois. Grande toile jaune safran à pan triangulaire orange et entrée bleu nuit. Laisser le côté droit prendre la lumière.',
       canoe:'Canoë des moniteurs. Longue coque rouge à pointes relevées et fin liseré crème. Deux sièges de bois traversent le fond sombre.',
       life:'Chaise de sauvetage. Deux pieds écartés en bois clair et échelle à six barreaux. Attacher une bouée rouge et blanche contre le dossier.',
-      lookout:'Vigie des nageurs. Haut siège sur échelle inclinée, dossier écarlate et bouée blanche rayée de rouge à hauteur des yeux.',
+      lookout:'Vigie des nageurs. Haut siège sur échelle inclinée, dossier écarlate et bouée blanche rayée de rouge à hauteur des yeux. Ajouter une corde en boucle à gauche et un fanion jaune à bande rouge sur la droite.',
       swim:'Balises de baignade. Aligner trois bouées en anneaux crème sur l’eau bleue. Répartir quatre blocs vermillon autour de chaque anneau.',
       boat:'Canoës à quai. Superposer deux embarcations étroites jaune et rouge avec sièges transversaux et rebords de couleur ivoire.',
       pine:'Sous-bois du ponton. Trois pins vert sombre de hauteurs inégales avec pointes dentées et franges claires sur les branches exposées.'

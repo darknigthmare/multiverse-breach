@@ -1104,6 +1104,18 @@ function nile(c,id){
     for(let j=0;j<2;j++)floor(c,-38-5*j,-23+j*11,76+10*j,12,j?pale:sand,umber);
   }else if(['lotus','west','east','reed','column'].includes(id)){
     pharaohColumn(c,id==='column'?72:id==='lotus'?139:157,id==='lotus'?47:35,id!=='reed'&&id!=='column');
+    if(id==='east'){
+      // Sunrise disk and two sculpted wings on the eastern support.
+      for(const s of sides){
+        for(let i=0;i<4;i++){
+          const y=-142+i*10;
+          poly(c,[[s*15,y],[s*(61-i*5),y-13],[s*(55-i*5),y-2],[s*16,y+11]],i%2?teal:gold,umber,2);
+        }
+      }
+      oval(c,0,-122,24,24,gold,umber,4);
+      oval(c,0,-122,17,17,'#e7693a',pale,3);
+      for(const s of sides)line(c,[[0,-93],[s*15,-76],[0,-61]],teal,6);
+    }
   }else if(id==='pylon'){
     for(const s of sides){
       const x=s*56;
@@ -1534,7 +1546,7 @@ export default {
     needle:'Aiguille du nord. Haut obélisque de grès, face latérale ocre et pointe pyramidale dorée.',
     lotus:'Lotus axial. Colonne dorée à corolle évasée, pétales en éventail alternant turquoise et lapis.',
     west:'Portique occidental. Fût cannelé d’ocre sous une couronne de lotus bleu, frises de signes au chapiteau et à la base.',
-    east:'Portique oriental. Haute colonne à pétales turquoise, cannelures éclairées, deux bandeaux sculptés encadrant le fût.',
+    east:'Portique oriental. Haute colonne à pétales turquoise, cannelures éclairées, deux bandeaux sculptés encadrant le fût. Suspendre un disque solaire orangé à deux ailes de turquoise et d’or.',
     reed:'Colonne des roseaux. Chapiteau en cloche rayé de bleu-vert, abaque doré et socle carré.',
     pylon:'Pylône de la cour. Tours trapézoïdales couleur miel autour d’un passage noir sous un soleil ailé.',
     vase:'Amphore rouge. Deux anses dorées contre une panse de terre rouge à col étroit.',

@@ -772,6 +772,17 @@ function clockCity(c,b){
     }
     arcade(c,r,57);
   } else if(id==='glass'||id==='counter'||id==='case'){
+    if(id==='case'){
+      // Twin cogs turn the lower glass on its two lateral trunnions.
+      for(const d of sides){
+        box(c,d*40-5,-108,10,88,oak);
+        gear(c,d*38,-68,19,12,brass);
+        dot(c,d*40,-108,6,sun);
+      }
+      box(c,-41,-117,82,9,brass);
+      box(c,-39,-117,78,3,sun);
+      astrolabe(c,0,-128,21);
+    }
     box(c,-r*.55,-103,r*1.1,89,lapis);
     for(const s of sides)box(c,r*.48*s-3,-104,6,74,gold);
     for(const [y,v,shade] of [[-98,-65,'#86ddff'],[-34,-65,sky]]){
@@ -1109,7 +1120,7 @@ export default {
       dial:'Cadran des aurores. Petite horloge de marine en laiton ajouré, deux orbites elliptiques se croisent sur le fond bleu, arcade basse.',
       counter:'Sablier de l’amont. Deux cônes de verre couleur azur s’effleurent entre deux montants dorés. Socle sculpté en loggias miniatures.',
       pass:'Herse du méridien. Grille de lances en laiton sous deux engrenages latéraux, bannière centrale bleu roi. Grille et bannière remontées, les axes encadrent la voie libre.',
-      case:'Sablier de l’aval. Large châssis de bronze sur socle à arcatures. Deux nappes de sable bleu clair convergent sur un mince filet blanc.',
+      case:'Sablier de l’aval. Large châssis de bronze sur socle à arcatures. Deux nappes de sable bleu clair convergent sur un mince filet blanc. Encadrer la verrine de rouages et la coiffer d’un astrolabe.',
       glass:'Mesure de verre. Petit sablier dressé entre deux montants qui prennent la lumière au sommet et sur le rebord de la loge.',
       press:'Presse des heures. Instrument solaire à large disque doré derrière la frise des arches, étoile à douze pointes et graduations en relief.',
       springs:'Maison des ressorts. Grand engrenage jaune entre deux roues de bronze, moyeux sombres et reflets sur les dents au-dessus des loges.',

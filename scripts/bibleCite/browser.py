@@ -2,6 +2,7 @@
 import argparse
 import base64
 import json
+from hashlib import sha256
 from pathlib import Path
 from struct import unpack
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -75,7 +76,7 @@ with sync_playwright() as pw:
         expect(p.locator('#gallery')).to_be_hidden()
         p.locator('#custom').click()
         custom_count = int(p.locator('#custom').inner_text().split()[-1])
-        assert custom_count>=450
+        assert custom_count==525
         expect(p.locator('#places a')).to_have_count(custom_count)
         p.locator('#original').click()
         expect(p.locator('#places a')).to_have_count(24)
@@ -87,7 +88,7 @@ with sync_playwright() as pw:
         p.locator('#original').click()
         p.locator('#narrated').click()
         narrated_count = int(p.locator('#narrated').inner_text().split()[-1])
-        assert narrated_count>=350
+        assert narrated_count==501
         expect(p.locator('#places a')).to_have_count(narrated_count)
         p.locator('#search').fill('laying ledger')
         p.locator('#search').press('Enter')
@@ -103,7 +104,8 @@ with sync_playwright() as pw:
         p.locator('#search').fill('namek')
         p.locator('#search').press('Enter')
         expect(p.locator('#world')).to_have_text('Dragon Ball Z')
-        expect(p.locator('#story')).to_be_hidden()
+        expect(p.locator('#story')).to_be_visible()
+        expect(p.locator('#storyTitle')).to_contain_text('Plateau des trois soleils')
         expect(p.locator('#places a')).to_have_count(1)
         expect(p.locator('#surface')).to_contain_text('Centre sur mesure')
         p.locator('#locate').click()
@@ -167,12 +169,21 @@ with sync_playwright() as pw:
     # Force every district through the actual drawing and route handlers.
     archive=ZipFile(args.pack,'w',compression=ZIP_DEFLATED) if args.pack else None
     if archive:
+        # Two props with different ids can still share every pixel if the
+        # renderer falls through to the same drawing branch.
+        rendered, duplicates = {}, []
         def save(folder, brief, sprites):
             archive.writestr(folder + '/quartier.txt',brief)
             archive.writestr(folder + '/ancrages.json',json.dumps({s['id']:s['geometry'] for s in sprites},indent=2))
             for s in sprites:
                 file=folder + '/' + s['id']
-                archive.writestr(file+'.png',base64.b64decode(s['png']))
+                png=base64.b64decode(s['png'])
+                digest=sha256(png).digest()
+                if digest in rendered:
+                    duplicates.append((rendered[digest],file))
+                else:
+                    rendered[digest]=file
+                archive.writestr(file+'.png',png)
                 archive.writestr(file+'.txt',s['text'])
         p.expose_function('saveSprites',save)
     total = p.evaluate("""async () => {
@@ -243,11 +254,14 @@ with sync_playwright() as pw:
         titles.add(byId('name').textContent);
         if(ctx.getImageData(960,590,1,1).data[3]!==255) throw Error(a.hash+' alpha');
       }
-      if(calibratedCount!==9) throw Error('Expected 9 workshop variants, got '+calibratedCount);
+      if(calibratedCount!==18) throw Error('Expected 18 workshop variants, got '+calibratedCount);
       return [links.length,samples.size,titles.size,spriteCount];
     }""")
     if archive:
         archive.close()
+        assert not duplicates, duplicates
+        assert len(rendered)==total[3], (len(rendered),total[3])
+        print(len(rendered),'distinct PNG exports',flush=True)
     print('Rendered districts, distinct previews, names, sprite layers',total,flush=True)
-    assert total[:3]==[525,525,525] and total[3]>=525*5 and not errors, errors
+    assert total[:3]==[525,525,525] and total[3]>=8673 and not errors, errors
     browser.close()

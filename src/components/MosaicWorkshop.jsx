@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { advanceWorkshop, armGoals, armsAligned, atCup, beatSlot, createWorkshop, operateWorkshop, waveCount } from '../game/mosaicWorkshop.js';
+import { circuitControls, cartWarning, readGrid, traceLight } from '../game/mosaicStationPuzzles.js';
 import { drawWorkshop } from '../game/mosaicWorkshopArt.js';
 import { trialText } from '../game/mosaicDistrictTrials.js';
 import sound from '../game/soundEngine';
@@ -7,6 +8,23 @@ import './MosaicWorkshop.css';
 
 function reading(m,fr) {
   if (m.done) return fr ? 'Réglage réussi. Valide pour continuer.' : 'Calibration complete. Confirm to proceed.';
+  if (m.kind==='cart') {
+    if (m.broken) return fr?'Verre brisé · Réinitialise pour réessayer':'Broken glass · Reset to retry';
+    if (cartWarning(m)) return fr?'Freine maintenant !':'Brake now!';
+    if (m.drive<0) return fr?'Vitesse limitée · Attends le sommet':'Speed limited · Wait for the crest';
+    if (!m.drive) return fr?'Pousse le chariot →':'Push the cart →';
+    return fr?'En route · Surveille la vitesse':'Rolling · Watch your speed';
+  }
+  if (m.kind==='optics') {
+    const {lit,tiles}=traceLight(m);
+    return (fr?'Miroir ':'Mirror ')+(m.selected+1)+(fr?' · Éclairés ':' · Lit ')+lit.size+'/'+tiles.length;
+  }
+  if (m.kind==='grid') {
+    const {demand,power,pins}=readGrid(m);
+    const overloaded=power.some((v,i)=>v>demand[i]);
+    return (fr?'Relais ':'Relay ')+(m.selected+1)+' → '+pins[m.selected].map(i=>i+1).join(' + ')+
+      (overloaded ? (fr?' · Surcharge !':' · Overload!') : (m.bits&(1<<m.selected))?' · ON':' · OFF');
+  }
   if (m.kind==='arms') {
     const i=m.selected;
     const label=fr ? ['Bras gauche','Bras droit'] : ['Left arm','Right arm'];
@@ -27,6 +45,7 @@ function reading(m,fr) {
 export default function MosaicWorkshop({run, lang, sessionPaused, onDismiss, onConfirm}) {
   const {workshop:kind,points,title}=run.trial;
   const fr=lang==='fr', pulse=kind==='pulse', jade=kind==='jade';
+  const cart=kind==='cart', optics=kind==='optics', puzzle=optics || kind==='grid';
   const [still]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [snapshot,setSnapshot]=useState(()=>createWorkshop(kind,run.next,still));
   const live=useRef(snapshot), canvas=useRef(null), dialog=useRef(null);
@@ -62,7 +81,7 @@ export default function MosaicWorkshop({run, lang, sessionPaused, onDismiss, onC
     if (snapshot.done && !inactive) dialog.current.querySelector('[data-confirm]')?.focus();
   },[snapshot.done,inactive]);
 
-  const running=!inactive && !snapshot.done && kind!=='arms' && !(pulse && snapshot.manual);
+  const running=!inactive && !snapshot.done && !puzzle && !snapshot.broken && kind!=='arms' && !(pulse && snapshot.manual);
   useEffect(()=>{
     if (!running) drawWorkshop(canvas.current.getContext('2d'),live.current,still);
   },[snapshot,running,still]);
@@ -80,13 +99,19 @@ export default function MosaicWorkshop({run, lang, sessionPaused, onDismiss, onC
       drawWorkshop(ctx,m,still);
       if (m.done) sound.playSfx('confirm');
       if (m.done || reading(m,fr)!==reading(prev,fr)) setSnapshot(m);
-      if (!m.done) raf=requestAnimationFrame(paint);
+      if (!m.done && !m.broken) raf=requestAnimationFrame(paint);
     };
     raf=requestAnimationFrame(paint);
     return ()=>cancelAnimationFrame(raf);
   },[running,still,fr]);
 
-  const main=pulse?'hit':jade?'brake':'lock';
+  const main=pulse?'hit':puzzle?'flip':(jade||cart)?'brake':'lock';
+  const actions={
+    hit:['Frapper','Strike'], lock:['Verrouiller','Lock'], brake:['Freiner','Brake'],
+    flip:optics?['Pivoter','Rotate']:['Commuter','Toggle']
+  };
+  const labels=cart?['Roue libre','Coast','Pousser','Push']:puzzle?['Précédent','Previous','Suivant','Next']:
+    jade?['Gauche','Left','Droite','Right']:['−1','−1','+1','+1'];
   const keyDown=e=>{
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const key=e.key.toLowerCase();
@@ -102,7 +127,14 @@ export default function MosaicWorkshop({run, lang, sessionPaused, onDismiss, onC
     else if (snapshot.done && key==='e') onConfirm(live.current);
     else act(action);
   };
-  const instruction=pulse
+  const instruction=cart
+    ? (fr?'Pousse le chariot. Freine avant chaque bosse pour passer dans le vert. Relance après le sommet.'
+      :'Push the cart. Brake before each bump to stay in the green. Push again past the crest.')
+    : optics ? (fr?'Sélectionne un miroir, puis fais-le pivoter. Le rayon doit toucher tous les miroirs et atteindre l’étoile.'
+      :'Select and rotate mirrors. Route the beam through every mirror to the star.')
+    : puzzle ? (fr?'Chaque relais alimente les lignes marquées d’un rond. Atteins les valeurs à droite sans dépasser les seuils.'
+      :'Each relay feeds the rows marked by circles. Match the targets at the right without overloading any row.')
+    : pulse
     ? (fr?'Frappe une fois par passage sur les losanges 4 ou 5. Le mode pas à pas te laisse avancer case par case.'
       :'Strike once per pass on diamond 4 or 5. Use step mode to advance one slot at a time.')
     : jade ? (fr?'Incline le rail vers la cible. Freine entre les deux repères et laisse la sphère se stabiliser.'
@@ -117,11 +149,20 @@ export default function MosaicWorkshop({run, lang, sessionPaused, onDismiss, onC
       <button type="button" onClick={onDismiss}>{fr?'Retour':'Back'} <kbd>Esc</kbd></button>
     </header>
     <p>{instruction}</p>
-    <canvas ref={canvas} width="1120" height="440" aria-hidden="true"/>
+    <div className="station-board">
+      <canvas ref={canvas} width="1120" height="440" aria-hidden="true"/>
+      {!snapshot.done && circuitControls(snapshot).map(([x,y],i)=>{
+        const lanes=optics ? '' : ' → '+readGrid(snapshot).pins[i].map(n=>n+1).join(' + ');
+        const label=optics?(fr?'Pivoter le miroir ':'Rotate mirror '):(fr?'Commuter le relais ':'Toggle relay ');
+        return <button key={i} type="button" className="station-switch" disabled={inactive} data-switch={i}
+          aria-label={label+(i+1)+lanes} aria-pressed={Boolean(snapshot.bits & (1<<i))}
+          style={{left:x/5.6+'%',top:y/2.2+'%'}} onClick={()=>act(i)}/>;
+      })}
+    </div>
     <output role="status">{inactive ? (fr?'En pause':'Paused') : reading(snapshot,fr)}</output>
     {snapshot.done ? <button className="station-primary" type="button" data-confirm disabled={inactive} onClick={()=>onConfirm(live.current)}>
       {fr?'Valider':'Confirm'} <kbd>E</kbd></button> :
-      <fieldset disabled={inactive}>
+      <fieldset disabled={inactive || snapshot.broken}>
         {pulse ? <>
           <button type="button" data-operation="mode" aria-pressed={snapshot.manual} onClick={()=>act('mode')}>
             {fr?'Pas à pas':'Step mode'} {snapshot.manual?'✓':''}</button>
@@ -129,15 +170,15 @@ export default function MosaicWorkshop({run, lang, sessionPaused, onDismiss, onC
             {fr?'Avancer':'Advance'} <kbd>→</kbd></button>}
         </> : <>
           <button type="button" data-operation="left" onClick={()=>act('left')}>
-            {jade ? (fr?'Gauche':'Left') : '−1'} <kbd>←</kbd></button>
+            {labels[fr?0:1]} <kbd>←</kbd></button>
           <button type="button" data-operation="right" onClick={()=>act('right')}>
-            {jade ? (fr?'Droite':'Right') : '+1'} <kbd>→</kbd></button>
-          {!jade && run.next===2 && <button type="button" data-operation="select" onClick={()=>act('select')}>
+            {labels[fr?2:3]} <kbd>→</kbd></button>
+          {kind==='arms' && run.next===2 && <button type="button" data-operation="select" onClick={()=>act('select')}>
             {fr?'Changer de bras':'Switch arm'} <kbd>Q</kbd></button>}
         </>}
         <button type="button" className="station-primary" data-operation={main} onClick={()=>act(main)}
           disabled={kind==='arms' && !armsAligned(snapshot)}>
-          {pulse ? (fr?'Frapper':'Strike') : jade ? (fr?'Freiner':'Brake') : (fr?'Verrouiller':'Lock')} <kbd>E</kbd>
+          {actions[main][fr?0:1]} <kbd>E</kbd>
         </button>
       </fieldset>}
     <footer>

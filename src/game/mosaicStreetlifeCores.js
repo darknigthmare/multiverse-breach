@@ -472,8 +472,27 @@ function shop(c,b) {
     return;
   }
   if(b.kind==='turbine') {
-    tower(c,r*.73,86,cold,b.x);
-    board(c,-19,-70,38,43,light,2);
+    if(id==='east-pier'){
+      // The short aerials belong to the eastern receiver. The three
+      // horizontal bars remain legible across the whole relay.
+      box(c,-28,-111,56,104,ink);
+      for(const x of [-17,16]){
+        box(c,x-4,-126,8,22,'#345979');box(c,x-2,-132,4,26,ink);
+        oval(c,x,-132,6,6,pink);oval(c,x,-133,3,3,cream);
+      }
+      for(let y=-104;y<-78;y+=10)for(let x=-21;x<=15;x+=12){
+        box(c,x,y,8,6,'#468fc0');box(c,x,y,5,3,'#9ee8ff');
+      }
+      box(c,-31,-77,62,54,'#2e4473');box(c,-26,-72,52,44,ink);
+      for(let i=0;i<3;i++){
+        box(c,-19,-65+12*i,38-i*7,7,pink);
+        box(c,-19,-65+12*i,38-i*7,2,cream);
+      }
+      box(c,-29,-24,58,8,aqua);
+    }else{
+      tower(c,r*.73,86,cold,b.x);
+      board(c,-19,-70,38,43,light,2);
+    }
     stripe(c,-r,-13,b.w,8,gold,ink);
     return;
   }

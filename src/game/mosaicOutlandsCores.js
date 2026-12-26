@@ -1146,7 +1146,19 @@ function stationArt(c,{id}){
     caution(c,-64,-15,128,ochre);
     for(let i=0;i<6;i++)straps(c,[[-194+i*11,-10],[-184+i*17,-49],[-191+i*8,-114],[-133+i*6,-151]],6,tissue,scarlet);
     sacs(c,-149,-43,22,true);
-  }else if(id==='hive'||id==='lung'||id==='nest'||id==='creep'){
+  }else if(id==='creep'){
+    // Ribbed folds leave a dark, hollow throat between two low clusters.
+    oval(c,0,-45,49,43,deep,scarlet,5);
+    for(let i=0;i<3;i++){
+      const h=78+i*17,w=33+i*9;
+      straps(c,[[-w-9,-8],[-w,-h*.67],[-19,-h+6],[7,-h],[w,-h*.58],[w+7,-7]],10,tissue,scarlet);
+    }
+    for(const d of both){
+      straps(c,[[d*68,-7],[d*57,-31],[d*63,-64],[d*41,-83]],7,tissue,scarlet);
+      sacs(c,d*35,-20,17,true);
+    }
+    for(const x of [-16,0,16])oval(c,x,-46+Math.abs(x)*.25,4,8,lava,deep);
+  }else if(id==='hive'||id==='lung'||id==='nest'){
     const h=id==='hive'?156:id==='lung'?104:77;
     for(const d of both){
       for(let i=0;i<4;i++)straps(c,[[d*(67-i*8),-5],[d*(27+i*8),-h*.48],[d*(4+i*8),-h+11]],8,tissue,scarlet);
@@ -1452,7 +1464,7 @@ export default {
       bench:'Banc du quai. Trois sièges métalliques séparés soulignés de cyan, socle unique bleu sombre.',
       lift:'Ascenseur de relève. Porte double anthracite à bande jaune et axe ocre, témoin cyan et piliers rainurés.',
       tanks:'Réserve d’air. Paire de bouteilles métalliques sombres à double ceinture ocre, tuyau de liaison au sommet.',
-      creep:'Souche du tunnel. Tissu rouge replié à nervures saillantes, poches orange éclairées en bas et tendons latéraux.',
+      creep:'Souche du tunnel. Trois voûtes de tissu rouge replié à nervures saillantes, gorge sombre, poches orange éclairées en bas et tendons latéraux.',
     }),
   [wild]:core(wild,
     'Une rivière turquoise traverse les herbes écarlates de la prairie du Voyageur. Les chemins pêche se divisent en trois au pied de la balise de relevé. Remonter le long des arbres à bulles ou viser le filon sous l’épave. Deux colonnes minérales encadrent la coupure de la piste orientale.',{

@@ -1,3 +1,4 @@
+import { stationArt } from './mosaicStationArt.js';
 import { armGoals, atCup, beatPeriod, cupRadius, waveCount } from './mosaicWorkshop.js';
 
 const tau=Math.PI*2;
@@ -37,7 +38,8 @@ export function drawWorkshop(ctx,m,still) {
   const dim=pulse?'#291d4b':jade?'#16353a':'#182c43';
   for(let i=0;i<560;i+=22) box(i,0,1,220,dim);
   for(let i=0;i<220;i+=22) box(0,i,560,1,dim);
-  if (pulse) {
+  if (['grid','optics','cart'].includes(m.kind)) stationArt(ctx,m,still);
+  else if (pulse) {
     const phase=m.time/beatPeriod(m.stage)%1;
     const colours=['#ff71ae','#ff9570','#ffdc5c','#65ffd7','#65ffd7','#71ccff','#a299ff','#ff87df'];
     for(let i=0;i<40;i++) {

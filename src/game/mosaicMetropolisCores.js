@@ -941,6 +941,15 @@ function emergency(c,b){
   }
   if(id==='tank'||id==='barrels'||id==='stop'){
     if(id==='stop')barrel(c,0,-7,r,104,scarlet);
+    else if(id==='barrels'){
+      barrel(c,19,-18,42,108,scarlet);
+      // The silver yoke carries a pressure dial above the reserve.
+      for(const [w,col] of [[11,ink],[6,steel],[2,white]])
+        pathInk(c,[[-45,-70],[-45,-113],[-21,-144],[21,-144],[21,-127]],col,w);
+      dial(c,21,-143,19);
+      barrel(c,-36,-11,31,60,teal);
+      stripe(c,1,-57,40,13,gold,ink,13);
+    }
     else for(const s of sides)barrel(c,s*r*.5,-13,r*.5,86+s*11,s<0?fog:scarlet);
     return;
   }
@@ -1467,7 +1476,7 @@ export default {
       cables:'Boîtier de distribution. Rangée de tubes vert pomme et peigne de métal argenté sur un châssis bas aux arêtes noires.',
       case:'Coffret de retour. Épaissir les rails rouges autour des traverses lumineuses du coffre. Marquer le seuil de diagonales jaunes.',
       probes:'Banc de sondes. Long module d’acier à peigne étroit, sept fentes lumineuses et plinthe à rayures orange et noires.',
-      barrels:'Fûts de la remise. Adosser un petit cylindre turquoise à une réserve rouge plus haute, avec des arceaux argentés.',
+      barrels:'Fûts de la remise. Adosser un petit cylindre turquoise à une réserve rouge plus haute. Placer un manomètre sur l’arceau argenté en surplomb.',
     },
   },
   [BATH]:{plan:baths,ground,prop,air,

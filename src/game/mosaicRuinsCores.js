@@ -881,6 +881,18 @@ function bastionBuilding(c,b) {
     hazard(c,-r+7,-47,b.w-14);
   } else {
     impeller(c,0,Math.min(49,r)+12-h,Math.min(38,r-9));
+    if(b.id==='piston') {
+      // Twin oil lines run from the cooler to the sliding pressure shoe.
+      for(const s of [-1,1]) {
+        const hose=[[s*25,-121],[s*36,-103],[s*36,-65],[s*20,-56]];
+        line(c,hose,iron,10);line(c,hose,'#bd3c22',5);
+        face(c,s*36-5,-82,10,9,steel,zinc,iron);
+      }
+      bevel(c,-22,-95,44,43,6,steel,iron,3);
+      face(c,-8,-92,16,38,zinc,'#ffecbd',steel);
+      for(const y of [-93,-65])face(c,-24,y,48,9,'#5d3830',zinc,iron);
+      for(const x of [-16,13])box(c,x,-78,4,10,lava);
+    }
     for(let x=14-r;x<r-18;x+=12) face(c,x,-30,10,18,'#3e2e27',zinc,iron);
     hazard(c,-r+9,-47,b.w-18);
   }
@@ -1002,7 +1014,7 @@ export default {
       pipes:'Collecteur du quai. Trois cylindres verticaux serrés par des brides d’acier, fentes de contrôle jaune vif au cœur des tubes et plaque rayée au pied du faisceau.',
       power:'Groupe de secours. Bloc d’alimentation à coins biseautés, ventilateur à moyeu incandescent sur le panneau supérieur et rang de petits dissipateurs en bas.',
       relay:'Relais de confinement. Borne haute et mince en fonte brunie, petite turbine cerclée de zinc au sommet et quatre ouïes verticales sous la ceinture jaune.',
-      piston:'Vérin du sas est. Carénage vertical à double chanfrein, roue de refroidissement rouge sombre, longue plaque d’acier entre la roue et les évents de pied.',
+      piston:'Vérin du sas est. Carénage vertical à double chanfrein, roue de refroidissement rouge sombre, plaque coulissante à deux brides d’acier entre la roue et les évents de pied. Deux flexibles rouges contournent les brides.',
       pass:'Sas de compression. Fermé, panneau blindé biseauté et deux optiques rouges. Ouvert, panneau escamoté et deux vérins à voyants verts.'
     },
     brief:'Bastion UAC construit au-dessus de fissures de lave. La plateforme octogonale de transfert regarde le four 03. Une boucle trapézoïdale dessert le quai de fret puis quatre passerelles crantées remontent entre les machines. Le sas oriental se contourne par un couloir de maintenance. Dalles métalliques brunes, lumières de soute cyan et scories montantes.'
