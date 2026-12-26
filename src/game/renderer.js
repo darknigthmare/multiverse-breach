@@ -1,4 +1,6 @@
 import { beaconColors, paletteSpriteImage } from './spritePalette.js';
+import { nexusStandIn } from './nexusStandIns.js';
+import { drawNexusStandIn, drawStandInPortrait } from './nexusStandInRenderer.js';
 import { drawFieldTailoring } from './fieldTailoring.js';
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
@@ -289,6 +291,8 @@ export const drawItemIcon = (ctx, x, y, item, animTime, targetSize = 36) => {
 };
 
 const drawQuarantinedCombatantBust = (ctx, x, y, width, height, actor) => {
+  const suit = nexusStandIn(getQuarantinedCanonSprite(actor));
+  if (suit) return drawStandInPortrait(ctx, x, y, width, height, suit, actor);
   // Anonymous Nexus beacon. Never resolve a texture or infer an identity
   // from the rejected sheet. Only use the two equipped material colours.
   const { primaryColor: light, secondaryColor: dark } = beaconColors(actor);
@@ -543,6 +547,10 @@ function generatedSpriteMetrics(image, layout, frame, targetHeight) {
  * load or expose a later fallback. Procedural art and effects have separate bounds. */
 export const getGeneratedSpriteBounds = (x, y, entity, animTime, targetHeight = 72, context = 'auto') => {
   if (typeof Image === 'undefined' || ![x, y, targetHeight].every(Number.isFinite) || targetHeight <= 0) return null;
+  if (context === 'nexus' && nexusStandIn(getQuarantinedCanonSprite(entity))) {
+    // Match the foot pivot, badge and ground contact used by the field crew.
+    return { x: x - targetHeight / 2, y: y - targetHeight, width: targetHeight, height: targetHeight * 1.05 };
+  }
   let entry = null;
   for (const src of getHeroSpriteSheetSources(entity, context, { layered: true })) {
     const candidate = spriteSheetCache.get(src);
@@ -827,6 +835,8 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
   if (generatedStatus !== 'missing') {
     return;
   }
+  const suit = nexusStandIn(quarantinedArt);
+  if (suit) return drawNexusStandIn(ctx, x, y, suit, character, animTime, facing, targetHeight);
   if (quarantinedArt?.actorId) {
     const size = targetHeight * 0.75;
     drawQuarantinedCombatantBust(ctx, x - size / 2, y - size, size, size, character);

@@ -208,3 +208,32 @@ export function drawInteriorSign(ctx,b,world){
   emblem(b,key);
   ctx.restore();
 }
+
+export function interiorEmblem(world){
+  return symbol.get(world);
+}
+
+// Banners occupy the two walls outside the playable columns. Pair the
+// permanent guild symbol with the very colours sold at this counter.
+export function drawArenaBanners(ctx,b,colors){
+  const key=symbol.get(b.world);
+  if(!key)return;
+  const {box,disc}=b,ink='#10172a';
+  for(const x of [16,400]){
+    ctx.save();ctx.translate(x,143);
+    box(-13,-26,26,47,ink);
+    box(-12,-25,24,44,colors.shade);
+    for(const d of [-1,1]){
+      box(d<0?-12:10,-25,2,44,colors.coat);
+      for(let j=0;j<12;j++)box(d<0?-12:12-j,19,j,12-j,colors.shade);
+      disc(d*13,-26,2,colors.stitch);
+    }
+    box(-14,-27,28,2,colors.scarf);
+    box(-10,-20,20,2,colors.stitch);box(-10,16,20,2,colors.stitch);
+    disc(0,-1,12,ink);
+    const p=b.p.slice();
+    p[3]=ink;p[6]=colors.stitch;p[7]=colors.orbit;
+    emblem({...b,p},key);
+    ctx.restore();
+  }
+}

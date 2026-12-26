@@ -4,7 +4,7 @@ import { EQUIP_ITEMS_DB, HEROES_DB } from '../src/game/heroes.js';
 import { getMosaicUniverseCatalog } from '../src/game/mosaicCityRuntime.js';
 import { accessibleDistricts, getUniverseHubId } from '../src/game/mosaicCityAtlas.js';
 import { MOSAIC_CHARACTER_MISSIONS } from '../src/game/mosaicCharacterMissions.js';
-import { canOpenCityEntry, getDistrictStories, getMosaicJourneyLeg } from '../src/game/mosaicCityJourneys.js';
+import { canOpenCityEntry, createCityStoryReader, getDistrictStories, getMosaicJourneyLeg } from '../src/game/mosaicCityJourneys.js';
 import { getLanternBook, nextCityLantern, trackLantern } from '../src/game/mosaicLanterns.js';
 import { progressRatio, traceCityProgress } from '../src/game/traceProgress.js';
 import { traceCityObjectives } from '../src/game/traceModes.js';
@@ -14,6 +14,20 @@ const heroes = [anchor, ...HEROES_DB];
 const unlockedHeroes = heroes.map(hero => hero.id);
 const districts = accessibleDistricts(getMosaicUniverseCatalog(heroes, unlockedHeroes), 'fr');
 const read = (city, overrides) => traceCityProgress({ heroes, unlockedHeroes, cityItems: EQUIP_ITEMS_DB, city, ...overrides }, 'fr');
+
+test('city-wide report lookup matches each terminal after changes to the archive and recruitment', () => {
+  const options = { residents: HEROES_DB, unlockedHeroIds: unlockedHeroes, items: EQUIP_ITEMS_DB, lang: 'en' };
+  const rooms = Object.values(districts);
+  for (const changes of [{}, {
+    disabled: EQUIP_ITEMS_DB.filter((_, n) => n % 3 === 1).map(item => item.id),
+    unlockedHeroIds: unlockedHeroes.filter((_, n) => n % 4 !== 1),
+    residents: HEROES_DB.filter((_, n) => n % 5 !== 2)
+  }]) {
+    const current = { ...options, ...changes };
+    const readAll = createCityStoryReader(current);
+    assert.deepEqual(rooms.flatMap(readAll), rooms.flatMap(room => getDistrictStories(room, current)));
+  }
+});
 
 test('the Journal can isolate any final time trial, including when all the switches are lit', t => {
   const ids = Object.keys(districts);

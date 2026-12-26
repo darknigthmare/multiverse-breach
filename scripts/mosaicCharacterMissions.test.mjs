@@ -83,6 +83,8 @@ test('every Nexus identity, all original districts and installed DLC senders hav
     assert.equal(followup.heroId, first.heroId);
     assert.equal(followup.requiresMissionId, first.id);
   }
+  assert.equal(allCatalog.length, 564);
+  assert.equal(new Set(allCatalog.map(mission => mission.universe)).size, 525);
   assert.equal(new Set(allCatalog.map(mission => mission.id)).size, allCatalog.length);
   assert.deepEqual(new Set(allCatalog.map(mission => mission.id)), new Set(MOSAIC_CHARACTER_MISSIONS.map(mission => mission.id)));
   for (const mission of allCatalog) {
@@ -672,7 +674,7 @@ test('an original-world delivery survives a district change, blocks a second pic
 
 test('every new pack case needs its own live sender and exhibit and offers two distinct journeys', () => {
   const cases = allCatalog.filter(m => guestWorlds.includes(m.universe) && !['Halo', 'Alien'].includes(m.universe));
-  assert.equal(cases.length, 227);
+  assert.equal(cases.length, 502);
   const orders = new Set(), itineraries = new Set();
   for (const mission of cases) {
     const { universe, heroId } = mission;
@@ -719,7 +721,7 @@ test('every new pack case needs its own live sender and exhibit and offers two d
 test('satellite investigations keep the walked evidence and the sender’s reply across a language change', () => {
   const cases = allCatalog.filter(({ universe }) => guestWorlds.includes(universe)
     && !getDlcManifest(universe).modules.some(module => module.path === 'data/mosaicUniversePlaces.js'));
-  assert.equal(new Set(cases.map(m => m.universe)).size, 189);
+  assert.equal(new Set(cases.map(m => m.universe)).size, 464);
   for (const mission of cases) for (const branch of [0, 1]) {
     const { step, progress: initial } = atNewRoute(branch, mission.id);
     const chosen = initial.records[mission.id].choiceId;
@@ -772,29 +774,7 @@ test('field investigations keep their six distinct bilingual route clues near th
     'Tanya the Evil', 'Terrifier', 'The Collector', 'The Creator',
     'The Expendables', 'The Purge', 'The Silence of the Lambs', 'Toxic Avenger',
     'Universal Soldier', 'Virus', 'Wrong Turn', 'Zombi',
-    '28 Days Later', 'Alien 3', 'Alien Resurrection', 'Alien vs Predator',
-    'Alien: Covenant', 'Alien: Romulus', 'Altered Beast', 'Ash vs Evil Dead',
-    "Assassin's Creed", 'Asterix & Obelix', 'Attack on Titan', "Avatar (Na'vi)",
-    'Banlieue 13', 'Battle Royale', 'Ben 10', 'Blade Runner',
-    'Borderlands', 'Breaking Bad', 'Buffy the Vampire Slayer', 'Camera Cafe',
-    'Charmed', 'Chicken Run', 'Cloverfield', 'Croc',
-    'Cthulhu', 'Cyberpunk', 'Dandadan', 'Evil Dead',
-    'Famille Pirate', 'Godzilla The Animated Series', 'Gremlins', 'Home Alone',
-    'Ice Age', 'Inside Out', 'Jet Set Radio', 'John Wick',
-    'Joker New 52', 'Kill Bill', 'Killzone', 'La Casa de Papel',
-    'La Cite de la Peur', 'Legacy of Kain', 'Les Visiteurs', 'Lilo & Stitch',
-    'LittleBigPlanet', 'M3GAN', 'Mad Max: Fury Road', 'Men in Black',
-    'Metal Gear Rising', 'Mr. Bean', 'Oddworld', 'Parasite Eve',
-    'Pirates of the Caribbean', 'Predator 2', 'Prey', 'Psycho-Pass',
-    'REC', 'RoboCop', 'Roger Rabbit', 'SCP Foundation',
-    'Secret of Monkey Island', 'Shaun of the Dead', 'Silent Hill f', 'Small Soldiers',
-    'Soul Calibur', 'Squid Game', 'Starship Troopers', 'Steins;Gate',
-    'Streets of Rage', 'Team Fortress 2', 'Tekken', 'Téléchat',
-    'Terminator', 'The Conjuring', 'The Dark Knight', 'The Last of Us',
-    'The Mummy', 'The Ring', 'The Thing', 'Tintin',
-    'Titanfall 2', 'Tremors', 'Uzumaki', 'Voyage de Chihiro',
-    'War of the Worlds', 'Yakuza', 'Zero Escape: The Nonary Games', 'Zombies Ate My Neighbors',
-    'Buckethead'
+    ...allCatalog.filter(m => m.id.startsWith('city-trail-')).map(m => m.universe)
   ];
   const operations = {};
   for (const universe of worlds) {
@@ -819,5 +799,5 @@ test('field investigations keep their six distinct bilingual route clues near th
     }
     assert.equal(places.size, 6, universe);
   }
-  assert.deepEqual(operations, { recover: 47, repair: 22, beacon: 19, scan: 20, secure: 17 });
+  assert.deepEqual(operations, { recover: 169, repair: 62, beacon: 55, scan: 62, secure: 52 });
 });

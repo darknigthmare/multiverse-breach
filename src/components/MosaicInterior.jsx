@@ -57,7 +57,7 @@ function feedback(room,s,fr) {
 
 // The city clock is suspended for the entire dialog. Each input advances
 // the rules once, independently of the short cosmetic movement tween.
-export default function MosaicInterior({room,lang,sessionPaused,onDismiss,onConfirm,practice=false,bonus=false,onTone}) {
+export default function MosaicInterior({room,lang,sessionPaused,onDismiss,onConfirm,practice=false,bonus=false,onTone,outfit}) {
   const fr=lang==='fr', idx=fr?0:1;
   const dialog=useRef(null),canvas=useRef(null),terrain=useRef(null),last=useRef(null);
   const [paused,setPaused]=useState(false), [blocked,setBlocked]=useState(false);
@@ -94,19 +94,19 @@ export default function MosaicInterior({room,lang,sessionPaused,onDismiss,onConf
     const before=last.current;
     last.current=s;
     if(!before || frozen || s.turn!==before.turn+1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      paintInterior(ctx,room,s,terrain.current);
+      paintInterior(ctx,room,s,terrain.current,s,1,outfit);
       return;
     }
     const start=performance.now();
     let frame;
     const draw=now=>{
       const t=Math.max(0,Math.min(1,(now-start)/(room.mode==='glide'?210:105)));
-      paintInterior(ctx,room,s,terrain.current,before,t*(2-t));
+      paintInterior(ctx,room,s,terrain.current,before,t*(2-t),outfit);
       if(t<1) frame=requestAnimationFrame(draw);
     };
     frame=requestAnimationFrame(draw);
     return ()=>cancelAnimationFrame(frame);
-  },[room,s,frozen]);
+  },[room,s,frozen,outfit]);
   useEffect(()=>{
     const selector=frozen?'pause':s.done?'exit':s.failed?'undo':null;
     if(selector)dialog.current.querySelector('[data-room-op="'+selector+'"]')?.focus({preventScroll:true});

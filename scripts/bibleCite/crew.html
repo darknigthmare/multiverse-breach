@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doublures du Nexus · Multiverse Breach</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1450px;padding:24px;color:#e3f2ff;background:#06111d;font:16px/1.4 Arial,sans-serif}
+h1,h2,p{margin:0}
+main{margin-bottom:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+small{font:700 13px monospace;letter-spacing:2px;color:#68dfd9}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1px}
+main p{color:#bccee1;font-size:15px}
+nav{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+select,button{display:block;font:600 16px Arial;color:#e3f2ff;background:#112940;border:1px solid #44627b;min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
+label{font:13px monospace;color:#c7deef}label select{margin-top:5px}
+button:first-of-type{background:#75e8d7;color:#091625}
+:is(select,button):focus-visible{outline:2px solid #fffabc;outline-offset:3px}
+section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+article,aside{min-width:0;padding:12px 0 15px;position:relative;background:#102336;border:1px solid #2a435a;border-radius:8px;overflow:hidden}
+article header{display:flex;align-items:center;justify-content:space-between;font:13px monospace;color:#a8bed3;padding:0 12px}
+article b{color:var(--tint)}
+canvas{display:block;width:100%;margin:auto;image-rendering:pixelated;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 14%,transparent),transparent),linear-gradient(90deg,#7ccdda0b 1px,transparent 1px) center / 20px 20px,linear-gradient(#7ccdda0b 1px,transparent 1px) center / 20px 20px}
+article h2,article p{padding:0 14px}
+article h2{color:var(--tint);font-size:21px}
+article p,aside p{font-size:14px;color:#c4d6e5}
+aside{padding:22px;display:flex;flex-direction:column;justify-content:center;gap:12px;background:#102032}
+aside b{font:700 24px monospace;color:#ffd691}
+@media(max-width:1000px){section{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){section{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:12px}aside{padding:12px;gap:6px}aside p{font-size:12px}article header{font-size:11px}aside h2{font-size:16px}article h2,article p{padding:0 9px}article h2{font-size:18px}}
+</style></head>
+<body><main><div><small>MULTIVERSE BREACH</small><h1>Doublures du Nexus</h1><p>19 créations originales pour les emplacements dont le sprite est en révision.</p></div>
+<nav aria-label="Démonstration"><label>Posture<select id="pose"><option value="idle">Repos</option><option value="run">Course</option><option value="jump">Saut</option><option value="attack">Attaque</option><option value="special">Spéciale</option><option value="defense">Garde</option><option value="hit">Impact</option><option value="dead">K.-O.</option><option value="hud">Portrait</option></select></label>
+<label>Palette<select id="palette"><option value="-1">Origine</option></select></label><button id="play">Animer</button><button id="flip">Retourner</button></nav>
+</main><section id="gallery" aria-label="Doublures"></section><script>@@crew@@</script></body></html>

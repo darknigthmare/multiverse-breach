@@ -2,3 +2,4 @@
 export { default as manifest } from './manifest.json' with { type: 'json' };
 export * as canonRosterWavePartA from './data/canonRosterWavePartA.js';
 export * as expandedUniverses from './data/expandedUniverses.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';

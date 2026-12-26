@@ -55,7 +55,9 @@ test('journal preview preserves short text and makes truncation explicit', () =>
 test('all city service exits snapshot position and release commands before navigation', () => {
   const source=readFileSync(new URL('../src/components/HubScreen.jsx',import.meta.url),'utf8');
   const start=source.indexOf('  const openCityService = useCallback(');
-  const end=source.indexOf('\n  const interactWithNearby',start);
+  // Stop before the next sibling callback. Trial handlers between service
+  // navigation and interaction have their own localization dependencies.
+  const end=source.indexOf('\n  const ',start+1);
   assert.ok(start >= 0 && end > start, 'the real City service callback is available');
   const code=source.slice(start,end);
   for (const [destination, options] of [

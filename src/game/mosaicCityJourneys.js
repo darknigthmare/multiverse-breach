@@ -1,4 +1,4 @@
-import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionCatalog, getMosaicCharacterMissionObjective } from './mosaicCharacterMissions.js';
+import { MOSAIC_CHARACTER_MISSIONS, createMissionReader, getMosaicCharacterMissionObjective } from './mosaicCharacterMissions.js';
 import { MOSAIC_INTERACTION_RANGE, clampMosaicPosition, getMosaicDestinationView } from './mosaicCityRuntime.js';
 import { getMosaicExhibits } from './mosaicExhibits.js';
 import { getCityAtlas, getCityVistaDestination } from './mosaicCityAtlas.js';
@@ -9,14 +9,30 @@ const storyWorlds = new Set(MOSAIC_CHARACTER_MISSIONS.map(mission => mission.uni
 
 // The title and the remote terminal must honour the local journal's requirements,
 // including witnesses and exhibits that can disappear when changing editions.
-export function getDistrictStories(district, { residents, unlockedHeroIds, items, disabled, lang }) {
+function localStories(district, read, items, { disabled, lang }) {
   if (!storyWorlds.has(district.universe)) return [];
   const { id, universe } = district;
-  return getMosaicCharacterMissionCatalog({
-    district, residents, unlockedHeroIds,
-    exhibits: getMosaicExhibits(items, universe, { disabled, lang }),
+  return read({
+    district, exhibits: getMosaicExhibits(items, universe, { disabled, lang }),
     anchor: { id: `${id}-core`, action: 'anchor', universe }
   });
+}
+
+export function getDistrictStories(district, options) {
+  return localStories(district, createMissionReader(options), options.items, options);
+}
+
+// Batch reads partition the archive once. Each universe keeps the same
+// exhibit ordering, disabled items and NPC checks as a single terminal.
+export function createCityStoryReader(options) {
+  const read = createMissionReader(options);
+  const items = new Map();
+  for (const item of options.items || []) {
+    if (!item?.id) continue;
+    if (!items.has(item.universe)) items.set(item.universe, []);
+    items.get(item.universe).push(item);
+  }
+  return district => localStories(district, read, items.get(district.universe), options);
 }
 
 // A route carries identifiers, never a cached mission object or a reward.
@@ -42,10 +58,11 @@ export function canOpenCityEntry(request, { district, missions, progress, lanter
 export function getMosaicStoryDestinations(options) {
   const { districts, currentDistrict, progress, lang } = options;
   const destinations = [];
+  const read = createCityStoryReader(options);
   for (const district of Object.values(districts)) {
     const { id, universe } = district;
     if (id === currentDistrict) continue;
-    const missions = getDistrictStories(district, options);
+    const missions = read(district);
     const objectives = missions.map(mission => getMosaicCharacterMissionObjective(progress, mission, lang))
       .filter(objective => ['active', 'paused', 'available'].includes(objective.status));
     if (!objectives.length) continue;

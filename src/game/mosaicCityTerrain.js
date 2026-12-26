@@ -736,8 +736,14 @@ export function drawMosaicCityBuilding(ctx, building, progress, player) {
 export function drawMosaicUniverseScenery(ctx, district, place, progress, time, mood, options = {}) {
   const local = localArt(district);
   if (local && options.layout) {
-    local.air(ctx, district, options.layout, time, options);
-    drawLeafEraAir(ctx, district, options.layout, time, options);
+    // Live weather replaces the fixed precipitation of those districts.
+    // Atlas renders still have their original atmospheric treatment.
+    const live=options.climate;
+    if(!live || (local!==worldArt && district.universe!=='Resident Evil' && district.universe!=='Resident Evil 2'
+      && (district.universe!=='Borderlands' || live.weather==='sand'))){
+      local.air(ctx, district, options.layout, time, options);
+    }
+    if(!live || district.universe!=='Naruto Shippuden')drawLeafEraAir(ctx, district, options.layout, time, options);
     return;
   }
   const { worldW: w, color } = district;

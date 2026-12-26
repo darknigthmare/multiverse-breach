@@ -447,10 +447,10 @@ function pennantLine(c, x, y, width, t, broken) {
   }
 }
 
-function air(c, district, layout, time, { reducedMotion = false } = {}) {
+function air(c, district, layout, time, { reducedMotion = false, climate } = {}) {
   const t = reducedMotion ? 0 : time,
     era = district.universe;
-  drawBiomeAir(c, district, layout, t, { reducedMotion });
+  if(!climate)drawBiomeAir(c, district, layout, t, { reducedMotion });
   c.save();
   c.translate(0, FOOT);
   if (era === AME) {
@@ -1114,6 +1114,9 @@ export default {
         'Tribune arbitrale. Un toit de tuiles rouges à faîtière dorée coiffe un écran bicolore. Deux faisceaux de projecteurs éclairent les bannières d’équipe.',
       'grandstand-west':
         'Gradins ouest. Bancs ocre et turquoise en cinq rangs, baies de contrôle et pavillons de sélection sous la toiture cintrée.',
+      'grandstand-east': 'Gradins est. Les bancs prolongent la tribune de l’autre côté du terrain.',
+      hotel: 'Hôtel de la Feuille. La façade donne sur la voie qui longe le stade à l’ouest.',
+      school: 'École du stade. Le panneau 学 校 se lit au-dessus de l’entrée de la terrasse haute.',
       media: 'Studio de retransmission. Écran géant à diodes, antennes, piliers de béton crème et baie vitrée sur le parvis.',
       tram: 'Gare de la Feuille. Une rame claire traverse la baie sous la caténaire. Au niveau de la rue, verre bleuté et enseigne laquée rouge.',
       pass: 'Portique des épreuves. Toit turquoise et piliers de laque. Rideau rayé et feux ambre en position fermée, passage sous feux verts après levée du rideau.'
@@ -1129,6 +1132,9 @@ export default {
     sprites: {
       split:
         'Tribune éventrée. Les tuiles ont glissé derrière des piliers de béton nu. Un tronc sans feuillage écarte les assises du panneau fendu.',
+      archive: 'Archives du stade. L’aile orientale jouxte l’écran détruit.',
+      tower: 'Tour du nord. La silhouette domine les décombres de la terrasse.',
+      refuge: 'Refuge de la Feuille. L’abri de la ruelle basse se trouve à l’ouest de la gare.',
       screen: 'Écran hors service. Un demi-tableau à diodes demeure lisible au-dessus des griffures noires bordées de métal.',
       signal: 'Gare désaffectée. Poutres ternies et verre fêlé, anneaux argentés incrustés dans les marques obliques sur les portes.',
       claws: 'Mur du nord-ouest. Plusieurs griffures effilées mordent les bandeaux de verre, des racines soulèvent la plinthe.',

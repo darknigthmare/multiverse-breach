@@ -1,3 +1,4 @@
+import { counterRecord, guildFor } from '../game/mosaicCounter.js';
 import { streetEvents, streetSeals } from '../game/mosaicStreetEvents.js';
 import React, { useState } from 'react';
 import { interiorModes } from '../game/mosaicInterior.js';
@@ -46,6 +47,7 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
   const record = trialRecord(progress,district.id,trial);
   const interior=trial.interior || trial.bonusRoom;
   const best=interior && interiorBest(progress,district.id);
+  const counter=interior && counterRecord(progress,district.id,interior);
   const title = trialText(trial.title,lang);
   const next = run?.next ?? record.next;
   const count = run || !record.complete ? next : trial.points.length;
@@ -90,6 +92,13 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
             {trial.bonusRoom?(fr?'Salle bonus':'Bonus room'):(fr?'Retourner à la salle':'Revisit room')} · {trialText(interior,lang)}
           </button>}
       </div>}
+    {!run && !blocked && counter && <div className="mc-map">
+      <b>{fr?'Gardien':'Guardian'} · {guildFor(interior,lang).name}</b>
+      {record.complete && best?<button type="button" data-trial-counter onClick={()=>onSelect('counter')}>
+        {fr?'Comptoir et boutique':'Counter and shop'} · {counter.balance} ◆
+        {counter.normal && (counter.expert?' · ★★':' · ★')}
+      </button>:<small>{fr?'Termine le parcours et la salle pour ouvrir le comptoir.':'Finish the route and room to open the counter.'}</small>}
+    </div>}
     {!run && !blocked && <StreetMenu district={district} progress={progress} fr={fr} onSelect={onSelect}/>}
     <details className="trial-route">
       <summary>{fr ? 'Étapes du parcours' : 'Route checklist'}</summary>

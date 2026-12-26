@@ -1,3 +1,4 @@
+import MosaicCityClock from './MosaicCityClock.jsx';
 import MosaicDistrictTrial, { TrialMapPins } from './MosaicDistrictTrial.jsx';
 import { districtTrial } from '../game/mosaicDistrictTrials.js';
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -61,7 +62,7 @@ export default function MosaicDistrictMap(props) {
   return props.layout.gate ? <DistrictPlan key={props.district.id} {...props} /> : null;
 }
 
-function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto, trialRun, onTrial }) {
+function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto, trialRun, onTrial, clock, residents, onResident }) {
   const fr = lang === 'fr';
   const { gate, sites, landmarks, paths, promenades = [] } = layout;
   const ink = localMapInk(district);
@@ -124,6 +125,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
     <header><strong>{ink ? district.universe : fr ? 'Plan du quartier' : 'District map'} · M</strong>
       <span>{best ? 'Record · ' + relaySeconds(best) : (fr ? 'Relais ' : 'Relays ') + sites.filter(s => s.active).length + '/2'}</span>
     </header>
+    {clock && <MosaicCityClock clock={clock} lang={lang} district={district} layout={layout} residents={residents}
+      scenery={scenery} onResident={onResident} onTrial={onTrial} progress={progress} blocked={!!run || !!flowRun || !!trialRun} />}
     <div className="mosaic-plan-graphic">
       {ink && <div className="mosaic-survey-title">
         <div>

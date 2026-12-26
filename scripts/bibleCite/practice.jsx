@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import MosaicCounter from '../../src/components/MosaicCounter.jsx';
+import { counterOutfit, counterRecord, guildFor, transactCounter } from '../../src/game/mosaicCounter.js';
 import MosaicInterior from '../../src/components/MosaicInterior.jsx';
 import { clearInterior, enterInterior, interiorFor, interiorModes } from '../../src/game/mosaicInterior.js';
 import { interiorPlans } from '../../src/game/mosaicInteriorPlans.js';
@@ -10,7 +12,10 @@ const first=['Aliens','Mass Effect','Pingu','Naruto','Halo','Resident Evil','Buc
 const list=[...first,...Object.keys(interiorPlans).filter(w=>!first.includes(w))].map(interiorFor);
 const simplify=str=>str.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const pageSize=9;
-const incoming=interiorFor(new URLSearchParams(location.search).get('world'));
+const params=new URLSearchParams(location.search);
+const incoming=interiorFor(params.get('world'));
+const directCounter=params.has('counter');
+const loan={streetEvents:Object.fromEntries(list.map(r=>[r.world,7]))};
 
 function Preview({room}){
   const canvas=useRef(null);
@@ -26,13 +31,20 @@ function Preview({room}){
 export default function Practice(){
   const [lang,setLang]=useState('fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
   const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
-  const [room,setRoom]=useState(incoming),[records,setRecords]=useState({});
+  const [room,setRoom]=useState(directCounter?null:incoming),[records,setRecords]=useState({});
+  const [counter,setCounter]=useState(directCounter?incoming:null),[progress,setProgress]=useState(loan);
   const fr=lang==='fr';
   const words=simplify(query.trim()).split(/\s+/);
   const items=list.filter(r=>(!mode || r.mode===mode) &&
-    words.every(w=>simplify([r.world,r.fr,r.en,...interiorModes[r.mode]].join(' ')).includes(w)));
+    words.every(w=>simplify([r.world,r.fr,r.en,guildFor(r,'fr').name,guildFor(r,'en').name,...interiorModes[r.mode]].join(' ')).includes(w)));
   const max=Math.ceil(items.length/pageSize);
   useEffect(()=>{document.documentElement.lang=lang;},[lang]);
+  function transact(command){
+    const next=transactCounter(progress,counter.world,counter,command);
+    if(!next)return false;
+    setProgress(next);
+    return true;
+  }
   function finish(solution) {
     if(!clearInterior(room,solution))return;
     setRecords(old=>({...old,[room.world]:Math.min(old[room.world]??Infinity,solution.moves.length)}));
@@ -64,13 +76,20 @@ export default function Practice(){
     </div>
     <div className="practice-rooms">
       {items.slice(page*pageSize,page*pageSize+pageSize).map(r=>
-        <button key={r.world} data-world={r.world} onClick={()=>setRoom(r)}>
+        <article key={r.world}><button data-world={r.world} onClick={()=>setRoom(r)}>
           <Preview room={r}/>
           <span><b>{r.world}</b><strong>{r[lang]}</strong><small>{interiorModes[r.mode][fr?0:1]}
             {records[r.world] && ' · ✓ '+records[r.world]+(fr?' tours':' turns')}</small></span>
-        </button>)}
+        </button>
+          <button className="practice-counter" data-keeper={r.world} onClick={()=>setCounter(r)}>
+            {fr?'Gardien et boutique':'Guardian and shop'} · {guildFor(r,lang).name}
+            {counterRecord(progress,r.world,r).normal && (progress.cityCounters[r.world].expert?' ★★':' ★')}
+          </button>
+        </article>)}
     </div>
     {!items.length && <button onClick={()=>{setMode('');setQuery('');}}>{fr?'Afficher toutes les salles':'Show all rooms'}</button>}
-    {room && <MosaicInterior room={room} lang={lang} practice onDismiss={()=>setRoom(null)} onConfirm={finish}/>}
+    {counter && <MosaicCounter room={counter} id={counter.world} progress={progress} lang={lang}
+      practice onDismiss={()=>setCounter(null)} onCommand={transact}/>}
+    {room && <MosaicInterior room={room} outfit={counterOutfit(progress)} lang={lang} practice onDismiss={()=>setRoom(null)} onConfirm={finish}/>}
   </>;
 }

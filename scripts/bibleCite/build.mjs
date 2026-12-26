@@ -5,6 +5,11 @@ import { ORIGINAL_CITY_PLACES } from '../../src/game/mosaicOriginalPlaces.js';
 import originalManifest from '../../src/game/originalUniversesManifest.json' with { type: 'json' };
 import { originalWalk } from '../../src/game/mosaicOriginalWalks.js';
 import { getCustomCityCore, MOSAIC_DISTRICT_SIZE } from '../../src/game/mosaicCustomCores.js';
+import { MOSAIC_CHARACTER_MISSIONS } from '../../src/game/mosaicCharacterMissions.js';
+import { interiorFor } from '../../src/game/mosaicInterior.js';
+import { counterItems, guildFor } from '../../src/game/mosaicCounter.js';
+import { guardianOrders } from '../../src/game/mosaicGuardians.js';
+import { localProfile, localConditions } from '../../src/game/mosaicCityClimate.js';
 import { rolldown } from 'rolldown';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { getUniverseHubPlace } from '../../src/game/mosaicUniversePlaces.js';
@@ -41,7 +46,17 @@ for(const [universe, refs] of Object.entries(sources)) {
 // The overview must report the same catalogue as the offline map.
 const adapted = records.filter(record => !record[4]);
 const localPacks = DLC_PACK_MANIFESTS.filter(p => p.modules.some(m => m.path==='data/mosaicUniversePlaces.js'));
+const hosted = new Set(MOSAIC_CHARACTER_MISSIONS.map(m=>m.universe));
+const counters = worlds.map(interiorFor).filter(room=>room && guildFor(room,'fr').name && guardianOrders[room.mode]).length;
 const counts = {
+  contracts: worlds.filter(name=>hosted.has(name)).length,
+  counters,
+  goods: counters*counterItems.length,
+  climates: worlds.filter(universe=>{
+    const district={id:universe,universe,place:getUniverseHubPlace(universe)};
+    const {family,cycle}=localProfile(district);
+    return family && cycle.length && cycle.every(key=>localConditions[key]);
+  }).length,
   localPacks: localPacks.length,
   localCentres: localPacks.filter(({universe}) => getCustomCityCore({universe,...MOSAIC_DISTRICT_SIZE})).length,
   total: worlds.length,
@@ -73,3 +88,18 @@ try {
   }
   console.log(worlds.length,'quartiers ·',Buffer.byteLength(guide),'octets');
 } finally { await bundle.close(); }
+
+// Use the in-game renderer and the active review list, without loading
+// quarantined body sheets into the offline gallery.
+const crew = await rolldown({input:fileURLToPath(new URL('crew.mjs',import.meta.url))});
+try {
+  const {output} = await crew.generate({format:'iife',minify:true});
+  if(output.length!==1)throw Error('Expected a single offline gallery script');
+  const template=readFileSync(new URL('crew.html',import.meta.url),'utf8');
+  const html=template.replace('@@crew@@',()=>output[0].code.replace(/<\/script/gi,'<\\/script'));
+  const dest=new URL('../../docs/bible/doublures.html',import.meta.url);
+  if(process.argv.includes('--check')){
+    if(readFileSync(dest,'utf8')!==html)throw Error('Run npm run bible:cite to refresh the gallery');
+  }else writeFileSync(dest,html);
+  console.log('doublures.html ·',Buffer.byteLength(html),'octets');
+} finally { await crew.close(); }

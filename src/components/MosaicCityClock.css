@@ -1,0 +1,51 @@
+.mosaic-clock {
+  grid-column:1/-1;
+  min-width:0;
+  border:1px solid #4f7482;
+  border-radius:.45rem;
+  background:linear-gradient(112deg,#18374b,#0d2236 68%,#172840);
+}
+.mosaic-clock summary {
+  display:flex;
+  align-items:center;
+  gap:.35rem .7rem;
+  flex-wrap:wrap;
+  padding:.55rem .8rem;
+}
+.mosaic-clock summary::before {
+  content:"";
+  width:1rem;
+  height:1rem;
+  border-radius:50%;
+  background:var(--sky);
+  box-shadow:0 0 .65rem color-mix(in srgb,var(--sky) 50%,transparent);
+}
+.mosaic-clock[data-city-phase="3"] summary::before { background:#18374b; box-shadow:inset -.32rem -.15rem var(--sky); }
+.mosaic-clock summary b, .mosaic-clock .mosaic-watch strong {color:var(--weather)}
+.mosaic-clock-time {color:var(--sky);font:700 1.05rem monospace;}
+.mosaic-clock summary span:last-child {color:#bdece7;margin-inline-start:auto;font-size:.84rem;}
+.mosaic-clock summary span:last-child::after {content:" ＋";}
+.mosaic-clock[open] summary span:last-child::after {content:" −";}
+.mosaic-clock-body {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(18rem,36%)),1fr));
+  padding:.8rem;
+  border-top:1px solid #486579;
+  gap:1rem;
+}
+.mosaic-clock-body p {margin:0;line-height:1.45;color:#d9ecf4;}
+.mosaic-clock-body > div {display:grid;align-content:start;gap:.6rem;min-width:0;}
+.mosaic-clock-body .mosaic-watch button {border-color:var(--weather);gap:.25rem;}
+.mosaic-hours {display:flex;gap:.22rem;font-size:.78rem;}
+.mosaic-hours span {flex:auto;text-align:center;border-top:3px solid var(--phase);padding:.3rem 0;color:#d1dfed;}
+.mosaic-hours [data-current="true"] {font-weight:700;color:var(--phase);background:#091723;}
+.mosaic-timetable {grid-column:1/-1;}
+.mosaic-timetable ul {
+  margin:0;padding:0;list-style:none;display:grid;gap:.5rem;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));
+}
+.mosaic-timetable li {display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:#091b2b;padding:.55rem;border-radius:.3rem;}
+.mosaic-timetable li div {min-width:0;display:grid;gap:.15rem;}
+.mosaic-timetable li span {font-size:.84rem;color:#cfe0ee;}
+.mosaic-timetable li span:last-child {color:#93d6cc;}
+.mosaic-timetable li button {flex:none;}

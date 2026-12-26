@@ -250,6 +250,60 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         capture('street-seals')
         print(world, width, 'three street seals OK', flush=True)
 
+    def counter_visit(panel, record):
+        script = """
+          import { findGuardianRoute } from './scripts/fixtures/mosaicGuardianRoute.mjs';
+          import { interiorFor } from './src/game/mosaicInterior.js';
+          const room=interiorFor(process.argv[1]);
+          console.log(JSON.stringify([false,true].map(expert=>findGuardianRoute(room,expert,'spark'))));
+        """
+        routes = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script, world],
+                                                   cwd=Path(__file__).resolve().parents[1], text=True))
+        show_map()
+        press(panel.locator('[data-trial-counter]'))
+        page.wait_for_function('''() => __sceneQA.state().trialRun?.counter && !__sceneQA.state().destination''')
+        interact()
+        dlg = page.locator('dialog.mb-counter[open]')
+        expect(dlg).to_be_visible()
+        expect(dlg.locator('[data-mc-start=expert]')).to_be_disabled()
+        press(dlg.locator('[data-mc-talk=memory]'))
+        capture('counter-memory')
+        for mode, moves in zip(['normal','expert'],routes):
+            press(dlg.locator('[data-mc-talk=tactic]'))
+            press(dlg.locator(f'[data-mc-start={mode}]'))
+            press(dlg.locator('[data-mc-pause]'))
+            page.keyboard.press('ArrowUp')
+            expect(dlg).to_have_attribute('data-round','0')
+            press(dlg.locator('[data-mc-pause]'))
+            capture('guardian-'+mode)
+            for i,move in enumerate(moves):
+                if mobile:
+                    press(dlg.locator('[data-mc-move='+move+']'))
+                else:
+                    page.keyboard.press(dict(U='ArrowUp',L='ArrowLeft',R='ArrowRight',D='ArrowDown',E='e')[move])
+                expect(dlg).to_have_attribute('data-round',str(i+1))
+            press(dlg.locator('[data-mc-claim]'))
+            expect(dlg).to_have_attribute('data-counter','shop')
+            if mode=='normal':
+                expect(dlg.locator('[data-mc-coins]')).to_have_attribute('data-mc-coins','4')
+                for item in ['scarf','coat']:
+                    press(dlg.locator('[data-mc-buy='+item+']'))
+                expect(dlg.locator('[data-mc-coins]')).to_have_attribute('data-mc-coins','0')
+                capture('guardian-outfit')
+                press(dlg.locator('[data-mc-meet]'))
+        expect(dlg.locator('[data-mc-coins]')).to_have_attribute('data-mc-coins','3')
+        expect(dlg.locator('[data-mc-buy=orbit]')).to_be_disabled()
+        press(dlg.locator('[data-mc-back]'))
+        press(dlg.locator('[data-mc-back]'))
+        expect(dlg).to_have_count(0)
+        page.wait_for_function('''id => __sceneQA.characterMissions?.cityCounters?.[id]?.expert &&
+            !__sceneQA.state().trialRun''', arg=district)
+        save = page.evaluate('__sceneQA.characterMissions')
+        assert save['districtTrials'][district] == record
+        assert save['cityCounters'][district] == dict(normal=len(routes[0]),expert=len(routes[1]),world=world,owned=3)
+        assert save['cityOutfit']['coat'] == save['cityOutfit']['scarf'] == district
+        print(world, width, 'counter OK', save['cityCounters'][district], flush=True)
+
     def challenge():
         show_map()
         panel = plan.locator('[data-trial]')
@@ -258,7 +312,7 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         expect(panel.locator('.trial-lights')).to_have_css('display', 'flex')
         assert panel.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
         capture('trial')
-        checklist = panel.locator('.trial-route')
+        checklist = panel.locator('.trial-route:not(.street-menu)')
         press(checklist.locator('summary'))
         expect(checklist.locator('[aria-current=step]')).to_have_count(1)
         assert checklist.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
@@ -338,6 +392,9 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         else:
             page.keyboard.press('Escape')
         expect(plan).to_be_hidden()
+        if args.counter_only:
+            assert room_turns, 'Select an itinerary with an interior at the second step'
+            counter_visit(panel, record)
         print(world, width, 'challenge', kind, record, flush=True)
 
     def photo_hunt():
@@ -491,9 +548,9 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
             streets()
             assert not errors, errors
             return
-        if args.challenge or args.challenge_only:
+        if args.challenge or args.challenge_only or args.counter_only:
             challenge()
-            if args.challenge_only:
+            if args.challenge_only or args.counter_only:
                 assert not errors, errors
                 return
         if args.photos:
@@ -571,6 +628,7 @@ if __name__ == '__main__':
     parser.add_argument('--scenery', action='store_true', help='Follow an illustrated route to a piece of scenery.')
     parser.add_argument('--photos', action='store_true', help='Walk to all three photo subjects and export the triptych.')
     parser.add_argument('--street-only', action='store_true', help='Complete three street events and verify seals.')
+    parser.add_argument('--counter-only', action='store_true', help='Complete an interior route, both guardian duels and a shopping trip.')
     parser.add_argument('--challenge', action='store_true', help='Complete the local challenge and verify its record.')
     parser.add_argument('--challenge-only', action='store_true', help='Stop after verifying the local challenge record.')
     parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')

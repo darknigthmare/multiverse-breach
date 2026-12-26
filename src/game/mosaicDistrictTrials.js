@@ -1,3 +1,4 @@
+import { counterRecord, guildFor, transactCounter } from './mosaicCounter.js';
 import { advanceStreet, catchPulse, pulseLabel, sealCount, stepStreet } from './mosaicStreetEvents.js';
 import { clearInterior, interiorFor, interiorModes } from './mosaicInterior.js';
 import { workshopFor, workshopSolved } from './mosaicWorkshop.js';
@@ -46,6 +47,13 @@ export function trialSummary(district, progress, lang) {
   const room=interiorFor(district.universe);
   if(room) Object.assign(summary,{bonus:Boolean(kind || info.id!=='errand'),interior:trialText(room,lang), mode:interiorModes[room.mode][lang==='fr'?0:1],
     best:interiorBest(progress,district.id)});
+  if(room){
+    const ledger=counterRecord(progress,district.id,room);
+    summary.guardian=guildFor(room,lang).name;
+    summary.counter=Boolean(record.complete && summary.best);
+    summary.wins=Number(Boolean(ledger.normal))+Number(Boolean(ledger.expert));
+    summary.goods=[1,2,4].filter(flag=>flag & ledger.owned).length;
+  }
   if (!kind) return summary;
   const next=localErrands[district.universe][count+2];
   return {...summary,workshop:trialText(workshopLabels[kind],lang),
@@ -172,6 +180,28 @@ export function revisitInterior(trial,districtId,progress){
   return {...startDistrictTrial(trial,districtId,progress),next:1,roomOnly:true};
 }
 
+// The counter shares the original entrance, but is a separate visit.
+// A replay cannot bypass the trial or credit a room that was never played.
+export function visitCounter(trial,districtId,progress){
+  if(!interiorBest(progress,districtId))return null;
+  const run=revisitInterior(trial,districtId,progress);
+  if(!run)return null;
+  const room=run.trial.interior;
+  const title=format('Comptoir · '+room.fr,'Counter · '+room.en);
+  const points=run.trial.points.slice();
+  points[1]={...points[1],...title};
+  const hint=format('Utilise E ou Interagir pour rencontrer le gardien et visiter la boutique.',
+    'Press E or Interact to meet the guardian and browse the shop.');
+  return {...run,counter:true,trial:{...run.trial,points,title,hint}};
+}
+
+export function commandCounter(run,progress,districtId,player,obstacles,command){
+  if(!run?.counter || !inDoorway(run) || run.districtId!==districtId ||
+    !trialRecord(progress,districtId,run.trial).complete || !interiorBest(progress,districtId) ||
+    !trialInReach(run,player,obstacles))return null;
+  return transactCounter(progress,districtId,run.trial.interior,command);
+}
+
 // A short cut across the infield is walkable but loses the speed boost.
 export function districtTrialStride(run, player) {
   if (run.roomOnly || run.trial.id !== 'motorball' || !run.next) return 2.35;
@@ -221,7 +251,7 @@ function validate(run, progress, turns) {
 }
 
 export function interactDistrictTrial(run, progress, districtId, player, obstacles, solution) {
-  if (!run || run.districtId !== districtId || !trialPoint(run).interact || !trialInReach(run,player,obstacles)) return null;
+  if (!run || run.counter || run.districtId !== districtId || !trialPoint(run).interact || !trialInReach(run,player,obstacles)) return null;
   if(run.trial.id==='street')return catchPulse(run,progress);
   if (inDoorway(run)) {
     if(!clearInterior(run.trial.interior,solution))return null;
@@ -269,7 +299,8 @@ export function trialReading(run, player, obstacles, lang) {
   const nearby = trialInReach(run,player,obstacles);
   let title = trialText(point,lang);
   if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
-  if(nearby && run.trial.id==='street' && point.interact)title='E · '+pulseLabel(run,lang);
+  if(nearby && run.counter)title=lang==='fr'?'E · Ouvrir le comptoir':'E · Open counter';
+  else if(nearby && run.trial.id==='street' && point.interact)title='E · '+pulseLabel(run,lang);
   else if (nearby && point.interact) title = 'E · ' + (inDoorway(run)
     ? (lang==='fr'?'Entrer · ':'Enter · ')+trialText(run.trial.interior,lang) : title);
   if (run.started) title += ' · ' + (run.ms / 1000).toFixed(1) + ' s';

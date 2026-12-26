@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { checkPaletteFallback } from './paletteFallbackAudit.mjs';
+import { checkPaletteFallback, standInPoses } from './paletteFallbackAudit.mjs';
 import sharp from 'sharp';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { SKIN_CATALOG } from '../src/game/narrativeSystems.js';
@@ -14,7 +14,7 @@ import { getQuarantinedCanonSprite } from '../src/game/runtimeSpriteQuarantine.j
 import { SPRITE_PALETTES, tintSpritePixels } from '../src/game/spritePalette.js';
 
 const publicDir = process.env.PALETTE_PUBLIC_DIR || 'public';
-const fallback = { beacons: 0, procedural: 0 };
+const standIns = [];
 const actors = [createPlayerHero(), ...HEROES_DB];
 const held = [], missing = [], failed = [], shares = [];
 const contexts = ['nexus', 'rpg', 'melee', 'tactics'];
@@ -42,7 +42,8 @@ for (const hero of actors) {
   }
   if (!sources.size) {
     if (getQuarantinedCanonSprite(hero)) {
-      fallback[checkPaletteFallback(hero, contexts, personal, SKIN_CATALOG)]++;
+      const { name, build, gear } = checkPaletteFallback(hero, contexts, personal, SKIN_CATALOG);
+      standIns.push({ actor: hero.id, name, build, gear });
       held.push(hero.id);
       for (const skin of personal) heldRewards.add(skin.id);
     }
@@ -93,9 +94,10 @@ shares.sort((a,b) => a - b);
 console.log(JSON.stringify({ actors: actors.length, subjects, counts, sheets, uniforms,
   paletteCount: SPRITE_PALETTES.length,
   individualRewards: { total: rewards.length, changed: observed.size, held: heldRewards.size },
-  fallback,
+  fallback: { originalNexusActors: standIns.length, poses: standInPoses, contexts,
+    poseChecks: standIns.length * standInPoses.length * contexts.length, standIns },
   coverage: {
-    actorsWithColour: subjects + fallback.beacons + fallback.procedural,
+    actorsWithColour: subjects + standIns.length,
     actorsWithSheets: subjects,
     rewardsWithColour: observed.size + heldRewards.size
   },

@@ -29,6 +29,16 @@
   padding: 8px; background: #040e19; border-top: 2px solid var(--palette-light);
 }
 .palette-wardrobe canvas { width: min(176px, 100%); margin: auto; height: auto; image-rendering: pixelated; }
+.palette-wardrobe__poses {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px;
+  margin-top: 8px; font-size: .85rem;
+}
+.palette-wardrobe__poses button { padding: 5px 12px; }
+.palette-wardrobe__poses select {
+  min-height: 44px; min-width: 0; border: 1px solid #486779; border-radius: 5px;
+  padding: 6px; background: #0c202e; color: #d3f8ff; font: inherit;
+}
+.palette-wardrobe__poses select:focus-visible { outline: 3px solid #ffe093; outline-offset: 2px; }
 .palette-wardrobe__apply { margin: 10px 0; font-size: .86rem; }
 .palette-wardrobe button {
   min-height: 44px; border: 1px solid #486779; border-radius: 5px;

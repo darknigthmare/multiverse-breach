@@ -16,8 +16,140 @@
     "held": 19
   },
   "fallback": {
-    "beacons": 16,
-    "procedural": 3
+    "originalNexusActors": 19,
+    "poses": [
+      "idle",
+      "run",
+      "jump",
+      "attack",
+      "special",
+      "defense",
+      "hit",
+      "dead"
+    ],
+    "contexts": [
+      "nexus",
+      "rpg",
+      "melee",
+      "tactics"
+    ],
+    "poseChecks": 608,
+    "standIns": [
+      {
+        "actor": "harry",
+        "name": "Ajonc",
+        "build": "runner",
+        "gear": "signal"
+      },
+      {
+        "actor": "hermione",
+        "name": "Soline",
+        "build": "weaver",
+        "gear": "fan"
+      },
+      {
+        "actor": "vader",
+        "name": "Basalte",
+        "build": "bastion",
+        "gear": "pistons"
+      },
+      {
+        "actor": "ahsoka_padawan",
+        "name": "Lazuli",
+        "build": "runner",
+        "gear": "arc"
+      },
+      {
+        "actor": "ahsoka",
+        "name": "Grenat",
+        "build": "runner",
+        "gear": "tandem"
+      },
+      {
+        "actor": "joker_n52",
+        "name": "Astrolabe",
+        "build": "weaver",
+        "gear": "moons"
+      },
+      {
+        "actor": "harley_n52",
+        "name": "Rialto",
+        "build": "runner",
+        "gear": "streamer"
+      },
+      {
+        "actor": "batman_n52",
+        "name": "Môle",
+        "build": "bastion",
+        "gear": "shell"
+      },
+      {
+        "actor": "grim_knight",
+        "name": "Fusain",
+        "build": "bastion",
+        "gear": "stacks"
+      },
+      {
+        "actor": "cyber_spider_kelly",
+        "name": "Cisaille",
+        "build": "crawler",
+        "gear": "pincer"
+      },
+      {
+        "actor": "cyber_spider_flamethrower",
+        "name": "Caldeira",
+        "build": "crawler",
+        "gear": "vent"
+      },
+      {
+        "actor": "cyber_spider_electro_beam",
+        "name": "Quartz",
+        "build": "crawler",
+        "gear": "coil"
+      },
+      {
+        "actor": "batman_tdk",
+        "name": "Nacelle",
+        "build": "runner",
+        "gear": "pack"
+      },
+      {
+        "actor": "kevin_minions",
+        "name": "Vigie",
+        "build": "drifter",
+        "gear": "radar"
+      },
+      {
+        "actor": "stuart_minions",
+        "name": "Alizé",
+        "build": "drifter",
+        "gear": "sail"
+      },
+      {
+        "actor": "bob_minions",
+        "name": "Cendre",
+        "build": "drifter",
+        "gear": "magnets"
+      },
+      {
+        "actor": "stitch_626",
+        "name": "Roncier",
+        "build": "crawler",
+        "gear": "briar"
+      },
+      {
+        "actor": "raven_tt",
+        "name": "Sélène",
+        "build": "weaver",
+        "gear": "arch"
+      },
+      {
+        "actor": "starfire_tt",
+        "name": "Craie",
+        "build": "weaver",
+        "gear": "feathers"
+      }
+    ]
   },
   "coverage": {
     "actorsWithColour": 1912,

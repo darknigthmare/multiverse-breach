@@ -23,14 +23,14 @@ export function sealCount(progress,id){
 
 // Spread the beacons across the local map. Use the outer areas when the
 // centre has fewer than three stops. Labels are those of the actual scenery on the map.
-export function streetTrial(district,stops,variant,assisted=false){
+export function streetTrial(district,stops,variant,assisted=false,offset=0){
   if(!Number.isInteger(variant) || !streetEvents[variant])return null;
   const event=streetEvents[variant];
   const centre=stops.filter(s=>!s.prop.id.startsWith('outer-'));
   const choices=centre.length>=3 ? centre : stops;
   if(choices.length<3)return null;
   const seed=[...district.id].reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,0);
-  const selected=[choices[(seed+variant)%choices.length]];
+  const selected=[choices[(seed+variant+offset)%choices.length]];
   while(selected.length<3){
     const distance=s=>Math.min(...selected.map(t=>Math.hypot(s.point.x-t.point.x,s.point.y-t.point.y)));
     const best=choices.reduce((a,b)=>distance(a)>distance(b)?a:b);

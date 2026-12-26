@@ -42,7 +42,30 @@ function bitmap(ctx,pattern,palette,k) {
   });
 }
 
-export function paintInterior(ctx,room,s,base,from=s,mix=1) {
+export function paintScout(ctx,outfit){
+  const palette=outfit?{...cloth,a:outfit.scarf||cloth.a,y:outfit.stitch||cloth.y,
+    c:outfit.coat||cloth.c,b:outfit.shade||cloth.b}:cloth;
+  bitmap(ctx,scout,palette,4);
+  if(outfit?.orbit){
+    ctx.save();
+    for(const dir of [-1,1]){
+      ctx.translate(dir*28,-11);
+      for(let y=-6;y<=6;y+=2){
+        const span=8-Math.abs(y);
+        ctx.fillStyle=ink;ctx.fillRect(-span-2,y-1,span*2+4,4);
+      }
+      for(let y=-6;y<=6;y+=2){
+        const span=8-Math.abs(y);
+        ctx.fillStyle=outfit.orbit;ctx.fillRect(-span,y,span*2,2);
+      }
+      ctx.fillStyle='#fff';ctx.fillRect(-2,-3,4,6);
+      ctx.translate(-dir*28,11);
+    }
+    ctx.restore();
+  }
+}
+
+export function paintInterior(ctx,room,s,base,from=s,mix=1,outfit) {
   ctx.save();
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(base,0,0);
@@ -228,7 +251,7 @@ export function paintInterior(ctx,room,s,base,from=s,mix=1) {
     disc(0,2,28,'#041020cf');
     ctx.strokeStyle=s.failed?rose:mist;ctx.lineWidth=3;ctx.stroke();
     ctx.translate(0,-3-4*Math.sin(mix*Math.PI));
-    bitmap(ctx,scout,cloth,4);
+    paintScout(ctx,outfit);
   },from.at);
   ctx.restore();
 }

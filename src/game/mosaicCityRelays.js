@@ -1,3 +1,4 @@
+import { cityPhases,cityTime } from './mosaicCityClimate.js';
 import { getMosaicCityLayout } from './mosaicCityLayout.js';
 import { MOSAIC_INTERACTION_RANGE } from './mosaicCityRuntime.js';
 
@@ -113,6 +114,15 @@ export function drawRelayMap(ctx, state, layout, x, y, sx, sy, width, lang) {
   ctx.fillRect(x + width - w, top, w, 17);
   ctx.fillStyle = '#e8fffa';
   ctx.fillText(label, x + width - w / 2, top + 9, w - 6);
+  // Keep the entire rally timer readable on small displays.
+  if(!run && state.climate && width-w>=43){
+    const spare=Math.min(56,width-w);
+    ctx.fillStyle='rgba(4,11,25,.92)';
+    ctx.fillRect(x+width-w-spare,top,spare,17);
+    ctx.fillStyle=cityPhases[state.climate.phase].color;
+    ctx.fillText(cityTime(state.climate.minute),x+width-w-spare/2,top+9,spare-5);
+    ctx.fillRect(x+width-w-1,top+4,1,9);
+  }
   ctx.restore();
 }
 

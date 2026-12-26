@@ -1,10 +1,11 @@
 """Use HubScreen's real roster, spending controls, equipped slot and wardrobe."""
 import argparse
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 
-def verify(browser, args, hero, width, lang):
+def verify(browser, args, hero, width, lang, name=None):
     page = browser.new_page(viewport=dict(width=width, height=900), has_touch=width < 700, reduced_motion='reduce')
     page.set_default_timeout(30000)
     errors = []
@@ -17,7 +18,7 @@ def verify(browser, args, hero, width, lang):
         palette = detail.locator('.palette-wardrobe')
         equip = palette.locator('.palette-wardrobe__apply button')
         red = palette.locator('[data-palette="enamel-v1:ember"]')
-        expect(palette.locator('[data-provisional]')).to_have_count(1 if hero in ('harry', 'batman_tdk') else 0)
+        expect(palette.locator('[data-provisional]')).to_have_count(1 if name else 0)
         red.click()
         expect(equip).to_be_disabled()
         before = page.evaluate('window.__hubQA.model')
@@ -38,6 +39,21 @@ def verify(browser, args, hero, width, lang):
                 return images.length === 2 && images[0].some((v,i)=>v!==images[1][i])
                   && images[0].every((v,i)=>i%4!==3 || v===images[1][i]);
             }""")
+        if name:
+            expect(palette.locator('[data-provisional] strong')).to_have_text(name)
+            selector = palette.locator('[data-palette-pose]')
+            play = palette.locator('[data-palette-play]')
+            canvas = palette.locator('canvas').last
+            poses = set()
+            for pose in ('idle', 'jump', 'attack', 'special', 'defense', 'hit', 'dead', 'run'):
+                selector.select_option(pose)
+                poses.add(canvas.evaluate('c => c.toDataURL()'))
+            assert len(poses) == 8, (hero, 'duplicated posture')
+            play.click()
+            page.wait_for_function('previous => document.querySelectorAll(".palette-wardrobe canvas")[1].toDataURL() !== previous',
+                                   arg=canvas.evaluate('c => c.toDataURL()'))
+            play.click()
+            selector.select_option('idle')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         if width < 700:
             palette.locator('figure').first.evaluate("el => el.scrollIntoView({block:'center'})")
@@ -65,10 +81,17 @@ if __name__ == '__main__':
     parser.add_argument('--url', default='http://127.0.0.1:5173')
     parser.add_argument('--chromium', default='/usr/bin/chromium')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--all-stand-ins', action='store_true')
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
-        for entry in [('arca_nova', 1366, 'fr'), ('masterchief', 390, 'fr'), ('nyra_vale', 320, 'en'), ('harry', 390, 'fr'), ('batman_tdk', 320, 'en')]:
+        report = Path(__file__).resolve().parents[1] / 'docs/bible/palettes.json'
+        crew = json.loads(report.read_text())['fallback']['standIns']
+        entries = [('arca_nova', 1366, 'fr'), ('masterchief', 390, 'fr'), ('nyra_vale', 320, 'en')]
+        for i, suit in enumerate(crew):
+            if args.all_stand_ins or suit['actor'] in ('harry', 'batman_tdk'):
+                entries.append((suit['actor'], (390, 320, 1366)[i % 3], ('fr', 'en')[i % 2], suit['name']))
+        for entry in entries:
             verify(browser, args, *entry)
         browser.close()

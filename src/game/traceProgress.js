@@ -3,7 +3,7 @@ import { accessibleDistricts, filterCityAtlas, getCityAtlasIndex } from './mosai
 import { summarizeCityFlows } from './mosaicCityFlow.js';
 import { summarizeCityRelays } from './mosaicCityRelays.js';
 import { getMosaicCharacterMissionObjective, normalizeMosaicCharacterMissions } from './mosaicCharacterMissions.js';
-import { getDistrictStories, getMirelleJourney } from './mosaicCityJourneys.js';
+import { createCityStoryReader, getMirelleJourney } from './mosaicCityJourneys.js';
 import { getMosaicResidentCatalog } from './mosaicResidents.js';
 import { getLanternBook, nextCityLantern } from './mosaicLanterns.js';
 import { filterCgCatalogByRegulation } from './cg/cgSchema.js';
@@ -29,7 +29,7 @@ export function traceCityProgress({ heroes, unlockedHeroes, hiddenUniverses, dis
   const residents = getMosaicResidentCatalog(visible, unlockedHeroes);
   const options = { residents, unlockedHeroIds: unlockedHeroes, items: cityItems, disabled: disabledGear, lang };
   const givers = new Map(visible.map(hero => [hero.id, hero]));
-  const reports = Object.values(districts).flatMap(district => getDistrictStories(district, options))
+  const reports = Object.values(districts).flatMap(createCityStoryReader(options))
     .filter(mission => givers.get(mission.heroId)?.universe === mission.universe)
     .map(mission => ({ ...getMosaicCharacterMissionObjective(progress, mission, lang),
       giver: givers.get(mission.heroId).name, universe: mission.universe, districtId: mission.districtId }));

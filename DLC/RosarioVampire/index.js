@@ -5,5 +5,6 @@ export * as heroes from './data/heroes.js';
 export * as legacyStages from './data/legacyStages.js';
 export * as lore from './data/lore.js';
 export * as loreAccuratePacks from './data/loreAccuratePacks.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as renderer from './data/renderer.js';
 export * as universeModifiers from './data/universeModifiers.js';

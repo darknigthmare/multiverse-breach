@@ -135,6 +135,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const seals=challenges.reduce((n,e)=>n+e.challenge.seals,0);
   const interiors = challenges.filter(e => e.challenge.interior);
   const cleared = interiors.filter(e => e.challenge.best).length;
+  const counters=interiors.filter(e=>e.challenge.counter).length;
+  const guards=interiors.reduce((v,e)=>v+e.challenge.wins,0);
+  const goods=interiors.reduce((v,e)=>v+e.challenge.goods,0);
   const stations = challenges.filter(e => e.challenge.workshop).map(e => e.challenge);
   const completed = challenges.filter(e => e.challenge.count === e.challenge.size).length;
   const hunts = index.entries.filter(e => e.photos != null);
@@ -203,6 +206,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="challenges">{fr ? 'Épreuves locales' : 'Local challenges'}</option>
             {interiors.length>0 && <>
               <option value="interiors">{fr?'Intérieurs jouables':'Playable interiors'} · {interiors.length}</option>
+              <option value="counters">{fr?'Comptoirs ouverts':'Open counters'} · {counters}</option>
+              <option value="guardians">{fr?'Gardiens à terminer':'Unfinished guardians'} · {interiors.filter(e=>e.challenge.wins<2).length}</option>
               <option value="unvisitedRooms">{fr?'Salles à terminer':'Uncleared rooms'} · {interiors.length-cleared}</option>
             </>}
             {stations.length>0 && <option value="workshops">
@@ -219,6 +224,11 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         : 'Pick a lookout to walk there through the portals. Steer at any time to end the route.'}</p>
       <p ref={resultsRef} tabIndex={-1} role="status">{fr ? 'Quartiers' : 'Districts'} · {filtered.length}/{index.entries.length}
         {pages > 1 && ` · Page ${current + 1}/${pages}`}</p>
+      {(filter==='counters' || filter==='guardians') && <p data-guardian-total="">
+        {fr?'Victoires':'Victories'} · {guards}/{interiors.length*2} · {percent(guards,interiors.length*2)}
+        {' · '}{fr?'Articles':'Goods'} · {goods}/{interiors.length*3}
+        {' · '}{fr?'Termine le parcours et la salle pour ouvrir le comptoir.':'Finish a route and room to open the counter.'}
+      </p>}
       {filter==='seals' && <p data-seal-total="">
         {fr?'Sceaux obtenus':'Street seals'} · {seals}/{challenges.length*3} · {percent(seals,challenges.length*3)}
         {' · '}{fr?'Ouvre les événements de rue sur le plan du quartier.':'Open Street events on the district map.'}
@@ -249,6 +259,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               {entry.challenge?.interior && <small data-room-label="">
                 {entry.challenge.bonus && (fr?'Bonus après réussite · ':'Bonus after clear · ')}{entry.challenge.mode} · {entry.challenge.interior}
                 {entry.challenge.best && (' · ✓ '+entry.challenge.best+(fr?' tours':' turns'))}
+              </small>}
+              {(filter==='guardians' || filter==='counters') && entry.challenge && <small data-guardian-label="">
+                {entry.challenge.guardian} · {entry.challenge.counter?entry.challenge.wins+'/2':fr?'Verrouillé':'Locked'}
               </small>}
               {entry.challenge?.workshop && <small data-workshop-label="">
                 {entry.challenge.workshop} · {entry.challenge.next || (fr?'✓ Terminé':'✓ Complete')}

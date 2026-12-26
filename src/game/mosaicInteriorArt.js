@@ -1,5 +1,6 @@
+import { drawInteriorVista } from './mosaicInteriorVistas.js';
 import { glacierFloor, glacierObstacle, glacierRail, glacierSide, glacierSkyline } from './mosaicGlacierArt.js';
-import { drawInteriorSign } from './mosaicInteriorSigns.js';
+import { drawArenaBanners, drawInteriorSign } from './mosaicInteriorSigns.js';
 
 // Original pixel backgrounds for the City. Each cell occupies 32 working
 // pixels, drawn at 2× into the 832 × 576 board. Keep the centre of every
@@ -219,6 +220,7 @@ function operationsWindow({box,line,disc,panel,random,haze}){
 }
 
 function skyline(b){
+  if(drawInteriorVista(b))return;
   if(b.style==='glacier')return glacierSkyline(b);
   if(b.world==='Mass Effect')return transitWindow(b);
   if(b.world==='Aliens')return operationsWindow(b);
@@ -791,7 +793,7 @@ function railing(b) {
 
 /** Draw the immutable scenery once per room. The caller owns the cache,
  * screen scale and all dynamic actors, hazards and feedback. */
-export function drawInteriorRoom(ctx,room,upper=false){
+export function drawInteriorRoom(ctx,room,upper=false,banners=null){
   const {style}=room;
   const tiles=upper?room.upper:room.tiles;
   const seed=(room.seed+(upper?17:0))>>>0;
@@ -832,6 +834,7 @@ export function drawInteriorRoom(ctx,room,upper=false){
     sideWall(b,row);
     ctx.restore();
   }
+  if(banners)drawArenaBanners(ctx,b,banners);
   railing(b);
   drawInteriorSign(ctx,b,room.world);
   const lamp=b.p[7];

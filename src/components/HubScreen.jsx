@@ -1,4 +1,6 @@
 import MosaicInterior from './MosaicInterior.jsx';
+import MosaicCounter from './MosaicCounter.jsx';
+import { counterOutfit } from '../game/mosaicCounter.js';
 import MosaicWorkshop from './MosaicWorkshop.jsx';
 import { paletteSpriteImage, SPRITE_PALETTES } from '../game/spritePalette.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
@@ -35,8 +37,12 @@ import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
+import { cityClock, waitForShift } from '../game/mosaicCityClimate.js';
+import { drawCitySky } from '../game/mosaicWeatherArt.js';
+import { residentStep } from '../game/mosaicResidentSchedule.js';
+import { weatherPatrol } from '../game/mosaicWeatherPatrol.js';
 import { pulseLabel, streetTrial } from '../game/mosaicStreetEvents.js';
-import { calibratedStations, inDoorway, districtTrial, districtTrialStride, interactDistrictTrial, openArch, revisitInterior, startDistrictTrial,
+import { calibratedStations, commandCounter, visitCounter, inDoorway, districtTrial, districtTrialStride, interactDistrictTrial, openArch, revisitInterior, startDistrictTrial,
   stepDistrictTrial, trialInReach, trialPoint, trialText, trialTime } from '../game/mosaicDistrictTrials.js';
 import { drawDistrictTrial, drawTrialMini } from '../game/mosaicDistrictTrialArt.js';
 import { takeDistrictPhoto } from '../game/mosaicPhotoRally.js';
@@ -3083,10 +3089,15 @@ function MosaicCityHub({
       if ((nearestZone?.id || null) !== (nearZoneRef.current?.id || null)) setNearZoneId(nearestZone?.id || null);
       nearZoneRef.current = nearestZone;
 
+      state.climate=cityClock(state,district);
       state.npcs.forEach(npc => {
         const previousNpcX = npc.x;
         const previousNpcY = npc.y;
-        if (npc.routine === 'walk') {
+        if (state.climate) {
+          const point=residentStep(npc,state,cityLayout,district,zones,sceneObstacles,elapsedMs);
+          npc.x=point.x;
+          npc.y=point.y;
+        } else if (npc.routine === 'walk') {
           npc.x = npc.baseX + Math.sin(state.t * 0.014 + npc.phase) * 46;
           npc.y = npc.baseY + Math.cos(state.t * 0.011 + npc.phase) * 22;
         } else {
@@ -3147,7 +3158,8 @@ function MosaicCityHub({
         const place = district.place || getUniverseHubPlace(district.universe, lang);
         const mood = place.mood || LORE_DB[district.universe]?.desc?.[lang] || district.role;
         drawMosaicUniverseScenery(ctx, district, place, districtProgress, still ? 0 : sceneTime, mood,
-          { layout: cityLayout, player: state.player, reducedMotion: still });
+          { layout: cityLayout, player: state.player, reducedMotion: still, climate:state.climate });
+        drawCitySky(ctx,state.climate,state.camera,cityLayout,sceneTime,still);
       }
       const bearing = getCityBearing(state, { district, zones, layout: cityLayout, atlas, lantern,
         letter: mirelleJourney?.stop, objective: walkingObjective, onward, lang });
@@ -3381,13 +3393,22 @@ function MosaicCityHub({
     if (!cityMenuOpen || sessionPausedRef.current || state.relayRun || state.flowRun || currentDistrictRef.current !== district.id) return;
     const stops=scenicStops(district,cityLayout,sceneObstacles,lang);
     if(state.trialRun && action!=='stop')return;
-    const trial=action==='street' ? streetTrial(district,stops,id.variant,id.assisted) : districtTrial(district,cityLayout,stops);
+    if(action==='wait'){
+      if(!document.hidden && waitForShift(state,district)){
+        clearCityDestination();
+        setCityMenuOpen(false);
+      }
+      return;
+    }
+    const trial=action==='watch' ? weatherPatrol(district,stops,cityClock(state,district))
+      : action==='street' ? streetTrial(district,stops,id.variant,id.assisted) : districtTrial(district,cityLayout,stops);
     if (!trial) return;
     const progress = characterMissionsRef.current;
     const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
     if (action === 'arch' && !destination) return false;
-    const revisit=action==='room' && !state.trialRun && revisitInterior(trial,district.id,progress);
-    if(action==='room' && !revisit)return false;
+    const revisit=action==='counter'?visitCounter(trial,district.id,progress):
+      action==='room' && revisitInterior(trial,district.id,progress);
+    if((action==='room'||action==='counter') && !revisit)return false;
     clearCityDestination();
     setResidentTarget(null);
     setJourneyRequest(null);
@@ -3397,16 +3418,25 @@ function MosaicCityHub({
       cameraViewportRef.current = null;
       sound.playSfx('confirm');
       setHubLog(trialText(destination,lang));
-    } else if (action === 'start' || action==='street' || revisit) {
+    } else if (action === 'start' || action==='street' || action==='watch' || revisit) {
       state.trialRun = revisit || startDistrictTrial(trial,district.id,progress);
       state.destination = trialPoint(state.trialRun);
       setGuideAutoDeferred(true);
-      setHubLog(trialText(trial.title,lang));
+      setHubLog(trialText(state.trialRun.trial.title,lang));
     } else {
       state.trialRun = null;
       setHubLog(lang === 'fr' ? 'Épreuve arrêtée.' : 'Challenge stopped.');
     }
     setCityMenuOpen(false);
+  };
+  const handleCounterCommand = command => {
+    const state=stateRef.current;
+    if(document.hidden || sessionPausedRef.current || !workshopRun || state.trialRun!==workshopRun)return false;
+    const updated=commandCounter(workshopRun,characterMissionsRef.current,currentDistrictRef.current,
+      state.player,state.obstacles,command);
+    if(!updated)return false;
+    commitCharacterMissions(updated);
+    return true;
   };
   const confirmWorkshop = solution => {
     const state = stateRef.current;
@@ -3689,7 +3719,13 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
-      {inDoorway(workshopRun) && <MosaicInterior onTone={cue => sound.playSfx(cue)} room={workshopRun.trial.interior} bonus={Boolean(workshopRun.trial.bonusRoom)}
+      {workshopRun?.counter && <MosaicCounter room={workshopRun.trial.interior} id={district.id}
+        lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
+        onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
+          if(stateRef.current.trialRun===workshopRun)stateRef.current.trialRun=null;
+          setWorkshopRun(null);
+        }}/>}
+      {inDoorway(workshopRun) && !workshopRun.counter && <MosaicInterior outfit={counterOutfit(characterMissions)} onTone={cue => sound.playSfx(cue)} room={workshopRun.trial.interior} bonus={Boolean(workshopRun.trial.bonusRoom)}
         lang={lang} sessionPaused={sessionPaused} onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
       {workshopRun?.trial.workshop && <MosaicWorkshop run={workshopRun} lang={lang} sessionPaused={sessionPaused}
         onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
@@ -3765,6 +3801,8 @@ function MosaicCityHub({
               run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap} onTakePhoto={photographScenery}
               flowRun={stateRef.current.flowRun} onFlow={selectCityFlow}
               trialRun={stateRef.current.trialRun} onTrial={selectDistrictTrial}
+              clock={cityClock(stateRef.current,district)} residents={stateRef.current.npcs}
+              onResident={npc=>approachResident({hero:npc.hero,group:residentView.group})}
               atlas={atlas} atlasIndex={atlasIndex} atlasButtonRef={atlasButtonRef} onTravel={travelToDistrict} />
             <div className="nexus-play-stats">
               <span>{ownedHeroes.length} {lang === 'fr' ? 'signatures' : 'signatures'}</span>

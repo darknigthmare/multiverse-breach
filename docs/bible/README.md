@@ -1,12 +1,14 @@
 # Multiverse Breach · Guide des Trames
 
-**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente de la Cité `2af72d1da`
+**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente de la Cité `f1b9da55c`
 
 [Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
 Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi les chapitres 28 et 29 de `docs/BIBLE_JEU.md`.
 
 Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [guide de visite](CITE.md). Les mesures des autres modes restent celles du relevé initial.
+
+[Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
 ## Avancement par critère
 
@@ -32,21 +34,27 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 | Cité, quartiers avec rallye photo | 525/525 · 100 % | 0 |
 | Cité, photos accessibles et relues en sauvegarde par simulation | 1 575/1 575 · 100 % | 0 |
 | Cité, cartes postales à débloquer | 525/525 · 100 % | 0 |
-| Cité, visites au pied des décors | 7 605/7 605 · 100 % | 0 |
+| Cité, visites au pied des décors | 7 611/7 611 · 100 % | 0 |
 | Cité, atelier avec prompts et export PNG | 525/525 · 100 % | 0 |
 | Cité, adaptations avec source en ligne | 501/501 · 100 % | 0 |
 | Cité, adaptations avec référence du lieu ou du décor | 501/501 · 100 % | 0 |
-| Cité, univers avec missions de personnages | 250/525 · 47,62 % | 275 |
+| Cité, univers avec au moins une des 564 missions de personnage | 525/525 · 100 % | 0 |
+| Cité, quartiers avec horaires et météo locale | 525/525 · 100 % | 0 |
+| Cité, tournées selon la phase et l’état du raccourci | 4 200/4 200 · 100 % | 0 |
+| Cité, salles avec comptoir, gardien et boutique | 525/525 · 100 % | 0 |
+| Cité, victoires accessibles, duel et expert | 1 050/1 050 · 100 % | 0 |
+| Cité, combinaisons gagnantes vérifiées avec les deux bonus | 2 100/2 100 · 100 % | 0 |
+| Cité, articles achetables pour l’éclaireur | 1 575/1 575 · 100 % | 0 |
 | Mêlée, arènes documentées à partir des collisions | 570/570 · 100 % | 0 |
 | Mêlée, épreuves pacifiques documentées | 536/536 · 100 % | 0 |
 | Arènes libres par univers et gabarits du moteur | 525/525 et 41/41 · 100 % | 0 |
 | Personnages avec étude Nexus | 1 912/1 912 · 100 % | 0 |
 | Personnages avec étude crossover | 1 912/1 912 · 100 % | 0 |
 | Personnages avec six choix de couleur liés au niveau | 1 912/1 912 · 100 % | 0 |
-| Personnages dont les six teintes fonctionnent, représentations provisoires comprises | 1 912/1 912 · 100 % | 0 |
-| Personnages dont les sprites changent dans les six teintes | 1 893/1 912 · 99,01 % | 19 |
+| Personnages dont les six teintes fonctionnent, doublures du Nexus comprises | 1 912/1 912 · 100 % | 0 |
+| Personnages dont les planches propres changent dans les six teintes | 1 893/1 912 · 99,01 % | 19 |
 | Palettes individuelles de récompense visibles sur une planche | 1 954/1 973 · 99,04 % | 19 |
-| Palettes individuelles visibles, représentations provisoires comprises | 1 973/1 973 · 100 % | 0 |
+| Palettes individuelles visibles, doublures du Nexus comprises | 1 973/1 973 · 100 % | 0 |
 | Introductions d’arc hors de l’ancienne formule | 357 → 1 912/1 912 · 18,67 → 100 % | 0 |
 | Niveau 18, indices placés conformément à la consigne | 5 → 8/8 · 62,50 → 100 % | 0 |
 | Combat, formats testés avec arène sur toute la fenêtre et pause consultable | 5/5 · 100 % | 0 sur ces formats |
@@ -67,21 +75,33 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 
 L’[audit des sprites](palettes.json) a lu les premières planches du Nexus, du RPG, de la Mêlée et de la Tactique. Les chemins identiques sont réunis par personnage. Les 1 916 couples personnage-planche fournissent 11 496 échantillons de teinte, distincts de l’origine et les uns des autres pour une même planche. La mesure utilise une réduction sans interpolation à 128 pixels au maximum. Sur les exemples du navigateur, les pixels ont aussi été comparés sur le canevas de l’aperçu. Les 19 planches en révision restent exclues du rendu. Une différence de pixels ne vaut pas validation artistique de chaque pose.
 
-### Couleurs du vestiaire et sprites en révision
+### Doublures du Nexus et teintes
 
-Dans le vestiaire, choisis **Nexus, RPG, Mêlée ou Tactique** pour comparer les deux rendus de la même tenue. Tu peux examiner une teinte avant son déblocage. Le niveau et la possession de la récompense restent obligatoires pour l’équiper. Les niveaux 1, 2, 4, 6, 8 et 10 donnent accès aux six teintes communes.
+[Ouvrir la galerie animée des 19 doublures](doublures.html) pour comparer les silhouettes, les postures et les six teintes hors ligne.
+
+Dans le vestiaire, choisis **Nexus, RPG, Mêlée ou Tactique** pour comparer les deux rendus de ta tenue. Les niveaux 1, 2, 4, 6, 8 et 10 débloquent les six teintes communes. Tu peux examiner une teinte avant son déblocage. Les récompenses personnelles restent liées à leur propriétaire et à son inventaire.
+
+La mention **ART PENDING** indique que le sprite d’origine attend une nouvelle planche validée. Entre-temps, le personnage garde son identité de jeu, ses commandes et son équipement. Une doublure originale du Nexus tient sa place à l’écran. Le vestiaire affiche le nom de la doublure et permet de comparer huit postures. Choisis une posture puis **Animer** pour voir les deux versions en mouvement. **Arrêter** revient à l’image fixe.
+
+| Silhouette | Doublures du Nexus |
+|---|---|
+| Bastions | Môle, Fusain, Basalte |
+| Quadrupèdes | Roncier, Cisaille, Quartz, Caldeira |
+| Drones | Cendre, Vigie, Alizé |
+| Éclaireurs | Rialto, Ajonc, Nacelle, Lazuli, Grenat |
+| Tisseurs | Astrolabe, Sélène, Craie, Soline |
 
 | Couverture | Mesure |
 |---|---|
-| Acteurs avec un changement de couleur, visuels provisoires inclus | 1 912 / 1 912 · 100 % |
-| Acteurs avec une planche de corps utilisable dans les quatre modes | 1 893 / 1 912 · 99,01 % |
+| Acteurs avec un changement de couleur, doublures incluses | 1 912 / 1 912 · 100 % |
+| Acteurs dotés de leur propre planche de corps utilisable dans les quatre modes | 1 893 / 1 912 · 99,01 % |
+| Emplacements en révision avec doublure animée | 19 / 19 · 100 % |
+| Contrôles de posture des doublures dans les quatre modes | 608 / 608 · 100 % |
 | Planches admissibles avec six couleurs distinctes de l’original | 1 916 / 1 916 · 100 % |
 | Récompenses personnelles avec effet sur la planche | 1 954 / 1 973 · 99,04 % |
-| Récompenses personnelles avec effet, visuels provisoires inclus | 1 973 / 1 973 · 100 % |
+| Récompenses personnelles avec effet, doublures incluses | 1 973 / 1 973 · 100 % |
 
-Dix-neuf corps restent en révision pour erreur d’identité. Seize utilisent une balise anonyme bicolore portant la mention « ART PENDING ». Trois conservent leur silhouette procédurale. Les portraits autorisés séparément conservent leur propre cadrage. La prochaine étape artistique est la validation individuelle des 19 planches de remplacement.
-
-Le [rapport de couleurs](palettes.json) se reproduit avec `npm run --silent audit:palettes` sur les médias complets. L’audit compare 11 496 échantillons de teintes sur les planches décodées, contrôle leur transparence et vérifie aussi les commandes de dessin des 19 représentations provisoires dans les quatre modes.
+Le [rapport de couleurs](palettes.json) s’obtient avec `npm run --silent audit:palettes` sur les médias complets. L’audit compare 11 496 échantillons de teintes sur les planches décodées, contrôle leur transparence et vérifie aussi les commandes de dessin des 19 doublures. Les 608 vérifications couvrent le repos, la course, le saut, l’attaque, la spéciale, la garde, l’impact et le K.-O. dans les quatre modes. Les deux portraits de Raven et Starfire autorisés séparément conservent leur cadrage. Les 19 planches de corps d’origine restent à remplacer et à valider individuellement.
 
 ### Costumes et équipement
 
@@ -101,7 +121,6 @@ Les repères du bilan des terrains du 15 décembre sont repris pour situer les t
 | Combat, univers avec plaques de bonus | 21/525 · 4,00 % | 504 |
 | Tactique, univers avec plateau dédié | 41/525 · 7,81 % | 484 |
 | FPS, univers avec Résonance | 107/525 · 20,38 % | 418 |
-| Cité, quartier avec lieu dédié et mission personnelle | 250/525 · 47,62 % | 275 |
 | Kart, univers avec tracé dédié | 100/525 · 19,05 % | 425 |
 | Kart, modèles individuels | 448/1 912 · 23,43 % | 1 464 |
 | Tenues fixes disponibles par personnage | 75/1 912 · 3,92 % | 1 837 |
@@ -114,6 +133,10 @@ Les repères du bilan des terrains du 15 décembre sont repris pour situer les t
 Depuis le dépôt complet, sous Node 22, les commandes suivantes régénèrent les recueils et testent leur concordance avec les données du jeu. L’audit de palettes nécessite les planches de `public/` présentes sur disque.
 
 ```sh
+npm run bible:cite
+npm run test:cite
+python3 scripts/bibleCite/practice.py
+python3 scripts/bibleCite/guardians.py
 npm run bible:melee
 npm run bible:costumes
 npm run test:bible

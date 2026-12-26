@@ -239,6 +239,281 @@ import * as dlcYakuza from '../../DLC/Yakuza/data/mosaicCharacterMissions.js';
 import * as dlcZeroEscapeTheNonaryGames from '../../DLC/ZeroEscapeTheNonaryGames/data/mosaicCharacterMissions.js';
 import * as dlcZombiesAteMyNeighbors from '../../DLC/ZombiesAteMyNeighbors/data/mosaicCharacterMissions.js';
 import * as dlcBuckethead from '../../DLC/Buckethead/data/mosaicCharacterMissions.js';
+import * as dlcANightmareOnElmStreet from '../../DLC/ANightmareOnElmStreet/data/mosaicCharacterMissions.js';
+import * as dlcAbsolverDownfall from '../../DLC/AbsolverDownfall/data/mosaicCharacterMissions.js';
+import * as dlcAdo from '../../DLC/Ado/data/mosaicCharacterMissions.js';
+import * as dlcAdoprixtoxis from '../../DLC/Adoprixtoxis/data/mosaicCharacterMissions.js';
+import * as dlcAgony from '../../DLC/Agony/data/mosaicCharacterMissions.js';
+import * as dlcAmericanDad from '../../DLC/AmericanDad/data/mosaicCharacterMissions.js';
+import * as dlcAngelsFallFirst from '../../DLC/AngelsFallFirst/data/mosaicCharacterMissions.js';
+import * as dlcASMRZ from '../../DLC/ASMRZ/data/mosaicCharacterMissions.js';
+import * as dlcAtarashiiGakko from '../../DLC/AtarashiiGakko/data/mosaicCharacterMissions.js';
+import * as dlcAtomicHeart from '../../DLC/AtomicHeart/data/mosaicCharacterMissions.js';
+import * as dlcAuralVampire from '../../DLC/AuralVampire/data/mosaicCharacterMissions.js';
+import * as dlcBabyCart from '../../DLC/BabyCart/data/mosaicCharacterMissions.js';
+import * as dlcBabymetal from '../../DLC/Babymetal/data/mosaicCharacterMissions.js';
+import * as dlcBackToTheFuture from '../../DLC/BackToTheFuture/data/mosaicCharacterMissions.js';
+import * as dlcBandMaid from '../../DLC/BandMaid/data/mosaicCharacterMissions.js';
+import * as dlcBeatBangerSafeRhythmStudio from '../../DLC/BeatBangerSafeRhythmStudio/data/mosaicCharacterMissions.js';
+import * as dlcBellaPoarch from '../../DLC/BellaPoarch/data/mosaicCharacterMissions.js';
+import * as dlcBendyAndTheInkMachine from '../../DLC/BendyAndTheInkMachine/data/mosaicCharacterMissions.js';
+import * as dlcBeyondGoodEvil from '../../DLC/BeyondGoodEvil/data/mosaicCharacterMissions.js';
+import * as dlcBibleBlack from '../../DLC/BibleBlack/data/mosaicCharacterMissions.js';
+import * as dlcBigMouth from '../../DLC/BigMouth/data/mosaicCharacterMissions.js';
+import * as dlcBigfloOli from '../../DLC/BigfloOli/data/mosaicCharacterMissions.js';
+import * as dlcBillieEilish from '../../DLC/BillieEilish/data/mosaicCharacterMissions.js';
+import * as dlcBITTRIP from '../../DLC/BITTRIP/data/mosaicCharacterMissions.js';
+import * as dlcBlackEyedPeas from '../../DLC/BlackEyedPeas/data/mosaicCharacterMissions.js';
+import * as dlcBlackpink from '../../DLC/Blackpink/data/mosaicCharacterMissions.js';
+import * as dlcBlazBlue from '../../DLC/BlazBlue/data/mosaicCharacterMissions.js';
+import * as dlcBorderlands2 from '../../DLC/Borderlands2/data/mosaicCharacterMissions.js';
+import * as dlcBorutoNarutoNextGenerations from '../../DLC/BorutoNarutoNextGenerations/data/mosaicCharacterMissions.js';
+import * as dlcBorutoTwoBlueVortex from '../../DLC/BorutoTwoBlueVortex/data/mosaicCharacterMissions.js';
+import * as dlcBringMeTheHorizon from '../../DLC/BringMeTheHorizon/data/mosaicCharacterMissions.js';
+import * as dlcBRINK from '../../DLC/BRINK/data/mosaicCharacterMissions.js';
+import * as dlcBrutalLegend from '../../DLC/BrutalLegend/data/mosaicCharacterMissions.js';
+import * as dlcBuckshotRoulette from '../../DLC/BuckshotRoulette/data/mosaicCharacterMissions.js';
+import * as dlcCellsAtWork from '../../DLC/CellsAtWork/data/mosaicCharacterMissions.js';
+import * as dlcChainsawMan from '../../DLC/ChainsawMan/data/mosaicCharacterMissions.js';
+import * as dlcChooChooCharles from '../../DLC/ChooChooCharles/data/mosaicCharacterMissions.js';
+import * as dlcChucky from '../../DLC/Chucky/data/mosaicCharacterMissions.js';
+import * as dlcCoolSpot from '../../DLC/CoolSpot/data/mosaicCharacterMissions.js';
+import * as dlcCounterStrike from '../../DLC/CounterStrike/data/mosaicCharacterMissions.js';
+import * as dlcCrocLegendOfTheGobbos from '../../DLC/CrocLegendOfTheGobbos/data/mosaicCharacterMissions.js';
+import * as dlcCryptOfTheNecroDancer from '../../DLC/CryptOfTheNecroDancer/data/mosaicCharacterMissions.js';
+import * as dlcCrysis from '../../DLC/Crysis/data/mosaicCharacterMissions.js';
+import * as dlcCuphead from '../../DLC/Cuphead/data/mosaicCharacterMissions.js';
+import * as dlcCyberpunkEdgerunners from '../../DLC/CyberpunkEdgerunners/data/mosaicCharacterMissions.js';
+import * as dlcDaftPunk from '../../DLC/DaftPunk/data/mosaicCharacterMissions.js';
+import * as dlcDaikatana from '../../DLC/Daikatana/data/mosaicCharacterMissions.js';
+import * as dlcDantesInferno from '../../DLC/DantesInferno/data/mosaicCharacterMissions.js';
+import * as dlcDarkSouls from '../../DLC/DarkSouls/data/mosaicCharacterMissions.js';
+import * as dlcDayOfTheDead from '../../DLC/DayOfTheDead/data/mosaicCharacterMissions.js';
+import * as dlcDeadByDaylight from '../../DLC/DeadByDaylight/data/mosaicCharacterMissions.js';
+import * as dlcDeadRising from '../../DLC/DeadRising/data/mosaicCharacterMissions.js';
+import * as dlcDeadSpace from '../../DLC/DeadSpace/data/mosaicCharacterMissions.js';
+import * as dlcDeadmau5 from '../../DLC/Deadmau5/data/mosaicCharacterMissions.js';
+import * as dlcDemonSlayer from '../../DLC/DemonSlayer/data/mosaicCharacterMissions.js';
+import * as dlcDespicer from '../../DLC/Despicer/data/mosaicCharacterMissions.js';
+import * as dlcDeusEx from '../../DLC/DeusEx/data/mosaicCharacterMissions.js';
+import * as dlcDevilMayCry from '../../DLC/DevilMayCry/data/mosaicCharacterMissions.js';
+import * as dlcDevilman from '../../DLC/Devilman/data/mosaicCharacterMissions.js';
+import * as dlcDieAntwoord from '../../DLC/DieAntwoord/data/mosaicCharacterMissions.js';
+import * as dlcDigitalCircus from '../../DLC/DigitalCircus/data/mosaicCharacterMissions.js';
+import * as dlcDisciplineTheRecordOfACrusade from '../../DLC/DisciplineTheRecordOfACrusade/data/mosaicCharacterMissions.js';
+import * as dlcDisenchantment from '../../DLC/Disenchantment/data/mosaicCharacterMissions.js';
+import * as dlcDukeNukem from '../../DLC/DukeNukem/data/mosaicCharacterMissions.js';
+import * as dlcEYEDivineCybermancy from '../../DLC/EYEDivineCybermancy/data/mosaicCharacterMissions.js';
+import * as dlcEarthwormJim from '../../DLC/EarthwormJim/data/mosaicCharacterMissions.js';
+import * as dlcEminem from '../../DLC/Eminem/data/mosaicCharacterMissions.js';
+import * as dlcEvilDead2013 from '../../DLC/EvilDead2013/data/mosaicCharacterMissions.js';
+import * as dlcEvolve from '../../DLC/Evolve/data/mosaicCharacterMissions.js';
+import * as dlcExtremeGhostbusters from '../../DLC/ExtremeGhostbusters/data/mosaicCharacterMissions.js';
+import * as dlcFEAR from '../../DLC/FEAR/data/mosaicCharacterMissions.js';
+import * as dlcFamilyGuy from '../../DLC/FamilyGuy/data/mosaicCharacterMissions.js';
+import * as dlcFindingFrankie from '../../DLC/FindingFrankie/data/mosaicCharacterMissions.js';
+import * as dlcFridayThe13th from '../../DLC/FridayThe13th/data/mosaicCharacterMissions.js';
+import * as dlcFrom from '../../DLC/From/data/mosaicCharacterMissions.js';
+import * as dlcGearsOfWar from '../../DLC/GearsOfWar/data/mosaicCharacterMissions.js';
+import * as dlcGex from '../../DLC/Gex/data/mosaicCharacterMissions.js';
+import * as dlcGhost from '../../DLC/Ghost/data/mosaicCharacterMissions.js';
+import * as dlcGodzilla from '../../DLC/Godzilla/data/mosaicCharacterMissions.js';
+import * as dlcGoemonsGreatAdventure from '../../DLC/GoemonsGreatAdventure/data/mosaicCharacterMissions.js';
+import * as dlcGorillaz from '../../DLC/Gorillaz/data/mosaicCharacterMissions.js';
+import * as dlcGTFO from '../../DLC/GTFO/data/mosaicCharacterMissions.js';
+import * as dlcGuiltyGear from '../../DLC/GuiltyGear/data/mosaicCharacterMissions.js';
+import * as dlcGuitarHero from '../../DLC/GuitarHero/data/mosaicCharacterMissions.js';
+import * as dlcGunsNRoses from '../../DLC/GunsNRoses/data/mosaicCharacterMissions.js';
+import * as dlcGushingOverMagicalGirlsSafeAdultReinterpretation from '../../DLC/GushingOverMagicalGirlsSafeAdultReinterpretation/data/mosaicCharacterMissions.js';
+import * as dlcHalloween from '../../DLC/Halloween/data/mosaicCharacterMissions.js';
+import * as dlcHappyWheels from '../../DLC/HappyWheels/data/mosaicCharacterMissions.js';
+import * as dlcHAWKEN from '../../DLC/HAWKEN/data/mosaicCharacterMissions.js';
+import * as dlcHaydeeSafeAdaptation from '../../DLC/HaydeeSafeAdaptation/data/mosaicCharacterMissions.js';
+import * as dlcHeartOfDarkness from '../../DLC/HeartOfDarkness/data/mosaicCharacterMissions.js';
+import * as dlcHellbladeSenuasSacrifice from '../../DLC/HellbladeSenuasSacrifice/data/mosaicCharacterMissions.js';
+import * as dlcHelloNeighbor from '../../DLC/HelloNeighbor/data/mosaicCharacterMissions.js';
+import * as dlcHellraiser from '../../DLC/Hellraiser/data/mosaicCharacterMissions.js';
+import * as dlcHelluvaBoss from '../../DLC/HelluvaBoss/data/mosaicCharacterMissions.js';
+import * as dlcHexen from '../../DLC/Hexen/data/mosaicCharacterMissions.js';
+import * as dlcHITMANWorldOfAssassination from '../../DLC/HITMANWorldOfAssassination/data/mosaicCharacterMissions.js';
+import * as dlcHorizonZeroDawn from '../../DLC/HorizonZeroDawn/data/mosaicCharacterMissions.js';
+import * as dlcHoshi from '../../DLC/Hoshi/data/mosaicCharacterMissions.js';
+import * as dlcHotlineMiami from '../../DLC/HotlineMiami/data/mosaicCharacterMissions.js';
+import * as dlcHouseOfTheDead from '../../DLC/HouseOfTheDead/data/mosaicCharacterMissions.js';
+import * as dlcHouseOfTheDead2 from '../../DLC/HouseOfTheDead2/data/mosaicCharacterMissions.js';
+import * as dlcHouseOfTheDead3 from '../../DLC/HouseOfTheDead3/data/mosaicCharacterMissions.js';
+import * as dlcIndila from '../../DLC/Indila/data/mosaicCharacterMissions.js';
+import * as dlcInsidious from '../../DLC/Insidious/data/mosaicCharacterMissions.js';
+import * as dlcInterstellarMarines from '../../DLC/InterstellarMarines/data/mosaicCharacterMissions.js';
+import * as dlcItalianBrainrot from '../../DLC/ItalianBrainrot/data/mosaicCharacterMissions.js';
+import * as dlcJerseyDevil from '../../DLC/JerseyDevil/data/mosaicCharacterMissions.js';
+import * as dlcJoJosBizarreAdventure from '../../DLC/JoJosBizarreAdventure/data/mosaicCharacterMissions.js';
+import * as dlcKaruneCal from '../../DLC/KaruneCal/data/mosaicCharacterMissions.js';
+import * as dlcKillerInstinct from '../../DLC/KillerInstinct/data/mosaicCharacterMissions.js';
+import * as dlcKillingFloor2 from '../../DLC/KillingFloor2/data/mosaicCharacterMissions.js';
+import * as dlcKorn from '../../DLC/Korn/data/mosaicCharacterMissions.js';
+import * as dlcKyaryPamyuPamyu from '../../DLC/KyaryPamyuPamyu/data/mosaicCharacterMissions.js';
+import * as dlcLaPetiteHistoireDeFrance from '../../DLC/LaPetiteHistoireDeFrance/data/mosaicCharacterMissions.js';
+import * as dlcLadyGaga from '../../DLC/LadyGaga/data/mosaicCharacterMissions.js';
+import * as dlcLadybaby from '../../DLC/Ladybaby/data/mosaicCharacterMissions.js';
+import * as dlcLandOfTheDead from '../../DLC/LandOfTheDead/data/mosaicCharacterMissions.js';
+import * as dlcLeCinquiemeElement from '../../DLC/LeCinquiemeElement/data/mosaicCharacterMissions.js';
+import * as dlcLeDonjonDeNaheulbeuk from '../../DLC/LeDonjonDeNaheulbeuk/data/mosaicCharacterMissions.js';
+import * as dlcLeft4Dead from '../../DLC/Left4Dead/data/mosaicCharacterMissions.js';
+import * as dlcLesAventuresDeSaturnin from '../../DLC/LesAventuresDeSaturnin/data/mosaicCharacterMissions.js';
+import * as dlcLesInconnus from '../../DLC/LesInconnus/data/mosaicCharacterMissions.js';
+import * as dlcLesKassos from '../../DLC/LesKassos/data/mosaicCharacterMissions.js';
+import * as dlcLesZinzinsDeLespace from '../../DLC/LesZinzinsDeLespace/data/mosaicCharacterMissions.js';
+import * as dlcLikeADragon from '../../DLC/LikeADragon/data/mosaicCharacterMissions.js';
+import * as dlcLilNasX from '../../DLC/LilNasX/data/mosaicCharacterMissions.js';
+import * as dlcLinkinPark from '../../DLC/LinkinPark/data/mosaicCharacterMissions.js';
+import * as dlcLittleBig from '../../DLC/LittleBig/data/mosaicCharacterMissions.js';
+import * as dlcLostPlanet2 from '../../DLC/LostPlanet2/data/mosaicCharacterMissions.js';
+import * as dlcMadMax from '../../DLC/MadMax/data/mosaicCharacterMissions.js';
+import * as dlcMagiCJacK from '../../DLC/MagiCJacK/data/mosaicCharacterMissions.js';
+import * as dlcMalcolmInTheMiddle from '../../DLC/MalcolmInTheMiddle/data/mosaicCharacterMissions.js';
+import * as dlcManWithAMission from '../../DLC/ManWithAMission/data/mosaicCharacterMissions.js';
+import * as dlcMarathon from '../../DLC/Marathon/data/mosaicCharacterMissions.js';
+import * as dlcMarbleHornets from '../../DLC/MarbleHornets/data/mosaicCharacterMissions.js';
+import * as dlcMarilynManson from '../../DLC/MarilynManson/data/mosaicCharacterMissions.js';
+import * as dlcMarsAttacks from '../../DLC/MarsAttacks/data/mosaicCharacterMissions.js';
+import * as dlcMarvelZombiesMCUAnimation from '../../DLC/MarvelZombiesMCUAnimation/data/mosaicCharacterMissions.js';
+import * as dlcMashle from '../../DLC/Mashle/data/mosaicCharacterMissions.js';
+import * as dlcMaxPayne2 from '../../DLC/MaxPayne2/data/mosaicCharacterMissions.js';
+import * as dlcMDK from '../../DLC/MDK/data/mosaicCharacterMissions.js';
+import * as dlcMediEvil from '../../DLC/MediEvil/data/mosaicCharacterMissions.js';
+import * as dlcMeetTheFeebles from '../../DLC/MeetTheFeebles/data/mosaicCharacterMissions.js';
+import * as dlcMetalSlug from '../../DLC/MetalSlug/data/mosaicCharacterMissions.js';
+import * as dlcMetalHellsinger from '../../DLC/MetalHellsinger/data/mosaicCharacterMissions.js';
+import * as dlcMichaelJackson from '../../DLC/MichaelJackson/data/mosaicCharacterMissions.js';
+import * as dlcMirrorsEdge from '../../DLC/MirrorsEdge/data/mosaicCharacterMissions.js';
+import * as dlcMoonwalker from '../../DLC/Moonwalker/data/mosaicCharacterMissions.js';
+import * as dlcNaturalSelection2 from '../../DLC/NaturalSelection2/data/mosaicCharacterMissions.js';
+import * as dlcNecronomicon from '../../DLC/Necronomicon/data/mosaicCharacterMissions.js';
+import * as dlcNegima from '../../DLC/Negima/data/mosaicCharacterMissions.js';
+import * as dlcNemesisAwakenRealms from '../../DLC/NemesisAwakenRealms/data/mosaicCharacterMissions.js';
+import * as dlcNeonGenesisEvangelion from '../../DLC/NeonGenesisEvangelion/data/mosaicCharacterMissions.js';
+import * as dlcNieR from '../../DLC/NieR/data/mosaicCharacterMissions.js';
+import * as dlcNightOfTheLivingDead from '../../DLC/NightOfTheLivingDead/data/mosaicCharacterMissions.js';
+import * as dlcNightwish from '../../DLC/Nightwish/data/mosaicCharacterMissions.js';
+import * as dlcNoMansSky from '../../DLC/NoMansSky/data/mosaicCharacterMissions.js';
+import * as dlcOggyEtLesCafards from '../../DLC/OggyEtLesCafards/data/mosaicCharacterMissions.js';
+import * as dlcOliverTree from '../../DLC/OliverTree/data/mosaicCharacterMissions.js';
+import * as dlcOnePunchMan from '../../DLC/OnePunchMan/data/mosaicCharacterMissions.js';
+import * as dlcOvergrowth from '../../DLC/Overgrowth/data/mosaicCharacterMissions.js';
+import * as dlcOverlordAnime from '../../DLC/OverlordAnime/data/mosaicCharacterMissions.js';
+import * as dlcParasyte from '../../DLC/Parasyte/data/mosaicCharacterMissions.js';
+import * as dlcPayday from '../../DLC/Payday/data/mosaicCharacterMissions.js';
+import * as dlcPeepoodoSafeEducationalAdaptation from '../../DLC/PeepoodoSafeEducationalAdaptation/data/mosaicCharacterMissions.js';
+import * as dlcPhantasmagoria from '../../DLC/Phantasmagoria/data/mosaicCharacterMissions.js';
+import * as dlcPlaneteHurlante from '../../DLC/PlaneteHurlante/data/mosaicCharacterMissions.js';
+import * as dlcPlantsVsZombies from '../../DLC/PlantsVsZombies/data/mosaicCharacterMissions.js';
+import * as dlcPoppyPlaytime from '../../DLC/PoppyPlaytime/data/mosaicCharacterMissions.js';
+import * as dlcPostal from '../../DLC/Postal/data/mosaicCharacterMissions.js';
+import * as dlcPredatorBadlands from '../../DLC/PredatorBadlands/data/mosaicCharacterMissions.js';
+import * as dlcPredatorKillerOfKillers from '../../DLC/PredatorKillerOfKillers/data/mosaicCharacterMissions.js';
+import * as dlcPredators from '../../DLC/Predators/data/mosaicCharacterMissions.js';
+import * as dlcPrey2006 from '../../DLC/Prey2006/data/mosaicCharacterMissions.js';
+import * as dlcPrometheus from '../../DLC/Prometheus/data/mosaicCharacterMissions.js';
+import * as dlcPSY from '../../DLC/PSY/data/mosaicCharacterMissions.js';
+import * as dlcPUBG from '../../DLC/PUBG/data/mosaicCharacterMissions.js';
+import * as dlcPuppetMaster from '../../DLC/PuppetMaster/data/mosaicCharacterMissions.js';
+import * as dlcPuttPutt from '../../DLC/PuttPutt/data/mosaicCharacterMissions.js';
+import * as dlcQuake from '../../DLC/Quake/data/mosaicCharacterMissions.js';
+import * as dlcQueenBee from '../../DLC/QueenBee/data/mosaicCharacterMissions.js';
+import * as dlcREPO from '../../DLC/REPO/data/mosaicCharacterMissions.js';
+import * as dlcRambo from '../../DLC/Rambo/data/mosaicCharacterMissions.js';
+import * as dlcRammstein from '../../DLC/Rammstein/data/mosaicCharacterMissions.js';
+import * as dlcRedFaction from '../../DLC/RedFaction/data/mosaicCharacterMissions.js';
+import * as dlcRedneckRampage from '../../DLC/RedneckRampage/data/mosaicCharacterMissions.js';
+import * as dlcRefletsDAcide from '../../DLC/RefletsDAcide/data/mosaicCharacterMissions.js';
+import * as dlcRememberMe from '../../DLC/RememberMe/data/mosaicCharacterMissions.js';
+import * as dlcRickMorty from '../../DLC/RickMorty/data/mosaicCharacterMissions.js';
+import * as dlcRickAstley from '../../DLC/RickAstley/data/mosaicCharacterMissions.js';
+import * as dlcRistar from '../../DLC/Ristar/data/mosaicCharacterMissions.js';
+import * as dlcRivalSchools from '../../DLC/RivalSchools/data/mosaicCharacterMissions.js';
+import * as dlcRobZombie from '../../DLC/RobZombie/data/mosaicCharacterMissions.js';
+import * as dlcRockOfAges from '../../DLC/RockOfAges/data/mosaicCharacterMissions.js';
+import * as dlcRosarioVampire from '../../DLC/RosarioVampire/data/mosaicCharacterMissions.js';
+import * as dlcRRRrrrr from '../../DLC/RRRrrrr/data/mosaicCharacterMissions.js';
+import * as dlcRugrats from '../../DLC/Rugrats/data/mosaicCharacterMissions.js';
+import * as dlcRurouniKenshin from '../../DLC/RurouniKenshin/data/mosaicCharacterMissions.js';
+import * as dlcSanctum from '../../DLC/Sanctum/data/mosaicCharacterMissions.js';
+import * as dlcSartoriusStedimBiotech from '../../DLC/SartoriusStedimBiotech/data/mosaicCharacterMissions.js';
+import * as dlcSausageParty from '../../DLC/SausageParty/data/mosaicCharacterMissions.js';
+import * as dlcSaw from '../../DLC/Saw/data/mosaicCharacterMissions.js';
+import * as dlcScaryMovie from '../../DLC/ScaryMovie/data/mosaicCharacterMissions.js';
+import * as dlcSeriousSam from '../../DLC/SeriousSam/data/mosaicCharacterMissions.js';
+import * as dlcShadowMan from '../../DLC/ShadowMan/data/mosaicCharacterMissions.js';
+import * as dlcShakaPonk from '../../DLC/ShakaPonk/data/mosaicCharacterMissions.js';
+import * as dlcShakira from '../../DLC/Shakira/data/mosaicCharacterMissions.js';
+import * as dlcSkibidi from '../../DLC/Skibidi/data/mosaicCharacterMissions.js';
+import * as dlcSkrillex from '../../DLC/Skrillex/data/mosaicCharacterMissions.js';
+import * as dlcSkullgirls from '../../DLC/Skullgirls/data/mosaicCharacterMissions.js';
+import * as dlcSlenderMan from '../../DLC/SlenderMan/data/mosaicCharacterMissions.js';
+import * as dlcSolarOpposites from '../../DLC/SolarOpposites/data/mosaicCharacterMissions.js';
+import * as dlcSoldierOfFortune from '../../DLC/SoldierOfFortune/data/mosaicCharacterMissions.js';
+import * as dlcSoloLeveling from '../../DLC/SoloLeveling/data/mosaicCharacterMissions.js';
+import * as dlcSpermageddon from '../../DLC/Spermageddon/data/mosaicCharacterMissions.js';
+import * as dlcSplatterhouse from '../../DLC/Splatterhouse/data/mosaicCharacterMissions.js';
+import * as dlcSplice from '../../DLC/Splice/data/mosaicCharacterMissions.js';
+import * as dlcSpoofMovie from '../../DLC/SpoofMovie/data/mosaicCharacterMissions.js';
+import * as dlcSpyFox from '../../DLC/SpyFox/data/mosaicCharacterMissions.js';
+import * as dlcSquirrelWithAGun from '../../DLC/SquirrelWithAGun/data/mosaicCharacterMissions.js';
+import * as dlcStanHelsing from '../../DLC/StanHelsing/data/mosaicCharacterMissions.js';
+import * as dlcStellarDreamSafeColonyMission from '../../DLC/StellarDreamSafeColonyMission/data/mosaicCharacterMissions.js';
+import * as dlcStrangerThings from '../../DLC/StrangerThings/data/mosaicCharacterMissions.js';
+import * as dlcSubUrban from '../../DLC/SubUrban/data/mosaicCharacterMissions.js';
+import * as dlcSubverseSafeGalacticRebellion from '../../DLC/SubverseSafeGalacticRebellion/data/mosaicCharacterMissions.js';
+import * as dlcSuperMeatBoy from '../../DLC/SuperMeatBoy/data/mosaicCharacterMissions.js';
+import * as dlcSUPERHOT from '../../DLC/SUPERHOT/data/mosaicCharacterMissions.js';
+import * as dlcSwordArtOnline from '../../DLC/SwordArtOnline/data/mosaicCharacterMissions.js';
+import * as dlcSystemOfADown from '../../DLC/SystemOfADown/data/mosaicCharacterMissions.js';
+import * as dlcTeenTitans from '../../DLC/TeenTitans/data/mosaicCharacterMissions.js';
+import * as dlcTenaciousD from '../../DLC/TenaciousD/data/mosaicCharacterMissions.js';
+import * as dlcTheAmazingPatateShow from '../../DLC/TheAmazingPatateShow/data/mosaicCharacterMissions.js';
+import * as dlcTheBackroomsKanePixels from '../../DLC/TheBackroomsKanePixels/data/mosaicCharacterMissions.js';
+import * as dlcTheBall from '../../DLC/TheBall/data/mosaicCharacterMissions.js';
+import * as dlcTheBatmanWhoLaughs from '../../DLC/TheBatmanWhoLaughs/data/mosaicCharacterMissions.js';
+import * as dlcTheBigBangTheory from '../../DLC/TheBigBangTheory/data/mosaicCharacterMissions.js';
+import * as dlcTheBindingOfIsaacRebirth from '../../DLC/TheBindingOfIsaacRebirth/data/mosaicCharacterMissions.js';
+import * as dlcTheBraveLittleToaster from '../../DLC/TheBraveLittleToaster/data/mosaicCharacterMissions.js';
+import * as dlcTheDarkness from '../../DLC/TheDarkness/data/mosaicCharacterMissions.js';
+import * as dlcTheForest from '../../DLC/TheForest/data/mosaicCharacterMissions.js';
+import * as dlcTheGrudge from '../../DLC/TheGrudge/data/mosaicCharacterMissions.js';
+import * as dlcTheHorriblySlowMurderer from '../../DLC/TheHorriblySlowMurderer/data/mosaicCharacterMissions.js';
+import * as dlcThePredator from '../../DLC/ThePredator/data/mosaicCharacterMissions.js';
+import * as dlcTheSmurfs from '../../DLC/TheSmurfs/data/mosaicCharacterMissions.js';
+import * as dlcTheSurge from '../../DLC/TheSurge/data/mosaicCharacterMissions.js';
+import * as dlcTheTexasChainSawMassacre from '../../DLC/TheTexasChainSawMassacre/data/mosaicCharacterMissions.js';
+import * as dlcTheTrumanShow from '../../DLC/TheTrumanShow/data/mosaicCharacterMissions.js';
+import * as dlcTheWalkingDeadTelltale from '../../DLC/TheWalkingDeadTelltale/data/mosaicCharacterMissions.js';
+import * as dlcTheWeeknd from '../../DLC/TheWeeknd/data/mosaicCharacterMissions.js';
+import * as dlcTheWildThornberrys from '../../DLC/TheWildThornberrys/data/mosaicCharacterMissions.js';
+import * as dlcThem from '../../DLC/Them/data/mosaicCharacterMissions.js';
+import * as dlcTokyoGhoul from '../../DLC/TokyoGhoul/data/mosaicCharacterMissions.js';
+import * as dlcTomClancysSplinterCell from '../../DLC/TomClancysSplinterCell/data/mosaicCharacterMissions.js';
+import * as dlcTommyHeavenly6 from '../../DLC/TommyHeavenly6/data/mosaicCharacterMissions.js';
+import * as dlcTorbahead from '../../DLC/Torbahead/data/mosaicCharacterMissions.js';
+import * as dlcToySoldiers from '../../DLC/ToySoldiers/data/mosaicCharacterMissions.js';
+import * as dlcTrololo from '../../DLC/Trololo/data/mosaicCharacterMissions.js';
+import * as dlcTurok from '../../DLC/Turok/data/mosaicCharacterMissions.js';
+import * as dlcTwistedMetal from '../../DLC/TwistedMetal/data/mosaicCharacterMissions.js';
+import * as dlcUltraVomit from '../../DLC/UltraVomit/data/mosaicCharacterMissions.js';
+import * as dlcUnreal from '../../DLC/Unreal/data/mosaicCharacterMissions.js';
+import * as dlcUnrealTournament from '../../DLC/UnrealTournament/data/mosaicCharacterMissions.js';
+import * as dlcUnrealTournament2004 from '../../DLC/UnrealTournament2004/data/mosaicCharacterMissions.js';
+import * as dlcVelociPastor from '../../DLC/VelociPastor/data/mosaicCharacterMissions.js';
+import * as dlcVocaloid from '../../DLC/Vocaloid/data/mosaicCharacterMissions.js';
+import * as dlcWakfu from '../../DLC/Wakfu/data/mosaicCharacterMissions.js';
+import * as dlcWallaceGromit from '../../DLC/WallaceGromit/data/mosaicCharacterMissions.js';
+import * as dlcWarhammer40000SpaceMarine from '../../DLC/Warhammer40000SpaceMarine/data/mosaicCharacterMissions.js';
+import * as dlcWithinTemptation from '../../DLC/WithinTemptation/data/mosaicCharacterMissions.js';
+import * as dlcWolfenstein from '../../DLC/Wolfenstein/data/mosaicCharacterMissions.js';
+import * as dlcWoodruff from '../../DLC/Woodruff/data/mosaicCharacterMissions.js';
+import * as dlcWorms from '../../DLC/Worms/data/mosaicCharacterMissions.js';
+import * as dlcYuGiOh from '../../DLC/YuGiOh/data/mosaicCharacterMissions.js';
+import * as dlcZakEtCrysta from '../../DLC/ZakEtCrysta/data/mosaicCharacterMissions.js';
 import * as dlcPingu from '../../DLC/Pingu/data/mosaicCharacterMissions.js';
 
 const text = (fr, en) => ({ fr, en });
@@ -692,6 +967,281 @@ const guestInquiries = [
   dlcZeroEscapeTheNonaryGames.createCityInquiry(inquiryTools),
   dlcZombiesAteMyNeighbors.createCityInquiry(inquiryTools),
   dlcBuckethead.createCityInquiry(inquiryTools),
+  dlcANightmareOnElmStreet.createCityInquiry(inquiryTools),
+  dlcAbsolverDownfall.createCityInquiry(inquiryTools),
+  dlcAdo.createCityInquiry(inquiryTools),
+  dlcAdoprixtoxis.createCityInquiry(inquiryTools),
+  dlcAgony.createCityInquiry(inquiryTools),
+  dlcAmericanDad.createCityInquiry(inquiryTools),
+  dlcAngelsFallFirst.createCityInquiry(inquiryTools),
+  dlcASMRZ.createCityInquiry(inquiryTools),
+  dlcAtarashiiGakko.createCityInquiry(inquiryTools),
+  dlcAtomicHeart.createCityInquiry(inquiryTools),
+  dlcAuralVampire.createCityInquiry(inquiryTools),
+  dlcBabyCart.createCityInquiry(inquiryTools),
+  dlcBabymetal.createCityInquiry(inquiryTools),
+  dlcBackToTheFuture.createCityInquiry(inquiryTools),
+  dlcBandMaid.createCityInquiry(inquiryTools),
+  dlcBeatBangerSafeRhythmStudio.createCityInquiry(inquiryTools),
+  dlcBellaPoarch.createCityInquiry(inquiryTools),
+  dlcBendyAndTheInkMachine.createCityInquiry(inquiryTools),
+  dlcBeyondGoodEvil.createCityInquiry(inquiryTools),
+  dlcBibleBlack.createCityInquiry(inquiryTools),
+  dlcBigMouth.createCityInquiry(inquiryTools),
+  dlcBigfloOli.createCityInquiry(inquiryTools),
+  dlcBillieEilish.createCityInquiry(inquiryTools),
+  dlcBITTRIP.createCityInquiry(inquiryTools),
+  dlcBlackEyedPeas.createCityInquiry(inquiryTools),
+  dlcBlackpink.createCityInquiry(inquiryTools),
+  dlcBlazBlue.createCityInquiry(inquiryTools),
+  dlcBorderlands2.createCityInquiry(inquiryTools),
+  dlcBorutoNarutoNextGenerations.createCityInquiry(inquiryTools),
+  dlcBorutoTwoBlueVortex.createCityInquiry(inquiryTools),
+  dlcBringMeTheHorizon.createCityInquiry(inquiryTools),
+  dlcBRINK.createCityInquiry(inquiryTools),
+  dlcBrutalLegend.createCityInquiry(inquiryTools),
+  dlcBuckshotRoulette.createCityInquiry(inquiryTools),
+  dlcCellsAtWork.createCityInquiry(inquiryTools),
+  dlcChainsawMan.createCityInquiry(inquiryTools),
+  dlcChooChooCharles.createCityInquiry(inquiryTools),
+  dlcChucky.createCityInquiry(inquiryTools),
+  dlcCoolSpot.createCityInquiry(inquiryTools),
+  dlcCounterStrike.createCityInquiry(inquiryTools),
+  dlcCrocLegendOfTheGobbos.createCityInquiry(inquiryTools),
+  dlcCryptOfTheNecroDancer.createCityInquiry(inquiryTools),
+  dlcCrysis.createCityInquiry(inquiryTools),
+  dlcCuphead.createCityInquiry(inquiryTools),
+  dlcCyberpunkEdgerunners.createCityInquiry(inquiryTools),
+  dlcDaftPunk.createCityInquiry(inquiryTools),
+  dlcDaikatana.createCityInquiry(inquiryTools),
+  dlcDantesInferno.createCityInquiry(inquiryTools),
+  dlcDarkSouls.createCityInquiry(inquiryTools),
+  dlcDayOfTheDead.createCityInquiry(inquiryTools),
+  dlcDeadByDaylight.createCityInquiry(inquiryTools),
+  dlcDeadRising.createCityInquiry(inquiryTools),
+  dlcDeadSpace.createCityInquiry(inquiryTools),
+  dlcDeadmau5.createCityInquiry(inquiryTools),
+  dlcDemonSlayer.createCityInquiry(inquiryTools),
+  dlcDespicer.createCityInquiry(inquiryTools),
+  dlcDeusEx.createCityInquiry(inquiryTools),
+  dlcDevilMayCry.createCityInquiry(inquiryTools),
+  dlcDevilman.createCityInquiry(inquiryTools),
+  dlcDieAntwoord.createCityInquiry(inquiryTools),
+  dlcDigitalCircus.createCityInquiry(inquiryTools),
+  dlcDisciplineTheRecordOfACrusade.createCityInquiry(inquiryTools),
+  dlcDisenchantment.createCityInquiry(inquiryTools),
+  dlcDukeNukem.createCityInquiry(inquiryTools),
+  dlcEYEDivineCybermancy.createCityInquiry(inquiryTools),
+  dlcEarthwormJim.createCityInquiry(inquiryTools),
+  dlcEminem.createCityInquiry(inquiryTools),
+  dlcEvilDead2013.createCityInquiry(inquiryTools),
+  dlcEvolve.createCityInquiry(inquiryTools),
+  dlcExtremeGhostbusters.createCityInquiry(inquiryTools),
+  dlcFEAR.createCityInquiry(inquiryTools),
+  dlcFamilyGuy.createCityInquiry(inquiryTools),
+  dlcFindingFrankie.createCityInquiry(inquiryTools),
+  dlcFridayThe13th.createCityInquiry(inquiryTools),
+  dlcFrom.createCityInquiry(inquiryTools),
+  dlcGearsOfWar.createCityInquiry(inquiryTools),
+  dlcGex.createCityInquiry(inquiryTools),
+  dlcGhost.createCityInquiry(inquiryTools),
+  dlcGodzilla.createCityInquiry(inquiryTools),
+  dlcGoemonsGreatAdventure.createCityInquiry(inquiryTools),
+  dlcGorillaz.createCityInquiry(inquiryTools),
+  dlcGTFO.createCityInquiry(inquiryTools),
+  dlcGuiltyGear.createCityInquiry(inquiryTools),
+  dlcGuitarHero.createCityInquiry(inquiryTools),
+  dlcGunsNRoses.createCityInquiry(inquiryTools),
+  dlcGushingOverMagicalGirlsSafeAdultReinterpretation.createCityInquiry(inquiryTools),
+  dlcHalloween.createCityInquiry(inquiryTools),
+  dlcHappyWheels.createCityInquiry(inquiryTools),
+  dlcHAWKEN.createCityInquiry(inquiryTools),
+  dlcHaydeeSafeAdaptation.createCityInquiry(inquiryTools),
+  dlcHeartOfDarkness.createCityInquiry(inquiryTools),
+  dlcHellbladeSenuasSacrifice.createCityInquiry(inquiryTools),
+  dlcHelloNeighbor.createCityInquiry(inquiryTools),
+  dlcHellraiser.createCityInquiry(inquiryTools),
+  dlcHelluvaBoss.createCityInquiry(inquiryTools),
+  dlcHexen.createCityInquiry(inquiryTools),
+  dlcHITMANWorldOfAssassination.createCityInquiry(inquiryTools),
+  dlcHorizonZeroDawn.createCityInquiry(inquiryTools),
+  dlcHoshi.createCityInquiry(inquiryTools),
+  dlcHotlineMiami.createCityInquiry(inquiryTools),
+  dlcHouseOfTheDead.createCityInquiry(inquiryTools),
+  dlcHouseOfTheDead2.createCityInquiry(inquiryTools),
+  dlcHouseOfTheDead3.createCityInquiry(inquiryTools),
+  dlcIndila.createCityInquiry(inquiryTools),
+  dlcInsidious.createCityInquiry(inquiryTools),
+  dlcInterstellarMarines.createCityInquiry(inquiryTools),
+  dlcItalianBrainrot.createCityInquiry(inquiryTools),
+  dlcJerseyDevil.createCityInquiry(inquiryTools),
+  dlcJoJosBizarreAdventure.createCityInquiry(inquiryTools),
+  dlcKaruneCal.createCityInquiry(inquiryTools),
+  dlcKillerInstinct.createCityInquiry(inquiryTools),
+  dlcKillingFloor2.createCityInquiry(inquiryTools),
+  dlcKorn.createCityInquiry(inquiryTools),
+  dlcKyaryPamyuPamyu.createCityInquiry(inquiryTools),
+  dlcLaPetiteHistoireDeFrance.createCityInquiry(inquiryTools),
+  dlcLadyGaga.createCityInquiry(inquiryTools),
+  dlcLadybaby.createCityInquiry(inquiryTools),
+  dlcLandOfTheDead.createCityInquiry(inquiryTools),
+  dlcLeCinquiemeElement.createCityInquiry(inquiryTools),
+  dlcLeDonjonDeNaheulbeuk.createCityInquiry(inquiryTools),
+  dlcLeft4Dead.createCityInquiry(inquiryTools),
+  dlcLesAventuresDeSaturnin.createCityInquiry(inquiryTools),
+  dlcLesInconnus.createCityInquiry(inquiryTools),
+  dlcLesKassos.createCityInquiry(inquiryTools),
+  dlcLesZinzinsDeLespace.createCityInquiry(inquiryTools),
+  dlcLikeADragon.createCityInquiry(inquiryTools),
+  dlcLilNasX.createCityInquiry(inquiryTools),
+  dlcLinkinPark.createCityInquiry(inquiryTools),
+  dlcLittleBig.createCityInquiry(inquiryTools),
+  dlcLostPlanet2.createCityInquiry(inquiryTools),
+  dlcMadMax.createCityInquiry(inquiryTools),
+  dlcMagiCJacK.createCityInquiry(inquiryTools),
+  dlcMalcolmInTheMiddle.createCityInquiry(inquiryTools),
+  dlcManWithAMission.createCityInquiry(inquiryTools),
+  dlcMarathon.createCityInquiry(inquiryTools),
+  dlcMarbleHornets.createCityInquiry(inquiryTools),
+  dlcMarilynManson.createCityInquiry(inquiryTools),
+  dlcMarsAttacks.createCityInquiry(inquiryTools),
+  dlcMarvelZombiesMCUAnimation.createCityInquiry(inquiryTools),
+  dlcMashle.createCityInquiry(inquiryTools),
+  dlcMaxPayne2.createCityInquiry(inquiryTools),
+  dlcMDK.createCityInquiry(inquiryTools),
+  dlcMediEvil.createCityInquiry(inquiryTools),
+  dlcMeetTheFeebles.createCityInquiry(inquiryTools),
+  dlcMetalSlug.createCityInquiry(inquiryTools),
+  dlcMetalHellsinger.createCityInquiry(inquiryTools),
+  dlcMichaelJackson.createCityInquiry(inquiryTools),
+  dlcMirrorsEdge.createCityInquiry(inquiryTools),
+  dlcMoonwalker.createCityInquiry(inquiryTools),
+  dlcNaturalSelection2.createCityInquiry(inquiryTools),
+  dlcNecronomicon.createCityInquiry(inquiryTools),
+  dlcNegima.createCityInquiry(inquiryTools),
+  dlcNemesisAwakenRealms.createCityInquiry(inquiryTools),
+  dlcNeonGenesisEvangelion.createCityInquiry(inquiryTools),
+  dlcNieR.createCityInquiry(inquiryTools),
+  dlcNightOfTheLivingDead.createCityInquiry(inquiryTools),
+  dlcNightwish.createCityInquiry(inquiryTools),
+  dlcNoMansSky.createCityInquiry(inquiryTools),
+  dlcOggyEtLesCafards.createCityInquiry(inquiryTools),
+  dlcOliverTree.createCityInquiry(inquiryTools),
+  dlcOnePunchMan.createCityInquiry(inquiryTools),
+  dlcOvergrowth.createCityInquiry(inquiryTools),
+  dlcOverlordAnime.createCityInquiry(inquiryTools),
+  dlcParasyte.createCityInquiry(inquiryTools),
+  dlcPayday.createCityInquiry(inquiryTools),
+  dlcPeepoodoSafeEducationalAdaptation.createCityInquiry(inquiryTools),
+  dlcPhantasmagoria.createCityInquiry(inquiryTools),
+  dlcPlaneteHurlante.createCityInquiry(inquiryTools),
+  dlcPlantsVsZombies.createCityInquiry(inquiryTools),
+  dlcPoppyPlaytime.createCityInquiry(inquiryTools),
+  dlcPostal.createCityInquiry(inquiryTools),
+  dlcPredatorBadlands.createCityInquiry(inquiryTools),
+  dlcPredatorKillerOfKillers.createCityInquiry(inquiryTools),
+  dlcPredators.createCityInquiry(inquiryTools),
+  dlcPrey2006.createCityInquiry(inquiryTools),
+  dlcPrometheus.createCityInquiry(inquiryTools),
+  dlcPSY.createCityInquiry(inquiryTools),
+  dlcPUBG.createCityInquiry(inquiryTools),
+  dlcPuppetMaster.createCityInquiry(inquiryTools),
+  dlcPuttPutt.createCityInquiry(inquiryTools),
+  dlcQuake.createCityInquiry(inquiryTools),
+  dlcQueenBee.createCityInquiry(inquiryTools),
+  dlcREPO.createCityInquiry(inquiryTools),
+  dlcRambo.createCityInquiry(inquiryTools),
+  dlcRammstein.createCityInquiry(inquiryTools),
+  dlcRedFaction.createCityInquiry(inquiryTools),
+  dlcRedneckRampage.createCityInquiry(inquiryTools),
+  dlcRefletsDAcide.createCityInquiry(inquiryTools),
+  dlcRememberMe.createCityInquiry(inquiryTools),
+  dlcRickMorty.createCityInquiry(inquiryTools),
+  dlcRickAstley.createCityInquiry(inquiryTools),
+  dlcRistar.createCityInquiry(inquiryTools),
+  dlcRivalSchools.createCityInquiry(inquiryTools),
+  dlcRobZombie.createCityInquiry(inquiryTools),
+  dlcRockOfAges.createCityInquiry(inquiryTools),
+  dlcRosarioVampire.createCityInquiry(inquiryTools),
+  dlcRRRrrrr.createCityInquiry(inquiryTools),
+  dlcRugrats.createCityInquiry(inquiryTools),
+  dlcRurouniKenshin.createCityInquiry(inquiryTools),
+  dlcSanctum.createCityInquiry(inquiryTools),
+  dlcSartoriusStedimBiotech.createCityInquiry(inquiryTools),
+  dlcSausageParty.createCityInquiry(inquiryTools),
+  dlcSaw.createCityInquiry(inquiryTools),
+  dlcScaryMovie.createCityInquiry(inquiryTools),
+  dlcSeriousSam.createCityInquiry(inquiryTools),
+  dlcShadowMan.createCityInquiry(inquiryTools),
+  dlcShakaPonk.createCityInquiry(inquiryTools),
+  dlcShakira.createCityInquiry(inquiryTools),
+  dlcSkibidi.createCityInquiry(inquiryTools),
+  dlcSkrillex.createCityInquiry(inquiryTools),
+  dlcSkullgirls.createCityInquiry(inquiryTools),
+  dlcSlenderMan.createCityInquiry(inquiryTools),
+  dlcSolarOpposites.createCityInquiry(inquiryTools),
+  dlcSoldierOfFortune.createCityInquiry(inquiryTools),
+  dlcSoloLeveling.createCityInquiry(inquiryTools),
+  dlcSpermageddon.createCityInquiry(inquiryTools),
+  dlcSplatterhouse.createCityInquiry(inquiryTools),
+  dlcSplice.createCityInquiry(inquiryTools),
+  dlcSpoofMovie.createCityInquiry(inquiryTools),
+  dlcSpyFox.createCityInquiry(inquiryTools),
+  dlcSquirrelWithAGun.createCityInquiry(inquiryTools),
+  dlcStanHelsing.createCityInquiry(inquiryTools),
+  dlcStellarDreamSafeColonyMission.createCityInquiry(inquiryTools),
+  dlcStrangerThings.createCityInquiry(inquiryTools),
+  dlcSubUrban.createCityInquiry(inquiryTools),
+  dlcSubverseSafeGalacticRebellion.createCityInquiry(inquiryTools),
+  dlcSuperMeatBoy.createCityInquiry(inquiryTools),
+  dlcSUPERHOT.createCityInquiry(inquiryTools),
+  dlcSwordArtOnline.createCityInquiry(inquiryTools),
+  dlcSystemOfADown.createCityInquiry(inquiryTools),
+  dlcTeenTitans.createCityInquiry(inquiryTools),
+  dlcTenaciousD.createCityInquiry(inquiryTools),
+  dlcTheAmazingPatateShow.createCityInquiry(inquiryTools),
+  dlcTheBackroomsKanePixels.createCityInquiry(inquiryTools),
+  dlcTheBall.createCityInquiry(inquiryTools),
+  dlcTheBatmanWhoLaughs.createCityInquiry(inquiryTools),
+  dlcTheBigBangTheory.createCityInquiry(inquiryTools),
+  dlcTheBindingOfIsaacRebirth.createCityInquiry(inquiryTools),
+  dlcTheBraveLittleToaster.createCityInquiry(inquiryTools),
+  dlcTheDarkness.createCityInquiry(inquiryTools),
+  dlcTheForest.createCityInquiry(inquiryTools),
+  dlcTheGrudge.createCityInquiry(inquiryTools),
+  dlcTheHorriblySlowMurderer.createCityInquiry(inquiryTools),
+  dlcThePredator.createCityInquiry(inquiryTools),
+  dlcTheSmurfs.createCityInquiry(inquiryTools),
+  dlcTheSurge.createCityInquiry(inquiryTools),
+  dlcTheTexasChainSawMassacre.createCityInquiry(inquiryTools),
+  dlcTheTrumanShow.createCityInquiry(inquiryTools),
+  dlcTheWalkingDeadTelltale.createCityInquiry(inquiryTools),
+  dlcTheWeeknd.createCityInquiry(inquiryTools),
+  dlcTheWildThornberrys.createCityInquiry(inquiryTools),
+  dlcThem.createCityInquiry(inquiryTools),
+  dlcTokyoGhoul.createCityInquiry(inquiryTools),
+  dlcTomClancysSplinterCell.createCityInquiry(inquiryTools),
+  dlcTommyHeavenly6.createCityInquiry(inquiryTools),
+  dlcTorbahead.createCityInquiry(inquiryTools),
+  dlcToySoldiers.createCityInquiry(inquiryTools),
+  dlcTrololo.createCityInquiry(inquiryTools),
+  dlcTurok.createCityInquiry(inquiryTools),
+  dlcTwistedMetal.createCityInquiry(inquiryTools),
+  dlcUltraVomit.createCityInquiry(inquiryTools),
+  dlcUnreal.createCityInquiry(inquiryTools),
+  dlcUnrealTournament.createCityInquiry(inquiryTools),
+  dlcUnrealTournament2004.createCityInquiry(inquiryTools),
+  dlcVelociPastor.createCityInquiry(inquiryTools),
+  dlcVocaloid.createCityInquiry(inquiryTools),
+  dlcWakfu.createCityInquiry(inquiryTools),
+  dlcWallaceGromit.createCityInquiry(inquiryTools),
+  dlcWarhammer40000SpaceMarine.createCityInquiry(inquiryTools),
+  dlcWithinTemptation.createCityInquiry(inquiryTools),
+  dlcWolfenstein.createCityInquiry(inquiryTools),
+  dlcWoodruff.createCityInquiry(inquiryTools),
+  dlcWorms.createCityInquiry(inquiryTools),
+  dlcYuGiOh.createCityInquiry(inquiryTools),
+  dlcZakEtCrysta.createCityInquiry(inquiryTools),
   dlcPingu.createCityInquiry(inquiryTools)
 ];
 export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),
@@ -716,13 +1266,28 @@ export function normalizeMosaicCharacterMissions(saved) {
   return { ...source, version: 1, activeId: identifier(source.activeId), records };
 }
 
-export function getMosaicCharacterMissionCatalog({ district, residents = [], exhibits = [], anchor, unlockedHeroIds = [] } = {}) {
-  if (!district?.id || !district.universe || anchor?.action !== 'anchor' || anchor.universe !== district.universe) return [];
-  const owned = new Set(unlockedHeroIds), people = new Set(residents.map(hero => hero.id)), items = new Set(exhibits.map(item => item.id));
-  return MOSAIC_CHARACTER_MISSIONS.filter(mission => mission.universe === district.universe && owned.has(mission.heroId)
-    && mission.steps.every(step => step.type !== 'npc' || people.has(step.targetId))
-    && mission.steps.every(step => step.type !== 'exhibit' || items.has(step.targetId)))
-    .map(mission => ({ ...mission, districtId: district.id, anchorId: anchor.id }));
+// The catalogue is immutable. Ownership and the available residents are a
+// snapshot for one journal read, rebuilt when the player opens it again.
+const byWorld = new Map();
+for (const mission of MOSAIC_CHARACTER_MISSIONS) {
+  if (!byWorld.has(mission.universe)) byWorld.set(mission.universe, []);
+  byWorld.get(mission.universe).push(mission);
+}
+
+export function createMissionReader({ residents = [], unlockedHeroIds = [] } = {}) {
+  const owned = new Set(unlockedHeroIds), people = new Set(residents.map(hero => hero.id));
+  return ({ district, exhibits = [], anchor }) => {
+    if (!district?.id || !district.universe || anchor?.action !== 'anchor' || anchor.universe !== district.universe) return [];
+    const items = new Set(exhibits.map(item => item.id));
+    return (byWorld.get(district.universe) || []).filter(mission => owned.has(mission.heroId)
+      && mission.steps.every(step => step.type !== 'npc' || people.has(step.targetId))
+      && mission.steps.every(step => step.type !== 'exhibit' || items.has(step.targetId)))
+      .map(mission => ({ ...mission, districtId: district.id, anchorId: anchor.id }));
+  };
+}
+
+export function getMosaicCharacterMissionCatalog(options = {}) {
+  return createMissionReader(options)(options);
 }
 
 function validSaved(mission, saved) {

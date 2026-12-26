@@ -40,6 +40,32 @@ Sur le plan du quartier, déplie **Événements de rue**. Choisis une tournée. 
 
 L’option **Maintenir le signal vert jusqu’à mon action** laisse la fenêtre de capture ouverte. Le sceau obtenu est le même avec ou sans cette aide. Une tournée réussie allume un losange sur le plan. La boussole, dans **Sceaux de rue à obtenir**, suit les trois sceaux de chaque quartier accessible. Il existe 1 575 sceaux dans la Cité complète. Chaque tournée doit se terminer en une sortie. Les sceaux acquis, le record d’intérieur et les étapes de l’épreuve principale se conservent séparément.
 
+### Horaires, météo et tournées d’observation
+
+L’heure de la Cité accompagne le voyageur d’un portail à l’autre dans les **525 quartiers**. Elle s’affiche au-dessus du mini-plan quand la place le permet et que le chronomètre du relais est libre. Ouvre le plan avec **M**, puis **Prévisions et horaires** pour connaître les conditions locales, la prochaine prévision et les déplacements des habitants.
+
+Une session commence à **07 h 15**. Six minutes en ville correspondent à une journée entière. Les pauses, les menus, les salles et les onglets masqués suspendent l’horloge. Hors parcours, **Attendre** permet de rejoindre la prochaine phase. Le saut modifie l’heure locale sans avancer un chrono ni déplacer instantanément les habitants. Une nouvelle session repart à 07 h 15.
+
+| Phase | Plage horaire | Vie du quartier |
+|---|---|---|
+| Aube | 05 h à 08 h | Départ vers les places des relais |
+| Jour | 08 h à 17 h | Déplacement vers une promenade locale |
+| Crépuscule | 17 h à 20 h | Relève vers une autre halte |
+| Nuit | 20 h à 05 h | Retour au point de départ de chacun |
+
+Les départs sont décalés de zéro à soixante minutes selon l’habitant. Le tableau donne sa destination prévue et la suivante. **Rejoindre** demande à l’habitant de patienter et lance la marche. Les voisins respectent les murs, les grilles, le joueur et les autres passants.
+
+Les **24 biomes** et les particularités des lieux déterminent **27 cycles locaux** et **26 conditions**. Les prévisions évoluent toutes les deux heures de la Cité. Le village de Pingu peut passer de la neige à une aurore polaire, l’avant-poste UNSC traverse une ombre planétaire et les courants de Rapture transportent du plancton lumineux. La réduction des mouvements conserve les teintes et limite les effets animés.
+
+#### Partir en tournée
+
+Dans **Prévisions et horaires**, choisis la tournée du moment. Ses trois étapes sont fixées au départ. Tu peux finir si la météo ou la phase change.
+
+- **Mesure** — reste immobile dans l’anneau jusqu’à la fin du relevé. Sortir ou bouger annule la charge en cours.
+- **Signal** — attends le vert, puis utilise **E** ou **Interagir**. Le vert t’attend. De nuit, deux impulsions successives sont nécessaires.
+
+Les trois étapes donnent le sceau de rue affiché avant le départ. La nuit attribue **Éclipse**. En journée, les averses, la poudrerie, les interférences, les cendres, la brume, l’ombre planétaire et le vent de sable attribuent **Ancrage**. Les autres conditions donnent **Éclat**. Ces sceaux sont partagés avec les tournées de rue et restent acquis après la sortie. Un parcours interrompu doit être repris au départ.
+
 ### Franchir une porte
 
 Dans la boussole, choisis **Parcourir les quartiers**, puis **Intérieurs jouables** ou **Salles à terminer**. Tape le nom d’une salle, d’un univers ou d’une mécanique. Les filtres respectent les quartiers débloqués sur ta partie. Sur place, ouvre le plan avec **M**, choisis **Commencer** et rejoins le premier repère. Utilise **E** ou **Interagir** pour valider cette première étape.
@@ -81,6 +107,30 @@ Termine le parcours spécial de **GTFO**, **Gunnm** ou **Hexen**, ou les trois p
 
 [Ouvrir les 525 salles d’entraînement](interieurs.html) pour essayer les commandes hors ligne. Sur chaque fiche de l’atlas, **Jouer dans la salle** ouvre aussi directement le bon intérieur. Cette page utilise les mêmes plans, contrôles et règles que la Cité. Les records d’entraînement disparaissent quand tu recharges la page. Ils ne modifient pas la sauvegarde du jeu.
 
+### Comptoirs, duels et équipements
+
+Termine le parcours du quartier et sa salle, puis ouvre **M → Comptoir et boutique**. L’éclaireur rejoint la deuxième balise. Entre avec **E** ou **Interagir**. Pour un parcours ancien déjà terminé, **Retourner à la salle** permet d’obtenir le premier record manquant. Les neuf salles bonus ont les mêmes conditions d’accès. La boussole distingue les **Comptoirs ouverts** et les **Gardiens à terminer**. Sa recherche accepte le nom du gardien.
+
+Les 525 comptoirs déclinent 11 profils de responsables et 37 guildes. Le motif du mur sud revient sur les deux bannières de l’arène. La guilde donne son nom au gardien et détermine la matière des articles. Les couleurs, le souvenir raconté et la salle dépendent du quartier. [Essaie le Nœud du fil de cuivre](interieurs.html?world=Nexus%20de%20Convergence&counter=1) pour découvrir le comptoir sans modifier ta partie.
+
+1. **Raconte-moi ce lieu** donne le contexte du quartier et conserve la protection de départ, soit 4 PV au lieu de 3. **Comment le vaincre ?** remplace cette protection par une frappe déjà chargée, qui inflige un dégât de plus. Tu peux modifier ton choix avant chaque duel.
+2. Chaque déplacement valide ou action **E** prend un tour. Suis la flèche turquoise du bouclier. Un losange indique une position de tir à 1 dégât. Les doubles losanges au contact en valent 2. Presse **E** ou touche ton éclaireur pour frapper. Chaque impact fait pivoter le bouclier.
+3. Les hachures rouges annoncent les cases qui seront frappées à la fin de ton action. Éloigne-toi ou, sur une case sans losange, presse **E** pour parer. Une parade qui intercepte un tir charge la prochaine frappe. Tu peux rester en garde pour laisser passer une vague.
+4. Le gardien a 6 PV en duel et 9 en expert. À mi-vie, surveille les tirs supplémentaires alignés sur ta position de départ du tour. En expert, la rotation s’inverse, les tirs alignés commencent dès la première phase et la couronne intérieure devient également dangereuse à mi-vie.
+5. Les flèches, ZQSD et WASD déplacent l’éclaireur. Au toucher, vise une case voisine ou utilise les flèches sous le plateau. Retour arrière annule le dernier tour, R relance le combat et P le suspend. Après le combat, **Valider la victoire** enregistre ton meilleur résultat et ouvre la boutique. Quitter avant de valider abandonne la tentative.
+
+| Gain local | Pièces | Achat pour l’éclaireur | Prix |
+|---|---:|---|---:|
+| Première sortie de la salle | 1 | Foulard | 1 |
+| Trois sceaux de rue, un par sceau | 3 | Veste | 3 |
+| Première victoire en duel | 3 | Ornement orbital | 6 |
+| Première victoire en expert | 3 | | |
+| Total par quartier | 10 | Collection complète | 10 |
+
+Les sceaux gagnés avant l’ouverture comptent. Les nouvelles victoires améliorent le record. La monnaie reste locale et chaque gain est unique. Touche le nom d’un article pour l’essayer, puis son prix pour l’acheter et le porter. Les trois emplacements se combinent entre quartiers. Les couleurs suivent l’éclaireur dans toutes les salles et arènes. Les tenues des héros sont gérées séparément dans le vestiaire.
+
+Dans la [version hors ligne](interieurs.html), les trois sceaux et la salle sont prêtés. Les achats et les étoiles disparaissent au rechargement. En jeu, la sauvegarde conserve les victoires, les achats et les trois articles équipés.
+
 ### Direction artistique des intérieurs
 
 Chaque étage occupe une grille de 13 × 9 cases de 64 pixels. Conserve une projection orthogonale et un cadre de 832 × 576 pixels. Dessine le sol et les obstacles en pixels de 2 × 2, puis le bandeau du mur nord, les parois latérales et le cartouche du mur sud. Utilise le centre de chaque case libre pour ancrer les objets. Sépare les acteurs, les cibles, les fermetures, les ombres et la prévision du prochain danger du fond statique.
@@ -93,6 +143,12 @@ Les plans combinent des salles écrites à la main et des variations de tracé p
 - **Archives de Konoha.** Parquet chaud en lames horizontales, treillis ajourés, tuiles vertes, casiers à rouleaux et deux écrans de bois décalés. Garde une ouverture au milieu des deux rangées nord et sud. Réserve les hachures corail au balayage.
 - **Batterie orbitale.** Plaques d’acier, sas de fret, passages latéraux à grille et hublot panoramique sur la courbe bleue d’une planète. Trois écus ambrés affichent les échéances. Le milieu de la salle donne sur les deux ailes.
 - **Scellés du commissariat.** Horloge centrale, vitraux bleu froid, dallage à cabochons, boiseries et meubles à dossiers. Accents de secours rouges sur les côtés. Préserve les contours de la pièce et le trajet de retour quand les lumières s’éteignent.
+
+Le bandeau nord des trois salles précédentes donne respectivement sur les toits en terrasses, les crêtes sous la voie orbitale et les fenêtres du commissariat sous la pluie. Trois mondes originaux ont aussi leur propre vue à cet emplacement. Dessine ces arrière-plans en 832 × 64 px sur une grille de travail de 416 × 32. Sépare les plans lointains des montants de fenêtre. Garde le sol et les cases de jeu sur leurs calques actuels.
+
+- [Atelier des oiseaux pliés](interieurs.html?world=Neon%20Requiem). Suspends neuf oiseaux en papier à deux hauteurs devant les immeubles indigo. Alterne plis cyan et magenta, ombres violettes et becs clairs.
+- [Nœud du fil de cuivre](interieurs.html?world=Nexus%20de%20Convergence). Fais entrer cinq fils de chaque côté sur des plaques sombres. Rassemble-les sous une bobine centrale turquoise et quatre anneaux de dérivation.
+- [Greffe des équipages](interieurs.html?world=The%20Crownless%20Sea). Place cinq voiliers à contre-jour sur une eau émeraude. Détache les cordages des deux bittes d’amarrage au premier plan sur le reflet du couchant.
 
 ### Six ateliers à manipuler
 
@@ -113,9 +169,303 @@ Les 24 contrats de la série précédente comportent deux itinéraires chacun, s
 
 Ouvre **Terminal · Journal**, puis **Carnet** pour retrouver la demande. Après la décision, suis les trois repères dans l’ordre. Le message de trajet s’actualise à chaque passage. À ton retour, le carnet te demande de reconnaître un repère de la branche choisie. Une erreur permet de réessayer.
 
-#### Quatre-vingt-neuf quartiers accueillent leur premier contrat de personnage
+#### Un premier contrat de personnage dans chaque quartier
 
-Les habitants proposent 289 missions dans 250 des 525 quartiers, soit **47,62 %** de couverture. Les 89 nouvelles enquêtes ajoutent 34 récupérations avec livraison, 15 réparations, 15 analyses, 13 poses de balise et 12 sécurisations.
+Les **525 quartiers sur 525** ont désormais au moins une mission de personnage, soit **100 %** de couverture dans le catalogue complet. Les 275 nouvelles enquêtes portent le total à **564 missions**. Dans une partie, chaque enquête nécessite le monde installé, le personnage débloqué et sa vitrine disponible dans le quartier.
+
+| Intervention | Nouvelles enquêtes | Exemple |
+|---|---:|---|
+| Récupération avec livraison | 122 | Au [stade de Konoha](cite.html#universe-boruto-naruto-next-generations), apporte la bande du match pour revoir le ralenti ou rejouer sans outil. |
+| Analyse | 42 | À [Hillys](cite.html#universe-beyond-good-evil), Jade retrouve la trace du convoi aux casiers ou dans les registres. |
+| Réparation | 40 | Dans le [rêve d’Elm Street](cite.html#universe-a-nightmare-on-elm-street), règle la minuterie de la chaudière pour réveiller le dortoir. |
+| Balisage | 36 | À [Konoha](cite.html#universe-boruto-two-blue-vortex), stabilise la voie du refuge ou prends la tour pour repère. |
+| Sécurisation | 35 | Dans [From](cite.html#universe-from), sécurise le verrou avant de guider le fourgon ou de calfeutrer la maison. |
+
+92 enquêtes commencent par la vitrine, 92 par une intervention dans le quartier. Les 91 autres te permettent de choisir ta piste dès le premier indice en vitrine. Chaque enquête propose deux chemins distincts de trois repères, soit **550 nouvelles traversées et 1 650 points de passage**. Chaque marqueur de ces enquêtes se trouve à moins de 250 unités du décor correspondant. La progression mémorise les repères déjà franchis, le chemin choisi et l’objet éventuellement transporté. Après la traversée, identifie le repère demandé, écoute la réponse du personnage et consigne le rapport à l’ancre.
+
+Ces histoires sont des créations pour la Cité. Les choix modifient le parcours et la réponse du témoin. Les événements racontés dans le dénouement restent narratifs.
+
+| Quartier | Personnage | Contrat | Intervention | Choix |
+|---|---|---|---|---|
+| [A Nightmare on Elm Street](cite.html#universe-a-nightmare-on-elm-street) | Nancy Thompson | Sommeil réglé | Réparation · Minuterie | Réduire la pression ou secouer les lits |
+| [Absolver: Downfall](cite.html#universe-absolver-downfall) | Windfall Prospect | Masque de cendre | Balisage · Signe du gué | Saluer le feu ou imiter la garde |
+| [Ado](cite.html#universe-ado) | Ado Avatar | Rose anonyme | Livraison · Filtre bleu | Restaurer le calque ou projeter une ombre |
+| [Adoprixtoxis](cite.html#universe-adoprixtoxis) | Capitaine Jean-Claude Gloomy | Équipage en trop | Analyse · Écho radar | Pointer les arrivées ou nettoyer la rampe |
+| [Agony](cite.html#universe-agony) | Nimrod’s Soul | Le fruit vide | Livraison · Flamme creuse | Suivre les racines ou éclairer le vide |
+| [American Dad](cite.html#universe-american-dad) | Stan Smith | Dossier doré | Sécurisation · Bande classée | Visionner la bande ou sceller le coffre |
+| [Angels Fall First](cite.html#universe-angels-fall-first) | ULA Rifleman | Poussée latérale | Livraison · Rotor bâbord | Lester la rampe ou régler l’arrimage |
+| [ASMRZ](cite.html#universe-asmrz) | TANAKA | Service suspendu | Réparation · Balancier | Freiner la chaise ou accorder le piano |
+| [Atarashii Gakko](cite.html#universe-atarashii-gakko) | Atarashii Unit | Récré debout | Balisage · Marque de danse | Ouvrir le gymnase ou cercler le panier |
+| [Atomic Heart](cite.html#universe-atomic-heart) | Major Sergey “P-3” Nechaev | Robot modèle | Livraison · Puce de parade | Reprendre la démo ou changer d’orbite |
+| [Aural Vampire](cite.html#universe-aural-vampire) | EXO-CHIKA | Minuit électrique | Analyse · Morsure lumineuse | Tourner les disques ou tester les enceintes |
+| [Baby Cart](cite.html#universe-baby-cart) | Ogami Itto | Roue du gué | Livraison · Essieu de bois | Tailler un rayon ou porter daigoro |
+| [Babymetal](cite.html#universe-babymetal) | Babymetal Unit | Renard solaire | Livraison · Braise astrale | Illuminer la porte ou battre le rappel |
+| [Back to the Future](cite.html#universe-back-to-the-future) | Marty McFly | Retour avant hier | Réparation · Horloge de rue | Synchroniser la berline ou régler la ville |
+| [Band-Maid](cite.html#universe-band-maid) | Maid Rocker | Thé amplifié | Sécurisation · Plateau vibrant | Isoler la théière ou amplifier les tasses |
+| [Beat Banger — Safe Rhythm Studio](cite.html#universe-beat-banger-safe-rhythm-studio) | Cathy | Contretemps | Réparation · Métronome | Recaler la batterie ou décaler le disque |
+| [Bella Poarch](cite.html#universe-bella-poarch) | Bella Avatar | Poupée libre | Livraison · Bobine rose | Inverser le point ou couper le patron |
+| [Bendy and the Ink Machine](cite.html#universe-bendy-and-the-ink-machine) | Henry Stein | Encre fugitive | Sécurisation · Plaque tachée | Fermer l’arrivée ou réimprimer le cadre |
+| [Beyond Good & Evil](cite.html#universe-beyond-good-evil) | Jade | Cliché sous écluse | Analyse · Plaque immergée | Fouiller les casiers ou comparer les registres |
+| [Bible Black](cite.html#universe-bible-black) | Taki Minase | Sceau en négatif | Livraison · Miroir noir | Recopier les entrées ou imprimer le reflet |
+| [Big Mouth](cite.html#universe-big-mouth) | Maury the Hormone Monster | Réveil collectif | Balisage · Fanion de sieste | Organiser la sieste ou sonner la récré |
+| [Bigflo & Oli](cite.html#universe-bigflo-oli) | Bigflo & Oli | Voix violettes | Livraison · Capsule vocale | Lire les affiches ou suivre le parfum |
+| [Billie Eilish](cite.html#universe-billie-eilish) | Billie Avatar | Ombre jaune | Livraison · Gélatine froide | Passer au corail ou filmer en vert |
+| [BIT.TRIP](cite.html#universe-bit-trip) | CommanderVideo | Rebond fantôme | Réparation · Curseur mobile | Reboucler la piste ou doubler le saut |
+| [Black Eyed Peas](cite.html#universe-black-eyed-peas) | Black Eyed Peas Unit | Cube de retour | Livraison · Axe du panneau | Replier le reflet ou éclairer de face |
+| [Blackpink](cite.html#universe-blackpink) | Blackpink Unit | Marteau de lune | Livraison · Luciole rose | Éclairer la lune ou réunir le cercle |
+| [BlazBlue](cite.html#universe-blazblue) | Ragna the Bloodedge | Lune de rechange | Analyse · Reflet bleu | Compter les lunes ou fermer la chapelle |
+| [Borderlands 2](cite.html#universe-borderlands-2) | Maya | Glace en solde | Sécurisation · Foret gelé | Dégeler le coffre ou charger les batteries |
+| [Boruto: Naruto Next Generations](cite.html#universe-boruto-naruto-next-generations) | Boruto Uzumaki | Victoire contestée | Livraison · Bande de match | Revoir le ralenti ou rejouer sans outil |
+| [Boruto: Two Blue Vortex](cite.html#universe-boruto-two-blue-vortex) | Boruto Uzumaki Two Blue Vortex | Rotation perdue | Balisage · Balise tournante | Stabiliser le refuge ou viser la tour |
+| [Bring Me the Horizon](cite.html#universe-bring-me-the-horizon) | Post-Human Vocalist | Poumon de métal | Réparation · Ventilateur clinique | Caler le moniteur ou délester la bobine |
+| [BRINK](cite.html#universe-brink) | Resistance Medic | Médecine à flot | Livraison · Anneau de levage | Haler la caisse ou relier les logements |
+| [Brütal Legend](cite.html#universe-br-tal-legend) | Eddie Riggs | Forge à volume | Livraison · Molette crantée | Couler une cloche ou monter le mur |
+| [Buckshot Roulette](cite.html#universe-buckshot-roulette) | Challenger | Mise silencieuse | Analyse · Aiguille du club | Ouvrir la mallette ou surveiller le tapis |
+| [Cells at Work!](cite.html#universe-cells-at-work) | Red Blood Cell AE3803 | Globule égaré | Sécurisation · Sangle rouge | Corriger la carte ou reprendre une charge |
+| [Chainsaw Man](cite.html#universe-chainsaw-man) | Denji | Étage huit et demi | Livraison · Voyant d’étage | Compter les marches ou commander une boisson |
+| [Choo-Choo Charles](cite.html#universe-choo-choo-charles) | Archivist | Rail à huit pattes | Réparation · Sifflet fêlé | Changer de voie ou faire diversion |
+| [Chucky](cite.html#universe-chucky) | Andy Barclay | Garantie à vie | Analyse · Étiquette cousue | Contrôler le retour ou compter les boîtes |
+| [Cool Spot](cite.html#universe-cool-spot) | Cool Spot | Bulle à la mer | Balisage · Bouée pétillante | Lancer la barque ou tendre la toile |
+| [Counter-Strike](cite.html#universe-counter-strike) | SAS Operator | Souk fermé | Sécurisation · Barrière mobile | Ouvrir le marché ou gagner la terrasse |
+| [Croc: Legend of the Gobbos](cite.html#universe-croc-legend-of-the-gobbos) | Croc | Gobbo perché | Livraison · Marche de bois | Escalader le cèdre ou tresser un filet |
+| [Crypt of the NecroDancer](cite.html#universe-crypt-of-the-necrodancer) | Cadence | Crypte en sourdine | Livraison · Lame dorée | Réveiller le coffre ou doubler l’orgue |
+| [Crysis](cite.html#universe-crysis) | Nomad | Lagon invisible | Livraison · Sonde camouflée | Réactiver le relais ou interroger le poste |
+| [Cuphead](cite.html#universe-cuphead) | Cuphead | Dé pipé | Livraison · Axe de carton | Rembourser les mises ou relancer les dés |
+| [Cyberpunk: Edgerunners](cite.html#universe-cyberpunk-edgerunners) | David Martinez | Seconde volée | Analyse · Trame manquante | Baliser la sortie ou rattraper la rame |
+| [Daft Punk](cite.html#universe-daft-punk) | Thomas Bangalter | Or déphasé | Livraison · Prisme doré | Redresser la phase ou inverser les diodes |
+| [Daikatana](cite.html#universe-daikatana) | Hiro Miyamoto | Gel temporel | Sécurisation · Joint cryogénique | Isoler le témoin ou dater la glace |
+| [Dante's Inferno](cite.html#universe-dante-s-inferno) | Dante | Passage dû | Livraison · Flamme votive | Éclairer la barque ou raviver le brasier |
+| [Dark Souls](cite.html#universe-dark-souls) | Chosen Undead | Cendre tiède | Balisage · Braise d’Estus | Réchauffer l’hospice ou rallumer le four |
+| [Day of the Dead](cite.html#universe-day-of-the-dead) | Sarah Bowman | Mémoire de Bub | Réparation · Prise audio | Passer une berceuse ou rendre les affaires |
+| [Dead by Daylight](cite.html#universe-dead-by-daylight) | Dwight Fairfield | Dernière palette | Livraison · Cale de voie | Bloquer la palette ou lever la grue |
+| [Dead Rising](cite.html#universe-dead-rising) | Frank West | Cliché urgent | Analyse · Reflet mobile | Afficher la sortie ou fouiller les tables |
+| [Dead Space](cite.html#universe-dead-space) | Isaac Clarke | Vide partiel | Réparation · Anneau du sas | Bloquer le battant ou couper le cycle |
+| [Deadmau5](cite.html#universe-deadmau5) | Mau5head Avatar | Cube muet | Livraison · Pivot moteur | Relancer la rotation ou réfracter le signal |
+| [Demon Slayer](cite.html#universe-demon-slayer) | Tanjiro Kamado | Marche inversée | Balisage · Ruban parfumé | Suivre la fumée ou descendre à rebours |
+| [Despicer](cite.html#universe-despicer) | Gordon Hauge | Monnaie ardente | Livraison · Éclat vivant | Payer en cristal ou refrapper la pièce |
+| [Deus Ex](cite.html#universe-deus-ex) | Adam Jensen | Double augmenté | Analyse · Iris projeté | Vérifier la greffe ou orienter la caméra |
+| [Devil May Cry](cite.html#universe-devil-may-cry) | Dante | Rose du ressac | Livraison · Cierge marin | Purifier la fontaine ou éclairer la relique |
+| [Devilman](cite.html#universe-devilman) | Akira Fudo Devilman | Basse inhumaine | Sécurisation · Caisson fendu | Vider l’entrée ou couper le retour |
+| [Die Antwoord](cite.html#universe-die-antwoord) | Ninja | Masque aérosol | Livraison · Pochoir argent | Tourner le motif ou projeter les basses |
+| [Digital Circus](cite.html#universe-digital-circus) | Pomni | Sortie gagnante | Réparation · Compteur de tours | Rendre le ticket ou réclamer un lot |
+| [Discipline: The Record of a Crusade](cite.html#universe-discipline-the-record-of-a-crusade) | Takurou Hayami | Cachet absent | Analyse · Encre sèche | Inspecter les tiroirs ou lire les avis |
+| [Disenchantment](cite.html#universe-disenchantment) | Bean | Banquet roulant | Livraison · Frein royal | Livrer la taverne ou sonner le repas |
+| [Duke Nukem](cite.html#universe-duke-nukem) | Duke Nukem | Séance expirée | Sécurisation · Ticket froissé | Contester au cinéma ou louer la cassette |
+| [E.Y.E: Divine Cybermancy](cite.html#universe-e-y-e-divine-cybermancy) | Culter Dei Operative | Dogme fracturé | Balisage · Sceau neuronal | Sceller le pont ou réunir le conseil |
+| [Earthworm Jim](cite.html#universe-earthworm-jim) | Earthworm Jim | Ferraille vivante | Livraison · Galet sauteur | Empiler les pneus ou remonter l’épave |
+| [Eminem](cite.html#universe-eminem) | Slim Shady Avatar | Duel en cave | Réparation · Micro coupé | Passer aux rimes ou brancher l’ampli |
+| [Evil Dead (2013)](cite.html#universe-evil-dead-2013) | Mia Allen | Pluie rouge | Livraison · Lampe étanche | Sonder le puits ou fermer le cabanon |
+| [Evolve](cite.html#universe-evolve) | Markov | Prédateur furtif | Livraison · Sonde thermique | Observer la plante ou suivre la chaleur |
+| [Extreme Ghostbusters](cite.html#universe-extreme-ghostbusters) | Kylie Griffin | Retour spectral | Sécurisation · Piège vibrant | Tester les sondes ou fouiller le fourgon |
+| [F.E.A.R.](cite.html#universe-f-e-a-r) | Point Man | Feuilles brûlées | Analyse · Fragment rouge | Assembler les indices ou vérifier les entrées |
+| [Family Guy](cite.html#universe-family-guy) | Peter Griffin | Grillade clandestine | Livraison · Pied de gril | Rentrer le gril ou improviser un pique-nique |
+| [Finding Frankie](cite.html#universe-finding-frankie) | Lucky Contestant | Double détente | Balisage · Cible mousse | Rehausser le tremplin ou viser plus bas |
+| [Friday the 13th](cite.html#universe-friday-the-13th) | Alice Hardy | Veille au lac | Livraison · Flotteur lumineux | Prévenir le camp ou inspecter les canoës |
+| [From](cite.html#universe-from) | Boyd Stevens | Avant la nuit | Sécurisation · Verrou gravé | Guider le fourgon ou calfeutrer la maison |
+| [Gears of War](cite.html#universe-gears-of-war) | Marcus Fenix | Dernier rempart | Livraison · Renfort CGU | Protéger les gravures ou épauler la garde |
+| [Gex](cite.html#universe-gex) | Gex | Zapping sauvage | Réparation · Sélecteur rouge | Bloquer le canal ou mixer les chaînes |
+| [Ghost](cite.html#universe-ghost) | Papa Emeritus | Mitre obscure | Livraison · Vitrail mobile | Éclairer les tuyaux ou lire les ombres |
+| [Godzilla](cite.html#universe-godzilla) | Original Godzilla 1954 | Évacuation côtière | Balisage · Borne d’alerte | Évacuer la rame ou appeler les secours |
+| [Goemon's Great Adventure](cite.html#universe-goemon-s-great-adventure) | Goemon | Glace en fête | Livraison · Roue du marchand | Lever les cerfs-volants ou servir la foule |
+| [Gorillaz](cite.html#universe-gorillaz) | 2-D | Vinyle flottant | Analyse · Disque salé | Relire le disque ou nettoyer la bande |
+| [GTFO](cite.html#universe-gtfo) | Woods | Étage dormant | Livraison · Capteur passif | Attendre au sas ou descendre en silence |
+| [Guilty Gear](cite.html#universe-guilty-gear) | Sol Badguy | Rose mécanique | Sécurisation · Engrenage chaud | Ouvrir la grille ou ventiler la serre |
+| [Guitar Hero](cite.html#universe-guitar-hero) | Guitar Hero | Vibrato tardif | Réparation · Retour de scène | Aligner les retours ou suivre la batterie |
+| [Guns N Roses](cite.html#universe-guns-n-roses) | Rose Stage Avatar | Illusion haute | Livraison · Spot mobile | Éclairer les gradins ou changer de cadre |
+| [Gushing over Magical Girls — Safe Adult Reinterpretation](cite.html#universe-gushing-over-magical-girls-safe-adult-reinterpretation) | Magia Magenta | Étoile gymnique | Livraison · Éclat prismatique | Tracer une boucle ou croiser les spots |
+| [Halloween](cite.html#universe-halloween) | Laurie Strode | Courrier nocturne | Balisage · Citrouille lumineuse | Vérifier la boîte ou surveiller le porche |
+| [Happy Wheels](cite.html#universe-happy-wheels) | Wheelchair Guy | Temps suspendu | Livraison · Ressort de rampe | Réduire le rebond ou compter le vol |
+| [HAWKEN](cite.html#universe-hawken) | CR-T Recruit | Blindage poreux | Livraison · Charge magnétique | Moudre les dépôts ou éprouver le sol |
+| [Haydee — Safe Adaptation](cite.html#universe-haydee-safe-adaptation) | Haydee | Accès vert | Réparation · Bouton d’étage | Sortir par le toit ou relire le badge |
+| [Heart of Darkness](cite.html#universe-heart-of-darkness) | Andy | Éclipse canine | Livraison · Veilleuse ailée | Éclairer l’éclipse ou réveiller le veilleur |
+| [Hellblade: Senua’s Sacrifice](cite.html#universe-hellblade-senua-s-sacrifice) | Senua | Rune de marée | Analyse · Entaille oblique | Aligner les roches ou dominer la grève |
+| [Hello Neighbor](cite.html#universe-hello-neighbor) | Nicky Roth | Garage bavard | Sécurisation · Charnière rouillée | Glisser un mot ou couvrir le bruit |
+| [Hellraiser](cite.html#universe-hellraiser) | Kirsty Cotton | Chaîne sans fin | Livraison · Cliquet de retenue | Retenir les chaînes ou retourner le miroir |
+| [Helluva Boss](cite.html#universe-helluva-boss) | Blitzo | Contrat télécopié | Réparation · Rouleau thermique | Annuler le double ou rappeler le client |
+| [Hexen](cite.html#universe-hexen) | Baratus | Portail trouble | Livraison · Lentille sacrée | Capter la lune ou viser les étoiles |
+| [HITMAN — World of Assassination](cite.html#universe-hitman-world-of-assassination) | Agent 47 | Défilé privé | Analyse · Badge de loge | Lire le placement ou vérifier la scène |
+| [Horizon Zero Dawn](cite.html#universe-horizon-zero-dawn) | Aloy | Lentille solaire | Livraison · Capteur ancien | Mesurer l’ombre ou verrouiller la fréquence |
+| [Hoshi](cite.html#universe-hoshi) | Hoshi Avatar | Averse en cœur | Balisage · Ruban imperméable | Abriter la place ou capter la pluie |
+| [Hotline Miami](cite.html#universe-hotline-miami) | Jacket | Appel tropical | Réparation · Combiné rose | Servir au bar ou attendre au hall |
+| [House of the Dead](cite.html#universe-house-of-the-dead) | Thomas Rogan | Tombe ouverte | Livraison · Lampe AMS | Bénir le seuil ou allumer les phares |
+| [House of the Dead 2](cite.html#universe-house-of-the-dead-2) | James Taylor | Eaux mortes | Sécurisation · Anneau du quai | Sauver la gondole ou sonner l’alarme |
+| [House of the Dead 3](cite.html#universe-house-of-the-dead-3) | Lisa Rogan | Héritage EFI | Analyse · Dossier effacé | Relire les séquences ou consulter les archives |
+| [Indila](cite.html#universe-indila) | Indila Avatar | Ville blanche | Livraison · Verre dépoli | Sécher les journaux ou descendre au métro |
+| [Insidious](cite.html#universe-insidious) | Josh Lambert | Fauteuil vide | Livraison · Flamme bleue | Veiller au chevet ou éclairer le retour |
+| [Interstellar Marines](cite.html#universe-interstellar-marines) | Marine Rifleman | Exercice blanc | Balisage · Borne ITO | Rejouer le couloir ou corriger le score |
+| [Italian Brainrot](cite.html#universe-italian-brainrot) | Tralalero Tralala | Course montée | Livraison · Bobine bleue | Projeter plus vite ou remonter la course |
+| [Jersey Devil](cite.html#universe-jersey-devil) | Jersey Devil | Musée instable | Sécurisation · Caisse fragile | Calmer le fossile ou corriger le catalogue |
+| [JoJo's Bizarre Adventure](cite.html#universe-jojo-s-bizarre-adventure) | Jotaro Kujo | Sable immobile | Analyse · Grain suspendu | Chronométrer la tour ou observer le jet |
+| [Karune Cal](cite.html#universe-karune-cal) | Calne Ca | Carapace radio | Livraison · Sonde articulée | Observer les pulsations ou orienter la réception |
+| [Killer Instinct](cite.html#universe-killer-instinct) | Jago | Tigre muet | Réparation · Maillet du gong | Saluer le sanctuaire ou frapper au seuil |
+| [Killing Floor 2](cite.html#universe-killing-floor-2) | Mr Foster | Soldes de survie | Balisage · Signal marchand | Ouvrir la galerie ou marquer le bus |
+| [Korn](cite.html#universe-korn) | Korn Avatar | Cour silencieuse | Livraison · Attache de chaîne | Bloquer les roues ou amortir la chute |
+| [Kyary Pamyu Pamyu](cite.html#universe-kyary-pamyu-pamyu) | Kyary Avatar | Clin d’œil pastel | Livraison · Paupière à paillettes | Tourner les sucettes ou habiller le reflet |
+| [La Petite Histoire de France](cite.html#universe-la-petite-histoire-de-france) | Francois d Arc | Ardoise royale | Analyse · Dette effacée | Interroger les voyageurs ou compter les tonneaux |
+| [Lady Gaga](cite.html#universe-lady-gaga) | Gaga Avatar | Pluie disco | Livraison · Goutte rose | Colorer l’anneau ou éclairer les gouttières |
+| [Ladybaby](cite.html#universe-ladybaby) | Ladybaby Unit | Riz amplifié | Livraison · Pilon tournant | Battre la pâte ou distribuer les douceurs |
+| [Land of the Dead](cite.html#universe-land-of-the-dead) | Riley Denbo | Convoi du quai | Sécurisation · Blindage arrière | Lever la clôture ou embarquer les familles |
+| [Le Cinquième Element](cite.html#universe-le-cinqui-me-element) | Korben Dallas | Verre élémentaire | Livraison · Prisme de feu | Tester le piano ou pincer la harpe |
+| [Le Donjon de Naheulbeuk](cite.html#universe-le-donjon-de-naheulbeuk) | Le Ranger | Désordre salé | Analyse · Recette maudite | Compter les pincées ou servir zangdar |
+| [Left 4 Dead](cite.html#universe-left-4-dead) | Zoey | Dernière civière | Balisage · Fusée de secours | Appeler au pylône ou guider le pilote |
+| [Les Aventures de Saturnin](cite.html#universe-les-aventures-de-saturnin) | Saturnin the Duck | Canard au sec | Réparation · Roue du moulin | Relancer les jets ou libérer le pont |
+| [Les Inconnus](cite.html#universe-les-inconnus) | Pascal Legitimus | Mire surprise | Livraison · Bobine comique | Revoir les rushes ou remplacer la mire |
+| [Les Kassos](cite.html#universe-les-kassos) | L’Assistante sociale | Encore vous ? | Réparation · Rouleau numéroté | Relancer les numéros ou appeler les noms |
+| [Les Zinzins de l’espace](cite.html#universe-les-zinzins-de-l-espace) | Etno Polino | Lessive orbitale | Livraison · Tambour spatial | Programmer le retour ou ouvrir la lucarne |
+| [Like a Dragon](cite.html#universe-like-a-dragon) | Kazuma Kiryu | Ascenseur privé | Analyse · Reçu mouillé | Consulter le salon ou suivre les gouttes |
+| [Lil Nas X](cite.html#universe-lil-nas-x) | Montero Avatar | Cowboy céleste | Livraison · Éperon brillant | Éclairer les enfers ou traverser le soleil |
+| [Linkin Park](cite.html#universe-linkin-park) | Chester Echo | Nom de pierre | Balisage · Drapeau hybride | Graver le monument ou appeler sous l’arche |
+| [Little Big](cite.html#universe-little-big) | Ilya Ilich Prusikin | Moustache gagnante | Sécurisation · Roue truquée | Recompter les points ou chronométrer les poils |
+| [Lost Planet 2](cite.html#universe-lost-planet-2) | Snow Pirate Gunner | Chaleur en transit | Livraison · Crochet thermique | Charger les gousses ou haler la queue |
+| [Mad Max](cite.html#universe-mad-max) | Mad Max | Kilomètre sec | Réparation · Pompe de secours | Changer le filtre ou dériver la réserve |
+| [MagiC JacK](cite.html#universe-magic-jack) | MagiC JacK | Verdict mobile | Analyse · Jugement plié | Réentendre le témoin ou ouvrir les registres |
+| [Malcolm in the Middle](cite.html#universe-malcolm-in-the-middle) | Malcolm | Physique familiale | Sécurisation · Planche fendue | Freiner le vélo ou tendre le linge |
+| [Man with a Mission](cite.html#universe-man-with-a-mission) | Wolfhead Vocalist | Appel de meute | Livraison · Capteur de crête | Répondre au micro ou isoler le canal |
+| [Marathon](cite.html#universe-marathon) | UESC Marathon Security Officer | Transit UESC | Réparation · Anneau de phase | Consulter le terminal ou rejoindre la navette |
+| [Marble Hornets](cite.html#universe-marble-hornets) | Jay Merrick | Coupe à Rosswood | Analyse · Image déchirée | Comparer les bandes ou cadrer l’arbre |
+| [Marilyn Manson](cite.html#universe-marilyn-manson) | Shock Rock Avatar | Bras cathodique | Livraison · Iris mécanique | Élargir le champ ou réduire le contraste |
+| [Mars Attacks](cite.html#universe-mars-attacks) | Byron Williams | Diplomatie verte | Livraison · Traducteur optique | Prévenir le Sénat ou afficher le message |
+| [Marvel Zombies — MCU Animation](cite.html#universe-marvel-zombies-mcu-animation) | Ms. Marvel | Carrefour quantique | Balisage · Feu violet | Éclairer le pont ou signaler le car |
+| [Mashle](cite.html#universe-mashle) | Mash Burnedead | Muscles pâtissiers | Livraison · Étagère sucrée | Lester le comptoir ou refermer les grimoires |
+| [Max Payne 2](cite.html#universe-max-payne-2) | Max Payne | Cœur ralenti | Analyse · Tracé cardiaque | Lire le dossier ou vérifier le lit |
+| [MDK](cite.html#universe-mdk) | Kurt Hectic | Combinaison en vrille | Réparation · Gyroscope dorsal | Déployer les ailettes ou recaler le cap |
+| [MediEvil](cite.html#universe-medievil) | Sir Daniel Fortesque | Réveil osseux | Livraison · Cierge vert | Éclairer la crypte ou interroger les oubliés |
+| [Meet the Feebles](cite.html#universe-meet-the-feebles) | Heidi | Malle de scène | Sécurisation · Fermoir tendu | Libérer les costumes ou rendre le micro |
+| [Metal Slug](cite.html#universe-metal-slug) | Marco Rossi | Ravitaillement lourd | Balisage · Fanion radio | Signaler le hangar ou baliser le dépôt |
+| [Metal: Hellsinger](cite.html#universe-metal-hellsinger) | The Unknown | Discorde infernale | Livraison · Diapason brûlant | Frapper le gong ou défier le juge |
+| [Michael Jackson](cite.html#universe-michael-jackson) | King of Pop Avatar | Pas de minuit | Livraison · Ampoule argent | Allumer le Palace ou souligner la grille |
+| [Mirror's Edge](cite.html#universe-mirror-s-edge) | Faith Connors | Ligne rouge | Balisage · Marque de course | Longer la grue ou traverser le hangar |
+| [Moonwalker](cite.html#universe-moonwalker) | Moonwalker | Jazz à reculons | Livraison · Pédale chromée | Glisser sur scène ou relancer les cuivres |
+| [Natural Selection 2](cite.html#universe-natural-selection-2) | Frontiersman Marine | Tram infesté | Sécurisation · Grille envahie | Sauver l’air ou fermer la rame |
+| [Necronomicon](cite.html#universe-necronomicon) | Occult Reader | Atlas interdit | Analyse · Marge mouvante | Comparer les côtes ou ranger le feuillet |
+| [Negima](cite.html#universe-negima) | Negi Springfield | Pacte solaire | Livraison · Cristal de pacte | Avancer l’horloge ou suivre le soleil |
+| [Nemesis — Awaken Realms](cite.html#universe-nemesis-awaken-realms) | Soldier | Bruit de coque | Balisage · Jeton sonore | Localiser le bruit ou condamner le sas |
+| [Neon Genesis Evangelion](cite.html#universe-neon-genesis-evangelion) | Shinji Ikari and EVA-01 | Ville en retrait | Réparation · Treuil urbain | Descendre l’ouest ou déployer l’est |
+| [NieR](cite.html#universe-nier) | YoRHa No. 2 Type B | Souvenir machine | Livraison · Mémoire usée | Transmettre le message ou chercher les témoins |
+| [Night of the Living Dead](cite.html#universe-night-of-the-living-dead) | Ben | Voix du sous-sol | Sécurisation · Soupirail ouvert | Barricader la ferme ou appeler la grange |
+| [Nightwish](cite.html#universe-nightwish) | Imaginaerum Bard | Neige de foire | Livraison · Barillet musical | Relancer le manège ou réveiller l’orgue |
+| [No Man's Sky](cite.html#universe-no-man-s-sky) | The Traveller | Flore céleste | Analyse · Spore flottante | Identifier l’arbre ou comparer les baies |
+| [Oggy et les Cafards](cite.html#universe-oggy-et-les-cafards) | Oggy | Gâteau assiégé | Livraison · Pilier biscuit | Réfrigérer la tour ou détourner les gourmands |
+| [Oliver Tree](cite.html#universe-oliver-tree) | Oliver Tree | Turbo rebond | Réparation · Amortisseur bleu | Régler la rampe ou tester le prototype |
+| [One Punch Man](cite.html#universe-one-punch-man) | Saitama | Danger en retard | Balisage · Balise jaune | Fermer le chantier ou guider les secours |
+| [Overgrowth](cite.html#universe-overgrowth) | Turner | Bond de paix | Livraison · Mât blanc | Restituer le drapeau ou orienter le moulin |
+| [Overlord Anime](cite.html#universe-overlord-anime) | Ainz Ooal Gown | Audience violette | Livraison · Éclat royal | Illuminer le trône ou couronner l’offrande |
+| [Parasyte](cite.html#universe-parasyte) | Shinichi Izumi and Migi | Conseiller double | Analyse · Reflet humain | Observer le conseil ou inspecter le buisson |
+| [Payday](cite.html#universe-payday) | Dallas | Dépôt erroné | Sécurisation · Sac blindé | Vérifier la réception ou comparer les reflets |
+| [Peepoodo — Safe Educational Adaptation](cite.html#universe-peepoodo-safe-educational-adaptation) | Peepoodo | Couleur du jour | Balisage · Fanion joyeux | Peindre la joie ou battre doucement |
+| [Phantasmagoria](cite.html#universe-phantasmagoria) | Adrienne Delaney | Portrait voilé | Livraison · Mèche votive | Comparer le plan ou bénir le miroir |
+| [Planete Hurlante](cite.html#universe-planete-hurlante) | Commander Joseph A. “Joe” Hendricksson | Cri sous neige | Livraison · Détecteur enfoui | Écouter l’ouest ou pointer vers l’est |
+| [Plants vs. Zombies](cite.html#universe-plants-vs-zombies) | Peashooter | Dernière rangée | Réparation · Tondeuse verte | Protéger le potager ou longer les tournesols |
+| [Poppy Playtime](cite.html#universe-poppy-playtime) | The Player | Jouet refusé | Livraison · Roue dentée | Relancer la chaîne ou classer le jouet |
+| [Postal](cite.html#universe-postal) | Postal Dude | Courses ordinaires | Sécurisation · Chariot cabossé | Rendre le chariot ou trier les déchets |
+| [Predator: Badlands](cite.html#universe-predator-badlands) | Dek | Orchidée de chasse | Balisage · Marque de piste | Consulter le terminal ou observer la crête |
+| [Predator: Killer of Killers](cite.html#universe-predator-killer-of-killers) | Viking Shieldmaiden | Mémoire du bouclier | Analyse · Entaille rituelle | Lire les origines ou défier la tribune |
+| [Predators](cite.html#universe-predators) | Royce | Œil perché | Livraison · Verre de drone | Révéler les trophées ou percer le feuillage |
+| [Prey (2006)](cite.html#universe-prey-2006) | Domasi “Tommy” Tawodi | Ciel inversé | Réparation · Ancre murale | Réunir les ancres ou fixer l’œil |
+| [Prometheus](cite.html#universe-prometheus) | Elizabeth Shaw | Carte du dôme | Livraison · Sonde rouge | Contourner le monolithe ou compter les urnes |
+| [PSY](cite.html#universe-psy) | PSY Avatar | Virage bleu | Livraison · Disque miroir | Colorer le béton ou illuminer la berline |
+| [PUBG](cite.html#universe-pubg) | Assault Survivor | Dernier colis | Balisage · Fumée de repère | Replier à la ferme ou charger le véhicule |
+| [Puppet Master](cite.html#universe-puppet-master) | Blade | Fil sans main | Livraison · Épingle animée | Ramener à l’atelier ou peindre les yeux |
+| [Putt-Putt](cite.html#universe-putt-putt) | Putt-Putt | Zoo perdu | Réparation · Flèche violette | Suivre les animaux ou indiquer le bassin |
+| [Quake](cite.html#universe-quake) | Ranger | Flamme enchaînée | Livraison · Braise runique | Raviver la corniche ou lire les stèles |
+| [Queen Bee](cite.html#universe-queen-bee) | Queen Bee Avatar | Ruche de scène | Analyse · Alvéole dorée | Vérifier le bouquet ou tester le piano |
+| [R.E.P.O.](cite.html#universe-r-e-p-o) | Orange Semibot | Fragile bénéfice | Livraison · Cale rembourrée | Emballer le lot ou vérifier le poids |
+| [Rambo](cite.html#universe-rambo) | John Rambo | Piste de Hope | Sécurisation · Grume instable | Traverser la cascade ou atteindre l’abri |
+| [Rammstein](cite.html#universe-rammstein) | Till Lindemann | Tours jumelles | Réparation · Console thermique | Synchroniser l’ouest ou refroidir l’est |
+| [Red Faction](cite.html#universe-red-faction) | Parker | Minerai libre | Livraison · Pignon minier | Remonter les mineurs ou décharger la benne |
+| [Redneck Rampage](cite.html#universe-redneck-rampage) | Leonard | Foin volant | Livraison · Pale de ferme | Lester le tracteur ou fermer la grange |
+| [Reflets d’Acide](cite.html#universe-reflets-d-acide) | Wrandrall | Écho acide | Analyse · Margelle gravée | Provoquer la bouche ou doubler l’écho |
+| [Remember Me](cite.html#universe-remember-me) | Nilin | Souvenir à vendre | Livraison · Écran mémoriel | Questionner le café ou retirer l’annonce |
+| [Rick & Morty](cite.html#universe-rick-morty) | Rick Sanchez | Garage bis | Sécurisation · Faille verte | Fermer le réservoir ou comparer les relevés |
+| [Rick Astley](cite.html#universe-rick-astley) | Rick Astley | Bal rétro | Réparation · Pied chromé | Rejoindre le piano ou relancer les percussions |
+| [Ristar](cite.html#universe-ristar) | Ristar | Prise étoilée | Balisage · Étoile guide | Attraper la rosée ou relever le treillis |
+| [Rival Schools](cite.html#universe-rival-schools) | Batsu Ichimonji | Derby contesté | Analyse · Score effacé | Écouter les supporters ou compter les tours |
+| [Rob Zombie](cite.html#universe-rob-zombie) | Rob Zombie | Chrome hanté | Livraison · Volant brûlant | Freiner le bolide ou lancer le manège |
+| [Rock of Ages](cite.html#universe-rock-of-ages) | Sisyphus | Marbre roulant | Sécurisation · Bloc instable | Renforcer le fort ou recoller le marbre |
+| [Rosario + Vampire](cite.html#universe-rosario-vampire) | Moka Akashiya | Cartable lunaire | Livraison · Breloque rouge | Suivre le reflet ou éclairer les roses |
+| [RRRrrrr!!!](cite.html#universe-rrrrrrr) | Pierre | Pierre mousse | Réparation · Robinet de pierre | Sécher les cheveux ou fermer la hutte |
+| [Rugrats](cite.html#universe-rugrats) | Tommy Pickles | Fort Reptar | Livraison · Tour de sable | Évacuer en glissant ou creuser un fossé |
+| [Rurouni Kenshin](cite.html#universe-rurouni-kenshin) | Kenshin Himura | Lettre retournée | Analyse · Papier huilé | Suivre les ombrelles ou rendre la lettre |
+| [Sanctum](cite.html#universe-sanctum) | Skye Autumn | Noyau en veille | Sécurisation · Alliage fissuré | Dévier le faisceau ou rétablir la réserve |
+| [Sartorius Stedim Biotech](cite.html#universe-sartorius-stedim-biotech) | Aseptic Production Operator | Relève avancée | Balisage · Panneau horaire | Prévenir l’arrêt ou retenir le car |
+| [Sausage Party](cite.html#universe-sausage-party) | Frank | Pyramide en solde | Livraison · Cale de conserve | Rallier la caisse ou détourner la file |
+| [Saw](cite.html#universe-saw) | Adam Stanheight | Dernière seconde | Livraison · Voyant rouge | Éclairer la trappe ou suivre le filet |
+| [Scary Movie](cite.html#universe-scary-movie) | Cindy Campbell | Appel masqué | Réparation · Cadran cassé | Intercepter le courrier ou interroger les citrouilles |
+| [Serious Sam](cite.html#universe-serious-sam) | Sam Stone | Soleil partagé | Livraison · Disque solaire | Éblouir l’ouest ou illuminer l’est |
+| [Shadow Man](cite.html#universe-shadow-man) | Michael LeRoi / Shadow Man | Cloche des morts | Livraison · Braise bleue | Réveiller le bourdon ou consulter l’autel |
+| [Shaka Ponk](cite.html#universe-shaka-ponk) | Shaka Ponk Unit | Singe numérique | Livraison · Molette folle | Rappeler au plateau ou capter la fuite |
+| [Shakira](cite.html#universe-shakira) | Shakira Avatar | Danse en cage | Balisage · Ruban du toit | Ouvrir la cage ou suivre la brise |
+| [Skibidi](cite.html#universe-skibidi) | Cameraman | Objectif perdu | Analyse · Verre fêlé | Recentrer la parabole ou comparer les écrans |
+| [Skrillex](cite.html#universe-skrillex) | Skrillex Avatar | Casse orbitale | Réparation · Aimant du show | Monter la scène ou relancer le moteur |
+| [Skullgirls](cite.html#universe-skullgirls) | Parasoul | Jazz sous pluie | Analyse · Ticket noir | Consulter le club ou questionner le taxi |
+| [Slender Man](cite.html#universe-slender-man) | Slender Survivor | Page blanche | Livraison · Lampe tremblante | Balayer les pins ou éclairer les bains |
+| [Solar Opposites](cite.html#universe-solar-opposites) | Korvo | Miniature évadée | Sécurisation · Cloison transparente | Recompter les modules ou diffuser une annonce |
+| [Soldier of Fortune](cite.html#universe-soldier-of-fortune) | John Mullins | Quai obscur | Livraison · Sonde nocturne | Écouter le tunnel ou repérer la rame |
+| [Solo Leveling](cite.html#universe-solo-leveling) | Sung Jinwoo | Niveau d’ombre | Livraison · Cristal nocturne | Offrir le cristal ou ouvrir le seuil |
+| [Spermageddon](cite.html#universe-spermageddon) | Simen | Écho minuscule | Livraison · Globe vibrant | Amplifier la conque ou suivre l’anneau |
+| [Splatterhouse](cite.html#universe-splatterhouse) | Rick Taylor | Maison bicolore | Livraison · Bougie noire | Traverser le rouge ou choisir le froid |
+| [Splice](cite.html#universe-splice) | Elsa Kast | Journal d’observation | Analyse · Photo oubliée | Retrouver l’album ou interroger l’accueil |
+| [Spoof Movie](cite.html#universe-spoof-movie) | Cendar (Ashtray) | Cortège sur pause | Réparation · Bouton bloqué | Relancer les danseurs ou suivre la voiture |
+| [Spy Fox](cite.html#universe-spy-fox) | Spy Fox | Poids du lait | Analyse · Bordereau secret | Peser le camion ou contacter le bureau |
+| [Squirrel with a Gun](cite.html#universe-squirrel-with-a-gun) | Squirrel | Gland rival | Sécurisation · Cache ouverte | Secouer le chêne ou cacher le magot |
+| [Stan Helsing](cite.html#universe-stan-helsing) | Stan Helsing | Minuit sucré | Livraison · Citrouille sonore | Animer l’arche ou réclamer des bonbons |
+| [Stellar Dream — Safe Colony Mission](cite.html#universe-stellar-dream-safe-colony-mission) | Colony Captain | Planète jumelle | Livraison · Sonde orbitale | Ajuster la lunette ou comparer les horizons |
+| [Stranger Things](cite.html#universe-stranger-things) | Eleven | Hawkins inversée | Balisage · Signal clignotant | Coder en lumière ou prévenir les cyclistes |
+| [Sub Urban](cite.html#universe-sub-urban) | Sub Urban Avatar | Berceuse géante | Livraison · Ressort de boîte | Réduire la miniature ou régler la pendule |
+| [Subverse — Safe Galactic Rebellion](cite.html#universe-subverse-safe-galactic-rebellion) | The Captain | Manœuvre rebelle | Réparation · Stabilisateur | Corriger bâbord ou compenser tribord |
+| [Super Meat Boy](cite.html#universe-super-meat-boy) | Meat Boy | Pansement express | Livraison · Planche souple | Amortir les marches ou renforcer le balcon |
+| [SUPERHOT](cite.html#universe-superhot) | Hotswitch Build | Pas de verre | Analyse · Éclat rouge | Tourner le prisme ou marquer une pause |
+| [Sword Art Online](cite.html#universe-sword-art-online) | Kirito | Groupe perdu | Balisage · Marque de guilde | Attendre à l’auberge ou sonner le rassemblement |
+| [System of a Down](cite.html#universe-system-of-a-down) | Serj Tankian | Banquet décalé | Réparation · Pupitre bancal | Recadrer le retour ou reprendre la marche |
+| [Teen Titans](cite.html#universe-teen-titans) | Robin | Kayak en fuite | Sécurisation · Sangle nautique | Rentrer au garage ou signaler la tour |
+| [Tenacious D](cite.html#universe-tenacious-d) | JB | Duel de pierre | Livraison · Éclat sacré | Défier le micro ou brancher le rappel |
+| [The Amazing Patate Show](cite.html#universe-the-amazing-patate-show) | La Petite Patate | Patate cadrée | Analyse · Image blanche | Ajouter le chapeau ou zoomer sur scène |
+| [The Backrooms — Kane Pixels](cite.html#universe-the-backrooms-kane-pixels) | A-Sync Researcher | Retour jaune | Balisage · Ruban A-Sync | Longer la lumière ou chercher les archives |
+| [The Ball](cite.html#universe-the-ball) | Unnamed Archaeologist | Roulement antique | Livraison · Pivot antique | Redresser la pente ou lever la porte |
+| [The Batman Who Laughs](cite.html#universe-the-batman-who-laughs) | Batman Who Laughs | Rire fêlé | Livraison · Lueur écarlate | Inspecter la cloche ou éclairer les flèches |
+| [The Big Bang Theory](cite.html#universe-the-big-bang-theory) | Sheldon Cooper | Place constante | Analyse · Formule effacée | Recentrer la place ou observer les étoiles |
+| [The Binding of Isaac: Rebirth](cite.html#universe-the-binding-of-isaac-rebirth) | Isaac | Sixième larme | Livraison · Dé humide | Chercher la clé ou compter les bougies |
+| [The Brave Little Toaster](cite.html#universe-the-brave-little-toaster) | Toaster | Aimant contrarié | Livraison · Attache isolante | Relier les roues ou ouvrir la benne |
+| [The Darkness](cite.html#universe-the-darkness) | Jackie Estacado | Quai sans ombre | Sécurisation · Éclairage défaillant | Monter à bord ou passer au rouge |
+| [The Forest](cite.html#universe-the-forest) | Eric LeBlanc | Valise orange | Balisage · Fanion de survie | Baliser le refuge ou grimper au guet |
+| [The Grudge](cite.html#universe-the-grudge) | Karen Davis | Portrait en moins | Livraison · Miroir fêlé | Regarder le bassin ou viser les combles |
+| [The Horribly Slow Murderer](cite.html#universe-the-horribly-slow-murderer) | Jack Cucchiaio | Encore une cuillère | Sécurisation · Tiroir vibrant | Noyer le bruit ou fermer la marmite |
+| [The Predator](cite.html#universe-the-predator) | Quinn McKenna | Charge inconnue | Livraison · Sangle blindée | Actionner le treuil ou arrimer la capsule |
+| [The Smurfs](cite.html#universe-the-smurfs) | Papa Smurf | Festin bleu | Balisage · Fleur guide | Guider les cuisiniers ou appeler les cueilleurs |
+| [The Surge](cite.html#universe-the-surge) | Warren | Bras rebelle | Réparation · Coupleur Lynx | Changer le module ou réviser le harnais |
+| [The Texas Chain Saw Massacre](cite.html#universe-the-texas-chain-saw-massacre) | Sally Hardesty | Flash rural | Livraison · Ampoule du flash | Éclairer les cuves ou signaler la station |
+| [The Truman Show](cite.html#universe-the-truman-show) | Truman Burbank | Étoile tombée | Analyse · Projecteur céleste | Vérifier la façade ou viser le large |
+| [The Walking Dead — Telltale](cite.html#universe-the-walking-dead-telltale) | Lee Everett | Casquette bleue | Balisage · Ruban d’appel | Rejoindre la navette ou sonner le clocher |
+| [The Weeknd](cite.html#universe-the-weeknd) | After Hours Avatar | Reflet écarlate | Livraison · Lettre néon | Dévier la roulette ou rallumer l’hôtel |
+| [The Wild Thornberrys](cite.html#universe-the-wild-thornberrys) | Eliza Thornberry | Voix sauvages | Livraison · Capsule sonore | Observer en silence ou reporter les traces |
+| [Them!](cite.html#universe-them) | Ben Peterson | Sol géant | Analyse · Aiguille sismique | Comparer le vert ou vérifier le cyan |
+| [Tokyo Ghoul](cite.html#universe-tokyo-ghoul) | Ken Kaneki | Lecture nocturne | Sécurisation · Livre scellé | Retourner au café ou classer le volume |
+| [Tom Clancy’s Splinter Cell](cite.html#universe-tom-clancy-s-splinter-cell) | Sam Fisher | Troisième rotor | Livraison · Rotor silencieux | Tester la liaison ou survoler la verrière |
+| [Tommy Heavenly6](cite.html#universe-tommy-heavenly6) | Tommy Heavenly6 | Chapelle violette | Livraison · Bougie mauve | Illuminer l’oratoire ou colorer les rubans |
+| [Torbahead](cite.html#universe-torbahead) | Torbahead Reel Persona | Bonjour tardif | Réparation · Aiguille du matin | Rejouer le matin ou recaler la reprise |
+| [Toy Soldiers](cite.html#universe-toy-soldiers) | Tin Commander | Bataille de table | Livraison · Trappe miniature | Remonter le blindé ou dégager le dépôt |
+| [Trololo](cite.html#universe-trololo) | Eduard Khil | Sourire en direct | Analyse · Bobine muette | Prévenir la régie ou saluer le public |
+| [Turok](cite.html#universe-turok) | Tal’Set | Croc perdu | Balisage · Empreinte fossile | Guetter le rocher ou marquer le refuge |
+| [Twisted Metal](cite.html#universe-twisted-metal) | Sweet Tooth | Tour de folie | Sécurisation · Borne renversée | Compter le saut ou revoir la tour |
+| [Ultra Vomit](cite.html#universe-ultra-vomit) | Ultra Vomit Avatar | Métal forestier | Livraison · Prise sauvage | Tester la batterie ou interroger les spores |
+| [Unreal](cite.html#universe-unreal) | Gina | Boucle de bouclier | Réparation · Vanne de retour | Dévier le flux ou purger le circuit |
+| [Unreal Tournament](cite.html#universe-unreal-tournament) | Malcom | Égalité impossible | Analyse · Cadran bicolore | Relire le rouge ou vérifier le bleu |
+| [Unreal Tournament 2004](cite.html#universe-unreal-tournament-2004) | Gorge | Sirène d’atelier | Livraison · Turbine murale | Arrêter le pont ou relancer le signal |
+| [VelociPastor](cite.html#universe-velocipastor) | Doug Jones Pastor | Griffe sacrée | Livraison · Lanterne lacérée | Rendre la lanterne ou veiller aux bougies |
+| [Vocaloid](cite.html#universe-vocaloid) | Hatsune Miku | Rubans virtuels | Livraison · Lentille turquoise | Projeter sur écran ou éclairer le clavier |
+| [Wakfu](cite.html#universe-wakfu) | Yugo | Courge voyageuse | Balisage · Jalon de portail | Viser l’auberge ou rejoindre le verger |
+| [Wallace & Gromit](cite.html#universe-wallace-gromit) | Wallace | Tartine automatique | Réparation · Levier à pain | Livrer Gromit ou reprendre les courses |
+| [Warhammer 40,000: Space Marine](cite.html#universe-warhammer-40-000-space-marine) | Captain Demetrian Titus | Encens de forge | Sécurisation · Encensoir fendu | Bénir l’autel ou relancer les fours |
+| [Within Temptation](cite.html#universe-within-temptation) | Symphonic Guardian | Hydre végétale | Livraison · Racine vibrante | Réveiller les ruines ou rejoindre le sous-bois |
+| [Wolfenstein](cite.html#universe-wolfenstein) | B.J. Blazkowicz | Château noir | Réparation · Relais grillé | Rallumer la tour ou guider la charrette |
+| [Woodruff](cite.html#universe-woodruff) | Woodruff | Tuyaux bavards | Livraison · Volant bavard | Actionner la pompe ou régler la transmission |
+| [Worms](cite.html#universe-worms) | Boggy B | Vent de secours | Balisage · Fanion gonflable | Guider la caisse ou gonfler le canot |
+| [Yu-Gi-Oh](cite.html#universe-yu-gi-oh) | Yugi Muto | Carte retournée | Analyse · Sceau du duel | Contrôler le podium ou relever le plateau |
+| [Zak et Crysta](cite.html#universe-zak-et-crysta) | Crysta | Lueur de sève | Livraison · Goutte lumineuse | Nourrir la repousse ou éclairer le cœur |
+
+#### Série précédente de quatre-vingt-neuf quartiers
+
+Cette série avait porté la couverture à 250 quartiers et 289 missions. Elle comprend 34 récupérations avec livraison, 15 réparations, 15 analyses, 13 poses de balise et 12 sécurisations.
 
 Dans 30 de ces enquêtes, commence par la vitrine avant d’intervenir sur place. Dans 30 autres, rends-toi d’abord sur le terrain. Les 29 dernières te permettent de choisir ta piste dès la lecture de l’indice exposé. Chaque choix t’engage sur un itinéraire de trois repères, soit 178 nouveaux parcours et 534 points de passage. La question de mémoire et le dénouement dépendent de la route empruntée.
 
@@ -802,7 +1152,7 @@ Les prises sont indépendantes des timbres de la boussole. Les trois photos peuv
 
 ## Visiter un décor et collectionner les cartes postales
 
-Sur le plan du quartier, ouvre **Itinéraire à pied** et descends jusqu’à **Au pied des décors**. Chaque option correspond à un élément que tu peux isoler dans l’atelier de la bible. Choisis par exemple **Ichiraku** à Konoha. La vue illustrée s’ouvre et un cadre doré désigne le bâtiment. Le cercle vert marque le point où tu t’arrêteras. **Rejoindre** lance le trajet. Tu peux reprendre la main à tout moment. Les 7 605 destinations de ce groupe excluent les portes, dont l’accès dépend des deux relais.
+Sur le plan du quartier, ouvre **Itinéraire à pied** et descends jusqu’à **Au pied des décors**. Chaque option correspond à un élément que tu peux isoler dans l’atelier de la bible. Choisis par exemple **Ichiraku** à Konoha. La vue illustrée s’ouvre et un cadre doré désigne le bâtiment. Le cercle vert marque le point où tu t’arrêteras. **Rejoindre** lance le trajet. Tu peux reprendre la main à tout moment. Les 7 611 destinations de ce groupe excluent les portes, dont l’accès dépend des deux relais.
 
 Dans la **boussole**, ouvre **Cartes postales**. Chaque carte donne le nom du lieu et celui de sa traversée. Son timbre retrace la position des cinq anneaux. Les visites déjà inscrites dans ta sauvegarde comptent dès l’ouverture du carnet. Seuls les quartiers accessibles à ton équipe apparaissent.
 
@@ -1718,7 +2068,7 @@ Choisis ensuite un bâtiment dans la liste. **Situer sur le plan** agrandit la c
 
 Pour chacun des 18 postes de **BIT.TRIP**, **The Ball**, **Chappie**, **R.E.P.O.**, **Sanctum** et **The Da Vinci Code**, le bouton **Afficher le poste réglé** permet de comparer le décor au repos et après validation. Les fichiers `-calibrated.png` et leurs prompts décrivent le second état. Le cadre et le pivot sont communs aux deux versions. Ce réglage de prévisualisation ne touche pas à la sauvegarde du jeu.
 
-La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 8 673 PNG transparents, dont 525 paires de passages et 18 paires de postes. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
+La commande `python3 scripts/bibleCite/browser.py --pack /tmp/quartiers.zip` écrit un dossier par Trame. Chaque dossier contient les PNG, les prompts individuels, le plan de production et le fichier `ancrages.json`. Le catalogue comprend 8 679 PNG transparents, dont 525 paires de passages et 18 paires de postes. Les dessins proviennent des calques du moteur. Les références en ligne sont des liens documentaires. Aucune image externe n’est chargée pour faire fonctionner le jeu ou la bible.
 
 ### Contrôler les variantes
 
@@ -1754,7 +2104,7 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Quartiers avec rallye photo et triptyque à débloquer | 525 / 525 | 100 % |
 | Clichés accessibles et relus en sauvegarde par simulation | 1 575 / 1 575 | 100 % |
 | Cartes postales de quartier déblocables | 525 / 525 | 100 % |
-| Approches des décors, passage fermé | 7 605 / 7 605 | 100 % |
+| Approches des décors, passage fermé | 7 611 / 7 611 | 100 % |
 | Quartiers avec prompt d’ensemble, export de sol et atelier de décors | 525 / 525 | 100 % |
 | Cœurs de quartiers avec plan et architecture entièrement spécifiques | 525 / 525 | 100 % |
 | Extensions avec fiche de lieu locale et centre sur mesure | 40 / 40 | 100 % |
@@ -1764,15 +2114,554 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Adaptations avec récit bilingue du premier panorama | 501 / 501 | 100 % |
 | Adaptations avec source externe | 501 / 501 | 100 % |
 | Adaptations avec source sur le lieu ou le décor | 501 / 501 | 100 % |
-| Univers avec missions de personnages, 289 missions au total | 250 / 525 | 47,62 % |
+| Univers avec au moins une des 564 missions de personnage | 525 / 525 | 100 % |
+| Quartiers avec horaires et météo locale | 525 / 525 | 100 % |
+| Tournées selon la phase et l’état du raccourci | 4 200 / 4 200 | 100 % |
+| Salles avec comptoir, gardien et boutique | 525 / 525 | 100 % |
+| Victoires accessibles, duel et expert | 1 050 / 1 050 | 100 % |
+| Combinaisons gagnantes vérifiées avec les deux bonus | 2 100 / 2 100 | 100 % |
+| Articles achetables pour l’éclaireur | 1 575 / 1 575 | 100 % |
 
 Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 275 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
+
+## Répertoire des gardiens
+
+Le lien du quartier ouvre le comptoir en entraînement. Le conseil décrit l’attaque de base. Les neuf familles de tirs se combinent avec la rotation du bouclier, les phases et la difficulté.
+
+| Quartier | Salle | Gardien | Accueil | Matière | Conseil |
+|---|---|---|---|---|---|
+| [28 Days Later](interieurs.html?world=28%20Days%20Later&counter=1) | Impériale du bus | Cale verrouillée | Ezra · archiviste de nuit | toile de fret | Avance entre les rangées obliques. |
+| [A Nightmare on Elm Street](interieurs.html?world=A%20Nightmare%20on%20Elm%20Street&counter=1) | La cave qui respire | Fournaise | Venn · mécanicien | scories de forge | Avance entre les rangées obliques. |
+| [Absolver: Downfall](interieurs.html?world=Absolver%3A%20Downfall&counter=1) | Cour des stèles | Midi fixe | Sola · maîtresse de cour | ambre solaire | Le quadrillage se resserre puis se rouvre. |
+| [Ado](interieurs.html?world=Ado&counter=1) | Régie du contre-jour | Midi fixe | Isel · régisseuse | ambre solaire | Le quadrillage se resserre puis se rouvre. |
+| [Adoprixtoxis](interieurs.html?world=Adoprixtoxis&counter=1) | Pont de veille | Œil oblique | Nell · quartier-maître | pierre de veille | Les impacts forment des losanges autour du noyau. |
+| [Aegea: War of the Moirai](interieurs.html?world=Aegea%3A%20War%20of%20the%20Moirai&counter=1) | Vestibule du mur pivotant | Dent de fer | Zora · épigraphiste | acier bleui | Deux colonnes avancent ensemble. |
+| [Aetherion: Seven Laws of Magic](interieurs.html?world=Aetherion%3A%20Seven%20Laws%20of%20Magic&counter=1) | Chambre du huitième visa | Sceau de cire | Tess · serrurière | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Aevum Fracture](interieurs.html?world=Aevum%20Fracture&counter=1) | Galerie de minuit | Heure perdue | Lio · aiguilleur | rouages dorés | Le quadrillage se resserre puis se rouvre. |
+| [Agony](interieurs.html?world=Agony&counter=1) | Voûte des racines | Fournaise | Zora · épigraphiste | scories de forge | Avance entre les rangées obliques. |
+| [Alien](interieurs.html?world=Alien&counter=1) | Conduits de recyclage | Dent de fer | Nell · quartier-maître | acier bleui | Avance entre les rangées obliques. |
+| [Alien 3](interieurs.html?world=Alien%203&counter=1) | Couloir des scories | Dent de fer | Venn · mécanicien | acier bleui | Évite la croix, puis les diagonales. |
+| [Alien Resurrection](interieurs.html?world=Alien%20Resurrection&counter=1) | Cuves cryogéniques | Dose critique | Mina · analyste de terrain | fibre stérile | Le danger glisse le long des diagonales. |
+| [Alien vs Predator](interieurs.html?world=Alien%20vs%20Predator&counter=1) | Nef sous la calotte | Front de givre | Zora · épigraphiste | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Alien: Covenant](interieurs.html?world=Alien%3A%20Covenant&counter=1) | Sacristie des cendres | Glas de bronze | Zora · épigraphiste | bronze gravé | Le tir passe d’un quart de salle à l’autre. |
+| [Alien: Romulus](interieurs.html?world=Alien%3A%20Romulus&counter=1) | Voie de contrôle 02 | Fréquence morte | Nell · quartier-maître | maille conductrice | Évite la croix, puis les diagonales. |
+| [Aliens](interieurs.html?world=Aliens&counter=1) | Barricades du poste Delta | Rempart mobile | Nell · quartier-maître | plaques composites | Évite la croix, puis les diagonales. |
+| [Aliens vs Predator: Requiem](interieurs.html?world=Aliens%20vs%20Predator%3A%20Requiem&counter=1) | Bloc de stase | Dose critique | Mina · analyste de terrain | fibre stérile | Avance entre les rangées obliques. |
+| [Altered Beast](interieurs.html?world=Altered%20Beast&counter=1) | Vestibule des fauves | Midi fixe | Zora · épigraphiste | ambre solaire | Évite la croix, puis les diagonales. |
+| [American Dad](interieurs.html?world=American%20Dad&counter=1) | Baie des écoutes | Fréquence morte | Lio · aiguilleur | maille conductrice | Le tir passe d’un quart de salle à l’autre. |
+| [Angels Fall First](interieurs.html?world=Angels%20Fall%20First&counter=1) | Halle des palans | Griffe du treuil | Venn · mécanicien | cordage de pont | Deux colonnes avancent ensemble. |
+| [Another](interieurs.html?world=Another&counter=1) | Bureau des absences | Sceau de cire | Ezra · archiviste de nuit | papier laqué | Avance entre les rangées obliques. |
+| [Ash vs Evil Dead](interieurs.html?world=Ash%20vs%20Evil%20Dead&counter=1) | Cuisine sur cales | Axe libre | Venn · mécanicien | gomme renforcée | Avance entre les rangées obliques. |
+| [ASMRZ](interieurs.html?world=ASMRZ&counter=1) | Salon des partitions | Clavier muet | Ophélie · intendante | ébène verni | Le quadrillage se resserre puis se rouvre. |
+| [Assassin's Creed](interieurs.html?world=Assassin's%20Creed&counter=1) | Séchoir des drapiers | Griffe du treuil | Ophélie · intendante | cordage de pont | Le tir passe d’un quart de salle à l’autre. |
+| [Asterix & Obelix](interieurs.html?world=Asterix%20%26%20Obelix&counter=1) | Réserve des broches | Fournaise | Ophélie · intendante | scories de forge | Deux colonnes avancent ensemble. |
+| [Atarashii Gakko](interieurs.html?world=Atarashii%20Gakko&counter=1) | Vestiaire du gymnase | Passe-partout | Sola · maîtresse de cour | fer forgé | Deux colonnes avancent ensemble. |
+| [Atomic Heart](interieurs.html?world=Atomic%20Heart&counter=1) | Salle des automates | Dent de fer | Mina · analyste de terrain | acier bleui | Deux colonnes avancent ensemble. |
+| [Attack on Titan](interieurs.html?world=Attack%20on%20Titan&counter=1) | Poste haut du châtelet | Rempart mobile | Zora · épigraphiste | plaques composites | Les impacts forment des losanges autour du noyau. |
+| [Aural Vampire](interieurs.html?world=Aural%20Vampire&counter=1) | Tribune de l’orgue | Clavier muet | Tess · serrurière | ébène verni | Le quadrillage se resserre puis se rouvre. |
+| [Avatar (Na'vi)](interieurs.html?world=Avatar%20%28Na'vi%29&counter=1) | Canopée des spores | Ronce vive | Sola · maîtresse de cour | soie de feuille | Le tir passe d’un quart de salle à l’autre. |
+| [Baby Cart](interieurs.html?world=Baby%20Cart&counter=1) | Palier des voyageurs | Axe libre | Sola · maîtresse de cour | gomme renforcée | Le tir passe d’un quart de salle à l’autre. |
+| [Babymetal](interieurs.html?world=Babymetal&counter=1) | Chambre de la sphère | Astre captif | Isel · régisseuse | poussière orbitale | Le quadrillage se resserre puis se rouvre. |
+| [Back to the Future](interieurs.html?world=Back%20to%20the%20Future&counter=1) | Tour de l’orage | Ciel fendu | Ophélie · intendante | quartz d’orage | Les impacts forment des losanges autour du noyau. |
+| [Band-Maid](interieurs.html?world=Band-Maid&counter=1) | Office de la desserte | Couvert royal | Ophélie · intendante | étain martelé | Deux colonnes avancent ensemble. |
+| [Banlieue 13](interieurs.html?world=Banlieue%2013&counter=1) | Salle des mises | Taille étoile | Lio · aiguilleur | facettes de cristal | Évite la croix, puis les diagonales. |
+| [Battle Royale](interieurs.html?world=Battle%20Royale&counter=1) | Casier des interdits | Glas de bronze | Ezra · archiviste de nuit | bronze gravé | Le faisceau balaie un côté à chaque tour. |
+| [Beat Banger — Safe Rhythm Studio](interieurs.html?world=Beat%20Banger%20%E2%80%94%20Safe%20Rhythm%20Studio&counter=1) | Cabine de tempo | Crête sonore | Isel · régisseuse | verre vibrant | Le quadrillage se resserre puis se rouvre. |
+| [Bella Poarch](interieurs.html?world=Bella%20Poarch&counter=1) | Réserve des marionnettes | Double jeu | Isel · régisseuse | velours de scène | Deux colonnes avancent ensemble. |
+| [Ben 10](interieurs.html?world=Ben%2010&counter=1) | Glacière de la route | Heure perdue | Lio · aiguilleur | rouages dorés | Le danger glisse le long des diagonales. |
+| [Bendy and the Ink Machine](interieurs.html?world=Bendy%20and%20the%20Ink%20Machine&counter=1) | Cylindres d’encrage | Dernière prise | Venn · mécanicien | pellicule argentée | Avance entre les rangées obliques. |
+| [Beyond Good & Evil](interieurs.html?world=Beyond%20Good%20%26%20Evil&counter=1) | Consigne du fret | Cale verrouillée | Nell · quartier-maître | toile de fret | Le faisceau balaie un côté à chaque tour. |
+| [Bible Black](interieurs.html?world=Bible%20Black&counter=1) | Salle du double sceau | Sceau de cire | Ophélie · intendante | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Big Mouth](interieurs.html?world=Big%20Mouth&counter=1) | Couloir des casiers | Passe-partout | Ophélie · intendante | fer forgé | Deux colonnes avancent ensemble. |
+| [Bigflo & Oli](interieurs.html?world=Bigflo%20%26%20Oli&counter=1) | Loge des micros | Porte-voix | Isel · régisseuse | fil de cuivre | Le quadrillage se resserre puis se rouvre. |
+| [Billie Eilish](interieurs.html?world=Billie%20Eilish&counter=1) | Chambre verte | Ronce vive | Lio · aiguilleur | soie de feuille | Avance entre les rangées obliques. |
+| [BioShock](interieurs.html?world=BioShock&counter=1) | Réserve de la pharmacie | Dose critique | Tess · serrurière | fibre stérile | Laisse passer les deux lignes de la vague. |
+| [BIT.TRIP](interieurs.html?world=BIT.TRIP&counter=1) | Piste des impulsions | Crête sonore | Lio · aiguilleur | verre vibrant | Le danger glisse le long des diagonales. |
+| [Black Eyed Peas](interieurs.html?world=Black%20Eyed%20Peas&counter=1) | Studio des reflets | Taille étoile | Isel · régisseuse | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Blackpink](interieurs.html?world=Blackpink&counter=1) | Loge du losange | Taille étoile | Isel · régisseuse | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Blade Runner](interieurs.html?world=Blade%20Runner&counter=1) | Laboratoire des négatifs | Dernière prise | Lio · aiguilleur | pellicule argentée | Le faisceau balaie un côté à chaque tour. |
+| [BlazBlue](interieurs.html?world=BlazBlue&counter=1) | Nef du soleil bas | Midi fixe | Sola · maîtresse de cour | ambre solaire | Évite la croix, puis les diagonales. |
+| [Borderlands](interieurs.html?world=Borderlands&counter=1) | Atelier des pare-chocs | Axe libre | Venn · mécanicien | gomme renforcée | Évite la croix, puis les diagonales. |
+| [Borderlands 2](interieurs.html?world=Borderlands%202&counter=1) | Barrage des cristaux de sel | Front de givre | Nell · quartier-maître | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Boruto: Naruto Next Generations](interieurs.html?world=Boruto%3A%20Naruto%20Next%20Generations&counter=1) | Galerie des échanges | Pli secret | Sola · maîtresse de cour | vélin filigrané | Le quadrillage se resserre puis se rouvre. |
+| [Boruto: Two Blue Vortex](interieurs.html?world=Boruto%3A%20Two%20Blue%20Vortex&counter=1) | Écran de veille éteint | Lune creuse | Sola · maîtresse de cour | argent lunaire | Avance entre les rangées obliques. |
+| [Breaking Bad](interieurs.html?world=Breaking%20Bad&counter=1) | Tunnel des rinceuses | Lame de fond | Venn · mécanicien | écume de verre | Le danger glisse le long des diagonales. |
+| [Bring Me the Horizon](interieurs.html?world=Bring%20Me%20the%20Horizon&counter=1) | Centrale d’aération | Vent contraire | Venn · mécanicien | bambou fendu | Les impacts forment des losanges autour du noyau. |
+| [BRINK](interieurs.html?world=BRINK&counter=1) | Coursive des radeaux | Lame de fond | Ezra · archiviste de nuit | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Brütal Legend](interieurs.html?world=Br%C3%BCtal%20Legend&counter=1) | L’Arène des amplis | Face cachée | Isel · régisseuse | vinyle nacré | Évite la croix, puis les diagonales. |
+| [Buckethead](interieurs.html?world=Buckethead&counter=1) | Treuil du géant | Griffe du treuil | Venn · mécanicien | cordage de pont | Deux colonnes avancent ensemble. |
+| [Buckshot Roulette](interieurs.html?world=Buckshot%20Roulette&counter=1) | Régie à huis clos | Crête sonore | Isel · régisseuse | verre vibrant | Le faisceau balaie un côté à chaque tour. |
+| [Buffy the Vampire Slayer](interieurs.html?world=Buffy%20the%20Vampire%20Slayer&counter=1) | Réserve des grimoires | Sceau de cire | Ophélie · intendante | papier laqué | Le tir passe d’un quart de salle à l’autre. |
+| [Camera Cafe](interieurs.html?world=Camera%20Cafe&counter=1) | Fichier des pauses | Couvert royal | Ezra · archiviste de nuit | étain martelé | Le quadrillage se resserre puis se rouvre. |
+| [Cells at Work!](interieurs.html?world=Cells%20at%20Work!&counter=1) | Réserve de plaquettes | Dose critique | Mina · analyste de terrain | fibre stérile | Les impacts forment des losanges autour du noyau. |
+| [Chainsaw Man](interieurs.html?world=Chainsaw%20Man&counter=1) | Mezzanine sans fin | Heure perdue | Ezra · archiviste de nuit | rouages dorés | Le tir passe d’un quart de salle à l’autre. |
+| [Chappie](interieurs.html?world=Chappie&counter=1) | Banc des servomoteurs | Arc électrique | Venn · mécanicien | filament chargé | Évite la croix, puis les diagonales. |
+| [Charmed](interieurs.html?world=Charmed&counter=1) | Mezzanine des charmes | Lune creuse | Ophélie · intendante | argent lunaire | Le tir passe d’un quart de salle à l’autre. |
+| [Chicken Run](interieurs.html?world=Chicken%20Run&counter=1) | Quai des fausses livraisons | Cale verrouillée | Venn · mécanicien | toile de fret | Deux colonnes avancent ensemble. |
+| [Choo-Choo Charles](interieurs.html?world=Choo-Choo%20Charles&counter=1) | Cabine à vapeur | Axe libre | Venn · mécanicien | gomme renforcée | Évite la croix, puis les diagonales. |
+| [Chucky](interieurs.html?world=Chucky&counter=1) | Filtre des jouets | Vent contraire | Venn · mécanicien | bambou fendu | Avance entre les rangées obliques. |
+| [Cloverfield](interieurs.html?world=Cloverfield&counter=1) | Fourgon des secours | Fréquence morte | Ezra · archiviste de nuit | maille conductrice | Les impacts forment des losanges autour du noyau. |
+| [Commando](interieurs.html?world=Commando&counter=1) | Chambre des deux jets | Lame de fond | Venn · mécanicien | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Cool Spot](interieurs.html?world=Cool%20Spot&counter=1) | Comptoir des glaçons | Face cachée | Isel · régisseuse | vinyle nacré | Le danger glisse le long des diagonales. |
+| [Counter-Strike](interieurs.html?world=Counter-Strike&counter=1) | Galerie des transmissions | Fréquence morte | Nell · quartier-maître | maille conductrice | Évite la croix, puis les diagonales. |
+| [Cowboy Bebop](interieurs.html?world=Cowboy%20Bebop&counter=1) | Compartiment du manifeste | Sceau de cire | Nell · quartier-maître | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Crash Bandicoot](interieurs.html?world=Crash%20Bandicoot&counter=1) | Le monte-charge aux mangues | Cale verrouillée | Venn · mécanicien | toile de fret | Le tir passe d’un quart de salle à l’autre. |
+| [Croc](interieurs.html?world=Croc&counter=1) | Tanière des baies gelées | Ronce vive | Sola · maîtresse de cour | soie de feuille | Le danger glisse le long des diagonales. |
+| [Croc: Legend of the Gobbos](interieurs.html?world=Croc%3A%20Legend%20of%20the%20Gobbos&counter=1) | Les marches de sève | Ronce vive | Ophélie · intendante | soie de feuille | Le tir passe d’un quart de salle à l’autre. |
+| [Crypt of the NecroDancer](interieurs.html?world=Crypt%20of%20the%20NecroDancer&counter=1) | Clavier de la crypte | Clavier muet | Zora · épigraphiste | ébène verni | Le quadrillage se resserre puis se rouvre. |
+| [Crysis](interieurs.html?world=Crysis&counter=1) | Poste des courants froids | Front de givre | Nell · quartier-maître | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Cthulhu](interieurs.html?world=Cthulhu&counter=1) | Crypte du ressac | Œil oblique | Zora · épigraphiste | pierre de veille | Laisse passer les deux lignes de la vague. |
+| [Cuphead](interieurs.html?world=Cuphead&counter=1) | Galerie de tir foraine | Étoile filante | Isel · régisseuse | mica étoilé | Évite la croix, puis les diagonales. |
+| [Cyberpunk](interieurs.html?world=Cyberpunk&counter=1) | Clinique des optiques | Œil oblique | Lio · aiguilleur | pierre de veille | Le quadrillage se resserre puis se rouvre. |
+| [Cyberpunk: Edgerunners](interieurs.html?world=Cyberpunk%3A%20Edgerunners&counter=1) | Appartements sous la voie | Arc électrique | Lio · aiguilleur | filament chargé | Le tir passe d’un quart de salle à l’autre. |
+| [Daft Punk](interieurs.html?world=Daft%20Punk&counter=1) | Salle des vocodeurs | Porte-voix | Lio · aiguilleur | fil de cuivre | Le quadrillage se resserre puis se rouvre. |
+| [Daikatana](interieurs.html?world=Daikatana&counter=1) | Couloir des turbines | Vent contraire | Venn · mécanicien | bambou fendu | Évite la croix, puis les diagonales. |
+| [Dandadan](interieurs.html?world=Dandadan&counter=1) | Vestibule des talismans | Glas de bronze | Sola · maîtresse de cour | bronze gravé | Le quadrillage se resserre puis se rouvre. |
+| [Dante's Inferno](interieurs.html?world=Dante's%20Inferno&counter=1) | Caveau du passeur | Ancre des brumes | Zora · épigraphiste | nacre des quais | Laisse passer les deux lignes de la vague. |
+| [Dark Souls](interieurs.html?world=Dark%20Souls&counter=1) | Crypte de l’hospice | Passe-partout | Zora · épigraphiste | fer forgé | Avance entre les rangées obliques. |
+| [Day of the Dead](interieurs.html?world=Day%20of%20the%20Dead&counter=1) | Unité de réveil | Dose critique | Mina · analyste de terrain | fibre stérile | Avance entre les rangées obliques. |
+| [Dead by Daylight](interieurs.html?world=Dead%20by%20Daylight&counter=1) | Étau des disparus | Dent de fer | Venn · mécanicien | acier bleui | Avance entre les rangées obliques. |
+| [Dead Rising](interieurs.html?world=Dead%20Rising&counter=1) | Galerie au sol ciré | Cale verrouillée | Ezra · archiviste de nuit | toile de fret | Le danger glisse le long des diagonales. |
+| [Dead Space](interieurs.html?world=Dead%20Space&counter=1) | Timonerie de secours | Axe libre | Nell · quartier-maître | gomme renforcée | Les impacts forment des losanges autour du noyau. |
+| [Deadman Wonderland](interieurs.html?world=Deadman%20Wonderland&counter=1) | Fosse des condamnés | Double jeu | Isel · régisseuse | velours de scène | Évite la croix, puis les diagonales. |
+| [Deadmau5](interieurs.html?world=Deadmau5&counter=1) | Moteurs du cube | Dent de fer | Venn · mécanicien | acier bleui | Les impacts forment des losanges autour du noyau. |
+| [Death Note](interieurs.html?world=Death%20Note&counter=1) | Inventaire sous scellés | Sceau de cire | Tess · serrurière | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Defiance](interieurs.html?world=Defiance&counter=1) | Sous-station du néon | Arc électrique | Lio · aiguilleur | filament chargé | Les impacts forment des losanges autour du noyau. |
+| [Demon Slayer](interieurs.html?world=Demon%20Slayer&counter=1) | Palier inversé | Lune creuse | Sola · maîtresse de cour | argent lunaire | Le faisceau balaie un côté à chaque tour. |
+| [Deponia](interieurs.html?world=Deponia&counter=1) | Compacteur à pédales | Dent de fer | Venn · mécanicien | acier bleui | Deux colonnes avancent ensemble. |
+| [Despicer](interieurs.html?world=Despicer&counter=1) | Foyer des braises | Fournaise | Venn · mécanicien | scories de forge | Avance entre les rangées obliques. |
+| [Deus Ex](interieurs.html?world=Deus%20Ex&counter=1) | Clinique des augmentations | Œil oblique | Mina · analyste de terrain | pierre de veille | Le faisceau balaie un côté à chaque tour. |
+| [Devil May Cry](interieurs.html?world=Devil%20May%20Cry&counter=1) | Narthex des lames | Fournaise | Zora · épigraphiste | scories de forge | Évite la croix, puis les diagonales. |
+| [Devilman](interieurs.html?world=Devilman&counter=1) | Fosse de la lune noire | Lune creuse | Zora · épigraphiste | argent lunaire | Évite la croix, puis les diagonales. |
+| [Die Antwoord](interieurs.html?world=Die%20Antwoord&counter=1) | Entrepôt bichrome | Cale verrouillée | Lio · aiguilleur | toile de fret | Deux colonnes avancent ensemble. |
+| [Digimon](interieurs.html?world=Digimon&counter=1) | Serre numérique | Ronce vive | Lio · aiguilleur | soie de feuille | Le danger glisse le long des diagonales. |
+| [Digimon Celestial Rift](interieurs.html?world=Digimon%20Celestial%20Rift&counter=1) | Salle des orbites | Astre captif | Mina · analyste de terrain | poussière orbitale | Le quadrillage se resserre puis se rouvre. |
+| [Digital Circus](interieurs.html?world=Digital%20Circus&counter=1) | Piste des étoiles filantes | Étoile filante | Isel · régisseuse | mica étoilé | Le danger glisse le long des diagonales. |
+| [Dino Crisis](interieurs.html?world=Dino%20Crisis&counter=1) | Bunker 03 · laboratoire | Rempart mobile | Mina · analyste de terrain | plaques composites | Avance entre les rangées obliques. |
+| [Discipline: The Record of a Crusade](interieurs.html?world=Discipline%3A%20The%20Record%20of%20a%20Crusade&counter=1) | Chancellerie des cachets | Sceau de cire | Ophélie · intendante | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Discworld](interieurs.html?world=Discworld&counter=1) | Loges à contrepoids | Lune creuse | Isel · régisseuse | argent lunaire | Le tir passe d’un quart de salle à l’autre. |
+| [Disenchantment](interieurs.html?world=Disenchantment&counter=1) | Balcon des tonneaux | Couvert royal | Ophélie · intendante | étain martelé | Le tir passe d’un quart de salle à l’autre. |
+| [Doom](interieurs.html?world=Doom&counter=1) | Batteries du gouffre | Fournaise | Nell · quartier-maître | scories de forge | Évite la croix, puis les diagonales. |
+| [Doom Sweeper — Safe Apocalypse](interieurs.html?world=Doom%20Sweeper%20%E2%80%94%20Safe%20Apocalypse&counter=1) | Antenne du bivouac | Fréquence morte | Nell · quartier-maître | maille conductrice | Les impacts forment des losanges autour du noyau. |
+| [Dragon Ball Z](interieurs.html?world=Dragon%20Ball%20Z&counter=1) | Grenier des semences | Ronce vive | Sola · maîtresse de cour | soie de feuille | Le faisceau balaie un côté à chaque tour. |
+| [Duke Nukem](interieurs.html?world=Duke%20Nukem&counter=1) | Salle des basses | Crête sonore | Lio · aiguilleur | verre vibrant | Évite la croix, puis les diagonales. |
+| [Dungeon Meshi](interieurs.html?world=Dungeon%20Meshi&counter=1) | Cuisine des profondeurs | Couvert royal | Venn · mécanicien | étain martelé | Le quadrillage se resserre puis se rouvre. |
+| [Dynamite Duke](interieurs.html?world=Dynamite%20Duke&counter=1) | Hangar du convoi | Cale verrouillée | Nell · quartier-maître | toile de fret | Les impacts forment des losanges autour du noyau. |
+| [E.Y.E: Divine Cybermancy](interieurs.html?world=E.Y.E%3A%20Divine%20Cybermancy&counter=1) | Transept oriental | Midi fixe | Tess · serrurière | ambre solaire | Le quadrillage se resserre puis se rouvre. |
+| [Early Edition](interieurs.html?world=Early%20Edition&counter=1) | Horloge de la rédaction | Heure perdue | Ezra · archiviste de nuit | rouages dorés | Le quadrillage se resserre puis se rouvre. |
+| [Earthworm Jim](interieurs.html?world=Earthworm%20Jim&counter=1) | Ferrailles en orbite | Dernier étage | Venn · mécanicien | titane orbital | Deux colonnes avancent ensemble. |
+| [Ecco the Dolphin](interieurs.html?world=Ecco%20the%20Dolphin&counter=1) | Patinoire des récifs | Lame de fond | Zora · épigraphiste | écume de verre | Le danger glisse le long des diagonales. |
+| [Elfen Lied](interieurs.html?world=Elfen%20Lied&counter=1) | Défenses sous verre | Dose critique | Mina · analyste de terrain | fibre stérile | Évite la croix, puis les diagonales. |
+| [Elvira](interieurs.html?world=Elvira&counter=1) | Cabine de projection | Dernière prise | Isel · régisseuse | pellicule argentée | Avance entre les rangées obliques. |
+| [Eminem](interieurs.html?world=Eminem&counter=1) | Studio des prises | Porte-voix | Isel · régisseuse | fil de cuivre | Le quadrillage se resserre puis se rouvre. |
+| [Evil Dead](interieurs.html?world=Evil%20Dead&counter=1) | Faux fond de la cave | Passe-partout | Ophélie · intendante | fer forgé | Avance entre les rangées obliques. |
+| [Evil Dead (2013)](interieurs.html?world=Evil%20Dead%20%282013%29&counter=1) | Réduit des ronces | Ronce vive | Ophélie · intendante | soie de feuille | Avance entre les rangées obliques. |
+| [Evolution](interieurs.html?world=Evolution&counter=1) | Laboratoire des reflets | Œil oblique | Mina · analyste de terrain | pierre de veille | Avance entre les rangées obliques. |
+| [Evolution: The Animated Series](interieurs.html?world=Evolution%3A%20The%20Animated%20Series&counter=1) | Réserve chromatique | Taille étoile | Mina · analyste de terrain | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Evolve](interieurs.html?world=Evolve&counter=1) | Conduite des eaux grises | Griffe du treuil | Venn · mécanicien | cordage de pont | Laisse passer les deux lignes de la vague. |
+| [Exit 8](interieurs.html?world=Exit%208&counter=1) | Interphone du huitième | Œil oblique | Ezra · archiviste de nuit | pierre de veille | Le tir passe d’un quart de salle à l’autre. |
+| [Extreme Ghostbusters](interieurs.html?world=Extreme%20Ghostbusters&counter=1) | Anneaux de confinement | Ciel fendu | Mina · analyste de terrain | quartz d’orage | Les impacts forment des losanges autour du noyau. |
+| [F.E.A.R.](interieurs.html?world=F.E.A.R.&counter=1) | Dépôt des appels perdus | Pli secret | Ezra · archiviste de nuit | vélin filigrané | Avance entre les rangées obliques. |
+| [Fallout](interieurs.html?world=Fallout&counter=1) | Dortoir des jumeaux | Lune creuse | Nell · quartier-maître | argent lunaire | Avance entre les rangées obliques. |
+| [Famille Pirate](interieurs.html?world=Famille%20Pirate&counter=1) | Entrepont du butin | Ancre des brumes | Venn · mécanicien | nacre des quais | Le tir passe d’un quart de salle à l’autre. |
+| [Family Guy](interieurs.html?world=Family%20Guy&counter=1) | Sous-sol de la glacière | Couvert royal | Ophélie · intendante | étain martelé | Le danger glisse le long des diagonales. |
+| [Fantomas](interieurs.html?world=Fantomas&counter=1) | Poste des paraboles | Fréquence morte | Lio · aiguilleur | maille conductrice | Le faisceau balaie un côté à chaque tour. |
+| [Final Fantasy VII](interieurs.html?world=Final%20Fantasy%20VII&counter=1) | Conduite de dérivation | Vent contraire | Venn · mécanicien | bambou fendu | Laisse passer les deux lignes de la vague. |
+| [Final Fantasy VIII](interieurs.html?world=Final%20Fantasy%20VIII&counter=1) | Les rayons suspendus | Sceau de cire | Ophélie · intendante | papier laqué | Le tir passe d’un quart de salle à l’autre. |
+| [Final Fantasy XIII](interieurs.html?world=Final%20Fantasy%20XIII&counter=1) | Passerelle de givre | Arc électrique | Lio · aiguilleur | filament chargé | Le danger glisse le long des diagonales. |
+| [Final Fantasy XV](interieurs.html?world=Final%20Fantasy%20XV&counter=1) | Loggia des régisseurs | Étoile filante | Isel · régisseuse | mica étoilé | Le tir passe d’un quart de salle à l’autre. |
+| [Finding Frankie](interieurs.html?world=Finding%20Frankie&counter=1) | Toboggan en mousse | Double jeu | Isel · régisseuse | velours de scène | Le danger glisse le long des diagonales. |
+| [Flashback](interieurs.html?world=Flashback&counter=1) | Module amnésique | Astre captif | Mina · analyste de terrain | poussière orbitale | Le faisceau balaie un côté à chaque tour. |
+| [Freddi Fish](interieurs.html?world=Freddi%20Fish&counter=1) | Écrin de nacre | Ancre des brumes | Tess · serrurière | nacre des quais | Laisse passer les deux lignes de la vague. |
+| [Friday the 13th](interieurs.html?world=Friday%20the%2013th&counter=1) | Office du camp désert | Couvert royal | Ophélie · intendante | étain martelé | Avance entre les rangées obliques. |
+| [Frieren: Beyond Journeys End](interieurs.html?world=Frieren%3A%20Beyond%20Journeys%20End&counter=1) | Herbier du grenier | Corolle de verre | Ophélie · intendante | pétales tressés | Le tir passe d’un quart de salle à l’autre. |
+| [From](interieurs.html?world=From&counter=1) | Le palier des silhouettes | Lune creuse | Ophélie · intendante | argent lunaire | Le tir passe d’un quart de salle à l’autre. |
+| [Fullmetal Alchemist](interieurs.html?world=Fullmetal%20Alchemist&counter=1) | Greffe des transmutations | Contrepoids | Tess · serrurière | bronze de balance | Le quadrillage se resserre puis se rouvre. |
+| [Futurama](interieurs.html?world=Futurama&counter=1) | Bagagerie orbitale | Pli secret | Lio · aiguilleur | vélin filigrané | Deux colonnes avancent ensemble. |
+| [Gantz](interieurs.html?world=Gantz&counter=1) | La chambre sans reflet | Œil oblique | Lio · aiguilleur | pierre de veille | Évite la croix, puis les diagonales. |
+| [Gears of War](interieurs.html?world=Gears%20of%20War&counter=1) | Tribune de défense | Rempart mobile | Nell · quartier-maître | plaques composites | Évite la croix, puis les diagonales. |
+| [Gex](interieurs.html?world=Gex&counter=1) | Projecteur à rebours | Dernière prise | Isel · régisseuse | pellicule argentée | Le quadrillage se resserre puis se rouvre. |
+| [Ghost](interieurs.html?world=Ghost&counter=1) | Grand soufflet | Vent contraire | Tess · serrurière | bambou fendu | Le quadrillage se resserre puis se rouvre. |
+| [Ghost in the Shell](interieurs.html?world=Ghost%20in%20the%20Shell&counter=1) | Antenne de dérivation | Fréquence morte | Lio · aiguilleur | maille conductrice | Le faisceau balaie un côté à chaque tour. |
+| [Ghostbusters](interieurs.html?world=Ghostbusters&counter=1) | Paratonnerres du temple | Ciel fendu | Ophélie · intendante | quartz d’orage | Évite la croix, puis les diagonales. |
+| [Ghosts of Mars](interieurs.html?world=Ghosts%20of%20Mars&counter=1) | Dépôt du wagon | Cale verrouillée | Venn · mécanicien | toile de fret | Deux colonnes avancent ensemble. |
+| [Goat Simulator](interieurs.html?world=Goat%20Simulator&counter=1) | Baluchons de luzerne | Ronce vive | Venn · mécanicien | soie de feuille | Deux colonnes avancent ensemble. |
+| [Godzilla](interieurs.html?world=Godzilla&counter=1) | Standard antisismique | Ciel fendu | Ezra · archiviste de nuit | quartz d’orage | Les impacts forment des losanges autour du noyau. |
+| [Godzilla The Animated Series](interieurs.html?world=Godzilla%20The%20Animated%20Series&counter=1) | Cuves littorales | Lame de fond | Mina · analyste de terrain | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Goemon's Great Adventure](interieurs.html?world=Goemon's%20Great%20Adventure&counter=1) | Carillon des marchands | Glas de bronze | Sola · maîtresse de cour | bronze gravé | Le tir passe d’un quart de salle à l’autre. |
+| [Gorillaz](interieurs.html?world=Gorillaz&counter=1) | Ballasts du moulin | Axe libre | Tess · serrurière | gomme renforcée | Laisse passer les deux lignes de la vague. |
+| [Gremlins](interieurs.html?world=Gremlins&counter=1) | Balcon de minuit | Dernière prise | Isel · régisseuse | pellicule argentée | Évite la croix, puis les diagonales. |
+| [GTFO](interieurs.html?world=GTFO&counter=1) | Chambre de purge | Dose critique | Nell · quartier-maître | fibre stérile | Avance entre les rangées obliques. |
+| [Guilty Gear](interieurs.html?world=Guilty%20Gear&counter=1) | Orangerie des rouages | Corolle de verre | Sola · maîtresse de cour | pétales tressés | Le tir passe d’un quart de salle à l’autre. |
+| [Guitar Hero](interieurs.html?world=Guitar%20Hero&counter=1) | Pupitre des retours | Crête sonore | Isel · régisseuse | verre vibrant | Le quadrillage se resserre puis se rouvre. |
+| [Gunnm](interieurs.html?world=Gunnm&counter=1) | Glissière des stands | Axe libre | Venn · mécanicien | gomme renforcée | Le danger glisse le long des diagonales. |
+| [Guns N Roses](interieurs.html?world=Guns%20N%20Roses&counter=1) | Poursuite de scène | Lampe de veille | Isel · régisseuse | laiton poli | Le quadrillage se resserre puis se rouvre. |
+| [Gushing over Magical Girls — Safe Adult Reinterpretation](interieurs.html?world=Gushing%20over%20Magical%20Girls%20%E2%80%94%20Safe%20Adult%20Reinterpretation&counter=1) | Pavillon de la cible | Œil oblique | Sola · maîtresse de cour | pierre de veille | Le quadrillage se resserre puis se rouvre. |
+| [H2G2](interieurs.html?world=H2G2&counter=1) | Cabine des fréquences | Fréquence morte | Nell · quartier-maître | maille conductrice | Le quadrillage se resserre puis se rouvre. |
+| [Half-Life](interieurs.html?world=Half-Life&counter=1) | Salle de métrologie | Contrepoids | Mina · analyste de terrain | bronze de balance | Avance entre les rangées obliques. |
+| [Halloween](interieurs.html?world=Halloween&counter=1) | Garage sans fenêtre | Lampe de veille | Venn · mécanicien | laiton poli | Avance entre les rangées obliques. |
+| [Halo](interieurs.html?world=Halo&counter=1) | Batterie du quai ouest | Rempart mobile | Nell · quartier-maître | plaques composites | Les impacts forment des losanges autour du noyau. |
+| [Happy Wheels](interieurs.html?world=Happy%20Wheels&counter=1) | Pente des tribunes | Axe libre | Venn · mécanicien | gomme renforcée | Le danger glisse le long des diagonales. |
+| [Harry Potter](interieurs.html?world=Harry%20Potter&counter=1) | Courrier des hiboux | Pli secret | Ophélie · intendante | vélin filigrané | Le faisceau balaie un côté à chaque tour. |
+| [HAWKEN](interieurs.html?world=HAWKEN&counter=1) | Atelier du pilote | Dent de fer | Nell · quartier-maître | acier bleui | Évite la croix, puis les diagonales. |
+| [Haydee — Safe Adaptation](interieurs.html?world=Haydee%20%E2%80%94%20Safe%20Adaptation&counter=1) | Coursive des grilles | Passe-partout | Mina · analyste de terrain | fer forgé | Le faisceau balaie un côté à chaque tour. |
+| [Hazbin Hotel](interieurs.html?world=Hazbin%20Hotel&counter=1) | Conciergerie de l’hôtel | Glas de bronze | Ophélie · intendante | bronze gravé | Le faisceau balaie un côté à chaque tour. |
+| [Heart Eyes](interieurs.html?world=Heart%20Eyes&counter=1) | Chambre noire du cinéma | Dernière prise | Isel · régisseuse | pellicule argentée | Avance entre les rangées obliques. |
+| [Heart of Darkness](interieurs.html?world=Heart%20of%20Darkness&counter=1) | Lanterne des plumes | Midi fixe | Sola · maîtresse de cour | ambre solaire | Avance entre les rangées obliques. |
+| [Heavy Metal 2000](interieurs.html?world=Heavy%20Metal%202000&counter=1) | Quai du wagonnet | Cale verrouillée | Venn · mécanicien | toile de fret | Deux colonnes avancent ensemble. |
+| [Helios 56](interieurs.html?world=Helios%2056&counter=1) | Salle des consignes solaires | Midi fixe | Nell · quartier-maître | ambre solaire | Deux colonnes avancent ensemble. |
+| [Hell House LLC](interieurs.html?world=Hell%20House%20LLC&counter=1) | Escalier de service | Passe-partout | Ezra · archiviste de nuit | fer forgé | Avance entre les rangées obliques. |
+| [Hellblade: Senua’s Sacrifice](interieurs.html?world=Hellblade%3A%20Senua%E2%80%99s%20Sacrifice&counter=1) | Membrures de l’épave | Ancre des brumes | Zora · épigraphiste | nacre des quais | Laisse passer les deux lignes de la vague. |
+| [Hello Neighbor](interieurs.html?world=Hello%20Neighbor&counter=1) | Couloir des serrures | Passe-partout | Ophélie · intendante | fer forgé | Le tir passe d’un quart de salle à l’autre. |
+| [Hellraiser](interieurs.html?world=Hellraiser&counter=1) | Malle du grenier | Griffe du treuil | Tess · serrurière | cordage de pont | Avance entre les rangées obliques. |
+| [Helluva Boss](interieurs.html?world=Helluva%20Boss&counter=1) | Bureau du courrier | Pli secret | Ophélie · intendante | vélin filigrané | Le faisceau balaie un côté à chaque tour. |
+| [Hexen](interieurs.html?world=Hexen&counter=1) | Tour des sept reflets | Taille étoile | Zora · épigraphiste | facettes de cristal | Le tir passe d’un quart de salle à l’autre. |
+| [HITMAN — World of Assassination](interieurs.html?world=HITMAN%20%E2%80%94%20World%20of%20Assassination&counter=1) | Salon des topiaires | Corolle de verre | Ophélie · intendante | pétales tressés | Le faisceau balaie un côté à chaque tour. |
+| [Home Alone](interieurs.html?world=Home%20Alone&counter=1) | Vestibule savonné | Front de givre | Ophélie · intendante | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Horizon Zero Dawn](interieurs.html?world=Horizon%20Zero%20Dawn&counter=1) | Flèche des automates | Midi fixe | Venn · mécanicien | ambre solaire | Évite la croix, puis les diagonales. |
+| [Hoshi](interieurs.html?world=Hoshi&counter=1) | Sous-sol des jets | Lame de fond | Tess · serrurière | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Hotline Miami](interieurs.html?world=Hotline%20Miami&counter=1) | Terrasse du plongeoir | Lame de fond | Lio · aiguilleur | écume de verre | Évite la croix, puis les diagonales. |
+| [House of 1000 Corpses](interieurs.html?world=House%20of%201000%20Corpses&counter=1) | Pièce aux clés | Passe-partout | Ophélie · intendante | fer forgé | Avance entre les rangées obliques. |
+| [House of the Dead](interieurs.html?world=House%20of%20the%20Dead&counter=1) | Transept des morts | Glas de bronze | Zora · épigraphiste | bronze gravé | Évite la croix, puis les diagonales. |
+| [House of the Dead 2](interieurs.html?world=House%20of%20the%20Dead%202&counter=1) | Salle de bal des hautes eaux | Lame de fond | Ophélie · intendante | écume de verre | Laisse passer les deux lignes de la vague. |
+| [House of the Dead 3](interieurs.html?world=House%20of%20the%20Dead%203&counter=1) | Banque de tissus gelés | Dose critique | Mina · analyste de terrain | fibre stérile | Le danger glisse le long des diagonales. |
+| [How to Make a Monster](interieurs.html?world=How%20to%20Make%20a%20Monster&counter=1) | Banc de parallaxe | Œil oblique | Mina · analyste de terrain | pierre de veille | Avance entre les rangées obliques. |
+| [Ice Age](interieurs.html?world=Ice%20Age&counter=1) | Goulet du glacier | Front de givre | Yuri · veilleur des glaces | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Ilyr Concordat](interieurs.html?world=Ilyr%20Concordat&counter=1) | Salle des actes muets | Sceau de cire | Zora · épigraphiste | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Imperium Aeternum](interieurs.html?world=Imperium%20Aeternum&counter=1) | Tombeau des quatre noms | Sceau de cire | Zora · épigraphiste | papier laqué | Le quadrillage se resserre puis se rouvre. |
+| [Indila](interieurs.html?world=Indila&counter=1) | Cave du canal | Lame de fond | Tess · serrurière | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Infernum: Nine Pits](interieurs.html?world=Infernum%3A%20Nine%20Pits&counter=1) | Registre des dettes | Sceau de cire | Venn · mécanicien | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Inside Out](interieurs.html?world=Inside%20Out&counter=1) | Silo des souvenirs | Taille étoile | Lio · aiguilleur | facettes de cristal | Le tir passe d’un quart de salle à l’autre. |
+| [Insidious](interieurs.html?world=Insidious&counter=1) | Couloir des portes rouges | Lampe de veille | Ophélie · intendante | laiton poli | Avance entre les rangées obliques. |
+| [Interstellar Marines](interieurs.html?world=Interstellar%20Marines&counter=1) | Alcôve des capteurs | Œil oblique | Nell · quartier-maître | pierre de veille | Le faisceau balaie un côté à chaque tour. |
+| [Inuyashiki](interieurs.html?world=Inuyashiki&counter=1) | Central de veille | Fréquence morte | Ezra · archiviste de nuit | maille conductrice | Évite la croix, puis les diagonales. |
+| [Invincible](interieurs.html?world=Invincible&counter=1) | Dalle des navettes | Axe libre | Ezra · archiviste de nuit | gomme renforcée | Le tir passe d’un quart de salle à l’autre. |
+| [Iron Sky](interieurs.html?world=Iron%20Sky&counter=1) | Soute des bobines | Face cachée | Nell · quartier-maître | vinyle nacré | Les impacts forment des losanges autour du noyau. |
+| [Iron Tempest](interieurs.html?world=Iron%20Tempest&counter=1) | Soute du registre | Sceau de cire | Nell · quartier-maître | papier laqué | Avance entre les rangées obliques. |
+| [Italian Brainrot](interieurs.html?world=Italian%20Brainrot&counter=1) | Studio du raccord | Dernière prise | Lio · aiguilleur | pellicule argentée | Le quadrillage se resserre puis se rouvre. |
+| [Jersey Devil](interieurs.html?world=Jersey%20Devil&counter=1) | Tour des ailes | Ronce vive | Zora · épigraphiste | soie de feuille | Le faisceau balaie un côté à chaque tour. |
+| [Jet Set Radio](interieurs.html?world=Jet%20Set%20Radio&counter=1) | Régie pirate sur le toit | Crête sonore | Lio · aiguilleur | verre vibrant | Le quadrillage se resserre puis se rouvre. |
+| [John Wick](interieurs.html?world=John%20Wick&counter=1) | Étuve des draps rouges | Vent contraire | Sola · maîtresse de cour | bambou fendu | Évite la croix, puis les diagonales. |
+| [JoJo's Bizarre Adventure](interieurs.html?world=JoJo's%20Bizarre%20Adventure&counter=1) | Galerie du zénith | Étoile filante | Sola · maîtresse de cour | mica étoilé | Le tir passe d’un quart de salle à l’autre. |
+| [Joker New 52](interieurs.html?world=Joker%20New%2052&counter=1) | Bureau des déviations | Fréquence morte | Lio · aiguilleur | maille conductrice | Le faisceau balaie un côté à chaque tour. |
+| [Kaamelott](interieurs.html?world=Kaamelott&counter=1) | Réserve du bailli | Contrepoids | Ophélie · intendante | bronze de balance | Deux colonnes avancent ensemble. |
+| [Karune Cal](interieurs.html?world=Karune%20Cal&counter=1) | Gril des cintres | Double jeu | Isel · régisseuse | velours de scène | Deux colonnes avancent ensemble. |
+| [Kazaam](interieurs.html?world=Kazaam&counter=1) | Coulisses du génie | Étoile filante | Ophélie · intendante | mica étoilé | Deux colonnes avancent ensemble. |
+| [Kemet: The Devoured Sun](interieurs.html?world=Kemet%3A%20The%20Devoured%20Sun&counter=1) | Antichambre du cartouche | Œil oblique | Zora · épigraphiste | pierre de veille | Le faisceau balaie un côté à chaque tour. |
+| [Kill Bill](interieurs.html?world=Kill%20Bill&counter=1) | Paravent des lames | Corolle de verre | Sola · maîtresse de cour | pétales tressés | Évite la croix, puis les diagonales. |
+| [Killer Instinct](interieurs.html?world=Killer%20Instinct&counter=1) | Autel du tigre | Fournaise | Sola · maîtresse de cour | scories de forge | Évite la croix, puis les diagonales. |
+| [Killer Tomatoes from Outer Space](interieurs.html?world=Killer%20Tomatoes%20from%20Outer%20Space&counter=1) | Serre des couleurs | Ronce vive | Mina · analyste de terrain | soie de feuille | Deux colonnes avancent ensemble. |
+| [Killing Floor 2](interieurs.html?world=Killing%20Floor%202&counter=1) | Poste de la brèche | Rempart mobile | Nell · quartier-maître | plaques composites | Les impacts forment des losanges autour du noyau. |
+| [Killzone](interieurs.html?world=Killzone&counter=1) | Parvis des décrets | Rempart mobile | Nell · quartier-maître | plaques composites | Évite la croix, puis les diagonales. |
+| [Korn](interieurs.html?world=Korn&counter=1) | Rampe des coulisses | Étoile filante | Venn · mécanicien | mica étoilé | Avance entre les rangées obliques. |
+| [Kung Pow](interieurs.html?world=Kung%20Pow&counter=1) | Salle des trois bras | Vent contraire | Sola · maîtresse de cour | bambou fendu | Le quadrillage se resserre puis se rouvre. |
+| [Kyary Pamyu Pamyu](interieurs.html?world=Kyary%20Pamyu%20Pamyu&counter=1) | Chambre des spirales | Face cachée | Lio · aiguilleur | vinyle nacré | Le quadrillage se resserre puis se rouvre. |
+| [La Casa de Papel](interieurs.html?world=La%20Casa%20de%20Papel&counter=1) | Galerie des coffres jumeaux | Passe-partout | Tess · serrurière | fer forgé | Le tir passe d’un quart de salle à l’autre. |
+| [La Cite de la Peur](interieurs.html?world=La%20Cite%20de%20la%20Peur&counter=1) | Bobines de la première | Dernière prise | Isel · régisseuse | pellicule argentée | Le quadrillage se resserre puis se rouvre. |
+| [La Petite Histoire de France](interieurs.html?world=La%20Petite%20Histoire%20de%20France&counter=1) | Cuisine du chaudron | Fournaise | Ophélie · intendante | scories de forge | Deux colonnes avancent ensemble. |
+| [Lady Gaga](interieurs.html?world=Lady%20Gaga&counter=1) | Pompe du grand bassin | Lame de fond | Tess · serrurière | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Ladybaby](interieurs.html?world=Ladybaby&counter=1) | Four des manjū | Fournaise | Sola · maîtresse de cour | scories de forge | Deux colonnes avancent ensemble. |
+| [Land of the Dead](interieurs.html?world=Land%20of%20the%20Dead&counter=1) | Ascenseurs du refuge | Rempart mobile | Ezra · archiviste de nuit | plaques composites | Le tir passe d’un quart de salle à l’autre. |
+| [Last Action Hero](interieurs.html?world=Last%20Action%20Hero&counter=1) | Magasin du projectionniste | Dernière prise | Isel · régisseuse | pellicule argentée | Deux colonnes avancent ensemble. |
+| [Le Cinquième Element](interieurs.html?world=Le%20Cinqui%C3%A8me%20Element&counter=1) | Duplex des hublots | Astre captif | Ophélie · intendante | poussière orbitale | Le tir passe d’un quart de salle à l’autre. |
+| [Le Donjon de Naheulbeuk](interieurs.html?world=Le%20Donjon%20de%20Naheulbeuk&counter=1) | Chaudron réfrigéré | Dose critique | Mina · analyste de terrain | fibre stérile | Le danger glisse le long des diagonales. |
+| [Left 4 Dead](interieurs.html?world=Left%204%20Dead&counter=1) | Escaliers de quarantaine | Dose critique | Ezra · archiviste de nuit | fibre stérile | Le tir passe d’un quart de salle à l’autre. |
+| [Legacy of Kain](interieurs.html?world=Legacy%20of%20Kain&counter=1) | Abside des marées pâles | Lune creuse | Zora · épigraphiste | argent lunaire | Laisse passer les deux lignes de la vague. |
+| [Les Aventures de Saturnin](interieurs.html?world=Les%20Aventures%20de%20Saturnin&counter=1) | Roue à aubes | Axe libre | Venn · mécanicien | gomme renforcée | Laisse passer les deux lignes de la vague. |
+| [Les Aventuriers du Survivaure](interieurs.html?world=Les%20Aventuriers%20du%20Survivaure&counter=1) | Soupapes de la cantine | Couvert royal | Venn · mécanicien | étain martelé | Laisse passer les deux lignes de la vague. |
+| [Les Chevaliers du Fiel](interieurs.html?world=Les%20Chevaliers%20du%20Fiel&counter=1) | Garage du fourgon | Cale verrouillée | Venn · mécanicien | toile de fret | Deux colonnes avancent ensemble. |
+| [Les Inconnus](interieurs.html?world=Les%20Inconnus&counter=1) | Salon du tournage | Dernière prise | Isel · régisseuse | pellicule argentée | Le quadrillage se resserre puis se rouvre. |
+| [Les Kassos](interieurs.html?world=Les%20Kassos&counter=1) | Local des dossiers | Sceau de cire | Lio · aiguilleur | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Les Tuche](interieurs.html?world=Les%20Tuche&counter=1) | Remise aux ballons | Astre captif | Ophélie · intendante | poussière orbitale | Deux colonnes avancent ensemble. |
+| [Les Visiteurs](interieurs.html?world=Les%20Visiteurs&counter=1) | Escalier des oubliettes | Passe-partout | Zora · épigraphiste | fer forgé | Le tir passe d’un quart de salle à l’autre. |
+| [Les Visiteurs du Futur](interieurs.html?world=Les%20Visiteurs%20du%20Futur&counter=1) | Refuge hors du temps | Heure perdue | Nell · quartier-maître | rouages dorés | Les impacts forment des losanges autour du noyau. |
+| [Les Zinzins de l’espace](interieurs.html?world=Les%20Zinzins%20de%20l%E2%80%99espace&counter=1) | Soute sous les tuiles | Dernier étage | Venn · mécanicien | titane orbital | Deux colonnes avancent ensemble. |
+| [Like a Dragon](interieurs.html?world=Like%20a%20Dragon&counter=1) | Pavillon des enseignes | Lune creuse | Lio · aiguilleur | argent lunaire | Le tir passe d’un quart de salle à l’autre. |
+| [Lil Nas X](interieurs.html?world=Lil%20Nas%20X&counter=1) | Galerie des ombres | Lune creuse | Zora · épigraphiste | argent lunaire | Le faisceau balaie un côté à chaque tour. |
+| [Lilo & Stitch](interieurs.html?world=Lilo%20%26%20Stitch&counter=1) | Véranda des embruns | Lame de fond | Ophélie · intendante | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Linkin Park](interieurs.html?world=Linkin%20Park&counter=1) | Sous-sol de la dalle | Dent de fer | Venn · mécanicien | acier bleui | Deux colonnes avancent ensemble. |
+| [Little Big](interieurs.html?world=Little%20Big&counter=1) | Plateau du buzzer | Glas de bronze | Isel · régisseuse | bronze gravé | Le quadrillage se resserre puis se rouvre. |
+| [LittleBigPlanet](interieurs.html?world=LittleBigPlanet&counter=1) | Réserve des bobines | Griffe du treuil | Isel · régisseuse | cordage de pont | Deux colonnes avancent ensemble. |
+| [Lost Planet 2](interieurs.html?world=Lost%20Planet%202&counter=1) | Wagon des minerais gelés | Front de givre | Venn · mécanicien | cristaux de givre | Le danger glisse le long des diagonales. |
+| [M3GAN](interieurs.html?world=M3GAN&counter=1) | Banc des réflexes | Œil oblique | Mina · analyste de terrain | pierre de veille | Évite la croix, puis les diagonales. |
+| [Mad Max](interieurs.html?world=Mad%20Max&counter=1) | Pont-bascule des pillards | Contrepoids | Venn · mécanicien | bronze de balance | Évite la croix, puis les diagonales. |
+| [Mad Max: Fury Road](interieurs.html?world=Mad%20Max%3A%20Fury%20Road&counter=1) | Tourelles de la citerne | Axe libre | Venn · mécanicien | gomme renforcée | Évite la croix, puis les diagonales. |
+| [MagiC JacK](interieurs.html?world=MagiC%20JacK&counter=1) | Tour de l’heure | Heure perdue | Ophélie · intendante | rouages dorés | Le quadrillage se resserre puis se rouvre. |
+| [Magicka](interieurs.html?world=Magicka&counter=1) | Foyer des conjurateurs | Fournaise | Sola · maîtresse de cour | scories de forge | Évite la croix, puis les diagonales. |
+| [Malcolm in the Middle](interieurs.html?world=Malcolm%20in%20the%20Middle&counter=1) | Réserve des pièces perdues | Axe libre | Venn · mécanicien | gomme renforcée | Deux colonnes avancent ensemble. |
+| [Man with a Mission](interieurs.html?world=Man%20with%20a%20Mission&counter=1) | Refuge du sommet | Ronce vive | Sola · maîtresse de cour | soie de feuille | Le faisceau balaie un côté à chaque tour. |
+| [Mandate of Nine Heavens](interieurs.html?world=Mandate%20of%20Nine%20Heavens&counter=1) | Cour du fleuve | Lame de fond | Sola · maîtresse de cour | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Marathon](interieurs.html?world=Marathon&counter=1) | Quai des sas jumeaux | Astre captif | Nell · quartier-maître | poussière orbitale | Évite la croix, puis les diagonales. |
+| [Marble Hornets](interieurs.html?world=Marble%20Hornets&counter=1) | Guérite des bandes | Dernière prise | Ophélie · intendante | pellicule argentée | Le tir passe d’un quart de salle à l’autre. |
+| [Marilyn Manson](interieurs.html?world=Marilyn%20Manson&counter=1) | Chambre de l’iris | Œil oblique | Isel · régisseuse | pierre de veille | Avance entre les rangées obliques. |
+| [Mars Attacks](interieurs.html?world=Mars%20Attacks&counter=1) | Chambre des délégués | Astre captif | Ezra · archiviste de nuit | poussière orbitale | Évite la croix, puis les diagonales. |
+| [Marvel Zombies — MCU Animation](interieurs.html?world=Marvel%20Zombies%20%E2%80%94%20MCU%20Animation&counter=1) | Poste sous le pont | Rempart mobile | Nell · quartier-maître | plaques composites | Avance entre les rangées obliques. |
+| [Mashle](interieurs.html?world=Mashle&counter=1) | Galerie des insignes | Étoile filante | Sola · maîtresse de cour | mica étoilé | Le tir passe d’un quart de salle à l’autre. |
+| [Mass Effect](interieurs.html?world=Mass%20Effect&counter=1) | Rotonde des transits | Astre captif | Lio · aiguilleur | poussière orbitale | Le tir passe d’un quart de salle à l’autre. |
+| [Max Payne 2](interieurs.html?world=Max%20Payne%202&counter=1) | Palier des urgences | Dose critique | Ezra · archiviste de nuit | fibre stérile | Évite la croix, puis les diagonales. |
+| [MDK](interieurs.html?world=MDK&counter=1) | Nid de visée | Œil oblique | Nell · quartier-maître | pierre de veille | Les impacts forment des losanges autour du noyau. |
+| [MediEvil](interieurs.html?world=MediEvil&counter=1) | Caveau en dévers | Lune creuse | Zora · épigraphiste | argent lunaire | Le danger glisse le long des diagonales. |
+| [Meet the Feebles](interieurs.html?world=Meet%20the%20Feebles&counter=1) | Magasin des costumes | Double jeu | Isel · régisseuse | velours de scène | Avance entre les rangées obliques. |
+| [Men in Black](interieurs.html?world=Men%20in%20Black&counter=1) | Sas des arrivées secrètes | Dernier étage | Lio · aiguilleur | titane orbital | Le tir passe d’un quart de salle à l’autre. |
+| [Meridian Clockwork](interieurs.html?world=Meridian%20Clockwork&counter=1) | Remontoir des horloges | Heure perdue | Tess · serrurière | rouages dorés | Deux colonnes avancent ensemble. |
+| [Méridien Creux](interieurs.html?world=M%C3%A9ridien%20Creux&counter=1) | Forge des minutes | Heure perdue | Venn · mécanicien | rouages dorés | Deux colonnes avancent ensemble. |
+| [Metal Gear](interieurs.html?world=Metal%20Gear&counter=1) | Entrepôt de diversion | Cale verrouillée | Nell · quartier-maître | toile de fret | Le faisceau balaie un côté à chaque tour. |
+| [Metal Gear Rising](interieurs.html?world=Metal%20Gear%20Rising&counter=1) | Barrière de découpe | Arc électrique | Nell · quartier-maître | filament chargé | Évite la croix, puis les diagonales. |
+| [Metal Slug](interieurs.html?world=Metal%20Slug&counter=1) | Hangar des chenilles | Cale verrouillée | Nell · quartier-maître | toile de fret | Évite la croix, puis les diagonales. |
+| [Metal: Hellsinger](interieurs.html?world=Metal%3A%20Hellsinger&counter=1) | Sanctuaire des graves | Crête sonore | Zora · épigraphiste | verre vibrant | Le quadrillage se resserre puis se rouvre. |
+| [Michael Jackson](interieurs.html?world=Michael%20Jackson&counter=1) | Galerie du fronton | Midi fixe | Lio · aiguilleur | ambre solaire | Avance entre les rangées obliques. |
+| [Minecraft](interieurs.html?world=Minecraft&counter=1) | Galerie des filons | Dent de fer | Zora · épigraphiste | acier bleui | Le tir passe d’un quart de salle à l’autre. |
+| [Minions](interieurs.html?world=Minions&counter=1) | Soute de la fusée | Dernier étage | Venn · mécanicien | titane orbital | Deux colonnes avancent ensemble. |
+| [Mirror's Edge](interieurs.html?world=Mirror's%20Edge&counter=1) | Passerelle des messagers | Pli secret | Lio · aiguilleur | vélin filigrané | Le faisceau balaie un côté à chaque tour. |
+| [Moonwalker](interieurs.html?world=Moonwalker&counter=1) | Studio du clavier | Clavier muet | Isel · régisseuse | ébène verni | Le quadrillage se resserre puis se rouvre. |
+| [Mr. Bean](interieurs.html?world=Mr.%20Bean&counter=1) | Tiroirs à crayons | Sceau de cire | Ezra · archiviste de nuit | papier laqué | Le quadrillage se resserre puis se rouvre. |
+| [Murder Drones](interieurs.html?world=Murder%20Drones&counter=1) | Dalle de secours gelée | Front de givre | Nell · quartier-maître | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Mythos Primordia](interieurs.html?world=Mythos%20Primordia&counter=1) | Rotonde des voyelles | Sceau de cire | Zora · épigraphiste | papier laqué | Le quadrillage se resserre puis se rouvre. |
+| [Naruto](interieurs.html?world=Naruto&counter=1) | Archives du bureau des missions | Sceau de cire | Sola · maîtresse de cour | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Naruto Shippuden](interieurs.html?world=Naruto%20Shippuden&counter=1) | Bureau des plis secrets | Pli secret | Sola · maîtresse de cour | vélin filigrané | Le faisceau balaie un côté à chaque tour. |
+| [Natural Selection 2](interieurs.html?world=Natural%20Selection%202&counter=1) | Cloison des ruches | Ronce vive | Nell · quartier-maître | soie de feuille | Évite la croix, puis les diagonales. |
+| [Necronomicon](interieurs.html?world=Necronomicon&counter=1) | Fonds des noms enfouis | Sceau de cire | Tess · serrurière | papier laqué | Avance entre les rangées obliques. |
+| [Negima](interieurs.html?world=Negima&counter=1) | Pavillon des heures | Heure perdue | Sola · maîtresse de cour | rouages dorés | Le quadrillage se resserre puis se rouvre. |
+| [Nemesis — Awaken Realms](interieurs.html?world=Nemesis%20%E2%80%94%20Awaken%20Realms&counter=1) | Soute des capsules | Dose critique | Nell · quartier-maître | fibre stérile | Avance entre les rangées obliques. |
+| [Neon Genesis Evangelion](interieurs.html?world=Neon%20Genesis%20Evangelion&counter=1) | Pupitres du dôme | Rempart mobile | Nell · quartier-maître | plaques composites | Les impacts forment des losanges autour du noyau. |
+| [Neon Requiem](interieurs.html?world=Neon%20Requiem&counter=1) | Atelier des oiseaux pliés | Ronce vive | Lio · aiguilleur | soie de feuille | Le faisceau balaie un côté à chaque tour. |
+| [Nexus de Convergence](interieurs.html?world=Nexus%20de%20Convergence&counter=1) | Nœud du fil de cuivre | Arc électrique | Lio · aiguilleur | filament chargé | Le quadrillage se resserre puis se rouvre. |
+| [Nicolas et Pimprenelle](interieurs.html?world=Nicolas%20et%20Pimprenelle&counter=1) | Mansarde du croissant | Lune creuse | Ophélie · intendante | argent lunaire | Le quadrillage se resserre puis se rouvre. |
+| [NieR](interieurs.html?world=NieR&counter=1) | Vigie des ruines blanches | Lune creuse | Nell · quartier-maître | argent lunaire | Évite la croix, puis les diagonales. |
+| [Night of the Living Dead](interieurs.html?world=Night%20of%20the%20Living%20Dead&counter=1) | Couloir des volets | Lampe de veille | Ophélie · intendante | laiton poli | Les impacts forment des losanges autour du noyau. |
+| [Nightwish](interieurs.html?world=Nightwish&counter=1) | Atelier des automates | Dent de fer | Ophélie · intendante | acier bleui | Deux colonnes avancent ensemble. |
+| [Nine Realms: Last Twilight](interieurs.html?world=Nine%20Realms%3A%20Last%20Twilight&counter=1) | Refuge du voyageur | Étoile filante | Zora · épigraphiste | mica étoilé | Le faisceau balaie un côté à chaque tour. |
+| [No Man's Sky](interieurs.html?world=No%20Man's%20Sky&counter=1) | Relais des glaces stellaires | Astre captif | Lio · aiguilleur | poussière orbitale | Le danger glisse le long des diagonales. |
+| [Noelle Perna](interieurs.html?world=Noelle%20Perna&counter=1) | Loge du retour | Porte-voix | Isel · régisseuse | fil de cuivre | Le quadrillage se resserre puis se rouvre. |
+| [Noob](interieurs.html?world=Noob&counter=1) | Index des aventuriers | Sceau de cire | Ophélie · intendante | papier laqué | Le tir passe d’un quart de salle à l’autre. |
+| [Nyan Cat](interieurs.html?world=Nyan%20Cat&counter=1) | Laboratoire du spectre | Taille étoile | Lio · aiguilleur | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Oddworld](interieurs.html?world=Oddworld&counter=1) | Chambre des mâchoires | Dent de fer | Venn · mécanicien | acier bleui | Deux colonnes avancent ensemble. |
+| [Oggy et les Cafards](interieurs.html?world=Oggy%20et%20les%20Cafards&counter=1) | Compartiment à glaçons | Front de givre | Ophélie · intendante | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Oliver Tree](interieurs.html?world=Oliver%20Tree&counter=1) | Sortie des artistes | Étoile filante | Isel · régisseuse | mica étoilé | Le faisceau balaie un côté à chaque tour. |
+| [One Punch Man](interieurs.html?world=One%20Punch%20Man&counter=1) | Réception blindée | Dose critique | Ezra · archiviste de nuit | fibre stérile | Évite la croix, puis les diagonales. |
+| [Onechanbara](interieurs.html?world=Onechanbara&counter=1) | Palier de secours | Étoile filante | Sola · maîtresse de cour | mica étoilé | Avance entre les rangées obliques. |
+| [Overgrowth](interieurs.html?world=Overgrowth&counter=1) | Tour de la cloche | Glas de bronze | Sola · maîtresse de cour | bronze gravé | Le faisceau balaie un côté à chaque tour. |
+| [Overlord Anime](interieurs.html?world=Overlord%20Anime&counter=1) | Chambre aux deux clés | Taille étoile | Tess · serrurière | facettes de cristal | Le tir passe d’un quart de salle à l’autre. |
+| [Palworld](interieurs.html?world=Palworld&counter=1) | Grenier à farine | Ronce vive | Venn · mécanicien | soie de feuille | Deux colonnes avancent ensemble. |
+| [Parasite Eve](interieurs.html?world=Parasite%20Eve&counter=1) | Coulisse des murmures | Double jeu | Isel · régisseuse | velours de scène | Avance entre les rangées obliques. |
+| [Parasyte](interieurs.html?world=Parasyte&counter=1) | Registre des mutations | Œil oblique | Ezra · archiviste de nuit | pierre de veille | Le faisceau balaie un côté à chaque tour. |
+| [Payday](interieurs.html?world=Payday&counter=1) | Portique du dépôt | Passe-partout | Tess · serrurière | fer forgé | Le faisceau balaie un côté à chaque tour. |
+| [Pee-wee](interieurs.html?world=Pee-wee&counter=1) | Remise du vélocipède | Axe libre | Venn · mécanicien | gomme renforcée | Deux colonnes avancent ensemble. |
+| [Peepoodo — Safe Educational Adaptation](interieurs.html?world=Peepoodo%20%E2%80%94%20Safe%20Educational%20Adaptation&counter=1) | Salle des nuances | Taille étoile | Mina · analyste de terrain | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Phantasmagoria](interieurs.html?world=Phantasmagoria&counter=1) | Atelier du revers | Taille étoile | Ophélie · intendante | facettes de cristal | Avance entre les rangées obliques. |
+| [Pingu](interieurs.html?world=Pingu&counter=1) | Le cellier de la banquise | Front de givre | Yuri · veilleur des glaces | cristaux de givre | Le danger glisse le long des diagonales. |
+| [Pirates of the Caribbean](interieurs.html?world=Pirates%20of%20the%20Caribbean&counter=1) | Chambre des sceaux de l’amirauté | Ancre des brumes | Ophélie · intendante | nacre des quais | Le faisceau balaie un côté à chaque tour. |
+| [Planete Hurlante](interieurs.html?world=Planete%20Hurlante&counter=1) | Fréquences de l’abri | Fréquence morte | Nell · quartier-maître | maille conductrice | Évite la croix, puis les diagonales. |
+| [Plants vs. Zombies](interieurs.html?world=Plants%20vs.%20Zombies&counter=1) | Véranda des semis | Ronce vive | Sola · maîtresse de cour | soie de feuille | Les impacts forment des losanges autour du noyau. |
+| [Police Squad](interieurs.html?world=Police%20Squad&counter=1) | Bureau des signalements | Rempart mobile | Ezra · archiviste de nuit | plaques composites | Le faisceau balaie un côté à chaque tour. |
+| [Poppy Playtime](interieurs.html?world=Poppy%20Playtime&counter=1) | Étage des convoyeurs | Dent de fer | Venn · mécanicien | acier bleui | Le tir passe d’un quart de salle à l’autre. |
+| [Portal](interieurs.html?world=Portal&counter=1) | Chambre de chute | Astre captif | Mina · analyste de terrain | poussière orbitale | Deux colonnes avancent ensemble. |
+| [Postal](interieurs.html?world=Postal&counter=1) | Local des colis | Pli secret | Venn · mécanicien | vélin filigrané | Deux colonnes avancent ensemble. |
+| [Predator](interieurs.html?world=Predator&counter=1) | Affût du col | Œil oblique | Nell · quartier-maître | pierre de veille | Le faisceau balaie un côté à chaque tour. |
+| [Predator 2](interieurs.html?world=Predator%202&counter=1) | Évaporateurs du toit | Vent contraire | Venn · mécanicien | bambou fendu | Le danger glisse le long des diagonales. |
+| [Predator: Badlands](interieurs.html?world=Predator%3A%20Badlands&counter=1) | Écoutille des prélèvements | Œil oblique | Mina · analyste de terrain | pierre de veille | Le faisceau balaie un côté à chaque tour. |
+| [Predator: Killer of Killers](interieurs.html?world=Predator%3A%20Killer%20of%20Killers&counter=1) | Balcon des trophées | Double jeu | Isel · régisseuse | velours de scène | Évite la croix, puis les diagonales. |
+| [Predators](interieurs.html?world=Predators&counter=1) | Cabane des longues-vues | Ronce vive | Nell · quartier-maître | soie de feuille | Le faisceau balaie un côté à chaque tour. |
+| [Prey](interieurs.html?world=Prey&counter=1) | Cercle des guetteurs | Midi fixe | Sola · maîtresse de cour | ambre solaire | Évite la croix, puis les diagonales. |
+| [Prey (2006)](interieurs.html?world=Prey%20%282006%29&counter=1) | Chambre des orbites | Astre captif | Lio · aiguilleur | poussière orbitale | Le tir passe d’un quart de salle à l’autre. |
+| [Prometheus](interieurs.html?world=Prometheus&counter=1) | Soubassement du monolithe | Astre captif | Zora · épigraphiste | poussière orbitale | Le quadrillage se resserre puis se rouvre. |
+| [PSY](interieurs.html?world=PSY&counter=1) | Salle des miroirs | Taille étoile | Lio · aiguilleur | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Psycho-Pass](interieurs.html?world=Psycho-Pass&counter=1) | Chambre des profils | Contrepoids | Lio · aiguilleur | bronze de balance | Le faisceau balaie un côté à chaque tour. |
+| [PUBG](interieurs.html?world=PUBG&counter=1) | Grenier de parachutage | Cale verrouillée | Nell · quartier-maître | toile de fret | Le faisceau balaie un côté à chaque tour. |
+| [Puppet Master](interieurs.html?world=Puppet%20Master&counter=1) | Entresol des marionnettes | Clavier muet | Venn · mécanicien | ébène verni | Le tir passe d’un quart de salle à l’autre. |
+| [Putt-Putt](interieurs.html?world=Putt-Putt&counter=1) | Piste de lustrage | Axe libre | Venn · mécanicien | gomme renforcée | Le danger glisse le long des diagonales. |
+| [Quake](interieurs.html?world=Quake&counter=1) | Four des éclairs | Fournaise | Zora · épigraphiste | scories de forge | Évite la croix, puis les diagonales. |
+| [Queen Bee](interieurs.html?world=Queen%20Bee&counter=1) | Coulisses de cristal | Taille étoile | Isel · régisseuse | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [R.E.P.O.](interieurs.html?world=R.E.P.O.&counter=1) | Quai des caisses fragiles | Cale verrouillée | Venn · mécanicien | toile de fret | Deux colonnes avancent ensemble. |
+| [Rambo](interieurs.html?world=Rambo&counter=1) | Travers-banc de la mine | Fournaise | Nell · quartier-maître | scories de forge | Évite la croix, puis les diagonales. |
+| [Rammstein](interieurs.html?world=Rammstein&counter=1) | Tour des chaudières | Fournaise | Venn · mécanicien | scories de forge | Les impacts forment des losanges autour du noyau. |
+| [Rayman](interieurs.html?world=Rayman&counter=1) | Clairière givrée | Corolle de verre | Isel · régisseuse | pétales tressés | Le danger glisse le long des diagonales. |
+| [Re-Animator](interieurs.html?world=Re-Animator&counter=1) | Garde du laboratoire | Dose critique | Mina · analyste de terrain | fibre stérile | Avance entre les rangées obliques. |
+| [REC](interieurs.html?world=REC&counter=1) | Cage de confinement | Dose critique | Ezra · archiviste de nuit | fibre stérile | Le tir passe d’un quart de salle à l’autre. |
+| [Red Faction](interieurs.html?world=Red%20Faction&counter=1) | Puits des câbles rouges | Griffe du treuil | Venn · mécanicien | cordage de pont | Le tir passe d’un quart de salle à l’autre. |
+| [Redneck Rampage](interieurs.html?world=Redneck%20Rampage&counter=1) | Hangar de la remorque | Cale verrouillée | Venn · mécanicien | toile de fret | Deux colonnes avancent ensemble. |
+| [Reflets d’Acide](interieurs.html?world=Reflets%20d%E2%80%99Acide&counter=1) | Puits des échos doubles | Glas de bronze | Zora · épigraphiste | bronze gravé | Le tir passe d’un quart de salle à l’autre. |
+| [Remember Me](interieurs.html?world=Remember%20Me&counter=1) | Belvédère des réminiscences | Œil oblique | Lio · aiguilleur | pierre de veille | Le tir passe d’un quart de salle à l’autre. |
+| [Repo! The Genetic Opera](interieurs.html?world=Repo!%20The%20Genetic%20Opera&counter=1) | Galerie des loges | Double jeu | Tess · serrurière | velours de scène | Le faisceau balaie un côté à chaque tour. |
+| [Resident Evil](interieurs.html?world=Resident%20Evil&counter=1) | Commissariat · salle des scellés | Contrepoids | Ezra · archiviste de nuit | bronze de balance | Avance entre les rangées obliques. |
+| [Richard au pays des livres magiques](interieurs.html?world=Richard%20au%20pays%20des%20livres%20magiques&counter=1) | Salle des cartes | Sceau de cire | Ophélie · intendante | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Rick & Morty](interieurs.html?world=Rick%20%26%20Morty&counter=1) | Spirale à zéro degré | Astre captif | Mina · analyste de terrain | poussière orbitale | Le danger glisse le long des diagonales. |
+| [Rick Astley](interieurs.html?world=Rick%20Astley&counter=1) | Tribune des vitraux | Taille étoile | Ophélie · intendante | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Ristar](interieurs.html?world=Ristar&counter=1) | Calice de cristal | Corolle de verre | Sola · maîtresse de cour | pétales tressés | Le danger glisse le long des diagonales. |
+| [Rival Schools](interieurs.html?world=Rival%20Schools&counter=1) | Vestibule des clubs | Glas de bronze | Sola · maîtresse de cour | bronze gravé | Évite la croix, puis les diagonales. |
+| [Rob Zombie](interieurs.html?world=Rob%20Zombie&counter=1) | Mécanisme des mâchoires | Dent de fer | Venn · mécanicien | acier bleui | Avance entre les rangées obliques. |
+| [RoboCop](interieurs.html?world=RoboCop&counter=1) | Pont des lingotières | Rempart mobile | Venn · mécanicien | plaques composites | Évite la croix, puis les diagonales. |
+| [Rock of Ages](interieurs.html?world=Rock%20of%20Ages&counter=1) | Rampe des comédiens | Double jeu | Isel · régisseuse | velours de scène | Le danger glisse le long des diagonales. |
+| [Rocky](interieurs.html?world=Rocky&counter=1) | Vestiaire du ring | Rempart mobile | Ophélie · intendante | plaques composites | Deux colonnes avancent ensemble. |
+| [Rocky Horror Picture Show](interieurs.html?world=Rocky%20Horror%20Picture%20Show&counter=1) | Arrière-scène du domaine | Double jeu | Isel · régisseuse | velours de scène | Avance entre les rangées obliques. |
+| [Roger Rabbit](interieurs.html?world=Roger%20Rabbit&counter=1) | Patinoire des gouaches | Dernière prise | Venn · mécanicien | pellicule argentée | Le danger glisse le long des diagonales. |
+| [Rosario + Vampire](interieurs.html?world=Rosario%20%2B%20Vampire&counter=1) | Vestiaire de l’école | Passe-partout | Sola · maîtresse de cour | fer forgé | Le faisceau balaie un côté à chaque tour. |
+| [RRRrrrr!!!](interieurs.html?world=RRRrrrr!!!&counter=1) | Linteau des premières flammes | Fournaise | Zora · épigraphiste | scories de forge | Le quadrillage se resserre puis se rouvre. |
+| [Rubber](interieurs.html?world=Rubber&counter=1) | Atelier des traces | Axe libre | Venn · mécanicien | gomme renforcée | Le faisceau balaie un côté à chaque tour. |
+| [Rugrats](interieurs.html?world=Rugrats&counter=1) | Douves du bac à sable | Lame de fond | Zora · épigraphiste | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Rurouni Kenshin](interieurs.html?world=Rurouni%20Kenshin&counter=1) | Réserve des sabres | Sceau de cire | Sola · maîtresse de cour | papier laqué | Le tir passe d’un quart de salle à l’autre. |
+| [Sam & Max](interieurs.html?world=Sam%20%26%20Max&counter=1) | Dossiers à ficelle | Passe-partout | Ezra · archiviste de nuit | fer forgé | Le quadrillage se resserre puis se rouvre. |
+| [Samantha Oups!](interieurs.html?world=Samantha%20Oups!&counter=1) | Salon à double fond | Passe-partout | Ophélie · intendante | fer forgé | Le faisceau balaie un côté à chaque tour. |
+| [Sanctum](interieurs.html?world=Sanctum&counter=1) | Rempart des relais | Rempart mobile | Nell · quartier-maître | plaques composites | Évite la croix, puis les diagonales. |
+| [Sartorius Stedim Biotech](interieurs.html?world=Sartorius%20Stedim%20Biotech&counter=1) | Salle des prismes | Taille étoile | Mina · analyste de terrain | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Sausage Party](interieurs.html?world=Sausage%20Party&counter=1) | Réserve des rayons | Cale verrouillée | Venn · mécanicien | toile de fret | Deux colonnes avancent ensemble. |
+| [Saw](interieurs.html?world=Saw&counter=1) | Clapets du compte à rebours | Heure perdue | Tess · serrurière | rouages dorés | Le faisceau balaie un côté à chaque tour. |
+| [Scary Movie](interieurs.html?world=Scary%20Movie&counter=1) | Couloir de la porte rouge | Passe-partout | Ezra · archiviste de nuit | fer forgé | Avance entre les rangées obliques. |
+| [SCP Foundation](interieurs.html?world=SCP%20Foundation&counter=1) | Couloir d’isolement 12 | Œil oblique | Mina · analyste de terrain | pierre de veille | Avance entre les rangées obliques. |
+| [Seaman](interieurs.html?world=Seaman&counter=1) | Galerie des bulles | Lame de fond | Tess · serrurière | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Secret of Monkey Island](interieurs.html?world=Secret%20of%20Monkey%20Island&counter=1) | Cellier de la taverne | Couvert royal | Ophélie · intendante | étain martelé | Deux colonnes avancent ensemble. |
+| [Serious Sam](interieurs.html?world=Serious%20Sam&counter=1) | Portique des soleils | Midi fixe | Zora · épigraphiste | ambre solaire | Évite la croix, puis les diagonales. |
+| [Shadow Man](interieurs.html?world=Shadow%20Man&counter=1) | Bassin des ondes | Lame de fond | Zora · épigraphiste | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Shaka Ponk](interieurs.html?world=Shaka%20Ponk&counter=1) | Passerelle de la canopée | Ronce vive | Isel · régisseuse | soie de feuille | Les impacts forment des losanges autour du noyau. |
+| [Shakira](interieurs.html?world=Shakira&counter=1) | Alcôve des phases | Lune creuse | Zora · épigraphiste | argent lunaire | Le quadrillage se resserre puis se rouvre. |
+| [Sharknado](interieurs.html?world=Sharknado&counter=1) | Moteur des quais | Dent de fer | Venn · mécanicien | acier bleui | Laisse passer les deux lignes de la vague. |
+| [Shaun of the Dead](interieurs.html?world=Shaun%20of%20the%20Dead&counter=1) | Réserve de la dernière tournée | Couvert royal | Ophélie · intendante | étain martelé | Les impacts forment des losanges autour du noyau. |
+| [Silent Hill](interieurs.html?world=Silent%20Hill&counter=1) | Chambre 07 | Passe-partout | Ezra · archiviste de nuit | fer forgé | Avance entre les rangées obliques. |
+| [Silent Hill f](interieurs.html?world=Silent%20Hill%20f&counter=1) | Cellier des fleurs sèches | Corolle de verre | Ophélie · intendante | pétales tressés | Avance entre les rangées obliques. |
+| [Sinister](interieurs.html?world=Sinister&counter=1) | Local du projecteur | Dernière prise | Ezra · archiviste de nuit | pellicule argentée | Avance entre les rangées obliques. |
+| [Siren Head](interieurs.html?world=Siren%20Head&counter=1) | Poste des sirènes | Fréquence morte | Nell · quartier-maître | maille conductrice | Avance entre les rangées obliques. |
+| [Skibidi](interieurs.html?world=Skibidi&counter=1) | Salle de surveillance | Œil oblique | Lio · aiguilleur | pierre de veille | Les impacts forment des losanges autour du noyau. |
+| [Skrillex](interieurs.html?world=Skrillex&counter=1) | Atelier de la coque | Dent de fer | Lio · aiguilleur | acier bleui | Deux colonnes avancent ensemble. |
+| [Skullgirls](interieurs.html?world=Skullgirls&counter=1) | Balcon des suites | Double jeu | Isel · régisseuse | velours de scène | Le tir passe d’un quart de salle à l’autre. |
+| [Skyline](interieurs.html?world=Skyline&counter=1) | Toit des signaux | Fréquence morte | Nell · quartier-maître | maille conductrice | Les impacts forment des losanges autour du noyau. |
+| [Slender Man](interieurs.html?world=Slender%20Man&counter=1) | Salle aux carreaux | Passe-partout | Ophélie · intendante | fer forgé | Avance entre les rangées obliques. |
+| [Small Soldiers](interieurs.html?world=Small%20Soldiers&counter=1) | Allée des figurines | Cale verrouillée | Nell · quartier-maître | toile de fret | Évite la croix, puis les diagonales. |
+| [Solar Opposites](interieurs.html?world=Solar%20Opposites&counter=1) | Givre du cratère | Astre captif | Lio · aiguilleur | poussière orbitale | Le danger glisse le long des diagonales. |
+| [Soldier of Fortune](interieurs.html?world=Soldier%20of%20Fortune&counter=1) | Salle des transmissions | Fréquence morte | Nell · quartier-maître | maille conductrice | Le faisceau balaie un côté à chaque tour. |
+| [Solo Leveling](interieurs.html?world=Solo%20Leveling&counter=1) | Les gardes du second seuil | Taille étoile | Zora · épigraphiste | facettes de cristal | Évite la croix, puis les diagonales. |
+| [Sonic](interieurs.html?world=Sonic&counter=1) | Ailerons du col | Vent contraire | Lio · aiguilleur | bambou fendu | Le danger glisse le long des diagonales. |
+| [Soul Calibur](interieurs.html?world=Soul%20Calibur&counter=1) | Foyer des épées | Fournaise | Sola · maîtresse de cour | scories de forge | Évite la croix, puis les diagonales. |
+| [Spawn](interieurs.html?world=Spawn&counter=1) | Crypte de la lueur | Midi fixe | Zora · épigraphiste | ambre solaire | Le faisceau balaie un côté à chaque tour. |
+| [Spermageddon](interieurs.html?world=Spermageddon&counter=1) | Crypte des marées | Lame de fond | Tess · serrurière | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Spider: The Video Game](interieurs.html?world=Spider%3A%20The%20Video%20Game&counter=1) | Circuit de défense | Dent de fer | Mina · analyste de terrain | acier bleui | Évite la croix, puis les diagonales. |
+| [Splatterhouse](interieurs.html?world=Splatterhouse&counter=1) | Soufflerie des grandes orgues | Clavier muet | Ophélie · intendante | ébène verni | Avance entre les rangées obliques. |
+| [Splice](interieurs.html?world=Splice&counter=1) | Salle d’observation | Œil oblique | Mina · analyste de terrain | pierre de veille | Avance entre les rangées obliques. |
+| [Spoof Movie](interieurs.html?world=Spoof%20Movie&counter=1) | Cabine des platines | Face cachée | Isel · régisseuse | vinyle nacré | Le quadrillage se resserre puis se rouvre. |
+| [Spy Fox](interieurs.html?world=Spy%20Fox&counter=1) | Réserve des échantillons | Dose critique | Mina · analyste de terrain | fibre stérile | Le faisceau balaie un côté à chaque tour. |
+| [Spy Kids](interieurs.html?world=Spy%20Kids&counter=1) | Atelier des pinces | Dent de fer | Mina · analyste de terrain | acier bleui | Deux colonnes avancent ensemble. |
+| [Spy x Family](interieurs.html?world=Spy%20x%20Family&counter=1) | Gymnase sous écoute | Double jeu | Sola · maîtresse de cour | velours de scène | Le faisceau balaie un côté à chaque tour. |
+| [Spyro](interieurs.html?world=Spyro&counter=1) | Tour des gemmes éoliennes | Taille étoile | Zora · épigraphiste | facettes de cristal | Le tir passe d’un quart de salle à l’autre. |
+| [Squid Game](interieurs.html?world=Squid%20Game&counter=1) | Loge des observateurs | Double jeu | Tess · serrurière | velours de scène | Le faisceau balaie un côté à chaque tour. |
+| [Squirrel with a Gun](interieurs.html?world=Squirrel%20with%20a%20Gun&counter=1) | Réserve de glands | Ronce vive | Ophélie · intendante | soie de feuille | Le faisceau balaie un côté à chaque tour. |
+| [Stan Helsing](interieurs.html?world=Stan%20Helsing&counter=1) | Crypte des brasiers | Fournaise | Zora · épigraphiste | scories de forge | Avance entre les rangées obliques. |
+| [Star Wars](interieurs.html?world=Star%20Wars&counter=1) | Filtre à sable du hangar | Midi fixe | Venn · mécanicien | ambre solaire | Deux colonnes avancent ensemble. |
+| [Stargate](interieurs.html?world=Stargate&counter=1) | Contrôle de l’iris | Œil oblique | Nell · quartier-maître | pierre de veille | Les impacts forment des losanges autour du noyau. |
+| [Stargate Atlantis](interieurs.html?world=Stargate%20Atlantis&counter=1) | Rotonde des grandes vagues | Lame de fond | Tess · serrurière | écume de verre | Laisse passer les deux lignes de la vague. |
+| [Stargate Infinity](interieurs.html?world=Stargate%20Infinity&counter=1) | Hangar des colis stellaires | Cale verrouillée | Nell · quartier-maître | toile de fret | Deux colonnes avancent ensemble. |
+| [Stargate Universe](interieurs.html?world=Stargate%20Universe&counter=1) | La relève sans lumière | Heure perdue | Lio · aiguilleur | rouages dorés | Avance entre les rangées obliques. |
+| [Starship Troopers](interieurs.html?world=Starship%20Troopers&counter=1) | Soute des renforts | Dernier étage | Nell · quartier-maître | titane orbital | Les impacts forment des losanges autour du noyau. |
+| [Steins;Gate](interieurs.html?world=Steins%3BGate&counter=1) | Ondes de traverse | Heure perdue | Lio · aiguilleur | rouages dorés | Le quadrillage se resserre puis se rouvre. |
+| [Stellar Dream — Safe Colony Mission](interieurs.html?world=Stellar%20Dream%20%E2%80%94%20Safe%20Colony%20Mission&counter=1) | Observatoire du globe | Astre captif | Nell · quartier-maître | poussière orbitale | Le quadrillage se resserre puis se rouvre. |
+| [Stranger Things](interieurs.html?world=Stranger%20Things&counter=1) | Section des coupures | Ciel fendu | Mina · analyste de terrain | quartz d’orage | Avance entre les rangées obliques. |
+| [Streets of Rage](interieurs.html?world=Streets%20of%20Rage&counter=1) | Arrière-boutique électrique | Arc électrique | Lio · aiguilleur | filament chargé | Évite la croix, puis les diagonales. |
+| [Sub Urban](interieurs.html?world=Sub%20Urban&counter=1) | Machinerie du berceau | Étoile filante | Isel · régisseuse | mica étoilé | Avance entre les rangées obliques. |
+| [Subverse — Safe Galactic Rebellion](interieurs.html?world=Subverse%20%E2%80%94%20Safe%20Galactic%20Rebellion&counter=1) | Batterie tribord | Rempart mobile | Nell · quartier-maître | plaques composites | Les impacts forment des losanges autour du noyau. |
+| [Super Meat Boy](interieurs.html?world=Super%20Meat%20Boy&counter=1) | Boyau des scies | Griffe du treuil | Venn · mécanicien | cordage de pont | Le faisceau balaie un côté à chaque tour. |
+| [Superhero Movie](interieurs.html?world=Superhero%20Movie&counter=1) | Combles du plateau | Dernière prise | Isel · régisseuse | pellicule argentée | Le faisceau balaie un côté à chaque tour. |
+| [SUPERHOT](interieurs.html?world=SUPERHOT&counter=1) | Verrière écarlate | Taille étoile | Lio · aiguilleur | facettes de cristal | Le danger glisse le long des diagonales. |
+| [Sword Art Online](interieurs.html?world=Sword%20Art%20Online&counter=1) | Chambres du palier | Passe-partout | Ophélie · intendante | fer forgé | Le tir passe d’un quart de salle à l’autre. |
+| [Sword Art Online: Gun Gale Online](interieurs.html?world=Sword%20Art%20Online%3A%20Gun%20Gale%20Online&counter=1) | Réserve des vigies | Lame de fond | Sola · maîtresse de cour | écume de verre | Laisse passer les deux lignes de la vague. |
+| [System of a Down](interieurs.html?world=System%20of%20a%20Down&counter=1) | Office des plateaux | Couvert royal | Isel · régisseuse | étain martelé | Deux colonnes avancent ensemble. |
+| [Tail Concerto](interieurs.html?world=Tail%20Concerto&counter=1) | Grenier des saisies | Pli secret | Venn · mécanicien | vélin filigrané | Le tir passe d’un quart de salle à l’autre. |
+| [Tanya the Evil](interieurs.html?world=Tanya%20the%20Evil&counter=1) | Poste météo | Ciel fendu | Nell · quartier-maître | quartz d’orage | Les impacts forment des losanges autour du noyau. |
+| [Tawantinsuyu: The Split Sun](interieurs.html?world=Tawantinsuyu%3A%20The%20Split%20Sun&counter=1) | Galerie des quatre nœuds | Face cachée | Zora · épigraphiste | vinyle nacré | Le quadrillage se resserre puis se rouvre. |
+| [Team Fortress 2](interieurs.html?world=Team%20Fortress%202&counter=1) | Rouage des pales | Vent contraire | Venn · mécanicien | bambou fendu | Évite la croix, puis les diagonales. |
+| [Teen Titans](interieurs.html?world=Teen%20Titans&counter=1) | Vigie des deux ailes | Rempart mobile | Nell · quartier-maître | plaques composites | Le tir passe d’un quart de salle à l’autre. |
+| [Tekken](interieurs.html?world=Tekken&counter=1) | Salle des gardes rouges | Rempart mobile | Sola · maîtresse de cour | plaques composites | Évite la croix, puis les diagonales. |
+| [Téléchat](interieurs.html?world=T%C3%A9l%C3%A9chat&counter=1) | Régie des objets | Porte-voix | Isel · régisseuse | fil de cuivre | Le quadrillage se resserre puis se rouvre. |
+| [Tenacious D](interieurs.html?world=Tenacious%20D&counter=1) | Cabine des amplis | Crête sonore | Isel · régisseuse | verre vibrant | Le quadrillage se resserre puis se rouvre. |
+| [Terminator](interieurs.html?world=Terminator&counter=1) | Batterie du dernier étage | Arc électrique | Nell · quartier-maître | filament chargé | Évite la croix, puis les diagonales. |
+| [Terrifier](interieurs.html?world=Terrifier&counter=1) | Cabine de la grande roue | Axe libre | Venn · mécanicien | gomme renforcée | Avance entre les rangées obliques. |
+| [Thalassa Mnémique](interieurs.html?world=Thalassa%20Mn%C3%A9mique&counter=1) | Conque des souvenirs | Lame de fond | Tess · serrurière | écume de verre | Laisse passer les deux lignes de la vague. |
+| [The Aether Crown](interieurs.html?world=The%20Aether%20Crown&counter=1) | Salle des soupapes célestes | Étoile filante | Venn · mécanicien | mica étoilé | Deux colonnes avancent ensemble. |
+| [The Amazing Patate Show](interieurs.html?world=The%20Amazing%20Patate%20Show&counter=1) | Studio du fond blanc | Dernière prise | Isel · régisseuse | pellicule argentée | Deux colonnes avancent ensemble. |
+| [The Backrooms — Kane Pixels](interieurs.html?world=The%20Backrooms%20%E2%80%94%20Kane%20Pixels&counter=1) | Allée des dossiers blancs | Pli secret | Ezra · archiviste de nuit | vélin filigrané | Avance entre les rangées obliques. |
+| [The Ball](interieurs.html?world=The%20Ball&counter=1) | Dallage des sphères | Midi fixe | Zora · épigraphiste | ambre solaire | Le danger glisse le long des diagonales. |
+| [The Batman Who Laughs](interieurs.html?world=The%20Batman%20Who%20Laughs&counter=1) | Combles des enclumes | Double jeu | Venn · mécanicien | velours de scène | Évite la croix, puis les diagonales. |
+| [The Big Bang Theory](interieurs.html?world=The%20Big%20Bang%20Theory&counter=1) | Palier des colis | Heure perdue | Ophélie · intendante | rouages dorés | Le tir passe d’un quart de salle à l’autre. |
+| [The Binding of Isaac: Rebirth](interieurs.html?world=The%20Binding%20of%20Isaac%3A%20Rebirth&counter=1) | Cave des fusibles | Arc électrique | Ophélie · intendante | filament chargé | Avance entre les rangées obliques. |
+| [The Brave Little Toaster](interieurs.html?world=The%20Brave%20Little%20Toaster&counter=1) | Guichet des rebuts | Dent de fer | Venn · mécanicien | acier bleui | Deux colonnes avancent ensemble. |
+| [The Collector](interieurs.html?world=The%20Collector&counter=1) | Atelier du collectionneur | Passe-partout | Venn · mécanicien | fer forgé | Le faisceau balaie un côté à chaque tour. |
+| [The Conjuring](interieurs.html?world=The%20Conjuring&counter=1) | Descente des veilleuses | Lampe de veille | Ophélie · intendante | laiton poli | Le tir passe d’un quart de salle à l’autre. |
+| [The Creator](interieurs.html?world=The%20Creator&counter=1) | Centrale du déversoir | Lame de fond | Venn · mécanicien | écume de verre | Laisse passer les deux lignes de la vague. |
+| [The Crownless Sea](interieurs.html?world=The%20Crownless%20Sea&counter=1) | Greffe des équipages | Ancre des brumes | Tess · serrurière | nacre des quais | Laisse passer les deux lignes de la vague. |
+| [The Da Vinci Code](interieurs.html?world=The%20Da%20Vinci%20Code&counter=1) | Galerie des chiffres | Passe-partout | Tess · serrurière | fer forgé | Le tir passe d’un quart de salle à l’autre. |
+| [The Dark Knight](interieurs.html?world=The%20Dark%20Knight&counter=1) | Cage des câbles | Œil oblique | Ezra · archiviste de nuit | pierre de veille | Le tir passe d’un quart de salle à l’autre. |
+| [The Darkness](interieurs.html?world=The%20Darkness&counter=1) | Galerie des lampes | Lampe de veille | Lio · aiguilleur | laiton poli | Avance entre les rangées obliques. |
+| [The Drowned Testament](interieurs.html?world=The%20Drowned%20Testament&counter=1) | Bassin des cartes noyées | Sceau de cire | Tess · serrurière | papier laqué | Laisse passer les deux lignes de la vague. |
+| [The Expendables](interieurs.html?world=The%20Expendables&counter=1) | Hangar des bagages | Cale verrouillée | Nell · quartier-maître | toile de fret | Deux colonnes avancent ensemble. |
+| [The Forest](interieurs.html?world=The%20Forest&counter=1) | Puits des racines noyées | Lame de fond | Zora · épigraphiste | écume de verre | Laisse passer les deux lignes de la vague. |
+| [The Grudge](interieurs.html?world=The%20Grudge&counter=1) | Alcôve des combles | Œil oblique | Ophélie · intendante | pierre de veille | Avance entre les rangées obliques. |
+| [The Horribly Slow Murderer](interieurs.html?world=The%20Horribly%20Slow%20Murderer&counter=1) | Vaisselier de minuit | Heure perdue | Ophélie · intendante | rouages dorés | Avance entre les rangées obliques. |
+| [The Last of Us](interieurs.html?world=The%20Last%20of%20Us&counter=1) | Salle des pupitres | Sceau de cire | Ophélie · intendante | papier laqué | Avance entre les rangées obliques. |
+| [The Lord of the Rings](interieurs.html?world=The%20Lord%20of%20the%20Rings&counter=1) | Tour des feux de garde | Fournaise | Zora · épigraphiste | scories de forge | Les impacts forment des losanges autour du noyau. |
+| [The Matrix](interieurs.html?world=The%20Matrix&counter=1) | Répartiteur de la ligne fantôme | Fréquence morte | Lio · aiguilleur | maille conductrice | Le quadrillage se resserre puis se rouvre. |
+| [The Mummy](interieurs.html?world=The%20Mummy&counter=1) | Puits des offrandes | Midi fixe | Zora · épigraphiste | ambre solaire | Le tir passe d’un quart de salle à l’autre. |
+| [The Predator](interieurs.html?world=The%20Predator&counter=1) | Arsenal de récupération | Cale verrouillée | Nell · quartier-maître | toile de fret | Évite la croix, puis les diagonales. |
+| [The Purge](interieurs.html?world=The%20Purge&counter=1) | Abri du signal | Fréquence morte | Ezra · archiviste de nuit | maille conductrice | Les impacts forment des losanges autour du noyau. |
+| [The Ring](interieurs.html?world=The%20Ring&counter=1) | Sellerie du dernier soir | Dernière prise | Ophélie · intendante | pellicule argentée | Avance entre les rangées obliques. |
+| [The Silence of the Lambs](interieurs.html?world=The%20Silence%20of%20the%20Lambs&counter=1) | Sas du parloir | Passe-partout | Ezra · archiviste de nuit | fer forgé | Le faisceau balaie un côté à chaque tour. |
+| [The Simpsons](interieurs.html?world=The%20Simpsons&counter=1) | Cellier des voisins | Couvert royal | Ophélie · intendante | étain martelé | Deux colonnes avancent ensemble. |
+| [The Smurfs](interieurs.html?world=The%20Smurfs&counter=1) | Réserve des baies d’hiver | Ronce vive | Ophélie · intendante | soie de feuille | Le danger glisse le long des diagonales. |
+| [The Surge](interieurs.html?world=The%20Surge&counter=1) | Pylône des modules | Arc électrique | Venn · mécanicien | filament chargé | Le tir passe d’un quart de salle à l’autre. |
+| [The Texas Chain Saw Massacre](interieurs.html?world=The%20Texas%20Chain%20Saw%20Massacre&counter=1) | Débarras du chemin | Griffe du treuil | Venn · mécanicien | cordage de pont | Avance entre les rangées obliques. |
+| [The Thing](interieurs.html?world=The%20Thing&counter=1) | Radio de la station polaire | Fréquence morte | Mina · analyste de terrain | maille conductrice | Avance entre les rangées obliques. |
+| [The Truman Show](interieurs.html?world=The%20Truman%20Show&counter=1) | Terrasse des figurants | Dernière prise | Isel · régisseuse | pellicule argentée | Le faisceau balaie un côté à chaque tour. |
+| [The Walking Dead — Telltale](interieurs.html?world=The%20Walking%20Dead%20%E2%80%94%20Telltale&counter=1) | Véranda du square | Lampe de veille | Ophélie · intendante | laiton poli | Les impacts forment des losanges autour du noyau. |
+| [The Weeknd](interieurs.html?world=The%20Weeknd&counter=1) | Atelier des lettres | Pli secret | Lio · aiguilleur | vélin filigrané | Le quadrillage se resserre puis se rouvre. |
+| [The Wild Thornberrys](interieurs.html?world=The%20Wild%20Thornberrys&counter=1) | Affût photographique | Dernière prise | Mina · analyste de terrain | pellicule argentée | Le faisceau balaie un côté à chaque tour. |
+| [Them!](interieurs.html?world=Them!&counter=1) | Salle de l’échantillon est | Dose critique | Mina · analyste de terrain | fibre stérile | Avance entre les rangées obliques. |
+| [Tintin](interieurs.html?world=Tintin&counter=1) | Réserve des pots marqués | Couvert royal | Ophélie · intendante | étain martelé | Le faisceau balaie un côté à chaque tour. |
+| [Titanfall 2](interieurs.html?world=Titanfall%202&counter=1) | Commande des chaînes | Dent de fer | Venn · mécanicien | acier bleui | Évite la croix, puis les diagonales. |
+| [Tokyo Ghoul](interieurs.html?world=Tokyo%20Ghoul&counter=1) | Refuge au-dessus du comptoir | Couvert royal | Ophélie · intendante | étain martelé | Le tir passe d’un quart de salle à l’autre. |
+| [Tom Clancy’s Splinter Cell](interieurs.html?world=Tom%20Clancy%E2%80%99s%20Splinter%20Cell&counter=1) | Couloir des écoutes | Œil oblique | Ezra · archiviste de nuit | pierre de veille | Le faisceau balaie un côté à chaque tour. |
+| [Tomb Raider](interieurs.html?world=Tomb%20Raider&counter=1) | Chambre des contrepoids | Contrepoids | Zora · épigraphiste | bronze de balance | Deux colonnes avancent ensemble. |
+| [Tomba](interieurs.html?world=Tomba&counter=1) | Tunnels de résine polie | Griffe du treuil | Zora · épigraphiste | cordage de pont | Le danger glisse le long des diagonales. |
+| [Tommy Heavenly6](interieurs.html?world=Tommy%20Heavenly6&counter=1) | Loge des bouquets | Corolle de verre | Isel · régisseuse | pétales tressés | Deux colonnes avancent ensemble. |
+| [Torbahead](interieurs.html?world=Torbahead&counter=1) | Boîte à ressorts | Dent de fer | Venn · mécanicien | acier bleui | Deux colonnes avancent ensemble. |
+| [Toxic Avenger](interieurs.html?world=Toxic%20Avenger&counter=1) | Galerie de la vanne | Axe libre | Venn · mécanicien | gomme renforcée | Laisse passer les deux lignes de la vague. |
+| [Toy Soldiers](interieurs.html?world=Toy%20Soldiers&counter=1) | Tranchée miniature | Rempart mobile | Nell · quartier-maître | plaques composites | Évite la croix, puis les diagonales. |
+| [Tremors](interieurs.html?world=Tremors&counter=1) | Dépôt des conserves | Couvert royal | Venn · mécanicien | étain martelé | Deux colonnes avancent ensemble. |
+| [Trololo](interieurs.html?world=Trololo&counter=1) | Régie du cadre | Dernière prise | Ophélie · intendante | pellicule argentée | Le quadrillage se resserre puis se rouvre. |
+| [Turok](interieurs.html?world=Turok&counter=1) | Vannes de la jungle | Ronce vive | Zora · épigraphiste | soie de feuille | Laisse passer les deux lignes de la vague. |
+| [Twisted Metal](interieurs.html?world=Twisted%20Metal&counter=1) | Arène des carcasses | Axe libre | Venn · mécanicien | gomme renforcée | Évite la croix, puis les diagonales. |
+| [Ultra Vomit](interieurs.html?world=Ultra%20Vomit&counter=1) | Console du retour | Crête sonore | Isel · régisseuse | verre vibrant | Le quadrillage se resserre puis se rouvre. |
+| [Universal Soldier](interieurs.html?world=Universal%20Soldier&counter=1) | Centrale de froid | Front de givre | Nell · quartier-maître | cristaux de givre | Les impacts forment des losanges autour du noyau. |
+| [Unreal](interieurs.html?world=Unreal&counter=1) | Bassin de refroidissement | Arc électrique | Mina · analyste de terrain | filament chargé | Le danger glisse le long des diagonales. |
+| [Unreal Tournament](interieurs.html?world=Unreal%20Tournament&counter=1) | Arène du pendule | Heure perdue | Lio · aiguilleur | rouages dorés | Évite la croix, puis les diagonales. |
+| [Unreal Tournament 2004](interieurs.html?world=Unreal%20Tournament%202004&counter=1) | Chambre de surpression | Fournaise | Venn · mécanicien | scories de forge | Évite la croix, puis les diagonales. |
+| [Uzumaki](interieurs.html?world=Uzumaki&counter=1) | Lanterne en spirale | Lame de fond | Zora · épigraphiste | écume de verre | Le tir passe d’un quart de salle à l’autre. |
+| [Valedor: The Shattered Crown](interieurs.html?world=Valedor%3A%20The%20Shattered%20Crown&counter=1) | Tour de la brisure | Arc électrique | Zora · épigraphiste | filament chargé | Les impacts forment des losanges autour du noyau. |
+| [VelociPastor](interieurs.html?world=VelociPastor&counter=1) | Nef aux cierges | Fournaise | Zora · épigraphiste | scories de forge | Le faisceau balaie un côté à chaque tour. |
+| [Viridienne Ultime](interieurs.html?world=Viridienne%20Ultime&counter=1) | Verrière des éclipses | Lune creuse | Mina · analyste de terrain | argent lunaire | Le quadrillage se resserre puis se rouvre. |
+| [Virus](interieurs.html?world=Virus&counter=1) | Chambre pressurisée | Vent contraire | Venn · mécanicien | bambou fendu | Laisse passer les deux lignes de la vague. |
+| [Vocaloid](interieurs.html?world=Vocaloid&counter=1) | Cabine du losange | Taille étoile | Lio · aiguilleur | facettes de cristal | Le quadrillage se resserre puis se rouvre. |
+| [Voyage de Chihiro](interieurs.html?world=Voyage%20de%20Chihiro&counter=1) | Chaudière des bains | Fournaise | Sola · maîtresse de cour | scories de forge | Laisse passer les deux lignes de la vague. |
+| [Wakfu](interieurs.html?world=Wakfu&counter=1) | Réserve de graines gelées | Ronce vive | Ophélie · intendante | soie de feuille | Le danger glisse le long des diagonales. |
+| [Wallace & Gromit](interieurs.html?world=Wallace%20%26%20Gromit&counter=1) | Mezzanine des inventions | Dent de fer | Venn · mécanicien | acier bleui | Le tir passe d’un quart de salle à l’autre. |
+| [War of the Worlds](interieurs.html?world=War%20of%20the%20Worlds&counter=1) | Quai des départs | Ancre des brumes | Ezra · archiviste de nuit | nacre des quais | Laisse passer les deux lignes de la vague. |
+| [Warhammer 40,000: Space Marine](interieurs.html?world=Warhammer%2040%2C000%3A%20Space%20Marine&counter=1) | Batterie des hauts fourneaux | Fournaise | Nell · quartier-maître | scories de forge | Évite la croix, puis les diagonales. |
+| [Within Temptation](interieurs.html?world=Within%20Temptation&counter=1) | Galerie des rais | Midi fixe | Tess · serrurière | ambre solaire | Le quadrillage se resserre puis se rouvre. |
+| [Wolfenstein](interieurs.html?world=Wolfenstein&counter=1) | Escalier du guet | Fréquence morte | Nell · quartier-maître | maille conductrice | Le tir passe d’un quart de salle à l’autre. |
+| [Woodruff](interieurs.html?world=Woodruff&counter=1) | Comptoir des mixtures | Couvert royal | Venn · mécanicien | étain martelé | Le quadrillage se resserre puis se rouvre. |
+| [Worms](interieurs.html?world=Worms&counter=1) | Redoute souterraine | Rempart mobile | Zora · épigraphiste | plaques composites | Évite la croix, puis les diagonales. |
+| [Wrong Turn](interieurs.html?world=Wrong%20Turn&counter=1) | Poste du carrefour | Œil oblique | Ophélie · intendante | pierre de veille | Avance entre les rangées obliques. |
+| [Yakuza](interieurs.html?world=Yakuza&counter=1) | Salon de nuit | Lune creuse | Lio · aiguilleur | argent lunaire | Le faisceau balaie un côté à chaque tour. |
+| [Yomi no Kage](interieurs.html?world=Yomi%20no%20Kage&counter=1) | Archives du nom inversé | Sceau de cire | Sola · maîtresse de cour | papier laqué | Le faisceau balaie un côté à chaque tour. |
+| [Yu-Gi-Oh](interieurs.html?world=Yu-Gi-Oh&counter=1) | Pupitre des vents | Face cachée | Isel · régisseuse | vinyle nacré | Le quadrillage se resserre puis se rouvre. |
+| [Zak et Crysta](interieurs.html?world=Zak%20et%20Crysta&counter=1) | Les passerelles de la sève | Ronce vive | Sola · maîtresse de cour | soie de feuille | Le tir passe d’un quart de salle à l’autre. |
+| [Zero Escape: The Nonary Games](interieurs.html?world=Zero%20Escape%3A%20The%20Nonary%20Games&counter=1) | Salle des racines numériques | Crête sonore | Mina · analyste de terrain | verre vibrant | Le quadrillage se resserre puis se rouvre. |
+| [Zombi](interieurs.html?world=Zombi&counter=1) | Beffroi de la cloche | Glas de bronze | Ezra · archiviste de nuit | bronze gravé | Avance entre les rangées obliques. |
+| [Zombies Ate My Neighbors](interieurs.html?world=Zombies%20Ate%20My%20Neighbors&counter=1) | Vestiaire du grand bain | Lame de fond | Venn · mécanicien | écume de verre | Le danger glisse le long des diagonales. |
+| [Zootopia](interieurs.html?world=Zootopia&counter=1) | Wagon des congères | Axe libre | Lio · aiguilleur | gomme renforcée | Le danger glisse le long des diagonales. |
+| [Zorro](interieurs.html?world=Zorro&counter=1) | Citerne de l’abreuvoir | Lame de fond | Zora · épigraphiste | écume de verre | Laisse passer les deux lignes de la vague. |
 
 ## Vérification et mise à jour
 
 L’[atlas](cite.html) fonctionne hors connexion. Cherche un lieu, sélectionne **Traversée 1–5** ou clique sur un point du sol. Le bouton du raccourci simule la porte sans toucher à la sauvegarde. Les cartes utilisent les tracés, décors et collisions fixes du jeu. Les résidents en mouvement et les objets de mission dépendent de la partie et sont absents de l’atlas.
 
 - `python3 scripts/bibleCite/exportInteriors.py calques.zip` crée une nouvelle archive avec 588 fonds opaques, 588 exemples de partie transparents et les 525 fichiers d’ancrages. Choisis un nom de fichier libre. Les coordonnées sont en pixels depuis le coin supérieur gauche. Pour le premier étage, le personnage se trouve sur le palier A.
+- `python3 scripts/bibleCite/guardians.py` joue les 1 050 duels et achète les 1 575 articles dans les 525 comptoirs hors ligne.
 - `python3 scripts/bibleCite/practice.py` joue les 525 salles hors ligne dans Chromium. La recherche de parcours minimaux utilise les mouvements du moteur. Les solutions prennent entre 8 et 78 tours par salle, soit 18 171 tours au total.
 - `npm run test:cite` contrôle les trajets, les interactions, le placement des habitants et les missions.
 - `npm run bible:cite` actualise le fichier de visite. `npm run test:bible` contrôle sa fraîcheur et les fiches de Mêlée et de costumes.

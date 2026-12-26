@@ -7,5 +7,6 @@ export * as lore from './data/lore.js';
 export * as loreAccuratePacks from './data/loreAccuratePacks.js';
 export * as loreDescriptions from './data/loreDescriptions.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as renderer from './data/renderer.js';
 export * as universeModifiers from './data/universeModifiers.js';
