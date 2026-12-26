@@ -3182,7 +3182,7 @@ export class EngineRace {
   getCharacterDriverBust(spec, source, driver, ownerDocument = globalThis.document) {
     const frame = getKartDriverFrame(spec, source);
     if (!frame) return null;
-    const key = `${spec.spritePalette?.id || ''}|${spec.heroId}|${source}|${JSON.stringify(frame)}`;
+    const key = `${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}|${spec.heroId}|${source}|${JSON.stringify(frame)}`;
     if (this.driverBusts.has(key)) return this.driverBusts.get(key);
     const makeCanvas = (width, height) => {
       const canvas = ownerDocument?.createElement('canvas')
@@ -3200,7 +3200,7 @@ export class EngineRace {
       const cell = makeCanvas(Math.max(1, Math.round(sw * ratio)), Math.max(1, Math.round(sh * ratio)));
       const context = cell?.getContext('2d', { willReadFrequently: true });
       if (!context) return null;
-      context.drawImage(paletteSpriteImage(driver, spec), frame.col * fw + (trim.left || 0), frame.row * fh + (trim.top || 0), sw, sh, 0, 0, cell.width, cell.height);
+      context.drawImage(paletteSpriteImage(driver, spec, frame), frame.col * fw + (trim.left || 0), frame.row * fh + (trim.top || 0), sw, sh, 0, 0, cell.width, cell.height);
       const bounds = getKartDriverBustBounds(context.getImageData(0, 0, cell.width, cell.height).data,
         cell.width, cell.height, frame.upperBodyRatio);
       if (!bounds) { this.driverBusts.set(key, null); return null; }

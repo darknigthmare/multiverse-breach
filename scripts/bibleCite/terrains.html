@@ -48,6 +48,9 @@ footer{padding-top:18px}
 [hidden]{display:none}
 @media(max-width:820px){main{grid-template-columns:1fr}.cap,.body{padding:16px}.lookup{grid-template-columns:minmax(0,1fr) auto auto;flex-basis:100%}.lookup label:first-child{grid-column:1/-1}nav{gap:4px}}
 @media(max-width:450px){body{padding-top:10px}header{margin:16px auto}nav .mono{font-size:.7rem}.lookup button{padding-inline:10px}.cap,.body{padding:13px}}
+#panorama{width:100%;height:auto;display:block;image-rendering:pixelated}
+#suture{padding:10px 18px;font-size:.95rem;background:#1a293c;color:#fce0a4}
+#runes [data-alert=true]{box-shadow:inset 4px 0 #ff858d}
 </style>
 <nav><span class="mono">A.R.C.A. &nbsp; / &nbsp; MULTIVERSE BREACH</span><button id="language">English</button></nav>
 <header>
@@ -77,8 +80,10 @@ footer{padding-top:18px}
 </article>
 <article id="rpg">
   <div class="cap"><small>04 &nbsp; / &nbsp; RPG</small><h2></h2><p></p></div>
+  <canvas id="panorama" width="432" height="144"></canvas>
+  <div id="suture" hidden></div>
   <div id="runes" class="map"></div>
-  <div class="body"><strong id="outcome" aria-live="polite"></strong><span class="key"></span><button id="reset"></button></div>
+  <div class="body"><strong id="outcome" aria-live="polite"></strong><span class="key"></span><button id="reset"></button> <div class="row"><a id="sky-png"></a><a id="warden-png"></a><a id="shards-png"></a></div></div>
 </article>
 <article id="duel">
   <div class="cap"><small>05 &nbsp; / &nbsp; Duel</small><h2></h2></div>
@@ -91,7 +96,7 @@ footer{padding-top:18px}
   <div class="body"><p></p><div class="key"></div></div>
 </article>
 </main>
-<footer id="links"><a id="watch"></a><a id="garage"></a><a id="city"></a><a id="depth"></a><a id="counter"></a></footer>
+<footer id="links"><a id="watch"></a><a id="garage"></a><a id="city"></a><a id="depth"></a><a id="counter"></a><a id="sanctum"></a></footer>
 <script id="data" type="application/json">@@data@@</script>
 <script>@@runtime@@</script>
 </html>

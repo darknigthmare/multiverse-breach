@@ -160,6 +160,7 @@ function load() {
   $('terrains').href='terrains.html?world='+encodeURIComponent(room.universe);
   $('practice').href='interieurs.html?world='+encodeURIComponent(room.universe);
   $('depths').href=$('practice').getAttribute('href')+'&depths=1';
+  $('sanctum').href=$('practice').getAttribute('href')+'&sanctum=1';
   $('guardian').href=$('practice').getAttribute('href')+'&counter=1';
   $('surface').textContent=types[room.place.biome]+(getCustomCityCore(room)?' · Centre sur mesure':'');
   $('name').textContent=room.label;

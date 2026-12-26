@@ -1,0 +1,20 @@
+.inlay-room{padding:clamp(7px,2vw,16px);border:1px solid #416079;border-radius:12px;background:#0b1524;color:#e3effb;margin-bottom:16px;overflow-wrap:anywhere}
+.inlay-room header,.inlay-motion{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.inlay-room h4{font:bold 17px/1.3 system-ui,sans-serif;margin:0;color:white}
+.inlay-room header span,.inlay-room strong{color:var(--thread);font-size:14px}
+.inlay-looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;text-align:center;margin:10px 0}
+.inlay-looks figure{margin:0;padding:4px;display:grid;place-items:center;background:radial-gradient(ellipse,#285071,#081425);border:1px solid #304964;border-radius:8px}
+.inlay-looks figure:last-child{background:radial-gradient(ellipse,var(--cloth),#081425);border-color:var(--thread)}
+.inlay-looks canvas{image-rendering:pixelated;width:min(100%,210px);height:auto;min-width:0}
+.inlay-looks figcaption{font-size:13px;font-weight:600}
+.inlay-motion :is(select,button){min-width:0;min-height:44px;flex:auto;background:#182f42;color:white;font:inherit;border:1px solid #628598;border-radius:6px;padding:4px 8px}
+.inlay-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:5px;margin:12px 0}
+.character-wardrobe .inlay-samples button{padding:7px;display:flex;align-items:center;gap:7px;font:600 13px/1.35 system-ui}
+.inlay-samples svg{flex:none}
+.inlay-samples small{display:block;color:#b9daef;font-size:12px}
+.inlay-room p{font-size:14px;line-height:1.45;margin:5px 0 10px}
+.character-wardrobe .inlay-wear{width:100%;background:var(--thread);color:#091226;font-weight:700;text-align:center}
+.character-wardrobe .inlay-wear:disabled{background:#27384b;color:#becddf;cursor:default}
+
+.inlay-extras{display:block;color:#a6c8de;font-size:14px}
+.inlay-extras select{display:block;width:100%;margin:5px 0 12px;min-height:44px;background:#172e42;border:1px solid #6f92ac;color:#f8fbff;font:inherit;border-radius:6px}

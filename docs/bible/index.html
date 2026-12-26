@@ -73,7 +73,7 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <main>
 <section id="atelier">
 <div>
-<small>Archives A.R.C.A. &nbsp; / &nbsp; 20 décembre 2026</small>
+<small>Archives A.R.C.A. &nbsp; / &nbsp; 26 décembre 2026</small>
 <h1>Bible du jeu</h1>
 <p>Prépare un combat, imagine une tenue de la Convergence ou repère une route dans la Cité-Mosaïque.</p>
 </div>
@@ -86,19 +86,19 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <article>
 <small>02 &nbsp; / &nbsp; 1 912 personnages</small>
 <h2><a href="costumes.html">Costumes des Trames&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
-<p>Compare une tenue de service du Nexus à une création crossover. Chaque fiche précise ce qui doit rester reconnaissable et indique les matières de l’univers d’accueil.</p>
+<p>Compare une tenue de service du Nexus à une création crossover. Compare les finitions sur deux échantillons de tissu avant de choisir une matière.</p>
 <nav aria-label="Accès direct aux personnages"><a href="costumes.html#player_anchor">L’Ancre</a><a href="costumes.html#arca_mirelle">Mirelle</a><a href="costumes.html#masterchief">John-117</a></nav>
 </article>
 <article>
 <small>03 &nbsp; / &nbsp; 525 quartiers</small>
 <h2><a href="cite.html">Atlas de la Cité-Mosaïque&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
 <p>Compare les <span id="custom-count"></span> centres sur mesure dans la galerie, du pont des bains aux quais de Port Royal. Dans l’atelier, isole un bâtiment et récupère son PNG, son prompt et ses références.</p>
-<nav aria-label="Accès direct aux quartiers"><a href="interieurs.html">Jouer aux 525 intérieurs</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;counter=1">Gardien et boutique du Nexus</a><a href="doublures.html">Doublures animées</a><a href="cite.html#universe-naruto">Konoha</a><a href="cite.html#universe-naruto-shippuden">Ame</a><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-meridian-clockwork">Méridiana</a><a href="cite.html#universe-voyage-de-chihiro">Pont des bains</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-bioshock">Rapture</a><a href="cite.html#universe-the-crownless-sea">Port Sans Pavillon</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
+<nav aria-label="Accès direct aux quartiers"><a href="interieurs.html?world=Neon%20Requiem&amp;sanctum=1">Essayer un sanctuaire</a><a href="interieurs.html">Jouer aux 525 intérieurs</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;counter=1">Gardien et boutique du Nexus</a><a href="doublures.html">Doublures animées</a><a href="cite.html#universe-naruto">Konoha</a><a href="cite.html#universe-naruto-shippuden">Ame</a><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-meridian-clockwork">Méridiana</a><a href="cite.html#universe-voyage-de-chihiro">Pont des bains</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-bioshock">Rapture</a><a href="cite.html#universe-the-crownless-sea">Port Sans Pavillon</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
 </article>
 <article>
 <small>04 &nbsp; / &nbsp; 525 univers</small>
 <h2><a href="terrains.html">Atlas des terrains ↗</a></h2>
-<p>Repère les plaques de Combat et les bornes de Mêlée. Compare les circuits, les plateaux tactiques et les quatre cartes d’Extinction. Essaie les liaisons RPG avant de guider un convoi.</p>
+<p>Repère les plaques de Combat et les bornes de Mêlée. Compare les circuits, les plateaux tactiques et les quatre cartes d’Extinction. Teste la première liaison d’une Suture et télécharge les panoramas et les sentinelles en PNG.</p>
 <nav aria-label="Accès direct aux terrains"><a href="veilleurs.html">Les Veilleurs · Jouer</a><a href="garage.html">Garage · Comparer deux karts</a><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
 </article>
 </section>
@@ -186,7 +186,10 @@ for (const [criterion,value,total] of [
  ['Boosters couverts par le comparateur',530,530],['Sprites avec six teintes vérifiées',1893,1912],
  ['Récompenses de couleur individuelles visibles',1954,1973],['Univers avec circuit dédié',525,525],
  ['Plateaux tactiques par univers',525,525],['Cartes de Résonance · quatre modes',2100,2100],
- ['Expéditions RPG en simulation',525,525],['RPG à bornes · deux registres initiaux',239,525],
+ ['Expéditions RPG en simulation',525,525],['RPG à bornes · deux registres initiaux',525,525],
+ ['Missions de Suture',286,286],['Panoramas de quartier',525,525],['Sanctuaires jouables',525,525],
+ ['Épreuves de maîtrise',1050,1050],['Choix de spécialisation',2100,2100],
+ ['Finitions Nexus et crossover incluses',3824,3824],['Droits avec finition ou insigne',8053,8053],
  ['Les Veilleurs · univers jouables',525,525],['Les Veilleurs · routes terminées en test',1050,1050],
  ['Les Veilleurs · modules achetables',1050,1050],['Combat · univers avec plaques',525,525],
  ['Mêlée · univers avec règle locale',525,525],['Kart · carrosseries distinctes',1912,1912],

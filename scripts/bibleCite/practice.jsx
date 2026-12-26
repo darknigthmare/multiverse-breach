@@ -1,3 +1,5 @@
+import { sanctumPractice } from '../../src/game/mosaicSanctum.js';
+import MosaicSanctum from '../../src/components/MosaicSanctum.jsx';
 import MosaicDescent from '../../src/components/MosaicDescent.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import MosaicCounter from '../../src/components/MosaicCounter.jsx';
@@ -15,9 +17,10 @@ const simplify=str=>str.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCa
 const pageSize=9;
 const params=new URLSearchParams(location.search);
 const incoming=interiorFor(params.get('world'));
-const directDepths=params.has('depths');
-const directCounter=!directDepths && params.has('counter');
-const loan={streetEvents:Object.fromEntries(list.map(r=>[r.world,7]))};
+const directSanctum=params.has('sanctum');
+const directDepths=!directSanctum && params.has('depths');
+const directCounter=!directSanctum && !directDepths && params.has('counter');
+const loan={[sanctumPractice]:true,streetEvents:Object.fromEntries(list.map(r=>[r.world,7]))};
 
 function Preview({room}){
   const canvas=useRef(null);
@@ -33,8 +36,9 @@ function Preview({room}){
 export default function Practice(){
   const [lang,setLang]=useState(params.get('lang')==='en'?'en':'fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
   const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
-  const [room,setRoom]=useState(directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
+  const [room,setRoom]=useState(directSanctum||directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
   const [counter,setCounter]=useState(directCounter?incoming:null),[progress,setProgress]=useState(loan);
+  const [sanctum,setSanctum]=useState(directSanctum?incoming:null);
   const [expedition,setExpedition]=useState(directDepths?incoming:null);
   const fr=lang==='fr';
   const words=simplify(query.trim()).split(/\s+/);
@@ -43,7 +47,7 @@ export default function Practice(){
   const max=Math.ceil(items.length/pageSize);
   useEffect(()=>{document.documentElement.lang=lang;},[lang]);
   function transact(command){
-    const site=expedition||counter;
+    const site=sanctum||expedition||counter;
     const next=transactCounter(progress,site.world,site,command);
     if(!next)return false;
     setProgress(next);
@@ -92,9 +96,14 @@ export default function Practice(){
           <button className="practice-counter" data-depths={r.world} onClick={()=>setExpedition(r)}>
             {fr?'Annexe et souterrain':'Annex and underground'} · {progress.cityDepths?.[r.world]?.best?'★ '+progress.cityDepths[r.world].best:fr?'Tenue Nexus':'Nexus suit'}
           </button>
+          <button className="practice-counter" data-sanctum-demo={r.world} onClick={()=>setSanctum(r)}>
+            {fr?'Sanctuaire · Essai libre':'Sanctum · Free practice'} {progress.citySanctums?.[r.world]?.win?'★':''}
+          </button>
         </article>)}
     </div>
     {!items.length && <button onClick={()=>{setMode('');setQuery('');}}>{fr?'Afficher toutes les salles':'Show all rooms'}</button>}
+    {sanctum && <MosaicSanctum room={sanctum} id={sanctum.world} progress={progress} lang={lang}
+      practice onDismiss={()=>setSanctum(null)} onCommand={transact}/>}
     {expedition && <MosaicDescent room={expedition} id={expedition.world} progress={progress} lang={lang}
       practice onDismiss={()=>setExpedition(null)} onCommand={transact}/>}
     {counter && <MosaicCounter room={counter} id={counter.world} progress={progress} lang={lang}

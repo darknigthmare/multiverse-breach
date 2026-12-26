@@ -1,3 +1,4 @@
+import { paintDistrictBackdrop } from './districtSkyline.js';
 import { districtRpgSite } from './districtRpgSites.js';
 import { nexusSite } from './rpgNexusTerrain.js';
 
@@ -286,8 +287,9 @@ export function drawCampaignFloor(ctx, stage, width, height, horizon) {
     paintFloor(ctx, width, height, horizon, palette);
     return true;
   }
+  const skyline = stage.districtSuture || stage.isCustomBattle ? districtRpgSite(stage) : null;
   let layer = layers.get(ctx);
-  if (!layer || layer.palette !== palette || layer.horizon !== horizon || layer.width !== width || layer.height !== height) {
+  if (!layer || layer.skyline !== skyline || layer.palette !== palette || layer.horizon !== horizon || layer.width !== width || layer.height !== height) {
     const bitmap = document.createElement('canvas');
     bitmap.width = width;
     bitmap.height = height;
@@ -296,8 +298,9 @@ export function drawCampaignFloor(ctx, stage, width, height, horizon) {
       paintFloor(ctx, width, height, horizon, palette);
       return true;
     }
+    if(skyline && surface.canvas?.ownerDocument)paintDistrictBackdrop(surface,skyline,width,Math.ceil(height*horizon));
     paintFloor(surface, width, height, horizon, palette);
-    layer = { bitmap, palette, width, height, horizon };
+    layer = { bitmap, skyline, palette, width, height, horizon };
     layers.set(ctx, layer);
   }
   ctx.drawImage(layer.bitmap, 0, 0);

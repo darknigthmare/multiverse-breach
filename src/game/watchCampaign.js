@@ -5,6 +5,7 @@ import { RpgNexusTerrain } from './rpgNexusTerrain.js';
 import { originalWalk } from './mosaicOriginalWalks.js';
 import { getCityStory } from './mosaicCityStories.js';
 import { interiorFor } from './mosaicInterior.js';
+import { guildDrills, drillProgress, watchTechniques } from './watchGuild.js';
 import { guildFor } from './mosaicCounter.js';
 
 const incidents={
@@ -64,27 +65,55 @@ export function watchEquipment(progress,available){
   const item=progress?.watchModule;
   if(!item || (available && !available.includes(item.world)) ||
     !watchLedger(progress,item.world).owned.includes(item.slot))return null;
-  return watchPlan(item.world)?.gear[item.slot] || null;
+  const plan=watchPlan(item.world);
+  if(!plan)return null;
+  const gear=plan.gear[item.slot];
+  const rank=watchMastery(progress,plan)[item.slot];
+  if(!rank)return gear;
+  return {...gear,technique:watchTechniques(plan,item.slot)[rank.choice]};
 }
-export function beginWatch(plan,route,gear=null){
+export function beginWatch(plan,route,equipment=null){
   if(!plan || (route!==0 && route!==1))return null;
+  const gear=equipment?.type ?? equipment;
   const hp=28+5*Number(gear==='heart');
-  return {route,gear,leg:0,turn:0,local:0,hp,maxHp:hp,charge:gear==='charge'?40:20,
+  return {route,gear,technique:equipment?.technique,spent:false,leg:0,turn:0,local:0,hp,maxHp:hp,charge:gear==='charge'?40:20,
     atb:0,rift:gear==='clock'?-12:0,cd:0,shield:0,step:0,bound:[],linked:false,copied:false,log:null};
 }
+// Certification tests always issue the shop's stock module. They do not
+// unequip a module the player brought from another district.
+export function beginWatchTrial(plan,slot){
+  if(!plan || ![0,1].includes(slot))return null;
+  return {...beginWatch(plan,slot,plan.gear[slot]),drills:guildDrills(plan,slot),marks:0,used:[]};
+}
 export function watchForecast(plan,s,k=null){
-  if(s.leg>=2 || s.hp===0 || s.local>=8)return null;
+  if(s.leg>=2 || s.hp===0 || s.local>=(s.drills?7:8))return null;
   const {leg,route,local}=s;
   const {incident,distance,seed}=plan;
   const cycle=incident[4];
   const pulse=cycle[(seed+local+leg*2+route)%cycle.length];
-  const speed=62+distance[leg+2*route]%22;
-  const target=14+leg*5+distance[leg+2*route]%4;
-  const danger=pulse+leg+route;
+  const speed=s.drills ? 64+distance[leg+2*route]%14 : 62+distance[leg+2*route]%22;
+  const target=(s.drills?18+leg*2:14+leg*5)+distance[leg+2*route]%4;
+  const danger=pulse+leg+route+Number(!!s.drills);
   const projected=s.bound.length<2 && Number.isInteger(k) && k>=0 && k<3 && !s.bound.includes(k)?bind(plan,s,k):s;
   const risk=projected.rift+speed-projected.atb;
   const next=s.bound.length===1?plan.site.nodes[s.bound[0]].next:null;
   return {danger,risk,speed,next,target};
+}
+
+// Once both markers are committed, wave timing no longer depends on the
+// chosen order. Show raw impact values before shields, guard or healing.
+export function watchWaves(plan,state){
+  const waves=[];
+  if(state.bound.length<2)return waves;
+  let s=state;
+  for(let n=0;n<4;n++){
+    const f=watchForecast(plan,s);
+    if(!f)break;
+    const wave=f.risk>=100;
+    if(n)waves.push({turn:s.local+1,damage:wave?f.danger:0});
+    s={...s,local:s.local+1,atb:0,rift:f.risk-(wave?100:0)};
+  }
+  return waves;
 }
 
 // Simulate the same terrain transaction as a party command. It changes the
@@ -103,12 +132,18 @@ function bind(plan,s,k){
 }
 export function watchStep(plan,prev,key,k=null){
   const f=watchForecast(plan,prev);
-  if(!f || !watchActions.includes(key))return prev;
+  const skill=key==='skill' && prev.technique;
+  if(!f || (!watchActions.includes(key) && !skill))return prev;
   const needs=prev.bound.length<2;
   if(needs?(!Number.isInteger(k)||k<0||k>2||prev.bound.includes(k)):k!==null)return prev;
   let s=needs?bind(plan,prev,k):{...prev};
   if((key==='burst'&&s.charge<60) || (key==='mend'&&s.cd>0))return prev;
   let gain=0,block=0;
+  if(skill){
+    if(s.spent || s.charge+skill.charge<0)return prev;
+    gain=skill.gain;block=skill.guard;
+    s.charge+=skill.charge;s.hp=Math.min(s.maxHp,s.hp+skill.heal);s.spent=true;
+  }
   if(key==='move'){gain=4;s.charge+=25;}
   if(key==='brace'){gain=2;block=9+2*Number(s.gear==='ward');s.charge+=20;}
   if(key==='mend'){s.hp=Math.min(s.maxHp,s.hp+10+4*Number(s.gear==='repair'));s.cd=3;s.charge+=15;}
@@ -117,30 +152,39 @@ export function watchStep(plan,prev,key,k=null){
   // Archives need a complete record per leg. The gold pair copies it
   // immediately. A repair can recover a missed link. A guarded convoy
   // instead advances an extra square by sheltering through a wave.
-  if(s.route && (s.linked || key==='mend'))s.copied=true;
-  if(!s.route && key==='brace' && s.rift+f.speed-s.atb>=100)gain++;
+  if(!s.drills && s.route && (s.linked || key==='mend'))s.copied=true;
+  if(!s.drills && !s.route && key==='brace' && s.rift+f.speed-s.atb>=100)gain++;
   s.step=Math.min(f.target,s.step+gain);
   s.turn++;s.local++;s.cd=Math.max(0,s.cd-1);
   // Initiative earned at a marker delays the next wave by the same amount.
   s.rift+=f.speed-s.atb;s.atb=0;
   let damage=0;
-  if(s.rift>=100){
+  const wave=s.rift>=100;
+  if(wave){
     s.rift-=100;
     damage=Math.round(Math.max(0,f.danger-block)*(100-s.shield)/100);
     if(f.danger>block)s.shield=0;
     s.hp=Math.max(0,s.hp-damage);
   }
-  s.log={damage,gain,link:prev.bound.length===1 && s.linked};
-  if(s.hp && s.step>=f.target && s.bound.length===2 && (!s.route || s.copied)){
+  s.log={damage,gain,wave,exit:s.step>=f.target,link:prev.bound.length===1 && s.linked};
+  const drill=s.drills?.[s.leg];
+  if(drill && s.marks<drill.target){
+    s.marks=drillProgress(drill.kind,prev,s,key);
+    if(!s.used.includes(key))s.used=[...s.used,key];
+  }
+  const ready=drill?s.marks===drill.target:!s.route || s.copied;
+  if(s.hp && s.log.exit && s.bound.length===2 && ready){
+    if(drill){s.used=[];s.marks=0;}
+    s.spent=false;
     s.leg++;s.local=0;s.step=0;s.bound=[];s.linked=false;s.copied=false;s.cd=0;
     s.rift=s.gear==='clock'?-12:0;
     if(s.leg===1)s.hp=Math.min(s.maxHp,s.hp+6);
   }
   return s;
 }
-export function verifyWatch(plan,route,gear,orders){
+function replayOrders(plan,start,orders){
   if(!Array.isArray(orders)||orders.length>16)return false;
-  let s=beginWatch(plan,route,gear);
+  let s=start;
   if(!s)return false;
   for(const entry of orders){
     if(!Array.isArray(entry)||entry.length!==2)return false;
@@ -150,13 +194,64 @@ export function verifyWatch(plan,route,gear,orders){
   }
   return s.leg===2;
 }
+export function verifyWatch(plan,route,gear,orders){
+  return replayOrders(plan,beginWatch(plan,route,gear),orders);
+}
+export function verifyWatchTrial(plan,slot,orders){
+  return replayOrders(plan,beginWatchTrial(plan,slot),orders);
+}
+
+// One hex digit per order (four actions, three markers or none). Recheck
+// proofs on load. Cache only the last verified value per district and slot.
+const checked=new WeakMap();
+function certified(plan,slot,proof){
+  if(typeof proof!=='string' || !/^[0-9a-f]{4,14}$/.test(proof))return false;
+  if(checked.get(plan)?.[slot]===proof)return true;
+  const orders=Array.from(proof,c=>{
+    const v=parseInt(c,16),k=v%4;
+    return [watchActions[v>>2],k===3?null:k];
+  });
+  if(!verifyWatchTrial(plan,slot,orders))return false;
+  const slots=checked.get(plan)||[];
+  slots[slot]=proof;
+  checked.set(plan,slots);
+  return true;
+}
+export function watchMastery(progress,plan,ledger=watchLedger(progress,plan.world)){
+  const records=progress?.watchTrials?.[plan.world];
+  return [0,1].map(slot=>{
+    const value=records?.[slot];
+    if(!value || ![0,1].includes(value.choice) || ledger.done!==2 || !ledger.owned.includes(slot)
+      || !certified(plan,slot,value.proof))return null;
+    return {choice:value.choice,proof:value.proof,best:value.proof.length};
+  });
+}
+function guildTransaction(progress,plan,ledger,command){
+  const {slot,orders,type,choice}=command;
+  if(ledger.done!==2 || !ledger.owned.includes(slot))return null;
+  const awards=watchMastery(progress,plan,ledger);
+  const old=awards[slot];
+  if(type==='qualify'){
+    if(!verifyWatchTrial(plan,slot,orders))return null;
+    if(old && old.best<=orders.length)return progress;
+    const proof=orders.map(([action,k])=>(watchActions.indexOf(action)*4+(k??3)).toString(16)).join('');
+    awards[slot]={choice:old?.choice??0,proof};
+  }else{
+    if(!old || ![0,1].includes(choice))return null;
+    awards[slot]={...old,choice};
+  }
+  const saved=awards.map(a=>a && {proof:a.proof,choice:a.choice});
+  return {...progress,watchTrials:{...progress.watchTrials,[plan.world]:saved}};
+}
 export function transactWatch(progress,world,available,command){
   const plan=watchPlan(world);
   if(!plan || !Array.isArray(available) || !available.includes(world) || !command || typeof command!=='object')return null;
-  const {best,owned,coins}=watchLedger(progress,world);
+  const ledger=watchLedger(progress,world);
+  const {best,owned,coins}=ledger;
   const {type,route,orders,slot}=command;
+  if(type==='qualify' || type==='tune')return guildTransaction(progress,plan,ledger,command);
   if(type==='finish'){
-    const gear=watchEquipment(progress,available)?.type||null;
+    const gear=watchEquipment(progress,available);
     if(!verifyWatch(plan,route,gear,orders))return null;
     best[route]=Math.min(best[route]||16,orders.length);
   }else if(type==='buy'){

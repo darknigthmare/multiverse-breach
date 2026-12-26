@@ -117,6 +117,7 @@ export class RpgNexusTerrain {
     const safest = Math.max(...this.site.nodes.map((node, k) => this.available(k) ? node.shield || 0 : 0));
     return {
       title: this.site.title, hint: this.site.hint, siteId: this.site.id, index,
+      alert: engine.suture?.remaining ? engine.suture.target : null,
       echo: this.echoes(engine).length > 0,
       link: this.site.link, next: this.next, linked: this.linked,
       count: this.claimed.size, limit: this.limit, shield: this.shield,
@@ -239,7 +240,7 @@ export class RpgNexusTerrain {
       const hold = this.holds.get(i);
       const done = this.claimed.has(i);
       const locked = !done && this.claimed.size === this.limit;
-      const accent = selected === i ? '#ffffff' : done ? '#5fffc5' : locked ? '#805059' :
+      const accent = selected === i ? '#ffffff' : done ? '#5fffc5' : engine.suture?.remaining && engine.suture.target === i ? '#ff676e' : locked ? '#805059' :
         (safest && node.shield === safest) || hold || i === next ? '#ffd15a' : this.site.color || '#8fe9ff';
       ctx.save();
       ctx.translate(node.x * width, node.y * height);

@@ -55,7 +55,9 @@ const getSceneFiber = () => {
   const node = document.querySelector(mode === 'city' ? '.mosaic-rpg-panel' : '.extinction-panel');
   const key = node && Object.keys(node).find(k => k.startsWith('__reactFiber$'));
   let fiber = node?.[key];
-  while (fiber && fiber.type?.name !== (mode === 'city' ? 'MosaicCityHub' : 'ExtinctionRoyale')) fiber = fiber.return;
+  // Compare component references so production minification cannot hide the scene.
+  const scene = mode === 'city' ? MosaicCityHub : ExtinctionRoyale;
+  while (fiber && fiber.type !== scene && fiber.elementType !== scene) fiber = fiber.return;
   return fiber;
 };
 const readSceneRef = predicate => {

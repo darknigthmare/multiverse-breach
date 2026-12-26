@@ -1,3 +1,4 @@
+import { inlayKeys, planInlay, archiveBadge } from './wardrobeInlays.js';
 import { unlockedSpritePalette } from './spritePalette.js';
 import { OFFICIAL_COSTUMES_R14, WARDROBE_RESEARCH_R14, WARDROBE_SOURCE_SCOPES_R14 } from './wardrobeOfficialR14.js';
 import { OFFICIAL_COSTUMES_R13, WARDROBE_RESEARCH_R13, WARDROBE_SOURCE_SCOPES_R13 } from './wardrobeOfficialR13.js';
@@ -134,10 +135,49 @@ export function ownedFieldVariant(actor, selectedId, inventory) {
     && Array.isArray(inventory) && inventory.includes(selectedId) ? fieldVariantFor(actor, selectedId) : null;
 }
 
+// Keep a separate selection ID for embroidery. A previously saved static
+// version or artwork reservation must never turn into a different skin.
+export function wardrobeInlays(actor,inventory=[]){
+  const commissioned=[...ORIGINAL_COLLECTIONS,...ORIGINAL_COLLECTION_EXTENSION];
+  const options=[];
+  for(const key of inlayKeys){
+    const plan=planInlay(actor,key);
+    if(!plan)continue;
+    const collection=commissioned.find(c=>c.key===key);
+    const right=collection?wardrobeEntryId(actor,'original-'+key):null;
+    const name=collection?.name || (key==='nexus'?L('Insigne A.R.C.A.','A.R.C.A. badge'):
+      L('Crossover · '+plan.host,'Crossover · '+plan.host));
+    options.push({...plan,id:wardrobeEntryId(actor,'inlay-'+key),name,right,
+      unlocked:!right || (Array.isArray(inventory) && inventory.includes(right))});
+  }
+  return options;
+}
+export function wardrobeInsignia(actor,inventory=[],catalogue){
+  if(!planInlay(actor,'nexus'))return [];
+  const entries=catalogue || [...getOfficialCostumes(actor),...getOriginalCostumes(actor)];
+  return entries.filter(row=>row.actorKey===wardrobeActorKey(actor) && !inlayKeys.includes(row.collection))
+    .map(row=>{
+      const badge=archiveBadge(actor,row.id);
+      const id=wardrobeEntryId(actor,'inlay-badge-'+row.id.split(':').at(-1));
+      return {...badge,id,right:row.id,sourceName:row.name,unlocked:Array.isArray(inventory) && inventory.includes(row.id),
+        name:L('Insigne d’archive · '+badge.host,'Archive badge · '+badge.host)};
+    });
+}
+
+function ownedInlay(actor,id,inventory){
+  if(typeof id!=='string' || !id.startsWith('wardrobe-v1:') || !id.includes(':inlay-'))return null;
+  const options=id.includes(':inlay-badge-')?wardrobeInsignia(actor,inventory):wardrobeInlays(actor,inventory);
+  return options.find(option=>option.unlocked && option.id===id);
+}
+
 const LEGACY_COLOR_KEYS=['primaryColor','secondaryColor','weaponColor','color'];
 export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={}) {
   if(!actor || !wardrobeActorKey(actor))return actor;
   if(!selectedId || selectedId==='default' || options.sourceLocked)return actor;
+  const inlay=ownedInlay(actor,selectedId,options.inventory);
+  if(inlay)return actor.sourceLocked || actor.sourceSceneId ? actor : {
+    ...actor,inlay,activeSkin:{id:selectedId,name:inlay.name,colors:{},kind:'nexus-inlay',canonical:false}
+  };
   const variant = ownedFieldVariant(actor, selectedId, options.inventory);
   if (variant) return {
     ...actor, nexusOutfitId: variant.base.id, fieldCollection: variant.key,
@@ -161,6 +201,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
   return {...actor,...colors,activeSkin:skin,spritePalette:skin};
 }
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
+  if(ownedInlay(actor,selectedId,inventory))return 'NEXUS_INLAY';
   if(ownedFieldVariant(actor,selectedId,inventory))return 'FIELD_VARIANT';
   if(!selectedId || selectedId==='default')return 'ORIGIN';
   if(resolveNexusOutfit(actor,selectedId) || resolveDisciplineCostume(actor,selectedId))return 'GENERATED_STATIC_COSTUME';

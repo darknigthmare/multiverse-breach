@@ -112,11 +112,21 @@ function showOrders(){
   const r=page.rpg;
   heading('rpg',r);
   const target=r.nodes[picks[0]]?.[1];
+  const fault=r.suture;
+  $('suture').hidden=!fault;
+  if(fault){
+    const first=fault.start,second=r.nodes[first][1],linked=picks[1]===target && picks.length===2;
+    const chance=t('Ondes · ','Pulses · ')+(first+1)+' → '+(second+1)+' · '+(fault.period/60).toFixed(1)+' s';
+    $('suture').textContent=fault.name[lang]+' · #'+fault.id+' · '+chance+' · '+fault.event[lang]+
+      (picks.length===2?' · '+picks.filter(i=>i===first||i===second).length+t('/2 parades possibles','/2 possible blocks')+
+        (linked?t(' · Cœur −25 % PV',' · Core −25% HP'):''):'');
+  }
   $('rpg').querySelector('p').textContent=t('Teste deux bornes dans l’ordre de ton choix. Le liseré doré indique la liaison.',
     'Try two markers in any order. Gold marks the linked option.');
   $('runes').replaceChildren(...r.nodes.map(([name,,bonus],i)=>{
     const button=document.createElement('button'),label=document.createElement('strong'),gain=document.createElement('span');
-    label.textContent=(i+1)+' · '+name[lang];
+    button.dataset.alert=String(fault?.start===i);
+    label.textContent=(fault?.start===i?'⚠ ':'')+(i+1)+' · '+name[lang];
     gain.textContent=effect(bonus);
     button.append(label,gain);
     attr(button,{'aria-pressed':picks.includes(i),'data-linked':picks.length===1 && target===i});
@@ -171,10 +181,21 @@ function render(){
   l.replaceChildren(new Option(t('Vue du dessus','Top view'),-1),
     ...page.tactics.layers.map((name,i)=>new Option(name==='ground'?t('Sol','Ground'):name,i)));
   picks=[];
+  const sky=$('panorama');
+  DistrictSprites.paintDistrictSky(sky.getContext('2d'),page.rpg.sky);
+  sky.setAttribute('aria-label',t('Panorama de ','Skyline of ')+page.world);
+  for (const layer of ['sky','warden','shards']) {
+    const link=$(layer+'-png');
+    link.download=page.id+'-'+layer+'.png';
+    link.onclick=()=>link.href=(layer==='sky'?sky:DistrictSprites.sheet(page.rpg.sky,layer)).toDataURL();
+    link.href='#';
+    link.hidden=layer==='shards'&&!page.rpg.suture;
+  }
   showKart();showBoard();showArena();showOrders();showDuel();showMelee();
   const suffix='?world='+encodeURIComponent(page.world)+(lang?'&lang=en':'');
   $('watch').href='veilleurs.html'+suffix;$('garage').href='garage.html'+suffix;
   const url='interieurs.html?world='+encodeURIComponent(page.world)+(lang?'&lang=en':'');
+  $('sanctum').href=url+'&sanctum=1';
   $('depth').href=url+'&depths=1';$('counter').href=url+'&counter=1';$('city').href='cite.html#'+page.id;
   const hash='#'+encodeURIComponent(page.world);
   if(location.hash!==hash){
@@ -198,7 +219,8 @@ function filter(){
 }
 function setup(){
   document.documentElement.lang=lang?'en':'fr';
-  const strings={watch:['Jouer aux Veilleurs →','Play The Watch →'],garage:['Garage des karts →','Kart garage →'],
+  const strings={'warden-png':['Sentinelle · 3 phases PNG ↓','Warden · 3 phases PNG ↓'],
+    'shards-png':['Éclats et cœur PNG ↓','Shards and core PNG ↓'],sanctum:['Sanctuaire →','Sanctum →'],'sky-png':['Panorama PNG ↓','Skyline PNG ↓'],watch:['Jouer aux Veilleurs →','Play The Watch →'],garage:['Garage des karts →','Kart garage →'],
     'm-title':['06  /  Mêlée','06  /  Melee'],title:['Atlas des terrains','Terrain atlas'],language:['English','Français'],none:['Aucun résultat','No results'],
     city:['Plan du quartier →','District map →'],depth:['Explorer le souterrain →','Explore underground →'],
     counter:['Gardien et boutique →','Guardian and shop →'],reset:['Effacer la séquence','Reset sequence'],

@@ -34,6 +34,8 @@ import { getMosaicStoryDestinations, getDistrictStories, canOpenCityEntry, getMo
 import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
 import { getRouteGuidance } from '../game/missionRouteGuidance.js';
+import SutureDirectory from './SutureDirectory.jsx';
+import { suturePlan, sutureBrief } from '../game/districtRpgMissions.js';
 import WatchCampaign from './WatchCampaign.jsx';
 import MissionIndex, { MissionRouteHelp } from './MissionIndex.jsx';
 import MosaicCompass from './MosaicCompass.jsx';
@@ -6871,7 +6873,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     ? ADMIN_VISIBLE_STAGES.find(stage => stage.id === briefingStageId)
     : null;
   const isLibraryBriefing = missionScreen === 'ocDlc' && libraryBriefingId != null && selectedBriefingStage?.id === libraryBriefingId;
-  const NORMAL_STAGE_COUNT = ADMIN_VISIBLE_STAGES.filter(stage => !stage.finalGameBoss && !stage.characterArc).length;
+  const NORMAL_STAGE_COUNT = ADMIN_VISIBLE_STAGES.filter(stage => !stage.districtSuture && !stage.finalGameBoss && !stage.characterArc).length;
   const OC_STORY_STAGE_COUNT = BASE_OC_STAGES.length;
   const FINAL_STAGE_REQUIRED_CLEARS = Math.max(0, OC_STORY_STAGE_COUNT - 1);
   const META_RANK_THRESHOLDS = {
@@ -8683,6 +8685,11 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
   };
 
   const getStageModifier = (stage) => {
+    const fault=suturePlan(stage);
+    if(fault) return {
+      id:'district-suture',color:fault.site.color,reward:1,
+      name:{fr:fault.event[2],en:fault.event[3]},desc:{fr:fault.event[4],en:fault.event[5]}
+    };
     const nonCombatDetails = getNonCombatStageDetails(stage, lang);
     if (nonCombatDetails) {
       return {
@@ -8785,6 +8792,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
   };
 
   const getMissionLaunchBrief = (stage) => {
+    const fault=suturePlan(stage);
+    if(fault)return sutureBrief(fault,lang);
     const modifier = getStageModifier(stage);
     const source = stage.sourceUniverses?.join(' / ') || stage.universe;
     const nonCombatDetails = getNonCombatStageDetails(stage, lang);
@@ -11202,6 +11211,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {/* Tab 1: Missions */}
         {activeTab === 'missions' && (
           <div className={browsingMode ? 'glass-panel mode-missions' : 'glass-panel'} style={{ padding: '20px', borderRadius: '8px' }}>
+            {missionScreen === 'index' && <SutureDirectory lang={lang} stages={ADMIN_VISIBLE_STAGES}
+              cleared={isStageCompletedById} launch={launchStage} deployment={getMissionDeployment}/>}
             {missionScreen === 'index' && <WatchCampaign lang={lang} worlds={watchWorlds}
               progress={activityProgress} update={setActivityProgress}/>}
             {missionScreen === 'index' ? (

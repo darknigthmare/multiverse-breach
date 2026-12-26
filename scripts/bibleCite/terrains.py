@@ -22,6 +22,11 @@ with sync_playwright() as pw:
         page.locator('#runes button').first.click()
         page.locator('#runes [data-linked=true]').click()
         expect(page.locator('#outcome')).to_contain_text('Liaison gagnée')
+        expect(page.locator('#suture')).to_contain_text('Cœur −25 %')
+        expect(page.locator('#sanctum')).to_have_attribute('href','interieurs.html?world=Halo&sanctum=1')
+        with page.expect_download() as downloaded:
+            page.locator('#sky-png').click()
+        assert downloaded.value.path().read_bytes()[16:24]==bytes.fromhex('000001b000000090')
         if len(sys.argv)>1:
             page.screenshot(path=f'{sys.argv[1]}-{width}.png',full_page=True)
         page.locator('#language').click()
@@ -38,11 +43,14 @@ with sync_playwright() as pw:
         if width==1370:
             checks = page.evaluate("""() => {
               const changed=el=>el.dispatchEvent(new Event('change'));
-              let floors=0;
+              const sky=new Set();
+              let floors=0,sutures=0;
               const world=document.getElementById('world');
               for(const option of world.options){
                 world.value=option.value;
                 changed(world);
+                sky.add(document.getElementById('panorama').toDataURL());
+                if(!document.getElementById('suture').hidden)sutures++;
                 const layer=document.getElementById('layer');
                 const mode=document.getElementById('mission');
                 for(const floor of layer.options){
@@ -60,9 +68,10 @@ with sync_playwright() as pw:
                   document.querySelectorAll('#runes button').length!==3 ||
                   new URL(document.getElementById('depth').href).searchParams.get('world')!==option.value)throw Error(world.value);
               }
-              return [world.options.length,floors];
+              return [world.options.length,floors,sutures,sky.size];
             }""")
-            print('Worlds, board projections', checks, flush=True)
+            assert checks[2:]==[286,525],checks
+            print('Worlds, board projections, sutures, distinct skies', checks, flush=True)
         else:
             for world in ['The Thing','Neon Requiem','Halo','Nexus de Convergence']:
                 page.locator('#world').select_option(world)

@@ -62,3 +62,23 @@ test('the published standalone guide is reproducible and has a safe, self-contai
   const injected = [{ name: '</script><img src=x>' }];
   assert.deepEqual(parse(render(injected)), injected);
 });
+
+test('two included finishes, four regional collections and 405 supplementary badges on portrait-free textile samples',()=>{
+  const text=render(rows);
+  const {maps,fabric}=JSON.parse(text.match(/id="samples">(.+?)<\/script>/s)[1]);
+  assert.equal(Object.keys(maps).length,1912);
+  assert.equal(Object.values(maps).flat().length,11877);
+  for(const row of rows){
+    const choices=maps[row.id];
+    assert.equal(new Set(choices).size,choices.length);
+    assert.ok(choices.length>=6);
+    assert.equal(fabric[choices[1]][0],'Crossover · '+row.host);
+    for(const key of choices){
+      const [name,base,trim,tile]=fabric[key];
+      assert.ok(name);
+      for(const color of [base,trim])assert.match(color,/^#[a-f0-9]{6}$/i);
+      assert.match(tile,/^[0-3]{672}$/);
+      assert.ok(tile.includes('2'));
+    }
+  }
+});

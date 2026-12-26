@@ -25,7 +25,7 @@ const nexus = mission && getOcCampaignMission(mission);
 const campaign = mission && (nexus?.mode === 'RPG' ? nexus
   : getExpandedStages().find(stage => stage.stageKey === mission && stage.mode === 'RPG'));
 if (mission && !campaign) throw new Error('Unknown RPG mission: ' + mission);
-const team = campaign && !nexus ? HEROES_DB.filter(hero => hero.universe === campaign.universe).map(hero => hero.id)
+const team = campaign && !nexus && !campaign.districtSuture ? HEROES_DB.filter(hero => hero.universe === campaign.universe).map(hero => hero.id)
   : ['player_anchor', 'arca_mirelle', 'arca_bastion'];
 // A saved selection can survive a missing right. Exercise both cases through
 // the same GameCanvas path as a regular campaign launch.

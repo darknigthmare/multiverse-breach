@@ -259,6 +259,7 @@ def walk(browser, args, world, district, biome, relays, notes, story, p2, width,
         # This process has no access to the page or its progression.
         script = """
           import { descentRoute } from './scripts/fixtures/descentRoute.mjs';
+          import { sanctumRoute } from './scripts/fixtures/sanctumRoute.mjs';
           import { interiorFor } from './src/game/mosaicInterior.js';
           import { descentFor, enterDescent, descentMove } from './src/game/mosaicDescent.js';
           const room = interiorFor(process.argv[1]), plan = descentFor(room);
@@ -269,7 +270,7 @@ def walk(browser, args, world, district, biome, relays, notes, story, p2, width,
             const { turn, level, life, at, energy, linked, boss } = state;
             return { key, turn, level, life, at, energy, linked, boss };
           });
-          console.log(JSON.stringify({ steps, door, kit: plan.kit, title: plan.site.title }));
+          console.log(JSON.stringify({ steps, door, kit: plan.kit, title: plan.site.title, sanctum: sanctumRoute(room) }));
         """
         route = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script, world],
                                                   cwd=Path(__file__).resolve().parents[1], text=True))
@@ -296,8 +297,35 @@ def walk(browser, args, world, district, biome, relays, notes, story, p2, width,
             else:
                 press(summary)
 
-        def enter(revisit=False):
+        def check_sanctums(won):
+            summary=plan.locator('.mosaic-atlas-index summary')
+            select=plan.locator('.mosaic-atlas-filters select')
+            row=plan.locator(f'[data-atlas-district="{district}"] [data-sanctum-label]')
+            if not won:
+                press(summary)
+                plan.locator('.mosaic-atlas-filters input').fill(world)
+            select.select_option('sanctums')
+            expect(row).to_have_count(0 if won else 1)
+            select.select_option('camps')
+            expect(row).to_have_count(0 if won else 1)
+            if not won:
+                expect(row).to_contain_text('6')
+            select.select_option('crests')
+            expect(row).to_have_count(1 if won else 0)
+            total=plan.locator('[data-sanctum-total]')
+            expect(total).to_contain_text(f'{int(won)}/525')
+            if won:
+                expect(row).to_contain_text('★ '+str(len(route['sanctum'])))
+                total.scroll_into_view_if_needed()
+                capture('sanctum-atlas')
+            else:
+                press(summary)
+
+        def enter(revisit=False,resume=False):
             show_map()
+            if resume:
+                expect(plan.locator('[data-trial-sanctum]')).to_contain_text('6')
+                check_sanctums(False)
             if not revisit:
                 check_atlas(False)
             expect(entrance).to_have_count(1)
@@ -435,12 +463,35 @@ def walk(browser, args, world, district, biome, relays, notes, story, p2, width,
         press(suit)
         check_reward()
         assert scout_pixels() == equipped
-        press(dialog.locator('[data-depth-back]'))
+        press(dialog.locator('[data-sanctum-open]'))
+        expect(dialog).to_have_attribute('data-sanctum-turn','0')
+        for turn,order in enumerate(route['sanctum']):
+            if turn == 6:
+                press(dialog.locator('[data-sanctum-pause]'))
+                press(dialog.locator('[data-sanctum-camp]'))
+                expect(dialog).to_be_hidden()
+                page.wait_for_function('!__sceneQA.state().trialRun')
+                enter(revisit=True,resume=True)
+                press(dialog.locator('[data-sanctum-open]'))
+                expect(dialog).to_have_attribute('data-sanctum-turn','6')
+                capture('sanctum-return')
+            press(dialog.locator('[data-sanctum-action='+order+']'))
+        press(dialog.locator('[data-sanctum-claim]'))
+        crest=dialog.locator('[data-sanctum-wear]')
+        expect(crest).to_be_enabled()
+        assert page.evaluate('__sceneQA.characterMissions.cityOutfit.crest')==district
+        capture('sanctum-crest')
+        press(crest)
+        assert page.evaluate('__sceneQA.characterMissions.cityOutfit.crest') is None
+        press(crest)
+        assert page.evaluate('__sceneQA.characterMissions.cityOutfit.crest')==district
+        press(dialog.locator('[data-sanctum-done]'))
         expect(dialog).to_be_hidden()
         page.wait_for_function('!__sceneQA.state().trialRun')
         show_map()
         check_atlas(True)
-        print(world, width, lang, 'vault and remount OK', turns, kit, flush=True)
+        check_sanctums(True)
+        print(world, width, lang, 'vault, remount, sanctum, crest and atlas OK', turns, kit, flush=True)
 
     def counter_visit(panel, record):
         script = """
@@ -824,7 +875,7 @@ if __name__ == '__main__':
     parser.add_argument('--scenery', action='store_true', help='Follow an illustrated route to a piece of scenery.')
     parser.add_argument('--photos', action='store_true', help='Walk to all three photo subjects and export the triptych.')
     parser.add_argument('--street-only', action='store_true', help='Complete three street events and verify seals.')
-    parser.add_argument('--depths-only', action='store_true', help='Visit the annex, clear both floors and the vault, then equip and restore a scout suit.')
+    parser.add_argument('--depths-only', action='store_true', help='Visit the annex, clear the vault, restore a suit, resume the sanctum and equip its crest.')
     parser.add_argument('--counter-only', action='store_true', help='Complete an interior route, both guardian duels and a shopping trip.')
     parser.add_argument('--challenge', action='store_true', help='Complete the local challenge and verify its record.')
     parser.add_argument('--challenge-only', action='store_true', help='Stop after verifying the local challenge record.')

@@ -3,6 +3,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { extname } from 'node:path';
+import { rolldown } from 'rolldown';
+import { fileURLToPath } from 'node:url';
+import { guildColors } from '../../src/game/mosaicCounter.js';
+import { interiorFor } from '../../src/game/mosaicInterior.js';
+import { districtMissions, suturePlan } from '../../src/game/districtRpgMissions.js';
 import { districtSiteFor } from '../../src/game/districtRpgSites.js';
 import { getUniverseHubId } from '../../src/game/mosaicCityAtlas.js';
 import { getExtinctionArena } from '../../src/game/extinctionArena.js';
@@ -62,9 +67,12 @@ function fps(world,mode){
     bonus:pair(a.link?.benefit),reverse:pair(a.link?.reverseBenefit)};
 }
 const bonus=({atb,reset,charge,heal,delay,shield,pressure})=>({atb,reset,charge,heal,delay,shield,pressure});
+const sutures=new Map(districtMissions(Object.keys(interiorPlans)).map(s=>[s.universe,s]));
 function rpg(world){
-  const {title,nodes,color,link}=districtSiteFor(world);
-  return {name:title,nodes:nodes.map(n=>[n.place,n.next,bonus(n)]),accent:color,link:bonus(link)};
+  const {title,nodes,color,link,material,biome}=districtSiteFor(world);
+  const stage=sutures.get(world),p=suturePlan(stage),room=interiorFor(world);
+  const suture=p?{id:stage.id,name:pair(stage.displayName),event:p.event.slice(4),period:p.period,start:p.start}:null;
+  return {name:title,sky:{universe:world,material,biome,color,mode:room.mode,colors:guildColors(room),seed:room.seed},suture,nodes:nodes.map(n=>[n.place,n.next,bonus(n)]),accent:color,link:bonus(link)};
 }
 function extras(world){
   const arena=fighterArena(world,null,960);
@@ -83,8 +91,15 @@ const rows=Object.keys(interiorPlans).sort((a,b)=>a.localeCompare(b,'fr')).map(w
   fps:['extraction','last_signal','infestation','hunt'].map(mode=>fps(world,mode))
 }));
 if(rows.length!==525)throw Error('Unexpected survey size');
+const pack=await rolldown({input:fileURLToPath(new URL('sprites.js',import.meta.url))});
+let sprites;
+try{
+  const {output}=await pack.generate({format:'iife',name:'DistrictSprites',minify:true});
+  if(output.length!==1)throw Error('The atlas needs one portable renderer');
+  sprites=output[0].code;
+}finally{await pack.close();}
 const html=readFileSync(new URL('terrains.html',import.meta.url),'utf8')
-  .replace('@@runtime@@',()=>readFileSync(new URL('terrainMaps.js',import.meta.url),'utf8'))
+  .replace('@@runtime@@',()=>sprites+'\n'+readFileSync(new URL('terrainMaps.js',import.meta.url),'utf8'))
   .replace('@@data@@',()=>JSON.stringify(rows).replaceAll('<','\\u003c'));
 const dest=new URL('../../docs/bible/terrains.html',import.meta.url);
 if(process.argv.includes('--check')){

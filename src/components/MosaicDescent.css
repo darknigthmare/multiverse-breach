@@ -30,3 +30,15 @@
   dialog.mb-depth .mc-content { align-items:start; }
   dialog.mb-depth .mc-portrait { align-self:start; position:sticky; top:54px; }
 }
+.mb-sanctum section,.mb-sanctum header div { overflow-wrap:anywhere; min-width:0; }
+.mb-sanctum output { min-height:1.35em; }
+.mb-sanctum output strong,.mb-sanctum [data-risk=true] small { color:#ffb6b4; }
+dialog.mb-sanctum [data-risk=true] { border-color:#ff817f; background:#582337; }
+.mb-sanctum .mc-controls small { font-size:.72em; margin-left:3px; }
+.mb-sanctum .ms-break { display:grid; gap:12px; }
+.mb-sanctum .mc-portrait[hidden]+section { grid-column:1/-1; }
+.mb-sanctum .md-runes [data-active=true] { background:#12696a; }
+@media (max-width:640px) {
+  .mb-sanctum .mc-content { grid-template-columns:minmax(0,1fr); }
+  dialog.mb-sanctum section { line-height:1.25; }
+}

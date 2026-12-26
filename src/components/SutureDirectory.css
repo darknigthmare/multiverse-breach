@@ -1,0 +1,28 @@
+details.sc-board{box-sizing:border-box;color:#ebf4ff;background:linear-gradient(112deg,#152235,#0b1528);border:1px solid #53688b;border-radius:10px;margin:12px auto;font:500 15px/1.45 system-ui;text-align:left;overflow-wrap:anywhere}
+.sc-board summary{padding:16px 18px;font:700 16px/1.35 system-ui;color:#b8d7ff;cursor:pointer}
+.sc-board summary b{display:inline-block;margin-left:10px;color:#ffdd9e}
+.sc-board .sc-search{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:0 16px 12px}
+.sc-board input,.sc-board select,.sc-board button{box-sizing:border-box;margin:0;min-width:0;max-width:100%;min-height:44px;background:#11263d;color:#eef6ff;padding:9px 13px;border:1px solid #527795;border-radius:7px;cursor:pointer;font:650 15px/1.3 system-ui;letter-spacing:0;text-transform:none}
+.sc-board input{cursor:text}
+.sc-board [aria-pressed=true],.sc-board button:hover:enabled{background:#1b5253;border-color:#76edca}
+.sc-board :focus-visible{outline:3px solid #ffd587;outline-offset:2px}
+.sc-board p{margin:8px 0;color:#d4e4f5;line-height:1.45}
+.sc-board>p{padding:0 16px 16px}
+.sc-card{display:grid;grid-template-columns:minmax(140px,26%) minmax(0,1fr);gap:18px;padding:16px;border-top:1px solid #344962}
+.sc-card h3{margin:0;color:var(--fault);font:800 21px/1.2 system-ui}
+.sc-figure{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:9px;background:radial-gradient(ellipse at center,#1d3952,#050d1c);padding:10px;gap:6px;border:1px solid #314560}
+.sc-figure canvas{display:block;width:min(100%,236px);height:auto}
+.sc-figure span{font-size:13px;color:#a6bfd9}
+.sc-card b,.sc-figure strong{color:#ffdc95}
+.sc-card button[data-suture-launch]{color:#10202d;background:#a7fce5;font-weight:800}
+.sc-card button[data-suture-launch]:hover{background:#cafcf4}
+.sc-card button:disabled{opacity:.55}
+.sc-steps{display:flex;flex-wrap:wrap;gap:6px}
+.sc-steps span{font-weight:650;font-size:13px;padding:6px 9px;border-radius:6px;background:#1a3249}
+.sc-steps [data-alert=true]{color:#ffdcdc;background:#4b222f}
+@media(max-width:680px){
+  .sc-board .sc-search,.sc-card{grid-template-columns:minmax(0,1fr)}
+  .sc-figure{display:grid;grid-template-columns:30% 1fr;gap:0;align-items:end}
+  .sc-figure canvas{grid-row:span 2;max-height:92px;object-fit:contain}
+  .sc-figure span{align-self:start}
+}

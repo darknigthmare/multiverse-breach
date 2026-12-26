@@ -1,3 +1,4 @@
+import { suturePlan, sutureOpponents } from '../game/districtRpgMissions.js';
 import { battleItemReceipt } from '../game/battleItemReceipt.js';
 import { isEventAccent } from '../game/combatEventBuffs.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
@@ -659,6 +660,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   };
 
   const getEnemiesData = () => {
+    const fault=suturePlan(arenaStage);
+    if (fault) return sutureOpponents(fault,lang);
     if (stage.nonCombatTrial) {
       return {
         monsters: [],
@@ -2322,7 +2325,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     ? engineRef.current?.getObjectiveText?.(lang)
     : null;
   const stageTitle = stage.displayName?.[lang] || stage.name;
-  const battleObjective = stage.nonCombatTrial
+  const suture = engineRef.current?.suture;
+  const battleObjective = suture ? suture.plan.event[lang==='fr'?4:5] : stage.nonCombatTrial
     ? `${lang === 'fr' ? 'Directive A.R.C.A. épreuve' : 'A.R.C.A. trial directive'}: ${smashObjective || stage.nonCombatTrial.objective?.[lang] || stage.nonCombatTrial.objective?.fr || stage.nonCombatTrial.objective?.en}`
     : stage.mode === 'Tactics'
     ? `${lang === 'fr' ? 'Directive A.R.C.A. tactique' : 'A.R.C.A. tactics directive'}: ${engineRef.current?.getObjectiveText?.(lang) || (lang === 'fr' ? 'sécuriser la grille et protéger l’escouade.' : 'secure the grid and keep the squad readable.')}`
@@ -2363,6 +2367,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
 
   const backdropSrc = getSourceSceneBackdropArt(resolveSourceScene(arenaStage))?.path
     || getOpenAiBackdropSrc(arenaStage.forceBaseArena || arenaStage.dlcSuppressedArena ? 'Nexus de Convergence' : arenaStage.universe, stage.mode, arenaStage);
+  // Choose a logical arena once. A change of orientation must never reset a
+  // live ATB battle, a pending target or the coordinate system of its actors.
+  const [portraitAtEntry] = useState(()=>typeof window!=='undefined' && window.innerHeight>window.innerWidth);
+  const compactDistrict = portraitAtEntry && stage.mode==='RPG' && (stage.districtSuture || stage.rpgDistrict);
   const campaignArena = Boolean(campaignFloorMaterial(arenaStage));
   const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || originalFinale || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
   const targetingPanel = stage.mode === 'RPG' && (
@@ -2536,9 +2544,15 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       <header className="combat-hud-header">
         <div className="combat-mission-heading">
           <span>{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}
+            {suture && <b data-suture-alert> · {suture.status(engineRef.current,lang)}</b>}
             {campaignArena && engineRef.current?.maxWaves > 0 && <> · {lang === 'fr' ? 'Vague' : 'Wave'} {engineRef.current.wave}/{engineRef.current.maxWaves}</>}
           </span>
           <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stageTitle}</h1>
+          {suture && bossState && bossState.currentHp > 0 && <div className="suture-core-health">
+            <strong>{lang==='fr'?'Cœur':'Core'} · {bossState.name}</strong>
+            <progress value={bossState.currentHp} max={bossState.maxHp} aria-label={lang==='fr'?'PV du cœur':'Core HP'}/>
+            <b>{Math.ceil(bossState.currentHp)}/{bossState.maxHp} {lang==='fr'?'PV':'HP'}</b>
+          </div>}
           <p hidden={Boolean(summonCaption || rpgEnemyIntent)}>{battleObjective}</p>
           {rpgEnemyIntent && <RpgEnemyIntent intent={rpgEnemyIntent} lang={lang} speed={speedMultiplier}
             locked={sessionPaused || !!rpgTargeting || preMatchLocked || !!activeDrawer || combatBooting}
@@ -2584,7 +2598,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         </nav>
       </header>
       {/* Boss Health Bar Display */}
-      {bossState && bossState.currentHp > 0 && (
+      {!suture && bossState && bossState.currentHp > 0 && (
         <div className="combat-boss-hud">
           <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#e74c3c', marginBottom: '4px', textTransform: 'uppercase' }}>
             {getTranslation(lang, 'bossWarning', { name: bossState.name })}
@@ -2653,8 +2667,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         <canvas
           ref={canvasRef}
           className="combat-stage-canvas"
-          width="1040"
-          height="460"
+          width={compactDistrict?548:1040}
+          height={compactDistrict?568:460}
           tabIndex={stage.mode === 'Tactics' ? 0 : undefined}
           aria-label={stage.mode === 'Tactics'
             ? (lang === 'fr' ? 'Plateau tactique : cliquer ou utiliser les flèches pour sélectionner, Entrée pour confirmer sur les terrains à plusieurs hauteurs' : 'Tactical board: click or use arrow keys to select, Enter to confirm on multi-height terrain')

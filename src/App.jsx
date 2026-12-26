@@ -1,3 +1,4 @@
+import { suturePlan, sutureNarrative } from './game/districtRpgMissions.js';
 import BuildIdentity from './components/BuildIdentity.jsx';
 import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react';
 import sound from './game/soundEngine';
@@ -684,6 +685,8 @@ const getContactIntel = (stage, lang) => {
 };
 
 const getMissionNarrative = (stage, lang, isOutro, victory) => {
+  const fault=suturePlan(stage);
+  if(fault)return sutureNarrative(fault,lang,isOutro,victory);
   if (stage.specialEventId) {
     if (!isOutro) {
       return getLocalizedStageText(
@@ -901,7 +904,7 @@ function MissionNarrativeScreen({ lang, stage, result, rewardSummary, onContinue
         <div className="narrative-copy">
           <div className="narrative-kicker">{title}</div>
           <h1>{stage.displayName?.[lang] || stage.universe}</h1>
-          <h2>{stage.sourceUniverses ? stage.sourceUniverses.join(' / ') : stage.name}</h2>
+          <h2>{stage.districtSuture ? stage.universe : stage.sourceUniverses ? stage.sourceUniverses.join(' / ') : stage.name}</h2>
           <p>{isOutro ? outroText : introText}</p>
           {escortBriefing && <div className="narrative-intel">{escortBriefing}</div>}
           {isOutro && rewardSummary && (

@@ -1,14 +1,33 @@
 // Run from the repository root with node scripts/bibleCostumes/build.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { wardrobeInsignia, wardrobeInlays } from '../../src/game/wardrobe.js';
+import { inlaySample } from '../../src/game/wardrobeInlays.js';
 import { dossiers } from './dossiers.mjs';
 
 export const output = new URL('../../docs/bible/costumes.html', import.meta.url);
 
+function samplesFor(records){
+  const fabric={},maps={};
+  for(const row of records){
+    if(!row.id || !row.universe)continue;
+    const finishes=[...wardrobeInlays(row),...wardrobeInsignia(row)];
+    maps[row.id]=finishes.map(item=>{
+      const key=item.stamp+'-'+(item.key==='nexus' && ['armure','machine'].includes(item.cut)?1:0);
+      if(!Object.hasOwn(fabric,key)){
+        const name=item.sourceName?'Insigne A.R.C.A. · '+item.sourceName.fr:item.name.fr;
+        fabric[key]=[name,item.cloth,item.thread,inlaySample(item)];
+      }
+      return key;
+    });
+  }
+  return JSON.stringify({fabric,maps}).replaceAll('<','\\u003c');
+}
+
 export function render(records) {
   const page = readFileSync(new URL('./compendium.html', import.meta.url), 'utf8');
   const data = JSON.stringify(records).replaceAll('<', '\\u003c');
-  const html = page.replace('{{DOSSIERS}}', () => data);
+  const html = page.replace('{{SAMPLES}}', () => samplesFor(records)).replace('{{DOSSIERS}}', () => data);
   if (Buffer.byteLength(html) >= 4_000_000) throw Error('Le recueil dépasse le budget de 4 Mo.');
   return html;
 }

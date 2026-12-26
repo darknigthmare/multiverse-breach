@@ -35,8 +35,8 @@ export default function RpgTerrainOrder({ terrain, lang, paused, onTerrain }) {
     </div>
     {count < limit && !shield && <div className="rpg-terrain-options">
       {nodes.map((node, k) => <button type="button" key={k} disabled={paused || !node.available}
-        data-safest={node.safest || route === k} aria-pressed={index === k} onClick={() => onTerrain(k)}>
-        <span>{route === k && '→ '}{node.claimed ? '✓' : k + 1} · {node.label[i]}</span>
+        data-alarm={terrain.alert===k && !node.claimed} data-safest={node.safest || route === k} aria-pressed={index === k} onClick={() => onTerrain(k)}>
+        <span>{terrain.alert===k && !node.claimed && '⚠ '}{route === k && '→ '}{node.claimed ? '✓' : k + 1} · {node.label[i]}</span>
         <small>{node.owner || (node.claimed ? (fr ? 'Validé' : 'Done') :
           node.shield ? '−' + node.shield + '%' : describe(node, fr))}</small>
       </button>)}

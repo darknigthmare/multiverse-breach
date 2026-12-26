@@ -1,3 +1,4 @@
+import { displayedInlay, embroiderSheet } from './wardrobeInlays.js';
 // Colour the source sheet once, before cropping any animation frame. A single
 // selection therefore keeps the original alpha, timing, pivots and silhouettes.
 const swatch = (key, level, fr, en, primaryColor, secondaryColor) => Object.freeze({
@@ -118,15 +119,17 @@ const sheets = new Map();
 const imageIds = new WeakMap();
 let nextId = 0, area = 0;
 const maxArea = 12 * 1024 * 1024;
-export function paletteSpriteImage(image, actor) {
+export function paletteSpriteImage(image, actor, layout) {
   const palette = actor?.spritePalette;
-  if (!palette || actor.sourceLocked || actor.sourceSceneId || !image || !palette.colors) return image;
+  const inlay = layout && displayedInlay(actor);
+  if ((!palette?.colors && !inlay) || actor.sourceLocked || actor.sourceSceneId || !image) return image;
   const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
   const doc = image.ownerDocument || globalThis.document;
   if (!doc?.createElement || !width || !height || width * height > maxArea) return image;
   if (!imageIds.has(image)) imageIds.set(image, ++nextId);
-  const key = [imageIds.get(image), image.currentSrc || image.src, actor.universe, palette.id,
-    palette.colors.primaryColor, palette.colors.secondaryColor].join('|');
+  const key = [imageIds.get(image), image.currentSrc || image.src, actor.universe, palette?.id,
+    palette?.colors?.primaryColor, palette?.colors?.secondaryColor, inlay?.id,
+    inlay && layout.columns, inlay && layout.rows].join('|');
   const existing = sheets.get(key);
   if (existing) {
     sheets.delete(key);
@@ -146,7 +149,8 @@ export function paletteSpriteImage(image, actor) {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(image,0,0);
     const buffer = ctx.getImageData(0,0,width,height);
-    tintSpritePixels(buffer.data, palette.colors, actor.universe);
+    if (palette?.colors) tintSpritePixels(buffer.data, palette.colors, actor.universe);
+    if (inlay) embroiderSheet(buffer.data, width, height, layout, inlay);
     ctx.putImageData(buffer,0,0);
     area += pixels;
     sheets.set(key, { canvas, pixels });

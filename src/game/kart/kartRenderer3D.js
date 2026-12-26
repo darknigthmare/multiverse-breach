@@ -684,7 +684,7 @@ export class KartRenderer3D {
 
   _driver(spec) {
     const driver = spec.driverSprite;
-    const key = `${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
+    const key = `${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
     if (this.driverTextures.has(key)) return this.driverTextures.get(key);
     const record = { heroId: spec.heroId || spec.id, status: 'loading', source: null, texture: null, bitmap: null, failedSources: [], image: null };
     this.driverTextures.set(key, record);
@@ -700,7 +700,7 @@ export class KartRenderer3D {
       image.onload = () => {
         if (this.disposed) return;
         try {
-          record.bitmap = this._cropDriver(paletteSpriteImage(image, spec), descriptor);
+          record.bitmap = this._cropDriver(paletteSpriteImage(image, spec, descriptor), descriptor);
           record.source = descriptor.src;
           record.aspect = record.bitmap.width / record.bitmap.height;
           this._uploadDriver(record);

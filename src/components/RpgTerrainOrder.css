@@ -59,3 +59,30 @@
     box-shadow: 0 -2px 0 3px #112b30;
   }
 }
+.rpg-terrain-order .rpg-terrain-options button[data-alarm=true] {
+  border-color:#ff898d;
+  box-shadow:inset 3px 0 #ff898d;
+}
+.combat-mission-heading [data-suture-alert] {
+  color:#ffe09e;
+}
+
+/* Core health stays in flow when alerts wrap or tools move to a new row. */
+.suture-core-health {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(34px, 1fr) max-content;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  color: #ffabb0;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.suture-core-health strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.suture-core-health progress {
+  min-width: 0;
+  width: 100%;
+  height: 9px;
+  accent-color: #ff6a7b;
+  color-scheme: dark;
+}

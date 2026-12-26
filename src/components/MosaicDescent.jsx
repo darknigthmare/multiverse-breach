@@ -1,3 +1,5 @@
+import MosaicSanctum from './MosaicSanctum.jsx';
+import { sanctumRecord } from '../game/mosaicSanctum.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { counterOutfit } from '../game/mosaicCounter.js';
 import { clearedDescent, descentFor, enterDescent, descentMove, nextRune, runeBonus, threat } from '../game/mosaicDescent.js';
@@ -22,7 +24,12 @@ function Board({plan,state,progress,tap}){
   return <canvas ref={canvas} width="832" height="576" onClick={tap} aria-hidden="true"/>;
 }
 
-export default function MosaicDescent({room,id,progress,lang,practice=false,sessionPaused=false,onDismiss,onCommand,onTone}){
+export default function MosaicDescent(props){
+  const [sanctum,setSanctum]=useState(false);
+  return sanctum?<MosaicSanctum {...props}/>:<Annex {...props} onSanctum={()=>setSanctum(true)}/>;
+}
+
+function Annex({room,id,progress,lang,onSanctum,practice=false,sessionPaused=false,onDismiss,onCommand,onTone}){
   const dialog=useRef(null),plan=descentFor(room);
   const [history,setHistory]=useState(()=>[{state:enterDescent(plan)}]);
   const [paused,setPaused]=useState(false),[claimed,setClaimed]=useState(false);
@@ -30,6 +37,7 @@ export default function MosaicDescent({room,id,progress,lang,practice=false,sess
   const fr=lang==='fr',i=fr?0:1,s=history.at(-1).state;
   const won=!s.boss,lost=!s.life,frozen=paused||sessionPaused;
   const best=clearedDescent(progress,id,room),worn=progress?.cityOutfit?.suit===id && !!best;
+  const bonus=best && (claimed || !s.turn)?sanctumRecord(progress,id,room):null;
   const boss=s.level===2,floor=plan.floors[s.level],choice=s.level?s.second:s.first;
   const target=floor?.targets.indexOf(s.at);
   const onRune=target>=0 && choice<0 && !(s.level===1 && target===s.first);
@@ -162,6 +170,9 @@ export default function MosaicDescent({room,id,progress,lang,practice=false,sess
           <button type="button" disabled={!s.turn} data-depth-undo onClick={()=>move('undo')}>{fr?'Annuler':'Undo'}</button>
           <button type="button" data-depth-reset onClick={()=>move('reset')}>{fr?'Rejouer':'Retry'}</button>
         </div>}
+        {bonus && <button type="button" data-sanctum-open className="mc-primary" onClick={onSanctum}>
+          {bonus.camp?(fr?'Reprendre le sanctuaire':'Resume sanctum')+' · '+bonus.camp.at(-1).state.turn:
+            (fr?'Sanctuaire · Boss du quartier':'Sanctum · District boss')}{bonus.best?' · ★ '+bonus.best:''}</button>}
         {best && <button type="button" data-depth-suit onClick={()=>onCommand({type:'wearSuit'})}>
           {worn?(fr?'Retirer':'Remove'):(fr?'Équiper':'Wear')} · {kit} · ★ {best}</button>}
       </section>

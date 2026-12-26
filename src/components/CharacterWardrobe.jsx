@@ -1,6 +1,7 @@
+import WardrobeInlays from './WardrobeInlays.jsx';
 import React, { useMemo, useState } from 'react';
 import { getOfficialCostumes, getOriginalCostumes, getWardrobeEffects, getWardrobeResearchTargets,
-  fieldVariantFor, ownedFieldVariant, wardrobeActorKey, resolveWardrobeEffect, wardrobeSelectionStatus, isSafeWardrobeReference } from '../game/wardrobe.js';
+  wardrobeInlays, wardrobeInsignia, fieldVariantFor, ownedFieldVariant, wardrobeActorKey, resolveWardrobeEffect, wardrobeSelectionStatus, isSafeWardrobeReference } from '../game/wardrobe.js';
 import { filterWardrobeEntries } from '../game/wardrobeProduction.js';
 import { getWardrobeOwnership, getWardrobeBoosterRoutes } from '../game/wardrobeBoosterRewards.js';
 import { getDisciplineCostumes, resolveDisciplineCostume, DISCIPLINE_PROVENANCE_LABELS, DISCIPLINE_CATEGORY_LABELS } from '../game/disciplineSprites.js';
@@ -24,6 +25,8 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
     return { ...item, variant, equippable: !!ownedFieldVariant(actor, item.id, inventory),
       nature: 'field-variant', production: null, identityRule: null };
   }),[actor, inventory, readOnly]);
+  const trims = new Map(!readOnly ? wardrobeInlays(actor,inventory).filter(item=>item.right).map(item=>[item.right,item]) : []);
+  if(!readOnly)for(const item of wardrobeInsignia(actor,inventory,[...official,...originals]))trims.set(item.right,item);
   const produced = [...baseOutfits, ...originals.filter(item => item.variant && item.equippable)];
   const effects=useMemo(()=>getWardrobeEffects(actor),[actor]);
   const research=useMemo(()=>getWardrobeResearchTargets(actor),[actor]);
@@ -33,6 +36,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
   const selected=wardrobeSelectionStatus(actor,selectedId,inventory);
   const routes=getWardrobeBoosterRoutes(actor);
   return <div className="character-wardrobe__body">
+    {!readOnly && onSelect && <WardrobeInlays actor={actor} selectedId={selectedId} inventory={inventory} onSelect={onSelect} lang={l}/>}
     <p className="character-wardrobe__notice">{produced[0]?.collection==='field'
       ? (fr ? 'Cette tenue de terrain est incluse avec le personnage. Elle utilise un sprite fixe et conserve toutes ses capacités. Les droits obtenus dans les boosters restent disponibles pour les autres créations.'
             : 'This field outfit comes with the character. It uses a static sprite and preserves all abilities. Booster entitlements for other designs stay in your wardrobe.')
@@ -77,6 +81,12 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
           <strong>{item.variant
             ? (item.equippable ? (fr ? 'Version de terrain débloquée' : 'Field version unlocked')
               : (fr ? 'Version de terrain à débloquer' : 'Unlock this field version'))
+            : trims.get(item.id)?.key==='badge'
+            ? (trims.get(item.id).unlocked ? (fr?'Insigne A.R.C.A. disponible à l’atelier':'A.R.C.A. badge available at the workshop')
+              : (fr?'Insigne A.R.C.A. à débloquer':'A.R.C.A. badge locked'))
+            : trims.has(item.id)
+            ? (trims.get(item.id).unlocked ? (fr?'Finition disponible à l’atelier':'Trim available at the workshop')
+              : (fr?'Finition de l’atelier à débloquer':'Workshop trim locked'))
             : getWardrobeOwnership(item,inventory)==='UNLOCKED_ARTWORK_PENDING'
             ? (fr?'Droit débloqué — graphismes à produire':'Entitlement unlocked — artwork pending')
             : (fr?'À débloquer dans les boosters correspondants':'Unlock in the matching boosters')}</strong>
@@ -124,6 +134,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
           : <span className="character-wardrobe__muted">{item.equippable
               ? (fr?'Consultation uniquement — pas de sélection de skin ennemi':'Read only — no enemy skin selection')
               : item.variant ? (fr ? 'Trouve son droit dans un booster.' : 'Find its entitlement in a booster.')
+              : trims.has(item.id)?(fr?'Tenue complète en attente. La finition se porte séparément.':'Full outfit pending. The trim is worn separately.')
               : (fr?'Non équipable : aucune planche dédiée livrée':'Not equippable: no dedicated sheet delivered')}</span>}
       </article>)}
     </div>

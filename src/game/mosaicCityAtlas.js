@@ -155,6 +155,10 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
   const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
   return index.entries.filter(({ district, complete, count, views, photos, challenge }) => {
     if(filter==='depths' && (!challenge?.interior || challenge.descent))return false;
+    const sanctum=challenge?.sanctum;
+    if(filter==='sanctums' && (!sanctum || sanctum.best))return false;
+    if(filter==='camps' && !sanctum?.turn)return false;
+    if(filter==='crests' && !sanctum?.best)return false;
     if(filter==='counters' && !challenge?.counter)return false;
     if(filter==='guardians' && (!challenge || challenge.wins===2))return false;
     if (filter === 'seals' && (!challenge || challenge.seals===3)) return false;
@@ -174,10 +178,11 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'stories' && !getCityStory(district.universe)) return false;
     if (filter === 'adapted' && (originalWalk(district.universe) || !getCustomCityCore(district))) return false;
     if (!words.length) return true;
-    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label, challenge?.interior, challenge?.mode, challenge?.guardian, challenge?.workshop, challenge?.next,
+    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label, challenge?.interior, challenge?.mode, challenge?.guardian, sanctum?.name, challenge?.workshop, challenge?.next,
       ...views.map(view => view.title)].join(' '));
     return words.every(word => text.includes(word));
-  }).sort((a, b) => (filter === 'hunts' ? b.photos - a.photos : 0)
+  }).sort((a, b) => (filter==='sanctums' ? Number(!!b.challenge.sanctum.turn)-Number(!!a.challenge.sanctum.turn) : 0)
+    || (filter === 'hunts' ? b.photos - a.photos : 0)
     || Number(a.complete) - Number(b.complete)
     || b.count * a.size - a.count * b.size
     || Number(b.district.id === currentId) - Number(a.district.id === currentId));

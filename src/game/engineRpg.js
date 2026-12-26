@@ -1,3 +1,5 @@
+import { DistrictSuture, suturePlan, sutureOpponents } from './districtRpgMissions.js';
+import { drawSuture } from './sutureArt.js';
 import { advanceFinaleStep, createOriginalFinale, finaleHpFloor, finaleSnapshot, isFinaleBoss } from './originalRpgFinales.js';
 import { clearSourceMechanicsWave17 } from './combat/sourceMechanicsWave17.js';
 import { COMBAT_SOURCE_DEFINITIONS_WAVE17 } from './combat/combatSourceDefinitionsWave17.js';
@@ -104,6 +106,9 @@ export class EngineRpg {
     this.floorMaterial = campaignFloorMaterial(stage);
     const site = nexusSite(stage) || originalRpgSite(stage) || districtRpgSite(stage);
     this.terrain = site && new RpgNexusTerrain(site);
+    const fault=site && suturePlan(stage);
+    this.suture=fault ? new DistrictSuture(fault) : null;
+    if (fault) enemiesData=sutureOpponents(fault,enemiesData.sutureLanguage);
     this.opponentControl = stage.customBattle?.opponentControl === 'p2' ? 'p2' : 'cpu';
     this.singleRoster = stage.customBattle?.singleRoster === true
       && Array.isArray(enemiesData.customRoster);
@@ -2381,6 +2386,7 @@ export class EngineRpg {
     this.advanceRpgSourceBladeApproachWave16();
     this.advanceActions();
     this.terrain?.tick(this);
+    this.suture?.tick(this);
     advanceEventContacts(this);
     [...this.heroes, ...this.enemies].forEach(tickCombatEventBuffs);
     // Repair legacy/event HP writes before wave/victory checks. A body falling
@@ -2444,6 +2450,7 @@ export class EngineRpg {
         this.enemyActionLock = false;
         this.enemyGlobalRecovery = 90;
         this.spawnWave();
+        this.suture?.openCore(this);
       } else {
         this.gameOver = true;
         this.clearPendingActions();
@@ -2512,6 +2519,9 @@ export class EngineRpg {
           else if (raam && isRaamShieldActive(this.raamEncounter, raam)) {
             if (this.raamEncounter.grenadesRemaining > 0) this.triggerRaamEncounterAction('frag', h);
             // Hold ATB for the next actual swarm attack if ammunition is empty.
+          } else if (this.suture && this.terrain.claimed.size < this.terrain.limit) {
+            const index=this.terrain.next ?? this.suture.target;
+            if (this.triggerAbility(h,'simple') && this.terrain.available(index)) this.terrain.commit(this,h,index);
           } else ['summon', 'special', 'secondary', 'simple'].some(type => this.triggerAbility(h, type));
         }
         if (!h.actionPending) this.faceTarget(h, this.getFacingTarget(h));
@@ -2705,7 +2715,11 @@ export class EngineRpg {
     const scale = this.getDepthScale(e.y);
     const lift = e.rpgControlTicks > 0 ? 16 * scale : 0;
     const heroSpriteActor = resolveCombatHeroSpriteActor(e);
-    if (heroSpriteActor) {
+    if (this.suture && Number.isInteger(e.sutureShard)) {
+      if(e.currentHp<=0)return;
+      drawSuture(ctx,this.suture.plan,e.sutureShard,e.x,e.y-lift,this.getCombatantBounds(e).height,
+        animTime,e.state==='hit',this.suture.fractured);
+    } else if (heroSpriteActor) {
       heroSpriteActor.animationClockSource = e;
       drawPixelSprite(ctx, e.x, e.y - lift, this.getRpgPresentationActor(heroSpriteActor), animTime, e.facing, 72 * scale, 'rpg');
     } else if (e.isBoss) {

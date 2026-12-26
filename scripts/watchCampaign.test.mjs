@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { interiorPlans } from '../src/game/mosaicInteriorPlans.js';
 import {
-  beginWatch, watchStep, watchForecast, watchPlan, watchLedger, watchEquipment, verifyWatch, transactWatch
+  beginWatch, beginWatchTrial, verifyWatchTrial, watchMastery, watchWaves, watchStep, watchForecast, watchPlan, watchLedger, watchEquipment, verifyWatch, transactWatch
 } from '../src/game/watchCampaign.js';
+import { watchTrial, masteredRoute } from './fixtures/watchTrial.mjs';
+import { watchTechniques, guildDrills } from '../src/game/watchGuild.js';
 import { watchRoute } from './fixtures/watchRoute.mjs';
 
 const worlds = Object.keys(interiorPlans);
@@ -363,4 +365,233 @@ test('all local shops can sell and restore both modules, in either order, withou
   }
   assert.equal(purchases, 1050);
   t.diagnostic(purchases + ' purchases, reloads and equipment checks');
+});
+
+function stockShop(plan) {
+  let progress = { outsider: 'keep' };
+  const act = command => transactWatch(progress, plan.world, [plan.world], command);
+  for (const route of [0, 1]) {
+    progress = act(finish(route, watchRoute(plan, route)));
+    progress = act(buy(route));
+  }
+  return reload(progress);
+}
+
+test('the 1050 guild certifications can be cleared from any of the three opening markers on both legs', t => {
+  const kinds = new Set(), pairs = new Set();
+  let completed = 0, forecasts = 0;
+  for (const world of worlds) {
+    const plan = watchPlan(world);
+    const second = new Set();
+    for (const slot of [0, 1]) {
+      const tasks = guildDrills(plan, slot);
+      assert.equal(tasks[0].kind, plan.room.mode);
+      assert.notEqual(tasks[0].kind, tasks[1].kind);
+      for (const task of tasks) {
+        assert.ok(task.label[0] && task.label[1]);
+        kinds.add(task.kind);
+      }
+      second.add(tasks[1].kind);
+      for (const first of [0, 1, 2]) {
+        const orders = watchTrial(plan, slot, first);
+        let s = beginWatchTrial(plan, slot);
+        let preview = [];
+        const legs = [];
+        for (const [action, marker] of orders) {
+          if (!s.local) {
+            assert.equal(marker, first);
+            assert.equal(s.marks, 0);
+            assert.deepEqual(s.used, []);
+          }
+          assert.equal(s.gear, plan.gear[slot].type);
+          assert.equal(s.technique, undefined);
+          assert.equal(watchStep(plan, s, 'skill', marker), s);
+          assert.equal(s.local < 7, true);
+          const f = watchForecast(plan, s, marker);
+          const next = watchStep(plan, s, action, marker);
+          assert.equal(next.log.wave, f.risk >= 100);
+          for (const forecast of preview.filter(wave => wave.turn === s.local + 1)) {
+            assert.deepEqual(forecast, { turn: s.local + 1, damage: next.log.wave ? f.danger : 0 });
+            forecasts++;
+          }
+          if (next.leg !== s.leg) {
+            legs.push(s.local + 1);
+            preview = [];
+          }
+          s = next;
+          const upcoming = watchWaves(plan, s);
+          assert.ok(upcoming.every(wave => wave.turn <= 7 && wave.turn > s.local + 1));
+          assert.ok(upcoming.length <= 3);
+          preview.push(...upcoming);
+        }
+        assert.equal(legs.length, 2);
+        assert.equal(s.leg, 2);
+        assert.ok(verifyWatchTrial(plan, slot, orders));
+        assert.equal(verifyWatchTrial(plan, slot, orders.slice(0, -1)), false);
+        assert.equal(verifyWatchTrial(plan, slot, [...orders, ['move', null]]), false);
+        pairs.add(JSON.stringify(orders));
+        completed++;
+      }
+    }
+    assert.equal(second.size, 2);
+  }
+  assert.equal(kinds.size, 9);
+  assert.equal(completed, 3150);
+  assert.ok(forecasts > completed);
+  t.diagnostic(completed + ' certifications, ' + pairs.size + ' distinct command sequences, ' + forecasts + ' wave previews');
+});
+
+test('both rank-II techniques of every module are switchable and usable once on each leg of both routes', t => {
+  let awarded = 0, finished = 0, uses = 0;
+  const skills = new Set();
+  for (const world of worlds) {
+    const plan = watchPlan(world), available = [world];
+    let progress = stockShop(plan);
+    const act = command => transactWatch(progress, world, available, command);
+    const ledger = watchLedger(progress, world);
+    const base = progress.districtWatch;
+    for (const slot of [0, 1]) {
+      const orders = watchTrial(plan, slot);
+      const award = { type: 'qualify', slot, orders };
+      assert.equal(act({ type: 'tune', slot, choice: 1 }), null);
+      progress = reload(act(award));
+      assert.equal(act(award), progress);
+      assert.equal(watchMastery(progress, plan)[slot].best, orders.length);
+      assert.deepEqual(progress.districtWatch, base);
+      assert.deepEqual(watchLedger(progress, world), ledger);
+      assert.equal(progress.outsider, 'keep');
+      awarded++;
+      progress = act(equip(slot));
+      for (const choice of [0, 1]) {
+        progress = reload(act({ type: 'tune', slot, choice }));
+        assert.equal(act(award), progress);
+        assert.equal(watchMastery(progress, plan)[slot].choice, choice);
+        const gear = watchEquipment(progress, available);
+        assert.equal(watchEquipment(progress, []), null);
+        const skill = gear.technique;
+        assert.equal(skill, watchTechniques(plan, slot)[choice]);
+        assert.ok(skill.names.every(Boolean) && skill.effects.every(Boolean));
+        skills.add(skill.key);
+        for (const route of [0, 1]) {
+          const proof = masteredRoute(plan, route, gear);
+          let s = beginWatch(plan, route, gear);
+          let used = 0;
+          for (const [key, k] of proof) {
+            const next = watchStep(plan, s, key, k);
+            if (key === 'skill') {
+              assert.equal(s.spent, false);
+              assert.equal(next.log.gain, skill.gain);
+              assert.equal(next.spent, s.leg === next.leg);
+              used++;
+            } else if (s.spent) assert.equal(watchStep(plan, s, 'skill', k), s);
+            assert.ok(next.charge >= 0 && next.charge <= 100);
+            if (next.leg > s.leg) assert.equal(next.spent, false);
+            s = next;
+          }
+          assert.equal(used, 2);
+          assert.equal(s.leg, 2);
+          assert.equal(verifyWatch(plan, route, plan.gear[slot], proof), false);
+          assert.ok(act(finish(route, proof)));
+          uses += used;
+          finished++;
+        }
+      }
+    }
+    assert.equal(watchMastery(progress, plan).filter(Boolean).length, 2);
+  }
+  assert.equal(skills.size, 15);
+  assert.equal(awarded, 1050);
+  assert.equal(finished, 4200);
+  t.diagnostic(awarded + ' module upgrades, ' + finished + ' route clears, ' + uses + ' technique orders');
+});
+
+test('a guest trial never changes the equipped module or available credit and requires a complete replay', () => {
+  const world = 'Halo', plan = watchPlan(world), available = [world, 'Ado'];
+  const trial = { type: 'qualify', slot: 1, orders: watchTrial(plan, 1) };
+  const tune = { type: 'tune', slot: 1, choice: 1 };
+  let progress = stockShop(watchPlan('Ado'));
+  progress = transactWatch(progress, 'Ado', available, equip(1));
+  const command = c => transactWatch(progress, world, available, c);
+  progress = command(finish(0, watchRoute(plan, 0, watchEquipment(progress, available).type)));
+  assert.equal(command(trial), null);
+  progress = command(buy(1));
+  assert.equal(command(trial), null);
+  progress = command(finish(1, watchRoute(plan, 1, watchEquipment(progress, available).type)));
+  assert.equal(command({ ...trial, slot: 0 }), null);
+  assert.equal(command({ ...trial, orders: trial.orders.slice(1) }), null);
+  assert.equal(command({ ...trial, orders: trial.orders.with(1, ['skill', 1]) }), null);
+  assert.equal(command({ ...trial, orders: Array(15).fill(['move', 0]) }), null);
+  assert.equal(command(tune), null);
+  assert.equal(transactWatch(progress, world, ['Ado'], trial), null);
+  progress = command(trial);
+  assert.deepEqual(progress.watchModule, { world: 'Ado', slot: 1 });
+  assert.equal(watchLedger(progress, world).coins, 1);
+  assert.equal(watchEquipment(progress, available).technique, undefined);
+  for (const choice of [-1, 2, '0', false, null]) assert.equal(command({ ...tune, choice }), null);
+  progress = command(tune);
+  progress = command(equip(1));
+  const skill = watchEquipment(progress, available).technique;
+  const second = command(buy(0));
+  assert.equal(watchEquipment(second, available).technique, skill);
+  const target = watchPlan('Ado'), route = masteredRoute(target, 0, watchEquipment(progress, available));
+  assert.ok(transactWatch(progress, 'Ado', available, finish(0, route)));
+  assert.equal(transactWatch(progress, 'Ado', ['Ado'], finish(0, route)), null);
+  const bad = ['123', null, [], {}, '0'.repeat(15), 'aaaaa', 'aaaa!', progress.watchTrials[world][1].proof.slice(1)];
+  for (const proof of bad) {
+    const broken = reload(progress);
+    broken.watchTrials[world][1].proof = proof;
+    assert.equal(watchEquipment(broken, available).technique, undefined);
+    assert.equal(transactWatch(broken, world, available, tune), null);
+  }
+  const old = reload(progress);
+  delete old.watchTrials;
+  assert.equal(watchEquipment(old, available), plan.gear[1]);
+  assert.equal(transactWatch(old, 'Ado', available, finish(0, route)), null);
+});
+
+test('all 15 techniques resolve charge, guard, healing and movement only once per leg', () => {
+  const seen = new Set();
+  for (const world of worlds) {
+    const plan = watchPlan(world);
+    for (const slot of [0, 1]) for (const technique of watchTechniques(plan, slot)) {
+      if (seen.has(technique.key)) continue;
+      seen.add(technique.key);
+      const start = beginWatch(plan, 0, { ...plan.gear[slot], technique });
+      const state = { ...start, local: 2, turn: 2, bound: [0, 1], hp: 11, charge: 50, rift: 85 };
+      const wave = watchForecast(plan, state);
+      assert.ok(wave.risk >= 100);
+      const after = watchStep(plan, state, 'skill');
+      assert.equal(after.log.damage, Math.max(0, wave.danger - technique.guard));
+      assert.equal(after.hp, Math.max(0, 11 + technique.heal - after.log.damage));
+      assert.equal(after.charge, 50 + technique.charge);
+      assert.equal(after.step, technique.gain);
+      assert.equal(watchStep(plan, after, 'skill'), after);
+      const calm = watchStep(plan, { ...state, rift: 0 }, 'skill');
+      assert.equal(calm.hp, 11 + technique.heal);
+      assert.equal(calm.log.damage, 0);
+      if (technique.charge < 0) {
+        const empty = { ...state, charge: -technique.charge - 1 };
+        assert.equal(watchStep(plan, empty, 'skill'), empty);
+        assert.equal(watchStep(plan, { ...empty, charge: -technique.charge }, 'skill').charge, 0);
+      }
+    }
+  }
+  assert.equal(seen.size, 15);
+});
+
+test('improving a certification preserves the chosen technique and a slower pass cannot replace it', () => {
+  const world = worlds.find(name => {
+    const plan = watchPlan(name);
+    return watchTrial(plan, 0, 0).length !== watchTrial(plan, 0, 2).length;
+  });
+  const plan = watchPlan(world);
+  const [fast, slow] = [0, 2].map(first => watchTrial(plan, 0, first)).sort((a, b) => a.length - b.length);
+  const save = (progress, orders) => transactWatch(progress, world, worlds, { type: 'qualify', slot: 0, orders });
+  const old = save(stockShop(plan), slow);
+  const tuned = transactWatch(old, world, worlds, { type: 'tune', slot: 0, choice: 1 });
+  const updated = reload(save(tuned, fast));
+  const [award] = watchMastery(updated, plan);
+  assert.equal(award.best, fast.length);
+  assert.equal(award.choice, 1);
+  assert.equal(save(updated, slow), updated);
 });

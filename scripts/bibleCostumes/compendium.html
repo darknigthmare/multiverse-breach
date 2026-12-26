@@ -55,6 +55,11 @@ article .material{color:var(--tone);font-size:.91rem}
 .swatch{height:2.45rem;border:1px solid #ffffff44;border-radius:.35rem}
 code{font-size:.84rem;color:var(--dim)}
 .rule{color:#cee1ef}
+#pieces{padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
+#pieces .pair{margin:.5rem 0}
+#pieces canvas{width:100%;height:auto;max-width:320px;display:block;margin:auto;border-radius:.4rem;image-rendering:pixelated}
+#pieces select{text-overflow:ellipsis}
+#pieces output{display:block;color:var(--mint);font-size:.88rem;margin:.5rem 0}
 #method{margin-top:1.2rem;border-top:1px solid var(--line);padding:.5rem 0}
 #method p{margin-bottom:.75rem}
 [hidden]{display:none!important}
@@ -89,6 +94,15 @@ code{font-size:.84rem;color:var(--dim)}
  <div class="arrows"><button id="prev" aria-label="Personnage précédent">←</button><small id="position"></small><button id="next" aria-label="Personnage suivant">→</button></div>
  <div id="detail" aria-live="polite"></div>
  <p class="small rule">Les deux propositions conservent l’identité, l’espèce, l’âge apparent, les proportions, les pouvoirs et leurs limites. Les matières sont décoratives. Elles ne changent ni la mission ni les capacités.</p>
+ <section id="pieces">
+  <h2>Finitions du vestiaire</h2>
+  <p>Compare les fils et les découpes sur deux coupons neutres. Les supports qui utilisent un reflet de contour reprennent ces couleurs sur le bord du sprite. La forme du coupon indique le motif disponible à l’atelier.</p>
+  <div class="pair">
+   <div><label>Échantillon A<select></select></label><canvas width="112" height="96"></canvas><output></output></div>
+   <div><label>Échantillon B<select></select></label><canvas width="112" height="96"></canvas><output></output></div>
+  </div>
+  <p class="small">Les deux premières finitions sont incluses. Les suivantes accompagnent les droits du Portail. Les insignes originaux d’A.R.C.A. laissent la production des costumes de référence indépendante.</p>
+ </section>
  <details id="method" class="small"><summary>Comment lire ces fiches</summary>
   <p>Les motifs sont des propositions graphiques écrites pour le recueil. Chaque fiche associe une coupe ou une finition à un poste fictif dans l’Archive de Résonance des Continuités Anormales. Pour un objet ou une épreuve, l’appartenance à A.R.C.A. passe par sa présentation dans l’archive.</p>
   <p>Les univers hôtes viennent des créations originales du projet. Les rapprochements suivent les formes, les matières et les gestes. Les échantillons de gauche à droite donnent une base, une couleur secondaire et un accent. Ils ne certifient pas les couleurs officielles.</p>
@@ -98,6 +112,7 @@ code{font-size:.84rem;color:var(--dim)}
 </section>
 </main>
 <noscript>Activer JavaScript pour parcourir les fiches incluses dans ce fichier.</noscript>
+<script type="application/json" id="samples">{{SAMPLES}}</script>
 <script type="application/json" id="data">{{DOSSIERS}}</script>
 <script>
 'use strict';
@@ -116,8 +131,34 @@ for(const [id,key] of [['world','universe'],['to','host'],['kind','kind']]){
 function palette(colors){
  return '<div class="palette" aria-label="Nuancier">'+colors.map(c=>'<div><div class="swatch" style="background:'+c+'"></div><code>'+c+'</code></div>').join('')+'</div>';
 }
+const {fabric,maps}=JSON.parse(byId('samples').textContent);
+function fitSwatches(record){
+ const area=byId('pieces');
+ area.hidden=!record;
+ if(!record)return;
+ const samples=maps[record.id];
+ for(const [a,select] of area.querySelectorAll('select').entries()){
+   select.replaceChildren(...samples.map((key,i)=>new Option(fabric[key][0],i,false,a===i)));
+   const canvas=select.closest('div').querySelector('canvas'),ctx=canvas.getContext('2d');
+   const output=select.closest('div').querySelector('output');
+   select.onchange=()=>{
+     const [label,cloth,thread,tile]=fabric[samples[+select.value]];
+     canvas.setAttribute('aria-label',label);
+     output.textContent=(+select.value<2?'Inclus':'Droit du Portail')+' · '+cloth+' / '+thread;
+     for(let i=0;i<tile.length;i++){
+       const x=i%28,y=Math.floor(i/28);
+       ctx.fillStyle=[(x+y)%2?'#36465d':'#39495f',cloth,thread,'#ebf6ff'][tile[i]];
+       ctx.fillRect(x*4,y*4,4,4);
+       ctx.fillStyle='rgba(6,15,28,.15)';
+       ctx.fillRect(x*4,y*4,4,1);
+     }
+   };
+   select.onchange();
+ }
+}
 function show(){
  const r=selected, pos=matches.indexOf(r);
+ fitSwatches(r);
  byId('prev').disabled=pos<=0;
  byId('next').disabled=pos<0||pos+1>=matches.length;
  byId('position').textContent=r?'Fiche '+(pos+1)+' / '+matches.length:'Aucune fiche';

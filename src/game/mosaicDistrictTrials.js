@@ -1,3 +1,4 @@
+import { sanctumActions, sanctumSummary } from './mosaicSanctum.js';
 import { clearedDescent } from './mosaicDescent.js';
 import { counterRecord, guildFor, transactCounter } from './mosaicCounter.js';
 import { advanceStreet, catchPulse, pulseLabel, sealCount, stepStreet } from './mosaicStreetEvents.js';
@@ -52,6 +53,7 @@ export function trialSummary(district, progress, lang) {
     const ledger=counterRecord(progress,district.id,room);
     summary.guardian=guildFor(room,lang).name;
     summary.descent=clearedDescent(progress,district.id,room);
+    if(summary.descent)summary.sanctum=sanctumSummary(progress,district.id,room,lang);
     summary.counter=Boolean(record.complete && summary.best);
     summary.wins=Number(Boolean(ledger.normal))+Number(Boolean(ledger.expert));
     summary.goods=[1,2,4].filter(flag=>flag & ledger.owned).length;
@@ -215,7 +217,7 @@ export function visitDepths(trial,districtId,progress,layout){
 export function commandCounter(run,progress,districtId,player,obstacles,command){
   if(!run?.counter || !inDoorway(run) || run.districtId!==districtId ||
     !trialInReach(run,player,obstacles))return null;
-  const descent=command?.type==='clearDepths'||command?.type==='wearSuit';
+  const descent=command?.type==='clearDepths'||command?.type==='wearSuit'||sanctumActions.includes(command?.type);
   if(descent!==Boolean(run.depths))return null;
   if(!descent && (!trialRecord(progress,districtId,run.trial).complete || !interiorBest(progress,districtId)))return null;
   return transactCounter(progress,districtId,run.trial.interior,command);

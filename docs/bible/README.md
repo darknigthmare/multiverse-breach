@@ -1,8 +1,8 @@
 # Multiverse Breach · Guide des Trames
 
-**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `776e315cb`
+**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `fe616028b`
 
-[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
+[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Essai du sanctuaire](interieurs.html?world=Halo&sanctum=1) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
 Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi les chapitres 28 et 29 de `docs/BIBLE_JEU.md`.
 
@@ -61,6 +61,15 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 | Combat, univers avec plaques de bonus | 525/525 · 100 % | 0 |
 | Mêlée, univers avec règle de royaume | 525/525 · 100 % | 0 |
 | Kart, pilotes avec carrosserie distincte | 1 912/1 912 · 100 % | 0 |
+| RPG, univers avec bornes dans les deux registres de missions | 525/525 · 100 % | 0 |
+| RPG, nouvelles Sutures avec deux vagues terminées en simulation | 286/286 · 100 % | 0 |
+| RPG, panoramas indépendants exportables | 525/525 · 100 % | 0 |
+| Cité, sanctuaires terminés dans la Bible | 525/525 · 100 % | 0 |
+| Cité, ornements de victoire des sanctuaires | 525/525 · 100 % | 0 |
+| Les Veilleurs, épreuves de maîtrise | 1 050/1 050 · 100 % | 0 |
+| Les Veilleurs, choix de spécialisation parmi quinze techniques | 2 100/2 100 · 100 % | 0 |
+| Vestiaire, choix de finition inclus Nexus ou crossover | 3 824/3 824 · 100 % | 0 |
+| Portail, droits de héros avec finition ou insigne portable | 8 053/8 053 · 100 % | 0 |
 | RPG, univers avec mission à bornes en incluant Les Veilleurs | 525/525 · 100 % | 0 |
 | Les Veilleurs, routes terminées dans le navigateur | 1 050/1 050 · 100 % | 0 |
 | Les Veilleurs, modules achetables répartis en six familles | 1 050/1 050 · 100 % | 0 |
@@ -124,15 +133,48 @@ Le [rapport de couleurs](palettes.json) s’obtient avec `npm run --silent audit
 
 **Portail.** Les 4 238 entrées peuvent désigner plusieurs fois le même objet. Elles couvrent 1 587 reliques et 525 protocoles distincts. La comparaison prend les améliorations permanentes en compte avant les modificateurs temporaires de déploiement. Le contrôle de la Lentille de Signal vérifie le passage de +90 à 0 PV et de 0 à +7 en attaque. Il vérifie aussi la compatibilité des protocoles, les chances affichées, le retour du focus clavier et la conservation des ressources.
 
+### Vestiaire · Les finitions et les insignes
+
+Ouvre **Personnages → Apparences et garde-robe → Vestiaire**. Compare le même sprite avec et sans finition. Change la pose ou lance l’animation, puis choisis **Équiper la finition**. Ta couleur reste en place. Une finition occupe le même emplacement que la tenue fixe ou l’effet au sol. Pour revenir au sprite de départ, choisis **Retirer la finition**. Les scènes à incarnation imposée restent prioritaires.
+
+| Objet vérifié | Disponible | Mesure |
+|---|---:|---:|
+| Personnages avec deux finitions incluses, doublures comprises | 1 912 / 1 912 | 100 % |
+| Choix inclus, Nexus ou atelier partenaire | 3 824 / 3 824 | 100 % |
+| Droits de collection avec finition de terrain | 7 648 / 8 053 | 94,97 % |
+| Autres droits de héros accompagnés d’un insigne A.R.C.A. original | 405 / 405 | 100 % |
+| Droits de héros assortis d’une récompense cosmétique à porter | 8 053 / 8 053 | 100 % |
+| Droits avec ancienne version sur tenue fixe, déjà inclus dans les droits de collection | 288 / 8 053 | 3,58 % |
+| Héros avec tenue fixe dédiée | 75 / 1 912 | 3,92 % |
+
+- **Nexus** pose un motif de fil cyan et d’ivoire. **Crossover** utilise les matières et les points de l’un des 23 ateliers originaux. Chaque choix reprend l’univers partenaire et le type de support de la fiche du personnage.
+- **Convergence, Expédition, Nocturne et Commando** ajoutent des galons, des sangles, une bordure cérémonielle ou des panneaux de protection selon les droits déjà obtenus. Sur les créatures, les mascottes, les échos et les ensembles, les motifs deviennent des reflets sur le bord du sprite.
+- **Insignes d’archive** propose des écussons originaux liés à 345 droits documentaires et 60 projets personnels. L’identifiant du droit détermine les points et les matières. Le projet de tenue complète conserve son statut de production. Les visuels officiels restent indépendants de ces écussons. Seuls les droits du porteur recruté sont utilisables. Les tirages et les probabilités restent identiques.
+- Dans la [Bible des costumes](costumes.html), les deux sélecteurs permettent de comparer des motifs sur des coupons neutres. Les 11 877 options proposées comprennent plusieurs emplois des mêmes motifs sur des supports différents.
+
+**Vérification.** Les tests de données confirment les liens avec la Bible, les droits de chaque porteur, la conservation de la palette et des attributs de jeu, la restauration d’un tirage et le passage de la finition dans le garage. Les deux rendus de course reçoivent la finition du pilote séparément de la peinture du kart. Les 405 insignes ont des couples dessin-matière distincts.
+
+L’audit de rendu réduit les premières planches du Nexus, du RPG, de la Mêlée et de la Tactique à 384 px au maximum, sans interpolation. Sur les 1 916 couples porteur-planche de 1 893 héros, les 11 922 comparaisons vérifient que chaque option change le dessin et garde la transparence de chaque pixel. Les 19 doublures conservent leur avertissement sur huit poses. L’ajustement automatique suit les masses opaques de chaque cellule. Il peut aussi atteindre une arme ou un accessoire près du buste. Une revue de toutes les poses et de chaque silhouette au format du jeu reste à faire.
+
+Dans Chromium, trois fiches du Hub ont permis de comparer six choix, d’en équiper trois puis de les retirer en 1 280, 390 et 320 px de large. Sur une quatrième fiche à 390 px, le test a contrôlé un insigne verrouillé puis équipé et retiré un insigne obtenu. Les tests de la Bible ont comparé 47 échantillons sur trois fiches, dont les 35 choix d’une fiche avec insignes supplémentaires. Le contrôle automatique des 405 droits supplémentaires repose sur les transactions du moteur et les échantillons.
+
+```sh
+node scripts/buildWardrobeInlays.mjs --check
+node scripts/auditWardrobeInlays.mjs
+node --test scripts/wardrobeInlays.test.mjs
+npm run bible:costumes
+python3 scripts/bibleCostumes/samples.py
+python3 scripts/browserWardrobeInlays.py --url http://127.0.0.1:5173
+```
+
 ## Travaux ouverts
 
-Les deux registres initiaux du RPG comptent 383 missions compatibles dans 239 univers. Les Veilleurs proposent une campagne parallèle dans les 525 univers, dont les 286 absents de ce relevé. Les tenues de l’éclaireur restent dans la collection de la Cité. Les lignes sur les tenues de héros et les illustrations suivent les actifs dédiés.
+Les deux registres initiaux comptent désormais 669 missions RPG compatibles dans 525 univers, dont 286 Sutures. Les Veilleurs proposent une campagne parallèle. Les tenues de l’éclaireur restent dans la collection de la Cité. Les lignes sur les tenues de héros et les illustrations suivent les actifs dédiés.
 
 | Production | Couverture | Reste |
 |---|---:|---:|
-| RPG à bornes dans les deux registres initiaux, en univers distincts | 239/525 · 45,52 % | 286 |
 | Tenues fixes disponibles par personnage | 75/1 912 · 3,92 % | 1 837 |
-| Droits de tenue de héros équipables après tirage | 288/8 053 · 3,58 % | 7 765 |
+| Droits de héros disposant d’une version sur tenue fixe | 288/8 053 · 3,58 % | 7 765 |
 | Illustrations disponibles au plan CG | 1 952/28 672 · 6,81 % | 26 720 |
 | Profils musicaux spécifiques | 95/525 · 18,10 % | 430 |
 
@@ -150,6 +192,10 @@ python3 scripts/bibleCite/terrains.py
 python3 scripts/bibleCite/garage.py
 python3 scripts/bibleCite/watch.py
 npm run test:districts
+npm run test:expeditions
+python3 scripts/bibleCite/sanctum.py --all
+python3 scripts/bibleCite/watchGuild.py
+python3 scripts/bibleCite/layers.py calques.zip
 node --test scripts/tacticsCityBattlefields.test.mjs scripts/extinctionDistricts.test.mjs scripts/rpgNexusTerrain.test.mjs
 npm run test:kart
 npm run bible:melee

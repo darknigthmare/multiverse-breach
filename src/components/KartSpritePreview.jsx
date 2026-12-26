@@ -42,7 +42,7 @@ export default function KartSpritePreview({ spec, kind = 'driver', className = '
       image = new Image();
       image.onload = () => {
         if (disposed) return;
-        let drawable = kind === 'driver' ? paletteSpriteImage(image, spec) : image;
+        let drawable = kind === 'driver' ? paletteSpriteImage(image, spec, getKartDriverFrame(spec, source)) : image;
         if (kind === 'kart' && spec?.livery && source === spec.sprite2D?.src) {
           const key = `${spec.id}|${source}|${spec.livery.sourceColor}|${spec.color}`;
           if (paintCacheRef.current?.key !== key) {

@@ -12,7 +12,7 @@ Les six vues de l’atlas sont extraites du moteur. En Combat, repère les sauts
 | Résonance en FPS | 107 · 20,38 % | 525/525 · 100 % | 418 |
 | Plateaux tactiques dédiés | 41 · 7,81 % | 525/525 · 100 % | 484 |
 | Expéditions avec bornes dans le simulateur RPG | Sélecteur absent | 525/525 · 100 % | 525 |
-| Univers avec bornes RPG dans les deux registres initiaux | 24 · 4,57 % | 239/525 · 45,52 % | 215 |
+| Univers avec bornes RPG dans les deux registres initiaux | 239 · 45,52 % | 525/525 · 100 % | 286 |
 | Univers avec mission RPG à bornes, Les Veilleurs inclus | 239 · 45,52 % | 525/525 · 100 % | 286 |
 | Univers avec plaques en Combat | 21 · 4 % | 525/525 · 100 % | 504 |
 | Univers avec règle locale en Mêlée libre | 21 · 4 % | 525/525 · 100 % | 504 |
@@ -31,7 +31,7 @@ Lorsque tu prépares une attaque simple ou secondaire, choisis une borne avant d
 
 Le simulateur teste six couples ordonnés par univers, dont trois avec bonus. Les positions et l’ordre des bornes viennent des deux relais et de la deuxième promenade. Les cinq balises de traversée déterminent l’orientation et les valeurs des effets. Neuf familles d’épreuves répartissent vitesse, soin, recharge, pression et bouclier.
 
-**Campagne** · Le relevé de `OC_CAMPAIGN_MISSIONS` et de `getExpandedStages()` donne 383 missions à bornes réparties dans 239 univers. Les quatre rencontres scénarisées du Nexus et les 23 plans originaux gardent leurs propres règles. Les tutoriels, scènes protégées et épreuves pacifiques restent à part. Les 286 univers absents de ces deux registres sont accessibles dans la campagne parallèle des Veilleurs. Le simulateur n’ajoute aucune récompense de campagne.
+**Campagne** · Le relevé de `OC_CAMPAIGN_MISSIONS` et de `getExpandedStages()` donne 669 missions à bornes réparties dans 525 univers en incluant les 286 Sutures facultatives. Les quatre rencontres scénarisées du Nexus et les 23 plans originaux gardent leurs propres règles. Les tutoriels, scènes protégées et épreuves pacifiques restent à part. La campagne parallèle des Veilleurs reste indépendante de ce relevé. Le simulateur n’ajoute aucune récompense de campagne.
 
 ## Cité · Une seconde entrée par univers
 
@@ -225,3 +225,108 @@ Dans le garage avant la course, chercher un pilote, un univers ou un modèle, pu
 **Contrôle.** Les corps sans roues et les maillages complets présentent chacun 1 912 géométries distinctes. Les 15 296 projections à 128 × 128 donnent 1 912 séries distinctes de huit silhouettes opaques, sans tenir compte de la couleur, des ombres ni des inscriptions. Vus sous un seul angle, certains profils restent proches ou identiques, avec 1 851 silhouettes différentes de dos et 1 895 de face. Ce taux de couverture ne mesure ni une validation artistique manuelle de chaque vue ni la livraison de 1 912 fichiers redessinés individuellement.
 
 **Vérification en jeu.** Regina en français à 390 × 844 avec commandes tactiles et course 2D, puis Marcus en anglais à 1 300 × 900 au clavier et à la souris avec course WebGL. Les deux contrôles couvrent la recherche, les huit angles, le zoom et le départ. Les tests de données sont dans `scripts/kart/kartWorkshop.test.mjs`, le parcours navigateur dans `scripts/kart/browserKartWorkshop.py`. Les anciens fichiers PNG et GLB préexportés ne sont pas régénérés dans cette livraison. Le jeu utilise directement les nouvelles géométries. L’exporteur et le garage partagent la même projection, vérifiée sur trois modèles.
+
+### Sutures · Missions d’univers
+
+Dans **Missions → Missions d’univers · Sutures RPG**, cherche une destination. Le filtre **À terminer** masque les secteurs déjà stabilisés. La fiche du cœur indique la première borne en alerte, la période des ondes et la réaction de la faille. **Déployer l’équipe** utilise les conditions d’accès habituelles. Le secteur doit être installé, visible et autorisé. Chaque mission est facultative et possède un identifiant numérique permanent. Les Sutures ne relèvent pas les seuils de rang du Nexus.
+
+**Première vague.** Trois éclats du Sans-Auteur menacent une archive locale. Sélectionne une attaque simple ou secondaire, la borne en alerte puis la cible. La commande confirmée allume la borne. Si elle est active à l’impact, l’équipe gagne 12 points de spécial. Les coups des éclats restent indépendants des ondes. L’intention affichée au-dessus du terrain annonce leur prochaine attaque. La pause, les invocations et le choix de cible en attente suspendent le compte à rebours.
+
+**Deuxième vague.** Une liaison dorée en première vague retire au cœur le quart de ses PV maximaux, arrondi à l’entier inférieur. Si tu as raté la liaison, le cœur arrive intact. Les trois bornes se libèrent et tu peux en choisir deux nouvelles. Les deux ondes de cette vague commencent à la borne suivante. En mode automatique, l’équipe tente de lier les bornes. La victoire vient de la fermeture du cœur. Le récit de fin rappelle l’archive sauvée.
+
+| Si une onde passe | Effet |
+|---|---|
+| Angle mort | Les alliés disponibles perdent 16 ATB |
+| La digue de verre | Les failles réduisent les dégâts de 35 % pendant trois secondes |
+| Extinction des feux | Les recharges en cours durent une seconde de plus |
+| Charge perdue | Chaque allié perd 12 points de spécial |
+| Crue noire | Les failles récupèrent 6 % de leurs PV |
+| Balise fantôme | Les failles disponibles gagnent 24 ATB |
+| La faille jumelle | La plus rapide des failles disponibles remplit son ATB |
+| Le dernier palier | Les failles gagnent 35 points de spécial |
+| Voie de dérive | L’allié disponible le plus avancé perd 32 ATB |
+
+**Contrôles.** Le test du moteur déploie trois unités de référence dans chacune des 286 missions, confirme deux ordres, passe en mode automatique et attend le résultat. Les 286 ont donné une seule victoire par mission. Les tests séparés vérifient les neuf ondes, la pause et la seconde vague sans liaison. Sous Chromium, le menu Missions a lancé la bonne référence pour Halo en français à 1 280 × 860 et Resident Evil en anglais à 390 × 844. Un second banc ouvre cette référence dans GameCanvas avec l’équipe du Nexus. Les deux essais ont confirmé la liaison au toucher et remporté la bataille en automatique. Les ouvertures d’extension, les compositions d’équipe et les niveaux de difficulté ne sont pas tous couverts.
+
+### Calques de décor et de créatures
+
+Dans l’[atlas des terrains](terrains.html?world=Halo), la vue RPG donne accès au panorama et aux planches de chaque quartier. Les formes sont originales, calculées à partir des palettes, du paysage et du métier du quartier. Les cadrages utilisent les mêmes fonctions de dessin que le jeu.
+
+| Fichier | Format | Placement |
+|---|---|---|
+| sky.png | 432 × 144, opaque | Aligner le bas du panorama sur l’horizon, derrière le sol et les acteurs. Recadrer sur les côtés en portrait. |
+| warden.png | 480 × 40, transparent | Trois phases de 160 × 40. Placer l’œil à 80, 20 dans chaque case. |
+| shards.png | 512 × 128, transparent | Trois éclats puis le cœur, cases de 128 × 128. Appui à 64, 115. Uniquement dans les 286 Sutures. |
+
+Les 525 panoramas ont des pixels distincts. Les 525 sentinelles partagent neuf familles de silhouettes. Les essais de l’atlas couvrent les deux langues, le changement de quartier et trois largeurs. Les contrôles de planche vérifient le contenu de chaque case et l’absence de pixels opaques sur le pourtour. Les motifs et les couleurs n’attestent pas une correspondance visuelle exacte à chaque univers.
+
+Pour régénérer les 1 336 PNG avec leur index par univers, lancer les commandes suivantes depuis le dépôt. Le dernier parcours utilise les pages de test du serveur Vite local.
+
+```sh
+npm run bible:cite
+npm run test:expeditions
+python3 scripts/bibleCite/layers.py calques.zip
+python3 scripts/bibleCite/terrains.py
+python3 scripts/browserSutureMissions.py --url http://127.0.0.1:5173
+```
+
+### Sanctuaires des quartiers
+
+[Affronter la sentinelle de Neon Requiem](interieurs.html?world=Neon%20Requiem&sanctum=1) · [Entrer par l’annexe de Halo](interieurs.html?world=Halo&depths=1)
+
+Chaque caveau de la Cité ouvre désormais un sanctuaire. **525 sur 525, soit 100 %**, contre zéro avant cette édition. Rejoins la deuxième promenade, entre dans l’annexe, libère le caveau et valide la tenue. Sélectionne **Sanctuaire** à la victoire ou à ta prochaine visite de l’annexe. Ton ancien record ouvre directement ce choix. Le sanctuaire reste facultatif.
+
+Dans **Atlas de la Cité → Parcourir les quartiers**, choisis **Sanctuaires ouverts à terminer** pour voir les caveaux libérés dont la sentinelle tient encore. Les combats interrompus apparaissent en tête. **Sanctuaires à reprendre** indique le tour mémorisé, y compris pendant une revanche. **Diadèmes gagnés** garde le meilleur score du quartier. Tu peux chercher le nom de la sentinelle. Le pourcentage couvre tous les intérieurs accessibles avec les extensions installées. Sur place, **Annexe et souterrain** mène à la porte.
+
+Dans la Bible, **Sanctuaire · Essai libre** ouvre cette rencontre immédiatement. Les résultats d’entraînement disparaissent quand tu recharges la page. Cet accès libre est propre à l’entraînement. Les visites du jeu exigent un caveau libéré et la présence de l’éclaireur près de la porte du bon quartier.
+
+1. **Bouclier.** Utilise les flèches, ZQSD, WASD ou touche une case voisine. Active deux des trois sceaux avec **E** sur leur case. Chaque sceau rend jusqu’à 3 PV. Après le premier, le sceau doré donne deux points d’énergie supplémentaires. Le sceau laissé libre détermine la première colonne de tir.
+2. **Tir.** Rejoins une case de la colonne dorée et appuie sur **E** pour infliger 5 dégâts. Chaque impact déplace la cible suivant l’ordre des bornes du quartier. **F** dépense 2 points d’énergie, frappe pour 7 depuis n’importe quelle case et annule la riposte du tour.
+3. **Dernière phase.** À 8 PV ou moins, la sentinelle vise aussi ta position à chaque attaque. Les cases hachurées et les flèches indiquent où le prochain coup infligera des dégâts. **G** bloque le coup et rend un point d’énergie si tu es visé. Tous les quatre tours, une accalmie laisse passer une action sans riposte.
+
+L’éclaireur a 12 PV et 120 tours. **Retour arrière** annule un tour. **R** recommence. **P → Mémoriser et sortir** enregistre un point de reprise dans ce quartier. Les commandes sont rejouées au chargement pour reconstruire les positions, les PV et les tours annulables. Une victoire validée libère un diadème et garde le meilleur score. Il se porte avec les tenues et accessoires déjà gagnés. Rouvre le sanctuaire pour le retirer.
+
+**Mesures.** Les 525 plans ont des obstacles distincts. Les neuf types de sentinelles partagent un œil central et portent chacun une paire d’outils dessinés pour le métier local. Les sceaux reprennent les lieux de la promenade. Les couleurs et les matériaux viennent de la salle et de sa guilde. Le diadème varie par forme et teinte. Ces chiffres comptent les quartiers jouables et leurs récompenses, sans compter ces diadèmes parmi les costumes fixes des héros.
+
+Le test de simulation a terminé 6 300 rencontres sans subir de dégâts, avec les six ordres de sceaux, en autorisant puis en excluant la percée. Les 278 971 commandes ont donné des parcours de 13 à 100 tours. Le test vérifie les trois phases, 17 556 prévisions de déplacement, les 525 points de reprise et les 525 récompenses. Ces contrôles ne mesurent pas la difficulté pour un joueur humain.
+
+```sh
+node --test scripts/mosaicDescent.test.mjs scripts/mosaicSanctum.test.mjs
+python3 scripts/bibleCite/sanctum.py --all
+python3 scripts/browserMosaicWorlds.py --url http://127.0.0.1:5173/scripts/fixtures/city-extinction.html --world Halo --depths-only --profile both --output /tmp/sanctuaires
+```
+
+**Essais dans la Bible sous Chromium.** Les 525 sanctuaires ont été terminés en douze séries, avec validation de la récompense pour chacun. Les essais depuis la libération du caveau couvrent Neon Requiem au clavier en français à 1 280 × 800 et trois formats tactiles simulés, Halo en français à 390 × 844, Aliens en anglais à 320 × 620, Mythos Primordia en anglais à 844 × 390. Ils comprennent la pause, l’annulation du tour, la sortie au septième tour, la reprise et le rééquipement. Le test du jeu depuis les rues de Halo couvre le trajet jusqu’à la porte, le caveau, la restauration de la tenue, la reprise du sanctuaire au sixième tour et le port du diadème. Il utilise un profil de test local sur ordinateur en français et au format mobile en anglais.
+
+### Les Veilleurs · Épreuves de guilde et évolution des modules
+
+Dans **Missions → Les Veilleurs**, termine les deux routes d’un même quartier et achète au moins un module. Ouvre **Maîtrise** ou choisis **Épreuves disponibles** dans le filtre. L’atelier te prête le module de base pour son épreuve. Tu gardes ton équipement habituel pour la prochaine mission. Les crédits et les records des routes restent inchangés.
+
+**Deux étapes de sept tours.** Chaque étape exige deux bornes, un contrat et une sortie. Le premier contrat suit l’incident du quartier. Le second dépend du tracé local et varie entre les deux modules. Le premier module traverse le plan dans le sens du convoi, le second dans celui des archives. La consigne de guilde remplace celle de la route. Si tu atteins la sortie avant d’avoir rempli le contrat, tu peux encore agir sur place dans le temps restant.
+
+| Contrat | Objectif |
+|---|---|
+| Digue | Parer deux ondes au moment de l’impact |
+| Appel | Percer pendant une onde |
+| Feux éteints | Réparer au tour suivant une onde |
+| Courant inverse | Avancer deux fois par temps calme |
+| Voie haute | Percer pour franchir la sortie |
+| Onde bleue | Parer une onde puis percer au tour suivant |
+| Signaux croisés | Utiliser les quatre ordres |
+| Silence | Bloquer entièrement deux ondes |
+| Convoi arrêté | Enchaîner Réparer, Avancer et Avancer |
+
+Le compteur doré suit le contrat. Les boutons prévoient le mouvement, les PV et les changements du compteur. Après la deuxième borne, les cases T indiquent jusqu’à trois tours à venir. Les dégâts annoncés sont ceux de la vague avant parade, soin et bouclier. **P** suspend l’épreuve et **Retour arrière** annule un tour. En cas d’échec, on peut encore revenir sur sa dernière décision.
+
+**Débloquer les techniques** valide l’épreuve en rejouant ses ordres. Le quartier conserve le meilleur parcours et la technique choisie. Dans **Maîtrise**, sélectionne la technique de guilde ou celle du module, puis équipe le module. La coche indique le choix actif. Tu peux changer gratuitement de technique entre les missions. Le filtre **Modules améliorés** retrouve ces ateliers. La recherche accepte aussi un nom de pièce ou de technique.
+
+En mission, **D** ou le bouton de la technique remplace un ordre ordinaire une fois par étape. Par exemple, Bouclier mobile avance de quatre cases, rend 10 points de spécial et absorbe 16 dégâts. Bastion avance de deux cases, rend 5 points de spécial, soigne 5 PV et absorbe 16 dégâts. Les techniques payantes vérifient le spécial après l’activation de la borne. La spécialisation fonctionne aussi dans les autres quartiers tant que le module reste équipé et son monde accessible.
+
+**Couverture vérifiée.** Les 525 ateliers proposent 1 050 épreuves de module et 2 100 combinaisons de spécialisation. Ces combinaisons partagent neuf techniques de guilde et six de module. Le moteur a validé 3 150 victoires en faisant varier la première borne des deux étapes, 22 082 prévisions de vague, 1 050 améliorations et 8 400 utilisations de technique sur 4 200 trajets. Les anciens enregistrements fonctionnent sans spécialisation. Les 1 050 routes de base ont été terminées dans Chromium. Les deux épreuves de Halo, le délai dépassé, la pause, l’annulation, le choix de technique, le rechargement et la commande D ont été testés sur les formats 390 × 844 et 1 280 × 790 en français, 320 × 620 et 844 × 390 en anglais. Les tests de la Bible utilisent son stockage local, séparé du profil du jeu. Dans le menu du jeu, le test de Halo et de Neon Requiem valide les deux routes, l’achat du premier module, l’épreuve, la sélection de la deuxième technique, la réouverture, l’utilisation de la technique et son annulation.
+
+```sh
+node --test scripts/watchCampaign.test.mjs
+python3 scripts/bibleCite/watch.py
+python3 scripts/bibleCite/watchGuild.py
+python3 scripts/browserWatchCampaign.py --url http://127.0.0.1:5173
+```

@@ -6,6 +6,7 @@ import HubScreen from '../../src/components/HubScreen.jsx';
 import { getQuarantinedCanonSprite } from '../../src/game/runtimeSpriteQuarantine.js';
 import { nexusStandIn } from '../../src/game/nexusStandIns.js';
 import { getHeroById, EQUIP_ITEMS_DB, EVENT_ITEMS_DB } from '../../src/game/heroes.js';
+import { wardrobeInlays, wardrobeInsignia } from '../../src/game/wardrobe.js';
 import { PROFILE_TITLE_CATALOG } from '../../src/game/universeUnlockables.js';
 import '../../src/index.css';
 
@@ -31,6 +32,14 @@ const initialModel = {
   equippedGear: {}, equippedEventItems: {}, heroTalents: {}, heroSkins: {}, heroPalettes: {},
   activityProgress: {}, portalCollection: params.get('rewards') === 'owned' ? { profileTitles: PROFILE_TITLE_CATALOG.slice(0, 2).map(item => item.id) } : {}, publicProfile: {}, hiddenUniverses: [], disabledAssets: {}
 };
+if(sample && params.get('trim')==='expedition'){
+  const option=wardrobeInlays(getHeroById(sample)).find(item=>item.key==='expedition');
+  if(option)initialModel.inventory.push(option.right);
+}
+if(sample && params.get('trim')==='badge'){
+  const option=wardrobeInsignia(getHeroById(sample))[0];
+  if(option)initialModel.inventory.push(option.right);
+}
 const audit = { changes: [], launches: [], portalVisits: 0, initialTab, lang };
 window.__hubQA = audit;
 

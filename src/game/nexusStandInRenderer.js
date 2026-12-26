@@ -1,3 +1,4 @@
+import { displayedInlay } from './wardrobeInlays.js';
 import { pixelPart } from './nexusStandIns.js';
 import { beaconColors } from './spritePalette.js';
 import { drawFallbackEnergyBlades } from './energyBladeFallback.js';
@@ -119,12 +120,14 @@ function mix(a, b, t) {
 }
 function paintFor(suit, actor) {
   const { primaryColor: p, secondaryColor: d } = beaconColors(actor, suit.colors);
+  const inlay=displayedInlay(actor);
   const a = suit.enamel;
-  const key = p+d+a;
+  const key = p+d+a+(inlay?.stamp||'');
   if (!materials.has(key)) {
     if (materials.size >= 256) materials.delete(materials.keys().next().value);
     materials.set(key, {
       k: '#0a1224', n: '#3b4964', s: '#94abc4', w: '#f4ffff',
+      thread:inlay?.thread,cloth:inlay?.cloth,
       a, b: mix(a, '#121936', .52), p, d, m: mix(p,d,.48), l: mix(p,'#ffffff',.58)
     });
   }
@@ -380,6 +383,22 @@ function tool(b, gear, x, y, pose) {
   return [fx+4,fy];
 }
 
+// The five crew builds have different torso lengths. Clip the embroidery
+// against the stamped chest, before the front limb and the helmet.
+function chestInlay(tile,part,x,y,actor){
+  const item=displayedInlay(actor);
+  if(!item)return;
+  const left=x-Math.floor(part.width/2);
+  const offset=Math.max(2,Math.floor((part.height-5)/2));
+  for(const [ink,dx,dy,w] of part.spans){
+    if(dy<offset || dy>=offset+5 || ink==='k')continue;
+    for(let i=0;i<w;i++){
+      const column=left+dx+i-x+2;
+      if(column>=0 && column<5)tile(item.mark[dy-offset]&(16>>column)?'thread':'cloth',left+dx+i,y+dy);
+    }
+  }
+}
+
 function figure(ctx, unit, suit, actor, pose, brush) {
   const {stamp,tile} = brush;
   const {build,gear,helm} = suit;
@@ -407,6 +426,7 @@ function figure(ctx, unit, suit, actor, pose, brush) {
   else legs(brush,pose,build==='bastion');
   if (!crawler) forearm(brush,pose,suit,-1,x,y);
   stamp(chest[build],x,y);
+  chestInlay(tile,chest[build],x,y,actor);
   const [hx,hy] = crawler ? tool(brush,gear,x,y,pose) : forearm(brush,pose,suit,1,x,y);
   const headX=x+(pose.stagger ? -2 : pose.moving ? 2 : 1);
   stamp(helm,headX,y-helm.height+2+(pose.guarding?1:0));
@@ -476,6 +496,7 @@ export function drawStandInPortrait(ctx,x,y,width,height,suit,actor) {
     tile('a',i*9,8,1,1);
   }
   stamp(chest[suit.build],0,suit.helm.height-2);
+  chestInlay(tile,chest[suit.build],0,suit.helm.height-2,actor);
   stamp(suit.helm,0,0);
   ctx.restore();
   reviewTag(ctx,center,y+height-block/2,width,block);

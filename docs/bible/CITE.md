@@ -2,6 +2,10 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## Après le caveau
+
+Une fois le caveau libéré, choisis **Sanctuaire** à la porte de l’annexe pour obtenir un diadème. Dans la Bible, utilise [l’essai libre](interieurs.html?world=Neon%20Requiem&sanctum=1). Le [guide des terrains](TERRAINS.md) détaille les phases du combat et la reprise de partie. Les nouvelles [épreuves des Veilleurs](veilleurs.html) permettent aussi de spécialiser les deux modules du quartier.
+
 ## Annexes, souterrains et tenues
 
 [Explorer le caveau du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Comparer les six modes](terrains.html) · [Les Veilleurs](veilleurs.html) · [Garage](garage.html) · [Commandes et règles du caveau](TERRAINS.md)

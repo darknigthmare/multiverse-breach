@@ -49,6 +49,16 @@ export function paintScout(ctx,outfit){
   if(outfit?.suit)suitLayer(ctx,outfit.suit,false);
   bitmap(ctx,scout,palette,4);
   if(outfit?.suit)suitLayer(ctx,outfit.suit,true);
+  if(outfit?.crest){
+    const {stitch,coat,seed}=outfit.crest;
+    ctx.fillStyle=ink;ctx.fillRect(-18,-31,36,13);
+    for(let i=-2;i<=2;i++){
+      const height=4+((seed+Math.abs(i)*2)%3)*3;
+      ctx.fillStyle=coat;ctx.fillRect(i*6-3,-20-height,6,height);
+      ctx.fillStyle=stitch;ctx.fillRect(i*6-2,-20-height,4,3);
+    }
+    ctx.fillStyle='#fff9c1';ctx.fillRect(-2,-24,4,5);
+  }
   if(outfit?.orbit){
     ctx.save();
     for(const dir of [-1,1]){

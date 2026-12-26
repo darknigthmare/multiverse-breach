@@ -1,3 +1,5 @@
+import { getInstalledDlcUniverseKeys } from './dlcInstallation.js';
+import { districtMissions } from './districtRpgMissions.js';
 import { getStableContentIndex } from './dlcContentIdentity.js';
 // Universe definitions live in DLC/<Universe>/data; this module preserves the public runtime API.
 import * as dlcAvatarNavi from '../../DLC/AvatarNavi/data/expandedUniverses.js';
@@ -1713,7 +1715,7 @@ export function getExpandedStages() {
     });
   });
 
-  const stages = [...projectedStages, ...dedicatedTrialStages];
+  const stages = [...projectedStages, ...dedicatedTrialStages, ...districtMissions(getInstalledDlcUniverseKeys())];
   const seenIds = new Set();
   for (const stage of stages) {
     if (seenIds.has(stage.id)) {

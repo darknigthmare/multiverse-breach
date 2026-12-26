@@ -1,9 +1,10 @@
 /** Cosmetic entitlements, separate from the five-card economy and from artwork approval. */
+import { planInlay } from './wardrobeInlays.js';
 import { HEROES_DB } from './heroes.js';
 import { ENEMIES_DB } from './enemies.js';
 import { createPlayerHero } from './playerHero.js';
 import { PERMANENT_OC_BOOSTERS, ORIGINAL_WORLD_BOOSTERS } from './portalBoosterCatalog.js';
-import { fieldVariantFor, getOfficialCostumes, getOriginalCostumes, wardrobeActorKey } from './wardrobe.js';
+import { fieldVariantFor, getOfficialCostumes, getOriginalCostumes, wardrobeActorKey, wardrobeInlays } from './wardrobe.js';
 
 const NEXUS = 'Nexus de Convergence';
 const EMPTY = Object.freeze([]);
@@ -35,6 +36,7 @@ export function getWardrobeUnlockCatalogue() {
   const rows = [];
   const ids = new Set();
   for (const { actor, kind } of actors) {
+    const inlays = new Set(kind === 'hero' ? wardrobeInlays(actor).map(item=>item.right).filter(Boolean) : []);
     for (const costume of [...getOfficialCostumes(actor), ...getOriginalCostumes(actor)]) {
       if (!costume.id || ids.has(costume.id)) throw new Error(`Duplicate wardrobe entitlement: ${costume.id}`);
       ids.add(costume.id);
@@ -49,6 +51,8 @@ export function getWardrobeUnlockCatalogue() {
         collection: costume.collection || '', artworkStatus: costume.artworkStatus,
         // Unlocking a right is never approval of a sprite or a grant of its actor.
         artApproved: false, equippable: false, rewardKind: 'costume',
+        inlayVersion: inlays.has(costume.id),
+        archiveBadge: kind==='hero' && !inlays.has(costume.id) && !!planInlay(actor,'nexus'),
         fieldVersion: kind === 'hero' && !!fieldVariantFor(actor, costume.id),
         routes: getWardrobeBoosterRoutes(actor)
       }));

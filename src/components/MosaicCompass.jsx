@@ -136,6 +136,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const interiors = challenges.filter(e => e.challenge.interior);
   const cleared = interiors.filter(e => e.challenge.best).length;
   const suits=interiors.filter(e=>e.challenge.descent).length;
+  const crests=interiors.filter(e=>e.challenge.sanctum?.best).length;
+  const camps=interiors.filter(e=>e.challenge.sanctum?.turn).length;
+  const showingSanctums=['sanctums','camps','crests'].includes(filter);
   const counters=interiors.filter(e=>e.challenge.counter).length;
   const guards=interiors.reduce((v,e)=>v+e.challenge.wins,0);
   const goods=interiors.reduce((v,e)=>v+e.challenge.goods,0);
@@ -208,6 +211,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             {interiors.length>0 && <>
               <option value="interiors">{fr?'Intérieurs jouables':'Playable interiors'} · {interiors.length}</option>
               <option value="depths">{fr?'Souterrains à terminer':'Unfinished vaults'} · {interiors.length-suits}</option>
+              <option value="sanctums">{fr?'Sanctuaires ouverts à terminer':'Open sanctums to clear'} · {suits-crests}</option>
+              <option value="camps">{fr?'Sanctuaires à reprendre':'Resume sanctums'} · {camps}</option>
+              <option value="crests">{fr?'Diadèmes gagnés':'Earned crests'} · {crests}</option>
               <option value="counters">{fr?'Comptoirs ouverts':'Open counters'} · {counters}</option>
               <option value="guardians">{fr?'Gardiens à terminer':'Unfinished guardians'} · {interiors.filter(e=>e.challenge.wins<2).length}</option>
               <option value="unvisitedRooms">{fr?'Salles à terminer':'Uncleared rooms'} · {interiors.length-cleared}</option>
@@ -229,6 +235,11 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
       {filter==='depths' && <p data-depths-total="">
         {fr?'Tenues Nexus de l’éclaireur':'Nexus scout suits'} · {suits}/{interiors.length} · {percent(suits,interiors.length)}
         {' · '}{fr?'Plan du quartier → Annexe et souterrain':'District map → Annex and underground'}
+      </p>}
+      {showingSanctums && <p data-sanctum-total="">
+        {fr?'Diadèmes':'Crests'} · {crests}/{interiors.length} · {percent(crests,interiors.length)}
+        {' · '}{fr?'Reprises':'Saved runs'} · {camps}
+        {' · '}{fr?'Libère le caveau, puis ouvre Sanctuaire depuis l’annexe.':'Clear the vault, then open Sanctum from the annex.'}
       </p>}
       {(filter==='counters' || filter==='guardians') && <p data-guardian-total="">
         {fr?'Victoires':'Victories'} · {guards}/{interiors.length*2} · {percent(guards,interiors.length*2)}
@@ -268,6 +279,11 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               </small>}
               {(filter==='guardians' || filter==='counters') && entry.challenge && <small data-guardian-label="">
                 {entry.challenge.guardian} · {entry.challenge.counter?entry.challenge.wins+'/2':fr?'Verrouillé':'Locked'}
+              </small>}
+              {showingSanctums && entry.challenge?.sanctum && <small data-sanctum-label="">
+                {entry.challenge.sanctum.name}
+                {!!entry.challenge.sanctum.turn && (fr?' · Reprendre au tour ':' · Resume turn ')+entry.challenge.sanctum.turn}
+                {!!entry.challenge.sanctum.best && ' · ★ '+entry.challenge.sanctum.best+(fr?' tours':' turns')}
               </small>}
               {entry.challenge?.workshop && <small data-workshop-label="">
                 {entry.challenge.workshop} · {entry.challenge.next || (fr?'✓ Terminé':'✓ Complete')}
