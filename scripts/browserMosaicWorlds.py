@@ -73,6 +73,61 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         expect(plan).to_have_attribute('data-map-biome', biome)
         assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
 
+    def interior():
+        script = """
+          import { findInteriorRoute } from './scripts/fixtures/mosaicInteriorRoute.mjs';
+          import { interiorFor } from './src/game/mosaicInterior.js';
+          console.log(findInteriorRoute(interiorFor(process.argv[1])));
+        """
+        moves = subprocess.check_output(['node', '--input-type=module', '-e', script, world],
+                                        cwd=Path(__file__).resolve().parents[1], text=True).strip()
+        assert moves and set(moves) <= set('URDLW')
+        dialog = page.locator('.mb-interior')
+        expect(dialog).to_be_visible()
+        assert dialog.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
+        keys = dict(U='ArrowUp', D='ArrowDown', L='ArrowLeft', R='ArrowRight', W='e')
+
+        def step(ch):
+            if mobile:
+                press(dialog.locator(f'[data-move="{ch}"]'))
+            else:
+                page.keyboard.press(keys[ch])
+
+        def operation(name):
+            press(dialog.locator(f'[data-room-op="{name}"]'))
+
+        capture('interior')
+        step(moves[0])
+        expect(dialog).to_have_attribute('data-turn', '1')
+        operation('undo')
+        expect(dialog).to_have_attribute('data-turn', '0')
+        step(moves[0])
+        operation('reset')
+        operation('pause')
+        page.keyboard.press(keys[moves[0]])
+        expect(dialog).to_have_attribute('data-turn', '0')
+        operation('pause')
+        operation('leave')
+        expect(dialog).to_be_hidden()
+        assert page.evaluate('__sceneQA.state().trialRun.next') == 1
+        interact()
+        expect(dialog).to_be_visible()
+        for i,ch in enumerate(moves):
+            step(ch)
+            if i == len(moves)//2:
+                capture('interior-mid')
+        expect(dialog).to_have_attribute('data-turn', str(len(moves)))
+        assert page.evaluate('__sceneQA.state().trialRun.next') == 1
+        capture('interior-exit')
+        if mobile:
+            operation('exit')
+        else:
+            page.keyboard.press('e')
+        expect(dialog).to_be_hidden()
+        page.wait_for_function('''([id,n]) => __sceneQA.characterMissions.districtTrials[id]?.bestTurns===n''',
+                               arg=[district,len(moves)])
+        return len(moves)
+
     def workshop(mechanism, n):
         dialog = page.locator('.mosaic-workshop')
         expect(dialog).to_be_visible()
@@ -173,6 +228,7 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         expect(plan).to_be_hidden()
         total = page.evaluate('__sceneQA.state().trialRun.trial.points.length')
         mechanism = page.evaluate('__sceneQA.state().trialRun.trial.workshop')
+        room_turns = None
         for n in range(total):
             if n:
                 show_map()
@@ -198,6 +254,8 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
                 interact()
                 if mechanism:
                     workshop(mechanism, n)
+                elif n == 1 and page.evaluate('!!__sceneQA.state().trialRun?.trial.interior'):
+                    room_turns = interior()
             page.wait_for_function('''n => {
                 const state = __sceneQA.state();
                 return !state.destination && (!state.trialRun || state.trialRun.next===n+1);
@@ -213,6 +271,8 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
             assert 0 < a < b < c - 1000
         else:
             assert record['complete']
+            if room_turns:
+                assert record['bestTurns'] == room_turns
         capture('trial-finish')
         show_map()
         expect(panel).to_have_attribute('data-step', str(total))
@@ -220,7 +280,18 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         assert panel.evaluate('p => p.scrollWidth <= p.clientWidth + 1')
         expect(panel.locator('.trial-lights [data-lit=true]')).to_have_count(total)
         capture('trial-record')
-        if kind == 'arches':
+        if room_turns:
+            press(panel.locator('[data-trial-room]'))
+            expect(plan).to_be_hidden()
+            page.wait_for_function('''() => __sceneQA.state().trialRun?.roomOnly && !__sceneQA.state().destination''')
+            assert page.evaluate('__sceneQA.state().trialRun.next') == 1
+            interact()
+            expect(page.locator('.mb-interior')).to_be_visible()
+            page.keyboard.press('Escape')
+            show_map()
+            press(panel.locator('[data-trial-stop]'))
+            assert page.evaluate('id => __sceneQA.characterMissions.districtTrials[id]',district)==record
+        elif kind == 'arches':
             press(panel.locator('[data-arch="sun"]'))
             page.wait_for_function('''() => Math.hypot(__sceneQA.state().player.x - 205,
                 __sceneQA.state().player.y - 550) < 1''')

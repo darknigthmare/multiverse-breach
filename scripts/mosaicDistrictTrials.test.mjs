@@ -1,3 +1,6 @@
+import { findInteriorRoute } from './fixtures/mosaicInteriorRoute.mjs';
+import { clearInterior, enterInterior, interiorFor, moveInside, threatened } from '../src/game/mosaicInterior.js';
+import { interiorPlans } from '../src/game/mosaicInteriorPlans.js';
 import { cartWarning, readGrid, traceLight } from '../src/game/mosaicStationPuzzles.js';
 import { advanceWorkshop, armGoals, atCup, beatSlot, createWorkshop, operateWorkshop, workshopSolved } from '../src/game/mosaicWorkshop.js';
 import test from 'node:test';
@@ -7,7 +10,7 @@ import { getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosai
 import { getMosaicSceneObstacles, advanceMosaicPlayer, planMosaicPath, isMosaicPositionBlocked } from '../src/game/mosaicCityRuntime.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { scenicStops } from '../src/game/mosaicLocalMap.js';
-import { calibratedStations, districtTrial, districtTrialStride, interactDistrictTrial, openArch, startDistrictTrial,
+import { calibratedStations, districtTrial, districtTrialStride, interactDistrictTrial, openArch, revisitInterior, startDistrictTrial,
   stepDistrictTrial, trialPoint, trialRecord, trialReading } from '../src/game/mosaicDistrictTrials.js';
 
 const make = (name, open = false) => {
@@ -134,7 +137,8 @@ function play(world, progress = seed, dt = 25) {
       const from = {...state.player};
       advanceMosaicPlayer(state,d,dt,districtTrialStride(run,from));
       const change = current.interact
-        ? !state.destination && interactDistrictTrial(run,progress,d.id,state.player,obstacles, trial.workshop && solve(trial.workshop,n))
+        ? !state.destination && interactDistrictTrial(run,progress,d.id,state.player,obstacles, trial.interior && n===1
+          ? {world:d.universe,moves:findInteriorRoute(trial.interior)} : trial.workshop && solve(trial.workshop,n))
         : stepDistrictTrial(run,progress,{districtId:d.id,elapsedMs:dt,from,to:state.player,obstacles});
       if (change) {
         run = change.run;
@@ -225,11 +229,11 @@ test('Motorball times the complete lap including pit service and keeps all secto
   assert.deepEqual(trialRecord({districtTrials:{[d.id]:{id:'motorball',splits:[1,3,2]}}},d.id,trial),{next:0});
 });
 
-test('all 175 local itineraries use distinct scenery and resume between every action in both languages', async t => {
+test('all 247 local itineraries use distinct scenery and resume between every action in both languages', async t => {
   const { localErrands } = await import('../src/game/mosaicLocalErrands.js');
   const { getCityAtlasIndex, filterCityAtlas } = await import('../src/game/mosaicCityAtlas.js');
   const names = Object.keys(localErrands);
-  assert.equal(names.length,175);
+  assert.equal(names.length,247);
   let progress = seed;
   for (const name of names) {
     const entry = make(name);
@@ -237,15 +241,16 @@ test('all 175 local itineraries use distinct scenery and resume between every ac
     assert.equal(new Set(entry.trial.points.map(p=>p.id)).size,3);
     for (const p of entry.trial.points) assert.ok(p.fr && p.en && p.fr!==p.en, name);
     progress = play(entry,progress);
+    if(entry.trial.interior)assert.ok(progress.districtTrials[entry.d.id].bestTurns>0,name);
     play(make(name,true));
   }
   const index = getCityAtlasIndex(districts,progress);
   const open = filterCityAtlas(index,{filter:'unfinishedTrials'});
   assert.equal(open.length,3);
-  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,178);
+  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,250);
   assert.equal(filterCityAtlas(index,{filter:'challenges',query:'absence en 3-3'})[0].district.universe,'Another');
   assert.equal(filterCityAtlas(getCityAtlasIndex([open[0].district],progress),{filter:'challenges'}).length,1);
-  t.diagnostic('525 actions, closed and open gates, 178 challenges in atlas');
+  t.diagnostic('741 actions, closed and open gates, 250 challenges in atlas');
 });
 
 test('every mirror is needed for the receiver, every lane must have exactly the requested power',()=>{
@@ -307,5 +312,95 @@ test('workshop selection is local to the unlocked districts and finds the next s
     assert.equal(find(action)[0].challenge.count,1);
     assert.equal(find('R.E.P.O.')[0].challenge.next,null);
     assert.equal(find('BIT.TRIP').length,0);
+  }
+});
+
+test('interiors have distinct layouts, valid rooms and a winning route through every event',t=>{
+  const plans=new Set(), encounters={}, actions=[];
+  for(const name of Object.keys(interiorPlans)){
+    const room=interiorFor(name);
+    assert.ok(room.fr && room.en && room.fr!==room.en);
+    assert.equal(room.tiles.length,9);
+    assert.ok(room.tiles.every(row=>/^#[.#]{11}#$/.test(row)));
+    for(const i of [0,8])assert.equal(room.tiles[i],'#############');
+    plans.add(room.tiles.join(''));
+    assert.equal(room.targets.length,{signal:4,defense:3,outage:3,surge:3,freight:1}[room.mode]??room.targets.length);
+    assert.equal(room.guards.length,room.mode==='stealth'?2:0);
+    assert.equal(room.gates.length,room.mode==='signal'?2:0);
+    assert.equal(room.crate>=0,room.mode==='freight');
+    assert.equal(room.pursuer>=0,room.mode==='outage');
+    const moves=findInteriorRoute(room);
+    assert.ok(moves && clearInterior(room,{world:name,moves}),name);
+    assert.equal(clearInterior(room,{world:name,moves:moves.slice(0,-1)}),false);
+    assert.equal(clearInterior(room,{world:name,moves:moves+'W'}),false);
+    actions.push(moves.length);
+    encounters[room.mode]=(encounters[room.mode]||0)+1;
+  }
+  assert.equal(plans.size,241);
+  assert.equal(Object.keys(encounters).length,6);
+  assert.equal(interiorFor('constructor'),null);
+  t.diagnostic(JSON.stringify({encounters,turns:actions.reduce((a,b)=>a+b),min:Math.min(...actions),max:Math.max(...actions)}));
+});
+
+test('return to the correct doorway, preserve old saves and keep only the best confirmed route',async()=>{
+  const { getCityAtlasIndex, filterCityAtlas }=await import('../src/game/mosaicCityAtlas.js');
+  const {d,trial,obstacles}=make('Halo');
+  const room=trial.interior, moves=findInteriorRoute(room), solution={world:'Halo',moves};
+  const old={districtTrials:{[d.id]:{id:'errand',complete:true,next:3}}};
+  assert.equal(startDistrictTrial(trial,d.id,old).next,0);
+  assert.equal(revisitInterior(trial,d.id,{}),null);
+  const run=revisitInterior(trial,d.id,old);
+  assert.equal(run.next,1);
+  const confirm=(record,proof=solution,actor=trialPoint(run))=>interactDistrictTrial(run,record,d.id,actor,obstacles,proof);
+  assert.equal(confirm(old,null),null);
+  assert.equal(confirm({}),null);
+  assert.equal(confirm(old).event,'room');
+  assert.equal(confirm(old).run,null);
+  assert.equal(confirm(old,{done:true}),null);
+  assert.equal(confirm(old,{...solution,world:'Naruto'}),null);
+  assert.equal(confirm(old,{...solution,moves:'x'+moves}),null);
+  assert.equal(confirm(old,solution,trial.points[2]),null);
+  const saved=confirm(old,{...solution,moves:'W'+moves}).progress;
+  assert.equal(saved.districtTrials[d.id].complete,true);
+  assert.equal(saved.districtTrials[d.id].bestTurns,moves.length+1);
+  const improved=confirm(saved).progress;
+  assert.equal(improved.districtTrials[d.id].bestTurns,moves.length);
+  assert.equal(confirm(improved).progress,undefined);
+  for(const lang of ['fr','en']){
+    const index=getCityAtlasIndex(districts,improved,lang);
+    const filter=(filter,query)=>filterCityAtlas(index,{filter,query});
+    assert.equal(filter('interiors').length,241);
+    assert.equal(filter('unvisitedRooms').length,240);
+    assert.equal(filter('interiors',lang==='fr'?'quai ouest defense':'west pier defence')[0].district.id,d.id);
+    assert.equal(filter('interiors','Naruto').some(e=>e.district.universe==='Naruto'),true);
+    assert.equal(filterCityAtlas(getCityAtlasIndex([d],old,lang),{filter:'unvisitedRooms'}).length,1);
+  }
+});
+
+test('walls cost no turns, deadlines and moving threats can cause a loss, gates require their plates',()=>{
+  const halo=interiorFor('Halo');
+  let s=enterInterior(halo);
+  assert.equal(moveInside(halo,s,'D'),s);
+  for(let n=0;n<halo.limits[0];n++)s=moveInside(halo,s,'W');
+  assert.ok(s.failed);
+  assert.equal(moveInside(halo,s,'L'),s);
+  for(const mode of ['surge','stealth','signal','outage','freight']){
+    const r=Object.keys(interiorPlans).map(interiorFor).find(q=>q.mode===mode);
+    const first=enterInterior(r);
+    const next=moveInside(r,first,'W');
+    if(mode==='surge' || mode==='stealth'){
+      const phase=Array.from({length:8},(_,i)=>i+1).find(n=>threatened(r,n).size);
+      const at=[...threatened(r,phase)][0];
+      assert.ok(moveInside(r,{...first,at,turn:phase-1},'W').failed);
+    }
+    if(mode==='outage'){
+      assert.equal(first.pursuer,next.pursuer);
+      assert.notEqual(first.pursuer,moveInside(r,{...first,turn:2},'W').pursuer);
+    }
+    if(mode==='signal'){
+      assert.equal(moveInside(r,{...first,at:r.targets[1]},'W').mask,0);
+      assert.equal(moveInside(r,{...first,at:r.targets[0]},'W').mask,1);
+    }
+    if(mode==='freight')assert.ok(findInteriorRoute(r).split('').reduce((s,c)=>moveInside(r,s,c),first).crate===r.targets[0]);
   }
 });

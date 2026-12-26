@@ -114,6 +114,42 @@ import * as dlcSkyline from '../../DLC/Skyline/data/mosaicCharacterMissions.js';
 import * as dlcSpyKids from '../../DLC/SpyKids/data/mosaicCharacterMissions.js';
 import * as dlcTheDaVinciCode from '../../DLC/TheDaVinciCode/data/mosaicCharacterMissions.js';
 import * as dlcZorro from '../../DLC/Zorro/data/mosaicCharacterMissions.js';
+import * as dlcElvira from '../../DLC/Elvira/data/mosaicCharacterMissions.js';
+import * as dlcEvolution from '../../DLC/Evolution/data/mosaicCharacterMissions.js';
+import * as dlcEvolutionTheAnimatedSeries from '../../DLC/EvolutionTheAnimatedSeries/data/mosaicCharacterMissions.js';
+import * as dlcHouseOf1000Corpses from '../../DLC/HouseOf1000Corpses/data/mosaicCharacterMissions.js';
+import * as dlcHowToMakeAMonster from '../../DLC/HowToMakeAMonster/data/mosaicCharacterMissions.js';
+import * as dlcKazaam from '../../DLC/Kazaam/data/mosaicCharacterMissions.js';
+import * as dlcKillerTomatoesFromOuterSpace from '../../DLC/KillerTomatoesFromOuterSpace/data/mosaicCharacterMissions.js';
+import * as dlcKungPow from '../../DLC/KungPow/data/mosaicCharacterMissions.js';
+import * as dlcLesChevaliersDuFiel from '../../DLC/LesChevaliersDuFiel/data/mosaicCharacterMissions.js';
+import * as dlcMinions from '../../DLC/Minions/data/mosaicCharacterMissions.js';
+import * as dlcNicolasEtPimprenelle from '../../DLC/NicolasEtPimprenelle/data/mosaicCharacterMissions.js';
+import * as dlcNoellePerna from '../../DLC/NoellePerna/data/mosaicCharacterMissions.js';
+import * as dlcNyanCat from '../../DLC/NyanCat/data/mosaicCharacterMissions.js';
+import * as dlcOnechanbara from '../../DLC/Onechanbara/data/mosaicCharacterMissions.js';
+import * as dlcPeeWee from '../../DLC/PeeWee/data/mosaicCharacterMissions.js';
+import * as dlcReAnimator from '../../DLC/ReAnimator/data/mosaicCharacterMissions.js';
+import * as dlcRepoTheGeneticOpera from '../../DLC/RepoTheGeneticOpera/data/mosaicCharacterMissions.js';
+import * as dlcRockyHorrorPictureShow from '../../DLC/RockyHorrorPictureShow/data/mosaicCharacterMissions.js';
+import * as dlcSamanthaOups from '../../DLC/SamanthaOups/data/mosaicCharacterMissions.js';
+import * as dlcSeaman from '../../DLC/Seaman/data/mosaicCharacterMissions.js';
+import * as dlcSinister from '../../DLC/Sinister/data/mosaicCharacterMissions.js';
+import * as dlcSirenHead from '../../DLC/SirenHead/data/mosaicCharacterMissions.js';
+import * as dlcSpawn from '../../DLC/Spawn/data/mosaicCharacterMissions.js';
+import * as dlcSuperheroMovie from '../../DLC/SuperheroMovie/data/mosaicCharacterMissions.js';
+import * as dlcTanyaTheEvil from '../../DLC/TanyaTheEvil/data/mosaicCharacterMissions.js';
+import * as dlcTerrifier from '../../DLC/Terrifier/data/mosaicCharacterMissions.js';
+import * as dlcTheCollector from '../../DLC/TheCollector/data/mosaicCharacterMissions.js';
+import * as dlcTheCreator from '../../DLC/TheCreator/data/mosaicCharacterMissions.js';
+import * as dlcTheExpendables from '../../DLC/TheExpendables/data/mosaicCharacterMissions.js';
+import * as dlcThePurge from '../../DLC/ThePurge/data/mosaicCharacterMissions.js';
+import * as dlcTheSilenceOfTheLambs from '../../DLC/TheSilenceOfTheLambs/data/mosaicCharacterMissions.js';
+import * as dlcToxicAvenger from '../../DLC/ToxicAvenger/data/mosaicCharacterMissions.js';
+import * as dlcUniversalSoldier from '../../DLC/UniversalSoldier/data/mosaicCharacterMissions.js';
+import * as dlcVirus from '../../DLC/Virus/data/mosaicCharacterMissions.js';
+import * as dlcWrongTurn from '../../DLC/WrongTurn/data/mosaicCharacterMissions.js';
+import * as dlcZombi from '../../DLC/Zombi/data/mosaicCharacterMissions.js';
 import * as dlcPingu from '../../DLC/Pingu/data/mosaicCharacterMissions.js';
 
 const text = (fr, en) => ({ fr, en });
@@ -442,6 +478,42 @@ const guestInquiries = [
   dlcSpyKids.createCityInquiry(inquiryTools),
   dlcTheDaVinciCode.createCityInquiry(inquiryTools),
   dlcZorro.createCityInquiry(inquiryTools),
+  dlcElvira.createCityInquiry(inquiryTools),
+  dlcEvolution.createCityInquiry(inquiryTools),
+  dlcEvolutionTheAnimatedSeries.createCityInquiry(inquiryTools),
+  dlcHouseOf1000Corpses.createCityInquiry(inquiryTools),
+  dlcHowToMakeAMonster.createCityInquiry(inquiryTools),
+  dlcKazaam.createCityInquiry(inquiryTools),
+  dlcKillerTomatoesFromOuterSpace.createCityInquiry(inquiryTools),
+  dlcKungPow.createCityInquiry(inquiryTools),
+  dlcLesChevaliersDuFiel.createCityInquiry(inquiryTools),
+  dlcMinions.createCityInquiry(inquiryTools),
+  dlcNicolasEtPimprenelle.createCityInquiry(inquiryTools),
+  dlcNoellePerna.createCityInquiry(inquiryTools),
+  dlcNyanCat.createCityInquiry(inquiryTools),
+  dlcOnechanbara.createCityInquiry(inquiryTools),
+  dlcPeeWee.createCityInquiry(inquiryTools),
+  dlcReAnimator.createCityInquiry(inquiryTools),
+  dlcRepoTheGeneticOpera.createCityInquiry(inquiryTools),
+  dlcRockyHorrorPictureShow.createCityInquiry(inquiryTools),
+  dlcSamanthaOups.createCityInquiry(inquiryTools),
+  dlcSeaman.createCityInquiry(inquiryTools),
+  dlcSinister.createCityInquiry(inquiryTools),
+  dlcSirenHead.createCityInquiry(inquiryTools),
+  dlcSpawn.createCityInquiry(inquiryTools),
+  dlcSuperheroMovie.createCityInquiry(inquiryTools),
+  dlcTanyaTheEvil.createCityInquiry(inquiryTools),
+  dlcTerrifier.createCityInquiry(inquiryTools),
+  dlcTheCollector.createCityInquiry(inquiryTools),
+  dlcTheCreator.createCityInquiry(inquiryTools),
+  dlcTheExpendables.createCityInquiry(inquiryTools),
+  dlcThePurge.createCityInquiry(inquiryTools),
+  dlcTheSilenceOfTheLambs.createCityInquiry(inquiryTools),
+  dlcToxicAvenger.createCityInquiry(inquiryTools),
+  dlcUniversalSoldier.createCityInquiry(inquiryTools),
+  dlcVirus.createCityInquiry(inquiryTools),
+  dlcWrongTurn.createCityInquiry(inquiryTools),
+  dlcZombi.createCityInquiry(inquiryTools),
   dlcPingu.createCityInquiry(inquiryTools)
 ];
 export const MOSAIC_CHARACTER_MISSIONS = Object.freeze([...originalMissions.map(applyStory), ...MOSAIC_CITY_DELIVERIES.map(freezeMission), ...MOSAIC_CITY_ROUTES.map(freezeMission),

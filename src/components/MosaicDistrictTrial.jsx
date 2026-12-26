@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { trialRecord, trialText, trialTime, trialInReach } from '../game/mosaicDistrictTrials.js';
+import { interiorModes } from '../game/mosaicInterior.js';
+import { interiorBest, trialRecord, trialText, trialTime, trialInReach } from '../game/mosaicDistrictTrials.js';
 import './MosaicDistrictTrial.css';
 
 export function TrialMapPins({run}) {
@@ -23,6 +24,7 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
   const [unavailable, setUnavailable] = useState(false);
   const fr = lang === 'fr';
   const record = trialRecord(progress,district.id,trial);
+  const best=trial.interior && interiorBest(progress,district.id);
   const title = trialText(trial.title,lang);
   const next = run?.next ?? record.next;
   const count = run || !record.complete ? next : trial.points.length;
@@ -35,6 +37,10 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
     </header>
     <div className="trial-lights" aria-hidden="true">{trial.points.map((p,i) => <i key={i}
       style={{'--trial-color':p.color}} data-lit={i<count} data-next={i===next && !!run} />)}</div>
+    {trial.interior && <strong data-room-mode={trial.interior.mode}>
+      {interiorModes[trial.interior.mode][fr?0:1]}
+      {best && (' · '+(fr?'Record ':'Best ')+best+(fr?' tours':' turns'))}
+    </strong>}
     <p>{trialText(trial.hint,lang)}</p>
     {record.bestMs && <div className="trial-times" data-record-ms={record.bestMs}>
       <strong>{fr ? 'Meilleur tour' : 'Best lap'} · {trialTime(record.bestMs)}</strong>
@@ -57,6 +63,10 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
           {record.complete ? (fr ? 'Rejouer' : 'Replay') : next ? (fr ? 'Reprendre' : 'Resume') : (fr ? 'Commencer' : 'Start')}
           {' · '}{trialText(target,lang)}
         </button>}
+        {!run && trial.interior && record.complete &&
+          <button type="button" data-trial-room onClick={()=>onSelect('room')}>
+            {fr?'Retourner à la salle':'Revisit room'} · {trialText(trial.interior,lang)}
+          </button>}
       </div>}
     <details className="trial-route">
       <summary>{fr ? 'Étapes du parcours' : 'Route checklist'}</summary>

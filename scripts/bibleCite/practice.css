@@ -1,0 +1,32 @@
+html { color-scheme:dark; background:#0a1321; font:16px/1.5 system-ui,sans-serif; color:#f3f5fc; }
+body { margin:0; }
+#training { width:min(1220px,93%); margin:0 auto 5rem; }
+#training :is(input,select,button):not(dialog *) {
+  border-radius:8px; border:1px solid #475e76; padding:9px 14px; min-height:44px;
+  background:#14253b; font:inherit; color:inherit; box-sizing:border-box; cursor:pointer;
+}
+#training :is(input,select,button):focus-visible { outline:3px solid #ffe2aa; outline-offset:3px; }
+#training input[type=search] { flex:1 1 270px; min-width:0; }
+#training button:disabled { opacity:.5; cursor:default; }
+#training .practice-rooms button[data-world] {
+  display:flex; flex-direction:column; padding:0; text-align:left; overflow:hidden;
+}
+#training .practice-rooms button[data-world]:hover { border-color:#70ecd2; }
+.practice-top, .practice-tools, .practice-pages, .practice-intro {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+}
+.practice-top { padding:18px 0; border-bottom:1px solid #344962; }
+.practice-top b, .practice-rooms b { font:700 .88rem/1.5 monospace; color:#70ecd2; text-transform:uppercase; }
+.practice-intro { padding:1.55rem 0 1.25rem; }
+.practice-intro h1 { font-size:clamp(2rem,4vw,3rem); margin:0 0 .45rem; line-height:1.15; }
+.practice-intro p { margin:0; max-width:76ch; color:#c4d2e0; }
+.practice-count b { display:block; font-size:1.75rem; color:#ffcb6b; }
+.practice-tools { margin-bottom:22px; }
+.practice-pages span { min-width:4rem; text-align:center; }
+.practice-rooms { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.2rem; }
+.practice-rooms canvas { width:100%; height:auto; display:block; }
+.practice-rooms span { display:grid; padding:1rem; gap:4px; }
+.practice-rooms strong { font-size:1.16rem; }
+.practice-rooms small { color:#ffcf88; font-size:.92em; }
+@media(max-width:900px){.practice-rooms { grid-template-columns:repeat(2,minmax(0,1fr)); }}
+@media(max-width:580px){.practice-rooms { grid-template-columns:1fr; }.practice-count b { display:inline; margin-right:12px; font-size:1.14rem; }.practice-top b{max-width:60%}.practice-intro p{font-size:.92rem}}

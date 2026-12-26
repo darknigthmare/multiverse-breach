@@ -42,9 +42,17 @@ def play(browser, args, lang, width, height):
 
     def choose():
         click('.mosaic-atlas-index summary')
-        expect(page.locator('[data-trial-count]')).to_contain_text('0/178')
+        expect(page.locator('[data-trial-count]')).to_contain_text('0/250')
         filters = page.locator('.mosaic-atlas-filters select')
         search = page.locator('.mosaic-atlas-filters input')
+        filters.select_option('interiors')
+        expect(page.locator('[data-room-total]')).to_contain_text('0/241')
+        search.fill('defense quai ouest' if lang == 'fr' else 'defence west pier')
+        expect(page.locator('[data-atlas-district="universe-halo"] [data-room-label]')).to_have_count(1)
+        filters.select_option('unvisitedRooms')
+        search.fill('archives infiltration' if lang == 'fr' else 'mission office infiltration')
+        expect(page.locator('[data-atlas-district="universe-naruto"]')).to_have_count(1)
+        search.fill('')
         filters.select_option('workshops')
         expect(page.locator('[data-workshop-total]')).to_contain_text('0/18')
         expect(page.locator('[data-workshop-label]')).to_have_count(6)

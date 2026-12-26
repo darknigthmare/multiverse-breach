@@ -391,7 +391,7 @@ export const sceneryNamesEn = {
   "Redneck Rampage": { "coop": "Chicken coop", "mill": "Farm windmill", "barn": "Red barn", "silo": "Grain silo", "shed": "Machine shed", "barrels": "Farm drums", "well": "Covered well", "post": "Farm mailbox", "trough": "Water trough", "wagon": "Hay wagon", "hay": "Hay bales", "tractor": "Red tractor", "stack": "Rolled hay" },
   "Reflets d’Acide": { "maw": "Threshold of the abyss", "cave": "Cave of return" },
   "Remember Me": { "mansard": "Terrace apartments", "stall": "Hanging market" },
-  "Resident Evil": { "station": "Police station", "shop-west": "West side shop" },
+  "Resident Evil": { "station": "Police station", "shop-west": "Pharmacy" },
   "Richard au pays des livres magiques": { "sails": "Adventure wing", "night": "Midnight stacks", "wonder": "Enchanted stacks", "steps": "Spiral stairs", "books": "Reference shelves", "globe": "Reading globe", "bottle": "Message in a bottle", "compass": "Pocket compass", "quill": "Golden quill", "scroll": "Chart scroll", "ink": "Violet ink", "chest": "Explorer’s chest", "atlas": "Open atlas" },
   "Rick & Morty": { "portal": "Experimental spiral rift", "pods": "Storage pod" },
   "Ristar": { "ring": "Hanging canopy ring", "ladder": "Riverbank ladder" },

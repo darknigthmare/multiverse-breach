@@ -1,3 +1,4 @@
+import { clearInterior, interiorFor, interiorModes } from './mosaicInterior.js';
 import { workshopFor, workshopSolved } from './mosaicWorkshop.js';
 import { isMosaicSegmentClear, isMosaicPositionBlocked, getMosaicNavigationObstacles } from './mosaicCityRuntime.js';
 import { localErrands } from './mosaicLocalErrands.js';
@@ -41,6 +42,9 @@ export function trialSummary(district, progress, lang) {
   const count=record.complete ? info.size : record.next;
   const summary={label:trialText(info.title,lang),size:info.size,count};
   const kind=workshopFor(district.universe);
+  const room=interiorFor(district.universe);
+  if(room) return {...summary, interior:trialText(room,lang), mode:interiorModes[room.mode][lang==='fr'?0:1],
+    best:interiorBest(progress,district.id)};
   if (!kind) return summary;
   const next=localErrands[district.universe][count+2];
   return {...summary,workshop:trialText(workshopLabels[kind],lang),
@@ -100,10 +104,11 @@ export function districtTrial(district, layout, stops) {
     const stop = stops.find(s => s.prop.id === id);
     return stop && { ...stop.point, id, ...format(name, english), interact:true };
   });
-  const workshop=workshopFor(world);
+  const workshop=workshopFor(world), interior=interiorFor(world);
   return points.every(Boolean) ? {
-    ...info, points, workshop,
-    hint:workshop ? format('Rejoins chaque poste et ouvre son mécanisme avec E ou Interagir. Réussis le réglage puis valide pour enregistrer l’étape.',
+    ...info, points, workshop, interior,
+    hint:interior ? format('À la deuxième étape, entre dans « '+interior.fr+' » avec E ou Interagir. Termine la salle puis reviens à la porte pour enregistrer ta sortie.',
+      'At the second stop, enter '+interior.en+' with E or Interact. Clear the room and return to the door to save your exit.') : workshop ? format('Rejoins chaque poste et ouvre son mécanisme avec E ou Interagir. Réussis le réglage puis valide pour enregistrer l’étape.',
       'Reach each station and open its controls with E or Interact. Solve the task and confirm to save the step.') : format('Rejoins chaque repère, puis utilise E ou Interagir sur place. Les étapes validées sont conservées.',
       'Reach each marker and use E or Interact there. Completed steps are saved.')
   } : null;
@@ -143,6 +148,13 @@ export function startDistrictTrial(trial, districtId, progress) {
     held:0, ms:0, splits:[], started:false};
 }
 
+// Old completed itineraries remain complete. They too can walk straight
+// to the second stop to earn their first room record.
+export function revisitInterior(trial,districtId,progress){
+  if(!trial.interior || !trialRecord(progress,districtId,trial).complete)return null;
+  return {...startDistrictTrial(trial,districtId,progress),next:1,roomOnly:true};
+}
+
 // A short cut across the infield is walkable but loses the speed boost.
 export function districtTrialStride(run, player) {
   if (run.trial.id !== 'motorball' || !run.next) return 2.35;
@@ -157,7 +169,15 @@ export function trialInReach(run, player, obstacles) {
   return distance(p,player) <= trialRadius(p) && isMosaicSegmentClear(player,p,obstacles);
 }
 
-function validate(run, progress) {
+export function interiorBest(progress,id) {
+  const entry=progress?.districtTrials?.[id];
+  const best=entry?.id==='errand' && entry.bestTurns;
+  return Number.isSafeInteger(best) && best>0 ? best : null;
+}
+
+export const inDoorway = run => run?.next===1 && Boolean(run.trial.interior);
+
+function validate(run, progress, turns) {
   const {trial, districtId} = run;
   const motor = trial.id === 'motorball';
   const next = run.next + 1;
@@ -170,14 +190,27 @@ function validate(run, progress) {
     result.ms = Math.round(run.ms);
     result.record = !old.bestMs || old.bestMs > result.ms;
     if (!result.record) return result;
-  } else if (old.complete) return result;
-  const entry = motor ? {id:trial.id, splits} : {id:trial.id, next, complete};
+  }
+  const best=trial.interior && interiorBest(progress,districtId);
+  const improved=turns && (!best || turns<best);
+  if (!motor && old.complete && !improved) return result;
+  // A replay can improve a room time without undoing a finished itinerary.
+  const entry = motor ? {id:trial.id, splits} : {
+    id:trial.id, next:old.complete ? trial.size:next, complete:old.complete || complete,
+    ...((improved || best) ? {bestTurns:improved ? turns : best} : {})
+  };
   result.progress = {...progress, districtTrials:{...progress.districtTrials, [districtId]:entry}};
   return result;
 }
 
 export function interactDistrictTrial(run, progress, districtId, player, obstacles, solution) {
   if (!run || run.districtId !== districtId || !trialPoint(run).interact || !trialInReach(run,player,obstacles)) return null;
+  if (inDoorway(run)) {
+    if(!clearInterior(run.trial.interior,solution))return null;
+    if(run.roomOnly && !trialRecord(progress,districtId,run.trial).complete)return null;
+    const result=validate(run,progress,solution.moves.length);
+    return run.roomOnly ? {...result,run:null,event:'room',turns:solution.moves.length} : result;
+  }
   if (run.trial.workshop && !workshopSolved(solution,run.trial.workshop,run.next)) return null;
   return validate(run,progress);
 }
@@ -207,7 +240,8 @@ export function trialReading(run, player, obstacles, lang) {
   const nearby = trialInReach(run,player,obstacles);
   let title = trialText(point,lang);
   if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
-  if (nearby && point.interact) title = 'E · ' + title;
+  if (nearby && point.interact) title = 'E · ' + (inDoorway(run)
+    ? (lang==='fr'?'Entrer · ':'Enter · ')+trialText(run.trial.interior,lang) : title);
   if (run.started) title += ' · ' + (run.ms / 1000).toFixed(1) + ' s';
   return {...point, title, next:run.next, size:run.trial.points.length};
 }

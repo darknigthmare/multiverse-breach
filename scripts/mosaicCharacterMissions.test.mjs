@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { DLC_PACK_MANIFESTS, getDlcManifest } from '../DLC/index.js';
 import { HEROES_DB, EQUIP_ITEMS_DB } from '../src/game/heroes.js';
 import { MOSAIC_DISTRICT_SIZE, getMosaicCityLayout, getMosaicLayoutObstacles } from '../src/game/mosaicCityLayout.js';
+import { getCustomCityCore } from '../src/game/mosaicCustomCores.js';
+import { sceneryNamesEn } from '../src/game/mosaicSceneryNames.js';
 import { getUniverseHubPlace } from '../src/game/mosaicUniversePlaces.js';
 import { ORIGINAL_CAMPAIGN_UNIVERSES } from '../src/game/originalUniverseWave.js';
 import { getUniverseHubId, getCityAtlas } from '../src/game/mosaicCityAtlas.js';
@@ -307,9 +309,12 @@ function atNewRoute(choiceIndex = 0, missionId = 'city-anchor-shared-beacon-v1',
   let progress = startMosaicCharacterMission(finishedPrerequisite(mission, originRoute), mission).progress;
   while (!getMosaicCharacterMissionObjective(progress, mission).walk) {
     const current = getMosaicCharacterMissionObjective(progress, mission).step;
+    assert.ok(current && !current.walk, mission.id + ' missing or invalid journey');
+    const before = progress;
     progress = current.type === 'decision'
       ? resolveMosaicCharacterMission(progress, mission, current.choices.filter(choice => choice.valid)[choiceIndex].id).progress
       : advanceMosaicCharacterMission(progress, mission, resolved(progress, mission)).progress;
+    assert.notEqual(progress, before, mission.id + ' blocked on ' + current.id);
   }
   return { mission, progress, step: getMosaicCharacterMissionObjective(progress, mission).step };
 }
@@ -667,7 +672,7 @@ test('an original-world delivery survives a district change, blocks a second pic
 
 test('every new pack case needs its own live sender and exhibit and offers two distinct journeys', () => {
   const cases = allCatalog.filter(m => guestWorlds.includes(m.universe) && !['Halo', 'Alien'].includes(m.universe));
-  assert.equal(cases.length, 102);
+  assert.equal(cases.length, 138);
   const orders = new Set(), itineraries = new Set();
   for (const mission of cases) {
     const { universe, heroId } = mission;
@@ -714,7 +719,7 @@ test('every new pack case needs its own live sender and exhibit and offers two d
 test('satellite investigations keep the walked evidence and the sender’s reply across a language change', () => {
   const cases = allCatalog.filter(({ universe }) => guestWorlds.includes(universe)
     && !getDlcManifest(universe).modules.some(module => module.path === 'data/mosaicUniversePlaces.js'));
-  assert.equal(new Set(cases.map(m => m.universe)).size, 64);
+  assert.equal(new Set(cases.map(m => m.universe)).size, 100);
   for (const mission of cases) for (const branch of [0, 1]) {
     const { step, progress: initial } = atNewRoute(branch, mission.id);
     const chosen = initial.records[mission.id].choiceId;
@@ -754,4 +759,42 @@ test('satellite investigations keep the walked evidence and the sender’s reply
     assert.equal(reply.feedback, mission.steps.at(-2).byChoice[chosen].dialogue[after]);
     assert.equal(getMosaicCharacterMissionObjective(reply.progress, mission, before).targetId, mission.anchorId);
   }
+});
+
+test('field investigations keep their six distinct bilingual route clues near the named scenery', () => {
+  const worlds = [
+    'Elvira', 'Evolution', 'Evolution: The Animated Series', 'House of 1000 Corpses',
+    'How to Make a Monster', 'Kazaam', 'Killer Tomatoes from Outer Space', 'Kung Pow',
+    'Les Chevaliers du Fiel', 'Minions', 'Nicolas et Pimprenelle', 'Noelle Perna',
+    'Nyan Cat', 'Onechanbara', 'Pee-wee', 'Re-Animator',
+    'Repo! The Genetic Opera', 'Rocky Horror Picture Show', 'Samantha Oups!', 'Seaman',
+    'Sinister', 'Siren Head', 'Spawn', 'Superhero Movie',
+    'Tanya the Evil', 'Terrifier', 'The Collector', 'The Creator',
+    'The Expendables', 'The Purge', 'The Silence of the Lambs', 'Toxic Avenger',
+    'Universal Soldier', 'Virus', 'Wrong Turn', 'Zombi'
+  ];
+  const operations = {};
+  for (const universe of worlds) {
+    const { district } = contextFor(universe);
+    const mission = allCatalog.find(item => item.universe === universe);
+    const field = mission.steps.find(s => s.id === 'field');
+    const { kind } = field.operation;
+    operations[kind] = (operations[kind] || 0) + 1;
+    const { landmarks } = getMosaicCityLayout(district);
+    const { sprites } = getCustomCityCore(district);
+    const places = new Set();
+    const routes = mission.steps.find(s => s.id === 'crossing').byChoice;
+    for (const path of Object.values(routes)) {
+      for (const point of path.walk.points) {
+        const matches = landmarks.filter(({ id }) =>
+          sceneryNamesEn[universe][id] === point.label.en && sprites[id]?.split(/[.·]/)[0].trim() === point.label.fr);
+        assert.equal(matches.length, 1, universe + ' · ' + point.label.fr);
+        const [spot] = matches;
+        assert.ok(Math.hypot(spot.x - point.x, spot.y - point.y) <= 250, universe + ' · ' + spot.id);
+        places.add(spot.id);
+      }
+    }
+    assert.equal(places.size, 6, universe);
+  }
+  assert.deepEqual(operations, { recover: 13, repair: 7, beacon: 6, scan: 5, secure: 5 });
 });

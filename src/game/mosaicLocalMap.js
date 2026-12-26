@@ -107,10 +107,10 @@ const localNames = {
   'Solar Opposites': { cones: ['Pointes de verre bleu', 'Blue glass spires'] },
   Naruto: {
     office: ['Bureau', 'Office'], ramen: ['Ichiraku', 'Ichiraku'], academy: ['Académie', 'Academy'],
-    bath: ['Bains', 'Baths'], shop: ['Boutique', 'Shop'], house: ['Maison', 'House'], wall: ['Enceinte', 'Wall']
+    training: ['Terrain des genins','Genin training ground'], bath: ['Bains', 'Baths'], shop: ['Boutique', 'Shop'], house: ['Maison', 'House'], wall: ['Enceinte', 'Wall']
   },
   Halo: { 'pier-west': ['Quai ouest', 'West pier'] },
-  'Resident Evil': { station: ['Commissariat', 'Police station'], shop: ['Boutique', 'Shop'], car: ['Voiture', 'Car'] },
+  'Resident Evil': { 'shop-west':['Pharmacie','Pharmacy'], station: ['Commissariat', 'Police station'], shop: ['Boutique', 'Shop'], car: ['Voiture', 'Car'] },
   'Final Fantasy VII': { station: ['Gare suspendue', 'Elevated station'] },
   Cyberpunk: { ramen: ['Échoppe de nouilles', 'Noodle stall'] },
   'Metal Gear Rising': { station: ['Poste de contrôle', 'Checkpoint'] },

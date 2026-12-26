@@ -1,6 +1,6 @@
 # La Cité-Mosaïque · Guide de visite
 
-[Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Retour à la bible](index.html)
+[Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
 ## Entrer dans un univers
 
@@ -26,7 +26,50 @@ Ouvre le plan avec **M** ou touche la mini-carte. Sous le plan, déplie **Étape
 
 ### Parcours de proximité
 
-Les 175 parcours locaux ont trois étapes chacun. Sur place, **E** ou **Interagir** déclenche l’action en surbrillance. Une prévisualisation du trajet ne la valide pas. Les étapes réussies et le résultat sont conservés dans la sauvegarde. Dans 169 de ces parcours, les actions font avancer un objectif guidé et laissent les installations en place.
+Les 250 épreuves de la Cité comprennent trois épreuves spéciales, six ateliers et 241 parcours avec intérieur. Les 247 parcours et ateliers à trois étapes utilisent 741 points d’intervention. Avec les 27 objectifs des trois épreuves spéciales, la Cité compte 768 étapes. Les 24 mondes originaux proposent chacun un intérieur et au moins un contrat.
+
+### Franchir une porte
+
+Dans la boussole, choisis **Parcourir les quartiers**, puis **Intérieurs jouables** ou **Salles à terminer**. Tape le nom d’une salle, d’un univers ou d’une mécanique. Les filtres respectent les quartiers débloqués sur ta partie. Sur place, ouvre le plan avec **M**, choisis **Commencer** et rejoins le premier repère. Utilise **E** ou **Interagir** pour valider cette première étape.
+
+Le deuxième repère porte un double chevron. Utilise **E** ou **Interagir** pour passer à la salle. Tu diriges un éclaireur de la Cité, reconnaissable à son foulard orange. Chaque déplacement ou attente coûte un tour. Heurter un mur ne fait pas avancer le temps. Tu peux examiner la carte sans déclencher le prochain événement.
+
+| Action | Clavier | Écran tactile |
+|---|---|---|
+| Avancer d’une case | Flèches, ZQSD ou WASD | Touche une case voisine ou une flèche |
+| Laisser passer un tour | E | Attendre |
+| Revenir d’un tour, y compris après un échec | Retour arrière | Annuler |
+| Reprendre la salle depuis l’entrée | R | Recommencer |
+| Suspendre et reprendre | P | Pause puis Reprendre |
+| Quitter la tentative en cours | Échap | Quitter |
+| Enregistrer une sortie réussie | E à la porte après les objectifs | Valider et sortir |
+
+Une fois l’objectif atteint, retourne au double chevron de départ et valide la sortie. La Cité enregistre ton plus petit nombre de tours et te propose la dernière étape dans la rue. Une sortie avant validation abandonne la tentative en cours. Les étapes déjà acquises restent enregistrées. Le retour après une perte de focus exige une reprise volontaire.
+
+Après le parcours, sélectionne **Retourner à la salle** sur le plan. Ton personnage rejoint directement le deuxième repère à pied. Cette option fonctionne aussi pour les 169 anciens parcours guidés terminés avant la création des salles. Ces parcours restent terminés et le premier record exige une sortie réussie dans l’intérieur.
+
+### Les six mécaniques
+
+| Mécanique | Salles | Règle et exemple de visite |
+|---|---:|---|
+| Infiltration | 50 | À [Konoha](cite.html#universe-naruto), les scanners pivotent entre les rayonnages du bureau. Les hachures rouges annoncent le prochain balayage. Récupère les rouleaux en utilisant les écrans de bois comme abris. |
+| Défense | 23 | Dans la batterie du [quai ouest](cite.html#universe-halo), chaque bouclier indique le nombre de tours restant avant l’impact. Active le plus urgent en premier. Tu peux l’atteindre au dernier tour indiqué. |
+| Panne de courant | 45 | Dans les scellés du [commissariat](cite.html#universe-resident-evil), cherche trois fusibles. Chacun étend la lumière. Une silhouette avance tous les trois tours et peut te suivre jusqu’à la sortie. |
+| Manutention | 45 | Au [treuil du géant](cite.html#universe-buckethead), pousse la caisse sur la cible dorée. Garde un accès derrière elle pour les changements de direction. |
+| Montée des eaux | 22 | Dans la [réserve de la pharmacie](cite.html#universe-bioshock), coupe les trois vannes entre deux vagues. Les bandes bleues désignent les cases qui seront submergées au prochain tour. |
+| Séquence | 56 | Au [répartiteur de la ligne fantôme](cite.html#universe-the-matrix), active les dalles numérotées en ordre croissant. Les deux premières ouvrent les grilles correspondantes. |
+
+[Ouvrir les 241 salles d’entraînement](interieurs.html) pour essayer les commandes hors ligne. Cette page utilise les mêmes plans, contrôles et règles que la Cité. Les records d’entraînement disparaissent quand tu recharges la page. Ils ne modifient pas la sauvegarde du jeu.
+
+### Direction artistique des intérieurs
+
+Chaque intérieur occupe une grille de 13 × 9 cases de 64 pixels. Conserve une projection orthogonale et un cadre de 832 × 576 pixels. Dessine le sol et les obstacles en pixels de 2 × 2, puis le bandeau du mur nord, les parois latérales et le cartouche du mur sud. Utilise le centre de chaque case libre pour ancrer les objets. Sépare les acteurs, les cibles, les fermetures, les ombres et la prévision du prochain danger du fond statique.
+
+Les plans combinent des salles écrites à la main et des variations de tracé préparées à partir de règles d’architecture. Ils restent fixes entre les visites. Dix familles partagent leurs matériaux et 37 pictogrammes identifient les fonctions des pièces. Les 241 tracés sont distincts. Ces salles d’épreuve se visitent depuis un repère de rue. Les autres bâtiments ne disposent pas tous d’un intérieur.
+
+- **Archives de Konoha.** Parquet chaud en lames horizontales, treillis ajourés, tuiles vertes, casiers à rouleaux et deux écrans de bois décalés. Garde une ouverture au milieu des deux rangées nord et sud. Réserve les hachures corail au balayage.
+- **Batterie orbitale.** Plaques d’acier, sas de fret, passages latéraux à grille et hublot panoramique sur la courbe bleue d’une planète. Trois écus ambrés affichent les échéances. Le milieu de la salle donne sur les deux ailes.
+- **Scellés du commissariat.** Horloge centrale, vitraux bleu froid, dallage à cabochons, boiseries et meubles à dossiers. Accents de secours rouges sur les côtés. Préserve les contours de la pièce et le trajet de retour quand les lumières s’éteignent.
 
 ### Six ateliers à manipuler
 
@@ -46,6 +89,53 @@ Les 175 parcours locaux ont trois étapes chacun. Sur place, **E** ou **Interagi
 Les 24 contrats de la série précédente comportent deux itinéraires chacun, soit 48 trajets avec trois repères et un retour. Les objectifs comprennent 15 récupérations avec livraison, 3 réparations, 3 analyses, 2 poses de balise et 1 sécurisation. Dans les quartiers concernés, l’accès dépend du résident recruté et de la disponibilité de son extension. Les contrats et les épreuves locales ont des sauvegardes distinctes au sein de la progression de la Cité.
 
 Ouvre **Terminal · Journal**, puis **Carnet** pour retrouver la demande. Après la décision, suis les trois repères dans l’ordre. Le message de trajet s’actualise à chaque passage. À ton retour, le carnet te demande de reconnaître un repère de la branche choisie. Une erreur permet de réessayer.
+
+#### Trente-six nouvelles demandes de terrain
+
+Ces contrats ajoutent 72 trajets à trois repères, soit 216 points de passage. Les habitants proposent 13 récupérations avec livraison, 7 réparations, 6 poses de balise, 5 analyses et 5 sécurisations. Les points de mission sont placés sur les voies praticables du quartier, à proximité des décors indiqués. Approche-toi de la balise pour intervenir.
+
+Selon la demande, commence par examiner la vitrine ou par rejoindre le premier objet sur le terrain. Dans douze dossiers, l’indice exposé te permet de choisir ton itinéraire avant même ta première intervention. Les deux itinéraires d’une enquête empruntent six repères distincts. La question de mémoire et la réponse du témoin dépendent du chemin parcouru.
+
+À Falwell, récupère la bobine et décide où projeter la fin retrouvée. Au Bar des Oiseaux, stabilise le guéridon avant de chercher les deux places demandées. Sur le pont du Volkov, choisis si le feu de secours servira au canot ou à la passerelle. Les réponses décrivent les conséquences de tes choix. Les contrats conservent leurs objets de mission et leur progression, sans remplacer les bâtiments du quartier.
+
+| Quartier | Habitant | Enquête | Intervention | Choix de parcours |
+|---|---|---|---|---|
+| [Elvira](cite.html#universe-elvira) | Elvira | La seconde fin | Livraison · Bobine sans étiquette | Projeter sur le grand écran ou projeter vers le miroir |
+| [Evolution](cite.html#universe-evolution) | Ira Kane | La seconde ombre | Balisage · Témoin de profondeur | Suivre la faille du météore ou chercher le reflet dans la géode |
+| [Evolution: The Animated Series](cite.html#universe-evolution-the-animated-series) | Ira Kane Animated | Le quart fantôme | Réparation · Antenne du guet | Vérifier le registre ou comparer les reflets de la cuve |
+| [House of 1000 Corpses](cite.html#universe-house-of-1000-corpses) | Baby Firefly | Un tour de trop | Sécurisation · Automate en roue libre | Remonter au manège ou revoir la bande du stand |
+| [How to Make a Monster](cite.html#universe-how-to-make-a-monster) | Sol | Une image en avance | Analyse · Clap de référence | Recaler la capture de face ou comparer les retours du moniteur |
+| [Kazaam](cite.html#universe-kazaam) | Kazaam | Le vœu en suspens | Livraison · Voyant du troisième vœu | Éclairer la balustrade ou rendre le voyant à l’ampli |
+| [Killer Tomatoes from Outer Space](cite.html#universe-killer-tomatoes-from-outer-space) | Wilbur Finletter | Le vent tourne | Réparation · Extracteur bloqué | Suivre le papier vers la serre ou vérifier les cagettes |
+| [Kung Pow](cite.html#universe-kung-pow) | The Chosen One | Le troisième écho | Livraison · Peau du tambour | Étendre la peau près du gong ou accorder le tambour au dojo |
+| [Les Chevaliers du Fiel](cite.html#universe-les-chevaliers-du-fiel) | Agent Municipal | Le sens des travaux | Balisage · Panneau de déviation | Guider le fourgon au barrage ou faire valider le détour au bureau |
+| [Minions](cite.html#universe-minions) | Kevin | Givre au plafond | Livraison · Collier de dégivrage | Protéger la bouche du lanceur ou isoler le coude des conduites |
+| [Nicolas et Pimprenelle](cite.html#universe-nicolas-et-pimprenelle) | Nicolas | Les minutes dorées | Réparation · Cloche du soir | Guetter le croissant au balcon ou suivre la poussière d’or |
+| [Noelle Perna](cite.html#universe-noelle-perna) | Mado la Nicoise | Deux cafés à l’ombre | Sécurisation · Guéridon sous les volets | Ouvrir la terrasse du bar ou placer deux sièges près de l’estrade |
+| [Nyan Cat](cite.html#universe-nyan-cat) | Nyan Cat | Entre bleu et violet | Livraison · Prisme indigo | Refermer la traîne colorée ou éclairer les marches de la comète |
+| [Onechanbara](cite.html#universe-onechanbara) | Aya | Trois marches de nuit | Balisage · Flèche de sortie | Ouvrir la sortie de rue ou baliser les marches du quai |
+| [Pee-wee](cite.html#universe-pee-wee) | Pee-wee Herman | Une sonnette pour deux | Livraison · Sonnette à ressort | Remonter la sonnette sur le vélo ou essayer les roues de rechange |
+| [Re-Animator](cite.html#universe-re-animator) | Herbert West | Le patient de minuit | Analyse · Horloge de garde | Comparer l’heure au moniteur ou vérifier le bureau de nuit |
+| [Repo! The Genetic Opera](cite.html#universe-repo-the-genetic-opera) | Shilo Wallace | La loge interdite | Livraison · Invitation sans nom | Remettre le billet aux loges ou laisser le billet au grand orgue |
+| [Rocky Horror Picture Show](cite.html#universe-rocky-horror-picture-show) | Frank-N-Furter | La minute à rebours | Réparation · Pendule de palier | Écouter le gramophone ou synchroniser le moniteur |
+| [Samantha Oups!](cite.html#universe-samantha-oups) | Samantha | Thé ou télé | Analyse · Carnet des rendez-vous | Mettre les tasses sur la table ou lire la page dans la glace |
+| [Seaman](cite.html#universe-seaman) | Seaman | Les mots dans les bulles | Réparation · Grille du filtre | Écouter contre la vitre ou éteindre le retour de la radio |
+| [Sinister](cite.html#universe-sinister) | Ellison Oswalt | Le grenier en plein jour | Sécurisation · Boîtier de pellicule | Contrôler le projecteur ou inspecter la malle |
+| [Siren Head](cite.html#universe-siren-head) | Siren Head | La voix du nord | Analyse · Pavillon du sentier | Comparer l’écho depuis la vigie ou écouter la cabane radio |
+| [Spawn](cite.html#universe-spawn) | Spawn | Un toit avant l’aube | Livraison · Veilleuse rouge | Éclairer le seuil de l’église ou guider le groupe au sous-sol |
+| [Superhero Movie](cite.html#universe-superhero-movie) | Rick Riker / Dragonfly | Vol stationnaire | Réparation · Capteur de vent | Comparer les relevés de la presse ou vérifier le courant au château d’eau |
+| [Tanya the Evil](cite.html#universe-tanya-the-evil) | Tanya Degurechaff | Le plafond du Rhin | Balisage · Jalon de brume | Indiquer la route au dirigeable ou faire corriger le bulletin météo |
+| [Terrifier](cite.html#universe-terrifier) | Sienna Shaw | Fausses sorties | Livraison · Éclat de miroir | Comparer les glaces du palais ou restaurer le panneau des fanions |
+| [The Collector](cite.html#universe-the-collector) | Arkin | Le poids du silence | Sécurisation · Marche disjointe | Examiner le coffret du bas ou suivre le tic-tac vers les livres |
+| [The Creator](cite.html#universe-the-creator) | Joshua Taylor | Le tour de l’eau | Livraison · Aube de rechange | Rétablir le débit des cultures ou remonter la petite roue des pilotis |
+| [The Expendables](cite.html#universe-the-expendables) | Barney Ross | La dernière navette | Réparation · Radio du port | Regrouper les pilotes à la tour ou rappeler l’équipe au ponton |
+| [The Purge](cite.html#universe-the-purge) | James Sandin | Une lumière pour le voisin | Balisage · Témoin de veille | Montrer le signal à la fenêtre ou vérifier la réponse du pavillon |
+| [The Silence of the Lambs](cite.html#universe-the-silence-of-the-lambs) | Clarice Starling | Une visite sans date | Analyse · Copie du registre | Classer la page aux archives ou confirmer la visite au parloir |
+| [Toxic Avenger](cite.html#universe-toxic-avenger) | Toxie | Les reflets de Tromaville | Sécurisation · Barrage flottant | Vérifier le déversoir ou suivre les caisses jusqu’à l’usine |
+| [Universal Soldier](cite.html#universe-universal-soldier) | Luc Deveraux | Une halte de plus | Livraison · Joint isotherme | Rendre le compartiment étanche ou isoler le réservoir du froid |
+| [Virus](cite.html#universe-virus) | Kit Foster | Feu de quart | Livraison · Feu de secours | Éclairer le canot de sauvetage ou éclairer la passerelle vitrée |
+| [Wrong Turn](cite.html#universe-wrong-turn) | Jessie Burlingame | La fourche invisible | Balisage · Ruban de randonnée | Monter à la vigie des bois ou retrouver l’abri des forestiers |
+| [Zombi](cite.html#universe-zombi) | Peter West | La veille de Matul | Livraison · Lanterne marine | Hisser la lumière sur le canot ou éclairer le toit de la mission |
 
 #### Vingt-cinq enquêtes à deux itinéraires
 
@@ -129,6 +219,97 @@ Chacune des 15 enquêtes propose une décision et deux trajets de trois repères
 | [Sword Art Online: Gun Gale Online](cite.html#universe-sword-art-online-gun-gale-online) | Sinon | La silhouette fixe | Vérifie ce que le mirage fait au classement. |
 | [Tail Concerto](cite.html#universe-tail-concerto) | Waffle Ryebread | Le quai qui monte | Vérifie ce qui soulève le ponton sans effrayer les passagers. |
 | [Tomba](cite.html#universe-tomba) | Charles | Le courrier des spores | Retrouve un signe que je puisse lire même en plein nuage. |
+
+### 72 nouvelles épreuves de quartier
+
+Choisis le nom de l’épreuve dans la boussole. Sur place, ouvre le plan puis lance le parcours. Chaque ligne indique les trois objectifs dans leur ordre de validation. Le lien du quartier ouvre son plan dans l’atlas.
+
+#### Des remparts de Konoha au port de Mêlée
+
+| Univers | Épreuve | Départ | Étape intermédiaire | Arrivée |
+|---|---|---|---|---|
+| [Naruto](cite.html#universe-naruto) | Le rouleau sans sceau | Étudier la ronde | Reprendre le rouleau | Répéter le signe secret |
+| [Halo](cite.html#universe-halo) | Relève sous le feu | Équiper la relève | Défendre le quai ouest | Guider le transport |
+| [Resident Evil](cite.html#universe-resident-evil) | Panne au commissariat | Déclipser la batterie | Rallumer le poste | Baliser la pharmacie |
+| [The Matrix](cite.html#universe-the-matrix) | Deux fois la même ligne | Décrocher à la sonnerie | Isoler la ligne doublée | Raccrocher le double |
+| [BioShock](cite.html#universe-bioshock) | La dernière ordonnance | Lire le numéro du lit | Retrouver la dose | La porter au malade |
+| [Silent Hill](cite.html#universe-silent-hill) | Chambre 07 | Examiner le billet | Fouiller la chambre 07 | Rendre le bagage oublié |
+| [28 Days Later](cite.html#universe-28-days-later) | Terminus Westminster | Écouter le répondeur | Fouiller l’étage du bus | Indiquer la rive sûre |
+| [Alien](cite.html#universe-alien) | Un bruit dans la soute | Localiser le choc | Inspecter les conduits | Fermer la prise d’air |
+| [Cyberpunk](cite.html#universe-cyberpunk) | Une seconde vue à crédit | Troquer une puce | Régler l’implant optique | Capter la mire de nuit |
+| [Tomb Raider](cite.html#universe-tomb-raider) | La chambre du déversoir | Bloquer la roue | Explorer la chambre | Lire la roche à sec |
+| [Ghost in the Shell](cite.html#universe-ghost-in-the-shell) | Le reflet de trop | Repérer le reflet décalé | Remonter au signal source | Avertir la vedette |
+| [Dead Space](cite.html#universe-dead-space) | Dérive du pont | Relever la poussée | Corriger la dérive | Verrouiller l’ancrage |
+| [Attack on Titan](cite.html#universe-attack-on-titan) | Le dernier bac | Donner l’alarme | Sécuriser le châtelet | Embarquer les évacués |
+| [Fallout](cite.html#universe-fallout) | Un ticket pour deux | Pointer le ticket double | Chercher les jumeaux | Servir deux rations |
+| [Dragon Ball Z](cite.html#universe-dragon-ball-z) | À l’ombre de trois soleils | Préparer le terreau | Recueillir une graine | Planter la troisième pousse |
+| [Blade Runner](cite.html#universe-blade-runner) | La rétine sous la pluie | Relever le trajet de nuit | Examiner le négatif | Comparer les deux iris |
+| [Stargate](cite.html#universe-stargate) | Un huitième écho | Confirmer le code radio | Sécuriser le retour | Vérifier la sonde |
+| [Pirates of the Caribbean](cite.html#universe-pirates-of-the-caribbean) | Le pavillon de contrebande | Découdre le faux pavillon | Retrouver le vrai sceau | Hisser le bon pavillon |
+| [Dino Crisis](cite.html#universe-dino-crisis) | Le verrou du bunker 03 | Récupérer le badge | Fouiller le bunker 03 | Réalimenter la clôture |
+| [Secret of Monkey Island](cite.html#universe-secret-of-monkey-island) | La taxe sur les mouettes | Compter les passagères | Contester la note | Faire fuir les mouettes |
+
+#### Les 24 mondes originaux
+
+| Univers | Épreuve | Départ | Étape intermédiaire | Arrivée |
+|---|---|---|---|---|
+| [Aegea: War of the Moirai](cite.html#universe-aegea-war-of-the-moirai) | La boucle des Moires | Saisir le fil rouge | Attendre le pivot du mur | Libérer le dernier nœud |
+| [Aetherion: Seven Laws of Magic](cite.html#universe-aetherion-seven-laws-of-magic) | Le visa clandestin | Suivre la page volante | Vérifier le huitième visa | Libérer le sort sans licence |
+| [Aevum Fracture](cite.html#universe-aevum-fracture) | Le billet du lendemain | Imprimer la date d’hier | Retrouver le bon minuit | Poinçonner le billet |
+| [Helios 56](cite.html#universe-helios-56) | Un dimanche lunaire | Réserver le dimanche | Identifier la valise | Charger le bagage lunaire |
+| [Ilyr Concordat](cite.html#universe-ilyr-concordat) | Une page de silence | Faire vibrer le verre | Laisser une page de silence | Recueillir la réponse |
+| [Imperium Aeternum](cite.html#universe-imperium-aeternum) | Quatre noms pour une place | Comparer les décrets | Dater les quatre noms | Proclamer le nom du jour |
+| [Infernum: Nine Pits](cite.html#universe-infernum-nine-pits) | Le regret payé deux fois | Peser le basalte | Rayer le double débit | Brûler la quittance |
+| [Iron Tempest](cite.html#universe-iron-tempest) | L’ordre vieux de quarante ans | Noter l’indicatif | Consulter le vieux registre | Dégager le numéro sous la suie |
+| [Kemet: The Devoured Sun](cite.html#universe-kemet-the-devoured-sun) | Le nom sous la plume | Relever la plume gauche | Restituer le nom effacé | Guider la barque solaire |
+| [Mandate of Nine Heavens](cite.html#universe-mandate-of-nine-heavens) | La requête du fleuve | Déplier le rouleau humide | Auditionner le fleuve | Apposer le sceau de pluie |
+| [Meridian Clockwork](cite.html#universe-meridian-clockwork) | Les secondes à rebours | Observer le sable en amont | Inverser le remontage | Contrôler le sablier aval |
+| [Méridien Creux](cite.html#universe-m-ridien-creux) | Vingt lots de trois secondes | Racheter les vingt lots | Reforger la minute | Rendre le jeton qui bat |
+| [Mythos Primordia](cite.html#universe-mythos-primordia) | L’île d’une voyelle | Prendre un long souffle | Tenir la première voyelle | Écouter la vague minuscule |
+| [Neon Requiem](cite.html#universe-neon-requiem) | Du soleil pour la rame de nuit | Troquer une minute bleue | Plier l’oiseau de papier | Éclairer la cabine |
+| [Nexus de Convergence](cite.html#universe-nexus-de-convergence) | Une barque sans passager | Décalquer le nom manquant | Renouer le fil de cuivre | Guetter la barque invisible |
+| [Nine Realms: Last Twilight](cite.html#universe-nine-realms-last-twilight) | La main dans le givre | Mouler l’empreinte tiède | Reconnaître le voyageur | Graver son retour |
+| [Tawantinsuyu: The Split Sun](cite.html#universe-tawantinsuyu-the-split-sun) | Quatre brins dans l’ombre | Réunir les quatre brins | Nouer les quatre couleurs | Lire le chemin dans l’ombre |
+| [Thalassa Mnémique](cite.html#universe-thalassa-mn-mique) | Le nom de la marée basse | Rappeler la sonde | Déchiffrer la coquille | Rendre son nom à l’île |
+| [The Aether Crown](cite.html#universe-the-aether-crown) | Trois coups dans la brume | Reconnaître le poinçon | Réinstaller la soupape | Hisser le panier de cuivre |
+| [The Crownless Sea](cite.html#universe-the-crownless-sea) | Le suffrage du large | Ouvrir le scrutin | Recenser les équipages | Compter la voix du large |
+| [The Drowned Testament](cite.html#universe-the-drowned-testament) | Le clocher de basse mer | Éclairer le cap | Superposer les deux cartes | Écouter la cloche du reflux |
+| [Valedor: The Shattered Crown](cite.html#universe-valedor-the-shattered-crown) | Le chant de l’enclume | Débarquer l’enclume | Examiner la fêlure | Comparer les deux timbres |
+| [Viridienne Ultime](cite.html#universe-viridienne-ultime) | Une lune de pollen | Choisir la graine-planète | Projeter la petite éclipse | Suivre le pollen en orbite |
+| [Yomi no Kage](cite.html#universe-yomi-no-kage) | L’encre de la Parade | Incliner la tablette pâlie | Tracer le nom en miroir | Rappeler la centième ombre |
+
+#### Des ruines d’Adal aux rails de Shibuya-chō
+
+| Univers | Épreuve | Départ | Étape intermédiaire | Arrivée |
+|---|---|---|---|---|
+| [Absolver: Downfall](cite.html#universe-absolver-downfall) | La garde du masque fendu | Dégager la pierre gravée | Imiter la garde de la stèle | Sceller le masque fendu |
+| [Asterix & Obelix](cite.html#universe-asterix-obelix) | Une broche trop courte | Mesurer le sanglier | Rallonger la broche | Lancer la première cuisson |
+| [Atomic Heart](cite.html#universe-atomic-heart) | Le pas du défilé | Repérer le pas manquant | Recaler l’automate | Relancer le défilé |
+| [Back to the Future](cite.html#universe-back-to-the-future) | Une minute avant l’orage | Emprunter le journal | Vérifier l’heure de l’orage | Isoler le câble de la place |
+| [Beyond Good & Evil](cite.html#universe-beyond-good-evil) | Le reflet des abattoirs | Repérer le sillage vert | Photographier la cargaison | Cacher la pellicule |
+| [Boruto: Naruto Next Generations](cite.html#universe-boruto-naruto-next-generations) | Un point pour la Feuille | Recueillir la contestation | Revoir le dernier échange | Corriger le score |
+| [Naruto Shippuden](cite.html#universe-naruto-shippuden) | Une lettre sous l’averse | Plier le messager de papier | Glisser la lettre à l’abri | Lâcher le pli sur le bassin |
+| [Chicken Run](cite.html#universe-chicken-run) | Les œufs prennent la route | Compter les places vides | Préparer la fausse livraison | Dissimuler les passagères |
+| [Cowboy Bebop](cite.html#universe-cowboy-bebop) | Une prime au bout du câble | Identifier le remorqueur | Vérifier le manifeste | Repêcher le colis perdu |
+| [Dark Souls](cite.html#universe-dark-souls) | La dernière braise du bourg | Recueillir une braise | Raviver le foyer de l’hospice | Rallumer les torches |
+| [Demon Slayer](cite.html#universe-demon-slayer) | L’escalier à contretemps | Écouter le roulement | Repérer le palier inversé | Rétablir le sens des marches |
+| [Final Fantasy VII](cite.html#universe-final-fantasy-vii) | La vapeur sous les rails | Repérer la fuite de Mako | Fermer la dérivation | Prévenir la gare suspendue |
+| [Half-Life](cite.html#universe-half-life) | Le chariot sans étiquette | Lire le numéro de lot | Retrouver la fiche de mesure | Ranger le bon échantillon |
+| [Harry Potter](cite.html#universe-harry-potter) | Le hibou du mauvais clocher | Détacher le pli égaré | Retrouver le destinataire | Confier le pli au hibou |
+| [Kaamelott](cite.html#universe-kaamelott) | La doléance du bailli | Compter les bottes de foin | Vérifier la dîme du bailli | Plaider pour le cheval |
+| [Metal Gear](cite.html#universe-metal-gear) | Une piste à contrevent | Suivre les pas dans la neige | Repérer la caisse déplacée | Signaler le faux départ |
+| [Mirror's Edge](cite.html#universe-mirror-s-edge) | Le pli des toits rouges | Trouver le repère rouge | Récupérer la sacoche | Remettre le pli au relais |
+| [Portal](cite.html#universe-portal) | Le témoin de chute | Lâcher le poids témoin | Mesurer le temps de chute | Rattraper le poids |
+| [Stargate Atlantis](cite.html#universe-stargate-atlantis) | Le bouclier des marées | Lire la balise de marée | Suivre la crête de la vague | Lever le bouclier |
+| [Star Wars](cite.html#universe-star-wars) | Sable dans la turbine | Démonter le filtre | Chasser le sable fin | Tester la poussée |
+| [The Last of Us](cite.html#universe-the-last-of-us) | Un cartable en quarantaine | Fouiller sous la banquette | Identifier le cartable | Prévenir la famille |
+| [The Lord of the Rings](cite.html#universe-the-lord-of-the-rings) | L’éclaireur des cendres | Suivre les traces grises | Compter les feux de garde | Signaler la voie libre |
+| [Tintin](cite.html#universe-tintin) | Le message du pigeonnier | Détacher le billet roulé | Chercher le pot marqué | Rapporter le pendule |
+| [Voyage de Chihiro](cite.html#universe-voyage-de-chihiro) | Un bain pour le passeur | Réunir les herbes fraîches | Chauffer la décoction | Parfumer le bain de voyage |
+| [Yakuza](cite.html#universe-yakuza) | Une place au premier rang | Retirer le billet en trop | Retrouver le retardataire | Rejoindre la première |
+| [Zero Escape: The Nonary Games](cite.html#universe-zero-escape-the-nonary-games) | Le chiffre de la coursive | Relever les trois numéros | Calculer la racine numérique | Choisir la porte du groupe |
+| [The Thing](cite.html#universe-the-thing) | Le silence de la base 31 | Écouter la fréquence vide | Retrouver le journal radio | Relayer le dernier appel |
+| [Jet Set Radio](cite.html#universe-jet-set-radio) | La flèche de Shibuya-chō | Choisir le spray fluorescent | Tracer la flèche du toit | Relier les deux fresques |
 
 ## Rallye photo
 
@@ -1088,7 +1269,11 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Panoramas accessibles dans les quartiers | 1 575 / 1 575 | 100 % |
 | Traversées aller et retour validées puis relues en sauvegarde | 1 050 / 1 050 | 100 % |
 | Promenades avec validation des trois étapes et rechargement | 1 575 / 1 575 | 100 % |
-| Quartiers avec épreuve ou parcours de proximité | 178 / 525 | 33,90 % |
+| Quartiers avec épreuve ou parcours de proximité | 250 / 525 | 47,62 % |
+| Quartiers avec intérieur jouable | 241 / 525 | 45,90 % |
+| Anciens parcours guidés dotés d’une salle jouable | 169 / 169 | 100 % |
+| Mondes originaux avec intérieur, épreuve et contrat | 24 / 24 | 100 % |
+| Intérieurs avec solution vérifiée | 241 / 241 | 100 % |
 | Quartiers avec rallye photo et triptyque à débloquer | 525 / 525 | 100 % |
 | Clichés accessibles et relus en sauvegarde par simulation | 1 575 / 1 575 | 100 % |
 | Cartes postales de quartier déblocables | 525 / 525 | 100 % |
@@ -1102,14 +1287,15 @@ Une fiche de clip, un synopsis ou une couverture peut confirmer une époque ou u
 | Adaptations avec récit bilingue du premier panorama | 501 / 501 | 100 % |
 | Adaptations avec source externe | 501 / 501 | 100 % |
 | Adaptations avec source sur le lieu ou le décor | 501 / 501 | 100 % |
-| Univers avec missions de personnages, 164 missions au total | 125 / 525 | 23,81 % |
+| Univers avec missions de personnages, 200 missions au total | 161 / 525 | 30,67 % |
 
-Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 400 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
+Les 525 quartiers occupent chacun 2 880 × 1 800 unités, contre 1 920 × 1 180 auparavant. Leur surface augmente de 128,81 %. Les quatre secteurs centraux s’ajoutent aux quartiers d’univers. Ils portent le total à 1 587 panoramas et 1 058 traversées. Les 364 univers sans mission de personnage spécifique conservent leurs activités d’exploration. Chaque carte représente une reconstruction originale dans la Cité. Les mesures portent sur les éléments indiqués et ne certifient pas une reproduction à l’identique des univers de référence.
 
 ## Vérification et mise à jour
 
 L’[atlas](cite.html) fonctionne hors connexion. Cherche un lieu, sélectionne **Traversée 1–5** ou clique sur un point du sol. Le bouton du raccourci simule la porte sans toucher à la sauvegarde. Les cartes utilisent les tracés, décors et collisions fixes du jeu. Les résidents en mouvement et les objets de mission dépendent de la partie et sont absents de l’atlas.
 
+- `python3 scripts/bibleCite/practice.py` joue les 241 salles hors ligne dans Chromium. La recherche de parcours minimaux utilise les mouvements du moteur. Les solutions prennent entre 12 et 58 tours par salle, soit 8 191 tours au total.
 - `npm run test:cite` contrôle les trajets, les interactions, le placement des habitants et les missions.
 - `npm run bible:cite` actualise le fichier de visite. `npm run test:bible` contrôle sa fraîcheur et les fiches de Mêlée et de costumes.
 - `python3 scripts/bibleCite/browser.py` vérifie les 525 rendus hors ligne avec Chromium et Playwright.

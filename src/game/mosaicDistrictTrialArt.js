@@ -54,7 +54,13 @@ export function drawDistrictTrial(ctx, run, time) {
     ctx.textAlign = 'center';
     ctx.font = 'bold 16px monospace';
     ctx.fillStyle = c;
-    ctx.fillText(i < next ? '✓' : String(i+1),0,y+5);
+    if (current && trial.interior && next===1) {
+      for (const dy of [-5,2]) {
+        ctx.beginPath();
+        ctx.moveTo(-7,y+dy);ctx.lineTo(0,y+dy+5);ctx.lineTo(7,y+dy);
+        ctx.strokeStyle='#88ffdb';ctx.lineWidth=3;ctx.stroke();
+      }
+    } else ctx.fillText(i < next ? '✓' : String(i+1),0,y+5);
     ctx.restore();
   });
   ctx.restore();

@@ -1,3 +1,4 @@
+import MosaicInterior from './MosaicInterior.jsx';
 import MosaicWorkshop from './MosaicWorkshop.jsx';
 import { paletteSpriteImage, SPRITE_PALETTES } from '../game/spritePalette.js';
 import { combatEventPreview } from '../game/combatEventPreview.js';
@@ -34,7 +35,7 @@ import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
-import { calibratedStations, districtTrial, districtTrialStride, interactDistrictTrial, openArch, startDistrictTrial,
+import { calibratedStations, inDoorway, districtTrial, districtTrialStride, interactDistrictTrial, openArch, revisitInterior, startDistrictTrial,
   stepDistrictTrial, trialInReach, trialPoint, trialText, trialTime } from '../game/mosaicDistrictTrials.js';
 import { drawDistrictTrial, drawTrialMini } from '../game/mosaicDistrictTrialArt.js';
 import { takeDistrictPhoto } from '../game/mosaicPhotoRally.js';
@@ -2665,7 +2666,8 @@ function MosaicCityHub({
     if (!result.event) return;
     if (result.progress) commitCharacterMissions(result.progress);
     const fr = lang === 'fr';
-    const title = result.run ? trialText(trialPoint(result.run), lang)
+    const title = result.event==='room' ? trialText(trial.interior,lang)+' · '+result.turns+(fr?' tours':' turns')
+      : result.run ? trialText(trialPoint(result.run), lang)
       : trialText(trial.title, lang) + (fr ? ' · Réussi !' : ' · Cleared!');
     const message = result.ms ? [result.record ? (fr ? 'Record !' : 'Best!') : (fr ? 'Arrivée' : 'Finish'),trialTime(result.ms)].join(' · ') : title;
     if (!result.run) state.vistaNotice = { until: state.t + 240, districtId: currentDistrictRef.current, title:message, id:'trial' };
@@ -2678,7 +2680,7 @@ function MosaicCityHub({
     const state = stateRef.current;
     const preferred = requestedTarget?.id && requestedTarget?.type ? requestedTarget : null;
     if (!preferred && state.trialRun) {
-      if (state.trialRun.trial.workshop && state.trialRun.districtId === district.id &&
+      if ((state.trialRun.trial.workshop || inDoorway(state.trialRun)) && state.trialRun.districtId === district.id &&
           trialInReach(state.trialRun, state.player, state.obstacles)) {
         sceneInputsRef.current.clear();
         state.keys = {};
@@ -3378,6 +3380,8 @@ function MosaicCityHub({
     const progress = characterMissionsRef.current;
     const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
     if (action === 'arch' && !destination) return false;
+    const revisit=action==='room' && !state.trialRun && revisitInterior(trial,district.id,progress);
+    if(action==='room' && !revisit)return false;
     clearCityDestination();
     setResidentTarget(null);
     setJourneyRequest(null);
@@ -3387,8 +3391,8 @@ function MosaicCityHub({
       cameraViewportRef.current = null;
       sound.playSfx('confirm');
       setHubLog(trialText(destination,lang));
-    } else if (action === 'start') {
-      state.trialRun = startDistrictTrial(trial,district.id,progress);
+    } else if (action === 'start' || revisit) {
+      state.trialRun = revisit || startDistrictTrial(trial,district.id,progress);
       state.destination = trialPoint(state.trialRun);
       setGuideAutoDeferred(true);
       setHubLog(trialText(trial.title,lang));
@@ -3679,7 +3683,9 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
-      {workshopRun && <MosaicWorkshop run={workshopRun} lang={lang} sessionPaused={sessionPaused}
+      {inDoorway(workshopRun) && <MosaicInterior onTone={cue => sound.playSfx(cue)} room={workshopRun.trial.interior}
+        lang={lang} sessionPaused={sessionPaused} onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
+      {workshopRun?.trial.workshop && <MosaicWorkshop run={workshopRun} lang={lang} sessionPaused={sessionPaused}
         onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
       <ImmersiveDrawer open={Boolean(runtimeError)} onClose={recoverCity} lang={lang} title={lang === 'fr' ? 'Affichage de la Cité interrompu' : 'City display interrupted'}>
         <p>{lang === 'fr' ? 'Ta position est conservée. Relance l’affichage pour reprendre, sans effacer ta progression.' : 'Your position is preserved. Restart the display to resume without erasing progress.'}</p>

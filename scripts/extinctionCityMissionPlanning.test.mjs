@@ -260,7 +260,7 @@ test('walked City branches retain their ordered places, physical endpoint and ru
     'city-elyra-low-handle-v1', 'city-oryn-left-hand-v1']);
   const districts = MOSAIC_CHARACTER_MISSIONS.filter(item =>
     item.contentFile === 'src/game/mosaicOriginalContracts.js' || item.steps.some(step => step.id === 'witness' && step.byChoice));
-  assert.equal(new Set(districts.map(item => item.universe)).size, 120);
+  assert.equal(new Set(districts.map(item => item.universe)).size, 156);
   for (const story of districts) expected.add(story.id);
   const found = new Set();
   for (const mission of catalog.runtimeMissions) {
@@ -295,7 +295,7 @@ test('walked City branches retain their ordered places, physical endpoint and ru
 test('carried quest objects retain ordered transfers and a return to their actual resident', () => {
   const linked = catalog.runtimeMissions.filter(mission => mission.steps.some(step => step.cargo));
   assert.equal(linked.filter(mission => mission.steps.at(-1).type === 'npc').length, 12);
-  assert.equal(linked.filter(mission => mission.steps.at(-1).type === 'anchor').length, 71);
+  assert.equal(linked.filter(mission => mission.steps.at(-1).type === 'anchor').length, 84);
   const carriedIds = new Set();
   let transfers = 0;
   for (const mission of linked) {
@@ -332,8 +332,8 @@ test('carried quest objects retain ordered transfers and a return to their actua
       'The Anchor returns the intake request to Mirelle instead of meeting themselves.');
     assert.ok(closing.dialogue && closing.dialogue === original.steps.at(-1).dialogue.fr);
   }
-  assert.equal(carriedIds.size, 85);
-  assert.equal(transfers, 170);
+  assert.equal(carriedIds.size, 98);
+  assert.equal(transfers, 196);
 });
 
 test('generation is deterministic and rejects mutable or malformed source revisions', () => {
