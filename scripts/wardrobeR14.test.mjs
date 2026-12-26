@@ -1,3 +1,4 @@
+import {throughR14} from './fixtures/wardrobeR14Catalogue.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +12,7 @@ import { getWardrobeUnlockCatalogue, getWardrobeBoosterPool, getWardrobeBoosterP
  drawWardrobeBoosterBonus, grantWardrobeBoosterBonus } from '../src/game/wardrobeBoosterRewards.js';
 import { assessNamedCostumeScope } from '../src/game/wardrobeSourceCoverage.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
-const all=getWardrobeUnlockCatalogue();
+const all=throughR14(getWardrobeUnlockCatalogue());
 const keys=new Set(OFFICIAL_COSTUMES_R14.map(c=>c.key));
 const isNew=e=>keys.has(e.id.split(':').at(-1));
 const added=all.filter(isNew),previous=all.filter(e=>!isNew(e));
@@ -25,10 +26,25 @@ test('fourteen named variants across two exact wearers; no actor or fake art add
  assert.equal(ALL_OFFICIAL_WARDROBE.length,190);assert.equal(all.length,20153);assert.equal(all.filter(e=>e.origin==='OFFICIAL').length,349);
  assert.equal(new Set(all.filter(e=>e.origin==='OFFICIAL').map(e=>e.actorKey)).size,55);
 });
-test('all 20139 previous rights retain both IDs and full descriptors byte-for-byte',()=>{
+test('20139 persisted IDs and descriptors match the R14 schema and the current catalogue',()=>{
  assert.equal(previous.length,20139);
  assert.equal(hash(previous.map(e=>e.id).sort()),'d047702d02910f9e5162468b62e74786a50116175b8a4baa8fed5fe6e24839a1');
- assert.equal(hash(previous),'5e0962674ff96f83a4a227c3c2327dfa99215a3b70787a6d3b7266bf07deb24e');
+ // The R14 snapshot (2601d4334) predates the three wearable flags and
+ // used the universe name for Pomni. Verify today's full rows first, then
+ // project exactly those documented changes back to the original schema.
+ assert.equal(hash(previous),'113f29b0708ade86821d6210916613ae2bfcbe1888da680cea361ba94d5b68fc');
+ let renamed=0;
+ const legacy=previous.map(({inlayVersion,fieldVersion,archiveBadge,...row})=>{
+   for(const flag of [inlayVersion,fieldVersion,archiveBadge]) assert.equal(typeof flag,'boolean');
+   if(row.universe==='Digital Circus' && row.actorId==='pomni'){
+     assert.equal(row.actorName,'Pomni');
+     row.actorName='Digital Circus';
+     renamed++;
+   }
+   return row;
+ });
+ assert.equal(renamed,4);
+ assert.equal(hash(legacy),'5e0962674ff96f83a4a227c3c2327dfa99215a3b70787a6d3b7266bf07deb24e');
 });
 for(const row of OFFICIAL_COSTUMES_R14){
  test(`R14 exact actor, edition and pending-art contract: ${row.key}`,()=>{

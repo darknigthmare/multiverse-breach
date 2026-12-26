@@ -1,3 +1,5 @@
+import MosaicArcades from '../../src/components/MosaicArcades.jsx';
+import { arcadeRecord, transactArcade } from '../../src/game/mosaicArcades.js';
 import MosaicWorksite from '../../src/components/MosaicWorksite.jsx';
 import { worksiteFor, transactWorksite, worksiteRecord } from '../../src/game/mosaicWorksites.js';
 import { sanctumPractice } from '../../src/game/mosaicSanctum.js';
@@ -20,9 +22,11 @@ const pageSize=9;
 const params=new URLSearchParams(location.search);
 const incoming=interiorFor(params.get('world'));
 const incomingSite=incoming && ['1','2'].includes(params.get('wing'))?worksiteFor(incoming,Number(params.get('wing'))-1):null;
-const directSanctum=!incomingSite && params.has('sanctum');
-const directDepths=!incomingSite && !directSanctum && params.has('depths');
-const directCounter=!incomingSite && !directSanctum && !directDepths && params.has('counter');
+const incomingArcade=!incomingSite && incoming && ['1','2'].includes(params.get('arcades'))?
+  {room:incoming,wing:Number(params.get('arcades'))-1}:null;
+const directSanctum=!incomingArcade && !incomingSite && params.has('sanctum');
+const directDepths=!incomingArcade && !incomingSite && !directSanctum && params.has('depths');
+const directCounter=!incomingArcade && !incomingSite && !directSanctum && !directDepths && params.has('counter');
 const loan={[sanctumPractice]:true,streetEvents:Object.fromEntries(list.map(r=>[r.world,7]))};
 
 function Preview({room}){
@@ -42,9 +46,10 @@ function Preview({room}){
 export default function Practice(){
   const [lang,setLang]=useState(params.get('lang')==='en'?'en':'fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
   const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
-  const [room,setRoom]=useState(incomingSite||directSanctum||directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
+  const [room,setRoom]=useState(incomingArcade||incomingSite||directSanctum||directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
   const [counter,setCounter]=useState(directCounter?incoming:null),[progress,setProgress]=useState(loan);
   const [sanctum,setSanctum]=useState(directSanctum?incoming:null);
+  const [arcade,setArcade]=useState(incomingArcade);
   const [worksite,setWorksite]=useState(incomingSite);
   const [expedition,setExpedition]=useState(directDepths?incoming:null);
   const fr=lang==='fr';
@@ -54,6 +59,13 @@ export default function Practice(){
   const max=Math.ceil(items.length/pageSize);
   useEffect(()=>{document.documentElement.lang=lang;},[lang]);
   function transact(command){
+    if(arcade){
+      const next=transactArcade(progress,arcade.room.world,arcade.room,arcade.wing,command);
+      if(!next)return false;
+      setProgress(next);
+      if(command.type==='crossArcade')setArcade(null);
+      return true;
+    }
     const site=worksite?interiorFor(worksite.world):sanctum||expedition||counter;
     const next=worksite?transactWorksite(progress,site.world,site,worksite.wing,command):transactCounter(progress,site.world,site,command);
     if(!next)return false;
@@ -114,9 +126,18 @@ export default function Practice(){
               {wing+1} · {site.name[fr?0:1]} {score.master?'★★':score.normal?'★':''}
             </button>;
           })}
+          {[0,1].map(wing=>{
+            const pass=arcadeRecord(progress,r.world,r,wing);
+            return <button type="button" className="practice-counter" key={'street-'+wing} data-arcade-demo={r.world}
+              data-arcade-side={wing} onClick={()=>setArcade({room:r,wing})}>
+              Arcades · {1+wing} → {2-wing} {pass?.gold?'★★':pass?'★':''}
+            </button>;
+          })}
         </article>)}
     </div>
     {!items.length && <button onClick={()=>{setMode('');setQuery('');}}>{fr?'Afficher toutes les salles':'Show all rooms'}</button>}
+    {arcade && <MosaicArcades wing={arcade.wing} room={arcade.room} id={arcade.room.world} progress={progress}
+      lang={lang} practice onDismiss={()=>setArcade(null)} onCommand={transact}/>}
     {worksite && <MosaicWorksite site={worksite} room={interiorFor(worksite.world)} id={worksite.world} progress={progress}
       lang={lang} practice onDismiss={()=>setWorksite(null)} onCommand={transact}/>}
     {sanctum && <MosaicSanctum room={sanctum} id={sanctum.world} progress={progress} lang={lang}

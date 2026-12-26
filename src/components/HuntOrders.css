@@ -20,3 +20,13 @@
 @media (max-width:380px),(max-height:590px) {
   .hunt-orders .ho-pads button span {display:none}
 }
+.hunt-orders[data-hunt-step=choice] .ho-pads button span {display:block}
+.hunt-orders .ho-pads em {display:block;font:600 11px/1.2 system-ui}
+.hunt-orders[data-hunt-step=choice] .ho-pads button:nth-child(2) {background:#123d38;color:#93ffd6}
+.hunt-orders[data-hunt-step=choice] .ho-pads button:last-child {background:#48203c;color:#ffbfd1}
+.hunt-orders[data-hunt-step=risk] .ho-pattern b[aria-current] {background:#ffbed7}
+.hunt-seals {color:#ffd78a;white-space:nowrap;letter-spacing:normal}
+@media (max-width:480px) {
+  .hunt-orders .ho-pattern b {padding:2px 4px}
+  .hunt-orders[data-hunt-step=choice] .ho-pads button {font-size:12px;padding:3px;gap:3px}
+}

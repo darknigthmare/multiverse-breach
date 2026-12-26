@@ -1,8 +1,12 @@
+import MosaicGlass from './MosaicGlass.jsx';
+import GlassBrief from './GlassBrief.jsx';
+import { finishGlass,glassIndex,glassFps,visitGlassCircle,restorePane } from '../game/stainedGlass.js';
 import MosaicInterior from './MosaicInterior.jsx';
 import MosaicCounter from './MosaicCounter.jsx';
 import MosaicDescent from './MosaicDescent.jsx';
 import MosaicWorksite from './MosaicWorksite.jsx';
-import { visitDepths, visitWorksite } from '../game/mosaicDistrictTrials.js';
+import MosaicArcades from './MosaicArcades.jsx';
+import { visitArcade, visitDepths, visitWorksite } from '../game/mosaicDistrictTrials.js';
 import { counterOutfit } from '../game/mosaicCounter.js';
 import MosaicWorkshop from './MosaicWorkshop.jsx';
 import { paletteSpriteImage, SPRITE_PALETTES } from '../game/spritePalette.js';
@@ -1840,7 +1844,8 @@ export function CityEndingJournal({ echoes, lang }) {
   </section>;
 }
 
-function CityCounter({depths,site,...props}){
+function CityCounter({depths,site,arcade,...props}){
+  if(arcade)return <MosaicArcades {...props} wing={site.wing}/>;
   if(site)return <MosaicWorksite {...props} site={site}/>;
   return depths?<MosaicDescent {...props}/>:<MosaicCounter {...props}/>;
 }
@@ -3427,11 +3432,12 @@ function MosaicCityHub({
     const progress = characterMissionsRef.current;
     const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
     if (action === 'arch' && !destination) return false;
-    const revisit=action==='worksite'?visitWorksite(trial,district,cityLayout,sceneObstacles,id):
+    const revisit=action==='arcade'?visitArcade(trial,district,cityLayout,sceneObstacles,id):
+      action==='worksite'?visitWorksite(trial,district,cityLayout,sceneObstacles,id):
       action==='depths'?visitDepths(trial,district.id,progress,cityLayout):
       action==='counter'?visitCounter(trial,district.id,progress):
       action==='room' && revisitInterior(trial,district.id,progress);
-    if(['room','counter','depths','worksite'].includes(action) && !revisit)return false;
+    if(['room','counter','depths','worksite','arcade'].includes(action) && !revisit)return false;
     clearCityDestination();
     setResidentTarget(null);
     setJourneyRequest(null);
@@ -3459,6 +3465,16 @@ function MosaicCityHub({
       state.player,state.obstacles,command);
     if(!updated)return false;
     commitCharacterMissions(updated);
+    if(workshopRun.arcade && command.type==='crossArcade'){
+      const {x,y}=workshopRun.exit;
+      Object.assign(state.player,{x,y});
+      state.trialRun=null;
+      state.destination=null;
+      state.destinationRoute=null;
+      cameraViewportRef.current=null;
+      setHubLog(lang==='fr'?'Arcades traversées · Fanion obtenu':'Arcades crossed · Pennant earned');
+      setWorkshopRun(null);
+    }
     return true;
   };
   const confirmWorkshop = solution => {
@@ -3742,7 +3758,7 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
-      {workshopRun?.counter && <CityCounter site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
+      {workshopRun?.counter && <CityCounter arcade={workshopRun.arcade} site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
         lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
         onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
           if(stateRef.current.trialRun===workshopRun)stateRef.current.trialRun=null;
@@ -4008,6 +4024,7 @@ const EXTINCTION_BEACON_TARGET = 3;
 const EXTINCTION_INFESTATION_TARGET_FRAMES = 60 * 60;
 
 function ExtinctionRoyale({
+  glassBook,
   lang,
   initialVariant,
   heroes,
@@ -4228,6 +4245,7 @@ function ExtinctionRoyale({
       primaryAim: getExtinctionAimReadout(state, lang, canvasRef.current),
       canRestoreFieldWeapon: Boolean(fieldWeapon?.canRestore),
       directive: getExtinctionFieldDirectiveStatus(state, lang),
+      glassReceipt:state.glassReceipt,
       directiveSummary: state.directiveSummary || null,
       relay: getExtinctionRelayStatus(state.relayOperation, `beacon-${Math.min(state.wave || 1, EXTINCTION_BEACON_TARGET)}`, lang),
       relaySummary: state.relaySummary || null,
@@ -4428,6 +4446,7 @@ function ExtinctionRoyale({
       phase: 'running',
       runMode,
       lang,
+      glass:glassFps(glassBook?.get(arena.universe),arena),
       runId: `extinction-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
       hp: Math.min(260, Math.max(85, Math.round(stats.hp * 0.75 * role.hp))),
       maxHp: Math.min(260, Math.max(85, Math.round(stats.hp * 0.75 * role.hp))),
@@ -4492,7 +4511,7 @@ function ExtinctionRoyale({
     stateRef.current = next;
     setRunSnapshot(buildRunSnapshot(next));
     sound.playSfx('levelup');
-  }, [arena, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
+  }, [arena, glassBook, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
 
   const finishRun = useCallback((result) => {
     const state = stateRef.current;
@@ -4517,6 +4536,7 @@ function ExtinctionRoyale({
         ? victoryTitle
         : (lang === 'fr' ? 'Repli d Ancre: donnees conservees' : 'Anchor retreat: contact data preserved')
     };
+    state.glassReceipt=finishGlass(state.glass,result,state);
     const fieldProof = victory ? getNexusFieldRunProof(state.fieldOperation) : null;
     state.fieldSummary = state.fieldOperation ? { id: state.fieldOperation.id, returned: Boolean(fieldProof) } : null;
     clearNexusFieldOperation(state);
@@ -4547,6 +4567,7 @@ function ExtinctionRoyale({
     setRunSnapshot(buildRunSnapshot(state));
     sound.playSfx(victory ? 'victory' : 'defeat');
     onSessionEnd?.({ reason: 'completed', runId: state.runId, at: new Date().toISOString(), mode: runMode, kills: state.kills, waves: state.wave, result, rewards,
+      ...(state.glassReceipt?{glassReceipt:state.glassReceipt}:{}),
       ...(fieldProof ? { fieldOperation: fieldProof } : {}) });
   }, [buildRunSnapshot, lang, onSessionEnd, runMode]);
 
@@ -4613,6 +4634,7 @@ function ExtinctionRoyale({
         state.turret = Math.max(0, state.turret - 1);
         const armed = state.linkArmed, beforeTerrain = state.arena, returning = state.delivery?.returning;
         const terrain = tickExtinctionTerrain(state);
+        if(state.glass)visitGlassCircle(state,getExtinctionCircle(state));
         tickExtinctionRole(state);
         state.hitMarkerTimer = Math.max(0, (state.hitMarkerTimer || 0) - 1);
         state.screenShake = Math.max(0, (state.screenShake || 0) - 0.55);
@@ -5402,6 +5424,7 @@ function ExtinctionRoyale({
               <small>{lang === 'fr' ? 'Une signature débloquée, même pacifique, ouvre son terrain. Ton combattant garde son équipement.'
                 : 'Any unlocked resident opens their terrain, even a non-combatant. Your fighter keeps their gear.'}</small>
             </label>}
+            <GlassBrief run={glassFps(glassBook?.get(arena.universe),arena)} lang={lang}/>
             <ExtinctionArenaPlan arena={arena} lang={lang} />
           </>}
           {runMode === 'extraction' && <label className="extinction-relay-option">
@@ -5490,6 +5513,7 @@ function ExtinctionRoyale({
             {runSnapshot.crossings > 0 && <small>{arena.name[lang]} · {runSnapshot.crossings} {lang === 'fr' ? 'traversée' : 'crossing'}{runSnapshot.crossings > 1 ? 's' : ''}</small>}
             <small>{lang === 'fr' ? 'Récompenses transférées. Ce bilan reste ouvert jusqu’à ta validation.' : 'Rewards transferred. Results stay open until you continue.'}</small>
             {runSnapshot.relaySummary && <small>{lang === 'fr' ? 'Relais sous pression' : 'Relays under pressure'} · {runSnapshot.relaySummary.secured}/{EXTINCTION_BEACON_TARGET} {lang === 'fr' ? 'balises synchronisées' : 'beacons synchronized'}</small>}
+            {runSnapshot.glassReceipt && <small>{lang==='fr'?'◆ Vitrail · Volet FPS restauré':'◆ Stained glass · FPS pane restored'}</small>}
             {runSnapshot.directiveSummary && <small data-directive-result={runSnapshot.directiveSummary.id}>{runSnapshot.directiveSummary.title} · {runSnapshot.directiveSummary.completed}/{runSnapshot.directiveSummary.required}</small>}
             {runSnapshot.fieldSummary && <small data-field-result={runSnapshot.fieldSummary.returned ? 'returned' : 'not-returned'}>{runSnapshot.fieldSummary.returned
               ? (lang === 'fr' ? 'Retour des témoins : relevé transmis au sas.' : 'Witness return: record transmitted at the airlock.')
@@ -6321,7 +6345,8 @@ export default function HubScreen({
   const finishCustomSession = useCallback(report => {
     finishDedicatedGame('custom');
     if (report?.reason === 'completed') {
-      setActivityProgress(previous => recordCustomBattleResult(previous, report));
+      const pane = report.mode === 'Tactics' && report.result === 'victory' ? report.summary?.glassReceipt : null;
+      setActivityProgress(previous => restorePane(recordCustomBattleResult(previous, report), pane, 'tactics'));
     }
   }, [finishDedicatedGame, setActivityProgress]);
   const finishNexusSession = useCallback((report = {}) => {
@@ -6329,7 +6354,10 @@ export default function HubScreen({
     if (report.reason === 'abandoned') setActiveTab('missions');
   }, [finishDedicatedGame]);
   const startRaceSession = useCallback(() => startDedicatedGame('race'), [startDedicatedGame]);
-  const finishRaceSession = useCallback((report = {}) => { if (report.reason !== 'completed') finishDedicatedGame('race'); }, [finishDedicatedGame]);
+  const finishRaceSession = useCallback((report = {}) => {
+    if (report.reason !== 'completed') finishDedicatedGame('race');
+    else if (report.report?.glassReceipt) setActivityProgress(previous => restorePane(previous, report.report.glassReceipt, 'race'));
+  }, [finishDedicatedGame,setActivityProgress]);
   const startExtinctionSession = useCallback(() => { setExtinctionFieldRequest(null); startDedicatedGame('extinction'); }, [startDedicatedGame]);
   const extinctionReceiptsRef = useRef(new Set(Array.isArray(activityProgress.extinctionCareer?.receipts) ? activityProgress.extinctionCareer.receipts : []));
   const finishExtinctionSession = useCallback((report = {}) => {
@@ -6339,7 +6367,8 @@ export default function HubScreen({
       extinctionReceiptsRef.current.add(normalized.runId);
       setGold(previous => previous + normalized.rewards.gold);
       setBreachShards(previous => previous + normalized.rewards.shards);
-      setActivityProgress(previous => applyExtinctionReport(previous, normalized));
+      const pane = normalized.result === 'victory' ? normalized.glassReceipt : null;
+      setActivityProgress(previous => restorePane(applyExtinctionReport(previous, normalized), pane, 'fps'));
       return;
     }
     finishDedicatedGame('extinction');
@@ -8241,6 +8270,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
     .filter(Boolean);
   const visibleUnlockedHeroes = HEROES_DB.filter(hero => unlockedHeroes.includes(hero.id));
   const watchWorlds = useMemo(() => getMosaicUniverseCatalog(HEROES_DB,unlockedHeroes),[HEROES_DB,unlockedHeroes]);
+  const glassBook=useMemo(()=>glassIndex(activityProgress,watchWorlds),[activityProgress,watchWorlds]);
   const inventoryGroups = [
     { id: 'all', label: { fr: 'Tout', en: 'All' }, count: getGearInInventory().length + getEventItemsInInventory().length + getSpecialNexusItemsInInventory().length },
     { id: 'gear', label: { fr: 'Reliques', en: 'Relics' }, count: getGearInInventory().length },
@@ -11136,6 +11166,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
         {activeTab === 'battleRoyale' && (
           <ExtinctionRoyale
+            glassBook={glassBook}
             initialVariant={journalGoal?.kind === 'fps' ? journalGoal.id : undefined}
             lang={lang}
             heroes={HEROES_DB}
@@ -11177,6 +11208,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {activeTab === 'customBattle' && (
           <Suspense fallback={<p role="status">{lang === 'fr' ? 'Chargement du mode...' : 'Loading mode...'}</p>}>
           <CustomBattleMode
+            glassBook={glassBook}
             initialFormat={journalGoal?.kind === 'custom' ? journalGoal.id : undefined}
             lang={lang}
             activityProgress={activityProgress}
@@ -11209,6 +11241,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {activeTab === 'race' && (
           <Suspense fallback={<p role="status">{lang === 'fr' ? 'Chargement du mode...' : 'Loading mode...'}</p>}>
           <RaceMode
+            glassBook={glassBook}
             heroes={HEROES_DB}
             initialObjectiveId={journalGoal?.kind === 'kart' ? journalGoal.id : undefined}
             lang={lang}
@@ -11232,6 +11265,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
           <div className={browsingMode ? 'glass-panel mode-missions' : 'glass-panel'} style={{ padding: '20px', borderRadius: '8px' }}>
             {missionScreen === 'index' && <HuntBoard lang={lang} worlds={watchWorlds} progress={activityProgress}
               update={setActivityProgress} launch={launchStage} deployment={getMissionDeployment}/>}
+            {missionScreen === 'index' && <MosaicGlass lang={lang} worlds={watchWorlds} book={glassBook}
+              progress={activityProgress} update={setActivityProgress}/>}
             {missionScreen === 'index' && <SutureDirectory lang={lang} stages={ADMIN_VISIBLE_STAGES}
               cleared={isStageCompletedById} launch={launchStage} deployment={getMissionDeployment}/>}
             {missionScreen === 'index' && <WatchCampaign lang={lang} worlds={watchWorlds}

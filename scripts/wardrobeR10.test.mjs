@@ -1,3 +1,4 @@
+import {throughR14} from './fixtures/wardrobeR14Catalogue.mjs';
 import { OFFICIAL_COSTUMES_R14 } from '../src/game/wardrobeOfficialR14.js';
 import { OFFICIAL_COSTUMES_R13 } from '../src/game/wardrobeOfficialR13.js';
 import { OFFICIAL_COSTUMES_R12 } from '../src/game/wardrobeOfficialR12.js';
@@ -8,7 +9,7 @@ import { HEROES_DB } from '../src/game/heroes.js';
 import { OFFICIAL_COSTUMES_R10, WARDROBE_SOURCES_R10, UNBOUND_COSTUME_RESEARCH_R10 } from '../src/game/wardrobeOfficialR10.js';
 import { getOfficialCostumes, applyActorAppearance, wardrobeActorKey, ALL_OFFICIAL_WARDROBE } from '../src/game/wardrobe.js';
 import { getWardrobeUnlockCatalogue, getWardrobeBoosterPool, grantWardrobeBoosterBonus } from '../src/game/wardrobeBoosterRewards.js';
-const all=getWardrobeUnlockCatalogue(),visible=[...new Set(all.map(r=>r.universe))];
+const all=throughR14(getWardrobeUnlockCatalogue()),visible=[...new Set(all.map(r=>r.universe))];
 test('18 R10 definitions retained beside later releases',()=>{assert.equal(OFFICIAL_COSTUMES_R10.length,18);assert.equal(ALL_OFFICIAL_WARDROBE.length,106+OFFICIAL_COSTUMES_R11.length+OFFICIAL_COSTUMES_R12.length+OFFICIAL_COSTUMES_R13.length+OFFICIAL_COSTUMES_R14.length);assert.equal(all.filter(r=>r.origin==='OFFICIAL').length,109+OFFICIAL_COSTUMES_R11.length+OFFICIAL_COSTUMES_R12.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R13.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R14.reduce((n,c)=>n+c.actorIds.length,0));assert.equal(all.length,19913+OFFICIAL_COSTUMES_R11.length+OFFICIAL_COSTUMES_R12.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R13.reduce((n,c)=>n+c.actorIds.length,0)+OFFICIAL_COSTUMES_R14.reduce((n,c)=>n+c.actorIds.length,0));});
 for(const row of OFFICIAL_COSTUMES_R10)test(`R10 exact identity, edition and booster: ${row.key}`,()=>{
  const actor=HEROES_DB.find(a=>a.universe===row.universe&&a.id===row.actorIds[0]);assert.ok(actor);

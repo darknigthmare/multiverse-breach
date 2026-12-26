@@ -184,6 +184,33 @@ function render(){
   const sky=$('panorama');
   DistrictSprites.paintDistrictSky(sky.getContext('2d'),page.rpg.sky);
   sky.setAttribute('aria-label',t('Panorama de ','Skyline of ')+page.world);
+  const glass=$('glass'),gild=$('gild');
+  const paintWindow=()=>{
+    const gold=gild.getAttribute('aria-pressed')==='true';
+    DistrictSprites.drawGlass(glass,page.rpg.sky,7,gold);
+    $('glass-title').textContent=t('Vitrail · ','Stained glass · ')+page.rpg.name[lang];
+    glass.setAttribute('aria-label',$('glass-title').textContent);
+    gild.textContent=gold?t('Cuivre','Copper'):t('Or de Cauchemar','Nightmare gold');
+    $('glass-rules').textContent=t('Après la Traque, retrouve les trois volets en Kart, FPS et Tactique. La Bible montre les deux finitions sans modifier la partie.',
+      'After the Hunt, restore the three panes in Kart, FPS and Tactics. The guide previews both finishes without affecting your save.');
+    const file=page.id+'-glass'+(gold?'-gold':'');
+    $('glass-png').textContent=t('Vitrail PNG ↓','Window PNG ↓');
+    $('glass-png').download=file+'.png';
+    $('glass-png').onclick=()=>$('glass-png').href=glass.toDataURL();
+    ['Kart','FPS',t('Tactique','Tactics')].forEach((label,i)=>{
+      const link=$('pane'+i);
+      link.textContent=label+' PNG ↓';
+      link.download=file+'-'+(i+1)+'.png';
+      link.onclick=()=>{
+        const c=document.createElement('canvas');
+        c.width=glass.width;c.height=glass.height;
+        DistrictSprites.drawGlass(c,page.rpg.sky,7,gold,i);
+        link.href=c.toDataURL();
+      };
+    });
+  };
+  gild.onclick=()=>{gild.setAttribute('aria-pressed',String(gild.getAttribute('aria-pressed')!=='true'));paintWindow();};
+  paintWindow();
   const phases=$('hunt-phases'),brush=phases.getContext('2d');
   brush.clearRect(0,0,480,160);
   brush.drawImage(DistrictSprites.sheet(page.rpg.sky,'hunt'),0,0);

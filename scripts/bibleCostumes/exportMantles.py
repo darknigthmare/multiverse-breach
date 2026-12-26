@@ -22,11 +22,13 @@ with sync_playwright() as pw:
         body=opts.file.read_bytes(), content_type='text/html'))
     page.goto('http://localhost/costumes.html')
     # Capture the exact native download instead of reimplementing its renderer.
-    catalog = page.evaluate("""() => {
+    catalog = []
+    for start in range(0,1912,64):
+        catalog.extend(page.evaluate("""start => {
       const out = [];
       const click = HTMLAnchorElement.prototype.click;
       try {
-        for (const [id, pair] of Object.entries(mantles)) {
+        for (const [id, pair] of Object.entries(mantles).slice(start,start+64)) {
           const record = records.find(r=>r.id===id);
           const strips = {};
           fitMantles(record);
@@ -36,12 +38,12 @@ with sync_playwright() as pw:
         }
       } finally { HTMLAnchorElement.prototype.click=click; }
       return out;
-    }""")
+    }""",start))
     browser.close()
 
 files = {}
 index = {'width':64, 'height':56, 'frames':4, 'pivot':[32,12], 'order':['dos','body','plastron'], 'items':[]}
-assert len(catalog) == 81
+assert len(catalog) == 1912
 for record in catalog:
     actor = record['id']
     assert re.fullmatch(r'[a-zA-Z0-9_]+',actor)
@@ -68,13 +70,14 @@ for record in catalog:
             files[path] = raw
             item['layers'][side] = {'file':path, 'sha256':sha256(raw).hexdigest()}
         index['items'].append(item)
-assert len(files)==324 and len(index['items'])==162
+assert len(files)==7648 and len(index['items'])==3824
 files['manifest.json'] = json.dumps(index, ensure_ascii=False, indent=2).encode()
 files['LIRE-MOI.txt'] = """Expéditions · Nexus et Crossover
-81 dossiers de porteurs, 162 pièces et 324 bandes transparentes.
+1 912 dossiers de porteurs, 3 824 pièces et 7 648 bandes transparentes.
 Chaque PNG contient 4 images de 64 × 56 px en ligne, sans espacement.
 L’attache est au point (32, 12) de chaque image, à partir du bord haut gauche.
 Afficher le dos, puis le personnage, puis le plastron, toujours à la même phase.
+Le plastron correspond au calque avant. On peut le combiner avec les deux dos du même porteur.
 Le personnage et son animation restent indépendants et ne figurent pas dans cette archive.
 Le fichier manifest.json indique les noms, univers, identifiants du vestiaire et empreintes SHA-256.
 """.encode()
@@ -84,4 +87,4 @@ with ZipFile(opts.output,'w') as archive:
 with ZipFile(opts.output) as archive:
     assert archive.testzip() is None
     assert all(archive.read(k)==v for k,v in files.items())
-print('81 wearers, 162 pieces, 324 PNG strips, 1296 verified frames,',opts.output.stat().st_size,'bytes')
+print('1912 wearers, 3824 pieces, 7648 PNG strips, 30592 verified frames,',opts.output.stat().st_size,'bytes')

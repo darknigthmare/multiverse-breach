@@ -1,3 +1,4 @@
+import {throughR14} from './fixtures/wardrobeR14Catalogue.mjs';
 import { OFFICIAL_COSTUMES_R14 } from '../src/game/wardrobeOfficialR14.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ import {getWardrobeUnlockCatalogue,getWardrobeBoosterPool,getWardrobeBoosterProg
 const actors=[createPlayerHero(),...HEROES_DB];
 for(const [u,r] of Object.entries(ENEMIES_DB))for(const a of [...r.monsters,...r.bosses,r.worldBoss].filter(Boolean))actors.push({...a,universe:a.universe||u});
 const byKey=new Map(actors.map(a=>[wardrobeActorKey(a),a]));
-const all=getWardrobeUnlockCatalogue(),visible=[...new Set(all.map(e=>e.universe))];
+const all=throughR14(getWardrobeUnlockCatalogue()),visible=[...new Set(all.map(e=>e.universe))];
 const keys=new Set(OFFICIAL_COSTUMES_R13.map(e=>e.key));
 const isNew=e=>keys.has(e.id.slice(e.id.lastIndexOf(':')+1));
 const additions=all.filter(isNew),old=all.filter(e=>!isNew(e)&&!e.id.split(':').at(-1).startsWith('r14-'));
@@ -25,7 +26,9 @@ test('R13 has 33 source definitions, 186 exact assignments, nine previously unco
  assert.equal(OFFICIAL_COSTUMES_R13.length,33);assert.equal(keys.size,33);assert.equal(additions.length,186);
  assert.equal(new Set(additions.map(e=>e.actorKey)).size,9);assert.equal(ALL_OFFICIAL_WARDROBE.length,176+OFFICIAL_COSTUMES_R14.length);
  assert.equal(all.filter(e=>e.origin==='OFFICIAL').length,335+OFFICIAL_COSTUMES_R14.reduce((n,c)=>n+c.actorIds.length,0));assert.equal(all.length,20139+OFFICIAL_COSTUMES_R14.reduce((n,c)=>n+c.actorIds.length,0));
- assert.equal(new Set(all.filter(e=>e.origin==='OFFICIAL'&&!e.id.split(':').at(-1).startsWith('r14-')).map(e=>e.actorKey)).size,54);assert.equal(byKey.size,4936);
+ assert.equal(new Set(all.filter(e=>e.origin==='OFFICIAL'&&!e.id.split(':').at(-1).startsWith('r14-')).map(e=>e.actorKey)).size,54);assert.equal(byKey.size,4937);
+ assert.ok(byKey.has(wardrobeActorKey({id:'tail_concerto_red_vest_kitten',universe:'Tail Concerto'})));
+ assert.equal(new Set(all.map(row=>row.actorKey)).size,4936);
 });
 test('all 19953 previous entitlement IDs retain the exact SHA-256',()=>{
  assert.equal(old.length,19953);assert.equal(createHash('sha256').update(JSON.stringify(old.map(e=>e.id).sort())).digest('hex'),'3b4fdc6ce85e908b3760b6aa0d3e45f62eb53b8c16e161b7f26c8905271d956c');

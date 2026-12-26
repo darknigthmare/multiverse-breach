@@ -1,3 +1,4 @@
+export {drawGlass} from '../../src/game/glassArt.js';
 import { drawHuntBeast } from '../../src/game/huntArt.js';
 import { drawWarden } from '../../src/game/sanctumSprite.js';
 import { drawSuture } from '../../src/game/sutureArt.js';

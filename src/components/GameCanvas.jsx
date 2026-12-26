@@ -1,5 +1,6 @@
+import { finishGlass } from '../game/stainedGlass.js';
 import HuntOrders from './HuntOrders.jsx';
-import { huntPlan, huntEnemy, huntGrade } from '../game/districtHunts.js';
+import { huntPlan, huntEnemy, huntGrade, huntLevels } from '../game/districtHunts.js';
 import { suturePlan, sutureOpponents } from '../game/districtRpgMissions.js';
 import { battleItemReceipt } from '../game/battleItemReceipt.js';
 import { isEventAccent } from '../game/combatEventBuffs.js';
@@ -1291,6 +1292,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       battleCompletedRef.current = true;
       setBattleCompleted(true);
       setBattleResult(result);
+      if(stage.glass?.mode==='tactics' && summary?.mode==='Tactics'){
+        const glassReceipt=finishGlass({...stage.glass,party:engineRef.current.heroes.length},result,summary);
+        if(glassReceipt)summary={...summary,glassReceipt};
+      }
       setBattleSummary(summary);
       sound.stopBgm();
       onSessionComplete?.(result, summary);
@@ -2296,7 +2301,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     && !stage.nonCombatTrial
     && preMatchAnnouncement?.locked !== false;
   const victoryRewardText = huntPlan(stage) && battleSummary?.mode==='Hunt'
-    ? (lang==='fr'?'Compagnon de la Cité':'City companion')+' · '+stage.displayName[lang]+' · '+(lang==='fr'?'Rang ':'Rank ')+huntGrade(battleSummary)
+    ? (battleSummary.tier?huntLevels[battleSummary.tier][lang==='fr'?0:1]:(lang==='fr'?'Compagnon de la Cité':'City companion'))+' · '+stage.displayName[lang]+' · '+(lang==='fr'?'Rang ':'Rank ')+huntGrade(battleSummary)
     : stage.isCustomBattle
     ? (lang === 'fr'
         ? 'Simulation terminee. Aucun Or, Fragment, Jeton ou progression de campagne n est attribue.'
@@ -2319,6 +2324,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     : [];
   const tacticsResultLines = battleSummary?.mode === 'Tactics'
     ? [
+      ...(battleSummary.glassReceipt?[lang==='fr'?'◆ Vitrail · Volet Tactique restauré':'◆ Stained glass · Tactics pane restored']:[]),
       `${lang === 'fr' ? 'Terrain' : 'Battlefield'}: ${battleSummary.battlefieldLabel?.[lang] || battleSummary.battlefieldId}`,
       `${lang === 'fr' ? 'Rang' : 'Grade'} ${battleSummary.grade} | Score ${battleSummary.score} | Objectif ${battleSummary.objectivePct}%`,
       `${battleSummary.objectiveText?.[lang] || battleSummary.objective} | ${lang === 'fr' ? 'Tours' : 'Turns'}: ${battleSummary.turnsElapsed}`,
@@ -2345,6 +2351,10 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const huntResultLines=battleSummary?.mode==='Hunt' ? [
     (lang==='fr'?'Parades':'Parries')+' · '+battleSummary.blocks+' · '+(lang==='fr'?'Erreurs':'Misses')+' · '+battleSummary.misses,
     (lang==='fr'?'Phases parées':'Phases parried')+' · '+battleSummary.stars+'/3',
+    ...(battleSummary.tier?[
+      (lang==='fr'?'Sceaux brisés':'Seals broken')+' · '+battleSummary.seals+'/'+battleSummary.tier*3+' · '+(battleSummary.time/60).toFixed(1)+' s',
+      (lang==='fr'?'Secours':'Rallies')+' · '+battleSummary.rallies+' · '+(lang==='fr'?'Échos':'Echoes')+' · '+battleSummary.risks
+    ]:[]),
     ...(battleSummary.assisted?[lang==='fr'?'Parade automatique · rang A maximum':'Auto-parry · maximum rank A']:[])
   ] : [];
   const suture = engineRef.current?.suture;
@@ -2565,7 +2575,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       <div className="combat-scene-fill" aria-hidden="true" />
       <header className="combat-hud-header">
         <div className="combat-mission-heading">
-          <span>{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}
+          <span>{!!hunt?.plan.tier && <b className="hunt-seals">{huntLevels[hunt.plan.tier][lang==='fr'?0:1]} · {lang==='fr'?'Sceaux':'Seals'} {hunt.armor}/{hunt.plan.tier} · </b>}{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}
             {suture && <b data-suture-alert> · {suture.status(engineRef.current,lang)}</b>}
             {campaignArena && !hunt && engineRef.current?.maxWaves > 0 && <> · {lang === 'fr' ? 'Vague' : 'Wave'} {engineRef.current.wave}/{engineRef.current.maxWaves}</>}
           </span>

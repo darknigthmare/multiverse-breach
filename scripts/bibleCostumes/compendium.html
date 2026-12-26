@@ -102,10 +102,11 @@ code{font-size:.84rem;color:var(--dim)}
  <p class="small rule">Les deux propositions conservent l’identité, l’espèce, l’âge apparent, les proportions, les pouvoirs et leurs limites. Les matières sont décoratives. Elles ne changent ni la mission ni les capacités.</p>
  <section id="mantles" hidden>
   <h2>Expéditions</h2>
-  <p>Deux pièces animées du vestiaire, incluses avec le personnage. Le dos passe derrière le corps et le plastron par-dessus.</p>
+  <p>Deux pièces animées du vestiaire, incluses avec le personnage. Combine les dos et les calques avant. Un anneau, un fanion ou un reflet encadre les formes sans vêtement.</p>
   <div class="tools">
-   <select aria-label="Calque" id="layer"><option value="both">Ensemble</option><option value="rear">Dos</option><option value="front">Plastron</option></select>
+   <select aria-label="Calque" id="layer"><option value="both">Ensemble</option><option value="rear">Dos</option><option value="front">Avant</option></select>
    <select aria-label="Image" id="phase"><option value="0">Image 1</option><option value="1">Image 2</option><option value="2">Image 3</option><option value="3">Image 4</option></select>
+   <button id="mix" type="button" aria-pressed="false">Échanger les calques avant</button>
    <button id="motion" type="button" aria-pressed="false">Animer</button>
   </div>
   <div class="pair"></div>
@@ -168,7 +169,10 @@ function fitMantles(record){
  layer.value='both';
  const pair=area.querySelector('.pair');
  pair.replaceChildren();
- const views=items.map(piece=>{
+ const mix=byId('mix');
+ let swap=false;
+ const views=items.map((piece,k)=>{
+   const clasp=()=>items[swap?1-k:k];
    const panel=document.createElement('div'),title=document.createElement('h3');
    const label=document.createElement('p'),canvas=document.createElement('canvas'),tools=document.createElement('div');
    title.textContent=piece.guest?'Crossover':'Nexus';
@@ -179,30 +183,41 @@ function fitMantles(record){
    tools.className='tools';
    for(const front of [false,true]){
      const button=document.createElement('button');
-     button.textContent=(front?'Plastron':'Dos')+' PNG';
+     button.textContent=(front?'Avant':'Dos')+' PNG';
      button.type='button';
      button.onclick=()=>{
        const strip=document.createElement('canvas'),link=document.createElement('a');
        strip.width=256;
        strip.height=56;
-       for(let i=0;i<4;i++)paintMantleLayer(strip.getContext('2d'),piece,i,front,null,i*64);
+       const sample=front?clasp():piece;
+       for(let i=0;i<4;i++)paintMantleLayer(strip.getContext('2d'),sample,i,front,null,i*64);
        link.href=strip.toDataURL();
-       link.download=record.id+'-'+(piece.guest?'cross':'nexus')+'-'+(front?'plastron':'dos')+'.png';
+       link.download=record.id+'-'+(sample.guest?'cross':'nexus')+'-'+(front?'plastron':'dos')+'.png';
        link.click();
      };
      tools.append(button);
    }
    panel.append(title,label,canvas,tools);
    pair.append(panel);
-   return {piece,ctx:canvas.getContext('2d')};
+   return {piece,clasp,label,ctx:canvas.getContext('2d')};
  });
  function draw(){
-   for(const {piece,ctx} of views){
+   for(const {piece,clasp,ctx} of views){
      ctx.clearRect(0,0,64,56);
      if(layer.value!=='front')paintMantleLayer(ctx,piece,+phase.value,false);
-     if(layer.value!=='rear')paintMantleLayer(ctx,piece,+phase.value,true);
+     if(layer.value!=='rear')paintMantleLayer(ctx,clasp(),+phase.value,true);
    }
  }
+ function pairLabels(){
+   mix.setAttribute('aria-pressed',String(swap));
+   mix.textContent=swap?'Revenir aux duos d’origine':'Échanger les calques avant';
+   for(const {piece,clasp,ctx,label} of views){
+     label.textContent=piece.style.fr+' · '+piece.host+(swap?' / Avant · '+clasp().style.fr:'');
+     ctx.canvas.setAttribute('aria-label',label.textContent);
+   }
+ }
+ mix.onclick=()=>{swap=!swap;pairLabels();draw();};
+ pairLabels();
  layer.onchange=draw;
  phase.onchange=()=>{stop();draw();};
  motion.onclick=()=>{

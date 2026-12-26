@@ -1,3 +1,6 @@
+import { restorePane } from '../src/game/stainedGlass.js';
+import { huntStage } from '../src/game/districtHunts.js';
+import { recordCustomBattleResult } from '../src/game/customBattleHistory.js';
 import { createSceneInputs } from '../src/game/sceneInputs.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -477,8 +480,8 @@ assert.ok(callbackSource.startsWith('(report = {}) => {') && callbackSource.ends
 test('real Hub callback credits wallets once and keeps results until acknowledgement', () => {
   let gold = 300, shards = 80, progress = { extinctionCareer: { receipts: [] } };
   const exits = [];
-  const finish = new Function('normalizeExtinctionReport', 'applyExtinctionReport', 'extinctionReceiptsRef', 'activityProgress', 'setGold', 'setBreachShards', 'setActivityProgress', 'finishDedicatedGame', `return (${callbackSource});`)(
-    normalizeExtinctionReport, applyExtinctionReport, { current: new Set() }, progress,
+  const finish = new Function('restorePane', 'normalizeExtinctionReport', 'applyExtinctionReport', 'extinctionReceiptsRef', 'activityProgress', 'setGold', 'setBreachShards', 'setActivityProgress', 'finishDedicatedGame', `return (${callbackSource});`)(
+    restorePane, normalizeExtinctionReport, applyExtinctionReport, { current: new Set() }, progress,
     update => { gold = update(gold); }, update => { shards = update(shards); },
     update => { progress = update(progress); }, mode => exits.push(mode)
   );
@@ -505,3 +508,40 @@ test('gear comparison includes both gained stats and bonuses lost by replacing t
   ]);
 });
 
+
+test('the three Hub callbacks restore the same glass across reports and ignore wrong modes, defeats and repeats', () => {
+  const world = 'Neon Requiem';
+  const id = huntStage(world).id;
+  let progress = { districtHunts: { [world]: { id, grade: 'A', blocks: 2 } } };
+  const handlers = {
+    restorePane, recordCustomBattleResult, normalizeExtinctionReport, applyExtinctionReport,
+    extinctionReceiptsRef: { current: new Set() }, activityProgress: progress,
+    setActivityProgress: update => { progress = update(progress); },
+    setGold() {}, setBreachShards() {}, finishDedicatedGame() {}
+  };
+  function bind(name) {
+    const prefix = 'const finish' + name + 'Session = useCallback(';
+    const start = hub.indexOf(prefix) + prefix.length;
+    const source = hub.slice(start, hub.indexOf('\n  }, [', start) + 4);
+    return new Function(...Object.keys(handlers), 'return (' + source + ');')(...Object.values(handlers));
+  }
+  const fps = bind('Extinction'), race = bind('Race'), custom = bind('Custom');
+  const receipt = mode => ({ world, id, mode });
+  const mask = () => progress.districtGlass?.[world]?.mask ?? 0;
+  race({ reason: 'abandoned', report: { glassReceipt: receipt('race') } });
+  race({ reason: 'completed', report: { glassReceipt: receipt('fps') } });
+  fps(result({ runId: 'lost', result: 'defeat', glassReceipt: receipt('fps') }));
+  assert.equal(mask(), 0);
+  race({ reason: 'completed', report: { glassReceipt: receipt('race') } });
+  assert.equal(mask(), 1);
+  fps(result({ glassReceipt: receipt('fps') }));
+  fps(result({ glassReceipt: receipt('fps') }));
+  assert.equal(progress.extinctionCareer.runs, 2);
+  assert.equal(mask(), 3);
+  const tactics = { mode: 'Tactics', reason: 'completed', summary: { glassReceipt: receipt('tactics') } };
+  custom({ ...tactics, result: 'defeat' });
+  assert.equal(mask(), 3);
+  custom({ ...tactics, result: 'victory' });
+  assert.equal(mask(), 7);
+  assert.deepEqual(progress.customBattleFormats, ['Tactics']);
+});

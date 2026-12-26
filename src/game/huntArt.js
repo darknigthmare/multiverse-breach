@@ -1,6 +1,6 @@
 // Orthographic cut-out puppets. Feet always sit at (0,0), including on
 // transparent field sheets. The tiny scout uses the same articulated model.
-export function drawHuntBeast(c,site,x,y,size,phase,time,windup=0,hit=false){
+export function drawHuntBeast(c,site,x,y,size,phase,time,windup=0,hit=false,tier=0,armor=0){
   const {mode,color,material}=site;
   const {metal,base,shade,light}=material;
   const ink='#060d1b',glow=hit?'#fff':windup>.73?'#ff8b69':color;
@@ -32,6 +32,29 @@ export function drawHuntBeast(c,site,x,y,size,phase,time,windup=0,hit=false){
   const grounded=['duel','defense','freight'].includes(mode);
   const height=grounded?40+sway:52+3*sway;
   c.translate(0,-height+windup*4);
+  if(tier){
+    // A rotating set of ribs stays attached to the torso. It folds open
+    // as the seals shatter, leaving the central silhouette exposed.
+    const edge=tier===2?'#ff8fa9':'#8de6ff';
+    mirror(dir=>{
+      const angle=Math.sin(t+dir)*.045;
+      c.rotate(angle-(tier-armor)*.25);
+      for(let i=0;i<phase;i++){
+        c.rotate(.31);
+        poly([10,-21,18,-39,23,-42-tier*3,26,-32,23,-20],shade,edge,1.3);
+        poly([19,-34,22,-39,23,-25],edge,null);
+      }
+    });
+    if(armor){
+      c.save();
+      c.rotate(t*.14);
+      for(let n=0;n<6;n++){
+        c.rotate(Math.PI/3);
+        poly([-14,-39,0,-43,14,-39],null,edge,1.2);
+      }
+      c.restore();
+    }
+  }
   if(phase===3){
     c.save();c.rotate(-t*.21);
     for(let k=0;k<8;k++){
@@ -135,18 +158,40 @@ export function drawHuntBeast(c,site,x,y,size,phase,time,windup=0,hit=false){
     orb(0,-3,8+windup*2,ink,gold);orb(0,-3,4+windup*2,glow,null);
     orb(-1,-5,1.7,'#fff',null);
   }
+  if(armor){
+    // One diamond for each remaining quarter of protected health.
+    for(let i=0;i<armor;i++){
+      const ax=(i-(armor-1)/2)*17,ay=19+sway*1.6;
+      const edge=armor===2?'#ff8fa9':'#8de6ff';
+      c.save();c.translate(ax,ay);
+      poly([-8,0,0,-10,8,0,0,10],ink,edge,1.6);
+      poly([-4,0,0,-6,4,0,0,6],edge,null);c.restore();
+    }
+  }
   c.restore();
 }
 
 export function paintHuntSignal(ctx,engine){
   const {hunt,width,height,enemies}=engine;
   const actor=enemies[0],k=hunt.order[hunt.cursor];
+  if(actor?.currentHp>0 && hunt.plan.tier && !hunt.rest && hunt.step==='choice'){
+    ctx.save();
+    const cx=actor.x,cy=actor.y-height*.15;
+    for(const [i,tint] of ['#ffda82','#86f4bf','#ffa4c3'].entries()){
+      const node=hunt.plan.site.nodes[i];
+      ctx.strokeStyle=tint;ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.quadraticCurveTo(node.x*width,cy-height*.19,node.x*width,node.y*height-13);ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
   if(!actor?.currentHp || hunt.rest || k==null)return;
   const node=hunt.plan.site.nodes[k];
   const x=node.x*width,y=node.y*height;
   const ready=1-hunt.ticks/hunt.duration;
   ctx.save();
-  ctx.strokeStyle=ready>.72?'#ff866d':'#ffce70';ctx.lineWidth=2;
+  ctx.strokeStyle=ready>.72?'#ff866d':hunt.step==='risk'?'#ff9bbd':'#ffce70';ctx.lineWidth=2;
   ctx.beginPath();
   ctx.ellipse(x,y,width*.041,width*.017,0,-Math.PI/2,Math.PI*2*ready-Math.PI/2);ctx.stroke();
   ctx.setLineDash([6,5]);

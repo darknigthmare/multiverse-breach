@@ -1,0 +1,55 @@
+dialog.mb-arcades {
+  color:#edf9ff; background:#101f32; border:1px solid #639398; border-radius:12px;
+  max-width:min(1120px,100%); width:100%; min-width:0; max-height:98dvh; padding:0;
+  overflow:auto; overscroll-behavior:contain; margin:auto; box-sizing:border-box;
+  font:500 15px/1.35 system-ui; text-align:left; overflow-wrap:anywhere; color-scheme:dark;
+}
+.mb-arcades * {box-sizing:border-box}
+.mb-arcades::backdrop {background:#020a17de}
+.mb-arcades [hidden] {display:none!important}
+.mb-arcades header {display:flex;align-items:center;gap:8px;padding:12px;background:#0b1528;border-bottom:1px solid #446074}
+.mb-arcades header div {margin-inline-end:auto;min-width:0}
+.mb-arcades header h2 {margin:0;color:#ffdd94;font:750 22px/1.35 system-ui}
+.mb-arcades small,.mb-arcades .arc-state b:last-child {color:#81ffd9}
+.mb-arcades button {
+  color:#ecfafc;background:#183245;border-radius:6px;border:1px solid #597c8e;
+  padding:6px 12px;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation;
+  font:700 14px/1.2 system-ui;letter-spacing:normal;text-align:center
+}
+.mb-arcades button:focus-visible {outline:2px solid #fff;outline-offset:1px}
+.mb-arcades button:hover {background:#24516a}
+.mb-arcades button[aria-pressed=true] {border-color:#63f7cd;color:#84ffea}
+.arc-panels {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:center}
+.arc-scene {position:relative;background:#07101f}
+.arc-scene canvas {display:block;width:100%;height:auto;cursor:crosshair;image-rendering:pixelated;touch-action:manipulation}
+.arc-scene canvas:last-child {position:absolute;width:27%;top:0;right:0;border-left:2px solid #132434;border-bottom:2px solid #132434}
+.arc-panels section {display:grid;align-content:center;gap:10px;padding:16px;min-width:0}
+.arc-panels .arc-state,.arc-footer {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.arc-panels .arc-state {color:#c3dce5}
+.arc-goal {display:grid;gap:3px;min-height:62px;align-content:start}
+.arc-goal strong {color:#ffdc91;font-weight:750}
+.arc-panels button.arc-main {background:#ffcf77;color:#1c2330;border-color:#ffe890;font-size:16px}
+.arc-panels .arc-main:hover {background:#ffde9e}
+.arc-keys {display:grid;grid-template-columns:repeat(4,1fr) 2fr;gap:5px}
+.arc-keys button {padding:2px;font-size:20px}
+.arc-keys button:last-child {font-size:13px}
+.arc-panels section p,.mb-arcades .arc-paused {margin:0;color:#c1d9e3;font:500 14px/1.35 system-ui}
+.arc-panels section .arc-token {padding:8px;border-left:3px solid #72ebd1;background:#0b1528;color:#beffed}
+.mb-arcades .arc-paused {padding:28px}
+@media (max-width:800px) {
+  .arc-panels {grid-template-columns:minmax(0,1fr)}
+  .mb-arcades header {padding:8px;gap:5px}
+  .mb-arcades header h2 {font-size:17px}
+  .mb-arcades header button {padding-inline:7px}
+  .arc-panels section {padding:10px;gap:6px}
+  .arc-goal {min-height:0}
+}
+@media (max-width:700px) {
+  .arc-scene canvas:last-child {width:35%}
+}
+@media (max-height:510px) and (min-width:640px) {
+  .arc-panels {grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);align-items:start}
+  .arc-panels section {padding:8px;gap:4px}
+  .arc-goal {min-height:0}
+  .mb-arcades header {padding:6px}
+}

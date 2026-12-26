@@ -121,6 +121,7 @@ export default function RpgTargetingPanel({ targeting, lang, paused, wait, onWai
                     {sourceEffect?.label || EFFECT_LABELS[estimate.effect]?.[locale] || estimate.effect}
                     {(estimate.amount > 0 || estimate.effect === 'damage' && estimate.max > 0) && !sourceEffect?.hideDamageEstimate ? ` ${estimate.min === estimate.max ? estimate.amount : `${estimate.min}–${estimate.max}`}` : ''}
                     {!sourceEffect && estimate.effect === 'control' && Number.isFinite(controlDuration) && controlDuration > 0 ? ` · ${controlDuration.toLocaleString(fr ? 'fr-FR' : 'en-US')} s` : ''}
+                    {estimate.blockedByHuntSeal && <div>{fr ? 'Ferme le ciblage et pare pour briser les sceaux.' : 'Close targeting and parry to break the seals.'}</div>}
                     {estimate.blockedByFinale && <div>{fr ? 'Interviens dans l’arsenal' : 'Use the mission action in the arsenal'}</div>}
                     {estimate.blockedByKryll && <div>{fr ? 'Bouclier actif' : 'Shield active'}</div>}
                     {estimate.blockedByAztecCurse && <div>{fr ? 'Malédiction active' : 'Curse active'}</div>}

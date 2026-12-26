@@ -1,3 +1,4 @@
+import { arcadeRecord } from '../game/mosaicArcades.js';
 import { worksiteRecord } from '../game/mosaicWorksites.js';
 import MosaicCityClock from './MosaicCityClock.jsx';
 import MosaicDistrictTrial, { TrialMapPins } from './MosaicDistrictTrial.jsx';
@@ -219,6 +220,14 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         <b>{site.wing+1} · {site.name[fr?0:1]} {score.master?'★★':score.normal?'★':''}</b>
         <span>{site.location[fr?0:1]}</span>
         <span>{fr?'S’y rendre':'Walk there'} →</span>
+      </button>;
+    })}</div>}
+    {worksites.length===2 && <div className="mosaic-wing-list">{worksites.map(({site,trial:task})=>{
+      const pass=arcadeRecord(progress,district.id,task.interior,site.wing);
+      return <button type="button" key={site.id} data-arcade-walk={site.wing} onClick={()=>onTrial('arcade',site.wing)}>
+        <b>Arcades · {1+site.wing} → {2-site.wing} {pass?.gold?'★★':pass?'★':''}</b>
+        <span>{fr?'Trois boutiques et une livraison':'Three shops and a delivery'}</span>
+        <span>{fr?'Entrée':'Entrance'} · {site.location[fr?0:1]}</span>
       </button>;
     })}</div>}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}

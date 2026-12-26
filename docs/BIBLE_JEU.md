@@ -5,6 +5,8 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
+**Arcades, défis et collections du 26 décembre 2026** · [Livraisons de la Cité](bible/CITE.md#les-arcades) · [Vétéran et Cauchemar](bible/TERRAINS.md#traques--vétéran-et-cauchemar) · [Vitraux](bible/TERRAINS.md#vitraux-de-la-cité) · [Échanger les calques du vestiaire](bible/README.md#expéditions-dans-les-525-univers)
+
 **Traques et ateliers du 26 décembre 2026** · [Boss des quartiers](bible/TERRAINS.md#traques-de-quartier) · [Ateliers et broches](bible/CITE.md#portes-et-broches) · [Spéciales des agents](bible/doublures.html) · [Vestiaire Expéditions](bible/costumes.html#arca_nova) · [Mesures](bible/README.md)
 
 **Expéditions et tenues du 26 décembre 2026** · [Sutures et calques RPG](bible/terrains.html?world=Halo) · [Sanctuaire de Neon Requiem](bible/interieurs.html?world=Neon%20Requiem&sanctum=1) · [Maîtrise des Veilleurs](bible/veilleurs.html) · [Comparateur de finitions](bible/costumes.html) · [Couverture et limites](bible/README.md)

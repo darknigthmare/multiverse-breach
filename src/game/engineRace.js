@@ -527,7 +527,7 @@ export class EngineRace {
     garageUpgrades = {},
     kartLoadout = null,
     pilotSpec = null,
-    { timeTrial = false, rally = false, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
+    { timeTrial = false, rally = false, glassSupport = 0, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
   ) {
     this.lang = 'fr';
     this.width = width;
@@ -536,6 +536,7 @@ export class EngineRace {
     this.trackId = trackId;
     this.timeTrialEnabled = timeTrial;
     this.rallyEnabled = !timeTrial && rally;
+    this.glassTrack = !timeTrial && !rally && [4,7].includes(glassSupport) ? {trackId,seconds:glassSupport}:null;
     this.linePlan = timeTrial || rally ? null : linePlan;
     this.scouting = scouting;
     this.referenceLap = referenceLap;
@@ -950,6 +951,9 @@ export class EngineRace {
     if (this.countdown === 0) {
       this.time += dt;
       if (this.raceState === 'countdown') this.raceState = 'running';
+    }
+    if(previousCountdown>0 && this.countdown===0 && this.glassTrack?.trackId===this.track.id){
+      this.player.shield=Math.max(this.player.shield,this.glassTrack.seconds);
     }
     if (previousCountdown > 0 && this.countdown === 0 && this.startBoostWindow) {
       this.player.boost = Math.max(this.player.boost, 0.95);

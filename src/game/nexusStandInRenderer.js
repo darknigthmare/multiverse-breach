@@ -422,13 +422,15 @@ function chestInlay(tile,part,x,y,actor){
 
 const noInk={tile(){},stamp(){},link(){}};
 
-function figure(ctx, unit, suit, actor, pose, brush, layer) {
+function figure(ctx, unit, suit, actor, pose, brush, layer, dressing) {
   const {stamp,tile} = brush;
   const {build,gear,helm} = suit;
   const up = build==='weaver', hovering = up || build==='drifter', crawler=build==='crawler';
   const x = pose.lean;
   const y = (crawler ? -16 : build==='drifter' ? -22 : -24)
     + pose.lift + (pose.guarding ? (hovering ? 1 : 3) : 0) + (pose.stagger ? 1 : 0);
+  const accessory=dressing?.(x,y);
+  accessory?.(false);
   if(layer==='gear' || layer==='all')equipment(brush,gear,x,y,pose);
   if(layer==='gear')return;
   // For the isolated effect pass, resolve the very same moving hand socket
@@ -457,6 +459,7 @@ function figure(ctx, unit, suit, actor, pose, brush, layer) {
     if (!crawler) forearm(brush,pose,suit,-1,x,y);
     stamp(chest[build],x,y);
     chestInlay(tile,chest[build],x,y,actor);
+    accessory?.(true);
     [hx,hy] = crawler ? tool(brush,gear,x,y,pose) : forearm(brush,pose,suit,1,x,y);
     const headX=x+(pose.stagger ? -2 : pose.moving ? 2 : 1);
     stamp(helm,headX,y-helm.height+2+(pose.guarding?1:0));
@@ -540,7 +543,7 @@ const fallenHeight = {
   briar: 17, arch: 12, feathers: 15
 };
 
-export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height) {
+export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height,garment) {
   if (!Number.isFinite(height) || height<=0) return;
   const unit=height/47;
   const pose=posture(actor,time,suit.gear);
@@ -552,7 +555,9 @@ export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height) {
   ctx.beginPath();
   ctx.ellipse(0,0,unit*(suit.build==='crawler'?16:10),unit*1.7,0,0,Math.PI*2);
   ctx.fill();
-  paintCrew(ctx,unit,suit,actor,pose,'all');
+  const dressing=garment && actor.mantleId && !pose.down
+    ? (cx,cy)=>garment(ctx,actor,suit,time,cx,cy,unit) : undefined;
+  paintCrew(ctx,unit,suit,actor,pose,'all',dressing);
   ctx.restore();
   // Draw the review notice in screen space, independent of facing and KO.
   const top = pose.down ? 42 : suit.build==='crawler' ? 35 : 44;
@@ -560,13 +565,13 @@ export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height) {
   ctx.restore();
 }
 
-function paintCrew(ctx,unit,suit,actor,pose,layer){
+function paintCrew(ctx,unit,suit,actor,pose,layer,dressing){
   if (pose.down) {
     const extent=fallenHeight[suit.gear];
     ctx.translate((suit.build==='crawler'?13:17)*unit,-extent*unit);
     ctx.rotate(-Math.PI/2);
   }
-  figure(ctx,unit,suit,actor,pose,brushes(ctx,unit,paintFor(suit,actor)),layer);
+  figure(ctx,unit,suit,actor,pose,brushes(ctx,unit,paintFor(suit,actor)),layer,dressing);
 }
 
 // Export original crew art only. Ground shadows and review badges belong to

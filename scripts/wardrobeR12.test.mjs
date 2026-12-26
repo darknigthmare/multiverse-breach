@@ -1,3 +1,4 @@
+import {throughR14} from './fixtures/wardrobeR14Catalogue.mjs';
 import { OFFICIAL_COSTUMES_R14, WARDROBE_SOURCE_SCOPES_R14 } from '../src/game/wardrobeOfficialR14.js';
 import { OFFICIAL_COSTUMES_R13, WARDROBE_SOURCE_SCOPES_R13 } from '../src/game/wardrobeOfficialR13.js';
 import test from 'node:test';
@@ -14,7 +15,7 @@ import { getWardrobeUnlockCatalogue, getWardrobeBoosterPool, getWardrobeBoosterP
 const actors=[createPlayerHero(),...HEROES_DB];
 for(const [u,r] of Object.entries(ENEMIES_DB))for(const a of [...r.monsters,...r.bosses,r.worldBoss].filter(Boolean))actors.push({...a,universe:a.universe||u});
 const byKey=new Map(actors.map(a=>[wardrobeActorKey(a),a]));
-const all=getWardrobeUnlockCatalogue(),visible=[...new Set(all.map(e=>e.universe))];
+const all=throughR14(getWardrobeUnlockCatalogue()),visible=[...new Set(all.map(e=>e.universe))];
 const keys=new Set(OFFICIAL_COSTUMES_R12.map(c=>c.key));
 const isNew=e=>keys.has(e.id.slice(e.id.lastIndexOf(':')+1));
 const r13Keys=new Set([...OFFICIAL_COSTUMES_R13,...OFFICIAL_COSTUMES_R14].map(e=>e.key));
@@ -27,7 +28,9 @@ test('26 definitions bind to 29 exact rights across ten newly documented actors'
  assert.equal(OFFICIAL_COSTUMES_R12.length,26);assert.equal(keys.size,26);assert.equal(added.length,29);
  assert.equal(new Set(added.map(e=>e.actorKey)).size,10);assert.equal(ALL_OFFICIAL_WARDROBE.length,143+OFFICIAL_COSTUMES_R13.length+OFFICIAL_COSTUMES_R14.length);
  assert.equal(all.filter(e=>e.origin==='OFFICIAL').length,149+r13Bindings);assert.equal(all.length,19953+r13Bindings);assert.equal(previous.length,19924);
- assert.equal(byKey.size,4936);assert.equal(new Set(all.filter(e=>e.origin==='OFFICIAL'&&!e.id.split(':').at(-1).startsWith('r14-')).map(e=>e.actorKey)).size,54);
+ assert.equal(byKey.size,4937);
+ assert.ok(byKey.has(wardrobeActorKey({id:'tail_concerto_red_vest_kitten',universe:'Tail Concerto'})));
+ assert.equal(new Set(all.map(row=>row.actorKey)).size,4936);assert.equal(new Set(all.filter(e=>e.origin==='OFFICIAL'&&!e.id.split(':').at(-1).startsWith('r14-')).map(e=>e.actorKey)).size,54);
 });
 test('all 19924 pre-R12 IDs have unchanged digest',()=>assert.equal(createHash('sha256').update(JSON.stringify(previous.map(e=>e.id).sort())).digest('hex'),'6b300ad5b03f8b8770478359b1e9926266b54bd39177883f528b47642e8b40dd'));
 for(const row of OFFICIAL_COSTUMES_R12)for(const actorId of row.actorIds){

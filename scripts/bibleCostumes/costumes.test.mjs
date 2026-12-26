@@ -86,8 +86,8 @@ test('two included finishes, four regional collections and 405 supplementary bad
 test('the offline cutting table exports only independent, original expedition layers',()=>{
   const text=readFileSync(output,'utf8');
   const {mantles}=JSON.parse(text.match(/id="samples">(.+?)<\/script>/s)[1]);
-  assert.equal(Object.keys(mantles).length,81);
-  assert.equal(Object.values(mantles).flat().length,162);
+  assert.equal(Object.keys(mantles).length,1912);
+  assert.equal(Object.values(mantles).flat().length,3824);
   for(const [id,pair] of Object.entries(mantles)){
     assert.equal(pair.length,2);
     assert.equal(pair[1].host,byId.get(id).host);

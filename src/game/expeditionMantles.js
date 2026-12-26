@@ -9,38 +9,102 @@ const styles={
   prism:['Pèlerine de cristal','Crystal mantle'],ribbon:['Étole flottante','Floating stole'],
   tide:['Traîne de marée','Tide train'],folio:['Manteau de feuillets','Folio coat'],
   kiln:['Mantelet de forge','Forge cape'],pod:['Carénage orbital','Orbital shell'],
-  flare:['Ailettes de prisme','Prismatic fins'],ivy:['Ramure de nacre','Pearl fronds']
+  flare:['Ailettes de prisme','Prismatic fins'],ivy:['Ramure de nacre','Pearl fronds'],
+  sash:['Écharpe à galons','Braided sash'],fan:['Éventail de soie','Silk fan'],
+  stole:['Étole de cérémonie','Processional stole'],peak:['Pans de messager','Courier tails'],
+  helm:['Pavois à vérins','Piston shield'],coil:['Inducteur dorsal','Dorsal coil'],
+  flute:['Volets de cuivre','Copper shutters'],blade:['Aubes de turbine','Turbine blades'],
+  lens:['Lentille de brume','Mist lens'],arc:['Arc de veille','Watch arc'],
+  comet:['Traînée de comète','Comet tail'],reef:['Couronne de corail','Coral crown'],
+  echo:['Spectre d’onde','Wave spectrum'],rail:['Balises de quai','Platform signals'],
+  beacon:['Fanions de bal','Festival flags'],bridge:['Pont de lumière','Light bridge']
 };
+
+// Existing outfits keep their hand-measured patterns. The second collection
+// borrows the host workshop's metal, stitch and silhouette from its dossier.
+// Rings, lights and framing devices stay outside non-human faces and hands.
+const frames={
+  créature:['reef','arc','comet','lens'],machine:['rail','echo','arc','bridge'],
+  écho:['echo','lens','comet','bridge'],objet:['rail','bridge','arc','beacon'],
+  mascotte:['beacon','comet','lens','reef'],ensemble:['bridge','arc','beacon','rail']
+};
+const coats={
+  tenue:['peak','sash','fan','stole'],civil:['sash','peak','stole','fan'],
+  scène:['fan','stole','sash','peak'],armure:['helm','coil','blade','flute']
+};
+const materials=[
+  ['marée','jardin','fleuve','mer','cendre'],
+  ['horloge','vapeur','cadran','train','forge','foyer'],
+  ['néon','lune','soleil','rune','facette','phare'],
+  ['fil','nœud','papier','chant','lois','livres']
+];
+
+function dossierPattern(id){
+  const {motif,standIn,universe}=bindings[id];
+  const {cut,stamp}=planInlay({id,universe},'cross');
+  const kind=standIn?'armure':cut;
+  const cuts=coats[kind]||frames[kind];
+  let seed=2166136261;
+  for(const ch of id+'|'+motif)seed=Math.imul(seed^ch.codePointAt(0),16777619)>>>0;
+  const host=materials.findIndex(group=>group.includes(stamp));
+  const local=(host+1+seed%3)%4;
+  const measure=[seed&255,(seed>>>8)&255,(seed>>>16)&255,seed>>>24];
+  return [...measure,cuts[local],cuts[host],motif,styles[cuts[local]][1],Boolean(frames[kind])];
+}
+
 const cache=new Map(),none=Object.freeze([]);
 const prefix='nexus-mantle-v1:';
 export function expeditionMantles(actor){
   const id=actor?.id;
   if(!id || !Object.hasOwn(bindings,id) || actor.universe!==bindings[id].universe)return none;
   if(!cache.has(id)){
-    const [x,y,w,h,coat,collab,fr,en]=mantleCuts[id];
+    const [x,y,w,h,coat,collab,fr,en,aura]=mantleCuts[id]||dossierPattern(id);
     cache.set(id,Object.freeze([false,true].map(guest=>{
       const cut=guest?collab:coat;
       const {cloth,thread,mark,host}=planInlay(actor,guest?'cross':'nexus');
       return Object.freeze({id:prefix+id+(guest?':cross':':nexus'),heroId:id,universe:actor.universe,
-        name:{fr,en},style:{fr:styles[cut][0],en:styles[cut][1]},host:guest?host:'Nexus de Convergence',
-        cut,guest,cloth,thread,mark,pattern:[x,y,w,h],accent:bindings[id].accent,fold:x*7+y+w*11+h+(guest?17:0)});
+        name:{fr,en:!mantleCuts[id]?styles[cut][1]:en},style:{fr:styles[cut][0],en:styles[cut][1]},host:guest?host:'Nexus de Convergence',
+        cut,guest,cloth,thread,mark,aura,pattern:[x,y,w,h],accent:bindings[id].accent,fold:x*7+y+w*11+h+(guest?17:0)});
     })));
   }
   return cache.get(id);
 }
 
+const exchanges=new Map();
+export function mantlePairs(actor,swap=false){
+  const pair=expeditionMantles(actor);
+  if(!swap || !pair.length)return pair;
+  if(!exchanges.has(actor.id)){
+    exchanges.set(actor.id,Object.freeze(pair.map((base,index)=>Object.freeze({
+      ...base,id:base.id+':swap',clasp:pair[1-index]
+    }))));
+  }
+  return exchanges.get(actor.id);
+}
+
 export function resolveMantle(actor,id){
   if(typeof id!=='string' || !id.startsWith(prefix) || actor?.sourceLocked || actor?.sourceSceneId)return null;
-  return expeditionMantles(actor).find(c=>c.id===id)||null;
+  return mantlePairs(actor,id.endsWith(':swap')).find(c=>c.id===id)||null;
+}
+
+// Battle slots can replace the catalogue ID by a side-specific ID. Resolve
+// those only during painting, never when equipping or validating a save.
+// A known catalogue ID always takes precedence over a contradictory alias.
+function renderedMantle(actor){
+  if(!actor?.mantleId)return null;
+  const source=actor.sourceHeroId || actor.sourceId;
+  if(!source || Object.hasOwn(bindings,actor.id))return resolveMantle(actor,actor.mantleId);
+  return resolveMantle({id:source,universe:actor.universe,sourceLocked:actor.sourceLocked,
+    sourceSceneId:actor.sourceSceneId},actor.mantleId);
 }
 
 // A binding is valid only for the recorded sheet, exact wearer and grid.
 // Different frame layouts and unrelated actions retain their original art.
 export function mantlePlacement(actor,path,width,height,frame){
-  const piece=resolveMantle(actor,actor?.mantleId);
+  const piece=renderedMantle(actor);
   if(!piece || actor.state==='dead' || actor.sourceLocked || actor.sourceSceneId)return null;
   const page=bindings[piece.heroId].bodies[path];
-  if(!page || page.width!==width || page.height!==height || frame.row<0 || frame.row>=page.rows
+  if(!page || page.width!==width || page.height!==height || !Number.isInteger(frame?.row) || !Number.isInteger(frame.col) || frame.row<0 || frame.row>=page.rows
     || frame.col<0 || frame.col>=page.columns)return null;
   const mount=page.anchors[frame.row*page.columns+frame.col];
   if(!mount)return null;
@@ -62,6 +126,19 @@ export function mantleLayers(ctx,actor,image,frame,time,sx,sy,dx,dy,scale){
   const mount=mantlePlacement(actor,path,image.naturalWidth,image.naturalHeight,frame);
   if(!mount)return null;
   const {piece,x,y}=mount;
+  return layerPair(ctx,doc,actor,piece,time,dx+(x-sx)*scale,dy+(y-sy)*scale,mount.sx*scale,mount.sy*scale);
+}
+
+// Crew poses carry the same socket as the chest stamp. No image request is
+// made, even for an old save that selects a piece on a withdrawn sprite.
+export function crewMantle(ctx,actor,suit,time,x,y,unit){
+  const piece=renderedMantle(actor);
+  const doc=ctx.canvas?.ownerDocument||globalThis.document;
+  if(!piece || actor.state==='dead' || !doc?.createElement ||
+    bindings[piece.heroId].standIn!==suit.gear)return null;
+  return layerPair(ctx,doc,actor,piece,time,x*unit,(y+1)*unit,unit*.68,unit*(suit.build==='crawler' ? .33 : .5));
+}
+function layerPair(ctx,doc,actor,piece,time,originX,originY,ux,uy){
   const palette=actor.spritePalette?.colors;
   const key=[piece.id,palette?.primaryColor,palette?.secondaryColor].join('|');
   let layers=sheets.get(key);
@@ -72,15 +149,13 @@ export function mantleLayers(ctx,actor,image,frame,time,sx,sy,dx,dy,scale){
     if(!brush)return null;
     for(let i=0;i<4;i++){
       paintMantleLayer(brush,piece,i,false,palette,64*i);
-      paintMantleLayer(brush,piece,i,true,palette,64*i,56);
+      paintMantleLayer(brush,piece.clasp||piece,i,true,palette,64*i,56);
     }
     if(sheets.size>=64)sheets.delete(sheets.keys().next().value);
     sheets.set(key,layers);
   }
   const moving=['run','walk','dash','jump','attack'].includes(actor.state);
   const phase=(Math.floor((Number(time)||0)/(moving?6:11))+piece.fold)&3;
-  const originX=dx+(x-sx)*scale,originY=dy+(y-sy)*scale;
-  const ux=mount.sx*scale,uy=mount.sy*scale;
   return front=>ctx.drawImage(layers,phase*64,front?56:0,64,56,
     originX-32*ux,originY-12*uy,64*ux,56*uy);
 }

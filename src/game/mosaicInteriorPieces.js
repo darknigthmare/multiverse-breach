@@ -46,6 +46,18 @@ function bitmap(ctx,pattern,palette,k) {
 export function paintScout(ctx,outfit){
   const palette=outfit?{...cloth,a:outfit.scarf||cloth.a,y:outfit.stitch||cloth.y,
     c:outfit.coat||cloth.c,b:outfit.shade||cloth.b}:cloth;
+  if(outfit?.pennant){
+    const {wing,coat,stitch,gold:bright}=outfit.pennant;
+    ctx.save();
+    if(wing)ctx.scale(-1,1);
+    ctx.fillStyle=ink;ctx.fillRect(-21,-37,6,46);
+    ctx.fillStyle=bright?gold:stitch;ctx.fillRect(-19,-36,2,43);
+    for(let i=0;i<5;i++){
+      ctx.fillStyle=ink;ctx.fillRect(-22-i*3,-36+i,5,17-2*i);
+      ctx.fillStyle=bright?gold:coat;ctx.fillRect(-21-i*3,-34+i,3,13-2*i);
+    }
+    ctx.fillStyle=bright?pearl:stitch;ctx.fillRect(-28,-30,6,4);ctx.restore();
+  }
   if(outfit?.suit)suitLayer(ctx,outfit.suit,false);
   bitmap(ctx,scout,palette,4);
   if(outfit?.suit)suitLayer(ctx,outfit.suit,true);

@@ -1,3 +1,4 @@
+import { arcadeRecord, transactArcade } from './mosaicArcades.js';
 import { worksiteFor, worksiteRecord, transactWorksite, wingEntrance } from './mosaicWorksites.js';
 import { sanctumActions, sanctumSummary } from './mosaicSanctum.js';
 import { clearedDescent } from './mosaicDescent.js';
@@ -56,7 +57,8 @@ export function trialSummary(district, progress, lang) {
       const site=worksiteFor(room,wing);
       const score=worksiteRecord(progress,district.id,room,wing);
       const i=lang==='fr'?0:1;
-      return {wing,label:site.name[i],location:site.location[i],...score};
+      const passage=arcadeRecord(progress,district.id,room,wing);
+      return {wing,label:site.name[i],location:site.location[i],passage,...score};
     });
     summary.guardian=guildFor(room,lang).name;
     summary.descent=clearedDescent(progress,district.id,room);
@@ -239,11 +241,22 @@ export function visitWorksite(trial,district,layout,obstacles,wing){
   return {...startDistrictTrial(stop,district.id,{}),counter:true,roomOnly:true,next:1,site};
 }
 
+export function visitArcade(trial,district,layout,obstacles,wing){
+  const run=visitWorksite(trial,district,layout,obstacles,wing);
+  const exit=visitWorksite(trial,district,layout,obstacles,1-wing);
+  if(!run || !exit)return null;
+  const title=format('Arcades · '+run.site.location[0],'Arcades · '+run.site.location[1]);
+  const point={...trialPoint(run),...title};
+  const task={...run.trial,title,points:[run.trial.points[0],point]};
+  return {...run,trial:task,arcade:true,exit:trialPoint(exit)};
+}
+
 export function commandCounter(run,progress,districtId,player,obstacles,command){
   if(!run?.counter || !inDoorway(run) || run.districtId!==districtId ||
     !trialInReach(run,player,obstacles))return null;
   if(run.site){
     if(run.depths || run.site!==worksiteFor(run.trial.interior,run.site.wing) || trialPoint(run).id!==run.site.id)return null;
+    if(run.arcade)return transactArcade(progress,districtId,run.trial.interior,run.site.wing,command);
     return transactWorksite(progress,districtId,run.trial.interior,run.site.wing,command);
   }
   const descent=command?.type==='clearDepths'||command?.type==='wearSuit'||sanctumActions.includes(command?.type);
@@ -349,7 +362,8 @@ export function trialReading(run, player, obstacles, lang) {
   const nearby = trialInReach(run,player,obstacles);
   let title = trialText(point,lang);
   if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
-  if(nearby && run.site)title='E · '+run.site.name[lang==='fr'?0:1];
+  if(nearby && run.arcade)title=lang==='fr'?'E · Entrer sous les arcades':'E · Enter the arcades';
+  else if(nearby && run.site)title='E · '+run.site.name[lang==='fr'?0:1];
   else if(nearby && run.depths)title=lang==='fr'?'E · Entrer dans l’annexe':'E · Enter annex';
   else if(nearby && run.counter)title=lang==='fr'?'E · Ouvrir le comptoir':'E · Open counter';
   else if(nearby && run.trial.id==='street' && point.interact)title='E · '+pulseLabel(run,lang);

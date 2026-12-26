@@ -12,7 +12,7 @@ if opts.output:opts.output.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=which('chromium'))
     errors=[]
-    for hero,width,lang in [('arca_nova',1280,'fr'),('nyra_vale',390,'fr'),('arca_nova',320,'en')]:
+    for hero,width,lang in [('arca_nova',1280,'fr'),('nyra_vale',390,'fr'),('harry',320,'en'),('dallas',390,'fr'),('cortana_fragment',320,'en')]:
         page=browser.new_page(viewport=dict(width=width,height=900),has_touch=True,reduced_motion='reduce')
         page.on('pageerror',lambda e: (errors.append(str(e)),print(e.stack[:180])))
         page.set_default_timeout(12000)
@@ -36,6 +36,13 @@ with sync_playwright() as pw:
             expect(apply).to_have_attribute('aria-pressed','true')
             assert room.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             if key=='cross' and opts.output:room.screenshot(path=opts.output/(hero+'-'+str(width)+'.png'))
+        mix=room.locator('.expedition-mix')
+        mix.tap()
+        expect(mix).to_have_attribute('aria-pressed','true')
+        apply.tap()
+        page.wait_for_function("""id=>window.__hubQA.model.heroSkins[id]==='nexus-mantle-v1:'+id+':cross:swap'""",arg=hero)
+        expect(apply).to_have_attribute('aria-pressed','true')
+        if opts.output:room.screenshot(path=opts.output/(hero+'-mix-'+str(width)+'.png'))
         button=room.locator('.expedition-actions button')
         still=room.locator('canvas').first.evaluate('c=>c.toDataURL()')
         button.tap()

@@ -334,6 +334,8 @@ python3 scripts/browserWatchCampaign.py --url http://127.0.0.1:5173
 
 ### Traques de quartier
 
+Les règles qui suivent décrivent le mode Normal. Consulte aussi [les deux difficultés avancées](#traques--vétéran-et-cauchemar) et [les récompenses des Vitraux](#vitraux-de-la-cité).
+
 Dans **Modes → RPG → Toutes les opérations → Traques**, choisis un quartier disponible. Consulte le lieu et la fiche des trois métamorphoses avant de lancer ton équipe. Les 525 contrats ont des identifiants permanents et un palmarès séparé. Le jeu filtre les univers selon les accès du profil. Le compagnon, les records et le rang récompensent cette activité facultative. Les Traques laissent intacts l’or et la progression des missions numérotées.
 
 **Parer.** Attends le signal, lis le nom de la cible et touche les bornes numérotées dans l’ordre indiqué. Au clavier, utilise les touches **1**, **2** et **3**. La première forme exige une borne, la suivante deux et la dernière trois. La séquence dépend du terrain et de la réponse précédente. Le délai se raccourcit au fil des transformations. La pause et le ciblage suspendent le signal.
@@ -399,3 +401,74 @@ python3 scripts/bibleCite/worksites.py --all
 ```
 
 L’option `--url` accepte l’adresse de la scène de test `scripts/fixtures/city-extinction.html` servie localement pour ajouter les deux parcours du jeu.
+
+### Traques · Vétéran et Cauchemar
+
+Dans **Modes → RPG → Toutes les opérations → Traques**, choisis une difficulté et un quartier. Tu peux examiner chaque forme et t’exercer avant même d’avoir accès au combat. Le filtre **Ouvertes à terminer** affiche les défis disponibles sans victoire à cette difficulté. Gagner en Normal déverrouille le Vétéran du même quartier. Sa victoire donne ensuite accès au Cauchemar. Le dossier garde les meilleurs rangs et nombres de parades séparément, ainsi que le meilleur temps de combat des deux difficultés supérieures.
+
+| Difficulté | Bornes par signal, phases 1 à 3 | Sceaux à chaque transformation | Victoires en simulation |
+|---|---|---|---|
+| Normal | 1, 2, 3 | Aucun | 525/525 · 100 % |
+| Vétéran | 2, 3, 4 | 1 | 525/525 · 100 % |
+| Cauchemar | 3, 4, 5 | 2 | 525/525 · 100 % |
+
+Chaque losange sur le boss protège un quart de ses PV maximaux. En phase 2, le sens de liaison des bornes s’inverse et le boss utilise le tir propre à sa famille. La dernière métamorphose commence avec le spécial chargé et lit son motif depuis l’autre extrémité. La prévision d’attaque du boss reste indépendante de la cible du signal. Une ouverture de ciblage suspend le signal.
+
+**Riposter.** Reproduis les chiffres puis choisis ton action. Même touches **1**, **2**, **3** au clavier et mêmes trois commandes au toucher. À chaque réussite les alliés debout gagnent dix points de spécial. Les trois choix interrompent la charge ATB du boss.
+
+| Choix | Effet |
+|---|---|
+| 1 · Frappe | Brise un sceau et retire jusqu’à 18 % des PV maximaux de la forme. |
+| 2 · Secours | Brise un sceau, rend jusqu’à 12 % des PV des alliés debout et déclenche l’avantage de la famille. |
+| 3 · Risque | Termine un écho de deux ou trois chiffres pour briser jusqu’à deux sceaux et retirer jusqu’à 36 % des PV maximaux. En cas d’échec, la puissance de l’impact augmente de 50 % avant défense. |
+
+L’écho remonte les deux dernières bornes en Vétéran et les trois dernières en Cauchemar. Pour chacune, active la borne suivante indiquée par son lien. L’ordre exact est affiché. **Essayer Risque sans chrono** permet de répéter ce geste et de corriger les touches dans le dossier, sans modifier la sauvegarde. En combat, l’assistance choisit Frappe et plafonne le résultat à A si elle intervient. Le meilleur temps compte les pas de simulation actifs à 60 par seconde.
+
+| Créature | Tir dès la phase 2 | Cible du signal | Avantage supplémentaire de Secours |
+|---|---|---|---|
+| Noctule | Vol nocturne | ATB disponible le plus rempli | +50 ATB pour cette cible si disponible |
+| Scarabée | Heurt de cuirasse | Attaque la plus forte | Le prochain coup reçu est réduit de 45 % |
+| Crabe | Pinces jumelles | Spécial le plus rempli | +25 de spécial pour le groupe |
+| Raie | Sillage | Vitesse la plus élevée | +25 ATB pour chaque allié disponible |
+| Méduse | Montée des eaux | Meilleure santé relative | Jusqu’à 20 % de PV supplémentaires pour le plus blessé |
+| Cigale | Onde de verre | Allié en action ou spécial chargé | Vide le spécial adverse |
+| Grand-duc | Piqué | Plus faible santé relative | Au moins deux secondes avant le prochain tour adverse |
+| Mante | Ciseaux | Deux défenses les plus faibles | Garde des deux cibles pendant trois secondes |
+| Lanterne | Fanal brisé | Recharge la plus longue | Rétablit les compétences de l’équipe |
+
+**Sauvegarde.** Les anciennes victoires normales restent valables. Les deux modes avancés conservent leurs propres records. La progression du scénario, les devises et le choix d’un compagnon restent indépendants. Les trois difficultés partagent chaque fois le quartier, le diadème et la maîtrise des Veilleurs.
+
+**Contrôles.** Le test du moteur a couvert 1 050 victoires avancées et 3 150 phases en envoyant les réponses Risque avec une équipe dont les attaques ordinaires sont automatiques. Les neuf effets de Secours, les coups directs, les échecs et le rechargement sont testés séparément. La difficulté pour tous les niveaux de joueurs reste à évaluer.
+
+```sh
+node --test scripts/districtHunts.test.mjs
+python3 scripts/browserDistrictHunts.py --advanced --url http://127.0.0.1:5173/index.html
+```
+
+Deux profils de test Chromium ont démarré avec les victoires préalables de leur quartier. Sur mobile en anglais (390 × 844), le Vétéran a été battu au rang A avec Secours au toucher puis assistance. Sur ordinateur en français (1 280 × 860), le Cauchemar a été vaincu au rang S avec neuf échos au clavier, six sceaux brisés et aucune erreur. Les deux parcours ont corrigé un faux pas à l’entraînement, vérifié le filtre du rang, le rechargement et le compagnon. Le parcours Cauchemar a aussi activé la finition dorée dans Vitraux après rechargement.
+
+### Vitraux de la Cité
+
+[Ouvrir les vitraux dans la Bible](terrains.html?world=Nexus%20de%20Convergence) · [Le port des capitaines](terrains.html?world=The%20Crownless%20Sea) · [Les tours de Neon Requiem](terrains.html?world=Neon%20Requiem)
+
+Une victoire en Traque ouvre le vitrail du quartier. Les vitraux apparaissent dans **Modes → RPG → Toutes les opérations → Vitraux**, sous les Traques. Le jeu retrouve aussi les Traques normales gagnées avant cette mise à jour. Pour restaurer un volet, termine son épreuve dans le même univers **après** la Traque. Les trois épreuves peuvent se jouer dans n’importe quel ordre. Le gris du dessin laisse place à la couleur à chaque réussite.
+
+| Volet | Comment le restaurer | Soutien dans le mode suivant | Après la Traque Vétéran locale |
+|---|---|---|---|
+| Kart | Choisis Course et le circuit de l’univers. Termine parmi les trois premiers avec au moins un fragment de piste. | FPS · 15 points d’armure au premier cercle | 25 points |
+| FPS | Choisis Extinction puis Résonance. Passe au sol dans les deux cercles distincts, dans n’importe quel ordre, et gagne la partie. Les quatre variantes sont admises. | Tactique · 12 points de bouclier par allié au début du combat | 20 points |
+| Tactique | Choisis Libre puis Tactique contre l’IA. Sélectionne explicitement un terrain de l’univers dans Arène. Gagne en gardant toute l’équipe debout et valide le rapport. | Kart · 4 secondes de bouclier au départ | 7 secondes |
+
+**Activer les soutiens.** Coche l’option dans Vitraux. Elle s’applique aux trois modes solo et reste enregistrée après rechargement. Les effets ne se cumulent pas avec les relectures du même résultat. Les circuits de contre-la-montre et de rallye, les arènes classiques du FPS, la sélection automatique du terrain et les parties à deux joueurs restent hors de ce système. Retirer les soutiens laisse les vitraux et les victoires intacts.
+
+**Récupérer le dessin.** Les trois volets réunis permettent de télécharger un PNG de 1 440 × 864 px. La victoire en Cauchemar débloque la finition dorée. La Bible permet d’examiner les deux finitions et d’exporter chaque volet séparément sur fond transparent, aux coordonnées exactes du cadre complet. Les volets se superposent sur une toile de même taille. Le cadre commun et les deux rosaces extérieures appartiennent à la composition complète.
+
+**Direction artistique.** Les trois fenêtres reprennent les volumes choisis pour la tour et la halle du quartier, la palette de la rue et la dernière forme de sa créature. À gauche, une route converge vers la façade. Au centre, les trois bornes soutiennent la créature. À droite, les losanges du plateau tactique se prolongent jusqu’au bâtiment. Le dessin vectoriel de `src/game/glassArt.js` réutilise la créature originale de `huntArt.js` et les profils de `mosaicOuterArchitecture.js`. Les 525 compositions partagent des motifs. Leurs deux finitions sont des récompenses de jeu distinctes du plan des illustrations CG.
+
+**Vérifications.** Les tests de données exercent les trois conditions de victoire avec des rapports simulés et les deux cercles des quatre variantes pour chacun des 525 univers. Le moteur de Kart vérifie le déclenchement au départ. Le moteur tactique vérifie l’absorption des dégâts et l’exclusion du JcJ. Les profils de test du navigateur contiennent des victoires préalables. Ils contrôlent le téléchargement, les filtres, les réglages et la transmission des soutiens aux trois menus sur 390 × 844 et 1 280 × 860. L’équilibrage et l’examen visuel exhaustif restent ouverts.
+
+```sh
+npm run test:glass
+python3 scripts/browserGlass.py --url http://127.0.0.1:5173/index.html
+python3 scripts/bibleCite/glass.py Vitraux.zip
+```

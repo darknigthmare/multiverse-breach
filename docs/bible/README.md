@@ -10,7 +10,13 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
-## Ajouts depuis `dc1fe5c42`
+## Ajouts depuis `03a98afbf`
+
+[Arcades et commerces](CITE.md#les-arcades) · [Traques avancées](TERRAINS.md#traques--vétéran-et-cauchemar) · [Vitraux et soutiens](TERRAINS.md#vitraux-de-la-cité) · [Vestiaire Expéditions](#expéditions-dans-les-525-univers)
+
+Les Arcades prolongent la promenade d’une enseigne à l’autre. Après une Traque, retrouve dans Vitraux trois épreuves du quartier qui relient le Kart, le FPS et la Tactique. Les soutiens sont désactivés à la première visite. Les activer ne coûte aucune ressource.
+
+## Ajouts précédents depuis `dc1fe5c42`
 
 [Traques de quartier](TERRAINS.md#traques-de-quartier) · [Ateliers de la Cité](CITE.md#portes-et-broches) · [Agents du Nexus](doublures.html) · [Pièces Expéditions](costumes.html#arca_nova)
 
@@ -22,14 +28,21 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 
 | Critère vérifié | Couverture | Reste |
 |---|---:|---:|
+| Cité, rues des Arcades | 525/525 · 100 % | 0 |
+| Cité, boutiques traversables | 1 575/1 575 · 100 % | 0 |
+| Cité, parcours dorés dans les deux sens | 1 050/1 050 · 100 % | 0 |
+| Traques, victoires Vétéran en simulation | 525/525 · 100 % | 0 |
+| Traques, victoires Cauchemar en simulation | 525/525 · 100 % | 0 |
+| Vitraux, volets liés aux résultats Kart, FPS et Tactique | 1 575/1 575 · 100 % | 0 |
+| Vitraux, compositions avec finitions cuivre et or | 525/525 · 100 % | 0 |
 | Cité, ateliers avec deux rangs et une broche | 1 050/1 050 · 100 % | 0 |
 | Cité, plateaux de Service et de Maîtrise résolus | 2 100/2 100 · 100 % | 0 |
 | RPG, Traques à trois phases terminées en simulation | 525/525 · 100 % | 0 |
 | Cité, compagnons obtenus par les Traques en simulation | 525/525 · 100 % | 0 |
 | Agents de terrain, spéciales de huit images | 19/19 · 100 % | 0 |
 | Expéditions, porteurs équipables dans les 24 univers originaux | 81/81 · 100 % | 0 |
-| Expéditions, porteurs équipables dans le catalogue complet | 81/1 912 · 4,24 % | 1 831 |
-| Expéditions, cases avec attache dans les 89 feuilles | 1 580/1 592 · 99,25 % | 12 |
+| Expéditions, porteurs équipables dans le catalogue complet | 1 912/1 912 · 100 % | 0 |
+| Expéditions, cases avec attache sur les 2 676 planches | 55 244/55 472 · 99,59 % | 228 |
 | Cité, quartier thématique et traversée bilingue | 525/525 · 100 % | 0 |
 | Cité, traversées réalisées dans les deux sens | 1 050/1 050 · 100 % | 0 |
 | Cité, bâtiments repères des mondes originaux | 24/24 · 100 % | 0 |
@@ -258,24 +271,36 @@ npm run bible:cite
 python3 scripts/bibleCite/crew.py --zip doublures.zip --shots /tmp/galerie-nexus
 ```
 
-### Vestiaire · Collection Expéditions
+### Expéditions dans les 525 univers
 
-Depuis le vestiaire, **81/81 porteurs des 24 univers originaux (100 % de ce groupe, 4,24 % des 1 912 fiches)** ont deux pièces animées incluses. Le joueur compare les modèles Nexus et Crossover au repos, en course, en attaque et en garde. « Animer » lance les deux aperçus. Équiper une pièce remplace la tenue ou la finition du même emplacement, conserve la palette débloquée et les caractéristiques, puis réutilise le choix enregistré dans `heroSkins`. Les scènes verrouillées conservent leur tenue.
+[Essayer deux compositions](costumes.html#arca_nova) · [Comparer un calque sur cadre](costumes.html#cortana_fragment) · [Voir les accessoires de la doublure Ajonc](costumes.html#harry)
 
-| Mesure | Couverture |
-| --- | ---: |
-| Pièces animées portables | 81 Nexus + 81 Crossover = 162/162 |
-| Masques des deux calques distincts sur les quatre images | 162/162, répartis sur 12 patrons |
-| Feuilles de corps reliées à la collection | 89 |
-| Cases munies d’une attache | 1 580/1 592 · 99,25 % |
-| Bandes PNG exportables depuis la Bible | 324, soit 1 296 cases |
+Dans le vestiaire, **Expéditions** présente deux pièces par fiche. Le bouton **Échanger les calques avant** combine le dos de l’une avec l’avant de l’autre. On peut comparer les quatre assemblages au repos, en course, en attaque ou en garde. Clique sur **Équiper** pour conserver le choix. L’échange seul change l’aperçu. **Revenir aux duos d’origine** restaure les compositions proposées. La palette du joueur reste indépendante du choix de pièce. La tenue, la finition et la pièce utilisent le même emplacement. Les scènes à tenue imposée gardent leur apparence.
 
-Le dos et le plastron encadrent le sprite animé dans le rendu commun au Nexus, au RPG, à la mêlée et à la tactique. La première attache est réglée par porteur, puis le suivi des autres poses est calculé hors jeu à partir de la planche. Douze cases de Mirelle très basses, sans corps exploitable ou réservées aux effets restent libres. Les poses K.-O. et les feuilles sans correspondance n’affichent aucune pièce. Le relevé quantifie les points d’attache. Il reste à vérifier visuellement les mouvements rapides et les croisements avec les armes, notamment sur les attaques à grande amplitude.
+| Mesure technique | Depuis la première collection | Couverture |
+|---|---:|---:|
+| Fiches avec deux pièces | 81 → 1 912 | 1 912/1 912 · 100 % |
+| Pièces animées Nexus et Crossover | 162 → 3 824 | 3 824/3 824 · 100 % |
+| Assemblages équipables, échanges compris | 162 → 7 648 | 7 648/7 648 · 100 % |
+| Patrons de découpe | 12 → 28 | 10 types de support |
+| Masques des pièces de base, dos et avant sur quatre poses | 162 → 3 824 | 3 824 silhouettes distinctes |
+| Planches avec coordonnées de pose | 89 → 2 676 | 1 893 porteurs |
+| Cases avec attache calculée | 1 580 → 55 244 | 55 244/55 472 · 99,59 % |
+| Cases avec attache parmi celles dont l’alpha atteint 128 | 1 580 → 55 244 | 55 244/55 256 · 99,98 % |
+| Doublures équipées sur leur articulation | 0 → 19 | 19/19 · 100 % |
 
-**Comptage séparé.** Ces pièces modifient la silhouette par superposition. Les 75 sprites fixes existants, les doublures et les droits des boosters conservent leur statut. Aucune approbation artistique supplémentaire. Le nombre de découpes distinctes est calculé sur les masques de transparence avant superposition au corps. Les deux pièces d’un héros reprennent deux patrons différents.
+**Conception.** Les 81 porteurs initiaux conservent leurs coupes et leurs réglages. Pour les 1 831 autres, le motif de la fiche définit les dimensions des pans, la suspension et les contrepoids. La matière de l’atelier hôte détermine la découpe Crossover parmi les quatre adaptées au support. Le plan de broderie fournit les couleurs et les points. Les épaulières métalliques, les étoffes, les anneaux et les fanions suivent les poses. Les formes sans vêtement reçoivent des cadres et des reflets mobiles autour du corps. Les 19 doublures utilisent leur propre articulation. L’avertissement de révision reste visible et les corps écartés restent inaccessibles.
 
-Dans la [Bible des costumes](costumes.html#arca_nova), la table Expéditions présente les deux pièces sans personnage. On peut isoler le dos ou le plastron et lire quatre images au pas à pas ou en boucle. Chaque bouton PNG exporte un calque transparent de 256 × 56 px en quatre cellules de 64 × 56 px, col en (32, 12). Le fichier fonctionne hors ligne.
+**Limites.** Le relevé inclut les planches de base et les actions dédiées prises en charge. Les attaches sont calculées hors jeu sur les pixels opaques. Les 216 cases vides et 12 poses de Mirelle réservées à des effets ou à des postures basses restent libres. Les K.-O., transformations non référencées et fichiers dont les dimensions diffèrent de celles du relevé conservent le rendu initial. Le comptage des masques mesure les différences de contours, même petites. Les mouvements rapides, la lisibilité à petite échelle et les croisements avec les armes demandent encore une revue artistique. La couverture des costumes fixes, des illustrations et des droits de boosters reste inchangée.
 
-Vérification depuis la racine du dépôt complet avec `node scripts/buildMantleBindings.mjs --check`, `node --test scripts/expeditionMantles.test.mjs scripts/bibleCostumes/costumes.test.mjs`, `python3 scripts/bibleCostumes/samples.py` et, sur le serveur de développement, `python3 scripts/browserMantles.py`. Le parcours du vestiaire couvre les largeurs de 320, 390 et 1 280 px en français ou en anglais. Le parcours de la Bible vérifie les quatre fichiers PNG indépendants de deux héros et l’absence de la collection sur une fiche extérieure.
+**Export et vérification.** Dans la Bible, utilise **Dos PNG** et **Avant PNG** pour télécharger les calques indépendamment. Le nom du fichier indique la provenance du calque, y compris après un échange. L’export groupé a produit 7 648 bandes transparentes de 256 × 56 px et un manifeste, avec contrôle des 30 592 cases de 64 × 56 px et de leurs marges. La galerie fonctionne hors ligne. Les tests navigateur ont parcouru cinq profils de vestiaire, dont une doublure, avec commandes tactiles en français ou anglais à 320, 390 et 1 280 px. Ils vérifient les quatre postures, les changements de silhouette, les échanges, l’enregistrement dans le modèle de la fixture et le retrait. Le cycle de sauvegarde est vérifié séparément sur les 7 648 sélections.
 
-L’export groupé se fait avec `python3 scripts/bibleCostumes/exportMantles.py --output Planches.zip` avec Playwright, Chromium et Pillow. L’outil appelle les boutons d’export du guide hors ligne. Il vérifie les dimensions des 324 PNG, la présence de pixels opaques et transparents et les marges libres des 1 296 cases, puis relit l’archive ZIP et son manifeste.
+```sh
+node scripts/buildMantleBindings.mjs --check
+node --test scripts/expeditionMantles.test.mjs scripts/bibleCostumes/costumes.test.mjs
+python3 scripts/bibleCostumes/samples.py
+python3 scripts/bibleCostumes/exportMantles.py --output Planches.zip
+python3 scripts/browserMantles.py --url http://127.0.0.1:5173
+```
+
+Le premier contrôle a besoin des fichiers originaux de `public`. La variable `MANTLE_PUBLIC_DIR` permet d’utiliser un dossier de médias séparé. Le dernier parcours utilise le serveur local de développement.

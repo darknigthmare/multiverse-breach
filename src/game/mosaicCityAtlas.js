@@ -151,6 +151,9 @@ export function filterCityRelays(entries, { currentId, filter = 'locked', query 
 const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export function worksiteFilter(filter){
+  if(filter==='arcades')return site=>!site.passage;
+  if(filter==='gilding')return site=>site.passage && !site.passage.gold;
+  if(filter==='pennants')return site=>site.passage;
   if(filter==='services')return site=>!site.normal;
   if(filter==='masterWings')return site=>site.normal && !site.master;
   if(filter==='pins')return site=>site.master;

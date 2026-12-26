@@ -1,3 +1,4 @@
+import {outerArchitecture} from '../../src/game/mosaicOuterArchitecture.js';
 // Take a compact snapshot from the same factories used by the six modes.
 // Load this AFTER districtRoutes has written the current street survey.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -73,7 +74,7 @@ function rpg(world){
   const {title,nodes,color,link,material,biome}=districtSiteFor(world);
   const stage=sutures.get(world),p=suturePlan(stage),room=interiorFor(world);
   const suture=p?{id:stage.id,name:pair(stage.displayName),event:p.event.slice(4),period:p.period,start:p.start}:null;
-  return {name:title,hunt:huntSpecies[room.mode],sky:{universe:world,material,biome,color,mode:room.mode,colors:guildColors(room),seed:room.seed},suture,nodes:nodes.map(n=>[n.place,n.next,bonus(n)]),accent:color,link:bonus(link)};
+  return {name:title,hunt:huntSpecies[room.mode],sky:{universe:world,architecture:outerArchitecture[world]||['pagoda','inn'],material,biome,color,mode:room.mode,colors:guildColors(room),seed:room.seed},suture,nodes:nodes.map(n=>[n.place,n.next,bonus(n)]),accent:color,link:bonus(link)};
 }
 function extras(world){
   const arena=fighterArena(world,null,960);

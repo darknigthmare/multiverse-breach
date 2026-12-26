@@ -93,6 +93,12 @@ const recordSummonEffect = (contacts, target, { x, y } = target) => contacts?.pu
 const sourceDamageImmuneWave16 = actor => actor.sourceProtectionWave16?.active
   && actor.sourceProtectionWave16.kind==='mugman-super-art-ii' && actor.sourceProtectionWave16.remaining>0;
 
+// The preview, direct events, periodic damage and hit resolver must all
+// respect the same protected health on each form.
+function encounterHpFloor(engine, unit) {
+  return engine.hunt?.hpFloor(unit) || finaleHpFloor(engine.originalFinale, unit);
+}
+
 export class EngineRpg {
   constructor(width, height, heroes, enemiesData, particles, playSfx, onComplete, stage = {}) {
     this.width = width;
@@ -1081,8 +1087,9 @@ export class EngineRpg {
     const amount = (actor.stats?.atk ?? actor.atk ?? 8) * profile.multiplier;
     const damageMultiplier = (actor.rpgBuffTicks > 0 ? actor.rpgBuffMultiplier : 1) * getCombatEventDamageMultiplier(actor);
     const estimates = resolved.targets.map(unit => {
-      const floor = finaleHpFloor(this.originalFinale, unit);
+      const floor = encounterHpFloor(this, unit);
       if (profile.effect === 'damage' && floor && unit.currentHp <= floor) {
+        if (this.hunt) return { id: rpgUnitId(unit), effect: 'damage', amount: 0, min: 0, max: 0, blockedByHuntSeal: true };
         return { id: rpgUnitId(unit), effect: profile.effect, amount: 0, min: 0, max: 0, blockedByFinale: true };
       }
       const raam = getRaamBoss(this.raamEncounter, this.enemies);
@@ -1106,9 +1113,9 @@ export class EngineRpg {
       else value = 0;
       return { id: rpgUnitId(unit), effect: profile.effect, cleansedStatuses: getRpgCleansableStatuses(unit, profile.cleanses), amount: Math.round(value), min: profile.effect === 'damage' ? calculateRpgDamage(unit, previewDamage, 0.9, true, damageSource) : Math.round(value), max: profile.effect === 'damage' ? calculateRpgDamage(unit, previewDamage, 1.1, true, damageSource) : Math.round(value) };
     });
-    if (this.originalFinale && profile.effect === 'damage') {
+    if ((this.originalFinale || this.hunt?.armor) && profile.effect === 'damage') {
       for (const [i, target] of resolved.targets.entries()) {
-        const floor = finaleHpFloor(this.originalFinale, target);
+        const floor = encounterHpFloor(this, target);
         if (!floor) continue;
         for (const key of ['min', 'max', 'amount']) {
           estimates[i][key] = Math.min(estimates[i][key], Math.max(0, target.currentHp - floor));
@@ -1738,7 +1745,7 @@ export class EngineRpg {
   // GameCanvas pickups/events must route through this gate instead of directly
   // subtracting HP: a crossover explosion does not count as a source frag.
   applyEncounterDamage(target, amount, context = {}) {
-    const floor = finaleHpFloor(this.originalFinale, target);
+    const floor = encounterHpFloor(this, target);
     if (floor && this.enemies.includes(target)) {
       if (this.disposed || this.paused || this.gameOver || !Number.isFinite(amount) || amount <= 0 || target.currentHp <= floor) return true;
       if (context.directDamage) {
@@ -2132,7 +2139,7 @@ export class EngineRpg {
   applyDamage(attacker, defender, baseDmg, statusEffect = null, sourceOptions = {}) {
     if (defender?.combatEventBuffs?.iris_invuln > 0) return 0;
     if (this.disposed || this.paused || this.gameOver || !defender || !Number.isFinite(defender.currentHp) || defender.currentHp <= 0 || !Number.isFinite(baseDmg) || baseDmg < 0) return 0;
-    const floor = finaleHpFloor(this.originalFinale, defender);
+    const floor = encounterHpFloor(this, defender);
     if (floor && defender.currentHp <= floor) return 0;
     if (isPiratesCurseProtected(this.piratesCurseEncounter, defender, this.enemies)
       || isPiratesCursedHero(this.piratesCurseEncounter, defender, this.heroes)) {
@@ -2310,9 +2317,9 @@ export class EngineRpg {
     }
 
     // Keep environmental damage and bypasses from skipping a campaign phase.
-    if (this.originalFinale) {
+    if (this.originalFinale || this.hunt?.armor) {
       for (const boss of this.enemies) {
-        const floor = finaleHpFloor(this.originalFinale, boss);
+        const floor = encounterHpFloor(this, boss);
         if (floor && boss.currentHp < floor) {
           boss.currentHp = floor;
           if (boss.state === 'dead') {
@@ -2569,7 +2576,7 @@ export class EngineRpg {
         e.statusEffects.infected--;
         if (e.statusEffects.infected % 60 === 0 && !sourceDamageImmuneWave16(e) && !this.hasRpgUberProtection(e)) {
           if ((e !== raam || !isRaamShieldActive(this.raamEncounter, raam))
-            && !isPiratesCurseProtected(this.piratesCurseEncounter, e, this.enemies)) e.currentHp = Math.max(1, finaleHpFloor(this.originalFinale, e), e.currentHp - 3);
+            && !isPiratesCurseProtected(this.piratesCurseEncounter, e, this.enemies)) e.currentHp = Math.max(1, encounterHpFloor(this, e), e.currentHp - 3);
           this.particles.add(e.x, e.y - 12, (Math.random()-0.5)*2, -1, '#2ecc71', 4, 20, 'spark');
         }
       }
@@ -2729,7 +2736,7 @@ export class EngineRpg {
     if (this.hunt && e.huntPhase) {
       if(e.currentHp<=0)return;
       const charge=this.hunt.rest?0:1-this.hunt.ticks/this.hunt.duration;
-      drawHuntBeast(ctx,this.hunt.plan.site,e.x,e.y-lift,Math.min(this.width*.216,this.height*.33),e.huntPhase,animTime,charge,e.state==='hit');
+      drawHuntBeast(ctx,this.hunt.plan.site,e.x,e.y-lift,Math.min(this.width*.216,this.height*.33),e.huntPhase,animTime,charge,e.state==='hit',this.hunt.plan.tier,this.hunt.armor);
     } else if (this.suture && Number.isInteger(e.sutureShard)) {
       if(e.currentHp<=0)return;
       drawSuture(ctx,this.suture.plan,e.sutureShard,e.x,e.y-lift,this.getCombatantBounds(e).height,

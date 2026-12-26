@@ -1,3 +1,4 @@
+import { approach, armHunter, huntEcho, rallyParty } from './districtHuntTactics.js';
 import { districtSiteFor, districtRpgSite } from './districtRpgSites.js';
 import { watchPlan, watchMastery } from './watchCampaign.js';
 import { sanctumRecord } from './mosaicSanctum.js';
@@ -18,16 +19,18 @@ export const huntSpecies={
   outage:['Lanterne des puits','Well lantern','Les recharges en cours durent 2 s de plus.','Active cooldowns gain 2s.']
 };
 
-export function huntStage(world,progress={}){
-  if(!Object.hasOwn(contracts,world))return null;
+export const huntLevels=[['Normal','Normal'],['Vétéran','Veteran'],['Cauchemar','Nightmare']];
+const validTier=tier=>Number.isInteger(tier)&&tier>=0&&tier<huntLevels.length;
+export function huntStage(world,progress={},tier=0){
+  if(!Object.hasOwn(contracts,world) || !validTier(tier) || tier>huntTier(progress,world)+1)return null;
   const {site,room}=watchPlan(world);
   const [fr,en]=huntSpecies[site.mode];
   const id=contracts[world];
   const crest=!!sanctumRecord(progress?.mosaicCharacterMissions,getUniverseHubId(world),room).best;
   const mastery=watchMastery(progress,watchPlan(world)).some(Boolean);
-  return {id,stageKey:'hunt-'+id,universe:world,mode:'RPG',name:fr+' · '+site.title[0],
+  return {id,huntTier:tier,stageKey:'hunt-'+id+(tier?'-'+tier:''),universe:world,mode:'RPG',name:fr+' · '+site.title[0],
     displayName:{fr,en},bossName:fr,districtHunt:true,huntSupport:{crest,mastery},
-    difficulty:'Easy',unlockClears:0,countsTowardCampaign:false,
+    difficulty:['Easy','Hard','Expert'][tier],unlockClears:0,countsTowardCampaign:false,
     disableHazards:true,disableItems:true,enemyRosterExclusive:true,
     goldPrize:0,shardPrize:0,tokenPrize:0};
 }
@@ -35,22 +38,27 @@ export function huntStage(world,progress={}){
 export function huntPlan(stage){
   if(!stage?.districtHunt || !Object.hasOwn(contracts,stage.universe) || contracts[stage.universe]!==stage.id ||
     stage.customBattle || stage.isCustomBattle || stage.finalGameBoss || stage.isSurvival ||
-    !districtRpgSite(stage))return null;
+    !validTier(stage.huntTier??0) || !districtRpgSite(stage))return null;
   const {room,archive,distance}=watchPlan(stage.universe);
   const site=districtSiteFor(stage.universe);
   const creature=huntSpecies[site.mode];
   const {seed}=room;
-  return {site,seed,creature,archive,distance,crest:stage.huntSupport?.crest===true,mastery:stage.huntSupport?.mastery===true};
+  return {site,seed,creature,archive,distance,tier:stage.huntTier??0,crest:stage.huntSupport?.crest===true,mastery:stage.huntSupport?.mastery===true};
 }
 
 export function huntBrief(plan,lang){
   const fr=lang==='fr',i=fr?0:1;
   return [fr?'Protège « '+plan.archive[0]+' » des trois métamorphoses.':'Protect “'+plan.archive[1]+'” through three transformations.',
+    plan.tier ? (fr?'Reproduis la séquence, puis choisis 1 pour frapper, 2 pour soigner ou 3 pour doubler la mise. Brise les sceaux à chaque phase.':
+      'Match the sequence, then pick 1 to strike, 2 to heal, or 3 to double down. Break the seals each phase.') :
     fr?'Reproduis les numéros dans l’ordre avant l’impact. Chaque parade riposte et réactive les bornes.':'Match the numbers in order before impact. Each parry counters and resets the markers.',
     plan.creature[i+2]];
 }
 export function huntStory(plan,lang,outro,victory){
   const fr=lang==='fr',i=fr?0:1,place=plan.site.title[i];
+  if(plan.tier && victory && outro)return huntLevels[plan.tier][i]+' · '+place+' · '+(plan.tier===1 ?
+    (fr?'Les soutiens du vitrail sont renforcés. La traque Cauchemar est ouverte.':'The stained glass grants stronger support. Nightmare is open.') :
+    (fr?'Tu as libéré les derniers éclats. Retrouve ta finition dorée sous Traques dans Vitraux.':'The last shards are free. Find your gold finish under Hunts in Stained glass.'));
   if(!outro)return (fr?'Une balise du Sans-Auteur a pris vie à cet endroit. ':'An Authorless beacon has come alive here. ')+huntBrief(plan,lang).slice(0,2).join(' ');
   return victory?(fr?'La balise libérée de « '+place+' » rejoint ta collection. Équipe-la dans Traques pour révéler la direction des panoramas à découvrir.':'The beacon from “'+place+'” joins your collection. Equip it in Hunts to locate undiscovered lookouts.')
     :(fr?'L’équipe se replie vers « '+place+' ». Les balises continuent de transmettre.':'The party retreats to “'+place+'”. The beacons are still transmitting.');
@@ -58,11 +66,29 @@ export function huntStory(plan,lang,outro,victory){
 
 // This side activity has its own ledger. A hunt never advances the numbered
 // story, pays a repeat drop or silently replaces an equipped companion.
-export function huntRecord(progress,world){
-  if(!Object.hasOwn(contracts,world))return null;
-  const value=progress?.districtHunts?.[world];
-  return value?.id===contracts[world] && ['S','A','B','C'].includes(value.grade) &&
-    Number.isSafeInteger(value.blocks) && value.blocks>=0 ? value:null;
+function validRecord(value,id){
+  return value?.id===id && ['S','A','B','C'].includes(value.grade) &&
+    Number.isSafeInteger(value.blocks) && value.blocks>=0;
+}
+export function huntRecord(progress,world,tier=0){
+  if(!Object.hasOwn(contracts,world) || !validTier(tier))return null;
+  const id=contracts[world];
+  const base=progress?.districtHunts?.[world];
+  if(!validRecord(base,id))return null;
+  if(!tier)return base;
+  // Old saves store only the normal record. A higher tier must have its
+  // own clearance and every preceding one from the same district.
+  const tiers=progress?.huntChallenges?.[world];
+  for(let i=1;i<=tier;i++){
+    const r=tiers?.[i];
+    if(!validRecord(r,id) || r.tier!==i || !Number.isSafeInteger(r.time)||r.time<=0)return null;
+  }
+  return tiers[tier];
+}
+export function huntTier(progress,world){
+  if(!huntRecord(progress,world))return -1;
+  if(!huntRecord(progress,world,1))return 0;
+  return huntRecord(progress,world,2)?2:1;
 }
 export function huntGrade(summary){
   const rank=Math.min(summary.stars,summary.misses===0 && !summary.assisted?3:2);
@@ -73,12 +99,26 @@ export function huntReward(progress,stage,result,summary){
     summary.phase!==3 || ![summary.blocks,summary.misses].every(n=>Number.isSafeInteger(n)&&n>=0) ||
     !Number.isInteger(summary.stars) || summary.stars<0 || summary.stars>3 || summary.stars>summary.blocks)return progress;
   const world=stage.universe;
-  const old=huntRecord(progress,world);
+  const tier=stage.huntTier??0;
+  if(tier!==(summary.tier??0) || tier>huntTier(progress,world)+1)return progress;
+  const old=huntRecord(progress,world,tier);
   const grade=huntGrade(summary);
   const keep=old && 'CBAS'.indexOf(old.grade)>='CBAS'.indexOf(grade);
-  return {...progress,lastHunt:world,
+  const record={id:stage.id,grade:keep?old.grade:grade,blocks:Math.max(old?.blocks||0,summary.blocks)};
+  if(tier){
+    if(!Number.isSafeInteger(summary.time)||summary.time<1 || summary.seals!==tier*3 ||
+      summary.stars!==3 || ![summary.breaks,summary.rallies,summary.risks].every(n=>Number.isSafeInteger(n)&&n>=0) ||
+      summary.breaks+summary.rallies+summary.risks!==summary.blocks ||
+      summary.blocks+summary.risks<summary.seals || typeof summary.assisted!=='boolean')return progress;
+    const time=Math.min(summary.time,old?.time??Infinity);
+    const challenges=progress.huntChallenges;
+    return {...progress,lastHunt:world,lastHuntTier:tier,huntChallenges:{
+      ...challenges,[world]:{...challenges?.[world],[tier]:{...record,tier,time}}
+    }};
+  }
+  return {...progress,lastHunt:world,lastHuntTier:0,
     huntCompanion:progress?.huntCompanion===undefined?world:progress.huntCompanion,
-    districtHunts:{...progress?.districtHunts,[world]:{id:stage.id,grade:keep?old.grade:grade,blocks:Math.max(old?.blocks||0,summary.blocks)}}};
+    districtHunts:{...progress?.districtHunts,[world]:record}};
 }
 export function toggleCompanion(progress,world,available){
   if(!available.includes(world) || !huntRecord(progress,world))return progress;
@@ -99,6 +139,14 @@ export function huntEnemy(plan,phase,lang){
       secondary:{name:i?'Raking shot':'Tir rasant',type:'bullet',dmg:1.26,cd:4},
       special:{name:i?'Harmonics':'Harmoniques',type:'group',dmg:1.06,targeting:{shape:'group'}}
     }};
+  if(plan.tier){
+    const t=plan.tier;
+    boss.hp=Math.round(boss.hp*(1+t*.45));
+    boss.atk+=t*2+phase;
+    boss.def+=t;
+    boss.spd+=t+phase;
+    armHunter(boss,site,i,phase);
+  }
   return {monsters:[],bosses:[boss],worldBoss:null,customRoster:[boss],huntLanguage:lang};
 }
 const living=h=>h.currentHp>0;
@@ -111,18 +159,25 @@ export class DistrictHunt{
     this.blocks=0;this.misses=0;this.stars=0;this.turn=0;
     this.ward=plan.crest;
     this.assisted=false;
+    this.time=0;this.seals=0;this.rallies=0;this.risks=0;this.breaks=0;
+  }
+  hpFloor(boss){
+    return this.armor && boss?.huntPhase===this.phase ? Math.ceil(boss.maxHp*this.armor*.25) : 0;
   }
   beginPhase(engine){
     this.phase=engine.wave;
+    this.armor=this.plan.tier;
+    if(this.armor && this.phase===3)engine.enemies[0].specialCharge=100;
     this.awarded=false;
     this.rest=0;
     this.last=null;
     this.start(engine);
   }
   start(engine){
-    const {seed,distance,site,mastery}=this.plan;
+    const {seed,distance,site,mastery,tier}=this.plan;
     const ring=(seed+this.turn+this.phase)%distance.length;
-    this.duration=330-30*this.phase+distance[ring]%43+(mastery?60:0);
+    this.step='trace';
+    this.duration=330-30*this.phase+distance[ring]%43+(mastery?60:0)-tier*16;
     this.ticks=this.duration;
     const first=this.last!=null ? (this.last+(this.perfect?2:1))%3 : (seed+distance[ring]+this.phase)%3;
     this.order=[first];
@@ -133,6 +188,12 @@ export class DistrictHunt{
     // The enemy locks its prey when the beam appears. A KO cannot redirect
     // an already previewed attack onto a different survivor.
     const allies=engine.heroes.filter(living);
+    if(tier){
+      const path=approach(site,first,this.phase,tier,allies);
+      this.order=path.order;
+      this.prey=path.prey;this.second=path.second;
+      return;
+    }
     this.prey=fastest(allies)||allies[0];
     this.second=allies.find(h=>h!==this.prey);
   }
@@ -142,29 +203,57 @@ export class DistrictHunt{
   }
   pick(e,index,turn=this.turn){
     if(turn!==this.turn || !this.active(e) || !Number.isInteger(index)||index<0||index>2)return false;
+    if(this.step==='choice'){
+      if(index===2){
+        // A shorter, reversed echo doubles the counter. This is a new
+        // telegraph so a queued press from the choice panel is harmless.
+        this.step='risk';this.turn++;
+        this.order=huntEcho(this.plan.site,this.plan.tier,this.order);
+        this.cursor=0;
+        this.ticks=this.duration=150-this.plan.tier*18+(this.plan.mastery?60:0);
+      }else this.resolve(e,true,index===1?'rally':'strike');
+      return true;
+    }
     this.last=index;
     if(index!==this.order[this.cursor])this.resolve(e,false);
-    else if(++this.cursor===this.order.length)this.resolve(e,true);
+    else if(++this.cursor===this.order.length){
+      if(this.step==='risk')this.resolve(e,true,'risk');
+      else if(this.plan.tier){
+        this.step='choice';this.turn++;
+        this.ticks=this.duration=210+(this.plan.mastery?60:0);
+      }else this.resolve(e,true);
+    }
     return true;
   }
   tick(e){
-    if(!e.enemies[0]?.currentHp || !e.heroes.some(living))return;
+    if(e.gameOver || e.disposed || e.paused || e.targeting || e.activeSummon || e.signatureDirector?.busy ||
+      !e.heroes.some(living))return;
+    // Some area effects and sources write HP directly. Keep each surviving
+    // seal effective before the engine's wave completion check.
+    const boss=e.enemies[0];
+    if(!boss)return;
+    const floor=this.hpFloor(boss);
+    if(boss.currentHp<floor)boss.currentHp=floor;
+    if(!boss.currentHp)return;
+    this.time++;
     if(this.rest){
       if(!--this.rest)this.start(e);
       return;
     }
     if(!this.active(e))return;
     this.ticks--;
-    if(e.autoBattle && this.ticks===48-this.cursor*12){
+    const choice=this.step==='choice';
+    const assistAt=choice?120:this.plan.tier?72-this.cursor*12:48-this.cursor*12;
+    if(e.autoBattle && this.ticks===assistAt){
       this.assisted=true;
-      this.pick(e,this.order[this.cursor]);
+      this.pick(e,choice?0:this.order[this.cursor]);
     }else if(!this.ticks)this.resolve(e,false);
   }
-  resolve(e,ok){
+  resolve(e,ok,response='block'){
     const boss=e.enemies[0];
     this.perfect=ok;
-    this.rest=150;
-    this.result=ok?'block':this.ward?'ward':'miss';
+    this.rest=150-this.plan.tier*24;
+    this.result=ok?response:this.ward?'ward':'miss';
     if(ok){
       this.blocks++;
       if(!this.awarded){this.stars++;this.awarded=true;}
@@ -173,8 +262,19 @@ export class DistrictHunt{
       e.terrain.claimed.clear();
       e.terrain.next=null;
       e.terrain.linked=false;
-      for(const h of e.heroes.filter(living))h.specialCharge=Math.min(100,h.specialCharge+10);
-      boss.currentHp=Math.max(0,boss.currentHp-Math.ceil(boss.maxHp*.18));
+      const party=e.heroes.filter(living);
+      for(const h of party)h.specialCharge=Math.min(100,h.specialCharge+10);
+      const cost=response==='risk'?2:1,broken=Math.min(cost,this.armor);
+      this.armor-=broken;
+      this.seals+=broken;
+      if(response==='rally'){
+        this.rallies++;
+        rallyParty(this,e,party);
+      }else{
+        if(response==='risk')this.risks++;
+        if(response==='strike')this.breaks++;
+        boss.currentHp=Math.max(this.hpFloor(boss),boss.currentHp-Math.ceil(boss.maxHp*.18*cost));
+      }
       e.playSfx('shield');
     }else{
       this.misses++;
@@ -185,7 +285,7 @@ export class DistrictHunt{
   impact(e,boss){
     const kind=this.plan.site.mode;
     const prey=this.prey;
-    const hit=h=>{if(h?.currentHp>0)e.applyDamage(boss,h,15+this.phase*3);};
+    const hit=h=>{if(h?.currentHp>0)e.applyDamage(boss,h,(15+this.phase*3+this.plan.tier*4)*(this.step==='risk'?1.5:1));};
     hit(prey);
     if(kind==='duel')hit(this.second);
     if(kind==='defense'){boss.rpgGuardTicks=180;boss.rpgGuardReduce=.55;}
@@ -200,6 +300,8 @@ export class DistrictHunt{
     }
   }
   summary(id){
-    return {mode:'Hunt',id,phase:this.phase,blocks:this.blocks,misses:this.misses,stars:this.stars,assisted:this.assisted};
+    const result={mode:'Hunt',id,phase:this.phase,blocks:this.blocks,misses:this.misses,stars:this.stars,assisted:this.assisted};
+    if(!this.plan.tier)return result;
+    return {...result,tier:this.plan.tier,time:this.time,seals:this.seals,breaks:this.breaks,rallies:this.rallies,risks:this.risks};
   }
 }

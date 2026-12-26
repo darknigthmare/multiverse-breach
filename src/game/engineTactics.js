@@ -320,6 +320,11 @@ export class EngineTactics {
     this.isFinalBoss = false;
     this.finalBossRoundCount = 0;
 
+    if(stage.glass?.mode==='tactics' && stage.isCustomBattle && stage.customBattle?.opponentControl==='cpu' &&
+        stage.glass.venue===this.battlefield.id && stage.glass.world===this.battlefield.source?.universe &&
+        [12,20].includes(stage.glass.support)){
+      for(const hero of this.heroes)grantBattleItemShield(hero,stage.glass.support);
+    }
     this.rebuildTurnQueue();
     this.startTurn();
     // Avoid the opening frame sliding every pawn in from the canvas origin.

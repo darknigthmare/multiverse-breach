@@ -37,7 +37,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
   const selected=wardrobeSelectionStatus(actor,selectedId,inventory);
   const routes=getWardrobeBoosterRoutes(actor);
   return <div className="character-wardrobe__body">
-    {!readOnly && onSelect && <ExpeditionWardrobe actor={actor} selectedId={selectedId} onSelect={onSelect} lang={l}/>}
+    {!readOnly && onSelect && <ExpeditionWardrobe key={key} actor={actor} selectedId={selectedId} onSelect={onSelect} lang={l}/>}
     {!readOnly && onSelect && <WardrobeInlays actor={actor} selectedId={selectedId} inventory={inventory} onSelect={onSelect} lang={l}/>}
     <p className="character-wardrobe__notice">{produced[0]?.collection==='field'
       ? (fr ? 'Cette tenue de terrain est incluse avec le personnage. Elle utilise un sprite fixe et conserve toutes ses capacités. Les droits obtenus dans les boosters restent disponibles pour les autres créations.'

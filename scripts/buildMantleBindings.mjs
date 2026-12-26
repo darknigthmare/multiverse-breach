@@ -7,10 +7,14 @@ import { HEROES_DB } from '../src/game/heroes.js';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { getHeroSpriteSheetSources,getHeroMeleeSpriteSheetSrcs,getSpriteSheetLayout } from '../src/game/spriteAssets.js';
 import { mantleCuts } from '../src/game/mantleCuts.js';
-import { originalWalk } from '../src/game/mosaicOriginalWalks.js';
+import { motifs } from './bibleCostumes/motifs.mjs';
+import { getQuarantinedCanonSprite } from '../src/game/runtimeSpriteQuarantine.js';
+import { nexusStandIn } from '../src/game/nexusStandIns.js';
+import { resolveCharacterAnimationAsset } from '../src/game/combat/characterAnimationCatalog.js';
+import { planInlay } from '../src/game/wardrobeInlays.js';
 
 const root=process.env.MANTLE_PUBLIC_DIR||'public';
-const actors=[createPlayerHero(),...HEROES_DB].filter(actor=>originalWalk(actor.universe));
+const actors=[createPlayerHero(),...HEROES_DB];
 const output={};
 const size=140;
 function readFrame(sheet,layout,col,row){
@@ -73,16 +77,80 @@ function track(ref,frame,cut,first){
   return [toPx(x-frame.px),Math.round((y-frame.py)*frame.ratio+frame.top),toPx(span*Math.max(.78,Math.min(1,ratio))),toPx(drop)];
 }
 
-let paths=0,frames=0,skips=0;
+// Catalogued silhouettes use the local alpha mass of each pose. Exclude narrow
+// edges and prefer the most substantial continuous vertical swath. An emitter
+// on a quadruped or an echo floats outside the body instead of crossing its face.
+function autoAnchor(frame,kind){
+  const {n,low,high,rgb,ratio,px,py,top}=frame;
+  const h=high-low+1;
+  if(n<36 || h<11)return null;
+  const soft=['civil','tenue','scène'].includes(kind),armour=kind==='armure';
+  const aura=!soft&&!armour;
+  const y=low+Math.round(h*(aura ? .23 : soft ? .25 : .27));
+  const vertical=new Uint16Array(size),widths=[];
+  const from=low+Math.ceil(h*.12),to=low+Math.floor(h*.72);
+  for(let j=from;j<=to;j++){
+    let width=0;
+    for(let i=0;i<size;i++)if(rgb[(j*size+i)*4+3]){
+      vertical[i]+=Math.abs(y-j)<h*.12?3:1;
+      width++;
+    }
+    widths.push(width);
+  }
+  const span=Math.round(Math.max(4,Math.min(h*(aura ? .48 : armour ? .39 : .30),Math.max(h*.20,widths.sort((a,b)=>a-b)[Math.floor(widths.length*.5)]*.75))));
+  const radius=Math.max(2,Math.round(span*.4));
+  let mass=0,best=0,cx=0;
+  for(let i=0;i<size;i++){
+    mass+=vertical[i];
+    if(i>2*radius)mass-=vertical[i-2*radius-1];
+    const x=i-radius;
+    // Gentle central bias in case an attack or a shaft fills the entire swath.
+    const score=mass*(1-.16*Math.abs(x-70)/70);
+    if(score>best){best=score;cx=x;}
+  }
+  if(!best)return null;
+  const drop=Math.round(h*(aura ? .70 : .64));
+  if(!aura){
+    for(let i=0;i<radius;i++){
+      if(rgb[(y*size+cx+i)*4+3]){cx+=i;break;}
+      if(rgb[(y*size+cx-i)*4+3]){cx-=i;break;}
+    }
+  }
+  return [Math.round((cx-px)*ratio),Math.round((y-py)*ratio+top),Math.round(span*ratio),Math.round(drop*ratio)];
+}
+
+// Only label a skipped pose as empty after checking the original (unsampled)
+// alpha. A thin effect or a cell clipped to a non-standard row may have pixels
+// even if no valid attachment survived the measuring pass.
+function emptyCell(sheet,layout,col,row){
+  const {width,height}=sheet.info;
+  const w=width/layout.columns,h=height/layout.rows,band=layout.rowBands?.[row];
+  const start=Math.floor(band?.top??row*h);
+  const end=Math.ceil(band?.bottom??(row+1)*h);
+  for(let y=start;y<end;y++)for(let x=Math.floor(col*w);x<Math.ceil((col+1)*w);x++){
+    if(sheet.data[4*(y*width+x)+3]>=128)return false;
+  }
+  return true;
+}
+let paths=0,frames=0,skips=0,blank=0,crew=0;
 for(const actor of actors){
   const {id,universe}=actor;
   const cut=mantleCuts[id];
+  const [kind,motif]=motifs[id];
+  const inlay=planInlay(actor,'cross');
+  if(inlay.cut!==kind)throw Error('Incorrect support for '+id);
+  const review=getQuarantinedCanonSprite(actor);
+  const standIn=nexusStandIn(review);
+  const extra=review?null:resolveCharacterAnimationAsset(actor);
   const files=Object.fromEntries(['nexus','rpg','tactics','melee'].map(c=>[c,getHeroSpriteSheetSources(actor,c)[0]]));
-  const sources=[...new Set([...Object.values(files),...getHeroMeleeSpriteSheetSrcs(actor)])];
+  const sources=standIn?[]:[...new Set([...Object.values(files),...getHeroMeleeSpriteSheetSrcs(actor),extra?.sheet].filter(Boolean))];
+  if(standIn)crew++;
+  else if(!sources.length)throw Error('No socket source for '+id);
   let reference;
   const bodies={};
   for(const path of sources){
-    const layout=getSpriteSheetLayout(path);
+    const dedicated=path===extra?.sheet;
+    const layout=dedicated?extra:getSpriteSheetLayout(path);
     const raw=readFileSync(root+path);
     const sheet=await sharp(raw).toColourspace('srgb').ensureAlpha().raw().toBuffer({resolveWithObject:true});
     const {width,height}=sheet.info;
@@ -95,21 +163,26 @@ for(const actor of actors){
       // Keep her robes off the end of the spell, even when it fills a cell.
       const spell=id==='arca_mirelle' && col===3 &&
         ((path===files.rpg && [1,2,3,4].includes(row)) || (path===files.tactics && row===3));
-      const mount=spell?null:track(reference,frame,cut,first);
-      if(!mount)skips++;
+      const mount=spell?null:cut&&!dedicated?track(reference,frame,cut,first):autoAnchor(frame,kind);
+      if(!mount){
+        skips++;
+        if(emptyCell(sheet,layout,col,row))blank++;
+      }
       frames++;anchors.push(mount);
     }
-    if(!anchors[0])throw Error('Missing opening pose for '+path);
+    if(!anchors[0] && path===files.nexus)throw Error('Missing opening pose for '+path);
     paths++;
     bodies[path]={width,height,columns:layout.columns,rows:layout.rows,
       sha256:createHash('sha256').update(raw).digest('hex'),anchors};
   }
-  output[id]={universe,accent:actor.secondaryColor,bodies};
+  output[id]={universe,accent:actor.secondaryColor,bodies,...(!cut?{motif,standIn:standIn?.gear}:{})};
+  if(Object.keys(output).length%250===0)console.log(Object.keys(output).length,'wearers processed');
 }
-if(actors.length!==Object.keys(mantleCuts).length)throw Error('Roster mismatch');
+if(actors.length!==1912 || crew!==19 || Object.keys(mantleCuts).length!==81)throw Error('Roster mismatch');
 const url=new URL('../src/game/mantleBindings.json',import.meta.url);
 const result=JSON.stringify(output)+'\n';
 if(process.argv.includes('--check')){
   if(readFileSync(url,'utf8')!==result)throw Error('Run node scripts/buildMantleBindings.mjs');
 }else writeFileSync(url,result);
-console.log(actors.length,'wearers',paths,'body sheets',frames,'frames',skips,'empty, spell-only or fallen');
+console.log(actors.length,'wearers including',crew,'articulated substitutes,',paths,'sheets,',
+  frames-skips,'attachments for',frames,'cells,',blank,'empty,',skips-blank,'other skipped');

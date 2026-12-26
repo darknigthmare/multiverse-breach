@@ -1,3 +1,5 @@
+import GlassBrief from './GlassBrief.jsx';
+import { finishGlass,glassRace } from '../game/stainedGlass.js';
 import KartInspector from './KartInspector.jsx';
 import { applyDriverPalettes } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -256,6 +258,7 @@ function KartCourseMap({ track, rally }) {
 }
 
 export default function RaceMode({
+  glassBook,
   lang = 'fr',
   initialObjectiveId,
   playerProfile,
@@ -428,7 +431,8 @@ export default function RaceMode({
   // Parent callbacks and collection objects may change without starting a race.
   // A setup is captured at launch/restart; garage upgrades intentionally stay live.
   const raceSetupRef = useRef(null);
-  raceSetupRef.current = { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, lang, timeTrial, rally, linePlan, referenceLap, saveTrial: trialRecord.save };
+  const glass=glassRace(glassBook?.get(track?.universe),track,timeTrial,rally);
+  raceSetupRef.current = { glass, raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, lang, timeTrial, rally, linePlan, referenceLap, saveTrial: trialRecord.save };
   useEffect(() => { if (engineRef.current) engineRef.current.lang = lang; }, [lang]);
   useEffect(() => { rendererRef.current?.setCameraMode(cameraMode); }, [cameraMode]);
   const updateCareerRef = useRef(updateCareer);
@@ -492,13 +496,15 @@ export default function RaceMode({
     if (!raceStarted || !RACE_TRACKS[trackId]) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const { raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, timeTrial, rally, linePlan, referenceLap, saveTrial } = raceSetupRef.current;
+    const { glass, raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, timeTrial, rally, linePlan, referenceLap, saveTrial } = raceSetupRef.current;
     const runGuard = createRaceRunGuard();
     runGuardRef.current = runGuard;
     setRuntimeError(false);
     const engine = new EngineRace(960, 540, raceSummary => {
       if (!runGuard.claim()) return;
       if (!timeTrial && !rally) updateCareerRef.current(prev => applyRaceResult(prev, raceSummary));
+      const glassReceipt=finishGlass(glass,'completed',raceSummary);
+      if(glassReceipt)raceSummary={...raceSummary,glassReceipt};
       setSummary(raceSummary);
       setSnapshot(prev => ({ ...prev, grade: raceSummary.grade, rank: raceSummary.rank, time: raceSummary.time }));
       raceMusicStateRef.current = 'result';
@@ -510,7 +516,7 @@ export default function RaceMode({
       });
       onSessionEndRef.current?.({ reason: 'completed', report: raceSummary });
     }, trackId, garageUpgradesRef.current, selectedKart, pilotSpec, {
-      timeTrial, rally, linePlan, referenceLap,
+      glassSupport:glass?.support, timeTrial, rally, linePlan, referenceLap,
       onTrialRecord: record => { if (runGuard.isActive()) saveTrial(record); }
     });
     engine.lang = raceSetupRef.current.lang;
@@ -1155,6 +1161,7 @@ export default function RaceMode({
           </section>
         </div>
 
+        <GlassBrief run={glass} lang={lang}/>
         {track?.cityCircuit && <div className="kart-identity-brief kart-district-brief" role="status">
           <strong>{track.description[lang]}</strong>
           <span>{track.environment.landmarks.filter(p => !p.decorative)
@@ -1266,6 +1273,7 @@ export default function RaceMode({
           </div>}
           {summary && (
             <div className="race-result-banner" role="region" aria-label={lang === 'fr' ? 'Bilan de course' : 'Race results'}>
+              {summary.glassReceipt && <span>{lang==='fr'?'◆ Vitrail · Volet Kart restauré':'◆ Stained glass · Kart pane restored'}</span>}
               {summary.rally ? <>
                 <strong>{summary.rally.count === 4
                   ? (lang === 'fr' ? 'FAILLE STABILISÉE' : 'RIFT STABILISED')

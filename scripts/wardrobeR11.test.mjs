@@ -1,3 +1,4 @@
+import {throughR14} from './fixtures/wardrobeR14Catalogue.mjs';
 import { OFFICIAL_COSTUMES_R14 } from '../src/game/wardrobeOfficialR14.js';
 import { OFFICIAL_COSTUMES_R13 } from '../src/game/wardrobeOfficialR13.js';
 import { OFFICIAL_COSTUMES_R12 } from '../src/game/wardrobeOfficialR12.js';
@@ -10,7 +11,7 @@ import { sanitizeSaveCore } from '../src/game/saveValidation.js';
 import { OFFICIAL_COSTUMES_R11, WARDROBE_SOURCES_R11, UNBOUND_COSTUME_RESEARCH_R11, WARDROBE_RESEARCH_R11 } from '../src/game/wardrobeOfficialR11.js';
 import { ALL_OFFICIAL_WARDROBE, getOfficialCostumes, getWardrobeResearchTargets, wardrobeActorKey, applyActorAppearance } from '../src/game/wardrobe.js';
 import { getWardrobeUnlockCatalogue, getWardrobeBoosterPool, getWardrobeBoosterProgress, drawWardrobeBoosterBonus, grantWardrobeBoosterBonus } from '../src/game/wardrobeBoosterRewards.js';
-const all=getWardrobeUnlockCatalogue(),visible=[...new Set(all.map(r=>r.universe))];
+const all=throughR14(getWardrobeUnlockCatalogue()),visible=[...new Set(all.map(r=>r.universe))];
 const additions=new Set(OFFICIAL_COSTUMES_R11.map(r=>r.key));
 const rights=all.filter(r=>OFFICIAL_COSTUMES_R11.some(c=>c.key===r.id.slice(r.id.lastIndexOf(':')+1)));
 const laterRows=[...OFFICIAL_COSTUMES_R12,...OFFICIAL_COSTUMES_R13,...OFFICIAL_COSTUMES_R14];

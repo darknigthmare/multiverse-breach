@@ -14,3 +14,8 @@
 .expedition-room button:hover{filter:brightness(1.3)}
 .expedition-actions{margin-top:8px}
 .expedition-room p{font-size:13px;line-height:1.45;color:#c7dce8;margin:8px 0 0}
+
+.expedition-room .expedition-mix{margin:8px 0;width:100%;border:1px solid #6d9fc6;border-radius:6px;min-height:44px;white-space:normal;background:#152236;color:#e2eeff;font:600 14px system-ui}
+.expedition-room .expedition-mix[aria-pressed=true]{border-color:#f8cb8f;color:#ffddaf;background:#342928}
+.expedition-line article span{font-size:12px;color:#ffdc91;line-height:1.35;margin-top:4px}
+.expedition-room :is(button,select):focus-visible{outline:2px solid #ffdc91;outline-offset:2px}

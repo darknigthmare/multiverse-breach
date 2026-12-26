@@ -141,6 +141,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const showingSanctums=['sanctums','camps','crests'].includes(filter);
   const matchWing=worksiteFilter(filter);
   const wings=interiors.flatMap(e=>e.challenge.wings || []);
+  const arcades=['arcades','gilding','pennants'].includes(filter);
+  const flags=wings.filter(w=>w.passage).length;
+  const gilded=wings.filter(w=>w.passage?.gold).length;
   const services=wings.filter(w=>w.normal).length;
   const pins=wings.filter(w=>w.master).length;
   const counters=interiors.filter(e=>e.challenge.counter).length;
@@ -217,6 +220,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <option value="depths">{fr?'Souterrains à terminer':'Unfinished vaults'} · {interiors.length-suits}</option>
               <option value="sanctums">{fr?'Sanctuaires ouverts à terminer':'Open sanctums to clear'} · {suits-crests}</option>
               <option value="camps">{fr?'Sanctuaires à reprendre':'Resume sanctums'} · {camps}</option>
+              <option value="arcades">{fr?'Arcades à traverser':'Arcades to cross'} · {wings.length-flags}</option>
+              <option value="gilding">{fr?'Fanions à dorer':'Pennants to gild'} · {flags-gilded}</option>
+              <option value="pennants">{fr?'Fanions obtenus':'Earned pennants'} · {flags}</option>
               <option value="services">{fr?'Ateliers · Services à rendre':'Worksites · Shifts to clear'} · {wings.length-services}</option>
               <option value="masterWings">{fr?'Ateliers · Maîtrises ouvertes':'Worksites · Ready for mastery'} · {services-pins}</option>
               <option value="pins">{fr?'Broches gagnées':'Earned pins'} · {pins}</option>
@@ -243,7 +249,11 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         {fr?'Tenues Nexus de l’éclaireur':'Nexus scout suits'} · {suits}/{interiors.length} · {percent(suits,interiors.length)}
         {' · '}{fr?'Plan du quartier → Annexe et souterrain':'District map → Annex and underground'}
       </p>}
-      {matchWing && <p data-wing-total="">
+      {arcades && <p data-arcade-total="">
+        {fr?'Fanions':'Pennants'} · {flags}/{wings.length} · {percent(flags,wings.length)}
+        {' · '}{fr?'Dorures':'Gilded'} · {gilded}/{wings.length}
+      </p>}
+      {matchWing && !arcades && <p data-wing-total="">
         {fr?'Broches':'Pins'} · {pins}/{wings.length} · {percent(pins,wings.length)}
         {' · '}{fr?'Services rendus':'Shifts cleared'} · {services}/{wings.length}
       </p>}
@@ -293,7 +303,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               </small>}
               {matchWing && entry.challenge?.wings?.filter(matchWing).map(w=>
                 <small key={w.wing} data-wing-label={w.wing}>
-                  {w.wing+1} · {w.label} · {w.location} {w.master?'★★':w.normal?'★':''}
+                  {arcades?<>{w.wing+1} → {2-w.wing} · {w.location} {w.passage?.gold?'★★':w.passage?'★':''}</>
+                    :<>{w.wing+1} · {w.label} · {w.location} {w.master?'★★':w.normal?'★':''}</>}
                 </small>)}
               {showingSanctums && entry.challenge?.sanctum && <small data-sanctum-label="">
                 {entry.challenge.sanctum.name}

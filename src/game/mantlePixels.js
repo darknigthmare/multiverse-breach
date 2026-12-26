@@ -34,7 +34,141 @@ export function mantlePixels(item,phase,front){
     dot(x,y,shine);
   }
   const rigid=['pod','flare','ivy'].includes(cut);
-  if(!front){
+  // Extended collection. The four measurements drive the loom and its
+  // counterweights, independently from the host's pigments and embroidery.
+  if(item.aura!==undefined){
+    const [a,b,c,d]=pattern;
+    const spread=15+a%7,fall=23+b%12;
+    const iron=['helm','coil','blade','flute'].includes(cut);
+    const stitch=(x,y)=>{
+      for(let j=0;j<5;j++)for(let i=0;i<5;i++)
+        dot(x+i-2,y+j-2,mark[j]&(16>>i)?(i===frame?shine:7):2);
+    };
+    if(item.aura){
+      // Framing lights. Keep the centre transparent on the upper layer.
+      for(const s of [-1,1]){
+        const end=s*(spread+(s<0?c:d)%4);
+        const turn=fall-7+(s>0?lift:1);
+        if(front){
+          const x=s*(16+(s<0?d:c)%5),y=turn-2+(s>0?flutter:-flutter);
+          if(s<0){
+            poly(3,x-3,y-3,x+3,y-4,x+4,y+2,x,y+6,x-4,y+1);
+            line(5,x-3,y-3,x+3,y-4);stitch(x,y);
+          }else{
+            gem(x,y,2,4);line(7,x-2,y+5,x-5,y+7);
+          }
+          continue;
+        }
+        if(cut==='reef'){
+          for(let n=0;n<3;n++){
+            const x=end+(n-1)*s*3,y=1+Math.abs(n-1)*7+lift+rag;
+            poly(3,s*7,turn,x-2,y+7,x,y,x+2,y+6,s*12,turn+2);
+            line(6,x,y,s*10,turn);gem(x,y+3,1);
+          }
+        }else if(cut==='comet'){
+          for(let n=0;n<3;n++){
+            const x=end+s*(n-1)*3,y=turn-4*n;
+            poly(3,s*7,turn,x,y,x+s*2,y-3,s*12,turn-3);
+            line(6,x,y,s*10,turn);gem(x,y-6+lift,2);
+            line(7,x,y-10+lift,x-s*3,y-13+lift);
+          }
+        }else if(cut==='lens'||cut==='arc'){
+          for(let i=0;i<34;i++){
+            const ang=(i-17)*.055;
+            if(cut==='arc' && i>=10 && i<15)continue;
+            const x=Math.round(end*Math.cos(ang)),y=Math.round(13+18*Math.sin(ang));
+            line(3,x,y,x+s*2,y+1);
+            if(i%5!==frame)dot(x,y,6);
+            if(i===6+frame*2 || i===29-frame)gem(x,y,2);
+          }
+          if(cut==='lens')line(7,end-s*6,-1,end-s*2,4);
+        }else if(cut==='echo'){
+          for(let n=-2;n<=2;n++){
+            const x=end+n*2,h=3+(n+4+frame+c)%5*3;
+            line(4,x,15-h,x,16+h);line(7,x,15-h,x,18-h);
+          }
+        }else if(cut==='rail'||cut==='bridge'){
+          const y=cut==='bridge'?turn:3;
+          poly(3,end-2,y-3,end+2,y-3,end+2,turn+4,end-2,turn+4);
+          line(6,end-s*2,y,end-s*2,turn+1);
+          if(cut==='bridge')line(6,end,turn+3,0,turn+7);
+          else line(5,end,y+6,s*7,y+6);
+          gem(end,y+lift,2);
+        }else{
+          line(6,0,2,end,-5);
+          for(let i=0;i<3;i++){
+            const x=end-i*4*s;
+            poly(3+i%2,x,-5+i,x-s*4,-4+i,x-s+flutter,4+i+rag);
+            line(7,x,-5+i,x-s+flutter,4+i+rag);
+          }
+        }
+      }
+    }else if(!front){
+      if(iron){
+        for(const s of [-1,1]){
+          const x=s*(spread+(s<0?lean:0));
+          if(cut==='coil'){
+            for(let i=0;i<4;i++){
+              const y=2+i*6;
+              poly(3,s*4,y,x,y-5,x+s*2,y+1,s*5,y+7);
+              line(frame===i?8:6,x,y-4,s*6,y+2);
+              gem(x,y-1,1);
+            }
+          }else{
+            const count=cut==='flute'?5:3;
+            for(let i=0;i<count;i++){
+              const reach=x-s*i*(cut==='helm'?3:1),y=i*(cut==='flute'?5:8);
+              const tip=cut==='blade'?y-7+flutter:y+rag;
+              poly(2,s*5,y,reach,tip,reach+s*2,tip+4,s*11,y+10,s*4,y+9);
+              poly(4,s*5,y,reach,tip,s*11,y+5);
+              line(5,s*5,y,reach,tip);line(7,reach+s,tip+3,s*11,y+7);
+              if(cut==='helm')gem(reach-s*3,tip+3,2);
+            }
+          }
+        }
+      }else if(cut==='fan'){
+        for(let i=0;i<6;i++){
+          const x=-spread+Math.round(i*spread*.38),y=fall-6+lift+Math.abs(i-2)*2;
+          poly(3+i%2,-4+i,1,x-5,y-7,x,y,x+5,y-7);
+          line(6,-4+i,1,x,y);line(7,x,y,x+4,y-6);
+        }
+      }else{
+        for(let i=0;i<3;i++){
+          const side=cut==='stole'&&i===2?1:-1;
+          const x=side*(spread-i*4)+flutter;
+          const y=(cut==='sash'?11+i*7:fall-i*5)+lift;
+          poly(3+i%2,side*4,1,x,Math.round(y/2),x+side*2,y,x-side*4,y-3,-2+i,7);
+          line(5,side*4,1,x,Math.round(y/2));line(7,x,Math.round(y/2),x+side*2,y);
+          if(cut==='peak')gem(x+side*2,y,1);
+        }
+      }
+    }else{
+      const clasp=iron?4:5;
+      for(const s of [-1,1]){
+        const x=s*(8+(s<0?a:c)%4);
+        poly(3,0,3,x,-1,x+s,3,iron?x:0,iron?7:10,0,clasp+4);
+        line(6,0,3,x,-1);line(5,x,0,x+s,3);
+        if(iron)gem(x,3,1);
+      }
+      if(!iron){
+        const x=-5-lean+flutter,y=12+d%8;
+        poly(4,-4,4,-1,5,x,y,x-3,y-4);
+        line(7,-3,6,x,y);
+      }
+      stitch(0,clasp);
+    }
+    if(!front){
+      // Suspension links trail the wearer. Their positions remain attached
+      // to the same rear pivot throughout the four-frame cycle.
+      const left=-14-a%9,drop=27+b%10,swing=flutter-1;
+      const knot=left+2-c%7,weight=left+swing;
+      line(5,-5,9,knot,10+d%11);line(6,knot,10+d%11,weight,drop+lift);
+      gem(weight,drop+lift,1+c%3);
+      const right=13+(d>>3)%10,base=24+(c>>3)%13;
+      line(6,5,8,right+lean,11+(b>>3)%10);line(5,right+lean,11+(b>>3)%10,right-swing,base);
+      gem(right-swing,base,1+(a>>3)%3);
+    }
+  }else if(!front){
     const tip=-17-lean-flutter;
     if(cut==='rampart'){
       // Folded shield with enamel ribs, flared pauldrons and a vented skirt.
@@ -170,7 +304,7 @@ export function mantlePixels(item,phase,front){
       if(guest)gem(tail,16+rag,1);
     }
   }
-  if(front){
+  if(front && item.aura===undefined){
     // 5×5 emblem sewn onto a dark backing, bright stitches on the clasp.
     for(let y=0;y<5;y++)for(let x=0;x<5;x++)
       dot(x-3,y+3,mark[y]&(16>>x)?(x===frame?shine:7):2);

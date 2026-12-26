@@ -4,6 +4,8 @@
 
 ## Portes et broches
 
+[Traverser les Arcades](interieurs.html?world=Neon%20Requiem&arcades=1) · [Guide de livraison et fanions](#les-arcades) · [Récompenses entre modes](TERRAINS.md#vitraux-de-la-cité)
+
 Depuis le plan d’un quartier, choisis l’une des deux enseignes numérotées. À la porte, interagis pour jouer le Service, puis la Maîtrise. Dans l’index de l’atlas, les filtres **Services à rendre**, **Maîtrises ouvertes** et **Broches gagnées** comptent les ateliers des mondes accessibles. Chaque quartier apparaît une fois et indique les portes correspondantes. La recherche reconnaît aussi le métier et le nom du lieu.
 
 [Essayer la seconde porte](interieurs.html?world=Neon%20Requiem&wing=2) · [Commandes et quatre métiers](TERRAINS.md#cité-mosaïque--les-ateliers-de-quartier) · [Gagner un compagnon en Traque](TERRAINS.md#traques-de-quartier)
@@ -2686,3 +2688,35 @@ L’[atlas](cite.html) fonctionne hors connexion. Cherche un lieu, sélectionne 
 - `python3 scripts/bibleCite/browser.py` vérifie les 525 rendus hors ligne avec Chromium et Playwright.
 - La simulation des trois événements teste les 1 575 tournées avec le raccourci ouvert puis fermé, soit 9 450 approches. Pour contrôler le clavier et le tactile dans Chromium, utilise les options `--world Aliens --profile both --street-only` de `scripts/browserMosaicWorlds.py`.
 - Les essais de jeu utilisent le composant de la Cité et le profil de test « QA ». Avec `scripts/browserMosaicWorlds.py`, les options `--world "The Crownless Sea" --profile both --notes` testent aussi le déblocage des trois notes dans les deux langues. Les scripts `scripts/browserMosaicWorlds.py` et `scripts/browserMosaicAtlas.py` exercent le clavier, le tactile simulé et le portail de retour dans une version locale de `scripts/fixtures/city-extinction.html`.
+
+### Les Arcades
+
+[Aller de la première porte à la seconde dans Neon Requiem](interieurs.html?world=Neon%20Requiem&arcades=1) · [Prendre le chemin inverse](interieurs.html?world=Neon%20Requiem&arcades=2)
+
+Ouvre le plan du quartier, puis choisis **Arcades · 1 → 2** ou **Arcades · 2 → 1**. Le personnage marche jusqu’à une des deux enseignes des ateliers. Appuie sur **E** ou **Interagir** pour passer le relais à l’éclaireur. La livraison terminée, tu ressors physiquement devant l’autre enseigne. Quitter une tournée inachevée ramène à la porte de départ.
+
+**La tournée.** Un bon de la guilde finance un achat au marché. Apporte la matière à l’atelier de gravure, puis remets le colis marqué du motif local à la messagerie. Les deux commerces extérieurs échangent leurs fonctions sur le chemin du retour. Les toits s’effacent à l’approche et les ouvertures dorées des deux façades permettent de traverser chaque bâtiment. Dans les deux couloirs ferroviaires, l’arrivée d’un convoi ferme temporairement un pont. Le signal rouge et la croix interdisent l’entrée. Attends un tour ou cherche l’autre pont. Une action interdite ne consomme aucun tour.
+
+**Marcher.** Déplace-toi avec les flèches, ZQSD ou WASD, les boutons directionnels, un toucher au sol ou sur le petit plan. **G** lance ou interrompt une marche vers le prochain comptoir. Un feu rouge interrompt ce trajet. **T** laisse passer un tour. **E** valide les trois échanges puis la sortie. **R** repart du début. La limite est de 480 tours. **P** suspend ou reprend la tournée et **Échap** revient en arrière. Changer d’onglet interrompt la marche et met le passage en pause.
+
+**Les fanions.** Une étoile signale la traversée. Pour la seconde, ramasse les trois losanges turquoise en une seule tournée. Le fanion de cette direction gagne alors une bordure dorée. L’éclaireur porte automatiquement le premier fanion. Pour en changer ou le retirer, retourne dans le même sens sous les arcades et utilise le bouton du fanion. Le meilleur temps en tours et la meilleure livraison dorée sont conservés séparément. Les filtres de l’atlas recensent les trajets à terminer, les fanions à dorer et ceux déjà gagnés parmi les quartiers accessibles. Les essais de la Bible ont une progression temporaire indépendante.
+
+| Vérification sur le catalogue complet | Résultat |
+|---|---:|
+| Plans de rue distincts de 43 × 19 cases | 525/525 · 100 % |
+| Dalles praticables accessibles | 282 710/282 710 · 100 % |
+| Boutiques accessibles par leurs deux portes | 1 575/1 575 · 100 % |
+| Traversées dorées résolues dans les deux sens | 1 050/1 050 · 100 % |
+| Accès et sortie aux enseignes, raccourci ouvert puis fermé | 2 100/2 100 · 100 % |
+
+La topographie et les commerces suivent les points du parcours de quartier. Les plans combinent des éléments de décor partagés, les matériaux et les motifs des guildes du jeu. Vingt-quatre biomes et neuf types de sol alimentent les scènes. Les vues de la rue utilisent une caméra mobile sur 1 032 × 456 pixels logiques, avec des dalles de 24 pixels et le panorama du lieu en arrière-plan. Les façades et le fanion sont dessinés par le moteur. Ces mesures portent sur les trajets jouables. Une revue artistique de tous les lieux reste à faire.
+
+Le test de simulation parcourt les 1 050 trajets dorés en 106 à 155 tours chacun, avec 1 545 tours d’attente au total. Il vérifie le rejet des itinéraires tronqués, les records et l’équipement après relecture. Le test Chromium parcourt deux quartiers de la Cité, Halo et Naruto, et deux essais de la Bible, Neon Requiem et Resident Evil. Il contrôle l’interruption de la marche, les achats, les trois objets, les deux portes, le sol visible sous l’éclaireur, la remise du fanion et le retour. Les parcours utilisent le clavier en français à 1 280 px et le tactile en anglais à 390 et 320 px.
+
+```sh
+node --test scripts/mosaicArcades.test.mjs
+node scripts/bibleCite/interiors.mjs
+python3 scripts/bibleCite/arcades.py --url http://127.0.0.1:5173/scripts/fixtures/city-extinction.html
+```
+
+Sans l’option `--url`, seuls les deux parcours de la Bible sont exécutés.

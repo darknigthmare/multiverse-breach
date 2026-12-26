@@ -1,3 +1,5 @@
+import GlassBrief from './GlassBrief.jsx';
+import { glassTactics } from '../game/stainedGlass.js';
 import DistrictPicker from './RpgDistrictPicker.jsx';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import GameCanvas from './GameCanvas';
@@ -280,6 +282,7 @@ function LoadoutSelect({ label, value, onChange, options, defaultLabel, lang }) 
 }
 
 export default function CustomBattleMode({
+  glassBook,
   lang = 'fr',
   initialFormat,
   activityProgress,
@@ -504,6 +507,8 @@ export default function CustomBattleMode({
   }), [fieldWorld, enemyData, runtimePreset, selectedArchive, selectedBattleMusic, selectedCustomCosmetics, selectedFieldSuper, selectedStageMusic]);
   const runtimeStage = useMemo(() => launchedBattle?.stage ?? createRuntimeStage(0), [createRuntimeStage, launchedBattle]);
   const tacticalTerrain = runtimeStage.tacticsBattlefieldId ? TACTICS_BATTLEFIELDS[runtimeStage.tacticsBattlefieldId] : null;
+  const glass=runtimePreset.tacticsBattlefieldId!=='auto'?
+    glassTactics(glassBook?.get(tacticalTerrain?.source?.universe),runtimeStage,tacticalTerrain):null;
   const tacticalTerrainLabel = tacticalTerrain?.label?.[lang] || tacticalTerrain?.label?.fr;
 
   const endDedicatedSession = (report) => {
@@ -537,7 +542,7 @@ export default function CustomBattleMode({
     // The active simulation owns its preparation until it returns to the lobby.
     // A collection refresh can rebuild the preview while a combat is paused.
     setLaunchedBattle({
-      stage: createRuntimeStage(++runtimeNonceRef.current),
+      stage: {...createRuntimeStage(++runtimeNonceRef.current),...(glass?{glass}:{})},
       team: preset.playerTeamIds,
       fighterConfig: preset.mode === 'Fighter' ? {
         fighterDistrict: fieldWorld || null,
@@ -746,6 +751,7 @@ export default function CustomBattleMode({
           {showDistricts && lobbyStep===2 && <DistrictPicker key={preset.mode} preset={runtimePreset}
             worlds={fieldWorlds} value={fieldWorld} lang={lang} style={selectStyle}
             onChange={world=>setDistrictByMode(previous=>({...previous,[preset.mode]:world}))} />}
+          {lobbyStep===2 && <GlassBrief run={glass} lang={lang}/>}
           {preset.mode === 'Tactics' && lobbyStep === 2 && (
             <TacticsTerrainPicker lang={lang} style={selectStyle} field={tacticalTerrain} hiddenSet={hiddenSet}
               value={runtimePreset.tacticsBattlefieldId} onChange={tacticsBattlefieldId => updatePreset({ tacticsBattlefieldId })} />

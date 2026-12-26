@@ -18,3 +18,24 @@
   .hb-dossier {grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
   .hb-beast canvas {max-height:144px;width:100%;object-fit:contain}
 }
+.hb-levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0 16px 12px}
+.hunt-board .hb-levels button {padding:6px 2px;text-align:center;overflow-wrap:anywhere}
+.hb-levels small {display:block;font-variant-numeric:tabular-nums;font-weight:500;opacity:.9}
+.hunt-board .hb-locked {color:#ffd69c}
+.hb-advice {font-size:14px;border-left:3px solid #e8ab57;background:#0612218a;padding:8px 12px}
+.hb-advice strong {color:#ffdc95}
+.hb-advice p:last-of-type {margin:0;color:#a6f6f7}
+@media(max-width:480px){
+  .hunt-board .hb-levels button {font-size:clamp(11px,3.3vw,15px)}
+  .hb-levels {padding:0 8px 12px}
+}
+
+.hb-beast .hb-form {padding:3px 8px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.hb-beast .hb-form b {display:block;color:#ffdc95}
+.hunt-board .hb-practice summary {font-size:14px;padding:12px 0;color:#8ef1dc}
+.hb-practice>div {display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:5px 0}
+.hb-practice button {flex:1;padding:5px}
+.hb-practice em {color:#ffd7ce;font-style:normal}
+.hb-practice b {padding:2px 6px;border:1px solid #7f7d71;border-radius:4px}
+.hb-practice b[aria-current] {background:#ffe5a7;color:#102334;border-color:#ffe5a7}
+.hb-practice [data-echo-done=true] strong {color:#98efd7}

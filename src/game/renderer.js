@@ -1,4 +1,4 @@
-import { mantleLayers } from './expeditionMantles.js';
+import { crewMantle, mantleLayers } from './expeditionMantles.js';
 import { beaconColors, paletteSpriteImage } from './spritePalette.js';
 import { nexusStandIn } from './nexusStandIns.js';
 import { drawNexusStandIn, drawStandInPortrait } from './nexusStandInRenderer.js';
@@ -755,8 +755,12 @@ const drawDedicatedCharacterAnimation = (ctx, x, y, character, animTime, facing,
   ctx.scale(facing < 0 ? -1 : 1, 1);
   ctx.filter = character.spriteFilter || 'none';
   ctx.imageSmoothingEnabled = false;
+  const accessory=mantleLayers(ctx,character,entry.image,frame,animTime,
+    frame.col*sourceWidth,frame.row*sourceHeight,-sourceWidth*scale/2,-baseline*scale,scale);
+  accessory?.(false);
   ctx.drawImage(paletteSpriteImage(entry.image, character, asset), frame.col * sourceWidth, frame.row * sourceHeight, sourceWidth, sourceHeight,
     -sourceWidth * scale / 2, -baseline * scale, sourceWidth * scale, sourceHeight * scale);
+  accessory?.(true);
   ctx.restore();
   return true;
 };
@@ -843,7 +847,7 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
     return;
   }
   const suit = nexusStandIn(quarantinedArt);
-  if (suit) return drawNexusStandIn(ctx, x, y, suit, character, animTime, facing, targetHeight);
+  if (suit) return drawNexusStandIn(ctx, x, y, suit, character, animTime, facing, targetHeight, crewMantle);
   if (quarantinedArt?.actorId) {
     const size = targetHeight * 0.75;
     drawQuarantinedCombatantBust(ctx, x - size / 2, y - size, size, size, character);
