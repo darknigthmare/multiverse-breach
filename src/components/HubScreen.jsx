@@ -1,5 +1,7 @@
 import MosaicInterior from './MosaicInterior.jsx';
 import MosaicCounter from './MosaicCounter.jsx';
+import MosaicDescent from './MosaicDescent.jsx';
+import { visitDepths } from '../game/mosaicDistrictTrials.js';
 import { counterOutfit } from '../game/mosaicCounter.js';
 import MosaicWorkshop from './MosaicWorkshop.jsx';
 import { paletteSpriteImage, SPRITE_PALETTES } from '../game/spritePalette.js';
@@ -75,7 +77,7 @@ import { getPortalBoosterArt } from '../game/portalBoosterCatalog.js';
 import { drawStreetService } from '../game/mosaicStreetServices.js';
 import { drawStreetCodex } from '../game/mosaicStreetCodex.js';
 import { getUniverseHubPlace } from '../game/mosaicUniversePlaces.js';
-import { getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
+import { getExtinctionDestinations, getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
 import CharacterWardrobe from './CharacterWardrobe.jsx';
 import PaletteWardrobe from './PaletteWardrobe.jsx';
 import { applyActorAppearance, applyPlayerAppearance } from '../game/wardrobe.js';
@@ -1831,6 +1833,10 @@ export function CityEndingJournal({ echoes, lang }) {
   </section>;
 }
 
+function CityCounter({depths,...props}){
+  return depths?<MosaicDescent {...props}/>:<MosaicCounter {...props}/>;
+}
+
 function MosaicCityHub({
   lang,
   campaignProgress,
@@ -3406,9 +3412,10 @@ function MosaicCityHub({
     const progress = characterMissionsRef.current;
     const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
     if (action === 'arch' && !destination) return false;
-    const revisit=action==='counter'?visitCounter(trial,district.id,progress):
+    const revisit=action==='depths'?visitDepths(trial,district.id,progress,cityLayout):
+      action==='counter'?visitCounter(trial,district.id,progress):
       action==='room' && revisitInterior(trial,district.id,progress);
-    if((action==='room'||action==='counter') && !revisit)return false;
+    if(['room','counter','depths'].includes(action) && !revisit)return false;
     clearCityDestination();
     setResidentTarget(null);
     setJourneyRequest(null);
@@ -3719,7 +3726,7 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
-      {workshopRun?.counter && <MosaicCounter room={workshopRun.trial.interior} id={district.id}
+      {workshopRun?.counter && <CityCounter depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
         lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
         onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
           if(stateRef.current.trialRun===workshopRun)stateRef.current.trialRun=null;
@@ -4055,8 +4062,11 @@ function ExtinctionRoyale({
     rewards: null
   });
   const selectedHero = playableHeroes.find(hero => hero.id === selectedHeroId) || playableHeroes[0] || null;
-  const resonance = useMemo(() => createExtinctionResonance(getExtinctionArena(runMode), selectedHero?.universe),
-    [runMode, selectedHero?.universe]);
+  const [destination, setDestination] = useState('');
+  const destinations = useMemo(() => getExtinctionDestinations(safeHeroes, unlockedHeroes), [safeHeroes, unlockedHeroes]);
+  const guestWorld = destinations.includes(destination) ? destination : '';
+  const world = selectedHero && (guestWorld || selectedHero.universe);
+  const resonance = useMemo(() => createExtinctionResonance(getExtinctionArena(runMode), world), [runMode, world]);
   const arena = layout === 'resonance' && resonance ? resonance : getExtinctionArena(runMode, layout);
   const fpsViewLayoutRef = useExtinctionViewLayout(canvasRef, sceneHudRef, runSnapshot.phase === 'running' || runSnapshot.phase === 'ended');
   const fighterProfile = useMemo(() => getExtinctionFighterProfile(selectedHero), [selectedHero]);
@@ -4230,13 +4240,14 @@ function ExtinctionRoyale({
     };
   }, [viewmodel.src, viewmodel.projectile]);
 
+  const backdropUniverse = arena.universe || selectedHero?.universe;
   useEffect(() => {
-    if (typeof Image === 'undefined' || !selectedHero?.universe) {
+    if (typeof Image === 'undefined' || !backdropUniverse) {
       fpsBackdropRef.current = null;
       return undefined;
     }
-    const src = getOpenAiBackdropSrc(selectedHero.universe, 'RPG')
-      || getOpenAiBackdropSrc(selectedHero.universe, 'Tactics');
+    const src = getOpenAiBackdropSrc(backdropUniverse, 'RPG')
+      || getOpenAiBackdropSrc(backdropUniverse, 'Tactics');
     if (!src) {
       fpsBackdropRef.current = null;
       return undefined;
@@ -4247,7 +4258,7 @@ function ExtinctionRoyale({
     return () => {
       if (fpsBackdropRef.current === backdrop) fpsBackdropRef.current = null;
     };
-  }, [selectedHero?.universe]);
+  }, [backdropUniverse]);
 
   // Le menu pause du shell dedie gele la simulation et relache les mouvements.
   useEffect(() => {
@@ -4451,6 +4462,7 @@ function ExtinctionRoyale({
       result: null,
       rewards: null
     };
+    if (arena.district) next.routeChoice = 'link';
     next.heroId = selectedHero.id;
     next.heroCategory = selectedHero.category;
     next.protocols = createExtinctionProtocolState(signatureProfile, next.runId);
@@ -4583,7 +4595,7 @@ function ExtinctionRoyale({
         state.dash = Math.max(0, state.dash - 1);
         state.scan = Math.max(0, state.scan - 1);
         state.turret = Math.max(0, state.turret - 1);
-        const armed = state.linkArmed, beforeTerrain = state.arena;
+        const armed = state.linkArmed, beforeTerrain = state.arena, returning = state.delivery?.returning;
         const terrain = tickExtinctionTerrain(state);
         tickExtinctionRole(state);
         state.hitMarkerTimer = Math.max(0, (state.hitMarkerTimer || 0) - 1);
@@ -4746,7 +4758,7 @@ function ExtinctionRoyale({
         const bonusTicks = (state.arena?.link?.expires ?? -1) - state.t;
         if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged || circleChanged
           || (bonusTicks >= 0 && bonusTicks % 60 === 0)
-          || armed !== state.linkArmed || beforeTerrain !== state.arena
+          || armed !== state.linkArmed || beforeTerrain !== state.arena || returning !== state.delivery?.returning
           || state.roleReadyAt === state.t || state.t % EXTINCTION_CONTACT_PERIOD === 0) {
           setRunSnapshot(buildRunSnapshot(state));
         }
@@ -5364,6 +5376,16 @@ function ExtinctionRoyale({
                 <strong>{resonance.name[lang]}</strong>
               </button>}
             </div>
+            {arena.layout === 'resonance' && destinations.length > 1 && <label className="extinction-destination">
+              <strong>{lang === 'fr' ? 'Univers de la simulation' : 'Simulation world'} · {destinations.length}</strong>
+              <select value={guestWorld} data-fps-destination="" onChange={event => setDestination(event.target.value)}
+                aria-label={lang === 'fr' ? 'Univers de la Résonance' : 'Resonance world'}>
+                <option value="">{lang === 'fr' ? 'Suivre la signature' : 'Follow fighter'} · {selectedHero.universe}</option>
+                {destinations.map(name => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <small>{lang === 'fr' ? 'Une signature débloquée, même pacifique, ouvre son terrain. Ton combattant garde son équipement.'
+                : 'Any unlocked resident opens their terrain, even a non-combatant. Your fighter keeps their gear.'}</small>
+            </label>}
             <ExtinctionArenaPlan arena={arena} lang={lang} />
           </>}
           {runMode === 'extraction' && <label className="extinction-relay-option">

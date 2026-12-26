@@ -1,3 +1,4 @@
+import { equippedSuit, transactDescent } from './mosaicDescent.js';
 import { interiorFor } from './mosaicInterior.js';
 import { verifyGuardian } from './mosaicGuardians.js';
 import { sealCount } from './mosaicStreetEvents.js';
@@ -89,6 +90,8 @@ export function counterRecord(progress,id,room){
 // Only the local scout is recoloured. Party heroes keep their wardrobe.
 export function counterOutfit(progress){
   const result={};
+  const suit=equippedSuit(progress);
+  if(suit)result.suit={...guildColors(suit),style:suit.style,seed:suit.seed};
   for(const [i,{slot}] of counterItems.entries()){
     const id=progress?.cityOutfit?.[slot];
     if(typeof id!=='string')continue;
@@ -105,6 +108,7 @@ export function counterOutfit(progress){
 // The city validates the physical visit separately. The offline training
 // copy uses the same rules against a temporary ledger.
 export function transactCounter(progress,id,room,command){
+  if(command?.type==='clearDepths' || command?.type==='wearSuit')return transactDescent(progress,id,room,command);
   const {world,normal,expert,owned,balance}=counterRecord(progress,id,room);
   const next={world,normal,expert,owned};
   let outfit=progress.cityOutfit;

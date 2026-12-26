@@ -1,7 +1,8 @@
 import { isUniverseInstalled } from '../dlcInstallation.js';
 
-export const TRACK_SERIES = ['nexus', 'original', 'adaptation', 'prototype'];
+export const TRACK_SERIES = ['nexus', 'original', 'adaptation', 'city', 'prototype'];
 export function raceTrackSeries(track) {
+  if (track.cityCircuit) return 'city';
   switch (track.fidelityStatus) {
     case 'original-unverified': return 'original';
     case 'adaptation-unverified': return 'adaptation';
@@ -30,12 +31,16 @@ export function raceObjectiveProgress(tracks, career) {
   return { completed, remaining, total: completed.size + remaining.size };
 }
 
+const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
 export function raceTrackPage(tracks, { query = '', universe = '', series = '', remaining = null, page = 0 } = {}) {
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = searchable(query.trim());
   const matches = tracks.filter(track => {
     const world = track.universe || 'Nexus de Convergence';
+    const city = track.cityCircuit;
     return (!series || series === raceTrackSeries(track)) && (!remaining || remaining.has(track.id)) && (!universe || world === universe)
-      && `${track.name?.fr} ${track.name?.en} ${world}`.toLocaleLowerCase().includes(needle);
+      && (!needle || searchable([track.name?.fr, track.name?.en, world, track.sourceLocation, city?.district.en,
+        city?.relayA.fr, city?.relayA.en, city?.relayB.fr, city?.relayB.en].join(' ')).includes(needle));
   });
   const pages = Math.max(1, Math.ceil(matches.length / 12));
   const current = Math.max(0, Math.min(page, pages - 1));

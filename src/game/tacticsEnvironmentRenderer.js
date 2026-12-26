@@ -1,3 +1,4 @@
+import { drawCityHorizon } from './tacticsCityPresentation.js';
 import { TACTICS_ENVIRONMENT_PROFILES_WAVE15, drawTacticsLandmarksWave15, drawTacticsSceneryWave15 } from './tacticsUniversePresentationWave15.js';
 import { TACTICS_ENVIRONMENT_PROFILES_WAVE16, drawTacticsLandmarksWave16, drawTacticsSceneryWave16 } from './tacticsUniversePresentationWave16.js';
 import { TACTICS_ENVIRONMENT_PROFILES_WAVE17, drawTacticsLandmarksWave17, drawTacticsSceneryWave17 } from './tacticsUniversePresentationWave17.js';
@@ -105,7 +106,7 @@ export function getTacticsEnvironmentProfile(battlefield, mode = 'Tactics', opti
       adaptation: 'Original tactical-board landscape using the universe material family; no exact source location is claimed.'
     };
   }
-  const selected = TACTICS_ORIGINAL_ENVIRONMENTS[presentation.biome] || RUNTIME_PROFILES[presentation.biome];
+  const selected = presentation.cityEnvironment || TACTICS_ORIGINAL_ENVIRONMENTS[presentation.biome] || RUNTIME_PROFILES[presentation.biome];
   if (battlefield.modeExclusive !== 'Tactics' || battlefield.formatVersion !== 2 || !selected) return null;
   // An authored palette may tune an original sector. It does not select another
   // universe's image or make an arbitrary background path part of the runtime.
@@ -206,6 +207,7 @@ function forest(ctx, profile, width, horizon, seed, pan) {
 }
 
 function architecturalLandmarks(ctx, profile, width, horizon, pan) {
+  if (drawCityHorizon(ctx, profile, width, horizon, pan)) return;
   if (drawOriginalTacticsLandmarks(ctx, profile, width, horizon, pan)) return;
   if (drawApertureLandmarks(ctx, profile, width, horizon, pan)) return;
   if (drawTacticsLandmarksWave17(ctx, profile, width, horizon, pan)) return;
@@ -332,6 +334,25 @@ export function getTacticsSceneryBounds(obstacle, point, width, height) {
 // The caller supplies a real obstacle's support and physical height. Artwork
 // never adds a blocker, changes HP or expands its collision footprint.
 export function drawTacticsScenery(ctx, { obstacle, point, width, height } = {}) {
+  if (obstacle?.sceneryKind === 'city-lock') {
+    ctx.save();
+    ctx.translate(point.x, point.y);
+    ctx.fillStyle = '#152f42';
+    ctx.fillRect(-width * .34, -height, width * .68, height);
+    ctx.strokeStyle = ctx.fillStyle = '#ffe27f';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-width * .34, -height, width * .68, height);
+    ctx.beginPath();
+    ctx.arc(0, -height * .55, width * .14, Math.PI, 2 * Math.PI);
+    ctx.stroke();
+    ctx.fillRect(-width * .21, -height * .56, width * .42, height * .39);
+    ctx.fillStyle = '#091524';
+    ctx.font = 'bold ' + Math.max(8, Math.round(height * .37)) + 'px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(obstacle.cityMark, 0, -height * .20);
+    ctx.restore();
+    return true;
+  }
   if (drawRecoveryScenery(ctx, { obstacle, point, width, height })) return true;
   if (drawDeadCalmWreck(ctx, { obstacle, point, width, height })) return true;
   if (drawInfernumLedger(ctx, { obstacle, point, width, height })) return true;

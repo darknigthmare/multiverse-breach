@@ -1,3 +1,4 @@
+import { createExtinctionDistrict, getExtinctionDeliveryHint, tickExtinctionDelivery } from './extinctionDistricts.js';
 import { EXTINCTION_OPTIONAL_TERRAINS } from './extinctionOptionalTerrains.js';
 
 /** Optional world layout. Keep the route, passages, mission coordinates and
@@ -107,7 +108,20 @@ const bonusTicks = { cleanse: 360, sprint: 240, scan: 300 };
 const sealDepth = { extraction: 7.75, last_signal: 8.1, infestation: 6.65, hunt: 12.25 };
 function linkedTerrain(base, universe, site) {
   const { name, accent, landmarks, seal, reward, reverseReward } = site;
-  const pair = landmarks.map(c => flank(c.effect, c.x, c.y, c.deep, text(c.fr, c.en)));
+  const calls = landmarks.map(c => text(c.fr, c.en));
+  const link = { reward, benefit: benefits[reward], open: false,
+    ...(reverseReward ? { reverseReward, reverseBenefit: benefits[reverseReward] } : {}) };
+  if (site.district) {
+    return {
+      ...base, layout: 'resonance', universe, name, accent, district: site.district,
+      circles: landmarks.map(({ effect, wx, wy, radius }, i) => ({
+        wx, wy, radius, effect, number: i + 1, call: calls[i], ...effects[effect]
+      })),
+      link: { ...link, wall: site.wall },
+      obstacles: [...base.obstacles, ...site.covers, site.wall]
+    };
+  }
+  const pair = landmarks.map((c, i) => flank(c.effect, c.x, c.y, c.deep, calls[i]));
   const fin = seal === 'finWest' || seal === 'finEast';
   const column = seal === 'spine' || fin;
   const w = column ? .86 : seal === 'bar' ? 2.4 : 1.58;
@@ -118,8 +132,7 @@ function linkedTerrain(base, universe, site) {
   return {
     ...base, layout: 'resonance', universe, name, accent,
     circles: pair.map(({ circle }, i) => ({ ...circle, number: i + 1 })),
-    link: { wall, reward, benefit: benefits[reward], open: false,
-      ...(reverseReward ? { reverseReward, reverseBenefit: benefits[reverseReward] } : {}) },
+    link: { ...link, wall },
     obstacles: [...base.obstacles, ...pair.map(p => p.cover), wall]
   };
 }
@@ -129,7 +142,10 @@ export function createExtinctionResonance(base, universe) {
   const site = EXTINCTION_OPTIONAL_TERRAINS.get(universe);
   if (site) return linkedTerrain(base, universe, site);
   const terrain = terrains.get(universe);
-  if (!terrain) return null;
+  if (!terrain) {
+    const district = createExtinctionDistrict(base, universe, sealDepth[base.id]);
+    return district ? linkedTerrain(base, universe, district) : null;
+  }
   return {
     ...base, layout: 'resonance', universe, name: terrain.name, accent: terrain.accent,
     circles: terrain.circles, obstacles: [...base.obstacles, ...terrain.cover]
@@ -140,7 +156,7 @@ export function createExtinctionResonance(base, universe) {
 // so the player can still change their mind on the way to the first circle.
 export function getExtinctionLinkTarget(state) {
   const reverse = state.linkArmed ? state.linkReverse : state.routeChoice === 'link-reverse';
-  const index = state.linkArmed ? (reverse ? 0 : 1) : (reverse ? 1 : 0);
+  const index = state.linkArmed && !state.delivery?.returning ? (reverse ? 0 : 1) : (reverse ? 1 : 0);
   return state.arena.circles[index];
 }
 
@@ -165,20 +181,26 @@ function applyLinkReward(state, reward, expires) {
 function touchLink(state, circle) {
   const { arena, lang = 'fr' } = state;
   const { link } = arena;
-  if (link.open || !circle) return;
+  if (link.open || (!circle && !state.linkArmed)) return;
   const guiding = state.routeChoice === 'link' || state.routeChoice === 'link-reverse';
   if (!state.linkArmed) {
     if (circle.number === 2 && !link.reverseReward) return;
     state.linkArmed = true;
     state.linkReverse = circle.number === 2;
+    if (arena.district) state.delivery = {
+      start: state.t, lastTick: state.t, held: 0, crossings: state.crossings || 0, returning: false, jumped: false
+    };
     if (guiding) {
       state.routeChoice = 'link';
       state.guideGateId = null;
     }
-    state.statusText = (lang === 'fr' ? 'Relais 1/2 · Rejoins ' : 'Relay 1/2 · Reach ') + getExtinctionLinkTarget(state).call[lang];
+    const count = arena.district?.mode === 'signal' ? '1/3' : '1/2';
+    state.statusText = (lang === 'fr' ? 'Relais ' : 'Relay ') + count
+      + (lang === 'fr' ? ' · Rejoins ' : ' · Reach ') + getExtinctionLinkTarget(state).call[lang];
     return;
   }
-  if (circle !== getExtinctionLinkTarget(state)) return;
+  const arrived = circle === getExtinctionLinkTarget(state);
+  if (arena.district ? !tickExtinctionDelivery(state, arrived) : !arrived) return;
   const reward = state.linkReverse ? link.reverseReward : link.reward;
   const expires = state.t + (bonusTicks[reward] || 0);
   state.arena = { ...arena, link: { ...link, reward, benefit: benefits[reward], open: true, expires },
@@ -209,6 +231,7 @@ export function getExtinctionLinkHint(state, lang) {
     return fr ? '↔ Départ au choix · 1 ou 2' : '↔ Start at 1 or 2';
   }
   const target = getExtinctionLinkTarget(state);
+  if (state.delivery) return '↔ ' + target.number + ' · ' + getExtinctionDeliveryHint(state, lang);
   const side = target.wx < 0 ? (fr ? 'Ouest' : 'West') : (fr ? 'Est' : 'East');
   return (link.reverseReward ? '↔ ' + target.number : target.number + '/2') + ' · ' + target.call[lang] + ' · ' + side;
 }

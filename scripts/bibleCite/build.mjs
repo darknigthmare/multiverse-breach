@@ -1,3 +1,4 @@
+import './districtRoutes.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DLC_PACK_MANIFESTS } from '../../DLC/index.js';

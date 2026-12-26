@@ -45,6 +45,7 @@ import { activateResonanceEvent, advanceEventContacts } from './resonanceEvents.
 import { grantCombatEventBuff, tickCombatEventBuffs, getCombatEventDamageMultiplier, getCombatEventSpeedMultiplier } from './combatEventBuffs.js';
 import { getRecentUniverseLevelProfile } from './recentUniverseLevels';
 import { campaignFloorMaterial, drawCampaignFloor, drawFloorObjective, drawFloorShadow, rpgFloorHorizon } from './rpgArenaFloor.js';
+import { districtRpgSite } from './districtRpgSites.js';
 import { originalRpgSite } from './originalRpgSites.js';
 import { nexusSite, RpgNexusTerrain } from './rpgNexusTerrain.js';
 import { calculateRpgDamage, getRpgActionProfile, getRpgEligibleTargets, resolveRpgTargets, rpgUnitId } from './rpgTargeting';
@@ -101,7 +102,7 @@ export class EngineRpg {
     this.piratesCurseEncounter = createPiratesCurseEncounter(stage);
     this.levelProfile = getRecentUniverseLevelProfile(stage.universe);
     this.floorMaterial = campaignFloorMaterial(stage);
-    const site = nexusSite(stage) || originalRpgSite(stage);
+    const site = nexusSite(stage) || originalRpgSite(stage) || districtRpgSite(stage);
     this.terrain = site && new RpgNexusTerrain(site);
     this.opponentControl = stage.customBattle?.opponentControl === 'p2' ? 'p2' : 'cpu';
     this.singleRoster = stage.customBattle?.singleRoster === true

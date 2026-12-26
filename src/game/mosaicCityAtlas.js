@@ -7,7 +7,8 @@ import { cityFlowReading, cityFlowSpeed } from './mosaicCityFlow.js';
 import { getMosaicZoneAnchor, getMosaicNavigationObstacles, isMosaicPositionBlocked, isMosaicSegmentClear, planMosaicPath } from './mosaicCityRuntime.js';
 import { getCityRelayState, summarizeCityRelays } from './mosaicCityRelays.js';
 
-export const getUniverseHubId = universe => `universe-${String(universe || 'nexus').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus'}`;
+import { getUniverseHubId } from './mosaicHubId.js';
+export { getUniverseHubId };
 
 // Centres are in walking coordinates, like the relay pads. Their sights are
 // attached to scenery; none of the inlaid compass roses is a solid terminal.
@@ -153,6 +154,7 @@ const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').
 export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
   const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
   return index.entries.filter(({ district, complete, count, views, photos, challenge }) => {
+    if(filter==='depths' && (!challenge?.interior || challenge.descent))return false;
     if(filter==='counters' && !challenge?.counter)return false;
     if(filter==='guardians' && (!challenge || challenge.wins===2))return false;
     if (filter === 'seals' && (!challenge || challenge.seals===3)) return false;

@@ -1,3 +1,4 @@
+import RpgDistrictPicker from './RpgDistrictPicker.jsx';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import GameCanvas from './GameCanvas';
 import FighterMode from './FighterMode';
@@ -11,6 +12,7 @@ import { resolveCustomThreatCandidate } from '../game/customLobbySelection.js';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import { getUnlockableById } from '../game/universeUnlockables';
 import { resolveActiveHudTheme } from '../game/cosmeticVisualAssets';
+import TacticsTerrainPicker from './TacticsTerrainPicker.jsx';
 import { TACTICS_BATTLEFIELDS } from '../game/tacticsBattlefields';
 import {
   buildCustomEnemyCatalog,
@@ -306,6 +308,7 @@ export default function CustomBattleMode({
 }) {
   const [launchedBattle, setLaunchedBattle] = useState(null);
   const phase = launchedBattle ? (launchedBattle.fighterConfig ? 'fighter' : 'battle') : 'setup';
+  const [rpgWorld, setRpgWorld] = useState('');
   const [lobbyStep, setLobbyStep] = useState(0);
   const lobbyId = useId();
   const stepRefs = useRef([]);
@@ -476,8 +479,18 @@ export default function CustomBattleMode({
     () => buildCustomEnemyData(preset.enemyIds, enemyCatalog),
     [enemyCatalog, preset.enemyIds]
   );
+  const rpgWorlds = useMemo(() => [...new Set(availableHeroes.map(h=>h.universe))]
+    .filter(Boolean).sort((a,b)=>a.localeCompare(b,lang)), [availableHeroes,lang]);
+  const showRpgWorlds = preset.mode==='RPG' && preset.opponentControl==='cpu';
+  const fieldWorld = showRpgWorlds && rpgWorlds.includes(rpgWorld) ? rpgWorld : '';
+
+  const runtimePreset = useMemo(() => {
+    const source = preset.mode === 'Tactics' && TACTICS_BATTLEFIELDS[preset.tacticsBattlefieldId]?.source;
+    return source && hiddenSet.has(source.universe) ? { ...preset, tacticsBattlefieldId: 'auto' } : preset;
+  }, [preset, hiddenSet]);
   const createRuntimeStage = useCallback(nonce => buildCustomRuntimeStage({
-    preset,
+    rpgDistrict: fieldWorld,
+    preset: runtimePreset,
     archive: selectedArchive,
     enemyData,
     battleMusic: selectedBattleMusic,
@@ -485,7 +498,7 @@ export default function CustomBattleMode({
     fieldSuper: selectedFieldSuper,
     cosmetics: selectedCustomCosmetics,
     nonce
-  }), [enemyData, preset, selectedArchive, selectedBattleMusic, selectedCustomCosmetics, selectedFieldSuper, selectedStageMusic]);
+  }), [fieldWorld, enemyData, runtimePreset, selectedArchive, selectedBattleMusic, selectedCustomCosmetics, selectedFieldSuper, selectedStageMusic]);
   const runtimeStage = useMemo(() => launchedBattle?.stage ?? createRuntimeStage(0), [createRuntimeStage, launchedBattle]);
   const tacticalTerrain = runtimeStage.tacticsBattlefieldId ? TACTICS_BATTLEFIELDS[runtimeStage.tacticsBattlefieldId] : null;
   const tacticalTerrainLabel = tacticalTerrain?.label?.[lang] || tacticalTerrain?.label?.fr;
@@ -717,7 +730,7 @@ export default function CustomBattleMode({
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 10 }}>
           <label hidden={lobbyStep !== 2} style={{ display: 'grid', gap: 6 }}>
             <span className="fighter-section-label">{lang === 'fr' ? 'STAGE' : 'STAGE'}</span>
-            <select value={preset.stageArchiveId || ''} onChange={event => updatePreset({ stageArchiveId: event.target.value || null })} style={selectStyle}>
+            <select disabled={!!fieldWorld} value={preset.stageArchiveId || ''} onChange={event => updatePreset({ stageArchiveId: event.target.value || null })} style={selectStyle}>
               <option value="">{lang === 'fr' ? 'Nexus - arene de simulation' : 'Nexus simulation arena'}</option>
               {archives.map(archive => (
                 <option key={archive.id} value={archive.id}>
@@ -726,30 +739,11 @@ export default function CustomBattleMode({
               ))}
             </select>
           </label>
+          {showRpgWorlds && lobbyStep===2 && <RpgDistrictPicker worlds={rpgWorlds} value={fieldWorld}
+            lang={lang} style={selectStyle} onChange={setRpgWorld} />}
           {preset.mode === 'Tactics' && lobbyStep === 2 && (
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span id="custom-tactics-terrain-label" className="fighter-section-label">{lang === 'fr' ? 'TERRAIN TACTIQUE' : 'TACTICAL TERRAIN'}</span>
-              <select
-                aria-labelledby="custom-tactics-terrain-label"
-                aria-describedby="custom-tactics-terrain-help"
-                value={preset.tacticsBattlefieldId || 'auto'}
-                onChange={event => updatePreset({ tacticsBattlefieldId: event.target.value })}
-                style={selectStyle}
-              >
-                <option value="auto">{lang === 'fr' ? 'Automatique selon le stage' : 'Automatic for stage'}</option>
-                {Object.values(TACTICS_BATTLEFIELDS).map(field => (
-                  <option key={field.id} value={field.id}>
-                    {field.label?.[lang] || field.label?.fr || field.id}
-                    {field.formatVersion === 2 ? (lang === 'fr' ? ' · plusieurs hauteurs' : ' · multiple heights') : ''}
-                  </option>
-                ))}
-              </select>
-              <small id="custom-tactics-terrain-help" style={{ color: '#a7c8cf', lineHeight: 1.5 }}>
-                {tacticalTerrain?.scenario?.[lang] || (lang === 'fr'
-                  ? 'Les terrains à plusieurs hauteurs permettent de passer sur et sous les ponts. Les escaliers et les rampes relient les niveaux.'
-                  : 'Multi-height terrains let units pass over and under bridges. Stairs and ramps connect their levels.')}
-              </small>
-            </label>
+            <TacticsTerrainPicker lang={lang} style={selectStyle} field={tacticalTerrain} hiddenSet={hiddenSet}
+              value={runtimePreset.tacticsBattlefieldId} onChange={tacticsBattlefieldId => updatePreset({ tacticsBattlefieldId })} />
           )}
           <label hidden={lobbyStep !== 3} style={{ display: 'grid', gap: 6 }}>
             <span className="fighter-section-label">{lang === 'fr' ? 'DIFFICULTE CPU' : 'CPU DIFFICULTY'}</span>

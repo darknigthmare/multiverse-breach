@@ -212,3 +212,55 @@
   background: #42220f;
   border-radius: 3px;
 }
+
+.extinction-destination,
+.extinction-district {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 9px 12px;
+  background: #10233a;
+  color: #e3f0ff;
+  font-size: calc(13px * var(--game-text-scale, 1));
+  line-height: 1.4;
+}
+.extinction-destination select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--fps-accent);
+  color: #fff;
+  background: #041424;
+  font: inherit;
+}
+.extinction-district summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: var(--arena-accent);
+}
+.extinction-destination select:focus-visible,
+.extinction-district summary:focus-visible { outline: 2px solid white; }
+.extinction-arena-plan[data-arena-layout="resonance"] > div { overflow-wrap: anywhere; }
+
+/* Keep the live preview alongside a long briefing. The active HUD still
+   owns the whole canvas as soon as the player starts the simulation. */
+@media (min-width: 981px) {
+  .nexus-play-panel.extinction-panel:not(.extinction-panel-active) {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+  .extinction-panel:not(.extinction-panel-active) > .fps-royale-canvas {
+    position: sticky;
+    top: max(72px, var(--hub-hud-top, 0px));
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .extinction-setup-copy .extinction-arena-plan {
+    grid-template-columns: minmax(72px, 30%) minmax(0, 1fr);
+  }
+  .extinction-setup-copy .extinction-arena-plan > div {
+    font-size: calc(13px * var(--game-text-scale, 1));
+  }
+}

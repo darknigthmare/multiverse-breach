@@ -195,7 +195,19 @@ function floor(arena) {
   return { ...material(ctx), density: DENSITY };
 }
 
-function shutterFace({ number, color }) {
+// Only the ground floor fits on the retracting door. Reuse the actual
+// room grid, with its entry in white and destinations in brass.
+function roomInlay(ctx, district, color) {
+  panel(ctx, 19, 83, 122, 91, 6, '#050e23', color);
+  for (const [j, row] of district.plan.entries()) {
+    for (const [i, tile] of [...row].entries()) {
+      ctx.fillStyle = tile === '#' ? color : tile === 'E' ? '#fff' : /[1-4]/.test(tile) ? '#ffd06e' : '#203251';
+      ctx.fillRect(28 + i * 8, 92 + j * 8, 7, 7);
+    }
+  }
+}
+
+function shutterFace({ number, color, district }) {
   const ctx = surface(160, 192);
   ctx.fillStyle = '#10192f';
   ctx.fillRect(0, 0, 160, 192);
@@ -213,7 +225,8 @@ function shutterFace({ number, color }) {
   ctx.textAlign = 'center';
   ctx.fillText(String(number), 80, 59);
   ctx.lineWidth = 5;
-  for (const direction of [-1, 1]) {
+  if (district) roomInlay(ctx, district, color);
+  else for (const direction of [-1, 1]) {
     ctx.beginPath();
     ctx.moveTo(80 + direction * 35, 100);
     ctx.lineTo(80 + direction * 56, 120);
@@ -272,7 +285,7 @@ function face(kind, side, accent = cyan) {
 
 export function createExtinctionMaterials(arena) {
   const shutters = Object.fromEntries((arena.controls || []).filter(item => !item.open).map(item => [item.number, shutterFace(item)]));
-  if (arena.link && !arena.link.open) shutters.link = shutterFace({ number: '↔', color: arena.accent });
+  if (arena.link && !arena.link.open) shutters.link = shutterFace({ number: '↔', color: arena.accent, district: arena.district });
   return {
     floor: floor(arena),
     shutters,

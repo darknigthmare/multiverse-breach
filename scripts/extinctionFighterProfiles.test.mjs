@@ -15,7 +15,7 @@ import { getExtinctionFighterProfile, getExtinctionPrimaryInstruction, rememberE
 import { EXTINCTION_SIGNATURE_IDS, getExtinctionSignature, createExtinctionProtocolState, activateExtinctionProtocol,
   tickExtinctionProtocols, damageExtinctionEnemy, mitigateExtinctionProtocolDamage,
   getExtinctionProtocolSpeedFactor, clearExtinctionProtocolEffects } from '../src/game/extinctionSignatures.js';
-import { getExtinctionHandFrame, getExtinctionRoster, drawExtinctionSchematic } from '../src/game/extinctionContent.js';
+import { getExtinctionHandFrame, getExtinctionDestinations, getExtinctionRoster, drawExtinctionSchematic } from '../src/game/extinctionContent.js';
 import { buildExtinctionFighterCatalog } from './extinctionFighterCatalog.mjs';
 import * as protocols from '../src/game/extinctionSignatures.js';
 import * as directives from '../src/game/extinctionFieldDirectives.js';
@@ -28,18 +28,26 @@ import { extinctionSourceConsumerAmendment as sourceAmendment, assertExtinctionS
 const heroes = [createPlayerHero(), ...HEROES_DB];
 const hero = id => heroes.find(candidate => candidate.id === id);
 
-test('every optional terrain is reachable by an eligible owner and all-peaceful worlds stay out of Extinction', () => {
+test('all districts accept guests but peaceful residents never enter the combat roster', () => {
   const owned = getExtinctionRoster(HEROES_DB, HEROES_DB.map(hero => hero.id));
   const accessible = new Set(owned.map(hero => hero.universe));
   const base = arena.getExtinctionArena('hunt');
   const worlds = new Set(HEROES_DB.map(hero => hero.universe));
   const supported = [...worlds].filter(universe => resonance.createExtinctionResonance(base, universe));
-  assert.equal(supported.length, 107);
-  assert.equal(owned.filter(hero => supported.includes(hero.universe)).length, 525);
-  for (const universe of worlds) {
-    if (!accessible.has(universe)) assert.equal(resonance.createExtinctionResonance(base, universe), null, universe);
+  assert.equal(supported.length, 525);
+  assert.equal(owned.filter(hero => supported.includes(hero.universe)).length, 1810);
+  assert.deepEqual(new Set(getExtinctionDestinations(heroes, heroes.map(h => h.id))), worlds);
+  assert.deepEqual(getExtinctionDestinations(heroes, []), []);
+  const anchor = heroes[0];
+  const guests = [...worlds].filter(universe => !accessible.has(universe));
+  assert.equal(guests.length, 22);
+  for (const universe of guests) {
+    const resident = HEROES_DB.find(hero => hero.universe === universe);
+    const ids = [anchor.id, resident.id];
+    assert.deepEqual(getExtinctionRoster(heroes, ids), [anchor], universe);
+    assert.deepEqual(new Set(getExtinctionDestinations(heroes, ids)), new Set([anchor.universe, universe]));
+    assert.deepEqual(getExtinctionDestinations([anchor], ids), [anchor.universe]);
   }
-  assert.equal(worlds.size - accessible.size, 22);
 });
 
 const enemy = (wy = 1, hp = 500) => ({ id: 'target', kind: 'Traqueur', wx: 0, wy, hp, maxHp: hp, size: 1 });

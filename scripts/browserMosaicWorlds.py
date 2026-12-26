@@ -2,7 +2,8 @@
 
 Serve the built scripts/fixtures/city-extinction.html with its public files.
 The fixture restores the arrival through a saved location. All subsequent
-changes use in-game controls. The QA observer is read-only throughout the walk.
+changes use in-game controls. The optional annex test also closes and reopens
+the scene from its checkpoint via the fixture, without changing its save.
 """
 import argparse
 import json
@@ -21,17 +22,17 @@ def districts():
         import { getCityStory } from './src/game/mosaicCityStories.js';
         import { getCustomCityCore } from './src/game/mosaicCustomCores.js';
         import { getMosaicCityLayout } from './src/game/mosaicCityLayout.js';
-        console.log(JSON.stringify(districts.filter(getCustomCityCore).map(d => [
-          d.universe, d.id, d.place.biome,
-          getMosaicCityLayout(d).sites.map(s => [s.label, s.x, s.y]).reverse(),
-          getMosaicCityLayout(d).promenades.filter(p => p.noteFr), getCityStory(d.universe)
-        ])));
+        console.log(JSON.stringify(districts.filter(getCustomCityCore).map(d => {
+          const { sites, promenades } = getMosaicCityLayout(d);
+          return [d.universe, d.id, d.place.biome, sites.map(s => [s.label, s.x, s.y]).reverse(),
+            promenades.filter(p => p.noteFr), getCityStory(d.universe), promenades[1]];
+        })));
     """
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script],
                                               cwd=Path(__file__).resolve().parents[1]))
 
 
-def walk(browser, args, world, district, biome, relays, notes, story, width, height):
+def walk(browser, args, world, district, biome, relays, notes, story, p2, width, height):
     mobile = width < 600
     lang = 'en' if mobile else 'fr'
     page = browser.new_page(viewport=dict(width=width, height=height), has_touch=mobile,
@@ -68,7 +69,10 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         }''')
 
     def show_map():
-        page.keyboard.press('m')
+        if mobile and args.depths_only:
+            press(page.locator('button.mosaic-compass'))
+        else:
+            page.keyboard.press('m')
         expect(plan).to_be_visible()
         expect(plan).to_have_attribute('data-map-biome', biome)
         assert plan.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
@@ -249,6 +253,194 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         panel.scroll_into_view_if_needed()
         capture('street-seals')
         print(world, width, 'three street seals OK', flush=True)
+
+    def depths_visit():
+        # Obtain commands from the same reference solver as the route tests.
+        # This process has no access to the page or its progression.
+        script = """
+          import { descentRoute } from './scripts/fixtures/descentRoute.mjs';
+          import { interiorFor } from './src/game/mosaicInterior.js';
+          import { descentFor, enterDescent, descentMove } from './src/game/mosaicDescent.js';
+          const room = interiorFor(process.argv[1]), plan = descentFor(room);
+          let state = enterDescent(plan);
+          const door = state.at;
+          const steps = [...descentRoute(room)].map(key => {
+            state = descentMove(plan, state, key);
+            const { turn, level, life, at, energy, linked, boss } = state;
+            return { key, turn, level, life, at, energy, linked, boss };
+          });
+          console.log(JSON.stringify({ steps, door, kit: plan.kit, title: plan.site.title }));
+        """
+        route = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script, world],
+                                                  cwd=Path(__file__).resolve().parents[1], text=True))
+        turns = len(route['steps'])
+        assert route['steps'][-1]['boss'] == 0 and route['steps'][-1]['life'] > 0
+        kit = route['kit'][int(mobile)]
+        dialog = page.locator('dialog.mb-depth[open]')
+        board = dialog.locator('canvas')
+        entrance = plan.locator('[data-trial-depths]')
+        suit = dialog.locator('[data-depth-suit]')
+        keys = dict(U='ArrowUp', D='ArrowDown', L='ArrowLeft', R='ArrowRight', E='e', G='g', F='f', W='t')
+
+        def check_atlas(done):
+            summary = plan.locator('.mosaic-atlas-index summary')
+            total = plan.locator('[data-depths-total]')
+            press(summary)
+            plan.locator('.mosaic-atlas-filters select').select_option('depths')
+            expect(total).to_contain_text(f'{int(done)}/525')
+            plan.locator('.mosaic-atlas-filters input').fill(world)
+            expect(plan.locator(f'[data-atlas-district="{district}"]')).to_have_count(0 if done else 1)
+            if done:
+                total.scroll_into_view_if_needed()
+                capture('depths-atlas')
+            else:
+                press(summary)
+
+        def enter(revisit=False):
+            show_map()
+            if not revisit:
+                check_atlas(False)
+            expect(entrance).to_have_count(1)
+            expect(entrance).to_contain_text('★ ' + str(turns) if revisit else ('Nexus suit' if mobile else 'Tenue Nexus'))
+            entrance.scroll_into_view_if_needed()
+            if not revisit:
+                capture('depths-entrance')
+            press(entrance)
+            expect(plan).to_be_hidden()
+            if not revisit:
+                page.wait_for_function("""() => {
+                    const {trialRun:r, destination, player:p} = __sceneQA.state();
+                    const d = Math.hypot(p.x-820,p.y-760);
+                    return r?.depths && !!destination && d>20 && d<500;
+                }""")
+            page.wait_for_function("""({id,x,y}) => {
+                const {trialRun:r, destination, player:p} = __sceneQA.state();
+                if (!r?.depths || destination || r.next !== 1) return false;
+                const point = r.trial.points[1];
+                return point.id===id && point.x===x && point.y===y && Math.hypot(x-p.x,y-p.y)<3;
+            }""", arg=p2)
+            if not revisit:
+                capture('depths-p2')
+            interact()
+            expect(dialog).to_be_visible()
+            expect(dialog).to_have_attribute('data-depth-turn', '0')
+            expect(dialog.locator('#depth-title')).to_have_text(route['title'][int(mobile)])
+            assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth + 1')
+            expect(suit).to_have_count(int(revisit))
+
+        def command(key):
+            button = dialog.locator(f'[data-depth-action="{key}"]')
+            expect(button).to_be_enabled()
+            if mobile:
+                press(button)
+            else:
+                page.keyboard.press(keys[key])
+
+        def scout_pixels():
+            # Read the explorer's tile once the React painting effect has run.
+            return board.evaluate("""async (node, tile) => {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const pixels = node.getContext('2d').getImageData(tile%13*64, Math.floor(tile/13)*64, 64, 64);
+                return Array.from(new Uint32Array(pixels.data.buffer));
+            }""", route['door'])
+
+        def check_reward():
+            page.wait_for_function("""([id,world,turns]) => {
+                const progress = __sceneQA.characterMissions, entry = progress?.cityDepths?.[id];
+                return entry?.world === world && entry?.best === turns && progress.cityOutfit?.suit === id;
+            }""", arg=[district, world, turns])
+            # This independent entrance must not advance the local errand.
+            assert not page.evaluate('id => __sceneQA.characterMissions.districtTrials?.[id]', district)
+            expect(suit).to_contain_text('Remove' if mobile else 'Retirer')
+            expect(suit).to_contain_text(kit)
+            expect(suit).to_contain_text('★ ' + str(turns))
+
+        enter()
+        frozen = here()
+        plain = scout_pixels()
+        assert len(set(plain)) > 8, 'Empty scout tile'
+        capture('depths-annex')
+        # Check touch hit testing on the actual 13 x 9 canvas, then undo.
+        first = route['steps'][0]
+        if mobile and first['key'] in 'UDLR':
+            box = board.bounding_box()
+            board.tap(position=dict(x=(first['at'] % 13 + .5) * box['width'] / 13,
+                                    y=(first['at'] // 13 + .5) * box['height'] / 9))
+        else:
+            command(first['key'])
+        expect(dialog).to_have_attribute('data-depth-turn', '1')
+        press(dialog.locator('[data-depth-undo]'))
+        expect(dialog).to_have_attribute('data-depth-turn', '0')
+        command('W')
+        expect(dialog).to_have_attribute('data-depth-turn', '1')
+        press(dialog.locator('[data-depth-reset]'))
+        expect(dialog).to_have_attribute('data-depth-turn', '0')
+        press(dialog.locator('[data-depth-pause]'))
+        expect(dialog.locator('.mc-frozen')).to_be_visible()
+        page.keyboard.press(keys[first['key']])
+        expect(dialog).to_have_attribute('data-depth-turn', '0')
+        press(dialog.locator('[data-depth-pause]'))
+        seen = {0}
+        linked = False
+        for expected in route['steps']:
+            command(expected['key'])
+            expect(dialog).to_have_attribute('data-depth-turn', str(expected['turn']))
+            expect(dialog).to_have_attribute('data-depth', str(expected['level']))
+            expect(dialog.locator('.mc-heading strong')).to_contain_text(str(expected['life']) + '/10')
+            expect(dialog.locator('.md-stats span').first).to_contain_text(str(expected['energy']) + '/5')
+            if expected['level'] not in seen:
+                assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth + 1')
+                capture('depths-underground' if expected['level'] == 1 else 'depths-vault')
+                seen.add(expected['level'])
+            if expected['linked'] and not linked:
+                expect(dialog.locator('output')).to_contain_text('Linked' if mobile else 'Enchaînement')
+                linked = True
+                capture('depths-linked')
+        assert seen == {0, 1, 2} and linked
+        assert here() == frozen, 'City clock or player moved during descent'
+        assert not page.evaluate('id => __sceneQA.characterMissions?.cityDepths?.[id]', district)
+        claim = dialog.locator('[data-depth-claim]')
+        expect(claim).to_be_enabled()
+        capture('depths-victory')
+        if mobile:
+            press(claim)
+        else:
+            page.keyboard.press('e')
+        expect(claim).to_have_count(0)
+        check_reward()
+        capture('depths-equipped')
+        press(dialog.locator('[data-depth-done]'))
+        expect(dialog).to_be_hidden()
+        page.wait_for_function('!__sceneQA.state().trialRun')
+        capture('depths-street')
+
+        # Remount the real scene with the fixture's parent-held checkpoint.
+        # No game state is injected and no persistent/cloud save is involved.
+        before = here()
+        press(page.locator('#qa-unmount'))
+        expect(page.locator('.mosaic-rpg-panel')).to_have_count(0)
+        page.evaluate('window.__sceneQA.remount()')
+        page.wait_for_function('id => __sceneQA.saved?.districtId === id && __sceneQA.snapshot()?.t > 12', arg=district)
+        after = here()
+        assert abs(after['x'] - before['x']) < .02 and abs(after['y'] - before['y']) < .02
+        enter(revisit=True)
+        check_reward()
+        equipped = scout_pixels()
+        assert equipped != plain, 'Suit missing on the explorer'
+        capture('depths-restored')
+        press(suit)
+        expect(suit).to_contain_text('Wear' if mobile else 'Équiper')
+        assert page.evaluate('__sceneQA.characterMissions.cityOutfit.suit') is None
+        assert scout_pixels() == plain
+        press(suit)
+        check_reward()
+        assert scout_pixels() == equipped
+        press(dialog.locator('[data-depth-back]'))
+        expect(dialog).to_be_hidden()
+        page.wait_for_function('!__sceneQA.state().trialRun')
+        show_map()
+        check_atlas(True)
+        print(world, width, lang, 'vault and remount OK', turns, kit, flush=True)
 
     def counter_visit(panel, record):
         script = """
@@ -544,6 +736,10 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         press(pause)
         page.wait_for_function('t => __sceneQA.snapshot().t > t + 3', arg=frozen['t'])
         assert here()['x'] == initial['x']
+        if args.depths_only:
+            depths_visit()
+            assert not errors, errors
+            return
         if args.street_only:
             streets()
             assert not errors, errors
@@ -628,6 +824,7 @@ if __name__ == '__main__':
     parser.add_argument('--scenery', action='store_true', help='Follow an illustrated route to a piece of scenery.')
     parser.add_argument('--photos', action='store_true', help='Walk to all three photo subjects and export the triptych.')
     parser.add_argument('--street-only', action='store_true', help='Complete three street events and verify seals.')
+    parser.add_argument('--depths-only', action='store_true', help='Visit the annex, clear both floors and the vault, then equip and restore a scout suit.')
     parser.add_argument('--counter-only', action='store_true', help='Complete an interior route, both guardian duels and a shopping trip.')
     parser.add_argument('--challenge', action='store_true', help='Complete the local challenge and verify its record.')
     parser.add_argument('--challenge-only', action='store_true', help='Stop after verifying the local challenge record.')

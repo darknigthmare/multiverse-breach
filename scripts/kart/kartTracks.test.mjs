@@ -110,7 +110,7 @@ test('art status never upgrades procedural or adapted scenery into verified 1:1 
   const coverage = getKartTrackCoverage();
   assert.equal(coverage.fidelityVerified, 0);
   assert.ok(coverage.authored >= 30);
-  assert.ok(coverage.prototypes > coverage.authored);
+  assert.equal(coverage.prototypes, 0);
   for (const track of tracks) {
     assert.equal(track.fidelityReviewed, false);
     assert.equal(track.referenceReconstruction, false);

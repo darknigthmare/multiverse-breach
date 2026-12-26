@@ -95,6 +95,12 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <p>Compare les <span id="custom-count"></span> centres sur mesure dans la galerie, du pont des bains aux quais de Port Royal. Dans l’atelier, isole un bâtiment et récupère son PNG, son prompt et ses références.</p>
 <nav aria-label="Accès direct aux quartiers"><a href="interieurs.html">Jouer aux 525 intérieurs</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;counter=1">Gardien et boutique du Nexus</a><a href="doublures.html">Doublures animées</a><a href="cite.html#universe-naruto">Konoha</a><a href="cite.html#universe-naruto-shippuden">Ame</a><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-meridian-clockwork">Méridiana</a><a href="cite.html#universe-voyage-de-chihiro">Pont des bains</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-bioshock">Rapture</a><a href="cite.html#universe-the-crownless-sea">Port Sans Pavillon</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
 </article>
+<article>
+<small>04 &nbsp; / &nbsp; 525 univers</small>
+<h2><a href="terrains.html">Atlas des terrains ↗</a></h2>
+<p>Compare le tracé du kart, les hauteurs tactiques et les quatre cartes d’Extinction. Essaie deux bornes RPG, puis rejoins le caveau du quartier pour gagner une tenue de l’éclaireur.</p>
+<nav aria-label="Accès direct aux terrains"><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
+</article>
 </section>
 <section id="carnet">
 <h2>Carnet de jeu</h2>
@@ -110,7 +116,7 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <details><summary>Repères de production et limites</summary>
 <p>Les introductions utilisent des structures narratives communes et des indices individuels. La relecture du canon de chaque incarnation reste ouverte.</p>
 <p>Les costumes sont des propositions artistiques. 1 259 références graphiques demandent des précisions avant illustration. Les palettes modifient la couleur du sprite existant. Les 19 identités en révision figurent dans le <a href="palettes.json">relevé des palettes</a>.</p>
-<p>Les données sur les illustrations, les tenues fixes et les tracés dédiés viennent des bilans précédents. Les captures montrent les écrans de test du jeu. La barre « QA » du kart appartient à l’outil de vérification.</p>
+<p>Les données sur les illustrations, les tenues fixes des personnages viennent des bilans précédents. Les captures montrent les écrans de test du jeu. La barre « QA » du kart appartient à l’outil de vérification.</p>
 </details>
 </section>
 </main>
@@ -178,7 +184,10 @@ for (const [criterion,value,total] of [
  ['Niveaux de Mêlée documentés',1106,1106],['Propositions de costumes',3824,3824],
  ['Introductions distinctes en français et anglais',1912,1912],['Départs de kart sur la chaussée',2124,2124],
  ['Boosters couverts par le comparateur',530,530],['Sprites avec six teintes vérifiées',1893,1912],
- ['Récompenses de couleur individuelles visibles',1954,1973],['Univers avec circuit dédié',100,525],
+ ['Récompenses de couleur individuelles visibles',1954,1973],['Univers avec circuit dédié',525,525],
+ ['Plateaux tactiques par univers',525,525],['Cartes de Résonance · quatre modes',2100,2100],
+ ['Expéditions RPG en simulation',525,525],['Univers avec bornes RPG en campagne',239,525],
+ ['Plans d’annexe et de souterrain',1050,1050],['Tenues locales de l’éclaireur',525,525],
  ['Personnages avec tenue fixe équipable',75,1912],['Illustrations livrées',1952,28672]
 ]) {
  const row = document.createElement('div'), label=document.createElement('dt'), data=document.createElement('dd');

@@ -86,7 +86,14 @@ function failure(error) {
   return { status: error?.name === 'QuotaExceededError' ? 'quota' : 'unavailable' };
 }
 
+// The world ID belongs to career progress. A new centreline has a separate
+// local ghost slot, so an earlier road and its best lap survive a rollback.
+export function trialStorageKey(track) {
+  return track.layoutRevision ? track.id + '/road-' + track.layoutRevision : track.id;
+}
+
 export function accessTrialRecord(track, action, candidate, lookup) {
+  const key = trialStorageKey(track);
   return new Promise(resolve => {
     let done = false;
     let db, tx;
@@ -121,10 +128,10 @@ export function accessTrialRecord(track, action, candidate, lookup) {
         tx.onabort = () => finish(failure(tx.error));
         tx.oncomplete = () => finish(result);
         if (action === 'clear') {
-          store.delete(track.id);
+          store.delete(key);
           return;
         }
-        const request = store.get(track.id);
+        const request = store.get(key);
         request.onsuccess = () => {
           try {
             const raw = request.result;
@@ -137,7 +144,7 @@ export function accessTrialRecord(track, action, candidate, lookup) {
             const record = mergeTrialRecords(stored, candidate);
             const data = encodeTrialRecord(track, record);
             if (!decodeTrialRecord(track, data, lookup)) { result = { status: 'invalid' }; return; }
-            store.put(data, track.id);
+            store.put(data, key);
             result = { status: 'saved', record };
           } catch (error) {
             tx.abort();

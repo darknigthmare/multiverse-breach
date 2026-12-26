@@ -308,7 +308,7 @@ export function advanceExtinctionPlayer(state) {
 
 // Spawn positions and drops must stay on the playable floor even at high waves.
 export function placeExtinctionEntity(entity, arena = EXTINCTION_ARENA) {
-  const radius = arena.controls && entity.type ? playerRadius : enemyRadius;
+  const radius = (arena.controls || arena.district) && entity.type ? playerRadius : enemyRadius;
   return placeOnFloor(entity, arena, radius + 0.01);
 }
 

@@ -1,3 +1,4 @@
+import { suitLayer } from './mosaicScoutSuits.js';
 import { adjacentSentry, upperFloor, levelSize, barrier, collected, interiorColumn, interiorReady, interiorRow, threatened } from './mosaicInterior.js';
 
 const mist='#74f7d8', ice='#97e8ff', ink='#081524', gold='#ffcb6b', pearl='#fff7da', rose='#ff697b';
@@ -45,7 +46,9 @@ function bitmap(ctx,pattern,palette,k) {
 export function paintScout(ctx,outfit){
   const palette=outfit?{...cloth,a:outfit.scarf||cloth.a,y:outfit.stitch||cloth.y,
     c:outfit.coat||cloth.c,b:outfit.shade||cloth.b}:cloth;
+  if(outfit?.suit)suitLayer(ctx,outfit.suit,false);
   bitmap(ctx,scout,palette,4);
+  if(outfit?.suit)suitLayer(ctx,outfit.suit,true);
   if(outfit?.orbit){
     ctx.save();
     for(const dir of [-1,1]){

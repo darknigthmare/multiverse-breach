@@ -22,6 +22,14 @@ const AUTHORED_HAND_CELLS = Object.freeze({
 export const isExtinctionCombatant = hero => Boolean(hero?.id)
   && hero.nonCombat !== true && hero.category !== 'trial' && hero.cat !== 'trial';
 
+// Visiting an owned district as a guest never adds its residents to the
+// combat roster. The caller supplies the visible, installed catalog only.
+export function getExtinctionDestinations(heroes, unlockedIds) {
+  const owned = new Set(Array.isArray(unlockedIds) ? unlockedIds : []);
+  return [...new Set(heroes.filter(hero => hero?.universe && owned.has(hero.id)).map(hero => hero.universe))]
+    .sort((a, b) => a.localeCompare(b, 'fr'));
+}
+
 export function getExtinctionRoster(heroes = [], unlockedIds = []) {
   const owned = new Set(Array.isArray(unlockedIds) ? unlockedIds : []);
   const seen = new Set();

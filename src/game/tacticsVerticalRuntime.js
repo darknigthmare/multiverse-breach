@@ -1,3 +1,4 @@
+import { drawCityMarker } from './tacticsCityPresentation.js';
 import { isMelodyWave17 } from './combat/sourceMechanicsWave17.js';
 import { isMediGunProfileWave17, startMediGunBeamWave17 } from './combat/sourceMechanicsWave17.js';
 import { isJadeInformationProfileWave17, revealPhotographicEvidenceWave17 } from './combat/sourceMechanicsWave17.js';
@@ -269,6 +270,7 @@ export class TacticsVerticalRuntime {
       forecast, turnSerial: e.turnSerial, vertical: true, levels: this.levels(), visibleLevel: this.visibleLevel,
       battlefieldInfo: {
         id: e.battlefield.id, label: e.battlefield.label,
+        ...(e.battlefield.citySector ? { citySector: e.battlefield.citySector, hazardsDisabled: e.hazardsDisabled } : {}),
         universe: e.battlefield.source?.universe || e.stage.universe,
         work: e.battlefield.source?.work || '', location: e.battlefield.source?.location || '',
         objectiveText: { fr: e.getObjectiveText('fr'), en: e.getObjectiveText('en') }
@@ -1073,6 +1075,7 @@ export class TacticsVerticalRuntime {
           context.fillText('✓', polygon[1].x - 15, polygon[1].y + 13);
           context.restore();
         }
+        if (e.battlefield.citySector) drawCityMarker(context, surface, polygon, objectiveIds.has(surface.id), e.hazardsDisabled);
         e.sectorObjective?.drawMarker(e, context, surface, point, objectiveIds.has(surface.id));
         if (recoveryMarker) drawRecoveryMarker(context, point, surface, objectiveIds.has(surface.id), e.cameraZoom);
       }

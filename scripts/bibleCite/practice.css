@@ -31,10 +31,13 @@ body { margin:0; }
 @media(max-width:900px){.practice-rooms { grid-template-columns:repeat(2,minmax(0,1fr)); }}
 @media(max-width:580px){.practice-rooms { grid-template-columns:1fr; }.practice-count b { display:inline; margin-right:12px; font-size:1.14rem; }.practice-top b{max-width:60%}.practice-intro p{font-size:.92rem}}
 
-.practice-rooms article { min-width:0; display:grid; grid-template-rows:1fr auto; }
+.practice-rooms article { min-width:0; display:grid; grid-template-rows:1fr auto auto; }
 #training article button[data-world] { width:100%; border-radius:8px 8px 0 0; }
 #training article button.practice-counter {
   border-radius:0 0 8px 8px; border-top:0; background:#0b2936; color:#8ef2db; font-size:.94rem;
   font-weight:700; text-align:left; overflow-wrap:anywhere; width:100%;
 }
 #training article button.practice-counter:hover { color:#ffda99; background:#133b47; }
+
+#training article button[data-depths] { background:#14343a; color:#88ffe6; border-radius:0 0 9px 9px; }
+#training article button[data-keeper] { border-radius:0; }

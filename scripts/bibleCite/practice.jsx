@@ -1,3 +1,4 @@
+import MosaicDescent from '../../src/components/MosaicDescent.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import MosaicCounter from '../../src/components/MosaicCounter.jsx';
 import { counterOutfit, counterRecord, guildFor, transactCounter } from '../../src/game/mosaicCounter.js';
@@ -14,7 +15,8 @@ const simplify=str=>str.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCa
 const pageSize=9;
 const params=new URLSearchParams(location.search);
 const incoming=interiorFor(params.get('world'));
-const directCounter=params.has('counter');
+const directDepths=params.has('depths');
+const directCounter=!directDepths && params.has('counter');
 const loan={streetEvents:Object.fromEntries(list.map(r=>[r.world,7]))};
 
 function Preview({room}){
@@ -29,10 +31,11 @@ function Preview({room}){
 }
 
 export default function Practice(){
-  const [lang,setLang]=useState('fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
+  const [lang,setLang]=useState(params.get('lang')==='en'?'en':'fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
   const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
-  const [room,setRoom]=useState(directCounter?null:incoming),[records,setRecords]=useState({});
+  const [room,setRoom]=useState(directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
   const [counter,setCounter]=useState(directCounter?incoming:null),[progress,setProgress]=useState(loan);
+  const [expedition,setExpedition]=useState(directDepths?incoming:null);
   const fr=lang==='fr';
   const words=simplify(query.trim()).split(/\s+/);
   const items=list.filter(r=>(!mode || r.mode===mode) &&
@@ -40,7 +43,8 @@ export default function Practice(){
   const max=Math.ceil(items.length/pageSize);
   useEffect(()=>{document.documentElement.lang=lang;},[lang]);
   function transact(command){
-    const next=transactCounter(progress,counter.world,counter,command);
+    const site=expedition||counter;
+    const next=transactCounter(progress,site.world,site,command);
     if(!next)return false;
     setProgress(next);
     return true;
@@ -85,9 +89,14 @@ export default function Practice(){
             {fr?'Gardien et boutique':'Guardian and shop'} · {guildFor(r,lang).name}
             {counterRecord(progress,r.world,r).normal && (progress.cityCounters[r.world].expert?' ★★':' ★')}
           </button>
+          <button className="practice-counter" data-depths={r.world} onClick={()=>setExpedition(r)}>
+            {fr?'Annexe et souterrain':'Annex and underground'} · {progress.cityDepths?.[r.world]?.best?'★ '+progress.cityDepths[r.world].best:fr?'Tenue Nexus':'Nexus suit'}
+          </button>
         </article>)}
     </div>
     {!items.length && <button onClick={()=>{setMode('');setQuery('');}}>{fr?'Afficher toutes les salles':'Show all rooms'}</button>}
+    {expedition && <MosaicDescent room={expedition} id={expedition.world} progress={progress} lang={lang}
+      practice onDismiss={()=>setExpedition(null)} onCommand={transact}/>}
     {counter && <MosaicCounter room={counter} id={counter.world} progress={progress} lang={lang}
       practice onDismiss={()=>setCounter(null)} onCommand={transact}/>}
     {room && <MosaicInterior room={room} outfit={counterOutfit(progress)} lang={lang} practice onDismiss={()=>setRoom(null)} onConfirm={finish}/>}

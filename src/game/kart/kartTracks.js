@@ -220,7 +220,7 @@ const makeCourse = (universe, heroes) => {
     colors.ground = colorHex(original.visual.colors.floor, colors.ground);
     colors.shoulder = colorHex(original.visual.colors.grid, colors.shoulder);
     colors.accent = colorHex(original.visual.colors.accent, colors.accent);
-  } else if (!design) {
+  } else if (!design || design.cityCircuit) {
     colors.sky = colorHex(expanded?.decor?.sky?.[0], colors.sky);
     colors.fog = colors.sky;
     colors.accent = colorHex(expanded?.decor?.accent, colors.accent);
@@ -254,8 +254,10 @@ const makeCourse = (universe, heroes) => {
     rallyProfile: design?.rally, rallyRule: design?.rallyRule,
     // The inside line of the grove's first switchback cuts across the apex.
     // Place the decision on the exit rather than in that bend.
-    routeApproaches: layoutKey === 'grove' ? [{ segment: 5, along: 61 }] : undefined,
-    tags: ['universe', theme, design ? 'authored-layout' : 'prototype', ...(peaceful ? ['scenic-rally'] : ['classic'])],
+    routeApproaches: design?.approaches || (layoutKey === 'grove' ? [{ segment: 5, along: 61 }] : undefined),
+    ...(design?.revision && { layoutRevision: design.revision }),
+    ...(design?.cityCircuit && { cityCircuit: design.cityCircuit }),
+    tags: ['universe', theme, ...(design?.cityCircuit ? ['city-circuit'] : []), design ? 'authored-layout' : 'prototype', ...(peaceful ? ['scenic-rally'] : ['classic'])],
     sourceLocation, continuity: design?.continuity || expanded?.continuity || expanded?.canonProfile?.continuity || '',
     description: {
       fr: design?.description || (original
@@ -292,7 +294,8 @@ const makeCourse = (universe, heroes) => {
       : 'Ancres et références héritées du catalogue du projet ; pas de comparaison graphique validée.'),
     sourceVisualAnchor: lore?.visualAnchor || expanded?.visualAnchor || original?.visual?.motif || '',
     referenceResearchBlocked: Boolean(lore?.generationBlocked),
-    landmarks: landmarks.map(landmark => settleLandmark(landmark, track))
+    landmarks: landmarks.map(landmark => settleLandmark(design?.cityCircuit
+      ? { ...landmark, accent: colors.accent } : landmark, track))
   };
   environment.landmarks.push(...addTracksideLandmarks(track, environment, seed, design ? 26 : 18));
   track.environment = Object.freeze({ ...environment, landmarks: Object.freeze(environment.landmarks) });
@@ -347,6 +350,8 @@ export function getKartTrackCoverage(tracks = getKartUniverseTracks()) {
   return {
     tracks: entries.length, universes: new Set(entries.map(track => track.universe)).size,
     authored: entries.filter(track => track.tags.includes('authored-layout')).length,
+    cityCircuits: entries.filter(track => track.cityCircuit).length,
+    distinctRoutes: new Set(entries.map(track => JSON.stringify(track.waypoints))).size,
     original: entries.filter(track => track.fidelityStatus === 'original-unverified').length,
     prototypes: entries.filter(track => track.fidelityStatus === 'prototype-unverified').length,
     peaceful: entries.filter(track => track.raceRules.sourceNonCombat).length,

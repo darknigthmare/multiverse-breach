@@ -228,8 +228,31 @@ function TrialResult({ summary, lang, storageStatus }) {
 
 const seriesTitles = {
   nexus: ['Nexus', 'Nexus'], original: ['Mondes originaux', 'Original worlds'],
+  city: ['Circuits de la Cité', 'City circuits'],
   adaptation: ['Adaptations', 'Adaptations'], prototype: ['Pistes d’essai', 'Test tracks']
 };
+
+// The preview is the exact ordered polyline used by both cameras and the
+// lap counter. The chevron follows the first segment from the grid.
+function KartCourseMap({ track, rally }) {
+  const { waypoints, environment } = track;
+  const [start, next] = waypoints;
+  const angle = Math.atan2(next.y - start.y, next.x - start.x);
+  const path = waypoints.map(p => p.x + ',' + p.y).join(' ');
+  return <svg className="kart-course-map" viewBox="0 0 960 540" aria-hidden="true">
+    <polygon points={path} fill={environment?.ground ?? '#143134'} stroke={environment?.accent ?? '#7cdcca'}
+      strokeWidth="74" strokeLinejoin="round" />
+    <polygon points={path} fill="none" stroke="#173040" strokeWidth="43" strokeLinejoin="round" />
+    <polygon points={path} fill="none" stroke="#eaf7f7" strokeWidth="8" strokeDasharray="28 22" />
+    {rally && track.rallyProfile?.map(({ segment }, i) => {
+      const a = waypoints[segment], b = waypoints[(segment + 1) % waypoints.length];
+      return <circle key={i} cx={(a.x + b.x) / 2} cy={(a.y + b.y) / 2} r="37"
+        stroke="#0f2430" strokeWidth="14" fill={i ? '#ffd574' : '#81f8ff'} />;
+    })}
+    <path d="M66 0 L-45 54 L-22 0 L-45 -54 Z" fill="#ffffec" stroke="#0c1a24" strokeWidth="12"
+      transform={`translate(${start.x} ${start.y}) rotate(${angle * 180 / Math.PI})`} />
+  </svg>;
+}
 
 export default function RaceMode({
   lang = 'fr',
@@ -986,7 +1009,7 @@ export default function RaceMode({
           {rally && <p>{rallyHelp}</p>}
         </fieldset>
         {rally ? rallyBrief : <RouteBrief lang={lang} />}
-        {track?.rallyProfile && <p className="race-preflight-description">
+        {track?.rallyProfile && !track.cityCircuit && <p className="race-preflight-description">
           <strong>{track.name[lang]}</strong> · {track.description[lang]}
         </p>}
         <div className="race-preflight-grid">
@@ -1087,7 +1110,7 @@ export default function RaceMode({
               </div>}
             </div>
             <div className="kart-catalog-filters">
-              <input type="search" value={trackQuery} onChange={event => { setTrackQuery(event.target.value); setTrackPage(0); }} placeholder={lang === 'fr' ? 'Rechercher un circuit…' : 'Search tracks…'} aria-label={lang === 'fr' ? 'Rechercher un circuit' : 'Search tracks'} />
+              <input type="search" value={trackQuery} onChange={event => { setTrackQuery(event.target.value); setTrackPage(0); }} placeholder={lang === 'fr' ? 'Circuit, quartier ou relais…' : 'Track, district or relay…'} aria-label={lang === 'fr' ? 'Rechercher un circuit' : 'Search tracks'} />
               <select value={trackUniverse} onChange={event => { setTrackUniverse(event.target.value); setTrackPage(0); }} aria-label={lang === 'fr' ? 'Univers des circuits' : 'Track universe'}>
                 <option value="">{lang === 'fr' ? 'Tous les univers' : 'All universes'}</option>
                 {trackUniverses.map(universe => <option key={universe}>{universe}</option>)}
@@ -1097,8 +1120,10 @@ export default function RaceMode({
             <div className="race-preflight-tracks">
               {visibleTracks.map(trackOption => (
                 <button key={trackOption.id} type="button" data-track-id={trackOption.id} className={`race-track-option ${trackOption.id === trackId ? 'active' : ''}`} aria-pressed={trackOption.id === trackId} onClick={() => selectTrack(trackOption.id)} title={trackOption.description?.[lang] || trackOption.description?.fr}>
+                  <KartCourseMap track={trackOption} rally={rally} />
                   <strong>{trackOption.name[lang] || trackOption.name.fr}</strong>
                   <span>{trackOption.universe || 'Nexus de Convergence'}</span>
+                  {trackOption.cityCircuit && <span>{trackOption.cityCircuit.district[lang]}</span>}
                   <small>{lang === 'fr' ? 'Difficulté' : 'Difficulty'} {trackOption.difficulty} · {trackOption.laps} {lang === 'fr' ? 'tours' : 'laps'}</small>
                   {rally ? <small>{lang === 'fr' ? '2 fourches · 4 voies' : '2 forks · 4 branches'}</small>
                     : <TrackObjective objective={trackOption.objective} complete={goals.completed.has(trackOption.id)} lang={lang} />}
@@ -1127,6 +1152,12 @@ export default function RaceMode({
           </section>
         </div>
 
+        {track?.cityCircuit && <div className="kart-identity-brief kart-district-brief" role="status">
+          <strong>{track.description[lang]}</strong>
+          <span>{track.environment.landmarks.filter(p => !p.decorative)
+            .map(p => lang === 'fr' ? p.label : p.labelEn).join(' · ')}</span>
+          {rally && <span>{localRule}</span>}
+        </div>}
         {timeTrial && track && <KartTrialRecords key={track.id} trial={trialRecord} track={track} formatTime={formatRaceTime} lang={lang} editable />}
         {!timeTrial && !rally && track && <KartScout key={track.id + JSON.stringify(garageUpgrades)} id={track.id}
           upgrades={garageUpgrades} plan={linePlan} onPlan={setScout} lang={lang} />}

@@ -1,12 +1,12 @@
 # Multiverse Breach · Guide des Trames
 
-**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente de la Cité `f1b9da55c`
+**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `e83840922`
 
-[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
+[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des quatre modes](TERRAINS.md) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
 Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi les chapitres 28 et 29 de `docs/BIBLE_JEU.md`.
 
-Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [guide de visite](CITE.md). Les mesures des autres modes restent celles du relevé initial.
+Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [guide de visite](CITE.md). Le [bilan des terrains](TERRAINS.md) détaille les mesures actuelles du Kart, du FPS, de la Tactique et du RPG. Les compteurs de personnages et d’illustrations conservent leur périmètre initial.
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
@@ -58,6 +58,13 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 | Introductions d’arc hors de l’ancienne formule | 357 → 1 912/1 912 · 18,67 → 100 % | 0 |
 | Niveau 18, indices placés conformément à la consigne | 5 → 8/8 · 62,50 → 100 % | 0 |
 | Combat, formats testés avec arène sur toute la fenêtre et pause consultable | 5/5 · 100 % | 0 sur ces formats |
+| Cité, annexes et souterrains distincts | 1 050/1 050 · 100 % | 0 |
+| Cité, caveaux avec gardien et tenue d’éclaireur | 525/525 · 100 % | 0 |
+| Cité, solutions validées avec ou sans liaison | 3 150/3 150 · 100 % | 0 |
+| Tactique, univers avec plateau dédié | 525/525 · 100 % | 0 |
+| FPS, terrains Résonance par mode | 2 100/2 100 · 100 % | 0 |
+| RPG, univers avec bornes dans le simulateur | 525/525 · 100 % | 0 |
+| Kart, tracés distincts d’univers | 525/525 · 100 % | 0 |
 | Kart, circuits élargis | 531/531 · 100 % | 0 |
 | Kart, positions de départ intégralement sur la route | 2 124/2 124 · 100 % | 0 |
 | Portail, boosters comportant du matériel comparable | 530/530 · 100 % | 0 |
@@ -107,21 +114,19 @@ Le [rapport de couleurs](palettes.json) s’obtient avec `npm run --silent audit
 
 **Costumes.** Les 3 824 propositions associent 1 912 motifs individuels à dix types de silhouette ou de support. Les croisements font appel à 23 mondes originaux. Les descriptions partagent les règles de leur atelier et six paires sont écrites sur mesure. Les 1 259 références à compléter sont signalées avant toute production d’illustration.
 
-**Kart.** Les 525 circuits d’univers et les six circuits historiques gagnent huit unités de largeur. La moyenne passe de 96,17 à 104,17 unités, soit environ +8,32 %. Les 4 022 virages disposent de vibreurs de cinq ou sept segments. Les deux rendus utilisent la même route. Le pilote reste séparé du châssis. Un ancien fantôme reste utilisable quand seul cet élargissement distingue les deux versions de la piste. Le test de course couvre les quatre embranchements du rallye et des arrivées en 2D et 3D. La barre « QA » visible sur les captures appartient au banc de test.
+**Kart.** Les 525 circuits d’univers et les six circuits historiques gagnent huit unités de largeur. La moyenne passe de 96,17 à 104,17 unités, soit environ +8,32 %. Les 5 018 virages disposent de vibreurs de cinq ou sept segments. Les deux rendus utilisent la même route. Le pilote reste séparé du châssis. Un ancien fantôme reste utilisable quand seul cet élargissement distingue les deux versions de la piste. Le test de course couvre les quatre embranchements du rallye et des arrivées en 2D et 3D. La barre « QA » visible sur les captures appartient au banc de test.
 
 **Portail.** Les 4 238 entrées peuvent désigner plusieurs fois le même objet. Elles couvrent 1 587 reliques et 525 protocoles distincts. La comparaison prend les améliorations permanentes en compte avant les modificateurs temporaires de déploiement. Le contrôle de la Lentille de Signal vérifie le passage de +90 à 0 PV et de 0 à +7 en attaque. Il vérifie aussi la compatibilité des protocoles, les chances affichées, le retour du focus clavier et la conservation des ressources.
 
 ## Travaux ouverts
 
-Les repères du bilan des terrains du 15 décembre sont repris pour situer les tâches qui restent. Ils ne comptent aucune nouvelle image livrée par les fiches de cette mise à jour.
+Le relevé RPG inclut les 383 missions compatibles. Les tenues de l’éclaireur restent dans la collection de la Cité. Les lignes sur les modèles, tenues de héros et illustrations suivent les actifs dédiés.
 
 | Production | Couverture | Reste |
 |---|---:|---:|
-| Missions RPG avec bornes, en univers distincts | 24/525 · 4,57 % | 501 |
+| Missions RPG avec bornes, en univers distincts | 239/525 · 45,52 % | 286 |
 | Combat, univers avec plaques de bonus | 21/525 · 4,00 % | 504 |
-| Tactique, univers avec plateau dédié | 41/525 · 7,81 % | 484 |
-| FPS, univers avec Résonance | 107/525 · 20,38 % | 418 |
-| Kart, univers avec tracé dédié | 100/525 · 19,05 % | 425 |
+| Mêlée, univers avec règle de royaume | 21/525 · 4,00 % | 504 |
 | Kart, modèles individuels | 448/1 912 · 23,43 % | 1 464 |
 | Tenues fixes disponibles par personnage | 75/1 912 · 3,92 % | 1 837 |
 | Droits de tenue de héros équipables après tirage | 288/8 053 · 3,58 % | 7 765 |
@@ -130,13 +135,17 @@ Les repères du bilan des terrains du 15 décembre sont repris pour situer les t
 
 ## Reproduire les contrôles
 
-Depuis le dépôt complet, sous Node 22, les commandes suivantes régénèrent les recueils et testent leur concordance avec les données du jeu. L’audit de palettes nécessite les planches de `public/` présentes sur disque.
+Depuis le dépôt complet, sous Node 24, les commandes suivantes régénèrent les recueils et testent leur concordance avec les données du jeu. L’audit de palettes nécessite les planches de `public/` présentes sur disque.
 
 ```sh
 npm run bible:cite
 npm run test:cite
 python3 scripts/bibleCite/practice.py
 python3 scripts/bibleCite/guardians.py
+python3 scripts/bibleCite/descent.py
+python3 scripts/bibleCite/terrains.py
+node --test scripts/tacticsCityBattlefields.test.mjs scripts/extinctionDistricts.test.mjs scripts/rpgNexusTerrain.test.mjs
+npm run test:kart
 npm run bible:melee
 npm run bible:costumes
 npm run test:bible
@@ -155,4 +164,4 @@ python3 scripts/browserPaletteWardrobe.py --url http://127.0.0.1:5173 --output /
 python3 scripts/browserPortalEquipment.py --url http://127.0.0.1:5173
 ```
 
-Les suites ciblées ont réussi, dont 110 tests Combat, 198 Kart, 632 Portail, 40 sur les épreuves pacifiques et 10 sur les recueils. Les groupes de tests peuvent se recouper. Le catalogue et le dossier du Portail sont aussi passés dans 12 configurations de navigateur. Les profils complet, de base, Halo et mixte ont été chargés avec l’application React. Le registre DLC et les manifestes des extensions et des karts ont été vérifiés. Oxlint conserve les 16 avertissements antérieurs. La compilation de production Vite a été vérifiée sans recopier `public/`. Le cycle complet de `npm run build` et ses contrôles préalables restent à exécuter.
+Le relevé initial incluait notamment 110 tests Combat, 198 Kart, 632 Portail, 40 sur les épreuves pacifiques et 10 sur les recueils. Les groupes de tests peuvent se recouper. Le catalogue et le dossier du Portail sont aussi passés dans 12 configurations de navigateur. Les profils complet, de base, Halo et mixte ont été chargés avec l’application React. Le registre DLC et les manifestes des extensions et des karts ont été vérifiés. Oxlint conserve les 16 avertissements antérieurs. La compilation de production Vite a été vérifiée sans recopier `public/`. Le cycle complet de `npm run build` et ses contrôles préalables restent à exécuter.

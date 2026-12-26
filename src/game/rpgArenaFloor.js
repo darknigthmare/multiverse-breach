@@ -1,3 +1,4 @@
+import { districtRpgSite } from './districtRpgSites.js';
 import { nexusSite } from './rpgNexusTerrain.js';
 
 // The RPG simulation places feet in screen coordinates. Both the staging
@@ -41,6 +42,8 @@ const nexusSurfaces = {
 
 export function campaignFloorMaterial(stage) {
   if (nexusSite(stage)) return nexusSurfaces[stage.chapterId];
+  const district = districtRpgSite(stage);
+  if (district) return district.material;
   if (!stage?.originalContent || stage.mode !== 'RPG' || stage.contentOrigin !== 'oc'
     || stage.dlcSuppressedArena || stage.forceBaseArena || stage.customBattle) return null;
   const world = /^original-world:([a-z0-9_]+)$/.exec(stage.contentPackId)?.[1];

@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 
-def probe(browser, args, track, w, h, lang, mode):
+def probe(browser, args, track, w, h, lang, mode, relay=None):
     page = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce', has_touch=w < 900)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -18,7 +18,18 @@ def probe(browser, args, track, w, h, lang, mode):
         if mode == '2d':
             page.get_by_role('radio', name='2D · sprites', exact=True).check()
         page.locator('[data-pilot-id=arca_mirelle]').click()
+        if relay:
+            page.locator('button[data-series=city]').click()
+            page.locator('.race-preflight-section:has(.kart-series) input[type=search]').fill(relay)
+            expect(page.locator('.race-track-option')).to_have_count(1)
+            expect(page.locator('.kart-course-map circle')).to_have_count(2)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.locator('.race-track-option').screenshot(path=args.evidence / (name + '-track.jpg'))
         page.locator(f'.race-track-option[data-track-id="{track}"]').click()
+        if relay:
+            brief = page.locator('.kart-district-brief')
+            expect(brief).to_contain_text('Tour de Westminster' if lang == 'fr' else 'Ridge mast')
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('.race-preflight-launch button').click()
         page.wait_for_function('window.__raceLifecycle?.engine?.keys?.laneAssist')
         # Leave React's real input dispatch active and advance the simulation
@@ -112,7 +123,9 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=options.browser_executable,
                                      args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
-        for profile in [('nexus_archive_loop', 1440, 900, 'fr', '3d'),
+        for profile in [('kart-28-days-later-cdc13260', 390, 844, 'fr', '3d', 'extremite du pont'),
+                        ('kart-the-thing-c87ba310', 1120, 760, 'en', '2d', 'Ridge mast'),
+                        ('nexus_archive_loop', 1440, 900, 'fr', '3d'),
                         ('nexus_archive_loop', 390, 844, 'fr', '3d'),
                         ('fragment_frostway', 844, 390, 'en', '3d'),
                         ('nexus_archive_loop', 1120, 760, 'en', '2d')]:

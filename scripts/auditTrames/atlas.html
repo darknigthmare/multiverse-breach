@@ -364,7 +364,8 @@
         'Circuit sans combat': (w) => w.kartScenic,
         'Quartier avec mission personnelle': (w) => w.cityStories,
         'Tenue de terrain Nexus': (w) => w.nexusFieldOutfits,
-        'RPG avec bornes de terrain': (w) => w.rpgSites,
+        'RPG avec bornes en campagne': (w) => w.rpgSites,
+        'RPG en expédition libre': (w) => w.rpgExpedition,
         'Combat avec bonus d’atterrissage': (w) => w.fighterField,
         'Mêlée avec règle locale': (w) => w.meleeRealm,
         'Variantes de booster équipables': (w) => w.wearableHeroRights,
@@ -534,6 +535,7 @@
             metric('Quatre commandes', w.completeKits, w.fighters) +
               line('Profils simplifiés distincts', w.kitPatterns) +
               line('Renforts automatiques', w.fallbackSupports) +
+              (w.rpgExpedition ? line('RPG · Expédition', 'Trois bornes dans le simulateur') : '') +
               (w.rpgSites ? line('RPG · Bornes de campagne', w.rpgSiteNames) : '') +
               (w.fighterField ? line('Combat · Atterrissage', w.fighterPlace) : '') +
               (w.meleeRealm ? line('Mêlée · Règle locale', w.meleeHint) : '') +

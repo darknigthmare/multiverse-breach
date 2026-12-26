@@ -207,6 +207,8 @@ export function Harness(){
       onTutorialProgress={v=>setGuide(v)} savedLocation={saved} onLocationChange={v=>{audit.saves.push(v);setSaved(v);}}
       onOpenMissions={u=>service('missions',u)} onOpenCodex={u=>service('codex',u)}
       onOpenService={(name,u)=>service(name,u)}/>
-      :<ExtinctionRoyale {...props} onSessionStart={()=>setDedicated(true)} career={{runs:0}}/>)}</main></>;
+      :<div className="hub-tab-workspace">
+        <ExtinctionRoyale {...props} onSessionStart={()=>setDedicated(true)} career={{runs:0}}/>
+      </div>)}</main></>;
 }
 createRoot(document.getElementById('root')).render(<StrictMode><Harness/></StrictMode>);

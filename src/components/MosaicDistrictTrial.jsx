@@ -1,3 +1,4 @@
+import { clearedDescent } from '../game/mosaicDescent.js';
 import { counterRecord, guildFor } from '../game/mosaicCounter.js';
 import { streetEvents, streetSeals } from '../game/mosaicStreetEvents.js';
 import React, { useState } from 'react';
@@ -47,6 +48,7 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
   const record = trialRecord(progress,district.id,trial);
   const interior=trial.interior || trial.bonusRoom;
   const best=interior && interiorBest(progress,district.id);
+  const depthBest=interior && clearedDescent(progress,district.id,interior);
   const counter=interior && counterRecord(progress,district.id,interior);
   const title = trialText(trial.title,lang);
   const next = run?.next ?? record.next;
@@ -93,6 +95,9 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
           </button>}
       </div>}
     {!run && !blocked && counter && <div className="mc-map">
+      <button type="button" data-trial-depths onClick={()=>onSelect('depths')}>
+        {fr?'Annexe et souterrain':'Annex and underground'} · {depthBest?'★ '+depthBest:fr?'Tenue Nexus':'Nexus suit'}
+      </button>
       <b>{fr?'Gardien':'Guardian'} · {guildFor(interior,lang).name}</b>
       {record.complete && best?<button type="button" data-trial-counter onClick={()=>onSelect('counter')}>
         {fr?'Comptoir et boutique':'Counter and shop'} · {counter.balance} ◆

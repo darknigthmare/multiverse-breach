@@ -1,3 +1,4 @@
+import { registerCitySectors } from './tacticsCityBattlefields.js';
 import { getUniverseStageAtmosphereDefault } from './melee/stageAtmosphereUniverseDefaults.js';
 import { getSourceSceneBattlefield, resolveSourceScene } from './sourceSceneStages.js';
 import { campaignField } from './tacticsCampaignFields.js';
@@ -343,6 +344,19 @@ export const TACTICS_BATTLEFIELDS = {
   ...TACTICS_SOURCE_BATTLEFIELDS
 };
 
+// City sectors fill gaps only in the Custom terrain chooser. Exact chapter,
+// location, event and fusion bindings retain precedence and their old IDs.
+const authoredOptions = Object.values(TACTICS_BATTLEFIELDS);
+const cityOptions = registerCitySectors(TACTICS_BATTLEFIELDS, new Set([
+  ...Object.values(TACTICS_SOURCE_BATTLEFIELDS), ...Object.values(TACTICS_ORIGINAL_BATTLEFIELDS),
+  TACTICS_NEXUS_HIGHGRASS_BATTLEFIELD
+].map(field => field.source.universe)));
+
+export const TACTICS_TERRAIN_OPTIONS = Object.freeze([
+  ...authoredOptions.map(({ id, label, formatVersion, source }) => ({ id, label, formatVersion, universe: source?.universe })),
+  ...cityOptions.values()
+]);
+
 const getSignature = (universe) => EXPANDED_UNIVERSE_SIGNATURES[universe] || null;
 // Check full tokens for short, ambiguous tags (Shell, Labyrinth, etc.).
 // Keep stems such as 'arcane' and 'ruin' for authored descriptions.
@@ -443,6 +457,9 @@ function getOriginalTacticsBattlefield(stage, allowDefault) {
 export function getUniverseTacticsBattlefield(stage = {}, { allowDefault = false } = {}) {
   const original = getOriginalTacticsBattlefield(stage, allowDefault);
   if (original) return original;
+  if (allowDefault && (!stage.mode || stage.mode === 'Tactics') && cityOptions.has(stage.universe)) {
+    return TACTICS_BATTLEFIELDS[cityOptions.get(stage.universe).id];
+  }
   const editionText = [stage.name, stage.location, stage.tacticsLocation, stage.sourceWork, stage.tacticsSource?.work].filter(Boolean).join(' ');
   const explicitlyPortal2007 = /\bportal\s*(?:\(\s*2007\s*\)|2007\b|1\b)/i.test(editionText);
   const candidates = Object.values(TACTICS_SOURCE_BATTLEFIELDS)

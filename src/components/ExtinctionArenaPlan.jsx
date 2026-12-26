@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { getExtinctionDirectiveMarkers, getExtinctionMargin } from '../game/extinctionFieldDirectives.js';
+import { getExtinctionLinkTarget } from '../game/extinctionResonance.js';
 import { getExtinctionRetreat } from '../game/extinctionHazards.js';
 import { extinctionGuidanceChoice, extinctionPadName, getExtinctionPassagePlans } from '../game/extinctionGuidance.js';
 
@@ -65,7 +66,9 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
     choice: extinctionGuidanceChoice(state), via: state?.guideGateId ? 'gate-' + state.guideGateId : 'direct'
   }));
   const { choice, via } = selection;
-  const link = arena.link;
+  const { link, district } = arena;
+  const echo = district?.mode === 'signal';
+  const step = state?.delivery?.returning ? 2 : state?.linkArmed ? 1 : 0;
   const twoStarts = link?.reverseReward && !link.open && !state?.linkArmed;
   const benefit = state?.linkReverse && !link?.open ? link?.reverseBenefit : link?.benefit;
   const plans = active ? getExtinctionPassagePlans(state, lang) : [];
@@ -125,6 +128,17 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
       </svg>
       <div>
         <strong>{arena.name[lang]}</strong>
+        {district && <div className="extinction-district" data-fps-district={district.mode}>
+          <strong>{district.title[lang]} · {district.room[lang]}</strong>
+          <span>{district.rule[lang]}</span>
+          {district.mode === 'freight' && active && state.linkArmed && !link.open && <b>
+            {fr ? 'Un détour par A/B fera tomber la caisse.' : 'The A/B detour will drop your cargo.'}
+          </b>}
+          {!active && <details>
+            <summary>{fr ? 'Carnet de la Cité' : 'City journal'}</summary>
+            {district.story[lang]}
+          </details>}
+        </div>}
         {arena.circles && <>
           <span>{fr ? 'Reste au sol dans un cercle pour profiter de son effet.' : 'Stay grounded inside a circle to use its effect.'}</span>
           {arena.circles.map(c => <span key={c.effect}>
@@ -133,13 +147,15 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
           </span>)}
           {twoStarts ? <div className="extinction-link-choice" data-map-link="choice">
             <strong>{fr ? 'Raccourci ↔' : 'Shortcut ↔'}</strong>
-            <span>{fr ? 'Le premier cercle fixe le bonus. Rejoins l’autre pour le recevoir.' :
-              'The first circle locks your bonus. Reach the other one to claim it.'}</span>
-            <span><b>1 → 2</b> {link.benefit[lang]}</span>
-            <span><b>2 → 1</b> {link.reverseBenefit[lang]}</span>
+            <span>{district
+              ? (fr ? 'Le premier cercle fixe le bonus. Le tracé se règle dans Directive.' : 'The first circle sets your bonus. Change the trail in Directive.')
+              : (fr ? 'Le premier cercle fixe le bonus. Rejoins l’autre pour le recevoir.' :
+                'The first circle locks your bonus. Reach the other one to claim it.')}</span>
+            <span><b>1 → 2{echo && ' → 1'}</b> {link.benefit[lang]}</span>
+            <span><b>2 → 1{echo && ' → 2'}</b> {link.reverseBenefit[lang]}</span>
           </div> : link && <span data-map-link={link.open ? 'open' : 'closed'}>
             {link.open ? (fr ? 'Raccourci ouvert' : 'Shortcut open')
-              : state?.linkArmed ? (fr ? 'Rejoins le cercle ' : 'Reach circle ') + (state.linkReverse ? 1 : 2)
+              : state?.linkArmed ? (fr ? 'Rejoins le cercle ' : 'Reach circle ') + getExtinctionLinkTarget(state).number
               : (fr ? 'Traverse 1 puis 2 pour ouvrir le raccourci ↔' : 'Cross 1 then 2 to open the ↔ shortcut')}
             {' · '}{benefit[lang]}
           </span>}
@@ -174,7 +190,7 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
             <button key={id} type="button" data-guide={id} aria-pressed={choice === id}
               onClick={() => { if (onGuide(id)) setSelection({ choice: id, via: 'direct' }); }}>
               {twoStarts ? (fr ? 'Guider vers ' : 'Guide to ') + (i + 1) + ' · ' + arena.circles[i].call[lang]
-                : (fr ? 'Suivre le raccourci' : 'Guide to shortcut') + (state.linkArmed ? ' · 1/2' : ' · 0/2')}
+                : (fr ? 'Suivre le raccourci' : 'Guide to shortcut') + ' · ' + step + (echo ? '/3' : '/2')}
             </button>)}
         </div>}
         {arena.controls && <div className="extinction-guidance-options extinction-switch-guides">

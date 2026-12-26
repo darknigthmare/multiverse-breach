@@ -290,3 +290,49 @@ test('each of the 138 site orders commits two distinct choices, with only 69 lin
   }
   assert.deepEqual([paths, linked, variants.size], [138, 69, 6]);
 });
+
+test('all 525 district orders work in the live RPG engine and preserve peaceful, story and PvP exclusions', async t => {
+  const { buildCustomRuntimeStage, DEFAULT_CUSTOM_BATTLE_PRESET } = await server.ssrLoadModule('/src/game/customBattle.js');
+  const { districtRpgSite, districtSiteFor } = await import('../src/game/districtRpgSites.js');
+  const { interiorPlans } = await import('../src/game/mosaicInteriorPlans.js');
+  const { originalRpgSite } = await import('../src/game/originalRpgSites.js');
+  const { getExpandedStages } = await server.ssrLoadModule('/src/game/expandedUniverses.js');
+  const catalog = [...getExpandedStages(),...OC_CAMPAIGN_MISSIONS];
+  const narrative = catalog.filter(x=>nexusSite(x)||originalRpgSite(x)||districtRpgSite(x));
+  t.diagnostic(narrative.length+' campaign sites in '+new Set(narrative.map(s=>s.universe)).size+' worlds');
+  const distinct = new Set();
+  let orders=0,links=0;
+  for(const universe of Object.keys(interiorPlans)){
+    const stage = buildCustomRuntimeStage({preset:{...DEFAULT_CUSTOM_BATTLE_PRESET,mode:'RPG',opponentControl:'cpu'},
+      rpgDistrict:universe,enemyData:{customRoster:[]}});
+    const site = districtRpgSite(stage);
+    assert.equal(site,districtSiteFor(universe));
+    assert.equal(stage.universe,universe);
+    assert.ok(site.nodes.every(n=>n.label.every(Boolean) && n.x>.32 && n.x<.68 && n.y>.68 && n.y<.89));
+    assert.equal(new Set(site.nodes.map(n=>n.next)).size,3);
+    distinct.add(JSON.stringify([site.nodes,site.link]));
+    for(const patch of [{rpgDistrict:null},{mode:'Tactics'},{nonCombat:true},{sourceSceneId:'held'},{forceBaseArena:true},
+      {dlcSuppressedArena:true},{customBattle:{opponentControl:'p2'}}]){
+      assert.equal(districtRpgSite({...stage,...patch}),null);
+    }
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+      if(i===j)continue;
+      let clean;
+      const engine=battle({after:fn=>{clean=fn;}},stage.id,stage);
+      try {
+        assert.equal(engine.floorMaterial.accent,site.color);
+        assert.equal(engine.terrain.site.id,site.id);
+        choose(engine,i,engine.heroes[0]);
+        assert.equal(engine.terrain.next,site.nodes[i].next);
+        assert.ok(!engine.terrain.available(i));
+        choose(engine,j,engine.heroes[1]);
+        assert.equal(engine.terrain.claimed.size,2);
+        assert.equal(engine.terrain.linked,site.nodes[i].next===j);
+        if(engine.terrain.linked)links++;
+        orders++;
+      } finally {clean();}
+    }
+  }
+  assert.deepEqual([distinct.size,orders,links],[525,3150,1575]);
+  assert.equal(districtSiteFor('__proto__'),null);
+});

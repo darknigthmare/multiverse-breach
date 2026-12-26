@@ -4,6 +4,7 @@
  * Geometry keys are consumed by KartRenderer3D. Exact sources stay beside each brief.
  */
 import { KART_EXPANSION_TRACKS } from './kartExpansionTracks.js';
+import { buildKartCityTracks } from './kartCityTracks.js';
 import { ORIGINAL_KART_TRACKS } from './kartOriginalTracks.js';
 
 const local = path => `https://github.com/darknigthmare/multiverse-breach/blob/master/${path}`;
@@ -53,7 +54,7 @@ export const KART_THEME_LANDMARKS = Object.freeze({
 
 // These names, routes and shape combinations are deliberate per-universe designs.
 // A checked official page supports only the named subject, never model accuracy.
-export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
+export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
   ...ORIGINAL_KART_TRACKS,
   ...KART_EXPANSION_TRACKS,
   'Nexus de Convergence': {
@@ -159,7 +160,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   Aliens: {
     name: ['Hadley’s Hope — Complexe atmosphérique', 'Hadley’s Hope — Atmosphere Complex'],
-    place: 'Hadley’s Hope, LV-426', theme: 'industrial', layout: 'service', difficulty: 3, roadWidth: 90,
+    place: 'Hadley’s Hope, LV-426', theme: 'industrial', layout: 'colonyPumps', difficulty: 3, roadWidth: 90,
+    points: [[480, 438], [345, 438], [189, 405], [119, 318], [121, 187], [236, 113], [381, 136], [515, 99], [696, 99], [810, 170], [822, 306], [746, 394], [619, 438]], revision: 2,
     palette: palette('#17252e', '#273b42', '#586c74', '#c29a56', '#74c4d3'),
     description: 'La route de service contourne les modules bas de la colonie et le processeur atmosphérique ; les conduites et passerelles restent extérieures à la trajectoire.',
     landmarks: [
@@ -213,7 +215,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Stargate Universe': {
     name: ['Destiny — Coursives anciennes', 'Destiny — Ancient Corridors'],
-    place: 'Galerie d’observation du Destiny', theme: 'industrial', layout: 'freighter', difficulty: 3, roadWidth: 86,
+    place: 'Galerie d’observation du Destiny', theme: 'industrial', layout: 'observationDeck', difficulty: 3, roadWidth: 86,
+    points: [[480, 438], [319, 438], [181, 403], [99, 308], [99, 173], [227, 103], [409, 103], [544, 135], [706, 132], [817, 212], [817, 345], [707, 438], [596, 438]], revision: 2,
     palette: palette('#1a2026', '#393934', '#776c55', '#bda778', '#b6cbd0'),
     rallyRule: 'echo', rally: [
       { segment: 3, jumpSide: 1, surface: 'steam' },
@@ -230,7 +233,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   Sonic: {
     name: ['Green Hill — Anneaux du littoral', 'Green Hill — Coastal Rings'],
-    place: 'Green Hill', theme: 'coast', layout: 'coast', difficulty: 1, roadWidth: 104,
+    place: 'Green Hill', theme: 'coast', layout: 'emeraldBanks', difficulty: 1, roadWidth: 104,
+    points: [[480, 437], [320, 437], [206, 374], [142, 272], [174, 175], [277, 120], [403, 100], [544, 137], [710, 127], [807, 213], [806, 338], [724, 408], [609, 437]], revision: 2,
     palette: palette('#72cbed', '#3ba353', '#bd8654', '#76c946', '#efca49'),
     description: 'Palmiers, falaises à damier, herbe vive et anneaux dorés accompagnent une boucle côtière. Les loopings sont des repères de décor, pas une conduite verticale simulée.',
     references: ['https://www.sega.jp/game/detail/sonicmania/'],
@@ -245,7 +249,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   Minecraft: {
     name: ['Overworld — Vallée des blocs', 'Overworld — Block Valley'],
-    place: 'Overworld, paysage construit en blocs', theme: 'voxel', layout: 'quarry', difficulty: 2, roadWidth: 96,
+    place: 'Overworld, paysage construit en blocs', theme: 'voxel', layout: 'terracedPit', difficulty: 2, roadWidth: 96,
+    points: [[480, 438], [310, 438], [171, 438], [99, 359], [99, 195], [189, 105], [327, 105], [436, 143], [549, 143], [652, 105], [771, 105], [850, 189], [850, 350], [762, 438], [623, 438]], revision: 2,
     description: 'Des terrasses cubiques, des arbres à feuilles cubiques et une entrée de mine bordent un tracé construit en blocs. Il ne prétend reproduire aucune seed canonique.',
     references: ['https://www.minecraft.net/en-us/about-minecraft'],
     checkedReference: 'Mojang — présentation officielle du monde en blocs, consultée le 8 novembre 2026.',
@@ -258,7 +263,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Final Fantasy VII': {
     name: ['Midgar — Anneau du réacteur', 'Midgar — Reactor Circuit'],
-    place: 'Midgar, réacteur Mako et voies de service', theme: 'industrial', layout: 'reactor', difficulty: 3, roadWidth: 88,
+    place: 'Midgar, réacteur Mako et voies de service', theme: 'industrial', layout: 'coolingRail', difficulty: 3, roadWidth: 88,
+    points: [[480, 442], [322, 442], [196, 377], [123, 276], [142, 152], [267, 94], [372, 94], [499, 148], [625, 94], [748, 127], [837, 222], [819, 351], [683, 406], [592, 442]], revision: 2,
     palette: palette('#15232c', '#2c383d', '#6d7471', '#baa675', '#72dcc0'),
     description: 'Le réacteur à lueur Mako, ses grosses conduites et les silhouettes industrielles de Midgar structurent les lignes de fuite.',
     references: ['https://na.finalfantasy.com/en/titles/finalfantasy7/', 'https://blog.fr.playstation.com/2020/03/06/rinventer-midgar-les-crateurs-de-final-fantasy-vii-remake-racontent-la-reconstruction-de-la-ville-emblmatique-sur-ps4/'],
@@ -271,7 +277,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   Naruto: {
     name: ['Konoha — Tour des remparts', 'Konoha — Wall Circuit'],
-    place: 'Konoha avant l’ellipse de Shippuden', theme: 'forest', layout: 'village', difficulty: 2, roadWidth: 96,
+    place: 'Konoha avant l’ellipse de Shippuden', theme: 'forest', layout: 'leafWalk', difficulty: 2, roadWidth: 96,
+    points: [[480, 437], [319, 437], [179, 381], [124, 270], [168, 168], [289, 106], [421, 137], [569, 101], [687, 111], [768, 184], [810, 296], [746, 400], [611, 437]], revision: 2,
     description: 'Toitures du village, portes de bois et lisière forestière entourent la route. Ce parcours reste dans la période du jeune Naruto.',
     references: ['https://naruto-official.com/en/anime/naruto1', local('DLC/Naruto/data/stageLoreProfiles.js')],
     checkedReference: 'Site officiel Naruto — présentation de la première série, consultée le 8 novembre 2026.',
@@ -285,7 +292,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Naruto Shippuden': {
     name: ['Amegakure — Sous la pluie', 'Amegakure — Rain Circuit'],
-    place: 'Amegakure, période Shippuden', theme: 'city', layout: 'service', difficulty: 3, roadWidth: 86,
+    place: 'Amegakure, période Shippuden', theme: 'city', layout: 'rainSluice', difficulty: 3, roadWidth: 86,
+    points: [[480, 437], [334, 437], [209, 402], [108, 334], [108, 183], [246, 119], [352, 146], [466, 105], [630, 105], [761, 164], [850, 243], [807, 355], [696, 423], [578, 437]], revision: 2,
     palette: palette('#607885', '#334c59', '#647783', '#91a6ac', '#b1bbaa'),
     description: 'La course passe entre des tours métalliques et des conduites ruisselantes. Le décor d’Amegakure reste distinct des maisons de Konoha.',
     references: ['https://naruto-official.com/en/anime/naruto2', local('DLC/NarutoShippuden/data/stageLoreProfiles.js')],
@@ -297,7 +305,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Dragon Ball Z': {
     name: ['Namek — Rives du ciel vert', 'Namek — Green-Sky Shores'],
-    place: 'Namek, pendant la période Dragon Ball Z', theme: 'coast', layout: 'lagoon', difficulty: 2, roadWidth: 96,
+    place: 'Namek, pendant la période Dragon Ball Z', theme: 'coast', layout: 'tidalSteps', difficulty: 2, roadWidth: 96,
+    points: [[480, 439], [349, 439], [219, 388], [132, 295], [190, 171], [340, 104], [491, 141], [615, 151], [732, 111], [824, 196], [845, 308], [747, 393], [614, 439]], revision: 2,
     palette: palette('#79b886', '#2d927e', '#8a8a67', '#47a5a6', '#c8d3a0'),
     description: 'Ciel vert, eaux bleues, buttes rocheuses et arbres fins scandent les longues courbes. Le circuit reste sur une seule planète.',
     references: ['https://en.dragon-ball-official.com/news/01_1258.html', local('DLC/DragonBallZ/data/stageLoreProfiles.js')],
@@ -309,7 +318,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'The Lord of the Rings': {
     name: ['Mordor — Au pied de Barad-dûr', 'Mordor — Below Barad-dûr'],
-    place: 'Mordor, Barad-dûr', theme: 'infernal', layout: 'fortress', difficulty: 4, roadWidth: 90,
+    place: 'Mordor, Barad-dûr', theme: 'infernal', layout: 'cinderSpur', difficulty: 4, roadWidth: 90,
+    points: [[480, 441], [357, 441], [240, 413], [146, 326], [165, 188], [263, 106], [392, 107], [487, 159], [582, 111], [704, 97], [811, 183], [824, 342], [715, 423], [574, 441]], revision: 2,
     description: 'La tour sombre, les arêtes volcaniques et les contreforts écrasent la route de cendre. Cette adaptation de course n’ajoute pas d’événement à la Guerre de l’Anneau.',
     references: [local('DLC/TheLordOfTheRings/data/expandedUniverses.js')],
     landmarks: [
@@ -320,7 +330,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Half-Life': {
     name: ['Cité 17 — Voies du Combine', 'City 17 — Combine Service Roads'],
-    place: 'Cité 17, Citadelle et rues occupées', theme: 'city', layout: 'service', difficulty: 3, roadWidth: 90,
+    place: 'Cité 17, Citadelle et rues occupées', theme: 'city', layout: 'citadelTram', difficulty: 3, roadWidth: 90,
+    points: [[480, 439], [284, 439], [177, 423], [109, 338], [109, 207], [211, 112], [359, 112], [479, 134], [600, 112], [720, 112], [839, 199], [839, 318], [730, 390], [608, 439]], revision: 2,
     palette: palette('#91a0a8', '#5d635c', '#777970', '#b3a996', '#77b8ce'),
     description: 'Les immeubles vieillissants cèdent devant les volumes métalliques du Combine ; la Citadelle sert de point de repère lointain.',
     references: [local('DLC/HalfLife/data/loreAccuratePacks.js')],
@@ -355,7 +366,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Silent Hill': {
     name: ['Silent Hill — Route du brouillard', 'Silent Hill — Fog Road'],
-    place: 'Silent Hill, rues noyées de brouillard', theme: 'city', layout: 'grove', difficulty: 3, roadWidth: 90,
+    place: 'Silent Hill, rues noyées de brouillard', theme: 'city', layout: 'fogCrossing', difficulty: 3, roadWidth: 90,
+    points: [[480, 439], [346, 439], [224, 398], [143, 322], [150, 202], [244, 111], [382, 111], [508, 158], [637, 154], [746, 119], [828, 201], [828, 339], [714, 439], [601, 439]], revision: 2,
     palette: palette('#a0aaa9', '#6e7472', '#898c88', '#a6a498', '#baae92', '#adb8b5'),
     description: 'Des façades usées se dissolvent dans une brume froide. Le parcours reste dans les rues et ne mélange pas automatiquement toutes les versions de l’Autre Monde.',
     references: ['https://www.konami.com/games/silenthill/', local('DLC/SilentHill/data/loreAccuratePacks.js')],
@@ -367,7 +379,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Metal Gear': {
     name: ['Shadow Moses — Périmètre du hangar', 'Shadow Moses — Hangar Perimeter'],
-    place: 'Shadow Moses, Alaska', theme: 'snow', layout: 'freighter', difficulty: 3, roadWidth: 92,
+    place: 'Shadow Moses, Alaska', theme: 'snow', layout: 'glacierBay', difficulty: 3, roadWidth: 92,
+    points: [[480, 440], [317, 440], [174, 403], [110, 312], [122, 184], [231, 111], [398, 111], [555, 111], [669, 148], [779, 178], [835, 267], [769, 379], [657, 440]], revision: 2,
     description: 'Les hangars militaires, la neige tassée et les tours de surveillance orientent la course autour de l’installation isolée.',
     references: ['https://www.konami.com/mg/', local('DLC/MetalGear/data/loreAccuratePacks.js')],
     landmarks: [
@@ -378,7 +391,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Mass Effect': {
     name: ['Citadelle — Promenade du Présidium', 'Citadel — Presidium Promenade'],
-    place: 'Citadelle, Présidium', theme: 'orbital', layout: 'atrium', difficulty: 2, roadWidth: 100,
+    place: 'Citadelle, Présidium', theme: 'orbital', layout: 'presidiumArc', difficulty: 2, roadWidth: 100,
+    points: [[480, 437], [326, 437], [200, 389], [128, 279], [181, 173], [279, 119], [426, 100], [552, 100], [708, 127], [805, 212], [810, 316], [723, 399], [616, 437]], revision: 2,
     palette: palette('#70a4c0', '#497b79', '#c3cece', '#7b999b', '#8bd3ee'),
     description: 'Une promenade claire contourne les jardins du Présidium. Les tours et la courbe de la station restent lisibles au-dessus de la piste.',
     references: [local('DLC/MassEffect/data/loreAccuratePacks.js')],
@@ -448,7 +462,8 @@ export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
   },
   'Crash Bandicoot': {
     name: ['Île N. Sanity — Sentier des ruines', 'N. Sanity Island — Ruins Trail'],
-    place: 'Île N. Sanity, jungle et ruines', theme: 'forest', layout: 'canyon', difficulty: 2, roadWidth: 96,
+    place: 'Île N. Sanity, jungle et ruines', theme: 'forest', layout: 'orchardLoop', difficulty: 2, roadWidth: 96,
+    points: [[480, 437], [361, 437], [215, 418], [128, 334], [158, 198], [260, 139], [394, 109], [502, 151], [617, 110], [755, 122], [833, 222], [807, 356], [692, 414], [586, 437]], revision: 2,
     palette: palette('#7bc2d4', '#488246', '#aa8757', '#c5a275', '#dfb45b'),
     description: 'La route en terre longe des ruines massives et des palmiers ; les caisses restent des volumes de décor tant qu’aucun comportement de casse n’est joué.',
     references: [local('DLC/CrashBandicoot/data/stageLoreProfiles.js')],
@@ -479,4 +494,9 @@ export const KART_OC_LAYOUT_BY_MOTIF = Object.freeze({
   'primordial-cosmos': 'atrium', 'storm-harbor': 'harbor', 'arcane-academy': 'fortress',
   'infernal-citadel': 'reactor', 'alien-orbital': 'laboratory', 'abyssal-harbor': 'lagoon',
   'fantasy-kingdom': 'village', 'fractured-capital': 'dial'
+});
+
+export const KART_CURATED_TRACK_DESIGNS = Object.freeze({
+  ...buildKartCityTracks(KART_THEME_PALETTES, KART_THEME_LANDMARKS),
+  ...KART_HISTORIC_TRACK_DESIGNS
 });

@@ -24,12 +24,12 @@ def verify(page, base, out):
         passed.append(name)
         print('PASS', name, flush=True)
 
-    def choose(status, other=False, sprites=False):
+    def choose(status, other=False, sprites=False, universe='Nexus de Convergence'):
         page.get_by_role('radio', name='Contre-la-montre', exact=True).check()
         page.locator('[data-pilot-id="arca_mirelle"]').click()
         if sprites:
             page.get_by_role('radio', name='2D · sprites', exact=True).check()
-        page.get_by_role('combobox', name='Univers des circuits').select_option('Nexus de Convergence')
+        page.get_by_role('combobox', name='Univers des circuits').select_option(universe)
         if other:
             page.locator('.race-track-option[data-track-id="nexus_archive_loop"]').click()
         else:
@@ -96,6 +96,41 @@ def verify(page, base, out):
     page.reload(wait_until='domcontentloaded')
     choose('empty', sprites=True)
     check('deletion persists', not erase.is_visible())
+    # A previous layout must be kept intact, even on a successful new lap,
+    # and explicitly clearing the current ghost must leave the old slot alone.
+    key = 'kart-28-days-later-cdc13260'
+    def slots(seed=False):
+        return page.evaluate('''([key, seed]) => new Promise((resolve, reject) => {
+          const open = indexedDB.open('multiverse-breach-kart-trials');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction('circuits', seed ? 'readwrite' : 'readonly');
+            const records = tx.objectStore('circuits');
+            if (seed) records.put({marker: 'old-layout'}, key);
+            const old = records.get(key), current = records.get(key + '/road-2');
+            tx.onabort = () => { db.close(); reject(tx.error); };
+            tx.oncomplete = () => {
+              db.close();
+              resolve([old.result?.marker, current.result?.time ?? null]);
+            };
+          };
+        })''', [key, seed])
+
+    check('old layout seeded', slots(True) == ['old-layout', None])
+    page.reload(wait_until='domcontentloaded')
+    choose('empty', sprites=True, universe='28 Days Later')
+    start()
+    city = finish('saved')
+    check('new layout keeps old slot intact', slots() == ['old-layout', city['time']])
+    page.reload(wait_until='domcontentloaded')
+    choose('saved', sprites=True, universe='28 Days Later')
+    erase.click()
+    trial_panel.get_by_role('button', name='Confirmer l’effacement', exact=True).click()
+    trial_panel.locator('[data-trial-storage="empty"]').wait_for()
+    check('city erase targets only current road', slots() == ['old-layout', None])
+    page.reload(wait_until='domcontentloaded')
+    choose('empty', sprites=True)
     # Simulate the browser denying only the time-trial database write.
     page.evaluate('''() => {
       const put=IDBObjectStore.prototype.put;
@@ -125,7 +160,7 @@ def verify(page, base, out):
       return drivers?.length === 4 && drivers.every(d => d.status === "ready");
     }''')
     page.evaluate('() => { for (let i=0; i<210 && e.time<0.85; i++) e.update(1/60); }')
-    gap = page.locator('.kart-lap-bar span')
+    gap = page.locator('.kart-lap-bar span[title]').filter(has_text=' m ')
     gap.wait_for()
     page.locator('.race-canvas-panel').screenshot(path=out / 'race.png')
     check('four-driver race displays distance to adjacent rival', ' m ' in gap.inner_text()

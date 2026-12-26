@@ -155,6 +155,13 @@ export default function TacticsTerrainPanel({
             <strong style={{ color: '#f1f3d7' }}>{text(place.label) || text(place.location)}</strong>
             <span style={{ color: '#b7cfc7' }}>{[text(place.universe), text(place.work)].filter(Boolean).join(' · ')}</span>
             <span style={{ color: '#dfdbaf' }}>{text(place.objectiveText)}</span>
+            {place.citySector && <>
+              {place.citySector.goals.map((goal, i) => <span key={goal.surfaceId}>
+                {i ? 'B' : 'A'} · {text(place.citySector.relays[i])} · {coordinate(goal)}
+              </span>)}
+              <span>{french ? 'I / II · abri 20 / 35 % · + soin 8 PV' : 'I / II · cover 20 / 35% · + heal 8 HP'}
+                {!place.hazardsDisabled && (french ? ' · ! danger' : ' · ! danger')}</span>
+            </>}
           </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 8 }}>

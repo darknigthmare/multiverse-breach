@@ -135,6 +135,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const seals=challenges.reduce((n,e)=>n+e.challenge.seals,0);
   const interiors = challenges.filter(e => e.challenge.interior);
   const cleared = interiors.filter(e => e.challenge.best).length;
+  const suits=interiors.filter(e=>e.challenge.descent).length;
   const counters=interiors.filter(e=>e.challenge.counter).length;
   const guards=interiors.reduce((v,e)=>v+e.challenge.wins,0);
   const goods=interiors.reduce((v,e)=>v+e.challenge.goods,0);
@@ -206,6 +207,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="challenges">{fr ? 'Épreuves locales' : 'Local challenges'}</option>
             {interiors.length>0 && <>
               <option value="interiors">{fr?'Intérieurs jouables':'Playable interiors'} · {interiors.length}</option>
+              <option value="depths">{fr?'Souterrains à terminer':'Unfinished vaults'} · {interiors.length-suits}</option>
               <option value="counters">{fr?'Comptoirs ouverts':'Open counters'} · {counters}</option>
               <option value="guardians">{fr?'Gardiens à terminer':'Unfinished guardians'} · {interiors.filter(e=>e.challenge.wins<2).length}</option>
               <option value="unvisitedRooms">{fr?'Salles à terminer':'Uncleared rooms'} · {interiors.length-cleared}</option>
@@ -224,6 +226,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         : 'Pick a lookout to walk there through the portals. Steer at any time to end the route.'}</p>
       <p ref={resultsRef} tabIndex={-1} role="status">{fr ? 'Quartiers' : 'Districts'} · {filtered.length}/{index.entries.length}
         {pages > 1 && ` · Page ${current + 1}/${pages}`}</p>
+      {filter==='depths' && <p data-depths-total="">
+        {fr?'Tenues Nexus de l’éclaireur':'Nexus scout suits'} · {suits}/{interiors.length} · {percent(suits,interiors.length)}
+        {' · '}{fr?'Plan du quartier → Annexe et souterrain':'District map → Annex and underground'}
+      </p>}
       {(filter==='counters' || filter==='guardians') && <p data-guardian-total="">
         {fr?'Victoires':'Victories'} · {guards}/{interiors.length*2} · {percent(guards,interiors.length*2)}
         {' · '}{fr?'Articles':'Goods'} · {goods}/{interiors.length*3}

@@ -1,3 +1,4 @@
+import { clearedDescent } from './mosaicDescent.js';
 import { counterRecord, guildFor, transactCounter } from './mosaicCounter.js';
 import { advanceStreet, catchPulse, pulseLabel, sealCount, stepStreet } from './mosaicStreetEvents.js';
 import { clearInterior, interiorFor, interiorModes } from './mosaicInterior.js';
@@ -50,6 +51,7 @@ export function trialSummary(district, progress, lang) {
   if(room){
     const ledger=counterRecord(progress,district.id,room);
     summary.guardian=guildFor(room,lang).name;
+    summary.descent=clearedDescent(progress,district.id,room);
     summary.counter=Boolean(record.complete && summary.best);
     summary.wins=Number(Boolean(ledger.normal))+Number(Boolean(ledger.expert));
     summary.goods=[1,2,4].filter(flag=>flag & ledger.owned).length;
@@ -195,10 +197,27 @@ export function visitCounter(trial,districtId,progress){
   return {...run,counter:true,trial:{...run.trial,points,title,hint}};
 }
 
+// The annex has its own street entrance. It is available on arrival,
+// including before the first local errand, and never advances that errand.
+export function visitDepths(trial,districtId,progress,layout){
+  const room=trial.interior || trial.bonusRoom;
+  const entrance=layout?.promenades?.[1];
+  if(!room || !entrance)return null;
+  const title=format('Annexe · '+entrance.fr,'Annex · '+entrance.en);
+  const hint=format('Entre avec E ou Interagir pour rejoindre les souterrains du quartier.',
+    'Use E or Interact to enter the district underground.');
+  const point={...entrance,...title,interact:true,color:'#f9ce73'};
+  const run=startDistrictTrial({...trial,interior:room,workshop:null,title,hint,
+    points:[trial.points[0],point]},districtId,progress);
+  return {...run,counter:true,depths:true,roomOnly:true,next:1};
+}
+
 export function commandCounter(run,progress,districtId,player,obstacles,command){
   if(!run?.counter || !inDoorway(run) || run.districtId!==districtId ||
-    !trialRecord(progress,districtId,run.trial).complete || !interiorBest(progress,districtId) ||
     !trialInReach(run,player,obstacles))return null;
+  const descent=command?.type==='clearDepths'||command?.type==='wearSuit';
+  if(descent!==Boolean(run.depths))return null;
+  if(!descent && (!trialRecord(progress,districtId,run.trial).complete || !interiorBest(progress,districtId)))return null;
   return transactCounter(progress,districtId,run.trial.interior,command);
 }
 
@@ -299,7 +318,8 @@ export function trialReading(run, player, obstacles, lang) {
   const nearby = trialInReach(run,player,obstacles);
   let title = trialText(point,lang);
   if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
-  if(nearby && run.counter)title=lang==='fr'?'E · Ouvrir le comptoir':'E · Open counter';
+  if(nearby && run.depths)title=lang==='fr'?'E · Entrer dans l’annexe':'E · Enter annex';
+  else if(nearby && run.counter)title=lang==='fr'?'E · Ouvrir le comptoir':'E · Open counter';
   else if(nearby && run.trial.id==='street' && point.interact)title='E · '+pulseLabel(run,lang);
   else if (nearby && point.interact) title = 'E · ' + (inDoorway(run)
     ? (lang==='fr'?'Entrer · ':'Enter · ')+trialText(run.trial.interior,lang) : title);

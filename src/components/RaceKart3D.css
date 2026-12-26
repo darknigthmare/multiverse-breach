@@ -295,3 +295,14 @@
 .kart-rally-branches > div[data-active="true"] { border-color: #fff; background: #1a3b53; }
 .race-mode-shell .race-touch-controls button[data-rally="jump"] { color: #65f6ff; border-color: currentColor; background: #064759; }
 .race-mode-shell .race-touch-controls button[data-rally="grip"] { color: #ffcd70; border-color: currentColor; background: #653719; }
+
+.kart-course-map {
+  display: block;
+  width: 100%;
+  height: clamp(60px, 7vw, 92px);
+  background: #051620;
+  border-radius: 4px;
+}
+.race-preflight-shell .race-track-option { overflow-wrap: anywhere; align-content: start; }
+.race-preflight-shell .race-track-option strong { font-size: 13px; line-height: 1.35; }
+.race-preflight-shell .race-track-option small { font-size: 11px; }

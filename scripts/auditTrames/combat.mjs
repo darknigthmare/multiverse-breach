@@ -9,12 +9,13 @@ export async function auditCombat(vite) {
   const { createSmashArena } = await load('smashArenas');
   const { fighterArena } = await load('fighterArena');
   const { getRecentUniverseLevelProfile } = await load('recentUniverseLevels');
+  const { districtRpgSite } = await load('districtRpgSites');
   const { originalRpgSite } = await load('originalRpgSites');
   const { nexusSite } = await load('rpgNexusTerrain');
   const { OC_CAMPAIGN_MISSIONS } = await load('ocCampaign');
   const { getExpandedStages } = await load('expandedUniverses');
   const sites = [...OC_CAMPAIGN_MISSIONS, ...getExpandedStages()].flatMap((stage) => {
-    const site = originalRpgSite(stage) || nexusSite(stage);
+    const site = originalRpgSite(stage) || nexusSite(stage) || districtRpgSite(stage);
     return site ? [{ universe: stage.universe, name: site.title[0] }] : [];
   });
   const slots = ['simple', 'secondary', 'defense', 'special'];
@@ -73,6 +74,10 @@ export async function auditCombat(vite) {
       rpgRecentProfile: Boolean(profile?.rpg),
       tactics: t.id,
       tacticsSource: t.source?.universe === universe,
+      rpgExpedition: !!districtRpgSite(buildCustomRuntimeStage({
+        preset:{...DEFAULT_CUSTOM_BATTLE_PRESET,mode:'RPG',opponentControl:'cpu'},
+        rpgDistrict:universe, enemyData:{customRoster:[]}
+      })),
       rpgSites: localSites.length,
       rpgSiteNames: localSites.map((s) => s.name).join(' · '),
       fighter: duel.id,

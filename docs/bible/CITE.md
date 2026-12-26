@@ -2,6 +2,14 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## Annexes, souterrains et tenues
+
+[Explorer le caveau du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Comparer les quatre modes](terrains.html) · [Commandes et règles du caveau](TERRAINS.md)
+
+Le deuxième point de promenade ouvre une annexe indépendante dans chacun des 525 quartiers. Depuis la carte, choisis **Annexe et souterrain**, rejoins le repère et appuie sur **E**. Une borne par étage suffit pour descendre. Les points dorés précèdent un danger. Patiente avec **T** pour traverser au bon tour. Au deuxième étage, le repère doré offre un bonus de liaison.
+
+Devant le gardien, alterne **E** pour frapper, **G** pour parer et **F** pour interrompre une attaque contre trois points d’énergie. À la victoire, valide ta tenue. L’éclaireur peut combiner une des onze coupes aux couleurs du quartier avec les accessoires déjà acquis. Sa tenue reste visible dans les autres salles. Rouvre la même annexe pour la retirer. **Souterrains à terminer** filtre les visites encore à faire parmi les mondes accessibles. Les essais dans la bible ont leur propre progression temporaire.
+
 ## Entrer dans un univers
 
 Depuis l’Atrium des Ancres, prends le portail à l’est vers la **Galerie des Trames**. Le recrutement d’un habitant rend son univers accessible si son extension est installée. Cherche le nom de l’univers dans la Galerie. Pour rejoindre Raccoon City, choisis **Resident Evil**.
