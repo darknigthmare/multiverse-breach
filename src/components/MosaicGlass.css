@@ -17,3 +17,13 @@
 @media(max-width:780px){
   .gl-work{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}
 }
+
+.gl-path {display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px 18px;font:500 14px/1.4 system-ui;background:#0b1528;color:#d4e4fb}
+.gl-path label {display:grid;gap:4px;color:#ffe5ac;font-weight:700}
+.gl-path select {background:#151e37;border:1px solid #8271aa;padding:5px 12px;color:#fff4d7;border-radius:6px;min-height:44px;font:inherit}
+.gl-path>div {flex:1 1 270px;min-width:0}
+.gl-path b, .gl-work [data-earned=true] {color:#ffdc96}
+.gl-seals {display:flex;gap:6px 12px;flex-wrap:wrap;color:#becfe9;margin-top:8px;font:700 13px/1.3 system-ui}
+.gl-seals [data-active=true]{color:#ffe7ab;text-decoration:underline;text-underline-offset:4px}
+.gl-book .gl-tools button[aria-pressed=true] {color:#10162b;background:#ffdc96;border-color:#ffe8b7}
+.gl-tools button:focus-visible, .gl-path select:focus-visible {outline:3px solid #90fced;outline-offset:3px}

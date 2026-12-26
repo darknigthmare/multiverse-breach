@@ -130,8 +130,9 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
         </details>}
         {item.equippable && !readOnly && onSelect
           ? <button type="button" aria-pressed={selectedId===item.id} onClick={()=>{
+              if(item.collection==='field' && selectedId===item.id){ onSelect(null); return; }
               if(ownedFieldVariant(actor,item.id,inventory) || resolveWardrobeEffect(actor,item.id) || resolveNexusOutfit(actor,item.id) || resolveDisciplineCostume(actor,item.id))onSelect(item.id);
-            }}>{selectedId===item.id?(fr?'Équipé':'Equipped')
+            }}>{selectedId===item.id?(item.collection==='field'?(fr?'Retirer la tenue':'Remove outfit'):(fr?'Équipé':'Equipped'))
               : item.variant || item.nature==='generated-static-costume'?(fr?'Équiper la tenue':'Equip outfit'):(fr?'Équiper l’effet':'Equip effect')}</button>
           : <span className="character-wardrobe__muted">{item.equippable
               ? (fr?'Consultation uniquement — pas de sélection de skin ennemi':'Read only — no enemy skin selection')

@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         for pose in ['idle','run','attack','defense']:
             room.locator('select').select_option(pose)
             page.wait_for_function("""() => {
-              const images=[...document.querySelectorAll('.expedition-room canvas')].map(c=>
+              const images=[...document.querySelectorAll('.expedition-room .expedition-line canvas')].map(c=>
                 c.getContext('2d').getImageData(0,0,c.width,c.height).data);
               return images.length===2 && images[0].some((v,i)=>i%4===3 && v!==images[1][i]);
             }""")
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         button=room.locator('.expedition-actions button')
         still=room.locator('canvas').first.evaluate('c=>c.toDataURL()')
         button.tap()
-        page.wait_for_function("before=>document.querySelector('.expedition-room canvas').toDataURL()!==before",arg=still)
+        page.wait_for_function("before=>document.querySelector('.expedition-room .expedition-line canvas').toDataURL()!==before",arg=still)
         button.tap()
         apply.tap()
         page.wait_for_function('id=>window.__hubQA.model.heroSkins[id]===null',arg=hero)

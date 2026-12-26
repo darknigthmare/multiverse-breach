@@ -84,38 +84,168 @@ export function arcadePlan(room){
   return plan;
 }
 
+// A second floor shares physical stair coordinates with all three shops.
+// Each pair of terraces has a direct swinging bridge over the rails and
+// an all-weather path round the eaves. Movement is deterministic by turn.
+const elevations=new WeakMap();
+export function arcadeRoofs(plan){
+  if(elevations.has(plan))return elevations.get(plan);
+  const tiles=Array(arcWidth*arcHeight).fill(null),stairs=[],walkers=[],gusts=new Map();
+  const decks=plan.shops.map(({x,y,roof,k})=>{
+    const seed=(plan.stamp>>>(k*6))&63;
+    const top=2+seed%3,bottom=2+(seed>>2)%3;
+    for(let i=-4;i<=4;i++)for(let j=-top;j<=bottom;j++){
+      if(Math.abs(i)===4 && Math.abs(j)>1+(roof+(i<0?1:0))%2)continue;
+      if(Math.abs(i)===3 && Math.abs(j)>2 && roof%2)continue;
+      tiles[tileAt(x+i,y+j)]='.';
+    }
+    const lift=tileAt(x-3,y),back=tileAt(x+3,y);
+    stairs.push(lift,back);
+    tiles[lift]=tiles[back]='H';
+    const route=[];
+    for(const [a,b] of [[-2,-1],[-1,-1],[0,-1],[1,-1],[2,-1],[2,0],[2,1],[1,1],[0,1],[-1,1],[-2,1],[-2,0]]){
+      route.push(tileAt(x+a,y+b));
+    }
+    walkers.push({k,route,offset:seed%12,speed:2+roof%2,direction:seed%2?1:-1});
+    return {x,y,roof,top,bottom};
+  });
+  for(const [i,{x,shift}] of plan.tracks.entries()){
+    const a=decks[i],b=decks[i+1];
+    const side=(a.roof+shift)%2?1:-1;
+    const draw=(y,key)=>{
+      for(let j=x-2;j<=x+2;j++)tiles[tileAt(j,y)]=key;
+    };
+    const branch=(start,end,col)=>{
+      for(let j=Math.min(start,end);j<=Math.max(start,end);j++)tiles[tileAt(col,j)]='+';
+    };
+    // Two access spines meet on opposite sides of a different level track.
+    const short=Math.round((a.y+b.y)/2);
+    const long=side===1?Math.max(a.y,b.y)+2+shift%3:Math.min(a.y,b.y)-2-shift%3;
+    draw(short,'+');draw(long,'+');
+    branch(a.y,short,x-2);branch(b.y,short,x+2);
+    branch(a.y,long,x-2);branch(b.y,long,x+2);
+    const span=tileAt(x,short);
+    tiles[span]='=';
+    gusts.set(span,shift);
+  }
+  const beacon=tileAt(decks[1].x,decks[1].y);
+  const roof={tiles,stairs,walkers,gusts,beacon,decks};
+  elevations.set(plan,roof);
+  return roof;
+}
+export function residentAt(walker,turn){
+  const n=walker.route.length;
+  return walker.route[(walker.offset+walker.direction*Math.floor(turn/walker.speed)%n+n)%n];
+}
+const stepsBetween=(p,q)=>Math.abs(arcX(p)-arcX(q))+Math.abs(arcY(p)-arcY(q));
+const nearestStairs=new WeakMap();
+export function nextStair(plan,s){
+  const cached=nearestStairs.get(s);
+  if(cached?.plan===plan)return cached.target;
+  const stairs=arcadeRoofs(plan).stairs;
+  // Stay within the same shop if inside. Walls and shelving matter more
+  // than the absolute distance to a neighbouring staircase.
+  let best=Infinity,target;
+  for(const p of stairs){
+    const dist=stepsBetween(p,s.at);
+    if(dist>=best)continue;
+    const path=arcadePath(plan,s.at,p,s.high);
+    if(path!=null && path.length<best){best=path.length;target=p;}
+  }
+  nearestStairs.set(s,{plan,target});
+  return target;
+}
+export function roofResident(plan,s){
+  const list=arcadeRoofs(plan).walkers;
+  let target=null,dist=Infinity;
+  for(const walker of list){
+    if(s.lights & (1<<walker.k))continue;
+    const d=stepsBetween(s.at,residentAt(walker,s.turn));
+    if(d<dist){dist=d;target=walker;}
+  }
+  return target;
+}
+export function roofCalmIn(plan,s){
+  // The beacon stays lit for two turns in every six.
+  const beat=(plan.stamp+s.turn)%6;
+  return beat<2?0:6-beat;
+}
+export function roofOpen(plan,p,s){
+  const shift=arcadeRoofs(plan).gusts.get(p);
+  return shift===undefined || s.beam || (s.turn+shift)%8<5;
+}
 export const arcadeOpen=(plan,p,turn)=>!plan.bridges.has(p) || (turn+plan.bridges.get(p))%8<5;
-export const arcadeFloor=(plan,p)=>'.i+='.includes(plan.tiles[p]);
-export const enterArcade=(plan,wing)=>({wing,turn:0,at:plan.end[wing],sold:0,glass:0});
-export const arcadeGoal=(plan,s)=>s.sold===3?plan.end[1-s.wing]:plan.shops[s.wing?2-s.sold:s.sold].till;
-export const atArcadeExit=(plan,s)=>s.sold===3 && s.at===arcadeGoal(plan,s);
+export const arcadeFloor=(plan,p,high=false)=>high?!!arcadeRoofs(plan).tiles[p]:'.i+='.includes(plan.tiles[p]);
+export const enterArcade=(plan,wing)=>({wing,turn:0,at:plan.end[wing],sold:0,glass:0,high:false,lights:0,beam:false});
+export function arcadeGoal(plan,s){
+  if(!s.high)return s.sold===3?plan.end[1-s.wing]:plan.shops[s.wing?2-s.sold:s.sold].till;
+  if(s.beam)return nextStair(plan,s);
+  const walker=roofResident(plan,s);
+  return walker?residentAt(walker,s.turn):arcadeRoofs(plan).beacon;
+}
+export const atArcadeExit=(plan,s)=>!s.high && s.sold===3 && s.at===plan.end[1-s.wing];
+export const atArcadeGoal=(plan,s)=>stepsBetween(arcadeGoal(plan,s),s.at)<=(s.high && s.lights!==7?1:0);
 
 export function arcadeStep(plan,s,key){
   if(s.turn>=arcLimit)return s;
+  if(key==='H'){
+    if(!arcadeRoofs(plan).stairs.includes(s.at))return s;
+    return {...s,turn:s.turn+1,high:!s.high};
+  }
   if(key==='E'){
+    if(s.high){
+      if(s.beam || !atArcadeGoal(plan,s))return s;
+      const walker=roofResident(plan,s);
+      if(walker)return {...s,turn:s.turn+1,lights:s.lights|(1<<walker.k)};
+      if(roofCalmIn(plan,s)!==0)return s;
+      return {...s,turn:s.turn+1,beam:true};
+    }
     if(s.sold===3 || s.at!==arcadeGoal(plan,s))return s;
     return {...s,turn:s.turn+1,sold:s.sold+1};
   }
   if(key==='W')return {...s,turn:s.turn+1};
   if(!Object.hasOwn(delta,key))return s;
   const next=s.at+delta[key];
-  if(!arcadeFloor(plan,next) || !arcadeOpen(plan,next,s.turn))return s;
+  if(!arcadeFloor(plan,next,s.high))return s;
+  if(s.high){
+    if(!roofOpen(plan,next,s))return s;
+    return {...s,turn:s.turn+1,at:next};
+  }
+  if(!arcadeOpen(plan,next,s.turn))return s;
   const token=plan.tokens.indexOf(next);
   return {...s,at:next,turn:s.turn+1,glass:token<0?s.glass:s.glass|(1<<token)};
 }
 
-// A tap chooses a path through visible floor. The mover stops at a red
-// signal. Only an explicit wait or a detour advances a blocked crossing.
-export function arcadePath(plan,from,target){
-  if(!Number.isInteger(target) || !arcadeFloor(plan,target))return null;
+// A tap chooses a path through visible floor. A blocked crossing stops
+// movement. Only an explicit wait or a detour advances the clock.
+export function arcadePath(plan,from,target,high=false){
+  if(!Number.isInteger(target) || !arcadeFloor(plan,target,high))return null;
   if(from===target)return '';
   const seen=new Set([from]),queue=[[from,'']];
   for(const [p,steps] of queue)for(const key of ['L','R','U','D']){
     const q=p+delta[key];
-    if(seen.has(q)||!arcadeFloor(plan,q))continue;
+    if(seen.has(q)||!arcadeFloor(plan,q,high))continue;
     if(q===target)return steps+key;
     queue.push([q,steps+key]);
     seen.add(q);
+  }
+  return null;
+}
+
+// Plan to meet a moving resident at the nearest reachable point on their
+// patrol. The player can interrupt this walk just as they can downstairs.
+export function residentPath(plan,s){
+  const walker=roofResident(plan,s);
+  if(!walker)return null;
+  const seen=new Set([s.at]),queue=[[s.at,'']];
+  for(const [p,steps] of queue){
+    if(stepsBetween(p,residentAt(walker,s.turn+steps.length))<=1)return steps;
+    for(const key of ['L','R','U','D']){
+      const q=p+delta[key];
+      if(seen.has(q)||!arcadeFloor(plan,q,true))continue;
+      queue.push([q,steps+key]);
+      seen.add(q);
+    }
   }
   return null;
 }
@@ -138,7 +268,8 @@ export function arcadeRecord(progress,id,room,wing){
   const s=replay(plan,wing,entry.best);
   if(!s)return null;
   const extra=entry.gold && replay(plan,wing,entry.gold);
-  return {best:s.turn,gold:extra?.glass===7?extra.turn:0};
+  const light=entry.beacon && replay(plan,wing,entry.beacon);
+  return {best:s.turn,gold:extra?.glass===7?extra.turn:0,beacon:light?.beam?light.turn:0};
 }
 
 export function transactArcade(progress,id,room,wing,command){
@@ -158,6 +289,8 @@ export function transactArcade(progress,id,room,wing,command){
   if(!s)return null;
   const old=progress.cityArcades?.[id]?.[wing];
   const entry={world,best:record && record.best<=s.turn?old.best:command.moves};
+  if(record?.beacon)entry.beacon=old.beacon;
+  if(s.beam && (!record?.beacon || s.turn<record.beacon))entry.beacon=command.moves;
   if(record?.gold)entry.gold=old.gold;
   if(s.glass===7 && (!record?.gold || s.turn<record.gold))entry.gold=command.moves;
   return {...progress,cityOutfit:slot===undefined?outfit({id,wing}):progress.cityOutfit,
@@ -169,5 +302,5 @@ export function equippedPennant(progress){
   if(typeof slot?.id!=='string' || ![0,1].includes(slot.wing))return null;
   const room=interiorFor(progress.cityArcades?.[slot.id]?.[slot.wing]?.world);
   const record=arcadeRecord(progress,slot.id,room,slot.wing);
-  return record?{room,wing:slot.wing,gold:!!record.gold}:null;
+  return record?{room,wing:slot.wing,gold:!!record.gold,beacon:!!record.beacon}:null;
 }

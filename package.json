@@ -12,6 +12,7 @@
     "bible:costumes": "node scripts/bibleCostumes/build.mjs",
     "bible:cite": "node scripts/bibleCite/build.mjs && node scripts/bibleCite/interiors.mjs && node scripts/bibleCite/terrains.mjs && node scripts/bibleCite/garage.mjs",
     "test:cite": "node --test --test-concurrency=2 scripts/mosaic*.test.mjs scripts/dlcProfileCharacterMissions.test.mjs scripts/traceCityGoals.test.mjs scripts/immersiveHubState.test.mjs scripts/sceneKeyboardInput.test.mjs scripts/hubMediaFilterRegression.test.mjs scripts/cityMotionObservation.test.mjs",
+    "test:post": "node --test scripts/swallows.test.mjs",
     "test:glass": "node --test --test-concurrency=1 scripts/stainedGlass.test.mjs scripts/glassTactics.test.mjs",
     "test:hunts": "node --test --test-concurrency=1 scripts/districtHunts.test.mjs scripts/mosaicWorksites.test.mjs scripts/nexusStandInMoves.test.mjs scripts/expeditionMantles.test.mjs",
     "test:expeditions": "node --test --test-concurrency=1 scripts/districtRpgMissions.test.mjs scripts/rpgNexusTerrain.test.mjs scripts/mosaicDescent.test.mjs scripts/mosaicSanctum.test.mjs scripts/watchCampaign.test.mjs scripts/wardrobeInlays.test.mjs && node scripts/buildWardrobeInlays.mjs --check",

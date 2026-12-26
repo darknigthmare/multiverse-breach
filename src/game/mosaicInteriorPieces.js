@@ -56,7 +56,14 @@ export function paintScout(ctx,outfit){
       ctx.fillStyle=ink;ctx.fillRect(-22-i*3,-36+i,5,17-2*i);
       ctx.fillStyle=bright?gold:coat;ctx.fillRect(-21-i*3,-34+i,3,13-2*i);
     }
-    ctx.fillStyle=bright?pearl:stitch;ctx.fillRect(-28,-30,6,4);ctx.restore();
+    ctx.fillStyle=bright?pearl:stitch;ctx.fillRect(-28,-30,6,4);
+    if(outfit.pennant.beacon){
+      // A silver star stays readable even when the pennant also has gold trim.
+      ctx.fillStyle=ink;ctx.fillRect(-31,-35,11,13);ctx.fillRect(-33,-32,15,7);
+      ctx.fillStyle=mist;ctx.fillRect(-27,-35,3,13);ctx.fillRect(-33,-30,15,3);
+      ctx.fillStyle=pearl;ctx.fillRect(-29,-32,7,7);
+    }
+    ctx.restore();
   }
   if(outfit?.suit)suitLayer(ctx,outfit.suit,false);
   bitmap(ctx,scout,palette,4);

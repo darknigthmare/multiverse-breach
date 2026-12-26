@@ -44,6 +44,8 @@ const t=(fr,en)=>lang?en:fr;
 let selected=suits.find(s=>s.gear===query.get('gear')) || suits[0];
 let facing=1,frame=4,playing=false,request,last=0;
 const skin=()=>SPRITE_PALETTES[get('palette').value];
+let rescue=query.get('rescue')==='1';
+const outfit=suit=>rescue?'nexus-sentinel-v1:'+suit.gear:null;
 const state=()=>get('pose').value;
 const layer=()=>get('layer').value;
 const period=()=>crewRows.find(([s])=>s===state())?.[1] || 7;
@@ -72,15 +74,15 @@ const strip=Array.from({length:frames},(_,i)=>{
 });
 function paint(ctx,phase){
   ctx.clearRect(0,0,width,height);
-  if(state()==='hud') drawStandInPortrait(ctx,27,3,58,58,selected,{spritePalette:skin()});
-  else drawCrewCell(ctx,selected,skin(),state(),phase,layer(),facing);
+  if(state()==='hud') drawStandInPortrait(ctx,27,3,58,58,selected,{spritePalette:skin(),sentinelId:outfit(selected)});
+  else drawCrewCell(ctx,selected,skin(),state(),phase,layer(),facing,outfit(selected));
 }
 function draw(){
   paint(get('large').getContext('2d'),frame);
   strip.forEach(([el],i)=>el.setAttribute('aria-pressed',String(i===frame)));
   const attack=['attack','special'].includes(state());
   for(const [suit,ctx] of cards){
-    const actor={state:state(),spritePalette:skin(),weaponType:suit.gear==='arc'?'lightsaber':'dual_lightsaber',weaponColor:'#7cdcff'};
+    const actor={state:state(),sentinelId:outfit(suit),spritePalette:skin(),weaponType:suit.gear==='arc'?'lightsaber':'dual_lightsaber',weaponColor:'#7cdcff'};
     ctx.clearRect(0,0,250,180);
     if(state()==='hud')drawStandInPortrait(ctx,42,7,166,166,suit,actor);
     else drawNexusStandIn(ctx,125-(attack?27:0)*facing,168,suit,actor,frame*period(),facing,attack?148:164);
@@ -99,6 +101,8 @@ function refresh(){
   get('info').textContent=empty&&!hud?t('Aucun effet sur cette ligne. Sélectionne Spéciale ou Garde.','This row has no effects. Select Special or Guard.'):
     t('PNG transparent de 8 × 8 cases de 112 × 64 px. Appui à 56, 56. Le portrait reste hors planche.','Transparent PNG with 8 × 8 cells of 112 × 64 px. Anchor at 56, 56. Portraits are excluded.');
   get('flip').textContent=t('Retourner','Flip')+(facing===1?' ←':' →');
+  get('rescue').textContent=t('Secours','Rescue')+' '+(rescue?'◆':'◇');
+  get('rescue').setAttribute('aria-pressed',String(rescue));
   get('play').disabled=hud;
   get('flip').disabled=hud;
   get('layer').disabled=hud;
@@ -164,16 +168,16 @@ function sheet(){
   for(const [j,[name]] of crewRows.entries())for(let i=0;i<frames;i++){
     ctx.save();
     ctx.translate(i*width,j*height);
-    drawCrewCell(ctx,selected,skin(),name,i,layer(),facing);
+    drawCrewCell(ctx,selected,skin(),name,i,layer(),facing,outfit(selected));
     ctx.restore();
   }
   return canvas;
 }
 function manifest(){
   return {
-    id:'nexus-crew-'+selected.gear,agent:selected.name,build:selected.build,
+    id:'nexus-crew-'+selected.gear+(rescue?'-rescue':''),outfit:outfit(selected),agent:selected.name,build:selected.build,
     type:'original-stand-in',sourceApproval:false,
-    source:['src/game/nexusStandIns.js','src/game/nexusStandInRenderer.js','src/game/nexusStandInMoves.js'],
+    source:['src/game/nexusStandIns.js','src/game/nexusStandInRenderer.js','src/game/nexusStandInMoves.js',...(rescue?['src/game/crewSentinel.js']:[])],
     layer:layer(),compositeOrder:['gear','body','effects'],palette:skin()?.id || 'origin',
     width:width*frames,height:height*crewRows.length,cell:{width,height},anchor:{x,y},facing,collision:false,
     ticksPerSecond:60,rows:crewRows.map(([name,ticks],row)=>({row,name,frames,ticksPerFrame:ticks}))
@@ -187,6 +191,7 @@ function save(kind){
   download.click();
 }
 get('pose').onchange=()=>{frame=state()==='special'?4:0;refresh()};
+get('rescue').onclick=()=>{rescue=!rescue;refresh()};
 get('palette').onchange=refresh;
 get('layer').onchange=refresh;
 get('flip').onclick=()=>{facing*=-1;refresh()};

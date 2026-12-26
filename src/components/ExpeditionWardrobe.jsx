@@ -1,3 +1,4 @@
+import { sentinelFor } from '../game/crewSentinel.js';
 import React,{useState} from 'react';
 import { PalettePreview } from './PaletteWardrobe.jsx';
 import { mantlePairs, resolveMantle } from '../game/expeditionMantles.js';
@@ -14,8 +15,9 @@ export default function ExpeditionWardrobe({actor,lang,onSelect,selectedId}){
   const items=mantlePairs(actor,mix);
   if(!items.length || actor.sourceLocked || actor.sourceSceneId)return null;
   const fr=lang==='fr';
+  const rescue=sentinelFor(actor);
   const base={...actor};
-  for(const key of ['nexusOutfitId','mantleId','fieldCollection','disciplineSpriteId','activeSkin','wardrobeEffect','inlay'])delete base[key];
+  for(const key of ['sentinelId','nexusOutfitId','mantleId','fieldCollection','disciplineSpriteId','activeSkin','wardrobeEffect','inlay'])delete base[key];
   return <section className="expedition-room" aria-label={fr?'Collection Expéditions':'Expedition collection'}>
     <header>
       <h4>{fr?items[0].name.fr:items[0].name.en}</h4>
@@ -50,6 +52,20 @@ export default function ExpeditionWardrobe({actor,lang,onSelect,selectedId}){
     <button className="expedition-mix" type="button" aria-pressed={mix} onClick={()=>setMix(!mix)}>
       {mix ? (fr?'Revenir aux duos d’origine':'Restore matching sets') : (fr?'Échanger les calques avant':'Swap front layers')}
     </button>
+    {rescue && <div className="crew-rescue">
+      <PalettePreview actor={{...base,sentinelId:rescue.id}} skin={origin}
+        size={166} animate={animate} pose={pose} />
+      <div>
+        <small>{rescue.suit.name} · {fr?'Équipe de secours':'Rescue team'}</small>
+        <h4>{rescue.name[lang]}</h4>
+        <p>{fr?'Armure articulée de la doublure. Le sprite du personnage reste en révision.':
+          'Jointed armour for the stand-in. The character sprite remains under review.'}</p>
+        <button className="expedition-mix" type="button" data-sentinel={rescue.id} aria-pressed={selectedId===rescue.id}
+          onClick={()=>onSelect(selectedId===rescue.id?null:rescue.id)}>
+          {selectedId===rescue.id?(fr?'Retirer':'Remove'):(fr?'Équiper la doublure':'Equip stand-in')}
+        </button>
+      </div>
+    </div>}
     {current && <small role="status">{fr?'Équipé':'Equipped'} · {current.style[lang]}{current.clasp?' + '+current.clasp.style[lang]:''}</small>}
     <p>{fr?'Ces pièces suivent les mouvements du personnage et reprennent sa palette. Elles remplacent la tenue ou la finition équipée.'
       :'These pieces move with the character and inherit their palette. They replace the current outfit or trim.'}</p>

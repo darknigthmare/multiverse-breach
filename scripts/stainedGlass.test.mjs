@@ -118,3 +118,121 @@ test('stale proof, hidden world, wrong venue, replay and partial ranks',()=>{
   assert.equal(glassRun(veteran,'fps','hunt').support,25);
   assert.equal(finishGlass(glassRace(veteran,t),'completed',report),null);
 });
+
+import {holdTicks,circleHint,laneHint,glassPaths} from '../src/game/glassChallenges.js';
+
+function driveThrough(engine,pair,side,vehicle=engine.player){
+  const gate=engine.track.routeChoices.find(p=>p.pair===pair && p.side===side);
+  const dx=Math.cos(gate.angle),dy=Math.sin(gate.angle);
+  Object.assign(vehicle,{routeSegment:gate.roadAnchor,x:gate.x+dx,y:gate.y+dy,speed:210});
+  engine.applyRouteChoices(vehicle,gate.x-dx,gate.y-dy);
+}
+
+test('two side challenges per circuit and two relay orders per FPS layout across all 525 restored windows',()=>{
+  let progress={...profile,districtGlass:Object.fromEntries(worlds.map(w=>[w,{id:base(w).id,mask:7}]))};
+  let crossings=0,loops=0;
+  for(const path of glassPaths){
+    progress={...progress,glassPath:path};
+    for(const world of worlds){
+      const state=glassState(progress,world);
+      const track=tracks[getKartUniverseTrackId(world)];
+      const race=glassRace(state,track);
+      const side=path==='dawn'?-1:1;
+      const engine=new EngineRace(960,540,()=>{},track.id,{},null,null,{scouting:true,glass:race});
+      try{
+        engine.countdown=0;
+        engine.player.rank=3;
+        assert.match(laneHint(engine,'fr'),/0\/2/);
+        driveThrough(engine,0,side);
+        assert.equal(engine.getRaceSummary().glassSeal,undefined);
+        assert.match(laneHint(engine,'fr'),/1\/2/);
+        driveThrough(engine,1,side);
+        assert.equal(engine.getRaceSummary().glassSeal,path,world);
+        assert.match(laneHint(engine,'fr'),/2\/2/);
+        assert.equal(finishGlass(race,'completed',engine.getRaceSummary()),null);
+        const fragment=engine.track.fragmentPickups[0];
+        Object.assign(engine.player,{x:fragment.x,y:fragment.y});
+        engine.collectTrackFragments(engine.player);
+        const report=engine.getRaceSummary();
+        assert.equal(finishGlass(race,'completed',{...report,rank:4}),null);
+        assert.equal(finishGlass(race,'abandoned',report),null);
+        const receipt=finishGlass(race,'completed',report);
+        assert.equal(receipt?.path,path,world);
+        progress=restorePane(progress,receipt);
+        assert.equal(restorePane(progress,receipt),progress);
+        assert.equal(glassRace(glassState(progress,world),track).earned,path);
+        crossings+=2;
+      }finally{engine.dispose?.();}
+      for(const mode of ['extraction','hunt','last_signal','infestation']){
+        const arena=createExtinctionResonance(getExtinctionArena(mode),world);
+        const fps=glassFps(state,arena);
+        const s=run(arena,fps);
+        const order=path==='dawn'?[0,1,0]:[1,0,1];
+        assert.match(circleHint(s,'fr'),/0\/3/);
+        for(const [i,n] of order.entries()){
+          const circle=arena.circles[n];
+          visit(s,circle);s.paused=true;visit(s,circle);s.paused=false;
+          assert.equal(fps.hold,1);
+          s.jumpHeight=2;visit(s,circle);s.jumpHeight=0;
+          assert.equal(fps.hold,0);
+          for(let tick=0;tick<holdTicks-1;tick++)visit(s,circle);
+          assert.equal(fps.count,i);
+          assert.equal(finishGlass(fps,'victory',s),null);
+          visit(s,circle);
+          assert.equal(fps.count,i+1,world);
+        }
+        assert.match(circleHint(s,'en'),/3\/3/);
+        assert.equal(finishGlass(fps,'defeat',s),null);
+        const receipt=finishGlass(fps,'victory',s);
+        assert.equal(receipt?.path,path,world);
+        progress=restorePane(progress,receipt);
+        loops++;
+      }
+      const updated=glassState(progress,world);
+      assert.equal(updated[path],3);
+      progress=restorePane(progress,{world,id:updated.id,mode:'tactics',path});
+    }
+    progress=JSON.parse(JSON.stringify(progress));
+    for(const w of worlds)assert.equal(glassState(progress,w)[path],7);
+  }
+  assert.equal(loops,4200);
+  assert.equal(crossings,2100);
+  assert.equal(progress.completedStages,undefined);
+  console.info(crossings+' physical lane crossings, '+loops+' timed relay sequences');
+});
+
+test('wrong side, lap split, opponent, other venue and non-race modes cannot forge a lane seal',()=>{
+  const world=worlds[0],track=tracks[getKartUniverseTrackId(world)],id=base(world).id;
+  const receipt={mode:'race',world,id,path:'dawn'};
+  const partial={...profile,glassPath:'dawn',districtGlass:{[world]:{id,mask:5,dawn:7}}};
+  assert.equal(restorePane(partial,receipt),partial);
+  assert.equal(glassState(partial,world).dawn,0);
+  const full={...partial,districtGlass:{[world]:{id,mask:7,dusk:19,dawn:-1}}};
+  const state=glassState(full,world);
+  assert.equal(state.dusk,0);assert.equal(state.dawn,0);
+  assert.equal(restorePane(full,{...receipt,path:'dusk'}),full);
+  assert.equal(restorePane(full,{...receipt,path:'invalid'}),full);
+  assert.equal(restorePane(full,receipt,'fps'),full);
+  assert.equal(glassRace({...state,path:null},track).path,null);
+  const race=glassRace(state,track);
+  for(const args of [{timeTrial:true},{rally:true},{}]){
+    const e=new EngineRace(960,540,()=>{},track.id,{},null,null,{scouting:true,glass:race,...args});
+    try{
+      if(args.timeTrial || args.rally){assert.equal(e.glassLanes,null);continue;}
+      e.countdown=0;
+      driveThrough(e,0,-1,e.opponents[0]);
+      assert.equal(e.glassLanes.count,0);
+      driveThrough(e,0,-1);
+      e.player.lap++;
+      driveThrough(e,1,-1);
+      assert.equal(e.glassLanes.count,0);
+      e.player.lap++;
+      driveThrough(e,0,1);driveThrough(e,1,-1);
+      assert.equal(e.getRaceSummary().glassSeal,undefined);
+      e.reset();
+      assert.equal(e.glassLanes.count,0);
+      e.setTrack(getKartUniverseTrackId(worlds[1]));
+      assert.equal(e.glassLanes,null);
+    }finally{e.dispose?.();}
+  }
+});

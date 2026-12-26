@@ -1,3 +1,4 @@
+import { rescueChest, rescueGauntlet, rescueGlove, rescueKnee, rescueSkirt } from './crewSentinel.js';
 import { drawFieldMove, fieldMove, specialFrame } from './nexusStandInMoves.js';
 import { displayedInlay } from './wardrobeInlays.js';
 import { pixelPart } from './nexusStandIns.js';
@@ -191,7 +192,7 @@ function posture(actor, time, gear) {
   return pose;
 }
 
-function legs(b, pose, wide) {
+function legs(b, pose, wide, rescue) {
   const {stamp, link, tile} = b;
   const {moving, phase, airborne, guarding, lift, lean} = pose;
   for (const side of [-1,1]) {
@@ -206,6 +207,7 @@ function legs(b, pose, wide) {
     stamp(boot,foot+1,ground-6);
     tile('s',knee-1,ky-1,3,2);
     tile(side===1?'p':'m',knee-1,ky,3,2);
+    if(rescue)stamp(rescueKnee,knee,ky-2);
   }
 }
 
@@ -372,7 +374,7 @@ function forearm(b, pose, suit, side, x, y) {
   } else {
     tile('a',sx-1,sy,2,2);
   }
-  stamp(heavy?pauldron:fist,hx,hy-2);
+  stamp(pose.rescue?(heavy?rescueGauntlet:rescueGlove):(heavy?pauldron:fist),hx,hy-2);
   if (floating) tile('a',hx-1,hy,3,2);
   return [hx,hy];
 }
@@ -455,9 +457,10 @@ function figure(ctx, unit, suit, actor, pose, brush, layer, dressing) {
       }
       stamp(crest,x-Math.round(pose.stride/2),y+(up?16:13));
     } else if (crawler) struts(brush,pose,y);
-    else legs(brush,pose,build==='bastion');
+    else legs(brush,pose,build==='bastion',pose.rescue);
+    if(pose.rescue)rescueSkirt(brush,suit,pose,x,y);
     if (!crawler) forearm(brush,pose,suit,-1,x,y);
-    stamp(chest[build],x,y);
+    stamp(pose.rescue?rescueChest[build]:chest[build],x,y);
     chestInlay(tile,chest[build],x,y,actor);
     accessory?.(true);
     [hx,hy] = crawler ? tool(brush,gear,x,y,pose) : forearm(brush,pose,suit,1,x,y);
@@ -526,7 +529,8 @@ export function drawStandInPortrait(ctx,x,y,width,height,suit,actor) {
     tile('m',i*9,2,1,5);
     tile('a',i*9,8,1,1);
   }
-  stamp(chest[suit.build],0,suit.helm.height-2);
+  const rescue=actor?.sentinelId===('nexus-sentinel-v1:'+suit.gear) && !actor.sourceLocked && !actor.sourceSceneId;
+  stamp(rescue?rescueChest[suit.build]:chest[suit.build],0,suit.helm.height-2);
   chestInlay(tile,chest[suit.build],0,suit.helm.height-2,actor);
   stamp(suit.helm,0,0);
   ctx.restore();
@@ -566,6 +570,7 @@ export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height,garment) 
 }
 
 function paintCrew(ctx,unit,suit,actor,pose,layer,dressing){
+  pose.rescue=actor?.sentinelId===('nexus-sentinel-v1:'+suit.gear) && !actor.sourceLocked && !actor.sourceSceneId;
   if (pose.down) {
     const extent=fallenHeight[suit.gear];
     ctx.translate((suit.build==='crawler'?13:17)*unit,-extent*unit);
@@ -576,8 +581,8 @@ function paintCrew(ctx,unit,suit,actor,pose,layer,dressing){
 
 // Export original crew art only. Ground shadows and review badges belong to
 // the game HUD, which is painted unconditionally in drawNexusStandIn above.
-export function drawCrewCell(ctx,suit,skin,state,frame,layer='all',facing=1){
-  const actor={state,spritePalette:skin};
+export function drawCrewCell(ctx,suit,skin,state,frame,layer='all',facing=1,sentinelId){
+  const actor={state,spritePalette:skin,sentinelId};
   if(suit.gear==='arc' || suit.gear==='tandem'){
     actor.weaponType=suit.gear==='arc'?'lightsaber':'dual_lightsaber';
     actor.weaponColor='#7cdcff';

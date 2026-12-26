@@ -12,9 +12,9 @@ const actors = [createPlayerHero({ name: 'Yara' }), ...HEROES_DB];
 const wearers = new Map(actors.map(hero => [hero.id, hero]));
 const costumes = getWardrobeUnlockCatalogue().filter(row => row.fieldVersion);
 
-test('four tailored field versions for each of the 72 core subjects, independent of title art approval', () => {
-  assert.equal(costumes.length, 288);
-  assert.equal(new Set(costumes.map(row => row.universe)).size, 21);
+test('four tailored field versions for each of the 81 original subjects, independent of title art approval', () => {
+  assert.equal(costumes.length, 324);
+  assert.equal(new Set(costumes.map(row => row.universe)).size, 24);
   const keys = new Map();
   for (const right of costumes) {
     assert.equal(right.artApproved, false);
@@ -43,7 +43,7 @@ test('four tailored field versions for each of the 72 core subjects, independent
     assert.equal(ownedFieldVariant(hero, right.id, right.id), null);
     assert.doesNotThrow(() => drawFieldTailoring(null, dressed, { ...variant.base, heroId: 'foreign' }, 0, 0, 200, 200));
   }
-  assert.equal(keys.size, 72);
+  assert.equal(keys.size, 81);
   for (const collections of keys.values()) assert.equal(collections.size, 4);
 });
 

@@ -1,3 +1,5 @@
+import PostOffice from './PostOffice.jsx';
+import { circleHint,glassAward } from '../game/glassChallenges.js';
 import MosaicGlass from './MosaicGlass.jsx';
 import GlassBrief from './GlassBrief.jsx';
 import { finishGlass,glassIndex,glassFps,visitGlassCircle,restorePane } from '../game/stainedGlass.js';
@@ -4245,6 +4247,7 @@ function ExtinctionRoyale({
       primaryAim: getExtinctionAimReadout(state, lang, canvasRef.current),
       canRestoreFieldWeapon: Boolean(fieldWeapon?.canRestore),
       directive: getExtinctionFieldDirectiveStatus(state, lang),
+      glassHint:circleHint(state,lang),
       glassReceipt:state.glassReceipt,
       directiveSummary: state.directiveSummary || null,
       relay: getExtinctionRelayStatus(state.relayOperation, `beacon-${Math.min(state.wave || 1, EXTINCTION_BEACON_TARGET)}`, lang),
@@ -5480,6 +5483,7 @@ function ExtinctionRoyale({
           <div className="extinction-objective-strip" data-fps-objective={runMode}>
             <button type="button" className="extinction-intel-button" onClick={() => setIntelOpen(true)} aria-haspopup="dialog" disabled={sessionPaused || runEnded}>{lang === 'fr' ? 'DIRECTIVE · COMMANDES' : 'DIRECTIVE · CONTROLS'}</button>
             <span>{runSnapshot.objectiveText}
+              {runActive && runSnapshot.glassHint && <b className="gl-hint" data-glass-circles> · {runSnapshot.glassHint}</b>}
               {runActive && arena.link && <b data-fps-link style={{ color: arena.accent }}>
                 {' · '}{getExtinctionLinkHint(stateRef.current, lang)}
               </b>}
@@ -5513,7 +5517,7 @@ function ExtinctionRoyale({
             {runSnapshot.crossings > 0 && <small>{arena.name[lang]} · {runSnapshot.crossings} {lang === 'fr' ? 'traversée' : 'crossing'}{runSnapshot.crossings > 1 ? 's' : ''}</small>}
             <small>{lang === 'fr' ? 'Récompenses transférées. Ce bilan reste ouvert jusqu’à ta validation.' : 'Rewards transferred. Results stay open until you continue.'}</small>
             {runSnapshot.relaySummary && <small>{lang === 'fr' ? 'Relais sous pression' : 'Relays under pressure'} · {runSnapshot.relaySummary.secured}/{EXTINCTION_BEACON_TARGET} {lang === 'fr' ? 'balises synchronisées' : 'beacons synchronized'}</small>}
-            {runSnapshot.glassReceipt && <small>{lang==='fr'?'◆ Vitrail · Volet FPS restauré':'◆ Stained glass · FPS pane restored'}</small>}
+            {runSnapshot.glassReceipt && <small>◆ FPS · {glassAward(runSnapshot.glassReceipt,lang)}</small>}
             {runSnapshot.directiveSummary && <small data-directive-result={runSnapshot.directiveSummary.id}>{runSnapshot.directiveSummary.title} · {runSnapshot.directiveSummary.completed}/{runSnapshot.directiveSummary.required}</small>}
             {runSnapshot.fieldSummary && <small data-field-result={runSnapshot.fieldSummary.returned ? 'returned' : 'not-returned'}>{runSnapshot.fieldSummary.returned
               ? (lang === 'fr' ? 'Retour des témoins : relevé transmis au sas.' : 'Witness return: record transmitted at the airlock.')
@@ -11263,6 +11267,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {/* Tab 1: Missions */}
         {activeTab === 'missions' && (
           <div className={browsingMode ? 'glass-panel mode-missions' : 'glass-panel'} style={{ padding: '20px', borderRadius: '8px' }}>
+            {missionScreen === 'index' && <PostOffice lang={lang} hidden={runtimeHiddenUniverses}
+              progress={activityProgress} update={setActivityProgress}/>}
             {missionScreen === 'index' && <HuntBoard lang={lang} worlds={watchWorlds} progress={activityProgress}
               update={setActivityProgress} launch={launchStage} deployment={getMissionDeployment}/>}
             {missionScreen === 'index' && <MosaicGlass lang={lang} worlds={watchWorlds} book={glassBook}

@@ -1,3 +1,4 @@
+import { NEXUS_TIDES } from '../../src/game/nexusTides.js';
 // Actual production Hub and production catalogues. Only initial ownership and
 // parent save state are prepared; actions use the ordinary Hub callbacks.
 import React, { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +19,7 @@ const initialTab = allowedTabs.includes(params.get('tab')) ? params.get('tab') :
 const owned = params.get('owned') === 'none' ? [] : ['player_anchor', 'arca_mirelle', 'arca_bastion', 'arca_nova', 'cloud_ff7'];
 const sample = params.get('palette');
 if (['masterchief', 'arca_nova', 'nyra_vale', 'dallas', 'cortana_fragment'].includes(sample)
+    || NEXUS_TIDES.some(outfit=>outfit.heroId===sample)
     || (sample && nexusStandIn(getQuarantinedCanonSprite(getHeroById(sample))))) {
   const pos = owned.indexOf(sample);
   if (pos >= 0) owned.splice(pos, 1);

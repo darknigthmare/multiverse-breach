@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { wardrobeInsignia, wardrobeInlays } from '../../src/game/wardrobe.js';
 import { inlaySample } from '../../src/game/wardrobeInlays.js';
 import { expeditionMantles } from '../../src/game/expeditionMantles.js';
+import { NEXUS_TIDES } from '../../src/game/nexusTides.js';
+import { fieldTailoring } from '../../src/game/fieldTailoring.js';
 import { dossiers } from './dossiers.mjs';
 
 export const output = new URL('../../docs/bible/costumes.html', import.meta.url);
@@ -24,7 +26,17 @@ function samplesFor(records){
       return key;
     });
   }
-  return JSON.stringify({fabric,maps,mantles}).replaceAll('<','\\u003c');
+  const tides={};
+  for(const outfit of NEXUS_TIDES){
+    const svg=readFileSync(new URL('../../public'+outfit.src,import.meta.url),'utf8');
+    if(/<(?!svg\b|g\b|path\b|circle\b|\/(svg|g|circle|path)>)|\bon\w+\s*=|href=|url\(/i.test(svg))throw Error(outfit.src);
+    const variants=['convergence','expedition','nocturne','commando'].map(key=>{
+      const {matrix,layers}=fieldTailoring(outfit,key);
+      return {matrix,layers};
+    });
+    tides[outfit.heroId]={name:outfit.name.fr,story:outfit.story.fr,svg,variants};
+  }
+  return JSON.stringify({fabric,maps,mantles,tides}).replaceAll('<','\\u003c');
 }
 
 export function render(records) {

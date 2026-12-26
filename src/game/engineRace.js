@@ -1,3 +1,4 @@
+import { crossGlassLane,drawGlassLane,glassPaths } from './glassChallenges.js';
 import { raceKartFrame } from './kart/kartProjection.js';
 import { paletteSpriteImage } from './spritePalette.js';
 import { formatRaceObjective, raceObjectiveLabel } from './scenePresentation.js';
@@ -527,7 +528,7 @@ export class EngineRace {
     garageUpgrades = {},
     kartLoadout = null,
     pilotSpec = null,
-    { timeTrial = false, rally = false, glassSupport = 0, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
+    { timeTrial = false, rally = false, glassSupport = 0, glass = null, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
   ) {
     this.lang = 'fr';
     this.width = width;
@@ -536,6 +537,7 @@ export class EngineRace {
     this.trackId = trackId;
     this.timeTrialEnabled = timeTrial;
     this.rallyEnabled = !timeTrial && rally;
+    this.glassRun = !timeTrial && !rally && glass?.mode==='race' && glassPaths.includes(glass.path) ? glass : null;
     this.glassTrack = !timeTrial && !rally && [4,7].includes(glassSupport) ? {trackId,seconds:glassSupport}:null;
     this.linePlan = timeTrial || rally ? null : linePlan;
     this.scouting = scouting;
@@ -658,6 +660,9 @@ export class EngineRace {
 
   reset() {
     this.track = this.createTrackState();
+    const run=this.glassRun;
+    this.glassLanes = run && run.venue===this.track.id && run.world===this.track.universe
+      ? {path:run.path,count:0,first:null,missed:null} : null;
     this.gamepad = createRaceGamepadState();
     const start = this.track.start || { x: 480, y: 474, angle: -Math.PI / 2 };
     const startRoad = closestPointOnPath(this.track.waypoints, start.x, start.y, this.track.roadWidth);
@@ -1455,6 +1460,7 @@ export class EngineRace {
       if (linked) kart.routeLinks[pad.kind]++;
       kart.routeChoiceLaps[pad.pair] = kart.lap;
       kart.routeTotals[pad.kind]++;
+      if(this.glassLanes && kart===this.player && this.countdown===0)crossGlassLane(this.glassLanes,pad,kart.lap);
       const boost = pad.kind === 'boost';
       if (boost) {
         kart.boost = Math.max(kart.boost, 1.05 + (linked ? 0.6 : 0) + (kart.ai ? 0 : this.garageStats.boostBonus));
@@ -1892,6 +1898,7 @@ export class EngineRace {
     const garageParts = Math.max(4, Math.round(8 * gradeMultiplier * objectiveMultiplier + (rank === 1 ? 5 : 0) + trackFragments * 0.6));
     return {
       mode: 'Race',
+      ...(this.glassLanes?.count===2?{glassSeal:this.glassLanes.path}:{}),
       trackId: this.track.id,
       trackName: this.track.name.fr,
       pilot: this.player.name,
@@ -2018,6 +2025,7 @@ export class EngineRace {
     this.drawDriftGauge(ctx, boost.x + 10, boost.y + 7, boost.width - 20);
     const signal = this.getRouteGuidance();
     drawRouteSign(ctx, signal, this.lang, 12, top, Math.min(270, minimap.x - 22));
+    if(this.glassLanes)drawGlassLane(this,ctx,signal,12,top,Math.min(270,minimap.x-22));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     if (this.countdown > 0) {
@@ -3726,6 +3734,7 @@ export class EngineRace {
 
     this.drawTopDownMinimap(ctx, undefined, guide);
     drawRouteSign(ctx, guidance, this.lang, 336, 85, 288);
+    if(this.glassLanes)drawGlassLane(this,ctx,guidance,336,85,288);
 
     if (this.countdown > 0) {
       this.drawCountdown(ctx, this.width, this.height, this.height / 2);

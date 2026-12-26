@@ -1,4 +1,4 @@
-import { arcadeOpen, arcadeGoal, arcX, arcY, tileAt, arcWidth, arcHeight } from './mosaicArcades.js';
+import { arcadeRoofs, roofOpen, roofCalmIn, residentAt, arcadeOpen, arcadeGoal, arcX, arcY, tileAt, arcWidth, arcHeight } from './mosaicArcades.js';
 import { districtSiteFor } from './districtRpgSites.js';
 import { paintDistrictSky } from './districtSkyline.js';
 import { paintScout } from './mosaicInteriorPieces.js';
@@ -189,8 +189,185 @@ export function paintArcadeBase(canvas,plan){
   return sky;
 }
 
-export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix){
-  const width=c.canvas.width/2,h=11*24,strip=44;
+function stair(c,p,above){
+  const x=px(p),y=py(p),color='#99daff';
+  panel(c,x-10,y-10,21,22,'#1d3962',color);
+  for(let j=0;j<4;j++)box(c,x-7+j*3,y+5-j*3,4,2,color);
+  c.save();
+  c.translate(x+(above?4:-4),y+(above?4:-4));
+  if(above)c.scale(-1,-1);
+  box(c,-1,-1,2,6,paper);
+  for(let j=0;j<4;j++)box(c,-j,-4+j,j*2+1,1,paper);
+  c.restore();
+}
+
+// The walls under the southern eaves, brass deck tiles and shaded street
+// share the camera projection. Only the upper collision grid is highlighted.
+export function paintArcadeDeck(canvas,plan){
+  canvas.width=arcWidth*24;canvas.height=arcHeight*24;
+  const c=canvas.getContext('2d'),roof=arcadeRoofs(plan);
+  const [stone,base,edge,trim,kind]=plan.palette;
+  const planks=kind==='leaf'||kind==='swell';
+  const slate=kind==='lattice'||kind==='ridge'||kind==='masonry';
+  const plant=['garden','forest','village','shrine','meadow','dream'].includes(plan.biome);
+  for(const [p,tile] of roof.tiles.entries()){
+    if(!tile || roof.tiles[p+arcWidth])continue;
+    const x=px(p)-12,y=py(p)+12;
+    if(tile==='+'||tile==='='){
+      box(c,x,y,24,7,stone);
+      box(c,x+2,y,2,14,ink);box(c,x+20,y,2,14,ink);
+      box(c,x,y+6,24,2,edge);
+    }else{
+      box(c,x,y,24,30,stone);
+      panel(c,x,y+3,24,23,edge,trim);
+      for(let j=0;j<3;j++){
+        box(c,x+3+j*6,y+7,5,12,ink);
+        for(let z=0;z<2;z++)box(c,x+4+j*6,y+8+z*5,3,4,(p+z+j)%4?sun:base);
+      }
+      box(c,x,y+23,24,5,ink);box(c,x,y+23,24,2,trim);
+      box(c,x,y+28,24,6,'#01072399');
+      if(plant){
+        for(let j=0;j<4;j++){
+          const h=7+(p*13+j*7)%23;
+          box(c,x+j*6,y,3,h,'#16514d');
+          for(let k=0;k<h;k+=5)box(c,x+j*6+2,y+k,3,3,k===5?trim:'#62c786');
+        }
+      }
+    }
+  }
+  for(const [p,tile] of roof.tiles.entries()){
+    if(!tile)continue;
+    const x=px(p)-12,y=py(p)-12;
+    if(tile==='+'||tile==='='){
+      box(c,x,y,24,24,ink);
+      const vertical=roof.tiles[p+arcWidth]==='+'||roof.tiles[p-arcWidth]==='+';
+      for(let j=0;j<4;j++){
+        const wood=j%2?'#96533c':'#b97648';
+        if(vertical){
+          box(c,x,y+j*6,24,5,wood);box(c,x,y+j*6,24,1,sun);
+        }else{
+          box(c,x+j*6,y,5,24,wood);box(c,x+j*6,y,1,24,sun);
+        }
+      }
+      for(const d of [1,20]){
+        if(vertical)box(c,x+d,y,3,24,stone);
+        else box(c,x,y+d,24,3,stone);
+      }
+    }else{
+      box(c,x,y,24,24,edge);
+      if(planks){
+        for(let j=0;j<4;j++){
+          box(c,x,y+j*6,24,5,base);box(c,x,y+j*6,24,1,'#fffada55');
+          box(c,x+((p+j)*7%22),y+j*6,1,5,stone);
+        }
+      }else if(slate){
+        for(let j=0;j<3;j++){
+          box(c,x,y+j*8,24,7,base);box(c,x,y+j*8,24,1,trim+'99');
+          for(let k=0;k<2;k++)box(c,x+k*12+j%2*6,y+j*8,2,8,stone);
+        }
+      }else{
+        panel(c,x,y,25,26,base,edge);
+        panel(c,x+3,y+3,18,19,edge,trim);
+        box(c,x+6,y+6,12,11,base);
+        box(c,x+10,y+6,4,11,'#ffffff11');
+      }
+      box(c,x,y,24,24,(p+plan.stamp)%3?'#ffc48716':'#ffe6b02f');
+    }
+    for(const d of [-arcWidth,arcWidth,-1,1]){
+      if(roof.tiles[p+d])continue;
+      const X=x+(d===1?22:0),Y=y+(d===arcWidth?22:0);
+      box(c,X,Y,Math.abs(d)===1?2:24,Math.abs(d)===1?24:2,tile==='+'?paper:trim);
+    }
+    if(!roof.tiles[p-arcWidth] && tile==='.' && p%2===0){
+      const lantern=plan.biome==='frost'?'#d8fbff':trim;
+      box(c,x+12,y-8,2,12,ink);
+      panel(c,x+9,y-12,9,10,lantern,paper);
+      box(c,x+8,y-13,11,2,stone);
+      box(c,x+10,y-15,7,2,trim);
+      glow(c,x+13,y-8,12,lantern);
+    }
+  }
+  for(const p of roof.stairs)stair(c,p,true);
+}
+
+function resident(c,x,y,style,color,lit,bob){
+  const coat=['#a94359','#2a8e8f','#5b59ac','#b95736','#357190','#876044'][style];
+  const face=['#fcc892','#c68459','#83533d'][style%3];
+  box(c,x-8,y+5,16,5,'#020a1c99');
+  box(c,x-5,y+2,4,6,ink);box(c,x+1,y+2,4,6,ink);
+  panel(c,x-7,y-6,14,11,coat,color);
+  box(c,x-2,y-5,3,8,paper);box(c,x-6,y+1,12,2,sun);
+  box(c,x-6,y-15,12,11,ink);box(c,x-5,y-13,10,7,face);
+  box(c,x-3,y-11,2,3,ink);box(c,x+2,y-11,2,3,ink);
+  switch(style){
+    case 0:
+      box(c,x-9,y-15,18,3,ink);box(c,x-5,y-19,10,5,coat);box(c,x-5,y-16,10,1,sun);break;
+    case 1:
+      box(c,x-6,y-16,12,4,color);box(c,x+3,y-19,2,4,sun);box(c,x-4,y-15,3,2,paper);break;
+    case 2:
+      for(let k=0;k<5;k++)box(c,x-2-k*2,y-18+k,4+k*4,2,k===4?ink:sun);break;
+    case 3:
+      box(c,x-7,y-17,14,5,coat);box(c,x-5,y-19,10,2,sun);box(c,x-8,y-12,3,7,coat);break;
+    case 4:
+      box(c,x-6,y-16,12,3,color);box(c,x-7,y-13,14,4,ink);box(c,x-5,y-12,10,2,mint);break;
+    default:
+      box(c,x-6,y-18,12,5,ink);box(c,x-7,y-15,14,2,sun);box(c,x+4,y-20,2,5,mint);
+  }
+  box(c,x+7,y-7,1,10,ink);
+  panel(c,x+6,y-4,6,8,lit?ink:sun,lit?mint:paper);
+  if(!lit)glow(c,x+9,y,12,sun);
+  if(lit){
+    box(c,x-4,y-23,2,2,mint);box(c,x-2,y-21,2,2,mint);
+    for(let i=0;i<5;i++)box(c,x+i,y-22-i,2,2,mint);
+  }else gem(c,x,y-25+bob,4,sun);
+}
+
+function rooftop(c,plan,s,deck,frame,bob,mix){
+  const roof=arcadeRoofs(plan);
+  const [stone,,,trim]=plan.palette;
+  const mist=plan.biome==='volcanic'?'#6721288f':plan.biome==='frost'?'#225578b8':'#0a142bb8';
+  box(c,0,0,deck.width,deck.height,mist);
+  for(let j=0;j<32;j++){
+    const x=(plan.stamp+j*373+Math.round(frame*(.1+j%4*.12)))%deck.width;
+    const y=(plan.stamp*5+j*77)%deck.height;
+    box(c,x,y,10+j%16,1,'#c8dff344');
+    box(c,x+8,y+4,18,1,'#e6f4ff33');
+  }
+  c.drawImage(deck,0,0);
+  for(const p of roof.gusts.keys()){
+    const x=px(p),y=py(p),open=roofOpen(plan,p,s);
+    if(!open){
+      box(c,x-12,y-12,24,24,ink);
+      for(let j=0;j<4;j++)box(c,x-12,y-10+j*6,24,1,trim);
+      badge(c,x,y,'×',red);
+    }
+    for(const side of [-1,1]){
+      box(c,x+side*12-1,y-12,3,24,open?mint:red);
+      glow(c,x+side*12,y,10,open?mint:red);
+    }
+  }
+  const x=px(roof.beacon),y=py(roof.beacon);
+  const calm=roofCalmIn(plan,s)===0,light=s.beam?mint:calm?sun:trim;
+  panel(c,x-11,y-11,22,23,stone,light);
+  for(let i=0;i<3;i++)box(c,x-8+6*i,y+6,4,2,s.lights&(1<<i)?sun:ink);
+  glow(c,x,y-3,20,light);gem(c,x,y-2,8,ink);gem(c,x,y-2,6,light);gem(c,x,y-3,3,paper);
+  if(s.beam){
+    for(let j=-2;j<=2;j++)box(c,x+j*3,y-210,3,204,j?mint+'58':paper);
+    for(let k=0;k<8;k++){
+      const n=(frame/20+k)*Math.PI/4;
+      gem(c,x+Math.round(Math.cos(n)*19),y+Math.round(Math.sin(n)*19),2,paper);
+    }
+  }
+  for(const walker of roof.walkers){
+    const p=residentAt(walker,s.turn),old=residentAt(walker,Math.max(0,s.turn-1));
+    const a=Math.round(px(p)*mix+px(old)*(1-mix)),b=Math.round(py(p)*mix+py(old)*(1-mix));
+    const shift=p===s.at?10:0;
+    resident(c,a+shift,b-shift,(walker.k+(plan.stamp%6))%6,trim,s.lights&(1<<walker.k),bob);
+  }
+}
+
+export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck){
+  const width=c.canvas.width/2,strip=44,h=c.canvas.height/2-strip;
   const u=Math.round(px(s.at)*mix+px(previous)*(1-mix));
   const v=Math.round(py(s.at)*mix+py(previous)*(1-mix));
   const x=Math.min(base.width-width,Math.max(0,u-width/2));
@@ -218,12 +395,12 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix){
       if(col===red)badge(c,t,py(p),'×',red);
     }
   }
-  for(const [k,p] of plan.end.entries())badge(c,px(p),py(p),k+1,p===goal?sun:paper);
+  if(!s.high)for(const [k,p] of plan.end.entries())badge(c,px(p),py(p),k+1,p===goal?sun:paper);
   for(const shop of plan.shops){
     const cx=shop.x*24+12,cy=shop.y*24+12;
     const number=s.wing?3-shop.k:shop.k+1;
     const col=number<=s.sold?mint:shop.till===goal?sun:paper;
-    const near=Math.abs(cx-u)<=126 && Math.abs(cy-v)<=96;
+    const near=!s.high && Math.abs(cx-u)<=126 && Math.abs(cy-v)<=96;
     if(!near){
       c.save();c.translate(cx,cy);building(c,plan,shop);c.restore();
       badge(c,cx,cy,number,col);
@@ -235,11 +412,13 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix){
       badge(c,gx,gy,number,col);
       glow(c,gx,gy,19,col);
     }
+    if(near)for(const d of [-3,3])stair(c,tileAt(shop.x+d,shop.y),false);
     for(const door of shop.door){
       for(const dy of [-1,1])box(c,px(door)-12,py(door)+dy*10,24,2,col);
     }
   }
-  for(const [k,p] of plan.tokens.entries())if(!(s.glass&(1<<k))){
+  if(s.high)rooftop(c,plan,s,deck,frame,bob,mix);
+  else for(const [k,p] of plan.tokens.entries())if(!(s.glass&(1<<k))){
     const gy=py(p)+bob;glow(c,px(p),gy,18,mint);gem(c,px(p),gy,10,ink);gem(c,px(p),gy,8,mint);
     gem(c,px(p),gy,5,'#296497');gem(c,px(p)-1,gy-1,3,paper);
   }
@@ -248,18 +427,37 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix){
   c.save();c.translate(u,v);
   box(c,-10,5,20,7,'#010412a6');
   c.translate(0,-3+(previous!==s.at&&mix<1?-2:0));c.scale(.37,.37);paintScout(c,outfit);c.restore();
+  if(s.beam){
+    glow(c,u-10,v-12,9,mint);
+    gem(c,u-10,v-12+bob,3,mint);
+    box(c,u-11,v-13+bob,2,2,paper);
+  }
   if(s.sold>0 && s.sold<3)panel(c,u+5,v-1,9,10,s.sold===1?'#e98c46':'#d75969',paper);
   c.restore();
   return {x,y:y-strip,strip};
 }
 
 export function paintArcadeMap(c,plan,s){
+  const roof=arcadeRoofs(plan);
+  if(s.high){
+    for(const [p,kind] of roof.tiles.entries()){
+      const color=kind==='.'?'#5c687b':kind==='+'?'#bd7f4b':kind==='H'?'#9bd4ff':kind==='='?
+        (roofOpen(plan,p,s)?mint:red):ink;
+      box(c,arcX(p)*6,arcY(p)*6,6,6,color);
+    }
+    const marker=(p,col)=>gem(c,arcX(p)*6+3,arcY(p)*6+3,5,col);
+    for(const w of roof.walkers)marker(residentAt(w,s.turn),s.lights&(1<<w.k)?mint:paper);
+    marker(roof.beacon,s.beam?mint:'#e2a1ff');
+    marker(arcadeGoal(plan,s),sun);marker(s.at,'#ff94c0');
+    return;
+  }
   for(const [p,kind] of plan.tiles.entries()){
     const color=kind==='.'?'#486375':kind==='+'?sun:kind==='i'?'#99604b':kind==='='?
       (arcadeOpen(plan,p,s.turn)?mint:red):ink;
     box(c,arcX(p)*6,arcY(p)*6,6,6,color);
   }
   const mark=(p,r,col)=>gem(c,arcX(p)*6+3,arcY(p)*6+3,r,col);
+  for(const p of roof.stairs)mark(p,3,'#9bd4ff');
   for(const p of plan.end)mark(p,4,paper);
   for(const shop of plan.shops)mark(shop.till,4,paper);
   for(const [k,p] of plan.tokens.entries())if(!(s.glass&(1<<k)))mark(p,4,mint);

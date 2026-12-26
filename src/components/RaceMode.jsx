@@ -1,3 +1,4 @@
+import { laneHint, glassAward } from '../game/glassChallenges.js';
 import GlassBrief from './GlassBrief.jsx';
 import { finishGlass,glassRace } from '../game/stainedGlass.js';
 import KartInspector from './KartInspector.jsx';
@@ -516,7 +517,7 @@ export default function RaceMode({
       });
       onSessionEndRef.current?.({ reason: 'completed', report: raceSummary });
     }, trackId, garageUpgradesRef.current, selectedKart, pilotSpec, {
-      glassSupport:glass?.support, timeTrial, rally, linePlan, referenceLap,
+      glass, glassSupport:glass?.support, timeTrial, rally, linePlan, referenceLap,
       onTrialRecord: record => { if (runGuard.isActive()) saveTrial(record); }
     });
     engine.lang = raceSetupRef.current.lang;
@@ -604,6 +605,7 @@ export default function RaceMode({
             });
           }
           setSnapshot({
+            glassHint: laneHint(engine,engine.lang),
             rank: engine.player.rank,
             lap: displayedLap,
             speed: Math.round(Math.abs(engine.player.speed)),
@@ -1195,7 +1197,7 @@ export default function RaceMode({
       <GameHudThemeLayer theme={activeHudTheme} mode="kart" />
       {raceSystemPanel}
       <div ref={worldHudRef} className="race-world-hud" inert={Boolean(summary || runtimeError)}>
-        <div><strong>{track.name[lang] || track.name.fr}</strong><small>{pilotSpec?.name} · {selectedKartName} · {pilotName}</small></div>
+        <div><strong>{track.name[lang] || track.name.fr}</strong>{snapshot.glassHint?<b className="gl-hint" data-glass-lanes>{snapshot.glassHint}</b>:<small>{pilotSpec?.name} · {selectedKartName} · {pilotName}</small>}</div>
         <button type="button" className="btn-retro" onClick={() => setRaceMenuOpen(true)} aria-haspopup="dialog">{lang === 'fr' ? 'GARAGE / COMMANDES' : 'GARAGE / CONTROLS'}</button>
         {!dedicatedSession && onPauseRequest && <button type="button" className="btn-retro" onClick={onPauseRequest}>PAUSE</button>}
         <div className="race-telemetry" role="region" aria-label={lang === 'fr' ? 'Telemetrie de course' : 'Race telemetry'}>
@@ -1273,7 +1275,7 @@ export default function RaceMode({
           </div>}
           {summary && (
             <div className="race-result-banner" role="region" aria-label={lang === 'fr' ? 'Bilan de course' : 'Race results'}>
-              {summary.glassReceipt && <span>{lang==='fr'?'◆ Vitrail · Volet Kart restauré':'◆ Stained glass · Kart pane restored'}</span>}
+              {summary.glassReceipt && <span>◆ Kart · {glassAward(summary.glassReceipt,lang)}</span>}
               {summary.rally ? <>
                 <strong>{summary.rally.count === 4
                   ? (lang === 'fr' ? 'FAILLE STABILISÉE' : 'RIFT STABILISED')

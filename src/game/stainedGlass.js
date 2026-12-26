@@ -1,3 +1,4 @@
+import { glassPaths,anchorCircle } from './glassChallenges.js';
 import { huntRecord,huntTier } from './districtHunts.js';
 
 // Each local victory restores one pane and provides a support in the next
@@ -21,7 +22,9 @@ export function glassState(progress,world){
   if(!hunt)return null;
   const rec=progress?.districtGlass?.[world];
   const mask=rec?.id===hunt.id && Number.isInteger(rec.mask) && rec.mask>0 && rec.mask<=7?rec.mask:0;
-  return {world,id:hunt.id,mask,tier:huntTier(progress,world),supports:progress?.glassSupports===true};
+  const seals=key=>mask===7 && Number.isInteger(rec[key]) && rec[key]>0 && rec[key]<=7 ? rec[key] : 0;
+  return {world,id:hunt.id,mask,dawn:seals('dawn'),dusk:seals('dusk'),
+    path:glassPaths.includes(progress.glassPath)?progress.glassPath:null,tier:huntTier(progress,world),supports:progress?.glassSupports===true};
 }
 export function glassIndex(progress,worlds){
   const states=new Map();
@@ -42,7 +45,10 @@ export function glassRun(state,mode,venue){
   if(!state || !glassModes.includes(mode) || !venue)return null;
   const prev=glassModes[(glassModes.indexOf(mode)+2)%3];
   const supported=state.supports && paneOwned(state,prev);
+  const path=state.mask===7 && glassPaths.includes(state.path)?state.path:null;
+  const earned=path && Boolean(state[path] & (1<<glassModes.indexOf(mode)));
   return {world:state.world,id:state.id,mode,venue,owned:paneOwned(state,mode),
+    path:earned?null:path,earned:earned?path:null,count:0,
     upgraded:state.tier>0,support:supported?assists[mode][Number(state.tier>0)]:0};
 }
 export function glassRace(state,track,timeTrial,rally){
@@ -60,8 +66,9 @@ export function glassTactics(state,stage,field){
 }
 export function visitGlassCircle(state,circle){
   const run=state.glass;
-  if(!run || !circle || state.phase!=='running'||state.paused||state.hp<=0||state.jumpHeight||state.jumpVelocity)return;
-  const i=state.arena.circles.indexOf(circle);
+  if(!run || state.phase!=='running'||state.paused||state.hp<=0)return;
+  const i=(!circle || state.jumpHeight || state.jumpVelocity)?-1:state.arena.circles.indexOf(circle);
+  if(run.path)anchorCircle(state,i);
   if(i<0 || i>1 || (run.visited&(1<<i)))return;
   if(!run.visited)state.armor+=run.support;
   run.visited=(run.visited||0)|(1<<i);
@@ -72,7 +79,13 @@ export function visitGlassCircle(state,circle){
 // The engine owns the venue and local run. A selector change, a DNF, a
 // spectator report, or the same result twice cannot complete another pane.
 export function finishGlass(run,result,summary){
-  if(!run || run.owned)return null;
+  if(!run || (run.owned && !run.path))return null;
+  if(run.path){
+    if(!run.owned || !glassPaths.includes(run.path))return null;
+    if(run.mode==='fps'){
+      if(run.count!==3 || summary?.glass!==run)return null;
+    }else if(summary?.glassSeal!==run.path)return null;
+  }
   if(run.mode==='race'){
     if(result!=='completed'||summary?.mode!=='Race'||summary.trackId!==run.venue||!Number.isInteger(summary.rank)||
       summary.rank<1||summary.rank>3||!Number.isSafeInteger(summary.trackFragments)||summary.trackFragments<1)return null;
@@ -82,12 +95,21 @@ export function finishGlass(run,result,summary){
     if(result!=='victory'||summary?.mode!=='Tactics'||summary.battlefieldId!==run.venue||
       !run.party||run.party!==summary.survivingHeroes)return null;
   }else return null;
-  return {id:run.id,world:run.world,mode:run.mode};
+  return {id:run.id,world:run.world,mode:run.mode,...(run.path?{path:run.path}:{})};
 }
 export function restorePane(progress,receipt,mode=receipt?.mode){
   if(!receipt || receipt.mode!==mode || !glassModes.includes(receipt.mode))return progress;
   const state=glassState(progress,receipt.world);
-  if(!state || receipt.id!==state.id || paneOwned(state,receipt.mode))return progress;
-  const next={id:state.id,mask:state.mask|(1<<glassModes.indexOf(receipt.mode))};
+  if(!state || receipt.id!==state.id)return progress;
+  const bit=1<<glassModes.indexOf(receipt.mode);
+  let next;
+  if(receipt.path!==undefined){
+    const path=receipt.path;
+    if(state.mask!==7||!glassPaths.includes(path)||state.path!==path||(state[path]&bit))return progress;
+    next={id:state.id,mask:7,dawn:state.dawn,dusk:state.dusk,[path]:state[path]|bit};
+  }else{
+    if(paneOwned(state,receipt.mode))return progress;
+    next={id:state.id,mask:state.mask|bit};
+  }
   return {...progress,districtGlass:{...progress.districtGlass,[state.world]:next}};
 }

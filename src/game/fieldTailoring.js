@@ -3,6 +3,15 @@
 // Coordinates follow the SVG viewBox (80×100), illustrated edition (480×720)
 // or first pose of the campaign outfit (200×200).
 const fit = {
+  neris_vale: [38, 29, 26, 19, -1],
+  oryn_pell: [37, 37, 23, 16, 0],
+  sio_lume: [37, 38, 20, 17, -1],
+  kael_venn: [37, 30, 21, 21, -3],
+  ysolde_quarz: [40, 28, 21, 21, -2],
+  bramm_treize: [36, 30, 20, 19, -1],
+  eira_solenne: [36, 28, 19, 17, 1],
+  cael_rhizome: [37, 30, 21, 18, -2],
+  mousse_noeud: [40, 45, 28, 15, 0],
   player_anchor: [39, 25, 30, 25, -2],
   arca_nova: [38, 25, 27, 24, 0],
   arca_marrow: [40, 26, 29, 24, -2],

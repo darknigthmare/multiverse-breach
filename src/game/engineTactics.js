@@ -1,3 +1,4 @@
+import { drawGlassMove,glassPaths,markGlassMove,moveHint,takeGlassMove } from './glassChallenges.js';
 import { clearSourceMechanicsWave17,stopMediGunBeamWave17 } from './combat/sourceMechanicsWave17.js';
 import { isJadeGyrodiskProfileWave17, projectJadeGyrodiskOriginWave17 } from './combat/jadeGyrodiskActionWave17.js';
 import { isSourceKittenWave17 } from './combat/sourceMechanicsWave17.js';
@@ -321,9 +322,18 @@ export class EngineTactics {
     this.finalBossRoundCount = 0;
 
     if(stage.glass?.mode==='tactics' && stage.isCustomBattle && stage.customBattle?.opponentControl==='cpu' &&
-        stage.glass.venue===this.battlefield.id && stage.glass.world===this.battlefield.source?.universe &&
-        [12,20].includes(stage.glass.support)){
-      for(const hero of this.heroes)grantBattleItemShield(hero,stage.glass.support);
+        stage.glass.venue===this.battlefield.id && stage.glass.world===this.battlefield.source?.universe){
+      if([12,20].includes(stage.glass.support)){
+        for(const hero of this.heroes)grantBattleItemShield(hero,stage.glass.support);
+      }
+      if(glassPaths.includes(stage.glass.path)){
+        this.glassMoves={path:stage.glass.path,count:0};
+        // A planned route is not an arrival. Vertical moves can be interrupted.
+        if(this.verticalTerrain)this.onManualMoveArrival=cell=>{
+          takeGlassMove(this,cell);
+          onManualMoveArrival?.(cell);
+        };
+      }
     }
     this.rebuildTurnQueue();
     this.startTurn();
@@ -702,6 +712,7 @@ export class EngineTactics {
     // Returning from target selection never grants AP that were already spent.
     const range = Math.max(0, this.movementBudget - this.movementSpent);
     this.movementRange = this.getReachableCells(unit, range);
+    if(this.glassMoves)markGlassMove(this);
   }
 
   getReachableCells(unit, range) {
@@ -1588,7 +1599,20 @@ export class EngineTactics {
   }
 
   getTerrainViewState() {
-    return this.verticalTerrain?.viewState() || { vertical: false };
+    const view=this.verticalTerrain?.viewState() || {vertical:false};
+    const c=this.glassMoves;
+    if(!view.vertical||!c)return view;
+    const target=this.activeUnitType==='hero' && this.actionPhase==='move' && !this.autoBattle && c.cell;
+    return {...view,glass:{count:c.count,path:c.path,cell:target?.surfaceId || null,
+      coordinate:target?String.fromCharCode(65+target.x)+(target.y+1):null}};
+  }
+
+  inspectGlassMove(surfaceId,turn){
+    if(!this.verticalTerrain || !surfaceId || this.glassMoves?.cell?.surfaceId!==surfaceId ||
+      turn!==this.turnSerial || this.activeUnitType!=='hero' || this.actionPhase!=='move' ||
+      this.autoBattle || !this.canCommandActiveUnit())return false;
+    if(!this.verticalTerrain.isVisible(surfaceId))this.setTerrainLevel(null);
+    return this.selectTerrainSurface(surfaceId);
   }
 
   drawDedicatedEnvironment(ctx, animTime, reducedMotion = false) {
@@ -2326,6 +2350,7 @@ export class EngineTactics {
       this.activeUnit.gridY = r;
       this.movementSpent = Math.min(this.movementBudget, this.movementSpent + (selectedCell.cost || 0));
       if (!sameCell || campaignKind(this)) this.applyStartTileEffect(this.activeUnit, true, sameCell);
+      if(!sameCell && this.glassMoves)takeGlassMove(this,selectedCell);
       if (this.gameOver) return { handled: true, type: 'move', unit: this.activeUnit, x: c, y: r };
       if (!this.isActiveCombatant()) {
         this.endActiveTurn();
@@ -4348,7 +4373,7 @@ export class EngineTactics {
     drawPhotographicEvidenceWave17(ctx,[...this.heroes,...this.enemies]);
     drawBubbleCapturesWave17(ctx,[...this.heroes,...this.enemies]);
     drawMediGunBeamsWave17(ctx,[...this.heroes,...this.enemies],{height:unit=>(this.heroes.includes(unit)?72:68)*this.getUnitRenderScale(unit.terrainRenderPosition?.y??unit.gridY)});
-    this.drawTacticsObjectiveHud(ctx);
+    this.drawTacticsObjectiveHud(ctx,lang);
     this.medicSupport?.draw(ctx);
   }
 
@@ -4542,6 +4567,7 @@ export class EngineTactics {
   }
 
   drawTacticsObjectiveHud(ctx, lang = 'fr') {
+    if(this.glassMoves)drawGlassMove(this,ctx);
     const pct = this.getObjectiveFraction();
     ctx.fillStyle = 'rgba(0,0,0,0.72)';
     ctx.fillRect(18, 32, 315, this.escortIdentity ? 80 : 62);
@@ -4574,6 +4600,11 @@ export class EngineTactics {
       hint = quorum.signed.size < quorum.required
         ? (lang === 'en' ? 'Seek support at ' : 'Accords possibles en ') + open
         : lang === 'en' ? 'Quorum met · Hold a seat' : 'Quorum atteint · Tenez un siège';
+    }
+    if(this.glassMoves){
+      ctx.font='bold 13px sans-serif';
+      ctx.fillStyle=this.glassMoves.path==='dawn'?'#ffcd79':'#e2a4ff';
+      hint=moveHint(this,lang);
     }
     ctx.fillText(hint.toUpperCase().slice(0, 38), 28, 86, 295);
     if (this.escortIdentity) {
@@ -4764,6 +4795,7 @@ export class EngineTactics {
     const grade = score >= 900 ? 'S' : score >= 700 ? 'A' : score >= 500 ? 'B' : score >= 300 ? 'C' : 'D';
     return {
       mode: 'Tactics',
+      ...(this.glassMoves?.count===2?{glassSeal:this.glassMoves.path}:{}),
       battlefieldId: this.battlefield.id,
       battlefieldLabel: this.battlefield.label,
       objective: this.objective,

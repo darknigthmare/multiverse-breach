@@ -472,3 +472,43 @@ npm run test:glass
 python3 scripts/browserGlass.py --url http://127.0.0.1:5173/index.html
 python3 scripts/bibleCite/glass.py Vitraux.zip
 ```
+
+### Vitraux · Aube et Crépuscule
+
+[Essayer les quatre finitions du Nexus](terrains.html?world=Nexus%20de%20Convergence) · [Comparer les tours de Neon Requiem](terrains.html?world=Neon%20Requiem)
+
+Après avoir restauré les trois volets d’un quartier, ouvre **Modes → RPG → Toutes les opérations → Vitraux → Défis de vitrail**. Choisis Aube ou Crépuscule. La sélection est conservée au rechargement et s’applique aux seuls vitraux terminés. Le filtre **À terminer** de ce parcours recense les quartiers encore privés de cette finition. Les soutiens de base restent facultatifs. Les défis sont désactivés à la première visite.
+
+| Épreuve | Aube | Crépuscule | Condition pour garder le sceau |
+|---|---|---|---|
+| Kart · Course | Deux bornes de gauche dans le même tour, turbo puis bouclier | Deux bornes de droite dans le même tour, bouclier puis turbo | Podium avec au moins un fragment de piste |
+| FPS · Résonance | Cercle 1, puis 2, puis retour au 1 | Cercle 2, puis 1, puis retour au 2 | Gagner la partie dans l’une des quatre variantes |
+| Libre · Tactique | Un déplacement court puis un long, si disponibles | Un déplacement long puis un court, si disponibles | Choisir le terrain explicitement, vaincre l’IA sans perdre d’allié et valider le rapport |
+
+**Kart.** Le losange souligne la voie demandée sur le panneau d’approche. La première et la seconde paire sont traversées dans cet ordre. Il faut passer vers l’avant et au sol. En cas d’erreur, une nouvelle tentative est possible au tour suivant. Les deux passages d’un même tour restent acquis pour le reste de la course.
+
+**FPS.** La flèche indique la direction du cercle par rapport à ton regard. Reste au sol dans le cercle pendant 0,6 seconde de simulation, soit 36 pas consécutifs. Sortir ou sauter remet à zéro la charge en cours. Les étapes déjà validées restent acquises pour cette partie. Le trajet du sceau ne remplace ni la mission ni la livraison.
+
+**Tactique.** À chaque tour manuel, le jeu choisit un losange parmi les destinations accessibles à l’unité active. Utilise **Examiner** pour sélectionner la bonne surface, y compris sous une passerelle, puis confirme le déplacement. Le sceau avance à l’arrivée sur la case, au maximum une fois par tour. Il faut deux arrivées. L’inspection, un déplacement interrompu et les tours automatiques ne comptent pas.
+
+**Collection.** Termine les trois épreuves d’un même parcours et d’un même quartier dans l’ordre de ton choix. Aube révèle une couronne de rayons et des émaux ambrés. Crépuscule révèle trois croissants et des constellations. Chaque finition se sélectionne sous le vitrail et s’exporte en PNG de 1 440 × 864 px. Un second appui sur la même finition rétablit le cuivre. Le changement de parcours conserve les sceaux. Les récompenses sont cosmétiques et ne modifient ni les statistiques ni les monnaies ni la campagne.
+
+| Contrôles sur 525 quartiers | Résultat |
+|---|---:|
+| Épreuves avec les deux parcours et les trois modes | 3 150/3 150 · 100 % |
+| Passages de borne simulés avec les collisions du Kart | 2 100/2 100 · 100 % |
+| Boucles ordonnées des quatre variantes FPS avec maintien et saut | 4 200/4 200 · 100 % |
+| Arrivées manuelles sur les terrains tactiques à étages | 2 100/2 100 · 100 % |
+
+Les tests pilotent les mécanismes de chaque moteur, puis soumettent des rapports de fin simulés. Le décompte ne mesure ni les chances de victoire ni l’équilibrage. Les 1 050 finitions à gagner déclinent les 525 compositions. Elles restent distinctes du programme des illustrations CG.
+
+```sh
+npm run test:glass
+python3 scripts/browserGlass.py --url http://127.0.0.1:5173/index.html
+python3 scripts/bibleCite/glass.py --check-only
+python3 scripts/bibleCite/glass.py --paths Vitraux-Aube-Crepuscule.zip
+```
+
+Dans Chromium, deux sauvegardes locales de test avaient déjà restauré le vitrail du Nexus et terminé un des deux parcours. Les essais ont activé l’autre parcours, téléchargé l’illustration déjà gagnée et vérifié la sélection après rechargement. Les trois modes ont été lancés en français au toucher (390 × 844) et en anglais à la souris (1 280 × 860). Les deux essais tactiques ont sélectionné puis rejoint le premier losange avec passage effectif du compteur de zéro à un. Les rapports de victoire ont été testés séparément par simulation.
+
+Le contrôle hors ligne compare les quatre finitions des 525 compositions. Il a distingué 2 100 dessins et vérifié séparément les trois volets de chacun, soit 6 300 contrôles d’isolation. Sur les exemples de Neon Requiem et du Nexus, la Bible a également livré les 16 PNG demandés à 1 440 × 864 px, cadres et volets compris.

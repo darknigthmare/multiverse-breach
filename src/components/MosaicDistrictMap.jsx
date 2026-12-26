@@ -225,8 +225,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
     {worksites.length===2 && <div className="mosaic-wing-list">{worksites.map(({site,trial:task})=>{
       const pass=arcadeRecord(progress,district.id,task.interior,site.wing);
       return <button type="button" key={site.id} data-arcade-walk={site.wing} onClick={()=>onTrial('arcade',site.wing)}>
-        <b>Arcades · {1+site.wing} → {2-site.wing} {pass?.gold?'★★':pass?'★':''}</b>
-        <span>{fr?'Trois boutiques et une livraison':'Three shops and a delivery'}</span>
+        <b>Arcades · {1+site.wing} → {2-site.wing} {pass?.gold?'★★':pass?'★':''}{pass?.beacon?' ✦':''}</b>
+        <span>{fr?'Livraison et signal sur les toits':'Delivery and rooftop beacon'}</span>
         <span>{fr?'Entrée':'Entrance'} · {site.location[fr?0:1]}</span>
       </button>;
     })}</div>}

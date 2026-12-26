@@ -6,3 +6,13 @@
 }
 .glass-brief strong {color:#ffd896}
 .glass-brief b {color:#86e5cd}
+
+.glass-brief .gl-hint, .race-world-hud .gl-hint, .extinction-objective-strip .gl-hint {
+  color:#ffe598;font:700 13px/1.35 system-ui;overflow-wrap:anywhere;letter-spacing:normal;text-transform:none;
+}
+.glass-brief [data-glass-path=dusk] {color:#dfc4ff}
+
+.tactics-terrain-dock .gl-inspect {display:block;width:100%;margin:0;padding:5px 8px;min-height:44px;
+  font:700 14px/1.3 system-ui;color:#ffe5ac;background:#312449;border:1px solid #9479bf;cursor:pointer}
+.tactics-terrain-dock .gl-inspect:focus-visible {outline:3px solid #76e7d3;outline-offset:-3px}
+.tactics-terrain-dock .gl-inspect:disabled {background:#121c32;color:#d9c8ee;cursor:default}

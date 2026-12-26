@@ -1,3 +1,4 @@
+import { glassAward } from '../game/glassChallenges.js';
 import { finishGlass } from '../game/stainedGlass.js';
 import HuntOrders from './HuntOrders.jsx';
 import { huntPlan, huntEnemy, huntGrade, huntLevels } from '../game/districtHunts.js';
@@ -2324,7 +2325,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     : [];
   const tacticsResultLines = battleSummary?.mode === 'Tactics'
     ? [
-      ...(battleSummary.glassReceipt?[lang==='fr'?'◆ Vitrail · Volet Tactique restauré':'◆ Stained glass · Tactics pane restored']:[]),
+      ...(battleSummary.glassReceipt?[(lang==='fr'?'◆ Tactique · ':'◆ Tactics · ')+glassAward(battleSummary.glassReceipt,lang)]:[]),
       `${lang === 'fr' ? 'Terrain' : 'Battlefield'}: ${battleSummary.battlefieldLabel?.[lang] || battleSummary.battlefieldId}`,
       `${lang === 'fr' ? 'Rang' : 'Grade'} ${battleSummary.grade} | Score ${battleSummary.score} | Objectif ${battleSummary.objectivePct}%`,
       `${battleSummary.objectiveText?.[lang] || battleSummary.objective} | ${lang === 'fr' ? 'Tours' : 'Turns'}: ${battleSummary.turnsElapsed}`,
@@ -2932,6 +2933,18 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         </div>}
         {stage.mode === 'Tactics' && tacticsTerrainState?.vertical && (
           <div className="combat-terrain-overlay tactics-terrain-dock">
+            {tacticsTerrainState.glass&&<button type="button" className="gl-inspect" data-glass-cell={tacticsTerrainState.glass.count}
+              disabled={tacticsInputLocked||!tacticsTerrainState.glass.cell}
+              onClick={()=>{
+                if(sessionPausedRef.current || battleCompleted)return;
+                const engine=engineRef.current;
+                if(engine?.inspectGlassMove(tacticsTerrainState.glass.cell,tacticsTerrainState.turnSerial)){
+                  setTacticsTerrainState(engine.getTerrainViewState());
+                }
+              }}>
+              ◇ {lang==='fr'?'Sceau':'Seal'} {tacticsTerrainState.glass.count}/2
+              {tacticsTerrainState.glass.cell&&' · '+(lang==='fr'?'Examiner ':'Inspect ')+tacticsTerrainState.glass.coordinate}
+            </button>}
             <TacticsTerrainPanel
               terrain={tacticsTerrainState}
               lang={lang}

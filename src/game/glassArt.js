@@ -2,15 +2,20 @@ import {drawHuntBeast} from './huntArt.js';
 
 // Original triptych drawn directly at the requested size. All coordinates
 // refer to the 900 x 540 cartoon. Each lancet is an independent clipping path.
-export function drawGlass(canvas,site,mask=7,gilded=false,only=-1){
+export function drawGlass(canvas,site,mask=7,gilded=false,only=-1,finish=null){
   const c=canvas.getContext('2d');
   const {color,biome,material}=site;
-  const {base,shade,light}=material;
+  const dawn=finish==='dawn',dusk=finish==='dusk';
+  const base=material.base;
+  const shade=dawn?'#512738':dusk?'#171c46':material.shade;
+  const light=dawn?'#f78752':dusk?'#51459c':material.light;
   let seed=127;
   for(const a of site.universe)seed=(Math.imul(seed,97)+a.codePointAt(0))>>>0;
   let stream=seed;
   const rng=n=>Math.floor((stream=(Math.imul(stream,1664525)+1013904223)>>>0)/4294967296*n);
-  const gold=gilded?'#ffe786':'#e7bd77',hot=gilded?'#ff9b32':'#ed7274',ice=gilded?'#f6c55c':color;
+  const gold=dawn?'#ffdc88':dusk?'#beceff':gilded?'#ffe786':'#e7bd77';
+  const hot=dawn?'#ff5434':dusk?'#b384ff':gilded?'#ff9b32':'#ed7274';
+  const ice=dawn?'#fff793':dusk?'#70e1ff':gilded?'#f6c55c':color;
   const ink='#070f21',pale='#fff1ce';
   const has=(...names)=>names.includes(biome);
   const water=has('harbor','island','dream','frost');
@@ -205,6 +210,36 @@ export function drawGlass(canvas,site,mask=7,gilded=false,only=-1){
     }
     c.restore();
   }
+  function celestialSeal(x,y,r,idx){
+    // Split brass rays for the sunrise. The midnight enamel uses a clipped
+    // moon and a small constellation. No RNG calls here, so all finishes
+    // retain the same towers, mountains and silhouettes.
+    if(dawn){
+      const rays=idx===1?32:20;
+      for(let j=0;j<rays;j++){
+        c.save();c.translate(x,y);c.rotate(j*2*Math.PI/rays);
+        const h=r*(j%2?1.38:1.75);
+        poly([0,-r,-r*.09,-r*1.14,0,-h,r*.09,-r*1.14],j%2?gold:hot,gold,1);
+        poly([0,-r,-r*.09,-r*1.14,0,-h],pale,null);
+        c.restore();
+      }
+      disc(x,y,r*.79,fade('#fff9dc','#ffc657',y-r,2*r),gold,2);
+      disc(x,y,r*.62,null,pale,2);
+    }
+    if(dusk){
+      c.save();
+      const p=new Path2D();p.arc(x,y,r,0,Math.PI*2);c.clip(p);
+      disc(x,y,r,fade('#fcf3fa','#6bd6ff',y-r,2*r),null);
+      const dir=idx===2?-1:1;
+      const dx=x+dir*r*.38,dy=y-r*.21;
+      disc(dx,dy,r*.95,fade('#060d2a','#453979',y-r,2*r),gold,1.8);
+      const points=[[-.36,-.38],[-.2,0],[.15,-.29],[.43,.04],[.55,.47]];
+      const stars=points.map(([u,v])=>[dx+dir*u*r,dy+v*r]);
+      poly(stars.flat(),null,gold,1.8);
+      for(const [sx,sy] of stars)kite(sx,sy,4,8,pale,ice);
+      c.restore();
+    }
+  }
   function scene(x,r,y,idx){
     const sunY=idx===1?234:187+rng(46);
     const sunX=idx===1?x:x+(idx===0?1:-1)*rng(51);
@@ -227,6 +262,7 @@ export function drawGlass(canvas,site,mask=7,gilded=false,only=-1){
       const dy=j*sr/6,w=Math.sqrt(sr*sr-dy*dy);
       rect(sunX-w,sunY+dy,w*2,1.8,shade);
     }
+    if(dawn||dusk)celestialSeal(sunX,sunY,sr,idx);
     for(let j=0;j<2;j++){
       let prev=340;
       for(let dx=x-r-12;dx<x+r;dx+=52){
@@ -305,7 +341,13 @@ export function drawGlass(canvas,site,mask=7,gilded=false,only=-1){
       const post=x+r*dir;
       for(const h of [y+r*1.21,405,490])kite(post,h,7,15,pale,gold);
     }
-    rosette(x,y+47,28,8,0);
+    rosette(x,y+47,28,dawn?12:dusk?6:8,0);
+    if(dawn||dusk){
+      for(const side of [-1,1])for(let q=0;q<7;q++){
+        const sx=x+(r+7)*side,sy=y+1.24*r+21+q*19;
+        kite(sx,sy,4,q%2?5:10,q%2?hot:ice,gold);
+      }
+    }
     const restored=mask&(1<<idx);
     disc(x,491,24,ink,restored?gold:light,3);
     for(let k=0;k<=idx;k++)kite(x+11*(k-idx/2),491,4,9,restored?ice:shade,restored?gold:light);

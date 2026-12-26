@@ -1,3 +1,4 @@
+import { NEXUS_TIDES } from './nexusTides.js';
 import { NEXUS_EXPEDITION_OUTFITS } from './nexusExpeditionOutfits.js';
 
 // A title illustration is a public preview. Ownership of a hero, a booster
@@ -70,7 +71,7 @@ export const NEXUS_FIELD_OUTFITS = Object.freeze([
     'On Route X, Oryn clips the plates still waiting their turn to his apron. By the end of the watch, every name will be on the threshold blade.')
 ]);
 
-const outfits = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS];
+const outfits = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES];
 export function nexusOutfitFor(actor) {
   return outfits.find(item => item.heroId === actor?.id && item.universe === actor.universe);
 }

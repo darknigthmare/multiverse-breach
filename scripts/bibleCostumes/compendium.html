@@ -73,6 +73,11 @@ code{font-size:.84rem;color:var(--dim)}
 @media(max-width:69rem){.pair{grid-template-columns:1fr}}
 @media(max-width:48rem){main{grid-template-columns:100%}aside,#sheet{padding:1rem}header{padding:.75rem 1rem}#list{max-height:10rem}aside{border:0;border-bottom:1px solid var(--line)}.mobile{display:inline}#catalogTitle{margin-right:auto}.tagline{margin-top:1rem}}
 @media print{aside,header,nav,#method,.arrows{display:none}main,.pair{display:block}body,article,article+article{background:white;color:black}article{break-inside:avoid;margin:1rem 0}article p,.topic strong,article .kicker,article .material,code,.rule,small,.source{color:#333} .swatch{print-color-adjust:exact}}
+#tides{margin:1rem 0;padding:1rem;background:#112437;border:1px solid var(--line);border-radius:.7rem}
+#tides:not([hidden]){display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+#tides svg{width:100%;height:auto;max-width:176px;display:block;margin:auto}
+#tides>div{flex:1 1 11rem;min-width:0}
+#tides label{display:block;margin-top:1rem}
 </style>
 </head>
 <body>
@@ -100,6 +105,23 @@ code{font-size:.84rem;color:var(--dim)}
  <div class="arrows"><button id="prev" aria-label="Personnage précédent">←</button><small id="position"></small><button id="next" aria-label="Personnage suivant">→</button></div>
  <div id="detail" aria-live="polite"></div>
  <p class="small rule">Les deux propositions conservent l’identité, l’espèce, l’âge apparent, les proportions, les pouvoirs et leurs limites. Les matières sont décoratives. Elles ne changent ni la mission ni les capacités.</p>
+ <section id="tides" hidden>
+  <div id="field-art"></div>
+  <div>
+   <div class="kicker">Tenue de terrain · Sprite complet</div>
+   <h2></h2>
+   <p></p>
+   <label>Coupe à essayer<select id="field-fit">
+    <option value="-1">Tenue incluse</option>
+    <option value="0">Convergence</option>
+    <option value="1">Expédition</option>
+    <option value="2">Nocturne</option>
+    <option value="3">Commando</option>
+   </select></label>
+   <button id="field-download">Exporter la tenue SVG</button>
+   <p class="small">Dans le jeu, les quatre variantes demandent le droit de booster du porteur. Cet essai ne modifie pas la sauvegarde.</p>
+  </div>
+ </section>
  <section id="mantles" hidden>
   <h2>Expéditions</h2>
   <p>Deux pièces animées du vestiaire, incluses avec le personnage. Combine les dos et les calques avant. Un anneau, un fanion ou un reflet encadre les formes sans vêtement.</p>
@@ -150,7 +172,7 @@ for(const [id,key] of [['world','universe'],['to','host'],['kind','kind']]){
 function palette(colors){
  return '<div class="palette" aria-label="Nuancier">'+colors.map(c=>'<div><div class="swatch" style="background:'+c+'"></div><code>'+c+'</code></div>').join('')+'</div>';
 }
-const {fabric,maps,mantles}=JSON.parse(byId('samples').textContent);
+const {fabric,maps,mantles,tides}=JSON.parse(byId('samples').textContent);
 let loop=null;
 function fitMantles(record){
  const area=byId('mantles'),items=record&&mantles[record.id];
@@ -256,8 +278,36 @@ function fitSwatches(record){
    select.onchange();
  }
 }
+function fitTides(record){
+ const item=record&&tides[record.id],section=byId('tides'),art=byId('field-art'),select=byId('field-fit');
+ section.hidden=!item;
+ art.replaceChildren();
+ if(!item)return;
+ section.querySelector('h2').textContent=item.name;
+ section.querySelector('p').textContent=item.story;
+ select.value='-1';
+ function draw(){
+   const cut=item.variants[Number(select.value)];
+   const cloth=cut?'<g transform="matrix('+cut.matrix.join(' ')+')" stroke="#0c1020" stroke-linejoin="round" stroke-width="3">'+
+     cut.layers.map(([fill,d])=>'<path fill="'+fill+'" d="'+d+'"/>').join('')+'</g>':'';
+   const svg=item.svg.replace('</svg>',cloth+'</svg>');
+   art.innerHTML=svg;
+   art.setAttribute('aria-label',item.name);
+   art.setAttribute('role','img');
+   byId('field-download').onclick=()=>{
+     const link=document.createElement('a');
+     link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+     link.download=record.id+'-'+['terrain','convergence','expedition','nocturne','commando'][select.selectedIndex]+'.svg';
+     link.click();
+     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+   };
+ }
+ select.onchange=draw;
+ draw();
+}
 function show(){
  const r=selected, pos=matches.indexOf(r);
+ fitTides(r);
  fitMantles(r);
  fitSwatches(r);
  byId('prev').disabled=pos<=0;

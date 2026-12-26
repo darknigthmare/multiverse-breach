@@ -50,7 +50,7 @@ def verify(data,record):
                         assert bounds[3]<56,(record['agent'],name,i,bounds)
     assert len(set(special))==8,record['agent']
 
-def export(page,archive):
+def export(page,archive,rescue=False):
     # Collect local URLs before dispatch. Batch export does not require the
     # browser to launch 95 downloads. exercise() verifies actual downloads.
     page.evaluate('''() => {
@@ -62,6 +62,7 @@ def export(page,archive):
         finally { HTMLAnchorElement.prototype.click=click; }
       };
     }''')
+    if rescue:page.locator('#rescue').click()
     agents=[]
     for card in page.locator('.card').all():
         card.click()
@@ -73,7 +74,8 @@ def export(page,archive):
             sheets[layer]=b64decode(payload)
         page.select_option('#layer','all')
         record=json.loads(unquote(page.evaluate("collect('meta')").split(',',1)[1]))
-        assert record['id']=='nexus-crew-'+card.get_attribute('data-gear')
+        assert record['id']=='nexus-crew-'+card.get_attribute('data-gear')+('-rescue' if rescue else '')
+        assert record['outfit']==('nexus-sentinel-v1:'+card.get_attribute('data-gear') if rescue else None)
         assert record['agent']==card.locator('strong').inner_text()
         assert record['facing']==1 and record['palette']=='origin'
         verify(sheets,record)
@@ -95,6 +97,13 @@ def exercise(p,width,shots):
         if shots:
             p.screenshot(path=shots/f'{width}-{name}.png',full_page=full)
     fits()
+    original=p.locator('#large').evaluate('c=>c.toDataURL()')
+    p.click('#rescue')
+    expect(p.locator('#rescue')).to_have_attribute('aria-pressed','true')
+    assert original!=p.locator('#large').evaluate('c=>c.toDataURL()')
+    snap('rescue',width==1280)
+    p.click('#rescue')
+    assert original==p.locator('#large').evaluate('c=>c.toDataURL()')
     snap('gallery',width==1280)
     for name in ['signal','pistons','pincer','radar','fan']:
         p.locator('[data-gear="'+name+'"]').click()
@@ -136,6 +145,7 @@ if __name__=='__main__':
     parser.add_argument('--html',type=Path,default=Path(__file__).resolve().parents[2]/'docs/bible/doublures.html')
     parser.add_argument('--zip',type=Path)
     parser.add_argument('--shots',type=Path)
+    parser.add_argument('--rescue',action='store_true',help='Export the optional rescue uniforms.')
     args=parser.parse_args()
     if args.shots:
         args.shots.mkdir(parents=True,exist_ok=True)
@@ -149,7 +159,7 @@ if __name__=='__main__':
             p.set_content(args.html.read_text())
             if width==1280 and args.zip:
                 with ZipFile(args.zip,'w',compression=ZIP_DEFLATED) as z:
-                    export(p,z)
+                    export(p,z,args.rescue)
                 with ZipFile(args.zip) as z:
                     assert len(z.namelist())==95 and z.testzip() is None
                 p.goto('about:blank')

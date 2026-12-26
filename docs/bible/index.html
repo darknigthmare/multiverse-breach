@@ -99,7 +99,7 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <small>04 &nbsp; / &nbsp; 525 univers</small>
 <h2><a href="terrains.html">Atlas des terrains ↗</a></h2>
 <p>Repère les plaques de Combat et les bornes de Mêlée. Compare les circuits, les plateaux tactiques et les quatre cartes d’Extinction. Teste la première liaison d’une Suture et télécharge les panoramas, les sentinelles, les trois formes des boss et les vitraux en PNG.</p>
-<nav aria-label="Accès direct aux terrains"><a href="veilleurs.html">Les Veilleurs · Jouer</a><a href="garage.html">Garage · Comparer deux karts</a><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
+<nav aria-label="Accès direct aux terrains"><a href="courrier.html">Quai Zéro · Jouer</a><a href="veilleurs.html">Les Veilleurs · Jouer</a><a href="garage.html">Garage · Comparer deux karts</a><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
 </article>
 </section>
 <section id="carnet">
@@ -194,7 +194,11 @@ for (const [criterion,value,total] of [
  ['Les Veilleurs · modules achetables',1050,1050],['Combat · univers avec plaques',525,525],
  ['Mêlée · univers avec règle locale',525,525],['Kart · carrosseries distinctes',1912,1912],
  ['Plans d’annexe et de souterrain',1050,1050],['Tenues locales de l’éclaireur',525,525],
- ['Personnages avec tenue fixe équipable',75,1912],['Illustrations livrées',1952,28672]
+ ['Quartiers avec trois terrasses',525,525],['Livraisons avec signal et dorure',1050,1050],
+ ['Vitraux · défis Aube et Crépuscule',3150,3150],['Vitraux · quatre finitions',2100,2100],
+ ['Courrier du quai Zéro · réponses',42,42],['Courrier du quai Zéro · épilogues',3,3],
+ ['Porteurs originaux avec tenue fixe',81,81],['Uniformes des secours',19,19],
+ ['Droits assortis d’une tenue fixe',324,8053],['Personnages avec tenue fixe équipable',84,1912],['Illustrations livrées',1952,28672]
 ]) {
  const row = document.createElement('div'), label=document.createElement('dt'), data=document.createElement('dd');
  label.textContent=criterion;

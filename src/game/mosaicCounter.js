@@ -94,7 +94,7 @@ export function counterRecord(progress,id,room){
 export function counterOutfit(progress){
   const result={};
   const flag=equippedPennant(progress);
-  if(flag)result.pennant={wing:flag.wing,gold:flag.gold,...guildColors(flag.room)};
+  if(flag)result.pennant={wing:flag.wing,gold:flag.gold,beacon:flag.beacon,...guildColors(flag.room)};
   const brooch=equippedBrooch(progress);
   if(brooch)result.brooch={wing:brooch.wing,...guildColors(interiorFor(brooch.world))};
   const crest=equippedCrest(progress);

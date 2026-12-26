@@ -10,6 +10,12 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
+## Ajouts depuis `f3d71561e`
+
+[Le signal des toits](CITE.md#le-signal-des-toits) · [Aube et Crépuscule](TERRAINS.md#vitraux--aube-et-crépuscule) · [Le courrier du Nexus](courrier.html) · [Règles des vols](#les-hirondelles-du-quai-zéro) · [Les neuf tenues et les uniformes des secours](#neuf-tenues-de-terrain-et-les-uniformes-de-secours)
+
+Dans une rue des Arcades, cherche les escaliers bleus des boutiques. Trois habitants se promènent sur les terrasses. Après une première restauration du vitrail, deux parcours facultatifs proposent des objectifs dans les trois disciplines. Les nouvelles tenues de terrain couvrent le dernier trio de chacun des trois mondes manquants. Lise ouvre son bureau de poste dans les opérations RPG.
+
 ## Ajouts depuis `03a98afbf`
 
 [Arcades et commerces](CITE.md#les-arcades) · [Traques avancées](TERRAINS.md#traques--vétéran-et-cauchemar) · [Vitraux et soutiens](TERRAINS.md#vitraux-de-la-cité) · [Vestiaire Expéditions](#expéditions-dans-les-525-univers)
@@ -28,6 +34,17 @@ Les 21 univers de base et les 504 univers optionnels représentent 525 univers j
 
 | Critère vérifié | Couverture | Reste |
 |---|---:|---:|
+| Cité, rues avec toits jouables | 525/525 · 100 % | 0 |
+| Cité, escaliers dans les deux sens | 3 150/3 150 · 100 % | 0 |
+| Cité, habitants mobiles en terrasse | 1 575/1 575 · 100 % | 0 |
+| Cité, trajets avec livraison dorée et signal | 1 050/1 050 · 100 % | 0 |
+| Courrier, destinations du jeu de base et retour au Nexus | 21/21 · 100 % | 0 |
+| Courrier, réponses vérifiées dans la Bible jouable | 42/42 · 100 % | 0 |
+| Courrier, épilogues obtenus dans la Bible jouable | 3/3 · 100 % | 0 |
+| Vitraux, objectifs Aube et Crépuscule en simulation | 3 150/3 150 · 100 % | 0 |
+| Vitraux, rendus des quatre finitions | 2 100/2 100 · 100 % | 0 |
+| Tenues fixes des porteurs originaux | 81/81 · 100 % | 0 |
+| Uniformes des agents de secours | 19/19 · 100 % | 0 |
 | Cité, rues des Arcades | 525/525 · 100 % | 0 |
 | Cité, boutiques traversables | 1 575/1 575 · 100 % | 0 |
 | Cité, parcours dorés dans les deux sens | 1 050/1 050 · 100 % | 0 |
@@ -171,8 +188,8 @@ Ouvre **Personnages → Apparences et garde-robe → Vestiaire**. Compare le mê
 | Droits de collection avec finition de terrain | 7 648 / 8 053 | 94,97 % |
 | Autres droits de héros accompagnés d’un insigne A.R.C.A. original | 405 / 405 | 100 % |
 | Droits de héros assortis d’une récompense cosmétique à porter | 8 053 / 8 053 | 100 % |
-| Droits avec ancienne version sur tenue fixe, déjà inclus dans les droits de collection | 288 / 8 053 | 3,58 % |
-| Héros avec tenue fixe dédiée | 75 / 1 912 | 3,92 % |
+| Droits avec version sur tenue fixe, déjà inclus dans les droits de collection | 324 / 8 053 | 4,02 % |
+| Héros avec tenue fixe dédiée | 84 / 1 912 | 4,39 % |
 
 - **Nexus** pose un motif de fil cyan et d’ivoire. **Crossover** utilise les matières et les points de l’un des 23 ateliers originaux. Chaque choix reprend l’univers partenaire et le type de support de la fiche du personnage.
 - **Convergence, Expédition, Nocturne et Commando** ajoutent des galons, des sangles, une bordure cérémonielle ou des panneaux de protection selon les droits déjà obtenus. Sur les créatures, les mascottes, les échos et les ensembles, les motifs deviennent des reflets sur le bord du sprite.
@@ -200,8 +217,8 @@ Les deux registres initiaux comptent désormais 669 missions RPG compatibles dan
 
 | Production | Couverture | Reste |
 |---|---:|---:|
-| Tenues fixes disponibles par personnage | 75/1 912 · 3,92 % | 1 837 |
-| Droits de héros disposant d’une version sur tenue fixe | 288/8 053 · 3,58 % | 7 765 |
+| Tenues fixes disponibles par personnage | 84/1 912 · 4,39 % | 1 828 |
+| Droits de héros disposant d’une version sur tenue fixe | 324/8 053 · 4,02 % | 7 729 |
 | Illustrations disponibles au plan CG | 1 952/28 672 · 6,81 % | 26 720 |
 | Profils musicaux spécifiques | 95/525 · 18,10 % | 430 |
 
@@ -304,3 +321,73 @@ python3 scripts/browserMantles.py --url http://127.0.0.1:5173
 ```
 
 Le premier contrôle a besoin des fichiers originaux de `public`. La variable `MANTLE_PUBLIC_DIR` permet d’utiliser un dossier de médias séparé. Le dernier parcours utilise le serveur local de développement.
+
+### Les hirondelles du quai Zéro
+
+[Jouer dans la Bible](courrier.html) · [English](courrier.html?lang=en) · [Illustration du quai](../../src/assets/quai-zero.png)
+
+Depuis **Modes → RPG → Toutes les opérations**, ouvre **Les hirondelles du quai Zéro**. Lise, la maîtresse de poste, confie à l’Ancre un fil de cuivre cousu dans sa sacoche. Il vient de la balustrade des absents, là où le registre de Mirelle porte encore l’empreinte d’un nom. Vingt villes ont envoyé des nouvelles d’une passagère de la Route X. Une lettre, au fond du sac, attend leur réponse.
+
+Chaque envoi prolonge les trois observations d’une promenade de la Cité. À Nadir-9, Nyra reconnaît les coupons pliés en oiseaux. Au Port Sans Pavillon, Ysara sait qui a fait le nœud de la chaloupe en retard. Dans la Cité Libre, Brokk entend la note de la cloche dans une enclume fêlée. La campagne se joue avec l’hirondelle de papier. Elle ne requiert aucun tirage de personnage. Les destinations masquées restent masquées.
+
+**Piloter.** Glisse le doigt sur le plateau ou utilise les flèches du clavier ou de l’écran. Un départ envoie l’oiseau jusqu’au prochain obstacle ou à une boîte. Les chevrons blancs indiquent les directions possibles. Ramasse les trois étoiles, dans l’ordre de ton choix, puis atteins une boîte. Tu peux te servir d’une boîte comme butée avant d’avoir les trois étoiles.
+
+| Secteur | Condition dans le catalogue complet | Règle |
+|---|---|---|
+| Les lumières louées | 5 destinations ouvertes au départ | Utiliser les murs et les boîtes pour changer de cap. |
+| Les chemins du soleil | 3 destinations livrées dans le premier secteur | Prendre la clé pour ouvrir la grille. |
+| La marge et le vent | 6 destinations livrées dans les deux premiers secteurs | Profiter des vents bleus qui modifient le cap en plein vol. |
+| L’heure des retours | 9 destinations livrées dans les trois premiers secteurs | La presse mobile interdit de finir son mouvement sur la rangée rouge. On peut la survoler. |
+| La dernière passagère | Une remise dans chacun des 20 mondes | Revenir au Nexus et traverser la presse des retours. |
+
+**Destinataires.** A confie la lettre au registre public. B la remet en main propre. Chaque choix donne une réponse et un timbre. La meilleure longueur de chaque trajet est conservée. L’album montre un cachet jade pour une remise, or pour les deux. Sélectionne un cachet pour retrouver sa lettre. Les dernières remises dans les vingt villes déterminent le texte final selon la majorité ou l’égalité. On peut changer ce résultat en rejouant sans perdre les réponses. Les décisions de cette campagne parallèle n’affectent ni les fins principales ni les ressources.
+
+**Reprendre.** Annuler ou Retour arrière retire le dernier mouvement. Chaque aide indique le prochain départ du plus court chemin vers A ou B. En cas d’impasse ou après 128 vols, annule ou repars du début. P ou Échap ouvre la pause. **Sauver et retourner au quai** garde une seule tournée en attente. Une livraison sur une autre ligne conserve cette tournée. Les trajets stockés sont rejoués par le moteur avant de rendre un timbre. La Bible enregistre ses essais à part si le navigateur autorise le stockage local.
+
+**Illustrations.** L’image du quai Zéro a été créée pour cette correspondance avec ImageGen. Lise, sa sacoche et les hirondelles en papier occupent une gare du Nexus suspendue au-dessus des nuages. L’image originale de 1 672 × 941 px est dans `src/assets/quai-zero.png`. Les vingt autres récompenses réemploient les peintures des étapes des mondes originaux de `public/images/oc-worlds/v2`. Le jeu associe chaque cachet dessiné en SVG à l’identifiant du monde et au lieu de sa promenade. Les images du courrier sont comptées séparément du catalogue CG. Pour consulter la version hors ligne, décompresse l’archive entière avant d’ouvrir `docs/bible/courrier.html`.
+
+**Vérifier.** Les tests recherchent les 42 trajets, contrôlent les clés obligatoires, les blocages, les sauvegardes et les reçus erronés. Le parcours du navigateur ouvre la première lettre depuis le jeu en français et en anglais, puis parcourt les deux réponses des 21 lettres dans la Bible. Le serveur de test ne partage que les fichiers du courrier sur l’interface locale.
+
+```sh
+npm run test:post
+python3 scripts/bibleCite/courrier.py --url http://127.0.0.1:5188/index.html
+```
+
+Sans `--url`, les essais portent seulement sur la Bible. `--public` permet de désigner une copie des médias du projet.
+
+### Neuf tenues de terrain et les uniformes de secours
+
+[Essayer la carte de Neris](costumes.html#neris_vale) · [Blouse d’Ysolde](costumes.html#ysolde_quarz) · [Jardin à deux voix](costumes.html#mousse_noeud) · [Galerie des secours](doublures.html?rescue=1)
+
+Dans le dossier du personnage, ouvre **Vestiaire → Tenues disponibles**. La tenue de terrain est incluse avec le porteur. Choisis **Équiper la tenue** pour l’utiliser ou **Retirer la tenue** pour retrouver l’apparence de base. La tenue occupe le même emplacement qu’une pièce Expéditions. La sélection de palette reste indépendante.
+
+| Atelier | Créations disponibles | Signature animée |
+|---|---|---|
+| Thalassa Mnémique | [Neris](costumes.html#neris_vale), [Oryn](costumes.html#oryn_pell), [Sio](costumes.html#sio_lume) | Carte des noms engloutis, hublot des deux réserves d’air, diapason des Archives de Sel |
+| Méridien Creux | [Kael](costumes.html#kael_venn), [Ysolde](costumes.html#ysolde_quarz), [Bramm](costumes.html#bramm_treize) | Lame des minutes franches, pendule de chirurgie, treize crans du bouclier |
+| Viridienne Ultime | [Eira](costumes.html#eira_solenne), [Cael](costumes.html#cael_rhizome), [Mousse-Nœud](costumes.html#mousse_noeud) | Graine stellaire, garde des greffes alliées, deux voyants de vote |
+
+Les neuf corps sont des dessins originaux en pied. Une lueur se déplace sur chaque accessoire, sauf lorsque la réduction des animations est active. Chaque SVG de 240 × 300 px a son propre tracé sur une grille de 80 × 100 unités. La ligne de contact est à 292 px. Les dessins suivent les premières poses des planches du jeu et les récits des neuf porteurs. Les sources modifiables se trouvent dans `public/visuals/nexus/tides`, les attributions et les récits dans `src/game/nexusTides.js`.
+
+**Boosters.** Les quatre collections Convergence, Expédition, Nocturne et Commando se portent sur chaque nouvelle tenue grâce au droit correspondant du porteur. La palette, les droits détenus, les statistiques et les aptitudes ne changent pas. Dans la Bible, le menu de coupe permet d’essayer puis d’exporter les 45 combinaisons SVG sans toucher à la progression. Ce total comprend les neuf bases et les 36 versions à plastron.
+
+**Armures des secours.** Pour un emplacement en révision, le panneau Expéditions permet de changer le plastron, les pans et les protections articulées de l’agent. Les pièces suivent ses mouvements et préservent les outils de sa spéciale. Les 19 agents conservent la mention de révision et leurs restrictions. Le bouton **Secours** de la galerie des doublures permet d’exporter les huit postures en PNG avec le manifeste et les trois calques indépendants. Les motifs et les protections se trouvent dans `src/game/crewSentinel.js`.
+
+| Mesure | Avant | Maintenant |
+|---|---:|---:|
+| Porteurs originaux avec tenue fixe | 72/81 · 88,89 % | 81/81 · 100 % |
+| Mondes originaux avec tenues pour tous les porteurs | 21/24 · 87,50 % | 24/24 · 100 % |
+| Porteurs du catalogue avec tenue fixe | 75/1 912 · 3,92 % | 84/1 912 · 4,39 % |
+| Droits de héros assortis d’une version sur tenue fixe | 288/8 053 · 3,58 % | 324/8 053 · 4,02 % |
+| Agents avec uniforme de secours | 0/19 · 0 % | 19/19 · 100 % |
+| Planches propres utilisables | 1 893/1 912 · 99,01 % | 1 893/1 912 · 99,01 % |
+
+**Contrôles.** La fixture du dossier a exercé les neuf tenues et deux doublures à 320, 390 et 1 280 px, en français et en anglais. La sauvegarde des sélections a été contrôlée séparément sur les neuf porteurs et les 19 agents. L’export des secours a vérifié la recomposition des trois calques, le cadre et les appuis de 1 216 cases, dont 152 images de spéciales. La revue artistique de tous les modes en mouvement reste ouverte.
+
+```sh
+node --test scripts/nexusTides.test.mjs scripts/wardrobeFieldVariants.test.mjs
+python3 scripts/browserTides.py --url http://127.0.0.1:5173 --zip Tenues.zip
+python3 scripts/bibleCite/crew.py --rescue --zip Secours.zip
+```
+
+L’option `--offline-only` du deuxième contrôle permet de vérifier les téléchargements sans serveur.

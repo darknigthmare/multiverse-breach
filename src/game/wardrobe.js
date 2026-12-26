@@ -1,3 +1,4 @@
+import { resolveSentinel } from './crewSentinel.js';
 import { resolveMantle } from './expeditionMantles.js';
 import { inlayKeys, planInlay, archiveBadge } from './wardrobeInlays.js';
 import { unlockedSpritePalette } from './spritePalette.js';
@@ -175,6 +176,9 @@ const LEGACY_COLOR_KEYS=['primaryColor','secondaryColor','weaponColor','color'];
 export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={}) {
   if(!actor || !wardrobeActorKey(actor))return actor;
   if(!selectedId || selectedId==='default' || options.sourceLocked)return actor;
+  const sentinel=resolveSentinel(actor,selectedId);
+  if(sentinel)return {...actor,sentinelId:sentinel.id,
+    activeSkin:{id:sentinel.id,name:sentinel.name,colors:{},kind:'crew-sentinel',canonical:false}};
   const mantle=resolveMantle(actor,selectedId);
   if(mantle)return {...actor,mantleId:mantle.id,
     activeSkin:{id:mantle.id,name:mantle.name,colors:{},kind:'animated-mantle',canonical:false}};
@@ -205,6 +209,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
   return {...actor,...colors,activeSkin:skin,spritePalette:skin};
 }
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
+  if(resolveSentinel(actor,selectedId))return 'CREW_SENTINEL';
   if(resolveMantle(actor,selectedId))return 'ANIMATED_MANTLE';
   if(ownedInlay(actor,selectedId,inventory))return 'NEXUS_INLAY';
   if(ownedFieldVariant(actor,selectedId,inventory))return 'FIELD_VARIANT';

@@ -53,3 +53,31 @@ dialog.mb-arcades {
   .arc-goal {min-height:0}
   .mb-arcades header {padding:6px}
 }
+.arc-panels .arc-event {
+  display:flex;align-items:center;gap:8px;min-height:26px;
+  color:#cee7ff;font-size:13px;font-weight:650
+}
+.arc-event span {color:#81ffd9;margin-left:auto}
+.arc-lamps {display:flex;gap:5px;align-items:center}
+.arc-lamps i {width:11px;height:13px;border:2px solid #6c849f;border-radius:4px;box-shadow:0 -4px 0 -2px #b4cbe0}
+.arc-lamps i[data-light=true] {border-color:#ffe8b1;background:#ffb13c;box-shadow:0 0 7px #f7bd4ca8}
+.arc-event[data-lit=true] .arc-lamps i {background:#81ffd9;border-color:#96ffd6;box-shadow:0 0 8px #61fbbc78}
+.mb-arcades[data-arcade-floor=roof] {border-color:#c5bfff}
+.mb-arcades[data-arcade-floor=roof] header {background:#1b1935}
+.arc-panels button.arc-stair {border-color:#66a4d6;background:#153456;color:#c5e8ff}
+.arc-panels button.arc-stair:is([data-ready=true],:hover) {background:#87d8ff;color:#0b1d30}
+@media (max-width:800px) {
+  .arc-panels section {gap:5px}
+  .arc-panels section p,.arc-panels .arc-event {font-size:12px}
+  .arc-event {line-height:1.15}
+  .arc-goal {font-size:14px}
+}
+.arc-commands {display:grid;gap:inherit}
+@media (max-width:700px) and (max-height:740px) {
+  .arc-panels section {padding:6px;gap:4px}
+  .arc-panels section p {display:none}
+  .arc-panels .arc-event {min-height:20px}
+  .arc-commands {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arc-commands button {font-size:13px!important;padding:4px}
+  .arc-goal {font-size:13px}
+}

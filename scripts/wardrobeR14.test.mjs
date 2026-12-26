@@ -1,3 +1,4 @@
+import { NEXUS_TIDES } from '../src/game/nexusTides.js';
 import {throughR14} from './fixtures/wardrobeR14Catalogue.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +33,16 @@ test('20139 persisted IDs and descriptors match the R14 schema and the current c
  // The R14 snapshot (2601d4334) predates the three wearable flags and
  // used the universe name for Pomni. Verify today's full rows first, then
  // project exactly those documented changes back to the original schema.
- assert.equal(hash(previous),'113f29b0708ade86821d6210916613ae2bfcbe1888da680cea361ba94d5b68fc');
+ const newWearers=new Set(NEXUS_TIDES.map(item=>item.heroId));
+ let fitted=0;
+ const beforeTides=previous.map(row=>{
+   if(row.actorKind!=='hero' || !newWearers.has(row.actorId) || row.origin!=='ORIGINAL') return row;
+   assert.equal(row.fieldVersion,true);
+   fitted++;
+   return {...row,fieldVersion:false};
+ });
+ assert.equal(fitted,36);
+ assert.equal(hash(beforeTides),'113f29b0708ade86821d6210916613ae2bfcbe1888da680cea361ba94d5b68fc');
  let renamed=0;
  const legacy=previous.map(({inlayVersion,fieldVersion,archiveBadge,...row})=>{
    for(const flag of [inlayVersion,fieldVersion,archiveBadge]) assert.equal(typeof flag,'boolean');

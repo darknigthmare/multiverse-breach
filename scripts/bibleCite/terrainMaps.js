@@ -187,13 +187,16 @@ function render(){
   const glass=$('glass'),gild=$('gild');
   const paintWindow=()=>{
     const gold=gild.getAttribute('aria-pressed')==='true';
-    DistrictSprites.drawGlass(glass,page.rpg.sky,7,gold);
+    const enamel=['dawn','dusk'].find(id=>$(id).getAttribute('aria-pressed')==='true');
+    DistrictSprites.drawGlass(glass,page.rpg.sky,7,gold,-1,enamel);
+    $('dawn').textContent=t('Aube','Dawn');
+    $('dusk').textContent=t('Crépuscule','Dusk');
     $('glass-title').textContent=t('Vitrail · ','Stained glass · ')+page.rpg.name[lang];
     glass.setAttribute('aria-label',$('glass-title').textContent);
     gild.textContent=gold?t('Cuivre','Copper'):t('Or de Cauchemar','Nightmare gold');
-    $('glass-rules').textContent=t('Après la Traque, retrouve les trois volets en Kart, FPS et Tactique. La Bible montre les deux finitions sans modifier la partie.',
-      'After the Hunt, restore the three panes in Kart, FPS and Tactics. The guide previews both finishes without affecting your save.');
-    const file=page.id+'-glass'+(gold?'-gold':'');
+    $('glass-rules').textContent=t('Après la Traque, retrouve les trois volets en Kart, FPS et Tactique. Aube et Crépuscule demandent trois sceaux chacune après restauration. Essaie les quatre finitions ici sans changer la sauvegarde.',
+      'After the Hunt, restore the three panes in Kart, FPS and Tactics. Dawn and Dusk each need three seals after restoration. Preview the four finishes here without affecting your save.');
+    const file=page.id+'-glass'+(gold?'-gold':enamel?'-'+enamel:'');
     $('glass-png').textContent=t('Vitrail PNG ↓','Window PNG ↓');
     $('glass-png').download=file+'.png';
     $('glass-png').onclick=()=>$('glass-png').href=glass.toDataURL();
@@ -204,12 +207,17 @@ function render(){
       link.onclick=()=>{
         const c=document.createElement('canvas');
         c.width=glass.width;c.height=glass.height;
-        DistrictSprites.drawGlass(c,page.rpg.sky,7,gold,i);
+        DistrictSprites.drawGlass(c,page.rpg.sky,7,gold,i,enamel);
         link.href=c.toDataURL();
       };
     });
   };
-  gild.onclick=()=>{gild.setAttribute('aria-pressed',String(gild.getAttribute('aria-pressed')!=='true'));paintWindow();};
+  const finishes=[gild,$('dawn'),$('dusk')];
+  for(const button of finishes)button.onclick=()=>{
+    const active=button.getAttribute('aria-pressed')!=='true';
+    for(const other of finishes)other.setAttribute('aria-pressed',String(other===button&&active));
+    paintWindow();
+  };
   paintWindow();
   const phases=$('hunt-phases'),brush=phases.getContext('2d');
   brush.clearRect(0,0,480,160);

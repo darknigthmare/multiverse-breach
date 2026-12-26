@@ -20,7 +20,7 @@ const paths = {
 export function drawFieldOutfitAccent(ctx, outfit, actor, time, left, top, width, height) {
   if (actor.nexusOutfitId !== outfit.id || actor.id !== outfit.heroId || actor.universe !== outfit.universe
     || actor.state === 'dead' || reducedMotion() || !Number.isFinite(time)) return;
-  const path = outfit.fieldPose?.accent || paths[outfit.key];
+  const path = outfit.fieldPose?.accent || outfit.glow || paths[outfit.key];
   if (!path) return;
   const duration = actor.state === 'special' ? 50 : 100;
   const t = Math.abs(time % duration) / duration;

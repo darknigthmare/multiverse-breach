@@ -2720,3 +2720,36 @@ python3 scripts/bibleCite/arcades.py --url http://127.0.0.1:5173/scripts/fixture
 ```
 
 Sans l’option `--url`, seuls les deux parcours de la Bible sont exécutés.
+
+### Le signal des toits
+
+[Essayer dans Neon Requiem](interieurs.html?world=Neon%20Requiem&arcades=1) · [Traverser le port en sens inverse](interieurs.html?world=The%20Crownless%20Sea&arcades=2)
+
+**Accès.** Depuis le plan du quartier, choisis l’une des deux directions des Arcades. La tournée peut rester entièrement au niveau de la rue. Pour prendre de la hauteur, appuie sur **H** ou **Vers les toits**. L’éclaireur marche jusqu’à un escalier bleu dans une boutique. Appuie à nouveau pour monter. La même commande permet de choisir une descente et de revenir dans la boutique correspondante. On peut aussi se rendre à un autre escalier à pied ou en touchant le plan.
+
+**Trouver les lanternes.** Chaque terrasse abrite une personne en mouvement. Approche la vigie, l’allumeur et la courrière sur leur case ou sur une case voisine par un côté. Utilise **E** ou **Parler** pour recevoir une lanterne. **G** calcule un rendez-vous sur le trajet du personnage. Tu peux interrompre cette marche et reprendre la main. Les lanternes déjà obtenues restent dans la sacoche en changeant d’étage.
+
+**Traverser les voies.** Une passerelle directe se ferme pendant trois tours sur huit dans chaque couloir. Une croix rouge signale la rafale. Appuie sur **T** pour patienter ou suis la corniche extérieure. Même lorsque les deux passerelles pivotent, le détour reste praticable. Le passage au-dessus d’une boutique laisse ses marchandises et les losanges du sol à leur place.
+
+**Allumer le phare.** Rapporte les trois lanternes au centre de la terrasse du milieu. Le vent tombe deux tours sur six. Utilise le compte à rebours, attends avec **T** et lance le signal avec **E** pendant l’accalmie. Le faisceau maintient les passerelles ouvertes jusqu’à la fin de la tournée. Les convois de la rue continuent de circuler.
+
+**Gagner l’étoile.** Redescends et termine la livraison dans la limite habituelle de 480 tours. Une étoile d’argent orne alors le fanion de cette direction. Elle se cumule avec sa bordure dorée. L’atlas de la Cité permet de rechercher les signaux à lancer et les étoiles déjà gagnées. Le meilleur trajet avec phare possède son propre record. Les parcours antérieurs restent valides et une sortie sans livraison ne donne rien. L’essai hors ligne conserve ces résultats jusqu’au rechargement de la page.
+
+| Contrôle | Résultat |
+|---|---:|
+| Plans en hauteur distincts | 525/525 · 100 % |
+| Escaliers testés à la montée et à la descente | 3 150/3 150 · 100 % |
+| Terrasses dotées d’une patrouille de douze cases | 1 575/1 575 · 100 % |
+| Passerelles directes et contournements | 2 100/2 100 · 100 % |
+| Cases praticables des toits accessibles | 104 993/104 993 · 100 % |
+| Livraisons avec signal et trois losanges, deux directions | 1 050/1 050 · 100 % |
+
+Le moteur a terminé ces trajets en 186 à 253 tours. Les 282 710 dalles de la rue restent accessibles. Les silhouettes en pixel art, les motifs des corniches et les lanternes sont dessinés par le code de la Cité. Six silhouettes d’habitants sont partagées entre les quartiers. Les plans reprennent les positions des boutiques et leur palette. L’examen visuel exhaustif reste à réaliser.
+
+Les essais Chromium ont couvert Neon Requiem et Resident Evil dans la Bible hors ligne, puis Halo et Naruto depuis le plan de la Cité. Ces quatre parcours en français et anglais utilisent le clavier ou le tactile, entre 320 et 1 280 px. Ils contrôlent notamment l’arrêt de la marche en pause, les deux étages, les rencontres, le signal, le retour et la récompense.
+
+```sh
+node --test scripts/mosaicArcades.test.mjs scripts/mosaicArcadesRoofs.test.mjs
+node scripts/bibleCite/interiors.mjs
+python3 scripts/bibleCite/arcades.py --roofs --url http://127.0.0.1:5173/scripts/fixtures/city-extinction.html
+```
