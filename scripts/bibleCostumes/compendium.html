@@ -55,7 +55,13 @@ article .material{color:var(--tone);font-size:.91rem}
 .swatch{height:2.45rem;border:1px solid #ffffff44;border-radius:.35rem}
 code{font-size:.84rem;color:var(--dim)}
 .rule{color:#cee1ef}
-#pieces{padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
+#mantles{margin:1rem 0}
+#mantles .pair{margin:.65rem 0}
+#mantles canvas{display:block;width:100%;margin:auto;max-width:256px;image-rendering:pixelated;background:repeating-conic-gradient(#2c3b4e 0% 25%,#314358 0% 50%) 0 0/24px 24px}
+#mantles .tools{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+#mantles .tools>*{flex:1 1 7rem;min-width:0}
+#mantles h3{margin:.2rem 0}
+#mantles,#pieces{padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
 #pieces .pair{margin:.5rem 0}
 #pieces canvas{width:100%;height:auto;max-width:320px;display:block;margin:auto;border-radius:.4rem;image-rendering:pixelated}
 #pieces select{text-overflow:ellipsis}
@@ -94,6 +100,17 @@ code{font-size:.84rem;color:var(--dim)}
  <div class="arrows"><button id="prev" aria-label="Personnage précédent">←</button><small id="position"></small><button id="next" aria-label="Personnage suivant">→</button></div>
  <div id="detail" aria-live="polite"></div>
  <p class="small rule">Les deux propositions conservent l’identité, l’espèce, l’âge apparent, les proportions, les pouvoirs et leurs limites. Les matières sont décoratives. Elles ne changent ni la mission ni les capacités.</p>
+ <section id="mantles" hidden>
+  <h2>Expéditions</h2>
+  <p>Deux pièces animées du vestiaire, incluses avec le personnage. Le dos passe derrière le corps et le plastron par-dessus.</p>
+  <div class="tools">
+   <select aria-label="Calque" id="layer"><option value="both">Ensemble</option><option value="rear">Dos</option><option value="front">Plastron</option></select>
+   <select aria-label="Image" id="phase"><option value="0">Image 1</option><option value="1">Image 2</option><option value="2">Image 3</option><option value="3">Image 4</option></select>
+   <button id="motion" type="button" aria-pressed="false">Animer</button>
+  </div>
+  <div class="pair"></div>
+  <p class="small">Chaque PNG transparent contient quatre images de 64 × 56 px en ligne. L’attache du col se situe à 32 px du bord gauche et à 12 px du haut de chaque image. Les fichiers contiennent uniquement la pièce.</p>
+ </section>
  <section id="pieces">
   <h2>Finitions du vestiaire</h2>
   <p>Compare les fils et les découpes sur deux coupons neutres. Les supports qui utilisent un reflet de contour reprennent ces couleurs sur le bord du sprite. La forme du coupon indique le motif disponible à l’atelier.</p>
@@ -116,6 +133,7 @@ code{font-size:.84rem;color:var(--dim)}
 <script type="application/json" id="data">{{DOSSIERS}}</script>
 <script>
 'use strict';
+{{PIXELS}}
 const byId=id=>document.getElementById(id);
 const records=JSON.parse(byId('data').textContent);
 const controls=['q','world','to','kind','scope'].map(byId);
@@ -131,7 +149,74 @@ for(const [id,key] of [['world','universe'],['to','host'],['kind','kind']]){
 function palette(colors){
  return '<div class="palette" aria-label="Nuancier">'+colors.map(c=>'<div><div class="swatch" style="background:'+c+'"></div><code>'+c+'</code></div>').join('')+'</div>';
 }
-const {fabric,maps}=JSON.parse(byId('samples').textContent);
+const {fabric,maps,mantles}=JSON.parse(byId('samples').textContent);
+let loop=null;
+function fitMantles(record){
+ const area=byId('mantles'),items=record&&mantles[record.id];
+ const motion=byId('motion'),phase=byId('phase'),layer=byId('layer');
+ function stop(){
+   clearInterval(loop);
+   loop=null;
+   motion.textContent='Animer';
+   motion.setAttribute('aria-pressed','false');
+ }
+ stop();
+ area.hidden=!items;
+ if(!items)return;
+ area.querySelector('h2').textContent='Expéditions · '+items[0].name.fr;
+ phase.value='0';
+ layer.value='both';
+ const pair=area.querySelector('.pair');
+ pair.replaceChildren();
+ const views=items.map(piece=>{
+   const panel=document.createElement('div'),title=document.createElement('h3');
+   const label=document.createElement('p'),canvas=document.createElement('canvas'),tools=document.createElement('div');
+   title.textContent=piece.guest?'Crossover':'Nexus';
+   label.textContent=piece.style.fr+' · '+piece.host;
+   canvas.width=64;
+   canvas.height=56;
+   canvas.setAttribute('aria-label',label.textContent);
+   tools.className='tools';
+   for(const front of [false,true]){
+     const button=document.createElement('button');
+     button.textContent=(front?'Plastron':'Dos')+' PNG';
+     button.type='button';
+     button.onclick=()=>{
+       const strip=document.createElement('canvas'),link=document.createElement('a');
+       strip.width=256;
+       strip.height=56;
+       for(let i=0;i<4;i++)paintMantleLayer(strip.getContext('2d'),piece,i,front,null,i*64);
+       link.href=strip.toDataURL();
+       link.download=record.id+'-'+(piece.guest?'cross':'nexus')+'-'+(front?'plastron':'dos')+'.png';
+       link.click();
+     };
+     tools.append(button);
+   }
+   panel.append(title,label,canvas,tools);
+   pair.append(panel);
+   return {piece,ctx:canvas.getContext('2d')};
+ });
+ function draw(){
+   for(const {piece,ctx} of views){
+     ctx.clearRect(0,0,64,56);
+     if(layer.value!=='front')paintMantleLayer(ctx,piece,+phase.value,false);
+     if(layer.value!=='rear')paintMantleLayer(ctx,piece,+phase.value,true);
+   }
+ }
+ layer.onchange=draw;
+ phase.onchange=()=>{stop();draw();};
+ motion.onclick=()=>{
+   if(loop!==null)return stop();
+   motion.textContent='Arrêter';
+   motion.setAttribute('aria-pressed','true');
+   loop=setInterval(()=>{
+     if(document.hidden)return;
+     phase.value=String((+phase.value+1)%4);
+     draw();
+   },180);
+ };
+ draw();
+}
 function fitSwatches(record){
  const area=byId('pieces');
  area.hidden=!record;
@@ -158,6 +243,7 @@ function fitSwatches(record){
 }
 function show(){
  const r=selected, pos=matches.indexOf(r);
+ fitMantles(r);
  fitSwatches(r);
  byId('prev').disabled=pos<=0;
  byId('next').disabled=pos<0||pos+1>=matches.length;

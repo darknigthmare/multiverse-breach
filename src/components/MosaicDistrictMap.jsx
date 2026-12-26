@@ -1,6 +1,7 @@
+import { worksiteRecord } from '../game/mosaicWorksites.js';
 import MosaicCityClock from './MosaicCityClock.jsx';
 import MosaicDistrictTrial, { TrialMapPins } from './MosaicDistrictTrial.jsx';
-import { districtTrial } from '../game/mosaicDistrictTrials.js';
+import { districtTrial, visitWorksite } from '../game/mosaicDistrictTrials.js';
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { localHatches, localMapDestinations, localMapInk, localMapRoute, scenicStops } from '../game/mosaicLocalMap.js';
 import { drawMosaicDistrictPlan } from '../game/mosaicCityTerrain.js';
@@ -82,6 +83,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
   const scenery = useMemo(() => ink ? scenicStops(district, layout, obstacles, lang) : [],
     [ink, district, layout, obstacles, lang]);
   const trial = ink && onTrial && (trialRun?.trial || districtTrial(district,layout,scenery));
+  const worksites=trial && !trialRun && !run && !flowRun?[0,1].map(wing=>
+    visitWorksite(trial,district,layout,obstacles,wing)).filter(Boolean):[];
   const destination = stops?.find(item => item.key === picked) ?? scenery.find(item => item.key === picked);
   const focus = destination?.prop;
   const point = destination?.point;
@@ -189,6 +192,14 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
           <rect x="-36" y="-36" width="72" height="72" transform="rotate(45)" fill={view.seen ? '#8effdb' : '#162638'} stroke="#ffdb86" strokeWidth="6" />
           <text textAnchor="middle" y="19" fill={view.seen ? '#102332' : '#ffdb86'} fontSize="52" fontWeight="bold">{view.number}</text>
         </g>)}
+        {worksites.map(({site,trial:task})=>{
+          const p=task.points[1];
+          return <g key={site.id} transform={'translate('+p.x+' '+p.y+')'} style={{cursor:'pointer'}}
+            onClick={e=>{e.stopPropagation();onTrial('worksite',site.wing);}}>
+            <path d="M-46 40V-22L0-56L46-22V40Z" fill="#0c1a2e" stroke={p.color} strokeWidth="8"/>
+            <text y="23" textAnchor="middle" fill={p.color} fontSize="57" fontWeight="bold">{site.wing+1}</text>
+          </g>;
+        })}
         {trialRun && <TrialMapPins run={trialRun} />}
         {focus && <rect data-map-scenery={focus.id} x={focus.x - focus.w / 2} y={focus.y - focus.h / 2}
           width={focus.w} height={focus.h} rx="10" stroke="#ffe597" strokeWidth="10" fill="#ffdd7022" />}
@@ -202,6 +213,14 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         <span>■ {fr ? 'Borne' : 'Terminal'}</span><span className={gate.opened ? 'open' : undefined}>▬ {fr ? 'Porte' : 'Gate'}</span>
       </div>
     </div>
+    {worksites.length>0 && <div className="mosaic-wing-list">{worksites.map(({site,trial:task})=>{
+      const score=worksiteRecord(progress,district.id,task.interior,site.wing);
+      return <button type="button" key={site.id} data-worksite-walk={site.wing} onClick={()=>onTrial('worksite',site.wing)}>
+        <b>{site.wing+1} · {site.name[fr?0:1]} {score.master?'★★':score.normal?'★':''}</b>
+        <span>{site.location[fr?0:1]}</span>
+        <span>{fr?'S’y rendre':'Walk there'} →</span>
+      </button>;
+    })}</div>}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}
       run={trialRun} lang={lang} blocked={!!run || !!flowRun} onSelect={onTrial} onWalk={onWalk} />}
     <div className="mosaic-plan-instructions">

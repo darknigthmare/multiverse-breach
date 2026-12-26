@@ -1,3 +1,4 @@
+import { worksiteDoor } from './mosaicWorksiteDoors.js';
 import { getCustomCityCore } from './mosaicCustomCores.js';
 import { drawLeafEraFloor, drawLeafEraAir } from './mosaicLeafEras.js';
 import { drawOuterLandmark } from './mosaicOuterArchitecture.js';
@@ -552,10 +553,12 @@ function drawTurbine(ctx,w,h,time,theme) {
 
 export function drawMosaicCityLandmark(ctx, district, landmark, timeSeconds, {reducedMotion = false, player, calibrated = false} = {}) {
   const local = localArt(district);
-  if (local && landmark.id.startsWith('outer-')) {
-    return drawOuterLandmark(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion });
+  if (local) {
+    if (landmark.id.startsWith('outer-'))drawOuterLandmark(ctx,district,landmark,reducedMotion?0:timeSeconds,{player,reducedMotion});
+    else local.prop(ctx,district,landmark,reducedMotion?0:timeSeconds,{player,reducedMotion,calibrated});
+    worksiteDoor(ctx,district,landmark,player);
+    return;
   }
-  if (local) return local.prop(ctx, district, landmark, reducedMotion ? 0 : timeSeconds, { player, reducedMotion, calibrated });
   const {x,y,w,h,kind,opened} = landmark;
   const time = reducedMotion ? 0 : timeSeconds;
   const theme=palette(district);

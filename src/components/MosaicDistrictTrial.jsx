@@ -64,7 +64,7 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
     </header>
     <div className="trial-lights" aria-hidden="true">{trial.points.map((p,i) => <i key={i}
       style={{'--trial-color':p.color}} data-lit={i<count} data-next={i===next && !!run} />)}</div>
-    {interior && <strong data-room-mode={interior.mode}>
+    {interior && !run?.site && <strong data-room-mode={interior.mode}>
       {interiorModes[interior.mode][fr?0:1]}
       {best && (' · '+(fr?'Record ':'Best ')+best+(fr?' tours':' turns'))}
     </strong>}

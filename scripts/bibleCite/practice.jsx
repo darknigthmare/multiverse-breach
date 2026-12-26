@@ -1,3 +1,5 @@
+import MosaicWorksite from '../../src/components/MosaicWorksite.jsx';
+import { worksiteFor, transactWorksite, worksiteRecord } from '../../src/game/mosaicWorksites.js';
 import { sanctumPractice } from '../../src/game/mosaicSanctum.js';
 import MosaicSanctum from '../../src/components/MosaicSanctum.jsx';
 import MosaicDescent from '../../src/components/MosaicDescent.jsx';
@@ -17,18 +19,22 @@ const simplify=str=>str.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCa
 const pageSize=9;
 const params=new URLSearchParams(location.search);
 const incoming=interiorFor(params.get('world'));
-const directSanctum=params.has('sanctum');
-const directDepths=!directSanctum && params.has('depths');
-const directCounter=!directSanctum && !directDepths && params.has('counter');
+const incomingSite=incoming && ['1','2'].includes(params.get('wing'))?worksiteFor(incoming,Number(params.get('wing'))-1):null;
+const directSanctum=!incomingSite && params.has('sanctum');
+const directDepths=!incomingSite && !directSanctum && params.has('depths');
+const directCounter=!incomingSite && !directSanctum && !directDepths && params.has('counter');
 const loan={[sanctumPractice]:true,streetEvents:Object.fromEntries(list.map(r=>[r.world,7]))};
 
 function Preview({room}){
   const canvas=useRef(null);
   useEffect(()=>{
     const floor=document.createElement('canvas');
-    floor.width=832;floor.height=576;
+    const display=canvas.current;
+    display.width=floor.width=832;display.height=floor.height=576;
     drawInteriorRoom(floor.getContext('2d'),room);
-    paintInterior(canvas.current.getContext('2d'),room,enterInterior(room),floor);
+    paintInterior(display.getContext('2d'),room,enterInterior(room),floor);
+    floor.width=0;
+    return ()=>{display.width=0;};
   },[room]);
   return <canvas ref={canvas} width="832" height="576" aria-hidden="true"/>;
 }
@@ -36,9 +42,10 @@ function Preview({room}){
 export default function Practice(){
   const [lang,setLang]=useState(params.get('lang')==='en'?'en':'fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
   const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
-  const [room,setRoom]=useState(directSanctum||directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
+  const [room,setRoom]=useState(incomingSite||directSanctum||directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
   const [counter,setCounter]=useState(directCounter?incoming:null),[progress,setProgress]=useState(loan);
   const [sanctum,setSanctum]=useState(directSanctum?incoming:null);
+  const [worksite,setWorksite]=useState(incomingSite);
   const [expedition,setExpedition]=useState(directDepths?incoming:null);
   const fr=lang==='fr';
   const words=simplify(query.trim()).split(/\s+/);
@@ -47,8 +54,8 @@ export default function Practice(){
   const max=Math.ceil(items.length/pageSize);
   useEffect(()=>{document.documentElement.lang=lang;},[lang]);
   function transact(command){
-    const site=sanctum||expedition||counter;
-    const next=transactCounter(progress,site.world,site,command);
+    const site=worksite?interiorFor(worksite.world):sanctum||expedition||counter;
+    const next=worksite?transactWorksite(progress,site.world,site,worksite.wing,command):transactCounter(progress,site.world,site,command);
     if(!next)return false;
     setProgress(next);
     return true;
@@ -99,9 +106,19 @@ export default function Practice(){
           <button className="practice-counter" data-sanctum-demo={r.world} onClick={()=>setSanctum(r)}>
             {fr?'Sanctuaire · Essai libre':'Sanctum · Free practice'} {progress.citySanctums?.[r.world]?.win?'★':''}
           </button>
+          {[0,1].map(wing=>{
+            const site=worksiteFor(r,wing);
+            const score=worksiteRecord(progress,r.world,r,wing);
+            return <button type="button" className="practice-counter" key={wing} data-worksite-demo={r.world}
+              data-wing={wing} onClick={()=>setWorksite(site)}>
+              {wing+1} · {site.name[fr?0:1]} {score.master?'★★':score.normal?'★':''}
+            </button>;
+          })}
         </article>)}
     </div>
     {!items.length && <button onClick={()=>{setMode('');setQuery('');}}>{fr?'Afficher toutes les salles':'Show all rooms'}</button>}
+    {worksite && <MosaicWorksite site={worksite} room={interiorFor(worksite.world)} id={worksite.world} progress={progress}
+      lang={lang} practice onDismiss={()=>setWorksite(null)} onCommand={transact}/>}
     {sanctum && <MosaicSanctum room={sanctum} id={sanctum.world} progress={progress} lang={lang}
       practice onDismiss={()=>setSanctum(null)} onCommand={transact}/>}
     {expedition && <MosaicDescent room={expedition} id={expedition.world} progress={progress} lang={lang}

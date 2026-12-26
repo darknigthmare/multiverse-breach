@@ -1,3 +1,5 @@
+import HuntOrders from './HuntOrders.jsx';
+import { huntPlan, huntEnemy, huntGrade } from '../game/districtHunts.js';
 import { suturePlan, sutureOpponents } from '../game/districtRpgMissions.js';
 import { battleItemReceipt } from '../game/battleItemReceipt.js';
 import { isEventAccent } from '../game/combatEventBuffs.js';
@@ -660,6 +662,8 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   };
 
   const getEnemiesData = () => {
+    const hunt=huntPlan(arenaStage);
+    if(hunt)return huntEnemy(hunt,1,lang);
     const fault=suturePlan(arenaStage);
     if (fault) return sutureOpponents(fault,lang);
     if (stage.nonCombatTrial) {
@@ -1369,6 +1373,16 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
           || (battleConfig?.opponentControl === 'p2' && getMeleeActionsForCode(e.code, maps.cpu).length);
         if (isBound) e.preventDefault();
         return;
+      }
+      const hunting=engineRef.current;
+      if(hunting?.hunt && !hunting.targeting && !battleCompletedRef.current &&
+        !e.altKey && !e.metaKey && !e.ctrlKey && !e.target?.closest?.('summary, a, [role="slider"]')){
+        const pad=/^(?:Digit|Numpad)([1-3])$/.exec(e.code);
+        if(pad){
+          e.preventDefault();
+          if(!e.repeat && hunting.hunt.pick(hunting,Number(pad[1])-1))setTeamState([...hunting.heroes]);
+          return;
+        }
       }
       if (stage.mode === 'RPG' && engineRef.current?.targeting && !battleCompletedRef.current
         && !e.altKey && !e.metaKey && !e.ctrlKey && !e.target?.closest?.('summary, a, [role="slider"]')) {
@@ -2281,7 +2295,9 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const preMatchLocked = stage.mode === 'Smash'
     && !stage.nonCombatTrial
     && preMatchAnnouncement?.locked !== false;
-  const victoryRewardText = stage.isCustomBattle
+  const victoryRewardText = huntPlan(stage) && battleSummary?.mode==='Hunt'
+    ? (lang==='fr'?'Compagnon de la Cité':'City companion')+' · '+stage.displayName[lang]+' · '+(lang==='fr'?'Rang ':'Rank ')+huntGrade(battleSummary)
+    : stage.isCustomBattle
     ? (lang === 'fr'
         ? 'Simulation terminee. Aucun Or, Fragment, Jeton ou progression de campagne n est attribue.'
         : 'Simulation complete. No Gold, Shards, Tokens, or campaign progression is awarded.')
@@ -2325,6 +2341,12 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
     ? engineRef.current?.getObjectiveText?.(lang)
     : null;
   const stageTitle = stage.displayName?.[lang] || stage.name;
+  const hunt = engineRef.current?.hunt;
+  const huntResultLines=battleSummary?.mode==='Hunt' ? [
+    (lang==='fr'?'Parades':'Parries')+' · '+battleSummary.blocks+' · '+(lang==='fr'?'Erreurs':'Misses')+' · '+battleSummary.misses,
+    (lang==='fr'?'Phases parées':'Phases parried')+' · '+battleSummary.stars+'/3',
+    ...(battleSummary.assisted?[lang==='fr'?'Parade automatique · rang A maximum':'Auto-parry · maximum rank A']:[])
+  ] : [];
   const suture = engineRef.current?.suture;
   const battleObjective = suture ? suture.plan.event[lang==='fr'?4:5] : stage.nonCombatTrial
     ? `${lang === 'fr' ? 'Directive A.R.C.A. épreuve' : 'A.R.C.A. trial directive'}: ${smashObjective || stage.nonCombatTrial.objective?.[lang] || stage.nonCombatTrial.objective?.fr || stage.nonCombatTrial.objective?.en}`
@@ -2370,7 +2392,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   // Choose a logical arena once. A change of orientation must never reset a
   // live ATB battle, a pending target or the coordinate system of its actors.
   const [portraitAtEntry] = useState(()=>typeof window!=='undefined' && window.innerHeight>window.innerWidth);
-  const compactDistrict = portraitAtEntry && stage.mode==='RPG' && (stage.districtSuture || stage.rpgDistrict);
+  const compactDistrict = portraitAtEntry && stage.mode==='RPG' && (stage.districtSuture || stage.rpgDistrict || stage.districtHunt);
   const campaignArena = Boolean(campaignFloorMaterial(arenaStage));
   const missionCommandsAvailable = Boolean(sourceScene || raamEncounter || rexEncounter || piratesCurseEncounter || originalFinale || aliensRescueEncounter || sourceAmmunition || sourceAmmoOpponent || tacticsSupportState);
   const targetingPanel = stage.mode === 'RPG' && (
@@ -2545,15 +2567,18 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         <div className="combat-mission-heading">
           <span>{stage.mode === 'Smash' ? (lang === 'fr' ? 'MÊLÉE' : 'MELEE') : stage.mode.toUpperCase()} / {stage.universe}
             {suture && <b data-suture-alert> · {suture.status(engineRef.current,lang)}</b>}
-            {campaignArena && engineRef.current?.maxWaves > 0 && <> · {lang === 'fr' ? 'Vague' : 'Wave'} {engineRef.current.wave}/{engineRef.current.maxWaves}</>}
+            {campaignArena && !hunt && engineRef.current?.maxWaves > 0 && <> · {lang === 'fr' ? 'Vague' : 'Wave'} {engineRef.current.wave}/{engineRef.current.maxWaves}</>}
           </span>
-          <h1 hidden={Boolean(summonCaption)}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stageTitle}</h1>
-          {suture && bossState && bossState.currentHp > 0 && <div className="suture-core-health">
-            <strong>{lang==='fr'?'Cœur':'Core'} · {bossState.name}</strong>
-            <progress value={bossState.currentHp} max={bossState.maxHp} aria-label={lang==='fr'?'PV du cœur':'Core HP'}/>
+          <h1 hidden={Boolean(summonCaption || (hunt && bossState))}>{(stage.isCustomBattle && stage.mode === 'Tactics' && tacticsTerrainState?.battlefieldInfo?.label?.[lang]) || stageTitle}</h1>
+          {(suture || hunt) && bossState && bossState.currentHp > 0 && <div className="suture-core-health">
+            <strong>{hunt?'Phase '+hunt.phase+'/3':lang==='fr'?'Cœur':'Core'} · {bossState.name}</strong>
+            <progress value={bossState.currentHp} max={bossState.maxHp} aria-label={hunt?(lang==='fr'?'PV de la cible':'Target HP'):lang==='fr'?'PV du cœur':'Core HP'}/>
             <b>{Math.ceil(bossState.currentHp)}/{bossState.maxHp} {lang==='fr'?'PV':'HP'}</b>
           </div>}
-          <p hidden={Boolean(summonCaption || rpgEnemyIntent)}>{battleObjective}</p>
+          {hunt && !battleCompleted && <HuntOrders engine={engineRef.current} lang={lang}
+            locked={sessionPaused || !!rpgTargeting || preMatchLocked || !!activeDrawer || combatBooting || !!summonCaption}
+            refresh={()=>setTeamState([...engineRef.current.heroes])}/>}
+          <p hidden={Boolean(hunt || summonCaption || rpgEnemyIntent)}>{battleObjective}</p>
           {rpgEnemyIntent && <RpgEnemyIntent intent={rpgEnemyIntent} lang={lang} speed={speedMultiplier}
             locked={sessionPaused || !!rpgTargeting || preMatchLocked || !!activeDrawer || combatBooting}
             onCycleCover={cover => {
@@ -2598,7 +2623,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
         </nav>
       </header>
       {/* Boss Health Bar Display */}
-      {!suture && bossState && bossState.currentHp > 0 && (
+      {!hunt && !suture && bossState && bossState.currentHp > 0 && (
         <div className="combat-boss-hud">
           <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#e74c3c', marginBottom: '4px', textTransform: 'uppercase' }}>
             {getTranslation(lang, 'bossWarning', { name: bossState.name })}
@@ -2847,7 +2872,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 </strong>
               </div>
             )}
-            {[...trialResultLines, ...smashResultLines, ...tacticsResultLines].length > 0 && (
+            {[...huntResultLines, ...trialResultLines, ...smashResultLines, ...tacticsResultLines].length > 0 && (
               <div style={{
                 width: 'min(520px, 92%)',
                 margin: '0 0 24px 0',
@@ -2859,7 +2884,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
                 fontSize: '11px',
                 lineHeight: 1.7
               }}>
-                {[...trialResultLines, ...smashResultLines, ...tacticsResultLines].map(line => <div key={line}>{line}</div>)}
+                {[...huntResultLines, ...trialResultLines, ...smashResultLines, ...tacticsResultLines].map(line => <div key={line}>{line}</div>)}
               </div>
             )}
             <button

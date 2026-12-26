@@ -191,3 +191,10 @@
   font-size:.86rem;
   font-weight:400;
 }
+.mosaic-wing-list { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); margin:10px 0; }
+.mosaic-district-map .mosaic-wing-list button { display:grid; align-content:start; text-align:left; gap:4px; background:#0b283b; color:#f1f7fb; min-height:56px; padding:10px; font:inherit; border:1px solid #49819a; border-radius:8px; cursor:pointer; overflow-wrap:anywhere; }
+.mosaic-wing-list b,.mosaic-wing-list span:last-child { color:#87ecff; }
+.mosaic-district-map .mosaic-wing-list button:last-child { background:#312537; border-color:#916249; }
+.mosaic-wing-list button:last-child :is(b,span:last-child) { color:#ffd199; }
+.mosaic-wing-list button span:last-child { font-size:.86em; }
+.mosaic-wing-list button:focus-visible { outline:3px solid white; }

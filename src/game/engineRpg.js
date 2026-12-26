@@ -1,3 +1,5 @@
+import { huntPlan, DistrictHunt, huntEnemy } from './districtHunts.js';
+import { drawHuntBeast, paintHuntSignal } from './huntArt.js';
 import { DistrictSuture, suturePlan, sutureOpponents } from './districtRpgMissions.js';
 import { drawSuture } from './sutureArt.js';
 import { advanceFinaleStep, createOriginalFinale, finaleHpFloor, finaleSnapshot, isFinaleBoss } from './originalRpgFinales.js';
@@ -106,11 +108,14 @@ export class EngineRpg {
     this.floorMaterial = campaignFloorMaterial(stage);
     const site = nexusSite(stage) || originalRpgSite(stage) || districtRpgSite(stage);
     this.terrain = site && new RpgNexusTerrain(site);
-    const fault=site && suturePlan(stage);
+    const hunt=site && huntPlan(stage);
+    this.hunt=hunt ? new DistrictHunt(hunt) : null;
+    if(hunt)enemiesData=huntEnemy(hunt,1,enemiesData.huntLanguage||'fr');
+    const fault=site && !hunt && suturePlan(stage);
     this.suture=fault ? new DistrictSuture(fault) : null;
     if (fault) enemiesData=sutureOpponents(fault,enemiesData.sutureLanguage);
     this.opponentControl = stage.customBattle?.opponentControl === 'p2' ? 'p2' : 'cpu';
-    this.singleRoster = stage.customBattle?.singleRoster === true
+    this.singleRoster = !!this.hunt || stage.customBattle?.singleRoster === true
       && Array.isArray(enemiesData.customRoster);
     this.exclusiveEnemyRoster = stage.enemyRosterExclusive === true && !this.singleRoster;
     this.disposed = false;
@@ -184,7 +189,7 @@ export class EngineRpg {
     this.finalePolicy = enemiesData.finalePolicy || null;
     this.enemies = [];
     this.wave = 1;
-    this.maxWaves = this.singleRoster || this.piratesCurseEncounter ? 1 : enemiesData.worldBoss ? 3 : 2;
+    this.maxWaves = this.hunt ? 3 : this.singleRoster || this.piratesCurseEncounter ? 1 : enemiesData.worldBoss ? 3 : 2;
     this.isBossStage = this.singleRoster
       ? enemiesData.customRoster.some(enemy => enemy.isBoss || enemy.isWorldBoss)
       : (enemiesData.bosses?.length || 0) > 0 || !!enemiesData.worldBoss;
@@ -192,6 +197,7 @@ export class EngineRpg {
     this.finalBossChaosTimer = 0;
     
     this.spawnWave();
+    this.hunt?.beginPhase(this);
     preloadSourceProtectionEntityAssetsWave16([...this.heroes,...this.enemies]);
     this.enemies.forEach(actor => {
       const ammunition = getBlackPearlSourceAmmunition(actor);
@@ -482,6 +488,7 @@ export class EngineRpg {
       });
       if (barbossa) this.playSfx('portal');
     } else if (this.singleRoster) {
+      if(this.hunt)this.enemiesData=huntEnemy(this.hunt.plan,w,this.enemiesData.huntLanguage);
       this.enemies = this.enemiesData.customRoster.slice(0, 3).map((template, index) => {
         const isWorldBoss = template.isWorldBoss === true;
         const isBoss = template.isBoss === true || isWorldBoss;
@@ -2295,7 +2302,9 @@ export class EngineRpg {
       if (this.victoryTimer > 120 && !this.completionReported) {
         this.completionReported = true;
         const alive = this.heroes.some(h => h.currentHp > 0);
-        this.onComplete(alive && this.originalFinale?.ticks !== 0 ? 'victory' : 'defeat');
+        const result=alive && this.originalFinale?.ticks !== 0 ? 'victory' : 'defeat';
+        if(this.hunt)this.onComplete(result,this.hunt.summary(this.stage.id));
+        else this.onComplete(result);
       }
       return;
     }
@@ -2387,6 +2396,7 @@ export class EngineRpg {
     this.advanceActions();
     this.terrain?.tick(this);
     this.suture?.tick(this);
+    this.hunt?.tick(this);
     advanceEventContacts(this);
     [...this.heroes, ...this.enemies].forEach(tickCombatEventBuffs);
     // Repair legacy/event HP writes before wave/victory checks. A body falling
@@ -2451,6 +2461,7 @@ export class EngineRpg {
         this.enemyGlobalRecovery = 90;
         this.spawnWave();
         this.suture?.openCore(this);
+        this.hunt?.beginPhase(this);
       } else {
         this.gameOver = true;
         this.clearPendingActions();
@@ -2715,7 +2726,11 @@ export class EngineRpg {
     const scale = this.getDepthScale(e.y);
     const lift = e.rpgControlTicks > 0 ? 16 * scale : 0;
     const heroSpriteActor = resolveCombatHeroSpriteActor(e);
-    if (this.suture && Number.isInteger(e.sutureShard)) {
+    if (this.hunt && e.huntPhase) {
+      if(e.currentHp<=0)return;
+      const charge=this.hunt.rest?0:1-this.hunt.ticks/this.hunt.duration;
+      drawHuntBeast(ctx,this.hunt.plan.site,e.x,e.y-lift,Math.min(this.width*.216,this.height*.33),e.huntPhase,animTime,charge,e.state==='hit');
+    } else if (this.suture && Number.isInteger(e.sutureShard)) {
       if(e.currentHp<=0)return;
       drawSuture(ctx,this.suture.plan,e.sutureShard,e.x,e.y-lift,this.getCombatantBounds(e).height,
         animTime,e.state==='hit',this.suture.fractured);
@@ -2907,6 +2922,7 @@ export class EngineRpg {
       if (this.terrain) {
         drawCampaignFloor(ctx, this.stage, this.width, this.height, this.getFloorHorizon());
         this.terrain.draw(ctx, this);
+        if(this.hunt)paintHuntSignal(ctx,this);
       }
       const selected = this.getSelectedHero();
       drawFloorObjective(ctx, this.stage, this.width, this.height, this.getFloorHorizon(),

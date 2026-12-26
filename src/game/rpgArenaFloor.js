@@ -287,7 +287,7 @@ export function drawCampaignFloor(ctx, stage, width, height, horizon) {
     paintFloor(ctx, width, height, horizon, palette);
     return true;
   }
-  const skyline = stage.districtSuture || stage.isCustomBattle ? districtRpgSite(stage) : null;
+  const skyline = stage.districtSuture || stage.districtHunt || stage.isCustomBattle ? districtRpgSite(stage) : null;
   let layer = layers.get(ctx);
   if (!layer || layer.skyline !== skyline || layer.palette !== palette || layer.horizon !== horizon || layer.width !== width || layer.height !== height) {
     const bitmap = document.createElement('canvas');

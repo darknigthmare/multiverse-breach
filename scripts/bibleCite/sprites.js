@@ -1,9 +1,17 @@
+import { drawHuntBeast } from '../../src/game/huntArt.js';
 import { drawWarden } from '../../src/game/sanctumSprite.js';
 import { drawSuture } from '../../src/game/sutureArt.js';
 export { paintDistrictSky } from '../../src/game/districtSkyline.js';
 
 export function sheet(site,layer) {
   const canvas=document.createElement('canvas');
+  if(layer==='hunt'){
+    canvas.width=480;
+    canvas.height=160;
+    const c=canvas.getContext('2d');
+    for(let i=0;i<3;i++)drawHuntBeast(c,site,80+i*160,140,110,i+1,13*i);
+    return canvas;
+  }
   const warden=layer==='warden';
   const columns=warden?3:4;
   const cell=warden?160:128;

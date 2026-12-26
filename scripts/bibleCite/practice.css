@@ -41,3 +41,6 @@ body { margin:0; }
 
 #training article button[data-depths] { background:#14343a; color:#88ffe6; border-radius:0 0 9px 9px; }
 #training article button[data-keeper] { border-radius:0; }
+#training article button.practice-counter:not(:last-child) { border-radius:0; }
+#training article button[data-worksite-demo] { background:#12283a; color:#95eeff; }
+#training article button[data-wing="1"] { background:#312537; color:#ffd199; }

@@ -255,12 +255,13 @@ Dans l’[atlas des terrains](terrains.html?world=Halo), la vue RPG donne accès
 | Fichier | Format | Placement |
 |---|---|---|
 | sky.png | 432 × 144, opaque | Aligner le bas du panorama sur l’horizon, derrière le sol et les acteurs. Recadrer sur les côtés en portrait. |
+| hunt.png | 480 × 160, transparent | Trois métamorphoses de 160 × 160. Pivot à 80, 140 dans chaque case. |
 | warden.png | 480 × 40, transparent | Trois phases de 160 × 40. Placer l’œil à 80, 20 dans chaque case. |
 | shards.png | 512 × 128, transparent | Trois éclats puis le cœur, cases de 128 × 128. Appui à 64, 115. Uniquement dans les 286 Sutures. |
 
 Les 525 panoramas ont des pixels distincts. Les 525 sentinelles partagent neuf familles de silhouettes. Les essais de l’atlas couvrent les deux langues, le changement de quartier et trois largeurs. Les contrôles de planche vérifient le contenu de chaque case et l’absence de pixels opaques sur le pourtour. Les motifs et les couleurs n’attestent pas une correspondance visuelle exacte à chaque univers.
 
-Pour régénérer les 1 336 PNG avec leur index par univers, lancer les commandes suivantes depuis le dépôt. Le dernier parcours utilise les pages de test du serveur Vite local.
+Pour régénérer les 1 861 PNG avec leur index par univers, lancer les commandes suivantes depuis le dépôt. Le dernier parcours utilise les pages de test du serveur Vite local.
 
 ```sh
 npm run bible:cite
@@ -330,3 +331,71 @@ python3 scripts/bibleCite/watch.py
 python3 scripts/bibleCite/watchGuild.py
 python3 scripts/browserWatchCampaign.py --url http://127.0.0.1:5173
 ```
+
+### Traques de quartier
+
+Dans **Modes → RPG → Toutes les opérations → Traques**, choisis un quartier disponible. Consulte le lieu et la fiche des trois métamorphoses avant de lancer ton équipe. Les 525 contrats ont des identifiants permanents et un palmarès séparé. Le jeu filtre les univers selon les accès du profil. Le compagnon, les records et le rang récompensent cette activité facultative. Les Traques laissent intacts l’or et la progression des missions numérotées.
+
+**Parer.** Attends le signal, lis le nom de la cible et touche les bornes numérotées dans l’ordre indiqué. Au clavier, utilise les touches **1**, **2** et **3**. La première forme exige une borne, la suivante deux et la dernière trois. La séquence dépend du terrain et de la réponse précédente. Le délai se raccourcit au fil des transformations. La pause et le ciblage suspendent le signal.
+
+**Riposter.** Une séquence correcte retire 18 % des PV maximaux de la forme actuelle, remet son ATB à zéro, brise sa garde, réactive les bornes et donne 10 points de spécial aux alliés debout. Une touche incorrecte ou une réponse tardive déclenche l’attaque sur la cible annoncée. La cible reste celle du début du signal, même si elle tombe avant l’impact.
+
+| Famille | Conséquence supplémentaire de l’impact |
+|---|---|
+| Noctule de suie | La cible disponible perd 45 ATB. |
+| Scarabée des remparts | La carapace résiste pendant trois secondes. |
+| Crabe des treuils | La cible perd 25 points de spécial. |
+| Raie des courants | Les membres disponibles de l’équipe perdent 18 ATB. |
+| Méduse des crues | La méduse récupère 8 % de ses PV maximaux. |
+| Cigale de verre | Le spécial de la cigale est prêt. |
+| Grand-duc des cimes | Le rapace gagne 65 ATB si aucune action n’est en attente. |
+| Mante du miroir | La mante frappe aussi un second allié. |
+| Lanterne des puits | Les recharges en cours s’allongent de deux secondes. |
+
+**Préparer la sortie.** Le diadème du sanctuaire local protège d’une première erreur par combat. Une maîtrise des Veilleurs dans le même univers accorde une seconde de plus à chaque signal. Ces deux avantages restent acquis. Les maîtrises des nouvelles ailes de la Cité donnent des broches, indépendamment des Veilleurs.
+
+**Obtenir S.** Réussis au moins une parade dans chacune des trois phases, sans faute ni parade automatique. Une erreur absorbée par le diadème compte pour le rang. Les meilleurs résultats persistent après une nouvelle tentative. Utilise **Victoires à améliorer** pour retrouver les contrats terminés sous le rang S et **Rang S** pour revoir tes meilleurs parcours. La première victoire du quartier libère une balise. Dans Traques, équipe ou retire ce compagnon. Dans la Cité, il indique la direction du panorama non visité le plus proche quand aucun trajet prioritaire ne prend la main. Il faut toujours atteindre le panorama à pied.
+
+[Voir les trois formes dans l’atlas](terrains.html?world=Nexus%20de%20Convergence) · [Essayer un atelier](interieurs.html?world=Halo&wing=2)
+
+**Vérifications.** Le moteur a achevé les 525 contrats avec une équipe de test. Deux passages ont pris respectivement 636 833 et 643 688 pas de simulation. Le test envoie la première séquence de chaque phase et laisse le combat automatique poursuivre. Les neuf effets d’erreur sont testés séparément. Deux parcours Chromium vont du titre au déploiement, à la victoire, au rechargement et à la Cité avec un profil de test. Ils utilisent le français au clavier (1 280 × 860) et l’anglais au tactile (390 × 844). Le parcours au clavier a obtenu S avec 18 parades sans assistance, celui au tactile a obtenu A avec assistance. Les deux parcours ont vérifié le filtre de rang et l’équipement du compagnon après rechargement. Ces mesures couvrent les mécanismes. L’équilibrage avec des équipes de niveaux différents reste à évaluer.
+
+```sh
+npm run test:hunts
+python3 scripts/browserDistrictHunts.py --url http://127.0.0.1:5173/index.html
+```
+
+### Cité-Mosaïque · Les ateliers de quartier
+
+Dans le plan du quartier, choisis l’enseigne turquoise **1** ou l’enseigne ambrée **2**. Le personnage marche jusqu’à la porte. Appuie sur **E** ou **Interagir** pour passer le seuil. Il faut terminer ou quitter la sortie en cours pour choisir un autre atelier. Les portes restent accessibles quand le raccourci est fermé, dès la première visite.
+
+| Périmètre vérifié | Résultat |
+| --- | ---: |
+| Quartiers avec deux ailes visitables | 525/525 · 100 % |
+| Portes au pied des façades | 1 050/1 050 · 100 % |
+| Trajets depuis le point d’arrivée, raccourci fermé puis ouvert | 2 100/2 100 · 100 % |
+| Plateaux résolus en Service puis en Maîtrise dans la Bible hors ligne | 2 100/2 100 · 100 % |
+| Ateliers avec les deux étoiles et la broche testés dans la Bible | 1 050/1 050 · 100 % |
+
+Les ailes utilisent le volume des bâtiments existants. Dans 524 quartiers, les entrées occupent la tour et la halle du circuit extérieur. Dans le dernier, elles desservent une salle d’exercices et une cuisine. Le motif architectural détermine le métier. Le tracé de la route locale et le lieu influencent la grille. Les vues reprennent les matériaux, le panorama et les couleurs de la guilde. La fiche de fin révèle un détail du quartier. Les quatre familles partagent leurs règles et le système de dessin. Les 2 100 configurations initiales distinctes tiennent compte de la disposition, des commandes numérotées et du câblage.
+
+| Activité | Portes | Objectif | Solution minimale en Service puis en Maîtrise, selon le lieu |
+| --- | ---: | --- | --- |
+| Chambre des prismes | 262 | Tourner quatre puis six miroirs vers le losange doré | 2 à 4 puis 4 à 6 coups |
+| Tableau de distribution | 263 | Chaque lampe inverse ses voisines câblées. Garder une puis deux lampes éteintes | 3 à 4 puis 5 à 9 coups |
+| Réserve de livraison | 282 | Pousser une puis deux caisses jusqu’aux quais sans pouvoir les tirer | 2 à 18 puis 5 à 33 coups |
+| Galerie de convoyage | 243 | Glisser de mur en mur et s’arrêter dans l’ordre sur trois puis quatre quais | 6 à 23 puis 16 à 34 coups |
+
+Touche le plateau ou les boutons. Au clavier, utilise les chiffres, les flèches ou ZQSD/WASD selon le métier. **Retour arrière** annule un coup, **R** relance le plateau, **P** suspend la partie et **Échap** revient en arrière. Valide la victoire avec **E** ou le bouton de confirmation. Le Service ouvre la Maîtrise, qui permet de porter une broche aux couleurs de la guilde sur l’éclaireur des intérieurs. Le jeu conserve les meilleurs parcours validés des deux rangs. Quitter une tentative abandonne les coups en cours. Les victoires sont rejouées avant validation et vérifiées à la lecture de la sauvegarde. Ces activités laissent les quêtes de la rue et les tenues déjà gagnées intactes.
+
+Dans la [Bible des intérieurs](interieurs.html?world=Halo&wing=2), les essais utilisent les mêmes commandes avec une progression temporaire séparée. Le paramètre `wing` vaut `1` ou `2`. Chromium a rejoué tous les plateaux de cette version hors ligne. Les essais du jeu complet depuis le plan ont porté sur deux quartiers, en français au clavier (1 280 × 800) et en anglais au tactile (390 × 844). Les quatre familles ont aussi été testées en entraînement, jusqu’au portrait 320 × 620 et au paysage 844 × 390.
+
+Contrôles reproductibles depuis la racine du dépôt
+
+```sh
+node --test scripts/mosaicWorksites.test.mjs
+node scripts/bibleCite/interiors.mjs
+python3 scripts/bibleCite/worksites.py --all
+```
+
+L’option `--url` accepte l’adresse de la scène de test `scripts/fixtures/city-extinction.html` servie localement pour ajouter les deux parcours du jeu.

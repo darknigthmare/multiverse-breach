@@ -3,14 +3,17 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { wardrobeInsignia, wardrobeInlays } from '../../src/game/wardrobe.js';
 import { inlaySample } from '../../src/game/wardrobeInlays.js';
+import { expeditionMantles } from '../../src/game/expeditionMantles.js';
 import { dossiers } from './dossiers.mjs';
 
 export const output = new URL('../../docs/bible/costumes.html', import.meta.url);
 
 function samplesFor(records){
-  const fabric={},maps={};
+  const fabric={},maps={},mantles={};
   for(const row of records){
     if(!row.id || !row.universe)continue;
+    const choices=expeditionMantles(row);
+    if(choices.length)mantles[row.id]=choices;
     const finishes=[...wardrobeInlays(row),...wardrobeInsignia(row)];
     maps[row.id]=finishes.map(item=>{
       const key=item.stamp+'-'+(item.key==='nexus' && ['armure','machine'].includes(item.cut)?1:0);
@@ -21,13 +24,14 @@ function samplesFor(records){
       return key;
     });
   }
-  return JSON.stringify({fabric,maps}).replaceAll('<','\\u003c');
+  return JSON.stringify({fabric,maps,mantles}).replaceAll('<','\\u003c');
 }
 
 export function render(records) {
   const page = readFileSync(new URL('./compendium.html', import.meta.url), 'utf8');
   const data = JSON.stringify(records).replaceAll('<', '\\u003c');
-  const html = page.replace('{{SAMPLES}}', () => samplesFor(records)).replace('{{DOSSIERS}}', () => data);
+  const brush=readFileSync(new URL('../../src/game/mantlePixels.js',import.meta.url),'utf8').replaceAll('export function ', 'function ');
+  const html = page.replace('{{PIXELS}}',()=>brush).replace('{{SAMPLES}}', () => samplesFor(records)).replace('{{DOSSIERS}}', () => data);
   if (Buffer.byteLength(html) >= 4_000_000) throw Error('Le recueil dépasse le budget de 4 Mo.');
   return html;
 }

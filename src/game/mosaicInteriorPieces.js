@@ -49,6 +49,13 @@ export function paintScout(ctx,outfit){
   if(outfit?.suit)suitLayer(ctx,outfit.suit,false);
   bitmap(ctx,scout,palette,4);
   if(outfit?.suit)suitLayer(ctx,outfit.suit,true);
+  if(outfit?.brooch){
+    const {wing,orbit,stitch}=outfit.brooch;
+    ctx.fillStyle=ink;ctx.fillRect(2,3,14,13);
+    ctx.fillStyle=orbit;ctx.fillRect(4,5,10,9);
+    ctx.fillStyle=stitch;ctx.fillRect(wing?4:7,wing?8:4,wing?10:4,wing?3:11);
+    ctx.fillStyle=pearl;ctx.fillRect(8,8,3,3);
+  }
   if(outfit?.crest){
     const {stitch,coat,seed}=outfit.crest;
     ctx.fillStyle=ink;ctx.fillRect(-18,-31,36,13);

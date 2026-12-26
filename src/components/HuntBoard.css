@@ -1,0 +1,20 @@
+.sc-board.hunt-board {background:linear-gradient(120deg,#1d192b,#0d1930 60%);border-color:#806348}
+.sc-board.hunt-board summary {color:#ffd69c}
+.hb-dossier {display:grid;grid-template-columns:minmax(180px,34%) minmax(0,1fr);align-items:center;gap:20px;padding:18px;border-top:1px solid #735b42}
+.hb-beast {background:#0b1528;border:1px solid var(--hunt);border-radius:8px;overflow:hidden}
+.hb-beast canvas {display:block;max-width:100%;height:auto;margin:auto}
+.hb-beast>div {display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.hunt-board .hb-beast button {padding:3px;border-radius:0;font-size:13px}
+.hb-brief h3 {color:var(--hunt);font:800 24px/1.2 system-ui;margin:0}
+.hb-brief small,.hb-brief b {color:#ffdc95}
+.hb-site,.hb-help,.hb-actions {display:flex;flex-wrap:wrap;gap:5px}
+.hb-site span {color:#ddecff;background:#172e47;border-radius:4px;padding:3px 7px;font:650 13px/1.4 system-ui}
+.hb-help span {color:#b6c4d7;font-size:13px}
+.hb-help span[data-active=true] {color:#91ffdf}
+.hunt-board button[data-hunt-launch] {color:#1e1720;background:#ffcd83;font-weight:800}
+.hunt-board button[data-hunt-launch]:hover:enabled {background:#ffe5bd}
+.hunt-board .hb-prize {font-size:13px;color:#b5cbe4}
+@media(max-width:780px){
+  .hb-dossier {grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+  .hb-beast canvas {max-height:144px;width:100%;object-fit:contain}
+}

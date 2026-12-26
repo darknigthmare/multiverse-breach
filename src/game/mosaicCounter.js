@@ -1,3 +1,4 @@
+import { equippedBrooch } from './mosaicWorksites.js';
 import { equippedCrest, sanctumActions, transactSanctum } from './mosaicSanctum.js';
 import { equippedSuit, transactDescent } from './mosaicDescent.js';
 import { interiorFor } from './mosaicInterior.js';
@@ -91,6 +92,8 @@ export function counterRecord(progress,id,room){
 // Only the local scout is recoloured. Party heroes keep their wardrobe.
 export function counterOutfit(progress){
   const result={};
+  const brooch=equippedBrooch(progress);
+  if(brooch)result.brooch={wing:brooch.wing,...guildColors(interiorFor(brooch.world))};
   const crest=equippedCrest(progress);
   if(crest)result.crest={...guildColors(crest),seed:crest.seed};
   const suit=equippedSuit(progress);

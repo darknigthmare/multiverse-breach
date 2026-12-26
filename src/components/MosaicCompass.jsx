@@ -2,7 +2,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, use
 import { getMosaicCityLayout } from '../game/mosaicCityLayout.js';
 import { drawMosaicArrival } from '../game/mosaicCityTerrain.js';
 import { getCityStory } from '../game/mosaicCityStories.js';
-import { filterCityAtlas } from '../game/mosaicCityAtlas.js';
+import { filterCityAtlas, worksiteFilter } from '../game/mosaicCityAtlas.js';
 import MosaicCityRelays from './MosaicCityRelays.jsx';
 import MosaicPostcards from './MosaicPostcards.jsx';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
@@ -139,6 +139,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const crests=interiors.filter(e=>e.challenge.sanctum?.best).length;
   const camps=interiors.filter(e=>e.challenge.sanctum?.turn).length;
   const showingSanctums=['sanctums','camps','crests'].includes(filter);
+  const matchWing=worksiteFilter(filter);
+  const wings=interiors.flatMap(e=>e.challenge.wings || []);
+  const services=wings.filter(w=>w.normal).length;
+  const pins=wings.filter(w=>w.master).length;
   const counters=interiors.filter(e=>e.challenge.counter).length;
   const guards=interiors.reduce((v,e)=>v+e.challenge.wins,0);
   const goods=interiors.reduce((v,e)=>v+e.challenge.goods,0);
@@ -213,6 +217,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <option value="depths">{fr?'Souterrains à terminer':'Unfinished vaults'} · {interiors.length-suits}</option>
               <option value="sanctums">{fr?'Sanctuaires ouverts à terminer':'Open sanctums to clear'} · {suits-crests}</option>
               <option value="camps">{fr?'Sanctuaires à reprendre':'Resume sanctums'} · {camps}</option>
+              <option value="services">{fr?'Ateliers · Services à rendre':'Worksites · Shifts to clear'} · {wings.length-services}</option>
+              <option value="masterWings">{fr?'Ateliers · Maîtrises ouvertes':'Worksites · Ready for mastery'} · {services-pins}</option>
+              <option value="pins">{fr?'Broches gagnées':'Earned pins'} · {pins}</option>
               <option value="crests">{fr?'Diadèmes gagnés':'Earned crests'} · {crests}</option>
               <option value="counters">{fr?'Comptoirs ouverts':'Open counters'} · {counters}</option>
               <option value="guardians">{fr?'Gardiens à terminer':'Unfinished guardians'} · {interiors.filter(e=>e.challenge.wins<2).length}</option>
@@ -235,6 +242,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
       {filter==='depths' && <p data-depths-total="">
         {fr?'Tenues Nexus de l’éclaireur':'Nexus scout suits'} · {suits}/{interiors.length} · {percent(suits,interiors.length)}
         {' · '}{fr?'Plan du quartier → Annexe et souterrain':'District map → Annex and underground'}
+      </p>}
+      {matchWing && <p data-wing-total="">
+        {fr?'Broches':'Pins'} · {pins}/{wings.length} · {percent(pins,wings.length)}
+        {' · '}{fr?'Services rendus':'Shifts cleared'} · {services}/{wings.length}
       </p>}
       {showingSanctums && <p data-sanctum-total="">
         {fr?'Diadèmes':'Crests'} · {crests}/{interiors.length} · {percent(crests,interiors.length)}
@@ -280,6 +291,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               {(filter==='guardians' || filter==='counters') && entry.challenge && <small data-guardian-label="">
                 {entry.challenge.guardian} · {entry.challenge.counter?entry.challenge.wins+'/2':fr?'Verrouillé':'Locked'}
               </small>}
+              {matchWing && entry.challenge?.wings?.filter(matchWing).map(w=>
+                <small key={w.wing} data-wing-label={w.wing}>
+                  {w.wing+1} · {w.label} · {w.location} {w.master?'★★':w.normal?'★':''}
+                </small>)}
               {showingSanctums && entry.challenge?.sanctum && <small data-sanctum-label="">
                 {entry.challenge.sanctum.name}
                 {!!entry.challenge.sanctum.turn && (fr?' · Reprendre au tour ':' · Resume turn ')+entry.challenge.sanctum.turn}

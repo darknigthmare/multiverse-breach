@@ -1,3 +1,4 @@
+import { resolveMantle } from './expeditionMantles.js';
 import { inlayKeys, planInlay, archiveBadge } from './wardrobeInlays.js';
 import { unlockedSpritePalette } from './spritePalette.js';
 import { OFFICIAL_COSTUMES_R14, WARDROBE_RESEARCH_R14, WARDROBE_SOURCE_SCOPES_R14 } from './wardrobeOfficialR14.js';
@@ -174,6 +175,9 @@ const LEGACY_COLOR_KEYS=['primaryColor','secondaryColor','weaponColor','color'];
 export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={}) {
   if(!actor || !wardrobeActorKey(actor))return actor;
   if(!selectedId || selectedId==='default' || options.sourceLocked)return actor;
+  const mantle=resolveMantle(actor,selectedId);
+  if(mantle)return {...actor,mantleId:mantle.id,
+    activeSkin:{id:mantle.id,name:mantle.name,colors:{},kind:'animated-mantle',canonical:false}};
   const inlay=ownedInlay(actor,selectedId,options.inventory);
   if(inlay)return actor.sourceLocked || actor.sourceSceneId ? actor : {
     ...actor,inlay,activeSkin:{id:selectedId,name:inlay.name,colors:{},kind:'nexus-inlay',canonical:false}
@@ -201,6 +205,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
   return {...actor,...colors,activeSkin:skin,spritePalette:skin};
 }
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
+  if(resolveMantle(actor,selectedId))return 'ANIMATED_MANTLE';
   if(ownedInlay(actor,selectedId,inventory))return 'NEXUS_INLAY';
   if(ownedFieldVariant(actor,selectedId,inventory))return 'FIELD_VARIANT';
   if(!selectedId || selectedId==='default')return 'ORIGIN';

@@ -1,3 +1,4 @@
+import huntIds from './districtHunts.json' with { type: 'json' };
 import routes from './districtRoutes.json' with { type: 'json' };
 import { interiorFor } from './mosaicInterior.js';
 
@@ -63,6 +64,6 @@ export function districtRpgSite(stage){
   if(stage.isCustomBattle || stage.customBattle){
     if(!stage.isCustomBattle || stage.customBattle?.opponentControl!=='cpu' || stage.rpgDistrict!==stage.universe)return null;
   }else if(!Number.isSafeInteger(Number(stage.id)) || Number(stage.id)<=0 || !stage.name ||
-    stage.universe==='Nexus de Convergence' || stage.finalGameBoss)return null;
+    (stage.universe==='Nexus de Convergence' && !(stage.districtHunt && stage.id===huntIds[stage.universe])) || stage.finalGameBoss)return null;
   return districtSiteFor(stage.universe);
 }

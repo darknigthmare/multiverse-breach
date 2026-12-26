@@ -10,12 +10,26 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
+## Ajouts depuis `dc1fe5c42`
+
+[Traques de quartier](TERRAINS.md#traques-de-quartier) · [Ateliers de la Cité](CITE.md#portes-et-broches) · [Agents du Nexus](doublures.html) · [Pièces Expéditions](costumes.html#arca_nova)
+
+Les activités s’appuient sur les lieux du catalogue, avec quatre familles de plateaux et neuf familles de créatures. Le bilan distingue les pièces superposées, les tenues fixes et les planches de corps validées.
+
 ## Avancement par critère
 
 Les 21 univers de base et les 504 univers optionnels représentent 525 univers jouables. Le compte des personnages inclut l’Ancre. Chaque pourcentage a son propre dénominateur. Une couverture complète mesure ici la présence d’une fonctionnalité, d’un texte ou d’un contrôle précis. La conformité artistique et l’équilibrage nécessitent des revues distinctes.
 
 | Critère vérifié | Couverture | Reste |
 |---|---:|---:|
+| Cité, ateliers avec deux rangs et une broche | 1 050/1 050 · 100 % | 0 |
+| Cité, plateaux de Service et de Maîtrise résolus | 2 100/2 100 · 100 % | 0 |
+| RPG, Traques à trois phases terminées en simulation | 525/525 · 100 % | 0 |
+| Cité, compagnons obtenus par les Traques en simulation | 525/525 · 100 % | 0 |
+| Agents de terrain, spéciales de huit images | 19/19 · 100 % | 0 |
+| Expéditions, porteurs équipables dans les 24 univers originaux | 81/81 · 100 % | 0 |
+| Expéditions, porteurs équipables dans le catalogue complet | 81/1 912 · 4,24 % | 1 831 |
+| Expéditions, cases avec attache dans les 89 feuilles | 1 580/1 592 · 99,25 % | 12 |
 | Cité, quartier thématique et traversée bilingue | 525/525 · 100 % | 0 |
 | Cité, traversées réalisées dans les deux sens | 1 050/1 050 · 100 % | 0 |
 | Cité, bâtiments repères des mondes originaux | 24/24 · 100 % | 0 |
@@ -217,3 +231,51 @@ python3 scripts/browserPortalEquipment.py --url http://127.0.0.1:5173
 ```
 
 Le relevé initial incluait notamment 110 tests Combat, 198 Kart, 632 Portail, 40 sur les épreuves pacifiques et 10 sur les recueils. Les groupes de tests peuvent se recouper. Le catalogue et le dossier du Portail sont aussi passés dans 12 configurations de navigateur. Les profils complet, de base, Halo et mixte ont été chargés avec l’application React. Le registre DLC et les manifestes des extensions et des karts ont été vérifiés. Oxlint conserve les 16 avertissements antérieurs. La compilation de production Vite a été vérifiée sans recopier `public/`. Le cycle complet de `npm run build` et ses contrôles préalables restent à exécuter.
+
+### Les 19 agents de terrain du Nexus
+
+[Ouvrir la galerie des doublures](doublures.html) · [Voir Soline](doublures.html?gear=fan) · [Voir Ajonc en anglais](doublures.html?lang=en&gear=signal)
+
+Les 19 agents de terrain du Nexus ont chacun une spéciale animée sur huit images, soit 152 poses de spéciale. Ajonc émet trois échos avec son antenne. Soline déploie cinq prismes et Basalte entraîne un bélier à deux vérins. Un bras se déplie, un outil se déplace ou le châssis se soulève avant que l’effet se dissipe. Le RPG et la Mêlée se servent du moment d’impact fourni par le combat. Les pouvoirs, les dégâts et les collisions conservent leurs règles. Les projections du HUD gardent la mention **ART PENDING**.
+
+Les 19 images de corps écartées ont été comparées à l’inventaire du dépôt. Les 19 empreintes correspondent toujours aux fichiers refusés. Les doublures originales restent donc en service. Les 19 agents ont désormais une planche exportable chacun **(19/19, 100 %)**. Le nombre de porteurs avec planche propre validée reste **1 893/1 912 (99,01 %)**. Le choix d’une palette ou d’une finition ne lève aucune restriction de source.
+
+**Mode d’emploi.** Sélectionne une carte pour agrandir son agent. Change de posture ou de palette, retourne la vue puis choisis une image pour arrêter la lecture. Le contrôle de calque permet de télécharger le corps, l’équipement dorsal, les effets ou leur assemblage. Les boutons **Planche PNG** et **Repères JSON** suivent la direction et la palette affichées. Le portrait reste réservé au HUD.
+
+| Propriété | Réglage |
+|---|---|
+| Planche | 896 × 512 pixels, transparente, sans ombre au sol ni étiquette |
+| Grille | 8 colonnes et 8 lignes de 112 × 64 pixels, appui à 56, 56 dans chaque case |
+| Lignes | Repos, course, saut, attaque, spéciale, garde, impact et K.-O. |
+| Lecture | De gauche à droite. Chaque image dure 7, 4, 7, 3, 4, 7, 7 ou 7 pas de simulation selon la ligne, à 60 pas par seconde. Le K.-O. garde sa pose. |
+| Superposition | Équipement dorsal, corps articulé puis effets. Les lignes sans effet restent transparentes sur le calque supérieur. |
+
+Les tests ont exercé la présentation de l’impact et de la fin de combat du RPG, puis les 19 super-attaques dans la simulation de Mêlée. Le contrôle des calques couvre 76 PNG et 1 216 cases assemblées, leurs marges, les appuis au sol, le survol et la recomposition des trois couches. La galerie a été testée hors ligne dans Chromium en français et en anglais à 1 280 × 860, 390 × 844, 320 × 620 et 844 × 390. La planche de contrôle à 72 pixels compare le repos et la spéciale sur cinq sols du jeu. Ce contrôle technique laisse ouverte la validation artistique de chaque pose et de chaque tenue.
+
+```sh
+node --test scripts/nexusStandInMoves.test.mjs scripts/paletteFallback.test.mjs scripts/wardrobeInlays.test.mjs
+npm run bible:cite
+python3 scripts/bibleCite/crew.py --zip doublures.zip --shots /tmp/galerie-nexus
+```
+
+### Vestiaire · Collection Expéditions
+
+Depuis le vestiaire, **81/81 porteurs des 24 univers originaux (100 % de ce groupe, 4,24 % des 1 912 fiches)** ont deux pièces animées incluses. Le joueur compare les modèles Nexus et Crossover au repos, en course, en attaque et en garde. « Animer » lance les deux aperçus. Équiper une pièce remplace la tenue ou la finition du même emplacement, conserve la palette débloquée et les caractéristiques, puis réutilise le choix enregistré dans `heroSkins`. Les scènes verrouillées conservent leur tenue.
+
+| Mesure | Couverture |
+| --- | ---: |
+| Pièces animées portables | 81 Nexus + 81 Crossover = 162/162 |
+| Masques des deux calques distincts sur les quatre images | 162/162, répartis sur 12 patrons |
+| Feuilles de corps reliées à la collection | 89 |
+| Cases munies d’une attache | 1 580/1 592 · 99,25 % |
+| Bandes PNG exportables depuis la Bible | 324, soit 1 296 cases |
+
+Le dos et le plastron encadrent le sprite animé dans le rendu commun au Nexus, au RPG, à la mêlée et à la tactique. La première attache est réglée par porteur, puis le suivi des autres poses est calculé hors jeu à partir de la planche. Douze cases de Mirelle très basses, sans corps exploitable ou réservées aux effets restent libres. Les poses K.-O. et les feuilles sans correspondance n’affichent aucune pièce. Le relevé quantifie les points d’attache. Il reste à vérifier visuellement les mouvements rapides et les croisements avec les armes, notamment sur les attaques à grande amplitude.
+
+**Comptage séparé.** Ces pièces modifient la silhouette par superposition. Les 75 sprites fixes existants, les doublures et les droits des boosters conservent leur statut. Aucune approbation artistique supplémentaire. Le nombre de découpes distinctes est calculé sur les masques de transparence avant superposition au corps. Les deux pièces d’un héros reprennent deux patrons différents.
+
+Dans la [Bible des costumes](costumes.html#arca_nova), la table Expéditions présente les deux pièces sans personnage. On peut isoler le dos ou le plastron et lire quatre images au pas à pas ou en boucle. Chaque bouton PNG exporte un calque transparent de 256 × 56 px en quatre cellules de 64 × 56 px, col en (32, 12). Le fichier fonctionne hors ligne.
+
+Vérification depuis la racine du dépôt complet avec `node scripts/buildMantleBindings.mjs --check`, `node --test scripts/expeditionMantles.test.mjs scripts/bibleCostumes/costumes.test.mjs`, `python3 scripts/bibleCostumes/samples.py` et, sur le serveur de développement, `python3 scripts/browserMantles.py`. Le parcours du vestiaire couvre les largeurs de 320, 390 et 1 280 px en français ou en anglais. Le parcours de la Bible vérifie les quatre fichiers PNG indépendants de deux héros et l’absence de la collection sur une fiche extérieure.
+
+L’export groupé se fait avec `python3 scripts/bibleCostumes/exportMantles.py --output Planches.zip` avec Playwright, Chromium et Pillow. L’outil appelle les boutons d’export du guide hors ligne. Il vérifie les dimensions des 324 PNG, la présence de pixels opaques et transparents et les marges libres des 1 296 cases, puis relit l’archive ZIP et son manifeste.

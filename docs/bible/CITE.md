@@ -2,6 +2,12 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## Portes et broches
+
+Depuis le plan d’un quartier, choisis l’une des deux enseignes numérotées. À la porte, interagis pour jouer le Service, puis la Maîtrise. Dans l’index de l’atlas, les filtres **Services à rendre**, **Maîtrises ouvertes** et **Broches gagnées** comptent les ateliers des mondes accessibles. Chaque quartier apparaît une fois et indique les portes correspondantes. La recherche reconnaît aussi le métier et le nom du lieu.
+
+[Essayer la seconde porte](interieurs.html?world=Neon%20Requiem&wing=2) · [Commandes et quatre métiers](TERRAINS.md#cité-mosaïque--les-ateliers-de-quartier) · [Gagner un compagnon en Traque](TERRAINS.md#traques-de-quartier)
+
 ## Après le caveau
 
 Une fois le caveau libéré, choisis **Sanctuaire** à la porte de l’annexe pour obtenir un diadème. Dans la Bible, utilise [l’essai libre](interieurs.html?world=Neon%20Requiem&sanctum=1). Le [guide des terrains](TERRAINS.md) détaille les phases du combat et la reprise de partie. Les nouvelles [épreuves des Veilleurs](veilleurs.html) permettent aussi de spécialiser les deux modules du quartier.

@@ -150,10 +150,20 @@ export function filterCityRelays(entries, { currentId, filter = 'locked', query 
 
 const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+export function worksiteFilter(filter){
+  if(filter==='services')return site=>!site.normal;
+  if(filter==='masterWings')return site=>site.normal && !site.master;
+  if(filter==='pins')return site=>site.master;
+  return null;
+}
+
 // Filters narrow the visible list only. The denominator is shared with the Trace.
 export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
+  const matchWing=worksiteFilter(filter);
   const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
   return index.entries.filter(({ district, complete, count, views, photos, challenge }) => {
+    const wings=challenge?.wings || [];
+    if(matchWing && !wings.some(matchWing))return false;
     if(filter==='depths' && (!challenge?.interior || challenge.descent))return false;
     const sanctum=challenge?.sanctum;
     if(filter==='sanctums' && (!sanctum || sanctum.best))return false;
@@ -179,6 +189,7 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'adapted' && (originalWalk(district.universe) || !getCustomCityCore(district))) return false;
     if (!words.length) return true;
     const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label, challenge?.interior, challenge?.mode, challenge?.guardian, sanctum?.name, challenge?.workshop, challenge?.next,
+      ...(matchWing?wings.filter(matchWing):wings).flatMap(w=>[w.label,w.location]),
       ...views.map(view => view.title)].join(' '));
     return words.every(word => text.includes(word));
   }).sort((a, b) => (filter==='sanctums' ? Number(!!b.challenge.sanctum.turn)-Number(!!a.challenge.sanctum.turn) : 0)

@@ -1,3 +1,4 @@
+import { drawFieldMove, fieldMove, specialFrame } from './nexusStandInMoves.js';
 import { displayedInlay } from './wardrobeInlays.js';
 import { pixelPart } from './nexusStandIns.js';
 import { beaconColors } from './spritePalette.js';
@@ -165,7 +166,12 @@ function brushes(ctx, unit, material) {
 const gait = [[5,0],[3,0],[0,0],[-3,0],[-5,0],[-3,-2],[0,-4],[3,-3]];
 const float = [0,-1,-2,-1,0,1,1,0];
 const reach = [6,8,7,5,3,1,0,3];
-function posture(actor, time) {
+export const crewRows = [
+  ['idle',7],['run',4],['jump',7],['attack',3],['special',4],['defense',7],['hit',7],['dead',7]
+];
+export const crewGrid = { width:112, height:64, x:56, y:56, frames:8 };
+
+function posture(actor, time, gear) {
   const t = Number.isFinite(time) ? Math.max(0, time) : 0;
   const state = actor.state || 'idle';
   const moving = ['walk','run','dash','move'].includes(state);
@@ -174,11 +180,15 @@ function posture(actor, time) {
   const stagger = ['hit','hurt','stun'].includes(state);
   const down = ['dead','defeat','ko'].includes(state);
   const airborne = ['jump','fall','air'].includes(state);
-  const phase = down ? 0 : Math.floor(t/(attack ? 3 : moving && state!=='walk' ? 4 : 7))%8;
+  const special=state==='special' || state==='super' || state==='cast';
+  const phase = down ? 0 : special ? specialFrame(actor,t)
+    : Math.floor(t/(attack ? 3 : moving && state!=='walk' ? 4 : 7))%8;
   const stride = moving ? gait[phase][0] : 0;
   const lift = moving ? -(phase%2) : float[phase] - (airborne ? 2 : 0);
   const lean = stagger ? -3 : moving ? 2 : attack ? Math.round(reach[phase]/3) : 0;
-  return {state, moving, attack, guarding, stagger, down, airborne, phase, stride, lift, lean};
+  const pose={state, moving, attack, guarding, stagger, down, airborne, phase, stride, lift, lean, special};
+  if (special) Object.assign(pose,fieldMove(gear,phase));
+  return pose;
 }
 
 function legs(b, pose, wide) {
@@ -333,15 +343,26 @@ function forearm(b, pose, suit, side, x, y) {
   const heavy = suit.build==='bastion', floating = suit.build==='weaver' || suit.build==='drifter';
   const sx=x+side*(heavy?8:5), sy=y+3;
   const strike=pose.attack && side===1;
-  const hx=strike ? sx+4+reach[pose.phase]
+  const hx=strike ? sx+4+(pose.extension ?? reach[pose.phase])
+    : pose.special ? sx-2-Math.round(pose.extension/2)
     : pose.guarding ? x+(side===1 ? 8 : 3)
     : sx+side*(heavy ? 3 : 2)+Math.round(pose.stride*side*.7);
-  const hy=strike ? sy-1+(pose.state==='special'?-3:0)
+  const hy=strike ? sy+(pose.pitch ?? -1)
+    : pose.special ? sy+3-Math.round(pose.pitch/2)
     : pose.airborne ? sy-2+side*2
     : pose.guarding ? sy+(side===1 ? -2 : 1)
     : sy+(heavy?8:floating?4:7)+Math.round(pose.lift*side*.5);
   if (!floating) {
-    link(sx,sy,hx,hy,heavy?4:2,'n');
+    if (pose.special) {
+      // The elbow opens as the hand moves out. The rear arm counters the
+      // thrust, while the bracer stays between the hinge and the glove.
+      const bend=Math.max(1,5-Math.floor(Math.hypot(hx-sx,hy-sy)/3));
+      const ex=Math.round((sx+hx)/2)-side,ey=Math.round((sy+hy)/2)+bend;
+      link(sx,sy,ex,ey,heavy?4:2,'n');
+      link(ex,ey,hx,hy,heavy?5:3,side===1?'m':'d');
+      tile('s',ex-1,ey-1,3,2);
+      tile('a',ex,ey);
+    } else link(sx,sy,hx,hy,heavy?4:2,'n');
     if (heavy) stamp(pauldron,sx,sy-4);
     else {
       tile('k',sx-2,sy-2,5,5);
@@ -358,8 +379,8 @@ function forearm(b, pose, suit, side, x, y) {
 
 function tool(b, gear, x, y, pose) {
   const {link,stamp,tile}=b;
-  const extend=pose.attack ? reach[pose.phase] : 0;
-  const fx=x+11+extend, fy=y+1-(pose.guarding?4:0);
+  const extend=pose.attack ? (pose.extension ?? reach[pose.phase]) : 0;
+  const fx=x+11+extend, fy=y+1-(pose.guarding?4:0)+(pose.pitch || 0);
   link(x+6,y+3,fx,fy,3,'m');
   if (gear==='pincer') {
     for (const s of [-1,1]) {
@@ -399,37 +420,48 @@ function chestInlay(tile,part,x,y,actor){
   }
 }
 
-function figure(ctx, unit, suit, actor, pose, brush) {
+const noInk={tile(){},stamp(){},link(){}};
+
+function figure(ctx, unit, suit, actor, pose, brush, layer) {
   const {stamp,tile} = brush;
   const {build,gear,helm} = suit;
   const up = build==='weaver', hovering = up || build==='drifter', crawler=build==='crawler';
   const x = pose.lean;
   const y = (crawler ? -16 : build==='drifter' ? -22 : -24)
-    + pose.lift + (pose.guarding ? 3 : 0) + (pose.stagger ? 1 : 0);
-  equipment(brush,gear,x,y,pose);
-  if (hovering) {
-    if (up) {
-      // Detached robe panels trail the body in the direction of travel.
-      for (const s of [-1,1]) {
-        stamp(fin,x+s*4-pose.stride,y+9,s===-1);
-        stamp(fin,x+s*8-Math.round(pose.stride/2),y+7+s*pose.lift,s===1);
+    + pose.lift + (pose.guarding ? (hovering ? 1 : 3) : 0) + (pose.stagger ? 1 : 0);
+  if(layer==='gear' || layer==='all')equipment(brush,gear,x,y,pose);
+  if(layer==='gear')return;
+  // For the isolated effect pass, resolve the very same moving hand socket
+  // with no ink. Runtime always draws all three layers in a single pass.
+  let hx,hy;
+  if(layer==='effects'){
+    [hx,hy]=crawler ? tool(noInk,gear,x,y,pose) : forearm(noInk,pose,suit,1,x,y);
+  } else {
+    if (hovering) {
+      if (up) {
+        // Detached robe panels trail the body in the direction of travel.
+        for (const s of [-1,1]) {
+          stamp(fin,x+s*4-pose.stride,y+9,s===-1);
+          stamp(fin,x+s*8-Math.round(pose.stride/2),y+7+s*pose.lift,s===1);
+        }
+      } else {
+        for (const s of [-1,1]) {
+          stamp(tank,x+s*5,y+2);
+          tile('a',x+s*5-1,y+12,3,2);
+          tile('w',x+s*5,y+13,1,1+(pose.phase%3));
+        }
       }
-    } else {
-      for (const s of [-1,1]) {
-        stamp(tank,x+s*5,y+2);
-        tile('a',x+s*5-1,y+12,3,2);
-        tile('w',x+s*5,y+13,1,1+(pose.phase%3));
-      }
-    }
-    stamp(crest,x-Math.round(pose.stride/2),y+(up?16:13));
-  } else if (crawler) struts(brush,pose,y);
-  else legs(brush,pose,build==='bastion');
-  if (!crawler) forearm(brush,pose,suit,-1,x,y);
-  stamp(chest[build],x,y);
-  chestInlay(tile,chest[build],x,y,actor);
-  const [hx,hy] = crawler ? tool(brush,gear,x,y,pose) : forearm(brush,pose,suit,1,x,y);
-  const headX=x+(pose.stagger ? -2 : pose.moving ? 2 : 1);
-  stamp(helm,headX,y-helm.height+2+(pose.guarding?1:0));
+      stamp(crest,x-Math.round(pose.stride/2),y+(up?16:13));
+    } else if (crawler) struts(brush,pose,y);
+    else legs(brush,pose,build==='bastion');
+    if (!crawler) forearm(brush,pose,suit,-1,x,y);
+    stamp(chest[build],x,y);
+    chestInlay(tile,chest[build],x,y,actor);
+    [hx,hy] = crawler ? tool(brush,gear,x,y,pose) : forearm(brush,pose,suit,1,x,y);
+    const headX=x+(pose.stagger ? -2 : pose.moving ? 2 : 1);
+    stamp(helm,headX,y-helm.height+2+(pose.guarding?1:0));
+    if(layer==='body')return;
+  }
 
   if (pose.guarding) {
     for (let i=-3;i<=3;i++) {
@@ -438,6 +470,7 @@ function figure(ctx, unit, suit, actor, pose, brush) {
       tile('a',col+2,hy+i*3,1,3);
     }
   } else if (pose.attack) {
+    if(pose.special)drawFieldMove(brush,gear,x,y,hx,hy,pose.phase);
     if (gear==='arc' || gear==='tandem') {
       // Keep the existing single/twin energy hit cues for these two slots.
       ctx.save();
@@ -445,16 +478,11 @@ function figure(ctx, unit, suit, actor, pose, brush) {
       ctx.scale(unit*.58,unit*.58);
       drawFallbackEnergyBlades(ctx,actor.weaponType,actor.weaponColor);
       ctx.restore();
-      if (pose.state==='special') stamp(crest,hx+4,hy-8);
-    } else {
+    } else if(!pose.special) {
       const spark=hx+4+pose.phase%3;
       tile('a',spark,hy-2,2,5);
       tile('a',spark-2,hy,6);
       tile('w',spark,hy,2);
-      if (pose.state==='special' || pose.state==='super') {
-        stamp(crest,spark+4,hy-8);
-        stamp(crest,spark+3,hy+2);
-      }
     }
   } else if (pose.stagger) {
     tile('w',x-11,y-6,4);
@@ -515,7 +543,7 @@ const fallenHeight = {
 export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height) {
   if (!Number.isFinite(height) || height<=0) return;
   const unit=height/47;
-  const pose=posture(actor,time);
+  const pose=posture(actor,time,suit.gear);
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
   ctx.save();
@@ -524,15 +552,36 @@ export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height) {
   ctx.beginPath();
   ctx.ellipse(0,0,unit*(suit.build==='crawler'?16:10),unit*1.7,0,0,Math.PI*2);
   ctx.fill();
+  paintCrew(ctx,unit,suit,actor,pose,'all');
+  ctx.restore();
+  // Draw the review notice in screen space, independent of facing and KO.
+  const top = pose.down ? 42 : suit.build==='crawler' ? 35 : 44;
+  reviewTag(ctx,0,-Math.round(top*unit),height*.85,Math.max(7,Math.min(13,6*unit)));
+  ctx.restore();
+}
+
+function paintCrew(ctx,unit,suit,actor,pose,layer){
   if (pose.down) {
     const extent=fallenHeight[suit.gear];
     ctx.translate((suit.build==='crawler'?13:17)*unit,-extent*unit);
     ctx.rotate(-Math.PI/2);
   }
-  figure(ctx,unit,suit,actor,pose,brushes(ctx,unit,paintFor(suit,actor)));
-  ctx.restore();
-  // Draw the review notice in screen space, independent of facing and KO.
-  const top = pose.down ? 42 : suit.build==='crawler' ? 35 : 44;
-  reviewTag(ctx,0,-Math.round(top*unit),height*.85,Math.max(7,Math.min(13,6*unit)));
+  figure(ctx,unit,suit,actor,pose,brushes(ctx,unit,paintFor(suit,actor)),layer);
+}
+
+// Export original crew art only. Ground shadows and review badges belong to
+// the game HUD, which is painted unconditionally in drawNexusStandIn above.
+export function drawCrewCell(ctx,suit,skin,state,frame,layer='all',facing=1){
+  const actor={state,spritePalette:skin};
+  if(suit.gear==='arc' || suit.gear==='tandem'){
+    actor.weaponType=suit.gear==='arc'?'lightsaber':'dual_lightsaber';
+    actor.weaponColor='#7cdcff';
+  }
+  const row=crewRows.find(([s])=>s===state);
+  const pose=posture(actor,frame*row[1],suit.gear);
+  ctx.save();
+  ctx.translate(crewGrid.x,crewGrid.y);
+  ctx.scale(facing<0?-1:1,1);
+  paintCrew(ctx,1,suit,actor,pose,layer);
   ctx.restore();
 }

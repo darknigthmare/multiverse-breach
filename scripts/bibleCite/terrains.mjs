@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { guildColors } from '../../src/game/mosaicCounter.js';
 import { interiorFor } from '../../src/game/mosaicInterior.js';
 import { districtMissions, suturePlan } from '../../src/game/districtRpgMissions.js';
+import { huntSpecies } from '../../src/game/districtHunts.js';
 import { districtSiteFor } from '../../src/game/districtRpgSites.js';
 import { getUniverseHubId } from '../../src/game/mosaicCityAtlas.js';
 import { getExtinctionArena } from '../../src/game/extinctionArena.js';
@@ -72,7 +73,7 @@ function rpg(world){
   const {title,nodes,color,link,material,biome}=districtSiteFor(world);
   const stage=sutures.get(world),p=suturePlan(stage),room=interiorFor(world);
   const suture=p?{id:stage.id,name:pair(stage.displayName),event:p.event.slice(4),period:p.period,start:p.start}:null;
-  return {name:title,sky:{universe:world,material,biome,color,mode:room.mode,colors:guildColors(room),seed:room.seed},suture,nodes:nodes.map(n=>[n.place,n.next,bonus(n)]),accent:color,link:bonus(link)};
+  return {name:title,hunt:huntSpecies[room.mode],sky:{universe:world,material,biome,color,mode:room.mode,colors:guildColors(room),seed:room.seed},suture,nodes:nodes.map(n=>[n.place,n.next,bonus(n)]),accent:color,link:bonus(link)};
 }
 function extras(world){
   const arena=fighterArena(world,null,960);

@@ -1,7 +1,8 @@
 import MosaicInterior from './MosaicInterior.jsx';
 import MosaicCounter from './MosaicCounter.jsx';
 import MosaicDescent from './MosaicDescent.jsx';
-import { visitDepths } from '../game/mosaicDistrictTrials.js';
+import MosaicWorksite from './MosaicWorksite.jsx';
+import { visitDepths, visitWorksite } from '../game/mosaicDistrictTrials.js';
 import { counterOutfit } from '../game/mosaicCounter.js';
 import MosaicWorkshop from './MosaicWorkshop.jsx';
 import { paletteSpriteImage, SPRITE_PALETTES } from '../game/spritePalette.js';
@@ -35,6 +36,9 @@ import OcDlcLibrary from './OcDlcLibrary.jsx';
 import MissionDirectory from './MissionDirectory.jsx';
 import { getRouteGuidance } from '../game/missionRouteGuidance.js';
 import SutureDirectory from './SutureDirectory.jsx';
+import HuntBoard from './HuntBoard.jsx';
+import { huntPlan, huntBrief, huntCompanion } from '../game/districtHunts.js';
+import { companionBearing, drawScoutCompanion } from '../game/huntArt.js';
 import { suturePlan, sutureBrief } from '../game/districtRpgMissions.js';
 import WatchCampaign from './WatchCampaign.jsx';
 import MissionIndex, { MissionRouteHelp } from './MissionIndex.jsx';
@@ -1836,7 +1840,8 @@ export function CityEndingJournal({ echoes, lang }) {
   </section>;
 }
 
-function CityCounter({depths,...props}){
+function CityCounter({depths,site,...props}){
+  if(site)return <MosaicWorksite {...props} site={site}/>;
   return depths?<MosaicDescent {...props}/>:<MosaicCounter {...props}/>;
 }
 
@@ -1855,6 +1860,7 @@ function MosaicCityHub({
   onTutorialProgress,
   reconnaissanceProgress = null,
   onReconnaissanceProgress,
+  scoutCompanion = null,
   characterMissionProgress = null,
   onCharacterMissionProgress,
   extinctionCareer = {},
@@ -3176,6 +3182,7 @@ function MosaicCityHub({
         ? state.vistaNotice.title : null;
       compassRef.current?.update(bearing, state.flowRun || state.trialRun ? null : notice);
       drawCityBearings(ctx, state, atlas, bearing, still ? 0 : sceneTime);
+      const lookout=scoutCompanion && !state.trialRun && !state.destination ? companionBearing(state.player,atlas) : null;
       drawCityFlow(ctx, state, cityLayout.flow, still ? 0 : sceneTime);
       if (state.trialRun) drawDistrictTrial(ctx, state.trialRun, still ? 0 : sceneTime);
       drawLanternTrail(ctx, lanternDisplays, zones, lantern, still ? 0 : sceneTime, interaction, lang);
@@ -3217,6 +3224,7 @@ function MosaicCityHub({
           if (npc.isPlayer) {
             playerProtectedRects = drawPixelPerson(npc.x, npc.y, '#39c5bb', '#ffea00', npc.facing, playerName.slice(0, 10), true, { ...playerAvatar, state: npc.state }) || [];
             drawMosaicMissionCargo(ctx, missionCargoRef.current, npc, state.t, Boolean(reducedMotion?.matches));
+            if(scoutCompanion)drawScoutCompanion(ctx,scoutCompanion,npc,lookout,lantern,still?0:state.t);
             drawLanternCompanion(ctx, npc, lantern, still ? 0 : sceneTime);
             return;
           }
@@ -3274,6 +3282,10 @@ function MosaicCityHub({
       drawMosaicJourney(ctx, state, miniX, miniY, sx, sy, bearing?.trail);
       drawRelayMap(ctx, state, cityLayout, miniX, miniY, sx, sy, miniW, lang);
       drawLanternMap(ctx, lantern, district, state, miniX, miniY, sx, sy);
+      if(lookout){
+        ctx.save();ctx.translate(miniX+lookout.x*sx,miniY+lookout.y*sy);ctx.rotate(Math.PI/4);
+        ctx.strokeStyle='#ffde88';ctx.lineWidth=2;ctx.strokeRect(-5,-5,10,10);ctx.restore();
+      }
       drawFlowMap(ctx, state, cityLayout.flow, miniX, miniY, sx, sy);
       if (state.trialRun) drawTrialMini(ctx,state.trialRun,miniX,miniY,sx,sy);
       ctx.fillStyle = '#ffea00';
@@ -3301,7 +3313,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [applyDistrictTrial, calibrated, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
+  }, [scoutCompanion, applyDistrictTrial, calibrated, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3415,10 +3427,11 @@ function MosaicCityHub({
     const progress = characterMissionsRef.current;
     const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
     if (action === 'arch' && !destination) return false;
-    const revisit=action==='depths'?visitDepths(trial,district.id,progress,cityLayout):
+    const revisit=action==='worksite'?visitWorksite(trial,district,cityLayout,sceneObstacles,id):
+      action==='depths'?visitDepths(trial,district.id,progress,cityLayout):
       action==='counter'?visitCounter(trial,district.id,progress):
       action==='room' && revisitInterior(trial,district.id,progress);
-    if(['room','counter','depths'].includes(action) && !revisit)return false;
+    if(['room','counter','depths','worksite'].includes(action) && !revisit)return false;
     clearCityDestination();
     setResidentTarget(null);
     setJourneyRequest(null);
@@ -3729,7 +3742,7 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
-      {workshopRun?.counter && <CityCounter depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
+      {workshopRun?.counter && <CityCounter site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
         lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
         onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
           if(stateRef.current.trialRun===workshopRun)stateRef.current.trialRun=null;
@@ -3979,7 +3992,7 @@ function MosaicCityHub({
         </button>
         <span className="gameplay-live-status" role="status">{hubLog}</span>
         <span className="gameplay-live-status" role="status">{discoveryMessage}</span>
-        <canvas ref={canvasRef} width="960" height="540" tabIndex={0} aria-label={lang === 'fr' ? 'Cite-Mosaique, zone d exploration interactive' : 'Mosaic City, interactive exploration area'} aria-describedby="mosaic-city-controls-help" className="nexus-hub-canvas mosaic-rpg-canvas" onPointerDown={moveToPointer} onClick={moveToPointer} />
+        <canvas data-hunt-companion={scoutCompanion?.universe} ref={canvasRef} width="960" height="540" tabIndex={0} aria-label={lang === 'fr' ? 'Cite-Mosaique, zone d exploration interactive' : 'Mosaic City, interactive exploration area'} aria-describedby="mosaic-city-controls-help" className="nexus-hub-canvas mosaic-rpg-canvas" onPointerDown={moveToPointer} onClick={moveToPointer} />
         <div className="mosaic-mobile-pad mosaic-world-controls">
           {[['arrowleft', '←'], ['arrowup', '↑'], ['arrowdown', '↓'], ['arrowright', '→']].map(([key, label]) => (
             <SceneHoldButton key={key} action={key} onInput={setVirtualKey} disabled={sessionPaused || cityMenuOpen || Boolean(runtimeError)} aria-label={`${lang === 'fr' ? 'Deplacement' : 'Move'} ${label}`}>{label}</SceneHoldButton>
@@ -8685,6 +8698,9 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
   };
 
   const getStageModifier = (stage) => {
+    const hunt=huntPlan(stage);
+    if(hunt)return {id:'district-hunt',color:hunt.site.color,reward:1,
+      name:stage.displayName,desc:{fr:hunt.creature[2],en:hunt.creature[3]}};
     const fault=suturePlan(stage);
     if(fault) return {
       id:'district-suture',color:fault.site.color,reward:1,
@@ -8792,6 +8808,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
   };
 
   const getMissionLaunchBrief = (stage) => {
+    const hunt=huntPlan(stage);
+    if(hunt)return huntBrief(hunt,lang);
     const fault=suturePlan(stage);
     if(fault)return sutureBrief(fault,lang);
     const modifier = getStageModifier(stage);
@@ -11066,6 +11084,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
             onLocationChange={next => setActivityProgress(previous => JSON.stringify(previous.mosaicLocation) === JSON.stringify(next) ? previous : { ...previous, mosaicLocation: next })}
             reconnaissanceProgress={activityProgress.mosaicReconnaissance}
             onReconnaissanceProgress={next => setActivityProgress(previous => ({ ...previous, mosaicReconnaissance: next }))}
+            scoutCompanion={huntCompanion(activityProgress,watchWorlds)}
             characterMissionProgress={activityProgress.mosaicCharacterMissions}
             onCharacterMissionProgress={next => setActivityProgress(previous => ({ ...previous, mosaicCharacterMissions: next }))}
             extinctionCareer={activityProgress.extinctionCareer}
@@ -11211,6 +11230,8 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
         {/* Tab 1: Missions */}
         {activeTab === 'missions' && (
           <div className={browsingMode ? 'glass-panel mode-missions' : 'glass-panel'} style={{ padding: '20px', borderRadius: '8px' }}>
+            {missionScreen === 'index' && <HuntBoard lang={lang} worlds={watchWorlds} progress={activityProgress}
+              update={setActivityProgress} launch={launchStage} deployment={getMissionDeployment}/>}
             {missionScreen === 'index' && <SutureDirectory lang={lang} stages={ADMIN_VISIBLE_STAGES}
               cleared={isStageCompletedById} launch={launchStage} deployment={getMissionDeployment}/>}
             {missionScreen === 'index' && <WatchCampaign lang={lang} worlds={watchWorlds}

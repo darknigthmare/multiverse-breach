@@ -1,10 +1,11 @@
+import { worksiteFor, worksiteRecord, transactWorksite, wingEntrance } from './mosaicWorksites.js';
 import { sanctumActions, sanctumSummary } from './mosaicSanctum.js';
 import { clearedDescent } from './mosaicDescent.js';
 import { counterRecord, guildFor, transactCounter } from './mosaicCounter.js';
 import { advanceStreet, catchPulse, pulseLabel, sealCount, stepStreet } from './mosaicStreetEvents.js';
 import { clearInterior, interiorFor, interiorModes } from './mosaicInterior.js';
 import { workshopFor, workshopSolved } from './mosaicWorkshop.js';
-import { isMosaicSegmentClear, isMosaicPositionBlocked, getMosaicNavigationObstacles } from './mosaicCityRuntime.js';
+import { findMosaicWalkablePosition, isMosaicSegmentClear, isMosaicPositionBlocked, getMosaicNavigationObstacles } from './mosaicCityRuntime.js';
 import { localErrands } from './mosaicLocalErrands.js';
 
 const format = (fr, en) => ({fr, en});
@@ -51,6 +52,12 @@ export function trialSummary(district, progress, lang) {
     best:interiorBest(progress,district.id)});
   if(room){
     const ledger=counterRecord(progress,district.id,room);
+    summary.wings=[0,1].map(wing=>{
+      const site=worksiteFor(room,wing);
+      const score=worksiteRecord(progress,district.id,room,wing);
+      const i=lang==='fr'?0:1;
+      return {wing,label:site.name[i],location:site.location[i],...score};
+    });
     summary.guardian=guildFor(room,lang).name;
     summary.descent=clearedDescent(progress,district.id,room);
     if(summary.descent)summary.sanctum=sanctumSummary(progress,district.id,room,lang);
@@ -214,9 +221,31 @@ export function visitDepths(trial,districtId,progress,layout){
   return {...run,counter:true,depths:true,roomOnly:true,next:1};
 }
 
+// The added wings use the same landmark footprint as the drawn doorway.
+// Rank, eligibility and score are verified after a real walk to the door.
+export function visitWorksite(trial,district,layout,obstacles,wing){
+  const room=trial.interior || trial.bonusRoom;
+  const site=worksiteFor(room,wing);
+  if(!site || district.universe!==site.world)return null;
+  const prop=layout.landmarks.find(item=>item.id===site.id);
+  if(!prop)return null;
+  const target=findMosaicWalkablePosition(wingEntrance(prop,wing),district,obstacles);
+  if(!target)return null;
+  const title=format(site.name[0]+' · '+site.location[0],site.name[1]+' · '+site.location[1]);
+  const point={...target,id:site.id,...title,color:wing?'#ffc478':'#75e4ff',interact:true};
+  const hint=format('Utilise E ou Interagir pour passer sous l’enseigne '+(wing+1)+'.',
+    'Use E or Interact to enter below sign '+(wing+1)+'.');
+  const stop={id:'worksite',size:2,points:[trial.points[0],point],title,hint,interior:room};
+  return {...startDistrictTrial(stop,district.id,{}),counter:true,roomOnly:true,next:1,site};
+}
+
 export function commandCounter(run,progress,districtId,player,obstacles,command){
   if(!run?.counter || !inDoorway(run) || run.districtId!==districtId ||
     !trialInReach(run,player,obstacles))return null;
+  if(run.site){
+    if(run.depths || run.site!==worksiteFor(run.trial.interior,run.site.wing) || trialPoint(run).id!==run.site.id)return null;
+    return transactWorksite(progress,districtId,run.trial.interior,run.site.wing,command);
+  }
   const descent=command?.type==='clearDepths'||command?.type==='wearSuit'||sanctumActions.includes(command?.type);
   if(descent!==Boolean(run.depths))return null;
   if(!descent && (!trialRecord(progress,districtId,run.trial).complete || !interiorBest(progress,districtId)))return null;
@@ -320,7 +349,8 @@ export function trialReading(run, player, obstacles, lang) {
   const nearby = trialInReach(run,player,obstacles);
   let title = trialText(point,lang);
   if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
-  if(nearby && run.depths)title=lang==='fr'?'E · Entrer dans l’annexe':'E · Enter annex';
+  if(nearby && run.site)title='E · '+run.site.name[lang==='fr'?0:1];
+  else if(nearby && run.depths)title=lang==='fr'?'E · Entrer dans l’annexe':'E · Enter annex';
   else if(nearby && run.counter)title=lang==='fr'?'E · Ouvrir le comptoir':'E · Open counter';
   else if(nearby && run.trial.id==='street' && point.interact)title='E · '+pulseLabel(run,lang);
   else if (nearby && point.interact) title = 'E · ' + (inDoorway(run)

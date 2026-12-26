@@ -1,0 +1,22 @@
+.hunt-orders {font:600 13px/1.26 system-ui;pointer-events:auto;color:#ffe1a1}
+.hunt-orders>div {display:flex;align-items:center;gap:6px;min-width:0}
+.hunt-orders strong {white-space:nowrap}
+.hunt-orders small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d4e4ee;font-size:12px}
+.hunt-orders[data-danger=true] strong {color:#ff9187}
+.ho-pattern {display:flex;gap:3px}
+.ho-pattern b {padding:2px 6px;border:1px solid #968e68;border-radius:4px;color:#ffdd97}
+.ho-pattern b[aria-current] {background:#ffe5a7;color:#102334}
+.ho-pattern b[data-done=true]{color:#87ffce;text-decoration:line-through}
+.hunt-orders .ho-pads {margin-top:4px}
+.hunt-orders .ho-pads button {
+  flex:1 1 0;min-width:0;min-height:44px;background:#193047;border:1px solid #7399b3;
+  color:#e4f9ff;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;
+  font:650 13px/1.15 system-ui;letter-spacing:normal;border-radius:5px;padding:4px;touch-action:manipulation;
+}
+.hunt-orders .ho-pads button b {font-size:17px;color:#ffd782}
+.hunt-orders .ho-pads button span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hunt-orders .ho-pads button:disabled {opacity:.55;cursor:default}
+.hunt-orders .ho-pads button:enabled:is(:hover,:focus-visible) {outline:2px solid #ffe4a8;background:#27465c}
+@media (max-width:380px),(max-height:590px) {
+  .hunt-orders .ho-pads button span {display:none}
+}

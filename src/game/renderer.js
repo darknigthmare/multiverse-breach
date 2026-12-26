@@ -1,3 +1,4 @@
+import { mantleLayers } from './expeditionMantles.js';
 import { beaconColors, paletteSpriteImage } from './spritePalette.js';
 import { nexusStandIn } from './nexusStandIns.js';
 import { drawNexusStandIn, drawStandInPortrait } from './nexusStandInRenderer.js';
@@ -509,6 +510,8 @@ const drawMeleeManifestSpriteSheet = (
   ctx.scale(flipX, 1);
   ctx.filter = entity?.spriteFilter || 'none';
   ctx.imageSmoothingEnabled = false;
+  const garment=mantleLayers(ctx,entity,entry.image,frame,animTime,sourceX,sourceY,-anchorX*scale,-anchorY*scale,scale);
+  garment?.(false);
   ctx.drawImage(
     paletteSpriteImage(entry.image, entity, { columns: Math.round(entry.image.naturalWidth/cellWidth), rows: Math.round(entry.image.naturalHeight/cellHeight) }),
     sourceX,
@@ -520,6 +523,7 @@ const drawMeleeManifestSpriteSheet = (
     drawW,
     drawH
   );
+  garment?.(true);
   ctx.restore();
   return 'drawn';
 };
@@ -629,7 +633,10 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
       ctx.save();
       ctx.globalAlpha *= outfit.fieldPose.opacity;
     }
+    const garment=mantleLayers(ctx,entity,entry.image,frame,animTime,sourceX,sourceY,-drawW/2,-baseline*scale,scale);
+    garment?.(false);
     ctx.drawImage(paletteSpriteImage(entry.image, entity, layout), sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+    garment?.(true);
     if (wearer) ctx.restore();
     if (layout.fieldOutfit) {
       drawFieldOutfitAccent(ctx, layout.fieldOutfit, entity, animTime, -drawW / 2, -baseline * scale, drawW, drawH);

@@ -184,7 +184,14 @@ function render(){
   const sky=$('panorama');
   DistrictSprites.paintDistrictSky(sky.getContext('2d'),page.rpg.sky);
   sky.setAttribute('aria-label',t('Panorama de ','Skyline of ')+page.world);
-  for (const layer of ['sky','warden','shards']) {
+  const phases=$('hunt-phases'),brush=phases.getContext('2d');
+  brush.clearRect(0,0,480,160);
+  brush.drawImage(DistrictSprites.sheet(page.rpg.sky,'hunt'),0,0);
+  $('hunt-name').textContent=t('Traque · ','Hunt · ')+page.rpg.hunt[lang];
+  phases.setAttribute('aria-label',$('hunt-name').textContent+t(' · trois phases',' · three phases'));
+  $('hunt-help').textContent=page.rpg.hunt[2+lang]+t(' Reproduis de un à trois numéros avant l’impact. Le diadème absorbe une erreur et la maîtrise donne une seconde de plus.',
+    ' Match one to three numbers before impact. A crest absorbs one miss and mastery grants one extra second.');
+  for (const layer of ['sky','warden','shards','hunt']) {
     const link=$(layer+'-png');
     link.download=page.id+'-'+layer+'.png';
     link.onclick=()=>link.href=(layer==='sky'?sky:DistrictSprites.sheet(page.rpg.sky,layer)).toDataURL();
@@ -219,7 +226,7 @@ function filter(){
 }
 function setup(){
   document.documentElement.lang=lang?'en':'fr';
-  const strings={'warden-png':['Sentinelle · 3 phases PNG ↓','Warden · 3 phases PNG ↓'],
+  const strings={'hunt-png':['Traque · 3 phases PNG ↓','Hunt · 3 phases PNG ↓'],'warden-png':['Sentinelle · 3 phases PNG ↓','Warden · 3 phases PNG ↓'],
     'shards-png':['Éclats et cœur PNG ↓','Shards and core PNG ↓'],sanctum:['Sanctuaire →','Sanctum →'],'sky-png':['Panorama PNG ↓','Skyline PNG ↓'],watch:['Jouer aux Veilleurs →','Play The Watch →'],garage:['Garage des karts →','Kart garage →'],
     'm-title':['06  /  Mêlée','06  /  Melee'],title:['Atlas des terrains','Terrain atlas'],language:['English','Français'],none:['Aucun résultat','No results'],
     city:['Plan du quartier →','District map →'],depth:['Explorer le souterrain →','Explore underground →'],

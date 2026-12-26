@@ -30,7 +30,7 @@ export default function WardrobeInlays({actor,lang,selectedId,onSelect,inventory
   const base={...actor};
   // Compare against the same palette and animation. Static outfits and
   // ground effects use the same equipment slot, so both previews omit them.
-  for(const key of ['nexusOutfitId','fieldCollection','disciplineSpriteId','activeSkin','wardrobeEffect','inlay'])delete base[key];
+  for(const key of ['nexusOutfitId','mantleId','fieldCollection','disciplineSpriteId','activeSkin','wardrobeEffect','inlay'])delete base[key];
   const face={...base,inlay:chosen};
   return <section className="inlay-room" aria-label={t('Atelier des finitions','Trim workshop')}
       style={{'--thread':chosen.thread,'--cloth':chosen.cloth}}>

@@ -14,7 +14,7 @@ opts=parser.parse_args()
 path=Path(__file__).resolve().parents[2]/'docs/bible/terrains.html'
 manifest=io.StringIO()
 index=csv.writer(manifest,delimiter=';')
-index.writerow(['Univers','Dossier','Panorama','Sentinelle','Suture','Mission'])
+index.writerow(['Univers','Dossier','Panorama','Sentinelle','Suture','Mission','Traque'])
 seen=set()
 with sync_playwright() as pw, ZipFile(opts.destination,'w',compression=ZIP_DEFLATED) as out:
     browser=pw.chromium.launch(executable_path=which('chromium'))
@@ -28,10 +28,10 @@ with sync_playwright() as pw, ZipFile(opts.destination,'w',compression=ZIP_DEFLA
             sky.width=432;sky.height=144;
             DistrictSprites.paintDistrictSky(sky.getContext('2d'),rpg.sky);
             const layers={sky:png(sky)};
-            for(const type of rpg.suture?['warden','shards']:['warden']){
+            for(const type of rpg.suture?['warden','shards','hunt']:['warden','hunt']){
                 const c=DistrictSprites.sheet(rpg.sky,type),{width:w,height:h}=c;
                 const pixels=c.getContext('2d').getImageData(0,0,w,h).data;
-                const cols=type==='warden'?3:4,cw=w/cols,counts=Array(cols).fill(0);
+                const cols=type==='shards'?4:3,cw=w/cols,counts=Array(cols).fill(0);
                 for(let y=0;y<h;y++)for(let x=0;x<w;x++){
                     if(!pixels[(y*w+x)*4+3])continue;
                     if(y===0||y===h-1||x%cw===0||x%cw===cw-1)throw Error(world+' / '+type+' cropped');
@@ -48,7 +48,7 @@ with sync_playwright() as pw, ZipFile(opts.destination,'w',compression=ZIP_DEFLA
             seen.add(key)
             for name,png in data['layers'].items():
                 out.writestr(key+'/'+name+'.png',base64.b64decode(png))
-            index.writerow([data['world'],key,'sky.png','warden.png','shards.png' if data.get('mission') else '',data.get('mission','')])
+            index.writerow([data['world'],key,'sky.png','warden.png','shards.png' if data.get('mission') else '',data.get('mission',''),'hunt.png'])
     browser.close()
     assert len(seen)==525
     out.writestr('index.csv',manifest.getvalue().encode('utf-8-sig'))
@@ -58,10 +58,11 @@ Chaque dossier correspond à un univers de l’index.
 sky.png · décor opaque de 432 × 144 px, sans le sol.
 warden.png · 3 poses de 160 × 40 px, pivot de l’œil à 80, 20.
 shards.png · 4 cases de 128 × 128 px, trois éclats puis le cœur de la faille.
-Les deux planches ont un fond transparent. Les phases se lisent de gauche à droite.
-Seuls les quartiers avec mission Suture comportent la dernière planche.
+hunt.png · 3 métamorphoses de 160 × 160 px, pivot à 80, 140.
+Les trois planches ont un fond transparent. Les phases se lisent de gauche à droite.
+Seuls les quartiers avec mission Suture comportent la planche shards.png.
 """)
 with ZipFile(opts.destination) as archive:
     assert archive.testzip() is None
-    assert len(archive.namelist())==1338
-    print(len(seen),'districts, 1336 PNGs, 2719 transparent frames OK')
+    assert len(archive.namelist())==1863
+    print(len(seen),'districts, 1861 PNGs, 4294 transparent frames OK')
