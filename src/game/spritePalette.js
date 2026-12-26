@@ -12,6 +12,15 @@ export const SPRITE_PALETTES = Object.freeze([
   swatch('polar', 10, 'Givre', 'Frost', '#eaffff', '#607493')
 ]);
 
+// Keep the neutral waypoint recognisable and opaque with corrupt save data.
+export const BEACON_ORIGIN = Object.freeze({ primaryColor: '#82d5d9', secondaryColor: '#31617a' });
+export function beaconColors(actor) {
+  const colors = actor?.spritePalette?.colors;
+  const opaque = value => /^#[0-9a-f]{6}$/i.test(value);
+  return !actor?.sourceLocked && !actor?.sourceSceneId && opaque(colors?.primaryColor)
+    && opaque(colors?.secondaryColor) ? colors : BEACON_ORIGIN;
+}
+
 const byId = new Map(SPRITE_PALETTES.map(p => [p.id, p]));
 export function unlockedSpritePalette(id, level = 1) {
   const palette = byId.get(id);

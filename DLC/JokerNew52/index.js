@@ -2,6 +2,7 @@
 export { default as manifest } from './manifest.json' with { type: 'json' };
 export * as canonP0SourceKits from './data/canonP0SourceKits.js';
 export * as expandedUniverses from './data/expandedUniverses.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as renderer from './data/renderer.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';
 export * as universeModifiers from './data/universeModifiers.js';

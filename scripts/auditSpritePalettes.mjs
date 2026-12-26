@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { checkPaletteFallback } from './paletteFallbackAudit.mjs';
 import sharp from 'sharp';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { SKIN_CATALOG } from '../src/game/narrativeSystems.js';
@@ -12,6 +13,8 @@ import { getHeroSpriteSheetSources } from '../src/game/spriteAssets.js';
 import { getQuarantinedCanonSprite } from '../src/game/runtimeSpriteQuarantine.js';
 import { SPRITE_PALETTES, tintSpritePixels } from '../src/game/spritePalette.js';
 
+const publicDir = process.env.PALETTE_PUBLIC_DIR || 'public';
+const fallback = { beacons: 0, procedural: 0 };
 const actors = [createPlayerHero(), ...HEROES_DB];
 const held = [], missing = [], failed = [], shares = [];
 const contexts = ['nexus', 'rpg', 'melee', 'tactics'];
@@ -33,12 +36,13 @@ for (const hero of actors) {
   for (const context of contexts) {
     const [path] = getHeroSpriteSheetSources(hero, context);
     if (!path) continue;
-    if (!existsSync('public' + path)) { missing.push({ hero: hero.id, context, path }); continue; }
+    if (!existsSync(publicDir + path)) { missing.push({ hero: hero.id, context, path }); continue; }
     counts[context]++;
     sources.add(path);
   }
   if (!sources.size) {
     if (getQuarantinedCanonSprite(hero)) {
+      fallback[checkPaletteFallback(hero, contexts, personal, SKIN_CATALOG)]++;
       held.push(hero.id);
       for (const skin of personal) heldRewards.add(skin.id);
     }
@@ -47,7 +51,7 @@ for (const hero of actors) {
   }
   let complete = true;
   for (const path of sources) {
-    const file = sharp('public' + path);
+    const file = sharp(publicDir + path);
     const { width, height } = await file.metadata();
     const raw = await file.resize(128, 128, { fit: 'inside', kernel: 'nearest' })
       .toColourspace('srgb').ensureAlpha().raw().toBuffer();
@@ -89,8 +93,15 @@ shares.sort((a,b) => a - b);
 console.log(JSON.stringify({ actors: actors.length, subjects, counts, sheets, uniforms,
   paletteCount: SPRITE_PALETTES.length,
   individualRewards: { total: rewards.length, changed: observed.size, held: heldRewards.size },
+  fallback,
+  coverage: {
+    actorsWithColour: subjects + fallback.beacons + fallback.procedural,
+    actorsWithSheets: subjects,
+    rewardsWithColour: observed.size + heldRewards.size
+  },
   held, missing, failed, medianMinFraction: shares[Math.floor(shares.length/2)] }, null, 2));
 assert.equal(missing.length, 0);
 assert.equal(failed.length, 0);
 assert.equal(observed.size + heldRewards.size, rewards.length);
 assert.equal(subjects + held.length, actors.length);
+for (const context of contexts) assert.equal(counts[context], subjects, context);

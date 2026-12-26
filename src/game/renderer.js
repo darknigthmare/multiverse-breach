@@ -1,4 +1,4 @@
-import { paletteSpriteImage } from './spritePalette.js';
+import { beaconColors, paletteSpriteImage } from './spritePalette.js';
 import { drawFieldTailoring } from './fieldTailoring.js';
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
@@ -288,27 +288,44 @@ export const drawItemIcon = (ctx, x, y, item, animTime, targetSize = 36) => {
   return true;
 };
 
-const drawQuarantinedCombatantBust = (ctx, x, y, width, height) => {
-  // A neutral, deliberately anonymous locator replaces known-inaccurate
-  // character art. The original PNG remains archived for an admin art review.
+const drawQuarantinedCombatantBust = (ctx, x, y, width, height, actor) => {
+  // Anonymous Nexus beacon. Never resolve a texture or infer an identity
+  // from the rejected sheet. Only use the two equipped material colours.
+  const { primaryColor: light, secondaryColor: dark } = beaconColors(actor);
+  const unit = Math.min(width, height) / 18;
   const centerX = x + width / 2;
-  const centerY = y + height * 0.38;
-  const radius = Math.max(3, Math.min(width, height) * 0.13);
+  const top = y + (height - unit * 18) / 2;
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, width, height);
   ctx.clip();
-  ctx.fillStyle = '#15252d';
+  ctx.fillStyle = '#0b1828';
   ctx.fillRect(x, y, width, height);
-  ctx.fillStyle = '#526974';
+  // Snap neighbouring facets to the same grid, even at small HUD sizes.
+  const edge = n => Math.round(centerX + n * unit);
+  const row = n => Math.round(top + n * unit);
+  const tile = (color, left, right, start, end) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(edge(left), row(start), edge(right) - edge(left), row(end) - row(start));
+  };
+  tile(dark, -8, 8, 1, 2);
+  tile(light, -8, -6, 1, 2);
+  tile(light, 6, 8, 1, 2);
+  for (let i = 0; i < 10; i++) {
+    const half = Math.min(i + 1, 10 - i);
+    tile(light, -half, 0, i + 3, i + 4);
+    tile(dark, 0, half, i + 3, i + 4);
+    tile(light, half - 1, half, i + 3, i + 4);
+  }
+  ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+  ctx.arc(centerX, top + 8 * unit, 1.75 * unit, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillRect(centerX - radius * 1.5, centerY + radius, radius * 3, height * 0.4);
   ctx.fillStyle = '#f6d18c';
   ctx.textAlign = 'center';
-  ctx.font = `bold ${Math.max(8, Math.min(11, Math.round(height / 9)))}px monospace`;
-  ctx.fillText('ART PENDING', centerX, y + height - 7, Math.max(1, width - 6));
+  ctx.textBaseline = 'middle';
+  ctx.font = `bold ${Math.max(5, Math.min(11, Math.round(unit * 2.5)))}px monospace`;
+  ctx.fillText('ART PENDING', centerX, top + unit * 15.5, Math.max(1, width - 6));
   ctx.restore();
   return true;
 };
@@ -318,21 +335,21 @@ export const drawCombatantBust = (ctx, x, y, width, height, entity, kind = 'hero
   const reviewedSprite = quarantine ? getReviewedQuarantinedHeroSprite(entity) : null;
   const reviewedBust = getReviewedDcP0Bust(entity, quarantine);
   if (quarantine && !reviewedSprite && !reviewedBust) {
-    return drawQuarantinedCombatantBust(ctx, x, y, width, height);
+    return drawQuarantinedCombatantBust(ctx, x, y, width, height, entity);
   }
   const sources = reviewedBust ? [reviewedBust.sheet] : kind === 'hero'
     ? getHeroSpriteSheetSources(entity, 'tactics')
     : getEnemySpriteSheetSources(entity);
   const entry = getFirstAvailableSpriteSheet(sources);
-  if (!entry) return reviewedBust ? drawQuarantinedCombatantBust(ctx, x, y, width, height) : false;
+  if (!entry) return reviewedBust ? drawQuarantinedCombatantBust(ctx, x, y, width, height, entity) : false;
   if (entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth === 0) {
     queueSpriteSheetRedraw(entry, ctx, () => {
       drawCombatantBust(ctx, x, y, width, height, entity, kind);
     });
-    return reviewedBust ? drawQuarantinedCombatantBust(ctx, x, y, width, height) : false;
+    return reviewedBust ? drawQuarantinedCombatantBust(ctx, x, y, width, height, entity) : false;
   }
   if (reviewedBust && (entry.image.naturalWidth !== reviewedBust.width || entry.image.naturalHeight !== reviewedBust.height)) {
-    return drawQuarantinedCombatantBust(ctx, x, y, width, height);
+    return drawQuarantinedCombatantBust(ctx, x, y, width, height, entity);
   }
 
   const layout = entity.sourceSpriteLayoutWave16 || getSpriteSheetLayout(entry.image.currentSrc || entry.image.src);
@@ -812,7 +829,7 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
   }
   if (quarantinedArt?.actorId) {
     const size = targetHeight * 0.75;
-    drawQuarantinedCombatantBust(ctx, x - size / 2, y - size, size, size);
+    drawQuarantinedCombatantBust(ctx, x - size / 2, y - size, size, size, character);
     return;
   }
 

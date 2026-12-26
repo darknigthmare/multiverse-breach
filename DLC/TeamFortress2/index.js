@@ -8,6 +8,7 @@ export * as loreBossOverrides from './data/loreBossOverrides.js';
 export * as loreEnemyOverrides from './data/loreEnemyOverrides.js';
 export * as loreItemOverrides from './data/loreItemOverrides.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as signatureSourceWave2 from './data/signatureSourceWave2.js';
 export * as signatureSourceWave3 from './data/signatureSourceWave3.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';

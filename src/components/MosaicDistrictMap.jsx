@@ -80,7 +80,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
   const stops = ink && localMapDestinations(district, layout, atlas, services, lang, flowRun);
   const scenery = useMemo(() => ink ? scenicStops(district, layout, obstacles, lang) : [],
     [ink, district, layout, obstacles, lang]);
-  const trial = ink && onTrial && districtTrial(district,layout,scenery);
+  const trial = ink && onTrial && (trialRun?.trial || districtTrial(district,layout,scenery));
   const destination = stops?.find(item => item.key === picked) ?? scenery.find(item => item.key === picked);
   const focus = destination?.prop;
   const point = destination?.point;

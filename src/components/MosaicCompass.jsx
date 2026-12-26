@@ -132,6 +132,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const visible = useMemo(() => filtered.slice(current * 6, current * 6 + 6), [filtered, current]);
   const cards = useArrivalCards(browsing, visible);
   const challenges = index.entries.filter(e => e.challenge);
+  const seals=challenges.reduce((n,e)=>n+e.challenge.seals,0);
   const interiors = challenges.filter(e => e.challenge.interior);
   const cleared = interiors.filter(e => e.challenge.best).length;
   const stations = challenges.filter(e => e.challenge.workshop).map(e => e.challenge);
@@ -198,6 +199,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
             <option value="custom">{fr ? 'Centres sur mesure' : 'Handcrafted centres'}</option>
             <option value="stories">{fr ? 'Panoramas racontés' : 'Lookout stories'}</option>
             <option value="adapted">{fr ? 'Centres adaptés' : 'Adapted centres'}</option>
+            {challenges.length>0 && <option value="seals">{fr?'Sceaux de rue à obtenir':'Street seals to earn'} · {challenges.length*3-seals}</option>}
             <option value="challenges">{fr ? 'Épreuves locales' : 'Local challenges'}</option>
             {interiors.length>0 && <>
               <option value="interiors">{fr?'Intérieurs jouables':'Playable interiors'} · {interiors.length}</option>
@@ -217,9 +219,13 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
         : 'Pick a lookout to walk there through the portals. Steer at any time to end the route.'}</p>
       <p ref={resultsRef} tabIndex={-1} role="status">{fr ? 'Quartiers' : 'Districts'} · {filtered.length}/{index.entries.length}
         {pages > 1 && ` · Page ${current + 1}/${pages}`}</p>
+      {filter==='seals' && <p data-seal-total="">
+        {fr?'Sceaux obtenus':'Street seals'} · {seals}/{challenges.length*3} · {percent(seals,challenges.length*3)}
+        {' · '}{fr?'Ouvre les événements de rue sur le plan du quartier.':'Open Street events on the district map.'}
+      </p>}
       {(filter==='interiors' || filter==='unvisitedRooms') && <p data-room-total="">
         {fr?'Salles terminées':'Rooms cleared'} · {cleared}/{interiors.length} · {percent(cleared,interiors.length)}
-        {' · '}{fr?'Lance l’épreuve sur le plan et entre au deuxième repère.':'Start the challenge on the map. Enter at the second stop.'}
+        {' · '}{fr?'Entre au deuxième repère. Pour une salle bonus, termine d’abord l’épreuve.':'Enter at the second stop. For a bonus room, clear the challenge first.'}
       </p>}
       {filter==='workshops' && <p data-workshop-total="">
         {fr?'Postes réglés':'Calibrated stations'} · {stations.reduce((sum,c)=>sum+c.count,0)}/{stations.reduce((sum,c)=>sum+c.size,0)}
@@ -237,8 +243,11 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <span>{district.label}</span>
               {district.universe && !district.label.includes(district.universe) && <small>{district.universe}</small>}
               {entry.challenge && <small>{entry.challenge.label} · {entry.challenge.count}/{entry.challenge.size}</small>}
+              {entry.challenge && (filter==='seals'||entry.challenge.seals>0) && <small data-street-seals={entry.challenge.seals}>
+                {fr?'Sceaux de rue':'Street seals'} · {entry.challenge.seals}/3 {entry.challenge.seals===3 && '◆'}
+              </small>}
               {entry.challenge?.interior && <small data-room-label="">
-                {entry.challenge.mode} · {entry.challenge.interior}
+                {entry.challenge.bonus && (fr?'Bonus après réussite · ':'Bonus after clear · ')}{entry.challenge.mode} · {entry.challenge.interior}
                 {entry.challenge.best && (' · ✓ '+entry.challenge.best+(fr?' tours':' turns'))}
               </small>}
               {entry.challenge?.workshop && <small data-workshop-label="">

@@ -1,4 +1,4 @@
-import { barrier, collected, interiorColumn, interiorReady, interiorRow, threatened } from './mosaicInterior.js';
+import { adjacentSentry, upperFloor, levelSize, barrier, collected, interiorColumn, interiorReady, interiorRow, threatened } from './mosaicInterior.js';
 
 const mist='#74f7d8', ice='#97e8ff', ink='#081524', gold='#ffcb6b', pearl='#fff7da', rose='#ff697b';
 const x=p=>interiorColumn(p)*64+32, y=p=>interiorRow(p)*64+32;
@@ -70,10 +70,33 @@ export function paintInterior(ctx,room,s,base,from=s,mix=1) {
     draw();
     ctx.restore();
   }
-  for(let i=0;i<117;i++)if(room.floor[i]){
+  const high=upperFloor(s.at);
+  if(high)rect(0,0,832,576,'#08657630');
+  for(let i=0;i<levelSize;i++)if(room.floor[i+(high?levelSize:0)]){
+    if(room.mode==='glide'){
+      rect(x(i)-32,y(i)-32,64,64,'#53bfff52');
+      const r=(i*17+room.seed)%32;
+      line([[x(i)-24+r,y(i)+13],[x(i)+r-6,y(i)-5]],'#d6ffff52',3);
+      line([[x(i)-11+r,y(i)+9],[x(i)+r-4,y(i)+2]],'#d6ffff52',2);
+    }
     ctx.strokeStyle='#e2f5ff24';ctx.lineWidth=1;
     ctx.strokeRect(x(i)-31.5,y(i)-31.5,63,63);
   }
+  for(const p of room.brakes)place(p,()=>{
+    rect(-24,-21,48,42,ink);
+    for(let i=-1;i<=1;i++)rect(-17,i*10-3,34,6,mist);
+  });
+  room.stairs.forEach((p,i)=>place(p,()=>{
+    const tint=i===0?gold:mist;
+    rect(-27,-27,54,54,ink);
+    const dir=high?1:-1;
+    for(let k=0;k<4;k++){
+      rect(-22,dir*(13-k*9)-3,19+7*k,6,'#54768b');
+    }
+    label(i?'B':'A',-12,0,tint);
+    line([[3,0],[12,dir*11],[21,0]],tint,5);
+    line([[12,-dir*12],[12,dir*10]],tint,5);
+  }));
   if(room.mode==='outage'){
     const n=room.targets.filter((_,i)=>collected(room,s,i)).length;
     const r=172+114*n;
@@ -82,7 +105,7 @@ export function paintInterior(ctx,room,s,base,from=s,mix=1) {
     rect(0,0,832,576,dark);
   }
   const flooded=room.mode==='surge';
-  for(const p of threatened(room,s.turn+1))place(p,()=>{
+  for(const p of threatened(room,s.turn+1,s.mask))place(p,()=>{
     rect(-32,-32,64,64,flooded?'#28bfff73':'#f835517c');
     if(flooded){
       for(const b of [-12,9])line([[-32,b],[-22,b-6],[-8,b],[0,b-6],[9,b],[22,b-6],[32,b]],'#b2fcff',4);
@@ -92,7 +115,7 @@ export function paintInterior(ctx,room,s,base,from=s,mix=1) {
     }
   });
   const door=ready?mist:ice;
-  place(room.door,()=>{
+  if(!high)place(room.door,()=>{
     aura(0,0,52,door+'90');
     rect(-25,-22,50,48,ink);rect(-20,-19,40,44,'#1c5162');
     for(const j of [-1,1])rect(j*22-3,-22,6,48,door);
@@ -113,6 +136,7 @@ export function paintInterior(ctx,room,s,base,from=s,mix=1) {
     label(i+1,0,1,rose);
   }));
   room.targets.forEach((p,i)=>place(p,()=>{
+    if(high!==upperFloor(p))return;
     const active=collected(room,s,i);
     if(active) {
       disc(0,0,17,ink);line([[-10,0],[-3,8],[10,-8]],mist,5);
@@ -122,6 +146,39 @@ export function paintInterior(ctx,room,s,base,from=s,mix=1) {
     const colour=unlock?gold:'#a9bbd5';
     if(unlock)aura(0,0,45,'#ffb43991');
     switch(room.mode){
+      case 'duel': {
+        const armed=(s.turn+1+i+room.seed)%3===0;
+        const tint=armed?rose:gold;
+        if(adjacentSentry(room,s)===i){
+          ctx.strokeStyle=mist;ctx.lineWidth=4;ctx.strokeRect(-29,-29,58,58);
+        }
+        rect(-21,-18,42,36,ink);
+        for(const a of [-1,1]){
+          rect(a*20-5,-12,10,26,ink);
+          rect(a*20-2,-10,5,20,tint);
+          rect(a*14-3,-22,6,6,tint);
+        }
+        rect(-14,-13,28,21,'#704056');
+        rect(-15,-9,30,10,ink);
+        rect(-10,-7,20,6,tint);
+        rect(-4,-7,8,6,pearl);
+        const hp=i===2&&!s.damaged?2:1;
+        rect(-16,14,32,10,ink);
+        for(let k=0;k<hp;k++)rect(k*15-hp*7,16,12,5,rose);
+        if(armed)label('!',0,-19,pearl,19);
+        break;
+      }
+      case 'glide': {
+        const shard=[[0,-23],[17,-7],[12,11],[0,23],[-12,11],[-17,-7],[0,-23]];
+        line(shard,ink,10);ctx.fillStyle='#147faa';ctx.fill();line(shard,ice,4);
+        line([[0,-22],[-7,-6],[0,22],[6,-6],[0,-22]],pearl,3);
+        line([[-16,-6],[17,-6]],ice);break;
+      }
+      case 'ascent':
+        ctx.rotate(.67);
+        disc(0,-10,17,ink);rect(-8,0,17,26,ink);
+        disc(0,-10,13,gold);disc(0,-10,7,ink);
+        rect(-4,1,7,21,gold);rect(0,9,10,5,gold);rect(0,17,10,5,gold);break;
       case 'defense': {
         const left=room.limits[i]-s.turn;
         const tint=left<=4?rose:gold;

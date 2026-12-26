@@ -1,3 +1,4 @@
+import { pulseState } from './mosaicStreetEvents.js';
 import { MOSAIC_PERSON_FOOT_OFFSET as FOOT } from './mosaicCityRuntime.js';
 import { trialRadius } from './mosaicDistrictTrials.js';
 
@@ -14,7 +15,7 @@ export function drawDistrictTrial(ctx, run, time) {
   const {trial, next} = run;
   ctx.save();
   ctx.translate(0, FOOT);
-  if (trial.id === 'motorball') {
+  if (!run.roomOnly && trial.id === 'motorball') {
     ctx.beginPath();
     for (const p of trial.points) ctx.lineTo(p.x,p.y);
     ctx.strokeStyle = '#ffffff73';
@@ -26,8 +27,9 @@ export function drawDistrictTrial(ctx, run, time) {
   trial.points.forEach((point,i) => {
     const current = i === next;
     if (trial.id === 'motorball' && (i < next || i > next + 2)) return;
-    if (trial.id === 'errand' && !current) return;
-    const c = point.color || (i < next ? '#66edcf' : current ? '#ffe19b' : '#9ad9ef');
+    if ((run.roomOnly || trial.id === 'errand') && !current) return;
+    const pulse=current && trial.id==='street' && point.interact ? pulseState(run) : null;
+    const c = pulse?.ready ? '#7affac' : point.color || (i < next ? '#66edcf' : current ? '#ffe19b' : '#9ad9ef');
     ctx.save();
     ctx.translate(point.x,point.y);
     const r = current ? trialRadius(point) : 20;
@@ -35,8 +37,16 @@ export function drawDistrictTrial(ctx, run, time) {
     ring(ctx,0,0,r,c,current ? 5 : 2);
     if (current) {
       ring(ctx,0,0,r+8+Math.sin(time*4)*2,'#fefaff',2);
+      if(pulse){
+        ring(ctx,0,0,r-10,'#041c35',10);
+        if(pulse.phase)ring(ctx,0,0,r-10,c,7,pulse.phase);
+        if(pulse.ready)ring(ctx,0,0,r+4,c,3);
+        ctx.textAlign='center';ctx.font='bold 16px monospace';
+        ctx.fillStyle='#061227';ctx.fillRect(-21,22,42,21);
+        ctx.fillStyle=c;ctx.fillText(pulse.ready?'E':run.echo?'2/2':'…',0,38);
+      }
       if (point.hold) ring(ctx,0,0,r-7,'#6dffbe',6,run.held/point.hold);
-      if (trial.id === 'motorball') {
+      if (!run.roomOnly && trial.id === 'motorball') {
         const previous = trial.points[i-1] || trial.points.at(-2);
         ctx.save();
         ctx.rotate(Math.atan2(point.y-previous.y,point.x-previous.x));
@@ -69,7 +79,7 @@ export function drawDistrictTrial(ctx, run, time) {
 export function drawTrialMini(ctx,run,x,y,sx,sy) {
   ctx.save();
   const points = run.trial.points;
-  if (run.trial.id === 'motorball') {
+  if (!run.roomOnly && run.trial.id === 'motorball') {
     ctx.strokeStyle='#ffdec5';
     ctx.lineWidth=1.5;
     ctx.beginPath();

@@ -211,6 +211,45 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         press(confirm)
         expect(dialog).to_be_hidden()
 
+    def streets():
+        panel = page.locator('.street-menu')
+        for variant in range(3):
+            show_map()
+            press(panel.locator('summary'))
+            press(panel.locator('input'))
+            button = panel.locator(f'[data-street="{variant}"]')
+            expect(button).to_contain_text('◇')
+            press(button)
+            expect(plan).to_be_hidden()
+            for n in range(3):
+                if n:
+                    show_map()
+                    expect(plan.locator('[data-trial="street"]')).to_have_attribute('data-step', str(n))
+                    press(plan.locator('[data-trial-walk]'))
+                    expect(plan).to_be_hidden()
+                for hit in range((1, 0, 2)[variant]):
+                    page.wait_for_function('''hit => {
+                        const {trialRun:r, destination} = __sceneQA.state();
+                        return r && !destination && !!r.echo===!!hit && r.held>=r.trial.points[r.next].period*.7;
+                    }''',arg=hit)
+                    if n == 0:
+                        capture(f'street-{variant}-{hit}')
+                    interact()
+                page.wait_for_function('''n => {
+                    const state = __sceneQA.state();
+                    return !state.destination && (!state.trialRun || state.trialRun.next===n+1);
+                }''',arg=n)
+            page.wait_for_function('''([id,mask]) => !__sceneQA.state().trialRun &&
+                __sceneQA.characterMissions.streetEvents?.[id]===mask''',arg=[district, (2<<variant)-1])
+            assert not page.evaluate('id => __sceneQA.characterMissions?.districtTrials?.[id]',district)
+        show_map()
+        press(panel.locator('summary'))
+        expect(panel.locator('button')).to_have_count(3)
+        assert all('◆' in text for text in panel.locator('button').all_text_contents())
+        panel.scroll_into_view_if_needed()
+        capture('street-seals')
+        print(world, width, 'three street seals OK', flush=True)
+
     def challenge():
         show_map()
         panel = plan.locator('[data-trial]')
@@ -448,6 +487,10 @@ def walk(browser, args, world, district, biome, relays, notes, story, width, hei
         press(pause)
         page.wait_for_function('t => __sceneQA.snapshot().t > t + 3', arg=frozen['t'])
         assert here()['x'] == initial['x']
+        if args.street_only:
+            streets()
+            assert not errors, errors
+            return
         if args.challenge or args.challenge_only:
             challenge()
             if args.challenge_only:
@@ -527,6 +570,7 @@ if __name__ == '__main__':
     parser.add_argument('--notes', action='store_true', help='Read a discovered lookout story or walk the three field notes in original worlds.')
     parser.add_argument('--scenery', action='store_true', help='Follow an illustrated route to a piece of scenery.')
     parser.add_argument('--photos', action='store_true', help='Walk to all three photo subjects and export the triptych.')
+    parser.add_argument('--street-only', action='store_true', help='Complete three street events and verify seals.')
     parser.add_argument('--challenge', action='store_true', help='Complete the local challenge and verify its record.')
     parser.add_argument('--challenge-only', action='store_true', help='Stop after verifying the local challenge record.')
     parser.add_argument('--profile', choices=('desktop', 'mobile', 'both'), default='both')

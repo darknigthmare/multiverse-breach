@@ -157,6 +157,7 @@ function load() {
   $('open').setAttribute('aria-pressed','false');
   $('open').textContent='Ouvrir le raccourci';
   $('world').textContent=room.universe;
+  $('practice').href='interieurs.html?world='+encodeURIComponent(room.universe);
   $('surface').textContent=types[room.place.biome]+(getCustomCityCore(room)?' · Centre sur mesure':'');
   $('name').textContent=room.label;
   $('note').textContent=room.place.mood;

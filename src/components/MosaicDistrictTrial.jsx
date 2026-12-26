@@ -1,14 +1,16 @@
+import { streetEvents, streetSeals } from '../game/mosaicStreetEvents.js';
 import React, { useState } from 'react';
 import { interiorModes } from '../game/mosaicInterior.js';
 import { interiorBest, trialRecord, trialText, trialTime, trialInReach } from '../game/mosaicDistrictTrials.js';
 import './MosaicDistrictTrial.css';
 
 export function TrialMapPins({run}) {
-  const race = run.trial.id === 'motorball';
+  const race = !run.roomOnly && run.trial.id === 'motorball';
   return <g>
     {race && <polyline stroke="#f6bf66" strokeWidth="10" strokeDasharray="30 10" fill="none"
       points={run.trial.points.map(p => p.x+','+p.y).join(' ')} />}
     {run.trial.points.map((p,i) => {
+      if(run.roomOnly && i!==run.next)return null;
       if (race && i !== run.next && (i===0 || i===run.trial.points.length-1)) return null;
       const color = p.color || '#ffdf86';
       return <g key={i} transform={'translate('+p.x+' '+p.y+')'}>
@@ -20,11 +22,30 @@ export function TrialMapPins({run}) {
   </g>;
 }
 
+function StreetMenu({district,progress,fr,onSelect}){
+  const [assisted,setAssisted]=useState(false);
+  const mask=streetSeals(progress,district.id);
+  return <details className="trial-route street-menu">
+    <summary>{fr?'Événements de rue':'Street events'} · {streetEvents.map((e,i)=>
+      <span key={i} style={{color:e.color}}>{mask & (1<<i)?' ◆':' ◇'}</span>)}</summary>
+    <p>{fr?'Rejoins les trois repères en une seule sortie pour remporter le sceau de l’événement.':
+      'Earn a seal by completing all three stops in one outing.'}</p>
+    <label><input type="checkbox" checked={assisted} onChange={e=>setAssisted(e.target.checked)}/>
+      {fr?'Maintenir le signal vert jusqu’à mon action':'Keep the signal green until I act'}</label>
+    {streetEvents.map(({title,hint,color},i)=><button type="button" key={i} data-street={i}
+      onClick={()=>onSelect('street',{variant:i,assisted})}>
+      <strong style={{color}}>{mask & (1<<i)?'◆ ':'◇ '}{trialText(title,fr?'fr':'en')}</strong>
+      <small>{trialText(hint,fr?'fr':'en')}</small>
+    </button>)}
+  </details>;
+}
+
 export default function MosaicDistrictTrial({trial, district, player, obstacles, progress, lang, run, blocked, onSelect, onWalk}) {
   const [unavailable, setUnavailable] = useState(false);
   const fr = lang === 'fr';
   const record = trialRecord(progress,district.id,trial);
-  const best=trial.interior && interiorBest(progress,district.id);
+  const interior=trial.interior || trial.bonusRoom;
+  const best=interior && interiorBest(progress,district.id);
   const title = trialText(trial.title,lang);
   const next = run?.next ?? record.next;
   const count = run || !record.complete ? next : trial.points.length;
@@ -37,10 +58,11 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
     </header>
     <div className="trial-lights" aria-hidden="true">{trial.points.map((p,i) => <i key={i}
       style={{'--trial-color':p.color}} data-lit={i<count} data-next={i===next && !!run} />)}</div>
-    {trial.interior && <strong data-room-mode={trial.interior.mode}>
-      {interiorModes[trial.interior.mode][fr?0:1]}
+    {interior && <strong data-room-mode={interior.mode}>
+      {interiorModes[interior.mode][fr?0:1]}
       {best && (' · '+(fr?'Record ':'Best ')+best+(fr?' tours':' turns'))}
     </strong>}
+    {trial.bonusRoom && !record.complete && <p>{fr?'Termine cette épreuve pour ouvrir la salle bonus.':'Clear this challenge to unlock the bonus room.'}</p>}
     <p>{trialText(trial.hint,lang)}</p>
     {record.bestMs && <div className="trial-times" data-record-ms={record.bestMs}>
       <strong>{fr ? 'Meilleur tour' : 'Best lap'} · {trialTime(record.bestMs)}</strong>
@@ -63,11 +85,12 @@ export default function MosaicDistrictTrial({trial, district, player, obstacles,
           {record.complete ? (fr ? 'Rejouer' : 'Replay') : next ? (fr ? 'Reprendre' : 'Resume') : (fr ? 'Commencer' : 'Start')}
           {' · '}{trialText(target,lang)}
         </button>}
-        {!run && trial.interior && record.complete &&
+        {!run && interior && record.complete &&
           <button type="button" data-trial-room onClick={()=>onSelect('room')}>
-            {fr?'Retourner à la salle':'Revisit room'} · {trialText(trial.interior,lang)}
+            {trial.bonusRoom?(fr?'Salle bonus':'Bonus room'):(fr?'Retourner à la salle':'Revisit room')} · {trialText(interior,lang)}
           </button>}
       </div>}
+    {!run && !blocked && <StreetMenu district={district} progress={progress} fr={fr} onSelect={onSelect}/>}
     <details className="trial-route">
       <summary>{fr ? 'Étapes du parcours' : 'Route checklist'}</summary>
       <ol>{trial.points.map((point,i) =>

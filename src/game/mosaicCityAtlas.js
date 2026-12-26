@@ -153,6 +153,7 @@ const searchable = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').
 export function filterCityAtlas(index, { currentId, filter = 'missing', query = '' } = {}) {
   const words = searchable(query.trim()).split(/\s+/).filter(Boolean);
   return index.entries.filter(({ district, complete, count, views, photos, challenge }) => {
+    if (filter === 'seals' && (!challenge || challenge.seals===3)) return false;
     if (filter === 'interiors' && !challenge?.interior) return false;
     if (filter === 'unvisitedRooms' && (!challenge?.interior || challenge.best)) return false;
     if (filter === 'workshops' && !challenge?.workshop) return false;

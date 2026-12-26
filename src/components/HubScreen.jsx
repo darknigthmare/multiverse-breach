@@ -35,6 +35,7 @@ import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
+import { pulseLabel, streetTrial } from '../game/mosaicStreetEvents.js';
 import { calibratedStations, inDoorway, districtTrial, districtTrialStride, interactDistrictTrial, openArch, revisitInterior, startDistrictTrial,
   stepDistrictTrial, trialInReach, trialPoint, trialText, trialTime } from '../game/mosaicDistrictTrials.js';
 import { drawDistrictTrial, drawTrialMini } from '../game/mosaicDistrictTrialArt.js';
@@ -2666,7 +2667,9 @@ function MosaicCityHub({
     if (!result.event) return;
     if (result.progress) commitCharacterMissions(result.progress);
     const fr = lang === 'fr';
-    const title = result.event==='room' ? trialText(trial.interior,lang)+' · '+result.turns+(fr?' tours':' turns')
+    const title = result.event==='seal' ? (fr?'Sceau obtenu · ':'Seal earned · ')+trialText(trial.title,lang)
+      : result.event==='echo' ? (fr?'Premier signal reçu. Attends le second.':'First signal caught. Wait for the second.')
+      : result.event==='room' ? trialText(trial.interior,lang)+' · '+result.turns+(fr?' tours':' turns')
       : result.run ? trialText(trialPoint(result.run), lang)
       : trialText(trial.title, lang) + (fr ? ' · Réussi !' : ' · Cleared!');
     const message = result.ms ? [result.record ? (fr ? 'Record !' : 'Best!') : (fr ? 'Arrivée' : 'Finish'),trialTime(result.ms)].join(' · ') : title;
@@ -3121,7 +3124,8 @@ function MosaicCityHub({
       const interactionScene = { portals: district.portals, npcs: state.npcs, zones };
       const interaction = resolveMosaicInteraction(state.player, interactionScene);
       const action = state.trialRun && trialPoint(state.trialRun).interact &&
-        trialInReach(state.trialRun, state.player, state.obstacles) ? trialText(trialPoint(state.trialRun), lang) : '';
+        trialInReach(state.trialRun, state.player, state.obstacles)
+        ? state.trialRun.trial.id==='street' ? pulseLabel(state.trialRun,lang) : trialText(trialPoint(state.trialRun), lang) : '';
       const interactionKey = action || (interaction ? `${interaction.type}:${interaction.id}` : '');
       if (interactionKey !== nearbyInteractionRef.current?.key) {
         nearbyInteractionRef.current = interactionKey ? { ...interaction, key: interactionKey } : null;
@@ -3375,7 +3379,9 @@ function MosaicCityHub({
   const selectDistrictTrial = (action, id) => {
     const state = stateRef.current;
     if (!cityMenuOpen || sessionPausedRef.current || state.relayRun || state.flowRun || currentDistrictRef.current !== district.id) return;
-    const trial = districtTrial(district, cityLayout, scenicStops(district,cityLayout,sceneObstacles,lang));
+    const stops=scenicStops(district,cityLayout,sceneObstacles,lang);
+    if(state.trialRun && action!=='stop')return;
+    const trial=action==='street' ? streetTrial(district,stops,id.variant,id.assisted) : districtTrial(district,cityLayout,stops);
     if (!trial) return;
     const progress = characterMissionsRef.current;
     const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
@@ -3391,7 +3397,7 @@ function MosaicCityHub({
       cameraViewportRef.current = null;
       sound.playSfx('confirm');
       setHubLog(trialText(destination,lang));
-    } else if (action === 'start' || revisit) {
+    } else if (action === 'start' || action==='street' || revisit) {
       state.trialRun = revisit || startDistrictTrial(trial,district.id,progress);
       state.destination = trialPoint(state.trialRun);
       setGuideAutoDeferred(true);
@@ -3683,7 +3689,7 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
-      {inDoorway(workshopRun) && <MosaicInterior onTone={cue => sound.playSfx(cue)} room={workshopRun.trial.interior}
+      {inDoorway(workshopRun) && <MosaicInterior onTone={cue => sound.playSfx(cue)} room={workshopRun.trial.interior} bonus={Boolean(workshopRun.trial.bonusRoom)}
         lang={lang} sessionPaused={sessionPaused} onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
       {workshopRun?.trial.workshop && <MosaicWorkshop run={workshopRun} lang={lang} sessionPaused={sessionPaused}
         onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}

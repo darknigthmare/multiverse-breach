@@ -48,6 +48,15 @@
 .palette-wardrobe__choices [data-equipped=true] small { color: #91f6dd; }
 .palette-wardrobe button:enabled:hover { border-color: #e5ffff; }
 .palette-wardrobe button:focus-visible { outline: 3px solid #ffe093; outline-offset: 2px; }
+.palette-wardrobe__modes {
+  display: grid; gap: 5px; margin-bottom: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 520px) {
+  .palette-wardrobe__modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.palette-wardrobe__modes button { font-size: .82rem; padding: 2px; min-width: 0; overflow-wrap: anywhere; }
+.palette-wardrobe__modes button[aria-pressed=true],
 .palette-wardrobe__choices button[aria-pressed=true] {
   border-color: #78ebf5; box-shadow: inset 0 0 0 1px #78ebf5; background: #16384a;
 }

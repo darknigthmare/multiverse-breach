@@ -17,7 +17,7 @@ script = """
   )));
 """
 routes = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=repo))
-assert len(routes) == 241 and all(routes.values())
+assert len(routes) == 525 and all(routes.values())
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
@@ -81,11 +81,25 @@ with sync_playwright() as pw:
           return total;
         }""", routes)
         assert cleared == len(routes)
-        expect(page.locator('.practice-count b')).to_have_text('241 / 241')
+        expect(page.locator('.practice-count b')).to_have_text('525 / 525')
         page.reload()
         page.set_content(html)
-        expect(page.locator('.practice-count b')).to_have_text('0 / 241')
+        expect(page.locator('.practice-count b')).to_have_text('0 / 525')
         page.close()
+    # Open a room from the actual atlas using only the two local files.
+    page = browser.new_page(offline=True, viewport=dict(width=390, height=844))
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    # Serve both documents from memory. Managed browsers can disable file URLs.
+    page.route('http://localhost/cite.html*', lambda r: r.fulfill(
+        body=(repo / 'docs/bible/cite.html').read_text(encoding='utf-8'), content_type='text/html'))
+    page.route('http://localhost/interieurs.html*', lambda r: r.fulfill(body=html, content_type='text/html'))
+    page.goto('http://localhost/cite.html#universe-mass-effect')
+    expect(page.locator('#practice')).to_have_attribute('href', 'interieurs.html?world=Mass%20Effect')
+    page.locator('#practice').click()
+    expect(page.locator('dialog[open]')).to_have_attribute('data-interior', 'ascent')
+    page.locator('[data-room-op=leave]').click()
+    expect(page.locator('[data-world="Mass Effect"]')).to_be_visible()
+    page.close()
     assert not errors, errors[:5]
     print(len(routes), 'rooms,', sum(map(len, routes.values())), 'turns, no network requests')
     browser.close()

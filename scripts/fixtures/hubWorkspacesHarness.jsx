@@ -14,7 +14,7 @@ const allowedTabs = ['inventory', 'shop', 'party', 'roster', 'codex', 'anchorPro
 const initialTab = allowedTabs.includes(params.get('tab')) ? params.get('tab') : 'inventory';
 const owned = params.get('owned') === 'none' ? [] : ['player_anchor', 'arca_mirelle', 'arca_bastion', 'arca_nova', 'cloud_ff7'];
 const sample = params.get('palette');
-if (['masterchief', 'arca_nova', 'nyra_vale'].includes(sample)) {
+if (['masterchief', 'arca_nova', 'nyra_vale', 'harry', 'batman_tdk'].includes(sample)) {
   const pos = owned.indexOf(sample);
   if (pos >= 0) owned.splice(pos, 1);
   owned.unshift(sample);

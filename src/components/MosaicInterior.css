@@ -8,6 +8,9 @@ dialog.mb-interior {
   font:500 clamp(14px,1.3vw,16px)/1.4 system-ui,sans-serif;
 }
 .mb-interior::backdrop { background:#020817de; backdrop-filter:blur(4px); }
+.mb-interior[data-interior=duel] { --room-tone:#ff9a94; }
+.mb-interior[data-interior=glide] { --room-tone:#93edff; }
+.mb-interior[data-interior=ascent][data-floor="0"] { --room-tone:#ffd188; }
 .mb-interior[data-interior=stealth] { --room-tone:#ffc490; }
 .mb-interior[data-interior=defense], .mb-interior[data-interior=surge] { --room-tone:#7cdfff; }
 .mb-interior[data-interior=outage] { --room-tone:#ffc964; }

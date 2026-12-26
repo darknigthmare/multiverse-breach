@@ -8,18 +8,25 @@ export const interiorModes = {
   outage:['Panne de courant','Blackout'],
   freight:['Manutention','Freight'],
   surge:['Montée des eaux','Flood surge'],
-  signal:['Séquence','Sequence']
+  signal:['Séquence','Sequence'],
+  duel:['Duel de sentinelles','Sentry duel'],
+  ascent:['Double étage','Two floors'],
+  glide:['Glissade','Glide']
 };
 const delta={U:-13,D:13,L:-1,R:1,W:0};
 const directions=[-13,1,13,-1];
 export const interiorColumn=i=>i%13;
-export const interiorRow=i=>Math.floor(i/13);
+export const levelSize=13*9;
+export const upperFloor=i=>i>=levelSize;
+export const interiorRow=i=>Math.floor(i%levelSize/13);
 export const roomDistance=(a,b)=>Math.abs(interiorColumn(a)-interiorColumn(b))+Math.abs(interiorRow(a)-interiorRow(b));
 
 export function readInterior(world,[style,mode,fr,en,seed,...rows]) {
   const cells=rows.join('');
   const points=s=>[...s].map(ch=>cells.indexOf(ch)).filter(i=>i>=0);
-  const room={world,style,mode,fr,en,seed,tiles:rows.map(row=>row.replace(/[^#]/g,'.')),
+  const tiles=rows.map(row=>row.replace(/[^#]/g,'.'));
+  const room={world,style,mode,fr,en,seed,tiles:tiles.slice(0,9),upper:tiles.slice(9),
+    stairs:points('AB'), brakes:points('xyz'),
     door:cells.indexOf('E'),targets:points('1234'),guards:points('PQ'),pursuer:cells.indexOf('H'),
     gates:points('ab'),crate:cells.indexOf('C')};
   room.floor=Array.from(cells,c=>c!=='#');
@@ -53,7 +60,7 @@ function distances(room,start) {
   return dist;
 }
 export function enterInterior(room) {
-  return {at:room.door,turn:0,mask:0,pursuer:room.pursuer,crate:room.crate,failed:false,done:false};
+  return {at:room.door,turn:0,mask:0,pursuer:room.pursuer,crate:room.crate,damaged:0,failed:false,done:false};
 }
 export function collected(room,s,i){
   return room.mode==='freight' ? s.crate===room.targets[i] : Boolean(s.mask & (1<<i));
@@ -63,13 +70,17 @@ export function interiorReady(room,s){
 }
 export function barrier(room,s,p){
   if(room.guards.includes(p))return true;
+  if(room.mode==='duel'){
+    const foe=room.targets.indexOf(p);
+    if(foe>=0 && !collected(room,s,foe))return true;
+  }
   const gate=room.gates.indexOf(p);
   return gate>=0 && !collected(room,s,gate);
 }
 
 // The coloured tiles always forecast the *next* turn. A player can wait
 // behind a wall for the beam to rotate or let the flood pass.
-export function threatened(room,turn){
+export function threatened(room,turn,mask=0){
   const danger=new Set();
   if(room.mode==='stealth'){
     room.guards.forEach((post,i)=>{
@@ -77,6 +88,16 @@ export function threatened(room,turn){
       for(let j=1;j<=6;j++){
         const p=post+j*dir;
         if(!room.floor[p] || room.guards.includes(p))break;
+        danger.add(p);
+      }
+    });
+  }
+  if(room.mode==='duel'){
+    room.targets.forEach((post,i)=>{
+      if((mask & (1<<i)) || (turn+i+room.seed)%3!==0)return;
+      for(const dir of directions)for(let step=1;step<=4;step++){
+        const p=post+step*dir;
+        if(!room.floor[p])break;
         danger.add(p);
       }
     });
@@ -90,6 +111,28 @@ export function threatened(room,turn){
   return danger;
 }
 
+export function adjacentSentry(room,s) {
+  return room.targets.findIndex((p,i)=>!collected(room,s,i) && roomDistance(s.at,p)===1);
+}
+
+function sentryTurn(room,s,n,attack) {
+  // A strike lands before fire. A hit can silence a firing turret, but
+  // the reinforced core (two lights) needs a second strike.
+  const foe=attack ? adjacentSentry(room,s) : -1;
+  if(foe===2 && !s.damaged)n.damaged=1;
+  else if(foe>=0)n.mask|=1<<foe;
+  n.failed=threatened(room,n.turn,n.mask).has(n.at);
+}
+
+function slide(room,n,dir){
+  while(true){
+    const i=room.targets.indexOf(n.at);
+    if(i>=0)n.mask|=1<<i;
+    if(n.at===room.door || room.brakes.includes(n.at) || !room.floor[n.at+dir])break;
+    n.at+=dir;
+  }
+}
+
 export function moveInside(room,s,action) {
   if(s.done || s.failed || !Object.hasOwn(delta,action))return s;
   const dir=delta[action], at=s.at+dir;
@@ -100,8 +143,14 @@ export function moveInside(room,s,action) {
     if(!room.floor[target] || target===room.door)return s;
     n.crate=target;
   }
-  const i=room.targets.indexOf(at);
-  if(i>=0 && room.mode!=='freight' && (room.mode!=='signal' || s.mask===(1<<i)-1)) n.mask|=1<<i;
+  if(room.mode==='ascent' && dir && room.stairs.includes(at%levelSize)){
+    n.at=at+(upperFloor(at)?-levelSize:levelSize);
+    if(!room.floor[n.at])return s;
+  }
+  if(room.mode==='duel')sentryTurn(room,s,n,!dir);
+  if(room.mode==='glide' && dir)slide(room,n,dir);
+  const i=room.targets.indexOf(n.at);
+  if(i>=0 && room.mode!=='duel' && room.mode!=='freight' && (room.mode!=='signal' || s.mask===(1<<i)-1)) n.mask|=1<<i;
   if(room.mode==='stealth'||room.mode==='surge')n.failed=threatened(room,n.turn).has(at);
   if(room.mode==='defense')n.failed=room.limits.some((limit,k)=>n.turn>=limit && !collected(room,n,k));
   if(room.mode==='outage'){
@@ -112,7 +161,7 @@ export function moveInside(room,s,action) {
     }
     n.failed=n.pursuer===at;
   }
-  n.done=!n.failed && at===room.door && interiorReady(room,n);
+  n.done=!n.failed && n.at===room.door && interiorReady(room,n);
   return n;
 }
 

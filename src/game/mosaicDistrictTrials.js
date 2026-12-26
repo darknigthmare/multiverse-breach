@@ -1,3 +1,4 @@
+import { advanceStreet, catchPulse, pulseLabel, sealCount, stepStreet } from './mosaicStreetEvents.js';
 import { clearInterior, interiorFor, interiorModes } from './mosaicInterior.js';
 import { workshopFor, workshopSolved } from './mosaicWorkshop.js';
 import { isMosaicSegmentClear, isMosaicPositionBlocked, getMosaicNavigationObstacles } from './mosaicCityRuntime.js';
@@ -40,11 +41,11 @@ export function trialSummary(district, progress, lang) {
   if (!info) return null;
   const record = trialRecord(progress,district.id,info);
   const count=record.complete ? info.size : record.next;
-  const summary={label:trialText(info.title,lang),size:info.size,count};
+  const summary={seals:sealCount(progress,district.id),label:trialText(info.title,lang),size:info.size,count};
   const kind=workshopFor(district.universe);
   const room=interiorFor(district.universe);
-  if(room) return {...summary, interior:trialText(room,lang), mode:interiorModes[room.mode][lang==='fr'?0:1],
-    best:interiorBest(progress,district.id)};
+  if(room) Object.assign(summary,{bonus:Boolean(kind || info.id!=='errand'),interior:trialText(room,lang), mode:interiorModes[room.mode][lang==='fr'?0:1],
+    best:interiorBest(progress,district.id)});
   if (!kind) return summary;
   const next=localErrands[district.universe][count+2];
   return {...summary,workshop:trialText(workshopLabels[kind],lang),
@@ -74,6 +75,14 @@ function motorball(layout, info) {
 }
 
 export function districtTrial(district, layout, stops) {
+  const trial=baseTrial(district,layout,stops);
+  if(!trial || trial.interior)return trial;
+  // Keep the six stations and three bespoke challenges intact. The
+  // second landmark also leads to a bonus room after the first clear.
+  return {...trial,bonusRoom:interiorFor(district.universe)};
+}
+
+function baseTrial(district, layout, stops) {
   const world = district.universe;
   const info = trialInfo(world);
   if (!info) return null;
@@ -104,7 +113,7 @@ export function districtTrial(district, layout, stops) {
     const stop = stops.find(s => s.prop.id === id);
     return stop && { ...stop.point, id, ...format(name, english), interact:true };
   });
-  const workshop=workshopFor(world), interior=interiorFor(world);
+  const workshop=workshopFor(world), interior=workshop?null:interiorFor(world);
   return points.every(Boolean) ? {
     ...info, points, workshop, interior,
     hint:interior ? format('À la deuxième étape, entre dans « '+interior.fr+' » avec E ou Interagir. Termine la salle puis reviens à la porte pour enregistrer ta sortie.',
@@ -151,13 +160,21 @@ export function startDistrictTrial(trial, districtId, progress) {
 // Old completed itineraries remain complete. They too can walk straight
 // to the second stop to earn their first room record.
 export function revisitInterior(trial,districtId,progress){
-  if(!trial.interior || !trialRecord(progress,districtId,trial).complete)return null;
+  const room=trial.interior || trial.bonusRoom;
+  if(!room || !trialRecord(progress,districtId,trial).complete)return null;
+  if(trial.bonusRoom){
+    const points=trial.points.slice();
+    points[1]={...points[1],hold:0,interact:true,fr:room.fr,en:room.en};
+    trial={...trial,points,interior:room,workshop:null,
+      hint:format('Rejoins le deuxième repère et entre avec E ou Interagir.',
+        'Walk to the second marker and press E or Interact to enter.')};
+  }
   return {...startDistrictTrial(trial,districtId,progress),next:1,roomOnly:true};
 }
 
 // A short cut across the infield is walkable but loses the speed boost.
 export function districtTrialStride(run, player) {
-  if (run.trial.id !== 'motorball' || !run.next) return 2.35;
+  if (run.roomOnly || run.trial.id !== 'motorball' || !run.next) return 2.35;
   const a = run.trial.points[run.next-1], b = trialPoint(run);
   const x = b.x-a.x, y = b.y-a.y;
   const t = Math.max(0, Math.min(1, ((player.x-a.x)*x + (player.y-a.y)*y) / (x*x+y*y)));
@@ -171,7 +188,7 @@ export function trialInReach(run, player, obstacles) {
 
 export function interiorBest(progress,id) {
   const entry=progress?.districtTrials?.[id];
-  const best=entry?.id==='errand' && entry.bestTurns;
+  const best=entry?.bestTurns;
   return Number.isSafeInteger(best) && best>0 ? best : null;
 }
 
@@ -191,11 +208,11 @@ function validate(run, progress, turns) {
     result.record = !old.bestMs || old.bestMs > result.ms;
     if (!result.record) return result;
   }
-  const best=trial.interior && interiorBest(progress,districtId);
+  const best=interiorBest(progress,districtId);
   const improved=turns && (!best || turns<best);
   if (!motor && old.complete && !improved) return result;
   // A replay can improve a room time without undoing a finished itinerary.
-  const entry = motor ? {id:trial.id, splits} : {
+  const entry = motor ? {id:trial.id, splits, ...(best?{bestTurns:best}:{})} : {
     id:trial.id, next:old.complete ? trial.size:next, complete:old.complete || complete,
     ...((improved || best) ? {bestTurns:improved ? turns : best} : {})
   };
@@ -205,11 +222,19 @@ function validate(run, progress, turns) {
 
 export function interactDistrictTrial(run, progress, districtId, player, obstacles, solution) {
   if (!run || run.districtId !== districtId || !trialPoint(run).interact || !trialInReach(run,player,obstacles)) return null;
+  if(run.trial.id==='street')return catchPulse(run,progress);
   if (inDoorway(run)) {
     if(!clearInterior(run.trial.interior,solution))return null;
-    if(run.roomOnly && !trialRecord(progress,districtId,run.trial).complete)return null;
-    const result=validate(run,progress,solution.moves.length);
-    return run.roomOnly ? {...result,run:null,event:'room',turns:solution.moves.length} : result;
+    const turns=solution.moves.length;
+    if(!run.roomOnly)return validate(run,progress,turns);
+    if(!trialRecord(progress,districtId,run.trial).complete)return null;
+    const result={run:null,event:'room',turns};
+    const best=interiorBest(progress,districtId);
+    if(!best || turns<best){
+      const records=progress.districtTrials;
+      result.progress={...progress,districtTrials:{...records,[districtId]:{...records[districtId],bestTurns:turns}}};
+    }
+    return result;
   }
   if (run.trial.workshop && !workshopSolved(solution,run.trial.workshop,run.next)) return null;
   return validate(run,progress);
@@ -220,7 +245,7 @@ export function interactDistrictTrial(run, progress, districtId, player, obstacl
 export function stepDistrictTrial(run, progress, {districtId, from, to, elapsedMs, obstacles}) {
   if (!run || run.districtId !== districtId || !(elapsedMs > 0 && elapsedMs <= 50)) return null;
   const point = trialPoint(run);
-  if (point.interact) return null;
+  if (point.interact && run.trial.id!=='street') return null;
   const delta = distance(from,to);
   if (!(delta <= districtTrialStride(run,from) * elapsedMs * .06 + .001) || !isMosaicSegmentClear(from,to,obstacles)) return null;
   const moving = delta > .001;
@@ -228,6 +253,10 @@ export function stepDistrictTrial(run, progress, {districtId, from, to, elapsedM
     run = {...run, started:true, ms:run.ms + elapsedMs};
   }
   const inRange = trialInReach(run, to, obstacles);
+  if(run.trial.id==='street'){
+    const update=stepStreet(run,point,inRange,moving,elapsedMs);
+    return update?.advance ? advanceStreet(run,progress) : update;
+  }
   if (point.hold) {
     const held = inRange && !moving ? run.held + elapsedMs : 0;
     if (held < point.hold) return {run:held === run.held ? run : {...run,held}};
@@ -240,7 +269,8 @@ export function trialReading(run, player, obstacles, lang) {
   const nearby = trialInReach(run,player,obstacles);
   let title = trialText(point,lang);
   if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
-  if (nearby && point.interact) title = 'E · ' + (inDoorway(run)
+  if(nearby && run.trial.id==='street' && point.interact)title='E · '+pulseLabel(run,lang);
+  else if (nearby && point.interact) title = 'E · ' + (inDoorway(run)
     ? (lang==='fr'?'Entrer · ':'Enter · ')+trialText(run.trial.interior,lang) : title);
   if (run.started) title += ' · ' + (run.ms / 1000).toFixed(1) + ' s';
   return {...point, title, next:run.next, size:run.trial.points.length};

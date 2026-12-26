@@ -16,3 +16,9 @@
 .trial-route summary { cursor:pointer; padding:.55rem 0; }
 .trial-route ol { padding-inline-start:1.85rem; margin:.2rem 0 .75rem; overflow-wrap:anywhere; }
 .trial-route li[aria-current] { color:#ffdf91; font-weight:700; }
+.mosaic-trial .street-menu { border-block:1px solid #385267; padding:.25rem 0; }
+.mosaic-trial .street-menu summary { color:#b8f5e9; font-weight:700; cursor:pointer; }
+.mosaic-trial .street-menu label { display:flex; gap:.5rem; align-items:center; min-height:44px; }
+.mosaic-trial .street-menu input { width:20px; height:20px; flex:none; }
+.mosaic-trial .street-menu button { display:grid; gap:.3rem; text-align:left; width:100%; margin:.5rem 0; }
+.mosaic-trial .street-menu small { color:#d5e7ee; line-height:1.45; }

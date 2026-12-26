@@ -67,7 +67,7 @@ function catalogContext(universe) {
 }
 
 test('City contracts follow their installed packs and dormant dossiers resume after source-only removal', async context => {
-  assert.equal(missionPacks.length, 140);
+  assert.equal(missionPacks.length, 229);
   assert.equal(missionPacks.filter(pack => pack.modules.some(module => module.path === 'data/mosaicUniversePlaces.js')).length, 40);
   const witnesses = missionPacks.map(pack => {
     const mission = MOSAIC_CHARACTER_MISSIONS.find(entry => entry.universe === pack.universe);
@@ -185,6 +185,8 @@ for (const [packId, universe, route, nextLabel, appearance] of [
   ['dungeon-meshi', 'Dungeon Meshi', 'oven', 'Ruins', 'lamp'],
   ['gantz', 'Gantz', 'foyer', 'Sofa', 'probe'],
   ['h2-g2', 'H2G2', 'radio', 'Pocket sun', 'rotor'],
+  ['charmed', 'Charmed', 'chest', 'Hanging herbs', 'reflector'],
+  ['voyage-de-chihiro', 'Voyage de Chihiro', 'boiler', 'Ferry pavilion', 'rotor'],
   ['fullmetal-alchemist', 'Fullmetal Alchemist', 'cart', 'South road', 'brace']
 ]) test(`removing and reinstalling ${universe} keeps the exact branch, carried ${appearance} and first walking stamp`, async context => {
   const pack = [packId];

@@ -6,10 +6,11 @@ import { drawInteriorRoom } from '../../src/game/mosaicInteriorArt.js';
 import { paintInterior } from '../../src/game/mosaicInteriorPieces.js';
 import './practice.css';
 
-const first=['Naruto','Halo','Resident Evil','Buckethead','BioShock','The Matrix'];
+const first=['Aliens','Mass Effect','Pingu','Naruto','Halo','Resident Evil','Buckethead','BioShock','The Matrix'];
 const list=[...first,...Object.keys(interiorPlans).filter(w=>!first.includes(w))].map(interiorFor);
 const simplify=str=>str.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const pageSize=9;
+const incoming=interiorFor(new URLSearchParams(location.search).get('world'));
 
 function Preview({room}){
   const canvas=useRef(null);
@@ -24,7 +25,8 @@ function Preview({room}){
 
 export default function Practice(){
   const [lang,setLang]=useState('fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
-  const [page,setPage]=useState(0),[room,setRoom]=useState(null),[records,setRecords]=useState({});
+  const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
+  const [room,setRoom]=useState(incoming),[records,setRecords]=useState({});
   const fr=lang==='fr';
   const words=simplify(query.trim()).split(/\s+/);
   const items=list.filter(r=>(!mode || r.mode===mode) &&

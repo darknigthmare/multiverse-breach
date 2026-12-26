@@ -1,3 +1,4 @@
+import { glacierFloor, glacierObstacle, glacierRail, glacierSide, glacierSkyline } from './mosaicGlacierArt.js';
 import { drawInteriorSign } from './mosaicInteriorSigns.js';
 
 // Original pixel backgrounds for the City. Each cell occupies 32 working
@@ -6,6 +7,7 @@ import { drawInteriorSign } from './mosaicInteriorSigns.js';
 // Colours follow mosaicLeafArchitecture, mosaicRingArt and mosaicRainArt.
 const styles = {
   // grout, floor, raised edge, shadow, metal/timber, cap, trim, lamps
+  glacier:  ['#194161','#23547a','#327ca4','#0a1a39','#498eae','#9ad5e9','#ffcf81','#76ffdb'],
   dojo:     ['#472831','#774338','#a76042','#251626','#913d25','#c36636','#ffd277','#ffa258'],
   bastion:  ['#152633','#2c4050','#445c6b','#081425','#425650','#6d8269','#c7d39b','#78e8ff'],
   precinct: ['#192333','#374557','#556577','#0d1222','#553440','#986048','#e9b675','#fc4753'],
@@ -74,6 +76,7 @@ function brushes(c, seed) {
 }
 
 function floorCell(b,x,y) {
+  if(b.style==='glacier')return glacierFloor(b,x,y);
   const {style,box,line,panel,random,p}=b;
   const [joint,floor,light]=p;
   box(0,0,32,32,joint);
@@ -163,7 +166,62 @@ function floorCell(b,x,y) {
 
 // The north wall doubles as a view beyond the playing surface. Every
 // skyline is clipped to the same unwalkable strip as its support beams.
+// A covered tram crossing two terraces. The high gallery looks out above
+// the line of falls, while lower windows reveal the water under the track.
+function transitWindow({box,line,disc,haze,panel,random,upper}){
+  box(0,0,416,32,upper?'#314578':'#11586e');
+  for(let x=0;x<416;x+=3){
+    const y=8+random(15);
+    box(x,y,3,32-y,'#233a60');
+    if(x%2)box(x+1,y+1,1,1,'#ffdea2');
+  }
+  disc(297,7,9,'#ffca90');haze(297,7,40,'#ffbe7999');
+  for(let x=0;x<416;x++){
+    const y=upper?18:6;
+    const r=Math.round(y-5*Math.cos((x-208)/65));
+    box(x,r,1,7,'#102031');box(x,r,1,2,'#aed8da');
+    if(x%7<5)box(x,r+4,1,1,'#65c5dc');
+    if([1,4,7,9,10].includes(Math.floor(x/36)) && x%36<21){
+      box(x,r+6,1,27,x%9<3?'#8debfc':'#41b8da');
+      box(x,r+7+random(14),1,5,'#cdffff75');
+    }
+  }
+  for(const x of [36,101,166,231,296,361]){
+    panel(x,1,10,31,'#58758c','#eafaff','#092035');
+    line(x-8,0,x,14,'#adc7db',3);
+    box(x+3,22,3,6,'#edc576');
+  }
+  box(0,28,416,4,'#102031');box(0,28,416,1,'#8becff');
+}
+
+// Operations deck. Monitor banks show the weather station, a fan trace
+// and life support readings behind the defensive positions.
+function operationsWindow({box,line,disc,panel,random,haze}){
+  box(0,0,416,32,'#061720');
+  for(let x=12;x<400;x+=44){
+    panel(x,1,41,30,'#314247','#607371','#07131a');
+    panel(x+3,3,35,20,'#092834','#091a23','#596469');
+    const color=x===188?'#ff8b57':'#7aecba';
+    if(x%3===0){
+      for(let y=6;y<19;y+=3)box(x+6,y,5+random(21),1,color);
+      box(x+30,6,4,13,'#264e53');
+    }else if(x%3===1){
+      for(let j=0;j<29;j++)line(x+6+j,16,x+6+j,6+random(11),'#37535b');
+      line(x+6,17,x+11,12,color);line(x+11,12,x+20,17,color);
+      line(x+20,17,x+30,8,color);
+    }else{
+      for(const r of [8,6,4,2])disc(x+20,12,r,r%4?'#0c2530':'#286054');
+      line(x+20,12,x+27,8,color);disc(x+14,11,1,color);
+    }
+    for(let k=0;k<8;k++)box(x+4+k*4,25,3,2,k<2?color:'#14252a');
+    haze(x+20,12,23,color+'22');
+  }
+}
+
 function skyline(b){
+  if(b.style==='glacier')return glacierSkyline(b);
+  if(b.world==='Mass Effect')return transitWindow(b);
+  if(b.world==='Aliens')return operationsWindow(b);
   const {p,style,box,line,disc,haze,random,panel}=b;
   const [,,,ink,body,cap,trim,lit]=p;
   box(0,0,416,32,ink);
@@ -477,6 +535,7 @@ function stoneBlock(b,alt) {
 }
 
 function obstacle(b){
+  if(b.style==='glacier')return glacierObstacle(b);
   const {box,line,disc,panel,p,style,random,haze}=b;
   const [,,,ink,body,cap,trim,lit]=p;
   const alt=random(3);
@@ -573,6 +632,7 @@ function obstacle(b){
 }
 
 function sideWall(b,row) {
+  if(b.style==='glacier')return glacierSide(b,row);
   const {p,style,box,line,panel,disc,random}=b;
   const [,,,ink,body,cap,trim,lit]=p;
   const lamp=row===2||row===6;
@@ -662,6 +722,7 @@ function sideWall(b,row) {
 }
 
 function railing(b) {
+  if(b.style==='glacier')return glacierRail(b);
   const {p,style,box,line,panel,disc,random}=b;
   const [,,,ink,body,cap,trim,lit]=p;
   box(0,254,416,34,ink);
@@ -730,11 +791,12 @@ function railing(b) {
 
 /** Draw the immutable scenery once per room. The caller owns the cache,
  * screen scale and all dynamic actors, hazards and feedback. */
-export function drawInteriorRoom(ctx,room){
-  const {tiles,style}=room;
-  const seed=room.seed>>>0;
+export function drawInteriorRoom(ctx,room,upper=false){
+  const {style}=room;
+  const tiles=upper?room.upper:room.tiles;
+  const seed=(room.seed+(upper?17:0))>>>0;
   const p=Object.hasOwn(styles,style)?styles[style]:styles.bastion;
-  const b={...brushes(ctx,seed),style,seed,p:roomPalette(style,p,seed)};
+  const b={...brushes(ctx,seed),style,seed,world:room.world,upper,p:roomPalette(style,p,seed)};
   const {box,haze}=b;
   ctx.save();
   ctx.scale(2,2);

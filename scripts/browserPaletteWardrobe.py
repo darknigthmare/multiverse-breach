@@ -17,6 +17,7 @@ def verify(browser, args, hero, width, lang):
         palette = detail.locator('.palette-wardrobe')
         equip = palette.locator('.palette-wardrobe__apply button')
         red = palette.locator('[data-palette="enamel-v1:ember"]')
+        expect(palette.locator('[data-provisional]')).to_have_count(1 if hero in ('harry', 'batman_tdk') else 0)
         red.click()
         expect(equip).to_be_disabled()
         before = page.evaluate('window.__hubQA.model')
@@ -27,12 +28,16 @@ def verify(browser, args, hero, width, lang):
         palette.locator('[data-palette="enamel-v1:cobalt"]').click()
         equip.click()
         page.wait_for_function("id => window.__hubQA.model.heroPalettes[id] === 'enamel-v1:cobalt'", arg=hero)
-        page.wait_for_function("""() => {
-            const images = [...document.querySelectorAll('.palette-wardrobe canvas')].map(c =>
-              c.getContext('2d').getImageData(0,0,c.width,c.height).data);
-            return images.length === 2 && images[0].some((v,i)=>v!==images[1][i])
-              && images[0].every((v,i)=>i%4!==3 || v===images[1][i]);
-        }""")
+        for context in ('rpg', 'melee', 'tactics', 'nexus'):
+            mode = palette.locator(f'[data-palette-mode="{context}"]')
+            mode.click()
+            expect(mode).to_have_attribute('aria-pressed', 'true')
+            page.wait_for_function("""() => {
+                const images = [...document.querySelectorAll('.palette-wardrobe canvas')].map(c =>
+                  c.getContext('2d').getImageData(0,0,c.width,c.height).data);
+                return images.length === 2 && images[0].some((v,i)=>v!==images[1][i])
+                  && images[0].every((v,i)=>i%4!==3 || v===images[1][i]);
+            }""")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         if width < 700:
             palette.locator('figure').first.evaluate("el => el.scrollIntoView({block:'center'})")
@@ -64,6 +69,6 @@ if __name__ == '__main__':
     args.output.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
-        for entry in [('arca_nova', 1366, 'fr'), ('masterchief', 390, 'fr'), ('nyra_vale', 320, 'en')]:
+        for entry in [('arca_nova', 1366, 'fr'), ('masterchief', 390, 'fr'), ('nyra_vale', 320, 'en'), ('harry', 390, 'fr'), ('batman_tdk', 320, 'en')]:
             verify(browser, args, *entry)
         browser.close()

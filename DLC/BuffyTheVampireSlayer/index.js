@@ -4,5 +4,6 @@ export * as battleItems from './data/battleItems.js';
 export * as expandedUniverses from './data/expandedUniverses.js';
 export * as heroes from './data/heroes.js';
 export * as loreBossOverrides from './data/loreBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as narrativeSystems from './data/narrativeSystems.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';

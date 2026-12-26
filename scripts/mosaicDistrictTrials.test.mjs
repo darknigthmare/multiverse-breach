@@ -123,6 +123,9 @@ test('the jade rail leaves time to brake on a delayed touch input at all three s
 
 function play(world, progress = seed, dt = 25) {
   const {d,trial,obstacles} = world;
+  // During a replay the save deliberately keeps the original completion.
+  // Only an unfinished first visit resumes at the intermediate checkpoint.
+  const replay=trialRecord(progress,d.id,trial).complete;
   let run = startDistrictTrial(trial,d.id,progress);
   const state = {player:{...d.spawn},obstacles,keys:{},npcs:[]};
   let ticks = 0;
@@ -145,7 +148,7 @@ function play(world, progress = seed, dt = 25) {
         if (change.progress) progress = normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(change.progress)));
       }
     } while (run && run.next===n);
-    if (run && trial.id !== 'motorball') {
+    if (run && !replay && trial.id !== 'motorball') {
       const resumed = startDistrictTrial(trial,d.id,progress);
       assert.equal(resumed.next,run.next);
       run = resumed;
@@ -229,11 +232,11 @@ test('Motorball times the complete lap including pit service and keeps all secto
   assert.deepEqual(trialRecord({districtTrials:{[d.id]:{id:'motorball',splits:[1,3,2]}}},d.id,trial),{next:0});
 });
 
-test('all 247 local itineraries use distinct scenery and resume between every action in both languages', async t => {
+test('all 522 local itineraries use distinct scenery and resume between every action in both languages', async t => {
   const { localErrands } = await import('../src/game/mosaicLocalErrands.js');
   const { getCityAtlasIndex, filterCityAtlas } = await import('../src/game/mosaicCityAtlas.js');
   const names = Object.keys(localErrands);
-  assert.equal(names.length,247);
+  assert.equal(names.length,522);
   let progress = seed;
   for (const name of names) {
     const entry = make(name);
@@ -247,10 +250,10 @@ test('all 247 local itineraries use distinct scenery and resume between every ac
   const index = getCityAtlasIndex(districts,progress);
   const open = filterCityAtlas(index,{filter:'unfinishedTrials'});
   assert.equal(open.length,3);
-  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,250);
+  assert.equal(filterCityAtlas(index,{filter:'challenges'}).length,525);
   assert.equal(filterCityAtlas(index,{filter:'challenges',query:'absence en 3-3'})[0].district.universe,'Another');
   assert.equal(filterCityAtlas(getCityAtlasIndex([open[0].district],progress),{filter:'challenges'}).length,1);
-  t.diagnostic('741 actions, closed and open gates, 250 challenges in atlas');
+  t.diagnostic('1566 actions, closed and open gates, 525 challenges in atlas');
 });
 
 test('every mirror is needed for the receiver, every lane must have exactly the requested power',()=>{
@@ -336,8 +339,8 @@ test('interiors have distinct layouts, valid rooms and a winning route through e
     actions.push(moves.length);
     encounters[room.mode]=(encounters[room.mode]||0)+1;
   }
-  assert.equal(plans.size,241);
-  assert.equal(Object.keys(encounters).length,6);
+  assert.equal(plans.size,525);
+  assert.equal(Object.keys(encounters).length,9);
   assert.equal(interiorFor('constructor'),null);
   t.diagnostic(JSON.stringify({encounters,turns:actions.reduce((a,b)=>a+b),min:Math.min(...actions),max:Math.max(...actions)}));
 });
@@ -369,8 +372,8 @@ test('return to the correct doorway, preserve old saves and keep only the best c
   for(const lang of ['fr','en']){
     const index=getCityAtlasIndex(districts,improved,lang);
     const filter=(filter,query)=>filterCityAtlas(index,{filter,query});
-    assert.equal(filter('interiors').length,241);
-    assert.equal(filter('unvisitedRooms').length,240);
+    assert.equal(filter('interiors').length,525);
+    assert.equal(filter('unvisitedRooms').length,524);
     assert.equal(filter('interiors',lang==='fr'?'quai ouest defense':'west pier defence')[0].district.id,d.id);
     assert.equal(filter('interiors','Naruto').some(e=>e.district.universe==='Naruto'),true);
     assert.equal(filterCityAtlas(getCityAtlasIndex([d],old,lang),{filter:'unvisitedRooms'}).length,1);
@@ -403,4 +406,144 @@ test('walls cost no turns, deadlines and moving threats can cause a loss, gates 
     }
     if(mode==='freight')assert.ok(findInteriorRoute(r).split('').reduce((s,c)=>moveInside(r,s,c),first).crate===r.targets[0]);
   }
+});
+
+test('bonus interiors unlock after the real trial and preserve splits, calibrated props and completion',()=>{
+  for(const name of ['Gunnm','Hexen','GTFO','Sanctum','Chappie','The Ball','The Da Vinci Code','R.E.P.O.','BIT.TRIP']){
+    const entry=make(name);
+    const {d,trial,obstacles}=entry;
+    assert.ok(trial.bonusRoom && !trial.interior);
+    assert.equal(revisitInterior(trial,d.id,seed),null);
+    const cleared=play(entry);
+    const original=cleared.districtTrials[d.id];
+    const run=revisitInterior(trial,d.id,cleared);
+    assert.equal(run.trial.workshop,null);
+    assert.equal(run.trial.interior.world,name);
+    assert.equal(districtTrialStride(run,trialPoint(run)),2.35);
+    const claim=progress=>interactDistrictTrial(run,progress,d.id,trialPoint(run),obstacles,
+      {world:name,moves:findInteriorRoute(trial.bonusRoom)});
+    assert.equal(claim(seed),null);
+    const {progress,turns,event}=claim(cleared);
+    assert.equal(event,'room');
+    assert.deepEqual(progress.districtTrials[d.id],{...original,bestTurns:turns});
+    assert.deepEqual(calibratedStations(d,progress),calibratedStations(d,cleared));
+    assert.deepEqual(trialRecord(progress,d.id,trial),trialRecord(cleared,d.id,trial));
+    assert.equal(claim(progress).progress,undefined);
+    assert.equal(play(entry,progress).districtTrials[d.id].bestTurns,turns);
+  }
+});
+
+test('sentries fire after strikes, glide follows a lane and stairs connect distinct floors',()=>{
+  const counts={duel:0,glide:0,ascent:0};
+  for(const name of Object.keys(interiorPlans)){
+    const room=interiorFor(name);
+    if(!Object.hasOwn(counts,room.mode))continue;
+    counts[room.mode]++;
+    const moves=findInteriorRoute(room);
+    let s=enterInterior(room),changes=0,strikes=0,longest=0;
+    for(const action of moves){
+      const n=moveInside(room,s,action);
+      if(room.mode==='duel'){
+        const danger=threatened(room,n.turn,n.mask);
+        assert.equal(n.failed,danger.has(n.at));
+        if(n.mask!==s.mask || s.damaged!==n.damaged) {
+          assert.equal(action,'W');
+          strikes++;
+        }
+      }
+      if(room.mode==='ascent' && (s.at>=117)!==(n.at>=117)){
+        changes++;
+        assert.ok(room.stairs.includes(n.at%117));
+        assert.equal(s.mask,n.mask);
+      }
+      if(room.mode==='glide'){
+        const stride={L:-1,R:1,U:-13,D:13}[action];
+        assert.ok(!room.floor[n.at+stride] || room.brakes.includes(n.at) || n.at===room.door);
+        longest=Math.max(longest,(n.at-s.at)/stride);
+      }
+      s=n;
+    }
+    if(room.mode==='duel')assert.equal(strikes,4);
+    if(room.mode==='glide')assert.ok(longest>1);
+    if(room.mode==='ascent'){
+      assert.ok(changes>=4 && !(changes%2));
+      assert.equal(room.upper.length,9);
+      assert.ok(room.upper.every(row=>/^#[.#]{11}#$/.test(row)));
+      for(const i of [0,8])assert.equal(room.upper[i],'#############');
+      assert.equal(room.targets.filter(i=>i>=117).length,2);
+    }
+    assert.equal(s.done,true);
+  }
+  assert.deepEqual(counts,{duel:70,glide:45,ascent:63});
+});
+
+test('all street routes are walkable with and without shortcuts and their seals coexist with trials',async t=>{
+  const {streetTrial,streetSeals,sealCount}=await import('../src/game/mosaicStreetEvents.js');
+  const {getCityAtlasIndex,filterCityAtlas}=await import('../src/game/mosaicCityAtlas.js');
+  let visits=0;
+  for(const open of [false,true]){
+    let progress={...seed,streetEvents:{}};
+    for(const d of districts.filter(d=>d.universe)){
+      const layout=getMosaicCityLayout(d,{cityRelays:{[d.id]:{A:open,B:open}}});
+      const obstacles=[...getMosaicLayoutObstacles(layout),...getMosaicSceneObstacles(d,d.zones)];
+      const stops=scenicStops(d,layout,obstacles,open?'fr':'en');
+      for(const variant of [0,1,2]){
+        const trial=streetTrial(d,stops,variant,open);
+        assert.ok(trial,d.universe);
+        const state={player:{...d.spawn},obstacles,keys:{},npcs:[]};
+        let run=startDistrictTrial(trial,d.id,progress),ticks=0;
+        while(run){
+          const n=run.next, point=trialPoint(run);
+          state.destination=point;
+          visits++;
+          assert.ok(!isMosaicPositionBlocked(point,obstacles));
+          assert.ok(planMosaicPath(state.player,point,d,obstacles).length,d.universe);
+          do {
+            assert.ok(++ticks<3000,d.universe+' '+point.id);
+            const from={...state.player};
+            advanceMosaicPlayer(state,d,50,districtTrialStride(run,from));
+            let update=stepDistrictTrial(run,progress,{districtId:d.id,elapsedMs:50,from,to:state.player,obstacles});
+            if(point.interact && !state.destination){
+              const pulse=update?.run || run;
+              update=interactDistrictTrial(pulse,progress,d.id,state.player,obstacles) || update;
+            }
+            if(update){
+              run=update.run;
+              if(update.progress)progress=update.progress;
+            }
+          } while(run && run.next===n);
+        }
+        assert.equal(sealCount(progress,d.id),variant+1);
+      }
+      assert.equal(streetSeals(progress,d.id),7);
+    }
+    assert.equal(filterCityAtlas(getCityAtlasIndex(districts,progress),{filter:'seals'}).length,0);
+    assert.deepEqual(progress.districtTrials,seed.districtTrials);
+    assert.deepEqual(normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(progress))).streetEvents,progress.streetEvents);
+  }
+  assert.equal(visits,9450);
+  t.diagnostic(visits+' stops in 3150 full outings');
+});
+
+test('a pulse requires proximity and active time, missing one is safe, a double signal requires two windows',async()=>{
+  const {streetTrial,streetSeals}=await import('../src/game/mosaicStreetEvents.js');
+  const {d,obstacles}=make('Halo');
+  const trial=streetTrial(d,scenicStops(d,getMosaicCityLayout(d),obstacles,'fr'),2);
+  const start=startDistrictTrial(trial,d.id,seed);
+  const p=trialPoint(start);
+  const tick=(run,to=p,elapsedMs=50)=>stepDistrictTrial(run,seed,{districtId:d.id,elapsedMs,from:to,to,obstacles});
+  const press=run=>interactDistrictTrial(run,seed,d.id,p,obstacles);
+  assert.equal(tick(start,p,51),null);
+  assert.equal(tick(start,p,0),null);
+  assert.equal(press(start).run,start);
+  assert.equal(interactDistrictTrial(start,seed,d.id,d.spawn,obstacles),null);
+  let live=start;
+  for(let i=0;i<32;i++)live=tick(live).run;
+  const echo=press(live).run;
+  assert.ok(echo.echo);
+  assert.equal(press(echo).run,echo);
+  assert.equal(tick(echo,d.spawn).run.echo,false);
+  for(let i=0;i<20;i++)live=tick(live).run;
+  assert.equal(press(live).run,live);
+  assert.equal(streetSeals({streetEvents:{[d.id]:42}},d.id),0);
 });

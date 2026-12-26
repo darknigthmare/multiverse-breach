@@ -47,7 +47,7 @@ export function createMosaicInquiryTools({ text: t, person, exhibit, marker, dec
       id: 'city-' + key + '-v1', heroId, universe, title, premise, request, chapter: 1, storyRevision: 2,
       location: t(place.fr, place.en), continuity: t(place.mood, place.englishMood), source, sourceRefs, contentFile,
       steps: [
-        { ...person(heroId, 'Écouter ' + name + '.', 'Hear ' + name + ' out.'), dialogue },
+        { ...person(heroId, 'Parler avec ' + name + '.', 'Hear ' + name + ' out.'), dialogue },
         ...evidence,
         branch(({ task, outcome, points }) => {
           const last = points.at(-1);

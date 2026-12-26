@@ -4,6 +4,7 @@ export * as expandedUniverses from './data/expandedUniverses.js';
 export * as loreBossOverrides from './data/loreBossOverrides.js';
 export * as loreItemOverrides from './data/loreItemOverrides.js';
 export * as loreWorldBossOverrides from './data/loreWorldBossOverrides.js';
+export * as mosaicCharacterMissions from './data/mosaicCharacterMissions.js';
 export * as recentUniverseLevels from './data/recentUniverseLevels.js';
 export * as requestedUniverseWave from './data/requestedUniverseWave.js';
 export * as stageLoreProfiles from './data/stageLoreProfiles.js';
