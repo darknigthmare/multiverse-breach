@@ -1,14 +1,16 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {districtHorizon} from '../../src/game/architecturalHorizons.js';
-import {courseProps,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
+import {courseProps,propEnglish,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
 
-const label=(l,lang)=>(lang==='en'&&l.labelEn)||l.label?.[lang]||(typeof l.label==='string'?l.label:l.kind);
+
 function Panel({track,lang,save}){
   const t=(fr,en)=>lang==='en'?en:fr;
   const [index,select]=useState(0),[turn,rotate]=useState(0);
   const [map,choose]=useState('albedo');
   const view=useRef(null),sheet=useRef(null),live=useRef(null);
   const items=courseProps(track),prop=items[index];
+  const label=l=>(lang==='en'&&propEnglish(track,l))||
+    l.label?.[lang]||(typeof l.label==='string'?l.label:l.kind);
   const prefix=districtHorizon(track.universe).key;
   const objectName=prefix+'-'+String(index+1).padStart(2,'0')+'-'+prop.kind;
   const names=t(['Albédo','Normales','Occlusion','Émission'],['Albedo','Normals','Occlusion','Emission']);
@@ -28,8 +30,9 @@ function Panel({track,lang,save}){
     const {canvas,usesAtlas,triangles}=propView(track,prop,turn);
     const c=view.current,g=c.getContext('2d');
     g.clearRect(0,0,c.width,c.height);g.drawImage(canvas,0,0);
-    live.current.textContent=triangles+' triangles · '+
-      (usesAtlas?t('façade texturée','textured façade'):t('couleurs du volume','vertex colours'));
+    const material=lang==='fr'?(usesAtlas?'façade texturée':'couleurs du volume'):
+      (usesAtlas?'textured façade':'vertex colours');
+    live.current.textContent=triangles+' triangles · '+material;
   },[track,prop,turn,lang]);
   useLayoutEffect(()=>{
     const c=sheet.current,g=c.getContext('2d');
@@ -39,12 +42,12 @@ function Panel({track,lang,save}){
     <div>
       <label>{t('Repère du circuit','Course landmark')}
         <select id="prop-choice" value={index} onChange={e=>{select(Number(e.target.value));rotate(0);}}>
-          {items.map((l,i)=><option value={i} key={i}>{i+1} · {label(l,lang)}</option>)}
+          {items.map((l,i)=><option value={i} key={i}>{i+1} · {label(l)}</option>)}
         </select>
       </label>
       <div className="prop-board">
         <canvas ref={view} id="prop-view" width={propSize} height={propSize} data-turn={turn}
-          aria-label={label(prop,lang)+' · '+turn*45+'°'}/>
+          aria-label={label(prop)+' · '+turn*45+'°'}/>
         <div className="prop-step">
           <button type="button" id="prop-left" onClick={()=>rotate((turn+7)%8)}
             aria-label={t('Tourner à gauche','Rotate left')}>↶</button>
@@ -53,7 +56,7 @@ function Panel({track,lang,save}){
             aria-label={t('Tourner à droite','Rotate right')}>↷</button>
         </div>
       </div>
-      <div className="prop-info"><strong>{label(prop,lang)}</strong><p ref={live}/></div>
+      <div className="prop-info"><strong>{label(prop)}</strong><p ref={live}/></div>
       <div className="prop-actions">
         <button id="prop-save" onClick={()=>filename(view.current,objectName+'-'+turn*45)}>{t('Vue · PNG','View · PNG')}</button>
         <button id="prop-sheet" onClick={saveSheet}>{t('8 vues · PNG','8 views · PNG')}</button>

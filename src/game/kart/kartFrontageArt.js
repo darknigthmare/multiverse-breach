@@ -24,7 +24,7 @@ function palette(track){
   const port=plan.coastal;
   const wall=mix(frame,haze,grove?.24:.19);
   const base=mix(stone,deep,.54);
-  return {seed,steel,workshop,port,grove,theme,panes:courtGlass(track.universe),
+  return {midnight:scene.key==='station',seed,steel,workshop,port,grove,theme,panes:courtGlass(track.universe),
     base,wall,shade:mix(base,wall,.4),ink:mix(ink,'#050e20',.62),sun:mix(amber,'#fff2bf',.4),
     trim:mix(frame,amber,.51),glass:mix(sky,mint,.32),mint,rim:mix(tip,haze,.49),
     flag:mix(track.environment.accent,mint,.12),paper:mix(haze,'#fffae5',.69)};
@@ -172,7 +172,12 @@ function paintTile(c,k,p){
       c.save();c.translate(128,128);c.rotate(angle);
       poly(c1,-6,16,-7,-r+16,0,-r,7,-r+16,6,16);c.restore();
     };
-    hand((p.seed%12)*Math.PI/6,61,mint);hand(.16+rand()*5.6,89,paper);
+    if(p.midnight){
+      hand(0,89,paper);hand(0,61,mint);
+    }else{
+      hand((p.seed%12)*Math.PI/6,61,mint);
+      hand(.16+rand()*5.6,89,paper);
+    }
     circle(sun,128,128,12);circle(ink,128,128,6);
   }else if(k===4){
     for(const x of [18,202]){

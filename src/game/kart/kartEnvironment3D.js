@@ -1,5 +1,7 @@
 import { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc, addTaperedBlock, mergePlaced } from './kartMeshPrimitives.js';
 export { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc } from './kartMeshPrimitives.js';
+import { circuitMonument } from './kartMonuments.js';
+import { makeMonument } from './kartMonumentKit.js';
 import { dressBuilding,paintStartPanels } from './kartFrontageMesh.js';
 import { addVessel, vesselRole } from './kartVessels.js';
 import { addKartLandscaping, addBridge, addTunnel, addDistrictHorizon, trimLandmark } from './kartRoadside.js';
@@ -50,7 +52,11 @@ export function buildLandmarkMesh(landmark,world) {
   const color = landmark.color || '#657785', accent = landmark.accent || '#8ad8d3';
   const kind = landmark.kind || 'rock';
   const role=vesselRole(world,kind);
-  if(role){
+  const design=circuitMonument(world,landmark);
+  let customPanels=null;
+  if(design?.draw){
+    customPanels=makeMonument(mesh,design.plate,{...landmark,width:w,height:h,depth:d,color,accent},design.draw);
+  }else if(role){
     addVessel(mesh,role,color,accent);
     // A long berth may run along Z. Turn the model instead of squeezing
     // a horizontal deck upright to fill the former planning proxy.
@@ -248,8 +254,8 @@ export function buildLandmarkMesh(landmark,world) {
     addSphere(mesh, -w * 0.3, h * 0.15, d * 0.25, w * 0.35, h * 0.25, d * 0.33, tint(color, 0.84), 6, 3);
   }
   if(world){
-    const panels=meshBuilder();
-    dressBuilding(mesh,panels,{...landmark,width:w,height:h,depth:d,color,accent},world);
+    const panels=customPanels||meshBuilder();
+    if(!customPanels)dressBuilding(mesh,panels,{...landmark,width:w,height:h,depth:d,color,accent},world);
     if(panels.positions.length){
       mesh.faceColorStart=mesh.colors.length;
       mergePlaced(mesh,panels,0,0,0);

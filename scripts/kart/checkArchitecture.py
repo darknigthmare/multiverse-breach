@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     p.add_script_tag(type='module',url='http://127.0.0.1/fixture.js')
     worlds=p.evaluate("""() => {
       const {getKartUniverseTracks,originalHorizons,roadsideSprite,courseArt}=Fixture;
-      const {frontageCanvas,mapKinds,courseProps,propView,propSize,atlasLayout}=courseArt;
+      const {frontageCanvas,mapKinds,courseProps,propEnglish,propView,propSize,atlasLayout}=courseArt;
       const tracks=Object.values(getKartUniverseTracks());
       const paint=(w,h)=>{
         const c=document.createElement('canvas');
@@ -79,9 +79,11 @@ with sync_playwright() as pw:
             if(sheet)sheet.drawImage(c,i%4*propSize,(i>>2)*propSize);
             if(i!==0)continue;
             const stamp=roadsideSprite(track,prop,document);
-            if(usesAtlas && !stamp)throw Error('Missing retro model '+prop.label);
+            if((full||usesAtlas) && !stamp)throw Error('Missing retro model '+prop.label);
             if(stamp&&roadsideSprite(track,prop,document)!==stamp)throw Error('Cache miss');
-            meta.objects.push({id,label:prop.label,triangles,dimensions,usesAtlas,cell:propSize,pivot,views});
+            const labelEn=propEnglish(track,prop);
+            if(full&&!labelEn)throw Error('Missing translation '+prop.label);
+            meta.objects.push({id,label:prop.label,labelEn,triangles,dimensions,usesAtlas,cell:propSize,pivot,views});
             if(full){
               const x=card%8*164,y=Math.floor(card/8)*127;
               contact.fillStyle=card%2?'#102938':'#123044';

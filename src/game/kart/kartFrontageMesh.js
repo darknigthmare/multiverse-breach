@@ -17,11 +17,11 @@ function panel(face,id,a,b,c,d,light=1){
     face.colors[p++]=light;p++;
   }
 }
-function front(face,id,x,y,z,w,h,sign){
+export function front(face,id,x,y,z,w,h,sign){
   const a=x-sign*w/2,b=x+sign*w/2;
   panel(face,id,[a,y+h,z],[a,y,z],[b,y,z],[b,y+h,z]);
 }
-function sides(face,id,x,y,z,w,h,d){
+export function sides(face,id,x,y,z,w,h,d){
   for(const sign of [-1,1]){
     const a=sign*w/2+x,b=z+sign*d/2,c=z-sign*d/2;
     panel(face,id,[a,y+h,b],[a,y,b],[a,y,c],[a,y+h,c],.92);

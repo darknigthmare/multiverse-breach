@@ -1,5 +1,6 @@
 import {buildLandmarkMesh} from './kartEnvironment3D.js';
 import {frontageAtlas} from './kartFrontageArt.js';
+import {circuitMonument} from './kartMonuments.js';
 import {panelBuildings} from './kartFrontageMesh.js';
 import {vesselRole} from './kartVessels.js';
 
@@ -68,7 +69,7 @@ const props=new Map();
 export function roadsideSprite(track,landmark,doc){
   if(!doc?.createElement||!track.universe)return null;
   const building=panelBuildings.includes(landmark.kind);
-  if(!building&&!vesselRole(track.universe,landmark.kind))return null;
+  if(!building&&!vesselRole(track.universe,landmark.kind)&&!circuitMonument(track.universe,landmark))return null;
   const last=props.get(landmark);
   if(last?.universe===track.universe){
     props.delete(landmark);
@@ -78,10 +79,11 @@ export function roadsideSprite(track,landmark,doc){
   const canvas=doc.createElement('canvas'),c=canvas.getContext('2d');
   if(!c?.createImageData||!c.putImageData)return null;
   const mesh=buildLandmarkMesh(landmark,track.universe);
-  const atlas=building?frontageAtlas(track,doc):null;
-  if(building&&!atlas)return null;
+  const glazed=mesh.faceColorStart!=null;
+  const atlas=glazed?frontageAtlas(track,doc):null;
+  if(glazed&&!atlas)return null;
   const frame=propFrame(mesh,landmark.decorative?128:256,
-    building?Math.PI-.46:landmark.depth>landmark.width?1.02:-.55,atlas);
+    vesselRole(track.universe,landmark.kind)?(landmark.depth>landmark.width?1.02:-.55):Math.PI-.46,atlas);
   if(!frame)return null;
   canvas.width=frame.width;canvas.height=frame.height;
   const bitmap=c.createImageData(frame.width,frame.height);

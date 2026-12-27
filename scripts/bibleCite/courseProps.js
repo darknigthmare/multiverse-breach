@@ -1,3 +1,4 @@
+import {circuitMonument} from '../../src/game/kart/kartMonuments.js';
 import {buildLandmarkMesh} from '../../src/game/kart/kartEnvironment3D.js';
 import {frontageAtlas,frontageMaps,panelSlots,facadeWidth,facadeHeight} from '../../src/game/kart/kartFrontageArt.js';
 import {propFrame} from '../../src/game/kart/kartPropSprite.js';
@@ -7,6 +8,7 @@ import {vesselRole} from '../../src/game/kart/kartVessels.js';
 // the signed tangent components. Never write RGBA light data via canvas.
 export const mapKinds=['albedo','normal','occlusion','emission'];
 export const courseProps=track=>track.environment.landmarks.filter(l=>!l.decorative);
+export const propEnglish=(track,l)=>l.labelEn||circuitMonument(track.universe,l)?.en||l.label?.en;
 export const propSize=384;
 export const propAnchor=[propSize/2,propSize-3];
 export const atlasLayout={size:[facadeWidth,facadeHeight],cell:[256,256],slots:panelSlots};
@@ -26,7 +28,8 @@ export function frontageCanvas(track,kind,doc=document){
   else if(kind==='normal'){
     for(let i=0,k=p.length;i<p.length;i+=4,k+=4){
       const x=(bytes[k]-128)/127,y=(bytes[k+1]-128)/127;
-      p[i]=bytes[k];p[i+1]=bytes[k+1];
+      // The shader subtracts the vertical gradient for a +Y-up normal.
+      p[i]=bytes[k];p[i+1]=256-bytes[k+1];
       p[i+2]=128+127*Math.sqrt(Math.max(0,1-x*x-y*y));p[i+3]=255;
     }
   }else if(kind==='occlusion'||kind==='emission'){

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {getKartUniverseTracks} from '../../src/game/kart/kartTracks.js';
 import {buildLandmarkMesh} from '../../src/game/kart/kartEnvironment3D.js';
 import {panoramaScale,projectPanorama} from '../../src/game/kart/kartPanorama.js';
+import {originalHorizons} from '../../src/game/originalHorizons.js';
+import {circuitMonument} from '../../src/game/kart/kartMonuments.js';
 import {vesselRole} from '../../src/game/kart/kartVessels.js';
 import {frontageMaps,facadeWidth,facadeHeight,panelSlots} from '../../src/game/kart/kartFrontageArt.js';
 import {panelBuildings} from '../../src/game/kart/kartFrontageMesh.js';
@@ -101,7 +103,7 @@ test('The nine panel-bearing models stay inside their course footprints with pad
   }
   assert.equal(total,6005);
   assert.deepEqual(seen,new Set(panelBuildings));
-  assert.deepEqual(tiles,new Set([0,1,2,3,4,5,7]));
+  assert.deepEqual(tiles,new Set(panelSlots.keys()));
 });
 
 test('The packed surface uses raw light values, outward normals and no tile-edge gradients',()=>{
@@ -125,4 +127,44 @@ test('The packed surface uses raw light values, outward normals and no tile-edge
   assert.ok(pixel(126,0)[2]<pixel(0,0)[2]);
   assert.equal(pixel(0,0)[3],0);
   assert.ok(pixel(127,0)[3]>200);
+});
+
+test('The 76 named lots in the 24 original venues each have their own bounded, lit silhouette',()=>{
+  const models=new Set(),names=new Set(),plates=new Set();
+  for(const t of tracks)for(const l of t.environment.landmarks){
+    const definition=circuitMonument(t.universe,l);
+    if(l.decorative||!Object.hasOwn(originalHorizons,t.universe)){
+      assert.equal(definition,null);
+      continue;
+    }
+    const {plate,en,draw}=definition;
+    assert.equal(plate,originalHorizons[t.universe]);
+    assert.ok(en?.length>2&&l.label?.length>2);
+    const model=draw||vesselRole(t.universe,l.kind);
+    assert.ok(model,en);
+    assert.equal(circuitMonument(t.universe,{...l,decorative:true}),null);
+    assert.equal(circuitMonument(t.universe,{...l,label:'toString'}),null);
+    assert.equal(circuitMonument('constructor',l),null);
+    assert.ok(!models.has(model)&&!names.has(en),en);
+    plates.add(plate);models.add(model);names.add(en);
+    const before=JSON.stringify(l);
+    const mesh=buildLandmarkMesh(l,t.universe);
+    assert.equal(JSON.stringify(l),before);
+    const {positions:p,normals:n,colors}=mesh;
+    assert.ok(p.length>=9*100&&p.length<=9*2000,en+' / '+p.length/9);
+    assert.equal(n.length,p.length);
+    assert.equal(colors.length,p.length/3*4);
+    assert.ok(colors.every(a=>Number.isFinite(a)&&a>=0&&a<=1));
+    let low=Infinity,high=-Infinity;
+    for(let i=0;i<p.length;i+=3){
+      if(Math.abs(Math.hypot(n[i],n[i+1],n[i+2])-1)>.00001)assert.fail('Incorrect normal '+en);
+      const x=p[i],y=p[i+1],z=p[i+2];
+      if(!(Math.abs(x)<=l.width*.5+.0001 && Math.abs(z)<=l.depth*.5+.0001 && y>=-.0001&&y<=l.height+.0001))assert.fail(en);
+      low=Math.min(low,y);high=Math.max(high,y);
+    }
+    assert.ok(low<.001&&high>0,en);
+    assert.ok(n.every(Number.isFinite));
+  }
+  assert.equal(plates.size,24);
+  assert.equal(models.size,76);
 });
