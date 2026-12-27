@@ -1,5 +1,5 @@
 import { serviceScore,tramLine } from './mosaicLaneTransit.js';
-import { laneWorks } from './mosaicLanesStories.js';
+import { streetTitle } from './mosaicLanesStories.js';
 import { ridgeTarget } from './mosaicRidges.js';
 import { laneRecord, lanesFor, transactLane } from './mosaicLanes.js';
 import { courtStep, previousCourtPlan } from './mosaicArcadesCourt.js';
@@ -271,11 +271,11 @@ function replay(plan,wing,moves){
   return atArcadeExit(plan,s)?s:null;
 }
 export function laneSummary(progress,id,room,lang) {
-  const title=(laneWorks[room.world]?.[3] || districtRoute(room.world)[0])[lang==='fr'?0:1];
   const entry=progress?.cityLanes?.[id];
-  const record=entry && laneRecord(lanesFor(arcadePlan(room)),entry);
-  const plan=record?.service && lanesFor(arcadePlan(room));
-  const service=plan && serviceScore(plan,record.service);
+  const plan=entry && lanesFor(arcadePlan(room),entry);
+  const title=(plan?.title || streetTitle(room.world) || districtRoute(room.world)[0])[lang==='fr'?0:1];
+  const record=plan && laneRecord(plan,entry);
+  const service=record?.service && serviceScore(plan,record.service);
   return {title,count:record?.runs.length || 0,parked:Boolean(record?.parked),
     ...(service?{service,optimal:service===tramLine(plan).target}:{}),
     ...(record?.done===3?{post:true}:{}),

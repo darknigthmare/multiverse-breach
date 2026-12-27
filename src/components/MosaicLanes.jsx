@@ -107,7 +107,8 @@ function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t,sky
 
 export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onCommand,onLeave,onTone,children,practice,climate}) {
   const i=lang==='fr'?0:1, t=(fr,en)=>i?en:fr;
-  const plan=lanesFor(arcade);
+  const entry=progress.cityLanes?.[id];
+  const plan=useMemo(()=>lanesFor(arcade,entry),[arcade,entry]);
   const [phase,setPhase]=useState(1),[cinema,setCinema]=useState(true);
   const clock=useMemo(()=>climate || localClimate({
     id:getUniverseHubId(plan.world),universe:plan.world,place:{biome:plan.biome}
@@ -116,7 +117,6 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const weather=practice?cinema:document.documentElement.dataset.gameWeather!=='0';
   const sky={clock,effects,weather};
   const cycle=practice?()=>setPhase(n=>(n+1)%4):null;
-  const entry=progress.cityLanes?.[id];
   const record=useMemo(()=>laneRecord(plan,entry),[plan,entry]);
   const survey=useRef(null),service=useRef(null),ridge=useRef(null);
   const post=useRef(null);
@@ -142,7 +142,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   }
   function operate(code){
     if(!routing || frozen || document.hidden)return false;
-    return onCommand({type:'operateLane',wing,world:plan.world,done:s.done,service:code});
+    return onCommand({type:'operateLane',wing,world:plan.world,edition:plan.edition,done:s.done,service:code});
   }
   const canRun=finished&&s.room<0;
   function run(){
@@ -151,7 +151,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   }
   function saveRun(code){
     if(!crossing||frozen||document.hidden)return false;
-    return onCommand({type:'traverseLane',west,wing,world:plan.world,done:s.done,code});
+    return onCommand({type:'traverseLane',west,wing,world:plan.world,edition:plan.edition,done:s.done,code});
   }
   function hike(){
     if(!finished||frozen||inside)return;
@@ -159,7 +159,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   }
   function saveHike(path,resume){
     if(!hiking||frozen||document.hidden)return false;
-    return onCommand({type:'hikeLane',wing,world:plan.world,done:s.done,moves:path,resume});
+    return onCommand({type:'hikeLane',wing,world:plan.world,edition:plan.edition,done:s.done,moves:path,resume});
   }
   function openView(){
     if(!finished || !lookout || frozen || inside)return;
@@ -167,7 +167,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   }
   function observe(point) {
     if(!looking||frozen||document.hidden)return false;
-    const ok=onCommand({type:'observeLane',wing,world:plan.world,done:s.done,index:record.observations?.length||0,point});
+    const ok=onCommand({type:'observeLane',wing,world:plan.world,edition:plan.edition,done:s.done,index:record.observations?.length||0,point});
     if(ok)onTone?.('confirm');
     return ok;
   }
@@ -191,7 +191,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const action=atGoal && push ? t('Pousser','Push'): !inside ? t('Entrer','Enter'):
     atExit?t('Sortir','Exit'):s.room===0?t('Sonner','Ring'):t('Agir','Act');
   function send(type,path) {
-    return onCommand({type,wing,world:plan.world,done:s.done,moves:path});
+    return onCommand({type,wing,world:plan.world,edition:plan.edition,done:s.done,moves:path});
   }
   function restart() {
     setQueue('');setTrip({s:enterLanes(plan,s.done),moves:''});setHint('');
@@ -298,7 +298,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   if(looking)return <HorizonSurvey ref={survey} world={plan.world} lang={lang} points={record.observations}
     frozen={frozen} onPoint={observe} onExit={()=>setLooking(false)}/>;
   return <div className="lane-panels" data-lane-room={s.room} data-lane-tile={s.at} data-lane-turn={s.turn}
-    data-lane-done={s.done} data-lane-next={mainKey} data-lane-walking={!!queue}>
+    data-lane-edition={plan.edition} data-lane-done={s.done} data-lane-next={mainKey} data-lane-walking={!!queue}>
     <Scene {...{plan,s,previous,goal,progress,frozen,tap,zoom,toggle,t,sky,cycle}} service={record.service} title={current}/>
     <section>
       <div className="lane-head"><strong>{goalName}</strong><small>{s.turn}/{laneLimit}</small></div>

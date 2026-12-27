@@ -1,3 +1,4 @@
+import { laneCharts } from './districtDispatch/charts.js';
 import { dispatchFor } from './districtDispatch/index.js';
 
 // Door coordinates, alignment of the channel banks in five sections, chime
@@ -78,15 +79,20 @@ export const laneWorks = {
     ['Synchroniser les deux quais', 'Synchronise the platforms'], ['Rétablir le départ des témoins', 'Restore the witnesses’ departure']]
 };
 
-// For the remaining locations, keep the existing dispatch and street names.
-export function laneBrief(plan) {
-  const local = laneWorks[plan.room.world];
-  if (local) return local;
+export const streetTitle=world=>laneWorks[world]?.[3] || laneCharts[world]?.[3];
+
+export function laneBrief(plan,original=false) {
+  const world=plan.room.world;
+  const local=laneWorks[world];
+  if(local)return local;
+  const {works}=dispatchFor(world);
+  if(!original && laneCharts[world])return [...laneCharts[world],...works];
+  // The earlier survey remains available for a player who already has a
+  // validated visit here. It must keep its own chimes, doors and crossing.
   const [a,b,c] = plan.shops;
   const code = plan.stamp;
   const order = ['132','213','312','321','123','231'][code % 6];
   const coordinates = [4 + a.y % 4,5 + code % 4,15 + b.y % 4,5 + (code >>> 5) % 4,8 + (code >>> 7) % 7,16 + c.y % 3];
   const banks = Array.from({length:5},(_,k)=>(code >>> (3*k)) % 3).join('');
-  const {works} = dispatchFor(plan.room.world);
   return [coordinates,banks,order,plan.name,plan.gates[0].caption,...works];
 }

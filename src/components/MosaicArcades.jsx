@@ -102,8 +102,8 @@ export default function MosaicArcades({room,id,wing,lang,progress,climate,practi
   const [paused,setPaused]=useState(false),[queue,setQueue]=useState(''),[hint,setHint]=useState('');
   const [fitting,setFitting]=useState(false);
   const frozen=paused||sessionPaused||fitting;
-  const lanePlan=lanesFor(plan);
   const history=progress.cityLanes?.[id];
+  const lanePlan=React.useMemo(()=>lanesFor(plan,history),[plan,history]);
   const laneBook=React.useMemo(()=>laneRecord(lanePlan,history),[lanePlan,history]);
   const {s,moves,previous}=trip;
   const inCab=!!s.cab,inCourt=!!s.court,upstairs=!!s.court?.upper;

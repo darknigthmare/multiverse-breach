@@ -1,6 +1,7 @@
 import { courtGlass } from './mosaicCourtGlass.js';
 import { courtDrawing } from './mosaicCourtDrawings.js';
 import { checkedPoints,identify } from './horizonSurvey.js';
+import { laneCharts } from './districtDispatch/charts.js';
 import { laneBrief } from './mosaicLanesStories.js';
 
 import { laneWidth,laneTile,laneX,laneY,laneDelta } from './mosaicLaneGrid.js';
@@ -12,7 +13,7 @@ export { laneWidth,laneTile,laneX,laneY,laneDelta };
 export const laneLimit = 480;
 const steps = Object.entries(laneDelta);
 const start = laneTile(11,21), threshold = laneTile(11,16);
-const cache = new WeakMap();
+const current = new WeakMap(), original = new WeakMap();
 
 // All four floors have the same addressing, so no collision or input depends
 // on the zoom, the lamp animation, the projection or the size of the viewport.
@@ -59,16 +60,17 @@ function hall(k, style, stamp, grid) {
   return room;
 }
 
-export function lanesFor(arcade) {
+function drawPlan(arcade,edition) {
+  const cache=edition===1?original:current;
   if (cache.has(arcade)) return cache.get(arcade);
   const {room:{world},stamp,biome,palette,shops} = arcade;
-  const [coords,banks,order,title,incident,left,right] = laneBrief(arcade);
+  const [coords,banks,order,title,incident,left,right] = laneBrief(arcade,edition===1);
   const [,styles] = courtDrawing(world), grid = courtGlass(world);
   const street = floor(1,21);
   const bridges = [2+stamp%3,18+(stamp>>5)%3];
   const works = [7+(stamp>>8)%3,13+(stamp>>11)%3];
   for (let x=1; x<=21; x++) {
-    const bank = 9+Number(banks[Math.floor((x-1)*5/21)]);
+    const bank = 9+Number(banks[Math.floor((x-1)*banks.length/21)]);
     for (const y of [bank,bank+1]) {
       const index = works.indexOf(x);
       street.tiles[laneTile(x,y)] = bridges.includes(x) ? '=' : index===-1 ? '~' : String(1<<index);
@@ -104,10 +106,26 @@ export function lanesFor(arcade) {
     park(x,4);
   }
   const rooms = buildings.map(b => hall(b.k,b.style,(stamp >>> 7)%512,grid));
-  const plan = {world,stamp,biome,palette,order,title,incident,options:[left,right],buildings,works,
+  const plan = {world,stamp,biome,palette,edition,banks,order,title,incident,options:[left,right],buildings,works,
     street,rooms,start,threshold};
   cache.set(arcade,plan);
   return plan;
+}
+
+// A saved delivery is a sequence of actual player inputs. Never apply the
+// sequence to a street where another doorway or bell order could change its
+// meaning. The 24 founding streets use one unchanged edition.
+export function lanesFor(arcade,entry) {
+  const world=arcade.room.world;
+  if(!Object.hasOwn(laneCharts,world))return drawPlan(arcade,1);
+  if(entry?.world===world && entry.edition!==2 && Array.isArray(entry.runs)&&entry.runs.length<=2){
+    const first=drawPlan(arcade,1);
+    // Initial releases had no edition number. Test the first proof, or a
+    // parked visit if no vote was cast, using the exact original grid.
+    if(entry.runs.length?replayLane(first,entry.runs[0])?.finish:
+      entry.parked && replayLane(first,entry.parked))return first;
+  }
+  return drawPlan(arcade,2);
 }
 
 export const enterLanes = (plan,done=0) => ({
@@ -227,7 +245,7 @@ export function replayLane(plan,moves,done=0) {
 // in order so that neither visit can claim a bridge that did not yet exist.
 export function laneRecord(plan,entry) {
   const result={world:plan.world,runs:[],done:0,parked:''};
-  if (entry?.world!==plan.world || !Array.isArray(entry.runs) || entry.runs.length>2) return result;
+  if (entry?.world!==plan.world || (entry.edition!=null && entry.edition!==plan.edition) || !Array.isArray(entry.runs) || entry.runs.length>2) return result;
   for (const moves of entry.runs) {
     const end=replayLane(plan,moves,result.done);
     if (!end?.finish) return result;
@@ -249,13 +267,15 @@ export function laneRecord(plan,entry) {
 
 // Called inside the same world, entrance and mission checks as the arcades.
 export function transactLane(progress,id,arcade,command) {
-  const plan=lanesFor(arcade);
-  const old=laneRecord(plan,progress.cityLanes?.[id]);
-  if (command.done!==old.done || command.world!==plan.world) return null;
+  const history=progress.cityLanes?.[id];
+  const plan=lanesFor(arcade,history);
+  const old=laneRecord(plan,history);
+  if (command.done!==old.done || command.world!==plan.world ||
+    (command.edition!=null && command.edition!==plan.edition)) return null;
   // Side trips share one completed street. Only preserve fields that have
   // just passed replay validation, even when the oldest visits lacked them.
   const updated=patch=>{
-    const entry={world:plan.world,runs:old.runs};
+    const entry={world:plan.world,edition:plan.edition,runs:old.runs};
     for(const field of ['observations','service','hike','traverse','back']){
       const value=Object.hasOwn(patch,field)?patch[field]:old[field];
       if(value)entry[field]=value;
@@ -289,7 +309,7 @@ export function transactLane(progress,id,arcade,command) {
   }
   const s=replayLane(plan,command.moves,old.done);
   if (!s) return null;
-  const entry={world:plan.world,runs:old.runs};
+  const entry={world:plan.world,edition:plan.edition,runs:old.runs};
   if (command.type==='restoreLane' && s.finish) entry.runs=[...old.runs,command.moves];
   else if (command.type==='parkLane' && old.done!==3 && !s.finish && s.turn<laneLimit) entry.parked=command.moves;
   else return null;

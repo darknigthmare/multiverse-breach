@@ -55,7 +55,7 @@ export function exportLane(world,complete=false) {
   const plan=lanesFor(arcadePlan(interiorFor(world)));
   const {world:name,title,incident,options,biome,palette,order,buildings,works,street,rooms}=plan;
   const local=Object.hasOwn(laneWorks,world);
-  const metadata={world:name,id:getUniverseHubId(world),local,title,incident,options,biome,palette,order,
+  const metadata={world:name,id:getUniverseHubId(world),local,edition:plan.edition,banks:plan.banks,title,incident,options,biome,palette,order,
     buildings:buildings.map(b=>({...b,origin:lanePoint({room:-1},b.at)})),works,street,rooms,dimensions:laneSize,anchor:[124,270],facade:[336,336]};
   const images={};
   for(const b of buildings) {
