@@ -234,7 +234,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
     {lane && <div className="mosaic-wing-list mosaic-lane-visit">
       <button type="button" data-lane-walk onClick={()=>onTrial('lane',0)}>
         <b>{fr?'Venelle':'Side street'} · {lane.title} · {lane.count}/2</b>
-        <span>{lane.parked?(fr?'Reprendre la visite':'Resume visit'):(fr?'Rejoindre la rue':'Walk to the lane')} →</span>
+        <span>{lane.count===2 && lane.observed!=null?(fr?'Belvédère · ':'Lookout · ')+lane.observed+'/3':
+          lane.parked?(fr?'Reprendre la visite':'Resume visit'):(fr?'Rejoindre la rue':'Walk to the lane')} →</span>
       </button>
     </div>}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}

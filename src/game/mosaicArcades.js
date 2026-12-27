@@ -272,7 +272,8 @@ export function laneSummary(progress,id,room,lang) {
   const title=(laneWorks[room.world]?.[3] || districtRoute(room.world)[0])[lang==='fr'?0:1];
   const entry=progress?.cityLanes?.[id];
   const record=entry && laneRecord(lanesFor(arcadePlan(room)),entry);
-  return {title,count:record?.runs.length || 0,parked:Boolean(record?.parked)};
+  return {title,count:record?.runs.length || 0,parked:Boolean(record?.parked),
+    ...(laneWorks[room.world]?{observed:record?.observations?.length||0}:{})};
 }
 
 export function arcadeRecord(progress,id,room,wing){
@@ -310,7 +311,7 @@ export function transactArcade(progress,id,room,wing,command){
   if(!room || ![0,1].includes(wing) || command?.world!==room.world || wing!==command.wing ||
     (id!==room.world && id!==getUniverseHubId(room.world)))return null;
   const {world}=room;
-  if (command.type==='restoreLane' || command.type==='parkLane') {
+  if (command.type==='restoreLane' || command.type==='parkLane' || command.type==='observeLane') {
     return transactLane(progress,id,arcadePlan(room),command);
   }
   const record=arcadeRecord(progress,id,room,wing);

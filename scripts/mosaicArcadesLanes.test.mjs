@@ -8,6 +8,9 @@ import { getUniverseHubId } from '../src/game/mosaicHubId.js';
 import { lanesFor,enterLanes,laneLimit,laneGoal,lanePath,laneStep,laneWalkable,laneRecord,replayLane,laneTile } from '../src/game/mosaicLanes.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
 import { filterCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
+import { observations,identify,checkedPoints } from '../src/game/horizonSurvey.js';
+import { originalHorizons } from '../src/game/originalHorizons.js';
+import { originalWalk } from '../src/game/mosaicOriginalWalks.js';
 import { laneWorks } from '../src/game/mosaicLanesStories.js';
 
 const worlds=Object.keys(interiorPlans);
@@ -122,4 +125,56 @@ test('The compass counts projects once across both wings and can find a parked v
   assert.deepEqual(results('lanes'),['Neon Requiem','Thalassa Mnémique']);
   assert.deepEqual(results('parkedLanes','echelle'),['Thalassa Mnémique']);
   assert.deepEqual(results('builtLanes'),['Yomi no Kage']);
+  assert.deepEqual(results('lookouts'),['Neon Requiem','Thalassa Mnémique','Yomi no Kage']);
+  assert.deepEqual(results('openLookouts'),['Yomi no Kage']);
+});
+
+test('The 72 sightings require both bridges, actual picture coordinates and ordered observations',()=>{
+  assert.deepEqual(Object.keys(originalHorizons).sort(),Object.keys(laneWorks).sort());
+  assert.equal(new Set(Object.values(originalHorizons).map(d=>d.key)).size,24);
+  let observationsMade=0;
+  for(const world of worlds){
+    const specs=observations(world);
+    if(!Object.hasOwn(laneWorks,world)){assert.equal(specs,null);continue;}
+    const room=interiorFor(world),id=getUniverseHubId(world);
+    const plan=lanesFor(arcadePlan(room)),first=route(plan,0,1),second=route(plan,1,2);
+    const dispatch=(progress,command)=>transactArcade(progress,id,room,0,{world,wing:0,type:'observeLane',done:3,...command});
+    let save={tokens:19};
+    assert.equal(specs.length,3);
+    for(const [index,{x,y,r,fr,en}] of specs.entries()){
+      assert.ok(fr&&en&&r>=20,world);
+      assert.ok(originalWalk(world)[index]?.noteEn&&originalWalk(world)[index]?.noteFr);
+      assert.ok(x>=r&&x<=864-r&&y>=r&&y<=288-r,world);
+      const point=[x,y];
+      assert.ok(identify(world,index,point));
+      const shot={index,point};
+      for(const entry of [{done:0,runs:[]},{done:1,runs:[first]},{done:3,runs:[second]},{done:3,runs:[first,first]}]){
+        assert.equal(dispatch({cityLanes:{[id]:{...entry,world}}},{...shot,done:entry.done}),null);
+      }
+      if(!index){
+        save=dispatch(save,{type:'restoreLane',moves:first,done:0});
+        save=dispatch(save,{type:'restoreLane',moves:second,done:1});
+      }
+      for(const wrong of [[NaN,y],[x,y,'extra'],[x+0.1,y],null,['x',y],[0,0],[x+r+2,y]]){
+        assert.equal(dispatch(save,{index,point:wrong}),null);
+      }
+      assert.equal(dispatch(save,{index:index+1,point}),null);
+      const next=dispatch(save,shot);
+      assert.equal(dispatch(next,shot),null);
+      point[0]=0;
+      save=normalizeMosaicCharacterMissions(JSON.parse(JSON.stringify(next)));
+      const entry=laneRecord(plan,save.cityLanes[id]);
+      assert.equal(entry.observations.length,index+1);
+      assert.deepEqual(entry.observations[index],[x,y]);
+      assert.equal(entry.done,3);
+      assert.equal(dispatch(save,{type:'parkLane',moves:''}),null);
+      assert.equal(save.tokens,19);
+      observationsMade++;
+    }
+    const points=save.cityLanes[id].observations;
+    assert.equal(checkedPoints(world,[points[0],{},points[2]]).length,1);
+    assert.equal(checkedPoints(world,[...points,...points]).length,3);
+    assert.equal(dispatch(save,{index:3,point:points[0]}),null);
+  }
+  assert.equal(observationsMade,72);
 });

@@ -1,6 +1,14 @@
+import { originalHorizons,paintOriginalHorizon } from './originalHorizons.js';
+
 // Fixed 432 × 144 pixel-art layer. The world palette, street coordinates and
 // roofline are independent from battle state, the floor and all actor sprites.
 export function paintDistrictSky(ctx,site) {
+  if(Object.hasOwn(originalHorizons,site.universe) && typeof Path2D!=='undefined'){
+    ctx.save();ctx.scale(.5,.5);
+    paintOriginalHorizon(ctx,site.universe);
+    ctx.restore();
+    return;
+  }
   const {biome,material,color}=site;
   const {base,shade,light,metal}=material;
   let seed=339;

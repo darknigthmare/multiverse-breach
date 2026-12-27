@@ -56,7 +56,7 @@ export class FrameBudget {
   }
 }
 
-export function useEdgeSmoothing(mask,data=globalThis.document?.documentElement?.dataset){
+export function edgeSmoothingEnabled(mask,data=globalThis.document?.documentElement?.dataset){
   return Boolean(mask&&data?.gameEdges==='1');
 }
 

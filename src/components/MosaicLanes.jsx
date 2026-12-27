@@ -1,4 +1,4 @@
-import React, { useEffect,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState } from 'react';
+import React, { useEffect,useEffectEvent,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import { counterOutfit } from '../game/mosaicCounter.js';
 import {
   enterLanes,lanesFor,laneRecord,replayLane,laneLimit,lanePath,laneStep,laneGoal,laneVote,
@@ -7,6 +7,8 @@ import {
 import {
   laneSize,lanePick,paintLaneFloor,paintLaneArchitecture,paintLaneActors,paintLaneBearing
 } from '../game/mosaicLanesArt.js';
+import HorizonSurvey from './HorizonSurvey.jsx';
+import { observations } from '../game/horizonSurvey.js';
 import './MosaicLanes.css';
 
 const directions = [
@@ -81,6 +83,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const plan=lanesFor(arcade);
   const entry=progress.cityLanes?.[id];
   const record=useMemo(()=>laneRecord(plan,entry),[plan,entry]);
+  const survey=useRef(null);
+  const [looking,setLooking]=useState(false);
   const [trip,setTrip]=useState(()=>({
     s:replayLane(plan,record.parked,record.done),moves:record.parked
   }));
@@ -91,6 +95,17 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const goal=useMemo(()=>laneGoal(plan,s),[plan,s]);
   const voting=laneVote(plan,s) && s.done!==3 && s.turn<laneLimit;
   const finished=s.done===3;
+  const lookout=!!observations(plan.world);
+  function openView(){
+    if(!finished || !lookout || frozen || inside)return;
+    setQueue('');setLooking(true);
+  }
+  function observe(point) {
+    if(!looking||frozen||document.hidden)return false;
+    const ok=onCommand({type:'observeLane',wing,world:plan.world,done:s.done,index:record.observations?.length||0,point});
+    if(ok)onTone?.('confirm');
+    return ok;
+  }
   const atGoal=s.at===goal.at, exhausted=s.turn>=laneLimit;
   const inside=s.room>=0, here=inside?s.room:plan.street.doors.indexOf(s.at);
   const target=inside?s.room:plan.street.doors.indexOf(goal.at);
@@ -172,27 +187,34 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   useImperativeHandle(ref,()=>({
     leave,
     keydown(event) {
+      if(looking){survey.current?.keydown(event);return;}
       const name=event.key.toLowerCase();
+      if(name==='h' && finished && lookout && !inside){
+        event.preventDefault();event.stopPropagation();openView();return;
+      }
       if(!Object.hasOwn(keys,name))return;
       event.stopPropagation();event.preventDefault();
       if(!event.repeat || Object.hasOwn(laneDelta,keys[name]))act(keys[name]);
     }
   }));
+  const walkOneStep=useEffectEvent(()=>act(queue[0],queue.slice(1)));
   useEffect(()=>{
     if(frozen){setQueue('');return;}
     if(!queue)return;
-    const timer=setTimeout(()=>act(queue[0],queue.slice(1)),105);
+    const timer=setTimeout(walkOneStep,105);
     return ()=>clearTimeout(timer);
-  });
+  },[frozen,queue]);
   const button=useRef(null);
   useEffect(()=>{
     if(!frozen)button.current?.focus({preventScroll:true});
-  },[frozen,voting,finished]);
+  },[frozen,voting,finished,looking]);
   const buttonText=exhausted?t('Recommencer','Restart'):queue?t('Arrêter','Stop')+' · G':
     goal.action==='X'?t('Replacer','Reset')+' · X':
     goal.action==='B'?t('Revenir','Return')+' · B':
     atGoal?action+' · E':t('Rejoindre','Walk to')+' · G';
   const mainKey=exhausted?'reset':queue?'G':['X','B'].includes(goal.action)?goal.action:atGoal?'E':'G';
+  if(looking)return <HorizonSurvey ref={survey} world={plan.world} lang={lang} points={record.observations}
+    frozen={frozen} onPoint={observe} onExit={()=>setLooking(false)}/>;
   return <div className="lane-panels" data-lane-room={s.room} data-lane-tile={s.at} data-lane-turn={s.turn}
     data-lane-done={s.done} data-lane-next={mainKey} data-lane-walking={!!queue}>
     <Scene {...{plan,s,previous,goal,progress,frozen,tap,zoom,toggle,t}} title={current}/>
@@ -212,6 +234,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
           onClick={()=>act(String(k+1))} data-lane-vote={k+1}>{s.done & (1<<k)?'✓':k+1} · {line[i]}</button>)}</div>:
         <div className="lane-actions">
           {!finished && <button className="arc-main" ref={button} type="button" onClick={()=>act(mainKey)} data-lane-go>{buttonText}</button>}
+          {finished && !inside && lookout && <button className="arc-main" type="button" onClick={openView} data-lane-horizon>
+            {t('Belvédère','Lookout')} · H · {record.observations?.length||0}/3</button>}
           {finished && <button type="button" ref={button} onClick={leave} data-lane-close>{t('Arcades','Arcades')} · V</button>}
           {(!inside && here>=0 && (!atGoal||finished) || atExit && goal.action!=='B') &&
             <button type="button" onClick={()=>act('E')}>{inside?t('Sortir','Leave'):t('Entrer','Enter')+' '+('ABC'[here])} · E</button>}
@@ -226,7 +250,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
           </svg></button>)}
         {s.room===1 && !plate && <button type="button" onClick={()=>act('X')} data-lane-reset-box>{t('Caisse','Crate')} · X</button>}
       </div>
-      <div className="lane-story">{plan.incident[i]}</div>
+      <div className="lane-story">{lookout && !finished && s.done>0?
+        t('Le second chantier ouvre aussi le belvédère.','The second project also opens the lookout.'):plan.incident[i]}</div>
       <div className="lane-footer">
         <span>{finished?t('Les deux ouvrages sont restaurés.','Both works restored.'):
           t('Touche une dalle pour marcher.','Tap a tile to walk.')}</span>

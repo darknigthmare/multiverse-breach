@@ -1,6 +1,6 @@
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
-import { FrameBudget, rasterSize, useEdgeSmoothing } from '../graphicsProfile.js';
+import { FrameBudget, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
 import { makeMirror, freeMirror } from '../planarReflection.js';
 import { BLOOM, REFLECTION, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
 import { LightBloom } from '../lightBloom.js';
@@ -1075,7 +1075,7 @@ export class KartRenderer3D {
     const drivers = this._drawKarts(engine, dt);
     this._drawDrivers(drivers);
     this._drawWeather(engine.time||0);
-    const smooth=useEdgeSmoothing(this.effects),glow=Boolean(this.effects&BLOOM);
+    const smooth=edgeSmoothingEnabled(this.effects),glow=Boolean(this.effects&BLOOM);
     if(this.meshProgram===this.detailMesh&&(glow||smooth)){
       this.bloom??=new LightBloom(gl);
       this.bloom.render(this.canvas.width,this.canvas.height,true,smooth,glow);

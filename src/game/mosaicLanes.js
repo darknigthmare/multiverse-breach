@@ -1,5 +1,6 @@
 import { courtGlass } from './mosaicCourtGlass.js';
 import { courtDrawing } from './mosaicCourtDrawings.js';
+import { checkedPoints,identify } from './horizonSurvey.js';
 import { laneBrief } from './mosaicLanesStories.js';
 
 export const laneWidth = 23, laneLimit = 480;
@@ -230,6 +231,7 @@ export function laneRecord(plan,entry) {
     result.done |= end.finish;
     result.runs.push(moves);
   }
+  if(result.done===3 && entry.observations)result.observations=checkedPoints(plan.world,entry.observations);
   const parked = replayLane(plan,entry.parked,result.done);
   if (parked && !parked.finish && parked.turn<laneLimit) result.parked=entry.parked;
   return result;
@@ -240,11 +242,17 @@ export function transactLane(progress,id,arcade,command) {
   const plan=lanesFor(arcade);
   const old=laneRecord(plan,progress.cityLanes?.[id]);
   if (command.done!==old.done || command.world!==plan.world) return null;
+  if(command.type==='observeLane'){
+    const points=old.observations||[];
+    if(old.done!==3 || command.index!==points.length || !identify(plan.world,points.length,command.point))return null;
+    const entry={world:plan.world,runs:old.runs,observations:[...points,[...command.point]]};
+    return {...progress,cityLanes:{...progress.cityLanes,[id]:entry}};
+  }
   const s=replayLane(plan,command.moves,old.done);
   if (!s) return null;
   const entry={world:plan.world,runs:old.runs};
   if (command.type==='restoreLane' && s.finish) entry.runs=[...old.runs,command.moves];
-  else if (command.type==='parkLane' && !s.finish && s.turn<laneLimit) entry.parked=command.moves;
+  else if (command.type==='parkLane' && old.done!==3 && !s.finish && s.turn<laneLimit) entry.parked=command.moves;
   else return null;
   return {...progress, cityLanes:{...progress.cityLanes,[id]:entry}};
 }

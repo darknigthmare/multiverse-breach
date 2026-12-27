@@ -66,7 +66,7 @@ test('contact occlusion follows active cover without wrapping or persisting afte
   assert.deepEqual(contactMap(arena, [{ ...block, x: -14 }], size), clear);
 });
 
-import { FrameBudget, graphicsDefaults, normalizeGraphics, rasterSize, useEdgeSmoothing } from '../src/game/graphicsProfile.js';
+import { FrameBudget, graphicsDefaults, normalizeGraphics, rasterSize, edgeSmoothingEnabled } from '../src/game/graphicsProfile.js';
 
 test('legacy saves migrate with automatic resolution, optional edge smoothing and race sky', () => {
   assert.deepEqual(normalizeGraphics({ quality:'fast',weather:9,sky:'moon',edgeSmoothing:0 }),graphicsDefaults);
@@ -76,9 +76,9 @@ test('legacy saves migrate with automatic resolution, optional edge smoothing an
   assert.equal(view.dataset.gameQuality,'balanced');
   assert.equal(view.dataset.gameSky,'dusk');
   assert.equal(view.dataset.gameWeather,'0');
-  assert.equal(useEdgeSmoothing(sceneEffects(view),view.dataset),true);
+  assert.equal(edgeSmoothingEnabled(sceneEffects(view),view.dataset),true);
   applyDisplayPreferences({...normalized,enhanced:false},view);
-  assert.equal(useEdgeSmoothing(sceneEffects(view),view.dataset),false);
+  assert.equal(edgeSmoothingEnabled(sceneEffects(view),view.dataset),false);
   assert.equal(view.dataset.gameSky,'dusk');
 });
 

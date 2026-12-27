@@ -1,4 +1,4 @@
-import { FrameBudget, rasterSize, useEdgeSmoothing } from './graphicsProfile.js';
+import { FrameBudget, rasterSize, edgeSmoothingEnabled } from './graphicsProfile.js';
 import { makeMirror, freeMirror, surfaceTexture as texture } from './planarReflection.js';
 import { BLOOM, REFLECTION, OPTICS, contactMap, detailTexture, effectUniforms, sceneEffects } from './sceneOptics.js';
 import { LightBloom } from './lightBloom.js';
@@ -346,7 +346,7 @@ export class ExtinctionWebGL {
       const profile=this.profile=this.budget.observe(enabled&&state.phase==='running'&&!this.opticsError);
       const {width,height}=rasterSize(world.width,world.height,profile);
       const mask=this.optics(enabled,world,width,height,profile.mirrorDivisor);
-      const smooth=useEdgeSmoothing(mask);
+      const smooth=edgeSmoothingEnabled(mask);
       const s=mask?this.enhanced:this.surface;
       const changed=canvas.width!==width||canvas.height!==height||!this.frames;
       // The setup screen owns one immutable preview per layout. Cache only

@@ -24,4 +24,5 @@ async function booklet(input,page,title){
 }
 await booklet('startPractice.jsx','interieurs.html','Les intérieurs');
 await booklet('startWatch.jsx','veilleurs.html','Les Veilleurs');
+await booklet('startHorizons.jsx','belvederes.html','Belvédères');
 await booklet('startPost.jsx','courrier.html','Les hirondelles du quai Zéro');
