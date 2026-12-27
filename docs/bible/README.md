@@ -61,7 +61,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Décors | Autres panoramas composés à partir des commerces et des toits du quartier | **501/501 · 100 %** |
 | Kart | Modèles en volume dessinés individuellement pour les repères nommés des 24 univers originaux | **76/76 · 100 %** |
 | Kart | Repères nommés placés à la largeur, hauteur et profondeur de la fiche du circuit | **1 588/1 588 · 100 %** |
-| Kart | Repères invités assemblés individuellement à partir de volumes et d’accessoires | **920/1 487 · 61,87 %** |
+| Kart | Repères invités assemblés individuellement à partir de volumes et d’accessoires | **1064/1 487 · 71,55 %** |
 | Kart | Grands modèles invités liés à la fonction du quai ou de l’aire de départ | **25/25 · 100 %** |
 | Kart | Atlas de façades avec quatre cartes exportables | **525/525 · 100 %** |
 | Kart | Planches d’abords avec six variantes de végétation ou de relief | **525/525 · 100 %** |
