@@ -937,7 +937,7 @@ export class KartRenderer3D {
 
   _kartMesh(spec, racer) {
     const key = `${spec?.id || racer.id}:${spec?.color || racer.color}:${spec?.accent || ''}:${spec?.detailColor || ''}:${spec?.modelVersion || ''}`;
-    if (!this.kartMeshes.has(key)) this.kartMeshes.set(key, this._uploadMesh(buildKartMesh(spec || { color: racer.color })));
+    if (!this.kartMeshes.has(key)) this.kartMeshes.set(key, this._uploadMesh((this.options.coach || buildKartMesh)(spec || { color: racer.color })));
     return this.kartMeshes.get(key);
   }
 
@@ -970,7 +970,7 @@ export class KartRenderer3D {
       const pose = kartWorldMatrix(racer, KART_MODEL_SCALE, altitude + 0.7, terrain);
       this.gl.uniform1f(material, hologram ? KART_MATERIAL.ghost : KART_MATERIAL.chassis);
       this.gl.uniform2f(this.meshProgram.uniforms.uRacePaint,
-        racer.ai?(racer.id==='loom'?2:racer.id==='sable'?3:1):0,racer.boost>0?1:0);
+        racer.ai?(racer.id==='loom'?2:racer.id==='sable'?3:1):0,racer.brakeInput?-1:+(racer.boost>0));
       const bodyTint = racer.hitCooldown > 0 && Math.floor(time * 18) % 2 ? [1, 0.75, 0.7, 1] : [1, 1, 1, 1];
       if (hologram) bodyTint[3] = fade * 0.78;
       const wheelRadius = mesh.parts.find(part => part.kind === 'wheel')?.radius || 0.33;
@@ -1013,7 +1013,7 @@ export class KartRenderer3D {
         const direction=spec.crossingDriver?crossingDriverDirection(pose,this.camera.eye):0;
         const action=spec.crossingDriver?pilotAction(racer,this.reducedMotion ||
           globalThis.document?.documentElement?.dataset?.gameMotion==='reduced'):0;
-        drivers.push({ spec, direction, action, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, spec.driverAnchor || mesh.driverAnchor) });
+        drivers.push({ spec, direction, action, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, mesh.driverAnchor) });
       }
     }
     return drivers;

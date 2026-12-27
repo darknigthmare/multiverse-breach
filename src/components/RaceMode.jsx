@@ -23,6 +23,7 @@ import { getKartRoster,getKartHero } from '../game/kart/kartRoster.js';
 import { applyKartLivery } from '../game/kart/kartLivery.js';
 import { RALLY_TERRAIN, rallyBriefing, rallyDirections, rallyJumpSide } from '../game/kart/kartRally.js';
 import { scoutKartRoute } from '../game/kart/kartRecon.js';
+import { buildCoachMesh } from '../game/kart/kartCoachwork.js';
 import { equipCircuit } from '../game/kart/kartQuarter.js';
 import { KartRenderer3D } from '../game/kart/kartRenderer3D.js';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
@@ -561,6 +562,7 @@ export default function RaceMode({
     });
     engine.lang = raceSetupRef.current.lang;
     if(document.documentElement.dataset.gameQuarters!=='0')equipCircuit(engine);
+    const coach = document.documentElement.dataset.gameCoachwork !== '0' ? buildCoachMesh : null;
     engineRef.current = engine;
     const rendererFailure = error => {
       if (!runGuard.isActive()) return;
@@ -579,7 +581,7 @@ export default function RaceMode({
       try {
         setQualityFallback(false);
         const renderer = new KartRenderer3D(worldCanvasRef.current, {
-          cameraMode, quality: raceSetupRef.current.quality, onError: rendererFailure,
+          coach, cameraMode, quality: raceSetupRef.current.quality, onError: rendererFailure,
           onQualityFallback: () => setQualityFallback(true)
         });
         engine.renderer3D = renderer;

@@ -82,7 +82,7 @@ test('invalid or unavailable display preferences use a readable bounded default'
   assert.deepEqual(readDisplayPreferences({ getItem: () => '{invalid' }), DEFAULT_DISPLAY_PREFERENCES);
   assert.deepEqual(readDisplayPreferences({ getItem: () => { throw new Error('denied'); } }), DEFAULT_DISPLAY_PREFERENCES);
   const options = normalizeDisplayPreferences({ textScale: 99, hudScale: -4, safeArea: Infinity, contrast: 'unknown', motion: 'unknown' });
-  assert.deepEqual(options, { version: 1, textScale: 1.5, hudScale: .9, safeArea: 12, contrast: 'standard', motion: 'system', enhanced: false, effects: 15, suitMaterials: true, circuitQuarters: true, quality: 'auto', sky: 'cycle', weather: true, edgeSmoothing: true });
+  assert.deepEqual(options, { version: 1, textScale: 1.5, hudScale: .9, safeArea: 12, contrast: 'standard', motion: 'system', enhanced: false, effects: 15, suitMaterials: true, circuitQuarters: true, kartCoachwork: true, quality: 'auto', sky: 'cycle', weather: true, edgeSmoothing: true });
 });
 
 test('display choices persist separately from the save and round-trip without altering progression', () => {
@@ -93,7 +93,7 @@ test('display choices persist separately from the save and round-trip without al
   assert.equal(values.get('multiverse_breach_save_v2'), 'untouched');
   assert.equal(values.size, 2);
   assert.ok(values.has(DISPLAY_PREFERENCES_KEY));
-  assert.deepEqual(readDisplayPreferences(storage), { version: 1, enhanced: false, effects: 15, suitMaterials: true, circuitQuarters: true, quality: 'auto', sky: 'cycle', weather: true, edgeSmoothing: true, ...chosen });
+  assert.deepEqual(readDisplayPreferences(storage), { version: 1, enhanced: false, effects: 15, suitMaterials: true, circuitQuarters: true, kartCoachwork: true, quality: 'auto', sky: 'cycle', weather: true, edgeSmoothing: true, ...chosen });
   const properties = new Map();
   const root = { style: { setProperty: (key, value) => properties.set(key, value) }, dataset: {} };
   applyDisplayPreferences(chosen, root);
@@ -102,9 +102,11 @@ test('display choices persist separately from the save and round-trip without al
   assert.equal(root.dataset.gameContrast, 'high');
   assert.equal(root.dataset.gameMotion, 'reduced');
   assert.equal(root.dataset.gameQuarters, '1');
-  saveDisplayPreferences({ ...chosen,circuitQuarters:false },storage);
+  assert.equal(root.dataset.gameCoachwork, '1');
+  saveDisplayPreferences({ ...chosen,circuitQuarters:false,kartCoachwork:false },storage);
   applyDisplayPreferences(readDisplayPreferences(storage),root);
   assert.equal(root.dataset.gameQuarters, '0');
+  assert.equal(root.dataset.gameCoachwork, '0');
   assert.equal(values.get('multiverse_breach_save_v2'), 'untouched');
   assert.equal(saveDisplayPreferences(chosen, null).ok, false);
 });

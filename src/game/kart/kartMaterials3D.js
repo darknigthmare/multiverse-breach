@@ -306,12 +306,31 @@ void main() {
     float vent = (1.-smoothstep(.23,.29,side)) *
       (1.-smoothstep(.095,.132,abs(vChassis.y-.58)))*rear;
     color = mix(color,vec3(.025,.038,.06),vent*.90);
-    color += edgeLight*mix(vec3(1.,.04,.01),vec3(.1,.77,1.),uRacePaint.y);
+    color += edgeLight*mix(vec3(1.,.04,.01),vec3(.1,.77,1.),max(uRacePaint.y,0.));
   }
   if (uMaterial == 5.0 || (uMaterial == 4.0 && !plant)) {
     float rim = 1.0 - abs(dot(view, normal));
     float shine = pow(max(dot(normal, normalize(view + light)), 0.0), 26.0);
     color += vec3(0.52,0.81,1.0) * rim * rim * 0.14 + vec3(1.0,0.91,0.78) * shine * 0.25;
+  }
+  // Coach lenses carry material codes in an otherwise opaque channel.
+  // Never apply them to the trial hologram, scenery or starting lights.
+  if(uMaterial==5.&&vColor.a>1.2&&vColor.a<1.5){
+    alpha=1.;
+    bool tail=vColor.a<1.39;
+    bool stop=uRacePaint.y<-.5;
+    bool turbo=uRacePaint.y>.5;
+    vec3 core=tail?(stop?vec3(1.,.095,.019):vec3(.84,.024,.009)):vColor.rgb;
+    if(turbo)core=tail?vec3(.015,.6,1.):vec3(.29,.92,1.);
+    color=core;
+#ifdef KART_FILM
+    color*=turbo||stop?2.54:1.04;
+#ifdef KART_DETAIL
+    if(uEffects.w>.5)color*=1.+.65*uNight;
+#endif
+#else
+    if(stop&&tail)color=vec3(1.,.34,.091);
+#endif
   }
   float fog = smoothstep(uFogRange.x, uFogRange.y, distanceToEye);
 #ifdef KART_FILM

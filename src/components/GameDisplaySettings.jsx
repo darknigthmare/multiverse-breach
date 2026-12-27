@@ -86,6 +86,11 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
           onChange={event=>change({circuitQuarters:event.target.checked})}/>
         <span>{fr?'Quartiers en bord de piste · prochaine course':'Trackside districts · next race'}</span>
       </label>
+      <label className="game-toggle-setting">
+        <input type="checkbox" data-graphics-coachwork checked={preferences.kartCoachwork}
+          onChange={event=>change({kartCoachwork:event.target.checked})}/>
+        <span>{fr?'Carrosseries et feux des 81 pilotes originaux · prochaine course':'Bodywork and lights for 81 original racers · next race'}</span>
+      </label>
       <p className="game-setting-note">{fr
         ? 'Le profil auto ajuste la résolution 3D selon la fluidité. Les commandes et le HUD gardent leur taille.'
         : 'Auto adjusts 3D resolution to the frame rate. Controls and HUD keep their size.'}</p>
