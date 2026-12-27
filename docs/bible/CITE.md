@@ -27,7 +27,7 @@ Dans **Cité → Terminal → Quartier → Explorer en 3D**, prends la ronde ava
 
 **Dix mécanismes.** Antenne, treuil, vanne, foyer, presse, horloge, carillon, miroir, frondaison et registre ont chacun leur silhouette et leur transmission. Pour une tournée parfaite, il faut entre 104 et 161 actions selon le quartier. Le journal conserve la tentative et le meilleur parcours valide. Une nouvelle tentative garde le record. La version hors ligne de la Bible a ses propres emplacements locaux.
 
-[Six vues de référence à hauteur de rue](terrasses/README.md) · [Le bassin à midi](terrasses/bassin.png) · [Le retour au Nexus](terrasses/aux-portes.png)
+[Douze vues à hauteur de rue](terrasses/README.md) · [Le bassin à midi](terrasses/bassin.png) · [Le retour au Nexus](terrasses/retour-nexus.png)
 
 ### Les maisons de la Traverse
 
@@ -38,6 +38,8 @@ Le GLB réunit les copies de chaque maison dans un groupe, de `house-0` à `hous
 ### Atelier des toits
 
 [Phare de Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&roof=2&angle=1&lamp=day) · [Dôme du Nexus](vigies.html?world=Nexus%20de%20Convergence&roof=5&angle=7&lamp=dawn) · [Enseignes de Néon](vigies.html?world=Neon%20Requiem&roof=1&angle=1&lamp=night)
+
+[Exemple complet du phare en ZIP](terrasses/phare.zip) · [Huit vues sur fond transparent](terrasses/phare.png) · [Avant et après les travaux](terrasses/README.md#du-quai-au-clocher)
 
 Dans **Toits**, sélectionne un des neuf secteurs. Les boutons de rotation donnent les vues de face, de trois quarts, de profil et de dos. Les flèches gauche et droite fonctionnent aussi lorsque le curseur sort d’une liste. L’éclairage de l’atelier est indépendant de l’heure de la ronde. Fermer l’atelier rend la main au jeu.
 

@@ -1,5 +1,33 @@
 # À hauteur de rue
 
+## Du quai au clocher
+
+Les nouveaux toits suivent les neuf étapes de chaque Traverse. Les balcons ambrés marquent les courriers de l’aller et les balcons bleus ceux du retour. Voici six nouvelles vues en jeu sans interface, à 832 × 468 px. [Retrouver les caméras et les conditions](visite.json).
+
+| Au Nexus avant les travaux | Après les travaux, à la même heure et au même endroit |
+| --- | --- |
+| ![Portique sur les anciennes tours](aux-portes.png) | ![Rouages et verrières derrière le portique](retour-nexus.png) |
+
+| Iron Tempest à la tombée du jour | Neon Requiem sous la pluie |
+| --- | --- |
+| ![Coudes des conduites en cuivre](valves.png) | ![Enseignes à trois signes](signes.png) |
+| Viridienne Ultime à midi | Thalassa Mnémique au couchant |
+| ![Pins au-dessus des gradins](canopee.png) | ![Le moulin de la cour et les quais](quais-vue.png) |
+
+![Caustiques sous la passerelle du bassin à Thalassa Mnémique](miroir.png)
+
+### Le phare à galerie de Thalassa
+
+[Modèle, textures et calques séparés dans un ZIP](phare.zip) · [Planche transparente en PNG](phare.png) · [Atelier des toits](../vigies.html?world=Thalassa%20Mn%C3%A9mique&roof=2&lamp=day&angle=1)
+
+![Le phare à galerie sous huit angles](phare.png)
+
+Pour essayer le phare dans un moteur 3D, décompresse le ZIP et importe le fichier GLB. Les quatre textures sont intégrées. Les copies PNG servent à les modifier. Pour le jeu en sprites, découpe la planche en cases de 384 × 384 pixels. Place le pied à (192, 305) et lis chaque ligne de gauche à droite. Les planches des pièces séparées conservent leurs faces cachées.
+
+En local, ouvre [vigies.html](../vigies.html), sélectionne **Thalassa Mnémique**, puis **Toits** et le secteur 2 pour retrouver le phare. Les contrôles et les autres formats sont décrits dans [la Bible](../CITE.md#atelier-des-toits).
+
+## Vues des premiers essais
+
 Six vues depuis des cases praticables de la [Ronde des vigies](../vigies.html). Le moteur logiciel dessine la géométrie, les textures, le ciel et les particules. Ces vues de référence sont calculées sans interface avec la caméra du joueur à 832 × 468 pixels. Elles correspondent à la version [26cdb168](https://github.com/darknigthmare/multiverse-breach/commit/26cdb16878adf3955d5fdf3068f4e1b0cd716209), avant la reprise des toits de la périphérie.
 
 ## Thalassa Mnémique
