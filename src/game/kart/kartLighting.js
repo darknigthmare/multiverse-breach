@@ -14,10 +14,26 @@ export function lightMatrix(player, terrain, sun=KART_SUN, size=SHADOW_SIZE) {
   return multiply4(multiply4(translation4(0, 0, -1), scale4(1 / half, 1 / half, -1 / 1100)), view);
 }
 
+// The same displacement is used in the camera, reflected scene and shadow
+// map. A full cycle is periodic so seeking a lap recording is deterministic.
+export const WIND_VERTEX = `
+uniform vec2 uWind;
+vec3 blowing(vec3 p,float tag){
+  if(tag>-.99||uWind.y==0.)return p;
+  float weight=max(0.,-tag-1.);
+  float phase=dot(p.xz,vec2(.024,.017));
+  float gust=sin(.53*phase+uWind.x*11.)*.54+sin(phase+uWind.x*38.)*.32;
+  float curl=sin(phase*1.1-uWind.x*21.)*.31;
+  p.xz+=uWind.y*weight*vec2(gust,curl-.46*gust);
+  return p;
+}`;
+
 export const DEPTH_VERTEX = `
+${WIND_VERTEX}
+attribute vec4 aColor;
 attribute vec3 aPosition;
 uniform mat4 uLightModel;
-void main() { gl_Position = uLightModel * vec4(aPosition, 1.0); }`;
+void main() { gl_Position = uLightModel * vec4(blowing(aPosition,aColor.a), 1.0); }`;
 export const DEPTH_FRAGMENT = `
 precision highp float;
 void main() {

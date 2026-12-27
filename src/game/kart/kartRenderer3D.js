@@ -5,10 +5,10 @@ import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
 import { FrameBudget, initialTier, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
 import { makeMirror, freeMirror } from '../planarReflection.js';
-import { BLOOM, REFLECTION, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
+import { AIR, BLOOM, REFLECTION, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
 import { LightBloom } from '../lightBloom.js';
 import {
-  SHADOW_SIZE, makeShadow, freeShadow, DEPTH_VERTEX, DEPTH_FRAGMENT, lightMatrix,
+  SHADOW_SIZE, makeShadow, freeShadow, WIND_VERTEX, DEPTH_VERTEX, DEPTH_FRAGMENT, lightMatrix,
   MAX_PARTICLES, writeKartParticles, PARTICLE_VERTEX, PARTICLE_FRAGMENT
 } from './kartLighting.js';
 import { paletteSpriteImage } from '../spritePalette.js';
@@ -29,6 +29,7 @@ import {
 // renderer consumes the existing race state; it never moves racers or awards a
 // checkpoint. Reference: https://registry.khronos.org/webgl/specs/latest/1.0/
 const MESH_VERTEX = `
+${WIND_VERTEX}
 attribute vec3 aPosition;
 attribute vec3 aNormal;
 attribute vec4 aColor;
@@ -40,7 +41,7 @@ varying vec3 vNormal;
 varying vec3 vChassis;
 varying vec4 vColor;
 void main() {
-  vec4 world = uModel * vec4(aPosition, 1.0);
+  vec4 world = uModel * vec4(blowing(aPosition,aColor.a), 1.0);
   vWorld = world.xyz;
   vChassis = aPosition;
   vNormal = normalize((uModel * vec4(aNormal, 0.0)).xyz);
@@ -265,7 +266,7 @@ export class KartRenderer3D {
   _initializeGpu() {
     const gl = this.gl;
     this.meshProgram = createProgram(gl, MESH_VERTEX, MESH_FRAGMENT,
-      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint']);
+      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint', 'uWind']);
     this.programs.add(this.meshProgram.program);
     this.spriteProgram = createProgram(gl, SPRITE_VERTEX, SPRITE_FRAGMENT,
       ['aPosition', 'aUv'], ['uViewProjection', 'uOrigin', 'uRight', 'uSize', 'uTexture', 'uOpacity', 'uGhost', 'uEye', 'uFog', 'uFogRange']);
@@ -334,7 +335,7 @@ export class KartRenderer3D {
         const mesh = compile(film + MESH_VERTEX, film + MESH_FRAGMENT, Object.keys(this.standardMesh.attributes),
           [...Object.keys(this.standardMesh.uniforms), 'uLight', 'uShadow', 'uTexel', 'uSun']);
         const sky = compile(SKY_VERTEX, film + SKY_FRAGMENT, ['aPosition'], [...Object.keys(this.standardSky.uniforms), 'uSun', 'uNight']);
-        const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition'], ['uLightModel']);
+        const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition','aColor'], ['uLightModel','uWind']);
         this.film = { mesh, sky, depth };
       } catch (error) {
         this.filmError = error.message;
@@ -475,6 +476,7 @@ export class KartRenderer3D {
     const cast = (mesh, model, range = mesh) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
       this._attribute(program.attributes.aPosition, 3, 40, 0);
+      this._attribute(program.attributes.aColor,4,40,24);
       gl.uniformMatrix4fv(program.uniforms.uLightModel, false, multiply4(this.sunMatrix, model));
       gl.drawArrays(gl.TRIANGLES, range.start || 0, range.count);
       this.drawCalls++; this.shadowDraws++; this.triangles += range.count / 3;
@@ -485,6 +487,7 @@ export class KartRenderer3D {
       gl.disable(gl.BLEND); gl.disable(gl.DITHER); gl.depthMask(true);
       gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program.program);
+      gl.uniform2f(program.uniforms.uWind,this.windPhase,this.wind);
       for (const layer of this.scene.layers) {
         if(layer.material==='scenery'){
           // Scenery, its panels and the roof are contiguous. Their depth
@@ -736,6 +739,7 @@ export class KartRenderer3D {
     gl.uniformMatrix4fv(u.uViewProjection, false, this.viewProjection);
     gl.uniform3fv(u.uEye, this.camera.eye);
     gl.uniform3fv(u.uFog, this.light.haze);
+    if(u.uWind!=null)gl.uniform2f(u.uWind,this.windPhase,this.wind);
     if (this.cameraMode === 'overview') {
       const d = Math.hypot(...this.camera.eye.map((v, i) => v - this.camera.target[i]));
       gl.uniform2f(u.uFogRange, d + 250, d + 1200);
@@ -1169,6 +1173,9 @@ export class KartRenderer3D {
     this.cinematic = this.meshProgram === this.film?.mesh || this.meshProgram === this.detailMesh;
     const still=this.reducedMotion||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
     this.light=raceLight(this.scene,engine.track,engine.time,still,this.meshProgram===this.detailMesh);
+    const breeze=(this.effects&AIR)&&this.light.weather?precipitation[this.light.weather]?.[1]||0:0;
+    this.wind=breeze?Math.sign(breeze)*(.8+Math.min(1.7,Math.abs(breeze)/27)):0;
+    this.windPhase=((engine.time||0)%144)*(Math.PI/72);
     if (this.cinematic) this._shadowPass(engine);
     this._reflectSea();
     gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1234,7 +1241,7 @@ export class KartRenderer3D {
       quality: this.meshProgram === this.film?.mesh || this.meshProgram===this.detailMesh ? 'cinematic' : 'standard',
       effects: this.meshProgram===this.detailMesh ? this.effects : 0,
       qualityFallback: this.filmError || this.detailError || this.seaError || this.weatherError || this.bloom?.failed || null,
-      solarHour:this.light?.hour, weather:this.light?.weather, weatherCount:this.weatherCount,
+      solarHour:this.light?.hour, wind:this.wind, weather:this.light?.weather, weatherCount:this.weatherCount,
       profile:this.profile?.name,frameIntervalMs:this.budget.average,
       reflectionWidth:this.reflected?this.sea.w:0, plants:this.scene?.plants?.length||0,
       crossing:this.scene?.terrain.plan?.bridge.kind, tunnel:this.scene?.terrain.plan?.tunnel.kind,

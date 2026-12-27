@@ -1,6 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {districtHorizon} from '../../src/game/architecturalHorizons.js';
-import {courseProps,propEnglish,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
+import {courseGrove,courseProps,propEnglish,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
 
 
 function Panel({track,lang,save}){
@@ -13,7 +13,8 @@ function Panel({track,lang,save}){
     l.label?.[lang]||(typeof l.label==='string'?l.label:l.kind);
   const prefix=districtHorizon(track.universe).key;
   const objectName=prefix+'-'+String(index+1).padStart(2,'0')+'-'+prop.kind;
-  const names=t(['Albédo','Normales','Occlusion','Émission'],['Albedo','Normals','Occlusion','Emission']);
+  const grove=map==='grove',tabs=[...mapKinds,'grove'];
+  const names=t(['Albédo','Normales','Occlusion','Émission','Abords'],['Albedo','Normals','Occlusion','Emission','Roadside']);
   const filename=(canvas,id)=>canvas.toBlob(blob=>{
     if(blob)save(blob,id+'.png');
   });
@@ -36,7 +37,8 @@ function Panel({track,lang,save}){
   },[track,prop,turn,lang]);
   useLayoutEffect(()=>{
     const c=sheet.current,g=c.getContext('2d');
-    g.drawImage(frontageCanvas(track,map),0,0);
+    g.clearRect(0,0,c.width,c.height);
+    g.drawImage(map==='grove'?courseGrove(track):frontageCanvas(track,map),0,0);
   },[track,map]);
   return <section className="course-workshop book-settings" aria-label={track.universe}>
     <div>
@@ -66,14 +68,16 @@ function Panel({track,lang,save}){
     </div>
     <div>
       <div className="prop-actions">
-        {mapKinds.map((k,j)=><button type="button" key={k} data-frontage={k} aria-pressed={map===k}
+        {tabs.map((k,j)=><button type="button" key={k} data-frontage={k} aria-pressed={map===k}
           onClick={()=>choose(k)}>{names[j]}</button>)}
       </div>
-      <canvas ref={sheet} id="facade" width={1024} height={512} data-layer={map}
-        aria-label={names[mapKinds.indexOf(map)]+' · '+track.universe}/>
-      <p className="prop-info">{t('Façades et portique','Buildings and gantry')} · 1 024 × 512 px</p>
-      <button id="facade-save" onClick={()=>filename(sheet.current,prefix+'-'+map)}>{t('Exporter','Export')+' · '+names[mapKinds.indexOf(map)]+' PNG'}</button>
-      <p>{t('De gauche à droite, tour, boutique, hangar et horloge. En bas, pilier, fanion, colonne et frise. Ces huit motifs habillent les façades et la grille de départ de ce circuit.',
+      <canvas ref={sheet} id="facade" width={grove?768:1024} height={512} data-layer={map}
+        aria-label={names[tabs.indexOf(map)]+' · '+track.universe}/>
+      <p className="prop-info">{grove?t('Abords · 768 × 512 px','Roadside · 768 × 512 px'):t('Façades et portique · 1 024 × 512 px','Buildings and gantry · 1,024 × 512 px')}</p>
+      <button id="facade-save" onClick={()=>filename(sheet.current,prefix+'-'+map)}>{t('Exporter','Export')+' · '+names[tabs.indexOf(map)]+' PNG'}</button>
+      <p>{grove?t('Six variations du bord de piste en 3 × 2 cases transparentes de 256 px. Place la base au point (128, 244).',
+        'Six roadside variants in a 3 × 2 grid of transparent 256 px cells. Align each base with (128, 244).'):
+        t('De gauche à droite, tour, boutique, hangar et horloge. En bas, pilier, fanion, colonne et frise. Ces huit motifs habillent les façades et la grille de départ de ce circuit.',
         'Left to right, tower, shop, hangar and clock. Below, pier, pennant, column and frieze. These eight patterns dress the façades and the starting grid of this course.')}</p>
     </div>
   </section>;

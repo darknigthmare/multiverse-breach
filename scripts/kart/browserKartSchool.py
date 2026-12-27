@@ -98,17 +98,19 @@ with sync_playwright() as pw:
                         page.locator(control).click()
                     with Image.open(grab.value.path()) as image:
                         assert image.size==size and image.getchannel('A').getextrema()==(0,255)
-                for kind in ['normal','occlusion','emission','albedo']:
+                for kind in ['normal','occlusion','emission','grove','albedo']:
                     page.locator('[data-frontage='+kind+']').tap()
                     expect(page.locator('#facade')).to_have_attribute('data-layer',kind)
                     with page.expect_download() as grab:
                         page.locator('#facade-save').click()
                     assert grab.value.suggested_filename.endswith(kind+'.png')
                     with Image.open(grab.value.path()) as image:
-                        assert image.size==(1024,512)
+                        assert image.size==((768,512) if kind=='grove' else (1024,512))
+                        if kind=='grove':
+                            assert image.getchannel('A').getextrema()==(0,255)
                         if kind in ['occlusion','emission']:
                             assert image.getchannel(0).tobytes()==image.getchannel(1).tobytes()
-                print('Architecture · both sprite sizes, 4 material PNG, turn controls OK',flush=True)
+                print('Architecture · both sprite sizes, 4 material PNG, 6 roadside models, turn controls OK',flush=True)
             page.locator('#architecture summary').click()
         if not opts.base and width==1280:
             expect(page.locator('#school-course option')).to_have_count(525)

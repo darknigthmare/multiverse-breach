@@ -1,3 +1,5 @@
+import {kartTopography} from '../../src/game/kart/kartTopography.js';
+import {groveSheet} from '../../src/game/kart/kartGroveSprite.js';
 import {circuitMonument} from '../../src/game/kart/kartMonuments.js';
 import {buildLandmarkMesh} from '../../src/game/kart/kartEnvironment3D.js';
 import {frontageAtlas,frontageMaps,panelSlots,facadeWidth,facadeHeight} from '../../src/game/kart/kartFrontageArt.js';
@@ -10,6 +12,8 @@ export const mapKinds=['albedo','normal','occlusion','emission'];
 export const courseProps=track=>track.environment.landmarks.filter(l=>!l.decorative);
 export const propEnglish=(track,l)=>l.labelEn||circuitMonument(track.universe,l)?.en||l.label?.en;
 export const propSize=384;
+export const courseGrove=track=>groveSheet(kartTopography(track));
+export const groveKind=track=>kartTopography(track)?.planting;
 export const propAnchor=[propSize/2,propSize-3];
 export const atlasLayout={size:[facadeWidth,facadeHeight],cell:[256,256],slots:panelSlots};
 let recent=null;
@@ -44,7 +48,7 @@ export function frontageCanvas(track,kind,doc=document){
 
 export function propView(track,prop,turn=0,doc=document){
   const ship=vesselRole(track.universe,prop.kind);
-  const mesh=buildLandmarkMesh(prop,track.universe);
+  const mesh=buildLandmarkMesh(prop,track.universe,kartTopography(track));
   const atlas=mesh.faceColorStart!=null?frontageAtlas(track):null;
   const azimuth=(ship?(prop.depth>prop.width?1.02:-.55):Math.PI-.46)+turn*Math.PI/4;
   const frame=propFrame(mesh,propSize,azimuth,atlas);

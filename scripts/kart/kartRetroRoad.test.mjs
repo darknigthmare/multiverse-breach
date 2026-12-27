@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EngineRace} from '../../src/game/engineRace.js';
 import {getKartUniverseTracks} from '../../src/game/kart/kartTracks.js';
-import {paintRetroSky,relativeDistance,retroAir} from '../../src/game/kart/kartRetroRoad.js';
+import {groveMesh} from '../../src/game/kart/kartGrove.js';
+import {paintRetroSky,paintRetroWorks,relativeDistance,retroAir} from '../../src/game/kart/kartRetroRoad.js';
 import {KartLesson} from '../../src/game/kart/kartSchool.js';
 import {kartTopography} from '../../src/game/kart/kartTopography.js';
 import {AIR} from '../../src/game/sceneOptics.js';
@@ -115,4 +116,51 @@ test('The atmosphere switch covers the 2D weather while reduced motion and tunne
   config.dataset.gameWeather='0';
   assert.equal(retroAir(engine,config).weather,null);
   game.dispose();
+});
+
+test('The logical 960px camera retains both banks on a 320px or supersampled backing store',()=>{
+  const plan=kartTopography(tracks[0]);
+  const scene={plan,width:960,ornaments:[
+    {p:{x:485,y:388,t:.68,w:187},slot:1},
+    {p:{x:467,y:336,t:.52,w:139},slot:2}
+  ]};
+  const paint=width=>{
+    const {context,lengths}=mock(),posts=[],plants=[];
+    context.canvas.width=width;
+    context.fillRect=(...args)=>{posts.push(args);};
+    context.translate=(...args)=>{plants.push(args);};
+    paintRetroWorks(context,scene,tracks[0].environment);
+    return {posts,plants,lengths};
+  };
+  const full=paint(960);
+  assert.ok(full.posts.some(([x])=>x>645)&&full.posts.some(([x])=>x<315));
+  assert.ok(full.plants.some(([x])=>x>645)&&full.plants.some(([x])=>x<315));
+  for(const width of [320,400,768,1920])assert.deepEqual(paint(width),full);
+});
+
+test('All six silhouettes per district stay within their planting radius, with fixed roots and solid leaves',t=>{
+  let flexible=0,stiff=0,largest=0;
+  const families=new Set();
+  for(const track of tracks){
+    const plan=kartTopography(track),kind=plan.planting;
+    families.add(kind);
+    for(let i=0;i<6;i++){
+      const mesh=groveMesh(plan,i),n=mesh.positions.length;
+      largest=Math.max(largest,n/9);
+      let weight=0;
+      assert.ok(n>90&&n<=9*470,kind+' / '+n/9);
+      for(let j=0;j<n;j+=3){
+        const x=mesh.positions[j],y=mesh.positions[j+1],z=mesh.positions[j+2];
+        if(!(Math.hypot(x,z)<=50.001&&Number.isFinite(y)))assert.fail([kind,x,y,z].join(','));
+        const a=mesh.colors[j*4/3+3];
+        if(!(a===1||a>=-2&&a<=-1))assert.fail([kind,a].join(','));
+        if(y<=12&&a<0)assert.equal(a,-1);
+        weight=Math.max(weight,-a-1);
+      }
+      if(weight>0)flexible++;else stiff++;
+      assert.equal(weight===0,['voxel','stack','basalt','prism'].includes(kind),kind);
+    }
+  }
+  assert.equal(families.size,12);assert.equal(flexible+stiff,3150);
+  t.diagnostic(JSON.stringify({flexible,stiff,largest}));
 });

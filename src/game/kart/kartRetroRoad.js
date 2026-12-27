@@ -1,3 +1,4 @@
+import {groveTile} from './kartGroveSprite.js';
 import { AIR,sceneEffects } from '../sceneOptics.js';
 import { localAir,precipitation,raceWeather,sceneDaylight } from '../sceneDaylight.js';
 import { kartTopography, tunnelProfile } from './kartTopography.js';
@@ -71,7 +72,7 @@ export function roadSections(engine){
     ornaments.push({gap,p:row(gap),slot:mod(slot,Math.round(length/interval))});
   }
   ornaments.sort((a,b)=>b.gap-a.gap);
-  return {plan,strips,ornaments,covered:spans.some(s=>s.tunnel&&s.start<0&&s.end>0)};
+  return {plan,width:engine.width,strips,ornaments,covered:spans.some(s=>s.tunnel&&s.start<0&&s.end>0)};
 }
 
 function polygon(ctx,color,...points){
@@ -284,36 +285,21 @@ function fan(ctx,n,leaf,tip){
   polygon(ctx,'#83adc4',[-.17,-.109],[.07,-.14],[-.02,-.064]);
 }
 
-// Six variants per course. Only the local plan owns the cache, so changing
-// track or closing the driving school releases the painted silhouettes.
-const vegetation=new WeakMap();
-function grove(ctx,p,slot,side,plan,accent){
+function grove(ctx,p,slot,side,plan,accent,width){
   const n=slot*41+plan.seed+(side>0?13:0),kind=plan.planting;
   const x=p.x+side*p.w*(1.46+(n%13)*.045);
   const h=p.w*(.61+(n%17)*.034);
-  if(x+h*.91<0||x-h*.91>ctx.canvas?.width)return;
+  if(x+h*.91<0||x-h*.91>width)return;
   ctx.save();
   ctx.translate(x,p.y);ctx.scale(side*h,h);
   const doc=ctx.canvas?.ownerDocument;
-  const variant=n%6;
-  if(doc?.createElement){
-    if(!vegetation.has(plan))vegetation.set(plan,[]);
-    const sheets=vegetation.get(plan);
-    if(!sheets[variant]){
-      const tile=doc.createElement('canvas');
-      tile.width=320;tile.height=256;
-      const brush=tile.getContext('2d');
-      if(brush){
-        brush.translate(160,236);brush.scale(168,168);
-        paintGrove(brush,kind,plan,accent,variant);
-        sheets[variant]=tile;
-      }
-    }
-    if(sheets[variant]){
-      ctx.drawImage(sheets[variant],-160/168,-236/168,320/168,256/168);
-      ctx.restore();
-      return;
-    }
+  const variant=mod(n,6);
+  const tile=groveTile(plan,variant,doc);
+  if(tile){
+    oval(ctx,'#09162f50',.04,0,.32,.052);
+    ctx.drawImage(tile,-128/222,-244/222,256/222,256/222);
+    ctx.restore();
+    return;
   }
   paintGrove(ctx,kind,plan,accent,variant);
   ctx.restore();
@@ -369,9 +355,9 @@ export function paintRetroWorks(ctx,scene,environment){
       if(span.tunnel)tunnel(ctx,stamp,scene.plan,accent);
       else bridge(ctx,stamp,scene.plan,accent);
     }else for(const side of [-1,1]){
-      if(p.t>.07&&(slot+(side>0?1:0))%2===0)grove(ctx,p,slot,side,scene.plan,accent);
+      if(p.t>.07&&(slot+(side>0?1:0))%2===0)grove(ctx,p,slot,side,scene.plan,accent,scene.width);
       const x=p.x+side*p.w*1.12,h=p.w*(slot%3===0?.285:.165);
-      if(x<-24||x>ctx.canvas?.width+24)continue;
+      if(x<-24||x>scene.width+24)continue;
       oval(ctx,'#08132f60',x,p.y,h*.36,h*.056);
       ctx.fillStyle=ink;ctx.fillRect(x-h*.095,p.y-h,h*.19,h);
       ctx.fillStyle=scene.plan.frame;ctx.fillRect(x-h*.045,p.y-h,h*.09,h);

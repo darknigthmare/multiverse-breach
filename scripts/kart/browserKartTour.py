@@ -142,7 +142,7 @@ with sync_playwright() as pw:
                       if(prev!==JSON.stringify([race.player.x,race.player.y,race.time,race.player.air,race.player.lap]))throw Error('Draw mutated race');
                       return renderer.getTelemetry();
                     }''',[scene,sky,position])
-                    assert stats['weatherCount'] and not stats['qualityFallback'],stats
+                    assert stats['wind'] and stats['weatherCount'] and not stats['qualityFallback'],stats
                     capture('-'.join([key,scene,position]))
             page.evaluate("renderer.setCameraMode('overview');sample()")
             capture(key+'-map')
@@ -151,9 +151,9 @@ with sync_playwright() as pw:
                 page.evaluate("sky=>{document.documentElement.dataset.gameSky=sky;renderer.camera=null;sample()}",sky)
                 capture(key+'-'+sky)
             page.evaluate("document.documentElement.dataset.gameWeather='0';sample()")
-            assert not page.evaluate('renderer.getTelemetry().weatherCount')
+            assert page.evaluate('!renderer.getTelemetry().weatherCount && renderer.getTelemetry().wind===0')
             page.evaluate("Object.assign(document.documentElement.dataset,{gameWeather:'1',gameMotion:'reduced',gameSky:'cycle'});sample()")
-            assert not page.evaluate('renderer.getTelemetry().weatherCount')
+            assert page.evaluate('!renderer.getTelemetry().weatherCount && renderer.getTelemetry().wind===0')
             assert page.evaluate('renderer.getTelemetry().solarHour')==7
             page.evaluate("document.documentElement.dataset.gameEffects='0';sample()")
             assert page.evaluate('!renderer.sea && renderer.getTelemetry().solarHour===null')

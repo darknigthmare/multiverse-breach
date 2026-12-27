@@ -1,3 +1,4 @@
+import {grovePlant,markLeaves} from './kartGrove.js';
 import { colorRgba, tint } from './kart3DMath.js';
 import { addQuad, addTriangle, addBox, addCylinder, addSphere, beam } from './kartMeshPrimitives.js';
 import { project, distanceFromTrack, tunnelProfile } from './kartTopography.js';
@@ -115,60 +116,6 @@ export function addTunnel(mesh,terrain,environment){
   }
 }
 
-function plant(mesh,plan,x,y,z,h,phase){
-  const {planting:kind,stone}=plan;
-  const leaf=kind==='blossom'?'#ca7189':tint(plan.leaf,.84+.24*Math.cos(phase));
-  const tip=kind==='blossom'?'#ffced2':tint(plan.tip,.93+.1*Math.sin(phase));
-  const bark=kind==='birch'?'#bbb69d':kind==='coral'?'#99405d':'#5f493e';
-  const rim=(angle,lift,radius)=>[x+Math.cos(angle)*radius*h,y+lift*h,z+Math.sin(angle)*radius*h];
-  if(kind==='voxel'){
-    addBox(mesh,x,y,z,h*.13,h*.74,h*.13,bark);
-    addBox(mesh,x,y+h*.37,z,h*.64,h*.41,h*.64,leaf);
-    addBox(mesh,x,y+h*.78,z,h*.43,h*.21,h*.43,tip);
-  }else if(kind==='prism'||kind==='basalt'||kind==='stack'){
-    for(let i=0;i<3;i++){
-      const [px,,pz]=rim(phase+i*2,0,i===0?0:.18);
-      const top=h*(1-i*.22);
-      addCylinder(mesh,px,y,pz,h*.123,top,kind==='stack'?stone:leaf,6,kind==='stack'?h*.095:h*.051);
-      addCylinder(mesh,px,y+top,pz,h*.095,h*(kind==='stack'?.06:.14),tip,6,kind==='stack'?h*.095:0);
-      if(kind==='stack')addCylinder(mesh,px,y+top*.72,pz,h*.111,h*.073,plan.frame,6);
-    }
-  }else if(kind==='cypress'||kind==='fir'){
-    addCylinder(mesh,x,y,z,h*.056,h*.56,bark,5,h*.03);
-    for(let i=0;i<3;i++){
-      const r=h*(.34-i*.062)*(kind==='fir'?1:.48);
-      addCylinder(mesh,x,y+h*(.2+.19*i),z,r,h*.46,i===2?tip:i===1?leaf:tint(leaf,.77),7,0);
-    }
-  }else if(kind==='fern'||kind==='palm'){
-    const trunk=kind==='palm'?.83:.25;
-    const top=rim(phase,trunk,.09);
-    beam(mesh,[x,y,z],top,h*.037,bark);
-    for(let i=0;i<9;i++){
-      const a=i*2.4+phase,peak=trunk+.09+.096*Math.sin(phase+i);
-      const l=rim(a-.39,peak,.24),r=rim(a+.39,peak,.24);
-      const end=rim(a,peak-.23+.11*Math.cos(i),.48);
-      addTriangle(mesh,top,l,r,i%2?tip:leaf);
-      addTriangle(mesh,r,l,end,i%2?leaf:tip);
-    }
-  }else if(kind==='coral'){
-    for(let i=0;i<5;i++){
-      const a=phase+i*1.257;
-      const arm=rim(a,.34,.21),top=rim(a,.67+.25*Math.sin(a),.28);
-      beam(mesh,[x,y,z],arm,.05*h,bark);
-      beam(mesh,arm,top,.038*h,leaf);
-      addSphere(mesh,...top,h*.064,h*.105,h*.064,tip,5,3);
-    }
-  }else{
-    addCylinder(mesh,x,y,z,h*.057,h*.71,bark,6,h*.022);
-    for(let i=0;i<3;i++){
-      const r=h*(.24-.03*i),angle=phase+i*2.1;
-      const crown=rim(angle,.8-i*.11,i?.21:0);
-      if(i)beam(mesh,[x,y+h*.32,z],crown,.022*h,bark);
-      addSphere(mesh,...crown,r*1.1,r,r,i===0?tip:i===1?leaf:tint(leaf,.76),6,4);
-    }
-  }
-}
-
 function insideWorks(plan,x,z,r){
   return [plan.bridge,plan.tunnel].some(b=>{
     const dx=x-b.x,dz=z-b.z;
@@ -203,8 +150,9 @@ export function addKartLandscaping(mesh,terrain,environment){
       addSphere(mesh,x,y*.15-3,z,radius*1.25,8,radius,environment.ground,7,4);
     }
     const phase=random()*Math.PI*2;
-    plant(mesh,p,x,base-3,z,h,phase);
+    grovePlant(mesh,p,x,base-3,z,h,phase);
     plants.push({x,z,radius});
+    const start=mesh.positions.length;
     if(grove||p.planting==='palm'){
       for(let j=0;j<3;j++){
         const a=phase+j*2.19,px=x+Math.sin(a)*radius*.56,pz=z+Math.cos(a)*radius*.56;
@@ -212,6 +160,7 @@ export function addKartLandscaping(mesh,terrain,environment){
         if(py>0)addSphere(mesh,px,py,pz,7,3+random()*6,6,j%2?p.tip:p.leaf,5,3);
       }
     }
+    markLeaves(mesh,start,base,14,.32);
   }
   // Clumps of blades and flowers make drift speed legible in peripheral vision.
   if(grove||['coast','desert','nexus','city'].includes(p.theme))for(let i=0;i<166;i++){
@@ -220,10 +169,12 @@ export function addKartLandscaping(mesh,terrain,environment){
     if(distanceFromTrack(p,x,z)<p.half+11||insideWorks(p,x,z,2))continue;
     const y=terrain.bed(x,z);
     if(p.coastal&&y<0)continue;
+    const start=mesh.positions.length;
     for(let j=0;j<4;j++){
       const dx=random()*8-4,dz=random()*8-4;
       addTriangle(mesh,[x,y-1,z],[x+dx,y-1,z+dz],[x+dx*1.33,y+2+random()*5,z+dz*1.2],j%3?p.leaf:p.tip);
     }
+    markLeaves(mesh,start,y,7,.43);
   }
   return plants;
 }

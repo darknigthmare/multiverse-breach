@@ -111,6 +111,8 @@ void main() {
   light = uSun;
   vec3 coord = (uLight * vec4(vWorld, 1.0)).xyz * 0.5 + 0.5;
   float visibility = shade(coord, max(dot(normal, light), 0.0));
+#else
+  float visibility = 1.;
 #endif
 #ifdef KART_DETAIL
   bool paved=uMaterial==1.||uMaterial==2.;
@@ -139,7 +141,8 @@ void main() {
   vec3 lit = ambient + vec3(0.43,0.37,0.29) * sun;
   vec3 albedo = uMaterial==11.?plaque.rgb*vColor.b:vColor.rgb;
   vec3 reflection = vec3(0.0);
-  float alpha = vColor.a;
+  bool plant=uMaterial==4. && vColor.a<-.99;
+  float alpha = plant?1.:vColor.a;
   if (uMaterial == 1.0 || uMaterial == 2.0) {
     vec2 uv = vWorld.xz / 76.0;
     vec3 grain = texture2D(uGrain, uv).rgb - 0.5;
@@ -246,7 +249,22 @@ void main() {
     color = mix(color, vec3(0.05, 0.75, 1.0), 0.76) + 0.48 * rim + bands * 0.28;
     alpha *= 0.42 + rim * rim * 0.45;
   }
-  if (uMaterial == 3.0 || uMaterial == 4.0) {
+  if(plant){
+    // Leaf undersides transmit the sun. Keep them out of the emissive
+    // building and polished metal paths, especially for snow or pale bark.
+    float soft=.81+.18*smoothstep(-.4,.95,normal.y);
+    float through=max(dot(-normal,light),0.)*pow(max(dot(-view,light),0.),2.);
+#ifdef KART_FILM
+    vec3 translucency=linearAlbedo*vec3(1.,.96,.68)*.59;
+#ifdef KART_DETAIL
+    translucency*=uDaylight*uEffects.z;
+#endif
+#else
+    vec3 translucency=albedo*.31;
+#endif
+    color=color*soft+translucency*through*visibility;
+  }
+  if (uMaterial == 3.0 || (uMaterial == 4.0 && !plant)) {
     color *= 0.85 + 0.26 * smoothstep(0.0, 65.0, vWorld.y);
     float emissive = smoothstep(0.56, 0.94, max(max(vColor.r, vColor.g), vColor.b));
     color = mix(color, vColor.rgb, emissive * 0.8);
@@ -271,7 +289,7 @@ void main() {
     color = mix(color,vec3(.025,.038,.06),vent*.90);
     color += edgeLight*mix(vec3(1.,.04,.01),vec3(.1,.77,1.),uRacePaint.y);
   }
-  if (uMaterial == 5.0 || uMaterial == 4.0) {
+  if (uMaterial == 5.0 || (uMaterial == 4.0 && !plant)) {
     float rim = 1.0 - abs(dot(view, normal));
     float shine = pow(max(dot(normal, normalize(view + light)), 0.0), 26.0);
     color += vec3(0.52,0.81,1.0) * rim * rim * 0.14 + vec3(1.0,0.91,0.78) * shine * 0.25;

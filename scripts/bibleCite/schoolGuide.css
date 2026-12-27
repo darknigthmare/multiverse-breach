@@ -36,6 +36,7 @@ body{background:#03101e;color:#edfaff;margin:0;color-scheme:dark;font:15px/1.5 s
 .course-workshop #facade{border:1px solid #28465c;border-radius:8px;align-self:center}
 .prop-board{background:radial-gradient(ellipse at 50% 80%,#30536a8c,transparent 65%),repeating-linear-gradient(90deg,transparent 0 23px,#38586c41 23px 24px),repeating-linear-gradient(transparent 0 23px,#38586c41 23px 24px),#082032;border:1px solid #2b4a60;border-radius:9px;min-width:0}
 .prop-board #prop-view{width:min(88%,299px);margin:10px auto 0}
+.course-workshop #facade[data-layer=grove]{max-width:566px;justify-self:center;background:radial-gradient(ellipse at 50% 80%,#36668077,transparent 65%),#0b2232}
 .prop-step,.prop-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .prop-step{background:#041523a6;border-top:1px solid #365364;justify-content:space-between;overflow:hidden;border-radius:0 0 8px 8px}
 .prop-step output{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.1em;color:#a6f6ed}

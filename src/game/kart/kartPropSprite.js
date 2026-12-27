@@ -1,3 +1,5 @@
+import {kartTopography} from './kartTopography.js';
+import {groveKinds} from './kartGrove.js';
 import {buildLandmarkMesh} from './kartEnvironment3D.js';
 import {frontageAtlas} from './kartFrontageArt.js';
 import {circuitMonument} from './kartMonuments.js';
@@ -69,7 +71,7 @@ const props=new Map();
 export function roadsideSprite(track,landmark,doc){
   if(!doc?.createElement||!track.universe)return null;
   const building=panelBuildings.includes(landmark.kind);
-  if(!building&&!vesselRole(track.universe,landmark.kind)&&!circuitMonument(track.universe,landmark))return null;
+  if(!building&&!groveKinds.includes(landmark.kind)&&!vesselRole(track.universe,landmark.kind)&&!circuitMonument(track.universe,landmark))return null;
   const last=props.get(landmark);
   if(last?.universe===track.universe){
     props.delete(landmark);
@@ -78,7 +80,7 @@ export function roadsideSprite(track,landmark,doc){
   }
   const canvas=doc.createElement('canvas'),c=canvas.getContext('2d');
   if(!c?.createImageData||!c.putImageData)return null;
-  const mesh=buildLandmarkMesh(landmark,track.universe);
+  const mesh=buildLandmarkMesh(landmark,track.universe,kartTopography(track));
   const glazed=mesh.faceColorStart!=null;
   const atlas=glazed?frontageAtlas(track,doc):null;
   if(glazed&&!atlas)return null;

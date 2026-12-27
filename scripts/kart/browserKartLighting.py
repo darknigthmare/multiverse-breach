@@ -89,6 +89,20 @@ with sync_playwright() as pw:
     assert frame('standard-return')['drawCalls'] == baseline['drawCalls']
     page.evaluate("document.documentElement.dataset.gameEffects='15'")
     enhanced=frame('kart-enhanced')
+    # The shadow and colour programs must agree on moving foliage. A render
+    # without atmosphere or with reduced motion must retain the fixed trees.
+    assert page.evaluate("""() => {
+      const flags=document.documentElement.dataset;
+      const wind=program=>Array.from(gl.getUniform(program.program,program.uniforms.uWind));
+      const first=wind(renderer.detailMesh),depth=wind(renderer.film.depth);
+      if(!first[1]||first[0]!==depth[0]||first[1]!==depth[1])return false;
+      flags.gameMotion='reduced';renderer.draw(race);
+      if(wind(renderer.detailMesh)[1]||wind(renderer.film.depth)[1])return false;
+      delete flags.gameMotion;flags.gameEffects='11';renderer.draw(race);
+      if(renderer.getTelemetry().wind)return false;
+      flags.gameEffects='15';renderer.draw(race);
+      return wind(renderer.detailMesh)[1]===first[1] && !gl.getError();
+    }""")
     # A rejected allocation must preserve the complete light map. A stable
     # tier never reallocates a second time, even if the previous attempt failed.
     sizes=page.evaluate("""() => {

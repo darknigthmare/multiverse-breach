@@ -1,5 +1,6 @@
 import { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc, addTaperedBlock, mergePlaced } from './kartMeshPrimitives.js';
 export { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc } from './kartMeshPrimitives.js';
+import {groveKinds,plantedLot} from './kartGrove.js';
 import { circuitMonument } from './kartMonuments.js';
 import { makeMonument } from './kartMonumentKit.js';
 import { dressBuilding,paintStartPanels } from './kartFrontageMesh.js';
@@ -45,7 +46,7 @@ function addRoof(mesh, width, y, height, depth, color) {
   addTriangle(mesh, [b, y, d], [0, y + height, d], [a, y, d], color);
 }
 
-export function buildLandmarkMesh(landmark,world) {
+export function buildLandmarkMesh(landmark,world,plan) {
   const mesh = meshBuilder();
   const w = Math.max(2, Number(landmark.width) || 40), h = Math.max(2, Number(landmark.height) || 70);
   const d = Math.max(2, Number(landmark.depth) || 36);
@@ -56,6 +57,8 @@ export function buildLandmarkMesh(landmark,world) {
   let customPanels=null;
   if(design?.draw){
     customPanels=makeMonument(mesh,design.plate,{...landmark,width:w,height:h,depth:d,color,accent},design.draw);
+  }else if(plan&&groveKinds.includes(kind)){
+    plantedLot(mesh,plan,landmark,h);
   }else if(role){
     addVessel(mesh,role,color,accent);
     // A long berth may run along Z. Turn the model instead of squeezing
@@ -559,7 +562,7 @@ export function buildKartEnvironmentMesh(track) {
       color:['palm','tree','voxel-tree'].includes(landmark.kind)?plan.leaf:
         ['crystal','spire'].includes(landmark.kind)?tint(environment.accent,.75):plan.frame,
       accent:environment.accent}:landmark;
-    const prop=buildLandmarkMesh(art,plan?track.universe:null);
+    const prop=buildLandmarkMesh(art,plan?track.universe:null,plan);
     const placement=[x,support-1.2,z,Number(landmark.rotation)||0,Number(landmark.scale)||1];
     if(prop.faceColorStart!=null){
       const offset=prop.faceColorStart;
