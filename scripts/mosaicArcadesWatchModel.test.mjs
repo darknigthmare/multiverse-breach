@@ -71,6 +71,7 @@ test('All first-person GLBs preserve the meshes, copies, camera, lights, materia
     tiles+=survey.street.length;
     const root=doc.scenes[0];
     assert.equal(doc.meshes.length,scene.models.length);
+    for(const roof of scene.roofs)assert.deepEqual(doc.nodes.find(node=>node.name===roof.name).extras,roof);
     for(const [k,m] of scene.models.entries()){
       const node=doc.nodes[root.nodes[k]],mesh=doc.meshes[k];
       assert.equal(node.name,m.name);

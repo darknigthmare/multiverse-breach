@@ -29,6 +29,12 @@ Dans **Cité → Terminal → Quartier → Explorer en 3D**, prends la ronde ava
 
 [Six vues de référence à hauteur de rue](terrasses/README.md) · [Le bassin à midi](terrasses/bassin.png) · [Le retour au Nexus](terrasses/aux-portes.png)
 
+### Les maisons de la Traverse
+
+Les neuf secteurs du parcours latéral rejoignent la ronde en 3D. Sur la périphérie, les constructions suivent leur ordre dans le sens horaire. Le secteur de la traverse détermine le profil de la toiture, le niveau de la corniche et le matériau du soubassement. Un balcon doré correspond à une adresse de l’aller, un balcon bleu à celle du retour. Les lettres restent à ramasser dans [la Grande Traverse](promenades.html?traverse=1).
+
+Le GLB réunit les copies de chaque maison dans un groupe, de `house-0` à `house-8`. Son numéro de secteur va de 1 à 9 dans le relevé JSON. Chaque groupe conserve son titre dans les deux langues, sa hauteur de corniche, le code de sa façade et les deux indications de collecte. Les 4 725 fiches de secteur s’appuient sur 26 silhouettes et sept types de base. Les 38 115 placements réutilisent ces neuf modèles locaux.
+
 ### Garder une rue en 3D
 
 Dans la Bible hors ligne, arrête-toi à l’angle souhaité et ouvre **Affichage**. Choisis l’heure, puis télécharge le quartier. Cette opération laisse ta ronde et ton record intacts.

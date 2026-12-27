@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { KART_CURATED_TRACK_DESIGNS } from '../src/game/kart/kartTrackDesigns.js';
 import { watchPlan } from '../src/game/watch/round.js';
 import { buildWatchStreet,east,south,rise } from '../src/game/watch/streets.js';
+import { traversePlan } from '../src/game/mosaicTraverse.js';
 import { placePoint,surface } from '../src/game/watch/mesh.js';
 
 test('Watch walks have a solid floor at every reachable centre and four steps on each uphill edge',t=>{
   let tiles=0,staircases=0,models=0,plants=0,lamps=0,houses=0,water=0,triangles=0,instances=0;
   let peak=0,memory=0;
-  const types=new Set(),mechanisms=new Set();
+  const types=new Set(),mechanisms=new Set(),profiles=new Set(),streets=new Set(),bases=new Set();
+  let addresses=0;
   for(const world of Object.keys(KART_CURATED_TRACK_DESIGNS)){
     const plan=watchPlan(world),s=plan.street;
     const scene=buildWatchStreet(plan);
@@ -19,6 +21,40 @@ test('Watch walks have a solid floor at every reachable centre and four steps on
     houses+=scene.houses;
     water+=Number(scene.water);
     const groups=new Map(scene.models.map(m=>[m.name,m]));
+    const outgoing=traversePlan(world),incoming=traversePlan(world,true);
+    assert.equal(scene.roofs.length,9);
+    streets.add(scene.roofs.map(r=>r.kind+r.level+(r.outbound?'E':'')+(r.returning?'W':'')).join());
+    let lots=0;
+    for(const [i,b] of scene.roofs.entries()){
+      assert.equal(b.kind,outgoing.blocks[i].kind);
+      assert.equal(b.level,outgoing.blocks[i].level);
+      assert.equal(b.outbound,outgoing.blocks[i].address>=0);
+      assert.equal(b.returning,incoming.blocks[i].address>=0);
+      assert.equal(b.sector,i+1);
+      const {vertices,poses}=groups.get(b.name);
+      profiles.add(b.kind);
+      bases.add(b.shell);
+      addresses++;
+      lots+=poses.length;
+      assert.ok(poses.length>=1);
+      let extent=0,base=Infinity,top=0,uv=0;
+      for(let j=0;j<vertices.length;j+=10){
+        extent=Math.max(extent,Math.abs(vertices[j]),Math.abs(vertices[j+2]));
+        base=Math.min(base,vertices[j+1]);
+        top=Math.max(top,vertices[j+1]);
+        if(vertices[j+9]===surface.facade){
+          uv++;
+          assert.ok(vertices[j+6]>0&&vertices[j+6]<1&&vertices[j+7]>0&&vertices[j+7]<.5);
+        }
+      }
+      assert.equal(base,0);
+      assert.ok(uv>0&&top>b.height);
+      for(const [x,,z,yaw,k] of poses){
+        assert.ok(extent*k<5.6);
+        assert.ok(-x*Math.sin(yaw)-z*Math.cos(yaw)>0);
+      }
+    }
+    assert.equal(lots,scene.houses);
     const cells=new Set(),stairs=new Set();
     let localTriangles=0,localBytes=0;
     for(const {name,count,vertices,poses,radius} of scene.models){
@@ -76,6 +112,11 @@ test('Watch walks have a solid floor at every reachable centre and four steps on
     assert.equal(stairs.size,0);
   }
   assert.equal(tiles,283548);
+  assert.equal(houses,38115);
+  assert.equal(addresses,4725);
+  assert.equal(streets.size,525);
+  assert.equal(profiles.size,26);
+  assert.equal(bases.size,7);
   assert.equal(staircases,115321);
   assert.equal(models,1588);
   assert.equal(types.size,16);

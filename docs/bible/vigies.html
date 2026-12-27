@@ -16989,8 +16989,894 @@ function dispatchFor(world){
 
 return {dispatchFor};
 })();
-// src/game/mosaicRidgeStories.js
+// src/game/districtDispatch/firstStreets.js
 const street86=(()=>{
+// The first twenty-four local accounts are told in laneWorks, lastRuns
+// and ridgeWorks. Walking west to east, read one building and its elevation
+// at a time. The three capitals mark the balconies of the three travellers.
+const firstStreets={
+  'Nexus de Convergence':{street:'a1T3b2v4D5b3A2v1t2',back:'035'},
+  'Thalassa Mnémique':{street:'q0L2v3b1P2q1d3L4q0',back:'256'},
+  'Méridien Creux':{street:'q0T4a2b3W2a1T3m2q1',back:'357'},
+  'Viridienne Ultime':{street:'g1E3g2b4O5v4e3G2g0',back:'036'},
+  'Neon Requiem':{street:'n1T5n3b2N4p3h1S2n3',back:'025'},
+  'The Aether Crown':{street:'c2P1x3o4B5p3C4x2a1',back:'037'},
+  'Meridian Clockwork':{street:'h1T5g2a3F2b3T4h3q1',back:'257'},
+  'Iron Tempest':{street:'q0C3f1p2X4c5F2b3q1',back:'035'},
+  'Helios 56':{street:'o3B5p2x1O4x3P2b3o5',back:'025'},
+  'Kemet: The Devoured Sun':{street:'z1A3z2q0D4z3Y2a1q0',back:'357'},
+  'Imperium Aeternum':{street:'a1D4a2b1T3g2m3A2a0',back:'036'},
+  'Aegea: War of the Moirai':{street:'q0A2g1b3D5a4G3a2q1',back:'037'},
+  'Nine Realms: Last Twilight':{street:'i1H2e4b5K3i2E4g3i0',back:'257'},
+  'Tawantinsuyu: The Split Sun':{street:'g1G2r3b4K5g4A3r2q0',back:'035'},
+  'Yomi no Kage':{street:'h1J2e4b3G1q0J4h2g1',back:'357'},
+  'Mandate of Nine Heavens':{street:'a1J4h2b1D5a3g2T4h1',back:'026'},
+  'Mythos Primordia':{street:'u0R2g4b1V3r2E5g4u0',back:'037'},
+  'The Crownless Sea':{street:'q0L4q1y2H3b1Q2y1q0',back:'257'},
+  'Aetherion: Seven Laws of Magic':{street:'m1V3a4b2T5g3V2m1a2',back:'035'},
+  'Infernum: Nine Pits':{street:'c5F4p3b2U0f1C4r2u0',back:'027'},
+  'Ilyr Concordat':{street:'d1O3a2b4V5m3A1o2d3',back:'257'},
+  'The Drowned Testament':{street:'q0D2a3b1L4p2R1a2q0',back:'035'},
+  'Valedor: The Shattered Crown':{street:'h0K3r2a4F1h2k4T5e2',back:'256'},
+  'Aevum Fracture':{street:'t1B2x4a2T5p1B4x2t3',back:'037'}
+};
+
+return {firstStreets};
+})();
+// src/game/mosaicTraverse.js
+const street87=(()=>{
+const {dispatchFor}=street85;
+const {firstStreets}=street86;
+
+// A walkable lower road joins every block. The messenger can pass through
+// balconies from below, run across them or drop straight back to the street.
+const span=432,streetWidth=9*span,exitX=streetWidth-66;
+const traverseLimit=60*90;
+const stride=6.5,gravity=.55,lift=14.5;
+const cache=new Map();
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function traversePlan(world,west=false){
+  const story=Object.hasOwn(firstStreets,world)?firstStreets[world]:dispatchFor(world);
+  if(!story)return null;
+  const key=(west?'west/':'east/')+world;
+  if(cache.has(key))return cache.get(key);
+  // Return post has three other addresses in the same architecture.
+  // Keep the original address string intact for previously saved runs.
+  const code=west?[...story.street].map((c,k)=>
+    story.back.includes(String(k>>1))?c.toUpperCase():c.toLowerCase()).join(''):story.street;
+  const dir=west?-1:1;
+  let index=0;
+  const blocks=Array.from({length:9},(_,i)=>{
+    const at=i*span+span/2,token=code[i*2],kind=token.toLowerCase(),level=Number(code[i*2+1]);
+    const address=token===kind?-1:west?2-index++:index++;
+    const y=459-level*28;
+    const rise='ntkoxc'.includes(kind)?132:'jvlmds'.includes(kind)?116:100;
+    const rail=y-rise,half='gbqsa'.includes(kind)?115:91;
+    return {i,kind,at,level,y,rail,half,address,bit:address<0?0:1<<address};
+  });
+  const stops=blocks.filter(block=>block.bit);
+  if(west)stops.reverse();
+  const result={world,dir,west,code,blocks,stops,startX:west?exitX:66,endX:west?66:exitX};
+  cache.set(key,result);
+  return result;
+}
+
+function streetY(plan,x){
+  const u=(x-span/2)/span,i=Math.floor(u);
+  if(i<0)return plan.blocks[0].y;
+  const a=plan.blocks[i],b=plan.blocks[i+1];
+  if(!b)return a.y;
+  // 240 pixels of flat pavement, 192 pixels of continuous ramp.
+  return a.y+(b.y-a.y)*clamp((x-a.at-120)/192,0,1);
+}
+
+const traverseStart=plan=>({
+  x:plan.startX,y:streetY(plan,plan.startX),vx:0,vy:0,face:plan.dir,step:0,on:-1,coyote:0,
+  tick:0,buffer:0,held:false,mask:0,boost:0,perfect:0,finish:false
+});
+
+function traverseKey(horizontal,jump){
+  return (horizontal<0?1:horizontal>0?2:0)+(jump?3:0);
+}
+function runTraverse(plan,s,key){
+  if(s.finish||s.tick>=traverseLimit)return s;
+  const axis=[0,-1,1][key%3];
+  const held=key>=3;
+  const jump=held&&!s.held;
+  // A steep street costs time uphill. A downhill landing carries speed
+  // through the next two strides. A jump keeps the take-off momentum.
+  const slope=s.on===-1?(streetY(plan,s.x+3)-streetY(plan,s.x-3))/6:0;
+  const speed=stride+(s.boost?2.5:0);
+  const max=s.on===null&&axis*s.vx>0?
+    clamp(Math.abs(s.vx),speed-.9,speed+.9):speed/Math.hypot(1,slope)+axis*slope*1.72;
+  const axisX=axis*max;
+  const a=s.on===null?.76:1.55;
+  const vx=s.vx+clamp(axisX-s.vx,-a,a);
+  const x=clamp(s.x+vx,23,streetWidth-23);
+  let on=s.on,buffer=jump?7:Math.max(s.buffer-1,0),coyote=Math.max(0,s.coyote-1);
+  let vy=s.vy,mask=s.mask,boost=Math.max(0,s.boost-1),perfect=s.perfect;
+  if(buffer&&(on!==null||s.coyote)){
+    vy=-lift;on=null;buffer=0;coyote=0;
+  }
+  const base=streetY(plan,x);
+  if(on!==null&&on>=0&&Math.abs(plan.blocks[on].at-x)>plan.blocks[on].half){
+    on=null;
+    coyote=6;
+  }
+  let y=on===-1?base:s.y;
+  if(on===null){
+    vy+=gravity;y=s.y+vy;
+    const floor=plan.blocks[Math.floor(x/span)];
+    if(vy>0&&s.y<=floor.rail&&y>=floor.rail&&Math.abs(x-floor.at)<=floor.half){
+      y=floor.rail;on=floor.i;
+      if(floor.bit&&!(mask&floor.bit)&&Math.abs(x-floor.at)<=32){
+        boost=45;perfect|=floor.bit;
+      }
+    }else if(y>=base){
+      y=base;on=-1;
+    }
+  }
+  if(on!==null){
+    vy=0;coyote=0;
+    if(on>=0&&Math.abs(x-plan.blocks[on].at)<=56)mask|=plan.blocks[on].bit;
+  }
+  const step=Math.abs(x-s.x)>.01?(s.step+Math.abs(x-s.x))%112:0;
+  return {x,y,vx,vy,face:axis||s.face,step,on,coyote,buffer,held,mask,boost,perfect,
+    tick:s.tick+1,finish:mask===7&&on===-1&&(x-plan.endX)*plan.dir>=0};
+}
+
+const nextStop=(plan,s)=>plan.stops.find(p=>!(s.mask&p.bit))||null;
+const elapsedText=(ticks,lang='fr')=> (ticks/60).toFixed(2).replace('.',lang==='en'?'.':',')+' s';
+
+// Predict the landing rather than drawing a fixed jump stripe. A boost,
+// an interrupted approach or coming back from the right changes the arc.
+function jumpPreview(plan,s,axis=s.face){
+  if(s.on===null||s.held||s.finish)return null;
+  let p=runTraverse(plan,s,traverseKey(axis,true));
+  const points=[];
+  for(let i=0;i<78&&p.on===null;i++){
+    if(i%4===0)points.push([p.x,p.y]);
+    p=runTraverse(plan,p,traverseKey(axis,false));
+  }
+  if(p.on===null||p.on<0)return null;
+  const target=plan.blocks[p.on];
+  if(!target.bit||(s.mask&target.bit))return null;
+  return {points,x:p.x,y:p.y,target,perfect:!!(p.perfect&target.bit)};
+}
+
+// Store just the input changes using runs of one to ten ticks. Six symbols
+// encode left, right and neutral with or without a press of Jump.
+const symbols='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx';
+function packTraverse(keys){
+  let code='';
+  for(let i=0;i<keys.length;){
+    const key=keys[i];
+    let len=1;
+    while(len<10&&keys[i+len]===key)len++;
+    code+=symbols[(len-1)*6+key];
+    i+=len;
+  }
+  return code;
+}
+function replayTraverse(plan,code,frames=null){
+  if(!plan||typeof code!=='string'||!code.length||code.length>traverseLimit)return null;
+  let s=traverseStart(plan);
+  for(const token of code){
+    const n=symbols.indexOf(token);
+    if(n===-1)return null;
+    const len=Math.floor(n/6)+1;
+    if(s.tick+len>traverseLimit)return null;
+    for(let i=0;i<len;i++){
+      if(s.finish)return null;
+      s=runTraverse(plan,s,n%6);
+      if(frames)frames.push(s);
+    }
+  }
+  return s.finish?s:null;
+}
+const recent=new Map();
+function checkedTraverse(world,record,west=false){
+  const plan=record&&traversePlan(world,west);
+  if(!plan||record.street!==plan.code)return null;
+  const code=record.code,last=recent.get(plan);
+  if(last&&code===last.code)return last;
+  const result=replayTraverse(plan,code);
+  if(!result)return null;
+  const race=Object.freeze({street:plan.code,code,ticks:result.tick,perfect:result.perfect});
+  recent.set(plan,race);
+  return race;
+}
+function traverseBest(world,old,code,west=false){
+  const record=checkedTraverse(world,{street:traversePlan(world,west)?.code,code},west);
+  if(!record)return null;
+  return old&&old.ticks<=record.ticks?old:record;
+}
+
+return {traversePlan};
+})();
+// src/game/watch/mesh.js
+const street88=(()=>{
+const {colorRgba}=street11;
+const {meshBuilder}=street24;
+
+// One vertex format for the planted lots, masonry, reflective pools,
+// translucent foliage and the circuit's original four-channel shop signs.
+// Negative tags preserve the wind weights baked into the leaves.
+const surface={
+  solid:1,facade:2,paving:3,planks:4,lamp:5,brass:6,water:7,wall:8,
+  apron:9,signal:10,flag:15,marker:20
+};
+const material=(color,tag)=>[...colorRgba(color).slice(0,3),tag];
+function mixColor(a,b,t){
+  const u=colorRgba(a),v=colorRgba(b);
+  return u.slice(0,3).map((c,k)=>c+(v[k]-c)*t);
+}
+
+// Positions use metres. North is -Z and east is +X. Keep a normalised
+// local asset and a compact list of poses instead of baking repeated trees,
+// railings and lights into every street vertex buffer.
+function bakeMesh(name,mesh,poses=[[0,0,0,0,1]]){
+  const {positions:p,normals:n,colors:c,faceColorStart:uv}=mesh;
+  const count=p.length/3,vertices=new Float32Array(count*10);
+  let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;
+  for(let i=0,k=0,j=0;i<p.length;i+=3,k+=4,j+=10){
+    const x=p[i],y=p[i+1],z=p[i+2];
+    minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+    minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+    minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);
+    vertices[j]=x;vertices[j+1]=y;vertices[j+2]=z;
+    vertices[j+3]=n[i];vertices[j+4]=n[i+1];vertices[j+5]=n[i+2];
+    vertices[j+6]=c[k];vertices[j+7]=c[k+1];vertices[j+8]=c[k+2];
+    vertices[j+9]=k>=uv?surface.facade:c[k+3];
+  }
+  const radius=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ)/2;
+  const centre=[(maxX+minX)*.5,(maxY+minY)*.5,(maxZ+minZ)*.5];
+  return {name,count,vertices,poses,centre,radius};
+}
+
+function instanceMap(){
+  const groups=new Map();
+  return {
+    items:groups,
+    place(name,make,x,y,z,yaw=0,scale=1){
+      if(!groups.has(name)){
+        const mesh=meshBuilder();
+        groups.set(name,bakeMesh(name,make(mesh)||mesh,[]));
+      }
+      groups.get(name).poses.push([x,y,z,yaw,scale]);
+    },
+    finish(){return Array.from(groups.values());}
+  };
+}
+
+function placePoint(x,y,z,pose){
+  const [a,b,d,angle,k]=pose,c=Math.cos(angle)*k,s=Math.sin(angle)*k;
+  return [a+c*x+s*z,b+y*k,d+c*z-s*x];
+}
+
+return {instanceMap,material,mixColor,placePoint,surface};
+})();
+// src/game/watch/profiles.js
+const street89=(()=>{
+const {mixColor}=street88;
+const {addBox:box,addQuad:quad,addTriangle:tri,addCylinder:drum,addTaperedBlock:block,beam}=street24;
+
+// Profiles are drawn above the local cornice. +Z faces the street.
+// The pitch of each bay follows its address in the nine-block traverse.
+const tau=2*Math.PI;
+const both=[-1,1];
+const arc=(i,n)=>i*tau/n;
+
+function strip(m,x,y,u,v,z,r,color){
+  const k=r/Math.hypot(u-x,v-y),a=(v-y)*k,b=(x-u)*k;
+  quad(m,[x+a,y+b,z],[u+a,v+b,z],[u-a,v-b,z],[x-a,y-b,z],color);
+}
+
+function rim(m,x,y,z,r,thickness,color,n=12,half=false){
+  const corner=(a,r)=>[x+r*Math.cos(a),y+r*Math.sin(a),z];
+  for(let i=0;i<n;i++){
+    const a=arc(i,half?2*n:n),b=arc(i+1,half?2*n:n);
+    quad(m,corner(a,r),corner(b,r),corner(b,r-thickness),corner(a,r-thickness),color);
+  }
+}
+
+function wheel(m,x,y,z,r,n,p){
+  rim(m,x,y,z,r,.14,p.brass);
+  for(let i=0;i<n;i++){
+    const a=arc(i,n);
+    strip(m,x,y,x+(r-.05)*Math.cos(a),y+(r-.05)*Math.sin(a),z+.025,.053,p.trim);
+  }
+  box(m,x,y-.122,z,.254,.244,.24,p.fire);
+}
+
+function pitch(m,x,y,z,w,h,d,wall,roof){
+  for(const s of both){
+    const u=x+w*.5*s,v=z+d*.5*s;
+    tri(m,[x-s*w*.5,y,v],[x+s*w*.5,y,v],[x,y+h,v],wall);
+    quad(m,[u,y,z+s*d*.5],[u,y,z-s*d*.5],[x,y+h,z-s*d*.5],[x,y+h,z+s*d*.5],roof);
+  }
+}
+
+function gem(m,x,y,z,r,h,sides,shift,coat,edge){
+  const point=(i,k)=>[x+r*k*Math.cos(arc(i,sides)+shift),y+h*.66,z+r*k*Math.sin(arc(i,sides)+shift)];
+  const low=i=>[point(i,1)[0]-shift*.31,y,point(i,1)[2]];
+  const top=[x+shift*.45,y+h,z];
+  for(let j=0;j<sides;j++){
+    const a=point(j,1),b=point(j+1,1);
+    quad(m,low(j),a,b,low(j+1),j===1?edge:coat);
+    tri(m,a,top,b,j===0?edge:coat);
+  }
+}
+
+function flue(m,x,y,z,h,p){
+  drum(m,x,y,z,.54,h,p.brick,6,.303);
+  drum(m,x,y+h-.241,z,.392,.232,p.trim,6);
+  drum(m,x,y+h-.011,z,.281,.057,p.ink,6);
+}
+
+function arcade(m,p){
+  for(let i=0;i<6;i++)box(m,(i-2.5)*1.32,0,1.67,.17,1.84,.77,p.wall);
+  for(let i=0;i<5;i++){
+    const x=(i-2)*1.32;
+    for(const z of [1.32,2.073])rim(m,x,1.81,z,.745,.156,p.brick,8,true);
+    box(m,x,2.346,1.677,.224,.36,.91,p.brass);
+    box(m,x,2.818,1.714,.235,.22,.46,p.fire);
+  }
+  box(m,0,2.501,1.613,7.035,.33,1.51,p.trim);
+  block(m,0,0,-1.34,6.52,2.66,2.79,.92,p.wall);
+}
+
+function suspension(m,p){
+  for(const s of both){
+    box(m,s*2.965,0,0,.57,4.267,.925,p.wall);
+    block(m,s*2.965,4.255,0,.482,.724,.678,.41,p.blue);
+    for(let i=0;i<8;i++){
+      const x=i*.75-3,t=x+.75,y=x=>1.73+.219*x*x;
+      beam(m,[x,y(x),s*.39],[t,y(t),s*.39],.064,p.brass);
+      if(i)strip(m,x,.49,x,y(x),s*.372,.028,p.brick);
+      strip(m,x,.096,t,.513,s*.51,.061,p.trim);
+      strip(m,x,.513,t,.096,s*.53,.061,p.trim);
+    }
+  }
+  box(m,0,.464,0,7.073,.164,1.352,p.wall);
+}
+
+function foundry(m,p){
+  for(let i=0;i<3;i++)flue(m,(i-1)*2.12,0,-1.2,[3.55,5.46,4.17][i],p);
+  for(const s of both){
+    const x=s*2.68;
+    beam(m,[x,0,1.533],[x,1.746,1.533],.247,p.brick);
+    beam(m,[x,1.746,1.533],[0,1.746,1.533],.247,p.brass);
+  }
+  wheel(m,0,1.722,1.838,1.216,6,p);
+}
+
+function dome(m,p){
+  for(const s of both){
+    box(m,s*2.881,0,-.31,1.3,1.962,4.52,p.wall);
+    box(m,s*2.881,1.955,-.31,1.514,.236,4.703,p.trim);
+  }
+  for(const x of [-1.838,-.656,.656,1.838])drum(m,x,0,1.966,.186,2.117,p.brick,6);
+  box(m,0,0,-.727,4.36,2.119,3.43,p.base);
+  box(m,0,2.093,0,4.716,.347,4.792,p.brass);
+  const point=(i,j)=>{
+    const a=arc(i,12),b=arc(j,16);
+    return [2.209*Math.cos(a)*Math.cos(b),2.44+2.147*Math.sin(b),2.209*Math.sin(a)*Math.cos(b)];
+  };
+  for(let i=0;i<12;i++)for(let j=0;j<4;j++){
+    const a=point(i,j),b=point(i,j+1);
+    quad(m,a,b,point(i+1,j+1),point(i+1,j),i%2?p.sky:p.roof);
+    if(!(i%3))beam(m,a,b,.052,p.trim);
+  }
+  drum(m,0,4.551,0,.179,.65,p.fire,6,.067);
+}
+
+function firs(m,p){
+  for(let i=0;i<5;i++){
+    const x=(i-2)*1.316,h=[3.09,4.618,4.23,3.136,3.767][i],z=i%2?-.894:.884;
+    box(m,x,0,z,.261,1.44,.261,p.brick);
+    for(let j=0;j<3;j++){
+      drum(m,x,.49+h*.225*j,z,1.243-.217*j,h*.481,j===2?p.tip:p.leaf,5,.03);
+    }
+  }
+}
+
+function mill(m,p){
+  for(let i=0;i<4;i++){
+    const x=i*1.72-3.44;
+    for(const z of [-2.121,2.121])tri(m,[x,0,z],[x+1.708,0,z],[x+1.708,1.395,z],p.trim);
+    quad(m,[x,0,2.121],[x+1.708,1.395,2.121],[x+1.708,1.395,-2.121],[x,0,-2.121],p.roof);
+    box(m,x+1.68,0,0,.072,1.388,4.2,p.blue);
+  }
+  for(let i=0;i<3;i++)flue(m,i*1.321-1.947,0,-2.253,3.268+i*.467,p);
+  wheel(m,2.119,1.036,2.214,1.378,9,p);
+}
+
+function gardens(m,p){
+  box(m,0,0,0,6.874,.685,5.6,p.leaf);
+  for(let i=0;i<5;i++){
+    const x=(i-2)*1.418,z=i%2?-1.098:1.101,y=[1.49,2.472,2.232,3.004,1.63][i];
+    box(m,x,.458,z,.193,y,.193,p.brick);
+    drum(m,x,y-.56,z,.597,.88,p.leaf,7,1.279);
+    drum(m,x,y+.31,z,1.279,.8,p.tip,7,.336);
+    beam(m,[x,.61,2.714],[x+.123,-.43-i*.313,3.837],.064,p.leaf);
+  }
+}
+
+function gables(m,p){
+  for(let i=0;i<3;i++){
+    const x=(i-1)*2.281,y=[1.367,2.436,1.941][i],z=i===1?.456:0;
+    box(m,x,0,z,2.27,y,4.45,p.wall);
+    pitch(m,x,y,z,2.483,1.978,4.924,p.brick,p.roof);
+    for(const s of both){
+      strip(m,x+s*1.165,y,x,y+1.979,z+2.479,.087,p.trim);
+      strip(m,x+s*1.067,y,x,0,z+2.257,.064,p.brass);
+    }
+    box(m,x,y+.291,z+2.483,.546,.612,.086,p.fire);
+  }
+}
+
+function shelf(m,p){
+  const ice=mixColor(p.haze,'#b3f6fe',.66);
+  for(let i=0;i<7;i++){
+    const x=(i-3)*1.036,z=i%2?1.048:-.966,h=[2.5,1.71,4.514,2.988,3.753,1.775,2.46][i];
+    gem(m,x,0,z,.971,h,5,(i%3-1)*.471,ice,i%3?p.sky:p.blue);
+  }
+}
+
+function pavilion(m,p){
+  for(let i=0;i<3;i++){
+    const y=.813+i*1.384,r=3.466-i*.762;
+    block(m,0,y-1.04,0,r*1.372,1.296,r*1.308,.967,p.wall);
+    for(const s of both)for(const t of both){
+      const a=[s*r,y,0],b=[s*r*1.104,y+.493,t*r*1.104],c=[0,y,t*r];
+      const u=[s*r*.524,y+.981,0],v=[s*r*.524,y+.981,t*r*.524],w=[0,y+.981,t*r*.524];
+      quad(m,a,b,v,u,p.roof);
+      quad(m,b,c,w,v,p.roof);
+      beam(m,b,v,.067,p.brass);
+      if(!i&&t>0)box(m,s*3.144,-.142,t*2.75,.376,.913,.423,p.fire);
+    }
+  }
+  drum(m,0,4.465,0,.172,.832,p.fire,6,.025);
+}
+
+function gate(m,p){
+  for(const s of both){
+    drum(m,2.52*s,0,0,1.121,3.376,p.wall,8,1.012);
+    drum(m,2.52*s,3.376,0,1.188,.455,p.trim,8);
+    drum(m,2.52*s,3.83,0,1.159,1.918,p.roof,8,.072);
+    box(m,1.557*s,0,.112,.436,2.246,1.721,p.brick);
+    rim(m,0,1.285,s*1.013,1.898,.498,p.brick,10,true);
+  }
+  for(let i=0;i<7;i++){
+    const x=(i-3)*.417;
+    block(m,x,1.397+Math.sqrt(1.95-x*x)-.596,.542,.047,.722,.079,4.817,p.brass);
+  }
+  box(m,0,3.07,0,4,.236,2.24,p.trim);
+  for(let i=0;i<5;i++)box(m,(i-2)*.753,3.301,.771,.461,.436,.642,p.brick);
+}
+
+function light(m,p){
+  drum(m,0,0,0,1.327,4.796,p.wall,10,.829);
+  const point=(i,j)=>{
+    const a=arc(i,10),y=.079+i*.141+j*.456,r=1.349-y*.1038;
+    return [r*Math.cos(a),y,r*Math.sin(a)];
+  };
+  for(let i=0;i<30;i++)quad(m,point(i,0),point(i,1),point(i+1,1),point(i+1,0),p.brass);
+  drum(m,0,4.74,0,1.381,.246,p.trim,10);
+  drum(m,0,4.986,0,.712,1.121,p.fire,8);
+  drum(m,0,6.107,0,.966,.784,p.roof,8,.124);
+  for(const s of both)beam(m,[s*3.449,0,.281],[s*.762,4.853,.281],.056,p.brass);
+  for(let i=0;i<8;i++){
+    const a=arc(i,8),b=arc(i+1,8);
+    const top=[1.298*Math.cos(a),5.49,1.298*Math.sin(a)];
+    beam(m,top,[top[0],4.972,top[2]],.036,p.brick);
+    beam(m,top,[1.298*Math.cos(b),5.49,1.298*Math.sin(b)],.031,p.brass);
+  }
+}
+
+function manor(m,p){
+  for(const s of both){
+    const x=s*2.764;
+    box(m,x,0,0,1.452,2.681,4.645,p.wall);
+    box(m,x,.467,2.342,.76,1.836,.068,p.blue);
+    block(m,x,2.658,0,1.847,1.121,5.002,.644,p.roof);
+    box(m,x,2.775,2.623,.325,.31,.152,p.fire);
+  }
+  for(const x of [-1.731,-.572,.572,1.731])box(m,x,0,1.968,.261,2.251,.441,p.trim);
+  box(m,0,0,-.669,4.212,2.251,3.518,p.brick);
+  pitch(m,0,2.239,0,5.027,2.277,4.925,p.base,p.roof);
+  wheel(m,0,3.063,2.545,.714,6,p);
+  for(const s of both)beam(m,[s*2.514,2.234,2.495],[0,4.503,2.495],.068,p.brass);
+}
+
+function signs(m,p){
+  for(let i=0;i<3;i++){
+    const x=(i-1)*2.281,y=[2.854,5.288,3.797][i],z=i*.274;
+    block(m,x,0,z,2.217,y,4.293,.941,p.roof);
+    for(let j=1;j<=4;j++)box(m,x,j*y*.217,z,2.249,.097,4.365,j===3?p.blue:p.trim);
+    box(m,x+.593,y-3.59,z+2.436,.93,3.871,.496,p.ink);
+    for(let j=0;j<3;j++){
+      const u=x+.593,v=y-.508-j*1.094,ink=i===1?p.fire:p.blue;
+      if(j===0)rim(m,u,v,z+2.702,.322,.107,ink,8);
+      else if(j===1){
+        strip(m,u-.286,v-.352,u+.286,v+.352,z+2.702,.074,ink);
+        strip(m,u-.269,v+.334,u+.25,v-.345,z+2.699,.074,ink);
+      }else tri(m,[u,v+.31,z+2.707],[u-.293,v-.34,z+2.707],[u+.293,v-.34,z+2.707],ink);
+    }
+  }
+}
+
+function radar(m,p){
+  block(m,0,0,0,5.261,.822,5.261,.643,p.wall);
+  drum(m,0,.804,0,.898,1.425,p.trim,8,.476);
+  const surface=(k,r,d)=>{
+    const x=r*Math.cos(arc(k,16)),y=r*Math.sin(arc(k,16));
+    return [x,2.117+y*.648+d*.762,-y*.762+d*.648];
+  };
+  const top=surface(0,0,3.164);
+  for(let i=0;i<16;i++){
+    const a=surface(i,3.068,1.118),b=surface(i+1,3.068,1.118);
+    const c=surface(i,1.433,.259),d=surface(i+1,1.433,.259);
+    quad(m,c,a,b,d,i%2?p.roof:p.haze);
+    tri(m,surface(i,0,.053),c,d,p.brick);
+    if(i===1||i===7||i===12)beam(m,a,top,.048,p.brass);
+  }
+  box(m,0,top[1]-.181,top[2],.371,.362,.392,p.fire);
+}
+
+function pipes(m,p){
+  for(let i=0;i<5;i++){
+    const x=(i-2)*1.381,h=[1.737,4.474,3.719,5.522,2.973][i];
+    for(const s of both){
+      const z=1.693*s;
+      drum(m,x,0,z,.371,h,i%2?p.brick:p.stone,6);
+      drum(m,x,h*.43,z,.461,.14,p.brass,6);
+      box(m,x,h-.488,z,.919,.921,.919,i%2?p.blue:p.fire);
+    }
+    beam(m,[x,h,1.67],[x,h,-1.67],.361,p.brass);
+  }
+}
+
+function sails(m,p){
+  block(m,0,0,0,6.167,.973,2.763,1.199,p.ink);
+  box(m,0,.958,0,7.452,.164,3.362,p.brass);
+  for(const s of both)beam(m,[2.496*s,1.13,0],[3.93*s,1.831,0],.18,p.brick);
+  for(let i=0;i<3;i++){
+    const x=(i-1)*2.117,h=[3.881,5.588,4.79][i];
+    box(m,x,1.1,0,.148,h-.97,.147,p.brass);
+    for(const s of both){
+      tri(m,[x+.112*s,h-.513,0],[x+s*.994,1.728,.23],[x+.112*s,1.497,.07],s===1?p.haze:p.trim);
+      tri(m,[x,h,0],[x+s*.786,h-.152,.13],[x,h-.358,0],i===1?p.blue:p.fire);
+    }
+  }
+}
+
+function ruins(m,p){
+  for(let i=0;i<7;i++){
+    const x=(i-3)*1.041,z=i%2?.418:0;
+    const h=[3.476,3.476,3.476,2.113,.819,1.346,2.576][i];
+    box(m,x,0,z,.843,.234,1.092,p.brick);
+    drum(m,x,.206,z,.347,h-.206,p.wall,8,.301);
+    if(i<3)box(m,x,h,z,.814,.294,1.094,p.trim);
+    else tri(m,[x-.31,h,z],[x+.169,h+.53,z+.17],[x+.31,h,z+.19],p.brick);
+  }
+  block(m,-2.083,3.77,.172,3.448,.736,1.963,.897,p.trim);
+  beam(m,[.541,.227,-1.51],[2.929,.264,-1.734],.258,p.wall);
+}
+
+function stage(m,p){
+  for(const s of both){
+    const x=2.997*s;
+    for(const t of both)box(m,x+t*.429,0,0,.113,4.476,.131,p.brass);
+    for(let i=0;i<4;i++)for(const t of both)strip(m,x-.436*t,i*1.1,x+.436*t,(i+1)*1.1,t*.039,.052,p.trim);
+    box(m,x,0,.893,1.356,1.806,.987,p.roof);
+    for(const h of [.496,1.324])rim(m,x,h,1.443,.41,.162,p.blue);
+  }
+  box(m,0,4.337,0,7.441,.367,.715,p.brick);
+  for(let i=0;i<6;i++){
+    const x=(i-2.5)*.988;
+    box(m,x,3.639,.295,.719,.764,.671,p.roof);
+    rim(m,x,4.016,.656,.335,.326,i%2?p.fire:p.blue,8);
+  }
+}
+
+function tower(m,p){
+  for(const s of both){
+    block(m,s*2.236,0,0,2.347,s>0?2.36:3.46,4.641,.791,p.wall);
+    box(m,s*1.039,0,2.563,.151,5.39,.257,p.brass);
+  }
+  box(m,0,0,0,2.236,5.629,5.086,p.roof);
+  wheel(m,0,4.45,2.679,.946,12,p);
+  for(let i=0;i<3;i++)box(m,0,5.474+i*.389,0,2.608-i*.462,.385,5.496-i*1.024,i===1?p.blue:p.trim);
+  drum(m,0,6.611,0,.146,1.985,p.brass,6,.019);
+}
+
+function grotto(m,p){
+  for(const s of both)block(m,3.058*s,0,0,1.526,3.885,4.935,.637,p.wall);
+  block(m,0,3.681,0,6.885,.698,4.273,1.061,p.roof);
+  for(let i=0;i<20;i++){
+    const x=(i%10-4.5)*.536,h=.772+((i*5)%11)*.137;
+    drum(m,x,3.69-h,i<10?-.57:1.04,.018,h,p.brick,4,.276);
+  }
+  for(let i=0;i<7;i++)gem(m,(i-3)*.827,0,i%2?.427:1.463,.423,1.739-(i%3)*.391,4,.17,p.base,p.trim);
+}
+
+function crystals(m,p){
+  const heights=[1.964,3.137,4.319,5.665,4.062,2.284,3.841];
+  for(let i=0;i<7;i++)gem(m,(i-3)*.923,0,i%2?-.664:.753,.812,heights[i],3,(i-3)*.281,p.sky,i%2?p.blue:p.haze);
+}
+
+function windmill(m,p){
+  block(m,0,0,0,4.52,3.682,4.52,.721,p.brick);
+  pitch(m,0,3.679,0,4.373,1.836,4.297,p.trim,p.roof);
+  const c=[0,3.875,2.526];
+  for(let i=0;i<4;i++){
+    const a=arc(i,4)+.639,u=Math.cos(a),v=Math.sin(a);
+    const pt=(r,w)=>[r*u-w*v,c[1]+r*v+w*u,c[2]];
+    beam(m,c,pt(3.486,0),.089,p.brass);
+    beam(m,pt(1,.714),pt(3.483,.714),.058,p.brick);
+    for(let j=0;j<5;j++)beam(m,pt(1+j*.61,0),pt(1+j*.61,.753),.031,p.haze);
+  }
+  box(m,0,3.768,2.347,.286,.31,.752,p.fire);
+}
+
+function hangar(m,p){
+  for(const s of both){
+    box(m,3.189*s,0,0,.736,2.881,5.355,p.wall);
+    box(m,1.121*s,0,-1.704,2.167,2.792,.29,p.brick);
+    for(const z of [-2.397,2.397])rim(m,0,0,z,2.958,.339,p.trim,12,true);
+  }
+  for(let j=0;j<5;j++){
+    const x=-3.559+j*1.424;
+    beam(m,[x,2.862,2.487],[x+.712,4.075,2.487],.081,p.brass);
+    beam(m,[x+.712,4.075,2.487],[x+1.424,2.862,2.487],.081,p.brass);
+  }
+  box(m,0,2.761,0,7.37,.198,5.526,p.brick);
+  box(m,0,4.025,0,7.27,.23,5.432,p.roof);
+  beam(m,[2.263,2.78,2.322],[2.263,1.342,2.322],.057,p.brass);
+  box(m,2.263,1.186,2.322,.582,.352,.429,p.fire);
+}
+
+function palms(m,p){
+  for(let i=0;i<5;i++){
+    const x=(i-2)*1.107,y=[2.92,4.951,3.649,4.44,2.388][i],z=i%2?-.972:1.101;
+    const top=[x+(i%2?.466:-.466),y,z];
+    beam(m,[x,0,z],top,.148,p.brick);
+    for(let j=0;j<8;j++){
+      const a=arc(j,8)+i*.127,c=Math.cos(a),s=Math.sin(a);
+      const pt=(r,h,w)=>[top[0]+c*r-s*w,y+h,z+s*r+c*w];
+      const mid=pt(.884,.672,0),tip=pt(1.684,-.369,0);
+      for(const sign of both){
+        const edge=pt(1.081,.485,sign*.339);
+        tri(m,top,mid,edge,sign>0?p.leaf:p.tip);
+        tri(m,edge,mid,tip,sign>0?p.leaf:p.tip);
+      }
+    }
+  }
+}
+
+function dunes(m,p){
+  for(let i=0;i<7;i++){
+    const x=(i-3)*.769,y=[1.52,2.516,1.282,3.328,2.483,1.523,1.884][i],z=i%2?-1.626:.72;
+    const top=[x-.454,y,z-.314];
+    for(let j=0;j<7;j++){
+      const pt=j=>[x+1.662*Math.cos(arc(j,7)),0,z+1.447*Math.sin(arc(j,7))];
+      tri(m,pt(j),top,pt(j+1),j<2?p.trim:j<5?p.brick:p.stone);
+    }
+  }
+  for(let i=0;i<5;i++)beam(m,[-1.464,.066,2.298+i*.217],[.024+i*.586,.083,2.329+i*.213],.058,p.brass);
+}
+
+const roofProfiles={
+  a:arcade,b:suspension,c:foundry,d:dome,e:firs,f:mill,g:gardens,h:gables,i:shelf,j:pavilion,
+  k:gate,l:light,m:manor,n:signs,o:radar,p:pipes,q:sails,r:ruins,s:stage,t:tower,
+  u:grotto,v:crystals,w:windmill,x:hangar,y:palms,z:dunes
+};
+
+// The same letters as the traverse. These titles identify the silhouette
+// on the 3D walk and the individual group in the district export.
+const roofNames={
+  a:['Galerie aux cinq arches','Five-arch gallery'],
+  b:['Passerelle aux fanaux','Beacon footbridge'],
+  c:['Cheminées de la fonderie','Foundry stacks'],
+  d:['Coupole nervurée','Ribbed dome'],
+  e:['Sapinière en terrasses','Terraced pines'],
+  f:['Verrières de la manufacture','Mill skylights'],
+  g:['Jardins en surplomb','Overhanging gardens'],
+  h:['Trois maisons à colombages','Three timbered gables'],
+  i:['Crête de glace','Ice ridge'],
+  j:['Pavillon à trois toits','Three-tiered pavilion'],
+  k:['Châtelet à herse','Portcullis gatehouse'],
+  l:['Phare à galerie','Lantern tower'],
+  m:['Manoir à rosace','Manor with a rose window'],
+  n:['Enseignes à trois signes','Three-glyph signs'],
+  o:['Observatoire à parabole','Dish observatory'],
+  p:['Conduites à coudes','Return pipes'],
+  q:['Voilier du quai haut','High-quay sails'],
+  r:['Colonnade brisée','Broken colonnade'],
+  s:['Scène aux six projecteurs','Six-spotlight stage'],
+  t:['Tour au cadran','Clock spire'],
+  u:['Grotte suspendue','Hanging cave'],
+  v:['Sept prismes','Seven prisms'],
+  w:['Moulin à claire-voie','Lattice-sail mill'],
+  x:['Hangar au palan','Hoist shed'],
+  y:['Palmeraie en éventail','Fan palms'],
+  z:['Dunes stratifiées','Layered dunes']
+};
+
+return {roofNames,roofProfiles};
+})();
+// src/game/watch/houses.js
+const street90=(()=>{
+const {traversePlan}=street87;
+const {front,sides}=street26;
+const {meshBuilder,addBox:box,addCylinder:drum,addTaperedBlock:plinth,mergePlaced,beam}=street24;
+const {material,surface,mixColor}=street88;
+const {roofNames,roofProfiles}=street89;
+
+// Each circuit around the perimeter reads the nine sectors of the traverse
+// clockwise. No new random address or elevation is rolled when entering 3D.
+// A gold balcony marks an outgoing stop and blue marks the return journey.
+const panels={a:6,b:4,c:2,d:6,e:5,f:2,g:1,h:1,i:5,j:6,k:4,l:4,m:3,n:0,o:3,p:2,q:7,r:6,s:5,t:0,u:7,v:4,w:3,x:2,y:1,z:7};
+function roofDistrict(world){
+  const out=traversePlan(world),back=traversePlan(world,true);
+  return out.blocks.map(({kind,level,rail,y,bit},i)=>{
+    const previous=out.blocks[(i+8)%9],next=out.blocks[(i+1)%9];
+    const w=6.925+.08*(previous.level-2),d=6.514+.094*(next.level-2);
+    const h=6.145+level*1.107+(y-rail-100)*.032;
+    return {name:'house-'+i,sector:i+1,kind,title:roofNames[kind],shell:shellFor(kind),level,height:h,width:w,depth:d,panel:panels[kind],
+      outbound:!!bit,returning:!!back.blocks[i].bit};
+  });
+}
+
+const both=[-1,1];
+const shellFor=kind=>'bq'.includes(kind)?'pier':'egiuvyz'.includes(kind)?'islet':
+  'low'.includes(kind)?'drum':'hnt'.includes(kind)?'row':
+    'cfpsx'.includes(kind)?'works':kind==='j'?'eaves':'portico';
+
+function shell(m,uv,b,p){
+  const {kind,height:h,width:w,depth:d,panel:id}=b;
+  const wall=material(mixColor(p.brick,p.stone,.55),surface.wall);
+  const x=w*.5,z=d*.5;
+  switch(b.shell||shellFor(kind)){
+  case 'pier':{
+    const bridge=kind==='b',spread=bridge?2.871:2.292,depth=bridge?2.011:2.407;
+    for(const s of both){
+      const u=spread*s;
+      plinth(m,u,0,0,1.341,h-.884,depth*2,.818,wall);
+      box(m,u,h-.895,0,1.496,.616,depth*2+.166,p.brick);
+      for(const k of both){
+        front(uv,4,u,.892,k*depth,.882,h-2.117,k);
+        beam(m,[u,h*.519,k*depth*.785],[u*.426,h-.286,k*depth*.733],.179,p.brass);
+      }
+    }
+    const span=depth+.27;
+    box(m,0,h-.409,0,w+.521,.409,span*2,p.base);
+    front(uv,7,0,h-.457,span+.025,w+.328,.451,1);
+    return span;
+  }
+  case 'islet':{
+    const hill='iuv'.includes(kind);
+    const radius=hill?3.161:3.401;
+    drum(m,0,0,0,3.994,h*.34,wall,8,radius-.428);
+    drum(m,0,h*.337,0,radius-.38,h*.45,p.roof,8,radius-.713);
+    drum(m,0,h*.776,0,radius-.712,h*.223,wall,8,3.854);
+    drum(m,0,h-.294,0,3.915,.294,hill?p.brick:kind==='z'?p.trim:p.leaf,8,3.71);
+    for(const s of both){
+      box(m,0,h*.368,s*2.347,3.353,h*.368,.79,p.base);
+      front(uv,id,0,h*.385,s*2.759,3.211,h*.338,s);
+      for(const t of both)plinth(m,t*2.05,0,s*2.039,1.57,h*.941,1.63,.32,wall);
+    }
+    return 2.935;
+  }
+  case 'drum':{
+    const r=kind==='l'?1.814:2.573;
+    drum(m,0,0,0,3.924,1.512,wall,12,3.443);
+    drum(m,0,1.502,0,3.475,h-1.742,p.wall,12,r);
+    drum(m,0,h-.359,0,r+.168,.359,p.roof,12,r+.46);
+    for(const s of both){
+      box(m,0,1.451,s*2.353,2.273,h-1.86,2.22,p.brick);
+      front(uv,id,0,1.707,s*3.48,1.969,h-2.412,s);
+      box(m,0,h-.451,s*2.353,2.46,.242,2.67,p.roof);
+    }
+    return 3.407;
+  }
+  case 'row':{
+    for(let i=0;i<3;i++){
+      const u=(i-1)*2.281,v=i===1?.311:-.274;
+      box(m,u,0,v,2.283,h-.277,d-.479,i===1?p.base:wall);
+      box(m,u,h-.288,v,2.35,.288,d-.208,p.roof);
+      for(const s of both)front(uv,i===1?id:0,u,1.122,v+s*(z-.209),2.153,h-1.568,s);
+      sides(uv,id,u,1.122,v,2.327,h-1.568,d-.746);
+    }
+    return z+.064;
+  }
+  case 'works':{
+    box(m,0,0,0,w-1.409,h-.143,d-.573,p.roof);
+    box(m,0,h-.253,0,w+.437,.253,d,p.base);
+    for(const s of both){
+      box(m,x*s-.48*s,0,0,1.406,h*.774,d+.117,wall);
+      front(uv,id,0,.585,s*(z-.265),w-2.474,h-.923,s);
+      for(const t of both){
+        const u=(x-.569)*s,v=(z+.126)*t;
+        beam(m,[u,.122,v],[u,h-.093,v],.131,p.brass);
+        box(m,u,h*.613,v,.33,.673,.34,p.fire);
+      }
+    }
+    sides(uv,0,0,.65,0,w+.501,h*.774-.811,d-.321);
+    return z-.204;
+  }
+  case 'eaves':{
+    blockRoof(m,p,w,d,h);
+    for(const s of both)front(uv,id,0,.821,s*(z-.627),w-1.314,h-1.413,s);
+    sides(uv,id,0,.821,0,w-1.196,h-1.413,d-1.293);
+    return z-.598;
+  }
+  default:{
+    box(m,0,0,0,w-.568,h-.103,d-.744,wall);
+    plinth(m,0,h-.56,0,w-.336,.56,d-.454,1.112,p.base);
+    box(m,0,1.08,0,w+.213,.196,d+.302,p.brick);
+    for(const s of both){
+      for(const t of both){
+        const a=(x-.205)*s,c=(z-.227)*t;
+        box(m,a,1.222,c,.385,h-1.692,.399,p.brick);
+        box(m,a,h-.932,c,.451,.264,.478,p.trim);
+      }
+      front(uv,id,0,1.297,s*(z-.344),w-.904,h-1.959,s);
+    }
+    sides(uv,id,0,1.297,0,w-.514,h-1.959,d-1.074);
+    return z-.32;
+  }
+  }
+}
+
+function blockRoof(m,p,w,d,h){
+  box(m,0,0,0,w-1.247,h-.214,d-1.304,p.brick);
+  for(const height of [h*.52,h])plinth(m,0,height-.429,0,w+.54,.429,d+.538,.819,p.roof);
+}
+
+function watchHouse(m,block,paint,terrain){
+  const {kind,height:h}=block;
+  const p={...paint,leaf:terrain.leaf,tip:terrain.tip,
+    roof:material(mixColor(paint.ink,paint.brick,.32),surface.wall)};
+  const surfaceMesh=meshBuilder();
+  const depth=shell(m,surfaceMesh,block,p);
+  for(const s of both){
+    if(!(s>0?block.outbound:block.returning))continue;
+    const z=s*(depth+.277);
+    if(block.shell==='pier'){
+      const spread=kind==='b'?2.871:2.292;
+      for(const side of both)beam(m,[side*spread,h-2.996,z*.638],[side*1.89,h-2.124,z],.081,p.brass);
+    }
+    box(m,0,h-2.188,z,4.063,.231,.938,p.brick);
+    box(m,0,h-1.087,z+s*.348,4.181,.119,.122,p.brass);
+    for(const x of [-1.959,0,1.959]){
+      box(m,x,h-1.975,z+s*.348,.123,.941,.131,p.base);
+      box(m,x,h-.975,z+s*.348,.221,.236,.214,s>0?p.fire:p.blue);
+    }
+  }
+  const cap=meshBuilder();
+  roofProfiles[kind](cap,p);
+  mergePlaced(m,cap,0,h,0);
+  m.faceColorStart=m.colors.length;
+  mergePlaced(m,surfaceMesh,0,0,0);
+}
+
+function placeHouses(groups,plan,paint,terrain,lots,waterLine){
+  const roofs=roofDistrict(plan.world);
+  lots.sort((a,b)=>a.bearing-b.bearing||a.radius-b.radius);
+  lots.forEach(({x,z,hash},i)=>{
+    const block=roofs[i%9],angle=Math.round(Math.atan2(-x,-z)*2/Math.PI)*Math.PI*.5;
+    groups.place(block.name,m=>watchHouse(m,block,paint,terrain),x,waterLine-.074,z,angle,.77+(hash%51)*.01);
+  });
+  return roofs;
+}
+
+return {placeHouses};
+})();
+// src/game/mosaicRidgeStories.js
+const street91=(()=>{
 // E, S, elevation, lantern, maintenance fitting. The first 24 charts include
 // their own story. The rest keep the summit and ending from districtDispatch.
 // The survey keeps every former approach tile and signal, including its
@@ -17666,13 +18552,13 @@ const ridgeWorks={
 return {ridgeWorks};
 })();
 // src/game/mosaicRidges.js
-const street87=(()=>{
+const street92=(()=>{
 const {KART_CURATED_TRACK_DESIGNS:courses}=street22;
 const {KART_COURSE_LAYOUTS,stableHash}=street23;
 const {circuitMonument}=street61;
 const {districtHorizon}=street6;
 const {dispatchFor}=street85;
-const {ridgeWorks}=street86;
+const {ridgeWorks}=street91;
 
 const ridgeWidth=45,ridgeHeight=33,ridgeSteps=720;
 const W=ridgeWidth,H=ridgeHeight,size=W*H;
@@ -17934,70 +18820,8 @@ function ridgeSave(plan,before,moves){
 
 return {ridgeHeight,ridgePlan,ridgeRoute,ridgeTile,ridgeWidth,ridgeX,ridgeY};
 })();
-// src/game/watch/mesh.js
-const street88=(()=>{
-const {colorRgba}=street11;
-const {meshBuilder}=street24;
-
-// One vertex format for the planted lots, masonry, reflective pools,
-// translucent foliage and the circuit's original four-channel shop signs.
-// Negative tags preserve the wind weights baked into the leaves.
-const surface={
-  solid:1,facade:2,paving:3,planks:4,lamp:5,brass:6,water:7,wall:8,
-  apron:9,signal:10,flag:15,marker:20
-};
-const material=(color,tag)=>[...colorRgba(color).slice(0,3),tag];
-function mixColor(a,b,t){
-  const u=colorRgba(a),v=colorRgba(b);
-  return u.slice(0,3).map((c,k)=>c+(v[k]-c)*t);
-}
-
-// Positions use metres. North is -Z and east is +X. Keep a normalised
-// local asset and a compact list of poses instead of baking repeated trees,
-// railings and lights into every street vertex buffer.
-function bakeMesh(name,mesh,poses=[[0,0,0,0,1]]){
-  const {positions:p,normals:n,colors:c,faceColorStart:uv}=mesh;
-  const count=p.length/3,vertices=new Float32Array(count*10);
-  let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;
-  for(let i=0,k=0,j=0;i<p.length;i+=3,k+=4,j+=10){
-    const x=p[i],y=p[i+1],z=p[i+2];
-    minX=Math.min(minX,x);maxX=Math.max(maxX,x);
-    minY=Math.min(minY,y);maxY=Math.max(maxY,y);
-    minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);
-    vertices[j]=x;vertices[j+1]=y;vertices[j+2]=z;
-    vertices[j+3]=n[i];vertices[j+4]=n[i+1];vertices[j+5]=n[i+2];
-    vertices[j+6]=c[k];vertices[j+7]=c[k+1];vertices[j+8]=c[k+2];
-    vertices[j+9]=k>=uv?surface.facade:c[k+3];
-  }
-  const radius=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ)/2;
-  const centre=[(maxX+minX)*.5,(maxY+minY)*.5,(maxZ+minZ)*.5];
-  return {name,count,vertices,poses,centre,radius};
-}
-
-function instanceMap(){
-  const groups=new Map();
-  return {
-    items:groups,
-    place(name,make,x,y,z,yaw=0,scale=1){
-      if(!groups.has(name)){
-        const mesh=meshBuilder();
-        groups.set(name,bakeMesh(name,make(mesh)||mesh,[]));
-      }
-      groups.get(name).poses.push([x,y,z,yaw,scale]);
-    },
-    finish(){return Array.from(groups.values());}
-  };
-}
-
-function placePoint(x,y,z,pose){
-  const [a,b,d,angle,k]=pose,c=Math.cos(angle)*k,s=Math.sin(angle)*k;
-  return [a+c*x+s*z,b+y*k,d+c*z-s*x];
-}
-
-return {instanceMap,material,mixColor,placePoint,surface};
-})();
 // src/game/kart/kartGantryCrowns.js
-const street89=(()=>{
+const street93=(()=>{
 const {ends,monumentKit}=street27;
 const {courtGlass}=street9;
 const {districtHorizon}=street6;
@@ -18325,10 +19149,10 @@ function sculptGantry(mesh,panels,track,environment,plan){
 return {sculptGantry};
 })();
 // src/game/watch/entrance.js
-const street90=(()=>{
+const street94=(()=>{
 const {meshBuilder,addBox:box,addQuad:quad,addTaperedBlock:plinth,addTriangle:tri,mergePlaced,beam}=street24;
-const {sculptGantry}=street89;
-const {ridgeWidth}=street87;
+const {sculptGantry}=street93;
+const {ridgeWidth}=street92;
 const {courtGlass}=street9;
 
 // The city and the circuit share a crest. The overhead version faces the
@@ -18405,7 +19229,7 @@ function watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south){
 return {watchEntrance};
 })();
 // src/game/watch/fittings.js
-const street91=(()=>{
+const street95=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:plinth,addTriangle:tri,beam}=street24;
 const {material,surface}=street88;
 
@@ -18538,20 +19362,20 @@ function landing(mesh,slot,paint){
 return {fitting,landing};
 })();
 // src/game/watch/streets.js
-const street92=(()=>{
+const street96=(()=>{
 const manifest=street17;
 const {KART_CURATED_TRACK_DESIGNS,KART_THEME_PALETTES,KART_OC_THEME_BY_MOTIF}=street22;
 const {KART_COURSE_LAYOUTS,kartRoadWidth,getKartUniverseTrackId}=street23;
 const {kartTopography}=street10;
 const {buildLandmarkMesh}=street63;
 const {groveMesh}=street25;
-const {front,sides}=street26;
+const {placeHouses}=street90;
 const {colorRgba,tint}=street11;
-const {meshBuilder,addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,addTaperedBlock:plinth,mergePlaced,beam}=street24;
-const {ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile}=street87;
+const {addBox:box,addCylinder:cylinder,addQuad:quad,addTaperedBlock:plinth,beam}=street24;
+const {ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile}=street92;
 const {instanceMap,material,mixColor,surface}=street88;
-const {watchEntrance}=street90;
-const {fitting,landing}=street91;
+const {watchEntrance}=street94;
+const {fitting,landing}=street95;
 
 const spacing=4,rise=.88,waterLine=-3.6;
 const east=tile=>(ridgeX(tile)-22)*spacing;
@@ -18715,44 +19539,10 @@ function landmarks(groups,plan,p,terrain){
   groups.place('return',m=>landing(m,plan.posts.length,p),east(tile),plan.street.height[tile]*rise,south(tile));
 }
 
-function lowerHouse(m,p,theme,id){
-  const high=id%2===0,h=high?13:7,w=6.9,d=6.65;
-  const stone=material(mixColor(p.brick,p.stone,.55),surface.wall);
-  const roof=material(mixColor(p.ink,p.brick,.32),surface.wall);
-  box(m,0,0,0,w,h,d,stone);
-  box(m,0,h-.21,0,w+.48,.24,d+.46,p.trim);
-  box(m,0,2.731,0,w+.23,.211,d+.22,p.brick);
-  if(['castle','voxel','snow','forest','coast','ruins'].includes(theme)){
-    const a=w*.585,b=d*.59;
-    for(const sign of [-1,1]){
-      const x=a*sign,z=b*sign;
-      quad(m,[x,h,b],[x,h,-b],[0,h+3.12,-b],[0,h+3.12,b],roof);
-      tri(m,[-a,h,z],[a,h,z],[0,h+3.12,z],stone);
-    }
-    box(m,0,h+3.051,0,.16,.152,d+1.236,p.brass);
-    box(m,-1.264,h,1.54,.52,3.12,.52,p.brick);
-  }else if(['orbital','ocean','nexus','laboratory'].includes(theme)){
-    cylinder(m,0,h,0,3.324,.622,p.base,10,3.098);
-    cylinder(m,0,h+.622,0,3.101,.206,p.blue,10,3);
-    cylinder(m,0,h+.828,0,3,high?2.585:1.04,roof,10,.713);
-    if(high)cylinder(m,0,h+3.21,0,.09,1.974,p.brass,6,.035);
-  }else{
-    plinth(m,0,h,0,w+.48,.682,d+.46,.85,roof);
-    box(m,-1.5,h+.67,.715,1.987,1.35,2.25,p.base);
-    box(m,1.98,h+.68,-1.254,.16,2.13,.16,p.brass);
-    box(m,1.98,h+2.78,-1.254,.226,.298,.226,p.fire);
-  }
-  const panels=meshBuilder();
-  for(const sign of [-1,1])front(panels,id,0,2.988,sign*(d*.5+.02),w-.481,h-3.54,sign);
-  sides(panels,id,0,2.988,0,w+.04,h-3.54,d-.462);
-  m.faceColorStart=m.colors.length;
-  mergePlaced(m,panels,0,0,0);
-}
-
 function surroundings(groups,plan,p,terrain,trees){
   const {street:s}=plan;
   const planted=trees.slice();
-  let houses=0;
+  const lots=[];
   // Do not fill the inner canals with houses. Signposted bridges and
   // architectural silhouettes are still visible from the street below.
   for(let v=-3;v<=ridgeHeight+3;v+=3)for(let u=-3;u<=ridgeWidth+3;u+=3){
@@ -18765,9 +19555,7 @@ function surroundings(groups,plan,p,terrain,trees){
     }
     if(!open)continue;
     if((u<8||v<5||u>36||v>27)&&hash%4!==1){
-      const k=(hash>>8)&3;
-      groups.place('house-'+k,m=>lowerHouse(m,p,terrain.theme,k),x,waterLine-.074,z,(hash%4)*quarter,.77+(hash%51)*.01);
-      houses++;
+      lots.push({x,z,hash,bearing:Math.atan2(x,-z),radius:x*x+z*z});
     }else if(hash%3!==0){
       groups.place('islet',m=>{
         cylinder(m,0,0,0,2.52,1.32,p.wall,7,1.914);
@@ -18789,7 +19577,8 @@ function surroundings(groups,plan,p,terrain,trees){
     groups.place('grove-'+variant,()=>groveMesh(terrain,variant),x,y+(y>=-.4?.421:0),z,
       (k%128)*.049,(y>=-.4?.034:.061)+(k%31)*.001);
   }
-  return {houses,plants:planted.length};
+  const roofs=placeHouses(groups,plan,p,terrain,lots,waterLine);
+  return {houses:lots.length,plants:planted.length,roofs};
 }
 
 function buildWatchStreet(plan){
@@ -18798,26 +19587,26 @@ function buildWatchStreet(plan){
   const {lamps,trees}=pave(groups,plan,paint);
   landmarks(groups,plan,paint,terrain);
   const welcome=watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south);
-  const {houses,plants}=surroundings(groups,plan,paint,terrain,trees);
+  const {houses,plants,roofs}=surroundings(groups,plan,paint,terrain,trees);
   const water=terrain.coastal||['reef','harbor','island','underwater'].includes(plan.street.view.basin);
   const bottom=material(mixColor(paint.ink,water?paint.mint:track.environment.ground,water?.42:.67),
     water?surface.water:surface.wall);
   groups.place('basin',m=>quad(m,[-187,0,180],[187,0,180],[187,0,-180],[-187,0,-180],bottom),0,waterLine,0);
   const models=groups.finish();
-  return {plan,track,terrain,paint,models,lamps,houses,plants,water,welcome,
+  return {plan,track,terrain,paint,models,lamps,houses,plants,roofs,water,welcome,
     tint:colorRgba(track.environment.accent).slice(0,3)};
 }
 
 return {buildWatchStreet,east,rise,south,spacing,waterLine};
 })();
 // src/game/watch/view.js
-const street93=(()=>{
+const street97=(()=>{
 const {colorRgba,lookAt4,multiply4,perspective4}=street11;
 const {frontageAtlas}=street12;
 const {racePanorama}=street14;
 const {sceneDaylight,localAir,raceWeather}=street15;
 const {materialTile}=street16;
-const {east,south,rise}=street92;
+const {east,south,rise}=street96;
 
 const watchEyeHeight=1.665,near=.072,far=265;
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -18879,9 +19668,9 @@ function projectWatchPoint(view,x,y,z){
 return {cardinal,clamp,dialYaw,far,near,projectWatchPoint,saturate,tau,walkEye,watchLight,watchTextures,watchView,wrapAngle};
 })();
 // src/game/watch/round.js
-const street94=(()=>{
-const {ridgePlan,ridgeRoute,ridgeX,ridgeY}=street87;
-const {ridgeWorks}=street86;
+const street98=(()=>{
+const {ridgePlan,ridgeRoute,ridgeX,ridgeY}=street92;
+const {ridgeWorks}=street91;
 const {getUniverseHubId}=street2;
 
 // Each column is one physical spindle. A 2:1 gear turns an adjacent
@@ -19052,10 +19841,10 @@ function storeWatch(progress,world,before,moves){
 return {storeWatch,watchLimit,watchNeedles,watchPlan,watchRecord,watchReplay,watchRoute,watchSave,watchSolution,watchStart,watchStep,watchTarget,watchTurns,watches};
 })();
 // src/game/watch/map.js
-const street95=(()=>{
+const street99=(()=>{
 const {courtGlass}=street9;
-const {ridgeX,ridgeY,ridgeTile,ridgeWidth,ridgeHeight}=street87;
-const {watchRoute}=street94;
+const {ridgeX,ridgeY,ridgeTile,ridgeWidth,ridgeHeight}=street92;
+const {watchRoute}=street98;
 
 const steps=[-ridgeWidth,1,ridgeWidth,-1];
 const indexToX=a=>ridgeX(a)+.5,indexToY=a=>ridgeY(a)+.5;
@@ -19135,10 +19924,10 @@ function watchMapPick(plan,u,v){
 return {paintWatchMap,watchCrest,watchMapPick};
 })();
 // src/game/watch/lighting.js
-const street96=(()=>{
+const street100=(()=>{
 const {colorRgba}=street11;
-const {east,south,rise}=street92;
-const {projectWatchPoint,saturate}=street93;
+const {east,south,rise}=street96;
+const {projectWatchPoint,saturate}=street97;
 
 const lightExtent=256;
 
@@ -19255,14 +20044,14 @@ function watchGlow(buf,view,zone,light){
 return {lightHeights,watchGlow,watchLamps,watchLightField,watchShadow};
 })();
 // scripts/bibleCite/watchModel.js
-const street97=(()=>{
+const street101=(()=>{
 const {colorRgba}=street11;
-const {watchLamps}=street96;
+const {watchLamps}=street100;
 const {surface}=street88;
-const {east,south,rise,spacing}=street92;
-const {near,far,watchView}=street93;
-const {ridgeWidth,ridgeHeight}=street87;
-const {watches}=street94;
+const {east,south,rise,spacing}=street96;
+const {near,far,watchView}=street97;
+const {ridgeWidth,ridgeHeight}=street92;
+const {watches}=street98;
 
 const align=n=>(n+3)&~3;
 const linear=x=>x<=.04045?Math.max(0,x)/12.92:((Math.min(x,1)+.055)/1.055)**2.4;
@@ -19406,7 +20195,7 @@ function watchSurvey(scene,state){
   return {
     version:1,world:plan.world,course:scene.track.id,route:plan.id,par:plan.par,entrance:point(s.initial),
     axes:{east:'+X',up:'+Y',south:'+Z',unit:'metre'},
-    title:s.title,ending:s.final,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
+    title:s.title,ending:s.final,roofs:scene.roofs,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
     legend:['void','perimeter','street','landing','bridge','plinth'],
     tiles:Array.from(s.floor),levels:Array.from(s.height),
     posts:plan.posts.map((p,i)=>({
@@ -19440,6 +20229,8 @@ function encodeWatchModel(scene,maps,frame){
     const mesh=meshes.push({name,primitives})-1;
     const children=[],entry={name,children};
     roots.push(nodes.push(entry)-1);
+    const roof=scene.roofs.find(r=>r.name===name);
+    if(roof)entry.extras={...roof};
     const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
     if(slot){
       const post=plan.posts[Number(slot[1])];
@@ -19473,7 +20264,7 @@ function encodeWatchModel(scene,maps,frame){
 return {encodeWatchModel,watchMaps,watchSurvey};
 })();
 // scripts/bibleCostumes/packPatterns.js
-const street98=(()=>{
+const street102=(()=>{
 // Store only. PNG is already compressed and this works on local file: pages
 // without streams, a worker, a CDN or a network request. All sizes are known.
 function packPatternArchive(entries) {
@@ -19523,13 +20314,13 @@ function packPatternArchive(entries) {
 return {packPatternArchive};
 })();
 // scripts/bibleCite/watchKit.js
-const street99=(()=>{
+const street103=(()=>{
 const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street12;
 const {racePanorama}=street14;
-const {watchLight}=street93;
-const {paintWatchMap,watchCrest}=street95;
-const {encodeWatchModel,watchSurvey,watchMaps}=street97;
-const {packPatternArchive}=street98;
+const {watchLight}=street97;
+const {paintWatchMap,watchCrest}=street99;
+const {encodeWatchModel,watchSurvey,watchMaps}=street101;
+const {packPatternArchive}=street102;
 
 function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
@@ -19586,6 +20377,16 @@ function notes(data,lang){
       t('Pour un sprite indépendant, conserve le profil et les ouvertures de la maquette. Place le pivot au centre du socle. Isole le pupitre, les parties mobiles et les points lumineux. Prévois une passe opaque et une passe émissive sur fond transparent.',
         'For a separate sprite, preserve the silhouette and openings of the model. Centre the pivot at the foot of the plinth. Separate the control desk, moving parts and light sources. Supply opaque and emissive passes with transparent backgrounds.'),'');
   }
+  lines.push(t('Autour du quartier','District perimeter'),'');
+  for(const roof of data.roofs){
+    const deck=[];
+    if(roof.outbound)deck.push(t('balcon d’aller doré','gold outbound balcony'));
+    if(roof.returning)deck.push(t('balcon de retour bleu','blue return balcony'));
+    lines.push(roof.name+' · '+roof.title[k],
+      t('Secteur de la traverse ','Traverse sector ')+roof.sector+'/9 · '+t('palier ','level ')+roof.level,
+      t('Hauteur sous la toiture ','Height to cornice ')+roof.height.toFixed(2)+' m',
+      deck.join(' + ')||t('Aucun balcon de collecte','No pickup balcony'),'');
+  }
   return lines.join('\n');
 }
 
@@ -19629,9 +20430,9 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
 return {watchPackage};
 })();
 // src/game/watch/session.js
-const street100=(()=>{
-const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution}=street94;
-const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street93;
+const street104=(()=>{
+const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution}=street98;
+const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street97;
 
 const directions='URDL',defaultPitch=-.086;
 const eased=t=>t*t*(3-2*t);
@@ -19879,9 +20680,9 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street101=(()=>{
-const {watchKey}=street100;
-const {watchMapPick}=street95;
+const street105=(()=>{
+const {watchKey}=street104;
+const {watchMapPick}=street99;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
@@ -20019,7 +20820,7 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/markup.js
-const street102=(()=>{
+const street106=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -20122,11 +20923,11 @@ function watchInterface(fr){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street103=(()=>{
-const {watchTurns,watches,watchNeedles}=street94;
-const {cardinal,dialYaw,wrapAngle}=street93;
-const {watchInterface}=street102;
-const {watchCrest,paintWatchMap}=street95;
+const street107=(()=>{
+const {watchTurns,watches,watchNeedles}=street98;
+const {cardinal,dialYaw,wrapAngle}=street97;
+const {watchInterface}=street106;
+const {watchCrest,paintWatchMap}=street99;
 
 const panels=['walk','mechanism','map','pause','reset','complete'];
 const messages={
@@ -20286,11 +21087,11 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street104=(()=>{
+const street108=(()=>{
 const {colorRgba}=street11;
 const {precipitation,weatherVertices}=street15;
 const {AIR}=street16;
-const {projectWatchPoint,saturate}=street93;
+const {projectWatchPoint,saturate}=street97;
 
 const weatherScale=.089;
 const smooth=t=>t*t*(3-2*t);
@@ -20385,7 +21186,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street105=(()=>{
+const street109=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -20460,9 +21261,9 @@ function rasterSize(width,height,profile,ratio=1){
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/software.js
-const street106=(()=>{
+const street110=(()=>{
 const {placePoint,surface}=street88;
-const {near,far}=street93;
+const {near,far}=street97;
 
 // Perspective + Z test fallback. Only activate this path when WebGL is
 // unavailable or the context has been lost. The visible models, camera,
@@ -20606,11 +21407,11 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
 return {rasterWatch,watchGBuffer,watchInstances};
 })();
 // src/game/watch/shading.js
-const street107=(()=>{
+const street111=(()=>{
 const {AIR,BLOOM,REFLECTION,RELIEF}=street16;
-const {watchShadow,watchGlow}=street96;
+const {watchShadow,watchGlow}=street100;
 const {surface}=street88;
-const {saturate,tau}=street93;
+const {saturate,tau}=street97;
 
 function backdropData(backdrop){
   if(!backdrop||backdrop.data)return backdrop;
@@ -20753,13 +21554,13 @@ function shadeWatch(buffer,view,light,textures,options){
 return {backdropData,shadeWatch};
 })();
 // src/game/watch/reflection.js
-const street108=(()=>{
+const street112=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
-const {waterLine}=street92;
-const {watchView}=street93;
-const {watchGBuffer,rasterWatch}=street106;
-const {shadeWatch}=street107;
+const {waterLine}=street96;
+const {watchView}=street97;
+const {watchGBuffer,rasterWatch}=street110;
+const {shadeWatch}=street111;
 
 // Give the handheld fallback one small reflection target. It is local to
 // this street and contains only the light arriving from above the basin.
@@ -20787,7 +21588,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street109=(()=>{
+const street113=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -20821,7 +21622,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street110=(()=>{
+const street114=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -20984,7 +21785,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street111=(()=>{
+const street115=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -21218,17 +22019,17 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street112=(()=>{
+const street116=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street109;
+const {makeMirror,freeMirror,surfaceTexture}=street113;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street110;
+const {LightBloom}=street114;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
-const {waterLine}=street92;
-const {weatherScale}=street104;
-const {watchView}=street93;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street111;
+const {waterLine}=street96;
+const {weatherScale}=street108;
+const {watchView}=street97;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street115;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -21516,17 +22317,17 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street113=(()=>{
-const {watchPrecipitation,watchResolve}=street104;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street105;
+const street117=(()=>{
+const {watchPrecipitation,watchResolve}=street108;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street109;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
-const {buildWatchStreet}=street92;
-const {watchTextures,watchView,watchLight}=street93;
-const {watchInstances,rasterWatch,watchGBuffer}=street106;
-const {backdropData,shadeWatch}=street107;
-const {lightHeights,watchLightField}=street96;
-const {watchReflection}=street108;
-const {buildWatchGL}=street112;
+const {buildWatchStreet}=street96;
+const {watchTextures,watchView,watchLight}=street97;
+const {watchInstances,rasterWatch,watchGBuffer}=street110;
+const {backdropData,shadeWatch}=street111;
+const {lightHeights,watchLightField}=street100;
+const {watchReflection}=street112;
+const {buildWatchGL}=street116;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -21660,11 +22461,11 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street114=(()=>{
-const {watchSession}=street100;
-const {watchControls}=street101;
-const {watchHud}=street103;
-const {mountWatchDisplay}=street113;
+const street118=(()=>{
+const {watchSession}=street104;
+const {watchControls}=street105;
+const {watchHud}=street107;
+const {mountWatchDisplay}=street117;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -21759,11 +22560,11 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street115=(()=>{
-const {watchPackage}=street99;
+const street119=(()=>{
+const {watchPackage}=street103;
 const {horizonWorlds}=street6;
-const {watchPlan,watchRecord,storeWatch}=street94;
-const {mountWatch}=street114;
+const {watchPlan,watchRecord,storeWatch}=street98;
+const {mountWatch}=street118;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

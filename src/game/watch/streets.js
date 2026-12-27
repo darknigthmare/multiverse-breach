@@ -4,11 +4,11 @@ import { KART_COURSE_LAYOUTS,kartRoadWidth,getKartUniverseTrackId } from '../kar
 import { kartTopography } from '../kart/kartTopography.js';
 import { buildLandmarkMesh } from '../kart/kartLandmarkMesh.js';
 import { groveMesh } from '../kart/kartGrove.js';
-import { front,sides } from '../kart/kartFrontageMesh.js';
+import { placeHouses } from './houses.js';
 import { colorRgba,tint } from '../kart/kart3DMath.js';
 import {
-  meshBuilder,addBox as box,addCylinder as cylinder,addQuad as quad,
-  addTriangle as tri,addTaperedBlock as plinth,mergePlaced,beam
+  addBox as box,addCylinder as cylinder,addQuad as quad,
+  addTaperedBlock as plinth,beam
 } from '../kart/kartMeshPrimitives.js';
 import { ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile } from '../mosaicRidges.js';
 import { instanceMap,material,mixColor,surface } from './mesh.js';
@@ -177,44 +177,10 @@ function landmarks(groups,plan,p,terrain){
   groups.place('return',m=>landing(m,plan.posts.length,p),east(tile),plan.street.height[tile]*rise,south(tile));
 }
 
-function lowerHouse(m,p,theme,id){
-  const high=id%2===0,h=high?13:7,w=6.9,d=6.65;
-  const stone=material(mixColor(p.brick,p.stone,.55),surface.wall);
-  const roof=material(mixColor(p.ink,p.brick,.32),surface.wall);
-  box(m,0,0,0,w,h,d,stone);
-  box(m,0,h-.21,0,w+.48,.24,d+.46,p.trim);
-  box(m,0,2.731,0,w+.23,.211,d+.22,p.brick);
-  if(['castle','voxel','snow','forest','coast','ruins'].includes(theme)){
-    const a=w*.585,b=d*.59;
-    for(const sign of [-1,1]){
-      const x=a*sign,z=b*sign;
-      quad(m,[x,h,b],[x,h,-b],[0,h+3.12,-b],[0,h+3.12,b],roof);
-      tri(m,[-a,h,z],[a,h,z],[0,h+3.12,z],stone);
-    }
-    box(m,0,h+3.051,0,.16,.152,d+1.236,p.brass);
-    box(m,-1.264,h,1.54,.52,3.12,.52,p.brick);
-  }else if(['orbital','ocean','nexus','laboratory'].includes(theme)){
-    cylinder(m,0,h,0,3.324,.622,p.base,10,3.098);
-    cylinder(m,0,h+.622,0,3.101,.206,p.blue,10,3);
-    cylinder(m,0,h+.828,0,3,high?2.585:1.04,roof,10,.713);
-    if(high)cylinder(m,0,h+3.21,0,.09,1.974,p.brass,6,.035);
-  }else{
-    plinth(m,0,h,0,w+.48,.682,d+.46,.85,roof);
-    box(m,-1.5,h+.67,.715,1.987,1.35,2.25,p.base);
-    box(m,1.98,h+.68,-1.254,.16,2.13,.16,p.brass);
-    box(m,1.98,h+2.78,-1.254,.226,.298,.226,p.fire);
-  }
-  const panels=meshBuilder();
-  for(const sign of [-1,1])front(panels,id,0,2.988,sign*(d*.5+.02),w-.481,h-3.54,sign);
-  sides(panels,id,0,2.988,0,w+.04,h-3.54,d-.462);
-  m.faceColorStart=m.colors.length;
-  mergePlaced(m,panels,0,0,0);
-}
-
 function surroundings(groups,plan,p,terrain,trees){
   const {street:s}=plan;
   const planted=trees.slice();
-  let houses=0;
+  const lots=[];
   // Do not fill the inner canals with houses. Signposted bridges and
   // architectural silhouettes are still visible from the street below.
   for(let v=-3;v<=ridgeHeight+3;v+=3)for(let u=-3;u<=ridgeWidth+3;u+=3){
@@ -227,9 +193,7 @@ function surroundings(groups,plan,p,terrain,trees){
     }
     if(!open)continue;
     if((u<8||v<5||u>36||v>27)&&hash%4!==1){
-      const k=(hash>>8)&3;
-      groups.place('house-'+k,m=>lowerHouse(m,p,terrain.theme,k),x,waterLine-.074,z,(hash%4)*quarter,.77+(hash%51)*.01);
-      houses++;
+      lots.push({x,z,hash,bearing:Math.atan2(x,-z),radius:x*x+z*z});
     }else if(hash%3!==0){
       groups.place('islet',m=>{
         cylinder(m,0,0,0,2.52,1.32,p.wall,7,1.914);
@@ -251,7 +215,8 @@ function surroundings(groups,plan,p,terrain,trees){
     groups.place('grove-'+variant,()=>groveMesh(terrain,variant),x,y+(y>=-.4?.421:0),z,
       (k%128)*.049,(y>=-.4?.034:.061)+(k%31)*.001);
   }
-  return {houses,plants:planted.length};
+  const roofs=placeHouses(groups,plan,p,terrain,lots,waterLine);
+  return {houses:lots.length,plants:planted.length,roofs};
 }
 
 export function buildWatchStreet(plan){
@@ -260,12 +225,12 @@ export function buildWatchStreet(plan){
   const {lamps,trees}=pave(groups,plan,paint);
   landmarks(groups,plan,paint,terrain);
   const welcome=watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south);
-  const {houses,plants}=surroundings(groups,plan,paint,terrain,trees);
+  const {houses,plants,roofs}=surroundings(groups,plan,paint,terrain,trees);
   const water=terrain.coastal||['reef','harbor','island','underwater'].includes(plan.street.view.basin);
   const bottom=material(mixColor(paint.ink,water?paint.mint:track.environment.ground,water?.42:.67),
     water?surface.water:surface.wall);
   groups.place('basin',m=>quad(m,[-187,0,180],[187,0,180],[187,0,-180],[-187,0,-180],bottom),0,waterLine,0);
   const models=groups.finish();
-  return {plan,track,terrain,paint,models,lamps,houses,plants,water,welcome,
+  return {plan,track,terrain,paint,models,lamps,houses,plants,roofs,water,welcome,
     tint:colorRgba(track.environment.accent).slice(0,3)};
 }

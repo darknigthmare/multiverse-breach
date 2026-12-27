@@ -60,6 +60,16 @@ function notes(data,lang){
       t('Pour un sprite indépendant, conserve le profil et les ouvertures de la maquette. Place le pivot au centre du socle. Isole le pupitre, les parties mobiles et les points lumineux. Prévois une passe opaque et une passe émissive sur fond transparent.',
         'For a separate sprite, preserve the silhouette and openings of the model. Centre the pivot at the foot of the plinth. Separate the control desk, moving parts and light sources. Supply opaque and emissive passes with transparent backgrounds.'),'');
   }
+  lines.push(t('Autour du quartier','District perimeter'),'');
+  for(const roof of data.roofs){
+    const deck=[];
+    if(roof.outbound)deck.push(t('balcon d’aller doré','gold outbound balcony'));
+    if(roof.returning)deck.push(t('balcon de retour bleu','blue return balcony'));
+    lines.push(roof.name+' · '+roof.title[k],
+      t('Secteur de la traverse ','Traverse sector ')+roof.sector+'/9 · '+t('palier ','level ')+roof.level,
+      t('Hauteur sous la toiture ','Height to cornice ')+roof.height.toFixed(2)+' m',
+      deck.join(' + ')||t('Aucun balcon de collecte','No pickup balcony'),'');
+  }
   return lines.join('\n');
 }
 

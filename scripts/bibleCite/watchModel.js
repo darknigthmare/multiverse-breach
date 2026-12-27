@@ -148,7 +148,7 @@ export function watchSurvey(scene,state){
   return {
     version:1,world:plan.world,course:scene.track.id,route:plan.id,par:plan.par,entrance:point(s.initial),
     axes:{east:'+X',up:'+Y',south:'+Z',unit:'metre'},
-    title:s.title,ending:s.final,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
+    title:s.title,ending:s.final,roofs:scene.roofs,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
     legend:['void','perimeter','street','landing','bridge','plinth'],
     tiles:Array.from(s.floor),levels:Array.from(s.height),
     posts:plan.posts.map((p,i)=>({
@@ -182,6 +182,8 @@ export function encodeWatchModel(scene,maps,frame){
     const mesh=meshes.push({name,primitives})-1;
     const children=[],entry={name,children};
     roots.push(nodes.push(entry)-1);
+    const roof=scene.roofs.find(r=>r.name===name);
+    if(roof)entry.extras={...roof};
     const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
     if(slot){
       const post=plan.posts[Number(slot[1])];

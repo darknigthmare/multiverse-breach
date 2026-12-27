@@ -124,6 +124,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Traverse | Rues de neuf secteurs placés à la main avec deux tournées de trois plis | **525/525 · 100 %** |
 | Traverse | Tournées distinctes à l’aller et au retour | **1 050/1 050 · 100 %** |
 | Traverse | Réceptions au centre vérifiées sur les tracés publiés | **3 150/3 150 · 100 %** |
+| Cité et Traverse | Secteurs du parcours de profil retrouvés dans les 525 quartiers 3D avec leur toiture, leur palier et leurs balcons | **4 725/4 725 · 100 %** |
 | Traverse | Secteurs illustrés avec raccords de terrain et deux calques isolables | **4 725/4 725 · 100 %** |
 | Traverse | Consignes de dessin composées depuis le plan, par secteur, sens et langue | **18 900/18 900 · 100 %** |
 | Traverse | Tournées guidées à quatre cadences simulées de 10 à 60 images par seconde | **4 200/4 200 · 100 %** |
