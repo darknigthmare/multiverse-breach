@@ -1,4 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {courseModel} from './courseModel.js';
 import {districtHorizon} from '../../src/game/architecturalHorizons.js';
 import {courseGate,courseGrove,courseProps,propEnglish,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
 
@@ -7,6 +8,7 @@ function Panel({track,lang,save}){
   const t=(fr,en)=>lang==='en'?en:fr;
   const [index,select]=useState(0),[turn,rotate]=useState(0);
   const [map,choose]=useState('albedo');
+  const [exportState,report]=useState('');
   const view=useRef(null),sheet=useRef(null),live=useRef(null);
   const items=courseProps(track),prop=items[index];
   const label=l=>(lang==='en'&&propEnglish(track,l))||
@@ -18,6 +20,16 @@ function Panel({track,lang,save}){
   const filename=(canvas,id)=>canvas.toBlob(blob=>{
     if(blob)save(blob,id+'.png');
   });
+  const saveModel=async()=>{
+    report('saving');
+    try{
+      const data=await courseModel(track,prop);
+      save(data,objectName+'.glb');
+      report('');
+    }catch{
+      report('error');
+    }
+  };
   const saveSheet=()=>{
     const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
     canvas.width=4*propSize;canvas.height=2*propSize;
@@ -64,9 +76,16 @@ function Panel({track,lang,save}){
       <div className="prop-actions">
         <button id="prop-save" onClick={()=>filename(view.current,objectName+'-'+turn*45)}>{t('Vue · PNG','View · PNG')}</button>
         <button id="prop-sheet" onClick={saveSheet}>{t('8 vues · PNG','8 views · PNG')}</button>
+        <button type="button" id="prop-model" onClick={saveModel} disabled={exportState==='saving'}>
+          {exportState==='saving'?t('Assemblage…','Assembling…'):t('Objet 3D · GLB','3D model · GLB')}
+        </button>
       </div>
+      {exportState==='error'&&<p role="alert">{t('L’export 3D a échoué. Ferme les autres ateliers et réessaie.',
+        'Could not export the model. Close other workshops and try again.')}</p>}
       <p>{t('Planche de 4 × 2 vues de 384 px. Aligne le pied du décor sur (192, 381).',
         'A sheet of 4 × 2 views at 384 px. Align the foot of the model with (192, 381).')}</p>
+      <p>{t('Le modèle 3D est posé au sol. Son emplacement mesure 2 m sur son plus grand axe. Le fichier inclut les matériaux et les dimensions de course.',
+        'The model stands at ground level. Its lot measures 2 m along the longest axis. Materials and race dimensions are included.')}</p>
     </div>
     <div>
       <div className="prop-actions">

@@ -1,11 +1,36 @@
 """Practice in the actual pre-race menu or in the portable field guide."""
 import argparse
+import io
+import struct
 import json
 from PIL import Image
 from pathlib import Path
 from shutil import which
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright,expect
+
+def check_model(page,panel):
+    with page.expect_download() as grab:
+        page.locator('#prop-model').click()
+    data=grab.value.path().read_bytes()
+    assert grab.value.suggested_filename.endswith('.glb')
+    magic,version,length,section,kind=struct.unpack_from('<4sIII4s',data)
+    assert (magic,version,length,kind)==(b'glTF',2,len(data),b'JSON')
+    model=json.loads(data[20:20+section])
+    n,kind=struct.unpack_from('<I4s',data,20+section)
+    binary=data[28+section:]
+    assert n==len(binary) and kind==b'BIN\x00'
+    meta=model['nodes'][0]['extras']
+    assert meta['world']=='Thalassa Mnémique'
+    assert meta['label']==('Sas des Archives de Sel' if panel else 'Corail-mémoire')
+    assert len(model.get('images',[]))==(4 if panel else 0)
+    for image in model.get('images',[]):
+        view=model['bufferViews'][image['bufferView']]
+        k=view['byteOffset']
+        with Image.open(io.BytesIO(binary[k:k+view['byteLength']])) as png:
+            assert png.format=='PNG' and png.size==(1024,512)
+            png.verify()
+    grab.value.delete()
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base')
@@ -90,7 +115,11 @@ with sync_playwright() as pw:
             expect(page.locator('#prop-view')).to_have_attribute('data-turn','7')
             page.locator('#prop-right').tap()
             expect(page.locator('#prop-view')).to_have_attribute('data-turn','0')
+            if width==1280:
+                check_model(page,False)
             page.locator('#prop-choice').select_option('1')
+            check_model(page,True)
+            check()
             if opts.output:studio.screenshot(path=opts.output/(origin+'-'+str(width)+'-architecture.png'))
             if width==1280:
                 for control,size in [('#prop-save',(384,384)),('#prop-sheet',(1536,768))]:
@@ -110,7 +139,7 @@ with sync_playwright() as pw:
                             assert image.getchannel('A').getextrema()==(0,255)
                         if kind in ['occlusion','emission']:
                             assert image.getchannel(0).tobytes()==image.getchannel(1).tobytes()
-                print('Architecture · both sprite sizes, 4 material PNG, 6 roadside models, turn controls OK',flush=True)
+                print('Architecture · solid and textured GLB, both sprite sizes, 4 material PNG, 6 roadside models, turn controls OK',flush=True)
             page.locator('#architecture summary').click()
         if not opts.base and width==1280:
             expect(page.locator('#school-course option')).to_have_count(525)

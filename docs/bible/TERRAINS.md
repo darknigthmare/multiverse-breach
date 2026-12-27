@@ -781,6 +781,16 @@ Les 501 autres circuits comptent 1 487 compositions et 25 ouvrages de quai. L’
 
 Les placements se trouvent dans `src/game/kart/studies/districts01.js` à `districts10.js`. Chaque objet est indexé par univers et par nom français dans la fiche du tracé. Pour l’assembler, positionne chaque pièce dans un cube de 100 unités. L’ordre est le nom de la pièce, son abscisse, sa base, sa profondeur, ses trois dimensions puis sa rotation facultative en degrés. Le moteur adapte ensuite le tout aux trois dimensions du lieu, pieds au sol. Le mode classique et les hauts chemins prennent leurs vues sur ce même volume.
 
+### Récupérer le volume pour la mise en scène
+
+Ouvre l’[atelier d’architecture](pilotage.html?world=Meridian%20Clockwork#architecture), choisis la Grande Horloge et clique sur **Objet 3D · GLB**. Le modèle garde le pied sur le plan Y = 0. Le plus grand côté de son emplacement mesure deux mètres à l’import. Le fichier contient les couleurs de sommets en espace linéaire et, pour les façades, les quatre PNG de 1 024 × 512 px. Le matériau des façades a un éclairage émissif fixe. Le vent, les reflets des canaux et le passage du jour à la nuit sont calculés dans le jeu.
+
+Pour replacer le modèle, lis les données du nœud dans `extras`. Divise ses coordonnées par `metresPerUnit`, applique `rotation` en radians autour de Y puis décale le centre de `x` et `z`. Pose l’objet sur le relief. Le nom local et sa traduction figurent dans `label` et `labelEn`. Dans Blender, l’importeur effectue la conversion vers Z vertical.
+
+- `python3 scripts/kart/checkArchitecture.py --sprites reperes.zip` vérifie les huit angles et conserve les planches compactes de 1 588 repères en WebP. Chaque case mesure 192 × 192 px, pied au point (96, 190,5).
+- `python3 scripts/kart/courseModels.py --archive originaux.zip` télécharge les 76 GLB des 24 univers originaux depuis la Bible et compare chaque image embarquée au PNG de la page. Ajoute `--all` pour contrôler aussi les autres exports.
+- Les cartes et les volumes s’exportent sans connexion. Les panneaux indicateurs et les enseignes du site font partie des peintures de la Cité.
+
 ### Décors en pièces détachées
 
 La [grille du Port Sans Pavillon](captures/grille-sondes.png) montre les pilotes et les châssis indépendants. Pour préparer une vue, conserve la direction du départ comme origine du panorama en boucle de 2 048 × 256 px. La caméra 3D peut doubler ou quadrupler cette résolution selon la taille de l’écran et les capacités de la carte graphique. Raccorde le bord gauche au droit, y compris les silhouettes lointaines. Garde le repère du quartier sur son propre plan. Détache les pièces qui doivent se déplacer avec le vent. Le pont, les garde-corps et les piles se posent dans la scène 3D. Le plan d’eau doit rester visible sous le tablier. La végétation doit se trouver au-delà de l’accotement. Réserve les chevrons et les marques jaunes à la lecture de la trajectoire.

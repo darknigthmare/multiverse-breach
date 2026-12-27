@@ -16,6 +16,7 @@
     "test:kart-gantries": "python3 scripts/kart/checkGantries.py",
     "test:kart-groves": "python3 scripts/kart/checkGroves.py",
     "test:kart-architecture": "python3 scripts/kart/checkArchitecture.py --all",
+    "test:kart-models": "python3 scripts/kart/courseModels.py",
     "test:kart-lighting": "python3 scripts/kart/browserKartLighting.py",
     "test:extinction": "node --no-warnings --loader ./scripts/sourceSceneTestLoader.mjs --test --test-concurrency=2 scripts/extinction*.test.mjs scripts/reauditExtinctionPerspective.test.mjs",
     "test:optics": "node --test --test-concurrency=1 scripts/sceneOptics.test.mjs scripts/gameSystemImmersion.test.mjs scripts/reducedMotion.test.mjs scripts/kart/kartLighting.test.mjs scripts/kart/kartRenderer3D.test.mjs scripts/kart/kartTopography.test.mjs",

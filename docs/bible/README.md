@@ -27,7 +27,7 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 | [Hauts chemins de Thalassa](promenades.html?world=Thalassa%20Mn%C3%A9mique) | Rejoins le Moteur de marée. G te conduit à la prochaine action. E allume la lanterne. |
 | [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
 | [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |
-| [Atelier d’architecture](pilotage.html?world=Thalassa%20Mn%C3%A9mique#architecture) | Tourne le repère de la course. Enregistre le portique, les six silhouettes du bord de piste ou une carte de matière. |
+| [Atelier d’architecture](pilotage.html?world=Thalassa%20Mn%C3%A9mique#architecture) | Tourne le repère de la course. Enregistre les huit vues en PNG, le volume en GLB, le portique, les six silhouettes du bord de piste ou une carte de matière. |
 | [Les Passeurs](passeurs.html#neris_vale) | Compare les deux ateliers, choisis une pose et isole les pièces de la tenue. |
 | [Gantelet à la première personne](passeurs.html?fps#neris_vale) | Sépare le mécanisme de la manche. |
 | [Pas de côté](bestiaire.html?world=Meridian%20Clockwork&enemy=hunt) | Évite les mâchoires, retrouve l’axe du viseur et riposte avec F. |
@@ -63,6 +63,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Kart | Repères nommés placés à la largeur, hauteur et profondeur de la fiche du circuit | **1 588/1 588 · 100 %** |
 | Kart | Repères invités assemblés individuellement à partir de volumes et d’accessoires | **1 487/1 487 · 100 %** |
 | Kart | Grands modèles invités liés à la fonction du quai ou de l’aire de départ | **25/25 · 100 %** |
+| Kart | Repères exportables en GLB avec leur emplacement, le pied au sol et les peintures des façades concernées | **1 588/1 588 · 100 %** |
 | Kart | Atlas de façades avec quatre cartes exportables | **525/525 · 100 %** |
 | Kart | Planches d’abords avec six variantes de végétation ou de relief | **525/525 · 100 %** |
 | Kart | Pont et tunnel vérifiés sur les circuits d’univers | **525/525 · 100 %** |
