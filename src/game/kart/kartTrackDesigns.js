@@ -11,7 +11,8 @@ const local = path => `https://github.com/darknigthmare/multiverse-breach/blob/m
 const ocSource = local('src/game/ocDlcPacks.js');
 const palette = (sky, ground, road, shoulder, accent, fog = sky) => ({ sky, ground, road, shoulder, accent, fog });
 const prop = (kind, label, x, z, width, height, depth, color, accent, rotation = 0) => ({
-  kind, label, x, z, width, height, depth, color, accent: accent || color, rotation
+  kind, ...(Array.isArray(label) ? { label: label[0], labelEn: label[1] } : { label }),
+  x, z, width, height, depth, color, accent: accent || color, rotation
 });
 
 export const KART_THEME_PALETTES = Object.freeze({
@@ -137,10 +138,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     checkedReference: 'Halo Studios — présentation officielle du rivage du Cartographe, consultée le 8 novembre 2026.',
     continuity: 'Halo: Combat Evolved / Installation 04 ; adaptation kart, topographie simplifiée.',
     landmarks: [
-      prop('halo-ring', 'Courbure d’Installation 04', 480, -700, 1600, 1600, 56, '#aac4c5', '#76ccd7'),
-      prop('forerunner', 'Accès Forerunner', 480, 270, 150, 125, 98, '#99a7a7', '#80dedc'),
-      prop('mountain', 'Massif de l’île', 315, 262, 112, 140, 100, '#5c6d69', '#839984'),
-      prop('rock', 'Escarpement côtier', 660, 270, 102, 70, 85, '#8d8b7e', '#aaa798')
+      prop('halo-ring', ['Courbure d’Installation 04', 'Curve of Installation 04'], 480, -700, 1600, 1600, 56, '#aac4c5', '#76ccd7'),
+      prop('forerunner', ['Accès Forerunner', 'Forerunner entrance'], 480, 270, 150, 125, 98, '#99a7a7', '#80dedc'),
+      prop('mountain', ['Massif de l’île', 'Island massif'], 315, 262, 112, 140, 100, '#5c6d69', '#839984'),
+      prop('rock', ['Escarpement côtier', 'Coastal escarpment'], 660, 270, 102, 70, 85, '#8d8b7e', '#aaa798')
     ]
   },
   Alien: {
@@ -152,10 +153,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     checkedReference: '20th Century Studios — galerie officielle d’Alien (1979), consultée le 8 novembre 2026.',
     continuity: 'Alien (1979) ; coursive kart recomposée, pas plan exact du vaisseau.',
     landmarks: [
-      prop('hangar', 'Module de maintenance', 480, 265, 210, 78, 125, '#9ba39a', '#e0d5a2'),
-      prop('pipe', 'Conduite primaire', 320, 270, 50, 150, 60, '#687671', '#c5c7b9'),
-      prop('pipe', 'Conduite secondaire', 650, 270, 50, 110, 60, '#687671', '#c5c7b9'),
-      prop('bulkhead', 'Cloison nervurée', 480, 265, 272, 118, 20, '#bac0b7', '#e0d5a2')
+      prop('hangar', ['Module de maintenance', 'Maintenance module'], 480, 265, 210, 78, 125, '#9ba39a', '#e0d5a2'),
+      prop('pipe', ['Conduite primaire', 'Primary conduit'], 320, 270, 50, 150, 60, '#687671', '#c5c7b9'),
+      prop('pipe', ['Conduite secondaire', 'Secondary conduit'], 650, 270, 50, 110, 60, '#687671', '#c5c7b9'),
+      prop('bulkhead', ['Cloison nervurée', 'Ribbed bulkhead'], 480, 265, 272, 118, 20, '#bac0b7', '#e0d5a2')
     ]
   },
   Aliens: {
@@ -165,9 +166,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     palette: palette('#17252e', '#273b42', '#586c74', '#c29a56', '#74c4d3'),
     description: 'La route de service contourne les modules bas de la colonie et le processeur atmosphérique ; les conduites et passerelles restent extérieures à la trajectoire.',
     landmarks: [
-      prop('reactor', 'Processeur atmosphérique', 480, 250, 166, 188, 120, '#6a7e85', '#c8a85d'),
-      prop('hangar', 'Module de colonie', 320, 260, 105, 50, 80, '#697c82', '#c6b995'),
-      prop('hangar', 'Module d’exploitation', 665, 270, 105, 50, 80, '#697c82', '#c6b995')
+      prop('reactor', ['Processeur atmosphérique', 'Atmosphere processor'], 480, 250, 166, 188, 120, '#6a7e85', '#c8a85d'),
+      prop('hangar', ['Module de colonie', 'Colony module'], 320, 260, 105, 50, 80, '#697c82', '#c6b995'),
+      prop('hangar', ['Module d’exploitation', 'Operations module'], 665, 270, 105, 50, 80, '#697c82', '#c6b995')
     ]
   },
   'Star Wars': {
@@ -178,10 +179,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     checkedReference: 'Lucasfilm — Databank Mos Espa Grand Arena et Boonta Eve Classic, consulté le 8 novembre 2026.',
     continuity: 'Star Wars: The Phantom Menace ; tracé kart original inspiré du lieu.',
     landmarks: [
-      prop('hangar', 'Tribunes de Mos Espa', 480, 265, 180, 65, 96, '#c5aa83', '#e7c9a1'),
-      prop('mountain', 'Aiguille de canyon', 300, 255, 90, 190, 84, '#ab8054', '#d6ac79'),
-      prop('mountain', 'Arête érodée', 665, 255, 100, 140, 84, '#a17c56', '#d6ac79'),
-      prop('arch', 'Arche de roche', 480, -55, 185, 120, 40, '#c19b6c', '#d6ac79')
+      prop('hangar', ['Tribunes de Mos Espa', 'Mos Espa stands'], 480, 265, 180, 65, 96, '#c5aa83', '#e7c9a1'),
+      prop('mountain', ['Aiguille de canyon', 'Canyon spire'], 300, 255, 90, 190, 84, '#ab8054', '#d6ac79'),
+      prop('mountain', ['Arête érodée', 'Eroded ridge'], 665, 255, 100, 140, 84, '#a17c56', '#d6ac79'),
+      prop('arch', ['Arche de roche', 'Rock arch'], 480, -55, 185, 120, 40, '#c19b6c', '#d6ac79')
     ]
   },
   Stargate: {
@@ -190,10 +191,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'La pyramide domine le désert. La Porte et ses chevrons servent de repère au bord du parvis, sans téléporter le kart au-delà des contrôles de tour.',
     references: [local('DLC/Stargate/data/loreDescriptions.js'), local('DLC/Stargate/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('pyramid', 'Pyramide d’Abydos', 480, 260, 195, 175, 145, '#ad8958', '#d9bb86'),
-      prop('ring', 'Porte des étoiles', 480, -22, 132, 132, 17, '#6e777b', '#f3c76f'),
-      prop('sandstone-terrace', 'Parvis abydonien', 300, 270, 74, 50, 72, '#bda276', '#e0c08e'),
-      prop('rock', 'Affleurement du désert', 670, 265, 92, 56, 84, '#aa895f', '#d6b586')
+      prop('pyramid', ['Pyramide d’Abydos', 'Abydos pyramid'], 480, 260, 195, 175, 145, '#ad8958', '#d9bb86'),
+      prop('ring', ['Porte des étoiles', 'Stargate'], 480, -22, 132, 132, 17, '#6e777b', '#f3c76f'),
+      prop('sandstone-terrace', ['Parvis abydonien', 'Abydos forecourt'], 300, 270, 74, 50, 72, '#bda276', '#e0c08e'),
+      prop('rock', ['Affleurement du désert', 'Desert outcrop'], 670, 265, 92, 56, 84, '#aa895f', '#d6b586')
     ]
   },
   'Stargate Atlantis': {
@@ -207,10 +208,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     descriptionEn: 'Leave the Atlantis Gate Room and follow the sea wall between the Ancient towers.',
     description: 'Quitte la salle de la Porte et longe les digues entre les tours des Anciens.',
     landmarks: [
-      prop('spire', 'Tour centrale', 480, 255, 86, 220, 90, '#a6b6bc', '#87d5e6'),
-      prop('tower', 'Tour des quais', 320, 265, 68, 140, 72, '#8f9fa9', '#8bcfdb'),
-      prop('ring', 'Salle de la Porte', 553, 265, 81, 90, 16, '#6695a5', '#c4ebff'),
-      prop('tower', 'Tour du conseil', 660, 265, 68, 115, 72, '#8f9fa9', '#8bcfdb')
+      prop('spire', ['Tour centrale', 'Central tower'], 480, 255, 86, 220, 90, '#a6b6bc', '#87d5e6'),
+      prop('tower', ['Tour des quais', 'Dock tower'], 320, 265, 68, 140, 72, '#8f9fa9', '#8bcfdb'),
+      prop('ring', ['Salle de la Porte', 'Gate room'], 553, 265, 81, 90, 16, '#6695a5', '#c4ebff'),
+      prop('tower', ['Tour du conseil', 'Council tower'], 660, 265, 68, 115, 72, '#8f9fa9', '#8bcfdb')
     ]
   },
   'Stargate Universe': {
@@ -225,10 +226,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     descriptionEn: 'From the Destiny observation gallery, follow the amber lights past the engineering core.',
     description: 'Depuis la galerie d’observation du Destiny, suis les lumières ambre autour du noyau technique.',
     landmarks: [
-      prop('bulkhead', 'Galerie d’observation', 305, 261, 89, 114, 34, '#796c59', '#efb366'),
-      prop('hangar', 'Noyau technique', 480, 270, 170, 92, 104, '#756e5b', '#c8b17f'),
-      prop('arch', 'Nervures de coursive', 480, 270, 236, 116, 22, '#92856a', '#c8b17f'),
-      prop('pipe', 'Conduite ancienne', 665, 260, 50, 105, 40, '#5f6359', '#b6cbd0')
+      prop('bulkhead', ['Galerie d’observation', 'Observation gallery'], 305, 261, 89, 114, 34, '#796c59', '#efb366'),
+      prop('hangar', ['Noyau technique', 'Engineering core'], 480, 270, 170, 92, 104, '#756e5b', '#c8b17f'),
+      prop('arch', ['Nervures de coursive', 'Corridor ribs'], 480, 270, 236, 116, 22, '#92856a', '#c8b17f'),
+      prop('pipe', ['Conduite ancienne', 'Ancient conduit'], 665, 260, 50, 105, 40, '#5f6359', '#b6cbd0')
     ]
   },
   Sonic: {
@@ -241,10 +242,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     checkedReference: 'SEGA — présentation et captures Green Hill de Sonic Mania, consultée le 8 novembre 2026.',
     continuity: 'Green Hill, adaptation kart ; pas une reproduction du niveau original.',
     landmarks: [
-      prop('checker-hill', 'Falaise à damier', 480, 260, 160, 125, 116, '#aa7043', '#67c348'),
-      prop('palm', 'Palmier de Green Hill', 310, 265, 66, 135, 60, '#518c46', '#b48b52'),
-      prop('palm', 'Palmier du rivage', 665, 255, 66, 115, 60, '#518c46', '#b48b52'),
-      prop('ring', 'Anneau de repère', 480, -30, 112, 112, 12, '#eec744', '#fff18c')
+      prop('checker-hill', ['Falaise à damier', 'Chequered cliff'], 480, 260, 160, 125, 116, '#aa7043', '#67c348'),
+      prop('palm', ['Palmier de Green Hill', 'Green Hill palm'], 310, 265, 66, 135, 60, '#518c46', '#b48b52'),
+      prop('palm', ['Palmier du rivage', 'Shore palm'], 665, 255, 66, 115, 60, '#518c46', '#b48b52'),
+      prop('ring', ['Anneau de repère', 'Marker ring'], 480, -30, 112, 112, 12, '#eec744', '#fff18c')
     ]
   },
   Minecraft: {
@@ -255,10 +256,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     references: ['https://www.minecraft.net/en-us/about-minecraft'],
     checkedReference: 'Mojang — présentation officielle du monde en blocs, consultée le 8 novembre 2026.',
     landmarks: [
-      prop('block', 'Terrasse de pierre', 480, 275, 142, 68, 100, '#8f9392', '#c1c4bf'),
-      prop('voxel-tree', 'Chêne cubique', 310, 260, 64, 124, 64, '#658e3c', '#8a653d'),
-      prop('voxel-tree', 'Arbre du coteau', 660, 250, 70, 110, 70, '#4b7d38', '#8a653d'),
-      prop('arch', 'Entrée de mine', 480, 270, 102, 92, 28, '#7f7e78', '#b39b69')
+      prop('block', ['Terrasse de pierre', 'Stone terrace'], 480, 275, 142, 68, 100, '#8f9392', '#c1c4bf'),
+      prop('voxel-tree', ['Chêne cubique', 'Cubic oak'], 310, 260, 64, 124, 64, '#658e3c', '#8a653d'),
+      prop('voxel-tree', ['Arbre du coteau', 'Hillside tree'], 660, 250, 70, 110, 70, '#4b7d38', '#8a653d'),
+      prop('arch', ['Entrée de mine', 'Mine entrance'], 480, 270, 102, 92, 28, '#7f7e78', '#b39b69')
     ]
   },
   'Final Fantasy VII': {
@@ -270,9 +271,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     references: ['https://na.finalfantasy.com/en/titles/finalfantasy7/', 'https://blog.fr.playstation.com/2020/03/06/rinventer-midgar-les-crateurs-de-final-fantasy-vii-remake-racontent-la-reconstruction-de-la-ville-emblmatique-sur-ps4/'],
     checkedReference: 'Square Enix et entretien officiel PlayStation sur Midgar, consultés le 8 novembre 2026.',
     landmarks: [
-      prop('reactor', 'Réacteur Mako', 480, 260, 155, 210, 108, '#707d78', '#75e7bb'),
-      prop('pipe', 'Conduite Mako', 320, 270, 62, 110, 62, '#7d897e', '#7fe9c1'),
-      prop('tower', 'Pile de service', 665, 265, 80, 164, 70, '#52616b', '#a0bfb3')
+      prop('reactor', ['Réacteur Mako', 'Mako reactor'], 480, 260, 155, 210, 108, '#707d78', '#75e7bb'),
+      prop('pipe', ['Conduite Mako', 'Mako pipeline'], 320, 270, 62, 110, 62, '#7d897e', '#7fe9c1'),
+      prop('tower', ['Pile de service', 'Service stack'], 665, 265, 80, 164, 70, '#52616b', '#a0bfb3')
     ]
   },
   Naruto: {
@@ -284,10 +285,10 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     checkedReference: 'Site officiel Naruto — présentation de la première série, consultée le 8 novembre 2026.',
     continuity: 'Naruto première série, avant Shippuden.',
     landmarks: [
-      prop('house', 'Maison de Konoha', 365, 270, 102, 98, 78, '#d6b582', '#9b674b'),
-      prop('house', 'Toitures du village', 585, 275, 132, 120, 78, '#c3a379', '#8c664a'),
-      prop('gate', 'Porte de bois', 480, -35, 165, 135, 22, '#9e714c', '#c8a57b'),
-      prop('tree', 'Lisière de Konoha', 700, 270, 45, 116, 54, '#55844b', '#856d4b')
+      prop('house', ['Maison de Konoha', 'Konoha house'], 365, 270, 102, 98, 78, '#d6b582', '#9b674b'),
+      prop('house', ['Toitures du village', 'Village rooftops'], 585, 275, 132, 120, 78, '#c3a379', '#8c664a'),
+      prop('gate', ['Porte de bois', 'Timber gate'], 480, -35, 165, 135, 22, '#9e714c', '#c8a57b'),
+      prop('tree', ['Lisière de Konoha', 'Konoha woodland edge'], 700, 270, 45, 116, 54, '#55844b', '#856d4b')
     ]
   },
   'Naruto Shippuden': {
@@ -298,9 +299,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'La course passe entre des tours métalliques et des conduites ruisselantes. Le décor d’Amegakure reste distinct des maisons de Konoha.',
     references: ['https://naruto-official.com/en/anime/naruto2', local('DLC/NarutoShippuden/data/stageLoreProfiles.js')],
     landmarks: [
-      prop('tower', 'Tour d’Amegakure', 480, 270, 78, 240, 85, '#7c939b', '#a8bbc0'),
-      prop('pipe', 'Conduite verticale', 330, 260, 54, 162, 50, '#667f89', '#bdc9ca'),
-      prop('tower', 'Tour de pluie', 650, 260, 65, 182, 70, '#6f848d', '#a8bbc0')
+      prop('tower', ['Tour d’Amegakure', 'Amegakure tower'], 480, 270, 78, 240, 85, '#7c939b', '#a8bbc0'),
+      prop('pipe', ['Conduite verticale', 'Vertical pipe'], 330, 260, 54, 162, 50, '#667f89', '#bdc9ca'),
+      prop('tower', ['Tour de pluie', 'Rain tower'], 650, 260, 65, 182, 70, '#6f848d', '#a8bbc0')
     ]
   },
   'Dragon Ball Z': {
@@ -311,9 +312,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Ciel vert, eaux bleues, buttes rocheuses et arbres fins scandent les longues courbes. Le circuit reste sur une seule planète.',
     references: ['https://en.dragon-ball-official.com/news/01_1258.html', local('DLC/DragonBallZ/data/stageLoreProfiles.js')],
     landmarks: [
-      prop('rock', 'Butte namek', 470, 265, 130, 115, 100, '#8f936f', '#bbc49a'),
-      prop('tree', 'Arbre de Namek', 310, 260, 42, 152, 46, '#689f7b', '#c3c991'),
-      prop('tree', 'Arbre du rivage', 660, 270, 42, 130, 46, '#689f7b', '#c3c991')
+      prop('rock', ['Butte namek', 'Namek hillock'], 470, 265, 130, 115, 100, '#8f936f', '#bbc49a'),
+      prop('tree', ['Arbre de Namek', 'Namek tree'], 310, 260, 42, 152, 46, '#689f7b', '#c3c991'),
+      prop('tree', ['Arbre du rivage', 'Shore tree'], 660, 270, 42, 130, 46, '#689f7b', '#c3c991')
     ]
   },
   'The Lord of the Rings': {
@@ -323,9 +324,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'La tour sombre, les arêtes volcaniques et les contreforts écrasent la route de cendre. Cette adaptation de course n’ajoute pas d’événement à la Guerre de l’Anneau.',
     references: [local('DLC/TheLordOfTheRings/data/expandedUniverses.js')],
     landmarks: [
-      prop('tower', 'Barad-dûr — silhouette', 480, 265, 88, 305, 94, '#343138', '#b96b46'),
-      prop('spire', 'Contrefort noir', 335, 260, 76, 160, 72, '#3c3a3c', '#866b5d'),
-      prop('mountain', 'Relief volcanique', 665, 265, 108, 180, 90, '#443a39', '#b96340')
+      prop('tower', ['Barad-dûr — silhouette', 'Barad-dûr silhouette'], 480, 265, 88, 305, 94, '#343138', '#b96b46'),
+      prop('spire', ['Contrefort noir', 'Black buttress'], 335, 260, 76, 160, 72, '#3c3a3c', '#866b5d'),
+      prop('mountain', ['Relief volcanique', 'Volcanic ridge'], 665, 265, 108, 180, 90, '#443a39', '#b96340')
     ]
   },
   'Half-Life': {
@@ -336,9 +337,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Les immeubles vieillissants cèdent devant les volumes métalliques du Combine ; la Citadelle sert de point de repère lointain.',
     references: [local('DLC/HalfLife/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('spire', 'Citadelle', 480, -220, 146, 680, 130, '#526975', '#91d1e2'),
-      prop('house', 'Immeuble de Cité 17', 350, 270, 120, 130, 90, '#aaa08a', '#6b7775'),
-      prop('gate', 'Barrage Combine', 610, 260, 110, 100, 30, '#4b636e', '#9dcdda')
+      prop('spire', ['Citadelle', 'Citadel'], 480, -220, 146, 680, 130, '#526975', '#91d1e2'),
+      prop('house', ['Immeuble de Cité 17', 'City 17 apartments'], 350, 270, 120, 130, 90, '#aaa08a', '#6b7775'),
+      prop('gate', ['Barrage Combine', 'Combine checkpoint'], 610, 260, 110, 100, 30, '#4b636e', '#9dcdda')
     ]
   },
   Portal: {
@@ -347,9 +348,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Panneaux blancs modulaires, travées de test et deux anneaux colorés composent la chambre. Les anneaux du décor ne téléportent pas le kart.',
     references: ['https://store.steampowered.com/app/620/Portal_2/'],
     landmarks: [
-      prop('hangar', 'Module de test', 480, 260, 180, 118, 110, '#e5e7de', '#6c7f83'),
-      prop('ring', 'Ouverture orange', 325, 260, 56, 92, 12, '#f2a14c', '#ffc475'),
-      prop('ring', 'Ouverture bleue', 650, 260, 56, 92, 12, '#4aafd6', '#95def1')
+      prop('hangar', ['Module de test', 'Test module'], 480, 260, 180, 118, 110, '#e5e7de', '#6c7f83'),
+      prop('ring', ['Ouverture orange', 'Orange opening'], 325, 260, 56, 92, 12, '#f2a14c', '#ffc475'),
+      prop('ring', ['Ouverture bleue', 'Blue opening'], 650, 260, 56, 92, 12, '#4aafd6', '#95def1')
     ]
   },
   'Resident Evil': {
@@ -359,9 +360,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Le bâtiment de briques, son porche et les barrières de rue structurent un détour autour du R.P.D. Le brouillard n’emprunte pas les symboles de Silent Hill.',
     references: ['https://game.capcom.com/residentevil/', local('DLC/ResidentEvil/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('house', 'Commissariat R.P.D.', 480, 270, 205, 140, 105, '#827469', '#b6b3a4'),
-      prop('arch', 'Porche', 480, 280, 84, 86, 26, '#b9b4a1', '#c9c0aa'),
-      prop('tower', 'Immeuble de Raccoon City', 680, 265, 66, 138, 76, '#6a706d', '#a3b0af')
+      prop('house', ['Commissariat R.P.D.', 'R.P.D. station'], 480, 270, 205, 140, 105, '#827469', '#b6b3a4'),
+      prop('arch', ['Porche', 'Portico'], 480, 280, 84, 86, 26, '#b9b4a1', '#c9c0aa'),
+      prop('tower', ['Immeuble de Raccoon City', 'Raccoon City apartments'], 680, 265, 66, 138, 76, '#6a706d', '#a3b0af')
     ]
   },
   'Silent Hill': {
@@ -372,9 +373,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Des façades usées se dissolvent dans une brume froide. Le parcours reste dans les rues et ne mélange pas automatiquement toutes les versions de l’Autre Monde.',
     references: ['https://www.konami.com/games/silenthill/', local('DLC/SilentHill/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('house', 'Façade abandonnée', 365, 270, 105, 110, 90, '#8a8e86', '#a6a999'),
-      prop('house', 'Bâtiment dans la brume', 610, 260, 125, 134, 96, '#7b8580', '#a3ada4'),
-      prop('tree', 'Arbre dénudé stylisé', 485, 270, 45, 135, 45, '#6c756a', '#a7b29f')
+      prop('house', ['Façade abandonnée', 'Abandoned façade'], 365, 270, 105, 110, 90, '#8a8e86', '#a6a999'),
+      prop('house', ['Bâtiment dans la brume', 'Building in the fog'], 610, 260, 125, 134, 96, '#7b8580', '#a3ada4'),
+      prop('tree', ['Arbre dénudé stylisé', 'Stylised bare tree'], 485, 270, 45, 135, 45, '#6c756a', '#a7b29f')
     ]
   },
   'Metal Gear': {
@@ -384,9 +385,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Les hangars militaires, la neige tassée et les tours de surveillance orientent la course autour de l’installation isolée.',
     references: ['https://www.konami.com/mg/', local('DLC/MetalGear/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('hangar', 'Hangar de Shadow Moses', 480, 270, 195, 105, 116, '#65767e', '#9cb6c2'),
-      prop('tower', 'Tour de garde', 310, 270, 50, 142, 50, '#647783', '#b1c7cd'),
-      prop('mountain', 'Relief enneigé', 675, 260, 100, 145, 98, '#9aadb6', '#dae3e4')
+      prop('hangar', ['Hangar de Shadow Moses', 'Shadow Moses hangar'], 480, 270, 195, 105, 116, '#65767e', '#9cb6c2'),
+      prop('tower', ['Tour de garde', 'Guard tower'], 310, 270, 50, 142, 50, '#647783', '#b1c7cd'),
+      prop('mountain', ['Relief enneigé', 'Snowy ridge'], 675, 260, 100, 145, 98, '#9aadb6', '#dae3e4')
     ]
   },
   'Mass Effect': {
@@ -397,9 +398,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Une promenade claire contourne les jardins du Présidium. Les tours et la courbe de la station restent lisibles au-dessus de la piste.',
     references: [local('DLC/MassEffect/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('spire', 'Tour du Présidium', 480, 265, 72, 210, 80, '#c4d3d6', '#8bceeb'),
-      prop('arch', 'Courbe de la Citadelle', 480, 270, 270, 160, 24, '#c9d8d6', '#abdcea'),
-      prop('tree', 'Jardin du Présidium', 310, 260, 60, 95, 62, '#628e70', '#97b892')
+      prop('spire', ['Tour du Présidium', 'Presidium Tower'], 480, 265, 72, 210, 80, '#c4d3d6', '#8bceeb'),
+      prop('arch', ['Courbe de la Citadelle', 'Citadel curve'], 480, 270, 270, 160, 24, '#c9d8d6', '#abdcea'),
+      prop('tree', ['Jardin du Présidium', 'Presidium garden'], 310, 260, 60, 95, 62, '#628e70', '#97b892')
     ]
   },
   Fallout: {
@@ -409,9 +410,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Bitume usé, baraques de récupération et entrée d’Abri encastrée dans la roche. Le numéro de l’Abri reste indéfini plutôt qu’inventé comme canon.',
     references: [local('DLC/Fallout/data/loreDescriptions.js'), local('DLC/Fallout/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('rock', 'Massif de l’Abri', 480, 260, 170, 145, 105, '#8c8c76', '#b0af8f'),
-      prop('ring', 'Porte d’Abri stylisée', 480, 295, 88, 88, 16, '#7d918e', '#b3c2a7'),
-      prop('house', 'Baraque de récupération', 660, 270, 92, 60, 72, '#9a835f', '#c5b18a')
+      prop('rock', ['Massif de l’Abri', 'Vault ridge'], 480, 260, 170, 145, 105, '#8c8c76', '#b0af8f'),
+      prop('ring', ['Porte d’Abri stylisée', 'Stylised vault door'], 480, 295, 88, 88, 16, '#7d918e', '#b3c2a7'),
+      prop('house', ['Baraque de récupération', 'Salvage shack'], 660, 270, 92, 60, 72, '#9a835f', '#c5b18a')
     ]
   },
   Doom: {
@@ -421,9 +422,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'La fonderie UAC alterne acier massif, conduites et roche martienne. Les accès de maintenance sont adaptés à la conduite au sol.',
     references: [local('DLC/Doom/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('reactor', 'Cœur de fonderie', 480, 260, 164, 182, 108, '#71604d', '#eda451'),
-      prop('pipe', 'Conduite de transfert', 320, 260, 58, 128, 62, '#7d6953', '#e7a84d'),
-      prop('mountain', 'Roche martienne', 665, 270, 100, 126, 100, '#916849', '#ba8e61')
+      prop('reactor', ['Cœur de fonderie', 'Foundry core'], 480, 260, 164, 182, 108, '#71604d', '#eda451'),
+      prop('pipe', ['Conduite de transfert', 'Transfer pipe'], 320, 260, 58, 128, 62, '#7d6953', '#e7a84d'),
+      prop('mountain', ['Roche martienne', 'Martian outcrop'], 665, 270, 100, 126, 100, '#916849', '#ba8e61')
     ]
   },
   'The Matrix': {
@@ -433,9 +434,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Tours froides, piles de béton et lumière verdâtre donnent une identité routière à la mégapole. La pluie de code reste un motif du Nexus.',
     references: [local('DLC/TheMatrix/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('tower', 'Tour de la mégapole', 375, 260, 90, 230, 92, '#5c6f60', '#a5c09b'),
-      prop('tower', 'Immeuble de bureaux', 600, 260, 114, 164, 92, '#6b786b', '#99b08f'),
-      prop('arch', 'Pile d’échangeur', 480, 270, 248, 106, 25, '#83917b', '#b5bda0')
+      prop('tower', ['Tour de la mégapole', 'City tower'], 375, 260, 90, 230, 92, '#5c6f60', '#a5c09b'),
+      prop('tower', ['Immeuble de bureaux', 'Office building'], 600, 260, 114, 164, 92, '#6b786b', '#99b08f'),
+      prop('arch', ['Pile d’échangeur', 'Interchange pier'], 480, 270, 248, 106, 25, '#83917b', '#b5bda0')
     ]
   },
   Predator: {
@@ -444,9 +445,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'La piste suit une clairière humide, des racines et des rochers ; les feuillages conservent une silhouette de jungle dense autour du couloir roulable.',
     references: ['https://www.20thcenturystudios.com/movies/predator', local('DLC/Predator/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('tree', 'Arbre de la canopée', 480, 260, 145, 216, 110, '#426d3e', '#8ba463'),
-      prop('palm', 'Palme de jungle', 310, 260, 64, 145, 62, '#558345', '#839e53'),
-      prop('rock', 'Roche humide', 660, 270, 110, 72, 86, '#636e55', '#91a378')
+      prop('tree', ['Arbre de la canopée', 'Canopy tree'], 480, 260, 145, 216, 110, '#426d3e', '#8ba463'),
+      prop('palm', ['Palme de jungle', 'Jungle palm'], 310, 260, 64, 145, 62, '#558345', '#839e53'),
+      prop('rock', ['Roche humide', 'Wet rock'], 660, 270, 110, 72, 86, '#636e55', '#91a378')
     ]
   },
   'Harry Potter': {
@@ -455,9 +456,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'Une boucle pavée relie les arches de la cour aux tours de pierre. Le paysage garde une unité de château écossais.',
     references: [local('DLC/HarryPotter/data/loreAccuratePacks.js')],
     landmarks: [
-      prop('castle', 'Tours de Poudlard', 480, 265, 185, 190, 100, '#a59b83', '#6b7c88'),
-      prop('arch', 'Arcade de la cour', 315, 270, 100, 94, 28, '#afa58a', '#c4bca7'),
-      prop('tower', 'Tour secondaire', 660, 260, 62, 170, 62, '#b2a58b', '#737f89')
+      prop('castle', ['Tours de Poudlard', 'Hogwarts towers'], 480, 265, 185, 190, 100, '#a59b83', '#6b7c88'),
+      prop('arch', ['Arcade de la cour', 'Courtyard arcade'], 315, 270, 100, 94, 28, '#afa58a', '#c4bca7'),
+      prop('tower', ['Tour secondaire', 'Side tower'], 660, 260, 62, 170, 62, '#b2a58b', '#737f89')
     ]
   },
   'Crash Bandicoot': {
@@ -468,9 +469,9 @@ export const KART_HISTORIC_TRACK_DESIGNS = Object.freeze({
     description: 'La route en terre longe des ruines massives et des palmiers ; les caisses restent des volumes de décor tant qu’aucun comportement de casse n’est joué.',
     references: [local('DLC/CrashBandicoot/data/stageLoreProfiles.js')],
     landmarks: [
-      prop('temple', 'Ruines de l’île', 480, 260, 148, 143, 112, '#a49168', '#c3ad79'),
-      prop('palm', 'Palmier de N. Sanity', 315, 265, 70, 140, 65, '#488746', '#bb965e'),
-      prop('block', 'Caisses de parcours', 660, 260, 54, 52, 54, '#ae7b43', '#d9ab68')
+      prop('temple', ['Ruines de l’île', 'Island ruins'], 480, 260, 148, 143, 112, '#a49168', '#c3ad79'),
+      prop('palm', ['Palmier de N. Sanity', 'N. Sanity palm'], 315, 265, 70, 140, 65, '#488746', '#bb965e'),
+      prop('block', ['Caisses de parcours', 'Track crates'], 660, 260, 54, 52, 54, '#ae7b43', '#d9ab68')
     ]
   }
 });

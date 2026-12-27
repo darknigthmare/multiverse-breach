@@ -99,9 +99,8 @@ function site(plan,index,wanted,kind){
     +(index===wanted?58:0)-(index===0||index===plan.segments.length-1?64:0);
   return {...raw,score};
 }
-// Give ordinary bridges and tunnels a place name in both languages. In
-// an arcade-derived course pick the closest marked building twice, reserving
-// a different one for the tunnel. Older tracks use their local shop signs.
+// Pick the closest bilingual stop, reserving a different one for the tunnel.
+// Keep the shop signs as a fallback for incomplete external scenery.
 function localSignposts(track,bridge,tunnel){
   const anchors=(track.environment?.landmarks||[]).filter(p=>
     !p.decorative&&p.label&&p.labelEn&&Number.isFinite(p.x+p.z));

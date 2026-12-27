@@ -46,6 +46,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Lignes avec six arrêts et retour au dépôt | **525/525 · 100 %** |
 | Cité | Itinéraires autorisés rejoués sur la grille | **28 350/28 350 · 100 %** |
 | Cité | Hauts chemins distincts avec un retour optimal vérifié, entre 93 et 141 actions | **525/525 · 100 %** |
+| Kart et Cité | Repères de la course et des sentiers avec noms français et anglais | **1 588/1 588 · 100 %** |
 | Cité | Repères nommés du circuit accessibles à pied depuis la boucle extérieure | **1 588/1 588 · 100 %** |
 | Cité | Passerelles qui se débloquent avec la bonne couleur ou le feu associé | **2 985/2 985 · 100 %** |
 | Cité | Relief, titre et dénouement des hauts chemins écrits sur mesure | **24/525 · 4,57 %** |

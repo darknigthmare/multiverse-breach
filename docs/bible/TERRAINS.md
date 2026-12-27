@@ -767,6 +767,10 @@ Dans **Kart**, choisis une épreuve d’univers et son pilote. La fiche de préc
 
 En course ordinaire, vise le centre des deux passages dans le même tour. La précision atteint 100 au centre. Un passage manqué se retente au tour suivant. Un demi-tour ne donne pas une seconde tentative. La carrière conserve le meilleur résultat à l’arrivée sur chaque circuit. Le temps, l’expérience et les gains du classement restent les mêmes. Les essais, le repérage, le contre-la-montre et les épreuves spéciales ont leur propre règle.
 
+### Trouver le même repère à pied
+
+Dans les 501 quartiers invités, la signalisation du pont désigne le repère nommé le plus proche. Le tunnel prend le repère le plus proche parmi ceux qui restent. Leurs deux noms existent en français et en anglais. Le carnet des hauts chemins et l’atelier d’architecture emploient les mêmes noms. Les 24 escales du Nexus gardent les noms de leurs ouvrages. Les 1 588 repères sont consultables dans les deux langues.
+
 ### Décors en pièces détachées
 
 La [grille du Port Sans Pavillon](captures/grille-sondes.png) montre les pilotes et les châssis indépendants. Pour préparer une vue, conserve la direction du départ comme origine du panorama en boucle de 2 048 × 256 px. La caméra 3D peut doubler ou quadrupler cette résolution selon la taille de l’écran et les capacités de la carte graphique. Raccorde le bord gauche au droit, y compris les silhouettes lointaines. Garde le repère du quartier sur son propre plan. Détache les pièces qui doivent se déplacer avec le vent. Le pont, les garde-corps et les piles se posent dans la scène 3D. Le plan d’eau doit rester visible sous le tablier. La végétation doit se trouver au-delà de l’accotement. Réserve les chevrons et les marques jaunes à la lecture de la trajectoire.

@@ -10,6 +10,9 @@ import {frontageMaps,facadeWidth,facadeHeight,panelSlots} from '../../src/game/k
 import {panelBuildings} from '../../src/game/kart/kartFrontageMesh.js';
 import {propFrame} from '../../src/game/kart/kartPropSprite.js';
 
+import {kartTopography} from '../../src/game/kart/kartTopography.js';
+import {ridgePlan} from '../../src/game/mosaicRidges.js';
+
 const tracks=Object.values(getKartUniverseTracks());
 test('The 29 long landmarks use the local activity, a bounded 3D model and transparent 2D views',()=>{
   const models=[];
@@ -167,4 +170,29 @@ test('The 76 named lots in the 24 original venues each have their own bounded, l
   }
   assert.equal(plates.size,24);
   assert.equal(models.size,76);
+});
+
+test('The race, architecture plates and hill walks share all 1588 bilingual stops',()=>{
+  let total=0,signs=0;
+  for(const track of tracks){
+    const world=track.universe;
+    const {bridge,tunnel}=kartTopography(track);
+    const lots=track.environment.landmarks.filter(l=>!l.decorative);
+    const {sites}=ridgePlan(world);
+    const names=lots.map(l=>[l.label,l.labelEn||circuitMonument(world,l)?.en]);
+    assert.ok(names.every(pair=>pair.every(v=>typeof v==='string'&&v.trim())),world);
+    assert.deepEqual(names,sites.map(s=>s.name),world);
+    total+=sites.length;
+    if(Object.hasOwn(originalHorizons,world))continue;
+    for(const gate of [bridge,tunnel]){
+      const nearest=lots.reduce((best,l,i)=>Math.hypot(l.x-gate.x,l.z-gate.z)<best.d
+        ? {d:Math.hypot(l.x-gate.x,l.z-gate.z),i}:best,{d:Infinity});
+      const [lot]=lots.splice(nearest.i,1);
+      const pair=[lot.label,lot.labelEn];
+      assert.ok(gate.name.every((text,i)=>text.endsWith(' · '+pair[i])),world);
+      signs++;
+    }
+  }
+  assert.equal(total,1588);
+  assert.equal(signs,1002);
 });
