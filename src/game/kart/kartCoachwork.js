@@ -1,5 +1,5 @@
 import { kartColor, buildKartMesh } from './kartModel.js';
-import { addBox, meshBuilder } from './kartMeshPrimitives.js';
+import { addBox, addQuad, meshBuilder } from './kartMeshPrimitives.js';
 import { coachPlan } from './kartCoachPlans.js';
 import { coachParts } from './kartCoachParts.js';
 
@@ -49,10 +49,31 @@ function fitCoachwork(spec, plan, mesh, mount) {
   const aero = plan.model === 'biplane';
   // The headrest supports the raised sprite on tall bodies. Its two piping
   // strips remain visible even when the driver leans towards the inside.
-  addBox(mesh, 0, .66, .431, .568, seat-.438, .146, edge);
+  addBox(mesh, 0, .66, .431, .568, seat-.325, .146, edge);
   addBox(mesh, 0, .67, .197, .526, seat-.655, .415, body);
   for (const d of [-1, 1]) {
-    addBox(mesh, .261*d, .69, .438, .044, seat-.488, .164, enamel);
+    addBox(mesh, .261*d, .69, .438, .044, seat-.367, .164, enamel);
+    // Stitched twin chevrons face the chase camera.
+    for (const y of [seat+.039, seat+.169]) {
+      const corners = [[0,y,.509], [d*.202,y+.082,.509],
+        [d*.202,y+.139,.509], [0,y+.056,.509]];
+      if (d < 0) corners.reverse();
+      addQuad(mesh, ...corners, y > seat+.1 ? cool : steel);
+    }
+  }
+  // Enclose the fixed garage steering column. The live wheel is drawn
+  // with the hands of the seated sprite and follows their steering pose.
+  if (plan.model !== 'suture-disc') {
+    addBox(mesh, 0, .565, -.403, .477, .545, .258, edge);
+    addBox(mesh, 0, 1.073, -.439, .521, .047, .209, enamel);
+    addBox(mesh, 0, .871, -.541, .352, .165, .023, body);
+    for (const d of [-1, 1]) {
+      const x = .102*d;
+      addQuad(mesh, [x-.051,.933,-.555], [x-.051,.988,-.555],
+        [x+.051,.988,-.555], [x+.051,.933,-.555], cool);
+      addQuad(mesh, [x-.045,.991,-.272], [x+.045,.991,-.272],
+        [x+.045,1.036,-.272], [x-.045,1.036,-.272], trim);
+    }
   }
   if (['clockwork', 'crystal', 'train', 'saucer'].includes(plan.model)) {
     // Bridge the low rear deck with two separate vertical supports.
@@ -92,7 +113,8 @@ function join(a, b) {
 export function buildCoachMesh(spec, base = buildKartMesh(spec)) {
   const plan = coachPlan(spec);
   if (!plan) return base;
-  const mount = sockets[plan.model];
+  // Rei's crossed sabres extend past the standard wagon lamps.
+  const mount = plan.id === 'rei_kagetsu' ? [1.223, .412, 1.012, 1.052] : sockets[plan.model];
   const body = meshBuilder();
   fitCoachwork(spec, plan, body, mount);
   const min = [...base.bounds.min], max = [...base.bounds.max];

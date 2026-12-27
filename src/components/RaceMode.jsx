@@ -23,6 +23,7 @@ import { getKartRoster,getKartHero } from '../game/kart/kartRoster.js';
 import { applyKartLivery } from '../game/kart/kartLivery.js';
 import { RALLY_TERRAIN, rallyBriefing, rallyDirections, rallyJumpSide } from '../game/kart/kartRally.js';
 import { scoutKartRoute } from '../game/kart/kartRecon.js';
+import { retroCoach } from '../game/kart/kartCoachArt.js';
 import { buildCoachMesh } from '../game/kart/kartCoachwork.js';
 import { equipCircuit } from '../game/kart/kartQuarter.js';
 import { KartRenderer3D } from '../game/kart/kartRenderer3D.js';
@@ -563,6 +564,7 @@ export default function RaceMode({
     engine.lang = raceSetupRef.current.lang;
     if(document.documentElement.dataset.gameQuarters!=='0')equipCircuit(engine);
     const coach = document.documentElement.dataset.gameCoachwork !== '0' ? buildCoachMesh : null;
+    if (coach && renderMode !== '3d') engine.coachView = retroCoach(engine);
     engineRef.current = engine;
     const rendererFailure = error => {
       if (!runGuard.isActive()) return;

@@ -435,7 +435,7 @@ export function paintRetroSky(ctx,engine,scene,light){
   if(night>.1||scene.covered){
     const kart=engine.projectRoadObject(player,player.routeSegment);
     const top=engine.projectRallyRoad(162,0);
-    if(kart&&top)for(const sign of [-1,1]){
+    if(kart&&top&&!engine.coachView?.beams(ctx,kart,top,night))for(const sign of [-1,1]){
       const x=kart.x+sign*33;
       const cone=ctx.createLinearGradient(x,kart.y,top.x,top.y);
       cone.addColorStop(0,'#fffaae88');cone.addColorStop(1,'#e1fcff00');

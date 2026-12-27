@@ -2084,6 +2084,8 @@ export class EngineRace {
     this.kartLiveryImages.clear();
     this.driverImages.clear();
     this.driverBusts.clear();
+    this.coachView?.clear();
+    this.coachView = null;
     this.panorama2D=undefined;
     this.referenceLap = null;
     this.onTrialRecord = null;
@@ -2916,7 +2918,7 @@ export class EngineRace {
       ctx.fillStyle = '#eefdf9';
       ctx.font = `${Math.max(8, 10 * p.scale)}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(kart.name, p.x,p.y-84*p.scale);
+      ctx.fillText(kart.name, p.x,p.y-(this.coachView?.active(kart)?148:84)*p.scale);
       ctx.restore();
       return;
     }
@@ -2953,7 +2955,7 @@ export class EngineRace {
     ctx.fillStyle = '#d8fffb';
     ctx.font = `${Math.max(8, 10 * p.scale)}px Share Tech Mono, monospace`;
     ctx.textAlign = 'center';
-    ctx.fillText(kart.name, p.x,p.y-84*p.scale);
+    ctx.fillText(kart.name, p.x,p.y-(this.coachView?.active(kart)?148:84)*p.scale);
   }
 
   drawRearPlayerKart(ctx) {
@@ -3010,7 +3012,7 @@ export class EngineRace {
       ctx.fillStyle = '#10131c';
       ctx.fillRect(centerX - 36, baseY - 64, 72, 36);
     }
-    if (this.player.boost > 0) {
+    if (this.player.boost > 0 && !this.coachView?.active(this.player)) {
       ctx.save();
       const fireGrad = ctx.createLinearGradient(centerX, baseY + 8, centerX, this.height + 60);
       fireGrad.addColorStop(0, 'rgba(57, 197, 187, 0.95)');
@@ -3102,6 +3104,7 @@ export class EngineRace {
   }
 
   drawCharacterKart2D(ctx, kart, x, bottom, width, height, direction = 0) {
+    if(this.coachView?.paint(ctx,kart,x,bottom,width,height,direction))return true;
     const spec = kart.kartSpec;
     const fitted = spec?.vehicleIdentity?.fit || (this.practice && !!spec?.vehicleIdentity);
     const image = fitted
