@@ -104,6 +104,33 @@ details p{max-width:90ch;margin:7px 0}
   #street-light .street-paper:has([hidden]) button:last-child{grid-column:auto}
   #street-light .street-paper:has([data-plate="mirrors"][hidden]) button:last-child{grid-column:1/-1}
 }
+#line-book{min-width:0;background:#0d1926;border:1px solid var(--line);border-radius:8px;padding:0 12px;margin:12px 0}
+#line-book summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer;min-height:44px;font-weight:600;line-height:1.28}
+#line-book summary:after{content:'＋';color:var(--tone);font-size:20px;margin-left:auto}
+#line-book[open] summary:after{content:'−'}
+#line-name{color:#ffdc95;font-size:.95rem;font-weight:550}
+#line-stage{cursor:default;display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 0 0 1px var(--line);background:#07121d}
+#line-book .line-header{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap;margin:10px 0}
+#line-book .tools{margin:0;gap:6px;flex-wrap:wrap}
+#line-book button{min-height:44px;font-size:.87rem;flex:auto;line-height:1.2}
+#line-book button:disabled{opacity:.6;cursor:auto}
+#line-book .line-marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px}
+#line-book .line-marks button{display:flex;align-items:center;text-align:left;gap:8px;padding:5px 8px;overflow-wrap:anywhere}
+#line-book .line-marks button b{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;border:1px solid currentColor}
+#line-book:not([open]) #line-name{display:none}
+#line-book .line-marks [aria-pressed=true]{background:var(--tone);color:#082532}
+#line-book .line-output{padding:10px 0 12px;border-top:1px solid var(--line)}
+#line-reading{color:var(--tone);font-variant-numeric:tabular-nums;flex:1 1 175px}
+#line-full{color:#ffe3a2;border-color:#c99568}
+#line-book p{margin:6px 0 10px;font-size:.88rem;line-height:1.45}
+#line-coda{color:var(--fg)}
+@media(max-width:560px){
+  #line-book .tools {display:flex;width:100%}
+  #line-book .line-marks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #line-book .line-marks button{padding:5px;gap:6px;font-size:.81rem}
+  #line-book .line-output button{flex:1 1 112px}
+  #line-name{max-width:85%}
+}
 </style>
 </head>
 <body>
@@ -146,6 +173,25 @@ details p{max-width:90ch;margin:7px 0}
 <button data-plate="buildings">Façades · PNG</button>
 </div>
 <p>Ces calques de 2 880 × 1 800 px se calent sur le sol de l’atelier. L’épreuve conserve les réglages ci-dessus. Ferme ce volet pour retrouver la carte d’origine.</p>
+</details>
+<details id="line-book">
+<summary>À bord de la navette <span id="line-name"></span></summary>
+<div class="line-header"><span id="line-reading" role="status"></span>
+  <div class="tools"><button id="line-pause" type="button" disabled>Pause</button>
+    <button id="line-reset" type="button">Revenir au départ</button></div>
+</div>
+<canvas id="line-stage" width="1000" height="500" aria-label="Vue depuis la navette en ville"></canvas>
+<div class="line-header">
+  <button type="button" id="line-full">Tour du quartier · 6 arrêts ↻</button>
+</div>
+<div class="line-marks" id="line-marks" role="group" aria-label="Trajets directs"></div>
+<p id="line-coda"></p>
+<p>Choisis un arrêt ou fais le tour. Pour changer le ciel, ouvre « Heure et lumière ». Le raccourci de la carte s’applique aussi à la navette. Cette visite est libre, sans écriture dans le carnet.</p>
+<div class="tools line-output">
+  <button type="button" id="line-frame">Photographie · PNG</button>
+  <button type="button" id="line-stops">Enseignes · PNG</button>
+  <button type="button" id="line-desc">Fiche de ligne · JSON</button>
+</div>
 </details>
 <div id="field"><canvas id="plan" width="2880" height="1800" aria-label="Carte du terrain. Sélectionne une destination sous la carte ou touche le sol."></canvas></div>
 <div class="tools"><select id="to" aria-label="Tracer un chemin depuis le point d’arrivée"></select>
@@ -200,4 +246,5 @@ details p{max-width:90ch;margin:7px 0}
 </dialog>
 <script type="application/json" id="data">@@places@@</script>
 <script>@@tour@@</script>
+<script type="module">@@line@@</script>
 </body></html>

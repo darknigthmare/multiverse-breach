@@ -12,6 +12,24 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Un quai au pied des relais
+
+À Thalassa, la plongeuse du Bathyphone laisse ses deux fanaux sur le ponton. Dès le premier vote, la couleur du chantier apparaît aux six arrêts. Le second rallume l’autre rive. Après avoir déposé les trois voyageurs et ramené la navette au dépôt avec **T** dans la venelle, reviens dans la rue et ouvre le plan avec **M**.
+
+Le tour part de ta position, dessert les deux relais, les trois étapes de promenade puis l’entrée du quartier. Choisis un seul arrêt pour le rejoindre directement. Tu peux descendre en chemin avec **E**, **Interagir** ou une direction. Le conducteur respecte les murs, contourne les passants et ne franchit pas une porte fermée. Il te laisse faire à pied les derniers pas des missions et des découvertes. Les défis en cours gardent la priorité.
+
+Dans la [visite du Bathyphone](cite.html?line=1&hour=18:30#universe-thalassa-mn-mique), change la lumière, ouvre le raccourci ou prends une photographie. Les commandes de la Bible restent indépendantes du carnet du jeu. Changer de quartier ou de raccourci replace la voiture au départ. Fermer puis rouvrir le volet suspend puis reprend le trajet.
+
+| Élément | Décompte |
+| --- | --- |
+| Lignes accessibles après le service | **525/525 · 100 %** |
+| Arrêts avec coordonnées et noms en français et anglais | **3 150/3 150 · 100 %** |
+| Tours simulés avec les deux états de la porte | **1 050/1 050 · 100 %** |
+| Trajets directs simulés depuis l’entrée avec les deux états de la porte | **6 300/6 300 · 100 %** |
+| Enseignes | 8 formes de véhicule, 525 motifs de verre partagés avec les cours |
+
+**Pour dessiner un arrêt**, cale le pavage sur le point des pieds, 24 unités sous la coordonnée de déplacement. Garde le verre de la cour dans le losange central et l’enseigne en laiton à droite. Les deux petites lanternes correspondent aux deux chantiers. Les cinq clous du montant marquent les trois observations réunies, la randonnée terminée, les deux traversées et le service le plus court. Préserve une assise transparente. Le PNG de 1 728 × 1 024 px contient six colonnes A, B, P1, P2, P3 et D. Ses quatre rangées montrent les deux votes isolés, les deux travaux réunis et l’ouverture de la ligne. Chaque case mesure 288 × 256 px et son ancre se trouve à (128, 196). La fiche JSON reprend les coordonnées et le texte du quartier.
+
 ### Les deux rives
 
 [Choisis ton escale](index.html#escale), l’un des 81 pilotes originaux et sa combinaison. Recherche un des 525 univers en français ou en anglais. Le bouton d’invitation permet de prendre un pilote du quartier quand il y en a un dans l’école. La flèche de retour ou le lien du sommaire conserve l’escale, la langue et l’équipage.

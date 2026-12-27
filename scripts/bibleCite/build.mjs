@@ -1,4 +1,5 @@
 import './districtRoutes.mjs';
+import { lineBook } from './lineBook.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DLC_PACK_MANIFESTS } from '../../DLC/index.js';
@@ -79,6 +80,7 @@ try {
   if(output.length!==1) throw Error('Expected a single offline script');
   const template = readFileSync(new URL('guide.html',import.meta.url),'utf8');
   const guide = template.replace('@@places@@',()=>JSON.stringify(records).replaceAll('<','\\u003c'))
+    .replace('@@line@@',()=>lineBook(records))
     .replace('@@tour@@',()=>output[0].code.replace(/<\/script/gi,'<\\/script'));
   const dest = new URL('../../docs/bible/cite.html',import.meta.url);
   if(process.argv.includes('--check')) {
