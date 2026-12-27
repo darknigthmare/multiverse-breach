@@ -103,6 +103,22 @@ def verify(page, output):
         assert (info[3]>15 if mask else info[3]==0),info
         if mask==15:page.screenshot(path=output/'fps-enhanced.png')
     assert page.evaluate('renderer.mirror.w===420 && renderer.bloom.ready')
+    # Exercise FXAA independently of bloom. The overlay canvas and billboard
+    # clipping must retain the full logical resolution.
+    page.evaluate("""Object.assign(document.documentElement.dataset,
+       {gameEffects:'1',gameEdges:'0',gameQuality:'quality'});draw();window.sharp=pixels();
+       document.documentElement.dataset.gameEdges='1';draw();""")
+    assert page.evaluate('changed(sharp)>100 && renderer.status==="ready" && !renderer.bloom.failed')
+    for profile,width,height in [('performance',512,262),('balanced',680,348),('quality',840,430)]:
+        result=page.evaluate("""profile=>{
+          Object.assign(document.documentElement.dataset,{gameQuality:profile,gameEffects:'15'});draw();
+          return [renderer.canvas.width,renderer.canvas.height,renderer.decals.canvas.width,
+            renderer.decals.canvas.height,renderer.status,renderer.gl.getError()];
+        }""",profile)
+        assert result==[width,height,840,430,'ready',0],result
+        page.screenshot(path=output/f'fps-{profile}.png')
+    page.evaluate("Object.assign(document.documentElement.dataset,{gameEdges:'0',gameEffects:'0'});draw()")
+    assert page.evaluate('changed(lit)===0')
     page.evaluate('state.muzzle=8;draw()')
     flash = page.evaluate('changed(lit)')
     assert flash > 5000, flash

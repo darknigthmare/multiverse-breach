@@ -388,7 +388,7 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, r
   const scene = renderer?.render(world,state,drawMarks);
   ctx.save();
   drawSky(ctx, state, backdrop, width, height);
-  if (scene) ctx.drawImage(scene,0,0);
+  if (scene) ctx.drawImage(scene,0,0,width,height);
   else {
     prepareClassic(world,state);
     ctx.drawImage(world.ground.surface, 0, 0);

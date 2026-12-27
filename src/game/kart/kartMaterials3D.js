@@ -15,7 +15,7 @@ export function makeKartSurfaceGrain(size = 128) {
   return data;
 }
 
-export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8 };
+export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8, tunnel: 9, water: 10 };
 
 const FILM = `
 #ifdef KART_FILM
@@ -41,6 +41,11 @@ const SHADOW = `
 #ifdef KART_DETAIL
 ${OPTICS}
 uniform float uDistrict;
+uniform vec3 uDaylight;
+uniform float uNight;
+uniform sampler2D uSea;
+uniform vec2 uSize;
+uniform float uMirror;
 #endif
 #ifdef KART_FILM
 uniform mat4 uLight;
@@ -139,17 +144,24 @@ void main() {
   vec3 direct = vec3(1.12,0.96,0.78) * sun * visibility;
   color = linearAlbedo * mix(vec3(1.0), ambient * 0.69 + direct, uLightMix) + reflection * 0.52;
 #ifdef KART_DETAIL
+  color*=mix(vec3(1.),uDaylight,uLightMix);
+  if(uMaterial==2.){
+    float strip=smoothstep(.57,.84,max(vColor.r,max(vColor.g,vColor.b)));
+    color+=uNight*strip*vColor.rgb*.45;
+    // A broad headlamp pool leaves the racing line readable at night.
+    color+=uNight*linearAlbedo*.72*(1.-smoothstep(153.,350.,distanceToEye));
+  }
   if(paved&&uEffects.x>.5)color*=mix(.45,1.,surface.b);
   if(uEffects.y>.5&&(paved||uMaterial==5.||uMaterial==6.)){
     float f=fresnel(normal,view);
-    float wet=paved?.16+.74*smoothstep(.42,.66,texture2D(uDetail,vWorld.xz/259.).a):.68;
+    float wet=uMaterial==1.?.042:paved?.13+.42*smoothstep(.42,.66,texture2D(uDetail,vWorld.xz/259.).a):.68;
     float gloss=pow(max(0.,dot(normal,normalize(view+light))),mix(22.,88.,surface.a));
     color+=wet*(visibility*vec3(.85,.68,.46)*gloss+f*vec3(.19,.32,.49));
   }
   if(uDistrict==1.&&uMaterial==1.&&uEffects.y>.5){
-    color+=vec3(.034,.21,.23)*caustic(vWorld.xz*.052)*visibility;
+    color+=vec3(.034,.21,.23)*caustic(vWorld.xz*.052)*visibility*(1.-smoothstep(0.,8.,vWorld.y));
   }
-  if(uDistrict==2.&&abs(normal.y)<.2&&uMaterial==3.){
+  if(uDistrict==2.&&abs(normal.y)<.1&&uMaterial==3.){
     // Only the skyline receives windows. Trackside signs and gantries use scenery.
     vec2 facade=vec2(dot(vWorld.xz,vec2(normal.z,-normal.x)),vWorld.y);
     vec2 cell=facade/vec2(8.,11.);
@@ -170,6 +182,35 @@ void main() {
       * (0.34 + 1.9 * back * back) * wrap * visibility;
   }
 #endif
+  // The actual water plane sits below the bank and the roadway. The mirror
+  // is a second view of opaque scenery with the vertical axis reversed.
+  if(uMaterial==10.0){
+    vec2 uv=vWorld.xz;
+    float wave=sin(uv.y*.27+sin(uv.x*.12)*.8)+cos((uv.x-uv.y)*.083);
+    color=mix(color,uFog*.65,.3+.11*wave);
+#ifdef KART_DETAIL
+    if(uEffects.y>.5){
+      vec2 a=texture2D(uDetail,uv/92.+uClock*vec2(.014,-.023)).rg-.5;
+      vec2 b=texture2D(uDetail,uv.yx/57.+uClock*vec2(-.021,.009)).rg-.5;
+      vec2 slope=(a+b)*vec2(.55,.82);
+      vec3 n=normalize(vec3(slope.x,1.,slope.y));
+      float f=fresnel(n,view);
+      vec3 reflected=uFog;
+      if(uMirror>.5)reflected=texture2D(uSea,gl_FragCoord.xy/uSize+slope*vec2(.037,.068)).rgb;
+      float sunDisk=pow(max(0.,dot(n,normalize(view+light))),110.);
+      vec3 lagoon=mix(vec3(.003,.077,.124),vec3(.015,.40,.41),.41+wave*.15);
+      color=mix(lagoon,pow(reflected,vec3(2.2)),.32+f*.61)*uDaylight;
+      color+=visibility*(vec3(.025,.11,.14)*caustic(uv*.041)+vec3(1.,.77,.44)*sunDisk*3.1);
+    }
+#endif
+  }
+  if(uMaterial==9.0){
+    // Cut away any rib between the chase camera and the driver.
+    float fade=smoothstep(98.,148.,distanceToEye);
+    if(fade<.035)discard;
+    alpha*=fade;
+    color+=vColor.rgb*smoothstep(.68,.95,max(vColor.r,max(vColor.g,vColor.b)))*.42;
+  }
   if (uMaterial == 4.0) {
     // Keep nearby gantries and non-solid scenery from blocking a chase camera
     // during a drift or a return from off-road. Overview has zero clearance.
@@ -218,6 +259,9 @@ void main() {
     fog=1.-(1.-fog)*exp(-density*min(.21,distanceToEye*.00011));
   }
 #endif
+#ifdef KART_DETAIL
+  scatter*=uDaylight;
+#endif
   color = mix(color, pow(uFog, vec3(2.2)), fog) + scatter;
   gl_FragColor = vec4(filmic(color), alpha);
 #else
@@ -230,6 +274,9 @@ void main() {
 export const KART_SKY_FRAGMENT = FILM + `
 varying vec2 vUv;
 uniform vec3 uSky;
+#ifdef KART_FILM
+uniform float uNight;
+#endif
 uniform vec3 uFog;
 uniform vec3 uForward;
 uniform vec3 uHorizontal;
@@ -253,12 +300,12 @@ void main() {
   vec3 light = normalize(vec3(0.91,0.25,-0.38));
 #ifdef KART_FILM
   light = uSun;
-  color = pow(max(vec3(0.0), color), vec3(2.2)) + airLight(dot(ray,light), 1.0 / (0.56 + height));
+  color = pow(max(vec3(0.0), color), vec3(2.2)) + (1.-.91*uNight)*airLight(dot(ray,light), 1.0 / (0.56 + height));
 #endif
   float d = length(ray - light);
   color += vec3(1.0,0.8,0.58) * (0.68 * exp(-d * 9.0) + 0.84 * (1.0 - smoothstep(0.048,0.051,d)));
 #ifdef KART_FILM
-  color = filmic(color);
+  color = filmic(color*mix(vec3(1.),vec3(.39,.66,1.),uNight));
 #endif
   gl_FragColor = vec4(color, 1.0);
 }`;

@@ -1,3 +1,4 @@
+import { shapeTerrain } from "./kartTopography.js";
 // Column-major matrices for the kart's WebGL presentation. Simulation coordinates
 // remain EngineRace x/y; presentation uses x/z with +Y up and -Z model forward.
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -102,8 +103,8 @@ export const kartJumpHeight = remaining => {
 export function createKartTerrain(track) {
   const phase = [...(track.id || '')].reduce((n, key) => (n * 31 + key.charCodeAt(0)) % 256, 0) / 41;
   const relief = ['coast', 'desert', 'forest', 'snow', 'ruins'].includes(track.environment?.theme) ? 1.2 : 1;
-  return (x, z) => 21 + relief * (10 * Math.sin(x / 91 + phase) + 6 * Math.cos(z / 84 - phase)
-    + 4 * Math.sin((x + z) / 76));
+  return shapeTerrain(track, (x, z) => 21 + relief * (10 * Math.sin(x / 91 + phase) + 6 * Math.cos(z / 84 - phase)
+    + 4 * Math.sin((x + z) / 76)));
 }
 
 // Local +X points right, local -Z points along the lane. Central differences

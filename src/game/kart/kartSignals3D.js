@@ -61,6 +61,17 @@ export function addScoutArrow(mesh) {
 }
 
 // The same + as the lane sign. A dark diamond keeps it legible on snow.
+export function addPassageMark(mesh) {
+  // Opposed yellow brackets leave room for arrows, jump pads and pickups.
+  for (const edge of [1, -1]) for (const direction of [1, -1]) {
+    const point = (x, y, z) => [edge * x, y, direction * z];
+    for (const [w, y, color] of [[.135, 0, '#12213b'], [.067, .12, '#fff59e']]) {
+      addQuad(mesh, point(1 - w, y, 0), point(.53 - w, y, .55),
+        point(.53 + w, y, .55), point(1 + w, y, 0), color);
+    }
+  }
+}
+
 export function addLinkLight(mesh) {
   addQuad(mesh, [-10, 0, 0], [0, 0, 10], [10, 0, 0], [0, 0, -10], '#102039');
   for (const [x, z] of [[6.5, 1.65], [1.65, 6.5]]) {

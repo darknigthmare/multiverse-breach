@@ -1,3 +1,4 @@
+import { kartTopography } from '../game/kart/kartTopography.js';
 import { sceneEffects } from '../game/sceneOptics.js';
 import { DISPLAY_PREFERENCES_EVENT } from '../game/displayPreferences.js';
 import { laneHint, glassAward } from '../game/glassChallenges.js';
@@ -240,7 +241,7 @@ const seriesTitles = {
 
 // The preview is the exact ordered polyline used by both cameras and the
 // lap counter. The chevron follows the first segment from the grid.
-function KartCourseMap({ track, rally }) {
+function KartCourseMap({ track, rally, passages }) {
   const { waypoints, environment } = track;
   const [start, next] = waypoints;
   const angle = Math.atan2(next.y - start.y, next.x - start.x);
@@ -250,6 +251,9 @@ function KartCourseMap({ track, rally }) {
       strokeWidth="74" strokeLinejoin="round" />
     <polygon points={path} fill="none" stroke="#173040" strokeWidth="43" strokeLinejoin="round" />
     <polygon points={path} fill="none" stroke="#eaf7f7" strokeWidth="8" strokeDasharray="28 22" />
+    {passages && [passages.bridge, passages.tunnel].map(site =>
+      <path key={site.index} transform={`translate(${site.x} ${site.z})`}
+        d="M-9 -24 L-31 0 L-9 24 M9 -24 L31 0 L9 24" fill="none" stroke="#fff59e" strokeWidth="14" />)}
     {rally && track.rallyProfile?.map(({ segment }, i) => {
       const a = waypoints[segment], b = waypoints[(segment + 1) % waypoints.length];
       return <circle key={i} cx={(a.x + b.x) / 2} cy={(a.y + b.y) / 2} r="37"
@@ -450,6 +454,7 @@ export default function RaceMode({
   // A setup is captured at launch/restart; garage upgrades intentionally stay live.
   const raceSetupRef = useRef(null);
   const glass=glassRace(glassBook?.get(track?.universe),track,timeTrial,rally);
+  const passages = track && !timeTrial && !rally && !glass ? kartTopography(track) : null;
   raceSetupRef.current = { glass, raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, quality, lang, timeTrial, rally, linePlan, referenceLap, saveTrial: trialRecord.save };
   useEffect(() => { if (engineRef.current) engineRef.current.lang = lang; }, [lang]);
   useEffect(() => {
@@ -630,6 +635,7 @@ export default function RaceMode({
             });
           }
           setSnapshot({
+            passage: telemetry.passage,
             glassHint: laneHint(engine,engine.lang),
             rank: engine.player.rank,
             lap: displayedLap,
@@ -1170,7 +1176,7 @@ export default function RaceMode({
             <div className="race-preflight-tracks">
               {visibleTracks.map(trackOption => (
                 <button key={trackOption.id} type="button" data-track-id={trackOption.id} className={`race-track-option ${trackOption.id === trackId ? 'active' : ''}`} aria-pressed={trackOption.id === trackId} onClick={() => selectTrack(trackOption.id)} title={trackOption.description?.[lang] || trackOption.description?.fr}>
-                  <KartCourseMap track={trackOption} rally={rally} />
+                  <KartCourseMap track={trackOption} rally={rally} passages={trackOption.id === track?.id && passages} />
                   <strong>{trackOption.name[lang] || trackOption.name.fr}</strong>
                   <span>{trackOption.universe || 'Nexus de Convergence'}</span>
                   {trackOption.cityCircuit && <span>{trackOption.cityCircuit.district[lang]}</span>}
@@ -1203,6 +1209,12 @@ export default function RaceMode({
         </div>
 
         <GlassBrief run={glass} lang={lang}/>
+        {passages && <div className="kart-identity-brief kart-precision" data-kart-precision>
+          <strong>{lang === 'fr' ? 'Brevet de précision' : 'Precision badge'} · {career.precision[track.id] ?? '—'}/100</strong>
+          <span>{lang === 'fr' ? 'Vise le centre des deux marques jaunes dans le même tour.' : 'Hit both yellow marks dead centre in the same lap.'}</span>
+          <span>{[passages.bridge, passages.tunnel].sort((a,b) => a.index - b.index).map(site =>
+            site.name[lang === 'fr' ? 0 : 1]).join(' → ')}</span>
+        </div>}
         {track?.cityCircuit && <div className="kart-identity-brief kart-district-brief" role="status">
           <strong>{track.description[lang]}</strong>
           <span>{track.environment.landmarks.filter(p => !p.decorative)
@@ -1236,7 +1248,7 @@ export default function RaceMode({
       <GameHudThemeLayer theme={activeHudTheme} mode="kart" />
       {raceSystemPanel}
       <div ref={worldHudRef} className="race-world-hud" inert={Boolean(summary || runtimeError)}>
-        <div><strong>{track.name[lang] || track.name.fr}</strong>{snapshot.glassHint?<b className="gl-hint" data-glass-lanes>{snapshot.glassHint}</b>:<small>{pilotSpec?.name} · {selectedKartName} · {pilotName}</small>}</div>
+        <div><strong data-passage={Boolean(snapshot.passage)}>{snapshot.passage || track.name[lang] || track.name.fr}</strong>{snapshot.glassHint?<b className="gl-hint" data-glass-lanes>{snapshot.glassHint}</b>:<small>{pilotSpec?.name} · {selectedKartName} · {pilotName}</small>}</div>
         <button type="button" className="btn-retro" onClick={() => setRaceMenuOpen(true)} aria-haspopup="dialog">{lang === 'fr' ? 'GARAGE / COMMANDES' : 'GARAGE / CONTROLS'}</button>
         {!dedicatedSession && onPauseRequest && <button type="button" className="btn-retro" onClick={onPauseRequest}>PAUSE</button>}
         <div className="race-telemetry" role="region" aria-label={lang === 'fr' ? 'Telemetrie de course' : 'Race telemetry'}>
@@ -1335,6 +1347,10 @@ export default function RaceMode({
                 {lang === 'fr' ? 'Meilleur tour' : 'Best lap'} {formatRaceTime(Math.min(...summary.lapTimes))}
                 {' · '}Turbo ×{summary.routeTotals.boost}
                 {' · '}{lang === 'fr' ? 'Bouclier' : 'Shield'} ×{summary.routeTotals.shield}
+              </span>}
+              {summary.precision != null && <span className="kart-precision-result">
+                {lang === 'fr' ? 'Brevet de précision' : 'Precision badge'} · {summary.precision}/100
+                {summary.precision > 0 && ' · ' + (lang === 'fr' ? 'Tour ' : 'Lap ') + summary.precisionLap}
               </span>}
               {summary.draftBursts > 0 && <span>{lang === 'fr' ? 'Relances par aspiration' : 'Slipstream bursts'} ×{summary.draftBursts}</span>}
               </>}

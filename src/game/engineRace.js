@@ -1,3 +1,4 @@
+import { makePassages, crossPassage, drawPassage, passageHint } from './kart/kartPassages.js';
 import { hazardOffset, rivalItem, rivalPlan } from './kart/kartRivals.js';
 import { crossGlassLane,drawGlassLane,glassPaths } from './glassChallenges.js';
 import { raceKartFrame } from './kart/kartProjection.js';
@@ -699,6 +700,8 @@ export class EngineRace {
       accel: 320 + this.garageStats.accelBonus,
       turnRate: 3.2 + this.garageStats.turnBonus
     });
+    this.passages = this.rallyEnabled || this.timeTrialEnabled || this.glassLanes || this.scouting
+      ? null : makePassages(this.track);
     this.trial = null;
     this.rally = null;
     if (this.rallyEnabled) {
@@ -1089,6 +1092,9 @@ export class EngineRace {
     kart.x += Math.cos(kart.angle) * kart.speed * dt;
     kart.y += Math.sin(kart.angle) * kart.speed * dt;
     this.applyTrackBounds(kart, dt);
+    if (this.passages && this.countdown === 0 && kart === this.player) {
+      crossPassage(this.passages, previousX, previousY, kart, kart.routeSegment, this.time);
+    }
     if (this.rally) crossRallyFork(this, previousX, previousY, input);
     if (!input.brake) this.applyRouteChoices(kart, previousX, previousY);
     if (!input.brake) this.applyBoostPads(kart);
@@ -1335,6 +1341,7 @@ export class EngineRace {
       other.rank === (this.player.rank === 1 ? 2 : this.player.rank - 1));
     return {
       raceState: this.raceState,
+      passage: this.countdown > 0 ? '' : passageHint(this.passages, this.player, road.segment, this.time, this.lang),
       objectiveFocus: guide?.title,
       draftReady: this.draftWindow > 0,
       rival: next ? {
@@ -1921,6 +1928,7 @@ export class EngineRace {
       objectiveComplete,
       trackFragments,
       draftBursts: this.draftBursts,
+      ...(this.passages && { precision: this.passages.best, precisionLap: this.passages.bestLap }),
       rewards: {
         fragments: fragments + trackFragments,
         xp,
@@ -2791,6 +2799,11 @@ export class EngineRace {
       const p = this.projectToRearCamera(marker);
       if (p && gap < 490) projected.push({ type: 'timer', p, source: marker });
     }
+    for (const gate of this.passages?.gates || []) {
+      if (this.passages.seen & (1 << gate.id)) continue;
+      const p = this.projectToRearCamera(gate);
+      if (p && p.forward < 490) projected.push({ type: 'passage', p, source: gate });
+    }
     for (const pad of this.track.routeChoices) {
       if (!this.isRouteChoiceOpen(pad)) continue;
       const gap = ((pad.progress - this.player.routeProgress + 1) % 1) * this.track.pathMetrics.totalLength;
@@ -2856,6 +2869,10 @@ export class EngineRace {
           ctx.fillRect(x - half, y, half * 2, 2 * scale);
           for (const side of [-1, 1]) ctx.fillRect(x + side * half, y - 28 * scale, 4 * scale, 28 * scale);
           ctx.restore();
+        }
+        if (entry.type === 'passage') {
+          const radius = entry.source.radius * lerp(42, 390, entry.p.t ** 1.08) / 125;
+          drawPassage(ctx, entry.p.x, entry.p.y, radius, 0, .45);
         }
         if (entry.type === 'choice') {
           const radius = entry.source.r * lerp(42, 390, entry.p.t ** 1.08) / 125;
@@ -3349,6 +3366,9 @@ export class EngineRace {
       ctx.arc(fragment.x, fragment.y, 10, 0, TAU);
       ctx.fill();
     });
+    for (const gate of this.passages?.gates || []) {
+      if (!(this.passages.seen & (1 << gate.id))) drawPassage(ctx, gate.x, gate.y, gate.radius, gate.angle + Math.PI / 2);
+    }
     for (const pad of this.track.routeChoices) {
       if (!this.isRouteChoiceOpen(pad)) continue;
       ctx.fillStyle = pad.kind === 'boost' ? '#65f6ff' : '#ffcd70';

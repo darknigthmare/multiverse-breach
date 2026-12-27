@@ -18,7 +18,28 @@ vec3 bright(vec2 offset){
   float peak=max(c.r,max(c.g,c.b));
   return c*smoothstep(.78,.99,peak)*smoothstep(.44,.8,dot(c,vec3(.25,.55,.2)));
 }
+// Directional edge resolve. Preserve the centre opacity so the transparent
+// FPS sky and the independently drawn characters keep their own outlines.
+float luma(vec3 x){return dot(x,vec3(.299,.587,.114));}
+vec4 smoothEdge(){
+  vec4 centre=texture2D(uSource,vUv);
+  float m=luma(centre.rgb);
+  float nw=luma(texture2D(uSource,vUv-uStep).rgb);
+  float se=luma(texture2D(uSource,vUv+uStep).rgb);
+  float ne=luma(texture2D(uSource,vUv+vec2(uStep.x,-uStep.y)).rgb);
+  float sw=luma(texture2D(uSource,vUv+vec2(-uStep.x,uStep.y)).rgb);
+  float lo=min(min(nw,ne),min(sw,se)),hi=max(max(nw,ne),max(sw,se));
+  if(hi-lo<max(.038,hi*.12)||centre.a<.99)return centre;
+  vec2 slope=vec2(sw+se-nw-ne,nw+sw-ne-se);
+  float weight=1./(min(abs(slope.x),abs(slope.y))+.026+.018*(nw+ne+sw+se));
+  vec2 d=clamp(slope*weight,-5.,5.)*uStep;
+  vec3 nearSamples=.5*(texture2D(uSource,vUv+d*.16667).rgb+texture2D(uSource,vUv-d*.16667).rgb);
+  vec3 wide=.5*nearSamples+.25*(texture2D(uSource,vUv+d*.5).rgb+texture2D(uSource,vUv-d*.5).rgb);
+  float level=luma(wide);
+  return vec4(mix(centre.rgb,level<min(m,lo)||level>max(m,hi)?nearSamples:wide,.82),centre.a);
+}
 void main(){
+  if(uPass<-.5){gl_FragColor=smoothEdge();return;}
   if(uPass<.5){
     vec3 rgb=bright(vec2(1.,1.))+bright(vec2(-1.,1.))+bright(vec2(-1.,-1.))+bright(vec2(1.,-1.));
     gl_FragColor=vec4(rgb*.25,1.);
@@ -72,7 +93,7 @@ export class LightBloom {
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     }
   }
-  render(width,height,blended=false){
+  render(width,height,blended=false,smooth=false,glow=true){
     if(this.failed)return;
     const gl=this.gl,w=Math.max(1,width>>2),h=Math.max(1,height>>2);
     try{
@@ -80,7 +101,7 @@ export class LightBloom {
       if(!this.program)this.init();
       if(this.width!==width||this.height!==height){
         for(const [i,image] of this.images.entries()){
-          const format=i?gl.RGBA:gl.RGB;
+          const format=i||gl.getContextAttributes()?.alpha?gl.RGBA:gl.RGB;
           gl.bindTexture(gl.TEXTURE_2D,image);
           gl.texImage2D(gl.TEXTURE_2D,0,format,i?w:width,i?h:height,0,format,gl.UNSIGNED_BYTE,null);
         }
@@ -93,6 +114,12 @@ export class LightBloom {
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
       gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+      if(smooth){
+        gl.uniform1f(this.pass,-1);
+        gl.uniform2f(this.step,1/width,1/height);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+      }
+      if(!glow)return;
       gl.viewport(0,0,w,h);
       gl.bindFramebuffer(gl.FRAMEBUFFER,this.frame);
       for(let i=0;i<3;i++){
@@ -117,7 +144,7 @@ export class LightBloom {
     }finally{
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,width,height);
       gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-      if(!blended)gl.disable(gl.BLEND);
+      if(blended)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);
     }
   }
   dispose(){

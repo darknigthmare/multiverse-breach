@@ -129,3 +129,7 @@ body:has(.hub-screen.is-dedicated-game) .game-system-trigger { display: none; }
 .game-lighting>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:4px 12px}
 .game-lighting .game-toggle-setting{min-height:40px;line-height:1.35}
 .game-lighting .game-setting-note{margin:3px 0 6px}
+.game-lighting .game-graphics-profiles{gap:8px 12px;margin:12px 0}
+.game-graphics-profiles label{display:grid;min-width:0;gap:6px;color:var(--game-text);font-size:.92em}
+.game-graphics-profiles select{width:100%;min-width:0;min-height:44px;background:#102633;border:1px solid #599691;border-radius:6px;font:inherit;color:#e5fff7;padding:7px}
+.game-graphics-profiles select:focus-visible{outline:2px solid #ffd589;outline-offset:3px}

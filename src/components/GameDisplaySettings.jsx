@@ -77,9 +77,29 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
         <span>{fr ? 'Éclairage avancé' : 'Advanced lighting'}</span>
       </label>
       <p className="game-setting-note">{fr
-        ? 'Décors 2D et Cité, Kart 3D et Extinction avec WebGL. Sur un appareil lent, commence par couper les reflets.'
-        : '2D stages and City, 3D Kart and WebGL Extinction. On slower devices, try disabling reflections first.'}</p>
-      {preferences.enhanced && <div>
+        ? 'Le profil auto ajuste la résolution 3D selon la fluidité. Les commandes et le HUD gardent leur taille.'
+        : 'Auto adjusts 3D resolution to the frame rate. Controls and HUD keep their size.'}</p>
+      {preferences.enhanced && <>
+      <div className="game-graphics-profiles">
+        <label>{fr?'Profil 3D':'3D profile'}
+          <select data-graphics-profile value={preferences.quality} onChange={event=>change({quality:event.target.value})}>
+            <option value="auto">{fr?'Automatique':'Auto'}</option>
+            <option value="quality">{fr?'Qualité':'Quality'}</option>
+            <option value="balanced">{fr?'Équilibré':'Balanced'}</option>
+            <option value="performance">Performance</option>
+          </select>
+        </label>
+        <label>{fr?'Ciel en course':'Race sky'}
+          <select data-graphics-sky value={preferences.sky} onChange={event=>change({sky:event.target.value})}>
+            <option value="cycle">{fr?'Cycle jour et nuit':'Day and night'}</option>
+            <option value="dawn">{fr?'Aube':'Dawn'}</option>
+            <option value="day">{fr?'Jour':'Day'}</option>
+            <option value="dusk">{fr?'Crépuscule':'Dusk'}</option>
+            <option value="night">{fr?'Nuit':'Night'}</option>
+          </select>
+        </label>
+      </div>
+      <div>
         {[[RELIEF,'Relief et ombres douces','Relief and soft shadows'],
           [REFLECTION,'Reflets et eau','Reflections and water'],
           [AIR,'Brume et rayons','Fog and light shafts'],
@@ -92,7 +112,19 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
               }}/>
             <span>{fr ? label : en}</span>
           </label>)}
-      </div>}
+        <label className="game-toggle-setting">
+          <input type="checkbox" data-graphics-edges checked={preferences.edgeSmoothing}
+            onChange={event=>change({edgeSmoothing:event.target.checked})}/>
+          <span>{fr?'Anticrénelage 3D':'3D edge smoothing'}</span>
+        </label>
+        <label className="game-toggle-setting">
+          <input type="checkbox" data-graphics-weather checked={preferences.weather}
+            onChange={event=>change({weather:event.target.checked})}/>
+          <span>{fr?'Météo en course':'Race weather'}</span>
+        </label>
+      </div>
+      <p className="game-setting-note">{fr?'Le ciel et la météo du kart sont visuels. Dans la Cité, chaque quartier suit sa propre horloge.':'Race sky and weather are visual only. City districts keep their own clocks.'}</p>
+      </>}
     </fieldset>
     <label className="game-range-setting"><span>{fr ? 'Taille du texte' : 'Text size'}</span>
       <input type="range" min="1" max="1.5" step="0.05" value={preferences.textScale} onChange={event => change({ textScale: event.target.value })} />

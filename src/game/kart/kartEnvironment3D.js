@@ -1,3 +1,6 @@
+import { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc, addTaperedBlock, mergePlaced } from './kartMeshPrimitives.js';
+export { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc } from './kartMeshPrimitives.js';
+import { addKartLandscaping, addBridge, addTunnel, addDistrictHorizon, trimLandmark } from './kartRoadside.js';
 import { clamp, colorRgba, createKartTerrain, cross3, normalize3, tint } from './kart3DMath.js';
 import { KART_THEME_LANDMARKS } from './kartTrackDesigns.js';
 import { getKartTrackEnvironment } from './kartTracks.js';
@@ -11,68 +14,6 @@ export const KART_LANDMARK_KINDS = Object.freeze([
   'castle', 'house', 'checker-hill', 'frigate', 'ship', 'antenna', 'dish', 'block',
   'forerunner', 'bulkhead', 'sandstone-terrace', 'quorum', 'toll-gate'
 ]);
-
-export function meshBuilder() {
-  return { positions: [], normals: [], colors: [] };
-}
-
-export function addTriangle(mesh, a, b, c, value = '#ffffff') {
-  const cross = cross3(b.map((n, i) => n - a[i]), c.map((n, i) => n - a[i]));
-  if (Math.hypot(...cross) < 0.000001) return;
-  const normal = normalize3(cross), color = colorRgba(value);
-  mesh.positions.push(...a, ...b, ...c);
-  for (let i = 0; i < 3; i += 1) { mesh.normals.push(...normal); mesh.colors.push(...color); }
-}
-
-export function addQuad(mesh, a, b, c, d, color) {
-  addTriangle(mesh, a, b, c, color); addTriangle(mesh, a, c, d, color);
-}
-
-export function addBox(mesh, x, y, z, width, height, depth, color) {
-  const a = x - width / 2, b = x + width / 2, c = z - depth / 2, d = z + depth / 2, top = y + height;
-  addQuad(mesh, [a, top, c], [a, top, d], [b, top, d], [b, top, c], color);
-  addQuad(mesh, [a, y, d], [a, y, c], [b, y, c], [b, y, d], color);
-  addQuad(mesh, [a, y, c], [a, top, c], [b, top, c], [b, y, c], color);
-  addQuad(mesh, [b, y, d], [b, top, d], [a, top, d], [a, y, d], color);
-  addQuad(mesh, [a, y, d], [a, top, d], [a, top, c], [a, y, c], color);
-  addQuad(mesh, [b, y, c], [b, top, c], [b, top, d], [b, y, d], color);
-}
-
-export function addCylinder(mesh, x, y, z, radius, height, color, sides = 12, topRadius = radius) {
-  for (let index = 0; index < sides; index += 1) {
-    const a = index / sides * Math.PI * 2, b = (index + 1) / sides * Math.PI * 2;
-    const lowA = [x + Math.cos(a) * radius, y, z + Math.sin(a) * radius];
-    const lowB = [x + Math.cos(b) * radius, y, z + Math.sin(b) * radius];
-    const topA = [x + Math.cos(a) * topRadius, y + height, z + Math.sin(a) * topRadius];
-    const topB = [x + Math.cos(b) * topRadius, y + height, z + Math.sin(b) * topRadius];
-    addQuad(mesh, lowA, topA, topB, lowB, color);
-    addTriangle(mesh, [x, y + height, z], topB, topA, color);
-    addTriangle(mesh, [x, y, z], lowA, lowB, color);
-  }
-}
-
-export function addSphere(mesh, x, y, z, rx, ry, rz, color, sides = 10, bands = 6) {
-  const point = (longitude, latitude) => [
-    x + Math.cos(longitude) * Math.sin(latitude) * rx,
-    y + Math.cos(latitude) * ry,
-    z + Math.sin(longitude) * Math.sin(latitude) * rz
-  ];
-  for (let row = 0; row < bands; row += 1) {
-    for (let column = 0; column < sides; column += 1) {
-      const a = column / sides * Math.PI * 2, b = (column + 1) / sides * Math.PI * 2;
-      const c = row / bands * Math.PI, d = (row + 1) / bands * Math.PI;
-      addQuad(mesh, point(a, c), point(a, d), point(b, d), point(b, c), color);
-    }
-  }
-}
-
-export function addDisc(mesh, x, y, z, radius, color, sides = 24) {
-  for (let index = 0; index < sides; index += 1) {
-    const a = index / sides * Math.PI * 2, b = (index + 1) / sides * Math.PI * 2;
-    addTriangle(mesh, [x, y, z], [x + Math.cos(b) * radius, y, z + Math.sin(b) * radius],
-      [x + Math.cos(a) * radius, y, z + Math.sin(a) * radius], color);
-  }
-}
 
 function addRing(mesh, width, height, depth, color, accent, centerY = height / 2) {
   const tube = Math.min(width * 0.16, height * 0.16, depth / 2);
@@ -98,30 +39,6 @@ function addRoof(mesh, width, y, height, depth, color) {
   addQuad(mesh, [0, y + height, c], [0, y + height, d], [b, y, d], [b, y, c], color);
   addTriangle(mesh, [a, y, c], [0, y + height, c], [b, y, c], color);
   addTriangle(mesh, [b, y, d], [0, y + height, d], [a, y, d], color);
-}
-
-function addTaperedBlock(mesh, x, y, z, width, height, depth, taper, color) {
-  const a = [x - width / 2, y, z - depth / 2], b = [x + width / 2, y, z - depth / 2];
-  const c = [x + width / 2, y, z + depth / 2], d = [x - width / 2, y, z + depth / 2];
-  const p = [x - width * taper / 2, y + height, z - depth * taper / 2];
-  const q = [x + width * taper / 2, y + height, z - depth * taper / 2];
-  const r = [x + width * taper / 2, y + height, z + depth * taper / 2];
-  const s = [x - width * taper / 2, y + height, z + depth * taper / 2];
-  addQuad(mesh, a, p, q, b, color); addQuad(mesh, b, q, r, c, color);
-  addQuad(mesh, c, r, s, d, color); addQuad(mesh, d, s, p, a, color);
-  addQuad(mesh, p, s, r, q, color); addQuad(mesh, a, b, c, d, color);
-}
-
-function mergePlaced(destination, source, x, y, z, yaw = 0, scale = 1) {
-  const c = Math.cos(yaw), s = Math.sin(yaw);
-  for (let i = 0; i < source.positions.length; i += 3) {
-    const a = source.positions[i], b = source.positions[i + 1], d = source.positions[i + 2];
-    destination.positions.push(x + (a * c + d * s) * scale, y + b * scale, z + (-a * s + d * c) * scale);
-    const nx = source.normals[i], ny = source.normals[i + 1], nz = source.normals[i + 2];
-    destination.normals.push(nx * c + nz * s, ny, -nx * s + nz * c);
-  }
-  // The meshes are small but the full scenery may exceed the spread call limit.
-  for (const component of source.colors) destination.colors.push(component);
 }
 
 export function buildLandmarkMesh(landmark) {
@@ -500,6 +417,26 @@ function addTrackSigns(mesh, track, environment, terrain) {
       addBox(gate, i * 3.6, 56.5 + j * 3.5, 0, 3.6, 3.5, 8.4, (i + j) % 2 ? '#162332' : '#edfaff');
     }
   }
+  if(terrain.plan){
+    const {frame,stone,tip}=terrain.plan;
+    for(const sign of [-1,1]){
+      const x=sign*(half+10);
+      addBox(gate,x,11,0,10,3,11,frame);
+      addBox(gate,x,44,0,11,5,11,frame);
+      addBox(gate,x,65,0,14,4,10,stone);
+      addBox(gate,x,69,0,7,3,7,environment.accent);
+      const flag=x+sign*24;
+      addBox(gate,x+sign*11.5,60,0,26,2,2,frame);
+      for(const z of [-1,1]){
+        addQuad(gate,[x+sign*9,59,z],[flag,59,z],[flag,36,z],[x+sign*9,28,z],stone);
+        addQuad(gate,[x+sign*9,41,z*1.1],[flag,49,z*1.1],[flag,44,z*1.1],[x+sign*9,36,z*1.1],tip);
+      }
+      for(let j=0;j<3;j++){
+        const pad=sign*(29+j*7);
+        addQuad(gate,[pad,61,4.2],[pad+sign*4,61,4.2],[pad+sign*1,57,4.2],[pad-sign*3,57,4.2],environment.accent);
+      }
+    }
+  }
   mergePlaced(mesh, gate, start.x, terrain(start.x, start.y), start.y, -angle - Math.PI / 2);
 }
 
@@ -533,14 +470,23 @@ export function buildKartEnvironmentMesh(track) {
   };
   const xs = [-2800, -900, ...Array.from({ length: 49 }, (_, i) => i * 25 - 120), 1700, 3700];
   const zs = [-2900, -850, ...Array.from({ length: 33 }, (_, i) => i * 25 - 130), 1350, 3400];
-  const point = (x, z) => [x, terrain(x, z) - 0.7, z];
+  const bed=terrain.bed || ((x,z)=>terrain(x,z)-.7);
+  const heightRows=zs.map(z=>xs.map(x=>[x,bed(x,z),z]));
   for (let i = 1; i < xs.length; i++) {
     for (let j = 1; j < zs.length; j++) {
-      const a = xs[i - 1], b = xs[i], c = zs[j - 1], d = zs[j];
-      addQuad(mesh, point(a, c), point(a, d), point(b, d), point(b, c), environment.ground);
+      const a=heightRows[j-1],b=heightRows[j];
+      const dry=terrain.plan?.coastal;
+      const shade=dry ? tint(environment.theme==='ocean'?'#457779':'#cfac75',.9+.08*Math.sin(i+j))
+        : terrain.plan ? tint(environment.ground,.9+.14*Math.sin(i*.68)*Math.cos(j*.81)) : environment.ground;
+      addQuad(mesh,a[i-1],b[i-1],b[i],a[i],shade);
     }
   }
   finishLayer('ground');
+  if(terrain.plan?.coastal){
+    addQuad(mesh,[-2800,0,-2900],[-2800,0,3400],[3700,0,3400],[3700,0,-2900],
+      environment.theme==='ocean'?'#0c617c':'#168f9b');
+    finishLayer('water');
+  }
   addRoad(mesh, track, environment);
   addRoadDecor(mesh, track);
   // Recompute facet normals only for the deformed road. Geometry intended to
@@ -554,7 +500,8 @@ export function buildKartEnvironmentMesh(track) {
     for (let j = 0; j < 9; j++) mesh.normals[i + j] = normal[j % 3];
   }
   finishLayer('road');
-  addLandscape(mesh, environment, terrain);
+  if(terrain.plan)addDistrictHorizon(mesh,terrain,environment);
+  else addLandscape(mesh, environment, terrain);
   finishLayer('horizon');
   addTrackSigns(mesh, track, environment, terrain);
   const landmarks = environment.landmarks || [];
@@ -563,6 +510,7 @@ export function buildKartEnvironmentMesh(track) {
     if (!KART_LANDMARK_KINDS.includes(landmark.kind)) { unhandledLandmarks.push(landmark.kind); continue; }
     const x = Number(landmark.x) || 0, z = Number(landmark.z) || 0;
     const support = terrain(x, z) + (Number(landmark.y) || 0);
+    if(terrain.plan&&!landmark.y)trimLandmark(mesh,terrain,landmark,x,z,support);
     const radius = Math.min(36, landmark.width * 0.92);
     if (radius > 2 && !landmark.y) {
       for (let i = 0; i < 14; i++) {
@@ -575,10 +523,21 @@ export function buildKartEnvironmentMesh(track) {
         mesh.colors[mesh.colors.length - 5] = 0;
       }
     }
-    mergePlaced(mesh, buildLandmarkMesh(landmark), x, support - 1.2, z,
+    const plan=terrain.plan;
+    const art=plan&&landmark.decorative ? {...landmark,
+      color:['palm','tree','voxel-tree'].includes(landmark.kind)?plan.leaf:
+        ['crystal','spire'].includes(landmark.kind)?tint(environment.accent,.75):plan.frame,
+      accent:environment.accent}:landmark;
+    mergePlaced(mesh, buildLandmarkMesh(art), x, support - 1.2, z,
       Number(landmark.rotation) || 0, Number(landmark.scale) || 1);
   }
+  const plants=terrain.plan?addKartLandscaping(mesh,terrain,environment):[];
+  if(terrain.plan)addBridge(mesh,terrain,environment);
   finishLayer('scenery');
-  return { ...toMeshData(mesh), terrain, layers, environment,
+  if(terrain.plan){
+    addTunnel(mesh,terrain,environment);
+    finishLayer('tunnel');
+  }
+  return { ...toMeshData(mesh), terrain, layers, environment, plants,
     landmarkCount: landmarks.length - unhandledLandmarks.length, unhandledLandmarks };
 }

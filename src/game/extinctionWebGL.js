@@ -1,3 +1,5 @@
+import { FrameBudget, rasterSize, useEdgeSmoothing } from './graphicsProfile.js';
+import { makeMirror, freeMirror, surfaceTexture as texture } from './planarReflection.js';
 import { BLOOM, REFLECTION, OPTICS, contactMap, detailTexture, effectUniforms, sceneEffects } from './sceneOptics.js';
 import { LightBloom } from './lightBloom.js';
 import { colorRgba } from './kart/kart3DMath.js';
@@ -204,35 +206,6 @@ function program(gl,vert,frag,uniforms) {
   }
 }
 
-function texture(gl) {
-  const id=gl.createTexture();
-  if(!id)throw Error('texture');
-  gl.bindTexture(gl.TEXTURE_2D,id);
-  for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
-  for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);
-  return id;
-}
-
-function freeMirror(gl,target){
-  if(!target)return;
-  gl.deleteFramebuffer(target.frame);gl.deleteRenderbuffer(target.depth);gl.deleteTexture(target.color);
-}
-function makeMirror(gl,width,height){
-  const w=Math.max(1,width>>1),h=Math.max(1,height>>1);
-  const target={w,h,color:texture(gl),frame:gl.createFramebuffer(),depth:gl.createRenderbuffer()};
-  try{
-    if(!target.frame||!target.depth)throw Error('Reflection buffers');
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,target.frame);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,target.color,0);
-    gl.bindRenderbuffer(gl.RENDERBUFFER,target.depth);
-    gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,target.depth);
-    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Reflection target');
-    return target;
-  }catch(e){freeMirror(gl,target);throw e;}
-  finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);}
-}
 const uniforms=['uCamera','uLight','uEye','uSun','uAccent','uPoint[0]','uColor[0]',
   'uMap','uShadow','uDecal','uSize','uTexel','uLayer'];
 const layers={floor:1,cap:2,lamp:3,gold:4};
@@ -241,6 +214,7 @@ const layers={floor:1,cap:2,lamp:3,gold:4};
 // original Canvas 2D context. GPU errors only change this presentation path.
 export class ExtinctionWebGL {
   constructor(onStatus) {
+    this.budget=new FrameBudget();
     this.onStatus=onStatus;
     this.frames=0;
     this.bakes=0;
@@ -283,7 +257,7 @@ export class ExtinctionWebGL {
     gl.disable(gl.CULL_FACE);
     this.motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   }
-  optics(mask,world){
+  optics(mask,world,width,height,divisor){
     if(!mask||this.opticsError)return 0;
     const {gl}=this;
     try{
@@ -299,9 +273,9 @@ export class ExtinctionWebGL {
         gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,128,128,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,contactMap(world.arena,world.boxes));
         this.contactArena=world.arena;
       }
-      if(mask&REFLECTION&&(!this.mirror||this.mirror.w!==(world.width>>1)||this.mirror.h!==(world.height>>1))){
+      if(mask&REFLECTION&&(!this.mirror||this.mirror.w!==Math.max(1,Math.floor(width/divisor))||this.mirror.h!==Math.max(1,Math.floor(height/divisor)))){
         freeMirror(gl,this.mirror);this.mirror=null;
-        this.mirror=makeMirror(gl,world.width,world.height);
+        this.mirror=makeMirror(gl,width,height,divisor);
       }
       return mask;
     }catch(error){
@@ -367,26 +341,33 @@ export class ExtinctionWebGL {
       if(this.status==='idle')this.init();
       const {gl,canvas,decals}=this;
       if(gl.isContextLost())return null;
-      const {width,height,arena}=world;
-      const mask=this.optics(sceneEffects(),world);
+      const {arena}=world;
+      const enabled=sceneEffects();
+      const profile=this.profile=this.budget.observe(enabled&&state.phase==='running'&&!this.opticsError);
+      const {width,height}=rasterSize(world.width,world.height,profile);
+      const mask=this.optics(enabled,world,width,height,profile.mirrorDivisor);
+      const smooth=useEdgeSmoothing(mask);
       const s=mask?this.enhanced:this.surface;
       const changed=canvas.width!==width||canvas.height!==height||!this.frames;
       // The setup screen owns one immutable preview per layout. Cache only
       // the opaque terrain and transparent cutout, keeping the sky and HUD live.
-      if(!changed&&this.arena===arena&&this.preview?.state===state&&this.preview.mask===mask&&state.phase==='ready'){
+      if(!changed&&this.arena===arena&&this.preview?.state===state&&this.preview.mask===mask&&this.preview.smooth===smooth&&state.phase==='ready'){
         world.clipTop=this.preview.clipTop;
         return this.preview.canvas;
       }
       this.preview=null;
       if(this.arena!==arena)this.prepare(arena,world.boxes,world.materials);
-      const camera=extinctionCamera(state,width,height);
+      const camera=extinctionCamera(state,world.width,world.height);
       const still=this.motion?.matches||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
       const {points,colors}=extinctionLights(state,camera,still);
       if(changed){
-        canvas.width=decals.canvas.width=width;
-        canvas.height=decals.canvas.height=height;
+        canvas.width=width;canvas.height=height;
       }
-      decals.clearRect(0,0,width,height);
+      if(decals.canvas.width!==world.width||decals.canvas.height!==world.height){
+        decals.canvas.width=world.width;decals.canvas.height=world.height;
+        this.check=true;
+      }
+      decals.clearRect(0,0,world.width,world.height);
       drawMarks(decals);
       gl.viewport(0,0,width,height);
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -428,9 +409,9 @@ export class ExtinctionWebGL {
         gl.uniform1f(s.uFlip,1);
       }
       this.drawSurfaces(s,false);
-      if(mask&BLOOM){
+      if((mask&BLOOM)||smooth){
         this.bloom??=new LightBloom(gl);
-        this.bloom.render(width,height);
+        this.bloom.render(width,height,false,smooth,Boolean(mask&BLOOM));
       }
       if(changed||this.check){
         const error=gl.getError();
@@ -440,7 +421,7 @@ export class ExtinctionWebGL {
       if(gl.isContextLost())return null;
       this.frames++;
       this.change('ready');
-      world.clipTop=billboardClipTop(world.boxes,camera,width,height);
+      world.clipTop=billboardClipTop(world.boxes,camera,world.width,world.height);
       if(state.phase==='ready'){
         const snapshot=document.createElement('canvas');
         snapshot.width=width;
@@ -448,7 +429,7 @@ export class ExtinctionWebGL {
         const copy=snapshot.getContext('2d');
         if(copy){
           copy.drawImage(canvas,0,0);
-          this.preview={state,mask,canvas:snapshot,clipTop:world.clipTop};
+          this.preview={state,mask,smooth,canvas:snapshot,clipTop:world.clipTop};
           return snapshot;
         }
       }

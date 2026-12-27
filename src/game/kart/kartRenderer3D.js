@@ -1,13 +1,16 @@
-import { BLOOM, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
+import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
+import { FrameBudget, rasterSize, useEdgeSmoothing } from '../graphicsProfile.js';
+import { makeMirror, freeMirror } from '../planarReflection.js';
+import { BLOOM, REFLECTION, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
 import { LightBloom } from '../lightBloom.js';
 import {
-  SHADOW_SIZE, KART_SUN, makeShadow, freeShadow, DEPTH_VERTEX, DEPTH_FRAGMENT, lightMatrix,
+  SHADOW_SIZE, makeShadow, freeShadow, DEPTH_VERTEX, DEPTH_FRAGMENT, lightMatrix,
   MAX_PARTICLES, writeKartParticles, PARTICLE_VERTEX, PARTICLE_FRAGMENT
 } from './kartLighting.js';
 import { paletteSpriteImage } from '../spritePalette.js';
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
 import { rallyLift } from './kartRally.js';
-import { addBoostJet, addContactShadow, addItemCrate, addLinkLight, addObjectivePin, addRouteSignal, addScoutArrow, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
+import { addPassageMark, addBoostJet, addContactShadow, addItemCrate, addLinkLight, addObjectivePin, addRouteSignal, addScoutArrow, addTimingGate, addWarningRing, KART_CHOICE_COLOR, timingPostMask } from './kartSignals3D.js';
 import { KART_MATERIAL, KART_MESH_FRAGMENT, KART_SKY_FRAGMENT, makeKartSurfaceGrain } from './kartMaterials3D.js';
 import { buildKartMesh, KART_MODEL_SCALE } from './kartModel.js';
 import {
@@ -197,6 +200,7 @@ export class KartRenderer3D {
     if (!canvas?.getContext) throw new Error('A separate canvas is required for the 3D kart renderer.');
     this.canvas = canvas;
     this.options = options;
+    this.budget = new FrameBudget();
     this.quality = options.quality || 'standard';
     this.reducedMotion = options.reducedMotion ?? globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.cameraMode = options.cameraMode === 'overview' ? 'overview' : 'chase';
@@ -327,7 +331,7 @@ export class KartRenderer3D {
         };
         const mesh = compile(film + MESH_VERTEX, film + MESH_FRAGMENT, Object.keys(this.standardMesh.attributes),
           [...Object.keys(this.standardMesh.uniforms), 'uLight', 'uShadow', 'uTexel', 'uSun']);
-        const sky = compile(SKY_VERTEX, film + SKY_FRAGMENT, ['aPosition'], [...Object.keys(this.standardSky.uniforms), 'uSun']);
+        const sky = compile(SKY_VERTEX, film + SKY_FRAGMENT, ['aPosition'], [...Object.keys(this.standardSky.uniforms), 'uSun', 'uNight']);
         const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition'], ['uLightModel']);
         this.film = { mesh, sky, depth };
       } catch (error) {
@@ -345,7 +349,7 @@ export class KartRenderer3D {
           if(!this.detailMesh){
             const flags='#define KART_FILM\n#define KART_DETAIL\n';
             this.detailMesh=createProgram(gl,flags+MESH_VERTEX,flags+MESH_FRAGMENT,
-              Object.keys(this.film.mesh.attributes),[...Object.keys(this.film.mesh.uniforms),'uDetail','uClock','uEffects','uDistrict']);
+              Object.keys(this.film.mesh.attributes),[...Object.keys(this.film.mesh.uniforms),'uDetail','uClock','uEffects','uDistrict','uSea','uMirror','uSize','uDaylight','uNight']);
             this.programs.add(this.detailMesh.program);
             this.detail=detailTexture(gl);
           }
@@ -358,9 +362,100 @@ export class KartRenderer3D {
     }
   }
 
+  _drawWeather(seconds) {
+    this.weatherCount=0;
+    const type=this.light.weather;
+    const cover=this.scene.terrain.plan?.tunnel;
+    if(!cover||!type||this.cameraMode==='overview'||this.weatherError)return;
+    const gl=this.gl;
+    try{
+      if(!this.skyParticles){
+        const p=createProgram(gl,SKY_PARTICLE_VERTEX,FRAGMENT_PRECISION+SKY_PARTICLE_FRAGMENT,
+          ['aOrigin','aCorner'],['uTime','uTint','uSize','uRight','uVelocity','uEye','uViewProjection','uTunnel','uCover']);
+        this.programs.add(p.program);
+        this.weatherBuffer=this._buffer(weatherVertices());
+        this.skyParticles=p;
+      }
+      const {program,attributes:a,uniforms:u}=this.skyParticles;
+      const [n,x,y,z,w,h,color]=precipitation[type];
+      const yaw=this.camera.yaw;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER,this.weatherBuffer);
+      this._attribute(a.aOrigin,3,20,0);
+      this._attribute(a.aCorner,2,20,12);
+      gl.uniformMatrix4fv(u.uViewProjection,false,this.viewProjection);
+      gl.uniform3fv(u.uEye,this.camera.eye);
+      gl.uniform3fv(u.uRight,[-Math.sin(yaw),0,Math.cos(yaw)]);
+      gl.uniform3fv(u.uVelocity,[x,y,z]);gl.uniform2f(u.uSize,w,h);
+      gl.uniform3fv(u.uTint,colorRgba(color).slice(0,3));
+      gl.uniform1f(u.uTime,seconds);
+      gl.uniform4f(u.uTunnel,cover.x,cover.z,cover.tx,cover.tz);
+      gl.uniform2f(u.uCover,cover.span*.5,cover.margin);
+      gl.depthMask(false);gl.enable(gl.BLEND);
+      this.weatherCount=Math.round(n*this.profile.particles);
+      gl.drawArrays(gl.TRIANGLES,0,this.weatherCount*6);
+      this.drawCalls++;this.triangles+=this.weatherCount*2;
+    }catch(error){
+      this.weatherError=error.message;
+      this.options.onQualityFallback?.(error.message);
+    }finally{
+      gl.depthMask(true);
+    }
+  }
+
+  _reflectSea() {
+    const gl=this.gl, {width,height}=this.canvas;
+    const enabled=this.meshProgram===this.detailMesh && Boolean(this.effects&REFLECTION)
+      && this.scene.terrain.plan?.coastal && this.cameraMode!=='overview';
+    this.reflected=false;
+    if(!enabled){
+      if(this.sea){freeMirror(gl,this.sea);this.sea=null;}
+      return;
+    }
+    if(this.seaError)return;
+    const current=this.meshProgram;
+    gl.activeTexture(gl.TEXTURE0);
+    try{
+      const divisor=this.profile.mirrorDivisor;
+      if(!this.sea||this.sea.w!==Math.max(1,Math.floor(width/divisor))||this.sea.h!==Math.max(1,Math.floor(height/divisor))){
+        freeMirror(gl,this.sea);
+        this.sea=null;
+        this.sea=makeMirror(gl,width,height,divisor);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER,this.sea.frame);
+      gl.viewport(0,0,this.sea.w,this.sea.h);
+      gl.depthMask(true);gl.clearColor(...this.light.haze,1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      // One inexpensive pass over the static geometry. No recursive mirrors,
+      // route icons, drivers or post-processing enter the reflection texture.
+      this.meshProgram=this.standardMesh;
+      gl.useProgram(this.standardMesh.program);
+      this._sharedUniforms(this.standardMesh);
+      const u=this.standardMesh.uniforms;
+      gl.bindTexture(gl.TEXTURE_2D,this.surfaceTexture);
+      gl.uniform1i(u.uGrain,0);
+      gl.uniform1f(u.uClearance,0);
+      const mirror=scale4(1,-1,1);
+      for(const layer of this.scene.layers){
+        if(layer.material==='water'||layer.material==='ground')continue;
+        gl.uniform1f(u.uMaterial,KART_MATERIAL[layer.material]);
+        this._drawMesh(this.sceneMesh,mirror,[1,1,1,1],.53,layer);
+      }
+      this.reflected=true;
+    }catch(error){
+      this.seaError=error.message;
+      freeMirror(gl,this.sea);this.sea=null;
+      this.options.onQualityFallback?.(error.message);
+    }finally{
+      this.meshProgram=current;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(0,0,width,height);gl.clearColor(0,0,0,0);
+    }
+  }
+
   _shadowPass(engine) {
     const gl = this.gl, program = this.film.depth;
-    this.sunMatrix = lightMatrix(engine.player, this.scene.terrain);
+    this.sunMatrix = lightMatrix(engine.player, this.scene.terrain, this.light.sun);
     const cast = (mesh, model, range = mesh) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
       this._attribute(program.attributes.aPosition, 3, 40, 0);
@@ -375,7 +470,11 @@ export class KartRenderer3D {
       gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program.program);
       for (const layer of this.scene.layers) {
-        if (layer.material === 'scenery' || layer.material === 'road') cast(this.sceneMesh, this.identity, layer);
+        if(layer.material==='scenery'){
+          // Both architectural ranges are contiguous in the static vertex buffer.
+          const roof=this.scene.layers.find(l=>l.material==='tunnel');
+          cast(this.sceneMesh,this.identity,{start:layer.start,count:layer.count+(roof?.count||0)});
+        }else if(layer.material==='road')cast(this.sceneMesh,this.identity,layer);
       }
       for (const racer of [engine.player, ...(engine.opponents || [])]) {
         const height = kartJumpHeight(racer.air) + (engine.rally ? rallyLift(engine.rally.forks, racer) : 0);
@@ -462,9 +561,10 @@ export class KartRenderer3D {
   resize(width, height, pixelRatio) {
     if (this.disposed) return;
     const rect = this.canvas.getBoundingClientRect?.();
-    const size = getKartRenderSize(width || rect?.width || this.canvas.clientWidth || 960,
+    const native = getKartRenderSize(width || rect?.width || this.canvas.clientWidth || 960,
       height || rect?.height || this.canvas.clientHeight || 540,
       pixelRatio || globalThis.devicePixelRatio || 1, this.options.maxPixelRatio);
+    const size=this.profile?rasterSize(native.width,native.height,this.profile,native.pixelRatio):native;
     if (this.canvas.width !== size.width) this.canvas.width = size.width;
     if (this.canvas.height !== size.height) this.canvas.height = size.height;
     this.renderSize = size;
@@ -533,7 +633,7 @@ export class KartRenderer3D {
     const gl = this.gl, u = program.uniforms, environment = this.scene.environment;
     gl.uniformMatrix4fv(u.uViewProjection, false, this.viewProjection);
     gl.uniform3fv(u.uEye, this.camera.eye);
-    gl.uniform3fv(u.uFog, this.scene.haze);
+    gl.uniform3fv(u.uFog, this.light.haze);
     if (this.cameraMode === 'overview') {
       const d = Math.hypot(...this.camera.eye.map((v, i) => v - this.camera.target[i]));
       gl.uniform2f(u.uFogRange, d + 250, d + 1200);
@@ -545,9 +645,12 @@ export class KartRenderer3D {
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
     gl.useProgram(program.program); gl.bindBuffer(gl.ARRAY_BUFFER, this.skyBuffer);
     this._attribute(program.attributes.aPosition, 2, 8, 0);
-    if (this.cinematic) gl.uniform3fv(program.uniforms.uSun, KART_SUN);
-    gl.uniform3fv(program.uniforms.uSky, colorRgba(this.scene.environment.sky).slice(0, 3));
-    gl.uniform3fv(program.uniforms.uFog, this.scene.haze);
+    if(this.cinematic){
+      gl.uniform3fv(program.uniforms.uSun,this.light.sun);
+      gl.uniform1f(program.uniforms.uNight,this.light.night);
+    }
+    gl.uniform3fv(program.uniforms.uSky,this.light.sky);
+    gl.uniform3fv(program.uniforms.uFog,this.light.haze);
     const forward = normalize3(this.camera.target.map((v, i) => v - this.camera.eye[i]));
     const right = normalize3(cross3(forward, [0, 1, 0])), up = cross3(right, forward);
     const height = Math.tan(this.camera.fov / 2);
@@ -578,6 +681,7 @@ export class KartRenderer3D {
     const mesh = meshBuilder();
     if (id === 'shadow') addContactShadow(mesh);
     else if (id.startsWith('timer-')) addTimingGate(mesh, Number(id.slice(6)));
+    else if (id === 'passage') addPassageMark(mesh);
     else if (id === 'link') addLinkLight(mesh);
     else if (id === 'scout') addScoutArrow(mesh);
     else if (id === 'objective') addObjectivePin(mesh);
@@ -628,6 +732,11 @@ export class KartRenderer3D {
       const posts = sightTarget ? timingPostMask(model, this.camera.eye, sightTarget) : 3;
       this._drawMesh(this._primitive('timer-' + posts), model,
         active ? [1, 1, 1, 1] : [0.38, 0.56, 0.68, 1], 0.1);
+    }
+    for (const gate of engine.passages?.gates || []) {
+      if (engine.passages.seen & (1 << gate.id)) continue;
+      const base = kartSurfaceMatrix(terrain, gate.x, gate.y, gate.angle, 1.18);
+      this._drawMesh(this._primitive('passage'), multiply4(base, scale4(gate.radius, 1, gate.radius)), [1, 1, 1, 1], 0);
     }
     for (const pad of engine.track.routeChoices || []) {
       if (!KART_CHOICE_COLOR[pad.kind] || !engine.isRouteChoiceOpen?.(pad)) continue;
@@ -904,13 +1013,17 @@ export class KartRenderer3D {
     const start = globalThis.performance?.now?.() || 0;
     const dt = clamp(Number(elapsed) || 0, 0, 0.05);
     this._setTrack(engine.track);
+    if(sceneEffects()!==this.effects)this.setQuality(this.quality);
+    this.profile=this.budget.observe(this.meshProgram===this.detailMesh,start);
     this.resize();
     this._updateCamera(engine, dt);
     const gl = this.gl;
     this.drawCalls = 0; this.triangles = 0; this.shadowDraws = 0;
-    if(sceneEffects()!==this.effects)this.setQuality(this.quality);
     this.cinematic = this.meshProgram === this.film?.mesh || this.meshProgram === this.detailMesh;
+    const still=this.reducedMotion||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
+    this.light=raceLight(this.scene,engine.track,engine.time,still,this.meshProgram===this.detailMesh);
     if (this.cinematic) this._shadowPass(engine);
+    this._reflectSea();
     gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this._drawSky();
     gl.useProgram(this.meshProgram.program); this._sharedUniforms(this.meshProgram);
@@ -923,18 +1036,25 @@ export class KartRenderer3D {
       gl.bindTexture(gl.TEXTURE_2D, this.shadow.texture);
       gl.uniform1i(u.uShadow, 1);
       gl.uniformMatrix4fv(u.uLight, false, this.sunMatrix);
-      gl.uniform3fv(u.uSun, KART_SUN);
+      gl.uniform3fv(u.uSun,this.light.sun);
       gl.uniform1f(u.uTexel, 1 / SHADOW_SIZE);
       if(this.meshProgram===this.detailMesh){
-        const still=this.reducedMotion||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
+        gl.uniform3fv(u.uDaylight,this.light.light);
+        gl.uniform1f(u.uNight,this.light.night);
         effectUniforms(gl,u,this.effects,still?0:engine.time||0);
         gl.uniform1f(u.uDistrict,this.districtLight);
+        gl.uniform2f(u.uSize,this.canvas.width,this.canvas.height);
+        gl.uniform1f(u.uMirror,this.reflected?1:0);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D,this.reflected?this.sea.color:this.detail);
+        gl.uniform1i(u.uSea,3);
         gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.detail);gl.uniform1i(u.uDetail,2);
       }
       gl.activeTexture(gl.TEXTURE0);
     }
     gl.uniform1f(u.uClearance, this.cameraMode === 'overview' ? 0 : 138);
     for (const layer of this.scene.layers) {
+      if(layer.material==='tunnel'&&this.cameraMode==='overview')continue;
       gl.uniform1f(u.uMaterial, KART_MATERIAL[layer.material]);
       this._drawMesh(this.sceneMesh, this.identity, [1, 1, 1, 1], 1, layer);
     }
@@ -942,10 +1062,12 @@ export class KartRenderer3D {
     this._drawRaceObjects(engine, guide);
     const drivers = this._drawKarts(engine, dt);
     this._drawDrivers(drivers);
-    if(this.meshProgram===this.detailMesh&&(this.effects&BLOOM)){
+    this._drawWeather(engine.time||0);
+    const smooth=useEdgeSmoothing(this.effects),glow=Boolean(this.effects&BLOOM);
+    if(this.meshProgram===this.detailMesh&&(glow||smooth)){
       this.bloom??=new LightBloom(gl);
-      this.bloom.render(this.canvas.width,this.canvas.height,true);
-      this.drawCalls+=3;
+      this.bloom.render(this.canvas.width,this.canvas.height,true,smooth,glow);
+      this.drawCalls+=Number(smooth)+(glow?3:0);
       this.enabledAttributes.add(0);
     }
     if (this.checkFirstFrame) {
@@ -965,7 +1087,11 @@ export class KartRenderer3D {
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
       quality: this.meshProgram === this.film?.mesh || this.meshProgram===this.detailMesh ? 'cinematic' : 'standard',
       effects: this.meshProgram===this.detailMesh ? this.effects : 0,
-      qualityFallback: this.filmError || this.detailError || this.bloom?.failed || null,
+      qualityFallback: this.filmError || this.detailError || this.seaError || this.weatherError || this.bloom?.failed || null,
+      solarHour:this.light?.hour, weather:this.light?.weather, weatherCount:this.weatherCount,
+      profile:this.profile?.name,frameIntervalMs:this.budget.average,
+      reflectionWidth:this.reflected?this.sea.w:0, plants:this.scene?.plants?.length||0,
+      crossing:this.scene?.terrain.plan?.bridge.kind, tunnel:this.scene?.terrain.plan?.tunnel.kind,
       instances: this.instanceCount || 0, spray: this.sprayCount || 0, shadowDraws: this.shadowDraws || 0,
       shadowSize: this.shadowDraws ? SHADOW_SIZE : 0,
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
@@ -980,7 +1106,9 @@ export class KartRenderer3D {
   }
 
   _dropInvalidResources() {
-    this.detail=this.detailMesh=this.detailError=this.bloom=null;
+    this.skyParticles=this.weatherBuffer=this.weatherError=this.light=null;
+    this.detail=this.detailMesh=this.detailError=this.bloom=this.sea=this.seaError=null;
+    this.reflected=false;
     this.film = null; this.shadow = null; this.filmError = null;
     this.instancing = null; this.particleProgram = null; this.particleBuffer = null;
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
@@ -997,6 +1125,7 @@ export class KartRenderer3D {
     freeShadow(this.gl, this.shadow);
     if(this.detail)this.gl.deleteTexture(this.detail);
     this.bloom?.dispose();
+    freeMirror(this.gl,this.sea);
     if (this.surfaceTexture) this.gl.deleteTexture(this.surfaceTexture);
     for (const buffer of this.buffers) this.gl.deleteBuffer(buffer);
     for (const program of this.programs) this.gl.deleteProgram(program);

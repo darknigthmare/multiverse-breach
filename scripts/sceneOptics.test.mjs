@@ -65,3 +65,45 @@ test('contact occlusion follows active cover without wrapping or persisting afte
   assert.deepEqual(contactMap(arena, [{ ...block, height: 0 }], size), clear);
   assert.deepEqual(contactMap(arena, [{ ...block, x: -14 }], size), clear);
 });
+
+import { FrameBudget, graphicsDefaults, normalizeGraphics, rasterSize, useEdgeSmoothing } from '../src/game/graphicsProfile.js';
+
+test('legacy saves migrate with automatic resolution, optional edge smoothing and race sky', () => {
+  assert.deepEqual(normalizeGraphics({ quality:'fast',weather:9,sky:'moon',edgeSmoothing:0 }),graphicsDefaults);
+  const view={style:{setProperty(){}},dataset:{}};
+  const pref={enhanced:true,quality:'balanced',sky:'dusk',weather:false,edgeSmoothing:true};
+  const normalized=applyDisplayPreferences(pref,view);
+  assert.equal(view.dataset.gameQuality,'balanced');
+  assert.equal(view.dataset.gameSky,'dusk');
+  assert.equal(view.dataset.gameWeather,'0');
+  assert.equal(useEdgeSmoothing(sceneEffects(view),view.dataset),true);
+  applyDisplayPreferences({...normalized,enhanced:false},view);
+  assert.equal(useEdgeSmoothing(sceneEffects(view),view.dataset),false);
+  assert.equal(view.dataset.gameSky,'dusk');
+});
+
+test('frame budget ignores pauses, steps down under load and restores gradually after sustained recovery', () => {
+  const budget=new FrameBudget(),auto={gameQuality:'auto'};
+  let t=0,mode;
+  function feed(n,dt){
+    for(let i=0;i<n;i++)mode=budget.observe(true,t+=dt,auto);
+    return mode.name;
+  }
+  assert.equal(feed(1,0),'quality');
+  assert.equal(feed(30,40),'balanced');
+  assert.equal(feed(30,32),'performance');
+  assert.equal(feed(60,16),'performance');
+  assert.equal(feed(1,3000),'performance');
+  assert.equal(feed(119,16),'performance');
+  assert.equal(feed(1,16),'balanced');
+  assert.equal(feed(120,16),'quality');
+  assert.equal(feed(20,99),'performance');
+  assert.equal(budget.observe(false,t,auto).name,'quality');
+  assert.equal(budget.average,null);
+  assert.equal(budget.observe(true,t,auto).name,'quality');
+  // Transitions cannot resize a 2D overlay or alter the requested viewport.
+  const speed=budget.observe(true,t,{gameQuality:'performance'});
+  assert.deepEqual(rasterSize(800,450,speed),{width:488,height:275,pixelRatio:.61});
+  assert.equal(rasterSize(1440,810,speed,1.5).width,768);
+  assert.equal(rasterSize(1,1,speed).width,1);
+});

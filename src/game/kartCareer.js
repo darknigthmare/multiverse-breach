@@ -6,6 +6,7 @@ export const DEFAULT_KART_CAREER = Object.freeze({
   garageParts: 0,
   upgrades: Object.freeze({ engine: 0, grip: 0, capacitor: 0, stabilizer: 0 }),
   bestTimes: Object.freeze({}),
+  precision: Object.freeze({}),
   completedObjectives: Object.freeze({})
 });
 
@@ -25,6 +26,10 @@ export const normalizeKartCareer = (career = {}) => ({
     Object.entries(career?.bestTimes || {})
       .map(([trackId, time]) => [String(trackId), Number(time)])
       .filter(([trackId, time]) => trackId.trim() && Number.isFinite(time) && time > 0)
+  ),
+  precision: Object.fromEntries(
+    Object.entries(career?.precision || {})
+      .filter(([id, value]) => id.trim() && Number.isInteger(value) && value >= 1 && value <= 100)
   ),
   completedObjectives: Object.fromEntries(
     Object.entries(career?.completedObjectives || {})
@@ -68,6 +73,11 @@ export const applyRaceResult = (career, raceSummary = {}) => {
     bestTimes: {
       ...normalized.bestTimes,
       ...(nextBest ? { [trackId]: nextBest } : {})
+    },
+    precision: {
+      ...normalized.precision,
+      ...(Number.isInteger(raceSummary.precision) && raceSummary.precision <= 100
+        && raceSummary.precision > (normalized.precision[trackId] || 0) ? { [trackId]: raceSummary.precision } : {})
     },
     completedObjectives: {
       ...normalized.completedObjectives,

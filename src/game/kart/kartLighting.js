@@ -5,10 +5,10 @@ export const KART_SUN = normalize3([0.84, 0.63, -0.42]);
 
 // Orthographic light frustum with a stable texel grid. Leave room behind
 // the pilot for the chase camera and the start grid.
-export function lightMatrix(player, terrain) {
+export function lightMatrix(player, terrain, sun=KART_SUN) {
   const x = player.x + 120 * Math.cos(player.angle), z = player.y + 120 * Math.sin(player.angle);
   const target = [x, terrain(x, z), z];
-  const view = lookAt4(target.map((v, i) => v + KART_SUN[i] * 1100), target);
+  const view = lookAt4(target.map((v, i) => v + sun[i] * 1100), target);
   const half = 650;
   for (const axis of [12, 13]) view[axis] = Math.round(view[axis] * SHADOW_SIZE / (2 * half)) * 2 * half / SHADOW_SIZE;
   return multiply4(multiply4(translation4(0, 0, -1), scale4(1 / half, 1 / half, -1 / 1100)), view);

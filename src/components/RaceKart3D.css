@@ -342,3 +342,15 @@
 .kart-lighting select { min-height:44px; width:auto; }
 .kart-lighting small { color:#bbdcde; font-size:14px; line-height:1.35; }
 .kart-presentation-choice .kart-lighting { margin:0; flex-basis:100%; }
+
+.kart-identity-brief.kart-precision {
+  border-color: #fff59e;
+  background: linear-gradient(90deg, #71602338, transparent);
+  grid-template-columns: auto 1fr;
+  column-gap: 18px;
+}
+.kart-precision strong { grid-row: span 2; align-self: center; }
+.kart-precision strong, .kart-precision-result, .race-world-hud strong[data-passage="true"] { color: #fff59e; }
+@media (max-width: 640px) {
+  .kart-identity-brief.kart-precision { grid-template-columns: 1fr; }
+}
