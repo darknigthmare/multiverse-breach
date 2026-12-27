@@ -1,6 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import { crossingSuits } from '../game/crossingSuits.js';
-import { paintCrossingSuit } from '../game/crossingSuitArt.js';
+import { crossingParts, crossingLabels, paintWovenBadge, readRigCode, rigCode } from '../game/crossingParts.js';
+import { crossingSuits, crossingFittings, resolveCrossingSuit, changeCrossingRig } from '../game/crossingSuits.js';
+import { crossingColours,paintCrossingSuit } from '../game/crossingSuitArt.js';
 import { createReducedMotionReader } from '../game/reducedMotion.js';
 import { DISPLAY_PREFERENCES_EVENT } from '../game/displayPreferences.js';
 import './CrossingWorkshop.css';
@@ -33,6 +34,88 @@ function SuitPreview({item,skin,row,playing}) {
   return <canvas aria-hidden="true" width="448" height="400" ref={view}/>;
 }
 
+const partTitles=[['Casque','Helmet'],['Module dorsal','Back unit'],['Outil','Tool']];
+
+function SuitPass({item,skin,lang}){
+  const ref=useRef(null);
+  useLayoutEffect(()=>{
+    paintWovenBadge(ref.current.getContext('2d'),item.mark,crossingColours(item,skin));
+  },[item,skin]);
+  return <div className="crossing-gear" data-crossing-tool={item.rig[2]}>
+    <canvas ref={ref} width={144} height={144} aria-hidden="true"/>
+    <span>{crossingLabels(item,lang).join(' · ')}</span>
+  </div>;
+}
+
+function RigDrawer({item,stock,lang,change}) {
+  const fr=lang==='fr',i=fr?0:1;
+  const code=rigCode(item.rig);
+  const [input,setInput]=useState(code),[saved,setSaved]=useState(null);
+  const valid=readRigCode(input);
+  function set(next) {
+    const result=change(next);
+    if(!result)return;
+    setInput(next);
+    setSaved(result.saved);
+  }
+  function swap(index,value) {
+    const rig=[...item.rig];
+    rig[index]=Number(value);
+    set(rigCode(rig));
+  }
+  return <details className="crossing-fit" data-fit={item.guest?'cross':'home'}>
+    <summary>{fr?'Retouches':'Fittings'} <b>{code}</b></summary>
+    {crossingParts.map((row,j)=><label key={j}>{partTitles[j][i]}
+      <select value={item.rig[j]} onChange={e=>swap(j,e.target.value)} data-fit-part={j}>
+        {row.map((pair,n)=><option key={n} value={n}>{n+1} · {pair[i]}</option>)}
+      </select>
+    </label>)}
+    <label>{fr?'Code de la Bible':'Pattern book code'}
+      <input type="text" spellCheck={false} autoComplete="off" maxLength={7} data-fit-code
+        placeholder="01-12-8" value={input} aria-invalid={!valid}
+        onChange={e=>setInput(e.target.value)}
+        onKeyDown={e=>{
+          e.stopPropagation();
+          if(e.key==='Enter'){e.preventDefault();if(valid)set(input);}
+          if(e.key==='Escape'){e.preventDefault();setInput(code);}
+        }}/>
+    </label>
+    <div role="status">{!valid?(fr?'Format attendu 01-12-8':'Use the format 01-12-8'):
+      saved===false?(fr?'Stockage refusé. Montage actif dans cet onglet.':'Storage unavailable. Active in this tab.'):
+      (fr?'Réglage sur cet appareil':'Device setting')}</div>
+    <button type="button" disabled={!valid||input===code} data-fit-apply onClick={()=>set(input)}>
+      {fr?'Appliquer le code':'Apply code'}
+    </button>
+    <button type="button" data-fit-reset disabled={item===stock&&input===code} onClick={()=>set(rigCode(stock.rig))}>
+      {fr?'Montage d’origine':'Original fittings'}
+    </button>
+  </details>;
+}
+
+function Rack({actor,stock,lang,pose,playing,active,onSelect}) {
+  const fr=lang==='fr';
+  const original=Object.hasOwn(crossingFittings,actor.id);
+  const [item,setItem]=useState(()=>resolveCrossingSuit(actor,stock.id)||stock);
+  function change(code) {
+    const result=changeCrossingRig(actor,stock.id,code);
+    if(result)setItem(result.item);
+    return result;
+  }
+  return <article data-equipped={active} style={{'--alloy':item.thread,'--dyestuff':item.cloth}}>
+    <small>{item.guest?'Crossover':'Nexus'}</small>
+    <div className="crossing-silhouette">
+      <SuitPreview item={item} skin={actor.spritePalette} row={pose} playing={playing}/>
+    </div>
+    <strong>{item.name[lang]}</strong><span>{item.host}</span>
+    {original&&<SuitPass item={item} skin={actor.spritePalette} lang={lang}/>}
+    <button type="button" aria-pressed={active} onClick={()=>onSelect(active?null:item.id)}
+      data-crossing={item.guest?'cross':'home'}>
+      {active?(fr?'Retirer':'Remove'):(fr?'Équiper':'Equip')}
+    </button>
+    {original&&<RigDrawer item={item} stock={stock} lang={lang} change={change}/>}
+  </article>;
+}
+
 export default function CrossingWorkshop({actor,lang,selectedId,onSelect}) {
   const [pose,setPose]=useState(0),[playing,setPlaying]=useState(false),[still,setStill]=useState(reduced);
   const items=crossingSuits(actor);
@@ -62,21 +145,12 @@ export default function CrossingWorkshop({actor,lang,selectedId,onSelect}) {
       </div>
     </header>
     <div className="crossing-racks">
-      {items.map(item=>{
-        const active=selectedId===item.id;
-        return <article key={item.id} data-equipped={active} style={{'--alloy':item.thread,'--dyestuff':item.cloth}}>
-          <small>{item.guest?'Crossover':'Nexus'}</small>
-          <div className="crossing-silhouette">
-            <SuitPreview item={item} skin={actor.spritePalette} row={pose} playing={playing}/>
-          </div>
-          <strong>{item.name[lang]}</strong><span>{item.host}</span>
-          <button type="button" aria-pressed={active} onClick={()=>onSelect(active?null:item.id)}
-            data-crossing={item.guest?'cross':'home'}>
-            {active?(fr?'Retirer':'Remove'):(fr?'Équiper':'Equip')}
-          </button>
-        </article>;
-      })}
+      {items.map(stock=><Rack key={stock.id} actor={actor} stock={stock} lang={lang}
+        active={selectedId===stock.id} pose={pose} playing={playing} onSelect={onSelect}/>)}
     </div>
     <p>{fr?'Ces deux armures du Nexus recouvrent le corps entier. Elles gardent ta palette et tes capacités.':'Both Nexus shells cover the entire body. They keep your colours and abilities.'}</p>
+    {Object.hasOwn(crossingFittings,actor.id)&&<p>{fr?
+      'Les retouches suivent la tenue équipée et le pilote du kart. La Relève prête les modèles d’origine.':
+      'Fittings follow the equipped suit and kart pilot. The Hiking Crew lends the original sets.'}</p>}
   </section>;
 }

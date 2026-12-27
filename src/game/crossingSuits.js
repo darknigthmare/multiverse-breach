@@ -2,6 +2,7 @@ import bindings from './mantleBindings.json' with {type:'json'};
 import { planInlay } from './wardrobeInlays.js';
 import { expeditionMantles,fieldUniforms } from './expeditionMantles.js';
 import { specialFrame } from './nexusStandInMoves.js';
+import { fittingDrawer } from './crossingDrawer.js';
 import { createReducedMotionReader } from './reducedMotion.js';
 
 // Full enclosed field gear. These original shells are never passed off as
@@ -101,9 +102,19 @@ export function crossingSuits(actor) {
   suits.set(id,Object.freeze(pair));
   return pair;
 }
-export function resolveCrossingSuit(actor,id) {
-  if(typeof id!=='string' || !id.startsWith(prefix))return null;
+const drawer=fittingDrawer();
+function stockFor(actor,id) {
+  if(typeof id!=='string'||!id.startsWith(prefix))return null;
   return crossingSuits(actor).find(item=>item.id===id)||null;
+}
+export function changeCrossingRig(actor,id,code) {
+  const stock=stockFor(actor,id);
+  if(!stock||!Object.hasOwn(crossingFittings,stock.heroId))return null;
+  return drawer.change(stock,code);
+}
+export function resolveCrossingSuit(actor,id) {
+  const stock=stockFor(actor,id);
+  return stock&&Object.hasOwn(crossingFittings,stock.heroId)?drawer.get(stock):stock;
 }
 export function wornCrossingSuit(actor) {
   if(actor?.activeSkin?.kind!=='crossing' || actor.sourceLocked || actor.sourceSceneId)return null;

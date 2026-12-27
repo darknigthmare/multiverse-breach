@@ -6,7 +6,7 @@ import { wornCrossingSuit,crossingPose } from './crossingSuits.js';
 const cells=new Map();
 const {w,h,x:pivot,foot,standing}=crossingBox;
 function cell(item,row,k,skin){
-  const key=[item.id,row,k,skin?.colors?.primaryColor,skin?.colors?.secondaryColor].join('|');
+  const key=[item.id,item.fitting,row,k,skin?.colors?.primaryColor,skin?.colors?.secondaryColor].join('|');
   let canvas=cells.get(key);
   if(!canvas) {
     canvas=document.createElement('canvas');

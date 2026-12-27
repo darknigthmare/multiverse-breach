@@ -43,3 +43,36 @@
   .crossing-tools {width:100%}
   .crossing-silhouette canvas {width:min(100%,205px)}
 }
+
+.crossing-racks article:has(.crossing-fit) {grid-template-rows:auto auto 1fr auto auto auto auto}
+.crossing-racks:has(.crossing-fit[open]) {align-items:start}
+.crossing-racks .crossing-gear {
+  display:flex; align-items:center; gap:8px; padding:8px 0 12px; border-top:1px solid #ffffff24;
+}
+.crossing-racks .crossing-gear canvas {width:48px;height:auto;flex:none}
+.crossing-racks .crossing-gear span {padding:0;line-height:1.28;color:#e4ecfc;font-size:13px}
+.crossing-racks article .crossing-fit {min-width:0;margin:8px 0 0;padding:0;border:0;background:#07101f;border-radius:6px}
+.crossing-racks article .crossing-fit summary {
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;min-height:44px;
+  margin:0;padding:6px 9px;box-sizing:border-box;font:700 14px/1.3 system-ui;color:#dfeaf7;cursor:pointer;
+}
+.crossing-fit summary b {font:600 13px ui-monospace,monospace;color:var(--alloy)}
+.crossing-fit summary::before {content:'+';color:var(--alloy)}
+.crossing-fit[open] summary::before {content:'−'}
+.crossing-fit summary::-webkit-details-marker {display:none}
+.crossing-room .crossing-fit label,.crossing-fit [role=status] {
+  display:block;margin:8px;color:#c0d8e6;font:600 13px/1.38 system-ui;
+}
+.crossing-room .crossing-fit :is(select,input) {
+  display:block;width:100%;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;
+  background:#101f33;border:1px solid #617c98;border-radius:5px;color:#fff;padding:6px;
+  margin-top:4px;font:500 16px/1.2 system-ui;
+}
+.crossing-room .crossing-fit input {font:600 16px ui-monospace,monospace}
+.crossing-room .crossing-fit input[aria-invalid=true] {border-color:#ffae93}
+.crossing-racks .crossing-fit button {
+  width:calc(100% - 16px);min-width:0;margin:0 8px 8px;box-sizing:border-box;
+  padding-inline:5px;background:#19364c;color:#edfcff;border-color:#6292ad;
+}
+.crossing-racks .crossing-fit button:disabled {background:#0d1929;color:#9caabb;border-color:#405160;cursor:default}
+.crossing-fit :is(input,summary):focus-visible {outline:3px solid #fff;outline-offset:2px}

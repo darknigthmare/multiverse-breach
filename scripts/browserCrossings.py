@@ -25,7 +25,8 @@ with sync_playwright() as pw:
         detail.locator('summary').first.tap()
         detail.locator('.character-wardrobe summary').first.tap()
         workshop=detail.locator('[data-crossing-room="'+hero+'"]')
-        expect(workshop.locator('canvas')).to_have_count(2)
+        expect(workshop.locator('.crossing-silhouette canvas')).to_have_count(2)
+        expect(workshop.locator('.crossing-gear canvas')).to_have_count(2)
         assert workshop.evaluate('e=>[e,...e.querySelectorAll("article")].every(el=>el.scrollWidth<=el.clientWidth+1)')
         for kind in ['home','cross']:
             button=workshop.locator('[data-crossing="'+kind+'"]')
@@ -35,8 +36,8 @@ with sync_playwright() as pw:
             expect(workshop.locator('[aria-pressed="true"][data-crossing]')).to_have_count(1)
         poses=[]
         for pose in [0,1,2,3,5,6,7,4]:
-            workshop.locator('select').select_option(str(pose))
-            values=workshop.locator('canvas').evaluate_all("""all=>all.map(c=>{
+            workshop.locator('[data-crossing-pose]').select_option(str(pose))
+            values=workshop.locator('.crossing-silhouette canvas').evaluate_all("""all=>all.map(c=>{
               const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
               return data.filter((v,i)=>i%4===3&&v>90).length>1200?c.toDataURL():null;
             })""")
@@ -52,9 +53,33 @@ with sync_playwright() as pw:
                                    arg=[hero,poses[-1]])
             play.tap()
         if opts.output:
-            workshop.locator('select').select_option('0' if width<800 else '4')
+            workshop.locator('[data-crossing-pose]').select_option('0' if width<800 else '4')
             workshop.scroll_into_view_if_needed()
             workshop.screenshot(path=opts.output/(hero+'-passeurs.png'))
+        for kind in ['home','cross']:
+            drawer=workshop.locator('[data-fit="'+kind+'"]')
+            preview=drawer.locator('xpath=..').locator('.crossing-silhouette canvas')
+            original=preview.evaluate('c=>c.toDataURL()')
+            drawer.locator('summary').tap()
+            field=drawer.locator('[data-fit-code]')
+            factory=field.input_value()
+            target='12-04-3' if factory!='12-04-3' else '11-02-6'
+            field.fill('12-13-5')
+            expect(drawer.locator('[data-fit-apply]')).to_be_disabled()
+            field.fill(target)
+            drawer.locator('[data-fit-apply]').tap()
+            expect(drawer.locator('summary b')).to_have_text(target)
+            assert preview.evaluate('c=>c.toDataURL()')!=original
+            key='multiverse-crossing-parts-v1:nexus-crossing-v1:'+hero+':'+kind
+            assert page.evaluate('key=>localStorage.getItem(key)',key)==target
+            drawer.locator('[data-fit-part="2"]').select_option('7')
+            expect(field).to_have_value(target[:-1]+'8')
+            assert drawer.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+            drawer.locator('[data-fit-reset]').tap()
+            expect(field).to_have_value(factory)
+            assert page.evaluate('key=>localStorage.getItem(key)',key) is None
+            assert preview.evaluate('c=>c.toDataURL()')==original
+            drawer.locator('summary').tap()
         button.tap()
         page.wait_for_function('id=>window.__hubQA.model.heroSkins[id]===null',arg=hero)
         assert page.evaluate("window.__hubQA.changes.every(row=>row.key==='heroSkins')")
