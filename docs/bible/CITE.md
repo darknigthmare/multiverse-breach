@@ -27,6 +27,8 @@ Dans **Cité → Terminal → Quartier → Explorer en 3D**, prends la ronde ava
 
 **Dix mécanismes.** Antenne, treuil, vanne, foyer, presse, horloge, carillon, miroir, frondaison et registre ont chacun leur silhouette et leur transmission. Pour une tournée parfaite, il faut entre 104 et 161 actions selon le quartier. Le journal conserve la tentative et le meilleur parcours valide. Une nouvelle tentative garde le record. La version hors ligne de la Bible a ses propres emplacements locaux.
 
+[Six vues de référence à hauteur de rue](terrasses/README.md) · [Le bassin à midi](terrasses/bassin.png) · [Le retour au Nexus](terrasses/aux-portes.png)
+
 ### Garder une rue en 3D
 
 Dans la Bible hors ligne, arrête-toi à l’angle souhaité et ouvre **Affichage**. Choisis l’heure, puis télécharge le quartier. Cette opération laisse ta ronde et ton record intacts.
