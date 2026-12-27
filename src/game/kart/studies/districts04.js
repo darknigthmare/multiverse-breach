@@ -36,7 +36,7 @@ export const districts04={
   'Gremlins':{
     'Boutique du centre':[['awning',-1,0,7,92,79,78],['gable',-11,64,4,68,34,71]],
     'Cinéma de quartier':[['screen',0,0,9,95,97,79],['cinema',9,0,-12,69,44,53]],
-    'Voiture de riverain':[['taxi',1,0,2,97,81,91],['fence',-21,0,26,51,28,31]],
+    'Voiture de riverain':[['sedan',1,0,2,97,81,91],['fence',-21,0,26,51,28,31]],
   },
   'GTFO':{
     'Colonnes de conservation':[['tank',-21,0,11,54,94,82],['tank',21,0,-9,54,86,73]],
@@ -117,7 +117,7 @@ export const districts04={
   'Heart Eyes':{
     'Café du cinéma':[['awning',0,0,5,94,77,87],['cinema',-11,62,4,64,37,74]],
     'Écran nocturne':[['screen',1,0,7,93,92,83],['curtain',-2,0,-13,98,98,66]],
-    'Berline rose':[['taxi',1,0,4,97,89,87],['lamp',-26,0,11,36,73,61]],
+    'Berline rose':[['roseCar',1,0,4,97,89,87],['lamp',-26,0,11,36,73,61]],
   },
   'Heart of Darkness':{
     'Hutte aux plumes':[['tent',3,0,6,88,92,81],['fern',-24,0,-12,56,68,66]],
@@ -151,7 +151,7 @@ export const districts04={
   'Helluva Boss':{
     'Téléphone des contrats':[['phone',0,0,8,91,99,77],['letter',23,0,-24,39,44,51]],
     'Guichet des contrats':[['counter',1,0,8,87,61,76],['phone',-16,46,3,43,54,66]],
-    'Photocopieur':[['coffee',3,0,6,93,72,82],['table',0,61,9,94,33,77]],
+    'Photocopieur':[['copier',0,0,4,95,98,88]],
   },
   'Hexen':{
     'Seuil lunaire':[['archLight',1,0,4,89,89,85],['mirror',0,3,-8,68,76,58]],

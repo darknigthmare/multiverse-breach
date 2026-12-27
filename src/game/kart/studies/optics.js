@@ -44,6 +44,21 @@ function phone(k,booth){
   k.taper(0,86,0,81,12,79,.74,red);
 }
 
+function car(k,paint,forHire=false){
+  const {box,hoop,taper,pearl,deep,dark}=k;
+  box(0,9,0,96,16,60,paint);
+  box(0,6,0,99,5,61,dark);
+  taper(-4,25,0,56,19,58,.68,deep);
+  box(-4,43,0,40,4,41,paint);
+  if(forHire)box(-4,47,0,16,5,19,pearl);
+  for(const a of ends)for(const z of ends){
+    hoop(a*31,9,z*30,10,9,6,7,dark,12);
+    box(a*31,6,z*30,8,7,9,pearl);
+    box(a*47,14,z*21,4,7,13,a>0?pearl:'#dc3838');
+    if(forHire)for(let j=0;j<4;j++)box(a*(j*5+.5),19,z*30,5,4,2,j%2?dark:pearl);
+  }
+}
+
 export const optics={
   phone:k=>phone(k,true),hutch:k=>phone(k,false),
   sphere:k=>globe(k,k.mint),eclipse:k=>globe(k,'#15141c'),
@@ -92,20 +107,20 @@ export const optics={
     box(0,51,0,85,42,47,pearl);
     for(const a of ends)for(const z of ends)rail([a*41,91,z*25],[0,68,z*25],2.7,amber);
   },
-  taxi(k){
-    const {box,hoop,taper,pearl,deep,dark}=k;
-    const paint='#e6a51a';
-    box(0,9,0,96,16,60,paint);
-    box(0,6,0,99,5,61,dark);
-    taper(-4,25,0,56,19,58,.68,deep);
-    box(-4,43,0,40,4,41,paint);
-    box(-4,47,0,16,5,19,pearl);
-    for(const a of ends)for(const z of ends){
-      hoop(a*31,9,z*30,10,9,6,7,dark,12);
-      box(a*31,6,z*30,8,7,9,pearl);
-      box(a*47,14,z*21,4,7,13,a>0?pearl:'#dc3838');
-      for(let j=0;j<4;j++)box(a*(j*5+.5),19,z*30,5,4,2,j%2?dark:pearl);
-    }
+  sedan:k=>car(k,k.metal),
+  roseCar:k=>car(k,'#e87299'),
+  taxi:k=>car(k,'#e6a51a',true),
+  copier(k){
+    const {box,rail,quad,pearl,dark,rim,metal,mint}=k;
+    box(0,0,0,89,48,84,rim);
+    for(const y of [5,23])box(0,y,-42,71,13,3,pearl);
+    box(0,46,-7,68,17,75,dark);
+    box(-11,46,-19,52,5,61,pearl);
+    box(0,58,0,90,16,82,metal);
+    box(21,62,-42,29,8,7,mint);
+    box(0,74,0,69,2,68,mint);
+    for(const a of ends)rail([a*41,78,38],[a*41,97,-37],3,dark);
+    quad([-41,78,38],[41,78,38],[41,97,-37],[-41,97,-37],pearl);
   },
   cook(k){
     const {box,ball,drum,rail,deep,dark,rim,amber}=k;
