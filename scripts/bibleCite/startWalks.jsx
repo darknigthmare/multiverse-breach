@@ -5,7 +5,7 @@ import {interiorFor} from '../../src/game/mosaicInterior.js';
 import {arcadePlan} from '../../src/game/mosaicArcades.js';
 import {lanesFor} from '../../src/game/mosaicLanes.js';
 import {transitStory} from '../../src/game/mosaicLaneTransitStories.js';
-import {traversePlan,checkedTraverse,traverseBest,exitX,span} from '../../src/game/mosaicTraverse.js';
+import {traversePlan,checkedTraverse,traverseBest,span} from '../../src/game/mosaicTraverse.js';
 import {streetStyles} from '../../src/game/mosaicStreetFronts.js';
 import RidgeWalk from '../../src/components/RidgeWalk.jsx';
 import {ridgePlanes} from '../../src/game/mosaicRidgeArt.js';
@@ -29,10 +29,11 @@ const postSlot='multiverse-bible-traverse-v1';
 const postWorlds=worlds.filter(w=>traversePlan(w));
 const postLayers=[['backdrop','Panorama','Skyline'],['fronts','Façades','Frontages'],
   ['walkway','Sol et balcons','Ground and balconies'],['car','Navette','Shuttle']];
-function readPosts(){
+const postKey=west=>postSlot+(west?'-back':'');
+function readPosts(west=false){
   try{
-    const previous=JSON.parse(localStorage.getItem(postSlot));
-    return Object.fromEntries(postWorlds.map(w=>[w,checkedTraverse(w,previous?.[w])]).filter(([,v])=>v));
+    const previous=JSON.parse(localStorage.getItem(postKey(west)));
+    return Object.fromEntries(postWorlds.map(w=>[w,checkedTraverse(w,previous?.[w],west)]).filter(([,v])=>v));
   }catch{return {};}
 }
 const layers=[
@@ -65,7 +66,10 @@ export function Walks(){
   const [world,setWorld]=useState(()=>worlds.includes(address.get('world'))?address.get('world'):'Thalassa Mnémique');
   const [lang,setLang]=useState(address.get('lang')==='en'?'en':'fr');
   const [post,setPost]=useState(()=>address.has('traverse')&&!!traversePlan(world));
-  const [deliveries,setDeliveries]=useState(readPosts);
+  const [west,setWest]=useState(()=>post&&address.get('west')==='1');
+  const [outbound,setOutbound]=useState(()=>readPosts());
+  const [returns,setReturns]=useState(()=>readPosts(true));
+  const deliveries=west?returns:outbound;
   const pool=post?postWorlds:worlds;
   const lane=useMemo(()=>post?lanesFor(arcadePlan(interiorFor(world))):null,[post,world]);
   const [fitting,setFitting]=useState(false);
@@ -85,14 +89,15 @@ export function Walks(){
     const url=new URL(location.href);
     url.searchParams.set('world',world);url.searchParams.set('lang',lang);
     if(post)url.searchParams.set('traverse','1');else url.searchParams.delete('traverse');
+    if(post&&west)url.searchParams.set('west','1');else url.searchParams.delete('west');
     try{history.replaceState(null,'',url);}catch{ /* Local file. */ }
-  },[lang,world,post]);
+  },[lang,world,post,west]);
   function savePost(code){
-    const value=traverseBest(world,deliveries[world],code);
+    const value=traverseBest(world,deliveries[world],code,west);
     if(!value)return false;
     const all={...deliveries,[world]:value};
-    setDeliveries(all);
-    try{localStorage.setItem(postSlot,JSON.stringify(all));setTemp(false);}catch{setTemp(true);}
+    if(west)setReturns(all);else setOutbound(all);
+    try{localStorage.setItem(postKey(west),JSON.stringify(all));setTemp(false);}catch{setTemp(true);}
     return true;
   }
   function change(){
@@ -163,7 +168,8 @@ export function Walks(){
       <button type="button" onClick={freeze} data-hike-pause aria-pressed={paused}>{paused?t('Reprendre','Resume'):'Pause'} · P</button>
     </div>
     <div className="ridge-playable" inert={paused}>
-      {post?<StreetTraverse key={world} ref={ref} {...{lane,lang,sky}} record={deliveries[world]}
+      {post?<StreetTraverse key={world+west} ref={ref} {...{lane,lang,sky,west}} record={deliveries[world]}
+        onTurn={()=>setWest(w=>!w)}
         frozen={paused||fitting} onSave={savePost} onExit={change}/>:<RidgeWalk ref={ref} key={world} {...{world,record,lang,sky}} frozen={paused||fitting} cycle={()=>setPhase(p=>(p+1)%4)} onSave={save}/>}
     </div>
     <div className="ridge-book-options">
@@ -178,14 +184,14 @@ export function Walks(){
       <details className="ridge-export"><summary>{t('Rues et calques','Streets and layers')} · 3 888 × 540</summary>
         <div>
           {postLayers.map(([name,fr,en])=><button type="button" key={name} data-post-layer={name} onClick={()=>{
-            ref.current.layer(name).toBlob(blob=>download(id+'-'+name+'.png',blob));
+            ref.current.layer(name).toBlob(blob=>download(id+(west?'-retour-':'-')+name+'.png',blob));
           }}>{t(fr,en)} · PNG</button>)}
           <button type="button" data-post-json onClick={()=>{
-            const p=traversePlan(world);
-            const data={world,id,street:p.code,span,exitX,phase,incident:lane.incident,works:lane.options,
+            const p=traversePlan(world,west);
+            const data={world,id,west,street:p.code,span,startX:p.startX,exitX:p.endX,phase,incident:lane.incident,works:lane.options,
               tram:transitStory(lane),summit:plan.title,final:plan.final,
               blocks:p.blocks.map(b=>({...b,style:streetStyles[b.kind]}))};
-            download(id+'-traverse.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+            download(id+(west?'-retour':'-traverse')+'.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
           }}>{t('Parcours','Route')} · JSON</button>
         </div>
       </details>

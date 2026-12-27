@@ -281,6 +281,7 @@ export function laneSummary(progress,id,room,lang) {
     ...(service?{service,optimal:service===tramLine(plan).target}:{}),
     ...(record?.done===3&&traversePlan(room.world)?{post:true}:{}),
     ...(record?.traverse?{traverse:record.traverse.ticks,perfectLanding:record.traverse.perfect===7}:{}),
+    ...(record?.back?{back:record.back.ticks,perfectReturn:record.back.perfect===7}:{}),
     ...(record?.hike?.walk?{hiking:true}:{}),
     ...(record?.hike?.best?{hike:record.hike.best.length,shortest:record.hike.best.length===ridgeTarget(room.world)}:{}),
     observed:record?.observations?.length||0};

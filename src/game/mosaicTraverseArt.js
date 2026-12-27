@@ -1,6 +1,6 @@
 import { paintDistrictHorizon } from './rooftopArt.js';
 import { paintBlock,streetColours } from './mosaicStreetFronts.js';
-import { streetWidth,streetY,exitX,span } from './mosaicTraverse.js';
+import { streetWidth,streetY,span } from './mosaicTraverse.js';
 import { cream,ink,honey,mint,rect,oval,line,poly,gradient,halo,mix } from './mosaicLaneStructure.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 import { drawCitySky } from './mosaicWeatherArt.js';
@@ -144,11 +144,11 @@ export function traverseLayers(doc,lane,plan,sky){
   });
   const walkway=sheet(doc,streetWidth,H,c=>road(c,plan,tones,lane,clock));
   const lights={landmarks:[],sites:plan.stops.map(b=>({x:b.at,y:b.rail}))};
-  const car=sheet(doc,166,154,c=>{c.translate(83,111);paintTram(c,lane,'R',[0,1]);});
+  const car=sheet(doc,166,154,c=>{c.translate(83,111);paintTram(c,lane,plan.west?'D':'R',[0,1]);});
   return {backdrop,fronts,walkway,car,lights,plan,tones,sky};
 }
 
-export const streetCamera=x=>Math.round(Math.max(0,Math.min(x-326,streetWidth-W)));
+export const streetCamera=(x,west=false)=>Math.round(Math.max(0,Math.min(x-(west?W-326:326),streetWidth-W)));
 function badge(c,u,v,tone,text){
   rect(c,u-18,v-15,36,30,ink);
   rect(c,u-17,v-14,34,28,tone);
@@ -180,17 +180,26 @@ function messenger(c,plan,s,look,still,ghost=false){
   paintScout(c,look,{row,direction:dir});
   c.restore();
 }
+// On consecutive balcony jumps the courier can rise almost to y=0.
+// Ease into vertical tracking, leaving the skyline at infinite distance.
+// Even the lowest balcony (359) stays in the frame at full lift.
+export function streetLift(y){
+  const above=Math.max(0,192-y);
+  return Math.round(above<64?above*above/128:above-32);
+}
 export function paintTraverse(c,layers,s,look,{still=false,ghost=null,preview=null}={}){
   const {plan,backdrop,fronts,walkway,lights,car,sky:{effects,weather,clock}}=layers;
-  const x=streetCamera(s.x),u=Math.round((archW-W)*x/(streetWidth-W));
+  const x=streetCamera(s.x,plan.west),u=Math.round((archW-W)*x/(streetWidth-W));
   c.save();
   c.drawImage(backdrop,u,0,W,H,0,0,W,H);
+  const lift=streetLift(s.y);
+  c.translate(0,lift);
   c.drawImage(fronts,x,0,W,H,0,0,W,H);
   c.translate(-x,0);
   drawCitySky(c,clock,{x,y:0},lights,s.tick/60,still,weather);
   c.drawImage(walkway,x,0,W,H,x,0,W,H);
   if(clock.night){
-    c.globalAlpha=clock.night*.13;rect(c,x,0,W,H,ink);c.globalAlpha=1;
+    c.globalAlpha=clock.night*.13;rect(c,x,-lift,W,H,ink);c.globalAlpha=1;
   }
   const t=still?0:s.tick;
   if(effects&BLOOM){
@@ -203,11 +212,20 @@ export function paintTraverse(c,layers,s,look,{still=false,ghost=null,preview=nu
       }
     }
   }
-  if(x+W>exitX-124){
+  const exitX=plan.endX;
+  if(exitX+124>x&&x+W>exitX-124){
     const v=streetY(plan,exitX);
-    c.drawImage(car,exitX-85,v-135);
-    badge(c,exitX-10,v-140,s.mask===7?mint:honey,'→');
-    rect(c,exitX-1,v-16,3,22,cream);
+    // Park a little inside the line, so the courier cannot hide the cabin.
+    const sign=s.mask===7?mint:honey;
+    const dock=exitX-plan.dir*56;
+    rect(c,exitX-4,v-151,8,157,ink);
+    rect(c,exitX-2,v-148,3,150,sign);
+    badge(c,exitX,v-153,sign,s.finish?'✓':plan.west?'←':'→');
+    oval(c,dock,v-6,57,9,'#061428b8');
+    c.drawImage(car,dock-83*1.31,v-111*1.31-16,166*1.31,154*1.31);
+    // Keep the finish marker aligned with the actual collision threshold.
+    for(let i=0;i<6;i++)for(let j=0;j<2;j++)
+      rect(c,exitX-6+6*j,v+1+i*6,6,6,(i+j)%2?ink:sign);
   }
   for(const block of plan.stops){
     const {at,rail,bit,address}=block;

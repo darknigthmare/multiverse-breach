@@ -240,6 +240,8 @@ export function laneRecord(plan,entry) {
   if(hike)result.hike=hike;
   const traverse=result.done===3&&checkedTraverse(plan.world,entry.traverse);
   if(traverse)result.traverse=traverse;
+  const back=result.done===3&&checkedTraverse(plan.world,entry.back,true);
+  if(back)result.back=back;
   const parked = replayLane(plan,entry.parked,result.done);
   if (parked && !parked.finish && parked.turn<laneLimit) result.parked=entry.parked;
   return result;
@@ -254,7 +256,7 @@ export function transactLane(progress,id,arcade,command) {
   // just passed replay validation, even when the oldest visits lacked them.
   const updated=patch=>{
     const entry={world:plan.world,runs:old.runs};
-    for(const field of ['observations','service','hike','traverse']){
+    for(const field of ['observations','service','hike','traverse','back']){
       const value=Object.hasOwn(patch,field)?patch[field]:old[field];
       if(value)entry[field]=value;
     }
@@ -262,8 +264,10 @@ export function transactLane(progress,id,arcade,command) {
   };
   if(command.type==='traverseLane'){
     if(old.done!==3)return null;
-    const traverse=traverseBest(plan.world,old.traverse,command.code);
-    return traverse?updated({traverse}):null;
+    if(command.west!==undefined&&typeof command.west!=='boolean')return null;
+    const west=command.west===true,field=west?'back':'traverse';
+    const value=traverseBest(plan.world,old[field],command.code,west);
+    return value?updated({[field]:value}):null;
   }
   if(command.type==='hikeLane'){
     if(old.done!==3||command.resume!==(old.hike?.walk||''))return null;

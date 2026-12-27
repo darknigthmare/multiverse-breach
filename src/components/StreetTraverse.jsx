@@ -1,5 +1,5 @@
 import React,{useEffectEvent,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import { elapsedText,traversePlan,exitX,traverseLimit } from '../game/mosaicTraverse.js';
+import { elapsedText,traversePlan,traverseLimit } from '../game/mosaicTraverse.js';
 import { paintTraverse,traverseLayers } from '../game/mosaicTraverseArt.js';
 import { traverseButton,makeTraverseSession } from '../game/mosaicTraverseControl.js';
 import { transitStory } from '../game/mosaicLaneTransitStories.js';
@@ -9,9 +9,9 @@ import { useWalker } from './useWalker.js';
 import './StreetTraverse.css';
 
 const number=mask=>Number(!!(mask&1))+Number(!!(mask&2))+Number(!!(mask&4));
-export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen,onSave,onTone,onExit}){
+export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen,onSave,onTone,onExit,west=false,onTurn}){
   const t=(fr,en)=>lang==='en'?en:fr,i=lang==='en'?1:0;
-  const {world}=lane,plan=traversePlan(world);
+  const {world}=lane,plan=traversePlan(world,west);
   const diary=useMemo(()=>transitStory(lane),[lane]);
   const walker=useWalker(),outfit=useMemo(()=>({...counterOutfit(progress),walker}),[progress,walker]);
   const [game,setGame]=useState(()=>makeTraverseSession(plan,record));
@@ -32,7 +32,7 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
     keydown(e){
       if(frozen||document.hidden)return;
       const key=e.key.toLowerCase(),button=traverseButton(key);
-      if(!button&&!['r','g','b','f'].includes(key))return;
+      if(!button&&!['r','g','b','f','y'].includes(key))return;
       if(key===' '&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&!e.target.hasAttribute('data-post-key'))return;
       e.stopPropagation();e.preventDefault();
       if(e.repeat)return;
@@ -40,6 +40,7 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
       else if(key==='g')reset(true);
       else if(key==='r')reset();
       else if(key==='b')onExit?.();
+      else if(key==='y')onTurn?.();
       else showGuide(x=>!x);
     },
     leave(){game.release();return true;},
@@ -70,12 +71,13 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
     const play=(fr,en)=>lang==='fr'?fr:en;
     function draw(){
       const {live,preview,target,showcase,ended,ghost:other}=game.view();
-      const direction=(target?.at??exitX)<live.x?'←':'→';
+      const direction=live.finish?'✓':(target?.at??plan.endX)<live.x?'←':'→';
       const who=target?diary.passengers[target.address][i]:diary.name[i];
       const jump=guide&&preview;
       const moving=!reduce.matches;
       const indicator=jump?(jump.perfect?'perfect':'jump'):live.boost?'boost':'';
-      const prompt=showcase?play('Démonstration','Demonstration'):!live.tick?
+      const prompt=live.finish?play('Arrivée','Arrived'):ended?play('Temps écoulé','Time up'):
+        showcase?play('Démonstration','Demonstration'):!live.tick?
         play('Avance pour partir','Move to start'):jump?play('Saut','Jump')+(jump.perfect?' ★':''):
         live.boost?play('Élan','Boost'):play('Prochain arrêt','Next stop');
       paintTraverse(c,board.current,live,outfit,{still:!moving,ghost:moving&&ghost?other:null,preview:jump});
@@ -123,7 +125,7 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
       window.removeEventListener('gamepaddisconnected',clear);
       reduce.removeEventListener('change',invalidate);
     };
-  },[game,frozen,signature,effects,weather,lang,i,guide,ghost,diary,outfit]);
+  },[plan,game,frozen,signature,effects,weather,lang,i,guide,ghost,diary,outfit]);
 
   function pad(key,label){
     function up(e){game.set(e.pointerId,null);}
@@ -143,7 +145,7 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
   const title=result?result.showcase?t('Démonstration','Demonstration'):!done?t('Temps écoulé','Time up'):
     !result.ok?t('Chrono non enregistré','Time not saved'):result.fastest?t('Nouveau record','Personal best'):
     t('Courrier remis','Mail delivered'):'';
-  return <section className="post-run" data-post-world={world} ref={box} tabIndex={-1}
+  return <section className="post-run" data-post-world={world} data-post-west={west} ref={box} tabIndex={-1}
     aria-label={t('La grande traverse','Cross-town courier')}>
     <div className="post-screen">
       <canvas width="960" height="540" ref={stage} aria-label={lane.title[i]}/>
@@ -165,17 +167,21 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
       </div>}
     </div>
     <div className="post-tools">
-      <div className="post-record"><b>{t('La grande traverse','Cross-town courier')}</b>
+      <div className="post-record"><b>{west?t('Retour ←','Return ←'):t('Aller →','Outbound →')}</b>
         <span>{record?t('Record','Best')+' · '+elapsedText(record.ticks,lang):t('Limite','Limit')+' · '+traverseLimit/60+' s'}</span>
       </div>
       <div className="post-pad">
         {pad('left',t('Gauche','Left'))}{pad('right',t('Droite','Right'))}{pad('jump',t('Saut','Jump'))}
       </div>
-      <p>{t('← → pour courir. Espace pour sauter. Prends les trois plis sur les balcons, puis rejoins la navette à droite.',
-        'Run with ← → and jump with Space. Collect three letters on the balconies, then catch the shuttle on the right.')}</p>
+      <p>{t('Cours avec ← → et saute avec Espace. Prends les trois plis sur les balcons.',
+        'Run with ← → and jump with Space. Collect three letters on the balconies.')}
+        {' '}{west?t('Rejoins la navette à gauche.','Catch the shuttle on the left.'):
+          t('Rejoins la navette à droite.','Catch the shuttle on the right.')}</p>
       <p>{t('Atterris sur la bande claire pour accélérer. Les pointillés indiquent où tu vas retomber.',
         'Land on the pale stripe to accelerate. The dots predict where you will land.')}</p>
       <div className="post-buttons">
+        {onTurn&&<button type="button" data-post-turn onClick={onTurn}>
+          {west?t('Aller →','Out →'):t('Retour ←','Back ←')} · Y</button>}
         <button type="button" data-post-retry onClick={()=>reset()}>{t('Rejouer','Retry')} · R</button>
         <button type="button" data-post-demo onClick={()=>reset(true)}>{t('Démo','Demo')} · G</button>
         <button type="button" data-post-guide onClick={()=>showGuide(x=>!x)} aria-pressed={guide}>{t('Visée','Aim')} · F</button>

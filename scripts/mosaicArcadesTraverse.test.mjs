@@ -1,5 +1,8 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
+import routes from '../src/game/districtRoutes.json' with {type:'json'};
 import assert from 'node:assert/strict';
+import { streetLift } from '../src/game/mosaicTraverseArt.js';
 import { makeTraverseSession,traverseButton } from '../src/game/mosaicTraverseControl.js';
 import { filterCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
@@ -16,27 +19,29 @@ import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMis
 import { observations } from '../src/game/horizonSurvey.js';
 import { ridgePlan,ridgeRoute,ridgeStart } from '../src/game/mosaicRidges.js';
 import { transitStory } from '../src/game/mosaicLaneTransitStories.js';
-import { traversePlan,traverseStart,runTraverse,jumpPreview,streetY,exitX,traverseLimit,
+import { traversePlan,traverseStart,runTraverse,jumpPreview,streetY,traverseKey,traverseLimit,
   packTraverse,replayTraverse,checkedTraverse } from '../src/game/mosaicTraverse.js';
 
 const worlds=Object.keys({...firstStreets,...dispatches});
 const scenarios=new Map();
-function race(world){
-  if(scenarios.has(world))return scenarios.get(world);
-  const plan=traversePlan(world),keys=[];
+function race(world,west=false){
+  const scenario=String(west)+world;
+  if(scenarios.has(scenario))return scenarios.get(scenario);
+  const plan=traversePlan(world,west),keys=[];
   let s=traverseStart(plan);
   while(!s.finish&&s.tick<700){
-    const jump=jumpPreview(plan,s,1)?.perfect;
-    const input=jump?5:2;
+    const jump=jumpPreview(plan,s,plan.dir)?.perfect;
+    const input=traverseKey(plan.dir,jump);
     keys.push(input);
     s=runTraverse(plan,s,input);
-    assert.ok(s.y<=streetY(plan,s.x)+1e-6&&s.y>70,world);
+    assert.ok(s.y<=streetY(plan,s.x)+1e-6&&s.y>=0,world);
+    assert.ok(s.y+streetLift(s.y)>=159&&359+streetLift(s.y)<540,world);
   }
   assert.ok(s.finish,world+' · '+plan.code+' · '+s.mask);
   assert.equal(s.perfect,7);
   const code=packTraverse(keys);
   const result={plan,code,s,keys};
-  scenarios.set(world,result);
+  scenarios.set(scenario,result);
   return result;
 }
 
@@ -64,26 +69,47 @@ test('Each local crossing has three stops, two works, a crew, and both endings i
     const p=traversePlan(world);
     assert.match(p.code,/^(?:[a-zA-Z][0-5]){9}$/);
     assert.deepEqual(p.stops.map(b=>b.bit),[1,2,4]);
+    const q=traversePlan(world,true);
+    assert.deepEqual(q.stops.map(b=>b.bit),[1,2,4]);
+    assert.equal(q.startX,p.endX);
+    assert.equal(q.endX,p.startX);
+    assert.equal(q.code.toLowerCase(),p.code.toLowerCase());
+    assert.equal(new Set([...p.stops,...q.stops].map(b=>b.i)).size,6,world);
   }
 });
 
 test('All authored streets can be finished with three centre landings and no backtracking, missing one is not a finish',t=>{
   const layouts=new Set(),ticks=[];
-  for(const world of worlds){
-    const {plan,code,s}=race(world);
+  for(const world of worlds)for(const west of [false,true]){
+    const {plan,code,s}=race(world,west);
     const frames=[];
     assert.deepEqual(replayTraverse(plan,code,frames),s);
     assert.equal(frames.length,s.tick);
-    assert.ok(frames.every((f,k)=>!k||f.x>=frames[k-1].x));
+    assert.ok(frames.every((f,k)=>!k||(f.x-frames[k-1].x)*plan.dir>=0));
     for(const stop of plan.stops)assert.ok(frames.some(p=>p.on===stop.i&&p.mask&stop.bit));
-    layouts.add(plan.blocks.map(b=>[b.y,b.rail,b.half,b.address]).join(' '));
+    const shape=plan.blocks.map(b=>[b.y,b.rail,b.half,b.address]).join(' ');
+    assert.ok(!layouts.has(shape),world+' duplicate layout '+plan.code);
+    layouts.add(shape);
     ticks.push(s.tick);
     let walk=traverseStart(plan);
-    for(let i=0;i<650;i++)walk=runTraverse(plan,walk,2);
-    assert.ok(walk.x>exitX&&!walk.finish&&!walk.mask);
+    for(let i=0;i<650;i++)walk=runTraverse(plan,walk,traverseKey(plan.dir,false));
+    assert.ok((walk.x-plan.endX)*plan.dir>0&&!walk.finish&&!walk.mask);
   }
-  assert.equal(layouts.size,worlds.length);
-  t.diagnostic(JSON.stringify({streets:layouts.size,landings:worlds.length*3,min:Math.min(...ticks),max:Math.max(...ticks)}));
+  assert.equal(layouts.size,worlds.length*2);
+  t.diagnostic(JSON.stringify({legs:layouts.size,landings:worlds.length*6,min:Math.min(...ticks),max:Math.max(...ticks)}));
+});
+
+test('District stories preserve the existing 525 routes, bells, doors, shuttle targets and summit switches',()=>{
+  // These values are part of saved input replays. A change to this layout
+  // needs a replay migration before the compatibility snapshot can move.
+  const layouts=Object.keys(routes).sort().map(world=>{
+    const p=lanesFor(arcadePlan(interiorFor(world))),t=tramLine(p),r=ridgePlan(world);
+    return [world,p.order,p.street.tiles.join(''),p.buildings.map(b=>b.at),t.target,
+      r.bridges,r.sites.map(({at,h,phase})=>[at,h,phase])];
+  });
+  assert.equal(layouts.length,525);
+  assert.equal(createHash('sha256').update(JSON.stringify(layouts)).digest('hex'),
+    'd5f54401ef4a29e2d39289e94d7d4221ea4fa49f9b7a6acda906da403a2a2701');
 });
 
 test('A saved time is derived only from a complete replay on this route. Partial and trailing inputs are rejected',()=>{
@@ -110,7 +136,12 @@ test('No redelivery without two visits. Earlier bells, tickets, sightings and hi
     const initial={tokens:29,cityLanes:{[id]:{world,runs:[one,two]}}};
     for(const runs of [[],[one],[one,one]])assert.equal(dispatch({cityLanes:{[id]:{world,runs}}},{code}),null);
     for(const bad of [{code:code+'1'},{code,wing:1},{code,done:1},{code,world:'wrong'}])assert.equal(dispatch(initial,bad),null);
-    const record=dispatch(initial,{code:'0'+code});
+    const reverse=race(world,true);
+    assert.equal(dispatch(initial,{code,west:'false'}),null);
+    assert.equal(dispatch(initial,{code,west:true}),null);
+    assert.equal(dispatch(initial,{code:reverse.code}),null);
+    const first=dispatch(initial,{code:reverse.code,west:true});
+    const record=dispatch(first,{code:'0'+code});
     const p=ridgePlan(world),moves=ridgeRoute(p,ridgeStart(p)).slice(0,20);
     const partial=dispatch(record,{type:'hikeLane',resume:'',moves});
     const service=tramLine(street).trips[0].code;
@@ -128,6 +159,8 @@ test('No redelivery without two visits. Earlier bells, tickets, sightings and hi
     assert.deepEqual(book.observations,[[x,y]]);
     assert.equal(book.hike.walk,moves);
     assert.equal(book.traverse.ticks,s.tick);
+    assert.equal(book.back.ticks,reverse.s.tick);
+    assert.equal(laneSummary(saved,id,room,'en').perfectReturn,true);
     assert.equal(laneSummary(saved,id,room,'en').perfectLanding,true);
   }
 });
@@ -177,9 +210,14 @@ test('Atlas separates ready, completed and triple-centre streets, and ignores fo
       early.push(key);current=runTraverse(plan,current,key);
     }
     const traverse={street:plan.code,code:k===0?'invalid!':k===1?packTraverse(early):code,ticks:2,perfect:7};
-    return [id,{world,runs,traverse}];
+    const reverse=race(world,true);
+    const back=k?{street:reverse.plan.code,code:reverse.code}:traverse;
+    return [id,{world,runs,traverse,back}];
   }));
   const index=getCityAtlasIndex(list,{cityLanes},'fr');
+  for(const [filter,wanted] of [['openReturns',[0]],['bothPosts',[1,2]],['sixStars',[2]]]){
+    assert.deepEqual(filterCityAtlas(index,{filter}).map(d=>d.district.universe).sort(),wanted.map(k=>samples[k]).sort());
+  }
   for(const [k,filter] of ['openPosts','fasterPosts','starPosts'].entries()){
     assert.deepEqual(filterCityAtlas(index,{filter}).map(d=>d.district.universe),[samples[k]]);
   }

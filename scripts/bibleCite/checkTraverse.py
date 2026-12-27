@@ -20,7 +20,7 @@ def local(route):
     else:
         errors.append(route.request.url);route.abort()
 
-def drive(p,keys=True):
+def drive(p,keys=True,west=False):
     # This player knows only the cue above the road. It sends a normal jump
     # gesture on a centre landing prediction, not a stored solution.
     p.evaluate("""(keys)=>{
@@ -42,14 +42,15 @@ def drive(p,keys=True):
       }
       requestAnimationFrame(act);
     }""",keys)
-    button=p.locator('[data-post-key=right]')
-    if keys:p.keyboard.down('ArrowRight')
+    button=p.locator('[data-post-key=left]' if west else '[data-post-key=right]')
+    arrow='ArrowLeft' if west else 'ArrowRight'
+    if keys:p.keyboard.down(arrow)
     else:
         xy=button.bounding_box()
         p.mouse.move(xy['x']+16,xy['y']+16)
         p.mouse.down()
     p.wait_for_function("document.querySelector('.post-run').dataset.postState==='done'",timeout=35000)
-    if keys:p.keyboard.up('ArrowRight')
+    if keys:p.keyboard.up(arrow)
     else:p.mouse.up()
     assert len(p.evaluate('window.presses'))==3,p.evaluate('window.presses')
 
@@ -126,8 +127,28 @@ with sync_playwright() as pw:
         expect(ui).to_have_attribute('data-post-seals','7')
         expect(p.locator('[data-post-ghost]')).to_be_visible()
         p.screenshot(path=args.out/f'chronometre-{width}.png')
+        expect(ui.locator('.post-hud strong').first).to_contain_text('✓')
         info=p.evaluate("w=>JSON.parse(localStorage.getItem('multiverse-bible-traverse-v1'))[w]",world)
         assert info['perfect']==7 and 470<info['ticks']<680,info
+        if width>800:p.keyboard.press('y')
+        else:p.locator('[data-post-turn]').tap()
+        expect(ui).to_have_attribute('data-post-west','true')
+        expect(p.locator('[data-post-ghost]')).to_have_count(0)
+        assert 'west=1' in p.url
+        p.evaluate('window.scrollTo(0,0)')
+        check(p,width)
+        drive(p,width in (844,1280),True)
+        expect(ui).to_have_attribute('data-post-seals','7')
+        expect(p.locator('[data-post-ghost]')).to_be_visible()
+        p.screenshot(path=args.out/f'retour-{width}.png')
+        back=p.evaluate("w=>JSON.parse(localStorage.getItem('multiverse-bible-traverse-v1-back'))[w]",world)
+        assert back['perfect']==7 and 470<back['ticks']<680 and info['street']!=back['street'],back
+        p.reload()
+        expect(ui).to_have_attribute('data-post-west','true')
+        expect(p.locator('[data-post-ghost]')).to_be_visible()
+        p.keyboard.press('y')
+        expect(ui).to_have_attribute('data-post-west','false')
+        assert 'west=1' not in p.url
         p.reload()
         expect(p.locator('[data-post-ghost]')).to_have_attribute('aria-pressed','true')
         p.locator('[data-post-ghost]').tap()
@@ -145,7 +166,7 @@ with sync_playwright() as pw:
         assert 'traverse=' not in p.url
         p.locator('[data-hike-switch]').tap()
         expect(p.locator('[data-post-ghost]')).to_be_visible()
-        print(width,lang,world,info['ticks'],'FR/EN, three letters, pause, replay, reload, settings and return OK',flush=True)
+        print(width,lang,world,info['ticks'],'FR/EN, six letters both ways, pause, replay, reload, settings and return OK',flush=True)
         assert not errors,errors[:2]
         p.close()
     browser.close()

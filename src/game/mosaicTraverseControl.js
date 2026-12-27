@@ -33,7 +33,8 @@ export function makeTraverseSession(plan,previous,showcase=false){
     const before=live;
     while(credit>=1&&!ended){
       credit--;
-      const key=showcase?(jumpPreview(plan,live,1)?.perfect?5:2):traverseKey(axis,tap||actions.includes('jump'));
+      const key=showcase?traverseKey(plan.dir,jumpPreview(plan,live,plan.dir)?.perfect):
+        traverseKey(axis,tap||actions.includes('jump'));
       tap=false;
       live=runTraverse(plan,live,key);
       history.push(key);

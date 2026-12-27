@@ -240,7 +240,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         {lane.count===2&&<span>{fr?'Navette':'Shuttle'} · {lane.service||'T'} {lane.optimal?'★':''}
           {' · '}{fr?'Hauts chemins':'High walks'} · {lane.hiking?(fr?'Reprendre':'Resume'):lane.hike||'J'} {lane.shortest?'★':''}
           {lane.post&&<> · {fr?'Traverse':'Courier'} · {lane.traverse?elapsedText(lane.traverse,fr?'fr':'en'):'C'}
-            {lane.perfectLanding?' ★★★':''}</>}</span>}
+            {lane.perfectLanding?' ★★★':''}
+            {' ← '}{lane.back?elapsedText(lane.back,fr?'fr':'en'):'Y'}{lane.perfectReturn?' ★★★':''}</>}</span>}
       </button>
     </div>}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}

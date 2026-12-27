@@ -140,7 +140,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const crests=interiors.filter(e=>e.challenge.sanctum?.best).length;
   const camps=interiors.filter(e=>e.challenge.sanctum?.turn).length;
   const showingLanes=['lanes','parkedLanes','builtLanes','lookouts','openLookouts','openLines','shorterLines','bestLines',
-    'openPosts','fasterPosts','starPosts','openHikes','resumeHikes','shorterHikes','bestHikes'].includes(filter);
+    'openPosts','fasterPosts','starPosts','openReturns','bothPosts','sixStars',
+    'openHikes','resumeHikes','shorterHikes','bestHikes'].includes(filter);
   const lookouts=interiors.map(e=>e.challenge.lane).filter(lane=>lane?.observed!=null);
   const sights=lookouts.reduce((n,lane)=>n+lane.observed,0);
   const openLines=lookouts.filter(l=>l.count===2 && !l.service).length;
@@ -149,6 +150,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const openPosts=lookouts.filter(l=>l.post&&!l.traverse).length;
   const fasterPosts=lookouts.filter(l=>l.traverse&&!l.perfectLanding).length;
   const starPosts=lookouts.filter(l=>l.perfectLanding).length;
+  const openReturns=lookouts.filter(l=>l.post&&!l.back).length;
+  const bothPosts=lookouts.filter(l=>l.traverse&&l.back).length;
+  const sixStars=lookouts.filter(l=>l.perfectLanding&&l.perfectReturn).length;
   const openHikes=lookouts.filter(l=>l.count===2&&!l.hike&&!l.hiking).length;
   const resumeHikes=lookouts.filter(l=>l.hiking).length;
   const shorterHikes=lookouts.filter(l=>l.hike&&!l.shortest).length;
@@ -254,6 +258,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <option value="openPosts">{fr?'Traverse · À courir':'Courier · Ready'} · {openPosts}</option>
               <option value="fasterPosts">{fr?'Traverse · À perfectionner':'Courier · Improve'} · {fasterPosts}</option>
               <option value="starPosts">{fr?'Traverse · Triple étoile':'Courier · Three stars'} · {starPosts}</option>
+              <option value="openReturns">{fr?'Traverse · Retour à courir':'Courier · Return available'} · {openReturns}</option>
+              <option value="bothPosts">{fr?'Traverse · Aller-retour':'Courier · Both ways'} · {bothPosts}</option>
+              <option value="sixStars">{fr?'Traverse · Six étoiles':'Courier · Six stars'} · {sixStars}</option>
               <option value="openHikes">{fr?'Hauts chemins · À ouvrir':'High walks · Ready'} · {openHikes}</option>
               <option value="resumeHikes">{fr?'Hauts chemins · Reprendre':'High walks · Resume'} · {resumeHikes}</option>
               <option value="shorterHikes">{fr?'Hauts chemins · À améliorer':'High walks · Improve'} · {shorterHikes}</option>
@@ -373,6 +380,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
                     {fr?' · Traverse ':' · Courier '}
                     {entry.challenge.lane.traverse?elapsedText(entry.challenge.lane.traverse,fr?'fr':'en'):'◇'}
                     {entry.challenge.lane.perfectLanding?' ★★★':''}
+                    {' ← '}{entry.challenge.lane.back?elapsedText(entry.challenge.lane.back,fr?'fr':'en'):'◇'}
+                    {entry.challenge.lane.perfectReturn?' ★★★':''}
                   </>}</>}
               </small>}
               {matchWing && entry.challenge?.wings?.filter(matchWing).map(w=>

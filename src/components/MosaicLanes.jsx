@@ -122,6 +122,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const survey=useRef(null),service=useRef(null),ridge=useRef(null);
   const post=useRef(null);
   const [crossing,setCrossing]=useState(false);
+  const [west,setWest]=useState(false);
   const [hiking,setHiking]=useState(false);
   const [routing,setRouting]=useState(false);
   const [looking,setLooking]=useState(false);
@@ -151,7 +152,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   }
   function saveRun(code){
     if(!crossing||frozen||document.hidden)return false;
-    return onCommand({type:'traverseLane',wing,world:plan.world,done:s.done,code});
+    return onCommand({type:'traverseLane',west,wing,world:plan.world,done:s.done,code});
   }
   function hike(){
     if(!finished||frozen||inside)return;
@@ -290,8 +291,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
     goal.action==='B'?t('Revenir','Return')+' · B':
     atGoal?action+' · E':t('Rejoindre','Walk to')+' · G';
   const mainKey=exhausted?'reset':queue?'G':['X','B'].includes(goal.action)?goal.action:atGoal?'E':'G';
-  if(crossing)return <StreetTraverse ref={post} lane={plan} {...{lang,sky,progress,frozen,onTone}}
-    record={record.traverse} onSave={saveRun} onExit={()=>setCrossing(false)}/>;
+  if(crossing)return <StreetTraverse key={plan.world+west} ref={post} lane={plan} {...{lang,sky,progress,frozen,onTone,west}}
+    record={west?record.back:record.traverse} onTurn={()=>setWest(v=>!v)} onSave={saveRun} onExit={()=>setCrossing(false)}/>;
   if(hiking)return <RidgeWalk ref={ridge} {...{lang,frozen,sky,cycle,progress,onTone}} world={plan.world}
     record={record.hike} onSave={saveHike} onExit={()=>setHiking(false)}/>;
   if(routing)return <LaneTransit ref={service} {...{plan,record,lang,frozen,onTone,sky}} onSave={operate} onExit={()=>setRouting(false)}/>;
@@ -323,7 +324,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
           {finished && !inside && <button type="button" onClick={hike} data-lane-hike>
             {record.hike?.walk?t('Reprendre la montée','Resume walk'):t('Hauts chemins','High walks')} · J {record.hike?.best?'✓':''}</button>}
           {canRun&&<button type="button" onClick={run} data-lane-traverse>
-            {t('Grande traverse','Cross-town courier')} · C {record.traverse?'✓':''}</button>}
+            {t('Grande traverse','Cross-town courier')} · C {record.traverse?'→✓':''}{record.back?' ←✓':''}</button>}
           {finished && <button type="button" ref={button} onClick={leave} data-lane-close>{t('Arcades','Arcades')} · V</button>}
           {(!inside && here>=0 && (!atGoal||finished) || atExit && goal.action!=='B') &&
             <button type="button" onClick={()=>act('E')}>{inside?t('Sortir','Leave'):t('Entrer','Enter')+' '+('ABC'[here])} · E</button>}

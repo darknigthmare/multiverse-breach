@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         p.keyboard.press('p')
         p.keyboard.press('r')
         expect(ui).to_have_attribute('data-post-state','ready')
-        p.evaluate("""()=>{
+        drive="""()=>{
           const panel=document.querySelector('.post-run');
           let jumped=false;
           function act(){
@@ -54,7 +54,8 @@ with sync_playwright() as pw:
             requestAnimationFrame(act);
           }
           requestAnimationFrame(act);
-        }""")
+        }"""
+        p.evaluate(drive)
         p.keyboard.down('ArrowRight')
         expect(ui).to_have_attribute('data-post-state','done',timeout=20000)
         p.keyboard.up('ArrowRight')
@@ -67,7 +68,23 @@ with sync_playwright() as pw:
         p.locator('[data-lane-traverse]').tap()
         expect(p.locator('[data-post-ghost]')).to_be_visible()
         p.keyboard.press('b')
-        print(name,ticks,'ticks · sealed at the shuttle and reloaded in the city',flush=True)
+        p.keyboard.press('c')
+        p.keyboard.press('y')
+        expect(ui).to_have_attribute('data-post-west','true')
+        expect(p.locator('[data-post-ghost]')).to_have_count(0)
+        p.evaluate(drive)
+        p.keyboard.down('ArrowLeft')
+        expect(ui).to_have_attribute('data-post-state','done',timeout=20000)
+        p.keyboard.up('ArrowLeft')
+        expect(ui).to_have_attribute('data-post-seals','7')
+        west=int(ui.get_attribute('data-post-tick'))
+        p.wait_for_function('t=>__sceneQA.characterMissions.cityLanes[__sceneQA.saved.districtId].back?.ticks===t',arg=west)
+        p.screenshot(path=args.out/(name+'-retour.png'))
+        p.keyboard.press('y')
+        expect(ui).to_have_attribute('data-post-west','false')
+        expect(p.locator('[data-post-ghost]')).to_be_visible()
+        p.keyboard.press('b')
+        print(name,ticks,west,'ticks · both records retained in the city',flush=True)
     def hike(name):
         p.keyboard.press('j')
         ui=p.locator('[data-ridge]')

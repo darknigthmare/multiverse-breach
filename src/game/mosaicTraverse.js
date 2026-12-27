@@ -8,21 +8,29 @@ export const traverseLimit=60*90;
 const stride=6.5,gravity=.55,lift=14.5;
 const cache=new Map();
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
-export function traversePlan(world){
-  if(cache.has(world))return cache.get(world);
-  const code=Object.hasOwn(firstStreets,world)?firstStreets[world]:dispatchFor(world)?.street;
-  if(!code)return null;
+export function traversePlan(world,west=false){
+  const story=Object.hasOwn(firstStreets,world)?firstStreets[world]:dispatchFor(world);
+  if(!story)return null;
+  const key=(west?'west/':'east/')+world;
+  if(cache.has(key))return cache.get(key);
+  // Return post has three other addresses in the same architecture.
+  // Keep the original address string intact for previously saved runs.
+  const code=west?[...story.street].map((c,k)=>
+    story.back.includes(String(k>>1))?c.toUpperCase():c.toLowerCase()).join(''):story.street;
+  const dir=west?-1:1;
   let index=0;
   const blocks=Array.from({length:9},(_,i)=>{
     const at=i*span+span/2,token=code[i*2],kind=token.toLowerCase(),level=Number(code[i*2+1]);
-    const address=token===kind?-1:index++;
+    const address=token===kind?-1:west?2-index++:index++;
     const y=459-level*28;
     const rise='ntkoxc'.includes(kind)?132:'jvlmds'.includes(kind)?116:100;
     const rail=y-rise,half='gbqsa'.includes(kind)?115:91;
     return {i,kind,at,level,y,rail,half,address,bit:address<0?0:1<<address};
   });
-  const result={world,code,blocks,stops:blocks.filter(block=>block.bit)};
-  cache.set(world,result);
+  const stops=blocks.filter(block=>block.bit);
+  if(west)stops.reverse();
+  const result={world,dir,west,code,blocks,stops,startX:west?exitX:66,endX:west?66:exitX};
+  cache.set(key,result);
   return result;
 }
 
@@ -36,7 +44,7 @@ export function streetY(plan,x){
 }
 
 export const traverseStart=plan=>({
-  x:66,y:plan.blocks[0].y,vx:0,vy:0,face:1,step:0,on:-1,coyote:0,
+  x:plan.startX,y:streetY(plan,plan.startX),vx:0,vy:0,face:plan.dir,step:0,on:-1,coyote:0,
   tick:0,buffer:0,held:false,mask:0,boost:0,perfect:0,finish:false
 });
 
@@ -87,7 +95,7 @@ export function runTraverse(plan,s,key){
   }
   const step=Math.abs(x-s.x)>.01?(s.step+Math.abs(x-s.x))%112:0;
   return {x,y,vx,vy,face:axis||s.face,step,on,coyote,buffer,held,mask,boost,perfect,
-    tick:s.tick+1,finish:mask===7&&on===-1&&x>=exitX};
+    tick:s.tick+1,finish:mask===7&&on===-1&&(x-plan.endX)*plan.dir>=0};
 }
 
 export const nextStop=(plan,s)=>plan.stops.find(p=>!(s.mask&p.bit))||null;
@@ -140,19 +148,19 @@ export function replayTraverse(plan,code,frames=null){
   return s.finish?s:null;
 }
 const recent=new Map();
-export function checkedTraverse(world,record){
-  const plan=record&&traversePlan(world);
+export function checkedTraverse(world,record,west=false){
+  const plan=record&&traversePlan(world,west);
   if(!plan||record.street!==plan.code)return null;
-  const code=record.code,last=recent.get(world);
+  const code=record.code,last=recent.get(plan);
   if(last&&code===last.code)return last;
   const result=replayTraverse(plan,code);
   if(!result)return null;
   const race=Object.freeze({street:plan.code,code,ticks:result.tick,perfect:result.perfect});
-  recent.set(world,race);
+  recent.set(plan,race);
   return race;
 }
-export function traverseBest(world,old,code){
-  const record=checkedTraverse(world,{street:traversePlan(world)?.code,code});
+export function traverseBest(world,old,code,west=false){
+  const record=checkedTraverse(world,{street:traversePlan(world,west)?.code,code},west);
   if(!record)return null;
   return old&&old.ticks<=record.ticks?old:record;
 }

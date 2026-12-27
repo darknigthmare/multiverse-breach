@@ -188,6 +188,9 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if(filter==='openPosts'&&!(lane?.post&&!lane.traverse))return false;
     if(filter==='fasterPosts'&&!(lane?.traverse&&!lane.perfectLanding))return false;
     if(filter==='starPosts'&&!lane?.perfectLanding)return false;
+    if(filter==='openReturns'&&!(lane?.post&&!lane.back))return false;
+    if(filter==='bothPosts'&&!(lane?.traverse&&lane.back))return false;
+    if(filter==='sixStars'&&!(lane?.perfectLanding&&lane.perfectReturn))return false;
     if(filter==='openHikes' && !(lane?.count===2&&!lane.hiking&&!lane.hike))return false;
     if(filter==='resumeHikes' && !lane?.hiking)return false;
     if(filter==='shorterHikes' && !(lane?.hike&&!lane.shortest))return false;
