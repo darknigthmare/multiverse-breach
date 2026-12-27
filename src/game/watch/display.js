@@ -1,0 +1,130 @@
+import { FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize } from '../graphicsProfile.js';
+import { sceneEffects,RELIEF,AIR } from '../sceneOptics.js';
+import { buildWatchStreet } from './streets.js';
+import { watchTextures,watchView,watchLight } from './view.js';
+import { watchInstances,rasterWatch,watchGBuffer } from './software.js';
+import { backdropData,shadeWatch } from './shading.js';
+import { lightHeights,watchLightField } from './lighting.js';
+import { buildWatchGL } from './gl.js';
+
+export function watchResolution(w,h,dpr,tier,software,smooth,moving){
+  const limit=software?(moving?396:smooth?832:674):2048;
+  const ratio=software?1:Math.min(2,dpr||1);
+  const target=rasterSize(w*ratio,h*ratio,tier,ratio);
+  const k=Math.min(1,limit/Math.max(target.width,target.height));
+  return [Math.max(1,Math.round(target.width*k)),Math.max(1,Math.round(target.height*k))];
+}
+
+export function mountWatchDisplay(host,plan,softOnly=false){
+  const doc=host.ownerDocument;
+  const scene=buildWatchStreet(plan),items=watchInstances(scene);
+  const textures=watchTextures(scene,doc);
+  textures.zone=watchLightField(scene,items);
+  const budget=new FrameBudget();
+  const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
+  let gpu,gl,context,soft,buffer,frame,dirty=true,lastShot='',shadowKey='',lastStill=false,closed=false;
+  let previousTier=initialTier('quality'),lastData;
+  const reportFailure=error=>{
+    host.dataset.fallback=String(error?.message||error).slice(0,320);
+    gpu?.dispose();gpu=null;dirty=true;
+  };
+  function hardware(){
+    if(closed)return;
+    try{
+      gl=surface.getContext('webgl',{antialias:false,alpha:false,depth:true,preserveDrawingBuffer:false});
+      if(!gl)throw Error('WebGL');
+      gpu=buildWatchGL(gl,scene,textures);
+      delete host.dataset.fallback;
+      dirty=true;
+    }catch(error){reportFailure(error);}
+  }
+  function lost(event){
+    event.preventDefault();
+    // WebGL resources become invalid at loss. The city simulation and
+    // the step log continue without being tied to either canvas.
+    gpu=null;
+    host.dataset.fallback='contextlost';
+    dirty=true;
+  }
+  if(!softOnly){
+    surface.addEventListener('webglcontextlost',lost);
+    surface.addEventListener('webglcontextrestored',hardware);
+    hardware();
+  }
+
+  function software(view,light,options){
+    if(!context){
+      context=backup.getContext('2d',{alpha:false});
+      if(!context)throw Error('Watch canvas');
+      soft={...textures,backdrop:backdropData(textures.backdrop)};
+    }
+    const {width:w,height:h}=view;
+    if(!buffer||buffer.w!==w||buffer.h!==h){
+      buffer=watchGBuffer(w,h);
+      frame=context.createImageData(w,h);
+    }
+    const key=[options.tier.shadowSize,...light.sun.map(t=>Math.round(t*14))].join();
+    if(options.mask&RELIEF&&key!==shadowKey){
+      soft.shadow=lightHeights(items,Math.min(options.tier.shadowSize,640),light.sun);
+      shadowKey=key;
+    }
+    rasterWatch(buffer,items,view,light,textures.atlas,102);
+    frame.data.set(shadeWatch(buffer,view,light,soft,options));
+    context.putImageData(frame,0,0);
+    return {instanced:false,reflection:0,shadow:options.mask&RELIEF?soft.shadow?.size:0};
+  }
+
+  function draw(camera,state,data,now,force=false){
+    if(closed)return;
+    const {yaw,pitch,eye}=camera;
+    const {index,finish,still,moving,paused,seconds}=state;
+    const mask=sceneEffects({dataset:data}),smooth=edgeSmoothingEnabled(mask,data);
+    const w=host.clientWidth,h=host.clientHeight;
+    if(!w||!h)return;
+    const live=data.gameSky==='cycle'||Boolean(mask&AIR);
+    const shot=[w,h,...eye,yaw,pitch,index,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
+    const animate=!still&&!paused&&live;
+    if(!force&&!dirty&&shot===lastShot&&(!animate||(!gpu&&now-lastData<104))){
+      if(!animate)budget.last=null;
+      return;
+    }
+    if(!force){
+      if(lastStill!==paused||(!gpu&&!moving))budget.last=null;
+      previousTier=budget.observe(true,now,data);
+      lastStill=paused;
+    }
+    const tier=force?initialTier('quality'):previousTier;
+    const opts={tier,mask,smooth,index,finish,still,seconds:still?0:seconds};
+    const light=watchLight(scene,seconds,still,data);
+    for(let i=0;i<2;i++){
+      const target=gpu?surface:backup;
+      const [width,height]=watchResolution(w,h,doc.defaultView?.devicePixelRatio,tier,!gpu,smooth,moving&&!force);
+      if(target.width!==width||target.height!==height){target.width=width;target.height=height;}
+      const view=watchView(eye,yaw,pitch,width,height);
+      let status;
+      if(gpu){
+        try{status=gpu.frame(view,light,opts);}
+        catch(error){reportFailure(error);continue;}
+      }else status=software(view,light,opts);
+      if(host.firstChild!==target)host.replaceChildren(target);
+      const fields={backend:gpu?'webgl':'software',quality:tier.name,instanced:status.instanced?'1':'0',
+        shadow:String(status.shadow||0),mirror:String(status.reflection||0),effects:String(mask)};
+      for(const [key,value] of Object.entries(fields))if(host.dataset[key]!==value)host.dataset[key]=value;
+      dirty=force;
+      lastShot=shot;
+      lastData=now;
+      return target;
+    }
+  }
+  function dispose(){
+    if(closed)return;
+    closed=true;
+    surface.removeEventListener('webglcontextlost',lost);
+    surface.removeEventListener('webglcontextrestored',hardware);
+    gpu?.dispose();gpu=null;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    host.replaceChildren();
+    backup.width=backup.height=surface.width=surface.height=1;
+  }
+  return {draw,dispose,scene,refresh(){dirty=true;}};
+}
