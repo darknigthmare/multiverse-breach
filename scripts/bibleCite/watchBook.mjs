@@ -1,0 +1,70 @@
+import { readFileSync,writeFileSync } from 'node:fs';
+import { posix } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// The walking engine has no network imports and does not use React.
+// Inline its closed graph of named, relative imports as ordinary script
+// scopes. file: pages need neither a module server nor dynamic evaluation.
+// Only the two declaration forms used by this graph are accepted.
+export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
+  const scopes=new Map(),pending=new Set();
+  function visit(path){
+    if(pending.has(path))throw Error('Circular watch dependency '+path);
+    if(scopes.has(path))return scopes.get(path);
+    if(path!==entry&&!/^src\/game\/[A-Za-z0-9_/-]+\.(js|json)$/.test(path))throw Error('Unexpected dependency '+path);
+    const unit={name:'street'+scopes.size,names:new Set(),path,body:''};
+    pending.add(path);
+    let source=read(path);
+    if(path.endsWith('.json')){
+      unit.json=JSON.stringify(JSON.parse(source)).replaceAll('<','\\u003c');
+    }else{
+      source=source.replace(/^import\s+([^;]*?)\s+from\s+['"]([^'"]+)['"](?:\s+with\s+\{[^}]*\})?\s*;[ \t]*$/gm,(_line,bindings,request)=>{
+        if(!request.startsWith('.'))throw Error('External import '+request);
+        const child=visit(posix.normalize(posix.join(posix.dirname(path),request)));
+        if(child.json){
+          if(!/^\w+$/.test(bindings))throw Error('Default JSON binding '+path);
+          return 'const '+bindings+'='+child.name+';';
+        }
+        if(!bindings.startsWith('{')||!bindings.endsWith('}'))throw Error('Expected named import '+path);
+        const properties=bindings.slice(1,-1).split(',').map(pair=>pair.trim()).filter(Boolean).map(pair=>{
+          if(!/^\w+(?:\s+as\s+\w+)?$/.test(pair))throw Error('Unknown import '+pair);
+          const [name,alias]=pair.split(/\s+as\s+/);
+          child.names.add(name);
+          return alias?name+':'+alias:name;
+        });
+        return 'const {'+properties.join(',')+'}='+child.name+';';
+      });
+      unit.body=source.replace(/^export\s*\{[^}]+\};/gm,'')
+        .replace(/^export (?=(?:function|class|const)\s)/gm,'');
+      if(/^\s*(?:import|export)\s/m.test(unit.body)||/<\/script/i.test(unit.body))throw Error('Unsupported script '+path);
+    }
+    pending.delete(path);
+    unit.name='street'+scopes.size;
+    scopes.set(path,unit);
+    return unit;
+  }
+  visit(entry);
+  const blocks=['(function(){','"use strict";'];
+  for(const {path,name,names,body,json} of scopes.values()){
+    const output=[...names].sort().join(',');
+    blocks.push('// '+path,json?'const '+name+'='+json+';':
+      'const '+name+'=(()=>{\n'+body+'\nreturn {'+output+'};\n})();');
+  }
+  blocks.push('})();');
+  return blocks.join('\n');
+}
+
+export function watchBookSource(read){
+  return read('scripts/bibleCite/watchBook.html').replace('@@style@@',()=>read('src/game/watch/round.css'))
+    .replace('@@game@@',()=>watchScript(read));
+}
+
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  const read=path=>readFileSync(new URL('../../'+path,import.meta.url),'utf8');
+  const html=watchBookSource(read);
+  const file='docs/bible/vigies.html';
+  if(process.argv.includes('--check')){
+    if(html!==read(file))throw Error('Run npm run bible:cite to update '+file);
+  }else writeFileSync(new URL('../../'+file,import.meta.url),html);
+  console.log(file+' · '+Buffer.byteLength(html)+' bytes');
+}

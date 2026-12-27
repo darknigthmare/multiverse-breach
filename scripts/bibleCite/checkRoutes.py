@@ -67,7 +67,7 @@ with sync_playwright() as pw:
                 update(list,k);
                 const w=list.value;
                 if(!get('caption').textContent)throw new Error(w);
-                for(const key of ['lanes','lookout','heights','post','race','patterns','fps','glove','pilot','wardrobe','enamel','sun']){
+                for(const key of ['lanes','lookout','heights','vigies','post','race','patterns','fps','glove','pilot','wardrobe','enamel','sun']){
                   const fields=new URL(get(key).href).searchParams;
                   if(fields.get('world')!==w||fields.get('driver')!==pilot.value)throw new Error(w+' · '+key);
                 }
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
         checks(p)
         p.reload()
         checks(p)
-        activities=['lanes','lookout','heights','post','race','patterns','fps','pilot','wardrobe','glove','enamel','sun']
+        activities=['lanes','lookout','heights','vigies','post','race','patterns','fps','pilot','wardrobe','glove','enamel','sun']
         for key in activities if width in (320,1280) else ['lookout','post','pilot']:
             assert {k:value(k) for k in target}==target
             item(key).tap()
@@ -121,6 +121,10 @@ with sync_playwright() as pw:
             elif key=='heights':
                 assert target['world']==p.locator('#hike-world').input_value()
                 expect(p.locator('[data-ridge-map]')).to_be_visible()
+            elif key=='vigies':
+                expect(p.locator('#watch-world')).to_have_value(target['world'])
+                expect(p.locator('#watch')).to_have_attribute('data-panel','walk')
+                expect(p.locator('.vig-scene canvas')).to_be_visible()
             elif key=='post':
                 assert target['world']==p.locator('#hike-world').input_value()
                 expect(p.locator('.post-run')).to_have_attribute('data-post-state','ready')

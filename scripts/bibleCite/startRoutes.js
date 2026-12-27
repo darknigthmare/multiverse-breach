@@ -73,6 +73,7 @@ function display(update=true){
   by('lanes').href=url('interieurs')+'&arcades=1&venelles=1';
   by('lookout').href=url('belvederes');
   by('heights').href=url('promenades');
+  by('vigies').href=url('vigies');
   by('post').href=url('promenades')+'&traverse=1';
   by('race').href=url('pilotage');
   by('patterns').href=url('patrons');

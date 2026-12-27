@@ -2,7 +2,7 @@
 
 **27 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `fe616028b`
 
-[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Essai du sanctuaire](interieurs.html?world=Halo&sanctum=1) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [Carnet de captures](index.html#carnet) · [Relevé des palettes](palettes.json)
+[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [Ronde des vigies en 3D](vigies.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Essai du sanctuaire](interieurs.html?world=Halo&sanctum=1) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [Carnet de captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
 Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi les chapitres 28 et 29 de `docs/BIBLE_JEU.md`.
 
@@ -81,6 +81,7 @@ Dans la [visite du Bathyphone](cite.html?line=1&hour=18:30#universe-thalassa-mn-
 | [La grande traverse](promenades.html?traverse=1&world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Prends les trois plis en passant sur les balcons. **G** montre les trois sauts, **R** te rend la main. **Y** ouvre le retour avec trois autres plis. |
 | [La relève](promenades.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Ouvre **Tenue**. Essaie la lanterne et les huit directions avant de partir à pied. |
 | [Planches de marche](passeurs.html?walk#neris_vale) | Compare les deux combinaisons et exporte les 96 poses par tenue. |
+| [Ronde des vigies de Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&sky=dusk) | Parcours les terrasses à hauteur de rue. G conduit au pupitre, E l’ouvre, 1 à 3 tournent les aiguilles. [Lire les commandes](CITE.md#ronde-des-vigies) |
 | [Hauts chemins de Thalassa](promenades.html?world=Thalassa%20Mn%C3%A9mique) | Rejoins le Moteur de marée. G te conduit à la prochaine action. E allume la lanterne. |
 | [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
 | [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |
@@ -113,6 +114,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Kart et Cité | Repères de la course et des sentiers avec noms français et anglais | **1 588/1 588 · 100 %** |
 | Cité | Repères nommés du circuit accessibles à pied depuis la boucle extérieure | **1 588/1 588 · 100 %** |
 | Cité | Passerelles qui se débloquent avec la bonne couleur ou le feu associé | **2 985/2 985 · 100 %** |
+| Cité | Rondes à hauteur de rue rejouées du départ au retour | **525/525 · 100 %** |
+| Cité | Pupitres utilisables sur le palier du modèle de circuit | **1 588/1 588 · 100 %** |
+| Cité | Marches raccordées aux cases praticables des deux niveaux | **115 321/115 321 · 100 %** |
 | Cité | Altitude des repères, titre et dénouement des hauts chemins choisis par quartier | **525/525 · 100 %** |
 | Cité | Itinéraires optimaux antérieurs rejoués après la révision des hauteurs | **525/525 · 100 %** |
 | Cité | Implantation horizontale et couleurs de feu fixées à la main dès l’origine | **24/525 · 4,57 %** |

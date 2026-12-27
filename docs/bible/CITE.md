@@ -2,6 +2,35 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## Ronde des vigies
+
+[Thalassa au couchant](vigies.html?world=Thalassa%20Mn%C3%A9mique&sky=dusk) · [Nexus à l’aube](vigies.html?world=Nexus%20de%20Convergence&sky=dawn) · [Néon de nuit](vigies.html?world=Neon%20Requiem&sky=night)
+
+Dans **Cité → Terminal → Quartier → Explorer en 3D**, prends la ronde avant ou après les travaux de la venelle. Termine d’abord un relais ou une épreuve déjà lancée. Les agents d’entretien disposent d’un laissez-passer pour les ponts. Les hauts chemins en vue isométrique conservent leurs propres lanternes et leur record.
+
+**Du sommet au portique.** Suis le tracé doré vers chaque vigie. Au pied du bâtiment, ouvre le pupitre. Les trois aiguilles turquoise doivent pointer sur les triangles dorés. Une molette peut entraîner les autres. Le texte précise les liaisons et les quatre directions. Quand les trois coches apparaissent, valide puis descends d’un palier à l’autre. Retourne au losange sous le portique et scelle le carnet. Le passage par la carte, le temps de lecture et les rotations de caméra sont gratuits. Les pas, les réglages et les interactions comptent.
+
+| Geste | Commande |
+| --- | --- |
+| Avancer, reculer et se décaler | ZQSD ou WASD, boutons de marche, stick gauche |
+| Tourner ou regarder en hauteur | Flèches gauche et droite, glissement sur la vue, stick droit |
+| Viser le prochain pas | V ou Orienter |
+| Plan du quartier | M ou touche de carte. Choisis une rue ou un bâtiment pour y marcher. |
+| Guidage | G ou Y. S’arrête au pied de la vigie. Tout déplacement manuel reprend la main. |
+| Ouvrir, valider ou enregistrer le retour | E, Entrée ou A |
+| Régler une molette | 1 à 3. Maj inverse le sens. Les flèches latérales choisissent une molette et haut ou bas la font tourner. |
+| Montrer le prochain geste sans le faire | G dans le pupitre |
+| Annuler la dernière action | X |
+| Revenir d’un écran ou fermer un pupitre | Échap ou B sur la manette |
+| Pause et aide, nouvelle tentative, photo du paysage | P, R, F |
+| Sauver et quitter la ronde | B au clavier ou le bouton de la pause |
+
+**Dix mécanismes.** Antenne, treuil, vanne, foyer, presse, horloge, carillon, miroir, frondaison et registre ont chacun leur silhouette et leur transmission. Pour une tournée parfaite, il faut entre 104 et 161 actions selon le quartier. Le journal conserve la tentative et le meilleur parcours valide. Une nouvelle tentative garde le record. La version hors ligne de la Bible a ses propres emplacements locaux.
+
+**Construction.** Les 525 tournées reprennent les 283 548 cases praticables des hauts chemins. Chaque changement de hauteur comporte quatre marches. Les 1 588 repères viennent des maquettes du kart. Les quais, 38 115 maisons de fond, 30 448 plantations et 15 079 lampadaires sont assemblés pour cette vue. Les maisons de fond partagent des familles de formes. Ce décompte mesure la géométrie et les parcours. La comparaison visuelle avec chaque univers reste à mener.
+
+**Affichage.** Dans le jeu, utilise les réglages système. Dans la Bible, ouvre le bouton à curseurs. Les reflets plans concernent les 41 bassins d’eau. Le mode logiciel emploie la même géométrie, une carte d’ombres, un reflet simplifié et un budget de résolution distinct. Le mouvement réduit fige le vent, les particules et le cycle solaire. Une perte de contexte graphique conserve le journal et la position.
+
 ## La relève
 
 [Habiller le marcheur](promenades.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) · [Rejoindre la rue](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1&driver=neris_vale&suit=cross) · [Étudier les deux tenues](passeurs.html?walk#neris_vale)
