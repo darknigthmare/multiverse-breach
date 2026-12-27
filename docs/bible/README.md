@@ -12,6 +12,25 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Les patrons du Nexus
+
+Essaie [la tenue de Néris à la sortie du Bathyphone](patrons.html?driver=neris_vale&suit=cross&rig=12-04-3&mode=combat&pose=4&frame=4). Le code **12-04-3** donne un cimier de vent, trois feuilles et une lanterne. En passant sur l’onglet **Kart**, le cimier reste lisible par-dessus le volant. Sur **Marche**, tourne le modèle pour dessiner la fixation des feuilles. En **FPS**, observe l’émetteur au moment de la recharge. Le type d’action reste celui du pilote.
+
+Dans le jeu, ouvre **Vestiaire → Les Passeurs → Retouches**. Les trois numéros se lisent de gauche à droite, du casque au module dorsal puis à l’outil. Tu peux conserver un montage pour la tenue Nexus et un autre pour la Crossover sur cet appareil. Si le navigateur refuse l’écriture, les changements restent actifs dans l’onglet. **Montage d’origine** rend à cette seule tenue ses trois pièces. Les droits de couleur, les compétences, les matériaux et les écussons sont conservés. Les tenues de prêt de la Relève restent celles de l’atelier.
+
+| Relevé | Couverture |
+| --- | --- |
+| Pilotes originaux réglables | **81/81 · 100 %** |
+| Tenues Nexus et Crossover réglables | **162/162 · 100 %** |
+| Montages acceptés par tenue | **1 152/1 152 · 100 %** |
+| Planches vectorielles de combat, poses de série | **10 368/10 368 · 100 %** |
+
+Le décompte des montages couvre 12 casques, 12 modules et 8 outils. Il mesure les assemblages possibles de ces 32 pièces. En vue subjective, le gantelet reprend certains détails de la tenue et la catégorie d’arme vient de la spécialité du porteur. Toutes les pièces ne sont donc pas visibles sous chaque angle.
+
+**Pour l’illustration**, télécharge la pose seule ou la planche affichée. Dans le SVG de combat, les groupes `wake`, `frame`, `mask` et `tool` superposent la pièce de dos, le corps, le casque et l’outil. Les huit colonnes ont le même point d’appui en (100, 172) dans chaque case de 224 × 200. Pour une chute, les quatre calques reprennent la correction au sol de la pose complète. N’ajuste pas ces pièces séparément en hauteur.
+
+**Tenue complète** génère un ZIP local de 24 fichiers pour le montage visible. Il contient les 17 planches PNG des quatre activités, les cinq planches SVG de combat, un écusson brodé de 400 × 400 et le guide `placement.json`. Les couleurs d’essai demeurent dans la Bible. Le guide indique les dimensions, le sens de lecture et les points d’appui pour chaque usage.
+
 ### Un quai au pied des relais
 
 À Thalassa, la plongeuse du Bathyphone laisse ses deux fanaux sur le ponton. Dès le premier vote, la couleur du chantier apparaît aux six arrêts. Le second rallume l’autre rive. Après avoir déposé les trois voyageurs et ramené la navette au dépôt avec **T** dans la venelle, reviens dans la rue et ouvre le plan avec **M**.
@@ -47,6 +66,7 @@ Dans la [visite du Bathyphone](cite.html?line=1&hour=18:30#universe-thalassa-mn-
 | [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
 | [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |
 | [Atelier d’architecture](pilotage.html?world=Thalassa%20Mn%C3%A9mique#architecture) | Tourne le repère de la course. Enregistre les huit vues en PNG, le volume en GLB, le portique, les six silhouettes du bord de piste ou une carte de matière. |
+| [Les patrons du Nexus](patrons.html?driver=neris_vale&rig=12-04-3) | Assemble une tenue et récupère les quatre familles de planches dans la même archive. |
 | [Les Passeurs](passeurs.html#neris_vale) | Compare les deux ateliers, choisis une pose et isole les pièces de la tenue. |
 | [Gantelet à la première personne](passeurs.html?fps#neris_vale) | Sépare le mécanisme de la manche. |
 | [Pas de côté](bestiaire.html?world=Meridian%20Clockwork&enemy=hunt) | Évite les mâchoires, retrouve l’axe du viseur et riposte avec F. |

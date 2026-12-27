@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les patrons du Nexus · Multiverse Breach</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0a1219;--panel:#111f2a;--gold:#ffda8b;--cyan:#83e9d2;--ink:#ebf6f7;--faint:#a5bac6;--line:#354956;font:15px/1.45 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 42% 0,#203d4e66,transparent 58%),var(--base);color:var(--ink);min-height:100vh}
+main{width:min(1320px,100%);margin:auto;padding:20px clamp(12px,3vw,42px) 48px}
+nav,header,.row,.bar,.meter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line);padding-bottom:10px}
+nav a,.label,small,.count{font:650 12px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.075em;color:var(--cyan)}
+nav a{min-height:36px;display:inline-flex;align-items:center;gap:8px}
+nav a:first-child:before{content:'✦';font-size:21px;color:var(--gold)}
+header{padding:24px 0}
+h1,h2,p{margin:0}
+h1{font:normal clamp(30px,3.8vw,52px)/1.07 Georgia,serif;color:#feedd0;letter-spacing:-.03em}
+h2{font:normal 25px/1.2 Georgia,serif;color:#ffe4ae}
+header p,.note{color:var(--faint);font-size:14px}
+header p{margin-top:7px}
+a{color:var(--cyan);text-underline-offset:4px;text-decoration-thickness:1px}
+button,input,select{min-width:0;max-width:100%;padding:10px 12px;min-height:44px;background:#0b1722;border:1px solid #536978;border-radius:6px;color:var(--ink);font:inherit}
+input,select{display:block;width:100%;font-size:16px}
+button{cursor:pointer;font-size:14px;font-weight:650}
+button:hover,a:hover{color:#fff;border-color:var(--cyan)}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true],button.strong{background:var(--cyan);color:#082328;border-color:transparent}
+button.strong{min-height:48px}
+button.strong:hover{background:#a6f9e1}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+label{display:grid;min-width:0;gap:5px;font:600 13px/1.45 system-ui;color:#b9ced9}
+[hidden]{display:none!important}
+#driver{width:min(342px,100%);font-weight:550}
+#desk{display:grid;grid-template-columns:minmax(232px,.92fr) minmax(346px,1.88fr) minmax(224px,.9fr);gap:14px;align-items:start}
+.panel,.stage{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-width:0}
+.panel{padding:18px;display:grid;gap:14px}
+.panel>*{min-width:0}
+.tabs,.pair,.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;background:#0b172220;border-bottom:1px solid var(--line)}
+.tabs button,.pair button{padding-inline:6px}
+.bar>*{flex:1}
+.bar button{flex:0 0 46px;padding:8px}
+#lab{background:linear-gradient(135deg,#10283555,#09141d55)}
+#mini{display:none}
+#lab label+label{margin-top:-3px}
+#rig{font:600 16px ui-monospace,monospace;letter-spacing:.08em;text-align:center}
+#rig[aria-invalid=true]{border-color:#ffb294}
+#rig-msg{font-size:13px;color:var(--faint)}
+#stage{min-width:0}
+#frame{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;--light:#8cf3dc;--dye:#2c536d;
+ background-color:#0a1720;background-image:linear-gradient(#c0e8ef0c 1px,transparent 1px),linear-gradient(90deg,#c0e8ef0c 1px,transparent 1px),
+ radial-gradient(ellipse at 50% 46%,var(--dye),transparent 72%);background-size:24px 24px,24px 24px,auto}
+#frame:before,#frame:after{content:'';position:absolute;z-index:-1;width:68%;aspect-ratio:1;border:1px solid var(--light);border-radius:50%;opacity:.23;transform:rotate(22deg)}
+#frame:after{width:63%;border:2px dashed var(--light);opacity:.11}
+#frame.flat{background:repeating-conic-gradient(#414855 0 25%,#555d6c 25% 50%) center/22px 22px}
+#frame.flat:after,#frame.flat:before{display:none}
+#view{display:block;width:100%;height:clamp(290px,32vw,435px);object-fit:contain}
+#pass{width:62px;position:absolute;left:10px;bottom:10px;transform:rotate(-8deg)}
+#frame.flat #pass{display:none}
+#take{position:absolute;right:12px;bottom:10px;color:#ddf4ef;border:1px solid #63808e70;background:#061117ba;padding:4px 8px;border-radius:4px;font:13px ui-monospace,monospace}
+#info{border-top:1px solid var(--line);padding:14px;display:grid;gap:10px}
+.meter{flex-wrap:nowrap;gap:8px}
+#tick{min-width:0;padding:0;accent-color:var(--cyan);cursor:pointer}
+#play{min-width:88px}
+#tick-count{font:13px ui-monospace,monospace;white-space:nowrap;color:var(--gold)}
+#swatches{display:flex;gap:4px;margin-top:-3px}
+#swatches span{flex:1;height:14px;border:1px solid #ffffff27;border-radius:3px}
+#material{overflow-wrap:anywhere;line-height:1.28}
+#origin{color:var(--gold);font-size:13.5px}
+#pack .note{font-size:13px}
+#notice{color:var(--gold);font-size:14px;min-height:1.45em}
+#notice a{display:block;padding:9px 0}
+hr{margin:0;border:0;border-top:1px solid var(--line)}
+.guide{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:22px;border-top:1px solid var(--line);padding-top:18px}
+.guide b{color:#f7e1b5}
+#directions{font-size:13px}
+@media(min-width:961px) and (max-width:1070px){main{padding-inline:16px}.panel{padding:14px}.tabs{gap:4px}}
+@media(max-width:960px){#desk{grid-template-columns:minmax(220px,.9fr) minmax(300px,1.38fr)}#pack{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}#pack hr{display:none}#pack h2,#pack .note,#notice{grid-column:1/-1}#view{height:clamp(280px,41vw,435px)}}
+@media(max-width:680px){#lab .fitting-title{position:sticky;top:0;z-index:2;background:#101f2b;border-bottom:1px solid var(--line);margin:-4px -6px 0;padding:4px 6px}
+#lab h2{flex:1;min-width:0;font-size:21px;overflow-wrap:anywhere}#mini{display:block;width:94px;height:80px;object-fit:contain}
+main{padding-top:12px}nav{gap:6px}header{padding:18px 0 14px;display:grid;grid-template-columns:minmax(0,1fr)}#desk{grid-template-columns:minmax(0,1fr)}#stage{grid-row:1}#driver{width:100%}#view{height:clamp(226px,64vw,355px)}#pass{width:44px}#lab{grid-template-columns:repeat(2,minmax(0,1fr))}#lab>*:not(label){grid-column:1/-1}.panel{padding:14px;gap:11px}.tabs{padding:8px;gap:5px}.tabs button{padding:6px 2px;font-size:13px}#stage{position:relative}.guide{grid-template-columns:auto;gap:12px}#info{padding:11px}.pair button,.duo button{padding-inline:4px}}
+@media(max-width:430px){#lab,#pack{grid-template-columns:minmax(0,1fr)}nav a,.label,small,.count{font-size:11px}nav a:first-child:before{display:none}.panel{padding:12px}.duo{grid-template-columns:1fr}#info .duo{grid-template-columns:1fr 1fr}#lab label{margin:0}select{padding:9px 6px}.meter{gap:6px}#play{min-width:74px;padding:8px 7px}}
+</style>
+</head>
+<body>
+<main>
+<nav>
+  <a id="back" href="index.html" data-en="Pattern guide">Guide des Trames</a>
+  <a id="suit-link" href="passeurs.html" data-en="Ferrymen">Les Passeurs</a>
+  <button type="button" id="lang" lang="en">English</button>
+</nav>
+<header>
+  <div>
+    <h1 data-en="Nexus patterns">Les patrons du Nexus</h1>
+    <p data-en="81 original pilots · 162 outfits · 1,152 assemblies per outfit">81 pilotes originaux · 162 tenues · 1 152 montages par tenue</p>
+  </div>
+  <label><span data-en="Pilot and world">Pilote et univers</span><select id="driver"></select></label>
+</header>
+<div id="desk">
+  <section class="panel" id="lab">
+    <small data-en="01 / Fittings">01 / Retouches</small>
+    <div class="row fitting-title"><h2 id="who"></h2><canvas width="224" height="200" id="mini" aria-hidden="true"></canvas></div>
+    <div class="pair">
+      <button id="home">Nexus</button>
+      <button id="cross">Crossover</button>
+    </div>
+    <label><span data-en="Helmet">Casque</span><select id="cap"></select></label>
+    <label><span data-en="Back unit">Module dorsal</span><select id="pack-unit"></select></label>
+    <label><span data-en="Tool">Outil</span><select id="tool"></select></label>
+    <label>Palette<select id="dye"></select></label>
+    <div id="swatches" aria-hidden="true"></div>
+    <hr>
+    <div>
+      <label for="rig" data-en="Fitting code">Code de montage</label>
+      <div class="bar">
+        <input id="rig" type="text" placeholder="01-12-8" maxlength="7" autocomplete="off" spellcheck="false" aria-describedby="rig-msg">
+        <button id="apply">OK</button>
+      </div>
+      <p id="rig-msg" role="status"></p>
+    </div>
+    <button id="reset" data-en="Original fittings">Montage d’origine</button>
+  </section>
+  <section class="stage" id="stage">
+    <div class="tabs">
+      <button data-form="combat">Combat</button>
+      <button data-form="kart">Kart</button>
+      <button data-form="walk" data-en="Walk">Marche</button>
+      <button data-form="fps">FPS</button>
+    </div>
+    <div id="frame">
+      <canvas id="view" width="672" height="600"></canvas>
+      <canvas id="pass" width="400" height="400" aria-hidden="true"></canvas>
+      <output id="take"></output>
+    </div>
+    <div id="info">
+      <div><h2 id="material"></h2><p id="origin"></p></div>
+      <div class="duo">
+        <label><span data-en="Move">Mouvement</span><select id="pose"></select></label>
+        <label><span data-en="Layer">Calque</span><select id="layer"></select></label>
+      </div>
+      <div class="meter">
+        <button id="play" data-en="Play">Animer</button>
+        <input id="tick" type="range" min="0" max="7" value="0" step="1" aria-labelledby="directions">
+        <span id="tick-count"></span>
+      </div>
+      <p class="note" id="directions"></p>
+      <div class="pair">
+        <button id="checkers" data-en="Transparency grid" aria-pressed="false">Damier</button>
+        <button id="compare" data-en="Show original" aria-pressed="false">Voir l’origine</button>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="pack">
+    <small data-en="02 / Workshop">02 / Atelier</small>
+    <h2 data-en="Export the artwork">Sortir les pièces</h2>
+    <p class="note" id="dimensions"></p>
+    <button id="sheet" data-en="Sheet · PNG">Planche · PNG</button>
+    <button id="still" data-en="Single pose · PNG">Pose · PNG</button>
+    <button id="svg-sheet" data-en="Sheet · SVG">Planche · SVG</button>
+    <button id="svg-pose" data-en="Single pose · SVG">Pose · SVG</button>
+    <button id="badge" data-en="Woven badge · PNG">Écusson · PNG</button>
+    <hr>
+    <button class="strong" id="kit" data-en="Full outfit · ZIP">Tenue complète · ZIP</button>
+    <p class="note" data-en="All four activities for the visible outfit in the chosen colours. Get every layer, the combat vectors, a badge and a placement guide.">Les quatre activités dans les couleurs de la tenue visible. Chaque calque, les vecteurs de combat, l’écusson et le guide de placement sont inclus.</p>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </section>
+</div>
+<section class="guide note">
+  <p><b data-en="In the game. ">Dans le jeu. </b><span data-en="Open the wardrobe, then The Ferrymen and Fittings. Enter the code on the same outfit. In-game colours follow your unlocks. Hiking Crew outfits keep their original parts.">Ouvre le vestiaire, puis Les Passeurs et Retouches. Saisis le code sur la même tenue. Les palettes suivent tes déblocages. La Relève prête les combinaisons d’origine.</span></p>
+  <p><b data-en="For illustrators. ">Pour les illustrateurs. </b><span data-en="The checkerboard, stand and guides stay off the artwork. Combat sheets open as four named layers. The first-person sleeve reaches the bottom of its cell.">Le damier, le support et les repères restent hors de l’image. Les planches de combat s’ouvrent en quatre calques nommés. La manche en vue subjective rejoint le bas de sa case.</span></p>
+</section>
+</main>
+<script>
+'use strict';
+{{SOURCE}}
+(()=>{
+const $=id=>document.getElementById(id);
+const query=new URLSearchParams(location.search);
+const text=(fr,en)=>lang==='en'?en:fr;
+const variants=['home','cross'],controls=['cap','pack-unit','tool'];
+const original=cast.find(a=>a.id==='neris_vale')||cast[0];
+const int=(key,n,initial=0)=>{
+  const raw=query.get(key);
+  return raw!==null&&/^\d+$/.test(raw)&&+raw<n?+raw:initial;
+};
+let hero=cast.find(a=>a.id===query.get('driver'))||original,guest=Number(query.get('suit')==='cross');
+const rigs=new Map();
+let lang=query.get('lang')==='en'?'en':'fr',dye=int('palette',colours.length+1),compare=false;
+const modeNames=['combat','kart','walk','fps'];
+let mode=modeNames.includes(query.get('mode'))?query.get('mode'):'combat';
+const getSkin=()=>colours[dye-1]||null;
+const stock=()=>hero.pair[guest];
+const seals=new WeakMap();
+function outfit(){
+  const item=stock(),code=rigs.get(item.id);
+  if(!code||compare)return item;
+  const previous=seals.get(item);
+  if(previous?.fitting===code)return previous;
+  const next=fitRig(item,code);
+  seals.set(item,next);
+  return next;
+}
+const fromLink=query.get('rig');
+if(readRigCode(fromLink)&&fromLink!==rigCode(stock().rig))rigs.set(stock().id,fromLink);
+
+const actionNames=[
+  ['Repos','Idle'],['Course','Run'],['Saut','Jump'],['Frappe','Strike'],
+  ['Spéciale','Special'],['Garde','Guard'],['Impact','Hit'],['Chute','Fall']
+];
+const walkNames=[['Repos','Idle'],...Array.from({length:8},(_,i)=>['Pas '+(i+1),'Stride '+(i+1)]),
+  ['Lanterne','Lantern'],['Poussée','Shove'],['Salut','Wave']];
+const fpsNames=[['Repos','Idle'],['Attaque','Attack'],['Reprise','Recovery'],['Recharge','Reload'],['À vide','Empty']];
+const modes={
+  combat:{cell:[crossingBox.w,crossingBox.h],pin:[crossingBox.x,crossingBox.foot],rows:actionNames,planes:crossingLayers,
+    labels:[['Module dorsal','Back unit'],['Corps','Body'],['Casque','Helmet'],['Outil','Tool']]},
+  kart:{cell:pilotCell,pin:pilotSeat,rows:pilotActions,planes:pilotPlanes,
+    labels:[['Buste','Torso'],['Casque','Helmet'],['Volant','Wheel']]},
+  walk:{cell:walkCell,pin:walkPin,rows:walkNames,planes:walkLayers,
+    labels:[['Foulée','Stride'],['Casque','Helmet'],['Main','Hand']]},
+  fps:{cell:[bracerBox.width,bracerBox.height],pin:null,rows:fpsNames,planes:['brace','head','flux'],
+    labels:[['Manche','Sleeve'],['Émetteur','Emitter'],['Énergie','Energy']]}
+};
+const layers=form=>['all',...modes[form].planes];
+let row=int('pose',modes[mode].rows.length);
+let col=int('frame',8,mode==='walk'||mode==='kart'?4:0);
+let layer=layers(mode).includes(query.get('layer'))?query.get('layer'):'all';
+const vectors=makeSuitVectors({crossingBox,crossingLayers,crossingCommands,fallOffset,materialStops,edgeInk});
+function address(){
+  const q=new URLSearchParams({driver:hero.id,suit:variants[guest],lang,mode,
+    pose:String(row),frame:String(col),layer,palette:String(dye)});
+  if(rigs.has(stock().id))q.set('rig',rigs.get(stock().id));
+  const world=query.get('world')||hero.world;
+  q.set('world',world);
+  $('back').href='index.html?'+new URLSearchParams({driver:hero.id,suit:variants[guest],lang,world})+'#escale';
+  try{history.replaceState(null,'','?'+q);}catch{/* Reading the local file may disallow replacing its URL. */}
+}
+function select(id,options,current){
+  $(id).replaceChildren(...options.map(([key,label])=>new Option(label,String(key))));
+  $(id).value=String(current);
+}
+function poseControls(){
+  const spec=modes[mode];
+  for(const btn of document.querySelectorAll('[data-form]'))btn.setAttribute('aria-pressed',String(btn.dataset.form===mode));
+  select('pose',spec.rows.map((v,i)=>[i,text(...v)]),row);
+  select('layer',layers(mode).map((v,i)=>[v,i===0?text('Ensemble','Composite'):text(...spec.labels[i-1])]),layer);
+  $('svg-sheet').hidden=$('svg-pose').hidden=mode!=='combat';
+  $('directions').textContent=mode==='kart'?text('Huit angles, du dos au profil puis à la face.','Eight angles, from back to side to front.'):
+    mode==='walk'?text('Huit directions depuis le nord, dans le sens horaire.','Eight directions clockwise from north.'):
+    mode==='fps'?text('Huit images du geste. L’émetteur suit la spécialité du pilote.','Eight frames. Emitter type follows the pilot’s speciality.'):
+    text('Huit images. Les pieds restent calés sur la même ligne.','Eight frames. Ground level stays fixed.');
+  $('dimensions').textContent=(spec.rows.length*8)+text(' poses · Case ',' poses · Cell ')+spec.cell.join(' × ')+
+    (spec.pin?' px · '+text('Point d’appui ','Pivot ')+spec.pin.join(', '):text(' px · Manche au bord inférieur',' px · Cuff on bottom edge'));
+}
+function updateLabels(){
+  document.documentElement.lang=lang;
+  for(const node of document.querySelectorAll('[data-en]')){
+    node.dataset.fr??=node.textContent;
+    node.textContent=text(node.dataset.fr,node.dataset.en);
+  }
+  $('lang').textContent=text('English','Français');
+  $('lang').lang=text('en','fr');
+  select('driver',cast.map(person=>[person.id,person.name+' · '+person.world]),hero.id);
+  select('dye',[[0,text('Atelier','Workshop')],...colours.map((skin,i)=>[i+1,skin.name[lang]])],dye);
+  controls.forEach((key,i)=>select(key,crossingParts[i].map((pair,j)=>[j,(j+1)+' · '+text(...pair)]),stock().rig[i]));
+  poseControls();
+}
+function validate(){
+  const code=$('rig').value,valid=!!readRigCode(code);
+  $('rig').setAttribute('aria-invalid',String(!valid));
+  $('apply').disabled=!valid||code===rigCode(outfit().rig);
+  $('rig-msg').textContent=valid?text('Casque · Dos · Outil','Helmet · Back · Tool'):text('Exemple valide 01-12-8','Valid example 01-12-8');
+}
+function fittings(){
+  const item=outfit(),pigment=crossingColours(item,getSkin());
+  $('suit-link').href='passeurs.html'+(mode==='combat'?'':'?'+(mode==='kart'?'pilot':mode))+'#'+hero.id;
+  $('who').textContent=hero.name;
+  variants.forEach((kind,i)=>$(kind).setAttribute('aria-pressed',String(guest===i)));
+  $('material').textContent=item.name[lang];
+  $('origin').textContent=item.host;
+  $('frame').style.setProperty('--light',pigment.wire);
+  $('frame').style.setProperty('--dye',pigment.mid);
+  $('swatches').replaceChildren(...['ink','shade','deep','mid','rim','bright','wire','accent'].map(key=>{
+    const span=document.createElement('span');
+    span.style.background=pigment[key];span.title=key+' · '+pigment[key];return span;
+  }));
+  paintWovenBadge($('pass').getContext('2d'),item.mark,pigment);
+  controls.forEach((key,i)=>$(key).value=String(item.rig[i]));
+  $('rig').value=rigCode(item.rig);
+  $('reset').disabled=!rigs.has(item.id)&&dye===0;
+  $('compare').disabled=!rigs.has(item.id);
+  $('compare').setAttribute('aria-pressed',String(compare));
+  $('compare').textContent=compare?text('Voir ma tenue','My fittings'):text('Voir l’origine','Show original');
+  $('take').textContent=(compare?text('ORIGINE','ORIGINAL'):variants[guest].toUpperCase())+' / '+rigCode(item.rig);
+  validate();
+}
+function drawPose(ctx,form,item,skin,delivery,r,k,plane) {
+  if(form==='combat')paintCrossingSuit(ctx,item,r,k,plane,skin);
+  if(form==='kart')paintSeatedPilot(ctx,item,k,r,skin,plane);
+  if(form==='walk')paintWalker(ctx,item,k,r,plane,{skin});
+  if(form==='fps')paintBracer(ctx,item,skin,delivery,bracerMotions[r],k,null,plane);
+}
+function preview(){
+  const canvas=$('view'),size=modes[mode].cell,res=3;
+  if(canvas.width!==res*size[0]||canvas.height!==res*size[1]){
+    canvas.width=res*size[0];canvas.height=res*size[1];
+  }
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(res,0,0,res,0,0);
+  ctx.clearRect(0,0,...size);
+  drawPose(ctx,mode,outfit(),getSkin(),hero.delivery,row,col,layer);
+  const mini=$('mini'),previewCtx=mini.getContext('2d');
+  if(mini.width!==size[0]||mini.height!==size[1])[mini.width,mini.height]=size;
+  previewCtx.clearRect(0,0,...size);previewCtx.drawImage(canvas,0,0,...size);
+  canvas.setAttribute('aria-label',[hero.name,variants[guest],$('pose').selectedOptions[0].textContent,
+    $('layer').selectedOptions[0].textContent].join(' · '));
+  $('tick').value=String(col);
+  $('tick-count').textContent=(col+1)+' / 8';
+}
+let timer=null;
+function play(on){
+  if(timer!==null)clearInterval(timer);
+  timer=null;
+  $('play').setAttribute('aria-pressed',String(on));
+  $('play').textContent=on?text('Pause','Pause'):text('Animer','Play');
+  if(on)timer=setInterval(()=>{
+    if(document.hidden)return;
+    if(mode==='walk'&&row>0&&row<=8){
+      row=row%8+1;
+      $('pose').value=String(row);
+    }else col=(col+1)%8;
+    preview();
+  },mode==='kart'?390:mode==='walk'&&(row===0||row>8)?330:135);
+  else address();
+}
+function update(){play(false);poseControls();fittings();preview();}
+function change(code){
+  if(!readRigCode(code))return;
+  compare=false;
+  if(code===rigCode(stock().rig))rigs.delete(stock().id);
+  else rigs.set(stock().id,code);
+  update();
+}
+$('lang').onclick=()=>{lang=text('en','fr');updateLabels();update();};
+$('driver').onchange=()=>{
+  hero=cast.find(p=>p.id===$('driver').value)||original;
+  compare=false;update();
+};
+variants.forEach((v,i)=>$(v).onclick=()=>{guest=i;compare=false;update();});
+controls.forEach(key=>$(key).onchange=()=>change(rigCode(controls.map(id=>Number($(id).value)))));
+$('dye').onchange=()=>{dye=Number($('dye').value);update();};
+$('rig').oninput=validate;
+$('rig').onkeydown=event=>{
+  if(event.key==='Enter'){event.preventDefault();change($('rig').value);}
+  if(event.key==='Escape')fittings();
+};
+$('apply').onclick=()=>change($('rig').value);
+$('reset').onclick=()=>{dye=0;change(rigCode(stock().rig));};
+$('compare').onclick=()=>{compare=!compare;update();};
+$('checkers').onclick=()=>{
+  const active=$('frame').classList.toggle('flat');
+  $('checkers').setAttribute('aria-pressed',String(active));
+};
+for(const btn of document.querySelectorAll('[data-form]'))btn.onclick=()=>{
+  if(mode===btn.dataset.form)return;
+  mode=btn.dataset.form;row=0;col=mode==='walk'||mode==='kart'?4:0;layer='all';update();
+};
+$('pose').onchange=()=>{
+  row=Number($('pose').value);
+  if(mode==='combat')col=[0,2,3,4,4,2,2,7][row];
+  if(mode==='fps')col=[0,3,2,4,7][row];
+  play(false);preview();
+};
+$('layer').onchange=()=>{layer=$('layer').value;play(false);preview();};
+$('tick').oninput=()=>{col=Number($('tick').value);play(false);preview();};
+$('play').onclick=()=>play(timer===null);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false);});
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>play(false));
+
+function raster(form,item,skin,delivery,plane){
+  const element=()=>document.createElement('canvas');
+  if(form==='combat')return crossingSheet(item,plane,1,skin);
+  if(form==='kart')return pilotSheet(element(),item,plane,skin);
+  if(form==='walk')return walkerSheet(element(),item,plane,1,skin);
+  if(form==='fps')return bracerSheet(item,skin,delivery,plane);
+  if(form==='badge'){
+    const c=element();c.width=c.height=400;
+    paintWovenBadge(c.getContext('2d'),item.mark,crossingColours(item,skin));
+    return c;
+  }
+  throw RangeError('Unknown form');
+}
+function toPNG(canvas){
+  return new Promise((ok,fail)=>canvas.toBlob(blob=>{
+    canvas.width=0;
+    if(!blob)fail(Error('PNG'));else ok(blob);
+  },'image/png'));
+}
+function single(item,skin){
+  const c=document.createElement('canvas');
+  [c.width,c.height]=modes[mode].cell;
+  drawPose(c.getContext('2d'),mode,item,skin,hero.delivery,row,col,layer);
+  return c;
+}
+function fileBase(item,skin){
+  return [item.heroId,item.guest?'cross':'home',rigCode(item.rig),skin?skin.id.split(':').pop():'base'].join('-');
+}
+function metadata(item,skin,delivery){
+  return {version:1,id:item.id,universe:item.universe,workshop:item.host,finish:item.name,rig:rigCode(item.rig),
+    components:{fr:crossingLabels(item),en:crossingLabels(item,'en')},mark:item.mark,
+    dye:skin?.id||null,swatches:crossingColours(item,skin),delivery,columns:8,
+    sheets:Object.fromEntries(modeNames.map(id=>{
+      const {pin,cell,rows,planes}=modes[id];
+      return [id,{cell,pin,rows,planes,column:id==='kart'||id==='walk'?'clockwise':'frame'}];
+    }))};
+}
+const kitSize=24;
+async function bundle(item,skin,delivery,progress){
+  const files=[],encoder=new TextEncoder();
+  function write(path,content){
+    files.push([path,typeof content==='string'?encoder.encode(content):content]);
+    progress(files.length);
+  }
+  const bytes=async c=>new Uint8Array(await (await toPNG(c)).arrayBuffer());
+  write('placement.json',JSON.stringify(metadata(item,skin,delivery),null,2)+'\n');
+  write('badge.png',await bytes(raster('badge',item,skin,delivery)));
+  for(const form of modeNames)for(const plane of layers(form)){
+    write(form+'-'+plane+'.png',await bytes(raster(form,item,skin,delivery,plane)));
+  }
+  const sheet=vectors(item,skin);
+  for(const plane of layers('combat'))write('combat-'+plane+'.svg',sheet(plane));
+  if(files.length!==kitSize)throw Error('Missing layers');
+  return packPatternArchive(files);
+}
+let url=null;
+function release(){
+  if(url){URL.revokeObjectURL(url);url=null;}
+}
+window.addEventListener('pagehide',e=>{if(!e.persisted)release();});
+async function save(kind){
+  play(false);
+  const item=outfit(),skin=getSkin(),delivery=hero.delivery;
+  const section=$('pack'),buttons=section.querySelectorAll('button'),status=$('notice');
+  if(section.getAttribute('aria-busy')==='true')return;
+  section.setAttribute('aria-busy','true');
+  buttons.forEach(b=>b.disabled=true);
+  try{
+    let blob,base=fileBase(item,skin),name=base+'-'+mode+'-'+layer;
+    const step=n=>{status.textContent=text('Préparation','Preparing')+' · '+n+' / '+kitSize;};
+    if(kind==='kit'){
+      name=base+'.zip';step(0);
+      blob=await bundle(item,skin,delivery,step);
+    }else if(kind==='svg-pose'||kind==='svg-sheet'){
+      const one=kind==='svg-pose';
+      name+=(one?'-'+row+'-'+col:'')+'.svg';
+      const svg=one?vectors(item,skin,row,col):vectors(item,skin);
+      blob=new Blob([svg(layer)],{type:'image/svg+xml;charset=utf-8'});
+    }else{
+      const still=kind==='still',badge=kind==='badge';
+      name=(badge?base+'-badge':name)+(still?'-'+row+'-'+col:'')+'.png';
+      blob=await toPNG(still?single(item,skin):raster(badge?'badge':mode,item,skin,delivery,layer));
+    }
+    const a=document.createElement('a');
+    release();url=URL.createObjectURL(blob);
+    a.download=name;a.href=url;
+    a.textContent=text('Télécharger à nouveau','Download again')+' · '+name;
+    status.style.overflowWrap='anywhere';
+    status.replaceChildren(a);a.click();
+  }catch{
+    status.textContent=text('Export interrompu. Essaie une planche seule.','Export interrupted. Try a single sheet.');
+  }finally{
+    buttons.forEach(b=>b.disabled=false);section.setAttribute('aria-busy','false');
+  }
+}
+for(const kind of ['sheet','still','svg-sheet','svg-pose','badge','kit'])$(kind).onclick=()=>save(kind);
+updateLabels();
+update();
+})();
+</script>
+</body>
+</html>

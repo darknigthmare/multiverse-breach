@@ -1,0 +1,1917 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les patrons du Nexus · Multiverse Breach</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0a1219;--panel:#111f2a;--gold:#ffda8b;--cyan:#83e9d2;--ink:#ebf6f7;--faint:#a5bac6;--line:#354956;font:15px/1.45 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 42% 0,#203d4e66,transparent 58%),var(--base);color:var(--ink);min-height:100vh}
+main{width:min(1320px,100%);margin:auto;padding:20px clamp(12px,3vw,42px) 48px}
+nav,header,.row,.bar,.meter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line);padding-bottom:10px}
+nav a,.label,small,.count{font:650 12px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.075em;color:var(--cyan)}
+nav a{min-height:36px;display:inline-flex;align-items:center;gap:8px}
+nav a:first-child:before{content:'✦';font-size:21px;color:var(--gold)}
+header{padding:24px 0}
+h1,h2,p{margin:0}
+h1{font:normal clamp(30px,3.8vw,52px)/1.07 Georgia,serif;color:#feedd0;letter-spacing:-.03em}
+h2{font:normal 25px/1.2 Georgia,serif;color:#ffe4ae}
+header p,.note{color:var(--faint);font-size:14px}
+header p{margin-top:7px}
+a{color:var(--cyan);text-underline-offset:4px;text-decoration-thickness:1px}
+button,input,select{min-width:0;max-width:100%;padding:10px 12px;min-height:44px;background:#0b1722;border:1px solid #536978;border-radius:6px;color:var(--ink);font:inherit}
+input,select{display:block;width:100%;font-size:16px}
+button{cursor:pointer;font-size:14px;font-weight:650}
+button:hover,a:hover{color:#fff;border-color:var(--cyan)}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true],button.strong{background:var(--cyan);color:#082328;border-color:transparent}
+button.strong{min-height:48px}
+button.strong:hover{background:#a6f9e1}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+label{display:grid;min-width:0;gap:5px;font:600 13px/1.45 system-ui;color:#b9ced9}
+[hidden]{display:none!important}
+#driver{width:min(342px,100%);font-weight:550}
+#desk{display:grid;grid-template-columns:minmax(232px,.92fr) minmax(346px,1.88fr) minmax(224px,.9fr);gap:14px;align-items:start}
+.panel,.stage{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-width:0}
+.panel{padding:18px;display:grid;gap:14px}
+.panel>*{min-width:0}
+.tabs,.pair,.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;background:#0b172220;border-bottom:1px solid var(--line)}
+.tabs button,.pair button{padding-inline:6px}
+.bar>*{flex:1}
+.bar button{flex:0 0 46px;padding:8px}
+#lab{background:linear-gradient(135deg,#10283555,#09141d55)}
+#mini{display:none}
+#lab label+label{margin-top:-3px}
+#rig{font:600 16px ui-monospace,monospace;letter-spacing:.08em;text-align:center}
+#rig[aria-invalid=true]{border-color:#ffb294}
+#rig-msg{font-size:13px;color:var(--faint)}
+#stage{min-width:0}
+#frame{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;--light:#8cf3dc;--dye:#2c536d;
+ background-color:#0a1720;background-image:linear-gradient(#c0e8ef0c 1px,transparent 1px),linear-gradient(90deg,#c0e8ef0c 1px,transparent 1px),
+ radial-gradient(ellipse at 50% 46%,var(--dye),transparent 72%);background-size:24px 24px,24px 24px,auto}
+#frame:before,#frame:after{content:'';position:absolute;z-index:-1;width:68%;aspect-ratio:1;border:1px solid var(--light);border-radius:50%;opacity:.23;transform:rotate(22deg)}
+#frame:after{width:63%;border:2px dashed var(--light);opacity:.11}
+#frame.flat{background:repeating-conic-gradient(#414855 0 25%,#555d6c 25% 50%) center/22px 22px}
+#frame.flat:after,#frame.flat:before{display:none}
+#view{display:block;width:100%;height:clamp(290px,32vw,435px);object-fit:contain}
+#pass{width:62px;position:absolute;left:10px;bottom:10px;transform:rotate(-8deg)}
+#frame.flat #pass{display:none}
+#take{position:absolute;right:12px;bottom:10px;color:#ddf4ef;border:1px solid #63808e70;background:#061117ba;padding:4px 8px;border-radius:4px;font:13px ui-monospace,monospace}
+#info{border-top:1px solid var(--line);padding:14px;display:grid;gap:10px}
+.meter{flex-wrap:nowrap;gap:8px}
+#tick{min-width:0;padding:0;accent-color:var(--cyan);cursor:pointer}
+#play{min-width:88px}
+#tick-count{font:13px ui-monospace,monospace;white-space:nowrap;color:var(--gold)}
+#swatches{display:flex;gap:4px;margin-top:-3px}
+#swatches span{flex:1;height:14px;border:1px solid #ffffff27;border-radius:3px}
+#material{overflow-wrap:anywhere;line-height:1.28}
+#origin{color:var(--gold);font-size:13.5px}
+#pack .note{font-size:13px}
+#notice{color:var(--gold);font-size:14px;min-height:1.45em}
+#notice a{display:block;padding:9px 0}
+hr{margin:0;border:0;border-top:1px solid var(--line)}
+.guide{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:22px;border-top:1px solid var(--line);padding-top:18px}
+.guide b{color:#f7e1b5}
+#directions{font-size:13px}
+@media(min-width:961px) and (max-width:1070px){main{padding-inline:16px}.panel{padding:14px}.tabs{gap:4px}}
+@media(max-width:960px){#desk{grid-template-columns:minmax(220px,.9fr) minmax(300px,1.38fr)}#pack{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}#pack hr{display:none}#pack h2,#pack .note,#notice{grid-column:1/-1}#view{height:clamp(280px,41vw,435px)}}
+@media(max-width:680px){#lab .fitting-title{position:sticky;top:0;z-index:2;background:#101f2b;border-bottom:1px solid var(--line);margin:-4px -6px 0;padding:4px 6px}
+#lab h2{flex:1;min-width:0;font-size:21px;overflow-wrap:anywhere}#mini{display:block;width:94px;height:80px;object-fit:contain}
+main{padding-top:12px}nav{gap:6px}header{padding:18px 0 14px;display:grid;grid-template-columns:minmax(0,1fr)}#desk{grid-template-columns:minmax(0,1fr)}#stage{grid-row:1}#driver{width:100%}#view{height:clamp(226px,64vw,355px)}#pass{width:44px}#lab{grid-template-columns:repeat(2,minmax(0,1fr))}#lab>*:not(label){grid-column:1/-1}.panel{padding:14px;gap:11px}.tabs{padding:8px;gap:5px}.tabs button{padding:6px 2px;font-size:13px}#stage{position:relative}.guide{grid-template-columns:auto;gap:12px}#info{padding:11px}.pair button,.duo button{padding-inline:4px}}
+@media(max-width:430px){#lab,#pack{grid-template-columns:minmax(0,1fr)}nav a,.label,small,.count{font-size:11px}nav a:first-child:before{display:none}.panel{padding:12px}.duo{grid-template-columns:1fr}#info .duo{grid-template-columns:1fr 1fr}#lab label{margin:0}select{padding:9px 6px}.meter{gap:6px}#play{min-width:74px;padding:8px 7px}}
+</style>
+</head>
+<body>
+<main>
+<nav>
+  <a id="back" href="index.html" data-en="Pattern guide">Guide des Trames</a>
+  <a id="suit-link" href="passeurs.html" data-en="Ferrymen">Les Passeurs</a>
+  <button type="button" id="lang" lang="en">English</button>
+</nav>
+<header>
+  <div>
+    <h1 data-en="Nexus patterns">Les patrons du Nexus</h1>
+    <p data-en="81 original pilots · 162 outfits · 1,152 assemblies per outfit">81 pilotes originaux · 162 tenues · 1 152 montages par tenue</p>
+  </div>
+  <label><span data-en="Pilot and world">Pilote et univers</span><select id="driver"></select></label>
+</header>
+<div id="desk">
+  <section class="panel" id="lab">
+    <small data-en="01 / Fittings">01 / Retouches</small>
+    <div class="row fitting-title"><h2 id="who"></h2><canvas width="224" height="200" id="mini" aria-hidden="true"></canvas></div>
+    <div class="pair">
+      <button id="home">Nexus</button>
+      <button id="cross">Crossover</button>
+    </div>
+    <label><span data-en="Helmet">Casque</span><select id="cap"></select></label>
+    <label><span data-en="Back unit">Module dorsal</span><select id="pack-unit"></select></label>
+    <label><span data-en="Tool">Outil</span><select id="tool"></select></label>
+    <label>Palette<select id="dye"></select></label>
+    <div id="swatches" aria-hidden="true"></div>
+    <hr>
+    <div>
+      <label for="rig" data-en="Fitting code">Code de montage</label>
+      <div class="bar">
+        <input id="rig" type="text" placeholder="01-12-8" maxlength="7" autocomplete="off" spellcheck="false" aria-describedby="rig-msg">
+        <button id="apply">OK</button>
+      </div>
+      <p id="rig-msg" role="status"></p>
+    </div>
+    <button id="reset" data-en="Original fittings">Montage d’origine</button>
+  </section>
+  <section class="stage" id="stage">
+    <div class="tabs">
+      <button data-form="combat">Combat</button>
+      <button data-form="kart">Kart</button>
+      <button data-form="walk" data-en="Walk">Marche</button>
+      <button data-form="fps">FPS</button>
+    </div>
+    <div id="frame">
+      <canvas id="view" width="672" height="600"></canvas>
+      <canvas id="pass" width="400" height="400" aria-hidden="true"></canvas>
+      <output id="take"></output>
+    </div>
+    <div id="info">
+      <div><h2 id="material"></h2><p id="origin"></p></div>
+      <div class="duo">
+        <label><span data-en="Move">Mouvement</span><select id="pose"></select></label>
+        <label><span data-en="Layer">Calque</span><select id="layer"></select></label>
+      </div>
+      <div class="meter">
+        <button id="play" data-en="Play">Animer</button>
+        <input id="tick" type="range" min="0" max="7" value="0" step="1" aria-labelledby="directions">
+        <span id="tick-count"></span>
+      </div>
+      <p class="note" id="directions"></p>
+      <div class="pair">
+        <button id="checkers" data-en="Transparency grid" aria-pressed="false">Damier</button>
+        <button id="compare" data-en="Show original" aria-pressed="false">Voir l’origine</button>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="pack">
+    <small data-en="02 / Workshop">02 / Atelier</small>
+    <h2 data-en="Export the artwork">Sortir les pièces</h2>
+    <p class="note" id="dimensions"></p>
+    <button id="sheet" data-en="Sheet · PNG">Planche · PNG</button>
+    <button id="still" data-en="Single pose · PNG">Pose · PNG</button>
+    <button id="svg-sheet" data-en="Sheet · SVG">Planche · SVG</button>
+    <button id="svg-pose" data-en="Single pose · SVG">Pose · SVG</button>
+    <button id="badge" data-en="Woven badge · PNG">Écusson · PNG</button>
+    <hr>
+    <button class="strong" id="kit" data-en="Full outfit · ZIP">Tenue complète · ZIP</button>
+    <p class="note" data-en="All four activities for the visible outfit in the chosen colours. Get every layer, the combat vectors, a badge and a placement guide.">Les quatre activités dans les couleurs de la tenue visible. Chaque calque, les vecteurs de combat, l’écusson et le guide de placement sont inclus.</p>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </section>
+</div>
+<section class="guide note">
+  <p><b data-en="In the game. ">Dans le jeu. </b><span data-en="Open the wardrobe, then The Ferrymen and Fittings. Enter the code on the same outfit. In-game colours follow your unlocks. Hiking Crew outfits keep their original parts.">Ouvre le vestiaire, puis Les Passeurs et Retouches. Saisis le code sur la même tenue. Les palettes suivent tes déblocages. La Relève prête les combinaisons d’origine.</span></p>
+  <p><b data-en="For illustrators. ">Pour les illustrateurs. </b><span data-en="The checkerboard, stand and guides stay off the artwork. Combat sheets open as four named layers. The first-person sleeve reaches the bottom of its cell.">Le damier, le support et les repères restent hors de l’image. Les planches de combat s’ouvrent en quatre calques nommés. La manche en vue subjective rejoint le bas de sa case.</span></p>
+</section>
+</main>
+<script>
+'use strict';
+// Coordinates are measured from the waist. The sole is at (0,60).
+// Separate parts share one pivot so exports can be stacked without padding.
+const crossingBox = {w:224,h:200,x:100,y:112,foot:172,standing:130};
+const crossingLayers = ['wake','frame','mask','tool'];
+const edgeInk='#060f23';
+function suitTint(from,to,t) {
+  const x=parseInt(from.slice(1),16),y=parseInt(to.slice(1),16);
+  return '#'+[16,8,0].map(k=>Math.round(((x>>>k)&255)*(1-t)+((y>>>k)&255)*t).toString(16).padStart(2,'0')).join('');
+}
+
+function crossingColours(item,skin) {
+  const colour=skin?.colors?.primaryColor;
+  const valid=value=>typeof value==='string' && /^#[a-f0-9]{6}$/i.test(value);
+  const a=valid(colour)?colour:item.accent;
+  const b=valid(skin?.colors?.secondaryColor)?skin.colors.secondaryColor:item.cloth;
+  const thread=valid(colour)?suitTint(colour,'#ffffff',.56):item.thread;
+  const hue=suitTint(b,thread,.34+item.trim*.022);
+  const pale=suitTint(thread,'#fff6db',.48);
+  const body=suitTint(hue,a,.28);
+  const enamel=['#d9e5e8','#aceace','#ffbf71','#cedf85','#bbbbff','#ef8595'][item.finish];
+  return {ink:edgeInk,shade:suitTint(b,edgeInk,.38),deep:b,mid:body,
+    rim:suitTint(body,enamel,.58),bright:suitTint(enamel,'#fffae6',.63),
+    wire:thread,light:pale,accent:a,gem:suitTint(a,thread,.48)};
+}
+const crossingProfiles = {
+  armure:[1.15,1,1.1], tenue:[.93,1,.97], civil:[.99,.92,1.02], scène:[.92,1.02,.92],
+  machine:[1,.94,1.03], créature:[1,.89,1], mascotte:[.87,.9,1.19],
+  ensemble:[1,.95,1.03], écho:[.92,1,.93], objet:[.95,.99,.96]
+};
+function crossingKinematics(row,k) {
+  const wave=[0,.71,1,.71,0,-.71,-1,-.71][k];
+  const stride=[-.88,-1,-.62,0,.88,1,.62,0][k];
+  const breath=[0,-1.15,-2,-1.46,-.24,.91,1.9,1.44][k];
+  const anticipation=[0,-.18,-.34,.4,1,.87,.42,.12][k];
+  const strike=row===3?anticipation:0;
+  const charge=row===4?[0,.22,.46,.74,1,.93,.6,.21][k]:0;
+  const brace=row===5?[.46,.75,1,1,.9,.82,.78,.62][k]:0;
+  const recoil=row===6?[.25,.78,1,.85,.58,.41,.26,.12][k]:0;
+  const drop=row===7?[0,.08,.23,.49,.79,.96,1,.99][k]:0;
+  const run=row===1?stride:0,air=row===2?[.05,.41,.85,1,.96,.78,.47,.23][k]:0;
+  const tilt=run?10+wave*3:7*air+strike*11-6*charge+6*brace-16*recoil;
+  const bob=breath*(row===0?1:.34)+(row===1?1.5-3*Math.abs(wave):0)+6*brace+3*recoil-2*strike+3*charge;
+  return {wave,strike,charge,brace,recoil,run,air,drop,tilt,bob};
+}
+
+// Draw order is the same in game, in the wardrobe viewer and on each sheet.
+// Joint transforms remain separate from the metal and fabric shapes.
+function crossingCommands(item,row,k,skin,ride=-1) {
+  const palette=crossingColours(item,skin);
+  const {ink,shade,deep,mid,rim,bright,wire,light,accent,gem}=palette;
+  const {cut,guest,rig,mark,stitch}=item;
+  const [cap,back,tool,seam]=rig;
+  const [width,height,head]=crossingProfiles[cut];
+  const pose=crossingKinematics(row,k);
+  const {wave,strike,charge,brace,recoil,run,air,drop,tilt,bob}=pose;
+  const heartbeat=[0,1,2,1,0,-1,-2,-1][(k+seam)%8];
+  const commands=[];
+  let layer='wake',matrix=[0,0,0,1,1];
+  const part=(x=0,y=0,angle=0,sx=1,sy=sx)=>{matrix=[x,y,angle,sx,sy];};
+  const paint=(fill,d,edge=1.75)=>commands.push([layer,matrix,fill,d,edge]);
+  const circle=(x,y,r,fill,edge=1.5)=>paint(fill,'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 1 '+(2*r)+' 0a'+r+' '+r+' 0 1 1 '+(-2*r)+' 0',edge);
+  const band=(x,y,u,v,r,fill,edge=1.4)=>{
+    const len=Math.hypot(u-x,v-y)||1,dx=(v-y)*r/len,dy=(x-u)*r/len;
+    paint(fill,'M'+[x-dx,y-dy,u-dx,v-dy,u+dx,v+dy,x+dx,y+dy].join(' ')+'Z',edge);
+  };
+  const diagonal=(x,y,r,color)=>paint(color,'M'+x+' '+(y-r)+'l'+r+' '+r+' -'+r+' '+r+' -'+r+' -'+r+'Z',1.25);
+  const stripe=(d,fill=bright)=>paint(fill,d,0);
+  const lights=(x,y,r=3)=>{
+    circle(x,y,r+1.5,ink,0);circle(x,y,r,wire,.8);circle(x-1,y-1,r*.48,light,0);
+  };
+  function tile(x,y,scale) {
+    for(let i=0;i<5;i++)for(let j=0;j<5;j++)if(mark[i]&(1<<(4-j))){
+      const a=x+(j-2.5)*scale,b=y+(i-2.5)*scale;
+      stripe('M'+a+' '+b+'h'+scale+'v'+scale+'h-'+scale+'Z',i<2?light:wire);
+    }
+  }
+  function enamel(d,edge=1.8) {
+    paint('metal',d,edge);
+  }
+  const moving=row===1 || row===2;
+  const reach=24*strike+15*charge;
+  const arc=charge*28+brace*15+recoil*7;
+  const walking=cut==='armure'||cut==='tenue'||cut==='civil'||cut==='scène';
+  const hovering=['ensemble','écho','objet'].includes(cut);
+  const level=hovering?wave*3:0;
+  const hipX=run*1.4+strike*5-recoil*6;
+  const hipY=bob+level;
+  const tucked=1-drop*.5;
+  // Dorsal assemblies. Pivot their folds from the harness, not the floor.
+  const backY=hipY-(walking?13:cut==='créature'?1:4);
+  part(hipX-11,backY,tilt*.62+wave*4-charge*7,1+.11*charge,tucked);
+  switch(back) {
+    case 0:
+      for(const sign of [-1,1]){
+        const end=-47-8*charge;
+        band(-4,0,end,sign*27,4,mid);
+        diagonal(end,sign*27,9,shade);
+        lights(end,sign*27);
+      }
+      break;
+    case 1:
+      enamel('M4 13 Q-39 21 -51 -41 Q-35 -26 -8 -34 L-18 -9 Z');
+      paint(deep,'M-41 -29 Q-38 1 -11 8 L-27 -12 L-12 -27Z');
+      stripe('M-42 -32 L-33 -16 L-14 -28Z',wire);
+      break;
+    case 2:
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4+wave*.21;
+        band(-17-13*Math.sin(a),-9+13*Math.cos(a),-17-33*Math.sin(a),-9+33*Math.cos(a),4.4,rim);
+      }
+      circle(-17,-9,27,'metal');circle(-17,-9,21,shade);
+      circle(-17,-9,18,wire);circle(-17,-9,16,deep);
+      band(-17,-9,-31,-14+wave*7,1.5,bright,0);
+      break;
+    case 3:
+      for(let i=0;i<3;i++){
+        part(hipX-14,backY+i*7,-26*i+24+wave*3-charge*10,.89,tucked);
+        paint(i===1?'metal':mid,'M0 5 Q-42 9 -49 -23 Q-21 -31 0 5Z');
+        stripe('M0 5 Q-34 -4 -43 -21 Q-24 -7 0 3Z',wire);
+      }
+      break;
+    case 4:
+      for(let i=0;i<4;i++){
+        const y=-18+12*i;
+        const len=-33-heartbeat*3-i*4;
+        band(0,y,len,y-14,4,shade);
+        band(-3,y,len,y-14,1.4,i%2?wire:gem,0);
+        lights(len,y-14,2);
+      }
+      break;
+    case 5:
+      for(const x of [-37,-19]){
+        enamel('M'+x+' -28h14l4 14v31l-6 10h-10l-6 -10v-31Z');
+        for(const y of [-19,-13,15])band(x-1,y,x+15,y,2,shade,1);
+        lights(x+6,3);
+      }
+      break;
+    case 6:
+      circle(-16,-11,32,'metal');circle(-16,-11,26,shade);
+      circle(-16,-11,18,deep);
+      lights(-40+wave*6,-29-wave*6,5);lights(-43-wave*3,2-wave*4,4);
+      break;
+    case 7:
+      for(let i=0;i<5;i++){
+        part(hipX-8,backY+4,-i*19+34+tilt/2+wave*4,1,tucked);
+        enamel('M-4 4 L-48 -8 L-55 -17 L-42 -17 L2 -5Z');
+        stripe('M-48 -11 L-45 -15 L-30 -12Z',i%2===1?wire:gem);
+      }
+      break;
+    case 8:
+      enamel('M7 16 L-16 30 L-41 18 L-54 -24 L-24 -37 L4 -26Z');
+      paint(shade,'M-38 12 L-48 -19 L-23 -29 L-8 -13 L-13 12 L-26 20Z');
+      band(-43,-14,-24,-21,2.4,wire,0);diagonal(-28,-3,9,rim);
+      break;
+    case 9:
+      for(const sign of [-1,1]){
+        const v=sign*(18+wave*5);
+        paint(sign===-1?accent:gem,'M0 0 Q-38 '+(v*2)+' -60 '+v+' L-45 '+v+' L-53 '+(v-8)+' Q-34 '+(v+8)+' 0 -11Z');
+      }
+      break;
+    case 10:
+      for(const [x,y,r] of [[-21,-28,13],[-41,-8,17],[-32,17,11]]){
+        diagonal(x,y+heartbeat,r,'metal');diagonal(x,y+heartbeat,r-5,wire);
+      }
+      break;
+    case 11:
+      for(const angle of [29,0,-32]){
+        part(hipX-9,backY,angle+wave*5,1,tucked);
+        paint('metal','M0 -9 L-53 -15 L-47 4 L0 0Z');
+        band(-42,-12,-39,3,2,accent,0);lights(-30,-6,2);
+      }
+      break;
+  }
+
+  layer='frame';
+  const foot=(side,x,y,w,leg,dy=0)=>{
+    const stride=leg===0?run:wave;
+    const dx=side*stride*13;
+    const raise=side*wave;
+    const lift=(moving && raise>0?raise*11:0)+air*(side<0?8:0);
+    const fx=x+side*w+dx+brace*side*5;
+    const fy=53-lift-dy;
+    const kneeX=x+side*7+dx*.6+6+air*2;
+    const kneeY=(y+fy)*.49-lift*.5;
+    part();
+    band(x,y,kneeX,kneeY,7,deep,2);
+    band(kneeX,kneeY,fx,fy,6.8,side<0?mid:'metal',2);
+    circle(kneeX,kneeY,7.8,shade);
+    diagonal(kneeX+1,kneeY,5,side<0?rim:wire);
+    part(fx,fy);
+    enamel('M-8 -9 L5 -7 L10 0 L15 2 L16 6 L-8 6Z');
+    paint(shade,'M-8 2 L15 3 L16 7 L-9 7Z',1.25);
+    band(-4,-5,4,-4,1.3,wire,0);
+  };
+  const palm=(x,y,n=1)=>{
+    circle(x,y,7.8,shade);
+    for(let i=0;i<3;i++)band(x-4+i*4,y-2,x-4+i*4,y+4,1.9,n===1?rim:mid,.85);
+  };
+  const arm=(side,x,y,ex,ey,hx,hy)=>{
+    part();
+    band(x,y,ex,ey,7,deep,2.2);
+    circle(ex,ey,8,shade);
+    band(ex,ey,hx,hy,8.6,side>0?'metal':mid);
+    band(ex+1,ey-2,hx+1,hy-2,2.3,wire,0);
+    circle(x,y,11,'metal');
+    circle(x,y,7,shade);
+    lights(x,y,3);
+    palm(hx,hy,side);
+  };
+  const hx=hipX+28-run*10+reach+brace*7-recoil*5;
+  const hy=hipY+16+run*6-arc-24*strike-air*7;
+  let maskX=hipX+tilt*.46,maskY=hipY-40,maskScale=head;
+  if(walking) {
+    const heavy=cut==='armure',silk=cut==='scène';
+    const waist=heavy?14:10;
+    const span=heavy?24:17;
+    arm(-1,hipX-16,hipY-13,hipX-34+run*10,hipY+5,hipX-31+run*18+brace*25,hipY+22-air*9-17*brace);
+    foot(-1,hipX-8,hipY+17,10,0);
+    if(silk || cut==='civil'){
+      part(hipX,hipY+11,tilt*.7);
+      const end=-47-15*Math.abs(run);
+      paint(mid,'M-16 -5 Q-11 20 '+end+' 32 L-27 31 L-31 38 L-5 32 L17 39 L10 -5Z');
+      stripe('M-35 31 L-9 23 L-27 31 L-31 38Z',wire);
+    }
+    foot(1,hipX+7,hipY+16,7,0);
+    part(hipX,hipY,tilt,width,height);
+    enamel('M-14 -27 L15 -25 L23 -14 L13 9 L17 19 L1 24 L-18 17 L-13 6 L-23 -16Z');
+    paint(deep,'M-16 -21 L14 -21 L13 -5 L-3 6 L-18 -9Z');
+    if(heavy){
+      for(const sign of [-1,1]){
+        part(hipX+sign*span,hipY-16,tilt,sign,1);
+        enamel('M-12 -7 L1 -15 L13 -10 L20 4 L16 11 L-5 8Z');
+        stripe('M-8 -7 L0 -11 L11 -6 L13 0 L0 -5Z',wire);
+      }
+    }
+    part(hipX,hipY,tilt,width,height);
+    if(cut==='civil'){
+      paint(deep,'M-19 -18 L16 -19 L11 4 L17 25 L-17 26 L-12 5Z');
+      for(const x of [-10,9])band(x,-19,x,20,2,rim);
+      paint('metal','M-10 10 H9 V19 L3 23 L-10 19Z');
+    }else if(cut==='tenue') {
+      paint(gem,'M-20 -17 Q-1 -22 18 -15 L14 -7 Q-2 -10 -10 -1Z');
+      band(-16,-11,11,12,2.25,rim,1);
+    }else if(silk){
+      paint(wire,'M-11 -19 Q-32 -34 -22 -12 L-5 -3 L14 -22 L12 -8Z');
+      for(let j=0;j<4;j++)circle(10,-6+j*5.4,1.75,bright,.8);
+    }
+    diagonal(-2,-7,11,shade);tile(-2,-7,2);
+    band(-waist,8,waist,9,3.8,shade,1.6);
+    band(-waist,6,waist,7,1,rim,0);
+    diagonal(3,8,5,accent);
+    for(let j=0;j<5;j++)if(stitch & (1<<j))circle(-10+j*5,16,1.7,wire,.8);
+    arm(1,hipX+span-7,hipY-13,hx-12-strike*8,hy-7+strike*7,hx,hy);
+    maskY=hipY-39+(cut==='civil'?4:0);
+  } else if(cut==='machine' || cut==='créature') {
+    const mech=cut==='machine';
+    for(const side of [-1,1]) {
+      foot(side,hipX+side*21,hipY+13,11,0,9);
+      foot(side,hipX+side*17,hipY+14,11,1);
+    }
+    part(hipX,hipY+7,tilt*.62);
+    if(mech) {
+      enamel('M-35 -22 L19 -22 L35 -9 L32 12 L17 21 H-22 L-38 8Z');
+      paint(deep,'M-29 -14 H-4 V12 H-24 L-32 6Z');
+      for(let n=-25;n<-5;n+=6)band(n,-10,n+2,8,1.6,rim,.8);
+      for(const x of [-27,22])circle(x,17,9,mid);
+      maskX=hipX+7;maskY=hipY-27;
+    } else {
+      const t=13*wave;
+      paint(mid,'M-19 4 Q-54 2 -65 '+(-17+t)+' Q-62 '+(14+t)+' -22 13Z');
+      enamel('M-28 -8 Q-9 -21 19 -16 L39 -8 L30 14 L23 23 L8 17 L-10 21 L-33 10Z');
+      for(const x of [-26,-15,-4,7])band(x,-11,x+6,10,3.2,mid);
+      maskX=hipX+27+strike*10;maskY=hipY-12;
+    }
+    diagonal(14,-2,13,deep);tile(14,-2,2.5);
+    maskScale=1.14;
+  } else if(cut==='mascotte') {
+    for(const sign of [-1,1])foot(sign,hipX+sign*9,hipY+26,6,0);
+    part(hipX,hipY+12,tilt,1,1-wave*.032);
+    enamel('M-26 -13 Q-36 25 -5 27 Q34 29 24 -13 Q0 -40 -26 -13Z');
+    circle(0,6,14,deep);tile(0,6,3);
+    arm(-1,-18,hipY+3,-29,hipY+5,-36,hipY+14+run*6);
+    arm(1,18,hipY+4,hx-7,hy-5,hx,hy);
+    maskScale=1.29;maskY=hipY-20;
+  } else {
+    part(hipX,hipY-1,tilt);
+    if(cut==='objet') {
+      enamel('M-28 -27 L-19 -34 L16 -34 L28 -24 V17 L3 35 L-28 18Z');
+      paint(deep,'M-23 -21 H22 V13 L0 27 L-23 13Z');
+      for(const x of [-18,18])band(x,-21,x,18,3,rim);
+      for(const y of [-27,13])band(-27,y,27,y,3,accent);
+      maskScale=.78;maskY=hipY-21;
+    } else if (cut==='ensemble') {
+      circle(0,0,29,'metal');circle(0,0,23,deep);
+      for(let j=0;j<3;j++){
+        const a=j*Math.PI*2/3+k*Math.PI/12;
+        const x=hipX+Math.cos(a)*44,y=hipY+Math.sin(a)*31;
+        part(x,y,wave*12);
+        enamel('M-15 -4 L-6 -10 L12 -8 L17 2 L2 10 L-8 8Z');
+        lights(3,-1);band(-12,3,-19,8,2.4,wire);
+      }
+      maskScale=.82;maskY=hipY-10;
+    } else {
+      paint(shade,'M-21 -23 Q-33 10 -41 37 L-19 25 L-9 47 L5 32 L14 45 Q24 18 20 -22Z');
+      for(let j=0;j<4;j++) {
+        const x=-19+j*11;
+        band(x,-10,x-2+heartbeat*(j%2?2:-2),26+j%2*10,3,j%2?mid:rim);
+      }
+      arm(-1,hipX-19,hipY-9,-34,hipY+12,-44,hipY+6+run*9);
+      arm(1,hipX+17,hipY-11,hx-11,hy+3,hx,hy);
+      maskY=hipY-29;
+    }
+    part(hipX,hipY,tilt);
+    diagonal(0,9,15,deep);tile(0,9,2.4);
+    for(let i=0;i<3;i++)diagonal((i-1)*15,49+2*wave-(i===1?4:0),4,wire);
+  }
+
+  layer='mask';
+  if(ride>=0) {
+    // All crowns share a seat pivot, even for floating and four-legged cuts.
+    maskX=0;maskY=0;maskScale=1;
+  }
+  part(maskX,maskY+heartbeat*.34,tilt*.8-wave*2,maskScale);
+  // A sealed faceplate and crown. No pilot face or weapon is sampled.
+  if(cap===0 || cap===5){
+    for(const dir of [-1,1]) {
+      band(dir*15,-8,dir*(cap?27:18),-27,2.4,rim);
+      lights(dir*(cap?27:18),-27,2);
+    }
+  } else if(cap===1 || cap===6) {
+    for(const dir of [-1,1]){
+      part(maskX+dir*11,maskY-8,tilt*.8,dir*maskScale,maskScale);
+      enamel(cap===1?'M-3 -1 Q21 -1 18 -22 Q1 -18 -3 -1Z':'M-6 2 L4 -21 L11 -11 L19 -16 L9 1Z');
+      stripe('M0 0 L12 -12 L5 -1Z',wire);
+    }
+  } else if(cap===2 || cap===7) {
+    enamel(cap===2?'M-20 1 L-20 -17 L-7 -24 H12 L21 -9 L18 2Z':'M-25 1 L-15 -25 L-6 -19 L2 -29 L13 -16 L23 -22 L20 4Z');
+    band(-10,-19,8,-20,1.8,accent);
+  } else if(cap===3 || cap===10) {
+    circle(-2,-13,19,'metal');circle(-2,-13,14,shade);
+    for(let j=0;j<5;j++)lights(-15+j*6.5,-21-7*Math.sin(Math.PI*j/4),2);
+  } else if(cap===4 || cap===8) {
+    for(const dir of [-1,1]){
+      part(maskX+dir*12,maskY-1,tilt,dir*maskScale,maskScale);
+      enamel(cap===4?'M-3 5 Q23 0 15 -26 Q18 -15 0 -7Z':'M-3 6 L3 -24 L16 -5 L8 11Z');
+      stripe('M3 0 Q11 -8 12 -15 L6 0Z',gem);
+    }
+  } else {
+    enamel(cap===9?'M-24 0 L-33 -23 L-10 -16 L4 -24 L20 -13 L15 4Z':
+      'M-19 -5 Q-16 -23 -40 -18 Q-16 -37 6 -21 L13 -6Z');
+    stripe('M-28 -19 L-17 -20 L-4 -14Z',wire);
+  }
+  part(maskX,maskY,tilt*.72-wave*2+recoil*8,maskScale);
+  switch(cap%4) {
+    case 0:enamel('M-18 -9 L-9 -18 L11 -16 L20 -7 L18 10 L9 17 L-10 15 L-19 7Z');break;
+    case 1:enamel('M-20 4 Q-23 -17 1 -18 Q24 -19 20 8 L9 18 L-7 16Z');break;
+    case 2:enamel('M-22 -8 L-13 -16 L13 -16 L22 -9 V8 L15 16 L-12 16 L-22 8Z');break;
+    default:enamel('M-19 -9 L-2 -21 L15 -14 L21 1 L8 20 L-13 13 L-21 4Z');
+  }
+  paint(shade,'M-17 1 L-10 12 L1 17 L13 13 L18 2Z');
+  if(ride>=0 && ride<=2) {
+    part(ride===0?0:ride===1?-6:-12,0,0,ride===0?1:ride===1?.84:.52,1);
+    paint(shade,'M-15 -4 L-7 -14 H7 L15 -4 L11 10 L5 16 H-5 L-11 10Z');
+    band(-9,-7,9,-7,1.5,wire);
+    for(let i=0;i<3;i++)band(-8+i*2,-1+i*5,8-i*2,-1+i*5,1.25,mid);
+    if(guest)diagonal(0,-7,4.7,gem);
+    part();
+    for(const dir of [-1,1]) {
+      const px=dir*17-ride*3.6;
+      if(px>=-17) {
+        circle(px,1,6.6,deep);lights(px,1,3);
+      }
+    }
+    if(ride>0){
+      paint(ink,ride===1?'M15 -8 L20 -6 L18 6 L15 7Z':'M7 -9 L22 -6 L23 3 L12 10 L6 5Z');
+      if(ride===2) {
+        stripe('M9 -5 L21 -4 L20 0 L12 4Z',wire);
+        enamel('M13 11 L22 4 L18 16 L9 17Z',1.25);
+        if(guest)diagonal(14,0,4,light);
+      }else stripe('M17 -5 L19 -3 L17 2Z',wire);
+    }
+    band(-10,-13,4,-15,1.4,bright,0);
+    if(cap===5 || cap===11)enamel('M-18 -9 Q0 -11 23 -10 L26 -7 L-14 -6Z',1.25);
+    return {commands,palette,drop};
+  }
+  if(ride===4) {
+    part();
+    paint(ink,'M-19 -6 L0 -10 L19 -6 L17 6 L0 11 L-17 6Z');
+    if(guest) {
+      diagonal(0,-1,9,mid);diagonal(0,-1,6,wire);diagonal(0,-1,3,light);
+      for(const dir of [-1,1])band(dir*9,-1,dir*15,-2,1.85,wire,0);
+    }else{
+      stripe('M-16 -4 L0 -7 L16 -4 L13 1 L0 6 L-13 1Z',wire);
+      stripe('M-12 -4 L0 -6 L12 -4 L0 -1Z',light);
+    }
+    enamel('M-9 10 L0 12 L9 10 L5 17 H-5Z');
+    if(cap===5 || cap===11)enamel('M-24 -6 L-9 -12 H9 L24 -6 L17 -4 L0 -8 L-17 -4Z',1.5);
+    return {commands,palette,drop};
+  }
+  if(guest) {
+    paint(ink,'M-11 -7 L8 -11 L21 -6 L20 5 L4 12 L-12 4Z');
+    diagonal(6,0,9,mid);diagonal(6,0,6,wire);diagonal(7,-1,3,light);
+    band(-8,0,-3,1,1.8,wire,0);band(14,-2,19,-4,1.7,wire,0);
+  } else {
+    paint(ink,'M-14 -6 L20 -8 L22 -1 L18 7 L0 10 L-11 5Z');
+    stripe('M-10 -3 L19 -6 L13 1 L-3 5Z',mid);
+    stripe('M-7 -2 L13 -4 L18 -1 L5 3Z',wire);
+    stripe('M4 -2 L12 -3 L7 1Z',light);
+    if(cap%3===0)paint('metal','M0 -7 L8 -8 L4 8 L0 6Z');
+  }
+  paint('metal','M-4 12 L7 10 L13 8 L10 16 L2 19 L-6 16Z',1.25);
+  circle(-15,1,6.6,deep);lights(-15,1,3);
+  band(-10,-10,-2,-14,1.7,bright,0);
+  for(let j=0;j<3;j++)if(item.crest&(1<<j))band(-6+j*4,11,-4+j*4,14,.7,ink,0);
+  if(cap===5 || cap===11){
+    enamel('M-24 -6 L-9 -11 L12 -13 L29 -7 L21 -4 L4 -6 L-10 -3Z',1.5);
+  }
+  if(ride>=0)return {commands,palette,drop};
+  layer='tool';
+  const heavy=cut==='machine'||cut==='créature'||cut==='objet'||cut==='ensemble';
+  const px=heavy?hipX+39+strike*13+charge*16:hx;
+  const py=heavy?hipY+16-arc:hy;
+  const angle=heavy?9*wave+15*strike+25*charge:run*12-18*brace+15*air+9*wave+58*strike+6*charge;
+  if(heavy) {
+    // A rotating boom keeps the tool attached to the outward edge of the
+    // chassis, away from the faceplate during the charged move.
+    part();
+    band(hipX+18,hipY+10,px,py,3.8,shade);
+    band(hipX+19,hipY+9,px,py,1.4,wire,0);
+    circle(hipX+18,hipY+10,5,rim);
+  }
+  const ratio=(heavy?.83:.92)*(1-drop*.7);
+  part(px,py,angle,ratio);
+  // Tools are original public-works implements, with separate silhouettes
+  // and a contact flare timed to the character's existing action.
+  switch(tool) {
+    case 0: // Tide fork
+      band(0,14,0,-25,3,deep);
+      enamel('M-3 -14 L-14 -26 L-10 -41 L-6 -27 L0 -24 L5 -26 L9 -42 L13 -26 L4 -14Z');
+      lights(0,-29,4);
+      break;
+    case 1: // Hook
+      band(-2,9,3,-18,2.6,mid);
+      enamel('M-9 -10 Q-22 -37 9 -42 L15 -36 Q-5 -36 2 -17 L10 -20 L4 -8Z');
+      stripe('M-13 -24 Q-11 -35 7 -39 L-6 -33Z',wire);
+      break;
+    case 2: // Lantern
+      lineHandle();enamel('M-13 -22 L-8 -31 H7 L14 -22 L10 -9 L0 -5 L-12 -11Z');
+      paint(deep,'M-10 -21 L-7 -26 H8 L11 -21 L7 -11 H-6Z');
+      tile(1,-19,2.5);
+      break;
+    case 3: // Compass
+      circle(4,-11,15,'metal');circle(4,-11,11,deep);
+      diagonal(4+wave*3,-12,8,wire);lights(4,-11,2);break;
+    case 4: // Riveter
+      lineHandle();enamel('M-16 -33 L13 -35 L21 -30 V-16 L16 -13 H-13 L-18 -22Z');
+      paint(deep,'M-10 -30 L9 -31 V-17 H-10Z');
+      for(const x of [-7,0,7])band(x,-26,x+1,-19,1.8,x===0?wire:rim,0);
+      break;
+    case 5: // Shuttle
+      lineHandle();enamel('M0 -7 L-14 -30 L-1 -43 L15 -29Z');
+      diagonal(0,-28,9,deep);lights(0,-28,5);
+      break;
+    case 6: // Fan
+      for(let i=0;i<5;i++){
+        const a=i*.34-.64;
+        band(0,0,34*Math.sin(a),-34*Math.cos(a),4.3,i%2?wire:'metal',1.45);
+      }
+      break;
+    case 7: // Shield
+      enamel('M-16 -26 L6 -32 L19 -21 L17 2 L4 19 L-13 9Z');
+      paint(deep,'M-10 -20 L5 -25 L14 -16 L12 1 L4 12 L-9 5Z');
+      tile(2,-7,3.2);
+      break;
+  }
+  function lineHandle(){band(0,11,0,-23,3,mid);}
+  lights(0,0,3.3);
+  if(row===4 || row===3)for(let i=0;i<3;i++){
+    const a=2.1*i+k*.56,r=16+charge*14+strike*4;
+    diagonal(Math.sin(a)*r,-18+Math.cos(a)*r,2+Math.max(charge,strike),i%2?wire:light);
+  }
+  return {commands,palette,drop};
+}
+
+const crossingPaths=new Map();
+function makeSuitPath(d) {
+  let path=crossingPaths.get(d);
+  if(!path) {
+    path=new Path2D(d);
+    if(crossingPaths.size>=1024)crossingPaths.delete(crossingPaths.keys().next().value);
+    crossingPaths.set(d,path);
+  }
+  return path;
+}
+const materialStops=[
+  [[0,'bright'],[.22,'rim'],[.26,'mid'],[.72,'mid'],[.76,'shade'],[1,'deep']],
+  [[0,'light'],[.25,'wire'],[.46,'rim'],[.68,'gem'],[.73,'light'],[1,'mid']],
+  [[0,'rim'],[.24,'bright'],[.38,'rim'],[.55,'mid'],[.61,'wire'],[1,'shade']],
+  [[0,'rim'],[.4,'mid'],[.58,'rim'],[.76,'mid'],[1,'deep']],
+  [[0,'bright'],[.24,'rim'],[.27,'wire'],[.31,'mid'],[.6,'shade'],[.88,'mid'],[1,'wire']],
+  [[0,'light'],[.24,'rim'],[.4,'mid'],[.5,'deep'],[.75,'mid'],[1,'shade']]
+];
+// A dorsal device or the leg of a walker can be the first part to touch
+// ground in a fall. Measure the combined pose once, before cropping or
+// separating the layers. Its correction is shared by all four sheets.
+const fallOffsets=new WeakMap();
+let fallCanvas;
+function fallOffset(item,k,pose) {
+  if(!pose.drop)return 0;
+  let offsets=fallOffsets.get(item);
+  if(!offsets){offsets=[];fallOffsets.set(item,offsets);}
+  if(offsets[k]!==undefined)return offsets[k];
+  if(!fallCanvas) {
+    fallCanvas=document.createElement('canvas');
+    fallCanvas.width=320;fallCanvas.height=320;
+  }
+  const c=fallCanvas.getContext('2d',{willReadFrequently:true});
+  c.clearRect(0,0,320,320);
+  c.save();c.translate(48,40);renderSuitParts(c,item,pose,'all',0);c.restore();
+  const data=c.getImageData(0,0,320,320).data;
+  for(let i=data.length-1;i>=3;i-=4)if(data[i]>0) {
+    offsets[k]=crossingBox.foot+40-Math.floor(i/(320*4));
+    return offsets[k];
+  }
+  return 0;
+}
+function paintCrossingSuit(ctx,item,row,k,layer='all',skin=null) {
+  const pose=crossingCommands(item,row,k,skin);
+  renderSuitParts(ctx,item,pose,layer,row===7?fallOffset(item,k,pose):0);
+}
+function renderSuitParts(ctx,item,{commands,palette,drop},layer,offset) {
+  ctx.save();
+  ctx.translate(crossingBox.x,crossingBox.y+offset);
+  ctx.rotate(-drop*1.35);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  let transform,metal;
+  for(const [plane,matrix,fill,d,edge] of commands){
+    if(layer!=='all' && layer!==plane)continue;
+    if(matrix!==transform){
+      if(transform)ctx.restore();
+      ctx.save();
+      const [x,y,a,sx,sy]=matrix;
+      ctx.translate(x,y);ctx.rotate(a*Math.PI/180);ctx.scale(sx,sy);
+      transform=matrix;metal=null;
+    }
+    const path=makeSuitPath(d);
+    if(fill==='metal' && !metal) {
+      metal=ctx.createLinearGradient(-24,-28,20,19);
+      for(const [t,key] of materialStops[item.finish])metal.addColorStop(t,palette[key]);
+    }
+    ctx.fillStyle=fill==='metal'?metal:fill;
+    ctx.fill(path);
+    if(edge) {
+      ctx.lineWidth=edge;ctx.strokeStyle=edgeInk;
+      ctx.stroke(path);
+    }
+  }
+  if(transform)ctx.restore();
+  ctx.restore();
+}
+
+// Directions match rasterKartMesh. 0 looks down the road, 4 faces the viewer.
+function paintRacingHelmet(ctx,item,direction,skin) {
+  const view=(direction%8+8)%8;
+  const pose=crossingCommands(item,0,0,skin,Math.min(view,8-view));
+  ctx.save();
+  if(view>4)ctx.scale(-1,1);
+  ctx.translate(-crossingBox.x,-crossingBox.y);
+  renderSuitParts(ctx,item,pose,'mask',0);
+  ctx.restore();
+}
+
+function crossingSheet(item,layer='all',scale=1,skin=null) {
+  const canvas=document.createElement('canvas'),{w,h}=crossingBox;
+  canvas.width=w*8*scale;canvas.height=h*8*scale;
+  const c=canvas.getContext('2d');
+  for(let row=0;row<8;row++)for(let k=0;k<8;k++) {
+    c.setTransform(scale,0,0,scale,k*w*scale,row*h*scale);
+    paintCrossingSuit(c,item,row,k,layer,skin);
+  }
+  return canvas;
+}
+
+const crossingParts=[
+  [
+    ['Balises droites','Upright antennae'],['Nageoires','Fins'],['Calotte de fonderie','Foundry cap'],
+    ['Auréole facettée','Faceted halo'],['Cornes recourbées','Curved horns'],['Balises ouvertes','Splayed antennae'],
+    ['Ailettes doubles','Split fins'],['Diadème à crans','Notched diadem'],['Pointes de garde','Guard spikes'],
+    ['Coiffe à pans','Folded crown'],['Auréole blindée','Armoured halo'],['Cimier de vent','Windswept crest']
+  ],[
+    ['Double vigie','Twin beacons'],['Voile de poupe','Stern sail'],['Cadran à rayons','Spoked dial'],
+    ['Trois feuilles','Triple leaf'],['Faisceau de sondes','Probe array'],['Réservoirs jumeaux','Twin tanks'],
+    ['Anneau orbital','Orbital ring'],['Éventail de lames','Vane array'],['Carapace','Carapace'],
+    ['Deux rubans','Twin ribbons'],['Trois sceaux','Three seals'],['Archives pliantes','Folding archive']
+  ],[
+    ['Diapason des marées','Tide fork'],['Crochet','Hook'],['Lanterne','Lantern'],['Compas','Compass'],
+    ['Riveteuse','Riveter'],['Navette de tissage','Weaving shuttle'],['Éventail','Fan'],['Pavois','Shield']
+  ]
+];
+function crossingLabels(item,lang='fr'){
+  return crossingParts.map((row,i)=>row[item.rig[i]][lang==='fr'?0:1]);
+}
+
+// The same three numbers can travel between the pattern book and the game.
+// No colour, guild mark, seam phase, name, or character ID is imported.
+function rigCode(rig) {
+  return [rig[0]+1,rig[1]+1].map(n=>String(n).padStart(2,'0')).join('-')+'-'+(rig[2]+1);
+}
+function readRigCode(value) {
+  if(typeof value!=='string'||value.length!==7||!/^\d\d-\d\d-\d$/.test(value))return null;
+  const rig=value.split('-').map(x=>Number(x)-1);
+  return rig.every((part,i)=>part>=0&&part<crossingParts[i].length)?rig:null;
+}
+function fitRig(stock,code) {
+  const parts=readRigCode(code);
+  if(!parts||code===rigCode(stock.rig))return stock;
+  return Object.freeze({...stock,rig:Object.freeze([...parts,stock.rig[3]]),fitting:code});
+}
+
+// A woven field pass. The square at (25,25) is the same 5x5 inlay worn
+// on the shell. Keep transparent margins around its pointed lower hem.
+function paintWovenBadge(c,mark,colours){
+  const {ink,mid,bright,rim,shade,light,wire}=colours;
+  const scale=Math.min(c.canvas.width,c.canvas.height)/100;
+  c.save();
+  c.setTransform(scale,0,0,scale,0,0);
+  c.clearRect(0,0,100,100);
+  c.lineJoin='round';
+  function shield(d,fill,edge,width){
+    c.beginPath();
+    c.moveTo(50,5+d);
+    c.lineTo(90-d,14+d);c.lineTo(90-d,62);
+    c.quadraticCurveTo(87-d,80-d,50,95-d);
+    c.quadraticCurveTo(13+d,80-d,10+d,62);
+    c.lineTo(10+d,14+d);c.closePath();
+    c.fillStyle=fill;c.fill();
+    c.strokeStyle=edge;c.lineWidth=width;c.stroke();
+  }
+  shield(0,shade,ink,3);
+  shield(2.4,mid,rim,2);
+  shield(6,ink,bright,1);
+  c.setLineDash([2.5,2.4]);shield(9,shade,wire,1.35);c.setLineDash([]);
+  c.save();c.clip();c.lineWidth=.85;
+  for(let i=0;i<75;i++){
+    c.strokeStyle=i%2?ink+'47':rim+'28';
+    c.beginPath();c.moveTo(i*2-50,86);c.lineTo(i*2+10,9);c.stroke();
+  }
+  c.restore();
+  for(let y=0;y<5;y++)for(let x=0;x<5;x++){
+    if(!(mark[y]&(1<<(4-x))))continue;
+    const u=25+x*10,v=25+y*10;
+    c.fillStyle=ink;c.fillRect(u,v+1,10,10);
+    c.fillStyle=y<2?light:wire;c.fillRect(u+.25,v+.25,9.5,9.5);
+    c.fillStyle='#ffffffad';c.fillRect(u+.25,v+.25,9.5,1.2);
+    c.fillStyle=ink+'4f';
+    for(let i=0;i<4;i++)c.fillRect(u+1+i*2.35,v+2,.85,7);
+  }
+  c.restore();
+}
+
+
+// Original mechanical gauntlets for the two enclosed Crossing outfits.
+// The barrel, receiver and off-hand cartridge are independently articulated.
+// Image coordinates are 320 × 280. Only the sleeves meet the lower edge.
+const bracerStyles={
+  ballistic:'Impulsion',scatter:'Dispersion',contact:'Contact',projectile:'Orbe',
+  beam:'Rayon',cone:'Éventail',control:'Entrave',focus:'Concentration',
+  movement:'Propulsion',support:'Soutien',launcher:'Lanceur',plasma:'Plasma'
+};
+const bracerMotions=['idle','attack','recovery','reload','empty'];
+const bracerBox={width:320,height:280};
+const bracerPaths=new Map();
+function enamelPath(d){
+  let p=bracerPaths.get(d);
+  if(!p){
+    p=new Path2D(d);
+    if(bracerPaths.size>=160)bracerPaths.clear();
+    bracerPaths.set(d,p);
+  }
+  return p;
+}
+
+function paintBracer(c,item,skin,style,phase,frame,actionColour=null,layer='all'){
+  if(!Object.hasOwn(bracerStyles,style)||!bracerMotions.includes(phase))return false;
+  const {ink,shade,deep,mid,rim,bright,accent,gem,wire,light}=crossingColours(item,skin);
+  const k=frame&7,t=k/7,wave=Math.sin(k*Math.PI/4),pulse=.5+Math.cos(k*Math.PI/4)*.5;
+  const attack=phase==='attack',empty=phase==='empty',reload=phase==='reload';
+  const thrust=attack?Math.sin((.12+.78*t)*Math.PI):0;
+  const heat=attack?1-t:phase==='recovery'?.39*(1-t):0;
+  const slide=reload?Math.sin(t*Math.PI):0;
+  const charged=empty?shade:/^#[0-9a-f]{6}$/i.test(actionColour)?actionColour:gem;
+  const juice=empty?'#ed6949':charged;
+  const [cap,fin,drive,trim]=item.rig;
+  const path=(d,fill,width=3.5,edge=ink)=>{
+    const shape=enamelPath(d);
+    if(fill){c.fillStyle=fill;c.fill(shape);}
+    if(width){c.strokeStyle=edge;c.lineWidth=width;c.stroke(shape);}
+  };
+  const stroke=(d,color,width=2)=>path(d,null,width,color);
+  const dot=(x,y,r,color,border=2,outline=ink,ry=r)=>{
+    c.beginPath();c.ellipse(x,y,r,ry,0,0,Math.PI*2);
+    c.fillStyle=color;c.fill();
+    if(border){c.lineWidth=border;c.strokeStyle=outline;c.stroke();}
+  };
+  const block=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  const move=(x,y,a,fn,s=1,sy=s)=>{
+    c.save();c.translate(x,y);c.rotate(a);c.scale(s,sy);fn();c.restore();
+  };
+  const twins=fn=>{for(const flip of [1,-1])move(0,0,0,fn,flip,1);};
+  const metal=c.createLinearGradient(-34,0,35,0);
+  [shade,mid,rim,bright,mid,deep].forEach((value,i)=>metal.addColorStop([0,.17,.46,.54,.67,1][i],value));
+  const screw=(x,y)=>{dot(x,y,4,mid);dot(x-1,y-1,1.3,light,0);};
+  function crystal(x,y,r){
+    move(x,y,0,()=>{
+      path('M0 -13 10 -2 0 13 -10 -2Z',charged,2);
+      path('M0 -12 0 2 -9 -2Z',light,0);
+      path('M0 2 9 -2 0 13Z',deep,0);
+    },r/13);
+  }
+  function aura(x,y,r,power){
+    if(power<=0)return;
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,light);g.addColorStop(.28,juice);g.addColorStop(1,juice+'00');
+    c.save();c.globalAlpha*=power;block(g,x-r,y-r,2*r,2*r);c.restore();
+  }
+  function cartridge(){
+    path('M-16 -27 -8 -33 H8 L16 -27 V24 L9 30 H-9 L-16 24Z',metal,3);
+    block(ink,-13,-22,26,41);
+    for(let i=0;i<5;i++){
+      block(empty?shade:juice,-10,11-7*i,20,5);block(light,-8,11-7*i,6,2);
+    }
+    stroke('M-8 -27 H8 M-8 24 H8',wire,2);
+  }
+  function tip(){
+    // Origin at the emitter. Force travels towards the top of the frame.
+    switch(style){
+      case 'ballistic':
+        path('M-12 -17 H12 L19 26 15 38 H-15 L-19 26Z',metal);
+        block(ink,-7,-13,14,39);block(juice,-3,-9,6,31);
+        for(let i=0;i<4;i++)block(deep,-18,8+i*7,36,3);
+        break;
+      case 'scatter':
+        for(const x of [-18,0,18])move(x,Math.abs(x)*.25,-x*.006,()=>{
+          path('M-7 -16 H7 L10 45 H-10Z',metal,3);block(ink,-8,-12,16,6);
+          block(juice,-6,-10,12,2);block(ink,-3,-1,6,19);
+        });
+        break;
+      case 'beam':
+        twins(()=>{
+          path('M5 32 10 -22 18 -8 19 22 13 36Z',metal);
+          stroke('M8 16 11 -10 15 -5 16 14',juice,3);
+          dot(12,21,5,accent);
+        });
+        block(charged,-2,-16,4,52);crystal(0,-11,6+3*pulse);break;
+      case 'cone':
+        for(let i=-2;i<=2;i++)move(i*6,27,i*(.36+thrust*.05),()=>{
+          path('M-6 8 -4 -28 0 -41 4 -28 6 8Z',metal,3);
+          stroke('M0 -31 V0',juice,3);
+        });
+        break;
+      case 'contact':
+        for(let i=-2;i<=1;i++)move(i*15+7.5,Math.abs(i+.5)*5,0,()=>{
+          path('M-8 22 -6 -11 0 -18 7 -10 8 18Z',metal,3);
+          block(ink,-6,-5,12,10);block(juice,-4,-3,8,4);
+        });
+        path('M-31 16 -12 8 28 11 33 37 H-24Z',rim);
+        stroke('M-26 19 -8 14 24 16',light,3);
+        break;
+      case 'launcher':
+        path('M-20 -9 Q0 -22 20 -9 L29 37 H-29Z',metal);
+        dot(0,-7,20,ink,2,ink,6);dot(0,-8,13,juice,0,ink,3);
+        for(let i=0;i<3;i++)stroke(['M-23 4 Q0 16 23 4','M-25 12 Q0 24 25 12','M-27 21 Q0 33 27 21'][i],ink,5);
+        break;
+      case 'movement':
+        twins(()=>{
+          path('M5 39 12 0 38 -20 29 5 31 16 19 40Z',metal);
+          stroke('M10 28 18 5 30 -7 23 13',juice,4);
+          path('M19 30 43 14 34 31 18 42Z',accent,2.6);
+        });
+        crystal(0,17,15);break;
+      case 'support':
+        dot(0,15,28,metal);dot(0,14,22,deep);
+        path('M-5 -2 H5 V9 H16 V19 H5 V30 H-5 V19 H-16 V9 H-5Z',juice,2);
+        stroke('M-1 1 V14 H12',light,2);break;
+      case 'control':
+        twins(()=>{
+          path('M2 32 Q36 4 14 -21 Q51 5 22 32Z',metal);
+          stroke('M18 23 Q34 3 21 -10',juice,3);
+        });
+        move(0,4,.79+t*.48,()=>{path('M-10 -10 H10 V10 H-10Z',charged,3);dot(0,0,5,ink);});
+        break;
+      case 'focus':
+        dot(0,9,25,ink,3,accent);
+        dot(0,9,17,mid,2,bright);
+        dot(0,9,11,deep,2,juice);
+        dot(0,9,5,light);dot(-8,2,3,light,0);
+        stroke('M-29 9 H-13 M29 9 H13 M0 -5 V-20',bright,3);break;
+      case 'projectile':
+      case 'plasma':
+        twins(()=>{
+          path('M4 35 23 4 25 -11 33 0 29 28 14 42Z',metal);
+          stroke('M10 32 L25 13 27 4',juice,3);
+        });
+        if(style==='plasma'){
+          for(let j=0;j<3;j++)dot(0,16-j*10,20-j,deep,3,juice,7);
+          crystal(0,-6,16+thrust*6);
+        }else{
+          dot(0,1,16+pulse,charged,3);dot(-4,-3,8,light,0);
+          dot(3,3,19,ink+'00',1.8,bright,8);
+        }
+        break;
+    }
+  }
+
+  const cellDraw=fn=>move(64+slide*47,284-slide*102+(phase==='idle'?wave*3:0),.34-slide*.45,fn);
+  c.save();
+  c.lineJoin='round';c.lineCap='round';
+  // Replenishment is an off-hand motion. With a held tool the cartridge
+  // docks in the cuff. It is not a second copy of the active weapon.
+  if((layer==='all'||layer==='brace')&&reload)cellDraw(()=>{
+    path('M-28 16 -14 -5 16 -12 29 18 26 41 35 97 H-31Z',shade,4);
+    path('M-24 34 Q0 46 27 33 L35 102 H-26Z',metal);
+    stroke('M-19 42 Q0 52 24 42',accent,4);
+    move(0,-7,.16,cartridge);
+    for(let i=0;i<3;i++)move(0,14-i*12,.08,()=>{
+      path('M-24 4 Q-25 -9 -12 -7 L-6 -4 -10 6 -19 8Z',rim,3);
+      path('M25 4 Q25 -6 15 -7 H11 L7 3 19 8Z',mid,3);
+    });
+  });
+  const drift=empty?9:phase==='idle'?wave*2.7:reload?(t-.5)*8:phase==='recovery'?6*(1-t):0;
+  const x=131+slide*11+wave*1.7,y=69+23*slide+drift+heat*8;
+  c.translate(x,y);
+  c.rotate(-.368+slide*.22-thrust*.08+wave*.015);
+  if(layer==='all'||layer==='brace'){
+    // Remote manipulator, palm and sleeve. The wrist seals match the visor.
+    path('M-42 70 -50 53 -51 39 -45 31 -30 38 32 43 48 76 41 112 72 256 H-29 L-53 121Z',shade,5);
+    for(let i=0;i<3;i++)move(0,43+i*14,.03,()=>{
+      path('M-48 -6 -37 -11 -17 -7 -28 6 -47 8 -55 0Z',metal,3);
+      stroke('M-48 -2 -36 -6',rim,2);
+    });
+    path('M-47 107 Q-1 135 48 100 L61 159 69 268 H-34 L-59 156Z',metal,5);
+    path('M-47 135 Q0 165 49 130 L68 245 H-29Z',deep);
+    path('M-42 154 -27 167 -18 240 -36 238 -52 175Z M31 155 50 137 64 178 59 241 44 242Z',rim,3);
+    path('M-40 106 -19 93 H27 L44 107 52 152 39 173 17 200 -7 197 -43 170 -53 132Z',ink);
+    path('M-37 111 -18 100 H28 L40 111 47 148 28 178 9 193 -10 188 -40 164 -46 132Z',metal,2);
+    path('M-30 131 -15 117 H19 L33 130 29 156 9 178 -9 175 -29 155Z',deep,3);
+    dot(0,148,19,ink,3,rim,17);dot(0,148,14,mid,2,ink,12);
+    move(0,148,(trim%4)*.26,()=>{
+      if(drive%3===0)crystal(0,0,12);
+      if(drive%3===1){dot(0,0,8,charged,2,wire);dot(0,0,4,ink);stroke('M-12 0 H12',light,1.8);}
+      if(drive%3===2){path('M0 -11 11 7 H-11Z',charged,2);dot(0,1,3,ink,0);}
+    });
+    for(let j=0;j<4;j++)block((item.stitch>>j)&1?bright:wire,-17+j*9,181,5,3);
+    screw(-35,132);screw(36,132);
+    path('M-34 70 H35 L41 106 26 123 H-23 L-39 107Z',shade,5);
+    for(let j=0;j<3;j++)block(j===1?wire:rim,-31,97+j*7,62,3);
+    if(!reload)move(-48,118,.2,cartridge,.71);
+    if(item.guest){
+      path('M45 115 63 96 65 124 48 145Z',accent,3);
+      stroke('M49 120 59 110 51 130',light);
+    }
+  }
+  if(layer==='all'||layer==='head'){
+    move(0,14*heat+6*slide,-slide*.12,()=>{
+      tip();
+      path('M-32 31 -16 21 H18 L34 34 39 78 24 97 H-19 L-37 76Z',metal,4);
+      path('M-25 34 H25 L28 70 17 84 H-16 L-27 70Z',deep,3);
+      path('M-18 37 H18 L19 65 11 75 H-10 L-19 65Z',shade,2);
+      block(ink,-13,42,26,25);block(juice,-9,45,18,3);
+      for(let j=0;j<4;j++){
+        const k=(j+cap)%4;
+        block(empty?shade:(k===0?light:juice),-9+j*5,64-(4+3*k),3,4+3*k);
+      }
+      twins(()=>{
+        path('M29 40 38 35 45 77 32 89 30 82 36 72Z',accent,3);
+        stroke('M34 41 40 70',light,2);
+      });
+      if(fin%3===0)stroke('M-18 27 H18',wire,3);
+      else if(fin%3===1)path('M-15 28 -12 15 H12 L15 28Z',mid,3);
+      else twins(()=>path('M22 30 22 17 28 17 30 37Z',wire,2));
+      screw(-24,74);screw(24,74);
+    });
+  }
+  if(layer==='all'||layer==='flux'){
+    aura(0,148,23,.16+.15*pulse);
+    if(heat>0)aura(0,-4,30+18*heat,heat*.76);
+    if(attack){
+      const offset=11+(k*4)%19;
+      move(0,-6,0,()=>{
+        path('M0 -35 7 -9 30 -18 13 -1 28 8 4 7 -1 17 -8 6 -28 11 -15 -3 -28 -15 -5 -7Z',juice,0);
+        path('M0 -19 6 -3 15 1 4 3 0 11 -6 3 -14 -2 -4 -3Z',light,0);
+      },1.03-t*.74);
+      for(let j=0;j<5;j++){
+        const a=j*1.21+t*.3;
+        dot(Math.cos(a)*(offset+21),Math.sin(a)*(offset+8),2.6-t,juice,0);
+      }
+    }
+  }
+  c.restore();
+  return true;
+}
+
+function bracerSheet(item,skin,style,layer='all'){
+  const sheet=document.createElement('canvas');
+  sheet.width=bracerBox.width*8;sheet.height=bracerBox.height*bracerMotions.length;
+  const c=sheet.getContext('2d');
+  for(const [row,motion] of bracerMotions.entries())for(let i=0;i<8;i++){
+    c.save();c.translate(i*bracerBox.width,row*bracerBox.height);
+    c.beginPath();c.rect(0,0,bracerBox.width,bracerBox.height);c.clip();
+    paintBracer(c,item,skin,style,motion,i,null,layer);
+    c.restore();
+  }
+  return sheet;
+}
+
+const {pilotActions,paintSeatedPilot,pilotSheet,pilotCell,pilotSeat,pilotPlanes}=(()=>{
+
+// Eight camera angles, nine actual inputs/states. The pelvis remains fixed
+// to the seat as shoulders roll and the hands follow the steering wheel.
+const pilotCell=[176,164],pilotSeat=[88,153];
+const pilotPlanes=['seat','helmet','grip'];
+const pilotActions=[
+  ['Ligne droite','Straight'],['Gauche','Left'],['Droite','Right'],['Glisse à gauche','Left drift'],
+  ['Glisse à droite','Right drift'],['Turbo','Boost'],['Freinage','Braking'],['Saut','Jump'],['Impact','Impact']
+];
+const poses=[
+  // steer, lean, pitch, lift, roll
+  [0,0,0,0,0],[-.65,-7,4,0,-.085],[.65,7,4,0,.085],
+  [-1,-15,6,2,-.21],[1,15,6,2,.21],[0,0,13,-8,0],
+  [0,0,-8,4,0],[0,0,-1,10,-.1],[.48,6,-6,-5,.23]
+];
+
+function pilotAction(kart,still=false) {
+  if(still || !kart)return 0;
+  if(kart.spin>0)return 8;
+  if(kart.air>0)return 7;
+  if(kart.brakeInput)return 6;
+  if(kart.drift>.12)return kart.steerInput<0?3:4;
+  if(kart.boost>0)return 5;
+  return Math.abs(kart.steerInput)>.22?kart.steerInput<0?1:2:0;
+}
+
+function paintSeatedPilot(c,item,direction,action=0,skin=null,layer='all'){
+  const [turn,lean,pitch,lift,roll]=poses[action]||poses[0];
+  const {ink,shade,deep,mid,rim,bright,wire,gem,accent}=crossingColours(item,skin);
+  const a=direction*Math.PI/4,right=Math.cos(a),nose=Math.sin(a),front=right<-.01;
+  const lateral=Math.abs(right);
+  const px=(side,fwd,y)=>[side*right+fwd*nose, y+.24*(side*nose-fwd*right)];
+  const head=px(lean,pitch,65-lift);
+  const handed=nose>.01?1:-1;
+  const width=21+8*lateral;
+  const mass=item.cut==='armure'||item.cut==='machine'?1.1:item.cut==='mascotte'?.87:1;
+  const shoulder=px(lean*.65,pitch*.45,95-lift*.45);
+  const steel=c.createLinearGradient(-34,66,32,118);
+  for(const [k,clr] of [[0,bright],[.18,rim],[.43,mid],[.65,shade],[.9,mid],[1,wire]])steel.addColorStop(k,clr);
+  function stroke(col,weight,...points) {
+    c.beginPath();points.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));
+    c.lineWidth=weight;c.strokeStyle=col;c.stroke();
+  }
+  function disk(x,y,r,col,edge=1.6){
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill();
+    if(edge){c.strokeStyle=ink;c.lineWidth=edge;c.stroke();}
+  }
+  function plate(col,...points){
+    c.beginPath();points.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+    c.fillStyle=col;c.fill();c.strokeStyle=ink;c.lineWidth=2.6;c.stroke();
+  }
+  function grip(side){
+    return px(side*22*Math.cos(turn*.68),35+turn*side*3,111+side*turn*14);
+  }
+  function arm(side){
+    const base=px(lean*.65+side*26*mass,pitch*.45,95-lift*.45+side*roll*18);
+    const elbow=px(lean*.24+side*34*mass,12,126+side*turn*6);
+    const hand=grip(side);
+    stroke(ink,19,base,elbow,hand);stroke(shade,14,base,elbow,hand);
+    stroke(rim,8,base,elbow);
+    stroke(steel,13,elbow,hand);
+    stroke(wire,3,[elbow[0],elbow[1]-3],[hand[0],hand[1]-4]);
+    disk(...elbow,7.2,deep);disk(...elbow,3.8,wire);
+    const [x,y]=base;
+    if(item.rig[2]%2){
+      plate(steel,[x-12,y],[x-8,y-10],[x+5,y-12],[x+12,y-4],[x+9,y+8],[x-8,y+7]);
+    }else disk(x,y,10.6,steel,2.4);
+    disk(x,y,6,shade);stroke(bright,2,[x-3,y],[x+3,y]);
+    if(item.guest)stroke(wire,2,[x,y-3],[x,y+3]);
+    disk(...hand,8.5,ink);disk(hand[0],hand[1]-2,6.6,mid);
+    stroke(wire,2,[hand[0]-3,hand[1]-4],[hand[0]+3,hand[1]-5]);
+  }
+  function wheel(){
+    const ring=[];
+    for(let i=0;i<=24;i++){
+      const theta=Math.PI*i/12;
+      ring.push(px(Math.cos(theta)*22,35+4*Math.sin(theta),111+Math.sin(theta)*16));
+    }
+    stroke(ink,7,...ring);stroke(mid,3,...ring);
+    const hub=px(0,35,111);
+    for(const k of [-1,1])stroke(shade,3,hub,grip(k));
+    disk(...hub,6.4,ink);disk(...hub,3.5,accent);
+    const top=px(22*Math.sin(turn*.68),31,111-16*Math.cos(turn*.68));
+    disk(...top,2.4,bright,0);
+  }
+  function body(){
+    const [x,y]=shoulder;
+    const end=width*.78;
+    plate(steel,[x-width,y+5],[x-13,y-12],[x+13,y-12],[x+width,y+5],
+      [end,140],[end-5,153],[-end+5,153],[-end,140]);
+    plate(deep,[x-width+6,y+5],[x+width-6,y+5],[end-2,133],[0,147],[-end+2,133]);
+    for(const side of [-1,1]){
+      const high=[x+side*(width-5),y+5],low=[side*7,136];
+      stroke(ink,8,high,low);stroke(front?wire:rim,4,high,low);
+    }
+    const cx=x*.68+6*nose*(front?1:-1),cy=y+17;
+    if(front){
+      disk(cx,cy,9.5,steel);disk(cx,cy,5.6,accent);
+      stroke(bright,2,[cx-3,cy],[cx+3,cy]);
+    }else{
+      const k=item.crest%3;
+      plate(shade,[cx-11,cy-9],[cx+11,cy-9],[cx+8,cy+9],[cx,cy+14],[cx-8,cy+9]);
+      for(let j=0;j<3;j++){
+        const d=7-j*1.6,v=cy-5+j*5;
+        stroke(action===5?bright:j===k?wire:mid,2.7,[cx-d,v],[cx,v+1],[cx+d,v]);
+      }
+    }
+    if(action===6)stroke('#ff875e',4,[-13,138],[13,138]);
+    if(action===5)for(const d of [-1,1]) {
+      stroke(ink,7,[x+d*15,y+4],[d*18,129]);
+      stroke(wire,3,[x+d*15,y+4],[d*18,129]);
+    }
+    disk(0,141,5,gem);
+  }
+  c.save();
+  c.translate(pilotSeat[0],0);
+  c.lineCap=c.lineJoin='round';
+  if(layer==='all'||layer==='seat'){
+    if(!front)wheel();
+    if(!front || Math.abs(nose)>.5)arm(-handed);
+    if(!front && lateral>.8)arm(handed);
+    body();
+  }
+  if(layer==='all'||layer==='helmet'){
+    c.save();c.translate(...head);c.rotate(roll*right);
+    const size=item.cut==='mascotte'?1.45:1.32;
+    c.scale(size,size);
+    paintRacingHelmet(c,item,direction,skin);
+    c.restore();
+  }
+  if(layer==='all'||layer==='grip'){
+    if(front){
+      wheel();
+      if(Math.abs(nose)<=.5)arm(-handed);
+    }
+    if(front||lateral<.8)arm(handed);
+    else{
+      for(const d of [-1,1]){
+        const end=px(lean*.65+d*26*mass,pitch*.45,95-lift*.45+d*roll*18);
+        disk(...end,8,steel);disk(...end,4.4,gem);
+      }
+    }
+  }
+  c.restore();
+}
+
+function pilotSheet(canvas,item,layer='all',skin=null){
+  const [w,h]=pilotCell;
+  canvas.width=w*8;canvas.height=h*pilotActions.length;
+  const c=canvas.getContext('2d');
+  for(let j=0;j<pilotActions.length;j++)for(let d=0;d<8;d++){
+    c.save();c.translate(d*w,j*h);
+    paintSeatedPilot(c,item,d,j,skin,layer);
+    c.restore();
+  }
+  return canvas;
+}
+
+return {pilotActions,paintSeatedPilot,pilotSheet,pilotCell,pilotSeat,pilotPlanes};})();
+const {paintWalker,walkerSheet,walkCell,walkPin,walkLayers}=(()=>{
+
+// Same compass as the kart sheets. The pin is on the tile, between the
+// soles. Lifting a foot never translates the whole character or its shadow.
+const walkCell=[176,192],walkPin=[88,160],walkLayers=['stride','helm','hand'];
+const walkRows=12;
+
+function walkerPose(previous,at,columns,fraction=1,act=0,iso=true){
+  const shift=previous==null?0:at-previous;
+  const dir=shift===-columns?0:shift===1?2:shift===columns?4:shift===-1?6:null;
+  const step=Math.max(0,Math.min(1,fraction));
+  const parity=((at%columns)+Math.floor(at/columns))&1;
+  return {direction:dir==null?4:dir+(iso?1:0),
+    row:dir!=null&&step<1?1+4*parity+Math.floor(step*4):act};
+}
+
+function walkingRig(direction,row){
+  const walking=row>0&&row<=8,show=row===9,shove=row===10,wave=row===11;
+  const a=direction*Math.PI/4,ca=Math.cos(a),sa=Math.sin(a);
+  const px=(side,fwd,y)=>[side*ca+fwd*sa, y+.39*(side*sa-fwd*ca)];
+  const phase=walking?(row-1)*Math.PI/4:0;
+  const stride=walking?Math.cos(phase):0,lift=Math.sin(phase);
+  const rise=Math.abs(lift)*4;
+  const lean=shove?10:walking?5:0;
+  const hips=110-rise+(shove?7:0),neck=77-rise+(shove?11:0);
+  const legs=[-1,1].map(side=>{
+    const fwd=side*(15*stride+(shove?12:2));
+    const high=walking?Math.max(0,-lift*side):0;
+    const foot=px(side*12,fwd,walkPin[1]-high*13);
+    const knee=px(side*13,fwd*.49+4+high*10+(shove?7:0),hips+22-high*6);
+    return {side,hip:px(side*11,0,hips),knee,foot,high,depth:foot[1]+13*high};
+  }).sort((a,b)=>a.depth-b.depth);
+  return {walking,show,shove,wave,ca,sa,px,stride,lean,neck,hips,legs};
+}
+
+// Closed field rig. The ridges use the actual signal colour for the lantern.
+// The counter can replace thread and coat colours without altering the suit.
+function paintWalker(c,item,direction=4,row=0,layer='all',outfit={},signal=null){
+  const {ca,sa,px,stride,walking,show,shove,wave,lean,neck,hips,legs}=walkingRig(direction,row);
+  const {ink,shade,deep,mid,rim,bright,wire,gem,accent,light}=crossingColours(item,outfit.skin);
+  const cloth=outfit.coat||mid,fold=outfit.shade||deep;
+  const hem=outfit.stitch||wire,scarf=outfit.scarf||accent;
+  const right=sa>.01?1:-1,front=ca<-.01,profile=Math.abs(ca);
+  const [cap,back,guard,trim]=item.rig;
+  const bulk=item.cut==='armure'||item.cut==='machine'?1.16:item.cut==='mascotte'?.87:1;
+  const all=layer==='all';
+  const face=front?1:-1;
+  const head=px(1.6*stride,lean+1,neck-22);
+  const beacon=signal||gem;
+  c.save();
+  c.translate(walkPin[0],0);
+  c.lineCap=c.lineJoin='round';
+  const alloy=c.createLinearGradient(-22,76,21,111);
+  const polish=[.19,.25,.13,.36,.07,.29][item.finish];
+  for(const [k,v] of [[0,rim],[polish,bright],[polish+.07,rim],[.54,mid],[.82,shade],[1,wire]])alloy.addColorStop(k,v);
+  const trace=(points)=>{
+    c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+  };
+  const path=(col,w,...points)=>{
+    trace(points);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+  };
+  const fill=(col,...points)=>{
+    trace(points);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=ink;c.lineWidth=2.7;c.stroke();
+  };
+  function oval([x,y],rx,ry,col,edge=2.3){
+    c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill();
+    if(edge){c.lineWidth=edge;c.strokeStyle=ink;c.stroke();}
+  }
+  function star([x,y],r,col){
+    fill(col,[x,y-r],[x+r*.82,y],[x,y+r],[x-r*.82,y]);
+  }
+  function leg({side,hip,knee,foot}){
+    const [x,y]=foot;
+    const tip=[x+sa*8,y-ca*3-3.5];
+    const heel=[x-sa*3,y+ca-5.5];
+    path(ink,19,hip,knee,heel);path(fold,13,hip,knee,heel);
+    path(alloy,12,knee,heel);
+    path(hem,3,[knee[0]-1,knee[1]+6],[heel[0]-2,heel[1]-5]);
+    oval(knee,8.5,7.5,guard%2?alloy:cloth);
+    if(trim%2)path(wire,2,[knee[0]-4,knee[1]],[knee[0]+4,knee[1]]);
+    else oval(knee,3,3,gem,1.4);
+    path(ink,14,heel,tip);
+    path(shade,9,[heel[0],heel[1]-1],[tip[0],tip[1]-1]);
+    path(rim,3,[heel[0],heel[1]-3],[tip[0],tip[1]-3]);
+    oval([x+side*2,y-5],2.7,1.5,light,0);
+  }
+  function mantle(){
+    const fall=back%3,wind=walking?7+Math.sin((row-1)*Math.PI/4)*4:0;
+    const w=17+4*(trim%3),end=hips+11+5*fall;
+    const hemPt=(side,y=end)=>px(side*w+stride*3,-15-wind,y);
+    fill(fold,px(-14,-4,neck+1),px(14,-4,neck+1),
+      hemPt(1),hemPt(.3,end-4),hemPt(0),hemPt(-.34,end+5),hemPt(-1));
+    for(const d of [-1,1]){
+      const root=px(d*8,-7,neck+10),tail=hemPt(d*.72,end-3);
+      path(cloth,7,root,tail);path(hem,2.4,root,tail);
+    }
+    const a=px(0,-7,neck),b=px(-11,-18-wind,neck+6),p=px(-8,-30-wind,neck+16+stride*4);
+    path(ink,11,a,b,p);path(scarf,7,a,b,p);path(hem,1.5,a,b,p);
+  }
+  function torso(){
+    const r=(16+profile*7)*bulk,h=neck+7;
+    const [x,y]=px(0,lean,h),[u,v]=px(0,0,hips);
+    fill(cloth,[x-r+2,y-11],[x+r-2,y-11],[x+r,y+11],[u+15,v+7],[u-15,v+7],[x-r,y+11]);
+    fill(alloy,[x-r+2,y-9],[x+2,y-4],[x+r-2,y-9],[x+r-5,y+7],[u,v-4],[x-r+5,y+7]);
+    path(ink,9,[u-14,v+2],[u+14,v+2]);path(hem,4,[u-14,v+1],[u+14,v+1]);
+    const cx=x+face*sa*9;
+    if(front){
+      star([cx,y+6],10,fold);
+      if(guard%2)star([cx,y+6],6,gem);
+      else oval([cx,y+6],4,4,wire,1.5);
+    }else{
+      // The backpack is the readable insignia when walking away.
+      const k=back%4;
+      fill(shade,[cx-11,y-4],[cx+10,y-4],[cx+11,y+17],[cx,y+22],[cx-11,y+17]);
+      for(let j=0;j<=k;j++){
+        const d=cyclic(j,k+1);
+        path(wire,3,[cx+d,y+3],[cx+d,y+15-Math.abs(d)*.5]);
+      }
+      star([cx,y-1],5,light);
+    }
+    const [sx,sy]=px(0,lean,neck-1);
+    path(ink,13,[sx-15,sy],[sx,sy+4],[sx+15,sy]);
+    path(scarf,9,[sx-15,sy],[sx,sy+4],[sx+15,sy]);
+    path(hem,2.5,[sx-13,sy+2],[sx,sy+6],[sx+13,sy+2]);
+  }
+  function cyclic(i,n){return (i-(n-1)/2)*5;}
+  function lantern([x,y],side){
+    const type=(back+cap)%6;
+    const hx=x-stride*3,hy=y+18;
+    path(ink,4,[hx-7,hy-8],[x,y-2],[hx+7,hy-8]);
+    path(rim,2,[hx-7,hy-8],[x,y-2],[hx+7,hy-8]);
+    if(type===0)star([hx,hy],14,alloy);
+    if(type===1)oval([hx,hy],11,12,alloy);
+    if(type===2)fill(alloy,[hx-11,hy-7],[hx+11,hy-7],[hx+7,hy+11],[hx-7,hy+11]);
+    if(type===3){
+      oval([hx,hy],10,10,alloy);
+      for(const i of [-1,1])path(ink,4,[hx+i*7,hy-6],[hx+i*12,hy-10]);
+    }
+    if(type===4){
+      fill(alloy,[hx-12,hy],[hx-8,hy-11],[hx+8,hy-11],[hx+12,hy],[hx,hy+13]);
+      path(hem,2,[hx-8,hy+1],[hx+8,hy+1]);
+    }
+    if(type===5){
+      for(const i of [-1,1])fill(alloy,[hx,hy-8],[hx+i*10,hy-11],[hx+i*11,hy+5],[hx,hy+9]);
+      star([hx,hy+10],4,hem);
+    }
+    if(signal==='#ffb555')fill(beacon,[hx-6,hy-6],[hx+6,hy-6],[hx+6,hy+6],[hx-6,hy+6]);
+    else if(signal||trim%2)star([hx,hy],9,beacon);
+    else oval([hx,hy],7,7.8,beacon);
+    oval([hx-2,hy-1],2.7,4,'#ffffed',0);
+    path(ink,4,[hx-6,hy-10],[hx+6,hy-10]);
+    path(wire,2,[hx-4,hy-10],[hx+4,hy-10]);
+    if(item.guest)oval([hx+side*7,hy+8],3,3,hem,1.3);
+  }
+  function arm(side){
+    const high=show||wave;
+    const lampHand=guard%2?1:-1;
+    const pose=high&&lampHand===side;
+    const center=px(side*20*bulk,lean*.66,neck+9);
+    const elbow=px(side*(pose?33:27)*bulk,shove?22:-6-stride*side*6,neck+(pose?11:25));
+    const hand=px(side*(pose?42:27),shove?45:pose?23:9-stride*side*15,
+      neck+(shove?10:pose?wave?-20:-2:35-Math.abs(stride)*2));
+    path(ink,18,center,elbow,hand);path(fold,13,center,elbow,hand);
+    path(cloth,10,center,elbow);path(alloy,12,elbow,hand);
+    path(wire,2.4,elbow,hand);
+    const [x,y]=center;
+    if(guard%3===0)oval(center,11,10,alloy);
+    else fill(alloy,[x-9,y+8],[x-11,y-6],[x+side*3,y-11-(guard%2)*4],[x+11,y-6],[x+9,y+8]);
+    if(trim%3===1)path(hem,3,[x-5,y],[x+5,y]);
+    else oval(center,4.6,4.6,bright);
+    oval(elbow,6.6,6.6,shade);oval(elbow,3.8,3.8,gem,0);
+    if(!shove&&side===lampHand)lantern(hand,side);
+    oval(hand,8.5,8,cloth);
+    path(wire,2.2,[hand[0]-4,hand[1]-2],[hand[0]+4,hand[1]-2]);
+  }
+
+  if(all||layer==='stride'){
+    if(front)mantle();
+    for(const limb of legs)leg(limb);
+    arm(-right);
+    torso();
+    if(!front){
+      // A folded coat leaves the navigation badge and the boots visible.
+      const [x,y]=px(0,-10,hips-5);
+      fill(fold,[x-14,y],[x+14,y],[x+19,y+18],[x,y+11],[x-19,y+18]);
+      path(hem,3,[x-15,y+13],[x,y+7],[x+15,y+13]);
+    }
+  }
+  if(all||layer==='helm'){
+    c.save();c.translate(...head);c.rotate((walking?stride*.057:wave?-.12:show?.085:0)*ca);
+    const size=item.cut==='mascotte'?1.26:1.16;
+    c.scale(size,size);
+    paintRacingHelmet(c,item,direction,outfit.skin);
+    c.restore();
+  }
+  if(all||layer==='hand')arm(right);
+  c.restore();
+}
+
+function walkerSheet(page,item,layer='all',scale=1,skin=null){
+  const [w,h]=walkCell;
+  page.width=w*8*scale;page.height=h*walkRows*scale;
+  const c=page.getContext('2d');
+  c.scale(scale,scale);
+  for(let row=0;row<walkRows;row++)for(let d=0;d<8;d++){
+    c.save();c.translate(w*d,h*row);
+    paintWalker(c,item,d,row,layer,{skin});
+    c.restore();
+  }
+  return page;
+}
+
+// Cached at full source density for the 20–82 pixel city views. No city
+// badge or pennant is baked in, so swapping a reward updates immediately.
+const frames=new Map();
+function walkSprite(c,outfit,pose={}){
+  const item=outfit.walker;
+  const {direction=4,row=0,signal=null}=pose;
+  const doc=c.canvas?.ownerDocument;
+  if(!doc?.createElement||typeof Path2D==='undefined')return false;
+  const key=[item.id,direction,row,signal,outfit.skin?.id,outfit.scarf,outfit.stitch,outfit.coat,outfit.shade].join('|');
+  let sheet=frames.get(key);
+  if(!sheet){
+    sheet=doc.createElement('canvas');
+    [sheet.width,sheet.height]=walkCell;
+    paintWalker(sheet.getContext('2d'),item,direction,row,'all',outfit,signal);
+    if(frames.size>=48)frames.delete(frames.keys().next().value);
+    frames.set(key,sheet);
+  }
+  c.save();
+  c.translate(0,25);c.scale(.41,.41);
+  c.imageSmoothingEnabled=true;
+  c.drawImage(sheet,-walkPin[0],-walkPin[1]);
+  c.restore();
+  return true;
+}
+
+// In free exploration the stride follows actual distance, including path
+// guidance, wall slides and changes of speed. A blocked input cannot walk.
+function cityWalkPose(prior,before,after,travel,still){
+  const dx=after.x-before.x,dy=after.y-before.y;
+  const walking=travel>.001&&dx*dx+dy*dy>.000001;
+  const direction=walking?(Math.round(Math.atan2(dx,-dy)*4/Math.PI)+8)%8:prior?.direction??4;
+  const phase=walking&&!still?((prior?.phase||0)+travel)%56:0;
+  return {direction,phase,row:walking&&!still?1+Math.floor(phase/7):0};
+}
+
+return {paintWalker,walkerSheet,walkCell,walkPin,walkLayers};})();
+// Consume the exact pose commands used by the game. Keep art at its native
+// coordinates so a layer edited separately still snaps to every other layer.
+function makeSuitVectors({crossingBox,crossingLayers,crossingCommands,fallOffset,materialStops,edgeInk}) {
+  const {w,h,x,y,foot}=crossingBox;
+  const number=n=>String(Math.round(n*1e6)/1e6);
+  const title=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  function metal(item,palette,id) {
+    return '<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="-24" y1="-28" x2="20" y2="19">'+
+      materialStops[item.finish].map(([pos,name])=>'<stop offset="'+pos+'" stop-color="'+palette[name]+'"/>').join('')+
+      '</linearGradient></defs>';
+  }
+  function paths(commands,gradient) {
+    let transform,group='';
+    for(const [,matrix,colour,d,edge] of commands){
+      if(transform!==matrix){
+        if(transform)group+='</g>';
+        const [tx,ty,angle,sx,sy]=matrix.map(number);
+        group+='<g transform="translate('+tx+' '+ty+') rotate('+angle+') scale('+sx+' '+sy+')">';
+        transform=matrix;
+      }
+      group+='<path d="'+d+'" fill="'+(colour==='metal'?'url(#'+gradient+')':colour)+'"'+
+        (edge?' stroke="'+edgeInk+'" stroke-width="'+number(edge)+'"':'')+'/>';
+    }
+    return group+(transform?'</g>':'');
+  }
+  return function patterns(item,skin,row=null,col=null){
+    const sheet=row===null&&col===null;
+    const valid=n=>Number.isInteger(n)&&n>=0&&n<8;
+    if(!sheet&&(!valid(row)||!valid(col)))throw RangeError('Invalid pose');
+    const width=sheet?w*8:w,height=sheet?h*8:h;
+    const id='nexus-'+item.heroId.replace(/[^a-z0-9_]/gi,'-')+(item.guest?'-cross':'-home');
+    const tiles=Object.fromEntries(crossingLayers.map(name=>[name,[]]));
+    let palette;
+    for(let i=0;i<(sheet?64:1);i++){
+      const r=sheet?i>>3:row,k=sheet?i%8:col;
+      const pose=crossingCommands(item,r,k,skin);
+      const dx=x+(sheet?w*k:0),dy=y+(sheet?h*r:0)+(r===7?fallOffset(item,k,pose):0);
+      const angle=number(-pose.drop*1.35*180/Math.PI);
+      const commands=Object.fromEntries(crossingLayers.map(name=>[name,[]]));
+      let order=0;
+      for(const cmd of pose.commands){
+        const index=crossingLayers.indexOf(cmd[0]);
+        if(index<order)throw Error('Unsupported layer order');
+        commands[cmd[0]].push(cmd);
+        order=index;
+      }
+      palette=pose.palette;
+      for(const plane of crossingLayers){
+        tiles[plane].push('<g id="'+id+'-'+plane+'-'+r+'-'+k+'" transform="translate('+dx+' '+dy+') rotate('+angle+')">'+
+          paths(commands[plane],id+'-metal')+'</g>');
+      }
+    }
+    const defs=metal(item,palette,id+'-metal');
+    const groups=Object.fromEntries(crossingLayers.map(name=>[name,
+      '<g id="'+id+'-'+name+'" inkscape:groupmode="layer" inkscape:label="'+name+'">\n'+tiles[name].join('\n')+'\n</g>']));
+    return function output(layer='all'){
+      if(layer!=='all'&&!crossingLayers.includes(layer))throw RangeError('Invalid layer');
+      const layers=layer==='all'?crossingLayers:[layer];
+      return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '+
+        'width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" stroke-linejoin="round" stroke-linecap="round">\n'+
+        '<title>'+title(item.name.fr)+' · '+layer+'</title>\n<desc>Cell '+w+' × '+h+' · pivot '+x+', '+foot+'</desc>\n'+defs+'\n'+
+        layers.map(name=>groups[name]).join('\n')+'\n</svg>\n';
+    };
+  };
+}
+
+// Store only. PNG is already compressed and this works on local file: pages
+// without streams, a worker, a CDN or a network request. All sizes are known.
+function packPatternArchive(entries) {
+  const table=Uint32Array.from({length:256},(_,i)=>{
+    for(let n=0;n<8;n++)i=(i&1)?(0xedb88320^(i>>>1)):(i>>>1);
+    return i>>>0;
+  });
+  const encoder=new TextEncoder(),files=[],directory=[],names=new Set();
+  let offset=0,indexSize=0;
+  for(const [name,bytes] of entries){
+    if(!/^[a-z0-9_-]+\.[a-z0-9]+$/i.test(name)||name.length>255||names.has(name)||
+      !(bytes instanceof Uint8Array)||!bytes.length)throw Error('Invalid attachment');
+    names.add(name);
+    const path=encoder.encode(name);
+    let sum=0xffffffff;
+    for(let k=0;k<bytes.length;k++)sum=(sum>>>8)^table[(sum^bytes[k])&255];
+    const record=new Uint8Array(30+path.length),header=new DataView(record.buffer);
+    header.setUint32(0,0x04034b50,true);
+    header.setUint16(4,20,true);
+    header.setUint16(12,33,true);
+    header.setUint32(14,sum^0xffffffff,true);
+    header.setUint32(18,bytes.length,true);
+    header.setUint32(22,bytes.length,true);
+    header.setUint16(26,path.length,true);
+    record.set(path,30);
+    files.push(record,bytes);
+    const row=new Uint8Array(46+path.length),line=new DataView(row.buffer);
+    line.setUint32(0,0x02014b50,true);
+    line.setUint16(4,20,true);
+    row.set(record.subarray(4,30),6);
+    line.setUint32(42,offset,true);
+    row.set(path,46);
+    directory.push(row);
+    offset+=record.length+bytes.length;
+    indexSize+=row.length;
+  }
+  if(!directory.length||directory.length>65534||offset+indexSize>0xfffffffe)throw RangeError('Archive size');
+  const end=new Uint8Array(22),footer=new DataView(end.buffer);
+  footer.setUint32(0,0x06054b50,true);
+  footer.setUint16(8,directory.length,true);
+  footer.setUint16(10,directory.length,true);
+  footer.setUint32(12,indexSize,true);
+  footer.setUint32(16,offset,true);
+  return new Blob([...files,...directory,end],{type:'application/zip'});
+}
+
+const {cast,colours}={"cast":[{"id":"player_anchor","name":"Ancre","world":"Nexus de Convergence","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:player_anchor:home","heroId":"player_anchor","universe":"Nexus de Convergence","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[0,0,0,6],"accent":"#ffeb3b","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":23,"trim":1,"crest":8},{"id":"nexus-crossing-v1:player_anchor:cross","heroId":"player_anchor","universe":"Nexus de Convergence","name":{"fr":"Portefaix · Laiton de la Chronobanque","en":"Bearer · Chronobank brass"},"host":"Méridien Creux","cut":"armure","guest":true,"finish":2,"rig":[5,2,3,6],"accent":"#ffeb3b","cloth":"#453334","thread":"#F3BB63","mark":[14,21,23,17,12],"stitch":23,"trim":1,"crest":8}]},{"id":"arca_mirelle","name":"Mirelle Suture","world":"Nexus de Convergence","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:arca_mirelle:home","heroId":"arca_mirelle","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[1,9,2,1],"accent":"#ffeb3b","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":1,"trim":6,"crest":8},{"id":"nexus-crossing-v1:arca_mirelle:cross","heroId":"arca_mirelle","universe":"Nexus de Convergence","name":{"fr":"Estafette · Soie des fuseaux","en":"Outrider · Spindle silk"},"host":"Aegea: War of the Moirai","cut":"tenue","guest":true,"finish":5,"rig":[6,9,5,1],"accent":"#ffeb3b","cloth":"#312349","thread":"#E2A8FF","mark":[17,10,4,10,17],"stitch":1,"trim":6,"crest":8}]},{"id":"arca_bastion","name":"Bastion Korr","world":"Nexus de Convergence","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:arca_bastion:home","heroId":"arca_bastion","universe":"Nexus de Convergence","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[2,8,7,5],"accent":"#ff8c00","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":0,"trim":6,"crest":6},{"id":"nexus-crossing-v1:arca_bastion:cross","heroId":"arca_bastion","universe":"Nexus de Convergence","name":{"fr":"Portefaix · Acier des clans","en":"Bearer · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"armure","guest":true,"finish":0,"rig":[7,8,2,5],"accent":"#ff8c00","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":0,"trim":6,"crest":6}]},{"id":"arca_nova","name":"Nova Vey","world":"Nexus de Convergence","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:arca_nova:home","heroId":"arca_nova","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[3,6,6,3],"accent":"#7df9ff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":7,"trim":3,"crest":2},{"id":"nexus-crossing-v1:arca_nova:cross","heroId":"arca_nova","universe":"Nexus de Convergence","name":{"fr":"Estafette · Émail lunaire","en":"Outrider · Lunar enamel"},"host":"Helios 56","cut":"tenue","guest":true,"finish":0,"rig":[8,6,1,3],"accent":"#7df9ff","cloth":"#304956","thread":"#EB6050","mark":[6,8,8,9,6],"stitch":7,"trim":3,"crest":2}]},{"id":"arca_marrow","name":"Marrow Kade","world":"Nexus de Convergence","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:arca_marrow:home","heroId":"arca_marrow","universe":"Nexus de Convergence","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[4,5,4,0],"accent":"#ff5b6e","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":9,"trim":7,"crest":1},{"id":"nexus-crossing-v1:arca_marrow:cross","heroId":"arca_marrow","universe":"Nexus de Convergence","name":{"fr":"Portefaix · Acier des dérives","en":"Bearer · Tailfin steel"},"host":"Iron Tempest","cut":"armure","guest":true,"finish":0,"rig":[9,5,7,0],"accent":"#ff5b6e","cloth":"#2D414E","thread":"#EC9E5A","mark":[17,31,17,31,17],"stitch":9,"trim":7,"crest":1}]},{"id":"arca_sable","name":"Sable Orison","world":"Nexus de Convergence","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:arca_sable:home","heroId":"arca_sable","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[5,1,1,4],"accent":"#d9b86b","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":6,"trim":6,"crest":6},{"id":"nexus-crossing-v1:arca_sable:cross","heroId":"arca_sable","universe":"Nexus de Convergence","name":{"fr":"Estafette · Fibres orbitales","en":"Outrider · Orbital fibres"},"host":"Viridienne Ultime","cut":"tenue","guest":true,"finish":3,"rig":[10,3,4,4],"accent":"#d9b86b","cloth":"#13483C","thread":"#B4E55D","mark":[1,15,21,30,16],"stitch":6,"trim":6,"crest":6}]},{"id":"arca_loom","name":"Loom Ivara","world":"Nexus de Convergence","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:arca_loom:home","heroId":"arca_loom","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[6,9,5,2],"accent":"#39c5bb","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":30,"trim":0,"crest":9},{"id":"nexus-crossing-v1:arca_loom:cross","heroId":"arca_loom","universe":"Nexus de Convergence","name":{"fr":"Estafette · Laque des ofuda","en":"Outrider · Ofuda lacquer"},"host":"Yomi no Kage","cut":"tenue","guest":true,"finish":0,"rig":[11,11,0,2],"accent":"#39c5bb","cloth":"#2C264F","thread":"#F48F92","mark":[31,17,21,13,7],"stitch":30,"trim":0,"crest":9}]},{"id":"arca_tessera","name":"Tessera Vale","world":"Nexus de Convergence","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:arca_tessera:home","heroId":"arca_tessera","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[7,4,3,7],"accent":"#ff7aa8","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":19,"trim":2,"crest":6},{"id":"nexus-crossing-v1:arca_tessera:cross","heroId":"arca_tessera","universe":"Nexus de Convergence","name":{"fr":"Estafette · Prisme du quorum","en":"Outrider · Quorum prism"},"host":"Ilyr Concordat","cut":"tenue","guest":true,"finish":4,"rig":[0,4,6,7],"accent":"#ff7aa8","cloth":"#203854","thread":"#82F5EF","mark":[4,10,17,10,4],"stitch":19,"trim":2,"crest":6}]},{"id":"arca_quillon","name":"Quillon Rusk","world":"Nexus de Convergence","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:arca_quillon:home","heroId":"arca_quillon","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[8,11,2,5],"accent":"#f0b35a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":20,"trim":3,"crest":5},{"id":"nexus-crossing-v1:arca_quillon:cross","heroId":"arca_quillon","universe":"Nexus de Convergence","name":{"fr":"Estafette · Velours des témoins","en":"Outrider · Witness velvet"},"host":"Aevum Fracture","cut":"tenue","guest":true,"finish":5,"rig":[1,11,5,5],"accent":"#f0b35a","cloth":"#292D4D","thread":"#A9C6FF","mark":[17,27,21,21,10],"stitch":20,"trim":3,"crest":5}]},{"id":"arca_nadir","name":"Nadir Kest","world":"Nexus de Convergence","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:arca_nadir:home","heroId":"arca_nadir","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[9,10,0,2],"accent":"#5ce1d8","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":5,"trim":7,"crest":14},{"id":"nexus-crossing-v1:arca_nadir:cross","heroId":"arca_nadir","universe":"Nexus de Convergence","name":{"fr":"Estafette · Quartz du premier nom","en":"Outrider · First name quartz"},"host":"Mythos Primordia","cut":"tenue","guest":true,"finish":4,"rig":[2,6,3,2],"accent":"#5ce1d8","cloth":"#403054","thread":"#B398FF","mark":[4,14,31,21,4],"stitch":5,"trim":7,"crest":14}]},{"id":"arca_elyra","name":"Elyra Null","world":"Nexus de Convergence","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:arca_elyra:home","heroId":"arca_elyra","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[10,3,6,1],"accent":"#8a6cff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":17,"trim":1,"crest":9},{"id":"nexus-crossing-v1:arca_elyra:cross","heroId":"arca_elyra","universe":"Nexus de Convergence","name":{"fr":"Estafette · Laque des ofuda","en":"Outrider · Ofuda lacquer"},"host":"Yomi no Kage","cut":"tenue","guest":true,"finish":0,"rig":[3,11,1,1],"accent":"#8a6cff","cloth":"#2C264F","thread":"#F48F92","mark":[31,17,21,13,7],"stitch":17,"trim":1,"crest":9}]},{"id":"arca_oryn","name":"Oryn Xile","world":"Nexus de Convergence","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:arca_oryn:home","heroId":"arca_oryn","universe":"Nexus de Convergence","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[11,2,5,0],"accent":"#e04f64","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":21,"trim":7,"crest":5},{"id":"nexus-crossing-v1:arca_oryn:cross","heroId":"arca_oryn","universe":"Nexus de Convergence","name":{"fr":"Estafette · Acier des clans","en":"Outrider · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"tenue","guest":true,"finish":0,"rig":[4,8,0,0],"accent":"#e04f64","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":21,"trim":7,"crest":5}]},{"id":"neris_vale","name":"Neris Vale","world":"Thalassa Mnémique","original":true,"delivery":"beam","pair":[{"id":"nexus-crossing-v1:neris_vale:home","heroId":"neris_vale","universe":"Thalassa Mnémique","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[1,1,2,2],"accent":"#64e6dd","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":18,"trim":6,"crest":9},{"id":"nexus-crossing-v1:neris_vale:cross","heroId":"neris_vale","universe":"Thalassa Mnémique","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[6,8,5,2],"accent":"#64e6dd","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":18,"trim":6,"crest":9}]},{"id":"oryn_pell","name":"Oryn Pell","world":"Thalassa Mnémique","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:oryn_pell:home","heroId":"oryn_pell","universe":"Thalassa Mnémique","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[2,1,7,4],"accent":"#e8bd70","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":29,"trim":1,"crest":7},{"id":"nexus-crossing-v1:oryn_pell:cross","heroId":"oryn_pell","universe":"Thalassa Mnémique","name":{"fr":"Portefaix · Acier des clans","en":"Bearer · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"armure","guest":true,"finish":0,"rig":[7,8,2,4],"accent":"#e8bd70","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":29,"trim":1,"crest":7}]},{"id":"sio_lume","name":"Sio Lume","world":"Thalassa Mnémique","original":true,"delivery":"focus","pair":[{"id":"nexus-crossing-v1:sio_lume:home","heroId":"sio_lume","universe":"Thalassa Mnémique","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[10,6,1,5],"accent":"#a98cff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":8,"trim":7,"crest":3},{"id":"nexus-crossing-v1:sio_lume:cross","heroId":"sio_lume","universe":"Thalassa Mnémique","name":{"fr":"Estafette · Jade des requêtes","en":"Outrider · Petition jade"},"host":"Mandate of Nine Heavens","cut":"tenue","guest":true,"finish":1,"rig":[3,7,4,5],"accent":"#a98cff","cloth":"#103E45","thread":"#8AF2C7","mark":[0,14,17,14,17],"stitch":8,"trim":7,"crest":3}]},{"id":"kael_venn","name":"Kael Venn","world":"Méridien Creux","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:kael_venn:home","heroId":"kael_venn","universe":"Méridien Creux","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[5,2,5,0],"accent":"#ffb347","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":24,"trim":7,"crest":5},{"id":"nexus-crossing-v1:kael_venn:cross","heroId":"kael_venn","universe":"Méridien Creux","name":{"fr":"Estafette · Quartz du premier nom","en":"Outrider · First name quartz"},"host":"Mythos Primordia","cut":"tenue","guest":true,"finish":4,"rig":[10,6,0,0],"accent":"#ffb347","cloth":"#403054","thread":"#B398FF","mark":[4,14,31,21,4],"stitch":24,"trim":7,"crest":5}]},{"id":"ysolde_quarz","name":"Ysolde Quarz","world":"Méridien Creux","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:ysolde_quarz:home","heroId":"ysolde_quarz","universe":"Méridien Creux","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[7,10,3,1],"accent":"#67f0ff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":3,"trim":1,"crest":10},{"id":"nexus-crossing-v1:ysolde_quarz:cross","heroId":"ysolde_quarz","universe":"Méridien Creux","name":{"fr":"Estafette · Soie des fuseaux","en":"Outrider · Spindle silk"},"host":"Aegea: War of the Moirai","cut":"tenue","guest":true,"finish":5,"rig":[0,9,6,1],"accent":"#67f0ff","cloth":"#312349","thread":"#E2A8FF","mark":[17,10,4,10,17],"stitch":3,"trim":1,"crest":10}]},{"id":"bramm_treize","name":"Bramm Treize","world":"Méridien Creux","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:bramm_treize:home","heroId":"bramm_treize","universe":"Méridien Creux","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[2,2,4,6],"accent":"#d6c6a4","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":17,"trim":4,"crest":4},{"id":"nexus-crossing-v1:bramm_treize:cross","heroId":"bramm_treize","universe":"Méridien Creux","name":{"fr":"Portefaix · Tôle des dirigeables","en":"Bearer · Airship plating"},"host":"The Aether Crown","cut":"armure","guest":true,"finish":2,"rig":[7,5,7,6],"accent":"#d6c6a4","cloth":"#342533","thread":"#F69757","mark":[4,10,4,14,31],"stitch":17,"trim":4,"crest":4}]},{"id":"eira_solenne","name":"Eira Solenne","world":"Viridienne Ultime","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:eira_solenne:home","heroId":"eira_solenne","universe":"Viridienne Ultime","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[3,3,6,2],"accent":"#ffe784","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":1,"trim":4,"crest":4},{"id":"nexus-crossing-v1:eira_solenne:cross","heroId":"eira_solenne","universe":"Viridienne Ultime","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[8,9,1,2],"accent":"#ffe784","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":1,"trim":4,"crest":4}]},{"id":"cael_rhizome","name":"Cael Rhizome","world":"Viridienne Ultime","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:cael_rhizome:home","heroId":"cael_rhizome","universe":"Viridienne Ultime","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[6,3,0,5],"accent":"#ff7f67","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":16,"trim":0,"crest":6},{"id":"nexus-crossing-v1:cael_rhizome:cross","heroId":"cael_rhizome","universe":"Viridienne Ultime","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[11,9,3,5],"accent":"#ff7f67","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":16,"trim":0,"crest":6}]},{"id":"mousse_noeud","name":"Mousse-Nœud","world":"Viridienne Ultime","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:mousse_noeud:home","heroId":"mousse_noeud","universe":"Viridienne Ultime","name":{"fr":"Marcheur · Céramique des Ancres","en":"Walker · Anchor ceramic"},"host":"Nexus de Convergence","cut":"machine","guest":false,"finish":0,"rig":[1,3,5,0],"accent":"#79d989","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":26,"trim":0,"crest":8},{"id":"nexus-crossing-v1:mousse_noeud:cross","heroId":"mousse_noeud","universe":"Viridienne Ultime","name":{"fr":"Marcheur · Tresse des chasquis","en":"Walker · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"machine","guest":true,"finish":5,"rig":[6,9,0,0],"accent":"#79d989","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":26,"trim":0,"crest":8}]},{"id":"nyra_vale","name":"Nyra Vale","world":"Neon Requiem","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:nyra_vale:home","heroId":"nyra_vale","universe":"Neon Requiem","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[7,4,1,1],"accent":"#ff2bd6","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":25,"trim":0,"crest":7},{"id":"nexus-crossing-v1:nyra_vale:cross","heroId":"nyra_vale","universe":"Neon Requiem","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[0,8,4,1],"accent":"#ff2bd6","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":25,"trim":0,"crest":7}]},{"id":"jax_rook","name":"Jax Rook","world":"Neon Requiem","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:jax_rook:home","heroId":"jax_rook","universe":"Neon Requiem","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[2,4,4,5],"accent":"#ff2bd6","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":18,"trim":1,"crest":5},{"id":"nexus-crossing-v1:jax_rook:cross","heroId":"jax_rook","universe":"Neon Requiem","name":{"fr":"Portefaix · Acier des clans","en":"Bearer · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"armure","guest":true,"finish":0,"rig":[7,8,7,5],"accent":"#ff2bd6","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":18,"trim":1,"crest":5}]},{"id":"imani_quell","name":"Imani Quell","world":"Neon Requiem","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:imani_quell:home","heroId":"imani_quell","universe":"Neon Requiem","name":{"fr":"Éclusier · Céramique des Ancres","en":"Lock Keeper · Anchor ceramic"},"host":"Nexus de Convergence","cut":"civil","guest":false,"finish":0,"rig":[11,4,3,7],"accent":"#2fffe0","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":16,"trim":7,"crest":0},{"id":"nexus-crossing-v1:imani_quell:cross","heroId":"imani_quell","universe":"Neon Requiem","name":{"fr":"Éclusier · Velours des témoins","en":"Lock Keeper · Witness velvet"},"host":"Aevum Fracture","cut":"civil","guest":true,"finish":5,"rig":[4,11,6,7],"accent":"#2fffe0","cloth":"#292D4D","thread":"#A9C6FF","mark":[17,27,21,21,10],"stitch":16,"trim":7,"crest":0}]},{"id":"elara_voss","name":"Elara Voss","world":"The Aether Crown","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:elara_voss:home","heroId":"elara_voss","universe":"The Aether Crown","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[8,5,6,6],"accent":"#d8b25c","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":22,"trim":6,"crest":12},{"id":"nexus-crossing-v1:elara_voss:cross","heroId":"elara_voss","universe":"The Aether Crown","name":{"fr":"Estafette · Fibres orbitales","en":"Outrider · Orbital fibres"},"host":"Viridienne Ultime","cut":"tenue","guest":true,"finish":3,"rig":[1,3,1,6],"accent":"#d8b25c","cloth":"#13483C","thread":"#B4E55D","mark":[1,15,21,30,16],"stitch":22,"trim":6,"crest":12}]},{"id":"bram_quill","name":"Bram Quill","world":"The Aether Crown","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:bram_quill:home","heroId":"bram_quill","universe":"The Aether Crown","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[1,5,2,0],"accent":"#65d8ff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":17,"trim":7,"crest":13},{"id":"nexus-crossing-v1:bram_quill:cross","heroId":"bram_quill","universe":"The Aether Crown","name":{"fr":"Estafette · Acier des dérives","en":"Outrider · Tailfin steel"},"host":"Iron Tempest","cut":"tenue","guest":true,"finish":0,"rig":[6,5,5,0],"accent":"#65d8ff","cloth":"#2D414E","thread":"#EC9E5A","mark":[17,31,17,31,17],"stitch":17,"trim":7,"crest":13}]},{"id":"merek_flint","name":"Merek Flint","world":"The Aether Crown","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:merek_flint:home","heroId":"merek_flint","universe":"The Aether Crown","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[4,5,4,2],"accent":"#ff8a3d","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":11,"trim":5,"crest":7},{"id":"nexus-crossing-v1:merek_flint:cross","heroId":"merek_flint","universe":"The Aether Crown","name":{"fr":"Portefaix · Acier des clans","en":"Bearer · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"armure","guest":true,"finish":0,"rig":[9,8,7,2],"accent":"#ff8a3d","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":11,"trim":5,"crest":7}]},{"id":"seraphine_meridius","name":"Seraphine Meridius","world":"Meridian Clockwork","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:seraphine_meridius:home","heroId":"seraphine_meridius","universe":"Meridian Clockwork","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[11,2,3,3],"accent":"#f6d68a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":8,"trim":5,"crest":0},{"id":"nexus-crossing-v1:seraphine_meridius:cross","heroId":"seraphine_meridius","universe":"Meridian Clockwork","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[4,8,6,3],"accent":"#f6d68a","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":8,"trim":5,"crest":0}]},{"id":"lio_ferrante","name":"Lio Ferrante","world":"Meridian Clockwork","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:lio_ferrante:home","heroId":"lio_ferrante","universe":"Meridian Clockwork","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[5,2,2,7],"accent":"#2e79b9","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":1,"trim":7,"crest":10},{"id":"nexus-crossing-v1:lio_ferrante:cross","heroId":"lio_ferrante","universe":"Meridian Clockwork","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[10,8,5,7],"accent":"#2e79b9","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":1,"trim":7,"crest":10}]},{"id":"brother_ors","name":"Frère Ors","world":"Meridian Clockwork","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:brother_ors:home","heroId":"brother_ors","universe":"Meridian Clockwork","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[2,5,7,1],"accent":"#c96c3a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":12,"trim":4,"crest":2},{"id":"nexus-crossing-v1:brother_ors:cross","heroId":"brother_ors","universe":"Meridian Clockwork","name":{"fr":"Estafette · Soie des fuseaux","en":"Outrider · Spindle silk"},"host":"Aegea: War of the Moirai","cut":"tenue","guest":true,"finish":5,"rig":[7,9,2,1],"accent":"#c96c3a","cloth":"#312349","thread":"#E2A8FF","mark":[17,10,4,10,17],"stitch":12,"trim":4,"crest":2}]},{"id":"mara_veylan","name":"Mara Veylan","world":"Iron Tempest","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:mara_veylan:home","heroId":"mara_veylan","universe":"Iron Tempest","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[4,5,1,5],"accent":"#d9483b","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":5,"trim":1,"crest":13},{"id":"nexus-crossing-v1:mara_veylan:cross","heroId":"mara_veylan","universe":"Iron Tempest","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[9,9,4,5],"accent":"#d9483b","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":5,"trim":1,"crest":13}]},{"id":"anton_rook","name":"Anton Rook","world":"Iron Tempest","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:anton_rook:home","heroId":"anton_rook","universe":"Iron Tempest","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[8,8,7,3],"accent":"#d48336","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":18,"trim":5,"crest":10},{"id":"nexus-crossing-v1:anton_rook:cross","heroId":"anton_rook","universe":"Iron Tempest","name":{"fr":"Portefaix · Acier des clans","en":"Bearer · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"armure","guest":true,"finish":0,"rig":[1,8,2,3],"accent":"#d48336","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":18,"trim":5,"crest":10}]},{"id":"ilya_cross","name":"Ilya Cross","world":"Iron Tempest","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:ilya_cross:home","heroId":"ilya_cross","universe":"Iron Tempest","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[0,4,4,1],"accent":"#e8d18a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":3,"trim":4,"crest":1},{"id":"nexus-crossing-v1:ilya_cross:cross","heroId":"ilya_cross","universe":"Iron Tempest","name":{"fr":"Estafette · Toile de misaine","en":"Outrider · Foresail cloth"},"host":"The Crownless Sea","cut":"tenue","guest":true,"finish":5,"rig":[5,1,7,1],"accent":"#e8d18a","cloth":"#17364A","thread":"#E79D67","mark":[1,7,15,0,31],"stitch":3,"trim":4,"crest":1}]},{"id":"celeste_ray","name":"Dr Celeste Ray","world":"Helios 56","original":true,"delivery":"beam","pair":[{"id":"nexus-crossing-v1:celeste_ray:home","heroId":"celeste_ray","universe":"Helios 56","name":{"fr":"Éclusier · Céramique des Ancres","en":"Lock Keeper · Anchor ceramic"},"host":"Nexus de Convergence","cut":"civil","guest":false,"finish":0,"rig":[3,6,6,0],"accent":"#23a9b0","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":18,"trim":3,"crest":15},{"id":"nexus-crossing-v1:celeste_ray:cross","heroId":"celeste_ray","universe":"Helios 56","name":{"fr":"Éclusier · Verre des minutes bleues","en":"Lock Keeper · Blue minute glass"},"host":"Neon Requiem","cut":"civil","guest":true,"finish":4,"rig":[8,4,1,0],"accent":"#23a9b0","cloth":"#382047","thread":"#FF8DC9","mark":[4,4,13,22,4],"stitch":18,"trim":3,"crest":15}]},{"id":"nova_bell","name":"Nova Bell","world":"Helios 56","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:nova_bell:home","heroId":"nova_bell","universe":"Helios 56","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[1,6,2,6],"accent":"#f5d45c","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":3,"trim":1,"crest":7},{"id":"nexus-crossing-v1:nova_bell:cross","heroId":"nova_bell","universe":"Helios 56","name":{"fr":"Estafette · Or de la barque solaire","en":"Outrider · Solar barque gold"},"host":"Kemet: The Devoured Sun","cut":"tenue","guest":true,"finish":2,"rig":[6,7,5,6],"accent":"#f5d45c","cloth":"#183349","thread":"#FFD479","mark":[4,17,4,17,4],"stitch":3,"trim":1,"crest":7}]},{"id":"aura_7","name":"AURA-7","world":"Helios 56","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:aura_7:home","heroId":"aura_7","universe":"Helios 56","name":{"fr":"Marcheur · Céramique des Ancres","en":"Walker · Anchor ceramic"},"host":"Nexus de Convergence","cut":"machine","guest":false,"finish":0,"rig":[0,6,3,1],"accent":"#e8503d","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":12,"trim":3,"crest":7},{"id":"nexus-crossing-v1:aura_7:cross","heroId":"aura_7","universe":"Helios 56","name":{"fr":"Marcheur · Bronze du forum","en":"Walker · Forum bronze"},"host":"Imperium Aeternum","cut":"machine","guest":true,"finish":2,"rig":[5,8,6,1],"accent":"#e8503d","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":12,"trim":3,"crest":7}]},{"id":"nefra_balance","name":"Nefra de la Balance","world":"Kemet: The Devoured Sun","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:nefra_balance:home","heroId":"nefra_balance","universe":"Kemet: The Devoured Sun","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[3,7,5,7],"accent":"#1f75a8","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":18,"trim":5,"crest":0},{"id":"nexus-crossing-v1:nefra_balance:cross","heroId":"nefra_balance","universe":"Kemet: The Devoured Sun","name":{"fr":"Estafette · Nacre des sondes","en":"Outrider · Sounder nacre"},"host":"Thalassa Mnémique","cut":"tenue","guest":true,"finish":1,"rig":[8,1,0,7],"accent":"#1f75a8","cloth":"#183759","thread":"#65D6DF","mark":[0,2,21,8,2],"stitch":18,"trim":5,"crest":0}]},{"id":"khepri_sen","name":"Khepri-Sen","world":"Kemet: The Devoured Sun","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:khepri_sen:home","heroId":"khepri_sen","universe":"Kemet: The Devoured Sun","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[6,7,7,4],"accent":"#ffbf3f","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":27,"trim":7,"crest":1},{"id":"nexus-crossing-v1:khepri_sen:cross","heroId":"khepri_sen","universe":"Kemet: The Devoured Sun","name":{"fr":"Portefaix · Tôle des dirigeables","en":"Bearer · Airship plating"},"host":"The Aether Crown","cut":"armure","guest":true,"finish":2,"rig":[11,5,2,4],"accent":"#ffbf3f","cloth":"#342533","thread":"#F69757","mark":[4,10,4,14,31],"stitch":27,"trim":7,"crest":1}]},{"id":"taset_lioness","name":"Taset la Lionne","world":"Kemet: The Devoured Sun","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:taset_lioness:home","heroId":"taset_lioness","universe":"Kemet: The Devoured Sun","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[8,7,1,1],"accent":"#f4d35e","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":24,"trim":1,"crest":10},{"id":"nexus-crossing-v1:taset_lioness:cross","heroId":"taset_lioness","universe":"Kemet: The Devoured Sun","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[1,9,4,1],"accent":"#f4d35e","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":24,"trim":1,"crest":10}]},{"id":"aurelia_marcellina","name":"Aurelia Marcellina","world":"Imperium Aeternum","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:aurelia_marcellina:home","heroId":"aurelia_marcellina","universe":"Imperium Aeternum","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[11,8,2,5],"accent":"#c0392b","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":2,"trim":3,"crest":5},{"id":"nexus-crossing-v1:aurelia_marcellina:cross","heroId":"aurelia_marcellina","universe":"Imperium Aeternum","name":{"fr":"Estafette · Acier des clans","en":"Outrider · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"tenue","guest":true,"finish":0,"rig":[4,8,5,5],"accent":"#c0392b","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":2,"trim":3,"crest":5}]},{"id":"cassian_varro","name":"Cassian Varro","world":"Imperium Aeternum","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:cassian_varro:home","heroId":"cassian_varro","universe":"Imperium Aeternum","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[8,8,0,2],"accent":"#d4af37","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":22,"trim":0,"crest":8},{"id":"nexus-crossing-v1:cassian_varro:cross","heroId":"cassian_varro","universe":"Imperium Aeternum","name":{"fr":"Portefaix · Acier des dérives","en":"Bearer · Tailfin steel"},"host":"Iron Tempest","cut":"armure","guest":true,"finish":0,"rig":[1,5,3,2],"accent":"#d4af37","cloth":"#2D414E","thread":"#EC9E5A","mark":[17,31,17,31,17],"stitch":22,"trim":0,"crest":8}]},{"id":"numa_corvinus","name":"Numa Corvinus","world":"Imperium Aeternum","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:numa_corvinus:home","heroId":"numa_corvinus","universe":"Imperium Aeternum","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[9,11,5,7],"accent":"#d4af37","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":16,"trim":3,"crest":11},{"id":"nexus-crossing-v1:numa_corvinus:cross","heroId":"numa_corvinus","universe":"Imperium Aeternum","name":{"fr":"Estafette · Or de la barque solaire","en":"Outrider · Solar barque gold"},"host":"Kemet: The Devoured Sun","cut":"tenue","guest":true,"finish":2,"rig":[2,7,0,7],"accent":"#d4af37","cloth":"#183349","thread":"#FFD479","mark":[4,17,4,17,4],"stitch":16,"trim":3,"crest":11}]},{"id":"thaleia_naxos","name":"Thaleia de Naxos","world":"Aegea: War of the Moirai","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:thaleia_naxos:home","heroId":"thaleia_naxos","universe":"Aegea: War of the Moirai","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[10,9,5,1],"accent":"#f4d35e","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":2,"trim":3,"crest":14},{"id":"nexus-crossing-v1:thaleia_naxos:cross","heroId":"thaleia_naxos","universe":"Aegea: War of the Moirai","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[3,9,0,1],"accent":"#f4d35e","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":2,"trim":3,"crest":14}]},{"id":"melantho_seer","name":"Melantho l’Inachevée","world":"Aegea: War of the Moirai","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:melantho_seer:home","heroId":"melantho_seer","universe":"Aegea: War of the Moirai","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[3,9,3,2],"accent":"#e8d9a7","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":2,"trim":1,"crest":6},{"id":"nexus-crossing-v1:melantho_seer:cross","heroId":"melantho_seer","universe":"Aegea: War of the Moirai","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[8,8,6,2],"accent":"#e8d9a7","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":2,"trim":1,"crest":6}]},{"id":"doros_bronzehand","name":"Doros Main-de-Bronze","world":"Aegea: War of the Moirai","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:doros_bronzehand:home","heroId":"doros_bronzehand","universe":"Aegea: War of the Moirai","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[4,8,4,7],"accent":"#58c6c7","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":30,"trim":0,"crest":0},{"id":"nexus-crossing-v1:doros_bronzehand:cross","heroId":"doros_bronzehand","universe":"Aegea: War of the Moirai","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[9,8,7,7],"accent":"#58c6c7","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":30,"trim":0,"crest":0}]},{"id":"eira_hrafnsdottir","name":"Eira Hrafnsdóttir","world":"Nine Realms: Last Twilight","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:eira_hrafnsdottir:home","heroId":"eira_hrafnsdottir","universe":"Nine Realms: Last Twilight","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[8,10,0,4],"accent":"#c8d6e5","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":17,"trim":2,"crest":10},{"id":"nexus-crossing-v1:eira_hrafnsdottir:cross","heroId":"eira_hrafnsdottir","universe":"Nine Realms: Last Twilight","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[1,8,3,4],"accent":"#c8d6e5","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":17,"trim":2,"crest":10}]},{"id":"sten_ulfsson","name":"Sten Ulfsson","world":"Nine Realms: Last Twilight","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:sten_ulfsson:home","heroId":"sten_ulfsson","universe":"Nine Realms: Last Twilight","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[4,10,7,1],"accent":"#8ecae6","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":6,"trim":4,"crest":3},{"id":"nexus-crossing-v1:sten_ulfsson:cross","heroId":"sten_ulfsson","universe":"Nine Realms: Last Twilight","name":{"fr":"Estafette · Soie des fuseaux","en":"Outrider · Spindle silk"},"host":"Aegea: War of the Moirai","cut":"tenue","guest":true,"finish":5,"rig":[9,9,2,1],"accent":"#8ecae6","cloth":"#312349","thread":"#E2A8FF","mark":[17,10,4,10,17],"stitch":6,"trim":4,"crest":3}]},{"id":"yrsa_rune_binder","name":"Yrsa Lieuse-de-Runes","world":"Nine Realms: Last Twilight","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:yrsa_rune_binder:home","heroId":"yrsa_rune_binder","universe":"Nine Realms: Last Twilight","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[10,10,5,7],"accent":"#a8dadc","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":23,"trim":3,"crest":8},{"id":"nexus-crossing-v1:yrsa_rune_binder:cross","heroId":"yrsa_rune_binder","universe":"Nine Realms: Last Twilight","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[3,9,0,7],"accent":"#a8dadc","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":23,"trim":3,"crest":8}]},{"id":"killa_mayu","name":"Killa Mayu","world":"Tawantinsuyu: The Split Sun","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:killa_mayu:home","heroId":"killa_mayu","universe":"Tawantinsuyu: The Split Sun","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[6,7,6,0],"accent":"#e9c46a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":4,"trim":1,"crest":1},{"id":"nexus-crossing-v1:killa_mayu:cross","heroId":"killa_mayu","universe":"Tawantinsuyu: The Split Sun","name":{"fr":"Estafette · Laque des ofuda","en":"Outrider · Ofuda lacquer"},"host":"Yomi no Kage","cut":"tenue","guest":true,"finish":0,"rig":[11,11,1,0],"accent":"#e9c46a","cloth":"#2C264F","thread":"#F48F92","mark":[31,17,21,13,7],"stitch":4,"trim":1,"crest":1}]},{"id":"rumi_illa","name":"Rumi Illa","world":"Tawantinsuyu: The Split Sun","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:rumi_illa:home","heroId":"rumi_illa","universe":"Tawantinsuyu: The Split Sun","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[2,9,0,5],"accent":"#d9b44a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":12,"trim":4,"crest":15},{"id":"nexus-crossing-v1:rumi_illa:cross","heroId":"rumi_illa","universe":"Tawantinsuyu: The Split Sun","name":{"fr":"Portefaix · Acier des dérives","en":"Bearer · Tailfin steel"},"host":"Iron Tempest","cut":"armure","guest":true,"finish":0,"rig":[7,5,3,5],"accent":"#d9b44a","cloth":"#2D414E","thread":"#EC9E5A","mark":[17,31,17,31,17],"stitch":12,"trim":4,"crest":15}]},{"id":"sumaq_khipu","name":"Sumaq Khipu","world":"Tawantinsuyu: The Split Sun","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:sumaq_khipu:home","heroId":"sumaq_khipu","universe":"Tawantinsuyu: The Split Sun","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[11,9,2,2],"accent":"#f4a261","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":14,"trim":3,"crest":11},{"id":"nexus-crossing-v1:sumaq_khipu:cross","heroId":"sumaq_khipu","universe":"Tawantinsuyu: The Split Sun","name":{"fr":"Estafette · Soie des fuseaux","en":"Outrider · Spindle silk"},"host":"Aegea: War of the Moirai","cut":"tenue","guest":true,"finish":5,"rig":[4,9,5,2],"accent":"#f4a261","cloth":"#312349","thread":"#E2A8FF","mark":[17,10,4,10,17],"stitch":14,"trim":3,"crest":11}]},{"id":"rei_kagetsu","name":"Rei Kagetsu","world":"Yomi no Kage","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:rei_kagetsu:home","heroId":"rei_kagetsu","universe":"Yomi no Kage","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[5,11,1,7],"accent":"#f4d35e","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":29,"trim":2,"crest":4},{"id":"nexus-crossing-v1:rei_kagetsu:cross","heroId":"rei_kagetsu","universe":"Yomi no Kage","name":{"fr":"Estafette · Nacre des sondes","en":"Outrider · Sounder nacre"},"host":"Thalassa Mnémique","cut":"tenue","guest":true,"finish":1,"rig":[10,1,4,7],"accent":"#f4d35e","cloth":"#183759","thread":"#65D6DF","mark":[0,2,21,8,2],"stitch":29,"trim":2,"crest":4}]},{"id":"aoi_mikazuki","name":"Aoi Mikazuki","world":"Yomi no Kage","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:aoi_mikazuki:home","heroId":"aoi_mikazuki","universe":"Yomi no Kage","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[10,11,6,3],"accent":"#f2d0a4","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":27,"trim":4,"crest":5},{"id":"nexus-crossing-v1:aoi_mikazuki:cross","heroId":"aoi_mikazuki","universe":"Yomi no Kage","name":{"fr":"Estafette · Bronze du forum","en":"Outrider · Forum bronze"},"host":"Imperium Aeternum","cut":"tenue","guest":true,"finish":2,"rig":[3,8,1,3],"accent":"#f2d0a4","cloth":"#561D35","thread":"#F0BF79","mark":[4,6,23,27,14],"stitch":27,"trim":4,"crest":5}]},{"id":"daichi_kurogane","name":"Daichi Kurogane","world":"Yomi no Kage","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:daichi_kurogane:home","heroId":"daichi_kurogane","universe":"Yomi no Kage","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[4,11,7,0],"accent":"#e76f51","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":4,"trim":3,"crest":1},{"id":"nexus-crossing-v1:daichi_kurogane:cross","heroId":"daichi_kurogane","universe":"Yomi no Kage","name":{"fr":"Estafette · Jade des requêtes","en":"Outrider · Petition jade"},"host":"Mandate of Nine Heavens","cut":"tenue","guest":true,"finish":1,"rig":[9,7,2,0],"accent":"#e76f51","cloth":"#103E45","thread":"#8AF2C7","mark":[0,14,17,14,17],"stitch":4,"trim":3,"crest":1}]},{"id":"lin_yue","name":"Lin Yue","world":"Mandate of Nine Heavens","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:lin_yue:home","heroId":"lin_yue","universe":"Mandate of Nine Heavens","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[1,7,3,6],"accent":"#d62828","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":21,"trim":3,"crest":10},{"id":"nexus-crossing-v1:lin_yue:cross","heroId":"lin_yue","universe":"Mandate of Nine Heavens","name":{"fr":"Estafette · Toile de misaine","en":"Outrider · Foresail cloth"},"host":"The Crownless Sea","cut":"tenue","guest":true,"finish":5,"rig":[6,1,6,6],"accent":"#d62828","cloth":"#17364A","thread":"#E79D67","mark":[1,7,15,0,31],"stitch":21,"trim":3,"crest":10}]},{"id":"wei_long","name":"Wei Long","world":"Mandate of Nine Heavens","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:wei_long:home","heroId":"wei_long","universe":"Mandate of Nine Heavens","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[8,7,7,2],"accent":"#f4d35e","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":29,"trim":5,"crest":13},{"id":"nexus-crossing-v1:wei_long:cross","heroId":"wei_long","universe":"Mandate of Nine Heavens","name":{"fr":"Portefaix · Toile de misaine","en":"Bearer · Foresail cloth"},"host":"The Crownless Sea","cut":"armure","guest":true,"finish":5,"rig":[1,1,2,2],"accent":"#f4d35e","cloth":"#17364A","thread":"#E79D67","mark":[1,7,15,0,31],"stitch":29,"trim":5,"crest":13}]},{"id":"mei_zhen","name":"Mei Zhen","world":"Mandate of Nine Heavens","original":true,"delivery":"focus","pair":[{"id":"nexus-crossing-v1:mei_zhen:home","heroId":"mei_zhen","universe":"Mandate of Nine Heavens","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[11,3,2,4],"accent":"#f5e6c8","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":11,"trim":6,"crest":12},{"id":"nexus-crossing-v1:mei_zhen:cross","heroId":"mei_zhen","universe":"Mandate of Nine Heavens","name":{"fr":"Estafette · Soie des fuseaux","en":"Outrider · Spindle silk"},"host":"Aegea: War of the Moirai","cut":"tenue","guest":true,"finish":5,"rig":[4,9,5,4],"accent":"#f5e6c8","cloth":"#312349","thread":"#E2A8FF","mark":[17,10,4,10,17],"stitch":11,"trim":6,"crest":12}]},{"id":"astra_vey","name":"Astra Vey","world":"Mythos Primordia","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:astra_vey:home","heroId":"astra_vey","universe":"Mythos Primordia","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[3,10,6,0],"accent":"#7df9ff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":2,"trim":3,"crest":15},{"id":"nexus-crossing-v1:astra_vey:cross","heroId":"astra_vey","universe":"Mythos Primordia","name":{"fr":"Estafette · Laque des ofuda","en":"Outrider · Ofuda lacquer"},"host":"Yomi no Kage","cut":"tenue","guest":true,"finish":0,"rig":[8,11,1,0],"accent":"#7df9ff","cloth":"#2C264F","thread":"#F48F92","mark":[31,17,21,13,7],"stitch":2,"trim":3,"crest":15}]},{"id":"korun_stoneborn","name":"Korun Né-de-Pierre","world":"Mythos Primordia","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:korun_stoneborn:home","heroId":"korun_stoneborn","universe":"Mythos Primordia","name":{"fr":"Limier · Céramique des Ancres","en":"Hound · Anchor ceramic"},"host":"Nexus de Convergence","cut":"créature","guest":false,"finish":0,"rig":[2,10,4,3],"accent":"#d4a373","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":30,"trim":5,"crest":11},{"id":"nexus-crossing-v1:korun_stoneborn:cross","heroId":"korun_stoneborn","universe":"Mythos Primordia","name":{"fr":"Limier · Nacre des sondes","en":"Hound · Sounder nacre"},"host":"Thalassa Mnémique","cut":"créature","guest":true,"finish":1,"rig":[7,1,7,3],"accent":"#d4a373","cloth":"#183759","thread":"#65D6DF","mark":[0,2,21,8,2],"stitch":30,"trim":5,"crest":11}]},{"id":"nyme_first_song","name":"Nyme du Premier Chant","world":"Mythos Primordia","original":true,"delivery":"focus","pair":[{"id":"nexus-crossing-v1:nyme_first_song:home","heroId":"nyme_first_song","universe":"Mythos Primordia","name":{"fr":"Carillon · Céramique des Ancres","en":"Chimes · Anchor ceramic"},"host":"Nexus de Convergence","cut":"scène","guest":false,"finish":0,"rig":[10,6,5,7],"accent":"#ff70a6","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":14,"trim":1,"crest":8},{"id":"nexus-crossing-v1:nyme_first_song:cross","heroId":"nyme_first_song","universe":"Mythos Primordia","name":{"fr":"Carillon · Soie des fuseaux","en":"Chimes · Spindle silk"},"host":"Aegea: War of the Moirai","cut":"scène","guest":true,"finish":5,"rig":[3,9,0,7],"accent":"#ff70a6","cloth":"#312349","thread":"#E2A8FF","mark":[17,10,4,10,17],"stitch":14,"trim":1,"crest":8}]},{"id":"ysara_flint","name":"Capitaine Ysara Flint","world":"The Crownless Sea","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:ysara_flint:home","heroId":"ysara_flint","universe":"The Crownless Sea","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[5,1,0,4],"accent":"#e9c46a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":19,"trim":0,"crest":11},{"id":"nexus-crossing-v1:ysara_flint:cross","heroId":"ysara_flint","universe":"The Crownless Sea","name":{"fr":"Estafette · Verre du reflux","en":"Outrider · Ebb glass"},"host":"The Drowned Testament","cut":"tenue","guest":true,"finish":1,"rig":[10,1,3,4],"accent":"#e9c46a","cloth":"#1B303D","thread":"#F9D998","mark":[4,31,4,4,14],"stitch":19,"trim":0,"crest":11}]},{"id":"milo_quill","name":"Milo Quill","world":"The Crownless Sea","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:milo_quill:home","heroId":"milo_quill","universe":"The Crownless Sea","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[1,11,2,2],"accent":"#00b4d8","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":26,"trim":4,"crest":8},{"id":"nexus-crossing-v1:milo_quill:cross","heroId":"milo_quill","universe":"The Crownless Sea","name":{"fr":"Estafette · Cristal des licences","en":"Outrider · Licence crystal"},"host":"Aetherion: Seven Laws of Magic","cut":"tenue","guest":true,"finish":4,"rig":[6,10,5,2],"accent":"#00b4d8","cloth":"#37205B","thread":"#AB8EFF","mark":[4,31,14,10,17],"stitch":26,"trim":4,"crest":8}]},{"id":"brann_crow","name":"Brann Crow","world":"The Crownless Sea","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:brann_crow:home","heroId":"brann_crow","universe":"The Crownless Sea","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[9,1,4,6],"accent":"#d9b44a","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":24,"trim":5,"crest":14},{"id":"nexus-crossing-v1:brann_crow:cross","heroId":"brann_crow","universe":"The Crownless Sea","name":{"fr":"Estafette · Quartz du premier nom","en":"Outrider · First name quartz"},"host":"Mythos Primordia","cut":"tenue","guest":true,"finish":4,"rig":[2,6,7,6],"accent":"#d9b44a","cloth":"#403054","thread":"#B398FF","mark":[4,14,31,21,4],"stitch":24,"trim":5,"crest":14}]},{"id":"lyra_hexwind","name":"Lyra Hexwind","world":"Aetherion: Seven Laws of Magic","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:lyra_hexwind:home","heroId":"lyra_hexwind","universe":"Aetherion: Seven Laws of Magic","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[10,10,6,2],"accent":"#7df9ff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":10,"trim":5,"crest":15},{"id":"nexus-crossing-v1:lyra_hexwind:cross","heroId":"lyra_hexwind","universe":"Aetherion: Seven Laws of Magic","name":{"fr":"Estafette · Laque des ofuda","en":"Outrider · Ofuda lacquer"},"host":"Yomi no Kage","cut":"tenue","guest":true,"finish":0,"rig":[3,11,1,2],"accent":"#7df9ff","cloth":"#2C264F","thread":"#F48F92","mark":[31,17,21,13,7],"stitch":10,"trim":5,"crest":15}]},{"id":"orin_vale","name":"Orin Vale","world":"Aetherion: Seven Laws of Magic","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:orin_vale:home","heroId":"orin_vale","universe":"Aetherion: Seven Laws of Magic","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[1,10,2,5],"accent":"#f4d35e","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":9,"trim":5,"crest":3},{"id":"nexus-crossing-v1:orin_vale:cross","heroId":"orin_vale","universe":"Aetherion: Seven Laws of Magic","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[6,9,5,5],"accent":"#f4d35e","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":9,"trim":5,"crest":3}]},{"id":"nessa_vire","name":"Nessa Vire","world":"Aetherion: Seven Laws of Magic","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:nessa_vire:home","heroId":"nessa_vire","universe":"Aetherion: Seven Laws of Magic","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[6,10,7,1],"accent":"#b56dff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":2,"trim":5,"crest":1},{"id":"nexus-crossing-v1:nessa_vire:cross","heroId":"nessa_vire","universe":"Aetherion: Seven Laws of Magic","name":{"fr":"Portefaix · Acier des dérives","en":"Bearer · Tailfin steel"},"host":"Iron Tempest","cut":"armure","guest":true,"finish":0,"rig":[11,5,2,1],"accent":"#b56dff","cloth":"#2D414E","thread":"#EC9E5A","mark":[17,31,17,31,17],"stitch":2,"trim":5,"crest":1}]},{"id":"mercy_ash","name":"Mercy Ash","world":"Infernum: Nine Pits","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:mercy_ash:home","heroId":"mercy_ash","universe":"Infernum: Nine Pits","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[9,8,3,7],"accent":"#f4a261","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":19,"trim":1,"crest":0},{"id":"nexus-crossing-v1:mercy_ash:cross","heroId":"mercy_ash","universe":"Infernum: Nine Pits","name":{"fr":"Estafette · Laque des ofuda","en":"Outrider · Ofuda lacquer"},"host":"Yomi no Kage","cut":"tenue","guest":true,"finish":0,"rig":[2,11,6,7],"accent":"#f4a261","cloth":"#2C264F","thread":"#F48F92","mark":[31,17,21,13,7],"stitch":19,"trim":1,"crest":0}]},{"id":"azael_vorn","name":"Azael Vorn","world":"Infernum: Nine Pits","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:azael_vorn:home","heroId":"azael_vorn","universe":"Infernum: Nine Pits","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[4,8,1,3],"accent":"#ff7b00","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":11,"trim":0,"crest":10},{"id":"nexus-crossing-v1:azael_vorn:cross","heroId":"azael_vorn","universe":"Infernum: Nine Pits","name":{"fr":"Portefaix · Acier des clans","en":"Bearer · Clan steel"},"host":"Valedor: The Shattered Crown","cut":"armure","guest":true,"finish":0,"rig":[9,8,4,3],"accent":"#ff7b00","cloth":"#4E2732","thread":"#E9B157","mark":[21,31,14,4,14],"stitch":11,"trim":0,"crest":10}]},{"id":"morcant_bound","name":"Morcant l’Enchaîné","world":"Infernum: Nine Pits","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:morcant_bound:home","heroId":"morcant_bound","universe":"Infernum: Nine Pits","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[2,5,0,5],"accent":"#8d99ae","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":7,"trim":5,"crest":13},{"id":"nexus-crossing-v1:morcant_bound:cross","heroId":"morcant_bound","universe":"Infernum: Nine Pits","name":{"fr":"Portefaix · Tôle des dirigeables","en":"Bearer · Airship plating"},"host":"The Aether Crown","cut":"armure","guest":true,"finish":2,"rig":[7,5,3,5],"accent":"#8d99ae","cloth":"#342533","thread":"#F69757","mark":[4,10,4,14,31],"stitch":7,"trim":5,"crest":13}]},{"id":"seyra_tal","name":"Seyra Tal","world":"Ilyr Concordat","original":true,"delivery":"beam","pair":[{"id":"nexus-crossing-v1:seyra_tal:home","heroId":"seyra_tal","universe":"Ilyr Concordat","name":{"fr":"Limier · Céramique des Ancres","en":"Hound · Anchor ceramic"},"host":"Nexus de Convergence","cut":"créature","guest":false,"finish":0,"rig":[7,4,3,6],"accent":"#77f2ff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":8,"trim":6,"crest":11},{"id":"nexus-crossing-v1:seyra_tal:cross","heroId":"seyra_tal","universe":"Ilyr Concordat","name":{"fr":"Limier · Givre des travées","en":"Hound · Span rime"},"host":"Nine Realms: Last Twilight","cut":"créature","guest":true,"finish":4,"rig":[0,10,6,6],"accent":"#77f2ff","cloth":"#234251","thread":"#B4E1F7","mark":[4,21,14,4,4],"stitch":8,"trim":6,"crest":11}]},{"id":"korr_venn","name":"Korr Venn","world":"Ilyr Concordat","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:korr_venn:home","heroId":"korr_venn","universe":"Ilyr Concordat","name":{"fr":"Limier · Céramique des Ancres","en":"Hound · Anchor ceramic"},"host":"Nexus de Convergence","cut":"créature","guest":false,"finish":0,"rig":[11,10,0,2],"accent":"#ff9f1c","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":29,"trim":7,"crest":7},{"id":"nexus-crossing-v1:korr_venn:cross","heroId":"korr_venn","universe":"Ilyr Concordat","name":{"fr":"Limier · Givre des travées","en":"Hound · Span rime"},"host":"Nine Realms: Last Twilight","cut":"créature","guest":true,"finish":4,"rig":[4,10,3,2],"accent":"#ff9f1c","cloth":"#234251","thread":"#B4E1F7","mark":[4,21,14,4,4],"stitch":29,"trim":7,"crest":7}]},{"id":"ixo_9","name":"Ixo-9","world":"Ilyr Concordat","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:ixo_9:home","heroId":"ixo_9","universe":"Ilyr Concordat","name":{"fr":"Marcheur · Céramique des Ancres","en":"Walker · Anchor ceramic"},"host":"Nexus de Convergence","cut":"machine","guest":false,"finish":0,"rig":[0,10,5,4],"accent":"#c77dff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":24,"trim":3,"crest":8},{"id":"nexus-crossing-v1:ixo_9:cross","heroId":"ixo_9","universe":"Ilyr Concordat","name":{"fr":"Marcheur · Acier des dérives","en":"Walker · Tailfin steel"},"host":"Iron Tempest","cut":"machine","guest":true,"finish":0,"rig":[5,5,0,4],"accent":"#c77dff","cloth":"#2D414E","thread":"#EC9E5A","mark":[17,31,17,31,17],"stitch":24,"trim":3,"crest":8}]},{"id":"mara_ell","name":"Dr Mara Ell","world":"The Drowned Testament","original":true,"delivery":"beam","pair":[{"id":"nexus-crossing-v1:mara_ell:home","heroId":"mara_ell","universe":"The Drowned Testament","name":{"fr":"Éclusier · Céramique des Ancres","en":"Lock Keeper · Anchor ceramic"},"host":"Nexus de Convergence","cut":"civil","guest":false,"finish":0,"rig":[1,1,6,5],"accent":"#70d6ff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":21,"trim":7,"crest":7},{"id":"nexus-crossing-v1:mara_ell:cross","heroId":"mara_ell","universe":"The Drowned Testament","name":{"fr":"Éclusier · Cristal des licences","en":"Lock Keeper · Licence crystal"},"host":"Aetherion: Seven Laws of Magic","cut":"civil","guest":true,"finish":4,"rig":[6,10,1,5],"accent":"#70d6ff","cloth":"#37205B","thread":"#AB8EFF","mark":[4,31,14,10,17],"stitch":21,"trim":7,"crest":7}]},{"id":"jonas_mire","name":"Jonas Mire","world":"The Drowned Testament","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:jonas_mire:home","heroId":"jonas_mire","universe":"The Drowned Testament","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[5,1,0,1],"accent":"#f4d35e","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":2,"trim":0,"crest":11},{"id":"nexus-crossing-v1:jonas_mire:cross","heroId":"jonas_mire","universe":"The Drowned Testament","name":{"fr":"Estafette · Toile de misaine","en":"Outrider · Foresail cloth"},"host":"The Crownless Sea","cut":"tenue","guest":true,"finish":5,"rig":[10,1,3,1],"accent":"#f4d35e","cloth":"#17364A","thread":"#E79D67","mark":[1,7,15,0,31],"stitch":2,"trim":0,"crest":11}]},{"id":"oona_vell","name":"Oona Vell","world":"The Drowned Testament","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:oona_vell:home","heroId":"oona_vell","universe":"The Drowned Testament","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[10,1,3,7],"accent":"#c77dff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":1,"trim":7,"crest":4},{"id":"nexus-crossing-v1:oona_vell:cross","heroId":"oona_vell","universe":"The Drowned Testament","name":{"fr":"Estafette · Cristal des licences","en":"Outrider · Licence crystal"},"host":"Aetherion: Seven Laws of Magic","cut":"tenue","guest":true,"finish":4,"rig":[3,10,6,7],"accent":"#c77dff","cloth":"#37205B","thread":"#AB8EFF","mark":[4,31,14,10,17],"stitch":1,"trim":7,"crest":4}]},{"id":"aelwen_starbough","name":"Aelwen Starbough","world":"Valedor: The Shattered Crown","original":true,"delivery":"projectile","pair":[{"id":"nexus-crossing-v1:aelwen_starbough:home","heroId":"aelwen_starbough","universe":"Valedor: The Shattered Crown","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[6,3,1,0],"accent":"#d8f3dc","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":29,"trim":2,"crest":6},{"id":"nexus-crossing-v1:aelwen_starbough:cross","heroId":"aelwen_starbough","universe":"Valedor: The Shattered Crown","name":{"fr":"Estafette · Givre des travées","en":"Outrider · Span rime"},"host":"Nine Realms: Last Twilight","cut":"tenue","guest":true,"finish":4,"rig":[11,10,4,0],"accent":"#d8f3dc","cloth":"#234251","thread":"#B4E1F7","mark":[4,21,14,4,4],"stitch":29,"trim":2,"crest":6}]},{"id":"brokk_embervein","name":"Brokk Embervein","world":"Valedor: The Shattered Crown","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:brokk_embervein:home","heroId":"brokk_embervein","universe":"Valedor: The Shattered Crown","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[2,8,4,6],"accent":"#f4a261","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":23,"trim":6,"crest":0},{"id":"nexus-crossing-v1:brokk_embervein:cross","heroId":"brokk_embervein","universe":"Valedor: The Shattered Crown","name":{"fr":"Estafette · Tresse des chasquis","en":"Outrider · Runner braid"},"host":"Tawantinsuyu: The Split Sun","cut":"tenue","guest":true,"finish":5,"rig":[7,9,7,6],"accent":"#f4a261","cloth":"#562C49","thread":"#FFC052","mark":[10,21,10,21,10],"stitch":23,"trim":6,"crest":0}]},{"id":"goruk_ash_tusk","name":"Goruk Ash-Tusk","world":"Valedor: The Shattered Crown","original":true,"delivery":"contact","pair":[{"id":"nexus-crossing-v1:goruk_ash_tusk:home","heroId":"goruk_ash_tusk","universe":"Valedor: The Shattered Crown","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[4,8,7,2],"accent":"#e76f51","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":22,"trim":4,"crest":12},{"id":"nexus-crossing-v1:goruk_ash_tusk:cross","heroId":"goruk_ash_tusk","universe":"Valedor: The Shattered Crown","name":{"fr":"Estafette · Obsidienne des saisies","en":"Outrider · Seizure obsidian"},"host":"Infernum: Nine Pits","cut":"tenue","guest":true,"finish":4,"rig":[9,8,2,2],"accent":"#e76f51","cloth":"#441C2A","thread":"#FA8666","mark":[17,10,21,10,17],"stitch":22,"trim":4,"crest":12}]},{"id":"elise_varenne","name":"Élise Varenne","world":"Aevum Fracture","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:elise_varenne:home","heroId":"elise_varenne","universe":"Aevum Fracture","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[11,11,2,1],"accent":"#4cc9f0","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":28,"trim":4,"crest":9},{"id":"nexus-crossing-v1:elise_varenne:cross","heroId":"elise_varenne","universe":"Aevum Fracture","name":{"fr":"Estafette · Nacre des sondes","en":"Outrider · Sounder nacre"},"host":"Thalassa Mnémique","cut":"tenue","guest":true,"finish":1,"rig":[4,1,5,1],"accent":"#4cc9f0","cloth":"#183759","thread":"#65D6DF","mark":[0,2,21,8,2],"stitch":28,"trim":4,"crest":9}]},{"id":"tomas_grey","name":"Tomas Grey","world":"Aevum Fracture","original":true,"delivery":"ballistic","pair":[{"id":"nexus-crossing-v1:tomas_grey:home","heroId":"tomas_grey","universe":"Aevum Fracture","name":{"fr":"Portefaix · Céramique des Ancres","en":"Bearer · Anchor ceramic"},"host":"Nexus de Convergence","cut":"armure","guest":false,"finish":0,"rig":[8,2,4,4],"accent":"#f77f00","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":26,"trim":7,"crest":11},{"id":"nexus-crossing-v1:tomas_grey:cross","heroId":"tomas_grey","universe":"Aevum Fracture","name":{"fr":"Portefaix · Acier des dérives","en":"Bearer · Tailfin steel"},"host":"Iron Tempest","cut":"armure","guest":true,"finish":0,"rig":[1,5,7,4],"accent":"#f77f00","cloth":"#2D414E","thread":"#EC9E5A","mark":[17,31,17,31,17],"stitch":26,"trim":7,"crest":11}]},{"id":"safiya_nadir","name":"Safiya Nadir","world":"Aevum Fracture","original":true,"delivery":"beam","pair":[{"id":"nexus-crossing-v1:safiya_nadir:home","heroId":"safiya_nadir","universe":"Aevum Fracture","name":{"fr":"Estafette · Céramique des Ancres","en":"Outrider · Anchor ceramic"},"host":"Nexus de Convergence","cut":"tenue","guest":false,"finish":0,"rig":[7,2,3,7],"accent":"#e0aaff","cloth":"#142539","thread":"#60f9ed","mark":[14,17,21,17,10],"stitch":6,"trim":5,"crest":8},{"id":"nexus-crossing-v1:safiya_nadir:cross","heroId":"safiya_nadir","universe":"Aevum Fracture","name":{"fr":"Estafette · Jade des requêtes","en":"Outrider · Petition jade"},"host":"Mandate of Nine Heavens","cut":"tenue","guest":true,"finish":1,"rig":[0,7,6,7],"accent":"#e0aaff","cloth":"#103E45","thread":"#8AF2C7","mark":[0,14,17,14,17],"stitch":6,"trim":5,"crest":8}]}],"colours":[{"id":"enamel-v1:cobalt","level":1,"name":{"fr":"Cobalt","en":"Cobalt"},"colors":{"primaryColor":"#478fff","secondaryColor":"#141b51"}},{"id":"enamel-v1:ember","level":2,"name":{"fr":"Braise","en":"Ember"},"colors":{"primaryColor":"#ff5547","secondaryColor":"#4b142a"}},{"id":"enamel-v1:jade","level":4,"name":{"fr":"Jade","en":"Jade"},"colors":{"primaryColor":"#15dfaa","secondaryColor":"#073642"}},{"id":"enamel-v1:amethyst","level":6,"name":{"fr":"Améthyste","en":"Amethyst"},"colors":{"primaryColor":"#bc82ff","secondaryColor":"#381355"}},{"id":"enamel-v1:solar","level":8,"name":{"fr":"Solaire","en":"Solar"},"colors":{"primaryColor":"#ffc149","secondaryColor":"#663316"}},{"id":"enamel-v1:polar","level":10,"name":{"fr":"Givre","en":"Frost"},"colors":{"primaryColor":"#eaffff","secondaryColor":"#607493"}}]};
+(()=>{
+const $=id=>document.getElementById(id);
+const query=new URLSearchParams(location.search);
+const text=(fr,en)=>lang==='en'?en:fr;
+const variants=['home','cross'],controls=['cap','pack-unit','tool'];
+const original=cast.find(a=>a.id==='neris_vale')||cast[0];
+const int=(key,n,initial=0)=>{
+  const raw=query.get(key);
+  return raw!==null&&/^\d+$/.test(raw)&&+raw<n?+raw:initial;
+};
+let hero=cast.find(a=>a.id===query.get('driver'))||original,guest=Number(query.get('suit')==='cross');
+const rigs=new Map();
+let lang=query.get('lang')==='en'?'en':'fr',dye=int('palette',colours.length+1),compare=false;
+const modeNames=['combat','kart','walk','fps'];
+let mode=modeNames.includes(query.get('mode'))?query.get('mode'):'combat';
+const getSkin=()=>colours[dye-1]||null;
+const stock=()=>hero.pair[guest];
+const seals=new WeakMap();
+function outfit(){
+  const item=stock(),code=rigs.get(item.id);
+  if(!code||compare)return item;
+  const previous=seals.get(item);
+  if(previous?.fitting===code)return previous;
+  const next=fitRig(item,code);
+  seals.set(item,next);
+  return next;
+}
+const fromLink=query.get('rig');
+if(readRigCode(fromLink)&&fromLink!==rigCode(stock().rig))rigs.set(stock().id,fromLink);
+
+const actionNames=[
+  ['Repos','Idle'],['Course','Run'],['Saut','Jump'],['Frappe','Strike'],
+  ['Spéciale','Special'],['Garde','Guard'],['Impact','Hit'],['Chute','Fall']
+];
+const walkNames=[['Repos','Idle'],...Array.from({length:8},(_,i)=>['Pas '+(i+1),'Stride '+(i+1)]),
+  ['Lanterne','Lantern'],['Poussée','Shove'],['Salut','Wave']];
+const fpsNames=[['Repos','Idle'],['Attaque','Attack'],['Reprise','Recovery'],['Recharge','Reload'],['À vide','Empty']];
+const modes={
+  combat:{cell:[crossingBox.w,crossingBox.h],pin:[crossingBox.x,crossingBox.foot],rows:actionNames,planes:crossingLayers,
+    labels:[['Module dorsal','Back unit'],['Corps','Body'],['Casque','Helmet'],['Outil','Tool']]},
+  kart:{cell:pilotCell,pin:pilotSeat,rows:pilotActions,planes:pilotPlanes,
+    labels:[['Buste','Torso'],['Casque','Helmet'],['Volant','Wheel']]},
+  walk:{cell:walkCell,pin:walkPin,rows:walkNames,planes:walkLayers,
+    labels:[['Foulée','Stride'],['Casque','Helmet'],['Main','Hand']]},
+  fps:{cell:[bracerBox.width,bracerBox.height],pin:null,rows:fpsNames,planes:['brace','head','flux'],
+    labels:[['Manche','Sleeve'],['Émetteur','Emitter'],['Énergie','Energy']]}
+};
+const layers=form=>['all',...modes[form].planes];
+let row=int('pose',modes[mode].rows.length);
+let col=int('frame',8,mode==='walk'||mode==='kart'?4:0);
+let layer=layers(mode).includes(query.get('layer'))?query.get('layer'):'all';
+const vectors=makeSuitVectors({crossingBox,crossingLayers,crossingCommands,fallOffset,materialStops,edgeInk});
+function address(){
+  const q=new URLSearchParams({driver:hero.id,suit:variants[guest],lang,mode,
+    pose:String(row),frame:String(col),layer,palette:String(dye)});
+  if(rigs.has(stock().id))q.set('rig',rigs.get(stock().id));
+  const world=query.get('world')||hero.world;
+  q.set('world',world);
+  $('back').href='index.html?'+new URLSearchParams({driver:hero.id,suit:variants[guest],lang,world})+'#escale';
+  try{history.replaceState(null,'','?'+q);}catch{/* Reading the local file may disallow replacing its URL. */}
+}
+function select(id,options,current){
+  $(id).replaceChildren(...options.map(([key,label])=>new Option(label,String(key))));
+  $(id).value=String(current);
+}
+function poseControls(){
+  const spec=modes[mode];
+  for(const btn of document.querySelectorAll('[data-form]'))btn.setAttribute('aria-pressed',String(btn.dataset.form===mode));
+  select('pose',spec.rows.map((v,i)=>[i,text(...v)]),row);
+  select('layer',layers(mode).map((v,i)=>[v,i===0?text('Ensemble','Composite'):text(...spec.labels[i-1])]),layer);
+  $('svg-sheet').hidden=$('svg-pose').hidden=mode!=='combat';
+  $('directions').textContent=mode==='kart'?text('Huit angles, du dos au profil puis à la face.','Eight angles, from back to side to front.'):
+    mode==='walk'?text('Huit directions depuis le nord, dans le sens horaire.','Eight directions clockwise from north.'):
+    mode==='fps'?text('Huit images du geste. L’émetteur suit la spécialité du pilote.','Eight frames. Emitter type follows the pilot’s speciality.'):
+    text('Huit images. Les pieds restent calés sur la même ligne.','Eight frames. Ground level stays fixed.');
+  $('dimensions').textContent=(spec.rows.length*8)+text(' poses · Case ',' poses · Cell ')+spec.cell.join(' × ')+
+    (spec.pin?' px · '+text('Point d’appui ','Pivot ')+spec.pin.join(', '):text(' px · Manche au bord inférieur',' px · Cuff on bottom edge'));
+}
+function updateLabels(){
+  document.documentElement.lang=lang;
+  for(const node of document.querySelectorAll('[data-en]')){
+    node.dataset.fr??=node.textContent;
+    node.textContent=text(node.dataset.fr,node.dataset.en);
+  }
+  $('lang').textContent=text('English','Français');
+  $('lang').lang=text('en','fr');
+  select('driver',cast.map(person=>[person.id,person.name+' · '+person.world]),hero.id);
+  select('dye',[[0,text('Atelier','Workshop')],...colours.map((skin,i)=>[i+1,skin.name[lang]])],dye);
+  controls.forEach((key,i)=>select(key,crossingParts[i].map((pair,j)=>[j,(j+1)+' · '+text(...pair)]),stock().rig[i]));
+  poseControls();
+}
+function validate(){
+  const code=$('rig').value,valid=!!readRigCode(code);
+  $('rig').setAttribute('aria-invalid',String(!valid));
+  $('apply').disabled=!valid||code===rigCode(outfit().rig);
+  $('rig-msg').textContent=valid?text('Casque · Dos · Outil','Helmet · Back · Tool'):text('Exemple valide 01-12-8','Valid example 01-12-8');
+}
+function fittings(){
+  const item=outfit(),pigment=crossingColours(item,getSkin());
+  $('suit-link').href='passeurs.html'+(mode==='combat'?'':'?'+(mode==='kart'?'pilot':mode))+'#'+hero.id;
+  $('who').textContent=hero.name;
+  variants.forEach((kind,i)=>$(kind).setAttribute('aria-pressed',String(guest===i)));
+  $('material').textContent=item.name[lang];
+  $('origin').textContent=item.host;
+  $('frame').style.setProperty('--light',pigment.wire);
+  $('frame').style.setProperty('--dye',pigment.mid);
+  $('swatches').replaceChildren(...['ink','shade','deep','mid','rim','bright','wire','accent'].map(key=>{
+    const span=document.createElement('span');
+    span.style.background=pigment[key];span.title=key+' · '+pigment[key];return span;
+  }));
+  paintWovenBadge($('pass').getContext('2d'),item.mark,pigment);
+  controls.forEach((key,i)=>$(key).value=String(item.rig[i]));
+  $('rig').value=rigCode(item.rig);
+  $('reset').disabled=!rigs.has(item.id)&&dye===0;
+  $('compare').disabled=!rigs.has(item.id);
+  $('compare').setAttribute('aria-pressed',String(compare));
+  $('compare').textContent=compare?text('Voir ma tenue','My fittings'):text('Voir l’origine','Show original');
+  $('take').textContent=(compare?text('ORIGINE','ORIGINAL'):variants[guest].toUpperCase())+' / '+rigCode(item.rig);
+  validate();
+}
+function drawPose(ctx,form,item,skin,delivery,r,k,plane) {
+  if(form==='combat')paintCrossingSuit(ctx,item,r,k,plane,skin);
+  if(form==='kart')paintSeatedPilot(ctx,item,k,r,skin,plane);
+  if(form==='walk')paintWalker(ctx,item,k,r,plane,{skin});
+  if(form==='fps')paintBracer(ctx,item,skin,delivery,bracerMotions[r],k,null,plane);
+}
+function preview(){
+  const canvas=$('view'),size=modes[mode].cell,res=3;
+  if(canvas.width!==res*size[0]||canvas.height!==res*size[1]){
+    canvas.width=res*size[0];canvas.height=res*size[1];
+  }
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(res,0,0,res,0,0);
+  ctx.clearRect(0,0,...size);
+  drawPose(ctx,mode,outfit(),getSkin(),hero.delivery,row,col,layer);
+  const mini=$('mini'),previewCtx=mini.getContext('2d');
+  if(mini.width!==size[0]||mini.height!==size[1])[mini.width,mini.height]=size;
+  previewCtx.clearRect(0,0,...size);previewCtx.drawImage(canvas,0,0,...size);
+  canvas.setAttribute('aria-label',[hero.name,variants[guest],$('pose').selectedOptions[0].textContent,
+    $('layer').selectedOptions[0].textContent].join(' · '));
+  $('tick').value=String(col);
+  $('tick-count').textContent=(col+1)+' / 8';
+}
+let timer=null;
+function play(on){
+  if(timer!==null)clearInterval(timer);
+  timer=null;
+  $('play').setAttribute('aria-pressed',String(on));
+  $('play').textContent=on?text('Pause','Pause'):text('Animer','Play');
+  if(on)timer=setInterval(()=>{
+    if(document.hidden)return;
+    if(mode==='walk'&&row>0&&row<=8){
+      row=row%8+1;
+      $('pose').value=String(row);
+    }else col=(col+1)%8;
+    preview();
+  },mode==='kart'?390:mode==='walk'&&(row===0||row>8)?330:135);
+  else address();
+}
+function update(){play(false);poseControls();fittings();preview();}
+function change(code){
+  if(!readRigCode(code))return;
+  compare=false;
+  if(code===rigCode(stock().rig))rigs.delete(stock().id);
+  else rigs.set(stock().id,code);
+  update();
+}
+$('lang').onclick=()=>{lang=text('en','fr');updateLabels();update();};
+$('driver').onchange=()=>{
+  hero=cast.find(p=>p.id===$('driver').value)||original;
+  compare=false;update();
+};
+variants.forEach((v,i)=>$(v).onclick=()=>{guest=i;compare=false;update();});
+controls.forEach(key=>$(key).onchange=()=>change(rigCode(controls.map(id=>Number($(id).value)))));
+$('dye').onchange=()=>{dye=Number($('dye').value);update();};
+$('rig').oninput=validate;
+$('rig').onkeydown=event=>{
+  if(event.key==='Enter'){event.preventDefault();change($('rig').value);}
+  if(event.key==='Escape')fittings();
+};
+$('apply').onclick=()=>change($('rig').value);
+$('reset').onclick=()=>{dye=0;change(rigCode(stock().rig));};
+$('compare').onclick=()=>{compare=!compare;update();};
+$('checkers').onclick=()=>{
+  const active=$('frame').classList.toggle('flat');
+  $('checkers').setAttribute('aria-pressed',String(active));
+};
+for(const btn of document.querySelectorAll('[data-form]'))btn.onclick=()=>{
+  if(mode===btn.dataset.form)return;
+  mode=btn.dataset.form;row=0;col=mode==='walk'||mode==='kart'?4:0;layer='all';update();
+};
+$('pose').onchange=()=>{
+  row=Number($('pose').value);
+  if(mode==='combat')col=[0,2,3,4,4,2,2,7][row];
+  if(mode==='fps')col=[0,3,2,4,7][row];
+  play(false);preview();
+};
+$('layer').onchange=()=>{layer=$('layer').value;play(false);preview();};
+$('tick').oninput=()=>{col=Number($('tick').value);play(false);preview();};
+$('play').onclick=()=>play(timer===null);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false);});
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>play(false));
+
+function raster(form,item,skin,delivery,plane){
+  const element=()=>document.createElement('canvas');
+  if(form==='combat')return crossingSheet(item,plane,1,skin);
+  if(form==='kart')return pilotSheet(element(),item,plane,skin);
+  if(form==='walk')return walkerSheet(element(),item,plane,1,skin);
+  if(form==='fps')return bracerSheet(item,skin,delivery,plane);
+  if(form==='badge'){
+    const c=element();c.width=c.height=400;
+    paintWovenBadge(c.getContext('2d'),item.mark,crossingColours(item,skin));
+    return c;
+  }
+  throw RangeError('Unknown form');
+}
+function toPNG(canvas){
+  return new Promise((ok,fail)=>canvas.toBlob(blob=>{
+    canvas.width=0;
+    if(!blob)fail(Error('PNG'));else ok(blob);
+  },'image/png'));
+}
+function single(item,skin){
+  const c=document.createElement('canvas');
+  [c.width,c.height]=modes[mode].cell;
+  drawPose(c.getContext('2d'),mode,item,skin,hero.delivery,row,col,layer);
+  return c;
+}
+function fileBase(item,skin){
+  return [item.heroId,item.guest?'cross':'home',rigCode(item.rig),skin?skin.id.split(':').pop():'base'].join('-');
+}
+function metadata(item,skin,delivery){
+  return {version:1,id:item.id,universe:item.universe,workshop:item.host,finish:item.name,rig:rigCode(item.rig),
+    components:{fr:crossingLabels(item),en:crossingLabels(item,'en')},mark:item.mark,
+    dye:skin?.id||null,swatches:crossingColours(item,skin),delivery,columns:8,
+    sheets:Object.fromEntries(modeNames.map(id=>{
+      const {pin,cell,rows,planes}=modes[id];
+      return [id,{cell,pin,rows,planes,column:id==='kart'||id==='walk'?'clockwise':'frame'}];
+    }))};
+}
+const kitSize=24;
+async function bundle(item,skin,delivery,progress){
+  const files=[],encoder=new TextEncoder();
+  function write(path,content){
+    files.push([path,typeof content==='string'?encoder.encode(content):content]);
+    progress(files.length);
+  }
+  const bytes=async c=>new Uint8Array(await (await toPNG(c)).arrayBuffer());
+  write('placement.json',JSON.stringify(metadata(item,skin,delivery),null,2)+'\n');
+  write('badge.png',await bytes(raster('badge',item,skin,delivery)));
+  for(const form of modeNames)for(const plane of layers(form)){
+    write(form+'-'+plane+'.png',await bytes(raster(form,item,skin,delivery,plane)));
+  }
+  const sheet=vectors(item,skin);
+  for(const plane of layers('combat'))write('combat-'+plane+'.svg',sheet(plane));
+  if(files.length!==kitSize)throw Error('Missing layers');
+  return packPatternArchive(files);
+}
+let url=null;
+function release(){
+  if(url){URL.revokeObjectURL(url);url=null;}
+}
+window.addEventListener('pagehide',e=>{if(!e.persisted)release();});
+async function save(kind){
+  play(false);
+  const item=outfit(),skin=getSkin(),delivery=hero.delivery;
+  const section=$('pack'),buttons=section.querySelectorAll('button'),status=$('notice');
+  if(section.getAttribute('aria-busy')==='true')return;
+  section.setAttribute('aria-busy','true');
+  buttons.forEach(b=>b.disabled=true);
+  try{
+    let blob,base=fileBase(item,skin),name=base+'-'+mode+'-'+layer;
+    const step=n=>{status.textContent=text('Préparation','Preparing')+' · '+n+' / '+kitSize;};
+    if(kind==='kit'){
+      name=base+'.zip';step(0);
+      blob=await bundle(item,skin,delivery,step);
+    }else if(kind==='svg-pose'||kind==='svg-sheet'){
+      const one=kind==='svg-pose';
+      name+=(one?'-'+row+'-'+col:'')+'.svg';
+      const svg=one?vectors(item,skin,row,col):vectors(item,skin);
+      blob=new Blob([svg(layer)],{type:'image/svg+xml;charset=utf-8'});
+    }else{
+      const still=kind==='still',badge=kind==='badge';
+      name=(badge?base+'-badge':name)+(still?'-'+row+'-'+col:'')+'.png';
+      blob=await toPNG(still?single(item,skin):raster(badge?'badge':mode,item,skin,delivery,layer));
+    }
+    const a=document.createElement('a');
+    release();url=URL.createObjectURL(blob);
+    a.download=name;a.href=url;
+    a.textContent=text('Télécharger à nouveau','Download again')+' · '+name;
+    status.style.overflowWrap='anywhere';
+    status.replaceChildren(a);a.click();
+  }catch{
+    status.textContent=text('Export interrompu. Essaie une planche seule.','Export interrupted. Try a single sheet.');
+  }finally{
+    buttons.forEach(b=>b.disabled=false);section.setAttribute('aria-busy','false');
+  }
+}
+for(const kind of ['sheet','still','svg-sheet','svg-pose','badge','kit'])$(kind).onclick=()=>save(kind);
+updateLabels();
+update();
+})();
+</script>
+</body>
+</html>
