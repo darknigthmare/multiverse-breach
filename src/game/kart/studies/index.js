@@ -7,9 +7,11 @@ import {machines} from './machines.js';
 import {gardens} from './gardens.js';
 import {civic} from './civic.js';
 import {stage} from './stage.js';
+import {transport} from './transport.js';
+import {commons} from './commons.js';
 import {plans} from './plans.js';
 
-const library={...architecture,...machines,...gardens,...civic,...stage};
+const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...stage};
 export function courseStudy(world,lot){
   if(!world||!lot.label||lot.decorative||!Object.hasOwn(plans,world))return null;
   const labels=plans[world];

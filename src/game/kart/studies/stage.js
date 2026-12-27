@@ -30,8 +30,8 @@ function lightTower(k,audio){
     box(0,y,-3,75,27,52,deep);
     for(const z of ends){
       if(audio){
-        hoop(0,y+14,z*31-3,24,11,7,4,dark,12);
-        hoop(0,y+14,z*32-3,13,6,12,6,metal,10);
+        hoop(0,y+14,z*31-3,24,11,7,4,dark,9);
+        hoop(0,y+14,z*32-3,13,6,12,6,metal,7);
       }else{
         for(let i=0;i<5;i++)box(9*i-18,y+4,z*28-3,5,6+(i+j*2)%4*4,4,i===j?mint:metal);
       }
