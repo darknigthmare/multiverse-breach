@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {getKartUniverseTracks,isKartLandmarkClearOfRoad,KART_CURATED_TRACK_DESIGNS as courses} from '../../src/game/kart/kartTracks.js';
 import {buildLandmarkMesh} from '../../src/game/kart/kartLandmarkMesh.js';
@@ -59,7 +60,7 @@ test('A provisional course with no inner lot still preserves the model proportio
 });
 
 test('Each lot study selects by world and name, keeps the atlas and the foot, and has a distinct assembly',()=>{
-  const built=new Set(),distinct=new Set();
+  const built=new Set(),distinct=new Set(),geometry=new Map();
   for(const t of tracks){
     const world=t.universe;
     if(!Object.hasOwn(plans,world))continue;
@@ -89,11 +90,19 @@ test('Each lot study selects by world and name, keeps the atlas and the foot, an
         if(!(Math.abs(p[i])<=l.width/2+.001&&Math.abs(p[i+2])<=l.depth/2+.001&&p[i+1]>=0&&p[i+1]<=l.height+.001))assert.fail(label);
         bottom=Math.min(bottom,p[i+1]);
       }
-      assert.equal(bottom,0,label);used++;
+      assert.equal(bottom,0,label);
+      // A stretched copy or a new finish alone is not a new composition.
+      const dims=[l.width,l.height,l.depth];
+      const coordinates=Int16Array.from(p,(v,i)=>Math.round(v*1000/dims[i%3]));
+      const digest=createHash('sha256').update(coordinates).digest('hex');
+      assert.ok(!geometry.has(digest),label+' duplicates '+geometry.get(digest));
+      geometry.set(digest,label);
+      used++;
     }
     assert.equal(used,Object.keys(plans[world]).length);
   }
-  assert.equal(built.size,450);
+  assert.equal(built.size,501);
   assert.equal(built.size,Object.keys(plans).length);
-  assert.equal(distinct.size,1340);
+  assert.equal(distinct.size,1487);
+  assert.equal(geometry.size,distinct.size);
 });

@@ -16,12 +16,16 @@ import {stalls} from './stalls.js';
 import {oddities} from './oddities.js';
 import {parlour} from './parlour.js';
 import {backyard} from './backyard.js';
+import {outings} from './outings.js';
 import {plans} from './plans.js';
 
-const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...parlour,...backyard,...stage};
+const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...parlour,...backyard,...outings,...stage};
 // A named colour is part of the survey, even in a district with another
 // dominant hue. Keep the world lighting, the insets and all painted panels.
 const finishes={
+  'Hôtel écarlate':{deep:'#8b0b27',metal:'#d62520',rim:'#ed5131'},
+  'Fort de sable':{deep:'#9a6138',metal:'#e8b771'},
+  'Palettes de fret':{deep:'#6c402b',amber:'#ce9955'},
   'Lampadaire rouge':{metal:'#d02e2c',mint:'#ff8771'},
   'Cage blanche':{rim:'#fbffff',amber:'#d0edfa',mint:'#f1eeff',dark:'#a2acb8'},
   'Colonne de lumière bleue':{mint:'#49bbff',metal:'#1964d9',amber:'#81e7ff'},

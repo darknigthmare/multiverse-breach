@@ -56,7 +56,7 @@ export const districts09={
   },
   'Superhero Movie':{
     'Ventilateurs du toit':[['turbine',-16,0,11,63,98,71],['turbine',21,0,-13,56,84,67]],
-    'Château d’eau des toits':[['trusses',1,0,8,93,58,79],['rainTower',4,37,7,84,62,77]],
+    'Château d’eau des toits':[['trusses',1,0,8,93,58,79],['cistern',4,37,7,84,62,77]],
     'Tour de télécommunication':[['office',2,0,7,93,76,79],['beacon',-14,53,11,71,46,72]],
   },
   'SUPERHOT':{
