@@ -60,7 +60,7 @@ float shade(vec3 coord, float cosine) {
   if (max(edge.x, edge.y) > 0.498 || coord.z <= 0.0 || coord.z >= 1.0) return 1.0;
   coord.z -= (1.1 + (1.0 - cosine) * 2.0) * uTexel;
 #ifdef KART_DETAIL
-  if(uEffects.x>.5){
+  if(uEffects.x>.5&&uTexel<.0019){
     float total=0.;
     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
       total+=visible(coord+vec3(float(x),float(y),0.)*uTexel*1.35);
@@ -77,11 +77,13 @@ float shade(vec3 coord, float cosine) {
 float shafts(vec3 origin, vec3 end, float dist, float mu) {
   float through = min(1.0, 490.0 / max(dist, 1.0));
   float sum = 0.0;
+  float taps = uTexel>.0019 ? 3.0 : 6.0;
   for (int i = 0; i < 6; ++i) {
-    vec3 at = mix(origin, end, through * (float(i) + 0.5) / 6.0);
+    if(float(i)>=taps)break;
+    vec3 at = mix(origin, end, through * (float(i) + 0.5) / taps);
     sum += visible(at);
   }
-  return (sum / 6.0) * min(dist / 490.0, 1.0) * (0.032 + 0.16 * pow(max(mu, 0.0), 3.0));
+  return (sum / taps) * min(dist / 490.0, 1.0) * (0.032 + 0.16 * pow(max(mu, 0.0), 3.0));
 }
 #endif
 `;

@@ -70,6 +70,37 @@ with sync_playwright() as pw:
     assert frame('standard-return')['drawCalls'] == baseline['drawCalls']
     page.evaluate("document.documentElement.dataset.gameEffects='15'")
     enhanced=frame('kart-enhanced')
+    # A rejected allocation must preserve the complete light map. A stable
+    # tier never reallocates a second time, even if the previous attempt failed.
+    sizes=page.evaluate("""() => {
+      const flags=document.documentElement.dataset;
+      const start=renderer.shadow;
+      const check=gl.checkFramebufferStatus.bind(gl);
+      let attempts=0;
+      gl.checkFramebufferStatus=()=>{attempts++;return gl.FRAMEBUFFER_UNSUPPORTED;};
+      Object.assign(flags,{gameQuality:'performance',gameEffects:'1',gameEdges:'0'});
+      renderer.draw(race);renderer.draw(race);
+      gl.checkFramebufferStatus=check;
+      if(renderer.shadow!==start||!gl.isFramebuffer(start.frame)||attempts!==1)
+        throw Error('Rejected target leaked or was retried '+attempts);
+      const sizes=[];
+      for(const profile of ['balanced','performance','quality']){
+        flags.gameQuality=profile;
+        const old=renderer.shadow;
+        renderer.draw(race);
+        const first=renderer.shadow;
+        renderer.draw(race);
+        if(first!==renderer.shadow || gl.isFramebuffer(old.frame)||gl.isTexture(old.texture)
+          ||gl.isRenderbuffer(old.depth)||gl.getError())throw Error('Incorrect shadow lifetime '+profile);
+        const stats=renderer.getTelemetry();
+        if(canvas.getBoundingClientRect().width!==960
+          ||stats.backingWidth!==Math.round(960*renderer.profile.scale))throw Error('Layout drift '+profile);
+        sizes.push(stats.shadowSize);
+      }
+      Object.assign(flags,{gameEffects:'15',gameQuality:'quality'});
+      return sizes;
+    }""")
+    assert sizes==[768,512,1024],sizes
     assert enhanced['effects']==15 and not enhanced['qualityFallback'],enhanced
     page.evaluate("document.documentElement.dataset.gameEffects='0'")
     assert frame('kart-reset')['quality']=='standard'

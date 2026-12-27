@@ -1,7 +1,7 @@
 import { racePanorama,horizonWidth } from './kartPanorama.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
-import { FrameBudget, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
+import { FrameBudget, initialTier, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
 import { makeMirror, freeMirror } from '../planarReflection.js';
 import { BLOOM, REFLECTION, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
 import { LightBloom } from '../lightBloom.js';
@@ -319,7 +319,9 @@ export class KartRenderer3D {
       try {
         if (!gl.getShaderPrecisionFormat?.(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision)
           throw new Error('highp');
-        this.shadow = makeShadow(gl);
+        const size=this.effects?initialTier(globalThis.document?.documentElement?.dataset?.gameQuality).shadowSize:SHADOW_SIZE;
+        this.shadow = makeShadow(gl,size);
+        if(!this.shadow&&size>512)this.shadow=makeShadow(gl,512);
         if (!this.shadow) throw new Error('framebuffer');
         const film = '#define KART_FILM\n';
         const compile = (...args) => {
@@ -455,7 +457,20 @@ export class KartRenderer3D {
 
   _shadowPass(engine) {
     const gl = this.gl, program = this.film.depth;
-    this.sunMatrix = lightMatrix(engine.player, this.scene.terrain, this.light.sun);
+    // Keep the previous complete target if the device refuses a resize.
+    // Retry only when the tier changes or the GL context is restored.
+    const desired=this.profile.shadowSize;
+    if(this.shadow.size===desired)this.shadow.rejected=null;
+    else if(this.shadow.rejected!==desired){
+      gl.activeTexture(gl.TEXTURE0);
+      const next=makeShadow(gl,desired);
+      if(next){
+        freeShadow(gl,this.shadow);
+        this.shadow=next;
+      }else this.shadow.rejected=desired;
+    }
+    const size=this.shadow.size;
+    this.sunMatrix = lightMatrix(engine.player, this.scene.terrain, this.light.sun, size);
     const cast = (mesh, model, range = mesh) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
       this._attribute(program.attributes.aPosition, 3, 40, 0);
@@ -465,7 +480,7 @@ export class KartRenderer3D {
     };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadow.frame);
     try {
-      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+      gl.viewport(0, 0, size, size);
       gl.disable(gl.BLEND); gl.disable(gl.DITHER); gl.depthMask(true);
       gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program.program);
@@ -598,8 +613,23 @@ export class KartRenderer3D {
       height || rect?.height || this.canvas.clientHeight || 540,
       pixelRatio || globalThis.devicePixelRatio || 1, this.options.maxPixelRatio);
     const size=this.profile?rasterSize(native.width,native.height,this.profile,native.pixelRatio):native;
-    if (this.canvas.width !== size.width) this.canvas.width = size.width;
-    if (this.canvas.height !== size.height) this.canvas.height = size.height;
+    const canvas=this.canvas;
+    if (canvas.width!==size.width||canvas.height!==size.height) {
+      // An unstyled canvas uses its bitmap as its CSS size. After shrinking
+      // the bitmap, preserve the old layout instead of shrinking it again on
+      // every call. Percentage-sized game canvases never need an inline size.
+      const intrinsic=canvas.style&&rect?.width===canvas.width&&rect.height===canvas.height
+        &&!width&&!height&&!this.intrinsicBox;
+      if(canvas.width!==size.width)canvas.width=size.width;
+      if(canvas.height!==size.height)canvas.height=size.height;
+      if(intrinsic){
+        const next=canvas.getBoundingClientRect();
+        if(next.width===size.width&&next.height===size.height){
+          this.intrinsicBox={width:rect.width,height:rect.height,css:[canvas.style.width,canvas.style.height]};
+          canvas.style.width=rect.width+'px';canvas.style.height=rect.height+'px';
+        }
+      }
+    }
     this.renderSize = size;
     this.gl.viewport(0, 0, size.width, size.height);
   }
@@ -1088,7 +1118,7 @@ export class KartRenderer3D {
       gl.uniform1i(u.uShadow, 1);
       gl.uniformMatrix4fv(u.uLight, false, this.sunMatrix);
       gl.uniform3fv(u.uSun,this.light.sun);
-      gl.uniform1f(u.uTexel, 1 / SHADOW_SIZE);
+      gl.uniform1f(u.uTexel, 1 / this.shadow.size);
       if(this.meshProgram===this.detailMesh){
         gl.uniform3fv(u.uDaylight,this.light.light);
         gl.uniform1f(u.uNight,this.light.night);
@@ -1144,7 +1174,7 @@ export class KartRenderer3D {
       reflectionWidth:this.reflected?this.sea.w:0, plants:this.scene?.plants?.length||0,
       crossing:this.scene?.terrain.plan?.bridge.kind, tunnel:this.scene?.terrain.plan?.tunnel.kind,
       instances: this.instanceCount || 0, spray: this.sprayCount || 0, shadowDraws: this.shadowDraws || 0,
-      shadowSize: this.shadowDraws ? SHADOW_SIZE : 0,
+      shadowSize: this.shadowDraws ? this.shadow?.size||0 : 0,
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
       linkLights: this.linkLights || 0,
       ghostDrawn: Boolean(this.ghostVisible),
@@ -1195,6 +1225,11 @@ export class KartRenderer3D {
       if (record.image) { record.image.onload = null; record.image.onerror = null; }
     }
     this._releaseGpu();
+    const box=this.intrinsicBox;
+    if(box&&this.canvas.style.width===box.width+'px'&&this.canvas.style.height===box.height+'px'){
+      this.canvas.width=box.width;this.canvas.height=box.height;
+      [this.canvas.style.width,this.canvas.style.height]=box.css;
+    }
     this.driverTextures.clear(); this.wheelAngles.clear();
     this.scene = null; this.track = null; this.camera = null;
     // Do not loseContext(): React StrictMode may immediately reuse this canvas.

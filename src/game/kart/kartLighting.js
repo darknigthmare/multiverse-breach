@@ -5,12 +5,12 @@ export const KART_SUN = normalize3([0.84, 0.63, -0.42]);
 
 // Orthographic light frustum with a stable texel grid. Leave room behind
 // the pilot for the chase camera and the start grid.
-export function lightMatrix(player, terrain, sun=KART_SUN) {
+export function lightMatrix(player, terrain, sun=KART_SUN, size=SHADOW_SIZE) {
   const x = player.x + 120 * Math.cos(player.angle), z = player.y + 120 * Math.sin(player.angle);
   const target = [x, terrain(x, z), z];
   const view = lookAt4(target.map((v, i) => v + sun[i] * 1100), target);
   const half = 650;
-  for (const axis of [12, 13]) view[axis] = Math.round(view[axis] * SHADOW_SIZE / (2 * half)) * 2 * half / SHADOW_SIZE;
+  for (const axis of [12, 13]) view[axis] = Math.round(view[axis] * size / (2 * half)) * 2 * half / size;
   return multiply4(multiply4(translation4(0, 0, -1), scale4(1 / half, 1 / half, -1 / 1100)), view);
 }
 
@@ -32,8 +32,8 @@ export function freeShadow(gl, target) {
   gl.deleteRenderbuffer(target.depth);
   gl.deleteTexture(target.texture);
 }
-export function makeShadow(gl) {
-  const target = { frame: gl.createFramebuffer(), depth: gl.createRenderbuffer(), texture: gl.createTexture() };
+export function makeShadow(gl, size=SHADOW_SIZE) {
+  const target = { size, frame: gl.createFramebuffer(), depth: gl.createRenderbuffer(), texture: gl.createTexture() };
   let ok = false;
   try {
     if (!target.frame || !target.depth || !target.texture) return null;
@@ -41,10 +41,10 @@ export function makeShadow(gl) {
     gl.bindTexture(gl.TEXTURE_2D, target.texture);
     for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
     for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, gl.NEAREST);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW_SIZE, SHADOW_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0);
     gl.bindRenderbuffer(gl.RENDERBUFFER, target.depth);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW_SIZE, SHADOW_SIZE);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, size, size);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, target.depth);
     ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
     return ok ? target : null;

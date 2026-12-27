@@ -101,6 +101,7 @@ with sync_playwright() as pw:
                 data=measure(key+'-'+profile,15,dict(gameQuality=profile,gameEdges='1'))
                 report[key+'-'+profile]=data
                 assert data['stats']['profile']==profile and data['stats']['backingWidth']<args.width
+                assert data['stats']['shadowSize']==(512 if profile=='performance' else 768)
             page.evaluate("document.documentElement.dataset.gameQuality='quality'")
         else:
             page.evaluate("document.documentElement.dataset.gameEffects='15';sample()")

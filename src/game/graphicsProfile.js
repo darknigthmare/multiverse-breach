@@ -15,10 +15,14 @@ export function normalizeGraphics(input) {
 }
 
 const tiers = [
-  {name:'performance',scale:.61,ratio:.8,particles:.38,mirrorDivisor:4},
-  {name:'balanced',scale:.81,ratio:1,particles:.68,mirrorDivisor:3},
-  {name:'quality',scale:1,ratio:2,particles:1,mirrorDivisor:2}
+  {name:'performance',scale:.61,ratio:.8,particles:.38,mirrorDivisor:4,shadowSize:512},
+  {name:'balanced',scale:.81,ratio:1,particles:.68,mirrorDivisor:3,shadowSize:768},
+  {name:'quality',scale:1,ratio:2,particles:1,mirrorDivisor:2,shadowSize:1024}
 ].map(Object.freeze);
+
+export function initialTier(mode) {
+  return tiers[mode==='performance'?0:mode==='balanced'?1:2];
+}
 
 // Measure displayed frame intervals, never force a GPU sync. A short run of
 // slower frames steps down, but returning to higher resolution requires four
@@ -27,7 +31,7 @@ const tiers = [
 export class FrameBudget {
   constructor(){this.reset('quality');}
   reset(mode){
-    this.mode=mode;this.level=mode==='performance'?0:mode==='balanced'?1:2;
+    this.mode=mode;this.level=tiers.indexOf(initialTier(mode));
     this.last=null;this.frames=0;this.ms=0;this.good=0;this.average=null;
   }
   observe(enabled,now=globalThis.performance?.now?.(),data=globalThis.document?.documentElement?.dataset){

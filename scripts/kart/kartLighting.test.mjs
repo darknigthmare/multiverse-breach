@@ -6,8 +6,8 @@ import { transformPoint4 } from '../../src/game/kart/kart3DMath.js';
 const terrain = (x,z) => 19 + x * .02 + z * .01;
 const player = {x:270, y:212, angle:.3, drift:.45, speed:190};
 test('Light follows the grid and preserves sun projection on a texel-aligned frustum', () => {
-  for (const angle of [0,.5,2,Math.PI,-Math.PI,4,5.78]) {
-    const m = lightMatrix({...player,angle}, terrain);
+  for(const size of [SHADOW_SIZE,768,512])for (const angle of [0,.5,2,Math.PI,-Math.PI,4,5.78]) {
+    const m = lightMatrix({...player,angle}, terrain,KART_SUN,size);
     const world = [player.x, terrain(player.x,player.y), player.y];
     const a = transformPoint4(m,world);
     const b = transformPoint4(m,world.map((v,i)=>v+KART_SUN[i]*80));
@@ -15,8 +15,8 @@ test('Light follows the grid and preserves sun projection on a texel-aligned fru
     assert.ok(b[2]<a[2]);
     for (const i of [0,1]) {
       assert.ok(Math.abs(a[i]-b[i])<1e-5);
-      const texels = m[12+i]*SHADOW_SIZE/2;
-      assert.equal(texels,Math.round(texels));
+      const texels = m[12+i]*size/2;
+      assert.ok(Math.abs(texels-Math.round(texels))<.00002);
     }
   }
 });
