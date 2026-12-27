@@ -14,6 +14,8 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ### Les quartiers en course
 
+Les 81 pilotes originaux portent désormais un insigne sur la carrosserie. [Voir les douze vues de course](terrasses/kart.md) · [Régler les feux et le rendu](TERRAINS.md#carrosseries-et-feux)
+
 Les [neuf façades de chaque Traverse](TERRAINS.md#les-neuf-façades-de-la-traverse) longent aussi les 525 pistes d’univers. Dans **Qualité graphique**, le réglage **Quartiers en bord de piste** agit à partir de la prochaine course. On retrouve les mêmes profils, les mêmes balcons et la même palette dans le [quartier à pied](vigies.html) et au volant.
 
 ### Les matières des Passeurs

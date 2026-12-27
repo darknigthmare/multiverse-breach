@@ -52,6 +52,26 @@ Une frappe et une parade rendent chacune un point d’énergie, jusqu’à cinq.
 
 ## Kart
 
+### Carrosseries et feux
+
+Dans **Système → Affichage et interface → Qualité graphique**, active **Carrosseries et feux des 81 pilotes originaux** avant le départ. Ce choix se mémorise sur l’appareil. Il est indépendant des quartiers. Ce réglage conserve le châssis sélectionné, la tenue, la livrée et les performances de la voiture. Les six tracés historiques peuvent recevoir ces pilotes. Les exercices courts de l’école gardent leur rendu de référence.
+
+* Sur les 30 familles, le siège suit la hauteur du cockpit. Le disque de Mirelle conserve sa garde au sol. Les sabres de Rei passent sous les feux. La cloche et le bathyscaphe gardent l’hélice au centre.
+* Les deux feux passent du rouge de position à l’orange vif au freinage et au bleu pendant le turbo. Le frein l’emporte si les deux se chevauchent.
+* En vue rétro, une petite correction de cap oriente le châssis de 9°. La glisse ouvre progressivement l’angle jusqu’à 36°. Un tête-à-queue garde les huit vues entières.
+* Active **Éclairage avancé** avec la météo, la brume et les reflets pour observer l’envers du véhicule sur chaussée mouillée. Le mouvement réduit fige les jets et coupe la pluie et les particules. Les reflets de route disparaissent avec les précipitations.
+
+[Quatre avant/après et quatre autres vues en action](terrasses/kart.md)
+
+| Contrôle sur les créations originales | Résultat |
+| --- | ---: |
+| Insignes de carrosserie distincts | 81/81 · 100 % |
+| Châssis avec dégagement vérifié autour des roues | 81/81 · 100 % |
+| Orientations des planches, pilote et tôles séparés | 648/648 · 100 % |
+| Inclinaisons intermédiaires de la caméra de course | 648/648 · 100 % |
+
+Pour les 1 296 vues de contrôle à 192 px, chaque silhouette conserve au moins neuf pixels de marge, le centre de la visière reste dégagé et chaque feu de position vu de dos couvre au moins 38 pixels. Ces mesures portent sur le cadrage et la visibilité. Elles ne constituent pas une validation artistique de chaque combinaison.
+
 ### Les neuf façades de la Traverse
 
 Dans **Système → Affichage et interface → Qualité graphique**, coche **Quartiers en bord de piste** avant de lancer une course. Ce réglage est actif par défaut et fonctionne en vue rétro et en 3D. Les six pistes historiques et les leçons courtes de l’école conservent leurs décors d’origine. La géométrie des 525 circuits d’univers reste la même pour les roues, les collisions et les chronomètres.

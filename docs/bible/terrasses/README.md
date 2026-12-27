@@ -1,5 +1,7 @@
 # À hauteur de rue
 
+[Depuis le siège du kart · douze vues](kart.md)
+
 ## Du quai au clocher
 
 Les nouveaux toits suivent les neuf étapes de chaque Traverse. Les balcons ambrés marquent les courriers de l’aller et les balcons bleus ceux du retour. Voici six nouvelles vues en jeu sans interface, à 832 × 468 px. [Retrouver les caméras et les conditions](visite.json).
