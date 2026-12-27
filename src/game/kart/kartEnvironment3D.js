@@ -263,6 +263,7 @@ export function buildKartEnvironmentMesh(track) {
     mergePlaced(mesh,prop,...placement);
   }
   const plants=terrain.plan?addKartLandscaping(mesh,terrain,environment):[];
+  environment.quarter?.build(mesh,fronts,layers[0].count);
   if(terrain.plan)addBridge(mesh,terrain,environment);
   finishLayer('scenery');
   if(terrain.plan){

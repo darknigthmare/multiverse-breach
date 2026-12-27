@@ -1246,6 +1246,7 @@ export class KartRenderer3D {
     return {
       renderer: 'webgl-3d', contextLost: this.contextLost, disposed: this.disposed,
       cameraMode: this.cameraMode, frames: this.frames, drawCalls: this.drawCalls, triangles: this.triangles,
+      streetSectors: this.scene?.environment.quarter?.sites.length || 0,
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
       quality: this.meshProgram === this.film?.mesh || this.meshProgram===this.detailMesh ? 'cinematic' : 'standard',
       effects: this.meshProgram===this.detailMesh ? this.effects : 0,

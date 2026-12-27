@@ -358,7 +358,8 @@ export function paintRetroWorks(ctx,scene,environment,from=0,to=scene.ornaments.
   for(let i=from;i<to;i++){
     const stamp=scene.ornaments[i];
     const {span,p,slot,gantry,signal}=stamp;
-    if(gantry){
+    if(stamp.paint)stamp.paint(ctx,stamp);
+    else if(gantry){
       ctx.save();
       ctx.translate(p.x,p.y);
       // A sprite cannot pass over the camera. Let the beam clear the

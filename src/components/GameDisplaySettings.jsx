@@ -81,6 +81,11 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
           onChange={event=>change({weather:event.target.checked})}/>
         <span>{fr?'Météo':'Weather'}</span>
       </label>
+      <label className="game-toggle-setting">
+        <input type="checkbox" data-graphics-quarters checked={preferences.circuitQuarters}
+          onChange={event=>change({circuitQuarters:event.target.checked})}/>
+        <span>{fr?'Quartiers en bord de piste · prochaine course':'Trackside districts · next race'}</span>
+      </label>
       <p className="game-setting-note">{fr
         ? 'Le profil auto ajuste la résolution 3D selon la fluidité. Les commandes et le HUD gardent leur taille.'
         : 'Auto adjusts 3D resolution to the frame rate. Controls and HUD keep their size.'}</p>

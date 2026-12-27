@@ -142,7 +142,8 @@ void main() {
   vec3 albedo = uMaterial==11.?plaque.rgb*vColor.b:vColor.rgb;
   vec3 reflection = vec3(0.0);
   bool plant=uMaterial==4. && vColor.a<-.99;
-  float alpha = plant?1.:vColor.a;
+  bool beacon=uMaterial==4.&&vColor.a>1.1&&vColor.a<1.4;
+  float alpha = plant||beacon?1.:vColor.a;
   if (uMaterial == 1.0 || uMaterial == 2.0) {
     vec2 uv = vWorld.xz / 76.0;
     vec3 grain = texture2D(uGrain, uv).rgb - 0.5;
@@ -268,6 +269,12 @@ void main() {
     color *= 0.85 + 0.26 * smoothstep(0.0, 65.0, vWorld.y);
     float emissive = smoothstep(0.56, 0.94, max(max(vColor.r, vColor.g), vColor.b));
     color = mix(color, vColor.rgb, emissive * 0.8);
+  }
+  if(beacon){
+    color=vColor.rgb;
+#ifdef KART_DETAIL
+    color*=1.08+uNight*(uEffects.w>.5?1.67:.58);
+#endif
   }
   if (vColor.a>1.5) {
     // Opaque launch bulbs are legible in standard mode and can bloom

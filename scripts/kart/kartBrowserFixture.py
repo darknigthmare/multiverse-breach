@@ -9,6 +9,7 @@ def build_race_fixture():
   const id = process.cwd()+'/lighting-fixture.js';
   const source = `
     import {EngineRace} from '/src/game/engineRace.js';
+    import {equipCircuit} from '/src/game/kart/kartQuarter.js';
     import {KartRenderer3D} from '/src/game/kart/kartRenderer3D.js';
     import * as courseArt from '/scripts/bibleCite/courseProps.js';
     import {frontageAtlas,frontageMaps} from '/src/game/kart/kartFrontageArt.js';
@@ -21,7 +22,7 @@ def build_race_fixture():
     import {getKartForHero} from '/src/game/kart/kartRoster.js';
     import {crossingSuits} from '/src/game/crossingSuits.js';
     import {applyDriverPalettes} from '/src/game/kart/kartDriverPalette.js';
-    globalThis.Fixture={courseArt,frontageAtlas,frontageMaps,propFrame,roadsideSprite,buildLandmarkMesh,vesselRole,originalHorizons,paintRacePanorama,getKartUniverseTracks,getKartTrackEnvironment,getKartForHero,EngineRace,KartRenderer3D,getKartUniverseTrackId,crossingSuits,applyDriverPalettes};`;
+    globalThis.Fixture={equipCircuit,courseArt,frontageAtlas,frontageMaps,propFrame,roadsideSprite,buildLandmarkMesh,vesselRole,originalHorizons,paintRacePanorama,getKartUniverseTracks,getKartTrackEnvironment,getKartForHero,EngineRace,KartRenderer3D,getKartUniverseTrackId,crossingSuits,applyDriverPalettes};`;
   const result = await build({configFile:false,base:'/',publicDir:false,logLevel:'error',plugins:[{
     name:id, resolveId: key=>key===id?id:null, load:key=>key===id?source:null
   }],build:{write:false,assetsInlineLimit:0,rolldownOptions:{input:id,output:{format:'es'}}}});

@@ -8,6 +8,7 @@ import { createKartTerrain, kartSurfaceMatrix, kartWorldMatrix, lookAt4, multipl
 import { addTimingGate, timingPostMask } from '../../src/game/kart/kartSignals3D.js';
 import { makeKartSurfaceGrain } from '../../src/game/kart/kartMaterials3D.js';
 import { getKartForHero } from '../../src/game/kart/kartRoster.js';
+import { raceQuarter } from '../../src/game/kart/kartQuarter.js';
 import { getKartUniverseTracks } from '../../src/game/kart/kartTracks.js';
 
 const close = (actual, expected, tolerance = 0.0001) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
@@ -366,6 +367,29 @@ test('context loss stops drawing and restoration recreates resources on the same
   surface.restore(); renderer.draw(engine);
   assert.equal(renderer.getTelemetry().contextLost, false); assert.equal(JSON.stringify(engine), before);
   renderer.dispose(); assert.equal(surface.liveBuffers.size + surface.livePrograms.size, 0);
+});
+
+test('All nine trackside houses share the existing draw ranges through WebGL restoration',()=>{
+  const base=Object.values(getKartUniverseTracks()).find(t=>t.universe==='Thalassa Mnémique');
+  const fixture=raceFixture(),surface=fakeSurface(),renderer=new KartRenderer3D(surface.canvas);
+  fixture.track=base;
+  renderer.draw(fixture);
+  const old=renderer.getTelemetry();
+  assert.equal(old.streetSectors,0);
+  fixture.track={...base,environment:{...base.environment,quarter:raceQuarter(base)}};
+  renderer.draw(fixture);
+  const rich=renderer.getTelemetry();
+  assert.equal(rich.streetSectors,9);
+  assert.deepEqual(rich.layers,old.layers);
+  assert.equal(rich.drawCalls,old.drawCalls);
+  assert.ok(rich.staticTriangles>old.staticTriangles);
+  surface.lose();surface.restore();
+  renderer.draw(fixture);
+  const resumed=renderer.getTelemetry();
+  assert.equal(resumed.streetSectors,9);
+  assert.equal(resumed.staticTriangles,rich.staticTriangles);
+  renderer.dispose();
+  assert.equal(surface.liveBuffers.size+surface.liveTextures.size+surface.livePrograms.size,0);
 });
 
 test('unsupported WebGL and shader link failure are explicit and do not leak partial resources', () => {

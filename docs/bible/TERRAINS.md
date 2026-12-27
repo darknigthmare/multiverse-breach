@@ -52,6 +52,28 @@ Une frappe et une parade rendent chacune un point d’énergie, jusqu’à cinq.
 
 ## Kart
 
+### Les neuf façades de la Traverse
+
+Dans **Système → Affichage et interface → Qualité graphique**, coche **Quartiers en bord de piste** avant de lancer une course. Ce réglage est actif par défaut et fonctionne en vue rétro et en 3D. Les six pistes historiques et les leçons courtes de l’école conservent leurs décors d’origine. La géométrie des 525 circuits d’univers reste la même pour les roues, les collisions et les chronomètres.
+
+Pars de la grille de Thalassa Mnémique. À gauche, la voile du premier secteur précède le phare à galerie. Les prismes et la passerelle aux fanaux permettent de reconnaître les changements de direction. De retour en ville, parcours les neuf adresses dans [la Traverse](promenades.html?world=Thalassa%20Mn%C3%A9mique&traverse=1). Les balcons ambrés sont ceux du trajet aller. Les balcons bleus indiquent les trois autres arrêts du retour.
+
+| Ce qu’on peut vérifier | Couverture |
+| --- | --- |
+| Les neuf façades dans leur ordre de livraison | 525 circuits sur 525 |
+| Bâtiments dessinés à l’échelle du châssis, 12 unités par mètre | 4 725 sur 4 725 |
+| Points d’observation en vue rétro | 120 par tour, 63 000 au total |
+| Familles de toiture et de silhouette | 26, réutilisées selon les quartiers |
+| Circuits maritimes avec pilotis | 36 sur 36 |
+
+Les positions sont calculées sur le bord extérieur en tenant compte des lots orientés et des accès aux ouvrages. La marge de 32 unités commence à la limite du ruban de course. Les adresses successives sont espacées d’au moins 110 unités sur l’axe, y compris de part et d’autre de la grille. En 3D, les fondations suivent la surface triangulée et les baies utilisent les cartes de matière du quartier. Les ombres et le reflet sur l’eau dépendent des options d’éclairage.
+
+En vue rétro, les planches perdent progressivement leur lumière de jour au crépuscule. **Brume et rayons** commande le ciel et **Reflets et eau** les images inversées des maisons et de la végétation côtière. La chaussée masque l’eau jusque sous les ponts. Les dalles, les rives et les plantations avancent avec la route. Le réglage de mouvement réduit fige les rides de l’eau.
+
+Pour reprendre les formes séparément, ouvre [l’atelier des toits](vigies.html?world=Thalassa%20Mn%C3%A9mique&roof=2) ou télécharge [le phare de Thalassa](terrasses/phare.zip). Les relevés du premier atelier donnent les positions dans les rues de la Cité. Les positions en course proviennent de `circuitBlocks` dans `src/game/kart/kartQuarterPlan.js`.
+
+### Circuits et garage
+
 Le garage propose 525 circuits d’univers aux trajectoires distinctes, plus les 6 pistes historiques du Nexus. Les 525 identifiants d’univers, les objectifs déjà acquis, les 39 parcours pacifiques et les restrictions de distribution sont conservés. Le compteur « Circuits de la Cité » rassemble les 425 anciennes pistes d’essai, projetées depuis les véritables quartiers de la Cité. Parmi les 100 circuits déjà dédiés, 14 partageaient un autre tracé. Ces 14 ont reçu de nouveaux points de passage dessinés individuellement. Les 86 autres circuits sont inchangés.
 
 **Pour jouer** — ouvrir Kart, choisir le pilote, choisir « Circuits de la Cité » dans la section « 3. CIRCUIT » et chercher un monde, un quartier ou un relais en français ou en anglais, avec ou sans accents. Chaque carte indique la ligne de départ par une flèche et les deux fourches quand le profil de rallye est renseigné. La sélection reprend les noms des deux relais dans l’ordre du trajet et trois repères du quartier. Choisir la course à quatre pour valider un podium, le contre-la-montre pour le fantôme, ou le rallye pour les quatre voies. En rallye, maintenir une direction jusqu’à la ligne blanche puis alterner gauche et droite entre les tours.

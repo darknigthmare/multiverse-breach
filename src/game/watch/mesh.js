@@ -14,6 +14,20 @@ export function mixColor(a,b,t){
   return u.slice(0,3).map((c,k)=>c+(v[k]-c)*t);
 }
 
+export function watchPaint(colors,track,terrain){
+  const [ink,sky,haze,mint,amber,deep]=colors;
+  const {stone,frame,theme}=terrain;
+  const brick=mixColor(frame,amber,.32);
+  const frost=theme==='snow';
+  const base=mixColor(stone,deep,.31);
+  const trim=mixColor(haze,amber,.32);
+  const tile=mixColor(mixColor(track.environment.road,stone,.42),frost?'#f9ffff':trim,frost?.76:.43);
+  const brass=material(mixColor(brick,'#ffd582',.45),surface.brass);
+  return {ink,sky,haze,mint,amber,deep,base,trim,tile,stone,brick,brass,
+    blue:material(mint,surface.lamp),fire:material(amber,surface.lamp),
+    wall:material(mixColor(base,brick,.32),surface.wall)};
+}
+
 // Positions use metres. North is -Z and east is +X. Keep a normalised
 // local asset and a compact list of poses instead of baking repeated trees,
 // railings and lights into every street vertex buffer.

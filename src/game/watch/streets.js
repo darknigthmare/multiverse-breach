@@ -11,7 +11,7 @@ import {
   addTaperedBlock as plinth,beam
 } from '../kart/kartMeshPrimitives.js';
 import { ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile } from '../mosaicRidges.js';
-import { instanceMap,material,mixColor,surface } from './mesh.js';
+import { instanceMap,material,mixColor,surface,watchPaint } from './mesh.js';
 import { watchEntrance } from './entrance.js';
 import { fitting,landing } from './fittings.js';
 
@@ -33,20 +33,6 @@ export function watchTrack(world){
   }
   const waypoints=KART_COURSE_LAYOUTS[design.layout].map(([x,y])=>({x,y}));
   return {id:getKartUniverseTrackId(world),universe:world,environment,waypoints,...kartRoadWidth(design.roadWidth)};
-}
-
-function palette(street,track,terrain){
-  const [ink,sky,haze,mint,amber,deep]=street.view.palette;
-  const {stone,frame,theme}=terrain;
-  const brick=mixColor(frame,amber,.32);
-  const frost=theme==='snow';
-  const base=mixColor(stone,deep,.31);
-  const trim=mixColor(haze,amber,.32);
-  const tile=mixColor(mixColor(track.environment.road,stone,.42),frost?'#f9ffff':trim,frost?.76:.43);
-  const brass=material(mixColor(brick,'#ffd582',.45),surface.brass);
-  return {ink,sky,haze,mint,amber,deep,base,trim,tile,stone,brick,brass,
-    blue:material(mint,surface.lamp),fire:material(amber,surface.lamp),
-    wall:material(mixColor(base,brick,.32),surface.wall)};
 }
 
 // A retaining wall and a rail live on a blocked edge only. The balustrade
@@ -221,7 +207,7 @@ function surroundings(groups,plan,p,terrain,trees){
 
 export function buildWatchStreet(plan){
   const groups=instanceMap(),track=watchTrack(plan.world),terrain=kartTopography(track);
-  const paint=palette(plan.street,track,terrain);
+  const paint=watchPaint(plan.street.view.palette,track,terrain);
   const {lamps,trees}=pave(groups,plan,paint);
   landmarks(groups,plan,paint,terrain);
   const welcome=watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south);

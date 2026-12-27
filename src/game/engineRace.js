@@ -669,6 +669,7 @@ export class EngineRace {
 
   reset() {
     this.track = this.createTrackState();
+    this.prepareScenery?.(this.track);
     const run=this.glassRun;
     this.glassLanes = run && run.venue===this.track.id && run.world===this.track.universe
       ? {path:run.path,count:0,first:null,missed:null} : null;
@@ -2453,12 +2454,13 @@ export class EngineRace {
   drawRearRoad(ctx,withObjects=false,guide=null) {
     const environment = this.track.environment;
     const scene = this.getProjectedTrackSegments();
+    environment?.quarter?.prepare(ctx,this,scene);
     this.drawFallbackRearRoad(ctx, scene);
     this.drawTrackMarkings(ctx);
     const start=this.projectRoadObject(this.track.start||this.track.waypoints[0],0,90);
     if(start)this.drawProjectedFinishLine(ctx,start);
     paintRetroSky(ctx,this,scene,retroAir(this));
-    if(environment)this.drawUniverseRaceLandmarks(ctx);
+    if(environment&&!environment.quarter)this.drawUniverseRaceLandmarks(ctx);
     if(withObjects)this.drawProjectedRaceObjects(ctx,guide,scene);
     else paintRetroWorks(ctx,scene,environment);
   }

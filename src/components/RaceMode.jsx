@@ -23,6 +23,7 @@ import { getKartRoster,getKartHero } from '../game/kart/kartRoster.js';
 import { applyKartLivery } from '../game/kart/kartLivery.js';
 import { RALLY_TERRAIN, rallyBriefing, rallyDirections, rallyJumpSide } from '../game/kart/kartRally.js';
 import { scoutKartRoute } from '../game/kart/kartRecon.js';
+import { equipCircuit } from '../game/kart/kartQuarter.js';
 import { KartRenderer3D } from '../game/kart/kartRenderer3D.js';
 import { progressLabel, progressRatio } from '../game/progressRatio.js';
 import { TRACK_SERIES, raceTrackSeries, visibleRaceTracks, raceObjectiveProgress, raceTrackPage } from '../game/kart/visibleRaceTracks.js';
@@ -559,6 +560,7 @@ export default function RaceMode({
       onTrialRecord: record => { if (runGuard.isActive()) saveTrial(record); }
     });
     engine.lang = raceSetupRef.current.lang;
+    if(document.documentElement.dataset.gameQuarters!=='0')equipCircuit(engine);
     engineRef.current = engine;
     const rendererFailure = error => {
       if (!runGuard.isActive()) return;

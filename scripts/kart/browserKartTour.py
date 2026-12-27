@@ -52,6 +52,7 @@ with sync_playwright() as pw:
       window.loadWorld=world=>{
         window.race=new EngineRace(960,540,()=>{},getKartUniverseTrackId(world),{},null,null,{scouting:true});
         if(race.track.universe!==world)throw Error('Incorrect selection '+world);
+        Fixture.equipCircuit(race);
         race.time=1.5;
         for(const driver of [race.player,...race.opponents])driver.kartSpec={...driver.kartSpec,driverSprite:null};
         race.player.speed=184;
@@ -84,6 +85,7 @@ with sync_playwright() as pw:
           return {times:Array.from({length:n},()=>sample()),stats:renderer.getTelemetry()};
         }""",args.samples)
         assert not data['stats']['qualityFallback'],data['stats']
+        assert data['stats']['streetSectors']==9,data['stats']
         data.update(submit=median(t[0] for t in data['times']),sync=median(t[1] for t in data['times']))
         capture(name)
         print(name,data['stats']['drawCalls'],data['stats']['triangles'],round(data['submit'],2),round(data['sync'],2),flush=True)
@@ -109,6 +111,7 @@ with sync_playwright() as pw:
         if args.driver_assets:
             page.evaluate("""world=>{
               race=new Fixture.EngineRace(960,540,()=>{},Fixture.getKartUniverseTrackId(world));
+              Fixture.equipCircuit(race);
               race.time=1.5;race.countdown=0;race.player.speed=184;
               if(!race.passages)throw Error('Missing passage challenge');
               position(0,0);sample();
@@ -127,6 +130,7 @@ with sync_playwright() as pw:
               if(race.passages.best||race.passages.seen)throw Error('Reset failed');
             }""")
         page.evaluate("position(4,.3);sample()")
+        assert page.evaluate('renderer.getTelemetry().streetSectors')==9
         capture(key+'-bend')
         if key in ['nexus','sea','grove','rail','reef','neon']:
             for scene,sky in [('bridge','day'),('tunnel','dusk')]:

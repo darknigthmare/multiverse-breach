@@ -12,6 +12,10 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Les quartiers en course
+
+Les [neuf façades de chaque Traverse](TERRAINS.md#les-neuf-façades-de-la-traverse) longent aussi les 525 pistes d’univers. Dans **Qualité graphique**, le réglage **Quartiers en bord de piste** agit à partir de la prochaine course. On retrouve les mêmes profils, les mêmes balcons et la même palette dans le [quartier à pied](vigies.html) et au volant.
+
 ### Les matières des Passeurs
 
 Dans **Système → Affichage et interface**, active **Éclairage avancé**, **Relief et ombres douces** et **Matières des Passeurs**. Les poses des 81 pilotes originaux prennent le jour, l’aube, le crépuscule ou la nuit du réglage du ciel. Pendant le cycle, la tenue utilise la lumière du jour. Le pilote conserve le dessin initial pendant le calcul. Un navigateur sans Worker conserve ce dessin.

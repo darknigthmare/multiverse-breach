@@ -141,7 +141,7 @@ export function addKartLandscaping(mesh,terrain,environment){
     const offset=side*(p.half+15+radius+(i%3?58:198)*random());
     const [x,z]=project(s,(random()-.5)*s.length,offset);
     const d=distanceFromTrack(p,x,z);
-    if(d<p.half+radius+13||insideWorks(p,x,z,radius))continue;
+    if(d<p.half+radius+13||insideWorks(p,x,z,radius)||environment.quarter?.blocked(x,z,radius*1.35))continue;
     if(close.some(l=>Math.hypot(l.x-x,l.z-z)<Math.max(l.width,l.depth)*.48*(l.scale||1)+radius*.44))continue;
     if(plants.some(q=>Math.hypot(q.x-x,q.z-z)<(q.radius+radius)*.58))continue;
     const y=terrain.bed(x,z);
@@ -191,7 +191,7 @@ export function addDistrictHorizon(mesh,terrain,environment){
   const count=82;
   const at=(a,r,y)=>[480+r*Math.cos(a),y,270+r*Math.sin(a)];
   for(const band of [1,0]){
-    const r=740+band*357;
+    const r=764+band*357;
     const ridge=i=>{
       const a=i/count*Math.PI*2;
       const crags=.52+.19*Math.sin(7*a+phase)+.12*Math.cos(23*a+phase)
@@ -213,7 +213,7 @@ export function addDistrictHorizon(mesh,terrain,environment){
   }
   for(let i=0;i<64;i++){
     const a=2*Math.PI*i/64+phase;
-    const [x,y,z]=at(a,610+(i%3)*145+18*Math.sin(i*9),coastal?0:16);
+    const [x,y,z]=at(a,(environment.quarter?731:610)+(i%3)*145+18*Math.sin(i*9),coastal?0:16);
     const h=(.46+.47*Math.cos(i*23+phase)**2)*(150+60*(i%3));
     if(urban||theme==='clockwork'){
       const width=39+i%6*8;
@@ -239,7 +239,7 @@ export function addDistrictHorizon(mesh,terrain,environment){
       }
     }else if(canopy){
       for(let j=0;j<3;j++){
-        const [px,,pz]=at(a+j*.026,599+(i%3)*157+27*Math.sin(i*13+j),0);
+        const [px,,pz]=at(a+j*.026,708+(i%3)*157+27*Math.sin(i*13+j),0);
         const top=h*(.7+.13*j);
         addCylinder(mesh,px,12,pz,31,top,leaf,5,3);
         addCylinder(mesh,px,top*.56,pz,22,top*.67,theme==='snow'?tip:leaf,5,0);
