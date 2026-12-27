@@ -15,9 +15,10 @@ import {crafts} from './crafts.js';
 import {stalls} from './stalls.js';
 import {oddities} from './oddities.js';
 import {parlour} from './parlour.js';
+import {backyard} from './backyard.js';
 import {plans} from './plans.js';
 
-const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...parlour,...stage};
+const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...parlour,...backyard,...stage};
 // A named colour is part of the survey, even in a district with another
 // dominant hue. Keep the world lighting, the insets and all painted panels.
 const finishes={

@@ -134,7 +134,7 @@ export const districts07={
     'Caisse de manutention':[['crate',1,0,2,94,99,87],['folders',-12,71,-5,72,26,76]],
   },
   'Rambo':{
-    'Grumes':[['bamboo',-2,0,13,94,28,68],['bedrock',-24,0,-11,46,94,69],['bedrock',15,0,-8,52,73,65]],
+    'Grumes':[['logs',1,0,6,96,98,83]],
     'Entrée de mine':[['grotto',2,0,9,96,94,81],['timberGate',0,0,-18,88,71,63]],
     'Vigie du versant':[['cliff',-3,0,8,95,59,83],['guard',12,36,-6,65,64,73]],
   },
