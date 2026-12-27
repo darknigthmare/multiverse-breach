@@ -18,11 +18,12 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
   const lesson=new KartLesson(track.id,spec);
   const keys=createRaceKeyboardState(),touch=createRaceTouchState(),pad=createRaceGamepadState();
   const clock=createFixedStepClock();
-  const best=[0,0];
+  const best=[0,0,0];
   const canvas=flat.getContext('2d',{alpha:false});
   const budget=new FrameBudget();
   let resizeFlat=true,scale=1;
-  const resized=()=>{resizeFlat=true;refresh();};
+  let lastGate=null;
+  const resized=()=>{lastGate=null;resizeFlat=true;refresh();};
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(resized):null;
   observer?.observe(flat);
   let renderer=null,fallback=false,disposed=false,raf=0,wake=0,replay=null,playing=false;
@@ -49,6 +50,11 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
   }
   function draw(running,now){
     const engine=lesson.stateAt(frame());
+    // On the grid, neither the car nor the world clock moves. Only the DOM
+    // timer and the pressure trace change between two lamp transitions.
+    const gate=running&&engine.launchLesson?lesson.cue(frame()).signal:null;
+    if(gate&&lastGate===gate&&lastSample>=0){lastSample=frame();return;}
+    lastGate=gate;
     if(view()!=='2d'){
       try{
         if(!renderer){
@@ -67,8 +73,9 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     // the canvas backing resolution when the 2D renderer misses its budget.
     // Stationary and scrubbed views always restore the requested tier.
     const data=document.documentElement.dataset;
-    const profile=running?budget.observe(true,now,data):initialTier(data.gameQuality);
-    if(!running)budget.last=null;
+    const moving=running&&!engine.launchLesson;
+    const profile=moving?budget.observe(true,now,data):initialTier(data.gameQuality);
+    if(!moving)budget.last=null;
     if(scale!==profile.scale){scale=profile.scale;resizeFlat=true;}
     if(resizeFlat){
       resizeFlat=false;
@@ -80,8 +87,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     canvas.setTransform(flat.width/960,0,0,flat.height/540,0,0);
     canvas.clearRect(0,0,960,540);
     engine.drawRaceCameraBackdrop(canvas);
-    engine.drawRearRoad(canvas);
-    engine.drawProjectedRaceObjects(canvas,null);
+    engine.drawRearRoad(canvas,true);
     engine.drawRearPlayerKart(canvas);
     lastSample=frame();
   }
@@ -100,6 +106,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     lesson.step({
       laneAssist:config.guided,steer:controller.steer||0,
       left:held('left'),right:held('right'),
+      up:held('up'),throttle:controller.throttle||0,
       down:held('down')||!!controller.brake,space:held('space')||!!controller.drift
     });
   }
@@ -115,6 +122,11 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     }else if(before==='drive'){
       for(let i=0;i<steps&&lesson.phase==='drive';i++)drive();
       if(lesson.phase==='result'){
+        // The pedal buttons disappear at the finish. Keep their keyboard
+        // focus in the lesson so replay and restart remain reachable.
+        if(root.contains(document.activeElement)&&document.activeElement?.closest('.ks-driving')){
+          root.focus({preventScroll:true});
+        }
         best[lesson.target]=Math.max(lesson.score,best[lesson.target]);
         release();
       }
@@ -131,6 +143,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     }
   }
   function restart(target){
+    root.focus({preventScroll:true});
     release();lesson.restart(target);replay=null;playing=false;
     lastSample=-1;previous=-Infinity;
     if(renderer)renderer.camera=null;
@@ -153,7 +166,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     playing=false;replay=frame;clock.reset();refresh();
   }
   const motion={arrowleft:'left',a:'left',q:'left',arrowright:'right',d:'right',
-    arrowdown:'down',s:'down',shift:'space',' ':'space'};
+    arrowup:'up',z:'up',w:'up',arrowdown:'down',s:'down',shift:'space',' ':'space'};
   function pressed(event){
     if(event.altKey||event.metaKey||event.ctrlKey||event.target.closest('input,select,textarea,[contenteditable]'))return;
     const key=event.key.toLowerCase(),button=event.target.closest('button');
@@ -162,8 +175,9 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     else if(key==='r'){if(!event.repeat)restart();}
     else if(key==='v'){if(!event.repeat)play();}
     else if(Object.hasOwn(motion,key)){
+      if(motion[key]==='up'&&lesson.target!==2)return;
       keys.hold(event,motion[key]);
-      if(lesson.phase==='ready'&&!event.repeat&&['left','right'].includes(motion[key]))toggle();
+      if(lesson.target!==2&&lesson.phase==='ready'&&!event.repeat&&['left','right'].includes(motion[key]))toggle();
     }else return;
     event.preventDefault();event.stopPropagation();
   }
@@ -185,7 +199,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     configure(update){
       if(config.camera!==update.camera)lastSample=-1;
       if(config.quality!==update.quality&&renderer)renderer.setQuality(update.quality);
-      config={...config,...update};previous=-Infinity;refresh();
+      config={...config,...update};lastGate=null;previous=-Infinity;refresh();
     },
     dispose(){
       disposed=true;

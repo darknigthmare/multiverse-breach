@@ -1,3 +1,4 @@
+import { launchSignal,launchLate,launchEarly,startTime } from './kartLaunch.js';
 import { EngineRace } from '../engineRace.js';
 import { makePassages } from './kartPassages.js';
 import { KART_MODEL_SCALE } from './kartModel.js';
@@ -23,6 +24,7 @@ function pointAt(track,distance,shift=0){
 // Select a straight stretch before the actual centre mark. Measure along the
 // connected path, not through a hairpin. Never seed the kart past a target.
 export function schoolCourse(track,target){
+  if(target===2)return {start:pointAt(track,0),gates:[],distance:[],entry:0};
   const goal=makePassages(track)?.gates[target];
   if(!goal)return null;
   const {totalLength,segmentLengths,cumulative}=track.pathMetrics;
@@ -64,7 +66,12 @@ export class KartLesson{
     const player=e.player={...this.initial,x,y,angle};
     e.reanchorKartRoute(player,{segment:index});
     e.passages={gates:plan.gates,seen:0,hits:0,lap:0,sum:0,best:0,bestLap:0,notice:null};
-    e.countdown=0;e.time=0;e.raceState='running';
+    e.launchLesson=target===2;
+    e.countdown=e.launchLesson?startTime:0;
+    e.launchHeld=false;e.startBoostWindow=false;
+    e.message='';e.messageTimer=0;
+    e.time=0;e.raceState=e.launchLesson?'countdown':'running';
+    this.pressedAt=null;this.releaseReason='';
     e.particles=[];e.setInput({});
     this.phase='ready';
     this.distance=0;this.samples=[];this.marks=[];this.score=0;this.reason='';
@@ -74,8 +81,31 @@ export class KartLesson{
   pause(){
     if(this.phase==='drive')this.phase='pause';
   }
+  launch(keys){
+    const e=this.engine;
+    e.setInput({up:!!keys.up,throttle:keys.throttle,down:!!keys.down});
+    const {manualAccel,brake}=e.getPlayerInput();
+    if(manualAccel&&!e.launchHeld){
+      this.pressedAt=e.countdown;
+      this.releaseReason=e.countdown>=launchEarly?'early':e.countdown<=launchLate?'late':'';
+    }
+    if(e.startBoostWindow&&!manualAccel)this.releaseReason='released';
+    if(brake&&manualAccel)this.releaseReason='brake';
+    e.advanceStartClock(lessonTick);
+    this.record();
+    if(e.countdown===0){
+      this.phase='result';
+      this.reason=e.startBoostWindow?'launch':this.releaseReason||'idle';
+      if(e.startBoostWindow){
+        const half=(launchEarly-launchLate)/2;
+        const margin=Math.abs(this.pressedAt-(launchEarly+launchLate)/2);
+        this.score=Math.max(1,Math.round(100*(1-margin/half)));
+      }
+    }
+  }
   step(keys={}){
     if(this.phase!=='drive')return;
+    if(this.target===2)return this.launch(keys);
     const e=this.engine,p=e.player;
     const before=p.routeProgress;
     const len=e.track.pathMetrics.totalLength;
@@ -102,7 +132,8 @@ export class KartLesson{
     // steering, so take a copy even if two samples share the same position.
     const {x,y,angle,speed,drift,driftCharge,steerInput,brakeInput,spin,air,boost,routeProgress,routeSegment,_roadAnchor}=e.player;
     this.samples.push({x,y,angle,speed,drift,driftCharge,steerInput,brakeInput,spin,air,boost,routeProgress,routeSegment,
-      _roadAnchor:{..._roadAnchor},seen:e.passages.seen,keys:{...e.keys},distance:this.distance});
+      _roadAnchor:{..._roadAnchor},seen:e.passages.seen,keys:{...e.keys},distance:this.distance,
+      time:e.time,countdown:e.countdown,launchHeld:e.launchHeld,startBoostWindow:e.startBoostWindow,pressedAt:this.pressedAt});
   }
   stateAt(frame){
     const sample=this.samples[frame];
@@ -110,12 +141,17 @@ export class KartLesson{
     const e=this.engine;
     // Render a historical view without touching the actual run or its input.
     return Object.assign(Object.create(e),{
-      time:frame*lessonTick,player:{...this.initial,...sample},keys:sample.keys,
+      time:sample.time,player:{...this.initial,...sample},keys:sample.keys,
+      countdown:sample.countdown,launchHeld:sample.launchHeld,startBoostWindow:sample.startBoostWindow,
       passages:{...e.passages,seen:sample.seen},particles:[]
     });
   }
   cue(frame=this.samples.length-1){
     const s=this.samples[frame]||this.samples.at(-1),id=s.seen&1?1:0;
+    if(this.target===2)return {
+      id:0,time:s.countdown,signal:launchSignal({...s,launchLesson:true}),held:s.launchHeld,
+      pressedAt:s.pressedAt,speed:Math.abs(s.speed)*3.6/KART_MODEL_SCALE
+    };
     const site=this.plan.gates[id];
     const distance=Math.max(0,this.plan.distance[id]-s.distance);
     const across=(s.y-site.y)*site.tx-(s.x-site.x)*site.tz;

@@ -24,6 +24,7 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 | [Hauts chemins de Thalassa](promenades.html?world=Thalassa%20Mn%C3%A9mique) | Rejoins le Moteur de marée. G te conduit à la prochaine action. E allume la lanterne. |
 | [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
 | [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |
+| [Atelier d’architecture](pilotage.html?world=Thalassa%20Mn%C3%A9mique#architecture) | Tourne le repère de la course. Enregistre le portique, les six silhouettes du bord de piste ou une carte de matière. |
 | [Les Passeurs](passeurs.html#neris_vale) | Compare les deux ateliers, choisis une pose et isole les pièces de la tenue. |
 | [Gantelet à la première personne](passeurs.html?fps#neris_vale) | Sépare le mécanisme de la manche. |
 | [Pas de côté](bestiaire.html?world=Meridian%20Clockwork&enemy=hunt) | Évite les mâchoires, retrouve l’axe du viseur et riposte avec F. |
@@ -52,7 +53,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Kart | Atlas de façades avec quatre cartes exportables | **525/525 · 100 %** |
 | Kart | Planches d’abords avec six variantes de végétation ou de relief | **525/525 · 100 %** |
 | Kart | Pont et tunnel vérifiés sur les circuits d’univers | **525/525 · 100 %** |
-| Kart | Sections d’école réussies à 60 pas de simulation par seconde | **1 050/1 050 · 100 %** |
+| Kart | Exercices de trajectoire au pont et au tunnel | **1 050/1 050 · 100 %** |
+| Kart | Portiques distincts en volume et en sprite transparent | **525/525 · 100 %** |
+| Kart | Départs vérifiés avec sept séquences de commandes par grille | **3 675/3 675 · 100 %** |
 | Kart | Tenues des pilotes originaux avec 8 directions et 9 postures vérifiées | **162/162 · 100 %** |
 | Vestiaire | Personnages pouvant porter deux combinaisons modulaires de Passeurs | **1 912/1 912 · 100 %** |
 | Vestiaire | Silhouettes des 3 824 tenues contrôlées dans les 64 cellules | **244 736/244 736 · 100 %** |

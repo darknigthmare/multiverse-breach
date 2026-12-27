@@ -98,15 +98,15 @@ with sync_playwright() as pw:
                         page.locator(control).click()
                     with Image.open(grab.value.path()) as image:
                         assert image.size==size and image.getchannel('A').getextrema()==(0,255)
-                for kind in ['normal','occlusion','emission','grove','albedo']:
+                for kind in ['normal','occlusion','emission','grove','gate','albedo']:
                     page.locator('[data-frontage='+kind+']').tap()
                     expect(page.locator('#facade')).to_have_attribute('data-layer',kind)
                     with page.expect_download() as grab:
                         page.locator('#facade-save').click()
                     assert grab.value.suggested_filename.endswith(kind+'.png')
                     with Image.open(grab.value.path()) as image:
-                        assert image.size==((768,512) if kind=='grove' else (1024,512))
-                        if kind=='grove':
+                        assert image.size==((768,512) if kind=='grove' else (960,576) if kind=='gate' else (1024,512))
+                        if kind in ('grove','gate'):
                             assert image.getchannel('A').getextrema()==(0,255)
                         if kind in ['occlusion','emission']:
                             assert image.getchannel(0).tobytes()==image.getchannel(1).tobytes()
@@ -199,6 +199,41 @@ with sync_playwright() as pw:
         school.locator('input[type=range]').fill(end)
         expect(school).to_have_attribute('data-frame',end)
         assert school.get_attribute('data-result')=='clear'
+        school.locator('[data-work="2"]').tap()
+        state('ready')
+        expect(school).to_have_attribute('data-launch','one')
+        capture('grille')
+        if width==1280:
+            school.locator('select').select_option('chase')
+            expect(school).to_have_attribute('data-view','chase')
+            capture('portique')
+            school.locator('select').select_option('2d')
+            expect(school).to_have_attribute('data-view','2d')
+        if school.locator('[data-school-speed]').get_attribute('aria-pressed')!='true':
+            school.locator('[data-school-speed]').tap()
+        school.locator('[data-school-start]').tap()
+        state('drive')
+        page.wait_for_function("document.querySelector('.kart-school').dataset.launch==='go'",timeout=14000)
+        page.keyboard.down('ArrowUp')
+        expect(school).to_have_attribute('data-launch','hold')
+        state('result')
+        page.keyboard.up('ArrowUp')
+        assert school.get_attribute('data-result')=='launch'
+        capture('turbo')
+        school.locator('input[type=range]').fill('82')
+        expect(school).to_have_attribute('data-launch','two')
+        school.locator('input[type=range]').fill('151')
+        expect(school).to_have_attribute('data-launch','hold')
+        if width in (320,1280):
+            school.locator('[data-school-reset]').tap()
+            state('ready')
+            page.keyboard.down('ArrowUp')
+            page.keyboard.press('p')
+            state('drive')
+            expect(school).to_have_attribute('data-launch','release')
+            state('result')
+            page.keyboard.up('ArrowUp')
+            expect(school).to_have_attribute('data-result','early')
         if opts.base:
             page.keyboard.press('Escape')
             expect(school).to_have_count(0)

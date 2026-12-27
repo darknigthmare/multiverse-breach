@@ -335,6 +335,12 @@ const shots = [
  ["tablettes.png", "Yomi no Kage · Les tablettes", "À la tombée du jour, les fenêtres et les enseignes éclairent le chemin vers les trois maisons."],
  ["passeurs.png", "Les Passeurs · Atelier des tenues", "Détache le dos, la coiffe, le plastron et les outils. Les coupes changent avec le rôle du porteur."],
  ["assise.png", "École · Combinaison de course", "Fais tourner le pilote et compare le mouvement du casque et la prise du volant autour du siège fixe."],
+ ["ecole-portique.png", "Thalassa · Trois feux sur la grille", "Attends le vert et garde l’accélérateur enfoncé. Le feu orange invite à relâcher pour tenter un nouvel appui."],
+ ["ecole-grille.png", "Thalassa · Grille rétro", "En vue rétro, on retrouve les trois sondes, les fanions et le même départ. Le cadrage se resserre après le passage de la ligne."],
+ ["portiques.png", "Portiques · Les 24 univers originaux", "Chaque atelier signe la traverse du départ. Les deux cadrans de Meridian Clockwork partagent leur socle, le métier des Moires tend ses fils sous une toiture."],
+ ["ecole-architecture.png", "Atelier · Architecture du circuit", "Examine le profil du repère à chaque angle, puis détache le pigment, le relief, les ombres de contact ou les parties lumineuses de la façade."],
+ ["reperes.png", "Quartiers · 76 repères du parcours", "Les 24 escales originales ont chacune trois ou quatre ouvrages. Les mêmes volumes bordent leurs hauts chemins et leurs circuits."],
+ ["abords.png", "Abords · Vergers et récifs", "Six silhouettes par quartier. Observe les coraux, les balises, les troncs et les cimes qui prennent le vent."],
  ["grille-sondes.png", "The Crownless Sea · Grille de départ", "Retrouve les livrées avant le premier virage. Les pilotes prennent place dans des châssis indépendants."],
  ["precision.png", "Kart · Leçon de nuit", "Reste dans l’axe des marques jaunes du pont ou du tunnel. Les commandes de ralenti permettent de revoir ton geste."],
  ["ecluses.png", "Kart · Vue rétro", "Le décor de la voie longe l’accotement. Les marques de précision suivent la même trajectoire qu’en vue 3D."],
@@ -443,7 +449,7 @@ shots.forEach(([file,title,note],i) => {
   find('titre').textContent=title;
   find('legende').textContent=note;
   find('plein').href='captures/'+file;
-  find('plein').classList.toggle('wide',!['reperage.png','passeurs.png','precision.png','gantelet.png','ouverture.png','mosaiques.png','minuit.png','mirelle-minuit.png','raie.png','lumiere-mobile.png','arcades-mobile.png','coeur-mobile.png','facades-metiers.png','deux-services.png','coques-en-jeu.png','quais-revers.png','empreintes.png','matriarche.png','loge-rites.png','patrons.png','salles-basses.png','etages.png','riposte.png','perle.png','traversees.png','premieres.png','patrouilles.png','fileuse.png','fil.png','neris.png','armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
+  find('plein').classList.toggle('wide',!['ecole-architecture.png','portiques.png','reperes.png','ecole-portique.png','ecole-grille.png','reperage.png','passeurs.png','precision.png','gantelet.png','ouverture.png','mosaiques.png','minuit.png','mirelle-minuit.png','raie.png','lumiere-mobile.png','arcades-mobile.png','coeur-mobile.png','facades-metiers.png','deux-services.png','coques-en-jeu.png','quais-revers.png','empreintes.png','matriarche.png','loge-rites.png','patrons.png','salles-basses.png','etages.png','riposte.png','perle.png','traversees.png','premieres.png','patrouilles.png','fileuse.png','fil.png','neris.png','armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
   const image = find('plein').firstElementChild;
   image.alt=title;
   image.src='captures/'+file;
@@ -458,7 +464,8 @@ for (const [criterion,value,total] of [
  ['Hauts chemins · plans et retours optimaux',525,525],['Hauts chemins · repères reliés',1588,1588],
  ['Hauts chemins · passerelles à couleur',2985,2985],['Hauts chemins · relief et récit individuels',24,525],
  ['Circuits · modèles propres aux 24 univers originaux',76,76],['Circuits · atlas de façades',525,525],
- ['Circuits · variantes des abords',3150,3150],
+ ['Circuits · variantes des abords',3150,3150],['Circuits · portiques en 3D et en sprite',525,525],
+ ['École · séquences de départ contrôlées',3675,3675],
  ['Venelles · ordres des deux votes essayés',1050,1050],['Navettes · trajets autorisés vérifiés',28350,28350],
  ['Belvédères · observations confirmées',1575,1575],['Belvédères · peintures des univers originaux',24,24],
  ['Kart · circuits d’univers avec pont et tunnel',525,525],['École · leçons réussies sur la piste',1050,1050],

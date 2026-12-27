@@ -269,6 +269,18 @@ void main() {
     float emissive = smoothstep(0.56, 0.94, max(max(vColor.r, vColor.g), vColor.b));
     color = mix(color, vColor.rgb, emissive * 0.8);
   }
+  if (vColor.a>1.5) {
+    // Opaque launch bulbs are legible in standard mode and can bloom
+    // under the same exposure as the rest of the physical gantry.
+    alpha=1.;
+    color=vColor.rgb;
+#ifdef KART_FILM
+    color*=1.62;
+#ifdef KART_DETAIL
+    if(uEffects.w>.5)color*=1.43;
+#endif
+#endif
+  }
   if (uMaterial == 5.0 && uRacePaint.x > 0.5) {
     // Team marks are in model space. They follow all steering, rolling and
     // boost transforms. Player liveries and the original meshes stay untouched.

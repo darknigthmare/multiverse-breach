@@ -66,13 +66,16 @@ test('landmarks retain world identities and remain outside the continuous sprite
   const environment = getKartTrackEnvironment(engine.track);
   const snapshot = JSON.stringify(environment.landmarks);
   const seen = new Set();
-  for (let step = 0; step < 10; step += 1) {
+  // Include the wider field of view on the starting grid and the transition.
+  for (const time of [0,.26,.52,1]) for (let step = 0; step < 10; step += 1) {
+    engine.time = time;
     engine.player.angle = step / 10 * Math.PI * 2;
     for (const { landmark, projection } of engine.getUniverseLandmarkProjections()) {
       assert.ok(environment.landmarks.includes(landmark));
       assert.ok([projection.x, projection.y, projection.width, projection.height].every(Number.isFinite));
       const center = engine.width / 2 + engine.getRoadCurveOffset(projection.t);
-      const verge = 42 + (470 - 42) * projection.t ** 1.08;
+      const verge = engine.getRearRoadHalfWidth(projection.t);
+      if (time >= .52) assert.ok(verge >= 42 + (470 - 42) * projection.t ** 1.08);
       assert.ok(Math.abs(projection.x - center) >= verge + projection.width * .42 + 7.9);
       seen.add(landmark.kind);
     }

@@ -1,3 +1,4 @@
+import { catchLaunch,inLaunchWindow,launchPanel,launchSignal,startTime } from './kart/kartLaunch.js';
 import { cameraDepth, paintRetroTrack, paintRetroWorks, paintRetroSky, relativeDistance, retroAir, roadSections } from './kart/kartRetroRoad.js';
 import { startingRivals } from './kart/kartStartingGrid.js';
 import { roadsideSprite } from './kart/kartPropSprite.js';
@@ -65,7 +66,6 @@ const DRIFT_TIERS = [
 ];
 const MAX_DRIFT = DRIFT_TIERS.at(-1).at;
 const driftTier = charge => DRIFT_TIERS.findLastIndex(tier => charge + 1e-9 >= tier.at);
-const inLaunchWindow = countdown => countdown < 0.72 && countdown > 0.18;
 
 const buildTrackFragments = (track) => {
   const waypoints = track.waypoints || [];
@@ -679,7 +679,7 @@ export class EngineRace {
     this.gridHeading=startAngle;
     this.panorama2D=undefined;
     this.time = 0;
-    this.countdown = 2.6;
+    this.countdown = startTime;
     this.raceState = 'countdown';
     this.startBoostWindow = false;
     this.launchHeld = false;
@@ -960,18 +960,13 @@ export class EngineRace {
     return ahead || racers.sort((a, b) => distance(kart, a) - distance(kart, b))[0];
   }
 
-  update(dt) {
-    dt = clamp(dt, 0, 1 / 30);
-    this.messageTimer = Math.max(0, this.messageTimer - dt);
-    if (this.finished) {
-      this.updateParticles(dt);
-      return;
-    }
+  // The precision school stops the clock at release. All launch inputs,
+  // boost and shield decisions are the same in a real race and in practice.
+  advanceStartClock(dt) {
     const previousCountdown = this.countdown;
     if (previousCountdown > 0) {
       const { manualAccel, brake } = this.getPlayerInput();
-      this.startBoostWindow = manualAccel && !brake
-        && (this.startBoostWindow || (!this.launchHeld && inLaunchWindow(previousCountdown)));
+      this.startBoostWindow = catchLaunch(this,manualAccel,brake);
       this.launchHeld = manualAccel;
     }
     this.countdown = Math.max(0, this.countdown - dt);
@@ -998,6 +993,16 @@ export class EngineRace {
       this.spawnParticles(this.player.x, this.player.y, '#ffeb3b', 20);
       this.showMessage(this.lang === 'en' ? 'Perfect start!' : 'Départ parfait !');
     }
+  }
+
+  update(dt) {
+    dt = clamp(dt, 0, 1 / 30);
+    this.messageTimer = Math.max(0, this.messageTimer - dt);
+    if (this.finished) {
+      this.updateParticles(dt);
+      return;
+    }
+    this.advanceStartClock(dt);
     this.track.hazards = this.track.hazards
       .map(hazard => {
         if (hazard.baseX === undefined) {
@@ -1371,7 +1376,7 @@ export class EngineRace {
       routeLink: this.track.routeChoices.find(pad => this.isLinkedRoute(pad)
         && pad.progress > this.player.routeProgress)?.kind || null,
       driftTier: driftTier(this.player.driftCharge) + 1,
-      launchCue: this.startBoostWindow && this.countdown > 0 ? 'held' : inLaunchWindow(this.countdown) ? 'press' : '',
+      launchCue: {hold:'held',go:'press',release:'release'}[launchSignal(this).id]||'',
       trackFactor: road.factor,
       routeProgress: this.player.routeProgress
     };
@@ -1966,8 +1971,7 @@ export class EngineRace {
       return;
     }
     this.drawRaceCameraBackdrop(ctx);
-    this.drawRearRoad(ctx);
-    this.drawProjectedRaceObjects(ctx, guide);
+    this.drawRearRoad(ctx,true,guide);
     this.drawRearPlayerKart(ctx);
     this.drawSlipstreamWindLines(ctx);
     this.drawHud(ctx, guide);
@@ -1979,6 +1983,7 @@ export class EngineRace {
     const english = this.lang === 'en';
     let label = english ? 'DRIFT CHARGE' : 'CHARGE MINI-TURBO';
     if (this.startBoostWindow && this.countdown > 0) label = english ? 'HOLD ACC' : 'MAINTIENS ACC';
+    else if (launchSignal(this).id==='release') label = english ? 'RELEASE ACC' : 'RELÂCHE ACC';
     else if (this.countdown > 0 && inLaunchWindow(this.countdown)) label = english ? 'PRESS ACC!' : 'APPUIE SUR ACC !';
     else if (tierIndex >= 0) label = `TURBO ${tierIndex + 1}/3 · ${english ? 'RELEASE' : 'RELÂCHE'}`;
     else if (this.draftWindow > 0) label = english ? 'TAP ACC · BURST' : 'APPUIE SUR ACC';
@@ -2015,22 +2020,7 @@ export class EngineRace {
   }
 
   drawCountdown(ctx, width, height, centerY) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,.28)';
-    ctx.fillRect(0, 0, width, height);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff3b8';
-    ctx.font = 'bold 54px sans-serif';
-    ctx.fillText(String(Math.ceil(this.countdown)), width / 2, centerY);
-    if (this.startBoostWindow || inLaunchWindow(this.countdown)) {
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillStyle = '#071523';
-      ctx.fillRect(width / 2 - 72, centerY + 30, 144, 25);
-      ctx.fillStyle = '#90fff3';
-      ctx.fillText(this.startBoostWindow ? '✓ ACC' : 'ACC !', width / 2, centerY + 43);
-    }
-    ctx.restore();
+    launchPanel(ctx,this,width,height,centerY);
   }
 
   // WebGL owns world rendering only. The existing simulation, UI, minimap,
@@ -2460,15 +2450,17 @@ export class EngineRace {
     );
   }
 
-  drawRearRoad(ctx) {
+  drawRearRoad(ctx,withObjects=false,guide=null) {
     const environment = this.track.environment;
     const scene = this.getProjectedTrackSegments();
     this.drawFallbackRearRoad(ctx, scene);
+    this.drawTrackMarkings(ctx);
     const start=this.projectRoadObject(this.track.start||this.track.waypoints[0],0,90);
     if(start)this.drawProjectedFinishLine(ctx,start);
     paintRetroSky(ctx,this,scene,retroAir(this));
     if(environment)this.drawUniverseRaceLandmarks(ctx);
-    paintRetroWorks(ctx,scene,environment);
+    if(withObjects)this.drawProjectedRaceObjects(ctx,guide,scene);
+    else paintRetroWorks(ctx,scene,environment);
   }
 
   getPlayerRoadAnchor() {
@@ -2509,7 +2501,15 @@ export class EngineRace {
   getRearRoadVisualWidth(t) {
     const framing = lerp(96, this.track.previousRoadWidth ?? 96, .8);
     const cameraWidthBoost = this.track.roadWidth / framing;
-    return lerp(84,940,t ** 1.08) * cameraWidthBoost;
+    const width=lerp(84,940,t ** 1.08) * cameraWidthBoost;
+    if(this.time<.52&&(!this.practice||this.launchLesson)&&this.track.environment){
+      // Frame the entire crown on the grid, then ease back into the chase
+      // view as we pass under the beam. All paint and props share this scale.
+      const k=this.launchLesson?0:clamp(this.time/.52,0,1);
+      const grid=lerp(64,468,t ** 1.08)*this.track.roadWidth/96;
+      return lerp(grid,width,k*k*(3-2*k));
+    }
+    return width;
   }
 
   drawProjectedFinishLine(ctx,p) {
@@ -2583,7 +2583,7 @@ export class EngineRace {
     };
   }
 
-  drawProjectedRaceObjects(ctx, guide) {
+  drawTrackMarkings(ctx) {
     for (const turn of this.track.turns) {
       const gap = ((turn.progress - this.player.routeProgress + 1.5) % 1 - .5) * this.track.pathMetrics.totalLength;
       if (gap < -210 || gap > 510) continue;
@@ -2617,6 +2617,9 @@ export class EngineRace {
         }
       }
     }
+  }
+
+  drawProjectedRaceObjects(ctx, guide, scene) {
     const projected = [];
     for (const point of this.getScoutLine()) {
       const p = this.projectRoadObject(point);
@@ -2686,10 +2689,19 @@ export class EngineRace {
       const p = this.projectRoadObject(ghost);
       if (p) projected.push({ type: 'ghost', p, source: ghost });
     }
+    // Merge the already sorted scenery with the movable objects by distance
+    // along the road. No distant kart or paint should float over a near arch.
+    let drawn=0;
+    const paintUntil=distance=>{
+      if(!scene?.plan)return;
+      const start=drawn;
+      while(drawn<scene.ornaments.length&&scene.ornaments[drawn].gap>=distance)drawn++;
+      if(start<drawn)paintRetroWorks(ctx,scene,this.track.environment,start,drawn);
+    };
     projected
-      // Painter order: les elements eloignes passent avant les proches.
       .sort((a, b) => b.p.forward - a.p.forward)
       .forEach(entry => {
+        paintUntil(entry.p.forward);
         if (entry.type === 'timer') {
           const { x, y, scale, t } = entry.p;
           const half = this.getRearRoadHalfWidth(t);
@@ -2754,6 +2766,7 @@ export class EngineRace {
         if (entry.type === 'hazard') this.drawProjectedHazard(ctx, entry.source, entry.p);
         if (entry.type === 'projectile') this.drawProjectedProjectile(ctx, entry.source, entry.p);
       });
+    paintUntil(-Infinity);
     this.drawParticles(ctx);
   }
 

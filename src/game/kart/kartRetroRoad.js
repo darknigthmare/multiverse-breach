@@ -1,3 +1,5 @@
+import {launchSignal} from './kartLaunch.js';
+import {paintGantry} from './kartGantrySprite.js';
 import {groveTile} from './kartGroveSprite.js';
 import { AIR,sceneEffects } from '../sceneOptics.js';
 import { localAir,precipitation,raceWeather,sceneDaylight } from '../sceneDaylight.js';
@@ -70,6 +72,10 @@ export function roadSections(engine){
     const gap=slot*interval-position;
     if(spans.some(s=>gap>=s.start-10&&gap<=s.end+10))continue;
     ornaments.push({gap,p:row(gap),slot:mod(slot,Math.round(length/interval))});
+  }
+  const toStart=relativeDistance(0,position,length);
+  if(plan&&track.environment&&toStart>=near&&toStart<far){
+    ornaments.push({gap:toStart,p:row(toStart),gantry:track,signal:launchSignal(engine)});
   }
   ornaments.sort((a,b)=>b.gap-a.gap);
   return {plan,width:engine.width,strips,ornaments,covered:spans.some(s=>s.tunnel&&s.start<0&&s.end>0)};
@@ -345,13 +351,22 @@ function paintGrove(ctx,kind,plan,accent,n){
   ctx.restore();
 }
 
-export function paintRetroWorks(ctx,scene,environment){
+export function paintRetroWorks(ctx,scene,environment,from=0,to=scene.ornaments.length){
   if(!scene.plan)return;
   ctx.save();
   const {accent}=environment||classic;
-  for(const stamp of scene.ornaments){
-    const {span,p,slot}=stamp;
-    if(span){
+  for(let i=from;i<to;i++){
+    const stamp=scene.ornaments[i];
+    const {span,p,slot,gantry,signal}=stamp;
+    if(gantry){
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      // A sprite cannot pass over the camera. Let the beam clear the
+      // top of the view as the chase camera reaches the chequered line.
+      ctx.scale(p.roadScale,p.roadScale*(.71+.28*p.t));
+      paintGantry(ctx,gantry,signal);
+      ctx.restore();
+    }else if(span){
       if(span.tunnel)tunnel(ctx,stamp,scene.plan,accent);
       else bridge(ctx,stamp,scene.plan,accent);
     }else for(const side of [-1,1]){

@@ -1,3 +1,4 @@
+import { launchSignal } from './kartLaunch.js';
 import { facadeWidth,frontageAtlas,frontageMaps } from './kartFrontageArt.js';
 import { racePanorama,panoramaScale,horizonWidth } from './kartPanorama.js';
 import { pilotAction } from './kartPilotArt.js';
@@ -36,6 +37,7 @@ attribute vec4 aColor;
 uniform mat4 uViewProjection;
 uniform mat4 uModel;
 uniform vec4 uTint;
+uniform vec4 uLaunch;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vChassis;
@@ -46,6 +48,10 @@ void main() {
   vChassis = aPosition;
   vNormal = normalize((uModel * vec4(aNormal, 0.0)).xyz);
   vColor = aColor * uTint;
+  if(aColor.a > 1.5){
+    float onLight=step(aColor.a-1.,uLaunch.a);
+    vColor=vec4(mix(aColor.rgb,uLaunch.rgb,onLight),1.+onLight);
+  }
   gl_Position = uViewProjection * world;
 }`;
 
@@ -266,7 +272,7 @@ export class KartRenderer3D {
   _initializeGpu() {
     const gl = this.gl;
     this.meshProgram = createProgram(gl, MESH_VERTEX, MESH_FRAGMENT,
-      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint', 'uWind']);
+      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint', 'uWind','uLaunch']);
     this.programs.add(this.meshProgram.program);
     this.spriteProgram = createProgram(gl, SPRITE_VERTEX, SPRITE_FRAGMENT,
       ['aPosition', 'aUv'], ['uViewProjection', 'uOrigin', 'uRight', 'uSize', 'uTexture', 'uOpacity', 'uGhost', 'uEye', 'uFog', 'uFogRange']);
@@ -740,6 +746,7 @@ export class KartRenderer3D {
     gl.uniform3fv(u.uEye, this.camera.eye);
     gl.uniform3fv(u.uFog, this.light.haze);
     if(u.uWind!=null)gl.uniform2f(u.uWind,this.windPhase,this.wind);
+    if(u.uLaunch!=null)gl.uniform4fv(u.uLaunch,this.launch);
     if (this.cameraMode === 'overview') {
       const d = Math.hypot(...this.camera.eye.map((v, i) => v - this.camera.target[i]));
       gl.uniform2f(u.uFogRange, d + 250, d + 1200);
@@ -1176,6 +1183,8 @@ export class KartRenderer3D {
     const breeze=(this.effects&AIR)&&this.light.weather?precipitation[this.light.weather]?.[1]||0:0;
     this.wind=breeze?Math.sign(breeze)*(.8+Math.min(1.7,Math.abs(breeze)/27)):0;
     this.windPhase=((engine.time||0)%144)*(Math.PI/72);
+    const signal=launchSignal(engine);
+    this.launch=colorRgba(signal.col,signal.n);
     if (this.cinematic) this._shadowPass(engine);
     this._reflectSea();
     gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

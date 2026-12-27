@@ -1,6 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {districtHorizon} from '../../src/game/architecturalHorizons.js';
-import {courseGrove,courseProps,propEnglish,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
+import {courseGate,courseGrove,courseProps,propEnglish,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
 
 
 function Panel({track,lang,save}){
@@ -13,8 +13,8 @@ function Panel({track,lang,save}){
     l.label?.[lang]||(typeof l.label==='string'?l.label:l.kind);
   const prefix=districtHorizon(track.universe).key;
   const objectName=prefix+'-'+String(index+1).padStart(2,'0')+'-'+prop.kind;
-  const grove=map==='grove',tabs=[...mapKinds,'grove'];
-  const names=t(['Albédo','Normales','Occlusion','Émission','Abords'],['Albedo','Normals','Occlusion','Emission','Roadside']);
+  const grove=map==='grove',gantry=map==='gate',tabs=[...mapKinds,'grove','gate'];
+  const names=t(['Albédo','Normales','Occlusion','Émission','Abords','Portique'],['Albedo','Normals','Occlusion','Emission','Roadside','Gantry']);
   const filename=(canvas,id)=>canvas.toBlob(blob=>{
     if(blob)save(blob,id+'.png');
   });
@@ -38,7 +38,9 @@ function Panel({track,lang,save}){
   useLayoutEffect(()=>{
     const c=sheet.current,g=c.getContext('2d');
     g.clearRect(0,0,c.width,c.height);
-    g.drawImage(map==='grove'?courseGrove(track):frontageCanvas(track,map),0,0);
+    const source=map==='gate'?courseGate(track):
+      map==='grove'?courseGrove(track):frontageCanvas(track,map);
+    g.drawImage(source,0,0);
   },[track,map]);
   return <section className="course-workshop book-settings" aria-label={track.universe}>
     <div>
@@ -71,11 +73,13 @@ function Panel({track,lang,save}){
         {tabs.map((k,j)=><button type="button" key={k} data-frontage={k} aria-pressed={map===k}
           onClick={()=>choose(k)}>{names[j]}</button>)}
       </div>
-      <canvas ref={sheet} id="facade" width={grove?768:1024} height={512} data-layer={map}
+      <canvas ref={sheet} id="facade" width={gantry?960:grove?768:1024} height={gantry?576:512} data-layer={map}
         aria-label={names[tabs.indexOf(map)]+' · '+track.universe}/>
-      <p className="prop-info">{grove?t('Abords · 768 × 512 px','Roadside · 768 × 512 px'):t('Façades et portique · 1 024 × 512 px','Buildings and gantry · 1,024 × 512 px')}</p>
+      <p className="prop-info">{gantry?t('Portique · 960 × 576 px','Gantry · 960 × 576 px'):grove?t('Abords · 768 × 512 px','Roadside · 768 × 512 px'):t('Façades et portique · 1 024 × 512 px','Buildings and gantry · 1,024 × 512 px')}</p>
       <button id="facade-save" onClick={()=>filename(sheet.current,prefix+'-'+map)}>{t('Exporter','Export')+' · '+names[tabs.indexOf(map)]+' PNG'}</button>
-      <p>{grove?t('Six variations du bord de piste en 3 × 2 cases transparentes de 256 px. Place la base au point (128, 244).',
+      <p>{gantry?t('Aligne le milieu de la grille sur (480, 543). Les trois feux passent au vert pendant la fenêtre du turbo.',
+        'Align the middle of the grid with (480, 543). The three lights turn green during the boost window.'):
+        grove?t('Six variations du bord de piste en 3 × 2 cases transparentes de 256 px. Place la base au point (128, 244).',
         'Six roadside variants in a 3 × 2 grid of transparent 256 px cells. Align each base with (128, 244).'):
         t('De gauche à droite, tour, boutique, hangar et horloge. En bas, pilier, fanion, colonne et frise. Ces huit motifs habillent les façades et la grille de départ de ce circuit.',
         'Left to right, tower, shop, hangar and clock. Below, pier, pennant, column and frieze. These eight patterns dress the façades and the starting grid of this course.')}</p>

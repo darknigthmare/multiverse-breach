@@ -1,3 +1,5 @@
+import {gateSheet} from '../../src/game/kart/kartGantrySprite.js';
+import {launchSignal} from '../../src/game/kart/kartLaunch.js';
 import {kartTopography} from '../../src/game/kart/kartTopography.js';
 import {groveSheet} from '../../src/game/kart/kartGroveSprite.js';
 import {circuitMonument} from '../../src/game/kart/kartMonuments.js';
@@ -12,6 +14,7 @@ export const mapKinds=['albedo','normal','occlusion','emission'];
 export const courseProps=track=>track.environment.landmarks.filter(l=>!l.decorative);
 export const propEnglish=(track,l)=>l.labelEn||circuitMonument(track.universe,l)?.en||l.label?.en;
 export const propSize=384;
+export const courseGate=(track,seconds=.45)=>gateSheet(track,launchSignal({countdown:seconds}));
 export const courseGrove=track=>groveSheet(kartTopography(track));
 export const groveKind=track=>kartTopography(track)?.planting;
 export const propAnchor=[propSize/2,propSize-3];

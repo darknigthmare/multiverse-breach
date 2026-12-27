@@ -56,8 +56,7 @@ test('A continuous surface reaches the horizon, with exactly the same deck, tunn
       assert.ok(Math.abs(span-(gate.span*.5+Math.min(gate.span*.5,backRange)))<1e-4);
       const mark=engine.projectRoadObject({x,y},index);
       assert.ok(Math.abs(mark.y-(engine.height-92))<1e-6);
-      engine.drawRearRoad(context);
-      engine.drawProjectedRaceObjects(context,null);
+      engine.drawRearRoad(context,true);
       assert.equal(JSON.stringify(engine.player),before);
       passed++;
     }
@@ -163,4 +162,22 @@ test('All six silhouettes per district stay within their planting radius, with f
   }
   assert.equal(families.size,12);assert.equal(flexible+stiff,3150);
   t.diagnostic(JSON.stringify({flexible,stiff,largest}));
+});
+
+test('The gantry covers distant karts and paint, but a vehicle already in front stays visible',()=>{
+  const lesson=new KartLesson(tracks[0].id,undefined,2);
+  const e=lesson.engine,{context}=mock();
+  const scene=e.getProjectedTrackSegments();
+  const gate=scene.ornaments.find(o=>o.gantry);
+  assert.ok(gate&&Math.abs(gate.gap)<.01);
+  const steps=[],markings=e.drawTrackMarkings.bind(e),project=e.projectRoadObject.bind(e);
+  e.drawTrackMarkings=ctx=>{steps.push('paint');markings(ctx);};
+  e.getProjectedTrackSegments=()=>({...scene,ornaments:[gate]});
+  e.opponents=[{name:'near',forward:-7},{name:'far',forward:80}];
+  e.projectRoadObject=(point,...args)=>e.opponents.includes(point)?point:project(point,...args);
+  e.drawProjectedOpponent=(ctx,kart)=>steps.push(kart.name);
+  context.translate=(x,y)=>{if(x===gate.p.x&&y===gate.p.y)steps.push('gate');};
+  e.drawRearRoad(context,true);
+  assert.deepEqual(steps,['paint','far','gate','near']);
+  lesson.dispose();
 });

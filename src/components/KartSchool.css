@@ -120,3 +120,24 @@
   .ks-stats{padding-top:6px;grid-template-columns:1fr 1fr auto}
   .ks-stats>div:last-child{grid-column:auto}
 }
+.kart-school[data-lesson="2"] .ks-driving{grid-template-columns:1.35fr 1fr 1fr}
+.ks-launch{
+  position:absolute;display:flex;align-items:center;gap:14px;inset:auto 10% 12px;
+  padding:12px 20px;background:#030e1cee;border:1px solid #60839a;border-radius:8px;
+  font:750 17px/1.1 system-ui;font-variant-numeric:tabular-nums;color:#fff4c9;pointer-events:none
+}
+.ks-lamps{display:flex;gap:6px}
+.ks-lamps i{height:20px;aspect-ratio:1;border:2px solid #7595a2;border-radius:50%;background:#102336}
+.ks-lamps [data-lit=true]{background:var(--tone);border-color:#ffe8b6;box-shadow:0 0 7px var(--tone)}
+.ks-pulse{flex:1;position:relative;height:9px;background:#264059}
+.ks-pulse b,.ks-pulse i,.ks-pulse u{position:absolute;background:var(--school-green);top:0;bottom:0}
+.ks-pulse b::after{content:'';position:absolute;left:50%;width:2px;height:100%;background:#07737e}
+.ks-pulse i,.ks-pulse u{width:3px;top:-7px;bottom:-7px;background:white;box-shadow:0 0 0 1px #071625}
+.ks-pulse u{width:7px;top:-5px;bottom:-5px;background:#ffc363}
+.ks-launch span{min-width:6ch;white-space:nowrap}
+@media(max-width:620px){
+  .ks-launch{inset:auto 4% 5px;padding:8px;gap:9px;font-size:13px}
+  .ks-lamps{gap:4px}
+  .ks-lamps i{height:13px}
+  .kart-school .ks-pair button{padding-inline:6px}
+}

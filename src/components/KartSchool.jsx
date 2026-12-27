@@ -1,4 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import { launchEarly,launchLate,startTime } from '../game/kart/kartLaunch.js';
 import { openClassroom } from '../game/kart/kartClassroom.js';
 import { KART_MODEL_SCALE } from '../game/kart/kartModel.js';
 import './KartSchool.css';
@@ -18,7 +19,25 @@ function PathTrace({track,state}){
     {position&&<circle cx={position.x} cy={position.y} r="25" fill="#fcfffe"/>}
   </svg>;
 }
+const pct=t=>100-100*t/startTime+'%';
+const timer=(n,fr)=>n==null?'—':(fr?n.toFixed(2).replace('.',','):n.toFixed(2))+' s';
+function LaunchTrace({cue,fr}){
+  const {time,signal,pressedAt}=cue;
+  return <div className="ks-launch" style={{'--tone':signal.col}}>
+    <div className="ks-lamps" aria-hidden="true">
+      {[1,2,3].map(n=><i key={n} data-lit={n<=signal.n}/>)}
+    </div>
+    <div className="ks-pulse" aria-hidden="true">
+      <b style={{left:pct(launchEarly),right:100*launchLate/startTime+'%'}}/>
+      {pressedAt!=null&&<u style={{left:pct(pressedAt)}}/>}
+      <i style={{left:pct(time)}}/>
+    </div>
+    <span>{timer(time,fr)}</span>
+  </div>;
+}
 const labels={
+  launch:['Départ parfait !','Perfect start!'],idle:['Aucun appui','No input'],early:['Appui trop tôt','Too early'],
+  late:['Appui trop tard','Too late'],brake:['Frein engagé','Brake held'],released:['Accélérateur relâché','Released early'],
   timeout:['Temps écoulé','Time up'],missed:['Marque dépassée','Mark skipped'],
   wide:['Hors de la cible','Outside the target'],clear:['Passage réussi','Section cleared']
 };
@@ -52,7 +71,8 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
   };
   const driving=state?.phase==='drive',result=state?.phase==='result',paused=state?.phase==='pause';
   const movie=state?.replay;
-  const captions=[t('Pont','Bridge'),t('Tunnel','Tunnel')];
+  const launch=state?.target===2;
+  const captions=[t('Pont','Bridge'),t('Tunnel','Tunnel'),t('Grille','Grid')];
   const where=side=>side===1?t('Droite','Right'):side===-1?t('Gauche','Left'):t('Centre','Centre');
   const cue=state?.cue;
   const input=(key,title,icon,held)=><button type="button" className="ks-steer" data-drive={key}
@@ -71,6 +91,7 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
     }} onKeyUp={()=>command('release',-1)} onBlur={()=>command('release',-1)}
     onContextMenu={e=>e.preventDefault()}><b aria-hidden="true">{icon}</b><span>{title}</span></button>;
   const message=!state?'':result&&!movie?labels[state.reason][fr?0:1]:paused?t('En pause','Paused'):
+    launch?(state.phase==='ready'?t('Lance le décompte','Start the countdown'):cue.signal[lang==='fr'?'fr':'en']):
     (cue.side===0?(guided?t('Relâche la direction','Release steering'):t('Vise le centre','Aim for centre')):
       (fr?'Prends à '+where(cue.side).toLowerCase():'Keep '+where(cue.side).toLowerCase()));
   function main(){
@@ -78,11 +99,12 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
   }
   return <section ref={root} tabIndex={-1} aria-label={t('École de précision','Precision school')}
     data-phase={state?.phase} data-view={state?.view} data-mark={cue?.id} data-side={cue?.side}
-    data-frame={state?.position} data-result={state?.reason} className="kart-school">
+    data-frame={state?.position} data-result={state?.reason} className="kart-school"
+    data-lesson={state?.target} data-launch={cue?.signal?.id} data-school-held={cue?.held}>
     <header>
       <div>
         <small>{t('École de précision','Precision school')} · {track.universe||'Nexus'}</small>
-        <h2>{state?.plan.gates[1].name[fr?0:1]||track.name[lang]}</h2>
+        <h2>{launch?t('Le départ parfait','The perfect start'):state?.plan.gates[1].name[fr?0:1]||track.name[lang]}</h2>
       </div>
       <div className="ks-pair">{captions.map((c,id)=><button key={c} type="button"
         data-work={id} aria-pressed={state?.target===id} onClick={()=>command('restart',id)}>{c}</button>)}</div>
@@ -95,12 +117,14 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
         <div className="ks-readout">
           <div className="ks-next">
             <small>{movie?t('Ralenti ×0,25','Slow motion ×0.25'):result?t('Bilan','Result'):
-              ('0'+(cue.id+1)+' / 02')} · {result&&!movie?(state.score+'/100'):Math.ceil(cue.distance)+' m'}</small>
+              launch?t('Appui','Press'):('0'+(cue.id+1)+' / 02')} · {result&&!movie?(state.score+'/100'):
+              launch?timer(cue.pressedAt,fr):Math.ceil(cue.distance)+' m'}</small>
             <strong role="status">{message}</strong>
           </div>
-          <PathTrace track={track} state={state}/>
+          {!launch&&<PathTrace track={track} state={state}/>}
         </div>
-        {(!result||movie)&&<div className="ks-instruments">
+        {launch?<LaunchTrace cue={cue} fr={fr}/>:
+          (!result||movie)&&<div className="ks-instruments">
           <span>{Math.round(cue.speed)} km/h</span>
           <div className="ks-meter" aria-hidden="true">
             <i style={{left:(50+Math.max(-46,Math.min(46,(cue.error||0)*13)))+'%',opacity:cue.error==null?0:1}}/>
@@ -112,6 +136,10 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
     {state&&<>
       {result?<div className="ks-results">
         <div className="ks-stats">
+          {launch&&<>
+            <div><small>{t('Appui avant départ','Press before start')}</small><strong>{timer(state.trace.at(-1).pressedAt,fr)}</strong></div>
+            <div><small>{t('Impulsion','Launch speed')}</small><strong>{Math.round(state.trace.at(-1).speed*3.6/KART_MODEL_SCALE)} km/h</strong></div>
+          </>}
           {state.plan.gates.map((gate,i)=><div key={i}>
             <small>{i+1} · {where(gate.side)}</small>
             <strong>{scoreAt(state.marks[i],t)}</strong></div>)}
@@ -126,12 +154,14 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
             {t('Réessayer','Retry')}</button>
         </div>
       </div>:<div className="ks-driving">
-        {input('left',t('Gauche','Left'),'←',state.turn<0)}
-        {input('right',t('Droite','Right'),'→',state.turn>0)}
+        {launch?input('up',t('Accélérer','Accelerate'),'↑',cue.held):<>
+          {input('left',t('Gauche','Left'),'←',state.turn<0)}
+          {input('right',t('Droite','Right'),'→',state.turn>0)}
+        </>}
         <button type="button" className="ks-start" onClick={main} data-school-start>
           {driving?'Pause':paused?t('Reprendre','Resume'):t('Départ','Start')}</button>
         {input('down',t('Frein','Brake'),'↓',state.brake)}
-        {input('space',t('Dérapage','Drift'),'⇧',state.drift)}
+        {!launch&&input('space',t('Dérapage','Drift'),'⇧',state.drift)}
       </div>}
       <div className="ks-settings">
         <select value={state.fallback?'2d':perspective} disabled={state.fallback} aria-label={t('Caméra','Camera')}
@@ -140,17 +170,19 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
           <option value="overview">{t('Plan 3D','3D map')}</option>
           <option value="2d">{t('Rétro 2D','Retro 2D')}</option>
         </select>
-        <button type="button" aria-pressed={guided} disabled={driving||paused} data-school-assist
-          onClick={()=>setGuided(!guided)}>{guided?t('Direction assistée','Steering assist'):t('Direction libre','Free steering')}</button>
+        {!launch&&<button type="button" aria-pressed={guided} disabled={driving||paused} data-school-assist
+          onClick={()=>setGuided(!guided)}>{guided?t('Direction assistée','Steering assist'):t('Direction libre','Free steering')}</button>}
         <button type="button" aria-pressed={slow} data-school-speed onClick={()=>setSlow(!slow)}>
           {slow?t('Vitesse ×0,5','Speed ×0.5'):t('Vitesse ×1','Speed ×1')}</button>
         {!result&&<button type="button" data-school-reset onClick={()=>command('restart')}>{t('Replacer','Reset')} · R</button>}
       </div>
       {state.fallback&&<p role="status">{t('3D indisponible sur cet écran. La vue 2D prend le relais.',
         '3D is unavailable on this display. Switched to the 2D view.')}</p>}
-      <p>{t('Accélération automatique. Maintiens ← ou → jusqu’à la première marque jaune. Reviens au centre pour la seconde.',
+      <p>{launch?t('Lance le décompte. Attends les trois feux verts, appuie sur ↑, Z ou ACC, puis maintiens jusqu’au départ. Vise 0,45 s sur la barre. Freiner annule le turbo. P pour mettre en pause. V pour revoir ton geste.',
+        'Start the countdown. Wait for three green lights, press ↑, W or ACC and hold until the start. Aim for 0.45 s on the bar. Braking cancels the boost. P pauses. V replays your input.'):
+        t('Accélération automatique. Maintiens ← ou → jusqu’à la première marque jaune. Reviens au centre pour la seconde.',
         'Automatic throttle. Hold ← or → up to the first yellow mark. Return to the centre for the second.')}{' '}
-        {t('Frein ↓ · Dérapage Maj · Pause P · Ralenti V. Les essais ne comptent pas en carrière.',
+        {!launch&&t('Frein ↓ · Dérapage Maj · Pause P · Ralenti V. Les essais ne comptent pas en carrière.',
           'Brake ↓ · Drift Shift · Pause P · Replay V. Practice runs are separate from career results.')}</p>
     </>}
   </section>;

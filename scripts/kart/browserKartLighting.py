@@ -47,6 +47,27 @@ with sync_playwright() as pw:
         return stats
 
     baseline = frame('baseline')
+    # Both programs receive the actual launch colour and lamp count. No
+    # mesh or texture upload is necessary when a held input changes.
+    def lamps():
+        return page.evaluate("""() => {
+          const t=race.countdown,armed=race.startBoostWindow,held=race.launchHeld;
+          const values=[],scene=renderer.sceneMesh;
+          for(const [seconds,acc,boost] of [[2.3,false,false],[1.41,false,false],[.93,false,false],
+            [.57,false,false],[.45,true,true],[.45,true,false],[.1,false,false]]){
+            race.countdown=seconds;race.startBoostWindow=boost;race.launchHeld=acc;
+            renderer.draw(race);
+            const shader=renderer.meshProgram;
+            values.push(Array.from(gl.getUniform(shader.program,shader.uniforms.uLaunch)));
+          }
+          race.countdown=t;race.startBoostWindow=armed;race.launchHeld=held;
+          if(scene!==renderer.sceneMesh||gl.getError())throw Error('Signal replaced scenery');
+          return values;
+        }""")
+    sequence = lamps()
+    assert [v[3] for v in sequence]==[1,2,3,3,3,3,1]
+    assert sequence[0][0]>sequence[0][1] and sequence[3][1]>sequence[3][0]
+    assert sequence[3]==sequence[4] and sequence[5][0]>sequence[5][1]>.6
     # Exhaust only the frontage allocation. The base geometry must still
     # draw, and the next successful upload must restore exactly the same view.
     no_sheet = page.evaluate("""() => {
@@ -89,6 +110,7 @@ with sync_playwright() as pw:
     assert frame('standard-return')['drawCalls'] == baseline['drawCalls']
     page.evaluate("document.documentElement.dataset.gameEffects='15'")
     enhanced=frame('kart-enhanced')
+    assert lamps()==sequence
     # The shadow and colour programs must agree on moving foliage. A render
     # without atmosphere or with reduced motion must retain the fixed trees.
     assert page.evaluate("""() => {
