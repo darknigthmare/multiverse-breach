@@ -1,3 +1,4 @@
+import { streetPlate,frontageBrief } from './streetBrief.js';
 import { getUniverseHubId } from '../../src/game/mosaicHubId.js';
 import { localClimate } from '../../src/game/mosaicCityClimate.js';
 import { traversePlan,traverseStart,runTraverse,jumpPreview,packTraverse,traverseKey,span } from '../../src/game/mosaicTraverse.js';
@@ -27,8 +28,10 @@ export function design(world,phase=1,west=false){
     s=p;keys.push(input);
   }
   if(!s.finish||s.perfect!==7)throw Error(world+' incomplete');
+  const sectors=streetPlate(world);
   const data={world,id,west,street:plan.code,span,startX:plan.startX,exitX:plan.endX,phase,
-    incident:lane.incident,works:lane.options,tram,summit:sky.title,final:sky.final,
+    incident:lane.incident,works:lane.options,tram,sectors,
+    briefs:sectors.map(b=>['fr','en'].map(lang=>frontageBrief(lane,b,lang,west))),summit:sky.title,final:sky.final,
     blocks:plan.blocks.map(b=>({...b,style:streetStyles[b.kind]})),
     run:{code:packTraverse(keys),ticks:s.tick,stops:poses.map(p=>p.tick)}};
   function render(frame=0){

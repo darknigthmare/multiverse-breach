@@ -54,12 +54,13 @@ with sync_playwright() as pw:
                 if(!src.startsWith('data:image/'+ext+';'))throw Error('Missing canvas encoder '+ext);
                 pages[name]=src.split(',')[1];
               }
-              const {street,startX,exitX,blocks,run}=back.data;
-              return {data:{...data,returnTrip:{street,startX,exitX,blocks,run,west:true}},pages};
+              const {street,startX,exitX,blocks,run,briefs}=back.data;
+              return {data:{...data,returnTrip:{street,startX,exitX,blocks,run,briefs,west:true}},pages};
             }""",[world,ext])
             info=item['data']
             assert info['world']==world and len(info['run']['stops'])==3,world
             back=info['returnTrip']
+            assert all(len(p['briefs'])==9 and all(len(b)==2 for b in p['briefs']) for p in (info,back))
             assert len(back['run']['stops'])==3 and back['exitX']==info['startX'],world
             assert len({b['i'] for plan in [back,info] for b in plan['blocks'] if b['bit']})==6,world
             for key in ('fronts','walkway','car'):assert item['pages'][key]!=item['pages']['west-'+key],world
@@ -98,6 +99,8 @@ Les trois bits 1, 2 et 4 repèrent les cachets de la tournée. La rampe fait 192
 Superpose fronts et walkway sur un décor backdrop. Les calques de rue font 3 888 × 540 px.
 Dans la fenêtre de 960 × 540, le panorama défile de 660 px pendant que la rue avance de 2 928 px.
 Le pied de la navette car est à (83,111) sur une cellule de 166 × 154. Place-la au bout de la route.
+Les champs briefs contiennent les consignes françaises et anglaises pour chaque secteur et chaque sens.
+Dans le carnet, le plan des neuf secteurs permet de les enregistrer en TXT avec les sprites de 432 × 540 px.
 Les quatre calques sont aussi téléchargeables séparément en PNG dans le carnet des promenades.
 Le champ run conserve les commandes de démonstration et les temps en soixantièmes de seconde.
 Les votes et les voyageurs proviennent de la rue du quartier. Les deux dénouements peuvent être lus dans chaque langue.

@@ -2,6 +2,7 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import routes from '../src/game/districtRoutes.json' with {type:'json'};
 import assert from 'node:assert/strict';
+import { streetPlate,frontageBrief } from './bibleCite/streetBrief.js';
 import { streetLift } from '../src/game/mosaicTraverseArt.js';
 import { makeTraverseSession,traverseButton } from '../src/game/mosaicTraverseControl.js';
 import { filterCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
@@ -110,6 +111,35 @@ test('District stories preserve the existing 525 routes, bells, doors, shuttle t
   assert.equal(layouts.length,525);
   assert.equal(createHash('sha256').update(JSON.stringify(layouts)).digest('hex'),
     'd5f54401ef4a29e2d39289e94d7d4221ea4fa49f9b7a6acda906da403a2a2701');
+});
+
+test('Both sets of drawing notes reproduce all street joints, windows and landing widths',t=>{
+  const kinds=new Set();
+  for(const w of worlds){
+    const street=lanesFor(arcadePlan(interiorFor(w))),plates=streetPlate(w);
+    assert.equal(plates.length,9);
+    for(const [i,b] of plates.entries()){
+      kinds.add(b.kind);
+      if(i)assert.equal(plates[i-1].right,b.left);
+      assert.equal(b.at,432*i+216);
+      for(const west of [false,true]){
+        const plan=traversePlan(w,west);
+        assert.equal(streetY(plan,432*i),b.left);
+        assert.equal(streetY(plan,432*i+432),b.right);
+        assert.equal(streetY(plan,432*i+96),b.y);
+        assert.equal(streetY(plan,432*i+336),b.y);
+        for(const [j,lang] of ['fr','en'].entries()){
+          const text=frontageBrief(street,b,lang,west);
+          assert.ok(!text.includes('undefined'));
+          assert.ok(text.includes(street.incident[j]));
+          assert.ok(text.includes('x = '+(216-b.half)+'…'+(216+b.half)));
+          assert.equal(text.includes(j?'184 to 248':'184 à 248'),!!plan.blocks[i].bit);
+        }
+      }
+    }
+  }
+  assert.equal(kinds.size,26);
+  t.diagnostic(kinds.size+' types · '+worlds.length*9+' sectors · '+worlds.length*36+' notes');
 });
 
 test('A saved time is derived only from a complete replay on this route. Partial and trailing inputs are rejected',()=>{

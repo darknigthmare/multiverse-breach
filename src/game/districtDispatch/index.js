@@ -6,6 +6,10 @@ import { folio05 } from './folio05.js';
 import { folio06 } from './folio06.js';
 import { folio07 } from './folio07.js';
 import { folio08 } from './folio08.js';
+import { folio09 } from './folio09.js';
+import { folio10 } from './folio10.js';
+import { folio11 } from './folio11.js';
+import { folio12 } from './folio12.js';
 
 // The two works follow the founding incident in the local street.
 // Affixing a new story never moves a door or invalidates a crossing.
@@ -17,7 +21,11 @@ export const dispatches={
   ...folio05,
   ...folio06,
   ...folio07,
-  ...folio08
+  ...folio08,
+  ...folio09,
+  ...folio10,
+  ...folio11,
+  ...folio12
 };
 export function dispatchFor(world){
   return Object.hasOwn(dispatches,world)?dispatches[world]:null;

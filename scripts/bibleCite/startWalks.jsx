@@ -1,5 +1,7 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import StreetPlate from './StreetPlate.jsx';
+import {streetPlate} from './streetBrief.js';
 import StreetTraverse from '../../src/components/StreetTraverse.jsx';
 import {interiorFor} from '../../src/game/mosaicInterior.js';
 import {arcadePlan} from '../../src/game/mosaicArcades.js';
@@ -127,6 +129,7 @@ export function Walks(){
   }
   useEffect(()=>{
     function control(e){
+      if(e.target?.closest?.('.street-plate')&&!['Escape','p','P'].includes(e.key))return;
       if(fitting||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
       if(['p','escape'].includes(e.key.toLowerCase())){
         e.preventDefault();if(!e.repeat)freeze();
@@ -181,6 +184,7 @@ export function Walks(){
     </div>
     {post?<div>
       <p><strong>{lane.title[lang==='fr'?0:1]}</strong> · {lane.incident[lang==='fr'?0:1]}</p>
+      <StreetPlate {...{lane,west,id,phase,effects,lang,download}} onTurn={()=>setWest(w=>!w)} scene={ref} tram={transitStory(lane)} walk={plan}/>
       <details className="ridge-export"><summary>{t('Rues et calques','Streets and layers')} · 3 888 × 540</summary>
         <div>
           {postLayers.map(([name,fr,en])=><button type="button" key={name} data-post-layer={name} onClick={()=>{
@@ -188,7 +192,7 @@ export function Walks(){
           }}>{t(fr,en)} · PNG</button>)}
           <button type="button" data-post-json onClick={()=>{
             const p=traversePlan(world,west);
-            const data={world,id,west,street:p.code,span,startX:p.startX,exitX:p.endX,phase,incident:lane.incident,works:lane.options,
+            const data={world,id,west,street:p.code,span,startX:p.startX,exitX:p.endX,phase,sectors:streetPlate(world),incident:lane.incident,works:lane.options,
               tram:transitStory(lane),summit:plan.title,final:plan.final,
               blocks:p.blocks.map(b=>({...b,style:streetStyles[b.kind]}))};
             download(id+(west?'-retour':'-traverse')+'.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));

@@ -49,10 +49,12 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Repères nommés du circuit accessibles à pied depuis la boucle extérieure | **1 588/1 588 · 100 %** |
 | Cité | Passerelles qui se débloquent avec la bonne couleur ou le feu associé | **2 985/2 985 · 100 %** |
 | Cité | Relief, titre et dénouement des hauts chemins écrits sur mesure | **24/525 · 4,57 %** |
-| Écriture | Venelles avec deux projets, trois voyageurs, ligne, dénouement et retour des hauteurs écrits individuellement | **200/525 · 38,10 %** |
-| Traverse | Rues de neuf secteurs placés à la main avec deux tournées de trois plis | **200/525 · 38,10 %** |
-| Traverse | Tournées distinctes à l’aller et au retour | **400/1 050 · 38,10 %** |
-| Traverse | Réceptions au centre vérifiées sur les tracés publiés | **1 200/1 200 · 100 %** |
+| Écriture | Venelles avec deux projets, trois voyageurs, ligne, dénouement et retour des hauteurs écrits individuellement | **300/525 · 57,14 %** |
+| Traverse | Rues de neuf secteurs placés à la main avec deux tournées de trois plis | **300/525 · 57,14 %** |
+| Traverse | Tournées distinctes à l’aller et au retour | **600/1 050 · 57,14 %** |
+| Traverse | Réceptions au centre vérifiées sur les tracés publiés | **1 800/1 800 · 100 %** |
+| Traverse | Secteurs illustrés avec raccords de terrain et deux calques isolables | **2 700/4 725 · 57,14 %** |
+| Traverse | Consignes de dessin composées depuis le plan, par secteur, sens et langue | **10 800/18 900 · 57,14 %** |
 | Décors | Panoramas dessinés spécialement pour les univers originaux | **24/24 · 100 %** |
 | Décors | Autres panoramas composés à partir des commerces et des toits du quartier | **501/501 · 100 %** |
 | Kart | Modèles en volume dessinés individuellement pour les repères nommés des 24 univers originaux | **76/76 · 100 %** |

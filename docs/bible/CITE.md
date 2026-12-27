@@ -3013,11 +3013,17 @@ En passant près du centre d’un balcon numéroté, tu prends le pli. Pose les 
 
 À Westminster, l’affiche entendue sur le pont revient dans les mains de la colleuse et les trois adresses retrouvent une lumière au retour des hauteurs. À Ado, l’intérimaire passe sa fiche à l’envers et le dernier signe vient de la fenêtre dorée. La navette et les hauteurs se jouent dans l’ordre que tu veux.
 
-Les 200 premières rues couvrent les 24 univers originaux et 176 autres quartiers. Leur tracé latéral se compose de neuf secteurs choisis à la main, avec 26 familles de façades. Un exemple par famille peut apparaître dans plusieurs rues. Cette mesure est distincte du dessin des plans en losanges. Les seuils, les sonneries, les chemins en hauteur et les arrêts des sauvegardes antérieures restent à leur place.
+Les 300 premières rues couvrent les 24 univers originaux et 276 autres quartiers. Leur tracé latéral se compose de neuf secteurs choisis à la main, avec 26 familles de façades. Un exemple par famille peut apparaître dans plusieurs rues. Cette mesure est distincte du dessin des plans en losanges. Les seuils, les sonneries, les chemins en hauteur et les arrêts des sauvegardes antérieures restent à leur place.
 
 Sur le [retour de la liaison des hangars](promenades.html?world=Halo&traverse=1&west=1), les deux quais encadrent une crête à cinq niveaux. Depuis le phare, remonte vers les ruines, passe sous le mât et saute vers le hangar. La navette rejoint la grève tout en bas.
 
 ### Dessiner les calques
+
+Sous la rue, ouvre **Plan des neuf secteurs et consignes de dessin**. Chaque chiffre sur la vue d’ensemble indique l’ordre des plis dans le sens de sa flèche. Touche le dessin ou choisis un secteur avec les boutons. Les touches gauche et droite passent d’un bouton à l’autre. Le changement de secteur laisse le coursier à sa place. **Redémarrer** ouvre la tournée opposée en gardant la même fiche.
+
+**Façade** et **Sol** montrent les deux pièces sur un damier de transparence. Exporte chaque PNG à 432 × 540 px. Pour réassembler la rue, pose les neuf pièces bord à bord, sans redimensionnement. Le point (216, y) de chaque tuile doit coïncider avec (at, y) sur le plan général. Les consignes TXT reprennent la scène, le dessin de référence, les couleurs du lieu, les pentes et la position des balcons. Reprends le vitrail du quartier sur les trois enseignes actives. Les deux fins de l’histoire se déplient séparément.
+
+Essaie [la lisière et le terrain d’exercice](promenades.html?world=Naruto&traverse=1), puis [les conduites de la ville de pluie](promenades.html?world=Naruto%20Shippuden&traverse=1&west=1). Les deux itinéraires proposent une interprétation graphique originale autour des lieux indiqués dans leurs fiches.
 
 Choisis le sens de la tournée avant d’ouvrir **Rues et calques**. Enregistre le plan JSON et les quatre images. Le retour déplace les vitraux et les bandes claires sur les trois autres balcons. Les coordonnées restent mesurées depuis la gauche. Chaque secteur fait 432 px. La position horizontale est donnée par `at` et la chaussée par `y`. Place le balcon à `rail`, sur la largeur indiquée par deux fois `half`. Les valeurs 1, 2 et 4 repèrent les cachets de la tournée. Laisse la bande claire de 64 px lisible, sans affiche devant le marcheur.
 
