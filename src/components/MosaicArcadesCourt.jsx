@@ -1,3 +1,4 @@
+import {useWalker} from './useWalker.js';
 import React,{useLayoutEffect,useRef} from 'react';
 import { paintGalleryBase, paintGallery } from '../game/mosaicGalleryArt.js';
 import { galleryStair } from '../game/mosaicGallery.js';
@@ -10,6 +11,7 @@ const controls=[['L','←','Gauche','Left'],['U','↑','Haut','Up'],['D','↓','
 const events={hunt:['Envol','In flight'],beat:['Résonance','Resonance'],tide:['Marée','Tide']};
 
 function Room({plan,s,previous,progress,paused,walk,title}){
+  const walker=useWalker();
   const scene=useRef(null),base=useRef(null),upper=!!s.court.upper;
   useLayoutEffect(()=>{
     const canvas=scene.current.ownerDocument.createElement('canvas');
@@ -20,7 +22,7 @@ function Room({plan,s,previous,progress,paused,walk,title}){
   },[plan,upper]);
   useLayoutEffect(()=>{
     if(paused)return;
-    const c=scene.current.getContext('2d'),outfit=counterOutfit(progress);
+    const c=scene.current.getContext('2d'),outfit={...counterOutfit(progress),walker};
     const still=window.matchMedia('(prefers-reduced-motion: reduce)');
     const start=performance.now();
     let frame,last=0;
@@ -40,7 +42,7 @@ function Room({plan,s,previous,progress,paused,walk,title}){
     render();
     still.addEventListener('change',render);
     return ()=>{cancelAnimationFrame(frame);still.removeEventListener('change',render);};
-  },[plan,s,previous,progress,paused,upper]);
+  },[plan,s,previous,progress,paused,upper,walker]);
   function pick(e){
     const c=e.currentTarget,r=c.getBoundingClientRect();
     const x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;

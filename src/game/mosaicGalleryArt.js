@@ -3,8 +3,9 @@ import { districtSiteFor } from './districtRpgSites.js';
 import { elevation } from './mosaicArcadesElevation.js';
 import { paintSeal, districtSeal } from './mosaicArcadesSign.js';
 import { paintCourtGlass } from './mosaicCourtGlass.js';
-import { courtFor, courtX, courtY } from './mosaicArcadesCourt.js';
+import { courtFor, courtWidth, courtX, courtY } from './mosaicArcadesCourt.js';
 import { galleryGoal, galleryStair } from './mosaicGallery.js';
+import { walkerPose } from './crossingWalker.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 import { ink, paper, mint, sun, red, box, panel, gem, glow, resident } from './mosaicArcadesPaint.js';
 
@@ -258,7 +259,8 @@ export function paintGallery(c,plan,s,base,outfit,from,mix,tick){
   const y=Math.round(py(from)*(1-mix)+py(s.court.at)*mix);
   if(s.favor===4)glow(c,px(galleryStair),py(galleryStair),38,mint);
   box(c,x-11,y+5,23,7,'#04091997');
-  c.save();c.translate(x,y-2);c.scale(.54,.54);paintScout(c,outfit);c.restore();
+  c.save();c.translate(x,y-2);c.scale(.54,.54);
+  paintScout(c,outfit,walkerPose(from,s.court.at,courtWidth,mix,s.carry?9:0,false));c.restore();
   if(s.favor===3){
     panel(c,x+7,y-10,13,13,copper,sun);box(c,x+12,y-9,3,11,paper);
   }

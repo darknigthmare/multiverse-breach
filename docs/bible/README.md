@@ -21,6 +21,8 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 | Essai jouable hors ligne | Premier geste |
 | --- | --- |
 | [Venelles de Thalassa](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1) | G pour rejoindre le premier seuil, E pour entrer. |
+| [La relève](promenades.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Ouvre **Tenue**. Essaie la lanterne et les huit directions avant de partir à pied. |
+| [Planches de marche](passeurs.html?walk#neris_vale) | Compare les deux combinaisons et exporte les 96 poses par tenue. |
 | [Hauts chemins de Thalassa](promenades.html?world=Thalassa%20Mn%C3%A9mique) | Rejoins le Moteur de marée. G te conduit à la prochaine action. E allume la lanterne. |
 | [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
 | [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |
@@ -59,6 +61,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Kart | Tenues des pilotes originaux avec 8 directions et 9 postures vérifiées | **162/162 · 100 %** |
 | Vestiaire | Personnages pouvant porter deux combinaisons modulaires de Passeurs | **1 912/1 912 · 100 %** |
 | Vestiaire | Silhouettes des 3 824 tenues contrôlées dans les 64 cellules | **244 736/244 736 · 100 %** |
+| Marche | Modèles disponibles dans la Bible, deux combinaisons chacun | **1 912/1 912 · 100 %** |
+| Marche | Poses lisibles dans les huit directions, sans découpe au bord | **367 104/367 104 · 100 %** |
+| Marche | Porteurs avec ajustements individuels de la combinaison de Passeur | **81/1 912 · 4,24 %** |
 | Vestiaire | Personnages avec tenue intégrale dédiée selon le relevé précédent | **84/1 912 · 4,39 %** |
 | FPS | Porteurs compatibles avec deux gantelets des Passeurs | **1 811/1 811 · 100 %** |
 | FPS | Formes mécaniques du bestiaire avec cinq phases de lecture | **10/10 · 100 %** |

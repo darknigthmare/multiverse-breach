@@ -41,7 +41,7 @@
 .ridge .ridge-list [data-active=true] {border-color:var(--signal)}
 .ridge .ridge-choices button,.ridge .ridge-steps button {flex:1}
 .ridge .ridge-choices .ridge-go {background:#ffcf77; color:#122438; border-color:#ffe8b1}
-.ridge .ridge-choices .ridge-go:hover:not(:disabled) {background:#ffe5a7}
+.ridge .ridge-choices .ridge-go:hover:not(:disabled) {background:#ffe5a7;color:#122438}
 .ridge .ridge-choices button:last-child:not(:disabled):not(.ridge-go) {color:var(--lamp); border-color:var(--lamp)}
 .ridge .ridge-steps button {
   display:grid; place-items:center; padding:4px; user-select:none; -webkit-user-select:none; touch-action:none;
@@ -72,6 +72,7 @@
   .ridge .ridge-list button {font-size:13px; padding:5px 7px}
 }
 .ridge[data-ridge-ready=true] .ridge-choices .ridge-go {background:#163249;color:#f4fdff;border-color:#587b8e}
+.ridge[data-ridge-ready=true] .ridge-choices .ridge-go:hover:not(:disabled) {background:#254860;color:#f4fdff}
 .ridge .ridge-choices button.ridge-next:last-child:not(:disabled):not(.ridge-go) {
   background:#ffcf77;color:#122438;border-color:#ffe8b1
 }

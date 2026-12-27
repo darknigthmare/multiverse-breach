@@ -1,3 +1,4 @@
+import {useWalker} from './useWalker.js';
 import React, { useEffect,useEffectEvent,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import { counterOutfit } from '../game/mosaicCounter.js';
 import {
@@ -27,6 +28,7 @@ const keys = {
   e:'E',g:'G',b:'B',x:'X',m:'M',r:'reset',1:'1',2:'2'
 };
 function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t,sky,service,cycle}) {
+  const walker=useWalker();
   const view=useRef(null), projection=useRef(null), ground=useRef(null), sprites=useRef(null);
   const {room,done}=s;
   const {clock,effects,weather}=sky;
@@ -44,7 +46,7 @@ function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t,sky
   useLayoutEffect(()=>{
     if(frozen)return;
     const canvas=view.current,c=canvas.getContext('2d');
-    const outfit=counterOutfit(progress), media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const outfit={...counterOutfit(progress),walker}, media=window.matchMedia('(prefers-reduced-motion: reduce)');
     const overlay=sprites.current;
     const actor=overlay.getContext('2d');
     const [w,h]=laneSize;
@@ -83,7 +85,7 @@ function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t,sky
     draw(started);
     media.addEventListener('change',restart);
     return ()=>{media.removeEventListener('change',restart);cancelAnimationFrame(frame);};
-  },[plan,s,previous,goal,progress,frozen,zoom,clock,effects,weather,run]);
+  },[plan,s,previous,goal,progress,frozen,zoom,clock,effects,weather,run,walker]);
   function pick(e) {
     if(!projection.current || frozen)return;
     const r=view.current.getBoundingClientRect(),{x,y,ratio}=projection.current;
@@ -93,7 +95,7 @@ function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t,sky
     if(tile!=null)tap(tile);
   }
   return <div className="lane-scene" data-lane-sky={clock?.phase} data-lane-effects={effects} data-lane-traffic={!!run}>
-    <canvas data-lane-map width={laneSize[0]} height={laneSize[1]} ref={view} aria-label={title} onClick={pick}/>
+    <canvas data-lane-map data-walker={walker?.id||'scout'} width={laneSize[0]} height={laneSize[1]} ref={view} aria-label={title} onClick={pick}/>
     <button data-lane-zoom type="button" onClick={toggle} aria-pressed={zoom}>
       {zoom?t('Plan','Map'):t('Zoom','Zoom')} · M</button>
     {cycle && <button className="lane-hour" data-lane-hour type="button" onClick={cycle}>

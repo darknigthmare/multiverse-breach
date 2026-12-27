@@ -4,6 +4,7 @@ import { districtSeal, paintSeal } from './mosaicArcadesSign.js';
 import { streetWindow } from './mosaicArcadesElevation.js';
 import { arcadeRoofs, roofOpen, roofCalmIn, residentAt, arcadeOpen, arcadeGoal, arcX, arcY, tileAt, arcWidth, arcHeight } from './mosaicArcades.js';
 import { paintArcadePanorama } from './mosaicArcadesPanorama.js';
+import { walkerPose } from './crossingWalker.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 
 import { ink,paper,mint,sun,red,px,py,box,panel,gem,glow,badge,stair,resident } from './mosaicArcadesPaint.js';
@@ -363,7 +364,8 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck,sta
   if(active && s.at!==goal)gem(c,px(goal),py(goal)-14+bob,4,sun);
   c.save();c.translate(u,v);
   box(c,-10,5,20,7,'#010412a6');
-  c.translate(0,-3+(previous!==s.at&&mix<1?-2:0));c.scale(.37,.37);paintScout(c,outfit);c.restore();
+  c.translate(0,-3+(!outfit?.walker&&previous!==s.at&&mix<1?-2:0));c.scale(.37,.37);
+  paintScout(c,outfit,walkerPose(previous,s.at,arcWidth,mix,s.beam?9:0,false));c.restore();
   if(s.beam){
     glow(c,u-10,v-12,9,mint);
     gem(c,u-10,v-12+bob,3,mint);

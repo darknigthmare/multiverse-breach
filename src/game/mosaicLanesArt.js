@@ -1,6 +1,7 @@
-import { laneFloor,laneTile,laneX,laneY,laneWalkable,laneReady } from './mosaicLanes.js';
+import { laneFloor,laneWidth,laneTile,laneX,laneY,laneWalkable,laneReady } from './mosaicLanes.js';
 import { paintDistrictSky } from './districtSkyline.js';
 import { districtSiteFor } from './districtRpgSites.js';
+import { walkerPose } from './crossingWalker.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 import { paintCourtGlass } from './mosaicCourtGlass.js';
 import {
@@ -424,10 +425,12 @@ export function paintLaneActors(c,plan,s,goal,outfit,previous,mixIn,time) {
     oval(c,0,0,21*size,9*size,ink+'b4');
     trace(c,wide(s)*.76,ink,5);trace(c,wide(s)*.76,mint,2);
     c.scale(size,size);
-    c.translate(0,-22-Math.sin(Math.PI*mixIn)*6);
+    c.translate(0,outfit?.walker?-25:-22-Math.sin(Math.PI*mixIn)*6);
     halo(c,0,0,39,mint,'5c');
-    paintScout(c,outfit);
-    poly(c,mint,[-7,-43],[7,-43],[0,-35]);
+    const act=s.at!==goal.at?0:s.room===1&&'LRDU'.includes(goal.action)?10:
+      s.room===2?11:s.room===0?9:0;
+    paintScout(c,outfit,walkerPose(previous,s.at,laneWidth,mixIn,act));
+    poly(c,mint,[-7,-51],[7,-51],[0,-43]);
   });
   for(let j=0;j<(street?24:12);j++) {
     const x=90+(plan.stamp%113+j*271)%1020+Math.sin(tick+j)*9;

@@ -14,6 +14,7 @@ import { clearInterior, enterInterior, interiorFor, interiorModes } from '../../
 import { interiorPlans } from '../../src/game/mosaicInteriorPlans.js';
 import { drawInteriorRoom } from '../../src/game/mosaicInteriorArt.js';
 import { paintInterior } from '../../src/game/mosaicInteriorPieces.js';
+import {useWalker} from '../../src/components/useWalker.js';
 import {routeLink} from './guideRoute.js';
 import './practice.css';
 
@@ -77,6 +78,7 @@ function Preview({room}){
 }
 
 export default function Practice(){
+  useWalker();
   const [lang,setLang]=useState(params.get('lang')==='en'?'en':'fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
   const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
   const [room,setRoom]=useState(incomingArcade||incomingSite||directSanctum||directCounter||directDepths?null:incoming),[records,setRecords]=useState({});

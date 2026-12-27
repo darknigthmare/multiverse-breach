@@ -8,19 +8,22 @@ from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--walk',action='store_true',help='Check the walking animation with the same layer proof')
+parser.add_argument('--compact',action='store_true',help='Export double game resolution for walkers')
 parser.add_argument('--archive',type=Path)
 parser.add_argument('--contact',type=Path)
 parser.add_argument('--limit',type=int,default=162)
 opts=parser.parse_args()
 def node(source):
     return subprocess.check_output(['node','--input-type=module','-e',source],cwd=root,text=True)
+assert not opts.compact or opts.walk
 bundle=node("""
 import {rolldown} from 'rolldown';
 const b=await rolldown({input:'src/game/kart/kartPilotArt.js'});
 const {output}=await b.generate({format:'iife',name:'pilots'});
 process.stdout.write(output[0].code);
 await b.close();
-""")
+""".replace('kart/kartPilotArt.js','crossingWalker.js' if opts.walk else 'kart/kartPilotArt.js'))
 suits=json.loads(node("""
 import {getKartForHero} from './src/game/kart/kartRoster.js';
 import {crossingSuits,crossingFittings} from './src/game/crossingSuits.js';
@@ -33,8 +36,11 @@ with sync_playwright() as pw, (ZipFile(opts.archive,'x',ZIP_DEFLATED,compresslev
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
     p=browser.new_page(offline=True)
     p.add_script_tag(content=bundle)
-    meta=p.evaluate("""()=>{
-      const {pilotCell,pilotSeat,pilotActions,pilotPlanes}=pilots;
+    meta=p.evaluate("""([walk,scale])=>{
+      const pilotCell=walk?pilots.walkCell.map(v=>v*scale):pilots.pilotCell;
+      const pilotSeat=walk?pilots.walkPin.map(v=>v*scale):pilots.pilotSeat;
+      const pilotActions=walk?['idle',...Array.from({length:8},(_,k)=>'step-'+k),'raise','push','salute']:pilots.pilotActions;
+      const pilotPlanes=walk?pilots.walkLayers:pilots.pilotPlanes;
       const [w,h]=pilotCell;
       const boards=Array.from({length:5},()=>document.createElement('canvas'));
       const sheet=boards[4],W=w*8,H=h*pilotActions.length;
@@ -51,7 +57,7 @@ with sync_playwright() as pw, (ZipFile(opts.archive,'x',ZIP_DEFLATED,compresslev
         const images={};
         brush.clearRect(0,0,W,H);
         for(const [j,key] of all.entries()){
-          const b=pilots.pilotSheet(boards[j],item,key);
+          const b=walk?pilots.walkerSheet(boards[j],item,key,scale):pilots.pilotSheet(boards[j],item,key);
           if(key!=='all')brush.drawImage(b,0,0);
           if(archive)images[key]=b.toDataURL().split(',')[1];
         }
@@ -72,7 +78,7 @@ with sync_playwright() as pw, (ZipFile(opts.archive,'x',ZIP_DEFLATED,compresslev
               delta=Math.max(delta,Math.abs(alpha-dst[i+3]));
               for(let k=0;k<3;k++)delta=Math.max(delta,Math.abs(src[i+k]*alpha-dst[i+k]*dst[i+3])/255);
             }
-            if(solid<1200 || margin<=0 || delta>9)throw Error([id,d,a,solid,margin,delta].join(' / '));
+            if(solid<1200*scale*scale || margin<=0 || delta>9)throw Error([id,d,a,solid,margin,delta].join(' / '));
             if(actions.has(hash))throw Error('repeated pose '+[id,d,a]);
             actions.add(hash);
             min=Math.min(min,solid);
@@ -80,13 +86,14 @@ with sync_playwright() as pw, (ZipFile(opts.archive,'x',ZIP_DEFLATED,compresslev
         }
         if(row>=0)for(let k=0;k<8;k++){
           proof.fillStyle=(k+row)%2?'#0c2137':'#142c44';proof.fillRect(k*w,row*h,w,h);
-          const action=[0,1,2,3,4,5,6,7,8][(k+row*2)%9];
+          const action=(k+row*2)%pilotActions.length;
           proof.drawImage(boards[3],k*w,action*h,w,h,k*w,row*h,w,h);
         }
         return {images,margin,delta,min};
       };
-      return {pilotCell,pilotSeat,pilotActions,pilotPlanes};
-    }""")
+      return walk?{cell:pilotCell,anchor:pilotSeat,actions:pilotActions,layers:pilotPlanes}:
+        {pilotCell,pilotSeat,pilotActions,pilotPlanes};
+    }""",[opts.walk,.5 if opts.compact else 1])
     chosen=['neris_vale','arca_mirelle','rei_kagetsu','mousse_noeud','oryn_pell']
     summary=dict(min=1000000,margin=999,delta=0)
     samples=0
@@ -113,14 +120,20 @@ with sync_playwright() as pw, (ZipFile(opts.archive,'x',ZIP_DEFLATED,compresslev
         opts.contact.write_bytes(b64decode(p.evaluate('contact()')))
     if out:
         out.writestr('index.json',json.dumps({**meta,'drivers':data},indent=2,ensure_ascii=False))
-        out.writestr('LIRE.txt',"""Multiverse Breach · Pilotes des Passeurs
+        out.writestr('LIRE.txt',"""Multiverse Breach · La relève
+Chaque dossier présente deux tenues de marche. home pour le Nexus, cross pour l’atelier invité.
+Les planches font 8 colonnes et 12 lignes. La vue de dos indique le nord. Tourner de 45 degrés vers la droite par colonne.
+La première ligne montre la pause, puis viennent huit pas, la levée de la lanterne, la poussée et le salut.
+Les dimensions, le point de contact et les lignes sont dans index.json. Aligner stride, helm et hand à l’origine du cadre.
+Le calque all montre leur assemblage. Les insignes acquis auprès des guildes et l’ombre au sol restent indépendants.
+""" if opts.walk else """Multiverse Breach · Pilotes des Passeurs
 Chaque dossier présente deux tenues de course. home pour le Nexus, cross pour l’atelier invité.
 Les planches font 8 colonnes et 9 lignes. Les vues partent du dos, passent par le profil et la face en colonne 5, puis reviennent de l’autre côté.
 Les lignes suivent pilotActions dans index.json. Cellule 176 × 164, pivot du siège (88,153).
 Superposer seat, helmet et grip à taille égale. Le calque all montre leur assemblage.
 Le volant et les bras passent du fond au premier plan selon l’angle. Les karts et les circuits sont séparés.
 """)
-    print(len(data),'outfits',len(data)*72,'cockpit poses',summary)
+    print(len(data),'outfits',len(data)*(96 if opts.walk else 72),'walking poses' if opts.walk else 'cockpit poses',summary)
     browser.close()
 if opts.archive:
     with ZipFile(opts.archive) as z:

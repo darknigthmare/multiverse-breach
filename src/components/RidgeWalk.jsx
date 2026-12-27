@@ -1,3 +1,4 @@
+import {useWalker} from './useWalker.js';
 import React,{useEffect,useEffectEvent,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ridgeStart,ridgePlan,ridgeReplay,ridgeRoute,ridgeStep,ridgeSignal,ridgePar,ridgeSteps} from '../game/mosaicRidges.js';
 import {ridgeBackdrop,ridgeDraw,ridgeSheet,windowSize,lamps} from '../game/mosaicRidgeArt.js';
@@ -15,6 +16,7 @@ const keys={
 const isStill=media=>media.matches||document.documentElement.dataset.gameMotion==='reduced';
 
 function RidgeScene({ref,plan,s,previous,sky,zoom,toggle,tap,progress,frozen,queue,cycle,t}){
+  const walker=useWalker();
   const element=useRef(null),back=useRef(null),view=useRef(null),elapsed=useRef(0);
   const {clock,effects,weather}=sky;
   useImperativeHandle(ref,()=>({sheet:layer=>ridgeSheet(back.current,s,layer)}));
@@ -24,7 +26,7 @@ function RidgeScene({ref,plan,s,previous,sky,zoom,toggle,tap,progress,frozen,que
   },[plan,clock,effects,weather]);
   useLayoutEffect(()=>{
     const canvas=element.current,c=canvas.getContext('2d');
-    const outfit=counterOutfit(progress||{}),media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const outfit={...counterOutfit(progress||{}),walker},media=window.matchMedia('(prefers-reduced-motion: reduce)');
     const begin=performance.now();
     let frame,last;
     function draw(now){
@@ -40,8 +42,13 @@ function RidgeScene({ref,plan,s,previous,sky,zoom,toggle,tap,progress,frozen,que
     function restart(){cancelAnimationFrame(frame);last=null;draw(performance.now());}
     draw(begin);
     media.addEventListener('change',restart);
-    return ()=>{cancelAnimationFrame(frame);media.removeEventListener('change',restart);};
-  },[plan,clock,effects,weather,s,previous,progress,queue,zoom,frozen]);
+    window.addEventListener('resize',restart);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      media.removeEventListener('change',restart);
+      window.removeEventListener('resize',restart);
+    };
+  },[plan,clock,effects,weather,s,previous,progress,queue,zoom,frozen,walker]);
   function pick(e){
     if(frozen||!view.current)return;
     const r=element.current.getBoundingClientRect();
@@ -50,7 +57,7 @@ function RidgeScene({ref,plan,s,previous,sky,zoom,toggle,tap,progress,frozen,que
   }
   return <div className="ridge-scene">
     <canvas width={windowSize[0]} height={windowSize[1]} ref={element} onClick={pick}
-      aria-label={t('Carte des hauts chemins','Map of the high walks')} data-ridge-map=""/>
+      aria-label={t('Carte des hauts chemins','Map of the high walks')} data-ridge-map="" data-walker={walker?.id||'scout'}/>
     <button type="button" className="ridge-zoom" data-ridge-zoom aria-pressed={zoom} onClick={toggle}>
       {zoom?t('Plan','Map'):t('Zoom','Zoom')} · M</button>
     {cycle&&<button type="button" className="ridge-hour" data-ridge-hour onClick={cycle}>

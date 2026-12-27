@@ -1,8 +1,9 @@
-import { courtX, courtY, courtTile, courtFor, courtOpen, courtGoal, courtDoors } from './mosaicArcadesCourt.js';
+import { courtWidth, courtX, courtY, courtTile, courtFor, courtOpen, courtGoal, courtDoors } from './mosaicArcadesCourt.js';
 import { paintCourtGlass } from './mosaicCourtGlass.js';
 import { elevation } from './mosaicArcadesElevation.js';
 import { paintDistrictSky } from './districtSkyline.js';
 import { districtSiteFor } from './districtRpgSites.js';
+import { walkerPose } from './crossingWalker.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 import { box, panel, badge, glow, sun, mint, red, ink, gem, paper } from './mosaicArcadesPaint.js';
 
@@ -175,6 +176,7 @@ export function paintCourt(c,plan,s,base,outfit,from,mix,tick){
   const x=Math.round(px(from)*(1-mix)+px(s.court.at)*mix);
   const y=Math.round(py(from)*(1-mix)+py(s.court.at)*mix);
   box(c,x-12,y+7,25,7,'#04091997');
-  c.save();c.translate(x,y-2);c.scale(.54,.54);paintScout(c,outfit);c.restore();
+  c.save();c.translate(x,y-2);c.scale(.54,.54);
+  paintScout(c,outfit,walkerPose(from,s.court.at,courtWidth,mix,s.carry?9:0,false));c.restore();
   if(s.carry){glow(c,x+11,y-22,18,mint);gem(c,x+11,y-22,6,mint);gem(c,x+11,y-22,3,paper);}
 }

@@ -327,6 +327,12 @@ split.addEventListener('input',moveSplit);
 chooser.addEventListener('change',showScene);
 showScene();
 const shots = [
+ ["chambre-de-releve.png", "La relève · Essayage", "Choisis une combinaison et vérifie la position de la lanterne avant de partir. Les flèches font tourner le marcheur."],
+ ["venelle-de-thalassa.png", "La relève · À la sonde du reflux", "Le modèle choisi dans le carnet suit les pas de l’éclaireur dans la rue et à l’intérieur des maisons."],
+ ["feu-de-jour.png", "La relève · Dernières marches", "La caméra se rapproche du marcheur. La couleur affichée sous le nom du chemin commande l’ouverture des ponts."],
+ ["eclaireur-de-thalassa.png", "La relève · Récif des cartes effacées", "La combinaison de bronze rejoint la grande place. La broche et les marques de guilde restent équipées."],
+ ["appuis.png", "La relève · Les huit orientations", "Cinq essayages, du nord au nord-ouest. L’appui reste à la même place dans chaque cellule."],
+ ["pas-de-neris.png", "La relève · Deux ateliers", "Dans le vestiaire, compare la marche des deux combinaisons. Les calques du casque et du premier bras peuvent être exportés séparément."],
  ["degres-du-sel.png", "Hauts chemins · Les degrés du sel", "La place du registre et les trois autres terrasses sont reliées au quai par des ponts à couleur. La lanterne turquoise ouvre le passage vers le moteur."],
  ["veille-du-sel.png", "Hauts chemins · Quart de nuit", "Le zoom suit le marcheur dans les escaliers. Les feux allumés ouvrent un raccourci pour les deux couleurs de lanterne."],
  ["sondes.png", "Thalassa · Échelle des sondes", "Sur le quai, les lanternes des deux ponts signalent que les travaux sont terminés. La navette reprend la meilleure tournée."],
@@ -459,6 +465,8 @@ shots.forEach(([file,title,note],i) => {
 find('mobile-shot').onchange = e => find('fiches').children[e.target.selectedIndex].click();
 find('fiches').firstElementChild.click();
 for (const [criterion,value,total] of [
+ ['Marche · modèles avec deux combinaisons',1912,1912],['Marche · poses vérifiées dans huit directions',367104,367104],
+ ['Marche · modèles ajustés individuellement',81,1912],
  ['Venelles · plans différents parcourus',525,525],['Venelles · pièces accessibles',1575,1575],
  ['Venelles · récits et plans écrits un par un',24,525],['Venelles · autres rues composées avec les commerces locaux',501,501],
  ['Hauts chemins · plans et retours optimaux',525,525],['Hauts chemins · repères reliés',1588,1588],

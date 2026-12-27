@@ -1,3 +1,4 @@
+import {useWalker} from './useWalker.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { adjacentSentry, upperFloor, collected, enterInterior, interiorColumn, interiorModes, interiorReady, interiorRow, moveInside } from '../game/mosaicInterior.js';
 import { drawInteriorRoom } from '../game/mosaicInteriorArt.js';
@@ -59,6 +60,7 @@ function feedback(room,s,fr) {
 // the rules once, independently of the short cosmetic movement tween.
 export default function MosaicInterior({room,lang,sessionPaused,onDismiss,onConfirm,practice=false,bonus=false,onTone,outfit}) {
   const fr=lang==='fr', idx=fr?0:1;
+  const walker=useWalker();
   const dialog=useRef(null),canvas=useRef(null),terrain=useRef(null),last=useRef(null);
   const [paused,setPaused]=useState(false), [blocked,setBlocked]=useState(false);
   const [history,setHistory]=useState(()=>[{state:enterInterior(room)}]);
@@ -94,19 +96,19 @@ export default function MosaicInterior({room,lang,sessionPaused,onDismiss,onConf
     const before=last.current;
     last.current=s;
     if(!before || frozen || s.turn!==before.turn+1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      paintInterior(ctx,room,s,terrain.current,s,1,outfit);
+      paintInterior(ctx,room,s,terrain.current,s,1,{...outfit,walker});
       return;
     }
     const start=performance.now();
     let frame;
     const draw=now=>{
       const t=Math.max(0,Math.min(1,(now-start)/(room.mode==='glide'?210:105)));
-      paintInterior(ctx,room,s,terrain.current,before,t*(2-t),outfit);
+      paintInterior(ctx,room,s,terrain.current,before,t*(2-t),{...outfit,walker});
       if(t<1) frame=requestAnimationFrame(draw);
     };
     frame=requestAnimationFrame(draw);
     return ()=>cancelAnimationFrame(frame);
-  },[room,s,frozen,outfit]);
+  },[room,s,frozen,outfit,walker]);
   useEffect(()=>{
     const selector=frozen?'pause':s.done?'exit':s.failed?'undo':null;
     if(selector)dialog.current.querySelector('[data-room-op="'+selector+'"]')?.focus({preventScroll:true});

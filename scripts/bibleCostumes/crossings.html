@@ -123,9 +123,18 @@ footer{padding-block:24px;margin-top:20px;border-top:1px solid var(--line)}
   </header>
   <div class="controls">
     <label>Mouvement<select id="pose"></select></label>
-    <label>Calque<select id="layer"><option value="all">Tenue complète</option><option value="wake">Dos</option><option value="frame">Corps</option><option value="mask">Casque</option><option value="tool">Outil</option><option value="pilot">Pilote de kart</option><option value="bracer">Gantelet FPS</option></select></label>
+    <label>Calque<select id="layer"><option value="all">Tenue complète</option><option value="wake">Dos</option><option value="frame">Corps</option><option value="mask">Casque</option><option value="tool">Outil</option><option value="pilot">Pilote de kart</option><option value="walk">Marche en Cité</option><option value="bracer">Gantelet FPS</option></select></label>
     <label>Palette<select id="colour"><option value="">Teintes d’atelier</option></select></label>
     <div class="transport"><button aria-pressed="false" id="play">Animer</button><input id="frame" aria-label="Image" type="range" min="0" max="7" step="1" value="0"><output id="current" for="frame"></output></div>
+  </div>
+  <div class="controls" id="walkControls" hidden>
+    <label>Geste<select id="walkAction"></select></label>
+    <label>Élément du marcheur<select id="walkLayer">
+      <option value="all">Tous les éléments</option><option value="stride">Corps et appuis</option>
+      <option value="helm">Casque</option><option value="hand">Bras au premier plan</option>
+    </select></label>
+    <div><a id="lane" href="promenades.html">Marcher en tenue Nexus ↗</a><br>
+      <a id="crossLane" href="promenades.html">Marcher en Crossover ↗</a></div>
   </div>
   <div class="controls" id="pilotControls" hidden>
     <label>Conduite<select id="pilotAction"></select></label>
@@ -172,6 +181,11 @@ poses.forEach((v,i)=>$('pose').add(new Option(v,String(i))));
 colours.forEach((v,i)=>$('colour').add(new Option(v.name.fr,String(i))));
 const palette=()=>colours[$('colour').value]||null;
 pilotActions.forEach(([title],i)=>$('pilotAction').add(new Option(title,String(i))));
+const walkMode=()=>$('layer').value==='walk';
+for(let n=0;n<walkRows;n++){
+  const label=n===0?'Repos':n<9?'Marche '+n+'/8':['Lever la lanterne','Pousser','Saluer'][n-9];
+  $('walkAction').add(new Option(label,String(n)));
+}
 const pilotMode=()=>$('layer').value==='pilot';
 const bracerMode=()=>$('layer').value==='bracer';
 for(const [id,title] of Object.entries(bracerStyles))$('bracerStyle').add(new Option(title,id));
@@ -179,7 +193,7 @@ bracerMotions.forEach((v,i)=>$('bracerMotion').add(new Option(['Repos','Attaque'
 function draw() {
   if(!subject)return;
   const layer=$('layer').value,row=Number($('pose').value),frame=Number($('frame').value);
-  const label=pilotMode()?frame*45+'°':'0'+(frame+1)+' / 08';
+  const label=pilotMode()||walkMode()?frame*45+'°':'0'+(frame+1)+' / 08';
   $('current').textContent=label;
   $('frame').setAttribute('aria-valuetext',label);
   subject.pair.forEach((item,i)=>{
@@ -193,6 +207,9 @@ function draw() {
       paintBracer(ctx,item,palette(),$('bracerStyle').value,$('bracerMotion').value,
         frame,null,$('bracerLayer').value);
       ctx.restore();
+    }else if(walkMode()){
+      ctx.translate(24,7);
+      paintWalker(ctx,item,frame,Number($('walkAction').value),$('walkLayer').value,{skin:palette()});
     }else if(pilotMode()){
       ctx.translate(24,18);
       paintSeatedPilot(ctx,item,frame,Number($('pilotAction').value),palette(),$('pilotLayer').value);
@@ -202,8 +219,11 @@ function draw() {
 function step(t) {
   if(!playing)return;
   if(t>=nextTick){
-    $('frame').value=(Number($('frame').value)+1)%8;
-    nextTick=t+(bracerMode()?103:pilotMode()?280:[152,86,103,84,86,125,94,129][Number($('pose').value)]);
+    if(walkMode()){
+      const n=Number($('walkAction').value);
+      $('walkAction').value=n<1||n>=8?1:n+1;
+    }else $('frame').value=(Number($('frame').value)+1)%8;
+    nextTick=t+(walkMode()?119:bracerMode()?103:pilotMode()?280:[152,86,103,84,86,125,94,129][Number($('pose').value)]);
     draw();
   }
   raf=requestAnimationFrame(step);
@@ -223,10 +243,12 @@ function download(i) {
   let sheet;
   if(bracerMode()){
     sheet=bracerSheet(item,skin,$('bracerStyle').value,$('bracerLayer').value);
+  }else if(walkMode()){
+    sheet=walkerSheet(document.createElement('canvas'),item,$('walkLayer').value,1,skin);
   }else if(pilotMode()){
     sheet=pilotSheet(document.createElement('canvas'),item,$('pilotLayer').value,skin);
   }else sheet=crossingSheet(item,layer,1,skin);
-  link.download=[subject.id,i?'croise':'nexus',bracerMode()?[layer,$('bracerStyle').value,$('bracerLayer').value].join('-'):pilotMode()?layer+'-'+$('pilotLayer').value:layer,skin?skin.id.split(':').pop():'origine'].join('-')+'.png';
+  link.download=[subject.id,i?'croise':'nexus',bracerMode()?[layer,$('bracerStyle').value,$('bracerLayer').value].join('-'):walkMode()?layer+'-'+$('walkLayer').value:pilotMode()?layer+'-'+$('pilotLayer').value:layer,skin?skin.id.split(':').pop():'origine'].join('-')+'.png';
   sheet.toBlob(blob=>{
     if(!blob){$('format').textContent='Export impossible. Libérez de la mémoire et réessayez.';return;}
     const source=URL.createObjectURL(blob);
@@ -236,14 +258,16 @@ function download(i) {
   });
 }
 function displayLayer(){
-  $('pose').disabled=pilotMode()||bracerMode();
+  $('pose').disabled=pilotMode()||bracerMode()||walkMode();
+  $('walkControls').hidden=!walkMode();
   $('bracerControls').hidden=!bracerMode();
   $('pilotControls').hidden=!pilotMode();
   for(const box of rack){
-    box.querySelector('button').textContent=bracerMode()?'Exporter les 40 poses · PNG':pilotMode()?'Exporter les 72 poses · PNG':'Exporter les 64 poses · PNG';
+    box.querySelector('button').textContent=walkMode()?'Exporter les 96 poses · PNG':bracerMode()?'Exporter les 40 poses · PNG':pilotMode()?'Exporter les 72 poses · PNG':'Exporter les 64 poses · PNG';
     box.querySelector('.shadow').hidden=$('layer').value!=='all';
   }
-  $('format').textContent=bracerMode()?
+  $('format').textContent=walkMode()?
+    'Posez le point (88, 160) au centre de la dalle. Chaque cellule mesure 176 × 192 px. Les colonnes suivent huit directions à partir du nord. Les douze lignes montrent le repos, huit foulées, la lanterne, la poussée et le salut. Les calques se superposent dans l’ordre du menu. Les liens emportent la coupe et la matière aux hauts chemins. Les essais de palette restent à l’atelier.':bracerMode()?
     'Les cinq lignes suivent le repos, l’attaque, la récupération, la recharge et le chargeur vide. Huit cases de 320 × 280 px par ligne. Superposez la manchette, l’outil et la lumière. Cet atelier permet d’essayer tous les modules. '+
       (subject?.delivery===null?'Aperçu d’atelier uniquement. Cette fiche ne participe pas aux assauts.':'En jeu, l’action réelle détermine le module.'):pilotMode()?
     'Les huit colonnes tournent autour du pilote, de dos à 0° et de face à 180°. Les neuf lignes reprennent les gestes de conduite. Chaque case mesure 176 × 164 px et repose sur le siège en (88, 153). Superposez le buste, le casque puis la prise du volant.':
@@ -266,6 +290,12 @@ function select(a,update=true) {
   const choice=new URLSearchParams({driver:a.original?a.id:params.get('driver')||'',world:params.get('world')||a.world,
     suit:params.get('suit')==='cross'?'cross':'home',lang:params.get('lang')==='en'?'en':'fr'});
   $('lesson').href='pilotage.html?'+choice+'#combinaison';
+  const hike=new URLSearchParams(choice);
+  hike.set('driver',a.id);
+  for(const key of ['lane','crossLane']){
+    hike.set('suit',key==='lane'?'home':'cross');
+    $(key).href='promenades.html?'+hike;
+  }
   $('summary').href='index.html?'+choice+'#escale';
   $('bracerStyle').value=bracerStyles[a.delivery]?a.delivery:'support';
   const index=results.indexOf(a);
@@ -327,6 +357,8 @@ $('frame').oninput=()=>{play(false);draw();};
 $('layer').onchange=displayLayer;
 $('pose').onchange=()=>{$('frame').value=[0,2,3,4,4,2,2,7][$('pose').selectedIndex];draw();};
 $('colour').onchange=draw;
+$('walkLayer').onchange=draw;
+$('walkAction').onchange=()=>{play(false);draw();};
 for(const field of ['bracerStyle','bracerMotion','bracerLayer','pilotAction','pilotLayer'])$(field).onchange=draw;
 rack.forEach((box,i)=>box.querySelector('button').onclick=()=>download(i));
 motion.addEventListener('change',()=>play(false));
@@ -336,6 +368,7 @@ play(false);
 const params=new URLSearchParams(location.search);
 if(params.has('fps'))$('layer').value='bracer';
 else if(params.has('pilot'))$('layer').value='pilot';
+else if(params.has('walk'))$('layer').value='walk';
 displayLayer();
 direct();
 </script>

@@ -1,6 +1,8 @@
+import WalkerRoom from './WalkerRoom.jsx';
 import MosaicLanes from './MosaicLanes.jsx';
 import { lanesFor, laneRecord } from '../game/mosaicLanes.js';
 import { galleryStair } from '../game/mosaicGallery.js';
+import {useWalker} from './useWalker.js';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import { counterOutfit, guildFor } from '../game/mosaicCounter.js';
 import {
@@ -24,6 +26,7 @@ const keys={arrowleft:'L',arrowright:'R',arrowup:'U',arrowdown:'D',a:'L',q:'L',d
 const controls=[['L','←','Gauche','Left'],['U','↑','Haut','Up'],['D','↓','Bas','Down'],['R','→','Droite','Right']];
 
 function View({plan,s,previous,progress,walk,frozen,title,restored}){
+  const walker=useWalker();
   const scene=useRef(null),map=useRef(null),surface=useRef(null),offset=useRef(null);
   useLayoutEffect(()=>{
     const canvas=scene.current.ownerDocument.createElement('canvas');
@@ -36,7 +39,7 @@ function View({plan,s,previous,progress,walk,frozen,title,restored}){
   },[plan]);
   useLayoutEffect(()=>{
     if(frozen)return;
-    const scout=counterOutfit(progress);
+    const scout={...counterOutfit(progress),walker};
     const {canvas,sky,deck,station}=surface.current;
     if(s.level && s.level!==surface.current.level){
       paintStationBase(station,plan,s.level,sky);
@@ -74,7 +77,7 @@ function View({plan,s,previous,progress,walk,frozen,title,restored}){
       narrow.removeEventListener('change',render);
       still.removeEventListener('change',render);
     };
-  },[plan,s,previous,frozen,progress,restored]);
+  },[plan,s,previous,frozen,progress,restored,walker]);
   function pick(e){
     const c=e.currentTarget,r=c.getBoundingClientRect();
     const x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;
@@ -97,7 +100,8 @@ export default function MosaicArcades({room,id,wing,lang,progress,climate,practi
   const plan=arcadePlan(room),i=lang==='fr'?0:1,t=(a,b)=>i?b:a;
   const [trip,setTrip]=useState(()=>({s:enterArcade(plan,wing),moves:''}));
   const [paused,setPaused]=useState(false),[queue,setQueue]=useState(''),[hint,setHint]=useState('');
-  const frozen=paused||sessionPaused;
+  const [fitting,setFitting]=useState(false);
+  const frozen=paused||sessionPaused||fitting;
   const lanePlan=lanesFor(plan);
   const history=progress.cityLanes?.[id];
   const laneBook=React.useMemo(()=>laneRecord(lanePlan,history),[lanePlan,history]);
@@ -159,7 +163,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,climate,practi
     setQueue('');setPaused(p=>!p);
   }
   useEffect(()=>{
-    if(sessionPaused){setQueue('');return;}
+    if(sessionPaused){setQueue('');setFitting(false);return;}
     const node=dialog.current;
     node.showModal();
     const stop=()=>{setQueue('');setPaused(true);};
@@ -172,12 +176,12 @@ export default function MosaicArcades({room,id,wing,lang,progress,climate,practi
     };
   },[sessionPaused]);
   useEffect(()=>{
-    if(!sessionPaused){
+    if(!sessionPaused&&!fitting){
       if(lanes && !frozen)return;
       const key=frozen?'pause':'go';
       dialog.current.querySelector('[data-arcade-'+key+']')?.focus({preventScroll:true});
     }
-  },[frozen,sessionPaused,inCab,inCourt,upstairs,choosing,lanes]);
+  },[frozen,sessionPaused,inCab,inCourt,upstairs,choosing,lanes,fitting]);
 
   function command(type){return onCommand({type,wing,world:room.world,moves});}
   function reset(){
@@ -324,7 +328,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,climate,practi
     else onDismiss();
   }
   function keydown(event){
-    if(event.altKey || event.ctrlKey || event.metaKey)return;
+    if(fitting || event.altKey || event.ctrlKey || event.metaKey)return;
     const key=/^Digit[1-6]$/.test(event.code)?event.code.slice(-1):event.key.toLowerCase();
     if(lanes && !['p','escape','v'].includes(key)){
       laneInput.current?.keydown(event);
@@ -348,6 +352,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,climate,practi
     <header>
       <div><small>{room.world} · {practice?t('Essai','Practice'):guild.name}</small>
         <h2 id="arc-title">{lanes?lanePlan.title[i]:<>Arcades · {1+wing} → {2-wing}</>}</h2></div>
+      <WalkerRoom world={room.world} lang={lang} open={fitting} toggle={setFitting} practice={practice}/>
       <button type="button" data-arcade-pause onClick={pause}>{frozen?t('Reprendre','Resume'):'Pause'}</button>
       <button type="button" data-arcade-back onClick={back}>{lanes?'Arcades · V':t('Retour','Back')}</button>
     </header>
@@ -406,7 +411,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,climate,practi
       </section>
       </>}
     </div>}
-    {frozen&&<p className="arc-paused">{t('En pause · reprendre avec P','Paused · press P to resume')}
+    {frozen&&!fitting&&<p className="arc-paused">{t('En pause · reprendre avec P','Paused · press P to resume')}
       <br/>{lanes?lanePlan.incident[i]:guide}<br/>{plan.name[i]}</p>}
   </dialog>;
 }

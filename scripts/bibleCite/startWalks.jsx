@@ -11,6 +11,10 @@ import {localClimate} from '../../src/game/mosaicCityClimate.js';
 import {routeLink} from './guideRoute.js';
 import './walks.css';
 
+import {setupWalkerBook,useWalker} from '../../src/components/useWalker.js';
+import WalkerRoom from '../../src/components/WalkerRoom.jsx';
+
+setupWalkerBook();
 const worlds=horizonWorlds();
 const address=new URLSearchParams(location.search);
 const slot='multiverse-bible-ridge-v1';
@@ -43,6 +47,8 @@ function legend(plan){
 export function Walks(){
   const [world,setWorld]=useState(()=>worlds.includes(address.get('world'))?address.get('world'):'Thalassa Mnémique');
   const [lang,setLang]=useState(address.get('lang')==='en'?'en':'fr');
+  const [fitting,setFitting]=useState(false);
+  useWalker();
   const [records,setRecords]=useState(read),[temp,setTemp]=useState(false);
   const [phase,setPhase]=useState(1),[effects,setEffects]=useState(true),[paused,setPaused]=useState(false);
   const ref=useRef(null),id=getUniverseHubId(world);
@@ -82,7 +88,7 @@ export function Walks(){
   }
   useEffect(()=>{
     function control(e){
-      if(e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
+      if(fitting||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
       if(['p','escape'].includes(e.key.toLowerCase())){
         e.preventDefault();if(!e.repeat)freeze();
       }else if(!paused)ref.current?.keydown(e);
@@ -104,6 +110,7 @@ export function Walks(){
       <a href={routeLink('index',{world,lang},'#escale')}>{t('Sommaire','Contents')}</a>
       <a href={routeLink('interieurs',{world,lang,arcades:'1',venelles:'1'})}>{t('Venelle','Side street')}</a>
       <a href={routeLink('pilotage',{world,lang})}>{t('Circuit','Course')}</a>
+      <WalkerRoom world={world} lang={lang} open={fitting} toggle={setFitting} practice/>
       <button type="button" onClick={()=>setLang(t('en','fr'))} data-hike-lang>{t('English','Français')}</button>
     </nav>
     <div className="ridge-book-title">
@@ -119,7 +126,7 @@ export function Walks(){
       <button type="button" onClick={freeze} data-hike-pause aria-pressed={paused}>{paused?t('Reprendre','Resume'):'Pause'} · P</button>
     </div>
     <div className="ridge-playable" inert={paused}>
-      <RidgeWalk ref={ref} key={world} {...{world,record,lang,sky}} frozen={paused} cycle={()=>setPhase(p=>(p+1)%4)} onSave={save}/>
+      <RidgeWalk ref={ref} key={world} {...{world,record,lang,sky}} frozen={paused||fitting} cycle={()=>setPhase(p=>(p+1)%4)} onSave={save}/>
     </div>
     <div className="ridge-book-options">
       <span>{temp?t('Session en mémoire','In-memory session'):t('Carnet local de la Bible','Local guide journal')}</span>

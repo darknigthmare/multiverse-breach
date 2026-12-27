@@ -23,8 +23,11 @@ export function crossingSource(){
     .replaceAll('export const ','const ').replaceAll('export function ','function ');
   const bracer=source(new URL('../../src/game/crossingBracerArt.js',import.meta.url));
   const pilot=source(new URL('../../src/game/kart/kartPilotArt.js',import.meta.url));
+  const walker=source(new URL('../../src/game/crossingWalker.js',import.meta.url));
   const code=source(art)+'\n'+bracer+'\nconst {pilotActions,paintSeatedPilot,pilotSheet}=(()=>{\n'+pilot+
-    '\nreturn {pilotActions,paintSeatedPilot,pilotSheet};})();';
+    '\nreturn {pilotActions,paintSeatedPilot,pilotSheet};})();'+
+    '\nconst {paintWalker,walkerSheet,walkRows}=(()=>{\n'+walker+
+    '\nreturn {paintWalker,walkerSheet,walkRows};})();';
   return code+'\nconst {cast,colours}='+data+';\n';
 }
 export function renderCrossingBook(){

@@ -9,6 +9,11 @@ import { circleHint,glassAward } from '../game/glassChallenges.js';
 import MosaicGlass from './MosaicGlass.jsx';
 import GlassBrief from './GlassBrief.jsx';
 import { finishGlass,glassIndex,glassFps,visitGlassCircle,restorePane } from '../game/stainedGlass.js';
+import {WalkerJournal} from './WalkerRoom.jsx';
+import {WalkerScope} from './useWalker.js';
+import {cityWalkPose} from '../game/crossingWalker.js';
+import {walkingCrew,walkerWardrobe} from '../game/walkingCrew.js';
+import {paintScout} from '../game/mosaicInteriorPieces.js';
 import MosaicInterior from './MosaicInterior.jsx';
 import MosaicCounter from './MosaicCounter.jsx';
 import MosaicDescent from './MosaicDescent.jsx';
@@ -2120,6 +2125,9 @@ function MosaicCityHub({
   const safeHeroes = useMemo(() => (heroes || []).filter(Boolean), [heroes]);
   const ownedHeroes = useMemo(() => safeHeroes.filter(hero => hero.id !== 'player_anchor' && unlockedSet.has(hero.id)), [safeHeroes, unlockedSet]);
   const playerAvatar = useMemo(() => createPlayerHero(playerProfile), [playerProfile]);
+  const walkers=useMemo(()=>walkerWardrobe(walkingCrew(undefined,[playerAvatar,...ownedHeroes])),[playerAvatar,ownedHeroes]);
+  const streetWalker=React.useSyncExternalStore(walkers.subscribe,walkers.snapshot,()=>null);
+  const streetKit=useMemo(()=>streetWalker?{...counterOutfit(characterMissions),walker:streetWalker}:null,[streetWalker,characterMissions]);
   const unlockedUniverses = useMemo(() => getMosaicUniverseCatalog(safeHeroes, unlockedHeroes), [safeHeroes, unlockedHeroes]);
   const destinationView = useMemo(() => getMosaicDestinationView(unlockedUniverses, { query: destinationQuery, page: destinationPage }), [unlockedUniverses, destinationQuery, destinationPage]);
   const visibleThreadUniverses = destinationView.items;
@@ -3000,6 +3008,7 @@ function MosaicCityHub({
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let rafId = 0;
     let lastFrame = null;
+    let footsteps=null;
     const drawPixelPerson = (x, y, color, accent, facing = 1, label = '', isPlayer = false, hero = null, hint = '') => {
       if (hero?.id) {
         const bob = reducedMotion?.matches ? 0 : Math.sin(stateRef.current.t * 0.12 + x * 0.01) * 1.4;
@@ -3007,13 +3016,18 @@ function MosaicCityHub({
         const renderedHero = { ...hero, state: spriteState };
         ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.fillRect(x - 18, y + 21, 36, 7);
-        drawPixelSprite(ctx, x, y + 24 + bob, renderedHero, stateRef.current.t, facing, isPlayer ? 78 : 68, 'nexus');
+        if(isPlayer&&streetKit){
+          ctx.save();ctx.translate(x,y-7);ctx.scale(1.24,1.24);
+          paintScout(ctx,streetKit,footsteps);
+          ctx.restore();
+        }else drawPixelSprite(ctx, x, y + 24 + bob, renderedHero, stateRef.current.t, facing, isPlayer ? 78 : 68, 'nexus');
         // Keep shop signs and silhouettes legible on a busy street.
         if (district.universe && !isPlayer && Math.hypot(stateRef.current.player.x - x, stateRef.current.player.y - y) > 160) return null;
         const nameplate = drawMosaicNameplate(ctx, x, y, label, { player: isPlayer, cargo: missionCargoRef.current, hint });
         if (!isPlayer) return null;
         return [
-          getGeneratedSpriteBounds(x, y + 24 + bob, renderedHero, stateRef.current.t, 78, 'nexus')
+          streetKit?{x:x-52,y:y-72,width:104,height:108}:
+            getGeneratedSpriteBounds(x, y + 24 + bob, renderedHero, stateRef.current.t, 78, 'nexus')
             || { x: x - 48, y: y - 60, width: 96, height: 124 },
           nameplate,
           { x: x - 18, y: y + 21, width: 36, height: 7 }
@@ -3214,6 +3228,7 @@ function MosaicCityHub({
       ctx.translate(-state.camera.x, -state.camera.y);
       const sceneTime = state.t / 60;
       const still = Boolean(reducedMotion?.matches)||document.documentElement?.dataset?.gameMotion==='reduced';
+      if(streetKit)footsteps=cityWalkPose(footsteps,beforeWalk,state.player,moved,still);
       drawMosaicCityTerrain(ctx, district, cityLayout, sceneTime, { reducedMotion: still, backdrop: cityBackdropRef.current });
       if (district.universe) {
         const place = district.place || getUniverseHubPlace(district.universe, lang);
@@ -3361,7 +3376,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [scoutCompanion, applyDistrictTrial, calibrated, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
+  }, [streetKit, scoutCompanion, applyDistrictTrial, calibrated, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3802,6 +3817,7 @@ function MosaicCityHub({
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
       {roofOpen && office && <WindowPortal post={office} lang={lang} progress={postalProgress} update={onPostalProgress} close={()=>setRoofOpen(false)}/>}
+      <WalkerScope.Provider value={walkers}>
       {workshopRun?.counter && <CityCounter climate={cityClock(stateRef.current,district)} arcade={workshopRun.arcade} openLane={workshopRun.openLane} site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
         lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
         onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
@@ -3810,6 +3826,7 @@ function MosaicCityHub({
         }}/>}
       {inDoorway(workshopRun) && !workshopRun.counter && <MosaicInterior outfit={counterOutfit(characterMissions)} onTone={cue => sound.playSfx(cue)} room={workshopRun.trial.interior} bonus={Boolean(workshopRun.trial.bonusRoom)}
         lang={lang} sessionPaused={sessionPaused} onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
+      </WalkerScope.Provider>
       {workshopRun?.trial.workshop && <MosaicWorkshop run={workshopRun} lang={lang} sessionPaused={sessionPaused}
         onDismiss={() => setWorkshopRun(null)} onConfirm={confirmWorkshop} />}
       <ImmersiveDrawer open={Boolean(runtimeError)} onClose={recoverCity} lang={lang} title={lang === 'fr' ? 'Affichage de la Cité interrompu' : 'City display interrupted'}>
@@ -3861,6 +3878,9 @@ function MosaicCityHub({
           journal: <div ref={expeditionJournalRef} className="mosaic-expedition-entry" tabIndex={-1}
             role="region" aria-label={lang === 'fr' ? 'Carnet d’expédition' : 'Expedition journal'}>
             {windowLink}
+            <WalkerScope.Provider value={walkers}>
+              <WalkerJournal world={district.universe} lang={lang}/>
+            </WalkerScope.Provider>
             <CityEndingJournal echoes={cityEchoes} lang={lang} />
             {cityMenuOpen && terminalSection === 'journal' && <MosaicLanternJournal book={lanternBook} roster={residentCatalog}
               initialResidentId={journalLanternId}
@@ -4054,7 +4074,7 @@ function MosaicCityHub({
         </button>
         <span className="gameplay-live-status" role="status">{hubLog}</span>
         <span className="gameplay-live-status" role="status">{discoveryMessage}</span>
-        <canvas data-hunt-companion={scoutCompanion?.universe} ref={canvasRef} width="960" height="540" tabIndex={0} aria-label={lang === 'fr' ? 'Cite-Mosaique, zone d exploration interactive' : 'Mosaic City, interactive exploration area'} aria-describedby="mosaic-city-controls-help" className="nexus-hub-canvas mosaic-rpg-canvas" onPointerDown={moveToPointer} onClick={moveToPointer} />
+        <canvas data-city-walker={streetWalker?.id||'scout'} data-hunt-companion={scoutCompanion?.universe} ref={canvasRef} width="960" height="540" tabIndex={0} aria-label={lang === 'fr' ? 'Cite-Mosaique, zone d exploration interactive' : 'Mosaic City, interactive exploration area'} aria-describedby="mosaic-city-controls-help" className="nexus-hub-canvas mosaic-rpg-canvas" onPointerDown={moveToPointer} onClick={moveToPointer} />
         <div className="mosaic-mobile-pad mosaic-world-controls">
           {[['arrowleft', '←'], ['arrowup', '↑'], ['arrowdown', '↓'], ['arrowright', '→']].map(([key, label]) => (
             <SceneHoldButton key={key} action={key} onInput={setVirtualKey} disabled={sessionPaused || cityMenuOpen || Boolean(runtimeError)} aria-label={`${lang === 'fr' ? 'Deplacement' : 'Move'} ${label}`}>{label}</SceneHoldButton>

@@ -5,6 +5,8 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
+**La relève · 27 décembre 2026** · [Essayer la marche](bible/passeurs.html?walk#neris_vale) · [Porter la tenue dans la rue](bible/interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1&driver=neris_vale&suit=cross) · [Commandes et calques](bible/CITE.md#la-relève)
+
 **Les hauts chemins · 27 décembre 2026** · [Monter à pied](bible/promenades.html) · [Relief et lanternes](bible/CITE.md#les-hauts-chemins) · [Étudier les monuments du circuit](bible/pilotage.html#architecture)
 
 **Les deux rives · 27 décembre 2026** · [Bilan et commandes](bible/README.md#ajouts-depuis-9a4f51b93) · [Les venelles et la navette](bible/CITE.md#les-venelles-et-la-navette) · [Belvédères](bible/belvederes.html) · [École de pilotage](bible/pilotage.html) · [Les Passeurs](bible/passeurs.html) · [Bestiaire](bible/bestiaire.html) · [Émaux](bible/extinction.html?maps) · [Comparer onze scènes](bible/index.html#eclairage)

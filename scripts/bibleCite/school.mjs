@@ -14,7 +14,7 @@ export function schoolCatalogues(walks=false){
   const roster=KART_ROSTER.filter(car=>Object.hasOwn(crossingFittings,car.heroId))
     .map(car=>select(car,['id','heroId','name','universe','kartName','color','accent','detailColor','bodyStyle',
       'signature','dimensions','driverAnchor','sprite2D','vehicleIdentity']));
-  const heroes=roster.map(car=>getKartHero(car.heroId));
+  const heroes=(walks?KART_ROSTER:roster).map(car=>getKartHero(car.heroId));
   const fits=Object.fromEntries(heroes.map(h=>[h.id,crossingSuits(h)]));
   const tracks=Object.values(getKartUniverseTracks()).map(track=>{
     const record=select(track,['id','name','universe','environment','roadWidth','previousRoadWidth',
@@ -28,7 +28,7 @@ export function schoolCatalogues(walks=false){
     }
     return record;
   });
-  if(tracks.length!==525||roster.length!==81||Object.values(fits).some(s=>s.length!==2)){
+  if(tracks.length!==525||roster.length!==81||heroes.length!==(walks?1912:81)||Object.values(fits).some(s=>s.length!==2)){
     throw Error('Missing kart school inputs');
   }
   const sources=new Map([
@@ -39,7 +39,8 @@ export function schoolCatalogues(walks=false){
       export const getKartTrackEnvironment=track=>track.environment;
     `],
     [local('kart/kartRoster.js'),`
-      export const KART_ROSTER=${json(roster)};
+      export const KART_ROSTER=${json(walks?KART_ROSTER.map(car=>select(car,['heroId','name','universe'])):roster)};
+      export const getKartRoster=()=>KART_ROSTER;
       const pilots=${json(heroes.map(h=>select(h,['id','universe','name','primaryColor','secondaryColor'])))};
       export const getKartForHero=id=>KART_ROSTER.find(car=>car.heroId===id)||null;
       export const getKartHero=id=>pilots.find(p=>p.id===id)||null;
@@ -55,5 +56,6 @@ export function schoolCatalogues(walks=false){
     `],
     [local('spriteAssets.js'),`export const MIRELLE_COMPLETE_SPRITES=${json(select(MIRELLE_COMPLETE_SPRITES,['kartDirections']))}`]
   ]);
-  return {name:'kart-school-catalogues',enforce:'pre',load(id){if(!walks||id===local('kart/kartTracks.js'))return sources.get(id);}};
+  const guideSources=['kart/kartTracks.js','kart/kartRoster.js','crossingSuits.js'].map(local);
+  return {name:'kart-school-catalogues',enforce:'pre',load(id){if(!walks||guideSources.includes(id))return sources.get(id);}};
 }

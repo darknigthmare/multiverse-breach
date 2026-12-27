@@ -6,6 +6,7 @@ import { buildLandmarkMesh } from './kart/kartLandmarkMesh.js';
 import { frontageAtlas } from './kart/kartFrontageArt.js';
 import { kartTopography } from './kart/kartTopography.js';
 import { vesselRole } from './kart/kartVessels.js';
+import { walkerPose } from './crossingWalker.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 import { drawCitySky } from './mosaicWeatherArt.js';
 import { BLOOM,RELIEF,AIR } from './sceneOptics.js';
@@ -159,9 +160,15 @@ function plate(c,pos,text,color,lit,phase,r){
   }
   c.restore();
 }
-export function ridgeCamera(plan,at,zoom){
+export function ridgeCamera(plan,at,zoom,screenWidth=vw){
   const [x,y]=at;
-  const span=zoom?w/2.5:w,depth=span*vh/vw;
+  // A phone has less map area, not a smaller player or smaller fingers.
+  // Leave the full-map mode in world coordinates and magnify only on request.
+  const pixels=screenWidth>0?screenWidth:vw;
+  const detail=Math.max(1,Math.min(1.95,710/pixels));
+  const symbol=zoom?detail:Math.sqrt(detail);
+  const reach=zoom?Math.max(30,22*vw/pixels):30*symbol;
+  const span=zoom?w/(2.5*detail):w,depth=span*vh/vw;
   const left=zoom?Math.max(0,Math.min(w-span,x-span*.5)):0;
   const top=zoom?Math.max(0,Math.min(h-depth,y-depth*.61)):(h-depth)/2;
   const scale=vw/span;
@@ -174,17 +181,23 @@ export function ridgeCamera(plan,at,zoom){
   const avatar=canvasPoint(at);
   for(const [k,a] of places.entries()){
     const [u,v]=project(a),site=plan.sites[k];
-    const radius=site?54:39;
+    const radius=(site?54:39)*symbol;
     const offsets=site?[[-1,.35],[.88,.85],[-1,-.38],[0,1.3]]:[[0,-1],[-1,0],[1,0],[0,1]];
     const choices=offsets.map(([x,y])=>[u+x*radius,v+y*radius]);
-    const point=choices.find(([x,y])=>x>26&&x<vw-26&&y>26&&y<vh-26&&
-      Math.hypot(x-avatar[0],y-avatar[1]+24)>65&&
-      !pins.some(p=>Math.hypot(p.point[0]-x,p.point[1]-y)<56))||choices[0];
-    pins.push({a,point});
+    const min=26*symbol;
+    const point=choices.find(([x,y])=>x>min&&x<vw-min&&y>min&&y<vh-min&&
+      Math.hypot(x-avatar[0],y-avatar[1]+24*symbol)>65*symbol&&
+      !pins.some(p=>Math.hypot(p.point[0]-x,p.point[1]-y)<56*symbol))||choices[0];
+    pins.push({a,point,visible:true});
   }
-  return {left,top,scale,canvasPoint,project,pins,pick(x,y){
-    return pins.find(({point:[u,v]})=>Math.hypot(u-x,v-y)<30)?.a??
-      ridgePick(plan,x/scale+left,y/scale+top);
+  return {left,top,scale,symbol,canvasPoint,project,pins,pick(x,y){
+    let best=null,near=reach;
+    for(const {a,point:[u,v],visible} of pins){
+      if(!visible)continue;
+      const d=Math.hypot(u-x,v-y);
+      if(d<near){best=a;near=d;}
+    }
+    return best??ridgePick(plan,x/scale+left,y/scale+top);
   }};
 }
 
@@ -243,8 +256,8 @@ export function ridgeDraw(c,back,s,previous,outfit,moves,zoom,time,blend=1,still
   const {plan,image,props,sky}=back;
   const before=ridgePoint(plan,previous??s.at),after=ridgePoint(plan,s.at);
   const position=before.map((v,k)=>v*(1-blend)+after[k]*blend);
-  const view=ridgeCamera(plan,position,zoom);
-  const {scale,left,top,project,pins}=view;
+  const view=ridgeCamera(plan,position,zoom,c.canvas?.clientWidth);
+  const {scale,symbol,left,top,project,pins}=view;
   rect(c,0,0,vw,vh,ink);
   c.save();
   c.scale(scale,scale);c.translate(-left,-top);
@@ -269,8 +282,10 @@ export function ridgeDraw(c,back,s,previous,outfit,moves,zoom,time,blend=1,still
     rect(c,0,0,vw,vh*.16,gradient(c,0,vh*.16,fog+'23',fog+'00'));
     rect(c,0,vh*.84,vw,vh*.16,gradient(c,vh*.84,vh,ink+'00',ink+'8f'));
   }
-  for(const [k,{a,point}] of pins.entries()){
-    if(point[0]<-24||point[0]>vw+24||point[1]<-24||point[1]>vh+24)continue;
+  for(const [k,pin] of pins.entries()){
+    pin.visible=false;
+    const {a,point}=pin;
+    if(point[0]<0||point[0]>vw||point[1]<0||point[1]>vh)continue;
     const site=plan.sites[k],home=a===plan.initial;
     const col=site?lamps[site.phase]:home?honey:cream;
     const text=site?String(k+1):home?'⌂':'⇄';
@@ -279,23 +294,27 @@ export function ridgeDraw(c,back,s,previous,outfit,moves,zoom,time,blend=1,still
     if(a===s.at)continue;
     if(zoom&&!site&&!home&&landmarks.some(p=>Math.abs(p.x-dest[0])<50&&p.y<dest[1]&&dest[1]<p.y+p.h))continue;
     line(c,ink,5,point,dest);line(c,col,2,point,dest);
-    plate(c,point,text,col,lit,site?.phase,site?23:19);
+    pin.visible=true;
+    plate(c,point,text,col,lit,site?.phase,(site?23:19)*symbol);
   }
   const [x,y]=view.canvasPoint(position);
   c.save();c.translate(x,y);
-  const size=zoom?1.19:.85,col=lamps[s.phase];
+  const size=(zoom?1.19:.85)*symbol,col=lamps[s.phase];
   c.scale(size,size);
   oval(c,0,0,26,10,ink+'bb');
   line(c,ink,6,[-30,0],[0,-14],[30,0],[0,14],[-30,0]);
   line(c,col,3,[-30,0],[0,-14],[30,0],[0,14],[-30,0]);
-  c.translate(0,-24-5*Math.sin(Math.PI*blend));
+  c.translate(0,outfit?.walker?-25:-24-5*Math.sin(Math.PI*blend));
   halo(c,0,0,54,col,'7e');
-  paintScout(c,outfit);
+  const raised=plan.sites.some(site=>s.at===site.at)||plan.levers.includes(s.at);
+  paintScout(c,outfit,{...walkerPose(previous,s.at,ridgeWidth,blend,s.finish?11:raised?9:0),signal:col});
+  if(outfit?.walker)c.translate(11,-3);
   const dy=Math.sin(time*3)*3;
   rect(c,17,-12+dy,4,19,ink);
   seal(c,19,-13+dy,12,s.phase,ink);
   seal(c,19,-13+dy,9,s.phase,col);
   seal(c,19,-13+dy,4,s.phase,cream);
+  if(outfit?.walker)c.translate(-11,-7);
   poly(c,ink,[-12,-46+dy],[12,-46+dy],[0,-30+dy]);
   poly(c,col,[-8,-44+dy],[8,-44+dy],[0,-34+dy]);
   c.restore();

@@ -2,6 +2,27 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## La relève
+
+[Habiller le marcheur](promenades.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) · [Rejoindre la rue](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1&driver=neris_vale&suit=cross) · [Étudier les deux tenues](passeurs.html?walk#neris_vale)
+
+Dans la Cité, ouvre **Terminal → Carnet → La relève → Tenue**. Le même bouton figure dans les Arcades. Recherche un nom ou un univers. **Atelier du quartier** choisit un modèle local lorsqu’il y en a un. Essaie les flèches pour tourner, choisis un geste, puis appuie sur **Porter la tenue**. La marche suit la distance parcourue. Contre un mur, les pieds se posent. Le réglage de mouvement réduit garde la direction et suspend la foulée.
+
+La combinaison habille la silhouette en ville, dans les intérieurs, les venelles et les hauts chemins. Les insignes de guilde restent en place. **Éclaireur de guilde** restitue la silhouette précédente et son habit. Les droits de couleur, les recrutements et l’équipement de combat restent inchangés.
+
+Le jeu garde ce choix sur l’appareil. Les ateliers d’origine installés prêtent leurs modèles et les recrues disponibles ouvrent les autres. La Bible donne accès au catalogue complet de 1 912 modèles. Son lien conserve le modèle et la version essayée, indépendamment de la partie. Les 81 porteurs originaux ont des ajustements propres. Les autres portent des assemblages des mêmes pièces modulaires.
+
+### Dessiner la marche
+
+| Planche | Repère |
+| --- | --- |
+| 1 408 × 2 304 px | 8 colonnes de 176 px, du nord au nord-ouest dans le sens horaire |
+| 12 lignes de 192 px | Repos, huit temps de marche, lanterne, poussée et salut |
+| Point d’appui | (88, 160) dans la cellule, commun aux trois calques |
+| Montage du fond vers l’avant | Corps et appuis, casque, bras au premier plan |
+
+Le bouton **PNG** exporte une planche complète ou le calque affiché. L’archive légère des 162 combinaisons originales divise les dimensions par deux. Son point d’appui est donc (44, 80). Le jeu et la Bible conservent la pleine définition.
+
 ## Portes et broches
 
 [Traverser les Arcades](interieurs.html?world=Neon%20Requiem&arcades=1) · [Guide de livraison et fanions](#les-arcades) · [Récompenses entre modes](TERRAINS.md#vitraux-de-la-cité)

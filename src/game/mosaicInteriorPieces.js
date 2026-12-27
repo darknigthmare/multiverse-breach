@@ -1,3 +1,4 @@
+import { walkerPose,walkSprite } from './crossingWalker.js';
 import { suitLayer } from './mosaicScoutSuits.js';
 import { adjacentSentry, upperFloor, levelSize, barrier, collected, interiorColumn, interiorReady, interiorRow, threatened } from './mosaicInterior.js';
 
@@ -43,7 +44,7 @@ function bitmap(ctx,pattern,palette,k) {
   });
 }
 
-export function paintScout(ctx,outfit){
+export function paintScout(ctx,outfit,pose){
   const palette=outfit?{...cloth,a:outfit.scarf||cloth.a,y:outfit.stitch||cloth.y,
     c:outfit.coat||cloth.c,b:outfit.shade||cloth.b}:cloth;
   if(outfit?.pennant){
@@ -84,9 +85,11 @@ export function paintScout(ctx,outfit){
     }
     ctx.restore();
   }
-  if(outfit?.suit)suitLayer(ctx,outfit.suit,false);
-  bitmap(ctx,scout,palette,4);
-  if(outfit?.suit)suitLayer(ctx,outfit.suit,true);
+  if(!outfit?.walker||!walkSprite(ctx,outfit,pose)){
+    if(outfit?.suit)suitLayer(ctx,outfit.suit,false);
+    bitmap(ctx,scout,palette,4);
+    if(outfit?.suit)suitLayer(ctx,outfit.suit,true);
+  }
   if(outfit?.brooch){
     const {wing,orbit,stitch}=outfit.brooch;
     ctx.fillStyle=ink;ctx.fillRect(2,3,14,13);
@@ -308,8 +311,8 @@ export function paintInterior(ctx,room,s,base,from=s,mix=1,outfit) {
   place(s.at,()=>{
     disc(0,2,28,'#041020cf');
     ctx.strokeStyle=s.failed?rose:mist;ctx.lineWidth=3;ctx.stroke();
-    ctx.translate(0,-3-4*Math.sin(mix*Math.PI));
-    paintScout(ctx,outfit);
+    ctx.translate(0,outfit?.walker?-3:-3-4*Math.sin(mix*Math.PI));
+    paintScout(ctx,outfit,walkerPose(from.at,s.at,13,mix,s.done?11:s.crate!==from.crate?10:0,false));
   },from.at);
   ctx.restore();
 }
