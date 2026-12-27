@@ -1,6 +1,6 @@
 import {kartTopography} from './kartTopography.js';
 import {groveKinds} from './kartGrove.js';
-import {buildLandmarkMesh} from './kartEnvironment3D.js';
+import {buildLandmarkMesh} from './kartLandmarkMesh.js';
 import {frontageAtlas} from './kartFrontageArt.js';
 import {circuitMonument} from './kartMonuments.js';
 import {panelBuildings} from './kartFrontageMesh.js';
@@ -9,8 +9,8 @@ import {vesselRole} from './kartVessels.js';
 // Orthographic cutouts for the fallback road and the art book. Z-test each
 // sample so a stay disappears behind a sail and reappears below its edge.
 // This path is independent of WebGL. Rasterize only once per visible model.
-export function propFrame(mesh,size=256,angle=-.55,atlas=null){
-  const pitch=.2,s=Math.sin(angle),c=Math.cos(angle),cs=Math.cos(pitch),sn=Math.sin(pitch);
+export function propFrame(mesh,size=256,angle=-.55,atlas=null,pitch=.2){
+  const s=Math.sin(angle),c=Math.cos(angle),cs=Math.cos(pitch),sn=Math.sin(pitch);
   const pts=mesh.positions,normal=mesh.normals,col=mesh.colors;
   const xyz=new Float32Array(pts.length);
   const rgba=new Uint8ClampedArray(size*size*4),z=new Float32Array(size*size).fill(-Infinity);
