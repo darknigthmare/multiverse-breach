@@ -4,7 +4,7 @@ import { CHAMPION, EXTINCTION_PATTERNS, inExtinctionStrike } from './extinctionA
 import { projectExtinctionPoint } from './extinctionArena.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 
-function footprint(p) {
+export function extinctionFootprint(p) {
   const { shape, range, size } = EXTINCTION_PATTERNS[p.key];
   const rect = (x, y, dx, dy, length) => [[0, -size], [length, -size], [length, size], [0, size]]
     .map(([u, v]) => ({ wx: x + dx * u + dy * v, wy: y + dy * u - dx * v }));
@@ -70,7 +70,7 @@ export function drawAssaultGround(ctx, state, width, height) {
     ctx.strokeStyle = color;
     ctx.fillStyle = color + (power > .76 ? '62' : '33');
     if (!a.pending) ctx.globalAlpha = Math.max(0, 1 - (state.t - p.impact) / 22);
-    for (const poly of footprint(p)) polygon(ctx, state, width, height, poly);
+    for (const poly of extinctionFootprint(p)) polygon(ctx, state, width, height, poly);
   }
   if (a.slam) {
     const age = (state.t - a.slam.time) / 18;

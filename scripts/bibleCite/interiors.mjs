@@ -27,4 +27,5 @@ await booklet('startPractice.jsx','interieurs.html','Les intérieurs');
 await booklet('startWatch.jsx','veilleurs.html','Les Veilleurs');
 await booklet('startHorizons.jsx','belvederes.html','Belvédères');
 await booklet('startSchool.jsx','pilotage.html','École de précision');
+await booklet('startBestiary.jsx','bestiaire.html','Pas de côté');
 await booklet('startPost.jsx','courrier.html','Les hirondelles du quai Zéro');

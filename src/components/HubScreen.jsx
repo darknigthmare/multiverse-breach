@@ -98,6 +98,7 @@ import ExtinctionArenaPlan from './ExtinctionArenaPlan.jsx';
 import { createExtinctionResonance, getExtinctionCircle, getExtinctionLinkHint, tickExtinctionTerrain } from '../game/extinctionResonance.js';
 import ExtinctionPrimaryAction from './ExtinctionPrimaryAction.jsx';
 import { EXTINCTION_FIELD_DIRECTIVES, createExtinctionFieldDirective, getExtinctionDirectiveTarget, interactExtinctionFieldDirective, tickExtinctionFieldDirective, getExtinctionHuntLock, markExtinctionHuntTarget, canAdvanceExtinctionDirectiveWave, canCompleteExtinctionFieldDirective, getExtinctionDirectiveSpeedFactor, getExtinctionFieldDirectiveStatus, getExtinctionMargin, getExtinctionRadarPoint, drawExtinctionDirectiveMarkers } from '../game/extinctionFieldDirectives.js';
+import { DrillDoor } from './ExtinctionDrill.jsx';
 import ExtinctionFighterBriefing from './ExtinctionFighterBriefing.jsx';
 import { mosaicResidentArrivals } from '../game/mosaicStreetResidents.js';
 import { getMosaicResidentCatalog, getMosaicResidentView, getMosaicStreetResidents, MOSAIC_RESIDENT_GROUP_SIZE } from '../game/mosaicResidents.js';
@@ -5679,6 +5680,7 @@ function ExtinctionRoyale({
             ))}
           </select>
           {!playableHeroes.length && <p role="status">{lang === 'fr' ? 'Aucune signature combattante débloquée. Les personnages non combattants restent disponibles dans la Cité et leurs épreuves.' : 'No unlocked combat signature. Non-combat characters remain available in the City and their trials.'}</p>}
+          {!runActive&&!runEnded&&<DrillDoor lang={lang} home={selectedHero?.universe} suspended={sessionPaused}/>}
           <ExtinctionFighterBriefing profile={fighterProfile} lang={lang} suit={fieldSuit} />
           {signatureProfile && <section className="extinction-signature-brief" aria-label={lang === 'fr' ? 'Actions personnelles disponibles' : 'Available personal actions'}>
             <strong>{lang === 'fr' ? 'PROTOCOLES DE SIGNATURE' : 'SIGNATURE PROTOCOLS'}</strong>

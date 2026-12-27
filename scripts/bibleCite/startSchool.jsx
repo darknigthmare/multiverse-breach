@@ -46,7 +46,7 @@ function download(track,layer){
   }
 }
 
-function Guide(){
+export function Guide(){
   const [track,setTrack]=useState(first),[pilot,setPilot]=useState(firstPilot),[q,setQ]=useState('');
   const [lang,setLang]=useState(address.get('lang')==='en'?'en':'fr');
   const [layer,setLayer]=useState('all'),[fx,setFx]=useState(0),[weather,setWeather]=useState(true);

@@ -8,9 +8,8 @@ export const constructTypes={
   'Drone Protecteur':'drone', 'Champion de Trame':'champion'
 };
 
-const clamp=n=>Math.min(1,Math.max(0,n));
 const tau=2*Math.PI;
-const ink='#070f22',carbon='#131c35',iron='#34405b',steel='#8a9eb2',pearl='#fff6df',white='#efffff';
+const ink='#070f22',carbon='#131c35',iron='#34405b',steel='#8a9eb2',white='#efffff';
 const complement='#f3af64';
 
 // Read the exact locked attack. There is no charge when a shooter is
