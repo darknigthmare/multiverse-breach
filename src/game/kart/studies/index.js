@@ -14,12 +14,24 @@ import {corners} from './corners.js';
 import {crafts} from './crafts.js';
 import {stalls} from './stalls.js';
 import {oddities} from './oddities.js';
+import {parlour} from './parlour.js';
 import {plans} from './plans.js';
 
-const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...stage};
+const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...parlour,...stage};
 // A named colour is part of the survey, even in a district with another
 // dominant hue. Keep the world lighting, the insets and all painted panels.
 const finishes={
+  'Lampadaire rouge':{metal:'#d02e2c',mint:'#ff8771'},
+  'Cage blanche':{rim:'#fbffff',amber:'#d0edfa',mint:'#f1eeff',dark:'#a2acb8'},
+  'Colonne de lumière bleue':{mint:'#49bbff',metal:'#1964d9',amber:'#81e7ff'},
+  'Racines en boules prune et rose à germes phosphorescents sur le bord ouest de la clôture':{
+    color:'#a14381',rim:'#f7a4da',mint:'#d3fa5f',metal:'#ec5cb1',dark:'#561f52',
+  },
+  'Quai bleu':{deep:'#1a4282',metal:'#397fcc'},
+  'Cloison jaune':{deep:'#ad7519',metal:'#dfa723',amber:'#ffec50',rim:'#f4cc42'},
+  'Contrefort noir':{metal:'#241f30',deep:'#151722'},
+  'Contrefort rouge':{metal:'#f44831',deep:'#82271c'},
+  'Podium bleu':{deep:'#27469a',metal:'#426adc',rim:'#3ec3ff'},
   'Épave rouge':{color:'#ad3426'},
   'Panneau jaune':{deep:'#eeb930',amber:'#ffdd56',metal:'#d2991a'},
   'Pavillon familial jaune paille':{metal:'#f4d36d',deep:'#b99847'},
