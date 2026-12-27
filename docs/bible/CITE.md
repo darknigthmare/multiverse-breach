@@ -3063,7 +3063,13 @@ L’étoile indique le coût minimal, en comptant les pas et les actions. Une ma
 
 [Voir le jour sur les degrés du sel](captures/degres-du-sel.png) · [Le même quartier à la nuit tombée](captures/veille-du-sel.png) · [Les quatre minuits](promenades.html?world=Aevum%20Fracture)
 
-Chaque plan reprend les virages de son circuit sur une grille de 45 × 33. Pour que le marcheur puisse contourner les socles, la promenade écarte les pièces que le pilote voit dans le même axe. Les 24 univers originaux ont une implantation, une altitude, des couleurs de feu et un dénouement écrits pour chaque lieu. Les 501 autres répartissent leurs repères à partir de la fiche du circuit. La promenade représente un itinéraire original dans la Cité-Mosaïque. La comparaison avec des décors extérieurs au projet reste à faire.
+Chaque plan reprend les virages de son circuit sur une grille de 45 × 33. Pour que le marcheur puisse contourner les socles, la promenade écarte les pièces que le pilote voit dans le même axe. Les 24 univers originaux ont une implantation, une altitude, des couleurs de feu et un dénouement écrits pour chaque lieu. Dans les 501 autres quartiers, le plan conserve les positions et les feux issus de la fiche du circuit. La hauteur de chaque repère a été choisie en lisant les lieux et le dénouement du trajet. Les treuils dominent les quais, les vannes descendent vers les berges et les antennes servent de points de mire. Le dessinateur dispose de six hauteurs de socle et le marcheur monte ou descend un degré à la fois.
+
+Dans `mosaicRidgeStories.js`, lis chaque repère dans l’ordre du carnet de course. Les quatre premiers champs indiquent la colonne, la rangée, l’altitude et la couleur. Le dernier précise l’installation locale. On trouve l’antenne (a), le treuil (g), la vanne (v), le foyer (h), la presse (p), la roue (r), le carillon (b), le miroir (m), la frondaison (f) et le registre (l).
+
+Sur les 501 plans révisés, 1 258 socles et 145 657 cases praticables changent d’altitude. Les 525 itinéraires optimaux antérieurs restent valides, soit 54 940 actions rejouées. Sur les 459 464 paires de cases voisines, 115 321 comportent une marche. Le dénivelé cumulé à la montée sur une boucle optimale va de 7 à 22 degrés.
+
+Tous les quartiers ont leur propre profil de hauteur. La promenade représente un itinéraire original dans la Cité-Mosaïque. La comparaison avec des décors extérieurs au projet reste à faire.
 
 | Contrôle | Résultat |
 | --- | ---: |

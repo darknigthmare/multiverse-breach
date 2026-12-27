@@ -113,7 +113,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Kart et Cité | Repères de la course et des sentiers avec noms français et anglais | **1 588/1 588 · 100 %** |
 | Cité | Repères nommés du circuit accessibles à pied depuis la boucle extérieure | **1 588/1 588 · 100 %** |
 | Cité | Passerelles qui se débloquent avec la bonne couleur ou le feu associé | **2 985/2 985 · 100 %** |
-| Cité | Relief, titre et dénouement des hauts chemins écrits sur mesure | **24/525 · 4,57 %** |
+| Cité | Altitude des repères, titre et dénouement des hauts chemins choisis par quartier | **525/525 · 100 %** |
+| Cité | Itinéraires optimaux antérieurs rejoués après la révision des hauteurs | **525/525 · 100 %** |
+| Cité | Implantation horizontale et couleurs de feu fixées à la main dès l’origine | **24/525 · 4,57 %** |
 | Écriture | Venelles avec deux projets, trois voyageurs, ligne, dénouement et retour des hauteurs écrits individuellement | **525/525 · 100 %** |
 | Traverse | Rues de neuf secteurs placés à la main avec deux tournées de trois plis | **525/525 · 100 %** |
 | Traverse | Tournées distinctes à l’aller et au retour | **1 050/1 050 · 100 %** |

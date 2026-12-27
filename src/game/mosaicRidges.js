@@ -32,6 +32,10 @@ function terraces(lots,seed){
     return [px,py,north?5+(seed>>>i&1):2+(seed>>>(6+i*2)&3),pattern>>i&1];
   });
 }
+// The first chart is still the compatibility contract for positions and
+// signals. Height surveys may change the skyline but not a recorded path.
+export { terraces as previousRidgeTerraces };
+
 function lane(a,b){
   const dx=x(b)-x(a),dy=y(b)-y(a),line=[a];
   // Every step must be playable with a single directional input.

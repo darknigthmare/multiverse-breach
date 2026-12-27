@@ -14,7 +14,7 @@ import { observations } from '../src/game/horizonSurvey.js';
 import { ridgeWorks } from '../src/game/mosaicRidgeStories.js';
 import {
   ridgeStart,ridgePlan,ridgeReplay,ridgeRoute,ridgeStep,ridgeSignal,ridgePar,
-  ridgeX,ridgeY,ridgeBlocked,ridgeSteps,checkedRidge
+  ridgeX,ridgeY,ridgeBlocked,ridgeSteps,checkedRidge,previousRidgeTerraces
 } from '../src/game/mosaicRidges.js';
 
 const worlds=Object.keys(interiorPlans);
@@ -77,10 +77,59 @@ test('All 525 elevated walks stay connected with every gate closed, both colours
     assert.equal(ridgeReplay(p,path+'E'),null);
     assert.deepEqual(ridgeReplay(p,'EE'),start);
   }
-  assert.deepEqual([...originals].sort(),Object.keys(ridgeWorks).sort());
+  assert.deepEqual([...originals].sort(),Object.keys(ridgeWorks).filter(k=>ridgeWorks[k][1]).sort());
   assert.equal(tiles.size,525);assert.equal(paths.size,525);assert.equal(stops,1588);
   assert.ok(bridgesUsed>525);
   t.diagnostic(JSON.stringify({gates,bridgesUsed,steps,stops,min:Math.min(...turns),max:Math.max(...turns)}));
+});
+
+test('all relief surveys preserve former approaches, signal colours, level changes and route lengths',()=>{
+  let cells=0,steps=0,revised=0,sum=0;
+  const heights=new Set(),machines=new Set(),keys=new Set();
+  for(const world of worlds){
+    const p=ridgePlan(world),chart=ridgeWorks[p.view.key];
+    keys.add(p.view.key);
+    assert.ok(chart,world);
+    assert.equal(chart[0].length,p.sites.length,world);
+    const previous=previousRidgeTerraces(p.sites.map(s=>s.prop),p.seed);
+    for(const s of p.sites){
+      const k=s.index,[x,y,h,colour,kind]=chart[0][k];
+      assert.deepEqual([x,y,h,colour],[ridgeX(s.centre),ridgeY(s.centre),s.h,s.phase]);
+      assert.ok(h>=1&&h<=6&&Number.isInteger(h));
+      assert.equal(p.height[s.centre],h);
+      assert.equal(p.height[s.at],h);
+      assert.match(kind,/^[agvhprbmfl]$/);
+      machines.add(kind);
+      if(p.view.room){
+        const [u,v,z,phase]=previous[k];
+        assert.deepEqual([x,y,colour],[u,v,phase],world);
+        if(h!==z)revised++;
+      }
+    }
+    const pixels=new Set();
+    heights.add(p.height.join(''));
+    for(const a of p.tiles){
+      cells++;
+      const x=ridgeX(a),y=ridgeY(a);
+      pixels.add([32*(x-y),16*(x+y)-10*p.height[a]].join());
+      for(let d=0;d<4;d++){
+        const b=p.neighbours[a*4+d];
+        if(a<b&&p.height[a]!==p.height[b]){
+          assert.equal(Math.abs(p.height[a]-p.height[b]),1,world);
+          steps++;
+        }
+      }
+    }
+    assert.equal(pixels.size,p.tiles.length,world);
+    sum+=ridgePar(p);
+  }
+  assert.deepEqual([...keys].sort(),Object.keys(ridgeWorks).sort());
+  assert.equal(heights.size,525);
+  assert.equal(machines.size,10);
+  assert.equal(cells,283548);
+  assert.equal(steps,115321);
+  assert.equal(revised,1258);
+  assert.equal(sum,54940);
 });
 
 test('Hikes require both real visits. A restart, later return, lookout and shuttle keep the shortest dispatch',()=>{
