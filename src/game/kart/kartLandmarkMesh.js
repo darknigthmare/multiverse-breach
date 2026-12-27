@@ -1,5 +1,6 @@
 import { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc, addTaperedBlock, mergePlaced } from './kartMeshPrimitives.js';
 import {groveKinds,plantedLot} from './kartGrove.js';
+import {buildStudy,courseStudy} from './studies/index.js';
 import { circuitMonument } from './kartMonuments.js';
 import { makeMonument } from './kartMonumentKit.js';
 import { dressBuilding } from './kartFrontageMesh.js';
@@ -49,10 +50,12 @@ export function buildLandmarkMesh(landmark,world,plan) {
   const color = landmark.color || '#657785', accent = landmark.accent || '#8ad8d3';
   const kind = landmark.kind || 'rock';
   const role=vesselRole(world,kind);
-  const design=circuitMonument(world,landmark);
+  const design=circuitMonument(world,landmark),study=courseStudy(world,landmark);
   let customPanels=null;
   if(design?.draw){
     customPanels=makeMonument(mesh,design.plate,{...landmark,width:w,height:h,depth:d,color,accent},design.draw);
+  }else if(study){
+    customPanels=buildStudy(mesh,world,{...landmark,width:w,height:h,depth:d,color,accent},study,plan);
   }else if(plan&&groveKinds.includes(kind)){
     plantedLot(mesh,plan,landmark,h);
   }else if(role){

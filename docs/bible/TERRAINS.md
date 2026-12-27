@@ -771,6 +771,12 @@ En course ordinaire, vise le centre des deux passages dans le même tour. La pr�
 
 Dans les 501 quartiers invités, la signalisation du pont désigne le repère nommé le plus proche. Le tunnel prend le repère le plus proche parmi ceux qui restent. Leurs deux noms existent en français et en anglais. Le carnet des hauts chemins et l’atelier d’architecture emploient les mêmes noms. Les 24 escales du Nexus gardent les noms de leurs ouvrages. Les 1 588 repères sont consultables dans les deux langues.
 
+### Conserver les volumes à leur taille prévue
+
+Les 1 588 repères nommés des 525 circuits conservent leurs trois dimensions. Le placement antérieur réduisait la largeur et la profondeur de 245 d’entre eux en gardant la hauteur. Pour la lisière du village, la largeur passait de 45 à 10. Les repères se déplacent désormais ensemble autour des virages serrés. Une marge de 20 unités les sépare de la chaussée. Les modèles du Nexus et du parvis désertique laissent plus de quatre unités d’écart entre les surfaces visibles là où les cadres de placement se chevauchent.
+
+Dans les quartiers invités, les [ateliers](captures/reperes-ateliers.png), les [reliefs](captures/reperes-reliefs.png) et les [scènes](captures/reperes-scene.png) combinent plusieurs volumes en fonction du lieu. Pour la galerie du fleuve, laisse trois passages ouverts, relève l’attique de huit carreaux et pose une frise au-dessus des arches. Pour le puits, distingue la margelle, le treuil et le seau. Les 25 grands modèles d’aires d’embarquement et les 76 ouvrages des univers originaux ont leurs propres formes. Ces illustrations du Nexus se lisent à l’échelle de la course et des sentiers. Les dimensions viennent du tracé jouable.
+
 ### Décors en pièces détachées
 
 La [grille du Port Sans Pavillon](captures/grille-sondes.png) montre les pilotes et les châssis indépendants. Pour préparer une vue, conserve la direction du départ comme origine du panorama en boucle de 2 048 × 256 px. La caméra 3D peut doubler ou quadrupler cette résolution selon la taille de l’écran et les capacités de la carte graphique. Raccorde le bord gauche au droit, y compris les silhouettes lointaines. Garde le repère du quartier sur son propre plan. Détache les pièces qui doivent se déplacer avec le vent. Le pont, les garde-corps et les piles se posent dans la scène 3D. Le plan d’eau doit rester visible sous le tablier. La végétation doit se trouver au-delà de l’accotement. Réserve les chevrons et les marques jaunes à la lecture de la trajectoire.

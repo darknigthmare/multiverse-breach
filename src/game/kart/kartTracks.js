@@ -12,6 +12,8 @@ import {
 
 export { KART_CURATED_TRACK_DESIGNS } from './kartTrackDesigns.js';
 
+import {positionLots} from './kartLotPlacement.js';
+
 const SOURCE_BASE = 'https://github.com/darknigthmare/multiverse-breach/blob/master/';
 const expandedByUniverse = new Map(EXPANDED_UNIVERSES.map(universe => [universe.universe, universe]));
 const originalByUniverse = new Map(originalManifest.universes.map(universe => [universe.universe, universe]));
@@ -101,11 +103,11 @@ export const isKartLandmarkClearOfRoad = (landmark, track, extraMargin = 20) => 
 };
 
 const settleLandmark = (landmark, track) => {
-  // Keep deliberate silhouettes but shrink their floor footprint if it clips the
-  // road. Height is preserved; a cathedral remains tall, without occupying tarmac.
+  // Legacy routes reuse the Atrium at different widths and have no authored
+  // neighbours. Keep this per-frame fallback cheap and uniformly scaled.
   let settled = { ...landmark, scale: landmark.scale || 1, collision: false };
   for (let step = 0; step < 10 && !isKartLandmarkClearOfRoad(settled, track); step += 1) {
-    settled = { ...settled, width: settled.width * 0.86, depth: settled.depth * 0.86 };
+    settled = { ...settled, width: settled.width * 0.86, depth: settled.depth * 0.86, height: settled.height * 0.86 };
   }
   if (!isKartLandmarkClearOfRoad(settled, track)) {
     const x = settled.x < 480 ? -90 : 1050;
@@ -246,8 +248,8 @@ const makeCourse = (universe, heroes) => {
       : 'Ancres et références héritées du catalogue du projet ; pas de comparaison graphique validée.'),
     sourceVisualAnchor: lore?.visualAnchor || expanded?.visualAnchor || original?.visual?.motif || '',
     referenceResearchBlocked: Boolean(lore?.generationBlocked),
-    landmarks: landmarks.map(landmark => settleLandmark(design?.cityCircuit
-      ? { ...landmark, accent: colors.accent } : landmark, track))
+    landmarks: positionLots(landmarks.map(landmark => design?.cityCircuit
+      ? { ...landmark, accent: colors.accent } : landmark),track,isKartLandmarkClearOfRoad)
   };
   environment.landmarks.push(...addTracksideLandmarks(track, environment, seed, design ? 26 : 18));
   track.environment = Object.freeze({ ...environment, landmarks: Object.freeze(environment.landmarks) });

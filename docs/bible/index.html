@@ -352,6 +352,9 @@ const shots = [
  ["ecole-grille.png", "Thalassa · Grille rétro", "En vue rétro, on retrouve les trois sondes, les fanions et le même départ. Le cadrage se resserre après le passage de la ligne."],
  ["portiques.png", "Portiques · Les 24 univers originaux", "Chaque atelier signe la traverse du départ. Les deux cadrans de Meridian Clockwork partagent leur socle, le métier des Moires tend ses fils sous une toiture."],
  ["ecole-architecture.png", "Atelier · Architecture du circuit", "Examine le profil du repère à chaque angle, puis détache le pigment, le relief, les ombres de contact ou les parties lumineuses de la façade."],
+ ["reperes-ateliers.png", "Quartiers · Des rues aux ateliers", "Dans le premier rang, le bus possède ses deux étages et la galerie laisse passer la lumière sous ses trois arches. Plus loin, cherche le puits à margelle et l’horloge à balancier."],
+ ["reperes-reliefs.png", "Quartiers · Faubourgs et reliefs", "Du bois des maisons au métal des conduites, ces volumes gardent les proportions de la fiche du circuit. Le commissariat possède désormais son propre porche au premier plan."],
+ ["reperes-scene.png", "Quartiers · Scènes et jardins", "Repère les pales du moulin, les cordes de la guitare et les membranes des enceintes. Chaque objet peut être tourné dans l’atelier de pilotage."],
  ["reperes.png", "Quartiers · 76 repères du parcours", "Les 24 escales originales ont chacune trois ou quatre ouvrages. Les mêmes volumes bordent leurs hauts chemins et leurs circuits."],
  ["abords.png", "Abords · Vergers et récifs", "Six silhouettes par quartier. Observe les coraux, les balises, les troncs et les cimes qui prennent le vent."],
  ["grille-sondes.png", "The Crownless Sea · Grille de départ", "Retrouve les livrées avant le premier virage. Les pilotes prennent place dans des châssis indépendants."],
@@ -462,7 +465,7 @@ shots.forEach(([file,title,note],i) => {
   find('titre').textContent=title;
   find('legende').textContent=note;
   find('plein').href='captures/'+file;
-  find('plein').classList.toggle('wide',!['ecole-architecture.png','portiques.png','reperes.png','ecole-portique.png','ecole-grille.png','reperage.png','passeurs.png','precision.png','gantelet.png','ouverture.png','mosaiques.png','minuit.png','mirelle-minuit.png','raie.png','lumiere-mobile.png','arcades-mobile.png','coeur-mobile.png','facades-metiers.png','deux-services.png','coques-en-jeu.png','quais-revers.png','empreintes.png','matriarche.png','loge-rites.png','patrons.png','salles-basses.png','etages.png','riposte.png','perle.png','traversees.png','premieres.png','patrouilles.png','fileuse.png','fil.png','neris.png','armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
+  find('plein').classList.toggle('wide',!['reperes-reliefs.png','reperes-ateliers.png','reperes-scene.png','ecole-architecture.png','portiques.png','reperes.png','ecole-portique.png','ecole-grille.png','reperage.png','passeurs.png','precision.png','gantelet.png','ouverture.png','mosaiques.png','minuit.png','mirelle-minuit.png','raie.png','lumiere-mobile.png','arcades-mobile.png','coeur-mobile.png','facades-metiers.png','deux-services.png','coques-en-jeu.png','quais-revers.png','empreintes.png','matriarche.png','loge-rites.png','patrons.png','salles-basses.png','etages.png','riposte.png','perle.png','traversees.png','premieres.png','patrouilles.png','fileuse.png','fil.png','neris.png','armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
   const image = find('plein').firstElementChild;
   image.alt=title;
   image.src='captures/'+file;
@@ -482,6 +485,8 @@ for (const [criterion,value,total] of [
  ['Venelles · récits et plans écrits un par un',24,525],['Venelles · autres rues composées avec les commerces locaux',501,501],
  ['Hauts chemins · plans et retours optimaux',525,525],['Hauts chemins · repères reliés',1588,1588],
  ['Hauts chemins · passerelles à couleur',2985,2985],['Hauts chemins · relief et récit individuels',24,525],
+ ['Circuits · repères aux dimensions de la fiche',1588,1588],['Circuits · assemblages locaux des quartiers invités',185,1487],
+ ['Circuits · grands modèles invités des quais',25,25],
  ['Circuits · modèles propres aux 24 univers originaux',76,76],['Circuits · atlas de façades',525,525],
  ['Circuits · variantes des abords',3150,3150],['Circuits · portiques en 3D et en sprite',525,525],
  ['École · séquences de départ contrôlées',3675,3675],

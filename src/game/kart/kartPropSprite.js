@@ -2,6 +2,7 @@ import {kartTopography} from './kartTopography.js';
 import {groveKinds} from './kartGrove.js';
 import {buildLandmarkMesh} from './kartLandmarkMesh.js';
 import {frontageAtlas} from './kartFrontageArt.js';
+import {courseStudy} from './studies/index.js';
 import {circuitMonument} from './kartMonuments.js';
 import {panelBuildings} from './kartFrontageMesh.js';
 import {vesselRole} from './kartVessels.js';
@@ -71,7 +72,8 @@ const props=new Map();
 export function roadsideSprite(track,landmark,doc){
   if(!doc?.createElement||!track.universe)return null;
   const building=panelBuildings.includes(landmark.kind);
-  if(!building&&!groveKinds.includes(landmark.kind)&&!vesselRole(track.universe,landmark.kind)&&!circuitMonument(track.universe,landmark))return null;
+  if(!building&&!groveKinds.includes(landmark.kind)&&!vesselRole(track.universe,landmark.kind)&&!circuitMonument(track.universe,landmark)
+    &&!courseStudy(track.universe,landmark))return null;
   const last=props.get(landmark);
   if(last?.universe===track.universe){
     props.delete(landmark);
