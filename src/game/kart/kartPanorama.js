@@ -22,6 +22,37 @@ function townCrest(c,world,color) {
   }
 }
 
+function fleetBasin(b){
+  // The farther breakwater steps down behind the three hulls. Stone fingers
+  // on either bank carry the lamps and give the water a readable scale.
+  const {deep,ink,fire,accent,dusk,night,light,poly,rect,line,path,glow,linear}=b;
+  path(dusk,'M-135 126 L-98 113 L-71 108 L-62 102 L-41 105 L-36 101 L-25 105 L18 105 L48 99 L61 104 L77 107 L126 126Z');
+  path(linear([fire,dusk,night,deep],106,126),
+    'M-152 126 L-97 119 L-64 114 L-42 106 L47 106 L82 117 L138 126Z');
+  for(let i=0;i<80;i++){
+    const x=Math.sin(47*i)*(26+22*Math.cos(i*13)),y=106.6+(i*.22);
+    rect([accent,fire,light,deep][i%4]+'ba',x,y,1+i%7,.55);
+  }
+  for(const d of [-1,1]){
+    b.c.save();b.c.scale(d,1);
+    const x=d===1?54:63;
+    poly(deep,39,119,x-9,108,x,108,x+6,103,x+18,108,x+30,106,x+39,118,153,126,37,126);
+    poly(night,44,124,59,115,79,119,90,114,112,123,136,126,44,126);
+    poly(ink,x-3,109,x-1,94,x+1,94,x+3,109);
+    poly(accent,x-2,107,x-1,94,x,94,x-.5,107);
+    rect(ink,x-2,93,4,2);
+    rect(fire,x-1.6,90,3.2,3);
+    poly(ink,x-2,90,x,87,x+2,90);
+    glow(x,91,8,fire,.8);
+    line(deep,1,18,119,44,117);
+    for(let i=0;i<7;i++){
+      rect(ink,19+i*4,118-i*.32,1,6);
+      rect(i%2?fire:accent,18+i*4,117-i*.32,2,.77);
+    }
+    b.c.restore();
+  }
+}
+
 // Give the monument a continuous footing where the sky meets the 3D ridge.
 // Mist districts keep their floating docks. The archipelago has its own swell.
 function foothills(b,design,c,center,base){
@@ -34,7 +65,9 @@ function foothills(b,design,c,center,base){
       ellipse(fog+'68',i*9,120+Math.cos(i*3)*1.5,18,3+Math.sin(i*2));
       ellipse(dusk+'5b',i*9,123,15,2);
     }
-  }else if(design.key==='fleet'||design.key==='barque'){
+  }else if(design.key==='fleet'){
+    fleetBasin(b);
+  }else if(design.key==='barque'){
     path(deep+'dd','M-94 126 Q-46 114 0 116 T94 126Z');
     for(let i=0;i<34;i++){
       const x=Math.sin(1.63*i)*(31+i),y=117+i*.22;
@@ -132,7 +165,8 @@ export function paintRacePanorama(c,track,env,layer='all'){
     const b=landscapeBrushes(c,design);
     // Floating cities hang below their anchor. Preserve the vertical gap
     // between them and the ground line of the corresponding city painting.
-    const base=119+Math.min(0,design.focus[1]-207)*.252,center=1024+wide*78;
+    const base=design.key==='fleet'?107:119+Math.min(0,design.focus[1]-207)*.252;
+    const center=1024+wide*78;
     if(design.room){
       // A wider angular span for the three houses. Their bases meet the same
       // ridge without covering the starting grid or the nearby beacons.
@@ -140,6 +174,7 @@ export function paintRacePanorama(c,track,env,layer='all'){
       paintRooftops(b,design);
       c.restore();
     }else{
+      if(design.key==='fleet')c.globalAlpha=.77;
       foothills(b,design,c,center,base);
       c.save();c.translate(center,base);c.scale(.252,.252);
       paintHorizonLandmark(b,design.key);

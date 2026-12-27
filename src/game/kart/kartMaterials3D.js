@@ -15,7 +15,7 @@ export function makeKartSurfaceGrain(size = 128) {
   return data;
 }
 
-export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8, tunnel: 9, water: 10 };
+export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8, tunnel: 9, water: 10, frontage: 11 };
 
 const FILM = `
 #ifdef KART_FILM
@@ -120,11 +120,24 @@ void main() {
     normal=normalize(normal+vec3(slope.x,0.,slope.y));
   }
 #endif
+  vec4 plaque=vec4(0.);
+  vec4 relief=vec4(.5,.5,1.,0.);
+  if(uMaterial==11.){
+    plaque=texture2D(uGrain,vColor.rg);
+#ifdef KART_DETAIL
+    relief=texture2D(uGrain,vColor.rg+vec2(0.,.5));
+    if(uEffects.x>.5){
+      vec3 tangent=vec3(normal.z,0.,-normal.x);
+      vec2 bump=relief.xy*2.-1.;
+      normal=normalize(normal+(tangent*bump.x-vec3(0.,bump.y,0.))*.44);
+    }
+#endif
+  }
   float sun = max(dot(normal, light), 0.0);
   float sky = normal.y * 0.5 + 0.5;
   vec3 ambient = mix(vec3(0.39,0.39,0.47), vec3(0.69,0.76,0.86), sky);
   vec3 lit = ambient + vec3(0.43,0.37,0.29) * sun;
-  vec3 albedo = vColor.rgb;
+  vec3 albedo = uMaterial==11.?plaque.rgb*vColor.b:vColor.rgb;
   vec3 reflection = vec3(0.0);
   float alpha = vColor.a;
   if (uMaterial == 1.0 || uMaterial == 2.0) {
@@ -153,6 +166,11 @@ void main() {
     color+=uNight*linearAlbedo*.72*(1.-smoothstep(153.,350.,distanceToEye));
   }
   if(paved&&uEffects.x>.5)color*=mix(.45,1.,surface.b);
+  if(uMaterial==11.){
+    if(uEffects.x>.5)color*=relief.z;
+    if(uEffects.y>.5)color+=vec3(.11,.18,.27)*fresnel(normal,view)*relief.a;
+    color+=linearAlbedo*relief.a*(.22+1.25*uNight)*(uEffects.w>.5?1.7:1.);
+  }
   if(uEffects.y>.5&&(paved||uMaterial==5.||uMaterial==6.)){
     float f=fresnel(normal,view);
     float wet=uMaterial==1.?.042:paved?.13+.42*smoothstep(.42,.66,texture2D(uDetail,vWorld.xz/259.).a):.68;
@@ -212,7 +230,7 @@ void main() {
     alpha*=fade;
     color+=vColor.rgb*smoothstep(.68,.95,max(vColor.r,max(vColor.g,vColor.b)))*.42;
   }
-  if (uMaterial == 4.0) {
+  if (uMaterial == 4.0 || uMaterial == 11.0) {
     // Keep nearby gantries and non-solid scenery from blocking a chase camera
     // during a drift or a return from off-road. Overview has zero clearance.
     alpha *= smoothstep(uClearance * 0.62, uClearance + 0.1, distanceToEye);

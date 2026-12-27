@@ -1,4 +1,6 @@
 import {buildLandmarkMesh} from './kartEnvironment3D.js';
+import {frontageAtlas} from './kartFrontageArt.js';
+import {panelBuildings} from './kartFrontageMesh.js';
 import {vesselRole} from './kartVessels.js';
 
 // Orthographic cutouts for the fallback road and the art book. Z-test each
@@ -61,15 +63,25 @@ export function propFrame(mesh,size=256,angle=-.55,atlas=null){
   return {rgba,width:size,height:size,aspect:(maxX-minX)/(maxY-minY)};
 }
 
-const props=new WeakMap();
+// The catalogue keeps all landmarks alive, including those from races we left.
+const props=new Map();
 export function roadsideSprite(track,landmark,doc){
-  if(!doc?.createElement||!track.universe||!vesselRole(track.universe,landmark.kind))return null;
+  if(!doc?.createElement||!track.universe)return null;
+  const building=panelBuildings.includes(landmark.kind);
+  if(!building&&!vesselRole(track.universe,landmark.kind))return null;
   const last=props.get(landmark);
-  if(last?.universe===track.universe)return last.image;
+  if(last?.universe===track.universe){
+    props.delete(landmark);
+    props.set(landmark,last);
+    return last.image;
+  }
   const canvas=doc.createElement('canvas'),c=canvas.getContext('2d');
   if(!c?.createImageData||!c.putImageData)return null;
   const mesh=buildLandmarkMesh(landmark,track.universe);
-  const frame=propFrame(mesh,256,landmark.depth>landmark.width?1.02:-.55);
+  const atlas=building?frontageAtlas(track,doc):null;
+  if(building&&!atlas)return null;
+  const frame=propFrame(mesh,landmark.decorative?128:256,
+    building?Math.PI-.46:landmark.depth>landmark.width?1.02:-.55,atlas);
   if(!frame)return null;
   canvas.width=frame.width;canvas.height=frame.height;
   const bitmap=c.createImageData(frame.width,frame.height);
@@ -77,5 +89,6 @@ export function roadsideSprite(track,landmark,doc){
   c.putImageData(bitmap,0,0);
   const image={canvas,aspect:frame.aspect};
   props.set(landmark,{universe:track.universe,image});
+  if(props.size>64)props.delete(props.keys().next().value);
   return image;
 }

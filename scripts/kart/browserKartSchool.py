@@ -81,6 +81,35 @@ with sync_playwright() as pw:
             expect(school.locator('select')).to_be_disabled()
             expect(school.locator('p[role=status]')).to_be_visible()
         capture('depart')
+        if not opts.base:
+            page.locator('#architecture summary').click()
+            studio=page.locator('.course-workshop')
+            expect(studio).to_be_visible()
+            check()
+            page.locator('#prop-left').tap()
+            expect(page.locator('#prop-view')).to_have_attribute('data-turn','7')
+            page.locator('#prop-right').tap()
+            expect(page.locator('#prop-view')).to_have_attribute('data-turn','0')
+            page.locator('#prop-choice').select_option('1')
+            if opts.output:studio.screenshot(path=opts.output/(origin+'-'+str(width)+'-architecture.png'))
+            if width==1280:
+                for control,size in [('#prop-save',(384,384)),('#prop-sheet',(1536,768))]:
+                    with page.expect_download() as grab:
+                        page.locator(control).click()
+                    with Image.open(grab.value.path()) as image:
+                        assert image.size==size and image.getchannel('A').getextrema()==(0,255)
+                for kind in ['normal','occlusion','emission','albedo']:
+                    page.locator('[data-frontage='+kind+']').tap()
+                    expect(page.locator('#facade')).to_have_attribute('data-layer',kind)
+                    with page.expect_download() as grab:
+                        page.locator('#facade-save').click()
+                    assert grab.value.suggested_filename.endswith(kind+'.png')
+                    with Image.open(grab.value.path()) as image:
+                        assert image.size==(1024,512)
+                        if kind in ['occlusion','emission']:
+                            assert image.getchannel(0).tobytes()==image.getchannel(1).tobytes()
+                print('Architecture · both sprite sizes, 4 material PNG, turn controls OK',flush=True)
+            page.locator('#architecture summary').click()
         if not opts.base and width==1280:
             expect(page.locator('#school-course option')).to_have_count(525)
             expect(page.locator('#school-gear option')).to_have_count(162)

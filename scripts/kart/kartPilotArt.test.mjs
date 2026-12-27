@@ -79,5 +79,9 @@ test('A school replay reproduces braking and steering in both views without muta
 test('The retro classroom renders to physical screen size without changing its 16:9 mathematical projection',()=>{
   for(const [css,dpr,w] of [[320,1,320],[390,1,400],[390,2,784],[320,3,960],[1280,2,960],[0,2,960],[1,1,320]]){
     assert.deepEqual(lessonResolution(css,dpr),[w,w*9/16]);
+    for(const scale of [.61,.81,1]){
+      const [x,y]=lessonResolution(css,dpr,scale);
+      assert.ok(x>=320&&x<=w&&x*9===y*16);
+    }
   }
 });

@@ -26,3 +26,25 @@ body{background:#03101e;color:#edfaff;margin:0;color-scheme:dark;font:15px/1.5 s
   #school-book>nav,.book-settings{font-size:13px;gap:4px 11px}
   #school-book>nav{padding:3px 0}
 }
+
+#school-book .course-workshop{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,2fr);align-items:end;gap:14px;padding-top:6px}
+.course-workshop>div{display:grid;gap:10px;min-width:0;align-content:start;height:100%;padding:14px;background:#0a1d2c;border:1px solid #26445a;border-radius:12px}
+.course-workshop>div:first-child label{display:flex!important;align-items:center;justify-content:space-between}
+.course-workshop select{flex:auto;min-width:0}
+.course-workshop .prop-info strong{display:block;color:#dbfff5;font-size:15px;overflow-wrap:anywhere}
+.course-workshop canvas{display:block;width:100%;height:auto}
+.course-workshop #facade{border:1px solid #28465c;border-radius:8px;align-self:center}
+.prop-board{background:radial-gradient(ellipse at 50% 80%,#30536a8c,transparent 65%),repeating-linear-gradient(90deg,transparent 0 23px,#38586c41 23px 24px),repeating-linear-gradient(transparent 0 23px,#38586c41 23px 24px),#082032;border:1px solid #2b4a60;border-radius:9px;min-width:0}
+.prop-board #prop-view{width:min(88%,299px);margin:10px auto 0}
+.prop-step,.prop-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prop-step{background:#041523a6;border-top:1px solid #365364;justify-content:space-between;overflow:hidden;border-radius:0 0 8px 8px}
+.prop-step output{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.1em;color:#a6f6ed}
+#school-book .prop-step button{font-size:23px;width:62px}
+.prop-actions button{flex:1 1 auto}
+#school-book .course-workshop p{margin:0;font-size:14px}
+#school-book .course-workshop .prop-info{font-size:13px;font-variant-numeric:tabular-nums;color:#ffdea0;text-align:center}
+@media(min-width:861px){.course-workshop>div{grid-template-rows:auto 1fr auto auto minmax(62px,auto)}
+.course-workshop .prop-board{align-self:center}}
+@media(max-width:860px){.course-workshop>div:first-child label{display:grid!important;grid-template-columns:100%}
+#school-book .course-workshop{grid-template-columns:minmax(0,1fr)}
+.course-workshop>div{height:auto;padding:9px}.prop-actions button{min-width:42%!important}}

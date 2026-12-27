@@ -1,0 +1,89 @@
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {districtHorizon} from '../../src/game/architecturalHorizons.js';
+import {courseProps,frontageCanvas,mapKinds,propSize,propView} from './courseProps.js';
+
+const label=(l,lang)=>(lang==='en'&&l.labelEn)||l.label?.[lang]||(typeof l.label==='string'?l.label:l.kind);
+function Panel({track,lang,save}){
+  const t=(fr,en)=>lang==='en'?en:fr;
+  const [index,select]=useState(0),[turn,rotate]=useState(0);
+  const [map,choose]=useState('albedo');
+  const view=useRef(null),sheet=useRef(null),live=useRef(null);
+  const items=courseProps(track),prop=items[index];
+  const prefix=districtHorizon(track.universe).key;
+  const objectName=prefix+'-'+String(index+1).padStart(2,'0')+'-'+prop.kind;
+  const names=t(['Albédo','Normales','Occlusion','Émission'],['Albedo','Normals','Occlusion','Emission']);
+  const filename=(canvas,id)=>canvas.toBlob(blob=>{
+    if(blob)save(blob,id+'.png');
+  });
+  const saveSheet=()=>{
+    const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
+    canvas.width=4*propSize;canvas.height=2*propSize;
+    for(let i=0;i<8;i++){
+      const frame=propView(track,prop,i);
+      g.drawImage(frame.canvas,i%4*propSize,Math.floor(i/4)*propSize);
+    }
+    filename(canvas,objectName);
+  };
+  useLayoutEffect(()=>{
+    const {canvas,usesAtlas,triangles}=propView(track,prop,turn);
+    const c=view.current,g=c.getContext('2d');
+    g.clearRect(0,0,c.width,c.height);g.drawImage(canvas,0,0);
+    live.current.textContent=triangles+' triangles · '+
+      (usesAtlas?t('façade texturée','textured façade'):t('couleurs du volume','vertex colours'));
+  },[track,prop,turn,lang]);
+  useLayoutEffect(()=>{
+    const c=sheet.current,g=c.getContext('2d');
+    g.drawImage(frontageCanvas(track,map),0,0);
+  },[track,map]);
+  return <section className="course-workshop book-settings" aria-label={track.universe}>
+    <div>
+      <label>{t('Repère du circuit','Course landmark')}
+        <select id="prop-choice" value={index} onChange={e=>{select(Number(e.target.value));rotate(0);}}>
+          {items.map((l,i)=><option value={i} key={i}>{i+1} · {label(l,lang)}</option>)}
+        </select>
+      </label>
+      <div className="prop-board">
+        <canvas ref={view} id="prop-view" width={propSize} height={propSize} data-turn={turn}
+          aria-label={label(prop,lang)+' · '+turn*45+'°'}/>
+        <div className="prop-step">
+          <button type="button" id="prop-left" onClick={()=>rotate((turn+7)%8)}
+            aria-label={t('Tourner à gauche','Rotate left')}>↶</button>
+          <output>{turn*45}°</output>
+          <button type="button" id="prop-right" onClick={()=>rotate((turn+1)%8)}
+            aria-label={t('Tourner à droite','Rotate right')}>↷</button>
+        </div>
+      </div>
+      <div className="prop-info"><strong>{label(prop,lang)}</strong><p ref={live}/></div>
+      <div className="prop-actions">
+        <button id="prop-save" onClick={()=>filename(view.current,objectName+'-'+turn*45)}>{t('Vue · PNG','View · PNG')}</button>
+        <button id="prop-sheet" onClick={saveSheet}>{t('8 vues · PNG','8 views · PNG')}</button>
+      </div>
+      <p>{t('Planche de 4 × 2 vues de 384 px. Aligne le pied du décor sur (192, 381).',
+        'A sheet of 4 × 2 views at 384 px. Align the foot of the model with (192, 381).')}</p>
+    </div>
+    <div>
+      <div className="prop-actions">
+        {mapKinds.map((k,j)=><button type="button" key={k} data-frontage={k} aria-pressed={map===k}
+          onClick={()=>choose(k)}>{names[j]}</button>)}
+      </div>
+      <canvas ref={sheet} id="facade" width={1024} height={512} data-layer={map}
+        aria-label={names[mapKinds.indexOf(map)]+' · '+track.universe}/>
+      <p className="prop-info">{t('Façades et portique','Buildings and gantry')} · 1 024 × 512 px</p>
+      <button id="facade-save" onClick={()=>filename(sheet.current,prefix+'-'+map)}>{t('Exporter','Export')+' · '+names[mapKinds.indexOf(map)]+' PNG'}</button>
+      <p>{t('De gauche à droite, tour, boutique, hangar et horloge. En bas, pilier, fanion, colonne et frise. Ces huit motifs habillent les façades et la grille de départ de ce circuit.',
+        'Left to right, tower, shop, hangar and clock. Below, pier, pennant, column and frieze. These eight patterns dress the façades and the starting grid of this course.')}</p>
+    </div>
+  </section>;
+}
+export default function CourseWorkshop(props){
+  const [active,setActive]=useState(location.hash==='#architecture');
+  useEffect(()=>{
+    const visit=()=>{if(location.hash==='#architecture')setActive(true);};
+    window.addEventListener('hashchange',visit);
+    return ()=>window.removeEventListener('hashchange',visit);
+  },[]);
+  return <details id="architecture" open={active} onToggle={e=>setActive(e.currentTarget.open)}>
+    <summary>{props.lang==='fr'?'Architecture du circuit · repères et matériaux':'Course architecture · landmarks and materials'}</summary>
+    {active&&<Panel key={props.track.id} {...props}/>}
+  </details>;
+}

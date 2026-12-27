@@ -41,11 +41,30 @@ with sync_playwright() as pw:
         }""")
         assert not error, error
         assert stats['panoramaWidth']==4096 and not stats['panoramaError'],stats
+        assert stats['frontageSize']==1024 and not stats['frontageError'],stats
         (args.output / (name+'.png')).write_bytes(base64.b64decode(data.split(',')[1]))
         print(name, json.dumps(stats))
         return stats
 
     baseline = frame('baseline')
+    # Exhaust only the frontage allocation. The base geometry must still
+    # draw, and the next successful upload must restore exactly the same view.
+    no_sheet = page.evaluate("""() => {
+      const first=renderer.frontage;
+      const create=gl.createTexture.bind(gl);
+      try {
+        gl.createTexture=()=>null;
+        renderer._setFrontage(race.track);
+      } finally { gl.createTexture=create; }
+      renderer.draw(race);
+      const stats=renderer.getTelemetry();
+      const freed=!gl.isTexture(first) && !gl.getError();
+      renderer._setFrontage(race.track);
+      return [stats.frontageSize,!!stats.frontageError,stats.drawCalls,freed];
+    }""")
+    assert no_sheet == [0,True,baseline['drawCalls']-1,True],no_sheet
+    assert frame('facade-return')['drawCalls']==baseline['drawCalls']
+    assert (args.output/'baseline.png').read_bytes()==(args.output/'facade-return.png').read_bytes()
     page.evaluate("renderer.setQuality('cinematic')")
     film = frame('cinematic')
     assert baseline['instances'] == 80 and not baseline['shadowDraws']

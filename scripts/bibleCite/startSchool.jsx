@@ -10,6 +10,7 @@ import {makePassages} from '../../src/game/kart/kartPassages.js';
 import {districtHorizon} from '../../src/game/architecturalHorizons.js';
 import {qualityModes,skyModes} from '../../src/game/graphicsProfile.js';
 import {routeLink} from './guideRoute.js';
+import CourseWorkshop from './CourseWorkshop.jsx';
 import './schoolGuide.css';
 
 const tracks=Object.values(getKartUniverseTracks()).sort((a,b)=>a.universe<b.universe?-1:1);
@@ -130,9 +131,10 @@ export function Guide(){
         <button aria-pressed={weather} onClick={()=>setWeather(!weather)}>{t('Météo','Weather')}</button>
         <button aria-pressed={smooth} onClick={()=>setSmooth(!smooth)}>{t('Anticrénelage','Smoothing')}</button>
       </div>
-      <p>{t('En 2D, active Atmosphère pour voir le ciel et la météo. Les profils et l’anticrénelage s’appliquent en 3D. La réduction des animations de ton appareil suspend les particules et le cycle solaire.',
-        'In 2D, enable Atmosphere for sky and weather. Rendering profiles and edge smoothing apply in 3D. Reduced motion on your device freezes particles and the solar clock.')}</p>
+      <p>{t('En 2D, active Atmosphère pour voir le ciel et la météo. Les profils règlent la résolution dans les deux vues. L’anticrénelage s’applique en 3D. La réduction des animations de ton appareil suspend les particules et le cycle solaire.',
+        'In 2D, enable Atmosphere for sky and weather. Profiles adjust resolution in both views. Edge smoothing applies in 3D. Reduced motion on your device freezes particles and the solar clock.')}</p>
     </details>
+    <CourseWorkshop lang={lang} track={track} save={save}/>
     <details id="combinaison" open={location.hash==='#combinaison'||undefined}>
       <summary>{t('Pilote au volant · 8 vues et 9 postures','Seated driver · 8 views and 9 poses')}</summary>
       <KartPilotStudio guide spec={pilot} lang={lang}/>

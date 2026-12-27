@@ -52,7 +52,7 @@ test('panorama wraps at the same azimuth for full turns and crops without a hole
     assert.ok(Math.abs(panoramaSlot(angle,0)-panoramaSlot(angle+Math.PI*2,0))<1e-8);
     const draws=[];
     const c={save(){},restore(){},drawImage(...args){draws.push(args);}};
-    projectPanorama(c,{},angle,900,144);
+    projectPanorama(c,{width:2048,height:256},angle,900,144);
     let next=0;
     for(const [,sx,,sw,,dx,,dw] of draws){
       assert.ok(sx>=0&&sw>0&&sx+sw<=2048+.001);

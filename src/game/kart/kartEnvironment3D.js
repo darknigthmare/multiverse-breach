@@ -1,5 +1,6 @@
 import { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc, addTaperedBlock, mergePlaced } from './kartMeshPrimitives.js';
 export { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc } from './kartMeshPrimitives.js';
+import { dressBuilding,paintStartPanels } from './kartFrontageMesh.js';
 import { addVessel, vesselRole } from './kartVessels.js';
 import { addKartLandscaping, addBridge, addTunnel, addDistrictHorizon, trimLandmark } from './kartRoadside.js';
 import { clamp, colorRgba, createKartTerrain, cross3, normalize3, tint } from './kart3DMath.js';
@@ -123,7 +124,7 @@ export function buildLandmarkMesh(landmark,world) {
       mergePlaced(mesh, face, 0, 0, -d * 0.52);
       addBox(mesh, w * 0.09, h * 0.63, -d * 0.56, w * 0.21, w * 0.04, 2, accent);
       addBox(mesh, 0, h * 0.63, -d * 0.56, w * 0.04, w * 0.23, 2, accent);
-    } else {
+    } else if(!world) {
       for (let i = 1; i <= 5; i++) {
         const y = h * (0.1 + i * 0.11), top = y + h * 0.031;
         for (const side of [-1, 1]) {
@@ -245,6 +246,14 @@ export function buildLandmarkMesh(landmark,world) {
   } else if (['rock', 'mountain', 'canyon'].includes(kind)) {
     addSphere(mesh, 0, h * 0.35, 0, w * 0.5, h * 0.65, d * 0.5, color, 7, 4);
     addSphere(mesh, -w * 0.3, h * 0.15, d * 0.25, w * 0.35, h * 0.25, d * 0.33, tint(color, 0.84), 6, 3);
+  }
+  if(world){
+    const panels=meshBuilder();
+    dressBuilding(mesh,panels,{...landmark,width:w,height:h,depth:d,color,accent},world);
+    if(panels.positions.length){
+      mesh.faceColorStart=mesh.colors.length;
+      mergePlaced(mesh,panels,0,0,0);
+    }
   }
   // Prop footprints are a contract with the course planner. Roof overhangs,
   // palm fronds and an arch's plinth must not grow into the drivable corridor.
@@ -379,7 +388,7 @@ function addRoadDecor(mesh, track) {
 
 // An outward arrow board sits beyond the rumble strip. Cut the inside of a
 // turn and the board stays on the opposite side of the road.
-function addTrackSigns(mesh, track, environment, terrain) {
+function addTrackSigns(mesh, track, environment, terrain,fronts) {
   const points = track.waypoints, half = track.roadWidth / 2;
   for (const fork of track.forks || []) {
     for (const { color, points: panel } of fork.signs) {
@@ -431,6 +440,9 @@ function addTrackSigns(mesh, track, environment, terrain) {
   }
   if(terrain.plan){
     const {frame,stone,tip}=terrain.plan;
+    const signs=meshBuilder();
+    paintStartPanels(signs,half);
+    mergePlaced(fronts,signs,start.x,terrain(start.x,start.y),start.y,-angle-Math.PI/2);
     for(const sign of [-1,1]){
       const x=sign*(half+10);
       addBox(gate,x,11,0,10,3,11,frame);
@@ -515,7 +527,8 @@ export function buildKartEnvironmentMesh(track) {
   if(terrain.plan)addDistrictHorizon(mesh,terrain,environment);
   else addLandscape(mesh, environment, terrain);
   finishLayer('horizon');
-  addTrackSigns(mesh, track, environment, terrain);
+  const fronts=meshBuilder();
+  addTrackSigns(mesh, track, environment, terrain,fronts);
   const landmarks = environment.landmarks || [];
   const unhandledLandmarks = [];
   for (const landmark of landmarks) {
@@ -540,13 +553,23 @@ export function buildKartEnvironmentMesh(track) {
       color:['palm','tree','voxel-tree'].includes(landmark.kind)?plan.leaf:
         ['crystal','spire'].includes(landmark.kind)?tint(environment.accent,.75):plan.frame,
       accent:environment.accent}:landmark;
-    mergePlaced(mesh, buildLandmarkMesh(art,track.universe), x, support - 1.2, z,
-      Number(landmark.rotation) || 0, Number(landmark.scale) || 1);
+    const prop=buildLandmarkMesh(art,plan?track.universe:null);
+    const placement=[x,support-1.2,z,Number(landmark.rotation)||0,Number(landmark.scale)||1];
+    if(prop.faceColorStart!=null){
+      const offset=prop.faceColorStart;
+      mergePlaced(fronts,{positions:prop.positions.splice(offset*3/4),
+        normals:prop.normals.splice(offset*3/4),colors:prop.colors.splice(offset)},...placement);
+    }
+    mergePlaced(mesh,prop,...placement);
   }
   const plants=terrain.plan?addKartLandscaping(mesh,terrain,environment):[];
   if(terrain.plan)addBridge(mesh,terrain,environment);
   finishLayer('scenery');
   if(terrain.plan){
+    if(fronts.positions.length){
+      mergePlaced(mesh,fronts,0,0,0);
+      finishLayer('frontage');
+    }
     addTunnel(mesh,terrain,environment);
     finishLayer('tunnel');
   }

@@ -4,6 +4,8 @@ import {getKartUniverseTracks} from '../../src/game/kart/kartTracks.js';
 import {buildLandmarkMesh} from '../../src/game/kart/kartEnvironment3D.js';
 import {panoramaScale,projectPanorama} from '../../src/game/kart/kartPanorama.js';
 import {vesselRole} from '../../src/game/kart/kartVessels.js';
+import {frontageMaps,facadeWidth,facadeHeight,panelSlots} from '../../src/game/kart/kartFrontageArt.js';
+import {panelBuildings} from '../../src/game/kart/kartFrontageMesh.js';
 import {propFrame} from '../../src/game/kart/kartPropSprite.js';
 
 const tracks=Object.values(getKartUniverseTracks());
@@ -62,4 +64,65 @@ test('A higher resolution panorama preserves the horizon height and both sides o
   };
   assert.equal(slices(1).length,2);
   for(const n of [2,4])assert.deepEqual(slices(n),slices(1));
+});
+
+test('The nine panel-bearing models stay inside their course footprints with padded UVs',()=>{
+  let total=0;
+  const seen=new Set(),tiles=new Set();
+  for(const t of tracks)for(const l of t.environment.landmarks){
+    if(!panelBuildings.includes(l.kind))continue;
+    const mesh=buildLandmarkMesh(l,t.universe);
+    assert.ok(mesh.faceColorStart>0&&mesh.faceColorStart%12===0);
+    const {colors,positions}=mesh;
+    assert.equal(colors.length,positions.length/3*4);
+    assert.equal((colors.length-mesh.faceColorStart)%24,0);
+    for(let i=0;i<positions.length;i+=3){
+      const x=positions[i],y=positions[i+1],z=positions[i+2];
+      if(!(Math.abs(x)<=l.width*.5+.0001 && Math.abs(z)<=l.depth*.5+.0001 && y>=-.0001&&y<=l.height+.0001)){
+        assert.fail(t.universe+' / '+l.kind+' / '+[x,y,z].join(','));
+      }
+    }
+    for(let k=mesh.faceColorStart;k<colors.length;k+=24){
+      const corners=new Set();
+      let tile=null;
+      for(let j=k;j<k+24;j+=4){
+        const u=colors[j]*facadeWidth,v=colors[j+1]*facadeWidth;
+        const id=(u>>8)+(v>>8)*4;
+        if(tile===null)tile=id;
+        assert.ok(u>0&&u<facadeWidth&&v>0&&v<facadeHeight&&tile===id);
+        assert.ok([3,253].includes(u%256)&&[3,253].includes(v%256));
+        corners.add(u+v*facadeWidth);
+      }
+      assert.equal(corners.size,4);
+      tiles.add(tile);
+    }
+    seen.add(l.kind);
+    total++;
+  }
+  assert.equal(total,6005);
+  assert.deepEqual(seen,new Set(panelBuildings));
+  assert.deepEqual(tiles,new Set([0,1,2,3,4,5,7]));
+});
+
+test('The packed surface uses raw light values, outward normals and no tile-edge gradients',()=>{
+  const length=facadeWidth*facadeHeight*4;
+  assert.equal(panelSlots.length,8);
+  const a=new Uint8ClampedArray(length);
+  for(let i=0;i<a.length;i+=4){
+    const x=(i/4)%facadeWidth,y=Math.floor(i/4/facadeWidth);
+    const bright=x>=256||y>=256||x===127||y===127;
+    a.set([bright?240:20,bright?240:20,bright?240:20,255],i);
+  }
+  const combined=frontageMaps(a);
+  assert.equal(combined.length,length*2);
+  assert.ok(combined.subarray(0,length).every((c,i)=>c===a[i]));
+  const pixel=(x,y)=>Array.from(combined.slice(length+(x+y*facadeWidth)*4,length+(x+y*facadeWidth)*4+4));
+  for(const [x,y] of [[255,250],[250,255],[256,250],[250,256],[0,0],[1023,511]]){
+    assert.deepEqual(pixel(x,y).slice(0,2),[128,128]);
+  }
+  assert.ok(pixel(126,0)[0]<128&&pixel(128,0)[0]>128);
+  assert.ok(pixel(0,126)[1]<128&&pixel(0,128)[1]>128);
+  assert.ok(pixel(126,0)[2]<pixel(0,0)[2]);
+  assert.equal(pixel(0,0)[3],0);
+  assert.ok(pixel(127,0)[3]>200);
 });

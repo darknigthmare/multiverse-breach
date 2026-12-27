@@ -1,3 +1,4 @@
+import { facadeWidth,frontageAtlas,frontageMaps } from './kartFrontageArt.js';
 import { racePanorama,panoramaScale,horizonWidth } from './kartPanorama.js';
 import { pilotAction } from './kartPilotArt.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
@@ -228,7 +229,7 @@ export class KartRenderer3D {
     this._onContextLost = event => {
       event.preventDefault();
       this.contextLost = true;
-      this.surfaceTexture = this.panorama = null;
+      this.surfaceTexture = this.panorama = this.frontage = null;
       for (const record of this.driverTextures.values()) record.texture = null;
       this.options.onContextLost?.();
     };
@@ -441,8 +442,7 @@ export class KartRenderer3D {
       const mirror=scale4(1,-1,1);
       for(const layer of this.scene.layers){
         if(layer.material==='water'||layer.material==='ground')continue;
-        gl.uniform1f(u.uMaterial,KART_MATERIAL[layer.material]);
-        this._drawMesh(this.sceneMesh,mirror,[1,1,1,1],.53,layer);
+        this._sceneryLayer(layer,mirror,.53);
       }
       this.reflected=true;
     }catch(error){
@@ -487,9 +487,9 @@ export class KartRenderer3D {
       gl.useProgram(program.program);
       for (const layer of this.scene.layers) {
         if(layer.material==='scenery'){
-          // Both architectural ranges are contiguous in the static vertex buffer.
-          const roof=this.scene.layers.find(l=>l.material==='tunnel');
-          cast(this.sceneMesh,this.identity,{start:layer.start,count:layer.count+(roof?.count||0)});
+          // Scenery, its panels and the roof are contiguous. Their depth
+          // ranges can share one call without sampling the wall materials.
+          cast(this.sceneMesh,this.identity,{start:layer.start,count:this.sceneMesh.count-layer.start});
         }else if(layer.material==='road')cast(this.sceneMesh,this.identity,layer);
       }
       for (const racer of [engine.player, ...(engine.opponents || [])]) {
@@ -566,6 +566,7 @@ export class KartRenderer3D {
     this.sceneMesh = replacement;
     this.scene = scene;
     this._setPanorama(track);
+    this._setFrontage(track);
     const theme=scene.environment.theme;
     this.districtLight=['ocean','coast'].includes(theme)?1:['city','nexus','orbital','laboratory','industrial'].includes(theme)?2:0;
     const fog = colorRgba(scene.environment.fog);
@@ -573,6 +574,38 @@ export class KartRenderer3D {
     this.track = track;
     this.camera = null;
     this.checkFirstFrame = true;
+  }
+
+  _setFrontage(track){
+    const gl=this.gl,doc=this.canvas.ownerDocument;
+    if(this.frontage)gl.deleteTexture(this.frontage);
+    this.frontage=null;
+    this.frontageError=null;
+    if(!doc||!this.scene.terrain.plan||gl.getParameter(gl.MAX_TEXTURE_SIZE)<facadeWidth)return;
+    let texture=null;
+    try{
+      const atlas=frontageAtlas(track,doc);
+      if(!atlas)return;
+      gl.activeTexture(gl.TEXTURE0);
+      texture=gl.createTexture();
+      if(!texture)throw Error('Kart frontage texture unavailable.');
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,facadeWidth,facadeWidth,0,gl.RGBA,gl.UNSIGNED_BYTE,frontageMaps(atlas.data));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      const error=gl.getError?.();
+      if(error&&error!==gl.NO_ERROR)throw Error('Kart frontage texture '+error);
+      this.frontage=texture;
+    }catch(error){
+      if(texture)gl.deleteTexture(texture);
+      this.frontageError=error.message;
+      this.options.onQualityFallback?.(error.message);
+    }
   }
 
   _setPanorama(track){
@@ -733,6 +766,17 @@ export class KartRenderer3D {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     this.drawCalls += 1; this.triangles += 2;
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.BLEND);
+  }
+
+  _sceneryLayer(layer,model,mix){
+    const gl=this.gl,facade=layer.material==='frontage';
+    if(facade&&!this.frontage)return;
+    // The frontage shader does not use road grain. Reuse its texture unit
+    // in the main view and the mirrored pass, including WebGL 1.
+    if(facade)gl.bindTexture(gl.TEXTURE_2D,this.frontage);
+    gl.uniform1f(this.meshProgram.uniforms.uMaterial,KART_MATERIAL[layer.material]);
+    this._drawMesh(this.sceneMesh,model,[1,1,1,1],mix,layer);
+    if(facade)gl.bindTexture(gl.TEXTURE_2D,this.surfaceTexture);
   }
 
   _drawMesh(mesh, model = this.identity, color = [1, 1, 1, 1], lightMix = 1, range = null) {
@@ -1158,8 +1202,7 @@ export class KartRenderer3D {
     gl.uniform1f(u.uClearance, this.cameraMode === 'overview' ? 0 : 138);
     for (const layer of this.scene.layers) {
       if(layer.material==='tunnel'&&this.cameraMode==='overview')continue;
-      gl.uniform1f(u.uMaterial, KART_MATERIAL[layer.material]);
-      this._drawMesh(this.sceneMesh, this.identity, [1, 1, 1, 1], 1, layer);
+      this._sceneryLayer(layer,this.identity,1);
     }
     gl.uniform1f(u.uMaterial, 0);
     this._drawRaceObjects(engine, guide);
@@ -1200,6 +1243,7 @@ export class KartRenderer3D {
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
       linkLights: this.linkLights || 0,
       ghostDrawn: Boolean(this.ghostVisible),
+      frontageSize:this.frontage?facadeWidth:0,frontageError:this.frontageError||null,
       panoramaWidth:this.panorama?this.panoramaWidth:0,panoramaError:this.panoramaError||null,
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],
@@ -1219,7 +1263,7 @@ export class KartRenderer3D {
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
     this.enabledAttributes.clear();
     this.sceneMesh = null;
-    this.surfaceTexture = this.panorama = null;
+    this.surfaceTexture = this.panorama = this.frontage = null;
   }
 
   _releaseGpu() {
@@ -1232,6 +1276,7 @@ export class KartRenderer3D {
     this.bloom?.dispose();
     freeMirror(this.gl,this.sea);
     if (this.panorama) this.gl.deleteTexture(this.panorama);
+    if (this.frontage) this.gl.deleteTexture(this.frontage);
     if (this.surfaceTexture) this.gl.deleteTexture(this.surfaceTexture);
     for (const buffer of this.buffers) this.gl.deleteBuffer(buffer);
     for (const program of this.programs) this.gl.deleteProgram(program);

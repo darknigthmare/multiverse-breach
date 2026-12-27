@@ -1,15 +1,16 @@
 import { KartLesson,lessonTick } from './kartSchool.js';
 import { KartRenderer3D } from './kartRenderer3D.js';
+import { FrameBudget,initialTier } from '../graphicsProfile.js';
 import { createFixedStepClock } from '../fixedStepClock.js';
 import { createRaceGamepadState,createRaceKeyboardState,createRaceTouchState } from '../raceSessionControls.js';
 import { readBrowserGamepads } from '../browserGamepads.js';
 
 // One classroom owns one car, one section recording and at most one WebGL
 // context. No finish callback, career slot or race sound source is registered.
-export function lessonResolution(width,density=1){
+export function lessonResolution(width,density=1,scale=1){
   const pixels=width>0?width*(Number.isFinite(density)&&density>0?density:1):960;
   // Exactly 16:9. Use full physical density up to the native art size.
-  const unit=Math.max(20,Math.min(60,Math.ceil(pixels/16)));
+  const unit=Math.max(20,Math.ceil(Math.min(60,pixels/16)*scale));
   return [unit*16,unit*9];
 }
 
@@ -19,7 +20,8 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
   const clock=createFixedStepClock();
   const best=[0,0];
   const canvas=flat.getContext('2d',{alpha:false});
-  let resizeFlat=true;
+  const budget=new FrameBudget();
+  let resizeFlat=true,scale=1;
   const resized=()=>{resizeFlat=true;refresh();};
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(resized):null;
   observer?.observe(flat);
@@ -45,7 +47,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
   function view(){
     return fallback?'2d':config.camera;
   }
-  function draw(){
+  function draw(running,now){
     const engine=lesson.stateAt(frame());
     if(view()!=='2d'){
       try{
@@ -61,9 +63,16 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
         return;
       }catch{fail();}
     }
+    // Playback and the race share the fixed 60 Hz simulation. Lower only
+    // the canvas backing resolution when the 2D renderer misses its budget.
+    // Stationary and scrubbed views always restore the requested tier.
+    const data=document.documentElement.dataset;
+    const profile=running?budget.observe(true,now,data):initialTier(data.gameQuality);
+    if(!running)budget.last=null;
+    if(scale!==profile.scale){scale=profile.scale;resizeFlat=true;}
     if(resizeFlat){
       resizeFlat=false;
-      const [width,height]=lessonResolution(flat.clientWidth,window.devicePixelRatio);
+      const [width,height]=lessonResolution(flat.clientWidth,window.devicePixelRatio,scale);
       if(flat.width!==width||flat.height!==height){
         flat.width=width;flat.height=height;
       }
@@ -111,7 +120,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
       }
     }
     const running=playing||lesson.phase==='drive';
-    if(!running||lastSample!==frame()||steps||previous===-Infinity)draw();
+    if(!running||lastSample!==frame()||steps||previous===-Infinity)draw(running,now);
     if(!running||before!==lesson.phase||playing!==wasPlaying||now-previous>=50){
       notify();previous=now;
     }
