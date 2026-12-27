@@ -1,3 +1,4 @@
+import { png, sheet } from './sheets.js';
 import { frontageAtlas,frontageMaps,facadeWidth,facadeHeight } from '../../src/game/kart/kartFrontageArt.js';
 import { racePanorama } from '../../src/game/kart/kartPanorama.js';
 import { watchLight } from '../../src/game/watch/view.js';
@@ -5,18 +6,7 @@ import { paintWatchMap,watchCrest } from '../../src/game/watch/map.js';
 import { encodeWatchModel,watchSurvey,watchMaps } from './watchModel.js';
 import { packPatternArchive } from '../bibleCostumes/packPatterns.js';
 
-export function png(canvas){
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
-    if(!blob){reject(Error('Missing image'));return;}
-    blob.arrayBuffer().then(buffer=>resolve(new Uint8Array(buffer)),reject);
-  },'image/png'));
-}
-
-export function sheet(doc,width,height){
-  const c=doc.createElement('canvas');
-  c.width=width;c.height=height;
-  return c;
-}
+export { png, sheet };
 
 export function watchSurfacePlane(p,bytes,key){
   const size=facadeWidth*facadeHeight*4;

@@ -52,6 +52,21 @@ Une frappe et une parade rendent chacune un point d’énergie, jusqu’à cinq.
 
 ## Kart
 
+### Atelier des carrosseries
+
+[Choisir un véhicule](carrosseries.html) · [81 modèles 3D réunis en ZIP](terrasses/flotte.zip) · [Exemple complet pour Néris](terrasses/neris.zip)
+
+![Le bathyscaphe de Néris en tenue de traversée, feux de freinage allumés sous huit angles](terrasses/neris.png)
+
+Dans [Carrosseries](carrosseries.html?driver=neris_vale&suit=cross&sky=dusk&pose=6), glisse sur le véhicule ou utilise les flèches pour examiner 48 orientations. Les miniatures montrent les huit directions de la planche. Choisis l’une des deux tenues et l’une des neuf manœuvres, puis règle la peinture de la coque, des filets et des détails. Le lien du patron envoie le pilote et sa manœuvre vers l’atelier des retouches. Un code de retouche valide peut aussi être donné dans le lien, par exemple [la tenue 12-04-3](carrosseries.html?driver=neris_vale&suit=cross&sky=night&pose=5&angle=6&rig=12-04-3).
+
+* **Vue choisie** donne un PNG transparent à 512 px. **8 angles** fournit le calque affiché en cases de 256 ou 384 px.
+* **Calques et 3D** livre 20 fichiers. Pour chaque manœuvre, superpose les cinq lignes indiquées par `index.json` dans la même colonne. La coque et les feux se répartissent devant et derrière les mains. Une couche de lumière invisible depuis la caméra peut rester transparente. Les cartes de matière sont des projections de la coque. La normale est exprimée dans le repère de la caméra et la profondeur est codée de −3 à +3 m. Les canaux rouge, vert et bleu de la carte ORM donnent l’occlusion, la rugosité et le métal.
+* **Modèle 3D** donne le châssis avec sa peinture et l’état des feux choisi. **81 GLB d’origine** exporte tous les modèles avec leurs peintures d’origine. La flotte contient 797 groupes de géométrie, 172 288 triangles et 320 roues ou galets. Chaque modèle roulant a une animation de roulement à 1 m/s. Le disque en suspension en est dépourvu.
+* Dans l’éditeur 3D, un mètre correspond à douze unités de course. L’axe Y monte, l’avant pointe vers −Z. Attache le pilote 2D à `pilotSeat`. Les pivots de direction tournent autour de Y. Chaque roue tourne autour de son axe X local. Les trois variantes de feux sont accessibles via `KHR_materials_variants`. Un lecteur sans cette extension affiche l’état de départ du GLB.
+
+La page se reconstruit séparément avec `node scripts/bibleCite/coachBook.mjs`. Ajoute `--check` pour comparer la version produite et la page du dépôt. Pour reproduire la vérification des téléchargements en navigateur avec Chromium et Playwright, utilise `python3 scripts/bibleCite/checkCoach.py`.
+
 ### Carrosseries et feux
 
 Dans **Système → Affichage et interface → Qualité graphique**, active **Carrosseries et feux des 81 pilotes originaux** avant le départ. Ce choix se mémorise sur l’appareil. Il est indépendant des quartiers. Ce réglage conserve le châssis sélectionné, la tenue, la livrée et les performances de la voiture. Les six tracés historiques peuvent recevoir ces pilotes. Les exercices courts de l’école gardent leur rendu de référence.

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carrosseries · Multiverse Breach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#071725;--sea:#8af9db;--light:#effbf9;--gold:#ffda8b;--steel:#486578;--sky:#b4cfdf}
+body{margin:0;color:var(--light);background:#07121c;font:500 15px/1.49 system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 38% 30%,#11506655,transparent 58%);z-index:-1}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #335569;background:#06131feb;min-height:64px;padding:10px clamp(12px,4vw,82px)}
+header nav{display:flex;gap:8px 18px;flex-wrap:wrap}
+a{color:var(--sea);font-weight:690;text-decoration-color:#62b39e;underline-offset:.25em}
+nav a{min-height:42px;display:inline-flex;align-items:center}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select,.field{appearance:none;min-height:44px;background:#10293b;color:var(--light);font-weight:690;border:1px solid var(--steel);border-radius:8px;cursor:pointer;padding:9px 14px}
+button{line-height:1.26}
+select{appearance:auto;padding-inline:9px}
+option{background:#122c40}
+button:hover,a:hover,select:hover{border-color:var(--sea);color:var(--sea)}
+button:disabled,fieldset:disabled{opacity:.68}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+main{width:min(1370px,94%);margin:clamp(18px,3vw,42px) auto 30px}
+.eyebrow,label span,.tag{font-weight:700;letter-spacing:.135em;text-transform:uppercase;font-size:11.5px;line-height:1.35;color:var(--sky)}
+.eyebrow{color:var(--gold);margin:0 0 7px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3.8vw,52px);letter-spacing:-.046em;line-height:1.05}
+h2{font-size:clamp(19px,2.1vw,28px);line-height:1.26;letter-spacing:-.023em}
+#titlebar{margin-bottom:20px;align-items:end}
+#titlebar p{max-width:45ch}
+#titlebar .eyebrow{font-size:12px}
+#counts{color:var(--sea);font-variant-numeric:tabular-nums;font-weight:680}
+#layout{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(340px,1fr);gap:clamp(14px,1.8vw,24px);align-items:start}
+section,aside,fieldset{min-width:0}
+aside,.work,.downloads{border:1px solid #365569;background:linear-gradient(130deg,#102537,#0b1927);border-radius:16px}
+aside,.downloads{padding:clamp(14px,2vw,24px)}
+.work{overflow:hidden}
+.plate{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;padding:0 10px;border-bottom:1px solid #365569;background:radial-gradient(ellipse at center,#25465588 0,transparent 70%),repeating-linear-gradient(90deg,transparent 0 31px,#77adc50c 31px 32px),repeating-linear-gradient(0deg,transparent 0 31px,#77adc50c 31px 32px),#091b28}
+.plate:before{content:"";position:absolute;inset:0;background:linear-gradient(165deg,#38f5b609,transparent 75%),radial-gradient(ellipse 32% 5% at 50% 73%,#02060cb3,transparent);z-index:-1}
+.plate.grid{background:repeating-conic-gradient(#30424e 0% 25%,#213342 25% 50%) 0 0/24px 24px}
+.plate.grid:before{display:none}
+.plate:after{content:"";position:absolute;width:70%;height:17%;border-radius:50%;border:1px solid #9deee235;outline:6px solid #78f5ed08;bottom:18%;z-index:-1}
+.plate.grid:after{display:none}
+#view{display:block;width:min(100%,52vh,568px);height:auto;aspect-ratio:1;cursor:grab;touch-action:pan-y}
+#view:active{cursor:grabbing}
+#hidden-layer{position:absolute;max-width:76%;border:1px solid #799aaf;padding:12px 16px;text-align:center;border-radius:9px;color:#effbf9;background:#071725ed;pointer-events:none}
+.badge{position:absolute;top:15px;left:15px;width:46px;height:46px;image-rendering:pixelated;background:#071826d9;padding:7px;border:1px solid #71949b;border-radius:8px}
+.tag{position:absolute;right:13px;top:15px;max-width:58%;color:var(--gold);padding:5px 9px;border-radius:5px;background:#071826e6}
+figcaption{padding:15px 18px}
+#details,#hardware,#info,#status{color:var(--sky);font-size:14px}
+#hardware{margin:7px 0 4px;line-height:1.48}
+#signature{color:var(--gold);font-weight:690;max-width:31ch}
+#swatches{display:flex;gap:4px;align-items:center}
+#swatches i{width:26px;height:18px;border:1px solid #ffffff83;transform:skewX(-19deg)}
+#compass{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:12px}
+#compass button{min-width:0;padding:2px 3px 7px;line-height:1.2;color:var(--sky);font-size:12px}
+#compass canvas{display:block;width:100%;margin:-2px auto -4px;pointer-events:none}
+#compass [aria-pressed=true]{background:#17434d;border-color:var(--sea);color:var(--sea);box-shadow:inset 0 -3px var(--sea)}
+fieldset{padding:0;margin:0;border:0;display:grid;gap:15px}
+label:not(.tick){display:grid;gap:7px;min-width:0}
+label select{width:100%;max-width:100%}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rule{border-top:1px solid #315164;padding-top:16px}
+.rail{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+.rail button{padding:0;font-size:20px}
+input[type=range]{width:100%;accent-color:var(--sea);cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--sea);margin:0}
+.tick{display:flex;gap:9px;min-height:34px;align-items:center}
+.tick span{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--light)}
+#paint{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+input[type=color]{height:43px;width:100%;padding:3px;border-radius:6px;border:1px solid #638297;background:#122d41;cursor:pointer}
+output{color:var(--gold);font-weight:710;font-variant-numeric:tabular-nums}
+.downloads{margin-top:20px;display:grid;gap:14px}
+#files{display:flex;gap:8px;flex-wrap:wrap}
+#files button{flex:auto}
+.gold{background:var(--gold);border-color:var(--gold);color:#142431}
+.gold:hover{color:#112c36;background:var(--sea)}
+#status{min-height:1.6em}
+footer{padding:18px 0;color:var(--sky);font-size:14px}
+@media(min-width:861px){.image{position:sticky;top:12px}}
+@media(max-width:860px){#layout{grid-template-columns:1fr}#view{width:min(100%,51vh,470px)}#compass{gap:4px}#titlebar{gap:10px}#compass button{font-size:11px}}
+@media(max-width:560px){header nav{gap:0 12px}nav a{font-size:13px}#view{width:100%}#compass{grid-template-columns:repeat(4,1fr)}#compass button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:3px}#compass canvas{width:50px;margin:0}.tag{font-size:10px}.badge{width:37px;height:37px}#paint label span{font-size:10px;letter-spacing:.08em}#files button{min-width:44%}#info{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Multiverse Breach">
+    <a id="home" href="index.html#escale" data-en="← Travel desk">← Escale</a>
+    <a id="school" href="pilotage.html" data-en="Driving school">École de pilotage</a>
+    <a id="patterns" href="patrons.html" data-en="Fittings">Retouches</a>
+  </nav>
+  <select id="lang" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option></select>
+</header>
+<main>
+  <div id="titlebar" class="row">
+    <div><p class="eyebrow" data-en="Multiverse Breach   /   Pit lane">Multiverse Breach &nbsp; / &nbsp; Ligne des stands</p>
+      <h1 data-en="Coachworks">Carrosseries</h1></div>
+    <p id="counts" data-en="81 originals · 30 families · 162 suits">81 créations · 30 familles · 162 tenues</p>
+  </div>
+  <div id="layout">
+    <section class="image" aria-labelledby="model">
+      <figure class="work" style="margin:0">
+        <div class="plate" id="stage">
+          <canvas id="view" width="512" height="512" tabindex="0" role="img"></canvas>
+          <canvas class="badge" id="emblem" width="25" height="25" aria-hidden="true"></canvas>
+          <span class="tag" id="lens"></span>
+          <p id="hidden-layer" hidden data-en="No visible lamps on this layer. Turn the kart or choose another layer.">Aucun feu visible sur ce calque. Tourne le kart ou change de calque.</p>
+        </div>
+        <figcaption>
+          <p id="universe" class="eyebrow"></p>
+          <h2 id="model"></h2>
+          <p id="hardware"></p>
+          <div class="row">
+            <span id="signature"></span>
+            <span id="swatches" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+        </figcaption>
+      </figure>
+      <div id="compass" role="group" aria-label="8 angles"></div>
+    </section>
+    <aside aria-label="Options">
+      <fieldset id="settings">
+        <label><span data-en="Driver">Pilote</span><select id="driver"></select></label>
+        <label><span data-en="Racing suit">Tenue de course</span><select id="suit"></select></label>
+        <div class="pair">
+          <label><span data-en="Action">Manœuvre</span><select id="action"></select></label>
+          <label><span data-en="Light">Lumière</span><select id="light"></select></label>
+        </div>
+        <div class="rule">
+          <div class="row"><label for="angle"><span data-en="Viewing angle">Angle de vue</span></label>
+            <output id="heading" for="angle">0°</output></div>
+          <div class="rail">
+            <button type="button" id="prev" aria-label="−45°">‹</button>
+            <input id="angle" type="range" min="0" max="47" step="1" value="0">
+            <button type="button" id="next" aria-label="+45°">›</button>
+          </div>
+        </div>
+        <label><span data-en="Layer">Calque</span><select id="layer"></select></label>
+        <div class="pair">
+          <label class="tick"><input id="grid" type="checkbox"><span data-en="Checkerboard">Damier</span></label>
+          <label class="tick"><input id="finish" type="checkbox" checked><span data-en="Surface effects">Matières</span></label>
+        </div>
+        <div id="paint" class="rule">
+          <label><span data-en="Body">Coque</span><input id="color" type="color" value="#7c9c99"></label>
+          <label><span data-en="Trim">Filets</span><input id="accent" type="color" value="#c6a574"></label>
+          <label><span data-en="Details">Détails</span><input id="detailColor" type="color" value="#ffbf3f"></label>
+        </div>
+        <div class="row">
+          <button type="button" id="reset" data-en="Original paint">Peinture d’origine</button>
+          <a id="rig" href="patrons.html"></a>
+        </div>
+        <p id="details" data-en="Drag the kart or use the arrow keys to turn it. The preview has 48 stops. Sheets use the 8 marked angles. These colours only affect your exports.">Glisse sur le kart ou utilise les flèches pour le tourner. L’aperçu a 48 positions. Les planches reprennent les 8 angles marqués. Les couleurs choisies ici ne modifient que tes exports.</p>
+      </fieldset>
+    </aside>
+  </div>
+  <section class="downloads" aria-labelledby="export">
+    <div class="row">
+      <h2 id="export" data-en="Take it to your workshop">Emporter à l’atelier</h2>
+      <label class="row"><span data-en="Cell size">Taille de la case</span>
+        <select id="size"><option value="256">256 × 256</option><option value="384">384 × 384</option></select>
+      </label>
+    </div>
+    <div id="files">
+      <button id="still" data-en="Current view · PNG">Vue choisie · PNG</button>
+      <button id="sheet" data-en="8 angles · PNG">8 angles · PNG</button>
+      <button id="glb" data-en="3D model · GLB">Modèle 3D · GLB</button>
+      <button id="kit" class="gold" data-en="Layers and 3D · ZIP">Calques et 3D · ZIP</button>
+      <button id="fleet" data-en="All 81 stock GLBs · ZIP">81 GLB d’origine · ZIP</button>
+    </div>
+    <p id="info" data-en="The current view is a transparent 512 px PNG. The sheet uses the selected layer. The ZIP includes all actions, both body layers, lights, material maps, the editable GLB and placement data. The pilot stays separate. The fleet uses original paint.">La vue choisie est un PNG transparent de 512 px. La planche reprend le calque affiché. Le ZIP réunit toutes les manœuvres, les deux parties de la coque, les feux, les cartes de matière, le GLB éditable et les repères de montage. Le pilote reste séparé. La flotte utilise les peintures d’origine.</p>
+    <div class="row"><p id="status" role="status" aria-live="polite"></p><button id="cancel" hidden data-en="Cancel">Annuler</button></div>
+  </section>
+  <footer>
+    <span data-en="1 metre in the model = 12 racing units">1 mètre sur le modèle = 12 unités de course</span>
+    <a id="tour" href="terrasses/kart.md" data-en="See all twelve race views">Voir les douze vues de course</a>
+  </footer>
+</main>
+<script>@@game@@</script>
+</body>
+</html>

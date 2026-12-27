@@ -12,6 +12,10 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Carrosseries
+
+[Atelier des 81 pilotes](carrosseries.html) · [81 modèles 3D originaux en ZIP](terrasses/flotte.zip) · [Les 20 fichiers du bathyscaphe](terrasses/neris.zip) · [Guide des calques](TERRAINS.md#atelier-des-carrosseries)
+
 ### Les quartiers en course
 
 Les 81 pilotes originaux portent désormais un insigne sur la carrosserie. [Voir les douze vues de course](terrasses/kart.md) · [Régler les feux et le rendu](TERRAINS.md#carrosseries-et-feux)

@@ -20353,8 +20353,25 @@ function packPatternArchive(entries) {
 
 return {packPatternArchive};
 })();
-// src/game/watch/round.js
+// scripts/bibleCite/sheets.js
 const street103=(()=>{
+function png(canvas){
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+    if(!blob){reject(Error('Missing image'));return;}
+    blob.arrayBuffer().then(buffer=>resolve(new Uint8Array(buffer)),reject);
+  },'image/png'));
+}
+
+function sheet(doc,width,height){
+  const c=doc.createElement('canvas');
+  c.width=width;c.height=height;
+  return c;
+}
+
+return {png,sheet};
+})();
+// src/game/watch/round.js
+const street104=(()=>{
 const {ridgePlan,ridgeRoute,ridgeX,ridgeY}=street92;
 const {ridgeWorks}=street91;
 const {getUniverseHubId}=street2;
@@ -20527,10 +20544,10 @@ function storeWatch(progress,world,before,moves){
 return {storeWatch,watchLimit,watchNeedles,watchPlan,watchRecord,watchReplay,watchRoute,watchSave,watchSolution,watchStart,watchStep,watchTarget,watchTurns,watches};
 })();
 // src/game/watch/map.js
-const street104=(()=>{
+const street105=(()=>{
 const {courtGlass}=street9;
 const {ridgeX,ridgeY,ridgeTile,ridgeWidth,ridgeHeight}=street92;
-const {watchRoute}=street103;
+const {watchRoute}=street104;
 
 const steps=[-ridgeWidth,1,ridgeWidth,-1];
 const indexToX=a=>ridgeX(a)+.5,indexToY=a=>ridgeY(a)+.5;
@@ -20609,19 +20626,9 @@ function watchMapPick(plan,u,v){
 
 return {paintWatchMap,watchCrest,watchMapPick};
 })();
-// scripts/bibleCite/watchModel.js
-const street105=(()=>{
-const {colorRgba}=street11;
-const {watchLamps}=street99;
-const {surface}=street88;
-const {east,south,rise,spacing}=street96;
-const {near,far,watchView}=street97;
-const {ridgeWidth,ridgeHeight}=street92;
-const {watches}=street103;
-
+// scripts/bibleCite/glb.js
+const street106=(()=>{
 const align=n=>(n+3)&~3;
-const linear=x=>x<=.04045?Math.max(0,x)/12.92:((Math.min(x,1)+.055)/1.055)**2.4;
-const axis=([x,y,z])=>{const d=Math.hypot(x,y,z);return [x/d,y/d,z/d];};
 
 // GLB chunks and vertex data are little-endian. Keep attributes interleaved
 // so an editor can reuse one position and normal stream for every copy.
@@ -20649,6 +20656,22 @@ function binary(gltf){
   }
   return {view,finish};
 }
+
+return {binary};
+})();
+// scripts/bibleCite/watchModel.js
+const street107=(()=>{
+const {binary}=street106;
+const {colorRgba}=street11;
+const {watchLamps}=street99;
+const {surface}=street88;
+const {east,south,rise,spacing}=street96;
+const {near,far,watchView}=street97;
+const {ridgeWidth,ridgeHeight}=street92;
+const {watches}=street104;
+
+const linear=x=>x<=.04045?Math.max(0,x)/12.92:((Math.min(x,1)+.055)/1.055)**2.4;
+const axis=([x,y,z])=>{const d=Math.hypot(x,y,z);return [x/d,y/d,z/d];};
 
 function tangent(v,i){
   const du=v[i+16]-v[i+6],dv=v[i+17]-v[i+7],su=v[i+26]-v[i+6],sv=v[i+27]-v[i+7];
@@ -20834,26 +20857,16 @@ function encodeWatchModel(scene,maps,frame){
 return {encodeWatchModel,watchMaps,watchSurvey};
 })();
 // scripts/bibleCite/watchKit.js
-const street106=(()=>{
+const street108=(()=>{
+const {png,sheet}=street103;
 const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street12;
 const {racePanorama}=street14;
 const {watchLight}=street97;
-const {paintWatchMap,watchCrest}=street104;
-const {encodeWatchModel,watchSurvey,watchMaps}=street105;
+const {paintWatchMap,watchCrest}=street105;
+const {encodeWatchModel,watchSurvey,watchMaps}=street107;
 const {packPatternArchive}=street102;
 
-function png(canvas){
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
-    if(!blob){reject(Error('Missing image'));return;}
-    blob.arrayBuffer().then(buffer=>resolve(new Uint8Array(buffer)),reject);
-  },'image/png'));
-}
 
-function sheet(doc,width,height){
-  const c=doc.createElement('canvas');
-  c.width=width;c.height=height;
-  return c;
-}
 
 function watchSurfacePlane(p,bytes,key){
   const size=facadeWidth*facadeHeight*4;
@@ -20955,10 +20968,10 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
 return {png,sheet,watchPackage,watchSurfaces};
 })();
 // scripts/bibleCite/roofExport.js
-const street107=(()=>{
+const street109=(()=>{
 const {packPatternArchive}=street102;
-const {png,sheet,watchSurfaces}=street106;
-const {encodeWatchModel}=street105;
+const {png,sheet,watchSurfaces}=street108;
+const {encodeWatchModel}=street107;
 const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street101;
 
 const fileCode=i=>'secteur-'+String(i).padStart(2,'0');
@@ -21053,11 +21066,11 @@ async function exportRoofs(job,kind,step=async()=>{},doc=document){
 return {exportRoofs,printRoofFrame};
 })();
 // scripts/bibleCite/roofRoom.js
-const street108=(()=>{
+const street110=(()=>{
 const {frontageAtlas}=street12;
 const {watchLight}=street97;
 const {roofPainter,roofObject}=street101;
-const {printRoofFrame,exportRoofs}=street107;
+const {printRoofFrame,exportRoofs}=street109;
 
 function roofRoom({by,t,lang,prefs,query,project,link}){
   const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
@@ -21222,8 +21235,8 @@ function roofRoom({by,t,lang,prefs,query,project,link}){
 return {roofRoom};
 })();
 // src/game/watch/session.js
-const street109=(()=>{
-const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution}=street103;
+const street111=(()=>{
+const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution}=street104;
 const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street97;
 
 const directions='URDL',defaultPitch=-.086;
@@ -21472,9 +21485,9 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street110=(()=>{
-const {watchKey}=street109;
-const {watchMapPick}=street104;
+const street112=(()=>{
+const {watchKey}=street111;
+const {watchMapPick}=street105;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
@@ -21612,7 +21625,7 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/markup.js
-const street111=(()=>{
+const street113=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -21715,11 +21728,11 @@ function watchInterface(fr){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street112=(()=>{
-const {watchTurns,watches,watchNeedles}=street103;
+const street114=(()=>{
+const {watchTurns,watches,watchNeedles}=street104;
 const {cardinal,dialYaw,wrapAngle}=street97;
-const {watchInterface}=street111;
-const {watchCrest,paintWatchMap}=street104;
+const {watchInterface}=street113;
+const {watchCrest,paintWatchMap}=street105;
 
 const panels=['walk','mechanism','map','pause','reset','complete'];
 const messages={
@@ -21879,7 +21892,7 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street113=(()=>{
+const street115=(()=>{
 const {colorRgba}=street11;
 const {precipitation,weatherVertices}=street15;
 const {AIR}=street16;
@@ -21978,7 +21991,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street114=(()=>{
+const street116=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -22053,7 +22066,7 @@ function rasterSize(width,height,profile,ratio=1){
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/reflection.js
-const street115=(()=>{
+const street117=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
 const {waterLine}=street96;
@@ -22087,7 +22100,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street116=(()=>{
+const street118=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -22121,7 +22134,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street117=(()=>{
+const street119=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -22284,7 +22297,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street118=(()=>{
+const street120=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -22518,17 +22531,17 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street119=(()=>{
+const street121=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street116;
+const {makeMirror,freeMirror,surfaceTexture}=street118;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street117;
+const {LightBloom}=street119;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {waterLine}=street96;
-const {weatherScale}=street113;
+const {weatherScale}=street115;
 const {watchView}=street97;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street118;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street120;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -22816,17 +22829,17 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street120=(()=>{
-const {watchPrecipitation,watchResolve}=street113;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street114;
+const street122=(()=>{
+const {watchPrecipitation,watchResolve}=street115;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street116;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {buildWatchStreet}=street96;
 const {watchTextures,watchView,watchLight}=street97;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street98;
 const {backdropData,shadeWatch}=street100;
 const {lightHeights,watchLightField}=street99;
-const {watchReflection}=street115;
-const {buildWatchGL}=street119;
+const {watchReflection}=street117;
+const {buildWatchGL}=street121;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -22961,11 +22974,11 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street121=(()=>{
-const {watchSession}=street109;
-const {watchControls}=street110;
-const {watchHud}=street112;
-const {mountWatchDisplay}=street120;
+const street123=(()=>{
+const {watchSession}=street111;
+const {watchControls}=street112;
+const {watchHud}=street114;
+const {mountWatchDisplay}=street122;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -23060,12 +23073,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street122=(()=>{
-const {roofRoom}=street108;
-const {watchPackage}=street106;
+const street124=(()=>{
+const {roofRoom}=street110;
+const {watchPackage}=street108;
 const {horizonWorlds}=street6;
-const {watchPlan,watchRecord,storeWatch}=street103;
-const {mountWatch}=street121;
+const {watchPlan,watchRecord,storeWatch}=street104;
+const {mountWatch}=street123;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

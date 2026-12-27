@@ -5,7 +5,8 @@ import { coachPlan } from '../../src/game/kart/kartCoachPlans.js';
 import { buildCoachMesh } from '../../src/game/kart/kartCoachwork.js';
 import { coachCamera, projectCoach } from '../../src/game/kart/kartCoachCamera.js';
 import { coachLight, paintCoach } from '../../src/game/kart/kartCoachLight.js';
-import { chaseBearing, driverRect, retroCoach } from '../../src/game/kart/kartCoachArt.js';
+import { driverRect } from '../../src/game/kart/kartCoachLayers.js';
+import { chaseBearing, retroCoach } from '../../src/game/kart/kartCoachArt.js';
 import { coachTrails } from '../../src/game/kart/kartCoachRoad.js';
 
 const originals = KART_ROSTER.filter(coachPlan);
