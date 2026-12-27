@@ -5,7 +5,8 @@ import { laneWorks } from '../src/game/mosaicLanesStories.js';
 import { interiorFor } from '../src/game/mosaicInterior.js';
 import { arcadePlan,laneSummary,transactArcade } from '../src/game/mosaicArcades.js';
 import { getUniverseHubId } from '../src/game/mosaicHubId.js';
-import { laneRecord,lanesFor,replayLane } from '../src/game/mosaicLanes.js';
+import { canalSections } from '../src/game/mosaicQuays.js';
+import { laneRecord,lanesFor,replayLane,laneTile } from '../src/game/mosaicLanes.js';
 import { tramLine } from '../src/game/mosaicLaneTransit.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { route } from './fixtures/mosaicLaneRoute.mjs';
@@ -13,6 +14,7 @@ import { route } from './fixtures/mosaicLaneRoute.mjs';
 const worlds=Object.keys(laneCharts);
 
 test('the seven reaches, three thresholds, musical order and incident belong to the same street',t=>{
+  assert.equal(worlds.length,501);
   const plans=new Set(),titles=[new Set(),new Set()],incidents=[new Set(),new Set()];
   for(const world of [...Object.keys(laneWorks),...worlds]){
     const room=interiorFor(world),id=getUniverseHubId(world);
@@ -40,6 +42,7 @@ test('the seven reaches, three thresholds, musical order and incident belong to 
     assert.ok(!plans.has(footprint),world+' repeats a bank and three doors');
     plans.add(footprint);
   }
+  assert.equal(plans.size,525);
   t.diagnostic(plans.size+' individually laid out streets');
 });
 
@@ -74,7 +77,7 @@ test('restore partial deliveries and running shuttles on their actual survey, in
     assert.equal(summary.count,2);
     assert.equal(summary.service,line.target);
     assert.ok(summary.optimal);
-    assert.equal(lanesFor(arcade,{world,runs:[],parked:'?' }),fresh);
+    assert.equal(lanesFor(arcade,{world,runs:[],parked:'?'}),fresh);
     assert.equal(lanesFor(arcade,{world,runs:['?']}),fresh);
     const newStart=deliver({tokens:23},0,route(fresh,0,2),edition);
     assert.equal(newStart.cityLanes[id].edition,edition);
@@ -85,5 +88,31 @@ test('restore partial deliveries and running shuttles on their actual survey, in
     assert.equal(newStart.tokens,23);
     preserved++;
   }
-  t.diagnostic(preserved+' earlier plans checked at the last bell, both votes and best service');
+  t.diagnostic(preserved+' first editions checked on pause, both votes and best service');
+});
+
+test('canal masonry follows every change of direction without replacing any square or bridge',()=>{
+  const stepped=new Set(),tiles=new Set(['~','1','2','=']);
+  let bends=0,grates=0;
+  for(const world of [...Object.keys(laneWorks),...worlds]){
+    const plan=lanesFor(arcadePlan(interiorFor(world)));
+    const shape=plan.street.tiles.join('');
+    const atlas=canalSections(plan);
+    assert.equal(canalSections(plan),atlas);
+    assert.equal(atlas.channel.length,21);
+    for(const {x,y,tile} of atlas.channel){
+      assert.ok(tiles.has(tile));
+      for(const row of [y,y+1])assert.equal(plan.street.tiles[laneTile(x,row)],tile);
+      for(const row of [y-1,y+2])assert.ok(!tiles.has(plan.street.tiles[laneTile(x,row)]));
+    }
+    for(const {a,b,jump} of atlas.bends){
+      assert.equal(a.x+1,b.x);
+      assert.equal(b.y-a.y,jump);
+      assert.ok(jump && Math.abs(jump)<=2);
+      bends++;
+      if(Math.abs(jump)===2){stepped.add(world);grates++;}
+    }
+    assert.equal(plan.street.tiles.join(''),shape);
+  }
+  assert.deepEqual([bends,grates,stepped.size],[1928,48,44]);
 });

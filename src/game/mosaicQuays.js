@@ -167,12 +167,81 @@ export function paintQuayRow(c,plan) {
   }
 }
 
+const channels=new WeakMap();
+
+// The water runs under the decks as well. If the bank moves over two rows
+// at once the two channels meet at a single isometric vertex. A short grate
+// joins the two faces without opening a new walkable tile on either side.
+export function canalSections(plan) {
+  if(channels.has(plan))return channels.get(plan);
+  const channel=Array.from({length:21},(_,i)=>{
+    const x=i+1,y=9+Number(plan.banks[Math.floor(i*plan.banks.length/21)]);
+    return {x,y,tile:plan.street.tiles[laneTile(x,y)]};
+  });
+  const bends=[];
+  for(let i=1;i<channel.length;i++){
+    const a=channel[i-1],b=channel[i];
+    if(a.y!==b.y)bends.push({a,b,jump:b.y-a.y});
+    if(Math.abs(b.y-a.y)===2){a.shift=-6;b.shift=6;}
+  }
+  const course={channel,bends};
+  channels.set(plan,course);
+  return course;
+}
+
+const deckOpen=(tile,done)=>tile==='='||!!(Number(tile)&done);
+function sluice(c,plan,s,{a,b,jump}) {
+  const [stone,base,light,trim]=plan.palette;
+  const horizontal=jump<0;
+  const lava=plan.biome==='volcanic';
+  const pool=lava?'#d44331':mix('#10366e',base,.35);
+  const wave=lava?'#ffcd72':mix(trim,'#55e4ff',.6);
+  // Rotate the same grate between N-S and E-W channels. Stay
+  // inside the tile corners so no bridge light or passenger mark is lost.
+  const [u,v]=pier(a.x,10);
+  c.save();
+  c.translate(u,v+13);
+  if(horizontal)c.scale(2,1);
+  else c.transform(0,1,-2,0,0,0);
+  const crossed=deckOpen(a.tile,s.done)||deckOpen(b.tile,s.done);
+  rect(c,-9,-6,18,14,ink);
+  rect(c,-9,-5,18,10,crossed?mix(base,stone,.45):pool);
+  if(!crossed){
+    for(const dy of [-3,1,3])rect(c,-9,dy,18,1,dy===1?wave:wave+'77');
+  }
+  for(let k=-8;k<9;k+=2){
+    rect(c,k-.65,-5,1.3,11,ink);
+    rect(c,k-.66,-5,.62,10,mix(light,stone,.51));
+    rect(c,k-.66,-5,.62,3,mix(light,cream,.28));
+  }
+  for(const dy of [-6,5]){
+    rect(c,-10,dy-1,20,3,stone);
+    rect(c,-9.6,dy-1,19.2,1.1,mix(trim,honey,.31));
+    for(const side of [-1,1])rect(c,side*8.6-.6,dy-.9,1.2,1.4,cream);
+  }
+  c.restore();
+}
+
 function trimCanal(c,plan,s) {
   const [stone,base,,trim]=plan.palette;
-  for(let x=1;x<=21;x++) {
-    const y=[9,10,11].find(j=>plan.street.tiles[laneTile(x,j)]!=='.');
-    const tile=plan.street.tiles[laneTile(x,y)];
-    if(tile==='=' || ((tile==='1'||tile==='2') && s.done&Number(tile)))continue;
+  const {channel,bends}=canalSections(plan);
+  for(const {a,b,jump} of bends){
+    // Close the vertical sides of each step. A raised bridge still has an
+    // open path across the water, with a narrow border along its side.
+    for(const {x,y} of [a,b]){
+      const near=x===a.x;
+      const side=near?13:-13;
+      const start=(near?jump:-jump)>0?-13:39;
+      const end=start+(near?jump:-jump)*26;
+      c.save();c.translate(...pier(x,y));
+      line(c,stone,5,iso(side,start,-3),iso(side,end,-3));
+      line(c,mix(trim,stone,.42),2,iso(side,start),iso(side,end));
+      c.restore();
+    }
+  }
+  const posts=[];
+  for(const {x,y,tile,shift=0} of channel) {
+    if(deckOpen(tile,s.done))continue;
     for(const edge of [0,1]) {
       const [u,v]=pier(x,y+edge);
       c.save();c.translate(u,v);
@@ -180,11 +249,18 @@ function trimCanal(c,plan,s) {
       line(c,stone,5,iso(-13,curb,-3),iso(13,curb,-3));
       line(c,mix(trim,stone,.42),2,iso(-13,curb,0),iso(13,curb,0));
       if((x+plan.stamp+edge)%2===0){
-        solid(c,-2,curb-2,4,4,9,-3,honey,base,stone);
-        if((x+edge*2)%5===0)lantern(c,...iso(0,curb,12),edge?mint:honey);
+        const off=y===11-2*edge?shift:0;
+        posts.push({u,v,curb,off,edge,burn:(x+edge*2)%5===0});
       }
       c.restore();
     }
+  }
+  for(const bend of bends)if(Math.abs(bend.jump)===2)sluice(c,plan,s,bend);
+  for(const {u,v,curb,off,edge,burn} of posts){
+    c.save();c.translate(u,v);
+    solid(c,off-2,curb-2,4,4,9,-3,honey,base,stone);
+    if(burn)lantern(c,...iso(off,curb,12),edge?mint:honey);
+    c.restore();
   }
 }
 

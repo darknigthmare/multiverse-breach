@@ -86,7 +86,7 @@ export function laneBrief(plan,original=false) {
   const local=laneWorks[world];
   if(local)return local;
   const {works}=dispatchFor(world);
-  if(!original && laneCharts[world])return [...laneCharts[world],...works];
+  if(!original)return [...laneCharts[world],...works];
   // The earlier survey remains available for a player who already has a
   // validated visit here. It must keep its own chimes, doors and crossing.
   const [a,b,c] = plan.shops;

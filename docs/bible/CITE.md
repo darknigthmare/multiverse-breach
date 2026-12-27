@@ -2976,7 +2976,7 @@ Appuie sur **T** dans la rue restaurée. Trois voyageurs doivent traverser et la
 | L | Charger son meilleur parcours. |
 | B | Regagner la venelle. |
 
-Le classement se fait en dalles, retour au dépôt inclus. Il existe 54 ordres autorisés par quartier. Le record de chaque ligne est conservé après vérification de toute la tournée. Les trajets optimaux vont de 78 à 108 dalles sur les plans actuels. Cherche les lignes ouvertes, les trajets à raccourcir et les records atteints dans la boussole de la Cité. Après un premier trajet, la navette suit le meilleur parcours dans la rue.
+Le classement se fait en dalles, retour au dépôt inclus. Il existe 54 ordres autorisés par quartier. Le record de chaque ligne est conservé après vérification de toute la tournée. Les trajets optimaux vont de 78 à 110 dalles sur les plans actuels. Cherche les lignes ouvertes, les trajets à raccourcir et les records atteints dans la boussole de la Cité. Après un premier trajet, la navette suit le meilleur parcours dans la rue.
 
 ### Fabriquer un décor indépendant
 
@@ -2989,9 +2989,11 @@ Dans **Calques et plan**, conserve le plan JSON comme référence pour les seuil
 | Belvédère | Utiliser le [cadre de la lunette](captures/reperage.png) et une projection frontale de 864 × 288 px. Séparer ciel, lointain, monument, quai et reflet. Réserver la position et le rayon des trois observations jusque dans la version à double définition. |
 | Navette | Reprendre [les berges et les arrêts](captures/dernier-depart.png). Sur une cellule de 152 × 144 px, ancrer le véhicule à (76, 104). Décliner les directions droite, bas, gauche et haut. Détacher coque, occupants et toit. Distinguer les passagers par leurs accessoires et leur emplacement. |
 
-Les fiches de quartier restent la référence pour le nom des habitations, la palette et les motifs. 399 venelles ont un tracé, un ordre de cloches, un titre et un incident écrits individuellement en accord avec les deux décisions locales. Les 24 premières ont cinq sections de berge. Les 375 suivantes en ont sept. Les 126 autres tirent encore la forme de leur rue du plan des Arcades. La palette, les trois commerces, les vitraux et les familles de toits sont ceux du quartier.
+Les fiches de quartier restent la référence pour le nom des habitations, la palette et les motifs. 525 venelles ont un tracé, un ordre de cloches, un titre et un incident écrits individuellement en accord avec les deux décisions locales. Les 24 premières ont cinq sections de berge. Les 501 suivantes en ont sept. La palette, les trois commerces, les vitraux et les familles de toits sont ceux du quartier.
 
-**Retrouver une visite en cours.** Une venelle dont les portes ont été déplacées conserve son ancien tracé si tu as mis de côté une livraison, déjà voté ou ouvert le service de navette. Tes pas sont rejoués sur la bonne carte et le nombre de dalles de ton meilleur trajet reste le même. Les nouvelles visites dans les quartiers intacts utilisent le dernier plan. Dans la Bible, les fichiers de dessin présentent toujours ce nouveau plan. Le décompte des plans jouables ne mesure pas une ressemblance visuelle exacte.
+**Retrouver une visite en cours.** Une venelle dont les portes ont été déplacées conserve son ancien tracé si tu as mis de côté une livraison, déjà voté ou ouvert le service de navette. Tes pas sont rejoués sur la bonne carte et le nombre de dalles de ton meilleur trajet reste le même. Les nouvelles visites dans les quartiers intacts utilisent le dernier plan. Dans la Bible, les fichiers de dessin présentent toujours ce nouveau plan. Les deux bords du canal se rejoignent dans les 1 928 coudes du parcours. Là où deux cases d’eau ne se touchent que par un coin, 48 grilles dans 44 quartiers matérialisent l’écoulement. Ces grilles ne remplacent aucun pont et ne s’empruntent pas à pied.
+
+Le décompte des plans jouables ne mesure pas une ressemblance visuelle exacte.
 
 ## La grande traverse
 

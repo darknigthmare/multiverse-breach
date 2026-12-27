@@ -111,17 +111,25 @@ test('All authored streets can be finished with three centre landings and no bac
   t.diagnostic(JSON.stringify({legs:layouts.size,landings:worlds.length*6,min:Math.min(...ticks),max:Math.max(...ticks)}));
 });
 
-test('District stories preserve the existing 525 routes, bells, doors, shuttle targets and summit switches',()=>{
-  // These values are part of saved input replays. A change to this layout
-  // needs a replay migration before the compatibility snapshot can move.
+// Each survey remains part of its own saved input replays. A parked step
+// from before the edition marker must select the very first floor.
+function surveyDigest(previous){
   const layouts=Object.keys(routes).sort().map(world=>{
-    const p=lanesFor(arcadePlan(interiorFor(world))),t=tramLine(p),r=ridgePlan(world);
+    const entry=previous?{world,runs:[],parked:'U'}:null;
+    const p=lanesFor(arcadePlan(interiorFor(world)),entry),t=tramLine(p),r=ridgePlan(world);
     return [world,p.order,p.street.tiles.join(''),p.buildings.map(b=>b.at),t.target,
       r.bridges,r.sites.map(({at,h,phase})=>[at,h,phase])];
   });
   assert.equal(layouts.length,525);
-  assert.equal(createHash('sha256').update(JSON.stringify(layouts)).digest('hex'),
-    'd5f54401ef4a29e2d39289e94d7d4221ea4fa49f9b7a6acda906da403a2a2701');
+  return createHash('sha256').update(JSON.stringify(layouts)).digest('hex');
+}
+
+test('Pre-edition saves retain all 525 routes, bells, doors, shuttle targets and summit switches',()=>{
+  assert.equal(surveyDigest(true),'d5f54401ef4a29e2d39289e94d7d4221ea4fa49f9b7a6acda906da403a2a2701');
+});
+
+test('Fresh streets retain the revised locations, bells, shuttle targets and summit switches',()=>{
+  assert.equal(surveyDigest(false),'0a55afdd3426713b56df54a4ca3ceb124d2df21e6248ce88564d7ca601aad078');
 });
 
 test('Both sets of drawing notes reproduce all street joints, windows and landing widths',t=>{
