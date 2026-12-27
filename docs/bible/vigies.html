@@ -17459,14 +17459,18 @@ function gate(m,p){
 function light(m,p){
   drum(m,0,0,0,1.327,4.796,p.wall,10,.829);
   const point=(i,j)=>{
-    const a=arc(i,10),y=.079+i*.141+j*.456,r=1.349-y*.1038;
+    const a=arc(i,10),y=.079+i*.141+j*.456,r=1.387-y*.1038;
     return [r*Math.cos(a),y,r*Math.sin(a)];
   };
   for(let i=0;i<30;i++)quad(m,point(i,0),point(i,1),point(i+1,1),point(i+1,0),p.brass);
   drum(m,0,4.74,0,1.381,.246,p.trim,10);
   drum(m,0,4.986,0,.712,1.121,p.fire,8);
   drum(m,0,6.107,0,.966,.784,p.roof,8,.124);
-  for(const s of both)beam(m,[s*3.449,0,.281],[s*.762,4.853,.281],.056,p.brass);
+  box(m,0,-.183,.281,7.144,.188,.472,p.brick);
+  for(const s of both){
+    beam(m,[s*3.449,0,.281],[s*.762,4.853,.281],.056,p.brass);
+    beam(m,[s*3.449,-.094,.281],[s*1.828,-1.117,.281],.099,p.brick);
+  }
   for(let i=0;i<8;i++){
     const a=arc(i,8),b=arc(i+1,8);
     const top=[1.298*Math.cos(a),5.49,1.298*Math.sin(a)];
@@ -17764,11 +17768,11 @@ function shell(m,uv,b,p){
     drum(m,0,h*.776,0,radius-.712,h*.223,wall,8,3.854);
     drum(m,0,h-.294,0,3.915,.294,hill?p.brick:kind==='z'?p.trim:p.leaf,8,3.71);
     for(const s of both){
-      box(m,0,h*.368,s*2.347,3.353,h*.368,.79,p.base);
-      front(uv,id,0,h*.385,s*2.759,3.211,h*.338,s);
+      box(m,0,h*.368,s*2.819,3.353,h*.368,.79,p.base);
+      front(uv,id,0,h*.385,s*3.241,3.211,h*.338,s);
       for(const t of both)plinth(m,t*2.05,0,s*2.039,1.57,h*.941,1.63,.32,wall);
     }
-    return 2.935;
+    return 3.203;
   }
   case 'drum':{
     const r=kind==='l'?1.814:2.573;
@@ -21262,6 +21266,7 @@ return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/software.js
 const street110=(()=>{
+const {frontageMaps}=street12;
 const {placePoint,surface}=street88;
 const {near,far}=street97;
 
@@ -21300,6 +21305,21 @@ function cut(a,b,p){
   return p;
 }
 
+// The software fallback consumes the same packed normals, cavity and
+// emission as the GPU. Keep only the material half while the atlas lives.
+const surfaceSheets=new WeakMap();
+function watchFront(atlas,relief){
+  if(!atlas||!relief)return atlas;
+  let sheet=surfaceSheets.get(atlas);
+  if(!sheet){
+    const {width,height,data}=atlas;
+    const field=frontageMaps(data).slice(data.length);
+    sheet={width,height,data,field};
+    surfaceSheets.set(atlas,sheet);
+  }
+  return sheet;
+}
+
 function watchGBuffer(w,h){
   const n=w*h;
   return {w,h,depth:new Float32Array(n),color:new Uint8ClampedArray(n*4),
@@ -21313,7 +21333,7 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
   const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
   const inputs=[A,B,C];
   const clip=clipHeight!==null,plane=clipHeight-eye[1];
-  let lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
+  let tangent=0,lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
   const {sun}=light;
   depth.fill(0);tags.fill(0);
 
@@ -21358,8 +21378,14 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
           color[k]=atlas.data[j]*lightScale;
           color[k+1]=atlas.data[j+1]*lightScale;
           color[k+2]=atlas.data[j+2]*lightScale;
+          const field=atlas.field;
+          if(field){
+            const ridge=(field[j]-128)*tangent+(128-field[j+1])*sun[1];
+            diffuse[i]=Math.max(.18,lightness+ridge*.00138)*(.27+.73*field[j+2]/255);
+            color[k+3]=field[j+3];
+          }else color[k+3]=Math.trunc(Math.max(0,(atlas.data[j]*.39+atlas.data[j+1]*.61-168)*3));
         }else{
-          color[k]=r;color[k+1]=g;color[k+2]=b;
+          color[k]=r;color[k+1]=g;color[k+2]=b;color[k+3]=0;
         }
       }
     }
@@ -21387,6 +21413,7 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
       tag=p[i+9]<0?-1:p[i+9];
       lightness=.43+Math.max(ny,0)*.106+Math.max(0,direct)*.493+Math.max(0,-direct)*.11;
       if(tag===surface.facade){
+        tangent=(nz*sun[0]-nx*sun[2])/(Math.hypot(nz,nx)||1);
         r=120;g=166;b=197;lightScale=p[i+8];
       }else{
         r=p[i+6]*255;g=p[i+7]*255;b=p[i+8]*255;
@@ -21404,7 +21431,7 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
   return {visible:visible.length,submitted,drawn};
 }
 
-return {rasterWatch,watchGBuffer,watchInstances};
+return {rasterWatch,watchFront,watchGBuffer,watchInstances};
 })();
 // src/game/watch/shading.js
 const street111=(()=>{
@@ -21489,7 +21516,7 @@ function shadeWatch(buffer,view,light,textures,options){
             lightness+=(map[q]-128)*.00047*sun[0]+(map[q+1]-128)*.00047*sun[2];
           }
         }else if(tag===surface.facade){
-          lamp=saturate((.39*r+.61*g-158)/78)*(.21+.88*night);
+          lamp=color[k+3]/255*(.22+.9*night);
         }else if(tag===surface.brass){
           lightness+=.085+Math.max(0,diffuse[p]-.895)*2.7;
         }else if(tag===surface.lamp)lamp=.95;
@@ -22323,7 +22350,7 @@ const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street109;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {buildWatchStreet}=street96;
 const {watchTextures,watchView,watchLight}=street97;
-const {watchInstances,rasterWatch,watchGBuffer}=street110;
+const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street110;
 const {backdropData,shadeWatch}=street111;
 const {lightHeights,watchLightField}=street100;
 const {watchReflection}=street112;
@@ -22391,7 +22418,8 @@ function mountWatchDisplay(host,plan,softOnly=false){
       soft.shadow=lightHeights(items,Math.min(options.tier.shadowSize,640),light.sun);
       shadowKey=key;
     }
-    rasterWatch(buffer,items,view,light,textures.atlas,102);
+    soft.atlas=watchFront(textures.atlas,options.mask&RELIEF);
+    rasterWatch(buffer,items,view,light,soft.atlas,102);
     // A stationary view can reuse the same reflection through every wave.
     // While walking, favour the primary projection on the software path.
     soft.mirror=scene.water&&(options.mask&REFLECTION)&&!options.moving

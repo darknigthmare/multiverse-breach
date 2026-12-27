@@ -3,7 +3,7 @@ import { FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize } from '../grap
 import { sceneEffects,RELIEF,AIR,REFLECTION } from '../sceneOptics.js';
 import { buildWatchStreet } from './streets.js';
 import { watchTextures,watchView,watchLight } from './view.js';
-import { watchInstances,rasterWatch,watchGBuffer } from './software.js';
+import { watchInstances,rasterWatch,watchGBuffer,watchFront } from './software.js';
 import { backdropData,shadeWatch } from './shading.js';
 import { lightHeights,watchLightField } from './lighting.js';
 import { watchReflection } from './reflection.js';
@@ -71,7 +71,8 @@ export function mountWatchDisplay(host,plan,softOnly=false){
       soft.shadow=lightHeights(items,Math.min(options.tier.shadowSize,640),light.sun);
       shadowKey=key;
     }
-    rasterWatch(buffer,items,view,light,textures.atlas,102);
+    soft.atlas=watchFront(textures.atlas,options.mask&RELIEF);
+    rasterWatch(buffer,items,view,light,soft.atlas,102);
     // A stationary view can reuse the same reflection through every wave.
     // While walking, favour the primary projection on the software path.
     soft.mirror=scene.water&&(options.mask&REFLECTION)&&!options.moving

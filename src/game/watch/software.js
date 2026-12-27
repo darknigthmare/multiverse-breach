@@ -1,3 +1,4 @@
+import { frontageMaps } from '../kart/kartFrontageArt.js';
 import { placePoint,surface } from './mesh.js';
 import { near,far } from './view.js';
 
@@ -36,6 +37,21 @@ function cut(a,b,p){
   return p;
 }
 
+// The software fallback consumes the same packed normals, cavity and
+// emission as the GPU. Keep only the material half while the atlas lives.
+const surfaceSheets=new WeakMap();
+export function watchFront(atlas,relief){
+  if(!atlas||!relief)return atlas;
+  let sheet=surfaceSheets.get(atlas);
+  if(!sheet){
+    const {width,height,data}=atlas;
+    const field=frontageMaps(data).slice(data.length);
+    sheet={width,height,data,field};
+    surfaceSheets.set(atlas,sheet);
+  }
+  return sheet;
+}
+
 export function watchGBuffer(w,h){
   const n=w*h;
   return {w,h,depth:new Float32Array(n),color:new Uint8ClampedArray(n*4),
@@ -49,7 +65,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
   const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
   const inputs=[A,B,C];
   const clip=clipHeight!==null,plane=clipHeight-eye[1];
-  let lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
+  let tangent=0,lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
   const {sun}=light;
   depth.fill(0);tags.fill(0);
 
@@ -94,8 +110,14 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
           color[k]=atlas.data[j]*lightScale;
           color[k+1]=atlas.data[j+1]*lightScale;
           color[k+2]=atlas.data[j+2]*lightScale;
+          const field=atlas.field;
+          if(field){
+            const ridge=(field[j]-128)*tangent+(128-field[j+1])*sun[1];
+            diffuse[i]=Math.max(.18,lightness+ridge*.00138)*(.27+.73*field[j+2]/255);
+            color[k+3]=field[j+3];
+          }else color[k+3]=Math.trunc(Math.max(0,(atlas.data[j]*.39+atlas.data[j+1]*.61-168)*3));
         }else{
-          color[k]=r;color[k+1]=g;color[k+2]=b;
+          color[k]=r;color[k+1]=g;color[k+2]=b;color[k+3]=0;
         }
       }
     }
@@ -123,6 +145,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
       tag=p[i+9]<0?-1:p[i+9];
       lightness=.43+Math.max(ny,0)*.106+Math.max(0,direct)*.493+Math.max(0,-direct)*.11;
       if(tag===surface.facade){
+        tangent=(nz*sun[0]-nx*sun[2])/(Math.hypot(nz,nx)||1);
         r=120;g=166;b=197;lightScale=p[i+8];
       }else{
         r=p[i+6]*255;g=p[i+7]*255;b=p[i+8]*255;

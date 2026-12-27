@@ -53,11 +53,11 @@ function shell(m,uv,b,p){
     drum(m,0,h*.776,0,radius-.712,h*.223,wall,8,3.854);
     drum(m,0,h-.294,0,3.915,.294,hill?p.brick:kind==='z'?p.trim:p.leaf,8,3.71);
     for(const s of both){
-      box(m,0,h*.368,s*2.347,3.353,h*.368,.79,p.base);
-      front(uv,id,0,h*.385,s*2.759,3.211,h*.338,s);
+      box(m,0,h*.368,s*2.819,3.353,h*.368,.79,p.base);
+      front(uv,id,0,h*.385,s*3.241,3.211,h*.338,s);
       for(const t of both)plinth(m,t*2.05,0,s*2.039,1.57,h*.941,1.63,.32,wall);
     }
-    return 2.935;
+    return 3.203;
   }
   case 'drum':{
     const r=kind==='l'?1.814:2.573;

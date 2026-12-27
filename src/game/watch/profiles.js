@@ -201,14 +201,18 @@ function gate(m,p){
 function light(m,p){
   drum(m,0,0,0,1.327,4.796,p.wall,10,.829);
   const point=(i,j)=>{
-    const a=arc(i,10),y=.079+i*.141+j*.456,r=1.349-y*.1038;
+    const a=arc(i,10),y=.079+i*.141+j*.456,r=1.387-y*.1038;
     return [r*Math.cos(a),y,r*Math.sin(a)];
   };
   for(let i=0;i<30;i++)quad(m,point(i,0),point(i,1),point(i+1,1),point(i+1,0),p.brass);
   drum(m,0,4.74,0,1.381,.246,p.trim,10);
   drum(m,0,4.986,0,.712,1.121,p.fire,8);
   drum(m,0,6.107,0,.966,.784,p.roof,8,.124);
-  for(const s of both)beam(m,[s*3.449,0,.281],[s*.762,4.853,.281],.056,p.brass);
+  box(m,0,-.183,.281,7.144,.188,.472,p.brick);
+  for(const s of both){
+    beam(m,[s*3.449,0,.281],[s*.762,4.853,.281],.056,p.brass);
+    beam(m,[s*3.449,-.094,.281],[s*1.828,-1.117,.281],.099,p.brick);
+  }
   for(let i=0;i<8;i++){
     const a=arc(i,8),b=arc(i+1,8);
     const top=[1.298*Math.cos(a),5.49,1.298*Math.sin(a)];

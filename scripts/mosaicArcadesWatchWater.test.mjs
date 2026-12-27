@@ -4,7 +4,7 @@ import { watchPlan } from '../src/game/watch/round.js';
 import { buildWatchStreet,waterLine } from '../src/game/watch/streets.js';
 import { surface } from '../src/game/watch/mesh.js';
 import { watchView,watchLight,walkEye } from '../src/game/watch/view.js';
-import { watchInstances,watchGBuffer,rasterWatch } from '../src/game/watch/software.js';
+import { watchInstances,watchGBuffer,rasterWatch,watchFront } from '../src/game/watch/software.js';
 import { watchReflection } from '../src/game/watch/reflection.js';
 import { watchPrecipitation,watchResolve } from '../src/game/watch/resolve.js';
 import { precipitation } from '../src/game/sceneDaylight.js';
@@ -64,6 +64,24 @@ test('All twelve weather fields respect geometry, motion, opacity and effect set
     assert.ok(buffer.rgba.every((c,i)=>i%4!==3||c===0));
   }
   assert.equal(watchPrecipitation(buffer,view,{weather:null},full),0);
+});
+
+test('The software facade atlas shares relief only with its own colour sheet',()=>{
+  const data=new Uint8ClampedArray(1024*512*4);
+  const a={width:1024,height:512,data};
+  assert.equal(watchFront(null,true),null);
+  assert.equal(watchFront(a,false),a);
+  const j=(320*1024+64)*4;
+  data.set([220,250,250,255],j);
+  const b=watchFront(a,true),f=b.field;
+  assert.equal(watchFront(a,true),b);
+  assert.equal(b.data,a.data);
+  assert.equal(f.length,data.length);
+  assert.equal(f[j+3],Math.trunc((220*.39+250*.61-168)*3));
+  assert.ok(f[j-4]<128&&f[j+4]>128);
+  assert.ok(f[j-4096+1]<128&&f[j+4096+1]>128);
+  assert.ok(f[j-4+2]<f[j-8+2]);
+  assert.equal(watchFront({...a,data:new Uint8ClampedArray(data.length)},true).field[j+3],0);
 });
 
 test('Edge filtering keeps the alpha, a flat field and an aligned edge intact',()=>{

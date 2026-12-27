@@ -79,7 +79,7 @@ export function shadeWatch(buffer,view,light,textures,options){
             lightness+=(map[q]-128)*.00047*sun[0]+(map[q+1]-128)*.00047*sun[2];
           }
         }else if(tag===surface.facade){
-          lamp=saturate((.39*r+.61*g-158)/78)*(.21+.88*night);
+          lamp=color[k+3]/255*(.22+.9*night);
         }else if(tag===surface.brass){
           lightness+=.085+Math.max(0,diffuse[p]-.895)*2.7;
         }else if(tag===surface.lamp)lamp=.95;
