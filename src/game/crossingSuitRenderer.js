@@ -1,19 +1,24 @@
-import { crossingBox,paintCrossingSuit } from './crossingSuitArt.js';
-import { wornCrossingSuit,crossingPose } from './crossingSuits.js';
+import { enamelQueue } from './crossingFinishQueue.js';
+import { suitLight } from './crossingEnamel.js';
+import { crossingBox,crossingColours,paintCrossingSuit } from './crossingSuitArt.js';
+import { crossingFittings,wornCrossingSuit,crossingPose } from './crossingSuits.js';
 
 // One atlas cell per actually used pose. At most 96 full-colour 224 × 200
 // cells survive at once, independently of the size of the character catalogue.
 const cells=new Map();
 const {w,h,x:pivot,foot,standing}=crossingBox;
-function cell(item,row,k,skin){
-  const key=[item.id,item.fitting,row,k,skin?.colors?.primaryColor,skin?.colors?.secondaryColor].join('|');
+function cell(item,row,k,skin,facing=1){
+  const sky=Object.hasOwn(crossingFittings,item.heroId)?suitLight():null;
+  const direction=sky&&facing<0?-1:1;
+  const key=[item.id,item.fitting,sky,direction,row,k,skin?.colors?.primaryColor,skin?.colors?.secondaryColor].join('|');
   let canvas=cells.get(key);
   if(!canvas) {
     canvas=document.createElement('canvas');
     canvas.width=w;canvas.height=h;
-    const c=canvas.getContext('2d');
+    const c=canvas.getContext('2d',sky?{willReadFrequently:true}:undefined);
     if(!c)return null;
     paintCrossingSuit(c,item,row,k,'all',skin);
+    if(sky)enamelQueue.submit(c,item.finish,crossingColours(item,skin),{sky,facing:direction});
     if(cells.size>=96) {
       const oldest=cells.keys().next().value;
       cells.get(oldest).width=0;cells.delete(oldest);
@@ -27,7 +32,7 @@ export function drawCrossingSuit(ctx,x,y,actor,time,facing,size) {
   const item=wornCrossingSuit(actor);
   if(!item || typeof document==='undefined' || typeof Path2D==='undefined')return false;
   const [row,k]=crossingPose(actor,time);
-  const image=cell(item,row,k,actor.spritePalette);
+  const image=cell(item,row,k,actor.spritePalette,facing);
   if(!image)return false;
   const scale=size/standing;
   ctx.save();

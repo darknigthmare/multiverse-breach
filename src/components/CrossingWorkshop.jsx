@@ -2,6 +2,8 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import { crossingParts, crossingLabels, paintWovenBadge, readRigCode, rigCode } from '../game/crossingParts.js';
 import { crossingSuits, crossingFittings, resolveCrossingSuit, changeCrossingRig } from '../game/crossingSuits.js';
 import { crossingColours,paintCrossingSuit } from '../game/crossingSuitArt.js';
+import { enamelQueue } from '../game/crossingFinishQueue.js';
+import { suitLight } from '../game/crossingEnamel.js';
 import { createReducedMotionReader } from '../game/reducedMotion.js';
 import { DISPLAY_PREFERENCES_EVENT } from '../game/displayPreferences.js';
 import './CrossingWorkshop.css';
@@ -12,11 +14,11 @@ const actions=[
   ['Spéciale','Special'],['Garde','Guard'],['Impact','Hit'],['Chute','Fall']
 ];
 const samples=[0,2,3,4,4,2,2,7];
-function SuitPreview({item,skin,row,playing}) {
+function SuitPreview({item,skin,row,playing,sky}) {
   const view=useRef(null);
   useLayoutEffect(()=>{
     const c=view.current.getContext('2d');
-    let raf,last=-1;
+    let raf,cancel,last=-1;
     function draw(ms){
       const motion=playing && !reduced();
       const f=motion?Math.floor(ms/[152,86,103,84,86,125,94,129][row])%8:samples[row];
@@ -24,13 +26,15 @@ function SuitPreview({item,skin,row,playing}) {
         c.setTransform(2,0,0,2,0,0);
         c.clearRect(0,0,224,200);
         paintCrossingSuit(c,item,row,f,'all',skin);
+        cancel?.();
+        if(sky&&!motion)cancel=enamelQueue.submit(c,item.finish,crossingColours(item,skin),{sky,scale:2});
         last=f;
       }
       if(motion)raf=requestAnimationFrame(draw);
     }
     draw(performance.now());
-    return ()=>cancelAnimationFrame(raf);
-  },[row,item,skin,playing]);
+    return ()=>{cancelAnimationFrame(raf);cancel?.();};
+  },[row,item,skin,playing,sky]);
   return <canvas aria-hidden="true" width="448" height="400" ref={view}/>;
 }
 
@@ -92,7 +96,7 @@ function RigDrawer({item,stock,lang,change}) {
   </details>;
 }
 
-function Rack({actor,stock,lang,pose,playing,active,onSelect}) {
+function Rack({actor,stock,lang,pose,playing,active,onSelect,sky}) {
   const fr=lang==='fr';
   const original=Object.hasOwn(crossingFittings,actor.id);
   const [item,setItem]=useState(()=>resolveCrossingSuit(actor,stock.id)||stock);
@@ -104,7 +108,7 @@ function Rack({actor,stock,lang,pose,playing,active,onSelect}) {
   return <article data-equipped={active} style={{'--alloy':item.thread,'--dyestuff':item.cloth}}>
     <small>{item.guest?'Crossover':'Nexus'}</small>
     <div className="crossing-silhouette">
-      <SuitPreview item={item} skin={actor.spritePalette} row={pose} playing={playing}/>
+      <SuitPreview item={item} skin={actor.spritePalette} row={pose} playing={playing} sky={original?sky:null}/>
     </div>
     <strong>{item.name[lang]}</strong><span>{item.host}</span>
     {original&&<SuitPass item={item} skin={actor.spritePalette} lang={lang}/>}
@@ -118,10 +122,11 @@ function Rack({actor,stock,lang,pose,playing,active,onSelect}) {
 
 export default function CrossingWorkshop({actor,lang,selectedId,onSelect}) {
   const [pose,setPose]=useState(0),[playing,setPlaying]=useState(false),[still,setStill]=useState(reduced);
+  const [sky,setSky]=useState(suitLight);
   const items=crossingSuits(actor);
   useEffect(()=>{
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update=()=>{setStill(reduced());setPlaying(false);};
+    const update=()=>{setStill(reduced());setPlaying(false);setSky(suitLight());};
     media.addEventListener('change',update);
     window.addEventListener(DISPLAY_PREFERENCES_EVENT,update);
     return ()=>{
@@ -146,7 +151,7 @@ export default function CrossingWorkshop({actor,lang,selectedId,onSelect}) {
     </header>
     <div className="crossing-racks">
       {items.map(stock=><Rack key={stock.id} actor={actor} stock={stock} lang={lang}
-        active={selectedId===stock.id} pose={pose} playing={playing} onSelect={onSelect}/>)}
+        active={selectedId===stock.id} pose={pose} sky={sky} playing={playing} onSelect={onSelect}/>)}
     </div>
     <p>{fr?'Ces deux armures du Nexus recouvrent le corps entier. Elles gardent ta palette et tes capacités.':'Both Nexus shells cover the entire body. They keep your colours and abilities.'}</p>
     {Object.hasOwn(crossingFittings,actor.id)&&<p>{fr?

@@ -157,11 +157,21 @@ main{padding-top:12px}nav{gap:6px}header{padding:18px 0 14px;display:grid;grid-t
     <h2 data-en="Export the artwork">Sortir les pièces</h2>
     <p class="note" id="dimensions"></p>
     <button id="sheet" data-en="Sheet · PNG">Planche · PNG</button>
-    <button id="still" data-en="Single pose · PNG">Pose · PNG</button>
     <button id="svg-sheet" data-en="Sheet · SVG">Planche · SVG</button>
     <button id="svg-pose" data-en="Single pose · SVG">Pose · SVG</button>
     <button id="badge" data-en="Woven badge · PNG">Écusson · PNG</button>
     <hr>
+    <small data-en="03 / Surface">03 / Matière</small>
+    <label><span data-en="Pose map">Carte de la pose</span><select id="surface"></select></label>
+    <label><span data-en="Key light">Éclairage</span><select id="lamp"></select></label>
+    <label><span data-en="Single pose scale">Échelle de la pose</span>
+      <select id="density"><option value="1">× 1</option><option value="2">× 2</option><option value="3">× 3</option><option value="4">× 4</option></select>
+    </label>
+    <p class="note" id="surface-info"></p>
+    <button id="still" data-en="Visible pose · PNG">Pose visible · PNG</button>
+    <button id="maps" data-en="Nine maps · ZIP">Neuf cartes · ZIP</button>
+    <hr>
+    <small data-en="04 / Base artwork">04 / Dessins de base</small>
     <button class="strong" id="kit" data-en="Full outfit · ZIP">Tenue complète · ZIP</button>
     <p class="note" data-en="All four activities for the visible outfit in the chosen colours. Get every layer, the combat vectors, a badge and a placement guide.">Les quatre activités dans les couleurs de la tenue visible. Chaque calque, les vecteurs de combat, l’écusson et le guide de placement sont inclus.</p>
     <div id="notice" role="status" aria-live="polite"></div>
@@ -189,6 +199,15 @@ let hero=cast.find(a=>a.id===query.get('driver'))||original,guest=Number(query.g
 const rigs=new Map();
 let lang=query.get('lang')==='en'?'en':'fr',dye=int('palette',colours.length+1),compare=false;
 const modeNames=['combat','kart','walk','fps'];
+let density=int('scale',5,1)||1;
+$('density').value=String(density);
+const plateLabels=[
+  ['Dessin de base','Base colours'],['Normales','Normals'],['Hauteur','Height'],['Occlusion ambiante','Ambient occlusion'],
+  ['Rugosité','Roughness'],['Métal','Metalness'],['Émission','Emission'],['Épaisseur','Thickness'],['Pose éclairée','Shaded pose']
+];
+const lighting={dawn:['Aube','Dawn'],day:['Jour','Day'],dusk:['Crépuscule','Dusk'],night:['Nuit','Night']};
+let plate=suitPlates.includes(query.get('plate'))?query.get('plate'):'base';
+let sky=Object.hasOwn(lighting,query.get('sky'))?query.get('sky'):'day';
 let mode=modeNames.includes(query.get('mode'))?query.get('mode'):'combat';
 const getSkin=()=>colours[dye-1]||null;
 const stock=()=>hero.pair[guest];
@@ -231,6 +250,9 @@ function address(){
   const q=new URLSearchParams({driver:hero.id,suit:variants[guest],lang,mode,
     pose:String(row),frame:String(col),layer,palette:String(dye)});
   if(rigs.has(stock().id))q.set('rig',rigs.get(stock().id));
+  if(plate!=='base')q.set('plate',plate);
+  if(sky!=='day')q.set('sky',sky);
+  if(density!==1)q.set('scale',String(density));
   const world=query.get('world')||hero.world;
   q.set('world',world);
   $('back').href='index.html?'+new URLSearchParams({driver:hero.id,suit:variants[guest],lang,world})+'#escale';
@@ -261,6 +283,8 @@ function updateLabels(){
   }
   $('lang').textContent=text('English','Français');
   $('lang').lang=text('en','fr');
+  select('surface',suitPlates.map((value,i)=>[value,text(...plateLabels[i])]),plate);
+  select('lamp',Object.entries(lighting).map(([value,label])=>[value,text(...label)]),sky);
   select('driver',cast.map(person=>[person.id,person.name+' · '+person.world]),hero.id);
   select('dye',[[0,text('Atelier','Workshop')],...colours.map((skin,i)=>[i+1,skin.name[lang]])],dye);
   controls.forEach((key,i)=>select(key,crossingParts[i].map((pair,j)=>[j,(j+1)+' · '+text(...pair)]),stock().rig[i]));
@@ -278,6 +302,10 @@ function fittings(){
   $('who').textContent=hero.name;
   variants.forEach((kind,i)=>$(kind).setAttribute('aria-pressed',String(guest===i)));
   $('material').textContent=item.name[lang];
+  $('surface-info').textContent=text(...suitFinishNames[item.finish])+' · '+
+    modes[mode].cell.map(n=>n*density).join(' × ')+' px · '+
+    text('La pose suit la carte affichée. Les planches gardent les couleurs de base.',
+      'The single pose uses the visible map. Sheets keep the base colours.');
   $('origin').textContent=item.host;
   $('frame').style.setProperty('--light',pigment.wire);
   $('frame').style.setProperty('--dye',pigment.mid);
@@ -309,12 +337,18 @@ function preview(){
   const ctx=canvas.getContext('2d');
   ctx.setTransform(res,0,0,res,0,0);
   ctx.clearRect(0,0,...size);
-  drawPose(ctx,mode,outfit(),getSkin(),hero.delivery,row,col,layer);
+  if(plate==='base')drawPose(ctx,mode,outfit(),getSkin(),hero.delivery,row,col,layer);
+  else{
+    const surface=single(outfit(),getSkin(),plate,{mode,delivery:hero.delivery,row,col,layer,sky,
+      density:timer===null?Math.min(res,density):1});
+    ctx.drawImage(surface,0,0,...size);
+    surface.width=0;
+  }
   const mini=$('mini'),previewCtx=mini.getContext('2d');
   if(mini.width!==size[0]||mini.height!==size[1])[mini.width,mini.height]=size;
   previewCtx.clearRect(0,0,...size);previewCtx.drawImage(canvas,0,0,...size);
   canvas.setAttribute('aria-label',[hero.name,variants[guest],$('pose').selectedOptions[0].textContent,
-    $('layer').selectedOptions[0].textContent].join(' · '));
+    $('layer').selectedOptions[0].textContent,$('surface').selectedOptions[0].textContent].join(' · '));
   $('tick').value=String(col);
   $('tick-count').textContent=(col+1)+' / 8';
 }
@@ -374,7 +408,14 @@ $('pose').onchange=()=>{
 };
 $('layer').onchange=()=>{layer=$('layer').value;play(false);preview();};
 $('tick').oninput=()=>{col=Number($('tick').value);play(false);preview();};
-$('play').onclick=()=>play(timer===null);
+$('play').onclick=()=>{play(timer===null);if(timer===null)preview();};
+$('density').onchange=()=>{density=Number($('density').value);update();};
+$('surface').onchange=()=>{plate=$('surface').value;play(false);preview();};
+$('lamp').onchange=()=>{
+  sky=$('lamp').value;
+  plate=$('surface').value='lit';
+  play(false);preview();
+};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false);});
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>play(false));
 
@@ -397,11 +438,32 @@ function toPNG(canvas){
     if(!blob)fail(Error('PNG'));else ok(blob);
   },'image/png'));
 }
-function single(item,skin){
+function single(item,skin,kind,config={mode,delivery:hero.delivery,row,col,layer,sky,density}){
   const c=document.createElement('canvas');
-  [c.width,c.height]=modes[mode].cell;
-  drawPose(c.getContext('2d'),mode,item,skin,hero.delivery,row,col,layer);
+  [c.width,c.height]=modes[config.mode].cell.map(n=>n*config.density);
+  const ctx=c.getContext('2d',{willReadFrequently:kind!=='base'});
+  ctx.scale(config.density,config.density);
+  drawPose(ctx,config.mode,item,skin,config.delivery,config.row,config.col,config.layer);
+  if(kind!=='base'){
+    const image=ctx.getImageData(0,0,c.width,c.height);
+    finishSuit(image,item.finish,crossingColours(item,skin),{plate:kind,sky:config.sky,scale:config.density});
+    ctx.putImageData(image,0,0);
+  }
   return c;
+}
+async function plateBundle(item,skin,config,progress){
+  const meta={...metadata(item,skin,config.delivery),...config,normal:'RGB +Y up',
+    maps:suitPlates,finish:suitFinishNames[item.finish],axis:'x-right y-down',
+    image:modes[config.mode].cell.map(n=>n*config.density),
+    pivot:modes[config.mode].pin?.map(n=>n*config.density)??null};
+  const json=JSON.stringify(meta,null,2)+'\n';
+  const entries=[['placement.json',new TextEncoder().encode(json)]];
+  for(const name of suitPlates){
+    const bitmap=await toPNG(single(item,skin,name,config));
+    entries.push([name+'.png',new Uint8Array(await bitmap.arrayBuffer())]);
+    progress(entries.length-1);
+  }
+  return packPatternArchive(entries);
 }
 function fileBase(item,skin){
   return [item.heroId,item.guest?'cross':'home',rigCode(item.rig),skin?skin.id.split(':').pop():'base'].join('-');
@@ -448,7 +510,12 @@ async function save(kind){
   try{
     let blob,base=fileBase(item,skin),name=base+'-'+mode+'-'+layer;
     const step=n=>{status.textContent=text('Préparation','Preparing')+' · '+n+' / '+kitSize;};
-    if(kind==='kit'){
+    if(kind==='maps'){
+      name+='-'+row+'-'+col+'-'+sky+'-'+density+'x-maps.zip';
+      const progress=n=>{status.textContent=text('Cartes','Maps')+' · '+n+' / '+suitPlates.length;};
+      progress(0);
+      blob=await plateBundle(item,skin,{mode,delivery,row,col,layer,sky,density},progress);
+    }else if(kind==='kit'){
       name=base+'.zip';step(0);
       blob=await bundle(item,skin,delivery,step);
     }else if(kind==='svg-pose'||kind==='svg-sheet'){
@@ -458,8 +525,8 @@ async function save(kind){
       blob=new Blob([svg(layer)],{type:'image/svg+xml;charset=utf-8'});
     }else{
       const still=kind==='still',badge=kind==='badge';
-      name=(badge?base+'-badge':name)+(still?'-'+row+'-'+col:'')+'.png';
-      blob=await toPNG(still?single(item,skin):raster(badge?'badge':mode,item,skin,delivery,layer));
+      name=(badge?base+'-badge':name)+(still?'-'+row+'-'+col+'-'+plate+(plate==='lit'?'-'+sky:'')+'-'+density+'x':'')+'.png';
+      blob=await toPNG(still?single(item,skin,plate):raster(badge?'badge':mode,item,skin,delivery,layer));
     }
     const a=document.createElement('a');
     release();url=URL.createObjectURL(blob);
@@ -473,7 +540,7 @@ async function save(kind){
     buttons.forEach(b=>b.disabled=false);section.setAttribute('aria-busy','false');
   }
 }
-for(const kind of ['sheet','still','svg-sheet','svg-pose','badge','kit'])$(kind).onclick=()=>save(kind);
+for(const kind of ['sheet','still','svg-sheet','svg-pose','badge','maps','kit'])$(kind).onclick=()=>save(kind);
 updateLabels();
 update();
 })();

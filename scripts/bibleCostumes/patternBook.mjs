@@ -14,6 +14,7 @@ export function patternSource(){
   const block=(src,names)=>'const {'+names+'}=(()=>{\n'+game(src)+'\nreturn {'+names+'};})();';
   const data=JSON.stringify({cast,colours:SPRITE_PALETTES}).replaceAll('<','\\u003c');
   return [game('crossingSuitArt'),game('crossingParts'),game('crossingBracerArt'),
+    block('crossingEnamel','finishSuit,suitPlates,suitFinishNames'),
     block('kart/kartPilotArt','pilotActions,paintSeatedPilot,pilotSheet,pilotCell,pilotSeat,pilotPlanes'),
     block('crossingWalker','paintWalker,walkerSheet,walkCell,walkPin,walkLayers'),
     source('./patternVectors.js'),source('./packPatterns.js'),'const {cast,colours}='+data+';'].join('\n');

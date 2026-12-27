@@ -12,6 +12,25 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Les matières des Passeurs
+
+Dans **Système → Affichage et interface**, active **Éclairage avancé**, **Relief et ombres douces** et **Matières des Passeurs**. Les poses des 81 pilotes originaux prennent le jour, l’aube, le crépuscule ou la nuit du réglage du ciel. Pendant le cycle, la tenue utilise la lumière du jour. Le pilote conserve le dessin initial pendant le calcul. Un navigateur sans Worker conserve ce dessin.
+
+Essaie [la lanterne au crépuscule](patrons.html?driver=neris_vale&suit=cross&rig=12-04-3&mode=combat&pose=4&frame=4&plate=lit&sky=dusk). Pour récupérer les cartes d’une pièce, sélectionne son calque et son mouvement, puis **Neuf cartes · ZIP**. La pose PNG suit le choix de carte. L’échelle de 1 à 4 redessine les tracés avant le calcul des cartes, jusqu’à 896 × 800 en combat et 1 280 × 1 120 en vue subjective. Le champ `pivot` du guide tient compte de ce facteur. L’écusson, les SVG et les planches complètes conservent les pigments d’origine.
+
+| Fichier | Lecture |
+| --- | --- |
+| `base.png` | Dessin avec sa palette, son encre et ses dégradés d’atelier |
+| `normal.png` | Normales en RVB, axe Y positif vers le haut |
+| `height.png`, `thickness.png` | Hauteur et épaisseur estimées à partir des contours |
+| `occlusion.png` | Les creux s’assombrissent, le blanc reçoit la lumière |
+| `roughness.png`, `metal.png` | Rugosité et caractère métallique, du noir au blanc |
+| `emission.png` | Couleur des coutures et des voyants lumineux |
+| `lit.png` | Résultat sous la source choisie |
+| `placement.json` | Points d’appui, palette, numéro de pose, lumière et repère |
+
+Il s’agit de reliefs estimés sur le dessin 2D. Le liseré et la lumière transmise par les zones fines varient avec la céramique, la nacre, le métal poli, les fibres, le verre et le tissu. Les six réponses ont été vérifiées sur un rendu logiciel. Une pose par tenue a été contrôlée pour l’alpha et les normales, soit **162/162 · 100 %** de cet échantillon.
+
 ### Les patrons du Nexus
 
 Essaie [la tenue de Néris à la sortie du Bathyphone](patrons.html?driver=neris_vale&suit=cross&rig=12-04-3&mode=combat&pose=4&frame=4). Le code **12-04-3** donne un cimier de vent, trois feuilles et une lanterne. En passant sur l’onglet **Kart**, le cimier reste lisible par-dessus le volant. Sur **Marche**, tourne le modèle pour dessiner la fixation des feuilles. En **FPS**, observe l’émetteur au moment de la recharge. Le type d’action reste celui du pilote.

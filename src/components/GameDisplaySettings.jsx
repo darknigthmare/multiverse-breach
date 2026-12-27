@@ -118,11 +118,17 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
             <span>{fr ? label : en}</span>
           </label>)}
         <label className="game-toggle-setting">
+          <input type="checkbox" data-graphics-suits checked={preferences.suitMaterials} disabled={!(preferences.effects & RELIEF)}
+            onChange={event=>change({suitMaterials:event.target.checked})}/>
+          <span>{fr?'Matières des Passeurs':'Ferryman materials'}</span>
+        </label>
+        <label className="game-toggle-setting">
           <input type="checkbox" data-graphics-edges checked={preferences.edgeSmoothing}
             onChange={event=>change({edgeSmoothing:event.target.checked})}/>
           <span>{fr?'Anticrénelage 3D':'3D edge smoothing'}</span>
         </label>
       </div>
+      <p className="game-setting-note">{fr?'Avec « Relief et ombres douces », les 81 Passeurs originaux reçoivent la lumière du ciel choisi. Le cycle conserve une lumière de jour sur les tenues.':'With Relief and soft shadows, the 81 original Ferrymen use the selected sky light. Outfits use daylight during the cycle.'}</p>
       <p className="game-setting-note">{fr?'Le ciel concerne le kart et le FPS WebGL. En kart 2D, active « Brume et rayons ». La météo visuelle s’applique aussi à la Cité, qui garde son horloge.':'Sky settings apply to kart races and WebGL FPS. For 2D races, enable Fog and light shafts. Weather effects also apply to the City, which keeps its own clock.'}</p>
       </>}
     </fieldset>

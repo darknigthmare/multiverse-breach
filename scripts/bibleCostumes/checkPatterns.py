@@ -127,6 +127,27 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as work:
         assert metrics[0]>.96 and metrics[1]<9 and 169<=metrics[2]<=174,metrics
         if width in (1280,320):
             inspect(download('kit'))
+        item('lamp').select_option('dusk')
+        expect(item('surface')).to_have_value('lit')
+        if o.out:
+            item('stage').screenshot(path=o.out/f'light-{width}.png')
+        item('surface').select_option('normal')
+        if o.out:
+            item('stage').screenshot(path=o.out/f'normal-{width}.png')
+        with zipfile.ZipFile(download('maps')) as book:
+            assert len(book.namelist())==10 and book.testzip() is None
+            meta=json.loads(book.read('placement.json'))
+            assert meta['sky']=='dusk' and meta['row']==7 and meta['col']==6
+            assert meta['normal']=='RGB +Y up'
+            assert len(meta['maps'])==9
+            for name in meta['maps']:
+                png(book.read(name+'.png'),(224,200))
+            assert book.read('base.png')!=book.read('lit.png')
+            assert book.read('normal.png')==download('still').read_bytes()
+        item('density').select_option('4')
+        png(download('still').read_bytes(),(896,800))
+        item('density').select_option('1')
+        item('surface').select_option('base')
         item('home').tap()
         item('cross').tap()
         expect(item('rig')).to_have_value('12-04-3')
