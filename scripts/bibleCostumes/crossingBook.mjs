@@ -3,12 +3,15 @@ import { pathToFileURL } from 'node:url';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { createPlayerHero } from '../../src/game/playerHero.js';
 import { crossingSuits,crossingFittings } from '../../src/game/crossingSuits.js';
+import { getExtinctionFighterProfile } from '../../src/game/extinctionFighterProfiles.js';
+import { isExtinctionCombatant } from '../../src/game/extinctionContent.js';
+import { primaryStyle } from '../../src/game/extinctionSchematicView.js';
 import { SPRITE_PALETTES } from '../../src/game/spritePalette.js';
 
 export function crossingRecords(){
   return [createPlayerHero(),...HEROES_DB].map(actor=>({
     id:actor.id,name:actor.name,world:actor.universe,original:!!crossingFittings[actor.id],
-    pair:crossingSuits(actor)
+    delivery:isExtinctionCombatant(actor)?primaryStyle(getExtinctionFighterProfile(actor).signature?.actions?.simple?.kind):null,pair:crossingSuits(actor)
   }));
 }
 const art=new URL('../../src/game/crossingSuitArt.js',import.meta.url);
@@ -16,7 +19,8 @@ const template=new URL('./crossings.html',import.meta.url);
 export const crossingOutput=new URL('../../docs/bible/passeurs.html',import.meta.url);
 export function crossingSource(){
   const data=JSON.stringify({cast:crossingRecords(),colours:SPRITE_PALETTES}).replaceAll('<','\\u003c');
-  const code=readFileSync(art,'utf8').replaceAll('export const ','const ').replaceAll('export function ','function ');
+  const bracer=readFileSync(new URL('../../src/game/crossingBracerArt.js',import.meta.url),'utf8').replace(/^import .*?;\n/,'');
+  const code=(readFileSync(art,'utf8')+'\n'+bracer).replaceAll('export const ','const ').replaceAll('export function ','function ');
   return code+'\nconst {cast,colours}='+data+';\n';
 }
 export function renderCrossingBook(){

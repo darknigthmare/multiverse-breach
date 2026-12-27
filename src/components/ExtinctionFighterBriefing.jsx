@@ -7,7 +7,7 @@ const text = (value, lang) => typeof value === 'string' ? value : value?.[lang] 
 // in hero.weapon. They describe a kit, not a documented equipment item.
 const legacyWeaponLabel = /^(?:gun|laser|slash|improvised)$| signature action$/i;
 
-export default function ExtinctionFighterBriefing({ profile, lang = 'fr' }) {
+export default function ExtinctionFighterBriefing({ profile, lang = 'fr', suit = null }) {
   if (!profile?.eligible) return null;
   const fr = lang === 'fr';
   const primary = profile.signature?.actions.simple;
@@ -23,7 +23,9 @@ export default function ExtinctionFighterBriefing({ profile, lang = 'fr' }) {
       <span data-fps-loadout-value>{equipment.length ? equipment.join(' · ') : text(primary?.fieldName || primary?.name, lang)}</span>
     </p>
     <div className="extinction-fighter-facts">
-      <span data-fps-view-status={profile.view.artStatus}>{profile.view.src
+      <span data-fps-view-status={profile.view.artStatus}>{suit
+        ? (fr ? 'Gantelet de Passeur · ' : 'Crossing gauntlet · ') + text(suit.name,lang)
+        : profile.view.src
         ? fr ? 'Vue personnelle' : 'Personal view'
         : fr ? 'Vue schématique' : 'Schematic view'}</span>
       <span>{profile.resource.reload

@@ -8,7 +8,7 @@ function suitTint(from,to,t) {
   return '#'+[16,8,0].map(k=>Math.round(((x>>>k)&255)*(1-t)+((y>>>k)&255)*t).toString(16).padStart(2,'0')).join('');
 }
 
-function crossingColours(item,skin) {
+export function crossingColours(item,skin) {
   const colour=skin?.colors?.primaryColor;
   const valid=value=>typeof value==='string' && /^#[a-f0-9]{6}$/i.test(value);
   const a=valid(colour)?colour:item.accent;

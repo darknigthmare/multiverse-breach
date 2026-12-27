@@ -15,6 +15,8 @@ const PICKUP_STYLES = Object.freeze({ shotgun: 'scatter', rocket: 'launcher', pl
 const finite = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
 const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 
+export const primaryStyle=kind=>Object.hasOwn(PRIMARY_STYLES, kind) ? PRIMARY_STYLES[kind] : 'neutral';
+
 /** Internal `pistol` means the personal kit, including contact/movement kits.
  * A stale/foreign protocol must never supply its shape, colour or animation.
  * Secondary casts retain their existing world VFX; they do not replace the
@@ -27,7 +29,7 @@ export function getExtinctionSchematicView(state = {}, fallbackColor = '#39c5bb'
   const action = type === 'pistol' && current ? p.profile.actions?.simple : null;
   const pickupStyle = Object.hasOwn(PICKUP_STYLES, type) ? PICKUP_STYLES[type] : null;
   const source = action ? 'personal' : pickupStyle ? 'pickup' : 'unbound';
-  const style = action ? (Object.hasOwn(PRIMARY_STYLES, action.kind) ? PRIMARY_STYLES[action.kind] : 'neutral')
+  const style = action ? primaryStyle(action.kind)
     : pickupStyle || 'neutral';
   const resource = source === 'unbound' ? 'none' : source === 'pickup' ? 'ammo'
     : action.resource || (action.kind === 'melee' ? 'cooldown' : 'ammo');

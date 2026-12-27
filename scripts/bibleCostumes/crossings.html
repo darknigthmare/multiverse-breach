@@ -123,9 +123,17 @@ footer{padding-block:24px;margin-top:20px;border-top:1px solid var(--line)}
   </header>
   <div class="controls">
     <label>Mouvement<select id="pose"></select></label>
-    <label>Calque<select id="layer"><option value="all">Tenue complète</option><option value="wake">Dos</option><option value="frame">Corps</option><option value="mask">Casque</option><option value="tool">Outil</option><option value="pilot">Pilote de kart</option></select></label>
+    <label>Calque<select id="layer"><option value="all">Tenue complète</option><option value="wake">Dos</option><option value="frame">Corps</option><option value="mask">Casque</option><option value="tool">Outil</option><option value="pilot">Pilote de kart</option><option value="bracer">Gantelet FPS</option></select></label>
     <label>Palette<select id="colour"><option value="">Teintes d’atelier</option></select></label>
     <div class="transport"><button aria-pressed="false" id="play">Animer</button><input id="frame" aria-label="Image" type="range" min="0" max="7" step="1" value="0"><output id="current" for="frame"></output></div>
+  </div>
+  <div class="controls" id="bracerControls" hidden>
+    <label>Module<select id="bracerStyle"></select></label>
+    <label>Action<select id="bracerMotion"></select></label>
+    <label>Élément<select id="bracerLayer">
+      <option value="all">Gantelet complet</option><option value="brace">Manchette</option>
+      <option value="head">Outil</option><option value="flux">Lumière</option>
+    </select></label>
   </div>
   <div class="wardrobe">
     <article><div class="mat"><small class="badge">01 · Nexus</small><span class="shadow"></span><canvas aria-label="Tenue Nexus" width="672" height="600"></canvas></div><div class="meta"><div><h2></h2><p></p></div><button></button></div></article>
@@ -156,6 +164,9 @@ poses.forEach((v,i)=>$('pose').add(new Option(v,String(i))));
 colours.forEach((v,i)=>$('colour').add(new Option(v.name.fr,String(i))));
 const palette=()=>colours[$('colour').value]||null;
 const pilotMode=()=>$('layer').value==='pilot';
+const bracerMode=()=>$('layer').value==='bracer';
+for(const [id,title] of Object.entries(bracerStyles))$('bracerStyle').add(new Option(title,id));
+bracerMotions.forEach((v,i)=>$('bracerMotion').add(new Option(['Repos','Attaque','Récupération','Recharge','À vide'][i],v)));
 function draw() {
   if(!subject)return;
   const layer=$('layer').value,row=Number($('pose').value),frame=Number($('frame').value);
@@ -166,7 +177,14 @@ function draw() {
     const canvas=rack[i].querySelector('canvas'),ctx=canvas.getContext('2d');
     ctx.setTransform(3,0,0,3,0,0);
     ctx.clearRect(0,0,224,200);
-    if(pilotMode()){
+    if(bracerMode()){
+      ctx.save();
+      ctx.translate(12,21);ctx.scale(.625,.625);
+      ctx.beginPath();ctx.rect(0,0,320,280);ctx.clip();
+      paintBracer(ctx,item,palette(),$('bracerStyle').value,$('bracerMotion').value,
+        frame,null,$('bracerLayer').value);
+      ctx.restore();
+    }else if(pilotMode()){
       ctx.translate(40,25);
       paintCrossingRider(ctx,item,frame,palette());
     }else paintCrossingSuit(ctx,item,row,frame,layer,palette());
@@ -176,7 +194,7 @@ function step(t) {
   if(!playing)return;
   if(t>=nextTick){
     $('frame').value=(Number($('frame').value)+1)%8;
-    nextTick=t+(pilotMode()?280:[152,86,103,84,86,125,94,129][Number($('pose').value)]);
+    nextTick=t+(bracerMode()?103:pilotMode()?280:[152,86,103,84,86,125,94,129][Number($('pose').value)]);
     draw();
   }
   raf=requestAnimationFrame(step);
@@ -194,7 +212,9 @@ function download(i) {
   if(!subject)return;
   const item=subject.pair[i],skin=palette(),layer=$('layer').value,link=document.createElement('a');
   let sheet;
-  if(pilotMode()){
+  if(bracerMode()){
+    sheet=bracerSheet(item,skin,$('bracerStyle').value,$('bracerLayer').value);
+  }else if(pilotMode()){
     sheet=document.createElement('canvas');
     sheet.width=144*8;sheet.height=144;
     const c=sheet.getContext('2d');
@@ -203,7 +223,7 @@ function download(i) {
       paintCrossingRider(c,item,d,skin);
     }
   }else sheet=crossingSheet(item,layer,1,skin);
-  link.download=[subject.id,i?'croise':'nexus',layer,skin?skin.id.split(':').pop():'origine'].join('-')+'.png';
+  link.download=[subject.id,i?'croise':'nexus',bracerMode()?[layer,$('bracerStyle').value,$('bracerLayer').value].join('-'):layer,skin?skin.id.split(':').pop():'origine'].join('-')+'.png';
   sheet.toBlob(blob=>{
     if(!blob){$('format').textContent='Export impossible. Libérez de la mémoire et réessayez.';return;}
     const source=URL.createObjectURL(blob);
@@ -213,12 +233,15 @@ function download(i) {
   });
 }
 function displayLayer(){
-  $('pose').disabled=pilotMode();
+  $('pose').disabled=pilotMode()||bracerMode();
+  $('bracerControls').hidden=!bracerMode();
   for(const box of rack){
-    box.querySelector('button').textContent=pilotMode()?'Exporter les 8 angles · PNG':'Exporter les 64 poses · PNG';
+    box.querySelector('button').textContent=bracerMode()?'Exporter les 40 poses · PNG':pilotMode()?'Exporter les 8 angles · PNG':'Exporter les 64 poses · PNG';
     box.querySelector('.shadow').hidden=$('layer').value!=='all';
   }
-  $('format').textContent=pilotMode()?
+  $('format').textContent=bracerMode()?
+    'Les cinq lignes suivent le repos, l’attaque, la récupération, la recharge et le chargeur vide. Huit cases de 320 × 280 px par ligne. Superposez la manchette, l’outil et la lumière. Cet atelier permet d’essayer tous les modules. '+
+      (subject?.delivery===null?'Aperçu d’atelier uniquement. Cette fiche ne participe pas aux assauts.':'En jeu, l’action réelle détermine le module.'):pilotMode()?
     'Chaque planche contient huit vues du pilote, de dos à 0° et de face à 180°. Chaque case de 144 × 144 px se place sur le siège. Le châssis reste séparé.':
     'Chaque calque compte 8 lignes de 8 cases de 224 × 200 px. Les pieds se placent en (100, 172). Assemblez le dos, le corps, le casque puis l’outil dans cet ordre.';
   draw();
@@ -235,6 +258,7 @@ function select(a,update=true) {
   $('character').textContent=a.name;
   $('type').textContent=(a.original?'Ajustement individuel':'Assemblage modulaire')+' · '+a.pair[0].cut;
   $('origin').textContent=a.world;
+  $('bracerStyle').value=bracerStyles[a.delivery]?a.delivery:'support';
   const index=results.indexOf(a);
   $('prev').disabled=index===0;
   $('next').disabled=index===results.length-1;
@@ -252,7 +276,7 @@ function select(a,update=true) {
     rack[i].querySelector('h2').textContent=item.name.fr;
     rack[i].querySelector('p').textContent=item.host;
   });
-  draw();
+  displayLayer();
 }
 function filter(target=subject) {
   const tokens=fold($('q').value.trim()).split(/\s+/);
@@ -294,11 +318,13 @@ $('frame').oninput=()=>{play(false);draw();};
 $('layer').onchange=displayLayer;
 $('pose').onchange=()=>{$('frame').value=[0,2,3,4,4,2,2,7][$('pose').selectedIndex];draw();};
 $('colour').onchange=draw;
+for(const field of ['bracerStyle','bracerMotion','bracerLayer'])$(field).onchange=draw;
 rack.forEach((box,i)=>box.querySelector('button').onclick=()=>download(i));
 motion.addEventListener('change',()=>play(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false);});
 window.addEventListener('hashchange',direct);
 play(false);
+if(new URLSearchParams(location.search).has('fps'))$('layer').value='bracer';
 displayLayer();
 direct();
 </script>

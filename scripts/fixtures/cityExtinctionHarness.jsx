@@ -3,6 +3,7 @@ import React, { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MosaicCityHub, ExtinctionRoyale } from '../../src/components/HubScreen.jsx';
 import { getExtinctionWalkingRoute } from '../../src/game/extinctionArena.js';
+import { applyPlayerAppearance } from '../../src/game/wardrobe.js';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { createPlayerHero } from '../../src/game/playerHero.js';
 import { MOSAIC_CHARACTER_MISSIONS, getMosaicCharacterMissionStep, localizeCityMission } from '../../src/game/mosaicCharacterMissions.js';
@@ -18,6 +19,11 @@ const catalog = [createPlayerHero({name:'QA'}), ...(params.get('catalog') === 'f
   : params.get('catalog') === 'city-contracts' ? HEROES_DB.filter(h => h.universe === 'Nexus de Convergence' || ['masterchief', 'ripley'].includes(h.id))
   : params.get('catalog') === 'nexus' ? HEROES_DB.filter(h => h.universe === 'Nexus de Convergence')
     : HEROES_DB.filter(h => ['arca_mirelle','arca_bastion','arca_nova'].includes(h.id)))];
+const fieldSuit=params.get('fieldSuit');
+if(mode==='fps'&&fieldSuit){
+  const index=catalog.findIndex(actor=>actor.id===fieldSuit.split(':')[1]);
+  if(index>=0)catalog[index]=applyPlayerAppearance(catalog[index],fieldSuit);
+}
 const audit = { reports: [], services: [], saves: [], reconnaissanceSaves: [], characterMissionSaves: [], mounted: true, mode };
 audit.preparedHeroIds = Object.freeze(catalog.map(hero => hero.id));
 window.__sceneQA = audit;

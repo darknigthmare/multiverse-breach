@@ -105,6 +105,8 @@ import { getPortalBoosterArt } from '../game/portalBoosterCatalog.js';
 import { drawStreetService } from '../game/mosaicStreetServices.js';
 import { drawStreetCodex } from '../game/mosaicStreetCodex.js';
 import { getUniverseHubPlace } from '../game/mosaicUniversePlaces.js';
+import { drawCrossingBracer } from '../game/crossingBracers.js';
+import { wornCrossingSuit } from '../game/crossingSuits.js';
 import { getExtinctionDestinations, getExtinctionRoster, getExtinctionHandFrame, getExtinctionHandSourceRect, getExtinctionHandPlacement, getExtinctionProjectilePlacement, drawExtinctionSchematic } from '../game/extinctionContent.js';
 import CharacterWardrobe from './CharacterWardrobe.jsx';
 import PaletteWardrobe from './PaletteWardrobe.jsx';
@@ -4188,6 +4190,7 @@ function ExtinctionRoyale({
   const fpsViewLayoutRef = useExtinctionViewLayout(canvasRef, sceneHudRef, runSnapshot.phase === 'running' || runSnapshot.phase === 'ended');
   const fighterProfile = useMemo(() => getExtinctionFighterProfile(selectedHero), [selectedHero]);
   const viewmodel = fighterProfile.view;
+  const fieldSuit = wornCrossingSuit(selectedHero);
   const signatureProfile = fighterProfile.signature;
   const stateRef = useRef({
     phase: 'ready',
@@ -4998,7 +5001,8 @@ function ExtinctionRoyale({
         }
       } else {
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-        const heldView = drawExtinctionSchematic(ctx, state, canvas.width, canvas.height, weaponProfile.color, fpsViewLayoutRef.current);
+        const heldView = drawCrossingBracer(ctx, selectedHero, state, canvas.width, canvas.height, fpsViewLayoutRef.current)
+          || drawExtinctionSchematic(ctx, state, canvas.width, canvas.height, weaponProfile.color, fpsViewLayoutRef.current);
         if (fpsViewLayoutRef.current) fpsViewLayoutRef.current.placement = heldView?.placement || null;
         ctx.restore();
       }
@@ -5489,7 +5493,7 @@ function ExtinctionRoyale({
   );
 
   return (
-    <div data-viewmodel={viewmodel.id} data-fps-mode={runMode} data-fps-rendering={fpsRendering} data-fps-status={fpsStatus} style={{ '--fps-accent': arena.accent }} className={`glass-panel nexus-play-panel extinction-panel ${runActive || runEnded ? 'extinction-panel-active' : ''} ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
+    <div data-viewmodel={viewmodel.id} data-fps-bracer={fieldSuit?.id} data-fps-mode={runMode} data-fps-rendering={fpsRendering} data-fps-status={fpsStatus} style={{ '--fps-accent': arena.accent }} className={`glass-panel nexus-play-panel extinction-panel ${runActive || runEnded ? 'extinction-panel-active' : ''} ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="fps" />
       <ImmersiveDrawer open={Boolean(runtimeError)} onClose={recoverRun} lang={lang} title={lang === 'fr' ? 'Affichage Extinction interrompu' : 'Extinction display interrupted'}>
         <p>{lang === 'fr' ? 'La simulation est arrêtée. Cet incident n’attribue aucune récompense supplémentaire. Retourne à la préparation pour relancer une run.' : 'The simulation has stopped. This incident grants no additional rewards. Return to preparation to start a new run.'}</p>
@@ -5680,7 +5684,7 @@ function ExtinctionRoyale({
             ))}
           </select>
           {!playableHeroes.length && <p role="status">{lang === 'fr' ? 'Aucune signature combattante débloquée. Les personnages non combattants restent disponibles dans la Cité et leurs épreuves.' : 'No unlocked combat signature. Non-combat characters remain available in the City and their trials.'}</p>}
-          <ExtinctionFighterBriefing profile={fighterProfile} lang={lang} />
+          <ExtinctionFighterBriefing profile={fighterProfile} lang={lang} suit={fieldSuit} />
           {signatureProfile && <section className="extinction-signature-brief" aria-label={lang === 'fr' ? 'Actions personnelles disponibles' : 'Available personal actions'}>
             <strong>{lang === 'fr' ? 'PROTOCOLES DE SIGNATURE' : 'SIGNATURE PROTOCOLS'}</strong>
             {Object.entries(signatureProfile.actions).map(([slot, action]) => <span key={slot}>{slot === 'simple' ? (lang === 'fr' ? 'TIR / FRAPPE' : 'FIRE / STRIKE') : {secondary: 'F', defense: 'C', special: 'X'}[slot]} · {getLocalizedText(action.fieldName || action.name, lang)}</span>)}

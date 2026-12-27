@@ -256,7 +256,7 @@ export function wardrobeSelectionStatus(actor,selectedId,inventory) {
 
 // A colour channel is independent of the outfit slot. Saves made before that
 // split keep resolving their existing palette ID until the player changes it.
-export function applyPlayerAppearance(actor, selectedId, catalogue, options = {}) {
+export function applyPlayerAppearance(actor, selectedId, catalogue = {}, options = {}) {
   if (!actor || options.sourceLocked || actor.sourceLocked || actor.sourceSceneId) return actor;
   const legacy = selectedId && selectedId !== 'default' && Object.hasOwn(catalogue, selectedId);
   const dressed = legacy ? actor : applyActorAppearance(actor, selectedId, catalogue, options);
