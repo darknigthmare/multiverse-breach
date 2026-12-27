@@ -93,7 +93,7 @@ test('Each lot study selects by world and name, keeps the atlas and the foot, an
     }
     assert.equal(used,Object.keys(plans[world]).length);
   }
-  assert.equal(built.size,110);
+  assert.equal(built.size,160);
   assert.equal(built.size,Object.keys(plans).length);
-  assert.equal(distinct.size,333);
+  assert.equal(distinct.size,481);
 });
