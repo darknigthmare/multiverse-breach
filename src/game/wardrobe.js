@@ -243,6 +243,7 @@ export function wardrobeSelectionStatus(actor,selectedId,inventory) {
   if(ownedInlay(actor,selectedId,inventory))return 'NEXUS_INLAY';
   if(ownedFieldVariant(actor,selectedId,inventory))return 'FIELD_VARIANT';
   if(!selectedId || selectedId==='default')return 'ORIGIN';
+  if(resolveNexusOutfit(actor,selectedId)?.patrol?.night)return 'ANIMATED_COURIER';
   if(resolveNexusOutfit(actor,selectedId) || resolveDisciplineCostume(actor,selectedId))return 'GENERATED_STATIC_COSTUME';
   if(resolveWardrobeEffect(actor,selectedId))return 'PROCEDURAL_EFFECT';
   if([...getOfficialCostumes(actor),...getOriginalCostumes(actor)].some(c=>c.id===selectedId))return 'ASSET_PENDING';

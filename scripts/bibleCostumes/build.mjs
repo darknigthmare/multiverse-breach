@@ -6,7 +6,7 @@ import { inlaySample } from '../../src/game/wardrobeInlays.js';
 import { HEROES_DB } from '../../src/game/heroes.js';
 import { fieldUniforms, expeditionMantles } from '../../src/game/expeditionMantles.js';
 import { getHeroSpriteSheetSrc } from '../../src/game/spriteAssets.js';
-import { NEXUS_PATROL, NEXUS_VISITS, NEXUS_FIRST, getNexusSpriteLayout } from '../../src/game/nexusEditions.js';
+import { NEXUS_PATROL, NEXUS_VISITS, NEXUS_MIDNIGHT, NEXUS_FIRST, getNexusSpriteLayout } from '../../src/game/nexusEditions.js';
 import { NEXUS_WATCH } from '../../src/game/nexusWatch.js';
 import { NEXUS_TIDES } from '../../src/game/nexusTides.js';
 import { fieldTailoring, firstOutfitFit } from '../../src/game/fieldTailoring.js';
@@ -57,6 +57,10 @@ function samplesFor(records){
     [heroId,[name.fr,story.fr,patrol]]));
   const visitors=Object.fromEntries(NEXUS_VISITS.map(({heroId,name,story,patrol})=>
     [heroId,[name.fr,story.fr,patrol]]));
+  // Faces and tools are shared with the traveller. Only the new tailoring
+  // needs storage in the standalone guide.
+  const midnight=Object.fromEntries(NEXUS_MIDNIGHT.map(({heroId,name,story,material,patrol})=>
+    [heroId,[name.fr,story.fr,material.fr,patrol.colours,patrol.body,patrol.night,patrol.brooch]]));
   const firsts={};
   for(const outfit of NEXUS_FIRST){
     const {heroId,universe,scene,fieldPose,src}=outfit;
@@ -64,15 +68,16 @@ function samplesFor(records){
     const drawing=scene||tides[heroId]?'':readFileSync(new URL('../../public'+src,import.meta.url),'utf8');
     firsts[heroId]=[source,drawing,firstOutfitFit[heroId],getNexusSpriteLayout(src).baseline];
   }
-  return JSON.stringify({fabric,maps,mantles,tides,patrols,visitors,firsts,tailors,hulls}).replaceAll('<','\\u003c');
+  return JSON.stringify({fabric,maps,mantles,tides,patrols,visitors,firsts,tailors,hulls,midnight}).replaceAll('<','\\u003c');
 }
 
 export function render(records) {
   const page = readFileSync(new URL('./compendium.html', import.meta.url), 'utf8');
   const data = JSON.stringify(records).replaceAll('<', '\\u003c');
-  const brush=['mantlePixels','wardrobeGearPixels','nexusWatchParts','nexusPatrolArt','nexusFirstMotion','nexusUniformArt','nexusHullArt'].map(src=>
+  const brush=['mantlePixels','wardrobeGearPixels','nexusWatchParts','nexusMidnightArt','nexusPatrolArt','nexusFirstMotion','nexusUniformArt','nexusHullArt'].map(src=>
     readFileSync(new URL('../../src/game/'+src+'.js',import.meta.url),'utf8').replaceAll('export function ', 'function ')
       .replace('export const watchParts =', 'const watchParts =')
+      .replace("import { midnightPaths } from './nexusMidnightArt.js';", '')
       .replace("import { watchParts } from './nexusWatchParts.js';", '')
   ).join('\n');
   const html = page.replace('{{PIXELS}}',()=>brush).replace('{{SAMPLES}}', () => samplesFor(records)).replace('{{DOSSIERS}}', () => data);

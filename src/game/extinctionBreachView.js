@@ -5,11 +5,11 @@ import { traceExtinctionAnchor, ANCHOR_HP } from './extinctionBreach.js';
 // Material and collision volumes live in the main mesh. Overlay only the
 // small HP gauges and ejected cores, just like actors in the same scene.
 export function drawExtinctionBreach(ctx, state, width, height, lang) {
-  if (!state.breach) return;
+  if (!state.breach && !state.siege) return;
   const focal = extinctionFocalLength(width);
   const aim = traceExtinctionAnchor(state, state.px, state.py, Math.sin(state.angle) * 24, Math.cos(state.angle) * 24);
-  for (const n of state.breach.nodes) {
-    if (n.taken) continue;
+  for (const n of [...(state.breach?.nodes || []), ...(state.siege?.nodes || [])]) {
+    if (n.taken || (n.prism && !n.hp && state.t - n.brokenAt > 42)) continue;
     const dx = n.wx - state.px, dy = n.wy - state.py;
     const first = n.hp > 0 && traceExtinctionAnchor(state, state.px, state.py, dx, dy, false);
     if (n.hp > 0 ? first?.node !== n : !hasExtinctionSight(state, n)) continue;
@@ -22,21 +22,21 @@ export function drawExtinctionBreach(ctx, state, width, height, lang) {
     if (n.hp) {
       const locked = aim?.node === n;
       const active = state.assault.pending?.anchor === n.id;
-      const glow = active ? '#f590ff' : locked ? '#ffebaf' : '#ffa059';
+      const glow = active ? '#f590ff' : locked ? '#ffebaf' : n.prism ? '#69f9ff' : '#ffa059';
       const y = Math.max(12, Math.min(height - 16, at(n.height) - 6));
       ctx.translate(x, y);
       ctx.scale(scale, scale);
       ctx.fillStyle = '#09111de6';
       ctx.fillRect(-21, -6, 42, 6);
       ctx.fillStyle = state.t - n.hit < 7 ? '#ffffff' : glow;
-      ctx.fillRect(-20, -5, 40 * n.hp / ANCHOR_HP, 4);
+      ctx.fillRect(-20, -5, 40 * n.hp / (n.maxHp || ANCHOR_HP), 4);
       if (locked || active) {
         ctx.fillStyle = '#101728ed';
         ctx.fillRect(-24, -19, 48, 13);
         ctx.fillStyle = glow;
         ctx.font = 'bold 10px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('◇ ' + (n.side > 0 ? 'E' : lang === 'fr' ? 'O' : 'W') + ' ' + n.hp, 0, -9);
+        ctx.fillText((n.prism ? '△ ' : '◇ ') + (n.side > 0 ? 'E' : lang === 'fr' ? 'O' : 'W') + ' ' + n.hp, 0, -9);
       }
     } else {
       const t = (state.t - n.brokenAt) / 42;
@@ -50,6 +50,10 @@ export function drawExtinctionBreach(ctx, state, width, height, lang) {
           ctx.fillStyle = ['#ffc675', '#ff8337', '#d2f6ff'][i % 3];
           ctx.fillRect(x + Math.cos(i * 2.4) * r * (1 + t * 7), at(altitude), size, size * 1.5);
         }
+      }
+      if (n.prism) {
+        ctx.restore();
+        continue;
       }
       const y = at(.68 + .086 * Math.sin(state.t * .07));
       ctx.translate(x, y);

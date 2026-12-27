@@ -115,7 +115,7 @@ code{font-size:.84rem;color:var(--dim)}
   <label>Univers d’origine<select id="world"><option value="">Tous les univers</option></select></label>
   <label>Destination du crossover<select id="to"><option value="">Toutes les destinations</option></select></label>
   <label>Support du costume<select id="kind"><option value="">Tous les supports</option></select></label>
-  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="hull">Coques intégrales des doublures</option><option value="uniform">Atelier de coupe</option><option value="patrol">Trois tenues animées</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
+  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="hull">Coques intégrales des doublures</option><option value="uniform">Atelier de coupe</option><option value="patrol">Quatre tenues animées</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
  </details>
  <div class="row"><span class="count" id="count" role="status"></span><button id="clear" type="button">Effacer</button></div>
  <div id="list"></div>
@@ -133,9 +133,11 @@ code{font-size:.84rem;color:var(--dim)}
     <option value="origine">Première tenue</option>
     <option value="patrouille">Patrouille</option>
     <option value="traversee">Traversée entre univers</option>
+    <option value="minuit">Messagers de minuit</option>
    </select></label>
    <h2></h2>
    <p></p>
+   <label id="midnight-view" hidden>Calque<select id="midnight-layer"><option value="all">Ensemble</option><option value="back">Dos et sac</option><option value="body">Corps</option><option value="gear">Outil et lettre</option><option value="light">Lumière</option></select></label>
    <label id="patrol-source" hidden>Planche originale du jeu<input id="patrol-file" type="file" accept=".png,.webp"></label>
    <p role="status" id="patrol-status"></p>
    <label>Mouvement<select id="patrol-pose">
@@ -146,7 +148,7 @@ code{font-size:.84rem;color:var(--dim)}
     <button id="patrol-next">Image suivante</button><span id="patrol-index"></span>
    </div>
    <div class="tools"><button id="patrol-svg">Image SVG</button><button id="patrol-png">Planche PNG</button></div>
-   <p class="small">Pour Patrouille et Traversée, le SVG reprend la pose affichée. La planche transparente contient six images de 240 × 300 pixels par mouvement, dans l’ordre du menu. Les pieds restent sur la ligne 292. Le jeu gère la hauteur du saut.</p>
+   <p class="small">Le SVG reprend la pose affichée des trois dernières séries. Chaque ligne de la planche PNG contient six images de 240 × 300 pixels, ou huit pour les Messagers de minuit. Superposer le dos, le corps, les objets puis la lumière. Les pieds restent sur la ligne 292. Le jeu gère la hauteur du saut.</p>
   </div>
  </section>
  <section id="tides" hidden>
@@ -235,12 +237,12 @@ code{font-size:.84rem;color:var(--dim)}
 'use strict';
 {{PIXELS}}
 const byId=id=>document.getElementById(id);
-const {fabric,maps,mantles,tides,patrols,visitors,firsts,tailors,hulls}=JSON.parse(byId('samples').textContent);
+const {fabric,maps,mantles,tides,patrols,visitors,firsts,tailors,hulls,midnight}=JSON.parse(byId('samples').textContent);
 for(const pair of Object.values(mantles))for(const item of pair)item.id='nexus-mantle-v1:'+item.heroId+(item.guest?':cross':':nexus');
 const records=JSON.parse(byId('data').textContent);
 const controls=['q','world','to','kind','scope'].map(byId);
 const normalize=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const index=new Map(records.map(r=>[r.id,normalize(Object.values(r).join(' ')+' '+(hulls[r.id]?.map(h=>h.agent+' '+h.name.fr).join(' ')||'')+' '+(patrols[r.id]?.slice(0,2).join(' ')||'')+' '+(visitors[r.id]?.slice(0,2).join(' ')||'')+(r.id==='masterchief'?' spartan 117 john 117 major':''))]));
+const index=new Map(records.map(r=>[r.id,normalize(Object.values(r).join(' ')+' '+(hulls[r.id]?.map(h=>h.agent+' '+h.name.fr).join(' ')||'')+' '+(patrols[r.id]?.slice(0,2).join(' ')||'')+' '+(visitors[r.id]?.slice(0,2).join(' ')||'')+' '+(midnight[r.id]?.slice(0,3).join(' ')||'')+(r.id==='masterchief'?' spartan 117 john 117 major':''))]));
 const escape=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let matches=records, selected=records[0], page=0;
 const size=16;
@@ -553,8 +555,14 @@ function fitPatrol(record){
  const picker=byId('patrol-source'),file=byId('patrol-file'),status=byId('patrol-status');
  let frame=0,name,rig,layer,body;
  const first=()=>models.value==='origine';
+ const courier=()=>models.value==='minuit';
+ const columns=()=>courier()?8:6;
+ const plane=byId('midnight-layer');
+ const activePlane=()=>courier()?plane.value:'all';
+ const sleeve=()=>courier()&&plane.value!=='all'?'-'+plane.value:'';
+ plane.onchange=draw;
  function paint(ctx,row,col){
-   if(!first())return paintPatrol(ctx,rig,row,col);
+   if(!first())return paintPatrol(ctx,rig,row,col,activePlane());
    const native=path.endsWith('.png');
    const scale=native ? .87 : path ? .36 : .73;
    const width=native?256:path?480:240;
@@ -571,7 +579,7 @@ function fitPatrol(record){
    const ctx=art.getContext('2d');
    ctx.clearRect(0,0,240,300);
    if(!play.disabled)paint(ctx,select.selectedIndex,frame);
-   byId('patrol-index').textContent=(frame+1)+' / 6';
+   byId('patrol-index').textContent=(frame+1)+' / '+columns();
    art.setAttribute('aria-label',name+' · '+select.value+' · '+(frame+1));
  }
  function enable(ready){
@@ -591,10 +599,18 @@ function fitPatrol(record){
    const live=()=>generation===patrolView&&token===choice;
    const guest=models.value==='traversee';
    [name,,rig]=guest?third:second;
+   byId('midnight-view').hidden=!courier();
+   plane.value='all';
+   const order=midnight[id];
+   if(courier()){
+     const {face,hair,tool,mark}=third[2];
+     name=order[0];
+     rig={face,hair,tool,mark,colours:order[3],cut:'coat',back:'scarf',body:order[4],night:order[5],brooch:order[6]};
+   }
    if(first())name=record.model;
    panel.querySelector('h2').textContent=name;
-   panel.querySelector('p').textContent=guest?third[1]:first()?record.motif:second[1];
-   panel.querySelector('.kicker').textContent=guest?'Traversée · '+record.host:'Tenue incluse · '+record.universe;
+   panel.querySelector('p').textContent=courier()?order[1]:guest?third[1]:first()?record.motif:second[1];
+   panel.querySelector('.kicker').textContent=courier()?'Messagers de minuit · '+order[2]:guest?'Traversée · '+record.host:'Tenue incluse · '+record.universe;
    frame=0;
    svg.hidden=first();
    picker.hidden=!first()||!path;
@@ -629,7 +645,7 @@ function fitPatrol(record){
      enable(true);
    }catch{if(live())status.textContent='Le dessin intégré est illisible.';}
  }
- function advance(){frame=(frame+1)%6;draw();}
+ function advance(){frame=(frame+1)%columns();draw();}
  select.onchange=()=>{stop();frame=0;draw();};
  next.onclick=()=>{stop();advance();};
  play.onclick=()=>{
@@ -648,16 +664,16 @@ function fitPatrol(record){
  }
  svg.onclick=()=>{
    stop();
-   const xml=patrolSvg(rig,select.selectedIndex,frame);
-   download(new Blob([xml],{type:'image/svg+xml'}),id+'-'+models.value+'-'+(select.selectedIndex+1)+'-'+(frame+1)+'.svg');
+   const xml=patrolSvg(rig,select.selectedIndex,frame,activePlane());
+   download(new Blob([xml],{type:'image/svg+xml'}),id+'-'+models.value+sleeve()+'-'+(select.selectedIndex+1)+'-'+(frame+1)+'.svg');
  };
  png.onclick=()=>{
    stop();
-   const sheet=document.createElement('canvas'),filename=id+'-'+models.value+'.png';
-   sheet.width=1440;
+   const sheet=document.createElement('canvas'),filename=id+'-'+models.value+sleeve()+'.png';
+   sheet.width=240*columns();
    sheet.height=2400;
    const ctx=sheet.getContext('2d');
-   for(let row=0;row<8;row++)for(let col=0;col<6;col++){
+   for(let row=0;row<8;row++)for(let col=0;col<columns();col++){
      ctx.save();
      ctx.translate(240*col,300*row);
      paint(ctx,row,col);

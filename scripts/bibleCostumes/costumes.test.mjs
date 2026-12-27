@@ -113,3 +113,15 @@ test('the 19 original stand-ins have two complete offline hulls with eight joint
   assert.match(text,/function hullSheet\(/);
   assert.match(text,/function paintHull\(/);
 });
+
+test('the offline guide preserves all four collections, including 81 eight-frame midnight couriers',()=>{
+  const text=readFileSync(output,'utf8');
+  const {firsts,patrols,visitors,midnight}=JSON.parse(text.match(/id="samples">(.+?)<\/script>/s)[1]);
+  assert.equal(Object.keys(midnight).length,81);
+  for(const collection of [firsts,patrols,visitors]){
+    assert.deepEqual(Object.keys(collection).sort(),Object.keys(midnight).sort());
+  }
+  assert.equal(new Set(Object.values(midnight).map(row=>row[6])).size,24);
+  assert.match(text,/function midnightPaths\(/);
+  assert.match(text,/id="midnight-layer"/);
+});

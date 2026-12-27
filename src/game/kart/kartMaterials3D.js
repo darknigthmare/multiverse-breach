@@ -1,3 +1,4 @@
+import { OPTICS } from '../sceneOptics.js';
 // Surface detail is independent of the geometry and hero atlases. The same
 // repeatable grain is shared by all courses and filtered at distance by WebGL.
 export function makeKartSurfaceGrain(size = 128) {
@@ -37,6 +38,10 @@ vec3 filmic(vec3 radiance) {
 `;
 
 const SHADOW = `
+#ifdef KART_DETAIL
+${OPTICS}
+uniform float uDistrict;
+#endif
 #ifdef KART_FILM
 uniform mat4 uLight;
 uniform sampler2D uShadow;
@@ -49,6 +54,15 @@ float shade(vec3 coord, float cosine) {
   vec2 edge = abs(coord.xy - 0.5);
   if (max(edge.x, edge.y) > 0.498 || coord.z <= 0.0 || coord.z >= 1.0) return 1.0;
   coord.z -= (1.1 + (1.0 - cosine) * 2.0) * uTexel;
+#ifdef KART_DETAIL
+  if(uEffects.x>.5){
+    float total=0.;
+    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
+      total+=visible(coord+vec3(float(x),float(y),0.)*uTexel*1.35);
+    }
+    return total/9.;
+  }
+#endif
   vec3 tap = vec3(uTexel * 0.55, uTexel * 0.55, 0.0);
   return 0.25 * (visible(coord + tap) + visible(coord - tap)
     + visible(coord + vec3(tap.x,-tap.y,0.0)) + visible(coord + vec3(-tap.x,tap.y,0.0)));
@@ -92,6 +106,14 @@ void main() {
   vec3 coord = (uLight * vec4(vWorld, 1.0)).xyz * 0.5 + 0.5;
   float visibility = shade(coord, max(dot(normal, light), 0.0));
 #endif
+#ifdef KART_DETAIL
+  bool paved=uMaterial==1.||uMaterial==2.;
+  vec4 surface=texture2D(uDetail,vWorld.xz/54.);
+  if(paved&&uEffects.x>.5){
+    vec2 slope=(surface.rg*2.-1.)*(uMaterial==2.?.31:.58);
+    normal=normalize(normal+vec3(slope.x,0.,slope.y));
+  }
+#endif
   float sun = max(dot(normal, light), 0.0);
   float sky = normal.y * 0.5 + 0.5;
   vec3 ambient = mix(vec3(0.39,0.39,0.47), vec3(0.69,0.76,0.86), sky);
@@ -116,6 +138,29 @@ void main() {
   vec3 linearAlbedo = pow(max(albedo, vec3(0.0)), vec3(2.2));
   vec3 direct = vec3(1.12,0.96,0.78) * sun * visibility;
   color = linearAlbedo * mix(vec3(1.0), ambient * 0.69 + direct, uLightMix) + reflection * 0.52;
+#ifdef KART_DETAIL
+  if(paved&&uEffects.x>.5)color*=mix(.45,1.,surface.b);
+  if(uEffects.y>.5&&(paved||uMaterial==5.||uMaterial==6.)){
+    float f=fresnel(normal,view);
+    float wet=paved?.16+.74*smoothstep(.42,.66,texture2D(uDetail,vWorld.xz/259.).a):.68;
+    float gloss=pow(max(0.,dot(normal,normalize(view+light))),mix(22.,88.,surface.a));
+    color+=wet*(visibility*vec3(.85,.68,.46)*gloss+f*vec3(.19,.32,.49));
+  }
+  if(uDistrict==1.&&uMaterial==1.&&uEffects.y>.5){
+    color+=vec3(.034,.21,.23)*caustic(vWorld.xz*.052)*visibility;
+  }
+  if(uDistrict==2.&&abs(normal.y)<.2&&(uMaterial==3.||uMaterial==4.)){
+    // Lit strips on vertical city facades. Exclude rock, vegetation and road.
+    vec2 facade=vec2(dot(vWorld.xz,vec2(normal.z,-normal.x)),vWorld.y);
+    vec2 cell=facade/vec2(8.,11.);
+    vec2 edge=abs(fract(cell)-.5);
+    float pane=(1.-smoothstep(.22,.31,edge.x))*(1.-smoothstep(.18,.28,edge.y));
+    float room=texture2D(uDetail,(floor(cell)+.5)/128.).a;
+    if(uEffects.x>.5)color*=.73+.27*smoothstep(.22,.45,edge.y);
+    if(uEffects.w>.5)color+=pane*mix(vec3(.12,.59,.78),vec3(1.,.52,.17),step(.58,room))*smoothstep(.41,.6,room);
+  }
+  if(uEffects.w>.5&&(uMaterial==8.||uMaterial==6.))color+=linearAlbedo*.6;
+#endif
   if (uMaterial == 8.0) {
     // Thin amber tips scatter more transmitted light than the dense core.
     float thickness = 1.0 - abs(vLocalHeight);
@@ -162,6 +207,17 @@ void main() {
   float path = min(2.0, distanceToEye / uFogRange.y);
   vec3 scatter = airLight(mu, path);
   if (uTexel > 0.0) scatter += vec3(1.0,0.80,0.48) * shafts(eye, coord, distanceToEye, mu);
+#ifdef KART_DETAIL
+  if(uEffects.z>.5){
+    float density=0.;
+    for(int j=0;j<5;j++){
+      vec3 at=mix(uEye,vWorld,(float(j)+.5)/5.);
+      float cloud=texture2D(uDetail,at.xz*.00145+vec2(.01*uClock,0.)).a;
+      density+=smoothstep(.24,.69,cloud)*exp(-max(0.,at.y)*.012);
+    }
+    fog=1.-(1.-fog)*exp(-density*min(.21,distanceToEye*.00011));
+  }
+#endif
   color = mix(color, pow(uFog, vec3(2.2)), fog) + scatter;
   gl_FragColor = vec4(filmic(color), alpha);
 #else

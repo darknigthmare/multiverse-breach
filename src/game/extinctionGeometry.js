@@ -52,8 +52,8 @@ export function extinctionGeometry(arena,boxes) {
   const {minX:x0,minY:y0,maxX:x1,maxY:y1}=arena;
   face('floor',[0,0,1],[x0,y1,0],[x1,y1,0],[x1,y0,0],[x0,y0,0]);
   for(const b of boxes){
-    const key=b.anchor?'anchor':b.shutter?'shutter:'+b.shutter:b.kind;
-    block(b.x,b.y,0,b.w,b.h,b.height,key,b.anchor?'anchor':'cap',!b.shutter);
+    const key=b.prism?'prism':b.anchor?'anchor':b.shutter?'shutter:'+b.shutter:b.kind;
+    block(b.x,b.y,0,b.w,b.h,b.height,key,b.prism?'prism':b.anchor?'anchor':'cap',!b.shutter);
     if(b.kind==='pylon' && !b.shutter){
       // Inset light strip on the cap. No additional obstacle or false cover.
       block(b.x+b.w*.12,b.y+b.h*.39,b.height,b.w*.76,b.h*.22,.016,'lamp');

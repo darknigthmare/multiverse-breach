@@ -1,3 +1,4 @@
+import { titanTerrain } from './extinctionTitans.js';
 /** World units shared by movement, jump physics and the perspective renderer.
  * Rectangles use their minimum X/Y corner; Z is height above the floor. */
 const barrier = (id, x, y, w) => ({ id, x, y, w, h: 0.64, height: 0.45, kind: 'barrier', color: '#e6a247' });
@@ -134,7 +135,7 @@ export function openExtinctionShutter(state) {
   const item = getExtinctionSwitch(state);
   if (!item) return false;
   const { id, layout, mask } = state.arena;
-  state.arena = getExtinctionArena(id, layout, mask | (1 << (item.number - 1)));
+  state.arena = titanTerrain(getExtinctionArena(id, layout, mask | (1 << (item.number - 1))), state.siege);
   if (state.routeChoice === item.id) {
     state.routeChoice = 'mission';
     state.guideGateId = null;

@@ -3,6 +3,7 @@ import {
   DEFAULT_DISPLAY_PREFERENCES, DISPLAY_PREFERENCES_KEY, DISPLAY_PREFERENCES_EVENT,
   applyDisplayPreferences, normalizeDisplayPreferences, readDisplayPreferences, saveDisplayPreferences
 } from '../game/displayPreferences.js';
+import { RELIEF, REFLECTION, AIR, BLOOM } from '../game/sceneOptics.js';
 import './game-system.css';
 
 export function GameDisplayPreferencesSync() {
@@ -69,6 +70,30 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
       </button>
     </div>
     {!supportsFullscreen && <p className="game-setting-note">{fr ? 'Le plein écran système est indisponible dans ce navigateur.' : 'System fullscreen is unavailable in this browser.'}</p>}
+    <fieldset className="game-lighting">
+      <legend>{fr ? 'Qualité graphique' : 'Graphics quality'}</legend>
+      <label className="game-toggle-setting">
+        <input type="checkbox" data-enhanced checked={preferences.enhanced} onChange={event=>change({enhanced:event.target.checked})}/>
+        <span>{fr ? 'Éclairage avancé' : 'Advanced lighting'}</span>
+      </label>
+      <p className="game-setting-note">{fr
+        ? 'Décors 2D et Cité, Kart 3D et Extinction avec WebGL. Sur un appareil lent, commence par couper les reflets.'
+        : '2D stages and City, 3D Kart and WebGL Extinction. On slower devices, try disabling reflections first.'}</p>
+      {preferences.enhanced && <div>
+        {[[RELIEF,'Relief et ombres douces','Relief and soft shadows'],
+          [REFLECTION,'Reflets et eau','Reflections and water'],
+          [AIR,'Brume et rayons','Fog and light shafts'],
+          [BLOOM,'Halos lumineux','Bloom']].map(([bit,label,en])=>
+          <label className="game-toggle-setting" key={bit}>
+            <input type="checkbox" data-effect={bit} checked={Boolean(preferences.effects & bit)}
+              onChange={()=>{
+                const next=preferences.effects ^ bit;
+                change(next ? {effects:next} : {enhanced:false});
+              }}/>
+            <span>{fr ? label : en}</span>
+          </label>)}
+      </div>}
+    </fieldset>
     <label className="game-range-setting"><span>{fr ? 'Taille du texte' : 'Text size'}</span>
       <input type="range" min="1" max="1.5" step="0.05" value={preferences.textScale} onChange={event => change({ textScale: event.target.value })} />
       <output>{Math.round(preferences.textScale * 100)} %</output>

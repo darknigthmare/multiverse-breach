@@ -1,3 +1,4 @@
+import { damageTitanStructure } from './extinctionTitans.js';
 import { hasExtinctionSight } from './extinctionArena.js';
 import { intersectExtinctionBox } from './extinctionPerspective.js';
 
@@ -96,14 +97,15 @@ export function districtStrikeZones(state, p, spec) {
 // in the same step. Low anchors are targetable from the ground, clearable by
 // jumping. A high cover or a locked seal never receives destructible damage.
 export function traceExtinctionAnchor(state, x, y, dx, dy, airborne = state.jumpHeight > 0) {
-  if (!state.breach || !(dx || dy)) return null;
+  if ((!state.breach && !state.siege) || !(dx || dy)) return null;
   let nearest = Infinity, node = null;
   const hit = {};
   for (const box of state.arena.obstacles) {
-    if (box.height <= state.arena.eyeHeight && (!box.anchor || airborne)) continue;
+    if (box.height <= state.arena.eyeHeight && (!(box.anchor || box.prism) || airborne)) continue;
     if (!intersectExtinctionBox(box, x, y, dx, dy, hit) || hit.entry < 0 || hit.entry > 1 || hit.entry >= nearest) continue;
     nearest = hit.entry;
-    node = box.anchor ? state.breach.nodes.find(n => n.id === box.id) : null;
+    node = box.prism ? state.siege?.nodes.find(n => n.id === box.id)
+      : box.anchor ? state.breach?.nodes.find(n => n.id === box.id) : null;
   }
   return node ? { node, t: nearest, wx: x + dx * nearest, wy: y + dy * nearest } : null;
 }
@@ -118,6 +120,7 @@ function interrupt(state, node) {
 }
 
 export function damageExtinctionAnchor(state, node, damage) {
+  if (node?.prism) return damageTitanStructure(state, node, damage);
   if (!live(state) || !state.breach?.nodes.includes(node) || node.hp <= 0 || !Number.isFinite(damage) || damage <= 0) return 0;
   const dealt = Math.min(node.hp, Math.max(1, Math.round(damage)));
   node.hp -= dealt;
@@ -133,11 +136,11 @@ export function damageExtinctionAnchor(state, node, damage) {
 }
 
 export function slamExtinctionAnchors(state) {
-  for (const n of state.breach?.nodes || []) {
+  for (const n of [...(state.breach?.nodes || []), ...(state.siege?.nodes || [])]) {
     if (!n.hp) continue;
     const dx = n.wx - state.px, dy = n.wy - state.py;
     if (Math.hypot(dx, dy) <= 3 && traceExtinctionAnchor(state, state.px, state.py, dx, dy, false)?.node === n) {
-      damageExtinctionAnchor(state, n, ANCHOR_HP);
+      damageExtinctionAnchor(state, n, n.maxHp || ANCHOR_HP);
     }
   }
 }

@@ -44,7 +44,7 @@ li span{overflow-wrap:anywhere}p{color:#c3d6e8;margin:12px 0}
 </header>
 <article>
 <section>
-<nav aria-label="Calques"><button aria-pressed="true">Atrium</button><button>Étage</button><button>Façades</button></nav>
+<nav aria-label="Calques"><button aria-pressed="true">Atrium</button><button>Étage</button><button>Façades</button><button>Panorama</button></nav>
 <div id="scene">
 <img id="base" alt=""><img id="extra" alt="">
 <canvas width="544" height="432" aria-hidden="true"></canvas>
@@ -78,13 +78,13 @@ const names={hunt:'Envol · Intercepte la luciole de chaque socle puis rejoins l
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let floor=0,room=atlas.find(r=>r.world==='The Matrix')||atlas[0];
 function overlay(){
-  const upstairs=floor===1,front=floor===2;
+  const upstairs=floor===1,front=floor>=2,sky=floor===3;
   extra.hidden=front||!byId('show').checked;
   canvas.hidden=front||!byId('map').checked;
   byId('controls').hidden=front;
   byId('clock').hidden=upstairs||canvas.hidden;
   byId('time').value=byId('turn').value;
-  byId('legend').textContent=front?'Trois façades de 216 × 168 px, de gauche à droite.':canvas.hidden?
+  byId('legend').textContent=sky?'Le ciel et les trois repères de la rue au format 432 × 144 px.':front?'Trois façades de 216 × 168 px, de gauche à droite.':canvas.hidden?
     'Active les repères pour inspecter les dalles. Les personnages et objets mobiles du jeu restent sur leurs propres calques.':
     upstairs?'Les numéros indiquent les dalles de dialogue. H indique l’escalier.':
     'Numéros des socles · H pour l’escalier · Portes en bleu · Ponts ouverts en vert et fermés en rouge';
@@ -115,9 +115,9 @@ function overlay(){
   }
 }
 function draw(){
-  const upstairs=floor===1,front=floor===2;
+  const upstairs=floor===1,front=floor>=2,sky=floor===3;
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===floor)));
-  const first=front?room.frontage:upstairs?room.gallery:room.room;
+  const first=sky?room.panorama:front?room.frontage:upstairs?room.gallery:room.room;
   byId('error').hidden=true;
   base.width=first.width;base.height=first.height;base.style.height='auto';
   base.src=first.file;base.alt=room.world+' · '+buttons[floor].textContent;
@@ -129,19 +129,19 @@ function draw(){
   }
   byId('layer').textContent=upstairs?'Habitants':'Vitrail';
   byId('district').textContent=room.world;
-  document.querySelector('h2').textContent=front?'Les trois devantures':upstairs?room.gallery.trade.fr:room.atrium.fr;
-  byId('hint').textContent=front?'Le panneau doré du soubassement indique la place du comptoir dans la rue.':
+  document.querySelector('h2').textContent=sky?'Panorama du quartier':front?'Les trois devantures':upstairs?room.gallery.trade.fr:room.atrium.fr;
+  byId('hint').textContent=sky?'Trois bâtiments à repérer dans la rue, de la porte ouest à la porte est.':front?'Le panneau doré du soubassement indique la place du comptoir dans la rue.':
     upstairs?'À l’établi, choisis parmi les trois pièces de la guilde. '+room.gallery.items.map(v=>v.fr).join(' · '):
-    names[room.event];
+    'Vitrail « '+room.glass.emblem+' » · '+names[room.event];
   const places=byId('places');places.replaceChildren();
-  const labels=front?room.frontage.shops.map(v=>v.name.fr):upstairs?
+  const labels=sky?room.panorama.buildings.map(v=>v.name):front?room.frontage.shops.map(v=>v.name.fr):upstairs?
     room.residents.stalls.map(v=>v.job.fr+' · '+v.place.fr):room.sites.map(s=>s.name.fr);
   labels.forEach((label,i)=>{
     const li=document.createElement('li'),n=document.createElement('strong'),text=document.createElement('span');
     n.textContent=i+1;text.textContent=label;li.append(n,text);places.append(li);
   });
   const links=byId('downloads');links.replaceChildren();
-  for(const [key,name] of Object.entries({room:'Salle',glass:'Vitrail',gallery:'Étage',residents:'Habitants',frontage:'Façades'})){
+  for(const [key,name] of Object.entries({room:'Salle',glass:'Vitrail',gallery:'Étage',residents:'Habitants',frontage:'Façades',panorama:'Panorama'})){
     const a=document.createElement('a');a.textContent=name+' ↓';a.href=room[key].file;
     a.download=room.id+'-'+a.href.split('/').pop();links.append(a);
   }
@@ -154,7 +154,7 @@ function filter(){
   const needle=plain(search.value.trim());
   select.replaceChildren();
   atlas.forEach((r,i)=>{
-    if(plain(r.world+' '+r.atrium.fr).includes(needle))select.add(new Option(r.world,i,false,room===r));
+    if(plain(r.world+' '+r.atrium.fr+' '+r.glass.emblem).includes(needle))select.add(new Option(r.world,i,false,room===r));
   });
   const n=select.options.length;
   byId('prev').disabled=byId('next').disabled=n<2;

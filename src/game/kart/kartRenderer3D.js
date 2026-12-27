@@ -1,3 +1,5 @@
+import { BLOOM, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
+import { LightBloom } from '../lightBloom.js';
 import {
   SHADOW_SIZE, KART_SUN, makeShadow, freeShadow, DEPTH_VERTEX, DEPTH_FRAGMENT, lightMatrix,
   MAX_PARTICLES, writeKartParticles, PARTICLE_VERTEX, PARTICLE_FRAGMENT
@@ -309,7 +311,8 @@ export class KartRenderer3D {
     const gl = this.gl;
     this.meshProgram = this.standardMesh;
     this.skyProgram = this.standardSky;
-    if (this.quality !== 'cinematic') return;
+    this.effects=sceneEffects();
+    if (this.quality !== 'cinematic' && !this.effects) return;
     if (!this.film && !this.filmError) {
       try {
         if (!gl.getShaderPrecisionFormat?.(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision)
@@ -337,6 +340,21 @@ export class KartRenderer3D {
     if (this.film) {
       this.meshProgram = this.film.mesh;
       this.skyProgram = this.film.sky;
+      if(this.effects&&!this.detailError){
+        try{
+          if(!this.detailMesh){
+            const flags='#define KART_FILM\n#define KART_DETAIL\n';
+            this.detailMesh=createProgram(gl,flags+MESH_VERTEX,flags+MESH_FRAGMENT,
+              Object.keys(this.film.mesh.attributes),[...Object.keys(this.film.mesh.uniforms),'uDetail','uClock','uEffects','uDistrict']);
+            this.programs.add(this.detailMesh.program);
+            this.detail=detailTexture(gl);
+          }
+          this.meshProgram=this.detailMesh;
+        }catch(error){
+          this.detailError=error.message;
+          this.options.onQualityFallback?.(error.message);
+        }
+      }
     }
   }
 
@@ -373,7 +391,7 @@ export class KartRenderer3D {
 
   _drawParticles(engine, diamond) {
     const gl = this.gl, ext = this.instancing, data = this.particles;
-    const spray = this.cinematic && !this.reducedMotion && this.cameraMode === 'chase';
+    const spray = this.cinematic && !this.reducedMotion && globalThis.document?.documentElement?.dataset?.gameMotion!=='reduced' && this.cameraMode === 'chase';
     const count = writeKartParticles(data, engine, this.scene.terrain, spray);
     this.sprayCount = count - Math.min(80, engine.particles?.length || 0);
     this.instanceCount = ext ? count : 0;
@@ -432,6 +450,8 @@ export class KartRenderer3D {
     if (this.sceneMesh) { this.gl.deleteBuffer(this.sceneMesh.buffer); this.buffers.delete(this.sceneMesh.buffer); }
     this.sceneMesh = replacement;
     this.scene = scene;
+    const theme=scene.environment.theme;
+    this.districtLight=['ocean','coast'].includes(theme)?1:['city','nexus','orbital','laboratory','industrial'].includes(theme)?2:0;
     const fog = colorRgba(scene.environment.fog);
     scene.haze = [0.69, 0.83, 0.96].map((v, i) => fog[i] * 0.62 + v * 0.38);
     this.track = track;
@@ -888,7 +908,8 @@ export class KartRenderer3D {
     this._updateCamera(engine, dt);
     const gl = this.gl;
     this.drawCalls = 0; this.triangles = 0; this.shadowDraws = 0;
-    this.cinematic = this.meshProgram === this.film?.mesh;
+    if(sceneEffects()!==this.effects)this.setQuality(this.quality);
+    this.cinematic = this.meshProgram === this.film?.mesh || this.meshProgram === this.detailMesh;
     if (this.cinematic) this._shadowPass(engine);
     gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this._drawSky();
@@ -904,6 +925,12 @@ export class KartRenderer3D {
       gl.uniformMatrix4fv(u.uLight, false, this.sunMatrix);
       gl.uniform3fv(u.uSun, KART_SUN);
       gl.uniform1f(u.uTexel, 1 / SHADOW_SIZE);
+      if(this.meshProgram===this.detailMesh){
+        const still=this.reducedMotion||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
+        effectUniforms(gl,u,this.effects,still?0:engine.time||0);
+        gl.uniform1f(u.uDistrict,this.districtLight);
+        gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.detail);gl.uniform1i(u.uDetail,2);
+      }
       gl.activeTexture(gl.TEXTURE0);
     }
     gl.uniform1f(u.uClearance, this.cameraMode === 'overview' ? 0 : 138);
@@ -915,6 +942,12 @@ export class KartRenderer3D {
     this._drawRaceObjects(engine, guide);
     const drivers = this._drawKarts(engine, dt);
     this._drawDrivers(drivers);
+    if(this.meshProgram===this.detailMesh&&(this.effects&BLOOM)){
+      this.bloom??=new LightBloom(gl);
+      this.bloom.render(this.canvas.width,this.canvas.height,true);
+      this.drawCalls+=3;
+      this.enabledAttributes.add(0);
+    }
     if (this.checkFirstFrame) {
       this.checkFirstFrame = false;
       const error = gl.getError?.();
@@ -930,7 +963,9 @@ export class KartRenderer3D {
       renderer: 'webgl-3d', contextLost: this.contextLost, disposed: this.disposed,
       cameraMode: this.cameraMode, frames: this.frames, drawCalls: this.drawCalls, triangles: this.triangles,
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
-      quality: this.meshProgram === this.film?.mesh ? 'cinematic' : 'standard', qualityFallback: this.filmError || null,
+      quality: this.meshProgram === this.film?.mesh || this.meshProgram===this.detailMesh ? 'cinematic' : 'standard',
+      effects: this.meshProgram===this.detailMesh ? this.effects : 0,
+      qualityFallback: this.filmError || this.detailError || this.bloom?.failed || null,
       instances: this.instanceCount || 0, spray: this.sprayCount || 0, shadowDraws: this.shadowDraws || 0,
       shadowSize: this.shadowDraws ? SHADOW_SIZE : 0,
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
@@ -945,6 +980,7 @@ export class KartRenderer3D {
   }
 
   _dropInvalidResources() {
+    this.detail=this.detailMesh=this.detailError=this.bloom=null;
     this.film = null; this.shadow = null; this.filmError = null;
     this.instancing = null; this.particleProgram = null; this.particleBuffer = null;
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
@@ -959,6 +995,8 @@ export class KartRenderer3D {
     // A later renderer on this canvas must be able to draw its sky first.
     for (const location of this.enabledAttributes) this.gl.disableVertexAttribArray(location);
     freeShadow(this.gl, this.shadow);
+    if(this.detail)this.gl.deleteTexture(this.detail);
+    this.bloom?.dispose();
     if (this.surfaceTexture) this.gl.deleteTexture(this.surfaceTexture);
     for (const buffer of this.buffers) this.gl.deleteBuffer(buffer);
     for (const program of this.programs) this.gl.deleteProgram(program);

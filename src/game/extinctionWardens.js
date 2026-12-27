@@ -1,3 +1,4 @@
+import { titanMotion } from './extinctionTitans.js';
 import { advanceExtinctionPursuit, hasExtinctionSight } from './extinctionArena.js';
 
 import { activeExtinctionAnchor, DISTRICT_STRIKES } from './extinctionBreach.js';
@@ -79,6 +80,7 @@ export function approachExtinctionTarget(state, enemy, index, speed, orbit) {
           lateral = .014 * Math.cos(state.t * .03);
           break;
       }
+      if (enemy.titan) [forward, lateral] = titanMotion(state, enemy, d, speed);
       const node = activeExtinctionAnchor(state);
       if (node) {
         const profile = DISTRICT_STRIKES[state.breach.mode];

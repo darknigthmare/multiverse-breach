@@ -1,3 +1,4 @@
+import { lightStage } from '../game/stageLighting.js';
 import { glassAward } from '../game/glassChallenges.js';
 import { finishGlass } from '../game/stainedGlass.js';
 import HuntOrders from './HuntOrders.jsx';
@@ -1641,6 +1642,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
               elapsedSeconds: animTime / 60,
               reducedMotion: motionReduced
             }));
+        lightStage(ctx,width,height,arenaStage.accent||arenaStage.color,animTime/60,motionReduced);
         if (!bootClearedRef.current) {
           bootClearedRef.current = true;
           setCombatBooting(false);

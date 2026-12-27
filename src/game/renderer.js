@@ -1,3 +1,4 @@
+import { projectActor } from './stageLighting.js';
 import { firstPlatePose, firstAtlasPose } from './nexusFirstMotion.js';
 import { outfitPose, patrolFrame } from './nexusPatrolFrames.js';
 import { drawNexusGear } from './wardrobeAccessories.js';
@@ -824,6 +825,7 @@ const drawJadeGyrodiskSpriteWave17 = (ctx, x, y, character, animTime, facing, ta
 };
 
 export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targetHeight = 72, context = 'auto') => {
+  projectActor(ctx,x,y,targetHeight,context,brush=>drawPixelSprite(brush,0,0,character,animTime,facing,targetHeight,context));
   character = getSourceNativeSupportViewWave17(getSourceRuntimeViewWave16(character));
   if (character.sourceMedicBeamPoseWave17) facing = character.facing;
   if (drawSourceCaptureEnemyWave17(ctx, x, y, character, animTime, facing, targetHeight)) return;

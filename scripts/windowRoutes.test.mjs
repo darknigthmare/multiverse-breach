@@ -9,6 +9,7 @@ import { saveSeal, wearSeal } from '../src/game/sealFight.js';
 import { solution } from './fixtures/dawnRoutes.mjs';
 import { solutionSeal } from './fixtures/sealRoutes.mjs';
 import { windowStories } from '../src/game/windowStories.js';
+import { badge,circuit,emptyTurns,festivalBook,festivals,loom,pinFestival,saveFestival,turnPiece } from '../src/game/windowFestivals.js';
 import { souvenir } from '../src/game/windowKeepsakes.js';
 import {
   bridgeOpen, deliveries, homeOf, roofAccess, roofHint, roofJournal, roofLimit,
@@ -194,4 +195,51 @@ test('Each location has a separate, self-contained, downloadable keepsake',()=>{
     icons.add(strokes[0]);
   }
   assert.equal(icons.size,21);
+});
+
+test('21 vigils require both routes, validate connections after reload and grant two independent pins',()=>{
+  let state=original;
+  const rewards=new Set(),nets=new Set();
+  for(const post of posts){
+    const board=loom(post),story=festivals[post.id];
+    assert.equal(new Set(story.line).size,story.line.length);
+    assert.ok(story.line.length>6);
+    nets.add(story.line);
+    for(const text of [story.question,...story.answers])assert.ok(text.length===2&&text.every(Boolean));
+    let turns=emptyTurns;
+    for(let n=0;n<60;n++){
+      const {done,hint}=circuit(board,turns);
+      if(done)break;
+      assert.ok(hint>=0);
+      turns=turnPiece(board,turns,hint);
+    }
+    assert.ok(circuit(board,turns).done,post.id);
+    state=ticket(state,post,'AC');
+    for(const mode of deliveries){
+      assert.equal(saveFestival(state,post,turns,0),state);
+      state=branch(state,post,'AC',mode);
+      state=saveRoof(state,post,mode,roofHint(post,mode,startRoof(post)));
+    }
+    const partial=turnPiece(board,turns,board.findIndex(v=>v&&!v.ends));
+    assert.equal(saveFestival(state,post,partial,0),state);
+    assert.equal(saveFestival(state,post,'not a circuit',1),state);
+    assert.equal(saveFestival(state,post,turns,-1),state);
+    state=load(saveFestival(state,post,partial));
+    assert.equal(festivalBook(state,post).draft,partial);
+    assert.equal(pinFestival(state,post,1),state);
+    for(const n of [0,1]){
+      state=load(saveFestival(state,post,turns,n));
+      assert.equal(festivalBook(state,post).worn,n);
+      assert.equal(festivalBook(state,post).won[n],true);
+      assert.equal(festivalBook(state,post).draft,emptyTurns);
+      rewards.add(badge(post,n));
+    }
+    assert.deepEqual(festivalBook(state,post).won,[true,true]);
+    state=load(pinFestival(state,post,0));
+    assert.equal(festivalBook(state,post).worn,0);
+    assert.equal(festivalBook(pinFestival(state,post,null),post).worn,null);
+    assert.equal(festivalBook({...state,roofLine:{}},post),null);
+  }
+  assert.equal(nets.size,21);
+  assert.equal(rewards.size,42);
 });

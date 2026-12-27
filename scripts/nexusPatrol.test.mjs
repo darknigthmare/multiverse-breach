@@ -6,7 +6,7 @@ import { HEROES_DB } from '../src/game/heroes.js';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { applyPlayerAppearance } from '../src/game/wardrobe.js';
 import { NEXUS_WATCH } from '../src/game/nexusWatch.js';
-import { NEXUS_PATROL, NEXUS_VISITS, nexusOutfitFor, nexusOutfitsFor, resolveNexusOutfit } from '../src/game/nexusEditions.js';
+import { NEXUS_PATROL, NEXUS_VISITS, NEXUS_MIDNIGHT, nexusOutfitFor, nexusOutfitsFor, resolveNexusOutfit } from '../src/game/nexusEditions.js';
 import { getHeroSpriteSheetSources, getSpriteSheetLayout } from '../src/game/spriteAssets.js';
 import { patrolPose, patrolSvg } from '../src/game/nexusPatrolArt.js';
 import { patrolFrame } from '../src/game/nexusPatrolFrames.js';
@@ -20,7 +20,7 @@ test('81 second Nexus outfits retain the original bodies, identities and gamepla
   for (const item of outfits) {
     const hero = actors.find(actor => actor.id === item.heroId);
     const original = nexusOutfitFor(hero);
-    assert.deepEqual(nexusOutfitsFor(hero), [original, item, NEXUS_VISITS.find(v=>v.heroId===hero.id)]);
+    assert.deepEqual(nexusOutfitsFor(hero), [original, item, NEXUS_VISITS.find(v=>v.heroId===hero.id), NEXUS_MIDNIGHT.find(v=>v.heroId===hero.id)]);
     assert.equal(resolveNexusOutfit(hero, original.id), original);
     assert.equal(resolveNexusOutfit({ ...hero, universe: 'wrong' }, item.id), null);
     const dressed = applyPlayerAppearance(hero, item.id, {});

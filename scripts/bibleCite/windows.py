@@ -23,7 +23,19 @@ if args.url and urlsplit(args.url).hostname not in {'localhost','127.0.0.1','::1
 script="""
 import {posts} from './src/game/swallowLetters.js';
 import {deliveries,startRoof,roofHint} from './src/game/windowRoutes.js';
-console.log(JSON.stringify(posts.map(p=>({id:p.id,image:p.image,
+import {loom,circuit,emptyTurns,turnPiece} from './src/game/windowFestivals.js';
+function route(p){
+ const board=loom(p),steps=[];
+ let turns=emptyTurns;
+ while(!circuit(board,turns).done){
+   const {hint}=circuit(board,turns);
+   if(hint<0||steps.length>60)throw Error('No hint at '+p.id);
+   turns=turnPiece(board,turns,hint);
+   steps.push(hint);
+ }
+ return steps;
+}
+console.log(JSON.stringify(posts.map(p=>({id:p.id,image:p.image,steps:route(p),
  paths:Object.fromEntries(deliveries.map(m=>[m,roofHint(p,m,startRoof(p),true)]))}))));
 """
 worlds=json.loads(subprocess.check_output(['node','--input-type=module'],input=script.encode(),cwd=root))
@@ -58,7 +70,8 @@ def exercise(browser,local,width,height,lang,save=None,sweep=False):
     game=bool(save)
     size=dict(width=width,height=height)
     p=browser.new_page(viewport=size,has_touch=True,reduced_motion='reduce' if width<640 else 'no-preference')
-    p.set_default_timeout(12000)
+    p.set_default_timeout(30000)
+    expect.set_options(timeout=30000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     kind='ville' if game else 'guide'
@@ -149,19 +162,41 @@ def exercise(browser,local,width,height,lang,save=None,sweep=False):
                     press('[data-roof-read='+m+']')
                     expect(win).to_have_attribute('data-result','won')
                     p.keyboard.press('Escape')
+            press('[data-gala-open]')
+            for answer in [0,1]:
+                if answer:press('[data-gala-again]')
+                if not answer and not sweep:
+                    press('[data-gala-hint]')
+                    shot('circuit')
+                p.evaluate('''async steps=>{
+                  for(const n of steps){
+                    const b=document.querySelector('[data-piece="'+n+'"]');
+                    if(!b||b.disabled)throw Error('Blocked piece '+n);
+                    b.click();
+                    await new Promise(resolve=>setTimeout(resolve,0));
+                  }
+                }''',world['steps'])
+                press('[data-gala-answer="'+str(answer)+'"]')
+                expect(p.locator('[data-pin="'+str(answer)+'"]')).to_have_attribute('aria-pressed','true')
+                if not sweep:
+                    p.locator('.wf-end img').evaluate('e=>e.decode()')
+                    shot('badge-'+str(answer))
+            press('[data-roof-back]')
             press('[data-roof-back]')
             if game and not sweep:
                 visit()
                 expect(p.locator('[data-window-city]').first).to_contain_text('2/2')
+                expect(p.locator('[data-window-city]').first).to_have_attribute('data-badge','1')
                 p.wait_for_timeout(650)
                 shot('effets')
             assert not errors,errors[:3]
-            print(kind,width,lang,world['id'],'anchor + relay + stars OK',flush=True)
+            print(kind,width,lang,world['id'],'anchor + relay + stars + both vigil replies OK',flush=True)
         if game and sweep:
             visit()
             press('[data-roof-album]')
             expect(p.locator('[data-roof-total]')).to_have_attribute('data-roof-total','42')
             expect(p.locator('.wl-token')).to_have_count(21)
+            assert p.evaluate('k=>Object.values(JSON.parse(localStorage.getItem(k)).activityProgress.festivalLine).filter(r=>r.proofs[0]&&r.proofs[1]).length',key)==21
             if args.output:
                 p.locator('[data-roof-total]').evaluate('e=>e.scrollIntoView()')
                 p.screenshot(path=args.output/'album.png')

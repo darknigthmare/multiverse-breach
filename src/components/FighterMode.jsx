@@ -1,3 +1,4 @@
+import { lightStage } from '../game/stageLighting.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeldControlButton from './HeldControlButton.jsx';
 import { EngineFighter, resolveFighterCosmetics } from '../game/engineFighter';
@@ -867,6 +868,7 @@ export default function FighterMode({
             elapsedSeconds: visualElapsedSeconds,
             reducedMotion
           });
+          lightStage(ctx,canvas.width,panoramaHeight,fighterMusicStage?.accent,visualElapsedSeconds,reducedMotion);
           ctx.save();
           ctx.setTransform(scale, 0, 0, scale, x, y);
           engine.draw(ctx, visualElapsedSeconds * 60, { reducedMotion, canvasCaptions: false, externalHud: true, camera });

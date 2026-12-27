@@ -1,3 +1,4 @@
+import { drawTitan } from './extinctionTitanArt.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 
 /**
@@ -73,9 +74,10 @@ export function getExtinctionEnemyFrame(projection, enemy, width, height, jumpHe
   const focal = extinctionFocalLength(width);
   const scale = Math.min(height / 140, focal * Math.sqrt(size) / (54 * projection.camZ));
   const x = width / 2 + projection.aim * focal;
-  if (x + 16 * scale <= 0 || x - 16 * scale >= width) return null;
+  const radius = (enemy.titan ? 38 : 16) * scale;
+  if (x + radius <= 0 || x - radius >= width) return null;
   const core = height / 2 + Math.min(height * 0.28, jumpHeight * focal / projection.camZ);
-  return { x, y: core - 28 * scale, w: 32 * scale, h: 76 * scale, scale };
+  return { x, y: core - 28 * scale, w: radius * 2, h: 76 * scale, scale };
 }
 
 function plate(ctx, points, fill, stroke) {
@@ -133,6 +135,7 @@ function shellDetails(ctx, enemy, tick) {
 }
 
 export function drawExtinctionEnemy(ctx, enemy, frame, tick) {
+  if (enemy.titan) return drawTitan(ctx, enemy, frame, tick);
   const shape = wardenShells[enemy.warden] || silhouettes[enemy.kind] || silhouettes.Traqueur;
   const champion = enemy.kind === 'Champion de Trame';
   ctx.save();

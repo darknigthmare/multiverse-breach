@@ -1,5 +1,6 @@
 """Export and verify the 81 independent sheets in the local, offline costume guide."""
 import argparse
+import json
 from pathlib import Path
 from shutil import which
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -10,7 +11,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--guide', type=Path, default=Path('docs/bible/costumes.html'))
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--shots', type=Path)
-parser.add_argument('--series', choices=['origine', 'patrouille', 'traversee'], default='patrouille')
+parser.add_argument('--series', choices=['origine', 'patrouille', 'traversee', 'minuit'], default='patrouille')
 args = parser.parse_args()
 if args.shots:
     args.shots.mkdir(exist_ok=True, parents=True)
@@ -25,7 +26,30 @@ with sync_playwright() as pw, ZipFile(args.output, 'w', compression=ZIP_DEFLATED
     page.select_option('#scope', 'patrol')
     ids = page.evaluate('matches.map(r=>r.id)')
     assert len(set(ids)) == 81
-    archive.writestr('LIRE.txt', args.series.upper() + """ · 81 tenues animées
+    courier = args.series == 'minuit'
+    if courier:
+        archive.writestr('LIRE.txt', '''MESSAGERS DE MINUIT · 81 tenues animées.
+Chaque planche contient 8 lignes et 8 images de 240 × 300 pixels par ligne.
+Lignes en ordre avec la durée indicative en pas de 1/60 s
+1. Repos (9)
+2. Course (4)
+3. Attaque (3)
+4. Garde (6)
+5. Spéciale (4, synchronisée avec le combat en jeu)
+6. Impact (4)
+7. Saut (5)
+8. À terre (tenir la dernière pose)
+Origine centrale x = 120, ligne des pieds y = 292. Le moteur gère la hauteur du saut.
+Chaque SVG comporte quatre groupes éditables, dos, corps, équipement et lumière.
+Le PNG est le rendu complet de la même planche.
+''')
+        orders = page.evaluate('''() => matches.map(r=>{
+            const [name,story,material,colours,body,pattern,brooch]=midnight[r.id];
+            return {id:r.id,world:r.universe,name,story,material,colours,body,pattern,brooch};
+        })''')
+        archive.writestr('minuit.json',json.dumps(orders,ensure_ascii=False,indent=2))
+    else:
+        archive.writestr('LIRE.txt', args.series.upper() + """ · 81 tenues animées
 PNG transparents de 1 440 × 2 400 pixels, six colonnes de 240 × 300 pixels par ligne.
 Lignes de haut en bas avec durée de chaque image en pas de 1/60 s
 1. Repos (10)
@@ -85,9 +109,28 @@ Pour les séries Patrouille et Traversée, l’option Image SVG exporte la pose 
             page.evaluate("document.getElementById('patrol-png').click()")
         assert downloaded.value.suggested_filename == hero + '-' + args.series + '.png'
         png = downloaded.value.path().read_bytes()
-        assert png[:4] == b'\x89PNG' and int.from_bytes(png[16:20], 'big') == 1440
+        assert png[:4] == b'\x89PNG' and int.from_bytes(png[16:20], 'big') == (1920 if courier else 1440)
         assert int.from_bytes(png[20:24], 'big') == 2400
         archive.writestr(downloaded.value.suggested_filename, png)
+        downloaded.value.delete()
+        if courier:
+            vector = page.evaluate("""id=>{
+              const {face,hair,tool,mark}=visitors[id][2];
+              const [,,,colours,body,night,brooch]=midnight[id];
+              const rig={face,hair,tool,mark,colours,body,night,brooch,cut:'coat',back:'scarf'};
+              const planes={back:[],body:[],gear:[],light:[]};
+              for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+                for(const [fill,path,edge,m,layer] of patrolPaths(rig,row,col)){
+                  const t=[...m];t[4]+=80*col;t[5]+=100*row;
+                  planes[layer].push('<path transform="matrix('+t.join(' ')+')" fill="'+fill+'" '+
+                    (edge?'stroke-width="'+edge+'"':'stroke="none"')+' d="'+path+'"/>');
+                }
+              }
+              return '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="2400" viewBox="0 0 640 800" stroke="#0a142a" stroke-linejoin="round">'+
+                Object.entries(planes).map(([label,paths])=>'<g id="'+label+'">'+paths.join('')+'</g>').join('')+'</svg>';
+            }""",hero)
+            assert vector.count('<g id=')==4 and 'undefined' not in vector and 'NaN' not in vector
+            archive.writestr(hero+'-minuit.svg',vector)
         issues = page.evaluate('window.issues')
         assert not issues, (hero, issues[:3])
         print(hero, 'OK', flush=True)

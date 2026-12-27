@@ -8,7 +8,7 @@ import { wardrobeAccessories, applyPlayerAppearance, wardrobeSelectionStatus } f
 import { drawNexusGear, readNexusGear, writeNexusGear } from '../src/game/wardrobeAccessories.js';
 import { drawWardrobeBoosterBonus, getWardrobeUnlockCatalogue } from '../src/game/wardrobeBoosterRewards.js';
 import { NEXUS_WATCH } from '../src/game/nexusWatch.js';
-import { NEXUS_VISITS, nexusOutfitFor, nexusOutfitsFor, resolveNexusOutfit } from '../src/game/nexusEditions.js';
+import { NEXUS_VISITS, NEXUS_MIDNIGHT, nexusOutfitFor, nexusOutfitsFor, resolveNexusOutfit } from '../src/game/nexusEditions.js';
 import { getHeroSpriteSheetSources, getSpriteSheetLayout } from '../src/game/spriteAssets.js';
 import { sanitizeSaveCore } from '../src/game/saveValidation.js';
 import { SPRITE_PALETTES } from '../src/game/spritePalette.js';
@@ -123,7 +123,7 @@ test('all Watch bodies have distinct silhouettes and preserve the original outfi
   for (const item of NEXUS_WATCH) {
     const hero = actor(item.heroId);
     const original = nexusOutfitFor(hero);
-    assert.deepEqual(nexusOutfitsFor(hero), [original, item, NEXUS_VISITS.find(v=>v.heroId===hero.id)]);
+    assert.deepEqual(nexusOutfitsFor(hero), [original, item, NEXUS_VISITS.find(v=>v.heroId===hero.id), NEXUS_MIDNIGHT.find(v=>v.heroId===hero.id)]);
     assert.equal(resolveNexusOutfit(hero, original.id), original);
     assert.equal(resolveNexusOutfit({ ...hero, universe: 'wrong' }, item.id), null);
     const equipped = applyPlayerAppearance(hero, item.id, {});

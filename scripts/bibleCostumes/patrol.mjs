@@ -2,7 +2,7 @@
 // rigs. A normal application build reads these files without requiring Node.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { NEXUS_WATCH } from '../../src/game/nexusWatch.js';
-import { NEXUS_PATROL, NEXUS_VISITS } from '../../src/game/nexusEditions.js';
+import { NEXUS_PATROL, NEXUS_VISITS, NEXUS_MIDNIGHT } from '../../src/game/nexusEditions.js';
 import { patrolSvg } from '../../src/game/nexusPatrolArt.js';
 
 function output(path, value) {
@@ -39,5 +39,5 @@ for(const outfit of NEXUS_WATCH){
   if(from!==shapes.length)throw Error('Check marine rig '+outfit.heroId);
 }
 output('src/game/nexusWatchParts.js','// Generated from public/visuals/nexus/veille/*.svg by scripts/bibleCostumes/patrol.mjs.\nexport const watchParts = '+JSON.stringify(parts,null,1)+';\n');
-for(const costume of [...NEXUS_PATROL,...NEXUS_VISITS])output('public'+costume.src,patrolSvg(costume.patrol,0,0));
-console.log(NEXUS_PATROL.length+' uniforms and '+NEXUS_WATCH.length+' marine rigs and '+NEXUS_VISITS.length+' visiting designs');
+for(const costume of [...NEXUS_PATROL,...NEXUS_VISITS,...NEXUS_MIDNIGHT])output('public'+costume.src,patrolSvg(costume.patrol,0,0));
+console.log(NEXUS_PATROL.length+' uniforms and '+NEXUS_WATCH.length+' marine rigs and '+NEXUS_VISITS.length+' visiting designs and '+NEXUS_MIDNIGHT.length+' couriers');

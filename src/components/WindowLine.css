@@ -52,3 +52,21 @@
 .wl-pages section>div{color:#accbdc;font-size:14px}
 .wl-pages strong{font:600 19px/1.2 Georgia,serif;color:#fff4d8;overflow-wrap:anywhere}
 .wl-pages section .wl-token,.wl-pages section>button:only-of-type{margin-top:auto}
+.wf-layout{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;padding:14px}
+.wf-board,.wf-end{display:grid;gap:3px;padding:clamp(7px,2vw,24px);background-size:cover;background-position:center;border-radius:12px}
+.wf-board{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wf-board button{aspect-ratio:1;padding:0;min-height:0;color:#83a2b8;background:#0b1c2bef;touch-action:manipulation}
+.wf-board button:disabled{opacity:1;border-color:#ffc564}
+.wf-board button[data-lit=true]{background:#08535d;color:#99ffea;border-color:#4fe6dc}
+.wf-board button[data-hint=true],.wf-board button:focus-visible{outline:3px solid #ffca67;outline-offset:-3px}
+.wf-board svg{display:block;width:100%;pointer-events:none}
+.wf-end{place-items:center}
+.wf-end img{width:min(70%,245px)}
+.wf-layout .wl-token{padding-inline:6px;min-height:44px}
+.wf-layout h3{font-size:clamp(18px,2.1vw,25px)}
+.wf-layout .wl-stats button{padding-inline:8px;font-size:13px}
+@media(max-width:750px){
+  .wf-layout{grid-template-columns:minmax(0,1fr);padding:7px;gap:8px}
+  .wf-board{max-width:440px;margin:auto}
+  .wf-layout .wl-job{gap:4px}
+}

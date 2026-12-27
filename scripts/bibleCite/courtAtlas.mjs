@@ -1,3 +1,5 @@
+import { paintArcadePanorama, landmarks } from '../../src/game/mosaicArcadesPanorama.js';
+import { courtDrawing } from '../../src/game/mosaicCourtDrawings.js';
 // Bundle on demand in courtAtlas.py. Use the same entry, furniture,
 // locations and lighting as the live street, with the animation frozen.
 import { interiorPlans } from '../../src/game/mosaicInteriorPlans.js';
@@ -75,6 +77,19 @@ export function frontCard(world){
   label.append(name,title);article.append(copy,label);document.querySelector('main').append(article);
 }
 
+const skyline=Object.assign(document.createElement('canvas'),{width:432,height:144});
+function horizon(plan){
+  paintArcadePanorama(skyline.getContext('2d'),plan);
+  return skyline;
+}
+export function panoramaCard(world){
+  const plan=arcadePlan(interiorFor(world)),article=document.createElement('article');
+  const label=document.createElement('div'),name=document.createElement('b'),title=document.createElement('span');
+  const copy=skyline.cloneNode();copy.getContext('2d').drawImage(horizon(plan),0,0);
+  name.textContent=world;title.textContent=courtDrawing(world)[0];
+  label.append(name,title);article.append(copy,label);document.querySelector('main').append(article);
+}
+
 export function layers(world){
   const plan=arcadePlan(interiorFor(world)),room=courtFor(plan);
   const x=250,y=32,w=glass.width,h=glass.height;
@@ -123,7 +138,9 @@ export function layers(world){
     frontage:{file:id+'/facades.png',width:648,height:168,
       shops:plan.shops.map(shop=>({name:names(shop.label),x:216*shop.k,y:0,width:216,height:168,
         streetX:shop.x*24+12-108,streetY:shop.y*24+12-84}))},
-    room:{file:id+'/salle.png',width:544,height:432},glass:{file:id+'/vitrail.png',x,y,width:w,height:h,emblem:courtBlueprints[world][4]||null,panes:courtGlass(world)},
+    room:{file:id+'/salle.png',width:544,height:432},glass:{file:id+'/vitrail.png',x,y,width:w,height:h,emblem:courtDrawing(world)[0],authored:true,panes:courtGlass(world)},
+    panorama:{file:id+'/panorama.png',width:432,height:144,
+      buildings:[...courtDrawing(world)[1]].map((k,i)=>({name:landmarks[k],code:k,x:87+i*129,y:133}))},
     stage:pos(room.stage),
     gallery:{file:id+'/etage.png',width:544,height:432,authored:true,trade:names(g.trade[0]),theme:g.theme,
       plan:g.grid,stair:pos(galleryStair),items:g.trade.slice(4).map(names),
@@ -135,5 +152,5 @@ export function layers(world){
     bridges:Array.from(room.bridges,([p,offset])=>({...pos(p),offset})),
     grid:Array.from({length:courtHeight},(_,j)=>room.cells.slice(j*courtWidth,(j+1)*courtWidth).join(''))
   };
-  return {meta,room:lower,glass:png(glass),gallery:png(base),residents:png(frame),frontage:png(drawFrontage(plan))};
+  return {meta,room:lower,glass:png(glass),gallery:png(base),residents:png(frame),frontage:png(drawFrontage(plan)),panorama:png(horizon(plan))};
 }

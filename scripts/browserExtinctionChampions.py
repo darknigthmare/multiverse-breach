@@ -47,7 +47,7 @@ def campaign(page, args, mode):
     page.set_default_timeout(30000)
     errors = []
     page.on('pageerror', lambda e: errors.append(e.stack))
-    prefix = mode + ('-mobile' if mobile else '') + ('-3d' if args.webgl else '')
+    prefix = ('titan-' if args.titan else '') + mode + ('-mobile' if mobile else '') + ('-3d' if args.webgl else '')
 
     def shot(name):
         page.screenshot(path=args.output / f'{prefix}-{name}.png')
@@ -64,7 +64,9 @@ def campaign(page, args, mode):
         return page.evaluate('''() => {
           const s = window.__sceneQA.state();
           return { ...s.assault, z:s.jumpHeight, mode:s.runMode, layout:s.arena.layout,
-            champion:s.enemies.find(e=>e.warden)?.warden };
+            champion:s.enemies.find(e=>e.warden)?.warden, titan:s.enemies.find(e=>e.titan)?.titan,
+            stage:s.siege?.phase, shattered:s.siege?.shattered,
+            prisms:s.siege?.nodes.map(n=>({hp:n.hp,x:n.wx,y:n.wy,height:n.height,battery:n.battery})) };
         }''')
 
     def move(current, x, y, count):
@@ -123,6 +125,8 @@ def campaign(page, args, mode):
         press('[data-mode=fps]')
         press(f'[data-variant={mode}]')
         page.locator('select[data-fps-starting-weapon]').select_option('plasma')
+        if args.titan:
+            page.locator('select[data-fps-encounter]').select_option('titan')
         if args.resonance:
             press('[data-fps-layout=resonance]')
         if args.webgl:
@@ -152,6 +156,19 @@ def campaign(page, args, mode):
         key('Escape')
         canvas.focus()
         advance()
+        if args.titan:
+            prisms = read()['prisms']
+            assert len(prisms) == 4 and len([n for n in prisms if n['height'] < 1]) == 2
+            # Fire along one low battery before the Titan arrives. Preserve
+            # the other flank to see it rise and collapse in the encounter.
+            aim(page, state(page), prisms[0]['x'], prisms[0]['y'])
+            for _ in range(5):
+                if read()['shattered']:
+                    break
+                key('Space')
+                advance(2)
+            assert read()['shattered'] >= 1
+            shot('arc')
         phases = set()
         for turn in range(500):
             s = state(page)
@@ -216,6 +233,11 @@ def campaign(page, args, mode):
             if a['phase'] and a['phase'] not in phases:
                 phases.add(a['phase'])
                 assert a['champion'] == mode
+                if args.titan:
+                    assert a['titan'] == mode and a['stage'] == a['phase']
+                    if a['phase'] == 3:
+                        assert all(not n['hp'] if n['battery'] else n['height'] < 1 for n in a['prisms'])
+                    print('TITAN', mode, a['phase'], a['prisms'], flush=True)
                 advance(4)
                 shot('phase' + str(a['phase']))
             if s['ammo'] == 0 and s['reserveAmmo']:
@@ -228,7 +250,7 @@ def campaign(page, args, mode):
                 key('f')
             if s['protocols']['charge'] >= 100 and (mode != 'infestation' or len(targets) > 3):
                 key('x')
-            if a['z'] == 0 and (any(distance(g) < g['r'] and 4 < g['timer'] < 25 for g in s['glitchZones']) or (hit_in < 22 and threat['key'] in ['nova', 'quake'])):
+            if a['z'] == 0 and (any(distance(g) < g['r'] and 4 < g['timer'] < 25 for g in s['glitchZones']) or (hit_in < 22 and (threat.get('jumpable') or threat['key'] in ['nova', 'quake']))):
                 key('j')
             if s['ammo'] == 0 and not s['reserveAmmo'] and s['weaponType'] != 'pistol':
                 key('v')
@@ -259,6 +281,7 @@ if __name__ == '__main__':
     parser.add_argument('--mode', choices=MODES, action='append')
     parser.add_argument('--mobile', action='store_true')
     parser.add_argument('--webgl', action='store_true')
+    parser.add_argument('--titan', action='store_true', help='Face the Titan and shatter one prism')
     parser.add_argument('--resonance', action='store_true')
     parser.add_argument('--breach', action='store_true', help='Extract both cores in Nexus Resonance')
     parser.add_argument('--output', type=Path, default=Path('/tmp/extinction-champions'))

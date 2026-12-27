@@ -79,6 +79,12 @@ with sync_playwright() as pw:
       window.before=JSON.stringify([race.player.x,race.player.y,race.time,race.player.lap]);
     }""")
     assert frame('standard-return')['drawCalls'] == baseline['drawCalls']
+    page.evaluate("document.documentElement.dataset.gameEffects='15'")
+    enhanced=frame('kart-enhanced')
+    assert enhanced['effects']==15 and not enhanced['qualityFallback'],enhanced
+    page.evaluate("document.documentElement.dataset.gameEffects='0'")
+    assert frame('kart-reset')['quality']=='standard'
+    assert (args.output/'baseline.png').read_bytes()==(args.output/'kart-reset.png').read_bytes()
     page.evaluate("""async () => {
       renderer.setQuality('cinematic');
       const ext=gl.getExtension('WEBGL_lose_context');

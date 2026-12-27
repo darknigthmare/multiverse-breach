@@ -1,3 +1,4 @@
+import { EXTINCTION_TITANS, TITAN_ATTACKS, tickTitanSiege, titanZones } from './extinctionTitans.js';
 import { EXTINCTION_WARDENS, wardenZones, insideWardenZone } from './extinctionWardens.js';
 import { getExtinctionCircle } from './extinctionResonance.js';
 import { hasExtinctionSight, jumpExtinction } from './extinctionArena.js';
@@ -34,7 +35,7 @@ const pattern = (shape, range, size, charge, damage, color, fr, en) =>
   ({ shape, range, size, charge, damage, color, fr, en });
 
 export const EXTINCTION_PATTERNS = Object.freeze({
-  ...DISTRICT_STRIKES,
+  ...DISTRICT_STRIKES, ...TITAN_ATTACKS,
   rush: pattern('lane', 6, .77, 65, 5, '#ff9972', 'Charge', 'Rush'),
   sniper: pattern('lane', 23, .42, 87, 8, '#ffe577', 'Tir précis', 'Snipe'),
   quake: pattern('ring', 4.4, 4.5, 76, 8, '#d5a3ff', 'Séisme', 'Quake'),
@@ -63,7 +64,8 @@ function telegraph(state, enemy, key) {
   const p = { key, source: enemy.id, wx: enemy.wx, wy: enemy.wy, x: state.px, y: state.py,
     dx: d ? (state.px - enemy.wx) / d : 0, dy: d ? (state.py - enemy.wy) / d : 1,
     started: state.t, impact: state.t + ticks + (getExtinctionCircle(state)?.effect === 'chorus' ? 30 : 0) };
-  p.zones = spec.shape === 'district' ? districtStrikeZones(state, p, spec) : wardenZones(p, spec);
+  p.zones = spec.shape === 'titan' ? titanZones(p, spec)
+    : spec.shape === 'district' ? districtStrikeZones(state, p, spec) : wardenZones(p, spec);
   return p;
 }
 
@@ -90,11 +92,11 @@ export function inExtinctionStrike(state, attack) {
 function choose(state, boss, attackers) {
   const a = state.assault;
   if (boss && a.phase !== 2) {
-    const form = EXTINCTION_WARDENS[boss.warden];
+    const form = EXTINCTION_TITANS[boss.titan] || EXTINCTION_WARDENS[boss.warden];
     const sequence = a.phase === 1 ? form?.first || ['lance', 'cross'] : form?.rupture || ['nova', 'cross', 'lance'];
     const local = activeExtinctionAnchor(state);
     const turn = local ? Math.floor(a.bossTurn / 2) : a.bossTurn;
-    const key = local && a.bossTurn % 2 === 0 ? state.breach.mode : sequence[turn % sequence.length];
+    const key = local && a.bossTurn % 2 === (boss.titan ? 1 : 0) ? state.breach.mode : sequence[turn % sequence.length];
     const strike = telegraph(state, boss, key)
       || telegraph(state, boss, 'lance');
     if (strike) a.bossTurn++;
@@ -163,6 +165,13 @@ export function tickExtinctionAssault(state, onKill) {
   a.drones = attackers.filter(e => e.kind === PROTECTOR).length;
   if (boss?.shieldActive && !a.drones) boss.shieldActive = false;
   const phase = !boss ? 0 : !boss.bossShieldTriggered ? 1 : a.drones ? 2 : 3;
+  if (state.siege) tickTitanSiege(state, phase, f => {
+    for (const enemy of attackers) {
+      if (distance({ px: f.wx, py: f.wy }, enemy) <= f.radius && hasExtinctionSight(state, enemy, f)) {
+        damageExtinctionEnemy(state, enemy, 12, onKill);
+      }
+    }
+  });
   if (a.wave !== state.wave || phase !== a.phase) {
     Object.assign(a, { phase, wave: state.wave, pending: null, after: null,
       bossTurn: 0, index: 0, next: state.t + (phase ? 18 : 42) });
@@ -201,6 +210,10 @@ export function tickExtinctionAssault(state, onKill) {
   a.after = { ...p, hit };
   if (!hit) {
     a.dodges++;
+    if (state.siege && enemy.titan && TITAN_ATTACKS[p.key]) {
+      state.siege.exposedUntil = state.t + 120;
+      enemy.exposedUntil = state.siege.exposedUntil;
+    }
     return;
   }
   const raw = EXTINCTION_PATTERNS[p.key].damage * (a.level === 'veteran' ? 1.5 : 1);

@@ -1,3 +1,5 @@
+import { festivalBook } from '../game/windowFestivals.js';
+import { lightStage } from '../game/stageLighting.js';
 import { WindowPortal } from './WindowLine.jsx';
 import { posts as windowPosts } from '../game/swallowLetters.js';
 import { roofJournal } from '../game/windowRoutes.js';
@@ -82,6 +84,8 @@ import { deployExtinctionShield } from '../game/extinctionArena.js';
 import { createExtinctionAssault, tickExtinctionAssault, jumpExtinctionAssault, assaultReadout,
   FIELD_LOADOUTS, extinctionFieldArm } from '../game/extinctionAssault.js';
 import { EXTINCTION_WARDENS, approachExtinctionTarget, spawnExtinctionBrood, extinctionWardBrief } from '../game/extinctionWardens.js';
+import { EXTINCTION_TITANS, startTitanSiege, titanObjective } from '../game/extinctionTitans.js';
+import { drawTitan } from '../game/extinctionTitanArt.js';
 import { startExtinctionBreach, extinctionBreachBrief, extinctionBreachObjective } from '../game/extinctionBreach.js';
 import { drawAssaultHud } from '../game/extinctionAssaultHud.js';
 import { getExtinctionGuidance, drawExtinctionRouteRadar, selectExtinctionGuidance } from '../game/extinctionGuidance.js';
@@ -2225,16 +2229,17 @@ function MosaicCityHub({
   const office = windowPosts.find(post => currentDistrict === 'atrium' ? post.id === 'quai_zero' : post.world === district.universe);
   const windows = useMemo(() => office && onPostalProgress ? roofJournal(postalProgress,office) : {},[office,onPostalProgress,postalProgress]);
   const windowsRef = useRef(windows);
-  windowsRef.current = windows;
+  const badge=useMemo(()=>office?festivalBook(postalProgress,office,windows)?.worn:null,[office,postalProgress,windows]);
+  windowsRef.current = {post:office,windows,badge};
   const windowLink = Object.keys(windows).length > 0 && !workshopRun && !runtimeError && (
-    <button className="wl-city" data-window-city={office.id} aria-haspopup="dialog" type="button" onClick={()=>{
+    <button className="wl-city" data-window-city={office.id} data-badge={badge} aria-haspopup="dialog" type="button" onClick={()=>{
       closeCityMenu();
       sceneInputsRef.current.clear();
       stateRef.current.keys = {};
       stateRef.current.destination = null;
       stateRef.current.pendingInteraction = null;
       setRoofOpen(true);
-    }}>{lang === 'fr' ? 'Fenêtres de minuit' : 'Midnight windows'} · {Object.values(windows).filter(job=>job.best).length}/2</button>
+    }}>{lang === 'fr' ? 'Fenêtres de minuit' : 'Midnight windows'} · {Object.values(windows).filter(job=>job.best).length}/2{badge!=null?' ✦':''}</button>
   );
   const hubLog = lastMessage || district.place?.mood || (lang === 'fr'
     ? 'A.R.C.A. maintient la Cité-Mosaïque stable. Déplace ton Ancre et synchronise les signatures proches.'
@@ -3204,7 +3209,7 @@ function MosaicCityHub({
       ctx.save();
       ctx.translate(-state.camera.x, -state.camera.y);
       const sceneTime = state.t / 60;
-      const still = Boolean(reducedMotion?.matches);
+      const still = Boolean(reducedMotion?.matches)||document.documentElement?.dataset?.gameMotion==='reduced';
       drawMosaicCityTerrain(ctx, district, cityLayout, sceneTime, { reducedMotion: still, backdrop: cityBackdropRef.current });
       if (district.universe) {
         const place = district.place || getUniverseHubPlace(district.universe, lang);
@@ -3213,6 +3218,7 @@ function MosaicCityHub({
           { layout: cityLayout, player: state.player, reducedMotion: still, climate:state.climate });
         drawCitySky(ctx,state.climate,state.camera,cityLayout,sceneTime,still);
       }
+      lightStage(ctx,district.worldW,district.worldH,district.color,sceneTime,still,district);
       const bearing = getCityBearing(state, { district, zones, layout: cityLayout, atlas, lantern,
         letter: mirelleJourney?.stop, objective: walkingObjective, onward, lang });
       const notice = state.vistaNotice?.districtId === currentDistrict && state.vistaNotice.until > state.t
@@ -4059,6 +4065,24 @@ function MosaicCityHub({
 const EXTINCTION_BEACON_TARGET = 3;
 const EXTINCTION_INFESTATION_TARGET_FRAMES = 60 * 60;
 
+function TitanPortrait({ mode }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas.getContext('2d');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame;
+    function paint(time) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawTitan(ctx, { titan: mode }, { x: 118, y: 16, scale: 2.85 }, time * .06);
+      if (!reduced) frame = requestAnimationFrame(paint);
+    }
+    paint(0);
+    return () => cancelAnimationFrame(frame);
+  }, [mode]);
+  return <canvas aria-hidden="true" width="236" height="250" className="extinction-titan-portrait" ref={ref} />;
+}
+
 function ExtinctionRoyale({
   glassBook,
   lang,
@@ -4085,6 +4109,8 @@ function ExtinctionRoyale({
   });
   const [fpsStatus, setFpsStatus] = useState('idle');
   const [assaultLevel, setAssaultLevel] = useState('standard');
+  const [titanSelected, setTitanSelected] = useState(false);
+  const titanEnabled = titanSelected && assaultLevel !== 'patrol';
   const [startingWeapon, setStartingWeapon] = useState('pistol');
   const fpsRendererRef = useRef(null);
   const fpsUseWebGL = useRef(false);
@@ -4316,6 +4342,7 @@ function ExtinctionRoyale({
       fieldSummary: state.fieldSummary || null,
       nearbyLoot: nearbyLoot?.label || null,
       objectiveText: getRunObjectiveText(state),
+      titanText: state.siege ? titanObjective(state, lang) : '',
       breachText: state.breach ? extinctionBreachObjective(state, lang) : '',
       statusText: state.statusText || null,
       result: state.result || null,
@@ -4455,7 +4482,10 @@ function ExtinctionRoyale({
     const count = champion ? 1 : 6 + wave * 2;
     return Array.from({ length: count }, (_, index) => {
       const base = champion
-        ? { kind: 'Champion de Trame', warden: terrain.id, color: EXTINCTION_WARDENS[terrain.id].color, hp: 180 + wave * 35, speed: 0.0014, dmg: 10, size: 1.55 }
+        ? { kind: 'Champion de Trame', warden: terrain.id,
+          ...(titanEnabled ? { titan: terrain.id } : {}),
+          color: (titanEnabled ? EXTINCTION_TITANS : EXTINCTION_WARDENS)[terrain.id].color,
+          hp: (titanEnabled ? 260 : 180) + wave * 35, speed: 0.0014, dmg: 10, size: 1.55 }
         : archetypes[(index + wave) % archetypes.length];
       return placeExtinctionEntity({
         ...base,
@@ -4468,7 +4498,7 @@ function ExtinctionRoyale({
         shotTimer: 0
       }, terrain);
     });
-  }, [arena, universeFragments]);
+  }, [arena, universeFragments, titanEnabled]);
 
   const buildLoot = useCallback((wave = 1, terrain = arena) => ([
     { id: `heal-${wave}`, type: 'normal', effect: 'heal', label: lang === 'fr' ? 'Cache soin' : 'Heal cache', wx: -2.8, wy: 3.8 + wave * 0.6, color: '#2ecc71' },
@@ -4569,6 +4599,7 @@ function ExtinctionRoyale({
     next.protocols = createExtinctionProtocolState(signatureProfile, next.runId);
     next.assault = createExtinctionAssault(assaultLevel);
     startExtinctionBreach(next);
+    if (titanEnabled) startTitanSiege(next);
     if (startingWeapon !== 'pistol') equipExtinctionFieldPickup(next, extinctionFieldArm(startingWeapon, lang));
     next.fieldDirective = createExtinctionFieldDirective(next, { enabled: directiveEnabled, mode: runMode });
     next.operator = createOperator(next, duoEnabled);
@@ -4581,7 +4612,7 @@ function ExtinctionRoyale({
     stateRef.current = next;
     setRunSnapshot(buildRunSnapshot(next));
     sound.playSfx('levelup');
-  }, [arena, assaultLevel, startingWeapon, glassBook, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, duoEnabled, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
+  }, [arena, assaultLevel, titanEnabled, startingWeapon, glassBook, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, duoEnabled, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
 
   const finishRun = useCallback((result) => {
     const state = stateRef.current;
@@ -4700,7 +4731,9 @@ function ExtinctionRoyale({
         tickExtinctionProtocols(state, triggerEnemyDrop);
 
         if (state.assault && spawnExtinctionBrood(state, buildEnemies)) {
-          state.statusText = lang === 'fr' ? 'La Matriarche émerge · tiens jusqu’à 60 s.' : 'Brood Mother rising · survive until 60s.';
+          state.statusText = state.siege
+            ? EXTINCTION_TITANS.infestation[lang] + (lang === 'fr' ? ' · tiens jusqu’à 60 s.' : ' · survive until 60s.')
+            : lang === 'fr' ? 'La Matriarche émerge · tiens jusqu’à 60 s.' : 'Brood Mother rising · survive until 60s.';
           sound.playSfx('special');
         }
         // Boss Shielding Phase Check
@@ -4816,7 +4849,8 @@ function ExtinctionRoyale({
             } else if ((runMode === 'extraction' && nextWave >= 4) || (runMode === 'hunt' && state.wave >= 2) || (runMode === 'last_signal' && nextWave >= 5)) {
               state.enemies = buildEnemies(nextWave, true, state.arena);
               state.wave = nextWave;
-              state.statusText = lang === 'fr' ? 'Champion de Trame détecté.' : 'Thread Champion detected.';
+              state.statusText = state.siege ? EXTINCTION_TITANS[runMode][lang]
+                : lang === 'fr' ? 'Champion de Trame détecté.' : 'Thread Champion detected.';
             } else {
               state.wave = nextWave;
               state.enemies = buildEnemies(nextWave, runMode === 'hunt' && nextWave >= 3, state.arena);
@@ -5413,11 +5447,18 @@ function ExtinctionRoyale({
     };
   })();
 
+  const encounter = (titanEnabled ? EXTINCTION_TITANS : EXTINCTION_WARDENS)[runMode];
   const wardenBrief = (
     <div className="extinction-warden-brief" data-fps-warden={runMode}
-      style={{ '--warden-color': EXTINCTION_WARDENS[runMode].color }}>
-      <strong>{EXTINCTION_WARDENS[runMode][lang]}</strong>
-      <span>{EXTINCTION_WARDENS[runMode].hint[lang]}</span>
+      style={{ '--warden-color': encounter.color }}>
+      <strong>{encounter[lang]}</strong>
+      {titanEnabled && <div className="extinction-titan-dossier">
+        <TitanPortrait mode={runMode} />
+        <span><b>{encounter.world}</b><br />{encounter.hint[lang]}</span>
+      </div>}
+      <span>{titanEnabled ? (lang === 'fr'
+        ? 'Chaque prisme central protège le Titan de 15 % des dégâts. Tire sur les triangles cyan ou frappe le sol. Leur destruction électrise le sol contre les ennemis. Esquive une attaque du Titan pour infliger ×1,5 pendant 2 s.'
+        : 'Each centre prism absorbs 15% of Titan damage. Shoot the cyan triangles or slam. Destroying them electrifies the floor against enemies. Dodge a Titan attack for ×1.5 damage for 2s.') : encounter.hint[lang]}</span>
       {arena.localMode && <span className="extinction-breach-brief">{extinctionBreachBrief(arena, lang)}</span>}
       {extinctionWardBrief(arena, lang).map(c => <small key={c.number}>
         <b>{c.number} · {c.label}</b> · {c.effect}
@@ -5481,6 +5522,7 @@ function ExtinctionRoyale({
           ? 'Quand PARER apparaît, active ton rôle avec Maj ou le bouton PARER pour bloquer le prochain contact. En recharge, éloigne-toi ou passe derrière un pylône. Les failles restent à esquiver avec J.'
           : 'When PARRY appears, activate your role with Shift or tap PARRY to block the next contact. During cooldown, move away or get behind a pillar. Jump over rifts with J.'}</p>
         {runSnapshot.objectiveText && <p data-extinction-current-objective>{runSnapshot.objectiveText}</p>}
+        {runSnapshot.titanText && <p className="extinction-titan-status">{runSnapshot.titanText}</p>}
         {runSnapshot.breachText && <p className="extinction-breach-brief">{runSnapshot.breachText}</p>}
         {runSnapshot.fieldWeapon && <p data-field-weapon-details>{lang === 'fr' ? 'Arme rangée' : 'Stowed weapon'} : {runSnapshot.fieldWeapon.name}
           {' · '}{runSnapshot.fieldWeapon.ammo}/{runSnapshot.fieldWeapon.maxAmmo}{' · '}{lang === 'fr' ? 'réserve' : 'reserve'} {runSnapshot.fieldWeapon.reserveAmmo}
@@ -5548,6 +5590,15 @@ function ExtinctionRoyale({
                 : (lang === 'fr' ? 'Sors des zones de tir. J pour sauter, J pour monter, J pour frapper le sol.' : 'Clear incoming fire. J to jump, J to boost, J to slam.')}
                 {assaultLevel === 'veteran' && (lang === 'fr' ? ' Dégâts des ripostes +50 %.' : ' Counterfire damage +50%.')}</small>
             </label>
+            {assaultLevel !== 'patrol' && <label className="extinction-destination">
+              <strong>{lang === 'fr' ? 'Adversaire' : 'Opponent'}</strong>
+              <select data-fps-encounter="" value={titanSelected ? 'titan' : 'warden'}
+                onChange={event => setTitanSelected(event.target.value === 'titan')}>
+                <option value="warden">{EXTINCTION_WARDENS[runMode][lang]}</option>
+                <option value="titan">Titan · {EXTINCTION_TITANS[runMode][lang]}</option>
+              </select>
+              <small>{lang === 'fr' ? 'Titan · terrain évolutif, quatre prismes destructibles.' : 'Titan · shifting arena, four destructible prisms.'}</small>
+            </label>}
             <label className="extinction-destination">
               <strong>{lang === 'fr' ? 'Arme de départ' : 'Starting weapon'}</strong>
               <select data-fps-starting-weapon="" value={startingWeapon} onChange={event => setStartingWeapon(event.target.value)}>
@@ -5655,6 +5706,7 @@ function ExtinctionRoyale({
                 {' · '}{runSnapshot.circle.call && runSnapshot.circle.call[lang] + ' · '}{runSnapshot.circle.label[lang]}
               </b>}
             </span>
+            {runActive && runSnapshot.titanText && <small className="extinction-titan-status" data-fps-titan={runMode}>{runSnapshot.titanText}</small>}
             {runActive && runSnapshot.breachText && <small className="extinction-breach-brief" data-fps-breach>{runSnapshot.breachText}</small>}
             {runSnapshot.statusText && <small>{runSnapshot.statusText}</small>}
             {runActive && !intelOpen && fpsView === 'webgl' && ['lost', 'failed'].includes(fpsStatus) &&

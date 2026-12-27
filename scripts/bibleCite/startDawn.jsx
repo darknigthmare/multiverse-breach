@@ -27,6 +27,7 @@ function practiceTickets(practiceKey,column){
   }
   try{store[column]=JSON.parse(localStorage.getItem(practiceKey))||{};}catch{/* private browser */}
   try{store.roofLine=JSON.parse(localStorage.getItem(practiceKey+'-windows'))||{};}catch{/* memory only */}
+  try{store.festivalLine=JSON.parse(localStorage.getItem(practiceKey+'-vigils'))||{};}catch{/* memory only */}
   return store;
 }
 
@@ -39,7 +40,8 @@ export default function SampleDawn({en,seal,roofs}){
   const i=Number(en),t=(fr,english)=>en?english:fr;
   const dialog=useRef(null);
   useEffect(()=>{
-    try{localStorage.setItem(practiceKey,JSON.stringify(book[column]));localStorage.setItem(practiceKey+'-windows',JSON.stringify(book.roofLine));}catch{/* memory only */}
+    try{localStorage.setItem(practiceKey,JSON.stringify(book[column]));localStorage.setItem(practiceKey+'-windows',JSON.stringify(book.roofLine));
+      localStorage.setItem(practiceKey+'-vigils',JSON.stringify(book.festivalLine));}catch{/* memory only */}
   },[book,column,practiceKey]);
   useEffect(()=>{
     if(!ticket)return;

@@ -1,3 +1,4 @@
+import { EXTINCTION_TITANS } from './extinctionTitans.js';
 import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_RADIUS, EXTINCTION_PASSAGE_TICKS, EXTINCTION_SWITCH_RADIUS, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
 import { extinctionFocalLength, extinctionScreenY, intersectExtinctionBox } from './extinctionPerspective.js';
 import { createExtinctionMaterials } from './extinctionMaterials.js';
@@ -110,7 +111,7 @@ function projectSolids(world, state, sin, cos, focal, eye) {
       nearest[x] = Math.min(nearest[x], z);
       const top = horizon + (eye - box.height) * focal / z;
       const bottom = horizon + eye * focal / z;
-      const face = box.shutter ? materials.shutters[box.shutter] : materials[box.anchor ? 'anchor' : box.kind][Number(hit.side)];
+      const face = box.shutter ? materials.shutters[box.shutter] : materials[box.prism ? 'prism' : box.anchor ? 'anchor' : box.kind][Number(hit.side)];
       const repeats = box.shutter ? 1 : Math.max(1, Math.round((hit.side ? box.h : box.w) / 1.4));
       const tx = Math.floor(Math.max(0, hit.u) * repeats * face.width) % face.width;
       for (let y = Math.max(0, Math.round(top)); y < height && y + 0.5 < bottom; y++) {
@@ -131,7 +132,7 @@ function projectSolids(world, state, sin, cos, focal, eye) {
         const u = (state.px + dx * capZ - box.x) / box.w;
         const v = (state.py + dy * capZ - box.y) / box.h;
         const edge = Math.min(u, v, 1 - u, 1 - v);
-        const cap = materials[box.anchor ? 'anchor' : box.kind][0];
+        const cap = materials[box.prism ? 'prism' : box.anchor ? 'anchor' : box.kind][0];
         const col = Math.floor(Math.abs(u * box.w + v * box.h) * 110) % cap.width;
         const row = edge < 0.08 ? 3 : edge < 0.15 ? 7 : 20;
         walls.pixels[i] = cap.pixels[row * cap.width + col];
@@ -362,7 +363,7 @@ function drawEntities(ctx, state, world, lang, alert) {
     ctx.fillStyle = enemy.kind === 'Champion de Trame' ? '#ffea00' : '#ef5950';
     ctx.fillRect(x - bar / 2, y - 7, bar * Math.max(0, enemy.hp / enemy.maxHp), 3);
     if (!alert && Math.abs(x - width / 2) <= w / 2 + 5) {
-      nameplate = { text: (EXTINCTION_WARDENS[enemy.warden]?.[lang] || extinctionEnemyLabel(enemy.kind, lang)).toUpperCase(), y: y - 12 };
+      nameplate = { text: (EXTINCTION_TITANS[enemy.titan]?.[lang] || EXTINCTION_WARDENS[enemy.warden]?.[lang] || extinctionEnemyLabel(enemy.kind, lang)).toUpperCase(), y: y - 12 };
     }
     ctx.restore();
   }

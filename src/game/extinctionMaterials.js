@@ -318,12 +318,43 @@ function anchorFace(accent, side) {
   return material(ctx);
 }
 
+function prismFace(side) {
+  const ctx = surface(96, 128);
+  const cyan = '#76fcff';
+  ctx.fillStyle = side ? '#142040' : '#113b53';
+  ctx.fillRect(0, 0, 96, 128);
+  ctx.lineWidth = 2;
+  panel(ctx, 3, 3, 90, 122, 8, '#163850', cyan);
+  panel(ctx, 12, 8, 72, 112, 14, '#12233f', '#3b8196');
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = i % 2 ? '#0d192e' : '#92efff';
+    ctx.fillRect(6, i * 10 + 16, 5, 6);
+    ctx.fillRect(85, i * 10 + 16, 5, 6);
+  }
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = '#24ffe7';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = cyan;
+  for (const inset of [0, 12]) {
+    ctx.beginPath();
+    ctx.moveTo(48, 23 + inset * 1.65);
+    ctx.lineTo(79 - inset, 92 - inset);
+    ctx.lineTo(17 + inset, 92 - inset);
+    ctx.closePath();
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#feffff';
+  ctx.fillRect(45, 59, 6, 12);
+  return material(ctx);
+}
+
 export function createExtinctionMaterials(arena) {
   const shutters = Object.fromEntries((arena.controls || []).filter(item => !item.open).map(item => [item.number, shutterFace(item)]));
   if (arena.link && !arena.link.open) shutters.link = shutterFace({ number: '↔', color: arena.accent, district: arena.district });
   return {
     floor: floor(arena),
     shutters,
+    ...(arena.obstacles.some(b => b.prism) ? { prism: [prismFace(false), prismFace(true)] } : {}),
     ...(arena.obstacles.some(b => b.anchor) ? { anchor: [anchorFace(arena.accent, false), anchorFace(arena.accent, true)] } : {}),
     pylon: [face('pylon', false, arena.accent), face('pylon', true, arena.accent)],
     barrier: [face('barrier', false), face('barrier', true)],

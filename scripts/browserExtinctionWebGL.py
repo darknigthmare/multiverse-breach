@@ -69,6 +69,17 @@ def verify(page, output):
     assert page.evaluate('renderer.status') == 'ready', page.evaluate('renderer.message')
     assert page.evaluate('changed(classic)') > 20000
     page.screenshot(path=output / 'fps-gl.png')
+    for mask in [1,2,4,8,15,0]:
+        info = page.evaluate("""mask=>{
+          document.documentElement.dataset.gameEffects=String(mask);
+          draw();
+          return [renderer.status,renderer.opticsError,renderer.bloom?.failed,changed(lit),renderer.message];
+        }""",mask)
+        print('effects',mask,info,flush=True)
+        assert info[:3]==['ready',None,None],info
+        assert (info[3]>15 if mask else info[3]==0),info
+        if mask==15:page.screenshot(path=output/'fps-enhanced.png')
+    assert page.evaluate('renderer.mirror.w===420 && renderer.bloom.ready')
     page.evaluate('state.muzzle=8;draw()')
     flash = page.evaluate('changed(lit)')
     assert flash > 5000, flash
@@ -90,6 +101,8 @@ def verify(page, output):
     assert page.evaluate('renderer.frames===previewCount')
     page.evaluate('canvas.width=390;canvas.height=844;draw()')
     assert page.evaluate('renderer.frames===previewCount+1')
+    page.evaluate("document.documentElement.dataset.gameEffects='15'; draw();")
+    assert page.evaluate("renderer.frames===previewCount+2 && renderer.mirror.w===195 && !renderer.opticsError")
     page.evaluate("canvas.width=840;canvas.height=430;state.phase='running';state.enemies=[];state.loot=[]")
     counts = page.evaluate("""() => {
       let count=0,closed;
@@ -111,6 +124,9 @@ def verify(page, output):
       }
       return [count,renderer.bakes,renderer.frames];
     }""")
+    page.evaluate("""state.arena=Fixture.getExtinctionArena('extraction','switches',0);
+        state.angle=0;state.jumpHeight=0;state.t=70;draw()""")
+    page.screenshot(path=output/'fps-water.png')
     # The first layout reuses the already restored extraction geometry.
     assert counts[:2] == [24, 25], counts
     page.evaluate("""() => {

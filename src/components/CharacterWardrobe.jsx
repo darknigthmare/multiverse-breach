@@ -52,8 +52,8 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
       gear={gear} commit={commit} />}
     {!readOnly && onSelect && <WardrobeInlays actor={actor} selectedId={selectedId} inventory={inventory} onSelect={onSelect} lang={l}/>}
     <p className="character-wardrobe__notice">{produced.some(item => item.patrol)
-      ? (fr ? 'Trois tenues sont incluses, dont une création croisée. Chacune propose huit mouvements. Choisissez une pose ou équipez la tenue pour la voir en jeu. Vos capacités restent identiques.'
-            : 'Three outfits are included, each with eight motions and one inspired by another world. Choose a pose or equip it to see it in play. All abilities are preserved.')
+      ? (fr ? 'Quatre tenues sont incluses, dont une création croisée et une tenue des Messagers de minuit. Chacune propose huit mouvements. Choisissez une pose ou équipez la tenue pour la voir en jeu. Vos capacités restent identiques.'
+            : 'Four outfits are included, each with eight motions. One visits another world and one belongs to the Midnight Couriers. Choose a pose or equip it to see it in play. All abilities are preserved.')
       : produced[0]?.collection==='field'
       ? (fr ? 'Cette tenue de terrain est incluse avec le personnage. Elle utilise un sprite fixe et conserve toutes ses capacités. Les droits obtenus dans les boosters restent disponibles pour les autres créations.'
             : 'This field outfit comes with the character. It uses a static sprite and preserves all abilities. Booster entitlements for other designs stay in your wardrobe.')
@@ -84,6 +84,7 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
       {visible.map(item=><article className={'character-wardrobe__card' + (item.scene || item.collection==='field' ? ' nexus-costume' : '')} key={item.id}>
         <h5>{item.name[l]}</h5>
         {item.variant && <FieldVariantPreview variant={item.variant} lang={l} />}
+        {item.patrol?.night && <p className="crossing-host">{fr?'Messagers de minuit':'Midnight Couriers'} · {item.material[l]}</p>}
         {item.host && <p className="crossing-host">{fr?'Traversée':'Crossing'} · {item.host}</p>}
         {(item.scene || item.collection==='field') ? <PatrolPreview actor={actor} item={item} fr={fr}>
           {item.scene ? <div className="nexus-costume-art">
@@ -97,7 +98,7 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
         {item.scene && <button type="button" onClick={()=>setPreview(item)}>
           {fr?'Voir l’illustration':'View illustration'}
         </button>}
-        {!['procedural-effect','generated-static-costume'].includes(item.nature) && <div className="character-wardrobe__ownership">
+        {!['procedural-effect','generated-static-costume','animated-courier'].includes(item.nature) && <div className="character-wardrobe__ownership">
           <strong>{item.variant
             ? (item.equippable ? (fr ? 'Version de terrain débloquée' : 'Field version unlocked')
               : (fr ? 'Version de terrain à débloquer' : 'Unlock this field version'))
@@ -151,7 +152,7 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
               if(item.collection==='field' && selectedId===item.id){ onSelect(null); return; }
               if(ownedFieldVariant(actor,item.id,inventory) || resolveWardrobeEffect(actor,item.id) || resolveNexusOutfit(actor,item.id) || resolveDisciplineCostume(actor,item.id))onSelect(item.id);
             }}>{selectedId===item.id?(item.collection==='field'?(fr?'Retirer la tenue':'Remove outfit'):(fr?'Équipé':'Equipped'))
-              : item.variant || item.nature==='generated-static-costume'?(fr?'Équiper la tenue':'Equip outfit'):(fr?'Équiper l’effet':'Equip effect')}</button>
+              : item.variant || item.collection==='field' || item.nature==='generated-static-costume'?(fr?'Équiper la tenue':'Equip outfit'):(fr?'Équiper l’effet':'Equip effect')}</button>
           : <span className="character-wardrobe__muted">{item.equippable
               ? (fr?'Consultation uniquement — pas de sélection de skin ennemi':'Read only — no enemy skin selection')
               : item.variant ? (fr ? 'Trouve son droit dans un booster.' : 'Find its entitlement in a booster.')

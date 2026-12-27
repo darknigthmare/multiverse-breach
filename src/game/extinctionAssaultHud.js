@@ -1,3 +1,4 @@
+import { EXTINCTION_TITANS } from './extinctionTitans.js';
 import { EXTINCTION_WARDENS } from './extinctionWardens.js';
 import { CHAMPION, EXTINCTION_PATTERNS, inExtinctionStrike } from './extinctionAssault.js';
 import { projectExtinctionPoint } from './extinctionArena.js';
@@ -52,9 +53,17 @@ export function drawAssaultGround(ctx, state, width, height) {
   const a = state.assault;
   if (!a || state.phase !== 'running') return;
   const p = a.pending || a.after;
-  if (!p && !a.slam) return;
+  if (!p && !a.slam && !state.siege?.fissures.length) return;
   ctx.save();
   ctx.lineWidth = 2.5;
+  for (const f of state.siege?.fissures || []) {
+    const age = Math.max(0, state.t - f.start);
+    ctx.strokeStyle = '#91faff';
+    ctx.fillStyle = '#34ebfa33';
+    polygon(ctx, state, width, height, circle(f.wx, f.wy, f.radius));
+    ctx.fillStyle = '#75fff338';
+    polygon(ctx, state, width, height, circle(f.wx, f.wy, f.radius * ((age % 30) + 1) / 30));
+  }
   if (p) {
     const color = EXTINCTION_PATTERNS[p.key].color;
     const power = Math.min(1, (state.t - p.started) / (p.impact - p.started));
@@ -87,7 +96,8 @@ export function drawAssaultHud(ctx, state, width, height, lang, alert, units = 1
   ctx.textAlign = 'center';
   if (boss) {
     const offset = p ? -42 : -12;
-    const name = EXTINCTION_WARDENS[boss.warden]?.[lang]?.toUpperCase() || 'CHAMPION';
+    const form = EXTINCTION_TITANS[boss.titan] || EXTINCTION_WARDENS[boss.warden];
+    const name = form?.[lang]?.toUpperCase() || 'CHAMPION';
     const phase = a.phase === 1 ? '' : a.phase === 2 ? ' · DRONES ×' + a.drones : fr ? ' · RUPTURE' : ' · BREACH';
     ctx.fillStyle = '#081328ee';
     ctx.fillRect(-104, offset, 208, 25);
@@ -99,7 +109,7 @@ export function drawAssaultHud(ctx, state, width, height, lang, alert, units = 1
     const spec = EXTINCTION_PATTERNS[p.key], danger = inExtinctionStrike(state, p);
     const color = (a.pending ? danger : p.hit) ? spec.color : '#79f8ce';
     const safe = fr ? 'À L’ABRI' : 'CLEAR';
-    const cue = !danger ? safe : spec.shape === 'district' ? (fr ? spec.cueFr : spec.cueEn)
+    const cue = !danger ? safe : spec.cueFr ? (fr ? spec.cueFr : spec.cueEn)
       : spec.shape === 'ring' ? (fr ? 'J · SAUTE' : 'J · JUMP')
       : spec.shape === 'cross' ? (fr ? 'DIAGONALE' : 'DIAGONAL')
       : spec.shape === 'pincer' || spec.shape === 'spores' ? (fr ? 'RECULE' : 'BACK UP')

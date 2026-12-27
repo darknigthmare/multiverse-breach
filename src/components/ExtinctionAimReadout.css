@@ -298,3 +298,21 @@
   color: #ffce90;
   font-weight: 700;
 }
+.extinction-titan-dossier {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: minmax(74px, .7fr) minmax(0, 2fr);
+}
+.extinction-titan-portrait {
+  width: 100%;
+  max-width: 144px;
+  height: auto;
+  background: radial-gradient(circle, #254768, #0b1c34 78%);
+  border: 1px solid var(--warden-color);
+  border-radius: 12px;
+}
+.extinction-objective-strip [data-fps-titan], .extinction-titan-status {
+  color: #81f6fc;
+  font-weight: 700;
+}

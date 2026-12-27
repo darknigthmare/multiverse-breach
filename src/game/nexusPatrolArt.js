@@ -1,3 +1,4 @@
+import { midnightPaths } from './nexusMidnightArt.js';
 import { watchParts } from './nexusWatchParts.js';
 // Both the offline sewing table and the game use the same path list.
 // Units are the 80 × 100 grid of the field sprites, +Y down. A contact
@@ -31,7 +32,16 @@ function patrolTone(hex,t){
     return Math.round(t>0?value+(255-value)*t:value*(1+t)).toString(16).padStart(2,'0');
   }).join('');
 }
-function patrolPaths(rig,row,k){
+const nativeMidnightParts=new WeakMap();
+function patrolPaths(rig,row,k,partsOnly=false){
+  if(rig.night&&!partsOnly){
+    let parts=nativeMidnightParts.get(rig);
+    if(!parts){
+      parts=patrolPaths(rig,0,0,true);
+      nativeMidnightParts.set(rig,parts);
+    }
+    return midnightPaths(rig,row,k,parts,patrolTone);
+  }
   const layers=[];
   const pose=poseForPatrol(row,k);
   const {dx,dy,hand,lift,tilt,wave,stride}=pose;
@@ -242,6 +252,7 @@ function patrolPaths(rig,row,k){
     shape('#283349','M-6 -2 -1 -6 6 -4 6 2 2 6 -5 4Z');
     lit(trim,'M-4 -1 4 -4 3 -1 -4 1Z');
   }
+  const startHead=layers.length;
   // Masks, crests and exposed faces retain the native roster silhouettes.
   const skin=({mask:'#0d2136',metal:'#326078',umber:'#b56d45',bronze:'#e6a06b',dark:'#8f543d',rose:'#cf75b1',elf:'#ffd6a8',
     dwarf:'#ec9953',orc:'#8caa4a',crystal:'#6172df',pale:'#ffd8ad'})[rig.face];
@@ -323,6 +334,7 @@ function patrolPaths(rig,row,k){
   else if(hood)lit(trim,'M26 14 33 10 30 14 26 24Z');
   if(rig.hair==='wrap')shape(deep,'M29 26 44 23 53 25 49 34 37 36Z');
   if(rig.hair==='nemes')lit(trim,'M23 20 31 17 31 20 23 23ZM22 26 31 23 31 26 22 29ZM22 32 31 29 31 32 21 35Z');
+  const startTool=layers.length;
   // Tools are in wrist coordinates. Restrict the forward reach within the
   // same registration rectangle as the static art, including attack frames.
   const tools={
@@ -369,6 +381,7 @@ function patrolPaths(rig,row,k){
     orb(-1,-5,4,low,1);
     lit(shine,'M-4 -4 2 -9 0 -4Z');
   }
+  if(partsOnly)return {head:layers.slice(startHead,startTool),tools:layers.slice(startTool)};
   if(rig.tool==='twins'){joint(offX,offY,0,0,0,-1);pieces(tools.twins,['#26364f',jewel],1);}
   if(rig.crest){
     joint(offX,offY,0,0,0,.53,.53);
@@ -389,12 +402,13 @@ function patrolPaths(rig,row,k){
   return layers;
 }
 
-export function paintPatrol(ctx,rig,row,frame) {
+export function paintPatrol(ctx,rig,row,frame,layer='all') {
   ctx.save();
   ctx.scale(3,3);
   ctx.strokeStyle='#0a142a';
   ctx.lineJoin='round';
-  for(const [fill,path,outline,matrix] of patrolPaths(rig,row,frame)){
+  for(const [fill,path,outline,matrix,part] of patrolPaths(rig,row,frame)){
+    if(layer!=='all'&&part!==layer)continue;
     const drawing=new Path2D(path);
     ctx.save();ctx.transform(...matrix);
     ctx.fillStyle=fill;ctx.fill(drawing);
@@ -404,8 +418,8 @@ export function paintPatrol(ctx,rig,row,frame) {
   ctx.restore();
 }
 
-export function patrolSvg(rig,row,frame){
-  const paths=patrolPaths(rig,row,frame).map(([fill,d,outline,m])=>
+export function patrolSvg(rig,row,frame,layer='all'){
+  const paths=patrolPaths(rig,row,frame).filter(piece=>layer==='all'||piece[4]===layer).map(([fill,d,outline,m])=>
     '<path transform="matrix('+m.join(' ')+')" fill="'+fill+'" '+(outline?'stroke-width="'+outline+'"':'stroke="none"')+' d="'+d+'"/>');
   return '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="0 0 80 100" shape-rendering="crispEdges">\n'+
     '<g stroke="#0a142a" stroke-linejoin="round">\n'+paths.join('\n')+'\n</g>\n</svg>\n';

@@ -1,3 +1,5 @@
+import { courtDrawing, districtGlazing } from '../src/game/mosaicCourtDrawings.js';
+import { landmarks } from '../src/game/mosaicArcadesPanorama.js';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -7,7 +9,7 @@ import { getUniverseHubId } from '../src/game/mosaicHubId.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { arcadePlan, arcadeStep, arcadeRecord, enterArcade, transactArcade, arcLimit } from '../src/game/mosaicArcades.js';
 import { courtFor, courtBlueprints, courtPath, courtGoal, previousCourtPlan, courtOpen, courtDoors, courtWidth } from '../src/game/mosaicArcadesCourt.js';
-import { courtGlass, glassPatterns, glassMarks } from '../src/game/mosaicCourtGlass.js';
+import { courtGlass, glassPatterns } from '../src/game/mosaicCourtGlass.js';
 import { counterOutfit } from '../src/game/mosaicCounter.js';
 import { worksiteFilter } from '../src/game/mosaicCityAtlas.js';
 import { courtVisit } from './fixtures/arcadeCourtRoute.mjs';
@@ -25,13 +27,18 @@ test('Every district has its own connected atrium floor and local stained glass'
     types[room.kind]++;
     plans.add(room.cells.join(''));
     paths.add(room.cells.map(t=>t==='.'?'.':'#').join(''));
-    const mark=courtBlueprints[world][4];
+    const [label,buildings]=courtDrawing(world);
     assert.match(room.grid,/^[ABCX#*^~|=.]{5}(\/[ABCX#*^~|=.]{5}){2}$/,world);
     for(const symbol of 'ABCX')assert.equal(room.grid.split(symbol).length,2,world);
-    if(mark){
-      marks.add(mark);
-      assert.deepEqual(courtGlass(world).slice(1,8).map(n=>(n>>2)&31),glassMarks[mark],world);
+    assert.ok(label.length>1,world);
+    assert.equal(buildings.length,3,world);
+    for(const key of buildings){
+      assert.ok(landmarks[key],world);marks.add(key);
     }
+    const grid=courtGlass(world);
+    assert.equal(grid.length,9,world);
+    assert.ok(grid.every(n=>Number.isInteger(n)&&n>=0&&n<512),world);
+    assert.ok(grid.some(n=>n>0),world);
     masks.add(courtGlass(world).join('.'));
     assert.equal(room.grid.replaceAll('/','').length,15);
     assert.ok(room.title[0]&&room.title[1]);
@@ -54,7 +61,8 @@ test('Every district has its own connected atrium floor and local stained glass'
   assert.equal(plans.size,worlds.length);
   assert.equal(masks.size,worlds.length);
   assert.equal(paths.size,worlds.length);
-  assert.equal(marks.size,26);
+  assert.equal(marks.size,18);
+  assert.equal(Object.keys(districtGlazing).length,477);
 });
 test('All entrances allow withdrawal, require the event for a crossing and link all shops on success',t=>{
   let trips=0,max=0;
@@ -164,4 +172,26 @@ test('Save compatibility with the last 477 pre-renovation atriums and their uppe
   assert.equal(createHash('sha256').update(JSON.stringify(traces)+'\n').digest('hex'),
     'f8209c75545600eaa002f68a03d04fe5eda8aa9838bd933f1a396217bb776b35');
   t.diagnostic(verified+' pre-renovation two-floor traces preserved');
+});
+
+// A changed colour or one stray pane should never count as a new drawing.
+// Compare every new motif to its peers and to all 48 original windows.
+test('New glass compositions have named subjects and differ in at least three panes',()=>{
+  const names=new Set(),known=[];
+  for(const [world,rows] of Object.entries(glassPatterns)){
+    const name=courtDrawing(world)[0];
+    assert.ok(!names.has(name),name);
+    names.add(name);
+    if(Object.hasOwn(districtGlazing,world)){
+      for(const [other,previous] of known){
+        let diff=0;
+        for(let i=0;i<rows.length && diff<3;i++){
+          for(let bits=rows[i]^previous[i];bits;bits&=bits-1)diff++;
+        }
+        assert.ok(diff>=3,world+' / '+other);
+      }
+    }
+    known.push([world,rows]);
+  }
+  assert.equal(names.size,525);
 });

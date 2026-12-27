@@ -1,3 +1,4 @@
+import { midnightFor } from './nexusMidnight.js';
 import { visitFor } from './nexusGuestDesigns.js';
 import { patrolFor } from './nexusPatrolDesigns.js';
 import { NEXUS_WATCH } from './nexusWatch.js';
@@ -77,7 +78,8 @@ export const NEXUS_FIELD_OUTFITS = Object.freeze([
 export const NEXUS_FIRST = Object.freeze([...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES]);
 export const NEXUS_PATROL = Object.freeze(NEXUS_FIRST.map(patrolFor).filter(Boolean));
 export const NEXUS_VISITS = Object.freeze([...NEXUS_WATCH,...NEXUS_PATROL].map(visitFor));
-const outfits = [...NEXUS_FIRST, ...NEXUS_WATCH, ...NEXUS_PATROL, ...NEXUS_VISITS];
+export const NEXUS_MIDNIGHT=Object.freeze(NEXUS_VISITS.map(midnightFor));
+const outfits = [...NEXUS_FIRST, ...NEXUS_WATCH, ...NEXUS_PATROL, ...NEXUS_VISITS, ...NEXUS_MIDNIGHT];
 const outfitsById = new Map(outfits.map(item => [item.id, item]));
 
 export function nexusOutfitsFor(actor) {

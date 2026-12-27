@@ -16,7 +16,7 @@ export default function PatrolPreview({ actor, item, fr, children }) {
   const [playing, setPlaying] = useState(false);
   const dressed = useMemo(() => applyPlayerAppearance(actor, item.id, {}), [actor, item.id]);
   const animate = playing && !reduced() && pose !== 'dead';
-  const series = item.host ? 'guest' : item.patrol ? 'patrol' : 'first';
+  const series = item.patrol?.night ? 'midnight' : item.host ? 'guest' : item.patrol ? 'patrol' : 'first';
   return <div className={'outfit-motion '+series+'-preview'} data-series={series}>
     {pose === 'idle' && !animate
       ? children

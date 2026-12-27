@@ -1,8 +1,17 @@
+import { specialFrame } from './nexusStandInMoves.js';
 import { patrolPose, paintPatrol } from './nexusPatrolArt.js';
 import { createReducedMotionReader } from './reducedMotion.js';
 
 const reducedMotion = createReducedMotionReader();
 const frames = new Map();
+
+export function midnightPose(actor,time) {
+  const {row}=patrolPose(actor.state==='super'||actor.state==='cast'?'special':actor.state,time);
+  const tick=Number.isFinite(time)?Math.max(0,time):0;
+  const col=reducedMotion()?[0,2,4,3,4,2,2,7][row]:row===7?7:
+    row===4?specialFrame(actor,tick):Math.floor(tick/[9,4,3,6,4,4,5,6][row])%8;
+  return {row,col};
+}
 
 export function outfitPose(actor, time) {
   const { row, frame } = patrolPose(actor.state, time);
@@ -15,7 +24,7 @@ export function patrolFrame(outfit, actor, time, still) {
   if (!outfit?.patrol || actor?.nexusOutfitId !== outfit.id || actor.id !== outfit.heroId ||
       actor.universe !== outfit.universe || actor.sourceLocked || actor.sourceSceneId ||
       typeof Path2D !== 'function' || !globalThis.document?.createElement) return still;
-  const { row, col } = outfitPose(actor, time);
+  const { row, col } = outfit.patrol.night ? midnightPose(actor,time) : outfitPose(actor, time);
   const key = outfit.id + '/' + row + '/' + col;
   let canvas = frames.get(key);
   if (canvas) frames.delete(key);

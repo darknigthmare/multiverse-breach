@@ -5,7 +5,7 @@ export const DISPLAY_PREFERENCES_KEY = 'multiverse_breach_display_v1';
 export const DISPLAY_PREFERENCES_EVENT = 'multiverse:display-preferences';
 export const DEFAULT_DISPLAY_PREFERENCES = Object.freeze({
   version: 1, textScale: 1, hudScale: 1, safeArea: 12,
-  contrast: 'standard', motion: 'system'
+  contrast: 'standard', motion: 'system', enhanced: false, effects: 15
 });
 
 const bounded = (value, fallback, min, max) => {
@@ -21,6 +21,8 @@ export function normalizeDisplayPreferences(input) {
     textScale: bounded(value.textScale, 1, 1, 1.5),
     hudScale: bounded(value.hudScale, 1, 0.9, 1.4),
     safeArea: Math.round(bounded(value.safeArea, 12, 0, 32)),
+    enhanced: value.enhanced === true,
+    effects: Number.isInteger(value.effects) && value.effects > 0 && value.effects <= 15 ? value.effects : 15,
     contrast: value.contrast === 'high' ? 'high' : 'standard',
     motion: ['system', 'reduced'].includes(value.motion) ? value.motion : 'system'
   };
@@ -54,5 +56,6 @@ export function applyDisplayPreferences(value, root = globalThis.document?.docum
   root.style.setProperty('--game-safe-area', `${preferences.safeArea}px`);
   root.dataset.gameContrast = preferences.contrast;
   root.dataset.gameMotion = preferences.motion;
+  root.dataset.gameEffects = String(preferences.enhanced ? preferences.effects : 0);
   return preferences;
 }

@@ -1,3 +1,5 @@
+import { sceneEffects } from '../game/sceneOptics.js';
+import { DISPLAY_PREFERENCES_EVENT } from '../game/displayPreferences.js';
 import { laneHint, glassAward } from '../game/glassChallenges.js';
 import GlassBrief from './GlassBrief.jsx';
 import { finishGlass,glassRace } from '../game/stainedGlass.js';
@@ -307,6 +309,16 @@ export default function RaceMode({
     try { return localStorage.getItem('mb.kart.quality') === 'cinematic' ? 'cinematic' : 'standard'; }
     catch { return 'standard'; }
   });
+  const [advanced,setAdvanced]=useState(()=>Boolean(sceneEffects()));
+  useEffect(()=>{
+    const sync=()=>setAdvanced(Boolean(sceneEffects()));
+    window.addEventListener(DISPLAY_PREFERENCES_EVENT,sync);
+    window.addEventListener('storage',sync);
+    return ()=>{
+      window.removeEventListener(DISPLAY_PREFERENCES_EVENT,sync);
+      window.removeEventListener('storage',sync);
+    };
+  },[]);
   const [qualityFallback, setQualityFallback] = useState(false);
   const [pilotQuery, setPilotQuery] = useState('');
   const [pilotUniverse, setPilotUniverse] = useState('');
@@ -903,12 +915,13 @@ export default function RaceMode({
     : (lang === 'fr' ? 'Bouclier à gauche, turbo à droite.' : 'Shield left, turbo right.');
   const lighting = renderMode === '3d' && <div className="kart-lighting">
     <label>{lang === 'fr' ? 'Éclairage' : 'Lighting'}
-      <select value={quality} data-kart-quality onChange={event => setQuality(event.target.value)}>
+      <select value={advanced?'enhanced':quality} disabled={advanced} data-kart-quality onChange={event => setQuality(event.target.value)}>
         <option value="standard">Standard</option>
+        {advanced&&<option value="enhanced">{lang==='fr'?'Avancé · Options':'Advanced · Settings'}</option>}
         <option value="cinematic">{lang === 'fr' ? 'Cinéma' : 'Cinematic'}</option>
       </select>
     </label>
-    {quality === 'cinematic' && <small role="status">{qualityFallback && raceStarted
+    {(advanced||quality === 'cinematic') && <small role="status">{qualityFallback && raceStarted
       ? (lang === 'fr' ? 'Éclairage standard actif sur cet appareil.' : 'Standard lighting active on this device.')
       : (lang === 'fr' ? 'Ombres, rayons et projections · plus exigeant pour le GPU.' : 'Shadows, light shafts and spray · higher GPU usage.')}</small>}
   </div>;

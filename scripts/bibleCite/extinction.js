@@ -1,6 +1,7 @@
 import {
   startExtinctionBreach, extinctionBreachBrief, extinctionBreachObjective, DISTRICT_STRIKES
 } from '../../src/game/extinctionBreach.js';
+import { EXTINCTION_TITANS, startTitanSiege, titanObjective } from '../../src/game/extinctionTitans.js';
 import { EXTINCTION_WARDENS, approachExtinctionTarget, extinctionWardBrief } from '../../src/game/extinctionWardens.js';
 import { getExtinctionLinkHint, tickExtinctionTerrain } from '../../src/game/extinctionResonance.js';
 import { drawExtinctionEnemy } from '../../src/game/extinctionEnemies.js';
@@ -53,28 +54,28 @@ for (const mode of ['extraction', 'last_signal', 'infestation', 'hunt']) {
 const atlas = JSON.parse(el('atlas').textContent);
 el('world').add(new Option('Résonance · ' + atlas.sites.length + ' univers', ''));
 atlas.sites.forEach((site, i) => el('world').add(new Option(site.universe, i)));
-for (const [mode, form] of Object.entries(EXTINCTION_WARDENS)) {
+for (const titan of [true, false]) for (const [mode, form] of Object.entries(titan ? EXTINCTION_TITANS : EXTINCTION_WARDENS)) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.dataset.warden = mode;
+  b.dataset[titan ? 'titan' : 'warden'] = mode;
   b.style.setProperty('--tone', form.color);
   const c = document.createElement('canvas');
-  c.width = 96;
+  c.width = titan ? 190 : 96;
   c.height = 195;
   c.setAttribute('aria-hidden', 'true');
-  drawExtinctionEnemy(c.getContext('2d'), { warden: mode, kind: CHAMPION, color: form.color },
-    { x: 48, y: 6, w: 76.8, h: 182.4, scale: 2.4 }, 0);
+  drawExtinctionEnemy(c.getContext('2d'), { warden: mode, titan: titan ? mode : null, kind: CHAMPION, color: form.color },
+    { x: c.width / 2, y: 6, w: 76.8, h: 182.4, scale: 2.4 }, 0);
   const title = document.createElement('strong');
   title.textContent = form.fr;
   const detail = document.createElement('span');
   detail.textContent = form.hint.fr;
   const place = document.createElement('b');
-  place.textContent = getExtinctionArena(mode).name.fr;
+  place.textContent = titan ? 'Titan · ' + form.world : getExtinctionArena(mode).name.fr;
   detail.prepend(place);
   b.append(c, title, detail);
   b.onclick = () => {
     el('arena').value = terrains.findIndex(a => a.id === mode && !a.layout);
-    el('exercise').value = 'duel';
+    el('exercise').value = titan ? 'titan' : 'duel';
     reset();
     scene.scrollIntoView({ block: 'center' });
     scene.focus({ preventScroll: true });
@@ -137,6 +138,8 @@ function reset() {
   notice = '';
   until = 0;
   state.exercise = el('exercise').value;
+  const titan = state.exercise === 'titan';
+  const form = (titan ? EXTINCTION_TITANS : EXTINCTION_WARDENS)[arena.id];
   const combat = state.exercise !== 'scout';
   el('pause').textContent = 'Pause · P';
   el('arm').hidden = el('combat').hidden = !combat;
@@ -145,7 +148,8 @@ function reset() {
   if (!combat) targets();
   else {
     const weapon = extinctionFieldArm(el('arm').value);
-    const actors = state.exercise === 'cores' ? [] : state.exercise === 'duel' ? [[CHAMPION, EXTINCTION_WARDENS[arena.id].color, 300, 0, 7.8, 1.55, .012]] : [
+    const actors = state.exercise === 'cores' ? [] : titan || state.exercise === 'duel'
+      ? [[CHAMPION, form.color, titan ? 380 : 300, 0, titan ? 5.8 : 7.8, 1.55, .012]] : [
       ['Sniper', '#ffcc61', 32, -2.35, 7.8, .86, .004],
       ['Traqueur', '#ff805b', 38, 1.12, 4.65, 1, .022],
       ['Essaim', '#4effae', 26, -1.32, 4.5, .72, .03],
@@ -157,16 +161,17 @@ function reset() {
       ammo: weapon.maxAmmo, reserveAmmo: weapon.maxAmmo * 2, loot: [], kills: 0,
       enemies: actors.map(([kind, color, hp, wx, wy, size, speed], i) => placeExtinctionEntity({
         id: 'target-' + i, kind, color, hp, maxHp: hp, wx, wy, size, speed,
-        ...(kind === CHAMPION ? { warden: arena.id } : {})
+        ...(kind === CHAMPION ? { warden: arena.id, titan: titan ? arena.id : null } : {})
       }, arena)) });
     startExtinctionBreach(state);
+    if (titan) startTitanSiege(state);
   }
   dirty = true;
   el('name').textContent = arena.name.fr;
-  const form = EXTINCTION_WARDENS[arena.id];
-  el('route').textContent = state.exercise === 'duel' ? form.fr + ' · ' + form.hint.fr : arena.route.fr;
+  el('siege').hidden = !titan;
+  el('route').textContent = titan || state.exercise === 'duel' ? form.fr + ' · ' + form.hint.fr : arena.route.fr;
   for (const b of el('roster').children) {
-    b.setAttribute('aria-pressed', String(state.exercise === 'duel' && b.dataset.warden === arena.id));
+    b.setAttribute('aria-pressed', String(titan ? b.dataset.titan === arena.id : state.exercise === 'duel' && b.dataset.warden === arena.id));
   }
   for (const b of el('local').children) b.setAttribute('aria-pressed', String(b.dataset.local === arena.localMode));
   el('breach').hidden = !state.breach;
@@ -189,7 +194,7 @@ function radar() {
     if (i < 8) plan.strokeRect(9 + i * 20.25, 8, 20.25, 316);
   }
   for (const b of [...arena.boostPads, ...arena.obstacles]) {
-    plan.fillStyle = b.anchor ? '#ff9446' : !b.kind ? '#75edfa' : b.shutter ? '#ff7853' : b.kind === 'barrier' ? '#ffd07d' : '#9daec0';
+    plan.fillStyle = b.prism ? '#73fffa' : b.anchor ? '#ff9446' : !b.kind ? '#75edfa' : b.shutter ? '#ff7853' : b.kind === 'barrier' ? '#ffd07d' : '#9daec0';
     plan.fillRect(x(b.x), y(b.y + b.h), b.w * 10.8, b.h * 10.75);
   }
   for (const n of state.breach?.nodes || []) {
@@ -258,6 +263,11 @@ function render() {
     drawAssaultHud(ctx, state, scene.width, scene.height, 'fr', null, scene.width / scene.clientWidth);
     const label = state.phase === 'ended' ? state.hp > 0 ? 'Victoire' : 'Défaite' :
       'PV ' + Math.ceil(state.hp) + ' · MUN ' + state.ammo + '+' + state.reserveAmmo;
+    if (state.siege) {
+      el('siege').textContent = titanObjective(state, 'fr') + ' · ARM ' + state.armor;
+      el('siege').dataset.phase = state.siege.phase;
+      el('siege').dataset.shattered = state.siege.shattered;
+    }
     if (state.breach) {
       el('breach').textContent = extinctionBreachObjective(state, 'fr') + ' · ARM ' + state.armor;
       el('breach').dataset.cores = state.breach.recovered;

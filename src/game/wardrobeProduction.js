@@ -33,7 +33,7 @@ const fold = value => String(value || '').normalize('NFD').replace(/\p{M}/gu,'')
 export function filterWardrobeEntries(entries,query='',nature='all') {
   const words=fold(query).trim().split(/\s+/).filter(Boolean);
   return entries.filter(item=>(nature==='all'||item.nature===nature) && words.every(word=>
-    fold([item.name?.fr,item.name?.en,item.sourceWork,item.brief?.fr,item.brief?.en,item.host,item.story?.fr,item.story?.en,item.key].join(' ')).includes(word)));
+    fold([item.name?.fr,item.name?.en,item.sourceWork,item.brief?.fr,item.brief?.en,item.host,item.story?.fr,item.story?.en,item.material?.fr,item.material?.en,item.patrol?.night?'messagers de minuit midnight couriers':null,item.key].join(' ')).includes(word)));
 }
 // Fail closed for catalogue errors; no fuzzy rebinding to another identity.
 export function assertUniqueWardrobeEntries(entries) {

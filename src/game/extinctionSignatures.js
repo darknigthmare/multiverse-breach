@@ -1,3 +1,4 @@
+import { titanDamage } from './extinctionTitans.js';
 import { hasExtinctionSight, getExtinctionTravel } from './extinctionArena.js';
 import { damageExtinctionAnchor, traceExtinctionAnchor } from './extinctionBreach.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
@@ -145,7 +146,7 @@ export function damageExtinctionEnemy(state, enemy, damage, onKill, chargeGain =
   // rocket doing more damage than the champion's remaining health.
   const floor = state.assault && enemy.kind === 'Champion de Trame' && !enemy.bossShieldTriggered
     && Number.isFinite(enemy.maxHp) ? Math.floor(enemy.maxHp / 2) : 0;
-  const dealt = Math.min(Math.max(0, enemy.hp - floor), Math.max(0, finite(damage)));
+  const dealt = Math.min(Math.max(0, enemy.hp - floor), Math.max(0, titanDamage(state, enemy, finite(damage))));
   if (!dealt) return 0;
   enemy.hp = Math.max(0, enemy.hp - dealt);
   state.hitMarkerTimer = 6;

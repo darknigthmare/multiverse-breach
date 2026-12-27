@@ -3,8 +3,7 @@ import { paintCourtGlass } from './mosaicCourtGlass.js';
 import { districtSeal, paintSeal } from './mosaicArcadesSign.js';
 import { streetWindow } from './mosaicArcadesElevation.js';
 import { arcadeRoofs, roofOpen, roofCalmIn, residentAt, arcadeOpen, arcadeGoal, arcX, arcY, tileAt, arcWidth, arcHeight } from './mosaicArcades.js';
-import { districtSiteFor } from './districtRpgSites.js';
-import { paintDistrictSky } from './districtSkyline.js';
+import { paintArcadePanorama } from './mosaicArcadesPanorama.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 
 import { ink,paper,mint,sun,red,px,py,box,panel,gem,glow,badge,stair,resident } from './mosaicArcadesPaint.js';
@@ -190,7 +189,7 @@ export function paintArcadeBase(canvas,plan){
   }
   const sky=canvas.ownerDocument.createElement('canvas');
   sky.width=432;sky.height=144;
-  paintDistrictSky(sky.getContext('2d'),districtSiteFor(plan.room.world));
+  paintArcadePanorama(sky.getContext('2d'),plan);
   return sky;
 }
 

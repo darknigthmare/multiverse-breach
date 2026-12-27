@@ -1,3 +1,5 @@
+import { festivalBook } from '../game/windowFestivals.js';
+import WindowFestival from './WindowFestival.jsx';
 import React,{useEffect,useEffectEvent,useMemo,useRef,useState} from 'react';
 import {bridgeOpen,deliveries,moves,roofHint,roofJournal,roofLimit,roofReplay,saveRoof,stepRoof,wick} from '../game/windowRoutes.js';
 import {souvenir} from '../game/windowKeepsakes.js';
@@ -13,7 +15,7 @@ const reduced=createReducedMotionReader();
 const arrows={U:'↑',L:'←',D:'↓',R:'→',W:'◷'};
 const keys={w:'W',W:'W',ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',' ':'W',Backspace:'undo'};
 const words={U:['Haut','Up'],L:['Gauche','Left'],R:['Droite','Right'],D:['Bas','Down'],W:['Attendre','Wait']};
-const names={anchor:['Ancrage · La veille','Anchor · Night watch'],relay:['Relais · L’envol','Relay · First flight']};
+const names={gala:['La veillée des réponses','The vigil of replies'],anchor:['Ancrage · La veille','Anchor · Night watch'],relay:['Relais · L’envol','Relay · First flight']};
 const title=['Les fenêtres de minuit','Midnight windows'];
 function painting(mode){
   const base=location.pathname.endsWith('/courrier.html')?'../../public/':'/';
@@ -33,7 +35,7 @@ export function WindowArchive({visible,progress,i,visit}){
     const jobs=roofJournal(progress,post);
     const count=Object.values(jobs).filter(j=>j.best).length;
     const stars=Object.values(jobs).filter(j=>j.star).length;
-    return {post,jobs,count,stars};
+    return {post,jobs,count,stars,gala:festivalBook(progress,post,jobs)};
   }).filter(row=>row.jobs.anchor||row.jobs.relay):[],[visible,progress,open]);
   const t=(fr,en)=>i?en:fr;
   const souvenirs=pages.filter(row=>row.stars).length;
@@ -46,10 +48,11 @@ export function WindowArchive({visible,progress,i,visit}){
       {!pages.length&&<p>{t('Termine Ancrage ou Relais sur un quai du Revers.','Complete Anchor or Relay on one of the quays of the reverse.')}</p>}
       {souvenirs===visible.length&&<p>{t('Lise referme sa valise. Cette fois elle emporte un souvenir de chaque fenêtre, et une lettre pour elle-même.',
         'Lise closes her suitcase. This time she carries a keepsake from every window, and a letter addressed to herself.')}</p>}
-      <div className="wl-pages">{pages.map(({post,jobs,stars})=><section key={post.id} style={{borderTopColor:post.color}}>
+      <div className="wl-pages">{pages.map(({post,jobs,stars,gala})=><section key={post.id} style={{borderTopColor:post.color}}>
         <small>{post.world}</small>
         <strong>{post.place[i]}</strong>
         {deliveries.map(m=><div key={m}>{names[m][i]} · {jobs[m]?.draft?'↻ ':''}{jobs[m]?.best||'—'} {jobs[m]?.star?'★':''}</div>)}
+        {gala&&<small>{names.gala[i]} · {gala.won.filter(Boolean).length}/2</small>}
         {!!stars&&<Keepsake post={post} i={i}/>}
         <button data-roof-visit={post.id} onClick={()=>visit(post.id)}>{t('Sur les toits','To the roofs')} →</button>
       </section>)}</div>
@@ -84,6 +87,7 @@ function RoofBoard({post,mode,state,path,img,hint,act,i}){
 
 export default function WindowLine({post,i,img,progress,update,close}){
   const jobs=useMemo(()=>roofJournal(progress,post),[post,progress]);
+  const gala=useMemo(()=>festivalBook(progress,post,jobs),[progress,post,jobs]);
   const [mode,pick]=useState(null),[path,setPath]=useState(''),[hint,setHint]=useState('');
   const [review,setReview]=useState(false);
   const story=windowStories[post.id],job=jobs[mode],t=(fr,en)=>i?en:fr;
@@ -151,10 +155,12 @@ export default function WindowLine({post,i,img,progress,update,close}){
         <h2 tabIndex="-1" ref={heading}>{done?t('La tournée est finie','Delivery complete'):title[i]}</h2></div>
       <button data-roof-back onClick={()=>act('exit')}>{t('Retour','Back')}</button>
     </header>
-    {!mode?<div className="wl-spread">
+    {mode==='gala'&&gala?<WindowFestival post={post} i={i} img={img} book={gala} update={update}/>:!mode?<div className="wl-spread">
       <div className="wl-landscape" style={{backgroundImage:'linear-gradient(transparent 25%,#041426 96%),url('+img+')'}}>
         <small>{post.author}</small><h3>{sealPlaces[post.id].relic[i]}</h3>
         <p>{story.stops[i].join('  ·  ')}</p>
+        {gala?<button className="po-go" data-gala-open onClick={()=>open('gala')}>{names.gala[i]} · {gala.won.filter(Boolean).length}/2 →</button>:
+          <small>{t('Termine les deux tournées pour ouvrir la veillée.','Complete both deliveries to open the vigil.')}</small>}
       </div>
       <aside>{deliveries.map(m=><div key={m} className="wl-job">
         <small>{names[m][i]} {jobs[m]?.best?'✓':''}</small>

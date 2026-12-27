@@ -27,7 +27,7 @@ function bird(c,tone){
 }
 
 // World-space effects deliberately stay outside the collision system.
-export function lightDistrict(c,player,spawn,jobs,seconds){
+export function lightDistrict(c,player,spawn,{windows:jobs,post,badge},seconds){
   if(!jobs?.anchor?.best&&!jobs?.relay?.best)return;
   c.save();
   if(jobs.anchor?.best&&spawn){
@@ -35,6 +35,23 @@ export function lightDistrict(c,player,spawn,jobs,seconds){
       c.save();c.translate(spawn.x+side*64,spawn.y+2);
       c.scale(.86,.86);lamp(c,gold);c.restore();
     }
+  }
+  if(badge!=null&&spawn){
+    const tone=badge===0?gold:jade;
+    const [,metal,mark,detail]=dies[post.id];
+    c.save();c.translate(spawn.x,spawn.y);
+    for(let k=0;k<12;k++){
+      const a=k*Math.PI/6+seconds*.17,dx=122*Math.cos(a),dy=74*Math.sin(a);
+      glow(c,dx,dy,13,tone);
+      c.fillStyle=tone;c.fillRect(dx-2,dy-2,4,4);
+    }
+    for(const side of [-1,1]){
+      c.save();c.translate(side*89,-15);
+      path(c,'M-15 -28H15V8L0 19L-15 8Z','#07172a',tone);
+      c.scale(.55,.55);c.translate(-24,-26);
+      path(c,mark,null,metal,3);path(c,detail,null,tone);c.restore();
+    }
+    c.restore();
   }
   c.translate(player.x,player.y-56);
   if(jobs.anchor?.best)glow(c,0,45,43+Math.cos(seconds*2)*4,gold);

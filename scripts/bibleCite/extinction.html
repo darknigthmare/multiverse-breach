@@ -57,13 +57,16 @@ input{accent-color:var(--ice);height:19px;width:19px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:112px 1fr;gap:8px 16px}#map{grid-row:1/5;width:100%}h2{text-align:left}.row{gap:8px}main{padding-top:10px}.toggle{width:100%}.toggle button{flex:1}nav{gap:8px}#choice{width:100%}select{flex:1;min-width:0}}
 @media(max-width:560px){body{font-size:15px}.controls{grid-template-columns:repeat(3,1fr)}.actions{grid-template-columns:repeat(2,1fr)}#scene{aspect-ratio:1.35}h1{margin-top:6px;margin-bottom:12px}main{width:94%}#choice .mono{display:none}.foot{gap:4px;padding:8px}.grid{gap:10px}aside{padding:12px}p{font-size:.88rem}}
 #world{max-width:min(100%,302px);width:100%;text-overflow:ellipsis}
-#breach{display:block;color:#ffce90;font:bold .88rem/1.3 monospace;padding-top:6px}
+#siege,#breach{display:block;color:#ffce90;font:bold .88rem/1.3 monospace;padding-top:6px}
 #local{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:12px}
 #local button{padding-inline:6px}
 #localTip{color:#ffd69a}
 #relay,#effects{color:#b4edec;font-size:.86rem}
 #roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
 #roster button{display:grid;text-align:left;gap:4px;grid-template-columns:46px minmax(0,1fr);align-content:start;align-items:center;border-top:3px solid var(--tone);padding:10px}
+#siege{color:#74f6ff}
+#roster button[data-titan]{grid-template-columns:74px minmax(0,1fr);background:#102231}
+#roster [data-titan] canvas{width:100%}
 #roster button[aria-pressed=true]{background:#132f43;color:#fff;border-color:var(--tone)}
 #roster canvas{max-width:100%;grid-row:1/3}
 #roster strong{color:var(--tone);font-size:1rem}
@@ -105,7 +108,7 @@ input{accent-color:var(--ice);height:19px;width:19px}
 <select id="world" aria-label="Univers de Résonance"></select>
 <select id="exercise" aria-label="Exercice">
 <option value="scout">Visite libre</option><option value="wave">Assaut · 4 cibles</option>
-<option value="duel">Duel · Champion</option><option value="cores">Deux cœurs</option>
+<option value="titan">Duel · Titan</option><option value="duel">Duel · Champion</option><option value="cores">Deux cœurs</option>
 </select>
 <select id="arm" aria-label="Arme de terrain" hidden>
 <option value="plasma">Fusil plasma</option><option value="shotgun">Fusil à pompe</option><option value="rocket">Lance-roquettes</option>
@@ -118,6 +121,7 @@ input{accent-color:var(--ice);height:19px;width:19px}
 <canvas id="scene" width="900" height="450" tabindex="0" aria-label="Vue subjective. Glisser pour tourner ou utiliser les flèches."></canvas><span aria-hidden="true">+</span>
 <div class="foot"><strong id="status" role="status">Initialisation…</strong><span id="hint" role="status"></span></div>
 </div>
+<output id="siege" hidden></output>
 <output id="breach" hidden></output>
 <div class="drill" id="combat" hidden>
 <span id="stock"></span><button id="reload">Recharger · R</button>
@@ -140,11 +144,12 @@ input{accent-color:var(--ice);height:19px;width:19px}
 <div id="links" hidden><p id="effects"></p><p id="localTip"></p><strong id="relay"></strong></div>
 </aside>
 </div>
-<div id="roster" role="group" aria-label="Lancer un duel avec un Champion"></div>
+<p class="legend"><strong>Titans</strong> · Chaque batterie centrale protège le Titan de 15 % des dégâts. Brise les prismes turquoise pour récupérer de l’armure et attirer les ennemis dans la décharge de cinq secondes. Quand les drones arrivent, saute les flancs abaissés. La rupture du bouclier fait éclater les batteries restantes. Esquive une attaque du Titan pour infliger 50 % de dégâts de plus pendant deux secondes.</p>
+<div id="roster" role="group" aria-label="Lancer un duel avec un Titan ou un Champion"></div>
 <p class="legend"><strong>Deux cœurs</strong> · Cet exercice sans adversaire ouvre le parvis du Nexus si tu n’as encore choisi aucun univers. Détruis les deux losanges orange. Passe à pied sur les cœurs en moins de 15 secondes pour obtenir 20 points d’armure en plus.</p>
 <p class="legend"><strong>Ripostes des quartiers</strong> · Chaque bouton ouvre un duel dans un lieu qui utilise cette attaque. Le nombre indique combien d’univers suivent cette règle. En duel, récupérer un seul cœur désactive la riposte locale.</p>
 <div id="local" role="group" aria-label="Essayer les neuf ripostes locales"></div>
-<p class="legend"><strong>Résonance</strong> · Chaque univers ajoute deux cercles au terrain classique de la variante. Suis leur consigne pour ouvrir un raccourci lorsqu’il existe. La sélection des portes mobiles désactive la Résonance. Choisis l’un des quatre Champions pour essayer son duel.</p>
+<p class="legend"><strong>Résonance</strong> · Chaque univers ajoute deux cercles au terrain classique de la variante. Suis leur consigne pour ouvrir un raccourci lorsqu’il existe. La sélection des portes mobiles désactive la Résonance. Choisis l’un des quatre Titans ou Champions pour essayer son duel.</p>
 <p class="legend"><strong>Explorer</strong> · Flèches ou ZQSD / WASD pour marcher, glisser sur la vue pour tourner. Élan sur les dalles cyan, saut au-dessus des murets dorés. Approche une console ou un passage violet puis appuie sur E. Change de rendu sans perdre ta position.</p>
 <p class="legend"><strong>Combat</strong> · F ou une pression sur la vue pour tirer, R pour recharger. J permet de sauter, de monter une deuxième fois puis de frapper le sol. Sors des tirs indiqués en couleur. Pour éviter la cisaille déplace-toi en diagonale. Saute à la fin du décompte des ondes.</p>
 <p class="legend"><strong>Champion</strong> · Quand le bouclier apparaît, vise les trois drones. À la rupture, vérifie le prochain signal. Saute si une onde arrive. P met l’exercice en pause. Changer d’arme, d’exercice ou de terrain relance la manche.</p>
