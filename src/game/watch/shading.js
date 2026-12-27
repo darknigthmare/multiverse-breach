@@ -17,7 +17,7 @@ export function shadeWatch(buffer,view,light,textures,options){
   const {eye,up,right,forward,focus,halfW,halfH}=view;
   const {haze,sky,night,sun,light:tint}=light;
   const {mask=0,index=0,finish=false,seconds=0}=options;
-  const {detail,backdrop,shadow,zone}=textures;
+  const {detail,backdrop,shadow,zone,mirror}=textures;
   const relief=Boolean(mask&RELIEF&&detail),bloom=Boolean(mask&BLOOM),air=Boolean(mask&AIR);
   const fog=air?.0175:.011;
   const skyR=sky[0]*255,skyG=sky[1]*255,skyB=sky[2]*255;
@@ -52,6 +52,7 @@ export function shadeWatch(buffer,view,light,textures,options){
         const d=1/inv;
         const wx=eye[0]+x*d,wz=eye[2]+z*d,wy=eye[1]+ry*d;
         let lightness=diffuse[p],lamp=0,warm=0,cold=0;
+        let reflection=0,pr=hR,pg=hG,pb=hB;
         r=color[k];g=color[k+1];b=color[k+2];
         if(relief&&shadow&&d<74&&tag!==surface.water)lightness*=watchShadow(shadow,wx,wy,wz);
         if(zone&&d<72){
@@ -90,11 +91,33 @@ export function shadeWatch(buffer,view,light,textures,options){
           else{r=117;g=162;b=209;}
           lamp=done?.88:active?1:.22;
         }else if(tag===surface.water){
-          const ripple=Math.sin(wx*1.32+seconds*.67)+Math.sin(wz*2.35-wx*.53-seconds*.86);
-          if(air)lightness+=.39*Math.max(0,1-Math.abs(ripple*2.93));
+          const u=Math.floor(wx*16.128+seconds*1.79)&127;
+          const v=Math.floor(wz*16.128+seconds*.77)&127;
+          const q=(u+v*128)*4;
+          const waveX=detail?(detail.tile[q]-128)/255:0;
+          const waveZ=detail?(detail.tile[q+1]-128)/255:0;
+          if(air){
+            const sx=wx+.98*waveX,sz=wz+.98*waveZ;
+            const lens=Math.sin(3.1*sx+.69*seconds)+.7*Math.sin(3.1*sz-.8*seconds)+.84*Math.sin(2*(sx+sz)+.47*seconds);
+            const c=1-saturate(Math.abs(lens)/.32),glint=45*c*c*(3-2*c);
+            r+=glint*.52;g+=glint;b+=glint*.97;
+          }
           if(mask&REFLECTION){
-            const f=.07+.61*Math.pow(1-Math.min(1,Math.abs(ry)),4)+ripple*.045;
-            r+=(hR-r)*f;g+=(hG-g)*f;b+=(hB-b)*f;
+            // Reflect the incident radiance after lighting the water. A
+            // lamp in the mirror has already been shaded once.
+            const cosine=saturate(Math.abs(ry+.118*(waveX*x+waveZ*z))/Math.sqrt(x*x+ry*ry+z*z));
+            reflection=.188+.77*(1-cosine)**5;
+            if(mirror){
+              const {w:mw,h:mh,rgba:m}=mirror;
+              const fx=Math.max(0,Math.min(mw-1,((i+.5)/w+.027*waveX)*mw-.5));
+              const fy=Math.max(0,Math.min(mh-1,(1-(j+.5)/h+.046*waveZ)*mh-.5));
+              const px=Math.floor(fx),py=Math.floor(fy),tx=fx-px,ty=fy-py;
+              const k0=(py*mw+px)*4,k1=k0+(px+1<mw?4:0),dy=py+1<mh?mw*4:0;
+              const c0=(1-tx)*(1-ty),c1=tx*(1-ty),c2=(1-tx)*ty,c3=tx*ty;
+              pr=m[k0]*c0+m[k1]*c1+m[k0+dy]*c2+m[k1+dy]*c3;
+              pg=m[k0+1]*c0+m[k1+1]*c1+m[k0+dy+1]*c2+m[k1+dy+1]*c3;
+              pb=m[k0+2]*c0+m[k1+2]*c1+m[k0+dy+2]*c2+m[k1+dy+2]*c3;
+            }
           }
         }
         const t=saturate((d-4)*fog),blend=t*t*(2-t)*.84;
@@ -105,6 +128,9 @@ export function shadeWatch(buffer,view,light,textures,options){
           r+=(zone.amber[0]*warm+zone.mint[0]*cold)*(55+r*.33);
           g+=(zone.amber[1]*warm+zone.mint[1]*cold)*(55+g*.33);
           b+=(zone.amber[2]*warm+zone.mint[2]*cold)*(55+b*.33);
+        }
+        if(reflection){
+          r+=(pr-r)*reflection;g+=(pg-g)*reflection;b+=(pb-b)*reflection;
         }
         r+=(hR-r)*blend;g+=(hG-g)*blend;b+=(hB-b)*blend;
       }

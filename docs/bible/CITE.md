@@ -37,7 +37,7 @@ Dans la Bible hors ligne, arrête-toi à l’angle souhaité et ouvre **Affichag
 
 **Construction.** Les 525 tournées reprennent les 283 548 cases praticables des hauts chemins. Chaque changement de hauteur comporte quatre marches. Les 1 588 repères viennent des maquettes du kart. Les quais, 38 115 maisons de fond, 30 448 plantations et 15 079 lampadaires sont assemblés pour cette vue. Les maisons de fond partagent des familles de formes. Ce décompte mesure la géométrie et les parcours. La comparaison visuelle avec chaque univers reste à mener.
 
-**Affichage.** Dans le jeu, utilise les réglages système. Dans la Bible, ouvre le bouton à curseurs. Les reflets plans concernent les 41 bassins d’eau. Le mode logiciel emploie la même géométrie, une carte d’ombres, un reflet simplifié et un budget de résolution distinct. Le mouvement réduit fige le vent, les particules et le cycle solaire. Une perte de contexte graphique conserve le journal et la position.
+**Affichage.** Dans le jeu, utilise les réglages système. Dans la Bible, ouvre le bouton à curseurs. Les reflets plans concernent les 41 bassins d’eau. Le mode logiciel utilise les mêmes maquettes. Les reflets des quais apparaissent à l’arrêt et dans les photos. Pendant la marche, le ciel prend le relais. Les trois profils adaptent la taille du reflet et le nombre de particules. La météo se règle avec la brume et son propre interrupteur. L’anticrénelage lisse les bords obliques du décor avant le dessin de l’interface. Le mouvement réduit fige le vent, les particules et le cycle solaire. Une perte de contexte graphique conserve le journal et la position.
 
 ## La relève
 

@@ -42,12 +42,13 @@ export function watchGBuffer(w,h){
     diffuse:new Float32Array(n),tags:new Int8Array(n),rgba:new Uint8ClampedArray(n*4)};
 }
 
-export function rasterWatch(buffer,instances,view,light,atlas,range=far){
+export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null){
   const {w,h,depth,color,diffuse,tags}=buffer;
   const {eye,up,forward,right,halfW,halfH,focus}=view;
   const ox=halfW-.5,oy=halfH-.5,ax=halfW/focus,ay=halfH/focus;
   const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
   const inputs=[A,B,C];
+  const clip=clipHeight!==null,plane=clipHeight-eye[1];
   let lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
   const {sun}=light;
   depth.fill(0);tags.fill(0);
@@ -71,11 +72,15 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far){
     const bu=a2[3]*bz-su,bv=a2[4]*bz-sv,cu=a3[3]*cz-su,cv=a3[4]*cz-sv;
     drawn++;
     for(let py=loY;py<=hiY;py++){
+      // Inverse depth is affine across a projected triangle. The vertical
+      // component of a ray stays constant along the scanline, so this cut
+      // also clips sloping piles that extend below the waterline.
+      const rise=forward[1]+(oy-py)*up[1]/focus;
       let u=du0+(py-y)*eu,v=dv0+(py-y)*ev,i=py*w+loX;
       for(let px=loX;px<=hiX;px++,u+=du,v+=dv,i++){
         if(u<-.00001||v<-.00001||u+v>1.00001)continue;
         const inv=az+(bz-az)*u+(cz-az)*v;
-        if(depth[i]>=inv||inv<1/far)continue;
+        if(depth[i]>=inv||inv<1/far||(clip&&rise<plane*inv))continue;
         depth[i]=inv;
         tags[i]=tag;
         diffuse[i]=lightness;
@@ -98,6 +103,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far){
 
   const visible=visibleInstances(instances,view,range);
   for(const item of visible){
+    if(clip&&(item.model.name==='basin'||item.b+item.r<clipHeight))continue;
     const {model,c,s,k}=item,p=model.vertices,cs=c*k,sn=s*k;
     const x0=item.x-eye[0],y0=item.y-eye[1],z0=item.z-eye[2];
     submitted+=model.count/3;

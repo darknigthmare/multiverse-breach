@@ -5,6 +5,7 @@ import { AIR,BLOOM,REFLECTION,RELIEF,effectUniforms } from '../sceneOptics.js';
 import { LightBloom } from '../lightBloom.js';
 import { precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT } from '../sceneDaylight.js';
 import { waterLine } from './streets.js';
+import { weatherScale } from './resolve.js';
 import { watchView } from './view.js';
 import { watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment } from './shaders.js';
 
@@ -68,7 +69,6 @@ export function watchMirrorView(view){
 }
 
 const modelAttributes=['aPoint','aNormal','aData','aOrigin','aBasis'];
-const weatherScale=.089;
 const dropsMatrix=scale4(weatherScale);
 const empty=new Uint8Array([0,0,0,0]);
 

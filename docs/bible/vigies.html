@@ -20285,8 +20285,107 @@ function watchHud(root,plan,lang){
 
 return {watchHud};
 })();
-// src/game/graphicsProfile.js
+// src/game/watch/resolve.js
 const street104=(()=>{
+const {colorRgba}=street11;
+const {precipitation,weatherVertices}=street15;
+const {AIR}=street16;
+const {projectWatchPoint,saturate}=street93;
+
+const weatherScale=.089;
+const smooth=t=>t*t*(3-2*t);
+const wrap=(x,w)=>x-w*Math.floor(x/w);
+let origins;
+
+// The software and GPU paths share seed positions, drift and local scale.
+// Draw in the depth buffer's coordinates before the interface is added.
+function watchPrecipitation(buffer,view,light,options){
+  const data=precipitation[light.weather];
+  if(!data||options.still||!(options.mask&AIR))return 0;
+  if(!origins)origins=weatherVertices();
+  const [count,vx,vy,vz,width,height,color]=data;
+  const [r,g,b]=colorRgba(color).map(x=>255*x);
+  const {w,h,rgba,depth}=buffer,{eye,right,up,forward,focus}=view;
+  const t=options.seconds%2048,density=Math.round(count*options.tier.particles);
+  const scale=weatherScale,ex=eye[0]/scale,ez=eye[2]/scale;
+  const extent=Math.hypot(width,height)*scale;
+  const sideX=extent*Math.hypot(focus,w/2),sideY=extent*Math.hypot(focus,h/2);
+  const k=height/Math.hypot(vx,vy,vz);
+  const across=(right[0]*vx+right[2]*vz)*k;
+  const along=(up[0]*vx+up[1]*vy+up[2]*vz)*k;
+  const away=(forward[0]*vx+forward[1]*vy+forward[2]*vz)*k;
+  let visible=0;
+  for(let i=0;i<density*30;i+=30){
+    const phi=t*2+origins[i+2]*29;
+    const x=wrap(origins[i]*440+vx*t-ex+220,440)-220+(width>.68?4*Math.sin(phi):0);
+    const y=wrap(origins[i+1]*166+vy*t,166);
+    const z=wrap(origins[i+2]*440+vz*t-ez+220,440)-220+(width>.68?4*Math.cos(phi*.65):0);
+    const distance=Math.hypot(x,y-eye[1]/scale,z);
+    if(distance<=42||distance>=228)continue;
+    const point=projectWatchPoint(view,x*scale+eye[0],y*scale,z*scale+eye[2]);
+    if(!point)continue;
+    const [u,v,d]=point;
+    // Reject a drop outside either side plane before differentiating.
+    // Behind a shoulder its depth can be tiny and its apparent trail huge.
+    if(d<=extent||Math.abs(u-w/2)*d>w*.5*d+sideX||Math.abs(v-h/2)*d>h*.5*d+sideY)continue;
+    const radius=focus*scale/d;
+    const dx=(across-(u-view.halfW)*away/focus)*radius;
+    const dy=(-along-(v-view.halfH)*away/focus)*radius;
+    const length=Math.hypot(dx,dy),major=Math.max(.81,length),minor=Math.max(.66,width*radius);
+    const ax=length?dx/length:0,ay=length?dy/length:1;
+    const opacity=smooth(saturate((distance-42)/65))*(1-smooth(saturate((distance-161)/67)));
+    const alpha=opacity*.64*(.55+.45*origins[i+1])*Math.min(1,width*radius/minor);
+    const hw=Math.abs(dx)+minor,hh=Math.abs(dy)+minor;
+    const x1=Math.min(w,Math.ceil(u+hw)),y1=Math.min(h,Math.ceil(v+hh));
+    if(x1<=0||y1<=0||u-hw>=w||v-hh>=h)continue;
+    for(let py=Math.max(0,Math.floor(v-hh));py<y1;py++)for(let px=Math.max(0,Math.floor(u-hw));px<x1;px++){
+      const n=py*w+px;
+      if(depth[n]*d>=1)continue;
+      const a=px+.5-u,c=py+.5-v;
+      const disc=((a*ax+c*ay)/major)**2+((a*ay-c*ax)/minor)**2;
+      if(disc>=1)continue;
+      const f=alpha*(1-smooth(saturate((disc-.42)/.58))),j=n*4;
+      rgba[j]+=(r-rgba[j])*f;
+      rgba[j+1]+=(g-rgba[j+1])*f;
+      rgba[j+2]+=(b-rgba[j+2])*f;
+      visible++;
+    }
+  }
+  return visible;
+}
+
+// Approximate the edge direction from the same four luminance samples as
+// the full-screen GPU pass. Interpolate along the edge, never across an
+// axis-aligned border. The output belongs to the canvas ImageData.
+function watchResolve(buffer,target,smoothEdges){
+  const {w,h,rgba}=buffer;
+  target.set(rgba);
+  if(!smoothEdges||w<3||h<3)return target;
+  const levels=buffer.levels||(buffer.levels=new Uint8Array(w*h));
+  for(let i=0,j=0;i<levels.length;i++,j+=4)levels[i]=(rgba[j]*54+rgba[j+1]*183+rgba[j+2]*19)>>8;
+  for(let y=1;y<h-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++){
+    const nw=levels[i-w-1],ne=levels[i-w+1],sw=levels[i+w-1],se=levels[i+w+1];
+    const hi=Math.max(nw,ne,sw,se),lo=Math.min(nw,ne,sw,se);
+    if(hi-lo<Math.max(10,hi*.12))continue;
+    const dx=sw+se-nw-ne,dy=nw+sw-ne-se;
+    if(!dx||!dy)continue;
+    const a=Math.abs(dx),b=Math.abs(dy);
+    const strength=.81/(Math.max(a,b)+5+.018*(nw+ne+sw+se));
+    const u=a*strength,v=b*strength,s=dx<0?-4:4,t=dy<0?-4*w:4*w;
+    const left=u*(1-v),down=v*(1-u),diagonal=u*v,rest=1-left-down-diagonal;
+    for(let j=i*4,end=j+3;j<end;j++){
+      const along=(rgba[j+s]+rgba[j-s])*left+(rgba[j+t]+rgba[j-t])*down;
+      const corners=(rgba[j+s+t]+rgba[j-s-t])*diagonal;
+      target[j]=rgba[j]*(.21+.79*rest)+.395*(along+corners);
+    }
+  }
+  return target;
+}
+
+return {watchPrecipitation,watchResolve,weatherScale};
+})();
+// src/game/graphicsProfile.js
+const street105=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -20361,7 +20460,7 @@ function rasterSize(width,height,profile,ratio=1){
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/software.js
-const street105=(()=>{
+const street106=(()=>{
 const {placePoint,surface}=street88;
 const {near,far}=street93;
 
@@ -20406,12 +20505,13 @@ function watchGBuffer(w,h){
     diffuse:new Float32Array(n),tags:new Int8Array(n),rgba:new Uint8ClampedArray(n*4)};
 }
 
-function rasterWatch(buffer,instances,view,light,atlas,range=far){
+function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null){
   const {w,h,depth,color,diffuse,tags}=buffer;
   const {eye,up,forward,right,halfW,halfH,focus}=view;
   const ox=halfW-.5,oy=halfH-.5,ax=halfW/focus,ay=halfH/focus;
   const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
   const inputs=[A,B,C];
+  const clip=clipHeight!==null,plane=clipHeight-eye[1];
   let lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
   const {sun}=light;
   depth.fill(0);tags.fill(0);
@@ -20435,11 +20535,15 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far){
     const bu=a2[3]*bz-su,bv=a2[4]*bz-sv,cu=a3[3]*cz-su,cv=a3[4]*cz-sv;
     drawn++;
     for(let py=loY;py<=hiY;py++){
+      // Inverse depth is affine across a projected triangle. The vertical
+      // component of a ray stays constant along the scanline, so this cut
+      // also clips sloping piles that extend below the waterline.
+      const rise=forward[1]+(oy-py)*up[1]/focus;
       let u=du0+(py-y)*eu,v=dv0+(py-y)*ev,i=py*w+loX;
       for(let px=loX;px<=hiX;px++,u+=du,v+=dv,i++){
         if(u<-.00001||v<-.00001||u+v>1.00001)continue;
         const inv=az+(bz-az)*u+(cz-az)*v;
-        if(depth[i]>=inv||inv<1/far)continue;
+        if(depth[i]>=inv||inv<1/far||(clip&&rise<plane*inv))continue;
         depth[i]=inv;
         tags[i]=tag;
         diffuse[i]=lightness;
@@ -20462,6 +20566,7 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far){
 
   const visible=visibleInstances(instances,view,range);
   for(const item of visible){
+    if(clip&&(item.model.name==='basin'||item.b+item.r<clipHeight))continue;
     const {model,c,s,k}=item,p=model.vertices,cs=c*k,sn=s*k;
     const x0=item.x-eye[0],y0=item.y-eye[1],z0=item.z-eye[2];
     submitted+=model.count/3;
@@ -20501,7 +20606,7 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far){
 return {rasterWatch,watchGBuffer,watchInstances};
 })();
 // src/game/watch/shading.js
-const street106=(()=>{
+const street107=(()=>{
 const {AIR,BLOOM,REFLECTION,RELIEF}=street16;
 const {watchShadow,watchGlow}=street96;
 const {surface}=street88;
@@ -20521,7 +20626,7 @@ function shadeWatch(buffer,view,light,textures,options){
   const {eye,up,right,forward,focus,halfW,halfH}=view;
   const {haze,sky,night,sun,light:tint}=light;
   const {mask=0,index=0,finish=false,seconds=0}=options;
-  const {detail,backdrop,shadow,zone}=textures;
+  const {detail,backdrop,shadow,zone,mirror}=textures;
   const relief=Boolean(mask&RELIEF&&detail),bloom=Boolean(mask&BLOOM),air=Boolean(mask&AIR);
   const fog=air?.0175:.011;
   const skyR=sky[0]*255,skyG=sky[1]*255,skyB=sky[2]*255;
@@ -20556,6 +20661,7 @@ function shadeWatch(buffer,view,light,textures,options){
         const d=1/inv;
         const wx=eye[0]+x*d,wz=eye[2]+z*d,wy=eye[1]+ry*d;
         let lightness=diffuse[p],lamp=0,warm=0,cold=0;
+        let reflection=0,pr=hR,pg=hG,pb=hB;
         r=color[k];g=color[k+1];b=color[k+2];
         if(relief&&shadow&&d<74&&tag!==surface.water)lightness*=watchShadow(shadow,wx,wy,wz);
         if(zone&&d<72){
@@ -20594,11 +20700,33 @@ function shadeWatch(buffer,view,light,textures,options){
           else{r=117;g=162;b=209;}
           lamp=done?.88:active?1:.22;
         }else if(tag===surface.water){
-          const ripple=Math.sin(wx*1.32+seconds*.67)+Math.sin(wz*2.35-wx*.53-seconds*.86);
-          if(air)lightness+=.39*Math.max(0,1-Math.abs(ripple*2.93));
+          const u=Math.floor(wx*16.128+seconds*1.79)&127;
+          const v=Math.floor(wz*16.128+seconds*.77)&127;
+          const q=(u+v*128)*4;
+          const waveX=detail?(detail.tile[q]-128)/255:0;
+          const waveZ=detail?(detail.tile[q+1]-128)/255:0;
+          if(air){
+            const sx=wx+.98*waveX,sz=wz+.98*waveZ;
+            const lens=Math.sin(3.1*sx+.69*seconds)+.7*Math.sin(3.1*sz-.8*seconds)+.84*Math.sin(2*(sx+sz)+.47*seconds);
+            const c=1-saturate(Math.abs(lens)/.32),glint=45*c*c*(3-2*c);
+            r+=glint*.52;g+=glint;b+=glint*.97;
+          }
           if(mask&REFLECTION){
-            const f=.07+.61*Math.pow(1-Math.min(1,Math.abs(ry)),4)+ripple*.045;
-            r+=(hR-r)*f;g+=(hG-g)*f;b+=(hB-b)*f;
+            // Reflect the incident radiance after lighting the water. A
+            // lamp in the mirror has already been shaded once.
+            const cosine=saturate(Math.abs(ry+.118*(waveX*x+waveZ*z))/Math.sqrt(x*x+ry*ry+z*z));
+            reflection=.188+.77*(1-cosine)**5;
+            if(mirror){
+              const {w:mw,h:mh,rgba:m}=mirror;
+              const fx=Math.max(0,Math.min(mw-1,((i+.5)/w+.027*waveX)*mw-.5));
+              const fy=Math.max(0,Math.min(mh-1,(1-(j+.5)/h+.046*waveZ)*mh-.5));
+              const px=Math.floor(fx),py=Math.floor(fy),tx=fx-px,ty=fy-py;
+              const k0=(py*mw+px)*4,k1=k0+(px+1<mw?4:0),dy=py+1<mh?mw*4:0;
+              const c0=(1-tx)*(1-ty),c1=tx*(1-ty),c2=(1-tx)*ty,c3=tx*ty;
+              pr=m[k0]*c0+m[k1]*c1+m[k0+dy]*c2+m[k1+dy]*c3;
+              pg=m[k0+1]*c0+m[k1+1]*c1+m[k0+dy+1]*c2+m[k1+dy+1]*c3;
+              pb=m[k0+2]*c0+m[k1+2]*c1+m[k0+dy+2]*c2+m[k1+dy+2]*c3;
+            }
           }
         }
         const t=saturate((d-4)*fog),blend=t*t*(2-t)*.84;
@@ -20609,6 +20737,9 @@ function shadeWatch(buffer,view,light,textures,options){
           r+=(zone.amber[0]*warm+zone.mint[0]*cold)*(55+r*.33);
           g+=(zone.amber[1]*warm+zone.mint[1]*cold)*(55+g*.33);
           b+=(zone.amber[2]*warm+zone.mint[2]*cold)*(55+b*.33);
+        }
+        if(reflection){
+          r+=(pr-r)*reflection;g+=(pg-g)*reflection;b+=(pb-b)*reflection;
         }
         r+=(hR-r)*blend;g+=(hG-g)*blend;b+=(hB-b)*blend;
       }
@@ -20621,8 +20752,42 @@ function shadeWatch(buffer,view,light,textures,options){
 
 return {backdropData,shadeWatch};
 })();
+// src/game/watch/reflection.js
+const street108=(()=>{
+const {REFLECTION}=street16;
+const {surface}=street88;
+const {waterLine}=street92;
+const {watchView}=street93;
+const {watchGBuffer,rasterWatch}=street106;
+const {shadeWatch}=street107;
+
+// Give the handheld fallback one small reflection target. It is local to
+// this street and contains only the light arriving from above the basin.
+// Surface motion is applied later, in the primary pass.
+function watchReflection(){
+  let buffer,signature;
+  return function render(items,view,light,textures,options,main){
+    if(!main.tags.includes(surface.water))return null;
+    const {eye,yaw,pitch,width,height}=view,[x,y,z]=eye;
+    const {tier,mask,index,finish}=options;
+    const d=tier.mirrorDivisor;
+    const w=Math.max(1,Math.round(width/d)),h=Math.max(1,Math.round(height/d));
+    const key=[w,h,x,y,z,yaw,pitch,index,finish,mask,...light.sky.map(n=>Math.round(n*78)),
+      ...light.sun.map(n=>Math.round(n*30)),Math.round(light.night*48)].join();
+    if(signature===key)return buffer;
+    if(!buffer||buffer.w!==w||buffer.h!==h)buffer=watchGBuffer(w,h);
+    const mirrored=watchView([x,2*waterLine-y,z],yaw,-pitch,w,h);
+    rasterWatch(buffer,items,mirrored,light,textures.atlas,105,waterLine);
+    shadeWatch(buffer,mirrored,light,textures,{...options,mask:mask&~REFLECTION});
+    signature=key;
+    return buffer;
+  };
+}
+
+return {watchReflection};
+})();
 // src/game/planarReflection.js
-const street107=(()=>{
+const street109=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -20656,7 +20821,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street108=(()=>{
+const street110=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -20819,7 +20984,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street109=(()=>{
+const street111=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -21053,16 +21218,17 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street110=(()=>{
+const street112=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street107;
+const {makeMirror,freeMirror,surfaceTexture}=street109;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street108;
+const {LightBloom}=street110;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {waterLine}=street92;
+const {weatherScale}=street104;
 const {watchView}=street93;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street109;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street111;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -21124,7 +21290,6 @@ function watchMirrorView(view){
 }
 
 const modelAttributes=['aPoint','aNormal','aData','aOrigin','aBasis'];
-const weatherScale=.089;
 const dropsMatrix=scale4(weatherScale);
 const empty=new Uint8Array([0,0,0,0]);
 
@@ -21351,15 +21516,17 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street111=(()=>{
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street104;
-const {sceneEffects,RELIEF,AIR}=street16;
+const street113=(()=>{
+const {watchPrecipitation,watchResolve}=street104;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street105;
+const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {buildWatchStreet}=street92;
 const {watchTextures,watchView,watchLight}=street93;
-const {watchInstances,rasterWatch,watchGBuffer}=street105;
-const {backdropData,shadeWatch}=street106;
+const {watchInstances,rasterWatch,watchGBuffer}=street106;
+const {backdropData,shadeWatch}=street107;
 const {lightHeights,watchLightField}=street96;
-const {buildWatchGL}=street110;
+const {watchReflection}=street108;
+const {buildWatchGL}=street112;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -21375,6 +21542,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
   const textures=watchTextures(scene,doc);
   textures.zone=watchLightField(scene,items);
   const budget=new FrameBudget();
+  const reflection=watchReflection();
   const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
   let gpu,gl,context,soft,buffer,frame,dirty=true,lastShot='',shadowKey='',lastStill=false,closed=false;
   let previousTier=initialTier('quality'),lastData;
@@ -21423,9 +21591,15 @@ function mountWatchDisplay(host,plan,softOnly=false){
       shadowKey=key;
     }
     rasterWatch(buffer,items,view,light,textures.atlas,102);
-    frame.data.set(shadeWatch(buffer,view,light,soft,options));
+    // A stationary view can reuse the same reflection through every wave.
+    // While walking, favour the primary projection on the software path.
+    soft.mirror=scene.water&&(options.mask&REFLECTION)&&!options.moving
+      ?reflection(items,view,light,soft,options,buffer):null;
+    shadeWatch(buffer,view,light,soft,options);
+    watchPrecipitation(buffer,view,light,options);
+    watchResolve(buffer,frame.data,options.smooth);
     context.putImageData(frame,0,0);
-    return {instanced:false,reflection:0,shadow:options.mask&RELIEF?soft.shadow?.size:0};
+    return {instanced:false,reflection:soft.mirror?.w||0,shadow:options.mask&RELIEF?soft.shadow?.size:0};
   }
 
   function draw(camera,state,data,now,force=false){
@@ -21448,7 +21622,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
       lastStill=paused;
     }
     const tier=force?initialTier('quality'):previousTier;
-    const opts={tier,mask,smooth,index,finish,still,seconds:still?0:seconds};
+    const opts={tier,mask,smooth,index,finish,still,moving:moving&&!force,seconds:still?0:seconds};
     const light=watchLight(scene,seconds,still,data);
     for(let i=0;i<2;i++){
       const target=gpu?surface:backup;
@@ -21486,11 +21660,11 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street112=(()=>{
+const street114=(()=>{
 const {watchSession}=street100;
 const {watchControls}=street101;
 const {watchHud}=street103;
-const {mountWatchDisplay}=street111;
+const {mountWatchDisplay}=street113;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -21585,11 +21759,11 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street113=(()=>{
+const street115=(()=>{
 const {watchPackage}=street99;
 const {horizonWorlds}=street6;
 const {watchPlan,watchRecord,storeWatch}=street94;
-const {mountWatch}=street112;
+const {mountWatch}=street114;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');
@@ -21627,8 +21801,8 @@ function labels(){
     t(['Cycle','Aube','Midi','Couchant','Nuit'],['Cycle','Dawn','Noon','Dusk','Night'])
   ];
   menus.forEach((menu,i)=>menu.forEach((caption,j)=>{by(keys[i]).options[j].textContent=caption;}));
-  set('local',t('Les rondes de la Bible restent sur cet appareil, séparément du jeu. Sans WebGL, le calcul des reflets, des effets et du vent est simplifié.',
-    'These rounds stay on this device in a separate save from the game. Reflections, effects and wind are simplified without WebGL.'));
+  set('local',t('Les rondes de la Bible restent sur cet appareil, séparément du jeu. En mode logiciel, arrête-toi pour voir les reflets des quais. Le vent est désactivé.',
+    'These rounds stay on this device in a separate save from the game. Stand still for full reflections in software mode. Wind is disabled.'));
   set('apply',t('Reprendre','Resume'));
   set('glb',t('Quartier 3D · GLB','District 3D · GLB'));
   set('kit',t('Scène et calques · ZIP','Scene and layers · ZIP'));

@@ -1,10 +1,12 @@
+import { watchPrecipitation,watchResolve } from './resolve.js';
 import { FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize } from '../graphicsProfile.js';
-import { sceneEffects,RELIEF,AIR } from '../sceneOptics.js';
+import { sceneEffects,RELIEF,AIR,REFLECTION } from '../sceneOptics.js';
 import { buildWatchStreet } from './streets.js';
 import { watchTextures,watchView,watchLight } from './view.js';
 import { watchInstances,rasterWatch,watchGBuffer } from './software.js';
 import { backdropData,shadeWatch } from './shading.js';
 import { lightHeights,watchLightField } from './lighting.js';
+import { watchReflection } from './reflection.js';
 import { buildWatchGL } from './gl.js';
 
 export function watchResolution(w,h,dpr,tier,software,smooth,moving){
@@ -21,6 +23,7 @@ export function mountWatchDisplay(host,plan,softOnly=false){
   const textures=watchTextures(scene,doc);
   textures.zone=watchLightField(scene,items);
   const budget=new FrameBudget();
+  const reflection=watchReflection();
   const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
   let gpu,gl,context,soft,buffer,frame,dirty=true,lastShot='',shadowKey='',lastStill=false,closed=false;
   let previousTier=initialTier('quality'),lastData;
@@ -69,9 +72,15 @@ export function mountWatchDisplay(host,plan,softOnly=false){
       shadowKey=key;
     }
     rasterWatch(buffer,items,view,light,textures.atlas,102);
-    frame.data.set(shadeWatch(buffer,view,light,soft,options));
+    // A stationary view can reuse the same reflection through every wave.
+    // While walking, favour the primary projection on the software path.
+    soft.mirror=scene.water&&(options.mask&REFLECTION)&&!options.moving
+      ?reflection(items,view,light,soft,options,buffer):null;
+    shadeWatch(buffer,view,light,soft,options);
+    watchPrecipitation(buffer,view,light,options);
+    watchResolve(buffer,frame.data,options.smooth);
     context.putImageData(frame,0,0);
-    return {instanced:false,reflection:0,shadow:options.mask&RELIEF?soft.shadow?.size:0};
+    return {instanced:false,reflection:soft.mirror?.w||0,shadow:options.mask&RELIEF?soft.shadow?.size:0};
   }
 
   function draw(camera,state,data,now,force=false){
@@ -94,7 +103,7 @@ export function mountWatchDisplay(host,plan,softOnly=false){
       lastStill=paused;
     }
     const tier=force?initialTier('quality'):previousTier;
-    const opts={tier,mask,smooth,index,finish,still,seconds:still?0:seconds};
+    const opts={tier,mask,smooth,index,finish,still,moving:moving&&!force,seconds:still?0:seconds};
     const light=watchLight(scene,seconds,still,data);
     for(let i=0;i<2;i++){
       const target=gpu?surface:backup;

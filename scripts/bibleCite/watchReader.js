@@ -39,8 +39,8 @@ function labels(){
     t(['Cycle','Aube','Midi','Couchant','Nuit'],['Cycle','Dawn','Noon','Dusk','Night'])
   ];
   menus.forEach((menu,i)=>menu.forEach((caption,j)=>{by(keys[i]).options[j].textContent=caption;}));
-  set('local',t('Les rondes de la Bible restent sur cet appareil, séparément du jeu. Sans WebGL, le calcul des reflets, des effets et du vent est simplifié.',
-    'These rounds stay on this device in a separate save from the game. Reflections, effects and wind are simplified without WebGL.'));
+  set('local',t('Les rondes de la Bible restent sur cet appareil, séparément du jeu. En mode logiciel, arrête-toi pour voir les reflets des quais. Le vent est désactivé.',
+    'These rounds stay on this device in a separate save from the game. Stand still for full reflections in software mode. Wind is disabled.'));
   set('apply',t('Reprendre','Resume'));
   set('glb',t('Quartier 3D · GLB','District 3D · GLB'));
   set('kit',t('Scène et calques · ZIP','Scene and layers · ZIP'));
