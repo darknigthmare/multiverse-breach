@@ -2830,3 +2830,36 @@ Les 24 plans originaux définissent chacun la disposition de quinze travées et 
 [Essayer les Arcades de Neon Requiem](interieurs.html?world=Neon%20Requiem&arcades=1&lang=fr) puis utiliser **B**. Les records du guide restent dans la session d’essai. Pour les contrôles, exécuter `node --test scripts/mosaicArcades*.test.mjs`, `python3 scripts/bibleCite/arcades.py --court` puis `python3 scripts/bibleCite/courtAtlas.py --sheet atriums.png`. Cette dernière commande vérifie les 525 rendus et illustre six plans originaux. L’option `--url` de `arcades.py` accepte l’adresse locale de `scripts/fixtures/city-extinction.html` pour tester les portes de la Cité.
 
 La commande `python3 scripts/bibleCite/courtAtlas.py --layers atriums.zip` exporte la salle sans vitrail et son vitrail transparent. Le verre de 45 × 45 pixels se place à (250, 32) dans la salle de 544 × 432 pixels. Le contrôle compare la recomposition au décor éclairé pour les 525 quartiers.
+
+### Arcades · les commandes de l’étage
+
+Les trois comptoirs du quartier ont ouvert un étage au-dessus du vitrail. À Nadir-9, le bureau de nuit relie les bornes de la passerelle, le marché et le quai. Dans The Aether Crown, des conduites de cuivre encadrent la salle des machines. Les réserves de The Crownless Sea donnent sur les mâts du port. Les noms figurant auprès des habitants correspondent aux trois lieux de chaque quartier.
+
+1. Dans la rue, utilise **B** pour rejoindre le comptoir puis **B** pour entrer dans l’atrium. Termine l’événement local et réveille le vitrail. Sur la dalle marquée **H**, monte à l’étage. À distance, **H** guide tes pas jusqu’à cette dalle.
+2. Repère le comptoir doré. Marche jusqu’à la rosace au sol puis parle au premier habitant avec **E**. La commande dépend du métier local et du tour de la rencontre. En changeant de sens de livraison, le client et le destinataire échangent leurs rôles.
+3. Rends-toi à l’atelier et appuie sur **E** pour voir les trois pièces. Choisis avec **1**, **2** ou **3**. En cas d’oubli, **E** rappelle la demande. Une erreur laisse la commande en attente sans consommer de tour. Une fois la bonne pièce préparée, le paquet apparaît dans les mains du personnage.
+4. Remets la pièce au destinataire avec **E**. La navette de la gare partira désormais sans attendre pendant cette tournée. Le billet reste nécessaire. Reviens à l’escalier bleu avec **H** et redescends. Tu peux aussi descendre au milieu d’une commande et la reprendre avant de quitter la tournée.
+5. Termine la livraison de rue par la porte opposée pour conserver la boucle d’or du fanion et le record ◉. Dans l’atlas, les filtres *Étage* suivent les commandes restantes et celles déjà livrées, dans chaque sens. Le record mesure la tournée entière. Chaque sauvegarde garde les commandes de jeu permettant de vérifier le parcours.
+
+**G** guide jusqu’à la prochaine action. Toucher un comptoir envoie le personnage sur la bonne dalle. **P** suspend la partie. Les commandes et indications existent en français et en anglais.
+
+| Mesure | Couverture |
+| --- | ---: |
+| Établissements avec plan d’étage saisi à la main | 525/525 · 100 % |
+| Plans d’étage distincts après conversion en collisions | 525/525 · 100 % |
+| Dalles praticables de l’étage reliées à l’escalier | 56 044/56 044 · 100 % |
+| Postes d’habitants accessibles | 1 575/1 575 · 100 % |
+| Choix erronés refusés aux établis dans les deux sens | 2 100/2 100 · 100 % |
+| Livraisons avec commande, vitrail, dorure, phare, panorama et réparation | 1 050/1 050 · 100 % · 360 à 465 tours sur 480 |
+| Rez-de-chaussée dessinés individuellement | 48/525 · 9,14 % |
+| Ensemble des deux niveaux dessinés individuellement | 573/1 050 · 54,57 % |
+
+Chaque étage possède un plan de neuf travées décrit individuellement dans `mosaicGalleryPlans.js`. Les fenêtres et les ateliers partagent dix familles de métiers, trente pièces et quinze types de mobilier. Le nombre de postes compte les habitants présents dans les salles. Les silhouettes et les répliques sont réutilisées. Les 477 autres rez-de-chaussée restent composés à partir des données locales.
+
+Vingt-quatre atriums supplémentaires possèdent un plan et un vitrail dessinés pour le Nexus. La balise des trois rampes répond aux hangars de Halo. Le dispensaire du dernier tram relie les réserves du quartier Resident Evil. Dans le quartier Naruto, les bains des coursiers reprennent le tracé du torrent. Ces lieux sont des créations du Nexus. Les anciens plans sont conservés pour relire les records existants. Un test reprend les 48 tournées enregistrées dans les deux sens avant les travaux. Les nouvelles livraisons doivent suivre le plan actuel.
+
+[Essayer les Arcades de Neon Requiem](interieurs.html?world=Neon%20Requiem&arcades=1&lang=fr), puis utiliser **B**. Les records du guide restent dans la session d’essai. Pour les contrôles, exécuter `node --test scripts/mosaicArcades*.test.mjs scripts/mosaicGallery.test.mjs` puis `python3 scripts/bibleCite/arcades.py --gallery`. L’option `--url` accepte l’adresse locale de `scripts/fixtures/city-extinction.html` pour tester les portes de la Cité.
+
+La commande `python3 scripts/bibleCite/courtAtlas.py --nexus-sheet nexus.png --gallery-sheet galeries.png --layers ateliers.zip` produit deux planches de six salles et quatre images par quartier. Le décor de l’atrium accueille le vitrail de 45 × 45 au point (250, 32). Les habitants se superposent à l’étage, les deux calques mesurant 544 × 432. L’index JSON indique les coordonnées du joueur et des habitants à chaque comptoir, les choix de l’atelier et la grille de circulation.
+
+Les tournées vérifiées dans Chromium après réaménagement ont pris 391 tours dans le quartier Halo, 404 dans Resident Evil, 423 dans Naruto et 390 dans BioShock. Les deux trajets depuis les portes de la Cité, Halo sur ordinateur et Naruto sur petit écran, ont confirmé les objectifs du guide.

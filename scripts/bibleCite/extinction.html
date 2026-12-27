@@ -56,6 +56,28 @@ p{font-size:.93rem;color:#c1d6e0;margin:0}
 input{accent-color:var(--ice);height:19px;width:19px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:112px 1fr;gap:8px 16px}#map{grid-row:1/5;width:100%}h2{text-align:left}.row{gap:8px}main{padding-top:10px}.toggle{width:100%}.toggle button{flex:1}nav{gap:8px}#choice{width:100%}select{flex:1;min-width:0}}
 @media(max-width:560px){body{font-size:15px}.controls{grid-template-columns:repeat(3,1fr)}.actions{grid-template-columns:repeat(2,1fr)}#scene{aspect-ratio:1.35}h1{margin-top:6px;margin-bottom:12px}main{width:94%}#choice .mono{display:none}.foot{gap:4px;padding:8px}.grid{gap:10px}aside{padding:12px}p{font-size:.88rem}}
+#world{max-width:min(100%,302px);width:100%;text-overflow:ellipsis}
+#relay,#effects{color:#b4edec;font-size:.86rem}
+#roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+#roster button{display:grid;text-align:left;gap:4px;grid-template-columns:46px minmax(0,1fr);align-content:start;align-items:center;border-top:3px solid var(--tone);padding:10px}
+#roster button[aria-pressed=true]{background:#132f43;color:#fff;border-color:var(--tone)}
+#roster canvas{max-width:100%;grid-row:1/3}
+#roster strong{color:var(--tone);font-size:1rem}
+#roster span{font-size:.84rem;font-weight:400;line-height:1.4}
+#roster small{font-size:.75rem;letter-spacing:.01em}
+#roster b{display:block;color:#abcfe1;font-size:.78rem}
+#links{text-align:left;display:grid;gap:6px;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:940px){#roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){#links{grid-column:1/-1}#world{max-width:100%;width:45%}}
+@media(max-width:560px){#world{width:100%}#roster{grid-template-columns:1fr}#roster canvas{width:42px}
+  .drill{gap:5px}.drill button{min-width:0}
+  .drill:not(#combat){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drill:not(#combat)>*{width:100%;padding-inline:7px;min-width:0;text-overflow:ellipsis}
+  .drill:has(#arm[hidden]) #world{grid-column:1/-1}
+  #scene{aspect-ratio:1.55}
+  #combat{justify-content:space-between}#combat button{flex:none;padding-inline:8px}#combat #stock{flex:1}
+  .controls{gap:4px;margin:6px 0}.actions{gap:4px}
+}
 </style>
 </head>
 <body>
@@ -71,9 +93,10 @@ input{accent-color:var(--ice);height:19px;width:19px}
 <label><input id="targets" type="checkbox" checked>Leurres</label>
 </div>
 <div class="drill">
+<select id="world" aria-label="Univers de Résonance"></select>
 <select id="exercise" aria-label="Exercice">
-<option value="scout">Visite libre</option><option value="wave">Assaut · Quatre adversaires</option>
-<option value="duel">Duel · Champion de Trame</option>
+<option value="scout">Visite libre</option><option value="wave">Assaut · 4 cibles</option>
+<option value="duel">Duel · Champion</option>
 </select>
 <select id="arm" aria-label="Arme de terrain" hidden>
 <option value="plasma">Fusil plasma</option><option value="shotgun">Fusil à pompe</option><option value="rocket">Lance-roquettes</option>
@@ -104,13 +127,17 @@ input{accent-color:var(--ice);height:19px;width:19px}
 <output id="pose"></output>
 <p id="route"></p>
 <small id="pads"></small>
+<div id="links" hidden><p id="effects"></p><strong id="relay"></strong></div>
 </aside>
 </div>
-<p class="legend"><strong>Explorer</strong> · Flèches ou ZQSD / WASD pour marcher, glisser sur la vue pour tourner. Élan sur les dalles cyan, saut au-dessus des murets dorés. Approchez une console ou un passage violet puis appuyez sur E. Changez de rendu sans perdre votre position.</p>
-<p class="legend"><strong>Combat</strong> · F pour tirer, R pour recharger. J permet de sauter, de monter une deuxième fois puis de frapper le sol. Sors des tirs indiqués en couleur. Pour éviter la cisaille déplace-toi en diagonale. Saute à la fin du décompte des ondes.</p>
-<p class="legend"><strong>Champion</strong> · Quand le bouclier apparaît, vise les trois drones. À la rupture, prépare le saut. P met l’exercice en pause. Changer d’arme, d’exercice ou de terrain relance la manche.</p>
+<div id="roster" role="group" aria-label="Lancer un duel avec un Champion"></div>
+<p class="legend"><strong>Résonance</strong> · Chaque univers ajoute deux cercles au terrain classique de la variante. Suis leur consigne pour ouvrir un raccourci lorsqu’il existe. La sélection des portes mobiles désactive la Résonance. Choisis l’un des quatre Champions pour essayer son duel.</p>
+<p class="legend"><strong>Explorer</strong> · Flèches ou ZQSD / WASD pour marcher, glisser sur la vue pour tourner. Élan sur les dalles cyan, saut au-dessus des murets dorés. Approche une console ou un passage violet puis appuie sur E. Change de rendu sans perdre ta position.</p>
+<p class="legend"><strong>Combat</strong> · F ou une pression sur la vue pour tirer, R pour recharger. J permet de sauter, de monter une deuxième fois puis de frapper le sol. Sors des tirs indiqués en couleur. Pour éviter la cisaille déplace-toi en diagonale. Saute à la fin du décompte des ondes.</p>
+<p class="legend"><strong>Champion</strong> · Quand le bouclier apparaît, vise les trois drones. À la rupture, vérifie le prochain signal. Saute si une onde arrive. P met l’exercice en pause. Changer d’arme, d’exercice ou de terrain relance la manche.</p>
 <p class="legend"><strong>Hors ligne</strong> · Les leurres de la visite restent fixes. Les exercices reprennent les armes, les déplacements et les ripostes du jeu avec des munitions limitées. Pas de sauvegarde ni de récompense.</p>
 </main>
+<script type="application/json" id="atlas">@@atlas@@</script>
 <script>@@code@@</script>
 </body>
 </html>

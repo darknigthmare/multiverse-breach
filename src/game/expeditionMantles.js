@@ -1,3 +1,8 @@
+import { getHeroById } from './heroes.js';
+import { nexusOutfitFor } from './nexusEditions.js';
+import { getDisciplineCostumes } from './disciplineSprites.js';
+import { uniformDesign, paintUniform } from './nexusUniformArt.js';
+import { outfitPose } from './nexusPatrolFrames.js';
 import bindings from './mantleBindings.json' with {type:'json'};
 import { mantleCuts } from './mantleCuts.js';
 import { planInlay } from './wardrobeInlays.js';
@@ -87,14 +92,41 @@ export function resolveMantle(actor,id){
   return mantlePairs(actor,id.endsWith(':swap')).find(c=>c.id===id)||null;
 }
 
+// Two additional garments for each wearer without a complete wardrobe
+// body. They share only the measured attachment coordinates with mantles.
+const uniforms=new Map();
+export function fieldUniforms(actor){
+  const id=actor?.id;
+  if(!id || actor.sourceLocked || actor.sourceSceneId || !Object.hasOwn(bindings,id)
+    || bindings[id].universe!==actor.universe) return none;
+  if(uniforms.has(id))return uniforms.get(id);
+  if(nexusOutfitFor(actor)||getDisciplineCostumes(actor).length)return none;
+  const {motif,standIn,universe}=bindings[id];
+  const kind=planInlay(actor,'nexus').cut;
+  const cuts=expeditionMantles(actor);
+  // A combat proxy can omit or replace the job. Keep the workshop cut
+  // stable regardless of whether a save or the roster was opened first.
+  const role=getHeroById(id)?.category;
+  const items=[false,true].map(guest=>Object.freeze(
+    uniformDesign({id,universe,motif,kind},cuts,role,standIn,guest)));
+  uniforms.set(id,Object.freeze(items));
+  return items;
+}
+
+export function resolveUniform(actor,id) {
+  if(typeof id!=='string'||!id.startsWith('nexus-uniform-v1:'))return null;
+  return fieldUniforms(actor).find(item=>item.id===id)||null;
+}
+
 // Battle slots can replace the catalogue ID by a side-specific ID. Resolve
 // those only during painting, never when equipping or validating a save.
 // A known catalogue ID always takes precedence over a contradictory alias.
 function renderedMantle(actor){
   if(!actor?.mantleId)return null;
   const source=actor.sourceHeroId || actor.sourceId;
-  if(!source || Object.hasOwn(bindings,actor.id))return resolveMantle(actor,actor.mantleId);
-  return resolveMantle({id:source,universe:actor.universe,sourceLocked:actor.sourceLocked,
+  const resolve=actor.mantleId?.startsWith?.('nexus-uniform-v1:')?resolveUniform:resolveMantle;
+  if(!source || Object.hasOwn(bindings,actor.id))return resolve(actor,actor.mantleId);
+  return resolve({id:source,universe:actor.universe,category:actor.category,sourceLocked:actor.sourceLocked,
     sourceSceneId:actor.sourceSceneId},actor.mantleId);
 }
 
@@ -140,6 +172,7 @@ export function crewMantle(ctx,actor,suit,time,x,y,unit){
 }
 function layerPair(ctx,doc,actor,piece,time,originX,originY,ux,uy){
   const palette=actor.spritePalette?.colors;
+  if(piece.type!==undefined)return uniformLayers(ctx,doc,actor,piece,time,originX,originY,ux,uy,palette);
   const key=[piece.id,palette?.primaryColor,palette?.secondaryColor].join('|');
   let layers=sheets.get(key);
   if(!layers){
@@ -158,4 +191,30 @@ function layerPair(ctx,doc,actor,piece,time,originX,originY,ux,uy){
   const phase=(Math.floor((Number(time)||0)/(moving?6:11))+piece.fold)&3;
   return front=>ctx.drawImage(layers,phase*64,front?56:0,64,56,
     originX-32*ux,originY-12*uy,64*ux,56*uy);
+}
+
+// Cache only cells actually seen. Both sides share a 96 × 192 bitmap.
+// 96 cached pairs occupy at most 6.75 MiB of raw RGBA storage.
+const uniformFrames=new Map();
+function uniformLayers(ctx,doc,actor,item,time,x,y,ux,uy,palette){
+  if(typeof Path2D!=='function')return null;
+  const {row,col}=outfitPose(actor,time);
+  const key=[item.id,palette?.primaryColor,palette?.secondaryColor,row,col].join('|');
+  let cell=uniformFrames.get(key);
+  if(cell)uniformFrames.delete(key);
+  else{
+    cell=doc.createElement('canvas');
+    cell.width=96;cell.height=192;
+    const brush=cell.getContext('2d');
+    if(!brush)return null;
+    const valid=palette&&/^#[a-f0-9]{6}$/i.test(palette.primaryColor)&&/^#[a-f0-9]{6}$/i.test(palette.secondaryColor);
+    paintUniform(brush,item,row,col,false,valid?palette:null);
+    brush.translate(0,96);
+    paintUniform(brush,item,row,col,true,valid?palette:null);
+    if(uniformFrames.size>=96)uniformFrames.delete(uniformFrames.keys().next().value);
+  }
+  uniformFrames.set(key,cell);
+  // Convert the collar of the older garments (16 × 39) to this cut (24 × 64).
+  const sx=ux*16/24,sy=uy*39/64;
+  return front=>ctx.drawImage(cell,0,front?96:0,96,96,x-48*sx,y-16*sy,96*sx,96*sy);
 }

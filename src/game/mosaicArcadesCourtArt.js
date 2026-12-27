@@ -159,6 +159,7 @@ export function paintCourt(c,plan,s,base,outfit,from,mix,tick){
   }
   if(s.overture){
     glow(c,272,52,65,mint);glow(c,u,v,36,mint);
+    badge(c,u+10,v-15,'H','#87d8ff');
     for(let i=0;i<28;i++){
       const x=(plan.stamp+i*59)%470,y=Math.floor((i*37+tick)%315);
       gem(c,x+36,380-y,2,i%2?mint:sun);

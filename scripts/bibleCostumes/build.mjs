@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { wardrobeInsignia, wardrobeInlays } from '../../src/game/wardrobe.js';
 import { inlaySample } from '../../src/game/wardrobeInlays.js';
-import { expeditionMantles } from '../../src/game/expeditionMantles.js';
+import { HEROES_DB } from '../../src/game/heroes.js';
+import { fieldUniforms, expeditionMantles } from '../../src/game/expeditionMantles.js';
 import { getHeroSpriteSheetSrc } from '../../src/game/spriteAssets.js';
 import { NEXUS_PATROL, NEXUS_VISITS, NEXUS_FIRST, getNexusSpriteLayout } from '../../src/game/nexusEditions.js';
 import { NEXUS_WATCH } from '../../src/game/nexusWatch.js';
@@ -14,11 +15,16 @@ import { dossiers } from './dossiers.mjs';
 export const output = new URL('../../docs/bible/costumes.html', import.meta.url);
 
 function samplesFor(records){
-  const fabric={},maps={},mantles={};
+  const fabric={},maps={},mantles={},tailors={};
+  const actors=new Map(HEROES_DB.map(actor=>[actor.id,actor]));
   for(const row of records){
     if(!row.id || !row.universe)continue;
     const choices=expeditionMantles(row);
-    if(choices.length)mantles[row.id]=choices;
+    // The predictable save key is restored on read to keep the guide under 4 MB.
+    if(choices.length)mantles[row.id]=choices.map(piece=>({...piece,id:undefined}));
+    const actor=actors.get(row.id);
+    const fitting=actor && fieldUniforms(actor)[0];
+    if(fitting)tailors[row.id]=[actor.category,fitting.crew];
     const finishes=[...wardrobeInlays(row),...wardrobeInsignia(row)];
     maps[row.id]=finishes.map(item=>{
       const key=item.stamp+'-'+(item.key==='nexus' && ['armure','machine'].includes(item.cut)?1:0);
@@ -55,13 +61,13 @@ function samplesFor(records){
     const drawing=scene||tides[heroId]?'':readFileSync(new URL('../../public'+src,import.meta.url),'utf8');
     firsts[heroId]=[source,drawing,firstOutfitFit[heroId],getNexusSpriteLayout(src).baseline];
   }
-  return JSON.stringify({fabric,maps,mantles,tides,patrols,visitors,firsts}).replaceAll('<','\\u003c');
+  return JSON.stringify({fabric,maps,mantles,tides,patrols,visitors,firsts,tailors}).replaceAll('<','\\u003c');
 }
 
 export function render(records) {
   const page = readFileSync(new URL('./compendium.html', import.meta.url), 'utf8');
   const data = JSON.stringify(records).replaceAll('<', '\\u003c');
-  const brush=['mantlePixels','wardrobeGearPixels','nexusWatchParts','nexusPatrolArt','nexusFirstMotion'].map(src=>
+  const brush=['mantlePixels','wardrobeGearPixels','nexusWatchParts','nexusPatrolArt','nexusFirstMotion','nexusUniformArt'].map(src=>
     readFileSync(new URL('../../src/game/'+src+'.js',import.meta.url),'utf8').replaceAll('export function ', 'function ')
       .replace('export const watchParts =', 'const watchParts =')
       .replace("import { watchParts } from './nexusWatchParts.js';", '')

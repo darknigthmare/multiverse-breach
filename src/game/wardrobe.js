@@ -1,6 +1,6 @@
 import { hasAccessories, readNexusGear } from './wardrobeAccessories.js';
 import { resolveSentinel } from './crewSentinel.js';
-import { resolveMantle } from './expeditionMantles.js';
+import { resolveMantle, resolveUniform } from './expeditionMantles.js';
 import { inlayKeys, planInlay, archiveBadge } from './wardrobeInlays.js';
 import { unlockedSpritePalette } from './spritePalette.js';
 import { OFFICIAL_COSTUMES_R14, WARDROBE_RESEARCH_R14, WARDROBE_SOURCE_SCOPES_R14 } from './wardrobeOfficialR14.js';
@@ -198,6 +198,9 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
   const sentinel=resolveSentinel(actor,selectedId);
   if(sentinel)return {...actor,sentinelId:sentinel.id,
     activeSkin:{id:sentinel.id,name:sentinel.name,colors:{},kind:'crew-sentinel',canonical:false}};
+  const uniform=resolveUniform(actor,selectedId);
+  if(uniform)return {...actor,mantleId:uniform.id,
+    activeSkin:{id:uniform.id,name:uniform.name,colors:{},kind:'adapted-uniform',canonical:false}};
   const mantle=resolveMantle(actor,selectedId);
   if(mantle)return {...actor,mantleId:mantle.id,
     activeSkin:{id:mantle.id,name:mantle.name,colors:{},kind:'animated-mantle',canonical:false}};
@@ -230,6 +233,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
   if (hasAccessories(selectedId)) selectedId = readNexusGear(actor, selectedId).outfit;
   if(resolveSentinel(actor,selectedId))return 'CREW_SENTINEL';
+  if(resolveUniform(actor,selectedId))return 'ADAPTED_UNIFORM';
   if(resolveMantle(actor,selectedId))return 'ANIMATED_MANTLE';
   if(ownedInlay(actor,selectedId,inventory))return 'NEXUS_INLAY';
   if(ownedFieldVariant(actor,selectedId,inventory))return 'FIELD_VARIANT';

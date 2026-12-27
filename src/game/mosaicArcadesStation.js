@@ -103,7 +103,7 @@ export function stationExit(plan,s){
 }
 export function departureIn(stop,s){
   const phase=(s.turn+stop.offset)%8;
-  return s.beam || s.repaired || phase<3?0:8-phase;
+  return s.favor===4 || s.beam || s.repaired || phase<3?0:8-phase;
 }
 
 const tasks=new WeakMap();

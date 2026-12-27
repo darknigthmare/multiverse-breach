@@ -17,7 +17,7 @@ const street=(plan,k)=>({...enterArcade(plan,0),at:plan.shops[k].till});
 test('Every district has its own connected atrium floor and local stained glass',t=>{
   const masks=new Set(),plans=new Set(),types={hunt:0,beat:0,tide:0};
   let count=0,allBridges=0;
-  assert.equal(Object.keys(courtBlueprints).length,24);
+  assert.equal(Object.keys(courtBlueprints).length,48);
   assert.deepEqual(Object.keys(courtBlueprints),Object.keys(glassPatterns));
   for(const world of worlds){
     const plan=arcadePlan(interiorFor(world)),room=courtFor(plan);

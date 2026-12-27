@@ -135,3 +135,10 @@ dialog.mb-arcades {
   .arc-commands:has(.arc-court-entry) button {padding:2px;font-size:12px!important}
   .arc-doors button {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 }
+.arc-atrium .arc-commands:has(.arc-stair) {grid-template-columns:1.35fr 1fr 1fr}
+.arc-atrium .arc-commands:has(.arc-stair) button {font-size:13px;padding:3px}
+.arc-atrium .arc-supplies button {font-size:13px;white-space:normal;color:#ffdc91;overflow-wrap:normal}
+.mb-arcades[data-arcade-floor=gallery] {border-color:#75e3d8}
+@media (max-width:350px) {
+  .arc-atrium .arc-commands:has(.arc-stair) button,.arc-atrium .arc-supplies button {font-size:12px}
+}

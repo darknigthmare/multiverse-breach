@@ -92,6 +92,12 @@ code{font-size:.84rem;color:var(--dim)}
 #patrol .tools{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}
 #patrol button{flex:1 1 auto}
 #patrol button[aria-pressed=true]{color:#102d38;background:#8be8cf}
+#uniforms{padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
+#uniforms canvas{display:block;width:100%;height:auto;max-width:210px;margin:auto;background:radial-gradient(ellipse,#34445f,#0e1728);border:1px solid #53677d}
+#uniforms .pair>div{min-width:0}
+#uniforms .row{margin:.65rem 0}
+#uniforms label{flex:1 1 8rem;min-width:0}
+#uniforms h3{margin:.2rem 0}
 </style>
 </head>
 <body>
@@ -109,7 +115,7 @@ code{font-size:.84rem;color:var(--dim)}
   <label>Univers d’origine<select id="world"><option value="">Tous les univers</option></select></label>
   <label>Destination du crossover<select id="to"><option value="">Toutes les destinations</option></select></label>
   <label>Support du costume<select id="kind"><option value="">Tous les supports</option></select></label>
-  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="patrol">Trois tenues animées</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
+  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="uniform">Atelier de coupe</option><option value="patrol">Trois tenues animées</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
  </details>
  <div class="row"><span class="count" id="count" role="status"></span><button id="clear" type="button">Effacer</button></div>
  <div id="list"></div>
@@ -160,6 +166,18 @@ code{font-size:.84rem;color:var(--dim)}
    <p class="small">Dans le jeu, les quatre variantes demandent le droit de booster du porteur. Cet essai ne modifie pas la sauvegarde.</p>
   </div>
  </section>
+ <section id="uniforms" hidden>
+  <div class="kicker">Atelier de coupe · Deux modèles inclus</div>
+  <h2 id="uniform-title"></h2>
+  <p id="uniform-desc"></p>
+  <div class="row">
+   <label>Geste<select id="uniform-pose"><option>Repos</option><option>Course</option><option>Frappe</option><option>Garde</option><option>Spéciale</option><option>Impact</option><option>Saut</option></select></label>
+   <label>Vue<select id="uniform-layer"><option value="both">Pièces réunies</option><option value="front">Avant seul</option><option value="back">Dos seul</option></select></label>
+  </div>
+  <div class="row"><button id="uniform-play">Animer</button><button id="uniform-next">Image suivante</button><span id="uniform-frame"></span></div>
+  <div class="pair"></div>
+  <p class="small">Chaque PNG transparent contient six colonnes et sept mouvements, dans l’ordre du menu. Cellule de 96 × 96 pixels, ancrage en (48, 16). Placer le dos derrière le porteur, puis l’avant par-dessus.</p>
+ </section>
  <section id="mantles" hidden>
   <h2>Expéditions</h2>
   <p>Deux pièces animées du vestiaire, incluses avec le personnage. Combine les dos et les calques avant. Un anneau, un fanion ou un reflet encadre les formes sans vêtement.</p>
@@ -205,7 +223,8 @@ code{font-size:.84rem;color:var(--dim)}
 'use strict';
 {{PIXELS}}
 const byId=id=>document.getElementById(id);
-const {fabric,maps,mantles,tides,patrols,visitors,firsts}=JSON.parse(byId('samples').textContent);
+const {fabric,maps,mantles,tides,patrols,visitors,firsts,tailors}=JSON.parse(byId('samples').textContent);
+for(const pair of Object.values(mantles))for(const item of pair)item.id='nexus-mantle-v1:'+item.heroId+(item.guest?':cross':':nexus');
 const records=JSON.parse(byId('data').textContent);
 const controls=['q','world','to','kind','scope'].map(byId);
 const normalize=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -219,6 +238,89 @@ for(const [id,key] of [['world','universe'],['to','host'],['kind','kind']]){
 }
 function palette(colors){
  return '<div class="palette" aria-label="Nuancier">'+colors.map(c=>'<div><div class="swatch" style="background:'+c+'"></div><code>'+c+'</code></div>').join('')+'</div>';
+}
+
+function uniformPair(record){
+ const config=record&&tailors[record.id];
+ if(!config)return [];
+ return [false,true].map(guest=>uniformDesign(record,mantles[record.id],config[0],config[1],guest));
+}
+function uniformSheet(item,front){
+ const canvas=document.createElement('canvas');
+ canvas.width=576;
+ canvas.height=672;
+ const ctx=canvas.getContext('2d');
+ for(let row=0;row<7;row++)for(let col=0;col<6;col++){
+   ctx.save();ctx.translate(col*96,row*96);
+   paintUniform(ctx,item,row,col,front);
+   ctx.restore();
+ }
+ return canvas;
+}
+let uniformTimer;
+function fitUniform(record){
+ const area=byId('uniforms'),items=uniformPair(record);
+ const pose=byId('uniform-pose'),play=byId('uniform-play'),layer=byId('uniform-layer');
+ const pair=area.querySelector('.pair');
+ function stop(){
+   clearInterval(uniformTimer);
+   uniformTimer=null;
+   play.textContent='Animer';
+   play.setAttribute('aria-pressed','false');
+ }
+ stop();
+ area.hidden=!items.length;
+ pair.replaceChildren();
+ if(!items.length)return;
+ const first=items[0];
+ byId('uniform-title').textContent=first.crew?'Équipement de la doublure du Nexus':
+   first.type<4?'Tenues ajustées':first.type===4?'Équipement du châssis':'Dispositifs périphériques';
+ byId('uniform-desc').textContent='Motif du porteur · '+record.motif+'. Fermoir · '+first.symbolName.fr+
+   '. Les deux modèles suivent les points d’attache du sprite en jeu. Les planches exportées ne contiennent que les pièces ajoutées.';
+ pose.selectedIndex=layer.selectedIndex=0;
+ let frame=0;
+ const views=items.map(item=>{
+   const panel=document.createElement('div'),title=document.createElement('h3');
+   const label=document.createElement('p'),canvas=document.createElement('canvas'),buttons=document.createElement('div');
+   title.textContent=item.name.fr;
+   label.textContent=item.host;
+   canvas.width=canvas.height=192;
+   canvas.setAttribute('aria-label',item.name.fr);
+   canvas.getContext('2d').scale(2,2);
+   buttons.className='row';
+   for(const front of [false,true]){
+     const button=document.createElement('button');
+     button.textContent=(front?'Avant':'Dos')+' PNG';
+     button.onclick=()=>{
+       const link=document.createElement('a');
+       link.href=uniformSheet(item,front).toDataURL();
+       link.download=record.id+'-atelier-'+(item.guest?'cross':'nexus')+(front?'-avant.png':'-dos.png');
+       link.click();
+     };
+     buttons.append(button);
+   }
+   panel.append(title,label,canvas,buttons);pair.append(panel);
+   return [item,canvas.getContext('2d')];
+ });
+ function draw(){
+   for(const [item,ctx] of views){
+     ctx.clearRect(0,0,96,96);
+     if(layer.value!=='front')paintUniform(ctx,item,pose.selectedIndex,frame,false);
+     if(layer.value!=='back')paintUniform(ctx,item,pose.selectedIndex,frame,true);
+   }
+   byId('uniform-frame').textContent=(frame+1)+' / 6';
+ }
+ function advance(){frame=(frame+1)%6;draw();}
+ play.onclick=()=>{
+   if(uniformTimer)return stop();
+   play.textContent='Pause';
+   play.setAttribute('aria-pressed','true');
+   uniformTimer=setInterval(advance,140);
+ };
+ byId('uniform-next').onclick=()=>{stop();advance();};
+ layer.onchange=draw;
+ pose.onchange=()=>{stop();frame=0;draw();};
+ draw();
 }
 
 let loop=null;
@@ -527,6 +629,7 @@ function fitTides(record){
 }
 function show(){
  const r=selected, pos=matches.indexOf(r);
+ fitUniform(r);
  fitPatrol(r);
  fitTides(r);
  fitMantles(r);
@@ -572,7 +675,7 @@ function set(r,historyAction){
 function filter(){
  const [q,w,h,k,s]=controls.map(el=>el.value);
  const words=normalize(q).split(' ');
- matches=records.filter(r=>(!w||w===r.universe)&&(!h||h===r.host)&&(!k||k===r.kind)&&(!s||(s==='patrol'?patrols[r.id]:r[s]))&&words.every(word=>index.get(r.id).includes(word)));
+ matches=records.filter(r=>(!w||w===r.universe)&&(!h||h===r.host)&&(!k||k===r.kind)&&(!s||(s==='patrol'?patrols[r.id]:s==='uniform'?tailors[r.id]:r[s]))&&words.every(word=>index.get(r.id).includes(word)));
  set(matches[0],'replaceState');
 }
 function reset(){controls.forEach(el=>{el.value=''});matches=records;}

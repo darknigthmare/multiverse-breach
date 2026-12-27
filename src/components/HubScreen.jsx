@@ -77,6 +77,7 @@ import { ExtinctionWebGL } from '../game/extinctionWebGL.js';
 import { deployExtinctionShield } from '../game/extinctionArena.js';
 import { createExtinctionAssault, tickExtinctionAssault, jumpExtinctionAssault, assaultReadout,
   FIELD_LOADOUTS, extinctionFieldArm } from '../game/extinctionAssault.js';
+import { EXTINCTION_WARDENS, approachExtinctionTarget, spawnExtinctionBrood, extinctionWardBrief } from '../game/extinctionWardens.js';
 import { drawAssaultHud } from '../game/extinctionAssaultHud.js';
 import { getExtinctionGuidance, drawExtinctionRouteRadar, selectExtinctionGuidance } from '../game/extinctionGuidance.js';
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
@@ -4205,7 +4206,7 @@ function ExtinctionRoyale({
   const getRunObjectiveText = useCallback((state) => {
     if (!state) return objectives[runMode];
     if (state.fieldOperation?.status === 'return') return getNexusFieldObjective(state.fieldOperation, state, lang).text;
-    if (state.enemies?.some(enemy => enemy.hp > 0 && enemy.kind === 'Champion de Trame' && enemy.shieldActive)
+    if (runMode !== 'infestation' && state.enemies?.some(enemy => enemy.hp > 0 && enemy.kind === 'Champion de Trame' && enemy.shieldActive)
       && state.enemies.some(enemy => enemy.hp > 0 && enemy.kind === 'Drone Protecteur')) {
       return lang === 'fr' ? 'BOUCLIER · neutralise les drones' : 'SHIELD · clear the drones';
     }
@@ -4427,7 +4428,7 @@ function ExtinctionRoyale({
     const count = champion ? 1 : 6 + wave * 2;
     return Array.from({ length: count }, (_, index) => {
       const base = champion
-        ? { kind: 'Champion de Trame', color: '#ffffff', hp: 180 + wave * 35, speed: 0.0014, dmg: 10, size: 1.55 }
+        ? { kind: 'Champion de Trame', warden: terrain.id, color: EXTINCTION_WARDENS[terrain.id].color, hp: 180 + wave * 35, speed: 0.0014, dmg: 10, size: 1.55 }
         : archetypes[(index + wave) % archetypes.length];
       return placeExtinctionEntity({
         ...base,
@@ -4670,6 +4671,10 @@ function ExtinctionRoyale({
 
         tickExtinctionProtocols(state, triggerEnemyDrop);
 
+        if (state.assault && spawnExtinctionBrood(state, buildEnemies)) {
+          state.statusText = lang === 'fr' ? 'La Matriarche émerge · tiens jusqu’à 60 s.' : 'Brood Mother rising · survive until 60s.';
+          sound.playSfx('special');
+        }
         // Boss Shielding Phase Check
         const boss = state.enemies.find(enemy => enemy.kind === 'Champion de Trame');
         if (deployExtinctionShield(state, boss)) sound.playSfx('special');
@@ -4731,7 +4736,8 @@ function ExtinctionRoyale({
           const slow = (state.scan > 0 ? 0.55 : 1) * sourceSlow;
           const pressure = enemy.kind === 'Sniper' ? 0.003 * sourceSlow : enemy.speed * 10.5 * slow * (1.05 - state.zone * 0.24);
           const orbit = enemy.kind === 'Sniper' ? Math.sin(state.t * 0.02 + index) * 0.025 : Math.sin(state.t * 0.014 + index) * 0.01;
-          return advanceExtinctionPursuit(state, enemy, pressure, orbit);
+          return state.assault ? approachExtinctionTarget(state, enemy, index, pressure, orbit)
+            : advanceExtinctionPursuit(state, enemy, pressure, orbit);
         });
         const beforePhase = state.assault?.phase;
         if (state.assault) tickExtinctionAssault(state, triggerEnemyDrop);
@@ -4769,7 +4775,7 @@ function ExtinctionRoyale({
           } else {
             if (state.protocols) state.protocols.projectiles = [];
             const nextWave = state.wave + 1;
-            if (state.enemies.some(enemy => enemy.kind === 'Champion de Trame')) {
+            if (runMode !== 'infestation' && state.enemies.some(enemy => enemy.kind === 'Champion de Trame')) {
               if (state.fieldOperation) {
                 const opened = openNexusFieldReturn(state.fieldOperation, state);
                 if (opened !== state.fieldOperation) {
@@ -5379,6 +5385,16 @@ function ExtinctionRoyale({
     };
   })();
 
+  const wardenBrief = (
+    <div className="extinction-warden-brief" data-fps-warden={runMode}
+      style={{ '--warden-color': EXTINCTION_WARDENS[runMode].color }}>
+      <strong>{EXTINCTION_WARDENS[runMode][lang]}</strong>
+      <span>{EXTINCTION_WARDENS[runMode].hint[lang]}</span>
+      {extinctionWardBrief(arena, lang).map(c => <small key={c.number}>
+        <b>{c.number} · {c.label}</b> · {c.effect}
+      </small>)}
+    </div>
+  );
   const fpsRendering = fpsView === 'webgl' && fpsStatus === 'ready' ? 'webgl' : 'classic';
   const renderingOptions = (
     <label className="extinction-destination">
@@ -5414,6 +5430,7 @@ function ExtinctionRoyale({
         <p>{objectives[runMode]}</p>
         {runActive && renderingOptions}
         {runActive && runSnapshot.assault && <>
+          {wardenBrief}
           <p>{lang === 'fr'
             ? 'Ripostes · La flèche désigne la menace. Décale-toi hors du couloir, en diagonale pour la cisaille. Saute à la fin du décompte des ondes. Un pylône bloque aussi une attaque. Éliminer le tireur interrompt la charge.'
             : 'Counterfire · The arrow points to the attacker. Strafe out of lanes, move diagonally out of a shear and jump at the end of a pulse countdown. A pylon blocks attacks. Defeat the attacker to interrupt the charge.'}</p>
@@ -5536,6 +5553,7 @@ function ExtinctionRoyale({
                 : 'Any unlocked resident opens their terrain, even a non-combatant. Your fighter keeps their gear.'}</small>
             </label>}
             <GlassBrief run={glassFps(glassBook?.get(arena.universe),arena)} lang={lang}/>
+            {assaultLevel !== 'patrol' && wardenBrief}
             <ExtinctionArenaPlan arena={arena} lang={lang} />
           </>}
           {runMode === 'extraction' && <label className="extinction-relay-option">

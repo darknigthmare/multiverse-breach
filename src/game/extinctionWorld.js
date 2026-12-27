@@ -4,6 +4,7 @@ import { createExtinctionMaterials } from './extinctionMaterials.js';
 import { drawExtinctionHazardGround } from './extinctionHazards.js';
 import { drawExtinctionGroundTrail } from './extinctionGuidance.js';
 import { getExtinctionEnemyFrame, drawExtinctionEnemy, drawExtinctionPickup } from './extinctionEnemies.js';
+import { EXTINCTION_WARDENS } from './extinctionWardens.js';
 import { drawAssaultGround } from './extinctionAssaultHud.js';
 import { extinctionEnemyLabel } from './scenePresentation.js';
 
@@ -360,7 +361,7 @@ function drawEntities(ctx, state, world, lang, alert) {
     ctx.fillStyle = enemy.kind === 'Champion de Trame' ? '#ffea00' : '#ef5950';
     ctx.fillRect(x - bar / 2, y - 7, bar * Math.max(0, enemy.hp / enemy.maxHp), 3);
     if (!alert && Math.abs(x - width / 2) <= w / 2 + 5) {
-      nameplate = { text: extinctionEnemyLabel(enemy.kind, lang).toUpperCase(), y: y - 12 };
+      nameplate = { text: (EXTINCTION_WARDENS[enemy.warden]?.[lang] || extinctionEnemyLabel(enemy.kind, lang)).toUpperCase(), y: y - 12 };
     }
     ctx.restore();
   }

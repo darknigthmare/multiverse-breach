@@ -1,3 +1,5 @@
+import { EXTINCTION_WARDENS, wardenZones, insideWardenZone } from './extinctionWardens.js';
+import { getExtinctionCircle } from './extinctionResonance.js';
 import { hasExtinctionSight, jumpExtinction } from './extinctionArena.js';
 import { damageExtinctionEnemy, mitigateExtinctionProtocolDamage } from './extinctionSignatures.js';
 
@@ -35,6 +37,10 @@ export const EXTINCTION_PATTERNS = Object.freeze({
   drain: pattern('mark', 14, 2.12, 87, 6, '#77dbff', 'Surcharge', 'Surge'),
   lance: pattern('lane', 22, 1.25, 82, 11, '#ff9261', 'Lance', 'Lance'),
   cross: pattern('cross', 17, .85, 86, 10, '#ffa6eb', 'Cisaille', 'Shear'),
+  chord: pattern('chord', 23, .53, 94, 10, '#ffc16b', 'Accord', 'Chord'),
+  crown: pattern('crown', 20, 4.1, 96, 11, '#71ffde', 'Couronne', 'Crown'),
+  pincer: pattern('pincer', 18, .71, 72, 10, '#ff829e', 'Pince', 'Pincer'),
+  spores: pattern('spores', 20, 1.48, 92, 9, '#b2ff78', 'Spores', 'Spores'),
   nova: pattern('ring', 13, 13, 72, 12, '#ffc45e', 'Onde', 'Pulse')
 });
 const byKind = { Traqueur: 'rush', Sniper: 'sniper', Briseur: 'quake', Essaim: 'swarm', [PROTECTOR]: 'drain' };
@@ -49,13 +55,16 @@ function telegraph(state, enemy, key) {
   const ticks = Math.round(spec.charge * (veteran ? .79 : 1) * (state.scan > 0 ? 1.22 : 1));
   // Capture origin and aim once. A turning camera or moving target cannot
   // steer an already announced attack. The player can leave its footprint.
-  return { key, source: enemy.id, wx: enemy.wx, wy: enemy.wy, x: state.px, y: state.py,
+  const p = { key, source: enemy.id, wx: enemy.wx, wy: enemy.wy, x: state.px, y: state.py,
     dx: d ? (state.px - enemy.wx) / d : 0, dy: d ? (state.py - enemy.wy) / d : 1,
-    started: state.t, impact: state.t + ticks };
+    started: state.t, impact: state.t + ticks + (getExtinctionCircle(state)?.effect === 'chorus' ? 30 : 0) };
+  p.zones = wardenZones(p, spec);
+  return p;
 }
 
 export function inExtinctionStrike(state, attack) {
   if (!attack || !hasExtinctionSight(state, attack)) return false;
+  if (attack.zones) return attack.zones.some(zone => insideWardenZone(zone, state.px, state.py));
   const spec = EXTINCTION_PATTERNS[attack.key];
   const x = state.px - attack.wx, y = state.py - attack.wy;
   switch (spec.shape) {
@@ -75,7 +84,8 @@ export function inExtinctionStrike(state, attack) {
 function choose(state, boss, attackers) {
   const a = state.assault;
   if (boss && a.phase !== 2) {
-    const sequence = a.phase === 1 ? ['lance', 'cross'] : ['nova', 'cross', 'lance'];
+    const form = EXTINCTION_WARDENS[boss.warden];
+    const sequence = a.phase === 1 ? form?.first || ['lance', 'cross'] : form?.rupture || ['nova', 'cross', 'lance'];
     const strike = telegraph(state, boss, sequence[a.bossTurn % sequence.length])
       || telegraph(state, boss, 'lance');
     if (strike) a.bossTurn++;
@@ -97,8 +107,12 @@ function choose(state, boss, attackers) {
 // strike. Cooldown and landing reset are measured in active simulation ticks.
 export function jumpExtinctionAssault(state) {
   if (!live(state)) return false;
-  if (jumpExtinction(state)) return true;
   const a = state.assault;
+  const launch = getExtinctionCircle(state);
+  if (jumpExtinction(state)) {
+    if (a) a.currentJump = launch?.effect === 'current';
+    return true;
+  }
   if (!a || !state.jumpVelocity || state.jumpHeight < .18 || a.diving) return false;
   if (a.boost) {
     state.jumpVelocity = -.34;
@@ -108,7 +122,8 @@ export function jumpExtinctionAssault(state) {
   if (state.t < a.readyAt) return false;
   state.jumpVelocity = .121;
   a.boost = true;
-  a.readyAt = state.t + 100;
+  a.readyAt = state.t + (a.currentJump ? 60 : 100);
+  a.currentJump = false;
   return true;
 }
 
@@ -148,7 +163,19 @@ export function tickExtinctionAssault(state, onKill) {
     a.next = state.t + 10;
   }
   const p = a.pending;
+  const circle = getExtinctionCircle(state);
+  const gate = circle?.effect === 'gate';
+  const entered = gate && !a.insideGate;
+  a.insideGate = gate;
   if (!p) return;
+  if (entered && state.t >= (a.gateReady || 0)) {
+    a.interrupts++;
+    a.gateReady = state.t + 300;
+    a.pending = null;
+    a.next = state.t + 60;
+    state.statusText = state.lang === 'en' ? 'Gate · counterfire interrupted' : 'Passage · riposte interrompue';
+    return;
+  }
   const enemy = attackers.find(e => e.id === p.source);
   if (!enemy) {
     a.pending = null;
@@ -166,7 +193,7 @@ export function tickExtinctionAssault(state, onKill) {
     return;
   }
   const raw = EXTINCTION_PATTERNS[p.key].damage * (a.level === 'veteran' ? 1.5 : 1);
-  const amount = mitigateExtinctionProtocolDamage(state, raw);
+  const amount = mitigateExtinctionProtocolDamage(state, circle?.effect === 'haven' ? raw / 2 : raw);
   const absorbed = Math.min(state.armor || 0, Math.ceil(amount * .5));
   state.armor = (state.armor || 0) - absorbed;
   state.hp = Math.max(0, state.hp - (amount - absorbed));

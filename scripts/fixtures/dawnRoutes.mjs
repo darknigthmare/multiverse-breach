@@ -31,4 +31,4 @@ export function allRoutes(){
   }
   return data;
 }
-if(process.argv[1]?.endsWith('/dawnRoutes.mjs'))console.log(JSON.stringify(allRoutes()));
+if(typeof process!=='undefined'&&process.argv[1]?.endsWith('/dawnRoutes.mjs'))console.log(JSON.stringify(allRoutes()));

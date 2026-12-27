@@ -1,3 +1,4 @@
+import { galleryStair } from '../game/mosaicGallery.js';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import { counterOutfit, guildFor } from '../game/mosaicCounter.js';
 import {
@@ -95,7 +96,8 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
   const [paused,setPaused]=useState(false),[queue,setQueue]=useState(''),[hint,setHint]=useState('');
   const frozen=paused||sessionPaused;
   const {s,moves,previous}=trip;
-  const inCab=!!s.cab,inCourt=!!s.court;
+  const inCab=!!s.cab,inCourt=!!s.court,upstairs=!!s.court?.upper;
+  const choosing=upstairs&&s.favor===2&&s.court.at===courtFor(plan).gallery.stalls[1].at;
   const goal=arcadeGoal(plan,s),close=atArcadeGoal(plan,s),exit=atArcadeExit(plan,s);
   const local=s.level?stationText(plan,s,lang):null;
   const bay=local?arcadeStation(plan).stops[stationBay(s)]:null;
@@ -136,7 +138,8 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
     t('Remets le colis au comptoir.','Hand the parcel to the clerk.'),
     t('Sors par la porte opposée pour gagner ton fanion.','Leave by the opposite gate to earn a pennant.')
   ][s.sold]);
-  const guide=s.court?t('Atrium · rejoins les trois repères et réveille le vitrail. B · retour à la boutique.',
+  const guide=upstairs?t('Parle aux habitants avec E. Choisis la pièce demandée avec 1, 2 ou 3 au comptoir. H · descendre.',
+    'Talk with E. Choose the requested item at the counter with 1, 2 or 3. H · down.'):s.court?t('Atrium · rejoins les trois repères et réveille le vitrail. B · retour à la boutique.',
     'Atrium · reach all three markers and awaken the stained glass. B · return to shop.'):s.cab?t('↑ → ↓ Pilote la navette vers les trois lentilles dorées. ← Recule d’une travée. C · Retour au quai.',
     '↑ → ↓ Steer the shuttle through all three gold lenses. ← Reverse one span. C · Return to the platform.'):local?.guide??(s.high?t('Bleu · escaliers. Or · objectif. Si la passerelle pivote, passe par les corniches.',
           'Blue · stairs. Gold · goal. If a bridge swings shut, take the eaves.'):
@@ -163,7 +166,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
       const key=frozen?'pause':'go';
       dialog.current.querySelector('[data-arcade-'+key+']')?.focus({preventScroll:true});
     }
-  },[frozen,sessionPaused,inCab,inCourt]);
+  },[frozen,sessionPaused,inCab,inCourt,upstairs,choosing]);
 
   function command(type){return onCommand({type,wing,world:room.world,moves});}
   function reset(){
@@ -182,25 +185,37 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
     if(exhausted){reset();return;}
     if(s.court){
       const room=courtFor(plan),goal=courtGoal(room,s);
-      const door=courtDoors.indexOf(s.court.at),open=door>=0 && (door===s.court.home||s.overture);
+      const door=courtDoors.indexOf(s.court.at),open=!upstairs && door>=0 && (door===s.court.home||s.overture);
       if(key==='G'){
         if(queue)return;
-        if(s.overture&&open)key='B';
+        if(upstairs && s.favor===4)key='H';
+        else if(s.overture&&open)key='B';
         else if(s.court.at===goal.at)key=goal.ready?'E':'W';
         else {walk(null);return;}
       }
+      if(upstairs && key==='B')key='H';
+      if(key==='H'){
+        if(!s.overture){setHint(t('Réveille le vitrail pour ouvrir l’étage.','Awaken the glass to open the upper floor.'));return;}
+        const target=upstairs?galleryStair:room.stage;
+        if(s.court.at!==target){if(!queue)walk(target);return;}
+      }
       if(key==='B' && !open){walk(courtDoors[s.court.home]);return;}
+      if(upstairs && s.favor===2 && s.court.at===goal.at && key==='E'){
+        setHint(t('Commande demandée · ','Requested item · ')+room.gallery.trade[s.order+4][i]);
+        return;
+      }
       const next=arcadeStep(plan,s,key);
       if(next===s){
         setQueue('');
-        setHint(key==='E'?t('Rejoins le signal doré.','Reach the gold signal.'):
+        setHint(upstairs&&s.favor===2&&s.court.at===goal.at&&['1','2','3'].includes(key)?
+          t('Ce n’est pas la bonne pièce. Rappel avec E.','Wrong item. Press E for a reminder.'):key==='E'?t('Rejoins le signal doré.','Reach the gold signal.'):
           t('Passage fermé. Essaie une autre dalle ou attends avec T.','Path closed. Try another tile or wait with T.'));
         return;
       }
-      if(key==='E'||key==='B')onTone?.('confirm');
+      if(key==='E'||key==='B'||key==='H'||next.favor!==s.favor)onTone?.('confirm');
       setHint(!next.court && next.overture?t('Passage ouvert. Termine la livraison pour fixer le vitrail au fanion.',
         'Passage open. Finish the delivery to add the stained glass to your pennant.'):'');
-      setTrip({s:next,moves:moves+key,previous:next.court?s.court.at:next.at});
+      setTrip({s:next,moves:moves+key,previous:next.court?(key==='H'?next.court.at:s.court.at):next.at});
       return;
     }
     if(s.cab){
@@ -310,7 +325,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
   return <dialog className="mb-arcades" data-arcade={wing} data-arcade-turn={s.turn} data-arcade-pos={s.at}
     data-arcade-cab={s.cab?s.cab.path.length-1:undefined} data-arcade-scenic={!!s.scenic}
     data-arcade-overture={!!s.overture} data-arcade-attuned={s.attuned||0}
-    data-arcade-floor={s.court?'court':s.level||(s.high?'roof':'street')} data-arcade-repaired={!!s.repaired} data-arcade-pass={!!s.ticket} data-arcade-lights={s.lights} data-arcade-beacon={s.beam}
+    data-arcade-favor={s.favor||0} data-arcade-floor={upstairs?'gallery':s.court?'court':s.level||(s.high?'roof':'street')} data-arcade-repaired={!!s.repaired} data-arcade-pass={!!s.ticket} data-arcade-lights={s.lights} data-arcade-beacon={s.beam}
     data-arcade-glass={s.glass} data-arcade-sold={s.sold} ref={dialog} aria-labelledby="arc-title"
     onKeyDown={keydown} onCancel={e=>{e.preventDefault();back();}}>
     <header>
@@ -361,7 +376,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
         <div className="arc-footer">
           <button type="button" data-arcade-reset onClick={reset}>{t('Repartir','Restart')} · R</button>
           {owner && <button type="button" data-arcade-equip aria-pressed={wearing} onClick={()=>command('wearPennant')}>
-            {wearing?t('Retirer','Remove'):t('Porter','Wear')} · {owner.gold?'★★':'★'}{owner.beacon?' ✦':''}{owner.station?' ⚡':''}{owner.scenic?' ◈':''}{owner.overture?' ♢':''} {owner.best}
+            {wearing?t('Retirer','Remove'):t('Porter','Wear')} · {owner.gold?'★★':'★'}{owner.beacon?' ✦':''}{owner.station?' ⚡':''}{owner.scenic?' ◈':''}{owner.overture?' ♢':''}{owner.favor?' ◉':''} {owner.best}
           </button>}
         </div>
       </section>

@@ -10,6 +10,111 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
+## Ajouts depuis `de9b69cdd`
+
+[Quatre Champions d’Extinction](extinction.html) · [Ascension des Arcades](interieurs.html?world=Halo&arcades=1) · [Atelier de coupe](costumes.html) · [Les passeurs du revers](courrier.html?essai=revers)
+
+| Domaine | Contrôle du lot | Couverture |
+| --- | --- | ---: |
+| FPS | Variantes gagnées sur ordinateur dans Chromium | 4/4 · **100 %** |
+| FPS | Victoires WebGL mobile émulé avec Résonance du Nexus | 4/4 · **100 %** |
+| FPS | Phases de boss observées | 12/12 · **100 %** |
+| FPS | Configurations de Résonance du guide comparées au jeu | 2 100/2 100 · **100 %** |
+| Cité | Plans de l’étage avec géométrie distincte | 525/525 · **100 %** |
+| Cité | Rez-de-chaussée à plan et vitrail individuels | 48/525 · **9,14 %** |
+| Cité | Plans individuels sur les deux niveaux des atriums | 573/1 050 · **54,57 %** |
+| Cité | Tournées complètes avec commande à l’étage, dans les deux sens | 1 050/1 050 · **100 %** |
+| Atelier | Autres porteurs avec deux équipements adaptés | 1 828/1 828 · **100 %** |
+| Atelier | Porteurs avec une tenue complète en pied | 84/1 912 · **4,39 %** |
+| Courrier | Billets avec les trois victoires dans le guide Chromium | 84/84 · **100 %** |
+| Courrier | Billets joués dans le jeu compilé | 84/84 · **100 %** |
+| Courrier | Calques distincts exportés et contrôlés | 84/84 · **100 %** |
+| Courrier | Fins écrites en français et anglais | 42/42 · **100 %** |
+
+Le décompte des plans concerne les deux salles de chaque atrium. Il ne mesure pas la surface de ville recréée. Les plans, vitraux et équipements de liaison sont des créations du Nexus. Les chiffres mesurent la présence et les contrôles des contenus décrits ici. Les 477 autres salles basses utilisent des compositions locales. Le [relevé de la Cité](CITE.md) décrit les commandes et les [fiches d’Extinction](TERRAINS.md) détaillent les ripostes et les cercles.
+
+### Courrier · Les passeurs du revers
+
+Lise ouvre la presse après le départ des voyageurs. Dans le bac de réception, chaque objet de l’aube porte deux empreintes. L’une tient au quai. L’autre cherche à passer de main en main. À Nadir-9, Nyra peut éclairer le bazar fermé ou distribuer le jour le long de la Ligne-Pluie. À la presse des retours, Mirelle veille sur la place de Lise.
+
+**Dans la campagne**, gagne les quatre épreuves des Aiguillages de l’aube sur un même billet. Le bouton **Les passeurs du revers** apparaît sous la feuille de route. L’album du bureau de poste donne accès aux billets ouverts, aux médailles à télécharger et aux reprises. Un univers masqué quitte l’album et conserve sa progression. Les billets d’un lieu partagent les mêmes deux dessins de médaille. L’équipement, la branche choisie et les temps restent propres au billet.
+
+**Dans la Bible**, [l’essai direct](courrier.html?essai=revers) reconstruit uniquement les étapes antérieures. Le guide de l’aube, le courrier normal, cet essai et le profil du jeu ont des sauvegardes distinctes. Pour afficher les décors des vingt destinations extérieures, conserve le dossier `public` fourni à côté de `docs`. La presse du quai Zéro, la nouvelle illustration et les combattants sont intégrés au guide.
+
+1. **Le reflet** utilise le porteur de Patrouille et son reflet en tenue de Traversée. La garde tardive lui coupe son attaque et charge l’éclat. L’adversaire annonce ses attaques par un losange rouge. À la victoire, deux voies s’ouvrent.
+2. **Ancrage** demande deux éjections. Le pourcentage indique la sensibilité aux projections. La médaille *Garde du quai* donne une marque d’or.
+3. **Relais** demande six empreintes. Pose les pieds au centre du losange pendant un quart de seconde. La première boucle passe par les deux plateformes puis le quai. La seconde les parcourt en sens inverse. La médaille *Aile du courrier* donne une marque turquoise.
+4. Le choix reste inscrit après fermeture. Les deux voies se rejouent librement. Le premier succès sur une branche équipe sa médaille. **Porter** change la marque et le sillage sans effacer l’autre conclusion ni la reprise. La double victoire ajoute une réponse de Lise.
+
+| Commande | Effet |
+| --- | --- |
+| ← → ou Q/D ou A/D | Courir |
+| ↑ ou Z ou W | Saut puis saut en l’air. Le profil Envol permet un troisième saut. |
+| F | Frappe rapprochée. Maintenir pour enchaîner. |
+| G | Garder. Appuyer juste avant l’impact pour une parade parfaite. |
+| G + ↑ | Descendre à travers une plateforme mobile. |
+| X | Projeter avec trois charges. La cloche renforce le coup. |
+| Échap ou Pause | Suspendre et enregistrer. Échap reprend la partie en pause. |
+
+Les combats durent au plus 60 secondes. Perdre le focus suspend l’action. Une reprise par billet conserve les entrées à 60 pas par seconde. Une victoire n’est reconnue qu’après relecture du parcours et validation des quatre étapes de l’aube. Les statistiques des héros de la collection restent inchangées.
+
+### Cartes de Mêlée du revers
+
+Sur une grille de 1 000 × 520, le sol est à 444. La colonne *Quai* donne ses deux bords. Chaque plateforme indique le centre horizontal, la hauteur du sol, la largeur totale et les excursions horizontale et verticale autour du centre. Le signe négatif inverse le mouvement. Les deux bras suivent un cycle de quatre secondes. La cloche décale le second bras de 36 pas. La première empreinte appartient au premier bras. Un losange incrusté identifie le premier bras et deux identifient le second, même sur le trajet retour. Garder le métal, les supports, le sceau et les silhouettes sur des calques séparés.
+
+| Quai et porteur | Sceau | Profil | Quai | Bras 1 | Bras 2 |
+| --- | --- | --- | --- | --- | --- |
+| Bazar de la Ligne-Pluie · Nyra Vale | Coupon de soleil | Ruée | 115–885 | 283 · 318 · 228 · 52 · 10 | 709 · 241 · 188 · 0 · 45 |
+| Pont du Marché de Cuivre · Elara Voss | Pépin de cuivre | Envol | 142–863 | 648 · 296 · 268 · 0 · 43 | 308 · 221 · 180 · 64 · 0 |
+| Place aux Mille Cadrans · Seraphine Meridius | Seconde en surnombre | Feinte | 170–830 | 292 · 316 · 184 · 68 · 0 | 624 · 234 · 236 · 86 · 0 |
+| Aérodrome Zephyr · Mara Veylan | Balise de Zephyr | Ruée | 93–814 | 332 · 305 · 244 · 89 · 6 | 745 · 271 · 168 · 0 · 59 |
+| Exposition Tomorrowville · Dr Celeste Ray | Dimanche de demain | Envol | 105–890 | 712 · 323 · 218 · 23 · 20 | 400 · 212 · 200 · 92 · 0 |
+| Salle des Deux Vérités · Nefra de la Balance | Plume du matin | Garde | 186–814 | 274 · 289 · 234 · 0 · 51 | 726 · 289 · 234 · 0 · -51 |
+| Forum des Quatre Époques · Aurelia Marcellina | Sceau des quatre âges | Garde | 90–910 | 635 · 332 · 272 · 9 · 13 | 294 · 215 · 192 · 0 · 31 |
+| Labyrinthe Vivant · Thaleia de Naxos | Boucle des Moires | Feinte | 148–906 | 371 · 320 · 220 · 38 · 28 | 765 · 237 · 170 · 41 · 12 |
+| Ruines du Bifröst · Eira Hrafnsdóttir | Braise du premier bateau | Envol | 164–852 | 700 · 291 · 188 · 40 · 44 | 265 · 236 · 234 · 22 · -32 |
+| Qhapaq Ñan des Falaises · Killa Mayu | Nœud des deux ombres | Ruée | 126–802 | 251 · 336 · 246 · 0 · 13 | 618 · 205 · 196 · 93 · 0 |
+| Archive Onmyō des Cent Noms · Rei Kagetsu | Tablette blanche | Feinte | 101–855 | 637 · 284 · 188 · 53 · 33 | 309 · 247 · 180 · 0 · -49 |
+| Bureau des Dix Mille Rouleaux · Lin Yue | Marge ouverte | Garde | 124–891 | 349 · 315 · 296 · 18 · 8 | 728 · 209 · 222 · 0 · 25 |
+| Archive des Mythes à Naître · Astra Vey | Proue de papier | Envol | 175–915 | 749 · 327 · 222 · 42 · 18 | 382 · 259 · 172 · 62 · 47 |
+| Port Sans Pavillon · Capitaine Ysara Flint | Nappe sans pavillon | Ruée | 96–895 | 256 · 285 · 214 · 39 · 35 | 694 · 310 · 264 · 34 · -39 |
+| Bibliothèque des Sorts Vivants · Lyra Hexwind | Point de fuite | Feinte | 171–835 | 641 · 333 · 244 · 34 · 14 | 286 · 206 · 192 · 0 · 17 |
+| Marché des Contrats Brûlants · Mercy Ash | Empreinte froide | Garde | 146–817 | 312 · 287 · 250 · 0 · 52 | 690 · 225 · 178 · 62 · 13 |
+| Assemblée orbitale d’Ilyr · Seyra Tal | Voix dissidente | Ruée | 98–907 | 753 · 301 · 176 · 67 · 0 | 398 · 264 · 228 · 71 · 22 |
+| Port de Greywake à marée basse · Dr Mara Ell | Relief de sel | Envol | 114–804 | 262 · 329 · 218 · 22 · 17 | 667 · 275 · 266 · 11 · -54 |
+| Carrefour de la Cité Libre · Brokk Embervein | Cercle de la Cité libre | Garde | 87–907 | 627 · 302 · 300 · 0 · 34 | 247 · 246 · 184 · 39 · 0 |
+| Capitale aux Quatre Minuits · Élise Varenne | Minute commune | Feinte | 162–863 | 297 · 295 · 198 · 69 · 18 | 721 · 253 · 198 · -69 · -18 |
+| La presse des retours · Mirelle Suture | Billet côté fenêtre | Envol | 125–875 | 713 · 315 · 242 · 45 · 20 | 314 · 219 · 214 · 52 · -21 |
+
+**Exporter les plateformes.** Dans la feuille du Revers, ouvre *Calques des plateformes · PNG*. Les quatre boutons exportent le sol du Combat, le quai de Mêlée et ses deux bras. Les 21 reliefs reprennent notamment les bobines de Nadir, les deux plateaux de Nefra, la proue d’Astra et les ailes de la presse. Les images sont transparentes, à l’échelle 2. La ligne de contact est à 16 pixels du haut et le bord gauche à 8 pixels du côté. Les éléments animés, les combattants et les supports restent séparés. Pour obtenir les 84 calques avec leur index de placement, lance `python3 scripts/bibleCite/reversLayers.py --layers revers.zip`.
+
+La Ruée accélère la course. La Feinte prolonge la fenêtre de parade. La Garde absorbe les dégâts résiduels des coups lourds bloqués. L’Envol autorise un troisième saut. Le billet A augmente les dégâts des frappes. Le billet B prolonge la parade. C donne plus de charge initiale et un éclat renforcé. V augmente la vie en duel.
+
+**Contrôles reproductibles.** `npm run test:post` vérifie les anciens chapitres, les 252 combats, les interruptions, les choix et les relectures altérées. `npm run test:revers -- --all-tickets` rejoue les 84 billets dans le guide en pilotant le clavier et l’horloge de Chromium. `npm run test:revers -- --url http://127.0.0.1:4173/index.html` compare le guide et une compilation locale servie sur ce port. En combinant `--all-tickets` et `--url`, le test passe par l’album du jeu compilé. Les 84 billets, soit 252 victoires, ont rendu leurs 42 médailles après rechargement. Le contrôle intégral précède la dernière finition visuelle des plateformes. Après finition, les deux billets témoins sont AC à Nadir-9 et BV au quai Zéro. Les essais utilisent le clavier ou des événements tactiles sur les boutons du jeu. Les mesures de temps de la simulation ne préjugent pas des performances sur téléphone.
+
+### Atelier de coupe · Les 1 828 autres porteurs
+
+Les **1 828 porteurs de 500 univers** sans costume complet disposent maintenant de deux choix d’équipement supplémentaires. Le premier reprend les matières du Nexus. Le second emprunte les tons et la broderie de l’univers hôte de la fiche. Le dessin du porteur et les capacités de jeu restent inchangés.
+
+| Ce qui est mesuré | Personnages | Couverture |
+| --- | ---: | ---: |
+| Équipement disponible dans les deux collections | 1 828 / 1 828 | **100 %** |
+| Vêtements et armures sur sprites existants | 1 423 / 1 828 | 77,84 % |
+| Carénages et modules de châssis | 44 / 1 828 | 2,41 % |
+| Dispositifs en périphérie des créatures, mascottes, groupes, échos et objets | 342 / 1 828 | 18,71 % |
+| Équipements montés sur les doublures originales du Nexus | 19 / 1 828 | 1,04 % |
+| Personnages du catalogue possédant déjà une tenue avec un corps complet | 84 / 1 912 | **4,39 %** |
+
+L’atelier propose **40 patrons réutilisés** répartis en dix familles. La coupe dépend de la silhouette, du motif décrit dans la fiche et du rôle. Les versions voyagent entre 23 ateliers hôtes. Le vestiaire comprend **3 656 combinaisons porteur–modèle**. Les planches de repos comptent 3 654 images distinctes, deux paires partageant le même dessin. Le nombre de corps complets n’augmente pas avec ces adaptations.
+
+Dans le vestiaire, sélectionner **En jeu** pour comparer les deux coupes sur le porteur, puis **Pièces**, **Avant seul** ou **Dos seul** pour contrôler les calques. Les sept gestes proposés sont le repos, la course, la frappe, la garde, la spéciale, l’impact et le saut. **Équiper** remplace la tenue active et conserve la palette, la balise et le sillage. Les scènes à incarnation imposée restent verrouillées.
+
+Les points d’attache des 1 809 sprites couvrent **53 552/53 552 cellules non vides · 100 %**, soit **99,60 %** des 53 768 cases de la grille brute. La vérification des 19 planches concernées confirme que les 216 cases sans attache sont entièrement transparentes, dont 212 cases de rebord et 4 de combat. Les planches non reconnues et les poses à terre conservent le dessin de base. Les 19 doublures utilisent les articulations de leur propre armure. Cette mesure de couverture technique ne garantit pas l’ajustement esthétique de chaque geste.
+
+Les 22 premières tenues originales sur dessin unique gagnent un pivot distinct pour le genou, une limite de découpe qui protège les bottes sous les accessoires courts et trois corrections d’appui mesurées pour les éditions illustrées. Des raccords de tissu restent possibles aux articulations.
+
+Dans la [Bible des costumes](costumes.html), filtrer sur **Atelier de coupe**. Les boutons **Dos PNG** et **Avant PNG** exportent chacun une planche transparente de 576 × 672 pixels. Chaque cellule mesure 96 × 96 pixels et s’attache au point (48, 16). L’archive de repos regroupe les deux calques sans le corps du porteur et un index des 3 656 choix. Elle se régénère avec `python3 scripts/bibleCostumes/exportUniforms.py --output atelier.zip`.
+
 ## Ajouts depuis `014f5468a`
 
 [Affronter le Champion](extinction.html) · [Entrer dans l’atrium de Nadir](interieurs.html?world=Neon%20Requiem&arcades=1) · [Animer les trois tenues de Mirelle](costumes.html#arca_mirelle) · [Essayer les quatre épreuves du quai](courrier.html?essai=aube)

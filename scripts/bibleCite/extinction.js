@@ -1,6 +1,10 @@
+import { EXTINCTION_WARDENS, approachExtinctionTarget, extinctionWardBrief } from '../../src/game/extinctionWardens.js';
+import { getExtinctionLinkHint, tickExtinctionTerrain } from '../../src/game/extinctionResonance.js';
+import { drawExtinctionEnemy } from '../../src/game/extinctionEnemies.js';
+import { unpackExtinctionMap } from './extinctionMaps.js';
 import {
   getExtinctionArena, advanceExtinctionPlayer, crossExtinctionPassage, projectExtinctionPoint,
-  advanceExtinctionPursuit, deployExtinctionShield, placeExtinctionEntity,
+  deployExtinctionShield, placeExtinctionEntity,
   openExtinctionShutter, getExtinctionSwitch, getExtinctionPassage
 } from '../../src/game/extinctionArena.js';
 import {
@@ -43,6 +47,38 @@ for (const mode of ['extraction', 'last_signal', 'infestation', 'hunt']) {
   }
 }
 
+const atlas = JSON.parse(el('atlas').textContent);
+el('world').add(new Option('Résonance · ' + atlas.sites.length + ' univers', ''));
+atlas.sites.forEach((site, i) => el('world').add(new Option(site.universe, i)));
+for (const [mode, form] of Object.entries(EXTINCTION_WARDENS)) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.warden = mode;
+  b.style.setProperty('--tone', form.color);
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 195;
+  c.setAttribute('aria-hidden', 'true');
+  drawExtinctionEnemy(c.getContext('2d'), { warden: mode, kind: CHAMPION, color: form.color },
+    { x: 48, y: 6, w: 76.8, h: 182.4, scale: 2.4 }, 0);
+  const title = document.createElement('strong');
+  title.textContent = form.fr;
+  const detail = document.createElement('span');
+  detail.textContent = form.hint.fr;
+  const place = document.createElement('b');
+  place.textContent = getExtinctionArena(mode).name.fr;
+  detail.prepend(place);
+  b.append(c, title, detail);
+  b.onclick = () => {
+    el('arena').value = terrains.findIndex(a => a.id === mode && !a.layout);
+    el('exercise').value = 'duel';
+    reset();
+    scene.scrollIntoView({ block: 'center' });
+    scene.focus({ preventScroll: true });
+  };
+  el('roster').append(b);
+}
+
 function targets() {
   if (state.exercise !== 'scout') return;
   state.enemies = el('targets').checked ? [
@@ -62,8 +98,11 @@ function stop() {
 
 function reset() {
   stop();
-  const arena = terrains[Number(el('arena').value)];
-  state = { phase: 'running', lang: 'fr', hp: 1, armor: 0, t: 0, arena,
+  const base = terrains[Number(el('arena').value)];
+  const site = el('world').value === '' ? null : atlas.sites[Number(el('world').value)];
+  const arena = site ? unpackExtinctionMap(base, site, atlas) : base;
+  state = { phase: 'running', lang: 'fr', hp: 100, maxHp: 100, armor: 0, t: 0, arena, runMode: arena.id,
+    gateReadyAt: 0, skillCooldown: 0, scan: 0,
     px: 0, py: 0, vx: 0, vy: 0, angle: 0, jumpHeight: 0, jumpVelocity: 0, muzzle: 0,
     clearedPads: [], loot: [{ type: 'beacon', wx: .96, wy: 5.3, label: 'Balise', color: '#77ffce', wave: 1 }],
     glitchZones: [] };
@@ -78,7 +117,7 @@ function reset() {
   if (!combat) targets();
   else {
     const weapon = extinctionFieldArm(el('arm').value);
-    const actors = state.exercise === 'duel' ? [[CHAMPION, '#ffb883', 300, 0, 7.8, 1.55, .012]] : [
+    const actors = state.exercise === 'duel' ? [[CHAMPION, EXTINCTION_WARDENS[arena.id].color, 300, 0, 7.8, 1.55, .012]] : [
       ['Sniper', '#ffcc61', 32, -2.35, 7.8, .86, .004],
       ['Traqueur', '#ff805b', 38, 1.12, 4.65, 1, .022],
       ['Essaim', '#4effae', 26, -1.32, 4.5, .72, .03],
@@ -89,12 +128,21 @@ function reset() {
       assault: createExtinctionAssault(), weapon: { ...weapon, ammo: weapon.maxAmmo },
       ammo: weapon.maxAmmo, reserveAmmo: weapon.maxAmmo * 2, loot: [], kills: 0,
       enemies: actors.map(([kind, color, hp, wx, wy, size, speed], i) => placeExtinctionEntity({
-        id: 'target-' + i, kind, color, hp, maxHp: hp, wx, wy, size, speed
+        id: 'target-' + i, kind, color, hp, maxHp: hp, wx, wy, size, speed,
+        ...(kind === CHAMPION ? { warden: arena.id } : {})
       }, arena)) });
   }
   dirty = true;
   el('name').textContent = arena.name.fr;
-  el('route').textContent = arena.route.fr;
+  const form = EXTINCTION_WARDENS[arena.id];
+  el('route').textContent = state.exercise === 'duel' ? form.fr + ' · ' + form.hint.fr : arena.route.fr;
+  for (const b of el('roster').children) {
+    b.setAttribute('aria-pressed', String(state.exercise === 'duel' && b.dataset.warden === arena.id));
+  }
+  el('links').hidden = !site;
+  el('effects').textContent = extinctionWardBrief(arena, 'fr').map(c =>
+    c.number + ' · ' + c.label + (combat ? ' · ' + c.effect : '')).join(' / ');
+  el('relay').textContent = '';
 }
 
 function radar() {
@@ -110,6 +158,17 @@ function radar() {
   for (const b of [...arena.boostPads, ...arena.obstacles]) {
     plan.fillStyle = !b.kind ? '#75edfa' : b.shutter ? '#ff7853' : b.kind === 'barrier' ? '#ffd07d' : '#9daec0';
     plan.fillRect(x(b.x), y(b.y + b.h), b.w * 10.8, b.h * 10.75);
+  }
+  for (const [i, c] of (arena.circles || []).entries()) {
+    plan.beginPath();
+    plan.arc(x(c.wx), y(c.wy), 11, 0, Math.PI * 2);
+    plan.fillStyle = '#0a363b';
+    plan.fill();
+    plan.strokeStyle = plan.fillStyle = arena.accent;
+    plan.stroke();
+    plan.textAlign = 'center';
+    plan.font = 'bold 14px monospace';
+    plan.fillText(String(i + 1), x(c.wx), y(c.wy) + 5);
   }
   for (const p of [...arena.gates, ...(arena.controls || []).filter(c => !c.open), ...state.enemies.filter(e => e.hp > 0), ...state.loot]) {
     plan.fillStyle = p.color || '#c3a2ff';
@@ -167,6 +226,10 @@ function render() {
   status.toggleAttribute('data-fallback', fallback);
   status.textContent = fallback ? 'WebGL indisponible · Classique actif' : webgl ? 'WebGL 3D · Éclairage actif' : 'Classique · Canvas';
   radar();
+  if (state.arena.link) {
+    const rule = state.arena.district?.rule.fr;
+    el('relay').textContent = [!state.arena.link.open && rule, getExtinctionLinkHint(state, 'fr')].filter(Boolean).join(' · ');
+  }
   const gate = getExtinctionPassage(state), button = getExtinctionSwitch(state);
   el('hint').textContent = state.phase === 'ended' ? '0 · Recommencer' : state.paused ? 'En pause' :
     until > state.t ? notice : button ? 'E · Ouvrir la porte ' + button.number
@@ -213,17 +276,21 @@ function action(id) {
 function step() {
   if (state.phase !== 'running' || state.paused) return;
   state.t++;
+  if (state.scan > 0) state.scan--;
+  const terrain = tickExtinctionTerrain(state);
+  if (state.delivery || state.arena.link?.open) dirty = true;
   if (state.assault) {
     if (state.reloadPulse) state.reloadPulse--;
     tickExtinctionProtocols(state);
     deployExtinctionShield(state, state.enemies.find(e => e.kind === CHAMPION));
-    state.enemies = state.enemies.map(enemy => {
+    state.enemies = state.enemies.map((enemy, index) => {
       if (enemy.hp <= 0 || state.assault.pending?.source === enemy.id) return enemy;
       const near = Math.hypot(enemy.wx - state.px, enemy.wy - state.py);
-      return near < 2.45 ? enemy : advanceExtinctionPursuit(state, enemy, enemy.speed, 0);
+      return near < 2.45 ? enemy : approachExtinctionTarget(state, enemy, index,
+        enemy.speed * (state.scan > 0 ? .55 : 1), 0);
     });
   }
-  move();
+  move(terrain);
   if (state.assault) {
     tickExtinctionAssault(state);
     if (state.hp <= 0 || !state.enemies.some(e => e.hp > 0)) state.phase = 'ended';
@@ -231,7 +298,7 @@ function step() {
   }
 }
 
-function move() {
+function move(terrain) {
   if (state.muzzle > 0) { state.muzzle--; dirty = true; }
   if (state.t === until || state.t === state.gateReadyAt) dirty = true;
   if (!active.size && !state.jumpVelocity && !state.vx && !state.vy) return;
@@ -239,7 +306,7 @@ function move() {
   const forward = held.has('up') - held.has('down'), side = held.has('east') - held.has('west');
   state.angle += (held.has('right') - held.has('left')) * .044;
   const dx = Math.sin(state.angle), dy = Math.cos(state.angle);
-  const speed = forward && side ? .076 : .108;
+  const speed = (forward && side ? .103 : .146) * terrain.speed * (state.sprintUntil >= state.t ? 1.35 : 1);
   state.vx = (forward * dx + side * dy) * speed;
   state.vy = (forward * dy - side * dx) * speed;
   if (state.launchPad && state.jumpVelocity && forward > 0) state.vy = Math.max(.32, state.vy);
@@ -250,7 +317,7 @@ function move() {
 const keys = { w: 'up', z: 'up', ArrowUp: 'up', s: 'down', ArrowDown: 'down', ArrowLeft: 'left',
   ArrowRight: 'right', a: 'west', q: 'west', d: 'east', j: 'jump', e: 'use', f: 'pulse', r: 'reload', p: 'pause', '0': 'reset' };
 window.addEventListener('keydown', e => {
-  if (e.altKey || e.ctrlKey || e.metaKey || (e.target.matches('select') && e.key.startsWith('Arrow'))) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('select, input')) return;
   const id = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!id) return;
   e.preventDefault();
@@ -278,18 +345,30 @@ for (const b of document.querySelectorAll('[data-key]')) {
 scene.onpointerdown = e => {
   if (state.paused || state.phase === 'ended') return;
   scene.setPointerCapture(e.pointerId);
-  drag = { id: e.pointerId, x: e.clientX };
+  drag = { id: e.pointerId, x: e.clientX, start: e.clientX, moved: false };
 };
 scene.onpointermove = e => {
   if (drag?.id !== e.pointerId) return;
+  if (Math.abs(e.clientX - drag.start) > 4) drag.moved = true;
   state.angle += (e.clientX - drag.x) * 2 / scene.clientWidth;
   drag.x = e.clientX;
   dirty = true;
 };
+scene.onpointerup = e => {
+  if (drag?.id === e.pointerId && !drag.moved && state.assault) action('pulse');
+};
 scene.onlostpointercapture = e => { if (drag?.id === e.pointerId) drag = null; };
 for (const id of ['jump','use','pulse','reset','reload','pause']) el(id).onclick = () => action(id);
 el('targets').onchange = targets;
-el('exercise').onchange = el('arm').onchange = el('arena').onchange = () => { reset(); scene.focus({ preventScroll: true }); };
+el('exercise').onchange = el('arm').onchange = el('arena').onchange = el('world').onchange = e => {
+  const base = terrains[Number(el('arena').value)];
+  if (base.layout && el('world').value !== '') {
+    if (e.target === el('world')) el('arena').value = terrains.findIndex(a => a.id === base.id && !a.layout);
+    else el('world').value = '';
+  }
+  reset();
+  scene.focus({ preventScroll: true });
+};
 el('classic').onclick = () => select(false);
 el('webgl').onclick = () => select(true);
 function resize() {

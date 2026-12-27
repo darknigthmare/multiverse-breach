@@ -19,7 +19,7 @@ export function allLensPath(cab){
   return null;
 }
 
-export function arcadeStationRoute(plan,wing,withRoof=false,scenic=false,withCourt=false){
+export function arcadeStationRoute(plan,wing,withRoof=false,scenic=false,withCourt=false,withGallery=false){
   let s=enterArcade(plan,wing),moves='';
   const milestones={};
   function action(key){
@@ -42,8 +42,8 @@ export function arcadeStationRoute(plan,wing,withRoof=false,scenic=false,withCou
     Object.assign(milestones,route.milestones);
   }
   path(plan.tokens[wing?2:0]);path(arcadeGoal(plan,s));action('E');
-  if(withCourt){
-    const visit=courtVisit(plan,s);
+  if(withCourt||withGallery){
+    const visit=courtVisit(plan,s,1,withGallery);
     for(const k of visit.moves)action(k);
     Object.assign(milestones,visit.milestones);
   }

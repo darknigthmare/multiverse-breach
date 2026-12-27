@@ -163,7 +163,7 @@ export function getExtinctionRoleReadout(state) {
 export function getExtinctionMissionMeter(state) {
   const living = state.enemies?.filter(enemy => enemy.hp > 0) || [];
   const boss = living.find(enemy => enemy.kind === 'Champion de Trame');
-  if (boss) return { kind: 'boss', value: Math.ceil(boss.hp), max: Math.ceil(boss.maxHp), living: living.length };
+  if (boss && state.runMode !== 'infestation') return { kind: 'boss', value: Math.ceil(boss.hp), max: Math.ceil(boss.maxHp), living: living.length };
   const mode = state.runMode;
   if (mode === 'infestation') return { kind: 'time', value: Math.min(60, Math.floor(state.t / 60)), max: 60, living: living.length };
   if (mode === 'extraction') return { kind: 'beacon', value: Math.min(3, state.beaconsStabilized || 0), max: 3, living: living.length };

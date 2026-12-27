@@ -640,3 +640,43 @@ La [démo autonome](extinction.html) propose la visite, un exercice à quatre ad
 | Variantes du FPS rejouées jusqu’à la victoire pendant cette passe | 1/4 · **25 %** |
 
 Dans le jeu compilé, Chromium a terminé une Chasse au Champion en Assaut, avec 22 éliminations, trois interruptions et une frappe au sol. Les commandes ont traversé une pause et les bascules entre kit personnel et plasma puis entre les deux rendus. Le scénario mobile a également vérifié le Vétéran en anglais. Le test utilise une horloge contrôlée et le rendu logiciel SwiftShader. Il ne mesure pas le débit sur GPU physique. Les huit attaques ont été testées dans le moteur, le joueur ayant abattu le Champion avant le premier impact de son onde dans la partie victorieuse.
+
+## Zone d’Extinction · les quatre formes du Champion de Trame
+
+En Assaut ou en Vétéran, regarde le signal au sol et le décompte au-dessus du viseur. La zone d’impact reste fixe dès l’annonce. Le Champion change de forme selon la mission. À mi-vie, trois drones entretiennent son bouclier. Détruis-les pour provoquer la rupture et surveille le prochain signal.
+
+| Mission | Forme et déplacement | Comment esquiver | Objectif |
+| --- | --- | --- | --- |
+| Extraction | Le Cartographe décrit des arcs devant les relais. | Quitte la Couronne ou avance dans son centre creux. | Stabiliser les trois balises puis éliminer le Champion. |
+| Dernier Signal | Le Diapason garde ses distances. | Un pas de côté te place entre deux des trois rayons parallèles de l’Accord. | Franchir quatre vagues puis éliminer le Champion. |
+| Chasse | Le Limier accélère au contact. | Recule avant que les deux branches de la Pince se croisent sur ton ancienne position. | Affronter le Champion dès la troisième vague. |
+| Infestation | La Matriarche émerge à 36 s, même au milieu d’une vague. | Avance ou recule pour quitter la ligne des trois foyers de Spores. | Survivre 60 s. La Matriarche peut rester en vie. |
+
+Les Traqueurs débordent par les côtés puis accélèrent. Le Sniper cherche une ligne de tir dégagée. Les Essaims alternent leur approche et les drones se décalent au contact. En Patrouille, le déplacement classique reste actif et la Matriarche ne surgit pas.
+
+### S’appuyer sur les cercles de Résonance
+
+La préparation et le menu **Directive · Commandes** indiquent les effets des deux cercles du lieu choisi. Ces effets s’ajoutent aux règles du terrain en Assaut et Vétéran.
+
+| Effet supplémentaire | Quand en profiter | Cercles dans les quatre variantes |
+| --- | --- | --- |
+| Recharge de l’impulsion en 1 s | Décolle du cercle puis déclenche le deuxième saut. | 860 |
+| Avertissement prolongé de 0,5 s | Reste au sol dans le cercle au début de la riposte. | 1 156 |
+| Dégâts de riposte réduits de moitié | Pose les pieds dans le cercle avant l’impact. | 1 204 |
+| Interruption de la riposte | Entre dans le cercle après l’annonce. Recharge en 5 s. | 980 |
+
+Le simulateur hors ligne de la Bible permet de choisir l’un des **525 univers**, de lire les effets sur le plan et de lancer le duel depuis la fiche d’un Champion. Les huit terrains avec ou sans portes mobiles restent accessibles. Les Résonances reprennent les obstacles, les cercles et les raccourcis des terrains du jeu. Le simulateur permet de comparer Classique et WebGL pendant une même manche. Il ne distribue aucune récompense.
+
+### Vérifications sur la compilation
+
+| Contrôle | Couverture observée |
+| --- | --- |
+| Victoires sur ordinateur en rendu Classique | **4/4 · 100 %**, reproduites sur une seconde série |
+| Phases observées dans les quatre combats | **12/12 · 100 %** |
+| Balises activées en Extraction | **3/3 · 100 %** |
+| Victoires supplémentaires sur écran mobile émulé en WebGL | **4/4 · 100 %** en Résonance du Nexus, avec **12/12** phases observées |
+| Combinaisons de terrain du simulateur comparées aux données du jeu | **2 100/2 100 · 100 %** pour 525 univers et 4 missions |
+| Cercles avec consignes françaises et anglaises dans le jeu | **4 200/4 200 · 100 %** |
+| Tests automatisés de logique FPS exécutés | **289/289 · 100 %**, dont 14 pour les Champions et les cercles |
+
+Sur ordinateur, le parcours Chromium a enregistré 34 K.O. en Extraction, 48 dans Dernier Signal, 22 en Chasse et 33 en Infestation. Après deux défaites en Infestation, une stratégie d’esquive perpendiculaire au tir avec récupération des soins a tenu les 3 600 pas de simulation. Le scénario lit l’état de la partie pour viser et envoie les commandes de jeu avec une horloge accélérée. Le contrôle mobile en 390 × 844 associe touches, pointeur et boutons tactiles avec WebGL logiciel. Les parties mobiles du Nexus se sont achevées en 1 000 pas pour Extraction, 1 330 pour Dernier Signal, 680 pour Chasse et 3 600 pour Infestation. En Infestation sur mobile, la partie a atteint la quatrième vague avec 45 K.O., 9 ripostes et 4 failles évitées. Les mesures portent sur les parcours indiqués. La fluidité sur téléphone physique reste à vérifier. Les victoires mobiles couvrent les 4 variantes du Nexus parmi les 2 100 combinaisons de Résonance.

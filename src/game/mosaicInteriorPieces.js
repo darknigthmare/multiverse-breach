@@ -63,6 +63,11 @@ export function paintScout(ctx,outfit){
       ctx.fillStyle=mist;ctx.fillRect(-27,-35,3,13);ctx.fillRect(-33,-30,15,3);
       ctx.fillStyle=pearl;ctx.fillRect(-29,-32,7,7);
     }
+    if(outfit.pennant.favor){
+      ctx.fillStyle=ink;ctx.fillRect(-21,-44,11,12);
+      ctx.fillStyle='#ffcb6b';ctx.fillRect(-19,-42,7,8);
+      ctx.fillStyle=ink;ctx.fillRect(-17,-40,3,4);
+    }
     if(outfit.pennant.overture){
       ctx.fillStyle=ink;ctx.fillRect(-39,-42,7,21);
       ctx.fillStyle='#ffae87';ctx.fillRect(-38,-40,5,16);

@@ -141,9 +141,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const showingSanctums=['sanctums','camps','crests'].includes(filter);
   const matchWing=worksiteFilter(filter);
   const wings=interiors.flatMap(e=>e.challenge.wings || []);
-  const arcades=['arcades','gilding','pennants','beacons','litBeacons','stations','restoredStations','scenic','driven','courts','openedCourts'].includes(filter);
+  const arcades=['arcades','gilding','pennants','beacons','litBeacons','stations','restoredStations','scenic','driven','courts','openedCourts','orders','filledOrders'].includes(filter);
   const flags=wings.filter(w=>w.passage).length;
   const gilded=wings.filter(w=>w.passage?.gold).length;
+  const orders=wings.filter(w=>w.passage?.favor).length;
   const openedCourts=wings.filter(w=>w.passage?.overture).length;
   const driven=wings.filter(w=>w.passage?.scenic).length;
   const linesRestored=wings.filter(w=>w.passage?.station).length;
@@ -226,6 +227,8 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <option value="camps">{fr?'Sanctuaires à reprendre':'Resume sanctums'} · {camps}</option>
               <option value="arcades">{fr?'Arcades à traverser':'Arcades to cross'} · {wings.length-flags}</option>
               <option value="gilding">{fr?'Fanions à dorer':'Pennants to gild'} · {flags-gilded}</option>
+              <option value="orders">{fr?'Étage · Commandes à prendre':'Upper floor · Open orders'} · {wings.length-orders}</option>
+              <option value="filledOrders">{fr?'Étage · Commandes livrées':'Upper floor · Orders filled'} · {orders}</option>
               <option value="courts">{fr?'Atriums · À ouvrir':'Atriums · To open'} · {wings.length-openedCourts}</option>
               <option value="openedCourts">{fr?'Atriums · Passages ouverts':'Atriums · Opened passages'} · {openedCourts}</option>
               <option value="scenic">{fr?'Panorama · À conduire':'Scenic · To drive'} · {wings.length-driven}</option>
@@ -317,7 +320,7 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               </small>}
               {matchWing && entry.challenge?.wings?.filter(matchWing).map(w=>
                 <small key={w.wing} data-wing-label={w.wing}>
-                  {arcades?<>{w.wing+1} → {2-w.wing} · {w.location} {w.passage?.gold?'★★':w.passage?'★':''}{w.passage?.beacon?' ✦ '+w.passage.beacon:''}{w.passage?.station?' ⚡ '+w.passage.station:''}{w.passage?.scenic?' ◈ '+w.passage.scenic:''}{w.passage?.overture?' ♢ '+w.passage.overture:''}</>
+                  {arcades?<>{w.wing+1} → {2-w.wing} · {w.location} {w.passage?.gold?'★★':w.passage?'★':''}{w.passage?.beacon?' ✦ '+w.passage.beacon:''}{w.passage?.station?' ⚡ '+w.passage.station:''}{w.passage?.scenic?' ◈ '+w.passage.scenic:''}{w.passage?.overture?' ♢ '+w.passage.overture:''}{w.passage?.favor?' ◉ '+w.passage.favor:''}</>
                     :<>{w.wing+1} · {w.label} · {w.location} {w.master?'★★':w.normal?'★':''}</>}
                 </small>)}
               {showingSanctums && entry.challenge?.sanctum && <small data-sanctum-label="">

@@ -9,6 +9,7 @@ import lise from '../assets/lise-aube.png';
 import home from '../assets/lise-retour.png';
 import {lastPost} from '../game/swallowLetters.js';
 import dawn from '../assets/aiguillage.png';
+import SealLine,{SealAlbum} from './SealLine.jsx';
 import './DawnLine.css';
 
 const names={rpg:['RPG · Le portier','RPG · The doorkeeper'],tactics:['Tactique · Les témoins','Tactics · The witnesses'],
@@ -253,7 +254,7 @@ function Mission({p,img,i,mode,book,update,exit}){
 export function DawnArchive({progress,visible,train,i,depart}){
   const log=useMemo(()=>dawnLedger(progress,visible,train),[progress,visible,train]);
   const t=(fr,en)=>i?en:fr;
-  return <details className="dl-archive">
+  return <><details className="dl-archive">
     <summary>{title[i]} · {log.places} / {visible.length}</summary>
     <p>{t('Épreuves','Legs')} · {log.wins} / {visible.length*16} · {t('Parcours','Routes')} · {log.journeys} / {visible.length*4}</p>
     <p className="po-caption">{t('Chaque victoire sur le toit ouvre un parcours. Gagne les quatre épreuves du quai Zéro pour découvrir la place de Lise.','Every rooftop victory opens a route. Clear four legs at Platform Zero to discover Lise’s seat.')}</p>
@@ -265,13 +266,15 @@ export function DawnArchive({progress,visible,train,i,depart}){
         {r.slot} · {r.count}/4 {r.paused?'↻':''}
       </button>)}
     </div>)}
-  </details>;
+  </details>
+  {log.journeys>0&&<SealAlbum progress={progress} log={log} total={visible.length} i={i} depart={depart}/>}
+  </>;
 }
 
-export default function DawnLine({post,box,choice,i,img,progress,update,close}){
+export default function DawnLine({seal=false,post,box,choice,i,img,progress,update,close}){
   const p=useMemo(()=>timetable(post,box,choice),[post,box,choice]);
   const book=useMemo(()=>dawnBook(progress,p),[progress,p]);
-  const [mode,pick]=useState(null),[art,zoom]=useState(false);
+  const [mode,pick]=useState(seal&&book.wins.length===legs.length?'seal':null),[art,zoom]=useState(false);
   const t=(fr,en)=>i?en:fr;
   const heading=useRef(null);
   const done=book.wins.length===legs.length;
@@ -289,6 +292,7 @@ export default function DawnLine({post,box,choice,i,img,progress,update,close}){
     document.addEventListener('keydown',back,true);
     return ()=>document.removeEventListener('keydown',back,true);
   },[mode,close,art]);
+  if(done&&mode==='seal')return <SealLine p={p} i={i} img={img} progress={progress} update={update} close={()=>pick(null)}/>;
   if(mode)return <Mission p={p} mode={mode} img={img} i={i} book={book} update={update} exit={()=>pick(null)}/>;
   return <div className="po-window dl-window" data-dawn-map={p.slot} data-dawn-count={book.wins.length}>
     <header>
@@ -312,6 +316,7 @@ export default function DawnLine({post,box,choice,i,img,progress,update,close}){
             className={'dl-card '+(n===book.wins.length?'po-go':'')}>
             <b>{icons[m]}</b><span>{names[m][i]}</span><strong>{book.wins[n]?'✓ '+(timed(m)?book.wins[n].turn/tickRate+' s':book.wins[n].turn+' '+t('t.','t.')):book.draft?.mode===m?'↻':n>book.wins.length?'—':'→'}</strong>
           </button>)}
+          {done&&<button className="po-go" data-seal-open onClick={()=>pick('seal')}>{t('Les passeurs du revers','Couriers of the reverse')} →</button>}
         </aside>
       </div>}
   </div>;

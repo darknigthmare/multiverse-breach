@@ -71,6 +71,12 @@ const longEquipment = {
   oryn_pell:63, neris_vale:55, bramm_treize:48, eira_solenne:53, kael_venn:54,
   ysolde_quarz:56, sio_lume:57, cael_rhizome:54
 };
+// The illustrated editions stand with the rear boot slightly higher.
+// Measured offsets in source pixels are needed only when that boot supports
+// the whole body. Short props finish above the boot rather than slicing it.
+const rearContact={arca_mirelle:9,seraphine_meridius:7,arca_bastion:3};
+const propEnd={oryn_pell:77,neris_vale:82,arca_sable:74,arca_quillon:76,
+  arca_marrow:82,sio_lume:75,kael_venn:82,cael_rhizome:82,ysolde_quarz:82};
 export function firstPlatePose(ctx,image,row,col,neck,w,h,details,id){
   const unit=w/(w===480?480:80);
   const [x,y,span,length,offset]=neck.map(n=>n*unit);
@@ -96,18 +102,34 @@ export function firstPlatePose(ctx,image,row,col,neck,w,h,details,id){
   // A lance, shield or spyglass has a single attachment at the hand.
   // Reserve its whole profile before cutting either boot, arm or hood.
   const edgeR=longEquipment[id]*unit||w;
+  const bottom=propEnd[id]*unit||h;
   const swing=row===1?stride:row===6?-.7+breath*.18:0;
   for(const side of [-1,1]){
     const raised=Math.max(0,side*swing);
     const edge=side<0?0:edgeR;
     const inner=hip-side*1.5;
-    piece([[inner,hem-h*.062],[edge,hem-h*.062],[edge,h],[inner,h]],
-      hip+side*radius*.5,hem,-raised*.28,-side*raised*w*.055,-raised*h*.078);
+    const axis=hip+side*radius*.58;
+    const knee=Math.round(hem+(h-hem)*.32);
+    const top=hem-h*.062;
+    const tip=side>0&&bottom<h?[[edge,bottom],[w,bottom],[w,h]]:[[edge,h]];
+    const planted=side>0&&swing<0?(rearContact[id]||0):0;
+    ctx.save();
+    ctx.translate(-side*raised*w*.025,planted-raised*h*.023);
+    pivot(axis,hem,raised*.13);
+    if(raised>0){
+      const cut=Math.min(knee,bottom);
+      piece([[inner,top],[edge,top],[edge,cut+h*.012],[inner,cut+h*.012]],axis,hem,0);
+      piece([[inner,cut-h*.032],[edge,cut-h*.032],...tip,[inner,h]],
+        axis,cut,-raised*.45,0,-raised*h*.024);
+    }else piece([[inner,top],[edge,top],...tip,[inner,h]],axis,hem,0);
+    ctx.restore();
   }
   if(edgeR<w){
     const grip=y+length*.72;
-    piece([[edgeR,0],[w,0],[w,h],[edgeR,h]],edgeR,grip,
-      hand*.56,0,Math.min(drop,h*.012));
+    const turn=hand*.56;
+    const footClearance=(id==='arca_nova'||id==='eira_solenne')?0:h*.01;
+    piece([[edgeR,0],[w,0],[w,bottom],[edgeR,bottom]],edgeR,grip,
+      turn,0,Math.min(drop,footClearance)-Math.max(0,turn)*(w-edgeR)*.5);
   }
   ctx.translate(0,drop);
   pivot(hip,waist,angle);

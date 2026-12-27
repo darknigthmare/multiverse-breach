@@ -77,6 +77,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
   const ledger=postalLedger(progress,visible);
   const draft=resumeLetter(progress,visible);
   const next=visible.find(p=>ledger.opened.has(p.id)&&!ledger.records.get(p.id).last);
+  const [seal,openSeal]=useState(false);
   const [branch,choose]=useState(null);
   const [picked,pick]=useState(draft?.id||next?.id||progress.lastPost);
   const post=visible.find(p=>p.id===picked)||visible[0];
@@ -116,7 +117,8 @@ function Letters({visible,progress,update,lang,standalone,close}){
   function board(key=id,b=box){
     pick(key);show(b);setPage('night');pause(false);setPath('');zoom(false);
   }
-  function depart(choice,destination=id,address=box){
+  function depart(choice,destination=id,address=box,revers=false){
+    openSeal(revers);
     pick(destination);show(address);choose(choice);setPage('dawn');
   }
   function desk(key){
@@ -180,7 +182,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
     t('À chaque nom inscrit répond un secret confié. Lise garde une table libre pour les deux sortes de courrier.','Every name entered has a secret in reply. Lise keeps a desk open for both kinds of mail.'):
     archive*2>done?t('Au matin, les voisins lisent le journal des arrivées à haute voix devant le quai.','In the morning neighbours read the arrivals gazette aloud on the platform.'):
       t('À l’aube, Lise trouve des enveloppes sous sa porte. Chaque famille a répondu de sa main.','At dawn Lise finds envelopes under her door. Every family wrote back in its own hand.');
-  if(page==='dawn'&&train?.[branch])return <DawnLine post={post} box={box} choice={branch} i={i}
+  if(page==='dawn'&&train?.[branch])return <DawnLine seal={seal} post={post} box={box} choice={branch} i={i}
     img={img} progress={progress} update={update} close={()=>setPage('desk')}/>;
   if(page==='night'&&train)return <NightTrain key={id+box} post={post} visible={visible} book={book}
     update={update} i={i} box={box} img={img} jump={desk} depart={depart} close={()=>setPage('desk')}/>;

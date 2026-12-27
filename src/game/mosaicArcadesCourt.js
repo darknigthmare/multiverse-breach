@@ -1,3 +1,4 @@
+import { makeGallery, galleryGoal, galleryAction, galleryStair } from './mosaicGallery.js';
 import { originalWalk } from './mosaicOriginalWalks.js';
 import { carFor } from './mosaicArcadesLine.js';
 
@@ -5,6 +6,34 @@ import { carFor } from './mosaicArcadesLine.js';
 // are the three named stops. X is the district's central instrument.
 // ~ basin, # pier, ^ grove, = moving bridge, | divider, * machinery.
 // The placement of sites and obstacles here is authored, never shuffled.
+// These 24 Nexus rooms replace earlier generated layouts. Their former
+// floor is still available to the verifier of already saved records.
+const revisedCourts={
+  "Resident Evil":['hunt','Dispensaire du dernier tram','Last tram dispensary','A*~*B/|=X=|/#.C.#'],
+  "Halo":['beat','Balise des trois rampes','Three ramps beacon','*A^C*/.#X#./=|B|='],
+  "Naruto":['tide','Bains des coursiers du torrent','Torrent runners’ baths','^A~B^/|~X~|/C=^=^'],
+  "Naruto Shippuden":['tide','Séchoir des courriers de pluie','Rain couriers’ drying loft','|A*B|/===~=/C~*X~'],
+  "Half-Life":['hunt','Serre du chariot témoin','Sample cart greenhouse','^B^A^/*=|=*/~CX*.'],
+  "Stargate":['beat','Rampe des coordonnées de retour','Home bearing ramp','*#B#*/A=X=C/..|..'],
+  "Silent Hill":['hunt','Kiosque des horaires effacés','Faded timetable kiosk','~B|A~/^=X=^/C.|*#'],
+  "Doom":['beat','Verrou des coulées rouges','Red flow checkpoint','A~*~B/*#X#*/C===#'],
+  "Metal Gear":['beat','Entrepôt des semelles givrées','Frost tracks depot','#*B*#/C=X=A/|~.~|'],
+  "Final Fantasy VII":['beat','Cabine des aiguilles de cuivre','Copper switch cabin','A=*==/*|B|*/#X=C#'],
+  "Tomb Raider":['tide','Escalier des sources hautes','High spring steps','^CX^^/#~=~#/A=~=B'],
+  "Gears of War":['hunt','Parvis des arches ouvertes','Open arch forecourt','#X.A#/#=B=#/C#*#.'],
+  "Dead Space":['beat','Pont des pressions résiduelles','Residual pressure deck','*C|B*/#~X~#/|=A=|'],
+  "BioShock":['tide','Verrière des brancardiers','Orderlies’ glasshouse','~A#C~/=|X|=/~~B~~'],
+  "Cyberpunk":['hunt','Coursive des néons de garde','Night sign walkway','A^*^C/|=B=|/.*X*.'],
+  "Portal":['beat','Belvédère des plaques suspendues','Suspended plate gallery','*A|C*/#=B=#/|^X^|'],
+  "Mass Effect":['hunt','Jardin des correspondances','Connections garden','^B^C^/==X==/A*~*^'],
+  "Aliens":['beat','Halle des anémomètres','Anemometer hall','C#*#B/*=X=*/|.A.|'],
+  "Stargate Atlantis":['tide','Aqueduc des voiles jumelles','Twin sails aqueduct','~A^B~/~=X=~/^~C~^'],
+  "Star Wars":['hunt','Ombrière des deux soleils','Twin suns canopy','#A.#B/^=X=^/.*C*.'],
+  "Sonic":['hunt','Passerelle des palmes hautes','High palm crossing','^~B~^/A=.=C/^#X#^'],
+  "Minecraft":['beat','Cabestan de la carrière bleue','Blue quarry capstan','#B*X#/|=*=|/C#~#A'],
+  "Dragon Ball Z":['tide','Jetée des trois reflets','Jetty of three reflections','~A~C~/^=B=^/~~X~~'],
+  "Mirror's Edge":['hunt','Volière des messages sur les toits','Rooftop dispatch aviary','X|*|B/==^==/A#.#C']
+};
 export const courtBlueprints={
   'Neon Requiem':['hunt','Volière des minutes bleues','Aviary of blue minutes','A|X|C/.*.*./^=B=^'],
   'The Aether Crown':['beat','Salle des trois purgeurs','Three-valve chamber','*B*X*/|.=.|/A~.~C'],
@@ -29,7 +58,8 @@ export const courtBlueprints={
   'Thalassa Mnémique':['tide','Réservoir des noms de sel','Salt name reservoir','A~~~B/~=X=~/~~C~~'],
   'Méridien Creux':['beat','Caisse des secondes saisies','Seized seconds bank','|B.X|/.*=*./A|.|C'],
   'Viridienne Ultime':['hunt','Serre des semis errants','Wandering seed greenhouse','^A^B^/~=X=~/C^^.^'],
-  'Nexus de Convergence':['hunt','Bureau des renvois de Mirelle','Mirelle’s cross-reference office','|X|*|/B=A=C/|.~.|']
+  'Nexus de Convergence':['hunt','Bureau des renvois de Mirelle','Mirelle’s cross-reference office','|X|*|/B=A=C/|.~.|'],
+  ...revisedCourts
 };
 
 const forms={
@@ -39,7 +69,12 @@ const forms={
   jet:['hunt','Observatoire','Observatory','**=|#'],relic:['tide','Nymphée','Nymphaeum','#~^=|'],
   prism:['tide','Grotte','Grotto','~~#=*']
 };
-const cache=new WeakMap();
+const cache=new WeakMap(),former=new WeakMap();
+export function previousCourtPlan(plan){
+  if(!Object.hasOwn(revisedCourts,plan.room.world))return null;
+  if(!former.has(plan))former.set(plan,{...plan,formerCourt:true});
+  return former.get(plan);
+}
 export const courtWidth=17,courtHeight=11;
 export const courtX=p=>p%courtWidth,courtY=p=>Math.floor(p/courtWidth);
 export const courtTile=(x,y)=>x+y*courtWidth;
@@ -66,7 +101,7 @@ function localBlueprint(plan){
 export function courtFor(plan){
   if(cache.has(plan))return cache.get(plan);
   const world=plan.room.world,walk=originalWalk(world);
-  const [kind,fr,en,grid]=courtBlueprints[world]||localBlueprint(plan);
+  const [kind,fr,en,grid]=(!plan.formerCourt&&courtBlueprints[world])||localBlueprint(plan);
   const cells=Array(courtWidth*courtHeight).fill('#');
   const sites=[],bridges=new Map();
   let stage;
@@ -98,7 +133,7 @@ export function courtFor(plan){
   }
   // With the fixed aisles the player can always take the long way around a
   // closed bridge. A gate only tests arrival, never the player's current cell.
-  const room={cells,kind,title:[fr,en],sites,stage,bridges,phase:plan.stamp%12,grid};
+  const room={gallery:makeGallery(plan),cells,kind,title:[fr,en],sites,stage,bridges,phase:plan.stamp%12,grid};
   cache.set(plan,room);
   return room;
 }
@@ -107,6 +142,7 @@ export function courtOpen(room,p,turn){
 }
 
 export function courtGoal(room,s,turn=s.turn){
+  if(s.court?.upper)return galleryGoal(room.gallery,s);
   const n=s.attuned||0;
   if(s.overture)return {at:courtDoors[1],exit:true,ready:true};
   if(n===3 || s.carry)return {at:room.stage,stage:true,ready:true};
@@ -123,16 +159,21 @@ export function courtStep(plan,s,key){
     if(key!=='B'||home<0||s.level||s.high)return s;
     return {...s,turn,court:{at:courtDoors[home],home}};
   }
-  const room=courtFor(plan),{at,home}=s.court;
+  const room=courtFor(plan),{at,home,upper}=s.court;
+  if(key==='H' && !plan.formerCourt){
+    if(!s.overture || at!==(upper?galleryStair:room.stage))return s;
+    return {...s,turn,court:{at:upper?room.stage:galleryStair,home,upper:!upper}};
+  }
   if(key==='B'){
     const k=courtDoors.indexOf(at);
-    if(k<0 || (k!==home && !s.overture))return s;
+    if(upper||k<0 || (k!==home && !s.overture))return s;
     return {...s,turn,at:plan.shops[k].till,court:null};
   }
   if(Object.hasOwn(moves,key)){
     const pos=at+moves[key];
-    return key==='W' || courtOpen(room,pos,s.turn)?{...s,turn,court:{at:pos,home}}:s;
+    return key==='W' || courtOpen(upper?room.gallery:room,pos,s.turn)?{...s,turn,court:{...s.court,at:pos}}:s;
   }
+  if(upper)return galleryAction(room,s,key);
   const goal=courtGoal(room,s);
   if(key!=='E' || s.overture || at!==goal.at || !goal.ready)return s;
   if(room.kind==='tide' && !s.carry)return {...s,turn,carry:true};
@@ -143,7 +184,8 @@ export function courtStep(plan,s,key){
 // Search time as well as position. An interception, a shutter opening or
 // a rotating bridge may require waiting on the same tile for a few turns.
 export function courtPath(room,s,to=null){
-  if(to!==null && !['.','='].includes(room.cells[to]))return null;
+  const floor=s.court.upper?room.gallery:room;
+  if(to!==null && !['.','='].includes(floor.cells[to]))return null;
   const size=room.cells.length,seen=new Uint8Array(size*12);
   const queue=[[s.court.at,'']];
   for(const [at,path] of queue){
@@ -152,7 +194,7 @@ export function courtPath(room,s,to=null){
     if(at===goal.at && goal.ready)return path;
     for(const [key,d] of Object.entries(moves)){
       const p=at+d,slot=p+size*((turn+1)%12);
-      if(seen[slot] || (d && !courtOpen(room,p,turn)))continue;
+      if(seen[slot] || (d && !courtOpen(floor,p,turn)))continue;
       queue.push([p,path+key]);seen[slot]=1;
     }
   }

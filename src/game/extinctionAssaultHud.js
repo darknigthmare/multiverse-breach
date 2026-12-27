@@ -1,3 +1,4 @@
+import { EXTINCTION_WARDENS } from './extinctionWardens.js';
 import { CHAMPION, EXTINCTION_PATTERNS, inExtinctionStrike } from './extinctionAssault.js';
 import { projectExtinctionPoint } from './extinctionArena.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
@@ -6,6 +7,14 @@ function footprint(p) {
   const { shape, range, size } = EXTINCTION_PATTERNS[p.key];
   const rect = (x, y, dx, dy, length) => [[0, -size], [length, -size], [length, size], [0, size]]
     .map(([u, v]) => ({ wx: x + dx * u + dy * v, wy: y + dy * u - dx * v }));
+  if (p.zones) return p.zones.flatMap(zone => {
+    const { x, y, dx, dy, length, r, inner } = zone;
+    if (zone.kind === 'lane') return [rect(x, y, dx, dy, length)];
+    const rim = circle(x, y, r);
+    if (!inner) return [rim];
+    const hub = circle(x, y, inner);
+    return rim.map((v, i) => [v, rim[(i + 1) % rim.length], hub[(i + 1) % rim.length], hub[i]]);
+  });
   if (shape === 'lane') return [rect(p.wx, p.wy, p.dx, p.dy, range)];
   if (shape === 'cross') return [rect(p.x - 8, p.y, 1, 0, 16), rect(p.x, p.y - 8, 0, 1, 16)];
   return [circle(shape === 'ring' ? p.wx : p.x, shape === 'ring' ? p.wy : p.y, size)];
@@ -78,19 +87,22 @@ export function drawAssaultHud(ctx, state, width, height, lang, alert, units = 1
   ctx.textAlign = 'center';
   if (boss) {
     const offset = p ? -42 : -12;
-    const phase = a.phase === 1 ? 'LANCE' : a.phase === 2 ? 'DRONES ×' + a.drones : (fr ? 'RUPTURE' : 'BREACH');
+    const name = EXTINCTION_WARDENS[boss.warden]?.[lang]?.toUpperCase() || 'CHAMPION';
+    const phase = a.phase === 1 ? '' : a.phase === 2 ? ' · DRONES ×' + a.drones : fr ? ' · RUPTURE' : ' · BREACH';
     ctx.fillStyle = '#081328ee';
     ctx.fillRect(-104, offset, 208, 25);
     ctx.fillStyle = boss.shieldActive ? '#82e7ff' : '#ffb37d';
     ctx.fillRect(-102, offset + 19, 204 * boss.hp / boss.maxHp, 4);
-    ctx.fillText('CHAMPION ' + ['','I','II','III'][a.phase] + ' · ' + phase + ' · ' + Math.ceil(boss.hp), 0, offset + 14, 198);
+    ctx.fillText(name + ' ' + ['','I','II','III'][a.phase] + phase + ' · ' + Math.ceil(boss.hp), 0, offset + 14, 198);
   }
   if (p) {
     const spec = EXTINCTION_PATTERNS[p.key], danger = inExtinctionStrike(state, p);
     const color = (a.pending ? danger : p.hit) ? spec.color : '#79f8ce';
     const safe = fr ? 'À L’ABRI' : 'CLEAR';
     const cue = !danger ? safe : spec.shape === 'ring' ? (fr ? 'J · SAUTE' : 'J · JUMP')
-      : spec.shape === 'cross' ? (fr ? 'DIAGONALE' : 'DIAGONAL') : (fr ? 'DÉCALE' : 'STRAFE');
+      : spec.shape === 'cross' ? (fr ? 'DIAGONALE' : 'DIAGONAL')
+      : spec.shape === 'pincer' || spec.shape === 'spores' ? (fr ? 'RECULE' : 'BACK UP')
+      : spec.shape === 'crown' ? (fr ? 'SORS' : 'GET OUT') : (fr ? 'DÉCALE' : 'STRAFE');
     const seconds = ((p.impact - state.t) / 60).toFixed(1);
     const label = a.pending ? cue + ' · ' + (fr ? seconds.replace('.', ',') : seconds) + ' s'
       : p.hit ? (fr ? 'IMPACT' : 'HIT') : (fr ? 'ESQUIVE' : 'DODGE');

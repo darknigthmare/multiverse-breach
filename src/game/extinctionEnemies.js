@@ -39,6 +39,31 @@ const silhouettes = {
   }
 };
 
+// Four original armour profiles in the same 32 × 76 local frame. Keeping
+// the core centred preserves hit testing, nameplates and occlusion.
+export const wardenShells = {
+  extraction: {
+    shell: [0, 0, 10, 8, 11, 20, 16, 15, 16, 39, 10, 47, 13, 61, 6, 55, 0, 76],
+    plate: [0, 5, 6, 11, 8, 23, 14, 21, 12, 39, 7, 45, 0, 65],
+    visor: [0, 14, 9, 23, 9, 33, 0, 42]
+  },
+  last_signal: {
+    shell: [0, 13, 4, 17, 7, 1, 10, 0, 10, 24, 13, 6, 16, 4, 16, 46, 11, 58, 9, 47, 6, 76, 0, 64],
+    plate: [0, 18, 5, 20, 8, 9, 8, 30, 14, 16, 13, 39, 6, 47, 0, 57],
+    visor: [0, 20, 7, 22, 7, 35, 0, 38]
+  },
+  infestation: {
+    shell: [0, 6, 5, 0, 7, 15, 14, 8, 11, 25, 16, 21, 15, 40, 9, 48, 15, 64, 5, 55, 0, 76],
+    plate: [0, 10, 4, 6, 6, 23, 11, 14, 9, 30, 14, 27, 11, 40, 4, 47, 0, 64],
+    visor: [0, 17, 6, 23, 8, 32, 0, 42]
+  },
+  hunt: {
+    shell: [0, 13, 15, 0, 12, 24, 16, 22, 16, 46, 11, 40, 14, 71, 4, 50, 0, 76],
+    plate: [0, 18, 12, 6, 9, 28, 14, 26, 13, 40, 5, 37, 10, 56, 0, 45],
+    visor: [0, 21, 8, 18, 6, 32, 0, 41]
+  }
+};
+
 // The renderer and the readout must agree on clipping and reticle alignment.
 export function getExtinctionEnemyFrame(projection, enemy, width, height, jumpHeight = 0) {
   if (!Number.isFinite(projection.camZ) || !Number.isFinite(projection.aim) || projection.camZ <= 0.24 || Math.abs(projection.aim) >= 1.45) return null;
@@ -108,7 +133,7 @@ function shellDetails(ctx, enemy, tick) {
 }
 
 export function drawExtinctionEnemy(ctx, enemy, frame, tick) {
-  const shape = silhouettes[enemy.kind] || silhouettes.Traqueur;
+  const shape = wardenShells[enemy.warden] || silhouettes[enemy.kind] || silhouettes.Traqueur;
   const champion = enemy.kind === 'Champion de Trame';
   ctx.save();
   ctx.translate(frame.x, frame.y);

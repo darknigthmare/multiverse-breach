@@ -272,3 +272,23 @@
     font-size: calc(13px * var(--game-text-scale, 1));
   }
 }
+
+.extinction-warden-brief {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--warden-color);
+  background: #0c2036;
+  color: #e4efff;
+  font-size: calc(13px * var(--game-text-scale, 1));
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.extinction-warden-brief > strong {
+  color: var(--warden-color);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.extinction-warden-brief b { color: #9af9f4; }
+.extinction-warden-brief small { font-size: .95em; }
