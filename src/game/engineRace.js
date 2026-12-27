@@ -1,6 +1,7 @@
 import { cameraDepth, paintRetroTrack, paintRetroWorks, paintRetroSky, relativeDistance, retroAir, roadSections } from './kart/kartRetroRoad.js';
 import { startingRivals } from './kart/kartStartingGrid.js';
-import { racePanorama,projectPanorama } from './kart/kartPanorama.js';
+import { roadsideSprite } from './kart/kartPropSprite.js';
+import { racePanorama,projectPanorama,panoramaScale } from './kart/kartPanorama.js';
 import { pilotAction } from './kart/kartPilotArt.js';
 import { makeCrossingDriver } from './kart/kartDriverPalette.js';
 import { makePassages, crossPassage, drawPassage, passageHint } from './kart/kartPassages.js';
@@ -2237,7 +2238,7 @@ export class EngineRace {
       }
     }
 
-    if(this.panorama2D===undefined)this.panorama2D=racePanorama(this.track,environment,ctx.canvas?.ownerDocument);
+    if(this.panorama2D===undefined)this.panorama2D=racePanorama(this.track,environment,ctx.canvas?.ownerDocument,panoramaScale(ctx.canvas?.width));
     if(this.panorama2D)projectPanorama(ctx,this.panorama2D,this.player.angle-this.gridHeading,this.width,horizon);
 
     // Very large sky landmarks form the 2D panorama. This is a simplified
@@ -2287,6 +2288,13 @@ export class EngineRace {
     ctx.translate(projection.x, projection.y);
     if (projection.rotation) ctx.rotate(projection.rotation);
     ctx.globalAlpha = projection.alpha ?? 1;
+    const sprite=roadsideSprite(this.track,landmark,ctx.canvas?.ownerDocument);
+    if(sprite){
+      const sw=Math.min(w,h*sprite.aspect),sh=Math.min(h,w/sprite.aspect);
+      ctx.drawImage(sprite.canvas,-sw/2,-sh,sw,sh);
+      ctx.restore();
+      return;
+    }
     const polygon = (points, fill) => {
       ctx.fillStyle = fill;
       ctx.beginPath();

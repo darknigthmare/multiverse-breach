@@ -85,3 +85,15 @@ export function mergePlaced(destination, source, x, y, z, yaw = 0, scale = 1) {
   // The meshes are small but the full scenery may exceed the spread call limit.
   for (const component of source.colors) destination.colors.push(component);
 }
+
+// Closed rectangular beam with a pair of facets oriented to the light.
+export function beam(mesh,a,b,r,color) {
+  const d=normalize3(b.map((v,i)=>v-a[i]));
+  const x=normalize3(cross3(d,Math.abs(d[1])>.9?[0,0,1]:[0,1,0]));
+  const z=cross3(d,x);
+  const corners=p=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([u,v])=>p.map((n,i)=>n+r*(u*x[i]+v*z[i])));
+  const near=corners(a),far=corners(b);
+  for(let i=0;i<4;i++)addQuad(mesh,near[i],near[(i+1)%4],far[(i+1)%4],far[i],color);
+  addQuad(mesh,...near.reverse(),color);
+  addQuad(mesh,...far,color);
+}

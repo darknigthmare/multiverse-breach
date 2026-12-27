@@ -1,5 +1,6 @@
 import { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc, addTaperedBlock, mergePlaced } from './kartMeshPrimitives.js';
 export { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc } from './kartMeshPrimitives.js';
+import { addVessel, vesselRole } from './kartVessels.js';
 import { addKartLandscaping, addBridge, addTunnel, addDistrictHorizon, trimLandmark } from './kartRoadside.js';
 import { clamp, colorRgba, createKartTerrain, cross3, normalize3, tint } from './kart3DMath.js';
 import { KART_THEME_LANDMARKS } from './kartTrackDesigns.js';
@@ -41,13 +42,23 @@ function addRoof(mesh, width, y, height, depth, color) {
   addTriangle(mesh, [b, y, d], [0, y + height, d], [a, y, d], color);
 }
 
-export function buildLandmarkMesh(landmark) {
+export function buildLandmarkMesh(landmark,world) {
   const mesh = meshBuilder();
   const w = Math.max(2, Number(landmark.width) || 40), h = Math.max(2, Number(landmark.height) || 70);
   const d = Math.max(2, Number(landmark.depth) || 36);
   const color = landmark.color || '#657785', accent = landmark.accent || '#8ad8d3';
   const kind = landmark.kind || 'rock';
-  if (kind === 'quorum') {
+  const role=vesselRole(world,kind);
+  if(role){
+    addVessel(mesh,role,color,accent);
+    // A long berth may run along Z. Turn the model instead of squeezing
+    // a horizontal deck upright to fill the former planning proxy.
+    if(d>w){
+      for(const field of [mesh.positions,mesh.normals])for(let i=0;i<field.length;i+=3){
+        const x=field[i];field[i]=field[i+2];field[i+2]=-x;
+      }
+    }
+  } else if (kind === 'quorum') {
     // Five tapered resonators, one per Assembly sector, around a common core.
     addCylinder(mesh, 0, 0, 0, d * 0.48, h * 0.1, color, 5);
     for (let i = 0; i < 5; i++) {
@@ -242,8 +253,9 @@ export function buildLandmarkMesh(landmark) {
     maxX = Math.max(maxX, Math.abs(mesh.positions[i])); maxZ = Math.max(maxZ, Math.abs(mesh.positions[i + 2]));
     minY = Math.min(minY, mesh.positions[i + 1]); maxY = Math.max(maxY, mesh.positions[i + 1]);
   }
-  const sx = Math.min(1, w / (maxX * 2 || 1)), sz = Math.min(1, d / (maxZ * 2 || 1));
-  const sy = Math.min(1, h / (maxY - minY || 1));
+  const limit=role?Infinity:1;
+  const sx = Math.min(limit, w / (maxX * 2 || 1)), sz = Math.min(limit, d / (maxZ * 2 || 1));
+  const sy = Math.min(role?1.18*Math.min(sx,sz):1, h / (maxY - minY || 1));
   for (let i = 0; i < mesh.positions.length; i += 3) {
     mesh.positions[i] *= sx; mesh.positions[i + 1] = (mesh.positions[i + 1] - minY) * sy; mesh.positions[i + 2] *= sz;
     const normal = normalize3([mesh.normals[i] / sx, mesh.normals[i + 1] / sy, mesh.normals[i + 2] / sz]);
@@ -528,7 +540,7 @@ export function buildKartEnvironmentMesh(track) {
       color:['palm','tree','voxel-tree'].includes(landmark.kind)?plan.leaf:
         ['crystal','spire'].includes(landmark.kind)?tint(environment.accent,.75):plan.frame,
       accent:environment.accent}:landmark;
-    mergePlaced(mesh, buildLandmarkMesh(art), x, support - 1.2, z,
+    mergePlaced(mesh, buildLandmarkMesh(art,track.universe), x, support - 1.2, z,
       Number(landmark.rotation) || 0, Number(landmark.scale) || 1);
   }
   const plants=terrain.plan?addKartLandscaping(mesh,terrain,environment):[];

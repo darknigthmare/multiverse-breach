@@ -1,18 +1,7 @@
-import { colorRgba, cross3, normalize3, tint } from './kart3DMath.js';
-import { addQuad, addTriangle, addBox, addCylinder, addSphere } from './kartMeshPrimitives.js';
+import { colorRgba, tint } from './kart3DMath.js';
+import { addQuad, addTriangle, addBox, addCylinder, addSphere, beam } from './kartMeshPrimitives.js';
 import { project, distanceFromTrack, tunnelProfile } from './kartTopography.js';
 
-// Closed rectangular beam with a pair of facets oriented to the light.
-function beam(mesh,a,b,r,color) {
-  const d=normalize3(b.map((v,i)=>v-a[i]));
-  const x=normalize3(cross3(d,Math.abs(d[1])>.9?[0,0,1]:[0,1,0]));
-  const z=cross3(d,x);
-  const corners=p=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([u,v])=>p.map((n,i)=>n+r*(u*x[i]+v*z[i])));
-  const near=corners(a),far=corners(b);
-  for(let i=0;i<4;i++)addQuad(mesh,near[i],near[(i+1)%4],far[(i+1)%4],far[i],color);
-  addQuad(mesh,...near.reverse(),color);
-  addQuad(mesh,...far,color);
-}
 const form=(terrain,span)=>(u,v,h=0)=>{
   const [x,z]=project(span,u,v);
   return [x,terrain(x,z)+h,z];

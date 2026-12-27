@@ -149,12 +149,21 @@ export function paintRacePanorama(c,track,env,layer='all'){
   c.restore();
 }
 
-export function racePanorama(track,env,doc=globalThis.document){
+// One turn occupies roughly five chase-camera widths. Choose the backing
+// resolution once at load time, independently of temporal frame adaptation.
+export function panoramaScale(width,limit=4096){
+  if(limit<horizonWidth)return 0;
+  if(width>1400&&limit>=8192)return 4;
+  return width>520&&limit>=4096?2:1;
+}
+
+export function racePanorama(track,env,doc=globalThis.document,scale=1){
   if(!track.universe||!doc?.createElement||typeof Path2D==='undefined')return null;
   const image=doc.createElement('canvas');
-  image.width=horizonWidth;image.height=horizonHeight;
+  image.width=horizonWidth*scale;image.height=horizonHeight*scale;
   const c=image.getContext('2d');
   if(!c)return null;
+  c.scale(scale,scale);
   paintRacePanorama(c,track,env);
   return image;
 }
@@ -168,7 +177,8 @@ export function projectPanorama(c,image,yaw,width,horizon){
   const first=Math.min(span,horizonWidth-start),right=width*(first/span);
   const height=Math.min(horizon,width*128/span);
   c.save();c.globalAlpha=.82;c.imageSmoothingEnabled=true;
-  c.drawImage(image,start,0,first,horizonHeight,0,horizon-height,right,height);
-  if(span-first>.001)c.drawImage(image,0,0,span-first,horizonHeight,right,horizon-height,width-right,height);
+  const scale=image.width/horizonWidth;
+  c.drawImage(image,start*scale,0,first*scale,image.height,0,horizon-height,right,height);
+  if(span-first>.001)c.drawImage(image,0,0,(span-first)*scale,image.height,right,horizon-height,width-right,height);
   c.restore();
 }

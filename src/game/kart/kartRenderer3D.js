@@ -1,4 +1,4 @@
-import { racePanorama,horizonWidth } from './kartPanorama.js';
+import { racePanorama,panoramaScale,horizonWidth } from './kartPanorama.js';
 import { pilotAction } from './kartPilotArt.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
@@ -580,10 +580,14 @@ export class KartRenderer3D {
     if(this.panorama)gl.deleteTexture(this.panorama);
     this.panorama=null;
     this.panoramaError=null;
-    if(!this.canvas.ownerDocument || gl.getParameter(gl.MAX_TEXTURE_SIZE)<horizonWidth)return;
+    this.panoramaWidth=0;
+    if(!this.canvas.ownerDocument)return;
+    const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const scale=panoramaScale(this.canvas.width,max);
+    if(!scale)return;
     let layer=null;
     try{
-      const data=racePanorama(track,this.scene.environment,this.canvas.ownerDocument);
+      const data=racePanorama(track,this.scene.environment,this.canvas.ownerDocument,scale);
       if(!data)return;
       gl.activeTexture(gl.TEXTURE0);
       layer=gl.createTexture();
@@ -598,6 +602,7 @@ export class KartRenderer3D {
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,data);
       gl.generateMipmap(gl.TEXTURE_2D);
       this.panorama=layer;
+      this.panoramaWidth=scale*horizonWidth;
     }catch(error){
       if(layer)gl.deleteTexture(layer);
       this.panoramaError=error.message;
@@ -1195,7 +1200,7 @@ export class KartRenderer3D {
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
       linkLights: this.linkLights || 0,
       ghostDrawn: Boolean(this.ghostVisible),
-      panoramaWidth:this.panorama?horizonWidth:0,panoramaError:this.panoramaError||null,
+      panoramaWidth:this.panorama?this.panoramaWidth:0,panoramaError:this.panoramaError||null,
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],
       backingWidth: this.canvas.width, backingHeight: this.canvas.height, frameCpuMs: this.lastCpuMs || 0,
