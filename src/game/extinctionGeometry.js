@@ -21,9 +21,9 @@ export function extinctionCamera(state, width, height) {
 }
 
 export const EXTINCTION_SUN=normalize3([-.74,.54,.93]);
-export function extinctionLightProjection(arena) {
+export function extinctionLightProjection(arena,sun=EXTINCTION_SUN) {
   const target=[(arena.minX+arena.maxX)/2,(arena.minY+arena.maxY)/2,1.8];
-  const view=lookAt4(target.map((v,i)=>v+52*EXTINCTION_SUN[i]),target,[0,0,1]);
+  const view=lookAt4(target.map((v,i)=>v+52*sun[i]),target,[0,0,1]);
   return multiply4(multiply4(translation4(0,0,-1),scale4(1/27,1/27,-1/52)),view);
 }
 

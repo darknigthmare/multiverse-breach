@@ -1,3 +1,4 @@
+import { prepareFieldSky, drawFieldSky } from './extinctionSky.js';
 import { EXTINCTION_TITANS } from './extinctionTitans.js';
 import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_RADIUS, EXTINCTION_PASSAGE_TICKS, EXTINCTION_SWITCH_RADIUS, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
 import { extinctionFocalLength, extinctionScreenY, intersectExtinctionBox } from './extinctionPerspective.js';
@@ -375,10 +376,12 @@ function drawEntities(ctx, state, world, lang, alert) {
   }
 }
 
-export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, route, renderer = null) {
+export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, route, renderer = null, home = null) {
   const world = getWorld(ctx.canvas, state.arena || EXTINCTION_ARENA);
   const { width, height } = world;
   world.clipTop = null;
+  world.air=null;
+  prepareFieldSky(world,home,ctx.canvas.ownerDocument);
   const drawMarks = target => {
     drawPads(target, state, world);
     drawAssaultGround(target, state, width, height);
@@ -388,6 +391,8 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, r
   const scene = renderer?.render(world,state,drawMarks);
   ctx.save();
   drawSky(ctx, state, backdrop, width, height);
+  if (!scene) world.air=null;
+  drawFieldSky(ctx,world,state,Boolean(backdrop?.complete&&backdrop.naturalWidth&&backdrop.naturalHeight));
   if (scene) ctx.drawImage(scene,0,0,width,height);
   else {
     prepareClassic(world,state);

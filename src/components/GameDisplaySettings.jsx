@@ -89,7 +89,7 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
             <option value="performance">Performance</option>
           </select>
         </label>
-        <label>{fr?'Ciel en course':'Race sky'}
+        <label>{fr?'Ciel 3D':'3D sky'}
           <select data-graphics-sky value={preferences.sky} onChange={event=>change({sky:event.target.value})}>
             <option value="cycle">{fr?'Cycle jour et nuit':'Day and night'}</option>
             <option value="dawn">{fr?'Aube':'Dawn'}</option>
@@ -120,10 +120,10 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
         <label className="game-toggle-setting">
           <input type="checkbox" data-graphics-weather checked={preferences.weather}
             onChange={event=>change({weather:event.target.checked})}/>
-          <span>{fr?'Météo en course':'Race weather'}</span>
+          <span>{fr?'Météo 3D':'3D weather'}</span>
         </label>
       </div>
-      <p className="game-setting-note">{fr?'Le ciel et la météo du kart sont visuels. Dans la Cité, chaque quartier suit sa propre horloge.':'Race sky and weather are visual only. City districts keep their own clocks.'}</p>
+      <p className="game-setting-note">{fr?'Le ciel et la météo s’appliquent au kart 3D et au FPS WebGL. La Cité garde sa propre horloge.':'Sky and weather apply to 3D kart races and WebGL FPS. The City keeps its own clock.'}</p>
       </>}
     </fieldset>
     <label className="game-range-setting"><span>{fr ? 'Taille du texte' : 'Text size'}</span>

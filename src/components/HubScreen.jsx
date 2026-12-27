@@ -4896,7 +4896,7 @@ function ExtinctionRoyale({
       const alert = getExtinctionHazardAlert(state, margin, lang);
       const route = getExtinctionGuidance(state, lang);
       drawExtinctionWorld(ctx, state.phase === 'ready' ? preview : state, fpsBackdropRef.current, margin, alert, lang, route,
-        fpsUseWebGL.current ? fpsRendererRef.current : null);
+        fpsUseWebGL.current ? fpsRendererRef.current : null, selectedHero?.universe);
       if (margin?.damage) {
         ctx.fillStyle = `rgba(255,255,255,${Math.min(0.22, (0.64 - state.zone) * 0.5)})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);

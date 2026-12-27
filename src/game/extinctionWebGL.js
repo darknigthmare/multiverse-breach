@@ -1,3 +1,5 @@
+import { fieldLight, fieldProfile } from './extinctionSky.js';
+import { precipitation, weatherVertices, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT } from './sceneDaylight.js';
 import { FrameBudget, rasterSize, edgeSmoothingEnabled } from './graphicsProfile.js';
 import { makeMirror, freeMirror, surfaceTexture as texture } from './planarReflection.js';
 import { BLOOM, REFLECTION, OPTICS, contactMap, detailTexture, effectUniforms, sceneEffects } from './sceneOptics.js';
@@ -52,6 +54,9 @@ uniform sampler2D uMirror;
 uniform sampler2D uContact;
 uniform mat4 uLight;
 uniform float uWater;
+uniform vec3 uDaylight;
+uniform vec3 uHaze;
+uniform float uNight;
 #endif
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -111,6 +116,11 @@ void main(){
 #endif
   vec3 radiance=vec3(.54,.65,.85)*(.82+.18*n.z)*ao;
   radiance+=vec3(1.05,.83,.62)*mask*max(dot(n,uSun),0.0);
+#ifdef ENHANCED
+  // Local lamps, muzzle flashes, cover lights and the reticle keep their
+  // original colours in moonlight. Only the outdoor light is time-dependent.
+  radiance*=mix(vec3(1.),uDaylight,.88);
+#endif
   vec3 shine=vec3(0.0);
   for(int i=0;i<4;i++){
     vec3 incoming=uPoint[i].xyz-vWorld;
@@ -137,6 +147,7 @@ void main(){
   float mist=1.-exp(-.027*max(0.,distanceToEye-3.));
   vec3 tint=mix(vec3(.133,.194,.31),uAccent*.34,.24);
 #ifdef ENHANCED
+  tint=mix(tint,pow(uHaze,vec3(2.2)),.45);
   if(uEffects.y>.5){
     float edge=fresnel(n,view);
     float spec=pow(max(0.,dot(n,normalize(uSun+view))),mix(12.,64.,detail.a));
@@ -148,7 +159,7 @@ void main(){
       light=mix(light,reflected,wet*(.18+.42*edge));
       if(uWater>.5)light+=mask*caustic(vWorld.xy*1.1)*vec3(.075,.29,.26);
     }
-    light+=mask*spec*(.08+wet*.52)+uAccent*.085*edge;
+    light+=mask*spec*(.08+wet*.52)*uDaylight+uAccent*.085*edge;
   }
   if(uEffects.w>.5&&uLayer==3.)light+=uAccent*2.;
   if(uEffects.z>.5){
@@ -165,7 +176,7 @@ void main(){
       shaft+=sampleDensity*visible(at.xy,at.z-.001);
     }
     mist=1.-exp(-distanceToEye*(.004+.008*density));
-    light+=vec3(1.,.81,.58)*shaft*min(distanceToEye,26.)*.0012;
+    light+=vec3(1.,.81,.58)*uDaylight*(1.-.78*uNight)*shaft*min(distanceToEye,26.)*.0012;
   }
 #endif
   vec3 result=filmic(mix(light,tint,mist));
@@ -177,7 +188,7 @@ void main(){
   gl_FragColor=vec4(result,1.0);
 }`;
 
-function program(gl,vert,frag,uniforms) {
+function program(gl,vert,frag,uniforms,attributes) {
   const handles=[];
   const id=gl.createProgram();
   if(!id)throw Error('program');
@@ -190,11 +201,8 @@ function program(gl,vert,frag,uniforms) {
       if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader)||'shader compile');
       gl.attachShader(id,shader);
     }
-    gl.bindAttribLocation(id,0,vert===DEPTH_VERTEX?'aPosition':'aPoint');
-    if(vert!==DEPTH_VERTEX){
-      gl.bindAttribLocation(id,1,'aNormal');
-      gl.bindAttribLocation(id,2,'aUv');
-    }
+    const names=attributes||(vert===DEPTH_VERTEX?['aPosition']:['aPoint','aNormal','aUv']);
+    names.forEach((name,index)=>gl.bindAttribLocation(id,index,name));
     gl.linkProgram(id);
     if(!gl.getProgramParameter(id,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(id)||'link');
     return {id,...Object.fromEntries(uniforms.map(u=>[u,gl.getUniformLocation(id,u)]))};
@@ -218,6 +226,8 @@ export class ExtinctionWebGL {
     this.onStatus=onStatus;
     this.frames=0;
     this.bakes=0;
+    this.shadowPasses=0;
+    this.weatherCount=0;
     this.status='idle';
     this.maps=new Map();
     this.lost=e=>{
@@ -264,7 +274,7 @@ export class ExtinctionWebGL {
       gl.activeTexture(gl.TEXTURE0);
       if(!this.enhanced){
         const flag='#define ENHANCED\n';
-        this.enhanced=program(gl,flag+vertex,flag+fragment,[...uniforms,'uDetail','uMirror','uContact','uWater','uFlip','uClock','uEffects']);
+        this.enhanced=program(gl,flag+vertex,flag+fragment,[...uniforms,'uDetail','uMirror','uContact','uWater','uFlip','uClock','uEffects','uDaylight','uHaze','uNight']);
         this.detail=detailTexture(gl);
         this.contact=texture(gl);
       }
@@ -286,11 +296,6 @@ export class ExtinctionWebGL {
   drawSurfaces(s,mirror){
     const gl=this.gl;
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
-    for(let i=0;i<3;i++){
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,32,i*12);
-    }
     for(const {key,start,count} of this.ranges){
       if(mirror&&key==='floor')continue;
       gl.bindTexture(gl.TEXTURE_2D,this.maps.get(key)||this.maps.get('floor'));
@@ -299,7 +304,7 @@ export class ExtinctionWebGL {
     }
   }
   prepare(arena,boxes,materials) {
-    const {gl,shadow,depth}=this;
+    const {gl}=this;
     const {ranges,data}=extinctionGeometry(arena,boxes);
     this.ranges=ranges;
     this.triangles=data.length/24;
@@ -315,25 +320,76 @@ export class ExtinctionWebGL {
     }
     gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
     gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    this.arena=arena;
+    this.shadowHour=undefined;
+    this.bakes++;
+    this.check=true;
+  }
+  bindLayout(){
+    const {gl}=this;
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
     for(let i=0;i<3;i++){
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,32,i*12);
     }
-    // Only the layout casts directional shadows. Doors replace arena identity,
-    // so the sun map is regenerated exactly once for each geometry change.
-    this.light=extinctionLightProjection(arena);
+  }
+  illuminate(arena,air){
+    const hour=air?.hour??null;
+    if(this.shadowHour===hour)return;
+    const {gl,shadow,depth}=this;
+    this.light=extinctionLightProjection(arena,air?.sun);
     gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.frame);
     gl.disable(gl.DITHER);
     gl.viewport(0,0,SHADOW_SIZE,SHADOW_SIZE);
     gl.useProgram(depth.id);
     gl.uniformMatrix4fv(depth.uLightModel,false,this.light);
     gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLES,0,data.length/8);
+    gl.drawArrays(gl.TRIANGLES,0,this.triangles*3);
     gl.enable(gl.DITHER);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-    this.arena=arena;
-    this.bakes++;
+    this.shadowHour=hour;
+    this.shadowPasses++;
     this.check=true;
+  }
+  drawWeather(air,camera,profile){
+    this.weatherCount=0;
+    if(!air?.weather||this.weatherError)return;
+    const gl=this.gl;
+    try{
+      // The ground, closed shutters and architectural lights already occupy
+      // the depth buffer. Weather cannot shine through them or cover the HUD.
+      if(!this.particles){
+        this.particles=program(gl,'#define FPS\n'+SKY_PARTICLE_VERTEX,'precision mediump float;\n'+SKY_PARTICLE_FRAGMENT,
+          ['uViewProjection','uVelocity','uTint','uTime','uSize','uRight','uEye'],['aOrigin','aCorner']);
+        this.airBuffer=gl.createBuffer();
+        if(!this.airBuffer)throw Error('particle buffer');
+        gl.bindBuffer(gl.ARRAY_BUFFER,this.airBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER,weatherVertices(),gl.STATIC_DRAW);
+      }
+      const p=this.particles;
+      const [count,vx,vy,vz,r,length,tint]=precipitation[air.weather];
+      const {eye,dx,dy,projection}=camera;
+      gl.useProgram(p.id);
+      gl.uniformMatrix4fv(p.uViewProjection,false,projection);
+      gl.uniform3f(p.uEye,eye[0]*18,eye[2]*18,eye[1]*18);
+      gl.uniform3f(p.uRight,dy,0,-dx);
+      gl.uniform3f(p.uVelocity,vx,vy,vz);
+      gl.uniform3fv(p.uTint,colorRgba(tint).slice(0,3));
+      gl.uniform2f(p.uSize,r*.83,length*.8);
+      gl.uniform1f(p.uTime,air.seconds);
+      gl.bindBuffer(gl.ARRAY_BUFFER,this.airBuffer);
+      gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);
+      gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
+      gl.disableVertexAttribArray(2);
+      gl.depthMask(false);gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      this.weatherCount=Math.round(count*profile.particles);
+      gl.drawArrays(gl.TRIANGLES,0,this.weatherCount*6);
+    }catch(error){
+      this.weatherError=error.message;
+    }finally{
+      gl.disable(gl.BLEND);gl.depthMask(true);
+    }
   }
   render(world,state,drawMarks) {
     if(this.status==='failed'||this.status==='lost'||this.status==='disposed')return null;
@@ -348,17 +404,23 @@ export class ExtinctionWebGL {
       const mask=this.optics(enabled,world,width,height,profile.mirrorDivisor);
       const smooth=edgeSmoothingEnabled(mask);
       const s=mask?this.enhanced:this.surface;
+      const still=this.motion?.matches||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
+      const air=world.air=mask?fieldLight(world.field||fieldProfile(arena),state.t,still):null;
       const changed=canvas.width!==width||canvas.height!==height||!this.frames;
       // The setup screen owns one immutable preview per layout. Cache only
       // the opaque terrain and transparent cutout, keeping the sky and HUD live.
-      if(!changed&&this.arena===arena&&this.preview?.state===state&&this.preview.mask===mask&&this.preview.smooth===smooth&&state.phase==='ready'){
+      if(!changed&&this.arena===arena&&this.preview?.state===state&&this.preview.mask===mask&&this.preview.smooth===smooth&&this.preview.field===world.field&&
+        this.preview.hour===air?.hour&&this.preview.weather===air?.weather&&state.phase==='ready'){
         world.clipTop=this.preview.clipTop;
         return this.preview.canvas;
       }
       this.preview=null;
       if(this.arena!==arena)this.prepare(arena,world.boxes,world.materials);
+      // The previous frame may have used a fullscreen triangle for bloom
+      // or a particle buffer. Both passes change the attribute pointers.
+      this.bindLayout();
+      this.illuminate(arena,air);
       const camera=extinctionCamera(state,world.width,world.height);
-      const still=this.motion?.matches||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
       const {points,colors}=extinctionLights(state,camera,still);
       if(changed){
         canvas.width=width;canvas.height=height;
@@ -375,7 +437,7 @@ export class ExtinctionWebGL {
       gl.uniformMatrix4fv(s.uCamera,false,camera.projection);
       gl.uniformMatrix4fv(s.uLight,false,this.light);
       gl.uniform3fv(s.uEye,camera.eye);
-      gl.uniform3fv(s.uSun,EXTINCTION_SUN);
+      gl.uniform3fv(s.uSun,air?.sun||EXTINCTION_SUN);
       gl.uniform3fv(s.uAccent,colorRgba(arena.accent||'#72ecf5').slice(0,3));
       gl.uniform4fv(s['uPoint[0]'],points);
       gl.uniform3fv(s['uColor[0]'],colors);
@@ -392,7 +454,10 @@ export class ExtinctionWebGL {
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(s.uMap,0);
       if(mask){
-        effectUniforms(gl,s,mask,still?0:(state.t||0)/60);
+        gl.uniform3fv(s.uDaylight,air.light);
+        gl.uniform3fv(s.uHaze,air.haze);
+        gl.uniform1f(s.uNight,air.night);
+        effectUniforms(gl,s,mask,air.seconds);
         gl.uniform1f(s.uWater,Number(arena.localMode==='surge'||(arena.id==='extraction'&&arena.layout==='switches')));
         gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.detail);gl.uniform1i(s.uDetail,3);
         gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.contact);gl.uniform1i(s.uContact,4);
@@ -409,6 +474,7 @@ export class ExtinctionWebGL {
         gl.uniform1f(s.uFlip,1);
       }
       this.drawSurfaces(s,false);
+      this.drawWeather(air,camera,profile);
       if((mask&BLOOM)||smooth){
         this.bloom??=new LightBloom(gl);
         this.bloom.render(width,height,false,smooth,Boolean(mask&BLOOM));
@@ -429,7 +495,8 @@ export class ExtinctionWebGL {
         const copy=snapshot.getContext('2d');
         if(copy){
           copy.drawImage(canvas,0,0);
-          this.preview={state,mask,smooth,canvas:snapshot,clipTop:world.clipTop};
+          this.preview={state,mask,smooth,field:world.field,hour:air?.hour,weather:air?.weather,
+            canvas:snapshot,clipTop:world.clipTop};
           return snapshot;
         }
       }
@@ -451,11 +518,15 @@ export class ExtinctionWebGL {
       if(this.surface)gl.deleteProgram(this.surface.id);
       if(this.depth)gl.deleteProgram(this.depth.id);
       if(this.buffer)gl.deleteBuffer(this.buffer);
+      if(this.airBuffer)gl.deleteBuffer(this.airBuffer);
+      if(this.particles)gl.deleteProgram(this.particles.id);
       if(this.marks)gl.deleteTexture(this.marks);
       for(const id of this.maps.values())gl.deleteTexture(id);
       freeShadow(gl,this.shadow);
     }
     this.maps.clear();
+    this.airBuffer=this.particles=this.weatherError=this.shadowHour=undefined;
+    this.weatherCount=0;
     this.enhanced=this.contact=this.contactArena=this.detail=this.mirror=this.bloom=this.opticsError=null;
     this.surface=this.depth=this.shadow=this.marks=this.buffer=this.arena=this.preview=null;
   }

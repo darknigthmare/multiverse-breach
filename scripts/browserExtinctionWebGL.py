@@ -22,7 +22,8 @@ BUNDLE = """
     import {createExtinctionResonance} from '/src/game/extinctionResonance.js';
     import {ExtinctionWebGL} from '/src/game/extinctionWebGL.js';
     import {materialTile} from '/src/game/sceneOptics.js';
-    globalThis.Fixture={materialTile,drawExtinctionWorld,getExtinctionArena,createExtinctionResonance,ExtinctionWebGL};`;
+    import {originalHorizons} from '/src/game/originalHorizons.js';
+    globalThis.Fixture={originalHorizons,materialTile,drawExtinctionWorld,getExtinctionArena,createExtinctionResonance,ExtinctionWebGL};`;
   const result = await build({configFile:false,publicDir:false,logLevel:'error',plugins:[{
     name:id, resolveId:key=>key===id?id:null, load:key=>key===id?source:null
   }],build:{write:false,assetsInlineLimit:0,rolldownOptions:{input:id,output:{format:'es'}}}});
@@ -168,6 +169,50 @@ def verify(page, output):
     page.screenshot(path=output/'fps-water.png')
     # The first layout reuses the already restored extraction geometry.
     assert counts[:2] == [24, 25], counts
+    worlds=page.evaluate("Object.entries(Fixture.originalHorizons).map(([name,d])=>[name,d.key])")
+    assert len(worlds)==24
+    for i,(name,key) in enumerate(worlds):
+        clock=['dawn','day','dusk','night'][i%4]
+        mode=['extraction','last_signal','infestation','hunt'][i%4]
+        result=page.evaluate("""([name,mode,clock])=>{
+          const base=Fixture.getExtinctionArena(mode);
+          Object.assign(document.documentElement.dataset,
+            {gameEffects:'15',gameMotion:'system',gameWeather:'1',gameQuality:'quality',gameSky:clock});
+          state.arena=Fixture.createExtinctionResonance(base,name);
+          state.angle=0;state.jumpHeight=0;state.t=70;
+          draw();window.plate=pixels();
+          if(!renderer.weatherCount||renderer.weatherError||!renderer.particles)
+            throw Error(name+' weather: '+renderer.weatherError);
+          const shadow=renderer.shadowPasses;
+          state.angle=2*Math.PI;draw();
+          return [renderer.gl.getError(),renderer.status,renderer.shadowHour,
+            renderer.shadowPasses-shadow,changed(plate)];
+        }""",[name,mode,clock])
+        assert result[:4]==[0,'ready',[6.25,12,17.75,23][i%4],0] and result[4]<100,(name,result)
+        page.screenshot(path=output/f'fps-terrace-{key}.png')
+    cycle=page.evaluate("""() => {
+      const flags=document.documentElement.dataset;
+      state.arena=Fixture.createExtinctionResonance(Fixture.getExtinctionArena('extraction'),'Neon Requiem');
+      Object.assign(flags,{gameWeather:'1',gameSky:'cycle'});
+      state.angle=0;state.t=0;
+      draw();const first=renderer.shadowPasses,bakes=renderer.bakes;
+      const rain=pixels();
+      flags.gameWeather='0';draw();
+      if(renderer.weatherCount||!changed(rain))throw Error('Missing particle toggle');
+      flags.gameWeather='1';state.t=7;draw();
+      if(renderer.shadowPasses!==first)throw Error('Unnecessary shadow update');
+      state.t=8;draw();
+      if(renderer.shadowPasses!==first+1)throw Error('Solar direction unchanged');
+      state.t=3600;draw();
+      flags.gameMotion='reduced';draw();
+      const quiet=pixels(),still=renderer.shadowPasses;
+      state.t=1299;draw();
+      return [renderer.weatherCount,renderer.shadowHour,renderer.shadowPasses-still,
+        renderer.bakes-bakes,renderer.gl.getError(),changed(quiet)];
+    }""")
+    assert cycle==[0,7,0,0,0,0],cycle
+    print('24 original terraces, day/night, stationary previews, particle toggle and moving sun OK')
+    page.evaluate("document.documentElement.dataset.gameMotion='system'")
     page.evaluate("""() => {
       renderer.dispose();
       state.arena=Fixture.getExtinctionArena('extraction');
@@ -195,7 +240,7 @@ def verify(page, output):
           }
         }""", failure)
         assert status == ['failed', 'webgl' if failure == 'disabled' else 'framebuffer', 0], status
-    print(f'{counts[0]} layouts, {counts[1]} shadow passes, {counts[2]} GL frames, {flash} lit pixels')
+    print(f'{counts[0]} layouts, {counts[1]} geometry uploads, {counts[2]} GL frames, {flash} lit pixels')
     print('PASS: context loss and recovery, fallback, reduced motion, resize, caching, doors and jumps')
 
 
