@@ -73,6 +73,33 @@ with sync_playwright() as pw:
     page.evaluate("document.documentElement.dataset.gameEffects='0'")
     assert frame('kart-reset')['quality']=='standard'
     assert (args.output/'baseline.png').read_bytes()==(args.output/'kart-reset.png').read_bytes()
+    suit=page.evaluate("""() => {
+      // Use a mesh-derived, eight-direction chassis to keep the test asset-free.
+      window.undressed=race.player.kartSpec;
+      const spec=Fixture.getKartForHero('rei_kagetsu');
+      const pilot={id:spec.heroId,universe:spec.universe};
+      const {id}=Fixture.crossingSuits(pilot)[1];
+      const activeSkin={kind:'crossing',id};
+      race.player.kartSpec=Fixture.applyDriverPalettes([spec],[{...pilot,activeSkin}])[0];
+      return id;
+    }""")
+    def check_helmet(stats):
+        assert len(stats['drivers'])==1 and stats['drivers'][0]['source']==suit,stats['drivers']
+        assert stats['drivers'][0]['status']=='ready'
+    check_helmet(frame('kart-crossing'))
+    atlas=page.evaluate("""() => {
+      const sheet=document.createElement('canvas');
+      sheet.width=800;sheet.height=340;
+      const c=sheet.getContext('2d');
+      c.fillStyle='#13233b';c.fillRect(0,0,sheet.width,sheet.height);
+      for(let d=0;d<8;d++) {
+        if(!race.drawCharacterKart2D(c,race.player,100+200*(d%4),165+170*(d>>2),180,128,d))return null;
+      }
+      const views=Array.from(race.driverBusts.values(),canvas=>canvas.toDataURL());
+      return new Set(views).size===8 && sheet.toDataURL();
+    }""")
+    assert atlas
+    (args.output/'kart-crossing-2d.png').write_bytes(base64.b64decode(atlas.split(',')[1]))
     page.evaluate("""async () => {
       renderer.setQuality('cinematic');
       const ext=gl.getExtension('WEBGL_lose_context');
@@ -83,6 +110,8 @@ with sync_playwright() as pw:
       });
     }""")
     restored=frame('restored')
+    check_helmet(restored)
+    page.evaluate("race.player.kartSpec=undressed")
     assert restored['shadowDraws'] == 6 and restored['instances'] == 104
     page.evaluate("""() => {
       renderer.dispose();

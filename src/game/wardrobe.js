@@ -1,3 +1,4 @@
+import { resolveCrossingSuit } from './crossingSuits.js';
 import { resolveHull } from './nexusHullPlans.js';
 import { hasAccessories, readNexusGear } from './wardrobeAccessories.js';
 import { resolveSentinel } from './crewSentinel.js';
@@ -196,6 +197,8 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
       actorId: actor.id, universe: actor.universe, beacon: lamp, wake: trail
     } } : dressed;
   }
+  const suit=resolveCrossingSuit(actor,selectedId);
+  if(suit)return {...actor,activeSkin:{id:suit.id,name:suit.name,colors:{},kind:'crossing',canonical:false}};
   const hull=resolveHull(actor,selectedId);
   if(hull)return {...actor,sentinelId:hull.id,
     activeSkin:{id:hull.id,name:hull.name,colors:{},kind:'crew-body',canonical:false}};
@@ -236,6 +239,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
 }
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
   if (hasAccessories(selectedId)) selectedId = readNexusGear(actor, selectedId).outfit;
+  if(resolveCrossingSuit(actor,selectedId))return 'CROSSING_SUIT';
   if(resolveHull(actor,selectedId))return 'CREW_BODY';
   if(resolveSentinel(actor,selectedId))return 'CREW_SENTINEL';
   if(resolveUniform(actor,selectedId))return 'ADAPTED_UNIFORM';

@@ -1,3 +1,4 @@
+import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
 import { FrameBudget, rasterSize, useEdgeSmoothing } from '../graphicsProfile.js';
 import { makeMirror, freeMirror } from '../planarReflection.js';
@@ -872,7 +873,7 @@ export class KartRenderer3D {
         this.gl.uniform1f(material, 0);
         this.gl.depthMask(true);
       }
-      if (spec?.driverSprite?.candidates?.length || spec?.driverSprite?.src) {
+      if (spec?.crossingDriver || spec?.driverSprite?.candidates?.length || spec?.driverSprite?.src) {
         // A pursuing driver's billboard can otherwise cover the player at
         // close range. Keep the kart solid, fade only the overlapping bust.
         const dx = racer.x - engine.player.x, dz = racer.y - engine.player.y;
@@ -880,7 +881,8 @@ export class KartRenderer3D {
         const behind = clamp((-dx * c - dz * s - 4) / 14, 0, 1);
         const overlap = clamp((30 - Math.abs(dx * s - dz * c)) / 15, 0, 1);
         const opacity = this.cameraMode === 'overview' ? 1 : 1 - 0.58 * behind * overlap;
-        drivers.push({ spec, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, spec.driverAnchor || mesh.driverAnchor) });
+        const direction=spec.crossingDriver?crossingDriverDirection(pose,this.camera.eye):0;
+        drivers.push({ spec, direction, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, spec.driverAnchor || mesh.driverAnchor) });
       }
     }
     return drivers;
@@ -942,13 +944,23 @@ export class KartRenderer3D {
     }
   }
 
-  _driver(spec) {
-    const driver = spec.driverSprite;
-    const key = `${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
+  _driver(spec,direction=0) {
+    const driver = spec.driverSprite || {};
+    const key = `${direction}:${spec.crossingDriver || ''}:${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
     if (this.driverTextures.has(key)) return this.driverTextures.get(key);
     const record = { heroId: spec.heroId || spec.id, status: 'loading', source: null, texture: null, bitmap: null, failedSources: [], image: null };
     this.driverTextures.set(key, record);
-    const candidates = getKartDriverCandidates3D(spec);
+    if(spec.crossingDriver) {
+      const helmet=makeCrossingDriver(spec,this.canvas.ownerDocument,direction);
+      if(helmet) {
+        record.bitmap=helmet;
+        record.source=spec.crossingDriver;
+        record.aspect=helmet.width/helmet.height;
+        this._uploadDriver(record);
+        return record;
+      }
+    }
+    const candidates = spec.driverSprite ? getKartDriverCandidates3D(spec) : [];
     const trySource = index => {
       if (this.disposed) return;
       if (index >= candidates.length) { record.status = 'missing'; return; }
@@ -991,7 +1003,7 @@ export class KartRenderer3D {
     gl.activeTexture(gl.TEXTURE0);
     drivers.sort((a, b) => Math.hypot(...b.origin.map((value, index) => value - eye[index])) - Math.hypot(...a.origin.map((value, index) => value - eye[index])));
     for (const driver of drivers) {
-      const texture = this._driver(driver.spec);
+      const texture = this._driver(driver.spec,driver.direction);
       if (texture.status !== 'ready' || !texture.texture) continue;
       const dx = eye[0] - driver.origin[0], dz = eye[2] - driver.origin[2], length = Math.hypot(dx, dz) || 1;
       const height = Math.min(18, 21 / texture.aspect), width = height * texture.aspect;

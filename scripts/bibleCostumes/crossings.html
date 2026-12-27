@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'">
+<meta name="theme-color" content="#0b1621">
+<title>Les Passeurs · Multiverse Breach</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--night:#0b1621;--sea:#85f3df;--line:#314859;--dusk:#aec3d1;--sand:#ffda99}
+body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 60% -80%,#1d4d62 0,transparent 70%),var(--night);font:15px/1.48 system-ui,sans-serif}
+h1,h2,p{margin:0}
+a{color:var(--sea);text-underline-offset:.24em}
+a:hover{text-decoration-thickness:2px}
+button,input,select{font:inherit;min-height:44px;background:#0f2231;border:1px solid #4d697d;border-radius:7px;min-width:0;padding:7px 10px;color:inherit;max-width:100%}
+button,select{cursor:pointer}
+button{font-weight:620;line-height:1.15}
+button:hover,select:hover{border-color:var(--sea);color:white}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #f6db92;outline-offset:3px}
+nav,main,footer{max-width:1450px;margin:auto;padding:0 clamp(12px,3vw,54px)}
+nav,nav div,.row,.pair,header,.kit,aside article,.steps{display:flex;align-items:center;gap:12px}
+nav,header,.pair,.steps{justify-content:space-between}
+nav{padding-block:14px;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+nav div{flex-wrap:wrap}
+nav svg{width:32px;color:var(--sand)}
+nav strong,.eyebrow,label,small,.count{font:700 .72rem/1.35 system-ui;letter-spacing:.13em;text-transform:uppercase;color:var(--dusk)}
+nav strong{color:var(--sand)}
+nav a{min-height:36px;display:inline-flex;align-items:center}
+main{display:grid;grid-template-columns:clamp(235px,21vw,290px) minmax(0,1fr);gap:clamp(18px,3vw,46px);margin-top:24px}
+aside,section,article,.controls>*{min-width:0}
+aside{display:flex;flex-direction:column;gap:8px}
+label{display:grid;gap:6px;min-width:0}
+label>input,label>select{font:500 15px/1.25 system-ui;letter-spacing:normal;text-transform:none;width:100%}
+aside label+label{margin-top:3px}
+#results{border-block:1px solid var(--line);overflow:auto;height:clamp(320px,47vh,600px);scrollbar-color:#466575 transparent;padding:8px 4px;scroll-padding:8px}
+#results button{display:block;width:100%;text-align:left;padding:10px;border:1px solid transparent;background:none;border-radius:6px;overflow-wrap:anywhere;line-height:1.24}
+#results button:hover{border-color:#426074;background:#142533}
+#results button[aria-current]{background:#15323a;border-color:#50c4b8;color:#adfff3}
+#results span{display:block;font:400 13px/1.4 system-ui;color:var(--dusk);margin-top:2px}
+#reset{border:none;background:none;color:var(--sea);padding:4px;font-weight:550;font-size:14px}
+.count{letter-spacing:.07em;margin-right:auto}
+header{flex-wrap:wrap;gap:8px;margin-bottom:18px}
+header .eyebrow{color:var(--sand)}
+header h1{font:500 clamp(31px,3.8vw,60px)/1.08 Georgia,serif;color:#fff4d8;overflow-wrap:anywhere;margin:4px 0}
+#origin{color:var(--dusk)}
+.steps{gap:6px}
+.steps button{min-width:44px;font-size:21px}
+#position{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:6em;text-align:center}
+.wardrobe{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,25px)}
+article{--thread:var(--sea);border:1px solid var(--line);border-radius:14px;background:#0e1e2b;overflow:hidden;display:flex;flex-direction:column}
+article .mat{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--thread) 22%,var(--cloth)),transparent 75%),linear-gradient(to bottom,var(--cloth),#0e1e2b)}
+article .mat::before{content:'';position:absolute;inset:0;opacity:.10;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 31px,var(--thread) 31px 32px),repeating-linear-gradient(transparent 0 31px,var(--thread) 31px 32px);mask-image:radial-gradient(ellipse at center,#000,transparent 75%)}
+article .mat::after{content:'';position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);height:80%;aspect-ratio:1;border:1px solid var(--thread);opacity:.28;z-index:-1;border-radius:50%;outline:1px dashed var(--thread);outline-offset:9px}
+article canvas{display:block;position:relative;margin:0 auto;width:min(100%,clamp(260px,29vw,425px));height:auto}
+.badge{position:absolute;top:14px;left:16px;z-index:2;padding:4px 8px;color:var(--thread);background:#091623ec;border-radius:4px}
+.shadow{position:absolute;left:23%;bottom:9%;width:54%;height:10%;border-radius:50%;background:#0005;border:1px solid color-mix(in srgb,var(--thread) 42%,transparent);box-shadow:0 0 12px #0005}
+.meta{display:grid;grid-template-rows:1fr auto;flex:1;gap:12px;padding:4px clamp(12px,1.45vw,22px) 18px;overflow-wrap:anywhere}
+h2{font:600 clamp(18px,1.5vw,25px)/1.22 Georgia,serif;color:#fff2cf}
+.meta p{margin-top:5px;color:#c0d8e6;font-size:14px}
+.meta button{background:var(--thread);border-color:transparent;color:#081526;font-size:15px}
+.meta button:hover{filter:brightness(1.13)}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin:15px 0}
+.transport{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:12px;align-items:center}
+.transport button{min-width:96px}
+.transport input{min-height:36px;accent-color:var(--sea);border:none;margin:0;padding:0;width:100%}
+.transport output{font:600 14px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.notes,footer{color:var(--dusk);font-size:14px;overflow-wrap:anywhere}
+.notes a{display:inline-block;margin-top:8px}
+footer{padding-block:24px;margin-top:20px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+#zero{font-size:18px;align-self:start;padding:22px;border:1px solid var(--line);border-radius:8px}
+.mobile{display:none}
+@media(max-width:980px){
+  main{grid-template-columns:1fr;margin-top:16px;gap:16px}
+  aside{display:grid;grid-template-columns:1fr 1fr}
+  aside label+label{margin:0}
+  .mobile{display:grid}
+  #results{display:none}
+  .mobile,.pair{grid-column:1/-1}
+  article canvas{width:min(100%,370px)}
+  .pair{margin:-6px 0}
+}
+@media(max-width:610px){
+  body{font-size:14px}
+  nav{padding-block:8px;gap:0}
+  .controls{grid-template-columns:1fr 1fr}
+  .controls label:last-of-type{grid-column:1/-1}
+  .wardrobe{grid-template-columns:1fr}
+  .steps{width:100%;border-block:1px solid var(--line);padding-block:5px}
+  header{margin-bottom:6px}
+  article canvas{width:min(100%,330px)}
+  .transport{gap:7px}
+  .transport button{min-width:76px}
+  .transport output{font-size:12px}
+  .transport input{min-height:44px}
+  .meta button{min-height:46px}
+  #origin{overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Bible de jeu">
+  <div><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="13"/><path d="M1 18L15 15 18 1 21 15 35 18 21 21 18 35 15 21Z" fill="#192d3e"/><circle cx="18" cy="18" r="3" fill="currentColor"/></svg><strong>Multiverse Breach · Les Passeurs</strong></div>
+  <div><a href="index.html">Sommaire</a><a href="costumes.html" id="book">Étude de costume</a></div>
+</nav>
+<main>
+<aside aria-label="Catalogue">
+  <label>Rechercher<input type="search" id="q" placeholder="Nom, lieu ou matière" autocomplete="off"></label>
+  <label>Univers d’origine<select id="world"><option value="">Tous les univers</option></select></label>
+  <label>Silhouette<select id="cut"><option value="">Toutes les formes</option></select></label>
+  <label>Assemblage<select id="collection"><option value="">Toutes les fiches</option><option value="oc">81 originaux</option></select></label>
+  <div class="pair"><span class="count" role="status" id="total"></span><button id="reset">Effacer les filtres</button></div>
+  <label class="mobile">Personnage<select id="pick"></select></label>
+  <div id="results"></div>
+</aside>
+<p id="zero" hidden>Aucune fiche ne correspond à ces filtres. Effacez un mot ou élargissez la sélection.</p>
+<section id="viewer">
+  <header>
+    <div><span class="eyebrow" id="type"></span><h1 id="character"></h1><p id="origin"></p></div>
+    <div class="steps"><button id="prev" aria-label="Fiche précédente">←</button><span id="position"></span><button id="next" aria-label="Fiche suivante">→</button></div>
+  </header>
+  <div class="controls">
+    <label>Mouvement<select id="pose"></select></label>
+    <label>Calque<select id="layer"><option value="all">Tenue complète</option><option value="wake">Dos</option><option value="frame">Corps</option><option value="mask">Casque</option><option value="tool">Outil</option><option value="pilot">Pilote de kart</option></select></label>
+    <label>Palette<select id="colour"><option value="">Teintes d’atelier</option></select></label>
+    <div class="transport"><button aria-pressed="false" id="play">Animer</button><input id="frame" aria-label="Image" type="range" min="0" max="7" step="1" value="0"><output id="current" for="frame"></output></div>
+  </div>
+  <div class="wardrobe">
+    <article><div class="mat"><small class="badge">01 · Nexus</small><span class="shadow"></span><canvas aria-label="Tenue Nexus" width="672" height="600"></canvas></div><div class="meta"><div><h2></h2><p></p></div><button></button></div></article>
+    <article><div class="mat"><small class="badge">02 · Crossover</small><span class="shadow"></span><canvas aria-label="Tenue croisée" width="672" height="600"></canvas></div><div class="meta"><div><h2></h2><p></p></div><button></button></div></article>
+  </div>
+  <div class="notes"><p id="format"></p><a id="record" href="costumes.html">Consulter la fiche et les références ↗</a></div>
+</section>
+</main>
+<footer>Les armures des Passeurs sont des créations du Nexus. Les ateliers d’accueil apportent leurs matériaux et leurs couleurs. L’aperçu permet d’essayer toutes les palettes, y compris celles qui restent à débloquer en jeu. Les exports utilisent la palette et le calque affichés.</footer>
+<script>
+'use strict';
+{{SOURCE}}
+const $=id=>document.getElementById(id);
+const poses=['Repos','Course','Saut','Frappe','Spéciale','Garde','Impact','Chute'];
+const unit=Intl.NumberFormat('fr');
+const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
+const search=cast.map(a=>fold([a.name,a.id,a.world,a.pair[0].cut,...a.pair.flatMap(x=>[x.name.fr,x.host])].join(' ')));
+const rack=[...document.querySelectorAll('article')];
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const origin=cast.find(a=>a.id==='eira_solenne')||cast[0];
+let results=[],subject,playing=false,raf=0,nextTick=0;
+function choice(key,values) {
+  for(const text of [...new Set(values)].sort((a,b)=>a.localeCompare(b,'fr')))$(key).add(new Option(text,text));
+}
+choice('world',cast.map(a=>a.world));
+choice('cut',cast.map(a=>a.pair[0].cut));
+poses.forEach((v,i)=>$('pose').add(new Option(v,String(i))));
+colours.forEach((v,i)=>$('colour').add(new Option(v.name.fr,String(i))));
+const palette=()=>colours[$('colour').value]||null;
+const pilotMode=()=>$('layer').value==='pilot';
+function draw() {
+  if(!subject)return;
+  const layer=$('layer').value,row=Number($('pose').value),frame=Number($('frame').value);
+  const label=pilotMode()?frame*45+'°':'0'+(frame+1)+' / 08';
+  $('current').textContent=label;
+  $('frame').setAttribute('aria-valuetext',label);
+  subject.pair.forEach((item,i)=>{
+    const canvas=rack[i].querySelector('canvas'),ctx=canvas.getContext('2d');
+    ctx.setTransform(3,0,0,3,0,0);
+    ctx.clearRect(0,0,224,200);
+    if(pilotMode()){
+      ctx.translate(40,25);
+      paintCrossingRider(ctx,item,frame,palette());
+    }else paintCrossingSuit(ctx,item,row,frame,layer,palette());
+  });
+}
+function step(t) {
+  if(!playing)return;
+  if(t>=nextTick){
+    $('frame').value=(Number($('frame').value)+1)%8;
+    nextTick=t+(pilotMode()?280:[152,86,103,84,86,125,94,129][Number($('pose').value)]);
+    draw();
+  }
+  raf=requestAnimationFrame(step);
+}
+function play(go) {
+  playing=go&&!motion.matches&&!!subject;
+  $('play').hidden=motion.matches;
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('play').textContent=playing?'Arrêter':'Animer';
+  cancelAnimationFrame(raf);
+  nextTick=0;
+  if(playing)raf=requestAnimationFrame(step);
+}
+function download(i) {
+  if(!subject)return;
+  const item=subject.pair[i],skin=palette(),layer=$('layer').value,link=document.createElement('a');
+  let sheet;
+  if(pilotMode()){
+    sheet=document.createElement('canvas');
+    sheet.width=144*8;sheet.height=144;
+    const c=sheet.getContext('2d');
+    for(let d=0;d<8;d++){
+      c.setTransform(1,0,0,1,144*d,0);
+      paintCrossingRider(c,item,d,skin);
+    }
+  }else sheet=crossingSheet(item,layer,1,skin);
+  link.download=[subject.id,i?'croise':'nexus',layer,skin?skin.id.split(':').pop():'origine'].join('-')+'.png';
+  sheet.toBlob(blob=>{
+    if(!blob){$('format').textContent='Export impossible. Libérez de la mémoire et réessayez.';return;}
+    const source=URL.createObjectURL(blob);
+    link.href=source;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(source),3000);
+  });
+}
+function displayLayer(){
+  $('pose').disabled=pilotMode();
+  for(const box of rack){
+    box.querySelector('button').textContent=pilotMode()?'Exporter les 8 angles · PNG':'Exporter les 64 poses · PNG';
+    box.querySelector('.shadow').hidden=$('layer').value!=='all';
+  }
+  $('format').textContent=pilotMode()?
+    'Chaque planche contient huit vues du pilote, de dos à 0° et de face à 180°. Chaque case de 144 × 144 px se place sur le siège. Le châssis reste séparé.':
+    'Chaque calque compte 8 lignes de 8 cases de 224 × 200 px. Les pieds se placent en (100, 172). Assemblez le dos, le corps, le casque puis l’outil dans cet ordre.';
+  draw();
+}
+function select(a,update=true) {
+  subject=a;
+  $('viewer').hidden=!a;
+  $('zero').hidden=!!a;
+  if(!a){play(false);$('book').href='costumes.html';return;}
+  if(update && location.hash!=='#'+a.id)history.replaceState(null,'','#'+a.id);
+  document.title=a.name+' · Les Passeurs';
+  $('book').href=$('record').href='costumes.html#'+a.id;
+  $('pick').value=a.id;
+  $('character').textContent=a.name;
+  $('type').textContent=(a.original?'Ajustement individuel':'Assemblage modulaire')+' · '+a.pair[0].cut;
+  $('origin').textContent=a.world;
+  const index=results.indexOf(a);
+  $('prev').disabled=index===0;
+  $('next').disabled=index===results.length-1;
+  $('position').textContent=unit.format(index+1)+' / '+unit.format(results.length);
+  const box=$('results'),button=box.children[index];
+  box.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  if(button){
+    button.setAttribute('aria-current','true');
+    const y=button.getBoundingClientRect().y-box.getBoundingClientRect().y;
+    if(y<2||y+button.offsetHeight>box.clientHeight-2)box.scrollTop+=y-12;
+  }
+  a.pair.forEach((item,i)=>{
+    rack[i].style.setProperty('--thread',item.thread);
+    rack[i].style.setProperty('--cloth',item.cloth);
+    rack[i].querySelector('h2').textContent=item.name.fr;
+    rack[i].querySelector('p').textContent=item.host;
+  });
+  draw();
+}
+function filter(target=subject) {
+  const tokens=fold($('q').value.trim()).split(/\s+/);
+  const world=$('world').value,cut=$('cut').value;
+  results=cast.filter((a,i)=>(!world||a.world===world)&&(!cut||a.pair[0].cut===cut)
+    &&(!$('collection').value||a.original)&&tokens.every(token=>search[i].includes(token)));
+  $('total').textContent=unit.format(results.length)+(results.length>1?' fiches':' fiche');
+  const list=document.createDocumentFragment(),picker=document.createDocumentFragment();
+  results.forEach((a,i)=>{
+    const button=document.createElement('button'),world=document.createElement('span');
+    button.dataset.index=i;
+    button.textContent=a.name;
+    world.textContent=a.world;
+    button.append(world);
+    list.append(button);
+    picker.append(new Option(a.name+' · '+a.world,a.id));
+  });
+  $('results').replaceChildren(list);
+  $('pick').replaceChildren(picker);
+  $('pick').disabled=!results.length;
+  select(results.includes(target)?target:results[0]);
+}
+function direct(){
+  for(const key of ['q','world','cut','collection'])$(key).value='';
+  filter(cast.find(r=>r.id===location.hash.slice(1))||origin);
+}
+$('results').addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button)select(results[+button.dataset.index]);
+});
+$('pick').onchange=()=>select(results[$('pick').selectedIndex]);
+$('next').onclick=()=>select(results[results.indexOf(subject)+1]);
+$('prev').onclick=()=>select(results[results.indexOf(subject)-1]);
+$('reset').onclick=direct;
+$('q').oninput=()=>filter();
+for(const key of ['world','cut','collection'])$(key).onchange=()=>filter();
+$('play').onclick=()=>play(!playing);
+$('frame').oninput=()=>{play(false);draw();};
+$('layer').onchange=displayLayer;
+$('pose').onchange=()=>{$('frame').value=[0,2,3,4,4,2,2,7][$('pose').selectedIndex];draw();};
+$('colour').onchange=draw;
+rack.forEach((box,i)=>box.querySelector('button').onclick=()=>download(i));
+motion.addEventListener('change',()=>play(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false);});
+window.addEventListener('hashchange',direct);
+play(false);
+displayLayer();
+direct();
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import CrossingWorkshop from './CrossingWorkshop.jsx';
 import HullWorkshop from './HullWorkshop.jsx';
 import UniformWorkshop from './UniformWorkshop.jsx';
 import PatrolPreview from './PatrolPreview.jsx';
@@ -45,6 +46,7 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
   const selected=wardrobeSelectionStatus(actor,selectedId,inventory);
   const routes=getWardrobeBoosterRoutes(actor);
   return <div className="character-wardrobe__body">
+    {!readOnly && onSelect && <CrossingWorkshop key={'cross-'+key} actor={actor} selectedId={selectedId} onSelect={onSelect} lang={l}/>}
     {!readOnly && onSelect && <HullWorkshop key={'hull-'+key} actor={actor} selectedId={selectedId} onSelect={onSelect} lang={l}/>}
     {!readOnly && onSelect && <UniformWorkshop key={'tailor-'+key} actor={actor} selectedId={selectedId} onSelect={onSelect} lang={l}/>}
     {!readOnly && onSelect && <ExpeditionWardrobe key={key} actor={actor} selectedId={selectedId} onSelect={onSelect} lang={l}/>}

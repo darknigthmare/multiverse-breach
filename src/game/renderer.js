@@ -1,3 +1,5 @@
+import { drawCrossingSuit, drawCrossingPortrait } from './crossingSuitRenderer.js';
+import { wornCrossingSuit } from './crossingSuits.js';
 import { projectActor } from './stageLighting.js';
 import { firstPlatePose, firstAtlasPose } from './nexusFirstMotion.js';
 import { outfitPose, patrolFrame } from './nexusPatrolFrames.js';
@@ -340,6 +342,7 @@ const drawQuarantinedCombatantBust = (ctx, x, y, width, height, actor) => {
 };
 
 export const drawCombatantBust = (ctx, x, y, width, height, entity, kind = 'hero') => {
+  if (kind === 'hero' && drawCrossingPortrait(ctx,x,y,width,height,entity)) return true;
   const quarantine = kind === 'hero' ? getQuarantinedCanonSprite(entity) : null;
   const reviewedSprite = quarantine ? getReviewedQuarantinedHeroSprite(entity) : null;
   const reviewedBust = getReviewedDcP0Bust(entity, quarantine);
@@ -555,6 +558,9 @@ function generatedSpriteMetrics(image, layout, frame, targetHeight) {
  * load or expose a later fallback. Procedural art and effects have separate bounds. */
 export const getGeneratedSpriteBounds = (x, y, entity, animTime, targetHeight = 72, context = 'auto') => {
   if (typeof Image === 'undefined' || ![x, y, targetHeight].every(Number.isFinite) || targetHeight <= 0) return null;
+  if(wornCrossingSuit(entity)) {
+    return {x:x-targetHeight*.64,y:y-targetHeight*1.08,width:targetHeight*1.28,height:targetHeight*1.12};
+  }
   if (context === 'nexus' && nexusStandIn(getQuarantinedCanonSprite(entity))) {
     // Match the foot pivot, badge and ground contact used by the field crew.
     return { x: x - targetHeight / 2, y: y - targetHeight, width: targetHeight, height: targetHeight * 1.05 };
@@ -832,6 +838,7 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
   if (character.activeSkin) drawPaletteShards(ctx, x, y, character, targetHeight);
   drawWardrobeEffect(ctx, x, y, character, targetHeight);
   if (character.nexusGear) drawNexusGear(ctx, x, y, character, animTime, facing, targetHeight);
+  if (drawCrossingSuit(ctx,x,y,character,animTime,facing,targetHeight)) return;
   const quarantinedArt = getQuarantinedCanonSprite(character);
   // A validated delivered costume owns its body and fallback sources. Ground
   // effects and legacy palette choices still retain the native action artwork.

@@ -1,3 +1,4 @@
+import { makeCrossingDriver } from './kart/kartDriverPalette.js';
 import { makePassages, crossPassage, drawPassage, passageHint } from './kart/kartPassages.js';
 import { hazardOffset, rivalItem, rivalPlan } from './kart/kartRivals.js';
 import { crossGlassLane,drawGlassLane,glassPaths } from './glassChallenges.js';
@@ -3269,7 +3270,17 @@ export class EngineRace {
     const kartImage = this.kartLiveryImages.get(liveryKey) || image;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    for (const source of spec.driverSprite?.sources || []) {
+    let helmet;
+    if(spec.crossingDriver){
+      const key=[spec.crossingDriver,spec.spritePalette?.id,direction].join('|');
+      if(!this.driverBusts.has(key))this.driverBusts.set(key,makeCrossingDriver(spec,ctx.canvas?.ownerDocument,direction));
+      helmet=this.driverBusts.get(key);
+      if(helmet) {
+        const seat=getKartDriver2DPlacement(helmet,x,bottom,width,height,direction,spec.driverAnchor);
+        ctx.drawImage(helmet,seat.x,seat.y,seat.width,seat.height);
+      }
+    }
+    if(!helmet)for (const source of spec.driverSprite?.sources || []) {
       const driver = this.getCharacterImage(this.driverImages, source);
       if (!driver) continue;
       const bust = this.getCharacterDriverBust(spec, source, driver, ctx.canvas?.ownerDocument);

@@ -1,0 +1,45 @@
+.crossing-room {
+  color:#e7f2ff; background:#0a1422; padding:14px; border:1px solid #37526a;
+  border-radius:12px; min-width:0; margin-bottom:12px; text-align:left;
+}
+.crossing-room header,.crossing-tools {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+}
+.crossing-room header h4 {margin:3px 0 0;font:600 23px/1.1 'Arca Cinzel',serif;color:#ffdea4}
+.crossing-room small {font:700 11px/1.4 system-ui;letter-spacing:.11em;color:#8cead8}
+.crossing-room button,.crossing-room select {
+  font:700 14px/1.2 system-ui; color:#eafaff; background:#16314a;
+  min-height:44px; padding:7px 12px; border:1px solid #5f869c; border-radius:6px; cursor:pointer;
+}
+.crossing-room :is(button,select):hover { filter:brightness(1.18) }
+.crossing-room :is(button,select):focus-visible { outline:3px solid #fff;outline-offset:3px }
+.crossing-racks {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));
+  gap:12px; margin-top:12px;
+}
+.crossing-racks article {
+  display:grid; grid-template-rows:auto auto 1fr auto auto; min-width:0; padding:12px;
+  background:linear-gradient(160deg,var(--dyestuff),#0c1827 78%);
+  border:1px solid #506476; border-radius:8px; overflow-wrap:anywhere; position:relative;
+  font:14px/1.38 system-ui;
+}
+.crossing-racks article[data-equipped=true] { border-color:var(--alloy);box-shadow:inset 0 0 0 1px var(--alloy) }
+.crossing-racks article small {color:var(--alloy);text-transform:uppercase}
+.crossing-racks article strong {color:#fff3d4;font:650 18px/1.18 'Arca Barlow',system-ui}
+.crossing-racks article span {color:#b0c9d7;padding:4px 0 10px}
+.crossing-racks article button {background:var(--alloy);color:#091628;border-color:var(--alloy)}
+.crossing-racks article button[aria-pressed=true] {background:#142234;color:var(--alloy)}
+.crossing-silhouette {position:relative;display:grid;place-items:center;isolation:isolate}
+.crossing-silhouette canvas {z-index:1;display:block;width:min(100%,250px);height:auto}
+.crossing-silhouette:before,.crossing-silhouette:after {
+  content:"";position:absolute; width:min(80%,190px); aspect-ratio:1; border-radius:50%;
+  border:1px solid var(--alloy); opacity:.24;
+}
+.crossing-silhouette:before {background:radial-gradient(var(--alloy), transparent 70%)}
+.crossing-silhouette:after {bottom:7%;aspect-ratio:7;box-shadow:inset 0 0 9px var(--alloy)}
+.crossing-room p {margin:10px 0 0;font:14px/1.4 system-ui;color:#bcd3de}
+@media (max-width:500px){
+  .crossing-room {padding:9px}
+  .crossing-tools {width:100%}
+  .crossing-silhouette canvas {width:min(100%,205px)}
+}

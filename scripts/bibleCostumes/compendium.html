@@ -734,7 +734,7 @@ function show(){
  const origin=r.origin===r.accent?'#243646':r.accent;
  byId('detail').innerHTML=
   '<div class="tagline"><span class="kicker">'+e(r.universe)+'</span><span class="pill">'+e(r.kind)+'</span>'+(r.trial?'<span class="pill">Épreuve sans combat</span>':'')+'</div>'+
-  '<h1>'+e(r.name)+'</h1><p class="source">#'+e(r.id)+' · Étude de costume</p>'+
+  '<h1>'+e(r.name)+'</h1><p class="source">#'+e(r.id)+' · Étude de costume · <a href="passeurs.html#'+e(r.id)+'">Tenues des Passeurs et calques</a></p>'+
   '<div class="topic"><strong>Motif proposé · '+e(r.motif)+'</strong><p>'+e(r.keep)+'</p>'+
   (r.trial?'<p>Préserver l’objectif pacifique et la lecture du parcours. Aucun équipement offensif.</p>':'')+
   (r.model?'<small>Point de départ du vestiaire · '+e(r.model)+'</small>':'')+
