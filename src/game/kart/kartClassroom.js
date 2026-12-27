@@ -55,6 +55,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     engine.drawRearRoad(canvas);
     engine.drawProjectedRaceObjects(canvas,null);
     engine.drawRearPlayerKart(canvas);
+    lastSample=frame();
   }
   function notify(){
     const {phase,target,score,reason,plan,marks,samples}=lesson;

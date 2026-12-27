@@ -91,46 +91,79 @@ function oval(ctx,color,x,y,w,h){
   ctx.fillStyle=color;
   ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();
 }
-function strip(ctx,a,b,l,r,color){
-  polygon(ctx,color,[a.x+l*a.w,a.y-.45],[a.x+r*a.w,a.y-.45],[b.x+r*b.w,b.y+.45],[b.x+l*b.w,b.y+.45]);
-}
-
+// Submit a colour at a time. Hundreds of tiny alpha polygons per frame are
+// particularly expensive for software WebGL drivers emulating a 2D canvas.
 const classic={road:'#303443',shoulder:'#39c5bb',accent:'#ffeb3b'};
 const ink='#0b1528',chalk='#f3fdff';
 export function paintRetroTrack(ctx,scene,environment){
   const {road,shoulder,accent}=environment||classic;
+  const {strips}=scene;
   ctx.save();
-  for(const {a,b,n,span} of scene.strips){
-    const deck=span&&!span.tunnel;
-    strip(ctx,a,b,-1.15,1.15,deck?scene.plan.stone:'#0812233b');
-    strip(ctx,a,b,-1.062,1.062,n%2?shoulder:ink);
-    strip(ctx,a,b,-1,1,road);
-    if(n%2)strip(ctx,a,b,-1,1,n%4===1?'#ffffff0d':'#0818230e');
-    if(span?.tunnel)strip(ctx,a,b,-1,1,'#0e133b75');
-    if(deck){
-      strip(ctx,a,b,-.986,.986,'#e1ac7029');
-      line(ctx,'#07193170',.4+a.t*1.6,[a.x-a.w,a.y],[a.x+a.w,a.y]);
-    }
-    if(n%4===0)strip(ctx,a,b,-.011,.011,'#f1ffffc9');
-    for(const side of [-1,1]){
-      const band=(l,r,c)=>strip(ctx,a,b,side*l,side*r,c);
-      band(.918,1,'#0413234d');
-      band(.89,.904,shoulder);
-      band(.988,1.006,'#f8ffffb3');
-      if(n%2)band(1.026,1.061,'#ffffff8e');
-      if(n%4===0)band(.931,.944,accent);
-      // Two arcs of worn bitumen and small glints of aggregate. Vary only
-      // with the road station, so individual grains never shimmer at rest.
-      band(.34,.52,'#08132013');
-      band(.43,.45,'#10152310');
-      if(a.t>.16)for(let k=1;k<=5;k++){
-        const s=(n*31+k*23)%97;
-        const x=side*(.06+s*.0083),t=((s*43)%31)/31;
-        const px=(a.x+x*a.w)*(1-t)+(b.x+x*b.w)*t,py=a.y+(b.y-a.y)*t;
-        ctx.fillStyle=(n+k)%2?'#ffffff2c':'#081c393b';
-        ctx.fillRect(px,py,1+a.t*(1+s%6),.5+a.t*.94);
+  function band(color,l,r,keep,paired=false){
+    ctx.beginPath();
+    for(let i=0;i<strips.length;){
+      const start=i;
+      if(keep&&!keep(strips[i])){i++;continue;}
+      while(++i<strips.length&&(!keep||keep(strips[i]))){ /* join adjacent stations */ }
+      const a=strips[start].a,b=strips[i-1].b;
+      for(let side=1;side>=(paired?-1:1);side-=2){
+        ctx.moveTo(a.x+side*l*a.w,a.y-.32);
+        ctx.lineTo(a.x+side*r*a.w,a.y-.32);
+        for(let j=start+1;j<i;j++){
+          const p=strips[j].a;
+          ctx.lineTo(p.x+side*r*p.w,p.y);
+        }
+        ctx.lineTo(b.x+side*r*b.w,b.y+.32);
+        ctx.lineTo(b.x+side*l*b.w,b.y+.32);
+        for(let j=i-1;j>start;j--){
+          const p=strips[j].a;
+          ctx.lineTo(p.x+side*l*p.w,p.y);
+        }
+        ctx.closePath();
       }
     }
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+  const odd=s=>s.n%2,mark=s=>s.n%4===0,deck=s=>s.span&&!s.span.tunnel;
+  band('#0812233b',-1.15,1.15);
+  if(scene.plan)band(scene.plan.stone,-1.15,1.15,deck);
+  band(ink,-1.062,1.062);
+  band(shoulder,-1.062,1.062,odd);
+  band(road,-1,1);
+  band('#ffffff0d',-1,1,s=>s.n%4===1);
+  band('#0818230e',-1,1,s=>s.n%4===3);
+  band('#0e133b75',-1,1,s=>s.span?.tunnel);
+  band('#e1ac7029',-.986,.986,deck);
+  for(const entry of strips)if(deck(entry)){
+    const {a}=entry;
+    line(ctx,'#07193170',.4+a.t*1.6,[a.x-a.w,a.y],[a.x+a.w,a.y]);
+  }
+  band('#f1ffffc9',-.011,.011,mark);
+  band('#0413234d',.918,1,null,true);
+  band(shoulder,.89,.904,null,true);
+  band('#f8ffffb3',.988,1.006,null,true);
+  band('#ffffff8e',1.026,1.061,odd,true);
+  band(accent,.931,.944,mark,true);
+  band('#08132013',.34,.52,null,true);
+  band('#10152310',.43,.45,null,true);
+  // Two arcs of worn bitumen and small glints of aggregate. Vary only
+  // with the road station, so individual grains never shimmer at rest.
+  for(let parity=0;parity<2;parity++){
+    ctx.beginPath();
+    for(const {a,b,n} of strips){
+      if(a.t<=.16)continue;
+      for(let k=1+(n+parity)%2;k<=5;k+=2){
+        const s=(n*31+k*23)%97,t=((s*43)%31)/31;
+        const center=a.x*(1-t)+b.x*t,offset=(.06+s*.0083)*(a.w*(1-t)+b.w*t);
+        const y=a.y+(b.y-a.y)*t;
+        for(const x of [center-offset,center+offset]){
+          ctx.rect(x,y,1+a.t*(1+s%6),.5+a.t*.94);
+        }
+      }
+    }
+    ctx.fillStyle=parity?'#081c393b':'#ffffff2c';
+    ctx.fill();
   }
   ctx.restore();
 }
@@ -251,14 +284,44 @@ function fan(ctx,n,leaf,tip){
   polygon(ctx,'#83adc4',[-.17,-.109],[.07,-.14],[-.02,-.064]);
 }
 
+// Six variants per course. Only the local plan owns the cache, so changing
+// track or closing the driving school releases the painted silhouettes.
+const vegetation=new WeakMap();
 function grove(ctx,p,slot,side,plan,accent){
   const n=slot*41+plan.seed+(side>0?13:0),kind=plan.planting;
   const x=p.x+side*p.w*(1.46+(n%13)*.045);
   const h=p.w*(.61+(n%17)*.034);
+  if(x+h*.91<0||x-h*.91>ctx.canvas?.width)return;
+  ctx.save();
+  ctx.translate(x,p.y);ctx.scale(side*h,h);
+  const doc=ctx.canvas?.ownerDocument;
+  const variant=n%6;
+  if(doc?.createElement){
+    if(!vegetation.has(plan))vegetation.set(plan,[]);
+    const sheets=vegetation.get(plan);
+    if(!sheets[variant]){
+      const tile=doc.createElement('canvas');
+      tile.width=320;tile.height=256;
+      const brush=tile.getContext('2d');
+      if(brush){
+        brush.translate(160,236);brush.scale(168,168);
+        paintGrove(brush,kind,plan,accent,variant);
+        sheets[variant]=tile;
+      }
+    }
+    if(sheets[variant]){
+      ctx.drawImage(sheets[variant],-160/168,-236/168,320/168,256/168);
+      ctx.restore();
+      return;
+    }
+  }
+  paintGrove(ctx,kind,plan,accent,variant);
+  ctx.restore();
+}
+function paintGrove(ctx,kind,plan,accent,n){
   const {stone,frame}=plan;
   const [leaf,tip]=kind==='blossom'?['#ce8299','#ffd0df']:[plan.leaf,plan.tip];
   ctx.save();
-  ctx.translate(x,p.y);ctx.scale(side*h,h);
   oval(ctx,'#09162f50',.04,0,.32,.052);
   const bark=kind==='birch'?'#d8ceb9':'#65424b';
   if(['prism','stack','basalt','voxel'].includes(kind)){
