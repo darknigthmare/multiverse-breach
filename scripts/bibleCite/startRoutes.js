@@ -71,6 +71,7 @@ function display(update=true){
   by('lanes').href=url('interieurs')+'&arcades=1&venelles=1';
   by('lookout').href=url('belvederes');
   by('heights').href=url('promenades');
+  by('post').href=url('promenades')+'&traverse=1';
   by('race').href=url('pilotage');
   by('wardrobe').href=url('passeurs')+'#'+guide.id;
   by('pilot').href=url('passeurs')+'&pilot#'+guide.id;

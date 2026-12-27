@@ -16,7 +16,7 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Choisis ton escale](index.html#escale), l’un des 81 pilotes originaux et sa combinaison. Recherche un des 525 univers en français ou en anglais. Le bouton d’invitation permet de prendre un pilote du quartier quand il y en a un dans l’école. La flèche de retour ou le lien du sommaire conserve l’escale, la langue et l’équipage.
 
-À Thalassa, la marée a effacé les noms au bas du registre. Entre par les Arcades, cherche les cloches de la station et livre le contrepoids. Deux votes rétablissent le ponton et la voix des sondes. Après les travaux, lève les yeux vers les trois balises ou prends la responsabilité de la dernière navette.
+À Thalassa, la marée a effacé les noms au bas du registre. Entre par les Arcades, cherche les cloches de la station et livre le contrepoids. Deux votes rétablissent le ponton et la voix des sondes. Après les travaux, lève les yeux vers les trois balises ou prends la responsabilité de la dernière navette. Avec **C**, cours jusqu’au phare, puis vise les deux autres plis. **Y** ouvre une seconde tournée qui part de la rive opposée. Dans la Bible, choisis directement **Grande traverse** depuis le sommaire de ton escale.
 
 | Essai jouable hors ligne | Premier geste |
 | --- | --- |
@@ -49,12 +49,13 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Repères nommés du circuit accessibles à pied depuis la boucle extérieure | **1 588/1 588 · 100 %** |
 | Cité | Passerelles qui se débloquent avec la bonne couleur ou le feu associé | **2 985/2 985 · 100 %** |
 | Cité | Relief, titre et dénouement des hauts chemins écrits sur mesure | **24/525 · 4,57 %** |
-| Écriture | Venelles avec deux projets, trois voyageurs, ligne, dénouement et retour des hauteurs écrits individuellement | **400/525 · 76,19 %** |
-| Traverse | Rues de neuf secteurs placés à la main avec deux tournées de trois plis | **400/525 · 76,19 %** |
-| Traverse | Tournées distinctes à l’aller et au retour | **800/1 050 · 76,19 %** |
-| Traverse | Réceptions au centre vérifiées sur les tracés publiés | **2 400/2 400 · 100 %** |
-| Traverse | Secteurs illustrés avec raccords de terrain et deux calques isolables | **3 600/4 725 · 76,19 %** |
-| Traverse | Consignes de dessin composées depuis le plan, par secteur, sens et langue | **14 400/18 900 · 76,19 %** |
+| Écriture | Venelles avec deux projets, trois voyageurs, ligne, dénouement et retour des hauteurs écrits individuellement | **525/525 · 100 %** |
+| Traverse | Rues de neuf secteurs placés à la main avec deux tournées de trois plis | **525/525 · 100 %** |
+| Traverse | Tournées distinctes à l’aller et au retour | **1 050/1 050 · 100 %** |
+| Traverse | Réceptions au centre vérifiées sur les tracés publiés | **3 150/3 150 · 100 %** |
+| Traverse | Secteurs illustrés avec raccords de terrain et deux calques isolables | **4 725/4 725 · 100 %** |
+| Traverse | Consignes de dessin composées depuis le plan, par secteur, sens et langue | **18 900/18 900 · 100 %** |
+| Traverse | Tournées guidées à quatre cadences simulées de 10 à 60 images par seconde | **4 200/4 200 · 100 %** |
 | Décors | Panoramas dessinés spécialement pour les univers originaux | **24/24 · 100 %** |
 | Décors | Autres panoramas composés à partir des commerces et des toits du quartier | **501/501 · 100 %** |
 | Kart | Modèles en volume dessinés individuellement pour les repères nommés des 24 univers originaux | **76/76 · 100 %** |

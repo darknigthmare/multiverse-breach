@@ -67,7 +67,7 @@ with sync_playwright() as pw:
                 update(list,k);
                 const w=list.value;
                 if(!get('caption').textContent)throw new Error(w);
-                for(const key of ['lanes','lookout','heights','race','fps','glove','pilot','wardrobe','enamel']){
+                for(const key of ['lanes','lookout','heights','post','race','fps','glove','pilot','wardrobe','enamel']){
                   const fields=new URL(get(key).href).searchParams;
                   if(fields.get('world')!==w||fields.get('driver')!==pilot.value)throw new Error(w+' · '+key);
                 }
@@ -105,8 +105,8 @@ with sync_playwright() as pw:
         checks(p)
         p.reload()
         checks(p)
-        activities=['lanes','lookout','heights','race','fps','pilot','wardrobe','glove','enamel']
-        for key in activities if width in (320,1280) else ['lookout','pilot']:
+        activities=['lanes','lookout','heights','post','race','fps','pilot','wardrobe','glove','enamel']
+        for key in activities if width in (320,1280) else ['lookout','post','pilot']:
             assert {k:value(k) for k in target}==target
             item(key).tap()
             p.wait_for_url(lambda url:'index.html' not in url)
@@ -121,6 +121,12 @@ with sync_playwright() as pw:
             elif key=='heights':
                 assert target['world']==p.locator('#hike-world').input_value()
                 expect(p.locator('[data-ridge-map]')).to_be_visible()
+            elif key=='post':
+                assert target['world']==p.locator('#hike-world').input_value()
+                expect(p.locator('.post-run')).to_have_attribute('data-post-state','ready')
+                expect(p.locator('.post-run')).to_have_attribute('data-post-world',target['world'])
+                p.keyboard.press('y')
+                expect(p.locator('.post-run')).to_have_attribute('data-post-west','true')
             elif key=='race':
                 assert target['world'] in p.locator('#school-course option:checked').inner_text()
                 assert p.locator('#school-gear').input_value().endswith(':neris_vale:cross')

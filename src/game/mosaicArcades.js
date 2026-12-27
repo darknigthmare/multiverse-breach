@@ -1,6 +1,5 @@
 import { serviceScore,tramLine } from './mosaicLaneTransit.js';
 import { laneWorks } from './mosaicLanesStories.js';
-import { traversePlan } from './mosaicTraverse.js';
 import { ridgeTarget } from './mosaicRidges.js';
 import { laneRecord, lanesFor, transactLane } from './mosaicLanes.js';
 import { courtStep, previousCourtPlan } from './mosaicArcadesCourt.js';
@@ -279,7 +278,7 @@ export function laneSummary(progress,id,room,lang) {
   const service=plan && serviceScore(plan,record.service);
   return {title,count:record?.runs.length || 0,parked:Boolean(record?.parked),
     ...(service?{service,optimal:service===tramLine(plan).target}:{}),
-    ...(record?.done===3&&traversePlan(room.world)?{post:true}:{}),
+    ...(record?.done===3?{post:true}:{}),
     ...(record?.traverse?{traverse:record.traverse.ticks,perfectLanding:record.traverse.perfect===7}:{}),
     ...(record?.back?{back:record.back.ticks,perfectReturn:record.back.perfect===7}:{}),
     ...(record?.hike?.walk?{hiking:true}:{}),

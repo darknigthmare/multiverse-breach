@@ -28,14 +28,13 @@ const worlds=horizonWorlds();
 const address=new URLSearchParams(location.search);
 const slot='multiverse-bible-ridge-v1';
 const postSlot='multiverse-bible-traverse-v1';
-const postWorlds=worlds.filter(w=>traversePlan(w));
 const postLayers=[['backdrop','Panorama','Skyline'],['fronts','Façades','Frontages'],
   ['walkway','Sol et balcons','Ground and balconies'],['car','Navette','Shuttle']];
 const postKey=west=>postSlot+(west?'-back':'');
 function readPosts(west=false){
   try{
     const previous=JSON.parse(localStorage.getItem(postKey(west)));
-    return Object.fromEntries(postWorlds.map(w=>[w,checkedTraverse(w,previous?.[w],west)]).filter(([,v])=>v));
+    return Object.fromEntries(worlds.map(w=>[w,checkedTraverse(w,previous?.[w],west)]).filter(([,v])=>v));
   }catch{return {};}
 }
 const layers=[
@@ -55,7 +54,7 @@ function download(file,blob){
 }
 function legend(plan){
   return {
-    world:plan.world,title:plan.title,grid:[ridgeWidth,ridgeHeight],image:ridgeSize,
+    world:plan.world,title:plan.title,final:plan.final,grid:[ridgeWidth,ridgeHeight],image:ridgeSize,
     axes:'x+y*width',lamps:['turquoise','amber'],origin:plan.initial,levers:plan.levers,
     par:ridgePar(plan),loop:plan.loop,
     sites:plan.sites.map(({name,index,centre,at,phase,h})=>({index,name,centre,at,phase,h})),
@@ -67,12 +66,11 @@ function legend(plan){
 export function Walks(){
   const [world,setWorld]=useState(()=>worlds.includes(address.get('world'))?address.get('world'):'Thalassa Mnémique');
   const [lang,setLang]=useState(address.get('lang')==='en'?'en':'fr');
-  const [post,setPost]=useState(()=>address.has('traverse')&&!!traversePlan(world));
+  const [post,setPost]=useState(()=>address.has('traverse'));
   const [west,setWest]=useState(()=>post&&address.get('west')==='1');
   const [outbound,setOutbound]=useState(()=>readPosts());
   const [returns,setReturns]=useState(()=>readPosts(true));
   const deliveries=west?returns:outbound;
-  const pool=post?postWorlds:worlds;
   const lane=useMemo(()=>post?lanesFor(arcadePlan(interiorFor(world))):null,[post,world]);
   const [fitting,setFitting]=useState(false);
   useWalker();
@@ -121,7 +119,7 @@ export function Walks(){
     setPaused(false);setWorld(w);
   }
   function advance(delta){
-    select(pool[(pool.indexOf(world)+pool.length+delta)%pool.length]);
+    select(worlds[(worlds.indexOf(world)+worlds.length+delta)%worlds.length]);
   }
   function freeze(){
     if(!paused)ref.current.leave();
@@ -157,15 +155,15 @@ export function Walks(){
     </nav>
     <div className="ridge-book-title">
       <h1>{title}</h1>
-      {traversePlan(world)&&<button type="button" className="ridge-switch" data-hike-switch onClick={change}>
+      <button type="button" className="ridge-switch" data-hike-switch onClick={change}>
         {post?t('Hauts chemins','High walks'):t('Grande traverse','Cross-town courier')} →
-      </button>}
-      <span>{count} / {pool.length} · {(100*count/pool.length).toLocaleString(lang,{maximumFractionDigits:2})} %</span>
+      </button>
+      <span>{count} / {worlds.length} · {(100*count/worlds.length).toLocaleString(lang,{maximumFractionDigits:2})} %</span>
     </div>
     <div className="ridge-book-controls">
       <button type="button" onClick={()=>advance(-1)} aria-label={t('Précédent','Previous')}>‹</button>
       <select id="hike-world" value={world} onChange={event=>select(event.target.value)} aria-label={t('Quartier','District')}>
-        {pool.map((w,k)=><option value={w} key={w}>{String(k+1).padStart(3,'0')} · {w}{post?(deliveries[w]?' ✓':''):records[w]?.best?' ✓':records[w]?.walk?' ◇':''}</option>)}
+        {worlds.map((w,k)=><option value={w} key={w}>{String(k+1).padStart(3,'0')} · {w}{post?(deliveries[w]?' ✓':''):records[w]?.best?' ✓':records[w]?.walk?' ◇':''}</option>)}
       </select>
       <button type="button" onClick={()=>advance(1)} aria-label={t('Suivant','Next')}>›</button>
       <button type="button" onClick={freeze} data-hike-pause aria-pressed={paused}>{paused?t('Reprendre','Resume'):'Pause'} · P</button>

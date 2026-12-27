@@ -104,40 +104,16 @@ export const lastRuns={
       'The witnesses compare tickets on the platform. The dates still differ, but the train is here.'])
 };
 
-const crews={
-  dream:['wing','Dormeur','Rêveuse','Veilleur','Sleeper','Dreamer','Watcher'],
-  ruins:['sedan','Tailleur','Fouilleuse','Guide','Mason','Excavator','Guide'],
-  orbital:['coil','Pilote','Vigie','Ingénieure','Pilot','Lookout','Engineer'],
-  forest:['seed','Herboriste','Pisteuse','Forestier','Herbalist','Tracker','Forester'],
-  noir:['sedan','Détective','Témoin','Journaliste','Detective','Witness','Reporter'],
-  lab:['coil','Chimiste','Technicien','Médecin','Chemist','Technician','Doctor'],
-  neon:['coil','Coursière','Artiste','Régisseur','Runner','Artist','Manager'],
-  frost:['sled','Alpiniste','Sauveteur','Patineuse','Climber','Rescuer','Skater'],
-  metro:['clock','Contrôleuse','Abonné','Aiguilleur','Inspector','Commuter','Signalman'],
-  stage:['spindle','Costumière','Danseur','Machiniste','Costumer','Dancer','Stagehand'],
-  arena:['sedan','Arbitre','Athlète','Soigneur','Referee','Athlete','Medic'],
-  garden:['seed','Fleuriste','Jardinier','Greffeuse','Florist','Gardener','Grafter'],
-  manor:['sedan','Majordome','Invitée','Intendant','Butler','Guest','Steward'],
-  foundry:['clock','Fondeur','Apprentie','Soudeuse','Founder','Apprentice','Welder'],
-  desert:['wing','Nomade','Éclaireur','Porteuse','Nomad','Scout','Porter'],
-  volcanic:['sled','Géologue','Vigie','Forgeron','Geologist','Lookout','Smith'],
-  citadel:['sedan','Sentinelle','Héraut','Écuyer','Sentry','Herald','Squire'],
-  village:['spindle','Boulanger','Couturière','Marchand','Baker','Seamstress','Trader'],
-  harbor:['skiff','Pêcheur','Matelot','Batelière','Fisher','Sailor','Boatwoman'],
-  cavern:['clock','Mineuse','Géomètre','Lampiste','Miner','Surveyor','Lamplighter'],
-  meadow:['seed','Bergère','Meunier','Fermière','Shepherd','Miller','Farmer'],
-  highland:['wing','Guide','Bergère','Messager','Guide','Shepherd','Courier'],
-  island:['skiff','Plaisancier','Plongeuse','Gabier','Sailor','Diver','Rigger'],
-  shrine:['spindle','Pèlerine','Gardien','Calligraphe','Pilgrim','Keeper','Calligrapher']
+const carTypes={
+  dream:'wing',ruins:'sedan',orbital:'coil',forest:'seed',
+  noir:'sedan',lab:'coil',neon:'coil',frost:'sled',
+  metro:'clock',stage:'spindle',arena:'sedan',garden:'seed',
+  manor:'sedan',foundry:'clock',desert:'wing',volcanic:'sled',
+  citadel:'sedan',village:'spindle',harbor:'skiff',cavern:'clock',
+  meadow:'seed',highland:'wing',island:'skiff',shrine:'spindle'
 };
 export function transitStory(plan) {
   if(Object.hasOwn(lastRuns,plan.world))return lastRuns[plan.world];
-  const [car,...names]=crews[plan.biome];
-  const local=dispatchFor(plan.world);
-  if(local)return ticket(car,local.line,local.riders,local.coda);
-  const passengers=[0,1,2].map(i=>[names[i],names[i+3]]);
-  const [a,b,c]=plan.buildings.map(shop=>shop.label);
-  return ticket(car,plan.title,passengers,[
-    'La première feuille de route porte les trois cachets du quartier. '+a[0]+', '+b[0]+' et '+c[0]+' partagent désormais la même ligne.',
-    'Three stamps on the first waybill. '+a[1]+', '+b[1]+' and '+c[1]+' now share one line.']);
+  const {line,riders,coda}=dispatchFor(plan.world);
+  return ticket(carTypes[plan.biome],line,riders,coda);
 }

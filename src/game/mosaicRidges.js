@@ -143,10 +143,7 @@ export function ridgePlan(world){
     tile(limit(22+(u-480)/19,2,W-3),limit(16+(v-270)/13,2,H-3)));
   const levers=[crossroads,tile(4,14+(seed%5)),tile(40,14+((seed>>>6)%5))];
   const plan={world,view,seed,sites,initial,levers,loop,full:(1<<sites.length)-1,
-    title:art?.[1]||dispatch?.summit||design.name,final:art?.[2]||dispatch?.final||[
-      'Les veilleuses de '+view.fr+' répondent à la dernière lanterne.',
-      'The last lantern receives a reply from '+view.en+'.'
-    ]};
+    title:art?.[1]||dispatch.summit,final:art?.[2]||dispatch.final};
   Object.assign(plan,paved(plan));
   // Save verification can touch hundreds of worlds when the map opens.
   if(cache.size>=18)cache.delete(cache.keys().next().value);

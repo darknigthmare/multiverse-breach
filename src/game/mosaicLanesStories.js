@@ -79,43 +79,14 @@ export const laneWorks = {
 };
 
 // For the remaining locations, keep the existing dispatch and street names.
-// The local work follows the construction and services available on that street.
-const construction = {
-  dream: ['Tisser le pont des songes','Weave the dream bridge','Rouvrir le marché du soir','Reopen the evening market'],
-  ruins: ['Rebâtir la travée des fouilles','Rebuild the dig crossing','Rouvrir les fouilles','Reopen the excavation'],
-  orbital: ['Pressuriser la passerelle','Pressurise the gangway','Relancer la desserte','Resume the shuttle service'],
-  forest: ['Guider les racines','Guide the roots','Protéger la clairière','Shelter the clearing'],
-  noir: ['Rallumer la passerelle','Relight the crossing','Rouvrir le kiosque de nuit','Reopen the night kiosk'],
-  lab: ['Isoler la passerelle stérile','Seal the sterile bridge','Remettre le sas en service','Restore the airlock'],
-  neon: ['Raccorder la passerelle','Power the skywalk','Réparer les enseignes','Repair the signs'],
-  frost: ['Renforcer le gué de glace','Reinforce the ice ford','Réchauffer le relais','Warm the way station'],
-  metro: ['Libérer la voie piétonne','Free the footpath','Réactiver le quai','Reopen the platform'],
-  stage: ['Lever la rampe','Lift the ramp','Rouvrir les coulisses','Reopen the wings'],
-  arena: ['Raccorder les gradins','Connect the stands','Rouvrir les guichets','Reopen the ticket gates'],
-  garden: ['Restaurer le pont fleuri','Restore the flower bridge','Irriguer les jardins','Irrigate the gardens'],
-  manor: ['Restaurer la galerie','Restore the gallery','Rouvrir la cour de service','Reopen the service yard'],
-  foundry: ['Riveter le pont mobile','Rivet the moving bridge','Rallumer les fourneaux','Fire the furnaces'],
-  desert: ['Dégager la chaussée','Clear the causeway','Rétablir le puits','Restore the well'],
-  volcanic: ['Refroidir la passerelle','Cool the crossing','Rouvrir les ateliers','Reopen the workshops'],
-  citadel: ['Baisser le pont-levis','Lower the drawbridge','Rouvrir les halles','Reopen the market hall'],
-  village: ['Remplacer les madriers','Replace the planks','Rouvrir la foire','Reopen the fair'],
-  harbor: ['Amarrer la passerelle','Moor the gangway','Réparer la criée','Repair the fish auction'],
-  cavern: ['Ancrer le pont suspendu','Anchor the hanging bridge','Rallumer les galeries','Relight the tunnels'],
-  meadow: ['Réparer le pont de bois','Mend the wooden bridge','Rouvrir les granges','Reopen the barns'],
-  highland: ['Tresser le pont de corde','Weave the rope bridge','Réparer le relais','Repair the way station'],
-  island: ['Rétablir le ponton','Restore the pontoon','Réparer les appontements','Repair the docks'],
-  shrine: ['Rétablir la traversée','Restore the crossing','Rallumer les lanternes','Relight the lanterns']
-};
-
 export function laneBrief(plan) {
   const local = laneWorks[plan.room.world];
   if (local) return local;
   const [a,b,c] = plan.shops;
-  const passage = construction[plan.biome];
   const code = plan.stamp;
   const order = ['132','213','312','321','123','231'][code % 6];
   const coordinates = [4 + a.y % 4,5 + code % 4,15 + b.y % 4,5 + (code >>> 5) % 4,8 + (code >>> 7) % 7,16 + c.y % 3];
   const banks = Array.from({length:5},(_,k)=>(code >>> (3*k)) % 3).join('');
-  const works = dispatchFor(plan.room.world)?.works || [passage.slice(0,2),passage.slice(2)];
+  const {works} = dispatchFor(plan.room.world);
   return [coordinates,banks,order,plan.name,plan.gates[0].caption,...works];
 }

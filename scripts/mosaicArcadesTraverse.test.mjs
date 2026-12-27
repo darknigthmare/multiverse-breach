@@ -47,7 +47,9 @@ function race(world,west=false){
 }
 
 test('Each local crossing has three stops, two works, a crew, and both endings in both languages',()=>{
+  assert.deepEqual([...worlds].sort(),Object.keys(routes).sort());
   assert.equal(worlds.length,Object.keys(firstStreets).length+Object.keys(dispatches).length);
+  const seen=new Set();
   assert.equal(dispatchFor('__proto__'),null);
   assert.equal(traversePlan('unknown'),null);
   for(const world of worlds){
@@ -63,11 +65,20 @@ test('Each local crossing has three stops, two works, a crew, and both endings i
       assert.equal(walk.final,story.final);
     }
     assert.equal(tram.passengers.length,3);
+    for(const [kind,texts] of Object.entries({name:tram.name,coda:tram.coda,summit:walk.title,final:walk.final})){
+      for(const [k,text] of texts.entries()){
+        const key=kind+'-'+k+'-'+text.normalize('NFC').toLowerCase();
+        assert.ok(!seen.has(key),world+' repeats '+text);
+        seen.add(key);
+      }
+    }
     for(const text of [lane.incident,...lane.options,tram.name,...tram.passengers,tram.coda,walk.title,walk.final]){
       assert.equal(text.length,2);
       assert.ok(text.every(label=>label?.trim()===label&&label.length>1),world);
     }
     const p=traversePlan(world);
+    assert.ok(!seen.has(p.code.toLowerCase()),world+' repeats a street');
+    seen.add(p.code.toLowerCase());
     assert.match(p.code,/^(?:[a-zA-Z][0-5]){9}$/);
     assert.deepEqual(p.stops.map(b=>b.bit),[1,2,4]);
     const q=traversePlan(world,true);

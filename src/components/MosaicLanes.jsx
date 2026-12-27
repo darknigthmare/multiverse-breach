@@ -16,7 +16,6 @@ import { serviceRun,tramLine } from '../game/mosaicLaneTransit.js';
 import { rideFrame,paintVehicle } from '../game/mosaicTramScene.js';
 import LaneTransit from './LaneTransit.jsx';
 import StreetTraverse from './StreetTraverse.jsx';
-import { traversePlan } from '../game/mosaicTraverse.js';
 import RidgeWalk from './RidgeWalk.jsx';
 import HorizonSurvey from './HorizonSurvey.jsx';
 import { observations } from '../game/horizonSurvey.js';
@@ -145,7 +144,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
     if(!routing || frozen || document.hidden)return false;
     return onCommand({type:'operateLane',wing,world:plan.world,done:s.done,service:code});
   }
-  const canRun=finished&&s.room<0&&!!traversePlan(plan.world);
+  const canRun=finished&&s.room<0;
   function run(){
     if(!canRun||frozen)return;
     setQueue('');setCrossing(true);

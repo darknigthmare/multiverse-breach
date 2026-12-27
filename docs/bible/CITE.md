@@ -3015,7 +3015,7 @@ En passant près du centre d’un balcon numéroté, tu prends le pli. Pose les 
 
 À Westminster, l’affiche entendue sur le pont revient dans les mains de la colleuse et les trois adresses retrouvent une lumière au retour des hauteurs. À Ado, l’intérimaire passe sa fiche à l’envers et le dernier signe vient de la fenêtre dorée. La navette et les hauteurs se jouent dans l’ordre que tu veux.
 
-Les 400 premières rues couvrent les 24 univers originaux et 376 autres quartiers. Leur tracé latéral se compose de neuf secteurs choisis à la main, avec 26 familles de façades. Un exemple par famille peut apparaître dans plusieurs rues. Cette mesure est distincte du dessin des plans en losanges. Les seuils, les sonneries, les chemins en hauteur et les arrêts des sauvegardes antérieures restent à leur place.
+Les 525 rues couvrent les 24 univers originaux et 501 autres quartiers. Leur tracé latéral se compose de neuf secteurs choisis à la main, avec 26 familles de façades. Un exemple par famille peut apparaître dans plusieurs rues. Cette mesure est distincte du dessin des plans en losanges. Les seuils, les sonneries, les chemins en hauteur et les arrêts des sauvegardes antérieures restent à leur place.
 
 Sur le [retour de la liaison des hangars](promenades.html?world=Halo&traverse=1&west=1), les deux quais encadrent une crête à cinq niveaux. Depuis le phare, remonte vers les ruines, passe sous le mât et saute vers le hangar. La navette rejoint la grève tout en bas.
 
