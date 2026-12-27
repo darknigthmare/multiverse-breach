@@ -44,3 +44,6 @@ body { margin:0; }
 #training article button.practice-counter:not(:last-child) { border-radius:0; }
 #training article button[data-worksite-demo] { background:#12283a; color:#95eeff; }
 #training article button[data-wing="1"] { background:#312537; color:#ffd199; }
+.lane-exports summary { cursor:pointer; padding:6px; color:#91e7cd; }
+.lane-exports div { display:flex; flex-wrap:wrap; gap:5px; }
+.lane-exports select { flex:1; min-width:118px; min-height:44px; color:#ddfffc; background:#0b1528; }

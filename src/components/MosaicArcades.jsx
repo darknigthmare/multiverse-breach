@@ -1,3 +1,5 @@
+import MosaicLanes from './MosaicLanes.jsx';
+import { lanesFor, laneRecord } from '../game/mosaicLanes.js';
 import { galleryStair } from '../game/mosaicGallery.js';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import { counterOutfit, guildFor } from '../game/mosaicCounter.js';
@@ -21,7 +23,7 @@ const keys={arrowleft:'L',arrowright:'R',arrowup:'U',arrowdown:'D',a:'L',q:'L',d
   b:'B',n:'N',1:'1',2:'2',3:'3',4:'4',5:'5',6:'6',c:'C',e:'E',h:'H',g:'G',r:'R',t:'W'};
 const controls=[['L','←','Gauche','Left'],['U','↑','Haut','Up'],['D','↓','Bas','Down'],['R','→','Droite','Right']];
 
-function View({plan,s,previous,progress,walk,frozen,title}){
+function View({plan,s,previous,progress,walk,frozen,title,restored}){
   const scene=useRef(null),map=useRef(null),surface=useRef(null),offset=useRef(null);
   useLayoutEffect(()=>{
     const canvas=scene.current.ownerDocument.createElement('canvas');
@@ -49,7 +51,7 @@ function View({plan,s,previous,progress,walk,frozen,title}){
     function draw(ms){
       if(ms-last>40 || !last){
         const mix=still.matches?1:Math.min(1,Math.max(0,ms-start)/(ride?580:100));
-        offset.current=paintArcade(c,plan,s,canvas,sky,scout,still.matches?0:ms*.06,previous,mix,deck,station);
+        offset.current=paintArcade(c,plan,s,canvas,sky,scout,still.matches?0:ms*.06,previous,mix,deck,station,restored);
         last=ms;
       }
       if(!still.matches)frame=requestAnimationFrame(draw);
@@ -72,7 +74,7 @@ function View({plan,s,previous,progress,walk,frozen,title}){
       narrow.removeEventListener('change',render);
       still.removeEventListener('change',render);
     };
-  },[plan,s,previous,frozen,progress]);
+  },[plan,s,previous,frozen,progress,restored]);
   function pick(e){
     const c=e.currentTarget,r=c.getBoundingClientRect();
     const x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;
@@ -89,12 +91,16 @@ function View({plan,s,previous,progress,walk,frozen,title}){
   </div>;
 }
 
-export default function MosaicArcades({room,id,wing,lang,progress,practice=false,sessionPaused=false,onCommand,onDismiss,onTone}){
-  const dialog=useRef(null);
+export default function MosaicArcades({room,id,wing,lang,progress,practice=false,openLane=false,laneExports,sessionPaused=false,onCommand,onDismiss,onTone}){
+  const dialog=useRef(null),laneInput=useRef(null);
+  const [lanes,setLanes]=useState(openLane);
   const plan=arcadePlan(room),i=lang==='fr'?0:1,t=(a,b)=>i?b:a;
   const [trip,setTrip]=useState(()=>({s:enterArcade(plan,wing),moves:''}));
   const [paused,setPaused]=useState(false),[queue,setQueue]=useState(''),[hint,setHint]=useState('');
   const frozen=paused||sessionPaused;
+  const lanePlan=lanesFor(plan);
+  const history=progress.cityLanes?.[id];
+  const laneBook=React.useMemo(()=>laneRecord(lanePlan,history),[lanePlan,history]);
   const {s,moves,previous}=trip;
   const inCab=!!s.cab,inCourt=!!s.court,upstairs=!!s.court?.upper;
   const choosing=upstairs&&s.favor===2&&s.court.at===courtFor(plan).gallery.stalls[1].at;
@@ -145,6 +151,10 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
           'Blue · stairs. Gold · goal. If a bridge swings shut, take the eaves.'):
           t('Les trois losanges turquoise dorent le fanion. Le phare des toits lui ajoute une étoile.',
             'Three turquoise diamonds gild your pennant. The rooftop beacon adds a star.'));
+  function visitLane(){
+    if(frozen || s.high || s.level || s.court || document.hidden)return;
+    setQueue('');setLanes(true);
+  }
   function pause(){
     setQueue('');setPaused(p=>!p);
   }
@@ -163,10 +173,11 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
   },[sessionPaused]);
   useEffect(()=>{
     if(!sessionPaused){
+      if(lanes && !frozen)return;
       const key=frozen?'pause':'go';
       dialog.current.querySelector('[data-arcade-'+key+']')?.focus({preventScroll:true});
     }
-  },[frozen,sessionPaused,inCab,inCourt,upstairs,choosing]);
+  },[frozen,sessionPaused,inCab,inCourt,upstairs,choosing,lanes]);
 
   function command(type){return onCommand({type,wing,world:room.world,moves});}
   function reset(){
@@ -299,13 +310,14 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
     setTrip({s:next,moves:moves+key,previous:s.level!==next.level?next.at:s.at});
   }
   useEffect(()=>{
-    if(!queue || frozen)return;
+    if(!queue || frozen || lanes)return;
     const timer=setTimeout(()=>act(queue[0],queue.slice(1)),130);
     return ()=>clearTimeout(timer);
   });
   function back(){
     if(sessionPaused)return;
     if(paused)pause();
+    else if(lanes)laneInput.current?.leave();
     else if(queue)setQueue('');
     else if(s.cab)act('C');
     else if(s.court)act('B');
@@ -314,10 +326,15 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
   function keydown(event){
     if(event.altKey || event.ctrlKey || event.metaKey)return;
     const key=/^Digit[1-6]$/.test(event.code)?event.code.slice(-1):event.key.toLowerCase();
-    if(!Object.hasOwn(keys,key) && key!=='escape' && key!=='p')return;
+    if(lanes && !['p','escape','v'].includes(key)){
+      laneInput.current?.keydown(event);
+      return;
+    }
+    if(!Object.hasOwn(keys,key) && key!=='escape' && key!=='p' && key!=='v')return;
     event.preventDefault();event.stopPropagation();
     if(event.repeat || sessionPaused)return;
-    if(key==='escape')back();
+    if(key==='escape' || (key==='v' && lanes))back();
+    else if(key==='v')visitLane();
     else if(key==='p')pause();
     else if(key==='r')reset();
     else act(keys[key]);
@@ -325,20 +342,23 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
   return <dialog className="mb-arcades" data-arcade={wing} data-arcade-turn={s.turn} data-arcade-pos={s.at}
     data-arcade-cab={s.cab?s.cab.path.length-1:undefined} data-arcade-scenic={!!s.scenic}
     data-arcade-overture={!!s.overture} data-arcade-attuned={s.attuned||0}
-    data-arcade-favor={s.favor||0} data-arcade-floor={upstairs?'gallery':s.court?'court':s.level||(s.high?'roof':'street')} data-arcade-repaired={!!s.repaired} data-arcade-pass={!!s.ticket} data-arcade-lights={s.lights} data-arcade-beacon={s.beam}
+    data-arcade-favor={s.favor||0} data-arcade-floor={lanes?'lanes':upstairs?'gallery':s.court?'court':s.level||(s.high?'roof':'street')} data-arcade-repaired={!!s.repaired} data-arcade-pass={!!s.ticket} data-arcade-lights={s.lights} data-arcade-beacon={s.beam}
     data-arcade-glass={s.glass} data-arcade-sold={s.sold} ref={dialog} aria-labelledby="arc-title"
     onKeyDown={keydown} onCancel={e=>{e.preventDefault();back();}}>
     <header>
       <div><small>{room.world} · {practice?t('Essai','Practice'):guild.name}</small>
-        <h2 id="arc-title">Arcades · {1+wing} → {2-wing}</h2></div>
+        <h2 id="arc-title">{lanes?lanePlan.title[i]:<>Arcades · {1+wing} → {2-wing}</>}</h2></div>
       <button type="button" data-arcade-pause onClick={pause}>{frozen?t('Reprendre','Resume'):'Pause'}</button>
-      <button type="button" data-arcade-back onClick={back}>{t('Retour','Back')}</button>
+      <button type="button" data-arcade-back onClick={back}>{lanes?'Arcades · V':t('Retour','Back')}</button>
     </header>
-    <div className="arc-panels" hidden={frozen}>
+    {lanes?<div hidden={frozen}>
+      <MosaicLanes ref={laneInput} arcade={plan} {...{id,lang,wing,progress,frozen,onCommand,onTone}}
+        onLeave={()=>setLanes(false)}>{laneExports}</MosaicLanes>
+    </div>:<div className="arc-panels" hidden={frozen}>
       {s.court?<MosaicArcadesCourt plan={plan} s={s} lang={lang} paused={frozen} exhausted={exhausted}
         progress={progress} previous={previous} act={act} walk={walk} queue={queue} hint={hint}/>:
       s.cab?<MosaicArcadesLine plan={plan} s={s} lang={lang} paused={frozen} exhausted={exhausted} act={act} hint={hint}/>:<>
-      <View plan={plan} s={s} previous={previous??s.at} progress={progress} frozen={frozen} walk={walk} title={plan.name[i]+(local?' · '+activity:s.high?t(' · Toits',' · Roofs'):'')}/>
+      <View plan={plan} restored={laneBook.done} s={s} previous={previous??s.at} progress={progress} frozen={frozen} walk={walk} title={plan.name[i]+(local?' · '+activity:s.high?t(' · Toits',' · Roofs'):'')}/>
       <section>
         <div className="arc-state"><b>{activity} · {local?local.step+'/4':(s.high?lanterns:Math.min(3,s.sold+1))+'/3'}</b>
           <span>{s.turn}/{arcLimit}</span><b>◆ {count}/3</b></div>
@@ -370,6 +390,10 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
             onClick={()=>act(key)}>{symbol}</button>)}
           <button type="button" data-arcade-key="W" onClick={()=>act('W')}>{t('Attendre','Wait')} · T</button>
         </div>
+        {!s.high && !s.level && <button className="arc-lanes" type="button" onClick={visitLane} data-arcade-key="V">
+          {laneBook.parked?t('Reprendre la venelle','Resume side street'):t('Venelle','Side street')} · V
+          {laneBook.done===3?' · 2/2':laneBook.done?' · 1/2':''}
+        </button>}
         <p className="arc-token">{s.sold===0?t('Bon de la guilde','Guild voucher'):s.sold===1?guild.material:
           s.sold===2?plan.gates[wing].article[i]:t('Colis livré','Delivered')} · {plan.name[i]}</p>
         <p>{guide}</p>
@@ -381,8 +405,8 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
         </div>
       </section>
       </>}
-    </div>
+    </div>}
     {frozen&&<p className="arc-paused">{t('En pause · reprendre avec P','Paused · press P to resume')}
-      <br/>{guide}<br/>{plan.name[i]}</p>}
+      <br/>{lanes?lanePlan.incident[i]:guide}<br/>{plan.name[i]}</p>}
   </dialog>;
 }

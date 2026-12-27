@@ -138,6 +138,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const suits=interiors.filter(e=>e.challenge.descent).length;
   const crests=interiors.filter(e=>e.challenge.sanctum?.best).length;
   const camps=interiors.filter(e=>e.challenge.sanctum?.turn).length;
+  const showingLanes=['lanes','parkedLanes','builtLanes'].includes(filter);
+  const completedLanes=interiors.filter(e=>e.challenge.lane?.count===2).length;
+  const parkedLanes=interiors.filter(e=>e.challenge.lane?.parked).length;
+  const projects=interiors.reduce((n,e)=>n+(e.challenge.lane?.count||0),0);
   const showingSanctums=['sanctums','camps','crests'].includes(filter);
   const matchWing=worksiteFilter(filter);
   const wings=interiors.flatMap(e=>e.challenge.wings || []);
@@ -225,6 +229,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <option value="depths">{fr?'Souterrains à terminer':'Unfinished vaults'} · {interiors.length-suits}</option>
               <option value="sanctums">{fr?'Sanctuaires ouverts à terminer':'Open sanctums to clear'} · {suits-crests}</option>
               <option value="camps">{fr?'Sanctuaires à reprendre':'Resume sanctums'} · {camps}</option>
+              <option value="lanes">{fr?'Venelles · À restaurer':'Side streets · Pending'} · {interiors.length-completedLanes}</option>
+              <option value="parkedLanes">{fr?'Venelles · À reprendre':'Side streets · Resume'} · {parkedLanes}</option>
+              <option value="builtLanes">{fr?'Venelles · Restaurées':'Side streets · Restored'} · {completedLanes}</option>
               <option value="arcades">{fr?'Arcades à traverser':'Arcades to cross'} · {wings.length-flags}</option>
               <option value="gilding">{fr?'Fanions à dorer':'Pennants to gild'} · {flags-gilded}</option>
               <option value="orders">{fr?'Étage · Commandes à prendre':'Upper floor · Open orders'} · {wings.length-orders}</option>
@@ -263,6 +270,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
       {filter==='depths' && <p data-depths-total="">
         {fr?'Tenues Nexus de l’éclaireur':'Nexus scout suits'} · {suits}/{interiors.length} · {percent(suits,interiors.length)}
         {' · '}{fr?'Plan du quartier → Annexe et souterrain':'District map → Annex and underground'}
+      </p>}
+      {showingLanes && <p data-lane-total="">
+        {fr?'Ouvrages restaurés':'Restored crossings'} · {projects}/{interiors.length*2} · {percent(projects,interiors.length*2)}
+        {' · '}{fr?'Venelles terminées':'Complete side streets'} · {completedLanes}/{interiors.length}
       </p>}
       {arcades && <p data-arcade-total="">
         {fr?'Fanions':'Pennants'} · {flags}/{wings.length} · {percent(flags,wings.length)}
@@ -317,6 +328,10 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               </small>}
               {(filter==='guardians' || filter==='counters') && entry.challenge && <small data-guardian-label="">
                 {entry.challenge.guardian} · {entry.challenge.counter?entry.challenge.wins+'/2':fr?'Verrouillé':'Locked'}
+              </small>}
+              {showingLanes && entry.challenge?.lane && <small data-lane-label="">
+                {entry.challenge.lane.title} · {entry.challenge.lane.count}/2
+                {entry.challenge.lane.parked && (fr?' · Reprendre':' · Resume')}
               </small>}
               {matchWing && entry.challenge?.wings?.filter(matchWing).map(w=>
                 <small key={w.wing} data-wing-label={w.wing}>

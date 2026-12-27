@@ -1,4 +1,4 @@
-import { arcadeRecord, transactArcade } from './mosaicArcades.js';
+import { arcadeRecord, transactArcade, laneSummary } from './mosaicArcades.js';
 import { worksiteFor, worksiteRecord, transactWorksite, wingEntrance } from './mosaicWorksites.js';
 import { sanctumActions, sanctumSummary } from './mosaicSanctum.js';
 import { clearedDescent } from './mosaicDescent.js';
@@ -60,6 +60,7 @@ export function trialSummary(district, progress, lang) {
       const passage=arcadeRecord(progress,district.id,room,wing);
       return {wing,label:site.name[i],location:site.location[i],passage,...score};
     });
+    summary.lane=laneSummary(progress,district.id,room,lang);
     summary.guardian=guildFor(room,lang).name;
     summary.descent=clearedDescent(progress,district.id,room);
     if(summary.descent)summary.sanctum=sanctumSummary(progress,district.id,room,lang);
@@ -241,14 +242,15 @@ export function visitWorksite(trial,district,layout,obstacles,wing){
   return {...startDistrictTrial(stop,district.id,{}),counter:true,roomOnly:true,next:1,site};
 }
 
-export function visitArcade(trial,district,layout,obstacles,wing){
+export function visitArcade(trial,district,layout,obstacles,wing,openLane=false){
   const run=visitWorksite(trial,district,layout,obstacles,wing);
   const exit=visitWorksite(trial,district,layout,obstacles,1-wing);
   if(!run || !exit)return null;
-  const title=format('Arcades · '+run.site.location[0],'Arcades · '+run.site.location[1]);
+  const title=openLane?format('Venelle · '+run.site.location[0],'Side street · '+run.site.location[1]):
+    format('Arcades · '+run.site.location[0],'Arcades · '+run.site.location[1]);
   const point={...trialPoint(run),...title};
   const task={...run.trial,title,points:[run.trial.points[0],point]};
-  return {...run,trial:task,arcade:true,exit:trialPoint(exit)};
+  return {...run,trial:task,arcade:true,openLane,exit:trialPoint(exit)};
 }
 
 export function commandCounter(run,progress,districtId,player,obstacles,command){
@@ -362,7 +364,8 @@ export function trialReading(run, player, obstacles, lang) {
   const nearby = trialInReach(run,player,obstacles);
   let title = trialText(point,lang);
   if (nearby && point.hold) title = (lang === 'fr' ? 'Immobile' : 'Hold still') + ' · ' + Math.floor(100*run.held/point.hold) + ' %';
-  if(nearby && run.arcade)title=lang==='fr'?'E · Entrer sous les arcades':'E · Enter the arcades';
+  if(nearby && run.openLane)title=lang==='fr'?'E · Rejoindre la venelle':'E · Enter the side street';
+  else if(nearby && run.arcade)title=lang==='fr'?'E · Entrer sous les arcades':'E · Enter the arcades';
   else if(nearby && run.site)title='E · '+run.site.name[lang==='fr'?0:1];
   else if(nearby && run.depths)title=lang==='fr'?'E · Entrer dans l’annexe':'E · Enter annex';
   else if(nearby && run.counter)title=lang==='fr'?'E · Ouvrir le comptoir':'E · Open counter';

@@ -1,0 +1,101 @@
+dialog.mb-arcades[data-arcade-floor="lanes"] {
+  width: min(96vw, 1472px);
+  max-width: 100%;
+  border-color: #5da59b;
+  background: #0c192a;
+}
+.mb-arcades button.arc-lanes {
+  color: #b4ffe1;
+  background: linear-gradient(110deg,#124d4e,#163342);
+  border-color: #4ea894;
+}
+.lane-panels {
+  display:grid;
+  grid-template-columns: minmax(0, 2.45fr) minmax(306px, 1fr);
+  align-items: center;
+}
+.lane-scene { position:relative; min-width:0; }
+.lane-scene canvas {
+  width:100%;
+  height:auto;
+  display:block;
+  touch-action:manipulation;
+  cursor:crosshair;
+}
+.lane-scene button,.lane-compass {
+  position:absolute;
+  top:12px;
+  right:12px;
+  background:#061526e6;
+  color:#e7fff8;
+  border:1px solid #73c2be;
+}
+.lane-compass {
+  right:auto;
+  left:12px;
+  padding:6px 10px;
+  border-radius:4px;
+  font:700 13px ui-monospace, monospace;
+  color:#a0ffe9;
+  pointer-events:none;
+}
+.lane-panels section {
+  min-width:0;
+  display:grid;
+  align-content:center;
+  gap:15px;
+  padding:clamp(14px,1.8vw,28px);
+}
+.lane-head,.lane-footer,.lane-status,.lane-pad,.lane-actions { display:flex; align-items:center; gap:7px; }
+.lane-head,.lane-footer {justify-content:space-between}
+.lane-head strong { color:#ffdd94; font:750 19px/1.26 system-ui; }
+.lane-head small { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lane-status { font:700 13px system-ui; flex-wrap:wrap; }
+.lane-status b,.lane-status i {
+  color:#c7e4f8;
+  font-style:normal;
+  background:#1b3046;
+  padding:6px 8px;
+  border-radius:4px;
+}
+.lane-status [data-lit=true] {background:#164a45;color:#9bffdf}
+.lane-notes {display:flex;gap:3px;margin-inline-start:auto}
+.lane-notes [data-current=true] {color:#05263a;background:#ffdd94}
+.lane-help { min-height:4.2em; color:#e4eff8; }
+.lane-actions button,.lane-pad button { flex:1; padding-inline:5px; }
+.lane-actions .arc-main,.lane-votes button {
+  flex:2;
+  background:#ffd275;
+  color:#101e31;
+  border-color:#ffe8b2;
+}
+.lane-actions .arc-main:hover,.lane-votes button:hover {background:#ffe5a7}
+.lane-pad button { font-size:22px; background:#142a40; }
+.lane-pad button[data-lane-reset-box] {flex:2; font-size:13px}
+.lane-story { background:#091423; border-left:3px solid #6bddc7; color:#b5eee6; padding:10px; font-size:14px; }
+.lane-footer {color:#bed3e3;font-size:13px}
+.lane-footer button { flex-shrink:0; }
+.lane-votes {display:grid;gap:6px}
+.lane-votes button:last-child {color:#102f3b;background:#94f3d9;border-color:#c3ffed}
+.lane-votes button:disabled {background:#123544;color:#b9ebdf;border-color:#547e82;cursor:default}
+@media (max-width:820px) and (min-height:521px), (max-width:659px) {
+  dialog.mb-arcades[data-arcade-floor="lanes"] {width:100%}
+  .lane-panels {grid-template-columns:1fr}
+  .lane-panels section {gap:8px;padding:12px}
+  .lane-head strong {font-size:17px}
+  .lane-help {min-height:0;font-size:14px}
+  .lane-compass {top:6px;left:6px}
+  .lane-scene button {top:6px;right:6px}
+}
+@media (max-height:730px) {
+  .lane-panels section {gap:6px;padding:8px}
+  .lane-head strong {font-size:15px}
+  .lane-status b,.lane-status i {padding:3px 6px}
+  .lane-help {min-height:0;font-size:14px}
+  .lane-story {padding:7px;font-size:13px}
+}
+@media (max-height:520px) and (min-width:660px) {
+  .lane-panels {grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);align-items:start}
+  .lane-story,.lane-footer span {display:none}
+  .lane-footer {justify-content:flex-end}
+}

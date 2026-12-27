@@ -1,4 +1,4 @@
-import { arcadeRecord } from '../game/mosaicArcades.js';
+import { arcadeRecord,laneSummary } from '../game/mosaicArcades.js';
 import { worksiteRecord } from '../game/mosaicWorksites.js';
 import MosaicCityClock from './MosaicCityClock.jsx';
 import MosaicDistrictTrial, { TrialMapPins } from './MosaicDistrictTrial.jsx';
@@ -86,6 +86,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
   const trial = ink && onTrial && (trialRun?.trial || districtTrial(district,layout,scenery));
   const worksites=trial && !trialRun && !run && !flowRun?[0,1].map(wing=>
     visitWorksite(trial,district,layout,obstacles,wing)).filter(Boolean):[];
+  const lane=worksites.length===2 && laneSummary(progress,district.id,worksites[0].trial.interior,lang);
   const destination = stops?.find(item => item.key === picked) ?? scenery.find(item => item.key === picked);
   const focus = destination?.prop;
   const point = destination?.point;
@@ -230,6 +231,12 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         <span>{fr?'Entrée':'Entrance'} · {site.location[fr?0:1]}</span>
       </button>;
     })}</div>}
+    {lane && <div className="mosaic-wing-list mosaic-lane-visit">
+      <button type="button" data-lane-walk onClick={()=>onTrial('lane',0)}>
+        <b>{fr?'Venelle':'Side street'} · {lane.title} · {lane.count}/2</b>
+        <span>{lane.parked?(fr?'Reprendre la visite':'Resume visit'):(fr?'Rejoindre la rue':'Walk to the lane')} →</span>
+      </button>
+    </div>}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}
       run={trialRun} lang={lang} blocked={!!run || !!flowRun} onSelect={onTrial} onWalk={onWalk} />}
     <div className="mosaic-plan-instructions">

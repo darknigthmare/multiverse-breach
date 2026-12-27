@@ -198,3 +198,5 @@
 .mosaic-wing-list button:last-child :is(b,span:last-child) { color:#ffd199; }
 .mosaic-wing-list button span:last-child { font-size:.86em; }
 .mosaic-wing-list button:focus-visible { outline:3px solid white; }
+.mosaic-wing-list.mosaic-lane-visit { grid-template-columns: minmax(0,1fr); }
+.mosaic-wing-list.mosaic-lane-visit button { border-color:#4bc7ac; }

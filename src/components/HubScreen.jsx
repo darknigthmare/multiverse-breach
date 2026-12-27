@@ -3471,12 +3471,12 @@ function MosaicCityHub({
     const progress = characterMissionsRef.current;
     const destination = action === 'arch' && openArch(trial,state,district.id,progress,id);
     if (action === 'arch' && !destination) return false;
-    const revisit=action==='arcade'?visitArcade(trial,district,cityLayout,sceneObstacles,id):
+    const revisit=action==='arcade' || action==='lane'?visitArcade(trial,district,cityLayout,sceneObstacles,id,action==='lane'):
       action==='worksite'?visitWorksite(trial,district,cityLayout,sceneObstacles,id):
       action==='depths'?visitDepths(trial,district.id,progress,cityLayout):
       action==='counter'?visitCounter(trial,district.id,progress):
       action==='room' && revisitInterior(trial,district.id,progress);
-    if(['room','counter','depths','worksite','arcade'].includes(action) && !revisit)return false;
+    if(['room','counter','depths','worksite','arcade','lane'].includes(action) && !revisit)return false;
     clearCityDestination();
     setResidentTarget(null);
     setJourneyRequest(null);
@@ -3798,7 +3798,7 @@ function MosaicCityHub({
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
       {roofOpen && office && <WindowPortal post={office} lang={lang} progress={postalProgress} update={onPostalProgress} close={()=>setRoofOpen(false)}/>}
-      {workshopRun?.counter && <CityCounter arcade={workshopRun.arcade} site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
+      {workshopRun?.counter && <CityCounter arcade={workshopRun.arcade} openLane={workshopRun.openLane} site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
         lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
         onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
           if(stateRef.current.trialRun===workshopRun)stateRef.current.trialRun=null;

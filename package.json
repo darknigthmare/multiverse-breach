@@ -20,6 +20,7 @@
     "test:revers": "python3 scripts/bibleCite/revers.py",
     "test:dawn": "python3 scripts/bibleCite/dawn.py",
     "test:night": "python3 scripts/bibleCite/nightTrain.py --all",
+    "test:lanes": "python3 scripts/bibleCite/lanes.py",
     "test:arcades": "node --test --test-concurrency=2 scripts/mosaicArcades*.test.mjs scripts/mosaicGallery.test.mjs scripts/mosaicCityAtlas.test.mjs",
     "test:glass": "node --test --test-concurrency=1 scripts/stainedGlass.test.mjs scripts/glassTactics.test.mjs",
     "test:hunts": "node --test --test-concurrency=1 scripts/districtHunts.test.mjs scripts/modeObjectives.test.mjs scripts/mosaicWorksites.test.mjs scripts/nexusStandInMoves.test.mjs scripts/expeditionMantles.test.mjs",

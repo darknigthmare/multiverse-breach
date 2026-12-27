@@ -1,3 +1,5 @@
+import { laneWorks } from './mosaicLanesStories.js';
+import { laneRecord, lanesFor, transactLane } from './mosaicLanes.js';
 import { courtStep, previousCourtPlan } from './mosaicArcadesCourt.js';
 import { districtRoute } from './districtRpgSites.js';
 import { getUniverseHubId } from './mosaicHubId.js';
@@ -266,6 +268,13 @@ function replay(plan,wing,moves){
   }
   return atArcadeExit(plan,s)?s:null;
 }
+export function laneSummary(progress,id,room,lang) {
+  const title=(laneWorks[room.world]?.[3] || districtRoute(room.world)[0])[lang==='fr'?0:1];
+  const entry=progress?.cityLanes?.[id];
+  const record=entry && laneRecord(lanesFor(arcadePlan(room)),entry);
+  return {title,count:record?.runs.length || 0,parked:Boolean(record?.parked)};
+}
+
 export function arcadeRecord(progress,id,room,wing){
   const entry=progress?.cityArcades?.[id]?.[wing];
   if(!room || ![0,1].includes(wing) || entry?.world!==room.world ||
@@ -301,6 +310,9 @@ export function transactArcade(progress,id,room,wing,command){
   if(!room || ![0,1].includes(wing) || command?.world!==room.world || wing!==command.wing ||
     (id!==room.world && id!==getUniverseHubId(room.world)))return null;
   const {world}=room;
+  if (command.type==='restoreLane' || command.type==='parkLane') {
+    return transactLane(progress,id,arcadePlan(room),command);
+  }
   const record=arcadeRecord(progress,id,room,wing);
   const slot=progress.cityOutfit?.pennant;
   const outfit=pennant=>({...progress.cityOutfit,pennant});

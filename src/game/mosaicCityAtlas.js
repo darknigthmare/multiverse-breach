@@ -177,6 +177,10 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
   return index.entries.filter(({ district, complete, count, views, photos, challenge }) => {
     const wings=challenge?.wings || [];
     if(matchWing && !wings.some(matchWing))return false;
+    const lane=challenge?.lane;
+    if(filter==='lanes' && (!lane || lane.count===2))return false;
+    if(filter==='parkedLanes' && !lane?.parked)return false;
+    if(filter==='builtLanes' && lane?.count!==2)return false;
     if(filter==='depths' && (!challenge?.interior || challenge.descent))return false;
     const sanctum=challenge?.sanctum;
     if(filter==='sanctums' && (!sanctum || sanctum.best))return false;
@@ -201,7 +205,7 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if (filter === 'stories' && !getCityStory(district.universe)) return false;
     if (filter === 'adapted' && (originalWalk(district.universe) || !getCustomCityCore(district))) return false;
     if (!words.length) return true;
-    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label, challenge?.interior, challenge?.mode, challenge?.guardian, sanctum?.name, challenge?.workshop, challenge?.next,
+    const text = searchable([district.label, district.universe, district.place?.name, district.place?.landmark, challenge?.label, challenge?.interior, lane?.title, challenge?.mode, challenge?.guardian, sanctum?.name, challenge?.workshop, challenge?.next,
       ...(matchWing?wings.filter(matchWing):wings).flatMap(w=>[w.label,w.location]),
       ...views.map(view => view.title)].join(' '));
     return words.every(word => text.includes(word));

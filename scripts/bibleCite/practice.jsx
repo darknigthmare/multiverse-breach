@@ -1,3 +1,4 @@
+import { exportLane } from './laneLayers.mjs';
 import MosaicArcades from '../../src/components/MosaicArcades.jsx';
 import { arcadeRecord, transactArcade } from '../../src/game/mosaicArcades.js';
 import MosaicWorksite from '../../src/components/MosaicWorksite.jsx';
@@ -27,7 +28,37 @@ const incomingArcade=!incomingSite && incoming && ['1','2'].includes(params.get(
 const directSanctum=!incomingArcade && !incomingSite && params.has('sanctum');
 const directDepths=!incomingArcade && !incomingSite && !directSanctum && params.has('depths');
 const directCounter=!incomingArcade && !incomingSite && !directSanctum && !directDepths && params.has('counter');
+// The guide has a private practice slot. Never read or replace a game save.
+const lanePracticeKey='mb-bible-venelles-1';
+function loadLanes(){
+  try {
+    const data=JSON.parse(localStorage.getItem(lanePracticeKey));
+    if(data && typeof data==='object' && !Array.isArray(data))return data;
+  }catch{ /* Practice in memory when the browser denies storage. */ }
+  return {};
+}
 const loan={[sanctumPractice]:true,streetEvents:Object.fromEntries(list.map(r=>[r.world,7]))};
+
+function LaneExports({world,fr}) {
+  const [file,setFile]=useState('facade-A');
+  const layerNames=['facade-A','facade-B','facade-C','ciel','fond-interieur',
+    ...['rue','livree','A','B','C'].flatMap(label=>[label+'-sol',label+'-architecture'])];
+  function download() {
+    const {metadata,images}=exportLane(world,true);
+    const link=document.createElement('a');
+    link.download=metadata.id+'-'+file+(file==='plan'?'.json':'.png');
+    link.href=file==='plan'?'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(metadata,null,2))
+      :'data:image/png;base64,'+images[file];
+    link.click();
+  }
+  return <details className="lane-exports"><summary>{fr?'Calques et plan':'Layers and layout'}</summary>
+    <div><select data-lane-file value={file} aria-label={fr?'Calque':'Layer'} onChange={event=>setFile(event.target.value)}>
+      {layerNames.map(name=><option key={name}>{name}</option>)}
+      <option value="plan">plan.json</option>
+    </select>
+    <button type="button" onClick={download} data-lane-download>{fr?'Télécharger':'Download'}</button></div>
+  </details>;
+}
 
 function Preview({room}){
   const canvas=useRef(null);
@@ -47,7 +78,7 @@ export default function Practice(){
   const [lang,setLang]=useState(params.get('lang')==='en'?'en':'fr'),[query,setQuery]=useState(''),[mode,setMode]=useState('');
   const [page,setPage]=useState(incoming?Math.floor(list.indexOf(incoming)/pageSize):0);
   const [room,setRoom]=useState(incomingArcade||incomingSite||directSanctum||directCounter||directDepths?null:incoming),[records,setRecords]=useState({});
-  const [counter,setCounter]=useState(directCounter?incoming:null),[progress,setProgress]=useState(loan);
+  const [counter,setCounter]=useState(directCounter?incoming:null),[progress,setProgress]=useState(()=>({...loan,cityLanes:loadLanes()}));
   const [sanctum,setSanctum]=useState(directSanctum?incoming:null);
   const [arcade,setArcade]=useState(incomingArcade);
   const [worksite,setWorksite]=useState(incomingSite);
@@ -63,6 +94,10 @@ export default function Practice(){
       const next=transactArcade(progress,arcade.room.world,arcade.room,arcade.wing,command);
       if(!next)return false;
       setProgress(next);
+      if(next.cityLanes!==progress.cityLanes){
+        try{localStorage.setItem(lanePracticeKey,JSON.stringify(next.cityLanes));}
+        catch{ /* Commands still work in memory. */ }
+      }
       if(command.type==='crossArcade')setArcade(null);
       return true;
     }
@@ -137,7 +172,8 @@ export default function Practice(){
     </div>
     {!items.length && <button onClick={()=>{setMode('');setQuery('');}}>{fr?'Afficher toutes les salles':'Show all rooms'}</button>}
     {arcade && <MosaicArcades wing={arcade.wing} room={arcade.room} id={arcade.room.world} progress={progress}
-      lang={lang} practice onDismiss={()=>setArcade(null)} onCommand={transact}/>}
+      laneExports={<LaneExports world={arcade.room.world} fr={fr}/>}
+      lang={lang} practice openLane={arcade===incomingArcade && params.has('venelles')} onDismiss={()=>setArcade(null)} onCommand={transact}/>}
     {worksite && <MosaicWorksite site={worksite} room={interiorFor(worksite.world)} id={worksite.world} progress={progress}
       lang={lang} practice onDismiss={()=>setWorksite(null)} onCommand={transact}/>}
     {sanctum && <MosaicSanctum room={sanctum} id={sanctum.world} progress={progress} lang={lang}

@@ -326,7 +326,7 @@ function rooftop(c,plan,s,deck,frame,bob,mix){
   }
 }
 
-export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck,station){
+export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck,station,restored=0){
   const width=c.canvas.width/2,strip=44,h=c.canvas.height/2-strip;
   const u=Math.round(px(s.at)*mix+px(previous)*(1-mix));
   const v=Math.round(py(s.at)*mix+py(previous)*(1-mix));
@@ -343,6 +343,21 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck,sta
     paintStation(c,plan,s,previous,frame,mix,bob,u);
   }else{
     street(c,plan,s,base,deck,x,y,width,h,goal,u,v,frame,bob,mix);
+    if(!s.high && restored) {
+      // The lanterns at both entrances remember the works on the side street
+      // without changing the collision grid of an archived delivery.
+      for(const [k,p] of plan.end.entries()) {
+        for(const j of [0,1]) {
+          const ax=px(p)+(k?22:-22),ay=py(p)-18+36*j;
+          const color=j?sun:mint;
+          panel(c,ax-5,ay-6,11,14,ink,plan.palette[2]);
+          if(restored&(1<<j)) {
+            glow(c,ax,ay,19,color);
+            gem(c,ax,ay,4,color);
+          }
+        }
+      }
+    }
   }
   const active=Math.abs(px(goal)-u)<=126 && Math.abs(py(goal)-v)<=96;
   if(active && s.at!==goal)gem(c,px(goal),py(goal)-14+bob,4,sun);
