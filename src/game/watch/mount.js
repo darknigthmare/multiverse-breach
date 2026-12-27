@@ -76,7 +76,7 @@ export function mountWatch(root,plan,options){
   hud.sync(session.snapshot());
   id=win.requestAnimationFrame(frame);
   return {
-    session,run,
+    session,run,scene:display.scene,
     pause(value){paused=value;reconcile();},
     redraw:()=>display.refresh(),
     capture:()=>paint(win.performance.now(),true),

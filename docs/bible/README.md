@@ -81,7 +81,7 @@ Dans la [visite du Bathyphone](cite.html?line=1&hour=18:30#universe-thalassa-mn-
 | [La grande traverse](promenades.html?traverse=1&world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Prends les trois plis en passant sur les balcons. **G** montre les trois sauts, **R** te rend la main. **Y** ouvre le retour avec trois autres plis. |
 | [La relève](promenades.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Ouvre **Tenue**. Essaie la lanterne et les huit directions avant de partir à pied. |
 | [Planches de marche](passeurs.html?walk#neris_vale) | Compare les deux combinaisons et exporte les 96 poses par tenue. |
-| [Ronde des vigies de Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&sky=dusk) | Parcours les terrasses à hauteur de rue. G conduit au pupitre, E l’ouvre, 1 à 3 tournent les aiguilles. [Lire les commandes](CITE.md#ronde-des-vigies) |
+| [Ronde des vigies de Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&sky=dusk) | Parcours les terrasses à hauteur de rue. G conduit au pupitre, E l’ouvre, 1 à 3 tournent les aiguilles. [Lire les commandes](CITE.md#ronde-des-vigies) · [Exporter les 525 quartiers au choix en GLB et ZIP](CITE.md#garder-une-rue-en-3d) |
 | [Hauts chemins de Thalassa](promenades.html?world=Thalassa%20Mn%C3%A9mique) | Rejoins le Moteur de marée. G te conduit à la prochaine action. E allume la lanterne. |
 | [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
 | [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |

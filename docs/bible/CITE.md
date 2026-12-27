@@ -27,6 +27,14 @@ Dans **Cité → Terminal → Quartier → Explorer en 3D**, prends la ronde ava
 
 **Dix mécanismes.** Antenne, treuil, vanne, foyer, presse, horloge, carillon, miroir, frondaison et registre ont chacun leur silhouette et leur transmission. Pour une tournée parfaite, il faut entre 104 et 161 actions selon le quartier. Le journal conserve la tentative et le meilleur parcours valide. Une nouvelle tentative garde le record. La version hors ligne de la Bible a ses propres emplacements locaux.
 
+### Garder une rue en 3D
+
+Dans la Bible hors ligne, arrête-toi à l’angle souhaité et ouvre **Affichage**. Choisis l’heure, puis télécharge le quartier. Cette opération laisse ta ronde et ton record intacts.
+
+- **Quartier 3D · GLB** conserve la caméra, le soleil et les lampes de la rue. Les quatre textures de façade sont intégrées. Dans Blender, sélectionne un objet, puis rends son maillage indépendant si tu veux modifier une seule copie. Les modèles se mesurent en mètres, avec une travée de 4 m et une montée de 88 cm.
+- **Scène et calques · ZIP** ajoute la vue sans interface, le plan, le vitrail et l’horizon, quatre PNG de matière (albédo, normales, occlusion/rugosité/métal et émission), les consignes de dessin et un relevé JSON. Chaque case ouverte donne ses quatre voisins. Les noms des repères et des postes renvoient directement aux groupes du GLB.
+- Les reflets de l’eau, la météo, le mouvement et les interactions sont calculés dans la page jouable. L’exposition et la puissance des lampes peuvent varier selon le logiciel de lecture.
+
 **Construction.** Les 525 tournées reprennent les 283 548 cases praticables des hauts chemins. Chaque changement de hauteur comporte quatre marches. Les 1 588 repères viennent des maquettes du kart. Les quais, 38 115 maisons de fond, 30 448 plantations et 15 079 lampadaires sont assemblés pour cette vue. Les maisons de fond partagent des familles de formes. Ce décompte mesure la géométrie et les parcours. La comparaison visuelle avec chaque univers reste à mener.
 
 **Affichage.** Dans le jeu, utilise les réglages système. Dans la Bible, ouvre le bouton à curseurs. Les reflets plans concernent les 41 bassins d’eau. Le mode logiciel emploie la même géométrie, une carte d’ombres, un reflet simplifié et un budget de résolution distinct. Le mouvement réduit fige le vent, les particules et le cycle solaire. Une perte de contexte graphique conserve le journal et la position.

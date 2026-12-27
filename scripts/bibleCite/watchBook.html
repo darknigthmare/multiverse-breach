@@ -41,6 +41,10 @@ body,body *{box-sizing:border-box}
 #optics input{width:24px;height:24px;accent-color:#7af3ce;cursor:pointer}
 #optics p{margin:0;color:#bdd2da;font-size:.94em}
 #optics output{font-size:.89em;color:#81f1dc}
+#optics .formats{display:flex;flex-wrap:wrap;gap:7px}
+#optics .formats button{flex:auto;color:#8df9da;border-color:#487e81}
+#optics button:disabled{opacity:.63;cursor:progress}
+#optics output:empty{display:none}
 #optics #apply{background:#ffdf91;color:#071929}
 #fault{position:absolute;inset:30% 5% auto;margin:auto;padding:20px;text-align:center;background:#142639;border:1px solid #ee9b87}
 @media(max-width:850px){#logbar b{display:none}}
@@ -77,6 +81,8 @@ body,body *{box-sizing:border-box}
 <label><span>Météo</span><input id="weather" type="checkbox" checked></label>
 <label><span>Anticrénelage</span><input id="edges" type="checkbox" checked></label>
 <label><span>Mouvements réduits</span><input id="still" type="checkbox"></label>
+<div class="formats"><button id="glb" type="button">Quartier 3D · GLB</button><button id="kit" type="button">Scène et calques · ZIP</button></div>
+<output id="export-state" role="status"></output>
 <output id="details"></output>
 <p id="local">Les rondes de la Bible sont conservées sur cet appareil, séparément du jeu. Sans WebGL, le calcul des reflets, des effets et du vent est simplifié.</p>
 <button id="apply" value="apply">Reprendre</button>

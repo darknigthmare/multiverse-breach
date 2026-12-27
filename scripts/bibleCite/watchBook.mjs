@@ -8,10 +8,11 @@ import { pathToFileURL } from 'node:url';
 // Only the two declaration forms used by this graph are accepted.
 export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
   const scopes=new Map(),pending=new Set();
+  const workshop=new Set(['scripts/bibleCite/watchKit.js','scripts/bibleCite/watchModel.js','scripts/bibleCostumes/packPatterns.js']);
   function visit(path){
     if(pending.has(path))throw Error('Circular watch dependency '+path);
     if(scopes.has(path))return scopes.get(path);
-    if(path!==entry&&!/^src\/game\/[A-Za-z0-9_/-]+\.(js|json)$/.test(path))throw Error('Unexpected dependency '+path);
+    if(path!==entry&&!workshop.has(path)&&!/^src\/game\/[A-Za-z0-9_/-]+\.(js|json)$/.test(path))throw Error('Unexpected dependency '+path);
     const unit={name:'street'+scopes.size,names:new Set(),path,body:''};
     pending.add(path);
     let source=read(path);
@@ -35,7 +36,7 @@ export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
         return 'const {'+properties.join(',')+'}='+child.name+';';
       });
       unit.body=source.replace(/^export\s*\{[^}]+\};/gm,'')
-        .replace(/^export (?=(?:function|class|const)\s)/gm,'');
+        .replace(/^export (?=(?:(?:async )?function|class|const)\s)/gm,'');
       if(/^\s*(?:import|export)\s/m.test(unit.body)||/<\/script/i.test(unit.body))throw Error('Unsupported script '+path);
     }
     pending.delete(path);

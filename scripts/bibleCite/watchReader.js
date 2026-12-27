@@ -1,3 +1,4 @@
+import { watchPackage } from './watchKit.js';
 import { horizonWorlds } from '../../src/game/architecturalHorizons.js';
 import { watchPlan,watchRecord,storeWatch } from '../../src/game/watch/round.js';
 import { mountWatch } from '../../src/game/watch/mount.js';
@@ -41,6 +42,8 @@ function labels(){
   set('local',t('Les rondes de la Bible restent sur cet appareil, séparément du jeu. Sans WebGL, le calcul des reflets, des effets et du vent est simplifié.',
     'These rounds stay on this device in a separate save from the game. Reflections, effects and wind are simplified without WebGL.'));
   set('apply',t('Reprendre','Resume'));
+  set('glb',t('Quartier 3D · GLB','District 3D · GLB'));
+  set('kit',t('Scène et calques · ZIP','Scene and layers · ZIP'));
 }
 function prefs(){
   const mask=channels.reduce((sum,key,i)=>sum+(by(key).checked?1<<i:0),0);
@@ -121,6 +124,7 @@ by('options').addEventListener('click',()=>{
     scene.dataset.quality,scene.dataset.instanced==='1'?t('Instances GPU','GPU instancing'):'',
     Number(scene.dataset.shadow)?t('Ombres ','Shadows ')+scene.dataset.shadow:'',
     Number(scene.dataset.mirror)?t('Miroir ','Mirror ')+scene.dataset.mirror:''].filter(Boolean).join(' · '):'');
+  set('export-state','');
   dialog.showModal();
 });
 dialog.addEventListener('close',()=>{
@@ -129,5 +133,28 @@ dialog.addEventListener('close',()=>{
   current.pause(false);
   root.focus({preventScroll:true});
 });
+let exporting=false;
+async function saveScene(archive){
+  if(exporting||!current)return;
+  exporting=true;
+  const project=current;
+  by('glb').disabled=by('kit').disabled=true;
+  set('export-state',t('Préparation des surfaces…','Preparing textures…'));
+  try{
+    const blob=await watchPackage(project,prefs(),lang.value,archive);
+    if(project!==current)return;
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.download='vigies-'+project.scene.plan.id+(archive?'.zip':'.glb');
+    link.href=url;dialog.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    set('export-state',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');
+  }catch(error){
+    set('export-state',t('Export indisponible','Export unavailable')+' · '+error.message);
+  }finally{
+    exporting=false;by('glb').disabled=by('kit').disabled=false;
+  }
+}
+by('glb').addEventListener('click',()=>saveScene(false));
+by('kit').addEventListener('click',()=>saveScene(true));
 by('home').addEventListener('click',()=>current?.session.flush());
 open();

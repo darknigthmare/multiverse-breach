@@ -1,5 +1,9 @@
 """Run the watch in Chromium with WebGL, the CPU fallback and an optional live city fixture."""
 from argparse import ArgumentParser
+from io import BytesIO
+from json import loads
+from struct import unpack_from
+from zipfile import ZipFile
 from pathlib import Path
 from shutil import which
 from tempfile import TemporaryDirectory
@@ -42,6 +46,49 @@ def screen(p,name):
       .filter(x=>x.offsetWidth>0).every(x=>x.clientWidth+1>=x.scrollWidth)"""),name
     if args.out:
         p.screenshot(path=args.out/(name+'.png'))
+
+def unpack_model(raw):
+    magic,version,length,n,tag=unpack_from('<5I',raw)
+    assert (magic,version,length,tag)==(0x46546C67,2,len(raw),0x4E4F534A)
+    doc=loads(raw[20:20+n])
+    assert unpack_from('<2I',raw,20+n)==(len(raw)-28-n,0x004E4942)
+    assert doc['scenes'][0]['name']==sea and len(doc['cameras'])==1
+    assert {v['name'] for v in doc['images']}=={'albedo','normal','orm','emission'}
+    layers={}
+    for image in doc['images']:
+        v=doc['bufferViews'][image['bufferView']]
+        start=28+n+v['byteOffset']
+        layers[image['name']+'.png']=raw[start:start+v['byteLength']]
+    return doc,layers
+
+def workshop(p,lang):
+    with TemporaryDirectory() as work:
+        for tool,ext in [('glb','glb'),('kit','zip')]:
+            with p.expect_download(timeout=60000) as save:
+                p.locator('#'+tool).click()
+            assert save.value.suggested_filename.endswith('.'+ext)
+            save.value.save_as(Path(work)/('scene.'+ext))
+        plain,maps=unpack_model((Path(work)/'scene.glb').read_bytes())
+        with ZipFile(Path(work)/'scene.zip') as archive:
+            assert archive.testzip() is None
+            expected={'plan.png':(1440,1056),'vitrail.png':(520,520),'horizon.png':(2048,256),
+                      'vue.png':None,**{key:(1024,512) for key in maps}}
+            assert set(archive.namelist())==set(expected)|{'quartier.json','quartier.glb','guide.txt'}
+            scene,embedded=unpack_model(archive.read('quartier.glb'))
+            assert scene['meshes']==plain['meshes'] and embedded==maps
+            for key,shape in expected.items():
+                content=archive.read(key)
+                if key in maps:
+                    assert content==maps[key],key
+                with Image.open(BytesIO(content)) as layer:
+                    assert (layer.size==shape if shape else min(layer.size)>180)
+                    assert any(lo!=hi for lo,hi in layer.convert('RGB').getextrema()),key
+                    layer.load()
+            survey=loads(archive.read('quartier.json'))
+            assert survey['world']==sea and len(survey['street'])==575
+            assert len(survey['models'])==len(scene['meshes'])
+            assert all(len(s['neighbours'])==4 for s in survey['street'])
+            assert survey['title'][lang] in archive.read('guide.txt').decode()
 
 def round_trip(p,prefix,live=False,full=False):
     ui=p.locator('.vigies')
@@ -120,6 +167,7 @@ def round_trip(p,prefix,live=False,full=False):
         expect(ui).to_have_attribute('data-actions','0')
         assert get('best')==get('par')
         p.locator('#options').click()
+        workshop(p,1 if p.locator('#lang').input_value()=='en' else 0)
         p.locator('#mirror').uncheck()
         p.locator('#apply').click()
         expect(scene).to_have_attribute('data-mirror','0')
