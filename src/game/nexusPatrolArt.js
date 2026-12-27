@@ -48,7 +48,7 @@ function patrolPaths(rig,row,k){
   const orb=(x,y,r,fill,stroke=1.5)=>shape(fill,'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 1 '+(r*2)+' 0a'+r+' '+r+' 0 1 1 '+(-2*r)+' 0Z',stroke);
   function polygon(fill,points,stroke){shape(fill,'M'+points.join(' ')+'Z',stroke);}
   const marine=rig.marine;
-  const heavy=rig.cut==='heavy'||rig.cut==='mech'||marine==='oryn_pell';
+  const heavy=rig.cut==='cuirass'||rig.cut==='heavy'||rig.cut==='mech'||marine==='oryn_pell';
   const compact=rig.face==='dwarf'||rig.hair==='sprout';
   const drop=dy+(compact?11:0);
   const [base,trim,hair]=(rig.colours||({
@@ -133,6 +133,9 @@ function patrolPaths(rig,row,k){
   // Hems and chest plates are individually cut. Shoulder pivots move
   // independently of the foot animation and the arm holding the weapon.
   const hems={
+    stole:'M25 29 38 32 53 26 58 38 52 50 62 68 58 87 49 79 42 88 34 71 27 82 20 76 24 61 12 60 19 44Z',
+    cowl:'M19 26 42 31 58 24 64 37 66 64 49 61 46 69 36 62 15 74 25 48 13 43Z',
+    cuirass:'M19 33 25 26 39 29 56 26 63 36 56 45 63 54 67 69 56 75 51 65 44 73 38 68 22 76 14 62 24 46Z',
     runner:'M26 30 47 27 57 36 49 51 55 61 43 64 37 57 32 66 23 61 31 47Z',
     tabard:'M25 29 55 30 49 49 54 68 48 63 42 82 34 72 25 67 30 47Z',
     gown:'M24 28 55 28 50 50 56 59 66 78 60 86 46 81 40 90 23 83 11 82 21 64 31 49Z',
@@ -187,8 +190,30 @@ function patrolPaths(rig,row,k){
     fang:'M34 36 40 42 47 36 45 43 40 48 36 43Z',
     delta:'M40 36 47 46 34 46Z',star:'M40 35 42 40 48 41 43 43 44 48 40 45 35 47 37 43 33 40 38 40Z'
   };
-  shape(jewel,marks[rig.mark],.9);
-  if(['eye','glass','sun','delta'].includes(rig.mark))orb(40,42,2,ink,0);
+  if(rig.crest){
+    const piping='#'+rig.piping;
+    // The host's badge is cast into the central plate. The original
+    // insignia and colours move to the cuff and split travelling sash.
+    shape(mid,'M24 28 41 36 58 27 53 42 46 49 33 48 27 40Z');
+    shape(low,'M25 50 34 54 43 50 57 54 53 62 42 58 34 62 26 58Z');
+    lit(piping,'M24 49 36 54 44 51 58 53 56 57 44 54 36 57 24 53Z');
+    if(rig.cut==='stole') {
+      shape(mid,'M24 33 31 36 34 52 29 69 32 78 22 84 19 74 26 54Z');
+      lit(trim,'M24 51 29 53 24 75 23 68Z');
+    }else if(rig.cut==='cowl'){
+      shape(mid,'M22 30 55 27 65 36 49 44 31 41 15 36Z');
+      lit(piping,'M21 32 41 38 58 31 54 36 39 41Z');
+    }else if(rig.cut==='cuirass'){
+      for(const x of [24,43])shape(mid,'M'+x+' 57l11 1 -3 13 -10 -4Z');
+    }
+    const root=matrix;
+    matrix=[...root];
+    matrix[4]+=40*root[0]+42*root[2];matrix[5]+=40*root[1]+42*root[3];
+    for(let i=0;i<4;i++)matrix[i]*=.72;
+    shape(jewel,rig.crest,1.3);
+    matrix=root;
+  }else shape(jewel,marks[rig.mark],.9);
+  if(!rig.crest&&['eye','glass','sun','delta'].includes(rig.mark))orb(40,42,2,ink,0);
   // Forearms are skinned to the shoulder and wrist. Their silhouettes follow
   // the prop, including when a hand moves across the chest in guard.
   const wristX=Math.min(67,Math.max(47,61+dx+hand)), wristY=54+drop+lift;
@@ -209,6 +234,10 @@ function patrolPaths(rig,row,k){
     lit(trim,'M-5 -3 1 -7 7 -3 1 -4Z');
     lit(low,'M-3 1 2 3 8 0 8 4 2 6 -4 3Z');
     if(heavy)lit(shine,'M-3 -6 1 -10 8 -7 0 -8Z');
+    if(rig.crest){
+      shape('#'+rig.piping,'M-6 -5 1 -10 9 -5 11 2 4 -2 -5 1Z',1);
+      lit(shine,'M1 -9 6 -5 2 -6Z');
+    }
     joint(x,y);
     shape('#283349','M-6 -2 -1 -6 6 -4 6 2 2 6 -5 4Z');
     lit(trim,'M-4 -1 4 -4 3 -1 -4 1Z');
@@ -247,6 +276,7 @@ function patrolPaths(rig,row,k){
   }
   if(rig.face==='orc')shape(white,'M34 24 41 29 36 31ZM46 30 52 24 51 31Z',.8);
   const haircuts={
+    dive:'M18 22 17 10 24 11 31 5 37 7 37 3 48 3 48 6 55 5 63 13 61 24 54 27 53 16 31 14 27 26Z',
     helm:'M23 18 28 8 35 3 49 4 58 13 55 17 38 18 32 26 26 23Z',
     witch:'M11 19 24 12 32 3 54 4 47 8 54 13 69 17 54 19 39 15 28 20Z',
     beard:'M22 18 18 9 29 10 34 4 46 7 57 4 53 12 57 17 49 15 41 17 34 14 28 23Z',
@@ -281,6 +311,11 @@ function patrolPaths(rig,row,k){
   lit(silver,'M28 12 33 8 42 7 35 10 33 13Z');
   if(['wrap','band','prism','tricorn','crest','helm','goggle','cap','nemes','brim','witch'].includes(rig.hair)){
     lit(trim,'M25 14 38 10 53 12 54 15 37 13 26 17Z');
+  }
+  if(rig.hair==='dive'){
+    orb(42,19,15,trim);orb(42,19,12,deep);orb(42,19,9,'#52dce2');
+    lit(shine,'M35 17 39 12 44 12 39 17Z');
+    shape(ink,'M41 8H43V30H41ZM31 18H53V20H31Z',0);
   }
   if(rig.hair==='bun')orb(27,10,7,hair);
   if(rig.hair==='goggle')for(const x of [33,46]){orb(x,12,6,trim);orb(x,12,4,ink);lit(shine,'M'+(x-2)+' 12l4 -3 -2 4Z');}
@@ -335,6 +370,15 @@ function patrolPaths(rig,row,k){
     lit(shine,'M-4 -4 2 -9 0 -4Z');
   }
   if(rig.tool==='twins'){joint(offX,offY,0,0,0,-1);pieces(tools.twins,['#26364f',jewel],1);}
+  if(rig.crest){
+    joint(offX,offY,0,0,0,.53,.53);
+    shape(ink,'M-13 0 0 -13 13 0 0 13Z');
+    shape('#'+rig.piping,rig.crest,1);
+    if(row===4){
+      joint(15,21+wave*3,0,0,0,.8,.8);
+      shape(jewel,rig.crest,1.5);
+    }
+  }
   if(row===4){
     for(let i=0;i<3;i++){
       const n=(k+2*i)%6;

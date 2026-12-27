@@ -39,6 +39,12 @@ aside{background:#0b1c2a;border:1px solid var(--line);border-radius:10px;padding
 h2{font-size:1.15rem;line-height:1.18;margin:0;text-align:center}
 p{font-size:.93rem;color:#c1d6e0;margin:0}
 #route{align-self:stretch}
+[hidden]{display:none!important}
+.drill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.drill select{flex:auto;min-width:0}
+#stock{color:var(--gold);font:bold .9rem monospace}
+.drill button{flex:auto}
+.drill button:disabled{opacity:.52}
 .controls{margin:12px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 .controls button{touch-action:none;user-select:none;-webkit-user-select:none;padding:6px}
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -64,11 +70,24 @@ input{accent-color:var(--ice);height:19px;width:19px}
 </div>
 <label><input id="targets" type="checkbox" checked>Leurres</label>
 </div>
+<div class="drill">
+<select id="exercise" aria-label="Exercice">
+<option value="scout">Visite libre</option><option value="wave">Assaut · Quatre adversaires</option>
+<option value="duel">Duel · Champion de Trame</option>
+</select>
+<select id="arm" aria-label="Arme de terrain" hidden>
+<option value="plasma">Fusil plasma</option><option value="shotgun">Fusil à pompe</option><option value="rocket">Lance-roquettes</option>
+</select>
+<button id="pause">Pause · P</button>
+</div>
 <div class="grid">
 <section aria-label="Exploration">
 <div class="stage">
 <canvas id="scene" width="900" height="450" tabindex="0" aria-label="Vue subjective. Glisser pour tourner ou utiliser les flèches."></canvas><span aria-hidden="true">+</span>
 <div class="foot"><strong id="status" role="status">Initialisation…</strong><span id="hint" role="status"></span></div>
+</div>
+<div class="drill" id="combat" hidden>
+<span id="stock"></span><button id="reload">Recharger · R</button>
 </div>
 <div class="controls" aria-label="Déplacement continu">
 <button data-key="left">↶ Tourner</button><button data-key="up">↑ Avancer</button><button data-key="right">Tourner ↷</button>
@@ -76,7 +95,7 @@ input{accent-color:var(--ice);height:19px;width:19px}
 </div>
 <div class="actions">
 <button id="jump">Sauter · J</button><button id="use">Activer · E</button>
-<button id="pulse">Éclair · F</button><button id="reset">Départ · R</button>
+<button id="pulse">Éclair · F</button><button id="reset">Départ · 0</button>
 </div>
 </section>
 <aside aria-label="Plan tactique">
@@ -88,7 +107,9 @@ input{accent-color:var(--ice);height:19px;width:19px}
 </aside>
 </div>
 <p class="legend"><strong>Explorer</strong> · Flèches ou ZQSD / WASD pour marcher, glisser sur la vue pour tourner. Élan sur les dalles cyan, saut au-dessus des murets dorés. Approchez une console ou un passage violet puis appuyez sur E. Changez de rendu sans perdre votre position.</p>
-<p class="legend"><strong>Hors ligne</strong> · Les leurres sont des silhouettes fixes. L’éclair teste la lumière de tir. L’exploration utilise les collisions du jeu, sans combat, sauvegarde ni récompense.</p>
+<p class="legend"><strong>Combat</strong> · F pour tirer, R pour recharger. J permet de sauter, de monter une deuxième fois puis de frapper le sol. Sors des tirs indiqués en couleur. Pour éviter la cisaille déplace-toi en diagonale. Saute à la fin du décompte des ondes.</p>
+<p class="legend"><strong>Champion</strong> · Quand le bouclier apparaît, vise les trois drones. À la rupture, prépare le saut. P met l’exercice en pause. Changer d’arme, d’exercice ou de terrain relance la manche.</p>
+<p class="legend"><strong>Hors ligne</strong> · Les leurres de la visite restent fixes. Les exercices reprennent les armes, les déplacements et les ripostes du jeu avec des munitions limitées. Pas de sauvegarde ni de récompense.</p>
 </main>
 <script>@@code@@</script>
 </body>

@@ -156,6 +156,8 @@ export function worksiteFilter(filter){
   if(filter==='pennants')return site=>site.passage;
   if(filter==='beacons')return site=>!site.passage?.beacon;
   if(filter==='litBeacons')return site=>site.passage?.beacon;
+  if(filter==='courts')return site=>!site.passage?.overture;
+  if(filter==='openedCourts')return site=>site.passage?.overture;
   if(filter==='scenic')return site=>!site.passage?.scenic;
   if(filter==='driven')return site=>site.passage?.scenic;
   if(filter==='stations')return site=>!site.passage?.station;

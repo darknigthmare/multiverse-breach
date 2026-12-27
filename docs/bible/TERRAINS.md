@@ -608,3 +608,35 @@ La perte de WebGL rend la main au rendu classique sans changer de partie. La sc�
 Ces décomptes mesurent la couverture géométrique et les scénarios testés. Les 2 100 maillages ne représentent pas 2 100 illustrations originales ni 2 100 parcours joués jusqu’au bout. Les sources locales éclairent les surfaces. Seule la lumière directionnelle projette une carte d’ombres. Pour reproduire le contrôle, lancer `node --test scripts/extinctionWebGL.test.mjs`, puis `python3 scripts/browserExtinctionWebGL.py` avec Chromium et Playwright.
 
 [Explorer l’arène hors ligne](extinction.html) · Déplace-toi avec les flèches ou les touches tactiles. Actionne un interrupteur, saute un muret et compare l’éclairage au même emplacement. Les cibles sont des leurres fixes et le tir sert à examiner la lumière. Pour jouer les vagues et les objectifs, lance Zone d’Extinction dans le jeu.
+
+### Zone d’Extinction — ripostes et Chasse au Champion
+
+La préparation propose **Patrouille**, **Assaut** et **Vétéran**. Patrouille conserve la pression au contact, les failles et les renforts du Champion. Assaut, sélectionné par défaut, ajoute les ripostes et la mobilité aérienne. En Vétéran, les ennemis préparent leur attaque en environ 79 % du délai normal et infligent 50 % de dégâts de riposte supplémentaires.
+
+La flèche autour du viseur indique l’attaquant. Son annonce donne le temps restant, la zone au sol montre la trajectoire verrouillée. Une attaque déjà annoncée garde sa visée. Éliminer sa source l’interrompt. Un pylône peut aussi couper la ligne de tir. On retrouve les esquives, interruptions et frappes au sol dans **Directive · commandes**.
+
+| Menace | Réponse |
+| --- | --- |
+| Charge du Traqueur et tir précis du Tireur | Sortir du couloir par le côté |
+| Séisme du Briseur | Sauter à la fin du décompte ou quitter le rayon |
+| Essaim et surcharge des drones | Quitter le point marqué |
+| Champion I, lance et cisaille | Esquiver latéralement la lance, puis en diagonale la croix |
+| Champion II, bouclier | Détruire les trois drones. Le seuil de mi-vie résiste à une salve qui tuerait le Champion d’un coup |
+| Champion III, rupture | Sauter par-dessus l’onde, puis surveiller les cisailles et les lances rapprochées |
+
+**J** déclenche le saut, une deuxième pression en vol donne de l’altitude et une troisième engage la frappe au sol. Elle inflige 26 points aux cibles visibles dans un rayon de trois mètres. Au-dessus d’un mètre, le contact ne blesse plus. L’impulsion se recharge en 100 pas de simulation, soit environ 1,67 s.
+
+Le kit personnel reste disponible avec **V**. Le fusil à pompe, le fusil plasma et le lance-roquettes utilisent les mêmes munitions, délais et trajectoires au départ et sur le terrain. **B** reprend l’arme rangée, **R** recharge. Les deux stocks et leurs recharges restent séparés.
+
+La [démo autonome](extinction.html) propose la visite, un exercice à quatre adversaires et un duel contre le Champion sur huit terrains. Elle réutilise le moteur de tir, les collisions, les ripostes et la transformation du boss. **F** tire, **P** suspend et **0** relance. La simulation d’exercice utilise un profil neutre, sans les récompenses ni la sauvegarde de la campagne.
+
+| Périmètre contrôlé | Résultat |
+| --- | ---: |
+| Attaques annoncées couvertes par les tests du moteur | 8/8 · **100 %** |
+| Phases successives constatées en partie réelle | 3/3 · **100 %** |
+| Configurations de base et états de portes contrôlés pour la position des drones | 20/20 · **100 %** |
+| Armes de terrain testées avec tir et consommation de munitions | 3/3 · **100 %** |
+| Chemins de rendu parcourus dans la même Chasse au Champion | 2/2 · **100 %** |
+| Variantes du FPS rejouées jusqu’à la victoire pendant cette passe | 1/4 · **25 %** |
+
+Dans le jeu compilé, Chromium a terminé une Chasse au Champion en Assaut, avec 22 éliminations, trois interruptions et une frappe au sol. Les commandes ont traversé une pause et les bascules entre kit personnel et plasma puis entre les deux rendus. Le scénario mobile a également vérifié le Vétéran en anglais. Le test utilise une horloge contrôlée et le rendu logiciel SwiftShader. Il ne mesure pas le débit sur GPU physique. Les huit attaques ont été testées dans le moteur, le joueur ayant abattu le Champion avant le premier impact de son onde dans la partie victorieuse.

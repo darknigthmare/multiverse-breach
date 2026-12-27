@@ -1,3 +1,4 @@
+import { courtVisit } from './arcadeCourtRoute.mjs';
 import { arcadeGoal, arcadePath, arcadeStep, enterArcade, residentPath, atArcadeGoal } from '../../src/game/mosaicArcades.js';
 import { stationGoal } from '../../src/game/mosaicArcadesStation.js';
 import { canSwitch, lineProgress, lastSpan } from '../../src/game/mosaicArcadesLine.js';
@@ -18,7 +19,7 @@ export function allLensPath(cab){
   return null;
 }
 
-export function arcadeStationRoute(plan,wing,withRoof=false,scenic=false){
+export function arcadeStationRoute(plan,wing,withRoof=false,scenic=false,withCourt=false){
   let s=enterArcade(plan,wing),moves='';
   const milestones={};
   function action(key){
@@ -41,6 +42,11 @@ export function arcadeStationRoute(plan,wing,withRoof=false,scenic=false){
     Object.assign(milestones,route.milestones);
   }
   path(plan.tokens[wing?2:0]);path(arcadeGoal(plan,s));action('E');
+  if(withCourt){
+    const visit=courtVisit(plan,s);
+    for(const k of visit.moves)action(k);
+    Object.assign(milestones,visit.milestones);
+  }
   action('N');milestones.hall=s.turn;
   while(s.level){
     const goal=stationGoal(plan,s);

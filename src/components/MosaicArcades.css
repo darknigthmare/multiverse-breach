@@ -119,3 +119,19 @@ dialog.mb-arcades {
 @media (max-width:700px) and (max-height:740px) {
   .arc-panels section:has(.arc-stops) .arc-event {display:none}
 }
+.arc-commands:has(.arc-court-entry),.arc-doors {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.arc-panels button.arc-court-entry {background:#532e2d;border-color:#cf846e;color:#ffd2b3}
+.arc-panels button.arc-court-entry:is([data-ready=true],:hover) {background:#ffb48c;color:#27162a}
+.arc-atrium .arc-commands {grid-template-columns:1.6fr 1fr}
+.arc-commands:has(.arc-court-entry) .arc-main {grid-column:1/-1}
+.arc-atrium .arc-commands .arc-main {grid-column:auto}
+.arc-court canvas {cursor:crosshair;touch-action:manipulation}
+.arc-doors button {font-size:12px;padding:4px}
+.arc-atrium > strong {color:#ffd2b3}
+.mb-arcades[data-arcade-floor=court] {border-color:#cf846e}
+@media (max-width:700px) and (max-height:740px) {
+  .arc-commands:has(.arc-court-entry) {grid-template-columns:1.3fr .8fr .9fr 1fr;gap:3px}
+  .arc-commands:has(.arc-court-entry) .arc-main {grid-column:auto}
+  .arc-commands:has(.arc-court-entry) button {padding:2px;font-size:12px!important}
+  .arc-doors button {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}

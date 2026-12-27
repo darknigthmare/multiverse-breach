@@ -120,7 +120,7 @@ def verify_guide(browser):
     print('Offline SVG plates and separate PNG sheets OK', flush=True)
 
 
-def verify_patrol(browser, hero, width, reduced=False):
+def verify_patrol(browser, hero, width, reduced=False, series='patrol'):
     page = browser.new_page(viewport=dict(width=width, height=920), has_touch=True,
                             reduced_motion='reduce' if reduced else 'no-preference')
     page.on('pageerror', lambda e: errors.append(e.stack[:300]))
@@ -130,29 +130,33 @@ def verify_patrol(browser, hero, width, reduced=False):
     detail = page.locator('details[data-hero="' + hero + '"]')
     detail.locator('summary').first.tap()
     detail.locator('.character-wardrobe summary').first.tap()
-    card = detail.locator('.character-wardrobe__card').filter(has=page.locator('.patrol-preview'))
+    card = detail.locator('.character-wardrobe__card').filter(has=page.locator('.'+series+'-preview'))
     card.scroll_into_view_if_needed()
-    card.locator('img').evaluate('async e=>{await e.decode(); if(e.naturalWidth!==240) throw Error(e.src)}')
+    card.locator('img').last.evaluate('async e=>{await e.decode(); if(!e.naturalWidth) throw Error(e.src)}')
     button = card.locator('button').last
     button.tap()
     expect(button).to_have_attribute('aria-pressed', 'true')
-    assert page.evaluate('id=>window.__hubQA.model.heroSkins[id]', hero) == 'nexus-outfit-v1:patrol-' + hero
-    card.locator('.patrol-preview select').select_option('run')
+    chosen = page.evaluate('id=>window.__hubQA.model.heroSkins[id]', hero)
+    if series == 'first':
+        assert chosen.startswith(('nexus-outfit-v1:field-', 'nexus-outfit-v1:tides-'))
+    else:
+        assert chosen == 'nexus-outfit-v1:' + series + '-' + hero
+    card.locator('.'+series+'-preview select').select_option('run')
     canvas = card.locator('canvas')
-    animate = card.locator('.patrol-preview button')
+    animate = card.locator('.'+series+'-preview button')
     expect(animate).to_have_count(0 if reduced else 1)
     page.wait_for_function("""() => {
-      const c=document.querySelector('.patrol-preview canvas');
+      const c=document.querySelector('.outfit-motion canvas');
       return c && c.getContext('2d').getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3 && v>0).length>3000;
     }""")
     if not reduced:
         before = canvas.evaluate('e=>e.toDataURL()')
         animate.tap()
-        page.wait_for_function("before=>document.querySelector('.patrol-preview canvas').toDataURL()!==before", arg=before)
+        page.wait_for_function("before=>document.querySelector('.outfit-motion canvas').toDataURL()!==before", arg=before)
         animate.tap()
-    card.locator('.patrol-preview select').select_option('special')
+    card.locator('.'+series+'-preview select').select_option('special')
     assert card.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-    screenshot(card, hero + '-patrol')
+    screenshot(card, hero + '-' + series)
     assert not errors, errors[:2]
     page.close()
     print(hero, 'Patrol outfit and motion OK', flush=True)
@@ -160,6 +164,9 @@ def verify_patrol(browser, hero, width, reduced=False):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
+    verify_patrol(browser, 'nyra_vale', 1280, series='first')
+    verify_patrol(browser, 'arca_nova', 390, series='first')
+    verify_patrol(browser, 'bramm_treize', 390, series='guest')
     verify_patrol(browser, 'bramm_treize', 1280)
     verify_patrol(browser, 'mousse_noeud', 390, True)
     verify_guide(browser)

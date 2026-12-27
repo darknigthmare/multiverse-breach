@@ -306,6 +306,23 @@ export function advanceExtinctionPlayer(state) {
   }
 }
 
+// Phase two is a single, irreversible transition. Place all three drones on
+// playable ground even in the switchyard or in front of a resonance seal.
+export function deployExtinctionShield(state, boss) {
+  if (state?.phase !== 'running' || state.paused || state.hp <= 0 || !boss || boss.kind !== 'Champion de Trame' || boss.hp <= 0 ||
+    boss.hp > boss.maxHp / 2 || boss.bossShieldTriggered || !state.enemies.includes(boss)) return false;
+  boss.bossShieldTriggered = true;
+  boss.shieldActive = true;
+  for (const [i, offset] of [-1, 0, 1].entries()) {
+    state.enemies.push(placeExtinctionEntity({
+      id: 'protector-' + boss.id + '-' + i, kind: 'Drone Protecteur', color: '#71cdff',
+      hp: 24, maxHp: 24, speed: .0036, dmg: 3.5, size: .6,
+      wx: boss.wx + offset * 1.85, wy: boss.wy + (i === 1 ? 1.7 : -1.7), shotTimer: 0
+    }, state.arena));
+  }
+  return true;
+}
+
 // Spawn positions and drops must stay on the playable floor even at high waves.
 export function placeExtinctionEntity(entity, arena = EXTINCTION_ARENA) {
   const radius = (arena.controls || arena.district) && entity.type ? playerRadius : enemyRadius;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'">
 <title>Atelier A.R.C.A. · Costumes de la Convergence</title>
 <style>
 :root{color-scheme:dark;--bg:#0b131e;--bar:#101e2d;--ink:#eef5f8;--dim:#b1bfce;--line:#304256;--mint:#78f3da;--honey:#ffc56b}
@@ -85,6 +85,8 @@ code{font-size:.84rem;color:var(--dim)}
 #patrol{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:.7rem;background:linear-gradient(120deg,#111f2e,#101629)}
 #patrol:not([hidden]){display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 #patrol>div{flex:1 1 14rem;min-width:0}
+#patrol [hidden]{display:none}
+#patrol {overflow-wrap:anywhere}
 #patrol h2{margin:.45rem 0}
 #patrol canvas{display:block;width:100%;height:auto;max-width:240px;margin:auto;background:radial-gradient(ellipse,#203c59,#0b1421);border:1px solid #637186;border-radius:.5rem;image-rendering:pixelated}
 #patrol .tools{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}
@@ -107,7 +109,7 @@ code{font-size:.84rem;color:var(--dim)}
   <label>Univers d’origine<select id="world"><option value="">Tous les univers</option></select></label>
   <label>Destination du crossover<select id="to"><option value="">Toutes les destinations</option></select></label>
   <label>Support du costume<select id="kind"><option value="">Tous les supports</option></select></label>
-  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="patrol">Deuxième tenue animée</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
+  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="patrol">Trois tenues animées</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
  </details>
  <div class="row"><span class="count" id="count" role="status"></span><button id="clear" type="button">Effacer</button></div>
  <div id="list"></div>
@@ -120,9 +122,16 @@ code{font-size:.84rem;color:var(--dim)}
  <section id="patrol" hidden>
   <canvas id="patrol-art" width="240" height="300" role="img"></canvas>
   <div>
-   <div class="kicker">Deuxième tenue · Incluse avec le personnage</div>
+   <div class="kicker"></div>
+   <label>Tenue<select id="patrol-series">
+    <option value="origine">Première tenue</option>
+    <option value="patrouille">Patrouille</option>
+    <option value="traversee">Traversée entre univers</option>
+   </select></label>
    <h2></h2>
    <p></p>
+   <label id="patrol-source" hidden>Planche originale du jeu<input id="patrol-file" type="file" accept=".png,.webp"></label>
+   <p role="status" id="patrol-status"></p>
    <label>Mouvement<select id="patrol-pose">
     <option>Repos</option><option>Course</option><option>Attaque</option><option>Garde</option>
     <option>Spéciale</option><option>Impact</option><option>Saut</option><option>À terre</option>
@@ -131,7 +140,7 @@ code{font-size:.84rem;color:var(--dim)}
     <button id="patrol-next">Image suivante</button><span id="patrol-index"></span>
    </div>
    <div class="tools"><button id="patrol-svg">Image SVG</button><button id="patrol-png">Planche PNG</button></div>
-   <p class="small">Le SVG reprend la pose affichée. La planche transparente contient six images de 240 × 300 pixels par mouvement, dans l’ordre du menu. Les pieds restent sur la ligne 292. Le jeu gère la hauteur du saut.</p>
+   <p class="small">Pour Patrouille et Traversée, le SVG reprend la pose affichée. La planche transparente contient six images de 240 × 300 pixels par mouvement, dans l’ordre du menu. Les pieds restent sur la ligne 292. Le jeu gère la hauteur du saut.</p>
   </div>
  </section>
  <section id="tides" hidden>
@@ -196,11 +205,11 @@ code{font-size:.84rem;color:var(--dim)}
 'use strict';
 {{PIXELS}}
 const byId=id=>document.getElementById(id);
-const {fabric,maps,mantles,tides,patrols}=JSON.parse(byId('samples').textContent);
+const {fabric,maps,mantles,tides,patrols,visitors,firsts}=JSON.parse(byId('samples').textContent);
 const records=JSON.parse(byId('data').textContent);
 const controls=['q','world','to','kind','scope'].map(byId);
 const normalize=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const index=new Map(records.map(r=>[r.id,normalize(Object.values(r).join(' ')+' '+(patrols[r.id]?.slice(0,2).join(' ')||'')+(r.id==='masterchief'?' spartan 117 john 117 major':''))]));
+const index=new Map(records.map(r=>[r.id,normalize(Object.values(r).join(' ')+' '+(patrols[r.id]?.slice(0,2).join(' ')||'')+' '+(visitors[r.id]?.slice(0,2).join(' ')||'')+(r.id==='masterchief'?' spartan 117 john 117 major':''))]));
 const escape=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let matches=records, selected=records[0], page=0;
 const size=16;
@@ -349,10 +358,12 @@ function fitAccessories(record){
    select.onchange();
  }
 }
-let patrolTimer;
+let patrolTimer,patrolView=0;
 function fitPatrol(record){
- const item=record&&patrols[record.id],panel=byId('patrol'),art=byId('patrol-art');
+ const panel=byId('patrol'),art=byId('patrol-art'),models=byId('patrol-series');
  const select=byId('patrol-pose'),play=byId('patrol-play');
+ const id=record?.id,second=patrols[id],third=visitors[id];
+ const generation=++patrolView;
  function stop(){
    clearInterval(patrolTimer);
    patrolTimer=null;
@@ -360,23 +371,92 @@ function fitPatrol(record){
    play.setAttribute('aria-pressed','false');
  }
  stop();
- panel.hidden=!item;
- if(!item)return;
- const [name,story,rig]=item;
- panel.querySelector('h2').textContent=name;
- panel.querySelector('p').textContent=story;
- select.selectedIndex=0;
- let frame=0;
+ panel.hidden=!second;
+ if(!second)return;
+ const [path,ink,neck,ground]=firsts[id];
+ const next=byId('patrol-next'),svg=byId('patrol-svg'),png=byId('patrol-png');
+ const picker=byId('patrol-source'),file=byId('patrol-file'),status=byId('patrol-status');
+ let frame=0,name,rig,layer,body;
+ const first=()=>models.value==='origine';
+ function paint(ctx,row,col){
+   if(!first())return paintPatrol(ctx,rig,row,col);
+   const native=path.endsWith('.png');
+   const scale=native ? .87 : path ? .36 : .73;
+   const width=native?256:path?480:240;
+   const height=native?256:path?720:300;
+   ctx.save();
+   ctx.beginPath();ctx.rect(0,0,240,300);ctx.clip();
+   ctx.translate(120-width*scale/2,292-ground*scale);
+   ctx.scale(scale,scale);
+   if(native)firstAtlasPose(ctx,body,layer,row,col,neck,ground,.73);
+   else firstPlatePose(ctx,body||layer,row,col,neck,width,height,null,id);
+   ctx.restore();
+ }
  function draw(){
    const ctx=art.getContext('2d');
    ctx.clearRect(0,0,240,300);
-   paintPatrol(ctx,rig,select.selectedIndex,frame);
+   if(!play.disabled)paint(ctx,select.selectedIndex,frame);
    byId('patrol-index').textContent=(frame+1)+' / 6';
    art.setAttribute('aria-label',name+' · '+select.value+' · '+(frame+1));
  }
+ function enable(ready){
+   for(const button of [play,next,select,png])button.disabled=!ready;
+   art.hidden=!ready;
+   draw();
+ }
+ async function load(blob){
+   const image=new Image(),url=URL.createObjectURL(blob);
+   try{image.src=url;await image.decode();return image;}
+   finally{URL.revokeObjectURL(url);}
+ }
+ let choice=0;
+ async function choose(){
+   stop();
+   const token=++choice;
+   const live=()=>generation===patrolView&&token===choice;
+   const guest=models.value==='traversee';
+   [name,,rig]=guest?third:second;
+   if(first())name=record.model;
+   panel.querySelector('h2').textContent=name;
+   panel.querySelector('p').textContent=guest?third[1]:first()?record.motif:second[1];
+   panel.querySelector('.kicker').textContent=guest?'Traversée · '+record.host:'Tenue incluse · '+record.universe;
+   frame=0;
+   svg.hidden=first();
+   picker.hidden=!first()||!path;
+   status.textContent='';
+   enable(!first());
+   if(!first())return;
+   const drawing=ink||tides[id]?.svg;
+   try{
+     if(drawing&&!layer)layer=await load(new Blob([drawing],{type:'image/svg+xml'}));
+     if(!live())return;
+     if(path&&!body){
+       status.textContent='Choisissez le dessin original du jeu dans public'+path+'. Le fichier reste sur cet appareil.';
+       file.value='';
+       file.onchange=async()=>{
+         const input=file.files[0];
+         if(!input||!live())return;
+         try{
+           if(input.name!==path.split('/').pop())throw Error();
+           const image=await load(input);
+           const plate=path.endsWith('.webp');
+           if(image.naturalWidth!==(plate?480:1024)||image.naturalHeight!==(plate?720:1024))throw Error();
+           if(!live())return;
+           body=image;
+           picker.hidden=true;
+           status.textContent='';
+           enable(true);
+         }catch{if(live())status.textContent='Fichier attendu dans public'+path;}
+       };
+       return;
+     }
+     picker.hidden=true;
+     enable(true);
+   }catch{if(live())status.textContent='Le dessin intégré est illisible.';}
+ }
  function advance(){frame=(frame+1)%6;draw();}
  select.onchange=()=>{stop();frame=0;draw();};
- byId('patrol-next').onclick=()=>{stop();advance();};
+ next.onclick=()=>{stop();advance();};
  play.onclick=()=>{
    if(patrolTimer)return stop();
    play.textContent='Pause';
@@ -387,30 +467,33 @@ function fitPatrol(record){
    if(!blob)return;
    const link=document.createElement('a');
    link.href=URL.createObjectURL(blob);
-   link.download=record.id+'-patrouille'+name;
+   link.download=name;
    link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
  }
- byId('patrol-svg').onclick=()=>{
+ svg.onclick=()=>{
    stop();
-   const svg=patrolSvg(rig,select.selectedIndex,frame);
-   download(new Blob([svg],{type:'image/svg+xml'}),'-'+(select.selectedIndex+1)+'-'+(frame+1)+'.svg');
+   const xml=patrolSvg(rig,select.selectedIndex,frame);
+   download(new Blob([xml],{type:'image/svg+xml'}),id+'-'+models.value+'-'+(select.selectedIndex+1)+'-'+(frame+1)+'.svg');
  };
- byId('patrol-png').onclick=()=>{
+ png.onclick=()=>{
    stop();
-   const sheet=document.createElement('canvas');
+   const sheet=document.createElement('canvas'),filename=id+'-'+models.value+'.png';
    sheet.width=1440;
    sheet.height=2400;
    const ctx=sheet.getContext('2d');
    for(let row=0;row<8;row++)for(let col=0;col<6;col++){
      ctx.save();
      ctx.translate(240*col,300*row);
-     paintPatrol(ctx,rig,row,col);
+     paint(ctx,row,col);
      ctx.restore();
    }
-   sheet.toBlob(blob=>download(blob,'.png'));
+   sheet.toBlob(blob=>download(blob,filename));
  };
- draw();
+ select.selectedIndex=0;
+ models.value='patrouille';
+ models.onchange=choose;
+ choose();
 }
 function fitTides(record){
  const item=record&&tides[record.id],section=byId('tides'),art=byId('field-art'),select=byId('field-fit');

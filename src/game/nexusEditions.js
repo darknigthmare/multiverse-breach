@@ -1,3 +1,4 @@
+import { visitFor } from './nexusGuestDesigns.js';
 import { patrolFor } from './nexusPatrolDesigns.js';
 import { NEXUS_WATCH } from './nexusWatch.js';
 import { NEXUS_TIDES } from './nexusTides.js';
@@ -73,9 +74,10 @@ export const NEXUS_FIELD_OUTFITS = Object.freeze([
     'On Route X, Oryn clips the plates still waiting their turn to his apron. By the end of the watch, every name will be on the threshold blade.')
 ]);
 
-const originals = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES];
-export const NEXUS_PATROL = Object.freeze(originals.map(patrolFor).filter(Boolean));
-const outfits = [...originals, ...NEXUS_WATCH, ...NEXUS_PATROL];
+export const NEXUS_FIRST = Object.freeze([...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES]);
+export const NEXUS_PATROL = Object.freeze(NEXUS_FIRST.map(patrolFor).filter(Boolean));
+export const NEXUS_VISITS = Object.freeze([...NEXUS_WATCH,...NEXUS_PATROL].map(visitFor));
+const outfits = [...NEXUS_FIRST, ...NEXUS_WATCH, ...NEXUS_PATROL, ...NEXUS_VISITS];
 const outfitsById = new Map(outfits.map(item => [item.id, item]));
 
 export function nexusOutfitsFor(actor) {
@@ -110,6 +112,7 @@ const baselineByKey = { 'mirelle-nocturne': 706, 'seraphine-expedition': 697, 'b
 const spriteLayouts = new Map(outfits.map(item => [item.src, Object.freeze({
   columns: 1, rows: 1, baseline: item.fieldPose?.baseline ?? (item.collection === 'field' ? 292 : baselineByKey[item.key]),
   ...(item.collection === 'field' ? { fieldOutfit: item } : {}),
+  ...(!item.patrol ? { firstOutfit: item } : {}),
   rowByState: Object.freeze({ idle: 0, run: 0, attack: 0, defense: 0, support: 0, special: 0, hit: 0, dead: 0, jump: 0, fall: 0, reload: 0 })
 })]));
 export function getNexusSpriteLayout(src) {

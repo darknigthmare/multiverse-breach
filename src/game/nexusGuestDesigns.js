@@ -1,0 +1,138 @@
+// One commission per wearer. The workshop, title and pigments match the
+// existing destinations in scripts/bibleCostumes/ateliers.mjs.
+const workshops = {
+  "Méridien Creux": ["Seconde absente", "Missing Second", "453334 F3BB63", "M0 -10 8 -6 9 2 4 9 -5 9 -10 0 -7 -8 -2 -5 -5 1 -2 5 3 4 5 -3 0 -5ZM0 2 -1 -6 2 -1 5 2Z"],
+  "Aegea: War of the Moirai": ["Destins séparés", "Parted Fates", "312349 E2A8FF", "M-10 -9 -6 -9 0 -3 6 -9 10 -9 2 0 7 9 2 8 -1 4 -4 9 -9 9 -3 0Z"],
+  "Valedor: The Shattered Crown": ["Serment reforgé", "Reforged Oath", "4E2732 E9B157", "M-11 -7 -4 -2 0 -10 4 -2 11 -7 8 6 -8 6ZM-8 9 -8 7 8 7 8 9Z"],
+  "Helios 56": ["Ligne lunaire", "Moon Line", "304956 EB6050", "M-8 -7 1 -10 -3 -5 -3 2 3 6 10 2 7 8 0 10 -9 5ZM5 -8 9 -4 5 0 1 -4Z"],
+  "Iron Tempest": ["Sur les rails", "On the Rails", "2D414E EC9E5A", "M-9 -10 -5 -10 -3 9 -7 9ZM9 -10 5 -10 3 9 7 9ZM-11 -5 11 -5 11 -2 -11 -2ZM-9 3 9 3 9 6 -9 6Z"],
+  "Viridienne Ultime": ["Graines stellaires", "Star Seeds", "13483C B4E55D", "M0 10 -4 -1 -11 -2 -10 -9 -3 -8 0 -3 4 -10 10 -9 8 -2 3 0Z"],
+  "Yomi no Kage": ["Sceaux au clair de lune", "Moonlit Seals", "2C264F F48F92", "M-11 -3 0 -10 11 -3 4 0 3 10 -4 8 -4 1ZM-2 2 1 4 1 0Z"],
+  "Ilyr Concordat": ["Traité de lumière", "Light Treaty", "203854 82F5EF", "M-10 -4 -5 -9 5 -9 10 -4 0 10ZM0 -6 -4 -3 0 3 3 -3Z"],
+  "Aevum Fracture": ["Atlas océanique", "Ocean Atlas", "292D4D A9C6FF", "M-11 -8 -2 -4 0 -7 10 -10 10 5 2 8 0 6 -3 9 -11 6ZM-7 -4 -7 3 -4 5 -4 -2ZM3 -3 3 4 7 2 7 -5Z"],
+  "Mythos Primordia": ["Premier chant", "First Song", "403054 B398FF", "M-10 -4 -7 -4 -7 5 -10 5ZM-4 -9 -1 -9 -1 9 -4 9ZM2 -6 5 -6 5 6 2 6ZM8 -3 11 -3 11 2 8 2Z"],
+  "Imperium Aeternum": ["Feu civique", "Civic Fire", "561D35 F0BF79", "M-1 -11 7 -5 6 0 10 -3 8 5 0 10 -8 6 -10 -3 -4 1Z"],
+  "Mandate of Nine Heavens": ["Reflets du fleuve", "River Reflections", "103E45 8AF2C7", "M-10 -6 -3 -9 4 -5 10 -8 9 -2 4 1 -3 -4 -10 -1ZM-10 3 -3 0 4 5 10 1 9 7 3 10 -3 5 -10 9Z"],
+  "The Aether Crown": ["Couronne de vapeur", "Steam Crown", "342533 F69757", "M-10 -7 -4 -8 -4 -3 4 -3 4 -8 10 -7 10 3 5 9 -5 9 -10 3ZM-3 1 -2 5 2 5 3 1Z"],
+  "Tawantinsuyu: The Split Sun": ["Route haute", "High Road", "562C49 FFC052", "M-11 5 -5 -7 0 0 4 -10 11 5 6 2 4 -2 0 7 -5 0 -8 6ZM-9 8 10 8 10 10 -9 10Z"],
+  "The Crownless Sea": ["Équipage libre", "Free Crew", "17364A E79D67", "M-1 -10 2 -10 2 2 11 2 4 9 -5 9 -11 2 -1 2ZM-3 -8 -3 0 -10 0ZM4 -7 10 0 4 0Z"],
+  "Neon Requiem": ["Clinique de nuit", "Night Clinic", "382047 FF8DC9", "M-12 -2 -6 -2 -2 -9 2 3 5 -4 11 -3 11 1 7 0 1 10 -3 -2 -5 2 -12 2Z"],
+  "Kemet: The Devoured Sun": ["Barque solaire", "Sun Barque", "183349 FFD479", "M-5 -3 -3 -8 3 -8 5 -3 3 1 -3 1ZM-11 -2 -6 3 6 3 11 -2 8 6 0 9 -8 6Z"],
+  "Thalassa Mnémique": ["Cartes de plongée", "Dive Charts", "183759 65D6DF", "M-10 -7 -6 -10 -6 -1 -2 3 -2 -9 2 -9 2 3 6 -1 6 -10 10 -7 10 0 0 10 -10 0Z"],
+  "The Drowned Testament": ["Veille de Greywake", "Greywake Watch", "1B303D F9D998", "M-6 10 -4 -3 4 -3 6 10ZM-6 -4 0 -11 6 -4ZM-10 -8 -10 1 -6 -2ZM10 -8 10 1 6 -2Z"],
+  "Aetherion: Seven Laws of Magic": ["Sept lois", "Seven Laws", "37205B AB8EFF", "M-10 -6 -6 -4 -5 6 -10 2ZM-4 -9 3 -9 1 10 -2 10ZM5 -4 10 -6 10 2 4 6Z"],
+  "Nine Realms: Last Twilight": ["Racines gravées", "Carved Roots", "234251 B4E1F7", "M-2 -10 2 -10 2 -3 9 -9 9 -3 4 1 10 8 4 8 0 3 -4 9 -10 9 -4 0 -9 -5 -9 -10 -2 -4Z"],
+  "Infernum: Nine Pits": ["Troisième gouffre", "Third Pit", "441C2A FA8666", "M-11 -10 -6 -4 -3 -6 0 1 4 -6 6 -4 11 -10 9 2 0 10 -9 2Z"],
+};
+
+const commissions = {
+  player_anchor: ["Méridien Creux", "cuirass", "clock", "L’Ancre visse la seconde de Bramm à son gant gauche pour rentrer avant le dernier battement.", "The Anchor bolts Bramm’s second to the left gauntlet to return before the last beat."],
+  arca_mirelle: ["Aegea: War of the Moirai", "stole", "scroll", "Mirelle tresse les trois fils de Melantho autour du billet d’une voyageuse sans avenir.", "Mirelle braids Melantho’s three threads around the ticket of a traveller with no future."],
+  arca_bastion: ["Valedor: The Shattered Crown", "cuirass", "shards", "Bastion rive les éclats de couronne sur son bouclier. Chacun protège un nom de l’Atrium.", "Bastion rivets crown shards to his shield, one for each name in the Atrium."],
+  arca_nova: ["Helios 56", "tunic", "halo", "Nova fixe deux arcs de céramique à sa hampe pour mesurer l’écart entre les lunes.", "Nova fixes twin ceramic arcs to her staff to measure the gap between moons."],
+  arca_marrow: ["Iron Tempest", "apron", "tank", "Marrow trempe la lame du creuset dans le dernier réservoir de la locomotive.", "Marrow quenches his crucible blade in the locomotive’s last tank."],
+  arca_sable: ["Viridienne Ultime", "cowl", "leaves", "Une graine colle au viseur de Sable. Elle germe chaque fois que la route dévie.", "A seed sticks to Sable’s sight. It sprouts whenever the road bends."],
+  arca_loom: ["Yomi no Kage", "robe", "scroll", "Loom plie un sceau de papier autour du drone pour lui faire franchir le sanctuaire.", "Loom folds a paper seal around the drone to cross the shrine."],
+  arca_tessera: ["Ilyr Concordat", "stole", "halo", "Les cristaux de Seyra séparent la main de Tessera en trois jeux de cartes.", "Seyra’s crystals split Tessera’s hand into three decks."],
+  arca_quillon: ["Aevum Fracture", "admiral", "clock", "Quillon cache la page interdite sous la reliure étanche de son atlas.", "Quillon hides the forbidden page inside the waterproof binding of his atlas."],
+  arca_nadir: ["Mythos Primordia", "cowl", "stars", "Le premier chant résonne dans les coutures de Nadir et guide le convoi perdu.", "The first song echoes in Nadir’s seams and guides the lost convoy."],
+  arca_elyra: ["Yomi no Kage", "robe", "scroll", "Elyra plie la réponse du sanctuaire dans une manche, face blanche au dehors.", "Elyra folds the shrine’s reply into a sleeve, blank side out."],
+  arca_oryn: ["Valedor: The Shattered Crown", "cuirass", "shards", "Oryn grave les noms du seuil sur les fragments avant la dernière soudure.", "Oryn engraves the names of the threshold on the fragments before the last weld."],
+  neris_vale: ["Imperium Aeternum", "stole", "halo", "Neris glisse une braise civique dans sa boussole pour retrouver les quais engloutis.", "Neris slips a civic ember into her compass to find the drowned quays."],
+  oryn_pell: ["Valedor: The Shattered Crown", "cuirass", "shards", "Oryn remplace un boulon de son hublot par le dernier clou de la couronne.", "Oryn replaces a porthole bolt with the last nail of the crown."],
+  sio_lume: ["Mandate of Nine Heavens", "robe", "wing", "Sio déploie son éventail sur le fleuve. Un reflet y dessine le chenal sûr.", "Sio opens a fan over the river. A reflection traces the safe channel."],
+  kael_venn: ["Mythos Primordia", "stole", "stars", "Kael enregistre le silence entre deux notes sur ses lames jumelles.", "Kael records the silence between notes on his twin blades."],
+  ysolde_quarz: ["Aegea: War of the Moirai", "gown", "sash", "Ysolde suspend son pendule entre deux fils pour peser une décision.", "Ysolde hangs her pendulum between two threads to weigh a decision."],
+  bramm_treize: ["The Aether Crown", "cuirass", "tank", "Bramm fait du treizième cran une soupape. La ville respire pendant la relève.", "Bramm turns the thirteenth notch into a valve. The city breathes during the watch change."],
+  eira_solenne: ["Tawantinsuyu: The Split Sun", "poncho", "scroll", "Eira porte la dernière graine au col, dans un pli du poncho.", "Eira carries the last seed over the pass in a fold of her poncho."],
+  cael_rhizome: ["Tawantinsuyu: The Split Sun", "cowl", "scarf", "Cael noue les étapes du sentier à chaque branche de sa ramure.", "Cael knots the stages of the trail into each branch of his antlers."],
+  mousse_noeud: ["Tawantinsuyu: The Split Sun", "heavy", "scroll", "Les pinces de Mousse comptent les haltes sur un cordon de laine humide.", "Mousse counts stops on a damp wool cord with garden pincers."],
+  nyra_vale: ["Imperium Aeternum", "admiral", "halo", "Nyra brode la Ghostline de verre rubis pour baliser la sortie du forum.", "Nyra stitches the Ghostline in ruby glass to mark the forum exit."],
+  jax_rook: ["Valedor: The Shattered Crown", "cuirass", "shards", "Jax casse la chaîne des dettes et en forge des attaches pour les réfugiés.", "Jax breaks the debt chain and forges clasps for the refugees."],
+  imani_quell: ["Aevum Fracture", "apron", "scroll", "Imani note le pouls des marins sur une carte que le sel ne peut effacer.", "Imani charts the sailors’ pulse on a map salt cannot erase."],
+  elara_voss: ["Viridienne Ultime", "cowl", "leaves", "Elara cache la rose des routes dans une feuille qui ne s’ouvre qu’au retour.", "Elara hides her route compass in a leaf that opens only on the return trip."],
+  bram_quill: ["Iron Tempest", "runner", "clock", "Bram libère un automate en glissant son pignon entre deux roues du train.", "Bram frees an automaton by slipping its cog between two train wheels."],
+  merek_flint: ["Valedor: The Shattered Crown", "cuirass", "shards", "Merek ajuste la chaudière pour que chaque fragment de bronze fonde à son heure.", "Merek tunes the boiler so each bronze shard melts in its own time."],
+  seraphine_meridius: ["Imperium Aeternum", "gown", "halo", "Seraphine rend au foyer la minute que son cadran avait volée aux veilleurs.", "Seraphine returns to the hearth the minute her dial stole from the watch."],
+  lio_ferrante: ["Imperium Aeternum", "stole", "shards", "Lio laisse une perle de feu au centre du premier cadran pour la ronde de nuit.", "Lio leaves a bead of fire in the first dial for the night watch."],
+  brother_ors: ["Aegea: War of the Moirai", "robe", "sash", "Ors démêle sa vieille étole pour rendre aux sœurs une heure de repos.", "Ors unpicks his old stole to give the sisters an hour of rest."],
+  mara_veylan: ["Tawantinsuyu: The Split Sun", "poncho", "leaves", "Mara relie les deux fronts par un sentier de laine rouge sur la crête.", "Mara joins the two fronts with a red wool trail along the ridge."],
+  anton_rook: ["Valedor: The Shattered Crown", "coat", "tank", "Anton répare l’essieu avec la dernière agrafe du serment.", "Anton repairs the axle with the last clasp of the oath."],
+  ilya_cross: ["The Crownless Sea", "admiral", "sash", "Ilya découpe dans sa voile de nuit un pavillon pour ceux qui refusent le port.", "Ilya cuts a pennant from the night sail for those who refuse the harbour."],
+  celeste_ray: ["Neon Requiem", "apron", "tank", "Céleste coud la ligne de pouls d’Imani à sa manche pour la garde de nuit.", "Celeste stitches Imani’s pulse line into her sleeve for the night shift."],
+  nova_bell: ["Kemet: The Devoured Sun", "cowl", "halo", "Nova fixe le disque de Khepri sur sa ligne lunaire pour annoncer l’aube aux voyageurs.", "Nova mounts Khepri’s disc on her moon line to signal dawn to the travellers."],
+  aura_7: ["Imperium Aeternum", "heavy", "shards", "Aura enferme une flamme dans son bouclier pour rallumer la place après l’alerte.", "Aura seals a flame inside the shield to relight the square after the alarm."],
+  nefra_balance: ["Thalassa Mnémique", "robe", "tank", "Nefra équilibre ses plateaux avec deux nacres remontées de profondeurs opposées.", "Nefra balances her scales with shells raised from opposite depths."],
+  khepri_sen: ["The Aether Crown", "cuirass", "tank", "Khepri capte la vapeur dans le disque solaire et la restitue à la barque.", "Khepri catches steam in the sun disc and returns it to the barque."],
+  taset_lioness: ["Tawantinsuyu: The Split Sun", "poncho", "scarf", "Taset tresse sa crinière avec le cordon des guides de haute montagne.", "Taset braids her mane with the cord of the mountain guides."],
+  aurelia_marcellina: ["Valedor: The Shattered Crown", "stole", "shards", "Aurelia allume les fours de Valedor avec le feu qu’elle protège depuis le forum.", "Aurelia lights Valedor’s kilns with the flame she has guarded since the forum."],
+  cassian_varro: ["Iron Tempest", "cuirass", "clock", "Cassian remplace l’aigle de sa cohorte par une roue du convoi civil.", "Cassian replaces his cohort’s eagle with a wheel from the civilian convoy."],
+  numa_corvinus: ["Kemet: The Devoured Sun", "admiral", "halo", "Numa pose une plume sur le disque pour lire le vent avant le départ.", "Numa lays a feather on the disc to read the wind before departure."],
+  thaleia_naxos: ["Tawantinsuyu: The Split Sun", "poncho", "wing", "Thaleia tend sa voile entre deux cols pour recueillir la neige des passeurs.", "Thaleia stretches her sail between two passes to collect snow for the guides."],
+  melantho_seer: ["Imperium Aeternum", "stole", "halo", "Melantho trempe un fil dans la braise et suit sa lueur jusqu’au vote.", "Melantho dips a thread into the ember and follows its glow to the vote."],
+  doros_bronzehand: ["Imperium Aeternum", "tunic", "halo", "Doros marque le verre encore chaud de l’empreinte de sa main de bronze.", "Doros presses his bronze hand into the still warm glass."],
+  eira_hrafnsdottir: ["Imperium Aeternum", "admiral", "halo", "Eira sertit les anneaux du dernier pont de verre rouge pour guider les rescapés.", "Eira sets the last bridge rings with red glass to guide survivors."],
+  sten_ulfsson: ["Aegea: War of the Moirai", "cowl", "sash", "Sten tend un fil entre deux empreintes du loup. Les pistes se séparent à sa botte.", "Sten pulls a thread between two wolf tracks. The paths fork at his boot."],
+  yrsa_rune_binder: ["Tawantinsuyu: The Split Sun", "poncho", "leaves", "Yrsa noue les racines de ses runes autour des pierres du col.", "Yrsa knots the roots of her runes around the pass stones."],
+  killa_mayu: ["Yomi no Kage", "robe", "scroll", "Killa plie la ligne des crêtes en un sceau à ouvrir au clair de lune.", "Killa folds the ridge line into a seal to open by moonlight."],
+  rumi_illa: ["Iron Tempest", "apron", "tank", "Rumi cale les traverses avec des pierres qui tiennent sans mortier.", "Rumi braces the sleepers with stones fitted without mortar."],
+  sumaq_khipu: ["Aegea: War of the Moirai", "stole", "stars", "Sumaq sépare les cordes du souvenir pour garder deux fins à la même histoire.", "Sumaq divides the memory cords to preserve two endings to the same tale."],
+  rei_kagetsu: ["Thalassa Mnémique", "admiral", "tank", "Rei trace sur un sceau de nacre le chemin de retour des plongeurs.", "Rei marks the divers’ way home on a shell seal."],
+  aoi_mikazuki: ["Imperium Aeternum", "gown", "halo", "Aoi recueille les cendres du foyer dans le croissant de son haori.", "Aoi gathers ashes from the hearth in the crescent of her haori."],
+  daichi_kurogane: ["Mandate of Nine Heavens", "cuirass", "wing", "Daichi polit ses écailles de fer pour y suivre le courant sous la glace.", "Daichi polishes his iron scales to follow the current under the ice."],
+  lin_yue: ["The Crownless Sea", "admiral", "scarf", "Lin transforme le décret d’amarrage en pavillon de départ.", "Lin turns the mooring decree into a departure flag."],
+  wei_long: ["The Crownless Sea", "coat", "sash", "Wei tisse ses écailles dans la voile qui remontera le fleuve.", "Wei weaves his scales into the sail that will climb the river."],
+  mei_zhen: ["Aegea: War of the Moirai", "stole", "stars", "Mei divise le pli ancestral en deux lettres confiées à des routes différentes.", "Mei splits the ancestral message into two letters sent by separate routes."],
+  astra_vey: ["Yomi no Kage", "robe", "scroll", "Astra aligne les constellations sur les plis du papier avant le lever de lune.", "Astra aligns the stars with the paper folds before moonrise."],
+  korun_stoneborn: ["Thalassa Mnémique", "cuirass", "tank", "Korun enchâsse une nacre de la Neuvième dans sa pierre mère.", "Korun sets a shell of the Ninth into his mother stone."],
+  nyme_first_song: ["Aegea: War of the Moirai", "stole", "stars", "Nymé noue une note à chaque fil pour entendre les destins qui se défont.", "Nyme knots a note to each thread to hear unravelling fates."],
+  ysara_flint: ["The Drowned Testament", "coat", "halo", "Ysara noue la toile du phare au mât pour ramener le dernier équipage.", "Ysara ties the lighthouse canvas to the mast to bring the last crew home."],
+  milo_quill: ["Aetherion: Seven Laws of Magic", "monk", "stars", "Milo superpose les sept lois à sa carte pour lire les courants contraires.", "Milo overlays the seven laws on his map to read the opposing currents."],
+  brann_crow: ["Mythos Primordia", "apron", "stars", "Brann écoute la première note de chaque poutre avant de fermer la coque.", "Brann listens to the first note of each beam before sealing the hull."],
+  lyra_hexwind: ["Yomi no Kage", "stole", "scroll", "Lyra plie la septième loi en un oiseau que le sanctuaire acceptera.", "Lyra folds the seventh law into a bird the shrine will accept."],
+  orin_vale: ["Tawantinsuyu: The Split Sun", "poncho", "scarf", "Orin divise la dernière fiole entre les deux refuges du col.", "Orin shares the last vial between the two shelters on the pass."],
+  nessa_vire: ["Iron Tempest", "cuirass", "clock", "Nessa restitue une rune au train qui l’avait portée hors de la ville.", "Nessa returns a rune to the train that carried it out of the city."],
+  mercy_ash: ["Yomi no Kage", "robe", "stars", "Mercy suspend à sa chaîne le nom en papier de chaque passager.", "Mercy hangs the paper name of each passenger from her chain."],
+  azael_vorn: ["Valedor: The Shattered Crown", "cuirass", "chain", "Azael rabat les cornes du troisième gouffre sur les brèches de la couronne.", "Azael bends the horns of the third pit over the cracks in the crown."],
+  morcant_bound: ["The Aether Crown", "mech", "tank", "Morcant fait de sa chaîne la courroie de la chaudière des prisonniers.", "Morcant makes his chain the drive belt of the prisoners’ boiler."],
+  seyra_tal: ["Nine Realms: Last Twilight", "cowl", "leaves", "Seyra grave les racines du dernier pont dans les facettes d’Auralith.", "Seyra etches the last bridge roots into the facets of Auralith."],
+  korr_venn: ["Nine Realms: Last Twilight", "cuirass", "fur", "Korr taille un entrelacs dans la crête de sa carapace pour sceller le passage.", "Korr carves knotwork in his shell ridge to seal the crossing."],
+  ixo_9: ["Iron Tempest", "mech", "clock", "Ixo inscrit le rythme des traverses sur son interface pour retrouver le dépôt.", "Ixo records the rhythm of the sleepers on its interface to find the depot."],
+  mara_ell: ["Aetherion: Seven Laws of Magic", "stole", "scroll", "Mara ajoute une huitième marge à la lettre que les sept lois ne savent lire.", "Mara adds an eighth margin to the letter the seven laws cannot read."],
+  jonas_mire: ["The Crownless Sea", "admiral", "sash", "Jonas noue sa lumière à la poupe du bateau qui quitte Greywake sans pilote.", "Jonas ties his light to the stern of the ship leaving Greywake without a pilot."],
+  oona_vell: ["Aetherion: Seven Laws of Magic", "robe", "scroll", "Oona rouvre les plis du rêve avec une ligne d’encre pour chaque loi.", "Oona unfolds the dream again with one ink line for each law."],
+  aelwen_starbough: ["Nine Realms: Last Twilight", "cowl", "fur", "Aelwen relie les feuilles du sous-bois aux racines du pont brisé.", "Aelwen joins the woodland leaves to the roots of the broken bridge."],
+  brokk_embervein: ["Tawantinsuyu: The Split Sun", "poncho", "scarf", "Brokk martèle les nœuds du serment sur ses agrafes de montagne.", "Brokk hammers the knots of his oath onto his mountain clasps."],
+  goruk_ash_tusk: ["Infernum: Nine Pits", "cuirass", "shards", "Goruk recueille la cendre du gouffre dans les rainures de ses défenses.", "Goruk gathers pit ash in the grooves of his tusks."],
+  elise_varenne: ["Thalassa Mnémique", "tunic", "tank", "Élise porte les sceaux des quatre capitales au fond de la fosse.", "Elise carries the seals of the four capitals to the bottom of the trench."],
+  tomas_grey: ["Iron Tempest", "apron", "clock", "Tomas assemble une travée du Ciel avec les barres de la voie déposée.", "Tomas builds a span of the Sky from the bars of the dismantled railway."],
+  safiya_nadir: ["Mandate of Nine Heavens", "stole", "wing", "Safiya déroule l’archive du large sur les reflets du fleuve.", "Safiya unrolls the open sea archive on the river’s reflections."],
+};
+
+// Marine rescue rigs are cut from separate plates. These three portraits
+// correspond to the same chartmaker, diver and signal operator.
+const sailors = {
+  neris_vale: ['bronze','brim','lamp','eye','173945'],
+  oryn_pell: ['metal','dive','cannon','bars','284055'],
+  sio_lume: ['pale','hood','cards','star','261942']
+};
+
+export function visitFor(outfit) {
+  const {heroId, heroName, universe} = outfit;
+  const [host,cut,back,storyFr,storyEn] = commissions[heroId];
+  const [fr,en,dyes,crest] = workshops[host];
+  const rig = outfit.patrol;
+  const [face,hair,tool,mark,tone] = sailors[heroId] ||
+    [rig.face,rig.hair,rig.tool,rig.mark,rig.colours.split(' ')[2]];
+  const key = 'guest-' + heroId;
+  return Object.freeze({
+    id:'nexus-outfit-v1:'+key, key, heroId, heroName, universe, host,
+    name:{fr:fr+' · '+heroName,en:en+' · '+heroName},
+    story:{fr:storyFr,en:storyEn}, collection:'field',
+    src:'/visuals/nexus/traversees/'+heroId+'.svg',
+    nature:'generated-static-costume', provenance:'original', category:'other',
+    equippable:true, canonical:false,
+    patrol:Object.freeze({colours:dyes+' '+tone,face,hair,cut,back,tool,mark,
+      crest, piping:rig.colours?.split(' ')[1]||'74ffdf'})
+  });
+}

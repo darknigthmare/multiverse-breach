@@ -1,3 +1,4 @@
+import { courtStep } from './mosaicArcadesCourt.js';
 import { districtRoute } from './districtRpgSites.js';
 import { getUniverseHubId } from './mosaicHubId.js';
 import { interiorFor } from './mosaicInterior.js';
@@ -183,11 +184,12 @@ export function arcadeGoal(plan,s){
   const walker=roofResident(plan,s);
   return walker?residentAt(walker,s.turn):arcadeRoofs(plan).beacon;
 }
-export const atArcadeExit=(plan,s)=>!s.level && !s.high && s.sold===3 && s.at===plan.end[1-s.wing];
+export const atArcadeExit=(plan,s)=>!s.court && !s.level && !s.high && s.sold===3 && s.at===plan.end[1-s.wing];
 export const atArcadeGoal=(plan,s)=>s.level?stationContact(plan,s):stepsBetween(arcadeGoal(plan,s),s.at)<=(s.high && s.lights!==7?1:0);
 
 export function arcadeStep(plan,s,key){
   if(s.turn>=arcLimit)return s;
+  if(s.court || key==='B')return courtStep(plan,s,key);
   if(s.level || key==='N')return stationStep(plan,s,key);
   if(key==='H'){
     if(!arcadeRoofs(plan).stairs.includes(s.at))return s;
@@ -273,10 +275,11 @@ export function arcadeRecord(progress,id,room,wing){
   if(!s)return null;
   const extra=entry.gold && replay(plan,wing,entry.gold);
   const light=entry.beacon && replay(plan,wing,entry.beacon);
+  const overture=entry.overture && replay(plan,wing,entry.overture);
   const drive=entry.scenic && replay(plan,wing,entry.scenic);
   const repair=entry.station && replay(plan,wing,entry.station);
   return {best:s.turn,gold:extra?.glass===7?extra.turn:0,beacon:light?.beam?light.turn:0,
-    station:repair?.repaired?repair.turn:0,...(drive?.scenic && drive.repaired?{scenic:drive.turn}:{})};
+    ...(overture?.overture?{overture:overture.turn}:{}),station:repair?.repaired?repair.turn:0,...(drive?.scenic && drive.repaired?{scenic:drive.turn}:{})};
 }
 
 export function transactArcade(progress,id,room,wing,command){
@@ -296,6 +299,8 @@ export function transactArcade(progress,id,room,wing,command){
   if(!s)return null;
   const old=progress.cityArcades?.[id]?.[wing];
   const entry={world,best:record && record.best<=s.turn?old.best:command.moves};
+  if(record?.overture)entry.overture=old.overture;
+  if(s.overture && (!record?.overture || s.turn<record.overture))entry.overture=command.moves;
   if(record?.scenic)entry.scenic=old.scenic;
   if(s.scenic && s.repaired && (!record?.scenic || s.turn<record.scenic))entry.scenic=command.moves;
   if(record?.station)entry.station=old.station;
@@ -313,5 +318,5 @@ export function equippedPennant(progress){
   if(typeof slot?.id!=='string' || ![0,1].includes(slot.wing))return null;
   const room=interiorFor(progress.cityArcades?.[slot.id]?.[slot.wing]?.world);
   const record=arcadeRecord(progress,slot.id,room,slot.wing);
-  return record?{room,wing:slot.wing,gold:!!record.gold,beacon:!!record.beacon,scenic:!!record.scenic}:null;
+  return record?{room,wing:slot.wing,gold:!!record.gold,beacon:!!record.beacon,scenic:!!record.scenic,overture:!!record.overture}:null;
 }

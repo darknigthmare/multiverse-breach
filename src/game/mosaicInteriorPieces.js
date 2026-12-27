@@ -63,6 +63,12 @@ export function paintScout(ctx,outfit){
       ctx.fillStyle=mist;ctx.fillRect(-27,-35,3,13);ctx.fillRect(-33,-30,15,3);
       ctx.fillStyle=pearl;ctx.fillRect(-29,-32,7,7);
     }
+    if(outfit.pennant.overture){
+      ctx.fillStyle=ink;ctx.fillRect(-39,-42,7,21);
+      ctx.fillStyle='#ffae87';ctx.fillRect(-38,-40,5,16);
+      ctx.fillStyle=pearl;
+      for(let j=0;j<3;j++)ctx.fillRect(-37,-39+j*5,3,3);
+    }
     if(outfit.pennant.scenic){
       // Three glass lenses earned on the upper route, under the silver star.
       for(let j=0;j<3;j++){

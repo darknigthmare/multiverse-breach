@@ -49,6 +49,7 @@ export function describeExtinctionRole(category, lang) {
 }
 
 export function extinctionContactPressure(state) {
+  if (state.assault && state.jumpHeight > 1) return 0;
   let pressure = 0;
   for (const enemy of state.enemies || []) {
     if (enemy.hp > 0 && Math.hypot(enemy.wx - state.px, enemy.wy - state.py) < 1.25

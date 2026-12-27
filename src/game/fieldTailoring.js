@@ -2,7 +2,7 @@
 // measured on the field edition, never applied to a moving combat atlas.
 // Coordinates follow the SVG viewBox (80×100), illustrated edition (480×720)
 // or first pose of the campaign outfit (200×200).
-const fit = {
+export const firstOutfitFit = {
   neris_vale: [38, 29, 26, 19, -1],
   oryn_pell: [37, 37, 23, 16, 0],
   sio_lume: [37, 38, 20, 17, -1],
@@ -123,10 +123,10 @@ const seams = {
 const bindings = new Map();
 
 export function fieldTailoring(outfit, collection) {
-  if (!outfit || !Object.hasOwn(fit, outfit.heroId) || !Object.hasOwn(seams, collection)) return null;
+  if (!outfit || !Object.hasOwn(firstOutfitFit, outfit.heroId) || !Object.hasOwn(seams, collection)) return null;
   const key = outfit.id + '/' + collection;
   if (!bindings.has(key)) {
-    const [x, y, w, h, dx] = fit[outfit.heroId];
+    const [x, y, w, h, dx] = firstOutfitFit[outfit.heroId];
     const [width, height] = outfit.scene ? [480, 720] : outfit.fieldPose ? [200, 200] : [80, 100];
     bindings.set(key, {
       width, height, matrix: [w / 100, 0, dx / 100, h / 100, x, y],

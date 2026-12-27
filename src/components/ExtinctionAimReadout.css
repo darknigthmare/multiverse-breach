@@ -111,6 +111,14 @@
   .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-move-action { grid-column: span 2; }
 }
 @media (max-width: 760px) and (min-height: 501px) {
+  /* Equipment swaps add a fifth action. Give the last row to contextual
+     interactions instead of leaving three unused cells beside the loot key. */
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions >
+    .extinction-primary-action:nth-child(5):has(+ .extinction-protocol-actions) { grid-column: 1 / -1; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions >
+    .extinction-primary-action:nth-child(5):has(+ .extinction-primary-action),
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions >
+    .extinction-primary-action:nth-child(6) { grid-column: span 6; }
   .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-move-action { grid-column: span 3; }
   .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-move-action:nth-last-child(-n+3),
   .extinction-panel-active .extinction-hud-dock .nexus-play-actions > .extinction-jump { grid-column: span 4; }

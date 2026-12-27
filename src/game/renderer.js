@@ -1,10 +1,11 @@
-import { patrolFrame } from './nexusPatrolFrames.js';
+import { firstPlatePose, firstAtlasPose } from './nexusFirstMotion.js';
+import { outfitPose, patrolFrame } from './nexusPatrolFrames.js';
 import { drawNexusGear } from './wardrobeAccessories.js';
 import { crewMantle, mantleLayers } from './expeditionMantles.js';
 import { beaconColors, paletteSpriteImage } from './spritePalette.js';
 import { nexusStandIn } from './nexusStandIns.js';
 import { drawNexusStandIn, drawStandInPortrait } from './nexusStandInRenderer.js';
-import { drawFieldTailoring } from './fieldTailoring.js';
+import { drawFieldTailoring, firstOutfitFit } from './fieldTailoring.js';
 import { registerSourceNativeRendererWave16 } from './combat/sourceNativeRendererWave16.js';
 import { drawCampaignFloor, rpgFloorHorizon } from './rpgArenaFloor.js';
 import { nexusSite } from './rpgNexusTerrain.js';
@@ -585,8 +586,7 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
 
   const spriteSource = entry.image.currentSrc || entry.image.src;
   const layout = entity.sourceSpriteLayoutWave16 || getSpriteSheetLayout(spriteSource);
-  // Expedition garments are drawn over the exact opening pose, never over
-  // a running frame, a temporary form or a different hero's atlas.
+  // Only the original atlas of this wearer may receive a fitted garment.
   const outfit = layout.fieldOutfit;
   let wearer;
   if (outfit?.fieldPose) {
@@ -630,22 +630,35 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
   if (sourceX !== 0 || sourceY !== 0 || sourceW !== entry.image.naturalWidth || sourceH !== entry.image.naturalHeight
     || !(drawTwelveBellJudgesMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH)
       || drawOriginalStaticBossMotion(ctx, entity, entry.image, animTime, -drawW / 2, -baseline * scale, drawW, drawH))) {
-    if (wearer) {
-      ctx.drawImage(paletteSpriteImage(wearer.image, entity), 0, 0, 256, 256, -drawW / 2, -baseline * scale, drawW, drawH);
-      // Retain the shading and fabric grain of the underlying atlas.
-      ctx.save();
-      ctx.globalAlpha *= outfit.fieldPose.opacity;
-    }
     const garment=mantleLayers(ctx,entity,entry.image,frame,animTime,sourceX,sourceY,-drawW/2,-baseline*scale,scale);
     garment?.(false);
+    const first = layout.firstOutfit;
+    const animated = first && !entity.sourceLocked && !entity.sourceSceneId
+      && resolveNexusOutfit(entity, entity.nexusOutfitId) === first;
     const body = outfit?.patrol ? patrolFrame(outfit, entity, animationTick, entry.image) : entry.image;
-    ctx.drawImage(paletteSpriteImage(body, entity, layout), sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+    const coloured = paletteSpriteImage(body, entity, layout);
+    if (animated) {
+      const {row, col} = outfitPose(entity, animationTick);
+      const neck = firstOutfitFit[first.heroId];
+      const details = () => {
+        if (outfit) drawFieldOutfitAccent(ctx, first, entity, animTime, 0, 0, sourceW, sourceH);
+        if (entity.fieldCollection) drawFieldTailoring(ctx, entity, first, 0, 0, sourceW, sourceH);
+      };
+      ctx.save();
+      ctx.translate(-drawW / 2, -baseline * scale);
+      ctx.scale(scale, scale);
+      if (wearer) firstAtlasPose(ctx, paletteSpriteImage(wearer.image, entity), coloured,
+        row, col, neck, baseline, first.fieldPose.opacity, details);
+      else firstPlatePose(ctx, coloured, row, col, neck, sourceW, sourceH, details, first.heroId);
+      ctx.restore();
+    } else {
+      ctx.drawImage(coloured, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+    }
     garment?.(true);
-    if (wearer) ctx.restore();
-    if (layout.fieldOutfit) {
+    if (!animated && layout.fieldOutfit) {
       drawFieldOutfitAccent(ctx, layout.fieldOutfit, entity, animTime, -drawW / 2, -baseline * scale, drawW, drawH);
     }
-    if (entity.fieldCollection) {
+    if (!animated && entity.fieldCollection) {
       const base = resolveNexusOutfit(entity, entity.nexusOutfitId);
       if (base && new URL(spriteSource, 'https://sprite.invalid').pathname === base.src) {
         drawFieldTailoring(ctx, entity, base, -drawW / 2, -baseline * scale, drawW, drawH);

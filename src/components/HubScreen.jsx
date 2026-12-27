@@ -74,6 +74,10 @@ import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinc
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
 import { drawExtinctionWorld } from '../game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../game/extinctionWebGL.js';
+import { deployExtinctionShield } from '../game/extinctionArena.js';
+import { createExtinctionAssault, tickExtinctionAssault, jumpExtinctionAssault, assaultReadout,
+  FIELD_LOADOUTS, extinctionFieldArm } from '../game/extinctionAssault.js';
+import { drawAssaultHud } from '../game/extinctionAssaultHud.js';
 import { getExtinctionGuidance, drawExtinctionRouteRadar, selectExtinctionGuidance } from '../game/extinctionGuidance.js';
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
 import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, getExtinctionSwitch, openExtinctionShutter, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, jumpExtinction } from '../game/extinctionArena.js';
@@ -4053,6 +4057,8 @@ function ExtinctionRoyale({
     catch { return 'classic'; }
   });
   const [fpsStatus, setFpsStatus] = useState('idle');
+  const [assaultLevel, setAssaultLevel] = useState('standard');
+  const [startingWeapon, setStartingWeapon] = useState('pistol');
   const fpsRendererRef = useRef(null);
   const fpsUseWebGL = useRef(false);
   // Keep the frame loop, controls and simulation clock mounted across switches.
@@ -4199,6 +4205,10 @@ function ExtinctionRoyale({
   const getRunObjectiveText = useCallback((state) => {
     if (!state) return objectives[runMode];
     if (state.fieldOperation?.status === 'return') return getNexusFieldObjective(state.fieldOperation, state, lang).text;
+    if (state.enemies?.some(enemy => enemy.hp > 0 && enemy.kind === 'Champion de Trame' && enemy.shieldActive)
+      && state.enemies.some(enemy => enemy.hp > 0 && enemy.kind === 'Drone Protecteur')) {
+      return lang === 'fr' ? 'BOUCLIER · neutralise les drones' : 'SHIELD · clear the drones';
+    }
     if (runMode === 'extraction') {
       const secured = Math.min(EXTINCTION_BEACON_TARGET, state.beaconsStabilized || 0);
       return secured < EXTINCTION_BEACON_TARGET
@@ -4219,9 +4229,6 @@ function ExtinctionRoyale({
     if (runMode === 'hunt') {
       const lock = getExtinctionHuntLock(state);
       if (lock) {
-        if (lock.boss.shieldActive && state.enemies.some(enemy => enemy.hp > 0 && enemy.kind === 'Drone Protecteur')) {
-          return lang === 'fr' ? 'BOUCLIER · neutralise les drones' : 'SHIELD · clear the drones';
-        }
         if (lock.cue !== 'marked') return lang === 'fr' ? 'CHAMPION · marque le noyau à 12 m ou moins' : 'CHAMPION · mark the core within 12 m';
       }
       return state.enemies?.some(enemy => enemy.kind === 'Champion de Trame' && enemy.hp > 0)
@@ -4240,6 +4247,8 @@ function ExtinctionRoyale({
     return {
       phase: state.phase,
       operator: state.operator ? operatorView(state) : null,
+      assault: state.assault ? assaultReadout(state, lang) : null,
+      reloadTicks: state.reloadPulse || 0,
       hp: Math.max(0, Math.min(maxHp, state.hp || 0)),
       maxHp,
       armor: state.armor || 0,
@@ -4356,6 +4365,7 @@ function ExtinctionRoyale({
       phase: 'ready',
       protocols: createExtinctionProtocolState(null, null),
       operator: null,
+      assault: null,
       relayOperation: null,
       relaySummary: null,
       fieldOperation: null,
@@ -4529,6 +4539,8 @@ function ExtinctionRoyale({
     next.heroId = selectedHero.id;
     next.heroCategory = selectedHero.category;
     next.protocols = createExtinctionProtocolState(signatureProfile, next.runId);
+    next.assault = createExtinctionAssault(assaultLevel);
+    if (startingWeapon !== 'pistol') equipExtinctionFieldPickup(next, extinctionFieldArm(startingWeapon, lang));
     next.fieldDirective = createExtinctionFieldDirective(next, { enabled: directiveEnabled, mode: runMode });
     next.operator = createOperator(next, duoEnabled);
     next.relayOperation = createExtinctionRelayOperation({ enabled: relayEnabled || fieldSelected, runId: next.runId, mode: runMode });
@@ -4540,7 +4552,7 @@ function ExtinctionRoyale({
     stateRef.current = next;
     setRunSnapshot(buildRunSnapshot(next));
     sound.playSfx('levelup');
-  }, [arena, glassBook, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, duoEnabled, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
+  }, [arena, assaultLevel, startingWeapon, glassBook, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, duoEnabled, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
 
   const finishRun = useCallback((result) => {
     const state = stateRef.current;
@@ -4605,24 +4617,9 @@ function ExtinctionRoyale({
 
   const triggerEnemyDrop = useCallback((enemy, state) => {
     if (Math.random() < 0.24) {
-      const types = ['shotgun', 'plasma', 'rocket'];
-      const chosen = types[Math.floor(Math.random() * types.length)];
-      let weaponData = null;
-      let label = '';
-      let color = '';
-      if (chosen === 'shotgun') {
-        weaponData = { type: 'shotgun', name: lang === 'fr' ? 'Fusil à pompe' : 'Shotgun', color: '#e67e22', fireRate: 1.5, spread: 0.28, dmgMult: 2.1, maxAmmo: 8 };
-        label = lang === 'fr' ? 'Fusil à pompe' : 'Shotgun';
-        color = '#e67e22';
-      } else if (chosen === 'plasma') {
-        weaponData = { type: 'plasma', name: lang === 'fr' ? 'Fusil plasma' : 'Plasma rifle', color: '#3498db', fireRate: 0.45, spread: 0.05, dmgMult: 0.65, maxAmmo: 60 };
-        label = 'Plasma';
-        color = '#3498db';
-      } else {
-        weaponData = { type: 'rocket', name: lang === 'fr' ? 'Lance-roquettes' : 'Rocket launcher', color: '#e74c3c', fireRate: 2.4, spread: 0.15, dmgMult: 4.5, maxAmmo: 4 };
-        label = lang === 'fr' ? 'Lance-roquettes' : 'Launcher';
-        color = '#e74c3c';
-      }
+      const chosen = FIELD_LOADOUTS[Math.floor(Math.random() * FIELD_LOADOUTS.length)];
+      const weaponData = extinctionFieldArm(chosen, lang);
+      const { name: label, color } = weaponData;
       state.loot.push({
         id: `wep-drop-${Date.now()}-${Math.random()}`,
         type: 'weapon',
@@ -4675,26 +4672,7 @@ function ExtinctionRoyale({
 
         // Boss Shielding Phase Check
         const boss = state.enemies.find(enemy => enemy.kind === 'Champion de Trame');
-        if (boss && boss.hp > 0 && boss.hp <= boss.maxHp * 0.5 && !boss.bossShieldTriggered) {
-          boss.bossShieldTriggered = true;
-          boss.shieldActive = true;
-          sound.playSfx('special');
-          for (let i = 0; i < 3; i++) {
-            state.enemies.push(placeExtinctionEntity({
-              id: `minion-drone-${Date.now()}-${i}`,
-              kind: 'Drone Protecteur',
-              color: '#e74c3c',
-              hp: 24,
-              maxHp: 24,
-              speed: 0.0036,
-              dmg: 3.5,
-              size: 0.6,
-              wx: boss.wx + (Math.random() - 0.5) * 3.5,
-              wy: boss.wy - 1.8 - Math.random() * 1.8,
-              shotTimer: 0
-            }, state.arena));
-          }
-        }
+        if (deployExtinctionShield(state, boss)) sound.playSfx('special');
 
         // Glitch Zones Update
         if (state.t % 220 === 0) {
@@ -4748,13 +4726,15 @@ function ExtinctionRoyale({
         tickExtinctionFieldDirective(state);
 
         state.enemies = state.enemies.map((enemy, index) => {
-          if (enemy.hp <= 0) return enemy;
+          if (enemy.hp <= 0 || (state.assault?.pending && state.assault.pending.source === enemy.id)) return enemy;
           const sourceSlow = getExtinctionProtocolSpeedFactor(state, enemy) * getExtinctionDirectiveSpeedFactor(state, enemy);
           const slow = (state.scan > 0 ? 0.55 : 1) * sourceSlow;
           const pressure = enemy.kind === 'Sniper' ? 0.003 * sourceSlow : enemy.speed * 10.5 * slow * (1.05 - state.zone * 0.24);
           const orbit = enemy.kind === 'Sniper' ? Math.sin(state.t * 0.02 + index) * 0.025 : Math.sin(state.t * 0.014 + index) * 0.01;
           return advanceExtinctionPursuit(state, enemy, pressure, orbit);
         });
+        const beforePhase = state.assault?.phase;
+        if (state.assault) tickExtinctionAssault(state, triggerEnemyDrop);
         if (state.t % EXTINCTION_CONTACT_PERIOD === 0) {
           const pressure = extinctionContactPressure(state);
           if (pressure > 0 && !absorbExtinctionContact(state)) {
@@ -4827,7 +4807,9 @@ function ExtinctionRoyale({
         const circleChanged = circle !== (state.circle || null);
         if (circleChanged) state.circle = circle;
         const bonusTicks = (state.arena?.link?.expires ?? -1) - state.t;
-        if (state.t % 18 === 0 || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged || circleChanged
+        if (beforePhase !== state.assault?.phase || state.t % 18 === 0 || (state.assault && state.t % 6 === 0
+          && (state.jumpVelocity || state.assault.boost || state.reloadPulse))
+          || gateChanged || state.t === state.gateReadyAt || cueChanged || huntChanged || circleChanged
           || (bonusTicks >= 0 && bonusTicks % 60 === 0)
           || armed !== state.linkArmed || beforeTerrain !== state.arena || returning !== state.delivery?.returning
           || state.roleReadyAt === state.t || state.t % EXTINCTION_CONTACT_PERIOD === 0) {
@@ -4952,6 +4934,7 @@ function ExtinctionRoyale({
         if (fpsViewLayoutRef.current) fpsViewLayoutRef.current.placement = heldView?.placement || null;
         ctx.restore();
       }
+      drawAssaultHud(ctx, state, canvas.width, canvas.height, lang, alert, sceneHudRef.current?.unitsPerCssPixel);
       drawExtinctionHazardAlert(ctx, alert,
         canvas.width, canvas.height, sceneHudRef.current?.unitsPerCssPixel);
       if (state.phase !== 'running') {
@@ -5098,7 +5081,9 @@ function ExtinctionRoyale({
 
   const jump = () => {
     if (sessionPausedRef.current || intelRef.current || document.hidden) return;
-    jumpExtinction(stateRef.current);
+    const state = stateRef.current;
+    const jumped = state.assault ? jumpExtinctionAssault(state) : jumpExtinction(state);
+    if (jumped) setRunSnapshot(buildRunSnapshot(state));
   };
 
   const activateRoleSkill = event => {
@@ -5428,6 +5413,20 @@ function ExtinctionRoyale({
       <ImmersiveDrawer open={intelOpen} onClose={() => setIntelOpen(false)} lang={lang} title={lang === 'fr' ? 'Directive et commandes' : 'Directive and controls'}>
         <p>{objectives[runMode]}</p>
         {runActive && renderingOptions}
+        {runActive && runSnapshot.assault && <>
+          <p>{lang === 'fr'
+            ? 'Ripostes · La flèche désigne la menace. Décale-toi hors du couloir, en diagonale pour la cisaille. Saute à la fin du décompte des ondes. Un pylône bloque aussi une attaque. Éliminer le tireur interrompt la charge.'
+            : 'Counterfire · The arrow points to the attacker. Strafe out of lanes, move diagonally out of a shear and jump at the end of a pulse countdown. A pylon blocks attacks. Defeat the attacker to interrupt the charge.'}</p>
+          <p>{lang === 'fr'
+            ? 'J · Saute, appuie à nouveau pour monter, puis une troisième fois pour frapper le sol. La frappe atteint les cibles visibles à trois mètres. Au-dessus d’un mètre, tu évites les dégâts de contact.'
+            : 'J · Jump, press again to boost, then a third time to slam down. The slam hits visible targets within three metres. Above one metre, you evade contact damage.'}</p>
+          <p>{lang === 'fr'
+            ? 'Champion · À mi-vie, détruis ses trois drones pour briser le bouclier. À la rupture, prépare un saut contre l’onde.'
+            : 'Champion · At half health destroy its three drones to break the shield. Prepare to jump over the pulse when it breaks.'}</p>
+          <p data-assault-score>{lang === 'fr' ? 'Esquives' : 'Dodges'} {runSnapshot.assault.dodges}
+            {' · '}{lang === 'fr' ? 'Interruptions' : 'Interrupts'} {runSnapshot.assault.interrupts}
+            {' · '}{lang === 'fr' ? 'Frappes au sol' : 'Slams'} {runSnapshot.assault.slammed}</p>
+        </>}
         {runSnapshot.operator && <><p>{duoBrief(lang)}</p><p>{duoSupport(lang)}</p></>}
         {intelOpen && <ExtinctionArenaPlan arena={runActive ? stateRef.current.arena : arena} lang={lang} state={stateRef.current}
           onGuide={choice => selectExtinctionGuidance(stateRef.current, choice)} />}
@@ -5490,6 +5489,30 @@ function ExtinctionRoyale({
           </div>
           {!runActive && !runEnded && <>
             {renderingOptions}
+            <label className="extinction-destination">
+              <strong>{lang === 'fr' ? 'Pression tactique' : 'Tactical pressure'}</strong>
+              <select data-fps-assault="" value={assaultLevel} onChange={event => setAssaultLevel(event.target.value)}>
+                <option value="patrol">{lang === 'fr' ? 'Patrouille · Contact seul' : 'Patrol · Contact only'}</option>
+                <option value="standard">{lang === 'fr' ? 'Assaut · Ripostes et double saut' : 'Assault · Counterfire and double jump'}</option>
+                <option value="veteran">{lang === 'fr' ? 'Vétéran · Ripostes accélérées' : 'Veteran · Faster counterfire'}</option>
+              </select>
+              <small>{assaultLevel === 'patrol'
+                ? (lang === 'fr' ? 'Règles initiales avec failles et bouclier du Champion.' : 'Original rules with rifts and a shielded Champion.')
+                : (lang === 'fr' ? 'Sors des zones de tir. J pour sauter, J pour monter, J pour frapper le sol.' : 'Clear incoming fire. J to jump, J to boost, J to slam.')}
+                {assaultLevel === 'veteran' && (lang === 'fr' ? ' Dégâts des ripostes +50 %.' : ' Counterfire damage +50%.')}</small>
+            </label>
+            <label className="extinction-destination">
+              <strong>{lang === 'fr' ? 'Arme de départ' : 'Starting weapon'}</strong>
+              <select data-fps-starting-weapon="" value={startingWeapon} onChange={event => setStartingWeapon(event.target.value)}>
+                <option value="pistol">{lang === 'fr' ? 'Kit personnel' : 'Personal kit'} · {weaponProfile.name}</option>
+                {FIELD_LOADOUTS.map(type => {
+                  const arm = extinctionFieldArm(type, lang);
+                  return <option key={type} value={type}>{arm.name} · {arm.maxAmmo} + {arm.maxAmmo * 2}</option>;
+                })}
+              </select>
+              {startingWeapon !== 'pistol' && <small>{getExtinctionPickupBrief(startingWeapon, lang)}
+                {lang === 'fr' ? ' V pour le kit, B pour l’arme de terrain.' : ' V for kit, B for field weapon.'}</small>}
+            </label>
             <div className="extinction-layout" role="group" aria-label={lang === 'fr' ? 'Choix du terrain' : 'Arena selection'}>
               {['classic', 'switches'].map(id => <button type="button" key={id} data-fps-layout={id}
                 aria-pressed={(arena.layout || 'classic') === id} onClick={() => setLayout(id)}>
@@ -5663,7 +5686,9 @@ function ExtinctionRoyale({
             {runActive && (
               <>
                 <ExtinctionPrimaryAction readout={primaryAim} paused={sessionPaused || intelOpen} onFire={fire} lang={lang} />
-                <button className="btn-retro extinction-primary-action" onClick={reload} disabled={runSnapshot.reserveAmmo <= 0 || runSnapshot.weaponResource === 'cooldown'} title={lang === 'fr' ? 'Transfère les munitions de la réserve vers le chargeur.' : 'Transfer reserve ammunition into the magazine.'}>{lang === 'fr' ? 'RECHARGER' : 'RELOAD'}</button>
+                <button className="btn-retro extinction-primary-action" onClick={reload} disabled={runSnapshot.reserveAmmo <= 0 || runSnapshot.weaponResource === 'cooldown'} title={lang === 'fr' ? 'Transfère les munitions de la réserve vers le chargeur.' : 'Transfer reserve ammunition into the magazine.'}>
+                  {runSnapshot.reloadTicks > 0 ? 'R · ' + (Math.ceil(runSnapshot.reloadTicks / 6) / 10).toFixed(1) + ' s'
+                    : (lang === 'fr' ? 'RECHARGER' : 'RELOAD')}</button>
                 {runSnapshot.canRestoreKit && <button className="btn-retro extinction-primary-action" data-personal-kit onClick={restorePersonalKit}
                   disabled={sessionPaused || intelOpen} aria-label={lang === 'fr' ? 'V · KIT PERSONNEL' : 'V · PERSONAL KIT'}
                   title={lang === 'fr' ? 'Ranger cette arme avec ses munitions et reprendre le kit personnel.' : 'Stow this weapon with its ammunition and restore the personal kit.'}>
@@ -5722,7 +5747,8 @@ function ExtinctionRoyale({
                 <button type="button" className="btn-retro extinction-jump" data-fps-jump onClick={jump}
                   disabled={sessionPaused || intelOpen}
                   title={lang === 'fr' ? 'J · Saute. Utilise les trois dalles cyan pour franchir les barrières et gagner 25 points d’armure.' : 'J · Jump. Clear three rails from the cyan pads to gain 25 armor.'}>
-                  <strong>{lang === 'fr' ? 'J · SAUT' : 'J · JUMP'}</strong> <span>{runSnapshot.clearedPads || 0}/3</span>
+                  <strong>J · {runSnapshot.assault?.jump || (lang === 'fr' ? 'SAUT' : 'JUMP')}</strong>
+                  <span>{runSnapshot.assault?.cooldown ? runSnapshot.assault.cooldown + 's' : (runSnapshot.clearedPads || 0) + '/3'}</span>
                 </button>
               </>
             )}

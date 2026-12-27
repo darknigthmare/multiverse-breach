@@ -5,6 +5,8 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
+**Les aiguillages de l’aube · 27 décembre 2026** · [Relevé de la branche gameplay-continuation](bible/README.md#ajouts-depuis-014f5468a) · [Essai des quatre épreuves](bible/courrier.html?essai=aube) · [Chasse au Champion](bible/extinction.html) · [Atriums](bible/CITE.md#arcades--les-atriums-des-guildes) · [Trois tenues par OC](bible/costumes.html#arca_mirelle)
+
 **Le train des noms rayés · 27 décembre 2026** · [Relevé de la branche gameplay-continuation](bible/README.md#ajouts-depuis-884e12c05) · [Explorer Extinction en 3D](bible/extinction.html) · [Piloter aux Arcades](bible/interieurs.html?world=Neon%20Requiem&arcades=1) · [Uniformes de patrouille](bible/costumes.html#arca_mirelle) · [Combat du quai Zéro](bible/README.md#le-train-des-noms-rayés)
 
 **Le fil de cuivre et les gares du 27 décembre 2026** · [Relevé et complétion](bible/README.md#ajouts-depuis-024e7c1e) · [La gare des trois comptoirs](bible/CITE.md#la-gare-des-trois-comptoirs) · [Tenues et accessoires](bible/README.md#vestiaire--veille-des-embruns) · [Escortes, courses et binôme](bible/TERRAINS.md#traques-kart-et-extraction-en-binôme) · [Jouer au Quai Zéro](bible/courrier.html) · [Rendu du Kart](bible/TERRAINS.md#éclairage-cinéma-du-kart-3d)

@@ -140,7 +140,11 @@ export function damageExtinctionEnemy(state, enemy, damage, onKill, chargeGain =
     if (state.enemies.some(e => e.kind === 'Drone Protecteur' && e.hp > 0)) return 0;
     enemy.shieldActive = false;
   }
-  const dealt = Math.min(enemy.hp, Math.max(0, finite(damage)));
+  // The protected transition is atomic, even for simultaneous pellets or a
+  // rocket doing more damage than the champion's remaining health.
+  const floor = state.assault && enemy.kind === 'Champion de Trame' && !enemy.bossShieldTriggered
+    && Number.isFinite(enemy.maxHp) ? Math.floor(enemy.maxHp / 2) : 0;
+  const dealt = Math.min(Math.max(0, enemy.hp - floor), Math.max(0, finite(damage)));
   if (!dealt) return 0;
   enemy.hp = Math.max(0, enemy.hp - dealt);
   state.hitMarkerTimer = 6;

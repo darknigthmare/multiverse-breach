@@ -48,8 +48,8 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
       gear={gear} commit={commit} />}
     {!readOnly && onSelect && <WardrobeInlays actor={actor} selectedId={selectedId} inventory={inventory} onSelect={onSelect} lang={l}/>}
     <p className="character-wardrobe__notice">{produced.some(item => item.patrol)
-      ? (fr ? 'La deuxième tenue incluse propose huit mouvements. Choisissez une pose ou équipez la tenue pour la voir en jeu. Vos capacités restent identiques.'
-            : 'The second included outfit has eight motions. Choose a pose or equip it to see it in play. All abilities are preserved.')
+      ? (fr ? 'Trois tenues sont incluses, dont une création croisée. Chacune propose huit mouvements. Choisissez une pose ou équipez la tenue pour la voir en jeu. Vos capacités restent identiques.'
+            : 'Three outfits are included, each with eight motions and one inspired by another world. Choose a pose or equip it to see it in play. All abilities are preserved.')
       : produced[0]?.collection==='field'
       ? (fr ? 'Cette tenue de terrain est incluse avec le personnage. Elle utilise un sprite fixe et conserve toutes ses capacités. Les droits obtenus dans les boosters restent disponibles pour les autres créations.'
             : 'This field outfit comes with the character. It uses a static sprite and preserves all abilities. Booster entitlements for other designs stay in your wardrobe.')
@@ -79,14 +79,16 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
     <div className="character-wardrobe__cards">
       {visible.map(item=><article className={'character-wardrobe__card' + (item.scene || item.collection==='field' ? ' nexus-costume' : '')} key={item.id}>
         <h5>{item.name[l]}</h5>
-        {item.scene && <div className="nexus-costume-art">
-          <img src={item.scene} alt="" loading="lazy" />
-          <img src={item.src} alt={item.name[l]} loading="lazy" />
-        </div>}
         {item.variant && <FieldVariantPreview variant={item.variant} lang={l} />}
-        {item.fieldPose && <FieldOutfitPreview item={item} lang={lang} />}
-        {item.patrol && <PatrolPreview actor={actor} item={item} fr={fr} />}
-        {!item.patrol && !item.scene && !item.fieldPose && item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
+        {item.host && <p className="crossing-host">{fr?'Traversée':'Crossing'} · {item.host}</p>}
+        {(item.scene || item.collection==='field') ? <PatrolPreview actor={actor} item={item} fr={fr}>
+          {item.scene ? <div className="nexus-costume-art">
+            <img src={item.scene} alt="" loading="lazy" />
+            <img src={item.src} alt={item.name[l]} loading="lazy" />
+          </div> : item.fieldPose ? <FieldOutfitPreview item={item} lang={lang} /> :
+            <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
+        </PatrolPreview> : item.nature==='generated-static-costume' &&
+          <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
         {item.story && <p>{item.story[l]}</p>}
         {item.scene && <button type="button" onClick={()=>setPreview(item)}>
           {fr?'Voir l’illustration':'View illustration'}
@@ -110,10 +112,8 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
         </div>}
         <span className="character-wardrobe__badge">{item.variant
           ? (fr ? 'Booster · Variante de terrain sur sprite fixe' : 'Booster · Static field variant')
-          : item.patrol
-          ? (fr?'Création Nexus · 8 mouvements':'Nexus design · 8 motions')
           : item.scene || item.collection==='field'
-          ? (fr?'Création Nexus · Sprite fixe':'Nexus design · Static sprite')
+          ? (fr?'Création Nexus · 8 mouvements':'Nexus design · 8 motions')
           : item.nature==='generated-static-costume'
           ? `${DISCIPLINE_PROVENANCE_LABELS[item.provenance][l]} · ${item.category==='swimwear'
             ? (item.revision>=6 ? (fr?'Maillot de bain':'Swimming costume')

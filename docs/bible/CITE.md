@@ -2801,3 +2801,32 @@ Les bâtiments réemploient les motifs architecturaux des quartiers. Le tracé, 
 [Essayer les Arcades de Neon Requiem](interieurs.html?world=Neon%20Requiem&arcades=1&lang=fr) fonctionne hors ligne avec les records de la session d’essai. Les parcours se vérifient avec `node --test scripts/mosaicArcades*.test.mjs` puis `python3 scripts/bibleCite/arcades.py --scenic --roofs`. Pour inclure les portes de la Cité, ajouter `--url` avec l’adresse locale de `scripts/fixtures/city-extinction.html`.
 
 La commande `python3 scripts/bibleCite/exportPanoramas.py panoramas.zip` crée une nouvelle archive. Chaque dossier contient la vue initiale 480 × 288, le ciel, les façades, la navette, les deux portes et un fichier `ligne.json` avec les six itinéraires. Les éléments détourés gardent leur transparence et les points d’ancrage figurent dans le guide de l’archive.
+
+### Arcades · les atriums des guildes
+
+Une mosaïque lumineuse sur les portes des ateliers et à gauche des comptoirs signale l’atrium du quartier. Dans la rue des Arcades, **B** rejoint le comptoir le plus proche. Appuie de nouveau sur **B** pour entrer. Les trois portes de l’atrium débouchent dans les trois boutiques. À l’arrivée, seule la porte d’entrée est ouverte. Retrouve les trois repères du quartier, puis réveille le vitrail pour relier les boutiques jusqu’à la fin de la tournée.
+
+- **Envol** — Dans la Volière des minutes bleues de Neon Requiem, les lucioles suivent les oiseaux de papier du marché. Intercepte la lumière dorée sur sa dalle avec **E**. Elle se déplace tous les trois tours.
+- **Résonance** — Dans la salle des purgeurs de The Aether Crown, accorde chaque socle pendant ses deux tours dorés sur six. Quand le signal est rouge, son chiffre indique le temps d’attente. Utilise **T** pour avancer d’un tour.
+- **Marée** — Dans l’Hémicycle de The Crownless Sea, rapporte chaque perle à la vasque avant de repartir. Le dépôt de la troisième réveille le vitrail. Les passerelles mobiles alternent trois tours d’ouverture et trois tours de fermeture. Les allées fixes restent praticables.
+
+Les flèches permettent de marcher. Une pression sur une dalle prépare un trajet qui tient compte des ponts. **G** rejoint la prochaine cible ou interrompt la marche. Sur place, **E** agit et **B** permet de repartir par une porte ouverte. Les boutons tactiles proposent les mêmes actions. **P** suspend la partie sans avancer les événements.
+
+Le raccourci s’ouvre pendant la tournée. Pour garder l’insigne de verre et ton temps, termine la livraison dans la rue et sors par la porte opposée. Les filtres *Atriums* de l’atlas distinguent les sens à terminer des réussites. Le meilleur temps avec vitrail est vérifié par relecture des commandes et enregistré séparément de la dorure, du phare, de la réparation et du panorama.
+
+| Vérification | Couverture |
+| --- | ---: |
+| Plans d’atrium et motifs de vitrail distincts | 525/525 · 100 % |
+| Plans et vitraux dessinés individuellement pour les promenades originales | 24/24 · 100 % de ces promenades, 24/525 · 4,57 % du catalogue |
+| Plans composés à partir des données locales | 501/525 · 95,43 % du catalogue |
+| Événements jouables | 167 Envol, 214 Résonance, 144 Marée |
+| Dalles praticables avec les ponts fermés | 48 865/48 865 · 100 % |
+| Dalles de pont vérifiées sur un cycle complet | 1 990/1 990 · 100 % |
+| Trajets entre boutiques en passant par l’atrium | 3 150/3 150 · 100 % · 98 tours au plus |
+| Tournées avec vitrail, dorure, phare, panorama et réparation | 1 050/1 050 · 100 % · 324 à 425 tours sur 480 |
+
+Les 24 plans originaux définissent chacun la disposition de quinze travées et le dessin de neuf rangées de verre. Les autres quartiers associent les noms et coordonnées des étapes locales, la silhouette des bâtiments et les matériaux du biome. Les chiffres mesurent les agencements et les parcours. La vérification visuelle en partie se fait sur un échantillon.
+
+[Essayer les Arcades de Neon Requiem](interieurs.html?world=Neon%20Requiem&arcades=1&lang=fr) puis utiliser **B**. Les records du guide restent dans la session d’essai. Pour les contrôles, exécuter `node --test scripts/mosaicArcades*.test.mjs`, `python3 scripts/bibleCite/arcades.py --court` puis `python3 scripts/bibleCite/courtAtlas.py --sheet atriums.png`. Cette dernière commande vérifie les 525 rendus et illustre six plans originaux. L’option `--url` de `arcades.py` accepte l’adresse locale de `scripts/fixtures/city-extinction.html` pour tester les portes de la Cité.
+
+La commande `python3 scripts/bibleCite/courtAtlas.py --layers atriums.zip` exporte la salle sans vitrail et son vitrail transparent. Le verre de 45 × 45 pixels se place à (250, 32) dans la salle de 544 × 432 pixels. Le contrôle compare la recomposition au décor éclairé pour les 525 quartiers.

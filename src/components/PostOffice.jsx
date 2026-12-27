@@ -3,6 +3,7 @@ import { glide, replayFlight, flightRoute, redRow, span, arrows, keys, postalLed
 import { posts, lastPost, sectors } from '../game/swallowLetters.js';
 import CopperLine from './CopperLine.jsx';
 import { wireRecord, wireLedger } from '../game/copperLine.js';
+import DawnLine,{DawnArchive} from './DawnLine.jsx';
 import NightTrain from './NightTrain.jsx';
 import { trainBook } from '../game/nightTrain.js';
 import { nightDispatches } from '../game/nightDispatches.js';
@@ -76,6 +77,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
   const ledger=postalLedger(progress,visible);
   const draft=resumeLetter(progress,visible);
   const next=visible.find(p=>ledger.opened.has(p.id)&&!ledger.records.get(p.id).last);
+  const [branch,choose]=useState(null);
   const [picked,pick]=useState(draft?.id||next?.id||progress.lastPost);
   const post=visible.find(p=>p.id===picked)||visible[0];
   const {field,note,id}=post;
@@ -106,13 +108,16 @@ function Letters({visible,progress,update,lang,standalone,close}){
   const name=t('Les hirondelles du quai Zéro','Swallows of Platform Zero');
   const count=field.sparks.filter((_,k)=>state.mask&(1<<k)).length;
   useEffect(()=>{
-    if(page==='night')return;
+    if(page==='night'||page==='dawn')return;
     const heading=title.current;
     heading.focus({preventScroll:true});
     heading.closest('.po-window').scrollTop=0;
   },[page,paused,id,full]);
   function board(key=id,b=box){
     pick(key);show(b);setPage('night');pause(false);setPath('');zoom(false);
+  }
+  function depart(choice,destination=id,address=box){
+    pick(destination);show(address);choose(choice);setPage('dawn');
   }
   function desk(key){
     pick(key);setPage('desk');say('');setPath('');pause(false);show(null);
@@ -154,7 +159,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
   // An undo can disable the focused button. The browser then targets the
   // document for the next key. Only the open dialog owns flight commands.
   const command=useEffectEvent(e=>{
-    if(page==='night')return;
+    if(page==='night'||page==='dawn')return;
     if(e.ctrlKey||e.altKey||e.metaKey||(e.target.tagName==='SELECT' && e.key!=='Escape'))return;
     const key=e.key.toLowerCase(),dir={arrowup:'U',arrowright:'R',arrowdown:'D',arrowleft:'L'}[key];
     if(key!=='escape' && (!flying || !(dir || ['p','backspace'].includes(key))))return;
@@ -175,8 +180,10 @@ function Letters({visible,progress,update,lang,standalone,close}){
     t('À chaque nom inscrit répond un secret confié. Lise garde une table libre pour les deux sortes de courrier.','Every name entered has a secret in reply. Lise keeps a desk open for both kinds of mail.'):
     archive*2>done?t('Au matin, les voisins lisent le journal des arrivées à haute voix devant le quai.','In the morning neighbours read the arrivals gazette aloud on the platform.'):
       t('À l’aube, Lise trouve des enveloppes sous sa porte. Chaque famille a répondu de sa main.','At dawn Lise finds envelopes under her door. Every family wrote back in its own hand.');
+  if(page==='dawn'&&train?.[branch])return <DawnLine post={post} box={box} choice={branch} i={i}
+    img={img} progress={progress} update={update} close={()=>setPage('desk')}/>;
   if(page==='night'&&train)return <NightTrain key={id+box} post={post} visible={visible} book={book}
-    update={update} i={i} box={box} img={img} jump={desk} close={()=>setPage('desk')}/>;
+    update={update} i={i} box={box} img={img} jump={desk} depart={depart} close={()=>setPage('desk')}/>;
   return <div className="po-window" data-po-page={page} data-po-world={id}>
     <header>
       <div>
@@ -256,6 +263,9 @@ function Letters({visible,progress,update,lang,standalone,close}){
         {train&&<button className="nt-launch" data-night-start={box} onClick={()=>board()}>
           {train.draft?t('Reprendre','Continue'):train.latest?'✓':t('Combat','Battle')} · {nightDispatches[id].name[i]} →
         </button>}
+        {['C','V'].map(k=>train?.[k]&&<button key={k} className="dl-launch" data-dawn-start={k} onClick={()=>depart(k)}>
+          {t('Aiguillages de l’aube','Dawn switches')} · {k==='C'?t('Cloche','Bell'):t('Voile','Veil')} →
+        </button>)}
         {wires.lines>0&&<small>{t('Lignes reliées','Connected lines')} · {wires.lines} / {visible.length*2}</small>}
         {finished&&next&&<button className="po-go" data-po-next onClick={()=>desk(next.id)}>{t('Lettre suivante','Next letter')} →</button>}
         {canPlay?<button onClick={begin} data-po-start className={finished&&next?'':'po-go'}>
@@ -263,6 +273,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
           <p>{post.sector===4?t('Livre une lettre dans chaque monde disponible.','Deliver one letter in every available world.'):
             t('Livre des lettres dans les secteurs précédents. Objectif cumulé de ','Deliver mail in the earlier sectors. Cumulative target of ')+post.sector*3+'.'}</p>}
         {draft&&!ready&&<button onClick={()=>desk(draft.id)}>{t('Vol en attente','Saved flight')} · {visible.find(p=>p.id===draft.id).world}</button>}
+        {book.wins>0&&<DawnArchive progress={progress} visible={visible} train={book} i={i} depart={depart}/>}
         {wires.lines>0&&<details className="nt-book">
           <summary>{t('Le train des noms rayés','The train of crossed-out names')} · {book.wins} / {visible.length*2}</summary>
           <p className="po-caption">{t('Termine le fil de cuivre pour monter sur le toit. ✦ Gardien · ◆ Victoire · ✓ En cours','Finish the wire to climb onto the roof. ✦ Guardian · ◆ Won · ✓ In progress')}</p>

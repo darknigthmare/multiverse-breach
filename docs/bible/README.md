@@ -10,6 +10,80 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
+## Ajouts depuis `014f5468a`
+
+[Affronter le Champion](extinction.html) · [Entrer dans l’atrium de Nadir](interieurs.html?world=Neon%20Requiem&arcades=1) · [Animer les trois tenues de Mirelle](costumes.html#arca_mirelle) · [Essayer les quatre épreuves du quai](courrier.html?essai=aube)
+
+| Mesure du lot | Couverture | Périmètre |
+| --- | ---: | --- |
+| Extinction · attaques annoncées | 8/8 · 100 % | Simulation des attaques et des interruptions |
+| Extinction · phases du Champion vues en partie | 3/3 · 100 % | Chasse terminée en Assaut |
+| Extinction · variantes menées à la victoire | 1/4 · 25 % | Une partie au clavier avec rendu logiciel |
+| Cité · atriums avec événement | 525/525 · 100 % | 167 Envol, 214 Résonance et 144 Marée |
+| Cité · plans et vitraux conçus individuellement | 24/525 · 4,57 % | Les 501 autres découlent du parcours et du biome |
+| Cité · tournées combinées terminées en simulation | 1 050/1 050 · 100 % | Les deux sens, tous les objectifs, de 324 à 425 tours |
+| Vestiaire · trois tenues animées par OC | 81/81 · 100 % | 243 tenues dont 81 Traversées entre univers |
+| Vestiaire · porteurs d’une tenue complète | 84/1 912 · 4,39 % | 1 828 personnages restent à habiller |
+| Aiguillages · lieux avec correspondance bilingue | 21/21 · 100 % | Le message et la réponse sont propres au lieu |
+| Aiguillages · parcours complets en simulation | 84/84 · 100 % | Deux adresses et deux décisions par lieu |
+| Aiguillages · épreuves avec solution vérifiée | 336/336 · 100 % | Chaque parcours associe quatre modes |
+| Aiguillages · parcours complets dans Chromium | 2/84 · 2,38 % | Bazar de la Ligne-Pluie AC et presse des retours BV, sur ordinateur et mobile simulé |
+
+Les pourcentages sont indépendants. Les tests de parcours vérifient les déplacements, les objectifs et la sauvegarde. La fidélité de chaque quartier et la fluidité sur téléphone physique restent à contrôler. Les relevés plus bas correspondent aux versions précédentes.
+
+[Commandes et attaques du FPS](TERRAINS.md#zone-dextinction--ripostes-et-chasse-au-champion) · [Guide des trois épreuves d’atrium](CITE.md#arcades--les-atriums-des-guildes)
+
+### Les aiguillages de l’aube
+
+Le premier rayon de soleil révèle un quai sans voie d’accès. Lise reconnaît les voyageurs rayés du registre. Pour que le train puisse s’y arrêter, elle doit récupérer les clefs, rapprocher les témoins, livrer la sacoche et défendre la verrière.
+
+**Dans le jeu**, ouvre les missions puis le bureau des hirondelles. Livre une lettre, termine le fil de cuivre pour la même boîte et gagne sur le toit du train. Le billet ouvre la feuille de route des Aiguillages. Le registre au bureau donne ensuite accès aux parcours gagnés et en cours. Les quatre épreuves sont des missions courtes propres au courrier. La course utilise trois voies et le tir se joue depuis une tourelle fixe. Les modes Kart et Extinction complets restent accessibles dans leur menu habituel.
+
+**Dans la Bible**, [l’essai séparé](courrier.html?essai=aube) fournit les billets du train. Choisis l’un des 21 quais, puis l’un des quatre billets. Toutes les épreuves restent à jouer. Les résultats d’essai, ceux du [courrier normal](courrier.html) et la progression du jeu sont stockés séparément. Si le navigateur interdit le stockage local, les essais restent disponibles pendant la session.
+
+| Billet | Effets |
+| --- | --- |
+| A · Registre public | Frappe renforcée, cinq munitions dans la tourelle |
+| B · Remise privée | Soin supplémentaire au portier, un colis de moins à livrer |
+| C · Cloche | Une charge au départ, brèche plus puissante et recharge rapide |
+| V · Voile | Points de vie et temps de protection supplémentaires, brèche qui soigne |
+
+1. **RPG · Le portier.** F frappe et accumule une charge. G pare et renvoie le coup, sans pouvoir enchaîner deux parades. X consomme trois charges et brise la cuirasse bleue pour deux tours. H soigne une fois sur billet B. Le premier portier de Nadir cède en quatre tours avec le billet AC et les commandes F, G, F, X.
+2. **Tactique · Les témoins.** Les trajets reprennent les murs de ta lettre. Sélectionne 1 ou 2 puis avance avec les flèches. Place chaque pion sur le losange de son numéro. Une entrée dans la zone rouge enlève un point. W passe le tour à couvert et X soigne une fois. Le pion immobile reste à l’abri. Le bouton Indice peut proposer le prochain mouvement.
+3. **Kart · La sacoche.** Le départ est automatique. Gauche, haut et droite choisissent les trois voies. Touche aussi directement le tiers de route souhaité. Les enveloppes donnent une poussée, les barrières rouges endommagent le kart. Freine avec la flèche bas ou B. La jauge de colis donne le minimum à livrer.
+4. **FPS · La verrière.** Touche un cœur rouge ou utilise F pour viser et tirer sur le drone le plus proche. R recharge. G déclenche un écran à usage unique. Il faut arrêter tous les drones sauf un au maximum et détruire le drone couronné quand il apparaît.
+
+P ou Échap suspend l’épreuve. Les tours sont enregistrés après chaque décision. En temps réel, la pause ou la perte de focus conserve les commandes horodatées. Après une défaite, seule l’épreuve perdue recommence. Les records privilégient le nombre de coups évités puis le temps. Les quatre branches ne se remplacent jamais. La simulation rejoue les commandes pour vérifier le résultat.
+
+Après les quatre épreuves de la presse des retours, touche la scène pour obtenir [La place côté fenêtre](../../src/assets/lise-retour.png). Le registre contient aussi deux messages supplémentaires, pour tous les quais visibles desservis et pour tous les parcours gagnés. Les autres originaux sont [le départ](../../src/assets/aiguillage.png) et [Lise avec sa baguette](../../src/assets/lise-aube.png).
+
+Pour reproduire les contrôles, exécuter `npm run test:post`, `npm run test:dawn` puis `python3 scripts/bibleCite/dawn.py --url http://127.0.0.1:5173/index.html --game-only` avec le serveur local, les illustrations originales, Chromium et Playwright. Le test du jeu part des victoires du toit et joue chaque épreuve par les contrôles de l’interface.
+
+### Vestiaire · Les Traversées et la première tenue
+
+| Périmètre mesuré | Avant | Maintenant |
+| --- | ---: | ---: |
+| Premières tenues réagissant aux actions en jeu | 0/81 | **81/81 · 100 %** |
+| Tenues de Patrouille animées | 81/81 | **81/81 · 100 %** |
+| Traversées équipables, dessinées selon l’atelier hôte déjà prévu | 0/81 | **81/81 · 100 %** |
+| Personnages originaux disposant de trois tenues équipables | 0/81 | **81/81 · 100 %** |
+| Tenues animées sur ces trois séries | 81/243 | **243/243 · 100 %** |
+| Porteurs distincts d’une tenue complète, toutes collections confondues | 84/1 912 | **84/1 912 · 4,39 %** |
+
+Dans le vestiaire, les trois tenues du porteur sont incluses. Choisir une pose puis **Animer** permet d’essayer la tenue avant de l’équiper. Avec les mouvements réduits, le menu propose les poses fixes. Les identifiants des deux premières tenues sont conservés. Une Traversée n’accorde aucune capacité de l’univers hôte. Elle conserve les statistiques, les droits de booster séparés et la compatibilité avec les accessoires.
+
+#### Des gestes pour les premières tenues
+
+Les **59** vêtements d’expédition suivent les poses déjà dessinées sur les planches natives. Une mesure de la ligne des pieds et de deux sections du torse permet de replacer le vêtement aux changements d’appui. Les **19** dessins vectoriels et les **3** éditions illustrées gardent leurs propres traits. Le buste, les avant-bras et les appuis pivotent séparément avec des découpes au niveau des articulations. Ces mouvements réutilisent des images existantes. Des raccords de manches ou de pans de cape peuvent rester visibles. Une pose peut servir à plusieurs actions.
+
+#### Des costumes entre univers originaux
+
+Les **81 Traversées** relient **24 univers d’origine** à **22 univers hôtes**. Chaque costume associe une nouvelle coupe, une forme de dos différente de la Patrouille, le visage et l’équipement du porteur, un emblème propre à l’atelier hôte et un récit en français et en anglais. Nyra brode la Ghostline de verre rubis au forum d’Imperium Aeternum. Oryn Pell remplace un boulon de son hublot par un clou de la couronne de Valedor. Milo confronte ses courants marins aux sept lois d’Aetherion.
+
+Dans la [Bible des costumes](costumes.html#arca_mirelle), filtrer sur **Trois tenues animées**. Choisir la série et le mouvement, puis parcourir les six images. Chaque planche PNG transparente de 1 440 × 2 400 pixels contient huit lignes de six cellules de 240 × 300 pixels. Les trois séries totalisent **11 664 emplacements**. Ce décompte inclut les poses répétées. Patrouille et Traversée proposent aussi un SVG pour chaque image.
+
+La Bible autonome inclut directement les 162 tenues des deux dernières séries et 19 premières tenues vectorielles, soit **181/243 · 74,49 %**. Pour les 62 autres premières tenues, choisir le PNG ou le WebP d’origine indiqué sous la fiche dans le dossier `public` joint. La lecture se fait en local. L’export des trois séries peut être reproduit depuis la racine du dépôt avec `python3 scripts/bibleCostumes/exportPatrol.py --series traversee --output traversees.zip`, puis en remplaçant `traversee` par `origine` ou `patrouille` en changeant le nom de sortie.
+
 ## Ajouts depuis `884e12c05`
 
 [Explorer Extinction en 3D](extinction.html) · [Piloter une navette](interieurs.html?world=Neon%20Requiem&arcades=1) · [Essayer la tenue de Mirelle](costumes.html#arca_mirelle) · [Embarquer au quai Zéro](courrier.html)

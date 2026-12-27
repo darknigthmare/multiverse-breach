@@ -1,3 +1,4 @@
+import { paintCourtGlass } from './mosaicCourtGlass.js';
 import { districtSeal, lineCanopy } from './mosaicArcadesSign.js';
 import { MOSAIC_PERSON_FOOT_OFFSET } from './mosaicCityRuntime.js';
 import { wingEntrance, wingForDoor } from './mosaicWorksites.js';
@@ -19,6 +20,8 @@ export function worksiteDoor(ctx,district,prop,player){
   for(const d of [-1,1]){
     block(31*d-7,-62,14,61,base);block(31*d-4,-54,8,49,edge);
     block(31*d-3,-43,6,25,gold);block(31*d-7,-8,14,8,base);
+    block(31*d-10,-41,21,21,'#061222');
+    paintCourtGlass(ctx,district.universe,31*d-1,-32,2,gold,'#fff6d2');
   }
   if(seal)lineCanopy(ctx,seal,wing);
   block(-24,-56,48,56,edge);block(-20,-52,40,52,'#0c1826');

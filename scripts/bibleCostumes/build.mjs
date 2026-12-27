@@ -4,10 +4,11 @@ import { pathToFileURL } from 'node:url';
 import { wardrobeInsignia, wardrobeInlays } from '../../src/game/wardrobe.js';
 import { inlaySample } from '../../src/game/wardrobeInlays.js';
 import { expeditionMantles } from '../../src/game/expeditionMantles.js';
-import { NEXUS_PATROL } from '../../src/game/nexusEditions.js';
+import { getHeroSpriteSheetSrc } from '../../src/game/spriteAssets.js';
+import { NEXUS_PATROL, NEXUS_VISITS, NEXUS_FIRST, getNexusSpriteLayout } from '../../src/game/nexusEditions.js';
 import { NEXUS_WATCH } from '../../src/game/nexusWatch.js';
 import { NEXUS_TIDES } from '../../src/game/nexusTides.js';
-import { fieldTailoring } from '../../src/game/fieldTailoring.js';
+import { fieldTailoring, firstOutfitFit } from '../../src/game/fieldTailoring.js';
 import { dossiers } from './dossiers.mjs';
 
 export const output = new URL('../../docs/bible/costumes.html', import.meta.url);
@@ -45,19 +46,28 @@ function samplesFor(records){
   }
   const patrols=Object.fromEntries([...NEXUS_WATCH,...NEXUS_PATROL].map(({heroId,name,story,patrol})=>
     [heroId,[name.fr,story.fr,patrol]]));
-  return JSON.stringify({fabric,maps,mantles,tides,patrols}).replaceAll('<','\\u003c');
+  const visitors=Object.fromEntries(NEXUS_VISITS.map(({heroId,name,story,patrol})=>
+    [heroId,[name.fr,story.fr,patrol]]));
+  const firsts={};
+  for(const outfit of NEXUS_FIRST){
+    const {heroId,universe,scene,fieldPose,src}=outfit;
+    const source=scene ? src : fieldPose ? getHeroSpriteSheetSrc({id:heroId,universe},'nexus') : '';
+    const drawing=scene||tides[heroId]?'':readFileSync(new URL('../../public'+src,import.meta.url),'utf8');
+    firsts[heroId]=[source,drawing,firstOutfitFit[heroId],getNexusSpriteLayout(src).baseline];
+  }
+  return JSON.stringify({fabric,maps,mantles,tides,patrols,visitors,firsts}).replaceAll('<','\\u003c');
 }
 
 export function render(records) {
   const page = readFileSync(new URL('./compendium.html', import.meta.url), 'utf8');
   const data = JSON.stringify(records).replaceAll('<', '\\u003c');
-  const brush=['mantlePixels','wardrobeGearPixels','nexusWatchParts','nexusPatrolArt'].map(src=>
+  const brush=['mantlePixels','wardrobeGearPixels','nexusWatchParts','nexusPatrolArt','nexusFirstMotion'].map(src=>
     readFileSync(new URL('../../src/game/'+src+'.js',import.meta.url),'utf8').replaceAll('export function ', 'function ')
       .replace('export const watchParts =', 'const watchParts =')
       .replace("import { watchParts } from './nexusWatchParts.js';", '')
   ).join('\n');
   const html = page.replace('{{PIXELS}}',()=>brush).replace('{{SAMPLES}}', () => samplesFor(records)).replace('{{DOSSIERS}}', () => data);
-  if (Buffer.byteLength(html) >= 4_000_000) throw Error('Le recueil dépasse le budget de 4 Mo.');
+  if (Buffer.byteLength(html) >= 4_000_000) throw Error('Le recueil dépasse le budget de 4 Mo. '+Buffer.byteLength(html));
   return html;
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

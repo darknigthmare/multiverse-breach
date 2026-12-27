@@ -4,14 +4,18 @@ import { createReducedMotionReader } from './reducedMotion.js';
 const reducedMotion = createReducedMotionReader();
 const frames = new Map();
 
+export function outfitPose(actor, time) {
+  const { row, frame } = patrolPose(actor.state, time);
+  return { row, col: reducedMotion() ? [0,0,3,2,3,2,2,5][row] : frame };
+}
+
 // Rasterize only frames actually seen by the player. A cache entry is a
 // complete immutable body so paletteSpriteImage can also cache its colours.
 export function patrolFrame(outfit, actor, time, still) {
   if (!outfit?.patrol || actor?.nexusOutfitId !== outfit.id || actor.id !== outfit.heroId ||
       actor.universe !== outfit.universe || actor.sourceLocked || actor.sourceSceneId ||
       typeof Path2D !== 'function' || !globalThis.document?.createElement) return still;
-  const { row, frame } = patrolPose(actor.state, time);
-  const col = reducedMotion() ? [0,0,3,2,3,2,2,5][row] : frame;
+  const { row, col } = outfitPose(actor, time);
   const key = outfit.id + '/' + row + '/' + col;
   let canvas = frames.get(key);
   if (canvas) frames.delete(key);

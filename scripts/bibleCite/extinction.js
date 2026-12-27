@@ -1,7 +1,15 @@
 import {
-  getExtinctionArena, advanceExtinctionPlayer, jumpExtinction, crossExtinctionPassage,
+  getExtinctionArena, advanceExtinctionPlayer, crossExtinctionPassage, projectExtinctionPoint,
+  advanceExtinctionPursuit, deployExtinctionShield, placeExtinctionEntity,
   openExtinctionShutter, getExtinctionSwitch, getExtinctionPassage
 } from '../../src/game/extinctionArena.js';
+import {
+  createExtinctionAssault, jumpExtinctionAssault, tickExtinctionAssault, extinctionFieldArm, CHAMPION
+} from '../../src/game/extinctionAssault.js';
+import { drawAssaultHud } from '../../src/game/extinctionAssaultHud.js';
+import { createExtinctionProtocolState, tickExtinctionProtocols, drawExtinctionProtocols,
+  fireExtinctionPickupWeapon } from '../../src/game/extinctionSignatures.js';
+import { drawExtinctionSchematicView } from '../../src/game/extinctionSchematicView.js';
 import { drawExtinctionWorld } from '../../src/game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../../src/game/extinctionWebGL.js';
 import { createFixedStepClock } from '../../src/game/fixedStepClock.js';
@@ -36,6 +44,7 @@ for (const mode of ['extraction', 'last_signal', 'infestation', 'hunt']) {
 }
 
 function targets() {
+  if (state.exercise !== 'scout') return;
   state.enemies = el('targets').checked ? [
     { kind: 'Traqueur', color: '#ff805b', wx: -.96, wy: 5.2 },
     { kind: 'Essaim', color: '#4effae', wx: 2, wy: 6 },
@@ -60,7 +69,30 @@ function reset() {
     glitchZones: [] };
   notice = '';
   until = 0;
-  targets();
+  state.exercise = el('exercise').value;
+  const combat = state.exercise !== 'scout';
+  el('pause').textContent = 'Pause · P';
+  el('arm').hidden = el('combat').hidden = !combat;
+  el('targets').parentElement.hidden = combat;
+  el('pulse').textContent = combat ? 'Tirer · F' : 'Éclair · F';
+  if (!combat) targets();
+  else {
+    const weapon = extinctionFieldArm(el('arm').value);
+    const actors = state.exercise === 'duel' ? [[CHAMPION, '#ffb883', 300, 0, 7.8, 1.55, .012]] : [
+      ['Sniper', '#ffcc61', 32, -2.35, 7.8, .86, .004],
+      ['Traqueur', '#ff805b', 38, 1.12, 4.65, 1, .022],
+      ['Essaim', '#4effae', 26, -1.32, 4.5, .72, .03],
+      ['Briseur', '#c590ff', 58, 0, 9.5, 1.18, .018]
+    ];
+    Object.assign(state, { hp: 100, maxHp: 100, wave: 1, heroId: 'practice', runId: 'practice',
+      protocols: createExtinctionProtocolState({ heroId: 'practice', actions: {} }, 'practice'),
+      assault: createExtinctionAssault(), weapon: { ...weapon, ammo: weapon.maxAmmo },
+      ammo: weapon.maxAmmo, reserveAmmo: weapon.maxAmmo * 2, loot: [], kills: 0,
+      enemies: actors.map(([kind, color, hp, wx, wy, size, speed], i) => placeExtinctionEntity({
+        id: 'target-' + i, kind, color, hp, maxHp: hp, wx, wy, size, speed
+      }, arena)) });
+  }
+  dirty = true;
   el('name').textContent = arena.name.fr;
   el('route').textContent = arena.route.fr;
 }
@@ -79,7 +111,7 @@ function radar() {
     plan.fillStyle = !b.kind ? '#75edfa' : b.shutter ? '#ff7853' : b.kind === 'barrier' ? '#ffd07d' : '#9daec0';
     plan.fillRect(x(b.x), y(b.y + b.h), b.w * 10.8, b.h * 10.75);
   }
-  for (const p of [...arena.gates, ...(arena.controls || []).filter(c => !c.open), ...state.enemies, ...state.loot]) {
+  for (const p of [...arena.gates, ...(arena.controls || []).filter(c => !c.open), ...state.enemies.filter(e => e.hp > 0), ...state.loot]) {
     plan.fillStyle = p.color || '#c3a2ff';
     plan.beginPath();
     plan.arc(x(p.wx), y(p.wy), p.kind || p.type ? 3.2 : 9, 0, Math.PI * 2);
@@ -121,13 +153,23 @@ function select(enabled) {
 
 function render() {
   drawExtinctionWorld(ctx, state, backdrop, null, null, 'fr', null, webgl ? renderer : null);
+  if (state.assault) {
+    drawExtinctionProtocols(ctx, state, scene.width, scene.height, projectExtinctionPoint);
+    drawExtinctionSchematicView(ctx, state, scene.width, scene.height, state.weapon.color);
+    drawAssaultHud(ctx, state, scene.width, scene.height, 'fr', null, scene.width / scene.clientWidth);
+    const label = state.phase === 'ended' ? state.hp > 0 ? 'Victoire' : 'Défaite' :
+      'PV ' + Math.ceil(state.hp) + ' · MUN ' + state.ammo + '+' + state.reserveAmmo;
+    el('stock').textContent = label + ' · K.O. ' + state.kills + ' · Esquives ' + state.assault.dodges;
+    el('reload').disabled = !!state.reloadPulse || !state.reserveAmmo || state.ammo === state.weapon.maxAmmo;
+  }
   const fallback = webgl && renderer.status !== 'ready';
   const status = el('status');
   status.toggleAttribute('data-fallback', fallback);
   status.textContent = fallback ? 'WebGL indisponible · Classique actif' : webgl ? 'WebGL 3D · Éclairage actif' : 'Classique · Canvas';
   radar();
   const gate = getExtinctionPassage(state), button = getExtinctionSwitch(state);
-  el('hint').textContent = until > state.t ? notice : button ? 'E · Ouvrir la porte ' + button.number
+  el('hint').textContent = state.phase === 'ended' ? '0 · Recommencer' : state.paused ? 'En pause' :
+    until > state.t ? notice : button ? 'E · Ouvrir la porte ' + button.number
     : gate ? gate.ticks ? 'Passage en recharge' : 'E · Traverser vers ' + gate.to.id
     : 'Altitude ' + state.jumpHeight.toFixed(2) + ' m';
   dirty = false;
@@ -141,15 +183,55 @@ function interact() {
 }
 
 function action(id) {
+  if (id === 'reset' || (id === 'reload' && !state.assault)) return reset();
+  if (state.phase !== 'running') return;
+  if (id === 'pause') {
+    stop();
+    state.paused = !state.paused;
+    el('pause').textContent = state.paused ? 'Reprendre · P' : 'Pause · P';
+    dirty = true;
+  }
+  if (state.paused) return;
   if (id === 'use') interact();
-  if (id === 'jump') jumpExtinction(state);
-  if (id === 'pulse') state.muzzle = 17;
-  if (id === 'reset') reset();
+  if (id === 'jump') jumpExtinctionAssault(state);
+  if (id === 'pulse') {
+    if (state.assault) fireExtinctionPickupWeapon(state);
+    else state.muzzle = 17;
+  }
+  if (id === 'reload' && !state.reloadPulse) {
+    const count = Math.min(state.weapon.maxAmmo - state.ammo, state.reserveAmmo);
+    if (count > 0) {
+      state.ammo += count;
+      state.weapon.ammo = state.ammo;
+      state.reserveAmmo -= count;
+      state.reloadPulse = 36;
+    }
+  }
   dirty = true;
 }
 
 function step() {
+  if (state.phase !== 'running' || state.paused) return;
   state.t++;
+  if (state.assault) {
+    if (state.reloadPulse) state.reloadPulse--;
+    tickExtinctionProtocols(state);
+    deployExtinctionShield(state, state.enemies.find(e => e.kind === CHAMPION));
+    state.enemies = state.enemies.map(enemy => {
+      if (enemy.hp <= 0 || state.assault.pending?.source === enemy.id) return enemy;
+      const near = Math.hypot(enemy.wx - state.px, enemy.wy - state.py);
+      return near < 2.45 ? enemy : advanceExtinctionPursuit(state, enemy, enemy.speed, 0);
+    });
+  }
+  move();
+  if (state.assault) {
+    tickExtinctionAssault(state);
+    if (state.hp <= 0 || !state.enemies.some(e => e.hp > 0)) state.phase = 'ended';
+    dirty = true;
+  }
+}
+
+function move() {
   if (state.muzzle > 0) { state.muzzle--; dirty = true; }
   if (state.t === until || state.t === state.gateReadyAt) dirty = true;
   if (!active.size && !state.jumpVelocity && !state.vx && !state.vy) return;
@@ -166,14 +248,14 @@ function step() {
 }
 
 const keys = { w: 'up', z: 'up', ArrowUp: 'up', s: 'down', ArrowDown: 'down', ArrowLeft: 'left',
-  ArrowRight: 'right', a: 'west', q: 'west', d: 'east', j: 'jump', e: 'use', f: 'pulse', r: 'reset' };
+  ArrowRight: 'right', a: 'west', q: 'west', d: 'east', j: 'jump', e: 'use', f: 'pulse', r: 'reload', p: 'pause', '0': 'reset' };
 window.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || (e.target.matches('select') && e.key.startsWith('Arrow'))) return;
   const id = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!id) return;
   e.preventDefault();
   if (e.repeat) return;
-  if (['jump','use','pulse','reset'].includes(id)) action(id);
+  if (['jump','use','pulse','reset','reload','pause'].includes(id)) action(id);
   else active.set(e.code, id);
 });
 window.addEventListener('keyup', e => active.delete(e.code));
@@ -194,6 +276,7 @@ for (const b of document.querySelectorAll('[data-key]')) {
   });
 }
 scene.onpointerdown = e => {
+  if (state.paused || state.phase === 'ended') return;
   scene.setPointerCapture(e.pointerId);
   drag = { id: e.pointerId, x: e.clientX };
 };
@@ -204,9 +287,9 @@ scene.onpointermove = e => {
   dirty = true;
 };
 scene.onlostpointercapture = e => { if (drag?.id === e.pointerId) drag = null; };
-for (const id of ['jump','use','pulse','reset']) el(id).onclick = () => action(id);
+for (const id of ['jump','use','pulse','reset','reload','pause']) el(id).onclick = () => action(id);
 el('targets').onchange = targets;
-el('arena').onchange = () => { reset(); scene.focus({ preventScroll: true }); };
+el('exercise').onchange = el('arm').onchange = el('arena').onchange = () => { reset(); scene.focus({ preventScroll: true }); };
 el('classic').onclick = () => select(false);
 el('webgl').onclick = () => select(true);
 function resize() {

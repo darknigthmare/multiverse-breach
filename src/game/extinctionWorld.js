@@ -4,6 +4,7 @@ import { createExtinctionMaterials } from './extinctionMaterials.js';
 import { drawExtinctionHazardGround } from './extinctionHazards.js';
 import { drawExtinctionGroundTrail } from './extinctionGuidance.js';
 import { getExtinctionEnemyFrame, drawExtinctionEnemy, drawExtinctionPickup } from './extinctionEnemies.js';
+import { drawAssaultGround } from './extinctionAssaultHud.js';
 import { extinctionEnemyLabel } from './scenePresentation.js';
 
 const TAU = Math.PI * 2;
@@ -377,6 +378,7 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, r
   world.clipTop = null;
   const drawMarks = target => {
     drawPads(target, state, world);
+    drawAssaultGround(target, state, width, height);
     drawExtinctionGroundTrail(target, state, route, width, height);
     drawExtinctionHazardGround(target, state, margin, width, height, projectExtinctionPoint);
   };

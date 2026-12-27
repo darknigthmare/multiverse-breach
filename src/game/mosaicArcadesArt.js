@@ -1,3 +1,4 @@
+import { paintCourtGlass } from './mosaicCourtGlass.js';
 import { districtSeal, paintSeal } from './mosaicArcadesSign.js';
 import { streetWindow } from './mosaicArcadesElevation.js';
 import { arcadeRoofs, roofOpen, roofCalmIn, residentAt, arcadeOpen, arcadeGoal, arcX, arcY, tileAt, arcWidth, arcHeight } from './mosaicArcades.js';
@@ -178,6 +179,7 @@ export function paintArcadeBase(canvas,plan){
       const k=(shop.k+(dir>0?1:0))%3;
       streetWindow(c,plan.room.world,plan.biome,k,dir*68-22,-11,44,22,plan.palette[3]);
     }
+    for(const dir of [-1,1])paintCourtGlass(c,plan.room.world,dir*102,-1,1,sun,paper);
     c.scale(1,.67);
     paintSeal(c,seal,0,0);
     c.restore();

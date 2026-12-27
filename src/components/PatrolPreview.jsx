@@ -11,14 +11,15 @@ const poses = {
 const natural = { id: 'default' };
 const reduced = createReducedMotionReader();
 
-export default function PatrolPreview({ actor, item, fr }) {
+export default function PatrolPreview({ actor, item, fr, children }) {
   const [pose, setPose] = useState('idle');
   const [playing, setPlaying] = useState(false);
   const dressed = useMemo(() => applyPlayerAppearance(actor, item.id, {}), [actor, item.id]);
   const animate = playing && !reduced() && pose !== 'dead';
-  return <div className="patrol-preview">
+  const series = item.host ? 'guest' : item.patrol ? 'patrol' : 'first';
+  return <div className={'outfit-motion '+series+'-preview'} data-series={series}>
     {pose === 'idle' && !animate
-      ? <img className="character-wardrobe__sprite" src={item.src} alt={item.name[fr ? 'fr' : 'en']} loading="lazy" />
+      ? children
       : <PalettePreview actor={dressed} skin={natural} className="character-wardrobe__sprite"
           pose={pose} animate={animate} size={224} />}
     <select value={pose} aria-label={fr ? 'Mouvement de la tenue' : 'Outfit motion'}

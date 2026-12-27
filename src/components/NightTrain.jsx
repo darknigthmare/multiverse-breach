@@ -41,7 +41,7 @@ function Record({state,i}){
   </div>;
 }
 
-export default function NightTrain({post,box,i,visible,img,update,book,close,jump}){
+export default function NightTrain({post,box,i,visible,img,update,book,close,jump,depart}){
   const t=(fr,en)=>i?en:fr;
   const fight=trainFight(post,box);
   const {script,final,guardian}=fight;
@@ -230,6 +230,9 @@ export default function NightTrain({post,box,i,visible,img,update,book,close,jum
         <small>{script.name[i]} · {box}</small>
         <h3>{names[state.fork][i]}</h3>
         <Record state={state} i={i}/>
+        <button data-dawn-launch={state.fork} className="dl-launch" onClick={()=>depart(state.fork)}>
+          {t('Les aiguillages de l’aube','The dawn switches')} · {box}{state.fork} →
+        </button>
         <NightTicket post={post} fight={fight} result={state} i={i}/>
         {final&&record.C&&record.V&&<p data-night-coda>{t('Au dernier arrêt, la machine perce une étoile dans le billet de Lise. Cette fois, le billet est valable pour le retour.','At the last stop, the machine punches a star in Lise’s ticket. This time the ticket is good for the journey home.')}</p>}
         <div className="po-actions">
