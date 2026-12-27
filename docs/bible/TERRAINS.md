@@ -726,3 +726,32 @@ Dans le simulateur autonome de la Bible, **Deux cœurs** permet de pratiquer san
 Les parties compilées sur le parvis ont atteint les trois balises, récupéré les deux cœurs dans le délai et obtenu 34 K.O. en Classique sur ordinateur et WebGL sur écran mobile émulé. Une victoire en Chasse avec le Limier a aussi montré Écho en WebGL. Le guide hors ligne a validé les neuf duels à l’ouverture, le passage de WebGL à Classique après rupture et la victoire de l’exercice avec 35 points d’armure. Les tests Chromium utilisent les commandes du jeu avec lecture de l’état pour viser et une horloge accélérée. Le rendu mobile en 390 × 844 associe WebGL logiciel, touches, pointeur et boutons tactiles. Les vérifications sur les autres cartes portent sur les données et les collisions. La fluidité sur téléphone physique reste à mesurer.
 
 La commande `npm run test:extinction` réunit les 390 tests de la zone et les quatre contrôles de perspective.
+
+### Zone d’Extinction · Titans et terrain évolutif
+
+En Assaut ou en Vétéran, ouvre le sélecteur d’adversaire et choisis **Titan**. Le Champion habituel reste disponible. Le duel de la Bible permet de tester immédiatement les huit adversaires et de passer de Classique à WebGL en conservant la position.
+
+| Mission | Titan original et provenance | Deux attaques et leur parade |
+| --- | --- | --- |
+| Extraction | La Raie de verre · Thalassa Mnémique | Saute au passage des deux lignes du Reflux. Avance entre les cinq Éclats. |
+| Dernier Signal | Le Carillonneur · Meridian Clockwork | Recule devant les trois axes du Balancier. Entre au centre creux du Bourdon. |
+| Chasse au Champion | Le Cerf de braise · Iron Tempest | Décale-toi entre les Ramures. Saute au passage de la Ruade. |
+| Infestation | L’Orchidée de suie · Viridienne Ultime | Dès la 36e seconde, évite le Pollen en diagonale puis recule devant les Épines. Survis jusqu’à 60 s. |
+
+Les deux batteries centrales marquées d’un triangle cyan réduisent les dégâts reçus par le Titan de 15 % chacune. À son arrivée, les batteries encore intactes se dressent si le passage est libre. Les drones du bouclier apparaissent à mi-vie. Les deux pylônes latéraux s’abaissent alors à 45 cm et deviennent franchissables en sautant. La destruction du dernier drone fait éclater les batteries restantes.
+
+Tirer sur un prisme ou le briser avec une frappe au sol ouvre un passage et rapporte 5 points d’armure au centre ou 8 sur un flanc. Une rupture automatique ne donne rien. Chaque décharge dure cinq secondes et inflige dix impulsions de 12 dégâts aux ennemis exposés dans son rayon. Esquiver une attaque propre au Titan donne deux secondes à ×1,5, jusqu’au prochain changement de phase. En Résonance, les ripostes locales alternent avec ces attaques tant que les ancres alimentent le quartier.
+
+| Contrôles de cette passe | Résultat |
+| --- | --- |
+| Silhouettes originales articulées et comportements de Titan par mission | 4/4 · 100 % |
+| Attaques propres avec impact et esquive vérifiés | 8/8 · 100 % |
+| Arènes de Résonance vérifiées par simulation, quatre emplacements de prismes par arène | 2 100/2 100 · 100 % des combinaisons de 525 quartiers et 4 missions |
+| Deux ordres d’ouverture des portes dans les quatre missions | 8/8 · 100 % |
+| Victoires sur le jeu compilé en Classique à 1 140 × 790 | 4/4 · 100 %, 12/12 phases vues |
+| Victoires en WebGL mobile émulé à 390 × 844 | 4/4 · 100 % des missions, dont Extraction en Résonance |
+| Duels de Titan lancés hors ligne dans la Bible | 4/4 · 100 % |
+
+Les 8 400 emplacements contrôlés réemploient les quatre dispositifs de mission. Chromium a joué les huit parties avec un profil de départ préparé, une horloge accélérée et les commandes du jeu. L’observateur lit la scène pour diriger les entrées. Le mobile combine les interactions tactiles, le clavier et le pointeur avec SwiftShader. Les quatre parties Classique et les deux premiers essais mobiles précèdent le dernier ajustement de l’impulsion initiale entre deux pas de simulation, couvert par un test dédié. Dernier Signal et Infestation ont été gagnées après cet ajustement. Les appareils physiques et l’équilibrage en Vétéran restent à tester.
+
+Les 408 tests de la zone et de sa perspective passent avec `npm run test:extinction`. Le [comparateur](index.html#eclairage) détaille les options WebGL et les effets sur les sprites.

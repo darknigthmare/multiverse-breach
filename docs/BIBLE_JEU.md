@@ -5,6 +5,8 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
+**La veillée des réponses · 27 décembre 2026** · [Bilan et commandes](bible/README.md#ajouts-depuis-c658dddb3) · [Comparer les sept modes](bible/index.html#eclairage) · [Les Titans](bible/extinction.html) · [Les Messagers de minuit](bible/costumes.html)
+
 **Les fenêtres de minuit · 27 décembre 2026** · [Carte des quêtes, tenues et progression](bible/README.md#ajouts-depuis-debf480b0) · [Jouer sur les toits](bible/courrier.html?essai=fenetres) · [Arcades](bible/interieurs.html?world=Neon%20Requiem&arcades=1) · [Coques du Nexus](bible/costumes.html) · [Deux cœurs](bible/extinction.html)
 
 **Les passeurs du revers · 27 décembre 2026** · [Relevé et cartes du Revers](bible/README.md#ajouts-depuis-de9b69cdd) · [Combat et Mêlée](bible/courrier.html?essai=revers) · [Quatre Champions](bible/extinction.html) · [Les commandes de l’étage](bible/interieurs.html?world=Halo&arcades=1) · [Atelier de coupe](bible/costumes.html)

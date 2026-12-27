@@ -2897,3 +2897,28 @@ Pour reproduire les contrôles, exécuter `node --test scripts/mosaicArcades*.te
 ### Les rues après minuit
 
 Les vingt quartiers des lettres et l’Atrium des Ancres accueillent les [tournées de Lise](README.md#les-fenêtres-de-minuit). Après une victoire dans une voie du Revers, le bouton du quartier et le journal permettent de partir sur les toits. La veille ajoute deux réverbères au point d’arrivée. L’envol attire des hirondelles de papier qui suivent tes déplacements. Le réglage de mouvement réduit stabilise la lumière et le vol des oiseaux.
+
+### Arcades · du vitrail à la ligne d’horizon
+
+Depuis la rue du quartier, regarde les bâtiments au-dessus des comptoirs. Le même motif revient sur leurs socles, sur les devantures, puis sur la grande verrière de l’atrium. Dans *Les cabines du déjà-vu*, deux cabines dessinent une porte à double battant. Dans *Écho des chaînes de fret*, deux maillons rappellent les palans du quai. *Les sept jours du puits* se reconnaît au toit qui abrite la margelle. Les noms des 525 vitraux figurent dans la visionneuse des calques.
+
+**Retrouver le motif en jeu.** Depuis la rue, utilise **B** pour rejoindre le comptoir puis pour entrer. Après les trois socles, rejoins le dessin lumineux au sol avec **G**. La dalle de ce motif sert aussi d’escalier **H** vers l’étage une fois le vitrail réveillé.
+
+[Les cabines du déjà-vu](interieurs.html?world=The%20Matrix&arcades=1&lang=fr) · [Écho des chaînes de fret](interieurs.html?world=Alien&arcades=2&lang=fr) · [Les sept jours du puits](interieurs.html?world=The%20Ring&arcades=1&lang=fr)
+
+| Contrôle | Couverture |
+| --- | ---: |
+| Vitraux entièrement dessinés par quartier | 48 → 525/525 · 100 % |
+| Dessins de neuf rangées distincts, sans tenir compte de la couleur | 525/525 · 100 % |
+| Nouveaux motifs différant d’au moins trois carreaux de toute autre composition | 477/477 · 100 % |
+| Quartiers avec trois bâtiments choisis pour le panorama | 525/525 · 100 % |
+| Repères architecturaux placés | 1 575/1 575 · 100 % |
+| Tournées avec dorure, phare, vitrail, panorama, réparation et commande | 1 050/1 050 · 355 à 461 tours sur 480 |
+
+Les 477 nouvelles silhouettes sont des dessins originaux sur neuf cases de côté. Chaque quartier possède son propre motif, avec des sujets proches lorsque les lieux se ressemblent. Les trois bâtiments de chaque rue proviennent de dix-huit types architecturaux. Leurs 417 combinaisons utilisent les couleurs, la hauteur des toits et le ciel du quartier. Ces bâtiments servent de repères visuels dans la bande panoramique. Les accès jouables restent ceux des comptoirs.
+
+**Archive de création.** Décompresse l’archive complète puis ouvre `VISITE.html`. La recherche reconnaît aussi le nom du vitrail. L’onglet *Panorama* donne le nom des trois bâtiments d’ouest en est. Le fichier `panorama.png` mesure 432 × 144 px. Le vitrail de 45 × 45 px se pose à (250, 32) sur le calque de salle. Avec l’étage, les habitants et les façades, cela donne six PNG par quartier, soit 3 150 images. Le fichier `index.json` détaille les neuf rangées du vitrail, les coordonnées des bâtiments et les grilles jouables.
+
+Pour reproduire les contrôles, exécuter `node --test scripts/mosaicArcades*.test.mjs scripts/mosaicGallery.test.mjs`, puis `python3 scripts/bibleCite/courtAtlas.py --district-sheet atriums.png --fronts facades.png --panoramas panoramas.png --layers ateliers.zip`. Les essais Chromium ont couvert quatre tournées dans le guide et deux depuis la Cité, sur ordinateur et mobile.
+
+Les vingt quartiers du courrier et l’Atrium accueillent aussi [la veillée des réponses](README.md#la-veillée-des-réponses). Les fanions indiquent la réponse épinglée depuis le carnet de Lise.

@@ -4,6 +4,7 @@ Run from the checkout with Python Playwright, Chromium and the Vite dependencies
 No HTTP server, public assets or changes to a saved game are needed.
 """
 import argparse
+import base64
 import subprocess
 from pathlib import Path
 from shutil import which
@@ -20,7 +21,8 @@ BUNDLE = """
     import {getExtinctionArena} from '/src/game/extinctionArena.js';
     import {createExtinctionResonance} from '/src/game/extinctionResonance.js';
     import {ExtinctionWebGL} from '/src/game/extinctionWebGL.js';
-    globalThis.Fixture={drawExtinctionWorld,getExtinctionArena,createExtinctionResonance,ExtinctionWebGL};`;
+    import {materialTile} from '/src/game/sceneOptics.js';
+    globalThis.Fixture={materialTile,drawExtinctionWorld,getExtinctionArena,createExtinctionResonance,ExtinctionWebGL};`;
   const result = await build({configFile:false,publicDir:false,logLevel:'error',plugins:[{
     name:id, resolveId:key=>key===id?id:null, load:key=>key===id?source:null
   }],build:{write:false,assetsInlineLimit:0,rolldownOptions:{input:id,output:{format:'es'}}}});
@@ -63,6 +65,27 @@ def verify(page, output):
     page.route('**/fixture.js', lambda r: r.fulfill(content_type='application/javascript; charset=utf-8', body=bundle))
     page.add_script_tag(type='module', url='http://127.0.0.1/fixture.js')
     page.wait_for_function('!!window.Fixture')
+    # Export lossless per-channel references, with no alpha premultiplication.
+    maps = page.evaluate("""() => {
+      const {size,tile}=Fixture.materialTile();
+      const plane=document.createElement('canvas');
+      plane.width=plane.height=size;
+      const ctx=plane.getContext('2d'), pixels=ctx.createImageData(size,size);
+      const urls={};
+      for(const type of ['normal','ao','height']){
+        for(let i=0;i<tile.length;i+=4){
+          const x=tile[i]/127.5-1,y=tile[i+1]/127.5-1;
+          const z=Math.sqrt(Math.max(0,1-x*x-y*y));
+          const value=tile[i+(type==='ao'?2:3)];
+          pixels.data.set(type==='normal'?[tile[i],tile[i+1],(1+z)*127.5,255]:[value,value,value,255],i);
+        }
+        ctx.putImageData(pixels,0,0);
+        urls[type]=plane.toDataURL('image/png').split(',')[1];
+      }
+      return urls;
+    }""")
+    for kind, data in maps.items():
+        (output / f'material-{kind}.png').write_bytes(base64.b64decode(data))
     page.evaluate(START)
     page.screenshot(path=output / 'fps-classic.png')
     page.evaluate('window.renderer=new Fixture.ExtinctionWebGL();draw();window.lit=pixels()')

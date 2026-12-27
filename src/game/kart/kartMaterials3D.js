@@ -149,8 +149,8 @@ void main() {
   if(uDistrict==1.&&uMaterial==1.&&uEffects.y>.5){
     color+=vec3(.034,.21,.23)*caustic(vWorld.xz*.052)*visibility;
   }
-  if(uDistrict==2.&&abs(normal.y)<.2&&(uMaterial==3.||uMaterial==4.)){
-    // Lit strips on vertical city facades. Exclude rock, vegetation and road.
+  if(uDistrict==2.&&abs(normal.y)<.2&&uMaterial==3.){
+    // Only the skyline receives windows. Trackside signs and gantries use scenery.
     vec2 facade=vec2(dot(vWorld.xz,vec2(normal.z,-normal.x)),vWorld.y);
     vec2 cell=facade/vec2(8.,11.);
     vec2 edge=abs(fract(cell)-.5);

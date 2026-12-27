@@ -10,6 +10,77 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
+## Ajouts depuis `c658dddb3`
+
+### La veillée des réponses
+
+Sur la place aux Mille Cadrans, il reste une minute au ressort. À qui la rendre ? La réponse de Seraphine change selon que Lise confie le message à la place publique ou le remet en main propre. Dans le bazar de Nadir-9, Nyra dispose d’un wagon de soleil. Dans l’une des réponses, des jardins poussent au-dessus des étals. L’autre apprend à une marchande à garder un matin dans sa poche.
+
+Lance [Les fenêtres de minuit](courrier.html?essai=fenetres) pour essayer ces histoires dans le guide. En jeu, ouvre le carnet de Lise dans la Cité. Sur une même fiche, termine **Ancrage** et **Relais**. Les étoiles restent facultatives. Reviens à la fiche et choisis **La veillée des réponses**.
+
+1. Oriente les coudes et les lignes entre la première étoile et l’enveloppe. Chaque pression fait tourner une pièce d’un quart de tour. Les deux extrémités restent fixes. L’indice entoure une pièce à corriger.
+2. Relie toutes les cases du circuit. La veillée garde les rotations en quittant la fiche. La commande **Repartir** efface cette tentative.
+3. Choisis **À la place publique** ou **En main propre**. Le quartier arbore les fanions de la réponse épinglée. Le carnet garde l’insigne et permet de télécharger son SVG. Rejoue pour récupérer l’autre insigne, puis épingle celui que tu veux voir à ton retour.
+
+| Étape vérifiée | Couverture |
+| --- | ---: |
+| Veillées débloquées après les deux tournées | 21/21 · 100 % |
+| Circuits résolus dans le guide et dans le jeu compilé | 21/21 de chaque côté · 100 % |
+| Réponses obtenues dans chaque version | 42/42 · 100 % |
+| Insignes vectoriels distincts | 42/42 · 100 % |
+| Quartiers concernés, hors Atrium des Ancres | 20/525 · 3,81 % |
+
+Les tests Chromium préparent les billets des chapitres précédents sur un profil isolé. Ils jouent les tournées et les veillées au moyen des commandes affichées. Les 21 fiches ont été parcourues en français sur ordinateur. Le cas du Quai Zéro a aussi été joué en anglais sur un écran étroit. Les réponses et les insignes coexistent. Seul l’insigne épinglé détermine les couleurs de la fête dans la rue.
+
+### Éclairage avancé
+
+Dans **Système → Affichage et interface → Qualité graphique**, active **Éclairage avancé**. Le choix reste local à l’appareil, avec les quatre cases mémorisées. Au premier lancement, l’option est coupée. Si les performances baissent, commence par couper **Reflets et eau**. Dans le kart, la désactivation générale rétablit le choix d’éclairage du garage.
+
+| Commande | Effet dans la scène |
+| --- | --- |
+| Relief et ombres douces | Les normales du revêtement perturbent la lumière. Une carte d’occlusion assombrit les creux. Les ombres directionnelles sont filtrées. En FPS, la carte de contact est reconstruite quand les obstacles changent. |
+| Reflets et eau | Le sol du FPS reflète le décor architectural à demi-résolution sur chaque axe. L’effet Fresnel varie avec le regard. Les caustiques apparaissent dans les zones de marée et sur les terrains côtiers du kart. |
+| Brume et rayons | Les deux moteurs 3D échantillonnent la densité de l’air entre la caméra et la surface. Le FPS tient aussi compte de l’ombre portée sur le trajet. |
+| Halos lumineux | Le filtre isole les hautes lumières, les diffuse en deux passes et les ajoute avant les indications de jeu. Les fenêtres du kart éclairent la ligne d’horizon urbaine. |
+
+Le [comparateur interactif](index.html#eclairage) montre les sept modes et conserve le comparatif Cinéma du garage. Les [normales](captures/material-normal.png), la [hauteur](captures/material-height.png) et l’[occlusion](captures/material-ao.png) proviennent du même bruit périodique de 128 × 128 pixels. La texture GPU contient les composantes X et Y des normales, puis l’occlusion et la hauteur. Ces cartes sont réutilisables, sans couleur de base imposée.
+
+La courbe filmique approchée de type ACES et la transmission de la lumière dans l’ambre du kart existaient déjà. La diffusion dans l’ambre est une approximation par épaisseur. Les reflets plans du FPS ne contiennent ni acteurs ni interface. Les cinq scènes 2D utilisent des traitements Canvas adaptés aux sprites. La Cité, le RPG et la Tactique projettent aussi les silhouettes. Combat et Mêlée conservent leurs ombres liées aux sauts. La comparaison de ces scènes présente des instants proches de la partie. Les poses peuvent changer.
+
+| Contrôle | Couverture |
+| --- | ---: |
+| Combinaisons mémorisées, arrêt général inclus | 16/16 · 100 % |
+| Moteurs ou modes essayés avec activation et retour au rendu précédent | 7/7 · 100 % |
+| Comparaisons au pixel près après désactivation sur une image fixe en WebGL | 2/2 · 100 % |
+| Profils de performances sur GPU physiques | À mesurer |
+
+Pour reproduire les essais, utiliser `npm run test:optics`, `python3 scripts/browserExtinctionWebGL.py --output captures-fps` et `python3 scripts/kart/browserKartLighting.py --output captures-kart`. Les contrôles d’interface se trouvent dans `scripts/browserSceneEffects.py`. Les quatre scènes Canvas de combat se testent avec `scripts/browserStageLights.py` sur le serveur des scènes de contrôle.
+
+### Arcades et Extinction
+
+Les [vitraux et panoramas](CITE.md#arcades--du-vitrail-à-la-ligne-dhorizon) couvrent les 525 atriums. Les [Titans et leurs parades](TERRAINS.md#zone-dextinction--titans-et-terrain-évolutif) se découvrent dans [le simulateur d’Extinction](extinction.html). Les panoramas sont des repères graphiques. Les parcours restent dans les deux étages jouables.
+
+### Les Messagers de minuit · 81 tenues de courrier
+
+Les 81 héros originaux des 24 univers reçoivent une quatrième tenue complète, incluse avec le personnage. Dans le **Vestiaire**, rechercher **Minuit** ou le nom d’une matière. Mirelle recoud une page qui s’efface à minuit. Oryn Pell ferme son scaphandre sur une lettre pleine d’air. À la forge, Brokk porte une agrafe pour chaque porteur du cercle.
+
+Les coursiers partagent neuf coupes et huit matières, de la laine bouillie au verre taillé. Les 24 broches d’épaule indiquent le monde de départ. Le visage, les cheveux et l’outil reprennent les dessins originaux du porteur. Le sac, le vêtement, les membres et les attaches suivent six profils de mouvement. Une armure lourde raccourcit le pas, les petits gabarits abaissent les hanches et les pans d’une tenue légère suivent l’élan du buste. La spéciale suit l’instant d’impact du combat.
+
+| Contrôle | Résultat | Couverture |
+| --- | ---: | ---: |
+| Héros originaux avec quatre tenues animées | 81 / 81 | **100 %** |
+| Tenues animées des héros originaux, toutes séries | 243 → 324 / 324 | **100 %** |
+| Nouveaux contours distincts au repos | 81 / 81 | **100 %** |
+| Nouveaux choix restaurés avec palette, balise et sillage | 81 / 81 | **100 %** |
+| Cellules de la nouvelle série sans rognage, appui à la ligne 292 | 5 184 / 5 184 | **100 %** |
+| Personnages du catalogue avec leur propre tenue intégrale, hors doublures | 84 / 1 912 | **4,39 %** |
+
+Le décompte de 324 porte sur quatre tenues par héros original. Cette série habille les mêmes personnages. Les doublures et les accessoires restent comptés à part. Les 5 184 cellules comprennent les différentes poses des mêmes dessins articulés. La hauteur du saut est appliquée par le moteur.
+
+Dans la [Bible des costumes](costumes.html), choisir **Quatre tenues animées**, puis **Messagers de minuit**. Le lecteur permet d’isoler le dos et le sac, le corps, l’équipement et les lumières. **Image SVG** enregistre la pose affichée. **Planche PNG** exporte les huit mouvements avec le calque sélectionné.
+
+L’archive contient **81 PNG transparents** et **81 SVG à quatre groupes éditables**. Chaque planche de 1 920 × 2 400 pixels contient huit lignes de huit images. Les cellules mesurent 240 × 300 pixels et s’alignent au point (120, 292). Le fichier `minuit.json` associe titres, récits, matières et couleurs à chaque porteur. Pour les régénérer, utiliser `python3 scripts/bibleCostumes/exportPatrol.py --series minuit --output minuit.zip`.
+
 ## Ajouts depuis `debf480b0`
 
 [Arcades de la Cité](interieurs.html?world=Neon%20Requiem&arcades=1) · [Aiguillage et Archipel](costumes.html) · [Les ancres de Résonance](extinction.html) · [Les fenêtres de minuit](courrier.html?essai=fenetres)

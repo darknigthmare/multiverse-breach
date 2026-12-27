@@ -41,7 +41,7 @@ article nav a{white-space:normal}
 img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
 figcaption{margin-top:12px;font-size:.94rem;color:var(--quiet)}
 figcaption strong{display:block;color:var(--ink);font-size:1.14rem;margin-bottom:4px}
-#fiches{display:grid;grid-template-columns:1fr;align-content:start}
+#fiches{display:grid;grid-template-columns:1fr;align-content:start;max-height:clamp(390px,48vw,620px);overflow:auto;scrollbar-color:#477f86 #09121d}
 button{border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--quiet);font:inherit;font-size:.94rem;display:flex;gap:14px;cursor:pointer;text-align:left;align-items:center;min-height:44px;padding:8px 10px}
 button span{font:.78rem monospace;color:#91acbd}
 button:hover{background:#112533}
@@ -64,6 +64,9 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 @media(max-width:660px){#atelier,dl{grid-template-columns:1fr}nav{gap:10px 15px}#plein{aspect-ratio:auto;height:min(62svh,470px)}#plein.wide{aspect-ratio:1.6;height:auto}button{font-size:.87rem;gap:7px;padding:8px 6px}}
 @media(max-width:400px){#fiches{grid-template-columns:1fr}header{font-size:.8rem}body{font-size:15px}}
 #eclairage{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(240px,1fr);align-items:center;gap:22px 4%}
+#scene{display:block;color:var(--sea);width:100%;margin:6px 0 14px;padding:10px 12px;min-height:44px;background:#13313d;border:1px solid #477f86;font:inherit}
+#eclairage>div{min-width:0}
+#eclairage details a{display:inline-block;padding:8px 8px 8px 0}
 #eclairage h2{margin:8px 0 16px}
 #eclairage p+p{margin-top:12px}
 #compare{position:relative;line-height:1;overflow:hidden;border:1px solid var(--line);background:#09111c;--split:44%}
@@ -100,7 +103,7 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <article>
 <small>02 &nbsp; / &nbsp; 1 912 personnages</small>
 <h2><a href="costumes.html">Costumes des Trames&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
-<p>Compare les tenues Nexus et crossover. Le filtre « Coques intégrales des doublures » ouvre les deux collections Aiguillage et Archipel. Anime leurs poses et télécharge les calques.</p>
+<p>Choisis « Quatre tenues animées » pour essayer les Messagers de minuit et isoler leurs calques. Retrouve aussi Aiguillage et Archipel sous « Coques intégrales des doublures ».</p>
 <nav aria-label="Accès direct aux personnages"><a href="costumes.html#arca_mirelle">Atelier · Animer</a><a href="costumes.html#arca_nova">Expéditions</a><a href="costumes.html#player_anchor">L’Ancre</a><a href="costumes.html#arca_mirelle">Mirelle</a><a href="costumes.html#masterchief">John-117</a></nav>
 </article>
 <article>
@@ -113,21 +116,28 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <small>04 &nbsp; / &nbsp; 525 univers</small>
 <h2><a href="terrains.html">Atlas des terrains ↗</a></h2>
 <p>Repère les plaques de Combat et les bornes de Mêlée. Compare les circuits, les plateaux tactiques et les quatre cartes d’Extinction. Teste la première liaison d’une Suture et télécharge les panoramas, les sentinelles, les trois formes des boss et les vitraux en PNG.</p>
-<nav aria-label="Accès direct aux terrains"><a href="extinction.html">FPS 3D · Deux cœurs</a><a href="courrier.html?essai=fenetres">Essai · Les fenêtres de minuit</a><a href="courrier.html?essai=revers">Essai · Combat et Mêlée du revers</a><a href="courrier.html?essai=aube">Essai · Les aiguillages de l’aube</a><a href="courrier.html">Quai Zéro · Vol, marche et combat</a><a href="veilleurs.html">Les Veilleurs · Jouer</a><a href="garage.html">Garage · Comparer deux karts</a><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
+<nav aria-label="Accès direct aux terrains"><a href="extinction.html">FPS 3D · Les Titans</a><a href="courrier.html?essai=fenetres">Essai · Fenêtres et veillées</a><a href="courrier.html?essai=revers">Essai · Combat et Mêlée du revers</a><a href="courrier.html?essai=aube">Essai · Les aiguillages de l’aube</a><a href="courrier.html">Quai Zéro · Vol, marche et combat</a><a href="veilleurs.html">Les Veilleurs · Jouer</a><a href="garage.html">Garage · Comparer deux karts</a><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
 </article>
 </section>
 <section id="eclairage">
 <div id="compare">
-<img src="captures/kart-standard.png" alt="Mirelle sur la ligne de départ du Tour des Ancres en éclairage Standard">
-<img src="captures/kart-cinema.png" alt="Même grille avec les ombres du portique et des châssis en éclairage Cinéma">
-<span>Standard</span><span>Cinéma</span><i aria-hidden="true"></i>
+<img src="captures/avant-fps.png" alt="Extinction en éclairage Standard">
+<img src="captures/apres-fps.png" alt="Extinction en éclairage avancé">
+<span>Standard</span><span>Avancé</span><i aria-hidden="true"></i>
 <input type="range" min="0" max="100" step="1" value="44" aria-label="Part de la vue Standard" aria-describedby="comparer">
 </div>
 <div>
-<small>Kart 3D &nbsp; / &nbsp; Tour des Ancres</small>
-<h2>La lumière sur la grille</h2>
-<p id="comparer">Fais glisser le curseur ou utilise les flèches. Observe l’ombre du portique sur la route et les reflets des carrosseries.</p>
-<p>Les deux vues proviennent du même instant de la course, avec les quatre pilotes. Dans le jeu, ouvre <strong>Garage / Commandes</strong> pour changer d’éclairage.</p>
+<small>Éclairage &nbsp; / &nbsp; Atelier visuel</small>
+<h2>Comparer la lumière</h2>
+<label for="scene">Scène</label>
+<select id="scene"></select>
+<p id="comparer" aria-live="polite"></p>
+<p>Déplace le curseur ou utilise les flèches. Dans le jeu, ouvre <strong>Système → Affichage et interface → Qualité graphique</strong>.</p>
+<details><summary>Cartes de matière · PNG</summary>
+<a href="captures/material-normal.png" download>Normales</a>
+<a href="captures/material-height.png" download>Hauteur</a>
+<a href="captures/material-ao.png" download>Occlusion</a>
+</details>
 </div>
 </section>
 <section id="carnet">
@@ -144,7 +154,7 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <details><summary>Repères de production et limites</summary>
 <p>Les introductions utilisent des structures narratives communes et des indices individuels. La relecture du canon de chaque incarnation reste ouverte.</p>
 <p>Les costumes sont des propositions artistiques. 1 259 références graphiques demandent des précisions avant illustration. Les palettes modifient la couleur du sprite existant. Les 19 identités en révision figurent dans le <a href="palettes.json">relevé des palettes</a>.</p>
-<p>Les trois séries animent 243 tenues de 81 porteurs originaux. Les 11 664 cases comprennent les poses tenues plusieurs images. Les Traversées concernent 22 univers hôtes. Les 3 656 équipements de l’atelier utilisent 40 patrons. Les 84 billets du Revers ont été joués sous Chromium dans le guide. Les mesures des plans individuels portent sur les deux salles des atriums. Les 477 nouveaux vitraux partagent 26 emblèmes. Les 38 coques se répartissent entre cinq morphologies. Les 42 tournées de minuit sont jouables au clavier et au toucher. Les neuf ripostes locales dépendent de la règle du quartier. Les données sur les illustrations de collection et les porteurs de tenues fixes viennent des bilans précédents. Les captures montrent les écrans de test du jeu. La barre « QA » du kart appartient à l’outil de vérification.</p>
+<p>Les quatre séries animent 324 tenues de 81 porteurs originaux. Les 16 848 cases comprennent les poses tenues plusieurs images. Les Traversées concernent 22 univers hôtes. Les 3 656 équipements de l’atelier utilisent 40 patrons. Les 84 billets du Revers ont été joués sous Chromium dans le guide. Les mesures des plans individuels portent sur les deux salles des atriums. Les 525 vitraux ont chacun un dessin distinct. Les horizons combinent 18 types de bâtiments en 417 trios. Les 38 coques se répartissent entre cinq morphologies. Les 42 tournées de minuit sont jouables au clavier et au toucher. Les neuf ripostes locales dépendent de la règle du quartier. Les données sur les illustrations de collection et les porteurs de tenues fixes viennent des bilans précédents. Les captures montrent les écrans de test du jeu. La barre « QA » du kart appartient à l’outil de vérification.</p>
 </details>
 </section>
 </main>
@@ -153,12 +163,99 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 const cityCounts = {"contracts":525,"counters":525,"goods":1575,"climates":525,"localPacks":40,"localCentres":40,"total":525,"custom":525,"originals":24,"originalCentres":24,"adapted":501,"documented":501,"places":501};
 document.getElementById('custom-count').textContent=cityCounts.custom;
 const compare = document.getElementById('compare');
-compare.querySelector('input').addEventListener('input',event=>{
- const ratio=event.target.value;
+const scenes = [
+ [
+  "avant-fps",
+  "apres-fps",
+  "FPS · Extinction",
+  "Suis le reflet des colonnes et des rampes lumineuses sur le sol de l’arène.",
+  "Avancé"
+ ],
+ [
+  "avant-kart",
+  "apres-kart",
+  "Kart · Tour des Ancres",
+  "Observe les vitres des tours au loin, puis le grain de la chaussée sous le portique.",
+  "Avancé"
+ ],
+ [
+  "avant-cite",
+  "apres-cite",
+  "Cité · Atrium des Ancres",
+  "Compare le grain des dalles et les silhouettes autour de la rose du sol.",
+  "Avancé"
+ ],
+ [
+  "avant-rpg",
+  "apres-rpg",
+  "RPG · Campagne",
+  "Regarde le pied des personnages et les touches de lumière au bord du terrain.",
+  "Avancé"
+ ],
+ [
+  "avant-tactique",
+  "apres-tactique",
+  "Tactique · Plateau",
+  "Regarde les projections des unités sur le plateau et la séparation des plans.",
+  "Avancé"
+ ],
+ [
+  "avant-combat",
+  "apres-combat",
+  "Combat · Duel",
+  "Observe la lumière du ciel et les ombres au sol entre les deux combattants.",
+  "Avancé"
+ ],
+ [
+  "avant-melee",
+  "apres-melee",
+  "Mêlée · Plateformes",
+  "Compare le relief de la scène et la silhouette des combattants en mouvement.",
+  "Avancé"
+ ],
+ [
+  "kart-standard",
+  "kart-cinema",
+  "Kart · Cinéma du garage",
+  "Le garage propose aussi le réglage Cinéma. Regarde l’ombre du portique et celle des châssis sur la ligne de départ.",
+  "Cinéma"
+ ]
+];
+const chooser = document.getElementById('scene');
+const split = compare.querySelector('input');
+const [left, right] = compare.querySelectorAll('img');
+function moveSplit(){
+ const ratio=split.value;
  compare.style.setProperty('--split',ratio+'%');
- event.target.setAttribute('aria-valuetext',ratio+' % Standard, '+(100-ratio)+' % Cinéma');
-});
+ split.setAttribute('aria-valuetext',ratio+' % Standard, '+(100-ratio)+' % '+scenes[chooser.selectedIndex][4]);
+}
+function showScene(){
+ const [a,b,name,detail,version]=scenes[chooser.selectedIndex];
+ left.alt=name+' · Standard';
+ right.alt=name+' · '+version;
+ left.src='captures/'+a+'.png';
+ right.src='captures/'+b+'.png';
+ compare.querySelector('span:last-of-type').textContent=version;
+ document.getElementById('comparer').textContent=detail;
+ moveSplit();
+}
+scenes.forEach(([, ,name],i)=>chooser.add(new Option(name,i)));
+split.addEventListener('input',moveSplit);
+chooser.addEventListener('change',showScene);
+showScene();
 const shots = [
+ ["veillee.png", "Quai Zéro · Le circuit", "Tourne les pièces jusqu’à ce que la lumière atteigne l’enveloppe en passant par toutes les cases."],
+ ["reponse.png", "Nadir-9 · En main propre", "Retrouve les deux réponses du quartier et épingle l’insigne qui donnera sa couleur à la fête."],
+ ["mosaiques.png", "Cité · Les vitraux", "Repère un motif depuis la rue, puis cherche son dessin parmi les 525 verrières des atriums."],
+ ["horizons.png", "Cité · Les panoramas", "Dix-huit types de bâtiments composent la ligne d’horizon de chaque quartier."],
+ ["minuit.png", "Vestiaire · Les Messagers de minuit", "Les sacs et les pièces de courrier suivent les gestes de six familles de silhouettes."],
+ ["mirelle-minuit.png", "Atelier · Mirelle", "Décompose la tenue du courrier en quatre calques et examine chacune des huit poses animées."],
+ ["raie.png", "Extraction · La Raie de verre", "Attaque les batteries avant le premier Reflux pour réduire la protection du Titan."],
+ ["carillonneur.png", "Dernier Signal · Le Carillonneur", "Au son du Bourdon, rejoins le centre de l’anneau."],
+ ["cerf.png", "Chasse · Le Cerf de braise", "Reste entre les Ramures, puis saute lorsque la Ruade traverse le couloir."],
+ ["orchidee.png", "Infestation · L’Orchidée de suie", "Écarte-toi en diagonale pour sortir des lignes de Pollen."],
+ ["lumiere-mobile.png", "Système · Qualité graphique", "Active les réglages séparément. Si ton appareil ralentit, commence par couper les reflets."],
+ ["maree.png", "Extinction · Marée", "Le reflet du décor se déforme et la lumière dessine des caustiques sur le sol."],
  ['veille-minuit.png','Nadir-9 · La veille','Allume les trois réverbères du bazar avant de rentrer. La croix turquoise permet de recharger la mèche.'],
  ['retour-presse.png','Cité · Le retour à la presse','Après les deux tournées, les réverbères et les hirondelles restent visibles au retour dans la rue.'],
  ['fenetres-album.png','Courrier · 21 souvenirs','Chaque objet du carnet garde la couleur de son univers. Tu peux reprendre les deux voies depuis sa fiche.'],
@@ -247,7 +344,7 @@ shots.forEach(([file,title,note],i) => {
   find('titre').textContent=title;
   find('legende').textContent=note;
   find('plein').href='captures/'+file;
-  find('plein').classList.toggle('wide',!['arcades-mobile.png','coeur-mobile.png','facades-metiers.png','deux-services.png','coques-en-jeu.png','quais-revers.png','empreintes.png','matriarche.png','loge-rites.png','patrons.png','salles-basses.png','etages.png','riposte.png','perle.png','traversees.png','premieres.png','patrouilles.png','fileuse.png','fil.png','neris.png','armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
+  find('plein').classList.toggle('wide',!['mosaiques.png','minuit.png','mirelle-minuit.png','raie.png','lumiere-mobile.png','arcades-mobile.png','coeur-mobile.png','facades-metiers.png','deux-services.png','coques-en-jeu.png','quais-revers.png','empreintes.png','matriarche.png','loge-rites.png','patrons.png','salles-basses.png','etages.png','riposte.png','perle.png','traversees.png','premieres.png','patrouilles.png','fileuse.png','fil.png','neris.png','armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
   const image = find('plein').firstElementChild;
   image.alt=title;
   image.src='captures/'+file;
@@ -257,6 +354,12 @@ shots.forEach(([file,title,note],i) => {
 find('mobile-shot').onchange = e => find('fiches').children[e.target.selectedIndex].click();
 find('fiches').firstElementChild.click();
 for (const [criterion,value,total] of [
+ ['Arcades · repères architecturaux placés',1575,1575],['Arcades · quartiers avec trois repères',525,525],
+ ['Minuit · silhouettes de courrier',81,81],['Minuit · cellules d’animation contrôlées',5184,5184],
+ ['Titans · missions avec un adversaire alternatif',4,4],['Titans · attaques et parades',8,8],
+ ['Titans · arènes de Résonance testées',2100,2100],['Titans · victoires en WebGL mobile émulé',4,4],
+ ['Veillées · circuits du courrier',21,21],['Veillées · réponses avec insigne',42,42],
+ ['Éclairage · combinaisons testées',16,16],['Éclairage · modes comparés',7,7],
  ['Atriums · tracés distincts au rez-de-chaussée',525,525],['Atriums · dalles permanentes accessibles',50101,50101],
  ['Atriums · cycles des cases de pont',2075,2075],['Arcades · devantures avec métier visible',1575,1575],
  ['Coques · silhouettes des doublures',38,38],['Coques · cellules sans rognage',2432,2432],
@@ -303,8 +406,8 @@ for (const [criterion,value,total] of [
  ['Atelier · équipements à deux calques',3656,3656],['Atelier · attaches sur cellules non vides',53552,53552],
  ['Revers · billets joués dans le guide',84,84],['Revers · combats simulés avec reprise',252,252],
  ['Revers · billets contrôlés dans le jeu compilé',84,84],['Revers · calques distincts et alignés',84,84],['Revers · dénouements bilingues',42,42],
- ['Atriums · événements jouables',525,525],['Atriums · vitraux illustrés individuellement',48,525],
- ['Atriums · livraisons tous objectifs',1050,1050],['Vestiaire · tenues animées des OC',243,243],
+ ['Atriums · événements jouables',525,525],['Atriums · vitraux illustrés individuellement',525,525],
+ ['Atriums · livraisons tous objectifs',1050,1050],['Vestiaire · tenues animées des OC',324,324],
  ['Traversées · costumes entre univers originaux',81,81],['Aiguillages · parcours simulés',84,84],
  ['Aiguillages · épreuves avec solution',336,336],['Aiguillages · parcours joués dans Chromium',2,84],
  ['Panoramas · gravures des quartiers',525,525],['Pilotage · liaisons testées',3150,3150],
