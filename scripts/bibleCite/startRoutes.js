@@ -1,3 +1,4 @@
+import {getUniverseHubId} from '../../src/game/mosaicHubId.js';
 import {districtHorizon,horizonWorlds} from '../../src/game/architecturalHorizons.js';
 import {paintDistrictHorizon} from '../../src/game/rooftopArt.js';
 import {paintCrossingSuit} from '../../src/game/crossingSuitArt.js';
@@ -68,6 +69,7 @@ function display(update=true){
   by('caption').textContent=look[locale.value];
   by('record').textContent=(worlds.indexOf(world)+1).toString().padStart(3,'0')+' / '+worlds.length;
   by('host').textContent=guide.universe+' · '+item.name[locale.value];
+  by('sun').href=url('cite')+'&hour=18:30#'+getUniverseHubId(world);
   by('lanes').href=url('interieurs')+'&arcades=1&venelles=1';
   by('lookout').href=url('belvederes');
   by('heights').href=url('promenades');

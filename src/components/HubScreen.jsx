@@ -64,6 +64,7 @@ import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, ge
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
 import { cityClock, waitForShift } from '../game/mosaicCityClimate.js';
+import { streetLight, shadeFacade } from '../game/mosaicStreetLight.js';
 import { drawCitySky } from '../game/mosaicWeatherArt.js';
 import { residentStep } from '../game/mosaicResidentSchedule.js';
 import { weatherPatrol } from '../game/mosaicWeatherPatrol.js';
@@ -3230,6 +3231,10 @@ function MosaicCityHub({
       const still = Boolean(reducedMotion?.matches)||document.documentElement?.dataset?.gameMotion==='reduced';
       if(streetKit)footsteps=cityWalkPose(footsteps,beforeWalk,state.player,moved,still);
       drawMosaicCityTerrain(ctx, district, cityLayout, sceneTime, { reducedMotion: still, backdrop: cityBackdropRef.current });
+      const light=streetLight(ctx,district,cityLayout,state.climate,{
+        view:{x:state.camera.x,y:state.camera.y,w:canvas.width,h:canvas.height},
+        time:sceneTime,still,calibrated,budget:3
+      });
       if (district.universe) {
         const place = district.place || getUniverseHubPlace(district.universe, lang);
         const mood = place.mood || LORE_DB[district.universe]?.desc?.[lang] || district.role;
@@ -3262,6 +3267,7 @@ function MosaicCityHub({
           if (npc.type === 'landmark') {
             drawMosaicCityLandmark(ctx, district, npc, state.t / 60, { reducedMotion: still,
               player: state.player, calibrated: calibrated?.has(npc.id) });
+            shadeFacade(ctx,light,npc,state.player);
             return;
           }
           if (npc.type === 'building') {

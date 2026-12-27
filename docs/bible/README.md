@@ -20,6 +20,7 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 | Essai jouable hors ligne | Premier geste |
 | --- | --- |
+| [Heure et lumière](cite.html?hour=18:30#universe-thalassa-mn-mique) | Déplace le soleil avec les flèches du curseur. Exporte les calques du quartier avant de changer d’heure. |
 | [Venelles de Thalassa](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1) | G pour rejoindre le premier seuil, E pour entrer. |
 | [La grande traverse](promenades.html?traverse=1&world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Prends les trois plis en passant sur les balcons. **G** montre les trois sauts, **R** te rend la main. **Y** ouvre le retour avec trois autres plis. |
 | [La relève](promenades.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Ouvre **Tenue**. Essaie la lanterne et les huit directions avant de partir à pied. |
@@ -39,6 +40,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 
 | Domaine | Contrôle | Couverture |
 | --- | --- | ---: |
+| Cité | Plans avec ombres de rue et cycle de lumière local | **525/525 · 100 %** |
+| Cité | Décors avec une silhouette effectivement projetée parmi les éléments en élévation échantillonnés | **17 872/17 872 · 100 %** |
+| Cité | Quartiers maritimes avec caustiques et reflets | **35/35 · 100 %** |
 | Cité | Plans de venelles distincts, praticables depuis les deux accès | **525/525 · 100 %** |
 | Cité | Salles de la cloche, du contrepoids et du conseil | **1 575/1 575 · 100 %** |
 | Cité | Deux votes vérifiés dans les deux ordres | **1 050/1 050 · 100 %** |

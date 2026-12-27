@@ -67,7 +67,7 @@ with sync_playwright() as pw:
                 update(list,k);
                 const w=list.value;
                 if(!get('caption').textContent)throw new Error(w);
-                for(const key of ['lanes','lookout','heights','post','race','fps','glove','pilot','wardrobe','enamel']){
+                for(const key of ['lanes','lookout','heights','post','race','fps','glove','pilot','wardrobe','enamel','sun']){
                   const fields=new URL(get(key).href).searchParams;
                   if(fields.get('world')!==w||fields.get('driver')!==pilot.value)throw new Error(w+' · '+key);
                 }
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
         checks(p)
         p.reload()
         checks(p)
-        activities=['lanes','lookout','heights','post','race','fps','pilot','wardrobe','glove','enamel']
+        activities=['lanes','lookout','heights','post','race','fps','pilot','wardrobe','glove','enamel','sun']
         for key in activities if width in (320,1280) else ['lookout','post','pilot']:
             assert {k:value(k) for k in target}==target
             item(key).tap()
@@ -132,6 +132,9 @@ with sync_playwright() as pw:
                 assert p.locator('#school-gear').input_value().endswith(':neris_vale:cross')
             elif key=='fps':
                 assert p.locator('#enemy-world').input_value()==target['world']
+            elif key=='sun':
+                expect(p.locator('#street-light')).to_have_attribute('data-world',target['world'])
+                expect(p.locator('#street-light')).to_have_attribute('data-minute','1110')
             elif key=='enamel':
                 expect(p.locator('#workshop')).to_have_attribute('open','')
                 expect(p.locator('#panelLabel')).to_have_text(target['world'])

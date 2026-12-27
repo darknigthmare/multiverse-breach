@@ -60,8 +60,7 @@ function beams(c,w,h,t,color){
 
 // Render the lighting before the first interactive prop. Shadow projections
 // are tied to the same frame and baseline as the visible sprite.
-export function lightStage(ctx,width,height,color,seconds,still,city=null){
-  const mask=sceneEffects();
+export function lightStage(ctx,width,height,color,seconds,still,city=null,mask=sceneEffects()){
   if(!mask){stages.delete(ctx);return;}
   const t=still?0:seconds||0;
   const accent=/^#[0-9a-f]{6}$/i.test(color)?color:'#8ed8eb';

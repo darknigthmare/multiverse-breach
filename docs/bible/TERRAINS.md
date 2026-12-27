@@ -756,6 +756,26 @@ Les 8 400 emplacements contrôlés réemploient les quatre dispositifs de missio
 
 Les 408 tests de la zone et de sa perspective passent avec `npm run test:extinction`. Le [comparateur](index.html#eclairage) détaille les options WebGL et les effets sur les sprites.
 
+## La lumière dans les rues
+
+Dans la Cité, active le rendu avancé et prends le temps de faire le tour d’un même bâtiment. Le soleil se lève à l’est. L’ombre se raccourcit, passe sous le bâtiment à 12 h 30 et s’étire vers la droite en fin de journée. La nuit, il reste une ombre de contact au sol. Le verre bleu et les liserés dorés éclairent alors les abords. La pluie mouille la chaussée et le brouillard adoucit l’ombre. La transition météo dure douze minutes de l’horloge du jeu.
+
+[Observe Thalassa vers 18 h 30](cite.html?hour=18:30#universe-thalassa-mn-mique) ou choisis **Heure et lumière** depuis une escale. Le curseur parcourt la journée minute par minute. Les quatre boutons règlent directement l’aube, le midi solaire, le soir ou la nuit. Referme le volet pour retrouver le plan de circulation. Cet essai reste indépendant du temps des quêtes, des sauvegardes et des réglages du jeu.
+
+| Fichier PNG de 2 880 × 1 800 px | Contenu |
+| --- | --- |
+| Épreuve | Sol et décors à l’heure choisie, selon les effets actifs, sans épingles ni trajet |
+| Ombres | Silhouettes projetées et contacts des décors debout |
+| Reflets | Dessin inversé des façades là où le matériau ou la météo le permet |
+| Caustiques | Deux couches de lumière réfractée dans les 35 quartiers maritimes, à poser en mode Écran |
+| Façades | Décor en profondeur et fenêtres éclairées si le réglage est actif |
+
+Les quatre calques transparents sont alignés sur le **Sol** de la carte. Pour les assembler, superpose au sol les caustiques, les ombres, les reflets puis les façades. Les effets atmosphériques et les halos de l’épreuve restent indépendants. Les ombres, reflets et caustiques s’exportent isolément, y compris si leur effet est masqué dans la comparaison.
+
+Les ombres utilisent le dessin des décors en deux dimensions. Dans les 525 quartiers, les grilles mobiles, les grands murs de fond et les détails trop petits sont exclus du calcul. Le relevé des plans fermés compte 18 792 éléments dont 590 exclusions géométriques et 330 empreintes qui ne dessinent rien au-dessus du sol. Les 17 872 autres silhouettes tiennent entièrement dans leur cadre d’échantillonnage. À 18 h 30 le premier jour, 254 quartiers présentent un reflet avec la météo active. Les reliefs du sol et le ciel restent derrière les personnages et les indications de jeu. Le profil Performances utilise une seule couche de caustiques et cinq bandes de reflet. La réduction des animations fige l’ondulation.
+
+Pour rejouer les contrôles, exécute `node --test scripts/mosaicCityStreetLight.test.mjs`, puis `python3 scripts/bibleCite/checkStreetLight.py --all` après la construction du guide.
+
 ## Les deux rives sur la piste
 
 Dans **Kart**, choisis une épreuve d’univers et son pilote. La fiche de précision donne accès à l’[école de pilotage](pilotage.html?world=Thalassa%20Mn%C3%A9mique&view=2d&driver=neris_vale). Choisis un départ sur la grille ou une leçon juste avant le pont ou le tunnel de cette piste. Les deux vues 3D et la vue rétro utilisent les mêmes positions de véhicule. La leçon peut continuer en 2D si le navigateur ne dispose pas de WebGL.

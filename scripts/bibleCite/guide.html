@@ -81,12 +81,35 @@ details p{max-width:90ch;margin:7px 0}
 #gallery button:disabled{opacity:.42;cursor:default}
 @media(max-width:860px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){#cards{grid-template-columns:minmax(0,1fr);padding-inline:10px}#gallery .tools{padding:10px}#gallery button{padding-inline:7px}}
+#street-light{padding:0 12px;border:1px solid var(--line);border-radius:8px;margin:12px 0;background:#0d1926}
+#street-light summary{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:44px;line-height:1.28;color:var(--fg)}
+#street-light summary:after{content:'＋';color:var(--tone);font-size:20px}
+#street-light[open] summary:after{content:'−'}
+#street-light summary small{margin-left:auto;text-align:right;letter-spacing:0}
+#street-light:not([open]) summary small{display:none}
+#street-light output{color:#ffd58b;font:700 20px/1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#street-light input{padding:0;accent-color:var(--tone);cursor:ew-resize}
+#street-light button{flex:auto;font-size:14px}
+#street-light button[aria-pressed=true]{background:#153942}
+#street-light button[hidden]{display:none}
+.street-at{display:flex;gap:15px;align-items:center;margin:0}
+#street-light p{font-size:.875rem;line-height:1.45}
+#street-light .tools{margin:8px 0 12px}
+#street-light .street-paper{border-top:1px solid var(--line);padding-top:12px}
+#street-light [data-plate="scene"]{background:var(--tone);color:#082532;font-weight:700}
+@media(max-width:480px){
+  #street-light .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #street-light button{padding-inline:6px}
+  #street-light .tools button:last-child:nth-child(odd){grid-column:1/-1}
+  #street-light .street-paper:has([hidden]) button:last-child{grid-column:auto}
+  #street-light .street-paper:has([data-plate="mirrors"][hidden]) button:last-child{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M1 33 9 7 20 22 31 7 39 33H31L28 22 20 34 12 22 9 33Z"/></svg>Cité-Mosaïque</div>
-<nav aria-label="Accès rapides"><button id="browse" aria-haspopup="dialog">Galerie des centres</button><a href="#universe-naruto">Konoha</a><a href="#universe-halo">Halo</a><a href="#universe-resident-evil">Raccoon City</a><a href="#universe-bioshock">Rapture</a><a href="#universe-the-crownless-sea">Port Sans Pavillon</a><a href="#universe-neon-requiem">Neon Requiem</a><a href="#universe-viridienne-ultime">Viridienne</a></nav>
+<nav aria-label="Accès rapides"><a id="escale" href="index.html#escale">← Escale</a><button id="browse" aria-haspopup="dialog">Galerie des centres</button><a href="#universe-naruto">Konoha</a><a href="#universe-halo">Halo</a><a href="#universe-resident-evil">Raccoon City</a><a href="#universe-bioshock">Rapture</a><a href="#universe-the-crownless-sea">Port Sans Pavillon</a><a href="#universe-neon-requiem">Neon Requiem</a><a href="#universe-viridienne-ultime">Viridienne</a></nav>
 </header>
 <main>
 <aside aria-label="Quartiers">
@@ -103,6 +126,27 @@ details p{max-width:90ch;margin:7px 0}
 <div class="heading"><div><small id="world"></small><h1 id="name"></h1></div><small id="surface"></small></div>
 <div class="tools"><a id="terrains" href="terrains.html">Comparer les six modes ↗</a><a id="practice" href="interieurs.html">Jouer dans la salle ↗</a><a id="depths" href="interieurs.html">Annexe et souterrain ↗</a><a id="sanctum" href="interieurs.html">Sanctuaire ↗</a><a id="guardian" href="interieurs.html">Gardien et boutique ↗</a><a href="#studio" id="jump">Atelier des sprites ↓</a></div>
 <p id="note"></p>
+<details id="street-light">
+<summary>Heure et lumière<small id="conditions"></small></summary>
+<label class="street-at"><output for="local-hour" id="read-hour">18:30</output><input type="range" min="0" max="1439" value="1110" step="1" id="local-hour" aria-label="Heure du quartier"></label>
+<div class="tools" aria-label="Heures de la journée">
+<button data-time="390">Aube</button><button data-time="750">Midi</button><button data-time="1110">Soir</button><button data-time="1335">Nuit</button>
+</div>
+<div class="tools" aria-label="Réglages de lumière">
+<button aria-pressed="true" data-optic="1">Relief et ombres</button>
+<button aria-pressed="true" data-optic="2">Reflets</button>
+<button aria-pressed="true" data-optic="4">Air et rayons</button>
+<button aria-pressed="true" data-optic="8">Fenêtres et halos</button>
+<button aria-pressed="true" id="street-weather">Météo</button>
+</div>
+<p id="street-reading"></p>
+<div class="tools street-paper" aria-label="Calques de lumière">
+<button data-plate="scene">Épreuve · PNG</button><button data-plate="shadows">Ombres · PNG</button>
+<button data-plate="mirrors">Reflets · PNG</button><button data-plate="caustics">Caustiques · PNG</button>
+<button data-plate="buildings">Façades · PNG</button>
+</div>
+<p>Ces calques de 2 880 × 1 800 px se calent sur le sol de l’atelier. L’épreuve conserve les réglages ci-dessus. Ferme ce volet pour retrouver la carte d’origine.</p>
+</details>
 <div id="field"><canvas id="plan" width="2880" height="1800" aria-label="Carte du terrain. Sélectionne une destination sous la carte ou touche le sol."></canvas></div>
 <div class="tools"><select id="to" aria-label="Tracer un chemin depuis le point d’arrivée"></select>
 <button id="course" aria-pressed="false">Traversée 1–5</button><button id="open" aria-pressed="false">Ouvrir le raccourci</button><button id="zoom" aria-pressed="false">Agrandir</button></div>

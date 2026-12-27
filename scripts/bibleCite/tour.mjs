@@ -1,3 +1,5 @@
+import {routeLink} from './guideRoute.js';
+import {setupStreetLight,paintLitMap} from './streetLight.mjs';
 import { getCityStory } from '../../src/game/mosaicCityStories.js';
 import { setupGallery } from './gallery.mjs';
 import { getCustomCityCore } from '../../src/game/mosaicCustomCores.js';
@@ -91,6 +93,10 @@ function renderPath() {
   $('route').textContent=target.title+' · '+Math.round(length)+(crossing?' unités entre les cinq étapes':' unités depuis l’arrivée');
 }
 
+function drawPaper(){
+  if(!paintLitMap(brush,room,layout))drawMosaicDistrictPlan(brush,room,layout,{showSites:true});
+}
+
 function draw(reset=false) {
   const saved=pressed('open')?{cityRelays:{[room.id]:{A:true,B:true}}}:{};
   layout=getMosaicCityLayout(room,saved);
@@ -106,7 +112,7 @@ function draw(reset=false) {
   }
   $('baseLayer').onclick=()=>exportMap(true);
   $('districtLayer').onclick=()=>exportMap(false);
-  drawMosaicDistrictPlan(brush,room,layout,{showSites:true});
+  drawPaper();
   places=[...layout.sites.map(s=>({...s,title:s.label+' · '+s.fr})),
     ...getCityAtlas(room,{},'fr').views,...stops,returnPoint,
     ...layout.promenades.map(p=>({...p,title:'P'+p.number+' · '+p.fr})),...layout.flow.points.map((p,i)=>({...p,title:layout.flow.fr+' · '+(i+1)}))];
@@ -156,6 +162,7 @@ function load() {
   target=null;
   $('open').setAttribute('aria-pressed','false');
   $('open').textContent='Ouvrir le raccourci';
+  $('escale').href=routeLink('index',{world:room.universe},'#escale');
   $('world').textContent=room.universe;
   $('terrains').href='terrains.html?world='+encodeURIComponent(room.universe);
   $('practice').href='interieurs.html?world='+encodeURIComponent(room.universe);
@@ -248,5 +255,6 @@ plan.onclick=e=>{
 };
 $('jump').onclick=e=>{e.preventDefault();$('studio').focus();$('studio').scrollIntoView();};
 $('back').onclick=()=>{$('field').scrollIntoView();$('jump').focus({preventScroll:true});};
+setupStreetLight(()=>{drawPaper();renderPath();},()=>({room,layout}));
 window.onhashchange=load;
 filter();load();
