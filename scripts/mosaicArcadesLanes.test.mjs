@@ -5,7 +5,7 @@ import { interiorFor } from '../src/game/mosaicInterior.js';
 import { arcadePlan,transactArcade } from '../src/game/mosaicArcades.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { getUniverseHubId } from '../src/game/mosaicHubId.js';
-import { lanesFor,enterLanes,laneLimit,laneGoal,lanePath,laneStep,laneWalkable,laneRecord,replayLane,laneTile } from '../src/game/mosaicLanes.js';
+import { lanesFor,enterLanes,laneLimit,laneGoal,lanePath,laneStep,laneWalkable,laneRecord,laneTile } from '../src/game/mosaicLanes.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
 import { filterCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
 import { observations,identify,checkedPoints,observationJournal } from '../src/game/horizonSurvey.js';
@@ -15,25 +15,9 @@ import { originalHorizons } from '../src/game/originalHorizons.js';
 import { originalWalk } from '../src/game/mosaicOriginalWalks.js';
 import { laneWorks } from '../src/game/mosaicLanesStories.js';
 
-const worlds=Object.keys(interiorPlans);
-function route(plan,done,vote) {
-  let s=enterLanes(plan,done),moves='';
-  while(!s.finish) {
-    const {at,action}=laneGoal(plan,s);
-    const path=lanePath(plan,s,at);
-    assert.notEqual(path,null,[plan.world,s.room,s.at,at].join(' · '));
-    assert.notEqual(action,'X',plan.world);
-    for(const key of path+(action==='vote'?vote:action)) {
-      s=laneStep(plan,s,key);
-      moves+=key;
-      assert.ok(s,plan.world+' '+moves);
-    }
-  }
-  assert.equal(s.finish,vote);
-  assert.deepEqual(replayLane(plan,moves,done),s);
-  return moves;
-}
+import { route } from './fixtures/mosaicLaneRoute.mjs';
 
+const worlds=Object.keys(interiorPlans);
 test('Both restoration orders, three interiors and two bridge unlocks are playable in every district', t=>{
   const layouts=new Set(),styles=new Set(),orders=new Set();
   let longest=0;

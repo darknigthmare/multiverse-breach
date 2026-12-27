@@ -5,6 +5,9 @@ import {lanesFor,enterLanes} from '../../src/game/mosaicLanes.js';
 import {laneWorks} from '../../src/game/mosaicLanesStories.js';
 import {laneSize,paintLaneSky,paintLaneFloor,paintLaneArchitecture,lanePoint} from '../../src/game/mosaicLanesArt.js';
 import {paintLaneBuilding} from '../../src/game/mosaicLaneBuildings.js';
+import {carHeadings,carFrame,carPivot,paintTram} from '../../src/game/mosaicTramArt.js';
+import {tramLine} from '../../src/game/mosaicLaneTransit.js';
+import {transitStory} from '../../src/game/mosaicLaneTransitStories.js';
 import {getUniverseHubId} from '../../src/game/mosaicHubId.js';
 
 export const worlds=Object.keys(interiorPlans);
@@ -27,6 +30,27 @@ function render(draw,dim=laneSize,opaque=false) {
   if(!solid || transparent===opaque)throw Error('Incorrect layer opacity');
   return board.toDataURL().split(',')[1];
 }
+export const tramLayers=['navette-coque','navette-places','navette-toit','navette'];
+export function exportTram(world) {
+  const plan=lanesFor(arcadePlan(interiorFor(world)));
+  const {stops,legs,target,direction}=tramLine(plan);
+  const seats=[[0],[1],[2],[null,0],[null,1],[null,2]];
+  const metadata={world,id:getUniverseHubId(world),...transitStory(plan),stops,legs,target,direction,
+    carHeadings,carFrame,carPivot,seats};
+  const images={};
+  const [w,h]=carFrame;
+  for(const [k,layer] of ['hull','seats','canopy','all'].entries()){
+    const rows=layer==='seats'?seats:[[0,1]];
+    images[tramLayers[k]]=render(c=>{
+      for(const [j,row] of rows.entries())for(const [i,d] of carHeadings.entries()){
+        c.save();c.translate(carPivot[0]+i*w,carPivot[1]+j*h);
+        paintTram(c,plan,d,row,layer);c.restore();
+      }
+    },[w*4,h*rows.length]);
+  }
+  return {metadata,images};
+}
+
 export function exportLane(world,complete=false) {
   const plan=lanesFor(arcadePlan(interiorFor(world)));
   const {world:name,title,incident,options,biome,palette,order,buildings,works,street,rooms}=plan;

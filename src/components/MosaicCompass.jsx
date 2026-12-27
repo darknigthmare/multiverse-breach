@@ -138,9 +138,12 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const suits=interiors.filter(e=>e.challenge.descent).length;
   const crests=interiors.filter(e=>e.challenge.sanctum?.best).length;
   const camps=interiors.filter(e=>e.challenge.sanctum?.turn).length;
-  const showingLanes=['lanes','parkedLanes','builtLanes','lookouts','openLookouts'].includes(filter);
+  const showingLanes=['lanes','parkedLanes','builtLanes','lookouts','openLookouts','openLines','shorterLines','bestLines'].includes(filter);
   const lookouts=interiors.map(e=>e.challenge.lane).filter(lane=>lane?.observed!=null);
   const sights=lookouts.reduce((n,lane)=>n+lane.observed,0);
+  const openLines=lookouts.filter(l=>l.count===2 && !l.service).length;
+  const shorterLines=lookouts.filter(l=>l.service && !l.optimal).length;
+  const bestLines=lookouts.filter(l=>l.optimal).length;
   const openLookouts=lookouts.filter(lane=>lane.count===2 && lane.observed<3).length;
   const completedLanes=interiors.filter(e=>e.challenge.lane?.count===2).length;
   const parkedLanes=interiors.filter(e=>e.challenge.lane?.parked).length;
@@ -236,6 +239,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <option value="parkedLanes">{fr?'Venelles · À reprendre':'Side streets · Resume'} · {parkedLanes}</option>
               <option value="lookouts">{fr?'Belvédères · Tous':'Lookouts · All'} · {lookouts.length}</option>
               <option value="openLookouts">{fr?'Belvédères · À observer':'Lookouts · Ready'} · {openLookouts}</option>
+              <option value="openLines">{fr?'Navettes · À ouvrir':'Shuttles · Ready'} · {openLines}</option>
+              <option value="shorterLines">{fr?'Navettes · À améliorer':'Shuttles · Improve'} · {shorterLines}</option>
+              <option value="bestLines">{fr?'Navettes · Trajet optimal':'Shuttles · Shortest trip'} · {bestLines}/{lookouts.length}</option>
               <option value="builtLanes">{fr?'Venelles · Restaurées':'Side streets · Restored'} · {completedLanes}</option>
               <option value="arcades">{fr?'Arcades à traverser':'Arcades to cross'} · {wings.length-flags}</option>
               <option value="gilding">{fr?'Fanions à dorer':'Pennants to gild'} · {flags-gilded}</option>
@@ -341,6 +347,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
                 {entry.challenge.lane.observed!=null && (entry.challenge.lane.count<2?
                   (fr?' · Belvédère après les travaux':' · Lookout after restoration'):
                   (fr?' · Belvédère ':' · Lookout ')+entry.challenge.lane.observed+'/3')}
+                {entry.challenge.lane.count===2 && <>
+                  {fr?' · Navette ':' · Shuttle '}{entry.challenge.lane.service || (fr?'prête':'ready')}
+                  {entry.challenge.lane.optimal?' ★':''}</>}
               </small>}
               {matchWing && entry.challenge?.wings?.filter(matchWing).map(w=>
                 <small key={w.wing} data-wing-label={w.wing}>

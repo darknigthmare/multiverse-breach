@@ -1,4 +1,4 @@
-import { exportLane } from './laneLayers.mjs';
+import { exportLane, exportTram, tramLayers } from './laneLayers.mjs';
 import MosaicArcades from '../../src/components/MosaicArcades.jsx';
 import { arcadeRecord, transactArcade } from '../../src/game/mosaicArcades.js';
 import MosaicWorksite from '../../src/components/MosaicWorksite.jsx';
@@ -41,20 +41,21 @@ const loan={[sanctumPractice]:true,streetEvents:Object.fromEntries(list.map(r=>[
 
 function LaneExports({world,fr}) {
   const [file,setFile]=useState('facade-A');
-  const layerNames=['facade-A','facade-B','facade-C','ciel','fond-interieur',
+  const layerNames=[...tramLayers,'facade-A','facade-B','facade-C','ciel','fond-interieur',
     ...['rue','livree','A','B','C'].flatMap(label=>[label+'-sol',label+'-architecture'])];
   function download() {
-    const {metadata,images}=exportLane(world,true);
+    const json=file==='plan' || file==='ligne';
+    const {metadata,images}=file==='ligne' || tramLayers.includes(file)?exportTram(world):exportLane(world,true);
     const link=document.createElement('a');
-    link.download=metadata.id+'-'+file+(file==='plan'?'.json':'.png');
-    link.href=file==='plan'?'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(metadata,null,2))
+    link.download=metadata.id+'-'+file+(json?'.json':'.png');
+    link.href=json?'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(metadata,null,2))
       :'data:image/png;base64,'+images[file];
     link.click();
   }
   return <details className="lane-exports"><summary>{fr?'Calques et plan':'Layers and layout'}</summary>
     <div><select data-lane-file value={file} aria-label={fr?'Calque':'Layer'} onChange={event=>setFile(event.target.value)}>
       {layerNames.map(name=><option key={name}>{name}</option>)}
-      <option value="plan">plan.json</option>
+      <option value="plan">plan.json</option><option value="ligne">ligne.json</option>
     </select>
     <button type="button" onClick={download} data-lane-download>{fr?'Télécharger':'Download'}</button></div>
   </details>;

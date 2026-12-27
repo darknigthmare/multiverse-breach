@@ -1,0 +1,210 @@
+.tram {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(352px,1fr);
+  align-items:center;
+  outline:none;
+  color:#e7f2ff;
+  background:#061728;
+}
+.tram-map {
+  position:relative;
+  isolation:isolate;
+  container-type:inline-size;
+}
+.tram-map canvas {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.mb-arcades .tram-pin {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  width:clamp(44px,3.8vw,56px);
+  aspect-ratio:1;
+  background:#04162c;
+  border:3px solid var(--line);
+  box-shadow:0 6px 12px #0209169e;
+  color:var(--line);
+  padding:0;
+  border-radius:50%;
+  font-size:clamp(17px,2vw,24px);
+  font-weight:900;
+}
+.tram-pin::after {
+  content:"";
+  width:2px;
+  height:10px;
+  background:var(--line);
+  position:absolute;
+  bottom:-12px;
+}
+.mb-arcades .tram-pin:disabled {opacity:.9;cursor:default;border-style:dashed}
+.mb-arcades .tram-pin[data-ready=true],.mb-arcades .tram-pin[data-next=true] {
+  background:var(--line);
+  box-shadow:inset 0 0 0 2px #092436,0 6px 16px #020815;
+  color:#051527;
+  z-index:1;
+}
+.mb-arcades .tram-pin[data-used=true]:disabled:not([data-next=true]) {
+  border-style:solid;
+  transform:translate(-50%,-50%) scale(.67);
+  opacity:.75;
+}
+.mb-arcades .tram-pin[data-ready=true]:hover,.tram button[data-hint=true] {
+  outline:3px solid white;
+  outline-offset:3px;
+  z-index:3;
+}
+.tram-display,.tram-order {
+  position:absolute;
+  pointer-events:none;
+  background:#091829ed;
+  border:1px solid #518d99;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 12px;
+  border-radius:6px;
+  color:#e8fafa;
+  font:700 14px/1.26 system-ui;
+}
+.tram-display { left:12px;top:12px;flex-wrap:wrap }
+.tram-order { right:12px;bottom:12px }
+.tram-order span {
+  width:26px;
+  height:26px;
+  display:grid;
+  place-items:center;
+  font-weight:850;
+  color:var(--line);
+  border:1px solid var(--line);
+  border-radius:50%;
+}
+.tram-order span[data-hit=true] { color:#081c30;background:var(--line) }
+.tram section {
+  display:grid;
+  min-width:0;
+  gap:10px;
+  align-content:center;
+  padding:14px;
+}
+.tram-banner {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:linear-gradient(112deg,#123b50,#0a2031);
+  border-bottom:1px solid #477186;
+}
+.tram-banner canvas {
+  width:84px;
+  height:auto;
+  flex-shrink:0;
+}
+.tram-banner strong,.tram-banner small {display:block}
+.tram-banner strong {color:#ffe0a2;font-size:20px;line-height:1.16}
+.tram-stats,.tram-traveller,.tram-inputs,.tram-footer {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tram-stats {font-size:13px;font-variant-numeric:tabular-nums;color:#c3d6e5}
+.tram-stats b {font-size:16px;color:#ffe1a3}
+.tram-note {
+  padding:7px 10px;
+  min-height:70px;
+  color:#d5e8f7;
+  background:#132b41;
+  border-left:3px solid #72ebcd;
+  font-size:14px;
+}
+.tram-note[data-coda=true] {color:#ffebc5;border-color:#ffc877}
+.tram-list {display:grid;gap:9px}
+.tram-pair {
+  min-width:0;
+  display:grid;
+  gap:3px 6px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.tram-traveller {grid-column:1/-1;color:var(--line);font-size:14px}
+.tram-traveller small {color:#cee1ef}
+.mb-arcades .tram-pair button {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  text-align:left;
+  gap:5px;
+  padding:5px;
+  font-size:13px;
+  background:#133a4a;
+  border-color:var(--line);
+}
+.tram-pair button b {
+  display:grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  background:var(--line);
+  color:#092033;
+  border-radius:50%;
+}
+.tram-pair button i {font-size:12px;font-style:normal;color:var(--line)}
+.tram-pair button span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mb-arcades .tram-pair button:disabled,.tram-inputs button:disabled,.tram-footer button:disabled {
+  border-color:#314a61;
+  color:#a2b9cb;
+  background:#0b1c2f;
+  cursor:default;
+}
+.mb-arcades .tram .tram-pair button:disabled {color:#b4c7d7;opacity:1}
+.tram-pair button:disabled b {color:var(--line);background:#193149}
+.tram-pair button[data-used=true]:disabled {border-color:#47758c}
+.tram-pair button[data-hint=true],.tram-pair button:hover:not(:disabled) {background:#23536a}
+.tram-inputs button {padding-inline:3px;flex:1}
+.tram-footer button {font-size:13px;background:#0b2337;padding:5px 8px}
+.mb-arcades .tram-dispatch,.mb-arcades .tram-dispatch:hover {color:#0a1c30;background:#ffd17a;border-color:#ffedc5}
+@media (max-width:820px) and (min-height:521px), (max-width:659px) {
+  .tram {grid-template-columns:100%}
+  .tram section {gap:6px;padding:8px}
+  .tram-note {min-height:0}
+  .tram-banner canvas {width:52px}
+  .tram-banner strong {font-size:16px}
+  .tram-display,.tram-order {font-size:12px;gap:4px;padding:4px 6px}
+  .tram-order {right:5px;bottom:5px}
+  .tram-display {left:5px;top:4px}
+  .tram-order span {width:20px;height:20px}
+  .tram-pin::after {display:none}
+}
+@media (max-width:480px) {
+  .mb-arcades[data-arcade-floor="lanes"] header button {padding:5px 7px;flex-shrink:0;white-space:nowrap;font-size:13px}
+  .tram-map {margin-bottom:30px}
+  .tram-list {order:4}
+  .tram-footer {order:5}
+  .tram-order {left:5px;justify-content:center;bottom:-30px}
+  .tram-display {max-width:42%;gap:2px 6px}
+  .mb-arcades .tram-pin {margin-top:-3px}
+  .mb-arcades .tram-pair button {font-size:12px;gap:4px;padding:3px}
+  .tram-inputs button {font-size:13px}
+}
+@media (max-height:730px) and (min-width:660px) {
+  .tram section {gap:6px;padding:8px}
+  .tram-note {min-height:0;font-size:13px}
+  .tram-banner canvas {width:52px}
+  .tram-banner strong {font-size:16px}
+  .tram-list {gap:6px}
+}
+@media (max-height:520px) and (min-width:660px) {
+  .tram {align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(302px,1fr)}
+  .tram-map {position:sticky;top:0}
+  .tram-inputs {order:-1}
+  .tram-footer {order:1}
+}
+/* Only two pairs can fall closer than a touch target, on narrow maps. */
+@container (max-width:600px) {
+  .mb-arcades button.tram-pin[data-tram-stop="2"] {margin-top:-25px}
+  .mb-arcades button.tram-pin[data-tram-stop="6"] {margin:13px 0 0 24px}
+  .tram-pin::after {display:none}
+  .tram-order {font-size:12px;padding:4px;gap:3px}
+  .tram-order span {width:20px;height:20px}
+  .tram-display {left:4px;top:4px;max-width:47%;padding:4px;font-size:12px}
+}
+@container (min-width:481px) and (max-width:600px) {
+  .tram-order {right:auto;left:8px;bottom:6px}
+}

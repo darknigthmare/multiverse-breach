@@ -182,6 +182,9 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if(filter==='parkedLanes' && !lane?.parked)return false;
     if(filter==='builtLanes' && lane?.count!==2)return false;
     if(filter==='lookouts' && lane?.observed==null)return false;
+    if(filter==='openLines' && !(lane?.count===2 && !lane.service))return false;
+    if(filter==='shorterLines' && !(lane?.service && !lane.optimal))return false;
+    if(filter==='bestLines' && !lane?.optimal)return false;
     if(filter==='openLookouts' && !(lane?.count===2 && lane.observed<3))return false;
     if(filter==='depths' && (!challenge?.interior || challenge.descent))return false;
     const sanctum=challenge?.sanctum;

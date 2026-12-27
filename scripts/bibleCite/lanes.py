@@ -51,16 +51,64 @@ with sync_playwright() as pw:
     def vote(bit,total):
         p.locator(f'[data-lane-vote="{bit}"]').click()
         expect(panel).to_have_attribute('data-lane-done',str(total))
+    def tram(name,animated=False):
+        p.locator('[data-lane-service]').tap()
+        ui=p.locator('[data-tram]')
+        expect(ui).to_have_attribute('data-tram','edit')
+        expect(p.locator('[data-tram-call]:enabled')).to_have_count(3)
+        p.screenshot(path=args.out/(name+'-depart.png'))
+        code=''
+        for stop in range(6):
+            p.keyboard.press('g')
+            n=ui.get_attribute('data-hint')
+            assert n in '123456'
+            pins=p.locator(f'[data-tram-stop="{n}"]')
+            expect(pins).to_be_enabled()
+            if stop==1:
+                p.keyboard.press(n)
+                p.keyboard.press('x')
+                expect(ui).to_have_attribute('data-trip',code)
+                p.locator('[data-tram-hint]').tap()
+            if stop%2:
+                p.locator(f'[data-tram-call="{n}"]').tap()
+            else:
+                pins.tap()
+            code+=n
+            expect(ui).to_have_attribute('data-trip',code)
+            if stop==2:
+                p.screenshot(path=args.out/(name+'-trajet.png'))
+        p.locator('[data-tram-go]').tap()
+        if animated:
+            expect(ui).to_have_attribute('data-tram','run')
+            p.wait_for_function("document.querySelector('[data-tram]').dataset.distance>5")
+            p.keyboard.press('p')
+            distance=ui.get_attribute('data-distance')
+            p.wait_for_timeout(250)
+            assert distance==ui.get_attribute('data-distance')
+            p.keyboard.press('p')
+            p.keyboard.press('e')
+        expect(ui).to_have_attribute('data-tram','end')
+        assert ui.get_attribute('data-best')==ui.get_attribute('data-target')==ui.get_attribute('data-distance')
+        p.screenshot(path=args.out/(name+'-arrivee.png'))
+        p.keyboard.press('r')
+        expect(ui).to_have_attribute('data-trip','')
+        p.keyboard.press('l')
+        expect(ui).to_have_attribute('data-trip',code)
+        p.keyboard.press('b')
+        expect(panel).to_be_visible()
+        return code
     sea='Thalassa Mnémique'
     open_lane(sea,direct=False)
     check_layout('thalassa')
     p.locator('.lane-exports summary').click()
-    for target in ['facade-A','C-architecture','plan']:
+    for target in ['facade-A','C-architecture','plan','navette','navette-places','ligne']:
         p.locator('[data-lane-file]').select_option(target)
         with p.expect_download() as info:
             p.locator('[data-lane-download]').click()
         data=info.value.path().read_bytes()
-        if target=='plan':
+        if target=='ligne':
+            assert b'"stops"' in data and b'"legs"' in data
+        elif target=='plan':
             assert b'"buildings"' in data
         else:
             assert data.startswith(bytes.fromhex('89504e470d0a1a0a')) and len(data)>1000
@@ -113,6 +161,20 @@ with sync_playwright() as pw:
     open_lane(sea)
     assert get('done')=='3'
     check_layout('deux-rives')
+    p.emulate_media(reduced_motion='no-preference')
+    code=tram('navette',True)
+    p.emulate_media(reduced_motion='reduce')
+    for w,h in [(844,390),(390,844),(320,640)]:
+        open_lane(sea,'en',2,(w,h))
+        p.keyboard.press('t')
+        ui=p.locator('[data-tram]')
+        p.locator('[data-tram-best]').tap()
+        expect(ui).to_have_attribute('data-trip',code)
+        assert p.locator('.mb-arcades').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+        p.keyboard.press('r')
+        p.keyboard.press('b')
+        assert tram('navette-'+str(w))==code
+    open_lane(sea)
     p.keyboard.press('h')
     survey=p.locator('[data-horizon="tide"]')
     expect(survey).to_have_attribute('data-horizon-count','0')
@@ -213,6 +275,9 @@ with sync_playwright() as pw:
                 find_point(x,y,n+1)
             p.wait_for_function('__sceneQA.characterMissions?.cityLanes?.[__sceneQA.saved.districtId]?.observations?.length===3')
             p.screenshot(path=args.out/(prefix+'belvedere.png'))
+            p.keyboard.press('b')
+            code=tram(prefix+'navette')
+            p.wait_for_function('code=>__sceneQA.characterMissions.cityLanes[__sceneQA.saved.districtId].service===code',arg=code)
             p.keyboard.press('v')
             p.keyboard.press('Escape')
             expect(p.locator('.mb-arcades')).to_have_count(0)

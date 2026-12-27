@@ -3,10 +3,11 @@ import { courtDrawing } from './mosaicCourtDrawings.js';
 import { checkedPoints,identify } from './horizonSurvey.js';
 import { laneBrief } from './mosaicLanesStories.js';
 
-export const laneWidth = 23, laneLimit = 480;
-export const laneTile = (x,y) => y * laneWidth + x;
-export const laneX = at => at % laneWidth, laneY = at => Math.floor(at / laneWidth);
-export const laneDelta = {U:-laneWidth,R:1,D:laneWidth,L:-1};
+import { laneWidth,laneTile,laneX,laneY,laneDelta } from './mosaicLaneGrid.js';
+import { serviceScore } from './mosaicLaneTransit.js';
+
+export { laneWidth,laneTile,laneX,laneY,laneDelta };
+export const laneLimit = 480;
 const steps = Object.entries(laneDelta);
 const start = laneTile(11,21), threshold = laneTile(11,16);
 const cache = new WeakMap();
@@ -232,6 +233,7 @@ export function laneRecord(plan,entry) {
     result.runs.push(moves);
   }
   if(result.done===3 && entry.observations)result.observations=checkedPoints(plan.world,entry.observations);
+  if(result.done===3 && serviceScore(plan,entry.service))result.service=entry.service;
   const parked = replayLane(plan,entry.parked,result.done);
   if (parked && !parked.finish && parked.turn<laneLimit) result.parked=entry.parked;
   return result;
@@ -242,10 +244,20 @@ export function transactLane(progress,id,arcade,command) {
   const plan=lanesFor(arcade);
   const old=laneRecord(plan,progress.cityLanes?.[id]);
   if (command.done!==old.done || command.world!==plan.world) return null;
+  if(command.type==='operateLane'){
+    if(old.done!==3)return null;
+    const cost=serviceScore(plan,command.service);
+    if(!cost)return null;
+    const best=old.service && serviceScore(plan,old.service);
+    const entry={world:plan.world,runs:old.runs,service:best && best<=cost?old.service:command.service};
+    if(old.observations)entry.observations=old.observations;
+    return {...progress,cityLanes:{...progress.cityLanes,[id]:entry}};
+  }
   if(command.type==='observeLane'){
     const points=old.observations||[];
     if(old.done!==3 || command.index!==points.length || !identify(plan.world,points.length,command.point))return null;
     const entry={world:plan.world,runs:old.runs,observations:[...points,[...command.point]]};
+    if(old.service)entry.service=old.service;
     return {...progress,cityLanes:{...progress.cityLanes,[id]:entry}};
   }
   const s=replayLane(plan,command.moves,old.done);
