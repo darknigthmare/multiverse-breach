@@ -6,6 +6,7 @@ import { createSceneInputs, emptySceneAim } from '../src/game/sceneInputs.js';
 import { advanceMosaicPlayer } from '../src/game/mosaicCityRuntime.js';
 import { tickExtinctionRelayOperation } from '../src/game/extinctionRelayOperation.js';
 import { tickExtinctionFieldDirective } from '../src/game/extinctionFieldDirectives.js';
+import { createExtinctionAssault, jumpExtinctionAssault } from '../src/game/extinctionAssault.js';
 import { tickExtinctionTerrain } from '../src/game/extinctionResonance.js';
 
 const source = readFileSync(new URL('../src/components/HubScreen.jsx', import.meta.url), 'utf8');
@@ -45,6 +46,7 @@ function fixture(mode) {
   const state = city
     ? { keys: {}, player: { x: 500, y: 500, speed: 2.35 }, destination: null, pendingInteraction: null, npcs: [], obstacles: [] }
     : { phase: 'running', moveKeys: {}, px: 0, py: 0, angle: 0, vx: 0, vy: 0, turnVel: 0 };
+  const snapshots = [];
   const env = {
     sceneInputsRef: { current: createSceneInputs(actions) }, stateRef: { current: state },
     sessionPausedRef: { current: false }, sessionPaused: false,
@@ -53,7 +55,9 @@ function fixture(mode) {
     intelRef: { current: false }, intelOpen: false,
     document: { hidden: false }, guideRef: { current: {} }, commitGuide: noop,
     aimPointerRef: { current: emptySceneAim() }, emptySceneAim,
-    useCallback: fn => fn, jumpExtinction,
+    useCallback: fn => fn, jumpExtinction, jumpExtinctionAssault,
+    buildRunSnapshot: s => ({ velocity: s.jumpVelocity, readyAt: s.assault?.readyAt }),
+    setRunSnapshot: snapshot => snapshots.push(snapshot),
     interactWithNearby: () => calls.interaction++, fire: () => calls.fire++,
     reload: () => calls.reload++, collectLoot: () => calls.loot++, activateRoleSkill: () => calls.skill++
   };
@@ -65,7 +69,7 @@ function fixture(mode) {
     : () => new Function('advanceExtinctionPlayer', 'state', 'selectedHero', 'tickExtinctionRelayOperation', 'tickExtinctionFieldDirective', 'terrain', fpsMovement)(
       advanceExtinctionPlayer, state, { stats: { spd: 6 }, category: 'marine' }, tickExtinctionRelayOperation, tickExtinctionFieldDirective, tickExtinctionTerrain(state));
   return {
-    ...routes, state, env, calls, step,
+    ...routes, state, env, calls, step, snapshots,
     keys: () => city ? state.keys : state.moveKeys,
     position: () => city ? [state.player.x, state.player.y] : [state.px, state.py],
     pause(active) { env.sessionPaused = active; evaluate(city ? cityPause : fpsPause); },
@@ -169,11 +173,36 @@ test('FPS jump ignores keyboard repeat, pause, hidden state and modified shortcu
   f.down(event('j', 'KeyJ', { ctrlKey: true }));
   f.down(event('j', 'KeyJ', { repeat: true }));
   assert.equal(f.state.jumpVelocity, 0);
+  assert.deepEqual(f.snapshots, []);
   f.down(event('j', 'KeyJ')); f.step();
   assert.ok(f.state.jumpHeight > 0);
   const speed = f.state.jumpVelocity;
   f.down(event('j', 'KeyJ'));
   assert.equal(f.state.jumpVelocity, speed);
+  assert.equal(f.snapshots.length, 1);
+  assert.ok(f.snapshots[0].velocity > 0);
+});
+
+test('FPS jump publishes an accepted impulse, the launch circle cooldown and the dive once each', () => {
+  const f = fixture('fps');
+  const current = { wx: 0, wy: 0, radius: 1, effect: 'current' };
+  const arena = { ...EXTINCTION_ARENA, circles: [current] };
+  Object.assign(f.state, { arena, hp: 100, t: 12, jumpVelocity: 0, jumpHeight: 0, assault: createExtinctionAssault() });
+  const press = () => { f.down(event('j', 'KeyJ')); f.up(event('j', 'KeyJ')); };
+  press();
+  assert.ok(f.snapshots[0].velocity > 0);
+  f.state.jumpHeight = .3;
+  f.state.px = 2;
+  f.state.t += 3;
+  f.down(event('j', 'KeyJ', { repeat: true }));
+  assert.equal(f.snapshots.length, 1);
+  press();
+  assert.equal(f.snapshots[1].readyAt, f.state.t + 60);
+  assert.ok(f.snapshots[1].velocity > 0);
+  press();
+  assert.ok(f.snapshots[2].velocity < 0);
+  press();
+  assert.equal(f.snapshots.length, 3);
 });
 
 test('FPS movement filtering preserves the existing fire and discrete action routes', () => {
