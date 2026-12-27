@@ -3,14 +3,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Share the lightweight school roster between the school and the index.
-const school=(await import('./school.mjs')).schoolCatalogues();
+const {schoolCatalogues}=await import('./school.mjs');
+const school=schoolCatalogues(),walks=schoolCatalogues(true);
 // A single-file training copy. Keep the React controls, rules and art
 // identical to the city, without installing the game or loading a profile.
 async function booklet(input,page,title){
   const entry=fileURLToPath(new URL(input,import.meta.url));
   const [bundle]=await build({
     configFile:false, publicDir:false, logLevel:'error',
-    plugins:['startSchool.jsx','startRoutes.js'].includes(input)?[school]:[],
+    plugins:['startSchool.jsx','startRoutes.js'].includes(input)?[school]:
+      ['startPractice.jsx','startWalks.jsx'].includes(input)?[walks]:[],
     define:{'process.env.NODE_ENV':'"production"'},
     build:{ write:false, target:'es2022', cssCodeSplit:false, lib:{entry,formats:['iife'],name:'MosaicPractice'} }
   });
@@ -43,4 +45,5 @@ await booklet('startWatch.jsx','veilleurs.html','Les Veilleurs');
 await booklet('startHorizons.jsx','belvederes.html','Belvédères');
 await booklet('startSchool.jsx','pilotage.html','École de précision');
 await booklet('startBestiary.jsx','bestiaire.html','Pas de côté');
+await booklet('startWalks.jsx','promenades.html','Les hauts chemins');
 await booklet('startPost.jsx','courrier.html','Les hirondelles du quai Zéro');

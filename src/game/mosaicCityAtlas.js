@@ -185,6 +185,10 @@ export function filterCityAtlas(index, { currentId, filter = 'missing', query = 
     if(filter==='openLines' && !(lane?.count===2 && !lane.service))return false;
     if(filter==='shorterLines' && !(lane?.service && !lane.optimal))return false;
     if(filter==='bestLines' && !lane?.optimal)return false;
+    if(filter==='openHikes' && !(lane?.count===2&&!lane.hiking&&!lane.hike))return false;
+    if(filter==='resumeHikes' && !lane?.hiking)return false;
+    if(filter==='shorterHikes' && !(lane?.hike&&!lane.shortest))return false;
+    if(filter==='bestHikes' && !lane?.shortest)return false;
     if(filter==='openLookouts' && !(lane?.count===2 && lane.observed<3))return false;
     if(filter==='depths' && (!challenge?.interior || challenge.descent))return false;
     const sanctum=challenge?.sanctum;

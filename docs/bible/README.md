@@ -21,6 +21,7 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 | Essai jouable hors ligne | Premier geste |
 | --- | --- |
 | [Venelles de Thalassa](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1) | G pour rejoindre le premier seuil, E pour entrer. |
+| [Hauts chemins de Thalassa](promenades.html?world=Thalassa%20Mn%C3%A9mique) | Rejoins le Moteur de marée. G te conduit à la prochaine action. E allume la lanterne. |
 | [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
 | [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |
 | [Les Passeurs](passeurs.html#neris_vale) | Compare les deux ateliers, choisis une pose et isole les pièces de la tenue. |
@@ -40,9 +41,16 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Détails de panorama visés et validés | **1 575/1 575 · 100 %** |
 | Cité | Lignes avec six arrêts et retour au dépôt | **525/525 · 100 %** |
 | Cité | Itinéraires autorisés rejoués sur la grille | **28 350/28 350 · 100 %** |
+| Cité | Hauts chemins distincts avec un retour optimal vérifié, entre 93 et 141 actions | **525/525 · 100 %** |
+| Cité | Repères nommés du circuit accessibles à pied depuis la boucle extérieure | **1 588/1 588 · 100 %** |
+| Cité | Passerelles qui se débloquent avec la bonne couleur ou le feu associé | **2 985/2 985 · 100 %** |
+| Cité | Relief, titre et dénouement des hauts chemins écrits sur mesure | **24/525 · 4,57 %** |
 | Écriture | Venelles avec incident, deux projets, navette et dénouement écrits individuellement | **24/525 · 4,57 %** |
 | Décors | Panoramas dessinés spécialement pour les univers originaux | **24/24 · 100 %** |
 | Décors | Autres panoramas composés à partir des commerces et des toits du quartier | **501/501 · 100 %** |
+| Kart | Modèles en volume dessinés individuellement pour les repères nommés des 24 univers originaux | **76/76 · 100 %** |
+| Kart | Atlas de façades avec quatre cartes exportables | **525/525 · 100 %** |
+| Kart | Planches d’abords avec six variantes de végétation ou de relief | **525/525 · 100 %** |
 | Kart | Pont et tunnel vérifiés sur les circuits d’univers | **525/525 · 100 %** |
 | Kart | Sections d’école réussies à 60 pas de simulation par seconde | **1 050/1 050 · 100 %** |
 | Kart | Tenues des pilotes originaux avec 8 directions et 9 postures vérifiées | **162/162 · 100 %** |

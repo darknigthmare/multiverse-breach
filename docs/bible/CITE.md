@@ -2969,3 +2969,41 @@ Dans **Calques et plan**, conserve le plan JSON comme référence pour les seuil
 | Navette | Reprendre [les berges et les arrêts](captures/dernier-depart.png). Sur une cellule de 152 × 144 px, ancrer le véhicule à (76, 104). Décliner les directions droite, bas, gauche et haut. Détacher coque, occupants et toit. Distinguer les passagers par leurs accessoires et leur emplacement. |
 
 Les fiches de quartier restent la référence pour le nom des habitations, la palette et les motifs. Les 24 premières venelles ont leur composition et leur récit propres. Les 501 autres réutilisent des familles de toits, d’abris et de quais avec leurs commerces et leurs vitraux locaux. Le décompte des plans jouables ne mesure pas une ressemblance visuelle exacte.
+
+## Les hauts chemins
+
+La marée s’est retirée. Du seuil des venelles, tu vois le cuivre des écluses et, plus haut, le verre où les plongeurs ont déposé leurs noms. Sur [les degrés du sel](promenades.html?world=Thalassa%20Mn%C3%A9mique), le chemin le plus court commence par le Moteur de marée, avec la lanterne turquoise. Les trois autres feux sont répartis sur les terrasses du corail, du sas et du registre.
+
+En jeu, termine les deux chantiers de la venelle puis, dehors, appuie sur **J**. Le [carnet autonome](promenades.html) ouvre directement les 525 promenades et conserve les progrès dans le navigateur, séparément de la partie. Le nom de la promenade, les repères et les consignes existent en français et en anglais. Certains noms de lieu conservent leur nom d’origine dans les deux langues.
+
+| Geste | Effet |
+| --- | --- |
+| Flèches, ZQSD ou WASD | Marcher d’une case. Les quatre directions suivent le damier en losanges. Maintenir une direction tactile fait avancer en continu. |
+| Dalle, repère, numéro 1 à 4 | Rejoindre la case choisie sans toucher aux interrupteurs. |
+| E sur la maison ou sur ⇄ | Alterner entre turquoise ◆ et ambre ■. La dernière action à la maison valide la promenade quand tous les feux brillent. |
+| E au pied d’un repère | Allumer le feu avec la couleur indiquée. Les passerelles de ce feu acceptent alors les deux couleurs. |
+| G | Suivre la première partie d’un plus court chemin depuis ta position. Les actions sur place restent manuelles. Un second appui arrête la marche. |
+| M, P | Changer de cadrage ou suspendre la partie. |
+| X, R | Défaire une action ou repartir de la maison. Le meilleur trajet reste inscrit. |
+| B, V dans les Arcades | Retrouver la venelle ou quitter la rue en gardant la marche en cours. |
+
+L’étoile indique le coût minimal, en comptant les pas et les actions. Une marche peut atteindre 720 actions. Les itinéraires optimaux prennent de 93 à 141 actions. Le jeu vérifie la suite de commandes à la reprise. La boussole regroupe les hauts chemins prêts, ceux à reprendre, ceux dont le score peut être amélioré et les retours avec étoile. Les feux ouverts au cours d’une tentative restent ouverts à la reprise de cette tentative. Repartir ferme les passerelles pour la nouvelle traversée.
+
+### Du circuit à la promenade
+
+[Voir le jour sur les degrés du sel](captures/degres-du-sel.png) · [Le même quartier à la nuit tombée](captures/veille-du-sel.png) · [Les quatre minuits](promenades.html?world=Aevum%20Fracture)
+
+Chaque plan reprend les virages de son circuit sur une grille de 45 × 33. Pour que le marcheur puisse contourner les socles, la promenade écarte les pièces que le pilote voit dans le même axe. Les 24 univers originaux ont une implantation, une altitude, des couleurs de feu et un dénouement écrits pour chaque lieu. Les 501 autres répartissent leurs repères à partir de la fiche du circuit. La promenade représente un itinéraire original dans la Cité-Mosaïque. La comparaison avec des décors extérieurs au projet reste à faire.
+
+| Contrôle | Résultat |
+| --- | ---: |
+| Plans distincts, accessibles avec toutes les barrières fermées | 525/525 · 100 % |
+| Repères reliés à la boucle et utilisables avec la bonne lanterne | 1 588/1 588 · 100 % |
+| Passerelles vérifiées avant et après l’allumage | 2 985/2 985 · 100 % |
+| Quartiers où reprise, meilleur trajet, navette et carnet d’observation coexistent | 525/525 · 100 % |
+
+### Préparer les calques du quartier
+
+Dans **Plans et calques**, enregistre le plan JSON et la vue d’ensemble en 2 512 × 1 648. Sépare ensuite le panorama, les dalles, les abords, les monuments et les balises. La vue complète ajoute les socles, les ombres, les reflets d’eau et la profondeur des objets. Les cinq études isolées servent de référence pour le dessin.
+
+Pour créer un nouveau décor de Thalassa, cadre en projection isométrique sur le centre de dalle fourni par `pixel`. Laisse un losange de 64 × 32 par case libre et dix pixels entre deux niveaux. Sur le socle nord-ouest, dessine le corail en tiges de verre qui s’épaississent aux ramifications. Garde des bords couleur d’écume et des creux indigo. Tourne les deux piliers du sas vers l’escalier. Place l’axe du moteur dans le fût en laiton et réserve une ouverture entre les deux plaques du registre. Isole la couronne lumineuse de la maçonnerie. Les chiffres, le guidage au sol et le marcheur sont ajoutés en jeu. Utilise [la planche du circuit](pilotage.html?world=Thalassa%20Mn%C3%A9mique#architecture) pour les huit angles et l’albédo. Conserve les repères de la feuille JSON si tu redessines une façade.

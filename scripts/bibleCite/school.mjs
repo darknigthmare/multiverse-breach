@@ -7,7 +7,7 @@ import { MIRELLE_COMPLETE_SPRITES } from '../../src/game/spriteAssets.js';
 // Source catalogues import campaign art, audio bindings and the entire DLC tree.
 // Freeze only the school inputs while retaining the actual renderer, controls,
 // geometry, engine, timing and contact tests. All 81 pilots wear closed suits.
-export function schoolCatalogues(){
+export function schoolCatalogues(walks=false){
   const local=file=>fileURLToPath(new URL('../../src/game/'+file,import.meta.url));
   const select=(row,names)=>Object.fromEntries(names.map(k=>[k,row[k]]));
   const json=JSON.stringify;
@@ -22,6 +22,10 @@ export function schoolCatalogues(){
     const {environment}=record;
     // Keep every visible landmark, including the perspective-specific ones.
     record.environment=Object.fromEntries(Object.entries(environment).filter(([k])=>!k.startsWith('reference')));
+    if(walks){
+      const {id,universe,roadWidth,waypoints,environment:{theme,accent,landmarks}}=record;
+      return {id,universe,roadWidth,waypoints,environment:{theme,accent,landmarks:landmarks.filter(l=>!l.decorative)}};
+    }
     return record;
   });
   if(tracks.length!==525||roster.length!==81||Object.values(fits).some(s=>s.length!==2)){
@@ -51,5 +55,5 @@ export function schoolCatalogues(){
     `],
     [local('spriteAssets.js'),`export const MIRELLE_COMPLETE_SPRITES=${json(select(MIRELLE_COMPLETE_SPRITES,['kartDirections']))}`]
   ]);
-  return {name:'kart-school-catalogues',enforce:'pre',load(id){return sources.get(id);}};
+  return {name:'kart-school-catalogues',enforce:'pre',load(id){if(!walks||id===local('kart/kartTracks.js'))return sources.get(id);}};
 }

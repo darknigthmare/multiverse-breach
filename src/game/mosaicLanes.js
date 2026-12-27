@@ -5,6 +5,7 @@ import { laneBrief } from './mosaicLanesStories.js';
 
 import { laneWidth,laneTile,laneX,laneY,laneDelta } from './mosaicLaneGrid.js';
 import { serviceScore } from './mosaicLaneTransit.js';
+import { checkedRidge,ridgePlan,ridgeSave } from './mosaicRidges.js';
 
 export { laneWidth,laneTile,laneX,laneY,laneDelta };
 export const laneLimit = 480;
@@ -234,6 +235,8 @@ export function laneRecord(plan,entry) {
   }
   if(result.done===3 && entry.observations)result.observations=checkedPoints(plan.world,entry.observations);
   if(result.done===3 && serviceScore(plan,entry.service))result.service=entry.service;
+  const hike=result.done===3&&checkedRidge(plan.world,entry.hike);
+  if(hike)result.hike=hike;
   const parked = replayLane(plan,entry.parked,result.done);
   if (parked && !parked.finish && parked.turn<laneLimit) result.parked=entry.parked;
   return result;
@@ -244,6 +247,16 @@ export function transactLane(progress,id,arcade,command) {
   const plan=lanesFor(arcade);
   const old=laneRecord(plan,progress.cityLanes?.[id]);
   if (command.done!==old.done || command.world!==plan.world) return null;
+  if(command.type==='hikeLane'){
+    if(old.done!==3||command.resume!==(old.hike?.walk||''))return null;
+    const hike=ridgeSave(ridgePlan(plan.world),old.hike,command.moves);
+    if(!hike)return null;
+    const entry={world:plan.world,runs:old.runs};
+    if(hike.best||hike.walk)entry.hike=hike;
+    if(old.observations)entry.observations=old.observations;
+    if(old.service)entry.service=old.service;
+    return {...progress,cityLanes:{...progress.cityLanes,[id]:entry}};
+  }
   if(command.type==='operateLane'){
     if(old.done!==3)return null;
     const cost=serviceScore(plan,command.service);
@@ -251,6 +264,7 @@ export function transactLane(progress,id,arcade,command) {
     const best=old.service && serviceScore(plan,old.service);
     const entry={world:plan.world,runs:old.runs,service:best && best<=cost?old.service:command.service};
     if(old.observations)entry.observations=old.observations;
+    if(old.hike)entry.hike=old.hike;
     return {...progress,cityLanes:{...progress.cityLanes,[id]:entry}};
   }
   if(command.type==='observeLane'){
@@ -258,6 +272,7 @@ export function transactLane(progress,id,arcade,command) {
     if(old.done!==3 || command.index!==points.length || !identify(plan.world,points.length,command.point))return null;
     const entry={world:plan.world,runs:old.runs,observations:[...points,[...command.point]]};
     if(old.service)entry.service=old.service;
+    if(old.hike)entry.hike=old.hike;
     return {...progress,cityLanes:{...progress.cityLanes,[id]:entry}};
   }
   const s=replayLane(plan,command.moves,old.done);

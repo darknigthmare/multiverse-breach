@@ -14,6 +14,7 @@ import { laneBackdrop,paintLaneLight } from '../game/mosaicLaneLight.js';
 import { serviceRun,tramLine } from '../game/mosaicLaneTransit.js';
 import { rideFrame,paintVehicle } from '../game/mosaicTramScene.js';
 import LaneTransit from './LaneTransit.jsx';
+import RidgeWalk from './RidgeWalk.jsx';
 import HorizonSurvey from './HorizonSurvey.jsx';
 import { observations } from '../game/horizonSurvey.js';
 import './MosaicLanes.css';
@@ -114,7 +115,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const cycle=practice?()=>setPhase(n=>(n+1)%4):null;
   const entry=progress.cityLanes?.[id];
   const record=useMemo(()=>laneRecord(plan,entry),[plan,entry]);
-  const survey=useRef(null),service=useRef(null);
+  const survey=useRef(null),service=useRef(null),ridge=useRef(null);
+  const [hiking,setHiking]=useState(false);
   const [routing,setRouting]=useState(false);
   const [looking,setLooking]=useState(false);
   const [trip,setTrip]=useState(()=>({
@@ -135,6 +137,14 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   function operate(code){
     if(!routing || frozen || document.hidden)return false;
     return onCommand({type:'operateLane',wing,world:plan.world,done:s.done,service:code});
+  }
+  function hike(){
+    if(!finished||frozen||inside)return;
+    setQueue('');setHiking(true);
+  }
+  function saveHike(path,resume){
+    if(!hiking||frozen||document.hidden)return false;
+    return onCommand({type:'hikeLane',wing,world:plan.world,done:s.done,moves:path,resume});
   }
   function openView(){
     if(!finished || !lookout || frozen || inside)return;
@@ -175,7 +185,7 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
     setHint(t('La sauvegarde a échoué. Reprends la visite pour réessayer.','Could not save. Resume the visit and try again.'));
   }
   function leave() {
-    if(frozen)return;
+    if(frozen||hiking&&!ridge.current?.leave())return;
     setQueue('');
     if(!finished && (moves || record.parked) && !send('parkLane',exhausted?'':moves))return saveError();
     onLeave();
@@ -227,9 +237,13 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   useImperativeHandle(ref,()=>({
     leave,
     keydown(event) {
+      if(hiking){ridge.current?.keydown(event);return;}
       if(routing){service.current?.keydown(event);return;}
       if(looking){survey.current?.keydown(event);return;}
       const name=event.key.toLowerCase();
+      if(name==='j'&&finished&&!inside){
+        event.preventDefault();event.stopPropagation();if(!event.repeat)hike();return;
+      }
       if(name==='t' && finished && !inside){
         event.preventDefault();event.stopPropagation();route();return;
       }
@@ -251,12 +265,14 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const button=useRef(null);
   useEffect(()=>{
     if(!frozen)button.current?.focus({preventScroll:true});
-  },[frozen,voting,finished,looking,routing]);
+  },[frozen,voting,finished,looking,routing,hiking]);
   const buttonText=exhausted?t('Recommencer','Restart'):queue?t('Arrêter','Stop')+' · G':
     goal.action==='X'?t('Replacer','Reset')+' · X':
     goal.action==='B'?t('Revenir','Return')+' · B':
     atGoal?action+' · E':t('Rejoindre','Walk to')+' · G';
   const mainKey=exhausted?'reset':queue?'G':['X','B'].includes(goal.action)?goal.action:atGoal?'E':'G';
+  if(hiking)return <RidgeWalk ref={ridge} {...{lang,frozen,sky,cycle,progress,onTone}} world={plan.world}
+    record={record.hike} onSave={saveHike} onExit={()=>setHiking(false)}/>;
   if(routing)return <LaneTransit ref={service} {...{plan,record,lang,frozen,onTone,sky}} onSave={operate} onExit={()=>setRouting(false)}/>;
   if(looking)return <HorizonSurvey ref={survey} world={plan.world} lang={lang} points={record.observations}
     frozen={frozen} onPoint={observe} onExit={()=>setLooking(false)}/>;
@@ -283,6 +299,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
             {t('Belvédère','Lookout')} · H · {record.observations?.length||0}/3</button>}
           {finished && !inside && <button type="button" onClick={route} data-lane-service>
             {t('Navette','Shuttle')} · T {record.service?'✓':''}</button>}
+          {finished && !inside && <button type="button" onClick={hike} data-lane-hike>
+            {record.hike?.walk?t('Reprendre la montée','Resume walk'):t('Hauts chemins','High walks')} · J {record.hike?.best?'✓':''}</button>}
           {finished && <button type="button" ref={button} onClick={leave} data-lane-close>{t('Arcades','Arcades')} · V</button>}
           {(!inside && here>=0 && (!atGoal||finished) || atExit && goal.action!=='B') &&
             <button type="button" onClick={()=>act('E')}>{inside?t('Sortir','Leave'):t('Entrer','Enter')+' '+('ABC'[here])} · E</button>}

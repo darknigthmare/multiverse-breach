@@ -236,6 +236,8 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         <b>{fr?'Venelle':'Side street'} · {lane.title} · {lane.count}/2</b>
         <span>{lane.count===2 && lane.observed!=null?(fr?'Belvédère · ':'Lookout · ')+lane.observed+'/3':
           lane.parked?(fr?'Reprendre la visite':'Resume visit'):(fr?'Rejoindre la rue':'Walk to the lane')} →</span>
+        {lane.count===2&&<span>{fr?'Navette':'Shuttle'} · {lane.service||'T'} {lane.optimal?'★':''}
+          {' · '}{fr?'Hauts chemins':'High walks'} · {lane.hiking?(fr?'Reprendre':'Resume'):lane.hike||'J'} {lane.shortest?'★':''}</span>}
       </button>
     </div>}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}

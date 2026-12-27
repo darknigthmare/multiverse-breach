@@ -29,6 +29,41 @@ with sync_playwright() as pw:
         }""")
         assert dims[0]<=1 and dims[1]<=dims[2]+2 and dims[3],(name,dims)
         p.screenshot(path=args.out/(name+'.png'))
+    def hike(name):
+        p.keyboard.press('j')
+        ui=p.locator('[data-ridge]')
+        p.wait_for_timeout(160)
+        assert not errors,errors[:2]
+        expect(ui).to_be_visible()
+        def value(field):
+            return ui.get_attribute('data-ridge-'+field)
+        def walk():
+            expect(ui).to_have_attribute('data-ridge-walking','false',timeout=15000)
+        p.keyboard.press('g')
+        walk()
+        assert value('ready')=='true' and int(value('turn'))>0
+        turn=value('turn')
+        p.keyboard.press('p')
+        expect(ui).to_be_hidden()
+        p.keyboard.press('p')
+        assert value('turn')==turn
+        p.keyboard.press('b')
+        p.locator('[data-lane-hike]').tap()
+        expect(ui).to_have_attribute('data-ridge-turn',turn)
+        for k in range(19):
+            if value('finished')=='true':break
+            if value('ready')=='true':
+                p.locator('[data-ridge-confirm]').tap()
+            else:
+                p.keyboard.press('g')
+                walk()
+                assert value('ready')=='true'
+        assert value('best')==value('par')==value('turn') and value('finished')=='true'
+        p.screenshot(path=args.out/(name+'.png'))
+        best=value('best')
+        p.keyboard.press('b')
+        expect(panel).to_be_visible()
+        return int(best)
     def open_lane(world,lang='fr',side=1,size=(1360,830),direct=True):
         p.set_viewport_size(dict(width=size[0],height=size[1]))
         url='http://127.0.0.1/interieurs.html?'+urlencode(dict(world=world,arcades=side,lang=lang))
@@ -164,8 +199,15 @@ with sync_playwright() as pw:
     p.emulate_media(reduced_motion='no-preference')
     code=tram('navette',True)
     p.emulate_media(reduced_motion='reduce')
+    hike('hauts-chemins')
     for w,h in [(844,390),(390,844),(320,640)]:
         open_lane(sea,'en',2,(w,h))
+        p.keyboard.press('j')
+        ridge=p.locator('[data-ridge]')
+        assert ridge.get_attribute('data-ridge-par')==ridge.get_attribute('data-ridge-best')
+        assert p.locator('.mb-arcades').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+        p.screenshot(path=args.out/f'hauts-chemins-{w}.png')
+        p.keyboard.press('b')
         p.keyboard.press('t')
         ui=p.locator('[data-tram]')
         p.locator('[data-tram-best]').tap()
@@ -278,6 +320,8 @@ with sync_playwright() as pw:
             p.keyboard.press('b')
             code=tram(prefix+'navette')
             p.wait_for_function('code=>__sceneQA.characterMissions.cityLanes[__sceneQA.saved.districtId].service===code',arg=code)
+            best=hike(prefix+'promenade')
+            p.wait_for_function('n=>__sceneQA.characterMissions.cityLanes[__sceneQA.saved.districtId].hike?.best?.length===n',arg=best)
             p.keyboard.press('v')
             p.keyboard.press('Escape')
             expect(p.locator('.mb-arcades')).to_have_count(0)
