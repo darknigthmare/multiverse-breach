@@ -43,7 +43,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Plans avec ombres de rue et cycle de lumière local | **525/525 · 100 %** |
 | Cité | Décors avec une silhouette effectivement projetée parmi les éléments en élévation échantillonnés | **17 872/17 872 · 100 %** |
 | Cité | Quartiers maritimes avec caustiques et reflets | **35/35 · 100 %** |
-| Cité | Venelles avec trois seuils, tracé des berges, ordre des cloches et incident écrits sur mesure | **149/525 · 28,38 %** |
+| Cité | Venelles avec trois seuils, tracé des berges, ordre des cloches et incident écrits sur mesure | **274/525 · 52,19 %** |
 | Cité | Plans de venelles distincts, praticables depuis les deux accès | **525/525 · 100 %** |
 | Cité | Salles de la cloche, du contrepoids et du conseil | **1 575/1 575 · 100 %** |
 | Cité | Deux votes vérifiés dans les deux ordres | **1 050/1 050 · 100 %** |
