@@ -67,6 +67,13 @@ export function distanceFromTrack(plan,x,z){
   return Math.sqrt(nearest);
 }
 
+// Shared by the depth-tested mesh and the 2D perspective view.
+const roundedBore=[[-1,-9],[-1,48],[-.93,72],[-.71,91],[-.38,105],[0,110],[.38,105],[.71,91],[.93,72],[1,48],[1,-9]];
+const vaultedBore=[[-1,-9],[-1,61],[-.72,93],[-.2,104],[.2,104],[.72,93],[1,61],[1,-9]];
+export function tunnelProfile(kind){
+  return ['brass','roots','vault','breakwater'].includes(kind)?roundedBore:vaultedBore;
+}
+
 function site(plan,index,wanted,kind){
   const seg=plan.segments[index];
   const margin=plan.half+15;

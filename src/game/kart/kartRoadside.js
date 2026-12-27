@@ -1,6 +1,6 @@
 import { colorRgba, cross3, normalize3, tint } from './kart3DMath.js';
 import { addQuad, addTriangle, addBox, addCylinder, addSphere } from './kartMeshPrimitives.js';
-import { project, distanceFromTrack } from './kartTopography.js';
+import { project, distanceFromTrack, tunnelProfile } from './kartTopography.js';
 
 // Closed rectangular beam with a pair of facets oriented to the light.
 function beam(mesh,a,b,r,color) {
@@ -78,12 +78,9 @@ export function addTunnel(mesh,terrain,environment){
   const at=form(terrain,b),w=b.margin;
   const count=Math.max(4,Math.ceil(b.span/23));
   const wood=b.kind==='roots',glass=['glass','prism','ice'].includes(b.kind);
-  const round=['brass','roots','vault','breakwater'].includes(b.kind);
   const wall=wood?'#473736':stone,brace=wood?'#8f7748':frame;
   const trim=b.kind==='ice'?'#d8f6ff':b.kind==='brass'?'#ffcd70':environment.accent;
-  const shape=round
-    ? [[-1,-9],[-1,48],[-.93,72],[-.71,91],[-.38,105],[0,110],[.38,105],[.71,91],[.93,72],[1,48],[1,-9]]
-    : [[-1,-9],[-1,61],[-.72,93],[-.2,104],[.2,104],[.72,93],[1,61],[1,-9]];
+  const shape=tunnelProfile(b.kind);
   const arches=[];
   for(let i=0;i<=count;i++){
     const u=b.span*(i/count-.5);

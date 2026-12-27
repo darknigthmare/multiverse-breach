@@ -1,3 +1,4 @@
+import { cameraDepth, paintRetroTrack, paintRetroWorks, paintRetroSky, relativeDistance, retroAir, roadSections } from './kart/kartRetroRoad.js';
 import { startingRivals } from './kart/kartStartingGrid.js';
 import { racePanorama,projectPanorama } from './kart/kartPanorama.js';
 import { makeCrossingDriver } from './kart/kartDriverPalette.js';
@@ -1142,7 +1143,7 @@ export class EngineRace {
     const b = this.track.waypoints[(target.segmentIndex + 1) % this.track.waypoints.length];
     const angle = Math.atan2(b.y - a.y, b.x - a.x);
     const offset = turn * this.track.roadWidth * 0.26;
-    return { x: target.x - Math.sin(angle) * offset, y: target.y + Math.cos(angle) * offset, angle };
+    return { x: target.x - Math.sin(angle) * offset, y: target.y + Math.cos(angle) * offset, angle, roadAnchor:target.segmentIndex };
   }
 
   // Only the isolated scout drives these inputs. Live karts choose freely.
@@ -2450,125 +2451,14 @@ export class EngineRace {
   }
 
   drawRearRoad(ctx) {
-    const environment = this.track.environment ? getKartTrackEnvironment(this.track) : null;
-    const segments = this.getProjectedTrackSegments();
-    // Une perspective continue reste toujours presente. Les segments issus de
-    // la vraie topologie ne sont ajoutes que s'ils couvrent reellement la
-    // profondeur de l'ecran; sur les virages serres, leur projection
-    // euclidienne pouvait se reduire a une bande horizontale ou disparaitre.
-    this.drawFallbackRearRoad(ctx);
-    const startProjection = this.projectToRearCamera(this.track.start || this.track.waypoints[0]);
-    if (startProjection) this.drawProjectedFinishLine(ctx, startProjection);
-    const projectedPoints = segments.flatMap(segment => [segment.a, segment.b]);
-    const minY = projectedPoints.length ? Math.min(...projectedPoints.map(point => point.y)) : 0;
-    const maxY = projectedPoints.length ? Math.max(...projectedPoints.map(point => point.y)) : 0;
-    const hasNearRoad = projectedPoints.some(point => point.t >= 0.62);
-    const hasFarRoad = projectedPoints.some(point => point.t <= 0.28);
-    const hasUsefulCoverage = segments.length >= 6
-      && hasNearRoad
-      && hasFarRoad
-      && maxY - minY >= this.height * 0.24;
-    if (!hasUsefulCoverage || this.rally) {
-      if (environment) this.drawUniverseRaceLandmarks(ctx);
-      return;
-    }
-
-    ctx.save();
-    ctx.globalAlpha = 0.58;
-    const orderedSegments = segments
-      .slice()
-      .sort((a, b) => b.depth - a.depth);
-
-    orderedSegments.forEach(segment => {
-        const aWidth = segment.aWidth || segment.width;
-        const bWidth = segment.bWidth || segment.width;
-
-        // Left and right edges of start point A
-        const axL = segment.a.x - aWidth * 0.5;
-        const ayL = segment.a.y;
-        const axR = segment.a.x + aWidth * 0.5;
-        const ayR = segment.a.y;
-
-        // Left and right edges of end point B
-        const bxL = segment.b.x - bWidth * 0.5;
-        const byL = segment.b.y;
-        const bxR = segment.b.x + bWidth * 0.5;
-        const byR = segment.b.y;
-
-        // Draw main road surface polygon
-        ctx.fillStyle = environment
-          ? segment.index % 2 === 0 ? environment.road : mixRaceEnvironmentColor(environment.road, '#ffffff', .06)
-          : segment.index % 2 === 0 ? '#34394a' : '#3d4356';
-        ctx.beginPath();
-        ctx.moveTo(axL, ayL);
-        ctx.lineTo(bxL, byL);
-        ctx.lineTo(bxR, byR);
-        ctx.lineTo(axR, ayR);
-        ctx.closePath();
-        ctx.fill();
-
-        // Draw red/white rumble strip borders
-        const aBorderW = Math.max(3, aWidth * 0.055);
-        const bBorderW = Math.max(3, bWidth * 0.055);
-        ctx.fillStyle = environment
-          ? segment.index % 2 === 0 ? environment.shoulder : mixRaceEnvironmentColor(environment.shoulder, environment.road, .35)
-          : segment.index % 2 === 0 ? '#e74c3c' : '#ffffff';
-
-        // Left border
-        ctx.beginPath();
-        ctx.moveTo(axL - aBorderW, ayL);
-        ctx.lineTo(bxL - bBorderW, byL);
-        ctx.lineTo(bxL, byL);
-        ctx.lineTo(axL, ayL);
-        ctx.closePath();
-        ctx.fill();
-
-        // Right border
-        ctx.beginPath();
-        ctx.moveTo(axR, ayR);
-        ctx.lineTo(bxR, byR);
-        ctx.lineTo(bxR + bBorderW, byR);
-        ctx.lineTo(axR + aBorderW, ayR);
-        ctx.closePath();
-        ctx.fill();
-
-        // Draw center dashed yellow line
-        if (segment.index % 2 === 0) {
-          ctx.strokeStyle = environment?.accent || '#ffeb3b';
-          ctx.lineWidth = Math.max(1.5, ((aWidth + bWidth) * 0.5) * 0.016);
-          ctx.beginPath();
-          ctx.moveTo(segment.a.x, segment.a.y);
-          ctx.lineTo(segment.b.x, segment.b.y);
-          ctx.stroke();
-        }
-      });
-
-    ctx.lineCap = 'round';
-    [
-      { side: -1, color: environment ? `${environment.shoulder}e0` : 'rgba(57,197,187,0.88)', width: 4.5 },
-      { side: 1, color: environment ? `${environment.shoulder}e0` : 'rgba(57,197,187,0.88)', width: 4.5 },
-      { side: 0, color: environment ? `${environment.accent}b3` : 'rgba(255,235,59,0.7)', width: 2.5, dash: [18, 18] }
-    ].forEach(edge => {
-      ctx.strokeStyle = edge.color;
-      ctx.lineWidth = edge.width;
-      ctx.setLineDash(edge.dash || []);
-      ctx.beginPath();
-      orderedSegments
-        .slice()
-        .sort((a, b) => b.depth - a.depth)
-        .forEach((segment, index) => {
-          const width = (segment.aWidth || segment.width) * 0.5;
-          const x = segment.a.x + edge.side * width;
-          const y = segment.a.y;
-          if (index === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-      ctx.stroke();
-    });
-    ctx.setLineDash([]);
-
-    ctx.restore();
-    if (environment) this.drawUniverseRaceLandmarks(ctx);
+    const environment = this.track.environment;
+    const scene = this.getProjectedTrackSegments();
+    this.drawFallbackRearRoad(ctx, scene);
+    const start=this.projectRoadObject(this.track.start||this.track.waypoints[0],0,90);
+    if(start)this.drawProjectedFinishLine(ctx,start);
+    paintRetroSky(ctx,this,scene,retroAir(this));
+    if(environment)this.drawUniverseRaceLandmarks(ctx);
+    paintRetroWorks(ctx,scene,environment);
   }
 
   getPlayerRoadAnchor() {
@@ -2603,141 +2493,33 @@ export class EngineRace {
   }
 
   getProjectedTrackSegments() {
-    const points = this.track.waypoints || [];
-    if (points.length < 2) return [];
-    const anchor = this.getPlayerRoadAnchor();
-    if (!anchor) return [];
-    const samples = [];
-    for (let forward = 22; forward <= 720; forward += 46) {
-      const sample = this.getTrackPointAhead(anchor, forward);
-      if (sample) samples.push(sample);
-    }
-
-    const projected = samples.map(sample => ({
-      source: sample,
-      p: this.projectToRearCamera(sample)
-    }));
-    const segments = [];
-    for (let i = 0; i < projected.length; i += 1) {
-      const current = projected[i];
-      const next = projected[(i + 1) % projected.length];
-      if (!current.p || !next.p) continue;
-      if (Math.abs(current.p.forward - next.p.forward) > 130) continue;
-      const dx = next.p.x - current.p.x;
-      const dy = next.p.y - current.p.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const aWidth = this.getRearRoadVisualWidth(current.p.scale, current.p.t);
-      const bWidth = this.getRearRoadVisualWidth(next.p.scale, next.p.t);
-      segments.push({
-        a: current.p,
-        b: next.p,
-        width: (aWidth + bWidth) * 0.5,
-        aWidth,
-        bWidth,
-        depth: (current.p.forward + next.p.forward) * 0.5,
-        index: current.source.segmentIndex,
-        normalX: -dy / len,
-        normalY: dx / len
-      });
-    }
-    return segments;
+    return roadSections(this);
   }
 
-  getRearRoadVisualWidth(scale, perspectiveT) {
-    const cameraWidthBoost = lerp(1.35, 3.35, perspectiveT ** 0.85);
-    return clamp(this.track.roadWidth * scale * cameraWidthBoost, 42, this.width * 0.92);
+  getRearRoadVisualWidth(t) {
+    const framing = lerp(96, this.track.previousRoadWidth ?? 96, .8);
+    const cameraWidthBoost = this.track.roadWidth / framing;
+    return lerp(84,940,t ** 1.08) * cameraWidthBoost;
   }
 
-  drawProjectedFinishLine(ctx, p) {
-    const width = Math.max(64, this.getRearRoadVisualWidth(p.scale, p.t) * 0.82);
-    const height = Math.max(6, 7 * p.scale);
+  drawProjectedFinishLine(ctx,p) {
+    const width=this.getRearRoadVisualWidth(p.t)*.985;
+    const size=Math.max(1,p.t*13);
     ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(-0.04 + Math.sin(this.time * 2) * 0.01);
-    ctx.fillStyle = 'rgba(255,255,255,0.84)';
-    ctx.fillRect(-width / 2, -height / 2, width, height);
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    const cells = 12;
-    for (let i = 0; i < cells; i += 1) {
-      if (i % 2 === 0) ctx.fillRect(-width / 2 + (i * width) / cells, -height / 2, width / cells, height);
-    }
+    ctx.translate(p.x-width/2,p.y-size);
+    ctx.fillStyle='#fffef6';
+    ctx.fillRect(0,0,width,size*2);
+    ctx.fillStyle='#091728';
+    for(let i=0;i<20;i++)ctx.fillRect(i*width/20,i%2*size,width/20,size);
     ctx.restore();
   }
 
-  // Use one projection for paint, lane signs, roadside props and the kart.
-  // A wider camera on the broad Nexus tracks keeps both fork signs visible.
-  // Its framing stays fixed when the shoulders are extended.
   getRearRoadHalfWidth(t) {
-    const framing = lerp(96, this.track.previousRoadWidth ?? 96, .8);
-    return lerp(42, 470, t ** 1.08) * this.track.roadWidth / framing;
+    return this.getRearRoadVisualWidth(t)*.5;
   }
 
-  drawFallbackRearRoad(ctx) {
-    const environment = this.track.environment ? getKartTrackEnvironment(this.track) : null;
-    const horizon = this.getRaceCameraHorizon();
-    const centerX = this.width / 2;
-    const roadBottom = this.height + 32;
-    const segments = 18;
-    for (let i = segments; i > 0; i -= 1) {
-      const t0 = (i - 1) / segments;
-      const t1 = i / segments;
-      const y0 = lerp(horizon, roadBottom, t0 ** 1.65);
-      const y1 = lerp(horizon, roadBottom, t1 ** 1.65);
-      const w0 = this.getRearRoadHalfWidth(t0);
-      const w1 = this.getRearRoadHalfWidth(t1);
-      const c0 = centerX + this.getRoadCurveOffset(t0);
-      const c1 = centerX + this.getRoadCurveOffset(t1);
-      if (environment) {
-        const shoulder0 = lerp(3, 22, t0), shoulder1 = lerp(3, 22, t1);
-        ctx.fillStyle = environment.shoulder;
-        ctx.beginPath();
-        ctx.moveTo(c0 - w0 - shoulder0, y0);
-        ctx.lineTo(c0 + w0 + shoulder0, y0);
-        ctx.lineTo(c1 + w1 + shoulder1, y1);
-        ctx.lineTo(c1 - w1 - shoulder1, y1);
-        ctx.closePath(); ctx.fill();
-      }
-      ctx.fillStyle = environment
-        ? i % 2 === 0 ? environment.road : mixRaceEnvironmentColor(environment.road, '#ffffff', .055)
-        : i % 2 === 0 ? '#303443' : '#272b39';
-      ctx.beginPath();
-      ctx.moveTo(c0 - w0, y0);
-      ctx.lineTo(c0 + w0, y0);
-      ctx.lineTo(c1 + w1, y1);
-      ctx.lineTo(c1 - w1, y1);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    ctx.strokeStyle = environment ? `${environment.shoulder}cc` : 'rgba(57,197,187,0.72)';
-    ctx.lineWidth = 4;
-    [-1, 1].forEach(side => {
-      ctx.beginPath();
-      for (let i = 0; i <= segments; i += 1) {
-        const t = i / segments;
-        const y = lerp(horizon, roadBottom, t ** 1.65);
-        const w = this.getRearRoadHalfWidth(t);
-        const c = centerX + this.getRoadCurveOffset(t);
-        if (i === 0) ctx.moveTo(c + side * w, y);
-        else ctx.lineTo(c + side * w, y);
-      }
-      ctx.stroke();
-    });
-
-    ctx.strokeStyle = environment ? `${environment.accent}99` : 'rgba(255,235,59,0.5)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([24, 26]);
-    ctx.beginPath();
-    for (let i = 0; i <= segments; i += 1) {
-      const t = i / segments;
-      const y = lerp(horizon, roadBottom, t ** 1.65);
-      const c = centerX + this.getRoadCurveOffset(t);
-      if (i === 0) ctx.moveTo(c, y);
-      else ctx.lineTo(c, y);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-
+  drawFallbackRearRoad(ctx,scene=this.getProjectedTrackSegments()) {
+    paintRetroTrack(ctx,scene,this.track.environment);
   }
 
   projectToRearCamera(point) {
@@ -2758,14 +2540,14 @@ export class EngineRace {
 
   // A road attachment has a segment and a position across that segment.
   // Never project an overpass onto the other arm of a figure eight.
-  projectRoadObject(point, index, behind = 16) {
+  projectRoadObject(point, index=point.roadAnchor??point.routeSegment, behind = 16) {
     const {waypoints,pathMetrics,roadWidth}=this.track;
     const a=waypoints[index];
     const location=a?{...projectPointToSegment(a,waypoints[(index+1)%waypoints.length],point.x,point.y),segment:index}:
       this.getClosestRoadPoint(point.x,point.y);
     const origin=this.getPlayerRoadAnchor();
     const delta=this.getRouteProgress(location)-this.getRouteProgress(origin);
-    const gap=((delta+1.5)%1-.5)*pathMetrics.totalLength;
+    const gap=relativeDistance(delta*pathMetrics.totalLength,0,pathMetrics.totalLength);
     if(gap < -behind)return null;
     const across=(point.y-location.y)*Math.cos(location.angle)-(point.x-location.x)*Math.sin(location.angle);
     const p=this.projectRallyRoad(gap,across/roadWidth);
@@ -2775,10 +2557,10 @@ export class EngineRace {
   // Place the split on the same curved scanlines as the continuous 2D road.
   // Projecting straight onto the camera plane would cut across a hairpin.
   projectRallyRoad(gap, across, h = 0, signCenter = null) {
-    const horizon = this.getRaceCameraHorizon();
-    const range = this.height + 32 - horizon;
-    const t = ((this.height - 92 - horizon) / range) ** (1 / 1.65) - gap / 510;
-    if (t < 0 || t > 1.15) return null;
+    const {horizon,range,eye}=cameraDepth(this);
+    const depth=eye-gap/510;
+    if(depth < -1e-8 || depth > 1.15)return null;
+    const t=Math.max(0,depth);
     // A sign follows the scanline at its foot. Scale its face uniformly,
     // otherwise the wide road projection stretches the arrows sideways.
     const lateral = 2 * (signCenter ?? across) * this.getRearRoadHalfWidth(t);
@@ -2786,7 +2568,8 @@ export class EngineRace {
     return {
       x: this.width / 2 + this.getRoadCurveOffset(t) + lateral + face,
       y: horizon + range * t ** 1.65 - h * (signCenter == null ? 2 : 3) * t,
-      t,scale:lerp(.19,1.42,t**1.12),roadScale:2*this.getRearRoadHalfWidth(t)/this.track.roadWidth
+      t,scale:lerp(.19,1.42,t**1.12),roadScale:2*this.getRearRoadHalfWidth(t)/this.track.roadWidth,
+      longitudinal:Math.max(.14,range*1.65*t**.65/510)
     };
   }
 
@@ -2826,13 +2609,13 @@ export class EngineRace {
     }
     const projected = [];
     for (const point of this.getScoutLine()) {
-      const p = this.projectToRearCamera(point);
+      const p = this.projectRoadObject(point);
       if (p) projected.push({ type: 'scout', p, source: point });
     }
     const marker = this.trial?.markers[this.player.nextLapGate - 1];
     if (marker) {
       const gap = ((marker.progress - this.player.routeProgress + 1) % 1) * this.track.pathMetrics.totalLength;
-      const p = this.projectToRearCamera(marker);
+      const p = this.projectRoadObject(marker);
       if (p && gap < 490) projected.push({ type: 'timer', p, source: marker });
     }
     for (const gate of this.passages?.gates || []) {
@@ -2844,53 +2627,53 @@ export class EngineRace {
       if (!this.isRouteChoiceOpen(pad)) continue;
       const gap = ((pad.progress - this.player.routeProgress + 1) % 1) * this.track.pathMetrics.totalLength;
       if (gap > 490) continue;
-      const p = this.projectToRearCamera(pad);
+      const p = this.projectRoadObject(pad);
       if (p) projected.push({ type: 'choice', p, source: pad });
       if (this.isLinkedRoute(pad)) {
         for (const light of pad.lights) {
-          const point = this.projectToRearCamera(light);
+          const point = this.projectRoadObject(light,pad.roadAnchor);
           if (point) projected.push({ type: 'link', p: point, source: pad });
         }
       }
     }
     (this.track.surfaceZones || []).forEach(zone => {
-      const p = this.projectToRearCamera(zone);
+      const p = this.projectRoadObject(zone);
       if (p) projected.push({ type: 'surface', p, source: zone });
     });
     (this.objective?.markers || []).forEach(marker => {
       if (marker.collected) return;
-      const p = this.projectToRearCamera(marker);
+      const p = this.projectRoadObject(marker);
       if (p) projected.push({ type: 'objective', p, source: marker });
     });
     this.track.boostPads.forEach(pad => {
-      const p = this.projectToRearCamera(pad);
+      const p = this.projectRoadObject(pad);
       if (p) projected.push({ type: 'boost', p, source: pad });
     });
     this.track.itemBoxes.forEach(box => {
       if (box.respawn > 0) return;
-      const p = this.projectToRearCamera(box);
+      const p = this.projectRoadObject(box);
       if (p) projected.push({ type: 'item', p, source: box });
     });
     (this.track.fragmentPickups || []).forEach(fragment => {
       if (fragment.collected) return;
-      const p = this.projectToRearCamera(fragment);
+      const p = this.projectRoadObject(fragment);
       if (p) projected.push({ type: 'fragment', p, source: fragment });
     });
     this.track.hazards.forEach(hazard => {
-      const p = this.projectToRearCamera(hazard);
+      const p = this.projectRoadObject(hazard);
       if (p) projected.push({ type: 'hazard', p, source: hazard });
     });
     this.projectiles.forEach(projectile => {
-      const p = this.projectToRearCamera(projectile);
+      const p = this.projectRoadObject(projectile);
       if (p) projected.push({ type: 'projectile', p, source: projectile });
     });
     this.opponents.forEach(kart => {
-      const p = this.projectToRearCamera(kart);
+      const p = this.projectRoadObject(kart);
       if (p) projected.push({ type: 'opponent', p, source: kart });
     });
     const ghost = this.trial?.ghost;
     if (ghost) {
-      const p = this.projectToRearCamera(ghost);
+      const p = this.projectRoadObject(ghost);
       if (p) projected.push({ type: 'ghost', p, source: ghost });
     }
     projected
@@ -2899,7 +2682,7 @@ export class EngineRace {
       .forEach(entry => {
         if (entry.type === 'timer') {
           const { x, y, scale, t } = entry.p;
-          const half = this.track.roadWidth * lerp(42, 390, t ** 1.08) / 250;
+          const half = this.getRearRoadHalfWidth(t);
           ctx.save();
           ctx.fillStyle = '#9bf8ff';
           ctx.fillRect(x - half, y, half * 2, 2 * scale);
@@ -2911,7 +2694,7 @@ export class EngineRace {
           drawPassage(ctx, entry.p.x, entry.p.y, radius, 0, .45);
         }
         if (entry.type === 'choice') {
-          const radius = entry.source.r * lerp(42, 390, entry.p.t ** 1.08) / 125;
+          const radius = entry.source.r * entry.p.roadScale;
           drawRoutePad(ctx, entry.source, entry.p, radius);
         }
         if (entry.type === 'scout') {
@@ -2967,7 +2750,7 @@ export class EngineRace {
   drawProjectedBoostPad(ctx, p) {
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.scale(p.scale, p.scale * 0.42);
+    ctx.scale(p.roadScale*.87,p.longitudinal*1.75);
     ctx.fillStyle = 'rgba(57,197,187,0.34)';
     ctx.strokeStyle = '#39c5bb';
     ctx.lineWidth = 3;
@@ -2990,10 +2773,10 @@ export class EngineRace {
     const [fill, stroke] = colors[zone.type] || ['rgba(255,255,255,0.1)', '#d8fffb'];
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.scale(p.scale, p.scale * 0.42);
+    ctx.scale(p.roadScale/.86,p.longitudinal/.34);
     ctx.fillStyle = fill;
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.ellipse(0, 0, Math.max(18, zone.r * 0.86), Math.max(8, zone.r * 0.34), 0, 0, TAU);
     ctx.fill();
@@ -3071,12 +2854,12 @@ export class EngineRace {
   }
 
   drawProjectedHazard(ctx, hazard, p) {
-    const activeRadius = this.getHazardRadius(hazard) * p.scale;
+    const activeRadius = this.getHazardRadius(hazard);
     ctx.fillStyle = 'rgba(231,76,60,0.2)';
     ctx.strokeStyle = hazard.temporary ? '#ffeb3b' : '#e74c3c';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y, activeRadius * 1.35, activeRadius * 0.48, 0, 0, TAU);
+    ctx.ellipse(p.x, p.y, activeRadius*p.roadScale,activeRadius*p.longitudinal, 0, 0, TAU);
     ctx.fill();
     ctx.stroke();
   }
@@ -3096,14 +2879,19 @@ export class EngineRace {
   }
 
   drawProjectedOpponent(ctx, kart, p) {
-    if (kart.air > 0) p = { ...p, y: p.y - kartJumpHeight(kart.air) * p.scale };
+    const altitude=kartJumpHeight(kart.air||0);
+    ctx.fillStyle='#06152265';
+    ctx.beginPath();
+    ctx.ellipse(p.x,p.y-4*p.scale,43*p.scale,9*p.scale,0,0,TAU);
+    ctx.fill();
+    if(altitude>0)p={...p,y:p.y-altitude*2*p.scale};
     const direction = getKartRelativeDirection(kart.angle, this.player.angle);
-    if (this.drawCharacterKart2D(ctx, kart, p.x, p.y + 32 * p.scale, 94 * p.scale, 80 * p.scale, direction)) {
+    if (this.drawCharacterKart2D(ctx, kart, p.x, p.y + 28 * p.scale, 175 * p.scale, 129 * p.scale, direction)) {
       ctx.save();
       ctx.fillStyle = '#eefdf9';
       ctx.font = `${Math.max(8, 10 * p.scale)}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(kart.name, p.x, p.y - 62 * p.scale);
+      ctx.fillText(kart.name, p.x,p.y-84*p.scale);
       ctx.restore();
       return;
     }
@@ -3140,32 +2928,30 @@ export class EngineRace {
     ctx.fillStyle = '#d8fffb';
     ctx.font = `${Math.max(8, 10 * p.scale)}px Share Tech Mono, monospace`;
     ctx.textAlign = 'center';
-    ctx.fillText(kart.name, p.x, p.y - 62 * p.scale);
+    ctx.fillText(kart.name, p.x,p.y-84*p.scale);
   }
 
   drawRearPlayerKart(ctx) {
     const isDrifting = this.player.drift > 0.12;
     const sprite = this.images.kartDirections;
     let centerX = this.width / 2 + clamp(this.player.drift * Math.sign(this.getPlayerInput().turn || 0) * 34, -34, 34);
-    if (this.rally || this.practice || this.passages) {
-      const road = this.getPlayerRoadAnchor();
+    const road = this.getPlayerRoadAnchor();
+    if (road) {
       const offset = (this.player.y - road.y) * Math.cos(road.angle) - (this.player.x - road.x) * Math.sin(road.angle);
       centerX = clamp(this.projectRallyRoad(0, offset / this.track.roadWidth).x, 109, this.width - 109);
     }
     const groundY = this.height - 92;
     const lift = kartJumpHeight(this.player.air) + (this.rally ? rallyLift(this.rally.forks, this.player) : 0);
     const baseY = groundY - lift * 2;
-    if (lift > 0) {
-      ctx.fillStyle = 'rgba(0,0,0,0.36)';
-      ctx.beginPath();
-      ctx.ellipse(centerX, groundY, 88 - lift, 12, 0, 0, TAU);
-      ctx.fill();
-    }
+    ctx.fillStyle=lift>0?'#09142b48':'#04132761';
+    ctx.beginPath();
+    ctx.ellipse(centerX,groundY-6,64-lift,13,0,0,TAU);
+    ctx.fill();
     const kartW = 218;
-    const kartH = 142;
+    const kartH = 166;
     const turn = this.getPlayerInput().turn || 0;
     const direction = this.player.spin > 0 ? Math.floor(this.time * 10) % 8 : turn < -.25 ? 7 : turn > .25 ? 1 : 0;
-    const personalDrawn = this.drawCharacterKart2D(ctx, this.player, centerX, baseY + 8, kartW, kartH, direction);
+    const personalDrawn = this.drawCharacterKart2D(ctx, this.player, centerX, baseY + kartH*.217, kartW, kartH, direction);
     if (personalDrawn) {
       // Chassis is the exact orthographic export of the 3D model. Its pilot is
       // composed separately from that character's registered sprite.
@@ -3743,9 +3529,12 @@ export class EngineRace {
 
   drawParticles(ctx) {
     this.particles.forEach(particle => {
-      ctx.globalAlpha = clamp(particle.life * 2.4, 0, 1);
-      ctx.fillStyle = particle.color;
-      ctx.fillRect(particle.x - 2, particle.y - 2, 4, 4);
+      const point=this.projectRoadObject(particle,undefined,84);
+      if(!point)return;
+      ctx.globalAlpha=clamp(particle.life*2.4,0,1);
+      ctx.fillStyle=particle.color;
+      const size=4*point.scale;
+      ctx.fillRect(point.x-size/2,point.y-size/2,size,size);
     });
     ctx.globalAlpha = 1;
   }

@@ -104,7 +104,7 @@ function Guide(){
       <KartSchool key={track.id+pilot.crossingDriver} track={track} spec={pilot} lang={lang}
         camera={camera} revision={revision}/>}
     <details>
-      <summary>{t('Rendu 3D et atmosphère','3D scene and atmosphere')}</summary>
+      <summary>{t('Rendu et atmosphère','Scene and atmosphere')}</summary>
       <div className="book-config">
         <button id="fx-all" aria-pressed={fx===15} onClick={()=>setFx(fx===15?0:15)}>{fx===15?
           t('Revenir au rendu standard','Use standard rendering'):t('Activer tous les effets','Enable all effects')}</button>
@@ -127,8 +127,8 @@ function Guide(){
         <button aria-pressed={weather} onClick={()=>setWeather(!weather)}>{t('Météo','Weather')}</button>
         <button aria-pressed={smooth} onClick={()=>setSmooth(!smooth)}>{t('Anticrénelage','Smoothing')}</button>
       </div>
-      <p>{t('Choisis une vue 3D et active un effet pour utiliser les profils de rendu. La réduction des animations de ton appareil suspend les particules et le cycle solaire.',
-        'Choose a 3D view and enable an effect to use rendering profiles. Reduced motion on your device freezes particles and the solar clock.')}</p>
+      <p>{t('En 2D, active Atmosphère pour voir le ciel et la météo. Les profils et l’anticrénelage s’appliquent en 3D. La réduction des animations de ton appareil suspend les particules et le cycle solaire.',
+        'In 2D, enable Atmosphere for sky and weather. Rendering profiles and edge smoothing apply in 3D. Reduced motion on your device freezes particles and the solar clock.')}</p>
     </details>
     <details>
       <summary>{t('Panorama à 360° et plan du circuit','360° panorama and circuit plan')}</summary>
