@@ -12,9 +12,10 @@ import {commons} from './commons.js';
 import {optics} from './optics.js';
 import {corners} from './corners.js';
 import {crafts} from './crafts.js';
+import {stalls} from './stalls.js';
 import {plans} from './plans.js';
 
-const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stage};
+const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...stage};
 export function courseStudy(world,lot){
   if(!world||!lot.label||lot.decorative||!Object.hasOwn(plans,world))return null;
   const labels=plans[world];
