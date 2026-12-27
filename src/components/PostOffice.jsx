@@ -1,3 +1,4 @@
+import WindowLine,{WindowArchive} from './WindowLine.jsx';
 import React,{useEffect,useEffectEvent,useMemo,useRef,useState} from 'react';
 import { glide, replayFlight, flightRoute, redRow, span, arrows, keys, postalLedger, deliverLetter, resumeLetter } from '../game/swallows.js';
 import { posts, lastPost, sectors } from '../game/swallowLetters.js';
@@ -109,7 +110,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
   const name=t('Les hirondelles du quai Zéro','Swallows of Platform Zero');
   const count=field.sparks.filter((_,k)=>state.mask&(1<<k)).length;
   useEffect(()=>{
-    if(page==='night'||page==='dawn')return;
+    if(page==='night'||page==='dawn'||page==='roof')return;
     const heading=title.current;
     heading.focus({preventScroll:true});
     heading.closest('.po-window').scrollTop=0;
@@ -161,7 +162,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
   // An undo can disable the focused button. The browser then targets the
   // document for the next key. Only the open dialog owns flight commands.
   const command=useEffectEvent(e=>{
-    if(page==='night'||page==='dawn')return;
+    if(page==='night'||page==='dawn'||page==='roof')return;
     if(e.ctrlKey||e.altKey||e.metaKey||(e.target.tagName==='SELECT' && e.key!=='Escape'))return;
     const key=e.key.toLowerCase(),dir={arrowup:'U',arrowright:'R',arrowdown:'D',arrowleft:'L'}[key];
     if(key!=='escape' && (!flying || !(dir || ['p','backspace'].includes(key))))return;
@@ -182,6 +183,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
     t('À chaque nom inscrit répond un secret confié. Lise garde une table libre pour les deux sortes de courrier.','Every name entered has a secret in reply. Lise keeps a desk open for both kinds of mail.'):
     archive*2>done?t('Au matin, les voisins lisent le journal des arrivées à haute voix devant le quai.','In the morning neighbours read the arrivals gazette aloud on the platform.'):
       t('À l’aube, Lise trouve des enveloppes sous sa porte. Chaque famille a répondu de sa main.','At dawn Lise finds envelopes under her door. Every family wrote back in its own hand.');
+  if(page==='roof')return <WindowLine post={post} i={i} img={img} progress={progress} update={update} close={()=>desk(id)}/>;
   if(page==='dawn'&&train?.[branch])return <DawnLine seal={seal} post={post} box={box} choice={branch} i={i}
     img={img} progress={progress} update={update} close={()=>setPage('desk')}/>;
   if(page==='night'&&train)return <NightTrain key={id+box} post={post} visible={visible} book={book}
@@ -194,6 +196,8 @@ function Letters({visible,progress,update,lang,standalone,close}){
       </div>
       <button type="button" onClick={back} data-po-back>{wiring||full||finished?t('Retour','Back'):flying?(paused?t('Reprendre','Resume'):'Pause'):standalone?t('Fermer','Close'):t('Quitter','Exit')}</button>
     </header>
+    {page==='desk'&&!full&&progress.sealLine&&<WindowArchive visible={visible} progress={progress} i={i}
+      visit={key=>{pick(key);setPage('roof');}}/>}
     {wiring?<CopperLine post={post} progress={progress} update={update} box={box} i={i} img={img}
       total={visible.length} ledger={wires} close={back} board={()=>board()}/>:
     full?<img className="po-full" src={box?img:quay} alt={post.place[i]}/>:

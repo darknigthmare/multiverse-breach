@@ -13,6 +13,7 @@ import { getExtinctionEnemyFrame } from './extinctionEnemies.js';
 const local = (fr, en, lang) => lang === 'fr' ? fr : en;
 const text = (value, lang) => typeof value === 'string' ? value : value?.[lang] || value?.fr || value?.en || '';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+import { traceExtinctionAnchor } from './extinctionBreach.js';
 const contact = kind => ['melee', 'sweep', 'counter'].includes(kind);
 const control = kind => ['control', 'control_pulse'].includes(kind);
 const wide = kind => ['beam', 'sweep', 'scatter', 'volley', 'cone'].includes(kind);
@@ -99,6 +100,7 @@ function wording(condition, kind, range, lang) {
       contact(kind) ? 'IN REACH' : control(kind) ? 'CONTROL' : 'IN VIEW',
       contact(kind) ? 'Une menace visible est dans ton angle et ta portée de contact.' : control(kind) ? 'Une menace visible est dans ton angle et ta portée de contrôle.' : 'Une menace visible est dans la portée et la zone de cette action.',
       contact(kind) ? 'A visible threat is inside your contact angle and reach.' : control(kind) ? 'A visible threat is inside your control angle and reach.' : 'A visible threat is inside the range and area of this action.'],
+    anchor: ['ANCRE', 'ANCHOR', 'Brise le losange orange et passe sur son cœur.', 'Break the orange diamond and walk over its core.'],
     none: ['VISE', 'AIM', 'Aucune cible visible dans la zone indiquée par ce réticule.', 'No visible target in the area indicated by this reticle.']
   };
   const value = values[condition] || values.none;
@@ -148,6 +150,13 @@ export function getExtinctionAimReadout(state, lang = 'fr', viewport = null) {
       const further = getExtinctionAimCandidates(state, Infinity, getExtinctionActionAimCone(action))
         .find(entry => visibleEnemy(state, entry.enemy, viewport));
       if (further) condition = 'out_of_range';
+    }
+  }
+  if (state.breach && reach.kind === 'aim' && !control(kind)) {
+    const cover = traceExtinctionAnchor(state, state.px, state.py, Math.sin(state.angle) * reach.value, Math.cos(state.angle) * reach.value);
+    if (cover && (!target || cover.t * reach.value < distance(state, target))) {
+      target = null;
+      condition = 'anchor';
     }
   }
   const protection = targetCondition(state, target, kind);

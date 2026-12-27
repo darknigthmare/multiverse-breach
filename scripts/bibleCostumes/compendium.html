@@ -92,12 +92,12 @@ code{font-size:.84rem;color:var(--dim)}
 #patrol .tools{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}
 #patrol button{flex:1 1 auto}
 #patrol button[aria-pressed=true]{color:#102d38;background:#8be8cf}
-#uniforms{padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
-#uniforms canvas{display:block;width:100%;height:auto;max-width:210px;margin:auto;background:radial-gradient(ellipse,#34445f,#0e1728);border:1px solid #53677d}
-#uniforms .pair>div{min-width:0}
-#uniforms .row{margin:.65rem 0}
-#uniforms label{flex:1 1 8rem;min-width:0}
-#uniforms h3{margin:.2rem 0}
+:is(#uniforms,#hulls){padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
+:is(#uniforms,#hulls) canvas{display:block;width:100%;height:auto;max-width:210px;margin:auto;background:radial-gradient(ellipse,#34445f,#0e1728);border:1px solid #53677d}
+:is(#uniforms,#hulls) .pair>div{min-width:0}
+:is(#uniforms,#hulls) .row{margin:.65rem 0}
+:is(#uniforms,#hulls) label{flex:1 1 8rem;min-width:0}
+:is(#uniforms,#hulls) h3{margin:.2rem 0}
 </style>
 </head>
 <body>
@@ -115,7 +115,7 @@ code{font-size:.84rem;color:var(--dim)}
   <label>Univers d’origine<select id="world"><option value="">Tous les univers</option></select></label>
   <label>Destination du crossover<select id="to"><option value="">Toutes les destinations</option></select></label>
   <label>Support du costume<select id="kind"><option value="">Tous les supports</option></select></label>
-  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="uniform">Atelier de coupe</option><option value="patrol">Trois tenues animées</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
+  <label>Rôle ou documentation<select id="scope"><option value="">Toutes les fiches</option><option value="hull">Coques intégrales des doublures</option><option value="uniform">Atelier de coupe</option><option value="patrol">Trois tenues animées</option><option value="trial">Épreuves sans combat</option><option value="model">Tenue de référence nommée</option><option value="partial">Repères visuels incomplets</option></select></label>
  </details>
  <div class="row"><span class="count" id="count" role="status"></span><button id="clear" type="button">Effacer</button></div>
  <div id="list"></div>
@@ -165,6 +165,18 @@ code{font-size:.84rem;color:var(--dim)}
    <button id="field-download">Exporter la tenue SVG</button>
    <p class="small">Dans le jeu, les quatre variantes demandent le droit de booster du porteur. Cet essai ne modifie pas la sauvegarde.</p>
   </div>
+ </section>
+ <section id="hulls" hidden>
+  <div class="kicker">Coques intégrales · Aiguillage et Archipel</div>
+  <h2 id="hull-title"></h2>
+  <p>Deux corps animés de la doublure du Nexus. Le dessin du personnage reste en révision.</p>
+  <div class="row">
+   <label>Geste<select id="hull-pose"><option>Repos</option><option>Course</option><option>Saut</option><option>Frappe</option><option>Spéciale</option><option>Garde</option><option>Impact</option><option>Repli</option></select></label>
+   <label>Planche<select id="hull-layer"><option value="all">Ensemble</option><option value="gear">Dos</option><option value="body">Corps et outil</option><option value="fx">Effets</option></select></label>
+  </div>
+  <div class="row"><button id="hull-play">Animer</button><button id="hull-next">Image suivante</button><span id="hull-frame"></span></div>
+  <div class="pair"></div>
+  <p class="small">PNG transparent · 8 lignes dans l’ordre du menu, 8 images par ligne, 240 × 200 pixels par cellule. Aligner le point (108, 182) sur le sol. Empiler le dos, le corps et les effets dans cet ordre. Les ombres au sol et le statut de révision restent dans le jeu.</p>
  </section>
  <section id="uniforms" hidden>
   <div class="kicker">Atelier de coupe · Deux modèles inclus</div>
@@ -223,12 +235,12 @@ code{font-size:.84rem;color:var(--dim)}
 'use strict';
 {{PIXELS}}
 const byId=id=>document.getElementById(id);
-const {fabric,maps,mantles,tides,patrols,visitors,firsts,tailors}=JSON.parse(byId('samples').textContent);
+const {fabric,maps,mantles,tides,patrols,visitors,firsts,tailors,hulls}=JSON.parse(byId('samples').textContent);
 for(const pair of Object.values(mantles))for(const item of pair)item.id='nexus-mantle-v1:'+item.heroId+(item.guest?':cross':':nexus');
 const records=JSON.parse(byId('data').textContent);
 const controls=['q','world','to','kind','scope'].map(byId);
 const normalize=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const index=new Map(records.map(r=>[r.id,normalize(Object.values(r).join(' ')+' '+(patrols[r.id]?.slice(0,2).join(' ')||'')+' '+(visitors[r.id]?.slice(0,2).join(' ')||'')+(r.id==='masterchief'?' spartan 117 john 117 major':''))]));
+const index=new Map(records.map(r=>[r.id,normalize(Object.values(r).join(' ')+' '+(hulls[r.id]?.map(h=>h.agent+' '+h.name.fr).join(' ')||'')+' '+(patrols[r.id]?.slice(0,2).join(' ')||'')+' '+(visitors[r.id]?.slice(0,2).join(' ')||'')+(r.id==='masterchief'?' spartan 117 john 117 major':''))]));
 const escape=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let matches=records, selected=records[0], page=0;
 const size=16;
@@ -258,6 +270,67 @@ function uniformSheet(item,front){
  return canvas;
 }
 let uniformTimer;
+function hullSheet(item,layer='all'){
+ const sheet=document.createElement('canvas');
+ sheet.width=1920;sheet.height=1600;
+ const ctx=sheet.getContext('2d');
+ for(let row=0;row<8;row++)for(let frame=0;frame<8;frame++){
+   ctx.setTransform(1,0,0,1,240*frame,200*row);
+   paintHull(ctx,item,row,frame,layer);
+ }
+ return sheet;
+}
+let hullTimer;
+function fitHulls(record){
+ const area=byId('hulls'),pair=area.querySelector('.pair'),items=hulls[record.id];
+ const pose=byId('hull-pose'),layer=byId('hull-layer'),play=byId('hull-play');
+ function stop(){
+   clearInterval(hullTimer);hullTimer=null;
+   play.textContent='Animer';play.setAttribute('aria-pressed','false');
+ }
+ stop();
+ pair.replaceChildren();
+ area.hidden=!items;
+ if(!items)return;
+ byId('hull-title').textContent=items[0].agent;
+ pose.selectedIndex=layer.selectedIndex=0;
+ let frame=0;
+ const views=items.map(item=>{
+   const panel=document.createElement('div'),title=document.createElement('h3');
+   const story=document.createElement('p'),canvas=document.createElement('canvas'),button=document.createElement('button');
+   title.textContent=item.name.fr;
+   canvas.width=240;canvas.height=200;
+   canvas.setAttribute('aria-label',item.name.fr);
+   story.textContent=item.story.fr;
+   button.textContent='Exporter la planche PNG';
+   button.onclick=()=>{
+     const link=document.createElement('a');
+     link.href=hullSheet(item,layer.value).toDataURL();
+     link.download=item.gear+'-'+(item.series?'reef':'rail')+'-'+layer.value+'.png';
+     link.click();
+   };
+   panel.append(title,canvas,story,button);
+   pair.append(panel);
+   return [item,canvas.getContext('2d')];
+ });
+ function draw(){
+   for(const [item,ctx] of views){
+     ctx.clearRect(0,0,240,200);
+     paintHull(ctx,item,pose.selectedIndex,frame,layer.value);
+   }
+   byId('hull-frame').textContent=(frame+1)+' / 8';
+ }
+ function next(){frame=(frame+1)%8;draw();}
+ play.onclick=()=>{
+   if(hullTimer)return stop();
+   play.textContent='Pause';play.setAttribute('aria-pressed','true');
+   hullTimer=setInterval(next,100);
+ };
+ byId('hull-next').onclick=()=>{stop();next();};
+ pose.onchange=()=>{frame=0;draw();};
+ layer.onchange=draw;
+ draw();
+}
 function fitUniform(record){
  const area=byId('uniforms'),items=uniformPair(record);
  const pose=byId('uniform-pose'),play=byId('uniform-play'),layer=byId('uniform-layer');
@@ -629,6 +702,7 @@ function fitTides(record){
 }
 function show(){
  const r=selected, pos=matches.indexOf(r);
+ fitHulls(r);
  fitUniform(r);
  fitPatrol(r);
  fitTides(r);
@@ -675,7 +749,7 @@ function set(r,historyAction){
 function filter(){
  const [q,w,h,k,s]=controls.map(el=>el.value);
  const words=normalize(q).split(' ');
- matches=records.filter(r=>(!w||w===r.universe)&&(!h||h===r.host)&&(!k||k===r.kind)&&(!s||(s==='patrol'?patrols[r.id]:s==='uniform'?tailors[r.id]:r[s]))&&words.every(word=>index.get(r.id).includes(word)));
+ matches=records.filter(r=>(!w||w===r.universe)&&(!h||h===r.host)&&(!k||k===r.kind)&&(!s||(s==='hull'?hulls[r.id]:s==='patrol'?patrols[r.id]:s==='uniform'?tailors[r.id]:r[s]))&&words.every(word=>index.get(r.id).includes(word)));
  set(matches[0],'replaceState');
 }
 function reset(){controls.forEach(el=>{el.value=''});matches=records;}

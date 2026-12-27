@@ -1,3 +1,4 @@
+import { paintFront, paintSill } from './mosaicArcadesFront.js';
 import { paintCourtGlass } from './mosaicCourtGlass.js';
 import { districtSeal, paintSeal } from './mosaicArcadesSign.js';
 import { streetWindow } from './mosaicArcadesElevation.js';
@@ -114,7 +115,7 @@ function drawBlock(c,plan,p){
 }
 const goldEdge=k=>k==='+'?sun:paper;
 
-function building(c,plan,shop){
+export function paintArcadeBuilding(c,plan,shop){
   const [shade,base,edge,trim]=plan.palette;
   const style=plan.room.style;
   const flat=['lab','neon','bastion','stage','mill'].includes(style);
@@ -159,6 +160,7 @@ function building(c,plan,shop){
     box(c,x,0,1,11,ink);panel(c,x-4,9,10,14,red,paper);box(c,x-1,12,3,8,paper);glow(c,x,15,18,sun);
   }
   streetWindow(c,plan.room.world,plan.biome,shop.k,-36,-54,72,48,trim);
+  paintFront(c,plan,shop);
   panel(c,-20,-8,40,24,shade,trim);
 }
 export function paintArcadeBase(canvas,plan){
@@ -174,7 +176,9 @@ export function paintArcadeBase(canvas,plan){
   const seal=districtSeal(plan.room.world);
   for(const shop of plan.shops){
     c.save();
-    c.translate(shop.x*24+12,shop.y*24-60);
+    c.translate(shop.x*24+12,shop.y*24+12);
+    paintSill(c,plan,shop);
+    c.translate(0,-72);
     for(const dir of [-1,1]){
       const k=(shop.k+(dir>0?1:0))%3;
       streetWindow(c,plan.room.world,plan.biome,k,dir*68-22,-11,44,22,plan.palette[3]);
@@ -381,7 +385,7 @@ function street(c,plan,s,base,deck,x,y,width,h,goal,u,v,frame,bob,mix){
     const col=number<=s.sold?mint:shop.till===goal?sun:paper;
     const near=!s.high && Math.abs(cx-u)<=126 && Math.abs(cy-v)<=96;
     if(!near){
-      c.save();c.translate(cx,cy);building(c,plan,shop);c.restore();
+      c.save();c.translate(cx,cy);paintArcadeBuilding(c,plan,shop);c.restore();
       badge(c,cx,cy,number,col);
     }else{
       const gx=px(shop.till),gy=py(shop.till);

@@ -680,3 +680,49 @@ Le simulateur hors ligne de la Bible permet de choisir l’un des **525 univers*
 | Tests automatisés de logique FPS exécutés | **289/289 · 100 %**, dont 14 pour les Champions et les cercles |
 
 Sur ordinateur, le parcours Chromium a enregistré 34 K.O. en Extraction, 48 dans Dernier Signal, 22 en Chasse et 33 en Infestation. Après deux défaites en Infestation, une stratégie d’esquive perpendiculaire au tir avec récupération des soins a tenu les 3 600 pas de simulation. Le scénario lit l’état de la partie pour viser et envoie les commandes de jeu avec une horloge accélérée. Le contrôle mobile en 390 × 844 associe touches, pointeur et boutons tactiles avec WebGL logiciel. Les parties mobiles du Nexus se sont achevées en 1 000 pas pour Extraction, 1 330 pour Dernier Signal, 680 pour Chasse et 3 600 pour Infestation. En Infestation sur mobile, la partie a atteint la quatrième vague avec 45 K.O., 9 ripostes et 4 failles évitées. Les mesures portent sur les parcours indiqués. La fluidité sur téléphone physique reste à vérifier. Les victoires mobiles couvrent les 4 variantes du Nexus parmi les 2 100 combinaisons de Résonance.
+
+## Zone d’Extinction · les ancres de Résonance
+
+En Assaut ou en Vétéran, choisis une Résonance. **Les losanges orange désignent deux couverts destructibles.** Regarde le terrain avant de tirer. Un pylône arrête les tirs et masque les déplacements. Un muret laisse voir le Champion et peut être franchi d’un saut. Détruire l’un ou l’autre libère le passage pour les deux camps. Le raccourci du quartier conserve sa propre règle.
+
+### Couper une attaque locale
+
+1. **Vise une ancre.** Ses 56 points de structure sont visibles au-dessus du losange. Le plasma, le fusil à pompe et le lance-roquettes utilisent leurs vraies trajectoires. Au corps à corps, la troisième pression de saut déclenche une frappe au sol. À moins de trois mètres et sans mur intermédiaire, la frappe brise l’ancre.
+2. **Passe sur le cœur exposé.** Briser l’ancre qui alimente une riposte interrompt cette attaque. Récupérer le premier cœur à pied coupe la riposte du quartier pour le reste de la manche. Le Champion garde ses attaques propres et ses drones.
+3. **Choisis ta suite.** Après la première récupération, tu disposes de 15 secondes pour obtenir 20 points d’armure en plus en passant sur le second cœur. Une fois le délai dépassé, le deuxième cœur conserve son effet individuel. Cette diversion reste facultative.
+
+Chaque cœur reprend le pouvoir du cercle situé de son côté. Le courant donne cinq secondes de sprint, le refuge ajoute quinze points d’armure, le chœur donne trente points de charge ultime et le passage prolonge le scan de trois secondes. Le compteur, l’état des couverts et les bonus restent propres à la manche.
+
+### Lire les neuf ripostes
+
+Le plan intérieur du quartier choisit l’attaque locale et influence la vitesse d’approche du Champion. L’ancre qui l’alimente change selon le tour et les couverts encore debout. La riposte alterne avec les techniques de la forme propre à la mission. Les zones au sol restent fixes pendant le décompte.
+
+| Règle locale | Univers | Attaque | Réponse |
+| --- | ---: | --- | --- |
+| Signal | 72 | Écho | Décale-toi entre les deux rayons. |
+| Défense | 35 | Bastion | Éloigne-toi de la zone visée. Évite la couronne autour du cercle actif. |
+| Fret | 59 | Convoi | Traverse le couloir nord-sud avant l’impact. |
+| Panne | 74 | Arc | Sors de la croix en diagonale. |
+| Infiltration | 69 | Angle mort | Avance pour quitter les deux foyers, dont un dans ton dos. |
+| Marée | 38 | Ressac | Saute au passage des deux vagues latérales. |
+| Duel | 70 | Estoc | Écarte-toi de la ligne qui te relie à l’ancre active. |
+| Ascension | 63 | Faille | Saute à la fin de la charge ou quitte le disque. |
+| Vol plané | 45 | Sillage | Recule pour éviter les trois foyers alignés. |
+
+Dans le simulateur autonome de la Bible, **Deux cœurs** permet de pratiquer sans adversaires, avec passage de WebGL à Classique en cours de manche. Les neuf boutons de riposte lancent chacun un duel dans un lieu représentatif. Le nombre sur le bouton indique combien d’univers suivent la règle.
+
+### Contrôles effectués
+
+| Vérification | Résultat |
+| --- | --- |
+| Plans intérieurs reliés à une riposte locale | **525/525 · 100 %** |
+| Combinaisons de mission et de Résonance contrôlées | **2 100/2 100 · 100 %** |
+| Couverts vérifiés avant et après rupture | **4 200/4 200 · 100 %**, dont 3 680 pylônes et 520 murets |
+| Couples forme de Champion et riposte locale avec interruption et reprise | **36/36 · 100 %** |
+| Armes de terrain testées contre les ancres | **3/3 · 100 %** |
+| Rendus avec destruction, double récupération et victoire en Extraction sur le parvis du Nexus | **2/2 · 100 %** |
+| Tests Node de la zone, des équipements et des catalogues exécutés | **394/394 · 100 %**, dont 17 consacrés aux ancres et aux ripostes |
+
+Les parties compilées sur le parvis ont atteint les trois balises, récupéré les deux cœurs dans le délai et obtenu 34 K.O. en Classique sur ordinateur et WebGL sur écran mobile émulé. Une victoire en Chasse avec le Limier a aussi montré Écho en WebGL. Le guide hors ligne a validé les neuf duels à l’ouverture, le passage de WebGL à Classique après rupture et la victoire de l’exercice avec 35 points d’armure. Les tests Chromium utilisent les commandes du jeu avec lecture de l’état pour viser et une horloge accélérée. Le rendu mobile en 390 × 844 associe WebGL logiciel, touches, pointeur et boutons tactiles. Les vérifications sur les autres cartes portent sur les données et les collisions. La fluidité sur téléphone physique reste à mesurer.
+
+La commande `npm run test:extinction` réunit les 390 tests de la zone et les quatre contrôles de perspective.

@@ -1,3 +1,6 @@
+import {
+  startExtinctionBreach, extinctionBreachBrief, extinctionBreachObjective, DISTRICT_STRIKES
+} from '../../src/game/extinctionBreach.js';
 import { EXTINCTION_WARDENS, approachExtinctionTarget, extinctionWardBrief } from '../../src/game/extinctionWardens.js';
 import { getExtinctionLinkHint, tickExtinctionTerrain } from '../../src/game/extinctionResonance.js';
 import { drawExtinctionEnemy } from '../../src/game/extinctionEnemies.js';
@@ -79,6 +82,31 @@ for (const [mode, form] of Object.entries(EXTINCTION_WARDENS)) {
   el('roster').append(b);
 }
 
+// All shortcuts pick real local plans. No separate set of practice maps.
+const examples = {
+  signal: 'Nexus de Convergence', outage: 'Iron Tempest', stealth: 'Neon Requiem',
+  surge: 'The Drowned Testament', freight: 'Meridian Clockwork', defense: 'Valedor: The Shattered Crown'
+};
+for (const [mode, profile] of Object.entries(DISTRICT_STRIKES)) {
+  const sites = atlas.sites.filter(site => site.localMode === mode);
+  const sample = sites.find(site => site.universe === examples[mode]) || sites[0];
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.local = mode;
+  b.textContent = profile.fr + ' · ' + sites.length;
+  b.title = sample.name.fr + ' · ' + profile.cueFr;
+  b.onclick = () => {
+    el('world').value = atlas.sites.indexOf(sample);
+    const base = terrains[Number(el('arena').value)];
+    el('arena').value = terrains.findIndex(a => a.id === base.id && !a.layout);
+    el('exercise').value = 'duel';
+    reset();
+    scene.scrollIntoView({ block: 'center' });
+    scene.focus({ preventScroll: true });
+  };
+  el('local').append(b);
+}
+
 function targets() {
   if (state.exercise !== 'scout') return;
   state.enemies = el('targets').checked ? [
@@ -117,7 +145,7 @@ function reset() {
   if (!combat) targets();
   else {
     const weapon = extinctionFieldArm(el('arm').value);
-    const actors = state.exercise === 'duel' ? [[CHAMPION, EXTINCTION_WARDENS[arena.id].color, 300, 0, 7.8, 1.55, .012]] : [
+    const actors = state.exercise === 'cores' ? [] : state.exercise === 'duel' ? [[CHAMPION, EXTINCTION_WARDENS[arena.id].color, 300, 0, 7.8, 1.55, .012]] : [
       ['Sniper', '#ffcc61', 32, -2.35, 7.8, .86, .004],
       ['Traqueur', '#ff805b', 38, 1.12, 4.65, 1, .022],
       ['Essaim', '#4effae', 26, -1.32, 4.5, .72, .03],
@@ -131,6 +159,7 @@ function reset() {
         id: 'target-' + i, kind, color, hp, maxHp: hp, wx, wy, size, speed,
         ...(kind === CHAMPION ? { warden: arena.id } : {})
       }, arena)) });
+    startExtinctionBreach(state);
   }
   dirty = true;
   el('name').textContent = arena.name.fr;
@@ -139,6 +168,10 @@ function reset() {
   for (const b of el('roster').children) {
     b.setAttribute('aria-pressed', String(state.exercise === 'duel' && b.dataset.warden === arena.id));
   }
+  for (const b of el('local').children) b.setAttribute('aria-pressed', String(b.dataset.local === arena.localMode));
+  el('breach').hidden = !state.breach;
+  el('localTip').hidden = !site;
+  el('localTip').textContent = extinctionBreachBrief(arena, 'fr');
   el('links').hidden = !site;
   el('effects').textContent = extinctionWardBrief(arena, 'fr').map(c =>
     c.number + ' · ' + c.label + (combat ? ' · ' + c.effect : '')).join(' / ');
@@ -156,8 +189,15 @@ function radar() {
     if (i < 8) plan.strokeRect(9 + i * 20.25, 8, 20.25, 316);
   }
   for (const b of [...arena.boostPads, ...arena.obstacles]) {
-    plan.fillStyle = !b.kind ? '#75edfa' : b.shutter ? '#ff7853' : b.kind === 'barrier' ? '#ffd07d' : '#9daec0';
+    plan.fillStyle = b.anchor ? '#ff9446' : !b.kind ? '#75edfa' : b.shutter ? '#ff7853' : b.kind === 'barrier' ? '#ffd07d' : '#9daec0';
     plan.fillRect(x(b.x), y(b.y + b.h), b.w * 10.8, b.h * 10.75);
+  }
+  for (const n of state.breach?.nodes || []) {
+    if (n.hp > 0 || n.taken) continue;
+    plan.fillStyle = '#ffc281';
+    plan.beginPath();
+    plan.arc(x(n.wx), y(n.wy), 4, 0, Math.PI * 2);
+    plan.fill();
   }
   for (const [i, c] of (arena.circles || []).entries()) {
     plan.beginPath();
@@ -218,6 +258,11 @@ function render() {
     drawAssaultHud(ctx, state, scene.width, scene.height, 'fr', null, scene.width / scene.clientWidth);
     const label = state.phase === 'ended' ? state.hp > 0 ? 'Victoire' : 'Défaite' :
       'PV ' + Math.ceil(state.hp) + ' · MUN ' + state.ammo + '+' + state.reserveAmmo;
+    if (state.breach) {
+      el('breach').textContent = extinctionBreachObjective(state, 'fr') + ' · ARM ' + state.armor;
+      el('breach').dataset.cores = state.breach.recovered;
+      el('breach').dataset.blocks = state.arena.obstacles.filter(b => b.anchor).length;
+    }
     el('stock').textContent = label + ' · K.O. ' + state.kills + ' · Esquives ' + state.assault.dodges;
     el('reload').disabled = !!state.reloadPulse || !state.reserveAmmo || state.ammo === state.weapon.maxAmmo;
   }
@@ -293,7 +338,8 @@ function step() {
   move(terrain);
   if (state.assault) {
     tickExtinctionAssault(state);
-    if (state.hp <= 0 || !state.enemies.some(e => e.hp > 0)) state.phase = 'ended';
+    const cleared = state.exercise === 'cores' ? state.breach.recovered === 2 : !state.enemies.some(e => e.hp > 0);
+    if (state.hp <= 0 || cleared) state.phase = 'ended';
     dirty = true;
   }
 }
@@ -362,9 +408,16 @@ for (const id of ['jump','use','pulse','reset','reload','pause']) el(id).onclick
 el('targets').onchange = targets;
 el('exercise').onchange = el('arm').onchange = el('arena').onchange = el('world').onchange = e => {
   const base = terrains[Number(el('arena').value)];
+  if (el('exercise').value === 'cores' && el('world').value === '') {
+    if (e.target === el('exercise')) el('world').value = atlas.sites.findIndex(s => s.universe === examples.signal);
+    else el('exercise').value = 'scout';
+  }
   if (base.layout && el('world').value !== '') {
-    if (e.target === el('world')) el('arena').value = terrains.findIndex(a => a.id === base.id && !a.layout);
-    else el('world').value = '';
+    if (e.target === el('world') || el('exercise').value === 'cores' && e.target === el('exercise')) el('arena').value = terrains.findIndex(a => a.id === base.id && !a.layout);
+    else {
+      el('world').value = '';
+      if (el('exercise').value === 'cores') el('exercise').value = 'scout';
+    }
   }
   reset();
   scene.focus({ preventScroll: true });
@@ -374,7 +427,7 @@ el('webgl').onclick = () => select(true);
 function resize() {
   const portrait = matchMedia('(max-width:560px)').matches;
   scene.width = portrait ? 540 : 900;
-  scene.height = portrait ? 400 : 450;
+  scene.height = portrait ? 348 : 450;
   dirty = true;
 }
 window.addEventListener('resize', resize);

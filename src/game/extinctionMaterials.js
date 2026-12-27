@@ -283,12 +283,48 @@ function face(kind, side, accent = cyan) {
   return material(ctx);
 }
 
+// Separate orange fracture seams from gates, loot and the local accent.
+// This texture is consumed by both Classic faces and the WebGL batch.
+function anchorFace(accent, side) {
+  const ctx = surface(96, 192);
+  const edge = side ? '#c46333' : '#ff9950';
+  ctx.fillStyle = '#161828';
+  ctx.fillRect(0, 0, 96, 192);
+  ctx.lineWidth = 2;
+  panel(ctx, 3, 3, 90, 186, 12, '#432436', edge);
+  panel(ctx, 11, 10, 74, 172, 12, '#14243a', '#8e5162');
+  for (const offset of [16, 69]) {
+    ctx.fillStyle = '#ffb667';
+    for (let y = 16; y < 180; y += 14) ctx.fillRect(offset, y, 11, 6);
+  }
+  ctx.fillStyle = accent;
+  ctx.fillRect(43, 13, 10, 166);
+  ctx.shadowColor = '#ff6b22';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(44, 0);
+  for (const [x, y] of [[45, 37], [70, 52], [50, 79], [58, 107], [27, 128], [54, 158], [40, 192]]) ctx.lineTo(x, y);
+  ctx.strokeStyle = '#ffcc84';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.translate(48, 96);
+  ctx.scale(1, 1.28);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = '#1a1b30';
+  ctx.fillRect(-26, -26, 52, 52);
+  ctx.strokeRect(-26, -26, 52, 52);
+  ctx.fillStyle = '#fff0be';
+  ctx.fillRect(-12, -12, 24, 24);
+  return material(ctx);
+}
+
 export function createExtinctionMaterials(arena) {
   const shutters = Object.fromEntries((arena.controls || []).filter(item => !item.open).map(item => [item.number, shutterFace(item)]));
   if (arena.link && !arena.link.open) shutters.link = shutterFace({ number: '↔', color: arena.accent, district: arena.district });
   return {
     floor: floor(arena),
     shutters,
+    ...(arena.obstacles.some(b => b.anchor) ? { anchor: [anchorFace(arena.accent, false), anchorFace(arena.accent, true)] } : {}),
     pylon: [face('pylon', false, arena.accent), face('pylon', true, arena.accent)],
     barrier: [face('barrier', false), face('barrier', true)],
     wall: [face('wall', false, arena.accent), face('wall', true, arena.accent)]

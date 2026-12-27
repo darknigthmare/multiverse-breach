@@ -2863,3 +2863,37 @@ Vingt-quatre atriums supplémentaires possèdent un plan et un vitrail dessinés
 La commande `python3 scripts/bibleCite/courtAtlas.py --nexus-sheet nexus.png --gallery-sheet galeries.png --layers ateliers.zip` produit deux planches de six salles et quatre images par quartier. Le décor de l’atrium accueille le vitrail de 45 × 45 au point (250, 32). Les habitants se superposent à l’étage, les deux calques mesurant 544 × 432. L’index JSON indique les coordonnées du joueur et des habitants à chaque comptoir, les choix de l’atelier et la grille de circulation.
 
 Les tournées vérifiées dans Chromium après réaménagement ont pris 391 tours dans le quartier Halo, 404 dans Resident Evil, 423 dans Naruto et 390 dans BioShock. Les deux trajets depuis les portes de la Cité, Halo sur ordinateur et Naruto sur petit écran, ont confirmé les objectifs du guide.
+
+### Arcades · 525 rez-de-chaussée à explorer
+
+**Les 477 derniers atriums ont désormais un plan fixe dessiné pour leur quartier.** Dans *Les cabines du déjà-vu*, franchis les passerelles mobiles pour rejoindre les trois rangées de cloisons. Dans *Le saut des corolles roses*, intercepte les lucioles entre les plantations et les bassins. Dans *Les sept jours du puits*, chaque goutte doit revenir à la margelle avant la suivante.
+
+Depuis la rue des Arcades, utilise **B** pour rejoindre le comptoir puis **B** pour entrer. Le vitrail indique la dalle à rejoindre après les trois socles. **G** guide jusqu’à la prochaine action. Avec **E**, attrape une luciole, accorde un socle pendant son éclair doré ou transporte une goutte selon le quartier. Une passerelle s’ouvre trois tours sur six. Si elle est fermée, attends avec **T** ou contourne le bassin par les allées fixes.
+
+Le vitrail allumé ouvre les trois sorties et l’escalier **H**. À l’étage, accepte la commande, choisis la pièce à l’établi avec **1**, **2** ou **3** et livre-la au destinataire. La navette part alors sans attente avec ton billet. Pour enregistrer tes exploits, termine la livraison dans la rue et sors par la porte opposée.
+
+[Explorer les cabines du déjà-vu](interieurs.html?world=The%20Matrix&arcades=1&lang=fr) · [Explorer le saut des corolles roses](interieurs.html?world=Rayman&arcades=1&lang=fr) · [Explorer les sept jours du puits](interieurs.html?world=The%20Ring&arcades=2&lang=fr)
+
+| Contrôle | Résultat |
+| --- | ---: |
+| Plans individuels des atriums | 48 → 525/525 · 100 % |
+| Plans individuels des deux niveaux | 573 → 1 050/1 050 · 100 % |
+| Tracés de circulation distincts au rez-de-chaussée, même en excluant les ponts | 525/525 · 100 % |
+| Dalles permanentes accessibles en bas | 50 101/50 101 · 100 % |
+| Cases de pont avec cycle vérifié | 2 075/2 075 · 100 % |
+| Épreuves locales | 228 Envol · 198 Résonance · 99 Marée |
+| Vitraux distincts | 525/525 · 100 % |
+| Liaisons entre les trois comptoirs | 3 150/3 150 · 100 % |
+| Tournées avec dorure, phare, vitrail, panorama et réparation | 1 050/1 050 · 323 à 428 tours |
+| Mêmes tournées avec commande de l’étage | 1 050/1 050 · 355 à 461 tours sur 480 |
+| Anciens parcours relus | 954 avec étage et 48 antérieurs à l’étage · 100 % des témoins |
+
+Les quinze travées de chaque rez-de-chaussée fixent la position des socles, du vitrail, des bassins, des machines, des cloisons et des plantations. Le jeu partage une grille de 17 × 11 dalles et un ensemble commun de matériaux. Les plans reprennent les noms et repères des parcours du dépôt. Les 48 premiers vitraux ont un dessin complet. Les 477 suivants combinent un choix individuel parmi 26 emblèmes et une bordure qui traduit le plan et l’épreuve. Dans la rue, dix styles de devanture signalent les métiers des 1 575 comptoirs, des mâts à voiles de la chambre des marées aux colonnes lumineuses de la régie.
+
+**Archive de création.** Décompresse l’archive complète et ouvre `VISITE.html`. Recherche un quartier et active les repères. Le curseur des tours montre les ponts disponibles. Les boutons de téléchargement donnent accès aux cinq PNG de chaque lieu, soit 2 625 images. Le vitrail est indépendant de la salle et les habitants de l’étage. Une planche de 648 × 168 px réunit les trois façades de chaque rue. L’index JSON contient les découpes, les repères et les grilles.
+
+Pour reproduire les contrôles, exécuter `node --test scripts/mosaicArcades*.test.mjs scripts/mosaicGallery.test.mjs`, puis `python3 scripts/bibleCite/courtAtlas.py --district-sheet atriums.png --fronts facades.png --layers ateliers.zip`. Les épreuves Chromium ont aussi couvert quatre tournées dans le guide et deux depuis la Cité, sur ordinateur et mobile.
+
+### Les rues après minuit
+
+Les vingt quartiers des lettres et l’Atrium des Ancres accueillent les [tournées de Lise](README.md#les-fenêtres-de-minuit). Après une victoire dans une voie du Revers, le bouton du quartier et le journal permettent de partir sur les toits. La veille ajoute deux réverbères au point d’arrivée. L’envol attire des hirondelles de papier qui suivent tes déplacements. Le réglage de mouvement réduit stabilise la lumière et le vol des oiseaux.

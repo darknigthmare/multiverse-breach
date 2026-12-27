@@ -1,4 +1,4 @@
-import { districtSeal } from './mosaicArcadesSign.js';
+import { districtCourts } from './mosaicCourtPlans.js';
 import { box } from './mosaicArcadesPaint.js';
 
 // Nine rows of nine glass panes. In order, a paper bird, valve, pendulum,
@@ -54,23 +54,43 @@ export const glassPatterns={
   "Dragon Ball Z":[16,56,16,198,495,198,0,455,124],
   "Mirror's Edge":[7,15,28,56,112,224,448,384,256]
 };
-const patterns=new WeakMap();
+// The new windows share 26 workshop marks. Each five-pixel row below
+// occupies the centre, leaving a dark column between motif and edging.
+export const glassMarks={
+  anchor:[4,10,4,31,21,14,4],book:[10,21,21,21,21,31,4],
+  clock:[14,21,21,23,17,17,14],gem:[14,17,31,21,10,10,4],
+  eye:[0,14,17,21,17,14,0],flame:[4,6,14,29,23,21,14],
+  gear:[4,21,14,27,14,21,4],heart:[0,10,31,31,14,4,0],
+  flask:[14,10,10,17,27,31,14],bell:[4,14,17,17,17,31,4],
+  key:[14,17,17,14,4,6,4],lantern:[4,31,17,21,17,31,4],
+  microphone:[4,10,10,21,14,4,14],note:[7,5,7,4,4,28,28],
+  orbit:[14,17,19,21,25,17,14],leaf:[3,7,15,29,26,12,16],
+  quill:[3,5,11,22,12,8,16],ray:[4,21,14,31,14,4,31],
+  star:[4,4,31,14,14,27,17],tower:[21,31,14,10,14,10,27],
+  umbrella:[4,14,17,31,4,20,8],valve:[4,21,14,31,4,4,14],
+  wave:[0,6,9,16,19,31,0],arrows:[17,27,14,4,14,27,17],
+  fir:[4,14,4,14,31,4,14],bolt:[2,6,12,31,6,12,8]
+};
 
-// The workshop tracery uses the heights and bends of the five local stops.
-// Mirror them along the central span, as on the gates in the plaza.
-export function courtGlass(world){
-  if(Object.hasOwn(glassPatterns,world))return glassPatterns[world];
-  const seal=districtSeal(world);
-  if(!seal)return [];
-  if(patterns.has(seal))return patterns.get(seal);
-  const rows=Array(9).fill(0);
-  for(const [j,[x,y]] of seal.nodes.entries()){
-    for(let i=0;i<9;i++){
-      if(((x+25)*21+y+10)&(1<<i))rows[i]|=(1<<j)|(1<<(8-j));
-    }
+// Two panes per bay, going clockwise from the north-west corner, then
+// the last pair on the left identifies the event. The border preserves
+// the rhythm of each floor, including the sites and the bridge openings.
+function frame([event,,,plan,mark]){
+  const panes={'#':1,'|':2,'^':2,'~':1,'*':1,'=':3,'.':0,A:0,B:3,C:0,X:3};
+  const rows=[0,...glassMarks[mark].map(n=>n<<2),0];
+  const pairs=[...[...plan.replaceAll('/','')].map(tile=>panes[tile]),{beat:1,hunt:2,tide:3}[event]];
+  for(let i=0;i<32;i++){
+    if(!(pairs[i>>1]&(2>>(i%2))))continue;
+    const x=i<8?i:i<16?8:i<24?24-i:0;
+    const y=i<8?0:i<16?i-8:i<24?8:32-i;
+    rows[y]|=1<<(8-x);
   }
-  patterns.set(seal,rows);
   return rows;
+}
+for(const [world,court] of Object.entries(districtCourts))glassPatterns[world]=frame(court);
+
+export function courtGlass(world){
+  return Object.hasOwn(glassPatterns,world)?glassPatterns[world]:[];
 }
 
 export function paintCourtGlass(c,world,x,y,unit,color,light){

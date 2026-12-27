@@ -1,5 +1,7 @@
 import { advanceExtinctionPursuit, hasExtinctionSight } from './extinctionArena.js';
 
+import { activeExtinctionAnchor, DISTRICT_STRIKES } from './extinctionBreach.js';
+
 // All guises share the stable Champion de Trame target ID for directives,
 // telemetry and shields. Their telegraphs and silhouettes remain distinct.
 export const EXTINCTION_WARDENS = Object.freeze({
@@ -76,6 +78,13 @@ export function approachExtinctionTarget(state, enemy, index, speed, orbit) {
           forward = d > 4.5 ? speed * .85 : 0;
           lateral = .014 * Math.cos(state.t * .03);
           break;
+      }
+      const node = activeExtinctionAnchor(state);
+      if (node) {
+        const profile = DISTRICT_STRIKES[state.breach.mode];
+        // Reposition along the feeding flank until the player cuts its link.
+        forward *= profile.forward;
+        if (d > 2.8) lateral = lateral * .45 + Math.sign(node.wx - enemy.wx) * profile.sidestep;
       }
     }
   } else if (enemy.kind === 'Sniper') {

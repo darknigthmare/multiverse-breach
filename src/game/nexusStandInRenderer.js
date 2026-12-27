@@ -1,3 +1,5 @@
+import { resolveHull, hullPose } from './nexusHullPlans.js';
+import { paintHull } from './nexusHullArt.js';
 import { rescueChest, rescueGauntlet, rescueGlove, rescueKnee, rescueSkirt } from './crewSentinel.js';
 import { drawFieldMove, fieldMove, specialFrame } from './nexusStandInMoves.js';
 import { displayedInlay } from './wardrobeInlays.js';
@@ -512,6 +514,24 @@ function reviewTag(ctx,x,y,width,height) {
   ctx.fillText('ART PENDING',x+w*.05,y+.5,Math.max(1,w*.78));
 }
 
+// Shared between portraits and the field. 48 RGBA cells occupy at most 9 MiB.
+const hullFrames=new Map();
+function hullFrame(actor,suit,time,portrait=false){
+  const item=resolveHull(actor,actor?.sentinelId);
+  if(!item||item.gear!==suit.gear||!globalThis.document?.createElement)return null;
+  const {row,frame}=portrait?{row:0,frame:0}:hullPose(actor,time);
+  const colors=actor.spritePalette?.colors;
+  const key=[item.id,row,frame,colors?.primaryColor,colors?.secondaryColor].join('/');
+  if(!hullFrames.has(key)){
+    const c=document.createElement('canvas');
+    c.width=240;c.height=200;
+    paintHull(c.getContext('2d'),item,row,frame,'all',colors);
+    if(hullFrames.size>=48)hullFrames.delete(hullFrames.keys().next().value);
+    hullFrames.set(key,c);
+  }
+  return hullFrames.get(key);
+}
+
 export function drawStandInPortrait(ctx,x,y,width,height,suit,actor) {
   const unit=Math.min(width/21,height/19);
   const center=Math.round(x+width/2);
@@ -522,6 +542,15 @@ export function drawStandInPortrait(ctx,x,y,width,height,suit,actor) {
   ctx.clip();
   ctx.fillStyle='#13243b';
   ctx.fillRect(x,y,width,height);
+  const hull=hullFrame(actor,suit,0,true);
+  if(hull){
+    const shift=suit.build==='crawler'?30:suit.build==='drifter'?-8:0;
+    const size=Math.max(width,height);
+    ctx.drawImage(hull,69,21+shift,82,82,center-size*.5,y,size,size);
+    reviewTag(ctx,center,y+height-block/2,width,block);
+    ctx.restore();
+    return true;
+  }
   ctx.save();
   ctx.translate(center,Math.round(y+(height-block-suit.helm.height*unit)*.5));
   const {stamp,tile}=brushes(ctx,unit,paintFor(suit,actor));
@@ -561,7 +590,11 @@ export function drawNexusStandIn(ctx,x,y,suit,actor,time,facing,height,garment) 
   ctx.fill();
   const dressing=garment && actor.mantleId && !pose.down
     ? (cx,cy)=>garment(ctx,actor,suit,time,cx,cy,unit) : undefined;
-  paintCrew(ctx,unit,suit,actor,pose,'all',dressing);
+  const hull=hullFrame(actor,suit,time);
+  if(hull){
+    const scale=height/188;
+    ctx.drawImage(hull,-108*scale,-182*scale,240*scale,200*scale);
+  }else paintCrew(ctx,unit,suit,actor,pose,'all',dressing);
   ctx.restore();
   // Draw the review notice in screen space, independent of facing and KO.
   const top = pose.down ? 42 : suit.build==='crawler' ? 35 : 44;

@@ -52,8 +52,8 @@ export function extinctionGeometry(arena,boxes) {
   const {minX:x0,minY:y0,maxX:x1,maxY:y1}=arena;
   face('floor',[0,0,1],[x0,y1,0],[x1,y1,0],[x1,y0,0],[x0,y0,0]);
   for(const b of boxes){
-    const key=b.shutter?'shutter:'+b.shutter:b.kind;
-    block(b.x,b.y,0,b.w,b.h,b.height,key,'cap',!b.shutter);
+    const key=b.anchor?'anchor':b.shutter?'shutter:'+b.shutter:b.kind;
+    block(b.x,b.y,0,b.w,b.h,b.height,key,b.anchor?'anchor':'cap',!b.shutter);
     if(b.kind==='pylon' && !b.shutter){
       // Inset light strip on the cap. No additional obstacle or false cover.
       block(b.x+b.w*.12,b.y+b.h*.39,b.height,b.w*.76,b.h*.22,.016,'lamp');
@@ -114,7 +114,9 @@ export function extinctionLights(state, camera, reduced=false) {
   light(0,eye[0]+dx*1.15,eye[1]+dy*1.15,eye[2]-.42,flash?8.3:6.1,
     flash?'#ff9b36':lamp,flash?1+flash*4:state.scan>0?1.4:.58);
   const beacon=nearest(state.loot,item=>!item.used&&item.type==='beacon');
-  if(beacon)light(1,beacon.wx,beacon.wy,.7,3.3,beacon.color||'#68ffc8',2.45*pulse);
+  const core=nearest(state.breach?.nodes,node=>!node.taken&&!node.hp);
+  if(core)light(1,core.wx,core.wy,.8,3.8,'#ff9342',3.3*pulse);
+  else if(beacon)light(1,beacon.wx,beacon.wy,.7,3.3,beacon.color||'#68ffc8',2.45*pulse);
   const enemy=nearest(state.enemies,e=>e.hp>0);
   if(enemy)light(2,enemy.wx,enemy.wy,1.1,enemy.shieldActive?4.8:3.1,
     enemy.shieldActive?'#62d5ff':enemy.color||'#ff774c',1.8*pulse);

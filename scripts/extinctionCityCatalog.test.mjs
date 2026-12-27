@@ -22,7 +22,13 @@ test('all threat occurrences including final boss and finale policies are explic
  assert.equal(catalog.tables.Boss_FPS.rows.length,1507);
  assert.equal(catalog.tables.Finales_et_politiques.rows.length,129);
  const scene=readFileSync('src/components/HubScreen.jsx','utf8');
- for(const row of catalog.tables.Runtime_Extinction.rows)assert.ok(scene.includes("kind: '"+row[0]+"'"),row[0]);
+ // Shield deployment builds the three protectors in the arena module.
+ const arena=readFileSync('src/game/extinctionArena.js','utf8');
+ assert.ok(scene.includes('deployExtinctionShield(state, boss)'));
+ for(const row of catalog.tables.Runtime_Extinction.rows){
+  const source=row[0]==='Drone Protecteur'?arena:scene;
+  assert.ok(source.includes("kind: '"+row[0]+"'"),row[0]);
+ }
 });
 test('each universe has separate mode and city zone contracts',()=>{
  assert.equal(catalog.counts.universes,525);

@@ -52,6 +52,7 @@ function fixture(mode) {
     sessionPausedRef: { current: false }, sessionPaused: false,
     simulationClockRef: { current: null },
     cityMenuRef: { current: false }, cityMenuOpen: false, runtimeError: null,
+    roofOpen: false, setRoofOpen: active => { env.roofOpen = active; },
     intelRef: { current: false }, intelOpen: false,
     document: { hidden: false }, guideRef: { current: {} }, commitGuide: noop,
     aimPointerRef: { current: emptySceneAim() }, emptySceneAim,
@@ -213,4 +214,15 @@ test('FPS movement filtering preserves the existing fire and discrete action rou
   }
   f.down(event('Enter', 'Enter', { target: { closest: () => ({ tagName: 'BUTTON' }) } }));
   assert.equal(f.calls.fire, 2, 'Button activation does not also fire the FPS weapon');
+});
+
+test('Pausing the City closes the rooftop dialog and drops held movement', () => {
+  const f = fixture('city');
+  f.down(event('z', 'KeyW'));
+  f.env.roofOpen = true;
+  f.pause(true);
+  assert.equal(f.env.roofOpen, false);
+  assert.deepEqual(f.keys(), {});
+  f.pause(false);
+  assert.equal(f.env.roofOpen, false);
 });

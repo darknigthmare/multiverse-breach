@@ -74,6 +74,48 @@ def campaign(page, args, mode):
         page.keyboard.up('w')
         advance(2)
 
+    def anchors():
+        return page.evaluate("""() => {
+          const s = window.__sceneQA.state();
+          return { ...s.breach, blocks:s.arena.obstacles.filter(b => b.anchor).length,
+            renderer:document.querySelector('.extinction-panel').dataset.fpsRendering };
+        }""")
+
+    def recover_cores():
+        # Extraction waits for E after the first wave. Use this quiet interval
+        # to test solid cover, break it with the plasma rifle and walk through.
+        before = anchors()
+        assert before['blocks'] == 2 and before['mode'] == 'signal', before
+        for index, node in enumerate(before['nodes']):
+            x, y = node['wx'], node['wy']
+            distance = lambda s: math.hypot(s['px'] - x, s['py'] - y)
+            aim(page, state(page), x, y)
+            advance(2)
+            shot(node['id'] + '-intact')
+            for n in range(7):
+                if not anchors()['nodes'][index]['hp']:
+                    break
+                key('Space')
+                advance(4)
+                if n == 0:
+                    shot(node['id'] + '-hit')
+            assert anchors()['blocks'] == 1 - index, anchors()
+            shot(node['id'] + '-open')
+            for _ in range(9):
+                if anchors()['recovered'] > index:
+                    break
+                current = state(page)
+                move(current, x, y, min(4, max(1, round(distance(current) / 1.25))))
+            print('CORE', index + 1, 'ticks', state(page)['t'], 'distance', distance(state(page)), anchors(), flush=True)
+            assert anchors()['recovered'] == index + 1
+        advance(4)
+        after = anchors()
+        assert after['bonus'] and not after['blocks'], after
+        assert state(page)['armor'] >= 35, state(page)['armor']
+        assert '2/2' in page.locator('[data-fps-breach]').inner_text()
+        assert after['renderer'] == ('webgl' if args.webgl else 'classic')
+        shot('cores')
+
     key = page.keyboard.press
     try:
         page.goto(args.url, wait_until='domcontentloaded')
@@ -124,6 +166,9 @@ def campaign(page, args, mode):
                 key('Shift')
             targets = [e for e in s['enemies'] if e['hp'] > 0]
             if not targets and mode == 'extraction':
+                if args.breach and not s['beacons'] and not anchors()['recovered']:
+                    recover_cores()
+                    continue
                 beacon = next((e for e in s['loot'] if e['type'] == 'beacon' and not e.get('used')), None)
                 if beacon:
                     d = math.hypot(s['px'] - beacon['wx'], s['py'] - beacon['wy'])
@@ -196,6 +241,8 @@ def campaign(page, args, mode):
         assert result['result'] == 'victory', result['result']
         assert phases == {1, 2, 3}, phases
         assert not errors, errors
+        if args.breach:
+            assert anchors()['bonus'] and not anchors()['blocks']
         if mode == 'extraction':
             assert result['beacons'] == 3
         if mode == 'infestation':
@@ -213,9 +260,13 @@ if __name__ == '__main__':
     parser.add_argument('--mobile', action='store_true')
     parser.add_argument('--webgl', action='store_true')
     parser.add_argument('--resonance', action='store_true')
+    parser.add_argument('--breach', action='store_true', help='Extract both cores in Nexus Resonance')
     parser.add_argument('--output', type=Path, default=Path('/tmp/extinction-champions'))
     parser.add_argument('--chromium', default=which('chromium'))
     args = parser.parse_args()
+    if args.breach:
+        args.resonance = True
+        args.mode = ['extraction']
     args.output.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium,

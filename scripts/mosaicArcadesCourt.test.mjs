@@ -1,12 +1,13 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { interiorPlans } from '../src/game/mosaicInteriorPlans.js';
 import { interiorFor } from '../src/game/mosaicInterior.js';
 import { getUniverseHubId } from '../src/game/mosaicHubId.js';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { arcadePlan, arcadeStep, arcadeRecord, enterArcade, transactArcade, arcLimit } from '../src/game/mosaicArcades.js';
-import { courtFor, courtBlueprints, courtPath, courtGoal, courtOpen, courtDoors, courtWidth } from '../src/game/mosaicArcadesCourt.js';
-import { courtGlass, glassPatterns } from '../src/game/mosaicCourtGlass.js';
+import { courtFor, courtBlueprints, courtPath, courtGoal, previousCourtPlan, courtOpen, courtDoors, courtWidth } from '../src/game/mosaicArcadesCourt.js';
+import { courtGlass, glassPatterns, glassMarks } from '../src/game/mosaicCourtGlass.js';
 import { counterOutfit } from '../src/game/mosaicCounter.js';
 import { worksiteFilter } from '../src/game/mosaicCityAtlas.js';
 import { courtVisit } from './fixtures/arcadeCourtRoute.mjs';
@@ -15,14 +16,22 @@ import { arcadeStationRoute } from './fixtures/arcadeStationRoute.mjs';
 const worlds=Object.keys(interiorPlans);
 const street=(plan,k)=>({...enterArcade(plan,0),at:plan.shops[k].till});
 test('Every district has its own connected atrium floor and local stained glass',t=>{
-  const masks=new Set(),plans=new Set(),types={hunt:0,beat:0,tide:0};
+  const masks=new Set(),plans=new Set(),paths=new Set(),marks=new Set(),types={hunt:0,beat:0,tide:0};
   let count=0,allBridges=0;
-  assert.equal(Object.keys(courtBlueprints).length,48);
+  assert.deepEqual(Object.keys(courtBlueprints).sort(),[...worlds].sort());
   assert.deepEqual(Object.keys(courtBlueprints),Object.keys(glassPatterns));
   for(const world of worlds){
     const plan=arcadePlan(interiorFor(world)),room=courtFor(plan);
     types[room.kind]++;
     plans.add(room.cells.join(''));
+    paths.add(room.cells.map(t=>t==='.'?'.':'#').join(''));
+    const mark=courtBlueprints[world][4];
+    assert.match(room.grid,/^[ABCX#*^~|=.]{5}(\/[ABCX#*^~|=.]{5}){2}$/,world);
+    for(const symbol of 'ABCX')assert.equal(room.grid.split(symbol).length,2,world);
+    if(mark){
+      marks.add(mark);
+      assert.deepEqual(courtGlass(world).slice(1,8).map(n=>(n>>2)&31),glassMarks[mark],world);
+    }
     masks.add(courtGlass(world).join('.'));
     assert.equal(room.grid.replaceAll('/','').length,15);
     assert.ok(room.title[0]&&room.title[1]);
@@ -44,6 +53,8 @@ test('Every district has its own connected atrium floor and local stained glass'
   t.diagnostic(plans.size+' floor plans · '+masks.size+' glass patterns · '+count+' permanent tiles · '+allBridges+' timed bridge tiles · '+JSON.stringify(types));
   assert.equal(plans.size,worlds.length);
   assert.equal(masks.size,worlds.length);
+  assert.equal(paths.size,worlds.length);
+  assert.equal(marks.size,26);
 });
 test('All entrances allow withdrawal, require the event for a crossing and link all shops on success',t=>{
   let trips=0,max=0;
@@ -126,4 +137,31 @@ test('A saved atrium record survives a faster ordinary trip, forged and partial 
   entry.overture=plain;
   assert.equal(counterOutfit(saved).pennant.overture,false);
   assert.ok(!matches('openedCourts'));assert.ok(matches('courts'));
+});
+
+// Fingerprint of the 954 real two-floor itineraries produced on debf480b0.
+// Rebuild each trace to test replay without shipping 400 KB of input logs.
+test('Save compatibility with the last 477 pre-renovation atriums and their upper floors',t=>{
+  const traces={};
+  let verified=0;
+  for(const world of worlds){
+    const room=interiorFor(world),id=getUniverseHubId(world),plan=arcadePlan(room),legacy=previousCourtPlan(plan);
+    if(legacy?.formerCourt!==18)continue;
+    traces[world]=[];
+    for(const wing of [0,1]){
+      const {moves}=arcadeStationRoute(legacy,wing,true,true,true,true);
+      traces[world].push(moves);
+      const fields=['best','gold','overture','favor','beacon','station','scenic'];
+      const entry={world,...Object.fromEntries(fields.map(key=>[key,moves]))};
+      const saved={cityArcades:{[id]:{[wing]:entry}}};
+      const read=arcadeRecord(saved,id,room,wing);
+      for(const field of fields)assert.equal(read?.[field],moves.length,world);
+      assert.equal(transactArcade(saved,id,room,wing,{type:'crossArcade',wing,world,moves}),null,world);
+      verified++;
+    }
+  }
+  assert.equal(verified,954);
+  assert.equal(createHash('sha256').update(JSON.stringify(traces)+'\n').digest('hex'),
+    'f8209c75545600eaa002f68a03d04fe5eda8aa9838bd933f1a396217bb776b35');
+  t.diagnostic(verified+' pre-renovation two-floor traces preserved');
 });

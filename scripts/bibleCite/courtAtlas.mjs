@@ -4,7 +4,9 @@ import { interiorPlans } from '../../src/game/mosaicInteriorPlans.js';
 import { interiorFor } from '../../src/game/mosaicInterior.js';
 import { arcadePlan, arcadeStep, enterArcade } from '../../src/game/mosaicArcades.js';
 import { courtFor, courtDoors, courtX, courtY, courtWidth, courtHeight, courtBlueprints } from '../../src/game/mosaicArcadesCourt.js';
-import { paintCourtGlass } from '../../src/game/mosaicCourtGlass.js';
+import { paintArcadeBuilding } from '../../src/game/mosaicArcadesArt.js';
+import { paintSill } from '../../src/game/mosaicArcadesFront.js';
+import { paintCourtGlass, courtGlass } from '../../src/game/mosaicCourtGlass.js';
 import { glow } from '../../src/game/mosaicArcadesPaint.js';
 import { getUniverseHubId } from '../../src/game/mosaicHubId.js';
 import { paintGalleryBase, galleryPeople, paintGallery } from '../../src/game/mosaicGalleryArt.js';
@@ -47,6 +49,31 @@ const panel=glass.getContext('2d',{willReadFrequently:true});
 const pos=p=>({col:courtX(p),row:courtY(p),x:16+courtX(p)*32,y:96+courtY(p)*32});
 const names=([fr,en])=>({fr,en});
 const png=canvas=>canvas.toDataURL('image/png').split(',')[1];
+
+// Three transparent shop fronts at one working pixel per pixel. Leave the
+// door lane clear. The matching sill remains when the roof opens in play.
+const frontage=Object.assign(document.createElement('canvas'),{width:648,height:168});
+function drawFrontage(plan){
+  const c=frontage.getContext('2d',{willReadFrequently:true});
+  c.clearRect(0,0,648,168);
+  for(const shop of plan.shops){
+    c.save();c.translate(108+216*shop.k,84);
+    paintSill(c,plan,shop);
+    paintArcadeBuilding(c,plan,shop);
+    c.restore();
+    const d=c.getImageData(216*shop.k,0,216,168).data;
+    if(d[3] || !d[4*(216*84+108)+3])throw Error('Incorrect frontage placement in '+plan.room.world);
+  }
+  return frontage;
+}
+
+export function frontCard(world){
+  const plan=arcadePlan(interiorFor(world)),article=document.createElement('article');
+  const label=document.createElement('div'),name=document.createElement('b'),title=document.createElement('span');
+  const copy=frontage.cloneNode();copy.getContext('2d').drawImage(drawFrontage(plan),0,0);
+  name.textContent=world;title.textContent=courtFor(plan).gallery.trade[0][0];
+  label.append(name,title);article.append(copy,label);document.querySelector('main').append(article);
+}
 
 export function layers(world){
   const plan=arcadePlan(interiorFor(world)),room=courtFor(plan);
@@ -92,8 +119,11 @@ export function layers(world){
   const id=getUniverseHubId(world);
   const meta={
     id,world,atrium:names(room.title),event:room.kind,biome:plan.biome,
-    authored:Object.hasOwn(courtBlueprints,world),
-    room:{file:id+'/salle.png',width:544,height:432},glass:{file:id+'/vitrail.png',x,y,width:w,height:h},
+    authored:Object.hasOwn(courtBlueprints,world),plan:room.grid,
+    frontage:{file:id+'/facades.png',width:648,height:168,
+      shops:plan.shops.map(shop=>({name:names(shop.label),x:216*shop.k,y:0,width:216,height:168,
+        streetX:shop.x*24+12-108,streetY:shop.y*24+12-84}))},
+    room:{file:id+'/salle.png',width:544,height:432},glass:{file:id+'/vitrail.png',x,y,width:w,height:h,emblem:courtBlueprints[world][4]||null,panes:courtGlass(world)},
     stage:pos(room.stage),
     gallery:{file:id+'/etage.png',width:544,height:432,authored:true,trade:names(g.trade[0]),theme:g.theme,
       plan:g.grid,stair:pos(galleryStair),items:g.trade.slice(4).map(names),
@@ -105,5 +135,5 @@ export function layers(world){
     bridges:Array.from(room.bridges,([p,offset])=>({...pos(p),offset})),
     grid:Array.from({length:courtHeight},(_,j)=>room.cells.slice(j*courtWidth,(j+1)*courtWidth).join(''))
   };
-  return {meta,room:lower,glass:png(glass),gallery:png(base),residents:png(frame)};
+  return {meta,room:lower,glass:png(glass),gallery:png(base),residents:png(frame),frontage:png(drawFrontage(plan))};
 }

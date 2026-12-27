@@ -1,3 +1,4 @@
+import { resolveHull } from './nexusHullPlans.js';
 import { hasAccessories, readNexusGear } from './wardrobeAccessories.js';
 import { resolveSentinel } from './crewSentinel.js';
 import { resolveMantle, resolveUniform } from './expeditionMantles.js';
@@ -195,6 +196,9 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
       actorId: actor.id, universe: actor.universe, beacon: lamp, wake: trail
     } } : dressed;
   }
+  const hull=resolveHull(actor,selectedId);
+  if(hull)return {...actor,sentinelId:hull.id,
+    activeSkin:{id:hull.id,name:hull.name,colors:{},kind:'crew-body',canonical:false}};
   const sentinel=resolveSentinel(actor,selectedId);
   if(sentinel)return {...actor,sentinelId:sentinel.id,
     activeSkin:{id:sentinel.id,name:sentinel.name,colors:{},kind:'crew-sentinel',canonical:false}};
@@ -232,6 +236,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
 }
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
   if (hasAccessories(selectedId)) selectedId = readNexusGear(actor, selectedId).outfit;
+  if(resolveHull(actor,selectedId))return 'CREW_BODY';
   if(resolveSentinel(actor,selectedId))return 'CREW_SENTINEL';
   if(resolveUniform(actor,selectedId))return 'ADAPTED_UNIFORM';
   if(resolveMantle(actor,selectedId))return 'ANIMATED_MANTLE';

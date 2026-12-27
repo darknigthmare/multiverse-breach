@@ -1,4 +1,5 @@
 import { hasExtinctionSight, getExtinctionTravel } from './extinctionArena.js';
+import { damageExtinctionAnchor, traceExtinctionAnchor } from './extinctionBreach.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 /** Explicit FPS adaptations of the twelve Nexus source kits. No art/canon approval.
  * State belongs to one run and one owner; pure simulation, no timers or save writes.
@@ -173,7 +174,7 @@ export function getExtinctionActionAimCone(action) {
 }
 
 /** The actual seven pellet paths, before damage; reading them never fires. */
-export function getExtinctionPickupSpreadHits(state) {
+export function getExtinctionPickupSpreadHits(state, anchors = null) {
   const weapon = state?.weapon, tuning = EXTINCTION_PICKUP_BALLISTICS[weapon?.type];
   if (weapon?.type !== 'shotgun' || !tuning) return [];
   const hits = new Map(), spread = clamp(finite(weapon.spread, 0.28), 0, 0.6);
@@ -187,7 +188,10 @@ export function getExtinctionPickupSpreadHits(state) {
         tuning.radius + 0.28 * (enemy.size || 1));
       if (hit !== null && hit < first) { nearest = enemy; first = hit; }
     }
-    if (nearest) hits.set(nearest, (hits.get(nearest) || 0) + 1);
+    const anchor = traceExtinctionAnchor(state, state.px, state.py, bx - state.px, by - state.py);
+    if (anchor && anchor.t < first) {
+      if (anchors) anchors.set(anchor.node, (anchors.get(anchor.node) || 0) + 1);
+    } else if (nearest) hits.set(nearest, (hits.get(nearest) || 0) + 1);
   }
   return [...hits].map(([enemy, pellets]) => ({ enemy, pellets }));
 }
@@ -270,20 +274,24 @@ export function fireExtinctionPickupWeapon(state, { onKill, damageMultiplier = 1
   const shot = { source: 'pickup', weaponType: weapon.type, ownerId: state.heroId, runId: state.runId,
     slot: 'pickup', color: weapon.color || '#39c5bb', damage, radius: tuning.radius };
   if (weapon.type === 'shotgun') {
-    const contacts = getExtinctionPickupSpreadHits(state).map(({ enemy, pellets }) => ({ enemy,
+    const anchors = new Map();
+    const contacts = getExtinctionPickupSpreadHits(state, anchors).map(({ enemy, pellets }) => ({ enemy,
       damage: Math.round(damage * pellets / tuning.pellets
         * (state.heroCategory === 'slayer' && distance(enemy, { wx: state.px, wy: state.py }) < 2.2 ? 1.45 : 1)) }));
     const result = applyExtinctionPickupHits(state, shot, contacts, onKill);
     effect(state, 'scatter', shot);
-    if (!contacts.length) state.statusText = lang === 'fr' ? 'Aucune menace dans la gerbe.' : 'No threat in the spread.';
-    return { fired: true, reason: result.blocked && !result.damage ? 'blocked' : result.damage ? 'impact' : 'miss',
+    for (const [node, pellets] of anchors) {
+      damageExtinctionAnchor(state, node, damage * pellets / tuning.pellets);
+    }
+    if (!contacts.length && !anchors.size) state.statusText = lang === 'fr' ? 'Aucune menace dans la gerbe.' : 'No threat in the spread.';
+    return { fired: true, reason: result.blocked && !result.damage ? 'blocked' : result.damage || anchors.size ? 'impact' : 'miss',
       weaponType: weapon.type, pellets: tuning.pellets, ...result };
   }
   const p = state.protocols;
   p.projectiles.push({ ...shot, id: ++p.sequence, kind: weapon.type,
     closeDamage: state.heroCategory === 'slayer' ? Math.round(rawDamage * 1.45) : damage,
     wx: state.px, wy: state.py, vx: Math.sin(state.angle) * tuning.speed, vy: Math.cos(state.angle) * tuning.speed,
-    remainingRange: tuning.range, life: Math.ceil(tuning.range / tuning.speed) + 1,
+    airborne: state.jumpHeight > 0, remainingRange: tuning.range, life: Math.ceil(tuning.range / tuning.speed) + 1,
     age: 0, splash: tuning.splash });
   if (p.projectiles.length > 24) p.projectiles.shift();
   state.statusText = weapon.type === 'rocket'
@@ -333,7 +341,12 @@ export function activateExtinctionProtocol(state, slot, { onKill, lang = 'fr' } 
     const wide = ['sweep', 'scatter', 'volley', 'cone'].includes(a.kind);
     const contact = ['melee', 'sweep', 'counter'].includes(a.kind);
     const targets = getExtinctionAimCandidates(state, a.range, getExtinctionActionAimCone(a));
-    for (const { enemy } of (a.kind === 'beam' || wide ? targets : targets.slice(0, 1))) {
+    const structural = traceExtinctionAnchor(state, state.px, state.py,
+      Math.sin(state.angle) * a.range, Math.cos(state.angle) * a.range);
+    const hitCover = structural && structural.t * a.range < (targets[0]?.dist ?? Infinity);
+    if (hitCover) damageExtinctionAnchor(state, structural.node, damage);
+    const selected = a.kind === 'beam' || wide ? targets : hitCover ? [] : targets.slice(0, 1);
+    for (const { enemy } of selected) {
       if (hit(enemy)) {
         effect(state, 'impact', a, enemy.wx, enemy.wy);
         if (a.skillId === 'cael_graft_cut') p.buff = 90;
@@ -349,7 +362,7 @@ export function activateExtinctionProtocol(state, slot, { onKill, lang = 'fr' } 
     const position = getExtinctionTravel(state, Math.sin(state.angle) * offset, Math.cos(state.angle) * offset);
     p.projectiles.push({ id: ++p.sequence, ownerId: p.ownerId, runId: p.runId, slot,
       kind: mine ? 'mine' : a.sourceType === 'rocket' || a.sourceType === 'cannon_aoe' ? 'rocket' : 'bolt',
-      wx: position.x, wy: position.y,
+      wx: position.x, wy: position.y, airborne: state.jumpHeight > 0,
       vx: Math.sin(state.angle) * 0.3, vy: Math.cos(state.angle) * 0.3,
       life: mine ? 480 : Math.ceil(a.range / 0.3) + 1, age: 0, radius: mine ? 1.25 : 0.22,
       splash: mine ? reach.effectRadius : a.splash ?? (a.sourceType === 'rocket' ? 2.2 : 0), damage, color: a.color });
@@ -488,13 +501,31 @@ export function tickExtinctionProtocols(state, onKill) {
       if (shot.source === 'pickup') shot.remainingRange = Math.max(0, shot.remainingRange - step);
     }
     const previous = { wx: ox, wy: oy };
-    if (!hasExtinctionSight(state, shot, previous)) return false;
+    const structural = shot.kind !== 'mine' && traceExtinctionAnchor(state, ox, oy, shot.wx - ox, shot.wy - oy, shot.airborne);
+    if (!structural && !hasExtinctionSight(state, shot, previous)) return false;
     let nearest = null, first = Infinity;
     for (const enemy of state.enemies) {
       if (enemy.hp <= 0 || !hasExtinctionSight(state, enemy, previous) || (shot.kind === 'mine' && shot.age < 30)) continue;
       const t = extinctionSegmentHit(ox, oy, shot.wx, shot.wy, enemy.wx, enemy.wy,
         shot.radius + 0.28 * (enemy.size || 1));
       if (t !== null && t < first) { nearest = enemy; first = t; }
+    }
+    if (structural && structural.t < first) {
+      // Detonate on the near face. A collapsing wall still shields targets
+      // on its far side from the same blast.
+      const distance = Math.max(.001, Math.hypot(shot.vx, shot.vy));
+      const origin = { wx: structural.wx - .01 * shot.vx / distance, wy: structural.wy - .01 * shot.vy / distance };
+      if (shot.splash) {
+        for (const target of state.enemies) {
+          const d = Math.hypot(target.wx - origin.wx, target.wy - origin.wy);
+          if (d <= shot.splash && hasExtinctionSight(state, target, origin)) {
+            damageExtinctionEnemy(state, target, Math.round(shot.damage * (1 - .65 * d / shot.splash)), onKill);
+          }
+        }
+      }
+      damageExtinctionAnchor(state, structural.node, shot.damage);
+      effect(state, shot.splash ? 'explosion' : 'impact', shot, origin.wx, origin.wy);
+      return false;
     }
     if (!nearest) return (shot.source !== 'pickup' || shot.remainingRange > 0.000001)
       && Math.abs(shot.wx) < 30 && shot.wy > -30 && shot.wy < 60;

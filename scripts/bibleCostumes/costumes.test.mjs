@@ -95,3 +95,21 @@ test('the offline cutting table exports only independent, original expedition la
   }
   assert.doesNotMatch(JSON.stringify(mantles),/data:image|\.png|\.webp/);
 });
+
+test('the 19 original stand-ins have two complete offline hulls with eight joint poses each',()=>{
+  const text=readFileSync(output,'utf8');
+  const {hulls}=JSON.parse(text.match(/id="samples">(.+?)<\/script>/s)[1]);
+  assert.equal(Object.keys(hulls).length,19);
+  assert.equal(new Set(Object.values(hulls).flat().map(item=>item.id)).size,38);
+  for(const [id,pair] of Object.entries(hulls)){
+    assert.ok(byId.has(id));
+    assert.deepEqual(pair.map(item=>item.series),[0,1]);
+    assert.equal(pair[0].agent,pair[1].agent);
+    for(const item of pair){
+      assert.equal(item.motion.length,8);
+      assert.ok(item.name.fr&&item.story.fr&&!item.src);
+    }
+  }
+  assert.match(text,/function hullSheet\(/);
+  assert.match(text,/function paintHull\(/);
+});

@@ -10,6 +10,92 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
+## Ajouts depuis `debf480b0`
+
+[Arcades de la Cité](interieurs.html?world=Neon%20Requiem&arcades=1) · [Aiguillage et Archipel](costumes.html) · [Les ancres de Résonance](extinction.html) · [Les fenêtres de minuit](courrier.html?essai=fenetres)
+
+| Domaine | Contrôle | Couverture |
+| --- | --- | ---: |
+| Cité | Rez-de-chaussée avec circulation propre | 48 → **525/525 · 100 %** |
+| Cité | Plans individuels des deux niveaux | 573 → **1 050/1 050 · 100 %** |
+| Cité | Vitraux avec illustration entièrement dédiée | 48/525 · **9,14 %** |
+| Cité | Tournées complètes vérifiées dans les deux sens | 1 050/1 050 · **100 %** |
+| Vestiaire | Doublures avec deux coques articulées | 19/19 · **100 %** |
+| Vestiaire | Personnages avec leur propre tenue intégrale | 84/1 912 · **4,39 %** |
+| Extinction | Résonances avec deux couverts destructibles | 2 100/2 100 · **100 %** |
+| Extinction | Combinaisons de formes du Champion et de ripostes locales | 36/36 · **100 %** |
+| Courrier | Quêtes étoilées terminées dans le jeu compilé et le guide | 42/42 · **100 %** |
+| Courrier | Objets du carnet illustrés et exportables | 21/21 · **100 %** |
+| Courrier | Épilogues disponibles en français et anglais | 42/42 · **100 %** |
+
+Le décompte des plans mesure les déplacements possibles. Les quartiers ont une grille commune. Les 477 nouveaux vitraux combinent 26 emblèmes avec des bordures propres aux parcours. Les 1 575 comptoirs utilisent dix familles de devantures. Les cartes de Résonance font appel à neuf ripostes selon la règle locale. Voir le [détail des contrôles de la Cité](CITE.md#arcades--525-rez-de-chaussée-à-explorer) et les [parades d’Extinction](TERRAINS.md#zone-dextinction--les-ancres-de-résonance).
+
+### Les fenêtres de minuit
+
+Après la relève, Lise plie le registre. Il lui reste les adresses de ceux qui ne prennent jamais le train. Une lucarne allumée lui indique où remettre ses lettres. Le dernier pli porte son nom.
+
+**Accès.** Depuis le courrier, remporte le duel du reflet puis Ancrage ou Relais sur un des quatre billets du lieu. Chaque victoire ouvre la tournée correspondante. Le même bouton apparaît dans la rue et dans le journal du quartier. Pour le quai Zéro, rejoins l’Atrium des Ancres. Le carnet des souvenirs du bureau de poste réunit les tournées ouvertes. Il permet de reprendre une livraison et de télécharger les objets retrouvés. L’[essai de la Bible](courrier.html?essai=fenetres) ouvre les deux voies du billet AC dans un profil séparé.
+
+**Sur les toits.** Avance d’une dalle avec les flèches, le pavé tactile ou un toucher sur la dalle voisine. Espace, W et l’horloge font passer un tour. La croix rouge indique un pont fermé qui rouvrira au tour suivant. Les toits gravés et le vide bloquent le passage. La maison marque le départ et le retour. Au terme du 54ᵉ tour, le jour se lève. Annuler ou Retour arrière permet de reprendre le dernier pas. Indice calcule une suite depuis ta position et indique le premier pas. Il privilégie l’étoile quand elle est encore accessible.
+
+- **Ancrage · La veille.** Allume les trois réverbères dans l’ordre de ton choix. La mèche dure quatorze pas. La maison, une dalle + ou le premier allumage d’un feu la rechargent. L’attente ne consomme aucun combustible. Deux réverbères éclairent ensuite ton arrivée dans le quartier. [Illustration de Lise](../../public/visuals/nexus/courrier/lise-veille.png)
+- **Relais · L’envol.** Passe par les trois lucarnes dans l’ordre indiqué. Une tuile fendue s’effondre quand tu la quittes. Le pont commence dans la phase inverse. Au retour, une volée d’hirondelles suit ton personnage dans la rue. Un troisième oiseau rejoint la volée après un retour étoilé. [Illustration de Lise](../../public/visuals/nexus/courrier/lise-envol.png)
+
+Chaque tournée garde son brouillon, son meilleur trajet et son meilleur trajet étoilé. Un seul objet appartient à chaque lieu, quelle que soit la voie choisie. Les deux effets coexistent dans la Cité et restent attachés au lieu. Le carnet se remplit à partir des déplacements rejoués par le moteur. Changer de médaille n’efface aucune tournée.
+
+#### Carte des 21 tournées
+
+Les nombres indiquent le minimum de tours depuis la maison, avec retour. La seconde valeur impose le détour par le souvenir. Le même itinéraire peut convenir aux deux objectifs.
+
+| Destination | Trois arrêts dans l’ordre de Relais | Ancrage / ★ | Relais / ★ | Souvenir |
+| --- | --- | ---: | ---: | --- |
+| Bazar de la Ligne-Pluie | Auvent → Verrière → Dernier métro | 35 / 35 | 40 / 40 | Le premier ticket gratuit de la marchande |
+| Pont du Marché de Cuivre | Pommier → Soupape → Nacelle | 35 / 35 | 34 / 34 | Une greffe à feuilles de cuivre |
+| Place aux Mille Cadrans | Échappement → Cadran est → Infirmerie | 28 / 28 | 33 / 33 | Un ressort qui bat à contretemps |
+| Aérodrome Zephyr | Hangar → Mât de veille → Piste de brume | 41 / 41 | 51 / 51 | La huitième paire de lunettes de vol |
+| Exposition Tomorrowville | Pelouse → Dôme 56 → Monorail | 26 / 28 | 27 / 29 | Un badge de visite de demain |
+| Salle des Deux Vérités | Plateau ouest → Plateau est → Tombe muette | 35 / 49 | 38 / 44 | Une perle de la barque solaire |
+| Forum des Quatre Époques | Banc → Rostres → Porte du Forum | 30 / 30 | 38 / 38 | Une tessère aux quatre dates |
+| Labyrinthe Vivant | Seuil → Métier → Sortie nord | 39 / 41 | 42 / 44 | Le dé du premier tisserand |
+| Ruines du Bifröst | Arche → Brasier → Épave | 30 / 30 | 43 / 43 | Un clou de la première coque |
+| Qhapaq Ñan des Falaises | Relais → Corniche → Pont de corde | 35 / 36 | 36 / 38 | Une cordelette à deux couleurs |
+| Archive Onmyō des Cent Noms | Portique → Cour → Autel des noms | 30 / 38 | 33 / 41 | Un ruban sans inscription |
+| Bureau des Dix Mille Rouleaux | Greffe → Marge → Porte de soie | 33 / 39 | 46 / 52 | Le pinceau à un seul poil |
+| Archive des Mythes à Naître | Reliure → Étoile → Embarcadère | 26 / 30 | 31 / 31 | Un éclat de la première syllabe |
+| Port Sans Pavillon | Ponton → Grand mât → Digue | 34 / 41 | 34 / 36 | Une cuillère au manche de nacre |
+| Bibliothèque des Sorts Vivants | Rayon → Pupitre → Septième fenêtre | 31 / 35 | 44 / 48 | Un signet en verre violet |
+| Marché des Contrats Brûlants | Étal → Bureau des dettes → Grille | 39 / 43 | 40 / 44 | Un reçu de dette acquittée |
+| Assemblée orbitale d’Ilyr | Siège → Anneau → Antenne | 28 / 30 | 29 / 31 | Une capsule de parole différée |
+| Port de Greywake à marée basse | Cloche → Jetée → Phare | 28 / 33 | 29 / 34 | Une clef rongée par le sel |
+| Carrefour de la Cité Libre | Forge → Tribune → Pavés | 39 / 43 | 40 / 44 | La première poignée forgée |
+| Capitale aux Quatre Minuits | Gare d’hier → Zénith → Gare de demain | 30 / 32 | 34 / 37 | Une montre sans date |
+| La presse des retours | Presse → Marquise → Fenêtre | 22 / 22 | 26 / 26 | Un premier timbre oblitéré par Lise |
+
+**Indications pour les sprites.** Travailler sur une grille de 9 × 7 dalles. Sur une toile de 990 × 550 px, la première dalle a pour centre (87, 82), les suivantes sont espacées de 102 px en largeur et de 68 px en hauteur. Reprendre le métal, l’incrustation et la gravure du quai. Garder les ouvertures transparentes pour voir le décor de la scène. Séparer le fond, les tours, les chemins, les deux phases du pont, la cassure, les objets, les halos et le personnage de Patrouille. Les pictogrammes de souvenir utilisent un carré de 64 unités et une gravure dorée. L’export SVG conserve la transparence et la couleur locale du contour.
+
+**Vérifications.** `npm run test:post` contrôle les anciennes étapes, le verrouillage de chaque voie, la reprise et les enregistrements incomplets. Avec Chromium et Playwright, `python3 scripts/bibleCite/windows.py --all` parcourt les deux voies du guide pour chaque lieu. Ajouter `--url` avec l’adresse locale du jeu compilé pour refaire les tournées depuis le carnet avec un profil isolé. Sans `--all`, les essais couvrent les commandes, les images de fin, la reprise et la relecture. Le passage par la Cité après rechargement a été observé dans l’Atrium des Ancres.
+
+### Aiguillage et Archipel · Les corps des doublures du Nexus
+
+Les 19 agents de terrain disposent chacun de deux nouveaux corps articulés. **Aiguillage** accompagne les convois du Nexus. **Archipel** suit les équipes de plongée et de balisage. Chaque agent conserve son outil, la forme de sa crête et son mouvement spécial. Les deux séries changent le casque, le plastron, les épaulières et le dos. Les 38 modèles partagent cinq morphologies. Chaque modèle présente un contour distinct au repos et un court récit en français et en anglais.
+
+| Contrôle | Nombre | Couverture |
+| --- | ---: | ---: |
+| Doublures équipables dans les deux séries | 19 / 19 | **100 %** |
+| Corps complets avec une silhouette distincte au repos et une sauvegarde vérifiée | 38 / 38 | **100 %** |
+| Cellules animées visibles et sans rognage sur les planches complètes | 2 432 / 2 432 | **100 %** |
+| Appuis au sol des bipèdes et quadrupèdes, hors saut | 1 344 / 1 344 | **100 %** |
+| Sauts qui dégagent le sol sur ces mêmes corps | 192 / 192 | **100 %** |
+| Personnages du catalogue avec leur propre tenue intégrale, hors doublures | 84 / 1 912 | **4,39 %** |
+
+Les coureurs et les bastions ont des foulées différentes. Les quadrupèdes déplacent leurs appuis par paires diagonales. Les deux autres morphologies suspendent leur jupe articulée ou orientent leurs propulseurs. Le contrôle des appuis exclut leurs 896 cellules. La mesure porte sur les pixels et laisse la fluidité de chaque geste à apprécier en mouvement. En jeu, la défaite maintient la dernière pose repliée. Le lecteur de la Bible montre les huit étapes du repli.
+
+Dans le **Vestiaire**, comparer les deux corps, choisir une posture, puis utiliser **Animer**, **Équiper** ou **Retirer**. La sélection conserve la palette, la balise, le sillage et les statistiques. Les scènes à incarnation imposée restent verrouillées. Ces modèles appartiennent aux doublures originales du Nexus, dont le statut de révision reste visible. Ils ne valident aucun dessin en attente. L’atelier de coupe conserve séparément ses 3 656 combinaisons de vêtements et de modules.
+
+Dans la [Bible des costumes](costumes.html), filtrer sur **Coques intégrales des doublures**. Chaque modèle permet d’exporter une planche complète et trois calques transparents, à superposer dans l’ordre dos, corps avec outil, effets. La grille de 1 920 × 1 600 pixels contient huit lignes de huit images. Chaque cellule de 240 × 200 pixels s’aligne au point (108, 182). Le moteur ajoute l’ombre au sol et le statut de révision.
+
+L’archive contient **38 planches complètes et 114 calques** ainsi que le fichier `coques.json`. La commande `python3 scripts/bibleCostumes/exportHulls.py --output coques.zip` reproduit les PNG et vérifie les marges, les appuis et les silhouettes dans Chromium hors ligne.
+
 ## Ajouts depuis `de9b69cdd`
 
 [Quatre Champions d’Extinction](extinction.html) · [Ascension des Arcades](interieurs.html?world=Halo&arcades=1) · [Atelier de coupe](costumes.html) · [Les passeurs du revers](courrier.html?essai=revers)

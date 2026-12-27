@@ -3,6 +3,10 @@ import { getExtinctionCircle } from './extinctionResonance.js';
 import { hasExtinctionSight, jumpExtinction } from './extinctionArena.js';
 import { damageExtinctionEnemy, mitigateExtinctionProtocolDamage } from './extinctionSignatures.js';
 
+import {
+  activeExtinctionAnchor, districtStrikeZones, DISTRICT_STRIKES, slamExtinctionAnchors, tickExtinctionBreach
+} from './extinctionBreach.js';
+
 export const CHAMPION = 'Champion de Trame';
 export const PROTECTOR = 'Drone Protecteur';
 export const FIELD_LOADOUTS = Object.freeze(['shotgun', 'plasma', 'rocket']);
@@ -30,6 +34,7 @@ const pattern = (shape, range, size, charge, damage, color, fr, en) =>
   ({ shape, range, size, charge, damage, color, fr, en });
 
 export const EXTINCTION_PATTERNS = Object.freeze({
+  ...DISTRICT_STRIKES,
   rush: pattern('lane', 6, .77, 65, 5, '#ff9972', 'Charge', 'Rush'),
   sniper: pattern('lane', 23, .42, 87, 8, '#ffe577', 'Tir précis', 'Snipe'),
   quake: pattern('ring', 4.4, 4.5, 76, 8, '#d5a3ff', 'Séisme', 'Quake'),
@@ -58,12 +63,13 @@ function telegraph(state, enemy, key) {
   const p = { key, source: enemy.id, wx: enemy.wx, wy: enemy.wy, x: state.px, y: state.py,
     dx: d ? (state.px - enemy.wx) / d : 0, dy: d ? (state.py - enemy.wy) / d : 1,
     started: state.t, impact: state.t + ticks + (getExtinctionCircle(state)?.effect === 'chorus' ? 30 : 0) };
-  p.zones = wardenZones(p, spec);
+  p.zones = spec.shape === 'district' ? districtStrikeZones(state, p, spec) : wardenZones(p, spec);
   return p;
 }
 
 export function inExtinctionStrike(state, attack) {
   if (!attack || !hasExtinctionSight(state, attack)) return false;
+  if (attack.jumpable && (state.jumpHeight || 0) > .51) return false;
   if (attack.zones) return attack.zones.some(zone => insideWardenZone(zone, state.px, state.py));
   const spec = EXTINCTION_PATTERNS[attack.key];
   const x = state.px - attack.wx, y = state.py - attack.wy;
@@ -86,7 +92,10 @@ function choose(state, boss, attackers) {
   if (boss && a.phase !== 2) {
     const form = EXTINCTION_WARDENS[boss.warden];
     const sequence = a.phase === 1 ? form?.first || ['lance', 'cross'] : form?.rupture || ['nova', 'cross', 'lance'];
-    const strike = telegraph(state, boss, sequence[a.bossTurn % sequence.length])
+    const local = activeExtinctionAnchor(state);
+    const turn = local ? Math.floor(a.bossTurn / 2) : a.bossTurn;
+    const key = local && a.bossTurn % 2 === 0 ? state.breach.mode : sequence[turn % sequence.length];
+    const strike = telegraph(state, boss, key)
       || telegraph(state, boss, 'lance');
     if (strike) a.bossTurn++;
     return strike;
@@ -134,6 +143,7 @@ function landing(state, onKill) {
   if (!a.diving) return;
   a.diving = false;
   a.slammed++;
+  slamExtinctionAnchors(state);
   a.slam = { wx: state.px, wy: state.py, time: state.t };
   for (const enemy of state.enemies) {
     if (enemy.hp > 0 && distance(state, enemy) <= 3 && hasExtinctionSight(state, enemy)) {
@@ -147,6 +157,7 @@ export function tickExtinctionAssault(state, onKill) {
   if (!a || !live(state) || !Number.isSafeInteger(state.t) || state.t <= a.last) return;
   a.last = state.t;
   landing(state, onKill);
+  tickExtinctionBreach(state);
   const attackers = state.enemies.filter(e => e.hp > 0);
   const boss = attackers.find(e => e.kind === CHAMPION);
   a.drones = attackers.filter(e => e.kind === PROTECTOR).length;

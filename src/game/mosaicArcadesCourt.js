@@ -1,3 +1,4 @@
+import { districtCourts } from './mosaicCourtPlans.js';
 import { makeGallery, galleryGoal, galleryAction, galleryStair } from './mosaicGallery.js';
 import { originalWalk } from './mosaicOriginalWalks.js';
 import { carFor } from './mosaicArcadesLine.js';
@@ -27,7 +28,7 @@ const revisedCourts={
   "Portal":['beat','Belvédère des plaques suspendues','Suspended plate gallery','*A|C*/#=B=#/|^X^|'],
   "Mass Effect":['hunt','Jardin des correspondances','Connections garden','^B^C^/==X==/A*~*^'],
   "Aliens":['beat','Halle des anémomètres','Anemometer hall','C#*#B/*=X=*/|.A.|'],
-  "Stargate Atlantis":['tide','Aqueduc des voiles jumelles','Twin sails aqueduct','~A^B~/~=X=~/^~C~^'],
+  "Stargate Atlantis":['tide','Aqueduc des voiles jumelles','Twin sails aqueduct','~A^B~/~=X=~/^~C~|'],
   "Star Wars":['hunt','Ombrière des deux soleils','Twin suns canopy','#A.#B/^=X=^/.*C*.'],
   "Sonic":['hunt','Passerelle des palmes hautes','High palm crossing','^~B~^/A=.=C/^#X#^'],
   "Minecraft":['beat','Cabestan de la carrière bleue','Blue quarry capstan','#B*X#/|=*=|/C#~#A'],
@@ -59,9 +60,12 @@ export const courtBlueprints={
   'Méridien Creux':['beat','Caisse des secondes saisies','Seized seconds bank','|B.X|/.*=*./A|.|C'],
   'Viridienne Ultime':['hunt','Serre des semis errants','Wandering seed greenhouse','^A^B^/~=X=~/C^^.^'],
   'Nexus de Convergence':['hunt','Bureau des renvois de Mirelle','Mirelle’s cross-reference office','|X|*|/B=A=C/|.~.|'],
-  ...revisedCourts
+  ...revisedCourts,
+  ...districtCourts
 };
 
+// The procedural floor is only used to read old records. Revision 17 had
+// no stairs, while the other 477 districts already had them in revision 18.
 const forms={
   pulse:['beat','Auditorium','Auditorium','*.=#|'],boiler:['beat','Fonderie','Foundry','*~=#|'],
   leaf:['hunt','Orangerie','Orangery','^^~=|'],sail:['tide','Cale sèche','Dry dock','~~=#*'],
@@ -71,8 +75,10 @@ const forms={
 };
 const cache=new WeakMap(),former=new WeakMap();
 export function previousCourtPlan(plan){
-  if(!Object.hasOwn(revisedCourts,plan.room.world))return null;
-  if(!former.has(plan))former.set(plan,{...plan,formerCourt:true});
+  const world=plan.room.world;
+  const revision=Object.hasOwn(revisedCourts,world)?17:Object.hasOwn(districtCourts,world)?18:0;
+  if(!revision)return null;
+  if(!former.has(plan))former.set(plan,{...plan,formerCourt:revision});
   return former.get(plan);
 }
 export const courtWidth=17,courtHeight=11;
@@ -81,7 +87,7 @@ export const courtTile=(x,y)=>x+y*courtWidth;
 export const courtDoors=[1,8,15].map(x=>courtTile(x,9));
 const moves={U:-courtWidth,L:-1,R:1,D:courtWidth,W:0};
 
-function localBlueprint(plan){
+function legacyBlueprint(plan){
   const [kind,fr,en,materials]=forms[carFor(plan)];
   let seed=plan.stamp;
   const choose=n=>{
@@ -101,7 +107,7 @@ function localBlueprint(plan){
 export function courtFor(plan){
   if(cache.has(plan))return cache.get(plan);
   const world=plan.room.world,walk=originalWalk(world);
-  const [kind,fr,en,grid]=(!plan.formerCourt&&courtBlueprints[world])||localBlueprint(plan);
+  const [kind,fr,en,grid]=plan.formerCourt?legacyBlueprint(plan):courtBlueprints[world];
   const cells=Array(courtWidth*courtHeight).fill('#');
   const sites=[],bridges=new Map();
   let stage;
@@ -160,7 +166,7 @@ export function courtStep(plan,s,key){
     return {...s,turn,court:{at:courtDoors[home],home}};
   }
   const room=courtFor(plan),{at,home,upper}=s.court;
-  if(key==='H' && !plan.formerCourt){
+  if(key==='H' && plan.formerCourt!==17){
     if(!s.overture || at!==(upper?galleryStair:room.stage))return s;
     return {...s,turn,court:{at:upper?room.stage:galleryStair,home,upper:!upper}};
   }

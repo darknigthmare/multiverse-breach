@@ -1,3 +1,4 @@
+import WindowLine from './WindowLine.jsx';
 import React,{useEffect,useEffectEvent,useMemo,useRef,useState} from 'react';
 import { bouts,deliveries,duration,inputs,keys,readSeal,saveSeal,readySeal,wearSeal,sealAlbum,sealBook,stepSeal } from '../game/sealFight.js';
 import { sealDeck,deckTypes } from '../game/sealDecks.js';
@@ -224,6 +225,7 @@ export default function SealLine({p,img,i,progress,update,close}){
     document.addEventListener('keydown',back,true);
     return ()=>document.removeEventListener('keydown',back,true);
   },[mode,close]);
+  if(mode==='roof')return <WindowLine post={p.post} i={i} img={img} progress={progress} update={update} close={()=>pick(null)}/>;
   if(mode)return <Arena p={p} img={img} mode={mode} i={i} book={book} update={update} exit={()=>pick(null)}/>;
   return <div className="po-window sl-window" data-seal-choice={book.choice||''} data-seal-wins={Object.keys(book.wins).length}>
     <header><div><small>{p.post.place[i]} · {p.slot}</small><h2 tabIndex="-1" ref={titleRef}>{title[i]}</h2></div>
@@ -246,6 +248,7 @@ export default function SealLine({p,img,i,progress,update,close}){
           <b>{m==='duel'?'◈':m==='anchor'?'⚓':'✦'}</b><span>{names[m][i]}{book.wins[m]&&<em>{(book.wins[m]/60).toFixed(2)} s</em>}</span>
           <strong>{book.draft?.mode===m?'↻':book.wins[m]?'✓':m==='duel'||book.wins.duel?'→':'—'}</strong>
         </button>)}
+        {(book.wins.anchor||book.wins.relay)&&<button data-roof-open className="po-go" onClick={()=>pick('roof')}>{t('Les fenêtres de minuit','Midnight windows')} →</button>}
         <DeckFiles post={p.post} i={i}/>
         {book.draft&&<p>{t('Une épreuve en pause. Démarrer une autre voie remplace la reprise.','One paused round. Starting another path replaces it.')}</p>}
         {bouts.slice(1).map(m=>book.wins[m]&&<div key={m} className="sl-award">

@@ -15,7 +15,7 @@ const bases = atlas.modes.map(id => getExtinctionArena(id));
 for (const universe of Object.keys(interiorPlans).sort()) {
   const layouts = bases.map(base => createExtinctionResonance(base, universe));
   const { name, accent, obstacles, circles, link, district } = layouts[0];
-  const site = { universe, name, accent,
+  const site = { universe, name, accent, localMode: layouts[0].localMode,
     circles: circles.map(({ label, glyph, ...circle }) => {
       atlas.effects[circle.effect] = { label, glyph };
       return circle;
@@ -41,7 +41,7 @@ const parsed = JSON.parse(encoded);
 for (const site of parsed.sites) for (const base of bases) {
   const actual = unpackExtinctionMap(base, site, parsed);
   const expected = createExtinctionResonance(base, site.universe);
-  for (const key of ['obstacles', 'circles', 'name', 'link', 'accent']) deepStrictEqual(actual[key], expected[key]);
+  for (const key of ['obstacles', 'circles', 'name', 'link', 'accent', 'localMode']) deepStrictEqual(actual[key], expected[key]);
   for (const key of Object.keys(actual.district || {})) deepStrictEqual(actual.district[key], expected.district[key]);
 }
 

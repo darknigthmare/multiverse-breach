@@ -1,3 +1,7 @@
+import { WindowPortal } from './WindowLine.jsx';
+import { posts as windowPosts } from '../game/swallowLetters.js';
+import { roofJournal } from '../game/windowRoutes.js';
+import { lightDistrict } from '../game/windowArt.js';
 import PostOffice from './PostOffice.jsx';
 import { circleHint,glassAward } from '../game/glassChallenges.js';
 import MosaicGlass from './MosaicGlass.jsx';
@@ -78,6 +82,7 @@ import { deployExtinctionShield } from '../game/extinctionArena.js';
 import { createExtinctionAssault, tickExtinctionAssault, jumpExtinctionAssault, assaultReadout,
   FIELD_LOADOUTS, extinctionFieldArm } from '../game/extinctionAssault.js';
 import { EXTINCTION_WARDENS, approachExtinctionTarget, spawnExtinctionBrood, extinctionWardBrief } from '../game/extinctionWardens.js';
+import { startExtinctionBreach, extinctionBreachBrief, extinctionBreachObjective } from '../game/extinctionBreach.js';
 import { drawAssaultHud } from '../game/extinctionAssaultHud.js';
 import { getExtinctionGuidance, drawExtinctionRouteRadar, selectExtinctionGuidance } from '../game/extinctionGuidance.js';
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
@@ -1861,6 +1866,7 @@ function CityCounter({depths,site,arcade,...props}){
 }
 
 function MosaicCityHub({
+  postalProgress, onPostalProgress,
   lang,
   campaignProgress,
   initialObjective,
@@ -1970,7 +1976,8 @@ function MosaicCityHub({
   const [runtimeError, setRuntimeError] = useState(null);
   const [renderAttempt, setRenderAttempt] = useState(0);
   const [workshopRun, setWorkshopRun] = useState(null);
-  cityMenuRef.current = cityMenuOpen || Boolean(runtimeError) || Boolean(workshopRun);
+  const [roofOpen,setRoofOpen] = useState(false);
+  cityMenuRef.current = cityMenuOpen || Boolean(runtimeError) || Boolean(workshopRun) || roofOpen;
   const sceneInputsRef = useRef(createSceneInputs(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','z','q']));
   const npcLayoutRef = useRef('');
   useEffect(() => () => { sceneInputsRef.current.clear(); }, []);
@@ -2215,6 +2222,20 @@ function MosaicCityHub({
   };
   }, [lang, unlockedUniverses, visibleThreadUniverses]);
   const district = districts[currentDistrict] || districts.atrium;
+  const office = windowPosts.find(post => currentDistrict === 'atrium' ? post.id === 'quai_zero' : post.world === district.universe);
+  const windows = useMemo(() => office && onPostalProgress ? roofJournal(postalProgress,office) : {},[office,onPostalProgress,postalProgress]);
+  const windowsRef = useRef(windows);
+  windowsRef.current = windows;
+  const windowLink = Object.keys(windows).length > 0 && !workshopRun && !runtimeError && (
+    <button className="wl-city" data-window-city={office.id} aria-haspopup="dialog" type="button" onClick={()=>{
+      closeCityMenu();
+      sceneInputsRef.current.clear();
+      stateRef.current.keys = {};
+      stateRef.current.destination = null;
+      stateRef.current.pendingInteraction = null;
+      setRoofOpen(true);
+    }}>{lang === 'fr' ? 'Fenêtres de minuit' : 'Midnight windows'} · {Object.values(windows).filter(job=>job.best).length}/2</button>
+  );
   const hubLog = lastMessage || district.place?.mood || (lang === 'fr'
     ? 'A.R.C.A. maintient la Cité-Mosaïque stable. Déplace ton Ancre et synchronise les signatures proches.'
     : 'A.R.C.A. keeps Mosaic City stable. Move your Anchor and synchronize nearby signatures.');
@@ -2493,6 +2514,7 @@ function MosaicCityHub({
   useEffect(() => {
     sessionPausedRef.current = sessionPaused;
     if (!sessionPaused) return;
+    setRoofOpen(false);
     sceneInputsRef.current.clear();
     stateRef.current.keys = {};
     stateRef.current.destination = null;
@@ -3205,6 +3227,7 @@ function MosaicCityHub({
         interaction, player: state.player, missionObjects: missionWorldObjectsRef.current, reducedMotion: still
       });
 
+      lightDistrict(ctx,state.player,district.spawn,windowsRef.current,still ? 0 : sceneTime);
       let playerProtectedRects = [];
       [...scenery, ...cityLayout.landmarks, ...serviceZones.filter(zone => zone.action && !['talk', 'relay'].includes(zone.action)
         && !(zone.action === 'character-mission' && missionWorldObjectsRef.current.some(object => object.targetId === zone.id))).map(zone => ({ type: 'terminal', zone })),
@@ -3768,6 +3791,7 @@ function MosaicCityHub({
   return (
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
+      {roofOpen && office && <WindowPortal post={office} lang={lang} progress={postalProgress} update={onPostalProgress} close={()=>setRoofOpen(false)}/>}
       {workshopRun?.counter && <CityCounter arcade={workshopRun.arcade} site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
         lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
         onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
@@ -3789,6 +3813,7 @@ function MosaicCityHub({
           <div ref={cityLocationRef} className="mosaic-location" style={{ borderLeftColor: cityEchoes[0]?.color }}>
             <span>{cityLocationHeading}</span><strong>{district.label}</strong>
             {cityLocationZoneLabel && <small>{cityLocationZoneLabel}</small>}
+            {!cityMenuOpen && windowLink}
             <MosaicCompass ref={compassRef} atlas={atlas} lang={lang} onOpen={() => {
               focusAtlas.current = true;
               setTerminalSection('district');
@@ -3825,6 +3850,7 @@ function MosaicCityHub({
         }} panels={{
           journal: <div ref={expeditionJournalRef} className="mosaic-expedition-entry" tabIndex={-1}
             role="region" aria-label={lang === 'fr' ? 'Carnet d’expédition' : 'Expedition journal'}>
+            {windowLink}
             <CityEndingJournal echoes={cityEchoes} lang={lang} />
             {cityMenuOpen && terminalSection === 'journal' && <MosaicLanternJournal book={lanternBook} roster={residentCatalog}
               initialResidentId={journalLanternId}
@@ -4290,6 +4316,7 @@ function ExtinctionRoyale({
       fieldSummary: state.fieldSummary || null,
       nearbyLoot: nearbyLoot?.label || null,
       objectiveText: getRunObjectiveText(state),
+      breachText: state.breach ? extinctionBreachObjective(state, lang) : '',
       statusText: state.statusText || null,
       result: state.result || null,
       rewards: state.rewards || null
@@ -4541,6 +4568,7 @@ function ExtinctionRoyale({
     next.heroCategory = selectedHero.category;
     next.protocols = createExtinctionProtocolState(signatureProfile, next.runId);
     next.assault = createExtinctionAssault(assaultLevel);
+    startExtinctionBreach(next);
     if (startingWeapon !== 'pistol') equipExtinctionFieldPickup(next, extinctionFieldArm(startingWeapon, lang));
     next.fieldDirective = createExtinctionFieldDirective(next, { enabled: directiveEnabled, mode: runMode });
     next.operator = createOperator(next, duoEnabled);
@@ -5390,6 +5418,7 @@ function ExtinctionRoyale({
       style={{ '--warden-color': EXTINCTION_WARDENS[runMode].color }}>
       <strong>{EXTINCTION_WARDENS[runMode][lang]}</strong>
       <span>{EXTINCTION_WARDENS[runMode].hint[lang]}</span>
+      {arena.localMode && <span className="extinction-breach-brief">{extinctionBreachBrief(arena, lang)}</span>}
       {extinctionWardBrief(arena, lang).map(c => <small key={c.number}>
         <b>{c.number} · {c.label}</b> · {c.effect}
       </small>)}
@@ -5452,6 +5481,7 @@ function ExtinctionRoyale({
           ? 'Quand PARER apparaît, active ton rôle avec Maj ou le bouton PARER pour bloquer le prochain contact. En recharge, éloigne-toi ou passe derrière un pylône. Les failles restent à esquiver avec J.'
           : 'When PARRY appears, activate your role with Shift or tap PARRY to block the next contact. During cooldown, move away or get behind a pillar. Jump over rifts with J.'}</p>
         {runSnapshot.objectiveText && <p data-extinction-current-objective>{runSnapshot.objectiveText}</p>}
+        {runSnapshot.breachText && <p className="extinction-breach-brief">{runSnapshot.breachText}</p>}
         {runSnapshot.fieldWeapon && <p data-field-weapon-details>{lang === 'fr' ? 'Arme rangée' : 'Stowed weapon'} : {runSnapshot.fieldWeapon.name}
           {' · '}{runSnapshot.fieldWeapon.ammo}/{runSnapshot.fieldWeapon.maxAmmo}{' · '}{lang === 'fr' ? 'réserve' : 'reserve'} {runSnapshot.fieldWeapon.reserveAmmo}
           {' · B · '}{lang === 'fr' ? 'reprendre' : 'retrieve'}</p>}
@@ -5625,6 +5655,7 @@ function ExtinctionRoyale({
                 {' · '}{runSnapshot.circle.call && runSnapshot.circle.call[lang] + ' · '}{runSnapshot.circle.label[lang]}
               </b>}
             </span>
+            {runActive && runSnapshot.breachText && <small className="extinction-breach-brief" data-fps-breach>{runSnapshot.breachText}</small>}
             {runSnapshot.statusText && <small>{runSnapshot.statusText}</small>}
             {runActive && !intelOpen && fpsView === 'webgl' && ['lost', 'failed'].includes(fpsStatus) &&
               <small role="status">{lang === 'fr' ? 'WebGL indisponible · Rendu classique actif' : 'WebGL unavailable · Classic rendering active'}</small>}
@@ -11250,6 +11281,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
 
         {activeTab === 'mosaicHub' && (
           <MosaicCityHub
+            postalProgress={activityProgress} onPostalProgress={setActivityProgress}
             initialObjective={journalGoal}
             campaignProgress={campaignProgress}
             lang={lang}

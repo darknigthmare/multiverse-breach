@@ -5,6 +5,7 @@ import { drawExtinctionHazardGround } from './extinctionHazards.js';
 import { drawExtinctionGroundTrail } from './extinctionGuidance.js';
 import { getExtinctionEnemyFrame, drawExtinctionEnemy, drawExtinctionPickup } from './extinctionEnemies.js';
 import { EXTINCTION_WARDENS } from './extinctionWardens.js';
+import { drawExtinctionBreach } from './extinctionBreachView.js';
 import { drawAssaultGround } from './extinctionAssaultHud.js';
 import { extinctionEnemyLabel } from './scenePresentation.js';
 
@@ -109,7 +110,7 @@ function projectSolids(world, state, sin, cos, focal, eye) {
       nearest[x] = Math.min(nearest[x], z);
       const top = horizon + (eye - box.height) * focal / z;
       const bottom = horizon + eye * focal / z;
-      const face = box.shutter ? materials.shutters[box.shutter] : materials[box.kind][Number(hit.side)];
+      const face = box.shutter ? materials.shutters[box.shutter] : materials[box.anchor ? 'anchor' : box.kind][Number(hit.side)];
       const repeats = box.shutter ? 1 : Math.max(1, Math.round((hit.side ? box.h : box.w) / 1.4));
       const tx = Math.floor(Math.max(0, hit.u) * repeats * face.width) % face.width;
       for (let y = Math.max(0, Math.round(top)); y < height && y + 0.5 < bottom; y++) {
@@ -130,7 +131,7 @@ function projectSolids(world, state, sin, cos, focal, eye) {
         const u = (state.px + dx * capZ - box.x) / box.w;
         const v = (state.py + dy * capZ - box.y) / box.h;
         const edge = Math.min(u, v, 1 - u, 1 - v);
-        const cap = materials[box.kind][0];
+        const cap = materials[box.anchor ? 'anchor' : box.kind][0];
         const col = Math.floor(Math.abs(u * box.w + v * box.h) * 110) % cap.width;
         const row = edge < 0.08 ? 3 : edge < 0.15 ? 7 : 20;
         walls.pixels[i] = cap.pixels[row * cap.width + col];
@@ -400,6 +401,7 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, r
     ctx.fillRect(0, 0, width, height);
   }
   drawWaypoint(ctx, state, route, world);
+  drawExtinctionBreach(ctx, state, width, height, lang);
   drawEntities(ctx, state, world, lang, alert);
   ctx.restore();
 }

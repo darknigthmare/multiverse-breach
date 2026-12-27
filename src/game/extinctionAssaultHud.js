@@ -99,7 +99,8 @@ export function drawAssaultHud(ctx, state, width, height, lang, alert, units = 1
     const spec = EXTINCTION_PATTERNS[p.key], danger = inExtinctionStrike(state, p);
     const color = (a.pending ? danger : p.hit) ? spec.color : '#79f8ce';
     const safe = fr ? 'À L’ABRI' : 'CLEAR';
-    const cue = !danger ? safe : spec.shape === 'ring' ? (fr ? 'J · SAUTE' : 'J · JUMP')
+    const cue = !danger ? safe : spec.shape === 'district' ? (fr ? spec.cueFr : spec.cueEn)
+      : spec.shape === 'ring' ? (fr ? 'J · SAUTE' : 'J · JUMP')
       : spec.shape === 'cross' ? (fr ? 'DIAGONALE' : 'DIAGONAL')
       : spec.shape === 'pincer' || spec.shape === 'spores' ? (fr ? 'RECULE' : 'BACK UP')
       : spec.shape === 'crown' ? (fr ? 'SORS' : 'GET OUT') : (fr ? 'DÉCALE' : 'STRAFE');

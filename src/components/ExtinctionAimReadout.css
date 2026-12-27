@@ -292,3 +292,9 @@
 }
 .extinction-warden-brief b { color: #9af9f4; }
 .extinction-warden-brief small { font-size: .95em; }
+.extinction-warden-brief .extinction-breach-brief,
+.extinction-intel .extinction-breach-brief,
+.extinction-objective-strip [data-fps-breach] {
+  color: #ffce90;
+  font-weight: 700;
+}

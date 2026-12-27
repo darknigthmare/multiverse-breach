@@ -1,4 +1,5 @@
 import { createExtinctionDistrict, getExtinctionDeliveryHint, tickExtinctionDelivery } from './extinctionDistricts.js';
+import { interiorPlans } from './mosaicInteriorPlans.js';
 import { EXTINCTION_OPTIONAL_TERRAINS } from './extinctionOptionalTerrains.js';
 
 /** Optional world layout. Keep the route, passages, mission coordinates and
@@ -139,15 +140,16 @@ function linkedTerrain(base, universe, site) {
 
 export function createExtinctionResonance(base, universe) {
   if (!base || base.layout || !Object.hasOwn(sealDepth, base.id)) return null;
+  const localMode = interiorPlans[universe]?.[1];
   const site = EXTINCTION_OPTIONAL_TERRAINS.get(universe);
-  if (site) return linkedTerrain(base, universe, site);
+  if (site) return { ...linkedTerrain(base, universe, site), localMode };
   const terrain = terrains.get(universe);
   if (!terrain) {
     const district = createExtinctionDistrict(base, universe, sealDepth[base.id]);
-    return district ? linkedTerrain(base, universe, district) : null;
+    return district ? { ...linkedTerrain(base, universe, district), localMode } : null;
   }
   return {
-    ...base, layout: 'resonance', universe, name: terrain.name, accent: terrain.accent,
+    ...base, layout: 'resonance', universe, localMode, name: terrain.name, accent: terrain.accent,
     circles: terrain.circles, obstacles: [...base.obstacles, ...terrain.cover]
   };
 }
