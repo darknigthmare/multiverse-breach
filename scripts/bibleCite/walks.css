@@ -28,3 +28,26 @@ body {margin:0;color-scheme:dark;font:500 15px/1.49 system-ui,sans-serif;color:#
   .ridge-book :is(nav,.ridge-book-controls,.ridge-book-options) :is(button,select){padding-inline:6px;font-size:13px}
   .ridge-book .ridge-book-options {gap:6px}
 }
+.ridge-book-title .ridge-switch {
+  color:#182337;font:750 14px/1.26 system-ui;cursor:pointer;background:#ffdd97;
+  border-radius:6px;border:1px solid #fff1bd;min-height:44px;padding:7px 12px
+}
+.ridge-book-title .ridge-switch:hover {background:#fff1bd}
+.ridge-book .post-tools p {margin:0}
+.ridge-book .post-tools .post-record span {color:#ace5ec}
+@media (min-width:660px) and (max-height:500px){
+  .ridge-book:has(.post-run) {padding:0 6px 16px;display:flex;flex-direction:column}
+  .ridge-book:has(.post-run) .ridge-book-controls {order:-2;margin:3px 0}
+  .ridge-book:has(.post-run) .ridge-playable {order:-1}
+}
+@media (max-width:540px){
+  .ridge-book:has(.post-run) {padding-top:2px;display:flex;flex-direction:column}
+  .ridge-book:has(.post-run) .ridge-book-controls {order:-2;margin:5px 0}
+  .ridge-book:has(.post-run) .ridge-playable {order:-1}
+  .ridge-book:has(.post-run) nav {margin-top:7px}
+}
+@media (min-width:541px) and (min-height:501px) and (max-height:720px){
+  .ridge-book:has(.post-run) {display:flex;flex-direction:column}
+  .ridge-book:has(.post-run) .ridge-book-controls {order:-2;margin:4px 0}
+  .ridge-book:has(.post-run) .ridge-playable {order:-1}
+}

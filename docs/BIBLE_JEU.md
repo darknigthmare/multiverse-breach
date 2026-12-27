@@ -5,6 +5,8 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
+**La grande traverse · 27 décembre 2026** · [Livrer trois plis](bible/promenades.html?traverse=1&world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) · [Lire les rues et les balcons](bible/CITE.md#la-grande-traverse)
+
 **La relève · 27 décembre 2026** · [Essayer la marche](bible/passeurs.html?walk#neris_vale) · [Porter la tenue dans la rue](bible/interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1&driver=neris_vale&suit=cross) · [Commandes et calques](bible/CITE.md#la-relève)
 
 **Les hauts chemins · 27 décembre 2026** · [Monter à pied](bible/promenades.html) · [Relief et lanternes](bible/CITE.md#les-hauts-chemins) · [Étudier les monuments du circuit](bible/pilotage.html#architecture)

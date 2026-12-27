@@ -21,6 +21,7 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 | Essai jouable hors ligne | Premier geste |
 | --- | --- |
 | [Venelles de Thalassa](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1) | G pour rejoindre le premier seuil, E pour entrer. |
+| [La grande traverse](promenades.html?traverse=1&world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Prends les trois plis en passant sur les balcons. **G** montre les trois sauts, **R** te rend la main. |
 | [La relève](promenades.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) | Ouvre **Tenue**. Essaie la lanterne et les huit directions avant de partir à pied. |
 | [Planches de marche](passeurs.html?walk#neris_vale) | Compare les deux combinaisons et exporte les 96 poses par tenue. |
 | [Hauts chemins de Thalassa](promenades.html?world=Thalassa%20Mn%C3%A9mique) | Rejoins le Moteur de marée. G te conduit à la prochaine action. E allume la lanterne. |
@@ -48,7 +49,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Repères nommés du circuit accessibles à pied depuis la boucle extérieure | **1 588/1 588 · 100 %** |
 | Cité | Passerelles qui se débloquent avec la bonne couleur ou le feu associé | **2 985/2 985 · 100 %** |
 | Cité | Relief, titre et dénouement des hauts chemins écrits sur mesure | **24/525 · 4,57 %** |
-| Écriture | Venelles avec incident, deux projets, navette et dénouement écrits individuellement | **24/525 · 4,57 %** |
+| Écriture | Venelles avec deux projets, trois voyageurs, ligne, dénouement et retour des hauteurs écrits individuellement | **100/525 · 19,05 %** |
+| Traverse | Rues de neuf secteurs placés à la main avec trois livraisons jouables | **100/525 · 19,05 %** |
+| Traverse | Réceptions au centre vérifiées sur les tracés publiés | **300/300 · 100 %** |
 | Décors | Panoramas dessinés spécialement pour les univers originaux | **24/24 · 100 %** |
 | Décors | Autres panoramas composés à partir des commerces et des toits du quartier | **501/501 · 100 %** |
 | Kart | Modèles en volume dessinés individuellement pour les repères nommés des 24 univers originaux | **76/76 · 100 %** |

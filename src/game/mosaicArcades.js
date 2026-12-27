@@ -1,5 +1,6 @@
 import { serviceScore,tramLine } from './mosaicLaneTransit.js';
 import { laneWorks } from './mosaicLanesStories.js';
+import { traversePlan } from './mosaicTraverse.js';
 import { ridgeTarget } from './mosaicRidges.js';
 import { laneRecord, lanesFor, transactLane } from './mosaicLanes.js';
 import { courtStep, previousCourtPlan } from './mosaicArcadesCourt.js';
@@ -278,6 +279,8 @@ export function laneSummary(progress,id,room,lang) {
   const service=plan && serviceScore(plan,record.service);
   return {title,count:record?.runs.length || 0,parked:Boolean(record?.parked),
     ...(service?{service,optimal:service===tramLine(plan).target}:{}),
+    ...(record?.done===3&&traversePlan(room.world)?{post:true}:{}),
+    ...(record?.traverse?{traverse:record.traverse.ticks,perfectLanding:record.traverse.perfect===7}:{}),
     ...(record?.hike?.walk?{hiking:true}:{}),
     ...(record?.hike?.best?{hike:record.hike.best.length,shortest:record.hike.best.length===ridgeTarget(room.world)}:{}),
     observed:record?.observations?.length||0};
@@ -318,7 +321,7 @@ export function transactArcade(progress,id,room,wing,command){
   if(!room || ![0,1].includes(wing) || command?.world!==room.world || wing!==command.wing ||
     (id!==room.world && id!==getUniverseHubId(room.world)))return null;
   const {world}=room;
-  if (command.type==='restoreLane' || command.type==='parkLane' || command.type==='observeLane' || command.type==='operateLane' || command.type==='hikeLane') {
+  if (command.type==='restoreLane' || command.type==='parkLane' || command.type==='observeLane' || command.type==='operateLane' || command.type==='hikeLane' || command.type==='traverseLane') {
     return transactLane(progress,id,arcadePlan(room),command);
   }
   const record=arcadeRecord(progress,id,room,wing);

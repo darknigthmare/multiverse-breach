@@ -1,3 +1,5 @@
+import { dispatchFor } from './districtDispatch/index.js';
+
 // A line belongs to the street, not the player. The three travellers have
 // one seat each. Their coda follows the two public works in laneWorks.
 function ticket(car,name,passengers,coda) {
@@ -131,6 +133,8 @@ const crews={
 export function transitStory(plan) {
   if(Object.hasOwn(lastRuns,plan.world))return lastRuns[plan.world];
   const [car,...names]=crews[plan.biome];
+  const local=dispatchFor(plan.world);
+  if(local)return ticket(car,local.line,local.riders,local.coda);
   const passengers=[0,1,2].map(i=>[names[i],names[i+3]]);
   const [a,b,c]=plan.buildings.map(shop=>shop.label);
   return ticket(car,plan.title,passengers,[

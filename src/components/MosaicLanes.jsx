@@ -15,6 +15,8 @@ import { laneBackdrop,paintLaneLight } from '../game/mosaicLaneLight.js';
 import { serviceRun,tramLine } from '../game/mosaicLaneTransit.js';
 import { rideFrame,paintVehicle } from '../game/mosaicTramScene.js';
 import LaneTransit from './LaneTransit.jsx';
+import StreetTraverse from './StreetTraverse.jsx';
+import { traversePlan } from '../game/mosaicTraverse.js';
 import RidgeWalk from './RidgeWalk.jsx';
 import HorizonSurvey from './HorizonSurvey.jsx';
 import { observations } from '../game/horizonSurvey.js';
@@ -118,6 +120,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const entry=progress.cityLanes?.[id];
   const record=useMemo(()=>laneRecord(plan,entry),[plan,entry]);
   const survey=useRef(null),service=useRef(null),ridge=useRef(null);
+  const post=useRef(null);
+  const [crossing,setCrossing]=useState(false);
   const [hiking,setHiking]=useState(false);
   const [routing,setRouting]=useState(false);
   const [looking,setLooking]=useState(false);
@@ -139,6 +143,15 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   function operate(code){
     if(!routing || frozen || document.hidden)return false;
     return onCommand({type:'operateLane',wing,world:plan.world,done:s.done,service:code});
+  }
+  const canRun=finished&&s.room<0&&!!traversePlan(plan.world);
+  function run(){
+    if(!canRun||frozen)return;
+    setQueue('');setCrossing(true);
+  }
+  function saveRun(code){
+    if(!crossing||frozen||document.hidden)return false;
+    return onCommand({type:'traverseLane',wing,world:plan.world,done:s.done,code});
   }
   function hike(){
     if(!finished||frozen||inside)return;
@@ -239,10 +252,14 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   useImperativeHandle(ref,()=>({
     leave,
     keydown(event) {
+      if(crossing){post.current?.keydown(event);return;}
       if(hiking){ridge.current?.keydown(event);return;}
       if(routing){service.current?.keydown(event);return;}
       if(looking){survey.current?.keydown(event);return;}
       const name=event.key.toLowerCase();
+      if(name==='c'&&canRun){
+        event.preventDefault();event.stopPropagation();if(!event.repeat)run();return;
+      }
       if(name==='j'&&finished&&!inside){
         event.preventDefault();event.stopPropagation();if(!event.repeat)hike();return;
       }
@@ -267,12 +284,14 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
   const button=useRef(null);
   useEffect(()=>{
     if(!frozen)button.current?.focus({preventScroll:true});
-  },[frozen,voting,finished,looking,routing,hiking]);
+  },[frozen,voting,finished,looking,routing,hiking,crossing]);
   const buttonText=exhausted?t('Recommencer','Restart'):queue?t('Arrêter','Stop')+' · G':
     goal.action==='X'?t('Replacer','Reset')+' · X':
     goal.action==='B'?t('Revenir','Return')+' · B':
     atGoal?action+' · E':t('Rejoindre','Walk to')+' · G';
   const mainKey=exhausted?'reset':queue?'G':['X','B'].includes(goal.action)?goal.action:atGoal?'E':'G';
+  if(crossing)return <StreetTraverse ref={post} lane={plan} {...{lang,sky,progress,frozen,onTone}}
+    record={record.traverse} onSave={saveRun} onExit={()=>setCrossing(false)}/>;
   if(hiking)return <RidgeWalk ref={ridge} {...{lang,frozen,sky,cycle,progress,onTone}} world={plan.world}
     record={record.hike} onSave={saveHike} onExit={()=>setHiking(false)}/>;
   if(routing)return <LaneTransit ref={service} {...{plan,record,lang,frozen,onTone,sky}} onSave={operate} onExit={()=>setRouting(false)}/>;
@@ -303,6 +322,8 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
             {t('Navette','Shuttle')} · T {record.service?'✓':''}</button>}
           {finished && !inside && <button type="button" onClick={hike} data-lane-hike>
             {record.hike?.walk?t('Reprendre la montée','Resume walk'):t('Hauts chemins','High walks')} · J {record.hike?.best?'✓':''}</button>}
+          {canRun&&<button type="button" onClick={run} data-lane-traverse>
+            {t('Grande traverse','Cross-town courier')} · C {record.traverse?'✓':''}</button>}
           {finished && <button type="button" ref={button} onClick={leave} data-lane-close>{t('Arcades','Arcades')} · V</button>}
           {(!inside && here>=0 && (!atGoal||finished) || atExit && goal.action!=='B') &&
             <button type="button" onClick={()=>act('E')}>{inside?t('Sortir','Leave'):t('Entrer','Enter')+' '+('ABC'[here])} · E</button>}

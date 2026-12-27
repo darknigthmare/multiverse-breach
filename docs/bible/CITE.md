@@ -2991,6 +2991,40 @@ Dans **Calques et plan**, conserve le plan JSON comme référence pour les seuil
 
 Les fiches de quartier restent la référence pour le nom des habitations, la palette et les motifs. Les 24 premières venelles ont leur composition et leur récit propres. Les 501 autres réutilisent des familles de toits, d’abris et de quais avec leurs commerces et leurs vitraux locaux. Le décompte des plans jouables ne mesure pas une ressemblance visuelle exacte.
 
+## La grande traverse
+
+[Échelle des sondes](promenades.html?traverse=1&world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross) · [Contretemps des bureaux](promenades.html?traverse=1&world=Ado) · [Dernier bus pour la Tamise](promenades.html?traverse=1&world=28%20Days%20Later)
+
+Le conseil a rouvert la rue. Les trois passagers de la navette attendent chacun un pli. Depuis la venelle, appuie sur **C** après les deux votes. Le parcours du carnet s’ouvre directement avec **Grande traverse**. La première commande de déplacement lance le chronomètre. Le temps de lecture au départ est libre.
+
+| Geste | Effet |
+| --- | --- |
+| ← →, Q/D, A/D, croix ou stick | Courir. Les rampes ralentissent la montée et accélèrent la descente. |
+| Espace, ↑, Z, W, E ou bouton principal | Sauter. Traverse le balcon par le bas et retombe dessus. |
+| Toucher | Garde un doigt sur la direction et saute avec l’autre. |
+| F | Afficher ou masquer la trajectoire prévue. Une étoile signale une réception au centre. |
+| G | Suivre la course de démonstration au ralenti. Elle ne modifie aucun record. |
+| R, P, B | Recommencer, suspendre, revenir à la rue ou au carnet des hauts chemins. |
+
+En passant près du centre d’un balcon numéroté, tu prends le pli. Pose les pieds sur la bande claire au premier contact pour obtenir une étoile et un élan de trois quarts de seconde. Un pli oublié se récupère en faisant demi-tour. Avec les trois plis, rejoins la navette au sol, à droite, avant 90 secondes. Le fantôme suit les commandes de ton meilleur temps. La boussole distingue les rues ouvertes, les temps à perfectionner et les trois étoiles obtenues sur la meilleure course.
+
+### Du récit à la chaussée
+
+À Westminster, l’affiche entendue sur le pont revient dans les mains de la colleuse et les trois adresses retrouvent une lumière au retour des hauteurs. À Ado, l’intérimaire passe sa fiche à l’envers et le dernier signe vient de la fenêtre dorée. La navette et les hauteurs se jouent dans l’ordre que tu veux.
+
+Les 100 premières rues couvrent les 24 univers originaux et 76 autres quartiers. Leur tracé latéral se compose de neuf secteurs choisis à la main, avec 26 familles de façades. Un exemple par famille peut apparaître dans plusieurs rues. Cette mesure est distincte du dessin des plans en losanges. Les seuils, les sonneries, les chemins en hauteur et les arrêts des sauvegardes antérieures restent à leur place.
+
+### Dessiner les calques
+
+Dans **Rues et calques**, enregistre le plan JSON. Chaque secteur fait 432 px. La position horizontale est donnée par `at` et la chaussée par `y`. Place le balcon à `rail`, sur la largeur indiquée par deux fois `half`. Les valeurs 1, 2 et 4 repèrent les cachets de la tournée. Laisse la bande claire de 64 px lisible, sans affiche devant le marcheur.
+
+| Calque | Consigne |
+| --- | --- |
+| Panorama | 1 620 × 540 px. Dans la fenêtre de 960 × 540, faire défiler le lointain de 660 px pour une marche de 2 928 px au premier plan. |
+| Façades | 3 888 × 540 px transparents. Reprendre [les balcons du phare](captures/traversee-de-jour.png), leurs détails de cuivre et le vitrail du quartier. Garder les ouvertures de la galerie transparentes. |
+| Sol et balcons | 3 888 × 540 px transparents. Réserver 240 px de palier et 192 px de rampe par secteur. Fixer les appuis sous les poutres. |
+| Navette | 166 × 154 px, point d’ancrage à (83, 111). Garder les deux voyageurs visibles dans les ouvertures. |
+
 ## Les hauts chemins
 
 La marée s’est retirée. Du seuil des venelles, tu vois le cuivre des écluses et, plus haut, le verre où les plongeurs ont déposé leurs noms. Sur [les degrés du sel](promenades.html?world=Thalassa%20Mn%C3%A9mique), le chemin le plus court commence par le Moteur de marée, avec la lanterne turquoise. Les trois autres feux sont répartis sur les terrasses du corail, du sas et du registre.

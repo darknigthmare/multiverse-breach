@@ -2,6 +2,7 @@ import { KART_CURATED_TRACK_DESIGNS as courses } from './kart/kartTrackDesigns.j
 import { KART_COURSE_LAYOUTS,stableHash } from './kart/kartLayouts.js';
 import { circuitMonument } from './kart/kartMonuments.js';
 import { districtHorizon } from './architecturalHorizons.js';
+import { dispatchFor } from './districtDispatch/index.js';
 import { ridgeWorks } from './mosaicRidgeStories.js';
 
 export const ridgeWidth=45,ridgeHeight=33,ridgeSteps=720;
@@ -131,7 +132,7 @@ export function ridgePlan(world){
   if(!Object.hasOwn(courses,world))return null;
   if(cache.has(world))return cache.get(world);
   const design=courses[world],view=districtHorizon(world),seed=stableHash(world);
-  const art=ridgeWorks[view.key];
+  const art=ridgeWorks[view.key],dispatch=dispatchFor(world);
   const layout=art?.[0]||terraces(design.landmarks,seed);
   const sites=design.landmarks.map((prop,index)=>{
     const [u,v,h,phase]=layout[index];
@@ -142,7 +143,7 @@ export function ridgePlan(world){
     tile(limit(22+(u-480)/19,2,W-3),limit(16+(v-270)/13,2,H-3)));
   const levers=[crossroads,tile(4,14+(seed%5)),tile(40,14+((seed>>>6)%5))];
   const plan={world,view,seed,sites,initial,levers,loop,full:(1<<sites.length)-1,
-    title:art?.[1]||design.name,final:art?.[2]||[
+    title:art?.[1]||dispatch?.summit||design.name,final:art?.[2]||dispatch?.final||[
       'Les veilleuses de '+view.fr+' répondent à la dernière lanterne.',
       'The last lantern receives a reply from '+view.en+'.'
     ]};

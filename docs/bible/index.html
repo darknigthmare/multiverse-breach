@@ -327,6 +327,9 @@ split.addEventListener('input',moveSplit);
 chooser.addEventListener('change',showScene);
 showScene();
 const shots = [
+ ["traversee-de-jour.png", "La grande traverse · Au départ", "Dans le halo du phare se trouve le premier pli de la tournée. Vise la bande claire au milieu du balcon."],
+ ["traversee-de-poche.png", "La grande traverse · La rue de nuit", "La fenêtre de jeu et les commandes tiennent ensemble sur le téléphone. À gauche, le bandeau indique le prochain destinataire."],
+ ["traversee-au-vol.png", "La grande traverse · Courrier en route", "La navette attend au bout de la rue. Un pli oblige à poser les deux pieds sur le balcon."],
  ["chambre-de-releve.png", "La relève · Essayage", "Choisis une combinaison et vérifie la position de la lanterne avant de partir. Les flèches font tourner le marcheur."],
  ["venelle-de-thalassa.png", "La relève · À la sonde du reflux", "Le modèle choisi dans le carnet suit les pas de l’éclaireur dans la rue et à l’intérieur des maisons."],
  ["feu-de-jour.png", "La relève · Dernières marches", "La caméra se rapproche du marcheur. La couleur affichée sous le nom du chemin commande l’ouverture des ponts."],
@@ -465,6 +468,8 @@ shots.forEach(([file,title,note],i) => {
 find('mobile-shot').onchange = e => find('fiches').children[e.target.selectedIndex].click();
 find('fiches').firstElementChild.click();
 for (const [criterion,value,total] of [
+ ['Traverse · tracés échelonnés écrits à la main',100,525],['Traverse · centres de balcons atteints',300,300],
+ ['Écriture · conseil, voyageurs et retour des hauteurs',100,525],
  ['Marche · modèles avec deux combinaisons',1912,1912],['Marche · poses vérifiées dans huit directions',367104,367104],
  ['Marche · modèles ajustés individuellement',81,1912],
  ['Venelles · plans différents parcourus',525,525],['Venelles · pièces accessibles',1575,1575],

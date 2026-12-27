@@ -29,6 +29,45 @@ with sync_playwright() as pw:
         }""")
         assert dims[0]<=1 and dims[1]<=dims[2]+2 and dims[3],(name,dims)
         p.screenshot(path=args.out/(name+'.png'))
+    def traverse(name):
+        p.keyboard.press('c')
+        ui=p.locator('.post-run')
+        expect(ui).to_have_attribute('data-post-state','ready')
+        p.keyboard.down('ArrowLeft')
+        p.wait_for_function("document.querySelector('.post-run').dataset.postTick>10")
+        p.keyboard.press('p')
+        p.keyboard.up('ArrowLeft')
+        expect(ui).to_be_hidden()
+        p.keyboard.press('p')
+        p.keyboard.press('r')
+        expect(ui).to_have_attribute('data-post-state','ready')
+        p.evaluate("""()=>{
+          const panel=document.querySelector('.post-run');
+          let jumped=false;
+          function act(){
+            if(!panel.isConnected||panel.dataset.postState==='done')return;
+            if(panel.dataset.postCue==='perfect'&&!jumped){
+              for(const type of ['keydown','keyup'])
+                panel.dispatchEvent(new KeyboardEvent(type,{bubbles:true,key:' ',code:'Space'}));
+              jumped=true;
+            }else if(panel.dataset.postCue!=='perfect')jumped=false;
+            requestAnimationFrame(act);
+          }
+          requestAnimationFrame(act);
+        }""")
+        p.keyboard.down('ArrowRight')
+        expect(ui).to_have_attribute('data-post-state','done',timeout=20000)
+        p.keyboard.up('ArrowRight')
+        expect(ui).to_have_attribute('data-post-seals','7')
+        expect(p.locator('[data-post-ghost]')).to_be_visible()
+        ticks=int(ui.get_attribute('data-post-tick'))
+        p.wait_for_function('t=>__sceneQA.characterMissions.cityLanes[__sceneQA.saved.districtId].traverse?.ticks===t',arg=ticks)
+        p.screenshot(path=args.out/(name+'.png'))
+        p.keyboard.press('b')
+        p.locator('[data-lane-traverse]').tap()
+        expect(p.locator('[data-post-ghost]')).to_be_visible()
+        p.keyboard.press('b')
+        print(name,ticks,'ticks · sealed at the shuttle and reloaded in the city',flush=True)
     def hike(name):
         p.keyboard.press('j')
         ui=p.locator('[data-ridge]')
@@ -321,6 +360,7 @@ with sync_playwright() as pw:
             code=tram(prefix+'navette')
             p.wait_for_function('code=>__sceneQA.characterMissions.cityLanes[__sceneQA.saved.districtId].service===code',arg=code)
             best=hike(prefix+'promenade')
+            traverse(prefix+'traversee')
             p.wait_for_function('n=>__sceneQA.characterMissions.cityLanes[__sceneQA.saved.districtId].hike?.best?.length===n',arg=best)
             p.keyboard.press('v')
             p.keyboard.press('Escape')

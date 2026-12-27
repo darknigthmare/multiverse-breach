@@ -1,3 +1,4 @@
+import { elapsedText } from '../game/mosaicTraverse.js';
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { getMosaicCityLayout } from '../game/mosaicCityLayout.js';
 import { drawMosaicArrival } from '../game/mosaicCityTerrain.js';
@@ -139,12 +140,15 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
   const crests=interiors.filter(e=>e.challenge.sanctum?.best).length;
   const camps=interiors.filter(e=>e.challenge.sanctum?.turn).length;
   const showingLanes=['lanes','parkedLanes','builtLanes','lookouts','openLookouts','openLines','shorterLines','bestLines',
-    'openHikes','resumeHikes','shorterHikes','bestHikes'].includes(filter);
+    'openPosts','fasterPosts','starPosts','openHikes','resumeHikes','shorterHikes','bestHikes'].includes(filter);
   const lookouts=interiors.map(e=>e.challenge.lane).filter(lane=>lane?.observed!=null);
   const sights=lookouts.reduce((n,lane)=>n+lane.observed,0);
   const openLines=lookouts.filter(l=>l.count===2 && !l.service).length;
   const shorterLines=lookouts.filter(l=>l.service && !l.optimal).length;
   const bestLines=lookouts.filter(l=>l.optimal).length;
+  const openPosts=lookouts.filter(l=>l.post&&!l.traverse).length;
+  const fasterPosts=lookouts.filter(l=>l.traverse&&!l.perfectLanding).length;
+  const starPosts=lookouts.filter(l=>l.perfectLanding).length;
   const openHikes=lookouts.filter(l=>l.count===2&&!l.hike&&!l.hiking).length;
   const resumeHikes=lookouts.filter(l=>l.hiking).length;
   const shorterHikes=lookouts.filter(l=>l.hike&&!l.shortest).length;
@@ -247,6 +251,9 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
               <option value="openLines">{fr?'Navettes · À ouvrir':'Shuttles · Ready'} · {openLines}</option>
               <option value="shorterLines">{fr?'Navettes · À améliorer':'Shuttles · Improve'} · {shorterLines}</option>
               <option value="bestLines">{fr?'Navettes · Trajet optimal':'Shuttles · Shortest trip'} · {bestLines}/{lookouts.length}</option>
+              <option value="openPosts">{fr?'Traverse · À courir':'Courier · Ready'} · {openPosts}</option>
+              <option value="fasterPosts">{fr?'Traverse · À perfectionner':'Courier · Improve'} · {fasterPosts}</option>
+              <option value="starPosts">{fr?'Traverse · Triple étoile':'Courier · Three stars'} · {starPosts}</option>
               <option value="openHikes">{fr?'Hauts chemins · À ouvrir':'High walks · Ready'} · {openHikes}</option>
               <option value="resumeHikes">{fr?'Hauts chemins · Reprendre':'High walks · Resume'} · {resumeHikes}</option>
               <option value="shorterHikes">{fr?'Hauts chemins · À améliorer':'High walks · Improve'} · {shorterHikes}</option>
@@ -361,7 +368,12 @@ export function MosaicAtlasPanel({ atlas, index, buttonRef, lang, onWalk, onTrav
                   {fr?' · Navette ':' · Shuttle '}{entry.challenge.lane.service || (fr?'prête':'ready')}
                   {entry.challenge.lane.optimal?' ★':''}
                   {fr?' · Hauts chemins ':' · High walks '}{entry.challenge.lane.hike || (entry.challenge.lane.hiking?(fr?'reprendre':'resume'):'◇')}
-                  {entry.challenge.lane.shortest?' ★':''}</>}
+                  {entry.challenge.lane.shortest?' ★':''}
+                  {entry.challenge.lane.post&&<>
+                    {fr?' · Traverse ':' · Courier '}
+                    {entry.challenge.lane.traverse?elapsedText(entry.challenge.lane.traverse,fr?'fr':'en'):'◇'}
+                    {entry.challenge.lane.perfectLanding?' ★★★':''}
+                  </>}</>}
               </small>}
               {matchWing && entry.challenge?.wings?.filter(matchWing).map(w=>
                 <small key={w.wing} data-wing-label={w.wing}>

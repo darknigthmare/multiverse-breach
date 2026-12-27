@@ -1,3 +1,4 @@
+import { elapsedText } from '../game/mosaicTraverse.js';
 import { arcadeRecord,laneSummary } from '../game/mosaicArcades.js';
 import { worksiteRecord } from '../game/mosaicWorksites.js';
 import MosaicCityClock from './MosaicCityClock.jsx';
@@ -237,7 +238,9 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
         <span>{lane.count===2 && lane.observed!=null?(fr?'Belvédère · ':'Lookout · ')+lane.observed+'/3':
           lane.parked?(fr?'Reprendre la visite':'Resume visit'):(fr?'Rejoindre la rue':'Walk to the lane')} →</span>
         {lane.count===2&&<span>{fr?'Navette':'Shuttle'} · {lane.service||'T'} {lane.optimal?'★':''}
-          {' · '}{fr?'Hauts chemins':'High walks'} · {lane.hiking?(fr?'Reprendre':'Resume'):lane.hike||'J'} {lane.shortest?'★':''}</span>}
+          {' · '}{fr?'Hauts chemins':'High walks'} · {lane.hiking?(fr?'Reprendre':'Resume'):lane.hike||'J'} {lane.shortest?'★':''}
+          {lane.post&&<> · {fr?'Traverse':'Courier'} · {lane.traverse?elapsedText(lane.traverse,fr?'fr':'en'):'C'}
+            {lane.perfectLanding?' ★★★':''}</>}</span>}
       </button>
     </div>}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}

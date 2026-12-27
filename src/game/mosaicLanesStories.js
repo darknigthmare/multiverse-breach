@@ -1,3 +1,5 @@
+import { dispatchFor } from './districtDispatch/index.js';
+
 // Door coordinates, alignment of the channel banks in five sections, chime
 // order, then the job and two permanent outcomes. North bank first, east
 // bank second, council last. Both works can coexist after two deliveries.
@@ -114,5 +116,6 @@ export function laneBrief(plan) {
   const order = ['132','213','312','321','123','231'][code % 6];
   const coordinates = [4 + a.y % 4,5 + code % 4,15 + b.y % 4,5 + (code >>> 5) % 4,8 + (code >>> 7) % 7,16 + c.y % 3];
   const banks = Array.from({length:5},(_,k)=>(code >>> (3*k)) % 3).join('');
-  return [coordinates,banks,order,plan.name,plan.gates[0].caption,passage.slice(0,2),passage.slice(2)];
+  const works = dispatchFor(plan.room.world)?.works || [passage.slice(0,2),passage.slice(2)];
+  return [coordinates,banks,order,plan.name,plan.gates[0].caption,...works];
 }
