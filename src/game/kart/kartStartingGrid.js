@@ -1,4 +1,5 @@
 import { KART_ROSTER,getKartForHero,getKartHero } from './kartRoster.js';
+import { gridUniform } from './kartDriverPalette.js';
 import { applyKartLivery } from './kartLivery.js';
 import { originalHorizons } from '../originalHorizons.js';
 
@@ -33,7 +34,8 @@ export function startingRivals(world,pilot){
     const alternatives=[hero.secondaryColor,hero.primaryColor,team,'#76e3fa','#f6e58d','#88df78','#b04ed7','#e8463e'];
     const color=(!fleet && distinct(original.color)?original.color:alternatives.find(distinct))||team;
     used.push(color);
-    const kartSpec=color!==original.color?applyKartLivery(original,{id:'grid-'+id,color}):original;
+    const paint=color!==original.color?applyKartLivery(original,{id:'grid-'+id,color}):original;
+    const kartSpec=gridUniform(paint,pilot?.gridSuit,hero);
     return {id,name:original.name,color,kartSpec,behind,side,laneOffset,maxSpeed,ai:true};
   });
 }

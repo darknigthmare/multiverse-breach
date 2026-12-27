@@ -6,12 +6,23 @@ import { readBrowserGamepads } from '../browserGamepads.js';
 
 // One classroom owns one car, one section recording and at most one WebGL
 // context. No finish callback, career slot or race sound source is registered.
+export function lessonResolution(width,density=1){
+  const pixels=width>0?width*(Number.isFinite(density)&&density>0?density:1):960;
+  // Exactly 16:9. Use full physical density up to the native art size.
+  const unit=Math.max(20,Math.min(60,Math.ceil(pixels/16)));
+  return [unit*16,unit*9];
+}
+
 export function openClassroom({root,world,flat,track,spec,settings,report}){
   const lesson=new KartLesson(track.id,spec);
   const keys=createRaceKeyboardState(),touch=createRaceTouchState(),pad=createRaceGamepadState();
   const clock=createFixedStepClock();
   const best=[0,0];
-  const canvas=flat.getContext('2d');
+  const canvas=flat.getContext('2d',{alpha:false});
+  let resizeFlat=true;
+  const resized=()=>{resizeFlat=true;refresh();};
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resized):null;
+  observer?.observe(flat);
   let renderer=null,fallback=false,disposed=false,raf=0,wake=0,replay=null,playing=false;
   let previous=-Infinity,lastSample=-1,previews=0;
   let config={guided:true,slow:true,...settings};
@@ -50,6 +61,14 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
         return;
       }catch{fail();}
     }
+    if(resizeFlat){
+      resizeFlat=false;
+      const [width,height]=lessonResolution(flat.clientWidth,window.devicePixelRatio);
+      if(flat.width!==width||flat.height!==height){
+        flat.width=width;flat.height=height;
+      }
+    }
+    canvas.setTransform(flat.width/960,0,0,flat.height/540,0,0);
     canvas.clearRect(0,0,960,540);
     engine.drawRaceCameraBackdrop(canvas);
     engine.drawRearRoad(canvas);
@@ -144,7 +163,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
   root.addEventListener('keydown',pressed);
   window.addEventListener('keyup',released,true);
   window.addEventListener('blur',pause);
-  window.addEventListener('resize',refresh);
+  window.addEventListener('resize',resized);
   document.addEventListener('visibilitychange',visibility);
   refresh();
   return {
@@ -165,7 +184,8 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
       root.removeEventListener('keydown',pressed);
       window.removeEventListener('keyup',released,true);
       window.removeEventListener('blur',pause);
-      window.removeEventListener('resize',refresh);
+      observer?.disconnect();
+      window.removeEventListener('resize',resized);
       document.removeEventListener('visibilitychange',visibility);
       release();renderer?.dispose();lesson.dispose();
     }

@@ -1,6 +1,7 @@
 import { renderKartFrame } from '../game/kart/kartProjection.js';
 import { paletteSpriteImage } from '../game/spritePalette.js';
 import React, { useEffect, useRef, useState } from 'react';
+import { makeCrossingDriver } from '../game/kart/kartDriverPalette.js';
 import { getKartDriverFrame } from '../game/kart/kartRoster.js';
 import { recolorKartAtlas } from '../game/kart/kartLivery.js';
 
@@ -17,6 +18,14 @@ export default function KartSpritePreview({ spec, kind = 'driver', className = '
     if (!ctx) return undefined;
     setStatus('loading');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if(kind==='driver' && spec?.crossingDriver){
+      const pilot=makeCrossingDriver(spec,canvas.ownerDocument,4);
+      if(pilot){
+        ctx.drawImage(pilot,0,0,canvas.width,canvas.height);
+        setStatus('ready');
+        return undefined;
+      }
+    }
     if(kind==='kart' && spec?.vehicleIdentity?.fit){
       // A portable model may be newer than the pilot's installed static atlas.
       const key=[spec.id,spec.modelVersion,spec.color,spec.accent,spec.detailColor].join('|');

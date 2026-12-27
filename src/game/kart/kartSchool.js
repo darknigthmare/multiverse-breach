@@ -100,8 +100,8 @@ export class KartLesson{
     const e=this.engine;
     // Keep references only to immutable geometry. The anchor changes when
     // steering, so take a copy even if two samples share the same position.
-    const {x,y,angle,speed,drift,driftCharge,steerInput,boost,routeProgress,routeSegment,_roadAnchor}=e.player;
-    this.samples.push({x,y,angle,speed,drift,driftCharge,steerInput,boost,routeProgress,routeSegment,
+    const {x,y,angle,speed,drift,driftCharge,steerInput,brakeInput,spin,air,boost,routeProgress,routeSegment,_roadAnchor}=e.player;
+    this.samples.push({x,y,angle,speed,drift,driftCharge,steerInput,brakeInput,spin,air,boost,routeProgress,routeSegment,
       _roadAnchor:{..._roadAnchor},seen:e.passages.seen,keys:{...e.keys},distance:this.distance});
   }
   stateAt(frame){

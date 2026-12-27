@@ -1,5 +1,6 @@
 import React,{useEffect,useLayoutEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import KartPilotStudio from '../../src/components/KartPilotStudio.jsx';
 import KartSchool from '../../src/components/KartSchool.jsx';
 import {getKartUniverseTracks,getKartTrackEnvironment} from '../../src/game/kart/kartTracks.js';
 import {KART_ROSTER} from '../../src/game/kart/kartRoster.js';
@@ -130,6 +131,12 @@ export function Guide(){
       <p>{t('En 2D, active Atmosphère pour voir le ciel et la météo. Les profils et l’anticrénelage s’appliquent en 3D. La réduction des animations de ton appareil suspend les particules et le cycle solaire.',
         'In 2D, enable Atmosphere for sky and weather. Rendering profiles and edge smoothing apply in 3D. Reduced motion on your device freezes particles and the solar clock.')}</p>
     </details>
+    <details id="combinaison">
+      <summary>{t('Pilote au volant · 8 vues et 9 postures','Seated driver · 8 views and 9 poses')}</summary>
+      <KartPilotStudio guide spec={pilot} lang={lang}/>
+      <p>{t('Cellules de 176 × 164 px. Superpose le buste, le casque puis le premier plan. Aligne le siège sur le point (88, 153).',
+        'Each cell is 176 × 164 px. Stack torso, helmet and foreground. Align the seat to (88, 153).')}</p>
+    </details>
     <details>
       <summary>{t('Panorama à 360° et plan du circuit','360° panorama and circuit plan')}</summary>
       <div className="book-settings">
@@ -138,7 +145,7 @@ export function Guide(){
             ['Panorama','Nuages','Balises','Architecture','Plan et repères'][k],['Panorama','Clouds','Beacons','Architecture','Plan and gates'][k])}</option>)}
         </select>
         <button id="race-save" onClick={()=>download(track,layer)}>{t('Exporter','Export')+' · '+(layer==='plan'?'JSON':'PNG')}</button>
-        <a href={'passeurs.html#'+pilot.heroId}>{t('Exporter le pilote à part','Export the driver separately')}</a>
+        <a href={'passeurs.html#'+pilot.heroId}>{t('Tenue à pied et gantelet','Walking suit and gauntlet')}</a>
       </div>
       <p>{t('Place les nuages, les balises puis l’architecture sur le ciel. La bande transparente mesure 2 048 × 256 px. Le centre suit le cap de départ.',
         'Stack clouds, beacons and architecture over the sky. The transparent strip measures 2,048 × 256 px. The centre faces the starting heading.')}</p>

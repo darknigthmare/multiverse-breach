@@ -143,6 +143,34 @@ with sync_playwright() as pw:
     }""")
     restored=frame('restored')
     check_helmet(restored)
+    # Rehearse all inputs on the same chassis. The fixture never moves
+    # the kart, so the bitmap is the only changing driver component.
+    posed=page.evaluate("""()=>{
+      renderer.setQuality('standard');
+      const p=race.player,initial={...p};
+      const clear={steerInput:0,drift:0,boost:0,air:0,spin:0,brakeInput:false};
+      const keys=[{},{steerInput:-1},{steerInput:1},{steerInput:-1,drift:.6},{steerInput:1,drift:.6},
+        {boost:.7},{brakeInput:true},{air:.5},{spin:.4}];
+      const motion=renderer.reducedMotion;
+      const user=document.documentElement.dataset.gameMotion;
+      renderer.reducedMotion=false;document.documentElement.dataset.gameMotion='system';
+      const poses=keys.map(state=>{
+        Object.assign(p,clear,state);renderer.draw(race);
+        return renderer.getTelemetry().drivers.at(-1).action;
+      });
+      document.documentElement.dataset.gameMotion='reduced';
+      renderer.draw(race);
+      const frozen=renderer.getTelemetry().drivers.at(-1).action;
+      Object.assign(p,initial);
+      renderer.reducedMotion=motion;document.documentElement.dataset.gameMotion=user;
+      let total=0;
+      for(let d=0;d<8;d++)for(let j=0;j<9;j++){
+        const stamp=renderer._driver(p.kartSpec,d,j);
+        if(stamp.status==='ready'&&gl.isTexture(stamp.texture))total++;
+      }
+      return {poses,total,frozen,entries:renderer.driverTextures.size,error:gl.getError()};
+    }""")
+    assert posed==dict(poses=list(range(9)),total=72,frozen=0,entries=64,error=0),posed
     page.evaluate("race.player.kartSpec=undressed")
     assert restored['shadowDraws'] == 6 and restored['instances'] == 104
     page.evaluate("""() => {

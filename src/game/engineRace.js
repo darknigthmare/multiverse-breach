@@ -1,6 +1,7 @@
 import { cameraDepth, paintRetroTrack, paintRetroWorks, paintRetroSky, relativeDistance, retroAir, roadSections } from './kart/kartRetroRoad.js';
 import { startingRivals } from './kart/kartStartingGrid.js';
 import { racePanorama,projectPanorama } from './kart/kartPanorama.js';
+import { pilotAction } from './kart/kartPilotArt.js';
 import { makeCrossingDriver } from './kart/kartDriverPalette.js';
 import { makePassages, crossPassage, drawPassage, passageHint } from './kart/kartPassages.js';
 import { hazardOffset, rivalItem, rivalPlan } from './kart/kartRivals.js';
@@ -1067,6 +1068,7 @@ export class EngineRace {
     const surface = kart.gripTime > 0 || (this.rally && kart.air > 0) ? 'road' : this.getSurfaceAt(kart.x, kart.y);
     // A held accelerator (including assist) must never override the brake.
     // Reverse stays available in manual mode by holding only the brake.
+    kart.brakeInput=!!input.brake;
     const canReverse = input.brake && !input.accel;
     if (input.brake) {
       kart.throttle = canReverse && kart.speed <= 0 ? -0.68 : 0;
@@ -3093,8 +3095,14 @@ export class EngineRace {
     ctx.imageSmoothingEnabled = false;
     let helmet;
     if(spec.crossingDriver){
-      const key=[spec.crossingDriver,spec.spritePalette?.id,direction].join('|');
-      if(!this.driverBusts.has(key))this.driverBusts.set(key,makeCrossingDriver(spec,ctx.canvas?.ownerDocument,direction));
+      const still=globalThis.document?.documentElement?.dataset?.gameMotion==='reduced' ||
+        globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const action=pilotAction(kart,still);
+      const key=[spec.crossingDriver,spec.spritePalette?.id,direction,action].join('|');
+      if(!this.driverBusts.has(key)){
+        if(this.driverBusts.size>=64)this.driverBusts.delete(this.driverBusts.keys().next().value);
+        this.driverBusts.set(key,makeCrossingDriver(spec,ctx.canvas?.ownerDocument,direction,action));
+      }
       helmet=this.driverBusts.get(key);
       if(helmet) {
         const seat=getKartDriver2DPlacement(helmet,x,bottom,width,height,direction,spec.driverAnchor);

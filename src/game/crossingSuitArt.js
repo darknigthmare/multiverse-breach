@@ -319,12 +319,6 @@ function crossingCommands(item,row,k,skin,ride=-1) {
   if(ride>=0) {
     // All crowns share a seat pivot, even for floating and four-legged cuts.
     maskX=0;maskY=0;maskScale=1;
-    part(0,0,0,ride===2?.76:1,1);
-    enamel('M-34 40 L-31 24 L-12 14 L12 14 L31 24 L34 40Z');
-    paint(shade,'M-24 34 L-15 18 L14 18 L23 34Z');
-    band(-20,21,19,21,3,mid);
-    if(ride<=1)tile(ride?-6:0,28,1.7);
-    else diagonal(6,27,6,wire);
   }
   part(maskX,maskY+heartbeat*.34,tilt*.8-wave*2,maskScale);
   // A sealed faceplate and crown. No pilot face or weapon is sampled.
@@ -566,12 +560,11 @@ function renderSuitParts(ctx,item,{commands,palette,drop},layer,offset) {
 }
 
 // Directions match rasterKartMesh. 0 looks down the road, 4 faces the viewer.
-export function paintCrossingRider(ctx,item,direction,skin) {
+export function paintRacingHelmet(ctx,item,direction,skin) {
   const view=(direction%8+8)%8;
   const pose=crossingCommands(item,0,0,skin,Math.min(view,8-view));
   ctx.save();
-  ctx.translate(72,73);
-  ctx.scale(view>4?-1.78:1.78,1.78);
+  if(view>4)ctx.scale(-1,1);
   ctx.translate(-crossingBox.x,-crossingBox.y);
   renderSuitParts(ctx,item,pose,'mask',0);
   ctx.restore();

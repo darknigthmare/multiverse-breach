@@ -33,6 +33,16 @@ with sync_playwright() as pw:
             page.goto(opts.base+'/scripts/fixtures/race-lifecycle.html?lang='+lang,wait_until='domcontentloaded')
             page.locator(f'input[name=kart-render-mode][value="{mode}"]').check()
             page.locator('[data-pilot-id]').first.click()
+            outfit=page.locator('[data-grid-uniform]')
+            expect(outfit).to_have_value('wardrobe')
+            for scheme in ['home','cross','wardrobe','home']:
+                outfit.select_option(scheme)
+                panel=page.locator('[data-driving-suit]')
+                suit=panel.get_attribute('data-driving-suit')
+                assert (suit=='wardrobe' if scheme=='wardrobe' else suit.endswith(':'+scheme))
+            page.locator('[data-pilot-action]').select_option('4')
+            if opts.output:panel.screenshot(path=opts.output/(origin+'-'+str(width)+'-equipage.png'))
+            assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             page.locator('.kart-catalog-filters input[type=search]').last.fill('Thalassa')
             page.locator('[data-track-id^="kart-thalassa"]').first.click()
             start=page.evaluate('JSON.stringify(__raceLifecycle.collection)')
@@ -63,6 +73,8 @@ with sync_playwright() as pw:
             if opts.output:
                 school.screenshot(path=opts.output/(origin+'-'+str(width)+'-'+tag+'.png'))
         state('ready')
+        if opts.base:
+            assert page.evaluate('s=>window.__raceLifecycle.engines.at(-1).player.kartSpec.crossingDriver===s',suit)
         expect(school).to_have_attribute('data-view','chase' if mode=='3d' else '2d')
         page.wait_for_timeout(480)
         if fallback:
@@ -81,6 +93,19 @@ with sync_playwright() as pw:
             expect(page.locator('html')).to_have_attribute('data-game-sky','night')
             page.wait_for_timeout(820)
             capture('nuit')
+            page.locator('#combinaison summary').click()
+            studio=page.locator('[data-driving-suit]')
+            for j in range(9):
+                page.locator('[data-pilot-action]').select_option(str(j))
+                expect(studio.locator('canvas')).to_have_attribute('data-pilot-pose',str(j))
+            for layer in ['seat','helmet','grip','all']:
+                page.locator('[data-pilot-layer]').select_option(layer)
+                with page.expect_download() as grab:
+                    page.locator('[data-pilot-export]').click()
+                with Image.open(grab.value.path()) as image:
+                    assert image.size==(1408,1476)
+            if opts.output:studio.screenshot(path=opts.output/(origin+'-'+str(width)+'-equipage.png'))
+            page.locator('#combinaison summary').click()
             page.locator('details summary').last.click()
             for layer in ['all','clouds','beacons','monument','plan']:
                 page.locator('#race-layer').select_option(layer)

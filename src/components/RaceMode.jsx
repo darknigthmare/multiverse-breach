@@ -6,7 +6,8 @@ import GlassBrief from './GlassBrief.jsx';
 import { finishGlass,glassRace } from '../game/stainedGlass.js';
 import KartInspector from './KartInspector.jsx';
 import { KartSchoolDoor } from './KartSchool.jsx';
-import { applyDriverPalettes } from '../game/kart/kartDriverPalette.js';
+import KartPilotStudio from './KartPilotStudio.jsx';
+import { applyDriverPalettes,gridUniform,readGridUniform,saveGridUniform } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EngineRace, KART_GARAGE_UPGRADES, RACE_ASSETS, RACE_TRACKS } from '../game/engineRace';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
@@ -18,7 +19,7 @@ import { getUnlockableById } from '../game/universeUnlockables';
 import { resolveActiveHudTheme } from '../game/cosmeticVisualAssets';
 import GameHudThemeLayer from './GameHudThemeLayer';
 import ImmersiveDrawer from './ImmersiveDrawer.jsx';
-import { getKartRoster } from '../game/kart/kartRoster.js';
+import { getKartRoster,getKartHero } from '../game/kart/kartRoster.js';
 import { applyKartLivery } from '../game/kart/kartLivery.js';
 import { RALLY_TERRAIN, rallyBriefing, rallyDirections, rallyJumpSide } from '../game/kart/kartRally.js';
 import { scoutKartRoute } from '../game/kart/kartRecon.js';
@@ -305,6 +306,11 @@ export default function RaceMode({
   const [raceMenuOpen, setRaceMenuOpen] = useState(false);
   const closeRaceMenu = useCallback(() => setRaceMenuOpen(false), []);
   const [pilotId, setPilotId] = useState(null);
+  const [uniform,setUniform]=useState(()=>readGridUniform());
+  const [keptUniform,setKeptUniform]=useState(true);
+  function chooseUniform(value){
+    setUniform(value);setKeptUniform(saveGridUniform(value));
+  }
   const [renderMode, setRenderMode] = useState('3d');
   const [eventType, setEventType] = useState('race');
   const timeTrial = eventType === 'trial';
@@ -386,7 +392,12 @@ export default function RaceMode({
   const ownedPilotIds = useMemo(() => new Set(unlockedHeroes == null
     ? roster.map(pilot => pilot.heroId)
     : ['arca_mirelle', 'player_anchor', ...unlockedHeroes]), [roster, unlockedHeroes]);
-  const pilotSpec = useMemo(() => roster.find(pilot => pilot.heroId === pilotId) || null, [roster, pilotId]);
+  const pilotSpec = useMemo(() => {
+    const current=roster.find(pilot=>pilot.heroId===pilotId);
+    if(!current)return null;
+    const hero=heroes?.find(h=>h.id===pilotId)||getKartHero(pilotId);
+    return gridUniform(current,uniform,hero);
+  },[roster,pilotId,heroes,uniform]);
   const filteredPilots = useMemo(() => roster.filter(pilot => (!pilotUniverse || pilot.universe === pilotUniverse)
     && (!pilotQuery || `${pilot.name} ${pilot.universe} ${pilot.kartName.fr} ${pilot.kartName.en}`
       .normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().includes(pilotQuery.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase())))
@@ -1099,6 +1110,8 @@ export default function RaceMode({
           <section className="race-preflight-section">
             <span className="race-preflight-label">{lang === 'fr' ? '2. CHÂSSIS ET LIVRÉE' : '2. CHASSIS AND LIVERY'}</span>
             <p className="race-preflight-description">{lang === 'fr' ? 'Le châssis appartient au pilote. Les karts de collection apportent leur peinture. Le garage règle les performances.' : 'The pilot keeps their personal chassis. Collection karts provide their paint. Garage upgrades determine performance.'}</p>
+            {displayedKartSpec && ownedPilotIds.has(pilotSpec.heroId) && <KartPilotStudio spec={displayedKartSpec} lang={lang}
+              choice={uniform} onChange={chooseUniform} stored={keptUniform}/>}
             {displayedKartSpec && <KartInspector key={displayedKartSpec.id+'-'+selectedKart?.id} spec={displayedKartSpec} lang={lang}/>}
             {pilotSpec?.vehicleIdentity && (!pilotSpec.vehicleIdentity.fit || pilotSpec.vehicleIdentity.fit.edition) && <div className="kart-identity-brief" data-vehicle-model={pilotSpec.vehicleIdentity.model}>
               <strong>{pilotSpec.vehicleIdentity.referenceVehicle

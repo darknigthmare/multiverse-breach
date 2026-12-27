@@ -1,5 +1,20 @@
-import { resolveCrossingSuit,wornCrossingSuit } from '../crossingSuits.js';
-import { paintCrossingRider } from '../crossingSuitArt.js';
+import { crossingSuits,resolveCrossingSuit,wornCrossingSuit } from '../crossingSuits.js';
+import { paintSeatedPilot,pilotCell } from './kartPilotArt.js';
+import { readStorageValue,writeStorageValue } from '../safeStorage.js';
+
+const gridKey='multiverse_breach_kart_overalls_v1';
+const scheme=value=>value==='home'||value==='cross'?value:'wardrobe';
+export const readGridUniform=storage=>scheme(readStorageValue(gridKey,storage).value);
+export const saveGridUniform=(value,storage)=>writeStorageValue(gridKey,scheme(value),storage).ok;
+
+// This choice is scoped to the kart grid. Do not write to the wardrobe,
+// invalidate rare palettes or unlock a pilot who cannot enter the race.
+export function gridUniform(spec,choice,hero) {
+  if(!spec || scheme(choice)==='wardrobe'||hero?.id!==spec.heroId||spec.universe!==hero.universe
+    || hero.sourceLocked||hero.sourceSceneId||spec.sourceLocked||spec.sourceSceneId)return spec;
+  const suit=crossingSuits(hero)[choice==='home'?0:1];
+  return suit?{...spec,gridSuit:choice,crossingDriver:suit.id}:spec;
+}
 
 // The pilot carries only a validated cosmetic key. Chassis paint, vehicle
 // tuning, collision and source references remain independent.
@@ -25,13 +40,13 @@ export function crossingDriverDirection(pose,eye) {
   return (Math.round(Math.atan2(right,back)*4/Math.PI)+8)%8;
 }
 
-export function makeCrossingDriver(spec,owner=globalThis.document,direction=0) {
+export function makeCrossingDriver(spec,owner=globalThis.document,direction=0,action=0) {
   const item=resolveCrossingSuit({id:spec.heroId,universe:spec.universe},spec.crossingDriver);
   if(!item || !owner?.createElement || typeof Path2D==='undefined')return null;
   const canvas=owner.createElement('canvas');
-  canvas.width=144;canvas.height=144;
+  [canvas.width,canvas.height]=pilotCell;
   const c=canvas.getContext('2d');
   if(!c)return null;
-  paintCrossingRider(c,item,direction,spec.spritePalette);
+  paintSeatedPilot(c,item,direction,action,spec.spritePalette);
   return canvas;
 }

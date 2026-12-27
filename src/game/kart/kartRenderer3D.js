@@ -1,4 +1,5 @@
 import { racePanorama,horizonWidth } from './kartPanorama.js';
+import { pilotAction } from './kartPilotArt.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
 import { FrameBudget, initialTier, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
@@ -950,7 +951,9 @@ export class KartRenderer3D {
         const overlap = clamp((30 - Math.abs(dx * s - dz * c)) / 15, 0, 1);
         const opacity = this.cameraMode === 'overview' ? 1 : 1 - 0.58 * behind * overlap;
         const direction=spec.crossingDriver?crossingDriverDirection(pose,this.camera.eye):0;
-        drivers.push({ spec, direction, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, spec.driverAnchor || mesh.driverAnchor) });
+        const action=spec.crossingDriver?pilotAction(racer,this.reducedMotion ||
+          globalThis.document?.documentElement?.dataset?.gameMotion==='reduced'):0;
+        drivers.push({ spec, direction, action, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, spec.driverAnchor || mesh.driverAnchor) });
       }
     }
     return drivers;
@@ -1012,15 +1015,29 @@ export class KartRenderer3D {
     }
   }
 
-  _driver(spec,direction=0) {
+  _driver(spec,direction=0,action=0) {
     const driver = spec.driverSprite || {};
-    const key = `${direction}:${spec.crossingDriver || ''}:${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
-    if (this.driverTextures.has(key)) return this.driverTextures.get(key);
+    const key = `${direction}:${action}:${spec.crossingDriver || ''}:${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
+    if(this.driverTextures.has(key)){
+      const hit=this.driverTextures.get(key);
+      this.driverTextures.delete(key);
+      this.driverTextures.set(key,hit);
+      return hit;
+    }
+    // A race can pass through hundreds of pose/angle pairs. Only discard
+    // synchronous suit renders. Pending images keep their onload callbacks.
+    if(this.driverTextures.size>=64)for(const [id,old] of this.driverTextures){
+      if(!old.racingSuit)continue;
+      if(old.texture)this.gl.deleteTexture(old.texture);
+      this.driverTextures.delete(id);
+      break;
+    }
     const record = { heroId: spec.heroId || spec.id, status: 'loading', source: null, texture: null, bitmap: null, failedSources: [], image: null };
     this.driverTextures.set(key, record);
     if(spec.crossingDriver) {
-      const helmet=makeCrossingDriver(spec,this.canvas.ownerDocument,direction);
+      const helmet=makeCrossingDriver(spec,this.canvas.ownerDocument,direction,action);
       if(helmet) {
+        record.racingSuit=true;record.direction=direction;record.action=action;
         record.bitmap=helmet;
         record.source=spec.crossingDriver;
         record.aspect=helmet.width/helmet.height;
@@ -1071,10 +1088,10 @@ export class KartRenderer3D {
     gl.activeTexture(gl.TEXTURE0);
     drivers.sort((a, b) => Math.hypot(...b.origin.map((value, index) => value - eye[index])) - Math.hypot(...a.origin.map((value, index) => value - eye[index])));
     for (const driver of drivers) {
-      const texture = this._driver(driver.spec,driver.direction);
+      const texture = this._driver(driver.spec,driver.direction,driver.action);
       if (texture.status !== 'ready' || !texture.texture) continue;
       const dx = eye[0] - driver.origin[0], dz = eye[2] - driver.origin[2], length = Math.hypot(dx, dz) || 1;
-      const height = Math.min(18, 21 / texture.aspect), width = height * texture.aspect;
+      const height = texture.racingSuit?23:Math.min(18, 21 / texture.aspect), width = height * texture.aspect;
       gl.uniform1f(program.uniforms.uOpacity, driver.opacity);
       gl.uniform1f(program.uniforms.uGhost, driver.hologram ? 1 : 0);
       gl.uniform3fv(program.uniforms.uOrigin, driver.origin);
@@ -1182,7 +1199,8 @@ export class KartRenderer3D {
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],
       backingWidth: this.canvas.width, backingHeight: this.canvas.height, frameCpuMs: this.lastCpuMs || 0,
-      drivers: [...this.driverTextures.values()].map(({ heroId, status, source, failedSources }) => ({ heroId, status, source, failedSources: [...failedSources] })),
+      drivers: [...this.driverTextures.values()].map(({ heroId, status, source, failedSources, direction, action }) => ({ heroId, status, source,
+        ...(action!=null?{direction,action}:{}),failedSources: [...failedSources] })),
       camera: this.camera ? { eye: [...this.camera.eye], target: [...this.camera.target], fov: this.camera.fov } : null
     };
   }
