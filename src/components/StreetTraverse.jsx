@@ -61,6 +61,7 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
   });
   const bell=useEffectEvent(()=>onTone?.('confirm'));
   useLayoutEffect(()=>{
+    game.aim(guide);
     if(frozen){game.release();return;}
     const c=stage.current.getContext('2d',{alpha:false}),node=box.current;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -177,8 +178,8 @@ export default function StreetTraverse({ref,lane,lang,sky,record,progress,frozen
         'Run with ← → and jump with Space. Collect three letters on the balconies.')}
         {' '}{west?t('Rejoins la navette à gauche.','Catch the shuttle on the left.'):
           t('Rejoins la navette à droite.','Catch the shuttle on the right.')}</p>
-      <p>{t('Atterris sur la bande claire pour accélérer. Les pointillés indiquent où tu vas retomber.',
-        'Land on the pale stripe to accelerate. The dots predict where you will land.')}</p>
+      <p>{t('Atterris sur la bande claire pour accélérer. Avec la visée, saute dès l’étoile et garde ta direction.',
+        'Land on the pale stripe to accelerate. With Aim on, jump at the star and keep moving the same way.')}</p>
       <div className="post-buttons">
         {onTurn&&<button type="button" data-post-turn onClick={onTurn}>
           {west?t('Aller →','Out →'):t('Retour ←','Back ←')} · Y</button>}

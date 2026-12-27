@@ -227,6 +227,65 @@ test('The simulation clock ignores idle time, pauses, cancelled presses and demo
   assert.fail('demo still running');
 });
 
+test('Even a coarse display can signal and store three centred jumps on consecutive balconies',t=>{
+  let runs=0,forecast=0;
+  for(const world of worlds)for(const west of [false,true]){
+    const plan=traversePlan(world,west);
+    // Exercise every street at 10 fps and sample adjacent stops at 20 fps.
+    const chained=plan.stops.some((p,i)=>i&&Math.abs(p.i-plan.stops[i-1].i)===1);
+    for(const period of chained?[100,50]:[100]){
+      const game=makeTraverseSession(plan,null);
+      game.set('arrow',west?'left':'right');
+      let last=false,result;
+      for(let elapsed=0;elapsed<11000;elapsed+=period){
+        result=game.frame(elapsed);
+        if(result?.ended)break;
+        const cue=game.view().preview;
+        if(cue?.perfect&&!last){
+          if(cue.wait)forecast++;
+          game.set('button','jump');game.set('button',null);
+        }
+        last=cue?.perfect;
+      }
+      assert.equal(result?.live.perfect,7,world+' · '+plan.code+' · '+period);
+      assert.ok(result?.ended,world+' · '+plan.code+' · '+period);
+      assert.deepEqual(replayTraverse(plan,result.code),result.live);
+      runs++;
+    }
+  }
+  assert.ok(forecast>0);
+  t.diagnostic(runs+' low cadence runs, '+forecast+' jump inputs buffered');
+});
+
+test('Turning, stopping, pausing and switching off Aim cancel anticipation without a latent jump',()=>{
+  const plan=traversePlan('Thalassa Mnémique');
+  for(const action of ['turn','pause','stop','disable','manual','jump']){
+    const game=makeTraverseSession(plan,null);
+    game.set(1,'right');
+    let t=0;
+    for(;t<1400;t+=17){
+      game.frame(t);
+      if(game.view().preview?.wait)break;
+    }
+    const before=game.view();
+    assert.ok(before.preview?.wait>=5);
+    if(action==='manual')game.aim(false);
+    game.set(2,'jump');game.set(2,null);
+    game.frame(t+17);
+    if(action==='manual'){
+      assert.ok(game.view().live.vy<0);
+      continue;
+    }
+    assert.equal(game.view().live.vy,0);
+    if(action==='disable')game.aim(false);
+    if(action==='turn')game.set(1,'left');
+    if(action==='stop')game.set(1,null);
+    if(action==='pause'){game.release();game.set(1,'right');}
+    for(let i=2;i<=10;i++)game.frame(t+i*17);
+    assert.equal(game.view().live.vy<0,action==='jump',action);
+  }
+});
+
 test('Atlas separates ready, completed and triple-centre streets, and ignores forged times',()=>{
   const samples=['Ado','Thalassa Mnémique','Neon Requiem','Aevum Fracture'];
   const list=samples.map(world=>districts.find(d=>d.universe===world));

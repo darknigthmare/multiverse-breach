@@ -3002,10 +3002,12 @@ Le conseil a rouvert la rue. Les trois passagers de la navette attendent chacun 
 | ← →, Q/D, A/D, croix ou stick | Courir. Les rampes ralentissent la montée et accélèrent la descente. |
 | Espace, ↑, Z, W, E ou bouton principal | Sauter. Traverse le balcon par le bas et retombe dessus. |
 | Toucher | Garde un doigt sur la direction et saute avec l’autre. |
-| F | Afficher ou masquer la trajectoire prévue. Une étoile signale une réception au centre. |
+| F | Activer la visée ou revenir au saut manuel. La visée dessine la trajectoire prévue. À l’étoile, appuie et maintiens ta direction. |
 | Y | Changer de sens. Trois autres plis et un second record t’attendent. Le changement de sens relance le départ. |
 | G | Suivre la course de démonstration au ralenti. Elle ne modifie aucun record. |
 | R, P, B | Recommencer, suspendre, revenir à la rue ou au carnet des hauts chemins. |
+
+Sur deux balcons voisins, la visée peut mémoriser ton appui jusqu’à un dixième de seconde avant le saut. S’arrêter, se retourner, suspendre ou couper la visée annule cette anticipation. Ton fantôme reproduit l’instant du saut réel.
 
 En passant près du centre d’un balcon numéroté, tu prends le pli. Pose les pieds sur la bande claire au premier contact pour obtenir une étoile et un élan de trois quarts de seconde. Un pli oublié se récupère en faisant demi-tour. Avec les trois plis, rejoins la navette au sol avant 90 secondes. Elle attend à droite à l’aller, à gauche au retour. Enchaîne deux balcons voisins pour gagner de la hauteur. La caméra suit le coursier au-dessus des toits. Chaque sens conserve ton meilleur chrono et son fantôme. La boussole montre les retours à courir, les allers-retours terminés et les six étoiles obtenues sur les deux meilleurs temps.
 
@@ -3013,7 +3015,7 @@ En passant près du centre d’un balcon numéroté, tu prends le pli. Pose les 
 
 À Westminster, l’affiche entendue sur le pont revient dans les mains de la colleuse et les trois adresses retrouvent une lumière au retour des hauteurs. À Ado, l’intérimaire passe sa fiche à l’envers et le dernier signe vient de la fenêtre dorée. La navette et les hauteurs se jouent dans l’ordre que tu veux.
 
-Les 300 premières rues couvrent les 24 univers originaux et 276 autres quartiers. Leur tracé latéral se compose de neuf secteurs choisis à la main, avec 26 familles de façades. Un exemple par famille peut apparaître dans plusieurs rues. Cette mesure est distincte du dessin des plans en losanges. Les seuils, les sonneries, les chemins en hauteur et les arrêts des sauvegardes antérieures restent à leur place.
+Les 400 premières rues couvrent les 24 univers originaux et 376 autres quartiers. Leur tracé latéral se compose de neuf secteurs choisis à la main, avec 26 familles de façades. Un exemple par famille peut apparaître dans plusieurs rues. Cette mesure est distincte du dessin des plans en losanges. Les seuils, les sonneries, les chemins en hauteur et les arrêts des sauvegardes antérieures restent à leur place.
 
 Sur le [retour de la liaison des hangars](promenades.html?world=Halo&traverse=1&west=1), les deux quais encadrent une crête à cinq niveaux. Depuis le phare, remonte vers les ruines, passe sous le mât et saute vers le hangar. La navette rejoint la grève tout en bas.
 

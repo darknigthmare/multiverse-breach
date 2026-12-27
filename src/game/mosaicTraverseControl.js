@@ -9,17 +9,39 @@ export function traverseButton(key){
   if(['arrowup',' ','w','z','e'].includes(key))return 'jump';
   return null;
 }
+// On two neighbouring balconies a centred take-off can be valid for
+// just one simulation tick. Offer a six-tick input buffer when Aim is on.
+// The actual take-off still uses the normal jump and is what the replay saves.
+const lead=6;
+function approach(plan,live,assisted){
+  const direct=jumpPreview(plan,live);
+  if(!assisted||direct?.perfect||live.held||live.buffer||live.finish)return direct;
+  let p=live;
+  for(let wait=1;wait<=lead;wait++){
+    p=runTraverse(plan,p,traverseKey(live.face,false));
+    if(p.finish||p.tick>=traverseLimit)return direct;
+    if(p.on===null)continue;
+    const cue=jumpPreview(plan,p);
+    if(cue?.perfect)return {...cue,wait};
+  }
+  return direct;
+}
 export function makeTraverseSession(plan,previous,showcase=false){
   const down=new Map(),history=[],pace=[traverseStart(plan)];
   if(previous?.code)replayTraverse(plan,previous.code,pace);
   let live=traverseStart(plan),tap=false,stamp,credit=0,ended=false;
+  let assisted=true,pending=null,offer=null;
+  function aim(enabled){
+    if(assisted===enabled)return;
+    assisted=enabled;pending=null;offer=null;
+  }
   function set(id,action){
     if(ended||showcase)return;
     if(action==='jump'&&!down.has(id))tap=true;
     if(action)down.set(id,action);else down.delete(id);
   }
   function release(){
-    down.clear();tap=false;stamp=undefined;
+    down.clear();tap=false;stamp=undefined;pending=null;
   }
   function frame(now){
     if(ended)return null;
@@ -33,8 +55,15 @@ export function makeTraverseSession(plan,previous,showcase=false){
     const before=live;
     while(credit>=1&&!ended){
       credit--;
+      let jump=tap||actions.includes('jump');
+      if(pending&&axis!==pending.dir)pending=null;
+      if(tap&&offer&&offer.tick===live.tick&&offer.dir===axis&&!pending)pending=offer;
+      if(pending){
+        jump=live.tick===pending.at;
+        if(jump)pending=null;
+      }
       const key=showcase?traverseKey(plan.dir,jumpPreview(plan,live,plan.dir)?.perfect):
-        traverseKey(axis,tap||actions.includes('jump'));
+        traverseKey(axis,jump);
       tap=false;
       live=runTraverse(plan,live,key);
       history.push(key);
@@ -46,8 +75,10 @@ export function makeTraverseSession(plan,previous,showcase=false){
   }
   function view(){
     const target=nextStop(plan,live);
-    return {live,target,ended,showcase,ghost:showcase?null:pace[live.tick],
-      preview:target&&Math.abs(target.at-live.x)<540?jumpPreview(plan,live):null};
+    const preview=target&&Math.abs(target.at-live.x)<540?
+      approach(plan,live,assisted&&!showcase):null;
+    offer=preview?.wait?{tick:live.tick,at:live.tick+preview.wait,dir:live.face}:null;
+    return {live,target,ended,showcase,ghost:showcase?null:pace[live.tick],preview};
   }
-  return {set,release,frame,view};
+  return {set,release,frame,view,aim};
 }
