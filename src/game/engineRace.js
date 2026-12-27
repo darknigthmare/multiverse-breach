@@ -1,3 +1,5 @@
+import { startingRivals } from './kart/kartStartingGrid.js';
+import { racePanorama,projectPanorama } from './kart/kartPanorama.js';
 import { makeCrossingDriver } from './kart/kartDriverPalette.js';
 import { makePassages, crossPassage, drawPassage, passageHint } from './kart/kartPassages.js';
 import { hazardOffset, rivalItem, rivalPlan } from './kart/kartRivals.js';
@@ -670,6 +672,8 @@ export class EngineRace {
     const start = this.track.start || { x: 480, y: 474, angle: -Math.PI / 2 };
     const startRoad = closestPointOnPath(this.track.waypoints, start.x, start.y, this.track.roadWidth);
     const startAngle = startRoad.angle;
+    this.gridHeading=startAngle;
+    this.panorama2D=undefined;
     this.time = 0;
     this.countdown = 2.6;
     this.raceState = 'countdown';
@@ -739,11 +743,8 @@ export class EngineRace {
         angle: heading
       };
     };
-    this.opponents = [
-      this.createKart({ id: 'bastion', name: 'Bastion Korr', color: '#ffb15c', kartSpec: getKartForHero('arca_bastion'), ...gridSlot(40, -1), ai: true, laneOffset: -26, maxSpeed: 244 }),
-      this.createKart({ id: 'loom', name: 'Loom Ivara', color: '#d9b6ff', kartSpec: getKartForHero('arca_loom'), ...gridSlot(40, 1), ai: true, laneOffset: 22, maxSpeed: 252 }),
-      this.createKart({ id: 'sable', name: 'Sable Orison', color: '#e74c3c', kartSpec: getKartForHero('arca_sable'), ...gridSlot(80, 0), ai: true, laneOffset: 8, maxSpeed: 238 })
-    ];
+    this.opponents = startingRivals(this.track.universe,this.player.kartSpec)
+      .map(({behind,side,...rival})=>this.createKart({...rival,...gridSlot(behind,side)}));
   }
 
   createKart({
@@ -2075,6 +2076,7 @@ export class EngineRace {
     this.kartLiveryImages.clear();
     this.driverImages.clear();
     this.driverBusts.clear();
+    this.panorama2D=undefined;
     this.referenceLap = null;
     this.onTrialRecord = null;
     this.trial = null;
@@ -2218,6 +2220,9 @@ export class EngineRace {
         ctx.stroke();
       }
     }
+
+    if(this.panorama2D===undefined)this.panorama2D=racePanorama(this.track,environment,ctx.canvas?.ownerDocument);
+    if(this.panorama2D)projectPanorama(ctx,this.panorama2D,this.player.angle-this.gridHeading,this.width,horizon);
 
     // Very large sky landmarks form the 2D panorama. This is a simplified
     // silhouette of the shared landmark, not another canonical scene asset.

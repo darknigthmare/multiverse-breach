@@ -89,9 +89,8 @@ float shafts(vec3 origin, vec3 end, float dist, float mu) {
 export const KART_MESH_FRAGMENT = FILM + SHADOW + `
 varying vec3 vWorld;
 varying vec3 vNormal;
-#ifdef KART_FILM
-varying float vLocalHeight;
-#endif
+varying vec3 vChassis;
+uniform vec2 uRacePaint;
 varying vec4 vColor;
 uniform vec3 uEye;
 uniform vec3 uFog;
@@ -175,7 +174,7 @@ void main() {
 #endif
   if (uMaterial == 8.0) {
     // Thin amber tips scatter more transmitted light than the dense core.
-    float thickness = 1.0 - abs(vLocalHeight);
+    float thickness = 1.0 - abs(vChassis.y);
     float back = max(dot(-light, view), 0.0);
     float wrap = max(0.0, 0.35 - dot(normal, light));
     color += vec3(1.0, 0.41, 0.085) * exp(-2.6 * thickness)
@@ -232,6 +231,26 @@ void main() {
     float emissive = smoothstep(0.56, 0.94, max(max(vColor.r, vColor.g), vColor.b));
     color = mix(color, vColor.rgb, emissive * 0.8);
   }
+  if (uMaterial == 5.0 && uRacePaint.x > 0.5) {
+    // Team marks are in model space. They follow all steering, rolling and
+    // boost transforms. Player liveries and the original meshes stay untouched.
+    float shell = smoothstep(.34,.48,vChassis.y) * (1.-smoothstep(1.05,1.3,vChassis.y));
+    float rear = smoothstep(.63,1.22,vChassis.z);
+    float side = abs(vChassis.x);
+    float x = uRacePaint.x<1.5 ? side-.26 :
+      (uRacePaint.x<2.5 ? side+.12*vChassis.z-.48 : min(abs(side-.11),abs(side-.53)));
+    float band = abs(x);
+    float trim = (1.-smoothstep(.069,.09,band))*shell;
+    float mark = (1.-smoothstep(.038,.06,band))*shell;
+    color = mix(color, vec3(.022,.035,.075),trim*.88);
+    color = mix(color, vec3(.85,.96,1.)*.92,mark*.90);
+    float edgeLight = (1.-smoothstep(.060,.105,abs(vChassis.y-.64))) *
+      smoothstep(.39,.50,side)*(1.-smoothstep(.66,.77,side))*rear;
+    float vent = (1.-smoothstep(.23,.29,side)) *
+      (1.-smoothstep(.095,.132,abs(vChassis.y-.58)))*rear;
+    color = mix(color,vec3(.025,.038,.06),vent*.90);
+    color += edgeLight*mix(vec3(1.,.04,.01),vec3(.1,.77,1.),uRacePaint.y);
+  }
   if (uMaterial == 5.0 || uMaterial == 4.0) {
     float rim = 1.0 - abs(dot(view, normal));
     float shine = pow(max(dot(normal, normalize(view + light)), 0.0), 26.0);
@@ -274,6 +293,8 @@ void main() {
 export const KART_SKY_FRAGMENT = FILM + `
 varying vec2 vUv;
 uniform vec3 uSky;
+uniform vec3 uStripInfo;
+uniform sampler2D uPanorama;
 #ifdef KART_FILM
 uniform float uNight;
 #endif
@@ -284,6 +305,7 @@ uniform vec3 uVertical;
 void main() {
   vec2 screen = 2.0 * vUv - 1.0;
   vec3 ray = normalize(uForward + screen.x * uHorizontal + screen.y * uVertical);
+  ray.y *= uStripInfo.z;
   float height = max(0.0, ray.y);
   float darkSky = 1.0 - smoothstep(0.13, 0.44, dot(uSky, vec3(0.21,0.72,0.07)));
   vec3 color = mix(uFog, uSky * (1.0 - 0.34 * height), smoothstep(0.0, 0.30, height));
@@ -307,5 +329,18 @@ void main() {
 #ifdef KART_FILM
   color = filmic(color*mix(vec3(1.),vec3(.39,.66,1.),uNight));
 #endif
+  if (uStripInfo.x > .5 && ray.y > -.05 && ray.y < .34) {
+    // The branch cut of atan would otherwise make adjacent fragments sample
+    // the smallest mip level at the ±π seam. Keep it behind the camera.
+    vec2 front = uForward.xz;
+    float heading = dot(front,front)>.0001
+      ? atan(front.y,front.x)+atan(front.x*ray.z-front.y*ray.x,dot(front,ray.xz))
+      : azimuth;
+    vec4 farLayer = texture2D(uPanorama, vec2(heading / 6.2831853 + uStripInfo.y, ray.y * 2.54648 + .13));
+    float exposure = mix(.97, .61, darkSky);
+    vec3 surface = farLayer.rgb * exposure + uFog * farLayer.a * .14;
+    float visibility = smoothstep(-.05,-.005,ray.y) * (1.-smoothstep(.272,.34,height));
+    color = color * (1.-farLayer.a*visibility) + surface*visibility;
+  }
   gl_FragColor = vec4(color, 1.0);
 }`;

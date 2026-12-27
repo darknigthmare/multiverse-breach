@@ -40,6 +40,7 @@ with sync_playwright() as pw:
           return [renderer.getTelemetry(), canvas.toDataURL(), gl.getError()];
         }""")
         assert not error, error
+        assert stats['panoramaWidth']==2048 and not stats['panoramaError'],stats
         (args.output / (name+'.png')).write_bytes(base64.b64decode(data.split(',')[1]))
         print(name, json.dumps(stats))
         return stats
