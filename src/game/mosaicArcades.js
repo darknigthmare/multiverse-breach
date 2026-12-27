@@ -3,13 +3,13 @@ import { getUniverseHubId } from './mosaicHubId.js';
 import { interiorFor } from './mosaicInterior.js';
 import { worksiteFor } from './mosaicWorksites.js';
 
+import { arcWidth, arcHeight, arcX, arcY, delta, stepsBetween, tileAt } from './mosaicArcadesGrid.js';
+import { stationFloor, stationGoal, stationContact, stationStep, dutyAt } from './mosaicArcadesStation.js';
+
 // A walkable street between the two workshop doors. Parcels, change and
 // glass tokens live only for one crossing. Saving stores input, never a
 // claimed payout or an arbitrary position in the main city.
-export const arcWidth=43,arcHeight=19;
-export const arcX=p=>p%arcWidth,arcY=p=>Math.floor(p/arcWidth);
-export const tileAt=(x,y)=>x+y*arcWidth;
-const delta={L:-1,R:1,U:-arcWidth,D:arcWidth};
+export { arcWidth, arcHeight, arcX, arcY, tileAt };
 const cache=new WeakMap();
 export const arcLimit=480;
 export function arcadePlan(room){
@@ -137,7 +137,6 @@ export function residentAt(walker,turn){
   const n=walker.route.length;
   return walker.route[(walker.offset+walker.direction*Math.floor(turn/walker.speed)%n+n)%n];
 }
-const stepsBetween=(p,q)=>Math.abs(arcX(p)-arcX(q))+Math.abs(arcY(p)-arcY(q));
 const nearestStairs=new WeakMap();
 export function nextStair(plan,s){
   const cached=nearestStairs.get(s);
@@ -178,16 +177,18 @@ export const arcadeOpen=(plan,p,turn)=>!plan.bridges.has(p) || (turn+plan.bridge
 export const arcadeFloor=(plan,p,high=false)=>high?!!arcadeRoofs(plan).tiles[p]:'.i+='.includes(plan.tiles[p]);
 export const enterArcade=(plan,wing)=>({wing,turn:0,at:plan.end[wing],sold:0,glass:0,high:false,lights:0,beam:false});
 export function arcadeGoal(plan,s){
+  if(s.level)return stationGoal(plan,s).at;
   if(!s.high)return s.sold===3?plan.end[1-s.wing]:plan.shops[s.wing?2-s.sold:s.sold].till;
   if(s.beam)return nextStair(plan,s);
   const walker=roofResident(plan,s);
   return walker?residentAt(walker,s.turn):arcadeRoofs(plan).beacon;
 }
-export const atArcadeExit=(plan,s)=>!s.high && s.sold===3 && s.at===plan.end[1-s.wing];
-export const atArcadeGoal=(plan,s)=>stepsBetween(arcadeGoal(plan,s),s.at)<=(s.high && s.lights!==7?1:0);
+export const atArcadeExit=(plan,s)=>!s.level && !s.high && s.sold===3 && s.at===plan.end[1-s.wing];
+export const atArcadeGoal=(plan,s)=>s.level?stationContact(plan,s):stepsBetween(arcadeGoal(plan,s),s.at)<=(s.high && s.lights!==7?1:0);
 
 export function arcadeStep(plan,s,key){
   if(s.turn>=arcLimit)return s;
+  if(s.level || key==='N')return stationStep(plan,s,key);
   if(key==='H'){
     if(!arcadeRoofs(plan).stairs.includes(s.at))return s;
     return {...s,turn:s.turn+1,high:!s.high};
@@ -218,13 +219,14 @@ export function arcadeStep(plan,s,key){
 
 // A tap chooses a path through visible floor. A blocked crossing stops
 // movement. Only an explicit wait or a detour advances the clock.
-export function arcadePath(plan,from,target,high=false){
-  if(!Number.isInteger(target) || !arcadeFloor(plan,target,high))return null;
+export function arcadePath(plan,from,target,high=false,level=null){
+  const floor=p=>level?stationFloor(plan,level,p):arcadeFloor(plan,p,high);
+  if(!Number.isInteger(target) || !floor(target))return null;
   if(from===target)return '';
   const seen=new Set([from]),queue=[[from,'']];
   for(const [p,steps] of queue)for(const key of ['L','R','U','D']){
     const q=p+delta[key];
-    if(seen.has(q)||!arcadeFloor(plan,q,high))continue;
+    if(seen.has(q)||!floor(q))continue;
     if(q===target)return steps+key;
     queue.push([q,steps+key]);
     seen.add(q);
@@ -235,14 +237,16 @@ export function arcadePath(plan,from,target,high=false){
 // Plan to meet a moving resident at the nearest reachable point on their
 // patrol. The player can interrupt this walk just as they can downstairs.
 export function residentPath(plan,s){
-  const walker=roofResident(plan,s);
+  const walker=s.level?stationGoal(plan,s).worker:roofResident(plan,s);
   if(!walker)return null;
+  const position=t=>s.level?dutyAt(walker,t).at:residentAt(walker,t);
+  const floor=p=>s.level?stationFloor(plan,s.level,p):arcadeFloor(plan,p,true);
   const seen=new Set([s.at]),queue=[[s.at,'']];
   for(const [p,steps] of queue){
-    if(stepsBetween(p,residentAt(walker,s.turn+steps.length))<=1)return steps;
+    if(stepsBetween(p,position(s.turn+steps.length))<=1)return steps;
     for(const key of ['L','R','U','D']){
       const q=p+delta[key];
-      if(seen.has(q)||!arcadeFloor(plan,q,true))continue;
+      if(seen.has(q)||!floor(q))continue;
       queue.push([q,steps+key]);
       seen.add(q);
     }
@@ -269,7 +273,9 @@ export function arcadeRecord(progress,id,room,wing){
   if(!s)return null;
   const extra=entry.gold && replay(plan,wing,entry.gold);
   const light=entry.beacon && replay(plan,wing,entry.beacon);
-  return {best:s.turn,gold:extra?.glass===7?extra.turn:0,beacon:light?.beam?light.turn:0};
+  const repair=entry.station && replay(plan,wing,entry.station);
+  return {best:s.turn,gold:extra?.glass===7?extra.turn:0,beacon:light?.beam?light.turn:0,
+    station:repair?.repaired?repair.turn:0};
 }
 
 export function transactArcade(progress,id,room,wing,command){
@@ -289,6 +295,8 @@ export function transactArcade(progress,id,room,wing,command){
   if(!s)return null;
   const old=progress.cityArcades?.[id]?.[wing];
   const entry={world,best:record && record.best<=s.turn?old.best:command.moves};
+  if(record?.station)entry.station=old.station;
+  if(s.repaired && (!record?.station || s.turn<record.station))entry.station=command.moves;
   if(record?.beacon)entry.beacon=old.beacon;
   if(s.beam && (!record?.beacon || s.turn<record.beacon))entry.beacon=command.moves;
   if(record?.gold)entry.gold=old.gold;

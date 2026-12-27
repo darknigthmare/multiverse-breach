@@ -5,6 +5,8 @@
 
 Cette bible rassemble le concept, le canon original et les règles transversales aujourd’hui dispersés entre les données, dossiers de contenu et rapports du projet. Les bibles de fidélité artistique et le dossier des vingt univers OC restent des références spécialisées. Les éléments ci-dessous sont soit présents dans les sources consultées, soit identifiés comme intentions ou critères de production. Aucun résultat de test historique n’est présenté comme réexécuté pour cette rédaction.
 
+**Le fil de cuivre et les gares du 27 décembre 2026** · [Relevé et complétion](bible/README.md#ajouts-depuis-024e7c1e) · [La gare des trois comptoirs](bible/CITE.md#la-gare-des-trois-comptoirs) · [Tenues et accessoires](bible/README.md#vestiaire--veille-des-embruns) · [Escortes, courses et binôme](bible/TERRAINS.md#traques-kart-et-extraction-en-binôme) · [Jouer au Quai Zéro](bible/courrier.html) · [Rendu du Kart](bible/TERRAINS.md#éclairage-cinéma-du-kart-3d)
+
 **Le quai Zéro et les toits du 26 décembre 2026** · [Jouer au courrier](bible/courrier.html) · [Les lettres de la Route X](bible/README.md#les-hirondelles-du-quai-zéro) · [Les terrasses](bible/CITE.md#le-signal-des-toits) · [Les défis Aube et Crépuscule](bible/TERRAINS.md#vitraux--aube-et-crépuscule) · [Le vestiaire des trois derniers trios](bible/README.md#neuf-tenues-de-terrain-et-les-uniformes-de-secours)
 
 **Arcades, défis et collections du 26 décembre 2026** · [Livraisons de la Cité](bible/CITE.md#les-arcades) · [Vétéran et Cauchemar](bible/TERRAINS.md#traques--vétéran-et-cauchemar) · [Vitraux](bible/TERRAINS.md#vitraux-de-la-cité) · [Échanger les calques du vestiaire](bible/README.md#expéditions-dans-les-525-univers)

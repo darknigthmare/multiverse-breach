@@ -1,3 +1,4 @@
+import { hazardOffset, rivalItem, rivalPlan } from './kart/kartRivals.js';
 import { crossGlassLane,drawGlassLane,glassPaths } from './glassChallenges.js';
 import { raceKartFrame } from './kart/kartProjection.js';
 import { paletteSpriteImage } from './spritePalette.js';
@@ -960,6 +961,16 @@ export class EngineRace {
     if(previousCountdown>0 && this.countdown===0 && this.glassTrack?.trackId===this.track.id){
       this.player.shield=Math.max(this.player.shield,this.glassTrack.seconds);
     }
+    // Sable launches from the back row with the same perfectly timed start
+    // available to the player. A passing rival creates a wake even on tracks
+    // where all three slower karts used to stay behind for the entire race.
+    if (previousCountdown > 0 && this.countdown === 0) {
+      const sprinter = this.opponents.find(kart => kart.id === 'sable');
+      if (sprinter) {
+        sprinter.boost = Math.max(sprinter.boost, .95);
+        sprinter.speed = Math.max(sprinter.speed, 176);
+      }
+    }
     if (previousCountdown > 0 && this.countdown === 0 && this.startBoostWindow) {
       this.player.boost = Math.max(this.player.boost, 0.95);
       this.player.speed = Math.max(this.player.speed, 176);
@@ -982,12 +993,10 @@ export class EngineRace {
         const normalX = -dy / len;
         const normalY = dx / len;
         
-        const amp = (this.track.roadWidth || 104) * 0.36;
-        const speed = 2.2 + (hazard.phase || 0) * 0.42;
-        const offset = Math.sin(this.hazardTime * speed + (hazard.phase || 0)) * amp;
-        
+        const offset = hazardOffset(hazard, this.hazardTime, this.track.roadWidth || 104);
         return {
           ...hazard,
+          lateralBase: (hazard.baseX - road.x) * normalX + (hazard.baseY - road.y) * normalY,
           x: hazard.baseX + normalX * offset,
           y: hazard.baseY + normalY * offset,
           temporary: hazard.temporary == null ? undefined : hazard.temporary - dt
@@ -1175,36 +1184,34 @@ export class EngineRace {
     const target = this.getTrackPointAhead(road, lookAhead) || this.track.waypoints[kart.waypoint];
     const nextTarget = this.getTrackPointAhead(road, lookAhead + 42) || target;
     const laneAngle = Math.atan2(nextTarget.y - target.y, nextTarget.x - target.x) + Math.PI / 2;
+    const bend = angleDelta(road.angle, laneAngle - Math.PI / 2);
+    if (!kart.rivalPlan || (kart.thinkIn -= dt) <= 0) {
+      kart.rivalPlan = rivalPlan(this, kart, road, bend);
+      kart.thinkIn = kart.rivalPlan.reaction;
+    }
+    kart.racingLane = lerp(kart.racingLane ?? kart.laneOffset, kart.rivalPlan.target, Math.min(1, dt * 7));
     const targetWithLane = {
-      x: target.x + Math.cos(laneAngle) * kart.laneOffset,
-      y: target.y + Math.sin(laneAngle) * kart.laneOffset
+      x: target.x + Math.cos(laneAngle) * kart.racingLane,
+      y: target.y + Math.sin(laneAngle) * kart.racingLane
     };
     kart.waypoint = ((target.segmentIndex ?? road.segment) + 1) % this.track.waypoints.length;
     const desired = Math.atan2(targetWithLane.y - kart.y, targetWithLane.x - kart.x);
     const delta = angleDelta(kart.angle, desired);
-    const difficultyWave = Math.sin(this.time * 0.9 + kart.laneOffset) * 0.16;
     kart.aiInput = {
       accel: true,
       manualAccel: false,
-      brake: Math.abs(delta) > 1.25 && kart.speed > 185,
-      turn: clamp(delta * 1.35 + difficultyWave, -1, 1),
+      brake: (Math.abs(delta) > 1.25 || (Math.abs(bend) > 1.58 && Math.abs(delta) > .84)) && kart.speed > kart.rivalPlan.brakeAt,
+      turn: clamp(delta * 1.35, -1, 1),
       drift: Math.abs(delta) > 0.62 && kart.speed > 145
     };
-    if (this.shouldAiUseItem(kart, delta)) {
+    if (this.shouldAiUseItem(kart, delta, bend)) {
       this.useKartItem(kart);
     }
     this.updateKart(kart, dt);
   }
 
-  shouldAiUseItem(kart, turnDelta) {
-    if (!kart.item || kart.itemCooldown > 0 || this.countdown > 0) return false;
-    const nearPlayer = distance(kart, this.player) < 175;
-    if (kart.item === 'boost') return kart.rank >= 2 && Math.abs(turnDelta) < 0.7;
-    if (kart.item === 'shield' || kart.item === 'anchor') return kart.rank === 1 || kart.hitCooldown > 0;
-    if (kart.item === 'trap') return this.player.progress <= kart.progress && nearPlayer;
-    if (kart.item === 'pulse') return nearPlayer;
-    if (kart.item === 'mirror') return kart.rank >= 3 || this.player.progress > kart.progress + 0.15;
-    return this.player.progress >= kart.progress - 0.08;
+  shouldAiUseItem(kart, turnDelta, bend = 0) {
+    return rivalItem(this, kart, turnDelta, bend);
   }
 
   getPlayerInput() {
@@ -1277,6 +1284,7 @@ export class EngineRace {
   }
 
   reanchorKartRoute(kart, road) {
+    if (kart.ai) kart.rivalPlan = null;
     if (this.trial && kart === this.player) this.trial.cut = true;
     const points = this.track.waypoints;
     const anchored = projectPointToSegment(points[road.segment], points[(road.segment + 1) % points.length], kart.x, kart.y);

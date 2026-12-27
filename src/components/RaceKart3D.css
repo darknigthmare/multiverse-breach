@@ -1,5 +1,5 @@
 .kart-catalog-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.kart-catalog-filters input, .kart-catalog-filters select, .kart-camera-setting select {
+.kart-catalog-filters input, .kart-catalog-filters select, .kart-camera-setting select, .kart-lighting select {
   min-width: 0; min-height: 44px; flex: 1 1 180px; padding: 9px 11px;
   border: 1px solid #8ae0da55; border-radius: 4px; color: #e6f5f5; background: #091623; font: inherit;
 }
@@ -336,3 +336,9 @@
 .kart-inspector button:focus-visible { outline:3px solid #f4c578;outline-offset:-3px }
 .kart-inspector-parts { display:grid;gap:3px;padding:8px 11px;text-align:left;color:#c1ddde;font-size:13px;line-height:1.45 }
 .kart-inspector-parts b { color:#81e7cd }
+
+.kart-lighting { display:grid; gap:5px; margin:0 0 12px; }
+.kart-lighting label { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.kart-lighting select { min-height:44px; width:auto; }
+.kart-lighting small { color:#bbdcde; font-size:14px; line-height:1.35; }
+.kart-presentation-choice .kart-lighting { margin:0; flex-basis:100%; }

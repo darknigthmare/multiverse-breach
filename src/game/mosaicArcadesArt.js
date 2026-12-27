@@ -3,24 +3,11 @@ import { districtSiteFor } from './districtRpgSites.js';
 import { paintDistrictSky } from './districtSkyline.js';
 import { paintScout } from './mosaicInteriorPieces.js';
 
+import { ink,paper,mint,sun,red,px,py,box,panel,gem,glow,badge,stair,resident } from './mosaicArcadesPaint.js';
+import { paintStation, paintStationMap } from './mosaicArcadesStationArt.js';
+
 // Each block occupies 24 working pixels. The viewport samples this street
 // on whole pixels and the little plan maps the same collision cells at 6 px.
-const ink='#070f22',paper='#fff4cd',mint='#78ffd9',sun='#ffce62',red='#ff7762';
-const px=p=>arcX(p)*24+12,py=p=>arcY(p)*24+12;
-const box=(c,x,y,w,h,t)=>{c.fillStyle=t;c.fillRect(x,y,w,h);};
-function panel(c,x,y,w,h,body,light){
-  box(c,x,y,w,h,ink);box(c,x+1,y+1,w-2,h-3,body);
-  box(c,x+1,y+1,w-2,1,light);box(c,x+1,y+1,1,h-3,light);
-}
-function gem(c,x,y,r,t){
-  for(let i=0;i<r;i++)box(c,x-r+i,y-i,2*(r-i),2*i+1,t);
-}
-function glow(c,x,y,r,t){
-  const g=c.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,t+'7f');g.addColorStop(1,t+'00');
-  box(c,x-r,y-r,2*r,2*r,g);
-}
-
 function paving(c,plan,k,p){
   const [stone,base,light,trim,kind]=plan.palette;
   const n=(plan.stamp+p*271)%35;
@@ -170,11 +157,6 @@ function building(c,plan,shop){
   }
   panel(c,-20,-18,40,34,shade,trim);
 }
-function badge(c,x,y,number,color){
-  panel(c,x-9,y-9,19,20,ink,color);
-  c.textAlign='center';c.font='bold 14px sans-serif';c.fillStyle=color;c.fillText(number,x,y+5);
-}
-
 export function paintArcadeBase(canvas,plan){
   canvas.width=arcWidth*24;canvas.height=arcHeight*24;
   const c=canvas.getContext('2d');
@@ -187,18 +169,6 @@ export function paintArcadeBase(canvas,plan){
   sky.width=432;sky.height=144;
   paintDistrictSky(sky.getContext('2d'),districtSiteFor(plan.room.world));
   return sky;
-}
-
-function stair(c,p,above){
-  const x=px(p),y=py(p),color='#99daff';
-  panel(c,x-10,y-10,21,22,'#1d3962',color);
-  for(let j=0;j<4;j++)box(c,x-7+j*3,y+5-j*3,4,2,color);
-  c.save();
-  c.translate(x+(above?4:-4),y+(above?4:-4));
-  if(above)c.scale(-1,-1);
-  box(c,-1,-1,2,6,paper);
-  for(let j=0;j<4;j++)box(c,-j,-4+j,j*2+1,1,paper);
-  c.restore();
 }
 
 // The walls under the southern eaves, brass deck tiles and shaded street
@@ -290,38 +260,6 @@ export function paintArcadeDeck(canvas,plan){
   for(const p of roof.stairs)stair(c,p,true);
 }
 
-function resident(c,x,y,style,color,lit,bob){
-  const coat=['#a94359','#2a8e8f','#5b59ac','#b95736','#357190','#876044'][style];
-  const face=['#fcc892','#c68459','#83533d'][style%3];
-  box(c,x-8,y+5,16,5,'#020a1c99');
-  box(c,x-5,y+2,4,6,ink);box(c,x+1,y+2,4,6,ink);
-  panel(c,x-7,y-6,14,11,coat,color);
-  box(c,x-2,y-5,3,8,paper);box(c,x-6,y+1,12,2,sun);
-  box(c,x-6,y-15,12,11,ink);box(c,x-5,y-13,10,7,face);
-  box(c,x-3,y-11,2,3,ink);box(c,x+2,y-11,2,3,ink);
-  switch(style){
-    case 0:
-      box(c,x-9,y-15,18,3,ink);box(c,x-5,y-19,10,5,coat);box(c,x-5,y-16,10,1,sun);break;
-    case 1:
-      box(c,x-6,y-16,12,4,color);box(c,x+3,y-19,2,4,sun);box(c,x-4,y-15,3,2,paper);break;
-    case 2:
-      for(let k=0;k<5;k++)box(c,x-2-k*2,y-18+k,4+k*4,2,k===4?ink:sun);break;
-    case 3:
-      box(c,x-7,y-17,14,5,coat);box(c,x-5,y-19,10,2,sun);box(c,x-8,y-12,3,7,coat);break;
-    case 4:
-      box(c,x-6,y-16,12,3,color);box(c,x-7,y-13,14,4,ink);box(c,x-5,y-12,10,2,mint);break;
-    default:
-      box(c,x-6,y-18,12,5,ink);box(c,x-7,y-15,14,2,sun);box(c,x+4,y-20,2,5,mint);
-  }
-  box(c,x+7,y-7,1,10,ink);
-  panel(c,x+6,y-4,6,8,lit?ink:sun,lit?mint:paper);
-  if(!lit)glow(c,x+9,y,12,sun);
-  if(lit){
-    box(c,x-4,y-23,2,2,mint);box(c,x-2,y-21,2,2,mint);
-    for(let i=0;i<5;i++)box(c,x+i,y-22-i,2,2,mint);
-  }else gem(c,x,y-25+bob,4,sun);
-}
-
 function rooftop(c,plan,s,deck,frame,bob,mix){
   const roof=arcadeRoofs(plan);
   const [stone,,,trim]=plan.palette;
@@ -366,7 +304,7 @@ function rooftop(c,plan,s,deck,frame,bob,mix){
   }
 }
 
-export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck){
+export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck,station){
   const width=c.canvas.width/2,strip=44,h=c.canvas.height/2-strip;
   const u=Math.round(px(s.at)*mix+px(previous)*(1-mix));
   const v=Math.round(py(s.at)*mix+py(previous)*(1-mix));
@@ -378,6 +316,28 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck){
   c.imageSmoothingEnabled=false;
   c.drawImage(sky,Math.floor(x*.1),32,360,107,0,0,width,strip);
   c.beginPath();c.rect(0,strip,width,h);c.clip();c.translate(-x,strip-y);
+  if(s.level){
+    c.drawImage(station,x,y,width,h,x,y,width,h);
+    paintStation(c,plan,s,previous,frame,mix,bob,u);
+  }else{
+    street(c,plan,s,base,deck,x,y,width,h,goal,u,v,frame,bob,mix);
+  }
+  const active=Math.abs(px(goal)-u)<=126 && Math.abs(py(goal)-v)<=96;
+  if(active && s.at!==goal)gem(c,px(goal),py(goal)-14+bob,4,sun);
+  c.save();c.translate(u,v);
+  box(c,-10,5,20,7,'#010412a6');
+  c.translate(0,-3+(previous!==s.at&&mix<1?-2:0));c.scale(.37,.37);paintScout(c,outfit);c.restore();
+  if(s.beam){
+    glow(c,u-10,v-12,9,mint);
+    gem(c,u-10,v-12+bob,3,mint);
+    box(c,u-11,v-13+bob,2,2,paper);
+  }
+  if(s.sold>0 && s.sold<3)panel(c,u+5,v-1,9,10,s.sold===1?'#e98c46':'#d75969',paper);
+  c.restore();
+  return {x,y:y-strip,strip};
+}
+
+function street(c,plan,s,base,deck,x,y,width,h,goal,u,v,frame,bob,mix){
   c.drawImage(base,x,y,width,h,x,y,width,h);
   for(const track of plan.tracks){
     const t=track.x*24+12;
@@ -411,6 +371,10 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck){
       box(c,gx-10,gy-21,20,5,sun);
       badge(c,gx,gy,number,col);
       glow(c,gx,gy,19,col);
+      // The golden counter and the violet station pass share a threshold.
+      panel(c,gx+10,gy-9,11,14,'#5e4188','#ddbcff');
+      for(const dx of [12,17])box(c,gx+dx,gy-6,2,8,paper);
+      for(let j=0;j<4;j++)box(c,gx+13+j,gy-5+j,1,2,paper);
     }
     if(near)for(const d of [-3,3])stair(c,tileAt(shop.x+d,shop.y),false);
     for(const door of shop.door){
@@ -422,22 +386,10 @@ export function paintArcade(c,plan,s,base,sky,outfit,frame,previous,mix,deck){
     const gy=py(p)+bob;glow(c,px(p),gy,18,mint);gem(c,px(p),gy,10,ink);gem(c,px(p),gy,8,mint);
     gem(c,px(p),gy,5,'#296497');gem(c,px(p)-1,gy-1,3,paper);
   }
-  const active=Math.abs(px(goal)-u)<=126 && Math.abs(py(goal)-v)<=96;
-  if(active && s.at!==goal)gem(c,px(goal),py(goal)-14+bob,4,sun);
-  c.save();c.translate(u,v);
-  box(c,-10,5,20,7,'#010412a6');
-  c.translate(0,-3+(previous!==s.at&&mix<1?-2:0));c.scale(.37,.37);paintScout(c,outfit);c.restore();
-  if(s.beam){
-    glow(c,u-10,v-12,9,mint);
-    gem(c,u-10,v-12+bob,3,mint);
-    box(c,u-11,v-13+bob,2,2,paper);
-  }
-  if(s.sold>0 && s.sold<3)panel(c,u+5,v-1,9,10,s.sold===1?'#e98c46':'#d75969',paper);
-  c.restore();
-  return {x,y:y-strip,strip};
 }
 
 export function paintArcadeMap(c,plan,s){
+  if(s.level)return paintStationMap(c,plan,s);
   const roof=arcadeRoofs(plan);
   if(s.high){
     for(const [p,kind] of roof.tiles.entries()){

@@ -1,3 +1,7 @@
+import {
+  SHADOW_SIZE, KART_SUN, makeShadow, freeShadow, DEPTH_VERTEX, DEPTH_FRAGMENT, lightMatrix,
+  MAX_PARTICLES, writeKartParticles, PARTICLE_VERTEX, PARTICLE_FRAGMENT
+} from './kartLighting.js';
 import { paletteSpriteImage } from '../spritePalette.js';
 import { MIRELLE_COMPLETE_SPRITES } from '../spriteAssets.js';
 import { rallyLift } from './kartRally.js';
@@ -24,10 +28,16 @@ uniform mat4 uModel;
 uniform vec4 uTint;
 varying vec3 vWorld;
 varying vec3 vNormal;
+#ifdef KART_FILM
+varying float vLocalHeight;
+#endif
 varying vec4 vColor;
 void main() {
   vec4 world = uModel * vec4(aPosition, 1.0);
   vWorld = world.xyz;
+#ifdef KART_FILM
+  vLocalHeight = aPosition.y;
+#endif
   vNormal = normalize((uModel * vec4(aNormal, 0.0)).xyz);
   vColor = aColor * uTint;
   gl_Position = uViewProjection * world;
@@ -185,6 +195,8 @@ export class KartRenderer3D {
     if (!canvas?.getContext) throw new Error('A separate canvas is required for the 3D kart renderer.');
     this.canvas = canvas;
     this.options = options;
+    this.quality = options.quality || 'standard';
+    this.reducedMotion = options.reducedMotion ?? globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.cameraMode = options.cameraMode === 'overview' ? 'overview' : 'chase';
     this.disposed = false;
     this.contextLost = false;
@@ -254,6 +266,10 @@ export class KartRenderer3D {
     this.programs.add(this.spriteProgram.program);
     this.skyProgram = createProgram(gl, SKY_VERTEX, SKY_FRAGMENT, ['aPosition'], ['uSky', 'uFog', 'uForward', 'uHorizontal', 'uVertical']);
     this.programs.add(this.skyProgram.program);
+    this.standardSky = this.skyProgram;
+    this.standardMesh = this.meshProgram;
+    this._initParticles();
+    this.setQuality(this.quality);
     this.surfaceTexture = gl.createTexture();
     if (!this.surfaceTexture) throw new Error('WebGL could not allocate the kart surface texture.');
     gl.bindTexture(gl.TEXTURE_2D, this.surfaceTexture);
@@ -271,6 +287,121 @@ export class KartRenderer3D {
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  _initParticles() {
+    this.particles = new Float32Array(MAX_PARTICLES * 8);
+    this.instancing = this.gl.getExtension?.('ANGLE_instanced_arrays');
+    if (!this.instancing) return;
+    try {
+      this.particleProgram = createProgram(this.gl, PARTICLE_VERTEX, FRAGMENT_PRECISION + PARTICLE_FRAGMENT,
+        ['aPosition', 'aPoint', 'aTint'], ['uViewProjection', 'uEye', 'uFog', 'uFogRange']);
+      this.programs.add(this.particleProgram.program);
+      this.particleBuffer = this._buffer(this.particles);
+    } catch {
+      this.instancing = null;
+    }
+  }
+
+  setQuality(value) {
+    this.quality = value === 'cinematic' ? value : 'standard';
+    if (this.contextLost || this.disposed) return;
+    const gl = this.gl;
+    this.meshProgram = this.standardMesh;
+    this.skyProgram = this.standardSky;
+    if (this.quality !== 'cinematic') return;
+    if (!this.film && !this.filmError) {
+      try {
+        if (!gl.getShaderPrecisionFormat?.(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision)
+          throw new Error('highp');
+        this.shadow = makeShadow(gl);
+        if (!this.shadow) throw new Error('framebuffer');
+        const film = '#define KART_FILM\n';
+        const compile = (...args) => {
+          const result = createProgram(gl, ...args);
+          this.programs.add(result.program);
+          return result;
+        };
+        const mesh = compile(film + MESH_VERTEX, film + MESH_FRAGMENT, Object.keys(this.standardMesh.attributes),
+          [...Object.keys(this.standardMesh.uniforms), 'uLight', 'uShadow', 'uTexel', 'uSun']);
+        const sky = compile(SKY_VERTEX, film + SKY_FRAGMENT, ['aPosition'], [...Object.keys(this.standardSky.uniforms), 'uSun']);
+        const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition'], ['uLightModel']);
+        this.film = { mesh, sky, depth };
+      } catch (error) {
+        this.filmError = error.message;
+        freeShadow(gl, this.shadow);
+        this.shadow = null;
+        this.options.onQualityFallback?.(error.message);
+      }
+    }
+    if (this.film) {
+      this.meshProgram = this.film.mesh;
+      this.skyProgram = this.film.sky;
+    }
+  }
+
+  _shadowPass(engine) {
+    const gl = this.gl, program = this.film.depth;
+    this.sunMatrix = lightMatrix(engine.player, this.scene.terrain);
+    const cast = (mesh, model, range = mesh) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
+      this._attribute(program.attributes.aPosition, 3, 40, 0);
+      gl.uniformMatrix4fv(program.uniforms.uLightModel, false, multiply4(this.sunMatrix, model));
+      gl.drawArrays(gl.TRIANGLES, range.start || 0, range.count);
+      this.drawCalls++; this.shadowDraws++; this.triangles += range.count / 3;
+    };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadow.frame);
+    try {
+      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+      gl.disable(gl.BLEND); gl.disable(gl.DITHER); gl.depthMask(true);
+      gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(program.program);
+      for (const layer of this.scene.layers) {
+        if (layer.material === 'scenery' || layer.material === 'road') cast(this.sceneMesh, this.identity, layer);
+      }
+      for (const racer of [engine.player, ...(engine.opponents || [])]) {
+        const height = kartJumpHeight(racer.air) + (engine.rally ? rallyLift(engine.rally.forks, racer) : 0);
+        const pose = kartWorldMatrix(racer, KART_MODEL_SCALE, height + .7, this.scene.terrain);
+        cast(this._kartMesh(racer.kartSpec, racer), pose);
+      }
+    } finally {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.clearColor(0, 0, 0, 0); gl.enable(gl.DITHER); gl.enable(gl.BLEND);
+    }
+  }
+
+  _drawParticles(engine, diamond) {
+    const gl = this.gl, ext = this.instancing, data = this.particles;
+    const spray = this.cinematic && !this.reducedMotion && this.cameraMode === 'chase';
+    const count = writeKartParticles(data, engine, this.scene.terrain, spray);
+    this.sprayCount = count - Math.min(80, engine.particles?.length || 0);
+    this.instanceCount = ext ? count : 0;
+    if (!count) return;
+    gl.depthMask(false);
+    if (!ext) {
+      for (let i = 0; i < count * 8; i += 8) {
+        const pose = multiply4(translation4(data[i], data[i + 1], data[i + 2]), scale4(data[i + 3]));
+        this._drawMesh(diamond, pose, data.subarray(i + 4, i + 8), 0);
+      }
+    } else {
+      const program = this.particleProgram, a = program.attributes;
+      gl.useProgram(program.program); this._sharedUniforms(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, diamond.buffer);
+      this._attribute(a.aPosition, 3, 40, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.particleBuffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, 8 * count));
+      this._attribute(a.aPoint, 4, 32, 0);
+      this._attribute(a.aTint, 4, 32, 16);
+      ext.vertexAttribDivisorANGLE(a.aPoint, 1);
+      ext.vertexAttribDivisorANGLE(a.aTint, 1);
+      ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, diamond.count, count);
+      ext.vertexAttribDivisorANGLE(a.aPoint, 0);
+      ext.vertexAttribDivisorANGLE(a.aTint, 0);
+      this.drawCalls++; this.triangles += diamond.count / 3 * count;
+      gl.useProgram(this.meshProgram.program);
+    }
+    gl.depthMask(true);
   }
 
   _buffer(data) {
@@ -394,6 +525,7 @@ export class KartRenderer3D {
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
     gl.useProgram(program.program); gl.bindBuffer(gl.ARRAY_BUFFER, this.skyBuffer);
     this._attribute(program.attributes.aPosition, 2, 8, 0);
+    if (this.cinematic) gl.uniform3fv(program.uniforms.uSun, KART_SUN);
     gl.uniform3fv(program.uniforms.uSky, colorRgba(this.scene.environment.sky).slice(0, 3));
     gl.uniform3fv(program.uniforms.uFog, this.scene.haze);
     const forward = normalize3(this.camera.target.map((v, i) => v - this.camera.eye[i]));
@@ -503,7 +635,9 @@ export class KartRenderer3D {
       if (fragment.collected) continue;
       contact(fragment, 6);
       const pose = multiply4(place(fragment, 11 + Math.sin(time * 3 + fragment.x) * 2), rotationY4(time));
+      if (this.cinematic) this.gl.uniform1f(this.meshProgram.uniforms.uMaterial, KART_MATERIAL.amber);
       this._drawMesh(diamond, multiply4(pose, scale4(5, 9, 5)), '#f4d88c', 0.3);
+      if (this.cinematic) this.gl.uniform1f(this.meshProgram.uniforms.uMaterial, 0);
     }
     for (const hazard of engine.track.hazards || []) {
       const radius = clamp((Number(hazard.r) || 16) * 0.42, 7, 18);
@@ -533,10 +667,7 @@ export class KartRenderer3D {
     for (const projectile of engine.projectiles || []) {
       this._drawMesh(diamond, multiply4(place(projectile, 9), scale4(5, 5, 5)), '#f7aef4', 0);
     }
-    for (const particle of (engine.particles || []).slice(-80)) {
-      const alpha = clamp((Number(particle.life) || 0) * 2.4, 0, 1);
-      this._drawMesh(diamond, multiply4(place(particle, 4 + alpha * 7), scale4(1.5)), colorRgba(particle.color, alpha), 0);
-    }
+    this._drawParticles(engine, diamond);
     // Ground cues use depth testing and transparent surfaces; the collision
     // radii and timings still belong to the actual EngineRace surface zones.
     this.gl.depthMask(false);
@@ -756,7 +887,9 @@ export class KartRenderer3D {
     this.resize();
     this._updateCamera(engine, dt);
     const gl = this.gl;
-    this.drawCalls = 0; this.triangles = 0;
+    this.drawCalls = 0; this.triangles = 0; this.shadowDraws = 0;
+    this.cinematic = this.meshProgram === this.film?.mesh;
+    if (this.cinematic) this._shadowPass(engine);
     gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this._drawSky();
     gl.useProgram(this.meshProgram.program); this._sharedUniforms(this.meshProgram);
@@ -764,6 +897,15 @@ export class KartRenderer3D {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.surfaceTexture);
     gl.uniform1i(u.uGrain, 0);
+    if (this.cinematic) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.shadow.texture);
+      gl.uniform1i(u.uShadow, 1);
+      gl.uniformMatrix4fv(u.uLight, false, this.sunMatrix);
+      gl.uniform3fv(u.uSun, KART_SUN);
+      gl.uniform1f(u.uTexel, 1 / SHADOW_SIZE);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     gl.uniform1f(u.uClearance, this.cameraMode === 'overview' ? 0 : 138);
     for (const layer of this.scene.layers) {
       gl.uniform1f(u.uMaterial, KART_MATERIAL[layer.material]);
@@ -788,6 +930,9 @@ export class KartRenderer3D {
       renderer: 'webgl-3d', contextLost: this.contextLost, disposed: this.disposed,
       cameraMode: this.cameraMode, frames: this.frames, drawCalls: this.drawCalls, triangles: this.triangles,
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
+      quality: this.meshProgram === this.film?.mesh ? 'cinematic' : 'standard', qualityFallback: this.filmError || null,
+      instances: this.instanceCount || 0, spray: this.sprayCount || 0, shadowDraws: this.shadowDraws || 0,
+      shadowSize: this.shadowDraws ? SHADOW_SIZE : 0,
       routeChoices: this.visibleChoices || 0, surfaceTextures: this.surfaceTexture ? 1 : 0,
       linkLights: this.linkLights || 0,
       ghostDrawn: Boolean(this.ghostVisible),
@@ -800,6 +945,8 @@ export class KartRenderer3D {
   }
 
   _dropInvalidResources() {
+    this.film = null; this.shadow = null; this.filmError = null;
+    this.instancing = null; this.particleProgram = null; this.particleBuffer = null;
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
     this.enabledAttributes.clear();
     this.sceneMesh = null;
@@ -811,6 +958,7 @@ export class KartRenderer3D {
     // deleteBuffer detaches its attribute pointers without disabling them.
     // A later renderer on this canvas must be able to draw its sky first.
     for (const location of this.enabledAttributes) this.gl.disableVertexAttribArray(location);
+    freeShadow(this.gl, this.shadow);
     if (this.surfaceTexture) this.gl.deleteTexture(this.surfaceTexture);
     for (const buffer of this.buffers) this.gl.deleteBuffer(buffer);
     for (const program of this.programs) this.gl.deleteProgram(program);

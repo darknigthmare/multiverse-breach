@@ -1,0 +1,56 @@
+.gear-bench{
+  margin:0 0 16px;
+  padding:0 clamp(8px,2vw,16px);
+  background:linear-gradient(112deg,#11293a,#0c1424 65%);
+  color:#e4f4ff;
+  border:1px solid #406482;
+  border-radius:12px;
+  font:14px/1.45 system-ui,sans-serif;
+  overflow-wrap:anywhere;
+  container-type:inline-size;
+}
+.character-wardrobe .gear-bench summary{
+  min-height:44px;
+  padding:10px 0;
+  color:#7ff8ec;
+  font:700 16px/1.45 system-ui,sans-serif;
+  cursor:pointer;
+}
+.gear-bench summary span{display:inline-block;font-size:13px;font-weight:500;color:#bdd1e2;margin-inline:8px}
+.gear-fit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 14px}
+.gear-fit figure{
+  flex:1 1 152px;
+  border:1px solid #386279;
+  background:radial-gradient(ellipse at 48% 32%,#2c506a,#09121e 79%);
+  border-radius:10px;
+  margin:0;
+  min-width:0;
+  text-align:center;
+  padding:12px 0;
+}
+.gear-fit canvas{display:block;width:min(100%,196px);height:auto;margin:auto;image-rendering:pixelated}
+.gear-fit figcaption{font-size:13px;margin:6px 0;color:#d9ebff}
+.gear-fit>div{flex:2 1 240px;min-width:0}
+.gear-fit p{font-size:14px;line-height:1.45;margin:4px 0}
+.gear-slot{margin-top:12px;padding-left:9px;border-left:3px solid var(--seam,#345065)}
+.gear-slot label{color:var(--seam,#f1f8ff);font-weight:650}
+.gear-slot select{
+  display:block;
+  width:100%;
+  min-height:44px;
+  padding:4px;
+  border:1px solid #7494b5;
+  border-radius:6px;
+  background:#132639;
+  color:#fff;
+  font:500 14px/1.45 system-ui,sans-serif;
+}
+.character-wardrobe .gear-slot button{min-height:44px;margin:3px 4px 0 0}
+.character-wardrobe .gear-slot .gear-apply{background:var(--seam);color:#061925;font-weight:700}
+
+@container (max-width:380px){
+  .gear-fit figure{padding-block:5px}
+  .gear-fit canvas{width:min(100%,140px)}
+  .gear-fit p,.gear-slot select{font-size:13px}
+  .gear-slot{margin-top:8px}
+}

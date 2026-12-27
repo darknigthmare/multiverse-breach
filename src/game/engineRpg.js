@@ -1113,7 +1113,7 @@ export class EngineRpg {
       else value = 0;
       return { id: rpgUnitId(unit), effect: profile.effect, cleansedStatuses: getRpgCleansableStatuses(unit, profile.cleanses), amount: Math.round(value), min: profile.effect === 'damage' ? calculateRpgDamage(unit, previewDamage, 0.9, true, damageSource) : Math.round(value), max: profile.effect === 'damage' ? calculateRpgDamage(unit, previewDamage, 1.1, true, damageSource) : Math.round(value) };
     });
-    if ((this.originalFinale || this.hunt?.armor) && profile.effect === 'damage') {
+    if ((this.originalFinale || this.hunt?.armor || this.hunt?.escortOrder) && profile.effect === 'damage') {
       for (const [i, target] of resolved.targets.entries()) {
         const floor = encounterHpFloor(this, target);
         if (!floor) continue;
@@ -2317,7 +2317,7 @@ export class EngineRpg {
     }
 
     // Keep environmental damage and bypasses from skipping a campaign phase.
-    if (this.originalFinale || this.hunt?.armor) {
+    if (this.originalFinale || this.hunt?.armor || this.hunt?.escortOrder) {
       for (const boss of this.enemies) {
         const floor = encounterHpFloor(this, boss);
         if (floor && boss.currentHp < floor) {

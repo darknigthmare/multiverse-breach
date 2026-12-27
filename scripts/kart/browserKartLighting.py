@@ -1,0 +1,108 @@
+"""Exercise the actual race renderer in Chromium, including optional WebGL 1 paths."""
+import argparse
+import base64
+import json
+from pathlib import Path
+import subprocess
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser()
+parser.add_argument('--output', type=Path, default=Path('/tmp/kart-lighting'))
+parser.add_argument('--chromium', default='/usr/bin/chromium')
+args = parser.parse_args()
+args.output.mkdir(exist_ok=True, parents=True)
+bundle = subprocess.check_output(['node', '--input-type=module', '-e', """
+  import { build } from 'vite';
+  const id = process.cwd()+'/lighting-fixture.js';
+  const source = `
+    import {EngineRace} from '/src/game/engineRace.js';
+    import {KartRenderer3D} from '/src/game/kart/kartRenderer3D.js';
+    import {getKartUniverseTrackId} from '/src/game/kart/kartTracks.js'; globalThis.Fixture={EngineRace,KartRenderer3D,getKartUniverseTrackId};`;
+  const result = await build({configFile:false,base:'/',publicDir:false,logLevel:'error',plugins:[{
+    name:id, resolveId: key=>key===id?id:null, load:key=>key===id?source:null
+  }],build:{write:false,assetsInlineLimit:0,rolldownOptions:{input:id,output:{format:'es'}}}});
+  process.stdout.write(result.output.find(chunk=>chunk.isEntry).code);
+"""], cwd=root, text=True)
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=args.chromium,
+        args=['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'])
+    page = browser.new_page(viewport={'width':960, 'height':540})
+    page.on('pageerror', lambda e: print(e.stack))
+    page.route('**/*',lambda route: route.fulfill(content_type='text/html; charset=utf-8',body='<html></html>'))
+    page.goto('http://127.0.0.1/')
+    page.set_content('<style>body{margin:0}</style><canvas width="960" height="540"></canvas>')
+    page.route('**/fixture.js', lambda route: route.fulfill(content_type='application/javascript; charset=utf-8', body=bundle))
+    page.add_script_tag(type='module',url='http://127.0.0.1/fixture.js')
+    page.evaluate("""() => {
+      const {EngineRace,KartRenderer3D,getKartUniverseTrackId}=Fixture;
+      window.canvas=document.querySelector('canvas');
+      window.gl=canvas.getContext('webgl',{preserveDrawingBuffer:true,alpha:false});
+      window.race=new EngineRace(960,540,()=>{},getKartUniverseTrackId('Nexus de Convergence'),{},null,null,{scouting:true});
+      const p=race.player;
+      for(const driver of [p,...race.opponents])driver.kartSpec={...driver.kartSpec,driverSprite:null};
+      race.time=1.5; p.drift=.4; p.speed=184;
+      race.particles=Array.from({length:80},(_,i)=>({x:p.x+38*Math.cos(i),y:p.y+38*Math.sin(i),color:'#ffc36c',life:.32}));
+      window.renderer=new KartRenderer3D(canvas);
+    }""")
+
+    def frame(name):
+        stats, data, error = page.evaluate("""() => {
+          renderer.draw(race);
+          return [renderer.getTelemetry(), canvas.toDataURL(), gl.getError()];
+        }""")
+        assert not error, error
+        (args.output / (name+'.png')).write_bytes(base64.b64decode(data.split(',')[1]))
+        print(name, json.dumps(stats))
+        return stats
+
+    baseline = frame('baseline')
+    page.evaluate("renderer.setQuality('cinematic')")
+    film = frame('cinematic')
+    assert baseline['instances'] == 80 and not baseline['shadowDraws']
+    assert film['instances'] == 104 and film['spray'] == 24
+    assert film['shadowDraws'] == 6 and film['shadowSize'] == 1024
+    assert film['drawCalls'] == baseline['drawCalls'] + film['shadowDraws']
+    assert film['quality'] == 'cinematic', film.get('qualityFallback')
+    assert page.evaluate("""() => {
+      const ext=gl.getExtension('ANGLE_instanced_arrays');
+      for (let i=0;i<gl.getParameter(gl.MAX_VERTEX_ATTRIBS);i++)
+        if (gl.getVertexAttrib(i,ext.VERTEX_ATTRIB_ARRAY_DIVISOR_ANGLE)) return false;
+      const data=new Uint8Array(1024*1024*4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,renderer.shadow.frame);
+      gl.readPixels(0,0,1024,1024,gl.RGBA,gl.UNSIGNED_BYTE,data);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      return data.some((v,i)=>i%4===0 && v<250) && data.some((v,i)=>i%4===0 && v===255);
+    }""")
+    page.evaluate("""() => {
+      renderer.setQuality('standard');
+      window.before=JSON.stringify([race.player.x,race.player.y,race.time,race.player.lap]);
+    }""")
+    assert frame('standard-return')['drawCalls'] == baseline['drawCalls']
+    page.evaluate("""async () => {
+      renderer.setQuality('cinematic');
+      const ext=gl.getExtension('WEBGL_lose_context');
+      await new Promise(resolve=>{
+        canvas.addEventListener('webglcontextrestored',resolve,{once:true});
+        canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),50),{once:true});
+        ext.loseContext();
+      });
+    }""")
+    restored=frame('restored')
+    assert restored['shadowDraws'] == 6 and restored['instances'] == 104
+    page.evaluate("""() => {
+      renderer.dispose();
+      const get=gl.getExtension.bind(gl);
+      gl.getExtension=n=> n==='ANGLE_instanced_arrays'? null : get(n);
+      gl.checkFramebufferStatus=()=>gl.FRAMEBUFFER_UNSUPPORTED;
+      window.renderer=new Fixture.KartRenderer3D(canvas,{quality:'cinematic'});
+    }""")
+    fallback=frame('fallback')
+    assert fallback['instances']==0 and fallback['qualityFallback']=='framebuffer'
+    assert fallback['drawCalls']==baseline['drawCalls']+79 and fallback['triangles']==baseline['triangles']
+    assert page.evaluate("""() => {
+      renderer.dispose();
+      return before===JSON.stringify([race.player.x,race.player.y,race.time,race.player.lap]) && !gl.getError();
+    }""")
+    print('ANGLE, depth, quality switch, context restoration and fallback OK')
+    browser.close()

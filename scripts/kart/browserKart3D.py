@@ -53,6 +53,8 @@ def main():
                     page.get_by_role('combobox', name='Univers des circuits').select_option(universe)
                     # Pick the curated universe circuit, not a legacy Nexus loop.
                     page.locator('.race-track-option[data-track-id^="kart-"]').first.click()
+                    if name == 'nexus-desktop':
+                        page.locator('[data-kart-quality]').select_option('cinematic')
                     page.screenshot(path=str(out / f'{name}-grid.png'))
                     page.get_by_role('button', name='VALIDER LA GRILLE', exact=True).click()
                     page.wait_for_function('window.__raceLifecycle?.engine?.renderer3D?.getTelemetry().frames > 3')
@@ -118,6 +120,11 @@ def main():
                     paused = page.evaluate('window.__raceLifecycle.snapshot()')
                     page.wait_for_timeout(150)
                     assert page.evaluate('window.__raceLifecycle.snapshot()') == paused
+                    if name == 'nexus-desktop':
+                        assert report['chase']['shadowDraws'] == 6 and not report['chase']['spray']
+                        page.locator('[data-kart-quality]:visible').select_option('standard')
+                        page.wait_for_function('window.__raceLifecycle.engine.renderer3D.quality === "standard"')
+                        assert page.evaluate('window.__raceLifecycle.snapshot()') == paused
                     page.get_by_role('combobox', name='Caméra', exact=True).select_option('overview')
                     page.keyboard.press('Escape')
                     expect(garage).to_be_focused()

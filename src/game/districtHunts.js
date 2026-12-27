@@ -21,14 +21,21 @@ export const huntSpecies={
 
 export const huntLevels=[['Normal','Normal'],['Vétéran','Veteran'],['Cauchemar','Nightmare']];
 const validTier=tier=>Number.isInteger(tier)&&tier>=0&&tier<huntLevels.length;
-export function huntStage(world,progress={},tier=0){
+// One escort order for each form. The other counters remain available for
+// survival, but do not release the archive from that form.
+export const huntEscortOrders=[
+  {response:'rally',pad:1,label:['Soigne la garde','Heal the guard']},
+  {response:'strike',pad:0,label:['Brise les chaînes','Break the chains']},
+  {response:'risk',pad:2,label:['Referme la faille','Seal the rift']}
+];
+export function huntStage(world,progress={},tier=0,escort=false){
   if(!Object.hasOwn(contracts,world) || !validTier(tier) || tier>huntTier(progress,world)+1)return null;
   const {site,room}=watchPlan(world);
   const [fr,en]=huntSpecies[site.mode];
   const id=contracts[world];
   const crest=!!sanctumRecord(progress?.mosaicCharacterMissions,getUniverseHubId(world),room).best;
   const mastery=watchMastery(progress,watchPlan(world)).some(Boolean);
-  return {id,huntTier:tier,stageKey:'hunt-'+id+(tier?'-'+tier:''),universe:world,mode:'RPG',name:fr+' · '+site.title[0],
+  return {id,huntTier:tier,...(tier&&escort?{huntEscort:true}:{}),stageKey:'hunt-'+id+(tier?'-'+tier+(escort?'-escort':''):''),universe:world,mode:'RPG',name:fr+' · '+site.title[0],
     displayName:{fr,en},bossName:fr,districtHunt:true,huntSupport:{crest,mastery},
     difficulty:['Easy','Hard','Expert'][tier],unlockClears:0,countsTowardCampaign:false,
     disableHazards:true,disableItems:true,enemyRosterExclusive:true,
@@ -38,17 +45,19 @@ export function huntStage(world,progress={},tier=0){
 export function huntPlan(stage){
   if(!stage?.districtHunt || !Object.hasOwn(contracts,stage.universe) || contracts[stage.universe]!==stage.id ||
     stage.customBattle || stage.isCustomBattle || stage.finalGameBoss || stage.isSurvival ||
-    !validTier(stage.huntTier??0) || !districtRpgSite(stage))return null;
+    (stage.huntEscort && !stage.huntTier) || !validTier(stage.huntTier??0) || !districtRpgSite(stage))return null;
   const {room,archive,distance}=watchPlan(stage.universe);
   const site=districtSiteFor(stage.universe);
   const creature=huntSpecies[site.mode];
   const {seed}=room;
-  return {site,seed,creature,archive,distance,tier:stage.huntTier??0,crest:stage.huntSupport?.crest===true,mastery:stage.huntSupport?.mastery===true};
+  return {site,seed,creature,archive,distance,tier:stage.huntTier??0,escort:!!stage.huntTier&&stage.huntEscort===true,crest:stage.huntSupport?.crest===true,mastery:stage.huntSupport?.mastery===true};
 }
 
 export function huntBrief(plan,lang){
   const fr=lang==='fr',i=fr?0:1;
   return [fr?'Protège « '+plan.archive[0]+' » des trois métamorphoses.':'Protect “'+plan.archive[1]+'” through three transformations.',
+    plan.escort ? (fr?'À chaque phase, pare puis exécute la riposte indiquée. Secours, Frappe et enfin Risque avec son écho. Brise aussi tous les sceaux.':
+      'Parry, then use the marked counter in each phase. Rally, Strike, then Risk with its echo. Break all seals too.') :
     plan.tier ? (fr?'Reproduis la séquence, puis choisis 1 pour frapper, 2 pour soigner ou 3 pour doubler la mise. Brise les sceaux à chaque phase.':
       'Match the sequence, then pick 1 to strike, 2 to heal, or 3 to double down. Break the seals each phase.') :
     fr?'Reproduis les numéros dans l’ordre avant l’impact. Chaque parade riposte et réactive les bornes.':'Match the numbers in order before impact. Each parry counters and resets the markers.',
@@ -101,6 +110,7 @@ export function huntReward(progress,stage,result,summary){
   const world=stage.universe;
   const tier=stage.huntTier??0;
   if(tier!==(summary.tier??0) || tier>huntTier(progress,world)+1)return progress;
+  if(!stage.huntEscort && summary.escorted!==undefined)return progress;
   const old=huntRecord(progress,world,tier);
   const grade=huntGrade(summary);
   const keep=old && 'CBAS'.indexOf(old.grade)>='CBAS'.indexOf(grade);
@@ -110,6 +120,10 @@ export function huntReward(progress,stage,result,summary){
       summary.stars!==3 || ![summary.breaks,summary.rallies,summary.risks].every(n=>Number.isSafeInteger(n)&&n>=0) ||
       summary.breaks+summary.rallies+summary.risks!==summary.blocks ||
       summary.blocks+summary.risks<summary.seals || typeof summary.assisted!=='boolean')return progress;
+    if(stage.huntEscort && (summary.escorted!==3 || !summary.breaks || !summary.rallies || !summary.risks))return progress;
+    if(old?.escort || stage.huntEscort){
+      record.escort=old?.escort==='manual' || (stage.huntEscort&&!summary.assisted)?'manual':'assisted';
+    }
     const time=Math.min(summary.time,old?.time??Infinity);
     const challenges=progress.huntChallenges;
     return {...progress,lastHunt:world,lastHuntTier:tier,huntChallenges:{
@@ -158,11 +172,15 @@ export class DistrictHunt{
     this.plan=plan;
     this.blocks=0;this.misses=0;this.stars=0;this.turn=0;
     this.ward=plan.crest;
+    this.escorted=0;
     this.assisted=false;
     this.time=0;this.seals=0;this.rallies=0;this.risks=0;this.breaks=0;
   }
+  get escortOrder(){
+    return this.plan.escort && this.phase>this.escorted ? huntEscortOrders[this.phase-1] : null;
+  }
   hpFloor(boss){
-    return this.armor && boss?.huntPhase===this.phase ? Math.ceil(boss.maxHp*this.armor*.25) : 0;
+    return boss?.huntPhase===this.phase ? Math.max(this.escortOrder?1:0,Math.ceil(boss.maxHp*this.armor*.25)) : 0;
   }
   beginPhase(engine){
     this.phase=engine.wave;
@@ -246,7 +264,7 @@ export class DistrictHunt{
     const assistAt=choice?120:this.plan.tier?72-this.cursor*12:48-this.cursor*12;
     if(e.autoBattle && this.ticks===assistAt){
       this.assisted=true;
-      this.pick(e,choice?0:this.order[this.cursor]);
+      this.pick(e,choice?(this.escortOrder?.pad??0):this.order[this.cursor]);
     }else if(!this.ticks)this.resolve(e,false);
   }
   resolve(e,ok,response='block'){
@@ -256,6 +274,7 @@ export class DistrictHunt{
     this.result=ok?response:this.ward?'ward':'miss';
     if(ok){
       this.blocks++;
+      if(this.escortOrder?.response===response)this.escorted++;
       if(!this.awarded){this.stars++;this.awarded=true;}
       boss.atb=0;
       boss.rpgGuardTicks=0;
@@ -302,6 +321,7 @@ export class DistrictHunt{
   summary(id){
     const result={mode:'Hunt',id,phase:this.phase,blocks:this.blocks,misses:this.misses,stars:this.stars,assisted:this.assisted};
     if(!this.plan.tier)return result;
+    if(this.plan.escort)result.escorted=this.escorted;
     return {...result,tier:this.plan.tier,time:this.time,seals:this.seals,breaks:this.breaks,rallies:this.rallies,risks:this.risks};
   }
 }

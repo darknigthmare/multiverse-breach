@@ -1,3 +1,4 @@
+import { hasAccessories, readNexusGear } from './wardrobeAccessories.js';
 import { resolveSentinel } from './crewSentinel.js';
 import { resolveMantle } from './expeditionMantles.js';
 import { inlayKeys, planInlay, archiveBadge } from './wardrobeInlays.js';
@@ -166,6 +167,11 @@ export function wardrobeInsignia(actor,inventory=[],catalogue){
     });
 }
 
+export function wardrobeAccessories(actor, inventory, catalogue) {
+  if (!actor || actor.sourceLocked || actor.sourceSceneId) return [];
+  return [...wardrobeInlays(actor, inventory), ...wardrobeInsignia(actor, inventory, catalogue)];
+}
+
 function ownedInlay(actor,id,inventory){
   if(typeof id!=='string' || !id.startsWith('wardrobe-v1:') || !id.includes(':inlay-'))return null;
   const options=id.includes(':inlay-badge-')?wardrobeInsignia(actor,inventory):wardrobeInlays(actor,inventory);
@@ -176,6 +182,19 @@ const LEGACY_COLOR_KEYS=['primaryColor','secondaryColor','weaponColor','color'];
 export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={}) {
   if(!actor || !wardrobeActorKey(actor))return actor;
   if(!selectedId || selectedId==='default' || options.sourceLocked)return actor;
+  if (hasAccessories(selectedId)) {
+    if (actor.sourceLocked || actor.sourceSceneId) return actor;
+    const { outfit, beacon, wake } = readNexusGear(actor, selectedId);
+    // Historical palette IDs are resolved separately by applyPlayerAppearance.
+    // Nesting one here must never bypass the palette ownership check.
+    const dressed = applyActorAppearance(actor, outfit, {}, options);
+    const choices = wardrobeAccessories(actor, options.inventory);
+    const find = id => choices.find(item => item.unlocked && item.id === id);
+    const lamp = find(beacon), trail = find(wake);
+    return lamp || trail ? { ...dressed, nexusGear: {
+      actorId: actor.id, universe: actor.universe, beacon: lamp, wake: trail
+    } } : dressed;
+  }
   const sentinel=resolveSentinel(actor,selectedId);
   if(sentinel)return {...actor,sentinelId:sentinel.id,
     activeSkin:{id:sentinel.id,name:sentinel.name,colors:{},kind:'crew-sentinel',canonical:false}};
@@ -209,6 +228,7 @@ export function applyActorAppearance(actor,selectedId,legacyCatalog={},options={
   return {...actor,...colors,activeSkin:skin,spritePalette:skin};
 }
 export function wardrobeSelectionStatus(actor,selectedId,inventory) {
+  if (hasAccessories(selectedId)) selectedId = readNexusGear(actor, selectedId).outfit;
   if(resolveSentinel(actor,selectedId))return 'CREW_SENTINEL';
   if(resolveMantle(actor,selectedId))return 'ANIMATED_MANTLE';
   if(ownedInlay(actor,selectedId,inventory))return 'NEXUS_INLAY';

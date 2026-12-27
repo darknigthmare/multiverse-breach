@@ -61,7 +61,11 @@ code{font-size:.84rem;color:var(--dim)}
 #mantles .tools{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
 #mantles .tools>*{flex:1 1 7rem;min-width:0}
 #mantles h3{margin:.2rem 0}
-#mantles,#pieces{padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
+#accessories{margin:1rem 0}
+#accessories canvas{display:block;width:100%;margin:.5rem auto;max-width:160px;image-rendering:pixelated;background:repeating-conic-gradient(#2c3b4e 0% 25%,#314358 0% 50%) 0 0/24px 24px}
+#accessories button{width:100%}
+#accessories select{text-overflow:ellipsis}
+#mantles,#pieces,#accessories{padding:1rem;background:#111f2e;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
 #pieces .pair{margin:.5rem 0}
 #pieces canvas{width:100%;height:auto;max-width:320px;display:block;margin:auto;border-radius:.4rem;image-rendering:pixelated}
 #pieces select{text-overflow:ellipsis}
@@ -133,6 +137,15 @@ code{font-size:.84rem;color:var(--dim)}
   </div>
   <div class="pair"></div>
   <p class="small">Chaque PNG transparent contient quatre images de 64 × 56 px en ligne. L’attache du col se situe à 32 px du bord gauche et à 12 px du haut de chaque image. Les fichiers contiennent uniquement la pièce.</p>
+ </section>
+ <section id="accessories" hidden>
+  <h2>Balise et sillage</h2>
+  <p>Choisis un motif pour chaque emplacement. Les deux premiers sont inclus. Les autres accompagnent le droit de tenue du porteur et peuvent être portés sur n’importe quelle tenue.</p>
+  <div class="pair">
+   <div><label>Balise d’épaule<select></select></label><canvas width="40" height="40"></canvas><button type="button">Exporter la balise PNG</button></div>
+   <div><label>Sillage au sol<select></select></label><canvas width="108" height="40"></canvas><button type="button">Exporter le sillage PNG</button></div>
+  </div>
+  <p class="small">Chaque PNG transparent contient quatre images alignées. Pour un personnage de 100 px tourné vers la droite, place le centre de la balise 42 px à gauche et 81 px au-dessus des pieds. Centre le sillage sous les pieds et masque-le pendant les sauts et les chutes.</p>
  </section>
  <section id="pieces">
   <h2>Finitions du vestiaire</h2>
@@ -278,26 +291,61 @@ function fitSwatches(record){
    select.onchange();
  }
 }
+function fitAccessories(record){
+ const area=byId('accessories'),samples=record&&maps[record.id];
+ area.hidden=!samples?.length;
+ if(area.hidden)return;
+ for(const [index,select] of area.querySelectorAll('select').entries()){
+   select.replaceChildren(...samples.map((key,i)=>new Option(fabric[key][0],i,false,index===i)));
+   const canvas=select.closest('div').querySelector('canvas'),button=select.closest('div').querySelector('button');
+   const {width,height}=canvas;
+   select.onchange=()=>{
+     const [label,cloth,thread,,key,mark]=fabric[samples[+select.value]];
+     canvas.setAttribute('aria-label',label);
+     const sheet=document.createElement('canvas');
+     sheet.width=4*width;
+     sheet.height=height;
+     const ctx=sheet.getContext('2d');
+     for(let frame=0;frame<4;frame++){
+       ctx.setTransform(1,0,0,1,width*(frame+.5),height/2);
+       (index?paintWake:paintBeacon)(ctx,{key,mark,cloth,thread},frame*32);
+     }
+     const sample=canvas.getContext('2d');
+     sample.clearRect(0,0,width,height);
+     sample.drawImage(sheet,0,0);
+     button.onclick=()=>{
+       const link=document.createElement('a');
+       link.download=record.id+(index?'-sillage-':'-balise-')+select.value+'.png';
+       link.href=sheet.toDataURL();
+       link.click();
+     };
+   };
+   select.onchange();
+ }
+}
 function fitTides(record){
  const item=record&&tides[record.id],section=byId('tides'),art=byId('field-art'),select=byId('field-fit');
  section.hidden=!item;
  art.replaceChildren();
  if(!item)return;
- section.querySelector('h2').textContent=item.name;
- section.querySelector('p').textContent=item.story;
+ select.querySelector('option[value="watch"]')?.remove();
+ if(item.watch)select.add(new Option('Veille des embruns · Incluse','watch'));
  select.value='-1';
  function draw(){
+   const plate=select.value==='watch'?item.watch:item;
+   section.querySelector('h2').textContent=plate.name;
+   section.querySelector('p').textContent=plate.story;
    const cut=item.variants[Number(select.value)];
    const cloth=cut?'<g transform="matrix('+cut.matrix.join(' ')+')" stroke="#0c1020" stroke-linejoin="round" stroke-width="3">'+
      cut.layers.map(([fill,d])=>'<path fill="'+fill+'" d="'+d+'"/>').join('')+'</g>':'';
-   const svg=item.svg.replace('</svg>',cloth+'</svg>');
+   const svg=plate.svg.replace('</svg>',cloth+'</svg>');
    art.innerHTML=svg;
-   art.setAttribute('aria-label',item.name);
+   art.setAttribute('aria-label',plate.name);
    art.setAttribute('role','img');
    byId('field-download').onclick=()=>{
      const link=document.createElement('a');
      link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-     link.download=record.id+'-'+['terrain','convergence','expedition','nocturne','commando'][select.selectedIndex]+'.svg';
+     link.download=record.id+'-'+['terrain','convergence','expedition','nocturne','commando','veille'][select.selectedIndex]+'.svg';
      link.click();
      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
    };
@@ -310,6 +358,7 @@ function show(){
  fitTides(r);
  fitMantles(r);
  fitSwatches(r);
+ fitAccessories(r);
  byId('prev').disabled=pos<=0;
  byId('next').disabled=pos<0||pos+1>=matches.length;
  byId('position').textContent=r?'Fiche '+(pos+1)+' / '+matches.length:'Aucune fiche';

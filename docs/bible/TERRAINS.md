@@ -512,3 +512,78 @@ python3 scripts/bibleCite/glass.py --paths Vitraux-Aube-Crepuscule.zip
 Dans Chromium, deux sauvegardes locales de test avaient déjà restauré le vitrail du Nexus et terminé un des deux parcours. Les essais ont activé l’autre parcours, téléchargé l’illustration déjà gagnée et vérifié la sélection après rechargement. Les trois modes ont été lancés en français au toucher (390 × 844) et en anglais à la souris (1 280 × 860). Les deux essais tactiques ont sélectionné puis rejoint le premier losange avec passage effectif du compteur de zéro à un. Les rapports de victoire ont été testés séparément par simulation.
 
 Le contrôle hors ligne compare les quatre finitions des 525 compositions. Il a distingué 2 100 dessins et vérifié séparément les trois volets de chacun, soit 6 300 contrôles d’isolation. Sur les exemples de Neon Requiem et du Nexus, la Bible a également livré les 16 PNG demandés à 1 440 × 864 px, cadres et volets compris.
+
+## Traques, Kart et Extraction en binôme
+
+### Traques RPG · Escorte des archives
+
+Une fois le boss d’un quartier vaincu en Normal, ouvrir sa fiche en Vétéran et cocher **Escorte des archives**. La victoire Vétéran ouvre aussi l’option en Cauchemar. Les filtres des Traques permettent de retrouver les escortes accessibles et les réussites. La fiche désigne l’archive locale et conserve le motif de parade de la créature.
+
+| Phase | Ordre | Action attendue après la parade |
+| --- | --- | --- |
+| 1 | Soigner la garde | **2 · Secours** rétablit le groupe et déclenche le soutien propre à la famille du boss. |
+| 2 | Briser les chaînes | **1 · Frappe** libère le passage. |
+| 3 | Refermer la faille | **3 · Risque** exige aussi de réussir l’écho sur les bornes du quartier. |
+
+Une autre riposte peut sauver le groupe ou briser un sceau. Tant que l’ordre reste actif, la créature conserve au moins 1 PV. Chaque sceau restant protège toujours 25 % des PV. En Cauchemar il faut donc parfois plusieurs parades avant de franchir une phase. Les prévisions de dégâts tiennent compte de ces protections. Le bilan distingue les ordres accomplis des sceaux brisés.
+
+Le dossier conserve la meilleure mention d’escorte pour chaque difficulté. Une victoire assistée ne remplace jamais une réussite manuelle. L’automatisme reste plafonné au rang A. Les anciens records et le compagnon équipé sont conservés. Une escorte ne verse aucune monnaie supplémentaire.
+
+### Kart · Trois manières de prendre un virage
+
+Bastion privilégie la marge de sécurité et freine le premier. Loom recalcule sa ligne plus souvent. Sable freine plus tard et accepte des passages plus serrés. Les trois évaluent le déplacement latéral des dangers à l’instant où ils devraient les rejoindre et cherchent une ouverture face à un kart plus lent. La distance est mesurée sur la route connectée, y compris au croisement d’un huit.
+
+Les rivaux réservent leur turbo aux portions dégagées, déclenchent leur protection devant une menace, visent dans l’axe et posent un piège devant un poursuivant. Les décisions passent par la direction, le freinage et les objets ordinaires. Les règles des pistes pacifiques et les épreuves sans adversaires restent en vigueur.
+
+### Zone d’Extinction · Binôme A.R.C.A.
+
+Dans **Extraction**, cocher **Binôme A.R.C.A.** pour partager le même écran, au clavier ou au tactile. J1 se déplace, vise et combat. À chaque balise, J1 utilise **E** ou **Loot** et reste à portée. J2 reproduit un signal de deux, trois puis quatre touches sur **U**, **I**, **O** ou les boutons de la console. L’ordre varie selon le terrain. Une erreur impose une reprise après 0,75 s. Un départ avant la fin de la séquence interrompt l’appel. J1 confirme la liaison avec **E** ou **Loot**.
+
+Entre les appels, J2 choisit un soutien toutes les dix secondes. **U** répare 12 points d’armure jusqu’à 60. **I** ralentit les ennemis pendant quatre secondes. **O** active une tourelle pendant trois secondes. La recharge des soutiens ne retarde jamais la saisie des signaux. La carte et la pause suspendent les délais.
+
+Après trois balises, les deux joueurs doivent encore vaincre le Champion de Trame. Les options de défense des relais et de retour au sas ajoutent leurs conditions habituelles. Le bilan compte les signaux, les soutiens et les erreurs. Une seule récompense d’Extraction est versée. Le choix reste facultatif, local et sans réseau. Il n’y a qu’une caméra et J2 joue l’opérateur.
+
+### Périmètre des vérifications
+
+| Contrôle | Couverture mesurée |
+| --- | --- |
+| Logique des ordres et enregistrement des victoires manuelles et assistées | 1 050 / 1 050 combinaisons de quartier et de difficulté avancée · 100 % |
+| Arrivées des trois rivaux avec le joueur freiné sur la grille | 1 575 / 1 575 sur 525 circuits · 100 % dans cette simulation |
+| Appels du binôme sur les terrains Résonance avec balises de test | 525 / 525 terrains · 100 % des séquences simulées |
+
+La commande `KART_RIVALS_ALL=1 node scripts/modeObjectives.test.mjs` active la vérification des 525 circuits. Ces taux décrivent les scénarios mesurés. Les tests de logique utilisent des combattants et des positions de balises contrôlés. Ils ne mesurent ni la fidélité visuelle, ni la difficulté avec des joueurs humains.
+
+Dans Chromium, une partie Vétéran du Nexus a abouti au rang S en manuel sur ordinateur et au rang A en assistance sur écran mobile émulé. Une Extraction jouée au clavier et à la souris a réuni les trois signaux malgré une erreur volontaire avant la victoire contre le Champion. Le tactile émulé a servi à valider le premier appel. Ces contrôles utilisent une compilation Vite directe et des sauvegardes locales de test. Ils n’établissent pas une victoire en conditions réelles dans chaque quartier.
+
+## Éclairage Cinéma du Kart 3D
+
+Dans **Kart → Vue de course → Éclairage**, choisis **Cinéma**. Le garage permet de revenir à **Standard** sans recommencer la course. Le navigateur mémorise ce réglage localement si le stockage est autorisé. Le jeu démarre en Standard sur un nouveau profil de navigateur. Les deux modes gardent les mêmes trajectoires, chronos, objets, sprites de pilote et commandes.
+
+Pour comparer, lance **Atrium — Tour des Ancres** au Nexus de Convergence. Au départ, observe au sol la traverse du portique et les ombres des karts. Dans un virage, tiens le dérapage et surveille l’arrière des roues. Freine, saute ou passe en vue aérienne pour vérifier que les projections cessent. Le réglage système de réduction des animations les désactive également.
+
+| Technique | Mise en œuvre et limites |
+| --- | --- |
+| Albédo | Teinte de base des sommets et grain répétable du terrain et de la chaussée. Le mode Cinéma convertit cet albédo en lumière linéaire avant éclairage. Les reflets restent séparés. |
+| Instanciation GPU | Une géométrie de particule, un tampon de positions, tailles et couleurs et un appel via ANGLE_instanced_arrays en WebGL 1. Sans cette extension, chaque particule utilise un appel individuel. |
+| Cartographie des ombres | Une caméra solaire orthographique suit les coureurs sur une grille stable. La carte 1 024 × 1 024 reçoit route, décors et châssis. Quatre comparaisons filtrent les ombres. Les ombres de contact restent disponibles. |
+| Diffusion atmosphérique | Approximation de diffusion simple de Rayleigh et de Mie pour le ciel et la brume à distance. Le soleil est commun au ciel, à la piste et aux ombres. |
+| Diffusion sous la surface | Approximation de transmission colorée pour les éclats d’ambre. Les pointes laissent passer davantage de lumière que le cœur. Aucune modification des visages ou des portraits. |
+| Projections de particules | Jusqu’à 24 particules pour les deux roues arrière quand le pilote roule assez vite sur la glace, en terrain meuble ou en dérapage. L’arc dépend du temps de course et du relief. |
+| Rayons de lumière | Six lectures de visibilité dans la carte d’ombres le long du rayon de vue. Les obstacles interrompent localement la lumière dans la brume. |
+| Courbe filmique | Approximation ACES de Krzysztof Narkowicz, suivie de la correction gamma pour la scène et le ciel. Les repères de navigation non éclairés, le pilote 2D et le HUD gardent leurs couleurs. |
+
+La diffusion et les rayons sont des approximations temps réel. Ce rendu vise le moteur WebGL du Kart. Le Kart 2D, la Cité et le FPS conservent leurs moteurs existants. Un échec de précision ou de cible de rendu rétablit l’éclairage Standard. Un appareil sans WebGL peut utiliser la vue 2D.
+
+### Mesure reproductible
+
+Dans Chromium avec SwiftShader, scène de 960 × 540 px au Nexus, quatre châssis, sprites désactivés et 80 particules de course. Les nombres portent sur une image de test. Pour mesurer une cadence, il faudrait des relevés sur les appareils visés.
+
+| Scène | Appels de dessin | Particules en un appel | Passes d’ombres |
+| --- | ---: | ---: | ---: |
+| Standard sans extension | 154 | 0 | 0 |
+| Standard avec extension | 75 | 80 | 0 |
+| Cinéma en dérapage | 81 | 104 | 1, avec six appels |
+
+Les deux premières scènes rendent 25 844 triangles. La baisse de 51,30 % des appels à géométrie égale vient du regroupement des 80 particules. La dernière scène inclut le coût des ombres et du sillage de dérapage. Le contrôle séparé dans le garage utilise les pilotes chargés.
+
+Lancer `npm run test:kart-lighting` avec Chromium et Playwright pour vérifier les profondeurs, les compteurs, le changement de qualité, la perte et la restauration du contexte puis le repli sans extension et sans cible d’ombres. Pour examiner les images, utiliser `npm run test:kart-lighting -- --output /tmp/kart-lighting`. Les calculs de trajectoire et de projection sont couverts par `npm run test:kart`.

@@ -1,3 +1,4 @@
+import { NEXUS_WATCH } from './nexusWatch.js';
 import { NEXUS_TIDES } from './nexusTides.js';
 import { NEXUS_EXPEDITION_OUTFITS } from './nexusExpeditionOutfits.js';
 
@@ -71,15 +72,21 @@ export const NEXUS_FIELD_OUTFITS = Object.freeze([
     'On Route X, Oryn clips the plates still waiting their turn to his apron. By the end of the watch, every name will be on the threshold blade.')
 ]);
 
-const outfits = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES];
+const outfits = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES, ...NEXUS_WATCH];
+const outfitsById = new Map(outfits.map(item => [item.id, item]));
+
+export function nexusOutfitsFor(actor) {
+  return outfits.filter(item => item.heroId === actor?.id && item.universe === actor.universe);
+}
+
 export function nexusOutfitFor(actor) {
   return outfits.find(item => item.heroId === actor?.id && item.universe === actor.universe);
 }
 
 export function resolveNexusOutfit(actor, id) {
   if (!id) return null;
-  const item = nexusOutfitFor(actor);
-  return item?.id === id ? item : null;
+  const item = outfitsById.get(id);
+  return item && item.heroId === actor?.id && item.universe === actor.universe ? item : null;
 }
 
 export function availableNexusEditions(hiddenUniverses = [], disabledHeroes = []) {

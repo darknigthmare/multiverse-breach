@@ -2753,3 +2753,27 @@ node --test scripts/mosaicArcades.test.mjs scripts/mosaicArcadesRoofs.test.mjs
 node scripts/bibleCite/interiors.mjs
 python3 scripts/bibleCite/arcades.py --roofs --url http://127.0.0.1:5173/scripts/fixtures/city-extinction.html
 ```
+
+## La gare des trois comptoirs
+
+Dans chacune des 525 Arcades, une porte violette au comptoir ouvre une halle et un quai. La rue et les toits restent accessibles sans prendre le train. Les trois baies portent le nom des lieux du quartier. Les escaliers bleus se superposent aux deux plans de 43 × 19 cases. Deux passages piétons entre les baies permettent de traverser chaque étage sans billet.
+
+1. Rejoins un comptoir avec **N** puis utilise **N** sur place pour entrer. Dans la halle, suis la receveuse avec **G**. **E** à son contact donne un billet pour les trois arrêts, valable jusqu’à la fin de la tournée.
+2. **H** mène à l’escalier, puis change d’étage sur la dalle bleue. Au quai, **N** rejoint l’embarcadère. Choisis l’arrêt **1**, **2** ou **3** à l’écran ou au clavier. Chaque quai ouvre trois tours sur huit. **T** laisse passer un tour.
+3. Le premier trajet provoque une panne à l’arrivée. Retrouve l’aiguilleur, récupère son fusible et pose-le au relais pendant la coupure de deux tours sur six. Le phare des toits donne un départ immédiat et sécurise la réparation. La ligne réparée reste disponible pendant la tournée.
+4. Regagne la halle avec **H** puis la rue avec **N**. L’insigne ⚡ et le meilleur temps de tournée avec réparation s’enregistrent en terminant la livraison à la porte opposée. Dans le terminal, les filtres *Gare* distinguent les pannes restantes des lignes rétablies, dans chaque sens. Les meilleurs temps de rue, de dorure et de phare restent indépendants.
+
+Les six agents de chaque gare alternent guichet, inspection, déplacement et pause. Seuls les tours de jeu avancent leurs horaires. Les commandes de guidage et les boutons tactiles fonctionnent en français et en anglais. Le plan miniature accepte les destinations au toucher. La pause interrompt la marche et l’option système de réduction des animations supprime les transitions.
+
+| Contrôle automatisé | Couverture |
+| --- | ---: |
+| Halles accessibles d’un bout à l’autre | 525/525 · 100 % · 258 520 dalles |
+| Quais accessibles d’un bout à l’autre | 525/525 · 100 % · 210 367 dalles |
+| Emplois du temps vérifiés sur un cycle complet | 3 150/3 150 · 100 % |
+| Trajets directs entre arrêts, contrôlés aux huit phases de départ | 3 150/3 150 · 100 % |
+| Livraison dorée et ligne rétablie sans phare | 1 050/1 050 · 100 % · 158 à 210 tours |
+| Livraison dorée, phare et ligne rétablie | 1 050/1 050 · 100 % · 238 à 317 tours sur 480 |
+
+Ces chiffres mesurent les trajets et la validité des preuves de parcours. Les 1 050 plans proviennent de quatre familles architecturales adaptées aux onze styles des intérieurs, avec palettes, vitrages, silhouettes de quartier, mobilier et navettes en pixel art. Chaque étage présente 525 configurations de collision distinctes. Le contrôle visuel par échantillon porte sur quatre quartiers.
+
+L’essai hors ligne se lance dans [les intérieurs](interieurs.html?world=Neon%20Requiem&arcades=1&lang=fr). Il conserve les insignes uniquement pendant la session du guide. Les parcours se vérifient avec `node --test scripts/mosaicArcades*.test.mjs` et `python3 scripts/bibleCite/arcades.py --station --roofs`. Pour inclure les entrées physiques de la Cité, ajouter `--url` avec l’adresse locale de la page de test `scripts/fixtures/city-extinction.html`.

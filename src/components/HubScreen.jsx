@@ -187,6 +187,8 @@ import MosaicGuidePanel from './MosaicGuidePanel.jsx';
 import { MosaicEvidenceLedger } from './MosaicResidentDialogue.jsx';
 import MosaicResidentConversation from './MosaicResidentConversation.jsx';
 import NexusFieldBriefing from './NexusFieldBriefing.jsx';
+import ExtinctionDuo from './ExtinctionDuo.jsx';
+import { callOperator, createOperator, duoBrief, duoSupport, operate, operatorKeys, operatorReport, operatorView, tickOperator } from '../game/extinctionDuo.js';
 import { NEXUS_FIELD_OPERATION_ID, getNexusFieldAccess, getNexusFieldCompletion, createNexusFieldOperation, getNexusFieldReturnMarker, getExtinctionLootTarget, openNexusFieldReturn, getNexusFieldObjective, drawNexusFieldRadarMarker, interactNexusFieldReturn, getNexusFieldRunProof, clearNexusFieldOperation } from '../game/nexusFieldOperation.js';
 import GameDisplaySettings from './GameDisplaySettings.jsx';
 import AudioControl from './AudioControl.jsx';
@@ -4064,6 +4066,7 @@ function ExtinctionRoyale({
   const [runMode, setRunMode] = useState(() => EXTINCTION_VARIANTS.includes(initialVariant)
     && !wonVariants.includes(initialVariant) ? initialVariant : 'extraction');
   const [layout, setLayout] = useState('classic');
+  const [duoEnabled, setDuoEnabled] = useState(false);
   const [relayEnabled, setRelayEnabled] = useState(false);
   const [directiveEnabled, setDirectiveEnabled] = useState(false);
   const fieldAccess = getNexusFieldAccess(reconnaissanceProgress, playableHeroes);
@@ -4216,6 +4219,7 @@ function ExtinctionRoyale({
     const fieldWeapon = getExtinctionFieldWeaponReadout(state);
     return {
       phase: state.phase,
+      operator: state.operator ? operatorView(state) : null,
       hp: Math.max(0, Math.min(maxHp, state.hp || 0)),
       maxHp,
       armor: state.armor || 0,
@@ -4247,7 +4251,7 @@ function ExtinctionRoyale({
       primaryAim: getExtinctionAimReadout(state, lang, canvasRef.current),
       canRestoreFieldWeapon: Boolean(fieldWeapon?.canRestore),
       directive: getExtinctionFieldDirectiveStatus(state, lang),
-      glassHint:circleHint(state,lang),
+      glassHint:state.glass ? circleHint(state,lang) : '',
       glassReceipt:state.glassReceipt,
       directiveSummary: state.directiveSummary || null,
       relay: getExtinctionRelayStatus(state.relayOperation, `beacon-${Math.min(state.wave || 1, EXTINCTION_BEACON_TARGET)}`, lang),
@@ -4331,6 +4335,7 @@ function ExtinctionRoyale({
       ...stateRef.current,
       phase: 'ready',
       protocols: createExtinctionProtocolState(null, null),
+      operator: null,
       relayOperation: null,
       relaySummary: null,
       fieldOperation: null,
@@ -4505,6 +4510,7 @@ function ExtinctionRoyale({
     next.heroCategory = selectedHero.category;
     next.protocols = createExtinctionProtocolState(signatureProfile, next.runId);
     next.fieldDirective = createExtinctionFieldDirective(next, { enabled: directiveEnabled, mode: runMode });
+    next.operator = createOperator(next, duoEnabled);
     next.relayOperation = createExtinctionRelayOperation({ enabled: relayEnabled || fieldSelected, runId: next.runId, mode: runMode });
     next.fieldOperation = createNexusFieldOperation(next, { enabled: fieldSelected, mode: runMode, briefing: fieldAccess.briefing });
     if (next.fieldOperation) {
@@ -4514,11 +4520,12 @@ function ExtinctionRoyale({
     stateRef.current = next;
     setRunSnapshot(buildRunSnapshot(next));
     sound.playSfx('levelup');
-  }, [arena, glassBook, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
+  }, [arena, glassBook, buildEnemies, buildLoot, buildRunSnapshot, lang, objectives, onSessionStart, duoEnabled, relayEnabled, directiveEnabled, roleProfile, runMode, selectedHero, signatureProfile, universeFragments, weaponProfile, fieldSelected, fieldAccess.briefing]);
 
   const finishRun = useCallback((result) => {
     const state = stateRef.current;
     if (state.phase !== 'running' || !['victory','defeat'].includes(result)) return;
+    if (result === 'victory' && state.operator && (state.operator.synced !== EXTINCTION_BEACON_TARGET || state.beaconsStabilized !== EXTINCTION_BEACON_TARGET)) return;
     if (result === 'victory' && state.fieldOperation && state.fieldOperation.status !== 'returned') return;
     if (result === 'victory' && !canCompleteExtinctionFieldDirective(state)) return;
     sceneInputsRef.current.clear();
@@ -4539,7 +4546,8 @@ function ExtinctionRoyale({
         ? victoryTitle
         : (lang === 'fr' ? 'Repli d Ancre: donnees conservees' : 'Anchor retreat: contact data preserved')
     };
-    state.glassReceipt=finishGlass(state.glass,result,state);
+    if (state.operator) rewards.title = (lang === 'fr' ? 'Binôme · ' : 'Duo · ') + rewards.title;
+    state.glassReceipt=state.glass ? finishGlass(state.glass,result,state) : null;
     const fieldProof = victory ? getNexusFieldRunProof(state.fieldOperation) : null;
     state.fieldSummary = state.fieldOperation ? { id: state.fieldOperation.id, returned: Boolean(fieldProof) } : null;
     clearNexusFieldOperation(state);
@@ -4570,6 +4578,7 @@ function ExtinctionRoyale({
     setRunSnapshot(buildRunSnapshot(state));
     sound.playSfx(victory ? 'victory' : 'defeat');
     onSessionEnd?.({ reason: 'completed', runId: state.runId, at: new Date().toISOString(), mode: runMode, kills: state.kills, waves: state.wave, result, rewards,
+      ...(state.operator ? { duo: operatorReport(state) } : {}),
       ...(state.glassReceipt?{glassReceipt:state.glassReceipt}:{}),
       ...(fieldProof ? { fieldOperation: fieldProof } : {}) });
   }, [buildRunSnapshot, lang, onSessionEnd, runMode]);
@@ -4714,6 +4723,7 @@ function ExtinctionRoyale({
         state.vx = state.vx * 0.78 + ax;
         state.vy = state.vy * 0.78 + ay;
         advanceExtinctionPlayer(state);
+        if (state.operator && tickOperator(state)) setRunSnapshot(buildRunSnapshot(state));
         state.relayOperation = tickExtinctionRelayOperation(state.relayOperation, state);
         tickExtinctionFieldDirective(state);
 
@@ -5087,6 +5097,16 @@ function ExtinctionRoyale({
     setRunSnapshot(buildRunSnapshot(state));
   };
 
+  const pressConsoleKey = (key, revision) => {
+    if (sessionPausedRef.current || intelRef.current || document.hidden) return;
+    const state = stateRef.current;
+    const action = operate(state, key, revision);
+    if (!action) return;
+    if (action === 'sync') state.statusText = lang === 'fr' ? 'J1 · confirme avec E ou Loot.' : 'P1 · confirm with E or Loot.';
+    if (action !== 'miss') sound.playSfx(action === 'support' ? 'special' : 'confirm');
+    setRunSnapshot(buildRunSnapshot(state));
+  };
+
   const collectLoot = (event) => {
     if (sessionPausedRef.current || intelRef.current) return;
     const state = stateRef.current;
@@ -5127,6 +5147,14 @@ function ExtinctionRoyale({
         finishRun('victory');
       } else setRunSnapshot(buildRunSnapshot(state));
       return;
+    }
+    if (state.operator && item.type === 'beacon') {
+      if (event?.repeat) return;
+      if (callOperator(state, item)) {
+        state.statusText = lang === 'fr' ? 'J1 reste à portée · J2 reproduit le signal.' : 'P1 stay close · P2 match the signal.';
+        setRunSnapshot(buildRunSnapshot(state));
+        return;
+      }
     }
     const relay = interactExtinctionRelayOperation(state.relayOperation, state, item, { lang });
     state.relayOperation = relay.operation;
@@ -5218,6 +5246,14 @@ function ExtinctionRoyale({
       if ([' ', 'Enter'].includes(event.key) && event.target?.closest?.('button, [role="button"]')) return;
       if (event.key === 'Enter' && event.target?.closest?.('a[href]')) return;
       const key = event.key.toLowerCase();
+      if (stateRef.current.operator && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        const channel = operatorKeys.indexOf(key.toUpperCase());
+        if (channel >= 0) {
+          event.preventDefault();
+          if (!event.repeat) pressConsoleKey(channel, stateRef.current.operator.revision);
+          return;
+        }
+      }
       // Cleared movement requires a fresh press; keep the existing fire and
       // discrete-action repeat behavior below unchanged.
       if (event.repeat && ['w', 'z', 'arrowup', 's', 'arrowdown', 'a', 'q', 'd', 'arrowleft', 'arrowright'].includes(key)) {
@@ -5302,6 +5338,7 @@ function ExtinctionRoyale({
   const acknowledgeRun = () => {
     if (stateRef.current.phase !== 'ended') return;
     stateRef.current.phase = 'ready'; stateRef.current.rewards = null; stateRef.current.result = null;
+    stateRef.current.operator = null;
     setRunSnapshot(buildRunSnapshot(stateRef.current)); onSessionEnd?.({ reason: 'acknowledged' });
   };
   useModalDialog({ open: runSnapshot.phase === 'ended' && !runtimeError, overlayRef: resultRef, dialogRef: resultRef, initialFocusRef: continueRef, onClose: () => {} });
@@ -5309,6 +5346,7 @@ function ExtinctionRoyale({
     if (canvasRef.current) canvasRef.current.setAttribute('width', String(canvasRef.current.width));
     if (stateRef.current.phase === 'ended') { setRuntimeError(null); setRenderAttempt(value => value + 1); return; }
     stateRef.current.phase = 'ready'; stateRef.current.rewards = null; stateRef.current.result = null;
+    stateRef.current.operator = null;
     stateRef.current.relayOperation = null; stateRef.current.relaySummary = null;
     stateRef.current.fieldDirective = null; stateRef.current.directiveSummary = null; stateRef.current.personalKit = null;
     clearExtinctionFieldEquipment(stateRef.current);
@@ -5345,6 +5383,7 @@ function ExtinctionRoyale({
       </ImmersiveDrawer>
       <ImmersiveDrawer open={intelOpen} onClose={() => setIntelOpen(false)} lang={lang} title={lang === 'fr' ? 'Directive et commandes' : 'Directive and controls'}>
         <p>{objectives[runMode]}</p>
+        {runSnapshot.operator && <><p>{duoBrief(lang)}</p><p>{duoSupport(lang)}</p></>}
         {intelOpen && <ExtinctionArenaPlan arena={runActive ? stateRef.current.arena : arena} lang={lang} state={stateRef.current}
           onGuide={choice => selectExtinctionGuidance(stateRef.current, choice)} />}
         <p><strong>{lang === 'fr' ? 'Maj · ' : 'Shift · '}{getExtinctionRole(selectedHero?.category).name[lang]}</strong> · {describeExtinctionRole(selectedHero?.category, lang)}</p>
@@ -5394,7 +5433,7 @@ function ExtinctionRoyale({
           </div>
           <div className="extinction-mode-options" role="group" aria-label={lang === 'fr' ? 'Variantes de la Zone d’Extinction' : 'Extinction Zone variants'}>
             {[
-              ['extraction', 'Solo Extraction', 'Solo Extraction'], ['last_signal', 'Dernier Signal', 'Last Signal'],
+              ['extraction', duoEnabled ? 'Extraction en binôme' : 'Solo Extraction', duoEnabled ? 'Duo Extraction' : 'Solo Extraction'], ['last_signal', 'Dernier Signal', 'Last Signal'],
               ['infestation', 'Infestation', 'Infestation'], ['hunt', 'Chasse au Champion', 'Champion Hunt']
             ].map(([id, fr, en]) => <button key={id} type="button" aria-pressed={runMode === id}
               data-variant={id} data-won={wonVariants.includes(id)} disabled={runActive || runEnded}
@@ -5430,6 +5469,14 @@ function ExtinctionRoyale({
             <GlassBrief run={glassFps(glassBook?.get(arena.universe),arena)} lang={lang}/>
             <ExtinctionArenaPlan arena={arena} lang={lang} />
           </>}
+          {runMode === 'extraction' && <label className="extinction-relay-option">
+            <input type="checkbox" data-duo-operation checked={duoEnabled} disabled={runActive || runEnded}
+              onChange={event => setDuoEnabled(event.target.checked)} />
+            <span><strong>{lang === 'fr' ? 'BINÔME A.R.C.A. · 2 JOUEURS EN LOCAL' : 'A.R.C.A. DUO · 2 LOCAL PLAYERS'}</strong>
+              <small>{duoBrief(lang)}</small>
+              {duoEnabled && <small>{duoSupport(lang)}</small>}
+            </span>
+          </label>}
           {runMode === 'extraction' && <label className="extinction-relay-option">
             <input type="checkbox" data-relay-operation checked={relayEnabled || fieldSelected} disabled={runActive || runEnded || fieldSelected} onChange={event => setRelayEnabled(event.target.checked)} />
             <span><strong>{lang === 'fr' ? 'RELAIS SOUS PRESSION' : 'RELAYS UNDER PRESSURE'}</strong><small>{lang === 'fr' ? 'Option de terrain : active chaque balise, défends son périmètre trois secondes, puis stabilise-la. Les récompenses restent celles de l’Extraction.' : 'Field operation: activate each beacon, defend its perimeter for three seconds, then secure it. Extraction rewards apply.'}</small></span>
@@ -5492,6 +5539,8 @@ function ExtinctionRoyale({
               </b>}
             </span>
             {runSnapshot.statusText && <small>{runSnapshot.statusText}</small>}
+            {runActive && runSnapshot.operator && <ExtinctionDuo view={runSnapshot.operator}
+              onKey={pressConsoleKey} paused={sessionPaused || intelOpen} lang={lang}/>}
             {runActive && runSnapshot.relay?.status !== 'disabled' && runSnapshot.relay && <div className="extinction-relay-status" data-relay-status={runSnapshot.relay.status}>
               <strong>{lang === 'fr' ? 'RELAIS' : 'RELAY'} · {Math.round(runSnapshot.relay.progress * 100)}%</strong>
               <progress value={runSnapshot.relay.ticks} max={runSnapshot.relay.requiredTicks} aria-label={lang === 'fr' ? 'Synchronisation de la balise' : 'Beacon synchronization'} />
@@ -5511,6 +5560,11 @@ function ExtinctionRoyale({
           <div ref={resultRef} className="nexus-play-intel extinction-result" role="dialog" aria-modal="true" tabIndex={-1} aria-label={lang === 'fr' ? 'Bilan de la run' : 'Run results'}>
             <strong>{runSnapshot.rewards.title}</strong>
             <span>+{runSnapshot.rewards.gold} {lang === 'fr' ? 'Or' : 'Gold'} / +{runSnapshot.rewards.shards} {lang === 'fr' ? 'Fragments' : 'Shards'} / +{runSnapshot.rewards.modeXp} XP {lang === 'fr' ? 'Extinction' : 'Extinction'}</span>
+            {runSnapshot.operator && <small data-duo-result>
+              {lang === 'fr' ? 'Binôme · signaux ' : 'Duo · signals '}{runSnapshot.operator.synced}/3
+              {lang === 'fr' ? ' · soutiens ' : ' · assists '}{runSnapshot.operator.assists}
+              {lang === 'fr' ? ' · erreurs ' : ' · misses '}{runSnapshot.operator.misses}
+            </small>}
             {runSnapshot.clearedPads > 0 && <small>{lang === 'fr' ? 'Circuit aérien' : 'Air circuit'} · {runSnapshot.clearedPads}/3</small>}
             {runSnapshot.dodgedRifts > 0 && <small>{lang === 'fr' ? 'Failles esquivées' : 'Rifts dodged'} · {runSnapshot.dodgedRifts}</small>}
             {runSnapshot.role?.parries > 0 && <small>{lang === 'fr' ? 'Parades réussies' : 'Successful parries'} · {runSnapshot.role.parries}</small>}

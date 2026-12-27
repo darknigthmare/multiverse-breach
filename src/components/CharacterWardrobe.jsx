@@ -1,3 +1,5 @@
+import WardrobeAccessories from './WardrobeAccessories.jsx';
+import { readNexusGear, writeNexusGear } from '../game/wardrobeAccessories.js';
 import ExpeditionWardrobe from './ExpeditionWardrobe.jsx';
 import WardrobeInlays from './WardrobeInlays.jsx';
 import React, { useMemo, useState } from 'react';
@@ -6,15 +8,18 @@ import { getOfficialCostumes, getOriginalCostumes, getWardrobeEffects, getWardro
 import { filterWardrobeEntries } from '../game/wardrobeProduction.js';
 import { getWardrobeOwnership, getWardrobeBoosterRoutes } from '../game/wardrobeBoosterRewards.js';
 import { getDisciplineCostumes, resolveDisciplineCostume, DISCIPLINE_PROVENANCE_LABELS, DISCIPLINE_CATEGORY_LABELS } from '../game/disciplineSprites.js';
-import { nexusOutfitFor, resolveNexusOutfit } from '../game/nexusEditions.js';
+import { nexusOutfitsFor, resolveNexusOutfit } from '../game/nexusEditions.js';
 import { EditionPreview } from './NexusPanels.jsx';
 import FieldVariantPreview from './FieldVariantPreview.jsx';
 import FieldOutfitPreview from './FieldOutfitPreview.jsx';
 import './CharacterWardrobe.css';
 
-export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readOnly=false,inventory=[]}) {
+export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSelect:commit,readOnly=false,inventory=[]}) {
+  const gear=readNexusGear(actor,selection);
+  const selectedId=gear.outfit;
+  const onSelect=commit && (outfit=>commit(writeNexusGear(actor,{...gear,outfit})));
   const l=lang==='fr'?'fr':'en',fr=l==='fr';
-  const baseOutfits=useMemo(()=>[nexusOutfitFor(actor), ...getDisciplineCostumes(actor)].filter(Boolean),[actor]);
+  const baseOutfits=useMemo(()=>[...nexusOutfitsFor(actor), ...getDisciplineCostumes(actor)].filter(Boolean),[actor]);
   const [preview,setPreview]=useState(null);
   const [section,setSection]=useState(baseOutfits.length?'produced':'official');
   const [query,setQuery]=useState('');
@@ -38,6 +43,8 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
   const routes=getWardrobeBoosterRoutes(actor);
   return <div className="character-wardrobe__body">
     {!readOnly && onSelect && <ExpeditionWardrobe key={key} actor={actor} selectedId={selectedId} onSelect={onSelect} lang={l}/>}
+    {!readOnly && commit && <WardrobeAccessories key={'gear-'+key} actor={actor} lang={l} inventory={inventory}
+      gear={gear} commit={commit} />}
     {!readOnly && onSelect && <WardrobeInlays actor={actor} selectedId={selectedId} inventory={inventory} onSelect={onSelect} lang={l}/>}
     <p className="character-wardrobe__notice">{produced[0]?.collection==='field'
       ? (fr ? 'Cette tenue de terrain est incluse avec le personnage. Elle utilise un sprite fixe et conserve toutes ses capacités. Les droits obtenus dans les boosters restent disponibles pour les autres créations.'
@@ -152,7 +159,7 @@ export function WardrobeContents({actor,lang='fr',selectedId=null,onSelect,readO
       <p>{actor.visualAnchor || (fr?'Référence multi-vues à fournir ; aucune morphologie humaine présumée.':'Supply a turnaround reference; humanoid anatomy is not assumed.')}</p>
     </details>}
     {!readOnly && onSelect && <div className="character-wardrobe__footer">
-      <button type="button" onClick={()=>onSelect(null)}>{fr?'Revenir à l’apparence d’origine':'Restore origin appearance'}</button>
+      <button type="button" onClick={()=>commit(null)}>{fr?'Revenir à l’apparence d’origine':'Restore origin appearance'}</button>
       <p>{fr?'Les scènes à incarnation verrouillée gardent l’apparence d’origine, quelle que soit la palette, la tenue ou l’effet choisi.':'Incarnation-locked scenes keep the original look regardless of the selected palette, outfit or effect.'}</p>
       {selected==='ASSET_PENDING' && fieldVariantFor(actor, selectedId)
         ? <p role="status">{fr ? 'Le droit de cette variante manque dans l’inventaire. La tenue d’origine reste active.' : 'This field version is missing from inventory. The original outfit is active.'}</p>

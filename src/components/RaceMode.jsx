@@ -303,6 +303,11 @@ export default function RaceMode({
   const timeTrial = eventType === 'trial';
   const rally = eventType === 'rally';
   const [cameraMode, setCameraMode] = useState('chase');
+  const [quality, setQuality] = useState(() => {
+    try { return localStorage.getItem('mb.kart.quality') === 'cinematic' ? 'cinematic' : 'standard'; }
+    catch { return 'standard'; }
+  });
+  const [qualityFallback, setQualityFallback] = useState(false);
   const [pilotQuery, setPilotQuery] = useState('');
   const [pilotUniverse, setPilotUniverse] = useState('');
   const [pilotPage, setPilotPage] = useState(0);
@@ -433,8 +438,12 @@ export default function RaceMode({
   // A setup is captured at launch/restart; garage upgrades intentionally stay live.
   const raceSetupRef = useRef(null);
   const glass=glassRace(glassBook?.get(track?.universe),track,timeTrial,rally);
-  raceSetupRef.current = { glass, raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, lang, timeTrial, rally, linePlan, referenceLap, saveTrial: trialRecord.save };
+  raceSetupRef.current = { glass, raceMusicStage, selectedKart, pilotSpec, renderMode, cameraMode, quality, lang, timeTrial, rally, linePlan, referenceLap, saveTrial: trialRecord.save };
   useEffect(() => { if (engineRef.current) engineRef.current.lang = lang; }, [lang]);
+  useEffect(() => {
+    rendererRef.current?.setQuality(quality);
+    try { localStorage.setItem('mb.kart.quality', quality); } catch { /* Session only */ }
+  }, [quality]);
   useEffect(() => { rendererRef.current?.setCameraMode(cameraMode); }, [cameraMode]);
   const updateCareerRef = useRef(updateCareer);
   updateCareerRef.current = updateCareer;
@@ -537,7 +546,11 @@ export default function RaceMode({
     };
     if (renderMode === '3d') {
       try {
-        const renderer = new KartRenderer3D(worldCanvasRef.current, { cameraMode, onError: rendererFailure });
+        setQualityFallback(false);
+        const renderer = new KartRenderer3D(worldCanvasRef.current, {
+          cameraMode, quality: raceSetupRef.current.quality, onError: rendererFailure,
+          onQualityFallback: () => setQualityFallback(true)
+        });
         engine.renderer3D = renderer;
         rendererRef.current = renderer;
       } catch (error) { rendererFailure(error); }
@@ -888,6 +901,17 @@ export default function RaceMode({
   const routeLabel = snapshot.routeLeft === 'boost'
     ? (lang === 'fr' ? 'Turbo à gauche, bouclier à droite.' : 'Turbo left, shield right.')
     : (lang === 'fr' ? 'Bouclier à gauche, turbo à droite.' : 'Shield left, turbo right.');
+  const lighting = renderMode === '3d' && <div className="kart-lighting">
+    <label>{lang === 'fr' ? 'Éclairage' : 'Lighting'}
+      <select value={quality} data-kart-quality onChange={event => setQuality(event.target.value)}>
+        <option value="standard">Standard</option>
+        <option value="cinematic">{lang === 'fr' ? 'Cinéma' : 'Cinematic'}</option>
+      </select>
+    </label>
+    {quality === 'cinematic' && <small role="status">{qualityFallback && raceStarted
+      ? (lang === 'fr' ? 'Éclairage standard actif sur cet appareil.' : 'Standard lighting active on this device.')
+      : (lang === 'fr' ? 'Ombres, rayons et projections · plus exigeant pour le GPU.' : 'Shadows, light shafts and spray · higher GPU usage.')}</small>}
+  </div>;
   const steeringToggle = <label className="race-assist-toggle">
     <input type="checkbox" checked={laneAssist} onChange={event => setLaneAssist(event.target.checked)} />
     {lang === 'fr' ? 'Trajectoire assistée' : 'Lane assist'}
@@ -926,6 +950,7 @@ export default function RaceMode({
         <option value="overview">{lang === 'fr' ? 'Vue aérienne 3D' : '3D overview'}</option>
       </select>
     </label>}
+    {lighting}
     {raceStarted && <p role="status">{timeTrial || rally
       ? (lang === 'fr' ? 'Chrono en pause.' : 'Timer paused.')
       : (lang === 'fr' ? 'Course en pause. Les améliorations conservent la course en cours.' : 'Race paused. Upgrades preserve the current race.')}</p>}
@@ -1090,6 +1115,7 @@ export default function RaceMode({
               <legend>{lang === 'fr' ? 'Vue de course' : 'Race presentation'}</legend>
               <label><input type="radio" name="kart-render-mode" value="3d" checked={renderMode === '3d'} onChange={() => setRenderMode('3d')} /> 3D</label>
               <label><input type="radio" name="kart-render-mode" value="2d" checked={renderMode === '2d'} onChange={() => setRenderMode('2d')} /> {lang === 'fr' ? '2D · sprites' : '2D · sprites'}</label>
+              {lighting}
             </fieldset>
           </section>
 

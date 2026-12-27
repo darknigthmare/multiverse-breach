@@ -14,11 +14,65 @@ export function makeKartSurfaceGrain(size = 128) {
   return data;
 }
 
-export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7 };
+export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8 };
 
-export const KART_MESH_FRAGMENT = `
+const FILM = `
+#ifdef KART_FILM
+uniform vec3 uSun;
+// Approximate daylight single scattering. Rayleigh's phase is symmetric,
+// the Mie lobe is concentrated around the visible direction of the sun.
+vec3 airLight(float mu, float path) {
+  float mie = 0.51 / pow(max(1.49 - 1.4 * mu, 0.09), 1.5);
+  vec3 optical = path * vec3(0.22, 0.49, 1.0);
+  return (1.0 - exp(-optical)) * (0.084 * (1.0 + mu * mu))
+    + vec3(1.0, 0.75, 0.46) * (1.0 - exp(-path * 0.33)) * mie * 0.085;
+}
+// ACES filmic fit (Krzysztof Narkowicz), applied before display gamma.
+vec3 filmic(vec3 radiance) {
+  vec3 x = max(radiance, vec3(0.0)) * 0.83;
+  vec3 y = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+  return pow(clamp(y, 0.0, 1.0), vec3(1.0 / 2.2));
+}
+#endif
+`;
+
+const SHADOW = `
+#ifdef KART_FILM
+uniform mat4 uLight;
+uniform sampler2D uShadow;
+uniform float uTexel;
+float visible(vec3 at) {
+  vec2 packedDepth = texture2D(uShadow, at.xy).rg;
+  return step(at.z, packedDepth.r + packedDepth.g / 255.0);
+}
+float shade(vec3 coord, float cosine) {
+  vec2 edge = abs(coord.xy - 0.5);
+  if (max(edge.x, edge.y) > 0.498 || coord.z <= 0.0 || coord.z >= 1.0) return 1.0;
+  coord.z -= (1.1 + (1.0 - cosine) * 2.0) * uTexel;
+  vec3 tap = vec3(uTexel * 0.55, uTexel * 0.55, 0.0);
+  return 0.25 * (visible(coord + tap) + visible(coord - tap)
+    + visible(coord + vec3(tap.x,-tap.y,0.0)) + visible(coord + vec3(-tap.x,tap.y,0.0)));
+}
+// Integrate the sun visibility along the first section of the view ray.
+// The same casters interrupt both the light shafts and the direct light.
+float shafts(vec3 origin, vec3 end, float dist, float mu) {
+  float through = min(1.0, 490.0 / max(dist, 1.0));
+  float sum = 0.0;
+  for (int i = 0; i < 6; ++i) {
+    vec3 at = mix(origin, end, through * (float(i) + 0.5) / 6.0);
+    sum += visible(at);
+  }
+  return (sum / 6.0) * min(dist / 490.0, 1.0) * (0.032 + 0.16 * pow(max(mu, 0.0), 3.0));
+}
+#endif
+`;
+
+export const KART_MESH_FRAGMENT = FILM + SHADOW + `
 varying vec3 vWorld;
 varying vec3 vNormal;
+#ifdef KART_FILM
+varying float vLocalHeight;
+#endif
 varying vec4 vColor;
 uniform vec3 uEye;
 uniform vec3 uFog;
@@ -33,11 +87,17 @@ void main() {
   vec3 view = normalize(delta);
   vec3 normal = normalize(vNormal);
   vec3 light = normalize(vec3(-0.35, 0.92, 0.4));
+#ifdef KART_FILM
+  light = uSun;
+  vec3 coord = (uLight * vec4(vWorld, 1.0)).xyz * 0.5 + 0.5;
+  float visibility = shade(coord, max(dot(normal, light), 0.0));
+#endif
   float sun = max(dot(normal, light), 0.0);
   float sky = normal.y * 0.5 + 0.5;
   vec3 ambient = mix(vec3(0.39,0.39,0.47), vec3(0.69,0.76,0.86), sky);
   vec3 lit = ambient + vec3(0.43,0.37,0.29) * sun;
-  vec3 color = vColor.rgb * mix(vec3(1.0), lit, uLightMix);
+  vec3 albedo = vColor.rgb;
+  vec3 reflection = vec3(0.0);
   float alpha = vColor.a;
   if (uMaterial == 1.0 || uMaterial == 2.0) {
     vec2 uv = vWorld.xz / 76.0;
@@ -45,12 +105,26 @@ void main() {
     float broad = texture2D(uGrain, uv * 0.124).r - 0.5;
     if (uMaterial == 2.0) {
       float grazing = pow(max(0.0, 1.0 - abs(dot(normal, view))), 3.0);
-      color *= 0.87 + grain.x * 0.16 + grain.y * 0.29 + grain.z * 0.06 + broad * 0.035;
-      color += grazing * (0.048 + uFog * 0.22);
+      albedo *= 0.87 + grain.x * 0.16 + grain.y * 0.29 + grain.z * 0.06 + broad * 0.035;
+      reflection = grazing * (0.048 + uFog * 0.22);
     } else {
-      color *= 0.91 + grain.x * 0.19 + grain.y * 0.34 + broad * 0.21;
+      albedo *= 0.91 + grain.x * 0.19 + grain.y * 0.34 + broad * 0.21;
     }
   }
+  vec3 color = albedo * mix(vec3(1.0), lit, uLightMix) + reflection;
+#ifdef KART_FILM
+  vec3 linearAlbedo = pow(max(albedo, vec3(0.0)), vec3(2.2));
+  vec3 direct = vec3(1.12,0.96,0.78) * sun * visibility;
+  color = linearAlbedo * mix(vec3(1.0), ambient * 0.69 + direct, uLightMix) + reflection * 0.52;
+  if (uMaterial == 8.0) {
+    // Thin amber tips scatter more transmitted light than the dense core.
+    float thickness = 1.0 - abs(vLocalHeight);
+    float back = max(dot(-light, view), 0.0);
+    float wrap = max(0.0, 0.35 - dot(normal, light));
+    color += vec3(1.0, 0.41, 0.085) * exp(-2.6 * thickness)
+      * (0.34 + 1.9 * back * back) * wrap * visibility;
+  }
+#endif
   if (uMaterial == 4.0) {
     // Keep nearby gantries and non-solid scenery from blocking a chase camera
     // during a drift or a return from off-road. Overview has zero clearance.
@@ -78,12 +152,26 @@ void main() {
     color += vec3(0.52,0.81,1.0) * rim * rim * 0.14 + vec3(1.0,0.91,0.78) * shine * 0.25;
   }
   float fog = smoothstep(uFogRange.x, uFogRange.y, distanceToEye);
+#ifdef KART_FILM
+  if (uMaterial == 0.0 && uLightMix == 0.0) {
+    gl_FragColor = vec4(mix(albedo, uFog, fog), alpha);
+    return;
+  }
+  float mu = dot(-view, light);
+  vec3 eye = (uLight * vec4(uEye, 1.0)).xyz * 0.5 + 0.5;
+  float path = min(2.0, distanceToEye / uFogRange.y);
+  vec3 scatter = airLight(mu, path);
+  if (uTexel > 0.0) scatter += vec3(1.0,0.80,0.48) * shafts(eye, coord, distanceToEye, mu);
+  color = mix(color, pow(uFog, vec3(2.2)), fog) + scatter;
+  gl_FragColor = vec4(filmic(color), alpha);
+#else
   gl_FragColor = vec4(mix(color, uFog, fog), alpha);
+#endif
 }`;
 
 // Orient the sky using the same lens and camera basis as the track, including
 // the player's heading across ±pi. No baked background on the road mesh.
-export const KART_SKY_FRAGMENT = `
+export const KART_SKY_FRAGMENT = FILM + `
 varying vec2 vUv;
 uniform vec3 uSky;
 uniform vec3 uFog;
@@ -107,7 +195,14 @@ void main() {
   float point = 1.0 - smoothstep(0.01, 0.107, length(fract(grid) - vec2(0.5)));
   color += vec3(step(0.83,seed) * point * darkSky * smoothstep(0.04,0.21,height) * 0.85);
   vec3 light = normalize(vec3(0.91,0.25,-0.38));
+#ifdef KART_FILM
+  light = uSun;
+  color = pow(max(vec3(0.0), color), vec3(2.2)) + airLight(dot(ray,light), 1.0 / (0.56 + height));
+#endif
   float d = length(ray - light);
   color += vec3(1.0,0.8,0.58) * (0.68 * exp(-d * 9.0) + 0.84 * (1.0 - smoothstep(0.048,0.051,d)));
+#ifdef KART_FILM
+  color = filmic(color);
+#endif
   gl_FragColor = vec4(color, 1.0);
 }`;

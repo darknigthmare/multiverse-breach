@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser()
 parser.add_argument('--roofs',action='store_true',help='Collect the three rooftop lanterns before the street delivery')
+parser.add_argument('--station',action='store_true',help='Ride the shuttle, recover the fuse and restore power before delivery')
 parser.add_argument('--url',help='Local city-extinction.html fixture')
 parser.add_argument('--guide',type=Path,default=root/'docs/bible/interieurs.html')
 parser.add_argument('--output',type=Path)
@@ -21,12 +22,13 @@ script="""
 import {arcadePlan} from './src/game/mosaicArcades.js';
 import {interiorFor} from './src/game/mosaicInterior.js';
 import {arcadeRoofRoute} from './scripts/fixtures/arcadeRoofRoute.mjs';
+import {arcadeStationRoute} from './scripts/fixtures/arcadeStationRoute.mjs';
 import {arcadeRoute} from './scripts/fixtures/arcadeRoute.mjs';
 import {getUniverseHubId} from './src/game/mosaicHubId.js';
 const list=['Halo','Naruto','Neon Requiem','Resident Evil'];
 console.log(JSON.stringify(Object.fromEntries(list.map(w=>{
   const plan=arcadePlan(interiorFor(w));
-  return [w,{id:getUniverseHubId(w),end:plan.end,roofs:[0,1].map(wing=>arcadeRoofRoute(plan,wing)),paths:[0,1].map(wing=>arcadeRoute(plan,wing))}];
+  return [w,{id:getUniverseHubId(w),end:plan.end,station:[0,1].map(wing=>arcadeStationRoute(plan,wing)),full:[0,1].map(wing=>arcadeStationRoute(plan,wing,true)),roofs:[0,1].map(wing=>arcadeRoofRoute(plan,wing)),paths:[0,1].map(wing=>arcadeRoute(plan,wing))}];
 }))));
 """
 paths=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],cwd=root))
@@ -43,14 +45,14 @@ with sync_playwright() as pw:
             el=p.locator(sel)
             el.tap() if mobile else el.click()
         def shot(name):
-            if name in ['arrival','shop','exit','top','talk','relay','beacon','back']:
+            if name in ['arrival','shop','exit','top','talk','relay','beacon','back','hall','down','departure','ride','tool','repair','up','leave']:
                 # Detect camera crop or stale transparent rows under the actor.
                 assert p.locator('.arc-scene canvas').first.evaluate('''c=>{
                     const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
                     for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255)return false;
                     return true;
                 }'''),(world,name)
-            if name in ['arrival','top','talk','beacon','exit'] and mobile:
+            if name in ['arrival','top','talk','beacon','exit','hall','departure','ride','repair'] and mobile:
                 # The guide and all directional controls remain visible together.
                 assert dialog.evaluate('''d=>{
                     const bounds=d.getBoundingClientRect();
@@ -104,6 +106,24 @@ with sync_playwright() as pw:
             expect(dialog).to_have_attribute('data-arcade-turn',old)
             press('[data-arcade-pause]')
             press('[data-arcade-reset]')
+            if opts.station:
+                # A guided trip must reach an attendant as their shift changes.
+                station_button=p.locator('[data-arcade-key="N"]')
+                press('[data-arcade-key="N"]')
+                expect(station_button).to_have_attribute('data-ready','true',timeout=12000)
+                press('[data-arcade-key="N"]')
+                expect(dialog).to_have_attribute('data-arcade-floor','hall')
+                press('[data-arcade-go]')
+                expect(p.locator('[data-arcade-go]')).to_contain_text(' · E',timeout=12000)
+                press('[data-arcade-go]')
+                expect(dialog).to_have_attribute('data-arcade-pass','true')
+                press('[data-arcade-pause]')
+                old=dialog.get_attribute('data-arcade-turn')
+                for k in ['n','h','g','1','t']:p.keyboard.press(k)
+                expect(dialog).to_have_attribute('data-arcade-turn',old)
+                press('[data-arcade-pause]')
+                press('[data-arcade-reset]')
+                expect(dialog).to_have_attribute('data-arcade-pass','false')
             roof=data['roofs'][wing] if opts.roofs else None
             if roof:
                 # The stair guide must stop in the correct shop. The next
@@ -124,14 +144,19 @@ with sync_playwright() as pw:
                 press('[data-arcade-reset]')
                 expect(dialog).to_have_attribute('data-arcade-floor','street')
                 expect(dialog).to_have_attribute('data-arcade-lights','0')
-            moves=roof['moves'] if roof else data['paths'][wing]
-            milestones={v:k for k,v in roof['milestones'].items()} if roof else {}
+            station=data['full' if roof else 'station'][wing] if opts.station else None
+            route=station or roof
+            moves=route['moves'] if route else data['paths'][wing]
+            milestones={v:k for k,v in route['milestones'].items()} if route else {}
             for i,k in enumerate(moves):
                 if mobile:press('[data-arcade-go]' if k=='E' else f'[data-arcade-key="{k}"]')
-                else:p.keyboard.press({'U':'ArrowUp','D':'ArrowDown','L':'ArrowLeft','R':'ArrowRight','W':'t','E':'e','H':'h'}[k])
+                else:p.keyboard.press({'U':'ArrowUp','D':'ArrowDown','L':'ArrowLeft','R':'ArrowRight','W':'t','E':'e','H':'h','N':'n','1':'1','2':'2','3':'3'}[k])
                 if i+1 in milestones:
                     mark=milestones[i+1]
-                    expect(dialog).to_have_attribute('data-arcade-floor','street' if mark=='back' else 'roof')
+                    floor='street' if mark in ['back','leave'] else 'hall' if mark in ['hall','ticket','up'] else 'platform' if mark in ['down','departure','ride','tool','repair'] else 'roof'
+                    expect(dialog).to_have_attribute('data-arcade-floor',floor)
+                    if mark=='ticket':expect(dialog).to_have_attribute('data-arcade-pass','true')
+                    if mark=='repair':expect(dialog).to_have_attribute('data-arcade-repaired','true')
                     if mark=='beacon':
                         expect(dialog).to_have_attribute('data-arcade-lights','7')
                         expect(dialog).to_have_attribute('data-arcade-beacon','true')
@@ -152,11 +177,14 @@ with sync_playwright() as pw:
                 }""",arg=[data['id'],wing,dest])
                 if roof:
                     assert p.evaluate('([id,w])=>__sceneQA.characterMissions.cityArcades[id][w].beacon',[data['id'],wing])==moves
+                if station:
+                    assert p.evaluate('([id,w])=>__sceneQA.characterMissions.cityArcades[id][w].station',[data['id'],wing])==moves
                 shot('door')
             else:
                 button=f'[data-arcade-demo="{world}"][data-arcade-side="{wing}"]'
                 expect(p.locator(button)).to_contain_text('★★')
                 if roof:expect(p.locator(button)).to_contain_text('✦')
+                if station:expect(p.locator(button)).to_contain_text('⚡')
                 press(button)
                 equip=p.locator('[data-arcade-equip]')
                 expect(equip).to_have_attribute('aria-pressed','true')
@@ -164,7 +192,7 @@ with sync_playwright() as pw:
                 expect(equip).to_have_attribute('aria-pressed','false')
                 press('[data-arcade-back]')
             assert not errors,errors[:4]
-            print(world,wing,width,'City' if city else 'Guide',len(moves),'moves, gold and rooftop star OK' if roof else 'moves, gold OK',flush=True)
+            print(world,wing,width,'City' if city else 'Guide',len(moves),'moves, gold OK','rooftop star OK' if roof else '', 'station OK' if station else '',flush=True)
         except Exception:
             shot('failed')
             print(errors,p.locator('body').inner_text()[:460],flush=True)

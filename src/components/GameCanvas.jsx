@@ -2352,6 +2352,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
   const huntResultLines=battleSummary?.mode==='Hunt' ? [
     (lang==='fr'?'Parades':'Parries')+' · '+battleSummary.blocks+' · '+(lang==='fr'?'Erreurs':'Misses')+' · '+battleSummary.misses,
     (lang==='fr'?'Phases parées':'Phases parried')+' · '+battleSummary.stars+'/3',
+    ...(battleSummary.escorted!==undefined?[(lang==='fr'?'Escorte des archives':'Archive escort')+' · '+battleSummary.escorted+'/3']:[]),
     ...(battleSummary.tier?[
       (lang==='fr'?'Sceaux brisés':'Seals broken')+' · '+battleSummary.seals+'/'+battleSummary.tier*3+' · '+(battleSummary.time/60).toFixed(1)+' s',
       (lang==='fr'?'Secours':'Rallies')+' · '+battleSummary.rallies+' · '+(lang==='fr'?'Échos':'Echoes')+' · '+battleSummary.risks

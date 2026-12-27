@@ -1,0 +1,34 @@
+.extinction-result [data-duo-result] {color:#b6ffe6;font-size:clamp(13px,1.3vw,17px)}
+.fps-duo {border-top:1px solid #498693;padding-top:4px;display:grid;grid-column:1/-1;gap:4px;min-width:0;color:#e3f6ff;font:600 calc(12px * var(--game-text-scale,1))/1.2 system-ui}
+.fps-duo>div {display:flex;align-items:center;gap:5px}
+.fps-duo strong {color:#8bf9d2;white-space:nowrap;margin-right:auto;font-size:inherit}
+.fps-duo [data-note] {border-radius:3px;padding:2px 4px}
+.fps-duo [data-note=done] {color:#8bf9d2;text-decoration:line-through}
+.fps-duo [data-note=next] {background:#ffe5a7;color:#102334}
+.fps-duo button {flex:1;min-width:44px;min-height:44px;cursor:pointer;background:#113348;border:1px solid #7fbbd6;color:#e1faff;display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;font:inherit;border-radius:4px;touch-action:manipulation;letter-spacing:normal;padding:2px}
+.fps-duo button b {color:#ffe5a7}
+.fps-duo button:disabled {background:#152134;color:#aabdd4;cursor:default}
+.fps-duo button:focus-visible,.fps-duo button:enabled:hover {outline:2px solid #ffe5a7}
+@media (max-width:560px),(max-height:540px){
+  .fps-duo {font-size:11px}
+  .fps-duo button {flex-direction:column;gap:2px}
+  .extinction-panel-active .extinction-objective-strip:has(.fps-duo) > small {display:none}
+}
+/* Reserve the reticle and the radar on short landscape screens. During a
+   relay, the hold meter takes the place of the long objective in this card. */
+@media (max-height:620px) and (min-width:540px) {
+  .extinction-panel-active .extinction-objective-strip[data-fps-objective]:has(.fps-duo) {
+    width:calc(50% - var(--hub-hud-left) - 36px);
+    max-width:none;
+    padding:4px 8px;
+    grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);
+    gap:2px 6px;
+    align-items:center;
+  }
+  .extinction-panel-active .extinction-objective-strip:has(.fps-duo) > :is(button,span) {min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .extinction-panel-active .extinction-objective-strip:has(.fps-duo) > small,
+  .extinction-panel-active .extinction-objective-strip:has(.fps-duo):has(.extinction-relay-status) > span {display:none}
+  .extinction-panel-active .extinction-objective-strip:has(.fps-duo) > .extinction-relay-status {grid-column:2;grid-row:1}
+  .extinction-panel-active .extinction-objective-strip:has(.fps-duo) .extinction-relay-status > span {display:none}
+  .fps-duo {padding-top:2px;gap:2px}
+}

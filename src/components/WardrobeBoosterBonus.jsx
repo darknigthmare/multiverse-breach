@@ -45,6 +45,9 @@ export default function WardrobeBoosterBonus({
     <p>{fr ? 'Droits de tenue' : 'Outfit rights'} · {progress.unlocked}/{progress.total} · {percent}</p>
     {award && <><h4>{award.actorName} — {award.name[l]}</h4><p>{award.universe} · {award.origin === 'OFFICIAL'
       ? (fr ? 'variante officielle documentée' : 'documented official variant') : (fr ? 'création originale' : 'original concept')}</p>
+      {(award.inlayVersion || award.archiveBadge) && <p>{fr
+        ? 'Accessoires débloqués pour ce porteur. Équipe sa balise et son sillage séparément, sur la tenue de ton choix.'
+        : 'Accessories unlocked for this wearer. Equip their beacon and wake separately with any outfit.'}</p>}
       {award.archiveBadge && <p>{fr?'Insigne A.R.C.A. offert, à équiper au vestiaire. Le porteur est à recruter séparément.'
         :'Bonus A.R.C.A. badge for the wardrobe. Recruit the wearer separately.'}</p>}
       {award.inlayVersion && <p>{fr?'Finition débloquée dans l’atelier du vestiaire. Le porteur est à recruter séparément.'
@@ -66,6 +69,9 @@ export default function WardrobeBoosterBonus({
     {progress.remaining > 0 && <p className="wardrobe-booster__odds" data-outfit-remaining={progress.remaining}>
       {fr ? 'Chance par droit manquant' : 'Chance per missing right'} · <strong>{odds(progress.remaining, l)}</strong>
     </p>}
+    {badges + trims > 0 && <p>{badges + trims} {fr
+      ? 'droits pour héros incluent une balise et un sillage assortis. Les deux accessoires se portent séparément.'
+      : 'hero rights include a matching beacon and wake. Both accessories can be worn separately.'}</p>}
     {badges>0 && <p>{badges} {fr?'droits avec insigne A.R.C.A. offert.':'rights with an A.R.C.A. badge.'}</p>}
     {trims>0 && <p>{trims} {fr?'droits avec finition à porter sur le sprite de base.':'rights with trim for the base sprite.'}</p>}
     <p>{ready ? (fr

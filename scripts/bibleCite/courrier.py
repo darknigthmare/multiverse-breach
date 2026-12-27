@@ -24,6 +24,12 @@ import {flightRoute, launch} from './src/game/swallows.js';
 console.log(JSON.stringify(posts.map(({id,field,image})=>[id,image,...['A','B'].map(b=>flightRoute(field,launch(field),b))])));
 """
 posts=json.loads(subprocess.check_output(['node','--input-type=module','-e',js],cwd=root))
+wires=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
+import {posts} from './src/game/swallowLetters.js';
+import {wireRoute,startWire} from './src/game/copperLine.js';
+console.log(JSON.stringify(Object.fromEntries(posts.map(({id,field})=>[id,
+    Object.fromEntries(['A','B'].map(b=>[b,wireRoute(field,startWire(field,b))]))]))));
+"""],cwd=root))
 buttons={'U':'ArrowUp','D':'ArrowDown','R':'ArrowRight','L':'ArrowLeft'}
 files={'/docs/bible/courrier.html':root/'docs/bible/courrier.html'}
 files.update({'/public/'+img:args.public/img for _,img,*_ in posts if img})
@@ -70,6 +76,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),Preview) as http, sync_playwright() as 
             for d in path:
                 if width<640:click(f'[data-po-dir={d}]')
                 else:p.keyboard.press(buttons[d])
+        def walk(path):
+            for d in path:
+                if width<640:click(f'[data-wire-dir={d}]')
+                else:p.keyboard.press(buttons[d])
         def stored(expr):
             p.wait_for_function('k=>{let s=JSON.parse(localStorage.getItem(k));return ('+expr+')(s.activityProgress||s)}',arg=key)
         try:
@@ -94,9 +104,31 @@ with ThreadingHTTPServer(('127.0.0.1',0),Preview) as http, sync_playwright() as 
             screen('receipt')
             with p.expect_download() as downloaded:click('.po-actions a')
             assert downloaded.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+            click('[data-wire-start=A]')
+            click('[data-wire-hint]')
+            first=wires['neon_requiem']['A']
+            walk(first[:3])
+            click('[data-wire-undo]')
+            stored('s=>s.copperLine?.neon_requiem?.A==="UU"')
+            assert p.locator('.wire-map > svg').evaluate('el=>el.getBoundingClientRect().width>=el.parentNode.clientWidth-2')
+            screen('wire')
+            visit()
+            p.locator('[data-po-select]').select_option('neon_requiem')
+            click('[data-wire-start=A]')
+            walk(first[2:])
+            expect(p.locator('[data-wire-done=A]')).to_be_visible()
+            screen('telegraph')
+            click('.po-scene')
+            with p.expect_download() as artwork:click('.po-actions a')
+            assert artwork.value.path().read_bytes()==(root/'src/assets/fil-de-cuivre.png').read_bytes()
+            click('[data-po-back]')
             click('[data-po-start]')
             fly(posts[0][3])
             expect(p.locator('[data-po-ending=B]')).to_be_visible()
+            click('[data-wire-start=B]')
+            walk(wires['neon_requiem']['B'])
+            expect(p.locator('[data-wire-done=B]')).to_be_visible()
+            click('[data-po-back]')
             click('.po-actions button')
             expect(p.locator('[data-po-ending=A]')).to_be_visible()
             stored('s=>s.postOffice?.neon_requiem?.last==="B"')
@@ -123,6 +155,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),Preview) as http, sync_playwright() as 
                         if img:
                             assert p.locator('.po-scene img').evaluate('e=>e.src').endswith(img)
                             p.locator('.po-scene img').evaluate('el=>el.decode()')
+                        click(f'[data-wire-start={choice}]')
+                        walk(wires[uid][choice])
+                        expect(p.locator(f'[data-wire-done={choice}]')).to_be_visible()
+                        if uid=='quai_zero':
+                            expect(p.locator('[data-wire-finale]')).to_be_visible()
+                            if choice=='B':
+                                expect(p.locator('[data-wire-both]')).to_be_visible()
+                                screen('last-wire')
+                        click('[data-po-back]')
+                stored('s=>Object.keys(s.copperLine).length===21&&Object.values(s.copperLine).every(row=>row.A&&row.B)')
+                print('All 42 ground routes and both copper endings OK',flush=True)
                 stored('s=>Object.keys(s.postOffice).length===21&&Object.values(s.postOffice).every(row=>row.A&&row.B)')
                 screen('final')
                 click('.po-album summary')

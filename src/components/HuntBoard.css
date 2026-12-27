@@ -39,3 +39,8 @@
 .hb-practice b {padding:2px 6px;border:1px solid #7f7d71;border-radius:4px}
 .hb-practice b[aria-current] {background:#ffe5a7;color:#102334;border-color:#ffe5a7}
 .hb-practice [data-echo-done=true] strong {color:#98efd7}
+.hb-escort {display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:#08262c;border:1px solid #387a73;border-radius:6px;cursor:pointer}
+.hb-escort input {width:18px;height:18px;accent-color:#8bffdb;flex:none;margin:0}
+.hb-escort small {display:block;margin-top:3px;letter-spacing:normal;color:#d4e4ee}
+.hb-escort strong,.hb-escort b,.hb-escort [aria-current] {color:#8bffdb}
+.hb-escort [aria-current] {text-decoration:underline}

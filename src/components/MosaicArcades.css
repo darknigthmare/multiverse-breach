@@ -81,3 +81,20 @@ dialog.mb-arcades {
   .arc-commands button {font-size:13px!important;padding:4px}
   .arc-goal {font-size:13px}
 }
+.arc-commands,.arc-stops {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.arc-commands .arc-main,.arc-commands .arc-stair:last-child {grid-column:1/-1}
+.arc-commands button {padding-inline:4px}
+.arc-panels button.arc-station {border-color:#ad90da;background:#352554;color:#e8d5ff}
+.arc-panels button.arc-station:is([data-ready=true],:hover) {background:#dac2ff;color:#261543}
+.mb-arcades:is([data-arcade-floor=hall],[data-arcade-floor=platform]) {border-color:#ad90da}
+.arc-stops button {display:flex;align-items:center;gap:4px;color:#97fcd7;padding-inline:5px}
+.arc-stops button:disabled {background:#162634;color:#cedee6;cursor:default}
+.arc-stops button span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arc-stops button b {display:grid;place-content:center;background:#142034;border:1px solid currentColor;width:19px;height:22px;flex-shrink:0}
+.arc-stops button small {margin-left:auto;white-space:nowrap}
+@media (max-width:700px) and (max-height:740px) {
+  .arc-commands {grid-template-columns:1.28fr 1fr 1fr}
+  .arc-commands .arc-main {grid-column:auto}
+  .arc-commands .arc-stair:last-child {grid-column:2/-1}
+  .arc-stops button {font-size:12px}
+}

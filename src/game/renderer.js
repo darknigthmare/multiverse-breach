@@ -1,3 +1,4 @@
+import { drawNexusGear } from './wardrobeAccessories.js';
 import { crewMantle, mantleLayers } from './expeditionMantles.js';
 import { beaconColors, paletteSpriteImage } from './spritePalette.js';
 import { nexusStandIn } from './nexusStandIns.js';
@@ -812,6 +813,7 @@ export const drawPixelSprite = (ctx, x, y, character, animTime, facing = 1, targ
   if (drawSourceCaptureEnemyWave17(ctx, x, y, character, animTime, facing, targetHeight)) return;
   if (character.activeSkin) drawPaletteShards(ctx, x, y, character, targetHeight);
   drawWardrobeEffect(ctx, x, y, character, targetHeight);
+  if (character.nexusGear) drawNexusGear(ctx, x, y, character, animTime, facing, targetHeight);
   const quarantinedArt = getQuarantinedCanonSprite(character);
   // A validated delivered costume owns its body and fallback sources. Ground
   // effects and legacy palette choices still retain the native action artwork.

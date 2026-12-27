@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import { huntBrief,huntPlan,huntStage,huntRecord,huntLevels,huntEnemy,toggleCompanion } from '../game/districtHunts.js';
+import { huntBrief,huntPlan,huntStage,huntRecord,huntLevels,huntEscortOrders,huntEnemy,toggleCompanion } from '../game/districtHunts.js';
 import { approach, huntEcho, huntTactic } from '../game/districtHuntTactics.js';
 import { drawHuntBeast } from '../game/huntArt.js';
 import { paintDistrictBackdrop } from '../game/districtSkyline.js';
@@ -78,12 +78,13 @@ function EchoPractice({plan,phase,fr}){
   </details>;
 }
 
-function HuntDossier({world,worlds,progress,update,fr,lang,launch,deployment,tier}){
+function HuntDossier({world,worlds,progress,update,fr,lang,launch,deployment,tier,escortFilter}){
   const [phase,setPhase]=useState(1);
+  const [escort,setEscort]=useState(escortFilter);
   const unlocked=!tier || !!huntRecord(progress,world,tier-1);
   // A locked dossier previews the tactics, but only a real local clearance
   // can build its playable stage.
-  const stage=useMemo(()=>huntStage(world,progress,unlocked?tier:0),[world,progress,tier,unlocked]);
+  const stage=useMemo(()=>huntStage(world,progress,unlocked?tier:0,escort),[world,progress,tier,unlocked,escort]);
   const plan={...huntPlan(stage),tier},i=fr?0:1,record=huntRecord(progress,world,tier);
   const access=deployment(stage);
   const form=huntEnemy(plan,phase,lang).bosses[0];
@@ -102,6 +103,16 @@ function HuntDossier({world,worlds,progress,update,fr,lang,launch,deployment,tie
     <div className="hb-brief">
       <small>{plan.site.title[i]}</small>
       <h3>{plan.creature[i]} {record && <b>★ {record.grade}</b>}</h3>
+      {tier>0 && unlocked && <label className="hb-escort">
+        <input type="checkbox" data-hunt-escort checked={escort} onChange={e=>setEscort(e.target.checked)}/>
+        <span><strong>{fr?'Escorte des archives':'Archive escort'}</strong>
+          {record?.escort && <b> ✓ {record.escort==='manual'?(fr?'Manuelle':'Manual'):(fr?'Assistée':'Assisted')}</b>}
+          <small>{escort?(fr?'Le boss garde 1 PV tant que l’ordre reste actif.':'The boss keeps 1 HP while your order is active.'):
+            fr?'Facultatif · une mission par phase':'Optional · one order per phase'}</small>
+          {escort && <small>{huntEscortOrders.map((o,k)=><span key={k} aria-current={k===phase-1?'step':undefined}>
+            {k+1} · {o.label[i]} </span>)}</small>}
+        </span>
+      </label>}
       <p>{goal} {rule}</p>
       {tier>0 && <div className="hb-advice" data-hunt-tactic={plan.site.mode}>
         <strong>{huntLevels[tier][i]} · {tier} {fr?(tier===1?'sceau':'sceaux'):(tier===1?'seal':'seals')} · {phase+tier} {fr?'touches':'inputs'}</strong>
@@ -144,22 +155,25 @@ export default function HuntBoard({worlds,progress,update,lang,launch,deployment
   const [selected,select]=useState(progress?.lastHunt);
   const [tier,setTier]=useState(()=>[1,2].includes(progress?.lastHuntTier)?progress.lastHuntTier:0);
   const fr=lang==='fr';
-  const {wins,perfect,list,totals}=useMemo(()=>{
+  const {wins,perfect,list,totals,escorts}=useMemo(()=>{
     const list=[],term=fold(query);
     const totals=[0,0,0];
-    let perfect=0;
+    let perfect=0,escorts=0;
     for(const world of worlds){
       const records=huntLevels.map((_,n)=>huntRecord(progress,world,n));
       records.forEach((value,i)=>{if(value)totals[i]++;});
       const record=records[tier];
       if(record?.grade==='S')perfect++;
+      if(record?.escort)escorts++;
       if(!open || (mode==='ready'&&(record || (tier>0&&!records[tier-1]))) || (mode==='won'&&!record) || (mode==='todo'&&record)
+        || (mode==='escort'&&(!records[tier-1] || record?.escort)) || (mode==='escorted'&&!record?.escort)
         || (mode==='improve'&&(!record||record.grade==='S')) || (mode==='perfect'&&record?.grade!=='S'))continue;
       if(fold(world).includes(term))list.push(world);
     }
-    return {wins:totals[tier],perfect,list,totals};
+    return {wins:totals[tier],perfect,list,totals,escorts};
   },[worlds,progress,open,mode,query,tier]);
   const world=list.includes(selected)?selected:list[0];
+  const escortFilter=mode==='escort'||mode==='escorted';
   if(!worlds.length)return null;
   return <details className="hunt-board sc-board" data-hunt-board onToggle={e=>{if(e.target===e.currentTarget)setOpen(e.currentTarget.open);}}>
     <summary>{fr?'Traques · Boss de quartier':'Hunts · District bosses'} <b>{totals[0]}/{worlds.length}</b></summary>
@@ -181,10 +195,12 @@ export default function HuntBoard({worlds,progress,update,lang,launch,deployment
           <option value="ready">{fr?'Ouvertes à terminer':'Ready to clear'} · {(tier?totals[tier-1]:worlds.length)-wins}</option>
           <option value="won">{fr?'Victoires':'Cleared'}</option>
           <option value="improve">{fr?'Victoires à améliorer':'Improve rank'} · {wins-perfect}</option>
+          {tier>0 && <option value="escort">{fr?'Escortes ouvertes à finir':'Open escorts to finish'} · {totals[tier-1]-escorts}</option>}
+          {tier>0 && <option value="escorted">{fr?'Escortes réussies':'Completed escorts'} · {escorts}/{worlds.length}</option>}
           <option value="perfect">{fr?'Rang S':'S rank'} · {perfect}</option>
         </select>
       </div>
-      {world?<HuntDossier key={world} {...{tier,world,worlds,progress,update,fr,lang,launch,deployment}}/>:
+      {world?<HuntDossier key={world+tier+escortFilter} {...{tier,escortFilter,world,worlds,progress,update,fr,lang,launch,deployment}}/>:
         <p role="status">{fr?'Aucun quartier pour ce filtre.':'No districts match.'}</p>}
     </>}
   </details>;

@@ -21,7 +21,7 @@ export function redRow(field,state){
   const count=(bits&1)+((bits>>1)&1)+((bits>>2)&1);
   return (state.turn*5+field.start+count)%rows;
 }
-function neighbour(at,d){
+export function neighbour(at,d){
   if((d===1 && at%span===span-1)||(d===3 && at%span===0))return -1;
   return at+offsets[d];
 }

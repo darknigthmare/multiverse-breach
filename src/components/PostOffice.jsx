@@ -1,6 +1,8 @@
 import React,{useEffect,useEffectEvent,useRef,useState} from 'react';
 import { glide, replayFlight, flightRoute, redRow, span, arrows, keys, postalLedger, deliverLetter, resumeLetter } from '../game/swallows.js';
 import { posts, lastPost, sectors } from '../game/swallowLetters.js';
+import CopperLine from './CopperLine.jsx';
+import { wireRecord, wireLedger } from '../game/copperLine.js';
 import quay from '../assets/quai-zero.png';
 import './PostOffice.css';
 
@@ -85,6 +87,9 @@ function Letters({visible,progress,update,lang,standalone,close}){
   const title=useRef(null);
   const state=replayFlight(field,path);
   const box=review||state.delivered||record.last;
+  const wiring=page==='wire';
+  const wires=wireLedger(progress,visible,ledger.records);
+  const route=wireRecord(progress,field,box,record);
   const finished=page==='result';
   const flying=page==='flight';
   const canPlay=ledger.opened.has(id);
@@ -133,6 +138,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
   function back(){
     if(full)zoom(false);
     else if(flying)pause(!paused);
+    else if(wiring)setPage('desk');
     else if(finished)desk(id);
     else close();
   }
@@ -163,11 +169,13 @@ function Letters({visible,progress,update,lang,standalone,close}){
     <header>
       <div>
         <small>{t('Cellule ZERO   /   Courrier','ZERO squad   /   Mail')} · {totals}</small>
-        <h2 tabIndex="-1" ref={title}>{flying?post.place[i]:name}</h2>
+        <h2 tabIndex="-1" ref={title}>{wiring?t('Le fil de cuivre','The copper wire')+' · '+post.place[i]:flying?post.place[i]:name}</h2>
       </div>
-      <button type="button" onClick={back} data-po-back>{full||finished?t('Retour','Back'):flying?(paused?t('Reprendre','Resume'):'Pause'):standalone?t('Fermer','Close'):t('Quitter','Exit')}</button>
+      <button type="button" onClick={back} data-po-back>{wiring||full||finished?t('Retour','Back'):flying?(paused?t('Reprendre','Resume'):'Pause'):standalone?t('Fermer','Close'):t('Quitter','Exit')}</button>
     </header>
-    {full?<img className="po-full" src={box?img:quay} alt={post.place[i]}/>:
+    {wiring?<CopperLine post={post} progress={progress} update={update} box={box} i={i} img={img}
+      total={visible.length} ledger={wires} close={back}/>:
+    full?<img className="po-full" src={box?img:quay} alt={post.place[i]}/>:
     paused?<section className="po-break">
       <h3>{t('Courrier en attente','Mail on hold')}</h3>
       <p>{t('Une seule tournée peut rester en attente. Sauvegarder remplace le vol précédent.','There is one pending flight slot. Saving replaces the previous flight.')}</p>
@@ -230,6 +238,10 @@ function Letters({visible,progress,update,lang,standalone,close}){
           <p>{note.message[i]}</p>
           <small>— {post.author}</small>
         </article>
+        {route&&<button className="wire-start" data-wire-start={box} onClick={()=>setPage('wire')}>
+          {route.done?'✓ ':''}{t('Le fil de cuivre','The copper wire')} · {box} · {route.done?t('Relire','Read'):route.path?t('Reprendre','Continue'):t('À pied','On foot')} →
+        </button>}
+        {wires.lines>0&&<small>{t('Lignes reliées','Connected lines')} · {wires.lines} / {visible.length*2}</small>}
         {finished&&next&&<button className="po-go" data-po-next onClick={()=>desk(next.id)}>{t('Lettre suivante','Next letter')} →</button>}
         {canPlay?<button onClick={begin} data-po-start className={finished&&next?'':'po-go'}>
           {ready?t('Reprendre le vol','Resume flight'):record.last?t('Rejouer','Replay'):t('Lancer l’hirondelle','Launch the swallow')} →</button>:

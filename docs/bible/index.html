@@ -63,17 +63,31 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 @media(max-width:860px){#select-label{display:grid;gap:8px;color:var(--quiet)}#mobile-shot{padding:10px 12px;min-height:44px;background:#13313d;border:1px solid #477f86;color:var(--sea);font:inherit;width:100%}#carnet #fiches{display:none}#carnet{grid-template-columns:1fr}#fiches{grid-template-columns:1fr 1fr}}
 @media(max-width:660px){#atelier,dl{grid-template-columns:1fr}nav{gap:10px 15px}#plein{aspect-ratio:auto;height:min(62svh,470px)}#plein.wide{aspect-ratio:1.6;height:auto}button{font-size:.87rem;gap:7px;padding:8px 6px}}
 @media(max-width:400px){#fiches{grid-template-columns:1fr}header{font-size:.8rem}body{font-size:15px}}
+#eclairage{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(240px,1fr);align-items:center;gap:22px 4%}
+#eclairage h2{margin:8px 0 16px}
+#eclairage p+p{margin-top:12px}
+#compare{position:relative;line-height:1;overflow:hidden;border:1px solid var(--line);background:#09111c;--split:44%}
+#compare img:first-child{width:100%;height:auto}
+#compare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+#compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+#compare:focus-within{outline:3px solid var(--sea);outline-offset:3px}
+#compare span{position:absolute;top:10px;padding:8px 10px;background:#050e1dd9;color:white;font-size:clamp(.75rem,2vw,.92rem);font-weight:700;letter-spacing:.04em}
+#compare span:first-of-type{left:10px}
+#compare span:last-of-type{right:10px;color:var(--sun)}
+#compare i{position:absolute;top:0;left:var(--split);background:#ffe5a7;width:2px;height:100%;box-shadow:0 0 4px #000b}
+#compare i:after{content:'↔';position:absolute;top:65%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#ffe5a7;color:#09111c;display:grid;place-items:center;font:700 22px system-ui;box-shadow:0 3px 15px #0008}
+@media(max-width:820px){#eclairage{grid-template-columns:1fr}#compare{grid-row:2}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M1 33 9 7 20 22 31 7 39 33H31L28 22 20 34 12 22 9 33Z"/></svg>Multiverse Breach</div>
-<nav aria-label="Sommaire"><a href="#atelier">Fiches</a><a href="#carnet">Captures</a><a href="#bilan">Progression</a></nav>
+<nav aria-label="Sommaire"><a href="#atelier">Fiches</a><a href="#eclairage">Éclairage</a><a href="#carnet">Captures</a><a href="#bilan">Progression</a></nav>
 </header>
 <main>
 <section id="atelier">
 <div>
-<small>Archives A.R.C.A. &nbsp; / &nbsp; 26 décembre 2026</small>
+<small>Archives A.R.C.A. &nbsp; / &nbsp; 27 décembre 2026</small>
 <h1>Bible du jeu</h1>
 <p>Prépare un combat, imagine une tenue de la Convergence ou repère une route dans la Cité-Mosaïque.</p>
 </div>
@@ -93,14 +107,28 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <small>03 &nbsp; / &nbsp; 525 quartiers</small>
 <h2><a href="cite.html">Atlas de la Cité-Mosaïque&nbsp;<svg width=".8em" height=".8em" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.4" aria-hidden="true"><path d="M4 20 20 4 M5 4H20V19"/></svg></a></h2>
 <p>Compare les <span id="custom-count"></span> centres sur mesure dans la galerie, du pont des bains aux quais de Port Royal. Dans l’atelier, isole un bâtiment et récupère son PNG, son prompt et ses références.</p>
-<nav aria-label="Accès direct aux quartiers"><a href="interieurs.html?world=Neon%20Requiem&amp;arcades=1">Traverser les Arcades</a><a href="interieurs.html?world=Halo&amp;wing=2">Jouer aux 1 050 ateliers</a><a href="interieurs.html?world=Neon%20Requiem&amp;sanctum=1">Essayer un sanctuaire</a><a href="interieurs.html">Jouer aux 525 intérieurs</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;counter=1">Gardien et boutique du Nexus</a><a href="doublures.html">Doublures animées</a><a href="cite.html#universe-naruto">Konoha</a><a href="cite.html#universe-naruto-shippuden">Ame</a><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-meridian-clockwork">Méridiana</a><a href="cite.html#universe-voyage-de-chihiro">Pont des bains</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-bioshock">Rapture</a><a href="cite.html#universe-the-crownless-sea">Port Sans Pavillon</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
+<nav aria-label="Accès direct aux quartiers"><a href="interieurs.html?world=Neon%20Requiem&amp;arcades=1">Arcades et gare</a><a href="interieurs.html?world=Halo&amp;wing=2">Jouer aux 1 050 ateliers</a><a href="interieurs.html?world=Neon%20Requiem&amp;sanctum=1">Essayer un sanctuaire</a><a href="interieurs.html">Jouer aux 525 intérieurs</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;counter=1">Gardien et boutique du Nexus</a><a href="doublures.html">Doublures animées</a><a href="cite.html#universe-naruto">Konoha</a><a href="cite.html#universe-naruto-shippuden">Ame</a><a href="cite.html#universe-halo">Avant-poste UNSC</a><a href="cite.html#universe-resident-evil">Raccoon City</a><a href="cite.html#universe-meridian-clockwork">Méridiana</a><a href="cite.html#universe-voyage-de-chihiro">Pont des bains</a><a href="cite.html#universe-neon-requiem">Neon Requiem</a><a href="cite.html#universe-bioshock">Rapture</a><a href="cite.html#universe-the-crownless-sea">Port Sans Pavillon</a><a href="cite.html#universe-viridienne-ultime">Viridienne Ultime</a></nav>
 </article>
 <article>
 <small>04 &nbsp; / &nbsp; 525 univers</small>
 <h2><a href="terrains.html">Atlas des terrains ↗</a></h2>
 <p>Repère les plaques de Combat et les bornes de Mêlée. Compare les circuits, les plateaux tactiques et les quatre cartes d’Extinction. Teste la première liaison d’une Suture et télécharge les panoramas, les sentinelles, les trois formes des boss et les vitraux en PNG.</p>
-<nav aria-label="Accès direct aux terrains"><a href="courrier.html">Quai Zéro · Jouer</a><a href="veilleurs.html">Les Veilleurs · Jouer</a><a href="garage.html">Garage · Comparer deux karts</a><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
+<nav aria-label="Accès direct aux terrains"><a href="courrier.html">Quai Zéro · Vol et marche</a><a href="veilleurs.html">Les Veilleurs · Jouer</a><a href="garage.html">Garage · Comparer deux karts</a><a href="terrains.html?world=The%20Thing">Base 31</a><a href="terrains.html?world=Neon%20Requiem">Neon Requiem</a><a href="interieurs.html?world=Nexus%20de%20Convergence&amp;depths=1">Jouer au souterrain du Nexus</a></nav>
 </article>
+</section>
+<section id="eclairage">
+<div id="compare">
+<img src="captures/kart-standard.png" alt="Mirelle sur la ligne de départ du Tour des Ancres en éclairage Standard">
+<img src="captures/kart-cinema.png" alt="Même grille avec les ombres du portique et des châssis en éclairage Cinéma">
+<span>Standard</span><span>Cinéma</span><i aria-hidden="true"></i>
+<input type="range" min="0" max="100" step="1" value="44" aria-label="Part de la vue Standard" aria-describedby="comparer">
+</div>
+<div>
+<small>Kart 3D &nbsp; / &nbsp; Tour des Ancres</small>
+<h2>La lumière sur la grille</h2>
+<p id="comparer">Fais glisser le curseur ou utilise les flèches. Observe l’ombre du portique sur la route et les reflets des carrosseries.</p>
+<p>Les deux vues proviennent du même instant de la course, avec les quatre pilotes. Dans le jeu, ouvre <strong>Garage / Commandes</strong> pour changer d’éclairage.</p>
+</div>
 </section>
 <section id="carnet">
 <h2>Carnet de jeu</h2>
@@ -124,7 +152,20 @@ footer{padding-block:24px;color:var(--quiet);font-size:.73rem}
 <script>
 const cityCounts = {"contracts":525,"counters":525,"goods":1575,"climates":525,"localPacks":40,"localCentres":40,"total":525,"custom":525,"originals":24,"originalCentres":24,"adapted":501,"documented":501,"places":501};
 document.getElementById('custom-count').textContent=cityCounts.custom;
+const compare = document.getElementById('compare');
+compare.querySelector('input').addEventListener('input',event=>{
+ const ratio=event.target.value;
+ compare.style.setProperty('--split',ratio+'%');
+ event.target.setAttribute('aria-valuetext',ratio+' % Standard, '+(100-ratio)+' % Cinéma');
+});
 const shots = [
+ ['gare-nadir.png','Arcades · Quai de Nadir','Prends le billet de la receveuse, descends sur le quai et choisis ton arrêt. La première panne ouvre la mission de réparation.'],
+ ['neris.png','Neris · Accessoires','Équipe une balise et un sillage indépendants. Ici, Neris porte le ciré de la Cartographe.'],
+ ['escorte.png','Traques · Escorte','En difficulté Vétéran, pare au bon moment puis réponds à chacun des trois ordres pour sauver les archives.'],
+ ['binome.png','Extraction · Binôme','Au même écran, J1 garde la balise pendant que J2 reproduit le signal sur la console.'],
+ ['cinema.png','Kart · Cinéma','Au Nexus, le portique et les châssis projettent leurs ombres sur la chaussée. Le garage conserve la course au changement de qualité.'],
+ ['fil.png','Le fil de cuivre','Au Bazar de la Ligne-Pluie, relie les trois contacts dans l’ordre et regagne le fanion avant de vider la bobine.'],
+ ['telegraphe.png','Quai Zéro · Le télégraphe','Après le premier trajet à pied, retrouve le dialogue du quartier et télécharge la nouvelle illustration.'],
  ['parvis.png','Parvis des Trames','Le duel occupe la fenêtre entière. Les jauges restent en haut et les repères au sol indiquent les deux distances d’atterrissage.'],
  ['coups.png','Pause · Coups','Ouvre la pause avec Échap ou Start. Sélectionne un portrait pour consulter les touches, les coûts en jauge et les délais du personnage, y compris dans la réserve.'],
  ['commandes.png','Pause · Commandes','Retrouve les raccourcis des deux joueurs. En duel local, la touche P reste disponible pour le deuxième joueur.'],
@@ -161,7 +202,7 @@ shots.forEach(([file,title,note],i) => {
   find('titre').textContent=title;
   find('legende').textContent=note;
   find('plein').href='captures/'+file;
-  find('plein').classList.toggle('wide',!['armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
+  find('plein').classList.toggle('wide',!['fil.png','neris.png','armure.png','archives-mobile.jpg','relique.png','protocole.png','cite-reperes.png','indices.png'].includes(file));
   const image = find('plein').firstElementChild;
   image.alt=title;
   image.src='captures/'+file;
@@ -197,6 +238,12 @@ for (const [criterion,value,total] of [
  ['Quartiers avec trois terrasses',525,525],['Livraisons avec signal et dorure',1050,1050],
  ['Vitraux · défis Aube et Crépuscule',3150,3150],['Vitraux · quatre finitions',2100,2100],
  ['Courrier du quai Zéro · réponses',42,42],['Courrier du quai Zéro · épilogues',3,3],
+ ['Gares · halles et quais jouables',1050,1050],['Gares · contrôles visuels du lot',4,525],
+ ['Trajets directs entre arrêts',3150,3150],['Horaires des agents de gare',3150,3150],
+ ['Porteurs avec balise et sillage',1912,1912],['Droits avec paire assortie',8053,8053],
+ ['OC avec seconde tenue Nexus en pied',3,81],['Escortes · règles testées',1050,1050],
+ ['Kart · arrivées simulées des rivaux',1575,1575],['Extraction · signaux testés',525,525],
+ ['Fil de cuivre · lignes jouées',42,42],['Fil de cuivre · conclusions',2,2],
  ['Porteurs originaux avec tenue fixe',81,81],['Uniformes des secours',19,19],
  ['Droits assortis d’une tenue fixe',324,8053],['Personnages avec tenue fixe équipable',84,1912],['Illustrations livrées',1952,28672]
 ]) {

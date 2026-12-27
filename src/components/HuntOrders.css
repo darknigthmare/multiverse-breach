@@ -30,3 +30,5 @@
   .hunt-orders .ho-pattern b {padding:2px 4px}
   .hunt-orders[data-hunt-step=choice] .ho-pads button {font-size:12px;padding:3px;gap:3px}
 }
+.hunt-orders .ho-escort {color:#8bffdb;margin-bottom:3px;font-size:12px}
+.hunt-orders .ho-pads button[data-order=true] {outline:2px solid #8bffdb;outline-offset:-2px}

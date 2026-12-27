@@ -1,6 +1,6 @@
 # Multiverse Breach · Guide des Trames
 
-**26 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `fe616028b`
+**27 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `fe616028b`
 
 [Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Essai du sanctuaire](interieurs.html?world=Halo&sanctum=1) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
@@ -9,6 +9,28 @@ Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de rech
 Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [guide de visite](CITE.md). Le [bilan des terrains](TERRAINS.md) détaille les mesures actuelles du Kart, du FPS, de la Tactique, du RPG, du Combat et de la Mêlée. Les compteurs de personnages et d’illustrations conservent leur périmètre initial.
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
+
+## Ajouts depuis `024e7c1e`
+
+[La gare des trois comptoirs](CITE.md#la-gare-des-trois-comptoirs) · [La veille des embruns](#vestiaire--veille-des-embruns) · [Escorte, rivaux et binôme](TERRAINS.md#traques-kart-et-extraction-en-binôme) · [Le fil de cuivre](#le-fil-de-cuivre) · [Éclairage du Kart](TERRAINS.md#éclairage-cinéma-du-kart-3d)
+
+Dans la Cité, entre par une porte violette pour demander ton billet. Au vestiaire, essaie les deux accessoires indépendants de Neris. Dans les Traques, protège les archives après une première victoire. En Extraction, un deuxième joueur peut opérer les balises depuis le même écran. Au Quai Zéro, la première lettre débloque la marche sur la carte.
+
+| Mesure du lot | Couverture | Reste dans ce périmètre |
+| --- | ---: | ---: |
+| Halles et quais traversables | 1 050 / 1 050 · 100 % | 0 |
+| Gares inspectées visuellement | 4 / 525 · 0,76 % | 521 |
+| Porteurs compatibles balise et sillage | 1 912 / 1 912 · 100 % | 0 |
+| Droits de héros assortis de deux accessoires | 8 053 / 8 053 · 100 % | 0 |
+| OC avec une deuxième silhouette Nexus en pied | 3 / 81 · 3,70 % | 78 |
+| Personnages avec une tenue complète de base | 84 / 1 912 · 4,39 % | 1 828 |
+| Traques avec escorte en Vétéran et Cauchemar, règles vérifiées | 1 050 / 1 050 · 100 % | 0 |
+| Arrivées des trois rivaux, joueur à l’arrêt | 1 575 / 1 575 · 100 % | 0 |
+| Circuits avec repérage et relance par aspiration vérifiés | 531 / 531 · 100 % | 0 |
+| Terrains Résonance avec séquences du binôme testées | 525 / 525 · 100 % | 0 |
+| Parcours à pied refaits dans le guide interactif | 42 / 42 · 100 % | 0 |
+
+Les quatre architectures de gare se déclinent selon les onze styles des intérieurs. Les pourcentages de parcours et de compatibilité décrivent des règles exécutables. La vérification visuelle et le dessin des tenues ont leurs propres lignes. Les tests de Kart couvrent six circuits historiques en plus des 525 adaptations.
 
 ## Ajouts depuis `f3d71561e`
 
@@ -391,3 +413,53 @@ python3 scripts/bibleCite/crew.py --rescue --zip Secours.zip
 ```
 
 L’option `--offline-only` du deuxième contrôle permet de vérifier les téléchargements sans serveur.
+
+## Vestiaire · Veille des embruns
+
+Au large de Thalassa Mnémique, les trois membres de la veille travaillent ensemble. Neris Vale repère les naufragés, Oryn Pell les remonte à bord et Sio Lume écoute la réponse des Archives. Chacun reçoit une seconde tenue en pied avec son propre dessin, sa silhouette et un éclat mobile.
+
+| Porteur | Tenue incluse | Repère de jeu et d’illustration |
+| --- | --- | --- |
+| Neris Vale | Cartographe | Le ciré safran s’ouvre sur un col marin. Suivre la lumière qui fait le tour de la bouée à bâbord. |
+| Oryn Pell | Treuilliste | Les bottes en fonte stabilisent le scaphandre. Le reflet tourne sur le cabestan, au-dessus du crochet. |
+| Sio Lume | Vigie | Une capuche corail encadre l’écouteur. Les facettes de l’éventail de sel renvoient le signal. |
+
+Depuis la fiche d’un allié, dans **Vestiaire → Accessoires**, essaie une balise d’épaule et un sillage, puis valide chaque choix. La balise suit le porteur quand il se retourne. Le sillage s’efface pendant les sauts et les chutes. En cas de K.-O. ou de scène à incarnation imposée, les deux accessoires s’effacent. Les préférences de réduction des animations figent leur mouvement.
+
+Les deux paires Nexus et Crossover sont incluses. Un droit de tenue du Portail pour ce héros donne aussi accès aux deux pièces assorties, y compris si le droit figurait déjà dans la sauvegarde. Chaque pièce garde sa propre sélection après un changement de tenue ou de palette. Retirer un accessoire conserve l’autre et ne dépense aucune ressource. L’acquisition du porteur et celle de sa tenue restent indépendantes.
+
+| Mesure | Couverture |
+| --- | --- |
+| Héros et Ancre compatibles avec les deux emplacements | 1 912 / 1 912 · 100 % |
+| Droits de héros associés à une paire | 8 053 / 8 053 · 100 % |
+| OC disposant d’au moins une tenue Nexus en pied | 81 / 81 · 100 % |
+| OC avec une deuxième silhouette Nexus en pied | 3 / 81 · 3,70 % |
+| Porteurs avec une tenue complète de base, toutes collections | 84 / 1 912 · 4,39 % |
+
+Les 129 tenues de base se répartissent entre 84 tenues Nexus et 45 tenues Discipline. Les motifs de balises et de sillages réutilisent les fils et les insignes du porteur. Les nombres de droits et de porteurs mesurent la compatibilité des pièces. Les variantes de terrain, les palettes et les ornements sont comptés à part. Les cinq cartes, leurs probabilités et le coût de chaque ouverture restent identiques.
+
+Dans le [recueil des costumes](costumes.html#neris_vale), choisis **Veille des embruns** sur la fiche des trois porteurs pour exporter le SVG individuel de 240 × 300 px. Le bloc **Balise et sillage** fournit deux PNG transparents indépendants, chacun composé de quatre images alignées. La balise mesure 40 × 40 px par image, le sillage 108 × 40 px. À hauteur de référence de 100 px, centre le sillage aux pieds et le cœur de la balise 42 px à gauche et 81 px plus haut. Inverse la direction pour un personnage tourné vers la gauche.
+
+## Campagne du Quai Zéro
+
+### Le fil de cuivre
+
+[Jouer au Quai Zéro](courrier.html) · [English](courrier.html?lang=en) · [Le télégraphe du quai](../../src/assets/fil-de-cuivre.png)
+
+Depuis **Modes → RPG → Toutes les opérations → Les hirondelles du quai Zéro**, livre une première lettre. Le reçu propose **Le fil de cuivre**. La ville vue d’en haut devient une carte à pied. Au bazar de la Ligne-Pluie, Nyra Vale cherche un reflet de soleil sous les enseignes éteintes. Au large de Greywake, Mara Ell entend une deuxième cloche sous les planches. À la fin du voyage, une voix familière répond à Lise.
+
+1. Pars de la boîte desservie. Le registre A et la remise privée B relient les mêmes contacts en sens opposé. Pour changer le départ, livre la lettre à l’autre adresse puis sélectionne le reçu voulu.
+2. Marche sur les relais **1 → 2 → 3**, puis reviens au fanion. Utilise les flèches, touche une case voisine ou balaie l’écran. Les courants d’air et la presse ne touchent que les oiseaux. Au sol, la clé **K** ouvre la grille. Un détour consomme du cuivre, même si tu reviens sur tes pas.
+3. La bobine laisse quatre pas de marge dans le premier secteur, deux près des grilles et aucun sous la presse des retours. **Annuler** ou **Retour arrière** rembobine un pas. **Aide** vérifie si le cuivre restant permet de finir. En cas de manque, reviens sur tes pas avec Annuler.
+4. Le jeu préserve un trajet par lieu et par reçu. Reprendre A laisse B intact. Refaire une ligne déjà reliée conserve son meilleur trajet tant que le nouveau reste inachevé ou plus long. Le courrier aérien en attente reste indépendant.
+5. Le premier circuit fermé donne accès à l’illustration du télégraphe. Touche-la pour l’ouvrir et la télécharger. Relie tous les lieux visibles pour découvrir qui attend sur le quai. Ferme les deux lignes de chaque lieu pour voir partir Lise.
+
+| Mesure sur le catalogue complet | Résultat |
+| --- | ---: |
+| Lieux avec conversation à trois répliques en français et anglais | 21 / 21 · 100 % |
+| Parcours depuis les deux boîtes avec les trois relais et retour au fanion | 42 / 42 · 100 % |
+| Conclusions supplémentaires du fil | 2 / 2 · 100 % |
+
+La recherche de parcours les plus courts donne 775 pas au total, de 6 à 37 pas par trajet. Le guide interactif inclut la nouvelle illustration originale réalisée avec ImageGen. Les vingt décors de ville réutilisent les images de campagne existantes. Ces illustrations narratives restent séparées du compteur des 28 672 illustrations de collection.
+
+Les contrôles `npm run test:post` recalculent les itinéraires et rejettent les reçus invalides. `python3 scripts/bibleCite/courrier.py` joue les 42 réponses puis les lignes correspondantes dans la Bible. Le paramètre `--url` accepte une compilation locale du jeu pour contrôler le premier aller-retour en français et en anglais, la sauvegarde, le rechargement et le téléchargement.
