@@ -533,7 +533,7 @@ export class EngineRace {
     garageUpgrades = {},
     kartLoadout = null,
     pilotSpec = null,
-    { timeTrial = false, rally = false, glassSupport = 0, glass = null, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false } = {}
+    { timeTrial = false, rally = false, glassSupport = 0, glass = null, referenceLap = null, onTrialRecord = null, linePlan = null, scouting = false, practice = false } = {}
   ) {
     this.lang = 'fr';
     this.width = width;
@@ -546,6 +546,7 @@ export class EngineRace {
     this.glassTrack = !timeTrial && !rally && [4,7].includes(glassSupport) ? {trackId,seconds:glassSupport}:null;
     this.linePlan = timeTrial || rally ? null : linePlan;
     this.scouting = scouting;
+    this.practice = practice;
     this.referenceLap = referenceLap;
     this.onTrialRecord = onTrialRecord;
     this.garageUpgrades = garageUpgrades || {};
@@ -558,7 +559,7 @@ export class EngineRace {
     this.driverBusts = new Map();
     this.garageStats = this.computeGarageStats(this.garageUpgrades);
     this.images = {};
-    if (!scouting) Object.entries(RACE_ASSETS).forEach(([key, src]) => {
+    if (!scouting && !practice) Object.entries(RACE_ASSETS).forEach(([key, src]) => {
       const image = new Image();
       image.src = src;
       this.images[key] = image;
@@ -705,10 +706,22 @@ export class EngineRace {
       accel: 320 + this.garageStats.accelBonus,
       turnRate: 3.2 + this.garageStats.turnBonus
     });
-    this.passages = this.rallyEnabled || this.timeTrialEnabled || this.glassLanes || this.scouting
+    this.passages = this.rallyEnabled || this.timeTrialEnabled || this.glassLanes || this.scouting || this.practice
       ? null : makePassages(this.track);
     this.trial = null;
     this.rally = null;
+    if (this.practice) {
+      // The school drives a closed section, never the finish-line logic.
+      // Keep geometry and handling, excluding pickups and external forces.
+      Object.assign(this.track, {
+        routeChoices: [], surfaceZones: [], hazards: [], itemBoxes: [], boostPads: [],
+        fragmentPickups: [], objective: null
+      });
+      this.opponents = [];
+      this.objective = null;
+      this.onFinish = () => {};
+      return;
+    }
     if (this.rallyEnabled) {
       this.rally = createKartRally(this.track);
       Object.assign(this.track, {
@@ -1343,7 +1356,7 @@ export class EngineRace {
       other.rank === (this.player.rank === 1 ? 2 : this.player.rank - 1));
     return {
       raceState: this.raceState,
-      passage: this.countdown > 0 ? '' : passageHint(this.passages, this.player, road.segment, this.time, this.lang),
+      passage: this.countdown > 0 ? '' : passageHint(this.passages, this.player, road.segment, this.time, this.lang, true),
       objectiveFocus: guide?.title,
       draftReady: this.draftWindow > 0,
       rival: next ? {
@@ -2743,6 +2756,22 @@ export class EngineRace {
     return { x, y, scale, t, forward, lateral };
   }
 
+  // A road attachment has a segment and a position across that segment.
+  // Never project an overpass onto the other arm of a figure eight.
+  projectRoadObject(point, index, behind = 16) {
+    const {waypoints,pathMetrics,roadWidth}=this.track;
+    const a=waypoints[index];
+    const location=a?{...projectPointToSegment(a,waypoints[(index+1)%waypoints.length],point.x,point.y),segment:index}:
+      this.getClosestRoadPoint(point.x,point.y);
+    const origin=this.getPlayerRoadAnchor();
+    const delta=this.getRouteProgress(location)-this.getRouteProgress(origin);
+    const gap=((delta+1.5)%1-.5)*pathMetrics.totalLength;
+    if(gap < -behind)return null;
+    const across=(point.y-location.y)*Math.cos(location.angle)-(point.x-location.x)*Math.sin(location.angle);
+    const p=this.projectRallyRoad(gap,across/roadWidth);
+    return p?{...p,forward:gap,lateral:across}:null;
+  }
+
   // Place the split on the same curved scanlines as the continuous 2D road.
   // Projecting straight onto the camera plane would cut across a hairpin.
   projectRallyRoad(gap, across, h = 0, signCenter = null) {
@@ -2756,7 +2785,8 @@ export class EngineRace {
     const face = signCenter == null ? 0 : (across - signCenter) * this.track.roadWidth * 3 * t;
     return {
       x: this.width / 2 + this.getRoadCurveOffset(t) + lateral + face,
-      y: horizon + range * t ** 1.65 - h * (signCenter == null ? 2 : 3) * t
+      y: horizon + range * t ** 1.65 - h * (signCenter == null ? 2 : 3) * t,
+      t,scale:lerp(.19,1.42,t**1.12),roadScale:2*this.getRearRoadHalfWidth(t)/this.track.roadWidth
     };
   }
 
@@ -2807,7 +2837,7 @@ export class EngineRace {
     }
     for (const gate of this.passages?.gates || []) {
       if (this.passages.seen & (1 << gate.id)) continue;
-      const p = this.projectToRearCamera(gate);
+      const p = this.projectRoadObject(gate,gate.index);
       if (p && p.forward < 490) projected.push({ type: 'passage', p, source: gate });
     }
     for (const pad of this.track.routeChoices) {
@@ -2877,7 +2907,7 @@ export class EngineRace {
           ctx.restore();
         }
         if (entry.type === 'passage') {
-          const radius = entry.source.radius * lerp(42, 390, entry.p.t ** 1.08) / 125;
+          const radius = entry.source.radius * entry.p.roadScale;
           drawPassage(ctx, entry.p.x, entry.p.y, radius, 0, .45);
         }
         if (entry.type === 'choice') {
@@ -3117,10 +3147,10 @@ export class EngineRace {
     const isDrifting = this.player.drift > 0.12;
     const sprite = this.images.kartDirections;
     let centerX = this.width / 2 + clamp(this.player.drift * Math.sign(this.getPlayerInput().turn || 0) * 34, -34, 34);
-    if (this.rally) {
+    if (this.rally || this.practice || this.passages) {
       const road = this.getPlayerRoadAnchor();
       const offset = (this.player.y - road.y) * Math.cos(road.angle) - (this.player.x - road.x) * Math.sin(road.angle);
-      centerX = clamp(this.projectRallyRoad(0, offset / this.track.roadWidth).x, 88, this.width - 88);
+      centerX = clamp(this.projectRallyRoad(0, offset / this.track.roadWidth).x, 109, this.width - 109);
     }
     const groundY = this.height - 92;
     const lift = kartJumpHeight(this.player.air) + (this.rally ? rallyLift(this.rally.forks, this.player) : 0);
@@ -3262,7 +3292,7 @@ export class EngineRace {
 
   drawCharacterKart2D(ctx, kart, x, bottom, width, height, direction = 0) {
     const spec = kart.kartSpec;
-    const fitted = spec?.vehicleIdentity?.fit;
+    const fitted = spec?.vehicleIdentity?.fit || (this.practice && !!spec?.vehicleIdentity);
     const image = fitted
       ? raceKartFrame(spec,direction % 8,this.kartImages,ctx.canvas?.ownerDocument)
       : this.getCharacterImage(this.kartImages, spec?.sprite2D?.src);

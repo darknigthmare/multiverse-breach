@@ -1,3 +1,4 @@
+import {makePassages} from '../../src/game/kart/kartPassages.js';
 import {outerArchitecture} from '../../src/game/mosaicOuterArchitecture.js';
 // Take a compact snapshot from the same factories used by the six modes.
 // Load this AFTER districtRoutes has written the current street survey.
@@ -44,6 +45,7 @@ function kart(world){
   };
   return {name:pair(t.name),intro:pair(t.description),laps:t.laps,width:t.roadWidth,
     course:t.waypoints.map(xy),start:xy(t.start),pads:t.boostPads.map(xy),hazards:t.hazards.map(xy),
+    gates:makePassages(t).gates.map(g=>[...xy(g),g.angle,g.name]),
     turns:t.rallyProfile?.map(p=>mid(p.segment)),accent:t.environment.accent};
 }
 function tactics(universe){

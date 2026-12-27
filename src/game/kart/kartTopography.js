@@ -1,3 +1,5 @@
+import routes from '../districtRoutes.json' with {type:'json'};
+
 // The race still resolves against the original centreline, including alternate
 // routes and jumps. The embankments are sampled from that same set of segments.
 const styles = {
@@ -90,6 +92,20 @@ function site(plan,index,wanted,kind){
     +(index===wanted?58:0)-(index===0||index===plan.segments.length-1?64:0);
   return {...raw,score};
 }
+// Give ordinary bridges and tunnels a place name in both languages. In
+// an arcade-derived course pick the closest marked building twice, reserving
+// a different one for the tunnel. Older tracks use their local shop signs.
+function localSignposts(track,bridge,tunnel){
+  const anchors=(track.environment?.landmarks||[]).filter(p=>
+    !p.decorative&&p.label&&p.labelEn&&Number.isFinite(p.x+p.z));
+  const stops=routes[track.universe]?.[3];
+  const nearest=(gate,index)=>{
+    const dist=p=>Math.hypot(p.x-gate.x,p.z-gate.z);
+    const p=anchors.sort((a,b)=>dist(a)-dist(b)).shift();
+    return p?[p.label,p.labelEn]:stops?.[index]?.slice(0,2).map(s=>s.split(' · ')[0]);
+  };
+  return [nearest(bridge,0),nearest(tunnel,2)];
+}
 const cache=new WeakMap();
 export function kartTopography(track){
   if(cache.has(track))return cache.get(track);
@@ -111,8 +127,14 @@ export function kartTopography(track){
   const bridge=select(profile?.[0]??Math.round(n*(.13+(seed%19)/100)),profile?.[2]||style[0]);
   const tunnel=select(profile?.[1]??Math.round(n*(.58+(seed%21)/100)),profile?.[3]||style[1],bridge);
   if(!bridge||!tunnel)return null;
-  bridge.name=profile?[profile[5],profile[7]]:['Pont','Bridge'];
-  tunnel.name=profile?[profile[6],profile[8]]:['Tunnel','Tunnel'];
+  if(profile){
+    bridge.name=[profile[5],profile[7]];
+    tunnel.name=[profile[6],profile[8]];
+  }else{
+    const [west,east]=localSignposts(track,bridge,tunnel);
+    bridge.name=['Pont','Bridge'].map((s,k)=>west?s+' · '+west[k]:s);
+    tunnel.name=['Tunnel','Tunnel'].map((s,k)=>east?s+' · '+east[k]:s);
+  }
   plan.bridge=bridge;plan.tunnel=tunnel;
   cache.set(track,plan);
   return plan;

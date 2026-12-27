@@ -90,6 +90,10 @@ test('Precision requires two different forward crossings on the same lap of each
     const state=makePassages(track),[a,b]=state.gates;
     const [x,y]=project(a,-31,0);
     assert.ok(passageHint(state,{x,y},a.index,0,'en').includes(a.name[1]));
+    for(const lang of ['fr','en']){
+      const label=passageHint(state,{x,y},a.index,0,lang,true);
+      assert.match(label,/^.{1,26} · \d+ m$/u);
+    }
     pass(state,a,0,0,6,-6);
     pass(state,a,0,0,-12,35);
     pass(state,a,0,0,-6,5,b.index);

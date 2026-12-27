@@ -1,0 +1,159 @@
+"""Practice in the actual pre-race menu or in the portable field guide."""
+import argparse
+import json
+from PIL import Image
+from pathlib import Path
+from shutil import which
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright,expect
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--base')
+parser.add_argument('--output',type=Path)
+opts=parser.parse_args()
+if opts.output:opts.output.mkdir(exist_ok=True,parents=True)
+root=Path(__file__).resolve().parents[2]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=which('chromium'),
+        args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+    for width,height,lang,mode in [(1280,920,'fr','3d'),(844,390,'en','2d'),(390,844,'fr','2d'),(320,688,'en','2d')]:
+        page=browser.new_page(viewport=dict(width=width,height=height),has_touch=True,reduced_motion='reduce')
+        errors=[]
+        page.on('pageerror',lambda e: errors.append(e.stack))
+        page.set_default_timeout(16000)
+        fallback=not opts.base and width==320
+        if fallback:
+            page.add_init_script("""const context=HTMLCanvasElement.prototype.getContext
+                HTMLCanvasElement.prototype.getContext=function(k,...args){
+                  return k.includes('webgl')?null:context.call(this,k,...args)
+                }""")
+        if opts.base:
+            origin='menu'
+            page.route('**/*',lambda r:r.continue_() if urlparse(r.request.url).hostname in ['localhost','127.0.0.1'] else r.abort())
+            page.goto(opts.base+'/scripts/fixtures/race-lifecycle.html?lang='+lang,wait_until='domcontentloaded')
+            page.locator(f'input[name=kart-render-mode][value="{mode}"]').check()
+            page.locator('[data-pilot-id]').first.click()
+            page.locator('.kart-catalog-filters input[type=search]').last.fill('Thalassa')
+            page.locator('[data-track-id^="kart-thalassa"]').first.click()
+            start=page.evaluate('JSON.stringify(__raceLifecycle.collection)')
+            if not page.locator('.ks-open').count():
+                print(page.locator("body").inner_text()[-790:],errors[:1],flush=True)
+            page.locator('.ks-open').tap()
+        else:
+            origin='guide'
+            blocked=[]
+            def serve(route):
+                if urlparse(route.request.url).path=='/pilotage.html':
+                    route.fulfill(path=root/'docs/bible/pilotage.html',content_type='text/html; charset=utf-8')
+                else:
+                    blocked.append(route.request.url)
+                    route.abort()
+            page.route('**/*',serve)
+            page.goto('http://127.0.0.1/pilotage.html?world=Thalassa%20Mn%C3%A9mique&lang='+lang+'&view='+('3d' if fallback else mode))
+        expect(page.locator('.kart-school')).to_be_visible(timeout=18000)
+        school=page.locator('.kart-school')
+        def check():
+            assert not errors,errors[:1]
+            sizes=school.evaluate('e=>[e.scrollWidth-e.clientWidth,document.documentElement.scrollWidth-innerWidth]')
+            assert max(sizes)<=1,sizes
+        def state(phase):
+            expect(school).to_have_attribute('data-phase',phase,timeout=14000)
+            check()
+        def capture(tag):
+            if opts.output:
+                school.screenshot(path=opts.output/(origin+'-'+str(width)+'-'+tag+'.png'))
+        state('ready')
+        expect(school).to_have_attribute('data-view','chase' if mode=='3d' else '2d')
+        page.wait_for_timeout(480)
+        if fallback:
+            expect(school.locator('select')).to_be_disabled()
+            expect(school.locator('p[role=status]')).to_be_visible()
+        capture('depart')
+        if not opts.base and width==1280:
+            expect(page.locator('#school-course option')).to_have_count(525)
+            expect(page.locator('#school-gear option')).to_have_count(162)
+            page.locator('details summary').first.click()
+            page.locator('#profile').select_option('performance')
+            page.locator('#sky').select_option('night')
+            page.locator('#fx-all').click()
+            expect(page.locator('html')).to_have_attribute('data-game-effects','15')
+            expect(page.locator('html')).to_have_attribute('data-game-quality','performance')
+            expect(page.locator('html')).to_have_attribute('data-game-sky','night')
+            page.wait_for_timeout(820)
+            capture('nuit')
+            page.locator('details summary').last.click()
+            for layer in ['all','clouds','beacons','monument','plan']:
+                page.locator('#race-layer').select_option(layer)
+                with page.expect_download() as download:
+                    page.locator('#race-save').click()
+                path=download.value.path()
+                if layer=='plan':
+                    doc=json.loads(path.read_text())
+                    assert len(doc['gates'])==2 and doc['universe']=='Thalassa Mnémique'
+                    assert all(doc['waypoints'][gate['index']] for gate in doc['gates'])
+                else:
+                    with Image.open(path) as strip:
+                        assert strip.size==(2048,256)
+                        assert strip.getchannel('A').getextrema()[0]==0 and strip.getbbox(),layer
+            gear='nexus-crossing-v1:neris_vale:cross'
+            page.locator('#school-gear').select_option(gear)
+            page.wait_for_function("location.search.includes('suit=cross')")
+            page.reload()
+            expect(page.locator('#school-gear')).to_have_value(gear)
+            state('ready')
+            print('525 circuits · 162 suits · night, 4 PNG and JSON OK',flush=True)
+        if mode=='3d':
+            school.locator('select').select_option('overview')
+            expect(school).to_have_attribute('data-view','overview')
+            capture('plan')
+            school.locator('select').select_option('2d')
+            expect(school).to_have_attribute('data-view','2d')
+        school.locator('[data-school-start]').tap()
+        state('drive')
+        page.wait_for_function("document.querySelector('.kart-school').dataset.frame>5")
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        state('pause')
+        before=school.get_attribute('data-frame')
+        page.wait_for_timeout(210)
+        assert before==school.get_attribute('data-frame')
+        page.keyboard.press('p')
+        state('result')
+        assert school.get_attribute('data-result')=='wide'
+        capture('ecart')
+        school.locator('[data-school-reset]').tap()
+        state('ready')
+        school.locator('[data-work="1"]').tap()
+        page.wait_for_function("document.querySelector('[data-work=\"1\"]').getAttribute('aria-pressed')==='true'")
+        side=school.get_attribute('data-side')
+        key='ArrowLeft' if side=='-1' else 'ArrowRight'
+        school.focus()
+        page.keyboard.down(key)
+        state('drive')
+        expect(school).to_have_attribute('data-mark','1',timeout=8000)
+        page.keyboard.up(key)
+        state('result')
+        assert school.get_attribute('data-result')=='clear'
+        capture('bilan')
+        end=school.get_attribute('data-frame')
+        school.locator('[data-school-video]').tap()
+        page.wait_for_function("document.querySelector('.kart-school').dataset.frame<30")
+        page.keyboard.press('v')
+        school.locator('input[type=range]').fill('8')
+        expect(school).to_have_attribute('data-frame','8')
+        school.locator('input[type=range]').fill(end)
+        expect(school).to_have_attribute('data-frame',end)
+        assert school.get_attribute('data-result')=='clear'
+        if opts.base:
+            page.keyboard.press('Escape')
+            expect(school).to_have_count(0)
+            assert page.evaluate('JSON.stringify(__raceLifecycle.collection)')==start
+            assert page.evaluate('window.__raceLifecycle.engines.every(e=>e.practice&&!e.finishReported)')
+            page.locator('.ks-open').click()
+            state('ready')
+            school.locator('.ks-leave').click()
+            expect(school).to_have_count(0)
+        else:
+            assert not blocked,blocked[:2]
+        print(origin,width,lang,mode,'pause, miss, hit, replay, seek, return OK',flush=True)
+        page.close()
+    browser.close()

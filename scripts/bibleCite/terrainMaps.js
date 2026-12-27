@@ -47,12 +47,20 @@ function showKart(){
   for(const [x,y] of k.pads)mark(draw,x+20,y+20,17,mint,'+');
   for(const [x,y] of k.hazards)mark(draw,x+20,y+20,15,red,'!');
   k.turns?.forEach(([x,y],i)=>mark(draw,x+20,y+20,27,gold,i+1));
+  for(const [x,y,angle] of k.gates){
+    for(const [stroke,width] of [[night,13],['#fff59e',7]]){
+      draw('path',{d:'M -16 -22 L 0 -43 L 16 -22 M -16 22 L 0 43 L 16 22',
+        transform:'translate('+(x+20)+' '+(y+20)+') rotate('+angle*180/Math.PI+')',
+        fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'});
+    }
+  }
   const [x,y]=k.start,[u,v]=k.course[1];
   draw('path',{d:'M -20 -25 L 35 0 L -20 25 L -8 0Z',fill:'white',stroke:night,'stroke-width':5,
     transform:'translate('+(x+20)+' '+(y+20)+') rotate('+Math.atan2(v-y,u-x)*180/Math.PI+')'});
   $('kart').querySelector('h3').textContent=k.laps+t(' tours · Largeur ',' laps · Width ')+k.width;
   key('kart',t('▶︎ Départ    + Accélération    ! Danger','▶︎ Start    + Boost    ! Hazard')+
-    (k.turns?.length?t('    ① ② Fourches du rallye','    ① ② Rally forks'):''));
+    (k.turns?.length?t('    ① ② Fourches du rallye','    ① ② Rally forks'):'')+
+    t('    ◇ Précision · ','    ◇ Precision · ')+k.gates.map(g=>g[3][lang]).join(' / '));
 }
 
 function showBoard(){
@@ -236,6 +244,7 @@ function render(){
   showKart();showBoard();showArena();showOrders();showDuel();showMelee();
   const suffix='?world='+encodeURIComponent(page.world)+(lang?'&lang=en':'');
   $('watch').href='veilleurs.html'+suffix;$('garage').href='garage.html'+suffix;
+  $('school').href='pilotage.html'+suffix;
   const url='interieurs.html?world='+encodeURIComponent(page.world)+(lang?'&lang=en':'');
   $('sanctum').href=url+'&sanctum=1';
   $('depth').href=url+'&depths=1';$('counter').href=url+'&counter=1';$('city').href='cite.html#'+page.id;
@@ -261,7 +270,7 @@ function filter(){
 }
 function setup(){
   document.documentElement.lang=lang?'en':'fr';
-  const strings={'hunt-png':['Traque · 3 phases PNG ↓','Hunt · 3 phases PNG ↓'],'warden-png':['Sentinelle · 3 phases PNG ↓','Warden · 3 phases PNG ↓'],
+  const strings={school:['École de précision →','Precision school →'],'hunt-png':['Traque · 3 phases PNG ↓','Hunt · 3 phases PNG ↓'],'warden-png':['Sentinelle · 3 phases PNG ↓','Warden · 3 phases PNG ↓'],
     'shards-png':['Éclats et cœur PNG ↓','Shards and core PNG ↓'],sanctum:['Sanctuaire →','Sanctum →'],'sky-png':['Panorama PNG ↓','Skyline PNG ↓'],watch:['Jouer aux Veilleurs →','Play The Watch →'],garage:['Garage des karts →','Kart garage →'],
     'm-title':['06  /  Mêlée','06  /  Melee'],title:['Atlas des terrains','Terrain atlas'],language:['English','Français'],none:['Aucun résultat','No results'],
     city:['Plan du quartier →','District map →'],depth:['Explorer le souterrain →','Explore underground →'],

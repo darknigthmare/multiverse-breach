@@ -5,6 +5,7 @@ import { laneHint, glassAward } from '../game/glassChallenges.js';
 import GlassBrief from './GlassBrief.jsx';
 import { finishGlass,glassRace } from '../game/stainedGlass.js';
 import KartInspector from './KartInspector.jsx';
+import { KartSchoolDoor } from './KartSchool.jsx';
 import { applyDriverPalettes } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EngineRace, KART_GARAGE_UPGRADES, RACE_ASSETS, RACE_TRACKS } from '../game/engineRace';
@@ -1214,6 +1215,8 @@ export default function RaceMode({
           <span>{lang === 'fr' ? 'Vise le centre des deux marques jaunes dans le même tour.' : 'Hit both yellow marks dead centre in the same lap.'}</span>
           <span>{[passages.bridge, passages.tunnel].sort((a,b) => a.index - b.index).map(site =>
             site.name[lang === 'fr' ? 0 : 1]).join(' → ')}</span>
+          {canLaunch&&<KartSchoolDoor key={track.id} track={track} spec={displayedKartSpec} lang={lang}
+            suspended={sessionPaused||raceMenuOpen} camera={renderMode==='2d'?'2d':cameraMode} quality={quality}/>}
         </div>}
         {track?.cityCircuit && <div className="kart-identity-brief kart-district-brief" role="status">
           <strong>{track.description[lang]}</strong>

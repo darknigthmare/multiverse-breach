@@ -28,30 +28,39 @@ export function crossPassage(state, x, y, kart, segment, time) {
     if (!(Math.abs(across) < gate.radius * 3)) continue;
     state.seen |= 1 << gate.id;
     const hit = Math.abs(across) <= gate.radius;
+    const score = hit ? Math.max(1, Math.round(100 * (1 - Math.abs(across) / gate.radius))) : 0;
     if (hit) {
-      state.sum += Math.max(1, Math.round(100 * (1 - Math.abs(across) / gate.radius)));
+      state.sum += score;
       state.hits++;
       if (state.hits === 2 && Math.round(state.sum / 2) > state.best) {
         state.best = Math.round(state.sum / 2);
         state.bestLap = kart.lap + 1;
       }
     }
-    state.notice = { until: time + 1.65, gate, hit };
+    state.notice = { until: time + 1.65, gate, hit, across, score };
   }
 }
 
-export function passageHint(state, kart, segment, time, lang) {
+export function passageHint(state, kart, segment, time, lang, compact = false) {
   if (!state) return '';
   const en = lang === 'en', name = en ? 1 : 0;
+  // Keep distance and feedback visible on the narrow race strip. The
+  // longer location label remains available in the route book and school.
+  const short=gate=>{
+    const value=gate.name[name];
+    if(!compact||value.length<=26)return value;
+    const title=value.split(' · ')[0];
+    return title.length>26?title.slice(0,25).trimEnd()+'…':title;
+  };
   if (time < state.notice?.until) {
     const { gate, hit } = state.notice;
-    return gate.name[name] + ' · ' + (hit ? state.hits === 2 ? Math.round(state.sum / 2) + '/100'
+    return short(gate) + ' · ' + (hit ? state.hits === 2 ? Math.round(state.sum / 2) + '/100'
       : '1/2' : en ? 'Miss' : 'Manqué');
   }
   for (const gate of state.gates) {
     if (gate.index !== segment || (state.seen & (1 << gate.id))) continue;
     const ahead = (gate.x - kart.x) * gate.tx + (gate.y - kart.y) * gate.tz;
-    if (ahead > 0) return gate.name[name] + ' · ' + Math.ceil(ahead / KART_MODEL_SCALE) + ' m';
+    if (ahead > 0) return short(gate) + ' · ' + Math.ceil(ahead / KART_MODEL_SCALE) + ' m';
   }
   return '';
 }

@@ -8,6 +8,7 @@ async function booklet(input,page,title){
   const entry=fileURLToPath(new URL(input,import.meta.url));
   const [bundle]=await build({
     configFile:false, publicDir:false, logLevel:'error',
+    plugins:input==='startSchool.jsx'?[(await import('./school.mjs')).schoolCatalogues()]:[],
     define:{'process.env.NODE_ENV':'"production"'},
     build:{ write:false, target:'es2022', cssCodeSplit:false, lib:{entry,formats:['iife'],name:'MosaicPractice'} }
   });
@@ -25,4 +26,5 @@ async function booklet(input,page,title){
 await booklet('startPractice.jsx','interieurs.html','Les intérieurs');
 await booklet('startWatch.jsx','veilleurs.html','Les Veilleurs');
 await booklet('startHorizons.jsx','belvederes.html','Belvédères');
+await booklet('startSchool.jsx','pilotage.html','École de précision');
 await booklet('startPost.jsx','courrier.html','Les hirondelles du quai Zéro');
