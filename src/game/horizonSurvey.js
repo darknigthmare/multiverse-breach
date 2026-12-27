@@ -1,4 +1,5 @@
-import { originalHorizons } from './originalHorizons.js';
+import { districtHorizon } from './architecturalHorizons.js';
+import { originalWalk } from './mosaicOriginalWalks.js';
 
 // The second and third observations are measured from the base of the
 // landmark. Targets belong to the artwork, never to the screen or the zoom.
@@ -104,15 +105,22 @@ const details={
 };
 const plates=new Map();
 export function observations(world) {
-  if(!Object.hasOwn(originalHorizons,world))return null;
   if(plates.has(world))return plates.get(world);
-  const {focus:[u,v],sun:[x,y,r],key}=originalHorizons[world];
+  const scene=districtHorizon(world);
+  if(!scene)return null;
+  if(scene.marks)return Object.freeze(scene.marks);
+  const {focus:[u,v],sun:[x,y,r],key}=scene;
   const targets=details[key].map(item=>Object.freeze(item.x===null?
     {...item,x,y,r:Math.max(31,r)}:{...item,x:u+item.x,y:v+item.y}));
   plates.set(world,Object.freeze(targets));
   return targets;
 }
+export function observationJournal(world){
+  const scene=districtHorizon(world);
+  return scene?scene.notes||originalWalk(world):[];
+}
 export function identify(world,index,point) {
+  if(!Number.isInteger(index)||index<0||index>=3)return false;
   const target=observations(world)?.[index];
   return !!target && Array.isArray(point) && point.length===2 && Number.isInteger(point[0]) &&
     Number.isInteger(point[1]) && point[0]>=0 && point[0]<864 && point[1]>=0 && point[1]<288 &&

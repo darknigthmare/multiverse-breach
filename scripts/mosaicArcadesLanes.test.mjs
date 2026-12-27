@@ -8,7 +8,9 @@ import { getUniverseHubId } from '../src/game/mosaicHubId.js';
 import { lanesFor,enterLanes,laneLimit,laneGoal,lanePath,laneStep,laneWalkable,laneRecord,replayLane,laneTile } from '../src/game/mosaicLanes.js';
 import { districts } from './fixtures/mosaicDistricts.mjs';
 import { filterCityAtlas, getCityAtlasIndex } from '../src/game/mosaicCityAtlas.js';
-import { observations,identify,checkedPoints } from '../src/game/horizonSurvey.js';
+import { observations,identify,checkedPoints,observationJournal } from '../src/game/horizonSurvey.js';
+import { districtHorizon,horizonWorlds } from '../src/game/architecturalHorizons.js';
+import { courtDrawing } from '../src/game/mosaicCourtDrawings.js';
 import { originalHorizons } from '../src/game/originalHorizons.js';
 import { originalWalk } from '../src/game/mosaicOriginalWalks.js';
 import { laneWorks } from '../src/game/mosaicLanesStories.js';
@@ -129,13 +131,13 @@ test('The compass counts projects once across both wings and can find a parked v
   assert.deepEqual(results('openLookouts'),['Yomi no Kage']);
 });
 
-test('The 72 sightings require both bridges, actual picture coordinates and ordered observations',()=>{
+test('The 1575 sightings require both bridges, actual picture coordinates and ordered observations',()=>{
   assert.deepEqual(Object.keys(originalHorizons).sort(),Object.keys(laneWorks).sort());
   assert.equal(new Set(Object.values(originalHorizons).map(d=>d.key)).size,24);
   let observationsMade=0;
   for(const world of worlds){
     const specs=observations(world);
-    if(!Object.hasOwn(laneWorks,world)){assert.equal(specs,null);continue;}
+    if(Object.hasOwn(laneWorks,world))assert.deepEqual(observationJournal(world),originalWalk(world));
     const room=interiorFor(world),id=getUniverseHubId(world);
     const plan=lanesFor(arcadePlan(room)),first=route(plan,0,1),second=route(plan,1,2);
     const dispatch=(progress,command)=>transactArcade(progress,id,room,0,{world,wing:0,type:'observeLane',done:3,...command});
@@ -143,7 +145,7 @@ test('The 72 sightings require both bridges, actual picture coordinates and orde
     assert.equal(specs.length,3);
     for(const [index,{x,y,r,fr,en}] of specs.entries()){
       assert.ok(fr&&en&&r>=20,world);
-      assert.ok(originalWalk(world)[index]?.noteEn&&originalWalk(world)[index]?.noteFr);
+      assert.ok(observationJournal(world)[index]?.noteEn&&observationJournal(world)[index]?.noteFr);
       assert.ok(x>=r&&x<=864-r&&y>=r&&y<=288-r,world);
       const point=[x,y];
       assert.ok(identify(world,index,point));
@@ -176,5 +178,34 @@ test('The 72 sightings require both bridges, actual picture coordinates and orde
     assert.equal(checkedPoints(world,[...points,...points]).length,3);
     assert.equal(dispatch(save,{index:3,point:points[0]}),null);
   }
-  assert.equal(observationsMade,72);
+  assert.equal(observationsMade,1575);
+  assert.equal(observations('toString'),null);
+  assert.equal(observations(['Neon Requiem']),null);
+  assert.equal(identify('Neon Requiem','0',[20,20]),false);
+});
+
+test('the 501 elevations keep each arcade’s own doors, glazing, skyline and survey coordinates',()=>{
+  const keys=new Set(),triples=new Set(),styles=new Set(),biomes=new Set();
+  assert.deepEqual(horizonWorlds().sort(),[...worlds].sort());
+  for(const world of worlds){
+    const scene=districtHorizon(world);
+    keys.add(scene.key);
+    if(!scene.room){
+      assert.equal(scene,originalHorizons[world]);
+      continue;
+    }
+    const plan=arcadePlan(interiorFor(world));
+    assert.deepEqual(scene.room.map(({style})=>style).join(''),courtDrawing(world)[1]);
+    assert.deepEqual(scene.room.map(({note})=>[note.fr,note.en]),plan.shops.map(p=>p.label));
+    assert.deepEqual(scene.marks,observations(world));
+    assert.ok(scene.palette.every(c=>/^#[0-9a-f]{6}$/i.test(c)));
+    assert.ok(scene.marks.every((m,k)=>scene.room.find(a=>a.mark===m).note===scene.notes[k]));
+    triples.add(JSON.stringify(scene.marks.map(m=>[m.x,m.y])));
+    biomes.add(scene.biome);
+    for(const block of scene.room)styles.add(block.style);
+  }
+  assert.equal(styles.size,18);
+  assert.equal(biomes.size,24);
+  assert.equal(keys.size,525);
+  assert.equal(triples.size,501);
 });

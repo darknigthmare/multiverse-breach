@@ -1,7 +1,8 @@
 import { colorRgba } from './kart/kart3DMath.js';
 import { localProfile } from './mosaicCityClimate.js';
 import { MISSION_BIOMES, CITY_SATELLITES } from './mosaicPlaceProfiles.js';
-import { originalHorizons, paintOriginalHorizon } from './originalHorizons.js';
+import { districtHorizon } from './architecturalHorizons.js';
+import { paintDistrictHorizon } from './rooftopArt.js';
 import { localAir, sceneDaylight } from './sceneDaylight.js';
 
 const tau=2*Math.PI;
@@ -23,7 +24,7 @@ export function fieldProfile(arena,home) {
   const universe=arena.universe||home||'';
   const place=CITY_SATELLITES[universe]||{biome:MISSION_BIOMES[universe]};
   const family=localProfile({id:universe,place,universe}).family;
-  const design=originalHorizons[universe];
+  const design=districtHorizon(universe);
   const air=localAir[universe]||localFields[universe]||airByFamily[family]
     ||(arena.localMode==='surge'?'spray':airByArena[arena.id]||'motes');
   return {universe,design,air,family,
@@ -47,16 +48,16 @@ export function prepareFieldSky(world,home,doc){
   if(world.field?.universe===key)return;
   const profile=world.field=fieldProfile(world.arena,home);
   if(!profile.design||!doc?.createElement||typeof Path2D==='undefined')return;
-  // A single monument due north, surrounded by an alternating skyline. The
+  // A single view due north, surrounded by an alternating skyline. The
   // adjacent sectors omit the monument, so no second copy appears in a turn.
   for(const name of ['front','side']){
     const tile=doc.createElement('canvas');
     tile.width=864;tile.height=288;
     const c=tile.getContext('2d');
     if(!c)continue;
-    paintOriginalHorizon(c,key,'distance');
-    if(name==='front')paintOriginalHorizon(c,key,'monument');
-    paintOriginalHorizon(c,key,'quay');
+    paintDistrictHorizon(c,key,'distance');
+    if(name==='front')paintDistrictHorizon(c,key,'monument');
+    paintDistrictHorizon(c,key,'quay');
     profile[name]=tile;
   }
 }

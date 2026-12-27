@@ -273,7 +273,7 @@ export function laneSummary(progress,id,room,lang) {
   const entry=progress?.cityLanes?.[id];
   const record=entry && laneRecord(lanesFor(arcadePlan(room)),entry);
   return {title,count:record?.runs.length || 0,parked:Boolean(record?.parked),
-    ...(laneWorks[room.world]?{observed:record?.observations?.length||0}:{})};
+    observed:record?.observations?.length||0};
 }
 
 export function arcadeRecord(progress,id,room,wing){

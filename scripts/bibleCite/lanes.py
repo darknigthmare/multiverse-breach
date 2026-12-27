@@ -172,50 +172,54 @@ with sync_playwright() as pw:
           let clock=performance.now(),last;
           window.requestAnimationFrame=f=>raf(t=>{if(t!==last){clock+=50;last=t;}f(clock);});
         }''')
-        p.goto(args.city+'?'+urlencode(dict(mode='city',lang='fr',catalog='full',district=sea)),wait_until='domcontentloaded')
-        p.wait_for_function('window.__sceneQA?.saved?.districtId?.includes("thalassa") && __sceneQA.snapshot()?.t>12')
-        p.keyboard.press('m')
-        p.locator('[data-lane-walk]').click()
-        p.wait_for_function("""()=>{
-            const {trialRun:r,destination,player}=__sceneQA.state();
-            if(!r?.openLane || destination)return false;
-            const door=r.trial.points[1];
-            return Math.hypot(door.x-player.x,door.y-player.y)<3;
-        }""")
-        p.keyboard.press('e')
-        panel=p.locator('.lane-panels')
-        expect(panel).to_be_visible()
-        check_layout('cite-arrivee')
-        advance()
-        vote(1,1)
-        p.wait_for_function('__sceneQA.characterMissions?.cityLanes?.[__sceneQA.saved.districtId]?.runs?.length===1')
-        p.keyboard.press('v')
-        expect(p.locator('[data-arcade-key="V"]')).to_contain_text('1/2')
-        p.keyboard.press('Escape')
-        expect(p.locator('.mb-arcades')).to_have_count(0)
-        p.keyboard.press('m')
-        expect(p.locator('[data-lane-walk]')).to_contain_text('1/2')
-        p.screenshot(path=args.out/'cite-progression.png')
-        p.locator('[data-lane-walk]').click()
-        p.wait_for_function('!__sceneQA.state().destination && __sceneQA.state().trialRun?.openLane')
-        p.keyboard.press('e')
-        expect(panel).to_be_visible()
-        advance()
-        vote(2,3)
-        p.keyboard.press('h')
-        survey=p.locator('[data-horizon="tide"]')
-        expect(survey).to_have_attribute('data-horizon-count','0')
-        for n,(x,y) in enumerate([(224,77),(655,78),(758,130)]):
-            find_point(x,y,n+1)
-        p.wait_for_function('__sceneQA.characterMissions?.cityLanes?.[__sceneQA.saved.districtId]?.observations?.length===3')
-        p.screenshot(path=args.out/'cite-belvedere.png')
-        p.keyboard.press('v')
-        p.keyboard.press('Escape')
-        expect(p.locator('.mb-arcades')).to_have_count(0)
-        p.keyboard.press('m')
-        expect(p.locator('[data-lane-walk]')).to_contain_text('3/3')
-        p.screenshot(path=args.out/'cite-releve.png')
-        print('PASS: physical entry, two projects, three observations and state on the local city map')
+        for world,slug,key,prefix,marks in [
+            (sea,'thalassa','tide','cite-',[(224,77),(655,78),(758,130)]),
+            ('Ado','universe-ado','universe-ado','cite-ado-',[(753,81),(165,92),(416,80)])
+        ]:
+            p.goto(args.city+'?'+urlencode(dict(mode='city',lang='fr',catalog='full',district=world)),wait_until='domcontentloaded')
+            p.wait_for_function('window.__sceneQA?.saved?.districtId?.includes("'+slug+'") && __sceneQA.snapshot()?.t>12')
+            p.keyboard.press('m')
+            p.locator('[data-lane-walk]').click()
+            p.wait_for_function("""()=>{
+                const {trialRun:r,destination,player}=__sceneQA.state();
+                if(!r?.openLane || destination)return false;
+                const door=r.trial.points[1];
+                return Math.hypot(door.x-player.x,door.y-player.y)<3;
+            }""")
+            p.keyboard.press('e')
+            panel=p.locator('.lane-panels')
+            expect(panel).to_be_visible()
+            check_layout(prefix+'arrivee')
+            advance()
+            vote(1,1)
+            p.wait_for_function('__sceneQA.characterMissions?.cityLanes?.[__sceneQA.saved.districtId]?.runs?.length===1')
+            p.keyboard.press('v')
+            expect(p.locator('[data-arcade-key="V"]')).to_contain_text('1/2')
+            p.keyboard.press('Escape')
+            expect(p.locator('.mb-arcades')).to_have_count(0)
+            p.keyboard.press('m')
+            expect(p.locator('[data-lane-walk]')).to_contain_text('1/2')
+            p.screenshot(path=args.out/'cite-progression.png')
+            p.locator('[data-lane-walk]').click()
+            p.wait_for_function('!__sceneQA.state().destination && __sceneQA.state().trialRun?.openLane')
+            p.keyboard.press('e')
+            expect(panel).to_be_visible()
+            advance()
+            vote(2,3)
+            p.keyboard.press('h')
+            survey=p.locator(f'[data-horizon="{key}"]')
+            expect(survey).to_have_attribute('data-horizon-count','0')
+            for n,(x,y) in enumerate(marks):
+                find_point(x,y,n+1)
+            p.wait_for_function('__sceneQA.characterMissions?.cityLanes?.[__sceneQA.saved.districtId]?.observations?.length===3')
+            p.screenshot(path=args.out/(prefix+'belvedere.png'))
+            p.keyboard.press('v')
+            p.keyboard.press('Escape')
+            expect(p.locator('.mb-arcades')).to_have_count(0)
+            p.keyboard.press('m')
+            expect(p.locator('[data-lane-walk]')).to_contain_text('3/3')
+            p.screenshot(path=args.out/(prefix+'releve.png'))
+            print(world,'PASS: physical entry, two projects, three observations and state on the local city map')
     assert not errors,errors
     print('PASS: both projects, parked visit, both wings, pause, instructions in FR/EN, touch, 320 to 1360 px')
     browser.close()

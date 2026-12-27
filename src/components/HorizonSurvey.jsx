@@ -1,7 +1,8 @@
 import React,{useEffect,useLayoutEffect,useImperativeHandle,useRef,useState} from 'react';
-import { horizonLayers,originalHorizons,paintOriginalHorizon } from '../game/originalHorizons.js';
-import { identify,observations } from '../game/horizonSurvey.js';
-import { originalWalk } from '../game/mosaicOriginalWalks.js';
+import { horizonLayers } from '../game/originalHorizons.js';
+import { districtHorizon } from '../game/architecturalHorizons.js';
+import { paintDistrictHorizon } from '../game/rooftopArt.js';
+import { identify,observations,observationJournal } from '../game/horizonSurvey.js';
 import './HorizonSurvey.css';
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
@@ -15,7 +16,7 @@ function plate(world,layer='all'){
   c.width=1728;c.height=576;
   const g=c.getContext('2d');
   g.scale(2,2);
-  paintOriginalHorizon(g,world,layer);
+  paintDistrictHorizon(g,world,layer);
   return c;
 }
 function download(world,layer) {
@@ -23,7 +24,7 @@ function download(world,layer) {
   view.toBlob(blob=>{
     if(!blob)return;
     const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.download=originalHorizons[world].key+'-'+layer+'.png';
+    link.download=districtHorizon(world).key+'-'+layer+'.png';
     link.href=url;link.click();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
   });
@@ -42,8 +43,8 @@ export default function HorizonSurvey({ref,world,lang,points=[],frozen=false,onP
   const [aim,setAim]=useState([432,144]),[zoom,setZoom]=useState(false),[assist,setAssist]=useState(false);
   const [failed,setFailed]=useState(false),[away,setAway]=useState(0),[layer,setLayer]=useState('all');
   const i=lang==='fr'?0:1,t=(a,b)=>i?b:a;
-  const scene=originalHorizons[world],marks=observations(world);
-  const count=points.length,done=count===3,clue=marks[count],stops=originalWalk(world);
+  const scene=districtHorizon(world),marks=observations(world);
+  const count=points.length,done=count===3,clue=marks[count],stops=observationJournal(world);
   const [x,y]=aim;
   useLayoutEffect(()=>{
     const image=plate(world);
@@ -169,7 +170,7 @@ export default function HorizonSurvey({ref,world,lang,points=[],frozen=false,onP
     {(done||guide)&&<div className="survey-buttons survey-download">
       <select aria-label={t('Calque du belvédère','Lookout layer')} value={layer} onChange={event=>setLayer(event.target.value)}>
         <option value="all">{t('Panorama entier','Full panorama')}</option>
-        {horizonLayers.map(k=><option key={k} value={k}>{labels[k][i]}</option>)}
+        {horizonLayers.map(k=><option key={k} value={k}>{scene.room&&k==='monument'?t('Les trois maisons','The three houses'):labels[k][i]}</option>)}
       </select>
       <button type="button" onClick={()=>download(world,layer)} data-horizon-png>{t('Télécharger le PNG','Download PNG')}</button>
       <small>1 728 × 576 px</small>

@@ -5,11 +5,11 @@ body{color-scheme:dark;margin:0;color:#e3f3ff;background:#071021}
 #lookouts nav{padding:10px 0;border-bottom:1px solid #2e475b;gap:6px 17px}
 #lookouts nav a{color:#8bf9df;text-underline-offset:.2em;min-height:44px;display:inline-flex;align-items:center}
 #lookouts nav button{margin-left:auto}
-#lookouts :is(nav,.hb-controls,.hb-plates) :is(select,button){
+#lookouts :is(nav,.hb-controls,.hb-plates) :is(select,button,input){
   font:650 15px/1.3 system-ui;background:#172b3b;border:1px solid #506e82;border-radius:6px;
   min-height:44px;min-width:44px;max-width:100%;padding:8px 13px;color:#edfbff;cursor:pointer
 }
-#lookouts :is(button,a,select):focus-visible{outline:2px solid #ffe6b5;outline-offset:3px}
+#lookouts :is(button,a,select,input):focus-visible{outline:2px solid #ffe6b5;outline-offset:3px}
 #lookouts .hb-controls button:disabled{opacity:.5;cursor:default}
 #lookouts .hb-title{margin:16px 0 12px;justify-content:space-between}
 #lookouts h1{margin:0;color:#ffe4ae;font:500 clamp(31px,4vw,48px)/1.1 Georgia,serif}
@@ -24,6 +24,12 @@ body{color-scheme:dark;margin:0;color:#e3f3ff;background:#071021}
 #lookouts .hb-plates canvas{display:block;width:100%;height:auto}
 #lookouts .hb-plates strong{padding:11px 12px 4px;color:#ffe5b2;font:600 19px/1.22 Georgia,serif}
 #lookouts .hb-plates span{font-weight:500;font-size:13px;color:#c3dce7;padding:0 12px 12px}
+#lookouts .hb-shelf{border-top:1px solid #2e475b;padding-top:14px}
+#lookouts .hb-shelf input{flex:2 1 232px;cursor:text}
+#lookouts .hb-shelf select{flex:1 1 196px}
+#lookouts .hb-shelf span{margin-right:auto;font-size:14px;color:#99eed9}
+#lookouts .hb-shelf input::placeholder{color:#b4cddd;font-weight:450}
+#lookouts>p>b{color:#ffe6b5}
 @media(max-width:540px){
   #lookouts nav a{font-size:14px}
   #lookouts .hb-controls select{width:100%}

@@ -19,7 +19,7 @@ import { createExtinctionProtocolState, tickExtinctionProtocols, drawExtinctionP
   fireExtinctionPickupWeapon } from '../../src/game/extinctionSignatures.js';
 import { drawExtinctionSchematicView } from '../../src/game/extinctionSchematicView.js';
 import { printEnamel } from './enamelMaps.js';
-import { originalHorizons } from '../../src/game/originalHorizons.js';
+import { districtHorizon } from '../../src/game/architecturalHorizons.js';
 import { drawExtinctionWorld } from '../../src/game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../../src/game/extinctionWebGL.js';
 import { createFixedStepClock } from '../../src/game/fixedStepClock.js';
@@ -260,7 +260,7 @@ function select(enabled) {
 }
 
 function render() {
-  const skyline=originalHorizons[state.arena.universe]||document.documentElement.dataset.gameEffects==='15';
+  const skyline=districtHorizon(state.arena.universe)||document.documentElement.dataset.gameEffects==='15';
   drawExtinctionWorld(ctx, state, skyline?null:backdrop, null, null, 'fr', null, webgl ? renderer : null);
   if (state.assault) {
     drawExtinctionProtocols(ctx, state, scene.width, scene.height, projectExtinctionPoint);

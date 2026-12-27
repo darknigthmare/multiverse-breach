@@ -1,11 +1,12 @@
-import { originalHorizons,paintOriginalHorizon } from './originalHorizons.js';
+import { districtHorizon } from './architecturalHorizons.js';
+import { paintDistrictHorizon } from './rooftopArt.js';
 
 // Fixed 432 × 144 pixel-art layer. The world palette, street coordinates and
 // roofline are independent from battle state, the floor and all actor sprites.
 export function paintDistrictSky(ctx,site) {
-  if(Object.hasOwn(originalHorizons,site.universe) && typeof Path2D!=='undefined'){
+  if(typeof Path2D!=='undefined' && districtHorizon(site.universe)){
     ctx.save();ctx.scale(.5,.5);
-    paintOriginalHorizon(ctx,site.universe);
+    paintDistrictHorizon(ctx,site.universe);
     ctx.restore();
     return;
   }

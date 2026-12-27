@@ -27,7 +27,11 @@ test('every district uses its own profile in each FPS mode before the home of th
       assert.equal(p.universe,universe);
       assert.ok(p.family,universe);
       assert.ok(precipitation[p.air],universe);
-      if(p.design){
+      assert.ok(p.design,universe);
+      if(p.design.room){
+        assert.equal(p.design.world,universe);
+        assert.equal(p.design.room.length,3);
+      }else{
         assert.equal(p.design,originalHorizons[universe]);
         assert.equal(panel.symbol,fieldCrests[p.design.key][1]);
         painted++;

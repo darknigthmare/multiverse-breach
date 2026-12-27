@@ -1,4 +1,5 @@
-import { originalHorizons } from '../originalHorizons.js';
+import { districtHorizon } from '../architecturalHorizons.js';
+import { paintRooftops } from '../rooftopArt.js';
 import { paintHorizonLandmark } from '../horizonLandmarks.js';
 import { landscapeBrushes } from '../horizonBrushes.js';
 import { courtGlass } from '../mosaicCourtGlass.js';
@@ -60,7 +61,7 @@ function foothills(b,design,c,center,base){
 export function paintRacePanorama(c,track,env,layer='all'){
   const world=track.universe;
   if(!world)return;
-  const design=originalHorizons[world];
+  const design=districtHorizon(world);
   const theme=env.theme;
   const {path,glow,ellipse,poly,rect,line,place,bulb,light}=landscapeBrushes(c,design||{
     sun:[0,0,0],focus:[0,0],palette:['#0c1833',env.sky,env.fog||'#afdbed',env.accent,'#ffb34e','#1a2c48'],key:world
@@ -132,10 +133,18 @@ export function paintRacePanorama(c,track,env,layer='all'){
     // Floating cities hang below their anchor. Preserve the vertical gap
     // between them and the ground line of the corresponding city painting.
     const base=119+Math.min(0,design.focus[1]-207)*.252,center=1024+wide*78;
-    foothills(b,design,c,center,base);
-    c.save();c.translate(center,base);c.scale(.252,.252);
-    paintHorizonLandmark(b,design.key);
-    c.restore();
+    if(design.room){
+      // A wider angular span for the three houses. Their bases meet the same
+      // ridge without covering the starting grid or the nearby beacons.
+      c.save();c.translate(center-432*.31,124-256*.31);c.scale(.31,.31);
+      paintRooftops(b,design);
+      c.restore();
+    }else{
+      foothills(b,design,c,center,base);
+      c.save();c.translate(center,base);c.scale(.252,.252);
+      paintHorizonLandmark(b,design.key);
+      c.restore();
+    }
   }
   c.restore();
 }

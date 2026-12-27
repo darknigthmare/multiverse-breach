@@ -54,7 +54,7 @@ with sync_playwright() as pw:
           return hash;
         };
         const hash=render('all');
-        if(exports)for(const layer of ['clouds','beacons','monument'])render(layer);
+        for(const layer of ['clouds','beacons','monument'])render(layer);
         return {hash,shots};
       };
       window.view2D=index=>{
