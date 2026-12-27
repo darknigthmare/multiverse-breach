@@ -8,6 +8,11 @@ import { charts07 } from './charts07.js';
 import { charts08 } from './charts08.js';
 import { charts09 } from './charts09.js';
 import { charts10 } from './charts10.js';
+import { charts11 } from './charts11.js';
+import { charts12 } from './charts12.js';
+import { charts13 } from './charts13.js';
+import { charts14 } from './charts14.js';
+import { charts15 } from './charts15.js';
 
 // The six coordinates are the three entrances on the 23-by-23 grid.
 // Seven bank heights, each spanning three columns, shape the water.
@@ -22,5 +27,10 @@ export const laneCharts={
   ...charts07,
   ...charts08,
   ...charts09,
-  ...charts10
+  ...charts10,
+  ...charts11,
+  ...charts12,
+  ...charts13,
+  ...charts14,
+  ...charts15
 };
