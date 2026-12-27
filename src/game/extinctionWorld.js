@@ -324,6 +324,9 @@ function drawSwitch(ctx, state, world, control, p, x) {
 function drawEntities(ctx, state, world, lang, alert) {
   const { width, height } = world;
   const sprites = [];
+  const still=globalThis.document?.documentElement?.dataset?.gameMotion==='reduced'||
+    !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const animation={assault:state.assault,still,night:world.air?.night};
   for (const enemy of state.enemies) if (enemy.hp > 0) sprites.push({ enemy, p: projectExtinctionPoint(enemy, state) });
   for (const item of state.loot) if (!item.used) sprites.push({ item, p: projectExtinctionPoint(item, state) });
   for (const gate of state.arena?.gates || []) sprites.push({ gate, p: projectExtinctionPoint(gate, state) });
@@ -346,7 +349,7 @@ function drawEntities(ctx, state, world, lang, alert) {
     ctx.save();
     clipSprite(ctx, world, x, frame ? frame.w * 0.9 + 4 : 80, p.camZ);
     if (item) {
-      drawExtinctionPickup(ctx, item, p, width, height, state.jumpHeight, state.t);
+      drawExtinctionPickup(ctx, item, p, width, height, state.jumpHeight, still?0:state.t);
       ctx.restore();
       continue;
     }
@@ -359,7 +362,7 @@ function drawEntities(ctx, state, world, lang, alert) {
       ctx.beginPath(); ctx.ellipse(x, y + h * 0.5, w * 0.75, h * 0.6, 0, 0, TAU);
       ctx.fill(); ctx.stroke();
     }
-    drawExtinctionEnemy(ctx, enemy, frame, state.t);
+    drawExtinctionEnemy(ctx, enemy, frame, state.t,animation);
     const bar = Math.max(12, Math.min(58, w));
     ctx.fillStyle = '#0a0a16'; ctx.fillRect(x - bar / 2 - 1, y - 8, bar + 2, 5);
     ctx.fillStyle = enemy.kind === 'Champion de Trame' ? '#ffea00' : '#ef5950';

@@ -1,3 +1,4 @@
+import { attackByKind } from './extinctionRoster.js';
 import { EXTINCTION_TITANS, TITAN_ATTACKS, tickTitanSiege, titanZones } from './extinctionTitans.js';
 import { EXTINCTION_WARDENS, wardenZones, insideWardenZone } from './extinctionWardens.js';
 import { getExtinctionCircle } from './extinctionResonance.js';
@@ -49,7 +50,6 @@ export const EXTINCTION_PATTERNS = Object.freeze({
   spores: pattern('spores', 20, 1.48, 92, 9, '#b2ff78', 'Spores', 'Spores'),
   nova: pattern('ring', 13, 13, 72, 12, '#ffc45e', 'Onde', 'Pulse')
 });
-const byKind = { Traqueur: 'rush', Sniper: 'sniper', Briseur: 'quake', Essaim: 'swarm', [PROTECTOR]: 'drain' };
 const live = state => state?.phase === 'running' && !state.paused && state.hp > 0;
 const distance = (state, target) => Math.hypot(state.px - target.wx, state.py - target.wy);
 
@@ -104,7 +104,7 @@ function choose(state, boss, attackers) {
   }
   for (let i = 0; i < attackers.length; i++) {
     const index = (a.index + i) % attackers.length;
-    const enemy = attackers[index], key = byKind[enemy.kind];
+    const enemy = attackers[index], key = attackByKind[enemy.kind];
     const strike = key && telegraph(state, enemy, key);
     if (strike) {
       a.index = index + 1;

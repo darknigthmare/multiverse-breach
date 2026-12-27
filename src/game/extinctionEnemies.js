@@ -1,3 +1,4 @@
+import { drawConstruct,constructPose } from './extinctionConstructs.js';
 import { drawTitan } from './extinctionTitanArt.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 
@@ -94,125 +95,34 @@ function plate(ctx, points, fill, stroke) {
   }
 }
 
-// Local lighting is clipped to each original silhouette. At a distance the
-// profile and the bright core matter more than small vents and plate facets.
-function shellDetails(ctx, enemy, tick) {
-  const heavy = enemy.kind === 'Briseur';
+// Keep a small silhouette for targets below 48 rendered pixels. The
+// active telegraph remains visible even when the plate details are omitted.
+export function drawExtinctionEnemy(ctx, enemy, frame, tick, options) {
+  if(enemy.titan)return drawTitan(ctx,enemy,frame,tick,options?.still);
+  if(frame.scale>=.62)return drawConstruct(ctx,enemy,frame,tick,options);
+  const shape=wardenShells[enemy.warden]||silhouettes[enemy.kind]||silhouettes.Traqueur;
+  const champion=enemy.kind==='Champion de Trame';
+  const {phase}=constructPose(enemy,tick,options?.assault,options?.still);
   ctx.save();
-  ctx.clip();
-  ctx.fillStyle = '#53617a';
-  ctx.fillRect(-15, 0, 2.5, 76);
-  ctx.fillStyle = '#343b59';
-  ctx.fillRect(-12.5, 0, 1.5, 76);
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.scale(side, 1);
-    ctx.fillStyle = enemy.color;
-    ctx.fillRect(5, 44, 2, 30);
-    ctx.fillRect(8, 47, 1, 26);
-    ctx.fillStyle = '#060d1f';
-    ctx.fillRect(3, 50, 14, 4);
-    ctx.fillRect(4, 64, 9, 2);
-    if (heavy) {
-      ctx.fillStyle = '#535069';
-      ctx.fillRect(3, 55, 7, 7);
-      ctx.fillStyle = enemy.color;
-      ctx.fillRect(3, 67, 7, 7);
-      ctx.fillStyle = '#ece6f6';
-      ctx.fillRect(4, 68, 1, 5);
-    }
-    ctx.fillStyle = '#8b94ac';
-    ctx.fillRect(3, 55, 1, 7);
-    ctx.fillStyle = '#070f21';
-    ctx.fillRect(10, 38, 6, 10);
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = i === Math.floor(tick / 8) % 3 ? '#ffffff' : enemy.color;
-      ctx.fillRect(11, 39 + i * 3, 3.5, 1.1);
-    }
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-export function drawExtinctionEnemy(ctx, enemy, frame, tick) {
-  if (enemy.titan) return drawTitan(ctx, enemy, frame, tick);
-  const shape = wardenShells[enemy.warden] || silhouettes[enemy.kind] || silhouettes.Traqueur;
-  const champion = enemy.kind === 'Champion de Trame';
-  ctx.save();
-  ctx.translate(frame.x, frame.y);
-  ctx.scale(frame.scale, frame.scale);
-  ctx.lineJoin = 'round';
-  // The heavy units hover on two independently pulsing light jets.
-  if (enemy.kind === 'Briseur' && frame.scale > 0.75) {
-    for (const x of [-6, 6]) {
-      const length = 10 + Math.sin(tick * 0.22 + x) * 2.5;
-      ctx.beginPath();
-      ctx.moveTo(x - 3, 75);
-      ctx.lineTo(x, 75 + length);
-      ctx.lineTo(x + 3, 75);
-      ctx.fillStyle = enemy.color;
-      ctx.globalAlpha = 0.58;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#f1deff';
-      ctx.fillRect(x - 1, 75, 2, length * 0.45);
-    }
-  }
-  ctx.lineWidth = 2.7;
-  plate(ctx, shape.shell, '#11162a', '#080f23');
-  ctx.lineWidth = 1.1;
-  plate(ctx, shape.shell, '#171e35', enemy.color);
-  const detail = frame.scale > 0.75;
-  if (detail) shellDetails(ctx, enemy, tick);
-  ctx.lineWidth = 0.8;
-  plate(ctx, shape.plate, enemy.color, '#070e22');
-  if (detail) {
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = '#050d2f65';
-    ctx.fillRect(0, 0, 16, 70);
-    ctx.fillStyle = '#fff8e653';
-    ctx.fillRect(-12, 0, 2, 46);
-    ctx.fillRect(-7, 0, 1.2, 65);
-    ctx.fillStyle = '#0a122a9a';
-    ctx.fillRect(-3, 7, 6, 10);
-    ctx.fillStyle = '#f1e8ec';
-    ctx.fillRect(-1, 10, 2, 5);
-    for (const y of [38, 41, 44]) {
-      ctx.beginPath();
-      ctx.moveTo(-8, y - 4); ctx.lineTo(0, y + 1); ctx.lineTo(8, y - 4);
-      ctx.strokeStyle = '#161b35'; ctx.stroke();
-    }
-    ctx.restore();
-  }
-  // Keep the bright eye and outline visible at long range.
-  if (frame.scale > 0.4) {
-    ctx.fillStyle = '#071422';
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(-2, 12, 4, 34);
-    ctx.globalAlpha = 1;
-    plate(ctx, shape.visor, '#090c19', '#111427');
-  }
-  const pulse = 1 + Math.sin(tick * 0.085) * 0.12;
-  if (detail) {
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = enemy.color;
+  ctx.translate(frame.x,frame.y);
+  ctx.scale(frame.scale,frame.scale);
+  ctx.lineJoin='round';
+  ctx.lineWidth=2.7;
+  plate(ctx,shape.shell,'#11162a','#080f23');
+  ctx.lineWidth=1.1;
+  plate(ctx,shape.shell,'#171e35',enemy.color);
+  ctx.lineWidth=.8;
+  plate(ctx,shape.plate,enemy.color,'#070e22');
+  plate(ctx,shape.visor,'#090c19','#111427');
+  if(phase==='windup'||phase==='fire'){
     ctx.beginPath();
-    ctx.arc(0, 28, 5.1, 0, Math.PI * 2);
+    ctx.arc(0,28,10,0,Math.PI*2);
+    ctx.strokeStyle=phase==='windup'?'#ffbf6a':'#ffffff';
+    ctx.lineWidth=2.5;
     ctx.stroke();
-    ctx.fillStyle = '#0a1327';
-    ctx.fill();
   }
-  ctx.fillStyle = champion ? (enemy.shieldActive ? '#3895ed' : '#ffbe39') : '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 28, (champion ? 5 : 3.5) * pulse, 0, Math.PI * 2);
-  ctx.fill();
-  if (detail) {
-    ctx.fillStyle = '#13223c';
-    ctx.fillRect(-1, 25.5, 2, 5);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(-1.8, 25, 1.5, 1.5);
-  }
+  ctx.fillStyle=champion?(enemy.shieldActive?'#3895ed':'#ffbe39'):'#fff';
+  ctx.beginPath();ctx.arc(0,28,champion?5:3.5,0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
 

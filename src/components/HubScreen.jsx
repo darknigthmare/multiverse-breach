@@ -80,6 +80,7 @@ import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinc
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
 import { drawExtinctionWorld } from '../game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../game/extinctionWebGL.js';
+import { extinctionVanguard } from '../game/extinctionRoster.js';
 import { deployExtinctionShield } from '../game/extinctionArena.js';
 import { createExtinctionAssault, tickExtinctionAssault, jumpExtinctionAssault, assaultReadout,
   FIELD_LOADOUTS, extinctionFieldArm } from '../game/extinctionAssault.js';
@@ -4476,12 +4477,6 @@ function ExtinctionRoyale({
   }, [buildRunSnapshot, onSessionEnd, sessionExitRequest]);
 
   const buildEnemies = useCallback((wave = 1, champion = false, terrain = arena) => {
-    const archetypes = [
-      { kind: 'Traqueur', color: '#e74c3c', hp: 28, speed: 0.0025, dmg: 4, size: 1 },
-      { kind: 'Sniper', color: '#f1c40f', hp: 22, speed: 0.0015, dmg: 7, size: 0.86 },
-      { kind: 'Briseur', color: '#9b59b6', hp: 48, speed: 0.0018, dmg: 6, size: 1.18 },
-      { kind: 'Essaim', color: '#2ecc71', hp: 16, speed: 0.0032, dmg: 2, size: 0.72 }
-    ];
     const count = champion ? 1 : 6 + wave * 2;
     return Array.from({ length: count }, (_, index) => {
       const base = champion
@@ -4489,7 +4484,7 @@ function ExtinctionRoyale({
           ...(titanEnabled ? { titan: terrain.id } : {}),
           color: (titanEnabled ? EXTINCTION_TITANS : EXTINCTION_WARDENS)[terrain.id].color,
           hp: (titanEnabled ? 260 : 180) + wave * 35, speed: 0.0014, dmg: 10, size: 1.55 }
-        : archetypes[(index + wave) % archetypes.length];
+        : extinctionVanguard[(index + wave) % extinctionVanguard.length];
       return placeExtinctionEntity({
         ...base,
         id: `${base.kind}-${wave}-${index}-${Date.now()}`,

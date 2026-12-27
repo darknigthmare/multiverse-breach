@@ -6,6 +6,7 @@ import { ENEMIES_DB } from '../src/game/enemies.js';
 import { HEROES_DB } from '../src/game/heroes.js';
 import { createPlayerHero } from '../src/game/playerHero.js';
 import { isExtinctionCombatant } from '../src/game/extinctionContent.js';
+import { extinctionVanguard,extinctionProtector } from '../src/game/extinctionRoster.js';
 import { buildCatalog } from './extinction-city/catalog.mjs';
 const trackedFiles = existsSync('TRACKED_FILES.txt') ? readFileSync('TRACKED_FILES.txt','utf8').split('\n') : listTrackedRuntimePaths(process.cwd());
 const catalog = buildCatalog('80a54ea5bf203b7991c213775bd3c7ec4d8b3fba',trackedFiles);
@@ -25,9 +26,17 @@ test('all threat occurrences including final boss and finale policies are explic
  // Shield deployment builds the three protectors in the arena module.
  const arena=readFileSync('src/game/extinctionArena.js','utf8');
  assert.ok(scene.includes('deployExtinctionShield(state, boss)'));
- for(const row of catalog.tables.Runtime_Extinction.rows){
-  const source=row[0]==='Drone Protecteur'?arena:scene;
-  assert.ok(source.includes("kind: '"+row[0]+"'"),row[0]);
+ assert.ok(scene.includes('extinctionVanguard[(index + wave) % extinctionVanguard.length]'));
+ assert.ok(arena.includes('...extinctionProtector'));
+ assert.ok(scene.includes("kind: 'Champion de Trame'"));
+ const roster=[...extinctionVanguard,extinctionProtector];
+ const rows=catalog.tables.Runtime_Extinction.rows;
+ assert.deepEqual(rows.map(row=>row[0]).sort(),[...roster.map(actor=>actor.kind),'Champion de Trame'].sort());
+ for(const enemy of roster){
+  const row=rows.find(([kind])=>kind===enemy.kind);
+  assert.equal(row[1],String(enemy.hp)+(enemy===extinctionProtector?'':' + 5 × vague'));
+  assert.equal(+row[2],enemy.dmg);
+  assert.equal(+row[3],enemy.speed);
  }
 });
 test('each universe has separate mode and city zone contracts',()=>{

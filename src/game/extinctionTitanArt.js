@@ -146,10 +146,11 @@ function orchid(c, t, glow, open) {
 
 const bodies = { extraction: ray, last_signal: bell, hunt: stag, infestation: orchid };
 
-export function drawTitan(ctx, enemy, frame, tick) {
+export function drawTitan(ctx, enemy, frame, tick, still=false) {
   const form = EXTINCTION_TITANS[enemy.titan];
   const open = Number(enemy.bossShieldTriggered && !enemy.shieldActive);
   const flash = enemy.exposedUntil > tick;
+  if(still)tick=0;
   const glow = enemy.shieldActive ? '#80ddff' : flash ? '#ffffdb' : form.color;
   ctx.save();
   ctx.translate(frame.x, frame.y);

@@ -1,3 +1,4 @@
+import { extinctionProtector } from './extinctionRoster.js';
 import { titanTerrain } from './extinctionTitans.js';
 /** World units shared by movement, jump physics and the perspective renderer.
  * Rectangles use their minimum X/Y corner; Z is height above the floor. */
@@ -316,8 +317,7 @@ export function deployExtinctionShield(state, boss) {
   boss.shieldActive = true;
   for (const [i, offset] of [-1, 0, 1].entries()) {
     state.enemies.push(placeExtinctionEntity({
-      id: 'protector-' + boss.id + '-' + i, kind: 'Drone Protecteur', color: '#71cdff',
-      hp: 24, maxHp: 24, speed: .0036, dmg: 3.5, size: .6,
+      id: 'protector-' + boss.id + '-' + i, ...extinctionProtector,
       wx: boss.wx + offset * 1.85, wy: boss.wy + (i === 1 ? 1.7 : -1.7), shotTimer: 0
     }, state.arena));
   }
