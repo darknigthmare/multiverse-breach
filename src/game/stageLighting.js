@@ -16,7 +16,7 @@ const paint=(c,x,y,w,h,tone,opacity)=>{
   c.restore();
 };
 
-function surfacePattern(c){
+export function surfacePattern(c){
   if(!pavement){
     const {size,tile}=materialTile();
     pavement=document.createElement('canvas');

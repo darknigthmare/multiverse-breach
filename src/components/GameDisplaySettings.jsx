@@ -76,6 +76,11 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
         <input type="checkbox" data-enhanced checked={preferences.enhanced} onChange={event=>change({enhanced:event.target.checked})}/>
         <span>{fr ? 'Éclairage avancé' : 'Advanced lighting'}</span>
       </label>
+      <label className="game-toggle-setting">
+        <input type="checkbox" data-graphics-weather checked={preferences.weather}
+          onChange={event=>change({weather:event.target.checked})}/>
+        <span>{fr?'Météo':'Weather'}</span>
+      </label>
       <p className="game-setting-note">{fr
         ? 'Le profil auto ajuste la résolution 3D selon la fluidité. Les commandes et le HUD gardent leur taille.'
         : 'Auto adjusts 3D resolution to the frame rate. Controls and HUD keep their size.'}</p>
@@ -117,13 +122,8 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
             onChange={event=>change({edgeSmoothing:event.target.checked})}/>
           <span>{fr?'Anticrénelage 3D':'3D edge smoothing'}</span>
         </label>
-        <label className="game-toggle-setting">
-          <input type="checkbox" data-graphics-weather checked={preferences.weather}
-            onChange={event=>change({weather:event.target.checked})}/>
-          <span>{fr?'Météo':'Weather'}</span>
-        </label>
       </div>
-      <p className="game-setting-note">{fr?'Le ciel et la météo s’appliquent au kart et au FPS WebGL. En kart 2D, active « Brume et rayons ». La Cité garde sa propre horloge.':'Sky and weather apply to kart races and WebGL FPS. For 2D races, enable Fog and light shafts. The City keeps its own clock.'}</p>
+      <p className="game-setting-note">{fr?'Le ciel concerne le kart et le FPS WebGL. En kart 2D, active « Brume et rayons ». La météo visuelle s’applique aussi à la Cité, qui garde son horloge.':'Sky settings apply to kart races and WebGL FPS. For 2D races, enable Fog and light shafts. Weather effects also apply to the City, which keeps its own clock.'}</p>
       </>}
     </fieldset>
     <label className="game-range-setting"><span>{fr ? 'Taille du texte' : 'Text size'}</span>

@@ -175,7 +175,7 @@ test('every atmospheric layer uses finite coordinates and remains still under re
   const {drawCitySky}=await import('../src/game/mosaicWeatherArt.js');
   const d=district('Pingu'),base=localClimate(d,1300);
   const {layout}=streets(d);
-  function paint(weather,time,still){
+  function paint(weather,time,still,enabled=true){
     const ops=[];
     const ctx={canvas:{width:520,height:320},save(){ops.push('save');},restore(){ops.push('restore');}};
     for(const method of ['beginPath','moveTo','lineTo','fill','stroke','ellipse','arc','fillRect','createLinearGradient','createRadialGradient']){
@@ -185,13 +185,14 @@ test('every atmospheric layer uses finite coordinates and remains still under re
         return {addColorStop(at,color){ops.push([at,color]);}};
       };
     }
-    drawCitySky(ctx,{...base,weather},{x:350,y:550},layout,time,still);
+    drawCitySky(ctx,{...base,weather},{x:350,y:550},layout,time,still,enabled);
     assert.deepEqual([ops[0],ops.at(-1)],['save','restore']);
     return ops;
   }
   for(const weather of Object.keys(localConditions)){
     assert.deepEqual(paint(weather,0,true),paint(weather,30,true),weather);
     paint(weather,30,false);
+    assert.deepEqual(paint(weather,30,false,false),paint('clear',0,true,false),weather);
   }
   assert.notDeepEqual(paint('rain',2,false),paint('rain',8,false));
 });

@@ -3220,7 +3220,7 @@ function MosaicCityHub({
         const mood = place.mood || LORE_DB[district.universe]?.desc?.[lang] || district.role;
         drawMosaicUniverseScenery(ctx, district, place, districtProgress, still ? 0 : sceneTime, mood,
           { layout: cityLayout, player: state.player, reducedMotion: still, climate:state.climate });
-        drawCitySky(ctx,state.climate,state.camera,cityLayout,sceneTime,still);
+        drawCitySky(ctx,state.climate,state.camera,cityLayout,sceneTime,still,document.documentElement?.dataset?.gameWeather!=='0');
       }
       lightStage(ctx,district.worldW,district.worldH,district.color,sceneTime,still,district);
       const bearing = getCityBearing(state, { district, zones, layout: cityLayout, atlas, lantern,
@@ -3802,7 +3802,7 @@ function MosaicCityHub({
     <div className={`glass-panel nexus-play-panel mosaic-rpg-panel ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="nexus" />
       {roofOpen && office && <WindowPortal post={office} lang={lang} progress={postalProgress} update={onPostalProgress} close={()=>setRoofOpen(false)}/>}
-      {workshopRun?.counter && <CityCounter arcade={workshopRun.arcade} openLane={workshopRun.openLane} site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
+      {workshopRun?.counter && <CityCounter climate={cityClock(stateRef.current,district)} arcade={workshopRun.arcade} openLane={workshopRun.openLane} site={workshopRun.site} depths={workshopRun.depths} room={workshopRun.trial.interior} id={district.id}
         lang={lang} progress={characterMissions} sessionPaused={sessionPaused}
         onTone={cue=>sound.playSfx(cue)} onCommand={handleCounterCommand} onDismiss={()=>{
           if(stateRef.current.trialRun===workshopRun)stateRef.current.trialRun=null;

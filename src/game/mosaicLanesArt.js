@@ -7,6 +7,7 @@ import {
   cream,honey,ink,mint,paintLaneBuilding,gradient,rect,iso,solid,mix,line,poly,oval,halo,lantern,spire
 } from './mosaicLaneBuildings.js';
 
+import { paintQuayRow,paintStreetStone } from './mosaicQuays.js';
 import { lanePoint,wide,laneSize } from './mosaicLaneProjection.js';
 export { lanePoint,laneSize,lanePick } from './mosaicLaneProjection.js';
 
@@ -65,6 +66,7 @@ export function paintLaneSky(c,plan,s) {
     rect(c,x,y,3+i%28,1.5,i%3?trim+'44':cream+'5c');
   }
   oval(c,600,570,510,190,ink+'80');
+  if(s.room<0)paintQuayRow(c,plan);
 }
 
 function deckTile(c,plan,s,at,tile) {
@@ -100,7 +102,26 @@ function deckTile(c,plan,s,at,tile) {
   if(edge){
     solid(c,-u,-u,w+.3,w+.3,36,-36,flat,stone,mix(stone,ink,.64));
     for(const z of [-29,-6])solid(c,-u,-u,w+.5,w+.5,2,z,flat,base,base);
-    if((x+y)%3===1)oval(c,x===last?u:-u,u/2+17,3.8,4,trim);
+    if(street) {
+      for(const east of [false,true])if(east?x===last:y===last){
+        c.save();if(east)c.scale(-1,1);
+        for(let band=0;band<3;band++) {
+          const h=7+band*8;
+          const material=mix(stone,base,(n%5)*.064+(east?.12:.03));
+          poly(c,material,iso(-u,u,-h),iso(u,u,-h),iso(u,u,-h-7),iso(-u,u,-h-7));
+          const joint=(band%2?7:-6);
+          line(c,ink,1,iso(joint,u,-h),iso(joint,u,-h-7));
+        }
+        line(c,mix(light,base,.4),2,iso(-u,u,-2),iso(u,u,-2));
+        if((x+y)%3===1){
+          oval(c,-u,u/2+17,6.5,7,ink);
+          oval(c,-u,u/2+17,5,5.5,trim);
+          oval(c,-u,u/2+17,3.2,3.6,light);
+          line(c,stone,1.3,[-u-6,u/2+14],[-u+6,u/2+20]);
+        }
+        c.restore();
+      }
+    }else if((x+y)%3===1)oval(c,x===last?u:-u,u/2+17,3.8,4,trim);
   }
   diamond(c,w+.7,stone);
   diamond(c,w-.9,flat);
@@ -126,6 +147,7 @@ export function paintLaneFloor(c,plan,s,sky=true) {
     const at=laneTile(x,y);
     within(c,lanePoint(s,at),()=>deckTile(c,plan,s,at,floor.tiles[at]));
   }
+  if(s.room<0)paintStreetStone(c,plan,s);
 }
 
 function tree(c,plan,at) {

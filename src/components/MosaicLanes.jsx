@@ -5,8 +5,14 @@ import {
   laneDelta,laneX,laneY
 } from '../game/mosaicLanes.js';
 import {
-  laneSize,lanePick,paintLaneFloor,paintLaneArchitecture,paintLaneActors,paintLaneBearing
+  laneSize,lanePick,lanePoint,paintLaneActors,paintLaneBearing
 } from '../game/mosaicLanesArt.js';
+import { getUniverseHubId } from '../game/mosaicHubId.js';
+import { cityPhases,cityTime,localClimate,localConditions } from '../game/mosaicCityClimate.js';
+import { sceneEffects } from '../game/sceneOptics.js';
+import { laneBackdrop,paintLaneLight } from '../game/mosaicLaneLight.js';
+import { serviceRun,tramLine } from '../game/mosaicLaneTransit.js';
+import { rideFrame,paintVehicle } from '../game/mosaicTramScene.js';
 import LaneTransit from './LaneTransit.jsx';
 import HorizonSurvey from './HorizonSurvey.jsx';
 import { observations } from '../game/horizonSurvey.js';
@@ -19,21 +25,21 @@ const keys = {
   arrowleft:'L',q:'L',a:'L',arrowright:'R',d:'R',arrowup:'U',w:'U',z:'U',arrowdown:'D',s:'D',
   e:'E',g:'G',b:'B',x:'X',m:'M',r:'reset',1:'1',2:'2'
 };
-function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t}) {
+function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t,sky,service,cycle}) {
   const view=useRef(null), projection=useRef(null), ground=useRef(null), sprites=useRef(null);
   const {room,done}=s;
+  const {clock,effects,weather}=sky;
+  const run=useMemo(()=>service && room<0?serviceRun(tramLine(plan),service):null,[plan,room,service]);
+  const elapsed=useRef(0);
   useLayoutEffect(()=>{
     const canvas=view.current.ownerDocument.createElement('canvas');
     [canvas.width,canvas.height]=laneSize;
-    const c=canvas.getContext('2d');
-    paintLaneFloor(c,plan,{room,done});
-    paintLaneArchitecture(c,plan,{room,done});
-    ground.current=canvas;
+    ground.current=laneBackdrop(canvas,plan,{room,done},clock,effects);
     const overlay=canvas.ownerDocument.createElement('canvas');
     [overlay.width,overlay.height]=laneSize;
     sprites.current=overlay;
-    return ()=>{canvas.width=0;overlay.width=0;ground.current=sprites.current=null;};
-  },[room,done,plan]);
+    return ()=>{ground.current.release();overlay.width=0;ground.current=sprites.current=null;};
+  },[room,done,plan,clock,effects]);
   useLayoutEffect(()=>{
     if(frozen)return;
     const canvas=view.current,c=canvas.getContext('2d');
@@ -46,14 +52,28 @@ function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t}) {
       const still=media.matches || document.documentElement.dataset.gameMotion==='reduced';
       if(!last || now-last>=39 || still) {
         const f=still || previous===s.at ? 1 : Math.min(1,Math.max(0,(now-started)/100));
+        if(!still && last)elapsed.current+=Math.min(96,now-last);
+        const time=still?0:elapsed.current;
         last=now;
         actor.clearRect(0,0,w,h);
-        const [px,py]=paintLaneActors(actor,plan,s,goal,outfit,previous,f,still?0:now);
+        const start=lanePoint(s,previous??s.at);
+        const centre=lanePoint(s,s.at).map((v,i)=>start[i]*(1-f)+v*f);
+        const vehicle=run && rideFrame(run,still?0:(time*.57+2500)%(run.cost*84+4800));
+        const centres=vehicle?[centre,[vehicle.x,vehicle.y]]:[centre];
+        paintLaneLight(actor,ground.current,time/1000,still,centres,weather);
+        if(vehicle) {
+          const d=Math.hypot(centre[0]-vehicle.x,centre[1]-vehicle.y);
+          actor.save();
+          actor.globalAlpha=Math.min(1,.18+d/86);
+          paintVehicle(actor,plan,vehicle,.66);
+          actor.restore();
+        }
+        const [px,py]=paintLaneActors(actor,plan,s,goal,outfit,previous,f,time);
         const ratio=zoom?(s.room<0?2.16:1.55):1;
         const x=Math.max(0,Math.min(w-w/ratio,px-w/ratio*.5));
         const y=Math.max(0,Math.min(h-h/ratio,py-h/ratio*.59));
         projection.current={x,y,ratio};
-        for(const layer of [ground.current,overlay]) c.drawImage(layer,x,y,w/ratio,h/ratio,0,0,w,h);
+        for(const layer of [ground.current.canvas,overlay]) c.drawImage(layer,x,y,w/ratio,h/ratio,0,0,w,h);
         if(zoom && goal.at!==s.at)paintLaneBearing(c,s,goal,projection.current);
       }
       if(!still)frame=requestAnimationFrame(draw);
@@ -62,7 +82,7 @@ function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t}) {
     draw(started);
     media.addEventListener('change',restart);
     return ()=>{media.removeEventListener('change',restart);cancelAnimationFrame(frame);};
-  },[plan,s,previous,goal,progress,frozen,zoom]);
+  },[plan,s,previous,goal,progress,frozen,zoom,clock,effects,weather,run]);
   function pick(e) {
     if(!projection.current || frozen)return;
     const r=view.current.getBoundingClientRect(),{x,y,ratio}=projection.current;
@@ -71,17 +91,27 @@ function Scene({plan,s,previous,goal,progress,title,frozen,tap,zoom,toggle,t}) {
     const tile=lanePick(s,tx,ty);
     if(tile!=null)tap(tile);
   }
-  return <div className="lane-scene">
+  return <div className="lane-scene" data-lane-sky={clock?.phase} data-lane-effects={effects} data-lane-traffic={!!run}>
     <canvas data-lane-map width={laneSize[0]} height={laneSize[1]} ref={view} aria-label={title} onClick={pick}/>
     <button data-lane-zoom type="button" onClick={toggle} aria-pressed={zoom}>
       {zoom?t('Plan','Map'):t('Zoom','Zoom')} · M</button>
+    {cycle && <button className="lane-hour" data-lane-hour type="button" onClick={cycle}>
+      {cityTime(clock.minute)} · {t(cityPhases[clock.phase].fr,cityPhases[clock.phase].en)} ↻</button>}
     <div className="lane-compass" aria-hidden="true">{s.room<0?'◇':'ABC'[s.room]} · {laneX(s.at)} / {laneY(s.at)}</div>
   </div>;
 }
 
-export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onCommand,onLeave,onTone,children}) {
+export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onCommand,onLeave,onTone,children,practice,climate}) {
   const i=lang==='fr'?0:1, t=(fr,en)=>i?en:fr;
   const plan=lanesFor(arcade);
+  const [phase,setPhase]=useState(1),[cinema,setCinema]=useState(true);
+  const clock=useMemo(()=>climate || localClimate({
+    id:getUniverseHubId(plan.world),universe:plan.world,place:{biome:plan.biome}
+  },[387,744,1107,1364][phase]),[climate,phase,plan]);
+  const effects=practice?(cinema?15:0):sceneEffects();
+  const weather=practice?cinema:document.documentElement.dataset.gameWeather!=='0';
+  const sky={clock,effects,weather};
+  const cycle=practice?()=>setPhase(n=>(n+1)%4):null;
   const entry=progress.cityLanes?.[id];
   const record=useMemo(()=>laneRecord(plan,entry),[plan,entry]);
   const survey=useRef(null),service=useRef(null);
@@ -227,12 +257,12 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
     goal.action==='B'?t('Revenir','Return')+' · B':
     atGoal?action+' · E':t('Rejoindre','Walk to')+' · G';
   const mainKey=exhausted?'reset':queue?'G':['X','B'].includes(goal.action)?goal.action:atGoal?'E':'G';
-  if(routing)return <LaneTransit ref={service} {...{plan,record,lang,frozen,onTone}} onSave={operate} onExit={()=>setRouting(false)}/>;
+  if(routing)return <LaneTransit ref={service} {...{plan,record,lang,frozen,onTone,sky}} onSave={operate} onExit={()=>setRouting(false)}/>;
   if(looking)return <HorizonSurvey ref={survey} world={plan.world} lang={lang} points={record.observations}
     frozen={frozen} onPoint={observe} onExit={()=>setLooking(false)}/>;
   return <div className="lane-panels" data-lane-room={s.room} data-lane-tile={s.at} data-lane-turn={s.turn}
     data-lane-done={s.done} data-lane-next={mainKey} data-lane-walking={!!queue}>
-    <Scene {...{plan,s,previous,goal,progress,frozen,tap,zoom,toggle,t}} title={current}/>
+    <Scene {...{plan,s,previous,goal,progress,frozen,tap,zoom,toggle,t,sky,cycle}} service={record.service} title={current}/>
     <section>
       <div className="lane-head"><strong>{goalName}</strong><small>{s.turn}/{laneLimit}</small></div>
       <div className="lane-status" aria-live="polite">
@@ -267,7 +297,13 @@ export default function MosaicLanes({ref,arcade,id,lang,wing,progress,frozen,onC
           </svg></button>)}
         {s.room===1 && !plate && <button type="button" onClick={()=>act('X')} data-lane-reset-box>{t('Caisse','Crate')} · X</button>}
       </div>
-      <div className="lane-story">{lookout && !finished && s.done>0?
+      <div className="lane-atmosphere">
+        <span>{cityTime(clock.minute)} · {localConditions[clock.weather][i]}</span>
+        {practice && <button type="button" data-lane-cinema aria-pressed={cinema} onClick={()=>setCinema(v=>!v)}>
+          {t('Éclairage','Lighting')} · {cinema?t('Cinéma','Cinema'):t('Standard','Standard')}</button>}
+      </div>
+      <div className="lane-story">{record.service?t('La navette suit ton meilleur trajet.','The shuttle follows your best route.'):
+        lookout && !finished && s.done>0?
         t('Le second chantier ouvre aussi le belvédère.','The second project also opens the lookout.'):plan.incident[i]}</div>
       <div className="lane-footer">
         <span>{finished?t('Les deux ouvrages sont restaurés.','Both works restored.'):

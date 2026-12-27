@@ -99,3 +99,11 @@ dialog.mb-arcades[data-arcade-floor="lanes"] {
   .lane-story,.lane-footer span {display:none}
   .lane-footer {justify-content:flex-end}
 }
+
+.mb-arcades .lane-hour {top:auto;bottom:10px;font-size:13px;background:#061526e6;border-color:#7896ac}
+.lane-atmosphere {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#99cfdb;font-size:13px}
+.lane-atmosphere button {font-size:13px}
+@media (max-width:480px) {
+  .mb-arcades .lane-hour {bottom:4px;padding:4px;font-size:12px}
+  .lane-atmosphere {gap:4px}
+}

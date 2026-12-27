@@ -91,7 +91,7 @@ function View({plan,s,previous,progress,walk,frozen,title,restored}){
   </div>;
 }
 
-export default function MosaicArcades({room,id,wing,lang,progress,practice=false,openLane=false,laneExports,sessionPaused=false,onCommand,onDismiss,onTone}){
+export default function MosaicArcades({room,id,wing,lang,progress,climate,practice=false,openLane=false,laneExports,sessionPaused=false,onCommand,onDismiss,onTone}){
   const dialog=useRef(null),laneInput=useRef(null);
   const [lanes,setLanes]=useState(openLane);
   const plan=arcadePlan(room),i=lang==='fr'?0:1,t=(a,b)=>i?b:a;
@@ -352,7 +352,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
       <button type="button" data-arcade-back onClick={back}>{lanes?'Arcades · V':t('Retour','Back')}</button>
     </header>
     {lanes?<div hidden={frozen}>
-      <MosaicLanes ref={laneInput} arcade={plan} {...{id,lang,wing,progress,frozen,onCommand,onTone}}
+      <MosaicLanes ref={laneInput} arcade={plan} {...{id,lang,wing,progress,frozen,onCommand,onTone,practice,climate}}
         onLeave={()=>setLanes(false)}>{laneExports}</MosaicLanes>
     </div>:<div className="arc-panels" hidden={frozen}>
       {s.court?<MosaicArcadesCourt plan={plan} s={s} lang={lang} paused={frozen} exhausted={exhausted}

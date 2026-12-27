@@ -106,7 +106,7 @@ function atmosphere(ctx,weather,time,seed,view,weight,still){
 
 // Apply to ground and distant scenery. The active trial, bearings, sprites,
 // labels and map are rendered above this layer at their original contrast.
-export function drawCitySky(ctx,climate,camera,layout,seconds,still){
+export function drawCitySky(ctx,climate,camera,layout,seconds,still,weatherEnabled=true){
   if(!climate)return;
   const {night,twilight,phase,absolute,profile,weather,previous}=climate;
   const {x,y}=camera,w=ctx.canvas.width,h=ctx.canvas.height;
@@ -131,6 +131,7 @@ export function drawCitySky(ctx,climate,camera,layout,seconds,still){
     }
     for(const p of layout.sites)wash(ctx,p.x,p.y,110,'#72ffde',.32*night);
   }
+  if(!weatherEnabled){ctx.restore();return;}
   const fade=Math.min(1,(absolute%120)/12);
   atmosphere(ctx,previous,time,profile.seed,view,1-fade,still);
   atmosphere(ctx,weather,time,profile.seed,view,fade,still);

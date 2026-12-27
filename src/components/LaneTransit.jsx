@@ -1,5 +1,6 @@
 import React,{useEffect,useEffectEvent,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import { laneSize,paintLaneFloor,paintLaneArchitecture } from '../game/mosaicLanesArt.js';
+import { laneSize } from '../game/mosaicLanesArt.js';
+import { laneBackdrop,paintLaneLight } from '../game/mosaicLaneLight.js';
 import { serviceRun,serviceScore,tramLine } from '../game/mosaicLaneTransit.js';
 import { transitStory } from '../game/mosaicLaneTransitStories.js';
 import { carFrame,carPivot,partyColours,paintTram } from '../game/mosaicTramArt.js';
@@ -12,24 +13,23 @@ const street={room:-1,done:3};
 const [w,h]=laneSize;
 const colour=stop=>partyColours[stop.pair];
 
-function Street({plan,line,run,frame,preview,children}) {
+function Street({plan,line,run,frame,preview,children,sky,ms}) {
+  const {clock,effects,weather}=sky;
   const view=useRef(null),background=useRef(null);
   useLayoutEffect(()=>{
     const canvas=view.current.ownerDocument.createElement('canvas');
     canvas.width=w;canvas.height=h;
-    const c=canvas.getContext('2d');
-    paintLaneFloor(c,plan,street);
-    paintLaneArchitecture(c,plan,street);
-    c.fillStyle='#06172a35';c.fillRect(0,0,w,h);
-    background.current=canvas;
-    return ()=>{canvas.width=0;background.current=null;};
-  },[plan]);
+    background.current=laneBackdrop(canvas,plan,street,clock,effects);
+    return ()=>{background.current.release();background.current=null;};
+  },[plan,clock,effects]);
   useLayoutEffect(()=>{
     const c=view.current.getContext('2d');
-    c.drawImage(background.current,0,0);
+    c.drawImage(background.current.canvas,0,0);
+    paintLaneLight(c,background.current,ms/1000,still(),[[frame.x,frame.y]],weather);
+    c.fillStyle='#06172a35';c.fillRect(0,0,w,h);
     paintService(c,plan,line,run,preview);
     paintVehicle(c,plan,frame,1.08);
-  },[plan,line,run,preview,frame]);
+  },[plan,line,run,preview,frame,clock,effects,weather,ms]);
   return <div className="tram-map">
     <canvas width={w} height={h} ref={view} aria-hidden="true"/>
     {children}
@@ -47,7 +47,7 @@ function Car({plan,frame}) {
   return <canvas aria-hidden="true" ref={view} width={carFrame[0]} height={carFrame[1]}/>;
 }
 
-export default function LaneTransit({ref,plan,lang,record,frozen,onSave,onExit,onTone}) {
+export default function LaneTransit({ref,plan,lang,record,frozen,onSave,onExit,onTone,sky}) {
   const i=lang==='fr'?0:1,t=(fr,en)=>i?en:fr;
   const line=tramLine(plan),story=useMemo(()=>transitStory(plan),[plan]);
   const [code,setCode]=useState(''),[phase,setPhase]=useState('edit'),[tip,setTip]=useState(false);
@@ -141,7 +141,7 @@ export default function LaneTransit({ref,plan,lang,record,frozen,onSave,onExit,o
   const order=[...code];
   return <div className="tram" data-tram={phase} data-trip={code} data-hint={hint}
     data-distance={frame.distance} data-best={best||0} data-target={line.target} tabIndex={-1} ref={panel}>
-    <Street {...{plan,line,run,frame}} preview={preview||hint}>
+    <Street {...{plan,line,run,frame,sky,ms}} preview={preview||hint}>
       {line.stops.slice(1).map(stop=>{
         const [x,y]=streetPoint(stop.at);
         return <button key={stop.id} type="button" className="tram-pin" data-tram-stop={stop.id}
