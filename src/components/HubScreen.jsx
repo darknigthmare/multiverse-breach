@@ -64,6 +64,8 @@ import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, ge
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
 import { cityClock, waitForShift } from '../game/mosaicCityClimate.js';
+import { districtShuttle, boardCityShuttle, stepCityShuttle, leaveCityShuttle } from '../game/mosaicCityShuttle.js';
+import { paintCityCar, paintCityStops, paintShuttlePath } from '../game/mosaicCityShuttleArt.js';
 import { streetLight, shadeFacade } from '../game/mosaicStreetLight.js';
 import { drawCitySky } from '../game/mosaicWeatherArt.js';
 import { residentStep } from '../game/mosaicResidentSchedule.js';
@@ -2427,6 +2429,7 @@ function MosaicCityHub({
     return () => cancelAnimationFrame(frame);
   }, [cityMenuOpen, terminalSection]);
   const cityLayout = useMemo(() => getMosaicCityLayout(district, characterMissions), [district, characterMissions]);
+  const cityLine=useMemo(()=>districtShuttle(district,cityLayout,characterMissions),[district,cityLayout,characterMissions]);
   const calibrated = useMemo(() => calibratedStations(district, characterMissions), [district, characterMissions]);
   const zones = useMemo(() => [...baseZones, ...getMosaicExhibitZones(district, exhibitView.items, lang),
     ...getMirelleJourneyZones(mirelleJourney, district.id, lang),
@@ -2535,7 +2538,7 @@ function MosaicCityHub({
     setRoofOpen(false);
     sceneInputsRef.current.clear();
     stateRef.current.keys = {};
-    stateRef.current.destination = null;
+    if(!stateRef.current.destination?.ride)stateRef.current.destination = null;
     stateRef.current.pendingInteraction = null;
     commitGuide(guideRef.current);
   }, [commitGuide, sessionPaused]);
@@ -2758,6 +2761,11 @@ function MosaicCityHub({
     if (sessionPausedRef.current) return;
     const state = stateRef.current;
     const preferred = requestedTarget?.id && requestedTarget?.type ? requestedTarget : null;
+    if(!preferred && leaveCityShuttle(state)){
+      state.vistaNotice=null;
+      setHubLog(lang==='fr'?'Descente de la navette.':'You stepped off the shuttle.');
+      return;
+    }
     if (!preferred && state.trialRun) {
       if ((state.trialRun.trial.workshop || inDoorway(state.trialRun)) && state.trialRun.districtId === district.id &&
           trialInReach(state.trialRun, state.player, state.obstacles)) {
@@ -3065,10 +3073,31 @@ function MosaicCityHub({
       const beforeWalk = { x: state.player.x, y: state.player.y };
       const stride = state.trialRun ? districtTrialStride(state.trialRun, state.player)
         : state.flowRun ? cityFlowSpeed(state.flowRun, state.t) : state.player.speed || 2.35;
-      const moved = advanceMosaicPlayer(state, district, elapsedMs, stride);
-      recordGuide('move', moved);
+      const transit=stepCityShuttle(state,district,cityLine,elapsedMs);
+      const ride=state.destination?.ride;
+      if(ride && (canvas.dataset.cityShuttle!==ride.code || canvas.dataset.cityStop!==ride.station.code)){
+        canvas.dataset.cityShuttle=ride.code;
+        canvas.dataset.cityStop=ride.station.code;
+        canvas.dataset.cityLeg=String(ride.index+1);
+      }else if(!ride && canvas.dataset.cityShuttle){
+        delete canvas.dataset.cityShuttle;
+        delete canvas.dataset.cityStop;
+        delete canvas.dataset.cityLeg;
+      }
+      if(transit?.arrival || transit?.blocked){
+        const title=transit.blocked
+          ? (lang==='fr'?'Navette arrêtée · Accès bloqué':'Shuttle stopped · Path blocked')
+          : transit.arrival.code+' · '+transit.arrival[lang==='fr'?'fr':'en'];
+        state.vistaNotice={until:state.t+(ride?75:165),districtId:currentDistrict,title,id:'shuttle'};
+        setDiscoveryMessage(title);
+        if(transit.end)setHubLog(title);
+        if(transit.arrival)sound.playSfx('confirm');
+      }
+      // Transport never awards steps, validates a foot mission or collects vistas.
+      const moved = transit ? 0 : advanceMosaicPlayer(state, district, elapsedMs, stride);
+      if(!transit)recordGuide('move', moved);
       const walkingMission = characterMissionCatalog.find(mission => mission.id === characterMissionsRef.current.activeId);
-      const walkingResult = advanceMosaicCharacterMissionWalk(characterMissionsRef.current, walkingMission,
+      const walkingResult = transit?{changed:false}:advanceMosaicCharacterMissionWalk(characterMissionsRef.current, walkingMission,
         { districtId: currentDistrict, from: beforeWalk, to: state.player, distance: moved,
           speed: stride, elapsedMs }, lang);
       const walkingObjective = getMosaicCharacterMissionObjective(
@@ -3209,8 +3238,8 @@ function MosaicCityHub({
         .sort((a, b) => a.dist - b.dist)[0]?.portal || null;
       nearPortalRef.current = nearestPortal;
       const interactionScene = { portals: district.portals, npcs: state.npcs, zones };
-      const interaction = resolveMosaicInteraction(state.player, interactionScene);
-      const action = state.trialRun && trialPoint(state.trialRun).interact &&
+      const interaction = ride ? null : resolveMosaicInteraction(state.player, interactionScene);
+      const action = ride ? (lang==='fr'?'Descendre de la navette':'Leave shuttle') : state.trialRun && trialPoint(state.trialRun).interact &&
         trialInReach(state.trialRun, state.player, state.obstacles)
         ? state.trialRun.trial.id==='street' ? pulseLabel(state.trialRun,lang) : trialText(trialPoint(state.trialRun), lang) : '';
       const interactionKey = action || (interaction ? `${interaction.type}:${interaction.id}` : '');
@@ -3243,8 +3272,13 @@ function MosaicCityHub({
         drawCitySky(ctx,state.climate,state.camera,cityLayout,sceneTime,still,document.documentElement?.dataset?.gameWeather!=='0');
       }
       lightStage(ctx,district.worldW,district.worldH,district.color,sceneTime,still,district);
+      paintCityStops(ctx,cityLine,ride,still?0:sceneTime);
       const bearing = getCityBearing(state, { district, zones, layout: cityLayout, atlas, lantern,
         letter: mirelleJourney?.stop, objective: walkingObjective, onward, lang });
+      if(ride && bearing?.kind==='route'){
+        const prefix=ride.stops.length>1 ? (ride.index+1)+'/6 · ' : '';
+        bearing.goal.title=prefix+ride.station[lang==='fr'?'fr':'en'];
+      }
       const notice = state.vistaNotice?.districtId === currentDistrict && state.vistaNotice.until > state.t
         ? state.vistaNotice.title : null;
       compassRef.current?.update(bearing, state.flowRun || state.trialRun ? null : notice);
@@ -3291,6 +3325,10 @@ function MosaicCityHub({
             return;
           }
           if (npc.isPlayer) {
+            if(ride) {
+              playerProtectedRects=paintCityCar(ctx,cityLine,ride,npc,still);
+              return;
+            }
             playerProtectedRects = drawPixelPerson(npc.x, npc.y, '#39c5bb', '#ffea00', npc.facing, playerName.slice(0, 10), true, { ...playerAvatar, state: npc.state }) || [];
             drawMosaicMissionCargo(ctx, missionCargoRef.current, npc, state.t, Boolean(reducedMotion?.matches));
             if(scoutCompanion)drawScoutCompanion(ctx,scoutCompanion,npc,lookout,lantern,still?0:state.t);
@@ -3328,7 +3366,7 @@ function MosaicCityHub({
       if (hudOcclusion) playerProtectedRects.push({ ...hudOcclusion,
         x: state.camera.x + hudOcclusion.x, y: state.camera.y + hudOcclusion.y });
       drawMosaicMissionObjectLabel(ctx, labelledObject, { viewport: labelViewport, protectedRects: playerProtectedRects });
-      drawRelayPrompt(ctx, state, cityLayout, interaction, lang, sceneHudRef.current?.cityMinimap);
+      if(!ride)drawRelayPrompt(ctx, state, cityLayout, interaction, lang, sceneHudRef.current?.cityMinimap);
 
       ctx.restore();
 
@@ -3356,6 +3394,7 @@ function MosaicCityHub({
         ctx.strokeStyle='#ffde88';ctx.lineWidth=2;ctx.strokeRect(-5,-5,10,10);ctx.restore();
       }
       drawFlowMap(ctx, state, cityLayout.flow, miniX, miniY, sx, sy);
+      if(ride)paintShuttlePath(ctx,state,miniX,miniY,sx,sy);
       if (state.trialRun) drawTrialMini(ctx,state.trialRun,miniX,miniY,sx,sy);
       ctx.fillStyle = '#ffea00';
       ctx.strokeStyle = '#061422';
@@ -3382,7 +3421,7 @@ function MosaicCityHub({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onClockVisibilityChange);
     };
-  }, [streetKit, scoutCompanion, applyDistrictTrial, calibrated, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
+  }, [streetKit, cityLine, scoutCompanion, applyDistrictTrial, calibrated, characterMissionCatalog, commitCharacterMissions, completedStages.length, currentDistrict, district, districtProgress, districtStateLabel, interactWithNearby, lang, ownedHeroes.length, playerAvatar, playerName, recordGuide, renderAttempt, sceneHudRef, sceneObstacles, scenery, unlockedUniverses.length, zones, cityLayout, lantern, lanternDisplays, serviceZones, atlas, mirelleJourney, onward]);
 
   const moveToPointer = event => {
     if (sessionPausedRef.current || cityMenuRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -3558,6 +3597,17 @@ function MosaicCityHub({
     if (!next) return;
     commitCharacterMissions(next);
     sound.playSfx('confirm');
+  };
+  const rideFromDistrictMap = code => {
+    if(sessionPausedRef.current || !cityLine?.open)return;
+    clearCityDestination();
+    setResidentTarget(null);
+    setJourneyRequest(null);
+    const fr=lang==='fr';
+    if(boardCityShuttle(stateRef.current,district,cityLine,code)){
+      setCityMenuOpen(false);
+      setHubLog(cityLine.story.name[fr?0:1]+(fr?' · E ou marche pour descendre.':' · Press E or walk to get off.'));
+    }else setHubLog(fr?'Départ impossible. Vérifie le passage.':'Unable to set off. Check the route.');
   };
   const walkFromDistrictMap = point => {
     if (sessionPausedRef.current) return;
@@ -3909,7 +3959,8 @@ function MosaicCityHub({
               <p>{lang === 'fr' ? 'Les habitants, les passages et les lieux que tu peux rejoindre à pied.' : 'People, passages and places you can reach on foot.'}</p>
             </header>
             <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} obstacles={sceneObstacles} zones={zones} player={stateRef.current.player}
-              run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap} onTakePhoto={photographScenery}
+              run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap}
+              line={cityLine} onRide={rideFromDistrictMap} onTakePhoto={photographScenery}
               flowRun={stateRef.current.flowRun} onFlow={selectCityFlow}
               trialRun={stateRef.current.trialRun} onTrial={selectDistrictTrial}
               clock={cityClock(stateRef.current,district)} residents={stateRef.current.npcs}

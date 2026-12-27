@@ -359,6 +359,8 @@ with sync_playwright() as pw:
             expect(p.locator('.mb-arcades')).to_have_count(0)
             p.keyboard.press('m')
             expect(p.locator('[data-lane-walk]')).to_contain_text('1/2')
+            expect(p.locator('.mosaic-shuttle')).to_contain_text('Travaux en cours')
+            expect(p.locator('[data-transit-stop]')).to_have_count(0)
             p.screenshot(path=args.out/'cite-progression.png')
             p.locator('[data-lane-walk]').click()
             p.wait_for_function('!__sceneQA.state().destination && __sceneQA.state().trialRun?.openLane')
@@ -385,7 +387,47 @@ with sync_playwright() as pw:
             p.keyboard.press('m')
             expect(p.locator('[data-lane-walk]')).to_contain_text('3/3')
             p.screenshot(path=args.out/(prefix+'releve.png'))
-            print(world,'PASS: physical entry, two projects, three observations and state on the local city map')
+            ticket=p.locator('.mosaic-shuttle')
+            expect(ticket).to_be_visible()
+            expect(p.locator('[data-transit-stop]')).to_have_count(7)
+            p.locator('[data-transit-stop=tour]').scroll_into_view_if_needed()
+            ticket.screenshot(path=args.out/(prefix+'ligne.png'))
+            proofs='''()=>{
+              const s=__sceneQA.characterMissions;
+              return [s.cityPromenades,s.cityViews,s.cityLanes,s.cityRelays,s.records];
+            }'''
+            progress=p.evaluate(proofs)
+            p.locator('[data-transit-stop=tour]').click()
+            canvas=p.locator('canvas[data-city-shuttle=tour]')
+            expect(canvas).to_be_visible()
+            expect(canvas).to_have_attribute('data-city-stop','A')
+            for n,code in enumerate(['B','P1','P2','P3','D'],2):
+                expect(canvas).to_have_attribute('data-city-stop',code,timeout=30000)
+                assert canvas.get_attribute('data-city-leg')==str(n)
+                if code=='P1':
+                    p.wait_for_function('__sceneQA.state().destination?.ride?.wait===0')
+                    p.screenshot(path=args.out/(prefix+'a-bord.png'))
+            expect(canvas).to_have_count(0,timeout=30000)
+            pos=p.evaluate('()=>{const {x,y}=__sceneQA.state().player;return [x,y]}')
+            assert abs(pos[0]-820)+abs(pos[1]-760)<2,pos
+            assert p.evaluate(proofs)==progress,'riding earned a walking objective'
+            p.keyboard.press('m')
+            if world!=sea:
+                p.set_viewport_size(dict(width=390,height=844))
+                p.locator('[data-transit-stop=P2]').scroll_into_view_if_needed()
+                assert ticket.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+                p.screenshot(path=args.out/(prefix+'ligne-390.png'))
+            p.locator('[data-transit-stop=P2]').tap()
+            expect(p.locator('canvas[data-city-shuttle=P2]')).to_be_visible()
+            p.keyboard.press('e')
+            expect(p.locator('canvas[data-city-shuttle]')).to_have_count(0)
+            p.keyboard.press('m')
+            p.locator('[data-transit-stop=B]').tap()
+            expect(p.locator('canvas[data-city-shuttle=B]')).to_be_visible()
+            p.keyboard.press('ArrowDown')
+            expect(p.locator('canvas[data-city-shuttle]')).to_have_count(0)
+            assert not p.evaluate('()=>!!__sceneQA.state().destination')
+            print(world,'PASS: physical entry, two projects, three observations, six shuttle stops and both manual exits')
     assert not errors,errors
     print('PASS: both projects, parked visit, both wings, pause, instructions in FR/EN, touch, 320 to 1360 px')
     browser.close()

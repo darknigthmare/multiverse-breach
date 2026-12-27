@@ -1,3 +1,4 @@
+import { paintTram } from '../game/mosaicTramArt.js';
 import { elapsedText } from '../game/mosaicTraverse.js';
 import { arcadeRecord,laneSummary } from '../game/mosaicArcades.js';
 import { worksiteRecord } from '../game/mosaicWorksites.js';
@@ -65,7 +66,41 @@ export default function MosaicDistrictMap(props) {
   return props.layout.gate ? <DistrictPlan key={props.district.id} {...props} /> : null;
 }
 
-function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto, trialRun, onTrial, clock, residents, onResident }) {
+function ShuttleTicket({line,fr,onRide}){
+  const bus=useRef(null);
+  useLayoutEffect(()=>{
+    const c=bus.current.getContext('2d');
+    c.clearRect(0,0,240,200);
+    c.save();c.translate(120,174);c.scale(2,2);
+    paintTram(c,line.plan,'R',line.open?[0]:[]);
+    c.restore();
+  },[line]);
+  return <section className="mosaic-shuttle" aria-label={fr?'Navette du quartier':'District shuttle'}>
+    <div className="mosaic-pass">
+      <canvas ref={bus} width={240} height={200} aria-hidden="true"/>
+      <div>
+        <small>{line.open ? (fr?'En service':'In service') : (fr?'Travaux en cours':'Under construction')}{line.optimal?' ★':''}</small>
+        <strong>{line.story.name[fr?0:1]}</strong>
+        <p>{line.open ? line.story.coda[fr?0:1] : line.record.done===3
+          ? (fr?'Termine un service dans la venelle avec T pour ouvrir la ligne.':'Finish a shuttle run with T in the side street to open the line.')
+          : (fr?'Fais adopter le second projet dans la venelle pour commencer le service.':'Approve the second project in the side street to start service.')}</p>
+      </div>
+      {line.open&&<button type="button" className="mosaic-round-trip" data-transit-stop="tour" onClick={()=>onRide('tour')}>
+        {fr?'Tour du quartier · 6 arrêts':'District tour · 6 stops'} <span aria-hidden="true">↻</span>
+      </button>}
+    </div>
+    {line.open&&<>
+      <div className="mosaic-stop-list">{line.stops.map(stop=>
+        <button type="button" data-transit-stop={stop.code} key={stop.code} onClick={()=>onRide(stop.code)}>
+          <b>{stop.code}</b><span>{stop[fr?'fr':'en']}</span>
+        </button>)}</div>
+      <p>{fr?'Monte pour un tour ou choisis un arrêt direct. E, Interagir ou une direction pour descendre. Explore à pied pour valider les étapes.'
+        :'Ride the loop or pick one stop. Press E, Interact or move to get off. Walk to log discoveries.'}</p>
+    </>}
+  </section>;
+}
+
+function DistrictPlan({ lang, line, onRide, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto, trialRun, onTrial, clock, residents, onResident }) {
   const fr = lang === 'fr';
   const { gate, sites, landmarks, paths, promenades = [] } = layout;
   const ink = localMapInk(district);
@@ -244,6 +279,7 @@ function DistrictPlan({ lang, district, layout, zones, player, run, flowRun, onF
             {' ← '}{lane.back?elapsedText(lane.back,fr?'fr':'en'):'Y'}{lane.perfectReturn?' ★★★':''}</>}</span>}
       </button>
     </div>}
+    {lane && line && onRide && <ShuttleTicket line={line} onRide={onRide} fr={fr} />}
     {trial && <MosaicDistrictTrial trial={trial} district={district} player={player} obstacles={obstacles} progress={progress}
       run={trialRun} lang={lang} blocked={!!run || !!flowRun} onSelect={onTrial} onWalk={onWalk} />}
     <div className="mosaic-plan-instructions">

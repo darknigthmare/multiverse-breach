@@ -200,3 +200,31 @@
 .mosaic-wing-list button:focus-visible { outline:3px solid white; }
 .mosaic-wing-list.mosaic-lane-visit { grid-template-columns: minmax(0,1fr); }
 .mosaic-wing-list.mosaic-lane-visit button { border-color:#4bc7ac; }
+
+.mosaic-shuttle {
+  padding: clamp(10px,2vw,18px);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  background: linear-gradient(112deg,#183d43,#0a1c2a 64%);
+  color: #ecf8ff;
+  border: 1px solid #447980;
+  border-top: 3px solid #79ddc4;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.mosaic-shuttle .mosaic-pass { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.mosaic-pass canvas { width:92px; max-width:32%; height:auto; flex:none; }
+.mosaic-pass > div { flex:1 1 190px; }
+.mosaic-pass strong { display:block; font-size:1.13rem; color:#ffdf9a; }
+.mosaic-pass small { letter-spacing:.075em; font-weight:700; text-transform:uppercase; }
+.mosaic-shuttle p { margin:2px 0 0; color:#d5e8ed; line-height:1.45; }
+.mosaic-shuttle .mosaic-stop-list { display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(min(100%,192px),1fr)); }
+.mosaic-shuttle button { display:flex; text-align:left; align-items:center; gap:9px; min-height:46px; }
+.mosaic-shuttle button b {
+  display:grid; flex:none; width:27px; height:27px; place-content:center;
+  color:#83f9dc; border:1px solid #4d9d9b; background:#0b2833; border-radius:50%;
+}
+.mosaic-shuttle .mosaic-round-trip { font-weight:700; color:#fff1cf; background:#384036; border-color:#d6ad61; }
+.mosaic-shuttle .mosaic-round-trip span { font-size:1.4em; line-height:1; }
+.mosaic-shuttle button:is(:hover,:focus-visible) { background:#294853; border-color:#83f9dc; }
