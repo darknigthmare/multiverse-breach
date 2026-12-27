@@ -173,6 +173,56 @@ def round_trip(p,prefix,live=False,full=False):
         expect(scene).to_have_attribute('data-mirror','0')
         assert not errors,errors
 
+def roofs(p,prefix,full=False):
+    ui=p.locator('#watch')
+    before=[ui.get_attribute('data-'+k) for k in ['at','actions','panel']]
+    room=p.locator('#roof-room')
+    p.locator('#roofs').tap()
+    expect(room).to_be_visible()
+    sector=p.locator('#roof-sector')
+    expect(sector.locator('option')).to_have_count(9)
+    sector.select_option('2')
+    p.locator('#roof-sky').select_option('day')
+    p.locator('#roof-layer').select_option('balconies')
+    p.locator('#roof-next').tap()
+    assert 'roof=2' in p.url and 'part=balconies' in p.url
+    sector.select_option('1')
+    expect(p.locator('#roof-layer')).to_have_value('all')
+    expect(p.locator('#roof-layer option')).to_have_count(4)
+    sector.select_option('2')
+    p.locator('#roof-prev').tap()
+    assert room.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    screen(p,prefix+'-atelier')
+    if full:
+        with TemporaryDirectory() as work:
+            for name in ['png','angles','glb','zip']:
+                with p.expect_download(timeout=100000) as download:
+                    p.locator('#roof-'+name).tap()
+                download.value.save_as(Path(work)/name)
+            with ZipFile(Path(work)/'zip') as kit:
+                assert kit.testzip() is None and len(kit.namelist())==12
+                assert kit.read('secteur-02.glb')==(Path(work)/'glb').read_bytes()
+                assert kit.read('secteur-02-all.png')==(Path(work)/'angles').read_bytes()
+                info=loads(kit.read('secteur-02.json'))
+                assert info['world']==sea and info['block']['sector']==2
+                assert info['pin']==[192,305] and len(info['copies'])>0
+                assert {q['layer'] for q in info['parts']}=={'structure','windows','balconies','roof'}
+                with Image.open(Path(work)/'png') as stamp, Image.open(Path(work)/'angles') as board:
+                    assert board.size==(1536,768) and stamp.size==(384,384)
+                    n=info['selected']
+                    x,y=384*(n%4),384*(n//4)
+                    assert stamp.tobytes()==board.crop((x,y,x+384,y+384)).tobytes()
+                    for i in range(8):
+                        x,y=384*(i%4),384*(i//4)
+                        a,b,c,d=board.crop((x,y,x+384,y+384)).getchannel('A').getbbox()
+                        assert min(a,b,384-c,384-d)>=14
+    p.locator('#roof-district').tap()
+    expect(p.locator('#roof-glb')).to_be_disabled()
+    p.locator('#roof-close').tap()
+    expect(room).to_be_hidden()
+    assert [ui.get_attribute('data-'+k) for k in ['at','actions','panel']]==before
+    expect(ui).to_be_focused()
+
 def local_run(browser,w,h,engine):
     p=browser.new_page(viewport=dict(width=w,height=h),has_touch=True,reduced_motion='reduce')
     prepare(p)
@@ -197,6 +247,7 @@ def local_run(browser,w,h,engine):
     else:
         expect(scene).to_have_attribute('data-backend','software')
     prefix=engine+'-'+str(w)
+    roofs(p,prefix,full=w in [1280,320])
     round_trip(p,prefix,full=w in [1280,320])
     p.locator('#watch-world').select_option('Neon Requiem')
     expect(scene.locator('canvas')).to_be_visible()

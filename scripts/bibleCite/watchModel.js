@@ -161,8 +161,8 @@ export function watchSurvey(scene,state){
 }
 
 export function encodeWatchModel(scene,maps,frame){
-  const {plan}=scene,{state,camera,light,width,height}=frame;
-  const view=watchView(camera.eye,camera.yaw,camera.pitch,width,height);
+  const {plan}=scene,{state,camera,light,width,height,object}=frame;
+  const view=object?camera:watchView(camera.eye,camera.yaw,camera.pitch,width,height);
   const nodes=[],roots=[],lights=[],meshes=[],materials=[];
   const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
     scene:0,scenes:[{name:plan.world,nodes:roots,extras:{
@@ -170,8 +170,12 @@ export function encodeWatchModel(scene,maps,frame){
       completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
     }}],accessors:[],bufferViews:[],nodes,meshes,materials,
     extensionsUsed:['KHR_lights_punctual'],extensions:{KHR_lights_punctual:{lights}}};
+  if(object){
+    gltf.scenes[0].name=plan.world+' · '+object.block.name;
+    gltf.scenes[0].extras={world:plan.world,...object.block,unit:'metre',pivot:[0,0,0],time:light.hour};
+  }
   const writer=binary(gltf),paint=paints(gltf,writer,maps,state);
-  for(const {name,vertices,poses} of scene.models){
+  for(const {name,vertices,poses} of object?object.parts:scene.models){
     const groups=new Map();
     for(let i=0;i<vertices.length;i+=30){
       const brush=paint(vertices,i);
@@ -200,7 +204,7 @@ export function encodeWatchModel(scene,maps,frame){
     const light=lights.push({name,...spec})-1;
     return nodes.push({name,...pose,extensions:{KHR_lights_punctual:{light}}})-1;
   }
-  const lamps=watchLamps(scene).map(([x,y,z,range,cool],i)=>{
+  const lamps=(object?[]:watchLamps(scene)).map(([x,y,z,range,cool],i)=>{
     const tint=colorRgba(cool?scene.paint.mint:scene.paint.amber).slice(0,3).map(linear);
     return lamp('Veilleuse '+(i+1),{type:'point',range,color:tint,intensity:6+29*light.night},{translation:[x,y,z]});
   });
@@ -208,8 +212,8 @@ export function encodeWatchModel(scene,maps,frame){
   lamps.push(lamp('Heure locale',{type:'directional',intensity:3.1-1.6*light.night,color:light.light.map(v=>Math.min(1,v))},
     {rotation:cameraRotation(Math.atan2(-x,z),-Math.asin(y))}));
   roots.push(nodes.push({name:'Éclairage',children:lamps})-1);
-  gltf.cameras=[{name:'Ronde',type:'perspective',
+  gltf.cameras=[{name:object?'Atelier':'Ronde',type:'perspective',
     perspective:{aspectRatio:width/height,yfov:2*Math.atan(height*.5/view.focus),znear:near,zfar:far}}];
-  roots.push(nodes.push({name:'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
+  roots.push(nodes.push({name:object?'Vue du bâtiment':'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
   return writer.finish();
 }

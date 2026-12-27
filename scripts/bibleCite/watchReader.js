@@ -1,3 +1,4 @@
+import { roofRoom } from './roofRoom.js';
 import { watchPackage } from './watchKit.js';
 import { horizonWorlds } from '../../src/game/architecturalHorizons.js';
 import { watchPlan,watchRecord,storeWatch } from '../../src/game/watch/round.js';
@@ -12,8 +13,10 @@ const channels=['relief','mirror','air','bloom'];
 const t=(a,b)=>lang.value==='fr'?a:b;
 const set=(key,text)=>{by(key).textContent=text;};
 let current,renderer;
+const roofs=roofRoom({by,t,lang,prefs,query,project:()=>current,link});
 
 function labels(){
+  roofs.labels();
   const title=t('Ronde des vigies','Watch rounds');
   document.title=title+' · Multiverse Breach';
   document.documentElement.lang=lang.value;
@@ -57,6 +60,7 @@ function link(){
   p.set('world',world.value);
   p.set('lang',lang.value);
   by('home').setAttribute('href','index.html?'+p+'#escale');
+  roofs.params(p);
   const data=prefs();
   for(const [key,value] of Object.entries({sky:data.gameSky,effects:data.gameEffects,
     weather:data.gameWeather,edges:data.gameEdges,still:by('still').checked?'1':'0',quality:data.gameQuality,
@@ -158,3 +162,4 @@ by('glb').addEventListener('click',()=>saveScene(false));
 by('kit').addEventListener('click',()=>saveScene(true));
 by('home').addEventListener('click',()=>current?.session.flush());
 open();
+roofs.restore();

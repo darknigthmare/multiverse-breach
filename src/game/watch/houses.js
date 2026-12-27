@@ -125,12 +125,13 @@ function blockRoof(m,p,w,d,h){
   for(const height of [h*.52,h])plinth(m,0,height-.429,0,w+.54,.429,d+.538,.819,p.roof);
 }
 
-export function watchHouse(m,block,paint,terrain){
+export function watchHouse(m,block,paint,terrain,cuts=null){
   const {kind,height:h}=block;
   const p={...paint,leaf:terrain.leaf,tip:terrain.tip,
     roof:material(mixColor(paint.ink,paint.brick,.32),surface.wall)};
   const surfaceMesh=meshBuilder();
   const depth=shell(m,surfaceMesh,block,p);
+  if(cuts)cuts.push(m.positions.length/3);
   for(const s of both){
     if(!(s>0?block.outbound:block.returning))continue;
     const z=s*(depth+.277);
@@ -145,9 +146,11 @@ export function watchHouse(m,block,paint,terrain){
       box(m,x,h-.975,z+s*.348,.221,.236,.214,s>0?p.fire:p.blue);
     }
   }
+  if(cuts)cuts.push(m.positions.length/3);
   const cap=meshBuilder();
   roofProfiles[kind](cap,p);
   mergePlaced(m,cap,0,h,0);
+  if(cuts)cuts.push(m.positions.length/3);
   m.faceColorStart=m.colors.length;
   mergePlaced(m,surfaceMesh,0,0,0);
 }

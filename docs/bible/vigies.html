@@ -297,6 +297,65 @@ body,body *{box-sizing:border-box}
  #logbar{padding-block:3px}
  #logbar :is(a,button,select){min-height:38px;padding-block:5px}
 }
+#roof-room{
+ background:#081a2b;color:#fff4d8;border:1px solid #607c8b;border-top:3px solid #efc885;
+ border-radius:15px;width:min(910px,calc(100% - 24px));max-height:calc(100dvh - 24px);
+ padding:clamp(12px,2.4vw,25px);overflow:auto;overscroll-behavior:contain;
+}
+#roof-room::backdrop{background:#010a16dd}
+#roof-room header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#roof-room h1{font-size:clamp(1.19em,3.8vw,1.81em);line-height:1.16;margin:3px 0 0}
+#roof-room :is(h1,small,p){overflow-wrap:anywhere}
+#roof-room :is(small,label span){display:block;font-size:.74em;font-weight:770;text-transform:uppercase;letter-spacing:.11em;color:#82ead7}
+#roof-room button,#roof-room select{
+ display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;
+ font:inherit;font-weight:690;text-align:center;background:#113146;border:1px solid #597c8e;
+ border-radius:8px;color:#fff4d8;padding:8px 11px;text-decoration:none;
+}
+#roof-room button:hover{border-color:#82ead7;background:#1a4358}
+#roof-room button:disabled,#roof-room select:disabled{opacity:.55;cursor:progress}
+#roof-room :focus-visible{outline:2px solid #ffdc80;outline-offset:2px}
+#roof-room :is(button,select){min-width:0}
+#roof-room #roof-close{flex:none;color:#91f5de}
+#roof-room #roof-district{background:#fadc94;color:#0c1e2c;grid-column:1/-1}
+#roof-district:hover{filter:brightness(1.12)}
+#roof-grid{display:grid;grid-template-columns:1.07fr 1fr;gap:clamp(12px,2.5vw,25px)}
+#roof-grid *{min-width:0}
+#roof-stage{
+ background:radial-gradient(ellipse at 42% 42%,#466477 0,#223f50 46%,#0b2132 90%);border-radius:11px;
+ border:1px solid #456374;display:grid;grid-template-rows:1fr auto;align-items:center;overflow:hidden;
+}
+#roof-projection{
+ aspect-ratio:1;width:100%;margin:auto;position:relative;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(8.33333% - 1px),#bddddc12 calc(8.33333% - 1px) 8.33333%),
+ repeating-linear-gradient(transparent 0 calc(8.33333% - 1px),#bddddc12 calc(8.33333% - 1px) 8.33333%);
+}
+#roof-projection::before{content:"";position:absolute;inset:66% 13% 8%;border:1px solid #93d6d451;border-radius:50%;background:radial-gradient(#0005,transparent 70%)}
+#roof-preview{display:block;width:100%;height:auto;position:relative}
+#roof-projection span{position:absolute;width:18px;height:18px;top:79.42708%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(#ffdf93,#ffdf93) center/2px 100% no-repeat,linear-gradient(#ffdf93,#ffdf93) center/100% 2px no-repeat;filter:drop-shadow(0 1px 2px #000)}
+#roof-turn{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;gap:8px;padding:8px;background:#061b29cf}
+#roof-turn svg{width:20px;height:20px}
+#roof-turn output{font-variant-numeric:tabular-nums;font-weight:730}
+#roof-controls{display:flex;flex-direction:column;justify-content:center;gap:10px}
+#roof-controls select{width:100%;margin-top:5px;text-align:left;text-overflow:ellipsis;font-size:.95em}
+#roof-pair,#roof-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#roof-room p{font-size:.92em;margin:0;color:#c1d6e5}
+#roof-room #roof-address{color:#ffdc91;font-weight:690}
+#roof-status{color:#83f6dc;font-size:.93em;font-variant-numeric:tabular-nums}
+#roof-status:empty{display:none}
+#roof-room #roof-help{font-size:.82em;line-height:1.5;color:#a6c1cc}
+@media(max-width:735px){
+ #roof-grid{grid-template-columns:1fr}
+ #roof-projection{max-width:320px}
+ #roof-room button,#roof-room select{font-size:.91em;padding-inline:6px}
+ #roof-room header{margin-bottom:10px}
+ #roof-pair{grid-template-columns:1.27fr 1fr}
+}
+@media(max-height:500px) and (min-width:610px){
+ #roof-grid{grid-template-columns:minmax(210px,.95fr) minmax(288px,1fr)}
+ #roof-stage{align-self:start;position:sticky;top:0}
+ #roof-projection{max-width:max(178px,calc(100dvh - 180px))}
+}
 </style>
 </head>
 <body>
@@ -304,6 +363,7 @@ body,body *{box-sizing:border-box}
 <a href="index.html#escale" id="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4l-8 8 8 8M2 12h20"/></svg><span class="long">Bible</span></a>
 <b id="name">Ronde des vigies</b>
 <select id="watch-world" aria-label="Quartier"></select>
+<button id="roofs" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 12 3l10 9M6 9v12h12V9M10 21v-7h4v7"/></svg><span class="long">Toits</span></button>
 <button id="options" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 5h4m5 0h9M3 12h11m5 0h2M3 19h3m5 0h10"/><circle cx="9.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="19" r="2.5"/></svg><span class="long">Affichage</span></button>
 <select id="lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option></select>
 </nav>
@@ -327,6 +387,45 @@ body,body *{box-sizing:border-box}
 <p id="local">Les rondes de la Bible sont conservées sur cet appareil, séparément du jeu. Sans WebGL, le calcul des reflets, des effets et du vent est simplifié.</p>
 <button id="apply" value="apply">Reprendre</button>
 </form>
+</dialog>
+<dialog id="roof-room" aria-labelledby="roof-name">
+<header>
+<div><small id="roof-world"></small><h1 id="roof-name">Atelier des toits</h1></div>
+<button type="button" id="roof-close">Revenir</button>
+</header>
+<div id="roof-grid">
+<section id="roof-stage">
+<div id="roof-projection">
+<canvas id="roof-preview" width="384" height="384" role="img"></canvas>
+<span aria-hidden="true"></span>
+</div>
+<div id="roof-turn">
+<button id="roof-prev" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a9 9 0 1 1 0 6M3 2v7h7"/></svg></button>
+<output id="roof-orientation"></output>
+<button id="roof-next" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 9a9 9 0 1 0 0 6M21 2v7h-7"/></svg></button>
+</div>
+</section>
+<div id="roof-controls">
+<label><span id="roof-location">Secteur</span><select id="roof-sector"></select></label>
+<div id="roof-pair">
+<label><span id="roof-material">Calque</span><select id="roof-layer"></select></label>
+<label><span id="roof-time">Lumière</span><select id="roof-sky">
+<option value="dawn">Aube</option><option value="day">Midi</option><option value="dusk">Couchant</option><option value="night">Nuit</option>
+</select></label>
+</div>
+<p id="roof-address"></p>
+<p id="roof-metrics"></p>
+<div id="roof-actions">
+<button type="button" id="roof-png" data-print="png">Vue · PNG</button>
+<button type="button" id="roof-angles" data-print="angles">8 vues · PNG</button>
+<button type="button" id="roof-glb" data-print="glb">Bâtiment · GLB</button>
+<button type="button" id="roof-zip" data-print="zip">Calques · ZIP</button>
+<button type="button" id="roof-district" data-print="district">Neuf secteurs · ZIP</button>
+</div>
+<output id="roof-status" role="status"></output>
+<p id="roof-help"></p>
+</div>
+</div>
 </dialog>
 <p id="fault" role="alert" hidden></p>
 <script>
@@ -17254,7 +17353,7 @@ function placePoint(x,y,z,pose){
   return [a+c*x+s*z,b+y*k,d+c*z-s*x];
 }
 
-return {instanceMap,material,mixColor,placePoint,surface};
+return {bakeMesh,instanceMap,material,mixColor,placePoint,surface};
 })();
 // src/game/watch/profiles.js
 const street89=(()=>{
@@ -17840,12 +17939,13 @@ function blockRoof(m,p,w,d,h){
   for(const height of [h*.52,h])plinth(m,0,height-.429,0,w+.54,.429,d+.538,.819,p.roof);
 }
 
-function watchHouse(m,block,paint,terrain){
+function watchHouse(m,block,paint,terrain,cuts=null){
   const {kind,height:h}=block;
   const p={...paint,leaf:terrain.leaf,tip:terrain.tip,
     roof:material(mixColor(paint.ink,paint.brick,.32),surface.wall)};
   const surfaceMesh=meshBuilder();
   const depth=shell(m,surfaceMesh,block,p);
+  if(cuts)cuts.push(m.positions.length/3);
   for(const s of both){
     if(!(s>0?block.outbound:block.returning))continue;
     const z=s*(depth+.277);
@@ -17860,9 +17960,11 @@ function watchHouse(m,block,paint,terrain){
       box(m,x,h-.975,z+s*.348,.221,.236,.214,s>0?p.fire:p.blue);
     }
   }
+  if(cuts)cuts.push(m.positions.length/3);
   const cap=meshBuilder();
   roofProfiles[kind](cap,p);
   mergePlaced(m,cap,0,h,0);
+  if(cuts)cuts.push(m.positions.length/3);
   m.faceColorStart=m.colors.length;
   mergePlaced(m,surfaceMesh,0,0,0);
 }
@@ -17877,7 +17979,7 @@ function placeHouses(groups,plan,paint,terrain,lots,waterLine){
   return roofs;
 }
 
-return {placeHouses};
+return {placeHouses,watchHouse};
 })();
 // src/game/mosaicRidgeStories.js
 const street91=(()=>{
@@ -19671,8 +19773,588 @@ function projectWatchPoint(view,x,y,z){
 
 return {cardinal,clamp,dialYaw,far,near,projectWatchPoint,saturate,tau,walkEye,watchLight,watchTextures,watchView,wrapAngle};
 })();
-// src/game/watch/round.js
+// src/game/watch/software.js
 const street98=(()=>{
+const {frontageMaps}=street12;
+const {placePoint,surface}=street88;
+const {near,far}=street97;
+
+// Perspective + Z test fallback. Only activate this path when WebGL is
+// unavailable or the context has been lost. The visible models, camera,
+// camera near plane and target positions are shared with the hardware path.
+function watchInstances(scene){
+  const list=[];
+  for(const model of scene.models)for(const pose of model.poses){
+    const [x,y,z,angle,k]=pose;
+    const [a,b,d]=placePoint(...model.centre,pose);
+    list.push({model,x,y,z,k,a,b,d,r:model.radius*k,c:Math.cos(angle),s:Math.sin(angle)});
+  }
+  return list;
+}
+
+function visibleInstances(instances,view,reach=far){
+  const {eye,right,up,forward,focus,halfW,halfH}=view;
+  const ax=halfW/focus,ay=halfH/focus,mx=Math.sqrt(1+ax*ax),my=Math.sqrt(1+ay*ay);
+  const items=[];
+  for(const item of instances){
+    const x=item.a-eye[0],y=item.b-eye[1],z=item.d-eye[2],r=item.r;
+    const d=forward[0]*x+forward[1]*y+forward[2]*z;
+    if(d+r<near||d-r>reach)continue;
+    if(Math.abs(x*right[0]+z*right[2])>ax*d+r*mx)continue;
+    if(Math.abs(x*up[0]+y*up[1]+z*up[2])>ay*d+r*my)continue;
+    items.push(item);
+  }
+  return items;
+}
+
+function cut(a,b,p){
+  const t=(near-a[2])/(b[2]-a[2]);
+  p[0]=a[0]+(b[0]-a[0])*t;p[1]=a[1]+(b[1]-a[1])*t;p[2]=near;
+  p[3]=a[3]+(b[3]-a[3])*t;p[4]=a[4]+(b[4]-a[4])*t;
+  return p;
+}
+
+// The software fallback consumes the same packed normals, cavity and
+// emission as the GPU. Keep only the material half while the atlas lives.
+const surfaceSheets=new WeakMap();
+function watchFront(atlas,relief){
+  if(!atlas||!relief)return atlas;
+  let sheet=surfaceSheets.get(atlas);
+  if(!sheet){
+    const {width,height,data}=atlas;
+    const field=frontageMaps(data).slice(data.length);
+    sheet={width,height,data,field};
+    surfaceSheets.set(atlas,sheet);
+  }
+  return sheet;
+}
+
+function watchGBuffer(w,h){
+  const n=w*h;
+  return {w,h,depth:new Float32Array(n),color:new Uint8ClampedArray(n*4),
+    diffuse:new Float32Array(n),tags:new Int8Array(n),rgba:new Uint8ClampedArray(n*4)};
+}
+
+function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null){
+  const {w,h,depth,color,diffuse,tags}=buffer;
+  const {eye,up,forward,right,halfW,halfH,focus}=view;
+  const ox=halfW-.5,oy=halfH-.5,ax=halfW/focus,ay=halfH/focus;
+  const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
+  const inputs=[A,B,C];
+  const clip=clipHeight!==null,plane=clipHeight-eye[1];
+  let tangent=0,lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
+  const {sun}=light;
+  depth.fill(0);tags.fill(0);
+
+  function triangle(a1,a2,a3){
+    const az=1/a1[2],bz=1/a2[2],cz=1/a3[2];
+    const x=ox+a1[0]*focus*az,y=oy-a1[1]*focus*az;
+    const bx=ox+a2[0]*focus*bz-x,by=oy-a2[1]*focus*bz-y;
+    const cx=ox+a3[0]*focus*cz-x,cy=oy-a3[1]*focus*cz-y;
+    const loX=Math.max(0,Math.ceil(x+Math.min(0,bx,cx)-.00001));
+    const hiX=Math.min(w-1,Math.floor(x+Math.max(0,bx,cx)+.00001));
+    const loY=Math.max(0,Math.ceil(y+Math.min(0,by,cy)-.00001));
+    const hiY=Math.min(h-1,Math.floor(y+Math.max(0,by,cy)+.00001));
+    if(loX>hiX||loY>hiY)return;
+    const area=bx*cy-cx*by;
+    if(Math.abs(area)<.00001)return;
+    const du=cy/area,dv=-by/area,eu=-cx/area,ev=bx/area;
+    const du0=(loX-x)*du,dv0=(loX-x)*dv;
+    const sheet=tag===surface.facade&&atlas;
+    const su=a1[3]*az,sv=a1[4]*az;
+    const bu=a2[3]*bz-su,bv=a2[4]*bz-sv,cu=a3[3]*cz-su,cv=a3[4]*cz-sv;
+    drawn++;
+    for(let py=loY;py<=hiY;py++){
+      // Inverse depth is affine across a projected triangle. The vertical
+      // component of a ray stays constant along the scanline, so this cut
+      // also clips sloping piles that extend below the waterline.
+      const rise=forward[1]+(oy-py)*up[1]/focus;
+      let u=du0+(py-y)*eu,v=dv0+(py-y)*ev,i=py*w+loX;
+      for(let px=loX;px<=hiX;px++,u+=du,v+=dv,i++){
+        if(u<-.00001||v<-.00001||u+v>1.00001)continue;
+        const inv=az+(bz-az)*u+(cz-az)*v;
+        if(depth[i]>=inv||inv<1/far||(clip&&rise<plane*inv))continue;
+        depth[i]=inv;
+        tags[i]=tag;
+        diffuse[i]=lightness;
+        const k=i*4;
+        if(sheet){
+          // Homogeneous interpolation prevents the clock and window mullions
+          // from buckling on the diagonal when crossing a facade at an angle.
+          const qx=Math.floor((su+bu*u+cu*v)/inv*atlas.width);
+          const qy=Math.floor((sv+bv*u+cv*v)/inv*atlas.width);
+          const j=(qy*atlas.width+qx)*4;
+          color[k]=atlas.data[j]*lightScale;
+          color[k+1]=atlas.data[j+1]*lightScale;
+          color[k+2]=atlas.data[j+2]*lightScale;
+          const field=atlas.field;
+          if(field){
+            const ridge=(field[j]-128)*tangent+(128-field[j+1])*sun[1];
+            diffuse[i]=Math.max(.18,lightness+ridge*.00138)*(.27+.73*field[j+2]/255);
+            color[k+3]=field[j+3];
+          }else color[k+3]=Math.trunc(Math.max(0,(atlas.data[j]*.39+atlas.data[j+1]*.61-168)*3));
+        }else{
+          color[k]=r;color[k+1]=g;color[k+2]=b;color[k+3]=0;
+        }
+      }
+    }
+  }
+
+  const visible=visibleInstances(instances,view,range);
+  for(const item of visible){
+    if(clip&&(item.model.name==='basin'||item.b+item.r<clipHeight))continue;
+    const {model,c,s,k}=item,p=model.vertices,cs=c*k,sn=s*k;
+    const x0=item.x-eye[0],y0=item.y-eye[1],z0=item.z-eye[2];
+    submitted+=model.count/3;
+    for(let i=0;i<p.length;i+=30){
+      let reject=31;
+      for(let j=0,o=i;j<3;j++,o+=10){
+        const x=x0+p[o]*cs+p[o+2]*sn,y=y0+p[o+1]*k,z=z0+p[o+2]*cs-p[o]*sn;
+        const f=inputs[j];
+        const xx=right[0]*x+right[2]*z,yy=up[0]*x+up[1]*y+up[2]*z;
+        const d=forward[0]*x+forward[1]*y+forward[2]*z;
+        reject&=(xx< -d*ax?1:0)|(xx>d*ax?2:0)|(yy< -d*ay?4:0)|(yy>d*ay?8:0)|(d<near?16:0);
+        f[0]=xx;f[1]=yy;f[2]=d;f[3]=p[o+6];f[4]=p[o+7];
+      }
+      if(reject)continue;
+      const nx=c*p[i+3]+s*p[i+5],ny=p[i+4],nz=c*p[i+5]-s*p[i+3];
+      const direct=sun[0]*nx+sun[1]*ny+sun[2]*nz;
+      tag=p[i+9]<0?-1:p[i+9];
+      lightness=.43+Math.max(ny,0)*.106+Math.max(0,direct)*.493+Math.max(0,-direct)*.11;
+      if(tag===surface.facade){
+        tangent=(nz*sun[0]-nx*sun[2])/(Math.hypot(nz,nx)||1);
+        r=120;g=166;b=197;lightScale=p[i+8];
+      }else{
+        r=p[i+6]*255;g=p[i+7]*255;b=p[i+8]*255;
+      }
+      const a=A[2]>=near,v=B[2]>=near,q=C[2]>=near;
+      if(a&&v&&q){triangle(A,B,C);continue;}
+      // Rotate so the exceptional vertex comes first. The intersection
+      // polygon has either three or four corners, never a mirrored UV.
+      const first=a===v?C:v===q?A:B,second=first===A?B:first===B?C:A,third=first===A?C:first===B?A:B;
+      cut(first,second,D);cut(first,third,E);
+      if(first[2]>=near)triangle(first,D,E);
+      else{triangle(D,second,third);triangle(D,third,E);}
+    }
+  }
+  return {visible:visible.length,submitted,drawn};
+}
+
+return {rasterWatch,watchFront,watchGBuffer,watchInstances};
+})();
+// src/game/watch/lighting.js
+const street99=(()=>{
+const {colorRgba}=street11;
+const {east,south,rise}=street96;
+const {projectWatchPoint,saturate}=street97;
+
+const lightExtent=256;
+
+// A top-down contact field and a directional height buffer share the
+// triangle scan converter. Both work in metres, including the actual
+// decorative overhangs. Objects below the light plane cannot cast upward.
+function lightHeights(instances,size,sun=[0,1,0]){
+  const sx=sun[0]/sun[1],sz=sun[2]/sun[1],scale=size/lightExtent,off=(size-1)/2;
+  const data=new Float32Array(size*size).fill(-10);
+  const x=new Float64Array(3),y=x.slice(),z=x.slice();
+  for(const item of instances){
+    if(item.model.name==='basin')continue;
+    const c=item.c*item.k,s=item.s*item.k,v=item.model.vertices;
+    for(let i=0;i<v.length;i+=30){
+      for(let j=0,o=i;j<3;j++,o+=10){
+        const h=item.y+item.k*v[o+1];
+        x[j]=off+scale*(item.x+c*v[o]+s*v[o+2]-sx*h);
+        z[j]=off+scale*(item.z+c*v[o+2]-s*v[o]-sz*h);
+        y[j]=h;
+      }
+      const left=Math.max(0,Math.ceil(Math.min(x[0],x[1],x[2]))),right=Math.min(size-1,Math.floor(Math.max(x[0],x[1],x[2])));
+      const top=Math.max(0,Math.ceil(Math.min(z[0],z[1],z[2]))),bottom=Math.min(size-1,Math.floor(Math.max(z[0],z[1],z[2])));
+      if(left>right||top>bottom)continue;
+      const bx=x[1]-x[0],bz=z[1]-z[0],cx=x[2]-x[0],cz=z[2]-z[0];
+      const area=bx*cz-bz*cx;
+      if(Math.abs(area)<.00001)continue;
+      for(let py=top;py<=bottom;py++){
+        const dy=py-z[0];
+        let u=((left-x[0])*cz-dy*cx)/area,w=(bx*dy-(left-x[0])*bz)/area;
+        for(let px=left,n=py*size+px;px<=right;px++,n++,u+=cz/area,w-=bz/area){
+          if(u<-.00001||w<-.00001||u+w>1.00001)continue;
+          const h=y[0]+u*(y[1]-y[0])+w*(y[2]-y[0]);
+          if(h>data[n])data[n]=h;
+        }
+      }
+    }
+  }
+  return {size,data,sx,sz,scale,off};
+}
+
+function watchLamps(scene){
+  const lights=scene.lamps.map(([x,y,z])=>[x,y,z,6.65,0]);
+  const {plan}=scene,s=plan.street;
+  for(const tile of s.bridges)lights.push([east(tile),s.height[tile]*rise+2.9,south(tile),7.3,1]);
+  for(const post of plan.posts)lights.push([east(post.at),post.h*rise+1.91,south(post.at)-2.46,5.1,0]);
+  lights.push(...scene.welcome);
+  return lights;
+}
+
+// R is ambient visibility. GB store warm and cold irradiance. A stores
+// the local roof height, keeping a contact shadow off an upper surface.
+function watchLightField(scene,instances,size=512){
+  const {scale,off,data}=lightHeights(instances,size);
+  const lamps=watchLamps(scene),field=new Uint8ClampedArray(size*size*4);
+  const narrow=Math.max(1,Math.round(scale*.55)),wide=Math.max(narrow+1,Math.round(scale*1.52));
+  for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){
+    const i=x+y*size,h=data[i];
+    let occlusion=0;
+    for(let k=0;k<2;k++){
+      const d=k?wide:narrow,v=d*size;
+      const strength=scale/d;
+      occlusion+=(saturate((data[i+d]-h)*strength)+saturate((data[i-d]-h)*strength)
+        +saturate((data[i+v]-h)*strength)+saturate((data[i-v]-h)*strength))*(k?.053:.104);
+    }
+    field[i*4]=Math.max(108,255*(1-occlusion));
+    field[i*4+3]=Math.round((h+8)*8);
+  }
+  for(const [x,,z,r,c] of lamps){
+    const u=off+x*scale,v=off+z*scale,d=r*scale;
+    for(let py=Math.floor(v-d);py<=v+d;py++)for(let px=Math.floor(u-d);px<=u+d;px++){
+      const t=((px-u)**2+(py-v)**2)/(d*d);
+      if(t<1)field[(py*size+px)*4+c+1]+=234*(1-t)*(1-t)/(1+t*3);
+    }
+  }
+  return {size,scale,off,field,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
+}
+
+function watchShadow(map,x,y,z){
+  const a=map.off+(x-y*map.sx)*map.scale,b=map.off+(z-y*map.sz)*map.scale;
+  const u=Math.floor(a),v=Math.floor(b);
+  if(u<0||v<0||u+1>=map.size||v+1>=map.size)return 1;
+  const t=a-u,s=b-v,i=v*map.size+u,k=i+map.size;
+  const h=y+.137,p=map.data;
+  const shadow=((p[i]>h?1-t:0)+(p[i+1]>h?t:0))*(1-s)+((p[k]>h?1-t:0)+(p[k+1]>h?t:0))*s;
+  return 1-.398*shadow;
+}
+
+// Use the software depth buffer to occlude the glow of a lamp behind a
+// roof, wall or step. A radius in metres keeps apparent size consistent.
+function watchGlow(buf,view,zone,light){
+  const {rgba,w,h,depth}=buf;
+  for(const [x,y,z,,cool] of zone.lamps){
+    const p=projectWatchPoint(view,x,y,z);
+    if(!p||p[2]>57)continue;
+    const [a,b,d]=p;
+    const u=Math.floor(a),v=Math.floor(b);
+    if(u<0||v<0||u>=w||v>=h||depth[v*w+u]*(d-.57)>1)continue;
+    const r=Math.max(3,view.focus*.97/d);
+    const color=cool?zone.mint:zone.amber;
+    const amplitude=(.215+.672*light.night)*saturate((57-d)/31);
+    for(let py=Math.max(0,Math.floor(b-r));py<=Math.min(h-1,b+r);py++){
+      for(let px=Math.max(0,Math.floor(a-r));px<=Math.min(w-1,a+r);px++){
+        const t=((px-a)**2+(py-b)**2)/(r*r);
+        if(t>1)continue;
+        const i=py*w+px;
+        if(depth[i]*(d-1)>1)continue;
+        const l=amplitude*(1-t)**2/(1+8*t);
+        for(let k=0;k<3;k++)rgba[i*4+k]+=l*color[k]*(255-rgba[i*4+k]);
+      }
+    }
+  }
+}
+
+return {lightHeights,watchGlow,watchLamps,watchLightField,watchShadow};
+})();
+// src/game/watch/shading.js
+const street100=(()=>{
+const {AIR,BLOOM,REFLECTION,RELIEF}=street16;
+const {watchShadow,watchGlow}=street99;
+const {surface}=street88;
+const {saturate,tau}=street97;
+
+function backdropData(backdrop){
+  if(!backdrop||backdrop.data)return backdrop;
+  return backdrop.getContext('2d').getImageData(0,0,backdrop.width,backdrop.height);
+}
+
+const distance=n=>Math.abs(n-Math.round(n));
+
+// A single lighting pass after visibility. The software renderer never has
+// to shade fragments that were covered by a nearer house or handrail.
+function shadeWatch(buffer,view,light,textures,options){
+  const {w,h,depth,tags,diffuse,color,rgba}=buffer;
+  const {eye,up,right,forward,focus,halfW,halfH}=view;
+  const {haze,sky,night,sun,light:tint}=light;
+  const {mask=0,index=0,finish=false,seconds=0}=options;
+  const {detail,backdrop,shadow,zone,mirror}=textures;
+  const relief=Boolean(mask&RELIEF&&detail),bloom=Boolean(mask&BLOOM),air=Boolean(mask&AIR);
+  const fog=options.cutout?0:air?.0175:.011;
+  const skyR=sky[0]*255,skyG=sky[1]*255,skyB=sky[2]*255;
+  const hR=haze[0]*255,hG=haze[1]*255,hB=haze[2]*255;
+  const lr=.17+tint[0]*.91,lg=.181+tint[1]*.889,lb=.22+tint[2]*.86;
+  let p=0;
+  for(let j=0;j<h;j++){
+    const u=(halfH-j-.5)/focus;
+    const rx=forward[0]+up[0]*u,ry=forward[1]+up[1]*u,rz=forward[2]+up[2]*u;
+    for(let i=0;i<w;i++,p++){
+      const v=(i+.5-halfW)/focus,x=rx+v*right[0],z=rz+v*right[2],k=p*4;
+      const inv=depth[p],tag=tags[p];
+      let r,g,b;
+      if(!inv){
+        if(options.cutout){rgba[k+3]=0;continue;}
+        const dist=Math.sqrt(1+u*u+v*v);
+        const y=ry/dist,t=saturate(y*1.73+.06);
+        const disc=Math.max(0,(x*sun[0]+ry*sun[1]+z*sun[2])/dist);
+        const glow=disc>.9987?1:air?Math.pow(disc,23)*.32+Math.pow(disc,430)*.54:0;
+        r=hR+(skyR-hR)*t+glow*(242-126*night);
+        g=hG+(skyG-hG)*t+glow*(198-37*night);
+        b=hB+(skyB-hB)*t+glow*(138+82*night);
+        if(backdrop&&y>=-.005&&y<.598){
+          const a=Math.atan2(x,-z)/tau+.5;
+          const by=Math.floor((.99-y*1.654)*backdrop.height);
+          const bx=Math.floor(a*backdrop.width)%backdrop.width;
+          const j=(by*backdrop.width+bx)*4,l=(backdrop.data[j+3]||0)*.0035;
+          r+=l*(backdrop.data[j]*(1-night*.52)-r);
+          g+=l*(backdrop.data[j+1]*(1-night*.46)-g);
+          b+=l*(backdrop.data[j+2]*(1-night*.25)-b);
+        }
+      }else{
+        const d=1/inv;
+        const wx=eye[0]+x*d,wz=eye[2]+z*d,wy=eye[1]+ry*d;
+        let lightness=diffuse[p],lamp=0,warm=0,cold=0;
+        let reflection=0,pr=hR,pg=hG,pb=hB;
+        r=color[k];g=color[k+1];b=color[k+2];
+        if(relief&&shadow&&d<74&&tag!==surface.water)lightness*=watchShadow(shadow,wx,wy,wz);
+        if(zone&&d<72){
+          const a=Math.round(zone.off+wx*zone.scale),b=Math.round(zone.off+wz*zone.scale);
+          if(a>=0&&b>=0&&a<zone.size&&b<zone.size){
+            const q=(a+b*zone.size)*4,f=zone.field;
+            const falloff=(.22+night*.97)*saturate((10-wy)*.38);
+            warm=f[q+1]/255*falloff;cold=f[q+2]/255*falloff;
+            if(relief&&wy<=f[q+3]/8-7.844)lightness*=f[q]/255;
+          }
+        }
+        if(tag===surface.paving||tag===surface.planks||tag===surface.wall){
+          const wood=tag===surface.planks,wall=tag===surface.wall;
+          const y=wall?wy:wz;
+          const course=wall?y*1.53:wood?y*3.5:y*1.5;
+          const lane=(wall?wx+wz:wx)*(wood?.38:.844)+((Math.floor(course)&1)*.5);
+          const groove=Math.min(distance(course),distance(lane));
+          const f=saturate(1-d/28),block=Math.floor(lane)*71+Math.floor(course)*97;
+          lightness*=1+f*((groove<.022?-.37:groove<.055?.087:0)+((block&7)-3)*.016);
+          if(relief){
+            const q=(((Math.floor((wall?wx+wz:wx)*37))&127)+((Math.floor(y*37)&127)<<7))*4;
+            const map=detail.tile;
+            lightness*=.668+.326*map[q+2]/255+(map[q+3]-127)*.00057;
+            lightness+=(map[q]-128)*.00047*sun[0]+(map[q+1]-128)*.00047*sun[2];
+          }
+        }else if(tag===surface.facade){
+          lamp=color[k+3]/255*(.22+.9*night);
+        }else if(tag===surface.brass){
+          lightness+=.085+Math.max(0,diffuse[p]-.895)*2.7;
+        }else if(tag===surface.lamp)lamp=.95;
+        else if(tag>=surface.signal){
+          const slot=tag>=surface.marker?tag-surface.marker:tag-surface.signal;
+          const done=finish||slot<index,active=slot===index&&!done;
+          if(done){r=71;g=255;b=199;}
+          else if(active){r=255;g=203;b=83;}
+          else{r=117;g=162;b=209;}
+          lamp=done?.88:active?1:.22;
+        }else if(tag===surface.water){
+          const u=Math.floor(wx*16.128+seconds*1.79)&127;
+          const v=Math.floor(wz*16.128+seconds*.77)&127;
+          const q=(u+v*128)*4;
+          const waveX=detail?(detail.tile[q]-128)/255:0;
+          const waveZ=detail?(detail.tile[q+1]-128)/255:0;
+          if(air){
+            const sx=wx+.98*waveX,sz=wz+.98*waveZ;
+            const lens=Math.sin(3.1*sx+.69*seconds)+.7*Math.sin(3.1*sz-.8*seconds)+.84*Math.sin(2*(sx+sz)+.47*seconds);
+            const c=1-saturate(Math.abs(lens)/.32),glint=45*c*c*(3-2*c);
+            r+=glint*.52;g+=glint;b+=glint*.97;
+          }
+          if(mask&REFLECTION){
+            // Reflect the incident radiance after lighting the water. A
+            // lamp in the mirror has already been shaded once.
+            const cosine=saturate(Math.abs(ry+.118*(waveX*x+waveZ*z))/Math.sqrt(x*x+ry*ry+z*z));
+            reflection=.188+.77*(1-cosine)**5;
+            if(mirror){
+              const {w:mw,h:mh,rgba:m}=mirror;
+              const fx=Math.max(0,Math.min(mw-1,((i+.5)/w+.027*waveX)*mw-.5));
+              const fy=Math.max(0,Math.min(mh-1,(1-(j+.5)/h+.046*waveZ)*mh-.5));
+              const px=Math.floor(fx),py=Math.floor(fy),tx=fx-px,ty=fy-py;
+              const k0=(py*mw+px)*4,k1=k0+(px+1<mw?4:0),dy=py+1<mh?mw*4:0;
+              const c0=(1-tx)*(1-ty),c1=tx*(1-ty),c2=(1-tx)*ty,c3=tx*ty;
+              pr=m[k0]*c0+m[k1]*c1+m[k0+dy]*c2+m[k1+dy]*c3;
+              pg=m[k0+1]*c0+m[k1+1]*c1+m[k0+dy+1]*c2+m[k1+dy+1]*c3;
+              pb=m[k0+2]*c0+m[k1+2]*c1+m[k0+dy+2]*c2+m[k1+dy+2]*c3;
+            }
+          }
+        }
+        const t=saturate((d-4)*fog),blend=t*t*(2-t)*.84;
+        const strength=lightness*(1-.41*lamp);
+        lamp*=bloom?1.09:.9;
+        r*=strength*lr+lamp;g*=strength*lg+lamp;b*=strength*lb+lamp;
+        if((warm||cold)&&zone){
+          r+=(zone.amber[0]*warm+zone.mint[0]*cold)*(55+r*.33);
+          g+=(zone.amber[1]*warm+zone.mint[1]*cold)*(55+g*.33);
+          b+=(zone.amber[2]*warm+zone.mint[2]*cold)*(55+b*.33);
+        }
+        if(reflection){
+          r+=(pr-r)*reflection;g+=(pg-g)*reflection;b+=(pb-b)*reflection;
+        }
+        r+=(hR-r)*blend;g+=(hG-g)*blend;b+=(hB-b)*blend;
+      }
+      rgba[k]=r;rgba[k+1]=g;rgba[k+2]=b;rgba[k+3]=255;
+    }
+  }
+  if(zone&&bloom)watchGlow(buffer,view,zone,light);
+  return rgba;
+}
+
+return {backdropData,shadeWatch};
+})();
+// scripts/bibleCite/roofPlate.js
+const street101=(()=>{
+const {meshBuilder}=street24;
+const {watchHouse}=street90;
+const {bakeMesh}=street88;
+const {watchGBuffer,watchInstances,rasterWatch,watchFront}=street98;
+const {shadeWatch}=street100;
+const {watchView}=street97;
+const {materialTile,RELIEF}=street16;
+
+const roofCell=384,roofPin=[192,305],roofCols=4,roofRows=2;
+const roofLayers=['structure','balconies','roof','windows'];
+const pitch=-.279,distance=53,margin=15;
+const home=[0,0,0,0,1];
+const axes=Array.from({length:8},(_,i)=>watchView([0,0,0],-Math.PI*i/4,pitch,roofCell,roofCell));
+
+// The exact interleaved vertices used in the city, split at construction
+// boundaries. A roof need not have a pickup balcony. Skip an empty GLB
+// primitive and preserve the names and the pivot of all remaining layers.
+function roofObject(scene,sector){
+  const block=scene.roofs[sector-1];
+  if(!Number.isInteger(sector)||!block)throw Error('Missing sector');
+  const cuts=[0],m=meshBuilder();
+  watchHouse(m,block,scene.paint,scene.terrain,cuts);
+  const model=bakeMesh(block.name,m,[home]);
+  cuts.push(model.count);
+  const parts=[];
+  for(const [i,name] of roofLayers.entries()){
+    if(cuts[i]===cuts[i+1])continue;
+    const vertices=model.vertices.subarray(cuts[i]*10,cuts[i+1]*10);
+    parts.push({...model,name,vertices,count:vertices.length/10});
+  }
+  const scale=roofScale(model);
+  return {model,block,parts,scale};
+}
+
+// A common optical scale for all eight bearings. Project both the eaves
+// and the feet, including their perspective change, before fixing the
+// principal point at the same ground anchor in every image.
+function roofScale(model){
+  const v=model.vertices,h=roofCell/2,offset=roofPin[1]-h;
+  let scale=Infinity;
+  for(const {forward:f,up:u,right:r} of axes){
+    for(let i=0;i<v.length;i+=10){
+      const x=v[i],y=v[i+1],z=v[i+2];
+      const half=(h-margin)*(1+(x*f[0]+y*f[1]+z*f[2])/distance);
+      const dx=x*r[0]+z*r[2],dy=x*u[0]+y*u[1]+z*u[2];
+      if(dx)scale=Math.min(scale,half/Math.abs(dx));
+      if(dy)scale=Math.min(scale,(half+Math.sign(dy)*offset)/Math.abs(dy));
+    }
+  }
+  return scale;
+}
+
+function roofCamera(object,bearing,ratio=1){
+  const basis=axes[bearing];
+  if(!basis||!Number.isInteger(bearing))throw Error('Missing bearing');
+  const {forward,up,yaw}=basis,h=roofCell/2;
+  const offset=(roofPin[1]-h)/object.scale;
+  const eye=forward.map((n,k)=>-distance*n+offset*up[k]);
+  const size=roofCell*ratio;
+  const view=watchView(eye,yaw,pitch,size,size);
+  view.focus=distance*object.scale*ratio;
+  return view;
+}
+
+function roofPainter(atlas,light,mask,ratio=2){
+  const size=roofCell*ratio,buffer=watchGBuffer(size,size);
+  const textures={atlas:watchFront(atlas,mask&RELIEF),detail:materialTile()};
+  const out=new Uint8ClampedArray(roofCell*roofCell*4);
+  return function paint(object,bearing,layer='all'){
+    const view=roofCamera(object,bearing,ratio);
+    const model=layer==='all'?object.model:object.parts.find(part=>part.name===layer);
+    if(!model)throw Error('Missing roof layer');
+    rasterWatch(buffer,watchInstances({models:[model]}),view,light,textures.atlas);
+    const rgba=shadeWatch(buffer,view,light,textures,{mask,seconds:0,cutout:true});
+    // Average only covered subpixels. In particular, keep the colours of
+    // individual cables when compositing exported artwork over a pale sky.
+    for(let y=0,dst=0;y<roofCell;y++)for(let x=0;x<roofCell;x++,dst+=4){
+      let r=0,g=0,b=0,n=0;
+      for(let j=0;j<ratio;j++)for(let i=0,k=((y*ratio+j)*size+x*ratio)*4;i<ratio;i++,k+=4){
+        if(!rgba[k+3])continue;
+        r+=rgba[k];g+=rgba[k+1];b+=rgba[k+2];n++;
+      }
+      out[dst]=n?r/n:0;out[dst+1]=n?g/n:0;out[dst+2]=n?b/n:0;
+      out[dst+3]=255*n/(ratio*ratio);
+    }
+    return out;
+  };
+}
+
+return {roofCamera,roofCell,roofCols,roofObject,roofPainter,roofPin,roofRows};
+})();
+// scripts/bibleCostumes/packPatterns.js
+const street102=(()=>{
+// Store only. PNG is already compressed and this works on local file: pages
+// without streams, a worker, a CDN or a network request. All sizes are known.
+function packPatternArchive(entries) {
+  const table=Uint32Array.from({length:256},(_,i)=>{
+    for(let n=0;n<8;n++)i=(i&1)?(0xedb88320^(i>>>1)):(i>>>1);
+    return i>>>0;
+  });
+  const encoder=new TextEncoder(),files=[],directory=[],names=new Set();
+  let offset=0,indexSize=0;
+  for(const [name,bytes] of entries){
+    if(!/^[a-z0-9_-]+\.[a-z0-9]+$/i.test(name)||name.length>255||names.has(name)||
+      !(bytes instanceof Uint8Array)||!bytes.length)throw Error('Invalid attachment');
+    names.add(name);
+    const path=encoder.encode(name);
+    let sum=0xffffffff;
+    for(let k=0;k<bytes.length;k++)sum=(sum>>>8)^table[(sum^bytes[k])&255];
+    const record=new Uint8Array(30+path.length),header=new DataView(record.buffer);
+    header.setUint32(0,0x04034b50,true);
+    header.setUint16(4,20,true);
+    header.setUint16(12,33,true);
+    header.setUint32(14,sum^0xffffffff,true);
+    header.setUint32(18,bytes.length,true);
+    header.setUint32(22,bytes.length,true);
+    header.setUint16(26,path.length,true);
+    record.set(path,30);
+    files.push(record,bytes);
+    const row=new Uint8Array(46+path.length),line=new DataView(row.buffer);
+    line.setUint32(0,0x02014b50,true);
+    line.setUint16(4,20,true);
+    row.set(record.subarray(4,30),6);
+    line.setUint32(42,offset,true);
+    row.set(path,46);
+    directory.push(row);
+    offset+=record.length+bytes.length;
+    indexSize+=row.length;
+  }
+  if(!directory.length||directory.length>65534||offset+indexSize>0xfffffffe)throw RangeError('Archive size');
+  const end=new Uint8Array(22),footer=new DataView(end.buffer);
+  footer.setUint32(0,0x06054b50,true);
+  footer.setUint16(8,directory.length,true);
+  footer.setUint16(10,directory.length,true);
+  footer.setUint32(12,indexSize,true);
+  footer.setUint32(16,offset,true);
+  return new Blob([...files,...directory,end],{type:'application/zip'});
+}
+
+return {packPatternArchive};
+})();
+// src/game/watch/round.js
+const street103=(()=>{
 const {ridgePlan,ridgeRoute,ridgeX,ridgeY}=street92;
 const {ridgeWorks}=street91;
 const {getUniverseHubId}=street2;
@@ -19845,10 +20527,10 @@ function storeWatch(progress,world,before,moves){
 return {storeWatch,watchLimit,watchNeedles,watchPlan,watchRecord,watchReplay,watchRoute,watchSave,watchSolution,watchStart,watchStep,watchTarget,watchTurns,watches};
 })();
 // src/game/watch/map.js
-const street99=(()=>{
+const street104=(()=>{
 const {courtGlass}=street9;
 const {ridgeX,ridgeY,ridgeTile,ridgeWidth,ridgeHeight}=street92;
-const {watchRoute}=street98;
+const {watchRoute}=street103;
 
 const steps=[-ridgeWidth,1,ridgeWidth,-1];
 const indexToX=a=>ridgeX(a)+.5,indexToY=a=>ridgeY(a)+.5;
@@ -19927,135 +20609,15 @@ function watchMapPick(plan,u,v){
 
 return {paintWatchMap,watchCrest,watchMapPick};
 })();
-// src/game/watch/lighting.js
-const street100=(()=>{
-const {colorRgba}=street11;
-const {east,south,rise}=street96;
-const {projectWatchPoint,saturate}=street97;
-
-const lightExtent=256;
-
-// A top-down contact field and a directional height buffer share the
-// triangle scan converter. Both work in metres, including the actual
-// decorative overhangs. Objects below the light plane cannot cast upward.
-function lightHeights(instances,size,sun=[0,1,0]){
-  const sx=sun[0]/sun[1],sz=sun[2]/sun[1],scale=size/lightExtent,off=(size-1)/2;
-  const data=new Float32Array(size*size).fill(-10);
-  const x=new Float64Array(3),y=x.slice(),z=x.slice();
-  for(const item of instances){
-    if(item.model.name==='basin')continue;
-    const c=item.c*item.k,s=item.s*item.k,v=item.model.vertices;
-    for(let i=0;i<v.length;i+=30){
-      for(let j=0,o=i;j<3;j++,o+=10){
-        const h=item.y+item.k*v[o+1];
-        x[j]=off+scale*(item.x+c*v[o]+s*v[o+2]-sx*h);
-        z[j]=off+scale*(item.z+c*v[o+2]-s*v[o]-sz*h);
-        y[j]=h;
-      }
-      const left=Math.max(0,Math.ceil(Math.min(x[0],x[1],x[2]))),right=Math.min(size-1,Math.floor(Math.max(x[0],x[1],x[2])));
-      const top=Math.max(0,Math.ceil(Math.min(z[0],z[1],z[2]))),bottom=Math.min(size-1,Math.floor(Math.max(z[0],z[1],z[2])));
-      if(left>right||top>bottom)continue;
-      const bx=x[1]-x[0],bz=z[1]-z[0],cx=x[2]-x[0],cz=z[2]-z[0];
-      const area=bx*cz-bz*cx;
-      if(Math.abs(area)<.00001)continue;
-      for(let py=top;py<=bottom;py++){
-        const dy=py-z[0];
-        let u=((left-x[0])*cz-dy*cx)/area,w=(bx*dy-(left-x[0])*bz)/area;
-        for(let px=left,n=py*size+px;px<=right;px++,n++,u+=cz/area,w-=bz/area){
-          if(u<-.00001||w<-.00001||u+w>1.00001)continue;
-          const h=y[0]+u*(y[1]-y[0])+w*(y[2]-y[0]);
-          if(h>data[n])data[n]=h;
-        }
-      }
-    }
-  }
-  return {size,data,sx,sz,scale,off};
-}
-
-function watchLamps(scene){
-  const lights=scene.lamps.map(([x,y,z])=>[x,y,z,6.65,0]);
-  const {plan}=scene,s=plan.street;
-  for(const tile of s.bridges)lights.push([east(tile),s.height[tile]*rise+2.9,south(tile),7.3,1]);
-  for(const post of plan.posts)lights.push([east(post.at),post.h*rise+1.91,south(post.at)-2.46,5.1,0]);
-  lights.push(...scene.welcome);
-  return lights;
-}
-
-// R is ambient visibility. GB store warm and cold irradiance. A stores
-// the local roof height, keeping a contact shadow off an upper surface.
-function watchLightField(scene,instances,size=512){
-  const {scale,off,data}=lightHeights(instances,size);
-  const lamps=watchLamps(scene),field=new Uint8ClampedArray(size*size*4);
-  const narrow=Math.max(1,Math.round(scale*.55)),wide=Math.max(narrow+1,Math.round(scale*1.52));
-  for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){
-    const i=x+y*size,h=data[i];
-    let occlusion=0;
-    for(let k=0;k<2;k++){
-      const d=k?wide:narrow,v=d*size;
-      const strength=scale/d;
-      occlusion+=(saturate((data[i+d]-h)*strength)+saturate((data[i-d]-h)*strength)
-        +saturate((data[i+v]-h)*strength)+saturate((data[i-v]-h)*strength))*(k?.053:.104);
-    }
-    field[i*4]=Math.max(108,255*(1-occlusion));
-    field[i*4+3]=Math.round((h+8)*8);
-  }
-  for(const [x,,z,r,c] of lamps){
-    const u=off+x*scale,v=off+z*scale,d=r*scale;
-    for(let py=Math.floor(v-d);py<=v+d;py++)for(let px=Math.floor(u-d);px<=u+d;px++){
-      const t=((px-u)**2+(py-v)**2)/(d*d);
-      if(t<1)field[(py*size+px)*4+c+1]+=234*(1-t)*(1-t)/(1+t*3);
-    }
-  }
-  return {size,scale,off,field,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
-}
-
-function watchShadow(map,x,y,z){
-  const a=map.off+(x-y*map.sx)*map.scale,b=map.off+(z-y*map.sz)*map.scale;
-  const u=Math.floor(a),v=Math.floor(b);
-  if(u<0||v<0||u+1>=map.size||v+1>=map.size)return 1;
-  const t=a-u,s=b-v,i=v*map.size+u,k=i+map.size;
-  const h=y+.137,p=map.data;
-  const shadow=((p[i]>h?1-t:0)+(p[i+1]>h?t:0))*(1-s)+((p[k]>h?1-t:0)+(p[k+1]>h?t:0))*s;
-  return 1-.398*shadow;
-}
-
-// Use the software depth buffer to occlude the glow of a lamp behind a
-// roof, wall or step. A radius in metres keeps apparent size consistent.
-function watchGlow(buf,view,zone,light){
-  const {rgba,w,h,depth}=buf;
-  for(const [x,y,z,,cool] of zone.lamps){
-    const p=projectWatchPoint(view,x,y,z);
-    if(!p||p[2]>57)continue;
-    const [a,b,d]=p;
-    const u=Math.floor(a),v=Math.floor(b);
-    if(u<0||v<0||u>=w||v>=h||depth[v*w+u]*(d-.57)>1)continue;
-    const r=Math.max(3,view.focus*.97/d);
-    const color=cool?zone.mint:zone.amber;
-    const amplitude=(.215+.672*light.night)*saturate((57-d)/31);
-    for(let py=Math.max(0,Math.floor(b-r));py<=Math.min(h-1,b+r);py++){
-      for(let px=Math.max(0,Math.floor(a-r));px<=Math.min(w-1,a+r);px++){
-        const t=((px-a)**2+(py-b)**2)/(r*r);
-        if(t>1)continue;
-        const i=py*w+px;
-        if(depth[i]*(d-1)>1)continue;
-        const l=amplitude*(1-t)**2/(1+8*t);
-        for(let k=0;k<3;k++)rgba[i*4+k]+=l*color[k]*(255-rgba[i*4+k]);
-      }
-    }
-  }
-}
-
-return {lightHeights,watchGlow,watchLamps,watchLightField,watchShadow};
-})();
 // scripts/bibleCite/watchModel.js
-const street101=(()=>{
+const street105=(()=>{
 const {colorRgba}=street11;
-const {watchLamps}=street100;
+const {watchLamps}=street99;
 const {surface}=street88;
 const {east,south,rise,spacing}=street96;
 const {near,far,watchView}=street97;
 const {ridgeWidth,ridgeHeight}=street92;
-const {watches}=street98;
+const {watches}=street103;
 
 const align=n=>(n+3)&~3;
 const linear=x=>x<=.04045?Math.max(0,x)/12.92:((Math.min(x,1)+.055)/1.055)**2.4;
@@ -20212,8 +20774,8 @@ function watchSurvey(scene,state){
 }
 
 function encodeWatchModel(scene,maps,frame){
-  const {plan}=scene,{state,camera,light,width,height}=frame;
-  const view=watchView(camera.eye,camera.yaw,camera.pitch,width,height);
+  const {plan}=scene,{state,camera,light,width,height,object}=frame;
+  const view=object?camera:watchView(camera.eye,camera.yaw,camera.pitch,width,height);
   const nodes=[],roots=[],lights=[],meshes=[],materials=[];
   const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
     scene:0,scenes:[{name:plan.world,nodes:roots,extras:{
@@ -20221,8 +20783,12 @@ function encodeWatchModel(scene,maps,frame){
       completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
     }}],accessors:[],bufferViews:[],nodes,meshes,materials,
     extensionsUsed:['KHR_lights_punctual'],extensions:{KHR_lights_punctual:{lights}}};
+  if(object){
+    gltf.scenes[0].name=plan.world+' · '+object.block.name;
+    gltf.scenes[0].extras={world:plan.world,...object.block,unit:'metre',pivot:[0,0,0],time:light.hour};
+  }
   const writer=binary(gltf),paint=paints(gltf,writer,maps,state);
-  for(const {name,vertices,poses} of scene.models){
+  for(const {name,vertices,poses} of object?object.parts:scene.models){
     const groups=new Map();
     for(let i=0;i<vertices.length;i+=30){
       const brush=paint(vertices,i);
@@ -20251,7 +20817,7 @@ function encodeWatchModel(scene,maps,frame){
     const light=lights.push({name,...spec})-1;
     return nodes.push({name,...pose,extensions:{KHR_lights_punctual:{light}}})-1;
   }
-  const lamps=watchLamps(scene).map(([x,y,z,range,cool],i)=>{
+  const lamps=(object?[]:watchLamps(scene)).map(([x,y,z,range,cool],i)=>{
     const tint=colorRgba(cool?scene.paint.mint:scene.paint.amber).slice(0,3).map(linear);
     return lamp('Veilleuse '+(i+1),{type:'point',range,color:tint,intensity:6+29*light.night},{translation:[x,y,z]});
   });
@@ -20259,71 +20825,21 @@ function encodeWatchModel(scene,maps,frame){
   lamps.push(lamp('Heure locale',{type:'directional',intensity:3.1-1.6*light.night,color:light.light.map(v=>Math.min(1,v))},
     {rotation:cameraRotation(Math.atan2(-x,z),-Math.asin(y))}));
   roots.push(nodes.push({name:'Éclairage',children:lamps})-1);
-  gltf.cameras=[{name:'Ronde',type:'perspective',
+  gltf.cameras=[{name:object?'Atelier':'Ronde',type:'perspective',
     perspective:{aspectRatio:width/height,yfov:2*Math.atan(height*.5/view.focus),znear:near,zfar:far}}];
-  roots.push(nodes.push({name:'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
+  roots.push(nodes.push({name:object?'Vue du bâtiment':'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
   return writer.finish();
 }
 
 return {encodeWatchModel,watchMaps,watchSurvey};
 })();
-// scripts/bibleCostumes/packPatterns.js
-const street102=(()=>{
-// Store only. PNG is already compressed and this works on local file: pages
-// without streams, a worker, a CDN or a network request. All sizes are known.
-function packPatternArchive(entries) {
-  const table=Uint32Array.from({length:256},(_,i)=>{
-    for(let n=0;n<8;n++)i=(i&1)?(0xedb88320^(i>>>1)):(i>>>1);
-    return i>>>0;
-  });
-  const encoder=new TextEncoder(),files=[],directory=[],names=new Set();
-  let offset=0,indexSize=0;
-  for(const [name,bytes] of entries){
-    if(!/^[a-z0-9_-]+\.[a-z0-9]+$/i.test(name)||name.length>255||names.has(name)||
-      !(bytes instanceof Uint8Array)||!bytes.length)throw Error('Invalid attachment');
-    names.add(name);
-    const path=encoder.encode(name);
-    let sum=0xffffffff;
-    for(let k=0;k<bytes.length;k++)sum=(sum>>>8)^table[(sum^bytes[k])&255];
-    const record=new Uint8Array(30+path.length),header=new DataView(record.buffer);
-    header.setUint32(0,0x04034b50,true);
-    header.setUint16(4,20,true);
-    header.setUint16(12,33,true);
-    header.setUint32(14,sum^0xffffffff,true);
-    header.setUint32(18,bytes.length,true);
-    header.setUint32(22,bytes.length,true);
-    header.setUint16(26,path.length,true);
-    record.set(path,30);
-    files.push(record,bytes);
-    const row=new Uint8Array(46+path.length),line=new DataView(row.buffer);
-    line.setUint32(0,0x02014b50,true);
-    line.setUint16(4,20,true);
-    row.set(record.subarray(4,30),6);
-    line.setUint32(42,offset,true);
-    row.set(path,46);
-    directory.push(row);
-    offset+=record.length+bytes.length;
-    indexSize+=row.length;
-  }
-  if(!directory.length||directory.length>65534||offset+indexSize>0xfffffffe)throw RangeError('Archive size');
-  const end=new Uint8Array(22),footer=new DataView(end.buffer);
-  footer.setUint32(0,0x06054b50,true);
-  footer.setUint16(8,directory.length,true);
-  footer.setUint16(10,directory.length,true);
-  footer.setUint32(12,indexSize,true);
-  footer.setUint32(16,offset,true);
-  return new Blob([...files,...directory,end],{type:'application/zip'});
-}
-
-return {packPatternArchive};
-})();
 // scripts/bibleCite/watchKit.js
-const street103=(()=>{
+const street106=(()=>{
 const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street12;
 const {racePanorama}=street14;
 const {watchLight}=street97;
-const {paintWatchMap,watchCrest}=street99;
-const {encodeWatchModel,watchSurvey,watchMaps}=street101;
+const {paintWatchMap,watchCrest}=street104;
+const {encodeWatchModel,watchSurvey,watchMaps}=street105;
 const {packPatternArchive}=street102;
 
 function png(canvas){
@@ -20394,6 +20910,20 @@ function notes(data,lang){
   return lines.join('\n');
 }
 
+async function watchSurfaces(track,doc,entries){
+  const atlas=frontageAtlas(track,doc);
+  const bytes=frontageMaps(atlas.data),maps={};
+  const paint=sheet(doc,facadeWidth,facadeHeight),ctx=paint.getContext('2d');
+  const image=ctx.createImageData(facadeWidth,facadeHeight);
+  for(const key of watchMaps){
+    watchSurfacePlane(image.data,bytes,key);
+    ctx.putImageData(image,0,0);
+    maps[key]=await png(paint);
+    if(entries)entries.push([key+'.png',maps[key]]);
+  }
+  return maps;
+}
+
 async function watchPackage(game,preferences,lang,archive,doc=document){
   const {scene,session}=game,{track,plan}=scene,snap=session.snapshot();
   const camera=session.camera();
@@ -20405,16 +20935,7 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
   const entries=[];
   // Read before yielding. WebGL can discard the drawing buffer between frames.
   if(archive)entries.push(['vue.png',await png(canvas)]);
-  const atlas=frontageAtlas(track,doc);
-  const bytes=frontageMaps(atlas.data),maps={};
-  const paint=sheet(doc,facadeWidth,facadeHeight),ctx=paint.getContext('2d');
-  const image=ctx.createImageData(facadeWidth,facadeHeight);
-  for(const key of watchMaps){
-    watchSurfacePlane(image.data,bytes,key);
-    ctx.putImageData(image,0,0);
-    maps[key]=await png(paint);
-    if(archive)entries.push([key+'.png',maps[key]]);
-  }
+  const maps=await watchSurfaces(track,doc,archive?entries:null);
   const glb=encodeWatchModel(scene,maps,{state:snap.s,camera,light,width,height});
   if(!archive)return new Blob([glb],{type:'model/gltf-binary'});
   const data=watchSurvey(scene,snap.s);
@@ -20431,11 +20952,278 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
   return packPatternArchive(entries);
 }
 
-return {watchPackage};
+return {png,sheet,watchPackage,watchSurfaces};
+})();
+// scripts/bibleCite/roofExport.js
+const street107=(()=>{
+const {packPatternArchive}=street102;
+const {png,sheet,watchSurfaces}=street106;
+const {encodeWatchModel}=street105;
+const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street101;
+
+const fileCode=i=>'secteur-'+String(i).padStart(2,'0');
+
+function printRoofFrame(canvas,draw,obj,bearing,layer){
+  const c=canvas.getContext('2d');
+  const picture=c.createImageData(roofCell,roofCell);
+  picture.data.set(draw(obj,bearing,layer));
+  c.putImageData(picture,0,0);
+}
+
+function report(scene,obj,bearing,light){
+  const frames=Array.from({length:roofCols*roofRows},(_,n)=>{
+    const view=roofCamera(obj,n);
+    return {bearing:n,x:n%roofCols*roofCell,y:Math.floor(n/roofCols)*roofCell,
+      eye:view.eye,yaw:view.yaw,pitch:view.pitch,focus:view.focus};
+  });
+  const copies=scene.models.find(m=>m.name===obj.model.name).poses;
+  return {version:1,world:scene.plan.world,track:scene.track.id,block:obj.block,
+    unit:'metre',pin:roofPin,cell:[roofCell,roofCell],cols:roofCols,rows:roofRows,
+    selected:bearing,scale:obj.scale,hour:light.hour,frames,copies,
+    parts:obj.parts.map(p=>({layer:p.name,triangles:p.count/3}))};
+}
+
+function directions(data,lang){
+  const {block,world}=data;
+  const fr=lang==='fr',t=(a,b)=>fr?a:b;
+  return [
+    world+' · '+block.sector+'/9 · '+block.title[fr?0:1],
+    t('Pour un sprite de remplacement, reprends la silhouette du bâtiment entier sur les huit angles de la planche all.',
+      'For a replacement sprite, trace the outline of the full building at the eight angles of the all sheet.'),
+    t('Conserve une corniche à ','Keep the cornice at ')+block.height.toFixed(2)+' m. '+
+      t('Respecte le profil du toit, la profondeur des baies et le rythme des ouvertures.',
+        'Keep the roof profile, window recesses and spacing of the openings.'),
+    block.outbound?t('Face avant, isole les feux dorés du balcon d’aller.','Separate the gold lamps of the outbound balcony on the front.'):null,
+    block.returning?t('Au dos, garde les lampes bleues du retour.','Keep the blue return lamps on the back.'):null,
+    t('Fond transparent, sans légende. Quatre colonnes et deux rangées de 384 × 384 pixels. Place le pied à (192, 305) dans chaque case.',
+      'Transparent background without captions. Four columns and two rows of 384 × 384 pixels. Anchor the foot at (192, 305) in each cell.'),
+    t('La première vue fait face à la rue. Les suivantes tournent de 45° en 45° vers la droite du bâtiment.',
+      'Start with the street front and orbit in 45° increments towards the right side of the building.'),
+    t('Les éléments isolés conservent leurs faces cachées. Pour le jeu, utilise la planche all ou le GLB, qui gère les recouvrements en profondeur.',
+      'Individual parts include hidden surfaces. Use the all sheet or GLB for correct depth ordering in the game.'),
+    t('Dans le relevé, chaque copie indique X, Y, Z, rotation autour de Y en radians et échelle. Dans orm.png, rouge pour l’occlusion, vert pour la rugosité et bleu pour le métal.',
+      'Each placement lists X, Y, Z, rotation around Y in radians and scale. The ORM texture stores occlusion in red, roughness in green and metallic in blue.'),''
+  ].filter(x=>x!==null).join('\n');
+}
+
+// Work in batches of two images so closing the dialog can stop a large
+// print run. The job owns its canvases and never borrows the live HUD.
+async function exportRoofs(job,kind,step=async()=>{},doc=document){
+  const {scene,object,draw,bearing,layer,light}=job;
+  const small=kind==='png'||kind==='angles';
+  const archive=kind==='zip'||kind==='district';
+  const set=kind==='district'?scene.roofs.map(b=>roofObject(scene,b.sector)):[object];
+  const layers=obj=>['all',...obj.parts.map(p=>p.name)];
+  const size=kind==='png'?1:kind==='angles'?8:archive?set.reduce((a,obj)=>a+8*layers(obj).length,0):0;
+  let done=0;
+  const entries=[],text=new TextEncoder();
+  const maps=small?null:await watchSurfaces(scene.track,doc,archive?entries:null);
+  const c=sheet(doc,roofCell*roofCols,roofCell*roofRows);
+  const ctx=c.getContext('2d'),image=ctx.createImageData(roofCell,roofCell);
+  async function frames(obj,part){
+    for(let i=0;i<8;i++){
+      if(!(i%2))await step(done,size);
+      image.data.set(draw(obj,i,part));
+      ctx.putImageData(image,i%roofCols*roofCell,Math.floor(i/roofCols)*roofCell);
+      done++;
+    }
+    return png(c);
+  }
+  if(small){
+    if(kind==='angles')return new Blob([await frames(object,layer)],{type:'image/png'});
+    const frame=sheet(doc,roofCell,roofCell);
+    printRoofFrame(frame,draw,object,bearing,layer);
+    return new Blob([await png(frame)],{type:'image/png'});
+  }
+  for(const obj of set){
+    await step(done,size);
+    const id=fileCode(obj.block.sector),camera=roofCamera(obj,bearing);
+    const model=encodeWatchModel(scene,maps,{object:obj,camera,width:roofCell,height:roofCell,
+      light,state:{at:scene.plan.street.initial,index:0}});
+    if(!archive)return new Blob([model],{type:'model/gltf-binary'});
+    entries.push([id+'.glb',model]);
+    const data=report(scene,obj,bearing,light);
+    entries.push([id+'.json',text.encode(JSON.stringify(data))],[id+'.txt',text.encode(directions(data,job.lang))]);
+    for(const part of layers(obj))entries.push([id+'-'+part+'.png',await frames(obj,part)]);
+  }
+  await step(done,size);
+  return packPatternArchive(entries);
+}
+
+return {exportRoofs,printRoofFrame};
+})();
+// scripts/bibleCite/roofRoom.js
+const street108=(()=>{
+const {frontageAtlas}=street12;
+const {watchLight}=street97;
+const {roofPainter,roofObject}=street101;
+const {printRoofFrame,exportRoofs}=street107;
+
+function roofRoom({by,t,lang,prefs,query,project,link}){
+  const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
+  const layer=by('roof-layer'),sky=by('roof-sky');
+  const outputs=[...room.querySelectorAll('[data-print]')];
+  const busy=[sector,layer,sky,...outputs,by('roof-prev'),by('roof-next')];
+  const write=(id,value)=>{by('roof-'+id).textContent=value;};
+  let bearing=1,selected=1,object,light,draw,game,stamp=0,printing=false;
+  const n=()=>lang.value==='fr'?0:1;
+  function labels(){
+    const name=t('Atelier des toits','Rooftop workshop');
+    button.setAttribute('aria-label',name);
+    button.querySelector('span').textContent=t('Toits','Roofs');
+    write('name',name);
+    write('close',t('Revenir','Return'));
+    write('location',t('Secteur de la traverse','Street sector'));
+    write('material',t('Calque','Layer'));
+    write('time',t('Lumière','Light'));
+    write('png',t('Vue · PNG','View · PNG'));
+    write('angles',t('8 vues · PNG','8 views · PNG'));
+    write('glb',t('Bâtiment · GLB','Building · GLB'));
+    write('zip',t('Calques · ZIP','Layers · ZIP'));
+    write('district',t('Les neuf secteurs · ZIP','All nine sectors · ZIP'));
+    write('help',t('Les PNG suivent le calque affiché. Le GLB et les ZIP contiennent toutes les pièces. La croix indique le point d’appui et reste hors des fichiers.',
+      'PNG follows your selected layer. GLB and ZIP include every part. The cross marks the anchor and stays out of exports.'));
+    by('roof-prev').setAttribute('aria-label',t('Tourner à gauche','Rotate left'));
+    by('roof-next').setAttribute('aria-label',t('Tourner à droite','Rotate right'));
+    const times=t(['Aube','Midi','Couchant','Nuit'],['Dawn','Noon','Dusk','Night']);
+    times.forEach((value,i)=>{sky.options[i].textContent=value;});
+  }
+  function params(p){
+    if(!room.open||!game)return;
+    p.set('roof',sector.value);p.set('angle',String(bearing));
+    p.set('part',layer.value);p.set('lamp',sky.value);
+  }
+  function disable(value){
+    printing=value;
+    for(const field of busy)field.disabled=value;
+    write('close',value?t('Annuler','Cancel'):t('Revenir','Return'));
+  }
+  function display(){
+    const {block}=object;
+    const direction=t(['Face','Avant droit','Droite','Dos droit','Dos','Dos gauche','Gauche','Avant gauche'],
+      ['Front','Front right','Right','Back right','Back','Back left','Left','Front left'])[bearing];
+    write('orientation',direction+' · '+(bearing+1)+'/8');
+    write('status','');
+    preview.setAttribute('aria-label',[block.title[n()],direction,layer.options[layer.selectedIndex]?.textContent].join(' · '));
+    printRoofFrame(preview,draw,object,bearing,layer.value);
+    link();
+  }
+  function updateLight(){
+    light=watchLight(game.scene,0,true,{...prefs(),gameSky:sky.value});
+    draw=roofPainter(frontageAtlas(game.scene.track,document),light,Number(prefs().gameEffects));
+  }
+  function choose(part='all'){
+    selected=Number(sector.value);
+    object=roofObject(game.scene,selected);
+    const {block}=object;
+    const names={
+      all:t('Ensemble','Complete'),structure:t('Structure','Structure'),roof:t('Toit','Roof'),
+      windows:t('Baies','Windows'),balconies:t('Balcons','Balconies')
+    };
+    layer.replaceChildren();
+    const available=['all',...object.parts.map(p=>p.name)];
+    for(const key of available)layer.add(new Option(names[key],key));
+    layer.value=available.includes(part)?part:'all';
+    const stops=[];
+    if(block.outbound)stops.push(t('aller doré','gold outbound'));
+    if(block.returning)stops.push(t('retour bleu','blue return'));
+    const deck=stops.length?stops.join(' · '):t('sans point de collecte','no pickups');
+    write('address',t('Palier ','Level ')+block.level+' · '+deck);
+    const number=game.scene.models.find(m=>m.name===block.name).poses.length;
+    write('metrics',number+t(' exemplaires · ',' copies · ')+t('corniche à ','cornice at ')+
+      block.height.toFixed(2)+' m · 384 × 384 px · '+t('pied ','pivot ')+'(192, 305)');
+    display();
+  }
+  function turn(delta){
+    if(printing||!game)return;
+    bearing=(bearing+delta+8)%8;
+    display();
+  }
+  function open(initial){
+    if(room.open||!project())return;
+    game=project();
+    game.pause(true);
+    labels();
+    write('world',game.scene.plan.world);
+    disable(false);
+    room.showModal();
+    try{
+      const hour=initial&&query.has('lamp')?query.get('lamp'):prefs().gameSky;
+      sky.value=[...sky.options].some(o=>o.value===hour)?hour:'day';
+      sector.replaceChildren();
+      for(const row of game.scene.roofs)sector.add(new Option('0'+row.sector+'   '+row.title[n()],String(row.sector)));
+      if(initial){
+        selected=Number(query.get('roof'));
+        const k=Number(query.get('angle'));
+        bearing=Number.isInteger(k)&&k>=0&&k<8&&query.has('angle')?k:1;
+      }
+      sector.value=String(selected);
+      updateLight();
+      choose(initial?query.get('part'):'all');
+      sector.focus({preventScroll:true});
+    }catch(error){
+      write('status',t('Vue indisponible','Preview unavailable')+' · '+error.message);
+    }
+  }
+  async function save(kind){
+    if(printing||!game||!object)return;
+    const token=++stamp;
+    disable(true);
+    write('status',t('Préparation…','Preparing…'));
+    async function step(done,total){
+      if(total)write('status',t('Impression des vues ','Printing views ')+done+' / '+total);
+      await new Promise(resolve=>window.requestAnimationFrame(resolve));
+      if(token!==stamp||!room.open)throw Error('Cancelled');
+    }
+    try{
+      const job={scene:game.scene,object,light,draw,bearing,layer:layer.value,lang:lang.value};
+      const blob=await exportRoofs(job,kind,step);
+      if(stamp!==token||!room.open)return;
+      const prefix='toits-'+game.scene.plan.id;
+      const unit=prefix+'-'+selected;
+      const name=kind==='district'?prefix+'.zip':
+        kind==='zip'||kind==='glb'?unit+'.'+kind:unit+'-'+layer.value+'-'+(kind==='angles'?'8v':bearing)+'.png';
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=name;
+      room.append(a);a.click();a.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),4000);
+      write('status',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');
+    }catch(error){
+      if(stamp===token)write('status',t('Export indisponible','Export unavailable')+' · '+error.message);
+    }finally{
+      if(stamp===token)disable(false);
+    }
+  }
+  room.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();turn(e.key==='ArrowLeft'?-1:1);
+    }
+  });
+  room.addEventListener('close',()=>{
+    stamp++;
+    disable(false);
+    game?.pause(false);
+    game=null;object=null;draw=null;light=null;
+    link();
+    by('watch').focus({preventScroll:true});
+  });
+  button.addEventListener('click',()=>open(false));
+  by('roof-close').addEventListener('click',()=>room.close());
+  by('roof-prev').addEventListener('click',()=>turn(-1));
+  by('roof-next').addEventListener('click',()=>turn(1));
+  for(const out of outputs)out.addEventListener('click',()=>save(out.dataset.print));
+  sky.addEventListener('change',()=>{updateLight();display();});
+  sector.addEventListener('change',()=>choose(layer.value));
+  layer.addEventListener('change',display);
+  return {labels,params,restore:()=>{if(/^[1-9]$/.test(query.get('roof')))open(true);}};
+}
+
+return {roofRoom};
 })();
 // src/game/watch/session.js
-const street104=(()=>{
-const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution}=street98;
+const street109=(()=>{
+const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution}=street103;
 const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street97;
 
 const directions='URDL',defaultPitch=-.086;
@@ -20684,9 +21472,9 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street105=(()=>{
-const {watchKey}=street104;
-const {watchMapPick}=street99;
+const street110=(()=>{
+const {watchKey}=street109;
+const {watchMapPick}=street104;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
@@ -20824,7 +21612,7 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/markup.js
-const street106=(()=>{
+const street111=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -20927,11 +21715,11 @@ function watchInterface(fr){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street107=(()=>{
-const {watchTurns,watches,watchNeedles}=street98;
+const street112=(()=>{
+const {watchTurns,watches,watchNeedles}=street103;
 const {cardinal,dialYaw,wrapAngle}=street97;
-const {watchInterface}=street106;
-const {watchCrest,paintWatchMap}=street99;
+const {watchInterface}=street111;
+const {watchCrest,paintWatchMap}=street104;
 
 const panels=['walk','mechanism','map','pause','reset','complete'];
 const messages={
@@ -21091,7 +21879,7 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street108=(()=>{
+const street113=(()=>{
 const {colorRgba}=street11;
 const {precipitation,weatherVertices}=street15;
 const {AIR}=street16;
@@ -21190,7 +21978,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street109=(()=>{
+const street114=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -21264,330 +22052,14 @@ function rasterSize(width,height,profile,ratio=1){
 
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
-// src/game/watch/software.js
-const street110=(()=>{
-const {frontageMaps}=street12;
-const {placePoint,surface}=street88;
-const {near,far}=street97;
-
-// Perspective + Z test fallback. Only activate this path when WebGL is
-// unavailable or the context has been lost. The visible models, camera,
-// camera near plane and target positions are shared with the hardware path.
-function watchInstances(scene){
-  const list=[];
-  for(const model of scene.models)for(const pose of model.poses){
-    const [x,y,z,angle,k]=pose;
-    const [a,b,d]=placePoint(...model.centre,pose);
-    list.push({model,x,y,z,k,a,b,d,r:model.radius*k,c:Math.cos(angle),s:Math.sin(angle)});
-  }
-  return list;
-}
-
-function visibleInstances(instances,view,reach=far){
-  const {eye,right,up,forward,focus,halfW,halfH}=view;
-  const ax=halfW/focus,ay=halfH/focus,mx=Math.sqrt(1+ax*ax),my=Math.sqrt(1+ay*ay);
-  const items=[];
-  for(const item of instances){
-    const x=item.a-eye[0],y=item.b-eye[1],z=item.d-eye[2],r=item.r;
-    const d=forward[0]*x+forward[1]*y+forward[2]*z;
-    if(d+r<near||d-r>reach)continue;
-    if(Math.abs(x*right[0]+z*right[2])>ax*d+r*mx)continue;
-    if(Math.abs(x*up[0]+y*up[1]+z*up[2])>ay*d+r*my)continue;
-    items.push(item);
-  }
-  return items;
-}
-
-function cut(a,b,p){
-  const t=(near-a[2])/(b[2]-a[2]);
-  p[0]=a[0]+(b[0]-a[0])*t;p[1]=a[1]+(b[1]-a[1])*t;p[2]=near;
-  p[3]=a[3]+(b[3]-a[3])*t;p[4]=a[4]+(b[4]-a[4])*t;
-  return p;
-}
-
-// The software fallback consumes the same packed normals, cavity and
-// emission as the GPU. Keep only the material half while the atlas lives.
-const surfaceSheets=new WeakMap();
-function watchFront(atlas,relief){
-  if(!atlas||!relief)return atlas;
-  let sheet=surfaceSheets.get(atlas);
-  if(!sheet){
-    const {width,height,data}=atlas;
-    const field=frontageMaps(data).slice(data.length);
-    sheet={width,height,data,field};
-    surfaceSheets.set(atlas,sheet);
-  }
-  return sheet;
-}
-
-function watchGBuffer(w,h){
-  const n=w*h;
-  return {w,h,depth:new Float32Array(n),color:new Uint8ClampedArray(n*4),
-    diffuse:new Float32Array(n),tags:new Int8Array(n),rgba:new Uint8ClampedArray(n*4)};
-}
-
-function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null){
-  const {w,h,depth,color,diffuse,tags}=buffer;
-  const {eye,up,forward,right,halfW,halfH,focus}=view;
-  const ox=halfW-.5,oy=halfH-.5,ax=halfW/focus,ay=halfH/focus;
-  const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
-  const inputs=[A,B,C];
-  const clip=clipHeight!==null,plane=clipHeight-eye[1];
-  let tangent=0,lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
-  const {sun}=light;
-  depth.fill(0);tags.fill(0);
-
-  function triangle(a1,a2,a3){
-    const az=1/a1[2],bz=1/a2[2],cz=1/a3[2];
-    const x=ox+a1[0]*focus*az,y=oy-a1[1]*focus*az;
-    const bx=ox+a2[0]*focus*bz-x,by=oy-a2[1]*focus*bz-y;
-    const cx=ox+a3[0]*focus*cz-x,cy=oy-a3[1]*focus*cz-y;
-    const loX=Math.max(0,Math.ceil(x+Math.min(0,bx,cx)-.00001));
-    const hiX=Math.min(w-1,Math.floor(x+Math.max(0,bx,cx)+.00001));
-    const loY=Math.max(0,Math.ceil(y+Math.min(0,by,cy)-.00001));
-    const hiY=Math.min(h-1,Math.floor(y+Math.max(0,by,cy)+.00001));
-    if(loX>hiX||loY>hiY)return;
-    const area=bx*cy-cx*by;
-    if(Math.abs(area)<.00001)return;
-    const du=cy/area,dv=-by/area,eu=-cx/area,ev=bx/area;
-    const du0=(loX-x)*du,dv0=(loX-x)*dv;
-    const sheet=tag===surface.facade&&atlas;
-    const su=a1[3]*az,sv=a1[4]*az;
-    const bu=a2[3]*bz-su,bv=a2[4]*bz-sv,cu=a3[3]*cz-su,cv=a3[4]*cz-sv;
-    drawn++;
-    for(let py=loY;py<=hiY;py++){
-      // Inverse depth is affine across a projected triangle. The vertical
-      // component of a ray stays constant along the scanline, so this cut
-      // also clips sloping piles that extend below the waterline.
-      const rise=forward[1]+(oy-py)*up[1]/focus;
-      let u=du0+(py-y)*eu,v=dv0+(py-y)*ev,i=py*w+loX;
-      for(let px=loX;px<=hiX;px++,u+=du,v+=dv,i++){
-        if(u<-.00001||v<-.00001||u+v>1.00001)continue;
-        const inv=az+(bz-az)*u+(cz-az)*v;
-        if(depth[i]>=inv||inv<1/far||(clip&&rise<plane*inv))continue;
-        depth[i]=inv;
-        tags[i]=tag;
-        diffuse[i]=lightness;
-        const k=i*4;
-        if(sheet){
-          // Homogeneous interpolation prevents the clock and window mullions
-          // from buckling on the diagonal when crossing a facade at an angle.
-          const qx=Math.floor((su+bu*u+cu*v)/inv*atlas.width);
-          const qy=Math.floor((sv+bv*u+cv*v)/inv*atlas.width);
-          const j=(qy*atlas.width+qx)*4;
-          color[k]=atlas.data[j]*lightScale;
-          color[k+1]=atlas.data[j+1]*lightScale;
-          color[k+2]=atlas.data[j+2]*lightScale;
-          const field=atlas.field;
-          if(field){
-            const ridge=(field[j]-128)*tangent+(128-field[j+1])*sun[1];
-            diffuse[i]=Math.max(.18,lightness+ridge*.00138)*(.27+.73*field[j+2]/255);
-            color[k+3]=field[j+3];
-          }else color[k+3]=Math.trunc(Math.max(0,(atlas.data[j]*.39+atlas.data[j+1]*.61-168)*3));
-        }else{
-          color[k]=r;color[k+1]=g;color[k+2]=b;color[k+3]=0;
-        }
-      }
-    }
-  }
-
-  const visible=visibleInstances(instances,view,range);
-  for(const item of visible){
-    if(clip&&(item.model.name==='basin'||item.b+item.r<clipHeight))continue;
-    const {model,c,s,k}=item,p=model.vertices,cs=c*k,sn=s*k;
-    const x0=item.x-eye[0],y0=item.y-eye[1],z0=item.z-eye[2];
-    submitted+=model.count/3;
-    for(let i=0;i<p.length;i+=30){
-      let reject=31;
-      for(let j=0,o=i;j<3;j++,o+=10){
-        const x=x0+p[o]*cs+p[o+2]*sn,y=y0+p[o+1]*k,z=z0+p[o+2]*cs-p[o]*sn;
-        const f=inputs[j];
-        const xx=right[0]*x+right[2]*z,yy=up[0]*x+up[1]*y+up[2]*z;
-        const d=forward[0]*x+forward[1]*y+forward[2]*z;
-        reject&=(xx< -d*ax?1:0)|(xx>d*ax?2:0)|(yy< -d*ay?4:0)|(yy>d*ay?8:0)|(d<near?16:0);
-        f[0]=xx;f[1]=yy;f[2]=d;f[3]=p[o+6];f[4]=p[o+7];
-      }
-      if(reject)continue;
-      const nx=c*p[i+3]+s*p[i+5],ny=p[i+4],nz=c*p[i+5]-s*p[i+3];
-      const direct=sun[0]*nx+sun[1]*ny+sun[2]*nz;
-      tag=p[i+9]<0?-1:p[i+9];
-      lightness=.43+Math.max(ny,0)*.106+Math.max(0,direct)*.493+Math.max(0,-direct)*.11;
-      if(tag===surface.facade){
-        tangent=(nz*sun[0]-nx*sun[2])/(Math.hypot(nz,nx)||1);
-        r=120;g=166;b=197;lightScale=p[i+8];
-      }else{
-        r=p[i+6]*255;g=p[i+7]*255;b=p[i+8]*255;
-      }
-      const a=A[2]>=near,v=B[2]>=near,q=C[2]>=near;
-      if(a&&v&&q){triangle(A,B,C);continue;}
-      // Rotate so the exceptional vertex comes first. The intersection
-      // polygon has either three or four corners, never a mirrored UV.
-      const first=a===v?C:v===q?A:B,second=first===A?B:first===B?C:A,third=first===A?C:first===B?A:B;
-      cut(first,second,D);cut(first,third,E);
-      if(first[2]>=near)triangle(first,D,E);
-      else{triangle(D,second,third);triangle(D,third,E);}
-    }
-  }
-  return {visible:visible.length,submitted,drawn};
-}
-
-return {rasterWatch,watchFront,watchGBuffer,watchInstances};
-})();
-// src/game/watch/shading.js
-const street111=(()=>{
-const {AIR,BLOOM,REFLECTION,RELIEF}=street16;
-const {watchShadow,watchGlow}=street100;
-const {surface}=street88;
-const {saturate,tau}=street97;
-
-function backdropData(backdrop){
-  if(!backdrop||backdrop.data)return backdrop;
-  return backdrop.getContext('2d').getImageData(0,0,backdrop.width,backdrop.height);
-}
-
-const distance=n=>Math.abs(n-Math.round(n));
-
-// A single lighting pass after visibility. The software renderer never has
-// to shade fragments that were covered by a nearer house or handrail.
-function shadeWatch(buffer,view,light,textures,options){
-  const {w,h,depth,tags,diffuse,color,rgba}=buffer;
-  const {eye,up,right,forward,focus,halfW,halfH}=view;
-  const {haze,sky,night,sun,light:tint}=light;
-  const {mask=0,index=0,finish=false,seconds=0}=options;
-  const {detail,backdrop,shadow,zone,mirror}=textures;
-  const relief=Boolean(mask&RELIEF&&detail),bloom=Boolean(mask&BLOOM),air=Boolean(mask&AIR);
-  const fog=air?.0175:.011;
-  const skyR=sky[0]*255,skyG=sky[1]*255,skyB=sky[2]*255;
-  const hR=haze[0]*255,hG=haze[1]*255,hB=haze[2]*255;
-  const lr=.17+tint[0]*.91,lg=.181+tint[1]*.889,lb=.22+tint[2]*.86;
-  let p=0;
-  for(let j=0;j<h;j++){
-    const u=(halfH-j-.5)/focus;
-    const rx=forward[0]+up[0]*u,ry=forward[1]+up[1]*u,rz=forward[2]+up[2]*u;
-    for(let i=0;i<w;i++,p++){
-      const v=(i+.5-halfW)/focus,x=rx+v*right[0],z=rz+v*right[2],k=p*4;
-      const inv=depth[p],tag=tags[p];
-      let r,g,b;
-      if(!inv){
-        const dist=Math.sqrt(1+u*u+v*v);
-        const y=ry/dist,t=saturate(y*1.73+.06);
-        const disc=Math.max(0,(x*sun[0]+ry*sun[1]+z*sun[2])/dist);
-        const glow=disc>.9987?1:air?Math.pow(disc,23)*.32+Math.pow(disc,430)*.54:0;
-        r=hR+(skyR-hR)*t+glow*(242-126*night);
-        g=hG+(skyG-hG)*t+glow*(198-37*night);
-        b=hB+(skyB-hB)*t+glow*(138+82*night);
-        if(backdrop&&y>=-.005&&y<.598){
-          const a=Math.atan2(x,-z)/tau+.5;
-          const by=Math.floor((.99-y*1.654)*backdrop.height);
-          const bx=Math.floor(a*backdrop.width)%backdrop.width;
-          const j=(by*backdrop.width+bx)*4,l=(backdrop.data[j+3]||0)*.0035;
-          r+=l*(backdrop.data[j]*(1-night*.52)-r);
-          g+=l*(backdrop.data[j+1]*(1-night*.46)-g);
-          b+=l*(backdrop.data[j+2]*(1-night*.25)-b);
-        }
-      }else{
-        const d=1/inv;
-        const wx=eye[0]+x*d,wz=eye[2]+z*d,wy=eye[1]+ry*d;
-        let lightness=diffuse[p],lamp=0,warm=0,cold=0;
-        let reflection=0,pr=hR,pg=hG,pb=hB;
-        r=color[k];g=color[k+1];b=color[k+2];
-        if(relief&&shadow&&d<74&&tag!==surface.water)lightness*=watchShadow(shadow,wx,wy,wz);
-        if(zone&&d<72){
-          const a=Math.round(zone.off+wx*zone.scale),b=Math.round(zone.off+wz*zone.scale);
-          if(a>=0&&b>=0&&a<zone.size&&b<zone.size){
-            const q=(a+b*zone.size)*4,f=zone.field;
-            const falloff=(.22+night*.97)*saturate((10-wy)*.38);
-            warm=f[q+1]/255*falloff;cold=f[q+2]/255*falloff;
-            if(relief&&wy<=f[q+3]/8-7.844)lightness*=f[q]/255;
-          }
-        }
-        if(tag===surface.paving||tag===surface.planks||tag===surface.wall){
-          const wood=tag===surface.planks,wall=tag===surface.wall;
-          const y=wall?wy:wz;
-          const course=wall?y*1.53:wood?y*3.5:y*1.5;
-          const lane=(wall?wx+wz:wx)*(wood?.38:.844)+((Math.floor(course)&1)*.5);
-          const groove=Math.min(distance(course),distance(lane));
-          const f=saturate(1-d/28),block=Math.floor(lane)*71+Math.floor(course)*97;
-          lightness*=1+f*((groove<.022?-.37:groove<.055?.087:0)+((block&7)-3)*.016);
-          if(relief){
-            const q=(((Math.floor((wall?wx+wz:wx)*37))&127)+((Math.floor(y*37)&127)<<7))*4;
-            const map=detail.tile;
-            lightness*=.668+.326*map[q+2]/255+(map[q+3]-127)*.00057;
-            lightness+=(map[q]-128)*.00047*sun[0]+(map[q+1]-128)*.00047*sun[2];
-          }
-        }else if(tag===surface.facade){
-          lamp=color[k+3]/255*(.22+.9*night);
-        }else if(tag===surface.brass){
-          lightness+=.085+Math.max(0,diffuse[p]-.895)*2.7;
-        }else if(tag===surface.lamp)lamp=.95;
-        else if(tag>=surface.signal){
-          const slot=tag>=surface.marker?tag-surface.marker:tag-surface.signal;
-          const done=finish||slot<index,active=slot===index&&!done;
-          if(done){r=71;g=255;b=199;}
-          else if(active){r=255;g=203;b=83;}
-          else{r=117;g=162;b=209;}
-          lamp=done?.88:active?1:.22;
-        }else if(tag===surface.water){
-          const u=Math.floor(wx*16.128+seconds*1.79)&127;
-          const v=Math.floor(wz*16.128+seconds*.77)&127;
-          const q=(u+v*128)*4;
-          const waveX=detail?(detail.tile[q]-128)/255:0;
-          const waveZ=detail?(detail.tile[q+1]-128)/255:0;
-          if(air){
-            const sx=wx+.98*waveX,sz=wz+.98*waveZ;
-            const lens=Math.sin(3.1*sx+.69*seconds)+.7*Math.sin(3.1*sz-.8*seconds)+.84*Math.sin(2*(sx+sz)+.47*seconds);
-            const c=1-saturate(Math.abs(lens)/.32),glint=45*c*c*(3-2*c);
-            r+=glint*.52;g+=glint;b+=glint*.97;
-          }
-          if(mask&REFLECTION){
-            // Reflect the incident radiance after lighting the water. A
-            // lamp in the mirror has already been shaded once.
-            const cosine=saturate(Math.abs(ry+.118*(waveX*x+waveZ*z))/Math.sqrt(x*x+ry*ry+z*z));
-            reflection=.188+.77*(1-cosine)**5;
-            if(mirror){
-              const {w:mw,h:mh,rgba:m}=mirror;
-              const fx=Math.max(0,Math.min(mw-1,((i+.5)/w+.027*waveX)*mw-.5));
-              const fy=Math.max(0,Math.min(mh-1,(1-(j+.5)/h+.046*waveZ)*mh-.5));
-              const px=Math.floor(fx),py=Math.floor(fy),tx=fx-px,ty=fy-py;
-              const k0=(py*mw+px)*4,k1=k0+(px+1<mw?4:0),dy=py+1<mh?mw*4:0;
-              const c0=(1-tx)*(1-ty),c1=tx*(1-ty),c2=(1-tx)*ty,c3=tx*ty;
-              pr=m[k0]*c0+m[k1]*c1+m[k0+dy]*c2+m[k1+dy]*c3;
-              pg=m[k0+1]*c0+m[k1+1]*c1+m[k0+dy+1]*c2+m[k1+dy+1]*c3;
-              pb=m[k0+2]*c0+m[k1+2]*c1+m[k0+dy+2]*c2+m[k1+dy+2]*c3;
-            }
-          }
-        }
-        const t=saturate((d-4)*fog),blend=t*t*(2-t)*.84;
-        const strength=lightness*(1-.41*lamp);
-        lamp*=bloom?1.09:.9;
-        r*=strength*lr+lamp;g*=strength*lg+lamp;b*=strength*lb+lamp;
-        if((warm||cold)&&zone){
-          r+=(zone.amber[0]*warm+zone.mint[0]*cold)*(55+r*.33);
-          g+=(zone.amber[1]*warm+zone.mint[1]*cold)*(55+g*.33);
-          b+=(zone.amber[2]*warm+zone.mint[2]*cold)*(55+b*.33);
-        }
-        if(reflection){
-          r+=(pr-r)*reflection;g+=(pg-g)*reflection;b+=(pb-b)*reflection;
-        }
-        r+=(hR-r)*blend;g+=(hG-g)*blend;b+=(hB-b)*blend;
-      }
-      rgba[k]=r;rgba[k+1]=g;rgba[k+2]=b;rgba[k+3]=255;
-    }
-  }
-  if(zone&&bloom)watchGlow(buffer,view,zone,light);
-  return rgba;
-}
-
-return {backdropData,shadeWatch};
-})();
 // src/game/watch/reflection.js
-const street112=(()=>{
+const street115=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
 const {waterLine}=street96;
 const {watchView}=street97;
-const {watchGBuffer,rasterWatch}=street110;
-const {shadeWatch}=street111;
+const {watchGBuffer,rasterWatch}=street98;
+const {shadeWatch}=street100;
 
 // Give the handheld fallback one small reflection target. It is local to
 // this street and contains only the light arriving from above the basin.
@@ -21615,7 +22087,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street113=(()=>{
+const street116=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -21649,7 +22121,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street114=(()=>{
+const street117=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -21812,7 +22284,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street115=(()=>{
+const street118=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -22046,17 +22518,17 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street116=(()=>{
+const street119=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street113;
+const {makeMirror,freeMirror,surfaceTexture}=street116;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street114;
+const {LightBloom}=street117;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {waterLine}=street96;
-const {weatherScale}=street108;
+const {weatherScale}=street113;
 const {watchView}=street97;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street115;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street118;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -22344,17 +22816,17 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street117=(()=>{
-const {watchPrecipitation,watchResolve}=street108;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street109;
+const street120=(()=>{
+const {watchPrecipitation,watchResolve}=street113;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street114;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {buildWatchStreet}=street96;
 const {watchTextures,watchView,watchLight}=street97;
-const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street110;
-const {backdropData,shadeWatch}=street111;
-const {lightHeights,watchLightField}=street100;
-const {watchReflection}=street112;
-const {buildWatchGL}=street116;
+const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street98;
+const {backdropData,shadeWatch}=street100;
+const {lightHeights,watchLightField}=street99;
+const {watchReflection}=street115;
+const {buildWatchGL}=street119;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -22489,11 +22961,11 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street118=(()=>{
-const {watchSession}=street104;
-const {watchControls}=street105;
-const {watchHud}=street107;
-const {mountWatchDisplay}=street117;
+const street121=(()=>{
+const {watchSession}=street109;
+const {watchControls}=street110;
+const {watchHud}=street112;
+const {mountWatchDisplay}=street120;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -22588,11 +23060,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street119=(()=>{
-const {watchPackage}=street103;
+const street122=(()=>{
+const {roofRoom}=street108;
+const {watchPackage}=street106;
 const {horizonWorlds}=street6;
-const {watchPlan,watchRecord,storeWatch}=street98;
-const {mountWatch}=street118;
+const {watchPlan,watchRecord,storeWatch}=street103;
+const {mountWatch}=street121;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');
@@ -22603,8 +23076,10 @@ const channels=['relief','mirror','air','bloom'];
 const t=(a,b)=>lang.value==='fr'?a:b;
 const set=(key,text)=>{by(key).textContent=text;};
 let current,renderer;
+const roofs=roofRoom({by,t,lang,prefs,query,project:()=>current,link});
 
 function labels(){
+  roofs.labels();
   const title=t('Ronde des vigies','Watch rounds');
   document.title=title+' · Multiverse Breach';
   document.documentElement.lang=lang.value;
@@ -22648,6 +23123,7 @@ function link(){
   p.set('world',world.value);
   p.set('lang',lang.value);
   by('home').setAttribute('href','index.html?'+p+'#escale');
+  roofs.params(p);
   const data=prefs();
   for(const [key,value] of Object.entries({sky:data.gameSky,effects:data.gameEffects,
     weather:data.gameWeather,edges:data.gameEdges,still:by('still').checked?'1':'0',quality:data.gameQuality,
@@ -22749,6 +23225,7 @@ by('glb').addEventListener('click',()=>saveScene(false));
 by('kit').addEventListener('click',()=>saveScene(true));
 by('home').addEventListener('click',()=>current?.session.flush());
 open();
+roofs.restore();
 
 return {};
 })();

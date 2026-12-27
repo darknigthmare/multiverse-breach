@@ -35,6 +35,22 @@ Les neuf secteurs du parcours latéral rejoignent la ronde en 3D. Sur la périph
 
 Le GLB réunit les copies de chaque maison dans un groupe, de `house-0` à `house-8`. Son numéro de secteur va de 1 à 9 dans le relevé JSON. Chaque groupe conserve son titre dans les deux langues, sa hauteur de corniche, le code de sa façade et les deux indications de collecte. Les 4 725 fiches de secteur s’appuient sur 26 silhouettes et sept types de base. Les 38 115 placements réutilisent ces neuf modèles locaux.
 
+### Atelier des toits
+
+[Phare de Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&roof=2&angle=1&lamp=day) · [Dôme du Nexus](vigies.html?world=Nexus%20de%20Convergence&roof=5&angle=7&lamp=dawn) · [Enseignes de Néon](vigies.html?world=Neon%20Requiem&roof=1&angle=1&lamp=night)
+
+Dans **Toits**, sélectionne un des neuf secteurs. Les boutons de rotation donnent les vues de face, de trois quarts, de profil et de dos. Les flèches gauche et droite fonctionnent aussi lorsque le curseur sort d’une liste. L’éclairage de l’atelier est indépendant de l’heure de la ronde. Fermer l’atelier rend la main au jeu.
+
+| Fichier | Contenu |
+| --- | --- |
+| Vue PNG | Un angle du calque affiché. La croix et le fond de contrôle sont exclus. |
+| 8 vues PNG | Planche transparente de 1 536 × 768 px. Quatre colonnes et deux rangées. Le pied reste à (192, 305) dans chaque case de 384 × 384 px. |
+| Bâtiment GLB | Un bâtiment à son échelle de construction. La structure, le toit, les baies et les éventuels balcons sont des maillages indépendants. La caméra correspond à l’angle choisi. |
+| Calques ZIP | Modèle, planches complètes et par pièce, quatre cartes de matière, indications de dessin et positions dans la rue. |
+| Neuf secteurs ZIP | Les neuf modèles du quartier, 42 planches, neuf relevés, neuf notices et quatre cartes de matière communes. Ferme l’atelier pour interrompre l’export. |
+
+Les planches des pièces isolées contiennent leurs faces cachées. Pour le jeu, la planche `all` donne les recouvrements corrects de chaque angle. Le relevé précise la position de chaque copie dans la ville, sa rotation en radians et son échelle. Les modèles se partagent les mêmes cartes de façade locales.
+
 ### Garder une rue en 3D
 
 Dans la Bible hors ligne, arrête-toi à l’angle souhaité et ouvre **Affichage**. Choisis l’heure, puis télécharge le quartier. Cette opération laisse ta ronde et ton record intacts.

@@ -19,7 +19,7 @@ export function shadeWatch(buffer,view,light,textures,options){
   const {mask=0,index=0,finish=false,seconds=0}=options;
   const {detail,backdrop,shadow,zone,mirror}=textures;
   const relief=Boolean(mask&RELIEF&&detail),bloom=Boolean(mask&BLOOM),air=Boolean(mask&AIR);
-  const fog=air?.0175:.011;
+  const fog=options.cutout?0:air?.0175:.011;
   const skyR=sky[0]*255,skyG=sky[1]*255,skyB=sky[2]*255;
   const hR=haze[0]*255,hG=haze[1]*255,hB=haze[2]*255;
   const lr=.17+tint[0]*.91,lg=.181+tint[1]*.889,lb=.22+tint[2]*.86;
@@ -32,6 +32,7 @@ export function shadeWatch(buffer,view,light,textures,options){
       const inv=depth[p],tag=tags[p];
       let r,g,b;
       if(!inv){
+        if(options.cutout){rgba[k+3]=0;continue;}
         const dist=Math.sqrt(1+u*u+v*v);
         const y=ry/dist,t=saturate(y*1.73+.06);
         const disc=Math.max(0,(x*sun[0]+ry*sun[1]+z*sun[2])/dist);

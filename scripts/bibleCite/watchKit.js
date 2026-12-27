@@ -5,14 +5,14 @@ import { paintWatchMap,watchCrest } from '../../src/game/watch/map.js';
 import { encodeWatchModel,watchSurvey,watchMaps } from './watchModel.js';
 import { packPatternArchive } from '../bibleCostumes/packPatterns.js';
 
-function png(canvas){
+export function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
     if(!blob){reject(Error('Missing image'));return;}
     blob.arrayBuffer().then(buffer=>resolve(new Uint8Array(buffer)),reject);
   },'image/png'));
 }
 
-function sheet(doc,width,height){
+export function sheet(doc,width,height){
   const c=doc.createElement('canvas');
   c.width=width;c.height=height;
   return c;
@@ -73,6 +73,20 @@ function notes(data,lang){
   return lines.join('\n');
 }
 
+export async function watchSurfaces(track,doc,entries){
+  const atlas=frontageAtlas(track,doc);
+  const bytes=frontageMaps(atlas.data),maps={};
+  const paint=sheet(doc,facadeWidth,facadeHeight),ctx=paint.getContext('2d');
+  const image=ctx.createImageData(facadeWidth,facadeHeight);
+  for(const key of watchMaps){
+    watchSurfacePlane(image.data,bytes,key);
+    ctx.putImageData(image,0,0);
+    maps[key]=await png(paint);
+    if(entries)entries.push([key+'.png',maps[key]]);
+  }
+  return maps;
+}
+
 export async function watchPackage(game,preferences,lang,archive,doc=document){
   const {scene,session}=game,{track,plan}=scene,snap=session.snapshot();
   const camera=session.camera();
@@ -84,16 +98,7 @@ export async function watchPackage(game,preferences,lang,archive,doc=document){
   const entries=[];
   // Read before yielding. WebGL can discard the drawing buffer between frames.
   if(archive)entries.push(['vue.png',await png(canvas)]);
-  const atlas=frontageAtlas(track,doc);
-  const bytes=frontageMaps(atlas.data),maps={};
-  const paint=sheet(doc,facadeWidth,facadeHeight),ctx=paint.getContext('2d');
-  const image=ctx.createImageData(facadeWidth,facadeHeight);
-  for(const key of watchMaps){
-    watchSurfacePlane(image.data,bytes,key);
-    ctx.putImageData(image,0,0);
-    maps[key]=await png(paint);
-    if(archive)entries.push([key+'.png',maps[key]]);
-  }
+  const maps=await watchSurfaces(track,doc,archive?entries:null);
   const glb=encodeWatchModel(scene,maps,{state:snap.s,camera,light,width,height});
   if(!archive)return new Blob([glb],{type:'model/gltf-binary'});
   const data=watchSurvey(scene,snap.s);

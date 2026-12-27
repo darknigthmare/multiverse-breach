@@ -57,6 +57,65 @@ body,body *{box-sizing:border-box}
  #logbar{padding-block:3px}
  #logbar :is(a,button,select){min-height:38px;padding-block:5px}
 }
+#roof-room{
+ background:#081a2b;color:#fff4d8;border:1px solid #607c8b;border-top:3px solid #efc885;
+ border-radius:15px;width:min(910px,calc(100% - 24px));max-height:calc(100dvh - 24px);
+ padding:clamp(12px,2.4vw,25px);overflow:auto;overscroll-behavior:contain;
+}
+#roof-room::backdrop{background:#010a16dd}
+#roof-room header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#roof-room h1{font-size:clamp(1.19em,3.8vw,1.81em);line-height:1.16;margin:3px 0 0}
+#roof-room :is(h1,small,p){overflow-wrap:anywhere}
+#roof-room :is(small,label span){display:block;font-size:.74em;font-weight:770;text-transform:uppercase;letter-spacing:.11em;color:#82ead7}
+#roof-room button,#roof-room select{
+ display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;
+ font:inherit;font-weight:690;text-align:center;background:#113146;border:1px solid #597c8e;
+ border-radius:8px;color:#fff4d8;padding:8px 11px;text-decoration:none;
+}
+#roof-room button:hover{border-color:#82ead7;background:#1a4358}
+#roof-room button:disabled,#roof-room select:disabled{opacity:.55;cursor:progress}
+#roof-room :focus-visible{outline:2px solid #ffdc80;outline-offset:2px}
+#roof-room :is(button,select){min-width:0}
+#roof-room #roof-close{flex:none;color:#91f5de}
+#roof-room #roof-district{background:#fadc94;color:#0c1e2c;grid-column:1/-1}
+#roof-district:hover{filter:brightness(1.12)}
+#roof-grid{display:grid;grid-template-columns:1.07fr 1fr;gap:clamp(12px,2.5vw,25px)}
+#roof-grid *{min-width:0}
+#roof-stage{
+ background:radial-gradient(ellipse at 42% 42%,#466477 0,#223f50 46%,#0b2132 90%);border-radius:11px;
+ border:1px solid #456374;display:grid;grid-template-rows:1fr auto;align-items:center;overflow:hidden;
+}
+#roof-projection{
+ aspect-ratio:1;width:100%;margin:auto;position:relative;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(8.33333% - 1px),#bddddc12 calc(8.33333% - 1px) 8.33333%),
+ repeating-linear-gradient(transparent 0 calc(8.33333% - 1px),#bddddc12 calc(8.33333% - 1px) 8.33333%);
+}
+#roof-projection::before{content:"";position:absolute;inset:66% 13% 8%;border:1px solid #93d6d451;border-radius:50%;background:radial-gradient(#0005,transparent 70%)}
+#roof-preview{display:block;width:100%;height:auto;position:relative}
+#roof-projection span{position:absolute;width:18px;height:18px;top:79.42708%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(#ffdf93,#ffdf93) center/2px 100% no-repeat,linear-gradient(#ffdf93,#ffdf93) center/100% 2px no-repeat;filter:drop-shadow(0 1px 2px #000)}
+#roof-turn{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;gap:8px;padding:8px;background:#061b29cf}
+#roof-turn svg{width:20px;height:20px}
+#roof-turn output{font-variant-numeric:tabular-nums;font-weight:730}
+#roof-controls{display:flex;flex-direction:column;justify-content:center;gap:10px}
+#roof-controls select{width:100%;margin-top:5px;text-align:left;text-overflow:ellipsis;font-size:.95em}
+#roof-pair,#roof-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#roof-room p{font-size:.92em;margin:0;color:#c1d6e5}
+#roof-room #roof-address{color:#ffdc91;font-weight:690}
+#roof-status{color:#83f6dc;font-size:.93em;font-variant-numeric:tabular-nums}
+#roof-status:empty{display:none}
+#roof-room #roof-help{font-size:.82em;line-height:1.5;color:#a6c1cc}
+@media(max-width:735px){
+ #roof-grid{grid-template-columns:1fr}
+ #roof-projection{max-width:320px}
+ #roof-room button,#roof-room select{font-size:.91em;padding-inline:6px}
+ #roof-room header{margin-bottom:10px}
+ #roof-pair{grid-template-columns:1.27fr 1fr}
+}
+@media(max-height:500px) and (min-width:610px){
+ #roof-grid{grid-template-columns:minmax(210px,.95fr) minmax(288px,1fr)}
+ #roof-stage{align-self:start;position:sticky;top:0}
+ #roof-projection{max-width:max(178px,calc(100dvh - 180px))}
+}
 </style>
 </head>
 <body>
@@ -64,6 +123,7 @@ body,body *{box-sizing:border-box}
 <a href="index.html#escale" id="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4l-8 8 8 8M2 12h20"/></svg><span class="long">Bible</span></a>
 <b id="name">Ronde des vigies</b>
 <select id="watch-world" aria-label="Quartier"></select>
+<button id="roofs" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 12 3l10 9M6 9v12h12V9M10 21v-7h4v7"/></svg><span class="long">Toits</span></button>
 <button id="options" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 5h4m5 0h9M3 12h11m5 0h2M3 19h3m5 0h10"/><circle cx="9.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="19" r="2.5"/></svg><span class="long">Affichage</span></button>
 <select id="lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option></select>
 </nav>
@@ -87,6 +147,45 @@ body,body *{box-sizing:border-box}
 <p id="local">Les rondes de la Bible sont conservées sur cet appareil, séparément du jeu. Sans WebGL, le calcul des reflets, des effets et du vent est simplifié.</p>
 <button id="apply" value="apply">Reprendre</button>
 </form>
+</dialog>
+<dialog id="roof-room" aria-labelledby="roof-name">
+<header>
+<div><small id="roof-world"></small><h1 id="roof-name">Atelier des toits</h1></div>
+<button type="button" id="roof-close">Revenir</button>
+</header>
+<div id="roof-grid">
+<section id="roof-stage">
+<div id="roof-projection">
+<canvas id="roof-preview" width="384" height="384" role="img"></canvas>
+<span aria-hidden="true"></span>
+</div>
+<div id="roof-turn">
+<button id="roof-prev" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a9 9 0 1 1 0 6M3 2v7h7"/></svg></button>
+<output id="roof-orientation"></output>
+<button id="roof-next" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 9a9 9 0 1 0 0 6M21 2v7h-7"/></svg></button>
+</div>
+</section>
+<div id="roof-controls">
+<label><span id="roof-location">Secteur</span><select id="roof-sector"></select></label>
+<div id="roof-pair">
+<label><span id="roof-material">Calque</span><select id="roof-layer"></select></label>
+<label><span id="roof-time">Lumière</span><select id="roof-sky">
+<option value="dawn">Aube</option><option value="day">Midi</option><option value="dusk">Couchant</option><option value="night">Nuit</option>
+</select></label>
+</div>
+<p id="roof-address"></p>
+<p id="roof-metrics"></p>
+<div id="roof-actions">
+<button type="button" id="roof-png" data-print="png">Vue · PNG</button>
+<button type="button" id="roof-angles" data-print="angles">8 vues · PNG</button>
+<button type="button" id="roof-glb" data-print="glb">Bâtiment · GLB</button>
+<button type="button" id="roof-zip" data-print="zip">Calques · ZIP</button>
+<button type="button" id="roof-district" data-print="district">Neuf secteurs · ZIP</button>
+</div>
+<output id="roof-status" role="status"></output>
+<p id="roof-help"></p>
+</div>
+</div>
 </dialog>
 <p id="fault" role="alert" hidden></p>
 <script>
