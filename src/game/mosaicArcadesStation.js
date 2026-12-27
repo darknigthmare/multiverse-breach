@@ -1,3 +1,4 @@
+import { scenicPlan, lineStep } from './mosaicArcadesLine.js';
 import { arcWidth, arcHeight, arcX, delta, tileAt, stepsBetween } from './mosaicArcadesGrid.js';
 
 const stations=new WeakMap();
@@ -138,6 +139,7 @@ export function stationContact(plan,s){
 }
 export function stationStep(plan,s,key){
   const {stops}=arcadeStation(plan),turn=s.turn+1;
+  if(s.cab)return lineStep(s,key,stops[s.cab.route.to].dock);
   if(key==='N' && !s.high){
     const stop=stops.find(stop=>(s.level==='hall'?stop.door:stop.till)===s.at);
     if(!stop || s.level==='platform')return s;
@@ -158,9 +160,12 @@ export function stationStep(plan,s,key){
     if(goal.kind==='tool')return {...s,turn,tool:true};
     if(goal.kind==='repair')return {...s,turn,repaired:true};
   }
-  if(s.level==='platform' && s.ticket && ['1','2','3'].includes(key)){
-    const from=stops[stationBay(s)],dest=stops[Number(key)-1];
+  if(s.level==='platform' && s.ticket && ['1','2','3','4','5','6'].includes(key)){
+    const from=stops[stationBay(s)],dest=stops[(Number(key)-1)%3];
     if(from.dock!==s.at || dest===from || departureIn(from,s))return s;
+    if(Number(key)>3){
+      return {...s,turn,cab:{route:scenicPlan(plan,from.k,dest.k),path:[1]}};
+    }
     return {...s,turn,at:dest.dock,stop:s.stop??dest.k};
   }
   return s;

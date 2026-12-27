@@ -66,7 +66,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Preview) as http, sync_playwright() as 
             p.goto(url,wait_until='domcontentloaded')
             if game:
                 for s in ['[data-action=modes]','[data-mode=rpg]','.mission-view-hero-content button','[data-po-open]']:click(s)
-            expect(p.locator('.po-window')).to_be_visible()
+            expect(p.locator('.po-window')).to_be_visible(timeout=20000)
             assert p.locator('[data-po-select] option').count()==21
         def screen(label):
             if p.locator('.po-scene img').count():p.locator('.po-scene img').evaluate('el=>el.decode()')

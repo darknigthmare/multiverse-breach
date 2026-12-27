@@ -63,6 +63,14 @@ export function paintScout(ctx,outfit){
       ctx.fillStyle=mist;ctx.fillRect(-27,-35,3,13);ctx.fillRect(-33,-30,15,3);
       ctx.fillStyle=pearl;ctx.fillRect(-29,-32,7,7);
     }
+    if(outfit.pennant.scenic){
+      // Three glass lenses earned on the upper route, under the silver star.
+      for(let j=0;j<3;j++){
+        ctx.fillStyle=ink;ctx.fillRect(-38+j*6,-21,6,8);
+        ctx.fillStyle='#78ffdf';ctx.fillRect(-37+j*6,-20,4,5);
+        ctx.fillStyle=pearl;ctx.fillRect(-37+j*6,-20,2,2);
+      }
+    }
     ctx.restore();
   }
   if(outfit?.suit)suitLayer(ctx,outfit.suit,false);

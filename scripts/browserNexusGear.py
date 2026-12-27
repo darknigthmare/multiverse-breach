@@ -120,8 +120,48 @@ def verify_guide(browser):
     print('Offline SVG plates and separate PNG sheets OK', flush=True)
 
 
+def verify_patrol(browser, hero, width, reduced=False):
+    page = browser.new_page(viewport=dict(width=width, height=920), has_touch=True,
+                            reduced_motion='reduce' if reduced else 'no-preference')
+    page.on('pageerror', lambda e: errors.append(e.stack[:300]))
+    page.set_default_timeout(45000)
+    page.goto(args.url.rstrip('/') + '/scripts/fixtures/hub-workspaces.html?tab=roster&level=5&palette='
+              + hero + '&lang=fr', wait_until='domcontentloaded')
+    detail = page.locator('details[data-hero="' + hero + '"]')
+    detail.locator('summary').first.tap()
+    detail.locator('.character-wardrobe summary').first.tap()
+    card = detail.locator('.character-wardrobe__card').filter(has=page.locator('.patrol-preview'))
+    card.scroll_into_view_if_needed()
+    card.locator('img').evaluate('async e=>{await e.decode(); if(e.naturalWidth!==240) throw Error(e.src)}')
+    button = card.locator('button').last
+    button.tap()
+    expect(button).to_have_attribute('aria-pressed', 'true')
+    assert page.evaluate('id=>window.__hubQA.model.heroSkins[id]', hero) == 'nexus-outfit-v1:patrol-' + hero
+    card.locator('.patrol-preview select').select_option('run')
+    canvas = card.locator('canvas')
+    animate = card.locator('.patrol-preview button')
+    expect(animate).to_have_count(0 if reduced else 1)
+    page.wait_for_function("""() => {
+      const c=document.querySelector('.patrol-preview canvas');
+      return c && c.getContext('2d').getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3 && v>0).length>3000;
+    }""")
+    if not reduced:
+        before = canvas.evaluate('e=>e.toDataURL()')
+        animate.tap()
+        page.wait_for_function("before=>document.querySelector('.patrol-preview canvas').toDataURL()!==before", arg=before)
+        animate.tap()
+    card.locator('.patrol-preview select').select_option('special')
+    assert card.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    screenshot(card, hero + '-patrol')
+    assert not errors, errors[:2]
+    page.close()
+    print(hero, 'Patrol outfit and motion OK', flush=True)
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
+    verify_patrol(browser, 'bramm_treize', 1280)
+    verify_patrol(browser, 'mousse_noeud', 390, True)
     verify_guide(browser)
     for actor, viewport, language in [('neris_vale', 1280, 'fr'), ('oryn_pell', 390, 'en'), ('sio_lume', 320, 'fr')]:
         verify_roster(browser, actor, viewport, language)

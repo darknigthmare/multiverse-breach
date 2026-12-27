@@ -1,3 +1,5 @@
+import { streetWindow } from './mosaicArcadesElevation.js';
+import { districtRoute } from './districtRpgSites.js';
 import { drawInteriorVista } from './mosaicInteriorVistas.js';
 import { glacierFloor, glacierObstacle, glacierRail, glacierSide, glacierSkyline } from './mosaicGlacierArt.js';
 import { drawArenaBanners, drawInteriorSign } from './mosaicInteriorSigns.js';
@@ -833,6 +835,10 @@ export function drawInteriorRoom(ctx,room,upper=false,banners=null){
     ctx.save();ctx.translate(dir===1?0:416,row*32);ctx.scale(dir,1);
     sideWall(b,row);
     ctx.restore();
+  }
+  const route=districtRoute(room.world);
+  if(route)for(const x of [1,385]){
+    streetWindow(ctx,room.world,route[1],upper?2:x===1?0:1,x,112,30,55,b.p[6]);
   }
   if(banners)drawArenaBanners(ctx,b,banners);
   railing(b);

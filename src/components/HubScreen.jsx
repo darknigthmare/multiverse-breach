@@ -73,6 +73,7 @@ import { getExtinctionFighterProfile } from '../game/extinctionFighterProfiles.j
 import { equipExtinctionFieldPickup, holsterExtinctionFieldWeapon, restoreExtinctionFieldWeapon, getExtinctionFieldWeaponReadout, clearExtinctionFieldEquipment } from '../game/extinctionFieldEquipment.js';
 import { getExtinctionAimReadout, drawExtinctionAimReticle } from '../game/extinctionAimReadout.js';
 import { drawExtinctionWorld } from '../game/extinctionWorld.js';
+import { ExtinctionWebGL } from '../game/extinctionWebGL.js';
 import { getExtinctionGuidance, drawExtinctionRouteRadar, selectExtinctionGuidance } from '../game/extinctionGuidance.js';
 import { drawExtinctionHazardRadar, getExtinctionHazardAlert, drawExtinctionHazardAlert } from '../game/extinctionHazards.js';
 import { getExtinctionArena, getExtinctionPassage, crossExtinctionPassage, getExtinctionSwitch, openExtinctionShutter, projectExtinctionPoint, hasExtinctionSight, advanceExtinctionPlayer, advanceExtinctionPursuit, placeExtinctionEntity, jumpExtinction } from '../game/extinctionArena.js';
@@ -4047,6 +4048,25 @@ function ExtinctionRoyale({
   const fpsHandsRef = useRef(null);
   const fpsProjectileRef = useRef(null);
   const fpsBackdropRef = useRef(null);
+  const [fpsView, setFpsView] = useState(() => {
+    try { return localStorage.getItem('mb.extinction.renderer') === 'webgl' ? 'webgl' : 'classic'; }
+    catch { return 'classic'; }
+  });
+  const [fpsStatus, setFpsStatus] = useState('idle');
+  const fpsRendererRef = useRef(null);
+  const fpsUseWebGL = useRef(false);
+  // Keep the frame loop, controls and simulation clock mounted across switches.
+  useEffect(() => {
+    fpsUseWebGL.current = fpsView === 'webgl';
+    if (fpsUseWebGL.current && (!fpsRendererRef.current || fpsRendererRef.current.status === 'failed')) {
+      fpsRendererRef.current?.dispose();
+      fpsRendererRef.current = new ExtinctionWebGL(setFpsStatus);
+    }
+  }, [fpsView]);
+  useEffect(() => () => {
+    fpsRendererRef.current?.dispose();
+    fpsRendererRef.current = null;
+  }, []);
   const simulationClockRef = useRef(null);
   const aimPointerRef = useRef(emptySceneAim());
   const sceneInputsRef = useRef(createSceneInputs(['forward','back','strafeLeft','strafeRight','turnLeft','turnRight']));
@@ -4825,7 +4845,8 @@ function ExtinctionRoyale({
       const margin = getExtinctionMargin(state);
       const alert = getExtinctionHazardAlert(state, margin, lang);
       const route = getExtinctionGuidance(state, lang);
-      drawExtinctionWorld(ctx, state.phase === 'ready' ? preview : state, fpsBackdropRef.current, margin, alert, lang, route);
+      drawExtinctionWorld(ctx, state.phase === 'ready' ? preview : state, fpsBackdropRef.current, margin, alert, lang, route,
+        fpsUseWebGL.current ? fpsRendererRef.current : null);
       if (margin?.damage) {
         ctx.fillStyle = `rgba(255,255,255,${Math.min(0.22, (0.64 - state.zone) * 0.5)})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -5373,8 +5394,31 @@ function ExtinctionRoyale({
     };
   })();
 
+  const fpsRendering = fpsView === 'webgl' && fpsStatus === 'ready' ? 'webgl' : 'classic';
+  const renderingOptions = (
+    <label className="extinction-destination">
+      <strong>{lang === 'fr' ? 'Rendu du terrain' : 'Arena rendering'}</strong>
+      <select value={fpsView} data-fps-renderer="" aria-label={lang === 'fr' ? 'Rendu du terrain' : 'Arena rendering'}
+        onChange={event => {
+          const value = event.target.value;
+          setFpsView(value);
+          try { localStorage.setItem('mb.extinction.renderer', value); } catch { /* Session only */ }
+        }}>
+        <option value="classic">{lang === 'fr' ? 'Classique · Canvas' : 'Classic · Canvas'}</option>
+        <option value="webgl">{lang === 'fr' ? '3D · WebGL et lumières dynamiques' : '3D · WebGL and dynamic lighting'}</option>
+      </select>
+      {fpsView === 'webgl' && fpsStatus !== 'ready' && <small role="status">{
+        fpsStatus === 'failed'
+          ? (lang === 'fr' ? 'WebGL indisponible. Rendu classique actif.' : 'WebGL unavailable. Classic rendering active.')
+          : fpsStatus === 'lost'
+            ? (lang === 'fr' ? 'Rendu classique actif en attendant la restauration de WebGL.' : 'Classic rendering active until WebGL recovers.')
+            : (lang === 'fr' ? 'Activation 3D à la prochaine image.' : 'Enabling 3D on the next frame.')
+      }</small>}
+    </label>
+  );
+
   return (
-    <div data-viewmodel={viewmodel.id} data-fps-mode={runMode} style={{ '--fps-accent': arena.accent }} className={`glass-panel nexus-play-panel extinction-panel ${runActive || runEnded ? 'extinction-panel-active' : ''} ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
+    <div data-viewmodel={viewmodel.id} data-fps-mode={runMode} data-fps-rendering={fpsRendering} data-fps-status={fpsStatus} style={{ '--fps-accent': arena.accent }} className={`glass-panel nexus-play-panel extinction-panel ${runActive || runEnded ? 'extinction-panel-active' : ''} ${hudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={hudTheme} mode="fps" />
       <ImmersiveDrawer open={Boolean(runtimeError)} onClose={recoverRun} lang={lang} title={lang === 'fr' ? 'Affichage Extinction interrompu' : 'Extinction display interrupted'}>
         <p>{lang === 'fr' ? 'La simulation est arrêtée. Cet incident n’attribue aucune récompense supplémentaire. Retourne à la préparation pour relancer une run.' : 'The simulation has stopped. This incident grants no additional rewards. Return to preparation to start a new run.'}</p>
@@ -5383,6 +5427,7 @@ function ExtinctionRoyale({
       </ImmersiveDrawer>
       <ImmersiveDrawer open={intelOpen} onClose={() => setIntelOpen(false)} lang={lang} title={lang === 'fr' ? 'Directive et commandes' : 'Directive and controls'}>
         <p>{objectives[runMode]}</p>
+        {runActive && renderingOptions}
         {runSnapshot.operator && <><p>{duoBrief(lang)}</p><p>{duoSupport(lang)}</p></>}
         {intelOpen && <ExtinctionArenaPlan arena={runActive ? stateRef.current.arena : arena} lang={lang} state={stateRef.current}
           onGuide={choice => selectExtinctionGuidance(stateRef.current, choice)} />}
@@ -5444,6 +5489,7 @@ function ExtinctionRoyale({
             </button>)}
           </div>
           {!runActive && !runEnded && <>
+            {renderingOptions}
             <div className="extinction-layout" role="group" aria-label={lang === 'fr' ? 'Choix du terrain' : 'Arena selection'}>
               {['classic', 'switches'].map(id => <button type="button" key={id} data-fps-layout={id}
                 aria-pressed={(arena.layout || 'classic') === id} onClick={() => setLayout(id)}>
@@ -5539,6 +5585,8 @@ function ExtinctionRoyale({
               </b>}
             </span>
             {runSnapshot.statusText && <small>{runSnapshot.statusText}</small>}
+            {runActive && !intelOpen && fpsView === 'webgl' && ['lost', 'failed'].includes(fpsStatus) &&
+              <small role="status">{lang === 'fr' ? 'WebGL indisponible · Rendu classique actif' : 'WebGL unavailable · Classic rendering active'}</small>}
             {runActive && runSnapshot.operator && <ExtinctionDuo view={runSnapshot.operator}
               onKey={pressConsoleKey} paused={sessionPaused || intelOpen} lang={lang}/>}
             {runActive && runSnapshot.relay?.status !== 'disabled' && runSnapshot.relay && <div className="extinction-relay-status" data-relay-status={runSnapshot.relay.status}>

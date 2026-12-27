@@ -1,8 +1,11 @@
-import React,{useEffect,useEffectEvent,useRef,useState} from 'react';
+import React,{useEffect,useEffectEvent,useMemo,useRef,useState} from 'react';
 import { glide, replayFlight, flightRoute, redRow, span, arrows, keys, postalLedger, deliverLetter, resumeLetter } from '../game/swallows.js';
 import { posts, lastPost, sectors } from '../game/swallowLetters.js';
 import CopperLine from './CopperLine.jsx';
 import { wireRecord, wireLedger } from '../game/copperLine.js';
+import NightTrain from './NightTrain.jsx';
+import { trainBook } from '../game/nightTrain.js';
+import { nightDispatches } from '../game/nightDispatches.js';
 import quay from '../assets/quai-zero.png';
 import './PostOffice.css';
 
@@ -89,6 +92,8 @@ function Letters({visible,progress,update,lang,standalone,close}){
   const box=review||state.delivered||record.last;
   const wiring=page==='wire';
   const wires=wireLedger(progress,visible,ledger.records);
+  const book=useMemo(()=>trainBook(progress,visible),[progress,visible]);
+  const train=book.rows.get(id)?.[box];
   const route=wireRecord(progress,field,box,record);
   const finished=page==='result';
   const flying=page==='flight';
@@ -101,10 +106,14 @@ function Letters({visible,progress,update,lang,standalone,close}){
   const name=t('Les hirondelles du quai Zéro','Swallows of Platform Zero');
   const count=field.sparks.filter((_,k)=>state.mask&(1<<k)).length;
   useEffect(()=>{
+    if(page==='night')return;
     const heading=title.current;
     heading.focus({preventScroll:true});
     heading.closest('.po-window').scrollTop=0;
   },[page,paused,id,full]);
+  function board(key=id,b=box){
+    pick(key);show(b);setPage('night');pause(false);setPath('');zoom(false);
+  }
   function desk(key){
     pick(key);setPage('desk');say('');setPath('');pause(false);show(null);
   }
@@ -145,6 +154,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
   // An undo can disable the focused button. The browser then targets the
   // document for the next key. Only the open dialog owns flight commands.
   const command=useEffectEvent(e=>{
+    if(page==='night')return;
     if(e.ctrlKey||e.altKey||e.metaKey||(e.target.tagName==='SELECT' && e.key!=='Escape'))return;
     const key=e.key.toLowerCase(),dir={arrowup:'U',arrowright:'R',arrowdown:'D',arrowleft:'L'}[key];
     if(key!=='escape' && (!flying || !(dir || ['p','backspace'].includes(key))))return;
@@ -165,6 +175,8 @@ function Letters({visible,progress,update,lang,standalone,close}){
     t('À chaque nom inscrit répond un secret confié. Lise garde une table libre pour les deux sortes de courrier.','Every name entered has a secret in reply. Lise keeps a desk open for both kinds of mail.'):
     archive*2>done?t('Au matin, les voisins lisent le journal des arrivées à haute voix devant le quai.','In the morning neighbours read the arrivals gazette aloud on the platform.'):
       t('À l’aube, Lise trouve des enveloppes sous sa porte. Chaque famille a répondu de sa main.','At dawn Lise finds envelopes under her door. Every family wrote back in its own hand.');
+  if(page==='night'&&train)return <NightTrain key={id+box} post={post} visible={visible} book={book}
+    update={update} i={i} box={box} img={img} jump={desk} close={()=>setPage('desk')}/>;
   return <div className="po-window" data-po-page={page} data-po-world={id}>
     <header>
       <div>
@@ -174,7 +186,7 @@ function Letters({visible,progress,update,lang,standalone,close}){
       <button type="button" onClick={back} data-po-back>{wiring||full||finished?t('Retour','Back'):flying?(paused?t('Reprendre','Resume'):'Pause'):standalone?t('Fermer','Close'):t('Quitter','Exit')}</button>
     </header>
     {wiring?<CopperLine post={post} progress={progress} update={update} box={box} i={i} img={img}
-      total={visible.length} ledger={wires} close={back}/>:
+      total={visible.length} ledger={wires} close={back} board={()=>board()}/>:
     full?<img className="po-full" src={box?img:quay} alt={post.place[i]}/>:
     paused?<section className="po-break">
       <h3>{t('Courrier en attente','Mail on hold')}</h3>
@@ -241,6 +253,9 @@ function Letters({visible,progress,update,lang,standalone,close}){
         {route&&<button className="wire-start" data-wire-start={box} onClick={()=>setPage('wire')}>
           {route.done?'✓ ':''}{t('Le fil de cuivre','The copper wire')} · {box} · {route.done?t('Relire','Read'):route.path?t('Reprendre','Continue'):t('À pied','On foot')} →
         </button>}
+        {train&&<button className="nt-launch" data-night-start={box} onClick={()=>board()}>
+          {train.draft?t('Reprendre','Continue'):train.latest?'✓':t('Combat','Battle')} · {nightDispatches[id].name[i]} →
+        </button>}
         {wires.lines>0&&<small>{t('Lignes reliées','Connected lines')} · {wires.lines} / {visible.length*2}</small>}
         {finished&&next&&<button className="po-go" data-po-next onClick={()=>desk(next.id)}>{t('Lettre suivante','Next letter')} →</button>}
         {canPlay?<button onClick={begin} data-po-start className={finished&&next?'':'po-go'}>
@@ -248,6 +263,21 @@ function Letters({visible,progress,update,lang,standalone,close}){
           <p>{post.sector===4?t('Livre une lettre dans chaque monde disponible.','Deliver one letter in every available world.'):
             t('Livre des lettres dans les secteurs précédents. Objectif cumulé de ','Deliver mail in the earlier sectors. Cumulative target of ')+post.sector*3+'.'}</p>}
         {draft&&!ready&&<button onClick={()=>desk(draft.id)}>{t('Vol en attente','Saved flight')} · {visible.find(p=>p.id===draft.id).world}</button>}
+        {wires.lines>0&&<details className="nt-book">
+          <summary>{t('Le train des noms rayés','The train of crossed-out names')} · {book.wins} / {visible.length*2}</summary>
+          <p className="po-caption">{t('Termine le fil de cuivre pour monter sur le toit. ✦ Gardien · ◆ Victoire · ✓ En cours','Finish the wire to climb onto the roof. ✦ Guardian · ◆ Won · ✓ In progress')}</p>
+          <p>{t('Fins','Endings')} · {book.branches} / {visible.length*4} · {t('Sans faute','Flawless')} · {book.perfect}</p>
+          <div>{visible.map(dest=><div key={dest.id} className="nt-station">
+            <button className="nt-stop" onClick={()=>desk(dest.id)}>{nightDispatches[dest.id].guardian?'✦ ':''}{dest.place[i]}</button>
+            {['A','B'].map(b=>{
+              const seat=book.rows.get(dest.id)[b];
+              return <button key={b} disabled={!seat} data-night-seat={dest.id+'-'+b} className={seat?.latest?'nt-star':''}
+                aria-label={dest.place[i]+' · '+b} onClick={()=>board(dest.id,b)}>
+                {b}{seat?.draft?' ✓':seat?.latest?' ◆':''}
+              </button>;
+            })}
+          </div>)}</div>
+        </details>}
         <details className="po-album">
           <summary>{t('Album des timbres','Stamp album')} · {ledger.stamps} / {visible.length*2}</summary>
           <div>

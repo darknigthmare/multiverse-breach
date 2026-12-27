@@ -10,6 +10,71 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
 
+## Ajouts depuis `884e12c05`
+
+[Explorer Extinction en 3D](extinction.html) · [Piloter une navette](interieurs.html?world=Neon%20Requiem&arcades=1) · [Essayer la tenue de Mirelle](costumes.html#arca_mirelle) · [Embarquer au quai Zéro](courrier.html)
+
+Sur le parvis du Nexus, les plaques des ateliers reprennent le tracé des épreuves de quartier. Les mêmes motifs voyagent sur les navettes. À la tombée du jour, les lignes de cuivre portent une alerte de Lise. Quelqu’un découpe les noms dans la liste des voyageurs.
+
+| Mesure | Couverture | Comment la lire |
+| --- | ---: | --- |
+| Extinction · maillages des terrains Résonance | 2 100 / 2 100 · 100 % | Quatre variantes par quartier |
+| Extinction · configurations contrôlées dans Chromium | 24 / 24 · 100 % | Échantillon de 20 configurations de base et 4 Résonances |
+| Cité · reliefs locaux des portes | 525 / 525 · 100 % | Cinq étapes réelles gravées à chaque entrée |
+| Cité · itinéraires de pilotage | 3 150 / 3 150 · 100 % | Six liaisons orientées par quartier |
+| Cité · quartiers testés visuellement en pilotage | 4 / 525 · 0,76 % | Les vues initiales des 525 quartiers ont aussi été contrôlées automatiquement |
+| Vestiaire · deuxième tenue Nexus en pied | 81 / 81 · 100 % | 78 créations et trois tenues de la Veille |
+| Vestiaire · positions exportables | 3 888 / 3 888 · 100 % | Huit actions de six images par tenue |
+| Vestiaire · personnages avec au moins une tenue fixe | 84 / 1 912 · 4,39 % | Les secondes tenues augmentent les choix des OC déjà couverts |
+| Train · duels avec un scénario local | 21 / 21 · 100 % | Quatre gardiens et un duel final compris |
+| Train · issues vérifiées dans le guide | 84 / 84 · 100 % | Deux adresses et deux décisions par lieu, 42 conclusions narratives locales |
+| Train · illustrations de récit | 3 / 3 · 100 % | Une ouverture et deux fins illustrées |
+
+Chaque tableau des sections antérieures décrit son propre relevé. Les couvertures ci-dessus mesurent des fonctions, des données ou des tests distincts. Elles ne s’additionnent pas. Les images des quartiers sont assemblées à partir de familles architecturales partagées. Le contrôle visuel d’une traversée dans les 521 autres quartiers reste à faire.
+
+[Technique et règles du FPS](TERRAINS.md#zone-dextinction--terrain-3d) · [Commandes des Arcades](CITE.md#arcades--la-ligne-panoramique)
+
+### Le train des noms rayés
+
+**Dans la Cité**, rejoins le bureau des hirondelles. Après une livraison, descends à pied, relie les trois contacts de la boîte choisie et rejoins le fanion. Depuis le résultat de la ligne ou la lettre, monte sur le toit. Le registre du train au bureau regroupe les combats disponibles et les fins obtenues. Dans le guide, les essais restent sur cet appareil, séparés de la partie.
+
+**Le dilemme de Lise.** En appelant les voyageurs à voix haute, le quai peut retrouver les disparus. Certains risquent pourtant d’être reconnus par des gens qu’ils fuient. Une fois la première aile brisée, choisis la cloche ou le voile. Chaque correspondant répond à sa manière. Les deux réponses peuvent être conservées dans le même carnet.
+
+| Commande | Effet sur le toit |
+| --- | --- |
+| Flèches gauche et droite | Change de voie. Une esquive rapporte une étincelle. Rejoindre la pointe dorée inflige deux dégâts. |
+| F | Tire pour un dégât, ou quatre et une étincelle depuis la voie dorée. |
+| G | Pare sur une croix rouge. Renvoie deux dégâts et récupère deux étincelles. Impossible deux tours de suite ou contre une perforation. |
+| X | Consomme trois étincelles et protège du coup. La boîte A donne une salve à six dégâts. La boîte B donne un refuge à quatre dégâts et deux points de soin. |
+| C ou V | La cloche charge la réserve et renforce la parade. Le voile rend trois points de vie et réduit les blessures suivantes d’un point. |
+| Échap | Referme l’illustration ou retourne au quai. La dernière action valide est conservée. |
+
+Le temps s’arrête entre deux décisions. La voie rouge frappe après ton action, y compris au tour où une aile casse. Dans les secteurs suivants, l’adversaire apprend la poursuite, la perforation puis la décharge des étincelles. Bats au moins une fois chaque gardien visible pour affronter les trois phases du Poinçon. Dans la dernière gare, gagne les deux décisions pour la même boîte pour découvrir la coda.
+
+**Le billet.** Télécharge ton souvenir en SVG sur l’écran de victoire. Lis les trous de gauche à droite, du premier au dernier tour. Les trois lignes correspondent aux trois voies et les perforations rouges indiquent les blessures. La série de lettres reproduit les commandes, avec L et R pour les déplacements. Le meilleur trajet de chaque branche privilégie les coups évités puis le nombre de tours. Le registre recalcule chaque résultat depuis les commandes et les preuves de livraison et de câblage.
+
+Les dialogues se trouvent dans `src/game/nightDispatches.js`, les règles dans `src/game/nightTrain.js`. Les scènes indépendantes sont [le Poinçon](../../src/assets/train-poincon.png), [la cloche](../../src/assets/train-cloche.png) et [le voile](../../src/assets/train-voile.png). Pour tester, exécute `npm run test:post` puis `npm run test:night` avec Chromium, Playwright et les décors locaux. Le scénario navigateur commence après les livraisons et les marches. Il lance les combats par les commandes du guide.
+
+### Vestiaire · Les patrouilles du Nexus
+
+| Mesure vérifiable | Couverture |
+| --- | ---: |
+| Personnages originaux disposant d’une seconde tenue incluse | 3 → **81/81 · 100 %** |
+| Nouvelles silhouettes équipables, en plus des trois Veilles des embruns | **78/78 · 100 %** |
+| Secondes tenues avec huit mouvements dans le moteur et la Bible | **81/81 · 100 %** |
+| Cases d’animation exportables, six par mouvement | **3 888/3 888 · 100 %** |
+| Univers des porteurs de ces secondes tenues | **24/24 · 100 %** |
+
+Dans le vestiaire, sélectionner un mouvement sur la deuxième tenue, puis choisir **Animer** ou **Équiper**. Avec les mouvements réduits, le sélecteur conserve une pose lisible par action. Les anciennes sélections, les palettes, les accessoires et les caractéristiques de combat sont conservés.
+
+Les 78 créations associent 29 coiffures ou couvre-chefs, 12 coupes, 12 formes de dos, 35 outils et 9 emblèmes avec un nom et un récit en français et en anglais. La Fileuse des quais de Mirelle transforme des horaires en cartes. La Pèlerine du zénith de Nova suspend ses mesures de parallaxe à une hampe. Les trois tenues de Thalassa gardent leurs pièces originales, articulées séparément.
+
+Dans la [Bible des costumes](costumes.html#arca_mirelle), filtrer les fiches par **Deuxième tenue animée**. Le lecteur hors ligne permet de sélectionner un mouvement, de faire défiler ses six images, d’exporter le SVG de l’image affichée ou la planche PNG transparente de 1 440 × 2 400 pixels. Les huit lignes correspondent au repos, à la course, à l’attaque, à la garde, à la spéciale, à l’impact, au saut et à la pose à terre. Chaque cellule mesure 240 × 300 pixels avec une ligne de pied à 292. Le moteur gère le déplacement du saut et conserve la dernière pose à terre. Les gestes reposent sur des articulations communes. Plusieurs images peuvent se répéter pendant une tenue de pose.
+
+Les 100 % concernent les **secondes tenues des 81 originaux**. Les premiers costumes restent sur leur support antérieur. Ces ajouts portent les tenues Nexus à **162** pour les mêmes porteurs. Le nombre de personnages équipables avec un corps complet reste donc inchangé.
+
+Contrôles reproductibles avec `node scripts/bibleCostumes/patrol.mjs --check`, `node --test scripts/nexusPatrol.test.mjs scripts/wardrobeAccessories.test.mjs`, puis `python3 scripts/bibleCostumes/exportPatrol.py --output patrouilles.zip` pour produire les 81 planches depuis la Bible locale. Le script `scripts/browserNexusGear.py` teste le vrai vestiaire dans Chromium avec les mouvements normaux et réduits.
+
 ## Ajouts depuis `024e7c1e`
 
 [La gare des trois comptoirs](CITE.md#la-gare-des-trois-comptoirs) · [La veille des embruns](#vestiaire--veille-des-embruns) · [Escorte, rivaux et binôme](TERRAINS.md#traques-kart-et-extraction-en-binôme) · [Le fil de cuivre](#le-fil-de-cuivre) · [Éclairage du Kart](TERRAINS.md#éclairage-cinéma-du-kart-3d)

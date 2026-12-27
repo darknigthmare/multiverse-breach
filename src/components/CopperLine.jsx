@@ -76,7 +76,7 @@ function LineMap({field,state,img,move}){
   </div>;
 }
 
-export default function CopperLine({post,progress,update,box,i,img,total,ledger,close}){
+export default function CopperLine({post,progress,update,box,i,img,total,ledger,close,board}){
   const {field,id}=post;
   const t=(fr,en)=>i?en:fr;
   const saved=wireRecord(progress,field,box);
@@ -146,7 +146,11 @@ export default function CopperLine({post,progress,update,box,i,img,total,ledger,
         {ledger.lines===total*2&&<p data-wire-both>{t('Deux coups de clé. Lise passe la sacoche à l’Ancre et monte enfin dans le train.','Two taps on the key. Lise hands the bag to the Anchor and finally boards the train.')}</p>}
       </article>
     </div>
-    <aside>{[0,1,2].map(voice)}
+    <aside>
+      <button className="nt-launch" data-night-start={box} onClick={board}>
+        {t('Combat · Le train des noms rayés','Battle · The train of crossed-out names')} →
+      </button>
+      {[0,1,2].map(voice)}
       <div className="po-actions">
         <button data-wire-replay onClick={()=>commit('')}>{t('Refaire le trajet','Replay route')}</button>
         <button className="po-go" onClick={close}>{t('Retour au quai','Back to platform')}</button>

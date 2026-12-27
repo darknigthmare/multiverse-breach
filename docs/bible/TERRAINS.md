@@ -587,3 +587,24 @@ Dans Chromium avec SwiftShader, scène de 960 × 540 px au Nexus, quatre châssi
 Les deux premières scènes rendent 25 844 triangles. La baisse de 51,30 % des appels à géométrie égale vient du regroupement des 80 particules. La dernière scène inclut le coût des ombres et du sillage de dérapage. Le contrôle séparé dans le garage utilise les pilotes chargés.
 
 Lancer `npm run test:kart-lighting` avec Chromium et Playwright pour vérifier les profondeurs, les compteurs, le changement de qualité, la perte et la restauration du contexte puis le repli sans extension et sans cible d’ombres. Pour examiner les images, utiliser `npm run test:kart-lighting -- --output /tmp/kart-lighting`. Les calculs de trajectoire et de projection sont couverts par `npm run test:kart`.
+
+### Zone d’Extinction — terrain 3D
+
+Dans la préparation, ouvrir **Rendu du terrain** et sélectionner **3D · WebGL et lumières dynamiques**. En partie, **Directive · commandes** suspend l’action et donne accès au même réglage. La préférence reste sur cet appareil lorsque le navigateur autorise le stockage local. Le premier lancement utilise le rendu classique.
+
+Dans la Cour des relais, les poutres lumineuses encadrent les allées latérales. Les chevrons des tremplins et les marques de guidage suivent le sol. La lueur de la balise active et celle de la menace la plus proche se reflètent sur le métal. Le tir réchauffe brièvement le sol, le scan le teinte de cyan. L’option système de réduction des animations neutralise les pulsations et l’éclair de tir du terrain. Les cercles de mission, la Marge Blanche et les failles conservent leurs effets de jeu.
+
+Le sol, les murets, les pylônes et les portes reprennent les dimensions des collisions. Les deux galeries suspendues restent hors de portée. Les motifs de surface servent d’albédo. Une carte d’ombres directionnelle de 1 024 × 1 024 est recalculée lors d’un changement de géométrie, notamment à l’ouverture d’une porte. Quatre sources locales au maximum éclairent le terrain. Le brouillard dépend de la distance et la conversion filmique limite les hautes lumières. Le panorama, les six silhouettes ennemies, les objets, les mains ou leur schéma, le viseur et le HUD gardent leurs calques séparés. Les silhouettes disparaissent derrière les obstacles à la hauteur du couvert.
+
+La perte de WebGL rend la main au rendu classique sans changer de partie. La scène 3D est reconstruite si le navigateur rétablit le contexte. Un échec de démarrage laisse le rendu classique actif, avec un message dans le menu. Le test Chromium utilise SwiftShader. Il ne certifie ni le débit sur GPU physique ni la compatibilité avec tous les mobiles.
+
+| Périmètre vérifié | Résultat |
+| --- | ---: |
+| Arènes de base et états des portes, quatre variantes et quatre positions des deux portes par variante | 20/20 · **100 %** |
+| Maillages de Résonance avec sol, couverts et projection des ombres, 525 univers × 4 variantes | 2 100/2 100 · **100 %** |
+| Configurations rendues en WebGL sous Chromium, les 20 précédentes et les quatre Résonances du Nexus | 24/24 · **100 %** |
+| Pannes simulées avec retour visuel au rendu classique, WebGL bloqué, cible d’ombre indisponible et perte de contexte | 3/3 · **100 %** |
+
+Ces décomptes mesurent la couverture géométrique et les scénarios testés. Les 2 100 maillages ne représentent pas 2 100 illustrations originales ni 2 100 parcours joués jusqu’au bout. Les sources locales éclairent les surfaces. Seule la lumière directionnelle projette une carte d’ombres. Pour reproduire le contrôle, lancer `node --test scripts/extinctionWebGL.test.mjs`, puis `python3 scripts/browserExtinctionWebGL.py` avec Chromium et Playwright.
+
+[Explorer l’arène hors ligne](extinction.html) · Déplace-toi avec les flèches ou les touches tactiles. Actionne un interrupteur, saute un muret et compare l’éclairage au même emplacement. Les cibles sont des leurres fixes et le tir sert à examiner la lumière. Pour jouer les vagues et les objectifs, lance Zone d’Extinction dans le jeu.

@@ -2777,3 +2777,27 @@ Les six agents de chaque gare alternent guichet, inspection, déplacement et pau
 Ces chiffres mesurent les trajets et la validité des preuves de parcours. Les 1 050 plans proviennent de quatre familles architecturales adaptées aux onze styles des intérieurs, avec palettes, vitrages, silhouettes de quartier, mobilier et navettes en pixel art. Chaque étage présente 525 configurations de collision distinctes. Le contrôle visuel par échantillon porte sur quatre quartiers.
 
 L’essai hors ligne se lance dans [les intérieurs](interieurs.html?world=Neon%20Requiem&arcades=1&lang=fr). Il conserve les insignes uniquement pendant la session du guide. Les parcours se vérifient avec `node --test scripts/mosaicArcades*.test.mjs` et `python3 scripts/bibleCite/arcades.py --station --roofs`. Pour inclure les entrées physiques de la Cité, ajouter `--url` avec l’adresse locale de la page de test `scripts/fixtures/city-extinction.html`.
+
+### Arcades · la ligne panoramique
+
+Dans chaque quartier, les deux portes d’atelier exposent le tracé des cinq étapes de l’épreuve de rue. Le point bleu indique le départ, l’ambre l’arrivée. Retrouve cette gravure dans les ateliers et sur le mur du fond des trois boutiques. Les vitres des salles, les façades et les verrières de la gare reprennent les silhouettes du quartier. À bord, les trois comptoirs apparaissent dans le paysage entre le ciel, les rails et les poutrelles du premier plan.
+
+1. Rejoins la gare par le comptoir violet avec **N**. Suis la receveuse avec **G**, demande ton billet avec **E** et descends au quai avec **H**. **N** te guide jusqu’au départ. Si le signal est rouge, avance l’horloge avec **T** ou allume le phare des toits avant de prendre ton billet.
+2. Choisis l’arrêt à l’écran. **1**, **2**, **3** gardent le trajet direct. **4**, **5**, **6** permettent de piloter vers les mêmes arrêts. Le plan de la cabine montre les trois voies, les barrières rouges et la prochaine travée encadrée de blanc.
+3. **↑**, **→** ou **↓** font avancer d’une travée en montant, en restant à niveau ou en descendant. Une voie bloquée ne coûte aucun tour. Vise les lentilles dorées aux travées 3, 7 et 11. **←** recule d’une travée et rend la lentille que tu quittes. **C** te ramène sur le quai de départ avec ton billet. Chaque déplacement ou retour au quai coûte un tour. **P** suspend la partie.
+4. Franchis la quinzième travée avec les trois lentilles, rétablis le courant à la station en panne et livre le colis à la porte opposée. Le fanion porte alors trois éclats turquoise. Une lentille manquée ? Reprends le pilotage avant de terminer ta tournée. Les filtres *Panorama* de l’atlas recensent les sens encore à conduire et les records validés. Chaque record ◈ mesure la tournée entière et reste indépendant des records de vitesse, dorure, phare et réparation.
+
+| Vérification | Couverture |
+| --- | ---: |
+| Tracés de rue distincts gravés sur les deux entrées | 525/525 quartiers · 100 % |
+| Portes des ateliers habillées | 1 050/1 050 · 100 % |
+| Habillages de navette rattachés au biome | 24/24 biomes · 9 familles · 100 % |
+| Liaisons orientées avec parcours distinct et trois lentilles accessibles | 3 150/3 150 · 100 % |
+| Tournées dorées, panorama et réparation sans phare | 1 050/1 050 · 100 % · 174 à 225 tours |
+| Tournées dorées, panorama, phare et réparation | 1 050/1 050 · 100 % · 254 à 326 tours sur 480 |
+
+Les bâtiments réemploient les motifs architecturaux des quartiers. Le tracé, les couleurs et les noms viennent des données de chaque lieu. Les neuf familles de portes et de véhicules sont communes à plusieurs quartiers. Les pourcentages portent sur la couverture des fonctions et les parcours simulés. Le contrôle visuel en partie a porté sur quatre quartiers, en français et en anglais, avec clavier et commandes tactiles dans Chromium.
+
+[Essayer les Arcades de Neon Requiem](interieurs.html?world=Neon%20Requiem&arcades=1&lang=fr) fonctionne hors ligne avec les records de la session d’essai. Les parcours se vérifient avec `node --test scripts/mosaicArcades*.test.mjs` puis `python3 scripts/bibleCite/arcades.py --scenic --roofs`. Pour inclure les portes de la Cité, ajouter `--url` avec l’adresse locale de `scripts/fixtures/city-extinction.html`.
+
+La commande `python3 scripts/bibleCite/exportPanoramas.py panoramas.zip` crée une nouvelle archive. Chaque dossier contient la vue initiale 480 × 288, le ciel, les façades, la navette, les deux portes et un fichier `ligne.json` avec les six itinéraires. Les éléments détourés gardent leur transparence et les points d’ancrage figurent dans le guide de l’archive.

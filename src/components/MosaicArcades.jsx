@@ -10,10 +10,12 @@ import { arcadeStation, stationBay, stationExit } from '../game/mosaicArcadesSta
 import { paintStationBase } from '../game/mosaicArcadesStationArt.js';
 import { stationText } from './MosaicArcadesStationText.js';
 import { StationStops } from './MosaicArcadesStation.jsx';
+import { MosaicArcadesLine } from './MosaicArcadesLine.jsx';
+import { lineProgress } from '../game/mosaicArcadesLine.js';
 import './MosaicArcades.css';
 
 const keys={arrowleft:'L',arrowright:'R',arrowup:'U',arrowdown:'D',a:'L',q:'L',d:'R',z:'U',w:'U',s:'D',
-  n:'N',1:'1',2:'2',3:'3',e:'E',h:'H',g:'G',r:'R',t:'W'};
+  n:'N',1:'1',2:'2',3:'3',4:'4',5:'5',6:'6',c:'C',e:'E',h:'H',g:'G',r:'R',t:'W'};
 const controls=[['L','←','Gauche','Left'],['U','↑','Haut','Up'],['D','↓','Bas','Down'],['R','→','Droite','Right']];
 
 function View({plan,s,previous,progress,walk,frozen,title}){
@@ -91,6 +93,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
   const [paused,setPaused]=useState(false),[queue,setQueue]=useState(''),[hint,setHint]=useState('');
   const frozen=paused||sessionPaused;
   const {s,moves,previous}=trip;
+  const inCab=!!s.cab;
   const goal=arcadeGoal(plan,s),close=atArcadeGoal(plan,s),exit=atArcadeExit(plan,s);
   const local=s.level?stationText(plan,s,lang):null;
   const bay=local?arcadeStation(plan).stops[stationBay(s)]:null;
@@ -131,7 +134,8 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
     t('Remets le colis au comptoir.','Hand the parcel to the clerk.'),
     t('Sors par la porte opposée pour gagner ton fanion.','Leave by the opposite gate to earn a pennant.')
   ][s.sold]);
-  const guide=local?.guide??(s.high?t('Bleu · escaliers. Or · objectif. Si la passerelle pivote, passe par les corniches.',
+  const guide=s.cab?t('↑ → ↓ Pilote la navette vers les trois lentilles dorées. ← Recule d’une travée. C · Retour au quai.',
+    '↑ → ↓ Steer the shuttle through all three gold lenses. ← Reverse one span. C · Return to the platform.'):local?.guide??(s.high?t('Bleu · escaliers. Or · objectif. Si la passerelle pivote, passe par les corniches.',
           'Blue · stairs. Gold · goal. If a bridge swings shut, take the eaves.'):
           t('Les trois losanges turquoise dorent le fanion. Le phare des toits lui ajoute une étoile.',
             'Three turquoise diamonds gild your pennant. The rooftop beacon adds a star.'));
@@ -156,7 +160,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
       const key=frozen?'pause':'go';
       dialog.current.querySelector('[data-arcade-'+key+']')?.focus({preventScroll:true});
     }
-  },[frozen,sessionPaused]);
+  },[frozen,sessionPaused,inCab]);
 
   function command(type){return onCommand({type,wing,world:room.world,moves});}
   function reset(){
@@ -173,6 +177,22 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
     if(frozen || document.hidden)return;
     setQueue(rest);
     if(exhausted){reset();return;}
+    if(s.cab){
+      if(key==='E' || key==='G')key='R';
+      const next=arcadeStep(plan,s,key);
+      if(next===s){
+        setHint(t('Voie fermée. Suis un rail turquoise ou recule avec ←.','Line closed. Take a teal rail or reverse with ←.'));
+        return;
+      }
+      const arrived=!next.cab && key!=='C';
+      if(arrived || (next.cab && lineProgress(next.cab).lenses>lineProgress(s.cab).lenses))onTone?.('confirm');
+      setTrip({s:next,moves:moves+key,previous:next.at});
+      setHint(!arrived?'':next.scenic?
+        next.repaired?t('Panorama réussi ! Termine la livraison.','Panorama complete! Finish the delivery.'):
+        t('Panorama réussi ! Rétablis le courant puis livre le colis.','Panorama complete! Restore power and deliver the parcel.'):
+        t('Lentille manquée. Tu peux reprendre les commandes à quai.','Missed a lens. You can try another run from the dock.'));
+      return;
+    }
     if(key==='G'){
       if(queue)return;
       if(!close){
@@ -213,7 +233,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
         return;
       }
       if(s.level || key==='N'){
-        setHint(['1','2','3'].includes(key)?t('Vérifie ton billet, le quai et le départ.','Check your ticket, platform and departure.'):t('Passage fermé.','Path blocked.'));
+        setHint(['1','2','3','4','5','6'].includes(key)?t('Vérifie ton billet, le quai et le départ.','Check your ticket, platform and departure.'):t('Passage fermé.','Path blocked.'));
         return;
       }
       const n=s.at+({L:-1,R:1,U:-43,D:43})[key];
@@ -238,11 +258,12 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
     if(sessionPaused)return;
     if(paused)pause();
     else if(queue)setQueue('');
+    else if(s.cab)act('C');
     else onDismiss();
   }
   function keydown(event){
     if(event.altKey || event.ctrlKey || event.metaKey)return;
-    const key=/^Digit[123]$/.test(event.code)?event.code.slice(-1):event.key.toLowerCase();
+    const key=/^Digit[1-6]$/.test(event.code)?event.code.slice(-1):event.key.toLowerCase();
     if(!Object.hasOwn(keys,key) && key!=='escape' && key!=='p')return;
     event.preventDefault();event.stopPropagation();
     if(event.repeat || sessionPaused)return;
@@ -252,6 +273,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
     else act(keys[key]);
   }
   return <dialog className="mb-arcades" data-arcade={wing} data-arcade-turn={s.turn} data-arcade-pos={s.at}
+    data-arcade-cab={s.cab?s.cab.path.length-1:undefined} data-arcade-scenic={!!s.scenic}
     data-arcade-floor={s.level||(s.high?'roof':'street')} data-arcade-repaired={!!s.repaired} data-arcade-pass={!!s.ticket} data-arcade-lights={s.lights} data-arcade-beacon={s.beam}
     data-arcade-glass={s.glass} data-arcade-sold={s.sold} ref={dialog} aria-labelledby="arc-title"
     onKeyDown={keydown} onCancel={e=>{e.preventDefault();back();}}>
@@ -262,6 +284,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
       <button type="button" data-arcade-back onClick={back}>{t('Retour','Back')}</button>
     </header>
     <div className="arc-panels" hidden={frozen}>
+      {s.cab?<MosaicArcadesLine plan={plan} s={s} lang={lang} paused={frozen} exhausted={exhausted} act={act} hint={hint}/>:<>
       <View plan={plan} s={s} previous={previous??s.at} progress={progress} frozen={frozen} walk={walk} title={plan.name[i]+(local?' · '+activity:s.high?t(' · Toits',' · Roofs'):'')}/>
       <section>
         <div className="arc-state"><b>{activity} · {local?local.step+'/4':(s.high?lanterns:Math.min(3,s.sold+1))+'/3'}</b>
@@ -270,6 +293,7 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
           <div className="arc-lamps" aria-hidden="true">{[1,2,4].map(bit=><i key={bit} data-light={!!(s.lights&bit)}/>)}</div>
           {s.beam?t('✦ Signal lancé','✦ Beacon lit'):t('Lanternes des toits','Roof lanterns')+' · '+lanterns+'/3'}
           {(s.repaired||!!owner?.station) && <span>⚡ {owner?.station||'✓'}</span>}
+          {(s.scenic||!!owner?.scenic) && <span>◈ {owner?.scenic||'✓'}</span>}
           {!!owner?.beacon && <span>✦ {owner.beacon}</span>}
         </div>
         <div className="arc-goal" role="status"><strong>{direction} {name}</strong>
@@ -297,10 +321,11 @@ export default function MosaicArcades({room,id,wing,lang,progress,practice=false
         <div className="arc-footer">
           <button type="button" data-arcade-reset onClick={reset}>{t('Repartir','Restart')} · R</button>
           {owner && <button type="button" data-arcade-equip aria-pressed={wearing} onClick={()=>command('wearPennant')}>
-            {wearing?t('Retirer','Remove'):t('Porter','Wear')} · {owner.gold?'★★':'★'}{owner.beacon?' ✦':''}{owner.station?' ⚡':''} {owner.best}
+            {wearing?t('Retirer','Remove'):t('Porter','Wear')} · {owner.gold?'★★':'★'}{owner.beacon?' ✦':''}{owner.station?' ⚡':''}{owner.scenic?' ◈':''} {owner.best}
           </button>}
         </div>
       </section>
+      </>}
     </div>
     {frozen&&<p className="arc-paused">{t('En pause · reprendre avec P','Paused · press P to resume')}
       <br/>{guide}<br/>{plan.name[i]}</p>}

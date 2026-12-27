@@ -6,7 +6,7 @@ function watch(heroId, heroName, fr, en, storyFr, storyEn, glow) {
     universe: 'Thalassa Mnémique', name: { fr, en }, story: { fr: storyFr, en: storyEn },
     collection: 'field', src: '/visuals/nexus/veille/' + heroId + '.svg',
     nature: 'generated-static-costume', provenance: 'original', category: 'other',
-    equippable: true, canonical: false, glow
+    equippable: true, canonical: false, glow, patrol: Object.freeze({marine:heroId})
   });
 }
 

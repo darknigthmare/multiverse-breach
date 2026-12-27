@@ -587,7 +587,10 @@ function drawBlock(c,district,group,index,d) {
   const biome=district.place?.biome;
   const palette=special[name] || biome;
   const [deep,wall,lip,accent,lit]=palettes[palette] || palettes.village;
-  const [spire,hall]=Object.hasOwn(architecture,name)?architecture[name]: ['tower','counter'];
+  // The village uses its own street renderer, but its roofline is visible
+  // from the shared transit network and the interior gallery.
+  const [spire,hall]=Object.hasOwn(architecture,name)?architecture[name]:
+    name==='Naruto'?['pagoda','inn']:['tower','counter'];
   const signature=keyOf(name);
   const bay=signature%3;
   const side=signature&1?1:-1;

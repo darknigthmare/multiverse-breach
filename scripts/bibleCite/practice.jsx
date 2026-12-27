@@ -130,7 +130,7 @@ export default function Practice(){
             const pass=arcadeRecord(progress,r.world,r,wing);
             return <button type="button" className="practice-counter" key={'street-'+wing} data-arcade-demo={r.world}
               data-arcade-side={wing} onClick={()=>setArcade({room:r,wing})}>
-              Arcades · {1+wing} → {2-wing} {pass?.gold?'★★':pass?'★':''}{pass?.beacon?' ✦':''}{pass?.station?' ⚡':''}
+              Arcades · {1+wing} → {2-wing} {pass?.gold?'★★':pass?'★':''}{pass?.beacon?' ✦':''}{pass?.station?' ⚡':''}{pass?.scenic?' ◈ '+pass.scenic:''}
             </button>;
           })}
         </article>)}

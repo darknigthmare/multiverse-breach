@@ -20,7 +20,7 @@ export function stationText(plan,s,lang){
       t('Redescends au quai pour rétablir le courant.','Go back to the platform to restore power.')],
     ride:[g.wait?wait:t('Embarquer','Board'),t('Vers ','To ')+location,g.wait?
       t('Départ dans ','Departs in ')+turns+t('. Attends avec T.','. Wait with T.'):
-      t('Navette à quai. Choisis l’arrêt ou suis le trajet doré.','Shuttle ready. Pick a stop or follow the gold route.')],
+      t('1 à 3 · trajet direct. 4 à 6 · pilote et capte les trois lentilles.','1–3 · direct trip. 4–6 · take the controls and collect all three lenses.')],
     tool:[t('Parler','Talk'),t('Aiguilleur','Signal operator')+' · '+clock,
       t('Panne à l’arrêt ','Outage at stop ')+(s.stop+1)+t('. Récupère le fusible.','. Get a fuse.')],
     repair:[g.wait?wait:t('Réparer','Repair'),t('Relais','Relay')+' · '+location,g.wait?

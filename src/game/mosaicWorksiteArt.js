@@ -1,3 +1,4 @@
+import { districtSeal, paintSeal } from './mosaicArcadesSign.js';
 import { guildColors } from './mosaicCounter.js';
 import { drawInteriorRoom } from './mosaicInteriorArt.js';
 import { paintScout } from './mosaicInteriorPieces.js';
@@ -26,6 +27,8 @@ export function worksiteBase(c,room,plan){
   }).join(''));
   const guild=guildColors(room);
   drawInteriorRoom(c,{...room,tiles},false,guild);
+  const seal=districtSeal(room.world);
+  if(seal)for(const x of [96,736])paintSeal(c,seal,x,139);
   if(plan.nodes){
     box(c,128,64,576,448,'#071323ca');
     for(let i=0;i<63;i++){

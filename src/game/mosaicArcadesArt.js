@@ -1,3 +1,5 @@
+import { districtSeal, paintSeal } from './mosaicArcadesSign.js';
+import { streetWindow } from './mosaicArcadesElevation.js';
 import { arcadeRoofs, roofOpen, roofCalmIn, residentAt, arcadeOpen, arcadeGoal, arcX, arcY, tileAt, arcWidth, arcHeight } from './mosaicArcades.js';
 import { districtSiteFor } from './districtRpgSites.js';
 import { paintDistrictSky } from './districtSkyline.js';
@@ -155,7 +157,8 @@ function building(c,plan,shop){
   for(const x of [-70,70]){
     box(c,x,0,1,11,ink);panel(c,x-4,9,10,14,red,paper);box(c,x-1,12,3,8,paper);glow(c,x,15,18,sun);
   }
-  panel(c,-20,-18,40,34,shade,trim);
+  streetWindow(c,plan.room.world,plan.biome,shop.k,-36,-54,72,48,trim);
+  panel(c,-20,-8,40,24,shade,trim);
 }
 export function paintArcadeBase(canvas,plan){
   canvas.width=arcWidth*24;canvas.height=arcHeight*24;
@@ -163,6 +166,20 @@ export function paintArcadeBase(canvas,plan){
   for(let p=0;p<plan.tiles.length;p++){
     c.save();c.translate(arcX(p)*24,arcY(p)*24);
     drawBlock(c,plan,p);
+    c.restore();
+  }
+  // Two glazed bays and the street trial's relief sit on the back wall,
+  // never over an aisle, stair, counter or door.
+  const seal=districtSeal(plan.room.world);
+  for(const shop of plan.shops){
+    c.save();
+    c.translate(shop.x*24+12,shop.y*24-60);
+    for(const dir of [-1,1]){
+      const k=(shop.k+(dir>0?1:0))%3;
+      streetWindow(c,plan.room.world,plan.biome,k,dir*68-22,-11,44,22,plan.palette[3]);
+    }
+    c.scale(1,.67);
+    paintSeal(c,seal,0,0);
     c.restore();
   }
   const sky=canvas.ownerDocument.createElement('canvas');

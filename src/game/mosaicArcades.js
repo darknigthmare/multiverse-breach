@@ -273,9 +273,10 @@ export function arcadeRecord(progress,id,room,wing){
   if(!s)return null;
   const extra=entry.gold && replay(plan,wing,entry.gold);
   const light=entry.beacon && replay(plan,wing,entry.beacon);
+  const drive=entry.scenic && replay(plan,wing,entry.scenic);
   const repair=entry.station && replay(plan,wing,entry.station);
   return {best:s.turn,gold:extra?.glass===7?extra.turn:0,beacon:light?.beam?light.turn:0,
-    station:repair?.repaired?repair.turn:0};
+    station:repair?.repaired?repair.turn:0,...(drive?.scenic && drive.repaired?{scenic:drive.turn}:{})};
 }
 
 export function transactArcade(progress,id,room,wing,command){
@@ -295,6 +296,8 @@ export function transactArcade(progress,id,room,wing,command){
   if(!s)return null;
   const old=progress.cityArcades?.[id]?.[wing];
   const entry={world,best:record && record.best<=s.turn?old.best:command.moves};
+  if(record?.scenic)entry.scenic=old.scenic;
+  if(s.scenic && s.repaired && (!record?.scenic || s.turn<record.scenic))entry.scenic=command.moves;
   if(record?.station)entry.station=old.station;
   if(s.repaired && (!record?.station || s.turn<record.station))entry.station=command.moves;
   if(record?.beacon)entry.beacon=old.beacon;
@@ -310,5 +313,5 @@ export function equippedPennant(progress){
   if(typeof slot?.id!=='string' || ![0,1].includes(slot.wing))return null;
   const room=interiorFor(progress.cityArcades?.[slot.id]?.[slot.wing]?.world);
   const record=arcadeRecord(progress,slot.id,room,slot.wing);
-  return record?{room,wing:slot.wing,gold:!!record.gold,beacon:!!record.beacon}:null;
+  return record?{room,wing:slot.wing,gold:!!record.gold,beacon:!!record.beacon,scenic:!!record.scenic}:null;
 }

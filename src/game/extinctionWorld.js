@@ -11,7 +11,7 @@ const worlds = new WeakMap();
 
 // The low parapet and distant lamps are outside the playable bounds.
 // All cover inside them comes from the simulation, including its exact height.
-function ramparts({ minX, maxX, minY, maxY }) {
+export function extinctionRamparts({ minX, maxX, minY, maxY }) {
   const boxes = [];
   for (const x of [minX - 0.45, maxX + 0.1]) {
     boxes.push({ x, y: minY - 1, w: 0.35, h: maxY - minY + 2, height: 1.05, kind: 'wall' });
@@ -40,19 +40,34 @@ function buffer(width, height) {
 function getWorld(canvas, arena) {
   let world = worlds.get(canvas);
   if (world?.arena !== arena) {
-    world = { arena, materials: createExtinctionMaterials(arena), boxes: [...arena.obstacles, ...ramparts(arena)] };
+    world = { arena, materials: createExtinctionMaterials(arena), boxes: [...arena.obstacles, ...extinctionRamparts(arena)] };
     worlds.set(canvas, world);
   }
   const { width, height } = canvas;
   if (world.width !== width || world.height !== height) {
     world.width = width; world.height = height;
+    world.ground = world.walls = world.depth = world.nearest = world.pose = null;
+  }
+  return world;
+}
+
+function prepareClassic(world, state) {
+  const {width,height}=world;
+  if (!world.ground) {
     world.ground = buffer(width, height);
     world.walls = buffer(width, height);
     world.depth = new Float32Array(width * height);
     world.nearest = new Float32Array(width);
-    world.pose = null;
   }
-  return world;
+  const { px, py, angle, jumpHeight = 0 } = state;
+  const pose = world.pose;
+  if (!pose || px !== pose.px || py !== pose.py || angle !== pose.angle || jumpHeight !== pose.jumpHeight) {
+    const sin = Math.sin(angle), cos = Math.cos(angle), focal = extinctionFocalLength(width);
+    const eye = world.arena.eyeHeight + jumpHeight;
+    projectFloor(world, state, sin, cos, focal, eye);
+    projectSolids(world, state, sin, cos, focal, eye);
+    world.pose = { px, py, angle, jumpHeight };
+  }
 }
 
 // Inverse perspective on the horizontal plane. One division per scanline,
@@ -190,8 +205,12 @@ function clipSprite(ctx, world, x, halfWidth, z) {
   const end = Math.min(width, Math.ceil(x + halfWidth));
   let run = start, bottom = height;
   for (let col = start; col < end; col++) {
-    let y = nearest[col] < z ? 0 : height;
-    while (y < height && depth[y * width + col] >= z) y++;
+    let y;
+    if (world.clipTop) y = world.clipTop(col,z);
+    else {
+      y = nearest[col] < z ? 0 : height;
+      while (y < height && depth[y * width + col] >= z) y++;
+    }
     if (y === bottom) continue;
     if (run === start && bottom === height) ctx.beginPath();
     if (bottom && col > run) ctx.rect(run, 0, col - run, bottom);
@@ -352,31 +371,31 @@ function drawEntities(ctx, state, world, lang, alert) {
   }
 }
 
-export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, route) {
+export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, route, renderer = null) {
   const world = getWorld(ctx.canvas, state.arena || EXTINCTION_ARENA);
   const { width, height } = world;
-  const { px, py, angle, jumpHeight = 0 } = state;
-  const pose = world.pose;
-  if (!pose || px !== pose.px || py !== pose.py || angle !== pose.angle || jumpHeight !== pose.jumpHeight) {
-    const sin = Math.sin(angle), cos = Math.cos(angle), focal = extinctionFocalLength(width);
-    const eye = world.arena.eyeHeight + jumpHeight;
-    projectFloor(world, state, sin, cos, focal, eye);
-    projectSolids(world, state, sin, cos, focal, eye);
-    world.pose = { px, py, angle, jumpHeight };
-  }
+  world.clipTop = null;
+  const drawMarks = target => {
+    drawPads(target, state, world);
+    drawExtinctionGroundTrail(target, state, route, width, height);
+    drawExtinctionHazardGround(target, state, margin, width, height, projectExtinctionPoint);
+  };
+  const scene = renderer?.render(world,state,drawMarks);
   ctx.save();
   drawSky(ctx, state, backdrop, width, height);
-  ctx.drawImage(world.ground.surface, 0, 0);
-  drawPads(ctx, state, world);
-  drawExtinctionGroundTrail(ctx, state, route, width, height);
-  drawExtinctionHazardGround(ctx, state, margin, width, height, projectExtinctionPoint);
-  ctx.drawImage(world.walls.surface, 0, 0);
-  const fog = ctx.createLinearGradient(0, height * 0.27, 0, height * 0.77);
-  fog.addColorStop(0, '#6388a500');
-  fog.addColorStop(0.46, '#8cc3cf3b');
-  fog.addColorStop(1, '#6388a500');
-  ctx.fillStyle = fog;
-  ctx.fillRect(0, 0, width, height);
+  if (scene) ctx.drawImage(scene,0,0);
+  else {
+    prepareClassic(world,state);
+    ctx.drawImage(world.ground.surface, 0, 0);
+    drawMarks(ctx);
+    ctx.drawImage(world.walls.surface, 0, 0);
+    const fog = ctx.createLinearGradient(0, height * 0.27, 0, height * 0.77);
+    fog.addColorStop(0, '#6388a500');
+    fog.addColorStop(0.46, '#8cc3cf3b');
+    fog.addColorStop(1, '#6388a500');
+    ctx.fillStyle = fog;
+    ctx.fillRect(0, 0, width, height);
+  }
   drawWaypoint(ctx, state, route, world);
   drawEntities(ctx, state, world, lang, alert);
   ctx.restore();

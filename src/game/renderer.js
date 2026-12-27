@@ -1,3 +1,4 @@
+import { patrolFrame } from './nexusPatrolFrames.js';
 import { drawNexusGear } from './wardrobeAccessories.js';
 import { crewMantle, mantleLayers } from './expeditionMantles.js';
 import { beaconColors, paletteSpriteImage } from './spritePalette.js';
@@ -600,7 +601,8 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
     }
     if (wearer.image.naturalWidth !== 1024 || wearer.image.naturalHeight !== 1024) return 'missing';
   }
-  const frame = getSpriteFrameForLayout(entity.state, context === 'melee' ? getMeleeElapsedMs(entity, animTime) * 60 / 1000 : animTime, layout);
+  const animationTick = context === 'melee' ? getMeleeElapsedMs(entity, animTime) * 60 / 1000 : animTime;
+  const frame = getSpriteFrameForLayout(entity.state, animationTick, layout);
   const pose = entity.presentationFrame;
   const matchesPoseSheet = !pose?.sheet || (pose.columns === layout.columns && pose.rows === layout.rows
     && new URL(spriteSource, 'https://sprite.invalid').pathname === pose.sheet);
@@ -636,7 +638,8 @@ const drawGeneratedSpriteSheet = (ctx, x, y, entity, animTime, facing, targetHei
     }
     const garment=mantleLayers(ctx,entity,entry.image,frame,animTime,sourceX,sourceY,-drawW/2,-baseline*scale,scale);
     garment?.(false);
-    ctx.drawImage(paletteSpriteImage(entry.image, entity, layout), sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
+    const body = outfit?.patrol ? patrolFrame(outfit, entity, animationTick, entry.image) : entry.image;
+    ctx.drawImage(paletteSpriteImage(body, entity, layout), sourceX, sourceY, sourceW, sourceH, -drawW / 2, -baseline * scale, drawW, drawH);
     garment?.(true);
     if (wearer) ctx.restore();
     if (layout.fieldOutfit) {

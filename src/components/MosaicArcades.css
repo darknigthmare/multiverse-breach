@@ -98,3 +98,24 @@ dialog.mb-arcades {
   .arc-commands .arc-stair:last-child {grid-column:2/-1}
   .arc-stops button {font-size:12px}
 }
+.arc-stops > div {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.arc-stops button:last-child {justify-content:center;color:#ffdc91;border-color:#b89561;background:#3b3038}
+.arc-stops button:last-child:hover {background:#614251}
+.arc-stops button:last-child:disabled {background:#162634;color:#cedee6;border-color:#597c8e}
+.arc-ride canvas {display:block;width:100%;height:auto;image-rendering:pixelated}
+.arc-route {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;color:#ffdc91;font-weight:800}
+.arc-route div {display:grid;text-align:center;gap:2px}
+.arc-route [data-next=true] {outline:1px solid #fff;outline-offset:1px}
+.arc-route i {font-size:15px;font-style:normal;background:#17283f}
+.arc-route i[data-open=false] {color:#eb897d;background:#462f40}
+.arc-route i[data-path=true] {color:#081125;background:#75e3d8}
+.arc-steer {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.arc-steer button {padding:4px 2px;color:#84ffea;border-color:#63f7cd}
+.arc-cabin button[aria-disabled=true] {background:#182337;color:#9eb0c7;border-color:#43556e;cursor:default}
+@media (max-width:700px) {
+  .arc-steer button {font-size:13px}
+  .arc-cabin .arc-footer button {padding-inline:6px}
+}
+@media (max-width:700px) and (max-height:740px) {
+  .arc-panels section:has(.arc-stops) .arc-event {display:none}
+}

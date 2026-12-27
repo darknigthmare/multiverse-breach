@@ -1,3 +1,4 @@
+import { patrolFor } from './nexusPatrolDesigns.js';
 import { NEXUS_WATCH } from './nexusWatch.js';
 import { NEXUS_TIDES } from './nexusTides.js';
 import { NEXUS_EXPEDITION_OUTFITS } from './nexusExpeditionOutfits.js';
@@ -72,7 +73,9 @@ export const NEXUS_FIELD_OUTFITS = Object.freeze([
     'On Route X, Oryn clips the plates still waiting their turn to his apron. By the end of the watch, every name will be on the threshold blade.')
 ]);
 
-const outfits = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES, ...NEXUS_WATCH];
+const originals = [...NEXUS_EDITIONS, ...NEXUS_FIELD_OUTFITS, ...NEXUS_EXPEDITION_OUTFITS, ...NEXUS_TIDES];
+export const NEXUS_PATROL = Object.freeze(originals.map(patrolFor).filter(Boolean));
+const outfits = [...originals, ...NEXUS_WATCH, ...NEXUS_PATROL];
 const outfitsById = new Map(outfits.map(item => [item.id, item]));
 
 export function nexusOutfitsFor(actor) {

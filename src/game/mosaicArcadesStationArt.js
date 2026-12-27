@@ -1,3 +1,5 @@
+import { stationVista } from './mosaicArcadesElevation.js';
+import { scenicCar } from './mosaicArcadesLineArt.js';
 import { arcWidth, arcHeight, arcX, arcY } from './mosaicArcadesGrid.js';
 import { ink,paper,mint,sun,red,px,py,box,panel,gem,glow,badge,stair,resident } from './mosaicArcadesPaint.js';
 import { arcadeStation, departureIn, dutyAt, stationGoal } from './mosaicArcadesStation.js';
@@ -33,6 +35,7 @@ function windows(c,plan,sky,stop){
     panel(c,x+z-6,25,14,17,trim,paper);box(c,x+z-1,26,4,12,paper);
     glow(c,x+z,34,32,sun);
   }
+  stationVista(c,plan,stop,x);
   panel(c,x-46,23,92,25,ink,trim);
   for(const side of [-1,1])for(let n=0;n<3;n++)line(c,x+(side<0?-39:23),31+4*n,16,trim);
   badge(c,x,35,stop.k+1,sun);
@@ -281,7 +284,10 @@ export function paintStation(c,plan,s,previous,frame,mix,bob,u){
     if(s.level!=='platform')continue;
     const x=px(stop.dock),y=py(stop.dock),wait=departureIn(stop,s);
     const color=wait?red:mint;
-    if(!wait && !ride)tram(c,x,trim,stop.k,layout);
+    if(!wait && !ride){
+      tram(c,x,trim,stop.k,layout);
+      if(s.ticket)scenicCar(c,plan,x+93,124,frame);
+    }
     if(!wait || ride)glow(c,x,y,20,trim);
     badge(c,x,y,stop.k+1,color);
     for(const dx of [-17,17]){

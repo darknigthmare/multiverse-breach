@@ -1,3 +1,4 @@
+import PatrolPreview from './PatrolPreview.jsx';
 import WardrobeAccessories from './WardrobeAccessories.jsx';
 import { readNexusGear, writeNexusGear } from '../game/wardrobeAccessories.js';
 import ExpeditionWardrobe from './ExpeditionWardrobe.jsx';
@@ -46,7 +47,10 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
     {!readOnly && commit && <WardrobeAccessories key={'gear-'+key} actor={actor} lang={l} inventory={inventory}
       gear={gear} commit={commit} />}
     {!readOnly && onSelect && <WardrobeInlays actor={actor} selectedId={selectedId} inventory={inventory} onSelect={onSelect} lang={l}/>}
-    <p className="character-wardrobe__notice">{produced[0]?.collection==='field'
+    <p className="character-wardrobe__notice">{produced.some(item => item.patrol)
+      ? (fr ? 'La deuxième tenue incluse propose huit mouvements. Choisissez une pose ou équipez la tenue pour la voir en jeu. Vos capacités restent identiques.'
+            : 'The second included outfit has eight motions. Choose a pose or equip it to see it in play. All abilities are preserved.')
+      : produced[0]?.collection==='field'
       ? (fr ? 'Cette tenue de terrain est incluse avec le personnage. Elle utilise un sprite fixe et conserve toutes ses capacités. Les droits obtenus dans les boosters restent disponibles pour les autres créations.'
             : 'This field outfit comes with the character. It uses a static sprite and preserves all abilities. Booster entitlements for other designs stay in your wardrobe.')
       : produced[0]?.scene
@@ -81,7 +85,8 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
         </div>}
         {item.variant && <FieldVariantPreview variant={item.variant} lang={l} />}
         {item.fieldPose && <FieldOutfitPreview item={item} lang={lang} />}
-        {!item.scene && !item.fieldPose && item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
+        {item.patrol && <PatrolPreview actor={actor} item={item} fr={fr} />}
+        {!item.patrol && !item.scene && !item.fieldPose && item.nature==='generated-static-costume' && <img className="character-wardrobe__sprite" src={item.src} alt={item.name[l]} loading="lazy" />}
         {item.story && <p>{item.story[l]}</p>}
         {item.scene && <button type="button" onClick={()=>setPreview(item)}>
           {fr?'Voir l’illustration':'View illustration'}
@@ -105,6 +110,8 @@ export function WardrobeContents({actor,lang='fr',selectedId:selection=null,onSe
         </div>}
         <span className="character-wardrobe__badge">{item.variant
           ? (fr ? 'Booster · Variante de terrain sur sprite fixe' : 'Booster · Static field variant')
+          : item.patrol
+          ? (fr?'Création Nexus · 8 mouvements':'Nexus design · 8 motions')
           : item.scene || item.collection==='field'
           ? (fr?'Création Nexus · Sprite fixe':'Nexus design · Static sprite')
           : item.nature==='generated-static-costume'
