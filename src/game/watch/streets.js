@@ -12,6 +12,7 @@ import {
 } from '../kart/kartMeshPrimitives.js';
 import { ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile } from '../mosaicRidges.js';
 import { instanceMap,material,mixColor,surface } from './mesh.js';
+import { watchEntrance } from './entrance.js';
 import { fitting,landing } from './fittings.js';
 
 export const spacing=4,rise=.88,waterLine=-3.6;
@@ -258,12 +259,13 @@ export function buildWatchStreet(plan){
   const paint=palette(plan.street,track,terrain);
   const {lamps,trees}=pave(groups,plan,paint);
   landmarks(groups,plan,paint,terrain);
+  const welcome=watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south);
   const {houses,plants}=surroundings(groups,plan,paint,terrain,trees);
   const water=terrain.coastal||['reef','harbor','island','underwater'].includes(plan.street.view.basin);
   const bottom=material(mixColor(paint.ink,water?paint.mint:track.environment.ground,water?.42:.67),
     water?surface.water:surface.wall);
   groups.place('basin',m=>quad(m,[-187,0,180],[187,0,180],[187,0,-180],[-187,0,-180],bottom),0,waterLine,0);
   const models=groups.finish();
-  return {plan,track,terrain,paint,models,lamps,houses,plants,water,
+  return {plan,track,terrain,paint,models,lamps,houses,plants,water,welcome,
     tint:colorRgba(track.environment.accent).slice(0,3)};
 }
