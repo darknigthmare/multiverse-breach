@@ -63,6 +63,7 @@ import MosaicCompass from './MosaicCompass.jsx';
 import { getUniverseHubId, discoverCityView, discoverPromenade, getCityAtlas, getCityAtlasIndex, getCityBearing } from '../game/mosaicCityAtlas.js';
 import { drawCityBearings, drawCityMiniStreets } from '../game/mosaicCityWayfinding.js';
 import MosaicDistrictMap from './MosaicDistrictMap.jsx';
+import { storeWatch } from '../game/watch/round.js';
 import { cityClock, waitForShift } from '../game/mosaicCityClimate.js';
 import { districtShuttle, boardCityShuttle, stepCityShuttle, leaveCityShuttle } from '../game/mosaicCityShuttle.js';
 import { paintCityCar, paintCityStops, paintShuttlePath } from '../game/mosaicCityShuttleArt.js';
@@ -3598,6 +3599,11 @@ function MosaicCityHub({
     commitCharacterMissions(next);
     sound.playSfx('confirm');
   };
+  const recordWatch = (plan,before,moves) => {
+    const current=characterMissionsRef.current;
+    const updated=storeWatch(current,plan.world,before,moves);
+    if(updated!==current)commitCharacterMissions(updated);
+  };
   const rideFromDistrictMap = code => {
     if(sessionPausedRef.current || !cityLine?.open)return;
     clearCityDestination();
@@ -3961,6 +3967,7 @@ function MosaicCityHub({
             <MosaicDistrictMap lang={lang} district={district} layout={cityLayout} obstacles={sceneObstacles} zones={zones} player={stateRef.current.player}
               run={stateRef.current.relayRun} progress={characterMissions} onWalk={walkFromDistrictMap}
               line={cityLine} onRide={rideFromDistrictMap} onTakePhoto={photographScenery}
+              onWatch={recordWatch} sessionPaused={sessionPaused} onWatchCue={name=>sound.playSfx(name)}
               flowRun={stateRef.current.flowRun} onFlow={selectCityFlow}
               trialRun={stateRef.current.trialRun} onTrial={selectDistrictTrial}
               clock={cityClock(stateRef.current,district)} residents={stateRef.current.npcs}

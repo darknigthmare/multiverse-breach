@@ -3,6 +3,7 @@ import { elapsedText } from '../game/mosaicTraverse.js';
 import { arcadeRecord,laneSummary } from '../game/mosaicArcades.js';
 import { worksiteRecord } from '../game/mosaicWorksites.js';
 import MosaicCityClock from './MosaicCityClock.jsx';
+import WatchTicket from './WatchTicket.jsx';
 import MosaicDistrictTrial, { TrialMapPins } from './MosaicDistrictTrial.jsx';
 import { districtTrial, visitWorksite } from '../game/mosaicDistrictTrials.js';
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -100,7 +101,7 @@ function ShuttleTicket({line,fr,onRide}){
   </section>;
 }
 
-function DistrictPlan({ lang, line, onRide, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto, trialRun, onTrial, clock, residents, onResident }) {
+function DistrictPlan({ lang, line, onRide, onWatch, onWatchCue, sessionPaused, district, layout, zones, player, run, flowRun, onFlow, progress, onWalk, atlas, atlasIndex, atlasButtonRef, onTravel, obstacles, onTakePhoto, trialRun, onTrial, clock, residents, onResident }) {
   const fr = lang === 'fr';
   const { gate, sites, landmarks, paths, promenades = [] } = layout;
   const ink = localMapInk(district);
@@ -251,6 +252,8 @@ function DistrictPlan({ lang, line, onRide, district, layout, zones, player, run
         <span>■ {fr ? 'Borne' : 'Terminal'}</span><span className={gate.opened ? 'open' : undefined}>▬ {fr ? 'Porte' : 'Gate'}</span>
       </div>
     </div>
+    {onWatch && !trialRun && !run && !flowRun && <WatchTicket district={district} progress={progress} lang={lang}
+      paused={sessionPaused} save={onWatch} onCue={onWatchCue}/>}
     {worksites.length>0 && <div className="mosaic-wing-list">{worksites.map(({site,trial:task})=>{
       const score=worksiteRecord(progress,district.id,task.interior,site.wing);
       return <button type="button" key={site.id} data-worksite-walk={site.wing} onClick={()=>onTrial('worksite',site.wing)}>

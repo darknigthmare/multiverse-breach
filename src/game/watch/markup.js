@@ -1,0 +1,98 @@
+// All HTML comes from these fixed strings. District names and journal
+// entries are assigned as text after the controls have been mounted.
+const marks={
+  forward:'M6 9l6-6 6 6M12 3v18',back:'M6 15l6 6 6-6M12 21V3',
+  left:'M9 6l-6 6 6 6M3 12h18',right:'M15 6l6 6-6 6M21 12H3',
+  turnLeft:'M8 3L2 9l6 6M3 9h11q7 0 7 7v5',
+  turnRight:'M16 3l6 6-6 6M21 9H10q-7 0-7 7v5',
+  undo:'M9 3L3 9l6 6M4 9h11a6 6 0 0 1 0 12h-2',
+  map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',
+  pause:'M7 4h3v16H7zM14 4h3v16h-3z',
+  guide:'M12 2l9 19-9-5-9 5zM12 16V9',
+  resume:'M5 3l15 9-15 9z',use:'M3 12l6 6L21 5',
+  photo:'M3 6h5l1-3h6l1 3h5v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  reset:'M5 8a8 8 0 1 1-1 7M5 3v6h6',confirmReset:'M4 12l5 5L20 6',
+  exit:'M11 3H4v18h7M9 12h13M16 6l6 6-6 6',cancel:'M6 6l12 12M6 18L18 6',
+  cw:'M20 9a8 8 0 1 0 0 6M20 4v6h-6',ccw:'M4 9a8 8 0 1 1 0 6M4 4v6h6'
+};
+const svg=key=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[key]+'"/></svg>';
+const box=(key,tag='span')=>'<'+tag+' data-watch-ref="'+key+'"></'+tag+'>';
+const kbd=key=>'<kbd>'+key+'</kbd>';
+
+export function watchInterface(fr){
+  const t=(a,b)=>fr?a:b;
+  const tip=(action,label,key='',compact=false,icon=action)=>
+    '<button type="button" class="vig-key'+(compact?' vig-icon':'')+'" data-via="'+action+'"'+
+    (compact?' aria-label="'+label+'" title="'+label+(key?' · '+key:'')+'"':'')+'>'+svg(icon)+
+    (compact?'':'<span>'+label+'</span>'+(key?kbd(key):''))+'</button>';
+  const labels=[t('Tourner à gauche','Turn left'),t('Avancer','Walk forward'),t('Tourner à droite','Turn right'),
+    t('Pas à gauche','Step left'),t('Reculer','Walk back'),t('Pas à droite','Step right')];
+  const dpad=['turnLeft','forward','turnRight','left','back','right'].map((key,i)=>tip(key,labels[i],
+    ['←','↑','→',t('Q','A'),'↓','D'][i],true)).join('');
+  const dials=Array.from({length:3},(_,k)=>{
+    const label=t('Molette ','Dial ')+(k+1);
+    return '<div class="vig-dial" data-gear="'+k+'"><div class="vig-part">'+kbd(k+1)+box('part'+k,'b')+'</div>'+
+      '<div class="vig-face" aria-hidden="true"><i></i><i></i><i></i><i></i>'+
+      box('target'+k,'em')+box('needle'+k,'strong')+'</div>'+
+      box('value'+k,'small')+'<div class="vig-turns">'+
+      tip('ABC'[k],label+t(' vers la gauche',' counterclockwise'),'',true,'ccw')+
+      tip('abc'[k],label+t(' vers la droite',' clockwise'),'',true,'cw')+'</div></div>';
+  }).join('');
+  const undo=tip('undo',t('Annuler le dernier geste','Undo the last move'),'X',true);
+  const close=tip('cancel',t('Retour','Back'),'',true);
+  const leave=tip('exit',t('Sauver et sortir','Save and leave'),'B');
+  const again=tip('reset',t('Recommencer','Restart'),'R');
+  const play=tip('resume',t('Reprendre','Resume'),'P');
+  const use=tip('use',t('Régler','Adjust'),'E');
+  const photo=tip('photo',t('Photo sans interface','Photo without HUD'),'F');
+  const map=tip('map',t('Plan','Map'),'M');
+  const guide=tip('guide',t('Guider','Guide'),'G');
+  const title='<div class="vig-hero"><canvas width="104" height="104" data-watch-ref="crest"></canvas><div>'+
+    box('place','small')+box('objective','strong')+box('stages','span')+'</div></div>';
+  return '<div class="vig-scene" data-watch-ref="scene" aria-hidden="true"></div>'+
+    '<div class="vig-walk" data-watch-ref="walk">'+
+      '<header>'+title+
+      '<div class="vig-actions">'+map+tip('pause','Pause','P',true)+'</div></header>'+
+      '<button class="vig-bearing" type="button" data-via="aim" title="'+t('Regarder vers la prochaine rue','Face the next street')+'">'+
+        box('arrow','i')+box('bearing','b')+'</button>'+
+      '<button class="vig-radar" type="button" data-via="map" aria-label="'+t('Agrandir le plan','Enlarge the map')+'">'+
+        '<canvas width="360" height="264" data-watch-ref="radar"></canvas></button>'+
+      '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
+        '<div class="vig-step">'+box('location','b')+box('status')+'</div>'+
+        '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div></div>'+
+    '<div class="vig-cover" data-watch-ref="cover" hidden>'+
+      '<section class="vig-sheet vig-machine" data-watch-ref="mechanism" hidden>'+
+        '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
+        box('note','p')+'<div class="vig-gears">'+dials+'</div>'+
+        box('hint','p')+'<div class="vig-options">'+undo+
+        tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div></section>'+
+      '<section class="vig-sheet vig-survey" data-watch-ref="map" hidden>'+
+        '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
+        '<div class="vig-chart"><canvas width="900" height="660" data-watch-ref="chart" aria-label="'+
+        t('Plan du quartier et tracé vers la vigie','District map and route to the post')+'"></canvas>'+
+        '<div class="vig-stations">'+box('stops','div')+'<p>'+t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
+        'Choose a street or a post to walk there. The gold line leads to your next stop.')+'</p>'+
+        '<div class="vig-options">'+guide+'</div></div></div></section>'+
+      '<section class="vig-sheet vig-help" data-watch-ref="pause" hidden>'+
+        '<div class="vig-head"><div><small>'+t('Ronde des vigies','Watch rounds')+'</small>'+box('district','h2')+'</div>'+close+'</div>'+
+        box('score','p')+'<div class="vig-manual">'+
+        '<p>'+t('Rejoins les vigies de la plus haute à la plus basse. Aligne les trois aiguilles sur les repères dorés. Termine sous le portique.',
+        'Reach the posts from highest to lowest. Match all three needles with the gold marks. Check in at the gate.')+'</p>'+
+        '<dl><dt>'+kbd(t('ZQSD','WASD'))+' '+kbd('↑ ↓')+'</dt><dd>'+t('Marcher et reculer','Walk and step back')+'</dd>'+
+        '<dt>'+kbd('← →')+' '+kbd('V')+'</dt><dd>'+t('Tourner ou viser le prochain pas','Turn or face the next step')+'</dd>'+
+        '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au pupitre','Map and guide to the console')+'</dd>'+
+        '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
+        '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
+        '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',
+        'Drag the view to look around. On a controller use both sticks, A to interact, Y to guide and B to go back.')+'</p></div>'+
+        '<div class="vig-options">'+play+photo+again+leave+'</div></section>'+
+      '<section class="vig-sheet" data-watch-ref="reset" hidden><small>'+t('Nouvelle ronde','New round')+'</small>'+
+      '<h2>'+t('Repartir du portique ?','Return to the gate?')+'</h2><p>'+
+      t('Cette tentative sera effacée. Ton meilleur parcours restera dans le journal.',
+        'This attempt will be cleared. Your best round will stay in the journal.')+'</p><div class="vig-options">'+
+      tip('resume',t('Continuer','Continue'))+tip('confirmReset',t('Recommencer','Restart'))+'</div></section>'+
+      '<section class="vig-sheet" data-watch-ref="complete" hidden>'+box('seal','small')+
+        box('endingTitle','h2')+box('ending','p')+box('result','strong')+
+        '<div class="vig-options">'+again+photo+leave+'</div></section></div>'+
+    '<div class="vig-toast" role="status" aria-live="polite" data-watch-ref="notice"></div>';
+}
