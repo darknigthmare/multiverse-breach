@@ -4,6 +4,7 @@ import ExtinctionDrill,{TargetPortrait} from '../../src/components/ExtinctionDri
 import {practiceTargets} from '../../src/game/extinctionPractice.js';
 import {paintConstructCell,constructCell,constructLayers,constructPhases} from '../../src/game/extinctionConstructs.js';
 import {horizonWorlds} from '../../src/game/architecturalHorizons.js';
+import {routeLink} from './guideRoute.js';
 import './bestiary.css';
 
 const forms=[...practiceTargets,{
@@ -128,12 +129,11 @@ export function Manual(){
     document.title=target.name[lang]+' · '+(lang==='fr'?'Bestiaire':'Bestiary');
     try{history.replaceState(null,'',url);}catch{/* Fixed local viewer. */}
   },[lang,target,world]);
-  const value=encodeURIComponent(world);
   return <div id="enemy-book">
     <nav>
-      <a href="index.html">{t('Sommaire','Contents')}</a>
-      <a href={'extinction.html?world='+value}>{t('Simulateur FPS','FPS simulator')}</a>
-      <a href={'belvederes.html?world='+value+'&lang='+lang}>{t('Belvédère','Lookout')}</a>
+      <a href={routeLink('index',{world,lang},'#escale')}>{t('Sommaire','Contents')}</a>
+      <a href={routeLink('extinction',{world,lang})}>{t('Simulateur FPS','FPS simulator')}</a>
+      <a href={routeLink('belvederes',{world,lang})}>{t('Belvédère','Lookout')}</a>
       <a href="#atelier">{t('Planches PNG','PNG sheets')}</a>
       <select aria-label={t('Horizon','Skyline')} id="enemy-world" value={world} onChange={e=>setWorld(e.target.value)}>
         {worlds.map(id=><option key={id} value={id}>{id}</option>)}

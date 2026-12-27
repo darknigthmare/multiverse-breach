@@ -14,6 +14,7 @@ import { clearInterior, enterInterior, interiorFor, interiorModes } from '../../
 import { interiorPlans } from '../../src/game/mosaicInteriorPlans.js';
 import { drawInteriorRoom } from '../../src/game/mosaicInteriorArt.js';
 import { paintInterior } from '../../src/game/mosaicInteriorPieces.js';
+import {routeLink} from './guideRoute.js';
 import './practice.css';
 
 const first=['Aliens','Mass Effect','Pingu','Naruto','Halo','Resident Evil','Buckethead','BioShock','The Matrix'];
@@ -115,6 +116,8 @@ export default function Practice(){
   }
   return <>
     <div className="practice-top"><b>Multiverse Breach &nbsp; / &nbsp; {fr?'Cité-Mosaïque':'Mosaic City'}</b>
+      <a style={{color:'#a2f5eb',padding:'12px 0'}} href={routeLink('index',{lang,world:incoming?.world},'#escale')}>
+        {fr?'Retour aux escales':'Back to the guide'}</a>
       <button onClick={()=>setLang(fr?'en':'fr')}>{fr?'English':'Français'}</button>
     </div>
     <div className="practice-intro"><div>

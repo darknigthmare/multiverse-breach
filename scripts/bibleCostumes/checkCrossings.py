@@ -63,6 +63,19 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as temp:
         for k,layer in enumerate(['mask','frame','tool','wake','all','pilot']):
             p.locator('#layer').select_option(layer)
             assert p.locator('#pose').is_disabled()==(layer=='pilot')
+            if layer=='pilot':
+                assert p.locator('#pilotAction option').count()==9
+                states=set()
+                for action in range(9):
+                    p.locator('#pilotAction').select_option(str(action))
+                    states.add(view())
+                assert len(states)==9
+                arms=set()
+                for part in ('seat','helmet','grip','all'):
+                    p.locator('#pilotLayer').select_option(part)
+                    arms.add(view())
+                assert len(arms)==4
+                assert 'driver=neris_vale' in p.locator('#lesson').get_attribute('href')
             layout()
             if width==1280 or layer=='pilot':
                 with p.expect_download() as save:
@@ -72,8 +85,11 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as temp:
                 target=Path(temp)/item.suggested_filename
                 item.save_as(target)
                 data=target.read_bytes()
-                assert struct.unpack('>II',data[16:24])==((1152,144) if layer=='pilot' else (1792,1600))
+                assert struct.unpack('>II',data[16:24])==((1408,1476) if layer=='pilot' else (1792,1600))
                 assert data[25]==6 and len(data)>10000
+        assert not errors,errors[:3]
+        p.goto(p.url.split('#')[0]+'?pilot#neris_vale')
+        expect(p.locator('#pilotControls')).to_be_visible()
         assert not errors,errors[:3]
         print(width,'links, filters, motion, six layers, transparent exports OK',flush=True)
         p.close()

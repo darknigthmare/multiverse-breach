@@ -2,13 +2,75 @@
 
 **27 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `fe616028b`
 
-[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Essai du sanctuaire](interieurs.html?world=Halo&sanctum=1) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [21 captures](index.html#carnet) · [Relevé des palettes](palettes.json)
+[Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Essai du sanctuaire](interieurs.html?world=Halo&sanctum=1) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [Carnet de captures](index.html#carnet) · [Relevé des palettes](palettes.json)
 
 Décompresse le dossier et ouvre `index.html`. Les fiches, leurs moteurs de recherche et le carnet de captures fonctionnent localement. Un lien direct conserve le personnage ou le niveau choisi. Pour les sources du jeu, consulte aussi les chapitres 28 et 29 de `docs/BIBLE_JEU.md`.
 
 Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [guide de visite](CITE.md). Le [bilan des terrains](TERRAINS.md) détaille les mesures actuelles du Kart, du FPS, de la Tactique, du RPG, du Combat et de la Mêlée. Les compteurs de personnages et d’illustrations conservent leur périmètre initial.
 
 [Essayer un duel](interieurs.html?world=Halo&counter=1) · [Guide des comptoirs](CITE.md#comptoirs-duels-et-équipements) · [Horaires et météo](CITE.md#horaires-météo-et-tournées-dobservation)
+
+## Ajouts depuis `9a4f51b93`
+
+### Les deux rives
+
+[Choisis ton escale](index.html#escale), l’un des 81 pilotes originaux et sa combinaison. Recherche un des 525 univers en français ou en anglais. Le bouton d’invitation permet de prendre un pilote du quartier quand il y en a un dans l’école. La flèche de retour ou le lien du sommaire conserve l’escale, la langue et l’équipage.
+
+À Thalassa, la marée a effacé les noms au bas du registre. Entre par les Arcades, cherche les cloches de la station et livre le contrepoids. Deux votes rétablissent le ponton et la voix des sondes. Après les travaux, lève les yeux vers les trois balises ou prends la responsabilité de la dernière navette.
+
+| Essai jouable hors ligne | Premier geste |
+| --- | --- |
+| [Venelles de Thalassa](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1) | G pour rejoindre le premier seuil, E pour entrer. |
+| [Belvédère du Nexus](belvederes.html?world=Nexus%20de%20Convergence) | Vise un détail du ciel. La loupe aide à le retrouver entre les bâtiments. |
+| [École de précision](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&view=2d) | Maintiens la direction annoncée jusqu’à la première marque puis relâche. |
+| [Les Passeurs](passeurs.html#neris_vale) | Compare les deux ateliers, choisis une pose et isole les pièces de la tenue. |
+| [Gantelet à la première personne](passeurs.html?fps#neris_vale) | Sépare le mécanisme de la manche. |
+| [Pas de côté](bestiaire.html?world=Meridian%20Clockwork&enemy=hunt) | Évite les mâchoires, retrouve l’axe du viseur et riposte avec F. |
+| [Émaux d’Extinction](extinction.html?maps&world=Mythos%20Primordia&sky=night) | Fais tourner la lumière et télécharge la carte de normales d’un abri. |
+
+Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](index.html#carnet) pour comparer les rendus et le [registre des quartiers](CITE.md#les-venelles-et-la-navette) pour lire toutes les commandes.
+
+### Ce que mesurent les pourcentages
+
+| Domaine | Contrôle | Couverture |
+| --- | --- | ---: |
+| Cité | Plans de venelles distincts, praticables depuis les deux accès | **525/525 · 100 %** |
+| Cité | Salles de la cloche, du contrepoids et du conseil | **1 575/1 575 · 100 %** |
+| Cité | Deux votes vérifiés dans les deux ordres | **1 050/1 050 · 100 %** |
+| Cité | Détails de panorama visés et validés | **1 575/1 575 · 100 %** |
+| Cité | Lignes avec six arrêts et retour au dépôt | **525/525 · 100 %** |
+| Cité | Itinéraires autorisés rejoués sur la grille | **28 350/28 350 · 100 %** |
+| Écriture | Venelles avec incident, deux projets, navette et dénouement écrits individuellement | **24/525 · 4,57 %** |
+| Décors | Panoramas dessinés spécialement pour les univers originaux | **24/24 · 100 %** |
+| Décors | Autres panoramas composés à partir des commerces et des toits du quartier | **501/501 · 100 %** |
+| Kart | Pont et tunnel vérifiés sur les circuits d’univers | **525/525 · 100 %** |
+| Kart | Sections d’école réussies à 60 pas de simulation par seconde | **1 050/1 050 · 100 %** |
+| Kart | Tenues des pilotes originaux avec 8 directions et 9 postures vérifiées | **162/162 · 100 %** |
+| Vestiaire | Personnages pouvant porter deux combinaisons modulaires de Passeurs | **1 912/1 912 · 100 %** |
+| Vestiaire | Silhouettes des 3 824 tenues contrôlées dans les 64 cellules | **244 736/244 736 · 100 %** |
+| Vestiaire | Personnages avec tenue intégrale dédiée selon le relevé précédent | **84/1 912 · 4,39 %** |
+| FPS | Porteurs compatibles avec deux gantelets des Passeurs | **1 811/1 811 · 100 %** |
+| FPS | Formes mécaniques du bestiaire avec cinq phases de lecture | **10/10 · 100 %** |
+| FPS | Exercices d’esquive et de riposte, neuf adversaires à deux vitesses | **18/18 · 100 %** |
+| FPS | Émaux des abris avec sept cartes de matière | **525/525 · 100 %** |
+| Graphismes | Combinaisons des quatre groupes d’effets | **16/16 · 100 %** |
+
+Chaque taux compte un objet, une règle ou une vérification définie. Les 525 circuits d’univers excluent les six circuits historiques. Les 101 autres personnages ne figurent pas dans l’effectif jouable d’Extinction. Les noms et les repères des quartiers proviennent de leurs fiches dans le jeu. Les méthodes de composition restent communes à plusieurs quartiers. L’identité visuelle exacte, les illustrations propres à chaque porteur et l’équilibrage sur matériel réel restent à contrôler séparément.
+
+### Les Passeurs au vestiaire et au volant
+
+Dans le vestiaire, **Les Passeurs** propose deux tenues fermées. La première vient du Nexus, la seconde emprunte ses matériaux à un atelier invité. Une palette déjà équipée suit les deux tenues. Rechoisir la tenue active la retire. Le jeu conserve les caractéristiques, les récompenses et les éventuelles restrictions du porteur. Les dix coupes et six finitions donnent 3 824 associations. Les 81 porteurs originaux ont chacun un ajustement manuel de la coiffe, des outils et des éléments de leur silhouette.
+
+Dans la préparation d’une course, choisis un pilote puis **Châssis et livrée → Tenues de la grille**. Le réglage **Vestiaire actuel** garde les choix du personnage. **Nexus** ou **Crossover** équipe les quatre concurrents dans la course, sans changement de livrée ni d’amélioration mécanique. Le choix reste sur l’appareil. Les positions des mains suivent les commandes, les épaules s’inclinent en dérapage et le pilote se ramasse à l’accélération du turbo. Le mode de mouvement réduit garde la vue correspondant à la caméra et neutralise ces gestes.
+
+| Planche | Cellule en pixels | Recomposition |
+| --- | --- | --- |
+| [Tenue](passeurs.html#neris_vale) | 224 × 200, pied à (100, 172) | `wake`, `frame`, `mask`, `tool`, dans cet ordre. |
+| [Pilote](pilotage.html?driver=neris_vale&world=Thalassa%20Mn%C3%A9mique#combinaison) | 176 × 164, siège à (88, 153) | `seat`, `helmet`, `grip`. Les huit colonnes tournent autour du véhicule. Les neuf lignes reprennent les gestes de conduite. |
+| [Gantelet](passeurs.html?fps#neris_vale) | 320 × 280, manche ouverte sur le bord inférieur | `brace`, `head`, `flux`. La manche vient se raccorder au cadre de la vue subjective. |
+| [Automate](bestiaire.html#atelier) | 192 × 336, noyau à (96, 128) | Les quatre plans suivent l’ordre donné par le fichier de placement. Le noyau reste sur la visée pendant l’attaque. |
+
+Le [vestiaire des Passeurs](passeurs.html?pilot#neris_vale) propose les planches de conduite pour les 1 912 porteurs. L’école hors ligne présente les 81 porteurs originaux au volant. Les autres porteurs peuvent prendre le départ dans le jeu. Un calque détaché sert à remplacer une partie de l’illustration tout en conservant ses coordonnées.
 
 ## Ajouts depuis `c658dddb3`
 

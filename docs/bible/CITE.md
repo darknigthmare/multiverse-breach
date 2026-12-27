@@ -2922,3 +2922,50 @@ Les 477 nouvelles silhouettes sont des dessins originaux sur neuf cases de côt�
 Pour reproduire les contrôles, exécuter `node --test scripts/mosaicArcades*.test.mjs scripts/mosaicGallery.test.mjs`, puis `python3 scripts/bibleCite/courtAtlas.py --district-sheet atriums.png --fronts facades.png --panoramas panoramas.png --layers ateliers.zip`. Les essais Chromium ont couvert quatre tournées dans le guide et deux depuis la Cité, sur ordinateur et mobile.
 
 Les vingt quartiers du courrier et l’Atrium accueillent aussi [la veillée des réponses](README.md#la-veillée-des-réponses). Les fanions indiquent la réponse épinglée depuis le carnet de Lise.
+
+## Les venelles et la navette
+
+### Une nuit à l’Échelle des sondes
+
+[Essaie la traversée de Thalassa](interieurs.html?world=Thalassa%20Mn%C3%A9mique&arcades=1&venelles=1) ou rejoins le quartier dans la Cité et ouvre les **Arcades**. Choisis **Venelle**. L’indication dorée donne le prochain geste. Tu peux te déplacer avec les flèches, avec ZQSD ou en touchant une dalle. **M** rapproche la vue. **G** lance ou interrompt la marche vers la prochaine action. Arrivé devant une porte, appuie sur **E**.
+
+1. **Maison A.** Écoute les trois cloches. À Thalassa, sonne la troisième, puis la première, puis la deuxième. Une fausse note fait reprendre la séquence. Les autres stations peuvent suivre un autre ordre.
+2. **Maison B.** Passe derrière la caisse et pousse-la sur la dalle turquoise. Le guide indique où te mettre. Il te laisse pousser en avançant ou avec **E**. Une caisse coincée revient sur son repère avec **X**. Pour revenir dans la rue, utilise **B**.
+3. **Maison C.** Présente les deux preuves au conseil. **1** relève le ponton des noms. **2** rend les voix aux sondes. Recommence le service pour obtenir l’autre vote. Les deux ouvrages et les lanternes restent dans le quartier.
+
+**V** ramène aux Arcades et garde la visite en cours. **R** reprend le service depuis son départ. Le budget de 480 actions laisse le temps d’observer les maisons. La boussole de la Cité permet de retrouver une visite interrompue. Le guide utilise son propre carnet sur l’appareil.
+
+### Les trois balises
+
+Après les deux votes, sors dans la rue puis appuie sur **H**. Suis la description, déplace la lunette avec les flèches puis confirme avec **E**. Sur un écran tactile, touche directement le détail recherché. **M** active la loupe ×3 et **G** donne un indice. Chaque relevé révèle une note du quartier. Les trois ensemble ouvrent l’export du panorama. **B** te ramène sur le quai.
+
+Le [carnet des belvédères](belvederes.html?world=Thalassa%20Mn%C3%A9mique) ouvre aussi les vues indépendamment des votes. Les 24 panoramas des mondes originaux racontent un événement autour d’un monument. Dans les 501 autres quartiers, les indices renvoient à trois toitures construites à partir des maisons du quartier. Les décors de fond et les trois repères restent alignés quand on passe du carnet à la rue.
+
+### Le dernier départ
+
+Appuie sur **T** dans la rue restaurée. Trois voyageurs doivent traverser et la navette ne compte que deux places. Les deux ponts se franchissent en sens opposés. Les flèches du plan montrent la direction autorisée.
+
+| Commande | Geste |
+| --- | --- |
+| 1 à 6 ou arrêt sur le plan | Embarquer ou déposer la personne indiquée. La distance s’ajoute à chaque choix. |
+| G | Obtenir une suggestion pour le prochain arrêt à partir de la tournée actuelle. |
+| X ou R | Retirer le dernier arrêt ou effacer tout l’itinéraire. |
+| E | Lancer la navette quand les six arrêts sont inscrits, puis abréger le trajet si besoin. |
+| P | Mettre en pause. |
+| L | Charger son meilleur parcours. |
+| B | Regagner la venelle. |
+
+Le classement se fait en dalles, retour au dépôt inclus. Il existe 54 ordres autorisés par quartier. Le record de chaque ligne est conservé après vérification de toute la tournée. Les trajets optimaux vont de 78 à 110 dalles selon le quartier. Cherche les lignes ouvertes, les trajets à raccourcir et les records atteints dans la boussole de la Cité. Après un premier trajet, la navette suit le meilleur parcours dans la rue.
+
+### Fabriquer un décor indépendant
+
+Dans **Calques et plan**, conserve le plan JSON comme référence pour les seuils, les repères et les deux états des ouvrages. Une vue complète occupe 1 200 × 792 px. La dalle de rue mesure 52 × 26 px, celle d’une salle 92 × 46 px. Le centre de la dalle (11, 11) tombe à (600, 448). Les deux axes obliques montent vers les bords lointains. Garde ce point fixe dans toutes les variantes. Le masque de passage doit laisser voir le joueur derrière la façade.
+
+| Élément | Consigne de dessin et référence |
+| --- | --- |
+| Quai de Thalassa | Prendre [la rue restaurée](captures/sondes.png) comme référence. Tailler les dalles bleu pétrole en larges losanges humides. Sertir les arêtes proches d’un filet de cuivre, laisser une encoche claire dans les écluses et dégager le chenal entre les deux ponts. Détacher les deux voiliers, le treuil et le filet des maçonneries. Séparer reflets et fenêtres du dessin de jour. |
+| Maison A | Aligner le seuil sur la case du fichier. Garder la silhouette haute, les trois sondeurs et leurs anneaux métalliques sur des couches séparées. Faire correspondre l’emblème du toit au vitrail de la maison. Exclure les lettres, les pastilles et les indicateurs de mission. |
+| Belvédère | Utiliser le [cadre de la lunette](captures/reperage.png) et une projection frontale de 864 × 288 px. Séparer ciel, lointain, monument, quai et reflet. Réserver la position et le rayon des trois observations jusque dans la version à double définition. |
+| Navette | Reprendre [les berges et les arrêts](captures/dernier-depart.png). Sur une cellule de 152 × 144 px, ancrer le véhicule à (76, 104). Décliner les directions droite, bas, gauche et haut. Détacher coque, occupants et toit. Distinguer les passagers par leurs accessoires et leur emplacement. |
+
+Les fiches de quartier restent la référence pour le nom des habitations, la palette et les motifs. Les 24 premières venelles ont leur composition et leur récit propres. Les 501 autres réutilisent des familles de toits, d’abris et de quais avec leurs commerces et leurs vitraux locaux. Le décompte des plans jouables ne mesure pas une ressemblance visuelle exacte.

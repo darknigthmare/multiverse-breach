@@ -19,8 +19,12 @@ const template=new URL('./crossings.html',import.meta.url);
 export const crossingOutput=new URL('../../docs/bible/passeurs.html',import.meta.url);
 export function crossingSource(){
   const data=JSON.stringify({cast:crossingRecords(),colours:SPRITE_PALETTES}).replaceAll('<','\\u003c');
-  const bracer=readFileSync(new URL('../../src/game/crossingBracerArt.js',import.meta.url),'utf8').replace(/^import .*?;\n/,'');
-  const code=(readFileSync(art,'utf8')+'\n'+bracer).replaceAll('export const ','const ').replaceAll('export function ','function ');
+  const source=url=>readFileSync(url,'utf8').replace(/^import .*?;\n/,'')
+    .replaceAll('export const ','const ').replaceAll('export function ','function ');
+  const bracer=source(new URL('../../src/game/crossingBracerArt.js',import.meta.url));
+  const pilot=source(new URL('../../src/game/kart/kartPilotArt.js',import.meta.url));
+  const code=source(art)+'\n'+bracer+'\nconst {pilotActions,paintSeatedPilot,pilotSheet}=(()=>{\n'+pilot+
+    '\nreturn {pilotActions,paintSeatedPilot,pilotSheet};})();';
   return code+'\nconst {cast,colours}='+data+';\n';
 }
 export function renderCrossingBook(){

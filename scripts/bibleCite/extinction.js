@@ -24,6 +24,8 @@ import { drawExtinctionWorld } from '../../src/game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../../src/game/extinctionWebGL.js';
 import { createFixedStepClock } from '../../src/game/fixedStepClock.js';
 
+import {routeLink} from './guideRoute.js';
+
 const el = id => document.getElementById(id);
 const scene = el('scene'), ctx = scene.getContext('2d'), map = el('map'), plan = map.getContext('2d');
 const terrains = [], active = new Map(), clock = createFixedStepClock();
@@ -133,6 +135,8 @@ function reset() {
   const site = el('world').value === '' ? null : atlas.sites[Number(el('world').value)];
   const arena = site ? unpackExtinctionMap(base, site, atlas) : base;
   el('panelLabel').textContent=site?.universe||'';
+  el('returnGuide').href=routeLink('index',{world:site?.universe},'#escale');
+  el('returnBestiary').href=routeLink('bestiaire',{world:site?.universe});
   if(el('workshop').open)printEnamel(arena,el('enamel'));
   state = { phase: 'running', lang: 'fr', hp: 100, maxHp: 100, armor: 0, t: 0, arena, runMode: arena.id,
     gateReadyAt: 0, skillCooldown: 0, scan: 0,

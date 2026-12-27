@@ -4,6 +4,7 @@ import HorizonSurvey from '../../src/components/HorizonSurvey.jsx';
 import {districtHorizon,horizonWorlds} from '../../src/game/architecturalHorizons.js';
 import {paintDistrictHorizon} from '../../src/game/rooftopArt.js';
 import {identify,checkedPoints,observationJournal} from '../../src/game/horizonSurvey.js';
+import {routeLink} from './guideRoute.js';
 import './horizonBook.css';
 
 const worlds=horizonWorlds();
@@ -75,8 +76,8 @@ export function Book(){
   }
   return <div id="lookouts" ref={top}>
     <nav>
-      <a href="index.html">{t('Sommaire','Contents')}</a>
-      <a href={'interieurs.html?arcades=1&venelles=1&lang='+lang+'&world='+encodeURIComponent(world)}>
+      <a href={routeLink('index',{world,lang},'#escale')}>{t('Sommaire','Contents')}</a>
+      <a href={routeLink('interieurs',{world,lang,arcades:'1',venelles:'1'})}>
         {t('Parcourir la venelle','Visit the side street')}</a>
       <button onClick={()=>setEn(!en)}>{t('English','Français')}</button>
     </nav>

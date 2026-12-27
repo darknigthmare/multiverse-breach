@@ -755,3 +755,60 @@ Tirer sur un prisme ou le briser avec une frappe au sol ouvre un passage et rapp
 Les 8 400 emplacements contrôlés réemploient les quatre dispositifs de mission. Chromium a joué les huit parties avec un profil de départ préparé, une horloge accélérée et les commandes du jeu. L’observateur lit la scène pour diriger les entrées. Le mobile combine les interactions tactiles, le clavier et le pointeur avec SwiftShader. Les quatre parties Classique et les deux premiers essais mobiles précèdent le dernier ajustement de l’impulsion initiale entre deux pas de simulation, couvert par un test dédié. Dernier Signal et Infestation ont été gagnées après cet ajustement. Les appareils physiques et l’équilibrage en Vétéran restent à tester.
 
 Les 408 tests de la zone et de sa perspective passent avec `npm run test:extinction`. Le [comparateur](index.html#eclairage) détaille les options WebGL et les effets sur les sprites.
+
+## Les deux rives sur la piste
+
+Dans **Kart**, choisis une épreuve d’univers et son pilote. La fiche de précision donne accès à l’[école de pilotage](pilotage.html?world=Thalassa%20Mn%C3%A9mique&view=2d&driver=neris_vale). La leçon commence juste avant le pont ou le tunnel de cette piste. Les deux vues 3D et la vue rétro utilisent les mêmes positions de véhicule. La leçon peut continuer en 2D si le navigateur ne dispose pas de WebGL.
+
+* **Premier passage.** Sélectionne le pont, laisse la direction assistée et lance le départ. L’accélération est automatique. Maintiens la flèche indiquée jusqu’à la première marque jaune. Relâche la direction pour te présenter dans l’axe de la seconde.
+* **Deuxième passage.** Choisis le tunnel, puis essaie la direction libre. La flèche du bas freine. **Maj** engage le dérapage. À la manette ou au toucher, utilise les commandes de course correspondantes.
+* **Étude du geste.** **P** suspend la simulation, **V** alterne entre la vitesse normale et le ralenti, **R** replace au départ. En fin d’essai, reprends la séquence avec la barre de lecture. Tu peux examiner la position des mains, la trajectoire et l’écart à la marque dans une autre vue.
+
+En course ordinaire, vise le centre des deux passages dans le même tour. La précision atteint 100 au centre. Un passage manqué se retente au tour suivant. Un demi-tour ne donne pas une seconde tentative. La carrière conserve le meilleur résultat à l’arrivée sur chaque circuit. Le temps, l’expérience et les gains du classement restent les mêmes. Les essais, le repérage, le contre-la-montre et les épreuves spéciales ont leur propre règle.
+
+### Décors en pièces détachées
+
+La [grille de Thalassa](captures/grille-sondes.png) montre les pilotes et les châssis indépendants. Pour préparer une vue, conserve la direction du départ comme origine du panorama en boucle de 2 048 × 256 px. Raccorde le bord gauche au droit, y compris les silhouettes lointaines. Garde le repère du quartier sur son propre plan. Détache les pièces qui doivent se déplacer avec le vent. Le pont, les garde-corps et les piles se posent dans la scène 3D. Le plan d’eau doit rester visible sous le tablier. La végétation doit se trouver au-delà de l’accotement. Réserve les chevrons et les marques jaunes à la lecture de la trajectoire.
+
+Le [guide du volant](pilotage.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale#combinaison) permet de détacher le casque, le buste et les mains. Conserve l’ancrage du siège lors des changements de pose et de vue. Les lignes montrent successivement la ligne droite, les deux virages, les deux dérapages, le turbo, le freinage, le saut et le choc. Le pilote reste aligné sur le véhicule lorsque l’animation est réduite.
+
+## Extinction en première personne
+
+### Pas de côté
+
+Avant de lancer une mission, ouvre **Pas de côté · Esquive et riposte**. Le [bestiaire](bestiaire.html?world=Meridian%20Clockwork&enemy=hunt) donne aussi accès aux entraînements. Commence en **Guidé** à 72 % du temps de jeu. Quand tu reconnais les signes de l’attaque, passe en **Vétéran** à vitesse réelle.
+
+1. Lis les parties mobiles et la marque de danger. L’attaque va se fixer sur le couloir annoncé.
+2. Sors de l’emprise avec ZQSD ou les flèches. Pour une onde au sol, utilise **Espace** au bon moment.
+3. Reprends l’axe du viseur et presse **F** pendant l’ouverture. Ta position décide si le tir atteint la cible. **P** suspend l’exercice. **R** le reprend du début.
+
+Les neuf adversaires de l’exercice utilisent les déplacements, les impacts et la visée d’Extinction. Le bestiaire montre en plus la forme de base du Champion de Trame et permet d’inspecter cinq formes protégées. Les résultats d’entraînement restent sur l’appareil.
+
+### Équipement, adversaires et abris
+
+Si le porteur est compatible, choisis une tenue des Passeurs dans son vestiaire. Le [gantelet](passeurs.html?fps#neris_vale) réagit au type d’action disponible et à sa réserve. La manche reste coupée en bas du cadre pour pouvoir être raccordée à la vue. L’outil, son témoin et son effet doivent suivre les cinq moments du geste. Ne dessine pas de réticule sur l’arme. Pour les [automates](bestiaire.html#atelier), place le noyau sur la visée, garde les appuis sur le sol et prolonge chaque partie mobile dans son propre calque. Préserve la lecture des préparatifs en lumière faible.
+
+Pour une plaque de refuge, ouvre [les émaux](extinction.html?maps&world=Mythos%20Primordia&sky=night). Dessine le motif sur une plaque de 96 × 192 px. Sépare les sept cartes aux mêmes dimensions. Garde la couleur de base sans éclairage dans l’albédo. Creuse les joints dans la hauteur et l’occlusion. Les normales donnent l’orientation du détail. Utilise la rugosité pour distinguer l’émail des bandes de métal. Réserve l’émission aux inserts lumineux. Une plaque ne doit pas recouvrir de volet mobile.
+
+## Choisir le rendu
+
+Ouvre **Système → Affichage et interface → Qualité graphique**. La météo peut se masquer séparément. Activer **Éclairage avancé** donne accès aux quatre groupes d’effets, à l’heure du ciel, au profil de rendu et à l’anticrénelage 3D. La Cité garde son horloge pour les rendez-vous, les commerces et les tournées d’observation. Les choix graphiques ne changent pas ces horaires.
+
+| Réglage | Où regarder |
+| --- | --- |
+| Relief et ombres douces | Les gravures sur les abris et les arêtes proches du pont. |
+| Reflets et eau | Les silhouettes renversées sur les surfaces d’eau. Le reflet du circuit contient le décor fixe, sans interface ni véhicules. |
+| Brume et rayons | La profondeur du relief et les ouvertures du tunnel. |
+| Halos lumineux | Les fenêtres et les inserts des plaques à la tombée du jour. |
+| Anticrénelage 3D | Les diagonales sur le décor de jeu. L’interface vient se dessiner ensuite. |
+| Heure du ciel | Le cycle de 144 secondes en 3D ou un moment fixe pour comparer deux éclairages. Le mouvement réduit fige le cycle et coupe les particules animées. |
+
+Le [comparateur](index.html#eclairage) superpose deux captures de même taille. Pour juger la fluidité sur ton appareil, essaie aussi les profils manuels ou laisse le profil automatique ajuster le rendu en observant les durées des images.
+
+| Profil 3D | Échelle de la scène | Largeur du reflet | Carte d’ombres du kart |
+| --- | ---: | ---: | ---: |
+| Qualité | 100 % | 1/2 | 1 024 px |
+| Équilibré | 81 % | 1/3 | 768 px |
+| Performance | 61 % | 1/4 | 512 px |
+
+Ces proportions décrivent les cibles de rendu. Le navigateur peut plafonner la définition effective selon le type de vue, la densité de pixels et les capacités du matériel. La simulation, les collisions et les coordonnées de visée demeurent communes aux trois profils.

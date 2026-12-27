@@ -9,6 +9,7 @@ import {paintRacePanorama,horizonWidth,horizonHeight} from '../../src/game/kart/
 import {makePassages} from '../../src/game/kart/kartPassages.js';
 import {districtHorizon} from '../../src/game/architecturalHorizons.js';
 import {qualityModes,skyModes} from '../../src/game/graphicsProfile.js';
+import {routeLink} from './guideRoute.js';
 import './schoolGuide.css';
 
 const tracks=Object.values(getKartUniverseTracks()).sort((a,b)=>a.universe<b.universe?-1:1);
@@ -56,6 +57,7 @@ export function Guide(){
   const tokens=fold(q).split(/\s+/);
   const options=tracks.filter((_,k)=>tokens.every(s=>fields[k].includes(s)));
   const world=encodeURIComponent(track.universe),suffix='&lang='+lang;
+  const selection={world:track.universe,lang,driver:pilot.heroId,suit:pilot.guest?'cross':'home'};
   const revision=[sky,profile,weather,fx,smooth].join('/');
   useLayoutEffect(()=>{
     Object.assign(document.documentElement.dataset,{
@@ -73,9 +75,9 @@ export function Guide(){
   },[lang,track,pilot]);
   return <div id="school-book">
     <nav>
-      <a href="index.html">{t('Sommaire','Contents')}</a>
+      <a href={routeLink('index',selection,'#escale')}>{t('Sommaire','Contents')}</a>
       <a href={'terrains.html?lang='+lang+'#'+world}>{t('Carte du circuit','Circuit map')}</a>
-      <a href={'belvederes.html?world='+world+suffix}>{t('Belvédère','Lookout')}</a>
+      <a href={routeLink('belvederes',selection)}>{t('Belvédère','Lookout')}</a>
       <a href={'garage.html?world='+encodeURIComponent(pilot.universe)+suffix}>{t('Garage','Garage')}</a>
       <button onClick={()=>setLang(t('en','fr'))}>{t('English','Français')}</button>
     </nav>
@@ -131,7 +133,7 @@ export function Guide(){
       <p>{t('En 2D, active Atmosphère pour voir le ciel et la météo. Les profils et l’anticrénelage s’appliquent en 3D. La réduction des animations de ton appareil suspend les particules et le cycle solaire.',
         'In 2D, enable Atmosphere for sky and weather. Rendering profiles and edge smoothing apply in 3D. Reduced motion on your device freezes particles and the solar clock.')}</p>
     </details>
-    <details id="combinaison">
+    <details id="combinaison" open={location.hash==='#combinaison'||undefined}>
       <summary>{t('Pilote au volant · 8 vues et 9 postures','Seated driver · 8 views and 9 poses')}</summary>
       <KartPilotStudio guide spec={pilot} lang={lang}/>
       <p>{t('Cellules de 176 × 164 px. Superpose le buste, le casque puis le premier plan. Aligne le siège sur le point (88, 153).',
@@ -145,7 +147,7 @@ export function Guide(){
             ['Panorama','Nuages','Balises','Architecture','Plan et repères'][k],['Panorama','Clouds','Beacons','Architecture','Plan and gates'][k])}</option>)}
         </select>
         <button id="race-save" onClick={()=>download(track,layer)}>{t('Exporter','Export')+' · '+(layer==='plan'?'JSON':'PNG')}</button>
-        <a href={'passeurs.html#'+pilot.heroId}>{t('Tenue à pied et gantelet','Walking suit and gauntlet')}</a>
+        <a href={routeLink('passeurs',selection,'#'+pilot.heroId)}>{t('Tenue à pied et gantelet','Walking suit and gauntlet')}</a>
       </div>
       <p>{t('Place les nuages, les balises puis l’architecture sur le ciel. La bande transparente mesure 2 048 × 256 px. Le centre suit le cap de départ.',
         'Stack clouds, beacons and architecture over the sky. The transparent strip measures 2,048 × 256 px. The centre faces the starting heading.')}</p>
