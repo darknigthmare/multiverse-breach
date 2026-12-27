@@ -27,6 +27,16 @@ export function extinctionLightProjection(arena,sun=EXTINCTION_SUN) {
   return multiply4(multiply4(translation4(0,0,-1),scale4(1/27,1/27,-1/52)),view);
 }
 
+// Limit the bright district enamel to local shelters. The rest of the
+// rampart keeps quiet faces. A closed gate always keeps its own markings.
+export function extinctionFace(box){
+  if(box.prism)return 'prism';
+  if(box.anchor)return 'anchor';
+  if(box.shutter)return 'shutter:'+box.shutter;
+  if(box.kind==='pylon'&&box.id&&/^(echo|quay)-(east|west)$/.test(box.id))return 'enamel';
+  return box.kind;
+}
+
 // Static batches share one interleaved buffer and the existing procedural
 // albedos. The extra architecture stays outside the walkable volume.
 export function extinctionGeometry(arena,boxes) {
@@ -52,7 +62,7 @@ export function extinctionGeometry(arena,boxes) {
   const {minX:x0,minY:y0,maxX:x1,maxY:y1}=arena;
   face('floor',[0,0,1],[x0,y1,0],[x1,y1,0],[x1,y0,0],[x0,y0,0]);
   for(const b of boxes){
-    const key=b.prism?'prism':b.anchor?'anchor':b.shutter?'shutter:'+b.shutter:b.kind;
+    const key=extinctionFace(b);
     block(b.x,b.y,0,b.w,b.h,b.height,key,b.prism?'prism':b.anchor?'anchor':'cap',!b.shutter);
     if(b.kind==='pylon' && !b.shutter){
       // Inset light strip on the cap. No additional obstacle or false cover.

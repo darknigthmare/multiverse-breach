@@ -57,6 +57,8 @@ uniform float uWater;
 uniform vec3 uDaylight;
 uniform vec3 uHaze;
 uniform float uNight;
+uniform sampler2D uCarving;
+uniform sampler2D uInlay;
 #endif
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -99,6 +101,12 @@ void main(){
 #ifdef ENHANCED
   vec2 uvDetail=abs(n.z)>.5?vWorld.xy*.58:vec2(n.y*vWorld.x-n.x*vWorld.y,vWorld.z);
   vec4 detail=texture2D(uDetail,uvDetail);
+  vec3 panel=vec3(1.,0.,0.);
+  if(uLayer==5.){
+    vec2 uv=vec2(fract(vUv.x),vUv.y);
+    detail=texture2D(uCarving,uv);
+    panel=texture2D(uInlay,uv).rgb;
+  }
   vec2 relief=detail.rg*2.-1.;
   float wet=0.;
   if(uLayer==1.){
@@ -108,7 +116,10 @@ void main(){
   }
   if(uEffects.x>.5){
     vec3 tangent=abs(n.z)>.5?vec3(1.,0.,0.):vec3(n.y,-n.x,0.);
-    n=normalize(n+(relief.x*tangent+relief.y*cross(n,tangent))*.48);
+    // The front faces in the level mesh have increasing u to the right,
+    // v down. The extra relief follows these UVs on all four sides.
+    vec3 perturbed=relief.x*tangent*(uLayer==5.?-1.:1.)+relief.y*cross(n,tangent);
+    n=normalize(n+perturbed*(uLayer==5.?.82:.48));
     ao=mix(.52,1.,detail.b);
     if(uLayer==1.)ao*=texture2D(uContact,vUv).r;
     else ao*=mix(.53,1.,smoothstep(.0,.45,vWorld.z));
@@ -143,6 +154,18 @@ void main(){
     vec3 base=pow(albedo,vec3(2.2));
     float glow=smoothstep(.57,.98,max(max(albedo.r,albedo.g),albedo.b));
     light=base*radiance+shine+base*glow*.68;
+#ifdef ENHANCED
+    if(uLayer==5.){
+      // R is roughness, G is metalness and B is the emissive mask.
+      float metal=uEffects.x*panel.g;
+      vec3 f0=mix(vec3(.045),base,metal);
+      float spec=pow(max(0.,dot(n,normalize(uSun+view))),mix(96.,6.,panel.r));
+      vec3 direct=base*radiance*(1.-metal*.65);
+      vec3 polished=f0*(mask*spec*uDaylight+shine)*uEffects.x;
+      light=direct+shine*(1.-metal)+polished
+        +base*panel.b*(.85+uNight*.45+uEffects.w*.73);
+    }
+#endif
   }
   float mist=1.-exp(-.027*max(0.,distanceToEye-3.));
   vec3 tint=mix(vec3(.133,.194,.31),uAccent*.34,.24);
@@ -274,10 +297,20 @@ export class ExtinctionWebGL {
       gl.activeTexture(gl.TEXTURE0);
       if(!this.enhanced){
         const flag='#define ENHANCED\n';
-        this.enhanced=program(gl,flag+vertex,flag+fragment,[...uniforms,'uDetail','uMirror','uContact','uWater','uFlip','uClock','uEffects','uDaylight','uHaze','uNight']);
+        this.enhanced=program(gl,flag+vertex,flag+fragment,[...uniforms,'uDetail','uMirror','uContact','uWater','uFlip','uClock','uEffects','uDaylight','uHaze','uNight','uCarving','uInlay']);
         this.detail=detailTexture(gl);
         this.contact=texture(gl);
       }
+      const panel=world.materials.panel;
+      if(panel&&panel!==this.panel){
+        const {relief,finish}=panel.maps;
+        for(const [name,bytes] of [['carving',relief],['inlay',finish]]){
+          this[name]??=texture(gl);
+          gl.bindTexture(gl.TEXTURE_2D,this[name]);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,panel.width,panel.height,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+        }
+      }
+      this.panel=panel;
       if(this.contactArena!==world.arena){
         gl.bindTexture(gl.TEXTURE_2D,this.contact);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,128,128,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,contactMap(world.arena,world.boxes));
@@ -299,7 +332,7 @@ export class ExtinctionWebGL {
     for(const {key,start,count} of this.ranges){
       if(mirror&&key==='floor')continue;
       gl.bindTexture(gl.TEXTURE_2D,this.maps.get(key)||this.maps.get('floor'));
-      gl.uniform1f(s.uLayer,layers[key]||0);
+      gl.uniform1f(s.uLayer,this.panel&&s===this.enhanced&&key==='enamel'?5:layers[key]||0);
       gl.drawArrays(gl.TRIANGLES,start,count);
     }
   }
@@ -461,6 +494,8 @@ export class ExtinctionWebGL {
         gl.uniform1f(s.uWater,Number(arena.localMode==='surge'||(arena.id==='extraction'&&arena.layout==='switches')));
         gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.detail);gl.uniform1i(s.uDetail,3);
         gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.contact);gl.uniform1i(s.uContact,4);
+        gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.carving||this.detail);gl.uniform1i(s.uCarving,6);
+        gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,this.inlay||this.detail);gl.uniform1i(s.uInlay,7);
         gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,this.detail);gl.uniform1i(s.uMirror,5);
         if(mask&REFLECTION){
           const {frame,w,h,color}=this.mirror;
@@ -512,6 +547,8 @@ export class ExtinctionWebGL {
     if(gl&&!invalid&&!gl.isContextLost()){
       if(this.enhanced)gl.deleteProgram(this.enhanced.id);
       if(this.contact)gl.deleteTexture(this.contact);
+      if(this.carving)gl.deleteTexture(this.carving);
+      if(this.inlay)gl.deleteTexture(this.inlay);
       if(this.detail)gl.deleteTexture(this.detail);
       freeMirror(gl,this.mirror);
       this.bloom?.dispose();
@@ -525,6 +562,7 @@ export class ExtinctionWebGL {
       freeShadow(gl,this.shadow);
     }
     this.maps.clear();
+    this.panel=this.carving=this.inlay=null;
     this.airBuffer=this.particles=this.weatherError=this.shadowHour=undefined;
     this.weatherCount=0;
     this.enhanced=this.contact=this.contactArena=this.detail=this.mirror=this.bloom=this.opticsError=null;

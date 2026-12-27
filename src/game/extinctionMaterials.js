@@ -1,3 +1,4 @@
+import { fieldPanel } from './extinctionEnamel.js';
 import { EXTINCTION_PASSAGE_RADIUS, EXTINCTION_SWITCH_RADIUS } from './extinctionArena.js';
 
 // Original procedural materials. Bake them once in world space, separately
@@ -349,6 +350,8 @@ function prismFace(side) {
 }
 
 export function createExtinctionMaterials(arena) {
+  const panel=fieldPanel(arena);
+  const pylon=[face('pylon', false, arena.accent),face('pylon', true, arena.accent)];
   const shutters = Object.fromEntries((arena.controls || []).filter(item => !item.open).map(item => [item.number, shutterFace(item)]));
   if (arena.link && !arena.link.open) shutters.link = shutterFace({ number: '↔', color: arena.accent, district: arena.district });
   return {
@@ -356,7 +359,9 @@ export function createExtinctionMaterials(arena) {
     shutters,
     ...(arena.obstacles.some(b => b.prism) ? { prism: [prismFace(false), prismFace(true)] } : {}),
     ...(arena.obstacles.some(b => b.anchor) ? { anchor: [anchorFace(arena.accent, false), anchorFace(arena.accent, true)] } : {}),
-    pylon: [face('pylon', false, arena.accent), face('pylon', true, arena.accent)],
+    panel,
+    pylon,
+    enamel:panel?.faces||pylon,
     barrier: [face('barrier', false), face('barrier', true)],
     wall: [face('wall', false, arena.accent), face('wall', true, arena.accent)]
   };

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXTINCTION_ARENA, getExtinctionArena } from '../src/game/extinctionArena.js';
 import { createExtinctionResonance } from '../src/game/extinctionResonance.js';
-import { extinctionLightProjection } from '../src/game/extinctionGeometry.js';
+import { panelDesign,fieldCrests,carvePanel } from '../src/game/extinctionEnamel.js';
+import { extinctionLightProjection,extinctionFace } from '../src/game/extinctionGeometry.js';
 import { fieldProfile,fieldLight } from '../src/game/extinctionSky.js';
 import { interiorPlans } from '../src/game/mosaicInteriorPlans.js';
 import { originalHorizons } from '../src/game/originalHorizons.js';
@@ -18,12 +19,17 @@ test('every district uses its own profile in each FPS mode before the home of th
     for(const universe of Object.keys(interiorPlans)){
       const arena=createExtinctionResonance(base,universe);
       assert.ok(arena,universe);
+      const shelters=arena.obstacles.filter(b=>extinctionFace(b)==='enamel');
+      for(const wing of ['west','east'])assert.ok(shelters.some(b=>b.id.endsWith(wing)),universe);
+      const panel=panelDesign(universe,arena.accent);
+      assert.equal(panel.grid.length,9);
       const p=fieldProfile(arena,'The Aether Crown');
       assert.equal(p.universe,universe);
       assert.ok(p.family,universe);
       assert.ok(precipitation[p.air],universe);
       if(p.design){
         assert.equal(p.design,originalHorizons[universe]);
+        assert.equal(panel.symbol,fieldCrests[p.design.key][1]);
         painted++;
       }
       if(p.family==='underwater')assert.equal(p.air,'plankton');
@@ -62,4 +68,22 @@ test('static skies and reduced motion freeze the sun, a moving cycle reuses the 
       assert.ok(transformPoint4(m,[x,y,4]).slice(0,3).every(v=>Math.abs(v)<1));
     }
   }
+});
+
+test('carved normals follow the raised rim, grooves occlude and reflective metal stays independent of colour',()=>{
+  const data=new Uint8ClampedArray(5*5*4);
+  for(let i=0;i<25;i++){
+    const x=i%5;
+    data.set([x===2?180:60,x===1?227:0,x===3?210:0,255],i*4);
+  }
+  const {relief,finish}=carvePanel(data,5,5);
+  const x=4*12;
+  assert.ok(relief[x-4]<100&&relief[x+4]>155);
+  assert.equal(relief[x+2],255);assert.ok(relief[x-2]<255);
+  assert.equal(relief[x+3],180);
+  assert.ok(finish[x-4]<finish[x]);
+  assert.equal(finish[x-3],227);
+  assert.equal(finish[x+6],210);
+  assert.equal(Object.keys(fieldCrests).length,24);
+  assert.equal(new Set(Object.values(fieldCrests).map(([,d])=>d)).size,24);
 });

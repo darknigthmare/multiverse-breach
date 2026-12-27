@@ -1,3 +1,4 @@
+import { extinctionFace } from './extinctionGeometry.js';
 import { prepareFieldSky, drawFieldSky } from './extinctionSky.js';
 import { EXTINCTION_TITANS } from './extinctionTitans.js';
 import { EXTINCTION_ARENA, EXTINCTION_PASSAGE_RADIUS, EXTINCTION_PASSAGE_TICKS, EXTINCTION_SWITCH_RADIUS, hasExtinctionSight, projectExtinctionPoint } from './extinctionArena.js';
@@ -112,7 +113,7 @@ function projectSolids(world, state, sin, cos, focal, eye) {
       nearest[x] = Math.min(nearest[x], z);
       const top = horizon + (eye - box.height) * focal / z;
       const bottom = horizon + eye * focal / z;
-      const face = box.shutter ? materials.shutters[box.shutter] : materials[box.prism ? 'prism' : box.anchor ? 'anchor' : box.kind][Number(hit.side)];
+      const face = box.shutter ? materials.shutters[box.shutter] : materials[extinctionFace(box)][Number(hit.side)];
       const repeats = box.shutter ? 1 : Math.max(1, Math.round((hit.side ? box.h : box.w) / 1.4));
       const tx = Math.floor(Math.max(0, hit.u) * repeats * face.width) % face.width;
       for (let y = Math.max(0, Math.round(top)); y < height && y + 0.5 < bottom; y++) {

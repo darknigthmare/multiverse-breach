@@ -18,6 +18,8 @@ import { drawAssaultHud } from '../../src/game/extinctionAssaultHud.js';
 import { createExtinctionProtocolState, tickExtinctionProtocols, drawExtinctionProtocols,
   fireExtinctionPickupWeapon } from '../../src/game/extinctionSignatures.js';
 import { drawExtinctionSchematicView } from '../../src/game/extinctionSchematicView.js';
+import { printEnamel } from './enamelMaps.js';
+import { originalHorizons } from '../../src/game/originalHorizons.js';
 import { drawExtinctionWorld } from '../../src/game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../../src/game/extinctionWebGL.js';
 import { createFixedStepClock } from '../../src/game/fixedStepClock.js';
@@ -130,6 +132,8 @@ function reset() {
   const base = terrains[Number(el('arena').value)];
   const site = el('world').value === '' ? null : atlas.sites[Number(el('world').value)];
   const arena = site ? unpackExtinctionMap(base, site, atlas) : base;
+  el('panelLabel').textContent=site?.universe||'';
+  if(el('workshop').open)printEnamel(arena,el('enamel'));
   state = { phase: 'running', lang: 'fr', hp: 100, maxHp: 100, armor: 0, t: 0, arena, runMode: arena.id,
     gateReadyAt: 0, skillCooldown: 0, scan: 0,
     px: 0, py: 0, vx: 0, vy: 0, angle: 0, jumpHeight: 0, jumpVelocity: 0, muzzle: 0,
@@ -256,7 +260,8 @@ function select(enabled) {
 }
 
 function render() {
-  drawExtinctionWorld(ctx, state, backdrop, null, null, 'fr', null, webgl ? renderer : null);
+  const skyline=originalHorizons[state.arena.universe]||document.documentElement.dataset.gameEffects==='15';
+  drawExtinctionWorld(ctx, state, skyline?null:backdrop, null, null, 'fr', null, webgl ? renderer : null);
   if (state.assault) {
     drawExtinctionProtocols(ctx, state, scene.width, scene.height, projectExtinctionPoint);
     drawExtinctionSchematicView(ctx, state, scene.width, scene.height, state.weapon.color);
@@ -331,6 +336,8 @@ function action(id) {
 function step() {
   if (state.phase !== 'running' || state.paused) return;
   state.t++;
+  if(webgl && document.documentElement.dataset.gameEffects==='15' && !state.paused &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches)dirty=true;
   if (state.scan > 0) state.scan--;
   const terrain = tickExtinctionTerrain(state);
   if (state.delivery || state.arena.link?.open) dirty = true;
@@ -447,6 +454,25 @@ function frame(timestamp) {
   if (dirty) render();
   requestAnimationFrame(frame);
 }
+function lighting(change){
+  const flags=document.documentElement.dataset;
+  const sky=el('sky').value;
+  Object.assign(flags,{gameEffects:sky?'15':'0',gameSky:sky||'cycle',gameQuality:el('quality').value,
+    gameEdges:el('edges').checked?'1':'0',gameWeather:el('weather').checked?'1':'0'});
+  for(const key of ['edges','weather','quality'])el(key).disabled=!sky;
+  if(sky&&change)select(true);
+  dirty=true;
+}
+for(const key of ['sky','edges','quality','weather'])el(key).onchange=()=>lighting(true);
+el('workshop').ontoggle=()=>{
+  if(el('workshop').open)printEnamel(state.arena,el('enamel'));
+};
+const query=new URLSearchParams(location.search);
+const first=atlas.sites.findIndex(s=>s.universe===query.get('world'));
+if(first>=0)el('world').value=String(first);
+if(query.has('sky'))el('sky').value=query.get('sky');
+if(query.has('maps'))el('workshop').open=true;
+lighting(false);
 reset();
 resize();
 requestAnimationFrame(frame);

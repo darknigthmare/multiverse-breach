@@ -90,6 +90,20 @@ input{accent-color:var(--ice);height:19px;width:19px}
   #combat{justify-content:space-between}#combat button{flex:none;padding-inline:8px}#combat #stock{flex:1}
   .controls{gap:4px;margin:6px 0}.actions{gap:4px}
 }
+#workshop{margin:18px 0;padding:14px;border:1px solid #33586d;background:#081926;border-radius:10px}
+#workshop summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}
+#workshop summary:before{content:'＋';color:var(--ice)}
+#workshop[open] summary:before{content:'−'}
+#workshop summary:focus-visible{outline:2px solid white;outline-offset:4px}
+#enamel{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+#enamel a{text-align:center;background:#182d3e;border-radius:6px;padding:8px 4px 12px;font-size:.86rem}
+#enamel p{grid-column:1/-1;color:var(--gold)}
+#enamel canvas{width:96px;max-width:100%;margin:0 auto 8px}
+#skyline label{flex-wrap:wrap}
+#skyline{margin:8px 0;gap:12px}
+#skyline input{width:18px;height:18px}
+#skyline [disabled]{opacity:.64}
+#workshop .legend{margin:6px 0}
 </style>
 </head>
 <body>
@@ -144,6 +158,18 @@ input{accent-color:var(--ice);height:19px;width:19px}
 <div id="links" hidden><p id="effects"></p><p id="localTip"></p><strong id="relay"></strong></div>
 </aside>
 </div>
+<details id="workshop">
+<summary>Éclairage et matériaux <small id="panelLabel"></small></summary>
+<div class="row" id="skyline">
+<label>Ciel <select id="sky"><option value="">Standard</option><option value="dawn">Aube</option><option value="day">Jour</option>
+<option value="dusk">Crépuscule</option><option value="night">Nuit</option><option value="cycle">Cycle jour et nuit</option></select></label>
+<label>Profil <select id="quality"><option value="auto">Auto</option><option value="quality">Qualité</option><option value="balanced">Équilibré</option><option value="performance">Performance</option></select></label>
+<label><input id="weather" type="checkbox" checked>Météo</label><label><input id="edges" type="checkbox" checked>Anticrénelage</label>
+</div>
+<p class="legend">Choisis un ciel pour activer les effets WebGL. La touche P fige la scène. Le réglage Standard retrouve l’éclairage d’origine.</p>
+<p class="legend">Le vitrail du quartier signale les abris est et ouest. Chaque carte se télécharge séparément en PNG de 96 × 192 pixels.</p>
+<div id="enamel"></div>
+</details>
 <p class="legend"><strong>Titans</strong> · Chaque batterie centrale protège le Titan de 15 % des dégâts. Brise les prismes turquoise pour récupérer de l’armure et attirer les ennemis dans la décharge de cinq secondes. Quand les drones arrivent, saute les flancs abaissés. La rupture du bouclier fait éclater les batteries restantes. Esquive une attaque du Titan pour infliger 50 % de dégâts de plus pendant deux secondes.</p>
 <div id="roster" role="group" aria-label="Lancer un duel avec un Titan ou un Champion"></div>
 <p class="legend"><strong>Deux cœurs</strong> · Cet exercice sans adversaire ouvre le parvis du Nexus si tu n’as encore choisi aucun univers. Détruis les deux losanges orange. Passe à pied sur les cœurs en moins de 15 secondes pour obtenir 20 points d’armure en plus.</p>
