@@ -57,6 +57,9 @@ def exercise(browser,w,h,lang):
         p.locator('[data-graphics-sky]').select_option('dusk')
         press('[data-graphics-weather]')
         press('[data-graphics-edges]')
+        expect(p.locator('html')).to_have_attribute('data-game-fps-controls','buttons')
+        press('[data-fps-controls="stick"]')
+        expect(p.locator('html')).to_have_attribute('data-game-fps-controls','stick')
         press('[data-graphics-suits]')
         expect(p.locator('html')).to_have_attribute('data-game-suits','0')
         press('[data-effect="1"]')
@@ -72,6 +75,10 @@ def exercise(browser,w,h,lang):
         check(13)
         expect(p.locator('[data-graphics-profile]')).to_have_value('balanced')
         expect(p.locator('[data-graphics-sky]')).to_have_value('dusk')
+        expect(p.locator('html')).to_have_attribute('data-game-fps-controls','stick')
+        expect(p.locator('[data-fps-controls="stick"]')).to_have_attribute('aria-pressed','true')
+        press('[data-fps-controls="keyboard"]')
+        expect(p.locator('html')).to_have_attribute('data-game-fps-controls','keyboard')
         expect(p.locator('html')).to_have_attribute('data-game-weather','0')
         expect(p.locator('html')).to_have_attribute('data-game-edges','0')
         expect(p.locator('html')).to_have_attribute('data-game-suits','0')
@@ -91,6 +98,7 @@ def exercise(browser,w,h,lang):
         press('.game-system-trigger')
         press('.game-display-settings>button')
         check(0)
+        expect(p.locator('html')).to_have_attribute('data-game-fps-controls','buttons')
         assert not errors,errors[:3]
         print(w,lang,'system, controls, persistence, city and reset passed',flush=True)
     except Exception:

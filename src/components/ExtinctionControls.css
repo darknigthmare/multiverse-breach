@@ -1,0 +1,282 @@
+.fps-control-setup, .fps-control-picker { grid-column:1 / -1; min-width:0; }
+.fps-control-picker {
+  margin:8px 0 0; padding:7px 0 0; border:0; border-top:1px solid #6a829866;
+  color:#e7f2ff; font:inherit; text-align:left;
+}
+.fps-control-picker legend { padding:0 10px 0 0; font-size:calc(14px * var(--game-text-scale,1)); font-weight:700; }
+.fps-control-picker > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr)); gap:5px; }
+.fps-control-picker > div > button {
+  display:block; min-height:44px; padding:6px; border:1px solid #536e88; border-radius:4px;
+  color:inherit; font:inherit; font-size:calc(13px * var(--game-text-scale,1)); background:#0b192c;
+  cursor:pointer; overflow-wrap:anywhere; text-align:center;
+}
+.fps-control-picker > div > button[aria-pressed=true] {
+  background:var(--arena-accent,#9aeedb); color:#071422; font-weight:800;
+  border-color:#fff; box-shadow:inset 0 -3px #020f2b4d;
+}
+.fps-control-picker > div > button:focus-visible, .extinction-stick:focus-visible { outline:2px solid #fff3a1; outline-offset:2px; }
+.fps-control-picker > p { margin:7px 0; color:#c2d9ed; font-size:calc(13px * var(--game-text-scale,1)); line-height:1.42; }
+
+/* Two fingers can act independently. Do not cover the canvas between the
+   controls with a transparent hit area. Keep the pad outside the action box
+   so the viewmodel can use the space below the reticle. */
+.extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions :is(.extinction-stick,[data-fps-keyboard])) {
+  container: fps-dock / inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:5px;
+  --reach:var(--pad,0px);
+}
+.extinction-panel-active .extinction-hud-dock:has(.extinction-stick) {
+  --pad:clamp(84px, min(29vw, 11vw + 54px), calc(102px * var(--game-hud-scale,1)));
+}
+.extinction-panel-active .extinction-hud-dock:has(.extinction-stick,[data-fps-keyboard]) .nexus-play-stats[data-fps-vitals] {
+  grid-area:1 / 1;
+  margin-left:calc(var(--reach) + 6px);
+  width:min(calc(345px * var(--game-hud-scale,1)), 46% - var(--reach) * .45 - 11px);
+  justify-self:start;
+  padding:4px;
+  gap:3px;
+  border:1px solid #a9d8e875;
+  border-radius:4px 11px 4px 4px;
+  background:linear-gradient(112deg,#061428f5,#061022d9);
+  box-shadow:inset 3px 0 var(--fps-accent),0 4px 12px #02080f4d;
+}
+.extinction-panel-active .extinction-hud-dock:has(.extinction-stick,[data-fps-keyboard]) .nexus-play-stats[data-fps-vitals] > span {
+  padding:3px;
+  font-size:calc(12px * var(--game-hud-scale,1));
+  line-height:1.14;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) {
+  position:static;
+  grid-area:1 / 1;
+  justify-self:end;
+  width:min(calc(475px * var(--game-hud-scale,1)), 54% - var(--reach) * .55);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  gap:4px;
+  min-width:0;
+  --commands:4;
+  --size:calc(11px * var(--game-hud-scale,1));
+  --tap:max(44px, calc(41px * var(--game-hud-scale,1)));
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]):has(.extinction-primary-action:nth-child(5)) {
+  --commands:5;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]):has(.extinction-primary-action:nth-child(6)) {
+  --commands:6;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) > .extinction-primary-action {
+  flex:1 0 max(44px, calc((100% + 4px) / var(--commands) - 4.1px));
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) > .extinction-protocol-actions {
+  flex:3 0 calc(75% - 1.1px); gap:4px; min-width:0; width:auto;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) > .extinction-jump {
+  flex:1 0 calc(25% - 3.1px);
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) .btn-retro {
+  box-sizing:border-box; min-width:44px; min-height:var(--tap); padding:3px; border-radius:4px;
+  align-content:center; font-size:var(--size); line-height:1.12; gap:3px; letter-spacing:0;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) .extinction-protocol-actions :is(small,strong) {
+  min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.94em;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) > button.extinction-aim-action {
+  border-width:1px 1px 3px;
+  background:linear-gradient(140deg,#194856ec,#041324f5);
+  color:#eaffff;
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) > .extinction-jump {
+  display:grid; gap:2px; color:#c0faee; background:#0a272fef;
+}
+.extinction-panel-active .extinction-hud-dock .extinction-stick {
+  position:absolute; left:0; bottom:0; width:var(--reach); height:var(--reach);
+  padding:0; border:1px solid #ccf4ff88; border-radius:50%;
+  color:var(--fps-accent,#baf6ff); background:radial-gradient(circle,#173347eb 21%,#071525bf 50%,#081323e8 51%);
+  pointer-events:auto; touch-action:none; user-select:none; cursor:move; -webkit-touch-callout:none;
+  box-shadow:inset 0 0 12px #040812,0 5px 16px #04122059;
+}
+.extinction-stick svg, .extinction-stick i { position:absolute; pointer-events:none; }
+.extinction-stick svg { inset:0; width:100%; height:100%; }
+.extinction-stick i {
+  inset:30%; box-sizing:border-box; border:2px solid #ecf9ff; border-radius:50%;
+  transform:translate(var(--tilt-x,0%),var(--tilt-y,0%));
+  box-shadow:0 4px 9px #03091891,inset 0 0 0 3px #07243d;
+  background:radial-gradient(circle at 44% 34%,#f2ffff 4%,#74d4db 15%,#22526c 57%,#17374f 70%);
+}
+.extinction-stick:not([data-axes="0"]) i { background:var(--fps-accent,#a5faff); }
+.extinction-stick:disabled { opacity:.58; }
+
+@container fps-dock (max-width: 860px) {
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) {
+    --size:calc(10px * var(--game-hud-scale,1));
+    --reach:min(92px,27cqi);
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has([data-fps-keyboard]) { --reach:0px; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) .extinction-action-label-full { display:none; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) .extinction-action-label-compact { display:inline; }
+  .extinction-panel-active .extinction-hud-dock:has(.extinction-stick,[data-fps-keyboard]) .nexus-play-stats[data-fps-vitals] {
+    padding:3px; gap:2px; width:calc(46% - var(--reach) * .45 - 11px);
+    --reach:min(92px,var(--pad,0px));
+  }
+  .extinction-panel-active .extinction-hud-dock:has(.extinction-stick,[data-fps-keyboard]) .nexus-play-stats[data-fps-vitals] > span {
+    font-size:calc(10.5px * var(--game-hud-scale,1)); padding:2px;
+  }
+}
+@container fps-dock (max-width: 469px) {
+  .extinction-panel-active .extinction-hud-dock:has(.extinction-stick,[data-fps-keyboard]) .nexus-play-stats[data-fps-vitals] {
+    width:100%; margin:0;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick,[data-fps-keyboard]) {
+    grid-area:2 / 1;
+    width:calc(100% - var(--reach) - 6px);
+    min-height:var(--reach);
+  }
+}
+@container fps-dock (max-width: 309px) {
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-stick) {
+    --reach:clamp(60px, 100cqi - 196px, 83px);
+  }
+}
+
+.fps-move-icon { display:none; }
+@media (max-width:760px) and (max-height:665px), (max-width:420px) and (max-height:790px), (max-width:930px) and (max-height:500px) {
+  .extinction-panel-active .extinction-objective-strip[data-fps-objective]:not(:has(.fps-duo,.extinction-relay-status,.extinction-directive-status)) {
+    gap:2px; padding:3px 8px; line-height:1.15;
+    font-size:calc(11px * var(--game-hud-scale,1));
+  }
+  .extinction-panel-active .extinction-objective-strip[data-fps-objective] > .extinction-intel-button { min-height:44px; }
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .fps-move-text { display:none; }
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .fps-move-icon {
+    display:inline; font:700 21px/1 system-ui; color:#d5ecff;
+  }
+}
+@media (max-height:500px) and (min-width:500px) {
+  .extinction-panel-active .extinction-objective-strip[data-fps-objective]:not(:has(.fps-duo,.extinction-relay-status,.extinction-directive-status)) {
+    width:min(52vw,415px); grid-template-columns:minmax(0, .66fr) minmax(0,1.34fr); align-items:center;
+    padding:3px 7px; column-gap:9px; font-size:calc(10px * var(--game-hud-scale,1));
+  }
+  .extinction-panel-active .extinction-objective-strip[data-fps-objective]:not(:has(.fps-duo,.extinction-relay-status,.extinction-directive-status)) > small {
+    display:none;
+  }
+}
+@media (max-height:500px) and (min-width:500px) and (max-width:759px) {
+  /* At 568 × 320 a full-width, four-row keypad covered the crosshair. */
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) {
+    grid-template-columns:minmax(0,1fr) max(326px,61%); gap:5px;
+  }
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .nexus-play-stats[data-fps-vitals] {
+    padding:2px; gap:2px;
+  }
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .nexus-play-stats[data-fps-vitals] > span {
+    font-size:calc(10px * var(--game-hud-scale,1)); padding:2px; line-height:1.15;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) {
+    grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) > button.btn-retro {
+    grid-area:auto; min-width:44px;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) > .extinction-protocol-actions {
+    grid-column:span 3; gap:3px;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) .btn-retro {
+    padding:2px 1px; min-height:44px; font-size:calc(10px * var(--game-hud-scale,1)); line-height:1.12;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action) .extinction-action-label-full { display:none; }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action) .extinction-action-label-compact { display:inline; }
+}
+@media (max-height:665px) and (min-height:501px) and (max-width:760px), (max-width:420px) and (min-height:501px) and (max-height:790px) {
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) {
+    gap:4px;
+    container: fps-portrait / inline-size;
+  }
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .nexus-play-stats[data-fps-vitals] > span {
+    padding:2px 1px; line-height:1.08;
+  }
+  @container fps-portrait (min-width:284px) {
+    .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) > .extinction-move-action.btn-retro {
+      grid-column:span 2; padding:2px;
+    }
+    .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) > .extinction-protocol-actions {
+      grid-column:1 / 10;
+    }
+    .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) > .extinction-jump {
+      grid-column:10 / 13; grid-row:2;
+    }
+    .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-primary-action:nth-child(5)) > .extinction-jump {
+      grid-row:3;
+    }
+    .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action) .extinction-protocol-actions :is(small,strong) {
+      min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+  }
+}
+.extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action) button.btn-retro {
+  min-height:max(44px, 42px * var(--game-hud-scale,1));
+}
+
+/* Compact limits leave the middle free even at 140% HUD and 32px insets.
+   Larger layouts keep the requested size. The command map keeps full names. */
+@media (max-height:390px), (max-width:370px) and (max-height:620px) {
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-jump) .nexus-play-stats[data-fps-vitals] > span {
+    font-size:min(11.25px,calc(10.5px * var(--game-hud-scale,1)));
+    padding:1px 2px; line-height:1.08;
+  }
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions) .nexus-play-actions:has(.extinction-jump) button.btn-retro {
+    min-height:clamp(44px, calc(41px * var(--game-hud-scale,1)), max(44px,10dvh));
+    padding:2px 1px;
+    font-size:min(12px,calc(10px * var(--game-hud-scale,1)));
+  }
+  .extinction-panel-active .extinction-objective-strip[data-fps-objective]:not(:has(.fps-duo,.extinction-relay-status,.extinction-directive-status)) {
+    font-size:min(12px,calc(11px * var(--game-hud-scale,1)));
+  }
+}
+@media (max-width:370px) and (max-height:620px) {
+  .extinction-panel-active .extinction-objective-strip[data-fps-objective]:not(:has(.fps-duo,.extinction-relay-status,.extinction-directive-status)) > small {
+    display:none;
+  }
+  .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .nexus-play-actions:has(.extinction-jump) button.btn-retro {
+    min-height:44px;
+  }
+  @container fps-portrait (width < 284px) {
+    .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .nexus-play-actions:has(.extinction-jump) {
+      grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px;
+    }
+    .extinction-panel-active .extinction-hud-dock:has(.nexus-play-actions .extinction-move-action) .nexus-play-actions:has(.extinction-jump) > button.btn-retro {
+      grid-column:auto;
+    }
+    .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action):has(.extinction-jump) > .extinction-protocol-actions {
+      grid-column:span 3; gap:3px;
+    }
+    .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-move-action) .extinction-protocol-actions :is(small,strong) {
+      min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+  }
+}
+/* Keep the command initials and the cooldown readouts distinct on narrow
+   keys. Accessible names and the instructions on the map are unchanged. */
+@media (max-height:500px) and (max-width:760px), (max-width:390px) {
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-jump) [data-protocol] > strong {
+    white-space:nowrap; font-size:0; display:block; line-height:1;
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-jump) [data-protocol] > strong::first-letter {
+    font-size:12px;
+  }
+  .extinction-protocol-actions [data-protocol] > strong::after {
+    content:""; display:inline-block; width:12px; height:12px; margin-left:5px;
+    vertical-align:-1px; background:currentColor;
+    clip-path:polygon(5% 48%, 54% 0%, 96% 0%, 53% 43%, 100% 43%, 26% 100%, 42% 55%);
+  }
+  .extinction-protocol-actions [data-protocol=defense] > strong::after {
+    clip-path:polygon(50% 0,92% 18%,88% 67%,50% 100%,12% 67%,8% 18%,50% 0,50% 17%,24% 29%,27% 59%,50% 81%,73% 59%,76% 29%,50% 17%);
+  }
+  .extinction-protocol-actions [data-protocol=special] > strong::after {
+    clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0% 50%,36% 36%);
+  }
+  .extinction-panel-active .extinction-hud-dock .nexus-play-actions:has(.extinction-jump) .extinction-primary-action:nth-child(2) {
+    letter-spacing:-.04em;
+  }
+}

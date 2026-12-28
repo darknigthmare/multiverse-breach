@@ -4,6 +4,7 @@ import {
   applyDisplayPreferences, normalizeDisplayPreferences, readDisplayPreferences, saveDisplayPreferences
 } from '../game/displayPreferences.js';
 import { RELIEF, REFLECTION, AIR, BLOOM } from '../game/sceneOptics.js';
+import { ExtinctionControlPicker } from './ExtinctionControls.jsx';
 import './game-system.css';
 
 export function GameDisplayPreferencesSync() {
@@ -151,6 +152,7 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
       <input type="range" min="1" max="1.5" step="0.05" value={preferences.textScale} onChange={event => change({ textScale: event.target.value })} />
       <output>{Math.round(preferences.textScale * 100)} %</output>
     </label>
+    <ExtinctionControlPicker lang={lang} mode={preferences.fpsControls} onChange={fpsControls => change({ fpsControls })} />
     <label className="game-range-setting"><span>{fr ? 'Taille du HUD' : 'HUD size'}</span>
       <input type="range" min="0.9" max="1.4" step="0.05" value={preferences.hudScale} onChange={event => change({ hudScale: event.target.value })} />
       <output>{Math.round(preferences.hudScale * 100)} %</output>

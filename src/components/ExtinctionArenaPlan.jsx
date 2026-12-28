@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ExtinctionControls } from './ExtinctionControls.jsx';
 import { getExtinctionDirectiveMarkers, getExtinctionMargin } from '../game/extinctionFieldDirectives.js';
 import { getExtinctionLinkTarget } from '../game/extinctionResonance.js';
 import { getExtinctionRetreat } from '../game/extinctionHazards.js';
@@ -224,6 +225,7 @@ export default function ExtinctionArenaPlan({ arena, lang, state, onGuide }) {
           : (fr ? 'Le triangle au bord du radar pointe vers le prochain virage. Choisis une dalle pour guider tes sauts.'
             : 'The triangle on the radar rim points to the next turn. Select a pad for jump guidance.')}</p>
       </section>}
+      <ExtinctionControls lang={lang} />
     </div>
   );
 }
