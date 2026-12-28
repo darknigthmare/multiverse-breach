@@ -2,6 +2,8 @@ import {
   watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,
   watchLimit,watchRoute,watchTurns,watchSolution,onLever
 } from './round.js';
+import { roomDesk } from './roomDesk.js';
+import { deskCamera } from './roomView.js';
 import { switchYaw,switchPitch } from './lanternState.js';
 import { cardinal,dialYaw,wrapAngle,walkEye,clamp } from './view.js';
 
@@ -17,6 +19,8 @@ export function watchSession(plan,entry,events={}){
   let record=watchRecord(plan,entry),walk=record?.walk||'';
   let s=watchReplay(plan,walk),previous=walk;
   const restoredLever=onLever(plan,s);
+  const openDesk=()=>s.inside?roomDesk(plan,plan.posts[s.index],s.dials):null;
+  let desk=openDesk();
   let yaw=restoredLever?switchYaw:0,pitch=restoredLever?switchPitch:defaultPitch;
   let tween=null,queue='',pending='',waiting=0;
   let panel='',notice='',hint='',selected=0,frozen=false,disposed=false;
@@ -43,8 +47,9 @@ export function watchSession(plan,entry,events={}){
   const routeNow=()=>route??(route=watchRoute(plan,s));
   const target=()=>watchTarget(plan,s);
   function snapshot(){
-    return {s,walk,record,revision,time,panel:panel||layer(s),queue,guideTo,frozen,
-      hint,selected,notice,moving:Boolean(tween),yaw,pitch,route:routeNow(),
+    const station=desk?.snapshot();
+    return {s,walk,record,revision,time,panel:panel||layer(s),queue,guideTo,frozen,station,
+      hint,selected,notice,moving:Boolean(tween||station?.moving),yaw,pitch,route:routeNow(),
       atTarget:!s.finish&&s.at===target(),post:plan.posts[s.index],target:target()};
   }
 
@@ -56,6 +61,7 @@ export function watchSession(plan,entry,events={}){
     revision++;
   }
   function camera(){
+    if(desk)return deskCamera(desk.room);
     if(!tween)return {eye:walkEye(plan,s.at),yaw,pitch};
     return {eye:walkEye(plan,s.at,tween.from,eased(tween.t)),yaw,pitch};
   }
@@ -76,6 +82,7 @@ export function watchSession(plan,entry,events={}){
     }
     walk+=key;
     s=next;route=null;hint='';
+    if(before.inside!==s.inside)desk=openDesk();
     if(before.at!==s.at){
       const angle=auto?dialYaw(directions.indexOf(key)):yaw;
       if(s.at===target()&&auto&&onLever(plan,s)){
@@ -95,12 +102,14 @@ export function watchSession(plan,entry,events={}){
       flush();
     }else if(s.inside){
       selected=watchTurns.indexOf(key)%3;
+      desk.turn(key,s.dials);
       notify(s.dials===plan.posts[s.index].goal?'aligned':'');
     }else notify();
     return true;
   }
   function reset(){
     stop();tween=null;panel='';hint='';selected=0;
+    desk=null;
     s=watchStart(plan);walk='';route=null;pitch=defaultPitch;yaw=0;
     notify('new');flush();
   }
@@ -109,6 +118,7 @@ export function watchSession(plan,entry,events={}){
     stop();tween=null;hint='';
     walk=walk.slice(0,-1);
     s=watchReplay(plan,walk);route=null;
+    desk=openDesk();
     if(s.inside){yaw=0;pitch=defaultPitch;}
     notify('undo');
   }
@@ -132,7 +142,7 @@ export function watchSession(plan,entry,events={}){
     if(action==='cancel'){
       if(panel){closePanel();return;}
       if(s.finish){send('exit');return;}
-      if(s.inside){command('X');return;}
+      if(s.inside){command('X');flush();return;}
       if(queue){stop();notify('stopped');return;}
       action='pause';
     }
@@ -146,7 +156,7 @@ export function watchSession(plan,entry,events={}){
     if(action==='pause'){
       stop();finishMotion();
       if(panel)closePanel();
-      else{panel='pause';notify();flush();}
+      else{panel='pause';desk?.settle();notify();flush();}
       return;
     }
     if(action==='map'&&!s.inside&&(!panel||panel==='map')){
@@ -213,8 +223,9 @@ export function watchSession(plan,entry,events={}){
     revision++;
   }
   function tick(elapsed,still=false){
-    if(frozen||disposed||panel||s.finish||s.inside)return;
+    if(frozen||disposed||panel||s.finish)return;
     const ms=clamp(elapsed||0,0,110);
+    if(desk){desk.tick(ms,still);return;}
     if(!still)time+=ms*.001;
     if(tween){
       const move=tween;
@@ -239,7 +250,7 @@ export function watchSession(plan,entry,events={}){
     const next=Boolean(value);
     if(frozen===next||disposed)return;
     frozen=next;
-    if(frozen){stop();finishMotion();flush();}
+    if(frozen){stop();finishMotion();desk?.settle();flush();}
     revision++;
   }
   function dispose(){

@@ -1,4 +1,5 @@
 import { watchKey } from './session.js';
+import { pickDial } from './roomView.js';
 import { watchMapPick } from './map.js';
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
@@ -71,6 +72,13 @@ export function watchControls(root,refs,plan,session,run){
     drag.x=event.clientX;drag.y=event.clientY;
   });
   for(const name of ['pointerup','pointercancel','lostpointercapture'])on(root,name,event=>release(event.pointerId));
+  on(refs.scene,'click',event=>{
+    const {panel,station,frozen}=session.snapshot();
+    if(panel!=='mechanism'||!station||frozen)return;
+    const {width,height,left,top}=refs.scene.getBoundingClientRect();
+    const k=pickDial(station.room,width,height,event.clientX-left,event.clientY-top);
+    if(k>=0)run((event.shiftKey?'ABC':'abc')[k]);
+  });
   on(refs.chart,'click',event=>{
     const bounds=refs.chart.getBoundingClientRect();
     const tile=watchMapPick(plan,(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height);

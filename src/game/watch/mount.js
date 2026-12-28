@@ -31,7 +31,9 @@ export function mountWatch(root,plan,options){
     const snap=session.snapshot(),data=preferences();
     const still=data.gameMotion==='reduced'||Boolean(media?.matches);
     const stopped=snap.frozen||snap.panel!=='walk';
+    const station=snap.station;
     const canvas=display.draw(session.camera(),{
+      room:station?.room,turns:station?.turns,selected:snap.selected,
       index:snap.s.index,phase:snap.s.phase,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
     },data,now,photo);
     hud.sync(snap);
@@ -41,7 +43,9 @@ export function mountWatch(root,plan,options){
     if(dead||session.snapshot().frozen)return;
     if(action==='photo'){
       const canvas=paint(win.performance.now(),true);
-      if(canvas)downloadWatch(canvas,plan.id+(plan.lanterns?'-allumeurs':''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
+      const room=session.snapshot().station?.room;
+      const name=plan.id+(plan.lanterns?'-allumeurs':'')+(room?'-atelier-'+(room.post.index+1):'');
+      if(canvas)downloadWatch(canvas,name,ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
     }else session.send(action);
     if(!dead)hud.sync(session.snapshot());
   }
@@ -76,7 +80,7 @@ export function mountWatch(root,plan,options){
   hud.sync(session.snapshot());
   id=win.requestAnimationFrame(frame);
   return {
-    session,run,scene:display.scene,
+    session,run,scene:display.scene,get active(){return display.active;},
     pause(value){paused=value;reconcile();},
     redraw:()=>display.refresh(),
     capture:()=>paint(win.performance.now(),true),

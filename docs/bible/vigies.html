@@ -266,6 +266,107 @@
 }
 .mosaic-district-map .mosaic-watch-card [data-watch-lanterns] b{color:#b6edff}
 
+/* Keep the physical dial bank unobstructed. On a portrait screen the
+   controls move below the scene. The canvas sees its actual viewport,
+   so the projected pick targets also follow safe areas and resizing. */
+.vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){
+  --vg-rail:clamp(351px,39cqw,508px);
+}
+.vigies[data-panel=mechanism] .vig-scene{right:var(--vg-rail);cursor:crosshair}
+.vigies[data-panel=mechanism] .vig-cover{
+  left:auto;width:var(--vg-rail);display:block;padding:0;overflow:hidden;
+  background:linear-gradient(130deg,#103647,#091d2f 68%);
+  border-left:1px solid #5e929a;box-shadow:-7px 0 29px #0005;
+}
+.vigies .vig-sheet.vig-machine{
+  width:100%;height:100%;max-height:100%;padding:clamp(15px,1.8cqw,29px);
+  padding-right:max(clamp(15px,1.8cqw,29px),env(safe-area-inset-right));
+  padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;
+  justify-content:safe center;background:linear-gradient(170deg,#17536342,#0515239e 83%);
+  border:0;border-radius:0;box-shadow:none;
+}
+.vig-machine>*{flex-shrink:0}
+.vig-machine .vig-head{align-items:flex-start}
+.vig-machine .vig-head>div:first-child{min-width:0}
+.vig-machine .vig-head h2{font-size:clamp(20px,1.78cqw,26px)}
+.vig-machine .vig-gears{width:100%;margin-inline:0;gap:6px}
+.vig-machine .vig-dial{padding:10px 5px 6px}
+.vig-machine .vig-face{width:69%;max-width:85px}
+.vig-machine .vig-turns{gap:4px}
+.vig-machine .vig-turns button.vig-icon{min-width:0;min-height:44px;padding:4px 2px}
+.vig-machine .vig-options{margin:8px 0 0;gap:6px}
+.vig-machine .vig-options button{padding:8px 9px;gap:5px}
+.vig-machine .vig-dial[data-aligned=true]{background:linear-gradient(#0a2e36,#061728);border-color:#559f98}
+.vig-machine .vig-dial[data-selected=true]{border-color:#ffd679;box-shadow:inset 0 3px #ffd679}
+.vig-machine .vig-tools{display:flex;gap:6px;align-items:center;margin-top:12px}
+.vig-machine .vig-tools>button:not(.vig-icon){flex:1}
+.vig-machine .vig-tools>small{flex:1;letter-spacing:normal;color:var(--vg-ash);text-transform:none;font-weight:510}
+.vigies[data-panel=mechanism] .vig-toast{top:12px;bottom:auto}
+
+@container(max-height:631px){
+  .vigies .vig-sheet.vig-machine{padding:12px 12px max(10px,env(safe-area-inset-bottom))}
+  .vig-machine .vig-face{width:52px;margin:6px auto 4px}
+  .vig-machine .vig-options,.vig-machine .vig-tools{margin:6px 0 0}
+  .vig-machine .vig-head h2{font-size:18px}
+  .vig-machine .vig-gears{margin-block:8px 3px}
+  .vig-machine .vig-dial{padding:6px 4px 4px}
+  .vig-machine p{margin:5px 0;font-size:.95em}
+}
+@container(max-height:485px){
+  .vig-machine .vig-face,.vig-machine [data-watch-ref=note]{display:none}
+  .vig-machine .vig-options kbd,.vig-machine .vig-tools kbd{display:none}
+  .vigies .vig-sheet.vig-machine{padding:7px 9px max(7px,env(safe-area-inset-bottom))}
+  .vig-machine .vig-dial small{margin:2px 0}
+  .vig-machine .vig-gears{margin:5px 0 0}
+  .vig-machine .vig-head h2{font-size:16px}
+  .vig-machine [data-watch-ref=hint]{margin:5px 0 1px;line-height:1.26;min-height:2.52em}
+}
+@container(max-width:700px) and (min-height:486px){
+  .vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){
+    --vg-strip:clamp(326px,55cqh,435px);
+  }
+  .vigies[data-panel=mechanism] .vig-scene{right:0;bottom:var(--vg-strip)}
+  .vigies[data-panel=mechanism] .vig-cover{
+    top:auto;left:0;width:100%;height:var(--vg-strip);border-left:none;border-top:1px solid #799ba9;
+  }
+  .vigies .vig-sheet.vig-machine{padding:10px 11px max(9px,env(safe-area-inset-bottom))}
+  .vig-machine .vig-head h2{font-size:18px}
+  .vig-machine .vig-gears{margin:7px 0 3px;gap:4px}
+  .vig-machine .vig-dial{padding:6px 3px 4px}
+  .vig-machine .vig-dial small{margin:3px 0 4px}
+  .vig-machine .vig-face{display:none}
+  .vig-machine p{margin:6px 0}
+  .vig-machine [data-watch-ref=hint]{margin:2px 0 1px;min-height:2.6em;line-height:1.27}
+  .vig-machine .vig-options,.vig-machine .vig-tools{margin:6px 0 0}
+  .vig-machine .vig-turns button.vig-icon{min-height:44px}
+}
+@container(max-width:700px) and (max-height:651px){
+  .vig-machine [data-watch-ref=note]{display:none}
+  .vig-machine .vig-head h2{font-size:16px}
+  .vig-machine .vig-options button{padding-inline:6px}
+}
+@container(max-width:700px) and (max-height:485px){
+  .vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){--vg-rail:clamp(265px,49cqw,341px)}
+  .vig-machine .vig-options button{padding-inline:5px}
+  .vig-machine .vig-options>button:not(.vig-icon) svg{display:none}
+}
+@container(max-width:510px) and (max-height:485px){
+  .vigies[data-panel=mechanism] .vig-scene{right:0;bottom:57%}
+  .vigies[data-panel=mechanism] .vig-cover{top:43%;width:100%}
+}
+@container(max-height:302px){
+  .vigies .vig-sheet.vig-machine{padding:4px 8px 6px;position:relative}
+  .vig-machine .vig-head{padding-right:145px;min-height:48px;align-items:center;gap:4px}
+  .vig-machine .vig-head h2{font-size:15px}
+  .vig-machine .vig-head small{display:none}
+  .vig-machine .vig-head>button{position:absolute;top:6px;right:7px}
+  .vig-machine .vig-tools{position:absolute;top:6px;right:56px;margin:0;gap:4px}
+  .vig-machine .vig-tools>small{display:none}
+  .vig-machine .vig-dial{padding-top:4px}
+  .vig-machine .vig-dial small{margin-block:1px}
+  .vig-machine .vig-options{margin-top:5px}
+}
+
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;background:#071929;color:#fef8e6;font:500 15px/1.45 system-ui,sans-serif}
 body,body *{box-sizing:border-box}
@@ -19922,7 +20023,7 @@ function projectWatchPoint(view,x,y,z){
     halfH-focus*(up[0]*x+up[1]*y+up[2]*z)/depth,depth];
 }
 
-return {cardinal,clamp,dialYaw,far,near,projectWatchPoint,saturate,tau,walkEye,watchLight,watchTextures,watchView,wrapAngle};
+return {cardinal,clamp,dialYaw,far,near,projectWatchPoint,saturate,tau,walkEye,watchEyeHeight,watchLight,watchTextures,watchView,wrapAngle};
 })();
 // src/game/watch/software.js
 const street100=(()=>{
@@ -22237,901 +22338,8 @@ function roofRoom({by,t,lang,prefs,query,project,link}){
 
 return {roofRoom};
 })();
-// src/game/watch/session.js
-const street116=(()=>{
-const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street109;
-const {switchYaw,switchPitch}=street95;
-const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street99;
-
-const directions='URDL',defaultPitch=-.086;
-const eased=t=>t*t*(3-2*t);
-const steps=['forward','right','back','left'];
-const motion=new Set([...steps,'turnLeft','turnRight']);
-const layer=s=>s.finish?'complete':s.inside?'mechanism':'walk';
-
-// Only the world-space command log is durable. A camera drag, time in a
-// menu, a held button and an interrupted guided walk never change a score.
-function watchSession(plan,entry,events={}){
-  let record=watchRecord(plan,entry),walk=record?.walk||'';
-  let s=watchReplay(plan,walk),previous=walk;
-  const restoredLever=onLever(plan,s);
-  let yaw=restoredLever?switchYaw:0,pitch=restoredLever?switchPitch:defaultPitch;
-  let tween=null,queue='',pending='',waiting=0;
-  let panel='',notice='',hint='',selected=0,frozen=false,disposed=false;
-  let time=0,revision=1,route=null,guideTo=null;
-  function notify(message=''){
-    notice=message;
-    revision++;
-  }
-  function stop(){
-    queue='';pending='';waiting=0;guideTo=null;
-  }
-  function flush(){
-    if(previous===walk||disposed)return;
-    const next=watchSave(plan,record,walk);
-    if(!next)return;
-    // The city journal only receives the old record and the input log.
-    // Identify a new slot even on the first write or after a reset.
-    const before=record??{version:plan.version,world:plan.world,walk:'',best:''};
-    const result=events.save?.(before,walk,next);
-    if(result===false){notify('unsaved');return;}
-    record=next;
-    previous=walk;
-  }
-  const routeNow=()=>route??(route=watchRoute(plan,s));
-  const target=()=>watchTarget(plan,s);
-  function snapshot(){
-    return {s,walk,record,revision,time,panel:panel||layer(s),queue,guideTo,frozen,
-      hint,selected,notice,moving:Boolean(tween),yaw,pitch,route:routeNow(),
-      atTarget:!s.finish&&s.at===target(),post:plan.posts[s.index],target:target()};
-  }
-
-  function finishMotion(){
-    if(!tween)return;
-    yaw=wrapAngle(tween.yaw);
-    pitch=tween.pitch;
-    tween=null;
-    revision++;
-  }
-  function camera(){
-    if(!tween)return {eye:walkEye(plan,s.at),yaw,pitch};
-    return {eye:walkEye(plan,s.at,tween.from,eased(tween.t)),yaw,pitch};
-  }
-  function moveView(from,angle,tilt,ms){
-    tween={from,fromYaw:yaw,fromPitch:pitch,yaw:yaw+wrapAngle(angle-yaw),
-      pitch:tilt,t:0,ms};
-    revision++;
-  }
-
-  function command(key,auto=false){
-    const before=s,next=watchStep(plan,s,key);
-    if(!next){
-      notify(s.inside?'misaligned':key==='E'?'approach':'blocked');
-      return false;
-    }
-    if(walk.length>=watchLimit-1&&!next.finish){
-      stop();notify('limit');return false;
-    }
-    walk+=key;
-    s=next;route=null;hint='';
-    if(before.at!==s.at){
-      const angle=auto?dialYaw(directions.indexOf(key)):yaw;
-      if(s.at===target()&&auto&&onLever(plan,s)){
-        moveView(before.at,switchYaw,switchPitch,289);
-      }else if(s.at===target()&&auto&&plan.posts[s.index]){
-        moveView(before.at,0,defaultPitch,289);
-      }else moveView(before.at,angle,auto?defaultPitch:pitch,auto?201:227);
-      notify(s.at===target()?'ready':'');
-    }else if(key==='E'){
-      selected=0;
-      if(s.inside){yaw=0;pitch=defaultPitch;}
-      if(before.phase!==s.phase){
-        // Keep the new lens on screen until the player turns away.
-        notify(s.phase?'blue':'amber');
-      }else notify(s.finish?'complete':s.inside?'tune':'registered');
-      events.cue?.(s.finish||!s.inside?'confirm':'click');
-      flush();
-    }else if(s.inside){
-      selected=watchTurns.indexOf(key)%3;
-      notify(s.dials===plan.posts[s.index].goal?'aligned':'');
-    }else notify();
-    return true;
-  }
-  function reset(){
-    stop();tween=null;panel='';hint='';selected=0;
-    s=watchStart(plan);walk='';route=null;pitch=defaultPitch;yaw=0;
-    notify('new');flush();
-  }
-  function undo(){
-    if(!walk||s.finish)return;
-    stop();tween=null;hint='';
-    walk=walk.slice(0,-1);
-    s=watchReplay(plan,walk);route=null;
-    if(s.inside){yaw=0;pitch=defaultPitch;}
-    notify('undo');
-  }
-  function guide(tile=target()){
-    if(frozen||disposed||s.finish||s.inside)return;
-    stop();finishMotion();panel='';
-    const path=watchRoute(plan,s,tile);
-    if(path==null){notify('blocked');return;}
-    if(!path){notify(s.at===target()?'ready':'here');return;}
-    queue=path;guideTo=tile;
-    notify('guiding');
-  }
-  function closePanel(){
-    panel='';notify();
-  }
-  function send(action){
-    if(frozen||disposed)return;
-    if(action==='exit'){
-      stop();flush();events.exit?.();return;
-    }
-    if(action==='cancel'){
-      if(panel){closePanel();return;}
-      if(s.finish){send('exit');return;}
-      if(s.inside){command('X');return;}
-      if(queue){stop();notify('stopped');return;}
-      action='pause';
-    }
-    if(action==='resume'){closePanel();return;}
-    if(action==='reset'){
-      if(s.finish||!walk){reset();return;}
-      stop();finishMotion();panel='reset';notify();return;
-    }
-    if(action==='confirmReset'&&panel==='reset'){reset();return;}
-    if(s.finish)return;
-    if(action==='pause'){
-      stop();finishMotion();
-      if(panel)closePanel();
-      else{panel='pause';notify();flush();}
-      return;
-    }
-    if(action==='map'&&!s.inside&&(!panel||panel==='map')){
-      stop();finishMotion();
-      panel=panel?'':'map';notify();return;
-    }
-    if(action==='guide'&&panel==='map'){guide();return;}
-    if(panel)return;
-    if(action==='undo'){undo();return;}
-    if(s.inside){
-      const i=watchTurns.indexOf(action);
-      if(action.length===1&&i>=0)command(action);
-      else if(action==='use')command('E');
-      else if(action==='guide'){
-        const post=plan.posts[s.index];
-        hint=watchSolution(post.code,s.dials,post.goal)[0]||'';
-        if(hint)selected=watchTurns.indexOf(hint)%3;
-        notify(hint?'hint':'aligned');
-      }else if(action==='left'||action==='turnLeft'||action==='right'||action==='turnRight'){
-        selected=(selected+(action==='left'||action==='turnLeft'?2:1))%3;
-        notify();
-      }else if(action==='forward'||action==='back')command(watchTurns[selected+(action==='forward'?0:3)]);
-      return;
-    }
-    if(action==='guide'){
-      if(queue){stop();notify('stopped');}
-      else guide();
-      return;
-    }
-    if(action==='aim'){
-      stop();finishMotion();
-      const direction=routeNow()[0];
-      if(!direction&&onLever(plan,s))moveView(s.at,switchYaw,switchPitch,191);
-      else moveView(s.at,direction?dialYaw(directions.indexOf(direction)):0,defaultPitch,191);
-      notify();
-      return;
-    }
-    if(action==='use'){
-      stop();finishMotion();
-      if(s.at===target()||onLever(plan,s))command('E');
-      else{
-        send('aim');
-        if(plan.lanterns&&s.at===plan.posts[s.index]?.at)notify('wrongFlame');
-      }
-      return;
-    }
-    if(!motion.has(action))return;
-    if(queue){stop();finishMotion();}
-    if(tween){pending=action;return;}
-    if(action==='turnLeft'||action==='turnRight'){
-      moveView(s.at,dialYaw(cardinal(yaw)+(action==='turnLeft'?-1:1)),pitch,173);
-      notify();
-    }else{
-      const k=(cardinal(yaw)+steps.indexOf(action))%4;
-      command(directions[k]);
-    }
-  }
-
-  function look(dx,dy){
-    if(disposed||frozen||panel||s.finish||s.inside||!Number.isFinite(dx+dy))return;
-    stop();finishMotion();
-    yaw=wrapAngle(yaw+dx);
-    pitch=clamp(pitch+dy,-1.057,.94);
-    revision++;
-  }
-  function tick(elapsed,still=false){
-    if(frozen||disposed||panel||s.finish||s.inside)return;
-    const ms=clamp(elapsed||0,0,110);
-    if(!still)time+=ms*.001;
-    if(tween){
-      const move=tween;
-      move.t=still?1:Math.min(1,move.t+ms/move.ms);
-      const u=eased(move.t);
-      yaw=move.fromYaw+(move.yaw-move.fromYaw)*u;
-      pitch=move.fromPitch+(move.pitch-move.fromPitch)*u;
-      if(move.t>=1)finishMotion();
-    }
-    waiting=Math.max(0,waiting-ms);
-    if(!tween&&pending){
-      const key=pending;pending='';send(key);
-    }else if(!tween&&!waiting&&queue){
-      const key=queue[0];
-      queue=queue.slice(1);
-      if(!command(key,true))stop();
-      if(!queue)guideTo=null;
-      if(still)waiting=207;
-    }
-  }
-  function freeze(value){
-    const next=Boolean(value);
-    if(frozen===next||disposed)return;
-    frozen=next;
-    if(frozen){stop();finishMotion();flush();}
-    revision++;
-  }
-  function dispose(){
-    if(disposed)return;
-    stop();flush();disposed=true;
-  }
-  return {send,tick,look,guide,freeze,flush,dispose,camera,snapshot};
-}
-
-function watchKey(event,inside){
-  const key=event.key?.toLowerCase();
-  if(inside){
-    const k=Number(event.code?.match(/^(?:Digit|Numpad)([123])$/)?.[1]||key);
-    if(Number.isInteger(k)&&k>=1&&k<=3)return watchTurns[k-1+(event.shiftKey?3:0)];
-  }
-  return ({
-    w:'forward',z:'forward',arrowup:'forward',arrowdown:'back',s:'back',
-    arrowleft:'turnLeft',arrowright:'turnRight',a:'left',q:'left',d:'right',
-    g:'guide',e:'use',' ':'use',enter:'use',x:'undo',r:'reset',m:'map',
-    escape:'cancel',p:'pause',b:'exit',v:'aim',f:'photo'
-  })[key]||'';
-}
-
-return {watchKey,watchSession};
-})();
-// src/game/watch/controls.js
-const street117=(()=>{
-const {watchKey}=street116;
-const {watchMapPick}=street110;
-
-const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
-const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
-const menuKeys=new Set(['pause','map','reset','complete']);
-
-function watchControls(root,refs,plan,session,run){
-  const doc=root.ownerDocument,win=doc.defaultView;
-  const cleanup=[];
-  let held=null,drag=null,previous=null,padMove='',padRepeat=0;
-  function on(el,type,fn,options){
-    el.addEventListener(type,fn,options);
-    cleanup.push(()=>el.removeEventListener(type,fn,options));
-  }
-  function stop(){
-    held=drag=previous=null;padMove='';padRepeat=0;
-  }
-  function press(id,action){
-    held={id,action,ms:314};
-    run(action);
-  }
-  function release(id){
-    if(held?.id===id)held=null;
-    if(drag?.id===id)drag=null;
-  }
-  function keydown(event){
-    if(event.defaultPrevented||event.isComposing||event.altKey||event.metaKey||event.ctrlKey)return;
-    const snap=session.snapshot();
-    if(snap.frozen)return;
-    const action=watchKey(event,snap.s.inside);
-    if(!action)return;
-    if(action==='use'&&event.key?.toLowerCase()!=='e'&&event.target.closest?.('button'))return;
-    if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
-    event.preventDefault();event.stopPropagation();
-    if(event.repeat)return;
-    if(repeatable.has(action)&&snap.panel==='walk')press(event.code||event.key,action);
-    else run(action);
-  }
-  on(root,'keydown',keydown);
-  on(win,'keyup',event=>release(event.code||event.key));
-  on(root,'click',event=>{
-    const button=event.target.closest?.('button');
-    if(!button||button.disabled||session.snapshot().frozen)return;
-    if(button.dataset.destination){session.guide(Number(button.dataset.destination));return;}
-    const action=button.dataset.via;
-    if(!action||(event.detail&&repeatable.has(action)))return;
-    run(action);
-  });
-  on(root,'pointerdown',event=>{
-    if(event.button!==0||event.isPrimary===false||session.snapshot().frozen)return;
-    const button=event.target.closest?.('button'),action=button?.dataset.via;
-    if(action&&repeatable.has(action)){
-      event.preventDefault();
-      button.setPointerCapture?.(event.pointerId);
-      root.focus({preventScroll:true});
-      press(event.pointerId,action);
-    }else if(!button&&session.snapshot().panel==='walk'){
-      event.preventDefault();
-      root.focus({preventScroll:true});
-      root.setPointerCapture?.(event.pointerId);
-      drag={id:event.pointerId,x:event.clientX,y:event.clientY};
-    }
-  });
-  on(root,'pointermove',event=>{
-    if(!drag||drag.id!==event.pointerId)return;
-    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    if(!dx&&!dy)return;
-    const scale=2.86/Math.max(300,Math.min(990,root.clientWidth));
-    session.look(-dx*scale,dy*scale);
-    drag.x=event.clientX;drag.y=event.clientY;
-  });
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])on(root,name,event=>release(event.pointerId));
-  on(refs.chart,'click',event=>{
-    const bounds=refs.chart.getBoundingClientRect();
-    const tile=watchMapPick(plan,(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height);
-    if(tile!=null)session.guide(tile);
-  });
-
-  function selectButton(panel,dir){
-    const choices=[...refs[panel].querySelectorAll('button:not(:disabled)')];
-    const current=choices.indexOf(doc.activeElement);
-    const next=current<0?(dir<0?choices.length-1:0):(current+dir+choices.length)%choices.length;
-    choices[next]?.focus({preventScroll:false});
-  }
-  function gamepad(dt){
-    if(!root.contains(doc.activeElement))return;
-    let pad;
-    try{pad=Array.from(win.navigator?.getGamepads?.()||[]).find(p=>p?.connected);}
-    catch{return;}
-    if(!pad){previous=null;padMove='';return;}
-    const keys=pad.buttons.map(b=>b.pressed);
-    const axes=pad.axes;
-    const tap=i=>keys[i]&&!previous[i];
-    if(!previous){previous=keys;return;}
-    const {panel}=session.snapshot();
-    const menu=menuKeys.has(panel);
-    const up=keys[12]||axes[1]<-.56,down=keys[13]||axes[1]>.56;
-    const left=keys[14]||axes[0]<-.56,right=keys[15]||axes[0]>.56;
-    const move=up?'forward':down?'back':left?'left':right?'right':'';
-    if(tap(9))run('pause');
-    else if(tap(1))run('cancel');
-    else if(tap(8))run('map');
-    else if(tap(3))run('guide');
-    else if(tap(2))run('undo');
-    else if(tap(0)){
-      if(menu){
-        if(doc.activeElement?.tagName==='BUTTON'&&refs[panel].contains(doc.activeElement))doc.activeElement.click();
-        else if(panel==='pause')run('resume');
-        else selectButton(panel,1);
-      }else run('use');
-    }else if(!menu&&(tap(4)||tap(5)))run(tap(4)?'turnLeft':'turnRight');
-    else if(move&&(move!==padMove||(padRepeat-=dt)<=0)){
-      if(menu)selectButton(panel,up||left?-1:1);
-      else run(move);
-      padRepeat=move===padMove?232:352;
-    }else if(panel==='walk'){
-      const u=sticks(axes[2]),v=sticks(axes[3]);
-      if(u||v)session.look(u*dt*.00294,-v*dt*.00169);
-    }
-    padMove=move;previous=keys;
-  }
-  function tick(dt){
-    const {panel,frozen}=session.snapshot();
-    if(frozen)return;
-    if(held&&panel!=='walk')held=null;
-    if(held&&(held.ms-=dt)<=0){
-      const what=held.action;
-      held.ms=what.startsWith('turn')?184:229;
-      run(what);
-    }
-    gamepad(dt);
-  }
-  return {stop,tick,dispose(){stop();for(const release of cleanup)release();}};
-}
-
-return {watchControls};
-})();
-// src/game/watch/markup.js
-const street118=(()=>{
-// All HTML comes from these fixed strings. District names and journal
-// entries are assigned as text after the controls have been mounted.
-const marks={
-  forward:'M6 9l6-6 6 6M12 3v18',back:'M6 15l6 6 6-6M12 21V3',
-  left:'M9 6l-6 6 6 6M3 12h18',right:'M15 6l6 6-6 6M21 12H3',
-  turnLeft:'M8 3L2 9l6 6M3 9h11q7 0 7 7v5',
-  turnRight:'M16 3l6 6-6 6M21 9H10q-7 0-7 7v5',
-  undo:'M9 3L3 9l6 6M4 9h11a6 6 0 0 1 0 12h-2',
-  map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',
-  pause:'M7 4h3v16H7zM14 4h3v16h-3z',
-  guide:'M12 2l9 19-9-5-9 5zM12 16V9',
-  resume:'M5 3l15 9-15 9z',use:'M3 12l6 6L21 5',
-  photo:'M3 6h5l1-3h6l1 3h5v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
-  reset:'M5 8a8 8 0 1 1-1 7M5 3v6h6',confirmReset:'M4 12l5 5L20 6',
-  exit:'M11 3H4v18h7M9 12h13M16 6l6 6-6 6',cancel:'M6 6l12 12M6 18L18 6',
-  cw:'M20 9a8 8 0 1 0 0 6M20 4v6h-6',ccw:'M4 9a8 8 0 1 1 0 6M4 4v6h6'
-};
-const svg=key=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[key]+'"/></svg>';
-const box=(key,tag='span')=>'<'+tag+' data-watch-ref="'+key+'"></'+tag+'>';
-const kbd=key=>'<kbd>'+key+'</kbd>';
-
-function watchInterface(fr,lanterns=false){
-  const t=(a,b)=>fr?a:b;
-  const tip=(action,label,key='',compact=false,icon=action)=>
-    '<button type="button" class="vig-key'+(compact?' vig-icon':'')+'" data-via="'+action+'"'+
-    (compact?' aria-label="'+label+'" title="'+label+(key?' · '+key:'')+'"':'')+'>'+svg(icon)+
-    (compact?'':'<span>'+label+'</span>'+(key?kbd(key):''))+'</button>';
-  const labels=[t('Tourner à gauche','Turn left'),t('Avancer','Walk forward'),t('Tourner à droite','Turn right'),
-    t('Pas à gauche','Step left'),t('Reculer','Walk back'),t('Pas à droite','Step right')];
-  const dpad=['turnLeft','forward','turnRight','left','back','right'].map((key,i)=>tip(key,labels[i],
-    ['←','↑','→',t('Q','A'),'↓','D'][i],true)).join('');
-  const dials=Array.from({length:3},(_,k)=>{
-    const label=t('Molette ','Dial ')+(k+1);
-    return '<div class="vig-dial" data-gear="'+k+'"><div class="vig-part">'+kbd(k+1)+box('part'+k,'b')+'</div>'+
-      '<div class="vig-face" aria-hidden="true"><i></i><i></i><i></i><i></i>'+
-      box('target'+k,'em')+box('needle'+k,'strong')+'</div>'+
-      box('value'+k,'small')+'<div class="vig-turns">'+
-      tip('ABC'[k],label+t(' vers la gauche',' counterclockwise'),'',true,'ccw')+
-      tip('abc'[k],label+t(' vers la droite',' clockwise'),'',true,'cw')+'</div></div>';
-  }).join('');
-  const undo=tip('undo',t('Annuler le dernier geste','Undo the last move'),'X',true);
-  const close=tip('cancel',t('Retour','Back'),'',true);
-  const leave=tip('exit',t('Sauver et sortir','Save and leave'),'B');
-  const again=tip('reset',t('Recommencer','Restart'),'R');
-  const play=tip('resume',t('Reprendre','Resume'),'P');
-  const use=tip('use',t('Régler','Adjust'),'E');
-  const photo=tip('photo',t('Photo sans interface','Photo without HUD'),'F');
-  const map=tip('map',t('Plan','Map'),'M');
-  const guide=tip('guide',t('Guider','Guide'),'G');
-  const journal=lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
-  const route=lanterns?t('● Ambre · ◆ Bleu. Les croix ferment les passerelles. Rejoins un levier A, B ou C pour changer de feu.',
-    '● Amber · ◆ Blue. Crosses mark closed bridges. Go to switch A, B or C to change flame.'):
-    t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
-      'Choose a street or a post to walk there. The gold line leads to your next stop.');
-  const manual=lanterns?'<p>'+t(
-    'Ta flamme est ambre au départ. Suis le tracé du plan. Sur un levier A, B ou C, appuie sur E pour changer de couleur. Le feu doit correspondre à la vigie et aux passerelles que tu empruntes. Une vigie réparée garde ses passages ouverts.',
-    'Start with an amber flame. Follow the line on the map. Press E at switch A, B or C to change colour. Match the flame to the post and each bridge you cross. A repaired post keeps its crossings open.')+'</p>':'';
-  const title='<div class="vig-hero"><canvas width="104" height="104" data-watch-ref="crest"></canvas><div>'+
-    box('place','small')+box('objective','strong')+box('stages','span')+'</div></div>';
-  return '<div class="vig-scene" data-watch-ref="scene" aria-hidden="true"></div>'+
-    '<div class="vig-walk" data-watch-ref="walk">'+
-      '<header>'+title+
-      '<div class="vig-actions">'+map+tip('pause','Pause','P',true)+'</div></header>'+
-      '<button class="vig-bearing" type="button" data-via="aim" title="'+t('Regarder vers la prochaine rue','Face the next street')+'">'+
-        box('arrow','i')+box('bearing','b')+'</button>'+
-      '<button class="vig-radar" type="button" data-via="map" aria-label="'+t('Agrandir le plan','Enlarge the map')+'">'+
-        '<canvas width="360" height="264" data-watch-ref="radar"></canvas></button>'+
-      '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
-        '<div class="vig-step">'+box('location','b')+box('status')+'</div>'+
-        '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div></div>'+
-    '<div class="vig-cover" data-watch-ref="cover" hidden>'+
-      '<section class="vig-sheet vig-machine" data-watch-ref="mechanism" hidden>'+
-        '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
-        box('note','p')+'<div class="vig-gears">'+dials+'</div>'+
-        box('hint','p')+'<div class="vig-options">'+undo+
-        tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div></section>'+
-      '<section class="vig-sheet vig-survey" data-watch-ref="map" hidden>'+
-        '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
-        '<div class="vig-chart"><canvas width="900" height="660" data-watch-ref="chart" aria-label="'+
-        t('Plan du quartier et tracé vers la vigie','District map and route to the post')+'"></canvas>'+
-        '<div class="vig-stations">'+box('stops','div')+(lanterns?box('switches','div'):'')+'<p>'+route+'</p>'+
-        '<div class="vig-options">'+guide+'</div></div></div></section>'+
-      '<section class="vig-sheet vig-help" data-watch-ref="pause" hidden>'+
-        '<div class="vig-head"><div><small>'+journal+'</small>'+box('district','h2')+'</div>'+close+'</div>'+
-        box('score','p')+'<div class="vig-manual">'+manual+
-        '<p>'+t('Rejoins les vigies de la plus haute à la plus basse. Aligne les trois aiguilles sur les repères dorés. Termine sous le portique.',
-        'Reach the posts from highest to lowest. Match all three needles with the gold marks. Check in at the gate.')+'</p>'+
-        '<dl><dt>'+kbd(t('ZQSD','WASD'))+' '+kbd('↑ ↓')+'</dt><dd>'+t('Marcher et reculer','Walk and step back')+'</dd>'+
-        '<dt>'+kbd('← →')+' '+kbd('V')+'</dt><dd>'+t('Tourner ou viser le prochain pas','Turn or face the next step')+'</dd>'+
-        '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au prochain arrêt','Map and guide to the next stop')+'</dd>'+
-        '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
-        '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
-        '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',
-        'Drag the view to look around. On a controller use both sticks, A to interact, Y to guide and B to go back.')+'</p></div>'+
-        '<div class="vig-options">'+play+photo+again+leave+'</div></section>'+
-      '<section class="vig-sheet" data-watch-ref="reset" hidden><small>'+t('Nouvelle ronde','New round')+'</small>'+
-      '<h2>'+t('Repartir du portique ?','Return to the gate?')+'</h2><p>'+
-      t('Cette tentative sera effacée. Ton meilleur parcours restera dans le journal.',
-        'This attempt will be cleared. Your best round will stay in the journal.')+'</p><div class="vig-options">'+
-      tip('resume',t('Continuer','Continue'))+tip('confirmReset',t('Recommencer','Restart'))+'</div></section>'+
-      '<section class="vig-sheet" data-watch-ref="complete" hidden>'+box('seal','small')+
-        box('endingTitle','h2')+box('ending','p')+box('result','strong')+
-        '<div class="vig-options">'+again+photo+leave+'</div></section></div>'+
-    '<div class="vig-toast" role="status" aria-live="polite" data-watch-ref="notice"></div>';
-}
-
-return {watchInterface};
-})();
-// src/game/watch/hud.js
-const street119=(()=>{
-const {watchTurns,watches,watchNeedles}=street109;
-const {cardinal,dialYaw,wrapAngle}=street99;
-const {watchInterface}=street118;
-const {watchCrest,paintWatchMap}=street110;
-
-const panels=['walk','mechanism','map','pause','reset','complete'];
-const messages={
-  blocked:['Passage fermé. Essaie une autre rue.','No passage. Try another street.'],
-  stopped:['Guidage interrompu','Guide stopped'],
-  registered:['Vigie en service','Post restored'],
-  amber:['● Feu ambre','● Amber flame'],
-  blue:['◆ Feu bleu','◆ Blue flame'],
-  wrongFlame:['Change de feu sur un levier. G te guide.','Change flame at a switch. G shows the way.'],
-  here:['Tu es déjà sur place.','You are already here.'],
-  ready:['À portée du pupitre','At the console'],
-  undo:['Dernière action annulée','Last move undone'],
-  limit:['Limite du carnet. Annule des gestes ou recommence.','Journal full. Undo moves or restart.'],
-  unsaved:['Sauvegarde indisponible sur cet appareil','Saving unavailable on this device'],
-  photo:['Photo enregistrée','Photo saved'],
-  photoError:['Photo indisponible','Photo unavailable'],
-  new:['Départ du portique','Leaving the gate']
-};
-
-function watchHud(root,plan,lang){
-  const doc=root.ownerDocument,fr=lang==='fr',k=fr?0:1,t=(a,b)=>fr?a:b;
-  const dir=fr?['Nord','Est','Sud','Ouest']:['North','East','South','West'];
-  const unit=t('pas','steps'),entry=t('Portique de départ','Entrance gate');
-  const flame=t(['● Ambre','◆ Bleu'],['● Amber','◆ Blue']);
-  const lever=t('Levier ','Switch ');
-  const call=t(['Passer à l’ambre','Passer au bleu'],['Switch to amber','Switch to blue']);
-  const round=plan.lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
-  root.innerHTML=watchInterface(fr,plan.lanterns);
-  root.classList.add('vigies');
-  root.tabIndex=-1;
-  root.dataset.vigies=plan.id;
-  root.dataset.round=plan.mode;
-  const refs={};
-  for(const el of root.querySelectorAll('[data-watch-ref]'))refs[el.dataset.watchRef]=el;
-  const buttons=Array.from(root.querySelectorAll('button[data-via]'));
-  const all=via=>buttons.filter(b=>b.dataset.via===via);
-  const controls=Object.fromEntries(panels.map(key=>[key,
-    Object.fromEntries([...refs[key].querySelectorAll('button[data-via]')].map(b=>[b.dataset.via,b]))]));
-  const gears=[...root.querySelectorAll('[data-gear]')];
-  let lastPanel='',revision=-1,lastBearing='',lastNav='',timer;
-  const set=(key,value)=>{if(refs[key].textContent!==value)refs[key].textContent=value;};
-  const label=(b,value)=>{b.querySelector('span').textContent=value;};
-  const dirs=['N','E','S',fr?'O':'W'];
-  watchCrest(refs.crest.getContext('2d'),plan.world);
-  set('district',plan.world);
-  set('mapTitle',plan.street.title[k]);
-  set('endingTitle',plan.street.title[k]);
-  set('ending',plan.street.final[k]);
-  const stages=[],stations=[],switches=[];
-  for(const [i,p] of [...plan.posts,null].entries()){
-    const mark=doc.createElement('i');
-    stages.push(mark);refs.stages.append(mark);
-    const button=doc.createElement('button');
-    button.type='button';
-    button.dataset.destination=String(p?.at??plan.street.initial);
-    const key=doc.createElement('b'),name=doc.createElement('span');
-    key.textContent=p?String(i+1):'◆';
-    name.textContent=p?(plan.lanterns?flame[p.phase]+' · ':'')+p.name[k]:entry;
-    if(p&&plan.lanterns)button.dataset.tone=String(p.phase);
-    button.append(key,name);
-    refs.stops.append(button);stations.push(button);
-  }
-  for(const [i,tile] of (plan.switches||[]).entries()){
-    const b=doc.createElement('button');
-    b.type='button';
-    b.textContent='ABC'[i];
-    b.setAttribute('aria-label',lever+b.textContent);
-    b.dataset.destination=String(tile);
-    refs.switches.append(b);
-    switches.push(b);
-  }
-  function toast(message){
-    clearTimeout(timer);
-    const text=messages[message]?.[k]||'';
-    set('notice',text);
-    if(text)timer=setTimeout(()=>set('notice',''),message==='unsaved'?5900:1910);
-  }
-  function needles(snap){
-    const {post,s,selected,hint,notice}=snap;
-    const device=watches[post.code],goal=watchNeedles(post.goal),current=watchNeedles(s.dials);
-    const ready=s.dials===post.goal;
-    set('machine',device.name[k]+' · '+t('Palier ','Level ')+post.h);
-    set('site',post.name[k]);
-    set('note',device.note[k]);
-    const see=hint?watchTurns.indexOf(hint):-1;
-    for(let i=0;i<3;i++){
-      const n=current[i],wanted=goal[i],ok=n===wanted;
-      gears[i].dataset.selected=String(i===selected);
-      gears[i].dataset.aligned=String(ok);
-      set('part'+i,device.parts[i][k]);
-      refs['needle'+i].style.transform='rotate('+n*90+'deg)';
-      refs['target'+i].style.transform='rotate('+wanted*90+'deg)';
-      const text=dirs[n]+(ok?' ✓ ':' → ')+dirs[wanted];
-      set('value'+i,text);
-      for(const j of [i,i+3]){
-        const b=controls.mechanism[watchTurns[j]];
-        b.dataset.hint=String(j===see);
-        b.setAttribute('aria-label',device.parts[i][k]+' · '+dir[n]+t(' vers ',' to ')+dir[wanted]+
-          (j<3?t(' · sens horaire',' · clockwise'):t(' · sens inverse',' · counterclockwise')));
-      }
-    }
-    const names=device.gears[selected].map((n,i)=>n&&i!==selected?device.parts[i][k]:null).filter(Boolean);
-    let note=t('Aligne les trois aiguilles sur les marques dorées.','Match the three needles with the gold marks.');
-    if(names.length)note+=' '+device.parts[selected][k]+t(' entraîne aussi ',' also turns ')+names.join(t(' et ',' and '))+'.';
-    if(notice==='misaligned')note=t('Vérifie les trois directions avant de valider.','Check all three directions before confirming.');
-    if(hint)note=t('Tourne ','Turn ')+device.parts[see%3][k]+(see<3?t(' d’un cran vers la droite.',' one step clockwise.'):t(' d’un cran vers la gauche.',' one step counterclockwise.'));
-    if(ready)note=t('Trois repères alignés. Valide la mise en service.','All three marks align. Confirm the repair.');
-    set('hint',note);
-    controls.mechanism.use.dataset.ready=String(ready);
-    controls.mechanism.guide.disabled=ready;
-  }
-  function changePanel(panel){
-    if(panel===lastPanel)return;
-    for(const key of panels)refs[key].hidden=key!==panel;
-    refs.cover.hidden=panel==='walk';
-    root.dataset.panel=panel;
-    if(lastPanel&&root.contains(doc.activeElement)){
-      if(panel==='pause')controls.pause.resume.focus({preventScroll:true});
-      else root.focus({preventScroll:true});
-    }
-    lastPanel=panel;
-  }
-  function sync(snap){
-    const {s,yaw,post,route,panel,atTarget,record,walk,notice,queue}=snap;
-    const count=plan.posts.length;
-    const direction='URDL'.indexOf(route?.[0]);
-    const nextSwitch=plan.switches?.indexOf(snap.target)??-1,here=plan.switches?.indexOf(s.at)??-1;
-    const heading=cardinal(yaw),target=nextSwitch<0?post?.name[k]||entry:
-      lever+'ABC'[nextSwitch]+' · '+call[1-s.phase];
-    const angle=Math.round(wrapAngle(dialYaw(Math.max(0,direction))-yaw)*180/Math.PI);
-    const bearing=[direction,heading,angle,route?.length].join();
-    if(bearing!==lastBearing){
-      refs.arrow.style.transform='rotate('+angle+'deg)';
-      refs.arrow.hidden=atTarget;
-      set('bearing',atTarget?t('Sur place','Arrived'):dir[heading]+' · '+(route?.length||0)+' '+unit);
-      lastBearing=bearing;
-    }
-    const nav=[s.at,s.index,s.phase,Math.round(yaw*18),snap.guideTo,panel].join();
-    if(nav!==lastNav){
-      if(panel==='walk')paintWatchMap(refs.radar.getContext('2d'),plan,snap,true);
-      if(panel==='map')paintWatchMap(refs.chart.getContext('2d'),plan,snap);
-      lastNav=nav;
-    }
-    if(revision===snap.revision)return;
-    revision=snap.revision;
-    changePanel(panel);
-    Object.assign(root.dataset,{at:String(s.at),index:String(s.index),complete:String(s.finish),
-      remaining:String(queue.length),actions:String(walk.length),ready:String(atTarget),
-      par:String(plan.par),best:String(record?.best?.length||0),dials:String(s.dials),hint:snap.hint});
-    const meter=s.index+' / '+count;
-    if(plan.lanterns){
-      root.dataset.flame=String(s.phase);
-      root.dataset.switch=here<0?'':'ABC'[here];
-      for(const [j,b] of switches.entries())b.dataset.ready=String(j===nextSwitch);
-      set('place',flame[s.phase]+' · '+meter+' · '+plan.world);
-    }else{
-      delete root.dataset.flame;
-      delete root.dataset.switch;
-      set('place',plan.world+' · '+meter);
-    }
-    set('objective',target);
-    set('mapMeta',round+' · '+meter+(plan.lanterns?' · '+flame[s.phase]:''));
-    const score=walk.length+' '+t('actions','moves')+' · '+t('Objectif ','Target ')+plan.par+
-      (record?.best?t(' · Record ',' · Best ')+record.best.length:'');
-    set('score',score);
-    set('result',score);
-    set('seal',walk.length===plan.par?t('★ Ronde parfaite','★ Perfect round'):t('Ronde accomplie','Round complete'));
-    set('location',atTarget?(post?watches[post.code].name[k]:entry):
-      queue?t('Guidage en cours','Following route'):t('Palier ','Level ')+plan.street.height[s.at]);
-    set('status',atTarget?(post?t('Ouvre le pupitre','Open the console'):t('Scelle le carnet','Seal your journal')):
-      queue?t('Déplace-toi pour reprendre la main','Move to take over'):t('Glisse pour regarder','Drag to look around'));
-    label(controls.walk.use,atTarget?(post?t('Régler','Adjust'):t('Terminer','Finish')):t('Orienter','Face route'));
-    if(here>=0){
-      set('location',lever+'ABC'[here]);
-      set('status',call[1-s.phase]);
-      label(controls.walk.use,s.phase?t('Feu ambre','Amber'):t('Feu bleu','Blue'));
-    }else if(plan.lanterns&&post&&!atTarget&&!queue){
-      set('location',flame[post.phase]+' · '+post.name[k]);
-      set('status',nextSwitch<0?t('Rejoins le pupitre','Reach the console'):t('Change de feu au levier','Switch the flame'));
-    }
-    controls.walk.use.dataset.ready=String(atTarget||here>=0);
-    label(controls.walk.guide,queue?t('Arrêter','Stop'):t('Guider','Guide'));
-    controls.walk.guide.disabled=atTarget&&!queue;
-    for(const b of all('undo'))b.disabled=!walk;
-    for(let i=0;i<=count;i++){
-      const value=i<s.index||s.finish?'done':i===s.index?'now':'later';
-      stages[i].dataset.status=value;
-      stations[i].dataset.status=value==='now'&&nextSwitch>=0?'later':value;
-    }
-    if(panel==='mechanism')needles(snap);
-    if(notice&&notice!=='ready')toast(notice);
-  }
-  return {refs,sync,toast,dispose(){clearTimeout(timer);root.replaceChildren();}};
-}
-
-return {watchHud};
-})();
-// src/game/watch/resolve.js
-const street120=(()=>{
-const {colorRgba}=street11;
-const {precipitation,weatherVertices}=street15;
-const {AIR}=street16;
-const {projectWatchPoint,saturate}=street99;
-
-const weatherScale=.089;
-const smooth=t=>t*t*(3-2*t);
-const wrap=(x,w)=>x-w*Math.floor(x/w);
-let origins;
-
-// The software and GPU paths share seed positions, drift and local scale.
-// Draw in the depth buffer's coordinates before the interface is added.
-function watchPrecipitation(buffer,view,light,options){
-  const data=precipitation[light.weather];
-  if(!data||options.still||!(options.mask&AIR))return 0;
-  if(!origins)origins=weatherVertices();
-  const [count,vx,vy,vz,width,height,color]=data;
-  const [r,g,b]=colorRgba(color).map(x=>255*x);
-  const {w,h,rgba,depth}=buffer,{eye,right,up,forward,focus}=view;
-  const t=options.seconds%2048,density=Math.round(count*options.tier.particles);
-  const scale=weatherScale,ex=eye[0]/scale,ez=eye[2]/scale;
-  const extent=Math.hypot(width,height)*scale;
-  const sideX=extent*Math.hypot(focus,w/2),sideY=extent*Math.hypot(focus,h/2);
-  const k=height/Math.hypot(vx,vy,vz);
-  const across=(right[0]*vx+right[2]*vz)*k;
-  const along=(up[0]*vx+up[1]*vy+up[2]*vz)*k;
-  const away=(forward[0]*vx+forward[1]*vy+forward[2]*vz)*k;
-  let visible=0;
-  for(let i=0;i<density*30;i+=30){
-    const phi=t*2+origins[i+2]*29;
-    const x=wrap(origins[i]*440+vx*t-ex+220,440)-220+(width>.68?4*Math.sin(phi):0);
-    const y=wrap(origins[i+1]*166+vy*t,166);
-    const z=wrap(origins[i+2]*440+vz*t-ez+220,440)-220+(width>.68?4*Math.cos(phi*.65):0);
-    const distance=Math.hypot(x,y-eye[1]/scale,z);
-    if(distance<=42||distance>=228)continue;
-    const point=projectWatchPoint(view,x*scale+eye[0],y*scale,z*scale+eye[2]);
-    if(!point)continue;
-    const [u,v,d]=point;
-    // Reject a drop outside either side plane before differentiating.
-    // Behind a shoulder its depth can be tiny and its apparent trail huge.
-    if(d<=extent||Math.abs(u-w/2)*d>w*.5*d+sideX||Math.abs(v-h/2)*d>h*.5*d+sideY)continue;
-    const radius=focus*scale/d;
-    const dx=(across-(u-view.halfW)*away/focus)*radius;
-    const dy=(-along-(v-view.halfH)*away/focus)*radius;
-    const length=Math.hypot(dx,dy),major=Math.max(.81,length),minor=Math.max(.66,width*radius);
-    const ax=length?dx/length:0,ay=length?dy/length:1;
-    const opacity=smooth(saturate((distance-42)/65))*(1-smooth(saturate((distance-161)/67)));
-    const alpha=opacity*.64*(.55+.45*origins[i+1])*Math.min(1,width*radius/minor);
-    const hw=Math.abs(dx)+minor,hh=Math.abs(dy)+minor;
-    const x1=Math.min(w,Math.ceil(u+hw)),y1=Math.min(h,Math.ceil(v+hh));
-    if(x1<=0||y1<=0||u-hw>=w||v-hh>=h)continue;
-    for(let py=Math.max(0,Math.floor(v-hh));py<y1;py++)for(let px=Math.max(0,Math.floor(u-hw));px<x1;px++){
-      const n=py*w+px;
-      if(depth[n]*d>=1)continue;
-      const a=px+.5-u,c=py+.5-v;
-      const disc=((a*ax+c*ay)/major)**2+((a*ay-c*ax)/minor)**2;
-      if(disc>=1)continue;
-      const f=alpha*(1-smooth(saturate((disc-.42)/.58))),j=n*4;
-      rgba[j]+=(r-rgba[j])*f;
-      rgba[j+1]+=(g-rgba[j+1])*f;
-      rgba[j+2]+=(b-rgba[j+2])*f;
-      visible++;
-    }
-  }
-  return visible;
-}
-
-// Approximate the edge direction from the same four luminance samples as
-// the full-screen GPU pass. Interpolate along the edge, never across an
-// axis-aligned border. The output belongs to the canvas ImageData.
-function watchResolve(buffer,target,smoothEdges){
-  const {w,h,rgba}=buffer;
-  target.set(rgba);
-  if(!smoothEdges||w<3||h<3)return target;
-  const levels=buffer.levels||(buffer.levels=new Uint8Array(w*h));
-  for(let i=0,j=0;i<levels.length;i++,j+=4)levels[i]=(rgba[j]*54+rgba[j+1]*183+rgba[j+2]*19)>>8;
-  for(let y=1;y<h-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++){
-    const nw=levels[i-w-1],ne=levels[i-w+1],sw=levels[i+w-1],se=levels[i+w+1];
-    const hi=Math.max(nw,ne,sw,se),lo=Math.min(nw,ne,sw,se);
-    if(hi-lo<Math.max(10,hi*.12))continue;
-    const dx=sw+se-nw-ne,dy=nw+sw-ne-se;
-    if(!dx||!dy)continue;
-    const a=Math.abs(dx),b=Math.abs(dy);
-    const strength=.81/(Math.max(a,b)+5+.018*(nw+ne+sw+se));
-    const u=a*strength,v=b*strength,s=dx<0?-4:4,t=dy<0?-4*w:4*w;
-    const left=u*(1-v),down=v*(1-u),diagonal=u*v,rest=1-left-down-diagonal;
-    for(let j=i*4,end=j+3;j<end;j++){
-      const along=(rgba[j+s]+rgba[j-s])*left+(rgba[j+t]+rgba[j-t])*down;
-      const corners=(rgba[j+s+t]+rgba[j-s-t])*diagonal;
-      target[j]=rgba[j]*(.21+.79*rest)+.395*(along+corners);
-    }
-  }
-  return target;
-}
-
-return {watchPrecipitation,watchResolve,weatherScale};
-})();
-// src/game/graphicsProfile.js
-const street121=(()=>{
-// Resolution is a renderer choice. No setting or adaptive decision may touch
-// simulation time, hit tests, input coordinates, camera FOV or the player's save.
-const graphicsDefaults=Object.freeze({
-  quality:'auto', sky:'cycle', weather:true, edgeSmoothing:true
-});
-const qualityModes=['auto','quality','balanced','performance'];
-const skyModes=['cycle','day','dusk','night','dawn'];
-function normalizeGraphics(input) {
-  return {
-    quality: qualityModes.includes(input.quality)?input.quality:graphicsDefaults.quality,
-    sky: skyModes.includes(input.sky)?input.sky:graphicsDefaults.sky,
-    weather: typeof input.weather==='boolean'?input.weather:graphicsDefaults.weather,
-    edgeSmoothing:typeof input.edgeSmoothing==='boolean'?input.edgeSmoothing:graphicsDefaults.edgeSmoothing
-  };
-}
-
-const tiers = [
-  {name:'performance',scale:.61,ratio:.8,particles:.38,mirrorDivisor:4,shadowSize:512},
-  {name:'balanced',scale:.81,ratio:1,particles:.68,mirrorDivisor:3,shadowSize:768},
-  {name:'quality',scale:1,ratio:2,particles:1,mirrorDivisor:2,shadowSize:1024}
-].map(Object.freeze);
-
-function initialTier(mode) {
-  return tiers[mode==='performance'?0:mode==='balanced'?1:2];
-}
-
-// Measure displayed frame intervals, never force a GPU sync. A short run of
-// slower frames steps down, but returning to higher resolution requires four
-// stable windows. Menus, hidden tabs and the first frame after a pause do not
-// contribute a long interval. Each renderer owns a separate history.
-class FrameBudget {
-  constructor(){this.reset('quality');}
-  reset(mode){
-    this.mode=mode;this.level=tiers.indexOf(initialTier(mode));
-    this.last=null;this.frames=0;this.ms=0;this.good=0;this.average=null;
-  }
-  observe(enabled,now=globalThis.performance?.now?.(),data=globalThis.document?.documentElement?.dataset){
-    const mode=enabled&&qualityModes.includes(data?.gameQuality)?data.gameQuality:'quality';
-    if(this.mode!==mode)this.reset(mode);
-    if(mode!=='auto')return tiers[this.level];
-    const elapsed=this.last===null?0:now-this.last;
-    this.last=now;
-    if(!Number.isFinite(elapsed)||elapsed>1200||elapsed<3||globalThis.document?.hidden){
-      this.ms=this.frames=this.good=0;
-      return tiers[this.level];
-    }
-    this.ms+=Math.min(elapsed,120);
-    this.frames++;
-    if(this.frames>=30||this.frames>=10&&this.ms>=630){
-      this.average=this.ms/this.frames;
-      this.ms=this.frames=0;
-      if(this.average>25){
-        this.level=Math.max(0,this.level-1);
-        this.good=0;
-      }else if(this.average<18.5){
-        if(++this.good>=4){this.level=Math.min(2,this.level+1);this.good=0;}
-      }else this.good=0;
-    }
-    return tiers[this.level];
-  }
-}
-
-function edgeSmoothingEnabled(mask,data=globalThis.document?.documentElement?.dataset){
-  return Boolean(mask&&data?.gameEdges==='1');
-}
-
-function rasterSize(width,height,profile,ratio=1){
-  const factor=Math.min(profile.ratio/ratio,profile.scale);
-  return {width:Math.max(1,Math.round(width*factor)),height:Math.max(1,Math.round(height*factor)),pixelRatio:ratio*factor};
-}
-
-return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
-})();
 // src/game/watch/roomCards.js
-const street122=(()=>{
+const street116=(()=>{
 const {ridgeWorks}=street91;
 
 // Four fitting bays per room, in order NW, NE, SW, SE. Each list gives
@@ -23231,7 +22439,7 @@ function roomCard(view,post){
 return {roomCard};
 })();
 // src/game/watch/roomOrders.js
-const street123=(()=>{
+const street117=(()=>{
 // Rebuild with node scripts/bibleCite/layoutRooms.mjs
 const places={
   "universe-28-days-later":["761","645","735"],
@@ -23764,9 +22972,9 @@ const places={
 return {places};
 })();
 // src/game/watch/roomPlans.js
-const street124=(()=>{
-const {roomCard}=street122;
-const {places}=street123;
+const street118=(()=>{
+const {roomCard}=street116;
+const {places}=street117;
 
 // The three displays are real stops, one tile from the visitor. The
 // operator stands at @ facing north. # is the instrument and its handrail.
@@ -23978,10 +23186,46 @@ function roomRoute(room,from,destination){
   return null;
 }
 
-return {roomNext,roomStep,roomWalkable,roomX,roomY,roomZ};
+return {roomNext,roomPlan,roomStep,roomWalkable,roomX,roomY,roomZ};
+})();
+// src/game/watch/roomDesk.js
+const street119=(()=>{
+const {roomPlan}=street118;
+const {watchNeedles,watchTurns,watches}=street109;
+
+// The puzzle state commits immediately. Only the visible shafts take time
+// to move. Signed transmission ratios disambiguate a reverse half-turn
+// and the 3 -> 0 crossing. Consecutive taps retarget the running motion.
+function roomDesk(plan,post,dials){
+  const room=roomPlan(plan,post);
+  let turns=watchNeedles(dials),motion=null;
+  function settle(){
+    if(!motion)return;
+    turns=watchNeedles(motion.end);
+    motion=null;
+  }
+  function turn(key,end){
+    const k=watchTurns.indexOf(key);
+    const from=turns;
+    const target=motion?.target||turns;
+    const delta=watches[room.code].gears[k%3];
+    motion={from,target:target.map((n,i)=>n+(k<3?1:-1)*delta[i]),end,t:0};
+  }
+  function tick(ms,still){
+    if(!motion)return;
+    motion.t=Math.min(1,motion.t+ms/221);
+    if(still||motion.t>=1){settle();return;}
+    const {from,target,t}=motion,u=t*t*(3-2*t);
+    turns=from.map((n,i)=>n+(target[i]-n)*u);
+  }
+  function snapshot(){return {room,turns,moving:Boolean(motion)};}
+  return {room,turn,tick,settle,snapshot};
+}
+
+return {roomDesk};
 })();
 // src/game/watch/roomSmith.js
-const street125=(()=>{
+const street120=(()=>{
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,mergePlaced,meshBuilder,beam}=street24;
 const {material,mixColor,surface}=street88;
 
@@ -24069,8 +23313,8 @@ function radial(m,n,make){
 return {around,cog,compassAngle,lathe,radial,raisedNumber,ring,roomEnamel,star};
 })();
 // src/game/watch/roomMotion.js
-const street126=(()=>{
-const {compassAngle}=street125;
+const street121=(()=>{
+const {compassAngle}=street120;
 const {watchNeedles}=street109;
 
 // One identity pose for each articulated part. Keep a rest copy only for
@@ -24136,14 +23380,1077 @@ function roomArticulate(scene,turns=watchNeedles(scene.room.post.start),selected
 
 return {roomArticulate,roomJoint};
 })();
-// src/game/watch/roomCabinets.js
+// src/game/watch/roomConsole.js
+const street122=(()=>{
+const {addBox:box,addCylinder:cylinder,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
+const {watchNeedles}=street109;
+const {roomJoint}=street121;
+const {compassAngle,ring,lathe,around,raisedNumber,star}=street120;
+
+const dialCentres=[-1.42,0,1.42];
+const faceHeight=1.526;
+const dialFace=.452;
+
+function drum(m,x,goal,n,p){
+  const y=faceHeight;
+  lathe(m,x,y,.048,.686,.136,p.iron,32,.638);
+  lathe(m,x,y,.184,.637,.047,p.rim,32,.628);
+  lathe(m,x,y,.231,.624,.038,p.enamel,32,.56);
+  lathe(m,x,y,.269,.559,.062,p.dial,32);
+  ring(m,x,y,.33,.567,.028,.054,p.accent,40);
+  ring(m,x,y,.33,.514,.006,.003,p.ivory,40);
+  ring(m,x,y,.33,.305,.008,.003,p.steel,32);
+  for(let k=0;k<32;k++){
+    const a=compassAngle*k/8,large=k%8===0;
+    const r=large?.379:k%2===0?.441:.463;
+    beam(m,around(x,y,.345,a,r),around(x,y,.345,a,.492),large?.016:.0077,large?p.porcelain:p.brass);
+    if(k%4===0){
+      const [u,v]=around(x,y,.25,a+Math.PI/8,.603);
+      lathe(m,u,v,.24,.021,.022,p.rim,6);
+    }
+    if(large){
+      tri(m,around(x,y,.336,a-.23,.139),around(x,y,.336,a+.23,.139),
+        around(x,y,.336,a,.274),p.steel);
+    }
+  }
+  // An amber notch, with a dark bezel to keep it legible in full sun.
+  const a=goal*compassAngle;
+  for(let i=0;i<2;i++){
+    const angle=i?.181:.219;
+    const tip=around(x,y,.394+i*.009,a,i?.462:.428);
+    const left=around(x,y,tip[2],a-angle,i?.644:.665);
+    const right=around(x,y,tip[2],a+angle,i?.644:.665);
+    tri(m,tip,right,left,i?p.target:p.ink);
+  }
+  box(m,x,.34,.199,.834,.398,.156,p.brass);
+  box(m,x,.375,.264,.766,.324,.069,p.dial);
+  raisedNumber(m,x,.529,.298,n,p.porcelain,1.12);
+  for(const s of [-1,1])star(m,x+s*.292,.535,.303,.046,p.rim);
+}
+
+function pointer(m,x,p){
+  const y=faceHeight;
+  // A deep ridge that can still be read from either aisle.
+  for(const sign of [-1,1]){
+    const a=[x+sign*.068,y+.046,.378];
+    const b=[x,y+.474,.4],c=[x,y,.448];
+    tri(m,a,b,c,sign>0?p.needle:p.blue);
+    tri(m,[x,y-.208,.378],a,c,p.accent);
+  }
+  box(m,x,y-.2,.394,.033,.24,.028,p.brass);
+  lathe(m,x,y-.192,.39,.049,.034,p.rim,8);
+  lathe(m,x,y,.332,.108,.103,p.iron,20,.084);
+  lathe(m,x,y,.436,.079,.031,p.needle,12,.065);
+  lathe(m,x,y,.467,.026,.008,p.porcelain,6);
+}
+
+function counter(m,p){
+  bevel(m,0,.007,-1.34,6.51,.286,3.682,.924,p.wall);
+  box(m,0,.293,-1.393,6.018,.114,3.16,p.brass);
+  box(m,0,.407,-1.473,5.77,1.847,3.016,p.enamel);
+  box(m,0,.788,.07,5.226,1.462,.061,p.dial);
+  for(const x of [-2.734,-2.36,-.709,.709,2.36,2.734]){
+    box(m,x,.414,.092,.057,1.799,.076,p.brass);
+    box(m,x,.899,.134,.021,1.017,.018,Math.abs(x)>2.7?p.blue:p.steel);
+  }
+  for(const y of [.765,2.26])box(m,0,y,.126,5.745,.046,.202,p.iron);
+  for(const s of [-1,1]){
+    const x=s*2.559;
+    for(let i=0;i<8;i++){
+      const y=.797+i*.167;
+      box(m,x,y,.092,.229,.077,.102,i<4?p.blue:p.brick);
+    }
+    for(const z of [-.47,-2.556]){
+      cylinder(m,s*3.054,.302,z,.157,2.04,p.iron,8);
+      for(const y of [.329,.652,2.07])cylinder(m,s*3.054,y,z,.192,.172,p.rim,8,.181);
+      beam(m,[s*2.548,1.049,z],[s*3.055,2.221,z],.081,p.brass);
+    }
+    for(let j=0;j<7;j++){
+      box(m,2.903*s,.726,-.51-.294*j,.079,1.18,.185,p.steel);
+      box(m,2.949*s,.831,-.51-.294*j,.023,.829,.085,p.iron);
+    }
+  }
+  box(m,0,2.216,-1.374,6.43,.152,3.173,p.brass);
+  box(m,0,2.367,-1.387,6.247,.084,3.134,p.ink);
+  for(const x of [-2.898,-2.14,2.14,2.898]){
+    box(m,x,.427,-3.058,.114,1.791,.137,p.brass);
+    box(m,x,.567,-3.14,.039,1.521,.046,p.blue);
+  }
+}
+
+function roomConsole(groups,room,p){
+  const goals=watchNeedles(room.post.goal);
+  groups.place('console',m=>counter(m,p),0,0,0);
+  for(const [i,x] of dialCentres.entries()){
+    groups.place('face-'+i,m=>drum(m,x,goals[i],i+1,p),0,0,0);
+    roomJoint(groups,'pointer-'+i,m=>pointer(m,x,p),[x,faceHeight,.399],i);
+    // The selection marker is parked inside the casing on other shafts.
+    roomJoint(groups,'tab-'+i,m=>{
+      box(m,x,.194,.314,.536,.038,.033,p.target);
+    },[x,.2,.314],i,'index',.53);
+  }
+}
+
+return {dialCentres,dialFace,faceHeight,roomConsole};
+})();
+// src/game/watch/roomView.js
+const street123=(()=>{
+const {roomX,roomZ,roomY}=street118;
+const {watchEyeHeight,watchView,projectWatchPoint,saturate}=street99;
+const {dialCentres,dialFace,faceHeight}=street122;
+
+// Two steps of 17 cm occupy the last 29 cm before the high floor.
+// The camera follows the walkable surface in both directions.
+function roomEye(room,to,from=to,t=1){
+  const y=roomY(room,from),h=roomY(room,to),u=saturate(t);
+  const a=saturate(((y>h?1-u:u)-.26)/.287);
+  return [roomX(from)+(roomX(to)-roomX(from))*u,
+    watchEyeHeight+Math.min(y,h)+Math.abs(h-y)*a*a*(3-2*a),
+    roomZ(from)+(roomZ(to)-roomZ(from))*u];
+}
+
+function deskCamera(room){
+  return {eye:roomEye(room,room.start),yaw:0,pitch:.158};
+}
+
+// All three pick targets live on the same shallow plane, so sampling
+// a screen-space ellipse avoids hit rectangles over unrelated parts.
+function dialCircles(room,width,height){
+  const {eye,yaw,pitch}=deskCamera(room),view=watchView(eye,yaw,pitch,width,height);
+  return dialCentres.map(x=>{
+    const [u,v,d]=projectWatchPoint(view,x,faceHeight,dialFace);
+    return {x:u,y:v,r:view.focus*.645/d};
+  });
+}
+function pickDial(room,width,height,x,y){
+  if(!(width>0&&height>0))return -1;
+  return dialCircles(room,width,height).findIndex(p=>(p.x-x)**2+(p.y-y)**2<=p.r*p.r);
+}
+
+return {deskCamera,pickDial};
+})();
+// src/game/watch/session.js
+const street124=(()=>{
+const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street109;
+const {roomDesk}=street119;
+const {deskCamera}=street123;
+const {switchYaw,switchPitch}=street95;
+const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street99;
+
+const directions='URDL',defaultPitch=-.086;
+const eased=t=>t*t*(3-2*t);
+const steps=['forward','right','back','left'];
+const motion=new Set([...steps,'turnLeft','turnRight']);
+const layer=s=>s.finish?'complete':s.inside?'mechanism':'walk';
+
+// Only the world-space command log is durable. A camera drag, time in a
+// menu, a held button and an interrupted guided walk never change a score.
+function watchSession(plan,entry,events={}){
+  let record=watchRecord(plan,entry),walk=record?.walk||'';
+  let s=watchReplay(plan,walk),previous=walk;
+  const restoredLever=onLever(plan,s);
+  const openDesk=()=>s.inside?roomDesk(plan,plan.posts[s.index],s.dials):null;
+  let desk=openDesk();
+  let yaw=restoredLever?switchYaw:0,pitch=restoredLever?switchPitch:defaultPitch;
+  let tween=null,queue='',pending='',waiting=0;
+  let panel='',notice='',hint='',selected=0,frozen=false,disposed=false;
+  let time=0,revision=1,route=null,guideTo=null;
+  function notify(message=''){
+    notice=message;
+    revision++;
+  }
+  function stop(){
+    queue='';pending='';waiting=0;guideTo=null;
+  }
+  function flush(){
+    if(previous===walk||disposed)return;
+    const next=watchSave(plan,record,walk);
+    if(!next)return;
+    // The city journal only receives the old record and the input log.
+    // Identify a new slot even on the first write or after a reset.
+    const before=record??{version:plan.version,world:plan.world,walk:'',best:''};
+    const result=events.save?.(before,walk,next);
+    if(result===false){notify('unsaved');return;}
+    record=next;
+    previous=walk;
+  }
+  const routeNow=()=>route??(route=watchRoute(plan,s));
+  const target=()=>watchTarget(plan,s);
+  function snapshot(){
+    const station=desk?.snapshot();
+    return {s,walk,record,revision,time,panel:panel||layer(s),queue,guideTo,frozen,station,
+      hint,selected,notice,moving:Boolean(tween||station?.moving),yaw,pitch,route:routeNow(),
+      atTarget:!s.finish&&s.at===target(),post:plan.posts[s.index],target:target()};
+  }
+
+  function finishMotion(){
+    if(!tween)return;
+    yaw=wrapAngle(tween.yaw);
+    pitch=tween.pitch;
+    tween=null;
+    revision++;
+  }
+  function camera(){
+    if(desk)return deskCamera(desk.room);
+    if(!tween)return {eye:walkEye(plan,s.at),yaw,pitch};
+    return {eye:walkEye(plan,s.at,tween.from,eased(tween.t)),yaw,pitch};
+  }
+  function moveView(from,angle,tilt,ms){
+    tween={from,fromYaw:yaw,fromPitch:pitch,yaw:yaw+wrapAngle(angle-yaw),
+      pitch:tilt,t:0,ms};
+    revision++;
+  }
+
+  function command(key,auto=false){
+    const before=s,next=watchStep(plan,s,key);
+    if(!next){
+      notify(s.inside?'misaligned':key==='E'?'approach':'blocked');
+      return false;
+    }
+    if(walk.length>=watchLimit-1&&!next.finish){
+      stop();notify('limit');return false;
+    }
+    walk+=key;
+    s=next;route=null;hint='';
+    if(before.inside!==s.inside)desk=openDesk();
+    if(before.at!==s.at){
+      const angle=auto?dialYaw(directions.indexOf(key)):yaw;
+      if(s.at===target()&&auto&&onLever(plan,s)){
+        moveView(before.at,switchYaw,switchPitch,289);
+      }else if(s.at===target()&&auto&&plan.posts[s.index]){
+        moveView(before.at,0,defaultPitch,289);
+      }else moveView(before.at,angle,auto?defaultPitch:pitch,auto?201:227);
+      notify(s.at===target()?'ready':'');
+    }else if(key==='E'){
+      selected=0;
+      if(s.inside){yaw=0;pitch=defaultPitch;}
+      if(before.phase!==s.phase){
+        // Keep the new lens on screen until the player turns away.
+        notify(s.phase?'blue':'amber');
+      }else notify(s.finish?'complete':s.inside?'tune':'registered');
+      events.cue?.(s.finish||!s.inside?'confirm':'click');
+      flush();
+    }else if(s.inside){
+      selected=watchTurns.indexOf(key)%3;
+      desk.turn(key,s.dials);
+      notify(s.dials===plan.posts[s.index].goal?'aligned':'');
+    }else notify();
+    return true;
+  }
+  function reset(){
+    stop();tween=null;panel='';hint='';selected=0;
+    desk=null;
+    s=watchStart(plan);walk='';route=null;pitch=defaultPitch;yaw=0;
+    notify('new');flush();
+  }
+  function undo(){
+    if(!walk||s.finish)return;
+    stop();tween=null;hint='';
+    walk=walk.slice(0,-1);
+    s=watchReplay(plan,walk);route=null;
+    desk=openDesk();
+    if(s.inside){yaw=0;pitch=defaultPitch;}
+    notify('undo');
+  }
+  function guide(tile=target()){
+    if(frozen||disposed||s.finish||s.inside)return;
+    stop();finishMotion();panel='';
+    const path=watchRoute(plan,s,tile);
+    if(path==null){notify('blocked');return;}
+    if(!path){notify(s.at===target()?'ready':'here');return;}
+    queue=path;guideTo=tile;
+    notify('guiding');
+  }
+  function closePanel(){
+    panel='';notify();
+  }
+  function send(action){
+    if(frozen||disposed)return;
+    if(action==='exit'){
+      stop();flush();events.exit?.();return;
+    }
+    if(action==='cancel'){
+      if(panel){closePanel();return;}
+      if(s.finish){send('exit');return;}
+      if(s.inside){command('X');flush();return;}
+      if(queue){stop();notify('stopped');return;}
+      action='pause';
+    }
+    if(action==='resume'){closePanel();return;}
+    if(action==='reset'){
+      if(s.finish||!walk){reset();return;}
+      stop();finishMotion();panel='reset';notify();return;
+    }
+    if(action==='confirmReset'&&panel==='reset'){reset();return;}
+    if(s.finish)return;
+    if(action==='pause'){
+      stop();finishMotion();
+      if(panel)closePanel();
+      else{panel='pause';desk?.settle();notify();flush();}
+      return;
+    }
+    if(action==='map'&&!s.inside&&(!panel||panel==='map')){
+      stop();finishMotion();
+      panel=panel?'':'map';notify();return;
+    }
+    if(action==='guide'&&panel==='map'){guide();return;}
+    if(panel)return;
+    if(action==='undo'){undo();return;}
+    if(s.inside){
+      const i=watchTurns.indexOf(action);
+      if(action.length===1&&i>=0)command(action);
+      else if(action==='use')command('E');
+      else if(action==='guide'){
+        const post=plan.posts[s.index];
+        hint=watchSolution(post.code,s.dials,post.goal)[0]||'';
+        if(hint)selected=watchTurns.indexOf(hint)%3;
+        notify(hint?'hint':'aligned');
+      }else if(action==='left'||action==='turnLeft'||action==='right'||action==='turnRight'){
+        selected=(selected+(action==='left'||action==='turnLeft'?2:1))%3;
+        notify();
+      }else if(action==='forward'||action==='back')command(watchTurns[selected+(action==='forward'?0:3)]);
+      return;
+    }
+    if(action==='guide'){
+      if(queue){stop();notify('stopped');}
+      else guide();
+      return;
+    }
+    if(action==='aim'){
+      stop();finishMotion();
+      const direction=routeNow()[0];
+      if(!direction&&onLever(plan,s))moveView(s.at,switchYaw,switchPitch,191);
+      else moveView(s.at,direction?dialYaw(directions.indexOf(direction)):0,defaultPitch,191);
+      notify();
+      return;
+    }
+    if(action==='use'){
+      stop();finishMotion();
+      if(s.at===target()||onLever(plan,s))command('E');
+      else{
+        send('aim');
+        if(plan.lanterns&&s.at===plan.posts[s.index]?.at)notify('wrongFlame');
+      }
+      return;
+    }
+    if(!motion.has(action))return;
+    if(queue){stop();finishMotion();}
+    if(tween){pending=action;return;}
+    if(action==='turnLeft'||action==='turnRight'){
+      moveView(s.at,dialYaw(cardinal(yaw)+(action==='turnLeft'?-1:1)),pitch,173);
+      notify();
+    }else{
+      const k=(cardinal(yaw)+steps.indexOf(action))%4;
+      command(directions[k]);
+    }
+  }
+
+  function look(dx,dy){
+    if(disposed||frozen||panel||s.finish||s.inside||!Number.isFinite(dx+dy))return;
+    stop();finishMotion();
+    yaw=wrapAngle(yaw+dx);
+    pitch=clamp(pitch+dy,-1.057,.94);
+    revision++;
+  }
+  function tick(elapsed,still=false){
+    if(frozen||disposed||panel||s.finish)return;
+    const ms=clamp(elapsed||0,0,110);
+    if(desk){desk.tick(ms,still);return;}
+    if(!still)time+=ms*.001;
+    if(tween){
+      const move=tween;
+      move.t=still?1:Math.min(1,move.t+ms/move.ms);
+      const u=eased(move.t);
+      yaw=move.fromYaw+(move.yaw-move.fromYaw)*u;
+      pitch=move.fromPitch+(move.pitch-move.fromPitch)*u;
+      if(move.t>=1)finishMotion();
+    }
+    waiting=Math.max(0,waiting-ms);
+    if(!tween&&pending){
+      const key=pending;pending='';send(key);
+    }else if(!tween&&!waiting&&queue){
+      const key=queue[0];
+      queue=queue.slice(1);
+      if(!command(key,true))stop();
+      if(!queue)guideTo=null;
+      if(still)waiting=207;
+    }
+  }
+  function freeze(value){
+    const next=Boolean(value);
+    if(frozen===next||disposed)return;
+    frozen=next;
+    if(frozen){stop();finishMotion();desk?.settle();flush();}
+    revision++;
+  }
+  function dispose(){
+    if(disposed)return;
+    stop();flush();disposed=true;
+  }
+  return {send,tick,look,guide,freeze,flush,dispose,camera,snapshot};
+}
+
+function watchKey(event,inside){
+  const key=event.key?.toLowerCase();
+  if(inside){
+    const k=Number(event.code?.match(/^(?:Digit|Numpad)([123])$/)?.[1]||key);
+    if(Number.isInteger(k)&&k>=1&&k<=3)return watchTurns[k-1+(event.shiftKey?3:0)];
+  }
+  return ({
+    w:'forward',z:'forward',arrowup:'forward',arrowdown:'back',s:'back',
+    arrowleft:'turnLeft',arrowright:'turnRight',a:'left',q:'left',d:'right',
+    g:'guide',e:'use',' ':'use',enter:'use',x:'undo',r:'reset',m:'map',
+    escape:'cancel',p:'pause',b:'exit',v:'aim',f:'photo'
+  })[key]||'';
+}
+
+return {watchKey,watchSession};
+})();
+// src/game/watch/controls.js
+const street125=(()=>{
+const {watchKey}=street124;
+const {pickDial}=street123;
+const {watchMapPick}=street110;
+
+const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
+const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
+const menuKeys=new Set(['pause','map','reset','complete']);
+
+function watchControls(root,refs,plan,session,run){
+  const doc=root.ownerDocument,win=doc.defaultView;
+  const cleanup=[];
+  let held=null,drag=null,previous=null,padMove='',padRepeat=0;
+  function on(el,type,fn,options){
+    el.addEventListener(type,fn,options);
+    cleanup.push(()=>el.removeEventListener(type,fn,options));
+  }
+  function stop(){
+    held=drag=previous=null;padMove='';padRepeat=0;
+  }
+  function press(id,action){
+    held={id,action,ms:314};
+    run(action);
+  }
+  function release(id){
+    if(held?.id===id)held=null;
+    if(drag?.id===id)drag=null;
+  }
+  function keydown(event){
+    if(event.defaultPrevented||event.isComposing||event.altKey||event.metaKey||event.ctrlKey)return;
+    const snap=session.snapshot();
+    if(snap.frozen)return;
+    const action=watchKey(event,snap.s.inside);
+    if(!action)return;
+    if(action==='use'&&event.key?.toLowerCase()!=='e'&&event.target.closest?.('button'))return;
+    if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
+    event.preventDefault();event.stopPropagation();
+    if(event.repeat)return;
+    if(repeatable.has(action)&&snap.panel==='walk')press(event.code||event.key,action);
+    else run(action);
+  }
+  on(root,'keydown',keydown);
+  on(win,'keyup',event=>release(event.code||event.key));
+  on(root,'click',event=>{
+    const button=event.target.closest?.('button');
+    if(!button||button.disabled||session.snapshot().frozen)return;
+    if(button.dataset.destination){session.guide(Number(button.dataset.destination));return;}
+    const action=button.dataset.via;
+    if(!action||(event.detail&&repeatable.has(action)))return;
+    run(action);
+  });
+  on(root,'pointerdown',event=>{
+    if(event.button!==0||event.isPrimary===false||session.snapshot().frozen)return;
+    const button=event.target.closest?.('button'),action=button?.dataset.via;
+    if(action&&repeatable.has(action)){
+      event.preventDefault();
+      button.setPointerCapture?.(event.pointerId);
+      root.focus({preventScroll:true});
+      press(event.pointerId,action);
+    }else if(!button&&session.snapshot().panel==='walk'){
+      event.preventDefault();
+      root.focus({preventScroll:true});
+      root.setPointerCapture?.(event.pointerId);
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    }
+  });
+  on(root,'pointermove',event=>{
+    if(!drag||drag.id!==event.pointerId)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(!dx&&!dy)return;
+    const scale=2.86/Math.max(300,Math.min(990,root.clientWidth));
+    session.look(-dx*scale,dy*scale);
+    drag.x=event.clientX;drag.y=event.clientY;
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])on(root,name,event=>release(event.pointerId));
+  on(refs.scene,'click',event=>{
+    const {panel,station,frozen}=session.snapshot();
+    if(panel!=='mechanism'||!station||frozen)return;
+    const {width,height,left,top}=refs.scene.getBoundingClientRect();
+    const k=pickDial(station.room,width,height,event.clientX-left,event.clientY-top);
+    if(k>=0)run((event.shiftKey?'ABC':'abc')[k]);
+  });
+  on(refs.chart,'click',event=>{
+    const bounds=refs.chart.getBoundingClientRect();
+    const tile=watchMapPick(plan,(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height);
+    if(tile!=null)session.guide(tile);
+  });
+
+  function selectButton(panel,dir){
+    const choices=[...refs[panel].querySelectorAll('button:not(:disabled)')];
+    const current=choices.indexOf(doc.activeElement);
+    const next=current<0?(dir<0?choices.length-1:0):(current+dir+choices.length)%choices.length;
+    choices[next]?.focus({preventScroll:false});
+  }
+  function gamepad(dt){
+    if(!root.contains(doc.activeElement))return;
+    let pad;
+    try{pad=Array.from(win.navigator?.getGamepads?.()||[]).find(p=>p?.connected);}
+    catch{return;}
+    if(!pad){previous=null;padMove='';return;}
+    const keys=pad.buttons.map(b=>b.pressed);
+    const axes=pad.axes;
+    const tap=i=>keys[i]&&!previous[i];
+    if(!previous){previous=keys;return;}
+    const {panel}=session.snapshot();
+    const menu=menuKeys.has(panel);
+    const up=keys[12]||axes[1]<-.56,down=keys[13]||axes[1]>.56;
+    const left=keys[14]||axes[0]<-.56,right=keys[15]||axes[0]>.56;
+    const move=up?'forward':down?'back':left?'left':right?'right':'';
+    if(tap(9))run('pause');
+    else if(tap(1))run('cancel');
+    else if(tap(8))run('map');
+    else if(tap(3))run('guide');
+    else if(tap(2))run('undo');
+    else if(tap(0)){
+      if(menu){
+        if(doc.activeElement?.tagName==='BUTTON'&&refs[panel].contains(doc.activeElement))doc.activeElement.click();
+        else if(panel==='pause')run('resume');
+        else selectButton(panel,1);
+      }else run('use');
+    }else if(!menu&&(tap(4)||tap(5)))run(tap(4)?'turnLeft':'turnRight');
+    else if(move&&(move!==padMove||(padRepeat-=dt)<=0)){
+      if(menu)selectButton(panel,up||left?-1:1);
+      else run(move);
+      padRepeat=move===padMove?232:352;
+    }else if(panel==='walk'){
+      const u=sticks(axes[2]),v=sticks(axes[3]);
+      if(u||v)session.look(u*dt*.00294,-v*dt*.00169);
+    }
+    padMove=move;previous=keys;
+  }
+  function tick(dt){
+    const {panel,frozen}=session.snapshot();
+    if(frozen)return;
+    if(held&&panel!=='walk')held=null;
+    if(held&&(held.ms-=dt)<=0){
+      const what=held.action;
+      held.ms=what.startsWith('turn')?184:229;
+      run(what);
+    }
+    gamepad(dt);
+  }
+  return {stop,tick,dispose(){stop();for(const release of cleanup)release();}};
+}
+
+return {watchControls};
+})();
+// src/game/watch/markup.js
+const street126=(()=>{
+// All HTML comes from these fixed strings. District names and journal
+// entries are assigned as text after the controls have been mounted.
+const marks={
+  forward:'M6 9l6-6 6 6M12 3v18',back:'M6 15l6 6 6-6M12 21V3',
+  left:'M9 6l-6 6 6 6M3 12h18',right:'M15 6l6 6-6 6M21 12H3',
+  turnLeft:'M8 3L2 9l6 6M3 9h11q7 0 7 7v5',
+  turnRight:'M16 3l6 6-6 6M21 9H10q-7 0-7 7v5',
+  undo:'M9 3L3 9l6 6M4 9h11a6 6 0 0 1 0 12h-2',
+  map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',
+  pause:'M7 4h3v16H7zM14 4h3v16h-3z',
+  guide:'M12 2l9 19-9-5-9 5zM12 16V9',
+  resume:'M5 3l15 9-15 9z',use:'M3 12l6 6L21 5',
+  photo:'M3 6h5l1-3h6l1 3h5v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  reset:'M5 8a8 8 0 1 1-1 7M5 3v6h6',confirmReset:'M4 12l5 5L20 6',
+  exit:'M11 3H4v18h7M9 12h13M16 6l6 6-6 6',cancel:'M6 6l12 12M6 18L18 6',
+  cw:'M20 9a8 8 0 1 0 0 6M20 4v6h-6',ccw:'M4 9a8 8 0 1 1 0 6M4 4v6h6'
+};
+const svg=key=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[key]+'"/></svg>';
+const box=(key,tag='span')=>'<'+tag+' data-watch-ref="'+key+'"></'+tag+'>';
+const kbd=key=>'<kbd>'+key+'</kbd>';
+
+function watchInterface(fr,lanterns=false){
+  const t=(a,b)=>fr?a:b;
+  const tip=(action,label,key='',compact=false,icon=action)=>
+    '<button type="button" class="vig-key'+(compact?' vig-icon':'')+'" data-via="'+action+'"'+
+    (compact?' aria-label="'+label+'" title="'+label+(key?' · '+key:'')+'"':'')+'>'+svg(icon)+
+    (compact?'':'<span>'+label+'</span>'+(key?kbd(key):''))+'</button>';
+  const labels=[t('Tourner à gauche','Turn left'),t('Avancer','Walk forward'),t('Tourner à droite','Turn right'),
+    t('Pas à gauche','Step left'),t('Reculer','Walk back'),t('Pas à droite','Step right')];
+  const dpad=['turnLeft','forward','turnRight','left','back','right'].map((key,i)=>tip(key,labels[i],
+    ['←','↑','→',t('Q','A'),'↓','D'][i],true)).join('');
+  const dials=Array.from({length:3},(_,k)=>{
+    const label=t('Molette ','Dial ')+(k+1);
+    return '<div class="vig-dial" data-gear="'+k+'"><div class="vig-part">'+kbd(k+1)+box('part'+k,'b')+'</div>'+
+      '<div class="vig-face" aria-hidden="true"><i></i><i></i><i></i><i></i>'+
+      box('target'+k,'em')+box('needle'+k,'strong')+'</div>'+
+      box('value'+k,'small')+'<div class="vig-turns">'+
+      tip('ABC'[k],label+t(' vers la gauche',' counterclockwise'),'',true,'ccw')+
+      tip('abc'[k],label+t(' vers la droite',' clockwise'),'',true,'cw')+'</div></div>';
+  }).join('');
+  const undo=tip('undo',t('Annuler le dernier geste','Undo the last move'),'X',true);
+  const close=tip('cancel',t('Retour','Back'),'',true);
+  const leave=tip('exit',t('Sauver et sortir','Save and leave'),'B');
+  const again=tip('reset',t('Recommencer','Restart'),'R');
+  const play=tip('resume',t('Reprendre','Resume'),'P');
+  const use=tip('use',t('Régler','Adjust'),'E');
+  const photo=tip('photo',t('Photo sans interface','Photo without HUD'),'F');
+  const map=tip('map',t('Plan','Map'),'M');
+  const guide=tip('guide',t('Guider','Guide'),'G');
+  const journal=lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  const route=lanterns?t('● Ambre · ◆ Bleu. Les croix ferment les passerelles. Rejoins un levier A, B ou C pour changer de feu.',
+    '● Amber · ◆ Blue. Crosses mark closed bridges. Go to switch A, B or C to change flame.'):
+    t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
+      'Choose a street or a post to walk there. The gold line leads to your next stop.');
+  const manual=lanterns?'<p>'+t(
+    'Ta flamme est ambre au départ. Suis le tracé du plan. Sur un levier A, B ou C, appuie sur E pour changer de couleur. Le feu doit correspondre à la vigie et aux passerelles que tu empruntes. Une vigie réparée garde ses passages ouverts.',
+    'Start with an amber flame. Follow the line on the map. Press E at switch A, B or C to change colour. Match the flame to the post and each bridge you cross. A repaired post keeps its crossings open.')+'</p>':'';
+  const title='<div class="vig-hero"><canvas width="104" height="104" data-watch-ref="crest"></canvas><div>'+
+    box('place','small')+box('objective','strong')+box('stages','span')+'</div></div>';
+  return '<div class="vig-scene" data-watch-ref="scene" aria-hidden="true"></div>'+
+    '<div class="vig-walk" data-watch-ref="walk">'+
+      '<header>'+title+
+      '<div class="vig-actions">'+map+tip('pause','Pause','P',true)+'</div></header>'+
+      '<button class="vig-bearing" type="button" data-via="aim" title="'+t('Regarder vers la prochaine rue','Face the next street')+'">'+
+        box('arrow','i')+box('bearing','b')+'</button>'+
+      '<button class="vig-radar" type="button" data-via="map" aria-label="'+t('Agrandir le plan','Enlarge the map')+'">'+
+        '<canvas width="360" height="264" data-watch-ref="radar"></canvas></button>'+
+      '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
+        '<div class="vig-step">'+box('location','b')+box('status')+'</div>'+
+        '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div></div>'+
+    '<div class="vig-cover" data-watch-ref="cover" hidden>'+
+      '<section class="vig-sheet vig-machine" data-watch-ref="mechanism" hidden>'+
+        '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
+        box('note','p')+'<div class="vig-gears">'+dials+'</div>'+
+        box('hint','p')+'<div class="vig-options">'+undo+
+        tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div>'+
+        '<div class="vig-tools"><small>'+t('Touche un cadran pour le tourner.','Tap a dial to turn it.')+'</small>'+
+        tip('photo',t('Photo sans interface','Photo without HUD'),'F',true)+tip('pause','Pause','P',true)+'</div></section>'+
+      '<section class="vig-sheet vig-survey" data-watch-ref="map" hidden>'+
+        '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
+        '<div class="vig-chart"><canvas width="900" height="660" data-watch-ref="chart" aria-label="'+
+        t('Plan du quartier et tracé vers la vigie','District map and route to the post')+'"></canvas>'+
+        '<div class="vig-stations">'+box('stops','div')+(lanterns?box('switches','div'):'')+'<p>'+route+'</p>'+
+        '<div class="vig-options">'+guide+'</div></div></div></section>'+
+      '<section class="vig-sheet vig-help" data-watch-ref="pause" hidden>'+
+        '<div class="vig-head"><div><small>'+journal+'</small>'+box('district','h2')+'</div>'+close+'</div>'+
+        box('score','p')+'<div class="vig-manual">'+manual+
+        '<p>'+t('Rejoins les vigies de la plus haute à la plus basse. Aligne les trois aiguilles sur les repères dorés. Termine sous le portique.',
+        'Reach the posts from highest to lowest. Match all three needles with the gold marks. Check in at the gate.')+'</p>'+
+        '<dl><dt>'+kbd(t('ZQSD','WASD'))+' '+kbd('↑ ↓')+'</dt><dd>'+t('Marcher et reculer','Walk and step back')+'</dd>'+
+        '<dt>'+kbd('← →')+' '+kbd('V')+'</dt><dd>'+t('Tourner ou viser le prochain pas','Turn or face the next step')+'</dd>'+
+        '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au prochain arrêt','Map and guide to the next stop')+'</dd>'+
+        '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
+        '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
+        '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',
+        'Drag the view to look around. On a controller use both sticks, A to interact, Y to guide and B to go back.')+'</p></div>'+
+        '<div class="vig-options">'+play+photo+again+leave+'</div></section>'+
+      '<section class="vig-sheet" data-watch-ref="reset" hidden><small>'+t('Nouvelle ronde','New round')+'</small>'+
+      '<h2>'+t('Repartir du portique ?','Return to the gate?')+'</h2><p>'+
+      t('Cette tentative sera effacée. Ton meilleur parcours restera dans le journal.',
+        'This attempt will be cleared. Your best round will stay in the journal.')+'</p><div class="vig-options">'+
+      tip('resume',t('Continuer','Continue'))+tip('confirmReset',t('Recommencer','Restart'))+'</div></section>'+
+      '<section class="vig-sheet" data-watch-ref="complete" hidden>'+box('seal','small')+
+        box('endingTitle','h2')+box('ending','p')+box('result','strong')+
+        '<div class="vig-options">'+again+photo+leave+'</div></section></div>'+
+    '<div class="vig-toast" role="status" aria-live="polite" data-watch-ref="notice"></div>';
+}
+
+return {watchInterface};
+})();
+// src/game/watch/hud.js
 const street127=(()=>{
+const {watchTurns,watches,watchNeedles}=street109;
+const {cardinal,dialYaw,wrapAngle}=street99;
+const {watchInterface}=street126;
+const {watchCrest,paintWatchMap}=street110;
+
+const panels=['walk','mechanism','map','pause','reset','complete'];
+const messages={
+  blocked:['Passage fermé. Essaie une autre rue.','No passage. Try another street.'],
+  stopped:['Guidage interrompu','Guide stopped'],
+  registered:['Vigie en service','Post restored'],
+  amber:['● Feu ambre','● Amber flame'],
+  blue:['◆ Feu bleu','◆ Blue flame'],
+  wrongFlame:['Change de feu sur un levier. G te guide.','Change flame at a switch. G shows the way.'],
+  here:['Tu es déjà sur place.','You are already here.'],
+  ready:['À portée du pupitre','At the console'],
+  undo:['Dernière action annulée','Last move undone'],
+  limit:['Limite du carnet. Annule des gestes ou recommence.','Journal full. Undo moves or restart.'],
+  unsaved:['Sauvegarde indisponible sur cet appareil','Saving unavailable on this device'],
+  photo:['Photo enregistrée','Photo saved'],
+  photoError:['Photo indisponible','Photo unavailable'],
+  new:['Départ du portique','Leaving the gate']
+};
+
+function watchHud(root,plan,lang){
+  const doc=root.ownerDocument,fr=lang==='fr',k=fr?0:1,t=(a,b)=>fr?a:b;
+  const dir=fr?['Nord','Est','Sud','Ouest']:['North','East','South','West'];
+  const unit=t('pas','steps'),entry=t('Portique de départ','Entrance gate');
+  const flame=t(['● Ambre','◆ Bleu'],['● Amber','◆ Blue']);
+  const lever=t('Levier ','Switch ');
+  const call=t(['Passer à l’ambre','Passer au bleu'],['Switch to amber','Switch to blue']);
+  const round=plan.lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  root.innerHTML=watchInterface(fr,plan.lanterns);
+  root.classList.add('vigies');
+  root.tabIndex=-1;
+  root.dataset.vigies=plan.id;
+  root.dataset.round=plan.mode;
+  const refs={};
+  for(const el of root.querySelectorAll('[data-watch-ref]'))refs[el.dataset.watchRef]=el;
+  const buttons=Array.from(root.querySelectorAll('button[data-via]'));
+  const all=via=>buttons.filter(b=>b.dataset.via===via);
+  const controls=Object.fromEntries(panels.map(key=>[key,
+    Object.fromEntries([...refs[key].querySelectorAll('button[data-via]')].map(b=>[b.dataset.via,b]))]));
+  const gears=[...root.querySelectorAll('[data-gear]')];
+  let lastPanel='',revision=-1,lastBearing='',lastNav='',timer;
+  const set=(key,value)=>{if(refs[key].textContent!==value)refs[key].textContent=value;};
+  const label=(b,value)=>{b.querySelector('span').textContent=value;};
+  const dirs=['N','E','S',fr?'O':'W'];
+  watchCrest(refs.crest.getContext('2d'),plan.world);
+  set('district',plan.world);
+  set('mapTitle',plan.street.title[k]);
+  set('endingTitle',plan.street.title[k]);
+  set('ending',plan.street.final[k]);
+  const stages=[],stations=[],switches=[];
+  for(const [i,p] of [...plan.posts,null].entries()){
+    const mark=doc.createElement('i');
+    stages.push(mark);refs.stages.append(mark);
+    const button=doc.createElement('button');
+    button.type='button';
+    button.dataset.destination=String(p?.at??plan.street.initial);
+    const key=doc.createElement('b'),name=doc.createElement('span');
+    key.textContent=p?String(i+1):'◆';
+    name.textContent=p?(plan.lanterns?flame[p.phase]+' · ':'')+p.name[k]:entry;
+    if(p&&plan.lanterns)button.dataset.tone=String(p.phase);
+    button.append(key,name);
+    refs.stops.append(button);stations.push(button);
+  }
+  for(const [i,tile] of (plan.switches||[]).entries()){
+    const b=doc.createElement('button');
+    b.type='button';
+    b.textContent='ABC'[i];
+    b.setAttribute('aria-label',lever+b.textContent);
+    b.dataset.destination=String(tile);
+    refs.switches.append(b);
+    switches.push(b);
+  }
+  function toast(message){
+    clearTimeout(timer);
+    const text=messages[message]?.[k]||'';
+    set('notice',text);
+    if(text)timer=setTimeout(()=>set('notice',''),message==='unsaved'?5900:1910);
+  }
+  function needles(snap){
+    const {post,s,selected,hint,notice}=snap;
+    const device=watches[post.code],goal=watchNeedles(post.goal),current=watchNeedles(s.dials);
+    const ready=s.dials===post.goal;
+    set('machine',device.name[k]+' · '+t('Palier ','Level ')+post.h);
+    set('site',post.name[k]);
+    set('note',device.note[k]);
+    const see=hint?watchTurns.indexOf(hint):-1;
+    for(let i=0;i<3;i++){
+      const n=current[i],wanted=goal[i],ok=n===wanted;
+      gears[i].dataset.selected=String(i===selected);
+      gears[i].dataset.aligned=String(ok);
+      set('part'+i,device.parts[i][k]);
+      refs['needle'+i].style.transform='rotate('+n*90+'deg)';
+      refs['target'+i].style.transform='rotate('+wanted*90+'deg)';
+      const text=dirs[n]+(ok?' ✓ ':' → ')+dirs[wanted];
+      set('value'+i,text);
+      for(const j of [i,i+3]){
+        const b=controls.mechanism[watchTurns[j]];
+        b.dataset.hint=String(j===see);
+        b.setAttribute('aria-label',device.parts[i][k]+' · '+dir[n]+t(' vers ',' to ')+dir[wanted]+
+          (j<3?t(' · sens horaire',' · clockwise'):t(' · sens inverse',' · counterclockwise')));
+      }
+    }
+    const names=device.gears[selected].map((n,i)=>n&&i!==selected?device.parts[i][k]:null).filter(Boolean);
+    let note=t('Aligne les trois aiguilles sur les marques dorées.','Match the three needles with the gold marks.');
+    if(names.length)note+=' '+device.parts[selected][k]+t(' entraîne aussi ',' also turns ')+names.join(t(' et ',' and '))+'.';
+    if(notice==='misaligned')note=t('Vérifie les trois directions avant de valider.','Check all three directions before confirming.');
+    if(hint)note=t('Tourne ','Turn ')+device.parts[see%3][k]+(see<3?t(' d’un cran vers la droite.',' one step clockwise.'):t(' d’un cran vers la gauche.',' one step counterclockwise.'));
+    if(ready)note=t('Trois repères alignés. Valide la mise en service.','All three marks align. Confirm the repair.');
+    set('hint',note);
+    controls.mechanism.use.dataset.ready=String(ready);
+    controls.mechanism.guide.disabled=ready;
+  }
+  function changePanel(panel){
+    if(panel===lastPanel)return;
+    for(const key of panels)refs[key].hidden=key!==panel;
+    refs.cover.hidden=panel==='walk';
+    root.dataset.panel=panel;
+    if(lastPanel&&root.contains(doc.activeElement)){
+      if(panel==='pause')controls.pause.resume.focus({preventScroll:true});
+      else root.focus({preventScroll:true});
+    }
+    lastPanel=panel;
+  }
+  function sync(snap){
+    const {s,yaw,post,route,panel,atTarget,record,walk,notice,queue}=snap;
+    const count=plan.posts.length;
+    const direction='URDL'.indexOf(route?.[0]);
+    const nextSwitch=plan.switches?.indexOf(snap.target)??-1,here=plan.switches?.indexOf(s.at)??-1;
+    const heading=cardinal(yaw),target=nextSwitch<0?post?.name[k]||entry:
+      lever+'ABC'[nextSwitch]+' · '+call[1-s.phase];
+    const angle=Math.round(wrapAngle(dialYaw(Math.max(0,direction))-yaw)*180/Math.PI);
+    const bearing=[direction,heading,angle,route?.length].join();
+    if(bearing!==lastBearing){
+      refs.arrow.style.transform='rotate('+angle+'deg)';
+      refs.arrow.hidden=atTarget;
+      set('bearing',atTarget?t('Sur place','Arrived'):dir[heading]+' · '+(route?.length||0)+' '+unit);
+      lastBearing=bearing;
+    }
+    const nav=[s.at,s.index,s.phase,Math.round(yaw*18),snap.guideTo,panel].join();
+    if(nav!==lastNav){
+      if(panel==='walk')paintWatchMap(refs.radar.getContext('2d'),plan,snap,true);
+      if(panel==='map')paintWatchMap(refs.chart.getContext('2d'),plan,snap);
+      lastNav=nav;
+    }
+    if(revision===snap.revision)return;
+    revision=snap.revision;
+    changePanel(panel);
+    Object.assign(root.dataset,{at:String(s.at),index:String(s.index),complete:String(s.finish),
+      remaining:String(queue.length),actions:String(walk.length),ready:String(atTarget),
+      par:String(plan.par),best:String(record?.best?.length||0),dials:String(s.dials),hint:snap.hint});
+    const meter=s.index+' / '+count;
+    if(plan.lanterns){
+      root.dataset.flame=String(s.phase);
+      root.dataset.switch=here<0?'':'ABC'[here];
+      for(const [j,b] of switches.entries())b.dataset.ready=String(j===nextSwitch);
+      set('place',flame[s.phase]+' · '+meter+' · '+plan.world);
+    }else{
+      delete root.dataset.flame;
+      delete root.dataset.switch;
+      set('place',plan.world+' · '+meter);
+    }
+    set('objective',target);
+    set('mapMeta',round+' · '+meter+(plan.lanterns?' · '+flame[s.phase]:''));
+    const score=walk.length+' '+t('actions','moves')+' · '+t('Objectif ','Target ')+plan.par+
+      (record?.best?t(' · Record ',' · Best ')+record.best.length:'');
+    set('score',score);
+    set('result',score);
+    set('seal',walk.length===plan.par?t('★ Ronde parfaite','★ Perfect round'):t('Ronde accomplie','Round complete'));
+    set('location',atTarget?(post?watches[post.code].name[k]:entry):
+      queue?t('Guidage en cours','Following route'):t('Palier ','Level ')+plan.street.height[s.at]);
+    set('status',atTarget?(post?t('Ouvre le pupitre','Open the console'):t('Scelle le carnet','Seal your journal')):
+      queue?t('Déplace-toi pour reprendre la main','Move to take over'):t('Glisse pour regarder','Drag to look around'));
+    label(controls.walk.use,atTarget?(post?t('Régler','Adjust'):t('Terminer','Finish')):t('Orienter','Face route'));
+    if(here>=0){
+      set('location',lever+'ABC'[here]);
+      set('status',call[1-s.phase]);
+      label(controls.walk.use,s.phase?t('Feu ambre','Amber'):t('Feu bleu','Blue'));
+    }else if(plan.lanterns&&post&&!atTarget&&!queue){
+      set('location',flame[post.phase]+' · '+post.name[k]);
+      set('status',nextSwitch<0?t('Rejoins le pupitre','Reach the console'):t('Change de feu au levier','Switch the flame'));
+    }
+    controls.walk.use.dataset.ready=String(atTarget||here>=0);
+    label(controls.walk.guide,queue?t('Arrêter','Stop'):t('Guider','Guide'));
+    controls.walk.guide.disabled=atTarget&&!queue;
+    for(const b of all('undo'))b.disabled=!walk;
+    for(let i=0;i<=count;i++){
+      const value=i<s.index||s.finish?'done':i===s.index?'now':'later';
+      stages[i].dataset.status=value;
+      stations[i].dataset.status=value==='now'&&nextSwitch>=0?'later':value;
+    }
+    if(panel==='mechanism')needles(snap);
+    if(notice&&notice!=='ready')toast(notice);
+  }
+  return {refs,sync,toast,dispose(){clearTimeout(timer);root.replaceChildren();}};
+}
+
+return {watchHud};
+})();
+// src/game/watch/resolve.js
+const street128=(()=>{
+const {colorRgba}=street11;
+const {precipitation,weatherVertices}=street15;
+const {AIR}=street16;
+const {projectWatchPoint,saturate}=street99;
+
+const weatherScale=.089;
+const smooth=t=>t*t*(3-2*t);
+const wrap=(x,w)=>x-w*Math.floor(x/w);
+let origins;
+
+// The software and GPU paths share seed positions, drift and local scale.
+// Draw in the depth buffer's coordinates before the interface is added.
+function watchPrecipitation(buffer,view,light,options){
+  const data=precipitation[light.weather];
+  if(!data||options.still||!(options.mask&AIR))return 0;
+  if(!origins)origins=weatherVertices();
+  const [count,vx,vy,vz,width,height,color]=data;
+  const [r,g,b]=colorRgba(color).map(x=>255*x);
+  const {w,h,rgba,depth}=buffer,{eye,right,up,forward,focus}=view;
+  const t=options.seconds%2048,density=Math.round(count*options.tier.particles);
+  const scale=weatherScale,ex=eye[0]/scale,ez=eye[2]/scale;
+  const extent=Math.hypot(width,height)*scale;
+  const sideX=extent*Math.hypot(focus,w/2),sideY=extent*Math.hypot(focus,h/2);
+  const k=height/Math.hypot(vx,vy,vz);
+  const across=(right[0]*vx+right[2]*vz)*k;
+  const along=(up[0]*vx+up[1]*vy+up[2]*vz)*k;
+  const away=(forward[0]*vx+forward[1]*vy+forward[2]*vz)*k;
+  let visible=0;
+  for(let i=0;i<density*30;i+=30){
+    const phi=t*2+origins[i+2]*29;
+    const x=wrap(origins[i]*440+vx*t-ex+220,440)-220+(width>.68?4*Math.sin(phi):0);
+    const y=wrap(origins[i+1]*166+vy*t,166);
+    const z=wrap(origins[i+2]*440+vz*t-ez+220,440)-220+(width>.68?4*Math.cos(phi*.65):0);
+    const distance=Math.hypot(x,y-eye[1]/scale,z);
+    if(distance<=42||distance>=228)continue;
+    const point=projectWatchPoint(view,x*scale+eye[0],y*scale,z*scale+eye[2]);
+    if(!point)continue;
+    const [u,v,d]=point;
+    // Reject a drop outside either side plane before differentiating.
+    // Behind a shoulder its depth can be tiny and its apparent trail huge.
+    if(d<=extent||Math.abs(u-w/2)*d>w*.5*d+sideX||Math.abs(v-h/2)*d>h*.5*d+sideY)continue;
+    const radius=focus*scale/d;
+    const dx=(across-(u-view.halfW)*away/focus)*radius;
+    const dy=(-along-(v-view.halfH)*away/focus)*radius;
+    const length=Math.hypot(dx,dy),major=Math.max(.81,length),minor=Math.max(.66,width*radius);
+    const ax=length?dx/length:0,ay=length?dy/length:1;
+    const opacity=smooth(saturate((distance-42)/65))*(1-smooth(saturate((distance-161)/67)));
+    const alpha=opacity*.64*(.55+.45*origins[i+1])*Math.min(1,width*radius/minor);
+    const hw=Math.abs(dx)+minor,hh=Math.abs(dy)+minor;
+    const x1=Math.min(w,Math.ceil(u+hw)),y1=Math.min(h,Math.ceil(v+hh));
+    if(x1<=0||y1<=0||u-hw>=w||v-hh>=h)continue;
+    for(let py=Math.max(0,Math.floor(v-hh));py<y1;py++)for(let px=Math.max(0,Math.floor(u-hw));px<x1;px++){
+      const n=py*w+px;
+      if(depth[n]*d>=1)continue;
+      const a=px+.5-u,c=py+.5-v;
+      const disc=((a*ax+c*ay)/major)**2+((a*ay-c*ax)/minor)**2;
+      if(disc>=1)continue;
+      const f=alpha*(1-smooth(saturate((disc-.42)/.58))),j=n*4;
+      rgba[j]+=(r-rgba[j])*f;
+      rgba[j+1]+=(g-rgba[j+1])*f;
+      rgba[j+2]+=(b-rgba[j+2])*f;
+      visible++;
+    }
+  }
+  return visible;
+}
+
+// Approximate the edge direction from the same four luminance samples as
+// the full-screen GPU pass. Interpolate along the edge, never across an
+// axis-aligned border. The output belongs to the canvas ImageData.
+function watchResolve(buffer,target,smoothEdges){
+  const {w,h,rgba}=buffer;
+  target.set(rgba);
+  if(!smoothEdges||w<3||h<3)return target;
+  const levels=buffer.levels||(buffer.levels=new Uint8Array(w*h));
+  for(let i=0,j=0;i<levels.length;i++,j+=4)levels[i]=(rgba[j]*54+rgba[j+1]*183+rgba[j+2]*19)>>8;
+  for(let y=1;y<h-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++){
+    const nw=levels[i-w-1],ne=levels[i-w+1],sw=levels[i+w-1],se=levels[i+w+1];
+    const hi=Math.max(nw,ne,sw,se),lo=Math.min(nw,ne,sw,se);
+    if(hi-lo<Math.max(10,hi*.12))continue;
+    const dx=sw+se-nw-ne,dy=nw+sw-ne-se;
+    if(!dx||!dy)continue;
+    const a=Math.abs(dx),b=Math.abs(dy);
+    const strength=.81/(Math.max(a,b)+5+.018*(nw+ne+sw+se));
+    const u=a*strength,v=b*strength,s=dx<0?-4:4,t=dy<0?-4*w:4*w;
+    const left=u*(1-v),down=v*(1-u),diagonal=u*v,rest=1-left-down-diagonal;
+    for(let j=i*4,end=j+3;j<end;j++){
+      const along=(rgba[j+s]+rgba[j-s])*left+(rgba[j+t]+rgba[j-t])*down;
+      const corners=(rgba[j+s+t]+rgba[j-s-t])*diagonal;
+      target[j]=rgba[j]*(.21+.79*rest)+.395*(along+corners);
+    }
+  }
+  return target;
+}
+
+return {watchPrecipitation,watchResolve,weatherScale};
+})();
+// src/game/graphicsProfile.js
+const street129=(()=>{
+// Resolution is a renderer choice. No setting or adaptive decision may touch
+// simulation time, hit tests, input coordinates, camera FOV or the player's save.
+const graphicsDefaults=Object.freeze({
+  quality:'auto', sky:'cycle', weather:true, edgeSmoothing:true
+});
+const qualityModes=['auto','quality','balanced','performance'];
+const skyModes=['cycle','day','dusk','night','dawn'];
+function normalizeGraphics(input) {
+  return {
+    quality: qualityModes.includes(input.quality)?input.quality:graphicsDefaults.quality,
+    sky: skyModes.includes(input.sky)?input.sky:graphicsDefaults.sky,
+    weather: typeof input.weather==='boolean'?input.weather:graphicsDefaults.weather,
+    edgeSmoothing:typeof input.edgeSmoothing==='boolean'?input.edgeSmoothing:graphicsDefaults.edgeSmoothing
+  };
+}
+
+const tiers = [
+  {name:'performance',scale:.61,ratio:.8,particles:.38,mirrorDivisor:4,shadowSize:512},
+  {name:'balanced',scale:.81,ratio:1,particles:.68,mirrorDivisor:3,shadowSize:768},
+  {name:'quality',scale:1,ratio:2,particles:1,mirrorDivisor:2,shadowSize:1024}
+].map(Object.freeze);
+
+function initialTier(mode) {
+  return tiers[mode==='performance'?0:mode==='balanced'?1:2];
+}
+
+// Measure displayed frame intervals, never force a GPU sync. A short run of
+// slower frames steps down, but returning to higher resolution requires four
+// stable windows. Menus, hidden tabs and the first frame after a pause do not
+// contribute a long interval. Each renderer owns a separate history.
+class FrameBudget {
+  constructor(){this.reset('quality');}
+  reset(mode){
+    this.mode=mode;this.level=tiers.indexOf(initialTier(mode));
+    this.last=null;this.frames=0;this.ms=0;this.good=0;this.average=null;
+  }
+  observe(enabled,now=globalThis.performance?.now?.(),data=globalThis.document?.documentElement?.dataset){
+    const mode=enabled&&qualityModes.includes(data?.gameQuality)?data.gameQuality:'quality';
+    if(this.mode!==mode)this.reset(mode);
+    if(mode!=='auto')return tiers[this.level];
+    const elapsed=this.last===null?0:now-this.last;
+    this.last=now;
+    if(!Number.isFinite(elapsed)||elapsed>1200||elapsed<3||globalThis.document?.hidden){
+      this.ms=this.frames=this.good=0;
+      return tiers[this.level];
+    }
+    this.ms+=Math.min(elapsed,120);
+    this.frames++;
+    if(this.frames>=30||this.frames>=10&&this.ms>=630){
+      this.average=this.ms/this.frames;
+      this.ms=this.frames=0;
+      if(this.average>25){
+        this.level=Math.max(0,this.level-1);
+        this.good=0;
+      }else if(this.average<18.5){
+        if(++this.good>=4){this.level=Math.min(2,this.level+1);this.good=0;}
+      }else this.good=0;
+    }
+    return tiers[this.level];
+  }
+}
+
+function edgeSmoothingEnabled(mask,data=globalThis.document?.documentElement?.dataset){
+  return Boolean(mask&&data?.gameEdges==='1');
+}
+
+function rasterSize(width,height,profile,ratio=1){
+  const factor=Math.min(profile.ratio/ratio,profile.scale);
+  return {width:Math.max(1,Math.round(width*factor)),height:Math.max(1,Math.round(height*factor)),pixelRatio:ratio*factor};
+}
+
+return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
+})();
+// src/game/watch/roomCabinets.js
+const street130=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
 const {courtGlass}=street9;
 const {watches}=street109;
-const {roomJoint}=street126;
-const {roomX,roomZ,roomNext,roomWalkable}=street124;
-const {star,lathe,raisedNumber,cog,radial,compassAngle}=street125;
+const {roomJoint}=street121;
+const {roomX,roomZ,roomNext,roomWalkable}=street118;
+const {star,lathe,raisedNumber,cog,radial,compassAngle}=street120;
 
 function folio(m,p){
   box(m,0,.259,0,1.015,1.597,.409,p.brick);
@@ -24357,125 +24664,12 @@ function roomDisplays(groups,room,street,p,lights){
 
 return {roomCabinet,roomDisplays};
 })();
-// src/game/watch/roomConsole.js
-const street128=(()=>{
-const {addBox:box,addCylinder:cylinder,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
-const {watchNeedles}=street109;
-const {roomJoint}=street126;
-const {compassAngle,ring,lathe,around,raisedNumber,star}=street125;
-
-const dialCentres=[-1.42,0,1.42];
-const faceHeight=1.526;
-const dialFace=.452;
-
-function drum(m,x,goal,n,p){
-  const y=faceHeight;
-  lathe(m,x,y,.048,.686,.136,p.iron,32,.638);
-  lathe(m,x,y,.184,.637,.047,p.rim,32,.628);
-  lathe(m,x,y,.231,.624,.038,p.enamel,32,.56);
-  lathe(m,x,y,.269,.559,.062,p.dial,32);
-  ring(m,x,y,.33,.567,.028,.054,p.accent,40);
-  ring(m,x,y,.33,.514,.006,.003,p.ivory,40);
-  ring(m,x,y,.33,.305,.008,.003,p.steel,32);
-  for(let k=0;k<32;k++){
-    const a=compassAngle*k/8,large=k%8===0;
-    const r=large?.379:k%2===0?.441:.463;
-    beam(m,around(x,y,.345,a,r),around(x,y,.345,a,.492),large?.016:.0077,large?p.porcelain:p.brass);
-    if(k%4===0){
-      const [u,v]=around(x,y,.25,a+Math.PI/8,.603);
-      lathe(m,u,v,.24,.021,.022,p.rim,6);
-    }
-    if(large){
-      tri(m,around(x,y,.336,a-.23,.139),around(x,y,.336,a+.23,.139),
-        around(x,y,.336,a,.274),p.steel);
-    }
-  }
-  // An amber notch, with a dark bezel to keep it legible in full sun.
-  const a=goal*compassAngle;
-  for(let i=0;i<2;i++){
-    const angle=i?.181:.219;
-    const tip=around(x,y,.394+i*.009,a,i?.462:.428);
-    const left=around(x,y,tip[2],a-angle,i?.644:.665);
-    const right=around(x,y,tip[2],a+angle,i?.644:.665);
-    tri(m,tip,right,left,i?p.target:p.ink);
-  }
-  box(m,x,.34,.199,.834,.398,.156,p.brass);
-  box(m,x,.375,.264,.766,.324,.069,p.dial);
-  raisedNumber(m,x,.529,.298,n,p.porcelain,1.12);
-  for(const s of [-1,1])star(m,x+s*.292,.535,.303,.046,p.rim);
-}
-
-function pointer(m,x,p){
-  const y=faceHeight;
-  // A deep ridge that can still be read from either aisle.
-  for(const sign of [-1,1]){
-    const a=[x+sign*.068,y+.046,.378];
-    const b=[x,y+.474,.4],c=[x,y,.448];
-    tri(m,a,b,c,sign>0?p.needle:p.blue);
-    tri(m,[x,y-.208,.378],a,c,p.accent);
-  }
-  box(m,x,y-.2,.394,.033,.24,.028,p.brass);
-  lathe(m,x,y-.192,.39,.049,.034,p.rim,8);
-  lathe(m,x,y,.332,.108,.103,p.iron,20,.084);
-  lathe(m,x,y,.436,.079,.031,p.needle,12,.065);
-  lathe(m,x,y,.467,.026,.008,p.porcelain,6);
-}
-
-function counter(m,p){
-  bevel(m,0,.007,-1.34,6.51,.286,3.682,.924,p.wall);
-  box(m,0,.293,-1.393,6.018,.114,3.16,p.brass);
-  box(m,0,.407,-1.473,5.77,1.847,3.016,p.enamel);
-  box(m,0,.788,.07,5.226,1.462,.061,p.dial);
-  for(const x of [-2.734,-2.36,-.709,.709,2.36,2.734]){
-    box(m,x,.414,.092,.057,1.799,.076,p.brass);
-    box(m,x,.899,.134,.021,1.017,.018,Math.abs(x)>2.7?p.blue:p.steel);
-  }
-  for(const y of [.765,2.26])box(m,0,y,.126,5.745,.046,.202,p.iron);
-  for(const s of [-1,1]){
-    const x=s*2.559;
-    for(let i=0;i<8;i++){
-      const y=.797+i*.167;
-      box(m,x,y,.092,.229,.077,.102,i<4?p.blue:p.brick);
-    }
-    for(const z of [-.47,-2.556]){
-      cylinder(m,s*3.054,.302,z,.157,2.04,p.iron,8);
-      for(const y of [.329,.652,2.07])cylinder(m,s*3.054,y,z,.192,.172,p.rim,8,.181);
-      beam(m,[s*2.548,1.049,z],[s*3.055,2.221,z],.081,p.brass);
-    }
-    for(let j=0;j<7;j++){
-      box(m,2.903*s,.726,-.51-.294*j,.079,1.18,.185,p.steel);
-      box(m,2.949*s,.831,-.51-.294*j,.023,.829,.085,p.iron);
-    }
-  }
-  box(m,0,2.216,-1.374,6.43,.152,3.173,p.brass);
-  box(m,0,2.367,-1.387,6.247,.084,3.134,p.ink);
-  for(const x of [-2.898,-2.14,2.14,2.898]){
-    box(m,x,.427,-3.058,.114,1.791,.137,p.brass);
-    box(m,x,.567,-3.14,.039,1.521,.046,p.blue);
-  }
-}
-
-function roomConsole(groups,room,p){
-  const goals=watchNeedles(room.post.goal);
-  groups.place('console',m=>counter(m,p),0,0,0);
-  for(const [i,x] of dialCentres.entries()){
-    groups.place('face-'+i,m=>drum(m,x,goals[i],i+1,p),0,0,0);
-    roomJoint(groups,'pointer-'+i,m=>pointer(m,x,p),[x,faceHeight,.399],i);
-    // The selection marker is parked inside the casing on other shafts.
-    roomJoint(groups,'tab-'+i,m=>{
-      box(m,x,.194,.314,.536,.038,.033,p.target);
-    },[x,.2,.314],i,'index',.53);
-  }
-}
-
-return {dialCentres,roomConsole};
-})();
 // src/game/watch/roomWorks.js
-const street129=(()=>{
+const street131=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
-const {roomJoint}=street126;
-const {cog,ring,star,lathe}=street125;
-const {dialCentres}=street128;
+const {roomJoint}=street121;
+const {cog,ring,star,lathe}=street120;
+const {dialCentres}=street122;
 
 // Every dial drives a different, visible axis above the console. Unless
 // noted otherwise the shafts turn clockwise when seen from the aisle.
@@ -24720,15 +24914,15 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street130=(()=>{
+const street132=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street24;
 const {instanceMap,material,mixColor,surface}=street88;
-const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street124;
-const {compassAngle,roomEnamel,star,ring}=street125;
-const {roomCabinet,roomDisplays}=street127;
-const {roomConsole}=street128;
-const {roomWorks}=street129;
-const {roomArticulate,roomJoint}=street126;
+const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street118;
+const {compassAngle,roomEnamel,star,ring}=street120;
+const {roomCabinet,roomDisplays}=street130;
+const {roomConsole}=street122;
+const {roomWorks}=street131;
+const {roomArticulate,roomJoint}=street121;
 
 const basin=-.312;
 
@@ -24993,7 +25187,7 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street131=(()=>{
+const street133=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
 const {waterLine}=street98;
@@ -25027,7 +25221,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street132=(()=>{
+const street134=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -25061,7 +25255,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street133=(()=>{
+const street135=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -25224,7 +25418,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street134=(()=>{
+const street136=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -25460,18 +25654,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street135=(()=>{
+const street137=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street132;
+const {makeMirror,freeMirror,surfaceTexture}=street134;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street133;
+const {LightBloom}=street135;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {lightPart}=street95;
 const {waterLine}=street98;
-const {weatherScale}=street120;
+const {weatherScale}=street128;
 const {watchView}=street99;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street134;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street136;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -25777,20 +25971,20 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street136=(()=>{
-const {watchPrecipitation,watchResolve}=street120;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street121;
+const street138=(()=>{
+const {watchPrecipitation,watchResolve}=street128;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street129;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {lightPart}=street95;
 const {buildWatchStreet}=street98;
-const {buildWatchRoom}=street130;
-const {roomArticulate}=street126;
+const {buildWatchRoom}=street132;
+const {roomArticulate}=street121;
 const {watchTextures,watchView,watchLight}=street99;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street100;
 const {backdropData,shadeWatch}=street102;
 const {lightHeights,watchLightField}=street101;
-const {watchReflection}=street131;
-const {buildWatchGL}=street135;
+const {watchReflection}=street133;
+const {buildWatchGL}=street137;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -25955,11 +26149,11 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street137=(()=>{
-const {watchSession}=street116;
-const {watchControls}=street117;
-const {watchHud}=street119;
-const {mountWatchDisplay}=street136;
+const street139=(()=>{
+const {watchSession}=street124;
+const {watchControls}=street125;
+const {watchHud}=street127;
+const {mountWatchDisplay}=street138;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -25989,7 +26183,9 @@ function mountWatch(root,plan,options){
     const snap=session.snapshot(),data=preferences();
     const still=data.gameMotion==='reduced'||Boolean(media?.matches);
     const stopped=snap.frozen||snap.panel!=='walk';
+    const station=snap.station;
     const canvas=display.draw(session.camera(),{
+      room:station?.room,turns:station?.turns,selected:snap.selected,
       index:snap.s.index,phase:snap.s.phase,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
     },data,now,photo);
     hud.sync(snap);
@@ -25999,7 +26195,9 @@ function mountWatch(root,plan,options){
     if(dead||session.snapshot().frozen)return;
     if(action==='photo'){
       const canvas=paint(win.performance.now(),true);
-      if(canvas)downloadWatch(canvas,plan.id+(plan.lanterns?'-allumeurs':''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
+      const room=session.snapshot().station?.room;
+      const name=plan.id+(plan.lanterns?'-allumeurs':'')+(room?'-atelier-'+(room.post.index+1):'');
+      if(canvas)downloadWatch(canvas,name,ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
     }else session.send(action);
     if(!dead)hud.sync(session.snapshot());
   }
@@ -26034,7 +26232,7 @@ function mountWatch(root,plan,options){
   hud.sync(session.snapshot());
   id=win.requestAnimationFrame(frame);
   return {
-    session,run,scene:display.scene,
+    session,run,scene:display.scene,get active(){return display.active;},
     pause(value){paused=value;reconcile();},
     redraw:()=>display.refresh(),
     capture:()=>paint(win.performance.now(),true),
@@ -26054,12 +26252,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street138=(()=>{
+const street140=(()=>{
 const {roofRoom}=street115;
 const {watchPackage}=street113;
 const {horizonWorlds}=street6;
 const {watchPlan,watchRecord,storeWatch}=street109;
-const {mountWatch}=street137;
+const {mountWatch}=street139;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

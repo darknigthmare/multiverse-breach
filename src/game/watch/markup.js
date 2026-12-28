@@ -73,7 +73,9 @@ export function watchInterface(fr,lanterns=false){
         '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
         box('note','p')+'<div class="vig-gears">'+dials+'</div>'+
         box('hint','p')+'<div class="vig-options">'+undo+
-        tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div></section>'+
+        tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div>'+
+        '<div class="vig-tools"><small>'+t('Touche un cadran pour le tourner.','Tap a dial to turn it.')+'</small>'+
+        tip('photo',t('Photo sans interface','Photo without HUD'),'F',true)+tip('pause','Pause','P',true)+'</div></section>'+
       '<section class="vig-sheet vig-survey" data-watch-ref="map" hidden>'+
         '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
         '<div class="vig-chart"><canvas width="900" height="660" data-watch-ref="chart" aria-label="'+
