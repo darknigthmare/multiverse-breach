@@ -166,12 +166,21 @@ export function roomPlan(plan,post,selection){
   const card=roomCard(plan.street.view,post);
   const floor=rows.join('').split('');
   for(const spot of card.spots)floor[spot]='k';
-  const order=selection||places[plan.street.view.key]?.[post.index];
+  const previous=places[plan.street.view.key]?.[post.index];
+  const order=selection||card.order||previous;
   if(!order||order.length!==3||!(/^[1-7]{3}$/.test(order))||new Set(order).size!==3)return null;
   const slots=[...Array.from(displays,k=>floor.indexOf(k)),...card.spots];
   for(const at of slots)floor[at]='k';
-  for(let i=0;i<3;i++)floor[slots[Number(order[i])-1]]=displays[i];
-  const map=floor.join('');
+  function position(pattern){
+    const copy=floor.slice();
+    for(let i=0;i<3;i++)copy[slots[Number(pattern[i])-1]]=displays[i];
+    return copy.join('');
+  }
+  const map=position(order);
+  // Only an exact permutation of the same three displays can share the
+  // notebook. Each E and each move still lands on its original tile.
+  const legacyMap=!selection&&previous&&order!==previous&&
+    [...order].sort().join('')===[...previous].sort().join('')?position(previous):null;
   const start=map.indexOf('@');
   const stops=Array.from(displays,k=>map.indexOf(k));
   const steps=new Int16Array(map.length*4).fill(-1);
@@ -189,7 +198,7 @@ export function roomPlan(plan,post,selection){
       }
     }
   }
-  return {code:post.code,post,world:plan.world,card,map,start,stops,steps,nearby,tiles};
+  return {code:post.code,post,world:plan.world,card,map,legacyMap,start,stops,steps,nearby,tiles};
 }
 
 // Return the exact steps to an open tile or to a free side of a display.

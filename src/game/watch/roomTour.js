@@ -95,7 +95,8 @@ export function tourGuide(room,initial=tourStart(room)){
 // its host, distinct from the city's seal, rewards and replay log.
 export function tourRecord(room,entry){
   if(entry?.version!==1||entry.world!==room.world||entry.lot!==room.post.index||
-    entry.map!==room.map||typeof entry.walk!=='string'||typeof entry.best!=='string')return null;
+    (entry.map!==room.map&&(!room.legacyMap||entry.map!==room.legacyMap))||
+    typeof entry.walk!=='string'||typeof entry.best!=='string')return null;
   const history=tourReplay(room,entry.walk);
   if(!history||history.finish)return null;
   if(entry.best&&!tourReplay(room,entry.best)?.finish)return null;

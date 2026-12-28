@@ -113,7 +113,7 @@ test('Both rounds enter the same 1,588 rooms. Every tile and display is reachabl
   }
   assert.equal(rooms,1588);assert.equal(hand,76);
   assert.equal(unique.size,rooms);assert.equal(routesSeen.size,rooms);
-  assert.equal(stops.size,rooms);assert.equal(stock.size,7);assert.equal(openings.size,8);
+  assert.equal(stops.size,rooms);assert.equal(stock.size,16);assert.equal(openings.size,16);
   t.diagnostic(JSON.stringify({rooms,hand,tiles,steps,low,high,reloads}));
 });
 

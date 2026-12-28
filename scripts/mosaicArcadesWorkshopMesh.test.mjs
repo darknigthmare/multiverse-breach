@@ -92,5 +92,5 @@ test('A complete workshop at each post with its actual street model, floor and l
   }
   t.diagnostic(JSON.stringify({rooms,floor,total,peak,high,copies,ponds,exhibits}));
   assert.equal(exhibits,4764);
-  assert.deepEqual([rooms,floor,machines.size,stock.size,openings.size],[1588,124786,10,7,8]);
+  assert.deepEqual([rooms,floor,machines.size,stock.size,openings.size],[1588,124786,10,16,16]);
 });

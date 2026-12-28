@@ -2,6 +2,7 @@ import {
   addBox as box,addCylinder as cylinder,addSphere as globe,addTaperedBlock as bevel,
   addTriangle as tri,beam
 } from '../kart/kartMeshPrimitives.js';
+import { cabinetPieces } from './roomFurnishings.js';
 import { courtGlass } from '../mosaicCourtGlass.js';
 import { watches } from './round.js';
 import { roomJoint } from './roomMotion.js';
@@ -106,7 +107,7 @@ function lens(m,p){
   for(const z of [-.482,-.126,.31])lathe(m,0,1.713,z,.275+z*.098,.078,p.rim,10);
   lathe(m,0,1.713,.393,.276,.058,p.blue,12);
 }
-const furniture={folio,seed:planter,loom:spool,urn:vessel,clock:timepiece,lens,vault};
+const furniture={...cabinetPieces,folio,seed:planter,loom:spool,urn:vessel,clock:timepiece,lens,vault};
 
 function openSide(room,tile){
   // Face the longest clear run of floor. The display numbers are repeated

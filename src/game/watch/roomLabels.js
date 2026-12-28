@@ -26,7 +26,7 @@ export function displayLabels(plan,room,k){
     names:bayNames[k],
     titles:[post.name[k],plan.world,device.name[k]],
     notes:[
-      artisanNotes[key]?.[post.index][k]||t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
+      room.card.note?.[k]||artisanNotes[key]?.[post.index][k]||t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
         'Outside, the monument stands '+size+' m above its base. Look for it on level '+post.h+'.'),
       t(glass+' éclats éclairés. ',glass+' lit panes. ')+locale,
       t('Un cran à droite par molette. ','One clockwise notch per dial. ')+rules.join(' · ')

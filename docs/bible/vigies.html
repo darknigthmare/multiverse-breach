@@ -11956,8 +11956,307 @@ function storeWatch(progress,world,before,moves,mode=before?.version===2?'lanter
 
 return {onLever,storeWatch,watchLimit,watchNeedles,watchPlan,watchRecord,watchReplay,watchRoute,watchSave,watchSolution,watchStart,watchStep,watchTarget,watchTurns,watches};
 })();
-// src/game/watch/roomCards.js
+// src/game/watch/galleries/exhibits01.js
 const street54=(()=>{
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+const exhibits01={
+  "universe-28-days-later": [
+    ["167","clock","lancet",
+      "La grande aiguille s’est arrêtée en plein tour. Sur le pont désert, son ombre donne encore l’heure.",
+      "The minute hand stopped halfway round. Its shadow still tells the time on the empty bridge."],
+    ["645","radio","blinds",
+      "Un billet plié retient la sonnette de l’impériale. Enlève-le et tout le quai entendra le bus.",
+      "A folded ticket jams the bell upstairs. Pull it free and the whole riverbank will hear the bus."],
+    ["375","pump","wave",
+      "La ligne brune sur les vitres marque la dernière crue. Le passage au sec commence deux dalles plus haut.",
+      "The brown line on the glass marks the last flood. The dry passage starts two slabs higher up."]
+  ],
+  "universe-a-nightmare-on-elm-street": [
+    ["471","lens","gable",
+      "Trois fenêtres donnent sur la même chambre. Seule celle du pignon renvoie la lumière de la rue.",
+      "Three windows look into the same room. Only the gable window reflects the streetlight."],
+    ["627","folio","blinds",
+      "Les noms du dortoir s’effacent un à un. Une infirmière a cousu les numéros dans le bord des draps.",
+      "The dormitory names are fading one by one. A nurse stitched the bed numbers into the hems of the sheets."],
+    ["546","stove","truss",
+      "Les tuyaux claquent avant que le feu prenne. La dernière fois, le foyer était froid depuis des jours.",
+      "The pipes knock before the fire catches. Last time the furnace had been cold for days."]
+  ],
+  "universe-asmrz": [
+    ["436","clock","keyhole",
+      "Une bande de feutre amortit le retour du balancier. On entend encore son premier élan.",
+      "Felt muffles the pendulum on its way back. You can still hear its first swing."],
+    ["546","chimes","lancet",
+      "Une goutte glisse sur les moulures et tombe dans la coupe de cuivre. Toute la façade résonne.",
+      "A drop follows the moulding into a copper cup. The whole façade rings."],
+    ["741","loom","diamond",
+      "L’embrasse de gauche est doublée de satin. Les anneaux cessent de tinter quand on la noue.",
+      "The left tieback has a satin lining. The rings fall silent when you tie it."]
+  ],
+  "universe-absolver-downfall": [
+    ["645","rack","truss",
+      "Des entailles dans les montants donnent l’écart juste pour passer les épaules de biais.",
+      "Cuts on the uprights show how far to turn your shoulders to slip through."],
+    ["576","chimes","arch",
+      "Une corde court sous les dalles. Son frémissement annonce le pas que masque la brume.",
+      "A cord runs under the slabs. It trembles at the sound of a footfall hidden in the mist."],
+    ["264","urn","steps",
+      "Le cercle poli au bord du puits a la largeur d’une paume. Le poids du corps y creuse un pivot.",
+      "The polished circle at the lip of the well is a palm wide. Each turn of the body wears it deeper."]
+  ],
+  "universe-ado": [
+    ["543","folio","comb",
+      "Les bandes muettes sont classées par couleur. Un trait bleu coupe la bobine à la première respiration.",
+      "The silent tapes are filed by colour. A blue stroke crosses the reel at the first breath."],
+    ["456","lens","diamond",
+      "À travers la baie, la basse dessine une ligne épaisse. Les syllabes claires se détachent en pointes.",
+      "Through the window the bass draws a thick line. Bright syllables rise from it in spikes."],
+    ["761","radio","truss",
+      "Un relais par cabine. Lorsque les trois lampes montent ensemble, le plateau rejoint la scène.",
+      "One relay per lift. When the three lights rise together, the platform meets the stage."]
+  ],
+  "universe-adoprixtoxis": [
+    ["475","orrery","radius",
+      "Le radar suit encore la tasse posée sur le capot. On a fini par lui donner un indicatif d’approche.",
+      "The radar still tracks the mug on its casing. It finally got its own landing call sign."],
+    ["642","rack","port",
+      "La rampe déployée touche un seul pied du train. L’équipage cale l’autre avec le manuel de bord.",
+      "The open ramp meets just one landing strut. The crew props up the other with the flight manual."],
+    ["564","radio","blinds",
+      "La guérite annonce les départs avec un tour de retard. Garde le billet de la veille.",
+      "The booth announces departures one orbit late. Keep yesterday’s ticket."]
+  ],
+  "universe-agony": [
+    ["745","basket","leaf",
+      "Une seule tige porte les fruits clairs. Lorsque le dernier tombe, la voûte se referme sur le sentier.",
+      "One stem holds all the pale fruit. When the last one falls, the vault closes over the path."],
+    ["456","urn","keyhole",
+      "L’arche se courbe vers la chaleur des torches. Les racines mortes restent droites dans la cendre.",
+      "The arch leans toward torchlight. Dead roots stand straight in the ash."],
+    ["572","seed","moon",
+      "Sous la croûte noire, un filet de sève rejoint le levant. C’est le seul repère avant l’aube.",
+      "Under the black crust a thread of sap runs east. It is the only bearing before dawn."]
+  ],
+  "universe-alien": [
+    ["715","vault","truss",
+      "Le panneau a été remonté à l’envers. Un rectangle de poussière trahit la position du verrou.",
+      "The panel was fitted upside down. A rectangle of dust gives away the latch position."],
+    ["465","pump","port",
+      "Du givre se forme au premier coude. La conduite vibre même quand le compresseur s’arrête.",
+      "Frost forms on the first bend. The pipe vibrates even when the compressor stops."],
+    ["456","radio","comb",
+      "L’écouteur de contrôle ramasse un double choc. Le second se déplace à contre-courant du fluide.",
+      "The monitor picks up two knocks. The second travels against the flow."],
+    ["641","rack","blinds",
+      "Une nervure a été évidée pour passer un câble. Le joint travaille à chaque cycle de pression.",
+      "A rib was hollowed out for a cable. The seal shifts with every pressure cycle."]
+  ],
+  "universe-alien-3": [
+    ["547","stove","comb",
+      "Le réfractaire s’est fendu sous la deuxième chauffe. Une agrafe de fer tient les deux lèvres du four.",
+      "The lining split on the second firing. An iron staple holds the two lips of the furnace together."],
+    ["564","rack","truss",
+      "Sous le numéro 161, le fondeur a gravé une flèche. Elle indique le côté où la poche bascule.",
+      "Below 161 the caster cut an arrow. It points to the side where the ladle tips."],
+    ["124","pump","blinds",
+      "Les trois conduits tirent sur le même appel d’air. Le plus court ramène la suie jusque dans la cour.",
+      "Three flues share a draught. The shortest blows soot all the way back into the yard."]
+  ],
+  "universe-alien-resurrection": [
+    ["547","aquarium","radius",
+      "Les cloches 04 et 05 portent la même rayure. Sur la plus récente, elle est à l’intérieur du verre.",
+      "Domes 04 and 05 bear the same scratch. On the newer one it runs along the inside of the glass."],
+    ["425","pump","port",
+      "Les niveaux baissent dans la cuve 07 et montent dans la 09. La jauge de la 08 a été couverte.",
+      "Levels drop in tank 07 and rise in 09. A cover hides the gauge on 08."],
+    ["745","vault","keyhole",
+      "Un flacon manque à la rangée froide. Sa place porte un cercle de buée encore intact.",
+      "One vial is missing from the cold row. An unbroken ring of mist marks its place."]
+  ],
+  "universe-alien-vs-predator": [
+    ["475","vault","diamond",
+      "Ce verrou n’a pas de clef. Le poids d’une dalle suffit à engager ses trois dents.",
+      "This lock has no key. The weight of a single slab engages its three teeth."],
+    ["451","orrery","steps",
+      "La glace bleue comble les gradins du nord. La pointe sombre affleure encore sous la neige.",
+      "Blue ice fills the northern steps. The dark tip still shows beneath the snow."],
+    ["356","folio","moon",
+      "Les signes du haut prennent la lumière rasante. Ceux du bas se lisent dans la glace à tes pieds.",
+      "Low light picks out the top signs. Read the lower ones in the ice at your feet."]
+  ],
+  "universe-alien-covenant": [
+    ["145","chimes","comb",
+      "Les piliers rendent une note grave quand le vent s’engouffre. Deux pierres manquent à la mélodie.",
+      "The pillars sound a low note in the wind. Two stones are missing from the tune."],
+    ["524","urn","lancet",
+      "Le dôme est ouvert en son centre. Un fin disque de cendre dessine au sol la place de l’oculus.",
+      "The dome is open at its centre. A thin disc of ash traces the oculus on the floor."],
+    ["645","seed","leaf",
+      "Dans chaque niche, une graine de pierre repose sur la paume d’un gant vide.",
+      "In each niche a stone seed rests in the palm of an empty glove."]
+  ],
+  "universe-alien-romulus": [
+    ["156","rack","truss",
+      "Une sangle de fret remplace le frein de la palette. Au retour de la pesanteur, elle se tend d’un coup.",
+      "A freight strap has replaced the pallet brake. It snaps taut when gravity returns."],
+    ["645","pump","truss",
+      "Le treuil remonte une chaîne sans fin. On a peint un maillon sur dix pour mesurer la profondeur.",
+      "The winch hauls up an endless chain. Every tenth link is painted to measure the depth."],
+    ["756","radio","blinds",
+      "Le voyant 02 clignote sur sa réserve. La vitre fêlée le dédouble quand on approche de côté.",
+      "Indicator 02 blinks on reserve power. Its cracked cover doubles the light from the side."]
+  ],
+  "universe-aliens": [
+    ["647","pump","comb",
+      "Les pales battent par paires. Entre deux tours, le vent s’inverse au ras des grilles.",
+      "The blades turn in pairs. Between revolutions the wind reverses just above the grates."],
+    ["735","radio","truss",
+      "Les balises du module répondent dans l’ordre des chambres. Au bout du couloir, une lampe saute son tour.",
+      "Module beacons answer in room order. At the end of the hall a lamp skips its turn."],
+    ["527","rack","blinds",
+      "La poussière grise dessine les rails de la foreuse. Une seconde trace coupe le quai en travers.",
+      "Grey dust outlines the drill rails. A second track cuts clean across the loading bay."]
+  ],
+  "universe-aliens-vs-predator-requiem": [
+    ["245","folio","blinds",
+      "Le registre des urgences est ouvert à la garde de nuit. La pluie a réuni toutes les encres sur la marge.",
+      "The emergency log lies open at the night shift. Rain has washed all the ink into the margin."],
+    ["653","radio","truss",
+      "Des bandes réfléchissantes remplacent les feux de bord. On ne les voit que dans l’axe d’atterrissage.",
+      "Reflective tape stands in for edge lights. It only shines along the landing axis."],
+    ["476","seed","gable",
+      "Les aiguilles du sapin collent au goudron du toit. Un couloir de branches brisées pointe vers le nord.",
+      "Fir needles stick to the tar on the roof. A lane of broken branches points north."]
+  ],
+  "universe-altered-beast": [
+    ["561","urn","horseshoe",
+      "Les cendres du brasier recouvrent les marches du temple. Quatre empreintes larges en descendent.",
+      "Brazier ash covers the temple steps. Four broad tracks lead down from the door."],
+    ["741","urn","arch",
+      "Sous la panse, le potier a tracé deux silhouettes côte à côte. Le même talon sert aux deux.",
+      "The potter drew two outlines beneath the belly of the jar. They share a single heel."],
+    ["674","chimes","arch",
+      "Un chapiteau retourné sert de contrepoids. La corde fait encore chanter le dernier fût debout.",
+      "A fallen capital serves as a counterweight. The rope still makes the last standing column sing."]
+  ],
+  "universe-american-dad": [
+    ["654","vault","keyhole",
+      "Le coffre est plus large que l’escalier. Le plan de livraison recommande de construire le sous-sol autour.",
+      "The safe is wider than the stairs. The delivery plan suggests building the basement around it."],
+    ["516","lens","blinds",
+      "Le moniteur de secours surveille le moniteur principal. L’angle mort reste la chaise du gardien.",
+      "The spare monitor watches the main one. The guard’s chair is still in the blind spot."],
+    ["764","pump","port",
+      "Le sélecteur ivoire a une position de plus que la notice. Elle repasse les billets laissés dans les poches.",
+      "The ivory dial has one more setting than the manual lists. It irons money left in pockets."]
+  ],
+  "universe-angels-fall-first": [
+    ["617","pump","radius",
+      "La rayure claire sur l’aube de bâbord indique le sens de rotation pour le démarrage sans moteur.",
+      "The pale mark on the port blade shows which way to turn it during a cold start."],
+    ["157","vault","truss",
+      "Deux cales jaunes dépassent de la rampe. Tant qu’elles restent visibles, le pont est trop bas.",
+      "Two yellow stops jut out of the ramp. As long as they show, the deck is too low."],
+    ["234","rack","truss",
+      "Une chaîne guide le crochet dans le noir des soutes. Elle a poli une gorge dans la traverse.",
+      "A chain guides the hook through the dark hold. It has worn a groove into the crossbeam."]
+  ],
+  "universe-another": [
+    ["514","folio","lancet",
+      "Sous les globes de la galerie, une étiquette porte encore la date du cours de demain.",
+      "Under the display domes a label still bears the date of tomorrow’s lesson."],
+    ["657","chimes","keyhole",
+      "Sur le palier, la cloche de la 3-3 a deux battants. L’un d’eux est enveloppé dans une cravate.",
+      "On the landing the bell of class 3-3 has two clappers. One is wrapped in a tie."],
+    ["365","vault","blinds",
+      "Un casier étroit reste ouvert. Au milieu des semelles sèches, son empreinte est encore humide.",
+      "One narrow locker stands open. Among the dry soles its footprint is still wet."]
+  ],
+  "universe-ash-vs-evil-dead": [
+    ["742","pump","blinds",
+      "Le compteur redescend doucement tout seul. Le tuyau est pourtant accroché au mur depuis hier soir.",
+      "The meter is slowly counting backwards. The hose has been on its hook since last night."],
+    ["465","rack","gable",
+      "Une cale est taillée dans le panneau du camping. La caravane penche juste assez pour lire le tarif.",
+      "One chock was cut from the campsite sign. The trailer tilts just enough to read the rates."],
+    ["126","radio","horseshoe",
+      "La vieille radio du gérant capte le bruit du groupe électrogène, même prise débranchée.",
+      "The manager’s old radio picks up the generator, even with its plug out."]
+  ],
+  "universe-assassin-s-creed": [
+    ["547","seed","horseshoe",
+      "Les pots reposent sur des consoles profondes. Un vide entre deux bouquets donne sur la ruelle.",
+      "The pots rest on deep brackets. A gap between bouquets looks down into the alley."],
+    ["452","orrery","diamond",
+      "Huit facettes partagent le soleil. L’ombre d’une nervure traverse le marché à chaque heure.",
+      "Eight faces divide the sun. The shadow of a rib crosses the market every hour."],
+    ["735","urn","wave",
+      "Une jarre percée goutte dans la rigole. La première branche arrosée indique la porte du levant.",
+      "A pierced jar drips into a channel. The first branch it waters points to the eastern gate."]
+  ],
+  "universe-asterix-obelix": [
+    ["675","rack","steps",
+      "Les pierres sont rangées par largeur de traîneau. Pour la plus grosse, il a fallu élargir le portail.",
+      "The stones are sorted by sled width. The largest one needed a wider gate."],
+    ["765","basket","gable",
+      "On a rallongé la table trois fois. Le dernier pied dépasse dans le potager voisin.",
+      "They have extended the table three times. Its last leg reaches into the garden next door."],
+    ["514","stove","arch",
+      "Le forgeron a cerclé de bronze son billot fendu. Le tintement porte jusqu’à la palissade.",
+      "The smith bound his split block with bronze. Its ring carries all the way to the palisade."]
+  ],
+  "universe-atarashii-gakko": [
+    ["574","loom","comb",
+      "Le filet a été repris avec quatre rubans. Les nœuds marquent le compte de la répétition.",
+      "Four ribbons mend the net. Their knots mark the count for rehearsal."],
+    ["137","radio","screen",
+      "Une bande de craie longe le garde-corps. La dernière mesure s’arrête au bord du toit.",
+      "A chalk stripe follows the guardrail. The last bar ends right at the roof edge."],
+    ["457","chimes","gable",
+      "Les deux portes battent en décalé. Il faut une impulsion du pied pour les fermer ensemble.",
+      "The two doors swing out of time. A tap of the foot brings them together."]
+  ],
+  "universe-atomic-heart": [
+    ["726","orrery","radius",
+      "Une trappe dans la fusée cache le ruban du discours inaugural. La bobine tourne au décollage.",
+      "A hatch in the rocket hides the ribbon of the opening speech. The reel turns at launch."],
+    ["671","drafting","comb",
+      "Le plan du pavillon se lit depuis la mezzanine. À hauteur du sol les rayons forment des allées.",
+      "The pavilion plan is legible from the mezzanine. At floor level its spokes become aisles."],
+    ["475","vault","diamond",
+      "Les boulons dorés masquent les points de levage. L’arche se démonte après chaque défilé.",
+      "Gilt bolts hide the lifting points. The arch comes apart after every parade."]
+  ],
+  "universe-attack-on-titan": [
+    ["576","folio","gable",
+      "Le registre des lits reprend les numéros des chariots. Les familles séparées peuvent y laisser un signe.",
+      "Bed numbers match the carts in the ledger. Separated families can leave a mark there."],
+    ["735","rack","truss",
+      "Un trait de chaux sur chaque chaîne donne la hauteur libre sous la herse. Le dernier est presque effacé.",
+      "Lime marks on each chain show the clearance under the gate. The last one has nearly worn off."],
+    ["546","basket","steps",
+      "Des sacs de farine ferment le jour sous les portes. Les ailes du moulin tournent dans le vent du rempart.",
+      "Flour sacks seal the gaps under the doors. The mill sails turn in the draught from the wall."]
+  ]
+};
+
+return {exhibits01};
+})();
+// src/game/watch/roomExhibits.js
+const street55=(()=>{
+const {exhibits01}=street54;
+
+// The orders refer to the original seven slots of each workshop.
+// Moving the exhibits keeps every walking tile and inspection point intact.
+const workshopExhibits={
+  ...exhibits01
+};
+
+return {workshopExhibits};
+})();
+// src/game/watch/roomCards.js
+const street56=(()=>{
+const {workshopExhibits}=street55;
 const {ridgeWorks}=street48;
 
 // Four fitting bays per room, in order NW, NE, SW, SE. Each list gives
@@ -12050,6 +12349,11 @@ function roomCard(view,post){
   const key=view.key;
   const number=catalogue.get(key)[post.index],digits=number.toString(5).padStart(4,'0');
   const spots=bays[post.code].map((row,i)=>row[Number(digits[i])]);
+  const record=workshopExhibits[key]?.[post.index];
+  if(record){
+    const [order,stock,opening,fr,en]=record;
+    return {spots,stock,opening,address:digits,order,note:[fr,en]};
+  }
   const family=firstCabinets[key]?.slice(1)||finishes[view.biome]||['folio','arch'];
   return {spots,stock:family[0],opening:family[1],address:digits};
 }
@@ -12057,7 +12361,7 @@ function roomCard(view,post){
 return {roomCard};
 })();
 // src/game/watch/roomOrders.js
-const street55=(()=>{
+const street57=(()=>{
 // Rebuild with node scripts/bibleCite/layoutRooms.mjs
 const places={
   "universe-28-days-later":["761","645","735"],
@@ -12590,9 +12894,9 @@ const places={
 return {places};
 })();
 // src/game/watch/roomPlans.js
-const street56=(()=>{
-const {roomCard}=street54;
-const {places}=street55;
+const street58=(()=>{
+const {roomCard}=street56;
+const {places}=street57;
 
 // The three displays are real stops, one tile from the visitor. The
 // operator stands at @ facing north. # is the instrument and its handrail.
@@ -12759,12 +13063,21 @@ function roomPlan(plan,post,selection){
   const card=roomCard(plan.street.view,post);
   const floor=rows.join('').split('');
   for(const spot of card.spots)floor[spot]='k';
-  const order=selection||places[plan.street.view.key]?.[post.index];
+  const previous=places[plan.street.view.key]?.[post.index];
+  const order=selection||card.order||previous;
   if(!order||order.length!==3||!(/^[1-7]{3}$/.test(order))||new Set(order).size!==3)return null;
   const slots=[...Array.from(displays,k=>floor.indexOf(k)),...card.spots];
   for(const at of slots)floor[at]='k';
-  for(let i=0;i<3;i++)floor[slots[Number(order[i])-1]]=displays[i];
-  const map=floor.join('');
+  function position(pattern){
+    const copy=floor.slice();
+    for(let i=0;i<3;i++)copy[slots[Number(pattern[i])-1]]=displays[i];
+    return copy.join('');
+  }
+  const map=position(order);
+  // Only an exact permutation of the same three displays can share the
+  // notebook. Each E and each move still lands on its original tile.
+  const legacyMap=!selection&&previous&&order!==previous&&
+    [...order].sort().join('')===[...previous].sort().join('')?position(previous):null;
   const start=map.indexOf('@');
   const stops=Array.from(displays,k=>map.indexOf(k));
   const steps=new Int16Array(map.length*4).fill(-1);
@@ -12782,7 +13095,7 @@ function roomPlan(plan,post,selection){
       }
     }
   }
-  return {code:post.code,post,world:plan.world,card,map,start,stops,steps,nearby,tiles};
+  return {code:post.code,post,world:plan.world,card,map,legacyMap,start,stops,steps,nearby,tiles};
 }
 
 // Return the exact steps to an open tile or to a free side of a display.
@@ -12807,8 +13120,8 @@ function roomRoute(room,from,destination){
 return {roomNext,roomPlan,roomRoute,roomStep,roomWalkable,roomWidth,roomX,roomY,roomZ};
 })();
 // src/game/watch/roomTour.js
-const street57=(()=>{
-const {roomWalkable}=street56;
+const street59=(()=>{
+const {roomWalkable}=street58;
 
 const size=121,keys='URDL',directions=[2,3,0,1];
 const tourLimit=384;
@@ -12905,7 +13218,8 @@ function tourGuide(room,initial=tourStart(room)){
 // its host, distinct from the city's seal, rewards and replay log.
 function tourRecord(room,entry){
   if(entry?.version!==1||entry.world!==room.world||entry.lot!==room.post.index||
-    entry.map!==room.map||typeof entry.walk!=='string'||typeof entry.best!=='string')return null;
+    (entry.map!==room.map&&(!room.legacyMap||entry.map!==room.legacyMap))||
+    typeof entry.walk!=='string'||typeof entry.best!=='string')return null;
   const history=tourReplay(room,entry.walk);
   if(!history||history.finish)return null;
   if(entry.best&&!tourReplay(room,entry.best)?.finish)return null;
@@ -12923,10 +13237,10 @@ function tourSave(room,record,walk){
 return {tourAction,tourGuide,tourLimit,tourRecord,tourReplay,tourSave,tourStart,tourStep};
 })();
 // scripts/bibleCite/workshopPass.js
-const street58=(()=>{
+const street60=(()=>{
 const {watchRoute,watchStep,watchStart,watchSolution,watchSave}=street53;
-const {roomPlan,roomRoute}=street56;
-const {tourGuide,tourSave}=street57;
+const {roomPlan,roomRoute}=street58;
+const {tourGuide,tourSave}=street59;
 
 // Addresses use the original street lot (1–4), not the post's ordinal in
 // the current repair order. Both rounds therefore link to the same room.
@@ -13022,7 +13336,7 @@ function workshopPass(plan,slot){
 return {linkPass,passQuery,workshopPass};
 })();
 // src/game/mosaicArcadesGrid.js
-const street59=(()=>{
+const street61=(()=>{
 // Street, rooftops and station floors share the same camera and tap coordinates.
 const arcWidth=43,arcHeight=19;
 const arcX=p=>p%arcWidth,arcY=p=>Math.floor(p/arcWidth);
@@ -13033,8 +13347,8 @@ const stepsBetween=(p,q)=>Math.abs(arcX(p)-arcX(q))+Math.abs(arcY(p)-arcY(q));
 return {arcX,arcY};
 })();
 // src/game/mosaicArcadesPaint.js
-const street60=(()=>{
-const {arcX,arcY}=street59;
+const street62=(()=>{
+const {arcX,arcY}=street61;
 
 const ink='#070f22',paper='#fff4cd',mint='#78ffd9',sun='#ffce62',red='#ff7762';
 const px=p=>arcX(p)*24+12,py=p=>arcY(p)*24+12;
@@ -13110,9 +13424,9 @@ function resident(c,x,y,style,color,lit,bob){
 return {box};
 })();
 // src/game/mosaicCourtGlass.js
-const street61=(()=>{
+const street63=(()=>{
 const {districtGlazing}=street14;
-const {box}=street60;
+const {box}=street62;
 
 // Nine rows of nine glass panes. In order, a paper bird, valve, pendulum,
 // aerial, orbital pass, solar barque and the seals of the other local walks.
@@ -13182,9 +13496,9 @@ function paintCourtGlass(c,world,x,y,unit,color,light){
 return {courtGlass};
 })();
 // src/game/kart/kartFrontageArt.js
-const street62=(()=>{
+const street64=(()=>{
 const {districtHorizon}=street16;
-const {courtGlass}=street61;
+const {courtGlass}=street63;
 const {kartTopography}=street11;
 const {colorRgba}=street12;
 
@@ -13481,8 +13795,8 @@ function frontageAtlas(track,doc=globalThis.document){
 return {facadeHeight,facadeWidth,frontageAtlas,frontageMaps};
 })();
 // src/game/rooftopArt.js
-const street63=(()=>{
-const {courtGlass}=street61;
+const street65=(()=>{
+const {courtGlass}=street63;
 const {districtHorizon}=street16;
 const {landscapeBrushes}=street7;
 const {paintOriginalHorizon}=street9;
@@ -13920,12 +14234,12 @@ function paintDistrictHorizon(c,world,layer='all'){
 return {paintRooftops};
 })();
 // src/game/kart/kartPanorama.js
-const street64=(()=>{
+const street66=(()=>{
 const {districtHorizon}=street16;
-const {paintRooftops}=street63;
+const {paintRooftops}=street65;
 const {paintHorizonLandmark}=street8;
 const {landscapeBrushes}=street7;
-const {courtGlass}=street61;
+const {courtGlass}=street63;
 
 // A seamless cylindrical strip. The middle meridian is fixed at the grid
 // heading in both camera modes. Art is painted at track load, never per frame.
@@ -14144,7 +14458,7 @@ function projectPanorama(c,image,yaw,width,horizon){
 return {racePanorama};
 })();
 // src/game/sceneDaylight.js
-const street65=(()=>{
+const street67=(()=>{
 const {normalize3}=street12;
 
 // Solar time is local to the running scene. Pausing, replaying or opening
@@ -14273,7 +14587,7 @@ void main(){
 return {SKY_PARTICLE_FRAGMENT,SKY_PARTICLE_VERTEX,localAir,precipitation,raceWeather,sceneDaylight,weatherVertices};
 })();
 // src/game/sceneOptics.js
-const street66=(()=>{
+const street68=(()=>{
 // Device preferences are read once per frame, independently of the save.
 // The four channels of the tile are tangent normal XY, local AO and height.
 const RELIEF=1, REFLECTION=2, AIR=4, BLOOM=8;
@@ -14371,7 +14685,7 @@ float caustic(vec2 p){
 return {AIR,BLOOM,OPTICS,REFLECTION,RELIEF,effectUniforms,materialTile,sceneEffects};
 })();
 // src/game/kart/kartGrove.js
-const street67=(()=>{
+const street69=(()=>{
 const {meshBuilder,addBox,addTriangle,addQuad,addCylinder,addSphere,beam}=street13;
 const {colorRgba,tint}=street12;
 
@@ -14636,7 +14950,7 @@ function groveMesh(plan,variant){
 return {groveKinds,groveMesh,grovePlant,markLeaves,plantedLot};
 })();
 // src/game/kart/studies/architecture.js
-const street68=(()=>{
+const street70=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -14844,7 +15158,7 @@ const architecture={
 return {architecture};
 })();
 // src/game/kart/studies/machines.js
-const street69=(()=>{
+const street71=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -15103,8 +15417,8 @@ const machines={
 return {machines};
 })();
 // src/game/kart/studies/gardens.js
-const street70=(()=>{
-const {grovePlant,markLeaves}=street67;
+const street72=(()=>{
+const {grovePlant,markLeaves}=street69;
 const {ends}=street18;
 const {tint}=street12;
 
@@ -15220,7 +15534,7 @@ const gardens={
 return {gardens};
 })();
 // src/game/kart/studies/civic.js
-const street71=(()=>{
+const street73=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -15435,7 +15749,7 @@ const civic={
 return {civic};
 })();
 // src/game/kart/studies/stage.js
-const street72=(()=>{
+const street74=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -15602,7 +15916,7 @@ const stage={
 return {stage};
 })();
 // src/game/kart/studies/transport.js
-const street73=(()=>{
+const street75=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -15737,7 +16051,7 @@ const transport={
 return {transport};
 })();
 // src/game/kart/studies/commons.js
-const street74=(()=>{
+const street76=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -15884,7 +16198,7 @@ const commons={
 return {commons};
 })();
 // src/game/kart/studies/optics.js
-const street75=(()=>{
+const street77=(()=>{
 const {ends}=street18;
 
 function globe(k,shade){
@@ -16031,7 +16345,7 @@ const optics={
 return {optics};
 })();
 // src/game/kart/studies/corners.js
-const street76=(()=>{
+const street78=(()=>{
 const {ends}=street18;
 
 function incline(k,steps){
@@ -16174,7 +16488,7 @@ const corners={
 return {corners};
 })();
 // src/game/kart/studies/crafts.js
-const street77=(()=>{
+const street79=(()=>{
 const {ends}=street18;
 
 function seat(k,pair){
@@ -16307,7 +16621,7 @@ const crafts={
 return {crafts};
 })();
 // src/game/kart/studies/stalls.js
-const street78=(()=>{
+const street80=(()=>{
 const {ends}=street18;
 
 function cake(k,n){
@@ -16418,7 +16732,7 @@ const stalls={
 return {stalls};
 })();
 // src/game/kart/studies/oddities.js
-const street79=(()=>{
+const street81=(()=>{
 const {ends}=street18;
 
 const oddities={
@@ -16566,7 +16880,7 @@ const oddities={
 return {oddities};
 })();
 // src/game/kart/studies/parlour.js
-const street80=(()=>{
+const street82=(()=>{
 const {ends}=street18;
 
 const parlour={
@@ -16740,7 +17054,7 @@ const parlour={
 return {parlour};
 })();
 // src/game/kart/studies/backyard.js
-const street81=(()=>{
+const street83=(()=>{
 const {ends}=street18;
 
 const backyard={
@@ -16868,7 +17182,7 @@ const backyard={
 return {backyard};
 })();
 // src/game/kart/studies/outings.js
-const street82=(()=>{
+const street84=(()=>{
 const {ends}=street18;
 
 function tractor(k,snow){
@@ -17026,7 +17340,7 @@ const outings={
 return {outings};
 })();
 // src/game/kart/studies/districts01.js
-const street83=(()=>{
+const street85=(()=>{
 const districts01={
   '28 Days Later':{
     'Tour de Westminster':[['clockwork',0,0,2,92,100,76],['buttress',20,0,-33,32,41,35,25]],
@@ -17282,7 +17596,7 @@ const districts01={
 return {districts01};
 })();
 // src/game/kart/studies/districts02.js
-const street84=(()=>{
+const street86=(()=>{
 const districts02={
   'Boruto: Naruto Next Generations':{
     'Gradins ouest':[['benches',-3,0,0,93,86,89],['inn',-19,78,22,45,21,51]],
@@ -17537,7 +17851,7 @@ const districts02={
 return {districts02};
 })();
 // src/game/kart/studies/districts03.js
-const street85=(()=>{
+const street87=(()=>{
 const districts03={
   'Die Antwoord':{
     'Charpente métallique':[['stage',0,0,1,97,91,89],['cable',-24,0,13,62,77,70]],
@@ -17792,7 +18106,7 @@ const districts03={
 return {districts03};
 })();
 // src/game/kart/studies/districts04.js
-const street86=(()=>{
+const street88=(()=>{
 const districts04={
   'Ghostbusters':{
     'Sanctuaire de toit':[['window',1,0,5,93,47,81],['colonnade',1,44,1,74,51,84]],
@@ -18047,7 +18361,7 @@ const districts04={
 return {districts04};
 })();
 // src/game/kart/studies/districts05.js
-const street87=(()=>{
+const street89=(()=>{
 const districts05={
   'Italian Brainrot':{
     'Maison de la piazza':[['terraces',-2,0,8,86,98,76],['awning',-11,0,-21,71,42,56]],
@@ -18304,7 +18618,7 @@ const districts05={
 return {districts05};
 })();
 // src/game/kart/studies/districts06.js
-const street88=(()=>{
+const street90=(()=>{
 const districts06={
   'Man with a Mission':{
     'Micro sur pied':[['mic',1,0,9,81,94,79],['meter',-19,0,-12,54,41,61]],
@@ -18563,7 +18877,7 @@ const districts06={
 return {districts06};
 })();
 // src/game/kart/studies/districts07.js
-const street89=(()=>{
+const street91=(()=>{
 const districts07={
   'Pee-wee':{
     'Boîte à outils':[['chest',1,0,2,96,99,84]],
@@ -18817,7 +19131,7 @@ const districts07={
 return {districts07};
 })();
 // src/game/kart/studies/districts08.js
-const street90=(()=>{
+const street92=(()=>{
 const districts08={
   'RRRrrrr!!!':{
     'Portique de pierre':[['arch',3,0,7,92,94,79],['buttress',-26,0,-7,42,79,66]],
@@ -19074,7 +19388,7 @@ const districts08={
 return {districts08};
 })();
 // src/game/kart/studies/districts09.js
-const street91=(()=>{
+const street93=(()=>{
 const districts09={
   'Stargate Atlantis':{
     'Tour centrale':[['spire',-1,0,5,81,100,83],['spire',-29,0,6,35,68,69],['spire',29,0,2,36,51,74]],
@@ -19329,7 +19643,7 @@ const districts09={
 return {districts09};
 })();
 // src/game/kart/studies/districts10.js
-const street92=(()=>{
+const street94=(()=>{
 const districts10={
   'The Simpsons':{
     'Rue de Springfield':[['cottage',-19,0,11,63,97,76],['cottage',21,0,-12,54,87,69]],
@@ -19585,17 +19899,17 @@ const districts10={
 return {districts10};
 })();
 // src/game/kart/studies/plans.js
-const street93=(()=>{
-const {districts01}=street83;
-const {districts02}=street84;
-const {districts03}=street85;
-const {districts04}=street86;
-const {districts05}=street87;
-const {districts06}=street88;
-const {districts07}=street89;
-const {districts08}=street90;
-const {districts09}=street91;
-const {districts10}=street92;
+const street95=(()=>{
+const {districts01}=street85;
+const {districts02}=street86;
+const {districts03}=street87;
+const {districts04}=street88;
+const {districts05}=street89;
+const {districts06}=street90;
+const {districts07}=street91;
+const {districts08}=street92;
+const {districts09}=street93;
+const {districts10}=street94;
 
 // Placement keys are the existing names on the published course sheets.
 // Decorative duplicates keep the street furniture and tree library.
@@ -19604,27 +19918,27 @@ const plans={...districts01,...districts02,...districts03,...districts04,...dist
 return {plans};
 })();
 // src/game/kart/studies/index.js
-const street94=(()=>{
+const street96=(()=>{
 const {districtHorizon}=street16;
 const {panelBuildings}=street17;
 const {meshBuilder,mergePlaced}=street13;
 const {monumentKit}=street18;
-const {architecture}=street68;
-const {machines}=street69;
-const {gardens}=street70;
-const {civic}=street71;
-const {stage}=street72;
-const {transport}=street73;
-const {commons}=street74;
-const {optics}=street75;
-const {corners}=street76;
-const {crafts}=street77;
-const {stalls}=street78;
-const {oddities}=street79;
-const {parlour}=street80;
-const {backyard}=street81;
-const {outings}=street82;
-const {plans}=street93;
+const {architecture}=street70;
+const {machines}=street71;
+const {gardens}=street72;
+const {civic}=street73;
+const {stage}=street74;
+const {transport}=street75;
+const {commons}=street76;
+const {optics}=street77;
+const {corners}=street78;
+const {crafts}=street79;
+const {stalls}=street80;
+const {oddities}=street81;
+const {parlour}=street82;
+const {backyard}=street83;
+const {outings}=street84;
+const {plans}=street95;
 
 const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...parlour,...backyard,...outings,...stage};
 // A named colour is part of the survey, even in a district with another
@@ -19708,7 +20022,7 @@ function buildStudy(mesh,world,lot,sheet,plan){
 return {buildStudy,courseStudy};
 })();
 // src/game/kart/kartVessels.js
-const street95=(()=>{
+const street97=(()=>{
 const {addBox,addQuad,addTriangle,addCylinder,addSphere,addTaperedBlock,beam}=street13;
 const {tint}=street12;
 
@@ -19953,14 +20267,14 @@ function addVessel(mesh,role,color,accent){
 return {addVessel,vesselRole};
 })();
 // src/game/kart/kartLandmarkMesh.js
-const street96=(()=>{
+const street98=(()=>{
 const {meshBuilder,addTriangle,addQuad,addBox,addCylinder,addSphere,addDisc,addTaperedBlock,mergePlaced}=street13;
-const {groveKinds,plantedLot}=street67;
-const {buildStudy,courseStudy}=street94;
+const {groveKinds,plantedLot}=street69;
+const {buildStudy,courseStudy}=street96;
 const {circuitMonument}=street25;
 const {makeMonument}=street18;
 const {dressBuilding}=street17;
-const {addVessel,vesselRole}=street95;
+const {addVessel,vesselRole}=street97;
 const {normalize3,tint}=street12;
 
 // Small authored meshes, deliberately separate from the simulation/collision
@@ -20240,7 +20554,7 @@ function buildLandmarkMesh(landmark,world,plan) {
 return {buildLandmarkMesh};
 })();
 // src/game/districtDispatch/firstStreets.js
-const street97=(()=>{
+const street99=(()=>{
 // The first twenty-four local accounts are told in laneWorks, lastRuns
 // and ridgeWorks. Walking west to east, read one building and its elevation
 // at a time. The three capitals mark the balconies of the three travellers.
@@ -20274,9 +20588,9 @@ const firstStreets={
 return {firstStreets};
 })();
 // src/game/mosaicTraverse.js
-const street98=(()=>{
+const street100=(()=>{
 const {dispatchFor}=street47;
-const {firstStreets}=street97;
+const {firstStreets}=street99;
 
 // A walkable lower road joins every block. The messenger can pass through
 // balconies from below, run across them or drop straight back to the street.
@@ -20445,7 +20759,7 @@ function traverseBest(world,old,code,west=false){
 return {traversePlan};
 })();
 // src/game/watch/mesh.js
-const street99=(()=>{
+const street101=(()=>{
 const {colorRgba}=street12;
 const {meshBuilder}=street13;
 
@@ -20521,8 +20835,8 @@ function placePoint(x,y,z,pose){
 return {bakeMesh,instanceMap,material,mixColor,placePoint,surface,watchPaint};
 })();
 // src/game/watch/profiles.js
-const street100=(()=>{
-const {mixColor}=street99;
+const street102=(()=>{
+const {mixColor}=street101;
 const {addBox:box,addQuad:quad,addTriangle:tri,addCylinder:drum,addTaperedBlock:block,beam}=street13;
 
 // Profiles are drawn above the local cornice. +Z faces the street.
@@ -20976,12 +21290,12 @@ const roofNames={
 return {roofNames,roofProfiles};
 })();
 // src/game/watch/houses.js
-const street101=(()=>{
-const {traversePlan}=street98;
+const street103=(()=>{
+const {traversePlan}=street100;
 const {front,sides}=street17;
 const {meshBuilder,addBox:box,addCylinder:drum,addTaperedBlock:plinth,mergePlaced,beam}=street13;
-const {material,surface,mixColor}=street99;
-const {roofNames,roofProfiles}=street100;
+const {material,surface,mixColor}=street101;
+const {roofNames,roofProfiles}=street102;
 
 // Each circuit around the perimeter reads the nine sectors of the traverse
 // clockwise. No new random address or elevation is rolled when entering 3D.
@@ -21147,9 +21461,9 @@ function placeHouses(groups,plan,paint,terrain,lots,waterLine){
 return {placeHouses,watchHouse};
 })();
 // src/game/kart/kartGantryCrowns.js
-const street102=(()=>{
+const street104=(()=>{
 const {ends,monumentKit}=street18;
-const {courtGlass}=street61;
+const {courtGlass}=street63;
 const {districtHorizon}=street16;
 
 // The sculpture occupies the lintel above the chequered line, not the
@@ -21475,11 +21789,11 @@ function sculptGantry(mesh,panels,track,environment,plan){
 return {sculptGantry};
 })();
 // src/game/watch/entrance.js
-const street103=(()=>{
+const street105=(()=>{
 const {meshBuilder,addBox:box,addQuad:quad,addTaperedBlock:plinth,addTriangle:tri,mergePlaced,beam}=street13;
-const {sculptGantry}=street102;
+const {sculptGantry}=street104;
 const {ridgeWidth}=street49;
-const {courtGlass}=street61;
+const {courtGlass}=street63;
 
 // The city and the circuit share a crest. The overhead version faces the
 // returning crew. Two independent standards face the departing walker.
@@ -21555,7 +21869,7 @@ function watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south){
 return {watchEntrance};
 })();
 // src/game/watch/lanternState.js
-const street104=(()=>{
+const street106=(()=>{
 // The same rules select the movable parts in the game and in a GLB.
 function lightPart(when,state){
   if(!when)return true;
@@ -21572,10 +21886,10 @@ const switchPitch=-.55;
 return {lightPart,switchPitch,switchYaw};
 })();
 // src/game/watch/lanternArt.js
-const street105=(()=>{
+const street107=(()=>{
 const {addBox:box,addCylinder:cylinder,addTriangle:tri,addQuad:quad,beam}=street13;
-const {material,surface}=street99;
-const {switchYaw}=street104;
+const {material,surface}=street101;
+const {switchYaw}=street106;
 
 const warm=material('#ffae46',surface.lamp),cool=material('#59dbff',surface.lamp);
 const jewel=phase=>phase?cool:warm;
@@ -21669,9 +21983,9 @@ function lightBarrier(groups,plan,site,x,y,z,yaw){
 return {lampSwitch,lightBarrier};
 })();
 // src/game/watch/fittings.js
-const street106=(()=>{
+const street108=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:plinth,addTriangle:tri,beam}=street13;
-const {material,surface}=street99;
+const {material,surface}=street101;
 
 const tau=2*Math.PI;
 
@@ -21802,21 +22116,21 @@ function landing(mesh,slot,paint){
 return {fitting,landing};
 })();
 // src/game/watch/streets.js
-const street107=(()=>{
+const street109=(()=>{
 const manifest=street3;
 const {KART_CURATED_TRACK_DESIGNS,KART_THEME_PALETTES,KART_OC_THEME_BY_MOTIF}=street5;
 const {KART_COURSE_LAYOUTS,kartRoadWidth,getKartUniverseTrackId}=street6;
 const {kartTopography}=street11;
-const {buildLandmarkMesh}=street96;
-const {groveMesh}=street67;
-const {placeHouses}=street101;
+const {buildLandmarkMesh}=street98;
+const {groveMesh}=street69;
+const {placeHouses}=street103;
 const {colorRgba,tint}=street12;
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTaperedBlock:plinth,beam}=street13;
 const {ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile}=street49;
-const {instanceMap,material,mixColor,surface,watchPaint}=street99;
-const {watchEntrance}=street103;
-const {lampSwitch,lightBarrier}=street105;
-const {fitting,landing}=street106;
+const {instanceMap,material,mixColor,surface,watchPaint}=street101;
+const {watchEntrance}=street105;
+const {lampSwitch,lightBarrier}=street107;
+const {fitting,landing}=street108;
 
 const spacing=4,rise=.88,waterLine=-3.6;
 const east=tile=>(ridgeX(tile)-22)*spacing;
@@ -22033,13 +22347,13 @@ function buildWatchStreet(plan){
 return {buildWatchStreet,east,rise,south,spacing,waterLine};
 })();
 // src/game/watch/view.js
-const street108=(()=>{
+const street110=(()=>{
 const {colorRgba,normalize3,lookAt4,multiply4,perspective4}=street12;
-const {frontageAtlas}=street62;
-const {racePanorama}=street64;
-const {sceneDaylight,localAir,raceWeather}=street65;
-const {materialTile}=street66;
-const {east,south,rise}=street107;
+const {frontageAtlas}=street64;
+const {racePanorama}=street66;
+const {sceneDaylight,localAir,raceWeather}=street67;
+const {materialTile}=street68;
+const {east,south,rise}=street109;
 
 const watchEyeHeight=1.665,near=.072,far=265;
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -22109,10 +22423,10 @@ function projectWatchPoint(view,x,y,z){
 return {cardinal,clamp,dialYaw,far,near,projectWatchPoint,saturate,tau,walkEye,watchEyeHeight,watchLight,watchTextures,watchView,wrapAngle};
 })();
 // src/game/watch/software.js
-const street109=(()=>{
-const {frontageMaps}=street62;
-const {placePoint,surface}=street99;
-const {near,far}=street108;
+const street111=(()=>{
+const {frontageMaps}=street64;
+const {placePoint,surface}=street101;
+const {near,far}=street110;
 
 // Perspective + Z test fallback. Only activate this path when WebGL is
 // unavailable or the context has been lost. The visible models, camera,
@@ -22278,10 +22592,10 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
 return {rasterWatch,watchFront,watchGBuffer,watchInstances};
 })();
 // src/game/watch/lighting.js
-const street110=(()=>{
+const street112=(()=>{
 const {colorRgba}=street12;
-const {east,south,rise}=street107;
-const {projectWatchPoint,saturate}=street108;
+const {east,south,rise}=street109;
+const {projectWatchPoint,saturate}=street110;
 
 const lightExtent=256;
 
@@ -22415,11 +22729,11 @@ function watchGlow(buf,view,zone,light){
 return {lightHeights,watchGlow,watchLamps,watchLightField,watchShadow};
 })();
 // src/game/watch/shading.js
-const street111=(()=>{
-const {AIR,BLOOM,REFLECTION,RELIEF}=street66;
-const {watchShadow,watchGlow}=street110;
-const {surface}=street99;
-const {saturate,tau}=street108;
+const street113=(()=>{
+const {AIR,BLOOM,REFLECTION,RELIEF}=street68;
+const {watchShadow,watchGlow}=street112;
+const {surface}=street101;
+const {saturate,tau}=street110;
 
 function backdropData(backdrop){
   if(!backdrop||backdrop.data)return backdrop;
@@ -22563,14 +22877,14 @@ function shadeWatch(buffer,view,light,textures,options){
 return {backdropData,shadeWatch};
 })();
 // scripts/bibleCite/roofPlate.js
-const street112=(()=>{
+const street114=(()=>{
 const {meshBuilder}=street13;
-const {watchHouse}=street101;
-const {bakeMesh}=street99;
-const {watchGBuffer,watchInstances,rasterWatch,watchFront}=street109;
-const {shadeWatch}=street111;
-const {watchView}=street108;
-const {materialTile,RELIEF}=street66;
+const {watchHouse}=street103;
+const {bakeMesh}=street101;
+const {watchGBuffer,watchInstances,rasterWatch,watchFront}=street111;
+const {shadeWatch}=street113;
+const {watchView}=street110;
+const {materialTile,RELIEF}=street68;
 
 const roofCell=384,roofPin=[192,305],roofCols=4,roofRows=2;
 const roofLayers=['structure','balconies','roof','windows'];
@@ -22656,7 +22970,7 @@ function roofPainter(atlas,light,mask,ratio=2){
 return {roofCamera,roofCell,roofCols,roofObject,roofPainter,roofPin,roofRows};
 })();
 // scripts/bibleCostumes/packPatterns.js
-const street113=(()=>{
+const street115=(()=>{
 // Store only. PNG is already compressed and this works on local file: pages
 // without streams, a worker, a CDN or a network request. All sizes are known.
 function packPatternArchive(entries) {
@@ -22706,7 +23020,7 @@ function packPatternArchive(entries) {
 return {packPatternArchive};
 })();
 // scripts/bibleCite/sheets.js
-const street114=(()=>{
+const street116=(()=>{
 function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
     if(!blob){reject(Error('Missing image'));return;}
@@ -22723,8 +23037,8 @@ function sheet(doc,width,height){
 return {png,sheet};
 })();
 // src/game/watch/map.js
-const street115=(()=>{
-const {courtGlass}=street61;
+const street117=(()=>{
+const {courtGlass}=street63;
 const {ridgeX,ridgeY,ridgeTile,ridgeWidth,ridgeHeight}=street49;
 const {lanternClosed}=street52;
 const {watchRoute}=street53;
@@ -22924,8 +23238,8 @@ function watchMapPick(plan,u,v){
 return {paintWatchMap,watchCrest,watchMapPick};
 })();
 // src/game/watch/roomMap.js
-const street116=(()=>{
-const {roomWalkable}=street56;
+const street118=(()=>{
+const {roomWalkable}=street58;
 
 // Both the pocket chart and the export use a 12 x 12 drawing. The
 // half-cell border is reserved for the compass and never accepts input.
@@ -23043,9 +23357,9 @@ function paintRoomMap(c,room,visit,small=false){
 return {paintRoomMap,roomPick};
 })();
 // src/game/watch/roomSmith.js
-const street117=(()=>{
+const street119=(()=>{
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,mergePlaced,meshBuilder,beam}=street13;
-const {material,mixColor,surface}=street99;
+const {material,mixColor,surface}=street101;
 
 const compassAngle=Math.PI/2;
 const around=(x,y,z,a,r)=>[x+Math.sin(a)*r,y+Math.cos(a)*r,z];
@@ -23131,10 +23445,10 @@ function radial(m,n,make){
 return {around,cog,compassAngle,lathe,radial,raisedNumber,ring,roomEnamel,star};
 })();
 // src/game/watch/roomExhibit.js
-const street118=(()=>{
+const street120=(()=>{
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri}=street13;
-const {instanceMap,material,mixColor,surface}=street99;
-const {radial,raisedNumber}=street117;
+const {instanceMap,material,mixColor,surface}=street101;
+const {radial,raisedNumber}=street119;
 
 const exhibitNames=['maquette','glass','gears'];
 
@@ -23231,7 +23545,7 @@ function exhibitView(scene,orbit){
 return {buildExhibit,exhibitNames,exhibitView};
 })();
 // scripts/bibleCite/glb.js
-const street119=(()=>{
+const street121=(()=>{
 const align=n=>(n+3)&~3;
 
 // GLB chunks and vertex data are little-endian. Keep attributes interleaved
@@ -23264,14 +23578,14 @@ function binary(gltf){
 return {binary};
 })();
 // scripts/bibleCite/watchModel.js
-const street120=(()=>{
-const {binary}=street119;
+const street122=(()=>{
+const {binary}=street121;
 const {colorRgba}=street12;
-const {lightPart}=street104;
-const {watchLamps}=street110;
-const {surface}=street99;
-const {east,south,rise,spacing}=street107;
-const {near,far,watchView}=street108;
+const {lightPart}=street106;
+const {watchLamps}=street112;
+const {surface}=street101;
+const {east,south,rise,spacing}=street109;
+const {near,far,watchView}=street110;
 const {ridgeWidth,ridgeHeight}=street49;
 const {watches}=street53;
 
@@ -23490,8 +23804,8 @@ function encodeWatchModel(scene,maps,frame){
 return {cameraRotation,encodeWatchModel,watchMaps,watchSurvey};
 })();
 // src/game/watch/roomMotion.js
-const street121=(()=>{
-const {compassAngle}=street117;
+const street123=(()=>{
+const {compassAngle}=street119;
 const {watchNeedles}=street53;
 
 // One identity pose for each articulated part. Keep a rest copy only for
@@ -23558,11 +23872,11 @@ function roomArticulate(scene,turns=watchNeedles(scene.room.post.start),selected
 return {jointPose,roomArticulate,roomJoint};
 })();
 // src/game/watch/roomConsole.js
-const street122=(()=>{
+const street124=(()=>{
 const {addBox:box,addCylinder:cylinder,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {watchNeedles}=street53;
-const {roomJoint}=street121;
-const {compassAngle,ring,lathe,around,raisedNumber,star}=street117;
+const {roomJoint}=street123;
+const {compassAngle,ring,lathe,around,raisedNumber,star}=street119;
 
 const dialCentres=[-1.42,0,1.42];
 const faceHeight=1.526;
@@ -23671,10 +23985,10 @@ function roomConsole(groups,room,p){
 return {dialCentres,dialFace,faceHeight,roomConsole};
 })();
 // src/game/watch/roomView.js
-const street123=(()=>{
-const {roomX,roomZ,roomY}=street56;
-const {watchEyeHeight,watchView,projectWatchPoint,saturate}=street108;
-const {dialCentres,dialFace,faceHeight}=street122;
+const street125=(()=>{
+const {roomX,roomZ,roomY}=street58;
+const {watchEyeHeight,watchView,projectWatchPoint,saturate}=street110;
+const {dialCentres,dialFace,faceHeight}=street124;
 
 // Two steps of 17 cm occupy the last 29 cm before the high floor.
 // The camera follows the walkable surface in both directions.
@@ -23707,14 +24021,14 @@ function pickDial(room,width,height,x,y){
 return {deskCamera,pickDial,roomEye};
 })();
 // scripts/bibleCite/workshopClips.js
-const street124=(()=>{
-const {jointPose}=street121;
+const street126=(()=>{
+const {jointPose}=street123;
 const {watchTurns}=street53;
-const {tourStart,tourStep,tourAction}=street57;
-const {roomEye}=street123;
-const {roomX,roomZ}=street56;
-const {dialYaw,wrapAngle}=street108;
-const {cameraRotation}=street120;
+const {tourStart,tourStep,tourAction}=street59;
+const {roomEye}=street125;
+const {roomX,roomZ}=street58;
+const {dialYaw,wrapAngle}=street110;
+const {cameraRotation}=street122;
 
 const smooth=t=>t*t*(3-2*t);
 const same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-8);
@@ -23857,11 +24171,11 @@ function workshopClips(gltf,writer,room,data,joints,article){
 return {spindlePose,workshopClips};
 })();
 // scripts/bibleCite/workshopModel.js
-const street125=(()=>{
-const {surface}=street99;
-const {exhibitNames}=street118;
-const {encodeWatchModel}=street120;
-const {spindlePose,workshopClips}=street124;
+const street127=(()=>{
+const {surface}=street101;
+const {exhibitNames}=street120;
+const {encodeWatchModel}=street122;
+const {spindlePose,workshopClips}=street126;
 
 function needsFrontage(models){
   for(const {vertices} of models){
@@ -23923,7 +24237,7 @@ function encodeWorkshop(scene,maps,frame,data,isolate=false){
 return {encodeWorkshop,needsFrontage};
 })();
 // src/game/watch/roomStories.js
-const street126=(()=>{
+const street128=(()=>{
 // Notes left by the resident craft crews, in street order. Each object
 // has one small observation about the work needed before that round ends.
 const artisanNotes={
@@ -24132,9 +24446,9 @@ const artisanNotes={
 return {artisanNotes};
 })();
 // src/game/watch/roomLabels.js
-const street127=(()=>{
-const {courtGlass}=street61;
-const {artisanNotes}=street126;
+const street129=(()=>{
+const {courtGlass}=street63;
+const {artisanNotes}=street128;
 const {watches}=street53;
 
 const bayNames=[
@@ -24161,7 +24475,7 @@ function displayLabels(plan,room,k){
     names:bayNames[k],
     titles:[post.name[k],plan.world,device.name[k]],
     notes:[
-      artisanNotes[key]?.[post.index][k]||t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
+      room.card.note?.[k]||artisanNotes[key]?.[post.index][k]||t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
         'Outside, the monument stands '+size+' m above its base. Look for it on level '+post.h+'.'),
       t(glass+' éclats éclairés. ',glass+' lit panes. ')+locale,
       t('Un cran à droite par molette. ','One clockwise notch per dial. ')+rules.join(' · ')
@@ -24172,13 +24486,13 @@ function displayLabels(plan,room,k){
 return {displayLabels};
 })();
 // scripts/bibleCite/workshopData.js
-const street128=(()=>{
-const {roomWidth,roomStep,roomX,roomY,roomZ}=street56;
-const {tourGuide,tourStart}=street57;
+const street130=(()=>{
+const {roomWidth,roomStep,roomX,roomY,roomZ}=street58;
+const {tourGuide,tourStart}=street59;
 const {watchNeedles,watchSolution,watches}=street53;
-const {exhibitNames}=street118;
-const {displayLabels}=street127;
-const {courtGlass}=street61;
+const {exhibitNames}=street120;
+const {displayLabels}=street129;
+const {courtGlass}=street63;
 
 const legend={'#':'mechanism','~':'water',o:'column',c:'cabinet',p:'planter',k:'shelf',
   S:'maquette',L:'glass',R:'gears','.':'aisle','+':'landing','@':'desk'};
@@ -24223,22 +24537,29 @@ function workshopVisit(data){
 return {workshopSurvey,workshopVisit};
 })();
 // scripts/bibleCite/workshopKit.js
-const street129=(()=>{
-const {png,sheet}=street114;
-const {watchCrest}=street115;
-const {paintRoomMap}=street116;
-const {encodeWorkshop,needsFrontage}=street125;
-const {workshopSurvey,workshopVisit}=street128;
-const {packPatternArchive}=street113;
+const street131=(()=>{
+const {png,sheet}=street116;
+const {watchCrest}=street117;
+const {paintRoomMap}=street118;
+const {encodeWorkshop,needsFrontage}=street127;
+const {workshopSurvey,workshopVisit}=street130;
+const {packPatternArchive}=street115;
 
 const stock={
   urn:['amphores tournées','turned amphorae'],lens:['lentilles montées','mounted lenses'],
   seed:['plants en pot','potted shoots'],clock:['pendules','clocks'],loom:['métiers à tisser','looms'],
-  folio:['livres reliés','bound volumes'],vault:['coffres','strongboxes']
+  folio:['livres reliés','bound volumes'],vault:['coffres','strongboxes'],
+  orrery:['planétaires','orreries'],radio:['postes de radio','radio sets'],stove:['poêles en fonte','iron stoves'],
+  drafting:['tables à dessin','drafting tables'],rack:['râteliers à outils','tool racks'],
+  aquarium:['aquariums','aquaria'],chimes:['carillons tubulaires','tube chimes'],
+  pump:['pompes à deux cylindres','twin-cylinder pumps'],basket:['paniers de fruits','fruit baskets']
 };
 const windows={
   arch:['arcade','arch'],screen:['claustra','lattice'],steps:['gradins','steps'],port:['hublot','porthole'],
-  lancet:['lancette','lancet'],radius:['rosace','rose'],truss:['ferme','truss'],leaf:['feuille','leaf']
+  lancet:['lancette','lancet'],radius:['rosace','rose'],truss:['ferme','truss'],leaf:['feuille','leaf'],
+  diamond:['losange','diamond'],horseshoe:['fer à cheval','horseshoe'],blinds:['persienne','louvres'],
+  moon:['lune','moon'],keyhole:['trou de serrure','keyhole'],comb:['peigne','comb'],
+  gable:['pignon','gable'],wave:['vague','wave']
 };
 
 function workshopNotes(data,lang){
@@ -24311,15 +24632,15 @@ async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfaces){
 return {workshopKit};
 })();
 // scripts/bibleCite/watchKit.js
-const street130=(()=>{
-const {png,sheet}=street114;
-const {workshopKit}=street129;
-const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street62;
-const {racePanorama}=street64;
-const {watchLight}=street108;
-const {paintWatchMap,watchCrest}=street115;
-const {encodeWatchModel,watchSurvey,watchMaps}=street120;
-const {packPatternArchive}=street113;
+const street132=(()=>{
+const {png,sheet}=street116;
+const {workshopKit}=street131;
+const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street64;
+const {racePanorama}=street66;
+const {watchLight}=street110;
+const {paintWatchMap,watchCrest}=street117;
+const {encodeWatchModel,watchSurvey,watchMaps}=street122;
+const {packPatternArchive}=street115;
 
 
 
@@ -24436,11 +24757,11 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
 return {png,sheet,watchPackage,watchSurfaces};
 })();
 // scripts/bibleCite/roofExport.js
-const street131=(()=>{
-const {packPatternArchive}=street113;
-const {png,sheet,watchSurfaces}=street130;
-const {encodeWatchModel}=street120;
-const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street112;
+const street133=(()=>{
+const {packPatternArchive}=street115;
+const {png,sheet,watchSurfaces}=street132;
+const {encodeWatchModel}=street122;
+const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street114;
 
 const fileCode=i=>'secteur-'+String(i).padStart(2,'0');
 
@@ -24534,11 +24855,11 @@ async function exportRoofs(job,kind,step=async()=>{},doc=document){
 return {exportRoofs,printRoofFrame};
 })();
 // scripts/bibleCite/roofRoom.js
-const street132=(()=>{
-const {frontageAtlas}=street62;
-const {watchLight}=street108;
-const {roofPainter,roofObject}=street112;
-const {printRoofFrame,exportRoofs}=street131;
+const street134=(()=>{
+const {frontageAtlas}=street64;
+const {watchLight}=street110;
+const {roofPainter,roofObject}=street114;
+const {printRoofFrame,exportRoofs}=street133;
 
 function roofRoom({by,t,lang,prefs,query,project,link}){
   const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
@@ -24703,8 +25024,8 @@ function roofRoom({by,t,lang,prefs,query,project,link}){
 return {roofRoom};
 })();
 // src/game/watch/roomNotebook.js
-const street133=(()=>{
-const {tourRecord}=street57;
+const street135=(()=>{
+const {tourRecord}=street59;
 
 // The two rounds can lead to the same building. A second window may
 // improve the record while another player is still walking. Never replace
@@ -24737,11 +25058,11 @@ function roomNotebook(win,book=false){
 return {roomNotebook};
 })();
 // src/game/watch/roomStudy.js
-const street134=(()=>{
-const {roomRoute,roomX,roomZ}=street56;
-const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street57;
-const {roomEye}=street123;
-const {cardinal,dialYaw,wrapAngle,clamp}=street108;
+const street136=(()=>{
+const {roomRoute,roomX,roomZ}=street58;
+const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street59;
+const {roomEye}=street125;
+const {cardinal,dialYaw,wrapAngle,clamp}=street110;
 
 const keys='URDL',steps=['forward','right','back','left'];
 const ease=t=>t*t*(3-2*t);
@@ -24979,9 +25300,9 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
 return {roomStudy};
 })();
 // src/game/watch/roomDesk.js
-const street135=(()=>{
-const {roomStudy}=street134;
-const {roomPlan}=street56;
+const street137=(()=>{
+const {roomStudy}=street136;
+const {roomPlan}=street58;
 const {watchNeedles,watchTurns,watches}=street53;
 
 // The puzzle state commits immediately. Only the visible shafts take time
@@ -25021,12 +25342,12 @@ function roomDesk(plan,post,dials,events={},notify){
 return {roomDesk};
 })();
 // src/game/watch/session.js
-const street136=(()=>{
+const street138=(()=>{
 const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street53;
-const {roomDesk}=street135;
-const {deskCamera}=street123;
-const {switchYaw,switchPitch}=street104;
-const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street108;
+const {roomDesk}=street137;
+const {deskCamera}=street125;
+const {switchYaw,switchPitch}=street106;
+const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street110;
 
 const directions='URDL',defaultPitch=-.086;
 const eased=t=>t*t*(3-2*t);
@@ -25324,11 +25645,11 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street137=(()=>{
-const {watchKey}=street136;
-const {roomPick}=street116;
-const {pickDial}=street123;
-const {watchMapPick}=street115;
+const street139=(()=>{
+const {watchKey}=street138;
+const {roomPick}=street118;
+const {pickDial}=street125;
+const {watchMapPick}=street117;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
@@ -25486,9 +25807,9 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/roomHud.js
-const street138=(()=>{
-const {paintRoomMap}=street116;
-const {displayLabels}=street127;
+const street140=(()=>{
+const {paintRoomMap}=street118;
+const {displayLabels}=street129;
 
 function roomHud(plan,k,root,refs,controls,set,label){
   const t=(a,b)=>k?b:a;
@@ -25570,7 +25891,7 @@ function roomHud(plan,k,root,refs,controls,set,label){
 return {roomHud};
 })();
 // src/game/watch/markup.js
-const street139=(()=>{
+const street141=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -25726,12 +26047,12 @@ function watchInterface(fr,lanterns=false){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street140=(()=>{
+const street142=(()=>{
 const {watchTurns,watches,watchNeedles}=street53;
-const {cardinal,dialYaw,wrapAngle}=street108;
-const {roomHud}=street138;
-const {watchInterface}=street139;
-const {watchCrest,paintWatchMap}=street115;
+const {cardinal,dialYaw,wrapAngle}=street110;
+const {roomHud}=street140;
+const {watchInterface}=street141;
+const {watchCrest,paintWatchMap}=street117;
 
 const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','pause','reset','complete'];
 const messages={
@@ -25942,11 +26263,11 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street141=(()=>{
+const street143=(()=>{
 const {colorRgba}=street12;
-const {precipitation,weatherVertices}=street65;
-const {AIR}=street66;
-const {projectWatchPoint,saturate}=street108;
+const {precipitation,weatherVertices}=street67;
+const {AIR}=street68;
+const {projectWatchPoint,saturate}=street110;
 
 const weatherScale=.089;
 const smooth=t=>t*t*(3-2*t);
@@ -26041,7 +26362,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street142=(()=>{
+const street144=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -26115,14 +26436,192 @@ function rasterSize(width,height,profile,ratio=1){
 
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
-// src/game/watch/roomCabinets.js
-const street143=(()=>{
+// src/game/watch/roomFurnishings.js
+const street145=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
-const {courtGlass}=street61;
+const {lathe,ring,star}=street119;
+
+// Each piece sits on the existing brass base at +.258 m. A display fits
+// a single 1.4 m tile from all four approaches, including the raised aisles.
+function orrery(m,p){
+  cylinder(m,0,.252,0,.391,.185,p.iron,8,.164);
+  cylinder(m,0,.433,0,.108,.976,p.rim,8);
+  for(const [h,r] of [[.481,.204],[.954,.143],[1.281,.17]]){
+    cylinder(m,0,h,0,r,.067,p.brass,8);
+  }
+  ring(m,0,1.482,-.047,.58,.048,.077,p.rim,16);
+  globe(m,0,1.482,0,.205,.205,.205,p.fire,9,6);
+  for(const [x,y,z,r,c] of [
+    [.456,1.209,.207,.092,p.blue],[-.387,1.635,.195,.133,p.steel],
+    [.226,1.848,-.182,.07,p.rim],[-.176,1.211,-.379,.076,p.ivory]
+  ]){
+    beam(m,[0,1.482,0],[x,y,z],.019,p.brass);
+    globe(m,x,y,z,r,r,r,c,7,4);
+  }
+  star(m,0,2.079,.077,.112,p.blue);
+}
+
+function radio(m,p){
+  box(m,0,.258,0,1.01,.44,.753,p.wall);
+  for(const s of [-1,1]){
+    box(m,.452*s,.389,0,.101,.988,.87,p.brass);
+    box(m,.502*s,.604,0,.081,.394,.69,p.steel);
+    beam(m,[s*.157,1.406,-.17],[s*.46,1.95,-.14],.021,p.iron);
+    globe(m,s*.46,1.95,-.14,.046,.046,.046,p.rim,6,3);
+  }
+  box(m,0,.634,0,.93,.761,.833,p.iron);
+  box(m,0,1.061,.42,.687,.22,.043,p.dial);
+  for(let i=0;i<9;i++){
+    box(m,(i-4)*.068,1.081,.452,.021,.058+(i%4)*.023,.024,i===5?p.fire:p.mint);
+  }
+  for(const s of [-1,1]){
+    lathe(m,s*.301,.853,.41,.109,.094,p.rim,10);
+    lathe(m,s*.301,.853,.48,.076,.065,p.dial,10);
+  }
+  for(let i=0;i<4;i++)box(m,0,.741+i*.067,.439,.28,.028,.034,p.brass);
+}
+
+function stove(m,p){
+  for(const s of [-1,1])for(const q of [-1,1]){
+    beam(m,[s*.331,.268,q*.331],[s*.224,.63,q*.224],.051,p.iron);
+  }
+  cylinder(m,0,.547,0,.423,.757,p.iron,8,.386);
+  for(const y of [.496,1.271])cylinder(m,0,y,0,.47,.091,p.brass,8);
+  box(m,0,.652,.344,.589,.543,.124,p.brick);
+  box(m,0,.709,.416,.477,.441,.047,p.fire);
+  for(let i=-1;i<=1;i++)box(m,i*.127,.678,.443,.043,.481,.064,p.iron);
+  box(m,0,.931,.458,.516,.04,.074,p.iron);
+  cylinder(m,0,1.349,-.116,.267,.192,p.iron,8,.172);
+  cylinder(m,0,1.537,-.116,.163,.554,p.iron,8);
+  for(const h of [1.617,2.031])cylinder(m,0,h,-.116,.189,.067,p.rim,8);
+  cylinder(m,0,2.093,-.116,.14,.006,p.dial,8);
+}
+
+function drafting(m,p){
+  for(const s of [-1,1]){
+    for(const d of [-1,1])beam(m,[s*.412,.261,d*.386],[s*.412,1.121,0],.05,p.brass);
+    box(m,s*.403,.533,0,.088,.088,.596,p.iron);
+  }
+  box(m,0,1.09,0,1.179,.093,.891,p.brick);
+  box(m,-.07,1.185,.047,.717,.021,.631,p.ivory);
+  for(const [x,z,w] of [[-.096,-.151,.472],[-.141,-.044,.378],[-.221,.088,.253]]){
+    box(m,x,1.206,z,w,.011,.029,p.steel);
+  }
+  for(const s of [-1,1]){
+    beam(m,[s*.422,1.218,-.328],[s*.422,1.218,.321],.057,p.trim);
+  }
+  box(m,.391,1.186,-.297,.213,.143,.208,p.ink);
+  for(let i=0;i<3;i++){
+    beam(m,[.39,1.268,-.309],[.301+i*.1,1.587+i*.059,-.391+i*.068],.022,i===1?p.amber:p.ivory);
+  }
+  beam(m,[-.34,1.23,.3],[.121,1.23,-.187],.022,p.accent);
+  beam(m,[.121,1.23,-.187],[.196,1.23,.247],.022,p.rim);
+}
+
+function rack(m,p){
+  box(m,0,.26,0,1.077,.24,.658,p.brick);
+  for(const s of [-1,1]){
+    box(m,.477*s,.455,0,.103,1.216,.36,p.brass);
+    box(m,.477*s,1.604,0,.13,.154,.391,p.iron);
+  }
+  for(const z of [-.103,.103])box(m,0,1.319,z,1.119,.133,.107,p.iron);
+  for(let i=-1;i<=1;i++){
+    const x=i*.289,y=1.817+.159*i;
+    cylinder(m,x,.487,0,.047,y-.487,p.trim,6);
+    cylinder(m,x,y-.123,0,.068,.174,p.rim,6);
+    if(!i){
+      box(m,x,y,-.007,.219,.209,.523,p.iron);
+      box(m,x,y-.019,.239,.158,.253,.057,p.rim);
+    }else if(i>0){
+      ring(m,x,y+.095,-.054,.151,.041,.108,p.steel,10);
+    }else{
+      bevel(m,x,y,0,.237,.282,.122,.591,p.steel);
+      box(m,x,y,0,.244,.041,.127,p.rim);
+    }
+  }
+}
+
+function aquarium(m,p){
+  bevel(m,0,.252,0,.941,.63,.866,.816,p.wall);
+  for(const h of [.851,1.713])box(m,0,h,0,1.116,.104,.911,p.brass);
+  box(m,0,.947,-.413,1.054,.779,.066,p.dial);
+  box(m,0,.946,0,.94,.045,.882,p.enamel);
+  box(m,0,1.679,0,1.035,.037,.882,p.blue);
+  for(const s of [-1,1]){
+    for(const z of [-.4,.4])box(m,s*.489,.944,z,.062,.784,.074,p.rim);
+    const y=1.309+.144*s,x=.134*s,z=.125*s,c=s<0?p.fire:p.mint;
+    globe(m,x,y,z,.192,.088,.085,c,8,4);
+    tri(m,[x-.134*s,y,z],[x-.295*s,y+.103,z],[x-.295*s,y-.103,z],p.trim);
+    lathe(m,x+.109*s,y+.023,z+.053,.021,.027,p.dial,6);
+    for(let i=0;i<3;i++){
+      const u=s*(.267+i*.063);
+      beam(m,[u,.991,-.214],[u-.052,1.125+.11*i,-.309],.028,p.mint);
+    }
+  }
+}
+
+function chimes(m,p){
+  cylinder(m,0,.254,0,.417,.218,p.wall,8,.296);
+  cylinder(m,0,.467,-.142,.092,1.446,p.brass,8);
+  cylinder(m,0,1.897,-.142,.128,.071,p.rim,8,.063);
+  box(m,0,1.807,0,1.107,.11,.364,p.iron);
+  for(let i=-2;i<=2;i++){
+    const x=i*.224,y=.722+.143*Math.abs(i);
+    cylinder(m,x,1.567+.033*i,.093,.017,.302-.033*i,p.ivory,5);
+    cylinder(m,x,y,.093,.073,1.596+.032*i-y,i%2?p.steel:p.brass,8);
+    cylinder(m,x,y-.038,.093,.093,.094,p.rim,8);
+    globe(m,x,y-.097,.097,.046,.048,.047,i%2?p.blue:p.fire,6,3);
+  }
+  star(m,0,1.869,.203,.093,p.fire);
+}
+
+function pump(m,p){
+  for(const s of [-1,1]){
+    cylinder(m,s*.274,.243,0,.22,.975,p.steel,10);
+    for(const y of [.312,.916,1.194])cylinder(m,s*.274,y,0,.239,.066,p.rim,10);
+    cylinder(m,s*.274,1.25,0,.206,.161,p.iron,8,.096);
+    beam(m,[s*.274,1.381,0],[0,1.682,0],.066,p.brass);
+  }
+  lathe(m,0,1.703,-.135,.311,.326,p.brass,12);
+  lathe(m,0,1.703,.189,.276,.037,p.ivory,12);
+  for(let j=0;j<=4;j++){
+    const a=2.76*(j-2)/4,x=.213*Math.sin(a),y=.213*Math.cos(a);
+    beam(m,[x*.732,1.703+y*.732,.238],[x,1.703+y,.238],.017,p.ink);
+  }
+  beam(m,[0,1.703,.257],[-.117,1.832,.257],.015,p.rose);
+  ring(m,.277,.797,.243,.208,.037,.069,p.accent,10);
+  for(let i=0;i<3;i++){
+    beam(m,[.277,.797,.274],[.277+.185*Math.sin(i*2.094),.797+.185*Math.cos(i*2.094),.274],.025,p.rim);
+  }
+  lathe(m,.277,.797,.169,.049,.153,p.iron,8);
+}
+
+function basket(m,p){
+  cylinder(m,0,.256,0,.343,.691,p.brick,10,.526);
+  for(let i=0;i<4;i++)cylinder(m,0,.282+i*.203,0,.378+i*.054,.063,p.trim,10,.39+i*.054);
+  for(let i=0;i<8;i++){
+    const a=(i+.5)*Math.PI/4,x=Math.sin(a),z=Math.cos(a);
+    beam(m,[x*.353,.291,z*.353],[x*.511,.942,z*.511],.019,p.brass);
+    globe(m,x*.332,.987+(i%3)*.035,z*.332,.146,.146,.146,i%2?p.amber:p.accent,6,4);
+  }
+  ring(m,0,1.097,-.029,.491,.049,.073,p.brass,14);
+  for(const s of [-1,1])globe(m,.145*s,1.135,.073*s,.184,.174,.177,p.mint,7,4);
+  globe(m,0,1.291,-.018,.124,.129,.124,p.fire,6,3);
+}
+
+const cabinetPieces={orrery,radio,stove,drafting,rack,aquarium,chimes,pump,basket};
+
+return {cabinetPieces};
+})();
+// src/game/watch/roomCabinets.js
+const street146=(()=>{
+const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
+const {cabinetPieces}=street145;
+const {courtGlass}=street63;
 const {watches}=street53;
-const {roomJoint}=street121;
-const {roomX,roomZ,roomNext,roomWalkable}=street56;
-const {star,lathe,raisedNumber,cog,radial,compassAngle}=street117;
+const {roomJoint}=street123;
+const {roomX,roomZ,roomNext,roomWalkable}=street58;
+const {star,lathe,raisedNumber,cog,radial,compassAngle}=street119;
 
 function folio(m,p){
   box(m,0,.259,0,1.015,1.597,.409,p.brick);
@@ -26222,7 +26721,7 @@ function lens(m,p){
   for(const z of [-.482,-.126,.31])lathe(m,0,1.713,z,.275+z*.098,.078,p.rim,10);
   lathe(m,0,1.713,.393,.276,.058,p.blue,12);
 }
-const furniture={folio,seed:planter,loom:spool,urn:vessel,clock:timepiece,lens,vault};
+const furniture={...cabinetPieces,folio,seed:planter,loom:spool,urn:vessel,clock:timepiece,lens,vault};
 
 function openSide(room,tile){
   // Face the longest clear run of floor. The display numbers are repeated
@@ -26337,11 +26836,11 @@ function roomDisplays(groups,room,street,p,lights){
 return {roomCabinet,roomDisplays};
 })();
 // src/game/watch/roomWorks.js
-const street144=(()=>{
+const street147=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
-const {roomJoint}=street121;
-const {cog,ring,star,lathe}=street117;
-const {dialCentres}=street122;
+const {roomJoint}=street123;
+const {cog,ring,star,lathe}=street119;
+const {dialCentres}=street124;
 
 // Every dial drives a different, visible axis above the console. Unless
 // noted otherwise the shafts turn clockwise when seen from the aisle.
@@ -26586,15 +27085,15 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street145=(()=>{
+const street148=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street13;
-const {instanceMap,material,mixColor,surface}=street99;
-const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street56;
-const {compassAngle,roomEnamel,star,ring}=street117;
-const {roomCabinet,roomDisplays}=street143;
-const {roomConsole}=street122;
-const {roomWorks}=street144;
-const {roomArticulate,roomJoint}=street121;
+const {instanceMap,material,mixColor,surface}=street101;
+const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street58;
+const {compassAngle,roomEnamel,star,ring}=street119;
+const {roomCabinet,roomDisplays}=street146;
+const {roomConsole}=street124;
+const {roomWorks}=street147;
+const {roomArticulate,roomJoint}=street123;
 
 const basin=-.312;
 
@@ -26756,6 +27255,114 @@ function windowBay(m,p,kind){
       }
       break;
     }
+    case 'diamond':{
+      for(const s of [-1,1]){
+        for(const y of [1.209,4.228]){
+          edge(0,y,s*1.229,2.721,.081,p.iron);
+          edge(0,y,s*.74,2.721,.032,p.rim);
+        }
+        edge(s*1.29,1.229,s*1.29,4.297);
+      }
+      edge(-1.302,2.721,1.302,2.721,.055,p.brass);
+      star(m,0,2.721,.106,.227,p.fire);
+      break;
+    }
+    case 'horseshoe':{
+      for(const side of [-1,1]){
+        let low;
+        for(let i=0;i<9;i++){
+          const a=i*Math.PI*.69/8,x=side*Math.sin(a)*1.187,y=3.012+Math.cos(a)*1.139;
+          if(low){
+            edge(low.x,low.y,x,y,.113,p.iron);
+            const above=low.y>y&&Math.abs(low.x)<=Math.abs(x);
+            const z=-.134;
+            if(above){
+              quad(m,[low.x,low.y,z],[x,y,z],[x,4.324,z],[low.x,4.324,z],p.wall);
+            }
+          }
+          if(!(i%2))box(m,x,y-.061,.167,.122,.127,.064,p.rim);
+          low={x,y};
+        }
+        const outer=1.327-Math.abs(low.x);
+        box(m,side*(1.327-outer/2),1.186,-.094,outer,low.y-1.153,.36,p.brick);
+        edge(low.x,1.189,low.x,low.y,.078,p.rim);
+      }
+      edge(-1.273,1.52,1.273,1.52,.045,p.accent);
+      break;
+    }
+    case 'blinds':{
+      const sill=1.417;
+      for(let j=0;j<7;j++){
+        const y=sill+j*.427;
+        box(m,0,y,0,2.571,.084,.307,p.steel);
+        box(m,0,y+.024,.154,2.594,.046,.054,j===4?p.blue:p.brass);
+      }
+      for(const q of [-1,1])edge(.967*q,1.176,.967*q,4.298,.028,p.iron);
+      break;
+    }
+    case 'moon':{
+      for(let i=-1;i<=1;i++)edge(1.11*i,1.193,1.11*i,4.269,.051,p.iron);
+      ring(m,0,2.753,.094,.92,.075,.123,p.rim,18);
+      ring(m,.099,2.803,.153,.746,.028,.079,p.ivory,16);
+      edge(-1.331,1.684,1.331,1.684,.072,p.brick);
+      edge(-1.331,3.83,1.331,3.83,.072,p.brick);
+      for(const s of [-1,1])star(m,.741*s,1.437,.121,.137,p.fire);
+      break;
+    }
+    case 'keyhole':{
+      const x=1.313;
+      for(const s of [-1,1]){
+        box(m,s*.949,1.181,-.122,.761,1.228,.314,p.wall);
+        edge(.578*s,1.197,.578*s,2.403,.073,p.rim);
+        edge(.578*s,2.403,.895*s,2.817,.069,p.rim);
+        edge(.895*s,2.817,.895*s,3.623,.077,p.rim);
+        edge(.895*s,3.623,.303*s,4.227,.079,p.rim);
+        edge(s*x,2.379,.895*s,2.817,.052,p.iron);
+        edge(s*x,3.917,.895*s,3.623,.052,p.iron);
+      }
+      edge(-.329,4.226,.329,4.226,.079,p.rim);
+      ring(m,0,3.131,.107,.316,.06,.066,p.iron,12);
+      edge(0,3.408,0,4.247,.037,p.brass);
+      break;
+    }
+    case 'comb':{
+      for(let j=-4;j<=4;j++){
+        const x=j*.276,y=3.954-Math.abs(j)*.338;
+        box(m,x,1.176,0,.129,y-1.176,.176,p.iron);
+        box(m,x,1.193,.104,.062,y-1.345,.077,p.brass);
+        box(m,x,y-.114,.037,.189,.146,.271,j%2?p.fire:p.rim);
+      }
+      edge(-1.322,1.531,1.322,1.531,.067,p.accent);
+      break;
+    }
+    case 'gable':{
+      for(const s of [-1,1]){
+        for(const y of [2.822,3.349,4.223]){
+          edge(0,y,1.338*s,y-.799,.077,y>4?p.iron:p.brass);
+        }
+        edge(s*.643,1.174,s*.643,3.861,.058,p.brick);
+        edge(s*1.308,1.593,s*.657,2.29,.056,p.iron);
+      }
+      edge(0,1.167,0,4.272,.064,p.brass);
+      box(m,0,3.534,.078,.164,.292,.112,p.blue);
+      break;
+    }
+    case 'wave':{
+      for(let j=0;j<3;j++){
+        const h=1.664+1.043*j;
+        let y=h;
+        for(let i=1;i<=12;i++){
+          const x=-1.321+i*.22,v=h+.264*Math.sin(i*Math.PI/6);
+          edge(x-.22,y,x,v,.05,j===1?p.enamel:p.rim);
+          y=v;
+        }
+      }
+      for(const s of [-1,1]){
+        edge(s*.653,1.203,s*.653,4.3,.037,p.iron);
+        globe(m,.653*s,2.707-s*.264,.127,.09,.09,.077,p.blue,6,3);
+      }
+      break;
+    }
     case 'leaf':{
       for(const s of [-1,1]){
         edge(0,1.211,s*1.128,2.884,.054,p.accent);
@@ -26859,13 +27466,13 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street146=(()=>{
-const {REFLECTION}=street66;
-const {surface}=street99;
-const {waterLine}=street107;
-const {watchView}=street108;
-const {watchGBuffer,rasterWatch}=street109;
-const {shadeWatch}=street111;
+const street149=(()=>{
+const {REFLECTION}=street68;
+const {surface}=street101;
+const {waterLine}=street109;
+const {watchView}=street110;
+const {watchGBuffer,rasterWatch}=street111;
+const {shadeWatch}=street113;
 
 // Give the handheld fallback one small reflection target. It is local to
 // this street and contains only the light arriving from above the basin.
@@ -26893,7 +27500,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street147=(()=>{
+const street150=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -26927,7 +27534,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street148=(()=>{
+const street151=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -27090,8 +27697,8 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street149=(()=>{
-const {OPTICS}=street66;
+const street152=(()=>{
+const {OPTICS}=street68;
 
 // Materials come from mesh.surface. The same geometry is reused across
 // colour, the one-sided planar mirror and the dynamic sun depth pass.
@@ -27326,18 +27933,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street150=(()=>{
-const {frontageMaps,facadeWidth}=street62;
+const street153=(()=>{
+const {frontageMaps,facadeWidth}=street64;
 const {colorRgba,multiply4,scale4}=street12;
-const {makeMirror,freeMirror,surfaceTexture}=street147;
-const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street66;
-const {LightBloom}=street148;
-const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street65;
-const {lightPart}=street104;
-const {waterLine}=street107;
-const {weatherScale}=street141;
-const {watchView}=street108;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street149;
+const {makeMirror,freeMirror,surfaceTexture}=street150;
+const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street68;
+const {LightBloom}=street151;
+const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street67;
+const {lightPart}=street106;
+const {waterLine}=street109;
+const {weatherScale}=street143;
+const {watchView}=street110;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street152;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -27643,21 +28250,21 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street151=(()=>{
-const {watchPrecipitation,watchResolve}=street141;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street142;
-const {sceneEffects,RELIEF,AIR,REFLECTION}=street66;
-const {lightPart}=street104;
-const {buildWatchStreet}=street107;
-const {buildExhibit,exhibitView}=street118;
-const {buildWatchRoom}=street145;
-const {roomArticulate}=street121;
-const {watchTextures,watchView,watchLight}=street108;
-const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street109;
-const {backdropData,shadeWatch}=street111;
-const {lightHeights,watchLightField}=street110;
-const {watchReflection}=street146;
-const {buildWatchGL}=street150;
+const street154=(()=>{
+const {watchPrecipitation,watchResolve}=street143;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street144;
+const {sceneEffects,RELIEF,AIR,REFLECTION}=street68;
+const {lightPart}=street106;
+const {buildWatchStreet}=street109;
+const {buildExhibit,exhibitView}=street120;
+const {buildWatchRoom}=street148;
+const {roomArticulate}=street123;
+const {watchTextures,watchView,watchLight}=street110;
+const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street111;
+const {backdropData,shadeWatch}=street113;
+const {lightHeights,watchLightField}=street112;
+const {watchReflection}=street149;
+const {buildWatchGL}=street153;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving,study=false){
   // Supersample a still exhibit or a desk on small screens. Stop when a
@@ -27844,12 +28451,12 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street152=(()=>{
-const {roomNotebook}=street133;
-const {watchSession}=street136;
-const {watchControls}=street137;
-const {watchHud}=street140;
-const {mountWatchDisplay}=street151;
+const street155=(()=>{
+const {roomNotebook}=street135;
+const {watchSession}=street138;
+const {watchControls}=street139;
+const {watchHud}=street142;
+const {mountWatchDisplay}=street154;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -27951,13 +28558,13 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street153=(()=>{
-const {workshopPass,linkPass,passQuery}=street58;
-const {roofRoom}=street132;
-const {watchPackage}=street130;
+const street156=(()=>{
+const {workshopPass,linkPass,passQuery}=street60;
+const {roofRoom}=street134;
+const {watchPackage}=street132;
 const {horizonWorlds}=street16;
 const {watchPlan,watchRecord,storeWatch}=street53;
-const {mountWatch}=street152;
+const {mountWatch}=street155;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

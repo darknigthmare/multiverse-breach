@@ -1,3 +1,4 @@
+import { workshopExhibits } from './roomExhibits.js';
 import { ridgeWorks } from '../mosaicRidgeStories.js';
 
 // Four fitting bays per room, in order NW, NE, SW, SE. Each list gives
@@ -90,6 +91,11 @@ export function roomCard(view,post){
   const key=view.key;
   const number=catalogue.get(key)[post.index],digits=number.toString(5).padStart(4,'0');
   const spots=bays[post.code].map((row,i)=>row[Number(digits[i])]);
+  const record=workshopExhibits[key]?.[post.index];
+  if(record){
+    const [order,stock,opening,fr,en]=record;
+    return {spots,stock,opening,address:digits,order,note:[fr,en]};
+  }
   const family=firstCabinets[key]?.slice(1)||finishes[view.biome]||['folio','arch'];
   return {spots,stock:family[0],opening:family[1],address:digits};
 }

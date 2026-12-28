@@ -8,11 +8,18 @@ import { packPatternArchive } from '../bibleCostumes/packPatterns.js';
 const stock={
   urn:['amphores tournées','turned amphorae'],lens:['lentilles montées','mounted lenses'],
   seed:['plants en pot','potted shoots'],clock:['pendules','clocks'],loom:['métiers à tisser','looms'],
-  folio:['livres reliés','bound volumes'],vault:['coffres','strongboxes']
+  folio:['livres reliés','bound volumes'],vault:['coffres','strongboxes'],
+  orrery:['planétaires','orreries'],radio:['postes de radio','radio sets'],stove:['poêles en fonte','iron stoves'],
+  drafting:['tables à dessin','drafting tables'],rack:['râteliers à outils','tool racks'],
+  aquarium:['aquariums','aquaria'],chimes:['carillons tubulaires','tube chimes'],
+  pump:['pompes à deux cylindres','twin-cylinder pumps'],basket:['paniers de fruits','fruit baskets']
 };
 const windows={
   arch:['arcade','arch'],screen:['claustra','lattice'],steps:['gradins','steps'],port:['hublot','porthole'],
-  lancet:['lancette','lancet'],radius:['rosace','rose'],truss:['ferme','truss'],leaf:['feuille','leaf']
+  lancet:['lancette','lancet'],radius:['rosace','rose'],truss:['ferme','truss'],leaf:['feuille','leaf'],
+  diamond:['losange','diamond'],horseshoe:['fer à cheval','horseshoe'],blinds:['persienne','louvres'],
+  moon:['lune','moon'],keyhole:['trou de serrure','keyhole'],comb:['peigne','comb'],
+  gable:['pignon','gable'],wave:['vague','wave']
 };
 
 export function workshopNotes(data,lang){
