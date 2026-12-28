@@ -4,6 +4,7 @@ import { makeMirror,freeMirror,surfaceTexture } from '../planarReflection.js';
 import { AIR,BLOOM,REFLECTION,RELIEF,effectUniforms } from '../sceneOptics.js';
 import { LightBloom } from '../lightBloom.js';
 import { precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT } from '../sceneDaylight.js';
+import { lightPart } from './lanternState.js';
 import { waterLine } from './streets.js';
 import { weatherScale } from './resolve.js';
 import { watchView } from './view.js';
@@ -111,7 +112,7 @@ export function buildWatchGL(gl,scene,textures){
   const link=(...args)=>{
     const pass=program(gl,...args);programs.push(pass);return pass;
   };
-  let main,sky,depth,drops,screen,rain,groups,front,field,grain,panorama;
+  let main,sky,depth,drops,screen,rain,groups,front,field,blue,grain,panorama;
   const {zone,atlas,detail,backdrop}=textures;
   try{
     gl.activeTexture(gl.TEXTURE0);
@@ -121,14 +122,22 @@ export function buildWatchGL(gl,scene,textures){
     drops=link(SKY_PARTICLE_VERTEX,'precision mediump float;\n'+SKY_PARTICLE_FRAGMENT,['aOrigin','aCorner']);
     screen=vbo(new Float32Array([-1,-1,3,-1,-1,3]));
     rain=vbo(weatherVertices());
-    if(angle)groups=scene.models.map(m=>({data:vbo(m.vertices),poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
+    if(angle)groups=scene.models.map(m=>({when:m.when,data:vbo(m.vertices),poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
     else{
-      const data=expandWatchModels(scene.models);
+      // Keep switch arms and retractable light gates out of the static
+      // batch so that a change of flame never requires a new upload.
+      const fixed=scene.models.filter(m=>!m.when);
+      const data=expandWatchModels(fixed);
       groups=[{data:vbo(data),n:data.length/10}];
+      for(const m of scene.models)if(m.when){
+        const part=expandWatchModels([m]);
+        groups.push({when:m.when,data:vbo(part),n:part.length/10});
+      }
     }
     if(!atlas)throw Error('Watch frontage');
     front=texture(frontageMaps(atlas.data),facadeWidth,facadeWidth,true);
     field=texture(new Uint8Array(zone.field.buffer),zone.size,zone.size);
+    if(zone.blue)blue=texture(new Uint8Array(zone.blue.field.buffer),zone.size,zone.size);
     grain=texture(detail.tile,detail.size,detail.size,true,true);
     panorama=texture(backdrop,1,1,Boolean(backdrop));
     gl.disable(gl.CULL_FACE);
@@ -145,12 +154,13 @@ export function buildWatchGL(gl,scene,textures){
     gl.bindTexture(gl.TEXTURE_2D,id);
     gl.uniform1i(name,unit);
   }
-  function geometry(){
+  function geometry(options){
     if(!angle){
       gl.disableVertexAttribArray(3);gl.disableVertexAttribArray(4);
       gl.vertexAttrib3f(3,0,0,0);gl.vertexAttrib2f(4,1,0);
     }
     for(const group of groups){
+      if(!lightPart(group.when,options))continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,group.data);
       attribute(0,3,40,0);attribute(1,3,40,12);attribute(2,4,40,24);
       if(angle){
@@ -239,10 +249,10 @@ export function buildWatchGL(gl,scene,textures){
     gl.uniform1f(u.uPlane,waterLine);
     gl.uniform1f(u.uPixel,shadow?1/shadow.w:0);
     gl.uniform1f(u.uRain,Number(light.weather==='rain'));
-    sample(u.uFront,0,front);sample(u.uField,1,field);sample(u.uDetail,2,grain);
+    sample(u.uFront,0,front);sample(u.uField,1,options.phase&&blue?blue:field);sample(u.uDetail,2,grain);
     sample(u.uShadow,3,shadow?.color||field);
     sample(u.uSea,4,!mirror&&reflection?reflection.color:grain);
-    geometry();
+    geometry(options);
   }
   function weather(view,light,options){
     const data=precipitation[light.weather];
@@ -268,12 +278,12 @@ export function buildWatchGL(gl,scene,textures){
     if(shadow){
       // A paused or fixed sky need not redraw a static shadow map. Leaves
       // in wind update on a separate 10 Hz cadence.
-      const key=[...light.sun.map(t=>Math.round(t*780)),!still&&mask&AIR?Math.floor(seconds*10):0].join();
+      const key=[options.phase,scene.plan.lanterns?options.index:0,...light.sun.map(t=>Math.round(t*780)),!still&&mask&AIR?Math.floor(seconds*10):0].join();
       if(key!==depthKey){
         target(shadow);
         gl.useProgram(depth.id);pose(depth.u,view,light,options);
         gl.uniform1f(depth.u.uDepth,1);
-        geometry();depthKey=key;
+        geometry(options);depthKey=key;
       }
     }
     if(reflection)paint(watchMirrorView(view),light,options,true);

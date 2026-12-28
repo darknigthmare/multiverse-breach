@@ -32,7 +32,7 @@ export function mountWatch(root,plan,options){
     const still=data.gameMotion==='reduced'||Boolean(media?.matches);
     const stopped=snap.frozen||snap.panel!=='walk';
     const canvas=display.draw(session.camera(),{
-      index:snap.s.index,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
+      index:snap.s.index,phase:snap.s.phase,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
     },data,now,photo);
     hud.sync(snap);
     return canvas;
@@ -41,7 +41,7 @@ export function mountWatch(root,plan,options){
     if(dead||session.snapshot().frozen)return;
     if(action==='photo'){
       const canvas=paint(win.performance.now(),true);
-      if(canvas)downloadWatch(canvas,plan.id,ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
+      if(canvas)downloadWatch(canvas,plan.id+(plan.lanterns?'-allumeurs':''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
     }else session.send(action);
     if(!dead)hud.sync(session.snapshot());
   }

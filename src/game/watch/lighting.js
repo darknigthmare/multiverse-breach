@@ -41,11 +41,18 @@ export function lightHeights(instances,size,sun=[0,1,0]){
   return {size,data,sx,sz,scale,off};
 }
 
-export function watchLamps(scene){
+export function watchLamps(scene,phase=0){
   const lights=scene.lamps.map(([x,y,z])=>[x,y,z,6.65,0]);
   const {plan}=scene,s=plan.street;
   for(const tile of s.bridges)lights.push([east(tile),s.height[tile]*rise+2.9,south(tile),7.3,1]);
   for(const post of plan.posts)lights.push([east(post.at),post.h*rise+1.91,south(post.at)-2.46,5.1,0]);
+  if(plan.lanterns){
+    const shift=phase?.107:-.107;
+    for(const tile of plan.switches)lights.push([
+      east(tile)+Math.SQRT1_2*(.737+shift),s.height[tile]*rise+1.251,
+      south(tile)+Math.SQRT1_2*(shift-.737),3.85,phase,.177
+    ]);
+  }
   lights.push(...scene.welcome);
   return lights;
 }
@@ -54,7 +61,7 @@ export function watchLamps(scene){
 // the local roof height, keeping a contact shadow off an upper surface.
 export function watchLightField(scene,instances,size=512){
   const {scale,off,data}=lightHeights(instances,size);
-  const lamps=watchLamps(scene),field=new Uint8ClampedArray(size*size*4);
+  const field=new Uint8ClampedArray(size*size*4);
   const narrow=Math.max(1,Math.round(scale*.55)),wide=Math.max(narrow+1,Math.round(scale*1.52));
   for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){
     const i=x+y*size,h=data[i];
@@ -68,14 +75,22 @@ export function watchLightField(scene,instances,size=512){
     field[i*4]=Math.max(108,255*(1-occlusion));
     field[i*4+3]=Math.round((h+8)*8);
   }
-  for(const [x,,z,r,c] of lamps){
-    const u=off+x*scale,v=off+z*scale,d=r*scale;
-    for(let py=Math.floor(v-d);py<=v+d;py++)for(let px=Math.floor(u-d);px<=u+d;px++){
-      const t=((px-u)**2+(py-v)**2)/(d*d);
-      if(t<1)field[(py*size+px)*4+c+1]+=234*(1-t)*(1-t)/(1+t*3);
+  function illuminate(bytes,phase){
+    const lamps=watchLamps(scene,phase);
+    for(const [x,,z,r,c] of lamps){
+      const u=off+x*scale,v=off+z*scale,d=r*scale;
+      for(let py=Math.floor(v-d);py<=v+d;py++)for(let px=Math.floor(u-d);px<=u+d;px++){
+        const t=((px-u)**2+(py-v)**2)/(d*d);
+        if(t<1)bytes[(py*size+px)*4+c+1]+=234*(1-t)*(1-t)/(1+t*3);
+      }
     }
+    return {size,scale,off,field:bytes,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
   }
-  return {size,scale,off,field,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
+  // Reuse the same contact scan for the two states of the street.
+  const blue=scene.plan.lanterns?illuminate(field.slice(),1):null;
+  const zone=illuminate(field,0);
+  if(blue)zone.blue=blue;
+  return zone;
 }
 
 export function watchShadow(map,x,y,z){
@@ -92,13 +107,13 @@ export function watchShadow(map,x,y,z){
 // roof, wall or step. A radius in metres keeps apparent size consistent.
 export function watchGlow(buf,view,zone,light){
   const {rgba,w,h,depth}=buf;
-  for(const [x,y,z,,cool] of zone.lamps){
+  for(const [x,y,z,,cool,radius=.97] of zone.lamps){
     const p=projectWatchPoint(view,x,y,z);
     if(!p||p[2]>57)continue;
     const [a,b,d]=p;
     const u=Math.floor(a),v=Math.floor(b);
     if(u<0||v<0||u>=w||v>=h||depth[v*w+u]*(d-.57)>1)continue;
-    const r=Math.max(3,view.focus*.97/d);
+    const r=Math.max(3,view.focus*radius/d);
     const color=cool?zone.mint:zone.amber;
     const amplitude=(.215+.672*light.night)*saturate((57-d)/31);
     for(let py=Math.max(0,Math.floor(b-r));py<=Math.min(h-1,b+r);py++){

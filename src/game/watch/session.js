@@ -2,6 +2,7 @@ import {
   watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,
   watchLimit,watchRoute,watchTurns,watchSolution,onLever
 } from './round.js';
+import { switchYaw,switchPitch } from './lanternState.js';
 import { cardinal,dialYaw,wrapAngle,walkEye,clamp } from './view.js';
 
 const directions='URDL',defaultPitch=-.086;
@@ -73,7 +74,7 @@ export function watchSession(plan,entry,events={}){
     if(before.at!==s.at){
       const angle=auto?dialYaw(directions.indexOf(key)):yaw;
       if(s.at===target()&&auto&&onLever(plan,s)){
-        moveView(before.at,angle,-.61,289);
+        moveView(before.at,switchYaw,switchPitch,289);
       }else if(s.at===target()&&auto&&plan.posts[s.index]){
         moveView(before.at,0,defaultPitch,289);
       }else moveView(before.at,angle,auto?defaultPitch:pitch,auto?201:227);
@@ -82,7 +83,7 @@ export function watchSession(plan,entry,events={}){
       selected=0;
       if(s.inside){yaw=0;pitch=defaultPitch;}
       if(before.phase!==s.phase){
-        pitch=defaultPitch;
+        // Keep the new lens on screen until the player turns away.
         notify(s.phase?'blue':'amber');
       }else notify(s.finish?'complete':s.inside?'tune':'registered');
       events.cue?.(s.finish||!s.inside?'confirm':'click');
@@ -173,7 +174,8 @@ export function watchSession(plan,entry,events={}){
     if(action==='aim'){
       stop();finishMotion();
       const direction=routeNow()[0];
-      moveView(s.at,direction?dialYaw(directions.indexOf(direction)):0,defaultPitch,191);
+      if(!direction&&onLever(plan,s))moveView(s.at,switchYaw,switchPitch,191);
+      else moveView(s.at,direction?dialYaw(directions.indexOf(direction)):0,defaultPitch,191);
       notify();
       return;
     }

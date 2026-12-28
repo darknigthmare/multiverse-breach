@@ -1,6 +1,7 @@
 import { watchPrecipitation,watchResolve } from './resolve.js';
 import { FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize } from '../graphicsProfile.js';
 import { sceneEffects,RELIEF,AIR,REFLECTION } from '../sceneOptics.js';
+import { lightPart } from './lanternState.js';
 import { buildWatchStreet } from './streets.js';
 import { watchTextures,watchView,watchLight } from './view.js';
 import { watchInstances,rasterWatch,watchGBuffer,watchFront } from './software.js';
@@ -21,7 +22,9 @@ export function mountWatchDisplay(host,plan,softOnly=false){
   const doc=host.ownerDocument;
   const scene=buildWatchStreet(plan),items=watchInstances(scene);
   const textures=watchTextures(scene,doc);
-  textures.zone=watchLightField(scene,items);
+  // The stationary contact field excludes retractable parts. The
+  // directional shadow and the reflection follow the current switch.
+  textures.zone=watchLightField(scene,plan.lanterns?items.filter(i=>!i.model.when):items);
   const budget=new FrameBudget();
   const reflection=watchReflection();
   const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
@@ -66,17 +69,20 @@ export function mountWatchDisplay(host,plan,softOnly=false){
       buffer=watchGBuffer(w,h);
       frame=context.createImageData(w,h);
     }
-    const key=[options.tier.shadowSize,...light.sun.map(t=>Math.round(t*14))].join();
+    const visible=plan.lanterns?items.filter(i=>lightPart(i.model.when,options)):items;
+    const turn=plan.lanterns?2*options.index+options.phase:0;
+    const key=[turn,options.tier.shadowSize,...light.sun.map(t=>Math.round(t*14))].join();
     if(options.mask&RELIEF&&key!==shadowKey){
-      soft.shadow=lightHeights(items,Math.min(options.tier.shadowSize,640),light.sun);
+      soft.shadow=lightHeights(visible,Math.min(options.tier.shadowSize,640),light.sun);
       shadowKey=key;
     }
+    soft.zone=options.phase&&textures.zone.blue||textures.zone;
     soft.atlas=watchFront(textures.atlas,options.mask&RELIEF);
-    rasterWatch(buffer,items,view,light,soft.atlas,102);
+    rasterWatch(buffer,visible,view,light,soft.atlas,102);
     // A stationary view can reuse the same reflection through every wave.
     // While walking, favour the primary projection on the software path.
     soft.mirror=scene.water&&(options.mask&REFLECTION)&&!options.moving
-      ?reflection(items,view,light,soft,options,buffer):null;
+      ?reflection(visible,view,light,soft,options,buffer):null;
     shadeWatch(buffer,view,light,soft,options);
     watchPrecipitation(buffer,view,light,options);
     watchResolve(buffer,frame.data,options.smooth);
@@ -87,12 +93,12 @@ export function mountWatchDisplay(host,plan,softOnly=false){
   function draw(camera,state,data,now,force=false){
     if(closed)return;
     const {yaw,pitch,eye}=camera;
-    const {index,finish,still,moving,paused,seconds}=state;
+    const {index,phase=0,finish,still,moving,paused,seconds}=state;
     const mask=sceneEffects({dataset:data}),smooth=edgeSmoothingEnabled(mask,data);
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
     const live=data.gameSky==='cycle'||Boolean(mask&AIR);
-    const shot=[w,h,...eye,yaw,pitch,index,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
+    const shot=[w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
     const animate=!still&&!paused&&live;
     if(!force&&!dirty&&shot===lastShot&&(!animate||(!gpu&&now-lastData<104))){
       if(!animate)budget.last=null;
@@ -104,7 +110,7 @@ export function mountWatchDisplay(host,plan,softOnly=false){
       lastStill=paused;
     }
     const tier=force?initialTier('quality'):previousTier;
-    const opts={tier,mask,smooth,index,finish,still,moving:moving&&!force,seconds:still?0:seconds};
+    const opts={tier,mask,smooth,index,phase,finish,still,moving:moving&&!force,seconds:still?0:seconds};
     const light=watchLight(scene,seconds,still,data);
     for(let i=0;i<2;i++){
       const target=gpu?surface:backup;

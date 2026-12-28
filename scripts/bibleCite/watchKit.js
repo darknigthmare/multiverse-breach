@@ -44,8 +44,17 @@ function notes(data,lang){
     t('La lumière et la caméra sont fixes. Le vent, les particules, les reflets du moteur et les commandes restent dans la page jouable.',
       'Lights and camera are fixed. Wind, particles, engine reflections and controls remain in the playable page.'),''
   ];
+  if(data.mode==='lanterns'){
+    lines.push(t('Ronde des allumeurs','Lamplighter rounds')+' · '+data.colours[data.phase],
+      t('Chaque levier inverse la flamme. Une croix lumineuse signale une passerelle fermée. Une vigie réparée maintient ses passages ouverts pour les deux couleurs.',
+        'Each switch reverses the flame. A light cross marks a closed bridge. A repaired post keeps its crossings open to both colours.'),
+      t('Pour les calques, isole le socle, le bras articulé, la poignée et la lentille. La lentille ambre est ronde, la bleue en losange. Conserve les croix indépendantes des arches.',
+        'Separate the base, pivoting arm, handle and lens. The amber lens is round, the blue lens diamond-shaped. Keep the crosses separate from the arches.'));
+    for(const s of data.switches)lines.push(s.letter+' · '+s.position.join(' / ')+' m');
+    lines.push('');
+  }
   for(const p of data.posts){
-    lines.push(p.station+' · '+p.label[k]+' · '+p.part[k],
+    lines.push(p.station+' · '+p.label[k]+' · '+p.part[k]+(data.colours?' · '+data.colours[p.phase]:''),
       p.model+' + '+p.kiosk+' · '+p.landing.join(' / ')+' m',
       t('Pour un sprite indépendant, conserve le profil et les ouvertures de la maquette. Place le pivot au centre du socle. Isole le pupitre, les parties mobiles et les points lumineux. Prévois une passe opaque et une passe émissive sur fond transparent.',
         'For a separate sprite, preserve the silhouette and openings of the model. Centre the pivot at the foot of the plinth. Separate the control desk, moving parts and light sources. Supply opaque and emissive passes with transparent backgrounds.'),'');

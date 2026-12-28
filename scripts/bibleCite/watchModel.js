@@ -1,5 +1,6 @@
 import { binary } from './glb.js';
 import { colorRgba } from '../../src/game/kart/kart3DMath.js';
+import { lightPart } from '../../src/game/watch/lanternState.js';
 import { watchLamps } from '../../src/game/watch/lighting.js';
 import { surface } from '../../src/game/watch/mesh.js';
 import { east,south,rise,spacing } from '../../src/game/watch/streets.js';
@@ -115,21 +116,34 @@ function cameraRotation(yaw,pitch){
   return [c*b,-s*a,s*b,c*a];
 }
 
+function lightSurvey(plan,state,point){
+  const stops=plan.street;
+  return {mode:'lanterns',phase:state.phase??0,colours:['amber','blue'],
+    switches:plan.switches.map((tile,i)=>({letter:'ABC'[i],tile,position:point(tile)})),
+    bridges:stops.bridges.map(tile=>{
+      const site=stops.sites[stops.gates[tile]-1];
+      const post=plan.posts.findIndex(p=>p.index===site.index),phase=site.phase;
+      return {tile,position:point(tile),station:post+1,phase,closed:lightPart({post,phase},state)};
+    })
+  };
+}
+
 export function watchSurvey(scene,state){
   const {plan}=scene,s=plan.street;
   const point=tile=>[east(tile),s.height[tile]*rise,south(tile)];
   return {
-    version:1,world:plan.world,course:scene.track.id,route:plan.id,par:plan.par,entrance:point(s.initial),
+    version:plan.version,world:plan.world,course:scene.track.id,route:plan.slot,par:plan.par,entrance:point(s.initial),
+    ...(plan.lanterns?lightSurvey(plan,state,point):{}),
     axes:{east:'+X',up:'+Y',south:'+Z',unit:'metre'},
     title:s.title,ending:s.final,roofs:scene.roofs,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
     legend:['void','perimeter','street','landing','bridge','plinth'],
     tiles:Array.from(s.floor),levels:Array.from(s.height),
     posts:plan.posts.map((p,i)=>({
-      label:p.name,station:i+1,part:watches[p.code].name,code:p.code,landing:point(p.at),
+      label:p.name,station:i+1,...(plan.lanterns?{phase:p.phase}:{}),part:watches[p.code].name,code:p.code,landing:point(p.at),
       centre:point(p.centre),floor:p.h,serviced:state.index>i,model:'landmark-'+i,kiosk:'fitting-'+i
     })),
     street:s.tiles.map(tile=>({tile,position:point(tile),neighbours:Array.from(s.neighbours.subarray(tile*4,tile*4+4))})),
-    models:scene.models.map(m=>({name:m.name,triangles:m.count/3,instances:m.poses.length}))
+    models:scene.models.filter(m=>lightPart(m.when,state)).map(m=>({name:m.name,triangles:m.count/3,instances:m.poses.length}))
   };
 }
 
@@ -139,16 +153,21 @@ export function encodeWatchModel(scene,maps,frame){
   const nodes=[],roots=[],lights=[],meshes=[],materials=[];
   const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
     scene:0,scenes:[{name:plan.world,nodes:roots,extras:{
-      route:plan.id,course:scene.track.id,entry:plan.street.initial,place:state.at,level:plan.street.height[state.at],
+      route:plan.slot,course:scene.track.id,entry:plan.street.initial,place:state.at,level:plan.street.height[state.at],
       completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
     }}],accessors:[],bufferViews:[],nodes,meshes,materials,
     extensionsUsed:['KHR_lights_punctual'],extensions:{KHR_lights_punctual:{lights}}};
+  if(plan.lanterns&&!object){
+    gltf.asset.generator='Multiverse Breach · Ronde des allumeurs';
+    Object.assign(gltf.scenes[0].extras,lightSurvey(plan,state,a=>[east(a),plan.street.height[a]*rise,south(a)]));
+  }
   if(object){
     gltf.scenes[0].name=plan.world+' · '+object.block.name;
     gltf.scenes[0].extras={world:plan.world,...object.block,unit:'metre',pivot:[0,0,0],time:light.hour};
   }
   const writer=binary(gltf),paint=paints(gltf,writer,maps,state);
-  for(const {name,vertices,poses} of object?object.parts:scene.models){
+  for(const {name,vertices,poses,when} of object?object.parts:scene.models){
+    if(!lightPart(when,state))continue;
     const groups=new Map();
     for(let i=0;i<vertices.length;i+=30){
       const brush=paint(vertices,i);
@@ -161,10 +180,11 @@ export function encodeWatchModel(scene,maps,frame){
     roots.push(nodes.push(entry)-1);
     const roof=scene.roofs.find(r=>r.name===name);
     if(roof)entry.extras={...roof};
+    if(when)entry.extras={...when};
     const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
     if(slot){
       const post=plan.posts[Number(slot[1])];
-      entry.extras={label:post.name,part:watches[post.code].name,code:post.code,landing:post.at,height:post.h};
+      entry.extras={label:post.name,...(plan.lanterns?{phase:post.phase}:{}),part:watches[post.code].name,code:post.code,landing:post.at,height:post.h};
     }
     poses.forEach(([x,y,z,rotation,k],i)=>{
       const node={name:name+'-'+(i+1),mesh,translation:[x,y,z]};
@@ -177,7 +197,7 @@ export function encodeWatchModel(scene,maps,frame){
     const light=lights.push({name,...spec})-1;
     return nodes.push({name,...pose,extensions:{KHR_lights_punctual:{light}}})-1;
   }
-  const lamps=(object?[]:watchLamps(scene)).map(([x,y,z,range,cool],i)=>{
+  const lamps=(object?[]:watchLamps(scene,state.phase)).map(([x,y,z,range,cool],i)=>{
     const tint=colorRgba(cool?scene.paint.mint:scene.paint.amber).slice(0,3).map(linear);
     return lamp('Veilleuse '+(i+1),{type:'point',range,color:tint,intensity:6+29*light.night},{translation:[x,y,z]});
   });

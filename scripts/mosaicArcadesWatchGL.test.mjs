@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { lightPart } from '../src/game/watch/lanternState.js';
 import { watchPlan } from '../src/game/watch/round.js';
 import { buildWatchStreet,waterLine } from '../src/game/watch/streets.js';
 import { placePoint } from '../src/game/watch/mesh.js';
@@ -129,5 +130,37 @@ test('LOD changes resize, release and restore the two optical passes. Only water
     const failed=device(instanced,true);
     assert.throws(()=>buildWatchGL(failed,scene,textures),Error);
     assert.equal(failed.audit().live,0);
+  }
+});
+
+test('Changing the street flame switches handles, lights and barriers in both GL draw paths',()=>{
+  const plan=watchPlan('Thalassa Mnémique','lanterns'),scene=buildWatchStreet(plan);
+  const items=watchInstances(scene),zone=watchLightField(scene,items.filter(i=>!i.model.when),128);
+  assert.ok(zone.blue);
+  assert.equal(zone.blue.lamps.length,zone.lamps.length);
+  assert.ok(zone.blue.field.some((n,i)=>n!==zone.field[i]));
+  assert.ok(zone.blue.field.every((n,i)=>i%4===1||i%4===2||n===zone.field[i]));
+  const view=watchView(walkEye(plan,plan.switches[0]),0,-.093,720,405);
+  const light=watchLight(scene,2,false,{gameSky:'night',gameWeather:'1'});
+  for(const instanced of [true,false]){
+    const gl=device(instanced);
+    const textures={zone,atlas:{data:new Uint8ClampedArray(1024*512*4)},detail:materialTile()};
+    const renderer=buildWatchGL(gl,scene,textures);
+    const tier=initialTier('quality'),live=gl.audit().live;
+    for(const mask of [0,15])for(let index=0;index<=plan.posts.length;index++)for(const phase of [0,1]){
+      const options={phase,index,mask,tier,finish:false,seconds:2,still:true,smooth:false};
+      const bound=scene.models.filter(m=>m.when&&lightPart(m.when,options));
+      assert.equal(bound.filter(m=>m.name.startsWith('handle-')).length,1);
+      const n=gl.audit().calls;
+      renderer.frame(view,light,options);
+      assert.equal(gl.audit().divisor,false);
+      const draws=bound.length+(instanced?scene.models.filter(m=>!m.when).length:1);
+      if(!mask){
+        assert.equal(gl.audit().calls-n,draws+1);
+        assert.equal(gl.audit().live,live);
+      }else assert.ok(gl.audit().calls-n>=draws*3+2);
+    }
+    renderer.dispose();
+    assert.equal(gl.audit().live,0);
   }
 });

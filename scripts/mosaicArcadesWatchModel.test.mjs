@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { lanternClosed } from '../src/game/watch/lanternPath.js';
+import { lightPart } from '../src/game/watch/lanternState.js';
 import { watchPlan,watchStart } from '../src/game/watch/round.js';
 import { walkEye,watchLight } from '../src/game/watch/view.js';
 import { buildWatchStreet } from '../src/game/watch/streets.js';
@@ -56,11 +58,15 @@ function verifyPrimitive(doc,binary,p){
   return count/3;
 }
 
-test('All first-person GLBs preserve the meshes, copies, camera, lights, material frames and walkable coordinates',t=>{
+for(const mode of ['watch','lanterns'])test(mode+' GLBs preserve the active models, camera, lights and walkable coordinates',t=>{
   const maps=Object.fromEntries(watchMaps.map((name,i)=>[name,new Uint8Array([0x89,80,78,71,i])]));
   let copies=0,geometry=0,models=0,cameras=0,lights=0,tiles=0;
   for(const world of Object.keys(KART_CURATED_TRACK_DESIGNS)){
-    const plan=watchPlan(world),scene=buildWatchStreet(plan),state=watchStart(plan);
+    const plan=watchPlan(world,mode),scene=buildWatchStreet(plan),state=watchStart(plan);
+    if(plan.lanterns){
+      state.index=cameras%(plan.posts.length+1);
+      state.phase=cameras%2;
+    }
     const light=watchLight(scene,7,false,{gameSky:'night'}),camera={eye:walkEye(plan,state.at),pitch:-.11,yaw:.41};
     const bytes=encodeWatchModel(scene,maps,{state,camera,light,width:844,height:390});
     const {doc,binary}=read(bytes);
@@ -70,9 +76,24 @@ test('All first-person GLBs preserve the meshes, copies, camera, lights, materia
     assert.equal(survey.street.length,plan.street.tiles.length);
     tiles+=survey.street.length;
     const root=doc.scenes[0];
-    assert.equal(doc.meshes.length,scene.models.length);
+    const visible=scene.models.filter(m=>lightPart(m.when,state));
+    assert.equal(doc.meshes.length,visible.length);
+    assert.deepEqual(survey.models.map(m=>m.name),visible.map(m=>m.name));
+    assert.equal(survey.version,plan.version);
+    assert.equal(survey.route,plan.slot);
+    if(plan.lanterns){
+      assert.deepEqual(survey.bridges,root.extras.bridges);
+      assert.deepEqual(survey.switches,root.extras.switches);
+      assert.equal(survey.phase,state.phase);
+      assert.equal(survey.switches.length,3);
+      assert.equal(survey.bridges.length,plan.street.bridges.length);
+      for(const b of survey.bridges){
+        assert.equal(b.closed,lanternClosed(plan,state,b.tile));
+        assert.equal(doc.meshes.some(m=>m.name==='barrier-'+(b.station-1)),b.closed);
+      }
+    }
     for(const roof of scene.roofs)assert.deepEqual(doc.nodes.find(node=>node.name===roof.name).extras,roof);
-    for(const [k,m] of scene.models.entries()){
+    for(const [k,m] of visible.entries()){
       const node=doc.nodes[root.nodes[k]],mesh=doc.meshes[k];
       assert.equal(node.name,m.name);
       assert.equal(node.children.length,m.poses.length);
@@ -98,7 +119,7 @@ test('All first-person GLBs preserve the meshes, copies, camera, lights, materia
     assert.equal(doc.cameras.length,1);
     cameras++;
     const list=doc.extensions.KHR_lights_punctual.lights;
-    assert.equal(list.length,scene.lamps.length+plan.street.bridges.length+plan.posts.length+4);
+    assert.equal(list.length,scene.lamps.length+plan.street.bridges.length+plan.posts.length+4+(plan.lanterns?3:0));
     assert.ok(list.every(l=>l.intensity>0&&l.color.every(c=>c>=0&&c<=1)));
     lights+=list.length;
     assert.equal(doc.images.length,4);
@@ -107,7 +128,7 @@ test('All first-person GLBs preserve the meshes, copies, camera, lights, materia
       assert.deepEqual(binary.subarray(view.byteOffset,view.byteOffset+view.byteLength),maps[image.name]);
     }
   }
-  assert.equal(tiles,283548);
+  assert.equal(tiles,mode==='watch'?283548:289643);
   assert.equal(cameras,525);
   t.diagnostic(JSON.stringify({geometry,copies,models,cameras,lights,tiles}));
 });

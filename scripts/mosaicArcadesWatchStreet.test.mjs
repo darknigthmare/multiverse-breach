@@ -1,18 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KART_CURATED_TRACK_DESIGNS } from '../src/game/kart/kartTrackDesigns.js';
+import { lightPart } from '../src/game/watch/lanternState.js';
+import { lanternClosed } from '../src/game/watch/lanternPath.js';
 import { watchPlan } from '../src/game/watch/round.js';
 import { buildWatchStreet,east,south,rise } from '../src/game/watch/streets.js';
 import { traversePlan } from '../src/game/mosaicTraverse.js';
 import { placePoint,surface } from '../src/game/watch/mesh.js';
 
-test('Watch walks have a solid floor at every reachable centre and four steps on each uphill edge',t=>{
+for(const mode of ['watch','lanterns'])test(mode+' has a clear path through every gate and four steps on each uphill edge',t=>{
   let tiles=0,staircases=0,models=0,plants=0,lamps=0,houses=0,water=0,triangles=0,instances=0;
   let peak=0,memory=0;
   const types=new Set(),mechanisms=new Set(),profiles=new Set(),streets=new Set(),bases=new Set();
-  let addresses=0;
+  let addresses=0,turns=0,arches=0,clearance=Infinity;
   for(const world of Object.keys(KART_CURATED_TRACK_DESIGNS)){
-    const plan=watchPlan(world),s=plan.street;
+    const plan=watchPlan(world,mode),s=plan.street;
     const scene=buildWatchStreet(plan);
     types.add(scene.terrain.theme);
     assert.ok(scene.plants>0&&scene.lamps.length>0&&scene.houses>0);
@@ -86,7 +88,50 @@ test('Watch walks have a solid floor at every reachable centre and four steps on
     peak=Math.max(peak,localTriangles);
     triangles+=localTriangles;
     assert.equal(cells.size,s.tiles.length);
-    assert.equal(groups.get('pass').poses.length,s.bridges.length);
+    const gate=groups.get('pass');
+    assert.equal(gate.poses.length,s.bridges.length);
+    for(const a of s.bridges){
+      const pose=gate.poses.find(([x,,z])=>x===east(a)&&z===south(a));
+      assert.ok(pose);
+      if(Math.abs(pose[3])===Math.PI/4)turns++;
+      arches++;
+      const open=d=>s.neighbours[4*a+d]>=0;
+      const along=open(0)||open(2),across=open(1)||open(3);
+      const v=gate.vertices;
+      for(let j=0;j<v.length;j+=10){
+        if(v[j+1]>=2.16)continue;
+        const [x,,z]=placePoint(v[j],v[j+1],v[j+2],pose);
+        if(along)clearance=Math.min(clearance,Math.abs(x-pose[0]));
+        if(across)clearance=Math.min(clearance,Math.abs(z-pose[2]));
+      }
+      if(!plan.lanterns)continue;
+      const k=plan.posts.findIndex(p=>p.index===s.gates[a]-1);
+      const barrier=groups.get('barrier-'+k);
+      assert.ok(barrier.poses.some(p=>p.every((n,i)=>n===pose[i])));
+      for(let index=0;index<=plan.posts.length;index++)for(const phase of [0,1]){
+        const player={index,phase};
+        assert.equal(lightPart(barrier.when,player),lanternClosed(plan,player,a));
+      }
+    }
+    if(plan.lanterns){
+      const foot=groups.get('switch');
+      assert.equal(foot.poses.length,3);
+      const handles=[groups.get('handle-0'),groups.get('handle-1')];
+      for(const h of handles)assert.deepEqual(h.poses,foot.poses);
+      for(const phase of [0,1])assert.deepEqual(handles.filter(m=>lightPart(m.when,{phase})).map(m=>m.name),['handle-'+phase]);
+      for(const a of plan.switches){
+        const pose=foot.poses.find(([x,,z])=>x===east(a)&&z===south(a));
+        assert.equal(pose[1],s.height[a]*rise);
+        for(const m of [foot,...handles]){
+          const v=m.vertices;
+          for(let j=0;j<v.length;j+=10){
+            if(v[j+1]<.049)continue;
+            const [x,,z]=placePoint(v[j],v[j+1],v[j+2],pose);
+            assert.ok(Math.min(Math.abs(x-pose[0]),Math.abs(z-pose[2]))>.28);
+          }
+        }
+      }
+    }else assert.ok(!groups.has('switch'));
     assert.equal(groups.get('court').poses.length,plan.posts.length);
     for(const [i,p] of plan.posts.entries()){
       mechanisms.add(p.code);
@@ -111,16 +156,19 @@ test('Watch walks have a solid floor at every reachable centre and four steps on
     }
     assert.equal(stairs.size,0);
   }
-  assert.equal(tiles,283548);
-  assert.equal(houses,38115);
+  const alternate=mode==='lanterns';
+  assert.ok(clearance>.68);
+  assert.equal(arches,alternate?3111:2985);
+  assert.equal(tiles,alternate?289643:283548);
+  assert.equal(houses,alternate?38147:38115);
   assert.equal(addresses,4725);
   assert.equal(streets.size,525);
   assert.equal(profiles.size,26);
   assert.equal(bases.size,7);
-  assert.equal(staircases,115321);
+  assert.equal(staircases,alternate?101481:115321);
   assert.equal(models,1588);
   assert.equal(types.size,16);
   assert.equal(mechanisms.size,10);
   assert.ok(memory<2*1024*1024);
-  t.diagnostic(JSON.stringify({tiles,staircases,models,plants,lamps,houses,water,triangles,instances,peak,memory}));
+  t.diagnostic(JSON.stringify({tiles,staircases,models,plants,lamps,houses,water,triangles,instances,peak,memory,arches,turns,clearance}));
 });

@@ -13,6 +13,7 @@ import {
 import { ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile } from '../mosaicRidges.js';
 import { instanceMap,material,mixColor,surface,watchPaint } from './mesh.js';
 import { watchEntrance } from './entrance.js';
+import { lampSwitch,lightBarrier } from './lanternArt.js';
 import { fitting,landing } from './fittings.js';
 
 export const spacing=4,rise=.88,waterLine=-3.6;
@@ -121,10 +122,16 @@ function pave(groups,plan,p){
         trees.push([x+dx[d]*2.69,y-.32,z+dz[d]*2.69,hash]);
       }
     }
+    if(plan.lanterns&&plan.switches.includes(tile))lampSwitch(groups,p,x,y,z);
     if(s.gates[tile]){
       const walkable=dir=>s.neighbours[tile*4+dir]!==-1;
-      const eastward=walkable(1)&&walkable(3)&&!(walkable(0)&&walkable(2));
-      groups.place('pass',m=>gantry(m,p),x,y,z,eastward?quarter:0);
+      // A bend or junction must let the camera pass in both axes.
+      // Set its uprights on the diagonal instead of across the path.
+      const cross=walkable(1)||walkable(3),along=walkable(0)||walkable(2);
+      const turn=walkable(1)&&walkable(2)||walkable(3)&&walkable(0);
+      const angle=cross&&along?(turn?-1:1)*quarter/2:cross?quarter:0;
+      groups.place('pass',m=>gantry(m,p),x,y,z,angle);
+      if(plan.lanterns)lightBarrier(groups,plan,s.sites[s.gates[tile]-1],x,y,z,angle);
     }
   }
   return {lamps,trees};
