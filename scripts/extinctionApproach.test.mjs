@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { horizonWorlds } from '../src/game/architecturalHorizons.js';
+import { extinctionWardBrief } from '../src/game/extinctionWardens.js';
 import { getExtinctionArena } from '../src/game/extinctionArena.js';
 import { createExtinctionResonance } from '../src/game/extinctionResonance.js';
 import {
@@ -134,4 +135,27 @@ test('Only re-simulated personal records survive local edits, another tab and wr
   assert.equal(broken.read(a,1),null);
   assert.equal(broken.save(full).stored,false);
   assert.equal(book.save(approachLesson(a,1,'ready')),null);
+});
+
+test('The 1,050 circles have both local names and readable passive effects in both briefings',t=>{
+  let signs=0,classic=0;
+  for(const world of horizonWorlds()){
+    const a=local(world);
+    if(!a.link)classic++;
+    for(const lang of ['fr','en']){
+      const brief=extinctionWardBrief(a,lang);
+      assert.equal(brief.length,2);
+      for(const [i,c] of a.circles.entries()){
+        assert.ok(c.call[lang].trim());
+        assert.ok(brief[i].label.includes(c.call[lang]));
+        assert.ok(brief[i].label.includes(c.label[lang]));
+        assert.ok(brief[i].effect.trim());
+        assert.equal(brief[i].number,i+1);
+        signs++;
+      }
+    }
+  }
+  assert.equal(classic,21);
+  assert.equal(signs,2100);
+  t.diagnostic(JSON.stringify({signs,classic}));
 });

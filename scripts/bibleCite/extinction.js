@@ -24,6 +24,7 @@ import { drawExtinctionWorld } from '../../src/game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../../src/game/extinctionWebGL.js';
 import { createFixedStepClock } from '../../src/game/fixedStepClock.js';
 
+import { openApproaches } from '../../src/game/extinctionWard/paceRoom.js';
 import {arenaReader} from './arenaReader.js';
 import {routeLink} from './guideRoute.js';
 
@@ -486,6 +487,8 @@ const library=arenaReader({el,initial:Number(query.get('lot')),
 });
 const first=atlas.sites.findIndex(s=>s.universe===query.get('world'));
 if(first>=0)el('world').value=String(first);
+const mission=terrains.findIndex(a=>a.id===query.get('mission')&&!a.layout);
+if(mission>=0)el('arena').value=String(mission);
 if(query.has('sky'))el('sky').value=query.get('sky');
 if(query.has('maps'))el('workshop').open=true;
 el('quarters').checked=query.get('quarters')!=='0';
@@ -493,5 +496,16 @@ if(query.get('engine')==='cpu')select(false);
 lighting();
 reset();
 resize();
-if(query.has('lot'))library.open();
+function school(number=1){
+  stop();
+  if(state.phase==='running'&&!state.paused)action('pause');
+  openApproaches({bible:true,home:state.arena.universe||examples.signal,base:state.arena.id,
+    field:(base,world)=>unpackExtinctionMap(base,atlas.sites.find(s=>s.universe===world),atlas),
+    number,lang:query.get('lang'),engine:webgl,quit(){
+      stop();dirty=true;el('approaches').focus({preventScroll:true});
+    }});
+}
+el('approaches').onclick=()=>school();
+if(/^[1-4]$/.test(query.get('walk')))school(Number(query.get('walk')));
+else if(query.has('lot'))library.open();
 requestAnimationFrame(frame);

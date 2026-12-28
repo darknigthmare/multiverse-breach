@@ -1,4 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import ApproachDoor from './ApproachDoor.jsx';
 import { practiceTargets } from '../game/extinctionPractice.js';
 import { startPractice } from '../game/extinctionPracticeScene.js';
 import { paintConstructCell, constructCell } from '../game/extinctionConstructs.js';
@@ -197,6 +198,7 @@ export function DrillDoor(props){
     <button className="ed-open" type="button" ref={opener} onClick={()=>setOpen(true)} aria-haspopup="dialog">
       {props.lang==='fr'?'Pas de côté · Esquive et riposte':'Sidestep · Dodge and counter'} ↗
     </button>
+    <ApproachDoor lang={props.lang} home={props.home} suspended={props.suspended}/>
     {open&&<dialog className="ed-dialog" ref={ref} aria-label={props.lang==='fr'?'Pas de côté':'Sidestep'}
       onCancel={event=>{event.preventDefault();exit();}}>
       <ExtinctionDrill {...props} onClose={exit}/>

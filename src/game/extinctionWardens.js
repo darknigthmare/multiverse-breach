@@ -148,6 +148,8 @@ const benefits = {
 };
 export function extinctionWardBrief(arena, lang) {
   return (arena?.circles || []).map((c, i) => ({
-    number: c.number || i + 1, color: arena.accent, label: c.call?.[lang] || c.label[lang], effect: benefits[c.effect][lang]
+    number: c.number || i + 1, color: arena.accent,
+    label: c.call ? c.call[lang] + ' · ' + c.label[lang] : c.label[lang],
+    effect: benefits[c.effect][lang]
   }));
 }

@@ -133,6 +133,7 @@ export function Manual(){
     <nav>
       <a href={routeLink('index',{world,lang},'#escale')}>{t('Sommaire','Contents')}</a>
       <a href={routeLink('extinction',{world,lang})}>{t('Simulateur FPS','FPS simulator')}</a>
+      <a href={routeLink('extinction',{world,lang,walk:1})}>{t('Les quatre approches','Four approaches')}</a>
       <a href={routeLink('belvederes',{world,lang})}>{t('Belvédère','Lookout')}</a>
       <a href="#atelier">{t('Planches PNG','PNG sheets')}</a>
       <select aria-label={t('Horizon','Skyline')} id="enemy-world" value={world} onChange={e=>setWorld(e.target.value)}>

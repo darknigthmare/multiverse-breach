@@ -51,6 +51,7 @@ try {
   const { output } = await pack.generate({ format: 'iife', minify: true });
   if (output.length !== 1) throw Error('Expected one standalone Extinction bundle');
   const html = readFileSync(new URL('extinction.html', import.meta.url), 'utf8')
+    .replace('@@approach@@',()=>readFileSync(new URL('../../src/game/extinctionWard/pace.css',import.meta.url),'utf8'))
     .replace('@@atlas@@', () => encoded)
     .replace('@@code@@', () => output[0].code.replace(/<\/script/gi, '<\\/script'));
   const dest = new URL('../../docs/bible/extinction.html', import.meta.url);
