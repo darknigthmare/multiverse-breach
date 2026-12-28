@@ -62,7 +62,9 @@ test('the editable GLBs preserve triangles, material variants, pivot space, metr
       }
       const lo = [Infinity,Infinity,Infinity], hi = [-Infinity,-Infinity,-Infinity];
       let vertices = 0;
-      for (const p of g.meshes[node.mesh].primitives) {
+      const primitives = g.meshes[node.mesh].primitives;
+      const mixed = primitives.some(p=>p.attributes.COLOR_0==null);
+      for (const p of primitives) {
         const {POSITION:pos,NORMAL:normal,COLOR_0:colors} = p.attributes;
         const counts = g.accessors[pos];
         assert.equal(counts.count%3,0);
@@ -73,6 +75,10 @@ test('the editable GLBs preserve triangles, material variants, pivot space, metr
           assert.equal(mappings[total%3].material,p.material);
           for (const m of mappings) assert.ok(g.materials[m.material].emissiveFactor);
           lens++;
+        } else if (mixed) {
+          assert.deepEqual(p.extensions[variants].mappings,[{material:p.material,variants:[0,1,2]}]);
+        } else {
+          assert.equal(p.extensions,undefined);
         }
         let unit = true, inside = true;
         for (let k=0; k<counts.count; k++) {

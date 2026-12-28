@@ -2,6 +2,8 @@
 
 [Atelier des carrosseries](../carrosseries.html) · [81 châssis 3D](flotte.zip) · [Kit de Néris](neris.zip)
 
+Les feux du GLB gardent trois états. Les surfaces fixes de la même pièce conservent leur couleur de carrosserie quand on passe de Position à Frein ou Turbo dans Blender. [Vérifier l’import des modèles](gantelets.md#vérifier-limport-dans-blender).
+
 [Guide des réglages](../TERRAINS.md#carrosseries-et-feux) · [Le même quartier à pied](README.md) · [Positions de prise de vue](kart.json)
 
 Les quatre paires montrent les mêmes points de la trajectoire, à 960 × 540 px. À gauche, la vue témoin précède les quartiers en bord de piste et les nouvelles carrosseries. À droite, les deux réglages sont activés. Les images viennent des fonctions de dessin du jeu exécutées sur un canevas logiciel de contrôle. Le HUD, les textes et les adversaires sont masqués. Les contours peuvent différer légèrement dans un navigateur.

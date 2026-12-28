@@ -122,6 +122,17 @@ function checkMotion(file,mesh,entry) {
       }
     }
     assert.ok(colourKeys.size>0);
+    for(const [id,m] of doc.materials.entries()) {
+      assert.equal(m.normalTexture.index,0);
+      assert.equal(m.occlusionTexture.index,1);
+      const animated=colourKeys.has('/materials/'+id+'/pbrMetallicRoughness/baseColorFactor');
+      const pbr=m.pbrMetallicRoughness;
+      if(animated){
+        assert.match(m.name,/^(?:fire|meter[0-4])$/);
+        assert.equal(pbr.metallicRoughnessTexture,undefined);
+        assert.ok(pbr.roughnessFactor>0&&pbr.metallicFactor>0);
+      }else assert.equal(pbr.metallicRoughnessTexture.index,1);
+    }
     for(let k=0;k<8;k++)for(let i=0;i<mesh.parts.length;i++){
       const expected=keyframes[k].pose[i];
       const shown=actual[k][1+i];

@@ -1514,6 +1514,10 @@ function gloveClips(gltf,writer,model,panels,colourAt) {
       const target=field?paint.pbrMetallicRoughness:paint;
       const read=(_,motion,k)=>motion.colours[k][index][key];
       if(!changing(read,target[key]))continue;
+      // Blender 4.3 cannot import a base-colour animation on a surface
+      // with a metal/rough texture. Use the clean lens finish on live LEDs.
+      // Their normal, occlusion, base colour and emission stay independent.
+      if(field)delete target.metallicRoughnessTexture;
       const pointer='/materials/'+slot+'/'+field+key;
       tracks.push({target:{path:'pointer',extensions:{[pointerKey]:{pointer}}},read,step:true});
     }

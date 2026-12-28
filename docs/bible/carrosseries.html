@@ -4741,6 +4741,14 @@ function coachModel(spec, mesh, signal = 0) {
       groups.get(key).faces.push(i);
     }
     const primitives = [...groups.values()].map(g=>triangles(gltf,writer,mesh,g,center,lamp));
+    // Blender 4.3 reads the variant flag once per mesh. Declare the same
+    // material for all three settings on the unlit faces of a mixed part.
+    if (primitives.some(p=>p.extensions?.[variants])) {
+      for (const p of primitives) {
+        if (p.extensions?.[variants]) continue;
+        p.extensions = { [variants]: {mappings:[{material:p.material,variants:[0,1,2]}]} };
+      }
+    }
     const index = gltf.meshes.push({name:part.id,primitives})-1;
     const node = {name:part.id,mesh:index,extras:{kind:part.kind}};
     if (!rolling) { child(node); continue; }
