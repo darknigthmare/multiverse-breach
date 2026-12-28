@@ -124,8 +124,10 @@ export function mountWatchDisplay(host,plan,softOnly=false){
       soft={...textures,backdrop:backdropData(textures.backdrop)};
     }
     const {width:w,height:h}=view;
-    if(!buffer||buffer.w!==w||buffer.h!==h){
-      buffer=watchGBuffer(w,h);
+    const relief=Boolean(options.mask&RELIEF);
+    if(!buffer||buffer.w!==w||buffer.h!==h||!!buffer.normals!==relief){
+      buffer=watchGBuffer(w,h,relief);
+      soft.stand=null;
       frame=context.createImageData(w,h);
     }
     const visible=plan.lanterns&&!scene.room?items.filter(i=>lightPart(i.model.when,options)):items;

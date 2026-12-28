@@ -19,7 +19,7 @@ export function watchReflection(){
     const key=[plane,options.revision,w,h,x,y,z,yaw,pitch,index,options.phase,finish,mask,...light.sky.map(n=>Math.round(n*78)),
       ...light.sun.map(n=>Math.round(n*30)),Math.round(light.night*48)].join();
     if(signature===key)return buffer;
-    if(!buffer||buffer.w!==w||buffer.h!==h)buffer=watchGBuffer(w,h);
+    if(!buffer||buffer.w!==w||buffer.h!==h)buffer=watchGBuffer(w,h,true);
     const mirrored=watchView([x,2*plane-y,z],yaw,-pitch,w,h);
     rasterWatch(buffer,items,mirrored,light,textures.atlas,105,plane);
     shadeWatch(buffer,mirrored,light,textures,{...options,mask:mask&~REFLECTION});

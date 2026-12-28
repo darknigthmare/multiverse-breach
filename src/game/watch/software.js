@@ -1,4 +1,5 @@
 import { frontageMaps } from '../kart/kartFrontageArt.js';
+import { faceNormal } from './lighting.js';
 import { placePoint,surface } from './mesh.js';
 import { near,far } from './view.js';
 
@@ -52,17 +53,17 @@ export function watchFront(atlas,relief){
   return sheet;
 }
 
-export function watchGBuffer(w,h){
+export function watchGBuffer(w,h,relief=false){
   const n=w*h;
-  return {w,h,depth:new Float32Array(n),color:new Uint8ClampedArray(n*4),
+  return {w,h,normals:relief?new Uint32Array(n):null,depth:new Float32Array(n),color:new Uint8ClampedArray(n*4),
     diffuse:new Float32Array(n),tags:new Int8Array(n),rgba:new Uint8ClampedArray(n*4)};
 }
 
 export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null,overlay=false){
-  const {w,h,depth,color,diffuse,tags,face}=buffer;
+  const {w,h,depth,color,diffuse,tags,face,normals}=buffer;
   // Optional local triangle indices for single-object sprite sheets.
   // Empty samples are identified by zero depth. Gameplay allocates none.
-  let faceIndex=0;
+  let faceIndex=0,normal=0;
   const {eye,up,forward,right,halfW,halfH,focus}=view;
   const ox=halfW-.5,oy=halfH-.5,ax=halfW/focus,ay=halfH/focus;
   const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
@@ -103,6 +104,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
         depth[i]=inv;
         tags[i]=tag;
         if(face)face[i]=faceIndex;
+        if(normals)normals[i]=normal;
         diffuse[i]=lightness;
         const k=i*4;
         if(sheet){
@@ -146,6 +148,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
       if(reject)continue;
       if(face)faceIndex=i/30;
       const nx=c*p[i+3]+s*p[i+5],ny=p[i+4],nz=c*p[i+5]-s*p[i+3];
+      if(normals)normal=faceNormal(nx,ny,nz);
       const direct=sun[0]*nx+sun[1]*ny+sun[2]*nz;
       tag=p[i+9]<0?-1:p[i+9];
       lightness=.43+Math.max(ny,0)*.106+Math.max(0,direct)*.493+Math.max(0,-direct)*.11;

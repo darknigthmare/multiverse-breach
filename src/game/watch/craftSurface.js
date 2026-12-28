@@ -71,7 +71,7 @@ function affected(model,view,base,shadow){
   return spans;
 }
 
-const fields=['depth','tags','diffuse','color'];
+const fields=['depth','tags','diffuse','color','normals'];
 function prepare(buffer,instances,view,light,textures,options,scene){
   const {w,h}=buffer;
   const item=instances.find(i=>i.model===scene.stand.model);
@@ -81,13 +81,13 @@ function prepare(buffer,instances,view,light,textures,options,scene){
     return {...item,model:{...model,vertices,count:end-start}};
   }
   const fixed=instances.map(i=>i===item?section(0,cut):i),tools=[section(cut,model.count)];
-  const base=watchGBuffer(w,h),size=Math.min(options.tier.shadowSize,640);
+  const base=watchGBuffer(w,h,!!buffer.normals),size=Math.min(options.tier.shadowSize,640);
   const shadow=options.mask&RELIEF?lightHeights(fixed,size,light.sun,scene.extent):null;
   rasterWatch(base,fixed,view,light,textures.atlas,102);
   shadeWatch(base,view,light,{...textures,shadow},options);
   const spans=affected(model,view,base,shadow);
   const working=shadow?.data.slice();
-  for(const key of [...fields,'rgba'])buffer[key].set(base[key]);
+  for(const key of [...fields,'rgba'])buffer[key]?.set(base[key]);
   return {base,shadow,spans,working,tools};
 }
 
@@ -106,6 +106,7 @@ export function shadeStand(buffer,instances,view,light,textures,options,scene){
     const start=j*w+spans[2*j],end=j*w+spans[2*j+1];
     if(start>=end)continue;
     for(const key of fields){
+      if(!buffer[key])continue;
       const k=key==='color'?4:1;
       buffer[key].set(base[key].subarray(k*start,k*end),k*start);
     }

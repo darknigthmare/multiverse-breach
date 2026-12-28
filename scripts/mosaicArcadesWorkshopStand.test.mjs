@@ -28,7 +28,7 @@ function* stands(){
 test('Moving details and their directional shadows match a full software frame, including antialiasing',t=>{
   const w=148,h=155;
   let frames=0,dirty=0,pixels=0,updates=0;
-  const full=watchGBuffer(w,h),patches=watchGBuffer(w,h),detail=materialTile();
+  const full=watchGBuffer(w,h,true),patches=watchGBuffer(w,h,true),detail=materialTile();
   const a=new Uint8ClampedArray(w*h*4),b=a.slice();
   for(const scene of stands()){
     const items=watchInstances(scene),zone=watchLightField(scene,items,128);

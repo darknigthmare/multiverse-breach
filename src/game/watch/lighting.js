@@ -38,7 +38,8 @@ export function lightHeights(instances,size,sun=[0,1,0],extent=lightExtent,overl
       }
     }
   }
-  return {size,data,sx,sz,scale,off,bias:Math.max(.027,.137*extent/lightExtent)};
+  return {size,data,sx,sz,scale,off,extent,elevation:1/(511*Math.sqrt(1+sx*sx+sz*sz)),
+    planeBias:Math.max(.0022,.373/scale),bias:Math.max(.027,.137*extent/lightExtent)};
 }
 
 export function watchLamps(scene,phase=0){
@@ -94,14 +95,33 @@ export function watchLightField(scene,instances,size=512){
   return zone;
 }
 
-export function watchShadow(map,x,y,z){
+// A 10-bit component leaves less slope error than the shadow map's
+// sub-texel bias. Zero identifies the older unlit software buffers.
+export function faceNormal(x,y,z){
+  return (Math.round(x*511)+511)|((Math.round(y*511)+511)<<10)|((Math.round(z*511)+511)<<20);
+}
+
+export function watchShadow(map,x,y,z,normal=0){
   const a=map.off+(x-y*map.sx)*map.scale,b=map.off+(z-y*map.sz)*map.scale;
   const u=Math.floor(a),v=Math.floor(b);
   if(u<0||v<0||u+1>=map.size||v+1>=map.size)return 1;
   const t=a-u,s=b-v,i=v*map.size+u,k=i+map.size;
-  const h=y+(map.bias??.137),p=map.data;
-  const shadow=((p[i]>h?1-t:0)+(p[i+1]>h?t:0))*(1-s)+((p[k]>h?1-t:0)+(p[k+1]>h?t:0))*s;
-  return 1-.398*shadow;
+  const p=map.data;
+  let dx=0,dz=0,density=.398,h=y+(map.bias??.137);
+  if(normal){
+    const nx=(normal&1023)-511,ny=(normal>>10&1023)-511,nz=(normal>>20)-511;
+    const denom=nx*map.sx+ny+nz*map.sz;
+    const cosine=denom*map.elevation;
+    if(cosine<=.025)return 1;
+    const factor=-1/(map.scale*denom);
+    dx=nx*factor;dz=nz*factor;
+    h=y+map.planeBias-dx*t-dz*s;
+    const q=saturate((cosine-.025)/.194);
+    density*=q*q*(3-2*q);
+  }
+  const cover=((p[i]>h?1-t:0)+(p[i+1]>h+dx?t:0))*(1-s)+
+    ((p[k]>h+dz?1-t:0)+(p[k+1]>h+dx+dz?t:0))*s;
+  return 1-density*cover;
 }
 
 // Use the software depth buffer to occlude the glow of a lamp behind a

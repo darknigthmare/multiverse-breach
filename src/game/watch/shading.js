@@ -57,7 +57,7 @@ export function shadeWatch(buffer,view,light,textures,options,spans=null){
         let lightness=diffuse[p],lamp=0,warm=0,cold=0;
         let reflection=0,pr=hR,pg=hG,pb=hB;
         r=color[k];g=color[k+1];b=color[k+2];
-        if(relief&&shadow&&d<74&&tag!==surface.water)lightness*=watchShadow(shadow,wx,wy,wz);
+        if(relief&&shadow&&d<74&&tag!==surface.water)lightness*=watchShadow(shadow,wx,wy,wz,buffer.normals?.[p]);
         if(zone&&d<72){
           const a=Math.round(zone.off+wx*zone.scale),b=Math.round(zone.off+wz*zone.scale);
           if(a>=0&&b>=0&&a<zone.size&&b<zone.size){
@@ -83,8 +83,23 @@ export function shadeWatch(buffer,view,light,textures,options,spans=null){
           }
         }else if(tag===surface.facade){
           lamp=color[k+3]/255*(.22+.9*night);
-        }else if(tag===surface.brass){
-          lightness+=.085+Math.max(0,diffuse[p]-.895)*2.7;
+        }else if(tag===surface.brass||tag===surface.solid){
+          const metal=tag===surface.brass;
+          if(metal)lightness+=.085+Math.max(0,diffuse[p]-.895)*2.7;
+          if(relief&&d<20&&buffer.normals&&(metal||shadow?.extent<64)){
+            const packed=buffer.normals[p],nx=((packed&1023)-511)/511;
+            const ny=((packed>>10&1023)-511)/511,nz=((packed>>20)-511)/511;
+            const q=4*((Math.floor((wx+wz)*(metal?203:106))&127)+(Math.floor((Math.abs(ny)>.73?wz:wy)*(metal?942:106))&127)*128);
+            const field=detail.tile,rough=Math.min(.47,Math.max(.115,.24+(field[q+3]/255-.5)*.329));
+            const bevel=(field[q+1]-127.5)*.00038;
+            const facing=2*(nx*x+ny*ry+nz*z),coating=(metal?1:.26)*saturate((20-d)/15);
+            const high=(ry-facing*ny+bevel)/Math.sqrt(1+u*u+v*v);
+            const slot=Math.abs(high+.174*(x-facing*nx)-.453);
+            const sky=saturate((high+.48)/1.11),shine=saturate((rough+.083-slot)/(rough+.053));
+            lightness*=1+coating*((field[q+3]-127.5)*.00036-.112-(255-field[q+2])*.00073);
+            const amount=coating*(shine*shine*(3-2*shine)*(.308-.292*rough)+sky*.127);
+            r+=amount*(119+.52*r);g+=amount*(135+.43*g);b+=amount*(157+.35*b);
+          }
         }else if(tag===surface.lamp)lamp=.95;
         else if(tag>=surface.signal){
           const slot=tag>=surface.marker?tag-surface.marker:tag-surface.signal;

@@ -119,16 +119,34 @@ float block(vec2 uv,float h){
   vec2 q=texture2D(uShadow,uv).rg;
   return step(h,dot(q,vec2(1.,1./255.))*48.-12.);
 }
-float visibility(vec3 p,float bias){
+// Sample the plane, not a constant height. Moving the sample by one
+// texel along projected XZ changes its height by the receiver slope.
+// A quadratic B-spline keeps the nine depth reads continuous at a seam.
+vec3 weights(float t){
+  return vec3(.5*(.5-t)*(.5-t),.75-t*t,.5*(.5+t)*(.5+t));
+}
+float visibility(vec3 p,vec3 normal){
+  float cosine=dot(normal,uSun);
+  if(cosine<=.025)return 1.;
   vec2 uv=.5+(p.xz-uSun.xz*p.y/uSun.y)/uSpan;
-  if(max(abs(uv.x-.5),abs(uv.y-.5))>.498)return 1.;
-  float h=p.y+bias;
-  vec2 e=vec2(uPixel*.86,0.);
-  float occlusion=block(uv,h)*.28;
-  occlusion+=.12*(block(uv+e.xy,h)+block(uv-e.xy,h)+block(uv+e.yx,h)+block(uv-e.yx,h));
-  vec2 d=vec2(e.x*.843);
-  occlusion+=.06*(block(uv+d,h)+block(uv-d,h)+block(uv+vec2(-d.x,d.y),h)+block(uv+vec2(d.x,-d.y),h));
-  return 1.-occlusion*.46;
+  if(max(abs(uv.x-.5),abs(uv.y-.5))>.5-1.5*uPixel)return 1.;
+  vec2 pixel=uv/uPixel;
+  vec2 mid=floor(pixel)+.5;
+  vec2 f=pixel-mid;
+  vec3 u=weights(f.x),v=weights(f.y);
+  vec2 centre=mid*uPixel;
+  vec2 gradient=-normal.xz*(uSpan*uPixel*uSun.y/cosine);
+  float h=p.y+max(.0022,.373*uSpan*uPixel)-dot(gradient,f);
+  vec2 e=vec2(uPixel,0.);
+  float occlusion=0.;
+  for(int j=-1;j<=1;j++){
+    float q=float(j),height=h+q*gradient.y;
+    vec2 sampleAt=centre+e.yx*q;
+    float row=block(sampleAt-e.xy,height-gradient.x)*u.x
+      +block(sampleAt,height)*u.y+block(sampleAt+e.xy,height+gradient.x)*u.z;
+    occlusion+=row*v[j+1];
+  }
+  return 1.-occlusion*.46*smoothstep(.025,.219,cosine);
 }
 
 void main(){
@@ -144,7 +162,7 @@ void main(){
   vec2 coords=vWorld.xz;
   vec4 field=texture2D(uField,.5+coords/uSpan);
   vec3 albedo=vData.rgb;
-  float emission=0.,ao=1.,spec=0.,scatter=0.;
+  float emission=0.,ao=1.,spec=0.,scatter=0.,coat=0.,rough=.5;
   float relief=uEffects.x;
   vec4 grain=texture2D(uDetail,coords*.31);
   if(glazing){
@@ -178,7 +196,25 @@ void main(){
     }
     spec=relief*(.036+uRain*.26);
   }else if(kind==5.)emission=.964;
-  else if(kind==6.)spec=.341*relief;
+  else if(kind==6.||kind==1.){
+    bool metal=kind==6.;
+    spec=metal?.341*relief:0.;
+    coat=relief*(1.-smoothstep(5.,20.,dist))*(metal?1.:uSpan<64.?.26:0.);
+    if(coat>.0){
+      // Project onto the major surface. The data texture contains a
+      // tangent normal in RG, cavity in B and a height signal in A.
+      vec3 axis=abs(n.y)>.73?vec3(0.,0.,1.):vec3(0.,1.,0.);
+      vec3 across=normalize(cross(axis,n)),along=cross(n,across);
+      vec2 uv=vec2(dot(vWorld,across),dot(vWorld,along));
+      vec4 brush=texture2D(uDetail,uv*(metal?vec2(1.59,7.36):vec2(.83)));
+      rough=clamp(.24+(brush.a-.5)*.329,.115,.47);
+      vec2 scratch=(brush.xy-.5)*vec2(.059,.121)*coat;
+      n=normalize(n+scratch.x*across+scratch.y*along);
+      ao*=1.-coat*.185*(1.-brush.b);
+      albedo*=1.+coat*((brush.a-.5)*.092-.093);
+      spec+=coat*.157;
+    }
+  }
   else if(kind>=10.){
     float slot=kind>=20.?kind-20.:kind-10.;
     float activeSlot=1.-step(.25,abs(slot-uPost));
@@ -193,7 +229,7 @@ void main(){
   float direct=max(0.,dot(n,uSun));
   float sun=1.;
   if(relief>.5&&dist<89.&&!water){
-    if(uPixel>0.)sun=visibility(vWorld,(.095+.214*(1.-direct))*max(.185,uSpan/256.));
+    if(uPixel>0.)sun=visibility(vWorld,normalize(vNormal));
     if(vWorld.y<=field.a*31.875-7.81)ao*=max(.42,field.r);
   }
   if(water){
@@ -215,6 +251,19 @@ void main(){
   float rim=fresnel(n,eye);
   float glint=pow(max(0.,dot(n,normalize(uSun+eye))),kind==6.?35.:64.);
   rgb+=spec*(sun*glint*uLight+rim*uHaze*.48);
+  if(coat>0.){
+    // Reflected skylight, warm below the cornice and cool over the roof.
+    // The soft aperture travels with the camera, so a curved rim reads
+    // even against the workshop's dark back wall.
+    vec3 bounced=reflect(-eye,n);
+    float slot=abs(bounced.y+.174*bounced.x-.453);
+    float windowLight=1.-smoothstep(.03,rough+.083,slot);
+    float horizon=smoothstep(-.48,.63,bounced.y);
+    vec3 ceiling=mix(uHaze,vec3(.69,.85,.98),.59);
+    vec3 reflected=mix(albedo*vec3(.17,.113,.091),ceiling*.225,horizon);
+    reflected+=windowLight*mix(albedo,uLight,.33)*(.368-.377*rough);
+    rgb+=coat*sun*ao*(reflected*(.68+rim*.36)-.056*albedo);
+  }
   rgb+=albedo*emission*(.9+.201*uEffects.w);
   vec3 indoor=field.g*uAmber+field.b*uMint;
   rgb+=indoor*(.22+uNight*.97)*clamp((10.-vWorld.y)*.38,0.,1.)*(.214+rgb*.33);
