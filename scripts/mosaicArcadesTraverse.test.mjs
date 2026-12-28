@@ -18,7 +18,7 @@ import { tramLine } from '../src/game/mosaicLaneTransit.js';
 import { route } from './fixtures/mosaicLaneRoute.mjs';
 import { normalizeMosaicCharacterMissions } from '../src/game/mosaicCharacterMissions.js';
 import { observations } from '../src/game/horizonSurvey.js';
-import { ridgePlan,ridgeRoute,ridgeStart } from '../src/game/mosaicRidges.js';
+import { ridgePlan,ridgeRoute,ridgeStart,previousRidgeTerraces } from '../src/game/mosaicRidges.js';
 import { transitStory } from '../src/game/mosaicLaneTransitStories.js';
 import { traversePlan,traverseStart,runTraverse,jumpPreview,streetY,traverseKey,traverseLimit,
   packTraverse,replayTraverse,checkedTraverse } from '../src/game/mosaicTraverse.js';
@@ -113,23 +113,29 @@ test('All authored streets can be finished with three centre landings and no bac
 
 // Each survey remains part of its own saved input replays. A parked step
 // from before the edition marker must select the very first floor.
-function surveyDigest(previous){
+function surveyDigest(previous,relief){
   const layouts=Object.keys(routes).sort().map(world=>{
     const entry=previous?{world,runs:[],parked:'U'}:null;
     const p=lanesFor(arcadePlan(interiorFor(world)),entry),t=tramLine(p),r=ridgePlan(world);
+    // The survey redrew the height field on 501 hills. Preserve both
+    // earlier digests by substituting only their old height, never the
+    // position, bridge or phase that a saved input can observe.
+    const before=!relief&&r.view.room?previousRidgeTerraces(r.sites.map(s=>s.prop),r.seed):null;
     return [world,p.order,p.street.tiles.join(''),p.buildings.map(b=>b.at),t.target,
-      r.bridges,r.sites.map(({at,h,phase})=>[at,h,phase])];
+      r.bridges,r.sites.map(({at,h,phase},k)=>[at,before?before[k][2]:h,phase])];
   });
   assert.equal(layouts.length,525);
   return createHash('sha256').update(JSON.stringify(layouts)).digest('hex');
 }
 
 test('Pre-edition saves retain all 525 routes, bells, doors, shuttle targets and summit switches',()=>{
-  assert.equal(surveyDigest(true),'d5f54401ef4a29e2d39289e94d7d4221ea4fa49f9b7a6acda906da403a2a2701');
+  assert.equal(surveyDigest(true,true),'dac2fe1cc8ba81ef1832ca81d1c99d86b59c359b92096808ba631b7fc57002d5');
+  assert.equal(surveyDigest(true,false),'d5f54401ef4a29e2d39289e94d7d4221ea4fa49f9b7a6acda906da403a2a2701');
 });
 
 test('Fresh streets retain the revised locations, bells, shuttle targets and summit switches',()=>{
-  assert.equal(surveyDigest(false),'0a55afdd3426713b56df54a4ca3ceb124d2df21e6248ce88564d7ca601aad078');
+  assert.equal(surveyDigest(false,true),'bdc098b77c7c1c39ced2bd91b16713be2b45ab7a84b409d40971612f41e8e58c');
+  assert.equal(surveyDigest(false,false),'0a55afdd3426713b56df54a4ca3ceb124d2df21e6248ce88564d7ca601aad078');
 });
 
 test('Both sets of drawing notes reproduce all street joints, windows and landing widths',t=>{
