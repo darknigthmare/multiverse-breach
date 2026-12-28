@@ -18,6 +18,47 @@ export function gauntletPlacement(width,height,box,layout) {
   return {...box,x,y:edge-h,w,h,scale:h/140};
 }
 
+// A sleeve should come out of the lower edge when the player opens space
+// between the two HUD panels. Prefer this opening if the hand remains large
+// and close to the reticle, even if a panel would support a larger image.
+export function wristSeat(width,height,box,layout){
+  if(!box||!layout?.lower?.length||box.region!=='lower')return box;
+  const edge=height-layout.safeArea*layout.unitsPerCssPixel;
+  const desired=Math.max(box.h,(height-edge)*4);
+  if(Math.abs(box.y+box.h-edge)<.01&&box.h>=desired)return box;
+  const aim=width/2;
+  let best=box;
+  for(const area of layout.lower){
+    if(Math.abs(area.y+area.h-edge)>.01||area.x>aim||area.x+area.w<aim)continue;
+    const h=Math.min(desired,area.h,area.w*7/8);
+    if(h<box.h*.74)continue;
+    const w=h*8/7;
+    const center=box.x+box.w/2;
+    const x=Math.max(area.x,Math.min(center-w/2,area.x+area.w-w));
+    if(Math.abs(x+w/2-aim)>Math.max(w*.36,width*.045))continue;
+    if(best===box||h>best.h)best={...box,x,y:edge-h,w,h,scale:h/140};
+  }
+  return best;
+}
+
+// Only the unmarked cuff may enter the safety margin. Keep the status bar
+// on its old baseline and leave reticle and projected world coordinates alone.
+// A panel-backed hand seats against the panel, including on narrow screens.
+export function frameWrist(height,box,layout){
+  const limit=box.y+box.h;
+  let lip=height;
+  if(layout){
+    if(!layout.panels)return {image:box,docked:height-limit>1};
+    for(const panel of layout.panels){
+      if(panel.x>=box.x+box.w||panel.x+panel.w<=box.x||panel.y<limit-.01)continue;
+      lip=Math.min(lip,panel.y);
+    }
+  }
+  const extension=lip-limit;
+  if(extension<.01||extension>box.h*.27)return {image:box,docked:height-limit>1};
+  return {image:{...box,y:lip-box.h},docked:height-lip>1};
+}
+
 export function paintGauntletMeter(ctx,view,docked) {
   const dry=view.phase==='empty',light=dry?'#ff8b67':view.color;
   const y=docked?130:129;

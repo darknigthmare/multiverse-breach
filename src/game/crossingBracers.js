@@ -1,5 +1,5 @@
 import { gauntletView } from './gauntlet/playback.js';
-import { gauntletPlacement,paintGauntletMeter } from './gauntlet/dock.js';
+import { gauntletPlacement,paintGauntletMeter,wristSeat,frameWrist } from './gauntlet/dock.js';
 import { isExtinctionCombatant } from './extinctionContent.js';
 import { wornCrossingSuit } from './crossingSuits.js';
 import { paintBracer,bracerBox,bracerStyles } from './crossingBracerArt.js';
@@ -58,12 +58,15 @@ export function drawCrossingBracer(c,actor,state,width,height,layout=null) {
     if(images.size>=24)images.delete(images.keys().next().value);
     images.set(key,image);
   }
+  placement=wristSeat(width,height,placement,layout);
   if(volume)placement=gauntletPlacement(width,height,placement,layout);
+  const {image:arm,docked}=frameWrist(height,placement,layout);
   c.save();
-  c.translate(placement.x,placement.y);
-  c.scale(placement.scale,placement.scale);
+  c.translate(arm.x,arm.y);
+  c.scale(arm.scale,arm.scale);
   c.drawImage(image,0,0,160,140);
-  if(volume)paintGauntletMeter(c,view,height-placement.y-placement.h>1);
+  c.translate(0,(placement.y-arm.y)/arm.scale);
+  if(volume)paintGauntletMeter(c,view,docked);
   else {
     c.fillStyle='#061324';c.fillRect(40,128,80,7);
     c.fillStyle='#375062';c.fillRect(42,130,76,3);
@@ -75,5 +78,5 @@ export function drawCrossingBracer(c,actor,state,width,height,layout=null) {
     }
   }
   c.restore();
-  return {placement,view,volume:Boolean(volume)};
+  return {placement:arm,view,volume:Boolean(volume)};
 }

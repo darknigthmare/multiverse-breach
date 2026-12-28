@@ -31,6 +31,9 @@ export function getExtinctionViewLayout(canvasRect, width, height, hudRects = []
     x: (r.left - canvasRect.left) * ux - gapX, y: (r.top - canvasRect.top) * uy - gapY,
     w: r.width * ux + gapX * 2, h: r.height * uy + gapY * 2
   })).filter(validRect);
+  // Actual panel edges, without the safety gutter. Only an unmarked
+  // sleeve can extend to this edge. The meter stays in the free rectangle.
+  const panels = obstacles.map(r => ({ x: r.x + gapX, y: r.y + gapY, w: r.w - gapX*2, h: r.h - gapY*2 }));
   if (radar && [radar.x, radar.y, radar.radius].every(Number.isFinite)) {
     obstacles.push({ x: radar.x - radar.radius - gapX, y: radar.y - radar.radius - gapY,
       w: radar.radius * 2 + gapX * 2, h: radar.radius * 2 + gapY * 2 });
@@ -42,7 +45,7 @@ export function getExtinctionViewLayout(canvasRect, width, height, hudRects = []
   const sideTop = (56 + edge) * uy, sideHeight = height - (56 + edge * 2) * uy;
   const left = { x: edgeX, y: sideTop, w: width / 2 - 18 - edgeX, h: sideHeight };
   const right = { x: width / 2 + 18, y: sideTop, w: width / 2 - 18 - edgeX, h: sideHeight };
-  return { kind: 'extinction-view-layout', width, height, unitsPerCssPixel: uy, safeArea: edge,
+  return { kind: 'extinction-view-layout', width, height, unitsPerCssPixel: uy, safeArea: edge, panels,
     lower: freeRegions(lower, obstacles), side: [...freeRegions(left, obstacles), ...freeRegions(right, obstacles)] };
 }
 

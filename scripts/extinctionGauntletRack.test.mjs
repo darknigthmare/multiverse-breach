@@ -7,7 +7,7 @@ import { gauntletRack } from '../src/game/gauntlet/rack.js';
 import { gauntletCell,gauntletDay,gauntletRequest } from '../src/game/gauntlet/schedule.js';
 import { getExtinctionViewLayout } from '../src/game/extinctionViewLayout.js';
 import { getExtinctionSchematicPlacement } from '../src/game/extinctionSchematicView.js';
-import { gauntletPlacement } from '../src/game/gauntlet/dock.js';
+import { gauntletPlacement,frameWrist,wristSeat } from '../src/game/gauntlet/dock.js';
 import { gauntletJob } from '../src/game/gauntlet/job.js';
 
 const [home,cross]=crossingSuits(HEROES_DB.find(hero=>hero.id==='neris_vale'));
@@ -188,4 +188,48 @@ test('the cuff ends at the viewport edge or the measured dock while preserving s
     }
   }
   assert.ok(enlarged>120);
+});
+
+test('The two-hand cockpit leaves a real edge for the sleeve, with the charge bar inside safe margins',()=>{
+  let opened=0,docked=0;
+  for(const [w,h] of [[320,568],[390,844],[568,320],[844,390],[1024,680],[1280,920],[1920,1080]]){
+    const viewport={width:w,height:h,left:76,top:51};
+    for(const scale of [.5,1,1.25,2]){
+      const width=w*scale,height=h*scale;
+      for(const inset of [0,12,32]){
+        for(const gap of [0,.16,.28,.48,.6]){
+          const panels=[
+            {left:76,top:51+h-103,width:w*(.5-gap/2),height:103},
+            {left:76+w*(.5+gap/2),top:51+h-92,width:w*(.5-gap/2),height:92},
+          ];
+          const layout=getExtinctionViewLayout(viewport,width,height,panels,null,inset);
+          for(const vx of [-90,0,90]){
+            const base=getExtinctionSchematicPlacement(width,height,{vx},layout);
+            if(!base)continue;
+            const seat=wristSeat(width,height,base,layout);
+            for(const bench of [seat,gauntletPlacement(width,height,seat,layout)]){
+              const {image:box,docked:atPanel}=frameWrist(height,bench,layout);
+              assert.ok(box.y>=bench.y-.01);
+              assert.ok(Math.abs(bench.scale-box.scale)<.001);
+              assert.ok(box.y+box.h<=height+.01);
+              assert.ok(bench.y+bench.h<=height-Math.max(12,inset)*scale+.01);
+              assert.ok(box.y<=bench.y+bench.h*.27+.01);
+              assert.ok(box.x>=0&&box.x+box.w<=width+.01);
+              for(const p of layout.panels)assert.ok(box.x+box.w<=p.x+.01||box.x>=p.x+p.w-.01||
+                box.y+box.h<=p.y+.01||box.y>=p.y+p.h-.01);
+              if(gap===.6&&w>=1024){
+                assert.ok(!atPanel&&Math.abs(box.y+box.h-height)<.01);
+                opened++;
+              }
+              if(gap===0&&w>=1024){
+                assert.ok(atPanel&&Math.abs(box.y+box.h-(h-103)*scale)<.01);
+                docked++;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.ok(opened>=200&&docked>=200);
 });
