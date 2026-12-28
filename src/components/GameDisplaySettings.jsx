@@ -91,6 +91,11 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
           onChange={event=>change({kartCoachwork:event.target.checked})}/>
         <span>{fr?'Carrosseries et feux des 81 pilotes originaux · prochaine course':'Bodywork and lights for 81 original racers · next race'}</span>
       </label>
+      <label className="game-toggle-setting">
+        <input type="checkbox" data-graphics-gauntlets checked={preferences.gauntletVolume}
+          onChange={event=>change({gauntletVolume:event.target.checked})}/>
+        <span>{fr?'Gantelets en volume · 81 Passeurs en FPS':'3D gauntlets · 81 first-person Ferrymen'}</span>
+      </label>
       <p className="game-setting-note">{fr
         ? 'Le profil auto ajuste la résolution 3D selon la fluidité. Les commandes et le HUD gardent leur taille.'
         : 'Auto adjusts 3D resolution to the frame rate. Controls and HUD keep their size.'}</p>

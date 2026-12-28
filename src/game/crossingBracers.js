@@ -1,3 +1,5 @@
+import { gauntletView } from './gauntlet/playback.js';
+import { gauntletPlacement,paintGauntletMeter } from './gauntlet/dock.js';
 import { isExtinctionCombatant } from './extinctionContent.js';
 import { wornCrossingSuit } from './crossingSuits.js';
 import { paintBracer,bracerBox,bracerStyles } from './crossingBracerArt.js';
@@ -35,15 +37,20 @@ export function bracerPlacement(width,height,state,layout){
 }
 
 export function drawCrossingBracer(c,actor,state,width,height,layout=null) {
-  const visual=bracerView(actor,state,reduced());
+  const still=reduced();
+  const visual=bracerView(actor,state,still);
   const doc=c.canvas?.ownerDocument;
-  if(!visual||!doc?.createElement||typeof Path2D==='undefined')return null;
-  const placement=bracerPlacement(width,height,state,layout);
+  if(!visual||!doc?.createElement)return null;
+  let placement=bracerPlacement(width,height,state,layout);
   if(!placement)return null;
   const {item,view,phase,frame}=visual;
-  const key=[item.id,actor.spritePalette?.id,view.style,view.color,phase,frame].join('|');
-  let image=images.get(key);
+  const dyes=actor.spritePalette?.colors;
+  const key=[item.id,item.rig,actor.spritePalette?.id,dyes?.primaryColor,dyes?.secondaryColor,
+    view.style,view.color,phase,frame].join('|');
+  const volume=gauntletView.image(doc,visual,actor.spritePalette,state.t,still);
+  let image=volume||images.get(key);
   if(!image){
+    if(typeof Path2D==='undefined')return null;
     image=doc.createElement('canvas');
     image.width=bracerBox.width;image.height=bracerBox.height;
     const target=image.getContext('2d');
@@ -51,20 +58,22 @@ export function drawCrossingBracer(c,actor,state,width,height,layout=null) {
     if(images.size>=24)images.delete(images.keys().next().value);
     images.set(key,image);
   }
+  if(volume)placement=gauntletPlacement(width,height,placement,layout);
   c.save();
   c.translate(placement.x,placement.y);
   c.scale(placement.scale,placement.scale);
   c.drawImage(image,0,0,160,140);
-  // One strip below the cuff, using the same real readiness as the fallback
-  // diagram. Leave exact ammunition to the existing HUD.
-  c.fillStyle='#061324';c.fillRect(40,128,80,7);
-  c.fillStyle='#375062';c.fillRect(42,130,76,3);
-  if(view.phase==='empty'){
-    c.fillStyle='#ff936a';
-    c.fillRect(42,130,4,3);c.fillRect(114,130,4,3);
-  }else if(view.readyFraction>0){
-    c.fillStyle=view.color;c.fillRect(42,130,76*view.readyFraction,3);
+  if(volume)paintGauntletMeter(c,view,height-placement.y-placement.h>1);
+  else {
+    c.fillStyle='#061324';c.fillRect(40,128,80,7);
+    c.fillStyle='#375062';c.fillRect(42,130,76,3);
+    if(view.phase==='empty'){
+      c.fillStyle='#ff936a';
+      c.fillRect(42,130,4,3);c.fillRect(114,130,4,3);
+    }else if(view.readyFraction>0){
+      c.fillStyle=view.color;c.fillRect(42,130,76*view.readyFraction,3);
+    }
   }
   c.restore();
-  return {placement,view};
+  return {placement,view,volume:Boolean(volume)};
 }

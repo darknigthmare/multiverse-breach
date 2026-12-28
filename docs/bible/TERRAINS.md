@@ -908,6 +908,16 @@ Les neuf adversaires de l’exercice utilisent les déplacements, les impacts et
 
 Si le porteur est compatible, choisis une tenue des Passeurs dans son vestiaire. Le [gantelet](passeurs.html?fps#neris_vale) réagit au type d’action disponible et à sa réserve. La manche reste coupée en bas du cadre pour pouvoir être raccordée à la vue. L’outil, son témoin et son effet doivent suivre les cinq moments du geste. Ne dessine pas de réticule sur l’arme. Pour les [automates](bestiaire.html#atelier), place le noyau sur la visée, garde les appuis sur le sol et prolonge chaque partie mobile dans son propre calque. Préserve la lecture des préparatifs en lumière faible.
 
+#### Gantelets en volume
+
+Pour les **81 Passeurs originaux**, ouvre **Système → Affichage et interface → Qualité graphique → Gantelets en volume**. Équipe la tenue Nexus ou Crossover dans le vestiaire, puis lance Extinction. Les voyants arrière se rallument pendant la récupération. Ils virent au rouge à vide. Le poignet gauche revient poser une cellule pendant la recharge. Les cinq segments du cadran au bas de la vue indiquent la disponibilité de l’action. Lis le nombre de munitions dans le HUD.
+
+Chaque garde suit une découpe personnelle, du pavillon de sonar de Neris aux nœuds de Sumaq. Le médaillon reprend le sceau de l’atelier qui signe la tenue. Les trois réglages de la tenue commandent les inserts sur le médaillon, les attaches de manche et le sélecteur au dos de l’outil. Le style d’action reste lié à la spécialité du porteur ou à l’arme temporaire en main.
+
+Les 21 pièces s’articulent dans un repère en centimètres. La projection utilise la profondeur des triangles. Avec l’éclairage avancé, **Relief et ombres douces** ajoute la matière, les ombres et l’occlusion, **Reflets et eau** règle les reflets rasants et **Halos lumineux** diffuse les inserts lumineux. L’heure de la partie règle la transition entre les quatre éclairages. Le profil de performance omet le suréchantillonnage.
+
+La vue dessinée reste disponible pendant la préparation de la série, quand le navigateur ne peut pas activer les calculs en arrière-plan et quand l’option est désactivée. Le mode mouvements réduits garde une vue fixe avec l’alerte de réserve vide. Aucune tenue ni arme supplémentaire n’est débloquée par ces réglages.
+
 Pour une plaque de refuge, ouvre [les émaux](extinction.html?maps&world=Mythos%20Primordia&sky=night). Dessine le motif sur une plaque de 96 × 192 px. Sépare les sept cartes aux mêmes dimensions. Garde la couleur de base sans éclairage dans l’albédo. Creuse les joints dans la hauteur et l’occlusion. Les normales donnent l’orientation du détail. Utilise la rugosité pour distinguer l’émail des bandes de métal. Réserve l’émission aux inserts lumineux. Une plaque ne doit pas recouvrir de volet mobile.
 
 ## Choisir le rendu
