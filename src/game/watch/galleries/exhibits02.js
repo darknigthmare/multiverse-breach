@@ -1,0 +1,278 @@
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+export const exhibits02={
+  "universe-aural-vampire": [
+    ["456","chimes","comb",
+      "Une petite anche bat derrière le tuyau grave. Sa vibration suit le contretemps des machines.",
+      "A small reed beats behind the bass pipe. It vibrates on the machines’ offbeat."],
+    ["574","lens","keyhole",
+      "Une amorce de tube rouge reste allumée entre les deux pointes même à la coupure du courant.",
+      "A short length of red tubing stays lit between the two points even after the power cuts out."],
+    ["765","vault","diamond",
+      "Les charnières des écrins battent ensemble au dernier coup de minuit. Il suffit de tendre le ressort noir.",
+      "The cases snap shut together on the last stroke of midnight. Wind the black spring to set them."]
+  ],
+  "universe-avatar-na-vi": [
+    ["567","seed","wave",
+      "Les grandes feuilles se replient de proche en proche sous le pas. La rive garde une trace lumineuse.",
+      "Broad leaves fold in sequence underfoot. A trail of light lingers on the bank."],
+    ["654","chimes","leaf",
+      "La voûte repose sur des branches tressées. Chaque lien transmet les vibrations du tronc aux passerelles.",
+      "Woven branches hold the vault. Each binding carries vibrations from the trunk to the walkways."],
+    ["746","aquarium","moon",
+      "Le revers des fougères recueille la rosée. Les premières gouttes signalent la branche qui peut porter.",
+      "The undersides of the ferns collect dew. The first drops mark the branch strong enough to stand on."]
+  ],
+  "universe-bit-trip": [
+    ["465","radio","comb",
+      "Une seule dalle donne le départ. Sa lueur s’étire sur quatre cases avant de devenir un son.",
+      "One tile starts the run. Its glow stretches across four squares before turning into sound."],
+    ["526","clock","radius",
+      "La couture de la boucle passe sous le temps fort. En décalant la roue, on entend la reprise.",
+      "The seam in the loop falls on the downbeat. Shift the wheel to hear the repeat."],
+    ["745","chimes","diamond",
+      "Le dernier carré blanc reste une fraction de temps après la note. C’est la marge du signal.",
+      "The last white square hangs on a fraction of a beat past the note. That is the signal’s margin."]
+  ],
+  "universe-brink": [
+    ["135","loom","truss",
+      "Des filets retiennent les plaques de toiture. Le même cordage sert d’escalier entre les cabines.",
+      "Nets hold the roof panels down. The same rope serves as a ladder between cabins."],
+    ["174","radio","port",
+      "Au milieu du pont, une antenne tendue entre les grues mesure leur écart quand la mer se lève.",
+      "Halfway across the deck an aerial spans the cranes, measuring the gap when the sea rises."],
+    ["576","vault","wave",
+      "Les tampons de fret ont pâli dans l’eau. La caisse flotte encore grâce aux doubles parois.",
+      "The cargo stamps have faded in the water. Double walls still keep the crate afloat."]
+  ],
+  "universe-baby-cart": [
+    ["256","basket","gable",
+      "Du son d’orge étouffe le pas des chevaux sur les planches. La mangeoire sert aussi de marchepied.",
+      "Barley bran softens hoofbeats on the boards. The manger doubles as a mounting step."],
+    ["514","urn","wave",
+      "Le meunier a peint une pale en blanc. Au gué, les voyageurs en comptent les tours avant de passer.",
+      "The miller painted one blade white. Travellers at the ford count its turns before crossing."],
+    ["246","rack","screen",
+      "Les rainures du seuil ont exactement la largeur de deux roues. On rentre le chariot sans l’incliner.",
+      "The sill grooves are a pair of wheels apart. The cart rolls in without tipping."]
+  ],
+  "universe-babymetal": [
+    ["475","chimes","radius",
+      "Le cercle supérieur donne le tempo. Une couture rouge indique le point de frappe du grand tambour.",
+      "The upper ring sets the tempo. A red seam marks where to strike the great drum."],
+    ["576","loom","gable",
+      "Une paire de fanions blancs prolonge les oreilles du fronton. Ils retombent au signal des coulisses.",
+      "Two white pennants extend the ears of the pediment. They drop on the cue from backstage."],
+    ["764","stove","comb",
+      "Trois volets règlent le souffle des flammes. Celui du centre ouvre un temps après les autres.",
+      "Three shutters control the flames. The middle one opens a beat after the others."]
+  ],
+  "universe-back-to-the-future": [
+    ["756","basket","blinds",
+      "Au comptoir, deux additions datées du même jour portent des prix à trente ans d’écart.",
+      "At the counter two receipts for the same day show prices thirty years apart."],
+    ["456","clock","gable",
+      "Le câble du cadran descend jusqu’à la gouttière. Un grain de cuivre fondu reste pris dans la pierre.",
+      "A cable runs from the dial down to the gutter. A bead of melted copper is lodged in the stone."],
+    ["534","orrery","diamond",
+      "Sur le calque, une rue de plus apparaît au croisement des deux dates. Replie le bord pour la masquer.",
+      "On the tracing a new street appears where the dates meet. Fold the edge to hide it."]
+  ],
+  "universe-band-maid": [
+    ["465","urn","leaf",
+      "La carafe d’eau repose sur un rond de liège. Les basses font danser le reflet sans renverser le verre.",
+      "The water jug sits on a cork mat. The bass makes its reflection dance without spilling a drop."],
+    ["754","radio","comb",
+      "Des plots de caoutchouc isolent l’estrade bleue. Un seul transmet les coups de pédale au reste de la scène.",
+      "Rubber pads isolate the blue riser. Just one carries the kick drum to the rest of the stage."],
+    ["547","chimes","lancet",
+      "La housse est calée contre le retour de scène. À chaque accord, la corde grave répond dans la coulisse.",
+      "The case rests against the stage monitor. The low string answers each chord from the wings."]
+  ],
+  "universe-banlieue-13": [
+    ["564","pump","truss",
+      "Le frein serre la roue à mi-course. Une marque de craie donne l’élan pour atteindre le toit voisin.",
+      "The brake grips the wheel halfway up. A chalk mark shows the run-up to the next roof."],
+    ["465","vault","diamond",
+      "Le rebord disparaît sous la corniche lumineuse. Le pied trouve un appui sur la barre des néons.",
+      "The light box hides the ledge. The neon rail offers a foothold."],
+    ["645","lens","blinds",
+      "La baie reflète la cour d’en face. Dans l’angle du verre, on distingue la sortie derrière le mur.",
+      "The window mirrors the opposite yard. In the corner of the glass you can see the exit behind the wall."]
+  ],
+  "universe-battle-royale": [
+    ["465","radio","comb",
+      "La sous-face du préau concentre le son des sirènes. De la cour on perçoit chaque appel deux fois.",
+      "The canopy traps the sound of the sirens. From the yard each call reaches you twice."],
+    ["541","folio","gable",
+      "Le sel de mer a rongé la plaque de l’école. Des vis plus claires tracent encore le nom de l’île.",
+      "Sea salt has eaten away the school sign. Lighter screws still spell the island’s name."],
+    ["147","vault","truss",
+      "Trois traces de peinture jalonnent le mur. La troisième continue derrière la porte de service.",
+      "Three paint marks punctuate the wall. The third continues behind the service gate."]
+  ],
+  "universe-beat-banger-safe-rhythm-studio": [
+    ["154","chimes","comb",
+      "La vitre sépare la grosse caisse du reste de la cabine. Une vis libre vibre à chaque reprise.",
+      "Glass isolates the bass drum from the rest of the booth. A loose screw buzzes at every repeat."],
+    ["165","drafting","radius",
+      "Une encoche arrête le curseur à mi-course. Elle donne le volume de référence aux deux pistes.",
+      "A notch stops the fader halfway along its travel. It sets the reference level for both tracks."],
+    ["146","lens","screen",
+      "La colonne renvoie une bande de lumière au plafond. Sa largeur donne le niveau du canal de gauche.",
+      "The pillar casts a strip of light on the ceiling. Its width shows the level of the left channel."]
+  ],
+  "universe-bella-poarch": [
+    ["756","pump","wave",
+      "Deux vannes alimentent la cuve rose. Une goutte de trop et la couleur déborde sur le sol blanc.",
+      "Two valves feed the pink vat. One drop too many and the colour spills across the white floor."],
+    ["574","loom","blinds",
+      "Un mannequin de bois est monté à rebours. La manche reste prise à chaque tour de la chaîne.",
+      "One wooden dress form faces backwards. Its sleeve catches every time the line goes round."],
+    ["165","vault","truss",
+      "Le tampon imprime un sourire sur les colis. Un ressort tordu lui donne un air de travers.",
+      "A stamp prints a smile on the parcels. A bent spring leaves it crooked."]
+  ],
+  "universe-ben-10": [
+    ["457","seed","leaf",
+      "Les aiguilles retiennent les étincelles vertes de la clairière. Agite la branche pour retrouver le chemin.",
+      "Pine needles catch green sparks from the clearing. Shake the branch to find the trail."],
+    ["724","radio","blinds",
+      "L’antenne du toit tient avec un collier de fortune. À l’arrêt, elle pointe vers les collines au lieu du ciel.",
+      "A makeshift clamp holds the roof antenna. At rest it points towards the hills instead of the sky."],
+    ["247","lens","radius",
+      "Le granit porte une inclusion vitreuse. La loupe révèle une spirale de petites bulles vertes.",
+      "A glassy inclusion runs through the granite. A lens reveals a spiral of tiny green bubbles."]
+  ],
+  "universe-bendy-and-the-ink-machine": [
+    ["426","drafting","screen",
+      "Des trous dans la table calent les calques. Une tache sombre passe pourtant d’une feuille à la suivante.",
+      "Pegs in the table keep the tracings aligned. A dark blot still moves from sheet to sheet."],
+    ["576","pump","horseshoe",
+      "Le rouleau d’encre s’égoutte dans une gouttière de cuivre. Une goutte remonte le long de la vis.",
+      "The ink roller drips into a copper gutter. One drop climbs back up the screw."],
+    ["654","clock","keyhole",
+      "Sur la bobine, les derniers dessins sont vierges. La manivelle continue de tourner dans le noir.",
+      "The last frames on the reel are blank. The crank keeps turning in the dark."]
+  ],
+  "universe-beyond-good-evil": [
+    ["146","aquarium","port",
+      "Le flotteur de la citerne est une bouée réparée. Son ancien numéro se reflète dans l’eau du quai.",
+      "The tank float is a patched buoy. Its old number reflects in the harbour water."],
+    ["514","rack","truss",
+      "Des traces de patins indiquent où centrer la coque. La grue peut alors la soulever sans la faire pivoter.",
+      "Skid marks show where to centre the hull. The crane can then lift it without a swing."],
+    ["675","pump","wave",
+      "Un tour du petit volant libère la première écluse. Écoute l’eau changer de niveau avant le second.",
+      "One turn of the small wheel releases the first lock. Listen for the water level to change before the next."]
+  ],
+  "universe-bible-black": [
+    ["456","chimes","lancet",
+      "Les pointes de la grille sont creuses. Un courant d’air y joue trois notes à la fermeture de l’école.",
+      "The gate finials are hollow. A draught plays three notes through them when school closes."],
+    ["621","folio","keyhole",
+      "Une date manque entre deux onglets. On retrouve son empreinte en inclinant le papier sous la lampe.",
+      "One date is missing between two tabs. Tilt the paper under the lamp to reveal its impression."],
+    ["156","vault","blinds",
+      "Les dossiers sont rangés à plat. Le tiroir du fond ferme sur une liasse sans cote.",
+      "The files lie flat. The back drawer closes over a bundle with no shelf mark."]
+  ],
+  "universe-big-mouth": [
+    ["467","pump","blinds",
+      "La tôle des casiers siffle quand on ouvre une porte. Le gardien a bouché une fente avec un autocollant.",
+      "The lockers whistle when a door opens. The caretaker patched a slit with a sticker."],
+    ["645","loom","gable",
+      "Une bretelle de sac empêche les portes de claquer. Le filet du gymnase en a hérité d’une autre.",
+      "A bag strap keeps the doors from slamming. The gym net has inherited another one."],
+    ["475","folio","screen",
+      "Au dos des manuels, les initiales de chaque rentrée forment une frise le long de la tablette.",
+      "On the spines of the textbooks each year’s initials form a frieze along the shelf."]
+  ],
+  "universe-bigflo-oli": [
+    ["617","seed","arch",
+      "À l’ombre du platane, deux lignes de craie partagent la place. Elles indiquent où chaque voix prend le relais.",
+      "Two chalk lines cross the square in the shade of the plane tree. They show where each voice takes over."],
+    ["354","clock","horseshoe",
+      "La brique rose garde la chaleur du jour. Sous les arcades, le premier mot revient en écho.",
+      "The pink brick holds the heat of the day. Under the arches the first word comes back as an echo."],
+    ["564","chimes","comb",
+      "Les anneaux de la voûte portent les projecteurs par paires. Chaque faisceau suit un côté de la scène.",
+      "Rings in the vault carry the lights in pairs. Each beam follows one side of the stage."]
+  ],
+  "universe-billie-eilish": [
+    ["546","loom","wave",
+      "Un câble cousu dans le rideau corail écarte les plis à l’ouverture. Aucun rail ne traverse le sol.",
+      "A cable sewn into the coral curtain draws the folds aside. No track crosses the floor."],
+    ["365","lens","screen",
+      "La peinture jaune se prolonge sur la courbe du sol. Le seul angle visible est l’ombre du micro.",
+      "Yellow paint continues down the curve of the floor. The microphone shadow is the only visible angle."],
+    ["576","vault","keyhole",
+      "Des coins de feutre séparent les malles. Quand le sas se referme, on n’entend que l’air quitter la pièce.",
+      "Felt corners separate the trunks. When the lock closes all you hear is air leaving the room."]
+  ],
+  "universe-bioshock": [
+    ["254","folio","diamond",
+      "Derrière le comptoir médical, les dossiers secs tiennent sur l’étagère au-dessus de la ligne des eaux.",
+      "Behind the medical desk the dry files sit on the shelf above the waterline."],
+    ["654","pump","port",
+      "Une aiguille mesure la pression du quai, l’autre celle de la sphère. Le verrou cède à leur croisement.",
+      "One needle shows dock pressure, the other the sphere’s. The latch releases when they meet."],
+    ["571","aquarium","truss",
+      "Du sel pousse dans la rainure du pilier est. Le racleur de la porte en détache une écaille à chaque passage.",
+      "Salt grows in the groove of the east pier. The door scraper lifts off a flake with each crossing."]
+  ],
+  "universe-black-eyed-peas": [
+    ["672","radio","radius",
+      "La tour émet quatre impulsions par boucle. Une lampe en retard indique le point de raccord des séquences.",
+      "The tower sends four pulses per loop. A late lamp marks the splice between sequences."],
+    ["265","lens","diamond",
+      "Les panneaux de l’écran blanc ont des bords biseautés. La grille disparaît dès que la salle s’éteint.",
+      "Bevelled panels make up the white screen. The grid disappears as the house lights go out."],
+    ["645","drafting","comb",
+      "Chaque curseur porte une bande d’une couleur différente. La voix du centre prend deux voies à la fois.",
+      "Each fader has a strip of a different colour. The centre voice runs through two channels at once."]
+  ],
+  "universe-blackpink": [
+    ["567","chimes","horseshoe",
+      "Le disque le plus lourd pend à deux sangles de soie. Son reflet touche le seuil avant le son.",
+      "The heaviest disc hangs from two silk straps. Its reflection reaches the threshold before the sound."],
+    ["547","loom","screen",
+      "Des cales de bois sous le geomungo isolent la table des pas de danse. Une corde vibre encore.",
+      "Wooden pads under the geomungo isolate the soundboard from the dancers’ steps. One string still vibrates."],
+    ["754","seed","moon",
+      "Un trait rose traverse le cercle noir de la porte. Au centre, les deux vantaux le rejoignent sans joint.",
+      "A pink line cuts across the black circle of the gate. The two leaves meet it seamlessly at the centre."]
+  ],
+  "universe-blade-runner": [
+    ["457","lens","radius",
+      "Une rangée de tubes s’éteint dans l’anneau extérieur. La bruine en prolonge la lumière sur le trottoir.",
+      "A row of tubes goes dark on the outer ring. Drizzle carries its light across the pavement."],
+    ["137","orrery","blinds",
+      "À travers la lentille de contrôle, le point blanc de la rétine révèle les fenêtres de la rue opposée.",
+      "Through the test lens the white point on the retina reveals the windows across the street."],
+    ["647","pump","truss",
+      "Le viaduc déverse son eau noire dans une trémie. La pompe la refoule au rythme des voitures qui passent.",
+      "The viaduct drains black water into a hopper. The pump sends it back in time with passing traffic."]
+  ],
+  "universe-blazblue": [
+    ["675","urn","lancet",
+      "Les vitres du couchant colorent une seule dalle à la fois. La dernière, sous le clocher, reste violette.",
+      "The western windows colour one slab at a time. The last one under the bell tower stays violet."],
+    ["435","orrery","keyhole",
+      "À minuit, les deux aiguilles masquent la fente du miroir. Le reflet paraît entier pendant une seconde.",
+      "At midnight both hands hide the split in the mirror. The reflection looks whole for one second."],
+    ["654","chimes","gable",
+      "Le battant du levant est retenu par une chaîne courte. La note aiguë répond à celle de la chapelle.",
+      "A short chain holds the eastern clapper. Its high note answers the chapel bell."]
+  ],
+  "universe-borderlands": [
+    ["674","pump","steps",
+      "La pompe a deux poignées de longueurs différentes. La courte remonte le sable, la longue le reste.",
+      "The pump has two handles of different lengths. The short one brings up sand, the long one everything else."],
+    ["471","rack","truss",
+      "Trois plaques de carrosserie remplacent les pales. Par grand vent on lit encore le prix de la portière.",
+      "Three body panels serve as blades. In a gale you can still read the price on the door."],
+    ["637","vault","blinds",
+      "Le cadenas du dépôt pèse plus que le bidon qui reste. Sa chaîne retient aussi le panneau des tarifs.",
+      "The depot padlock weighs more than the last can. Its chain also holds the price board in place."]
+  ]
+};
