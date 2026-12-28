@@ -504,6 +504,7 @@ export default function RaceMode({
   useEffect(() => {
     sessionPausedRef.current = sessionPaused || raceMenuOpen;
     simulationClockRef.current?.reset();
+    engineRef.current?.renderer3D?.budget.interrupt();
     if (sessionPaused || raceMenuOpen) {
       engineRef.current?.setInput({}, { cancel: true });
       keyboardStateRef.current.clear();
@@ -594,7 +595,7 @@ export default function RaceMode({
     raceMusicStateRef.current = 'grid';
     if (runGuard.isActive()) sound.playStageBgm(raceMusicStage, 'grid');
     let animationId = 0;
-    const simulationClock = createFixedStepClock();
+    const simulationClock = createFixedStepClock({ tolerateStalls: true });
     simulationClockRef.current = simulationClock;
     let snapshotTimer = 0;
 
@@ -742,6 +743,7 @@ export default function RaceMode({
     };
     const onVisibilityChange = () => {
       simulationClockRef.current?.reset();
+      engineRef.current?.renderer3D?.budget.interrupt();
       if (document.hidden) clearInputs();
     };
     window.addEventListener('keydown', onKeyDown, { passive: false });

@@ -46,7 +46,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
   const scenery=classroomScenery(lesson.engine,root.ownerDocument);
   let coach=scenery(settings);
   const keys=createRaceKeyboardState(),touch=createRaceTouchState(),pad=createRaceGamepadState();
-  const clock=createFixedStepClock();
+  const clock=createFixedStepClock({tolerateStalls:true});
   const best=[0,0,0];
   const canvas=flat.getContext('2d',{alpha:false});
   const budget=new FrameBudget();
@@ -91,6 +91,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
             quality:config.quality,coach,cameraMode:view(),onContextLost:fail,onError:fail
           });
         }
+        if(!running||gate)renderer.budget.interrupt();
         renderer.setCameraMode(view());
         if(lastSample>frame()||Math.abs(lastSample-frame())>9)renderer.camera=null;
         renderer.draw(engine,Math.max(1,frame()-lastSample)*lessonTick);

@@ -66,7 +66,7 @@ export function balconyDisplay(refs,lap,options,lost){
           }
           if(last>lap.frames||last<0)renderer.camera=null;
           renderer.setCameraMode(view);
-          if(still)renderer.budget.last=null;
+          if(still)renderer.budget.interrupt();
           renderer.draw(engine,Math.max(0,lap.frames-last)/60);
           last=lap.frames;
           return world;

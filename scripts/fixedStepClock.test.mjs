@@ -47,6 +47,7 @@ const runComponentTransition = (body, environment) => new Function(...Object.key
 const transitionEnvironment = clock => {
   const engine = {
     paused: false, calls: [], inputChanges: [],
+    renderer3D: { budget: { interruptions: 0, interrupt() { this.interruptions++; } } },
     setPaused(value) { this.paused = value; this.calls.push(value); },
     setInput(keys, options) { this.inputChanges.push({ keys, options }); }
   };
@@ -56,6 +57,7 @@ const transitionEnvironment = clock => {
   touchStateRef: { current: createRaceTouchState() },
   keyboardStateRef: { current: createRaceKeyboardState() },
   heldInputsRef: { current: createFighterHeldInputs() },
+  padsRef: { current: { resets: 0, reset() { this.resets++; } } },
   inputRef: { current: {} }, keysRef: { current: {} }, keyPulseRef: { current: {} },
   tacticsCameraPointerRef: { current: {} }, suppressTacticsClickRef: { current: false },
   clearMeleeControls() {}, clearMeleeInput() {}, clearInputs() {}
@@ -106,6 +108,7 @@ for (const component of ['GameCanvas', 'FighterMode', 'RaceMode']) {
     runComponentTransition(effect[1], environment);
     environment.sessionPaused = false;
     runComponentTransition(effect[1], environment);
+    if (component === 'FighterMode') assert.equal(environment.padsRef.current.resets, 2);
     if (component === 'RaceMode') {
       const cleared = { keys: {}, options: { cancel: true } };
       assert.deepEqual(sameEngine.inputChanges, [cleared], 'pausing must discard a held drift without granting a turbo');
@@ -115,6 +118,7 @@ for (const component of ['GameCanvas', 'FighterMode', 'RaceMode']) {
       environment.raceMenuOpen = false;
       runComponentTransition(effect[1], environment);
       assert.equal(environment.sessionPausedRef.current, false);
+      assert.equal(sameEngine.renderer3D.budget.interruptions, 4);
       assert.deepEqual(sameEngine.inputChanges, [cleared, cleared], 'garage entry must cancel exactly once');
     }
     assert.equal(environment.engineRef.current, sameEngine);

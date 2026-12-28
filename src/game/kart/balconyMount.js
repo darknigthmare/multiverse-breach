@@ -33,7 +33,7 @@ export function mountBalcony(root,id,spec,options={}){
   const match={enabled:true,rival:null};
   let echo=null,attempt=0;
   const hud=balconyHud(root,lap,options.lang);
-  const clock=createFixedStepClock();
+  const clock=createFixedStepClock({tolerateStalls:true});
   let reference=book.best,outcome=null,mode='drive',dead=false,paused=false,blurred=false;
   let repaint=true,frameId=0,lastSync=-Infinity;
   const frozen=()=>paused||blurred||doc.hidden;

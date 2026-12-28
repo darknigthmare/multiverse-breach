@@ -7,7 +7,8 @@ import { loadingSuit } from './kartDriverSeat.js';
 import { pilotAction } from './kartPilotArt.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
-import { FrameBudget, initialTier, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
+import { KartBudget } from './kartBudget.js';
+import { initialTier, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
 import { makeMirror, freeMirror } from '../planarReflection.js';
 import { AIR, BLOOM, REFLECTION, detailTexture, effectUniforms, sceneEffects } from '../sceneOptics.js';
 import { LightBloom } from '../lightBloom.js';
@@ -218,7 +219,7 @@ export class KartRenderer3D {
     if (!canvas?.getContext) throw new Error('A separate canvas is required for the 3D kart renderer.');
     this.canvas = canvas;
     this.options = options;
-    this.budget = new FrameBudget();
+    this.budget = new KartBudget();
     this.quality = options.quality || 'standard';
     this.reducedMotion = options.reducedMotion ?? globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.cameraMode = options.cameraMode === 'overview' ? 'overview' : 'chase';
@@ -250,6 +251,7 @@ export class KartRenderer3D {
     this._onContextLost = event => {
       event.preventDefault();
       this.contextLost = true;
+      this.budget.interrupt();
       this.pilotMeshes.clear();
       this.riderSeats.length=0;
       this.surfaceTexture = this.panorama = this.frontage = null;
@@ -1303,7 +1305,7 @@ export class KartRenderer3D {
     this.gridHeading=engine.gridHeading||0;
     this._setTrack(engine.track);
     if(sceneEffects()!==this.effects)this.setQuality(this.quality);
-    this.profile=this.budget.observe(this.meshProgram===this.detailMesh,start);
+    this.profile=this.budget.sample(start,this.canvas.ownerDocument);
     this.resize();
     this._updateCamera(engine, dt);
     const gl = this.gl;
@@ -1386,6 +1388,7 @@ export class KartRenderer3D {
       qualityFallback: this.filmError || this.detailError || this.seaError || this.weatherError || this.bloom?.failed || null,
       solarHour:this.light?.hour, wind:this.wind, weather:this.light?.weather, weatherCount:this.weatherCount,
       profile:this.profile?.name,frameIntervalMs:this.budget.average,
+      reducedResolution:this.budget.reduced,
       reflectionWidth:this.reflected?this.sea.w:0, plants:this.scene?.plants?.length||0,
       crossing:this.scene?.terrain.plan?.bridge.kind, tunnel:this.scene?.terrain.plan?.tunnel.kind,
       instances: this.instanceCount || 0, spray: this.sprayCount || 0, shadowDraws: this.shadowDraws || 0,
