@@ -155,7 +155,7 @@ export function encodeWatchModel(scene,maps,frame){
   const view=object?camera:watchView(camera.eye,camera.yaw,camera.pitch,width,height);
   const nodes=[],roots=[],lights=[],meshes=[],materials=[];
   const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
-    scene:0,scenes:[{name:plan.world,nodes:roots,extras:{
+    scene:0,scenes:[{name:plan.world,nodes:roots,extras:work?{}:{
       route:plan.slot,course:scene.track.id,entry:plan.street.initial,place:state.at,level:plan.street.height[state.at],
       completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
     }}],accessors:[],bufferViews:[],nodes,meshes,materials,
@@ -190,7 +190,7 @@ export function encodeWatchModel(scene,maps,frame){
     if(roof)entry.extras={...roof};
     if(when)entry.extras={...when};
     const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
-    if(slot){
+    if(slot&&plan.posts){
       const post=plan.posts[Number(slot[1])];
       entry.extras={label:post.name,...(plan.lanterns?{phase:post.phase}:{}),part:watches[post.code].name,code:post.code,landing:post.at,height:post.h};
     }

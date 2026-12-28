@@ -104,6 +104,23 @@ input{accent-color:var(--ice);height:19px;width:19px}
 #skyline input{width:18px;height:18px}
 #skyline [disabled]{opacity:.64}
 #workshop .legend{margin:6px 0}
+#field-kit{margin-top:12px}
+#field-board{display:grid;grid-template-columns: minmax(0,1.35fr) minmax(284px,1fr);gap:14px;align-items:center}
+#field-plan svg,#field-picture{display:block;width:100%;height:auto;border-radius:8px}
+#field-plan [data-lot]{cursor:pointer}
+#field-plan [data-lot]:hover{filter:brightness(1.38)}
+#field-picture{background:radial-gradient(ellipse at 50% 70%,#254964 0,#081722 85%);box-shadow:inset 0 0 0 1px #74adca4a}
+.field-desk{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+#field-count{font:600 .85rem/1.48 monospace;color:#e3ddbd}
+.field-map{width:100%;min-width:0}
+#field-pages{margin:8px 0}
+#field-roll,#field-files,#field-pages{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#field-roll{grid-template-columns:44px minmax(0,1fr) 44px}
+#field-roll button{font-size:1.55rem;padding:0}
+#field-number,#field-files button{padding-inline:6px;min-width:0}
+#field-result{font-size:.87rem;overflow-wrap:anywhere;min-height:1.35em;color:var(--ice)}
+@media(max-width:780px){#field-board{display:flex;flex-direction:column-reverse} .field-desk,#field-plan{width:100%}}
+@media(max-width:530px){#field-files button{font-size:.82rem}}
 </style>
 </head>
 <body>
@@ -170,6 +187,38 @@ input{accent-color:var(--ice);height:19px;width:19px}
 <p class="legend">Choisis un ciel pour voir le quartier à une autre heure. La touche P fige la scène. Décoche Quartiers pour retrouver les piliers d’origine et compare les deux rendus au même endroit.</p>
 <p class="legend">Le vitrail du quartier signale les abris est et ouest. Chaque carte se télécharge séparément en PNG de 96 × 192 pixels.</p>
 <div id="enamel"></div>
+</details>
+<details id="field-kit">
+<summary>Les quatorze adresses · plan et modèles 3D</summary>
+<p id="field-help">Choisis un univers de Résonance et active « Quartiers » pour afficher sa rue.</p>
+<div id="field-capture" hidden>
+<p class="legend">Le relevé met la partie en pause. Sélectionne une adresse sur le plan ou dans la liste. Relance la partie avec P.</p>
+<div id="field-board">
+<div class="field-map">
+<div id="field-pages" role="group" aria-label="Vue des adresses" hidden>
+<button type="button" id="field-show-plan">Carte</button>
+<button type="button" id="field-show-key">Légende</button>
+</div>
+<div id="field-plan"></div>
+</div>
+<div class="field-desk">
+<div id="field-roll">
+<button type="button" id="field-prev" aria-label="Adresse précédente">‹</button>
+<select aria-label="Adresse du quartier" id="field-number"></select>
+<button type="button" id="field-next" aria-label="Adresse suivante">›</button>
+</div>
+<canvas id="field-picture" width="640" height="360" role="img"></canvas>
+<strong id="field-address"></strong>
+<small id="field-count"></small>
+<div id="field-files">
+<button type="button" data-save="png">Maquette PNG</button><button type="button" data-save="svg">Plan SVG</button>
+<button type="button" data-save="glb">Arène GLB</button><button type="button" data-save="zip">Kit complet ZIP</button>
+</div>
+<output id="field-result" role="status"></output>
+</div>
+</div>
+<p class="legend">Le kit inclut la vue jouée, les matériaux, le plan et les quatorze calques transparents. Ouvre le GLB dans Blender et sélectionne la caméra « Tour des quatorze adresses » pour lancer la visite de 28 s. Les commandes et les effets de combat restent dans le jeu.</p>
+</div>
 </details>
 <p class="legend"><strong>Titans</strong> · Chaque batterie centrale protège le Titan de 15 % des dégâts. Brise les prismes turquoise pour récupérer de l’armure et attirer les ennemis dans la décharge de cinq secondes. Quand les drones arrivent, saute les flancs abaissés. La rupture du bouclier fait éclater les batteries restantes. Esquive une attaque du Titan pour infliger 50 % de dégâts de plus pendant deux secondes.</p>
 <div id="roster" role="group" aria-label="Lancer un duel avec un Titan ou un Champion"></div>

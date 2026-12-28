@@ -24,6 +24,7 @@ import { drawExtinctionWorld } from '../../src/game/extinctionWorld.js';
 import { ExtinctionWebGL } from '../../src/game/extinctionWebGL.js';
 import { createFixedStepClock } from '../../src/game/fixedStepClock.js';
 
+import {arenaReader} from './arenaReader.js';
 import {routeLink} from './guideRoute.js';
 
 const el = id => document.getElementById(id);
@@ -189,6 +190,7 @@ function reset() {
   el('effects').textContent = extinctionWardBrief(arena, 'fr').map(c =>
     c.number + ' · ' + c.label + (combat ? ' · ' + c.effect : '')).join(' / ');
   el('relay').textContent = '';
+  if(el('field-kit').open)library.update();
 }
 
 function radar() {
@@ -465,6 +467,7 @@ function lighting(){
     gameEdges:el('edges').checked?'1':'0',gameWeather:el('weather').checked?'1':'0',
     gameFpsQuarters:el('quarters').checked?'1':'0'});
   for(const key of ['edges','weather'])el(key).disabled=!sky;
+  if(el('field-kit').open)library.update();
   dirty=true;
 }
 for(const key of ['sky','edges','quality','weather','quarters'])el(key).onchange=lighting;
@@ -472,6 +475,15 @@ el('workshop').ontoggle=()=>{
   if(el('workshop').open)printEnamel(state.arena,el('enamel'));
 };
 const query=new URLSearchParams(location.search);
+const library=arenaReader({el,initial:Number(query.get('lot')),
+  snapshot(pause){
+    if(pause){
+      if(state.phase==='running'&&!state.paused)action('pause');
+      render();
+    }
+    return {state,canvas:scene};
+  }
+});
 const first=atlas.sites.findIndex(s=>s.universe===query.get('world'));
 if(first>=0)el('world').value=String(first);
 if(query.has('sky'))el('sky').value=query.get('sky');
@@ -481,4 +493,5 @@ if(query.get('engine')==='cpu')select(false);
 lighting();
 reset();
 resize();
+if(query.has('lot'))library.open();
 requestAnimationFrame(frame);
