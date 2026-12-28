@@ -2,6 +2,32 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## Le registre des quartiers
+
+[Suivre la navette de Thalassa](progression.html?world=Thalassa%20Mn%C3%A9mique&map=lane) · [Monter à l’étage du Nexus](progression.html?world=Nexus%20de%20Convergence&map=floor) · [Repérer les portes de Neon Requiem](progression.html?world=Neon%20Requiem&map=kart)
+
+Le [registre](progression.html) relie les plans jouables d’un quartier. Chaque bouton de la liste éclaire un point de la carte. Appuie de nouveau pour le désélectionner. Le bouton principal envoie vers l’activité correspondante. Le nom du vitrail et les noms locaux restent consultables pendant la recherche en français et en anglais.
+
+| Plan | Lecture |
+| --- | --- |
+| Atrium | Fais glisser le curseur du tour 0 au tour 5. Chaque case mobile est ouverte trois tours sur six. Les signes A, B et C désignent les socles, X le vitrail. |
+| Étage | Les lettres indiquent la dalle où se placer pour parler au commerçant. H descend à l’atrium. |
+| Navette | Le tracé part de D et y revient. Il montre un service optimal sur la grille des venelles après les deux votes. La ligne à l’échelle de la ville reste consultable par le lien voisin. |
+| Hauteurs | Les numéros suivent l’ordre des vigies. Le disque est sur le monument et le point blanc sur la dalle d’intervention. Les couleurs indiquent les feux des hauts chemins. |
+| Circuit | D repère la ligne. Les ronds montrent les neuf portes de la tournée et leurs voies. Le pont est jaune, le tunnel mauve. La largeur de la route suit le champ du circuit. |
+
+Les coordonnées de salle partent de zéro au coin nord-ouest. L’est est à droite, le sud en bas. Les emplacements viennent des données de collision et des passages. Les traits et les symboles sont agrandis pour la lecture. Chaque fiche livre aussi la grille JSON et les liens de conception disponibles. L’évaluation visuelle de chaque lieu par rapport aux références reste distincte de ces mesures.
+
+### Planches à télécharger
+
+- [2 625 plans en SVG](terrasses/plans.zip), cinq par quartier. Chaque plan de 960 × 640 unités comporte des groupes nommés. Le plan de l’atrium est au tour 0. Le registre permet d’enregistrer chacun des six états.
+- [2 100 SVG de vitraux](terrasses/vitraux.zip), un assemblage et trois calques par quartier. Superpose **plomb**, **verre**, **éclats** dans cet ordre sur le même carré transparent de 450 unités. Le point central est (225, 225). Ces facettes reprennent les neuf rangées du dessin de jeu. Le petit vitrail de l’atrium conserve son format initial de 45 × 45.
+- Les deux archives contiennent un index CSV et une notice bilingue. Le préfixe de fichier est commun aux deux archives pour un même quartier.
+
+Sur les 137 550 paires possibles de grilles, aucune n’est identique. Les 477 dessins de la seconde série diffèrent tous des autres d’au moins trois carreaux. Les 525 dessins totalisent 18 324 carreaux éclairés. Les 1 050 grilles d’intérieur ont aussi été comparées en distinguant les cases permanentes libres des autres.
+
+Pour reconstruire ce relevé, lance `node scripts/bibleCite/register.mjs`. L’option `--check` vérifie le HTML. Les commandes `node scripts/bibleCite/registerSheets.mjs maps plans.zip` et `node scripts/bibleCite/registerSheets.mjs glass vitraux.zip` reproduisent les documents en ZIP sans compression.
+
 ## Ronde des vigies
 
 [Thalassa au couchant](vigies.html?world=Thalassa%20Mn%C3%A9mique&sky=dusk) · [Nexus à l’aube](vigies.html?world=Nexus%20de%20Convergence&sky=dawn) · [Néon de nuit](vigies.html?world=Neon%20Requiem&sky=night)
@@ -2972,7 +2998,7 @@ Le vitrail allumé ouvre les trois sorties et l’escalier **H**. À l’étage,
 | Mêmes tournées avec commande de l’étage | 1 050/1 050 · 355 à 461 tours sur 480 |
 | Anciens parcours relus | 954 avec étage et 48 antérieurs à l’étage · 100 % des témoins |
 
-Les quinze travées de chaque rez-de-chaussée fixent la position des socles, du vitrail, des bassins, des machines, des cloisons et des plantations. Le jeu partage une grille de 17 × 11 dalles et un ensemble commun de matériaux. Les plans reprennent les noms et repères des parcours du dépôt. Les 48 premiers vitraux ont un dessin complet. Les 477 suivants combinent un choix individuel parmi 26 emblèmes et une bordure qui traduit le plan et l’épreuve. Dans la rue, dix styles de devanture signalent les métiers des 1 575 comptoirs, des mâts à voiles de la chambre des marées aux colonnes lumineuses de la régie.
+Les quinze travées de chaque rez-de-chaussée fixent la position des socles, du vitrail, des bassins, des machines, des cloisons et des plantations. Le jeu partage une grille de 17 × 11 dalles et un ensemble commun de matériaux. Les plans reprennent les noms et repères des parcours du dépôt. Les 48 premiers vitraux ont été rejoints par [477 autres dessins individuels](#arcades--du-vitrail-à-la-ligne-dhorizon). Dans la rue, dix styles de devanture signalent les métiers des 1 575 comptoirs, des mâts à voiles de la chambre des marées aux colonnes lumineuses de la régie.
 
 **Archive de création.** Décompresse l’archive complète et ouvre `VISITE.html`. Recherche un quartier et active les repères. Le curseur des tours montre les ponts disponibles. Les boutons de téléchargement donnent accès aux cinq PNG de chaque lieu, soit 2 625 images. Le vitrail est indépendant de la salle et les habitants de l’étage. Une planche de 648 × 168 px réunit les trois façades de chaque rue. L’index JSON contient les découpes, les repères et les grilles.
 

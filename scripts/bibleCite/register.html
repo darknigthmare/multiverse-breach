@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registre des quartiers · Multiverse Breach</title>
+<style>
+:root{color-scheme:dark;--base:#071620;--panel:#102736;--text:#fcf3dc;--sky:#94dff2;--light:#bed6df;--line:#365769;--honey:#ffca81;--mint:#83f5c1}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1450px,100%);background:var(--base);color:var(--text);font:500 16px/1.48 system-ui,sans-serif;
+padding:0 clamp(12px,3vw,52px) 72px;font-variant-numeric:tabular-nums}
+a{color:var(--sky);text-underline-offset:.2em}
+a:hover{color:var(--text)}
+button,input,select{background:#112e40;border:1px solid #587b8f;border-radius:6px;min-height:44px;padding:8px 12px;
+font:inherit;color:var(--text);min-width:0;max-width:100%}
+button,select{cursor:pointer}
+button:hover,select:hover{border-color:var(--sky);background:#173e53}
+button[aria-pressed=true],a.primary{color:#0a2334;background:var(--honey);border-color:var(--honey);font-weight:760}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+[hidden]{display:none!important}
+nav,header,.cluster,#actions,#modes,.tools,#timeline,.filter,.nameband{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav a,.cluster a,#actions a,a.primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+nav a{font-size:.92em}
+nav,header,.nameband{justify-content:space-between}
+nav{padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:20px;gap:18px}
+nav b{font:740 13px ui-monospace,monospace;letter-spacing:.2em;flex:1}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.04;font-weight:720;letter-spacing:-.04em}
+h2{font-size:clamp(26px,3vw,40px);line-height:1.12;letter-spacing:-.024em}
+h3{font-size:clamp(19px,2vw,26px);line-height:1.15;letter-spacing:-.02em}
+a.primary{font-size:1.01em;padding:8px 16px;border-radius:6px;text-decoration:none}
+#range,#sequence,#era,summary,#memo,.cap{color:var(--honey);font-size:.83em;letter-spacing:.04em}
+header p,.slip,small,#note,#key,#provenance{color:var(--light);font-size:.92em}
+header p{max-width:74ch;margin-top:8px}
+.filter{margin:24px 0 16px;align-items:end;gap:12px}
+.filter label{display:block;color:var(--light);font-size:.875em;flex:1 1 190px;min-width:0}
+.filter input,.filter select{display:block;width:100%;margin-top:5px;font-size:16px}
+.filter label:nth-child(3){flex:1.5 1 250px}
+.filter .cluster button{min-width:44px;font-size:20px;padding:5px 10px}
+#counts{font-weight:740;font-size:13px;color:var(--mint);letter-spacing:.04em}
+#progress{padding:10px 0 14px;border-bottom:1px solid var(--line)}
+#progress summary{cursor:pointer;line-height:1.4;padding-bottom:7px;min-height:40px}
+#progress[open] summary{font-weight:720}
+table{width:100%;border-collapse:collapse;line-height:1.3}
+td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #345060}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child{font-weight:775;color:var(--mint)}
+#progress p{font-size:.91em;color:var(--light);margin:12px 0}
+#identity{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:20px;align-items:center;padding:24px 0}
+#mark{width:104px;background:linear-gradient(140deg,#183547,#061523);padding:11px;border:1px solid var(--line);border-radius:8px}
+svg{display:block;width:100%;height:auto}
+#identity .slip{margin-top:6px}
+#identity>.cluster{justify-content:end;align-items:stretch}
+#identity>.cluster>*{font-size:.92em}
+#modes{border-bottom:1px solid var(--line);padding-bottom:12px}
+#modes button{font-size:.96em;padding:8px 16px}
+.sheet{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(330px,1fr);align-items:start;gap:26px;margin-top:20px}
+.sheet>*{min-width:0}
+figure{margin:0;position:sticky;top:10px;display:grid;gap:8px}
+#plate{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#091a28}
+figcaption,#key{font-size:.94em}
+#key{display:block;margin:4px 0}
+#caption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+#caption button,#files button,#files select,.tools button,#download{font-size:.91em}
+#timeline label{color:var(--light);font-weight:720}
+#turn{width:135px;margin:0;accent-color:var(--honey)}
+#sequence{font-size:13px}
+#notes{margin:10px 0 12px;color:var(--light)}
+aside{background:var(--panel);padding:clamp(14px,1.65vw,24px);border:1px solid var(--line);border-radius:9px}
+#points{list-style:none;padding:0;margin:12px 0;font-size:.94em}
+#points li{border-top:1px solid var(--line);padding:4px 0}
+#points button{width:100%;border:0;display:grid;grid-template-columns:2em 1fr;align-items:center;gap:8px;
+background:transparent;text-align:left;padding:6px 4px;line-height:1.35;font-weight:610}
+#points b{font:700 15px ui-monospace,monospace;background:#27495c;text-align:center;padding:5px 1px;border-radius:5px;color:var(--sky)}
+#points small{display:block;margin-top:3px;font-weight:500;line-height:1.32}
+#points button[aria-pressed=true],#points button:hover{background:#22465b;color:var(--text)}
+#points button[aria-pressed=true] b{color:#09212f;background:var(--honey)}
+#memo{margin:8px 0}
+#actions{margin-top:12px;gap:12px;font-size:.97em}
+#sources{margin:26px 0 8px;padding:15px 0;border-top:1px solid var(--line)}
+#sources summary{font-size:1em;font-weight:700;min-height:38px;cursor:pointer}
+#sources a{overflow-wrap:anywhere;display:block;padding:7px 0}
+#files{margin-top:12px}
+footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
+#empty{font-size:1.05rem;margin-top:24px}
+@media(max-width:980px){
+  .sheet{gap:16px;grid-template-columns:minmax(0,1fr) minmax(295px,.92fr)}
+  #identity{grid-template-columns:84px minmax(0,1fr);gap:14px}#identity>.cluster{grid-column:span 2;justify-content:flex-start}
+  #mark{width:84px}.filter label:nth-child(3){flex:1.5 1 350px}
+}
+@media(max-width:760px){
+  .sheet{display:block}figure{position:static;margin-bottom:16px}
+  .filter{gap:9px}.filter label,.filter label:nth-child(3){flex:1 1 218px}
+  .filter label:first-child{flex-basis:100%}
+  #modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#modes button{padding:7px;font-size:.87em}
+  nav{margin-bottom:14px;gap:8px}nav b{font-size:11px;letter-spacing:.09em}
+  #progress table{font-size:14px}#progress th,td{padding:8px 3px}
+}
+@media(max-width:480px){
+  #identity{grid-template-columns:64px minmax(0,1fr);gap:10px}#mark{width:64px;padding:6px}
+  #identity>.cluster{gap:5px}#identity>.cluster>*{font-size:.87em;padding-inline:8px}
+  #identity h2{overflow-wrap:anywhere;font-size:23px}
+  .filter{display:grid;grid-template-columns:minmax(0,1fr) 106px;column-gap:7px}
+  .filter label:first-child,.filter label:nth-child(3){grid-column:span 2}
+  .filter .cluster{grid-column:2;grid-row:2;justify-content:end}
+  #timeline{gap:5px}#turn{width:112px}#modes button{font-size:13px}
+  #progress table{font-size:13px}#files{gap:6px}
+  nav b{display:none}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a id="home" href="index.html#escale" data-en="← Travel desk">← Escale</a>
+  <b>MULTIVERSE BREACH</b>
+  <a href="CITE.md" data-en="District guide">Guide de la Cité</a>
+  <select id="lang" aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option></select>
+</nav>
+<header>
+  <div>
+    <h1 data-en="District register">Registre des quartiers</h1>
+    <p data-en="Follow the same district through its rooms, streets, rooftops and race course.">Retrouve le même quartier dans ses salles, ses rues, sur ses hauteurs et sur la piste.</p>
+  </div>
+  <div class="cluster">
+    <button id="download" type="button" data-en="Export selection · CSV">Exporter la sélection · CSV</button>
+  </div>
+</header>
+<section class="filter">
+  <label><span data-en="Search for a place, a motif or a course">Chercher un lieu, un motif ou un circuit</span>
+    <input id="find" type="search" maxlength="160" autocomplete="off"></label>
+  <label><span data-en="Show">Afficher</span><select id="group"></select></label>
+  <label><span data-en="District">Quartier</span> <b id="counts"></b><select id="world"></select></label>
+  <div class="cluster">
+    <button id="prev" type="button" aria-label="Précédent">←</button>
+    <button id="next" type="button" aria-label="Suivant">→</button>
+  </div>
+</section>
+<details id="progress">
+  <summary id="range"></summary>
+  <table>
+    <thead><tr><th data-en="Catalogue check">Contrôle du catalogue</th><th data-en="Count">Volume</th><th>%</th></tr></thead>
+    <tbody id="metrics"></tbody>
+  </table>
+  <p data-en="These figures count available content. Only the positions and signal colours of the original 24 upper walks were individually charted in the first edition. A playable district can still need visual review.">Ces chiffres mesurent les contenus disponibles. Dans la première édition des hauts chemins, seuls les 24 parcours d’origine ont des positions et couleurs de feu fixées à la main. Un quartier jouable peut encore demander une vérification visuelle.</p>
+</details>
+<p id="empty" role="status" hidden data-en="Try a different search or select All.">Essaie un autre nom ou choisis Tous.</p>
+<main id="register">
+  <div id="identity">
+    <div id="mark"></div>
+    <div>
+      <span id="era"></span>
+      <h2 id="district" aria-live="polite"></h2>
+      <p class="slip" id="title"></p>
+    </div>
+    <div id="files" class="cluster">
+      <select id="pane" aria-label="Vitrail / Stained glass"></select>
+      <button id="glass" type="button" data-en="Glass · SVG">Vitrail · SVG</button>
+      <button id="raw" type="button" data-en="Record · JSON">Fiche · JSON</button>
+    </div>
+  </div>
+  <div id="modes" role="group" aria-label="Plans / Maps">
+    <button type="button" data-map="hall" data-en="Atrium">Atrium</button>
+    <button type="button" data-map="floor" data-en="Upstairs">Étage</button>
+    <button type="button" data-map="lane" data-en="Shuttle">Navette</button>
+    <button type="button" data-map="walk" data-en="Heights">Hauteurs</button>
+    <button type="button" data-map="kart" data-en="Circuit">Circuit</button>
+  </div>
+  <div class="sheet">
+    <figure>
+      <div id="plate"></div>
+      <figcaption>
+        <div id="caption">
+          <div id="timeline">
+            <label for="turn" data-en="Turn">Tour</label>
+            <input id="turn" type="range" min="0" max="5" step="1" value="0">
+            <output id="sequence" for="turn"></output>
+          </div>
+          <button type="button" id="save" data-en="Map · SVG">Plan · SVG</button>
+        </div>
+        <p id="key"></p>
+      </figcaption>
+    </figure>
+    <aside>
+      <h3 id="where"></h3>
+      <p id="notes"></p>
+      <ol id="points"></ol>
+      <p id="memo"></p>
+      <div id="actions"><a class="primary" id="play"></a><a id="extra"></a></div>
+    </aside>
+  </div>
+  <details id="sources">
+    <summary data-en="Source files and visual review">Sources et vérification visuelle</summary>
+    <p id="provenance"></p>
+    <div id="links"></div>
+  </details>
+</main>
+<footer>
+  <div class="cluster">
+    <a href="terrasses/vitraux.zip" download data-en="All stained glass · ZIP">Tous les vitraux · ZIP</a>
+    <a href="terrasses/plans.zip" download data-en="All five maps per district · ZIP">Les cinq plans par quartier · ZIP</a>
+  </div>
+  <span id="note" role="status"></span>
+</footer>
+<script type="application/json" id="data">@@data@@</script>
+<script>@@script@@</script>
+</body>
+</html>

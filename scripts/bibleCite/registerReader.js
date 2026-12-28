@@ -1,0 +1,270 @@
+import { glassPlate,registerPlan } from './registerArt.js';
+
+const by=id=>document.getElementById(id);
+const {summary,rows}=JSON.parse(by('data').textContent);
+const query=new URLSearchParams(location.search);
+const bilingual=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.textContent]);
+const tabs=[...document.querySelectorAll('[data-map]')];
+const groups=[
+  ['all','Tous','All',()=>true],
+  ['origin','Univers originaux','Original worlds',r=>r.original],
+  ['visitor','Autres univers','Other worlds',r=>!r.original],
+  ['hunt','Envol','Flight',r=>r.lower.kind==='hunt'],
+  ['beat','Résonance','Resonance',r=>r.lower.kind==='beat'],
+  ['tide','Marée','Tide',r=>r.lower.kind==='tide'],
+  ['four','Quatre vigies','Four posts',r=>r.walk.posts.length===4],
+  ['water','Embruns ou plancton','Spray or plankton',r=>['plankton','spray'].includes(r.course.weather)],
+  ['rain','Pluie','Rain',r=>r.course.weather==='rain']
+];
+const parts=[['all','Assemblage','All layers'],['lead','Plomb','Lead'],['panes','Verre','Panes'],['light','Éclats','Glints']];
+const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const catalog=new Map(rows.map(r=>[r,fold([
+  r.name,r.title,r.motif,r.lanes.title,r.lanes.incident,r.lanes.line,r.lower.title,r.upper.title,
+  r.lower.labels,r.upper.labels,r.walk.title,r.walk.posts.map(p=>[p.name,p.tool]),
+  r.course.place,r.course.title,r.course.bridge[4],r.course.tunnel[4],r.course.sectors.map(g=>g.title)
+].flat(5).join(' '))]));
+const pick=(values,key,otherwise)=>values.some(s=>s[0]===query.get(key))?query.get(key):otherwise;
+let item=rows.find(r=>r.name===query.get('world'))||rows.find(r=>r.name==='Thalassa Mnémique');
+let list=rows,lang=query.get('lang')==='en'?1:0;
+let mode=tabs.some(b=>b.dataset.map===query.get('map'))?query.get('map'):'hall';
+let groupKey=pick(groups,'filter','all'),part=pick(parts,'pane','all'),highlight=-1;
+const t=(fr,en)=>lang?en:fr;
+const L=pair=>pair[lang]||pair[0];
+const numberText=n=>n.toLocaleString(t('fr-FR','en-GB'));
+const time=steps=>(steps/60).toFixed(2).replace('.',t(',','.'))+' s';
+const pad=n=>String(n).padStart(3,'0');
+const turn=()=>Number(by('turn').value);
+const say=(key,s)=>{by(key).textContent=s;};
+const el=(tagName,text)=>{const a=document.createElement(tagName);a.textContent=text;return a;};
+const labels=(name,entries,value)=>{
+  by(name).replaceChildren(...entries.map(([key,a,b])=>new Option(t(a,b),key)));
+  by(name).value=value;
+};
+const kind=k=>L({hunt:['Envol','Flight'],beat:['Résonance','Resonance'],tide:['Marée','Tide']}[k]);
+const direction=k=>L([['Gauche','Left'],['Centre','Centre'],['Droite','Right']][k+1]);
+const toolName=k=>L({rain:['Pluie','Rain'],sand:['Sable','Sand'],motes:['Poussières','Motes'],
+  leaves:['Feuilles','Leaves'],sparks:['Étincelles','Sparks'],confetti:['Confettis','Confetti'],
+  spray:['Embruns','Spray'],plankton:['Plancton','Plankton'],snow:['Neige','Snow'],embers:['Braises','Embers']}[k]);
+
+function metrics(){
+  say('range',t('Couverture du jeu par critère','Game coverage by criterion')+'   /   '+summary.districts+t(' quartiers',' districts'));
+  const all=summary.districts;
+  const counts=[
+    [t('Vitraux avec motif propre','Distinct glass designs'),summary.glass,all],
+    [t('Plans d’intérieur distincts','Distinct indoor layouts'),summary.levels,2*all],
+    [t('Portes des trois salles','Doors to the three rooms'),summary.doors,3*all],
+    [t('Ordres de service possibles','Feasible stop sequences'),summary.rides,54*all],
+    [t('Arrêts de navette','Shuttle stops'),summary.stops,6*all],
+    [t('Repères de piste avec pupitre dans la rue','Track landmarks with street controls'),summary.marks,1588],
+    [t('Secteurs de rue sur la piste','Street sectors along the track'),summary.sectors,9*all],
+    [t('Tours du courrier','Courier laps'),summary.replays,all],
+    [t('Positions et feux placés à la main au premier relevé','Hand-placed positions and signals on first survey'),summary.handPlaced,all]
+  ];
+  by('metrics').replaceChildren(...counts.map(([name,n,total])=>{
+    const row=el('tr','');
+    const pct=n===total?'100':(100*n/total).toFixed(2).replace('.',t(',','.'));
+    row.append(el('td',name),el('td',numberText(n)+' / '+numberText(total)),el('td',pct+' %'));
+    return row;
+  }));
+}
+function language(){
+  document.documentElement.lang=t('fr','en');
+  by('lang').value=t('fr','en');
+  document.title=t('Registre des quartiers','District register')+' · Multiverse Breach';
+  for(const [e,fr] of bilingual)e.textContent=t(fr,e.dataset.en);
+  by('prev').setAttribute('aria-label',t('Quartier précédent','Previous district'));
+  by('next').setAttribute('aria-label',t('Quartier suivant','Next district'));
+  labels('group',groups,groupKey);
+  labels('pane',parts,part);
+  say('note',t('Les cartes et les exports fonctionnent hors ligne. Garde les autres pages de la Bible dans le même dossier.',
+    'Maps and exports work offline. Keep the other guide pages in the same folder.'));
+  metrics();
+}
+function params(){
+  const q=new URLSearchParams({world:item.name,lang:t('fr','en')});
+  for(const key of ['driver','suit','rig'])if(query.get(key))q.set(key,query.get(key));
+  return q;
+}
+function address(){
+  const p=params();
+  by('home').href='index.html?'+p+'#escale';
+  p.set('map',mode);
+  if(groupKey!=='all')p.set('filter',groupKey);
+  if(part!=='all')p.set('pane',part);
+  if(turn())p.set('turn',String(turn()));
+  if(by('find').value)p.set('q',by('find').value);
+  try{history.replaceState(null,'','?'+p);}catch{ /* Local links keep working. */ }
+}
+function draw(){
+  by('plate').innerHTML=registerPlan(item,mode,highlight,turn());
+  by('timeline').hidden=mode!=='hall';
+  if(mode==='hall'){
+    const n=item.lower.pivots.filter(([,phase])=>(turn()+phase)%6<3).length;
+    say('sequence',turn()+'   ·   '+n+'/'+item.lower.pivots.length+t(' cases ouvertes',' tiles open'));
+  }
+  address();
+}
+
+function points(items){
+  by('points').replaceChildren();
+  const buttons=[];
+  for(const [i,[key,title,sub]] of items.entries()){
+    const button=el('button',''),row=el('li',''),titleBox=el('span',title);
+    button.type='button';
+    if(sub)titleBox.append(el('small',sub));
+    button.append(el('b',key),titleBox);
+    button.setAttribute('aria-pressed',String(i===highlight));
+    button.addEventListener('click',()=>{
+      highlight=highlight===i?-1:i;
+      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===highlight)));
+      draw();
+    });
+    row.append(button);buttons.push(button);by('points').append(row);
+  }
+}
+function caption(title,note,key,memo,first,page,alternate,second){
+  say('where',title);say('notes',note);say('key',key);say('memo',memo);
+  say('play',first);by('play').href=page;
+  say('extra',alternate);by('extra').href=second;
+}
+function house(r,floor){
+  const level=floor?r.upper:r.lower;
+  const advice={
+    hunt:t('Intercepte les trois lucioles qui tournent autour des socles.','Intercept the three fireflies circling the plinths.'),
+    beat:t('Accorde chaque socle pendant son éclair doré.','Tune each plinth during its golden flash.'),
+    tide:t('Rapporte chaque goutte à la vasque avant de repartir.','Return each drop to the basin before setting off again.')
+  };
+  const page='interieurs.html?'+params()+'&arcades=';
+  caption(L(level.title),floor?t('Accepte la commande au premier comptoir, trouve la pièce à l’établi, livre-la et redescends par H.',
+    'Take an order at the first desk, find the part at the bench, deliver it and take H back downstairs.'):kind(level.kind)+' · '+advice[level.kind],
+    floor?t('A, B, C indiquent où te placer devant les comptoirs. Le carré doré est le meuble. H marque l’escalier.',
+      'A, B and C mark standing positions at the desks. Gold squares are furniture. H marks the stairs.'):
+      t('A, B et C sont les socles. X marque le vitrail. Une ligne rose ferme le pont, des traverses dorées l’ouvrent. Les trois seuils sont au sud.',
+        'A, B and C are the plinths. X marks the window. A pink line closes the bridge. Gold boards open it. The three doors are on the south side.'),
+    t('Dans la rue, B rejoint la porte puis B entre. ','In the street, press B to approach, then B again to enter. ')+
+      (floor?t('Une fois le vitrail allumé, utilise H.','Once the window is lit, use H.'):t('T laisse passer un tour.','T waits one turn.')),
+    t('Entrée ouest','West entrance'),page+'1',t('Entrée est','East entrance'),page+'2');
+  points(level.sites.map((at,i)=>['ABC'[i],L(level.labels[i]),t('Case ','Tile ')+(at%17)+' / '+Math.floor(at/17)]));
+}
+function lane(r){
+  const s=r.lanes;
+  caption(L(s.line),L(s.title)+' · '+L(s.incident),
+    t('D indique le dépôt. Le tracé turquoise suit le service optimal après les deux votes. Les deux passerelles colorées marquent les ouvrages.',
+      'D marks the depot. The turquoise line follows an optimal service after both votes. The two coloured crossings mark the works.'),
+    s.target+t(' cases · ',' tiles · ')+s.trips+t(' services possibles',' possible routes')+'   /   D → '+s.order.map(i=>i||'D').join(' → '),
+    t('Entrer dans la venelle','Enter the alley'),'interieurs.html?'+params()+'&arcades=1&venelles=1',
+    t('Voir la ligne en ville','View the city route'),'cite.html?'+params()+'&line=1#'+r.id);
+  points(s.stops.map(([at,name],i)=>[i||'D',L(name),i?t('Arrêt ','Stop ')+
+    (s.order.indexOf(i)+1)+'   ·   '+(at%23)+' / '+Math.floor(at/23):s.works.map(L).join(' · ')]));
+}
+function hill(r){
+  const w=r.walk;
+  caption(L(w.title),w.steps+t(' cases accessibles · ',' reachable tiles · ')+w.bridges+t(' passerelles · ',' bridges · ')+
+    w.posts.length+t(' vigies',' posts'),
+    t('Les cases claires sont les plus hautes. Chaque rond indique la couleur du feu. Son point blanc marque la dalle d’intervention. Les losanges permettent de changer de couleur.',
+      'Lighter tiles are higher. Each circle shows the beacon colour. The white dot marks where to stand. Diamonds switch colours.'),
+    t('Minimum · ','Minimum · ')+w.par+t(' actions en randonnée, ',' moves on the high walk, ')+w.round+t(' en ronde.',' on the round.'),
+    t('Explorer en 3D','Explore in 3D'),'vigies.html?'+params(),t('Hauts chemins','High walk'),'promenades.html?'+params());
+  points(w.posts.map((p,i)=>[i+1,L(p.name),L(p.tool)+'   /   '+t('Palier ','Level ')+p.level+
+    '   /   '+p.turns+t(' crans',' clicks')]));
+}
+function kart(r){
+  const c=r.course;
+  caption(L(c.title),toolName(c.weather)+' · '+t('Temps du courrier ','Courier time ')+time(c.courier),
+    t('Le pont est jaune, le tunnel mauve. D marque le départ. Pilote à gauche sous les portes ambre, au centre sous les vertes et à droite sous les bleues.',
+      'The bridge is yellow and the tunnel purple. D marks the grid. Take amber gates on the left, green in the centre and blue on the right.'),
+    L(c.bridge[4])+'   /   '+L(c.tunnel[4]),t('Piloter','Drive'),'tournee.html?'+params(),
+    t('École de pilotage','Driving school'),'pilotage.html?'+params());
+  points(c.sectors.map((g,i)=>[i+1,L(g.title),direction(g.line)]));
+}
+function credits(r){
+  say('provenance',r.course.place+' · '+t('Les liens de conception proviennent du dépôt. La correspondance visuelle avec le lieu de référence reste à examiner. Les plans sont des schémas des parcours jouables.',
+    'Design links come from the repository. Visual correspondence to the reference location is pending review. Maps are diagrams of playable routes.'));
+  const base='https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/src/game/';
+  const extra=r.original?'originalUniversesManifest.json':'kart/kartTrackDesigns.js';
+  const sources=[...new Set([base+extra,...r.sources,base+(r.newGlass?'mosaicCourtDrawings.js':'mosaicCourtGlass.js')])];
+  by('links').replaceChildren(...sources.map((href,i)=>{
+    const label=href.includes('github.com/')?href.split('/').pop():href.split('/')[2];
+    const a=el('a',(i+1)+'   /   '+label);a.href=href;a.rel='noopener noreferrer';a.target='_blank';return a;
+  }));
+}
+function paint(){
+  by('world').value=item.id;
+  say('district',item.name);
+  say('title',L(item.title)+' · '+t('Vitrail ','Glass ')+item.motif);
+  say('era',pad(list.indexOf(item)+1)+' / '+pad(list.length)+'    ·    '+
+    (item.original?t('Univers original','Original world'):t('Quartier adapté','Adapted district')));
+  for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.map===mode));
+  by('mark').innerHTML=glassPlate(item,part);
+  if(mode==='floor'||mode==='hall')house(item,mode==='floor');
+  if(mode==='lane')lane(item);
+  if(mode==='walk')hill(item);
+  if(mode==='kart')kart(item);
+  credits(item);draw();
+}
+function filter(){
+  const word=fold(by('find').value),search=groups.find(g=>g[0]===groupKey)[3];
+  list=rows.filter(r=>search(r)&&catalog.get(r).includes(word)).sort((a,b)=>a.name.localeCompare(b.name,t('fr','en')));
+  by('world').replaceChildren(...list.map(r=>new Option(r.name,r.id)));
+  by('prev').disabled=by('next').disabled=list.length<2;
+  by('world').disabled=by('download').disabled=by('register').hidden=!list.length;
+  by('empty').hidden=!!list.length;
+  say('counts',list.length+' / '+rows.length);
+  if(list.length){
+    if(!list.includes(item))item=list[0];
+    highlight=-1;paint();
+  }else address();
+}
+function jump(n){
+  if(!list.length)return;
+  item=list[(list.indexOf(item)+n+list.length)%list.length];highlight=-1;paint();
+}
+
+function file(name,body,type){
+  try{
+    const url=window.URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
+    const a=document.createElement('a');
+    a.download=name;a.href=url;
+    document.body.append(a);a.click();a.remove();
+    window.setTimeout(()=>window.URL.revokeObjectURL(url),2000);
+    say('note',t('Fichier préparé · ','File ready · ')+name);
+  }catch{say('note',t('Ce navigateur empêche la création du fichier.','This browser blocked the export.'));}
+}
+function csv(){
+  const col=(s)=>{
+    const x=String(s);
+    return '"'+(/^[=+@\-\s]/.test(x)?"'":'')+x.replaceAll('"','""')+'"';
+  };
+  const labels=[
+    ['Quartier','District'],['Vitrail','Glass'],['Travée','Arcade'],['Atrium','Atrium'],['Épreuve','Trial'],
+    ['Étage','Upper floor'],['Venelle','Alley'],['Ligne','Shuttle'],['Distance minimale','Minimum distance'],
+    ['Hauts chemins','High walk'],['Cases','Tiles'],['Ponts','Bridges'],['Vigies','Posts'],['Minimum marche','Min. walk'],
+    ['Minimum ronde','Min. round'],['Circuit','Track'],['Pont','Bridge'],['Tunnel','Tunnel'],['Météo','Weather'],
+    ['Temps en centièmes','Time in centiseconds'],['Vérification visuelle','Visual review'],['ID','ID']
+  ];
+  const payload=[labels.map(L),...list.map(r=>[
+    r.name,r.motif,L(r.title),L(r.lower.title),kind(r.lower.kind),L(r.upper.title),L(r.lanes.title),
+    L(r.lanes.line),r.lanes.target,L(r.walk.title),r.walk.steps,r.walk.bridges,r.walk.posts.length,r.walk.par,
+    r.walk.round,L(r.course.title),L(r.course.bridge[4]),L(r.course.tunnel[4]),toolName(r.course.weather),
+    Math.round(r.course.courier*100/60),t('À examiner','Pending'),r.id
+  ])];
+  file('quartiers-'+list.length+'-'+t('fr','en')+'.csv','\ufeff'+payload.map(row=>row.map(col).join(';')).join('\r\n')+'\r\n','text/csv');
+}
+
+by('turn').value=/^[0-5]$/.test(query.get('turn'))?query.get('turn'):'0';
+by('find').value=(query.get('q')||'').slice(0,160);
+by('turn').addEventListener('input',draw);
+by('find').addEventListener('input',filter);
+by('lang').addEventListener('change',()=>{lang=by('lang').value==='en'?1:0;language();filter();});
+by('group').addEventListener('change',()=>{groupKey=by('group').value;filter();});
+by('pane').addEventListener('change',()=>{part=by('pane').value;by('mark').innerHTML=glassPlate(item,part);address();});
+by('world').addEventListener('change',()=>{item=list.find(r=>r.id===by('world').value);highlight=-1;paint();});
+by('prev').addEventListener('click',()=>jump(-1));
+by('next').addEventListener('click',()=>jump(1));
+for(const tab of tabs)tab.addEventListener('click',()=>{mode=tab.dataset.map;highlight=-1;paint();});
+by('download').addEventListener('click',csv);
+by('glass').addEventListener('click',()=>file(item.id+'-vitrail-'+part+'.svg',glassPlate(item,part),'image/svg+xml'));
+by('save').addEventListener('click',()=>file(item.id+'-'+mode+(mode==='hall'?'-'+turn():'')+'.svg',registerPlan(item,mode,highlight,turn()),'image/svg+xml'));
+by('raw').addEventListener('click',()=>file(item.id+'.json',JSON.stringify(item,null,2)+'\n','application/json'));
+language();
+filter();

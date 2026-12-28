@@ -12,6 +12,12 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Registre des quartiers
+
+[Consulter les 525 quartiers](progression.html) · [Plans des cinq parcours](terrasses/plans.zip) · [525 vitraux et leurs calques](terrasses/vitraux.zip) · [Lire les conventions](CITE.md#le-registre-des-quartiers)
+
+Le registre lit les données du jeu. Il donne le nom du vitrail, les repères des deux niveaux, la ligne de navette, les reliefs, les mécanismes et le temps du courrier de chaque quartier. Recherche un nom ou un lieu, puis choisis **Exporter la sélection** pour obtenir le tableau au format CSV. Les relevés plus anciens sont datés par version. Le tableau **Ce que mesurent les pourcentages** ci-dessous présente les mesures de cette édition.
+
 ### Les neuf balcons
 
 [Piloter à Thalassa](tournee.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&sky=dusk&suit=cross&rig=12-04-3) · [Voir la fiche et les commandes](terrasses/balcons.md) · [Recevoir les 1 050 tours](terrasses/timbres.zip)
@@ -115,6 +121,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 
 | Domaine | Contrôle | Couverture |
 | --- | --- | ---: |
+| Cité | Vitraux nommés avec grille individuelle et trois calques vectoriels | **525/525 · 100 %** |
+| Cité | Circulations distinctes dans les deux salles de chaque atrium | **1 050/1 050 · 100 %** |
+| Cité | Cinq plans exportables par quartier dans le registre | **2 625/2 625 · 100 %** |
 | Cité | Plans avec ombres de rue et cycle de lumière local | **525/525 · 100 %** |
 | Cité | Décors avec une silhouette effectivement projetée parmi les éléments en élévation échantillonnés | **17 872/17 872 · 100 %** |
 | Cité | Quartiers maritimes avec caustiques et reflets | **35/35 · 100 %** |
@@ -155,6 +164,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Kart | Repères exportables en GLB avec leur emplacement, le pied au sol et les peintures des façades concernées | **1 588/1 588 · 100 %** |
 | Kart | Atlas de façades avec quatre cartes exportables | **525/525 · 100 %** |
 | Kart | Planches d’abords avec six variantes de végétation ou de relief | **525/525 · 100 %** |
+| Kart | Circuits à neuf balcons avec un tour du courrier et une preuve pour les trois timbres | **525/525 · 100 %** |
+| Kart | Emplacements de portique vérifiés avec les commandes de course | **4 725/4 725 · 100 %** |
+| Kart | Carrosseries avec signature, feux et pièces animées pour les pilotes originaux | **81/81 · 100 %** |
 | Kart | Pont et tunnel vérifiés sur les circuits d’univers | **525/525 · 100 %** |
 | Kart | Exercices de trajectoire au pont et au tunnel | **1 050/1 050 · 100 %** |
 | Kart | Portiques distincts en volume et en sprite transparent | **525/525 · 100 %** |
@@ -268,7 +280,7 @@ L’archive contient **81 PNG transparents** et **81 SVG à quatre groupes édit
 | --- | --- | ---: |
 | Cité | Rez-de-chaussée avec circulation propre | 48 → **525/525 · 100 %** |
 | Cité | Plans individuels des deux niveaux | 573 → **1 050/1 050 · 100 %** |
-| Cité | Vitraux avec illustration entièrement dédiée | 48/525 · **9,14 %** |
+| Cité | Vitraux à dessin individuel | 48/525 à cette étape, [525/525 dans le registre](progression.html) |
 | Cité | Tournées complètes vérifiées dans les deux sens | 1 050/1 050 · **100 %** |
 | Vestiaire | Doublures avec deux coques articulées | 19/19 · **100 %** |
 | Vestiaire | Personnages avec leur propre tenue intégrale | 84/1 912 · **4,39 %** |
@@ -278,7 +290,7 @@ L’archive contient **81 PNG transparents** et **81 SVG à quatre groupes édit
 | Courrier | Objets du carnet illustrés et exportables | 21/21 · **100 %** |
 | Courrier | Épilogues disponibles en français et anglais | 42/42 · **100 %** |
 
-Le décompte des plans mesure les déplacements possibles. Les quartiers ont une grille commune. Les 477 nouveaux vitraux combinent 26 emblèmes avec des bordures propres aux parcours. Les 1 575 comptoirs utilisent dix familles de devantures. Les cartes de Résonance font appel à neuf ripostes selon la règle locale. Voir le [détail des contrôles de la Cité](CITE.md#arcades--525-rez-de-chaussée-à-explorer) et les [parades d’Extinction](TERRAINS.md#zone-dextinction--les-ancres-de-résonance).
+Le décompte des plans mesure les déplacements possibles. Les quartiers ont une grille commune. À cette étape, les 477 nouveaux vitraux combinaient 26 emblèmes et des bordures propres aux parcours. Les [dessins individuels](CITE.md#arcades--du-vitrail-à-la-ligne-dhorizon) les ont remplacés. Les 1 575 comptoirs utilisent dix familles de devantures. Les cartes de Résonance font appel à neuf ripostes selon la règle locale. Voir le [détail des contrôles de la Cité](CITE.md#arcades--525-rez-de-chaussée-à-explorer) et les [parades d’Extinction](TERRAINS.md#zone-dextinction--les-ancres-de-résonance).
 
 ### Les fenêtres de minuit
 
@@ -357,7 +369,7 @@ L’archive contient **38 planches complètes et 114 calques** ainsi que le fich
 | FPS | Phases de boss observées | 12/12 · **100 %** |
 | FPS | Configurations de Résonance du guide comparées au jeu | 2 100/2 100 · **100 %** |
 | Cité | Plans de l’étage avec géométrie distincte | 525/525 · **100 %** |
-| Cité | Rez-de-chaussée à plan et vitrail individuels | 48/525 · **9,14 %** |
+| Cité | Rez-de-chaussée à plan et vitrail individuels | 48/525 à cette étape, [525/525 dans le registre](progression.html) |
 | Cité | Plans individuels sur les deux niveaux des atriums | 573/1 050 · **54,57 %** |
 | Cité | Tournées complètes avec commande à l’étage, dans les deux sens | 1 050/1 050 · **100 %** |
 | Atelier | Autres porteurs avec deux équipements adaptés | 1 828/1 828 · **100 %** |
