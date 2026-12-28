@@ -4,6 +4,7 @@ import { watchHouse } from '../watch/houses.js';
 import { surface,watchPaint } from '../watch/mesh.js';
 import { districtHorizon } from '../architecturalHorizons.js';
 import { kartTopography } from './kartTopography.js';
+import { raceFinish,woodGrain } from './kartFinishes.js';
 import { quarterDoors } from './kartShopfronts.js';
 import { quayLevel,quayApron } from './kartQuayMesh.js';
 import { meshBuilder,mergePlaced } from './kartMeshPrimitives.js';
@@ -48,15 +49,18 @@ export function lotFloor(points,count,{x,z,radius}){
   return high>=low?{low,high}:null;
 }
 
-export function quarterModel(block,paint,plan,bed=-.74){
+export function quarterModel(block,paint,plan,bed=-.74,yaw=0){
   const lot=meshBuilder();
   quayApron(lot,block,paint,plan,bed);
   quarterDoors(lot,block,paint,plan);
   watchHouse(lot,block,paint,plan);
   // A watch material number is not race opacity. In particular a station
   // light must never pick up the red / green start sequence.
+  const timber=woodGrain(yaw);
   for(let i=3;i<lot.faceColorStart;i+=4){
-    lot.colors[i]=lot.colors[i]===surface.lamp?1.25:1;
+    const tag=lot.colors[i];
+    lot.colors[i]=tag===surface.lamp?1.25:tag===surface.wall?raceFinish.stone:
+      tag===surface.planks?timber:tag===surface.brass?raceFinish.metal:1;
   }
   return lot;
 }
@@ -68,7 +72,7 @@ function raise(mesh,panels,groundCount,sites,paint,plan){
     const {x,z,scale,yaw,block}=spot;
     const y=quayLevel(floor,plan);
     const bottom=Math.min(floor.low-1,plan.coastal?-3:Infinity);
-    const lot=quarterModel(block,paint,plan,(bottom-y)/scale);
+    const lot=quarterModel(block,paint,plan,(bottom-y)/scale,yaw);
     const k=lot.faceColorStart;
     mergePlaced(panels,{positions:lot.positions.splice(k*3/4),normals:lot.normals.splice(k*3/4),colors:lot.colors.splice(k)},x,y,z,yaw,scale);
     mergePlaced(mesh,lot,x,y,z,yaw,scale);

@@ -1,3 +1,5 @@
+import { KART_SHOP_MATERIAL } from './kartFinishes.js';
+import { LIGHT_HALF,LIGHT_DISTANCE } from './kartLighting.js';
 import { OPTICS } from '../sceneOptics.js';
 // Surface detail is independent of the geometry and hero atlases. The same
 // repeatable grain is shared by all courses and filtered at distance by WebGL.
@@ -55,19 +57,46 @@ float visible(vec3 at) {
   vec2 packedDepth = texture2D(uShadow, at.xy).rg;
   return step(at.z, packedDepth.r + packedDepth.g / 255.0);
 }
-float shade(vec3 coord, float cosine) {
+#ifdef KART_DETAIL
+// Receivers use the same orthographic projection as the depth pass.
+// Moving a tap changes its depth on a slope. Project the geometric
+// normal before applying any bump map or wave perturbation.
+vec3 kernel(float t){
+  return vec3(.5*(.5-t)*(.5-t),.75-t*t,.5*(.5+t)*(.5+t));
+}
+float filteredDepth(vec3 coord,vec3 normal,float cosine){
+  if(cosine<=.037)return 1.;
+  vec2 slope=(mat3(uLight)*normal).xy*(${(LIGHT_HALF*LIGHT_HALF/LIGHT_DISTANCE).toFixed(7)}*uTexel/cosine);
+  vec2 pixel=coord.xy/uTexel;
+  bool coarse=uTexel>.0019;
+  vec2 mid=floor(pixel-(coarse?.5:0.))+.5;
+  vec2 f=pixel-mid;
+  float h=coord.z-dot(slope,f)-.000023-uTexel*.067;
+  vec3 c=vec3(mid*uTexel,h);
+  vec3 u=vec3(uTexel,0.,slope.x);
+  vec3 v=vec3(0.,uTexel,slope.y);
+  float lit=0.;
+  if(coarse){
+    lit=mix(mix(visible(c),visible(c+u),f.x),
+      mix(visible(c+v),visible(c+v+u),f.x),f.y);
+  }else{
+    vec3 a=kernel(f.x),b=kernel(f.y);
+    for(int j=-1;j<=1;j++){
+      vec3 row=c+float(j)*v;
+      lit+=dot(vec3(visible(row-u),visible(row),visible(row+u)),a)*b[j+1];
+    }
+  }
+  return mix(1.,lit,smoothstep(.037,.129,cosine));
+}
+#endif
+float shade(vec3 coord, vec3 normal) {
   vec2 edge = abs(coord.xy - 0.5);
   if (max(edge.x, edge.y) > 0.498 || coord.z <= 0.0 || coord.z >= 1.0) return 1.0;
-  coord.z -= (1.1 + (1.0 - cosine) * 2.0) * uTexel;
+  float cosine=max(dot(uSun,normal),0.);
 #ifdef KART_DETAIL
-  if(uEffects.x>.5&&uTexel<.0019){
-    float total=0.;
-    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
-      total+=visible(coord+vec3(float(x),float(y),0.)*uTexel*1.35);
-    }
-    return total/9.;
-  }
+  if(uEffects.x>.5)return filteredDepth(coord,normal,cosine);
 #endif
+  coord.z -= (1.1 + (1.0 - cosine) * 2.0) * uTexel;
   vec3 tap = vec3(uTexel * 0.55, uTexel * 0.55, 0.0);
   return 0.25 * (visible(coord + tap) + visible(coord - tap)
     + visible(coord + vec3(tap.x,-tap.y,0.0)) + visible(coord + vec3(-tap.x,tap.y,0.0)));
@@ -88,7 +117,7 @@ float shafts(vec3 origin, vec3 end, float dist, float mu) {
 #endif
 `;
 
-export const KART_MESH_FRAGMENT = FILM + SHADOW + `
+export const KART_MESH_FRAGMENT = FILM + SHADOW + KART_SHOP_MATERIAL + `
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vChassis;
@@ -110,7 +139,7 @@ void main() {
 #ifdef KART_FILM
   light = uSun;
   vec3 coord = (uLight * vec4(vWorld, 1.0)).xyz * 0.5 + 0.5;
-  float visibility = shade(coord, max(dot(normal, light), 0.0));
+  float visibility = shade(coord, normal);
 #else
   float visibility = 1.;
 #endif
@@ -135,6 +164,11 @@ void main() {
     }
 #endif
   }
+  bool crafted=uMaterial==4.&&vColor.a>1.008&&vColor.a<1.098;
+#ifdef KART_DETAIL
+  vec4 finish=vec4(1.,0.,0.,0.);
+  if(crafted&&(uEffects.x>.5||uEffects.y>.5))finish=finishMaterial(vWorld,vColor.a,distanceToEye,normal);
+#endif
   float sun = max(dot(normal, light), 0.0);
   float sky = normal.y * 0.5 + 0.5;
   vec3 ambient = mix(vec3(0.39,0.39,0.47), vec3(0.69,0.76,0.86), sky);
@@ -143,7 +177,7 @@ void main() {
   vec3 reflection = vec3(0.0);
   bool plant=uMaterial==4. && vColor.a<-.99;
   bool beacon=uMaterial==4.&&vColor.a>1.1&&vColor.a<1.4;
-  float alpha = plant||beacon?1.:vColor.a;
+  float alpha = plant||beacon||crafted?1.:vColor.a;
   if (uMaterial == 1.0 || uMaterial == 2.0) {
     vec2 uv = vWorld.xz / 76.0;
     vec3 grain = texture2D(uGrain, uv).rgb - 0.5;
@@ -168,6 +202,18 @@ void main() {
     color+=uNight*strip*vColor.rgb*.45;
     // A broad headlamp pool leaves the racing line readable at night.
     color+=uNight*linearAlbedo*.72*(1.-smoothstep(153.,350.,distanceToEye));
+  }
+  if(crafted){
+    color*=finish.x;
+    if(uEffects.y>.5){
+      float f=fresnel(normal,view);
+      vec3 halfVector=normalize(light+view);
+      float exponent=mix(92.,18.,finish.z);
+      float specular=pow(max(0.,dot(halfVector,normal)),exponent);
+      vec3 skyColour=mix(vec3(.109,.065,.037),vec3(.31,.52,.71),.5+.5*reflect(-view,normal).y);
+      color+=finish.y*finish.w*uDaylight*(f*skyColour+
+        vec3(1.,.817,.568)*specular*visibility*smoothstep(.0,.23,sun));
+    }
   }
   if(paved&&uEffects.x>.5)color*=mix(.45,1.,surface.b);
   if(uMaterial==11.){
@@ -265,7 +311,7 @@ void main() {
 #endif
     color=color*soft+translucency*through*visibility;
   }
-  if (uMaterial == 3.0 || (uMaterial == 4.0 && !plant)) {
+  if (uMaterial == 3.0 || (uMaterial == 4.0 && !plant && !crafted)) {
     color *= 0.85 + 0.26 * smoothstep(0.0, 65.0, vWorld.y);
     float emissive = smoothstep(0.56, 0.94, max(max(vColor.r, vColor.g), vColor.b));
     color = mix(color, vColor.rgb, emissive * 0.8);
@@ -341,10 +387,13 @@ void main() {
   float mu = dot(-view, light);
   vec3 eye = (uLight * vec4(uEye, 1.0)).xyz * 0.5 + 0.5;
   float path = min(2.0, distanceToEye / uFogRange.y);
-  vec3 scatter = airLight(mu, path);
-  if (uTexel > 0.0) scatter += vec3(1.0,0.80,0.48) * shafts(eye, coord, distanceToEye, mu);
+  vec3 scatter=vec3(0.);
 #ifdef KART_DETAIL
   if(uEffects.z>.5){
+#endif
+    scatter=airLight(mu,path);
+    if(uTexel>0.)scatter+=vec3(1.,.8,.48)*shafts(eye,coord,distanceToEye,mu);
+#ifdef KART_DETAIL
     float density=0.;
     for(int j=0;j<5;j++){
       vec3 at=mix(uEye,vWorld,(float(j)+.5)/5.);

@@ -1,6 +1,7 @@
 import { clamp, colorRgba, lookAt4, multiply4, normalize3, scale4, translation4 } from './kart3DMath.js';
 
 export const SHADOW_SIZE = 1024;
+export const LIGHT_HALF=650,LIGHT_DISTANCE=1100;
 export const KART_SUN = normalize3([0.84, 0.63, -0.42]);
 
 // Orthographic light frustum with a stable texel grid. Leave room behind
@@ -8,10 +9,10 @@ export const KART_SUN = normalize3([0.84, 0.63, -0.42]);
 export function lightMatrix(player, terrain, sun=KART_SUN, size=SHADOW_SIZE) {
   const x = player.x + 120 * Math.cos(player.angle), z = player.y + 120 * Math.sin(player.angle);
   const target = [x, terrain(x, z), z];
-  const view = lookAt4(target.map((v, i) => v + sun[i] * 1100), target);
-  const half = 650;
+  const view = lookAt4(target.map((v, i) => v + sun[i] * LIGHT_DISTANCE), target);
+  const half = LIGHT_HALF;
   for (const axis of [12, 13]) view[axis] = Math.round(view[axis] * size / (2 * half)) * 2 * half / size;
-  return multiply4(multiply4(translation4(0, 0, -1), scale4(1 / half, 1 / half, -1 / 1100)), view);
+  return multiply4(multiply4(translation4(0, 0, -1), scale4(1 / half, 1 / half, -1 / LIGHT_DISTANCE)), view);
 }
 
 // The same displacement is used in the camera, reflected scene and shadow
