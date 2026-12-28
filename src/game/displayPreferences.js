@@ -6,7 +6,7 @@ export const DISPLAY_PREFERENCES_KEY = 'multiverse_breach_display_v1';
 export const DISPLAY_PREFERENCES_EVENT = 'multiverse:display-preferences';
 export const DEFAULT_DISPLAY_PREFERENCES = Object.freeze({
   version: 1, textScale: 1, hudScale: 1, safeArea: 12,
-  contrast: 'standard', motion: 'system', enhanced: false, effects: 15, fpsControls: 'buttons', suitMaterials: true, circuitQuarters: true, kartCoachwork: true, gauntletVolume: true, ...graphicsDefaults
+  contrast: 'standard', motion: 'system', enhanced: false, effects: 15, fpsControls: 'buttons', suitMaterials: true, circuitQuarters: true, fpsQuarters: true, kartCoachwork: true, gauntletVolume: true, ...graphicsDefaults
 });
 
 const bounded = (value, fallback, min, max) => {
@@ -26,6 +26,7 @@ export function normalizeDisplayPreferences(input) {
     enhanced: value.enhanced === true,
     suitMaterials: value.suitMaterials !== false,
     circuitQuarters: value.circuitQuarters !== false,
+    fpsQuarters: value.fpsQuarters !== false,
     kartCoachwork: value.kartCoachwork !== false,
     gauntletVolume: value.gauntletVolume !== false,
     fpsControls: ['stick','keyboard'].includes(value.fpsControls) ? value.fpsControls : 'buttons',
@@ -76,6 +77,7 @@ export function applyDisplayPreferences(value, root = globalThis.document?.docum
   root.dataset.gameFpsControls = preferences.fpsControls;
   root.dataset.gameGauntlets = preferences.gauntletVolume ? '1' : '0';
   root.dataset.gameCoachwork = preferences.kartCoachwork ? '1' : '0';
+  root.dataset.gameFpsQuarters = preferences.fpsQuarters ? '1' : '0';
   root.dataset.gameQuarters = preferences.circuitQuarters ? '1' : '0';
   root.dataset.gameSuits = preferences.suitMaterials ? '1' : '0';
   root.dataset.gameEdges = preferences.edgeSmoothing ? '1' : '0';

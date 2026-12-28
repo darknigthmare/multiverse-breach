@@ -340,7 +340,7 @@ function action(id) {
 function step() {
   if (state.phase !== 'running' || state.paused) return;
   state.t++;
-  if(webgl && document.documentElement.dataset.gameEffects==='15' && !state.paused &&
+  if(document.documentElement.dataset.gameEffects==='15' && !state.paused &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches)dirty=true;
   if (state.scan > 0) state.scan--;
   const terrain = tickExtinctionTerrain(state);
@@ -458,16 +458,16 @@ function frame(timestamp) {
   if (dirty) render();
   requestAnimationFrame(frame);
 }
-function lighting(change){
+function lighting(){
   const flags=document.documentElement.dataset;
   const sky=el('sky').value;
   Object.assign(flags,{gameEffects:sky?'15':'0',gameSky:sky||'cycle',gameQuality:el('quality').value,
-    gameEdges:el('edges').checked?'1':'0',gameWeather:el('weather').checked?'1':'0'});
-  for(const key of ['edges','weather','quality'])el(key).disabled=!sky;
-  if(sky&&change)select(true);
+    gameEdges:el('edges').checked?'1':'0',gameWeather:el('weather').checked?'1':'0',
+    gameFpsQuarters:el('quarters').checked?'1':'0'});
+  for(const key of ['edges','weather'])el(key).disabled=!sky;
   dirty=true;
 }
-for(const key of ['sky','edges','quality','weather'])el(key).onchange=()=>lighting(true);
+for(const key of ['sky','edges','quality','weather','quarters'])el(key).onchange=lighting;
 el('workshop').ontoggle=()=>{
   if(el('workshop').open)printEnamel(state.arena,el('enamel'));
 };
@@ -476,7 +476,9 @@ const first=atlas.sites.findIndex(s=>s.universe===query.get('world'));
 if(first>=0)el('world').value=String(first);
 if(query.has('sky'))el('sky').value=query.get('sky');
 if(query.has('maps'))el('workshop').open=true;
-lighting(false);
+el('quarters').checked=query.get('quarters')!=='0';
+if(query.get('engine')==='cpu')select(false);
+lighting();
 reset();
 resize();
 requestAnimationFrame(frame);

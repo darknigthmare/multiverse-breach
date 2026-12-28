@@ -88,6 +88,11 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
         <span>{fr?'Quartiers en bord de piste · prochaine course':'Trackside districts · next race'}</span>
       </label>
       <label className="game-toggle-setting">
+        <input type="checkbox" data-graphics-fps-quarters checked={preferences.fpsQuarters}
+          onChange={event=>change({fpsQuarters:event.target.checked})}/>
+        <span>{fr?'Quartiers autour des arènes FPS':'Districts around FPS arenas'}</span>
+      </label>
+      <label className="game-toggle-setting">
         <input type="checkbox" data-graphics-coachwork checked={preferences.kartCoachwork}
           onChange={event=>change({kartCoachwork:event.target.checked})}/>
         <span>{fr?'Carrosseries et feux des 81 pilotes originaux · prochaine course':'Bodywork and lights for 81 original racers · next race'}</span>
@@ -145,7 +150,7 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
         </label>
       </div>
       <p className="game-setting-note">{fr?'Avec « Relief et ombres douces », les 81 Passeurs originaux reçoivent la lumière du ciel choisi. Le cycle conserve une lumière de jour sur les tenues.':'With Relief and soft shadows, the 81 original Ferrymen use the selected sky light. Outfits use daylight during the cycle.'}</p>
-      <p className="game-setting-note">{fr?'Le ciel concerne le kart et le FPS WebGL. En kart 2D, active « Brume et rayons ». La météo visuelle s’applique aussi à la Cité, qui garde son horloge.':'Sky settings apply to kart races and WebGL FPS. For 2D races, enable Fog and light shafts. Weather effects also apply to the City, which keeps its own clock.'}</p>
+      <p className="game-setting-note">{fr?'Le ciel concerne le kart et les deux rendus FPS. En kart 2D, active « Brume et rayons ». La météo visuelle s’applique aussi à la Cité, qui garde son horloge.':'Sky settings apply to kart races and both FPS renderers. For 2D races, enable Fog and light shafts. Weather effects also apply to the City, which keeps its own clock.'}</p>
       </>}
     </fieldset>
     <label className="game-range-setting"><span>{fr ? 'Taille du texte' : 'Text size'}</span>

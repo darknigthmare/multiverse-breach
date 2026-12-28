@@ -39,7 +39,7 @@ export function extinctionFace(box){
 
 // Static batches share one interleaved buffer and the existing procedural
 // albedos. The extra architecture stays outside the walkable volume.
-export function extinctionGeometry(arena,boxes) {
+export function extinctionGeometry(arena,boxes,street=false) {
   const groups=new Map();
   function face(key,normal,a,b,c,d,repeat=1) {
     if(!groups.has(key))groups.set(key,[]);
@@ -71,7 +71,7 @@ export function extinctionGeometry(arena,boxes) {
   }
   // Light ducts and hanging ribs leave the central background visible. The
   // two vaulted galleries flank the arena above the maximum eye altitude.
-  for(const sign of [-1,1]){
+  if(!street)for(const sign of [-1,1]){
     const edge=sign<0?x0:x1;
     const span=y1-y0;
     for(const inset of [0,1.55]){

@@ -67,6 +67,7 @@ test('The City and race models in every FPS street keep their UVs and stay outsi
       const a=model.vertices;
       if(model.name.startsWith('porch'))s.posts++;
       if(model.name.startsWith('plant'))s.plantings++;
+      const axial=model.name==='landmark-'+scene.plan.lots[0].monument;
       const lot=/^(?:house|landmark)-/.test(model.name);
       let left=Infinity,right=-Infinity,south=Infinity,north=-Infinity;
       for(let j=0;j<a.length;j+=10,i+=10){
@@ -81,6 +82,7 @@ test('The City and race models in every FPS street keep their UVs and stay outsi
           if(!(p[i+6]>0&&p[i+6]<1&&p[i+7]>0&&p[i+7]<.5))assert.fail('frontage UV');
           s.glazed++;
         }
+        if(axial&&p[i+2]>arena.eyeHeight+p[i+1]*.25201)assert.fail(world+' cropped at arrival');
         if(!lot)continue;
         left=Math.min(left,p[i]);right=Math.max(right,p[i]);
         south=Math.min(south,p[i+1]);north=Math.max(north,p[i+1]);

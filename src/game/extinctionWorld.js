@@ -1,3 +1,6 @@
+import { arenaQuarter } from './extinctionWard/geometry.js';
+import { drawQuarter, prepareClassicSky, tintClassic } from './extinctionWard/software.js';
+import { paintClassicWeather } from './extinctionWard/weather.js';
 import { extinctionFace } from './extinctionGeometry.js';
 import { prepareFieldSky, drawFieldSky } from './extinctionSky.js';
 import { EXTINCTION_TITANS } from './extinctionTitans.js';
@@ -17,17 +20,17 @@ const worlds = new WeakMap();
 
 // The low parapet and distant lamps are outside the playable bounds.
 // All cover inside them comes from the simulation, including its exact height.
-export function extinctionRamparts({ minX, maxX, minY, maxY }) {
+export function extinctionRamparts({ minX, maxX, minY, maxY }, street=false) {
   const boxes = [];
   for (const x of [minX - 0.45, maxX + 0.1]) {
     boxes.push({ x, y: minY - 1, w: 0.35, h: maxY - minY + 2, height: 1.05, kind: 'wall' });
-    for (let y = minY; y < maxY; y += 4.8) {
+    if (!street) for (let y = minY; y < maxY; y += 4.8) {
       boxes.push({ x: x < 0 ? x - 0.85 : x + 0.35, y, w: 0.85, h: 1.05, height: 4.8, kind: 'pylon' });
     }
   }
   for (const y of [minY - 0.6, maxY + 0.1]) {
     boxes.push({ x: minX, y, w: maxX - minX, h: 0.5, height: 1.05, kind: 'wall' });
-    for (const x of [-6, -2.6, 2.6, 6]) {
+    if (!street) for (const x of [-6, -2.6, 2.6, 6]) {
       boxes.push({ x: x - 0.6, y: y < 0 ? y - 1.2 : y + 0.5, w: 1.2, h: 1.2, height: Math.abs(x) > 4 ? 5 : 7, kind: 'pylon' });
     }
   }
@@ -66,13 +69,15 @@ function prepareClassic(world, state) {
     world.nearest = new Float32Array(width);
   }
   const { px, py, angle, jumpHeight = 0 } = state;
-  const pose = world.pose;
-  if (!pose || px !== pose.px || py !== pose.py || angle !== pose.angle || jumpHeight !== pose.jumpHeight) {
+  const pose = world.pose, hour = world.air?.hour;
+  if (!pose || hour !== pose.hour || px !== pose.px || py !== pose.py || angle !== pose.angle || jumpHeight !== pose.jumpHeight) {
     const sin = Math.sin(angle), cos = Math.cos(angle), focal = extinctionFocalLength(width);
     const eye = world.arena.eyeHeight + jumpHeight;
     projectFloor(world, state, sin, cos, focal, eye);
     projectSolids(world, state, sin, cos, focal, eye);
-    world.pose = { px, py, angle, jumpHeight };
+    tintClassic(world.ground,world.air);
+    tintClassic(world.walls,world.air);
+    world.pose = { px, py, angle, jumpHeight, hour };
   }
 }
 
@@ -386,6 +391,12 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, r
   world.clipTop = null;
   world.air=null;
   prepareFieldSky(world,home,ctx.canvas.ownerDocument);
+  const quarter=arenaQuarter(ctx.canvas,world.arena,world.field);
+  if(Boolean(world.quarter)!==Boolean(quarter)){
+    world.boxes=[...world.arena.obstacles,...extinctionRamparts(world.arena,Boolean(quarter))];
+    world.pose=null;
+  }
+  world.quarter=quarter;
   const drawMarks = target => {
     drawPads(target, state, world);
     drawAssaultGround(target, state, width, height);
@@ -395,11 +406,12 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, r
   const scene = renderer?.render(world,state,drawMarks);
   ctx.save();
   drawSky(ctx, state, backdrop, width, height);
-  if (!scene) world.air=null;
+  if (!scene) prepareClassicSky(world,state);
   drawFieldSky(ctx,world,state,Boolean(backdrop?.complete&&backdrop.naturalWidth&&backdrop.naturalHeight));
   if (scene) ctx.drawImage(scene,0,0,width,height);
   else {
     prepareClassic(world,state);
+    drawQuarter(ctx,world,state);
     ctx.drawImage(world.ground.surface, 0, 0);
     drawMarks(ctx);
     ctx.drawImage(world.walls.surface, 0, 0);
@@ -409,6 +421,7 @@ export function drawExtinctionWorld(ctx, state, backdrop, margin, alert, lang, r
     fog.addColorStop(1, '#6388a500');
     ctx.fillStyle = fog;
     ctx.fillRect(0, 0, width, height);
+    paintClassicWeather(ctx,world,state);
   }
   drawWaypoint(ctx, state, route, world);
   drawExtinctionBreach(ctx, state, width, height, lang);

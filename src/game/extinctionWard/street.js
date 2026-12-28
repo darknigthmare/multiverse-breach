@@ -79,6 +79,18 @@ function gates(groups,plan,p,arena,grove){
   }
 }
 
+// The combat camera cannot pitch. The highest point on the arrival axis
+// should fit even in 21:9 at the spawn position. Use the actual rising edge
+// of the roof, not the height of an arbitrary box around the station.
+function arrivalSize(points,scale,y,z,eye){
+  const slope=.252,available=eye-y-z*slope;
+  for(let i=0;i<points.length;i+=3){
+    const rise=points[i+1]+points[i+2]*slope;
+    if(rise*scale>available)scale=available/rise;
+  }
+  return scale;
+}
+
 export function quarterStreet(arena,world){
   const plan=quarterPlan(arena,world);
   if(!plan)return null;
@@ -95,7 +107,9 @@ export function quarterStreet(arena,world){
     }else if(monument>=0){
       const prop=track.environment.landmarks[monument];
       const model=watchMonument(plan,terrain,{prop});
-      groups.place('landmark-'+monument,()=>model.mesh,x,y,z,yaw,model.scale*scale);
+      const size=model.scale*scale;
+      const actual=index===0?arrivalSize(model.mesh.positions,size,y,z,arena.eyeHeight):size;
+      groups.place('landmark-'+monument,()=>model.mesh,x,y,z,yaw,actual);
     }else{
       const k=lot.garden*3;
       for(const i of [0,1,2]){

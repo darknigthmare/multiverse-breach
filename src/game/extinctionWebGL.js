@@ -1,3 +1,5 @@
+import { quarterGeometry } from './extinctionWard/geometry.js';
+import { frontageMaps } from './kart/kartFrontageArt.js';
 import { fieldLight, fieldProfile } from './extinctionSky.js';
 import { precipitation, weatherVertices, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT } from './sceneDaylight.js';
 import { FrameBudget, rasterSize, edgeSmoothingEnabled } from './graphicsProfile.js';
@@ -16,17 +18,19 @@ uniform float uFlip;
 #endif
 attribute vec3 aPoint;
 attribute vec3 aNormal;
-attribute vec2 aUv;
+attribute vec4 aUv;
 uniform mat4 uCamera;
 uniform mat4 uLight;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vShadow;
 varying vec2 vUv;
+varying vec2 vPaint;
 void main(){
   vWorld=aPoint;
   vNormal=aNormal;
-  vUv=aUv;
+  vUv=aUv.xy;
+  vPaint=aUv.zw;
   vShadow=(uLight*vec4(aPoint,1.0)).xyz*.5+.5;
 #ifdef ENHANCED
   gl_Position=uCamera*vec4(aPoint.xy,aPoint.z*uFlip,1.0);
@@ -64,6 +68,7 @@ varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vShadow;
 varying vec2 vUv;
+varying vec2 vPaint;
 
 float visible(vec2 uv, float depth){
   vec2 code=texture2D(uShadow,uv).rg;
@@ -92,6 +97,10 @@ vec3 filmic(vec3 x){
 }
 void main(){
   vec3 albedo=texture2D(uMap,vec2(fract(vUv.x),vUv.y)).rgb;
+  bool outer=uLayer==6.;
+  float kind=floor(vPaint.y+.5);
+  bool glazing=outer&&kind==2.;
+  if(outer)albedo=glazing?albedo*vPaint.x:vec3(vUv,vPaint.x);
   vec3 delta=uEye-vWorld;
   float distanceToEye=length(delta);
   vec3 view=delta/max(.001,distanceToEye);
@@ -107,6 +116,7 @@ void main(){
     detail=texture2D(uCarving,uv);
     panel=texture2D(uInlay,uv).rgb;
   }
+  if(glazing)detail=texture2D(uMap,vUv+vec2(0.,.5));
   vec2 relief=detail.rg*2.-1.;
   float wet=0.;
   if(uLayer==1.){
@@ -118,8 +128,8 @@ void main(){
     vec3 tangent=abs(n.z)>.5?vec3(1.,0.,0.):vec3(n.y,-n.x,0.);
     // The front faces in the level mesh have increasing u to the right,
     // v down. The extra relief follows these UVs on all four sides.
-    vec3 perturbed=relief.x*tangent*(uLayer==5.?-1.:1.)+relief.y*cross(n,tangent);
-    n=normalize(n+perturbed*(uLayer==5.?.82:.48));
+    vec3 perturbed=relief.x*tangent*((uLayer==5.||glazing)?-1.:1.)+relief.y*cross(n,tangent);
+    n=normalize(n+perturbed*(glazing?.355:uLayer==5.?.82:.48));
     ao=mix(.52,1.,detail.b);
     if(uLayer==1.)ao*=texture2D(uContact,vUv).r;
     else ao*=mix(.53,1.,smoothstep(.0,.45,vWorld.z));
@@ -143,7 +153,20 @@ void main(){
     shine+=intensity*pow(max(dot(n,normalize(view+dir)),0.0),20.0)*.112;
   }
   vec3 light;
-  if(uLayer==2.0){
+  if(outer){
+    // Filter the directional light through the leaves. Lamps, gilding and
+    // glazed shop signs keep the same material tags as the walking street.
+    vec3 base=pow(albedo,vec3(2.2));
+    float glow=kind==5.?1.12:0.;
+    light=base*radiance+shine;
+#ifdef ENHANCED
+    if(glazing)glow=detail.a*(.22+uNight*.9);
+    if(kind<0.)light+=base*max(0.,-dot(n,uSun))*.31*uDaylight*uEffects.x;
+    if(kind==6.)light+=base*(.23+.6*fresnel(n,view))*uEffects.y*uDaylight;
+    glow*=1.+.42*uNight+.61*uEffects.w;
+#endif
+    light+=base*glow;
+  } else if(uLayer==2.0){
     float bevel=min(min(vUv.x,1.0-vUv.x),min(vUv.y,1.0-vUv.y));
     light=mix(vec3(.25,.32,.45),vec3(.029,.044,.082),smoothstep(.0,.08,bevel))*radiance+shine;
   } else if(uLayer==3.0) {
@@ -202,6 +225,7 @@ void main(){
     light+=vec3(1.,.81,.58)*uDaylight*(1.-.78*uNight)*shaft*min(distanceToEye,26.)*.0012;
   }
 #endif
+  if(outer)mist=clamp(mist*.78+.027,.02,.69);
   vec3 result=filmic(mix(light,tint,mist));
   if(uLayer==1.0){
     vec2 uv=gl_FragCoord.xy/uSize;
@@ -239,7 +263,7 @@ function program(gl,vert,frag,uniforms,attributes) {
 
 const uniforms=['uCamera','uLight','uEye','uSun','uAccent','uPoint[0]','uColor[0]',
   'uMap','uShadow','uDecal','uSize','uTexel','uLayer'];
-const layers={floor:1,cap:2,lamp:3,gold:4};
+const layers={floor:1,cap:2,lamp:3,gold:4,quarter:6};
 
 // A dedicated canvas protects the HUD, pointer capture and the simulation's
 // original Canvas 2D context. GPU errors only change this presentation path.
@@ -311,10 +335,11 @@ export class ExtinctionWebGL {
         }
       }
       this.panel=panel;
-      if(this.contactArena!==world.arena){
+      if(this.contactArena!==world.arena||this.contactEdges!==world.boxes){
         gl.bindTexture(gl.TEXTURE_2D,this.contact);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,128,128,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,contactMap(world.arena,world.boxes));
         this.contactArena=world.arena;
+        this.contactEdges=world.boxes;
       }
       if(mask&REFLECTION&&(!this.mirror||this.mirror.w!==Math.max(1,Math.floor(width/divisor))||this.mirror.h!==Math.max(1,Math.floor(height/divisor)))){
         freeMirror(gl,this.mirror);this.mirror=null;
@@ -336,15 +361,23 @@ export class ExtinctionWebGL {
       gl.drawArrays(gl.TRIANGLES,start,count);
     }
   }
-  prepare(arena,boxes,materials) {
+  prepare(arena,boxes,materials,quarter) {
     const {gl}=this;
-    const {ranges,data}=extinctionGeometry(arena,boxes);
+    const base=extinctionGeometry(arena,boxes,Boolean(quarter));
+    const {ranges,data,stride}=quarterGeometry(base,quarter);
+    this.stride=stride;
     this.ranges=ranges;
-    this.triangles=data.length/24;
+    this.triangles=data.length/(stride*3);
     for(const id of this.maps.values())gl.deleteTexture(id);
     this.maps.clear();
     gl.activeTexture(gl.TEXTURE0);
     for(const {key} of ranges){
+      if(key==='quarter'){
+        const {width,height,data}=quarter.atlas;
+        this.maps.set(key,texture(gl));
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height*2,0,gl.RGBA,gl.UNSIGNED_BYTE,frontageMaps(data));
+        continue;
+      }
       if(layers[key]>1)continue;
       const map=key==='floor'?materials.floor:key.startsWith('shutter:')?materials.shutters[key.slice(8)]:materials[key][0];
       this.maps.set(key,texture(gl));
@@ -354,6 +387,7 @@ export class ExtinctionWebGL {
     gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
     gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
     this.arena=arena;
+    this.quarter=quarter;
     this.shadowHour=undefined;
     this.bakes++;
     this.check=true;
@@ -363,7 +397,7 @@ export class ExtinctionWebGL {
     gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
     for(let i=0;i<3;i++){
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,32,i*12);
+      gl.vertexAttribPointer(i,i===2?this.stride-6:3,gl.FLOAT,false,this.stride*4,i*12);
     }
   }
   illuminate(arena,air){
@@ -442,13 +476,13 @@ export class ExtinctionWebGL {
       const changed=canvas.width!==width||canvas.height!==height||!this.frames;
       // The setup screen owns one immutable preview per layout. Cache only
       // the opaque terrain and transparent cutout, keeping the sky and HUD live.
-      if(!changed&&this.arena===arena&&this.preview?.state===state&&this.preview.mask===mask&&this.preview.smooth===smooth&&this.preview.field===world.field&&
+      if(!changed&&this.arena===arena&&this.quarter===world.quarter&&this.preview?.state===state&&this.preview.mask===mask&&this.preview.smooth===smooth&&this.preview.field===world.field&&
         this.preview.hour===air?.hour&&this.preview.weather===air?.weather&&state.phase==='ready'){
         world.clipTop=this.preview.clipTop;
         return this.preview.canvas;
       }
       this.preview=null;
-      if(this.arena!==arena)this.prepare(arena,world.boxes,world.materials);
+      if(this.arena!==arena||this.quarter!==world.quarter)this.prepare(arena,world.boxes,world.materials,world.quarter);
       // The previous frame may have used a fullscreen triangle for bloom
       // or a particle buffer. Both passes change the attribute pointers.
       this.bindLayout();
@@ -562,6 +596,7 @@ export class ExtinctionWebGL {
       freeShadow(gl,this.shadow);
     }
     this.maps.clear();
+    this.quarter=this.contactEdges=null;
     this.panel=this.carving=this.inlay=null;
     this.airBuffer=this.particles=this.weatherError=this.shadowHour=undefined;
     this.weatherCount=0;
