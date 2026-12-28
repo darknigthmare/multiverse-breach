@@ -8,7 +8,7 @@ const form=(terrain,span)=>(u,v,h=0)=>{
   return [x,terrain(x,z)+h,z];
 };
 
-export function addBridge(mesh,terrain,environment){
+export function addBridge(mesh,terrain,environment,bed=terrain.bed){
   const {bridge:b,frame,stone,coastal}=terrain.plan;
   const at=form(terrain,b),half=b.span/2,accent=environment.accent;
   const n=2*Math.ceil(half/16),w=b.margin;
@@ -19,7 +19,7 @@ export function addBridge(mesh,terrain,environment){
       const u=b.span*(i/n-.5);
       const tower=i===0||i===n;
       const base=edge(u,-2);
-      const foot=coastal?-6:terrain.bed(base[0],base[2])-8;
+      const foot=Math.min(coastal?-6:Infinity,bed(base[0],base[2])-2.5);
       if(tower||i%3===0){
         addCylinder(mesh,base[0],Math.min(foot,base[1]-2),base[2],tower?7:4,Math.max(3,base[1]-foot+1),stone,6,tower?5:3);
       }
@@ -63,7 +63,7 @@ export function addBridge(mesh,terrain,environment){
 
 // The cap has its own range so the overhead camera can look into the tunnel.
 // Even a jumping vehicle clears the ribs. Nothing is added to collision data.
-export function addTunnel(mesh,terrain,environment){
+export function addTunnel(mesh,terrain,environment,grid){
   const {tunnel:b,frame,stone,leaf,tip}=terrain.plan;
   const at=form(terrain,b),w=b.margin;
   const count=Math.max(4,Math.ceil(b.span/23));
@@ -78,6 +78,14 @@ export function addTunnel(mesh,terrain,environment){
     const ring=shape.map(([v,h])=>at(u,v*w,h));
     const previous=arches.at(-1);
     arches.push(ring);
+    if(grid&&previous)for(const edge of [0,ring.length-1]){
+      const a=previous[edge],b=ring[edge];
+      const low=grid.lowest(a[0],a[2],b[0],b[2]);
+      if(low<Math.max(a[1],b[1])){
+        const y=Math.min(low-.5,a[1]-.5,b[1]-.5);
+        addQuad(mesh,a,b,[b[0],y,b[2]],[a[0],y,a[2]],stone);
+      }
+    }
     for(let j=1;j<ring.length;j++){
       const a=ring[j-1],p=ring[j];
       beam(mesh,a,p,rim?4.7:1.75,rim?brace:i%2?wall:brace);
@@ -125,7 +133,7 @@ function insideWorks(plan,x,z,r){
 
 // Populate nearby banks, then the middle distance. No frame-by-frame random
 // positions, no meshes in the lane, and no new collision proxies.
-export function addKartLandscaping(mesh,terrain,environment){
+export function addKartLandscaping(mesh,terrain,environment,bed=terrain.bed){
   const p=terrain.plan;
   let seed=p.seed;
   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -144,7 +152,7 @@ export function addKartLandscaping(mesh,terrain,environment){
     if(d<p.half+radius+13||insideWorks(p,x,z,radius)||environment.quarter?.blocked(x,z,radius*1.35))continue;
     if(close.some(l=>Math.hypot(l.x-x,l.z-z)<Math.max(l.width,l.depth)*.48*(l.scale||1)+radius*.44))continue;
     if(plants.some(q=>Math.hypot(q.x-x,q.z-z)<(q.radius+radius)*.58))continue;
-    const y=terrain.bed(x,z);
+    const y=bed(x,z);
     const base= p.coastal?Math.max(y,0):y;
     if(p.coastal&&y<1&&p.planting!=='coral'){
       addSphere(mesh,x,y*.15-3,z,radius*1.25,8,radius,environment.ground,7,4);
@@ -156,7 +164,7 @@ export function addKartLandscaping(mesh,terrain,environment){
     if(grove||p.planting==='palm'){
       for(let j=0;j<3;j++){
         const a=phase+j*2.19,px=x+Math.sin(a)*radius*.56,pz=z+Math.cos(a)*radius*.56;
-        const py=terrain.bed(px,pz);
+        const py=bed(px,pz);
         if(py>0)addSphere(mesh,px,py,pz,7,3+random()*6,6,j%2?p.tip:p.leaf,5,3);
       }
     }
@@ -167,12 +175,12 @@ export function addKartLandscaping(mesh,terrain,environment){
     const s=p.segments[i%p.segments.length];
     const [x,z]=project(s,(random()-.5)*s.length,(random()>.5?-1:1)*(p.half+14+random()*18));
     if(distanceFromTrack(p,x,z)<p.half+11||insideWorks(p,x,z,2))continue;
-    const y=terrain.bed(x,z);
+    const y=bed(x,z);
     if(p.coastal&&y<0)continue;
     const start=mesh.positions.length;
     for(let j=0;j<4;j++){
       const dx=random()*8-4,dz=random()*8-4;
-      addTriangle(mesh,[x,y-1,z],[x+dx,y-1,z+dz],[x+dx*1.33,y+2+random()*5,z+dz*1.2],j%3?p.leaf:p.tip);
+      addTriangle(mesh,[x,y-1,z],[x+dx,bed(x+dx,z+dz)-1,z+dz],[x+dx*1.33,y+2+random()*5,z+dz*1.2],j%3?p.leaf:p.tip);
     }
     markLeaves(mesh,start,y,7,.43);
   }
@@ -269,12 +277,6 @@ export function addDistrictHorizon(mesh,terrain,environment){
 export function trimLandmark(mesh,terrain,landmark,x,z,support){
   const p=terrain.plan;
   const width=Math.min(40,(landmark.scale||1)*Math.min(landmark.width,landmark.depth)*.6);
-  if(p.coastal&&support<1){
-    addCylinder(mesh,x,-5,z,width*1.12,6,p.stone,8,width);
-    addCylinder(mesh,x,.8,z,width,1.2,p.frame,8);
-  }else if(!['tree','palm','rock','mountain','voxel-tree','canyon'].includes(landmark.kind)){
-    addCylinder(mesh,x,support-7,z,width,7.6,p.stone,6,width*.79);
-  }
   if(landmark.decorative&&['pipe','tower','block','industrial','crystal'].includes(landmark.kind)){
     const h=landmark.height*(landmark.scale||1);
     addCylinder(mesh,x,support+h*.17,z,width*.93,2.1,p.frame,8);

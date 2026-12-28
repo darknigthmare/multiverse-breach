@@ -1,5 +1,7 @@
-import { meshBuilder, addTriangle, addQuad, addBox, mergePlaced } from './kartMeshPrimitives.js';
+import { meshBuilder, addTriangle, addQuad, addBox, addCylinder, mergePlaced } from './kartMeshPrimitives.js';
 export { meshBuilder, addTriangle, addQuad, addBox, addCylinder, addSphere, addDisc } from './kartMeshPrimitives.js';
+import { groundGrid } from './kartGround.js';
+import { seatLandmark,setOnGround } from './kartMoorings.js';
 import { startGantry } from './kartGantry.js';
 import { buildLandmarkMesh,KART_LANDMARK_KINDS } from './kartLandmarkMesh.js';
 export { buildLandmarkMesh,KART_LANDMARK_KINDS };
@@ -123,7 +125,14 @@ function addRoadDecor(mesh, track) {
 
 // An outward arrow board sits beyond the rumble strip. Cut the inside of a
 // turn and the board stays on the opposite side of the road.
-function addTrackSigns(mesh, track, environment, terrain,fronts) {
+function addTrackSigns(mesh, track, environment, terrain,fronts,grid) {
+  function foot(x,z,y,r){
+    if(!terrain.plan)return;
+    const floor=grid.height(x,z);
+    if(floor>=y)return;
+    const foot=floor-1;
+    addCylinder(mesh,x,foot,z,r,y-foot+.2,terrain.plan.stone,6,r*.73);
+  }
   const points = track.waypoints, half = track.roadWidth / 2;
   for (const fork of track.forks || []) {
     for (const { color, points: panel } of fork.signs) {
@@ -148,18 +157,26 @@ function addTrackSigns(mesh, track, environment, terrain,fronts) {
     const turn = Math.atan2(Math.sin(outgoing - incoming), Math.cos(outgoing - incoming));
     if (Math.abs(turn) >= 0.42) {
       const [x, z] = turn > 0 ? ribbon[index].right : ribbon[index].left;
-      mergePlaced(mesh, sign, x, terrain(x, z), z, -incoming - Math.PI / 2 + (turn < 0 ? Math.PI : 0));
+      const yaw=-incoming-Math.PI/2+(turn<0?Math.PI:0),y=terrain(x,z);
+      for(const k of [-12,12])foot(x+k*Math.cos(yaw),z-k*Math.sin(yaw),y-1.6,1.81);
+      mergePlaced(mesh, sign, x, y, z, yaw);
     }
     if (Math.hypot(b.x - p.x, b.y - p.y) > 72) {
       for (const side of [-1, 1]) {
         const x = (p.x + b.x) / 2 - Math.sin(outgoing) * (half + 9) * side;
         const z = (p.y + b.y) / 2 + Math.cos(outgoing) * (half + 9) * side;
-        mergePlaced(mesh, post, x, terrain(x, z), z, -outgoing);
+        const y=terrain(x,z);
+        foot(x,z,y-.69,1.82);
+        mergePlaced(mesh, post, x, y, z, -outgoing);
       }
     }
   });
   const start = track.start || points[0], angle = Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x);
   const {gate,signs}=startGantry(track,environment,terrain.plan);
+  for(const k of [-1,1]){
+    const x=k*(half+10);
+    foot(start.x-Math.sin(angle)*x,start.y+Math.cos(angle)*x,terrain(start.x,start.y)-13.6,5.24);
+  }
   mergePlaced(fronts,signs,start.x,terrain(start.x,start.y),start.y,-angle-Math.PI/2);
   mergePlaced(mesh, gate, start.x, terrain(start.x, start.y), start.y, -angle - Math.PI / 2);
 }
@@ -192,10 +209,7 @@ export function buildKartEnvironmentMesh(track) {
     layers.push({ material, start: first, count: last - first });
     first = last;
   };
-  const xs = [-2800, -900, ...Array.from({ length: 49 }, (_, i) => i * 25 - 120), 1700, 3700];
-  const zs = [-2900, -850, ...Array.from({ length: 33 }, (_, i) => i * 25 - 130), 1350, 3400];
-  const bed=terrain.bed || ((x,z)=>terrain(x,z)-.7);
-  const heightRows=zs.map(z=>xs.map(x=>[x,bed(x,z),z]));
+  const grid=groundGrid(terrain),{xs,zs,rows:heightRows}=grid;
   for (let i = 1; i < xs.length; i++) {
     for (let j = 1; j < zs.length; j++) {
       const a=heightRows[j-1],b=heightRows[j];
@@ -228,33 +242,37 @@ export function buildKartEnvironmentMesh(track) {
   else addLandscape(mesh, environment, terrain);
   finishLayer('horizon');
   const fronts=meshBuilder();
-  addTrackSigns(mesh, track, environment, terrain,fronts);
+  addTrackSigns(mesh, track, environment, terrain,fronts,grid);
   const landmarks = environment.landmarks || [];
   const unhandledLandmarks = [];
   for (const landmark of landmarks) {
     if (!KART_LANDMARK_KINDS.includes(landmark.kind)) { unhandledLandmarks.push(landmark.kind); continue; }
     const x = Number(landmark.x) || 0, z = Number(landmark.z) || 0;
-    const support = terrain(x, z) + (Number(landmark.y) || 0);
-    if(terrain.plan&&!landmark.y)trimLandmark(mesh,terrain,landmark,x,z,support);
-    const radius = Math.min(36, landmark.width * 0.92);
-    if (radius > 2 && !landmark.y) {
-      for (let i = 0; i < 14; i++) {
-        const rim = a => {
-          const px = x + radius * Math.cos(a), pz = z + radius * 0.85 * Math.sin(a);
-          return [px, terrain(px, pz) + 0.05, pz];
-        };
-        addTriangle(mesh, [x, support + 0.05, z], rim((i + 1) * Math.PI / 7), rim(i * Math.PI / 7), [0, 0.02, 0.05, 0.88]);
-        mesh.colors[mesh.colors.length - 1] = 0;
-        mesh.colors[mesh.colors.length - 5] = 0;
-      }
-    }
     const plan=terrain.plan;
     const art=plan&&landmark.decorative ? {...landmark,
       color:['palm','tree','voxel-tree'].includes(landmark.kind)?plan.leaf:
         ['crystal','spire'].includes(landmark.kind)?tint(environment.accent,.75):plan.frame,
       accent:environment.accent}:landmark;
     const prop=buildLandmarkMesh(art,plan?track.universe:null,plan);
-    const placement=[x,support-1.2,z,Number(landmark.rotation)||0,Number(landmark.scale)||1];
+    const feet=plan&&!landmark.y?setOnGround(grid,plan,landmark,prop):null;
+    const support=feet?feet.top:terrain(x,z)+(Number(landmark.y)||0)-1.2;
+    if(feet){
+      seatLandmark(mesh,landmark,grid,plan,feet);
+      trimLandmark(mesh,terrain,landmark,x,z,support);
+    }
+    const radius = Math.min(36, landmark.width * 0.92);
+    if (radius > 2 && !landmark.y) {
+      for (let i = 0; i < 14; i++) {
+        const rim = a => {
+          const px = x + radius * Math.cos(a), pz = z + radius * 0.85 * Math.sin(a);
+          return [px, plan?grid.height(px,pz)+.09:terrain(px,pz)+.05, pz];
+        };
+        addTriangle(mesh, [x, plan?grid.height(x,z)+.09:terrain(x,z)+.05, z], rim((i + 1) * Math.PI / 7), rim(i * Math.PI / 7), [0, 0.02, 0.05, 0.88]);
+        mesh.colors[mesh.colors.length - 1] = 0;
+        mesh.colors[mesh.colors.length - 5] = 0;
+      }
+    }
+    const placement=[x,support,z,Number(landmark.rotation)||0,Number(landmark.scale)||1];
     if(prop.faceColorStart!=null){
       const offset=prop.faceColorStart;
       mergePlaced(fronts,{positions:prop.positions.splice(offset*3/4),
@@ -262,16 +280,16 @@ export function buildKartEnvironmentMesh(track) {
     }
     mergePlaced(mesh,prop,...placement);
   }
-  const plants=terrain.plan?addKartLandscaping(mesh,terrain,environment):[];
+  const plants=terrain.plan?addKartLandscaping(mesh,terrain,environment,grid.height):[];
   environment.quarter?.build(mesh,fronts,layers[0].count);
-  if(terrain.plan)addBridge(mesh,terrain,environment);
+  if(terrain.plan)addBridge(mesh,terrain,environment,grid.height);
   finishLayer('scenery');
   if(terrain.plan){
     if(fronts.positions.length){
       mergePlaced(mesh,fronts,0,0,0);
       finishLayer('frontage');
     }
-    addTunnel(mesh,terrain,environment);
+    addTunnel(mesh,terrain,environment,grid);
     finishLayer('tunnel');
   }
   return { ...toMeshData(mesh), terrain, layers, environment, plants,
