@@ -18822,9 +18822,10 @@ function tourReplay(room,walk){
 const solutions=new WeakMap();
 function distances(room){
   if(solutions.has(room))return solutions.get(room);
-  const target=room.start+size*7;
-  const distance=new Int16Array(size*8);
-  const queue=new Int16Array(size*8);
+  const states=1<<room.stops.length;
+  const target=room.start+size*(states-1);
+  const distance=new Int16Array(size*states);
+  const queue=new Int16Array(size*states);
   let length=1;
   distance[target]=1;
   queue[0]=target;
@@ -30751,24 +30752,233 @@ function roofRoom({by,t,lang,prefs,query,project,link}){
 
 return {roofRoom};
 })();
-// src/game/watch/roomNotebook.js
+// src/game/watch/glassPieces.js
 const street158=(()=>{
+const {courtGlass}=street84;
+const {getUniverseHubId}=street15;
+const {workbenches}=street151;
+
+// Index 0 is the top left pane of the actual nine by nine district glass.
+// Cut a different band at each landmark. A band has a quarter of the lit
+// panes (rounded), even on the narrowest motif, and never an empty piece.
+const bit=i=>1<<(8-i%9);
+const row=i=>Math.floor(i/9);
+function panes(list){
+  const rows=new Array(9).fill(0);
+  for(const i of list)rows[row(i)]|=bit(i);
+  return rows;
+}
+function cut(mark,index){
+  const order=[];
+  for(let i=0;i<81;i++)if(mark[row(i)]&bit(i)){
+    const x=i%9,y=row(i);
+    const key=[9*x+y,9*y-x,9*(x+y)+y,9*(y-x)+x][index];
+    order.push({i,key});
+  }
+  order.sort((a,b)=>a.key-b.key);
+  return Array.from({length:4},(_,j)=>order.slice(order.length*j/4,order.length*(j+1)/4).map(p=>p.i));
+}
+
+function mismatch(a,b){
+  const different=[];
+  for(let i=0;i<81;i++)if((a[row(i)]^b[row(i)])&bit(i))different.push(i);
+  return different;
+}
+
+// The same number of panes on all four faces prevents a count shortcut.
+// Try the reversed impression, an off-centre cut and two misplaced panes.
+// Reject symmetrical impressions and tiny differences on the 9x9 grid.
+function plates(pixels,offset){
+  const correct=panes(pixels),options=[correct];
+  function take(next){
+    const mask=panes(next);
+    if(!options.some(other=>mismatch(mask,other).length<4))options.push(mask);
+  }
+  const picked=new Set(pixels);
+  const step=i=>[1,-1,9,-9,10,-10,8,-8][i];
+  const shifted=[];
+  for(let k=0;k<8&&shifted.length<2;k++){
+    const d=step((offset+k)%8);
+    for(const i of pixels){
+      const n=i+d;
+      if(n<0||n>=81||Math.abs(i%9-n%9)>1||picked.has(n)||shifted.some(pair=>pair[0]===i||pair[1]===n))continue;
+      shifted.push([i,n]);
+      if(shifted.length===2)break;
+    }
+  }
+  if(shifted.length===2)take(pixels.map(i=>shifted.find(pair=>pair[0]===i)?.[1]??i));
+  for(let k=0;k<7&&options.length<4;k++){
+    const turn=(k+offset)%7;
+    take(pixels.map(i=>{
+      const x=i%9,y=row(i);
+      return [9*y+8-x,9*x+8-y,9*(8-y)+x,9*(8-y)+8-x,9*x+y,9*(8-x)+8-y,9*(8-x)+y][turn];
+    }));
+  }
+  for(let j=1;options.length<4&&j<81;j++)take(pixels.map(i=>(i+j)%81));
+  if(options.length!==4)throw Error('Missing glass impression');
+  return options;
+}
+
+// Where the same walk and impressions would recur on a second street,
+// the makers set the four catches by hand, in bench order. A faces
+// the approach, B and D cover the sides and C is on the reverse.
+const settings={
+  'universe-hitman-world-of-assassination/1':'CABD',
+  'universe-quake/2':'DBCA',
+  'universe-rocky/1':'BCAD',
+  'universe-stan-helsing/2':'BDAC',
+  'universe-sword-art-online-gun-gale-online/2':'ACDC',
+  'universe-the-collector/1':'DBAD',
+  'universe-uzumaki/0':'CDBA',
+  'universe-wakfu/0':'BACB',
+  'universe-yu-gi-oh/0':'ADCB'
+};
+const cache=new WeakMap();
+function glassPieces(room){
+  if(cache.has(room))return cache.get(room);
+  const mark=courtGlass(room.world),pieces=cut(mark,room.post.index);
+  const stops=workbenches(room),nearby=new Int8Array(room.map.length).fill(-1);
+  // Three different orientations are guaranteed. A fourth impression
+  // may repeat a side. There is no fixed final choice to memorise.
+  const local=settings[getUniverseHubId(room.world)+'/'+room.post.index];
+  const used=new Set();
+  const panels=stops.map(({at,tile,item,direction},j)=>{
+    nearby[at]=j;
+    const take=(j+direction+room.post.index)%4;
+    const tiles=pieces[j];
+    const weight=tiles.reduce((v,n)=>v+n+1,0);
+    const options=plates(tiles,tile+take);
+    let face=(weight+Math.floor(tile/11)+at+take)%4;
+    const turn=(tile+weight)%2?1:3;
+    while(j<3&&used.has(face))face=(face+turn)%4;
+    if(local)face='ABCD'.indexOf(local[j]);
+    used.add(face);
+    const sides=options.map((_,k)=>options[(k+4-face)%4]);
+    return {item,tile,at,face,sides,pattern:options[0]};
+  });
+  const result={mark,panels,board:{map:room.map,start:room.start,steps:room.steps,nearby,stops:panels.map(s=>s.tile)}};
+  cache.set(room,result);
+  return result;
+}
+
+function restoredGlass(room,lit){
+  const {panels}=glassPieces(room);
+  const rows=new Array(9).fill(0);
+  for(let i=0;i<4;i++)if(lit&(1<<i)){
+    for(let y=0;y<9;y++)rows[y]|=panels[i].pattern[y];
+  }
+  return rows;
+}
+
+return {glassPieces};
+})();
+// src/game/watch/glassTour.js
+const street159=(()=>{
+const {tourGuide,tourLimit}=street80;
+const {glassPieces}=street158;
+
+const steps='URDL',faces='abcd';
+const glassStart=room=>({at:room.start,lit:0,misses:0,finish:false});
+function glassAction(room,state){
+  if(state.finish)return -1;
+  if(state.lit===15&&state.at===room.start)return 4;
+  const {board}=glassPieces(room),i=board.nearby[state.at];
+  return i>=0&&!(state.lit&(1<<i))?i:-1;
+}
+
+function glassStep(room,state,key){
+  if(!state||state.finish||typeof key!=='string'||key.length!==1)return null;
+  const d=steps.indexOf(key);
+  if(d>=0){
+    const at=room.steps[4*state.at+d];
+    return at<0?null:{...state,at};
+  }
+  const i=glassAction(room,state);
+  if(key==='E')return i===4?{...state,finish:true}:null;
+  const face=faces.indexOf(key);
+  if(i<0||i>3||face<0)return null;
+  const piece=glassPieces(room).panels[i];
+  return piece.face===face?{...state,lit:state.lit|(1<<i)}:{...state,misses:state.misses+1};
+}
+
+function glassReplay(room,walk){
+  if(typeof walk!=='string'||walk.length>tourLimit)return null;
+  let state=glassStart(room);
+  for(const key of walk){
+    state=glassStep(room,state,key);
+    if(!state)return null;
+  }
+  return state.finish||walk.length<tourLimit?state:null;
+}
+
+// Take the optimal route on (tile, collected pieces). The player-facing
+// guide only walks to the next bench. It never submits an impression.
+function glassGuide(room,initial=glassStart(room)){
+  if(initial.finish)return '';
+  const {board,panels}=glassPieces(room);
+  const plan=tourGuide(board,initial);
+  if(!plan)return plan;
+  let at=initial.at,walk='';
+  for(const key of plan){
+    const d=steps.indexOf(key);
+    if(d>=0)at=room.steps[4*at+d];
+    walk+=key==='E'&&at!==room.start?faces[panels[board.nearby[at]].face]:key;
+  }
+  return walk;
+}
+
+// This book tracks the impression, orientation and approach as well as
+// the floor. A changed tool cannot silently invalidate a signed route.
+function signature(room){
+  const {mark,panels}=glassPieces(room);
+  return [mark.join('.'),...panels.map(s=>[s.item,s.tile,s.at,s.face].join('.'))].join('/');
+}
+function page(room,walk,best){
+  return {version:1,world:room.world,lot:room.post.index,map:room.map,glass:signature(room),walk,best};
+}
+function glassRecord(room,entry){
+  if(entry?.version!==1||entry.world!==room.world||entry.lot!==room.post.index||entry.map!==room.map||
+    entry.glass!==signature(room)||typeof entry.walk!=='string'||typeof entry.best!=='string')return null;
+  const history=glassReplay(room,entry.walk);
+  if(!history||history.finish)return null;
+  if(entry.best&&!glassReplay(room,entry.best)?.finish)return null;
+  return page(room,entry.walk,entry.best);
+}
+function glassSave(room,record,walk){
+  const next=glassReplay(room,walk);
+  if(!next)return null;
+  const best=glassRecord(room,record)?.best||'';
+  return page(room,next.finish?'':walk,next.finish&&(!best||walk.length<best.length)?walk:best);
+}
+
+return {glassRecord};
+})();
+// src/game/watch/roomNotebook.js
+const street160=(()=>{
 const {tourRecord}=street80;
+const {glassRecord}=street159;
 
 // The two rounds can lead to the same building. A second window may
 // improve the record while another player is still walking. Never replace
 // their more recent unfinished walk when merging a late personal best.
 function roomNotebook(win,book=false){
-  const prefix=book?'multiverse-bible-ateliers-v1.':'multiverse-city-ateliers-v1.';
+  return notebook(win,book?'multiverse-bible-ateliers-v1.':'multiverse-city-ateliers-v1.',tourRecord);
+}
+
+function glassNotebook(win,book=false){
+  return notebook(win,book?'multiverse-bible-artisans-v1.':'multiverse-city-artisans-v1.',glassRecord);
+}
+
+function notebook(win,prefix,validate){
   const key=room=>prefix+encodeURIComponent(room.world)+'.'+room.post.index;
   function read(room){
     try{
       const data=win.localStorage.getItem(key(room));
-      return data&&data.length<=1536?tourRecord(room,JSON.parse(data)):null;
+      return data&&data.length<=1536?validate(room,JSON.parse(data)):null;
     }catch{return null;}
   }
   function save(room,before,next){
-    const checked=tourRecord(room,next);
+    const checked=validate(room,next);
     if(!checked)return false;
     const latest=read(room);
     const stale=(latest?.walk||'')!==(before?.walk||'');
@@ -30786,7 +30996,7 @@ function roomNotebook(win,book=false){
 return {roomNotebook};
 })();
 // src/game/watch/roomStudy.js
-const street159=(()=>{
+const street161=(()=>{
 const {roomRoute,roomX,roomZ}=street79;
 const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street80;
 const {roomEye}=street147;
@@ -31028,8 +31238,8 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
 return {roomStudy};
 })();
 // src/game/watch/roomDesk.js
-const street160=(()=>{
-const {roomStudy}=street159;
+const street162=(()=>{
+const {roomStudy}=street161;
 const {roomPlan}=street79;
 const {watchNeedles,watchTurns,watches}=street53;
 
@@ -31070,9 +31280,9 @@ function roomDesk(plan,post,dials,events={},notify){
 return {roomDesk};
 })();
 // src/game/watch/session.js
-const street161=(()=>{
+const street163=(()=>{
 const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street53;
-const {roomDesk}=street160;
+const {roomDesk}=street162;
 const {deskCamera}=street147;
 const {switchYaw,switchPitch}=street128;
 const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street132;
@@ -31373,8 +31583,8 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street162=(()=>{
-const {watchKey}=street161;
+const street164=(()=>{
+const {watchKey}=street163;
 const {roomPick}=street140;
 const {pickDial}=street147;
 const {watchMapPick}=street139;
@@ -31535,7 +31745,7 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/roomHud.js
-const street163=(()=>{
+const street165=(()=>{
 const {paintRoomMap}=street140;
 const {displayLabels}=street152;
 
@@ -31619,7 +31829,7 @@ function roomHud(plan,k,root,refs,controls,set,label){
 return {roomHud};
 })();
 // src/game/watch/markup.js
-const street164=(()=>{
+const street166=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -31775,11 +31985,11 @@ function watchInterface(fr,lanterns=false){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street165=(()=>{
+const street167=(()=>{
 const {watchTurns,watches,watchNeedles}=street53;
 const {cardinal,dialYaw,wrapAngle}=street132;
-const {roomHud}=street163;
-const {watchInterface}=street164;
+const {roomHud}=street165;
+const {watchInterface}=street166;
 const {watchCrest,paintWatchMap}=street139;
 
 const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','pause','reset','complete'];
@@ -31991,7 +32201,7 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street166=(()=>{
+const street168=(()=>{
 const {colorRgba}=street12;
 const {precipitation,weatherVertices}=street88;
 const {AIR}=street89;
@@ -32090,7 +32300,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street167=(()=>{
+const street169=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -32165,7 +32375,7 @@ function rasterSize(width,height,profile,ratio=1){
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/craftDetails.js
-const street168=(()=>{
+const street170=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTriangle:tri,addQuad:quad,beam}=street13;
 const {lathe,ring,star,around}=street141;
 const {material,surface,mixColor}=street123;
@@ -32454,7 +32664,7 @@ const craftDetails={
 return {craftDetails};
 })();
 // src/game/watch/shopSupplies.js
-const street169=(()=>{
+const street171=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {material,surface}=street123;
 const {ring,lathe}=street141;
@@ -32631,7 +32841,7 @@ function supply(m,p,code,variant){
 return {supply};
 })();
 // src/game/watch/roomFurnishings.js
-const street170=(()=>{
+const street172=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {lathe,ring,star}=street141;
 
@@ -32807,12 +33017,12 @@ const cabinetPieces={orrery,radio,stove,drafting,rack,aquarium,chimes,pump,baske
 return {cabinetPieces};
 })();
 // src/game/watch/roomCabinets.js
-const street171=(()=>{
+const street173=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {workbenches}=street151;
-const {craftDetails}=street168;
-const {supply}=street169;
-const {cabinetPieces}=street170;
+const {craftDetails}=street170;
+const {supply}=street171;
+const {cabinetPieces}=street172;
 const {courtGlass}=street84;
 const {watches}=street53;
 const {roomJoint}=street145;
@@ -33057,7 +33267,7 @@ function roomDisplays(groups,room,street,p,lights){
 return {roomCabinet,roomDisplays};
 })();
 // src/game/watch/roomWorks.js
-const street172=(()=>{
+const street174=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {roomJoint}=street145;
 const {cog,ring,star,lathe}=street141;
@@ -33306,14 +33516,14 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street173=(()=>{
+const street175=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street13;
 const {instanceMap,material,mixColor,surface}=street123;
 const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street79;
 const {compassAngle,roomEnamel,star,ring}=street141;
-const {roomCabinet,roomDisplays}=street171;
+const {roomCabinet,roomDisplays}=street173;
 const {roomConsole}=street146;
-const {roomWorks}=street172;
+const {roomWorks}=street174;
 const {roomArticulate,roomJoint}=street145;
 
 const basin=-.312;
@@ -33687,7 +33897,7 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street174=(()=>{
+const street176=(()=>{
 const {REFLECTION}=street89;
 const {surface}=street123;
 const {waterLine}=street131;
@@ -33721,7 +33931,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street175=(()=>{
+const street177=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -33755,7 +33965,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street176=(()=>{
+const street178=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -33918,7 +34128,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street177=(()=>{
+const street179=(()=>{
 const {OPTICS}=street89;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -34154,18 +34364,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street178=(()=>{
+const street180=(()=>{
 const {frontageMaps,facadeWidth}=street85;
 const {colorRgba,multiply4,scale4}=street12;
-const {makeMirror,freeMirror,surfaceTexture}=street175;
+const {makeMirror,freeMirror,surfaceTexture}=street177;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street89;
-const {LightBloom}=street176;
+const {LightBloom}=street178;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street88;
 const {lightPart}=street128;
 const {waterLine}=street131;
-const {weatherScale}=street166;
+const {weatherScale}=street168;
 const {watchView}=street132;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street177;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street179;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -34471,21 +34681,21 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street179=(()=>{
-const {watchPrecipitation,watchResolve}=street166;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street167;
+const street181=(()=>{
+const {watchPrecipitation,watchResolve}=street168;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street169;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street89;
 const {lightPart}=street128;
 const {buildWatchStreet}=street131;
 const {buildExhibit,exhibitView}=street142;
-const {buildWatchRoom}=street173;
+const {buildWatchRoom}=street175;
 const {roomArticulate}=street145;
 const {watchTextures,watchView,watchLight}=street132;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street133;
 const {backdropData,shadeWatch}=street135;
 const {lightHeights,watchLightField}=street134;
-const {watchReflection}=street174;
-const {buildWatchGL}=street178;
+const {watchReflection}=street176;
+const {buildWatchGL}=street180;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving,study=false){
   // Supersample a still exhibit or a desk on small screens. Stop when a
@@ -34672,12 +34882,12 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street180=(()=>{
-const {roomNotebook}=street158;
-const {watchSession}=street161;
-const {watchControls}=street162;
-const {watchHud}=street165;
-const {mountWatchDisplay}=street179;
+const street182=(()=>{
+const {roomNotebook}=street160;
+const {watchSession}=street163;
+const {watchControls}=street164;
+const {watchHud}=street167;
+const {mountWatchDisplay}=street181;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -34779,13 +34989,13 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street181=(()=>{
+const street183=(()=>{
 const {workshopPass,linkPass,passQuery}=street81;
 const {roofRoom}=street157;
 const {watchPackage}=street155;
 const {horizonWorlds}=street16;
 const {watchPlan,watchRecord,storeWatch}=street53;
-const {mountWatch}=street180;
+const {mountWatch}=street182;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

@@ -38,9 +38,10 @@ export function tourReplay(room,walk){
 const solutions=new WeakMap();
 function distances(room){
   if(solutions.has(room))return solutions.get(room);
-  const target=room.start+size*7;
-  const distance=new Int16Array(size*8);
-  const queue=new Int16Array(size*8);
+  const states=1<<room.stops.length;
+  const target=room.start+size*(states-1);
+  const distance=new Int16Array(size*states);
+  const queue=new Int16Array(size*states);
   let length=1;
   distance[target]=1;
   queue[0]=target;
