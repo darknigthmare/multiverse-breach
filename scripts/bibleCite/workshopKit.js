@@ -1,3 +1,4 @@
+import { craftPrint,spriteNotes } from './craftKit.js';
 import { png,sheet } from './sheets.js';
 import { watchCrest } from '../../src/game/watch/map.js';
 import { paintRoomMap } from '../../src/game/watch/roomMap.js';
@@ -77,10 +78,11 @@ export function workshopNotes(data,lang){
       'Each pane follows the district’s 9 × 9 glass matrix. Engine reflections, atmosphere and glow are in the snapshot only.'));
   if(data.frontage)lines.push(t('Les quatre textures de façade sont intégrées. Les canaux de la carte ORM codent l’occlusion, la rugosité et le métal.',
     'Four facade textures are embedded. ORM packs occlusion, roughness and metallic in RGB.'));
+  if(data.sprites)lines.push('',t('Planches du meuble','Furniture sheets'),...spriteNotes(data.sprites,lang));
   return lines.join('\n')+'\n';
 }
 
-export async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfaces){
+export async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfaces,report){
   const entries=[],data=workshopSurvey(scene,snap);
   const {camera,width,height,light}=frame;
   const name=scene.stand?'etabli':data.exhibit===-1?'atelier':'vitrine';
@@ -96,6 +98,7 @@ export async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfa
   watchCrest(crest.getContext('2d'),scene.plan.world);
   entries.push([name+'.glb',glb],['plan.png',await png(map)],['vitrail.png',await png(crest)]);
   if(data.exhibit!==-1)entries.push(['objet.glb',encodeWorkshop(scene,maps,frame,data,true)]);
+  if(scene.stand)data.sprites=await craftPrint(scene.stand,light,doc,entries,report);
   const encoder=new TextEncoder();
   entries.push([name+'.json',encoder.encode(JSON.stringify(data))],['guide.txt',encoder.encode(workshopNotes(data,lang))]);
   return packPatternArchive(entries);

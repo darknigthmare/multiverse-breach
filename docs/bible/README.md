@@ -181,6 +181,8 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Restaurations jouées jusqu’à la signature dans les deux rondes | **3 176/3 176 · 100 %** |
 | Cité | Faces vérifiées, dont 6 352 solutions et 19 056 leurres | **25 408/25 408 · 100 %** |
 | Cité | Exports animés relus dans Blender, avec et sans socle de présentation | **32/32 · 100 %** |
+| Cité | Angles dont les quatre calques reconstituent le PNG éclairé, transparence comprise | **128/128 · 100 %** |
+| Cité | Images du geste reconstituées par le support et le mobile | **256/256 · 100 %** |
 | Cité | Associations d’un meuble et d’une baie présentes dans les salles | **256/256 · 100 %** |
 | Cité | Salles et vitrines des 24 univers fondateurs importées dans Blender | **304/304 · 100 %** |
 | Cité | Commandes de la tournée comparées aux positions et aux aiguilles du jeu | **67 349/67 349 · 100 %** |

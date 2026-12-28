@@ -38,6 +38,12 @@ Chaque salle possède un carnet local commun aux deux rondes. Le jeu et la Bible
 
 Pendant un examen, ouvre **Affichage** et enregistre le ZIP. `etabli.glb` conserve le socle de présentation, ses quatre faces et la caméra. `objet.glb` place le meuble à sa taille réelle au sol, avec quatre pièces distinctes. Choisis l’animation **Geste** pour le mouvement du mécanisme ou **Plateau** pour examiner le meuble sous tous les angles.
 
+Le même ZIP donne les sprites sur fond transparent. Superpose `socle`, `corps`, `garniture` et `mobile` pour retrouver `lit.png`. Les fichiers préfixés par `libre-` conservent les parties cachées. Le pied reste à (192, 305) dans chaque case de 384 × 384. La première vue regarde le meuble de face, puis la caméra tourne vers la droite par pas de 45°. La feuille `geste.png` contient seize poses sur quatre secondes.
+
+La carte `orm` regroupe l’occlusion ambiante, la rugosité et le métal. Les cartes `normal`, `albedo`, `emission`, `shadow` et `depth` suivent exactement les mêmes silhouettes. Le fichier `etabli.json` donne les huit caméras, le pivot de l’objet et la phase. Les variantes d’éclairage du jeu se voient sur `vue.png`. Les planches emploient un éclairage de studio dérivé de la même lumière.
+
+Pour exporter un exemplaire de chaque type depuis le dépôt, utilise `python3 scripts/bibleCite/craftCrates.py --out artisans.zip`. Le script utilise Node, Chromium, Playwright, NumPy et Pillow. L’option `--item lens` sélectionne la lunette. Les options `--world 'Thalassa Mnémique' --lot 2 --bench 1` choisissent un exemplaire précis.
+
 ## La ronde des allumeurs
 
 [Jouer à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&lanterns=1&sky=night) · [Quatre vues et le plan](terrasses/allumeurs.md) · [Modèle, matériaux et scène du quai](terrasses/allumeurs-thalassa.zip)

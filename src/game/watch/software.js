@@ -59,7 +59,10 @@ export function watchGBuffer(w,h){
 }
 
 export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null,overlay=false){
-  const {w,h,depth,color,diffuse,tags}=buffer;
+  const {w,h,depth,color,diffuse,tags,face}=buffer;
+  // Optional local triangle indices for single-object sprite sheets.
+  // Empty samples are identified by zero depth. Gameplay allocates none.
+  let faceIndex=0;
   const {eye,up,forward,right,halfW,halfH,focus}=view;
   const ox=halfW-.5,oy=halfH-.5,ax=halfW/focus,ay=halfH/focus;
   const A=new Float64Array(5),B=A.slice(),C=A.slice(),D=A.slice(),E=A.slice();
@@ -99,6 +102,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
         if(depth[i]>=inv||inv<1/far||(clip&&rise<plane*inv))continue;
         depth[i]=inv;
         tags[i]=tag;
+        if(face)face[i]=faceIndex;
         diffuse[i]=lightness;
         const k=i*4;
         if(sheet){
@@ -140,6 +144,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
         f[0]=xx;f[1]=yy;f[2]=d;f[3]=p[o+6];f[4]=p[o+7];
       }
       if(reject)continue;
+      if(face)faceIndex=i/30;
       const nx=c*p[i+3]+s*p[i+5],ny=p[i+4],nz=c*p[i+5]-s*p[i+3];
       const direct=sun[0]*nx+sun[1]*ny+sun[2]*nz;
       tag=p[i+9]<0?-1:p[i+9];

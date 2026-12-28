@@ -87,7 +87,7 @@ export async function watchSurfaces(track,doc,entries){
   return maps;
 }
 
-export async function watchPackage(game,preferences,lang,archive,doc=document){
+export async function watchPackage(game,preferences,lang,archive,doc=document,report){
   const snap=game.session.snapshot();
   const still=preferences.gameMotion==='reduced'||Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
   const canvas=game.capture();
@@ -97,7 +97,7 @@ export async function watchPackage(game,preferences,lang,archive,doc=document){
   const camera=game.frameView||game.session.camera();
   const light=watchLight(scene,snap.time,still,preferences);
   if(scene.room){
-    return workshopKit(scene,snap,{state:snap.s,camera,light,width,height},canvas,lang,archive,doc,watchSurfaces);
+    return workshopKit(scene,snap,{state:snap.s,camera,light,width,height},canvas,lang,archive,doc,watchSurfaces,report);
   }
   const entries=[];
   // Read before yielding. WebGL can discard the drawing buffer between frames.

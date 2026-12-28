@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
   const scopes=new Map(),pending=new Set();
   const workshop=new Set([
+    'scripts/bibleCite/craftBrief.js','scripts/bibleCite/craftEnamel.js','scripts/bibleCite/craftKit.js','scripts/bibleCite/craftPlates.js',
     'scripts/bibleCite/workshopData.js','scripts/bibleCite/workshopClips.js','scripts/bibleCite/workshopModel.js',
     'scripts/bibleCite/workshopKit.js','scripts/bibleCite/workshopPass.js','scripts/bibleCite/craftModel.js',
     'scripts/bibleCite/glb.js','scripts/bibleCite/sheets.js','scripts/bibleCite/coachModel.js',
