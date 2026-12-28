@@ -6,6 +6,29 @@ Dans **Extinction**, choisis la tenue Nexus ou Crossover de l’un des 81 Passeu
 
 Sur les six planches, les deux tenues d’un porteur occupent la même case à la même heure. Les vues montrent les poses de l’atelier, y compris les poses de recharge pour les spécialistes du contact. En jeu, seules les animations correspondant à la ressource et à l’action réelle sont déclenchées.
 
+## Modèles en volume
+
+Les neuf lots contiennent les deux gantelets de chaque Passeur. Le lot des insignes permet de monter les broches séparément. Chaque ZIP inclut son index et les cartes de normales et de matière également embarquées dans les modèles.
+
+| Télécharger | Porteurs | GLB | Poids |
+| --- | --- | --- | --- |
+| [Lot insignes](gantelets-insignes.zip) | Un insigne par monde | 24 | 2,64 Mo |
+| [Lot 1](gantelets-1.zip) | Ancre → Quillon Rusk | 18 | 5,27 Mo |
+| [Lot 2](gantelets-2.zip) | Nadir Kest → Bramm Treize | 18 | 5,31 Mo |
+| [Lot 3](gantelets-3.zip) | Eira Solenne → Merek Flint | 18 | 5,08 Mo |
+| [Lot 4](gantelets-4.zip) | Seraphine Meridius → AURA-7 | 18 | 5,31 Mo |
+| [Lot 5](gantelets-5.zip) | Nefra de la Balance → Doros Main-de-Bronze | 18 | 5,15 Mo |
+| [Lot 6](gantelets-6.zip) | Eira Hrafnsdóttir → Daichi Kurogane | 18 | 5,01 Mo |
+| [Lot 7](gantelets-7.zip) | Lin Yue → Brann Crow | 18 | 5,06 Mo |
+| [Lot 8](gantelets-8.zip) | Lyra Hexwind → Ixo-9 | 18 | 5,12 Mo |
+| [Lot 9](gantelets-9.zip) | Dr Mara Ell → Safiya Nadir | 18 | 5,10 Mo |
+
+Les 22 pièces sont en mètres, avec +Y vers le haut et −Z vers l’avant. Le point d’origine du gantelet est le poignet droit. Les insignes isolés ont leur propre point d’attache. Chaque objet conserve le nom de sa pièce et son calque de dessin. Les coordonnées de palette et les trois réglages de la tenue figurent dans les métadonnées.
+
+Les clips `idle`, `attack`, `recovery`, `reload` et `empty` reprennent les huit poses du jeu et une clé de fin. Leurs durées de présentation sont indépendantes des délais d’Extinction. Le réglage des voyants utilise `KHR_animation_pointer`. Les lecteurs qui ignorent cette extension gardent les teintes de départ. Le reflet, le halo et la diffusion dans les matières dépendent du logiciel d’affichage.
+
+Pour recréer les dix archives hors ligne depuis le dépôt, exécute `node scripts/bibleCite/gloveCrates.mjs ./exports`. Ajoute un numéro de 1 à 9 ou `insignes` pour un seul lot. Les fichiers de la commande sont stockés sans compression ZIP. Les archives jointes ici utilisent la compression Deflate.
+
 ## Les vingt-quatre insignes
 
 ![Vingt-quatre emblèmes de manche](insignes.png)

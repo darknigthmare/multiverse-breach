@@ -193,6 +193,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | FPS | [Insignes du monde d’origine](terrasses/gantelets.md) en relief et en PNG transparent | **24/24 · 100 %** |
 | FPS | Garde en relief découpée pour chaque Passeur original | **81/81 · 100 %** |
 | FPS | Tenues originales compatibles avec les mains articulées | **162/162 · 100 %** |
+| FPS | [Gantelets animés en GLB](terrasses/gantelets.md#modèles-en-volume) des Passeurs originaux | **162/162 · 100 %** |
 | FPS | Têtes de gantelet selon l’action tenue | **12/12 · 100 %** |
 | FPS | Formes mécaniques du bestiaire avec cinq phases de lecture | **10/10 · 100 %** |
 | FPS | Exercices d’esquive et de riposte, neuf adversaires à deux vitesses | **18/18 · 100 %** |
