@@ -164,7 +164,7 @@ void main() {
     }
 #endif
   }
-  bool crafted=uMaterial==4.&&vColor.a>1.008&&vColor.a<1.098;
+  bool crafted=(uMaterial==4.||uMaterial==9.)&&vColor.a>1.008&&vColor.a<1.098;
 #ifdef KART_DETAIL
   vec4 finish=vec4(1.,0.,0.,0.);
   if(crafted&&(uEffects.x>.5||uEffects.y>.5))finish=finishMaterial(vWorld,vColor.a,distanceToEye,normal);
@@ -176,7 +176,7 @@ void main() {
   vec3 albedo = uMaterial==11.?plaque.rgb*vColor.b:vColor.rgb;
   vec3 reflection = vec3(0.0);
   bool plant=uMaterial==4. && vColor.a<-.99;
-  bool beacon=uMaterial==4.&&vColor.a>1.1&&vColor.a<1.4;
+  bool beacon=(uMaterial==4.||uMaterial==9.)&&vColor.a>1.1&&vColor.a<1.4;
   float alpha = plant||beacon||crafted?1.:vColor.a;
   if (uMaterial == 1.0 || uMaterial == 2.0) {
     vec2 uv = vWorld.xz / 76.0;
@@ -278,7 +278,7 @@ void main() {
     float fade=smoothstep(98.,148.,distanceToEye);
     if(fade<.035)discard;
     alpha*=fade;
-    color+=vColor.rgb*smoothstep(.68,.95,max(vColor.r,max(vColor.g,vColor.b)))*.42;
+    if(!crafted&&!beacon)color+=vColor.rgb*smoothstep(.68,.95,max(vColor.r,max(vColor.g,vColor.b)))*.42;
   }
   if (uMaterial == 4.0 || uMaterial == 11.0) {
     // Keep nearby gantries and non-solid scenery from blocking a chase camera

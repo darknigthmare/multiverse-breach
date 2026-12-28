@@ -5,6 +5,7 @@ import { surface,watchPaint } from '../watch/mesh.js';
 import { districtHorizon } from '../architecturalHorizons.js';
 import { kartTopography } from './kartTopography.js';
 import { raceFinish,woodGrain } from './kartFinishes.js';
+import { quarterPassages } from './kartPassageDetails.js';
 import { quarterDoors } from './kartShopfronts.js';
 import { quayLevel,quayApron } from './kartQuayMesh.js';
 import { meshBuilder,mergePlaced } from './kartMeshPrimitives.js';
@@ -140,7 +141,7 @@ export function raceQuarter(track){
   const paint=watchPaint(districtHorizon(track.universe).palette,track,plan);
   const cache=new Map();
   return {
-    sites,
+    sites,passages:quarterPassages(track,plan,paint),
     blocked(x,z,radius){
       return sites.some(s=>(s.x-x)**2+(s.z-z)**2<(s.radius+radius+2)**2);
     },

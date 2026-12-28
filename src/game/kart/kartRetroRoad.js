@@ -370,6 +370,7 @@ export function paintRetroWorks(ctx,scene,environment,from=0,to=scene.ornaments.
     }else if(span){
       if(span.tunnel)tunnel(ctx,stamp,scene.plan,accent);
       else bridge(ctx,stamp,scene.plan,accent);
+      environment?.quarter?.passages?.stamp(ctx,stamp);
     }else for(const side of [-1,1]){
       if(p.t>.07&&(slot+(side>0?1:0))%2===0)grove(ctx,p,slot,side,scene.plan,accent,scene.width);
       const x=p.x+side*p.w*1.12,h=p.w*(slot%3===0?.285:.165);

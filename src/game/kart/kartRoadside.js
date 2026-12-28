@@ -53,6 +53,7 @@ export function addBridge(mesh,terrain,environment,bed=terrain.bed){
     }
   }
   for(const u of [-half,0,half])beam(mesh,at(u,-w,-6),at(u,w,-6),2.2,stone);
+  environment.quarter?.passages?.mount(mesh,'bridge',terrain);
   if(b.kind==='cable'){
     for(const u of [-half,half]){
       beam(mesh,at(u,-w,79),at(u,w,79),2.4,frame);
@@ -122,6 +123,7 @@ export function addTunnel(mesh,terrain,environment,grid){
     if(b.kind==='brass'&&rim)for(const p of ring.slice(2,-2))addSphere(mesh,...p,6,6,6,trim,6,3);
     if(b.kind==='basalt'&&rim)for(const p of ring.slice(2,-2))addCylinder(mesh,...p,7,-19,trim,5,.3);
   }
+  environment.quarter?.passages?.mount(mesh,'tunnel',terrain);
 }
 
 function insideWorks(plan,x,z,r){
