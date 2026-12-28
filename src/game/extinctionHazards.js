@@ -1,3 +1,4 @@
+import { cueFrame } from './extinctionCueLayout.js';
 import { EXTINCTION_RADAR_RANGE, getExtinctionRadarPoint } from './extinctionFieldDirectives.js';
 import { extinctionFocalLength, extinctionScreenY } from './extinctionPerspective.js';
 import { getExtinctionApproachRoute, hasExtinctionWalkPath } from './extinctionArena.js';
@@ -171,7 +172,9 @@ export function drawExtinctionHazardAlert(ctx, alert, width, height, unitsPerCss
   if (!alert) return;
   const scale = Math.min(width / 150, Math.max(0.8, Math.min(1.35, unitsPerCssPixel)));
   ctx.save();
-  ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2 - 22 - 14 * scale);
+  const b = cueFrame(ctx.canvas, true, false)?.alert;
+  if (b) ctx.setTransform(b.sx, 0, 0, b.scale, b.x + b.w/2, b.y + b.h/2);
+  else ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2 - 22 - 14 * scale);
   ctx.fillStyle = '#071422';
   ctx.fillRect(-64, -11, 128, 22);
   ctx.strokeStyle = ctx.fillStyle = alert.color;

@@ -5,7 +5,7 @@ const contains = (a, b) => a.x <= b.x && a.y <= b.y && a.x + a.w >= b.x + b.w &&
 
 // Keep maximal empty rectangles. Separate stats/actions matter: the dock's
 // enclosing box also contains the useful empty space above its shorter column.
-function freeRegions(base, obstacles) {
+export function freeRegions(base, obstacles) {
   let regions = validRect(base) ? [base] : [];
   for (const obstacle of obstacles) {
     const split = regions.flatMap(r => !intersects(r, obstacle) ? [r] : [

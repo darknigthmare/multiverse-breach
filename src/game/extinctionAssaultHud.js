@@ -1,3 +1,4 @@
+import { cueFrame } from './extinctionCueLayout.js';
 import { EXTINCTION_TITANS } from './extinctionTitans.js';
 import { EXTINCTION_WARDENS } from './extinctionWardens.js';
 import { CHAMPION, EXTINCTION_PATTERNS, inExtinctionStrike } from './extinctionAssault.js';
@@ -88,6 +89,7 @@ export function drawAssaultHud(ctx, state, width, height, lang, alert, units = 1
   const boss = a.phase && state.enemies.find(e => e.kind === CHAMPION && e.hp > 0);
   const p = a.pending || a.after;
   if (!p && !boss) return;
+  const board = cueFrame(ctx.canvas, alert, p);
   const fr = lang === 'fr', scale = Math.min(width / 234, Math.max(.74, Math.min(1.4, units)));
   const y = height / 2 - 24 - (alert ? 52 : 20) * scale;
   ctx.save();
@@ -96,6 +98,10 @@ export function drawAssaultHud(ctx, state, width, height, lang, alert, units = 1
   ctx.textAlign = 'center';
   if (boss) {
     const offset = p ? -42 : -12;
+    if (board?.boss) {
+      const b = board.boss;
+      ctx.setTransform(b.sx, 0, 0, b.scale, b.x + b.w/2, b.y - offset*b.scale);
+    }
     const form = EXTINCTION_TITANS[boss.titan] || EXTINCTION_WARDENS[boss.warden];
     const name = form?.[lang]?.toUpperCase() || 'CHAMPION';
     const phase = a.phase === 1 ? '' : a.phase === 2 ? ' · DRONES ×' + a.drones : fr ? ' · RUPTURE' : ' · BREACH';
@@ -106,6 +112,10 @@ export function drawAssaultHud(ctx, state, width, height, lang, alert, units = 1
     ctx.fillText(name + ' ' + ['','I','II','III'][a.phase] + phase + ' · ' + Math.ceil(boss.hp), 0, offset + 14, 198);
   }
   if (p) {
+    if (board?.strike) {
+      const b = board.strike;
+      ctx.setTransform(b.sx, 0, 0, b.scale, b.x + b.w/2, b.y + 14*b.scale);
+    } else ctx.setTransform(scale, 0, 0, scale, width / 2, y);
     const spec = EXTINCTION_PATTERNS[p.key], danger = inExtinctionStrike(state, p);
     const color = (a.pending ? danger : p.hit) ? spec.color : '#79f8ce';
     const safe = fr ? 'À L’ABRI' : 'CLEAR';

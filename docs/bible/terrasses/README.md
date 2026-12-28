@@ -1,6 +1,6 @@
 # À hauteur de rue
 
-[À l’intérieur des vigies · dix machines](ateliers.md) · [Feux et passages · quatre vues de Thalassa](allumeurs.md) · [Depuis le siège du kart · douze vues](kart.md)
+[Viser au pouce en FPS](visee.md) · [À l’intérieur des vigies · dix machines](ateliers.md) · [Feux et passages · quatre vues de Thalassa](allumeurs.md) · [Depuis le siège du kart · douze vues](kart.md)
 
 ## Du quai au clocher
 

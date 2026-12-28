@@ -12,6 +12,12 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### La visée en FPS
+
+[Comparer les trois dispositions et les captures de Thalassa](terrasses/visee.md) · [Consulter les 96 relevés](terrasses/visee.json)
+
+Dans **Directive · Commandes**, choisis les boutons, le joystick ou le clavier. Le joystick permet de courir en diagonale avec le pouce gauche tout en orientant la visée avec le droit. La jauge de vie du champion et les alertes cherchent une place libre autour du viseur.
+
 ### Les ateliers des vigies
 
 [Entrer dans le Sas des Archives de Sel](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&sky=dusk) · [Dix machines en images](terrasses/ateliers.md) · [Modèles du sas et des trois vitrines](terrasses/atelier-thalassa.zip) · [1 588 plans et carnets](terrasses/plans-ateliers.zip)
@@ -134,6 +140,8 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 
 | Domaine | Contrôle | Couverture |
 | --- | --- | ---: |
+| FPS | Configurations testées dans Chromium avec viseur libre et touches d’au moins 44 px | **96/96 · 100 %** |
+| FPS | Dispositions d’alertes calculées sur ces écrans sans intersection avec le radar ou les commandes | **768/768 · 100 %** |
 | Cité | Vitraux nommés avec grille individuelle et trois calques vectoriels | **525/525 · 100 %** |
 | Cité | Circulations distinctes dans les deux salles de chaque atrium | **1 050/1 050 · 100 %** |
 | Cité | Plans du registre dans ses sept onglets, dont 1 588 salles | **4 738/4 738 · 100 %** |
