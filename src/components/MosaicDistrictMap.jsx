@@ -4,6 +4,7 @@ import { arcadeRecord,laneSummary } from '../game/mosaicArcades.js';
 import { worksiteRecord } from '../game/mosaicWorksites.js';
 import MosaicCityClock from './MosaicCityClock.jsx';
 import WatchTicket from './WatchTicket.jsx';
+import BalconyTicket from './BalconyTicket.jsx';
 import MosaicDistrictTrial, { TrialMapPins } from './MosaicDistrictTrial.jsx';
 import { districtTrial, visitWorksite } from '../game/mosaicDistrictTrials.js';
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -254,6 +255,8 @@ function DistrictPlan({ lang, line, onRide, onWatch, onWatchCue, sessionPaused, 
     </div>
     {onWatch && !trialRun && !run && !flowRun && <WatchTicket district={district} progress={progress} lang={lang}
       paused={sessionPaused} save={onWatch} onCue={onWatchCue}/>}
+    {onWatch && !trialRun && !run && !flowRun && <BalconyTicket world={district.universe} lang={lang}
+      paused={sessionPaused} onCue={onWatchCue}/>}
     {worksites.length>0 && <div className="mosaic-wing-list">{worksites.map(({site,trial:task})=>{
       const score=worksiteRecord(progress,district.id,task.interior,site.wing);
       return <button type="button" key={site.id} data-worksite-walk={site.wing} onClick={()=>onTrial('worksite',site.wing)}>

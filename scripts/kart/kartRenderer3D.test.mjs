@@ -8,6 +8,8 @@ import { createKartTerrain, kartSurfaceMatrix, kartWorldMatrix, lookAt4, multipl
 import { addTimingGate, timingPostMask } from '../../src/game/kart/kartSignals3D.js';
 import { makeKartSurfaceGrain } from '../../src/game/kart/kartMaterials3D.js';
 import { getKartForHero } from '../../src/game/kart/kartRoster.js';
+import { BalconyLap } from '../../src/game/kart/balconyLap.js';
+import { BalconyRenderer, balconyMesh } from '../../src/game/kart/balconyArch.js';
 import { raceQuarter } from '../../src/game/kart/kartQuarter.js';
 import { getKartUniverseTracks } from '../../src/game/kart/kartTracks.js';
 
@@ -390,6 +392,41 @@ test('All nine trackside houses share the existing draw ranges through WebGL res
   assert.equal(resumed.staticTriangles,rich.staticTriangles);
   renderer.dispose();
   assert.equal(surface.liveBuffers.size+surface.liveTextures.size+surface.livePrograms.size,0);
+});
+
+test('the three balcony arches retain the nine physical stops through context loss',()=>{
+  const base=Object.values(getKartUniverseTracks()).find(t=>t.universe==='Thalassa Mnémique');
+  const lap=new BalconyLap(base.id,getKartForHero('neris_vale'));
+  const surface=fakeSurface(),renderer=new BalconyRenderer(surface.canvas,{imageFactory:surface.imageFactory});
+  lap.start();
+  for(const [i,gate] of lap.gates.entries()){
+    while(lap.target===gate&&lap.phase==='drive'&&lap.metres>5)lap.step({lane:gate.lane});
+    const p=lap.engine.player;
+    const before=[p.x,p.y,p.angle,p.routeProgress,p.routeSegment,lap.tape];
+    const mesh=balconyMesh(gate.lane);
+    assert.ok(mesh.positions.length>1500);
+    assert.ok(mesh.positions.every(Number.isFinite));
+    assert.ok(mesh.normals.every(Number.isFinite));
+    assert.equal(mesh.positions.length,mesh.normals.length);
+    assert.equal(mesh.colors.length*3,mesh.positions.length*4);
+    if(i===4){surface.lose();surface.restore();}
+    renderer.setCameraMode(i%2?'overview':'chase');
+    lap.draw(engine=>renderer.draw(engine));
+    assert.equal(renderer.getTelemetry().streetSectors,9);
+    assert.ok(renderer.primitives.has('balcony-'+gate.lane));
+    assert.deepEqual([p.x,p.y,p.angle,p.routeProgress,p.routeSegment,lap.tape],before);
+    assert.equal(lap.engine.passages,null);
+    while(lap.target===gate&&lap.phase==='drive')lap.step({lane:gate.lane});
+    assert.equal(lap.hits,i+1);
+  }
+  const before=renderer.sceneMesh;
+  lap.restart();
+  lap.draw(engine=>renderer.draw(engine));
+  assert.equal(renderer.sceneMesh,before);
+  renderer.dispose();
+  lap.dispose();
+  assert.equal(surface.liveBuffers.size+surface.liveTextures.size+surface.livePrograms.size,0);
+  assert.equal(surface.listeners.size,0);
 });
 
 test('unsupported WebGL and shader link failure are explicit and do not leak partial resources', () => {

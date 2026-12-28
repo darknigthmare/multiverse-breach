@@ -15,7 +15,7 @@ function command({lane=0,brake,gas,drift}){
 
 export class BalconyLap{
   constructor(id,spec,{buildings=true}={}){
-    const engine=new EngineRace(960,540,undefined,id,{},null,spec,{practice:true});
+    const engine=new EngineRace(960,540,undefined,id,{},spec?.livery??null,spec,{practice:true});
     const quarter=raceQuarter(engine.track);
     this.gates=balconyGates(engine.track,quarter?.sites);
     if(engine.track.id!==id||this.gates.length!==9){
@@ -25,15 +25,20 @@ export class BalconyLap{
     this.engine=engine;
     this.length=engine.track.pathMetrics.totalLength;
     engine.getLaneSteering=balconySteering;
-    if(buildings)engine.prepareScenery=track=>{
-      track.environment={...track.environment,quarter};
-    };
+    if(buildings)engine.track.environment={...engine.track.environment,quarter};
     this.restart();
   }
 
   restart(){
     const e=this.engine;
-    e.reset();
+    // Practice has no mutable pads, pickups, hazards or opponents. Keep
+    // this lap's scenery and camera panorama on the grid, across retries
+    // and during playback. A new track identity would re-upload every lot.
+    if(this.phase){
+      const {track,panorama2D}=e;
+      e.reset();
+      e.track=track;e.panorama2D=panorama2D;
+    }
     e.raceState='running';
     e.countdown=0;
     e.player.maxSpeed=this.length/23;

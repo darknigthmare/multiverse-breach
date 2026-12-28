@@ -6,6 +6,7 @@ import GlassBrief from './GlassBrief.jsx';
 import { finishGlass,glassRace } from '../game/stainedGlass.js';
 import KartInspector from './KartInspector.jsx';
 import { KartSchoolDoor } from './KartSchool.jsx';
+import BalconyTicket from './BalconyTicket.jsx';
 import KartPilotStudio from './KartPilotStudio.jsx';
 import { applyDriverPalettes,gridUniform,readGridUniform,saveGridUniform } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1236,6 +1237,9 @@ export default function RaceMode({
             site.name[lang === 'fr' ? 0 : 1]).join(' → ')}</span>
           {canLaunch&&<KartSchoolDoor key={track.id} track={track} spec={displayedKartSpec} lang={lang}
             suspended={sessionPaused||raceMenuOpen} camera={renderMode==='2d'?'2d':cameraMode} quality={quality}/>}
+          {canLaunch&&track.universe&&<BalconyTicket key={'balcons-'+track.id} world={track.universe} track={track}
+            spec={displayedKartSpec} lang={lang} paused={sessionPaused||raceMenuOpen} onCue={key=>sound.playSfx(key)}
+            camera={renderMode==='2d'?'2d':cameraMode} quality={quality}/>}
         </div>}
         {track?.cityCircuit && <div className="kart-identity-brief kart-district-brief" role="status">
           <strong>{track.description[lang]}</strong>

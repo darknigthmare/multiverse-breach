@@ -1,0 +1,67 @@
+{
+  "view": "2d",
+  "size": [
+    960,
+    540
+  ],
+  "step": "1/60",
+  "driverInput": "lane = target.lane, no brake, throttle override or drift",
+  "frames": [
+    {
+      "file": "balcon-menthe.png",
+      "world": "Thalassa Mnémique",
+      "frame": 67,
+      "sky": "day",
+      "driver": "neris_vale",
+      "suit": "home",
+      "target": [
+        "Voilier du quai haut",
+        "High-quay sails"
+      ],
+      "lane": 0,
+      "metres": 3
+    },
+    {
+      "file": "balcon-ambre.png",
+      "world": "Thalassa Mnémique",
+      "frame": 153,
+      "sky": "dusk",
+      "driver": "neris_vale",
+      "suit": "cross",
+      "target": [
+        "Phare à galerie",
+        "Lantern tower"
+      ],
+      "lane": -1,
+      "metres": 9
+    },
+    {
+      "file": "balcon-azur.png",
+      "world": "Neon Requiem",
+      "frame": 834,
+      "sky": "dawn",
+      "driver": "nyra_vale",
+      "suit": "home",
+      "target": [
+        "Conduites à coudes",
+        "Return pipes"
+      ],
+      "lane": 1,
+      "metres": 10
+    },
+    {
+      "file": "balcon-depart.png",
+      "world": "Nexus de Convergence",
+      "frame": 64,
+      "sky": "night",
+      "driver": "arca_mirelle",
+      "suit": "home",
+      "target": [
+        "Galerie aux cinq arches",
+        "Five-arch gallery"
+      ],
+      "lane": 1,
+      "metres": 10
+    }
+  ]
+}
