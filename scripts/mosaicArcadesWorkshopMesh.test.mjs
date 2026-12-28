@@ -49,6 +49,10 @@ test('A complete workshop at each post with its actual street model, floor and l
         exhibits++;
       }
       assert.equal(hall.water,room.map.includes('~'));
+      const benches=hall.models.filter(m=>m.craft);
+      assert.equal(benches.length,4);
+      assert.equal(new Set(benches.map(m=>m.craft.index)).size,4);
+      for(const model of benches)assert.equal(model.poses.length,1);
       if(hall.water)ponds++;
       const covers=new Set(instances.filter(item=>['spine','slab','ramp'].includes(item.model.name))
         .map(item=>item.x+' '+item.y+' '+item.z));

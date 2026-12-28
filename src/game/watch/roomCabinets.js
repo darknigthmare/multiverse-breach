@@ -2,6 +2,9 @@ import {
   addBox as box,addCylinder as cylinder,addSphere as globe,addTaperedBlock as bevel,
   addTriangle as tri,beam
 } from '../kart/kartMeshPrimitives.js';
+import { workbenches } from './shopFloor.js';
+import { craftDetails } from './craftDetails.js';
+import { supply } from './shopSupplies.js';
 import { cabinetPieces } from './roomFurnishings.js';
 import { courtGlass } from '../mosaicCourtGlass.js';
 import { watches } from './round.js';
@@ -105,7 +108,6 @@ function lens(m,p){
   globe(m,0,1.474,0,.255,.255,.255,p.accent,8,4);
   lathe(m,0,1.713,-.57,.14,.983,p.iron,10,.254);
   for(const z of [-.482,-.126,.31])lathe(m,0,1.713,z,.275+z*.098,.078,p.rim,10);
-  lathe(m,0,1.713,.393,.276,.058,p.blue,12);
 }
 const furniture={...cabinetPieces,folio,seed:planter,loom:spool,urn:vessel,clock:timepiece,lens,vault};
 
@@ -123,15 +125,41 @@ function openSide(room,tile){
   return (2-side)*compassAngle;
 }
 
+// The same cuts are used for the room, the bench and independent layers.
+// Store offsets in vertices to avoid roundoff when the model gets packed.
+export function makeCraft(m,p,item){
+  const cuts=[0],mark=()=>cuts.push(m.positions.length/3);
+  cylinder(m,0,.001,0,.592,.083,p.iron,8);
+  cylinder(m,0,.084,0,.568,.139,p.wall,8,.529);
+  cylinder(m,0,.21,0,.547,.048,p.brass,8);
+  cylinder(m,0,.048,0,.606,.03,p.rim,8);
+  mark();
+  furniture[item](m,p);
+  mark();
+  const {make,...action}=craftDetails[item](m,p);
+  mark();
+  make(m);
+  mark();
+  return {cuts,action};
+}
+
 export function roomCabinet(groups,room,tile,p,kind){
-  const item=kind==='p'?'seed':room.card.stock;
+  const x=roomX(tile),z=roomZ(tile);
+  if(kind==='k'){
+    const {index,item,yaw}=workbenches(room).find(s=>s.tile===tile);
+    const name='bench-'+item;
+    let craft;
+    groups.place(name,m=>{craft=makeCraft(m,p,item);},x,0,z,yaw);
+    groups.items.get(name).craft={...craft,index,item};
+    return;
+  }
+  const code=kind==='p'?'f':room.code;
+  // Stagger the secondary units around each aisle. The short unit in
+  // front of the desk stays below the sightline of all three needles.
+  const variant=(tile%11+2*Math.floor(tile/11)+room.post.index)%3;
   const scale=tile===82?.379:kind==='c'?.84:1;
-  groups.place('stock-'+item,m=>{
-    cylinder(m,0,.011,0,.592,.073,p.iron,8);
-    cylinder(m,0,.084,0,.568,.139,p.wall,8,.529);
-    cylinder(m,0,.21,0,.547,.048,p.brass,8);
-    furniture[item](m,p);
-  },roomX(tile),0,roomZ(tile),openSide(room,tile),scale);
+  groups.place('supply-'+code+'-'+variant,m=>supply(m,p,code,variant),
+    x,0,z,openSide(room,tile),scale);
 }
 
 function stand(m,p,n){

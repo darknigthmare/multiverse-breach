@@ -30,23 +30,28 @@ export function jointPose(motion,turns,selected,seen,solved){
   return {roll,yaw,rise};
 }
 
-function pivot(model,pose){
-  const {roll,yaw,rise}=pose;
-  const {last,rest,vertices}=model;
-  if(last&&last.roll===roll&&last.yaw===yaw&&last.rise===rise)return false;
-  const [a,b,d]=model.motion.pivot;
+// Rigid, right handed, in local space. The craft viewer shares the
+// dial convention (a positive roll turns clockwise looking from +Z).
+export function transformJoint(vertices,rest,[a,b,d],{roll,yaw,rise,slide=0},offset=0){
   const c=Math.cos(roll),s=Math.sin(roll),u=Math.cos(yaw),v=Math.sin(yaw);
-  for(let i=0;i<vertices.length;i+=10){
+  for(let i=offset;i<vertices.length;i+=10){
     const x=rest[i]-a,y=rest[i+1]-b,z=rest[i+2]-d;
     const nx=rest[i+3],ny=rest[i+4],nz=rest[i+5];
     const h=c*x+s*y,g=c*nx+s*ny;
-    vertices[i]=a+u*h+v*z;
+    vertices[i]=a+u*h+v*z+slide;
     vertices[i+1]=b+c*y-s*x+rise;
     vertices[i+2]=d+u*z-v*h;
     vertices[i+3]=u*g+v*nz;
     vertices[i+4]=c*ny-s*nx;
     vertices[i+5]=u*nz-v*g;
   }
+}
+
+function pivot(model,pose){
+  const {roll,yaw,rise}=pose;
+  const {last,rest,vertices}=model;
+  if(last&&last.roll===roll&&last.yaw===yaw&&last.rise===rise)return false;
+  transformJoint(vertices,rest,model.motion.pivot,pose);
   model.last=pose;
   model.revision++;
   return true;

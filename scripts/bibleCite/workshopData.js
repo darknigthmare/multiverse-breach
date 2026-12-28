@@ -1,3 +1,4 @@
+import { craftName,workbenches } from '../../src/game/watch/shopFloor.js';
 import { monumentSize } from '../../src/game/watch/monumentSize.js';
 import { roomWidth,roomStep,roomX,roomY,roomZ } from '../../src/game/watch/roomPlans.js';
 import { tourGuide,tourStart } from '../../src/game/watch/roomTour.js';
@@ -31,7 +32,8 @@ export function workshopSurvey(scene,snap){
   return {
     version:1,world,district:plan.id,route:plan.slot,mode:plan.mode,course:scene.track.id,lot:post.index,
     entry:{name:post.name,level:post.h,monument:monumentSize(post.prop),landing:post.at,centre:post.centre,phase:post.phase,index:s.index},
-    card:{...room.card,cabinets:Array.from(room.map).flatMap((c,i)=>c==='c'||c==='k'?[i]:[])},
+    card:{...room.card,benches:workbenches(room).map(b=>({...b,name:craftName[b.item],position:position(b.tile)})),
+      cabinets:Array.from(room.map).flatMap((c,i)=>c==='c'||c==='k'?[i]:[])},
     grid,displays,glass:Array.from(courtGlass(world)),exhibit,orbit:visit?.orbit||null,
     machine:{code,...watches[code],start:watchNeedles(post.start),current:watchNeedles(s.dials),turns,
       goal:watchNeedles(post.goal),selected,solution:watchSolution(code,s.dials,post.goal),par:post.length},

@@ -5,15 +5,6 @@ import { encodeWorkshop,needsFrontage } from './workshopModel.js';
 import { workshopSurvey,workshopVisit } from './workshopData.js';
 import { packPatternArchive } from '../bibleCostumes/packPatterns.js';
 
-const stock={
-  urn:['amphores tournées','turned amphorae'],lens:['lentilles montées','mounted lenses'],
-  seed:['plants en pot','potted shoots'],clock:['pendules','clocks'],loom:['métiers à tisser','looms'],
-  folio:['livres reliés','bound volumes'],vault:['coffres','strongboxes'],
-  orrery:['planétaires','orreries'],radio:['postes de radio','radio sets'],stove:['poêles en fonte','iron stoves'],
-  drafting:['tables à dessin','drafting tables'],rack:['râteliers à outils','tool racks'],
-  aquarium:['aquariums','aquaria'],chimes:['carillons tubulaires','tube chimes'],
-  pump:['pompes à deux cylindres','twin-cylinder pumps'],basket:['paniers de fruits','fruit baskets']
-};
 const windows={
   arch:['arcade','arch'],screen:['claustra','lattice'],steps:['gradins','steps'],port:['hublot','porthole'],
   lancet:['lancette','lancet'],radius:['rosace','rose'],truss:['ferme','truss'],leaf:['feuille','leaf'],
@@ -55,8 +46,11 @@ export function workshopNotes(data,lang){
   lines.push(t('Consignes de dessin','Drawing instructions'),
     t('Reprends la vue et le plan comme références. Détache le plancher, les marches, les poteaux, les meubles et les vitres.',
       'Use the view and plan as references. Separate floor, steps, columns, furniture and glazing.'),
-    t('Découpe les baies en forme de ','Use this window profile · ')+windows[card.opening][k]+t('. Garde les ','. Keep the ')+stock[card.stock][k]+
-      t(' sur les étagères aux cases ',' on the shelves at tiles ')+card.cabinets.join(', ')+'.',
+    t('Découpe les baies en forme de ','Window profile · ')+windows[card.opening][k]+'.',
+    ...card.benches.map(b=>b.name[k]+t(' en case ',' on tile ')+b.tile+
+      t(' face à la case ',' facing tile ')+b.at+' · '+b.position.join(' / ')+' m.'),
+    t('Distingue les quatre établis « k » des réserves « c » et des plantes « p ».',
+      'Keep the four workbenches (k), supplies (c) and plants (p) separate.'),
     exhibit>=0?t('Sépare le pied de la pièce et le support circulaire. Aligne les vues sur le centre du plateau.',
       'Keep the foot of the exhibit separate from the round base. Align the views on the turntable centre.'):
     t('Garde les axes et leurs aiguilles sur des calques transparents indépendants. Ancre chaque axe sur motion.pivot du JSON. Conserve le sens horaire du cadran.',

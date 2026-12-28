@@ -29512,23 +29512,28 @@ function jointPose(motion,turns,selected,seen,solved){
   return {roll,yaw,rise};
 }
 
-function pivot(model,pose){
-  const {roll,yaw,rise}=pose;
-  const {last,rest,vertices}=model;
-  if(last&&last.roll===roll&&last.yaw===yaw&&last.rise===rise)return false;
-  const [a,b,d]=model.motion.pivot;
+// Rigid, right handed, in local space. The craft viewer shares the
+// dial convention (a positive roll turns clockwise looking from +Z).
+function transformJoint(vertices,rest,[a,b,d],{roll,yaw,rise,slide=0},offset=0){
   const c=Math.cos(roll),s=Math.sin(roll),u=Math.cos(yaw),v=Math.sin(yaw);
-  for(let i=0;i<vertices.length;i+=10){
+  for(let i=offset;i<vertices.length;i+=10){
     const x=rest[i]-a,y=rest[i+1]-b,z=rest[i+2]-d;
     const nx=rest[i+3],ny=rest[i+4],nz=rest[i+5];
     const h=c*x+s*y,g=c*nx+s*ny;
-    vertices[i]=a+u*h+v*z;
+    vertices[i]=a+u*h+v*z+slide;
     vertices[i+1]=b+c*y-s*x+rise;
     vertices[i+2]=d+u*z-v*h;
     vertices[i+3]=u*g+v*nz;
     vertices[i+4]=c*ny-s*nx;
     vertices[i+5]=u*nz-v*g;
   }
+}
+
+function pivot(model,pose){
+  const {roll,yaw,rise}=pose;
+  const {last,rest,vertices}=model;
+  if(last&&last.roll===roll&&last.yaw===yaw&&last.rise===rise)return false;
+  transformJoint(vertices,rest,model.motion.pivot,pose);
   model.last=pose;
   model.revision++;
   return true;
@@ -29911,8 +29916,272 @@ function encodeWorkshop(scene,maps,frame,data,isolate=false){
 
 return {encodeWorkshop,needsFrontage};
 })();
-// src/game/watch/roomLabels.js
+// src/game/watch/localFittings.js
 const street150=(()=>{
+// Local requests for the fourth bench, keyed by stable district and street
+// lot. Keep this table independent of the order the districts are visited.
+const localFittings={
+  'universe-alien-3/1':'urn',
+  'universe-bible-black/0':'folio',
+  'universe-choo-choo-charles/1':'clock',
+  'universe-crash-bandicoot/1':'pump',
+  'universe-day-of-the-dead/2':'drafting',
+  'universe-dead-by-daylight/2':'radio',
+  'universe-death-note/0':'vault',
+  'universe-dungeon-meshi/1':'urn',
+  'universe-evolution/0':'chimes',
+  'universe-family-guy/0':'urn',
+  'universe-final-fantasy-xv/2':'vault',
+  'universe-flashback/1':'radio',
+  'universe-fullmetal-alchemist/2':'lens',
+  'universe-futurama/1':'radio',
+  'universe-gears-of-war/2':'vault',
+  'universe-h2g2/0':'radio',
+  'universe-house-of-1000-corpses/1':'radio',
+  'universe-house-of-the-dead/1':'vault',
+  'universe-iron-sky/1':'radio',
+  'universe-jersey-devil/1':'stove',
+  'universe-killzone/1':'drafting',
+  'universe-kyary-pamyu-pamyu/0':'basket',
+  'universe-kyary-pamyu-pamyu/2':'clock',
+  'universe-la-cite-de-la-peur/2':'pump',
+  'universe-le-cinqui-me-element/2':'basket',
+  'universe-le-donjon-de-naheulbeuk/0':'urn',
+  'universe-legacy-of-kain/0':'drafting',
+  'universe-legacy-of-kain/1':'urn',
+  'universe-like-a-dragon/2':'basket',
+  'universe-littlebigplanet/2':'loom',
+  'universe-malcolm-in-the-middle/2':'drafting',
+  'universe-man-with-a-mission/0':'clock',
+  'universe-marvel-zombies-mcu-animation/0':'clock',
+  'universe-marvel-zombies-mcu-animation/1':'basket',
+  'universe-medievil/0':'chimes',
+  'universe-murder-drones/2':'loom',
+  'universe-natural-selection-2/1':'clock',
+  'universe-natural-selection-2/2':'vault',
+  'universe-negima/1':'folio',
+  'universe-nemesis-awaken-realms/1':'vault',
+  'universe-neon-genesis-evangelion/2':'vault',
+  'universe-night-of-the-living-dead/0':'seed',
+  'universe-noob/1':'radio',
+  'universe-oggy-et-les-cafards/0':'loom',
+  'universe-one-punch-man/2':'drafting',
+  'universe-overlord-anime/1':'vault',
+  'universe-palworld/1':'chimes',
+  'universe-parasyte/2':'radio',
+  'universe-peepoodo-safe-educational-adaptation/0':'chimes',
+  'universe-pingu/1':'basket',
+  'universe-police-squad/0':'folio',
+  'universe-poppy-playtime/0':'radio',
+  'universe-predator-badlands/0':'lens',
+  'universe-predator-badlands/1':'pump',
+  'universe-predator/0':'lens',
+  'universe-prey/2':'drafting',
+  'universe-psy/1':'loom',
+  'universe-rambo/1':'radio',
+  'universe-rayman/1':'drafting',
+  'universe-rayman/2':'chimes',
+  'universe-red-faction/2':'drafting',
+  'universe-remember-me/0':'folio',
+  'universe-remember-me/2':'loom',
+  'universe-resident-evil/0':'clock',
+  'universe-rick-morty/1':'pump',
+  'universe-rob-zombie/1':'urn',
+  'universe-rocky/1':'rack',
+  'universe-rrrrrrr/1':'seed',
+  'universe-rrrrrrr/2':'chimes',
+  'universe-scp-foundation/0':'vault',
+  'universe-secret-of-monkey-island/1':'basket',
+  'universe-shadow-man/2':'urn',
+  'universe-soldier-of-fortune/1':'vault',
+  'universe-spawn/0':'radio',
+  'universe-spawn/1':'folio',
+  'universe-splice/0':'pump',
+  'universe-splice/2':'pump',
+  'universe-spy-x-family/2':'clock',
+  'universe-star-wars/2':'urn',
+  'universe-stargate-infinity/0':'clock',
+  'universe-stargate-universe/2':'radio',
+  'universe-stargate/1':'radio',
+  'universe-stargate/2':'urn',
+  'universe-stranger-things/1':'vault',
+  'universe-stranger-things/2':'urn',
+  'universe-streets-of-rage/0':'loom',
+  'universe-sub-urban/2':'loom',
+  'universe-super-meat-boy/0':'chimes',
+  'universe-super-meat-boy/2':'seed',
+  'universe-superhero-movie/0':'pump',
+  'universe-terminator/0':'vault',
+  'universe-terminator/1':'basket',
+  'universe-terrifier/1':'chimes',
+  'universe-the-ball/1':'orrery',
+  'universe-the-binding-of-isaac-rebirth/2':'clock',
+  'universe-the-da-vinci-code/2':'folio',
+  'universe-the-dark-knight/0':'vault',
+  'universe-the-darkness/2':'lens',
+  'universe-the-expendables/0':'radio',
+  'universe-the-grudge/2':'loom',
+  'universe-the-lord-of-the-rings/1':'urn',
+  'universe-the-mummy/2':'urn',
+  'universe-the-predator/0':'orrery',
+  'universe-the-ring/1':'loom',
+  'universe-the-ring/2':'loom',
+  'universe-the-simpsons/2':'chimes',
+  'universe-the-smurfs/2':'loom',
+  'universe-the-texas-chain-saw-massacre/1':'clock',
+  'universe-the-truman-show/2':'basket',
+  'universe-them/2':'lens',
+  'universe-tomb-raider/0':'seed',
+  'universe-tomba/2':'folio',
+  'universe-torbahead/0':'drafting',
+  'universe-toxic-avenger/0':'rack',
+  'universe-toxic-avenger/2':'vault',
+  'universe-tremors/0':'clock',
+  'universe-tremors/1':'basket',
+  'universe-twisted-metal/0':'clock',
+  'universe-universal-soldier/2':'basket',
+  'universe-unreal-tournament/0':'vault',
+  'universe-unreal-tournament/1':'drafting',
+  'universe-uzumaki/0':'chimes',
+  'universe-uzumaki/1':'pump',
+  'universe-vocaloid/1':'lens',
+  'universe-wakfu/0':'seed',
+  'universe-wakfu/1':'stove',
+  'universe-wallace-gromit/2':'lens',
+  'universe-war-of-the-worlds/1':'clock',
+  'universe-within-temptation/0':'clock',
+  'universe-within-temptation/2':'lens',
+  'universe-woodruff/1':'stove',
+  'universe-worms/0':'orrery',
+  'universe-worms/2':'urn',
+  'universe-yakuza/0':'lens',
+  'universe-zombi/0':'clock',
+  'universe-zombi/1':'folio',
+  'universe-zombi/2':'pump'
+};
+
+return {localFittings};
+})();
+// src/game/watch/shopFloor.js
+const street151=(()=>{
+const {getUniverseHubId}=street15;
+const {localFittings}=street150;
+const {roomNext,roomWalkable}=street79;
+
+const craftName={
+  clock:['Pendule à balancier','Pendulum clock'],
+  lens:['Lunette sur pied','Tripod telescope'],
+  seed:['Pousse en pot','Potted shoot'],
+  folio:['Rayon de livres','Bookshelf'],
+  urn:['Amphore tournée','Turned amphora'],
+  loom:['Métier à tisser','Loom'],
+  vault:['Coffre à tiroirs','Strongbox'],
+  orrery:['Planétaire','Orrery'],
+  radio:['Poste de radio','Radio'],
+  stove:['Poêle en fonte','Iron stove'],
+  drafting:['Table à dessin','Drafting table'],
+  rack:['Râtelier à outils','Tool rack'],
+  aquarium:['Aquarium','Fish tank'],
+  chimes:['Carillon tubulaire','Tube chimes'],
+  pump:['Pompe jumelle','Twin pump'],
+  basket:['Panier de fruits','Fruit basket']
+};
+
+// The order describes the lead craft, a bench for the local mechanism,
+// one for the window maker and a fourth from the lead craft's companions.
+// The backups only matter if several makers requested the same equipment.
+const partners={
+  clock:['orrery','chimes','rack','folio'],
+  lens:['drafting','orrery','folio','vault'],
+  seed:['basket','aquarium','urn','pump'],
+  folio:['drafting','lens','clock','vault'],
+  urn:['stove','basket','loom','seed'],
+  loom:['basket','chimes','drafting','folio'],
+  vault:['folio','rack','radio','clock'],
+  orrery:['lens','clock','drafting','radio'],
+  radio:['chimes','rack','clock','drafting'],
+  stove:['urn','rack','basket','pump'],
+  drafting:['folio','rack','lens','loom'],
+  rack:['drafting','stove','pump','vault'],
+  aquarium:['pump','seed','lens','urn'],
+  chimes:['clock','radio','loom','orrery'],
+  pump:['rack','aquarium','stove','seed'],
+  basket:['seed','loom','urn','stove']
+};
+const byShaft={
+  a:'radio',g:'rack',v:'pump',h:'stove',p:'drafting',r:'clock',
+  b:'chimes',m:'lens',f:'seed',l:'folio'
+};
+const byBay={
+  arch:'urn',screen:'loom',steps:'drafting',port:'aquarium',
+  lancet:'chimes',radius:'orrery',truss:'rack',leaf:'seed',
+  diamond:'lens',horseshoe:'stove',blinds:'radio',moon:'clock',
+  keyhole:'vault',comb:'folio',gable:'basket',wave:'pump'
+};
+
+function freeSides(room,tile){
+  const sides=[];
+  for(let direction=0;direction<4;direction++){
+    const at=roomNext(tile,direction);
+    if(at===room.start||at<0||!roomWalkable(room.map[at]))continue;
+    let length=0;
+    for(let i=at;i>=0&&roomWalkable(room.map[i]);i=roomNext(i,direction))length++;
+    sides.push({tile,at,direction,length});
+  }
+  return sides;
+}
+
+// A direct assignment matters at corners. Two cabinets may share their
+// best face. Prefer a separate landing over a long line of sight, then
+// use the widest run available. No desk or other cabinet shares a key.
+function seat(room){
+  const faces=[];
+  for(let i=0;i<room.map.length;i++)if(room.map[i]==='k')faces.push(freeSides(room,i));
+  let best=-1,matched;
+  const picks=[];
+  function search(sum){
+    if(picks.length===4){
+      if(sum>best){best=sum;matched=picks.slice();}
+      return;
+    }
+    for(const slot of faces[picks.length]){
+      if(picks.some(other=>other.at===slot.at))continue;
+      picks.push(slot);
+      search(sum+slot.length+(room.nearby[slot.at]===-1?64:0));
+      picks.pop();
+    }
+  }
+  if(faces.length===4)search(0);
+  if(!matched)throw Error('Missing workbench approach '+room.world+' / '+room.post.index);
+  return matched;
+}
+
+const catalogue=new WeakMap();
+function workbenches(room){
+  if(catalogue.has(room))return catalogue.get(room);
+  const {stock,opening}=room.card;
+  const items=Array.from(new Set([stock,byShaft[room.code],byBay[opening],...partners[stock]])).slice(0,4);
+  const local=localFittings[getUniverseHubId(room.world)+'/'+room.post.index];
+  if(local)items[3]=local;
+  // Put the signature piece on the best axis. Number the remaining
+  // stations clockwise from it, even when two share the same wall.
+  const floor=seat(room);
+  const angle=i=>Math.atan2(i%11-5,5-Math.floor(i/11));
+  floor.sort((a,b)=>angle(a.tile)-angle(b.tile));
+  let first=0;
+  for(let j=1;j<floor.length;j++)if(floor[j].length>floor[first].length)first=j;
+  const stands=items.map((item,k)=>{
+    const {tile,at,direction}=floor[(k+first)%4];
+    return {item,tile,at,direction,index:k,yaw:(2-direction)*Math.PI/2};
+  });
+  catalogue.set(room,stands);
+  return stands;
+}
+
+return {craftName,workbenches};
+})();
+// src/game/watch/roomLabels.js
+const street152=(()=>{
 const {courtGlass}=street84;
 const {watches}=street53;
 
@@ -29948,13 +30217,14 @@ function displayLabels(plan,room,k){
 return {displayLabels};
 })();
 // scripts/bibleCite/workshopData.js
-const street151=(()=>{
+const street153=(()=>{
+const {craftName,workbenches}=street151;
 const {monumentSize}=street120;
 const {roomWidth,roomStep,roomX,roomY,roomZ}=street79;
 const {tourGuide,tourStart}=street80;
 const {watchNeedles,watchSolution,watches}=street53;
 const {exhibitNames}=street142;
-const {displayLabels}=street150;
+const {displayLabels}=street152;
 const {courtGlass}=street84;
 
 const legend={'#':'mechanism','~':'water',o:'column',c:'cabinet',p:'planter',k:'shelf',
@@ -29982,7 +30252,8 @@ function workshopSurvey(scene,snap){
   return {
     version:1,world,district:plan.id,route:plan.slot,mode:plan.mode,course:scene.track.id,lot:post.index,
     entry:{name:post.name,level:post.h,monument:monumentSize(post.prop),landing:post.at,centre:post.centre,phase:post.phase,index:s.index},
-    card:{...room.card,cabinets:Array.from(room.map).flatMap((c,i)=>c==='c'||c==='k'?[i]:[])},
+    card:{...room.card,benches:workbenches(room).map(b=>({...b,name:craftName[b.item],position:position(b.tile)})),
+      cabinets:Array.from(room.map).flatMap((c,i)=>c==='c'||c==='k'?[i]:[])},
     grid,displays,glass:Array.from(courtGlass(world)),exhibit,orbit:visit?.orbit||null,
     machine:{code,...watches[code],start:watchNeedles(post.start),current:watchNeedles(s.dials),turns,
       goal:watchNeedles(post.goal),selected,solution:watchSolution(code,s.dials,post.goal),par:post.length},
@@ -30000,23 +30271,14 @@ function workshopVisit(data){
 return {workshopSurvey,workshopVisit};
 })();
 // scripts/bibleCite/workshopKit.js
-const street152=(()=>{
+const street154=(()=>{
 const {png,sheet}=street138;
 const {watchCrest}=street139;
 const {paintRoomMap}=street140;
 const {encodeWorkshop,needsFrontage}=street149;
-const {workshopSurvey,workshopVisit}=street151;
+const {workshopSurvey,workshopVisit}=street153;
 const {packPatternArchive}=street137;
 
-const stock={
-  urn:['amphores tournées','turned amphorae'],lens:['lentilles montées','mounted lenses'],
-  seed:['plants en pot','potted shoots'],clock:['pendules','clocks'],loom:['métiers à tisser','looms'],
-  folio:['livres reliés','bound volumes'],vault:['coffres','strongboxes'],
-  orrery:['planétaires','orreries'],radio:['postes de radio','radio sets'],stove:['poêles en fonte','iron stoves'],
-  drafting:['tables à dessin','drafting tables'],rack:['râteliers à outils','tool racks'],
-  aquarium:['aquariums','aquaria'],chimes:['carillons tubulaires','tube chimes'],
-  pump:['pompes à deux cylindres','twin-cylinder pumps'],basket:['paniers de fruits','fruit baskets']
-};
 const windows={
   arch:['arcade','arch'],screen:['claustra','lattice'],steps:['gradins','steps'],port:['hublot','porthole'],
   lancet:['lancette','lancet'],radius:['rosace','rose'],truss:['ferme','truss'],leaf:['feuille','leaf'],
@@ -30058,8 +30320,11 @@ function workshopNotes(data,lang){
   lines.push(t('Consignes de dessin','Drawing instructions'),
     t('Reprends la vue et le plan comme références. Détache le plancher, les marches, les poteaux, les meubles et les vitres.',
       'Use the view and plan as references. Separate floor, steps, columns, furniture and glazing.'),
-    t('Découpe les baies en forme de ','Use this window profile · ')+windows[card.opening][k]+t('. Garde les ','. Keep the ')+stock[card.stock][k]+
-      t(' sur les étagères aux cases ',' on the shelves at tiles ')+card.cabinets.join(', ')+'.',
+    t('Découpe les baies en forme de ','Window profile · ')+windows[card.opening][k]+'.',
+    ...card.benches.map(b=>b.name[k]+t(' en case ',' on tile ')+b.tile+
+      t(' face à la case ',' facing tile ')+b.at+' · '+b.position.join(' / ')+' m.'),
+    t('Distingue les quatre établis « k » des réserves « c » et des plantes « p ».',
+      'Keep the four workbenches (k), supplies (c) and plants (p) separate.'),
     exhibit>=0?t('Sépare le pied de la pièce et le support circulaire. Aligne les vues sur le centre du plateau.',
       'Keep the foot of the exhibit separate from the round base. Align the views on the turntable centre.'):
     t('Garde les axes et leurs aiguilles sur des calques transparents indépendants. Ancre chaque axe sur motion.pivot du JSON. Conserve le sens horaire du cadran.',
@@ -30095,9 +30360,9 @@ async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfaces){
 return {workshopKit};
 })();
 // scripts/bibleCite/watchKit.js
-const street153=(()=>{
+const street155=(()=>{
 const {png,sheet}=street138;
-const {workshopKit}=street152;
+const {workshopKit}=street154;
 const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street85;
 const {racePanorama}=street87;
 const {watchLight}=street132;
@@ -30220,9 +30485,9 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
 return {png,sheet,watchPackage,watchSurfaces};
 })();
 // scripts/bibleCite/roofExport.js
-const street154=(()=>{
+const street156=(()=>{
 const {packPatternArchive}=street137;
-const {png,sheet,watchSurfaces}=street153;
+const {png,sheet,watchSurfaces}=street155;
 const {encodeWatchModel}=street144;
 const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street136;
 
@@ -30318,11 +30583,11 @@ async function exportRoofs(job,kind,step=async()=>{},doc=document){
 return {exportRoofs,printRoofFrame};
 })();
 // scripts/bibleCite/roofRoom.js
-const street155=(()=>{
+const street157=(()=>{
 const {frontageAtlas}=street85;
 const {watchLight}=street132;
 const {roofPainter,roofObject}=street136;
-const {printRoofFrame,exportRoofs}=street154;
+const {printRoofFrame,exportRoofs}=street156;
 
 function roofRoom({by,t,lang,prefs,query,project,link}){
   const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
@@ -30487,7 +30752,7 @@ function roofRoom({by,t,lang,prefs,query,project,link}){
 return {roofRoom};
 })();
 // src/game/watch/roomNotebook.js
-const street156=(()=>{
+const street158=(()=>{
 const {tourRecord}=street80;
 
 // The two rounds can lead to the same building. A second window may
@@ -30521,7 +30786,7 @@ function roomNotebook(win,book=false){
 return {roomNotebook};
 })();
 // src/game/watch/roomStudy.js
-const street157=(()=>{
+const street159=(()=>{
 const {roomRoute,roomX,roomZ}=street79;
 const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street80;
 const {roomEye}=street147;
@@ -30763,8 +31028,8 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
 return {roomStudy};
 })();
 // src/game/watch/roomDesk.js
-const street158=(()=>{
-const {roomStudy}=street157;
+const street160=(()=>{
+const {roomStudy}=street159;
 const {roomPlan}=street79;
 const {watchNeedles,watchTurns,watches}=street53;
 
@@ -30805,9 +31070,9 @@ function roomDesk(plan,post,dials,events={},notify){
 return {roomDesk};
 })();
 // src/game/watch/session.js
-const street159=(()=>{
+const street161=(()=>{
 const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street53;
-const {roomDesk}=street158;
+const {roomDesk}=street160;
 const {deskCamera}=street147;
 const {switchYaw,switchPitch}=street128;
 const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street132;
@@ -31108,8 +31373,8 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street160=(()=>{
-const {watchKey}=street159;
+const street162=(()=>{
+const {watchKey}=street161;
 const {roomPick}=street140;
 const {pickDial}=street147;
 const {watchMapPick}=street139;
@@ -31270,9 +31535,9 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/roomHud.js
-const street161=(()=>{
+const street163=(()=>{
 const {paintRoomMap}=street140;
-const {displayLabels}=street150;
+const {displayLabels}=street152;
 
 function roomHud(plan,k,root,refs,controls,set,label){
   const t=(a,b)=>k?b:a;
@@ -31354,7 +31619,7 @@ function roomHud(plan,k,root,refs,controls,set,label){
 return {roomHud};
 })();
 // src/game/watch/markup.js
-const street162=(()=>{
+const street164=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -31510,11 +31775,11 @@ function watchInterface(fr,lanterns=false){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street163=(()=>{
+const street165=(()=>{
 const {watchTurns,watches,watchNeedles}=street53;
 const {cardinal,dialYaw,wrapAngle}=street132;
-const {roomHud}=street161;
-const {watchInterface}=street162;
+const {roomHud}=street163;
+const {watchInterface}=street164;
 const {watchCrest,paintWatchMap}=street139;
 
 const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','pause','reset','complete'];
@@ -31726,7 +31991,7 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street164=(()=>{
+const street166=(()=>{
 const {colorRgba}=street12;
 const {precipitation,weatherVertices}=street88;
 const {AIR}=street89;
@@ -31825,7 +32090,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street165=(()=>{
+const street167=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -31899,8 +32164,474 @@ function rasterSize(width,height,profile,ratio=1){
 
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
+// src/game/watch/craftDetails.js
+const street168=(()=>{
+const {addBox:box,addCylinder:cylinder,addSphere:globe,addTriangle:tri,addQuad:quad,beam}=street13;
+const {lathe,ring,star,around}=street141;
+const {material,surface,mixColor}=street123;
+
+// Each bench has a distinct assembly. Rigid detail and a single working
+// part are kept apart, so a press or a pendulum can run in the study view.
+// Coordinates are metres, +Z is the best approach to the bench.
+function clock(m,p){
+  for(const s of [-1,1]){
+    box(m,.355*s,.371,0,.045,.926,.623,p.rim);
+    lathe(m,.315*s,1.96,.21,.028,.052,p.rim,8);
+    box(m,.183*s,.522,.345,.013,.78,.016,p.trim);
+    cylinder(m,.183*s,.529,.345,.031,.169,p.rim,8);
+  }
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,w=i%3?.009:.017;
+    beam(m,around(0,1.663,.317,a,i%3?.241:.207),around(0,1.663,.317,a,.265),w,p.ink);
+  }
+  box(m,0,1.223,0,.956,.062,.61,p.rim);
+  ring(m,0,1.663,.306,.337,.044,.024,p.brass,24);
+  lathe(m,0,1.663,.283,.039,.099,p.rim,10);
+  return swivel([0,1.663,.375],t=>{
+    beam(t,[0,1.618,.382],[0,1.91,.382],.006,p.rose);
+    lathe(t,0,1.663,.387,.019,.016,p.needle,8);
+  });
+}
+
+function lens(m,p){
+  // Dark optical glass with a reflected crescent and clear inner rings.
+  // Limit emission to two small glints, so the lens keeps its colour at night.
+  const blue=material(mixColor('#13618c',p.mint,.32),surface.brass);
+  for(const [z,r,d,c] of [
+    [.383,.286,.043,p.brass],[.424,.247,.012,p.ink],[.435,.21,.013,blue],
+    [.447,.147,.009,p.enamel],[.455,.088,.012,p.dial],
+    [-.629,.118,.09,p.rim],[-.638,.088,.017,p.ink]
+  ])lathe(m,0,1.713,z,r,d,c,20);
+  for(let i=0;i<7;i++){
+    const a=-1.24+i*.149;
+    const point=(u,r)=>around(0,1.713,.45,u,r);
+    quad(m,point(a,.167),point(a,.194),point(a+.147,.194),point(a+.147,.163+i*.004),p.ivory);
+  }
+  star(m,-.087,1.791,.474,.038,p.needle);
+  star(m,.101,1.603,.469,.015,p.porcelain);
+  for(const s of [-1,1]){
+    beam(m,[s*.22,1.463,.098],[s*.22,1.724,.098],.024,p.rim);
+    globe(m,s*.221,1.713,.107,.079,.077,.077,p.brass,7,4);
+  }
+  return swivel([0,1.713,.46],t=>{
+    ring(t,0,1.713,.414,.258,.011,.036,p.rim,24);
+    for(const a of [0,Math.PI*.5,Math.PI,Math.PI*1.5]){
+      beam(t,around(0,1.713,.446,a,.221),around(0,1.713,.446,a,.266),.012,p.target);
+    }
+  });
+}
+
+function seed(m,p){
+  cylinder(m,0,.372,0,.412,.046,p.brass,10,.42);
+  cylinder(m,0,.783,0,.421,.064,p.brick,10);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const point=[.451*Math.sin(a),.512,.451*Math.cos(a)];
+    globe(m,...point,.043,.063,.043,i%2?p.trim:p.rim,6,3);
+  }
+  return spin([0,1.915,0],t=>{
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*.4,x=Math.sin(a),z=Math.cos(a);
+      const b=[.124*x,1.961,.124*z];
+      const tip=[.233*x,2.127,.233*z];
+      tri(t,b,tip,[.192*x-.088*z,1.991,.192*z+.088*x],p.rose);
+      tri(t,b,[.192*x+.088*z,1.991,.192*z-.088*x],tip,p.accent);
+    }
+  });
+}
+
+function folio(m,p){
+  // Fine tooling along the spines and a book left open on top.
+  for(let j=0;j<3;j++)for(let i=0;i<7;i++){
+    const y=.326+j*.519,x=(i-3)*.153,w=.119+.012*(i%3);
+    box(m,x,y+.035,.314,w*.806,.019,.013,p.brass);
+    if((i+j)%3===2)box(m,x,y+.348,.314,w*.794,.012,.013,p.ivory);
+  }
+  for(const s of [-1,1]){
+    const a=[0,1.963,.277],b=[.391*s,2.052,.216],c=[.391*s,2.052,-.212],d=[0,1.963,-.265];
+    quad(m,a,b,c,d,p.ivory);
+    beam(m,a,b,.012,p.brass);
+    for(let j=0;j<4;j++)beam(m,[.094*s,1.991,.147-j*.091],[.322*s,2.044,.134-j*.087],.004,p.steel);
+  }
+  lathe(m,-.375,1.82,.181,.063,.243,p.brass,8);
+  return sway([-.375,1.82,.398],.21,t=>{
+    box(t,-.375,1.392,.401,.071,.436,.017,p.accent);
+    star(t,-.375,1.373,.424,.075,p.fire);
+  });
+}
+
+function loom(m,p){
+  for(const y of [.343,1.763])for(let j=0;j<4;j++){
+    const x=(j-1.5)*.212;
+    cylinder(m,x,y,0,.076,.133,j%2?p.rim:p.iron,8);
+  }
+  for(const d of [-1,1])box(m,d*.478,1.395,.048,.193,.054,.4,p.brass);
+  lathe(m,0,1.239,.099,.063,.176,p.rim,8);
+  return sway([0,1.239,.263],.352,t=>{
+    beam(t,[0,1.233,.253],[0,.773,.253],.012,p.trim);
+    const top=[0,.863,.276],low=[0,.562,.276],left=[-.077,.768,.276],right=[.077,.768,.276];
+    tri(t,top,left,low,p.accent);tri(t,top,low,right,p.rim);
+    lathe(t,0,.753,.28,.036,.014,p.needle,8);
+  });
+}
+
+function vault(m,p){
+  lathe(m,0,1.558,0,.024,.529,p.rim,8);
+  for(const s of [-1,1])for(const y of [.397,.996]){
+    lathe(m,.347*s,y,.568,.021,.036,p.rim,6);
+    box(m,s*.304,y+.214,.583,.11,.015,.021,p.rim);
+  }
+  lathe(m,0,1.529,.443,.127,.069,p.dial,14);
+  lathe(m,0,1.529,.505,.026,.057,p.rim,8);
+  return swivel([0,1.529,.549],t=>{
+    ring(t,0,1.529,.519,.111,.022,.031,p.rim,14);
+    for(let i=0;i<3;i++)beam(t,[0,1.529,.529],around(0,1.529,.529,i*2.094,.093),.009,p.brass);
+    star(t,0,1.529,.559,.034,p.target);
+  });
+}
+
+function urn(m,p){
+  for(const [y,r] of [[.305,.281],[.862,.451],[1.089,.498],[1.621,.194],[1.833,.16]]){
+    cylinder(m,0,y,0,r,.032,p.brass,16);
+  }
+  for(let i=0;i<12;i++){
+    const a=Math.PI*i/6;
+    const point=(q,y,r)=>[Math.sin(q)*r,y,Math.cos(q)*r];
+    const c=point(a,1.001,.493);
+    for(const s of [-1,1])tri(m,point(a,.898,.457),point(a+s*.142,.99,.47),c,i%2?p.rim:p.ivory);
+  }
+  return spin([0,1.967,0],t=>{
+    cylinder(t,0,1.973,0,.226,.083,p.enamel,12,.079);
+    globe(t,0,2.064,0,.071,.051,.071,p.brass,8,4);
+    for(const side of [-1,1])box(t,.153*side,1.989,0,.146,.039,.074,p.trim);
+  });
+}
+
+function orrery(m,p){
+  ring(m,0,1.482,-.067,.586,.014,.028,p.brass,32);
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8;
+    beam(m,around(0,1.482,.059,a,i%4?.544:.494),around(0,1.482,.059,a,.592),.009,p.rim);
+  }
+  lathe(m,0,1.482,.168,.023,.203,p.rim,8);
+  lathe(m,0,1.482,.343,.039,.033,p.brass,8);
+  return swivel([0,1.482,.357],t=>{
+    beam(t,[0,1.482,.358],[.057,1.797,.358],.009,p.brass);
+    globe(t,.057,1.797,.358,.053,.053,.053,p.amber,8,4);
+    ring(t,0,1.482,.342,.325,.013,.018,p.rim,24);
+  });
+}
+
+function radio(m,p){
+  box(m,0,.409,0,.848,.033,.794,p.rim);
+  for(const s of [-1,1]){
+    box(m,.293*s,1.396,.01,.067,.14,.12,p.brass);
+    lathe(m,.301*s,.853,.54,.028,.017,p.rim,8);
+    box(m,.32*s,.856,.544,.012,.046,.023,p.trim);
+  }
+  box(m,0,1.508,.01,.633,.067,.14,p.rim);
+  for(const y of [1.052,1.277])box(m,0,y,.463,.664,.016,.04,p.brass);
+  return slide([0,1.174,.482],.27,t=>box(t,0,1.057,.482,.017,.228,.021,p.target));
+}
+
+function stove(m,p){
+  for(const h of [.617,1.233])box(m,0,h,.441,.674,.027,.063,p.brass);
+  for(let j=0;j<5;j++)box(m,(j-2)*.1,.531,.444,.052,.044,.024,p.dial);
+  for(const h of [.707,1.146])lathe(m,-.292,h,.416,.039,.096,p.rim,8);
+  box(m,.321,.952,.51,.167,.043,.052,p.rim);
+  lathe(m,0,1.831,.013,.086,.082,p.dial,10);
+  return sway([0,1.831,.093],.885,t=>{
+    box(t,0,1.721,.093,.027,.218,.048,p.rim);
+    lathe(t,0,1.831,.094,.035,.046,p.amber,8);
+  });
+}
+
+function drafting(m,p){
+  const c=material(p.ivory,surface.planks);
+  for(const z of [-.259,.312])box(m,-.106,1.208,z,.544,.012,.013,p.accent);
+  for(let i=0;i<9;i++)box(m,-.38+.064*i,1.208,-.201,.006,.013,.028+(i%3===0?.025:0),p.iron);
+  for(const x of [-.472,.472])box(m,x,.938,.023,.174,.181,.69,c);
+  box(m,0,1.102,.448,.783,.052,.059,p.brass);
+  box(m,0,1.095,.481,.442,.068,.017,p.ink);
+  for(let i=0;i<5;i++)box(m,(i-2)*.083,1.119,.491,.049,.024,.021,p.rim);
+  cylinder(m,.116,1.188,-.186,.026,.087,p.iron,8);
+  return spin([.116,1.269,-.186],t=>{
+    cylinder(t,.116,1.249,-.186,.042,.054,p.brass,8);
+    beam(t,[.116,1.282,-.186],[-.059,1.282,-.186],.012,p.rim);
+    cylinder(t,-.059,1.263,-.186,.015,.045,p.ink,6);
+  });
+}
+
+function rack(m,p){
+  box(m,0,.329,.328,.92,.123,.039,p.iron);
+  for(let i=-1;i<=1;i++){
+    box(m,i*.284,.358,.352,.183,.062,.015,p.rim);
+    lathe(m,i*.289,1.383,.157,.028,.033,p.brass,6);
+  }
+  for(const s of [-1,1]){
+    box(m,s*.473,.849,.182,.13,.051,.056,p.steel);
+    box(m,s*.473,.802,.182,.13,.016,.056,p.rim);
+  }
+  lathe(m,-.316,1.379,.153,.031,.091,p.rim,8);
+  return sway([-.316,1.379,.22],.317,t=>{
+    ring(t,-.316,1.377,.19,.074,.022,.054,p.rim,12);
+    box(t,-.316,.967,.213,.047,.35,.049,p.brass);
+    box(t,-.274,.967,.213,.109,.033,.049,p.rim);
+    box(t,-.269,1.026,.213,.099,.022,.049,p.rim);
+  });
+}
+
+function aquarium(m,p){
+  for(const h of [.957,1.674])box(m,0,h,.437,1.033,.031,.053,p.rim);
+  for(let i=-4;i<=4;i++){
+    const x=i*.101;
+    globe(m,x,.999+(i%3)*.008,.315*Math.sin(i),.06,.044,.064,i%2?p.steel:p.brick,6,3);
+  }
+  for(const s of [-1,1]){
+    const x=s*.367;
+    beam(m,[x,1.752,.448],[x+.084,1.752,.448],.009,p.rim);
+  }
+  return lift([-.3,1.266,.253],.169,t=>{
+    for(const [x,y,r] of [[-.31,1.373,.036],[-.297,1.273,.021],[-.348,1.467,.013],[.319,1.227,.023]]){
+      globe(t,x,y,.263,r,r,r,p.mint,7,4);
+      star(t,x+r*.237,y+r*.49,.263+r,r*.327,p.porcelain);
+    }
+  });
+}
+
+function chimes(m,p){
+  for(let i=-2;i<=2;i++){
+    const x=i*.224;
+    cylinder(m,x,1.498+.032*i,.093,.083,.013,p.rim,8);
+    cylinder(m,x,1.472+.032*i,.093,.083,.013,p.rim,8);
+  }
+  cylinder(m,0,.53,-.142,.119,.101,p.rim,8,.094);
+  lathe(m,0,1.814,.165,.029,.087,p.iron,8);
+  return sway([0,1.814,.238],.536,t=>{
+    beam(t,[0,1.814,.238],[0,1.026,.238],.008,p.brass);
+    globe(t,0,1.022,.238,.084,.085,.067,p.trim,8,4);
+    star(t,0,1.033,.307,.041,p.fire);
+  });
+}
+
+function pump(m,p){
+  for(const s of [-1,1]){
+    for(const h of [.503,.574,.645])box(m,s*.274,h,.214,.16,.017,.036,p.brass);
+    lathe(m,s*.274,1.1,.214,.031,.057,p.rim,8);
+  }
+  ring(m,0,1.703,.224,.29,.032,.029,p.rim,20);
+  lathe(m,0,1.703,.214,.034,.048,p.brass,10);
+  return sway([0,1.703,.257],.892,t=>{
+    beam(t,[0,1.703,.268],[0,1.899,.268],.013,p.rose);
+    lathe(t,0,1.703,.261,.033,.038,p.ink,8);
+  });
+}
+
+function basket(m,p){
+  for(let i=0;i<6;i++)cylinder(m,0,.387+i*.078,0,.404+i*.02,.021,i%2?p.rim:p.brass,10);
+  for(const s of [-1,1]){
+    beam(m,[.146*s,1.19,.073*s],[.166*s,1.354,.081*s],.013,p.brick);
+    tri(m,[.166*s,1.354,.081*s],[.304*s,1.416,.132*s],[.283*s,1.332,.115*s],p.mint);
+  }
+  lathe(m,0,1.568,.019,.024,.064,p.brass,8);
+  return sway([0,1.568,.066],.576,t=>{
+    beam(t,[0,1.58,.077],[0,1.447,.086],.012,p.accent);
+    tri(t,[0,1.462,.063],[-.174,1.476,.082],[-.091,1.521,.084],p.mint);
+    tri(t,[0,1.462,.063],[-.091,1.431,.079],[-.174,1.476,.082],p.enamel);
+    star(t,0,1.447,.074,.039,p.target);
+  });
+}
+
+const spin=(pivot,make)=>({kind:'yaw',pivot,gain:2*Math.PI,make});
+const swivel=(pivot,make)=>({kind:'roll',pivot,gain:2*Math.PI,make});
+const sway=(pivot,gain,make)=>({kind:'swing',pivot,gain,make});
+const lift=(pivot,gain,make)=>({kind:'rise',pivot,gain,make});
+const slide=(pivot,gain,make)=>({kind:'slide',pivot,gain,make});
+const craftDetails={
+  clock,lens,seed,folio,loom,vault,urn,orrery,radio,stove,drafting,rack,aquarium,chimes,pump,basket
+};
+
+return {craftDetails};
+})();
+// src/game/watch/shopSupplies.js
+const street169=(()=>{
+const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
+const {material,surface}=street123;
+const {ring,lathe}=street141;
+
+function signal(m,p,b){
+  // Spare aerials, low receivers and a loop of cable.
+  box(m,0,.118,0,.941,.547,.794,p.iron);
+  for(const s of [-1,1])box(m,s*.454,.156,0,.05,.548,.836,p.brass);
+  for(let i=0;i<5;i++)box(m,(i-2)*.116,.21,.401,.068,.265,.027,p.dial);
+  if(!b){ring(m,0,1.077,0,.436,.058,.112,p.brass,14);return;}
+  for(let i=-1;i<=1;i++){
+    const x=i*.292,h=1.032+.281*(b===1?i:-i);
+    cylinder(m,x,.659,0,.115,.174,p.rim,8);
+    cylinder(m,x,.804,0,.053,h,p.steel,6,.026);
+    globe(m,x,h+.805,0,.065,.065,.065,i?p.iron:p.blue,6,3);
+  }
+}
+
+function tackle(m,p,b){
+  box(m,0,.114,0,1.125,.089,.924,p.brass);
+  const stack=(x,z,y,k)=>{
+    const wood=material(p.brick,surface.planks);
+    const h=.406*k;
+    box(m,x,y,z,k,h,.77*k,wood);
+    for(const s of [-1,1])box(m,x+s*k*.328,y-.001,z,.059,h+.016,.802*k,p.iron);
+    box(m,x,y+.148*k,z+.389*k,.241*k,.067,.042,p.rim);
+  };
+  stack(0,0,.203,1);
+  if(b===2){stack(0,0,.611,.946);stack(.062,.04,.996,.661);}
+  else if(b===1){
+    for(const x of [-.237,.237])stack(x,0,.611,.441);
+  }else{
+    for(let i=0;i<5;i++)ring(m,0,.871,(i-2)*.058,.266,.069,.056,p.trim,12);
+  }
+}
+
+function drain(m,p,b){
+  const h=b===1?1.49:.894;
+  for(const y of [.137,.271,h])cylinder(m,0,y,0,.503,.085,p.rim,10);
+  cylinder(m,0,.166,0,.454,h-.115,p.iron,10);
+  cylinder(m,0,h+.075,0,.274,.093,p.steel,8);
+  cylinder(m,0,h+.167,0,.11,b===0?.563:.074,p.brass,8);
+  if(b===0){
+    beam(m,[0,h+.63,0],[.407,h+.633,0],.064,p.iron);
+    cylinder(m,.409,h+.443,0,.088,.255,p.accent,8);
+  }else{
+    ring(m,0,.578,.464,.219,.039,.084,p.brass,10);
+    for(const s of [-1,1])beam(m,[s*.157,.418,.505],[-s*.157,.738,.505],.022,p.trim);
+  }
+}
+
+function fuel(m,p,b){
+  // Dry logs stored against the hearth with both ends visible.
+  for(const d of [-1,1]){
+    box(m,d*.478,.103,0,.083,.977,.781,p.iron);
+    box(m,d*.478,1.057,0,.113,.054,.79,p.rim);
+  }
+  for(let k=0;k<2+b;k++){
+    const n=k===1+b?2:3;
+    for(let i=0;i<n;i++){
+      const x=(i-(n-1)/2)*.271,y=.241+k*.263,z=.022*((k+i)%3);
+      lathe(m,x,y,-.492+z,.146,.949,p.brick,8);
+      lathe(m,x,y,.458+z,.105,.018,i%2?p.trim:p.accent,8);
+    }
+  }
+}
+
+function printing(m,p,b){
+  box(m,0,.114,0,.977,.641,.866,p.wall);
+  for(const y of [.133,.714])box(m,0,y,0,1.083,.091,.947,p.brass);
+  for(let i=0;i<3;i++){
+    const y=.244+.146*i;
+    box(m,0,y,.442,.818,.125,.043,p.iron);
+    box(m,0,y+.045,.474,.214,.04,.071,p.rim);
+  }
+  if(b===2){
+    box(m,0,.818,0,.591,.352,.442,p.enamel);
+    box(m,0,1.155,0,.645,.053,.5,p.rim);
+    cylinder(m,0,1.19,0,.069,.179,p.brass,8);
+    globe(m,0,1.398,0,.117,.11,.117,p.accent,8,4);
+  }else if(!b)for(let i=0;i<5;i++)box(m,i%2?.109:.054,.812+i*.049,0,.658,.046,.387,p.ivory);
+}
+
+function weights(m,p,b){
+  const y=.64+b*.134;
+  for(const x of [-.374,.374])box(m,x,.12,0,.081,y+.228,.34,p.dial);
+  lathe(m,0,y,-.256,.437,.384,p.steel,14);
+  lathe(m,0,y,.113,.397,.121,p.brass,16);
+  lathe(m,0,y,.227,.303,.026,p.enamel,12);
+  lathe(m,0,y,.251,.069,.048,p.rim,8);
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI*.5+b*.32;
+    beam(m,[0,y,.266],[.275*Math.sin(a),y+.275*Math.cos(a),.266],.015,p.rim);
+  }
+}
+
+function bells(m,p,b){
+  for(const x of [-.482,.482])box(m,x,.118,0,.075,1.468,.319,p.brass);
+  box(m,0,1.519,0,1.109,.121,.378,p.iron);
+  for(let i=0;i<1+b;i++){
+    const x=(i-b*.5)*.303,r=.301/(1+b*.627),y=.729+.243*i;
+    beam(m,[x,1.575,0],[x,y+.238,0],.013,p.trim);
+    cylinder(m,x,y,0,r,.122,p.rim,10,r*.733);
+    cylinder(m,x,y+.122,0,r*.733,.235,p.accent,10,r*.272);
+    globe(m,x,y-.079,0,.159*r,.082,.159*r,p.fire,6,3);
+  }
+}
+
+function looking(m,p,b){
+  bevel(m,0,.114,0,.876,.717,.876,.571,p.iron);
+  cylinder(m,0,.819,0,.157,.257,p.brass,10);
+  lathe(m,0,1.26,-.136,.376,.277,p.rim,16);
+  lathe(m,0,1.26,.146,.32,.034,p.dial,14);
+  lathe(m,0,1.26,.174,.259,.017,p.steel,12);
+  for(let i=-1;i<=1;i++)box(m,.05*i,1.196,.196,.021,.219,.026,i?p.brass:p.blue);
+  if(b===1){
+    for(const s of [-1,1]){
+      box(m,.305*s,1.073,.089,.057,.414,.095,p.brass);
+      box(m,.394*s,1.133,.118,.181,.315,.046,p.iron);
+    }
+  }
+  if(b===2){
+    ring(m,0,1.26,-.077,.51,.029,.03,p.trim,16);
+    for(const s of [-1,1])lathe(m,.357*s,1.26,-.088,.047,.061,p.trim,8);
+    box(m,0,1.243,-.064,1.008,.034,.034,p.brass);
+  }
+}
+
+function fern(m,p,b){
+  const r=b===1?.371:.472;
+  cylinder(m,0,.116,0,.331,.408,p.brick,9,r);
+  cylinder(m,0,.522,0,r+.011,.061,p.rim,9);
+  cylinder(m,0,.581,0,r-.049,.021,p.ink,9);
+  for(let i=0;i<9;i++){
+    const a=2.4*i,x=Math.sin(a),z=Math.cos(a);
+    const h=1.044+(i%3)*.263+b*.115;
+    const c=[[0,.597,0],[x*.233,h-.271,z*.233],[x*.553,h,z*.553]];
+    for(const s of [-1,1]){
+      const d=[x*.281+z*s*.122,h-.236,z*.281-x*s*.122];
+      tri(m,c[0],d,c[1],s>0?p.mint:p.enamel);tri(m,c[1],d,c[2],i%3?p.steel:p.mint);
+    }
+    beam(m,c[0],c[2],.008,p.rim);
+  }
+  if(b)for(let i=-1;i<=1;i++){
+    const x=.136*i,h=1.821-.219*Math.abs(i);
+    cylinder(m,x,.592,0,.021,h-.59,p.enamel,5);
+    globe(m,x,h,0,.091,.142,.08,i===0?p.amber:p.trim,6,4);
+  }
+}
+
+function record(m,p,b){
+  const wood=material(p.brick,surface.planks);
+  const n=2+b;
+  for(const x of [-.489,.489])box(m,x,.104,0,.089,.421*n,.777,wood);
+  for(let i=0;i<n;i++){
+    const y=.112+i*.412;
+    box(m,0,y,0,1.088,.041,.787,p.brass);
+    box(m,0,y+.041,0,.924,.339,.627,i%2?p.steel:p.enamel);
+    for(let j=-1;j<=1;j++){
+      const x=.294*j;
+      box(m,x,y+.105,.324,.25,.156,.036,p.dial);
+      box(m,x,y+.154,.351,.156,.045,.02,p.trim);
+    }
+  }
+  box(m,0,.104+.421*n,0,1.144,.087,.842,wood);
+}
+
+const fittings={a:signal,g:tackle,v:drain,h:fuel,p:printing,r:weights,b:bells,m:looking,f:fern,l:record};
+function supply(m,p,code,variant){
+  bevel(m,0,.006,0,1.223,.117,1.06,.886,p.iron);
+  fittings[code](m,p,variant);
+}
+
+return {supply};
+})();
 // src/game/watch/roomFurnishings.js
-const street166=(()=>{
+const street170=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {lathe,ring,star}=street141;
 
@@ -32012,7 +32743,7 @@ function aquarium(m,p){
   box(m,0,1.679,0,1.035,.037,.882,p.blue);
   for(const s of [-1,1]){
     for(const z of [-.4,.4])box(m,s*.489,.944,z,.062,.784,.074,p.rim);
-    const y=1.309+.144*s,x=.134*s,z=.125*s,c=s<0?p.fire:p.mint;
+    const y=1.309+.144*s,x=.134*s,z=.125*s,c=s<0?p.ivory:p.mint;
     globe(m,x,y,z,.192,.088,.085,c,8,4);
     tri(m,[x-.134*s,y,z],[x-.295*s,y+.103,z],[x-.295*s,y-.103,z],p.trim);
     lathe(m,x+.109*s,y+.023,z+.053,.021,.027,p.dial,6);
@@ -32046,12 +32777,11 @@ function pump(m,p){
     beam(m,[s*.274,1.381,0],[0,1.682,0],.066,p.brass);
   }
   lathe(m,0,1.703,-.135,.311,.326,p.brass,12);
-  lathe(m,0,1.703,.189,.276,.037,p.ivory,12);
+  lathe(m,0,1.703,.189,.276,.043,p.ivory,12);
   for(let j=0;j<=4;j++){
     const a=2.76*(j-2)/4,x=.213*Math.sin(a),y=.213*Math.cos(a);
     beam(m,[x*.732,1.703+y*.732,.238],[x,1.703+y,.238],.017,p.ink);
   }
-  beam(m,[0,1.703,.257],[-.117,1.832,.257],.015,p.rose);
   ring(m,.277,.797,.243,.208,.037,.069,p.accent,10);
   for(let i=0;i<3;i++){
     beam(m,[.277,.797,.274],[.277+.185*Math.sin(i*2.094),.797+.185*Math.cos(i*2.094),.274],.025,p.rim);
@@ -32077,9 +32807,12 @@ const cabinetPieces={orrery,radio,stove,drafting,rack,aquarium,chimes,pump,baske
 return {cabinetPieces};
 })();
 // src/game/watch/roomCabinets.js
-const street167=(()=>{
+const street171=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
-const {cabinetPieces}=street166;
+const {workbenches}=street151;
+const {craftDetails}=street168;
+const {supply}=street169;
+const {cabinetPieces}=street170;
 const {courtGlass}=street84;
 const {watches}=street53;
 const {roomJoint}=street145;
@@ -32182,7 +32915,6 @@ function lens(m,p){
   globe(m,0,1.474,0,.255,.255,.255,p.accent,8,4);
   lathe(m,0,1.713,-.57,.14,.983,p.iron,10,.254);
   for(const z of [-.482,-.126,.31])lathe(m,0,1.713,z,.275+z*.098,.078,p.rim,10);
-  lathe(m,0,1.713,.393,.276,.058,p.blue,12);
 }
 const furniture={...cabinetPieces,folio,seed:planter,loom:spool,urn:vessel,clock:timepiece,lens,vault};
 
@@ -32200,15 +32932,41 @@ function openSide(room,tile){
   return (2-side)*compassAngle;
 }
 
+// The same cuts are used for the room, the bench and independent layers.
+// Store offsets in vertices to avoid roundoff when the model gets packed.
+function makeCraft(m,p,item){
+  const cuts=[0],mark=()=>cuts.push(m.positions.length/3);
+  cylinder(m,0,.001,0,.592,.083,p.iron,8);
+  cylinder(m,0,.084,0,.568,.139,p.wall,8,.529);
+  cylinder(m,0,.21,0,.547,.048,p.brass,8);
+  cylinder(m,0,.048,0,.606,.03,p.rim,8);
+  mark();
+  furniture[item](m,p);
+  mark();
+  const {make,...action}=craftDetails[item](m,p);
+  mark();
+  make(m);
+  mark();
+  return {cuts,action};
+}
+
 function roomCabinet(groups,room,tile,p,kind){
-  const item=kind==='p'?'seed':room.card.stock;
+  const x=roomX(tile),z=roomZ(tile);
+  if(kind==='k'){
+    const {index,item,yaw}=workbenches(room).find(s=>s.tile===tile);
+    const name='bench-'+item;
+    let craft;
+    groups.place(name,m=>{craft=makeCraft(m,p,item);},x,0,z,yaw);
+    groups.items.get(name).craft={...craft,index,item};
+    return;
+  }
+  const code=kind==='p'?'f':room.code;
+  // Stagger the secondary units around each aisle. The short unit in
+  // front of the desk stays below the sightline of all three needles.
+  const variant=(tile%11+2*Math.floor(tile/11)+room.post.index)%3;
   const scale=tile===82?.379:kind==='c'?.84:1;
-  groups.place('stock-'+item,m=>{
-    cylinder(m,0,.011,0,.592,.073,p.iron,8);
-    cylinder(m,0,.084,0,.568,.139,p.wall,8,.529);
-    cylinder(m,0,.21,0,.547,.048,p.brass,8);
-    furniture[item](m,p);
-  },roomX(tile),0,roomZ(tile),openSide(room,tile),scale);
+  groups.place('supply-'+code+'-'+variant,m=>supply(m,p,code,variant),
+    x,0,z,openSide(room,tile),scale);
 }
 
 function stand(m,p,n){
@@ -32299,7 +33057,7 @@ function roomDisplays(groups,room,street,p,lights){
 return {roomCabinet,roomDisplays};
 })();
 // src/game/watch/roomWorks.js
-const street168=(()=>{
+const street172=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {roomJoint}=street145;
 const {cog,ring,star,lathe}=street141;
@@ -32548,14 +33306,14 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street169=(()=>{
+const street173=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street13;
 const {instanceMap,material,mixColor,surface}=street123;
 const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street79;
 const {compassAngle,roomEnamel,star,ring}=street141;
-const {roomCabinet,roomDisplays}=street167;
+const {roomCabinet,roomDisplays}=street171;
 const {roomConsole}=street146;
-const {roomWorks}=street168;
+const {roomWorks}=street172;
 const {roomArticulate,roomJoint}=street145;
 
 const basin=-.312;
@@ -32929,7 +33687,7 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street170=(()=>{
+const street174=(()=>{
 const {REFLECTION}=street89;
 const {surface}=street123;
 const {waterLine}=street131;
@@ -32963,7 +33721,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street171=(()=>{
+const street175=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -32997,7 +33755,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street172=(()=>{
+const street176=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -33160,7 +33918,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street173=(()=>{
+const street177=(()=>{
 const {OPTICS}=street89;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -33396,18 +34154,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street174=(()=>{
+const street178=(()=>{
 const {frontageMaps,facadeWidth}=street85;
 const {colorRgba,multiply4,scale4}=street12;
-const {makeMirror,freeMirror,surfaceTexture}=street171;
+const {makeMirror,freeMirror,surfaceTexture}=street175;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street89;
-const {LightBloom}=street172;
+const {LightBloom}=street176;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street88;
 const {lightPart}=street128;
 const {waterLine}=street131;
-const {weatherScale}=street164;
+const {weatherScale}=street166;
 const {watchView}=street132;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street173;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street177;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -33713,21 +34471,21 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street175=(()=>{
-const {watchPrecipitation,watchResolve}=street164;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street165;
+const street179=(()=>{
+const {watchPrecipitation,watchResolve}=street166;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street167;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street89;
 const {lightPart}=street128;
 const {buildWatchStreet}=street131;
 const {buildExhibit,exhibitView}=street142;
-const {buildWatchRoom}=street169;
+const {buildWatchRoom}=street173;
 const {roomArticulate}=street145;
 const {watchTextures,watchView,watchLight}=street132;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street133;
 const {backdropData,shadeWatch}=street135;
 const {lightHeights,watchLightField}=street134;
-const {watchReflection}=street170;
-const {buildWatchGL}=street174;
+const {watchReflection}=street174;
+const {buildWatchGL}=street178;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving,study=false){
   // Supersample a still exhibit or a desk on small screens. Stop when a
@@ -33914,12 +34672,12 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street176=(()=>{
-const {roomNotebook}=street156;
-const {watchSession}=street159;
-const {watchControls}=street160;
-const {watchHud}=street163;
-const {mountWatchDisplay}=street175;
+const street180=(()=>{
+const {roomNotebook}=street158;
+const {watchSession}=street161;
+const {watchControls}=street162;
+const {watchHud}=street165;
+const {mountWatchDisplay}=street179;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -34021,13 +34779,13 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street177=(()=>{
+const street181=(()=>{
 const {workshopPass,linkPass,passQuery}=street81;
-const {roofRoom}=street155;
-const {watchPackage}=street153;
+const {roofRoom}=street157;
+const {watchPackage}=street155;
 const {horizonWorlds}=street16;
 const {watchPlan,watchRecord,storeWatch}=street53;
-const {mountWatch}=street176;
+const {mountWatch}=street180;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

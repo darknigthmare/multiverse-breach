@@ -112,7 +112,7 @@ function aquarium(m,p){
   box(m,0,1.679,0,1.035,.037,.882,p.blue);
   for(const s of [-1,1]){
     for(const z of [-.4,.4])box(m,s*.489,.944,z,.062,.784,.074,p.rim);
-    const y=1.309+.144*s,x=.134*s,z=.125*s,c=s<0?p.fire:p.mint;
+    const y=1.309+.144*s,x=.134*s,z=.125*s,c=s<0?p.ivory:p.mint;
     globe(m,x,y,z,.192,.088,.085,c,8,4);
     tri(m,[x-.134*s,y,z],[x-.295*s,y+.103,z],[x-.295*s,y-.103,z],p.trim);
     lathe(m,x+.109*s,y+.023,z+.053,.021,.027,p.dial,6);
@@ -146,12 +146,11 @@ function pump(m,p){
     beam(m,[s*.274,1.381,0],[0,1.682,0],.066,p.brass);
   }
   lathe(m,0,1.703,-.135,.311,.326,p.brass,12);
-  lathe(m,0,1.703,.189,.276,.037,p.ivory,12);
+  lathe(m,0,1.703,.189,.276,.043,p.ivory,12);
   for(let j=0;j<=4;j++){
     const a=2.76*(j-2)/4,x=.213*Math.sin(a),y=.213*Math.cos(a);
     beam(m,[x*.732,1.703+y*.732,.238],[x,1.703+y,.238],.017,p.ink);
   }
-  beam(m,[0,1.703,.257],[-.117,1.832,.257],.015,p.rose);
   ring(m,.277,.797,.243,.208,.037,.069,p.accent,10);
   for(let i=0;i<3;i++){
     beam(m,[.277,.797,.274],[.277+.185*Math.sin(i*2.094),.797+.185*Math.cos(i*2.094),.274],.025,p.rim);

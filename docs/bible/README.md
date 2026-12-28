@@ -168,6 +168,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Ateliers avec un parcours résolu et rejoué dans les deux rondes | **1 588/1 588 · 100 %** |
 | Cité | Vitrines accessibles et consultables en volume | **4 764/4 764 · 100 %** |
 | Cité | Ateliers avec placement des vitrines et récit de maquette réalisés à la main | **1 588/1 588 · 100 %** |
+| Cité | Agencements distincts de quatre meubles, comparés sans tenir compte de l’ordre de visite | **1 588/1 588 · 100 %** |
+| Cité | Établis orientés vers une case d’approche accessible et réservée dans leur salle | **6 352/6 352 · 100 %** |
+| Cité | Meubles séparés en socle, corps, garniture et pièce mobile | **16/16 · 100 %** |
 | Cité | Associations d’un meuble et d’une baie présentes dans les salles | **256/256 · 100 %** |
 | Cité | Salles et vitrines des 24 univers fondateurs importées dans Blender | **304/304 · 100 %** |
 | Cité | Commandes de la tournée comparées aux positions et aux aiguilles du jeu | **67 349/67 349 · 100 %** |
