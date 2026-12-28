@@ -1,4 +1,4 @@
-import { colorRgba,lookAt4,multiply4,perspective4 } from '../kart/kart3DMath.js';
+import { colorRgba,normalize3,lookAt4,multiply4,perspective4 } from '../kart/kart3DMath.js';
 import { frontageAtlas } from '../kart/kartFrontageArt.js';
 import { racePanorama } from '../kart/kartPanorama.js';
 import { sceneDaylight,localAir,raceWeather } from '../sceneDaylight.js';
@@ -23,7 +23,15 @@ export function watchLight(scene,seconds,still,data){
   const {track,paint}=scene;
   const air=localAir[track.universe]||raceWeather[track.environment.theme];
   const sky=colorRgba(paint.sky).slice(0,3),haze=colorRgba(paint.haze).slice(0,3);
-  const light=sceneDaylight(sky,haze,air,seconds,still,data);
+  const light=sceneDaylight(sky,haze,scene.room?null:air,seconds,still,data);
+  if(scene.room){
+    // A pitched skylight and a warm work lamp keep the dial faces usable
+    // at night. The clock outside continues to drive the colour of the sky.
+    const [u,h,v]=light.sun;
+    light.sun=normalize3([u*.69-.365,.821+h*.42,.894+v*.49]);
+    const fill=[1.193,1.158,1.121];
+    light.light=light.light.map((x,k)=>x*.328+fill[k]*.672);
+  }
   light.haze=light.haze.map((n,k)=>n*.84+light.sky[k]*.16);
   return light;
 }

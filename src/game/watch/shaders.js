@@ -14,6 +14,7 @@ uniform vec3 uSun;
 uniform float uClock;
 uniform float uWind;
 uniform float uDepth;
+uniform float uSpan;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec4 vData;
@@ -29,7 +30,7 @@ void main(){
   vData=aData;
   vWorld=p;
   if(uDepth>.5){
-    vec2 uv=(p.xz-uSun.xz*p.y/uSun.y)/128.;
+    vec2 uv=(p.xz-uSun.xz*p.y/uSun.y)*(2./uSpan);
     gl_Position=vec4(uv,-p.y/32.,1.);
   }else gl_Position=uMatrix*vec4(p,1.);
 }`;
@@ -107,6 +108,7 @@ uniform vec3 uMint;
 uniform vec2 uSize;
 uniform float uMirror;
 uniform float uPlane;
+uniform float uSpan;
 uniform float uPixel;
 uniform float uPost;
 uniform float uRain;
@@ -118,7 +120,7 @@ float block(vec2 uv,float h){
   return step(h,dot(q,vec2(1.,1./255.))*48.-12.);
 }
 float visibility(vec3 p,float bias){
-  vec2 uv=.5+(p.xz-uSun.xz*p.y/uSun.y)/256.;
+  vec2 uv=.5+(p.xz-uSun.xz*p.y/uSun.y)/uSpan;
   if(max(abs(uv.x-.5),abs(uv.y-.5))>.498)return 1.;
   float h=p.y+bias;
   vec2 e=vec2(uPixel*.86,0.);
@@ -140,7 +142,7 @@ void main(){
   float dist=length(delta);
   vec3 eye=delta/max(.0001,dist);
   vec2 coords=vWorld.xz;
-  vec4 field=texture2D(uField,.5+coords/256.);
+  vec4 field=texture2D(uField,.5+coords/uSpan);
   vec3 albedo=vData.rgb;
   float emission=0.,ao=1.,spec=0.,scatter=0.;
   float relief=uEffects.x;
@@ -191,7 +193,7 @@ void main(){
   float direct=max(0.,dot(n,uSun));
   float sun=1.;
   if(relief>.5&&dist<89.&&!water){
-    if(uPixel>0.)sun=visibility(vWorld,.095+.214*(1.-direct));
+    if(uPixel>0.)sun=visibility(vWorld,(.095+.214*(1.-direct))*max(.185,uSpan/256.));
     if(vWorld.y<=field.a*31.875-7.81)ao*=max(.42,field.r);
   }
   if(water){

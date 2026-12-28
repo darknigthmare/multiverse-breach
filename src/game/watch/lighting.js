@@ -7,8 +7,8 @@ export const lightExtent=256;
 // A top-down contact field and a directional height buffer share the
 // triangle scan converter. Both work in metres, including the actual
 // decorative overhangs. Objects below the light plane cannot cast upward.
-export function lightHeights(instances,size,sun=[0,1,0]){
-  const sx=sun[0]/sun[1],sz=sun[2]/sun[1],scale=size/lightExtent,off=(size-1)/2;
+export function lightHeights(instances,size,sun=[0,1,0],extent=lightExtent){
+  const sx=sun[0]/sun[1],sz=sun[2]/sun[1],scale=size/extent,off=(size-1)/2;
   const data=new Float32Array(size*size).fill(-10);
   const x=new Float64Array(3),y=x.slice(),z=x.slice();
   for(const item of instances){
@@ -38,10 +38,11 @@ export function lightHeights(instances,size,sun=[0,1,0]){
       }
     }
   }
-  return {size,data,sx,sz,scale,off};
+  return {size,data,sx,sz,scale,off,bias:Math.max(.027,.137*extent/lightExtent)};
 }
 
 export function watchLamps(scene,phase=0){
+  if(scene.room)return scene.welcome;
   const lights=scene.lamps.map(([x,y,z])=>[x,y,z,6.65,0]);
   const {plan}=scene,s=plan.street;
   for(const tile of s.bridges)lights.push([east(tile),s.height[tile]*rise+2.9,south(tile),7.3,1]);
@@ -60,7 +61,7 @@ export function watchLamps(scene,phase=0){
 // R is ambient visibility. GB store warm and cold irradiance. A stores
 // the local roof height, keeping a contact shadow off an upper surface.
 export function watchLightField(scene,instances,size=512){
-  const {scale,off,data}=lightHeights(instances,size);
+  const {scale,off,data}=lightHeights(instances,size,undefined,scene.extent);
   const field=new Uint8ClampedArray(size*size*4);
   const narrow=Math.max(1,Math.round(scale*.55)),wide=Math.max(narrow+1,Math.round(scale*1.52));
   for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){
@@ -87,7 +88,7 @@ export function watchLightField(scene,instances,size=512){
     return {size,scale,off,field:bytes,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
   }
   // Reuse the same contact scan for the two states of the street.
-  const blue=scene.plan.lanterns?illuminate(field.slice(),1):null;
+  const blue=scene.plan.lanterns&&!scene.room?illuminate(field.slice(),1):null;
   const zone=illuminate(field,0);
   if(blue)zone.blue=blue;
   return zone;
@@ -98,7 +99,7 @@ export function watchShadow(map,x,y,z){
   const u=Math.floor(a),v=Math.floor(b);
   if(u<0||v<0||u+1>=map.size||v+1>=map.size)return 1;
   const t=a-u,s=b-v,i=v*map.size+u,k=i+map.size;
-  const h=y+.137,p=map.data;
+  const h=y+(map.bias??.137),p=map.data;
   const shadow=((p[i]>h?1-t:0)+(p[i+1]>h?t:0))*(1-s)+((p[k]>h?1-t:0)+(p[k+1]>h?t:0))*s;
   return 1-.398*shadow;
 }

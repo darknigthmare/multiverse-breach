@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lightPart } from '../src/game/watch/lanternState.js';
-import { watchPlan } from '../src/game/watch/round.js';
+import routes from '../src/game/districtRoutes.json' with {type:'json'};
+import { roomPlan } from '../src/game/watch/roomPlans.js';
+import { roomArticulate } from '../src/game/watch/roomMotion.js';
+import { buildWatchRoom } from '../src/game/watch/roomHall.js';
+import { deskCamera,dialCircles,pickDial } from '../src/game/watch/roomView.js';
+import { watchPlan,watchNeedles } from '../src/game/watch/round.js';
 import { buildWatchStreet,waterLine } from '../src/game/watch/streets.js';
 import { placePoint } from '../src/game/watch/mesh.js';
 import { watchView,watchLight,walkEye,projectWatchPoint } from '../src/game/watch/view.js';
-import { watchInstances } from '../src/game/watch/software.js';
+import { watchInstances,watchGBuffer,rasterWatch } from '../src/game/watch/software.js';
 import { watchLightField } from '../src/game/watch/lighting.js';
 import { materialTile } from '../src/game/sceneOptics.js';
 import { initialTier } from '../src/game/graphicsProfile.js';
@@ -161,6 +166,82 @@ test('Changing the street flame switches handles, lights and barriers in both GL
       }else assert.ok(gl.audit().calls-n>=draws*3+2);
     }
     renderer.dispose();
+    assert.equal(gl.audit().live,0);
+  }
+});
+
+test('The three physical needles are visible and selectable on every machine, including the aerial and planters',()=>{
+  const sizes=[[320,182],[390,273],[331,344],[612,654],[721,482],[918,357]];
+  const seen=new Set();
+  for(const world of Object.keys(routes)){
+    if(seen.size===10)break;
+    const plan=watchPlan(world);
+    if(plan.street.view.room||plan.posts.every(post=>seen.has(post.code)))continue;
+    const street=buildWatchStreet(plan);
+    for(const post of plan.posts){
+      if(seen.has(post.code))continue;
+      seen.add(post.code);
+      const room=roomPlan(plan,post),hall=buildWatchRoom(street,room);
+      const items=watchInstances(hall),{eye,pitch}=deskCamera(room);
+      const day=watchLight(hall,10,false,{gameSky:'day'});
+      assert.equal(day.weather,null);
+      for(const [w,h] of sizes){
+        const view=watchView(eye,0,pitch,w,h),buffer=watchGBuffer(w,h);
+        rasterWatch(buffer,items,view,day,null);
+        const circles=dialCircles(room,w,h);
+        for(const [i,{x,y,r}] of circles.entries()){
+          assert.ok(Math.min(x-r,y-r,w-x-r,h-y-r)>1);
+          assert.equal(pickDial(room,w,h,x,y),i);
+          for(let j=0;j<20;j++){
+            const u=Math.floor(x+r*.719*Math.sin(j*Math.PI/10));
+            const v=Math.floor(y+r*.719*Math.cos(j*Math.PI/10));
+            const d=1/buffer.depth[u+v*w];
+            assert.ok(d>3.41&&d<4.2,[world,post.code,w,h,i,j,d]);
+          }
+        }
+        assert.equal(pickDial(room,w,h,7,7),-1);
+        assert.equal(pickDial(room,0,h,0,0),-1);
+      }
+    }
+  }
+  assert.equal(seen.size,10);
+});
+
+test('Moving parts upload once on either GL path, with a shallower mirror and its own light field',()=>{
+  const plan=watchPlan('Thalassa Mnémique'),street=buildWatchStreet(plan);
+  const post=plan.posts.find(p=>p.code==='v'),room=roomPlan(plan,post);
+  for(const instanced of [false,true]){
+    const hall=buildWatchRoom(street,room);
+    const zone=watchLightField(hall,watchInstances(hall),192),gl=device(instanced);
+    assert.equal(zone.scale,6);
+    assert.equal(zone.lamps.length,hall.welcome.length);
+    let writes=[];
+    gl.bufferSubData=(_type,offset,data)=>{
+      assert.equal(offset,0);
+      const target=hall.joints.find(m=>m.vertices===data);
+      assert.ok(target);
+      writes.push(target.name);
+    };
+    const textures={zone,atlas:{data:new Uint8ClampedArray(1024*512*4)},detail:materialTile()};
+    const out=buildWatchGL(gl,hall,textures);
+    const {eye,yaw,pitch}=deskCamera(room),view=watchView(eye,yaw,pitch,691,424);
+    const light=watchLight(hall,72,false,{gameSky:'night',gameWeather:'1'});
+    const mirror=watchMirrorView(view,hall.plane);
+    assert.ok(Math.abs((mirror.eye[1]+eye[1])/2-hall.plane)<1e-8);
+    const options={tier:initialTier('quality'),mask:15,still:false,seconds:4,index:0};
+    const draw=()=>out.frame(view,light,options);
+    assert.equal(draw().reflection,345);
+    assert.equal(writes.length,0);
+    const turns=watchNeedles(post.start);
+    turns[1]+=.5;
+    roomArticulate(hall,turns,0,0);
+    draw();draw();
+    assert.deepEqual(writes.sort(),['link-1-0','pointer-1']);
+    writes=[];
+    roomArticulate(hall,turns,1,4,true);
+    draw();
+    assert.deepEqual(writes.sort(),['medallion','stamp-2','tab-0','tab-1']);
+    out.dispose();
     assert.equal(gl.audit().live,0);
   }
 });

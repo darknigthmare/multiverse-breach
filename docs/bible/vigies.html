@@ -19850,7 +19850,7 @@ return {buildWatchStreet,east,rise,south,spacing,waterLine};
 })();
 // src/game/watch/view.js
 const street99=(()=>{
-const {colorRgba,lookAt4,multiply4,perspective4}=street11;
+const {colorRgba,normalize3,lookAt4,multiply4,perspective4}=street11;
 const {frontageAtlas}=street12;
 const {racePanorama}=street14;
 const {sceneDaylight,localAir,raceWeather}=street15;
@@ -19875,7 +19875,15 @@ function watchLight(scene,seconds,still,data){
   const {track,paint}=scene;
   const air=localAir[track.universe]||raceWeather[track.environment.theme];
   const sky=colorRgba(paint.sky).slice(0,3),haze=colorRgba(paint.haze).slice(0,3);
-  const light=sceneDaylight(sky,haze,air,seconds,still,data);
+  const light=sceneDaylight(sky,haze,scene.room?null:air,seconds,still,data);
+  if(scene.room){
+    // A pitched skylight and a warm work lamp keep the dial faces usable
+    // at night. The clock outside continues to drive the colour of the sky.
+    const [u,h,v]=light.sun;
+    light.sun=normalize3([u*.69-.365,.821+h*.42,.894+v*.49]);
+    const fill=[1.193,1.158,1.121];
+    light.light=light.light.map((x,k)=>x*.328+fill[k]*.672);
+  }
   light.haze=light.haze.map((n,k)=>n*.84+light.sky[k]*.16);
   return light;
 }
@@ -20096,8 +20104,8 @@ const lightExtent=256;
 // A top-down contact field and a directional height buffer share the
 // triangle scan converter. Both work in metres, including the actual
 // decorative overhangs. Objects below the light plane cannot cast upward.
-function lightHeights(instances,size,sun=[0,1,0]){
-  const sx=sun[0]/sun[1],sz=sun[2]/sun[1],scale=size/lightExtent,off=(size-1)/2;
+function lightHeights(instances,size,sun=[0,1,0],extent=lightExtent){
+  const sx=sun[0]/sun[1],sz=sun[2]/sun[1],scale=size/extent,off=(size-1)/2;
   const data=new Float32Array(size*size).fill(-10);
   const x=new Float64Array(3),y=x.slice(),z=x.slice();
   for(const item of instances){
@@ -20127,10 +20135,11 @@ function lightHeights(instances,size,sun=[0,1,0]){
       }
     }
   }
-  return {size,data,sx,sz,scale,off};
+  return {size,data,sx,sz,scale,off,bias:Math.max(.027,.137*extent/lightExtent)};
 }
 
 function watchLamps(scene,phase=0){
+  if(scene.room)return scene.welcome;
   const lights=scene.lamps.map(([x,y,z])=>[x,y,z,6.65,0]);
   const {plan}=scene,s=plan.street;
   for(const tile of s.bridges)lights.push([east(tile),s.height[tile]*rise+2.9,south(tile),7.3,1]);
@@ -20149,7 +20158,7 @@ function watchLamps(scene,phase=0){
 // R is ambient visibility. GB store warm and cold irradiance. A stores
 // the local roof height, keeping a contact shadow off an upper surface.
 function watchLightField(scene,instances,size=512){
-  const {scale,off,data}=lightHeights(instances,size);
+  const {scale,off,data}=lightHeights(instances,size,undefined,scene.extent);
   const field=new Uint8ClampedArray(size*size*4);
   const narrow=Math.max(1,Math.round(scale*.55)),wide=Math.max(narrow+1,Math.round(scale*1.52));
   for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){
@@ -20176,7 +20185,7 @@ function watchLightField(scene,instances,size=512){
     return {size,scale,off,field:bytes,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
   }
   // Reuse the same contact scan for the two states of the street.
-  const blue=scene.plan.lanterns?illuminate(field.slice(),1):null;
+  const blue=scene.plan.lanterns&&!scene.room?illuminate(field.slice(),1):null;
   const zone=illuminate(field,0);
   if(blue)zone.blue=blue;
   return zone;
@@ -20187,7 +20196,7 @@ function watchShadow(map,x,y,z){
   const u=Math.floor(a),v=Math.floor(b);
   if(u<0||v<0||u+1>=map.size||v+1>=map.size)return 1;
   const t=a-u,s=b-v,i=v*map.size+u,k=i+map.size;
-  const h=y+.137,p=map.data;
+  const h=y+(map.bias??.137),p=map.data;
   const shadow=((p[i]>h?1-t:0)+(p[i+1]>h?t:0))*(1-s)+((p[k]>h?1-t:0)+(p[k+1]>h?t:0))*s;
   return 1-.398*shadow;
 }
@@ -23121,8 +23130,1870 @@ function rasterSize(width,height,profile,ratio=1){
 
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
-// src/game/watch/reflection.js
+// src/game/watch/roomCards.js
 const street122=(()=>{
+const {ridgeWorks}=street91;
+
+// Four fitting bays per room, in order NW, NE, SW, SE. Each list gives
+// five free positions for the side cabinets on that specific floor plan.
+// Their centres are far enough from the console to keep all dials in view.
+const bays={
+  a:[[1,13,23,25,34],[9,19,29,31,42],[77,88,90,100,112],[87,98,96,108,118]],
+  g:[[2,12,22,25,35],[8,20,32,29,41],[77,89,90,101,112],[87,97,96,107,118]],
+  v:[[1,2,11,23,33],[9,20,18,30,43],[79,88,90,100,111],[85,98,96,108,119]],
+  h:[[3,11,13,24,34],[7,21,19,30,42],[78,88,90,100,112],[86,98,96,108,118]],
+  p:[[1,3,12,22,34],[9,7,18,30,42],[77,89,90,99,112],[87,96,98,109,118]],
+  r:[[1,11,14,25,35],[9,21,18,30,41],[78,89,99,101,111],[86,97,109,107,119]],
+  b:[[1,11,22,25,34],[9,19,32,29,42],[79,88,90,100,112],[85,98,96,108,118]],
+  m:[[1,11,23,25,35],[8,18,31,41,43],[79,89,99,101,112],[85,86,96,107,109]],
+  f:[[2,11,23,33,35],[8,21,31,43,41],[90,99,100,111,112],[96,98,108,109,119]],
+  l:[[2,11,13,34,35],[8,21,19,42,41],[78,88,90,100,112],[86,98,96,108,118]]
+};
+
+// The local carpenter's order follows the street map, not the height
+// ranking. Two rounds must lead into the same building on different nights.
+// Each entry selects four bays, a case material and a window silhouette.
+const firstCabinets={
+  loom:['3014 0432 2124','loom','arch'],
+  seals:['0242 3201 4043','folio','lancet'],
+  station:['1203 2224 3304 4412','clock','radius'],
+  expo:['1130 2213 3400','vault','port'],
+  choir:['0314 4431 1213','seed','leaf'],
+  forum:['2402 0403 0231','urn','arch'],
+  debt:['4203 3414 3132','folio','lancet'],
+  moor:['2034 1424 4201','vault','truss'],
+  barque:['4113 0234 1420','urn','radius'],
+  bureau:['3240 2421 4202','folio','screen'],
+  twin:['0131 3003 1403','clock','radius'],
+  voice:['1113 4002 2041','urn','lancet'],
+  bank:['2302 1102 0442','clock','arch'],
+  rental:['3402 2244 4304','vault','screen'],
+  nexus:['1313 3041 0234 4101','lens','radius'],
+  span:['1443 0424 3011','seed','truss'],
+  terraces:['3130 2424 0212','loom','steps'],
+  tide:['1304 3104 4040 2424','lens','port'],
+  valves:['4421 3013 1214','clock','truss'],
+  fleet:['0032 3411 2134','urn','port'],
+  cape:['4410 1103 4241','lens','lancet'],
+  anvil:['0334 0243 4102','vault','arch'],
+  seeds:['2103 3144 1340 4023','seed','leaf'],
+  parade:['4413 3002 4211','loom','screen']
+};
+
+const finishes={
+  metro:['clock','truss'],dream:['lens','leaf'],manor:['folio','lancet'],
+  ruins:['urn','arch'],neon:['vault','screen'],orbital:['lens','radius'],
+  forest:['seed','leaf'],foundry:['vault','truss'],lab:['lens','screen'],
+  frost:['loom','truss'],noir:['clock','lancet'],village:['loom','arch'],
+  citadel:['vault','lancet'],arena:['clock','radius'],harbor:['urn','port'],
+  stage:['loom','radius'],island:['loom','port'],shrine:['folio','screen'],
+  desert:['urn','steps'],highland:['seed','steps'],cavern:['lens','arch'],
+  volcanic:['vault','steps'],garden:['urn','leaf'],meadow:['seed','arch']
+};
+const number=word=>Number.parseInt(word,5);
+
+// Translate the four survey readings of the civic map into corner bays.
+// When two sites want the same four positions, move one shelf at a time
+// along the wall. The two rounds use the same reference survey.
+function addresses(){
+  const used=new Map(Object.keys(bays).map(k=>[k,new Set()]));
+  const table=new Map();
+  for(const [key,[words]] of Object.entries(firstCabinets)){
+    const row=words.split(' ').map(number);
+    for(const [i,n] of row.entries())used.get(ridgeWorks[key][0][i][4]).add(n);
+    table.set(key,row);
+  }
+  for(const [key,[sites]] of Object.entries(ridgeWorks)){
+    if(table.has(key))continue;
+    table.set(key,sites.map(([x,y,h,flame,type],index)=>{
+      const seen=used.get(type),next=sites[(index+1)%sites.length];
+      if(seen.size===625)throw Error('Full workshop floor '+type);
+      const left=(x+h)%5,right=(y+flame)%5;
+      const back=(next[0]+y)%5,front=(next[1]+h+flame)%5;
+      let n=125*left+25*right+5*back+front;
+      while(seen.has(n))n=(n+1)%625;
+      seen.add(n);
+      return n;
+    }));
+  }
+  return table;
+}
+let catalogue;
+function roomCard(view,post){
+  catalogue??=addresses();
+  const key=view.key;
+  const number=catalogue.get(key)[post.index],digits=number.toString(5).padStart(4,'0');
+  const spots=bays[post.code].map((row,i)=>row[Number(digits[i])]);
+  const family=firstCabinets[key]?.slice(1)||finishes[view.biome]||['folio','arch'];
+  return {spots,stock:family[0],opening:family[1],address:digits};
+}
+
+return {roomCard};
+})();
+// src/game/watch/roomOrders.js
+const street123=(()=>{
+// Rebuild with node scripts/bibleCite/layoutRooms.mjs
+const places={
+  "universe-28-days-later":["761","645","735"],
+  "universe-a-nightmare-on-elm-street":["714","276","645"],
+  "universe-asmrz":["436","456","147"],
+  "universe-absolver-downfall":["564","567","246"],
+  "universe-ado":["345","465","617"],
+  "universe-adoprixtoxis":["457","426","645"],
+  "loom":["165","624","417"],
+  "seals":["167","243","517"],
+  "station":["126","357","256","174"],
+  "universe-agony":["574","456","275"],
+  "universe-alien":["157","654","546","614"],
+  "universe-alien-3":["457","564","142"],
+  "universe-alien-resurrection":["745","425","457"],
+  "universe-alien-vs-predator":["547","514","536"],
+  "universe-alien-covenant":["154","425","456"],
+  "universe-alien-romulus":["156","456","576"],
+  "universe-aliens":["476","357","752"],
+  "universe-aliens-vs-predator-requiem":["254","563","467"],
+  "universe-altered-beast":["615","174","647"],
+  "universe-american-dad":["546","615","674"],
+  "universe-angels-fall-first":["671","517","342"],
+  "universe-another":["415","675","653"],
+  "universe-ash-vs-evil-dead":["472","546","621"],
+  "universe-assassin-s-creed":["547","542","537"],
+  "universe-asterix-obelix":["675","756","145"],
+  "universe-atarashii-gakko":["457","317","457"],
+  "universe-atomic-heart":["276","761","574"],
+  "universe-attack-on-titan":["765","537","564"],
+  "universe-aural-vampire":["654","745","657"],
+  "universe-avatar-na-vi":["756","654","764"],
+  "universe-bit-trip":["645","625","475"],
+  "universe-brink":["531","417","765"],
+  "universe-baby-cart":["265","541","426"],
+  "universe-babymetal":["457","567","476"],
+  "universe-back-to-the-future":["657","645","453"],
+  "universe-band-maid":["546","745","754"],
+  "universe-banlieue-13":["564","564","465"],
+  "universe-battle-royale":["564","154","147"],
+  "universe-beat-banger-safe-rhythm-studio":["451","615","146"],
+  "universe-bella-poarch":["576","574","561"],
+  "universe-ben-10":["547","742","724"],
+  "universe-bendy-and-the-ink-machine":["246","567","564"],
+  "universe-beyond-good-evil":["641","145","675"],
+  "universe-bible-black":["564","261","615"],
+  "universe-big-mouth":["467","456","475"],
+  "universe-bigflo-oli":["761","435","456"],
+  "universe-billie-eilish":["456","653","576"],
+  "universe-bioshock":["524","645","571"],
+  "universe-black-eyed-peas":["726","625","456"],
+  "universe-blackpink":["756","745","457"],
+  "universe-blade-runner":["475","317","674"],
+  "universe-blazblue":["765","435","654"],
+  "universe-borderlands":["476","714","376"],
+  "universe-borderlands-2":["456","457","642"],
+  "universe-boruto-naruto-next-generations":["154","546","471"],
+  "universe-boruto-two-blue-vortex":["564","675","425"],
+  "universe-breaking-bad":["341","567","574"],
+  "universe-bring-me-the-horizon":["654","164","634"],
+  "universe-br-tal-legend":["765","476","654"],
+  "universe-buckethead":["476","457","756"],
+  "universe-buckshot-roulette":["145","673","475"],
+  "universe-buffy-the-vampire-slayer":["574","531","741"],
+  "universe-camera-cafe":["461","467","425"],
+  "universe-cells-at-work":["654","543","715"],
+  "universe-chainsaw-man":["245","567","576"],
+  "universe-chappie":["425","674","476"],
+  "universe-charmed":["514","457","614"],
+  "universe-chicken-run":["457","167","456"],
+  "universe-choo-choo-charles":["645","645","415"],
+  "universe-chucky":["765","465","674"],
+  "universe-cloverfield":["657","453","615"],
+  "universe-commando":["756","754","465"],
+  "universe-cool-spot":["753","765","475"],
+  "universe-counter-strike":["617","457","346"],
+  "universe-cowboy-bebop":["276","265","362"],
+  "universe-crash-bandicoot":["653","745","176"],
+  "universe-croc":["726","654","564"],
+  "universe-croc-legend-of-the-gobbos":["657","457","467"],
+  "universe-crypt-of-the-necrodancer":["561","742","576"],
+  "universe-crysis":["146","473","513"],
+  "universe-cthulhu":["547","654","754"],
+  "universe-cuphead":["754","715","465"],
+  "universe-cyberpunk":["645","146","475"],
+  "universe-cyberpunk-edgerunners":["516","412","754"],
+  "universe-daft-punk":["745","513","365"],
+  "universe-daikatana":["546","465","653"],
+  "universe-dandadan":["365","714","352"],
+  "universe-dante-s-inferno":["465","641","561"],
+  "universe-dark-souls":["475","435","147"],
+  "universe-day-of-the-dead":["156","356","574"],
+  "universe-dead-rising":["274","561","654"],
+  "universe-dead-space":["164","426","514"],
+  "universe-dead-by-daylight":["654","462","564"],
+  "universe-deadman-wonderland":["256","741","456"],
+  "universe-deadmau5":["753","516","724"],
+  "universe-death-note":["735","752","172"],
+  "universe-defiance":["564","156","526"],
+  "universe-demon-slayer":["546","647","417"],
+  "universe-deponia":["673","647","136"],
+  "universe-despicer":["426","635","614"],
+  "universe-deus-ex":["375","712","146"],
+  "universe-devil-may-cry":["564","457","574"],
+  "universe-devilman":["567","745","123"],
+  "universe-die-antwoord":["573","657","516"],
+  "universe-digimon":["457","475","645"],
+  "universe-digimon-celestial-rift":["614","537","147"],
+  "universe-digital-circus":["514","654","623"],
+  "universe-dino-crisis":["647","456","537"],
+  "universe-discipline-the-record-of-a-crusade":["564","437","645"],
+  "universe-discworld":["241","514","563"],
+  "universe-disenchantment":["476","567","746"],
+  "universe-doom":["654","147","516"],
+  "universe-doom-sweeper-safe-apocalypse":["451","467","456"],
+  "universe-dragon-ball-z":["216","745","456"],
+  "universe-duke-nukem":["647","136","174"],
+  "universe-dungeon-meshi":["736","465","675"],
+  "universe-dynamite-duke":["743","467","456"],
+  "universe-e-y-e-divine-cybermancy":["647","654","754"],
+  "universe-early-edition":["756","234","645"],
+  "universe-earthworm-jim":["765","265","547"],
+  "universe-ecco-the-dolphin":["614","645","452"],
+  "universe-elfen-lied":["756","725","475"],
+  "universe-elvira":["572","164","675"],
+  "universe-eminem":["547","465","451"],
+  "universe-evil-dead":["134","436","467"],
+  "universe-evil-dead-2013":["176","735","164"],
+  "universe-evolution":["456","453","467"],
+  "universe-evolution-the-animated-series":["641","642","356"],
+  "universe-evolve":["245","765","456"],
+  "universe-exit-8":["654","164","754"],
+  "universe-extreme-ghostbusters":["475","574","416"],
+  "universe-f-e-a-r":["451","534","764"],
+  "universe-fallout":["745","635","723"],
+  "universe-famille-pirate":["764","471","654"],
+  "universe-family-guy":["547","754","654"],
+  "universe-fantomas":["465","756","724"],
+  "universe-final-fantasy-vii":["624","645","435"],
+  "universe-final-fantasy-viii":["156","764","614"],
+  "universe-final-fantasy-xiii":["467","247","132"],
+  "universe-final-fantasy-xv":["164","657","745"],
+  "universe-finding-frankie":["416","726","657"],
+  "universe-flashback":["675","457","457"],
+  "universe-freddi-fish":["516","426","745"],
+  "universe-friday-the-13th":["715","654","746"],
+  "universe-frieren-beyond-journeys-end":["526","754","461"],
+  "universe-from":["754","245","536"],
+  "universe-fullmetal-alchemist":["457","415","546"],
+  "universe-futurama":["453","456","465"],
+  "universe-gtfo":["165","547","365"],
+  "universe-gantz":["643","527","276"],
+  "universe-gears-of-war":["534","765","754"],
+  "universe-gex":["374","413","457"],
+  "universe-ghost":["163","654","645"],
+  "universe-ghost-in-the-shell":["154","654","456"],
+  "universe-ghostbusters":["654","741","764"],
+  "universe-ghosts-of-mars":["547","567","715"],
+  "universe-goat-simulator":["456","456","467"],
+  "universe-godzilla":["764","127","457"],
+  "universe-godzilla-the-animated-series":["745","164","247"],
+  "universe-goemon-s-great-adventure":["675","745","164"],
+  "universe-gorillaz":["416","416","174"],
+  "universe-gremlins":["457","654","471"],
+  "universe-guilty-gear":["274","472","542"],
+  "universe-guitar-hero":["654","136","514"],
+  "universe-gunnm":["573","672","427"],
+  "universe-guns-n-roses":["475","542","562"],
+  "universe-gushing-over-magical-girls-safe-adult-reinterpretation":["475","356","426"],
+  "universe-h2g2":["476","675","546"],
+  "universe-hawken":["726","467","415"],
+  "universe-hitman-world-of-assassination":["645","564","415"],
+  "universe-half-life":["641","465","675"],
+  "universe-halloween":["475","427","657"],
+  "universe-halo":["312","357","764","547"],
+  "universe-happy-wheels":["547","471","156"],
+  "universe-harry-potter":["465","465","471"],
+  "universe-haydee-safe-adaptation":["746","561","173"],
+  "universe-hazbin-hotel":["647","341","561"],
+  "universe-heart-eyes":["764","135","657"],
+  "universe-heart-of-darkness":["415","635","742"],
+  "universe-heavy-metal-2000":["145","754","546"],
+  "expo":["612","475","257"],
+  "universe-hell-house-llc":["675","724","526"],
+  "universe-hellblade-senua-s-sacrifice":["651","451","351"],
+  "universe-hello-neighbor":["261","754","451"],
+  "universe-hellraiser":["615","456","465"],
+  "universe-helluva-boss":["564","561","651"],
+  "universe-hexen":["653","214","645"],
+  "universe-home-alone":["571","351","765"],
+  "universe-horizon-zero-dawn":["465","435","741"],
+  "universe-hoshi":["657","573","176"],
+  "universe-hotline-miami":["437","647","246"],
+  "universe-house-of-1000-corpses":["457","567","645"],
+  "universe-house-of-the-dead":["467","654","471"],
+  "universe-house-of-the-dead-2":["641","415","625"],
+  "universe-house-of-the-dead-3":["245","547","145"],
+  "universe-how-to-make-a-monster":["652","147","654"],
+  "universe-ice-age":["672","547","145"],
+  "choir":["146","751","472"],
+  "forum":["517","623","471"],
+  "universe-indila":["576","465","573"],
+  "debt":["475","614","276"],
+  "universe-inside-out":["745","741","475"],
+  "universe-insidious":["165","165","647"],
+  "universe-interstellar-marines":["456","427","631"],
+  "universe-inuyashiki":["147","475","453"],
+  "universe-invincible":["654","641","576"],
+  "universe-iron-sky":["645","546","314"],
+  "moor":["157","627","516"],
+  "universe-italian-brainrot":["416","465","654"],
+  "universe-jersey-devil":["256","564","657"],
+  "universe-jet-set-radio":["647","716","453"],
+  "universe-jojo-s-bizarre-adventure":["546","147","261"],
+  "universe-john-wick":["415","615","546"],
+  "universe-joker-new-52":["746","465","561"],
+  "universe-kaamelott":["547","546","546"],
+  "universe-karune-cal":["146","635","371"],
+  "universe-kazaam":["453","457","457"],
+  "barque":["672","415","347"],
+  "universe-kill-bill":["154","754","465"],
+  "universe-killer-instinct":["475","654","456"],
+  "universe-killer-tomatoes-from-outer-space":["657","475","467"],
+  "universe-killing-floor-2":["456","147","172"],
+  "universe-killzone":["753","456","356"],
+  "universe-korn":["574","645","546"],
+  "universe-kung-pow":["576","457","645"],
+  "universe-kyary-pamyu-pamyu":["645","356","147"],
+  "universe-la-casa-de-papel":["564","674","426"],
+  "universe-la-cite-de-la-peur":["674","745","465"],
+  "universe-la-petite-histoire-de-france":["476","354","174"],
+  "universe-lady-gaga":["476","546","365"],
+  "universe-ladybaby":["175","476","546"],
+  "universe-land-of-the-dead":["475","456","627"],
+  "universe-last-action-hero":["746","465","743"],
+  "universe-le-cinqui-me-element":["475","547","574"],
+  "universe-le-donjon-de-naheulbeuk":["645","457","417"],
+  "universe-left-4-dead":["154","475","165"],
+  "universe-legacy-of-kain":["645","574","762"],
+  "universe-les-aventures-de-saturnin":["567","576","274"],
+  "universe-les-aventuriers-du-survivaure":["645","756","561"],
+  "universe-les-chevaliers-du-fiel":["675","561","175"],
+  "universe-les-inconnus":["176","564","731"],
+  "universe-les-kassos":["674","465","674"],
+  "universe-les-tuche":["671","574","765"],
+  "universe-les-visiteurs":["564","654","365"],
+  "universe-les-visiteurs-du-futur":["764","765","635"],
+  "universe-les-zinzins-de-l-espace":["456","547","615"],
+  "universe-like-a-dragon":["651","654","456"],
+  "universe-lil-nas-x":["516","735","245"],
+  "universe-lilo-stitch":["657","537","764"],
+  "universe-linkin-park":["546","245","675"],
+  "universe-little-big":["574","672","645"],
+  "universe-littlebigplanet":["654","647","765"],
+  "universe-lost-planet-2":["352","614","756"],
+  "universe-m3gan":["564","546","754"],
+  "universe-mdk":["415","267","475"],
+  "universe-mad-max":["764","672","746"],
+  "universe-mad-max-fury-road":["174","547","265"],
+  "universe-magic-jack":["145","764","576"],
+  "universe-magicka":["516","274","674"],
+  "universe-malcolm-in-the-middle":["574","265","475"],
+  "universe-man-with-a-mission":["574","417","746"],
+  "bureau":["645","741","562"],
+  "universe-marathon":["541","417","425"],
+  "universe-marble-hornets":["571","457","425"],
+  "universe-marilyn-manson":["524","157","156"],
+  "universe-mars-attacks":["746","267","657"],
+  "universe-marvel-zombies-mcu-animation":["465","465","476"],
+  "universe-mashle":["647","714","146"],
+  "universe-mass-effect":["216","274","561"],
+  "universe-max-payne-2":["765","674","647"],
+  "universe-medievil":["146","675","614"],
+  "universe-meet-the-feebles":["625","475","645"],
+  "universe-men-in-black":["356","564","572"],
+  "twin":["512","573","145"],
+  "universe-metal-gear":["536","546","465"],
+  "universe-metal-gear-rising":["124","174","751"],
+  "universe-metal-slug":["564","742","745"],
+  "universe-metal-hellsinger":["756","563","514"],
+  "universe-michael-jackson":["475","651","764"],
+  "universe-minecraft":["735","375","627","645"],
+  "universe-minions":["674","264","562"],
+  "universe-mirror-s-edge":["542","437","267"],
+  "universe-moonwalker":["514","741","456"],
+  "universe-mr-bean":["457","627","734"],
+  "universe-murder-drones":["745","457","645"],
+  "voice":["347","651","274"],
+  "bank":["627","517","463"],
+  "universe-naruto":["546","645","645","736"],
+  "universe-naruto-shippuden":["361","541","643"],
+  "universe-natural-selection-2":["756","457","576"],
+  "universe-necronomicon":["456","576","475"],
+  "universe-negima":["746","476","467"],
+  "universe-nemesis-awaken-realms":["375","647","146"],
+  "universe-neon-genesis-evangelion":["456","241","475"],
+  "rental":["641","756","214"],
+  "nexus":["576","427","156","472"],
+  "universe-nicolas-et-pimprenelle":["214","375","654"],
+  "universe-nier":["654","745","645"],
+  "universe-night-of-the-living-dead":["457","543","736"],
+  "universe-nightwish":["514","147","371"],
+  "span":["723","456","175"],
+  "universe-no-man-s-sky":["754","516","476"],
+  "universe-noelle-perna":["547","635","342"],
+  "universe-noob":["517","546","465"],
+  "universe-nyan-cat":["765","456","754"],
+  "universe-oddworld":["372","174","375"],
+  "universe-oggy-et-les-cafards":["517","254","624"],
+  "universe-oliver-tree":["645","576","674"],
+  "universe-one-punch-man":["456","273","467"],
+  "universe-onechanbara":["745","546","451"],
+  "universe-overgrowth":["154","547","614"],
+  "universe-overlord-anime":["654","564","456"],
+  "universe-psy":["674","645","641"],
+  "universe-pubg":["645","375","462"],
+  "universe-palworld":["261","657","764"],
+  "universe-parasite-eve":["475","164","275"],
+  "universe-parasyte":["651","356","564"],
+  "universe-payday":["547","754","714"],
+  "universe-pee-wee":["175","254","645"],
+  "universe-peepoodo-safe-educational-adaptation":["675","617","524"],
+  "universe-phantasmagoria":["457","546","147"],
+  "universe-pingu":["576","746","651"],
+  "universe-pirates-of-the-caribbean":["264","537","635"],
+  "universe-planete-hurlante":["672","416","716"],
+  "universe-plants-vs-zombies":["614","561","762"],
+  "universe-police-squad":["476","457","765"],
+  "universe-poppy-playtime":["654","456","645"],
+  "universe-portal":["475","547","541"],
+  "universe-postal":["764","465","647"],
+  "universe-predator":["745","174","647"],
+  "universe-predator-2":["756","476","146"],
+  "universe-predator-badlands":["754","156","461"],
+  "universe-predator-killer-of-killers":["567","745","425"],
+  "universe-predators":["167","541","164"],
+  "universe-prey":["315","547","654"],
+  "universe-prey-2006":["345","546","745"],
+  "universe-prometheus":["624","567","653"],
+  "universe-psycho-pass":["641","154","614"],
+  "universe-puppet-master":["562","475","537"],
+  "universe-putt-putt":["465","375","145"],
+  "universe-quake":["245","264","471"],
+  "universe-queen-bee":["417","567","164"],
+  "universe-r-e-p-o":["154","145","517"],
+  "universe-rec":["674","365","457"],
+  "universe-rrrrrrr":["356","456","574"],
+  "universe-rambo":["256","564","726"],
+  "universe-rammstein":["675","657","246"],
+  "universe-rayman":["745","574","754"],
+  "universe-re-animator":["127","674","475"],
+  "universe-red-faction":["625","753","674"],
+  "universe-redneck-rampage":["516","465","326"],
+  "universe-reflets-d-acide":["567","674","452"],
+  "universe-remember-me":["564","126","465"],
+  "universe-repo-the-genetic-opera":["157","645","564"],
+  "universe-resident-evil":["465","547","762"],
+  "universe-richard-au-pays-des-livres-magiques":["416","753","247"],
+  "universe-rick-morty":["614","457","256"],
+  "universe-rick-astley":["574","546","746"],
+  "universe-ristar":["246","736","451"],
+  "universe-rival-schools":["546","457","725"],
+  "universe-rob-zombie":["674","574","465"],
+  "universe-robocop":["364","475","247"],
+  "universe-rock-of-ages":["263","465","543"],
+  "universe-rocky":["675","645","632"],
+  "universe-rocky-horror-picture-show":["564","357","456"],
+  "universe-roger-rabbit":["765","765","267"],
+  "universe-rosario-vampire":["725","675","467"],
+  "universe-rubber":["627","176","457"],
+  "universe-rugrats":["574","567","526"],
+  "universe-rurouni-kenshin":["765","534","574"],
+  "universe-scp-foundation":["465","456","164"],
+  "universe-superhot":["546","564","674"],
+  "universe-sam-max":["452","265","547"],
+  "universe-samantha-oups":["456","625","754"],
+  "universe-sanctum":["641","653","347"],
+  "universe-sartorius-stedim-biotech":["275","546","526"],
+  "universe-sausage-party":["456","752","456"],
+  "universe-saw":["674","754","645"],
+  "universe-scary-movie":["715","654","741"],
+  "universe-seaman":["547","654","765"],
+  "universe-secret-of-monkey-island":["654","465","751"],
+  "universe-serious-sam":["764","341","641"],
+  "universe-shadow-man":["546","425","467"],
+  "universe-shaka-ponk":["416","314","456"],
+  "universe-shakira":["746","451","572"],
+  "universe-sharknado":["746","213","524"],
+  "universe-shaun-of-the-dead":["467","652","245"],
+  "universe-silent-hill":["165","564","475"],
+  "universe-silent-hill-f":["567","514","756"],
+  "universe-sinister":["347","674","467"],
+  "universe-siren-head":["567","612","536"],
+  "universe-skibidi":["576","762","465"],
+  "universe-skrillex":["365","453","567"],
+  "universe-skullgirls":["764","724","157"],
+  "universe-skyline":["657","754","532"],
+  "universe-slender-man":["475","645","645"],
+  "universe-small-soldiers":["751","417","567"],
+  "universe-solar-opposites":["476","571","456"],
+  "universe-soldier-of-fortune":["467","546","425"],
+  "universe-solo-leveling":["657","126","754"],
+  "universe-sonic":["472","162","724","475"],
+  "universe-soul-calibur":["527","347","536"],
+  "universe-spawn":["753","147","657"],
+  "universe-spermageddon":["247","231","417"],
+  "universe-spider-the-video-game":["764","746","542"],
+  "universe-splatterhouse":["746","467","465"],
+  "universe-splice":["467","357","765"],
+  "universe-spoof-movie":["461","754","654"],
+  "universe-spy-fox":["746","654","416"],
+  "universe-spy-kids":["564","146","741"],
+  "universe-spy-x-family":["546","347","745"],
+  "universe-spyro":["421","345","735"],
+  "universe-squid-game":["654","564","425"],
+  "universe-squirrel-with-a-gun":["753","154","725"],
+  "universe-stan-helsing":["164","375","765"],
+  "universe-star-wars":["476","614","564","365"],
+  "universe-stargate":["516","746","465","147"],
+  "universe-stargate-atlantis":["316","457","564","352"],
+  "universe-stargate-infinity":["457","543","564"],
+  "universe-stargate-universe":["615","576","456","417"],
+  "universe-starship-troopers":["264","254","417"],
+  "universe-steins-gate":["531","541","574"],
+  "universe-stellar-dream-safe-colony-mission":["415","743","726"],
+  "universe-stranger-things":["546","745","654"],
+  "universe-streets-of-rage":["465","457","164"],
+  "universe-sub-urban":["635","475","756"],
+  "universe-subverse-safe-galactic-rebellion":["146","617","527"],
+  "universe-super-meat-boy":["546","475","563"],
+  "universe-superhero-movie":["654","456","674"],
+  "universe-sword-art-online":["641","763","517"],
+  "universe-sword-art-online-gun-gale-online":["453","576","435"],
+  "universe-system-of-a-down":["645","756","674"],
+  "universe-tail-concerto":["574","547","514"],
+  "universe-tanya-the-evil":["416","475","745"],
+  "terraces":["147","526","724"],
+  "universe-team-fortress-2":["146","547","154"],
+  "universe-teen-titans":["714","674","567"],
+  "universe-tekken":["475","674","564"],
+  "universe-tenacious-d":["516","456","375"],
+  "universe-terminator":["471","547","752"],
+  "universe-terrifier":["675","765","546"],
+  "tide":["572","167","473","657"],
+  "valves":["467","156","642"],
+  "universe-the-amazing-patate-show":["461","537","523"],
+  "universe-the-backrooms-kane-pixels":["267","465","164"],
+  "universe-the-ball":["436","536","546"],
+  "universe-the-batman-who-laughs":["614","754","674"],
+  "universe-the-big-bang-theory":["742","456","734"],
+  "universe-the-binding-of-isaac-rebirth":["365","456","654"],
+  "universe-the-brave-little-toaster":["536","756","654"],
+  "universe-the-collector":["547","564","654"],
+  "universe-the-conjuring":["735","574","546"],
+  "universe-the-creator":["425","765","475"],
+  "fleet":["175","342","572"],
+  "universe-the-da-vinci-code":["657","475","567"],
+  "universe-the-dark-knight":["546","627","574"],
+  "universe-the-darkness":["154","654","674"],
+  "cape":["274","571","657"],
+  "universe-the-expendables":["547","674","637"],
+  "universe-the-forest":["175","615","126"],
+  "universe-the-grudge":["156","325","645"],
+  "universe-the-horribly-slow-murderer":["457","732","564"],
+  "universe-the-last-of-us":["654","456","746"],
+  "universe-the-lord-of-the-rings":["351","465","674"],
+  "universe-the-matrix":["746","614","756"],
+  "universe-the-mummy":["654","746","475"],
+  "universe-the-predator":["546","675","654"],
+  "universe-the-purge":["654","532","741"],
+  "universe-the-ring":["657","476","546"],
+  "universe-the-silence-of-the-lambs":["674","534","742"],
+  "universe-the-simpsons":["421","513","546"],
+  "universe-the-smurfs":["154","426","674"],
+  "universe-the-surge":["671","475","465"],
+  "universe-the-texas-chain-saw-massacre":["647","465","547"],
+  "universe-the-thing":["756","456","541"],
+  "universe-the-truman-show":["567","354","475"],
+  "universe-the-walking-dead-telltale":["745","764","574"],
+  "universe-the-weeknd":["654","457","354"],
+  "universe-the-wild-thornberrys":["456","657","741"],
+  "universe-them":["251","546","471"],
+  "universe-tintin":["615","465","764"],
+  "universe-titanfall-2":["326","457","156"],
+  "universe-tokyo-ghoul":["145","764","743"],
+  "universe-tom-clancy-s-splinter-cell":["245","435","764"],
+  "universe-tomb-raider":["576","754","154"],
+  "universe-tomba":["641","467","645"],
+  "universe-tommy-heavenly6":["456","534","625"],
+  "universe-torbahead":["657","146","276"],
+  "universe-toxic-avenger":["645","541","456"],
+  "universe-toy-soldiers":["476","453","645"],
+  "universe-tremors":["645","475","463"],
+  "universe-trololo":["174","543","762"],
+  "universe-turok":["462","745","453"],
+  "universe-twisted-metal":["376","235","146"],
+  "universe-t-l-chat":["465","147","641"],
+  "universe-ultra-vomit":["754","542","576"],
+  "universe-universal-soldier":["726","764","635"],
+  "universe-unreal":["546","351","674"],
+  "universe-unreal-tournament":["453","745","567"],
+  "universe-unreal-tournament-2004":["476","752","754"],
+  "universe-uzumaki":["564","564","547"],
+  "anvil":["412","617","547"],
+  "universe-velocipastor":["742","576","461"],
+  "seeds":["417","624","576","725"],
+  "universe-virus":["762","715","564"],
+  "universe-vocaloid":["461","675","672"],
+  "universe-voyage-de-chihiro":["567","746","425"],
+  "universe-wakfu":["764","576","145"],
+  "universe-wallace-gromit":["456","456","746"],
+  "universe-war-of-the-worlds":["645","765","547"],
+  "universe-warhammer-40-000-space-marine":["516","716","657"],
+  "universe-within-temptation":["457","547","546"],
+  "universe-wolfenstein":["154","563","765"],
+  "universe-woodruff":["754","564","746"],
+  "universe-worms":["564","563","654"],
+  "universe-wrong-turn":["715","126","435"],
+  "universe-yakuza":["465","475","154"],
+  "parade":["624","367","425"],
+  "universe-yu-gi-oh":["645","342","475"],
+  "universe-zak-et-crysta":["714","562","546"],
+  "universe-zero-escape-the-nonary-games":["174","641","345"],
+  "universe-zombi":["546","465","546"],
+  "universe-zombies-ate-my-neighbors":["542","264","354"],
+  "universe-zootopia":["741","547","746"],
+  "universe-zorro":["654","145","547"]
+};
+
+return {places};
+})();
+// src/game/watch/roomPlans.js
+const street124=(()=>{
+const {roomCard}=street122;
+const {places}=street123;
+
+// The three displays are real stops, one tile from the visitor. The
+// operator stands at @ facing north. # is the instrument and its handrail.
+// Each diagram is drawn from the viewpoint of a player entering the room.
+const layouts={
+  // Aerial. The insulated aisle encircles the mast.
+  a:[
+    'c...oLo...c',
+    '.o.......o.',
+    '....+++....',
+    '.+.#####.+.',
+    'R+.#####.+S',
+    '.+.#####.+.',
+    '....ooo....',
+    '.o.......o.',
+    '.....@.....',
+    '..c.....c..',
+    'c...+++...c'
+  ],
+  // Winch. Two elevated loading docks straddle the rope well.
+  g:[
+    'oo++...++oo',
+    'R++..S..++c',
+    '.++.....++.',
+    'c..#####..o',
+    '...#####..L',
+    '.o.#####...',
+    '...o...o.c.',
+    '.c.......c.',
+    '...+.@.+...',
+    'o..+...+..o',
+    'cc.......cc'
+  ],
+  // Sluice gates. Galleries on both sides of two open water channels.
+  v:[
+    'o..~~S~~..o',
+    '..+.....+..',
+    '.++o...o++.',
+    '.~.#####.~.',
+    'L~.#####.~R',
+    '.~.#####.~.',
+    '.~.......~.',
+    '...+...+...',
+    '.o.+.@.+.o.',
+    '...+...+...',
+    'c..~...~..c'
+  ],
+  // Hearth. A refractory passage behind three alternating chimney stacks.
+  h:[
+    'oc..oLo..co',
+    '...........',
+    '.o..o.o..o.',
+    '..+#####+..',
+    'S.+#####+.c',
+    '..+#####+..',
+    '.o.......o.',
+    'o..cc.cc..R',
+    '.....@.....',
+    'c..+...+..c',
+    'oo.......oo'
+  ],
+  // Press. Staggered storage banks for the plates.
+  p:[
+    'c...cc..o.S',
+    '.+o....++..',
+    '.++..c.++o.',
+    'c..#####...',
+    'o..#####..R',
+    '...#####..o',
+    '.cc.....+..',
+    '....+...++.',
+    'o.+..@...o.',
+    '..+.c..c...',
+    'L...oo...cc'
+  ],
+  // Clock. Four cardinal bays around the escapement.
+  r:[
+    'o..++R++..o',
+    '.o..+++..o.',
+    '...........',
+    '+..#####..+',
+    '++.#####.++',
+    'S+.#####.+L',
+    '++.......++',
+    '+..o...o..+',
+    '..o..@..o..',
+    '.o.......o.',
+    'o...ccc...o'
+  ],
+  // Chimes. An upper choir and two open aisles.
+  b:[
+    'o+c++S++c+o',
+    '.+++++++++.',
+    '..o.....o..',
+    '.+.#####.+.',
+    '.o.#####.o.',
+    '.+.#####.+.',
+    '.o.......o.',
+    '.+..o.o..+.',
+    '.o...@...o.',
+    '.+..c.c..+.',
+    'R+..o.o..+L'
+  ],
+  // Mirror. The diagonal path turns around two dark basins.
+  m:[
+    'o.L.++...~o',
+    '.+.+++..~~p',
+    '..+.......S',
+    'o..#####..+',
+    '~~.#####.+.',
+    '~~.#####.o.',
+    '~~......+..',
+    '~~..o..+..c',
+    'R....@.o...',
+    '.+..+....o.',
+    'o.++...~~~o'
+  ],
+  // Canopy. Planting beds and the irrigation walk.
+  f:[
+    'p~..pRp..~p',
+    '.~.......~.',
+    '...p...p...',
+    '.+.#####.+.',
+    'p+.#####.+p',
+    '.+.#####.+.',
+    '..~.....~..',
+    'p.~..p..~.S',
+    '.....@.....',
+    '.+p..~..p+.',
+    'L+..p~p..+p'
+  ],
+  // Ledger. A reading room behind the index shelves.
+  l:[
+    'c..c.L.c..c',
+    '...c...c...',
+    'R....o....c',
+    'c..#####..c',
+    '..+#####+..',
+    '.c+#####+c.',
+    '..+.....+..',
+    'c.+c...c.+S',
+    '..+..@..+..',
+    'c.o.....o.c',
+    'cc..ccc..cc'
+  ]
+};
+
+const roomStep=1.4;
+const roomWidth=11;
+const roomX=tile=>(tile%11-5)*roomStep;
+const roomZ=tile=>(Math.floor(tile/11)-5)*roomStep;
+const roomY=(room,tile)=>room.map[tile]==='+'?.34:0;
+const displays='SLR';
+const roomWalkable=cell=>cell==='.'||cell==='+'||cell==='@';
+function roomNext(tile,direction){
+  const u=tile%11,v=Math.floor(tile/11);
+  const x=u+[0,1,0,-1][direction],y=v+[-1,0,1,0][direction];
+  return x>=0&&x<11&&y>=0&&y<11?x+y*11:-1;
+}
+
+function roomPlan(plan,post,selection){
+  if(!post||!Object.hasOwn(layouts,post.code))return null;
+  const rows=layouts[post.code];
+  const card=roomCard(plan.street.view,post);
+  const floor=rows.join('').split('');
+  for(const spot of card.spots)floor[spot]='k';
+  const order=selection||places[plan.street.view.key]?.[post.index];
+  if(!order||order.length!==3||!(/^[1-7]{3}$/.test(order))||new Set(order).size!==3)return null;
+  const slots=[...Array.from(displays,k=>floor.indexOf(k)),...card.spots];
+  for(const at of slots)floor[at]='k';
+  for(let i=0;i<3;i++)floor[slots[Number(order[i])-1]]=displays[i];
+  const map=floor.join('');
+  const start=map.indexOf('@');
+  const stops=Array.from(displays,k=>map.indexOf(k));
+  const steps=new Int16Array(map.length*4).fill(-1);
+  const nearby=new Int8Array(map.length).fill(-1);
+  const tiles=[];
+  for(let i=0;i<map.length;i++)if(roomWalkable(map[i])){
+    tiles.push(i);
+    for(let d=0;d<4;d++){
+      const n=roomNext(i,d);
+      if(roomWalkable(map[n]))steps[i*4+d]=n;
+      const inspect=stops.indexOf(n);
+      if(inspect!==-1){
+        if(nearby[i]!==-1)return null;
+        nearby[i]=inspect;
+      }
+    }
+  }
+  return {code:post.code,post,world:plan.world,card,map,start,stops,steps,nearby,tiles};
+}
+
+// Return the exact steps to an open tile or to a free side of a display.
+// Walking up to a case never collects it. Inspection is an explicit action.
+function roomRoute(room,from,destination){
+  if(!roomWalkable(room.map[from]))return null;
+  const stand=room.stops.indexOf(destination);
+  if(stand===-1&&!roomWalkable(room.map[destination]))return null;
+  const seen=new Set([from]),queue=[[from,'']];
+  for(let i=0;i<queue.length;i++){
+    const [tile,path]=queue[i];
+    if(stand>=0?room.nearby[tile]===stand:tile===destination)return path;
+    for(let d=0;d<4;d++){
+      const to=room.steps[tile*4+d];
+      if(to<0||seen.has(to))continue;
+      queue.push([to,path+'URDL'[d]]);seen.add(to);
+    }
+  }
+  return null;
+}
+
+return {roomNext,roomStep,roomWalkable,roomX,roomY,roomZ};
+})();
+// src/game/watch/roomSmith.js
+const street125=(()=>{
+const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,mergePlaced,meshBuilder,beam}=street24;
+const {material,mixColor,surface}=street88;
+
+const compassAngle=Math.PI/2;
+const around=(x,y,z,a,r)=>[x+Math.sin(a)*r,y+Math.cos(a)*r,z];
+
+// Relief is cut from matte enamel, polished rims and two readable colours.
+// Keep the district palette for the housing. The pointer and destination
+// use the same pair of signals in every workshop and on the HUD.
+function roomEnamel(p){
+  const enamel=mixColor(p.deep,p.mint,.225);
+  return {...p,enamel,ivory:mixColor(p.trim,'#fffae5',.63),
+    rim:material(mixColor('#feca74',p.brass,.25),surface.brass),
+    iron:material(mixColor(p.base,'#647786',.43),surface.brass),
+    accent:material(mixColor(p.brick,p.amber,.23),surface.brass),
+    dial:mixColor('#10243d',p.ink,.38),steel:mixColor('#305374',p.tile,.35),
+    porcelain:material('#fff3bf',surface.lamp),
+    target:material('#ffb233',surface.lamp),needle:material('#54ffdb',surface.lamp),
+    rose:material('#ff735c',surface.lamp)};
+}
+
+// The instrument faces +Z. This is a true rotation of the vertical
+// primitive, including each triangle normal, winding and front bevel.
+function lathe(m,x,y,z,r,depth,c,n=16,top=r){
+  const first=m.positions.length;
+  cylinder(m,0,0,0,r,depth,c,n,top);
+  const a=m.positions,b=m.normals;
+  for(let i=first;i<a.length;i+=3){
+    const t=a[i+1],ny=b[i+1];
+    a[i]+=x;a[i+1]=y-a[i+2];a[i+2]=z+t;
+    b[i+1]=-b[i+2];b[i+2]=ny;
+  }
+}
+
+// A hollow turned band. No coplanar caps on the dial or on the toothed
+// wheels. Both edges can be seen from the reverse side of a cabinet.
+function ring(m,x,y,z,r,w,h,c,n=24){
+  for(let i=0;i<n;i++){
+    const a=4*compassAngle*i/n,b=4*compassAngle*(i+1)/n;
+    const point=(u,t=0,k=0)=>around(x,y,z+h*k,u,r-w*t);
+    const A=point(a),B=point(b),C=point(b,1),D=point(a,1);
+    const e=point(a,0,1),f=point(b,0,1),g=point(b,1,1),j=point(a,1,1);
+    quad(m,A,B,C,D,c);quad(m,e,j,g,f,c);
+    quad(m,A,e,f,B,c);quad(m,C,g,j,D,c);
+  }
+}
+
+function cog(m,x,y,z,r,p,n=12){
+  const h=.18*r;
+  for(let i=0;i<n;i++){
+    const a=compassAngle*4*i/n;
+    const tip=around(x,y,z,a,r);
+    beam(m,around(x,y,z,a,.848*r),tip,.855*r/n,p.rim);
+  }
+  ring(m,x,y,z-h*.5,.858*r,.14*r,h,p.accent,n*2);
+  ring(m,x,y,z+h*.5,.79*r,.03*r,h*.16,p.rim,n*2);
+  for(let i=0;i<6;i++)beam(m,around(x,y,z,compassAngle*2*i/3,r*.16),
+    around(x,y,z,compassAngle*2*i/3,r*.746),r*.054,p.brass);
+  lathe(m,x,y,z-h*.7,r*.22,h*1.52,p.iron,10);
+  lathe(m,x,y,z+h*.82,r*.14,h*.3,p.rim,6);
+  lathe(m,x,y,z+h*1.12,r*.072,h*.14,p.dial,6);
+}
+
+function star(m,x,y,z,r,c){
+  const high=[x,y+r,z],low=[x,y-r,z],left=[x-r*.72,y,z],right=[x+r*.72,y,z];
+  const tip=[x,y,z+.38*r];
+  for(const [a,b] of [[high,left],[left,low],[low,right],[right,high]])tri(m,a,b,tip,c);
+  quad(m,low,left,high,right,c);
+}
+
+function raisedNumber(m,x,y,z,n,p,scale=1){
+  const w=.051*scale,h=.185*scale;
+  for(let k=0;k<n;k++){
+    const q=x+(k-(n-1)/2)*w*1.74;
+    box(m,q,y-h/2,z,w,h,w*.66,p);
+  }
+}
+
+function radial(m,n,make){
+  const unit=meshBuilder();
+  make(unit);
+  for(let i=0;i<n;i++)mergePlaced(m,unit,0,0,0,4*compassAngle*i/n);
+}
+
+return {around,cog,compassAngle,lathe,radial,raisedNumber,ring,roomEnamel,star};
+})();
+// src/game/watch/roomMotion.js
+const street126=(()=>{
+const {compassAngle}=street125;
+const {watchNeedles}=street109;
+
+// One identity pose for each articulated part. Keep a rest copy only for
+// these pieces, so the software and GPU paths share geometry and never
+// integrate floating-point error across operations.
+function roomJoint(groups,name,make,pivot,shaft,kind='hand',gain=1,shift=0){
+  groups.place(name,make,0,0,0);
+  const model=groups.items.get(name);
+  if(model.poses.length!==1)throw Error('Repeated joint '+name);
+  model.motion={pivot,shaft,kind,gain,shift};
+  model.rest=model.vertices.slice();
+  model.revision=0;
+  model.radius+=Math.hypot(...model.centre.map((a,i)=>a-pivot[i]))+2*Math.abs(gain);
+  model.centre=pivot;
+}
+
+function jointPose(motion,turns,selected,seen,solved){
+  const {kind,shaft,gain,shift}=motion;
+  const q=turns[shaft]*compassAngle;
+  const alpha=q+shift;
+  let roll=0,yaw=0,rise=0;
+  if(kind==='hand')roll=q*gain+shift;
+  else if(kind==='swing')roll=Math.sin(alpha)*gain;
+  else if(kind==='turn')yaw=q*gain+shift;
+  else if(kind==='lift')rise=Math.sin(alpha)*gain;
+  else if(kind==='index')rise=shaft===selected?gain:0;
+  else if(kind==='case')rise=(seen>>shaft)&1?gain:0;
+  else if(kind==='medal')rise=solved?gain:0;
+  return {roll,yaw,rise};
+}
+
+function pivot(model,pose){
+  const {roll,yaw,rise}=pose;
+  const {last,rest,vertices}=model;
+  if(last&&last.roll===roll&&last.yaw===yaw&&last.rise===rise)return false;
+  const [a,b,d]=model.motion.pivot;
+  const c=Math.cos(roll),s=Math.sin(roll),u=Math.cos(yaw),v=Math.sin(yaw);
+  for(let i=0;i<vertices.length;i+=10){
+    const x=rest[i]-a,y=rest[i+1]-b,z=rest[i+2]-d;
+    const nx=rest[i+3],ny=rest[i+4],nz=rest[i+5];
+    const h=c*x+s*y,g=c*nx+s*ny;
+    vertices[i]=a+u*h+v*z;
+    vertices[i+1]=b+c*y-s*x+rise;
+    vertices[i+2]=d+u*z-v*h;
+    vertices[i+3]=u*g+v*nz;
+    vertices[i+4]=c*ny-s*nx;
+    vertices[i+5]=u*nz-v*g;
+  }
+  model.last=pose;
+  model.revision++;
+  return true;
+}
+
+function roomArticulate(scene,turns=watchNeedles(scene.room.post.start),selected=0,seen=0,solved=false){
+  let changed=false;
+  for(const m of scene.joints){
+    const pose=jointPose(m.motion,turns,selected,seen,solved);
+    if(pivot(m,pose))changed=true;
+  }
+  if(changed)scene.revision++;
+  return changed;
+}
+
+return {roomArticulate,roomJoint};
+})();
+// src/game/watch/roomCabinets.js
+const street127=(()=>{
+const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
+const {courtGlass}=street9;
+const {watches}=street109;
+const {roomJoint}=street126;
+const {roomX,roomZ,roomNext,roomWalkable}=street124;
+const {star,lathe,raisedNumber,cog,radial,compassAngle}=street125;
+
+function folio(m,p){
+  box(m,0,.259,0,1.015,1.597,.409,p.brick);
+  for(let j=0;j<3;j++){
+    const y=.326+j*.519;
+    box(m,0,y-.06,0,1.18,.066,.769,p.brass);
+    for(let i=0;i<7;i++){
+      const c=[p.iron,p.brass,p.ivory,p.ink,p.enamel][(i+j*3)%5];
+      const x=(i-3)*.153,w=.119+.012*(i%3);
+      box(m,x,y,0,w,.301+((i+j)%3)*.061,.618,c);
+      box(m,x,y+.193,0,w*.68,.04,.631,i%2?p.trim:p.rim);
+    }
+  }
+  bevel(m,0,1.842,0,1.246,.112,.798,.892,p.rim);
+}
+
+function planter(m,p){
+  cylinder(m,0,.156,0,.336,.516,p.brick,8,.495);
+  cylinder(m,0,.631,0,.514,.118,p.rim,8);
+  cylinder(m,0,.749,0,.446,.09,p.base,8);
+  cylinder(m,0,.797,0,.083,1.061,p.accent,7,.035);
+  radial(m,5,t=>{
+    for(const [h,s] of [[.893,1],[1.281,.711]]){
+      const a=[0,h,0],b=[-.236*s,h+.332,.334*s],c=[.033*s,h+.693*s,.557*s];
+      const d=[.229*s,h+.331,.335*s],e=[0,h+.279,.421*s];
+      tri(t,a,e,b,p.steel);tri(t,b,e,c,p.enamel);
+      tri(t,a,d,e,p.mint);tri(t,e,d,c,p.enamel);
+      beam(t,a,c,.016,p.brass);
+    }
+  });
+  globe(m,0,1.918,0,.16,.263,.153,p.blue,8,4);
+}
+
+function spool(m,p){
+  for(const s of [-1,1]){
+    box(m,s*.469,.239,0,.136,1.672,.423,p.brick);
+    globe(m,s*.464,1.967,0,.09,.109,.089,p.rim,6,3);
+  }
+  for(const y of [.403,1.6])box(m,0,y,0,1.186,.146,.529,p.accent);
+  for(let k=0;k<8;k++){
+    const x=(k-3.5)*.091;
+    box(m,x,.549,0,.072,1.069,.055,[p.ivory,p.trim,p.amber,p.steel][k%4]);
+    for(let j=0;j<4;j++)box(m,x,.61+.24*j,0,.086,.102,.069,k%2?p.iron:p.rim);
+  }
+  beam(m,[-.39,1.028,.138],[.403,1.327,.098],.067,p.brass);
+}
+
+function vault(m,p){
+  box(m,0,.24,0,.958,1.179,.96,p.iron);
+  for(const y of [.242,.843,1.387])box(m,0,y,0,1.015,.082,1.014,p.brass);
+  radial(m,4,t=>{
+    for(const y of [.345,.946]){
+      box(t,0,y,.509,.822,.423,.098,p.dial);
+      box(t,0,y+.045,.558,.733,.331,.05,p.enamel);
+      box(t,0,y+.161,.596,.334,.084,.085,p.rim);
+    }
+  });
+  bevel(m,0,1.468,0,.892,.116,.894,.7,p.steel);
+}
+
+function vessel(m,p){
+  const profile=[[.31,.249],[.195,.372],[.221,.629],[.43,.852],[.49,1.165],
+    [.437,1.293],[.191,1.535],[.14,1.886],[.239,1.966]];
+  for(let k=1;k<profile.length;k++){
+    const [a,y]=profile[k-1],[b,h]=profile[k];
+    cylinder(m,0,y,0,a,h-y,k%3===2?p.rim:k%3===1?p.enamel:p.iron,12,b);
+  }
+  cylinder(m,0,1.966,0,.173,.006,p.dial,12);
+  for(const s of [-1,1]){
+    beam(m,[s*.157,1.692,0],[s*.54,1.475,0],.033,p.rim);
+    beam(m,[s*.54,1.475,0],[s*.395,1.201,0],.031,p.rim);
+  }
+}
+
+function timepiece(m,p){
+  bevel(m,0,.233,0,.86,1.093,.72,.694,p.enamel);
+  box(m,0,1.301,0,.863,.718,.427,p.accent);
+  bevel(m,0,2.018,0,1.018,.244,.727,.486,p.iron);
+  lathe(m,0,1.663,-.291,.334,.582,p.rim);
+  lathe(m,0,1.663,-.304,.293,.608,p.ivory);
+  for(const s of [-1,1]){
+    const z=s*.312;
+    beam(m,[0,1.665,z],[.07,1.906,z],.017,p.ink);
+    beam(m,[0,1.665,z],[-.153,1.728,z],.024,p.ink);
+    box(m,0,.629,z,.058,.694,.137,p.brass);
+    lathe(m,0,.582,z-.092,.164,.184,p.rim,10);
+  }
+}
+
+function lens(m,p){
+  for(let k=0;k<3;k++){
+    const a=4*k*compassAngle/3;
+    beam(m,[.455*Math.cos(a),.218,.455*Math.sin(a)],[0,1.439,0],.054,p.brass);
+  }
+  globe(m,0,1.474,0,.255,.255,.255,p.accent,8,4);
+  lathe(m,0,1.713,-.57,.14,.983,p.iron,10,.254);
+  for(const z of [-.482,-.126,.31])lathe(m,0,1.713,z,.275+z*.098,.078,p.rim,10);
+  lathe(m,0,1.713,.393,.276,.058,p.blue,12);
+}
+const furniture={folio,seed:planter,loom:spool,urn:vessel,clock:timepiece,lens,vault};
+
+function openSide(room,tile){
+  // Face the longest clear run of floor. The display numbers are repeated
+  // on the four sides, so approaching from either aisle is valid.
+  let score=-1,side=0;
+  for(let d=0;d<4;d++){
+    let spot=roomNext(tile,d),length=0;
+    while(spot>=0&&roomWalkable(room.map[spot])){
+      length++;spot=roomNext(spot,d);
+    }
+    if(length>score){score=length;side=d;}
+  }
+  return (2-side)*compassAngle;
+}
+
+function roomCabinet(groups,room,tile,p,kind){
+  const item=kind==='p'?'seed':room.card.stock;
+  const scale=tile===82?.379:kind==='c'?.84:1;
+  groups.place('stock-'+item,m=>{
+    cylinder(m,0,.011,0,.592,.073,p.iron,8);
+    cylinder(m,0,.084,0,.568,.139,p.wall,8,.529);
+    cylinder(m,0,.21,0,.547,.048,p.brass,8);
+    furniture[item](m,p);
+  },roomX(tile),0,roomZ(tile),openSide(room,tile),scale);
+}
+
+function stand(m,p,n){
+  bevel(m,0,.009,0,1.228,.161,1.228,.77,p.wall);
+  box(m,0,.17,0,.896,.616,.896,p.enamel);
+  box(m,0,.776,0,1.053,.091,1.053,p.rim);
+  box(m,0,.866,0,1.151,.092,1.151,p.iron);
+  radial(m,4,t=>{
+    box(t,.412,.18,.447,.049,.595,.071,p.rim);
+    box(t,0,.251,.449,.581,.459,.048,p.dial);
+    raisedNumber(t,0,.484,.485,n,p.porcelain,1.18);
+    box(t,0,.763,.518,.787,.037,.023,p.blue);
+  });
+}
+
+function leaded(m,p,world){
+  const rows=courtGlass(world);
+  box(m,0,1.05,0,1.128,1.128,.104,p.dial);
+  for(const s of [-1,1]){
+    box(m,s*.563,.957,0,.069,1.289,.16,p.rim);
+    box(m,0,1.591+s*.568,0,1.211,.069,.151,p.rim);
+    beam(m,[s*.561,2.214,0],[0,2.556,0],.039,p.brass);
+    star(m,0,2.337,.027*s,.13,p.blue);
+  }
+  for(const [j,row] of rows.entries())for(let i=0;i<9;i++){
+    if(row&(1<<(8-i)))box(m,(i-4)*.111,2.054-j*.111,0,.092,.093,.132,j<3?p.fire:p.blue);
+  }
+}
+
+function train(m,p,code){
+  // Read each column from bottom to top. The three wheels above the
+  // register follow the chosen spindle. The same numbers drive the puzzle.
+  const teeth=watches[code].gears;
+  box(m,0,1.016,0,1.039,1.028,.137,p.dial);
+  for(const s of [-1,1]){
+    box(m,s*.542,.957,0,.063,1.348,.169,p.rim);
+    box(m,0,2.121,0,1.179,.093,.166,p.brass);
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.321*s;
+      raisedNumber(m,x,1.172,.092*s,i+1,p.trim,.588);
+      for(const [j,n] of teeth[i].entries()){
+        const y=1.393+.242*j;
+        if(!n){box(m,x,y,.095*s,.052,.025,.02,p.steel);continue;}
+        const c=n<0?p.rose:n===2?p.fire:p.needle;
+        box(m,x,y,s*.087,.146,.028,.056,c);
+        if(n>0)box(m,x,y-.058,s*.087,.03,.146,.058,c);
+        if(n===2)box(m,x+.104*s,y-.058,s*.087,.031,.146,.054,c);
+      }
+    }
+  }
+  for(const s of [-1,1])cog(m,s*.215,2.268,0,.213,p,8);
+}
+
+function modelAt(street,room,x,z,yaw){
+  const i=street.plan.posts.findIndex(post=>post.index===room.post.index);
+  const object=street.models.find(model=>model.name==='landmark-'+i);
+  const {vertices:v}=object;
+  let radius=0,low=Infinity,high=-Infinity;
+  for(let n=0;n<v.length;n+=10){
+    radius=Math.max(radius,Math.abs(v[n]),Math.abs(v[n+2]));
+    low=Math.min(low,v[n+1]);high=Math.max(high,v[n+1]);
+  }
+  const scale=Math.min(.57/radius,1.586/(high-low));
+  return {...object,name:'maquette',poses:[[x,.962-low*scale,z,yaw,scale]]};
+}
+
+function roomDisplays(groups,room,street,p,lights){
+  for(const [i,tile] of room.stops.entries()){
+    const x=roomX(tile),z=roomZ(tile),yaw=openSide(room,tile);
+    groups.place('pedestal-'+i,m=>stand(m,p,i+1),x,0,z);
+    if(i===0)groups.items.set('maquette',modelAt(street,room,x,z,yaw));
+    if(i===1)groups.place('glass',m=>leaded(m,p,room.world),x,0,z,yaw);
+    if(i===2)groups.place('gears',m=>train(m,p,room.code),x,0,z,yaw);
+    // A counterweight raises a pennant with the display number when
+    // stamped. The flag is visible from every side of the floor.
+    roomJoint(groups,'stamp-'+i,m=>{
+      cylinder(m,x,2.839,z,.021,1.424,p.rim,6);
+      cylinder(m,x,2.954,z,.19,.301,p.iron,8);
+      cylinder(m,x,2.985,z,.197,.229,p.needle,8);
+      cylinder(m,x,2.891,z,.124,.066,p.rim,8,.198);
+      cylinder(m,x,3.257,z,.183,.098,p.rim,8,.039);
+    },[x,3.111,z],i,'case',.411);
+    groups.place('chain',m=>cylinder(m,0,3.824,0,.017,2.231,p.iron,5),x,0,z);
+    lights.push([x,3.1,z,2.68,1,.396]);
+  }
+}
+
+return {roomCabinet,roomDisplays};
+})();
+// src/game/watch/roomConsole.js
+const street128=(()=>{
+const {addBox:box,addCylinder:cylinder,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
+const {watchNeedles}=street109;
+const {roomJoint}=street126;
+const {compassAngle,ring,lathe,around,raisedNumber,star}=street125;
+
+const dialCentres=[-1.42,0,1.42];
+const faceHeight=1.526;
+const dialFace=.452;
+
+function drum(m,x,goal,n,p){
+  const y=faceHeight;
+  lathe(m,x,y,.048,.686,.136,p.iron,32,.638);
+  lathe(m,x,y,.184,.637,.047,p.rim,32,.628);
+  lathe(m,x,y,.231,.624,.038,p.enamel,32,.56);
+  lathe(m,x,y,.269,.559,.062,p.dial,32);
+  ring(m,x,y,.33,.567,.028,.054,p.accent,40);
+  ring(m,x,y,.33,.514,.006,.003,p.ivory,40);
+  ring(m,x,y,.33,.305,.008,.003,p.steel,32);
+  for(let k=0;k<32;k++){
+    const a=compassAngle*k/8,large=k%8===0;
+    const r=large?.379:k%2===0?.441:.463;
+    beam(m,around(x,y,.345,a,r),around(x,y,.345,a,.492),large?.016:.0077,large?p.porcelain:p.brass);
+    if(k%4===0){
+      const [u,v]=around(x,y,.25,a+Math.PI/8,.603);
+      lathe(m,u,v,.24,.021,.022,p.rim,6);
+    }
+    if(large){
+      tri(m,around(x,y,.336,a-.23,.139),around(x,y,.336,a+.23,.139),
+        around(x,y,.336,a,.274),p.steel);
+    }
+  }
+  // An amber notch, with a dark bezel to keep it legible in full sun.
+  const a=goal*compassAngle;
+  for(let i=0;i<2;i++){
+    const angle=i?.181:.219;
+    const tip=around(x,y,.394+i*.009,a,i?.462:.428);
+    const left=around(x,y,tip[2],a-angle,i?.644:.665);
+    const right=around(x,y,tip[2],a+angle,i?.644:.665);
+    tri(m,tip,right,left,i?p.target:p.ink);
+  }
+  box(m,x,.34,.199,.834,.398,.156,p.brass);
+  box(m,x,.375,.264,.766,.324,.069,p.dial);
+  raisedNumber(m,x,.529,.298,n,p.porcelain,1.12);
+  for(const s of [-1,1])star(m,x+s*.292,.535,.303,.046,p.rim);
+}
+
+function pointer(m,x,p){
+  const y=faceHeight;
+  // A deep ridge that can still be read from either aisle.
+  for(const sign of [-1,1]){
+    const a=[x+sign*.068,y+.046,.378];
+    const b=[x,y+.474,.4],c=[x,y,.448];
+    tri(m,a,b,c,sign>0?p.needle:p.blue);
+    tri(m,[x,y-.208,.378],a,c,p.accent);
+  }
+  box(m,x,y-.2,.394,.033,.24,.028,p.brass);
+  lathe(m,x,y-.192,.39,.049,.034,p.rim,8);
+  lathe(m,x,y,.332,.108,.103,p.iron,20,.084);
+  lathe(m,x,y,.436,.079,.031,p.needle,12,.065);
+  lathe(m,x,y,.467,.026,.008,p.porcelain,6);
+}
+
+function counter(m,p){
+  bevel(m,0,.007,-1.34,6.51,.286,3.682,.924,p.wall);
+  box(m,0,.293,-1.393,6.018,.114,3.16,p.brass);
+  box(m,0,.407,-1.473,5.77,1.847,3.016,p.enamel);
+  box(m,0,.788,.07,5.226,1.462,.061,p.dial);
+  for(const x of [-2.734,-2.36,-.709,.709,2.36,2.734]){
+    box(m,x,.414,.092,.057,1.799,.076,p.brass);
+    box(m,x,.899,.134,.021,1.017,.018,Math.abs(x)>2.7?p.blue:p.steel);
+  }
+  for(const y of [.765,2.26])box(m,0,y,.126,5.745,.046,.202,p.iron);
+  for(const s of [-1,1]){
+    const x=s*2.559;
+    for(let i=0;i<8;i++){
+      const y=.797+i*.167;
+      box(m,x,y,.092,.229,.077,.102,i<4?p.blue:p.brick);
+    }
+    for(const z of [-.47,-2.556]){
+      cylinder(m,s*3.054,.302,z,.157,2.04,p.iron,8);
+      for(const y of [.329,.652,2.07])cylinder(m,s*3.054,y,z,.192,.172,p.rim,8,.181);
+      beam(m,[s*2.548,1.049,z],[s*3.055,2.221,z],.081,p.brass);
+    }
+    for(let j=0;j<7;j++){
+      box(m,2.903*s,.726,-.51-.294*j,.079,1.18,.185,p.steel);
+      box(m,2.949*s,.831,-.51-.294*j,.023,.829,.085,p.iron);
+    }
+  }
+  box(m,0,2.216,-1.374,6.43,.152,3.173,p.brass);
+  box(m,0,2.367,-1.387,6.247,.084,3.134,p.ink);
+  for(const x of [-2.898,-2.14,2.14,2.898]){
+    box(m,x,.427,-3.058,.114,1.791,.137,p.brass);
+    box(m,x,.567,-3.14,.039,1.521,.046,p.blue);
+  }
+}
+
+function roomConsole(groups,room,p){
+  const goals=watchNeedles(room.post.goal);
+  groups.place('console',m=>counter(m,p),0,0,0);
+  for(const [i,x] of dialCentres.entries()){
+    groups.place('face-'+i,m=>drum(m,x,goals[i],i+1,p),0,0,0);
+    roomJoint(groups,'pointer-'+i,m=>pointer(m,x,p),[x,faceHeight,.399],i);
+    // The selection marker is parked inside the casing on other shafts.
+    roomJoint(groups,'tab-'+i,m=>{
+      box(m,x,.194,.314,.536,.038,.033,p.target);
+    },[x,.2,.314],i,'index',.53);
+  }
+}
+
+return {dialCentres,roomConsole};
+})();
+// src/game/watch/roomWorks.js
+const street129=(()=>{
+const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
+const {roomJoint}=street126;
+const {cog,ring,star,lathe}=street125;
+const {dialCentres}=street128;
+
+// Every dial drives a different, visible axis above the console. Unless
+// noted otherwise the shafts turn clockwise when seen from the aisle.
+function aerial(m,move,p,x,i){
+  const y=i===1?4.1:3.47,z=-.671;
+  cylinder(m,x,2.447,z,.085,y-2.447,p.iron,8);
+  cylinder(m,x,2.447,z,.23,.31,p.brass,8,.112);
+  for(let k=0;k<4;k++)cylinder(m,x,2.8+.099*k,z,.143,.047,p.blue,8);
+  move(n=>{
+    ring(n,x,y,z-.063,.701,.07,.126,p.rim);
+    ring(n,x,y,z-.017,.554,.044,.034,p.blue);
+    for(const s of [-1,1]){
+      beam(n,[x+s*.579,y-.286,z],[x,y+.164,z],.024,p.brass);
+      beam(n,[x,y+.164,z],[x+s*.279,y+.585,z],.024,p.brass);
+    }
+    cylinder(n,x,y-.615,z,.033,1.602,p.iron,6);
+    globe(n,x,y+.994,z,.084,.093,.083,p.fire,6,3);
+    globe(n,x,y+.15,z,.121,.121,.121,p.blue,8,4);
+  },[x,y,z],'turn',1,.263);
+}
+
+function winch(m,move,p,x,i){
+  const b=i===1?.37:0;
+  box(m,x,2.45,-1.017,.204,2.116+b,.301,p.iron);
+  for(const s of [-1,1]){
+    beam(m,[x+s*.473,2.48,-1.017],[x,4.4+b,-1.017],.039,p.brass);
+    box(m,x+s*.241,3.54,-.414,.038,.987+b,.035,p.rim);
+  }
+  lathe(m,x,4.297+b,-1.046,.23,.791,p.brass);
+  lathe(m,x,4.297+b,-.76,.418,.336,p.dial);
+  cog(m,x,4.297+b,-.29,.587,p);
+  move(n=>{
+    for(const s of [-1,1])box(n,x+s*.141,3.209,-.446,.041,1.147+b,.044,p.trim);
+    box(n,x,3.179,-.441,.667,.107,.44,p.rim);
+    if(i===2){
+      ring(n,x,2.941,-.463,.213,.082,.11,p.iron,12);
+      star(n,x,2.94,-.464,.109,p.fire);
+    }else{
+      bevel(n,x,2.773,-.419,.709,.394,.508,.76,p.iron);
+      box(n,x,2.904,-.402,.677,.092,.529,i?p.fire:p.blue);
+      box(n,x,2.777,-.399,.727,.072,.571,p.brass);
+    }
+  },[x,3.022,-.432],'lift',.247,.594);
+}
+
+function sluice(m,move,p,x,i){
+  for(const s of [-1,1]){
+    box(m,x+s*.573,2.45,-.813,.16,1.992,.52,p.iron);
+    box(m,x+s*.573,2.49,-.55,.069,1.904,.048,p.rim);
+    for(let k=0;k<6;k++)box(m,x+s*.528,2.659+k*.25,-.507,.122,.028,.019,p.porcelain);
+  }
+  box(m,x,2.452,-1.21,1.111,1.806,.107,p.dial);
+  box(m,x,2.451,-.979,1.036,.544,.306,p.enamel);
+  box(m,x,4.296,-.739,1.4,.136,.812,p.brass);
+  cylinder(m,x,4.431,-.712,.136,i===1?.43:.197,p.iron,8);
+  cylinder(m,x,i===1?4.828:4.599,-.712,.222,.064,p.rim,8);
+  for(const s of [-1,1])beam(m,[x,4.249,-.942],[x+s*.446,4.024,-.932],.05,p.steel);
+  move(n=>{
+    for(const s of [-1,1])box(n,x+s*.273,3.513,-.91,.068,.982,.097,p.accent);
+    box(n,x,2.815,-.843,.939,.631,.362,p.enamel);
+    for(let j=0;j<4;j++){
+      box(n,x,2.926+j*.117,-.649,.886,.04,.04,j===3?p.needle:p.blue);
+    }
+    box(n,x,3.429,-.806,.964,.11,.5,p.rim);
+    box(n,x,3.403,-.524,.299,.165,.103,p.iron);
+    star(n,x,3.481,-.471,.079,i===1?p.fire:p.needle);
+  },[x,3.532,-.771],'lift',.412,.342);
+}
+
+function furnace(m,move,p,x,i){
+  const z=-.63,h=i===1?2.45:1.923;
+  cylinder(m,x,2.451,z,.602,1.194,p.accent,10,.454);
+  cylinder(m,x,3.642,z,.348,h-1.189,p.iron,10,.318);
+  for(const y of [2.474,3.522,2.328+h]){
+    cylinder(m,x,y,z,y<3?.606:y<3.6?.517:.415,.108,p.rim,10);
+  }
+  for(const s of [-1,1]){
+    const u=x+s*.41;
+    beam(m,[u,3.062,z],[u+s*.126,3.873,z],.068,p.brass);
+    beam(m,[u+s*.126,3.873,z],[x,3.99,z],.067,p.brass);
+  }
+  lathe(m,x,3.041,-.345,.4,.289,p.iron,12);
+  lathe(m,x,3.041,-.056,.342,.031,p.rose,12);
+  for(let k=-2;k<=2;k++)box(m,x+k*.105,2.746,-.021,.031,.59,.051,p.brick);
+  move(n=>{
+    const y=2.451+h;
+    cylinder(n,x,y-.097,z,.316,.33,p.fire,8);
+    cylinder(n,x,y+.221,z,.468,.165,p.iron,10,.227);
+    cylinder(n,x,y+.222,z,.482,.039,p.rim,10);
+    globe(n,x,y+.385,z,.074,.091,.074,p.blue,8,3);
+  },[x,2.451+h,z],'lift',.177,.533);
+}
+
+function press(m,move,p,x,i){
+  const z=-.71;
+  box(m,x,2.45,z,1.325,.175,1.12,p.iron);
+  box(m,x,2.622,z,1.003,.14,.746,p.ivory);
+  box(m,x,2.762,z,.743,.046,.576,p.fire);
+  for(const s of [-1,1]){
+    box(m,x+s*.556,2.624,z,.141,1.956,.142,p.brass);
+    box(m,x+s*.556,4.224,z,.242,.112,.301,p.rim);
+  }
+  bevel(m,x,4.333,z,1.365,.29,.957,.784,p.iron);
+  for(let k=0;k<=i;k++)star(m,x+(k-i*.5)*.177,4.451,z+.48,.084,p.blue);
+  move(n=>{
+    cylinder(n,x,3.159,z,.101,1.673,p.steel,10);
+    for(let j=1;j<=6;j++)cylinder(n,x,3.247+j*.169,z,.162,.055,p.rim,10);
+    box(n,x,3.097,z,.851,.201,.68,p.accent);
+    bevel(n,x,3.283,z,.795,.123,.674,.53,p.iron);
+    box(n,x,3.061,z,.737,.049,.52,p.rim);
+    cylinder(n,x,4.787,z,.145,.116,p.iron,8);
+    box(n,x,4.876,z,.941,.058,.071,p.brass);
+    for(const s of [-1,1])globe(n,x+s*.47,4.904,z,.092,.092,.092,p.fire,8,4);
+  },[x,3.346,z],'lift',.231,.712);
+}
+
+function clock(m,move,p,x,i){
+  const y=i===1?4.159:3.71,z=-.674;
+  bevel(m,x,2.447,z-.36,.782,y-2.446,.462,.38,p.iron);
+  lathe(m,x,y,z-.526,.143,.544,p.rim);
+  for(const s of [-1,1])beam(m,[x+s*.512,2.47,z-.341],[x,y,z-.411],.066,p.brass);
+  move(n=>{
+    cog(n,x,y,z,i===1?.798:.686,p,16);
+    star(n,x,y+.503,z+.104,.112,p.blue);
+    lathe(n,x,y,z+.142,.083,.074,p.fire,10);
+  },[x,y,z],'hand',1);
+  if(i===1){
+    beam(m,[x,y,z+.542],[x,4.963,z+.542],.042,p.rim);
+    lathe(m,x,y,z-.538,.12,1.085,p.brass,10);
+    move(n=>{
+      beam(n,[x,y,z+.586],[x,y-1.189,z+.586],.036,p.rim);
+      lathe(n,x,y-1.168,z+.523,.237,.126,p.rim,18);
+      lathe(n,x,y-1.168,z+.648,.166,.032,p.blue,16);
+    },[x,y,z+.582],'swing',.441,.296);
+  }
+}
+
+function chime(m,move,p,x,i){
+  const y=4.52-i*.243,z=-.73;
+  for(const s of [-1,1]){
+    beam(m,[x+s*.449,2.45,z-.78],[x+s*.358,y+.24,z-.55],.067,p.brass);
+    beam(m,[x+s*.359,y+.237,z-.55],[x,y+.19,z],.086,p.rim);
+  }
+  box(m,x,y+.13,z,.888,.14,.181,p.iron);
+  box(m,x,y-.06,z,.113,.216,.104,p.brass);
+  move(n=>{
+    cylinder(n,x,y-.993,z,.533,.168,p.rim,14,.418);
+    cylinder(n,x,y-.831,z,.421,.622,p.brass,14,.324);
+    cylinder(n,x,y-.218,z,.329,.163,p.rim,14,.113);
+    cylinder(n,x,y-.095,z,.162,.109,p.iron,8);
+    cylinder(n,x,y-.771,z,.434,.071,i===1?p.fire:p.blue,14,.426);
+    cylinder(n,x,y-1.183,z,.031,.208,p.iron,6);
+    globe(n,x,y-1.168,z,.1,.132,.107,p.fire,10,5);
+    star(n,x,y-.46,z+.366,.148,p.rim);
+  },[x,y,z],'swing',.234,.29);
+}
+
+function mirrors(m,move,p,x,i){
+  const z=-.751,y=i===1?3.932:3.366;
+  cylinder(m,x,2.448,z,.207,y-2.448,p.iron,8,.053);
+  for(const s of [-1,1]){
+    const v=x+s*.597;
+    beam(m,[x,2.588,z],[v,y-.347,z],.028,p.brass);
+    beam(m,[v,y-.347,z],[v,y,z],.039,p.rim);
+    globe(m,v,y,z,.082,.084,.085,p.fire,8,4);
+  }
+  move(n=>{
+    ring(n,x,y,z-.052,.582,.042,.113,p.rim,8);
+    for(let k=0;k<8;k++){
+      const point=j=>[x+Math.sin(j*Math.PI/4)*.493,y+Math.cos(j*Math.PI/4)*.493,z];
+      for(const s of [-1,1]){
+        const v=[p.enamel,p.blue,p.ivory,p.iron];
+        tri(n,point(k),point(k+1),[x,y,z+s*.195],v[(k+i)%4]);
+      }
+    }
+    for(const s of [-1,1])star(n,x,y,z+s*.194,.156,p.fire);
+    beam(n,[x,y+.487,z],[x,y+.738,z],.032,p.rim);
+    star(n,x,y+.781,z,.089,p.fire);
+  },[x,y,z],'turn',1,.342);
+}
+
+function tree(m,move,p,x,i){
+  const y=i===1?4.311:3.716,z=-.856;
+  cylinder(m,x,2.445,z,.43,.388,p.brass,8,.563);
+  cylinder(m,x,2.814,z,.577,.095,p.rim,8);
+  cylinder(m,x,2.909,z,.448,.022,p.blue,8);
+  cylinder(m,x,2.915,z,.111,y-2.862,p.brick,8,.067);
+  for(const s of [-1,1]){
+    beam(m,[x,3.073,z],[x+s*.428,y-.127,z],.05,p.brass);
+    globe(m,x+s*.371,y-.119,z,.21,.156,.24,p.enamel,8,4);
+  }
+  move(n=>{
+    for(let k=0;k<7;k++){
+      const a=k*Math.PI*2/7;
+      const petal=j=>[x+.55*Math.sin(a+j*.416),y+.331+.154*Math.cos(a+i),z+.55*Math.cos(a+j*.416)];
+      const root=[x,y-.241,z],fold=[x+Math.sin(a)*.526,y+.065,z+Math.cos(a)*.526];
+      tri(n,root,petal(-1),fold,k%2?p.iron:p.rim);
+      tri(n,root,fold,petal(1),p.enamel);
+      tri(n,petal(-1),petal(1),fold,p.blue);
+    }
+    cylinder(n,x,y-.185,z,.096,.618,p.rim,6,.037);
+    globe(n,x,y+.447,z,.174,.26,.174,p.fire,8,4);
+    globe(n,x,y+.656,z,.086,.093,.092,p.porcelain,6,3);
+  },[x,y,z],'turn');
+}
+
+function ledger(m,move,p,x,i){
+  const z=-.971,y=i===1?3.079:2.79;
+  box(m,x,2.447,z,.824,y-2.429,.204,p.iron);
+  box(m,x,y,z,1.163,1.671,.151,p.brass);
+  box(m,x,y+.043,z+.09,1.031,1.579,.114,p.ivory);
+  for(let k=0;k<10;k++){
+    const len=.392+((k+2*i)%5)*.084;
+    box(m,x-.414+len*.5,y+.166+.145*k,z+.153,len,.032,.02,k===i*2?p.accent:p.dial);
+  }
+  for(const h of [y,y+1.654]){
+    const roll=(a,b,c,r)=>beam(m,[x-a,h,z+b],[x+a,h,z+b],r,c);
+    roll(.67,.181,p.rim,.057);
+    roll(.551,.181,p.ivory,.107);
+  }
+  move(n=>{
+    box(n,x,y+.811,z+.341,1.353,.046,.169,p.iron);
+    box(n,x,y+.849,z+.417,1.019,.017,.024,p.fire);
+    const seal=x+.374-i*.219;
+    lathe(n,seal,y+.836,z+.42,.176,.074,p.accent,10);
+    star(n,seal,y+.837,z+.496,.127,p.blue);
+  },[x,y+.8,z+.372],'lift',.47,.412);
+}
+
+const mechanism={a:aerial,g:winch,v:sluice,h:furnace,p:press,r:clock,b:chime,m:mirrors,f:tree,l:ledger};
+function roomWorks(groups,room,p){
+  const shape=mechanism[room.code];
+  for(const [i,x] of dialCentres.entries()){
+    let joint=0;
+    const move=(make,pivot,kind,gain,shift)=>{
+      roomJoint(groups,'link-'+i+'-'+(joint++),make,pivot,i,kind,gain,shift);
+    };
+    groups.place('engine-'+i,m=>shape(m,move,p,x,i),0,0,0);
+  }
+}
+
+return {roomWorks};
+})();
+// src/game/watch/roomHall.js
+const street130=(()=>{
+const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street24;
+const {instanceMap,material,mixColor,surface}=street88;
+const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street124;
+const {compassAngle,roomEnamel,star,ring}=street125;
+const {roomCabinet,roomDisplays}=street127;
+const {roomConsole}=street128;
+const {roomWorks}=street129;
+const {roomArticulate,roomJoint}=street126;
+
+const basin=-.312;
+
+function insulator(m,p){
+  bevel(m,0,.002,0,.783,.145,.783,.824,p.wall);
+  for(let i=0;i<3;i++){
+    cylinder(m,0,.146+i*.088,0,.272,.052,p.iron,8,.296);
+    cylinder(m,0,.198+i*.088,0,.257,.038,p.brass,8);
+  }
+  cylinder(m,0,.392,0,.194,.071,p.blue,8,.137);
+}
+
+function columns(m,p){
+  bevel(m,0,.002,0,.939,.265,.949,.852,p.wall);
+  cylinder(m,0,.269,0,.381,.137,p.rim,8);
+  cylinder(m,0,.402,0,.306,4.542,p.iron,8,.266);
+  for(const [h,r,c] of [[.805,.321,p.brass],[.907,.322,p.blue],[1.028,.324,p.accent],
+    [3.809,.293,p.rim],[3.954,.316,p.brass],[4.069,.316,p.blue],[4.165,.314,p.brass]]){
+    cylinder(m,0,h,0,r,.099,c,8);
+  }
+  for(const d of [-1,1]){
+    box(m,d*.291,1.127,0,.059,2.664,.074,p.brass);
+    box(m,0,1.127,d*.291,.074,2.664,.059,p.brass);
+  }
+  cylinder(m,0,4.281,0,.314,.535,p.brick,8,.46);
+  box(m,0,4.818,0,1.041,.292,1.041,p.iron);
+  bevel(m,0,5.111,0,1.202,.202,1.203,1.103,p.brass);
+}
+
+// A single half riser and a visible nosing span the 34 cm difference.
+// The endpoint is the same as the eye interpolation used on this edge.
+function risers(m,p){
+  box(m,0,.001,-.137,1.056,.168,.293,p.wall);
+  box(m,0,.164,-.145,1.068,.011,.293,p.brass);
+  box(m,0,.287,.018,1.187,.036,.056,p.rim);
+  for(const s of [-1,1])box(m,s*.543,.009,-.126,.061,.217,.255,p.accent);
+}
+
+function rail(m,p){
+  for(const s of [-1,1]){
+    cylinder(m,s*.569,-.027,0,.032,.792,p.brass,6);
+    cylinder(m,s*.569,.758,0,.06,.122,p.blue,6);
+  }
+  box(m,0,.314,0,1.408,.031,.047,p.iron);
+  box(m,0,.744,0,1.408,.085,.076,p.brass);
+  box(m,0,.003,0,1.4,.039,.127,p.enamel);
+}
+
+function medallion(m,p){
+  cylinder(m,0,.001,0,.638,.011,p.dial,32);
+  for(let i=0;i<32;i++){
+    const a=compassAngle*i/8,b=a+compassAngle/8;
+    const pos=(u,r,y)=>[Math.sin(u)*r,y,-Math.cos(u)*r];
+    const colour=i%8?p.rim:p.needle;
+    quad(m,pos(a,.541,.014),pos(a,.611,.014),pos(b,.611,.014),pos(b,.541,.014),colour);
+    if(i%4===0){
+      tri(m,pos(a-.39,.12,.016),pos(a,i===0?.522:.425,.016),pos(a+.39,.12,.016),colour);
+    }
+  }
+  cylinder(m,0,.008,0,.133,.012,p.fire,12);
+}
+
+function floor(groups,room,p){
+  let water=false;
+  for(let tile=0;tile<room.map.length;tile++){
+    const cell=room.map[tile],x=roomX(tile),y=roomY(room,tile),z=roomZ(tile);
+    if(cell==='~'){water=true;continue;}
+    const band=(tile%11===5||Math.floor(tile/11)===8);
+    const tall=y>0;
+    groups.place(tall?'ramp':band?'spine':'slab',m=>{
+      const c=tall?p.steel:band?mixColor(p.trim,p.tile,.66):p.tile;
+      const h=tall?.821:.48;
+      box(m,0,-h,0,roomStep,h-.021,roomStep,p.wall);
+      box(m,0,-.021,0,roomStep,.017,roomStep,p.dial);
+      box(m,0,-.018,0,1.379,.018,1.379,material(c,tall?surface.planks:surface.paving));
+      if(band&&!tall)for(const d of [-1,1]){
+        box(m,d*.614,-.005,0,.023,.007,roomStep,p.brass);
+      }
+    },x,y,z,Math.floor(tile/11)===8?compassAngle:0);
+    if(cell==='@')groups.place('home',m=>medallion(m,p),x,y,z);
+    // The aerial's three insulated feet and two bollards in the
+    // side aisles would block the dial sightline as full columns.
+    if(cell==='o'){
+      if(Math.abs(x)<1.5&&z>1.3&&z<3.1)groups.place('socket',m=>insulator(m,p),x,y,z);
+      else groups.place('pillar',m=>columns(m,p),x,y,z);
+    }
+    if(cell==='c'||cell==='p'||cell==='k')roomCabinet(groups,room,tile,p,cell);
+    if(!roomWalkable(cell))continue;
+    for(let d=0;d<4;d++){
+      const n=roomNext(tile,d),c=room.map[n];
+      if(c!=='~'&&!(c==='+'&&!tall))continue;
+      const u=(x+roomX(n))*.5,v=(z+roomZ(n))*.5;
+      if(c==='~')groups.place('handrail',m=>rail(m,p),u,y,v,(2-d)*compassAngle);
+      else groups.place('riser',m=>risers(m,p),u,y,v,(2-d)*compassAngle);
+    }
+  }
+  if(water){
+    const c=material(mixColor('#113250',p.mint,.27),surface.water);
+    groups.place('basin',m=>quad(m,[-7.74,0,7.74],[7.74,0,7.74],[7.74,0,-7.74],[-7.74,0,-7.74],c),0,basin,0);
+  }
+  return water;
+}
+
+// Five openings per side. The exterior panorama is visible through the
+// tracery. The masonry is built up backwards from the playable boundary.
+function windowBay(m,p,kind){
+  const edge=(x,h,u,k,w=.045,c=p.brass)=>beam(m,[x,h,.033],[u,k,.033],w,c);
+  box(m,0,-.653,-.201,3.085,1.585,.467,p.wall);
+  box(m,0,.933,-.096,3.084,.178,.517,p.iron);
+  box(m,0,1.106,-.074,3.08,.089,.548,p.brass);
+  box(m,0,4.307,-.206,3.084,1.113,.446,p.wall);
+  box(m,0,5.04,-.071,3.08,.164,.519,p.rim);
+  box(m,0,4.595,.018,3.083,.076,.079,p.enamel);
+  box(m,0,4.84,.086,3.076,.042,.083,p.blue);
+  const pier=kind==='port'||kind==='radius'?.563:.23;
+  for(const s of [-1,1]){
+    box(m,s*(1.54-pier/2),1.179,-.209,pier,3.144,.469,p.wall);
+    box(m,s*(1.52-pier),1.148,.043,.081,3.14,.097,p.rim);
+    box(m,s*1.41,.331,.033,.125,4.967,.166,p.iron);
+    box(m,s*1.41,1.625,.043,.204,.552,.199,p.brass);
+    box(m,s*1.41,1.738,.145,.143,.327,.055,p.fire);
+  }
+  switch(kind){
+    case 'port':
+    case 'radius':{
+      const marine=kind==='port';
+      ring(m,0,2.788,-.141,1.046,.102,.32,p.brass,20);
+      ring(m,0,2.788,.178,.981,.037,.046,marine?p.ivory:p.blue,20);
+      for(const s of [-1,1]){
+        box(m,0,2.757+s*1.295,-.208,2,.646,.44,p.iron);
+        if(marine)edge(.522*s,1.94,.522*s,3.612,.031,p.iron);
+        else edge(-.643*s,2.144,.643*s,3.431,.032,p.rim);
+        for(let i=0;i<5;i++){
+          const a=(i+.5)*Math.PI/5;
+          globe(m,.969*Math.cos(a),2.788+s*.969*Math.sin(a),.219,.037,.037,.051,p.rim,5,3);
+        }
+      }
+      break;
+    }
+    case 'screen':{
+      for(let i=-2;i<=2;i++)edge(i*.42,1.17,i*.42,4.362);
+      for(const h of [1.681,2.08,3.506,3.921])edge(-1.298,h,1.298,h);
+      break;
+    }
+    case 'truss':{
+      for(const s of [-1,1]){
+        edge(s*1.292,1.167,s*.557,2.236,.115,p.iron);
+        edge(s*1.292,3.047,s*.213,4.302,.112,p.iron);
+        edge(s*.549,1.166,s*.549,4.351);
+      }
+      edge(-1.268,3.889,1.268,3.889,.06,p.rim);
+      break;
+    }
+    case 'steps':{
+      for(const s of [-1,1])for(let i=0;i<4;i++){
+        const w=.261*(i+1),y=3.246+.258*i;
+        box(m,s*(1.33-w/2),y,-.141,w,.27,.39,p.iron);
+        box(m,s*(1.33-w/2),y-.033,.095,w+.076,.053,.141,p.rim);
+      }
+      break;
+    }
+    case 'leaf':{
+      for(const s of [-1,1]){
+        edge(0,1.211,s*1.128,2.884,.054,p.accent);
+        edge(s*1.128,2.884,0,4.238,.066,p.rim);
+        edge(s*1.128,2.884,s*.472,1.181,.037,p.enamel);
+        edge(s*1.3,1.191,s*.382,3.759,.049,p.brass);
+      }
+      edge(0,1.167,0,4.35,.052,p.iron);
+      break;
+    }
+    case 'lancet':{
+      for(const s of [-1,1]){
+        edge(0,4.228,s*1.29,2.507,.123,p.iron);
+        edge(0,4.03,s*1.29,2.303,.042,p.rim);
+        edge(s*.543,1.169,s*.543,3.403);
+        edge(s*1.274,3.027,s*.613,4.293);
+      }
+      ring(m,0,3.289,.026,.29,.059,.089,p.rim,8);
+      break;
+    }
+    default:{
+      for(let i=0;i<14;i++){
+        const a=i*Math.PI/14,b=a+Math.PI/14;
+        const u=Math.cos(a)*1.269,v=Math.cos(b)*1.269;
+        const y=2.806+Math.sin(a)*1.264,h=2.806+Math.sin(b)*1.264;
+        edge(u,y,v,h,.109,p.iron);
+        quad(m,[u,y,0],[v,h,0],[v,4.317,0],[u,4.317,0],p.wall);
+      }
+      box(m,0,3.781,.104,.331,.651,.214,p.rim);
+      star(m,0,4.106,.227,.162,p.fire);
+    }
+  }
+}
+
+function ribs(m,p){
+  for(const s of [-1,1]){
+    beam(m,[s*7.65,4.671,0],[s*4.29,5.814,0],.115,p.iron);
+    beam(m,[s*7.65,4.893,0],[s*4.29,6.039,0],.045,p.rim);
+    beam(m,[s*4.29,5.815,0],[0,6.562,0],.119,p.iron);
+    beam(m,[s*4.29,6.061,0],[0,6.803,0],.045,p.rim);
+    box(m,s*4.29,5.704,0,.184,.491,.261,p.brass);
+    box(m,s*4.29,5.672,0,.319,.18,.39,p.blue);
+    beam(m,[s*7.624,3.434,0],[s*5.811,5.269,0],.089,p.brass);
+  }
+  box(m,0,6.324,0,.404,.58,.452,p.iron);
+  box(m,0,6.378,0,.444,.151,.492,p.rim);
+}
+function skylight(groups,room,p){
+  for(let i=0;i<4;i++){
+    const a=compassAngle*i;
+    for(let k=-2;k<=2;k++){
+      const u=3.08*k;
+      const x=u*Math.cos(a)-7.703*Math.sin(a),z=-u*Math.sin(a)-7.703*Math.cos(a);
+      groups.place('bay-'+room.card.opening,m=>windowBay(m,p,room.card.opening),x,0,z,a);
+    }
+  }
+  for(const z of [-6.19,-3.092,0,3.092,6.19])groups.place('ridge',m=>ribs(m,p),0,0,z);
+  for(const x of [-6.723,-4.283,-2.163,0,2.163,4.283,6.723]){
+    const h=Math.abs(x)<=4.29?6.518-Math.abs(x)*.175:5.72-(Math.abs(x)-4.29)*.34;
+    groups.place('roof-bar',m=>box(m,0,0,0,.168,.184,15.52,p.brick),x,h,0);
+  }
+}
+
+function crest(groups,p,room){
+  const z=-3.123;
+  groups.place('plaque',m=>{
+    box(m,0,.657,z,.927,1.34,.173,p.dial);
+    for(const s of [-1,1])box(m,s*.484,.569,z,.069,1.49,.199,p.rim);
+    for(const [j,d] of Array.from(room.card.address,Number).entries()){
+      const x=(j-1.5)*.198;
+      for(let k=0;k<5;k++)box(m,x,.878+k*.199,z-.094,.124,.104,.083,k===d?p.fire:p.iron);
+    }
+  },0,0,0);
+  // A local best leaves a brass star above the machine on future visits.
+  roomJoint(groups,'medallion',m=>{
+    ring(m,0,2.273,-.231,.124,.021,.037,p.rim,12);
+    star(m,0,2.273,-.194,.102,p.target);
+  },[0,2.273,-.201],0,'medal',.419);
+}
+
+function buildWatchRoom(street,room){
+  const {plan,track,terrain,tint}=street;
+  const groups=instanceMap(),paint=roomEnamel(street.paint);
+  const welcome=[
+    [-2.814,1.581,.131,3.88,1,.284],[2.814,1.581,.131,3.88,1,.284],
+    [0,2.413,-.07,5.382,0,.21],[-4.291,5.749,0,4.363,1,.631],[4.291,5.749,0,4.363,1,.631]
+  ];
+  const water=floor(groups,room,paint);
+  skylight(groups,room,paint);
+  roomConsole(groups,room,paint);
+  roomWorks(groups,room,paint);
+  roomDisplays(groups,room,street,paint,welcome);
+  crest(groups,paint,room);
+  const models=groups.finish(),joints=models.filter(m=>m.motion);
+  const scene={plan,room,track,terrain,paint,models,lamps:[],water,plane:basin,
+    welcome,tint,joints,extent:32,revision:0};
+  roomArticulate(scene);
+  return scene;
+}
+
+return {buildWatchRoom};
+})();
+// src/game/watch/reflection.js
+const street131=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
 const {waterLine}=street98;
@@ -23139,14 +25010,14 @@ function watchReflection(){
     if(!main.tags.includes(surface.water))return null;
     const {eye,yaw,pitch,width,height}=view,[x,y,z]=eye;
     const {tier,mask,index,finish}=options;
-    const d=tier.mirrorDivisor;
+    const d=tier.mirrorDivisor,plane=options.plane??waterLine;
     const w=Math.max(1,Math.round(width/d)),h=Math.max(1,Math.round(height/d));
-    const key=[w,h,x,y,z,yaw,pitch,index,options.phase,finish,mask,...light.sky.map(n=>Math.round(n*78)),
+    const key=[plane,options.revision,w,h,x,y,z,yaw,pitch,index,options.phase,finish,mask,...light.sky.map(n=>Math.round(n*78)),
       ...light.sun.map(n=>Math.round(n*30)),Math.round(light.night*48)].join();
     if(signature===key)return buffer;
     if(!buffer||buffer.w!==w||buffer.h!==h)buffer=watchGBuffer(w,h);
-    const mirrored=watchView([x,2*waterLine-y,z],yaw,-pitch,w,h);
-    rasterWatch(buffer,items,mirrored,light,textures.atlas,105,waterLine);
+    const mirrored=watchView([x,2*plane-y,z],yaw,-pitch,w,h);
+    rasterWatch(buffer,items,mirrored,light,textures.atlas,105,plane);
     shadeWatch(buffer,mirrored,light,textures,{...options,mask:mask&~REFLECTION});
     signature=key;
     return buffer;
@@ -23156,7 +25027,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street123=(()=>{
+const street132=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -23190,7 +25061,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street124=(()=>{
+const street133=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -23353,7 +25224,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street125=(()=>{
+const street134=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -23370,6 +25241,7 @@ uniform vec3 uSun;
 uniform float uClock;
 uniform float uWind;
 uniform float uDepth;
+uniform float uSpan;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec4 vData;
@@ -23385,7 +25257,7 @@ void main(){
   vData=aData;
   vWorld=p;
   if(uDepth>.5){
-    vec2 uv=(p.xz-uSun.xz*p.y/uSun.y)/128.;
+    vec2 uv=(p.xz-uSun.xz*p.y/uSun.y)*(2./uSpan);
     gl_Position=vec4(uv,-p.y/32.,1.);
   }else gl_Position=uMatrix*vec4(p,1.);
 }`;
@@ -23463,6 +25335,7 @@ uniform vec3 uMint;
 uniform vec2 uSize;
 uniform float uMirror;
 uniform float uPlane;
+uniform float uSpan;
 uniform float uPixel;
 uniform float uPost;
 uniform float uRain;
@@ -23474,7 +25347,7 @@ float block(vec2 uv,float h){
   return step(h,dot(q,vec2(1.,1./255.))*48.-12.);
 }
 float visibility(vec3 p,float bias){
-  vec2 uv=.5+(p.xz-uSun.xz*p.y/uSun.y)/256.;
+  vec2 uv=.5+(p.xz-uSun.xz*p.y/uSun.y)/uSpan;
   if(max(abs(uv.x-.5),abs(uv.y-.5))>.498)return 1.;
   float h=p.y+bias;
   vec2 e=vec2(uPixel*.86,0.);
@@ -23496,7 +25369,7 @@ void main(){
   float dist=length(delta);
   vec3 eye=delta/max(.0001,dist);
   vec2 coords=vWorld.xz;
-  vec4 field=texture2D(uField,.5+coords/256.);
+  vec4 field=texture2D(uField,.5+coords/uSpan);
   vec3 albedo=vData.rgb;
   float emission=0.,ao=1.,spec=0.,scatter=0.;
   float relief=uEffects.x;
@@ -23547,7 +25420,7 @@ void main(){
   float direct=max(0.,dot(n,uSun));
   float sun=1.;
   if(relief>.5&&dist<89.&&!water){
-    if(uPixel>0.)sun=visibility(vWorld,.095+.214*(1.-direct));
+    if(uPixel>0.)sun=visibility(vWorld,(.095+.214*(1.-direct))*max(.185,uSpan/256.));
     if(vWorld.y<=field.a*31.875-7.81)ao*=max(.42,field.r);
   }
   if(water){
@@ -23587,18 +25460,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street126=(()=>{
+const street135=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street123;
+const {makeMirror,freeMirror,surfaceTexture}=street132;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street124;
+const {LightBloom}=street133;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {lightPart}=street95;
 const {waterLine}=street98;
 const {weatherScale}=street120;
 const {watchView}=street99;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street125;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street134;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -23654,9 +25527,9 @@ function expandWatchModels(models){
   return out;
 }
 
-function watchMirrorView(view){
+function watchMirrorView(view,plane=waterLine){
   const [x,y,z]=view.eye;
-  return watchView([x,2*waterLine-y,z],view.yaw,-view.pitch,view.width,view.height);
+  return watchView([x,2*plane-y,z],view.yaw,-view.pitch,view.width,view.height);
 }
 
 const modelAttributes=['aPoint','aNormal','aData','aOrigin','aBasis'];
@@ -23678,12 +25551,12 @@ function buildWatchGL(gl,scene,textures){
     buffers.length=patterns.length=programs.length=0;
     reflection=shadow=null;
   }
-  function vbo(data){
+  function vbo(data,moving=false){
     const id=gl.createBuffer();
     if(!id)throw Error('Watch buffer');
     buffers.push(id);
     gl.bindBuffer(gl.ARRAY_BUFFER,id);
-    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER,data,moving?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
     return id;
   }
   function texture(bytes,w=1,h=1,mip=false,wrap=false){
@@ -23704,6 +25577,7 @@ function buildWatchGL(gl,scene,textures){
   };
   let main,sky,depth,drops,screen,rain,groups,front,field,blue,grain,panorama;
   const {zone,atlas,detail,backdrop}=textures;
+  const plane=scene.plane??waterLine;
   try{
     gl.activeTexture(gl.TEXTURE0);
     main=link(watchVertex,watchFragment,modelAttributes);
@@ -23712,16 +25586,19 @@ function buildWatchGL(gl,scene,textures){
     drops=link(SKY_PARTICLE_VERTEX,'precision mediump float;\n'+SKY_PARTICLE_FRAGMENT,['aOrigin','aCorner']);
     screen=vbo(new Float32Array([-1,-1,3,-1,-1,3]));
     rain=vbo(weatherVertices());
-    if(angle)groups=scene.models.map(m=>({when:m.when,data:vbo(m.vertices),poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
+    const mobile=m=>m.motion?{pivot:m,revision:m.revision}:{};
+    if(angle)groups=scene.models.map(m=>({when:m.when,...mobile(m),data:vbo(m.vertices,m.motion),
+      poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
     else{
       // Keep switch arms and retractable light gates out of the static
       // batch so that a change of flame never requires a new upload.
-      const fixed=scene.models.filter(m=>!m.when);
+      const fixed=scene.models.filter(m=>!m.when&&!m.motion);
       const data=expandWatchModels(fixed);
       groups=[{data:vbo(data),n:data.length/10}];
-      for(const m of scene.models)if(m.when){
-        const part=expandWatchModels([m]);
-        groups.push({when:m.when,data:vbo(part),n:part.length/10});
+      for(const m of scene.models)if(m.when||m.motion){
+        // A joint has one world-space identity pose even without ANGLE.
+        const part=m.motion?m.vertices:expandWatchModels([m]);
+        groups.push({when:m.when,...mobile(m),data:vbo(part,m.motion),n:part.length/10});
       }
     }
     if(!atlas)throw Error('Watch frontage');
@@ -23752,6 +25629,10 @@ function buildWatchGL(gl,scene,textures){
     for(const group of groups){
       if(!lightPart(group.when,options))continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,group.data);
+      if(group.pivot&&group.revision!==group.pivot.revision){
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,group.pivot.vertices);
+        group.revision=group.pivot.revision;
+      }
       attribute(0,3,40,0);attribute(1,3,40,12);attribute(2,4,40,24);
       if(angle){
         gl.bindBuffer(gl.ARRAY_BUFFER,group.poses);
@@ -23815,6 +25696,7 @@ function buildWatchGL(gl,scene,textures){
   }
   function pose(u,view,light,options){
     gl.uniformMatrix4fv(u.uMatrix,false,view.matrix);
+    gl.uniform1f(u.uSpan,scene.extent||256);
     gl.uniform3fv(u.uSun,light.sun);
     gl.uniform1f(u.uClock,options.seconds%2048);
     gl.uniform1f(u.uWind,options.still||!(options.mask&AIR)?0:1);
@@ -23836,7 +25718,7 @@ function buildWatchGL(gl,scene,textures){
     gl.uniform1f(u.uDepth,0);
     gl.uniform1f(u.uMirror,mirror?-1:Number(Boolean(reflection)));
     gl.uniform1f(u.uPost,finish?scene.plan.posts.length+1:index);
-    gl.uniform1f(u.uPlane,waterLine);
+    gl.uniform1f(u.uPlane,plane);
     gl.uniform1f(u.uPixel,shadow?1/shadow.w:0);
     gl.uniform1f(u.uRain,Number(light.weather==='rain'));
     sample(u.uFront,0,front);sample(u.uField,1,options.phase&&blue?blue:field);sample(u.uDetail,2,grain);
@@ -23868,7 +25750,7 @@ function buildWatchGL(gl,scene,textures){
     if(shadow){
       // A paused or fixed sky need not redraw a static shadow map. Leaves
       // in wind update on a separate 10 Hz cadence.
-      const key=[options.phase,scene.plan.lanterns?options.index:0,...light.sun.map(t=>Math.round(t*780)),!still&&mask&AIR?Math.floor(seconds*10):0].join();
+      const key=[scene.revision,options.phase,scene.plan.lanterns?options.index:0,...light.sun.map(t=>Math.round(t*780)),!scene.room&&!still&&mask&AIR?Math.floor(seconds*10):0].join();
       if(key!==depthKey){
         target(shadow);
         gl.useProgram(depth.id);pose(depth.u,view,light,options);
@@ -23876,7 +25758,7 @@ function buildWatchGL(gl,scene,textures){
         geometry(options);depthKey=key;
       }
     }
-    if(reflection)paint(watchMirrorView(view),light,options,true);
+    if(reflection)paint(watchMirrorView(view,plane),light,options,true);
     paint(view,light,options,false);
     weather(view,light,options);
     const glow=Boolean(mask&BLOOM);
@@ -23895,18 +25777,20 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street127=(()=>{
+const street136=(()=>{
 const {watchPrecipitation,watchResolve}=street120;
 const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street121;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {lightPart}=street95;
 const {buildWatchStreet}=street98;
+const {buildWatchRoom}=street130;
+const {roomArticulate}=street126;
 const {watchTextures,watchView,watchLight}=street99;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street100;
 const {backdropData,shadeWatch}=street102;
 const {lightHeights,watchLightField}=street101;
-const {watchReflection}=street122;
-const {buildWatchGL}=street126;
+const {watchReflection}=street131;
+const {buildWatchGL}=street135;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -23918,13 +25802,14 @@ function watchResolution(w,h,dpr,tier,software,smooth,moving){
 
 function mountWatchDisplay(host,plan,softOnly=false){
   const doc=host.ownerDocument;
-  const scene=buildWatchStreet(plan),items=watchInstances(scene);
-  const textures=watchTextures(scene,doc);
+  const street=buildWatchStreet(plan),outside=watchInstances(street);
+  const city=watchTextures(street,doc);
+  let scene=street,items=outside,textures=city;
   // The stationary contact field excludes retractable parts. The
   // directional shadow and the reflection follow the current switch.
   textures.zone=watchLightField(scene,plan.lanterns?items.filter(i=>!i.model.when):items);
   const budget=new FrameBudget();
-  const reflection=watchReflection();
+  let reflection=watchReflection();
   const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
   let gpu,gl,context,soft,buffer,frame,dirty=true,lastShot='',shadowKey='',lastStill=false,closed=false;
   let previousTier=initialTier('quality'),lastData;
@@ -23933,7 +25818,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
     gpu?.dispose();gpu=null;dirty=true;
   };
   function hardware(){
-    if(closed)return;
+    if(closed||gl?.isContextLost?.())return;
     try{
       gl=surface.getContext('webgl',{antialias:false,alpha:false,depth:true,preserveDrawingBuffer:false});
       if(!gl)throw Error('WebGL');
@@ -23956,6 +25841,28 @@ function mountWatchDisplay(host,plan,softOnly=false){
     hardware();
   }
 
+  // A single canvas and context survive the doorway in either direction.
+  // Never leave two copies of the city on the GPU. Static textures are
+  // shared on the CPU and the street's contact field survives the visit.
+  function changeFloor(room){
+    if((scene.room||null)===(room||null))return;
+    gpu?.dispose();
+    gpu=null;
+    context=soft=null;
+    dirty=true;
+    lastShot=shadowKey='';
+    reflection=watchReflection();
+    if(room){
+      scene=buildWatchRoom(street,room);
+      items=watchInstances(scene);
+      const zone=watchLightField(scene,items.filter(i=>!i.model.motion),384);
+      textures={...city,zone};
+    }else{
+      scene=street;items=outside;textures=city;
+    }
+    if(!softOnly)hardware();
+  }
+
   function software(view,light,options){
     if(!context){
       context=backup.getContext('2d',{alpha:false});
@@ -23967,11 +25874,11 @@ function mountWatchDisplay(host,plan,softOnly=false){
       buffer=watchGBuffer(w,h);
       frame=context.createImageData(w,h);
     }
-    const visible=plan.lanterns?items.filter(i=>lightPart(i.model.when,options)):items;
+    const visible=plan.lanterns&&!scene.room?items.filter(i=>lightPart(i.model.when,options)):items;
     const turn=plan.lanterns?2*options.index+options.phase:0;
-    const key=[turn,options.tier.shadowSize,...light.sun.map(t=>Math.round(t*14))].join();
+    const key=[scene.revision,turn,options.tier.shadowSize,...light.sun.map(t=>Math.round(t*14))].join();
     if(options.mask&RELIEF&&key!==shadowKey){
-      soft.shadow=lightHeights(visible,Math.min(options.tier.shadowSize,640),light.sun);
+      soft.shadow=lightHeights(visible,Math.min(options.tier.shadowSize,640),light.sun,scene.extent);
       shadowKey=key;
     }
     soft.zone=options.phase&&textures.zone.blue||textures.zone;
@@ -23995,8 +25902,10 @@ function mountWatchDisplay(host,plan,softOnly=false){
     const mask=sceneEffects({dataset:data}),smooth=edgeSmoothingEnabled(mask,data);
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
-    const live=data.gameSky==='cycle'||Boolean(mask&AIR);
-    const shot=[w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
+    changeFloor(state.room);
+    if(scene.room)roomArticulate(scene,state.turns,state.selected,state.seen,state.solved);
+    const live=data.gameSky==='cycle'||Boolean(mask&AIR&&(!scene.room||scene.water));
+    const shot=[scene.revision,w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
     const animate=!still&&!paused&&live;
     if(!force&&!dirty&&shot===lastShot&&(!animate||(!gpu&&now-lastData<104))){
       if(!animate)budget.last=null;
@@ -24008,7 +25917,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
       lastStill=paused;
     }
     const tier=force?initialTier('quality'):previousTier;
-    const opts={tier,mask,smooth,index,phase,finish,still,moving:moving&&!force,seconds:still?0:seconds};
+    const opts={tier,mask,smooth,plane:scene.plane,revision:scene.revision,index,phase,finish,still,moving:moving&&!force,seconds:still?0:seconds};
     const light=watchLight(scene,seconds,still,data);
     for(let i=0;i<2;i++){
       const target=gpu?surface:backup;
@@ -24021,7 +25930,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
         catch(error){reportFailure(error);continue;}
       }else status=software(view,light,opts);
       if(host.firstChild!==target)host.replaceChildren(target);
-      const fields={backend:gpu?'webgl':'software',quality:tier.name,instanced:status.instanced?'1':'0',
+      const fields={interior:scene.room?.code||'',backend:gpu?'webgl':'software',quality:tier.name,instanced:status.instanced?'1':'0',
         shadow:String(status.shadow||0),mirror:String(status.reflection||0),effects:String(mask)};
       for(const [key,value] of Object.entries(fields))if(host.dataset[key]!==value)host.dataset[key]=value;
       dirty=force;
@@ -24040,17 +25949,17 @@ function mountWatchDisplay(host,plan,softOnly=false){
     host.replaceChildren();
     backup.width=backup.height=surface.width=surface.height=1;
   }
-  return {draw,dispose,scene,refresh(){dirty=true;}};
+  return {draw,dispose,scene:street,get active(){return scene;},refresh(){dirty=true;}};
 }
 
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street128=(()=>{
+const street137=(()=>{
 const {watchSession}=street116;
 const {watchControls}=street117;
 const {watchHud}=street119;
-const {mountWatchDisplay}=street127;
+const {mountWatchDisplay}=street136;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -24145,12 +26054,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street129=(()=>{
+const street138=(()=>{
 const {roofRoom}=street115;
 const {watchPackage}=street113;
 const {horizonWorlds}=street6;
 const {watchPlan,watchRecord,storeWatch}=street109;
-const {mountWatch}=street128;
+const {mountWatch}=street137;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

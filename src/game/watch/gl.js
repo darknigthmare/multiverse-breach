@@ -64,9 +64,9 @@ export function expandWatchModels(models){
   return out;
 }
 
-export function watchMirrorView(view){
+export function watchMirrorView(view,plane=waterLine){
   const [x,y,z]=view.eye;
-  return watchView([x,2*waterLine-y,z],view.yaw,-view.pitch,view.width,view.height);
+  return watchView([x,2*plane-y,z],view.yaw,-view.pitch,view.width,view.height);
 }
 
 const modelAttributes=['aPoint','aNormal','aData','aOrigin','aBasis'];
@@ -88,12 +88,12 @@ export function buildWatchGL(gl,scene,textures){
     buffers.length=patterns.length=programs.length=0;
     reflection=shadow=null;
   }
-  function vbo(data){
+  function vbo(data,moving=false){
     const id=gl.createBuffer();
     if(!id)throw Error('Watch buffer');
     buffers.push(id);
     gl.bindBuffer(gl.ARRAY_BUFFER,id);
-    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER,data,moving?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
     return id;
   }
   function texture(bytes,w=1,h=1,mip=false,wrap=false){
@@ -114,6 +114,7 @@ export function buildWatchGL(gl,scene,textures){
   };
   let main,sky,depth,drops,screen,rain,groups,front,field,blue,grain,panorama;
   const {zone,atlas,detail,backdrop}=textures;
+  const plane=scene.plane??waterLine;
   try{
     gl.activeTexture(gl.TEXTURE0);
     main=link(watchVertex,watchFragment,modelAttributes);
@@ -122,16 +123,19 @@ export function buildWatchGL(gl,scene,textures){
     drops=link(SKY_PARTICLE_VERTEX,'precision mediump float;\n'+SKY_PARTICLE_FRAGMENT,['aOrigin','aCorner']);
     screen=vbo(new Float32Array([-1,-1,3,-1,-1,3]));
     rain=vbo(weatherVertices());
-    if(angle)groups=scene.models.map(m=>({when:m.when,data:vbo(m.vertices),poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
+    const mobile=m=>m.motion?{pivot:m,revision:m.revision}:{};
+    if(angle)groups=scene.models.map(m=>({when:m.when,...mobile(m),data:vbo(m.vertices,m.motion),
+      poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
     else{
       // Keep switch arms and retractable light gates out of the static
       // batch so that a change of flame never requires a new upload.
-      const fixed=scene.models.filter(m=>!m.when);
+      const fixed=scene.models.filter(m=>!m.when&&!m.motion);
       const data=expandWatchModels(fixed);
       groups=[{data:vbo(data),n:data.length/10}];
-      for(const m of scene.models)if(m.when){
-        const part=expandWatchModels([m]);
-        groups.push({when:m.when,data:vbo(part),n:part.length/10});
+      for(const m of scene.models)if(m.when||m.motion){
+        // A joint has one world-space identity pose even without ANGLE.
+        const part=m.motion?m.vertices:expandWatchModels([m]);
+        groups.push({when:m.when,...mobile(m),data:vbo(part,m.motion),n:part.length/10});
       }
     }
     if(!atlas)throw Error('Watch frontage');
@@ -162,6 +166,10 @@ export function buildWatchGL(gl,scene,textures){
     for(const group of groups){
       if(!lightPart(group.when,options))continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,group.data);
+      if(group.pivot&&group.revision!==group.pivot.revision){
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,group.pivot.vertices);
+        group.revision=group.pivot.revision;
+      }
       attribute(0,3,40,0);attribute(1,3,40,12);attribute(2,4,40,24);
       if(angle){
         gl.bindBuffer(gl.ARRAY_BUFFER,group.poses);
@@ -225,6 +233,7 @@ export function buildWatchGL(gl,scene,textures){
   }
   function pose(u,view,light,options){
     gl.uniformMatrix4fv(u.uMatrix,false,view.matrix);
+    gl.uniform1f(u.uSpan,scene.extent||256);
     gl.uniform3fv(u.uSun,light.sun);
     gl.uniform1f(u.uClock,options.seconds%2048);
     gl.uniform1f(u.uWind,options.still||!(options.mask&AIR)?0:1);
@@ -246,7 +255,7 @@ export function buildWatchGL(gl,scene,textures){
     gl.uniform1f(u.uDepth,0);
     gl.uniform1f(u.uMirror,mirror?-1:Number(Boolean(reflection)));
     gl.uniform1f(u.uPost,finish?scene.plan.posts.length+1:index);
-    gl.uniform1f(u.uPlane,waterLine);
+    gl.uniform1f(u.uPlane,plane);
     gl.uniform1f(u.uPixel,shadow?1/shadow.w:0);
     gl.uniform1f(u.uRain,Number(light.weather==='rain'));
     sample(u.uFront,0,front);sample(u.uField,1,options.phase&&blue?blue:field);sample(u.uDetail,2,grain);
@@ -278,7 +287,7 @@ export function buildWatchGL(gl,scene,textures){
     if(shadow){
       // A paused or fixed sky need not redraw a static shadow map. Leaves
       // in wind update on a separate 10 Hz cadence.
-      const key=[options.phase,scene.plan.lanterns?options.index:0,...light.sun.map(t=>Math.round(t*780)),!still&&mask&AIR?Math.floor(seconds*10):0].join();
+      const key=[scene.revision,options.phase,scene.plan.lanterns?options.index:0,...light.sun.map(t=>Math.round(t*780)),!scene.room&&!still&&mask&AIR?Math.floor(seconds*10):0].join();
       if(key!==depthKey){
         target(shadow);
         gl.useProgram(depth.id);pose(depth.u,view,light,options);
@@ -286,7 +295,7 @@ export function buildWatchGL(gl,scene,textures){
         geometry(options);depthKey=key;
       }
     }
-    if(reflection)paint(watchMirrorView(view),light,options,true);
+    if(reflection)paint(watchMirrorView(view,plane),light,options,true);
     paint(view,light,options,false);
     weather(view,light,options);
     const glow=Boolean(mask&BLOOM);

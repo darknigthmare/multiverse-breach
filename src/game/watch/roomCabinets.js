@@ -124,12 +124,13 @@ function openSide(room,tile){
 
 export function roomCabinet(groups,room,tile,p,kind){
   const item=kind==='p'?'seed':room.card.stock;
+  const scale=tile===82?.379:kind==='c'?.84:1;
   groups.place('stock-'+item,m=>{
     cylinder(m,0,.011,0,.592,.073,p.iron,8);
     cylinder(m,0,.084,0,.568,.139,p.wall,8,.529);
     cylinder(m,0,.21,0,.547,.048,p.brass,8);
     furniture[item](m,p);
-  },roomX(tile),0,roomZ(tile),openSide(room,tile),kind==='c'?.84:1);
+  },roomX(tile),0,roomZ(tile),openSide(room,tile),scale);
 }
 
 function stand(m,p,n){

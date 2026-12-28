@@ -12,6 +12,15 @@ import { roomArticulate,roomJoint } from './roomMotion.js';
 
 const basin=-.312;
 
+function insulator(m,p){
+  bevel(m,0,.002,0,.783,.145,.783,.824,p.wall);
+  for(let i=0;i<3;i++){
+    cylinder(m,0,.146+i*.088,0,.272,.052,p.iron,8,.296);
+    cylinder(m,0,.198+i*.088,0,.257,.038,p.brass,8);
+  }
+  cylinder(m,0,.392,0,.194,.071,p.blue,8,.137);
+}
+
 function columns(m,p){
   bevel(m,0,.002,0,.939,.265,.949,.852,p.wall);
   cylinder(m,0,.269,0,.381,.137,p.rim,8);
@@ -80,7 +89,12 @@ function floor(groups,room,p){
       }
     },x,y,z,Math.floor(tile/11)===8?compassAngle:0);
     if(cell==='@')groups.place('home',m=>medallion(m,p),x,y,z);
-    if(cell==='o')groups.place('pillar',m=>columns(m,p),x,y,z);
+    // The aerial's three insulated feet and two bollards in the
+    // side aisles would block the dial sightline as full columns.
+    if(cell==='o'){
+      if(Math.abs(x)<1.5&&z>1.3&&z<3.1)groups.place('socket',m=>insulator(m,p),x,y,z);
+      else groups.place('pillar',m=>columns(m,p),x,y,z);
+    }
     if(cell==='c'||cell==='p'||cell==='k')roomCabinet(groups,room,tile,p,cell);
     if(!roomWalkable(cell))continue;
     for(let d=0;d<4;d++){
@@ -231,9 +245,9 @@ function crest(groups,p,room){
   },0,0,0);
   // A local best leaves a brass star above the machine on future visits.
   roomJoint(groups,'medallion',m=>{
-    ring(m,0,1.722,-.173,.413,.041,.08,p.rim,12);
-    star(m,0,1.722,-.07,.343,p.target);
-  },[0,1.722,-.112],0,'medal',3.682);
+    ring(m,0,2.273,-.231,.124,.021,.037,p.rim,12);
+    star(m,0,2.273,-.194,.102,p.target);
+  },[0,2.273,-.201],0,'medal',.419);
 }
 
 export function buildWatchRoom(street,room){
