@@ -6,6 +6,32 @@ Dans **Extinction**, choisis la tenue Nexus ou Crossover de l’un des 81 Passeu
 
 Sur les six planches, les deux tenues d’un porteur occupent la même case à la même heure. Les vues montrent les poses de l’atelier, y compris les poses de recharge pour les spécialistes du contact. En jeu, seules les animations correspondant à la ressource et à l’action réelle sont déclenchées.
 
+## Atelier hors ligne
+
+[Ouvrir l’atelier de Neris au crépuscule](../gantelets.html?driver=neris_vale&mode=fps&phase=reload&frame=3&suit=cross&sky=dusk&rig=12-04-3&aa=0) · [Pose et dix cartes](neris-gantelet.zip) · [Animation sur huit calques](neris-gestes.zip) · [Planche des 40 poses](neris-gestes.png)
+
+Télécharge `gantelets.html` et ouvre-le dans le navigateur. Cherche un Passeur par son nom ou par son monde. Choisis sa tenue et sa tête d’action. Pendant la recharge, les images du milieu de la rangée montrent la deuxième main. Passe de **Vue FPS** à **Établi** pour voir la pièce en entier. **Insigne** cadre uniquement la broche. Glisse sur le modèle ou utilise les flèches. Avec le focus sur la vue, **Espace** anime les huit images du geste choisi.
+
+**Pièces et couleurs** reprend les trois numéros de l’atelier de couture. Le lien vers la pose conserve aussi les deux teintes, la lumière, l’angle, le cadrage, le geste, le calque et les réglages graphiques. Les retouches locales ne modifient aucune sauvegarde du jeu. Les têtes affichées pour étude sont signalées quand le porteur ne possède pas cette action.
+
+| Bouton | Résultat |
+| --- | --- |
+| Image affichée | PNG transparent du calque ou de la carte. Quatre tailles de 320 × 280 à 1 280 × 1 120. |
+| Huit angles | Établi ou insigne. Deux lignes de quatre vues par pas de 45°, cases de 320 × 280 ou 640 × 560. |
+| Quarante poses | Huit images par geste dans l’ordre repos, action, récupération, recharge et vide. Cases de 320 × 280. |
+| Calques et cartes | 23 fichiers pour la pose, dont dix vues de matière et de lumière, huit calques, le modèle et ses deux textures. |
+| Calques animés | 14 fichiers. Les huit planches superposées à la même origine recomposent la neuvième. Une pièce masquée laisse sa case vide. |
+| Modèle 3D | Gantelet articulé ou insigne isolé dans les couleurs choisies. La pose courante est la pose par défaut. |
+| Télécharger le lot | Modèles de série des neuf porteurs du lot ou les 24 insignes. Les retouches de l’atelier restent dans les exports individuels. |
+
+Les neuf cartes qui accompagnent l’image éclairée donnent l’albédo, les normales, la profondeur, l’occlusion, les ombres, la rugosité, le caractère métallique, l’émission et la transmission. Elles suivent la caméra. Le GLB embarque séparément les deux textures répétables de la surface. Les zones de la manche qui sortent par le bas de la vue FPS restent visibles sur l’établi.
+
+L’exemple téléchargeable emploie la tenue Crossover de Neris, le montage `12-04-3`, la tête de faisceau et la case 04 de la recharge. Les planches de 2 560 × 1 400 contiennent toutes les cases.
+
+![Les 40 poses du gantelet de Neris](neris-gestes.png)
+
+Pour reconstruire la page seule, lance `node scripts/bibleCite/gloveBook.mjs`. L’option `--check` compare le résultat au fichier livré. Le contrôle navigateur s’exécute séparément avec `python3 scripts/bibleCite/checkGloves.py --out captures-gantelets`.
+
 ## Modèles en volume
 
 Les neuf lots contiennent les deux gantelets de chaque Passeur. Le lot des insignes permet de monter les broches séparément. Chaque ZIP inclut son index et les cartes de normales et de matière également embarquées dans les modèles.

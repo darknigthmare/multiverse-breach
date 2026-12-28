@@ -11,6 +11,8 @@ export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
   const workshop=new Set([
     'scripts/bibleCite/glb.js','scripts/bibleCite/sheets.js','scripts/bibleCite/coachModel.js',
     'scripts/bibleCite/coachKit.js','scripts/bibleCite/coachCatalogue.js',
+    'scripts/bibleCite/gloveKit.js','scripts/bibleCite/gloveCatalogue.js','scripts/bibleCite/gloveModel.js',
+    'scripts/bibleCite/gloveClips.js','scripts/bibleCite/gloveGeometry.js','scripts/bibleCite/gloveArchive.js',
     'scripts/bibleCite/roofExport.js','scripts/bibleCite/roofRoom.js','scripts/bibleCite/roofPlate.js','scripts/bibleCite/watchKit.js','scripts/bibleCite/watchModel.js','scripts/bibleCostumes/packPatterns.js']);
   function visit(path){
     if(pending.has(path))throw Error('Circular watch dependency '+path);

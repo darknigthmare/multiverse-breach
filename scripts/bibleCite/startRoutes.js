@@ -84,6 +84,7 @@ function display(update=true){
   by('pilot').href=url('passeurs')+'&pilot#'+guide.id;
   by('fps').href=url('bestiaire');
   by('glove').href=url('passeurs')+'&fps#'+guide.id;
+  by('volume').href=url('gantelets');
   by('enamel').href=url('extinction')+'&maps&sky=night';
   by('card').href='terrains.html?lang='+locale.value+'#'+encodeURIComponent(world);
   by('native').hidden=!local() || guide.universe===world;

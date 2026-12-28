@@ -117,6 +117,7 @@ Dans la [visite du Bathyphone](cite.html?line=1&hour=18:30#universe-thalassa-mn-
 | [Atelier d’architecture](pilotage.html?world=Thalassa%20Mn%C3%A9mique#architecture) | Tourne le repère de la course. Enregistre les huit vues en PNG, le volume en GLB, le portique, les six silhouettes du bord de piste ou une carte de matière. |
 | [Les patrons du Nexus](patrons.html?driver=neris_vale&rig=12-04-3) | Assemble une tenue et récupère les quatre familles de planches dans la même archive. |
 | [Les Passeurs](passeurs.html#neris_vale) | Compare les deux ateliers, choisis une pose et isole les pièces de la tenue. |
+| [Atelier des gantelets en volume](gantelets.html?driver=neris_vale&mode=fps&phase=reload&frame=3&suit=cross&sky=dusk&rig=12-04-3&aa=0) | Oriente la garde ou son insigne, règle les couleurs, exporte le modèle animé et les calques des 40 poses. |
 | [Gantelet à la première personne](passeurs.html?fps#neris_vale) | Sépare le mécanisme de la manche. |
 | [Pas de côté](bestiaire.html?world=Meridian%20Clockwork&enemy=hunt) | Évite les mâchoires, retrouve l’axe du viseur et riposte avec F. |
 | [Émaux d’Extinction](extinction.html?maps&world=Mythos%20Primordia&sky=night) | Fais tourner la lumière et télécharge la carte de normales d’un abri. |
@@ -212,6 +213,7 @@ Dans la préparation d’une course, choisis un pilote puis **Châssis et livré
 | --- | --- | --- |
 | [Tenue](passeurs.html#neris_vale) | 224 × 200, pied à (100, 172) | `wake`, `frame`, `mask`, `tool`, dans cet ordre. |
 | [Pilote](pilotage.html?driver=neris_vale&world=Thalassa%20Mn%C3%A9mique#combinaison) | 176 × 164, siège à (88, 153) | `seat`, `helmet`, `grip`. Les huit colonnes tournent autour du véhicule. Les neuf lignes reprennent les gestes de conduite. |
+| [Gantelet en volume](gantelets.html) | 320 × 280 par pose, planche de 8 × 5 | Huit calques transparents. [Essayer les gestes de Neris](terrasses/neris-gestes.zip) ou [télécharger les cartes de matière](terrasses/neris-gantelet.zip). |
 | [Gantelet](passeurs.html?fps#neris_vale) | 320 × 280, manche ouverte sur le bord inférieur | `brace`, `head`, `flux`. La manche vient se raccorder au cadre de la vue subjective. |
 | [Automate](bestiaire.html#atelier) | 192 × 336, noyau à (96, 128) | Les quatre plans suivent l’ordre donné par le fichier de placement. Le noyau reste sur la visée pendant l’attaque. |
 

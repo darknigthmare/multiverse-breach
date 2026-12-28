@@ -67,7 +67,7 @@ with sync_playwright() as pw:
                 update(list,k);
                 const w=list.value;
                 if(!get('caption').textContent)throw new Error(w);
-                for(const key of ['lanes','lookout','heights','vigies','post','race','coach','tournee','register','patterns','fps','glove','pilot','wardrobe','enamel','sun']){
+                for(const key of ['lanes','lookout','heights','vigies','post','race','coach','tournee','register','patterns','volume','fps','glove','pilot','wardrobe','enamel','sun']){
                   const fields=new URL(get(key).href).searchParams;
                   if(fields.get('world')!==w||fields.get('driver')!==pilot.value)throw new Error(w+' · '+key);
                 }
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
         checks(p)
         p.reload()
         checks(p)
-        activities=['lanes','lookout','heights','vigies','post','race','coach','tournee','register','patterns','fps','pilot','wardrobe','glove','enamel','sun']
+        activities=['lanes','lookout','heights','vigies','post','race','coach','tournee','register','patterns','volume','fps','pilot','wardrobe','glove','enamel','sun']
         for key in activities if width in (320,1280) else ['lookout','post','pilot']:
             assert {k:value(k) for k in target}==target
             item(key).tap()
@@ -131,6 +131,10 @@ with sync_playwright() as pw:
                 expect(p.locator('.post-run')).to_have_attribute('data-post-world',target['world'])
                 p.keyboard.press('y')
                 expect(p.locator('.post-run')).to_have_attribute('data-post-west','true')
+            elif key=='volume':
+                expect(p.locator('#member')).to_have_value(target['driver'])
+                expect(p.locator('#cross')).to_have_attribute('aria-pressed','true')
+                expect(p.locator('html')).to_have_attribute('lang','en')
             elif key=='patterns':
                 expect(p.locator('#driver')).to_have_value(target['driver'])
                 expect(p.locator('#cross')).to_have_attribute('aria-pressed','true')

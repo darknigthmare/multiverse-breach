@@ -910,6 +910,8 @@ Si le porteur est compatible, choisis une tenue des Passeurs dans son vestiaire.
 
 #### Gantelets en volume
 
+[Examiner le gantelet de Neris](gantelets.html?driver=neris_vale&mode=fps&phase=reload&frame=3&suit=cross&sky=dusk&rig=12-04-3&aa=0) · [Exporter les 40 poses par calque](terrasses/gantelets.md#atelier-hors-ligne) · [Récupérer les modèles des 81 Passeurs](terrasses/gantelets.md#modèles-en-volume)
+
 Pour les **81 Passeurs originaux**, ouvre **Système → Affichage et interface → Qualité graphique → Gantelets en volume**. Équipe la tenue Nexus ou Crossover dans le vestiaire, puis lance Extinction. Les voyants arrière se rallument pendant la récupération. Ils virent au rouge à vide. Le poignet gauche revient poser une cellule pendant la recharge. Les cinq segments du cadran au bas de la vue indiquent la disponibilité de l’action. Lis le nombre de munitions dans le HUD.
 
 Chaque garde suit une découpe personnelle, du pavillon de sonar de Neris aux nœuds de Sumaq. Le médaillon reprend le sceau de l’atelier qui signe la tenue. Les trois réglages de la tenue commandent les inserts sur le médaillon, les attaches de manche et le sélecteur au dos de l’outil. Le style d’action reste lié à la spécialité du porteur ou à l’arme temporaire en main.
