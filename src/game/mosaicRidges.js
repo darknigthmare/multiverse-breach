@@ -49,7 +49,7 @@ function lane(a,b){
   }
   return line;
 }
-function paved(plan){
+export function paved(plan){
   const {sites,levers,loop}=plan;
   // 1 perimeter, 2 walking street, 3 plaza, 4 gangway, 5 building plinth.
   const floor=new Uint8Array(size);
