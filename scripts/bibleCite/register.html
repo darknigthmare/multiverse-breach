@@ -66,6 +66,19 @@ figcaption,#key{font-size:.94em}
 #timeline label{color:var(--light);font-weight:720}
 #turn{width:135px;margin:0;accent-color:var(--honey)}
 #sequence{font-size:13px}
+#tour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 17px;margin:6px 0 12px}
+#tour select,#tour label:first-child,#reading{grid-column:1/-1;min-width:0}
+#tour label{display:grid;gap:3px;color:var(--light);font-weight:650}
+#tour select{width:100%;margin-bottom:6px}
+#tour output{font-variant-numeric:tabular-nums;font-weight:650;font-size:.95em;overflow-wrap:anywhere}
+#visit-count{color:var(--sky)}
+#turn-count{color:var(--honey)}
+#tour .adjust{display:grid;grid-template-columns:43px minmax(0,1fr) 43px;align-items:center;gap:7px;margin-top:3px}
+#tour .adjust button{padding:5px;font-size:1.15em}
+#tour .adjust input{width:100%;min-width:0;min-height:36px;margin:0;accent-color:var(--honey)}
+#tour #visit{accent-color:var(--sky)}
+#reading{color:var(--light)}
+@media(max-width:610px){#tour{grid-template-columns:100%}}
 #walkthrough{display:grid;gap:8px;margin:6px 0 12px}
 #walkthrough .cluster{gap:6px}
 #walkthrough button{padding:7px;min-width:42px}
@@ -105,7 +118,9 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
   .sheet{display:block}figure{position:static;margin-bottom:16px}
   .filter{gap:9px}.filter label,.filter label:nth-child(3){flex:1 1 218px}
   .filter label:first-child{flex-basis:100%}
-  #modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#modes button{padding:7px;font-size:.87em}
+  #modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #modes button{padding:7px;font-size:.87em;grid-column:span 2}
+  #modes button:nth-child(n+4){grid-column:span 3}
   nav{margin-bottom:14px;gap:8px}nav b{font-size:11px;letter-spacing:.09em}
   #progress table{font-size:14px}#progress th,td{padding:8px 3px}
 }
@@ -177,12 +192,36 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
     <button type="button" data-map="lane" data-en="Shuttle">Navette</button>
     <button type="button" data-map="walk" data-en="Heights">Hauteurs</button>
     <button type="button" data-map="lanterns" data-en="Lamplighters">Allumeurs</button>
+    <button type="button" data-map="rooms" data-en="Workshops">Ateliers</button>
     <button type="button" data-map="kart" data-en="Circuit">Circuit</button>
   </div>
   <div class="sheet">
     <figure>
       <div id="plate"></div>
       <figcaption>
+        <div id="tour" hidden>
+          <label for="workshop" data-en="Workshop">Atelier</label>
+          <select id="workshop"></select>
+          <div>
+            <label for="visit" data-en="Tour">Visite</label>
+            <output id="visit-count" for="visit"></output>
+            <div class="adjust">
+              <button id="visit-back" type="button" aria-label="Geste précédent / Previous move">−</button>
+              <input id="visit" type="range" min="0" max="1" step="1" value="0">
+              <button id="visit-next" type="button" aria-label="Geste suivant / Next move">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="setting" data-en="Dial adjustment">Réglage</label>
+            <output id="turn-count" for="setting"></output>
+            <div class="adjust">
+              <button id="click-back" type="button" aria-label="Cran précédent / Previous notch">−</button>
+              <input id="setting" type="range" min="0" max="1" step="1" value="0">
+              <button id="click-next" type="button" aria-label="Cran suivant / Next notch">+</button>
+            </div>
+          </div>
+          <output id="reading" for="setting"></output>
+        </div>
         <div id="walkthrough" hidden>
           <div class="cluster">
             <label for="lamp-step" data-en="Move">Action</label>
@@ -226,6 +265,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
 <footer>
   <div class="cluster">
     <a href="terrasses/vitraux.zip" download data-en="All stained glass · ZIP">Tous les vitraux · ZIP</a>
+    <a href="terrasses/plans-ateliers.zip" download data-en="1,588 workshops · ZIP">1 588 ateliers · ZIP</a>
     <a href="terrasses/plans.zip" download data-en="Five district maps · ZIP">Cinq plans par quartier · ZIP</a>
     <a href="terrasses/plans-allumeurs.zip" download data-en="Lamplighter routes · ZIP">Parcours des allumeurs · ZIP</a>
   </div>

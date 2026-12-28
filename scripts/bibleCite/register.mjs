@@ -4,9 +4,11 @@ import { registerData } from './registerData.js';
 
 export function renderRegister(read,data){
   const root='scripts/bibleCite/';
-  const source=read(root+'registerReader.js').replace("import { glassPlate,registerPlan,lightFrame } from './registerArt.js';",'');
-  const art=read(root+'registerArt.js').replace(/^export function /gm,'function ');
-  const code='(function(){\n"use strict";\n'+art+'\n'+source+'\n})();';
+  const modules=['registerInk','registerRoomArt','registerArt','registerReader'];
+  const body=modules.map(name=>read(root+name+'.js')
+    .replace(/^import \{ [\w,]+ \} from '\.\/register(?:Ink|RoomArt|Art)\.js';$/gm,'')
+    .replace(/^export (function |const )/gm,'$1')).join('\n');
+  const code='(function(){\n"use strict";\n'+body+'\n})();';
   if(/<\/script|^\s*(import |export )/im.test(code))throw Error('Unexpected register script');
   const records=JSON.stringify(data).replaceAll('<','\\u003c');
   return read(root+'register.html').replace('@@script@@',()=>code).replace('@@data@@',()=>records);

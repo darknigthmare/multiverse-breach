@@ -6,16 +6,18 @@ import { tourGuide,tourSave } from '../../src/game/watch/roomTour.js';
 // the current repair order. Both rounds therefore link to the same room.
 export function passQuery(params){
   const lot=params.get('atelier'),item=params.get('vitrine'),walk=params.get('visite');
+  const setting=params.get('cran'),extra=/^[1-4]$/.test(setting)?{setting:Number(setting)}:{};
   if(!/^[1-4]$/.test(lot))return null;
-  if(/^[1-3]$/.test(item))return {lot:Number(lot),view:'piece'+item};
-  if(walk==='plan'||walk==='libre')return {lot:Number(lot),view:walk};
-  if(/^(0|[1-9][0-9]?)$/.test(walk))return {lot:Number(lot),view:'step',step:Number(walk)};
-  return {lot:Number(lot),view:'desk'};
+  if(/^[1-3]$/.test(item))return {lot:Number(lot),...extra,view:'piece'+item};
+  if(walk==='plan'||walk==='libre')return {lot:Number(lot),...extra,view:walk};
+  if(/^(0|[1-9][0-9]?)$/.test(walk))return {lot:Number(lot),...extra,view:'step',step:Number(walk)};
+  return {lot:Number(lot),...extra,view:'desk'};
 }
 
 export function linkPass(params,slot){
   if(!slot)return;
   params.set('atelier',String(slot.lot));
+  if(slot.setting)params.set('cran',String(slot.setting));
   if(slot.view.startsWith('piece'))params.set('vitrine',slot.view.slice(-1));
   else if(slot.view==='step')params.set('visite',String(slot.step));
   else if(slot.view!=='desk')params.set('visite',slot.view);
@@ -65,6 +67,10 @@ export function workshopPass(plan,slot){
   const room=roomPlan(plan,post);
   let record=arrive(plan,post);
   if(!record)return null;
+  if(slot.setting){
+    const apply=watchSolution(post.code,post.start,post.goal).slice(0,slot.setting);
+    record=watchSave(plan,record,record.walk+apply);
+  }
   const {walk,commands}=firstRoom(room,slot);
   const local=new Map([[post.index,tourSave(room,null,walk)]]);
   const notebook={

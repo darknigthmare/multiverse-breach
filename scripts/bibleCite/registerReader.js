@@ -1,3 +1,4 @@
+import { roomFrame,dialFrame } from './registerRoomArt.js';
 import { glassPlate,registerPlan,lightFrame } from './registerArt.js';
 
 const by=id=>document.getElementById(id);
@@ -35,7 +36,7 @@ const time=steps=>(steps/60).toFixed(2).replace('.',t(',','.'))+' s';
 const pad=n=>String(n).padStart(3,'0');
 let scrollWorld=null,action=0;
 const turn=()=>Number(by('turn').value);
-const frame=()=>mode==='lanterns'?action:turn();
+const frame=()=>mode==='rooms'?visit:mode==='lanterns'?action:turn();
 const say=(key,s)=>{by(key).textContent=s;};
 const el=(tagName,text)=>{const a=document.createElement(tagName);a.textContent=text;return a;};
 const labels=(name,entries,value)=>{
@@ -62,7 +63,10 @@ function metrics(){
     [t('Tours du courrier','Courier laps'),summary.replays,all],
     [t('Plans des allumeurs avec feux placés à la main','Lamplighter charts with hand-placed signals'),summary.lightPlans,all],
     [t('Tournées des allumeurs rejouées','Lamplighter routes replayed'),summary.lightRoutes,all],
-    [t('Passerelles des allumeurs','Lamplighter crossings'),summary.lightGates,3111]
+    [t('Passerelles des allumeurs','Lamplighter crossings'),summary.lightGates,3111],
+    [t('Plans d’atelier distincts','Distinct workshop layouts'),summary.workshops,summary.marks],
+    [t('Visites avec retour au pupitre','Tours returning to the desk'),summary.visits,summary.marks],
+    [t('Vitrines reliées aux ateliers','Displays linked to workshops'),summary.displays,3*summary.marks]
   ];
   by('metrics').replaceChildren(...counts.map(([name,n,total])=>{
     const row=el('tr','');
@@ -89,6 +93,64 @@ function params(){
   for(const key of ['driver','suit','rig'])if(query.get(key))q.set(key,query.get(key));
   return q;
 }
+let roomWorld=null,lot=1,visit=0,rotation=0;
+const selectedRoom=()=>item.rooms[lot-1];
+function workshops(r){
+  if(roomWorld!==r.name){
+    const value=(key,lo,hi)=>{
+      const s=query.get(key);
+      return roomWorld===null&&/^\d{1,2}$/.test(s)?Math.max(lo,Math.min(hi,Number(s))):lo;
+    };
+    lot=value('atelier',1,r.rooms.length);
+    visit=value('step',0,selectedRoom().walk.length);
+    rotation=value('cran',0,selectedRoom().dials.length);
+    roomWorld=r.name;
+  }
+  by('workshop').replaceChildren(...r.rooms.map(w=>new Option(w.lot+' · '+L(r.walk.posts[w.post].name),w.lot)));
+  by('workshop').value=String(lot);
+  const a=selectedRoom(),p=r.walk.posts[a.post];
+  by('visit').max=String(a.walk.length);
+  by('setting').max=String(a.dials.length);
+  const names=t(['Maquette','Vitrail','Transmission','Pupitre'],['Scale model','Stained glass','Gear train','Console']);
+  caption(L(p.name),L(p.tool)+'   /   '+a.cells+t(' cases · ',' tiles · ')+a.walk.length+t(' gestes',' moves'),
+    t('Le trait ambre mène à la prochaine vitrine. Les points bleus marquent le trajet parcouru. Les volets clairs signalent les paliers surélevés.',
+      'The amber line leads to the next case. Blue dots mark visited tiles. Light slats denote raised landings.'),
+    L(a.note),t('Marcher à partir d’ici','Walk from here'),'',
+    t('Régler le pupitre','Adjust console'),'');
+  points(a.calls.map(([n,i])=>[i===3?'◆':i+1,names[i],
+    t('Geste ','Move ')+(n+1)+' · '+(i===3?t('Signer le carnet','Sign in'):L(a.notes[i]))]));
+}
+function visitNow(){
+  const a=selectedRoom(),s=roomFrame(a,visit),d=dialFrame(a,rotation);
+  const action=s.next==='E'?(s.target===3?t('Signer','Sign in'):t('Examiner la vitrine ','Inspect display ')+(s.target+1)):
+    s.done?t('Carnet signé','Signed in'):t(['Nord','Est','Sud','Ouest'],['North','East','South','West'])['URDL'.indexOf(s.next)];
+  say('visit-count',visit+' / '+a.walk.length+' · '+action);
+  say('turn-count',rotation+' / '+a.dials.length+' · '+(d.shaft<0?t('Aligné','Aligned'):
+    L(a.parts[d.shaft])+' '+(d.key===d.key.toUpperCase()?'↶':'↷')));
+  const compass=t(['N','E','S','O'],['N','E','S','W']);
+  const needles=d.current.map((n,i)=>L(a.parts[i])+' '+compass[n]+(n===d.goal[i]?' ✓':' → '+compass[d.goal[i]]));
+  say('reading',needles.join('   /   '));
+  by('visit').value=String(visit);
+  by('setting').value=String(rotation);
+  by('visit-back').disabled=!visit;by('visit-next').disabled=s.done;
+  by('click-back').disabled=!rotation;by('click-next').disabled=d.shaft<0;
+  const url='vigies.html?'+params()+'&atelier='+lot+(rotation?'&cran='+rotation:'');
+  by('play').href=url+'&visite='+visit;
+  const pin=highlight<0?3:a.calls[highlight][1];
+  by('extra').href=url+(pin<3?'&vitrine='+(pin+1):'');
+  say('extra',pin<3?t('Examiner en 3D','Inspect in 3D'):t('Régler le pupitre','Adjust console'));
+}
+function moveVisit(n){
+  visit=Math.max(0,Math.min(selectedRoom().walk.length,n));
+  highlight=-1;
+  for(const li of by('points').children)li.firstChild.setAttribute('aria-pressed','false');
+  draw();
+}
+function moveSetting(n){
+  rotation=Math.max(0,Math.min(selectedRoom().dials.length,n));
+  draw();
+}
+
 function address(){
   const p=params();
   by('home').href='index.html?'+p+'#escale';
@@ -96,12 +158,19 @@ function address(){
   if(groupKey!=='all')p.set('filter',groupKey);
   if(part!=='all')p.set('pane',part);
   if(turn())p.set('turn',String(turn()));
+  if(mode==='rooms'){
+    p.set('atelier',String(lot));
+    if(visit)p.set('step',String(visit));
+    if(rotation)p.set('cran',String(rotation));
+  }
   if(mode==='lanterns'&&action)p.set('step',String(action));
   if(by('find').value)p.set('q',by('find').value);
   try{history.replaceState(null,'','?'+p);}catch{ /* Local links keep working. */ }
 }
 function draw(){
-  by('plate').innerHTML=registerPlan(item,mode,highlight,frame());
+  by('plate').innerHTML=registerPlan(item,mode,highlight,frame(),lot,rotation);
+  by('tour').hidden=mode!=='rooms';
+  if(mode==='rooms')visitNow();
   by('walkthrough').hidden=mode!=='lanterns';
   if(mode==='lanterns')describeStep();
   by('timeline').hidden=mode!=='hall';
@@ -123,6 +192,7 @@ function points(items){
     button.setAttribute('aria-pressed',String(i===highlight));
     button.addEventListener('click',()=>{
       highlight=highlight===i?-1:i;
+      if(mode==='rooms')visit=selectedRoom().calls[i][0];
       if(mode==='lanterns')action=item.lanterns.calls[i][0];
       buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===highlight)));
       draw();
@@ -260,6 +330,7 @@ function credits(r){
   const base='https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/src/game/';
   const extra=r.original?'originalUniversesManifest.json':'kart/kartTrackDesigns.js';
   const sources=[...new Set([base+extra,...r.sources,base+(r.newGlass?'mosaicCourtDrawings.js':'mosaicCourtGlass.js')])];
+  if(mode==='rooms')sources.push(base+'watch/roomPlans.js',base+'watch/roomOrders.js',base+'watch/roomTour.js',base+'watch/roomWorks.js');
   if(mode==='lanterns')sources.push(base+'watch/lanternCharts.js',base+'watch/lanternPath.js');
   by('links').replaceChildren(...sources.map((href,i)=>{
     const label=href.includes('github.com/')?href.split('/').pop():href.split('/')[2];
@@ -279,6 +350,7 @@ function paint(){
   if(mode==='walk')hill(item);
   if(mode==='lanterns')lamps(item);
   if(mode==='kart')kart(item);
+  if(mode==='rooms')workshops(item);
   credits(item);draw();
 }
 function filter(){
@@ -321,20 +393,33 @@ function csv(){
     ['Minimum ronde','Min. round'],['Circuit','Track'],['Pont','Bridge'],['Tunnel','Tunnel'],['Météo','Weather'],
     ['Temps en centièmes','Time in centiseconds'],['Cases des allumeurs','Lamplighter tiles'],
     ['Passages','Crossings'],['Bascules','Flips'],['Minimum allumeurs','Min. lamp route'],
-    ['Vérification visuelle','Visual review'],['ID','ID']
+    ['Ateliers','Workshops'],['Cases praticables en atelier','Workshop tiles'],['Vitrines','Displays'],
+    ['Gestes de visite','Tour actions'],['Crans','Notches'],['Vérification visuelle','Visual review'],['ID','ID']
   ];
   const payload=[labels.map(L),...list.map(r=>[
     r.name,r.motif,L(r.title),L(r.lower.title),kind(r.lower.kind),L(r.upper.title),L(r.lanes.title),
     L(r.lanes.line),r.lanes.target,L(r.walk.title),r.walk.steps,r.walk.bridges,r.walk.posts.length,r.walk.par,
     r.walk.round,L(r.course.title),L(r.course.bridge[4]),L(r.course.tunnel[4]),toolName(r.course.weather),
     Math.round(r.course.courier*100/60),r.lanterns.steps,r.lanterns.gates.length,
-    r.lanterns.calls.length-r.lanterns.posts.length-1,r.lanterns.walk.length,t('À examiner','Pending'),r.id
+    r.lanterns.calls.length-r.lanterns.posts.length-1,r.lanterns.walk.length,
+    r.rooms.length,r.rooms.reduce((n,w)=>n+w.cells,0),3*r.rooms.length,
+    r.rooms.reduce((n,w)=>n+w.walk.length,0),r.rooms.reduce((n,w)=>n+w.dials.length,0),
+    t('À examiner','Pending'),r.id
   ])];
   file('quartiers-'+list.length+'-'+t('fr','en')+'.csv','\ufeff'+payload.map(row=>row.map(col).join(';')).join('\r\n')+'\r\n','text/csv');
 }
 
 by('turn').value=/^[0-5]$/.test(query.get('turn'))?query.get('turn'):'0';
 by('find').value=(query.get('q')||'').slice(0,160);
+by('workshop').addEventListener('change',()=>{
+  lot=Number(by('workshop').value);visit=rotation=0;highlight=-1;paint();
+});
+by('visit').addEventListener('input',()=>moveVisit(Number(by('visit').value)));
+by('visit-back').addEventListener('click',()=>moveVisit(visit-1));
+by('visit-next').addEventListener('click',()=>moveVisit(visit+1));
+by('setting').addEventListener('input',()=>moveSetting(Number(by('setting').value)));
+by('click-back').addEventListener('click',()=>moveSetting(rotation-1));
+by('click-next').addEventListener('click',()=>moveSetting(rotation+1));
 by('turn').addEventListener('input',draw);
 by('lamp-step').addEventListener('input',()=>seekStep(Number(by('lamp-step').value)));
 by('step-back').addEventListener('click',()=>seekStep(action-1));
@@ -351,7 +436,10 @@ by('next').addEventListener('click',()=>jump(1));
 for(const tab of tabs)tab.addEventListener('click',()=>{mode=tab.dataset.map;highlight=-1;paint();});
 by('download').addEventListener('click',csv);
 by('glass').addEventListener('click',()=>file(item.id+'-vitrail-'+part+'.svg',glassPlate(item,part),'image/svg+xml'));
-by('save').addEventListener('click',()=>file(item.id+'-'+mode+(mode==='hall'||mode==='lanterns'?'-'+frame():'')+'.svg',registerPlan(item,mode,highlight,frame()),'image/svg+xml'));
+by('save').addEventListener('click',()=>{
+  const suffix=mode==='rooms'?'-'+lot+'-'+visit+'-'+rotation:mode==='hall'||mode==='lanterns'?'-'+frame():'';
+  file(item.id+'-'+mode+suffix+'.svg',registerPlan(item,mode,highlight,frame(),lot,rotation),'image/svg+xml');
+});
 by('raw').addEventListener('click',()=>file(item.id+'.json',JSON.stringify(item,null,2)+'\n','application/json'));
 language();
 filter();

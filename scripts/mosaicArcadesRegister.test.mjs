@@ -2,16 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerData } from './bibleCite/registerData.js';
 import { glassPlate,registerPlan,lightFrame } from './bibleCite/registerArt.js';
+import { roomFrame,dialFrame } from './bibleCite/registerRoomArt.js';
+import { roomPlan } from '../src/game/watch/roomPlans.js';
+import { tourStart,tourStep } from '../src/game/watch/roomTour.js';
+import { watchNeedles } from '../src/game/watch/round.js';
 import { courtGlass } from '../src/game/mosaicCourtGlass.js';
 import { ridgePlan } from '../src/game/mosaicRidges.js';
 import { watchPlan,watchStart,watchStep,watchTarget } from '../src/game/watch/round.js';
+
+let catalogue;
+const register=()=>catalogue??=registerData();
 
 function inside(svg){
   return svg.slice(svg.indexOf('</title>')+8,svg.indexOf('</svg>'));
 }
 
 test('the 525 records preserve the glass mask, current terraces, shuttle and timing controls',t=>{
-  const {rows,summary}=registerData();
+  const {rows,summary}=register();
   const names=new Set(),places=new Set(),grids=new Set();
   let lamps=0,swing=0,pins=0,steps=0,rounds=0;
   let clearance=Infinity;
@@ -69,7 +76,7 @@ test('the 525 records preserve the glass mask, current terraces, shuttle and tim
 });
 
 test('The register replays every lamplighter move, switch, dial click and final seal from a valid game record',t=>{
-  const {rows,summary}=registerData();
+  const {rows,summary}=register();
   const routes=new Set(),places=new Set();
   let moves=0,calls=0,flips=0,readings=0;
   for(const row of rows){
@@ -134,4 +141,68 @@ test('The register replays every lamplighter move, switch, dial click and final 
   assert.equal(flips,945);
   assert.equal(moves,summary.actions);
   t.diagnostic(JSON.stringify({moves,calls,flips,readings}));
+});
+
+test('The workshop register mirrors each stop, raised aisle and coupled adjustment in the playable room',t=>{
+  const {rows,summary}=register();
+  let rooms=0,stamps=0,actions=0,settings=0,tiles=0;
+  for(const row of rows){
+    const plan=watchPlan(row.name);
+    for(const [j,w] of row.rooms.entries()){
+      const post=plan.posts[w.post];
+      const room=roomPlan(plan,post);
+      assert.equal(post.index+1,j+1);assert.equal(j+1,w.lot);
+      assert.equal(w.grid,room.map);
+      assert.deepEqual(w.stops,room.stops);
+      tiles+=room.tiles.length;
+      const start=registerPlan(row,'rooms',-1,0,w.lot,0);
+      const end=registerPlan(row,'rooms',3,w.walk.length,w.lot,w.dials.length);
+      for(const chart of [start,end]){
+        assert.ok(chart.includes('id="atelier-'+(j+1)+'"'));
+        assert.ok(chart.includes('id="axe-3"')&&chart.includes('id="vitrines"'));
+        const geometry=chart.replace(/aria-label="[^"]*"/g,'').replace(/<title>[^<]*<\/title>/g,'');
+        assert.doesNotMatch(geometry,/undefined|NaN|Infinity|<script/);
+      }
+      assert.notEqual(start,end);
+      let s=tourStart(room);
+      for(const [i,key] of Array.from(w.walk).entries()){
+        const before=roomFrame(w,i);
+        assert.equal(before.at,s.at);
+        assert.equal(before.lit,s.lit);
+        assert.equal(before.next,key);
+        assert.equal(before.done,false);
+        const turn=w.calls.find(([n])=>n===i);
+        if(key==='E'){
+          assert.deepEqual(before.route,[s.at]);
+          assert.equal(before.target,turn[1]);
+          assert.equal(before.target,s.at===room.start?3:room.nearby[s.at]);
+          stamps++;
+        }else assert.equal(turn,undefined);
+        s=tourStep(room,s,key);
+        if(key!=='E')assert.equal(s.at,before.route[1]);
+        actions++;
+      }
+      assert.equal(s.finish,true);
+      assert.equal(roomFrame(w,100).done,true);
+      let entry={at:post.at,index:w.post,inside:true,dials:post.start};
+      for(const [i,key] of Array.from(w.dials).entries()){
+        const step=dialFrame(w,i);
+        assert.deepEqual(step.current,watchNeedles(entry.dials));
+        assert.deepEqual(step.goal,watchNeedles(post.goal));
+        assert.equal(step.key,key);
+        entry=watchStep(plan,entry,step.key);
+        assert.deepEqual(step.current.map((v,k)=>(v+step.changes[k])&3),watchNeedles(entry.dials));
+        settings++;
+      }
+      assert.equal(entry.dials,post.goal);
+      assert.deepEqual(dialFrame(w,100).current,watchNeedles(post.goal));
+      rooms++;
+    }
+  }
+  assert.equal(rooms,summary.workshops);
+  assert.equal(tiles,summary.cells);
+  assert.equal(actions,summary.inspections);
+  assert.equal(stamps,rooms+summary.displays);
+  assert.equal(settings,summary.clicks);
+  t.diagnostic(JSON.stringify({rooms,tiles,actions,stamps,settings}));
 });

@@ -1,3 +1,4 @@
+import { surveyRooms } from './registerRooms.js';
 import { getKartUniverseTracks } from '../../src/game/kart/kartTracks.js';
 import { KART_CURATED_TRACK_DESIGNS as designs } from '../../src/game/kart/kartTrackDesigns.js';
 import { kartTopography } from '../../src/game/kart/kartTopography.js';
@@ -69,8 +70,8 @@ function audit(rows){
   const summary={districts:rows.length,glass:0,newGlass:0,levels:0,doors:0,sectors:0,
     doorsOut:0,doorsBack:0,rides:0,stops:0,steps:0,bridges:0,founders:0,handPlaced:0,
     marks:0,replays:0,couriers:0,glassPairs:0,minNewDistance:81,designSources:0,
-    lamps:0,lightSteps:0,lightGates:0,changes:0,actions:0};
-  const fires=new Set(),routes=new Set();
+    lamps:0,lightSteps:0,lightGates:0,changes:0,actions:0,rooms:0,cells:0,displays:0,inspections:0,clicks:0};
+  const fires=new Set(),routes=new Set(),visits=new Set(),plates=new Set();
   const known=new Set(),motifs=new Set(),lower=new Set(),upper=new Set(),paths=new Set();
   for(const [i,r] of rows.entries()){
     if(known.has(r.id)||!r.id||!r.name||!r.title[0]||!r.title[1])throw Error('Missing district '+r.name);
@@ -102,6 +103,14 @@ function audit(rows){
     summary.changes+=lights.calls.length-lights.posts.length-1;
     summary.actions+=lights.walk.length;
     summary.lamps+=lights.posts.length;
+    for(const hall of r.rooms){
+      visits.add(hall.walk);plates.add(hall.grid);
+      summary.rooms++;
+      summary.cells+=hall.cells;
+      summary.displays+=hall.stops.length;
+      summary.inspections+=hall.walk.length;
+      summary.clicks+=hall.dials.length;
+    }
     paths.add(r.lanes.path.join(','));
     summary.doors+=r.lanes.doors.length;
     summary.sectors+=r.course.sectors.length;
@@ -115,6 +124,10 @@ function audit(rows){
     summary.couriers+=r.course.courier;
     summary.replays++;
   }
+  summary.visits=visits.size;
+  summary.workshops=plates.size;
+  if(summary.rooms!==1588||summary.visits!==1588||summary.workshops!==1588||summary.inspections!==54886||
+     summary.cells!==124786||summary.displays!==4764||summary.clicks!==4943)throw Error('Incomplete workshop register');
   summary.lightRoutes=routes.size;
   summary.lightPlans=fires.size;
   if(fires.size!==525||routes.size!==525||summary.changes!==945||summary.lightGates!==3111||
@@ -158,7 +171,7 @@ export function registerData(){
           incident:lane.incident,works:lane.options,stops:tram.stops.map(t=>[t.at,t.label]),line:service.name,
           path,order:visits.map(v=>v.stop.id),target:tram.target,trips:tram.trips.length},
         walk:{title:s.title,start:s.initial,switches:s.levers,grid:relief(s),steps:s.tiles.length,bridges:s.bridges.length,par:ridgePar(s),round:plan.par,posts},
-        lanterns:lightRun(world),
+        lanterns:lightRun(world),rooms:surveyRooms(plan),
         course:{id:t.id,title:[t.name.fr,t.name.en],place:env.sourceLocation,theme:env.theme,weather:raceWeather[env.theme],width:course.roadWidth,
           points:course.waypoints.map(p=>[p.x,p.y]),bridge:stop(terrain.bridge),tunnel:stop(terrain.tunnel),
           sectors:lap.gates.map(g=>({title:g.block.title,x:snap(g.x),y:snap(g.y),line:g.lane})),

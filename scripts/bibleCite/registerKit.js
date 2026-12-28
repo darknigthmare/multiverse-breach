@@ -84,8 +84,60 @@ function column(value){
   return '"'+(/^[=+@\-\s]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
 }
 
+const shopGuide=[
+  'Ateliers des vigies · 1 588 plans',
+  '',
+  'Chaque numéro associe un plan SVG et un carnet JSON. Les préfixes à trois',
+  'chiffres suivent les mêmes quartiers que les deux autres lots de plans.',
+  'Le dernier chiffre désigne le bâtiment dans la rue, de 1 à 4.',
+  'Une case mesure 1,4 m. Le nord est en haut. Les numéros partent de zéro,',
+  'en haut à gauche, avec 11 colonnes. « + » désigne un palier de 34 cm.',
+  'Les couches dalles, bassins, mobilier, entree, instrument, parcours,',
+  'vitrines, visiteur, vitrail et molettes sont indépendantes.',
+  'Le trait ambre montre la première étape depuis le losange bleu.',
+  'U, R, D, L vont vers le nord, l’est, le sud et l’ouest. E examine ou signe.',
+  'Les touches a, b et c tournent les axes I, II et III. Les majuscules inversent le sens.',
+  'Les liens des carnets partent du dossier de la Bible. Une visite d’essai',
+  'laisse intacts les records et les carnets en cours.',
+  '',
+  'Watch workshops · 1,588 maps',
+  '',
+  'Every number pairs one layered SVG and one JSON log. The three-digit',
+  'prefix matches the other district sets. The last digit identifies the',
+  'original street lot, from 1 to 4. North is up. Count from zero at the',
+  'top left with 11 columns and 1.4 m per tile. A + is a 34 cm landing.',
+  'The amber path leads from the blue diamond to the first display.',
+  'U, R, D, L move north, east, south, west. E studies a case or signs in.',
+  'Letters a, b and c turn shafts I, II and III. Capital letters reverse them.',
+  'The links in each record start in the guide folder. These trials keep',
+  'your current round, tour and personal records safe.',
+  ''
+];
+
+function* workshopSheets(rows){
+  const encoder=new TextEncoder();
+  const csv=[['Fichiers','Quartier','Atelier','Machine','Cases','Gestes','Crans','Chemin','Réglage','Identifiant'].map(column).join(';')];
+  for(const [i,row] of rows.entries())for(const w of row.rooms){
+    const p=row.walk.posts[w.post];
+    const name=String(i+1).padStart(3,'0')+'-'+row.course.id.slice(5,-9)+'-'+w.lot;
+    const link='vigies.html?world='+encodeURIComponent(row.name)+'&atelier='+w.lot;
+    const record={district:row.name,world:row.id,name:p.name,tool:p.tool,lot:w.lot,level:p.level,
+      width:11,spacing:1.4,rise:.34,grid:w.grid.match(/.{11}/g),glass:row.glass,palette:row.palette,
+      window:w.window,stock:w.stock,entry:w.start,tiles:w.cells,stops:w.stops,notes:w.notes,
+      visit:{walk:w.walk,par:w.walk.length,calls:w.calls},device:{parts:w.parts,gears:w.gears,
+        solution:w.dials,arrows:w.poses.map(n=>[n&3,n>>2&3,n>>4&3]),note:w.note},
+      links:{desk:link,plan:link+'&visite=plan',displays:w.stops.map((_,j)=>link+'&vitrine='+(j+1))}};
+    csv.push([name,row.name,p.name[0],p.tool[0],w.cells,w.walk.length,w.dials.length,w.walk,w.dials,row.id].map(column).join(';'));
+    yield [name+'.svg',encoder.encode(registerPlan(row,'rooms',-1,0,w.lot)+'\n')];
+    yield [name+'.json',encoder.encode(JSON.stringify(record)+'\n')];
+  }
+  yield ['index.csv',encoder.encode('\ufeff'+csv.join('\r\n')+'\r\n')];
+  yield ['LIRE.txt',encoder.encode([...legend,...shopGuide].join('\n'))];
+}
+
 export function* registerSheets(rows,type){
-  if(type!=='maps'&&type!=='glass'&&type!=='lanterns')throw Error('Use maps, glass or lanterns');
+  if(type==='rooms'){yield* workshopSheets(rows);return;}
+  if(type!=='maps'&&type!=='glass'&&type!=='lanterns')throw Error('Use maps, glass, lanterns or rooms');
   const sheets=type==='maps'?modes:panes;
   const encoder=new TextEncoder();
   const lamps=type==='lanterns';

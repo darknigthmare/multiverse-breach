@@ -1,26 +1,5 @@
-const ink='#091c2a',ice='#89e5ff',mint='#83f5c1',paper='#fff2d6',sun='#ffbf67',plum='#f49fb3';
-const number=x=>Math.round(x*100)/100;
-const attr=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-  .replaceAll('"','&quot;').replaceAll("'",'&apos;');
-const tag=(name,a,b='')=>'<'+name+Object.entries(a).map(([k,v])=>' '+k+'="'+attr(v)+'"').join('')+'>'+b+'</'+name+'>';
-const group=(id,content,options={})=>tag('g',{id,...options},content);
-const rect=(x,y,w,h,fill,rx=0)=>tag('rect',{x:number(x),y:number(y),width:number(w),height:number(h),fill,rx});
-const trail=(d,stroke,w=2,dash='none')=>tag('path',{d,fill:'none',stroke,'stroke-width':w,
-  'stroke-dasharray':dash,'stroke-linecap':'round','stroke-linejoin':'round'});
-const piece=(d,fill)=>tag('path',{d,fill});
-const polygon=(list,fill)=>piece('M'+list.map(([x,y])=>number(x)+' '+number(y)).join('L')+'Z',fill);
-const spot=(x,y,r,fill)=>tag('circle',{cx:number(x),cy:number(y),r,fill});
-function label(x,y,size,title,fill,anchor='middle'){
-  return tag('text',{x:number(x),y:number(y),fill,'font-size':size,'text-anchor':anchor,
-    'font-family':'system-ui, sans-serif','font-weight':'750'},attr(title));
-}
-function pin(x,y,name,fill,r=21){
-  return spot(x,y,r+4,ink)+spot(x,y,r,fill)+label(x,y+r*.412,Math.round(r*1.17),name,ink);
-}
-function xml(w,h,text,layers){
-  return tag('svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 '+w+' '+h,width:w,height:h,
-    role:'img','aria-label':text},tag('title',{},attr(text))+layers);
-}
+import { ink,ice,mint,paper,sun,plum,number,attr,tag,group,rect,trail,polygon,spot,label,pin,xml } from './registerInk.js';
+import { roomDiagram } from './registerRoomArt.js';
 
 // The upper-left lead follows the same diagonal used by paintCourtGlass.
 // Preserve bit 8 at the left. The glass, highlights and lead are independent.
@@ -229,7 +208,12 @@ function track(row,selected){
   return group('circuit',surface+group('portiques',signs),{transform:'translate(0 50)'});
 }
 
-export function registerPlan(row,mode,focus=-1,turn=0){
+export function registerPlan(row,mode,focus=-1,turn=0,lot=1,setting=0){
+  if(mode==='rooms'){
+    const room=row.rooms[lot-1]||row.rooms[0];
+    const title=row.name+' · '+row.walk.posts[room.post].name[0];
+    return xml(960,640,title,paperGrid()+roomDiagram(row,room,focus,turn,setting));
+  }
   const draw=mode==='lanterns'?lampDiagram(row,focus,turn):mode==='lane'?shuttle(row,focus):
     mode==='walk'?street(row,focus):mode==='kart'?track(row,focus):hall(row,mode==='hall',turn,focus);
   return xml(960,640,row.name+' · '+mode,paperGrid()+draw);

@@ -49,6 +49,11 @@ test('Both independent study routes reach every console, floor, exhibit and sign
       const n=1+(trips%(guide.length-1));
       const step=study(plan,{lot,view:'step',step:n});
       assert.equal(step.snap.station.visit.walk,guide.slice(0,n));
+      for(let setting=1;setting<=post.length;setting++){
+        const turn=study(plan,{lot,view:'desk',setting});
+        assert.equal(turn.snap.walk.length,desk.snap.walk.length+setting);
+        assert.equal(turn.snap.s.dials===post.goal,setting===post.length);
+      }
       const end=study(plan,{lot,view:'step',step:guide.length});
       assert.equal(end.snap.station.visit.walk,guide);
       assert.equal(end.snap.station.visit.state.finish,true);
