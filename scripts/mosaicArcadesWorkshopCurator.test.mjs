@@ -78,6 +78,6 @@ test('Curated cases keep the original walking floor, stops, optimal actions and 
   }
   assert.equal(checked.size,Object.keys(workshopExhibits).length);
   assert.deepEqual([rooms,saved,prefixes],[1588,3176,54886]);
-  assert.ok(notes>=905&&changed>50);
+  assert.ok(notes>=1282&&changed>50);
   t.diagnostic(JSON.stringify({rooms,changed,saved,prefixes,notes,languages:lines.map(v=>v.size)}));
 });

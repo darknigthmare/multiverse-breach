@@ -9,6 +9,11 @@ import { exhibits08 } from './galleries/exhibits08.js';
 import { exhibits09 } from './galleries/exhibits09.js';
 import { exhibits10 } from './galleries/exhibits10.js';
 import { exhibits11 } from './galleries/exhibits11.js';
+import { exhibits12 } from './galleries/exhibits12.js';
+import { exhibits13 } from './galleries/exhibits13.js';
+import { exhibits14 } from './galleries/exhibits14.js';
+import { exhibits15 } from './galleries/exhibits15.js';
+import { exhibits16 } from './galleries/exhibits16.js';
 
 // The orders refer to the original seven slots of each workshop.
 // Moving the exhibits keeps every walking tile and inspection point intact.
@@ -23,5 +28,10 @@ export const workshopExhibits={
   ...exhibits08,
   ...exhibits09,
   ...exhibits10,
-  ...exhibits11
+  ...exhibits11,
+  ...exhibits12,
+  ...exhibits13,
+  ...exhibits14,
+  ...exhibits15,
+  ...exhibits16
 };
