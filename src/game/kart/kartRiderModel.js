@@ -67,13 +67,15 @@ export function riderModel(spec){
 
 // Produce an indexed part table over a single triangle stream. The GPU
 // holds the bind geometry once. A sprite export bakes the same transforms.
-export function riderMesh(model,pose=riderPose(model.profile),anchor=[0,0,0]){
-  const n=model.count;
+export function riderMesh(model,pose=riderPose(model.profile),anchor=[0,0,0],solo=null){
+  const n=solo?model.parts.reduce((n,p)=>p.layer===solo?n+p.count:n,0):model.count;
+  let start=0;
   const positions=new Float32Array(3*n),normals=new Float32Array(3*n);
   const colors=new Float32Array(4*n),parts=[];
   const transform=(src,i,m,r)=>m[r]*src[i]+m[4+r]*src[i+1]+m[8+r]*src[i+2];
   for(const [index,part] of model.parts.entries()){
-    const {name,layer,start,count,tints}=part;
+    const {name,layer,count,tints}=part;
+    if(solo&&layer!==solo)continue;
     parts.push({name,layer,start,count});
     const m=pose&&riderMatrix(pose[index]);
     for(let i=0;i<count;i++){
@@ -86,6 +88,7 @@ export function riderMesh(model,pose=riderPose(model.profile),anchor=[0,0,0]){
       }
       colors.set(model.colours[tints[b/3]],(start+i)*4);
     }
+    start+=count;
   }
   return {parts,positions,normals,colors,driverAnchor:anchor};
 }

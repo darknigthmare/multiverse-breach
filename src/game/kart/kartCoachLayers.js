@@ -30,7 +30,7 @@ export function coachFrame(doc, plate) {
     }
     return lamps.get(key);
   }
-  return { size, camera, back, front, light };
+  return { size, camera, back, front, light, night, mask };
 }
 
 export function driverRect(camera, pilot) {
@@ -54,6 +54,13 @@ export function composeCoach(c, frame, pilot, signal, layer = 'all') {
     }
   }
   body(false);
+  if (pilot?.rider) {
+    // The cockpit depth test already removed every hidden rider pixel.
+    // The visible part can project both in front of and behind the seat.
+    body(true);
+    if(layer==='all'||layer==='driver')c.drawImage(pilot.image,pilot.x,pilot.y);
+    return;
+  }
   if (pilot && (layer === 'all' || layer === 'driver')) {
     const { x,y,w,h } = driverRect(frame.camera, pilot);
     c.drawImage(pilot.image,x,y,w,h);

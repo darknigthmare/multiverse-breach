@@ -1,9 +1,10 @@
 import { crossingSuits,resolveCrossingSuit,wornCrossingSuit } from '../crossingSuits.js';
+import { riderPattern } from './kartRiderProfiles.js';
 import { paintSeatedPilot,pilotCell } from './kartPilotArt.js';
 import { readStorageValue,writeStorageValue } from '../safeStorage.js';
 
 const gridKey='multiverse_breach_kart_overalls_v1';
-const scheme=value=>value==='home'||value==='cross'?value:'wardrobe';
+const scheme=value=>value==='home'||value==='cross'||value==='race'?value:'wardrobe';
 export const readGridUniform=storage=>scheme(readStorageValue(gridKey,storage).value);
 export const saveGridUniform=(value,storage)=>writeStorageValue(gridKey,scheme(value),storage).ok;
 
@@ -12,6 +13,7 @@ export const saveGridUniform=(value,storage)=>writeStorageValue(gridKey,scheme(v
 export function gridUniform(spec,choice,hero) {
   if(!spec || scheme(choice)==='wardrobe'||hero?.id!==spec.heroId||spec.universe!==hero.universe
     || hero.sourceLocked||hero.sourceSceneId||spec.sourceLocked||spec.sourceSceneId)return spec;
+  if(choice==='race')return riderPattern(spec)?{...spec,gridSuit:choice,crossingDriver:null}:spec;
   const suit=crossingSuits(hero)[choice==='home'?0:1];
   return suit?{...spec,gridSuit:choice,crossingDriver:suit.id}:spec;
 }

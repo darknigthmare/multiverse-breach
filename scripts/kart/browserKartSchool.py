@@ -148,7 +148,7 @@ with sync_playwright() as pw:
             page.locator('#architecture summary').click()
         if not opts.base and width==1280:
             expect(page.locator('#school-course option')).to_have_count(525)
-            expect(page.locator('#school-gear option')).to_have_count(162)
+            expect(page.locator('#school-gear option')).to_have_count(243)
             page.locator('details summary').first.click()
             page.locator('#profile').select_option('performance')
             page.locator('#sky').select_option('night')
@@ -191,7 +191,7 @@ with sync_playwright() as pw:
             page.reload()
             expect(page.locator('#school-gear')).to_have_value(gear)
             state('ready')
-            print('525 circuits · 162 suits · night, 4 PNG and JSON OK',flush=True)
+            print('525 circuits · 243 suits · night, 4 PNG and JSON OK',flush=True)
         if mode=='3d':
             school.locator('select').select_option('overview')
             expect(school).to_have_attribute('data-view','overview')

@@ -15,7 +15,7 @@ export function balconySource(read){
   }
   const game=watchScript(source,'scripts/bibleCite/balconyReader.js');
   return read('scripts/bibleCite/balconyBook.html').replace('@@style@@',()=>read('src/game/kart/balcony.css'))
-    .replace('@@game@@',()=>game);
+    .replace('@@game@@',()=>game.replace(/^[ \t]+$/gm,''));
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {

@@ -17,8 +17,7 @@ export function coachCamera(mesh, direction, size, mirror = false) {
 // Retain the winning triangle instead of painting a flat bitmap. At each
 // sample the projected seat plane separates the body behind the pilot from
 // the rim, seat back and bodywork that must occlude the pilot.
-export function projectCoach(mesh, direction, size = 256, mirror = false) {
-  const camera = coachCamera(mesh, direction, size, mirror);
+export function projectCoach(mesh, direction, size = 256, mirror = false, camera = coachCamera(mesh,direction,size,mirror)) {
   const { ca, sa, ce, se, project } = camera;
   const z = new Float32Array(size * size).fill(-Infinity);
   const face = new Int32Array(z.length).fill(-1);

@@ -116,7 +116,7 @@ test('the real WebGL draw loop sends idle, boost and brake priority without re-u
     options:{ coach: spec => { builds++; return buildCoachMesh(spec); } },
     _uploadMesh: mesh => mesh, _primitive: () => ({}), _drawMesh(){},
     meshProgram: { uniforms:{} }, scene: { terrain: () => 0 },
-    camera: { yaw:0, eye:[0,28,90] }, kartMeshes: new Map(), wheelAngles: new Map()
+    camera: { yaw:0, eye:[0,28,90] }, kartMeshes: new Map(), wheelAngles: new Map(), riderSeats: [], canvas: {}
   });
   const spec = {...originals.find(k => k.heroId === 'neris_vale'), crossingDriver:'home'};
   const player = { id:'player', kartSpec:spec, x:0, y:0, speed:110, angle:0 };
@@ -124,6 +124,7 @@ test('the real WebGL draw loop sends idle, boost and brake priority without re-u
     const [driver] = renderer._drawKarts({player:{...player, boost, brakeInput}}, 1/60);
     anchors.push(driver.origin[1]);
   }
+  assert.deepEqual(renderer.riderSeats, []);
   assert.equal(builds, 1);
   assert.equal(new Set(anchors).size, 1);
   assert.ok(Number.isFinite(anchors[0]) && anchors[0] > 12);

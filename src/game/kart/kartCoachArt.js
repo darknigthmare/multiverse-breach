@@ -1,4 +1,6 @@
 import { REFLECTION, sceneEffects } from '../sceneOptics.js';
+import { seatDepth } from './kartRiderView.js';
+import { gridRider } from './kartRiderGrid.js';
 import { seatedDriver } from './kartDriverSeat.js';
 import { coachPlan } from './kartCoachPlans.js';
 import { buildCoachMesh } from './kartCoachwork.js';
@@ -67,7 +69,8 @@ export function retroCoach(session) {
     const mask = sceneEffects(root), night = Math.round((light?.night || 0)*2) / 2;
     const wet = local && (mask & REFLECTION) && (light?.weather === 'rain' || light?.weather === 'spray');
     const id = [spec.id,spec.color,spec.accent,spec.detailColor,spec.modelVersion].join('|');
-    const key = [id,bearing,size,mask,night,!!wet].join('|');
+    const role=gridRider(kart,doc);
+    const key = [id,bearing,size,mask,night,!!wet,role].join('|');
     let frame = views.get(key);
     if (!frame) {
       if (!models.has(id)) {
@@ -77,14 +80,16 @@ export function retroCoach(session) {
       const view = projectCoach(models.get(id),bearing,size);
       frame = coachFrame(doc, paintCoach(view,{mask,night}));
       if (!frame) return false;
+      if(role)frame.cockpit=seatDepth(view);
       if (wet) {
         const mirror = projectCoach(models.get(id),bearing,160,true);
         frame.mirror = coachFrame(doc, paintCoach(mirror,{mask,night}));
+        if(role&&frame.mirror)frame.mirror.cockpit=seatDepth(mirror);
       }
       if (views.size >= 16) views.delete(views.keys().next().value);
     } else views.delete(key);
     views.set(key,frame);
-    const driver = seatedDriver(engine,doc,kart,spec,facing);
+    const driver = seatedDriver(engine,doc,kart,spec,facing,frame);
     const factor = width * 1.122 / size;
     const [px,py] = frame.camera.pin;
     const signal = kart.brakeInput ? -1 : kart.boost > 0 ? 1 : 0;
@@ -101,7 +106,8 @@ export function retroCoach(session) {
       const mirror = mirrorCanvas.getContext('2d');
       if (mirror) {
         mirror.clearRect(0,0,mirrorCanvas.width,mirrorCanvas.height);
-        composeCoach(mirror,frame.mirror,driver,signal);
+        const reflected=driver?.rider?seatedDriver(engine,doc,kart,spec,facing,frame.mirror):driver;
+        composeCoach(mirror,frame.mirror,reflected,signal);
         const ground = engine.height - 92;
         coachMirror(c,mirrorCanvas,x,ground,size*factor,time,ground-bottom+.217*height);
       }

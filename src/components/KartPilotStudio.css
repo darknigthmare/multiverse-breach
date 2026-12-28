@@ -55,3 +55,11 @@
   .seat-turn {max-width:210px;margin:auto}
   .seated-preview canvas {max-width:146px}
 }
+.kart-seating .seat-controls .seat-isolate {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  cursor:pointer;
+}
+.seat-isolate input[type=checkbox]{width:21px;height:21px;accent-color:#83ead1;margin:0}

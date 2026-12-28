@@ -1,3 +1,5 @@
+import { gridRider } from './kartRiderGrid.js';
+import { ridingSprite } from './kartRiderArt.js';
 import { coachPlan } from './kartCoachPlans.js';
 import { gridUniform, makeCrossingDriver } from './kartDriverPalette.js';
 import { pilotAction } from './kartPilotArt.js';
@@ -6,7 +8,7 @@ import { pilotAction } from './kartPilotArt.js';
 // changes the wardrobe or substitutes another driver for an absent sheet.
 export function loadingSuit(spec) {
   if (!spec?.driverSprite || spec.driverSprite.identity !== spec.heroId ||
-      spec.crossingDriver || !coachPlan(spec)) return null;
+      spec.crossingDriver || spec.gridSuit==='race' || !coachPlan(spec)) return null;
   const hero = { id:spec.heroId, universe:spec.universe };
   const crew = gridUniform(spec,'home',hero);
   return crew.crossingDriver ? crew : null;
@@ -28,7 +30,12 @@ function suited(cache, doc, kart, spec, direction) {
 // Both 2D views resolve the same occupant. A decoded alternative from the
 // same hero wins over a temporary suit. All failed sources leave the name
 // and empty seat intact, in accordance with driverSprite.missingPolicy.
-export function seatedDriver(engine, doc, kart, spec, direction) {
+export function seatedDriver(engine, doc, kart, spec, direction,slot=null) {
+  const role=gridRider(kart,doc);
+  if(role==='race'){
+    const pilot=ridingSprite(engine.driverBusts,doc,kart,spec,direction,slot);
+    if(pilot)return pilot;
+  }
   if (spec.crossingDriver) {
     const pilot = suited(engine.driverBusts,doc,kart,spec,direction);
     if (pilot) return pilot;
@@ -41,7 +48,7 @@ export function seatedDriver(engine, doc, kart, spec, direction) {
       continue;
     }
     const bust = engine.getCharacterDriverBust(spec,source,texture,doc);
-    if (bust) return bust;
+    if (bust) return role==='rival' ? ridingSprite(engine.driverBusts,doc,kart,spec,direction,slot)||bust : bust;
   }
   const crew = pending && loadingSuit(spec);
   return crew ? suited(engine.driverBusts,doc,kart,crew,direction) : null;

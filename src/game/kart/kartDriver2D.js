@@ -26,6 +26,10 @@ export function getKartDriver2DPlacement(bust, x, bottom, width, height, directi
   const sa = Math.sin(angle), ca = Math.cos(angle), scale = 0.203125;
   const projectedX = 0.5 + (anchor[0] * ca - anchor[2] * sa) * scale;
   const projectedY = 0.67 + (anchor[0] * sa * se - anchor[1] * ce + anchor[2] * ca * se) * scale;
+  if(bust.rider){
+    const w=width*scale*bust.aperture,h=height*scale*bust.aperture;
+    return {x:x-width/2+projectedX*width-w*bust.pivot[0],y:bottom-height+projectedY*height-h*bust.pivot[1],width:w,height:h};
+  }
   const drawWidth = worldHeight * aspect / KART_MODEL_SCALE * scale * width;
   const drawHeight = worldHeight / KART_MODEL_SCALE * scale * ce * height;
   return {

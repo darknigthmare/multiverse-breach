@@ -1088,7 +1088,7 @@ export class KartRenderer3D {
         this.gl.uniform1f(material, 0);
         this.gl.depthMask(true);
       }
-      if (spec?.crossingDriver || spec?.driverSprite?.candidates?.length || spec?.driverSprite?.src) {
+      if (spec?.gridSuit==='race' || spec?.crossingDriver || spec?.driverSprite?.candidates?.length || spec?.driverSprite?.src) {
         // A pursuing driver's billboard can otherwise cover the player at
         // close range. Keep the kart solid, fade only the overlapping bust.
         const dx = racer.x - engine.player.x, dz = racer.y - engine.player.y;

@@ -15,11 +15,15 @@ import './schoolGuide.css';
 
 const tracks=Object.values(getKartUniverseTracks()).sort((a,b)=>a.universe<b.universe?-1:1);
 const pilots=KART_ROSTER.filter(car=>Object.hasOwn(crossingFittings,car.heroId)).flatMap(car=>
-  crossingSuits({id:car.heroId,universe:car.universe}).map(suit=>({...car,crossingDriver:suit.id,guest:suit.guest})));
+  [...crossingSuits({id:car.heroId,universe:car.universe}).map(suit=>({...car,crossingDriver:suit.id,
+    gear:suit.id,suit:suit.guest?'cross':'home',guest:suit.guest})),
+  {...car,gear:'racing:'+car.heroId,suit:'race',gridSuit:'race',
+    driverSprite:{identity:car.heroId,sources:[],candidates:[]}}]);
 const address=new URLSearchParams(location.search);
 const first=tracks.find(t=>t.universe===address.get('world'))||
   tracks.find(t=>t.universe==='Nexus de Convergence')||tracks[0];
-const firstPilot=pilots.find(p=>p.heroId===address.get('driver')&&p.guest===(address.get('suit')==='cross'))||
+const wanted=['race','cross'].includes(address.get('suit'))?address.get('suit'):'home';
+const firstPilot=pilots.find(p=>p.heroId===address.get('driver')&&p.suit===wanted)||
   pilots.find(p=>p.universe===first.universe)||pilots[0];
 const fold=x=>x.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const fields=tracks.map(t=>{
@@ -73,7 +77,7 @@ export function Guide(){
     const url=new URL(location.href);
     url.searchParams.set('lang',lang);url.searchParams.set('world',track.universe);
     url.searchParams.set('driver',pilot.heroId);
-    url.searchParams.set('suit',pilot.guest?'cross':'home');
+    url.searchParams.set('suit',pilot.suit);
     for(const [key,value] of Object.entries({quarters,coachwork})){
       if(value)url.searchParams.delete(key);else url.searchParams.set(key,'0');
     }
@@ -103,14 +107,14 @@ export function Guide(){
         </select>
       </label>
       <label>{t('Pilote et tenue','Driver and suit')}
-        <select id="school-gear" value={pilot.crossingDriver} onChange={e=>setPilot(pilots.find(p=>p.crossingDriver===e.target.value))}>
-          {pilots.map(p=><option key={p.crossingDriver} value={p.crossingDriver}>{p.name} · {p.guest?t('Croisée','Crossover'):'Nexus'}</option>)}
+        <select id="school-gear" value={pilot.gear} onChange={e=>setPilot(pilots.find(p=>p.gear===e.target.value))}>
+          {pilots.map(p=><option key={p.gear} value={p.gear}>{p.name} · {p.suit==='race'?t('Course 3D','3D racing'):p.guest?t('Croisée','Crossover'):'Nexus'}</option>)}
         </select>
       </label>
     </div>
     {!options.length?<p role="status">{t('Aucun circuit trouvé. Efface la recherche pour revoir la liste.',
       'No circuits found. Clear the search to restore the list.')}</p>:
-      <KartSchool key={track.id+pilot.crossingDriver} track={track} spec={pilot} lang={lang}
+      <KartSchool key={track.id+pilot.gear} track={track} spec={pilot} lang={lang}
         camera={camera} revision={revision} quarters={quarters} coachwork={coachwork}/>}
     <details>
       <summary>{t('Rendu et atmosphère','Scene and atmosphere')}</summary>
@@ -145,7 +149,8 @@ export function Guide(){
     <details id="combinaison" open={location.hash==='#combinaison'||undefined}>
       <summary>{t('Pilote au volant · 8 vues et 9 postures','Seated driver · 8 views and 9 poses')}</summary>
       <KartPilotStudio guide spec={pilot} lang={lang}/>
-      <p>{t('Cellules de 176 × 164 px. Superpose le buste, le casque puis le premier plan. Aligne le siège sur le point (88, 153).',
+      <p>{pilot.suit==='race'?t('Cellules de 192 × 192 px, siège en (96, 132). Superpose les quatre calques visibles dans n’importe quel ordre ou coche Pièce entière pour conserver les zones masquées.',
+        '192 × 192 px cells, seat at (96, 132). Stack four visible layers in any order or check Whole part to keep occluded areas.'):t('Cellules de 176 × 164 px. Superpose le buste, le casque puis le premier plan. Aligne le siège sur le point (88, 153).',
         'Each cell is 176 × 164 px. Stack torso, helmet and foreground. Align the seat to (88, 153).')}</p>
     </details>
     <details>

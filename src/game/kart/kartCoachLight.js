@@ -11,8 +11,11 @@ function finish(view, id, mask, night) {
   const ny = ce*n[i+1] - se*along, nz = se*n[i+1] + ce*along;
   const r = c[j], g = c[j+1], b = c[j+2], lamp = c[j+3] > 1.2;
   const peak = Math.max(r,g,b), chroma = peak-Math.min(r,g,b);
-  const metal = chroma < .185 && peak > .31 ? .73 : .13;
-  const rough = peak < .145 ? .83 : .48-.24*metal;
+  const tag = view.rider ? c[j+3] : 0;
+  const metal = tag ? tag<1.02?.02:tag<1.06?.83:tag<1.10?.15:.31
+    : chroma < .185 && peak > .31 ? .73 : .13;
+  const rough = tag ? tag<1.02?.83:tag<1.06?.26:tag<1.10?.14:.43
+    : peak < .145 ? .83 : .48-.24*metal;
   const rim = (1-Math.max(nz,0))**2;
   const bounce = Math.max(0, nx*.762 + ny*.61 - nz*.19);
   const spec = mask & REFLECTION ?
@@ -27,7 +30,16 @@ function finish(view, id, mask, night) {
     g*common*(1-cold*.41) + spec*.91 + .89*shine + .044*sun,
     b*common*(1-cold*.14) + spec*.86 + shine + .058 + .058*night
   ];
-  return { r,g,b, nx,ny,nz, metal,rough, lamp, brake:c[j+3]<1.39, paint };
+  if(tag>1.06&&tag<1.10&&(mask&REFLECTION)){
+    const sky=(.09+.18*rim)*(.87+ny*.37);
+    paint[0]+=sky*.33;paint[1]+=sky*.81;paint[2]+=sky;
+  }
+  const light=tag>1.14;
+  if(light){
+    const glow=mask&BLOOM?.39+night*.53:0;
+    paint[0]=r+glow*.52;paint[1]=g+glow*.92;paint[2]=b+glow;
+  }
+  return { r,g,b, nx,ny,nz, metal,rough, lamp,light, brake:c[j+3]<1.39, paint };
 }
 
 function relief(view, k, span) {
@@ -58,7 +70,7 @@ export function paintCoach(view, { mask = 15, night = 0, maps = false } = {}) {
   const { camera, size, face, z } = view;
   const { ce, se, scale, base, cut } = camera;
   const buffer = () => new Uint8ClampedArray(size*size*4);
-  const back = buffer(), front = buffer(), signals = [], surfaces = [];
+  const back = buffer(), front = view.rider ? back : buffer(), signals = [], surfaces = [];
   const plates = maps ? Object.fromEntries(coachMaps.map(name => [name,buffer()])) : null;
   const span = Math.max(2,Math.round(scale*.061));
   for (let k = 0; k < face.length; k++) {
@@ -76,7 +88,7 @@ export function paintCoach(view, { mask = 15, night = 0, maps = false } = {}) {
       const depth = Math.max(0, Math.min(1, .5 + z[k]/6));
       writeMap(plates.depth, i, depth, depth, depth);
       writeMap(plates.orm, i, detail.ao, p.rough, p.metal);
-      if (lamp) writeMap(plates.emission, i, r,g,b);
+      if (lamp || p.light) writeMap(plates.emission, i, r,g,b);
     }
     if (lamp) {
       signals.push({ x, y, near, brake:p.brake, left:view.mesh.positions[id*9]<0 });
